@@ -1,0 +1,10 @@
+    1 s: noise-only blocks 2889, neighbour corr along row +0.0071, along column +0.0063; signal high/low band power 0.00141 (60 tiles)
+  2.5 s: noise-only blocks 3063, neighbour corr along row +0.0062, along column +0.0062; signal high/low band power 0.00089 (60 tiles)
+    4 s: noise-only blocks 3326, neighbour corr along row +0.0037, along column +0.0040; signal high/low band power 0.00101 (60 tiles)
+    5 s: noise-only blocks 3374, neighbour corr along row +0.0097, along column +0.0093; signal high/low band power 0.00102 (60 tiles)
+    8 s: noise-only blocks 3031, neighbour corr along row +0.0154, along column +0.0150; signal high/low band power 0.00090 (60 tiles)
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+ 0.01 s: noise-only blocks 0, neighbour corr along row +nan, along column +nan; signal high/low band power -0.02620 (60 tiles)

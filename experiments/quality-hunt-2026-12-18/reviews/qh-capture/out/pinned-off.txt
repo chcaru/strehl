@@ -1,0 +1,10 @@
+== even-nr (C:/strehl-scratch/impl/qh-capture/r/n11-p34e-nr, keeps the even planes): detailed cells 12334, smooth dark cells 2570
+  all detailed: finest kept 0.999 power 1.005; next band kept 1.002 power 1.006; cells 12334
+  on an arm plane (< 0.25): finest kept 0.998 power 1.003; next band kept 1.001 power 1.004; cells 3080
+  midway (> 0.75): finest kept 0.999 power 1.007; next band kept 1.002 power 1.008; cells 3097
+  smooth dark: finest power 1.869, next band 1.375
+== odd-nr (C:/strehl-scratch/impl/qh-capture/r/n11-p34o-nr, keeps the odd planes): detailed cells 12334, smooth dark cells 2570
+  all detailed: finest kept 0.987 power 0.989; next band kept 0.991 power 0.988; cells 12334
+  on an arm plane (< 0.25): finest kept 0.986 power 0.987; next band kept 0.991 power 0.988; cells 3097
+  midway (> 0.75): finest kept 0.991 power 0.996; next band kept 0.993 power 0.993; cells 3080
+  smooth dark: finest power 1.900, next band 1.382

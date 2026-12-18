@@ -1,0 +1,87 @@
+baseline white 1.8658518, black 0.00023271728; camera matrix from render/moth-carryraw/log.txt
+
+crop (2000, 1700) 400 px: mirror on the raw arm against the default arm: median relative difference 9.71e-08, share under 1e-3 0.8700; guided prototype 0.1 s in numpy
+  bright side (G >= 3 x 3x3 min)      2301 px | raw chroma x100 14.46, noise a/b 3.33/2.58
+      default  dL -0.873 da -0.275 db -1.202 (se 0.047 0.049); chroma ratio 0.894; noise a/b 1.98/1.63; camera R or B < -0.01: 0.00 %
+      guided   dL +0.143 da +0.259 db +0.028 (se 0.028 0.019); chroma ratio 1.003; noise a/b 2.79/2.32; camera R or B < -0.01: 0.00 %
+  dark side (G <= 3x3 max / 3)        1604 px | raw chroma x100 11.04, noise a/b 2.78/2.49
+      default  dL +3.178 da +1.836 db +3.313 (se 0.078 0.067); chroma ratio 1.306; noise a/b 1.55/1.46; camera R or B < -0.01: 4.18 %
+      guided   dL +0.028 da -0.115 db +0.212 (se 0.035 0.026); chroma ratio 0.989; noise a/b 2.13/2.02; camera R or B < -0.01: 0.00 %
+  glint core (> 2 x white)             113 px | raw chroma x100 38.48, noise a/b 8.20/5.43
+      default  dL -0.048 da -0.199 db -0.006 (se 0.057 0.009); chroma ratio 1.003; noise a/b 8.44/5.61; camera R or B < -0.01: 0.00 %
+      guided   dL -0.727 da -0.360 db -0.524 (se 0.288 0.239); chroma ratio 0.975; noise a/b 6.50/4.26; camera R or B < -0.01: 0.00 %
+  glint ring (2 px)                    649 px | raw chroma x100 25.50, noise a/b 3.99/4.14
+      default  dL -0.297 da +0.167 db -0.713 (se 0.113 0.085); chroma ratio 0.970; noise a/b 4.33/4.45; camera R or B < -0.01: 0.31 %
+      guided   dL +0.255 da +0.155 db +0.323 (se 0.078 0.054); chroma ratio 1.008; noise a/b 2.96/3.64; camera R or B < -0.01: 0.00 %
+  flat control: 3 px, skipped
+  ground (0 px): raw      share with a channel over black + white/1000: nan %; mean channel [nan nan nan]
+  ground (0 px): default  share with a channel over black + white/1000: nan %; mean channel [nan nan nan]
+  ground (0 px): guided   share with a channel over black + white/1000: nan %; mean channel [nan nan nan]
+
+crop (4950, 2250) 400 px: mirror on the raw arm against the default arm: median relative difference 1.15e-05, share under 1e-3 0.7817; guided prototype 0.1 s in numpy
+  bright side (G >= 3 x 3x3 min)      3478 px | raw chroma x100 12.76, noise a/b 2.79/3.08
+      default  dL -0.004 da +1.415 db -1.372 (se 0.052 0.053); chroma ratio 0.824; noise a/b 1.99/2.06; camera R or B < -0.01: 0.09 %
+      guided   dL -0.024 da -0.009 db -0.067 (se 0.018 0.020); chroma ratio 0.991; noise a/b 2.45/2.70; camera R or B < -0.01: 0.00 %
+  dark side (G <= 3x3 max / 3)        4267 px | raw chroma x100 7.21, noise a/b 1.95/2.35
+      default  dL +0.418 da -3.264 db +3.375 (se 0.041 0.045); chroma ratio 1.568; noise a/b 1.62/1.70; camera R or B < -0.01: 4.34 %
+      guided   dL +0.088 da -0.070 db +0.275 (se 0.014 0.016); chroma ratio 0.986; noise a/b 1.56/1.87; camera R or B < -0.01: 0.00 %
+  glint core (> 2 x white)            1593 px | raw chroma x100 44.57, noise a/b 5.10/5.69
+      default  dL +0.032 da +0.020 db +0.013 (se 0.008 0.007); chroma ratio 1.000; noise a/b 5.19/5.85; camera R or B < -0.01: 0.00 %
+      guided   dL -0.016 da +0.302 db -0.336 (se 0.059 0.063); chroma ratio 0.989; noise a/b 4.38/4.88; camera R or B < -0.01: 0.00 %
+  glint ring (2 px)                   6070 px | raw chroma x100 21.46, noise a/b 3.74/4.17
+      default  dL +0.042 da +0.256 db -0.303 (se 0.043 0.044); chroma ratio 0.974; noise a/b 3.83/4.05; camera R or B < -0.01: 1.24 %
+      guided   dL +0.023 da -0.218 db +0.258 (se 0.018 0.021); chroma ratio 1.010; noise a/b 3.50/3.67; camera R or B < -0.01: 0.00 %
+  flat control                          23 px | raw chroma x100 3.37, noise a/b 0.38/0.57
+      default  dL -0.030 da +0.045 db -0.115 (se 0.068 0.087); chroma ratio 0.961; noise a/b 0.09/0.20; camera R or B < -0.01: 0.00 %
+      guided   dL -0.029 da +0.043 db -0.112 (se 0.067 0.086); chroma ratio 0.962; noise a/b 0.09/0.20; camera R or B < -0.01: 0.00 %
+  ground (0 px): raw      share with a channel over black + white/1000: nan %; mean channel [nan nan nan]
+  ground (0 px): default  share with a channel over black + white/1000: nan %; mean channel [nan nan nan]
+  ground (0 px): guided   share with a channel over black + white/1000: nan %; mean channel [nan nan nan]
+
+crop (4550, 4550) 400 px: mirror on the raw arm against the default arm: median relative difference 1.10e-07, share under 1e-3 0.9058; guided prototype 0.0 s in numpy
+  bright side (G >= 3 x 3x3 min)      8174 px | raw chroma x100 5.22, noise a/b 1.89/1.89
+      default  dL -0.025 da -0.008 db -0.091 (se 0.020 0.017); chroma ratio 0.910; noise a/b 0.94/0.94; camera R or B < -0.01: 0.00 %
+      guided   dL -0.079 da -0.095 db -0.111 (se 0.008 0.008); chroma ratio 0.983; noise a/b 1.56/1.53; camera R or B < -0.01: 0.00 %
+  dark side (G <= 3x3 max / 3)        4004 px | raw chroma x100 3.20, noise a/b 1.39/1.45
+      default  dL -0.192 da -2.360 db +1.454 (se 0.026 0.027); chroma ratio 1.561; noise a/b 1.03/1.11; camera R or B < -0.01: 0.15 %
+      guided   dL +0.039 da -0.057 db +0.136 (se 0.009 0.009); chroma ratio 0.937; noise a/b 1.14/1.18; camera R or B < -0.01: 0.00 %
+  glint core (> 2 x white): 0 px, skipped
+  glint ring (2 px): 0 px, skipped
+  flat control: 1 px, skipped
+  ground (0 px): raw      share with a channel over black + white/1000: nan %; mean channel [nan nan nan]
+  ground (0 px): default  share with a channel over black + white/1000: nan %; mean channel [nan nan nan]
+  ground (0 px): guided   share with a channel over black + white/1000: nan %; mean channel [nan nan nan]
+
+crop (6140, 1856) 400 px: mirror on the raw arm against the default arm: median relative difference 7.02e-05, share under 1e-3 0.6893; guided prototype 0.0 s in numpy
+  bright side (G >= 3 x 3x3 min)      4251 px | raw chroma x100 15.56, noise a/b 2.88/3.31
+      default  dL +0.021 da +1.190 db -1.300 (se 0.055 0.059); chroma ratio 0.871; noise a/b 2.08/2.13; camera R or B < -0.01: 1.29 %
+      guided   dL -0.003 da -0.057 db +0.037 (se 0.017 0.019); chroma ratio 1.000; noise a/b 2.52/2.94; camera R or B < -0.01: 0.00 %
+  dark side (G <= 3x3 max / 3)        6669 px | raw chroma x100 8.38, noise a/b 2.00/2.44
+      default  dL +0.726 da -3.689 db +3.893 (se 0.034 0.036); chroma ratio 1.591; noise a/b 1.56/1.60; camera R or B < -0.01: 10.36 %
+      guided   dL +0.070 da -0.028 db +0.211 (se 0.012 0.013); chroma ratio 0.995; noise a/b 1.60/1.99; camera R or B < -0.01: 0.00 %
+  glint core (> 2 x white)            3027 px | raw chroma x100 45.95, noise a/b 6.42/6.79
+      default  dL +0.067 da +0.446 db -0.289 (se 0.026 0.023); chroma ratio 0.990; noise a/b 6.63/7.03; camera R or B < -0.01: 0.00 %
+      guided   dL -0.029 da +0.272 db -0.305 (se 0.048 0.051); chroma ratio 0.990; noise a/b 5.57/5.80; camera R or B < -0.01: 0.00 %
+  glint ring (2 px)                  10571 px | raw chroma x100 22.00, noise a/b 3.69/4.40
+      default  dL +0.186 da -0.207 db -0.015 (se 0.041 0.041); chroma ratio 0.996; noise a/b 3.66/3.86; camera R or B < -0.01: 4.88 %
+      guided   dL +0.034 da -0.264 db +0.309 (se 0.013 0.016); chroma ratio 1.012; noise a/b 3.38/3.89; camera R or B < -0.01: 0.00 %
+  flat control: 5 px, skipped
+  ground (4 px): raw      share with a channel over black + white/1000: 50.000 %; mean channel [-0.00237916 -0.00595199  0.04039812]
+  ground (4 px): default  share with a channel over black + white/1000: 100.000 %; mean channel [-0.01140902  0.00762201  0.00334776]
+  ground (4 px): guided   share with a channel over black + white/1000: 50.000 %; mean channel [-0.00030003 -0.00076559  0.02438379]
+
+crop (4800, 5900) 400 px: mirror on the raw arm against the default arm: median relative difference 4.08e-08, share under 1e-3 0.9826; guided prototype 0.0 s in numpy
+  bright side (G >= 3 x 3x3 min)      3980 px | raw chroma x100 2.81, noise a/b 1.16/1.10
+      default  dL -0.020 da +0.038 db -0.075 (se 0.015 0.017); chroma ratio 0.844; noise a/b 0.44/0.47; camera R or B < -0.01: 0.00 %
+      guided   dL +0.014 da +0.026 db +0.021 (se 0.008 0.008); chroma ratio 0.961; noise a/b 0.91/0.90; camera R or B < -0.01: 0.00 %
+  dark side (G <= 3x3 max / 3)          89 px | raw chroma x100 2.96, noise a/b 1.21/0.98
+      default  dL +0.128 da -1.249 db +1.451 (se 0.122 0.137); chroma ratio 1.330; noise a/b 0.93/0.92; camera R or B < -0.01: 0.00 %
+      guided   dL -0.006 da -0.117 db +0.097 (se 0.050 0.047); chroma ratio 0.914; noise a/b 1.06/0.87; camera R or B < -0.01: 0.00 %
+  glint core (> 2 x white): 0 px, skipped
+  glint ring (2 px): 0 px, skipped
+  flat control                          24 px | raw chroma x100 2.77, noise a/b 0.35/0.22
+      default  dL +0.004 da +0.002 db +0.010 (se 0.065 0.043); chroma ratio 0.994; noise a/b 0.09/0.08; camera R or B < -0.01: 0.00 %
+      guided   dL +0.004 da +0.002 db +0.010 (se 0.064 0.042); chroma ratio 0.994; noise a/b 0.09/0.08; camera R or B < -0.01: 0.00 %
+  ground (35445 px): raw      share with a channel over black + white/1000: 0.079 %; mean channel [0.00020716 0.00045623 0.0004913 ]
+  ground (35445 px): default  share with a channel over black + white/1000: 0.020 %; mean channel [0.00019167 0.00046658 0.00046595]
+  ground (35445 px): guided   share with a channel over black + white/1000: 0.039 %; mean channel [0.0001959  0.00046436 0.00047108]

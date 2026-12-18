@@ -1,0 +1,15 @@
+mark	title	fact
+fine	Every plane read and placed	99 of 99 · none refused
+fine	Four-shot planes	99 of 99 planes from four shots · 30 of them rebuilt from where their shots landed
+fact	Alignment	ON (sidecar), reference frame 49, 99 placed / 0 refused, 0.0 s · held-out error not measured
+fact	In-focus alignment	In-focus census 0.09 px (ordinary map 0.12 px) · in-focus map chosen
+fine	Optical restoration	Restored · lens cutoff measured on this stack (0.632 cycles/px) · 53 of 200 tiles measured (147 near clipping) · glints carried around the filter
+fine	Highlight groups	Used on 99 of 99 planes
+fact	Stand stillness	base members 0.072 / 0.172 px rms across / down over 95 groups; highlight members 0.079 / 0.141 px rms across / down over 95 groups
+fact	Colour outside sRGB	19.41 % of samples brought into sRGB by the knee (limit 1.18)
+fine	Colour fringe refinement	Measured on this stack and applied
+fine	Field of view	Field of view scaled to 0.9932 so every frame covers every pixel (0.7 % of the width dropped)
+fact	Empty planes at the ends	No run of near-empty planes at either end
+fact	Range covers the subject	No recorded detail to place
+fact	Soft spots	Not measured for this render
+fact	Light steady	Not measured (four-shot gains only)

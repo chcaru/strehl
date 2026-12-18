@@ -1,0 +1,2 @@
+hq-c19-hdr.avif                               far-ground 0.43 of image; all-zero 0.0000; mean 0.0295 nits; p99 0.1017 nits; mean code R 28.0 G 36.4 B 48.5
+hq-web.png                                    far-ground 0.35 of image; all-zero 0.0000; mean 0.0303 nits; p99 0.1021 nits; mean code R 30.3 G 36.7 B 50.6

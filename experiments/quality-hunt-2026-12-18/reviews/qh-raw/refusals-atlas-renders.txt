@@ -1,0 +1,52 @@
+ggs (D:/StrehlCaptures/stack-1796516720085-650): 135 groups; offsets windows-first
+    135  assembled                                                               max |gain - 1|: median 0.33 %, max 1.86 %
+ggs-ladder (D:/StrehlCaptures/stack-1796555766941-2293): 135 groups; offsets windows-first
+    132  assembled                                                               max |gain - 1|: median 0.87 %, max 10.28 %
+      1  one shot: offsets [(0, -2),                                             max |gain - 1|: median 10.75 %, max 10.75 %
+      1  rebuilt: witness tiles disagree locally by 1.82 px at p99               max |gain - 1|: median 0.85 %, max 0.85 %
+      1  rebuilt: witness tiles disagree locally by 1.56 px at p99               max |gain - 1|: median 0.49 %, max 0.49 %
+gs (D:/StrehlCaptures/stack-1796268703331-23913): 182 groups; offsets windows-first
+    182  assembled                                                               max |gain - 1|: median 0.24 %, max 2.36 %
+gw (D:/StrehlCaptures/stack-1795460665629-8651): 199 groups; offsets windows-first
+    199  assembled                                                               max |gain - 1|: median 0.11 %, max 0.90 %
+hq (D:/StrehlCaptures/stack-1795371396674-6430): 162 groups; offsets windows-first
+    159  assembled                                                               max |gain - 1|: median 0.29 %, max 8.24 %
+      1  one shot: offsets unmeasurable                                          max |gain - 1|: median 2.22 %, max 2.22 %
+      1  rebuilt: offsets unmeasurable                                           max |gain - 1|: median 1.47 %, max 1.47 %
+      1  rebuilt: witness tiles disagree locally by 0.83 px at p99               max |gain - 1|: median 0.68 %, max 0.68 %
+dfly (D:/StrehlCaptures/stack-1795713444768-14989): 151 groups; offsets windows-first
+    151  assembled                                                               max |gain - 1|: median 0.23 %, max 1.18 %
+bfly7-decode8 (D:/StrehlCaptures/stack-1796648455445-2293): 99 groups; offsets windows-first
+     63  assembled                                                               max |gain - 1|: median 0.22 %, max 0.79 %
+      4  rebuilt: witness tiles disagree locally by 0.62 px at p99               max |gain - 1|: median 0.10 %, max 0.34 %
+      3  rebuilt: offsets [(0, -1),                                              max |gain - 1|: median 0.24 %, max 0.28 %
+      3  rebuilt: witness tiles disagree locally by 0.52 px at p99               max |gain - 1|: median 0.30 %, max 0.33 %
+      2  rebuilt: witness tiles disagree locally by 0.64 px at p99               max |gain - 1|: median 0.09 %, max 0.15 %
+      2  rebuilt: witness tiles disagree locally by 0.66 px at p99               max |gain - 1|: median 0.11 %, max 0.13 %
+      2  rebuilt: witness tiles disagree locally by 0.70 px at p99               max |gain - 1|: median 0.16 %, max 0.19 %
+      1  rebuilt: witness tiles disagree locally by 0.53 px at p99               max |gain - 1|: median 0.34 %, max 0.34 %
+      1  rebuilt: witness tiles disagree locally by 0.51 px at p99               max |gain - 1|: median 0.53 %, max 0.53 %
+      1  rebuilt: witness tiles disagree locally by 0.61 px at p99               max |gain - 1|: median 0.14 %, max 0.14 %
+      1  rebuilt: witness tiles disagree locally by 0.82 px at p99               max |gain - 1|: median 0.21 %, max 0.21 %
+      1  rebuilt: witness tiles disagree locally by 0.60 px at p99               max |gain - 1|: median 0.19 %, max 0.19 %
+      1  rebuilt: witness tiles disagree locally by 0.63 px at p99               max |gain - 1|: median 0.28 %, max 0.28 %
+      1  rebuilt: witness tiles disagree locally by 0.80 px at p99               max |gain - 1|: median 0.09 %, max 0.09 %
+      1  rebuilt: witness tiles disagree locally by 0.75 px at p99               max |gain - 1|: median 0.11 %, max 0.11 %
+      1  rebuilt: witness tiles disagree locally by 1.06 px at p99               max |gain - 1|: median 0.12 %, max 0.12 %
+      1  rebuilt: witness tiles disagree locally by 0.55 px at p99               max |gain - 1|: median 0.34 %, max 0.34 %
+      1  rebuilt: witness tiles disagree locally by 0.79 px at p99               max |gain - 1|: median 0.59 %, max 0.59 %
+      1  rebuilt: witness tiles disagree locally by 0.74 px at p99               max |gain - 1|: median 0.18 %, max 0.18 %
+      1  rebuilt: witness tiles disagree locally by 0.77 px at p99               max |gain - 1|: median 0.17 %, max 0.17 %
+      1  rebuilt: witness tiles disagree locally by 0.78 px at p99               max |gain - 1|: median 0.11 %, max 0.11 %
+      1  rebuilt: witness tiles disagree locally by 0.57 px at p99               max |gain - 1|: median 0.13 %, max 0.13 %
+      1  rebuilt: witness tiles disagree locally by 0.58 px at p99               max |gain - 1|: median 0.16 %, max 0.16 %
+      1  rebuilt: witness tiles disagree locally by 0.65 px at p99               max |gain - 1|: median 0.21 %, max 0.21 %
+      1  rebuilt: witness tiles disagree locally by 0.83 px at p99               max |gain - 1|: median 0.46 %, max 0.46 %
+      1  rebuilt: witness tiles disagree locally by 0.81 px at p99               max |gain - 1|: median 0.27 %, max 0.27 %
+      1  rebuilt: witness tiles disagree locally by 0.76 px at p99               max |gain - 1|: median 0.58 %, max 0.58 %
+n11-decode8 (C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392): 64 groups; offsets windows-first
+     52  assembled                                                               max |gain - 1|: median 0.98 %, max 9.24 %
+      9  rebuilt: offsets [(0, -1),                                              max |gain - 1|: median 0.73 %, max 2.04 %
+      1  rebuilt: offsets unmeasurable                                           max |gain - 1|: median 10.05 %, max 10.05 %
+      1  rebuilt: offsets [(-1, -1),                                             max |gain - 1|: median 0.80 %, max 0.80 %
+      1  rebuilt: offsets [(0, -2),                                              max |gain - 1|: median 0.29 %, max 0.29 %

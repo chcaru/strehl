@@ -1,0 +1,10 @@
+control: white noise of sd 0.5 frames per cell, smoothed as the engine smooths, reads 0.025 (so the statistic is about 0.05 x a per-cell white noise sd)
+control: white noise of sd 1.0 frames per cell, smoothed as the engine smooths, reads 0.051 (so the statistic is about 0.05 x a per-cell white noise sd)
+control: white noise of sd 2.0 frames per cell, smoothed as the engine smooths, reads 0.101 (so the statistic is about 0.05 x a per-cell white noise sd)
+ggs: frames 135; cells with a peak 0.759, contrast>=5 0.230, >=20 0.194, filled 0.241; roughness on 11317 confident cells: robust sigma 0.044 frames, p90 |res| 0.125, p99 0.599
+gs: frames 182; cells with a peak 0.713, contrast>=5 0.279, >=20 0.239, filled 0.287; roughness on 383 confident cells: robust sigma 0.145 frames, p90 |res| 0.483, p99 1.249
+gw: frames 199; cells with a peak 0.765, contrast>=5 0.332, >=20 0.294, filled 0.235; roughness on 21506 confident cells: robust sigma 0.054 frames, p90 |res| 0.184, p99 0.785
+hq: frames 162; cells with a peak 0.757, contrast>=5 0.510, >=20 0.466, filled 0.243; roughness on 30238 confident cells: robust sigma 0.034 frames, p90 |res| 0.123, p99 0.648
+dfly: frames 151; cells with a peak 0.646, contrast>=5 0.443, >=20 0.344, filled 0.354; roughness on 1066 confident cells: robust sigma 0.075 frames, p90 |res| 0.268, p99 0.938
+bfly7-decode8: frames 99; cells with a peak 0.908, contrast>=5 0.868, >=20 0.814, filled 0.092; roughness on 58628 confident cells: robust sigma 0.052 frames, p90 |res| 0.115, p99 0.312
+n11-decode8: frames 64; cells with a peak 0.268, contrast>=5 0.103, >=20 0.089, filled 0.732; roughness on 1015 confident cells: robust sigma 0.050 frames, p90 |res| 0.086, p99 0.166

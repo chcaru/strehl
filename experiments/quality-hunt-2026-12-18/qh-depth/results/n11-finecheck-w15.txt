@@ -1,0 +1,12 @@
+contrast >= 5: 20.8 % of pixels; odd - even robust sd 1.068 frames -> one half-stack 0.755, full stack 0.534 frames = 8.3 um; median odd - even +0.211
+contrast >= 20: 13.0 % of pixels; odd - even robust sd 0.454 frames -> one half-stack 0.321, full stack 0.227 frames = 3.5 um; median odd - even +0.104
+contrast >= 50: 10.3 % of pixels; odd - even robust sd 0.371 frames -> one half-stack 0.262, full stack 0.185 frames = 2.9 um; median odd - even +0.076
+placebo (even shifted 40 px): odd - even robust sd 3.281 frames
+fine minus the engine's page where both are confident: median +1.293, robust sd 1.545, p95 |d| 6.89 frames (7.6 % of pixels)
+engine page filled from neighbours (contrast 0): 73.2 % of cells; fine map pixels with contrast < 1: 0.2 %
+second peak >= 0.3 of the first, 5+ frames away, among contrast >= 5 pixels: 37.3 %
+second peak >= 0.5 of the first, 5+ frames away, among contrast >= 5 pixels: 26.9 %
+NOTE (added later the same night): the line "fine minus the engine's page" above compares the two maps
+without the geometry correction (the master and its page sit about 1.27 % larger than the alignment
+reference frame the fine map lives on; n11pair.py, n11-pair-geometry-consistency.json). With the fitted
+map the median difference is +0.09 frames: page-steps-n11-fixed-affine.txt supersedes that line.

@@ -1,0 +1,16 @@
+Period-2 power on fixed 96 px boxes: owner's old master against today's fresh master of the same capture
+(scripts/hpview.py: PQ-coded channel minus its 3x3 mean, Hann window, |FFT|^2 at 0.5 cycles/px along x, along y
+and on the diagonal, and the box's median spectral power). Old = the owner's run master; new = r/<tag>/master.tiff
+rendered by candidate 19 at the desktop's defaults (render2.py) on 2026-12-18.
+
+green-gold scarab, box (4950,4600) 96 px, G: old x 1.27e6 y 1.64e3 diag 178, median 6.86e3 | new x 4.31e4 y 380 diag 93, median 6.62e3
+                                       R-G: old x 3.37e5 y 469, median 215 | new x 4.88e3 y 0.002, median 168
+green scarab, box (6976,3136) 96 px, G: old x 2.16e7 y 1.19e7 diag 2.69e6, median 2.2e5 | new x 1.91e6 y 5.05e6 diag 1.08e5, median 1.46e5
+                                  R-G: old x 3.19e5 y 2.81e6 diag 1.81e7, median 1.4e5 | new x 1.97e4 y 3.5e3 diag 4.12e3, median 2.2e4
+glitter weevil, box (6464,2368) 96 px, G: old x 3.98e7 y 4.12e7 diag 3.39e7, median 1.77e5 | new x 8.62e3 y 5.65e4 diag 5.42e4, median 3.88e4
+                                    R-G: old x 1.16e8 y 1.29e8 diag 1.13e6, median 3.78e5 | new x 4.49e5 y 7.58e4 diag 50, median 1.54e5
+residual in today's render, green scarab glint box (5170,2100) 96 px, new only, G: x 3.21e6 y 7.37e6 diag 2.22e4, median 4.72e4 (68x, 156x)
+dark weevil body box (2380,4940) 96 px, G: new x 945 y 2.06e3 diag 1.19e5, median 6.2e3 (diag 19x, not visible at x8 high-pass)
+dragonfly, box (6420,1590) 96 px, G: old x 3.23e7 y 4.4e7, median 7.27e3 | new x 4.44e4 y 2.76e5, median 1.32e4
+                                R-G: old x 5.01e7 y 9.14e7, median 1.17e4 | new x 4.55e5 y 4.69e6, median 2.42e5
+harlequin hair box (7480,3120) 96 px, G: old diag 2.43e4, median 8.48e3 | new diag 5.91e5, median 1.42e4 (real hair at 2-3 px pitch, crisper in the fresh render: crop f8)

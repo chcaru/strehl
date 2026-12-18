@@ -1,0 +1,4 @@
+head {'c19_speed6_vs_uncoded_M1': 94.87, 'M2': 96.44, 'published_vs_c19_uncoded_M1': 92.89, 'max_abs_pq_codes': 6.530845363757811}
+elytra {'c19_speed6_vs_uncoded_M1': 94.83, 'M2': 95.98, 'published_vs_c19_uncoded_M1': 94.37, 'max_abs_pq_codes': 6.318016287389285}
+tarsus {'c19_speed6_vs_uncoded_M1': 95.35, 'M2': 96.71, 'published_vs_c19_uncoded_M1': 92.13, 'max_abs_pq_codes': 9.343644757611747}
+leg {'c19_speed6_vs_uncoded_M1': 95.42, 'M2': 96.71, 'published_vs_c19_uncoded_M1': 93.3, 'max_abs_pq_codes': 7.555561708690083}

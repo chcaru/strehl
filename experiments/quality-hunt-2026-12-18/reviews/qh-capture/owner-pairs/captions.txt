@@ -1,0 +1,11 @@
+Night 11's close-up (weevil, 2.83x, f/8, 8 s), candidate 19 at the desktop's settings; lane qh-capture's three renders
+(C:\strehl-scratch\impl\qh-capture\r\: n11-full master 9c4616c7..., n11-every2b 996d5894..., n11-every3 4b4fd22e...).
+Each file: three 384 x 384 panels at native scale, left to right: every plane (step 17), every second plane (step 34),
+every third plane (step 51). Origin (y, x) is in the step-17 render; each arm is moved by the whole-pixel offset that
+registers its linear master to the step-17 master over a 512 px window at the crop (pairs.py). Transform: result.tiff
+(sRGB 16-bit) top byte, nothing else, the same for every panel.
+
+step-1500-1450-384.png: origin (1500, 1450); arms offset step 34 (+4, +8), step 51 (+3, +6). The antenna club's scales: step 34 is visibly softer than step 17 here, and step 51 is not, so the softness is not the step itself.
+step-2112-1472-384.png: origin (2112, 1472); arms offset step 34 (+2, +8), step 51 (+2, +6). The club's lower edge: the same pattern, the golden setae softest at step 34.
+step-5900-4600-384.png: origin (5900, 4600); arms offset (-6, -1) both. A place on the body that the block metric listed among the worst: the three panels look the same.
+pinned-dark-3700-380-384.png (third look): origin (3700, 380), 384 px each, native scale, left to right: step 17 (n11-p17), step 34 even planes (n11-p34e), step 34 odd planes (n11-p34o), all with the full stack's placement pinned (0, 0 px); result.tiff top byte. Dark in-focus cuticle: step 34's doubled noise power does not show here.

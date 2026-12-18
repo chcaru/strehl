@@ -1,0 +1,24 @@
+Body rates at the close-up, e-/s per photosite (survey 2026-12-17, MEASURED):
+  r: p25   138.9, p50   254.0, p99  1081.4
+  g: p25   347.2, p50   769.9, p99  2559.7
+  b: p25   134.9, p50   307.6, p99   960.4
+
+Furnace blur scenarios (sigma px; kept signal power at B2 0.18 and B3 0.30 cycles/px):
+  as at life size (x1): sigma 0.29 px, B2 0.90, B3 0.75
+  scaled to 2.83x (ARGUED): sigma 0.81 px, B2 0.43, B3 0.10
+
+policy | planes | s/plane | minutes | held | light/depth | SNR/frame g p25, b p25 | B2 SNR power/depth (x1, 2.83x) | B3 (x1, 2.83x)
+P0 today: ISO 100, 8 s, step 17 | 350 | 43.0 | 266 | 0.30 | 1.00 | 53, 33 | 0.93, 0.60 | 0.82, 0.36
+P1 ISO 100, 2 s, step 17 | 350 | 18.9 | 126 | 0.68 | 0.25 | 26, 16 | 0.24, 0.20 | 0.23, 0.18
+P2 ISO 400, 2 s, step 17 | 350 | 18.9 | 126 | 0.68 | 0.25 | 26, 16 | 0.24, 0.20 | 0.23, 0.18
+P3 ISO 100, 8 s, step 17, held chunks | 350 | 43.0 | 371 | 1.00 | 1.00 | 53, 33 | 1.00, 1.00 | 1.00, 1.00
+P4 4x light, ISO 100, 2 s, step 17 | 350 | 17.1 | 115 | 0.75 | 1.00 | 53, 33 | 0.98, 0.86 | 0.94, 0.78
+P5 2x light, ISO 100, 4 s, step 17, chunks | 350 | 25.6 | 200 | 1.00 | 1.00 | 53, 33 | 1.00, 1.00 | 1.00, 1.00
+P6 ISO 100, 8 s, step 25, held chunks | 238 | 43.0 | 255 | 1.00 | 0.68 | 53, 33 | 0.68, 0.68 | 0.68, 0.68
+P7 8x light, ISO 100, 1 s, step 17 | 350 | 13.1 | 91 | 0.98 | 1.00 | 53, 33 | 1.00, 0.99 | 0.99, 0.98
+
+Read noise against photon noise at the body's lower quartile, blue, 2 s:
+  ISO 100: 270 e-, SNR 16.11
+  ISO 400: 270 e-, SNR 16.37
+Tone where ISO 400 gains 10 % SNR over ISO 100 at equal exposure time (DERIVED):
+  41 electrons a frame

@@ -1,0 +1,19 @@
+products/ggs-stereo-page-cross-web.jpg: green-gold scarab, stereo pair for cross-eyed viewing (right-eye view on the left), Web size per eye, from today's picture and depth page, disparity the lens's own at +-0.7 of its aperture.
+products/ggs-stereo-page-parallel-web.jpg: the same pair for parallel viewing (left-eye view on the left).
+products/ggs-wiggle-third-web.gif: the same, as a five-view rocking loop at a third of the Web size.
+products/n11-closeup-stereo-dibr-cross-web.jpg: tonight's weevil close-up (2.85x), cross-eyed pair from the picture and the per-pixel depth, its disparity checked against the lens's own aperture views to about 1 plane px.
+products/n11-closeup-stereo-dibr-parallel-web.jpg: the same pair for parallel viewing.
+products/n11-closeup-stereo-lf-cross-web.jpg: the close-up as two true views from either side of the lens's aperture, synthesised from the 64 aligned frames with no depth map (softer than the finished picture), cross-eyed.
+products/n11-closeup-stereo-lf-parallel-web.jpg: the same true views for parallel viewing.
+products/ggs-relief-today-vs-depth-shaded-web.jpg: green-gold scarab at the Web size, today's picture (left) and a gentle shading from the depth page with light from the upper left (right); not proposed (blotches at native scale).
+crops/lf-scape-plane-x504-y824-256px-left-centre-right-plainsum.png: close-up scape, plane px (504, 824), 256 px, camera RGB: aperture views from -0.7, 0, +0.7 and the plain sum of the frames they are computed from.
+crops/matte-gs-evidence-only-x560-y3400-256px.png: green scarab leg, master (560, 3400), 256 px; unkeyed | today's key | focus-evidence matte; above as developed, below linear x16: the matte cuts a soft leg.
+crops/matte-gs-hybrid05-x7150-y4580-192px.png: green scarab, master (7150, 4580), 192 px; unkeyed | today's key | evidence-or-0.5-nit matte: holes in dim smooth cuticle.
+crops/matte-hq-rescue-L05-x3868-y1830-256px.png: harlequin body, master (3868, 1830), 256 px; unkeyed | a 0.5 nit level cut | the same with focus evidence: the evidence keeps dark textured cuticle.
+crops/relief-ggs-page-x4200-y2600-384px-today-relit.png: green-gold scarab elytron, master (4200, 2600), 384 px; today | shaded from the depth page: a soft dark blotch where the page fails beside a dark stripe.
+crops/relief-n11-x1700-y4300-384px-default-relit15-relit6-relief1.png: close-up scales, master (1700, 4300), 384 px; default develop | shaded from per-pixel depth (smoothed 1.5 px) | (6 px) | Develop's Relief 1.0.
+crops/overview-ggs-picture-depth-contrast-resized.jpg: orientation only, resized: picture | depth page (turbo, dimmed where filled) | log contrast page.
+crops/overview-n11-picture-depth-contrast-resized.jpg: orientation only, resized: the close-up's picture | depth page | log contrast page (73 % of cells filled).
+crops/overview-n11-fine-vs-page-resized.jpg: orientation only, resized: the close-up's per-pixel depth from the RAWs | the engine's page, same colour scale (the two grids differ by the 1 % geometry offset).
+crops/stereo-ggs-leg-setae-plane-x1300-y1820-256px-aperture-vs-pagewarp.png: green-gold scarab leg with setae, plane px (1300, 1820), 256 px; true aperture views left | right (camera RGB, gamma) above, the depth-page warp left | right (the render's sRGB) below: setae stay attached.
+products/n11-closeup-aperture-loop-512.gif: tonight's close-up as eight true views from a circle around the lens's aperture (0.7 of its radius), synthesised from the focal stack with no depth map; 512 px, resized.

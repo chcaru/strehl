@@ -1,0 +1,7 @@
+crop (1500, 500) 2048 px of C:/Users/chris/Pictures/Strehl/strehl-1796662060204-26336-0/master.tiff
+threshold: camera R or B under -0.00977 (twice the restoration floor at a white-balance gain of 3)
+  ground side of the silhouette, 1-2 px   :       10 of   274215 (  0.00 %), least R/B -0.0638
+  subject side, 1-2 px                    :       83 of   192880 (  0.04 %), least R/B -0.0819
+  ring around glints, 1-2 px              :      252 of    65760 (  0.38 %), least R/B -0.1981
+  subject, 8 px from ground and glints    :      515 of  1825984 (  0.03 %), least R/B -0.0761
+  ground, 8 px from the subject           :        0 of   437574 (  0.00 %), least R/B +0.0041

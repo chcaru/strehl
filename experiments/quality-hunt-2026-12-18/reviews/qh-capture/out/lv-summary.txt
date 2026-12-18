@@ -1,0 +1,29 @@
+mask: 2292 blocks of 14751 (32 x 32 sites a block, per plane)
+set	shutter	groups	spread median %	max %	over 2 %	level/8s-equiv mean (C frame 1 = 1)	watts range
+C	1.0 s ISO 100	8	0.98	3.24	2	0.9781	195.6-198.2
+C	8.0 s ISO 100	16	3.78	12.90	11	1.0008	196.3-200.0
+C2	8.0 s ISO 100	6	2.15	9.51	3	1.0052	199.1-200.9
+E-R4	2.0 s ISO 100	4	6.11	17.59	3	0.9254	190.3-201.4
+E-R4	2.0 s ISO 400	4	2.98	4.23	3	0.9938	197.8-201.0
+E-R4	8.0 s ISO 100	4	7.02	10.32	4	0.9625	196.4-198.8
+G-R5-furnace	8.0 s ISO 100	6	5.09	11.25	5	0.9336	192.9-199.1
+colour within groups: d ln(R/G) / d ln G = -0.096, d ln(B/G) / d ln G = +0.103 (frames 192)
+filament prediction at 3300 K (Wien, 460/540/600 nm, light ~ T^8): R/G -0.10, B/G +0.17 per unit ln level
+C 8 s: n 16; r(group mean, W) 0.92 slope 4.44; r(member 4, W) 0.95 slope 4.81; r(mean, V) 0.10; W 196.3-200.0, V 117.4-119.1
+hold 2, all 8 s (C, C2, E-R4): n 26; r(group mean, W) 0.81 slope 3.59; r(member 4, W) 0.88 slope 4.69; r(mean, V) -0.10; W 196.3-200.9, V 117.4-119.2
+hold 2, every group: n 42; r(group mean, W) 0.87 slope 3.13; r(member 4, W) 0.90 slope 4.24; r(mean, V) -0.08; W 190.3-201.4, V 117.4-119.3
+G (furnace): n 6; r(group mean, W) 0.80 slope 2.39; r(member 4, W) 0.95 slope 4.17; r(mean, V) 0.30; W 192.9-199.1, V 117.1-118.3
+all at 60,680: n 48; r(group mean, W) 0.87 slope 3.28; r(member 4, W) 0.91 slope 4.40; r(mean, V) 0.17; W 190.3-201.4, V 117.1-119.3
+E-R4 arms, group mean level (8 s equivalent) in time order:
+  8.0 s ISO 100  0.9851  spread 10.32 %  196.9 W
+  2.0 s ISO 400  1.0129  spread 2.05 %  201.0 W
+  2.0 s ISO 100  0.9923  spread 5.43 %  201.4 W
+  8.0 s ISO 100  0.9865  spread 3.92 %  198.8 W
+  2.0 s ISO 400  0.9832  spread 4.23 %  199.1 W
+  2.0 s ISO 100  0.9005  spread 6.79 %  194.8 W
+  8.0 s ISO 100  0.9304  spread 8.81 %  196.8 W
+  2.0 s ISO 400  1.0003  spread 0.87 %  199.3 W
+  2.0 s ISO 100  0.9307  spread 1.34 %  196.9 W
+  8.0 s ISO 100  0.9479  spread 5.24 %  196.4 W
+  2.0 s ISO 400  0.9788  spread 3.91 %  197.8 W
+  2.0 s ISO 100  0.8783  spread 17.59 %  190.3 W

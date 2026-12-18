@@ -1,0 +1,255 @@
+{
+ "pil-q72": {
+  "bytes": 1800170,
+  "whole": {
+   "ssimulacra2": 83.22,
+   "butteraugli": 1.693,
+   "pnorm3": 0.633
+  },
+  "scales-green": {
+   "ssimulacra2": 84.97,
+   "butteraugli": 1.497,
+   "pnorm3": 0.619
+  },
+  "hairs-body": {
+   "ssimulacra2": 80.78,
+   "butteraugli": 1.56,
+   "pnorm3": 0.793
+  },
+  "falloff-dark": {
+   "ssimulacra2": 85.44,
+   "butteraugli": 1.012,
+   "pnorm3": 0.425
+  }
+ },
+ "pil-q80": {
+  "bytes": 2300449,
+  "whole": {
+   "ssimulacra2": 86.76,
+   "butteraugli": 1.328,
+   "pnorm3": 0.507
+  },
+  "scales-green": {
+   "ssimulacra2": 88.26,
+   "butteraugli": 1.279,
+   "pnorm3": 0.492
+  },
+  "hairs-body": {
+   "ssimulacra2": 85.32,
+   "butteraugli": 1.328,
+   "pnorm3": 0.635
+  },
+  "falloff-dark": {
+   "ssimulacra2": 88.49,
+   "butteraugli": 0.793,
+   "pnorm3": 0.343
+  }
+ },
+ "pil-q84": {
+  "bytes": 2763564,
+  "whole": {
+   "ssimulacra2": 88.82,
+   "butteraugli": 1.132,
+   "pnorm3": 0.427
+  },
+  "scales-green": {
+   "ssimulacra2": 90.06,
+   "butteraugli": 0.895,
+   "pnorm3": 0.411
+  },
+  "hairs-body": {
+   "ssimulacra2": 88.1,
+   "butteraugli": 1.032,
+   "pnorm3": 0.535
+  },
+  "falloff-dark": {
+   "ssimulacra2": 90.3,
+   "butteraugli": 0.781,
+   "pnorm3": 0.293
+  }
+ },
+ "pil-q90": {
+  "bytes": 3769677,
+  "whole": {
+   "ssimulacra2": 91.49,
+   "butteraugli": 0.767,
+   "pnorm3": 0.323
+  },
+  "scales-green": {
+   "ssimulacra2": 92.74,
+   "butteraugli": 0.696,
+   "pnorm3": 0.31
+  },
+  "hairs-body": {
+   "ssimulacra2": 91.66,
+   "butteraugli": 0.767,
+   "pnorm3": 0.407
+  },
+  "falloff-dark": {
+   "ssimulacra2": 92.82,
+   "butteraugli": 0.527,
+   "pnorm3": 0.214
+  }
+ },
+ "pil-q95": {
+  "bytes": 5207418,
+  "whole": {
+   "ssimulacra2": 93.09,
+   "butteraugli": 0.606,
+   "pnorm3": 0.255
+  },
+  "scales-green": {
+   "ssimulacra2": 94.17,
+   "butteraugli": 0.505,
+   "pnorm3": 0.242
+  },
+  "hairs-body": {
+   "ssimulacra2": 93.74,
+   "butteraugli": 0.554,
+   "pnorm3": 0.319
+  },
+  "falloff-dark": {
+   "ssimulacra2": 94.2,
+   "butteraugli": 0.38,
+   "pnorm3": 0.159
+  }
+ },
+ "pil-q100": {
+  "bytes": 8716987,
+  "whole": {
+   "ssimulacra2": 94.47,
+   "butteraugli": 0.443,
+   "pnorm3": 0.213
+  },
+  "scales-green": {
+   "ssimulacra2": 95.88,
+   "butteraugli": 0.3,
+   "pnorm3": 0.19
+  },
+  "hairs-body": {
+   "ssimulacra2": 95.99,
+   "butteraugli": 0.396,
+   "pnorm3": 0.253
+  },
+  "falloff-dark": {
+   "ssimulacra2": 95.49,
+   "butteraugli": 0.239,
+   "pnorm3": 0.091
+  }
+ },
+ "pil-dith-q84": {
+  "bytes": 2769264,
+  "whole": {
+   "ssimulacra2": 88.62,
+   "butteraugli": 1.199,
+   "pnorm3": 0.44
+  },
+  "scales-green": {
+   "ssimulacra2": 90.01,
+   "butteraugli": 0.961,
+   "pnorm3": 0.425
+  },
+  "hairs-body": {
+   "ssimulacra2": 87.95,
+   "butteraugli": 1.097,
+   "pnorm3": 0.551
+  },
+  "falloff-dark": {
+   "ssimulacra2": 90.29,
+   "butteraugli": 0.743,
+   "pnorm3": 0.299
+  }
+ },
+ "pil-dith-q95": {
+  "bytes": 5245237,
+  "whole": {
+   "ssimulacra2": 92.66,
+   "butteraugli": 0.711,
+   "pnorm3": 0.285
+  },
+  "scales-green": {
+   "ssimulacra2": 93.77,
+   "butteraugli": 0.551,
+   "pnorm3": 0.27
+  },
+  "hairs-body": {
+   "ssimulacra2": 93.08,
+   "butteraugli": 0.711,
+   "pnorm3": 0.359
+  },
+  "falloff-dark": {
+   "ssimulacra2": 93.86,
+   "butteraugli": 0.443,
+   "pnorm3": 0.185
+  }
+ },
+ "aom10-crf20": {
+  "bytes": 1585370,
+  "whole": {
+   "ssimulacra2": 80.31,
+   "butteraugli": 2.007,
+   "pnorm3": 0.7
+  },
+  "scales-green": {
+   "ssimulacra2": 82.76,
+   "butteraugli": 1.511,
+   "pnorm3": 0.655
+  },
+  "hairs-body": {
+   "ssimulacra2": 77.22,
+   "butteraugli": 1.85,
+   "pnorm3": 0.89
+  },
+  "falloff-dark": {
+   "ssimulacra2": 82.72,
+   "butteraugli": 1.314,
+   "pnorm3": 0.501
+  }
+ },
+ "aom10-crf12": {
+  "bytes": 2501988,
+  "whole": {
+   "ssimulacra2": 88.08,
+   "butteraugli": 1.255,
+   "pnorm3": 0.441
+  },
+  "scales-green": {
+   "ssimulacra2": 89.53,
+   "butteraugli": 0.973,
+   "pnorm3": 0.406
+  },
+  "hairs-body": {
+   "ssimulacra2": 86.89,
+   "butteraugli": 1.255,
+   "pnorm3": 0.563
+  },
+  "falloff-dark": {
+   "ssimulacra2": 89.82,
+   "butteraugli": 0.803,
+   "pnorm3": 0.316
+  }
+ },
+ "aom10-crf6": {
+  "bytes": 4389637,
+  "whole": {
+   "ssimulacra2": 93.45,
+   "butteraugli": 0.609,
+   "pnorm3": 0.242
+  },
+  "scales-green": {
+   "ssimulacra2": 94.51,
+   "butteraugli": 0.473,
+   "pnorm3": 0.216
+  },
+  "hairs-body": {
+   "ssimulacra2": 93.8,
+   "butteraugli": 0.606,
+   "pnorm3": 0.3
+  },
+  "falloff-dark": {
+   "ssimulacra2": 94.69,
+   "butteraugli": 0.411,
+   "pnorm3": 0.165
+  }
+ }
+}

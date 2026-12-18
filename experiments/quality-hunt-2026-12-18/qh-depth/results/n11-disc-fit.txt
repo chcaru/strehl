@@ -1,0 +1,22 @@
+control: disc radius 4.0 planted -> 4.00
+patches: 40
+lower index: |d| : median disc r, gaussian s, residual share disc / gauss
+    2 : r 0.00  s 0.50  res 0.007 / 0.007
+    4 : r 0.25  s 0.90  res 0.018 / 0.016
+    6 : r 2.50  s 1.50  res 0.023 / 0.029
+    8 : r 3.75  s 2.35  res 0.029 / 0.040
+   10 : r 5.00  s 3.15  res 0.037 / 0.058
+   12 : r 6.25  s 3.65  res 0.050 / 0.068
+   16 : r 8.25  s 4.95  res 0.059 / 0.100
+   20 : r 10.00  s 6.35  res 0.098 / 0.201
+   disc radius slope over |d| >= 6: 0.509 plane px per frame, intercept 0.30
+higher index: |d| : median disc r, gaussian s, residual share disc / gauss
+    2 : r 0.00  s 0.55  res 0.012 / 0.010
+    4 : r 0.00  s 1.05  res 0.032 / 0.023
+    6 : r 2.75  s 1.65  res 0.041 / 0.036
+    8 : r 4.00  s 2.35  res 0.057 / 0.046
+   10 : r 5.25  s 3.05  res 0.072 / 0.061
+   12 : r 6.00  s 3.65  res 0.081 / 0.069
+   16 : r 8.38  s 4.80  res 0.101 / 0.100
+   20 : r 9.75  s 5.65  res 0.118 / 0.110
+   disc radius slope over |d| >= 6: 0.508 plane px per frame, intercept -0.08

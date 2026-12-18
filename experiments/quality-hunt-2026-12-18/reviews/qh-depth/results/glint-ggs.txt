@@ -1,0 +1,5 @@
+ggs: glint threshold 65535 (99.8th percentile of the subject's brightest channel), blobs measured 295; cover k 0.9907
+per-pixel depth, glint minus surrounding surface (frames; negative = deeper, further from the camera): median +0.92, p10 -1.73, p90 +16.03, share deeper by > 3 frames 2 %
+control (same shapes at random non-glint subject places): median -0.05, p10 -1.25, p90 +1.15, deeper by > 3 frames 6 % (291 blobs)
+engine page at the glint minus the page on its ring: median -0.07, p10 -1.95
+engine page at the glint minus the per-pixel surface depth around it (what the depth-page pair draws the glint's neighbourhood at, relative to the surface): median -0.90, p10 -6.42, p90 +6.57

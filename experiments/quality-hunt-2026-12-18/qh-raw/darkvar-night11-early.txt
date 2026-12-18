@@ -1,0 +1,4 @@
+    1 s, 16 frames: per-site var median 1.296 DN^2 (sd 1.138), mean 1.797 (sd 1.341), share over 4x median 0.0252; neighbour corr along row +0.0662, along column +0.0498; high/low quarter power 0.830
+    5 s, 8 frames: per-site var median 1.268 DN^2 (sd 1.126), mean 1.857 (sd 1.363), share over 4x median 0.0240; neighbour corr along row +0.0661, along column +0.0496; high/low quarter power 0.830
+    8 s, 16 frames: per-site var median 1.896 DN^2 (sd 1.377), mean 2.543 (sd 1.595), share over 4x median 0.0265; neighbour corr along row +0.0145, along column -0.0004; high/low quarter power 0.997
+ 0.01 s, 16 frames: per-site var median 1.196 DN^2 (sd 1.094), mean 1.725 (sd 1.313), share over 4x median 0.0262; neighbour corr along row +0.0669, along column +0.0499; high/low quarter power 0.828

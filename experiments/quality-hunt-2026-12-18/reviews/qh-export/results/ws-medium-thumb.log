@@ -1,0 +1,8 @@
+ws medium site {'bytes': 127857, 's2_M1': 55.9, 's2_M2': 54.91}
+ws medium pq-crf16 {'bytes': 213356, 's2_M1': 67.24, 's2_M2': 61.47}
+ws medium zlin-crf16 {'bytes': 271356, 's2_M1': 72.43, 's2_M2': 78.5}
+ws medium zlin-crf25 {'bytes': 153721, 's2_M1': 57.93, 's2_M2': 66.48}
+ws thumb site {'bytes': 26922, 's2_M1': 44.53, 's2_M2': 51.53}
+ws thumb pq-crf16 {'bytes': 39208, 's2_M1': 51.05, 's2_M2': 54.02}
+ws thumb zlin-crf16 {'bytes': 42680, 's2_M1': 71.88, 's2_M2': 82.2}
+ws thumb zlin-crf25 {'bytes': 28941, 's2_M1': 57.52, 's2_M2': 75.27}

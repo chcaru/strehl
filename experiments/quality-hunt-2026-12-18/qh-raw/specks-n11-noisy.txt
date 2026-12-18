@@ -1,0 +1,16 @@
+== noisy sd >= 8
+hot sites >= 8.0 DN: 48269, on the ground 19822
+R = 3.0: specks within R of a hot site 1.31 % (placebo 1.11 +- 0.19); hot sites with a speck within R 0.4 % (placebo 0.3 +- 0.0)
+matched specks whose channel equals the site's colour: 40.3 % (chance about 33 %)
+== noisy sd >= 12
+hot sites >= 12.0 DN: 3009, on the ground 1244
+R = 3.0: specks within R of a hot site 0.24 % (placebo 0.08 +- 0.06); hot sites with a speck within R 0.5 % (placebo 0.4 +- 0.2)
+matched specks whose channel equals the site's colour: 35.7 % (chance about 33 %)
+== hot mean >= 20, R 12
+hot sites >= 20.0 DN: 1800, on the ground 768
+R = 12.0: specks within R of a hot site 1.94 % (placebo 1.05 +- 0.42); hot sites with a speck within R 6.5 % (placebo 4.6 +- 1.1)
+matched specks whose channel equals the site's colour: 39.9 % (chance about 33 %)
+== noisy sd >= 12, R 12
+hot sites >= 12.0 DN: 3009, on the ground 1244
+R = 12.0: specks within R of a hot site 1.81 % (placebo 1.33 +- 0.24); hot sites with a speck within R 4.6 % (placebo 4.2 +- 0.3)
+matched specks whose channel equals the site's colour: 53.5 % (chance about 33 %)

@@ -1,0 +1,22 @@
+scripts/edgeside.py: colour spill outside a bright structure split by the side it faces (inward = toward the
+picture's centre). Ratios: per channel light outside over light 1-3 px inside, relative to green's.
+
+Controls (python -I edgeside.py --control), synthetic 12 px bar on black:
+control neutral blur (sigma 2): every side 1.00 / 1.00 (red/green, blue/green), 1-3 and 4-8 px
+control axial (R sigma 3, G 2, B 3.5): left and right alike: 1-3 px red 1.80 blue 2.11; 4-8 px red 8.64 blue 15.18
+control lateral (B +1.5 px x, R -1.5 px x; bar right of centre): inward red 2.72 blue 0.26 (1-3 px), 6.55 / 0.10
+  (4-8 px); outward red 0.28 blue 2.69, 0.10 / 6.55 (opposite signs on opposite sides)
+control real blue rim, neutral blur: 1-3 px red 1.00 blue 1.17; 4-8 px red 1.00 blue 1.23 on every side
+  (the lane's rimspill construction, 4-8 px outside over 1-3 px inside, reads 1.23 with no colour error at all)
+
+Fresh masters (the lane's kept r/<tag>/master.tiff, candidate 19):
+bfly7-decode8 origin (8990,3540) 64 px (a thin leg near the right edge, x of 9504):
+  inward   1-3 px red/green 1.15 blue/green 1.39 | 4-8 px red/green 0.90 blue/green 1.71
+  outward  1-3 px red/green 1.10 blue/green 0.87 | 4-8 px red/green 0.64 blue/green 0.83
+bfly7-decode8 origin (9000,3400) 256 px (several legs):
+  inward   1-3 px red/green 1.15 blue/green 1.59 | 4-8 px red/green 1.05 blue/green 1.80
+  outward  1-3 px red/green 0.99 blue/green 1.26 | 4-8 px red/green 0.92 blue/green 1.14
+hq origin (560,4520) 120 px (the harlequin femur of the lane's e7 pair, near the left edge):
+  inward   1-3 px red/green 1.03 blue/green 1.55 | 4-8 px red/green 1.15 blue/green 2.46
+  outward  1-3 px red/green 1.17 blue/green 0.87 | 4-8 px red/green 1.18 blue/green 0.82
+  (the outward side borders the beetle's dark fur, not empty ground: confounded on that side)

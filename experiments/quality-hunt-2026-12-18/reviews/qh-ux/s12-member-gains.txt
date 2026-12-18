@@ -1,0 +1,21 @@
+ggs: groups 135 with gains 135; over 2 %: 0; worst 1.9 % (plane 62, member 4); p95 |gain-1| 0.59 %
+   mean signed gain-1 by member: {2: 0.04, 3: 0.14, 4: 0.17}  sd: {2: 0.33, 3: 0.24, 4: 0.28}
+   top: ['plane 62 frame 61 m4 +1.9% assembled', 'plane 28 frame 27 m4 +0.9% assembled', 'plane 22 frame 21 m2 +0.8% assembled', 'plane 81 frame 80 m2 -0.8% assembled', 'plane 76 frame 75 m4 +0.8% assembled', 'plane 24 frame 23 m2 +0.8% assembled']
+gs: groups 182 with gains 182; over 2 %: 1; worst 2.4 % (plane 89, member 4); p95 |gain-1| 0.54 %
+   mean signed gain-1 by member: {2: -0.01, 3: 0.02, 4: 0.02}  sd: {2: 0.21, 3: 0.3, 4: 0.36}
+   top: ['plane 89 frame 88 m4 -2.4% assembled', 'plane 88 frame 87 m4 +1.7% assembled', 'plane 98 frame 97 m4 +1.0% assembled', 'plane 99 frame 98 m3 +0.9% assembled', 'plane 26 frame 25 m4 +0.9% assembled', 'plane 58 frame 57 m4 +0.8% assembled']
+gw: groups 199 with gains 199; over 2 %: 0; worst 0.9 % (plane 123, member 3); p95 |gain-1| 0.39 %
+   mean signed gain-1 by member: {2: -0.05, 3: -0.08, 4: -0.06}  sd: {2: 0.16, 3: 0.19, 4: 0.17}
+   top: ['plane 123 frame 122 m3 -0.9% assembled', 'plane 165 frame 164 m4 -0.9% assembled', 'plane 167 frame 166 m3 -0.8% assembled', 'plane 96 frame 95 m3 -0.8% assembled', 'plane 172 frame 171 m3 -0.6% assembled', 'plane 166 frame 165 m3 -0.6% assembled']
+hq: groups 162 with gains 162; over 2 %: 10; worst 8.2 % (plane 70, member 3); p95 |gain-1| 1.35 %
+   mean signed gain-1 by member: {2: 0.14, 3: 0.04, 4: -0.11}  sd: {2: 0.54, 3: 0.84, 4: 0.99}
+   top: ['plane 70 frame 69 m3 +8.2% assembled', 'plane 77 frame 76 m4 -5.0% assembled', 'plane 82 frame 81 m4 -4.3% assembled', 'plane 76 frame 75 m4 +4.3% assembled', 'plane 75 frame 74 m2 +3.8% assembled', 'plane 74 frame 73 m4 +3.5% assembled']
+dfly: groups 151 with gains 151; over 2 %: 0; worst 1.2 % (plane 102, member 3); p95 |gain-1| 0.59 %
+   mean signed gain-1 by member: {2: -0.03, 3: -0.07, 4: -0.04}  sd: {2: 0.21, 3: 0.3, 4: 0.27}
+   top: ['plane 102 frame 101 m3 -1.2% assembled', 'plane 44 frame 43 m3 -0.9% assembled', 'plane 109 frame 108 m4 -0.9% assembled', 'plane 79 frame 78 m3 -0.9% assembled', 'plane 50 frame 49 m3 +0.8% assembled', 'plane 56 frame 55 m3 +0.8% assembled']
+bfly7-decode8: groups 99 with gains 99; over 2 %: 0; worst 0.8 % (plane 94, member 4); p95 |gain-1| 0.43 %
+   mean signed gain-1 by member: {2: -0.05, 3: -0.07, 4: -0.03}  sd: {2: 0.19, 3: 0.2, 4: 0.21}
+   top: ['plane 94 frame 93 m4 +0.8% assembled', 'plane 28 frame 27 m2 -0.7% assembled', 'plane 44 frame 43 m4 -0.7% assembled', 'plane 42 frame 41 m3 +0.6% assembled', 'plane 74 frame 73 m2 -0.6% rebuilt', 'plane 97 frame 96 m3 -0.6% rebuilt']
+n11-decode8: groups 64 with gains 64; over 2 %: 11; worst 10.0 % (plane 26, member 4); p95 |gain-1| 2.52 %
+   mean signed gain-1 by member: {2: -0.13, 3: -0.14, 4: -0.05}  sd: {2: 0.85, 3: 1.87, 4: 2.37}
+   top: ['plane 26 frame 25 m4 +10.0% rebuilt', 'plane 23 frame 22 m3 +9.2% assembled', 'plane 32 frame 31 m4 -7.9% assembled', 'plane 31 frame 30 m4 +6.2% assembled', 'plane 3 frame 2 m3 -5.8% assembled', 'plane 14 frame 13 m4 -4.5% assembled']

@@ -1,0 +1,32 @@
+{
+ "settle_s": 0,
+ "phases": [
+  {
+   "kind": "held",
+   "start_unix_ms": 1797596089079,
+   "sources": [
+    {
+     "powers": "stack-1797596038605-115392.json"
+    }
+   ]
+  },
+  {
+   "kind": "released",
+   "start_unix_ms": 1797598709005,
+   "sources": [
+    {
+     "powers": "C:/strehl-scratch/impl/qh-capture/n11/powers\\stack-1797598659047-115392.json"
+    },
+    {
+     "powers": "C:/strehl-scratch/impl/qh-capture/n11/powers\\stack-1797598823234-115392.json"
+    },
+    {
+     "powers": "C:/strehl-scratch/impl/qh-capture/n11/powers\\stack-1797598876501-115392.json"
+    },
+    {
+     "powers": "C:/strehl-scratch/impl/qh-capture/n11/powers\\stack-1797598930355-115392.json"
+    }
+   ]
+  }
+ ]
+}

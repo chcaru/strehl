@@ -1,0 +1,193 @@
+{
+ "phone-lightbox": {
+  "width": 1170,
+  "today_file": "large",
+  "today/mitchell": {
+   "ssim2": 77.89,
+   "subject_light": 0.976
+  },
+  "today/mip": {
+   "ssim2": 77.21,
+   "subject_light": 0.9783
+  },
+  "today/lin-mitchell": {
+   "ssim2": 84.26,
+   "subject_light": 0.9958
+  },
+  "medium/mitchell": {
+   "ssim2": 75.42,
+   "subject_light": 0.9761
+  },
+  "medium/mip": {
+   "ssim2": 76.49,
+   "subject_light": 0.9816
+  },
+  "medium/lin-mitchell": {
+   "ssim2": 79.95,
+   "subject_light": 0.9922
+  },
+  "rung1280-lin/mitchell": {
+   "ssim2": 81.25,
+   "subject_light": 0.9827
+  },
+  "rung1280-lin/mip": {
+   "ssim2": 79.69,
+   "subject_light": 0.9827
+  },
+  "rung1280-lin/lin-mitchell": {
+   "ssim2": 83.02,
+   "subject_light": 0.9962
+  },
+  "exact-lin(8bit)": {
+   "ssim2": 96.02
+  }
+ },
+ "phone-tile": {
+  "width": 1112,
+  "today_file": "medium",
+  "today/mitchell": {
+   "ssim2": 75.2,
+   "subject_light": 0.9747
+  },
+  "today/mip": {
+   "ssim2": 76.59,
+   "subject_light": 0.9815
+  },
+  "today/lin-mitchell": {
+   "ssim2": 80.27,
+   "subject_light": 0.992
+  },
+  "medium/mitchell": {
+   "ssim2": 75.2,
+   "subject_light": 0.9747
+  },
+  "medium/mip": {
+   "ssim2": 76.59,
+   "subject_light": 0.9815
+  },
+  "medium/lin-mitchell": {
+   "ssim2": 80.27,
+   "subject_light": 0.992
+  },
+  "rung1280-lin/mitchell": {
+   "ssim2": 81.13,
+   "subject_light": 0.9813
+  },
+  "rung1280-lin/mip": {
+   "ssim2": 80.8,
+   "subject_light": 0.9828
+  },
+  "rung1280-lin/lin-mitchell": {
+   "ssim2": 83.41,
+   "subject_light": 0.996
+  },
+  "exact-lin(8bit)": {
+   "ssim2": 96.13
+  }
+ },
+ "desktop-tile-1x": {
+  "width": 1728,
+  "today_file": "large",
+  "today/mitchell": {
+   "ssim2": 82.51,
+   "subject_light": 0.9858
+  },
+  "today/mip": {
+   "ssim2": 85.19,
+   "subject_light": 0.9936
+  },
+  "today/lin-mitchell": {
+   "ssim2": 85.83,
+   "subject_light": 0.9975
+  },
+  "rung2048-lin/mitchell": {
+   "ssim2": 84.12,
+   "subject_light": 0.9875
+  },
+  "rung2048-lin/mip": {
+   "ssim2": 83.99,
+   "subject_light": 0.9887
+  },
+  "rung2048-lin/lin-mitchell": {
+   "ssim2": 85.83,
+   "subject_light": 0.9977
+  },
+  "exact-lin(8bit)": {
+   "ssim2": 95.52
+  }
+ },
+ "desktop-lightbox-1x": {
+  "width": 1500,
+  "today_file": "large",
+  "today/mitchell": {
+   "ssim2": 80.91,
+   "subject_light": 0.9826
+  },
+  "today/mip": {
+   "ssim2": 75.72,
+   "subject_light": 0.9781
+  },
+  "today/lin-mitchell": {
+   "ssim2": 85.19,
+   "subject_light": 0.9969
+  },
+  "medium/mitchell": {
+   "ssim2": 75.62,
+   "subject_light": 0.9823
+  },
+  "medium/mip": {
+   "ssim2": 74.29,
+   "subject_light": 0.9814
+  },
+  "medium/lin-mitchell": {
+   "ssim2": 77.82,
+   "subject_light": 0.993
+  },
+  "rung1600-lin/mitchell": {
+   "ssim2": 82.7,
+   "subject_light": 0.9863
+  },
+  "rung1600-lin/mip": {
+   "ssim2": 80.65,
+   "subject_light": 0.9854
+  },
+  "rung1600-lin/lin-mitchell": {
+   "ssim2": 84.07,
+   "subject_light": 0.9972
+  },
+  "exact-lin(8bit)": {
+   "ssim2": 95.7
+  }
+ },
+ "laptop-tile-2x": {
+  "width": 2592,
+  "today_file": "large",
+  "today/mitchell": {
+   "ssim2": 86.48,
+   "subject_light": 0.9928
+  },
+  "today/mip": {
+   "ssim2": 86.4,
+   "subject_light": 0.9937
+  },
+  "today/lin-mitchell": {
+   "ssim2": 88.01,
+   "subject_light": 0.9988
+  },
+  "rung3200-lin/mitchell": {
+   "ssim2": 86.48,
+   "subject_light": 0.9928
+  },
+  "rung3200-lin/mip": {
+   "ssim2": 86.4,
+   "subject_light": 0.9937
+  },
+  "rung3200-lin/lin-mitchell": {
+   "ssim2": 88.01,
+   "subject_light": 0.9988
+  },
+  "exact-lin(8bit)": {
+   "ssim2": 94.93
+  }
+ }
+}

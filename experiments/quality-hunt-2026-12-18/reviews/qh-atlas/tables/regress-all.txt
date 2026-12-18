@@ -1,0 +1,71 @@
+C:\Users\chris\Pictures\Strehl\strehl-1796501579584-8236-0\master.tiff vs C:\strehl-scratch\impl\qh-atlas\r\gs\master.tiff: tiles 888 (lit 81); median ratios new/old: level 1.011 fine band 0.840 (lit 1.589) chroma speckle 0.527
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 90 tiles
+    tile (3840,1792) level 0.0006->0.0006 fine 0.00291->0.00750 (2.58x) chroma 0.00601->0.01977 (3.29x)
+    tile (4608,4096) level 0.0133->0.0132 fine 0.01111->0.02425 (2.18x) chroma 0.01860->0.04292 (2.31x)
+    tile (5888,4096) level 0.0121->0.0120 fine 0.00669->0.01445 (2.16x) chroma 0.01078->0.02482 (2.30x)
+    tile (6912,3840) level 0.0121->0.0119 fine 0.00653->0.01371 (2.10x) chroma 0.01022->0.02194 (2.15x)
+    tile (6400,3840) level 0.0193->0.0189 fine 0.01136->0.02348 (2.07x) chroma 0.01905->0.04038 (2.12x)
+    tile (4608,3840) level 0.0197->0.0194 fine 0.01072->0.02206 (2.06x) chroma 0.01807->0.03908 (2.16x)
+    tile (3584,3072) level 0.0111->0.0110 fine 0.00520->0.01064 (2.04x) chroma 0.00924->0.02171 (2.35x)
+    tile (4096,1792) level 0.0039->0.0039 fine 0.00773->0.01579 (2.04x) chroma 0.01418->0.03519 (2.48x)
+  colour speckle > 1.5x: 146 tiles
+    tile (3840,1792) level 0.0006->0.0006 fine 0.00291->0.00750 (2.58x) chroma 0.00601->0.01977 (3.29x)
+    tile (4096,4608) level 0.0006->0.0006 fine 0.00176->0.00357 (2.03x) chroma 0.00339->0.00861 (2.54x)
+    tile (4096,1792) level 0.0039->0.0039 fine 0.00773->0.01579 (2.04x) chroma 0.01418->0.03519 (2.48x)
+    tile (3584,4352) level 0.0005->0.0005 fine 0.00116->0.00225 (1.94x) chroma 0.00256->0.00621 (2.42x)
+    tile (3328,3584) level 0.0068->0.0068 fine 0.00240->0.00478 (1.99x) chroma 0.00404->0.00967 (2.39x)
+    tile (3584,3072) level 0.0111->0.0110 fine 0.00520->0.01064 (2.04x) chroma 0.00924->0.02171 (2.35x)
+    tile (3584,2048) level 0.0033->0.0033 fine 0.00328->0.00612 (1.87x) chroma 0.00613->0.01440 (2.35x)
+    tile (4608,4096) level 0.0133->0.0132 fine 0.01111->0.02425 (2.18x) chroma 0.01860->0.04292 (2.31x)
+exit 0
+C:\Users\chris\Pictures\Strehl\strehl-1796502948836-8236-1\master.tiff vs C:\strehl-scratch\impl\qh-atlas\r\gw\master.tiff: tiles 888 (lit 133); median ratios new/old: level 0.973 fine band 1.005 (lit 1.148) chroma speckle 0.526
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 0 tiles
+  colour speckle > 1.5x: 0 tiles
+exit 0
+C:\Users\chris\Pictures\Strehl\strehl-1795373067952-16708-0\master.tiff vs C:\strehl-scratch\impl\qh-atlas\r\hq\master.tiff: tiles 888 (lit 271); median ratios new/old: level 1.014 fine band 1.101 (lit 1.135) chroma speckle 1.085
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 1 tiles
+    tile (8704,2048) level 0.0007->0.0008 fine 0.00092->0.00140 (1.51x) chroma 0.00066->0.00089 (1.36x)
+  colour speckle > 1.5x: 0 tiles
+exit 0
+C:\Users\chris\Pictures\Strehl\strehl-1796517716087-30520-0\master.tiff vs C:\strehl-scratch\impl\qh-atlas\r\ggs\master.tiff: tiles 888 (lit 110); median ratios new/old: level 0.940 fine band 0.641 (lit 0.969) chroma speckle 0.804
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 0 tiles
+  colour speckle > 1.5x: 17 tiles
+    tile (5888,2560) level 0.0002->0.0001 fine 0.00528->0.00645 (1.22x) chroma 0.00435->0.00967 (2.22x)
+    tile (7168,3584) level 0.0001->0.0001 fine 0.00063->0.00078 (1.24x) chroma 0.00100->0.00211 (2.12x)
+    tile (5632,1280) level 0.0000->0.0000 fine 0.00118->0.00140 (1.19x) chroma 0.00110->0.00227 (2.06x)
+    tile (5376,1024) level 0.0000->0.0000 fine 0.00119->0.00145 (1.22x) chroma 0.00113->0.00219 (1.94x)
+    tile (6912,4864) level 0.0009->0.0009 fine 0.00258->0.00303 (1.17x) chroma 0.00307->0.00563 (1.83x)
+    tile (2304,2560) level 0.0004->0.0004 fine 0.00398->0.00461 (1.16x) chroma 0.00484->0.00865 (1.79x)
+    tile (6912,5120) level 0.0001->0.0001 fine 0.00127->0.00143 (1.13x) chroma 0.00219->0.00390 (1.78x)
+    tile (5888,3328) level 0.0076->0.0078 fine 0.00401->0.00451 (1.12x) chroma 0.00493->0.00849 (1.72x)
+exit 0
+C:\Users\chris\Pictures\Strehl\strehl-1795715293316-42828-0\master.tiff vs C:\strehl-scratch\impl\qh-atlas\r\dfly\master.tiff: tiles 888 (lit 19); median ratios new/old: level 1.003 fine band 0.904 (lit 2.670) chroma speckle 1.033
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 29 tiles
+    tile (5888,2560) level 0.0174->0.0181 fine 0.01480->0.17828 (12.05x) chroma 0.03789->0.25217 (6.66x)
+    tile (6400,1536) level 0.0143->0.0124 fine 0.00833->0.08457 (10.15x) chroma 0.01939->0.11606 (5.99x)
+    tile (5632,2560) level 0.0083->0.0076 fine 0.00902->0.06735 (7.47x) chroma 0.01281->0.09904 (7.73x)
+    tile (9216,1792) level 0.0126->0.0118 fine 0.00831->0.05580 (6.71x) chroma 0.02032->0.09091 (4.47x)
+    tile (8192,1536) level 0.0123->0.0122 fine 0.00372->0.02174 (5.84x) chroma 0.00666->0.04291 (6.45x)
+    tile (7680,1536) level 0.0103->0.0103 fine 0.00227->0.01305 (5.75x) chroma 0.00512->0.01994 (3.89x)
+    tile (7424,768) level 0.0150->0.0144 fine 0.00604->0.03361 (5.56x) chroma 0.00868->0.04248 (4.89x)
+    tile (8448,1536) level 0.0137->0.0134 fine 0.00897->0.04222 (4.71x) chroma 0.02002->0.06487 (3.24x)
+  colour speckle > 1.5x: 47 tiles
+    tile (5632,2560) level 0.0083->0.0076 fine 0.00902->0.06735 (7.47x) chroma 0.01281->0.09904 (7.73x)
+    tile (5888,2560) level 0.0174->0.0181 fine 0.01480->0.17828 (12.05x) chroma 0.03789->0.25217 (6.66x)
+    tile (8192,1536) level 0.0123->0.0122 fine 0.00372->0.02174 (5.84x) chroma 0.00666->0.04291 (6.45x)
+    tile (6400,1536) level 0.0143->0.0124 fine 0.00833->0.08457 (10.15x) chroma 0.01939->0.11606 (5.99x)
+    tile (7936,1024) level 0.0236->0.0200 fine 0.00982->0.07273 (7.41x) chroma 0.01980->0.09879 (4.99x)
+    tile (7424,768) level 0.0150->0.0144 fine 0.00604->0.03361 (5.56x) chroma 0.00868->0.04248 (4.89x)
+    tile (7936,1280) level 0.0136->0.0134 fine 0.00399->0.01871 (4.69x) chroma 0.00749->0.03490 (4.66x)
+    tile (9216,1792) level 0.0126->0.0118 fine 0.00831->0.05580 (6.71x) chroma 0.02032->0.09091 (4.47x)
+exit 0
+C:\Users\chris\Pictures\Strehl\strehl-1796662060204-26336-0\master.tiff vs C:\strehl-scratch\impl\qh-atlas\r\bfly7-decode8\master.tiff: tiles 888 (lit 585); median ratios new/old: level 1.001 fine band 1.000 (lit 1.002) chroma speckle 0.979
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 0 tiles
+  colour speckle > 1.5x: 0 tiles
+exit 0

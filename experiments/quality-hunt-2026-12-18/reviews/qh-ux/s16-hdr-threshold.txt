@@ -1,0 +1,32 @@
+== ggs: 2546x1697, visible 19.9 %, of it under the shoulder 98.8 %
+   visible tones, cd/m2 at p10 p25 p50 p75 p90 p99: 1.3 3.3 13.3 23.8 35.7 174.5
+   equivalent PQ threshold at those tones: 0.0161 0.0133 0.0093 0.0078 0.0069 0.0040
+   SDR, sRGB, 0.016       moved>0.5%:  31.6 %  rms dlnY 0.0790  flat x1.089  ring<0.8:  3.4 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 1.00 1.00 1.00 1.00
+   HDR today, PQ, 0.016   moved>0.5%:  17.7 %  rms dlnY 0.0641  flat x1.008  ring<0.8:  1.1 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.71 0.80 1.06 1.20
+   HDR, PQ, 0.009         moved>0.5%:  34.2 %  rms dlnY 0.0802  flat x1.061  ring<0.8:  1.7 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.90 1.04 1.28 1.36
+   HDR, PQ, per pixel     moved>0.5%:  31.4 %  rms dlnY 0.0741  flat x1.090  ring<0.8:  1.8 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.76 0.98 1.31 1.42
+   per pixel against 0.009: pixels differing by over 0.5 %: 29.1 %, rms 0.0156, p99 0.0667; for scale, SDR against HDR today: 31.0 %, rms 0.0357
+== gs: 2546x1697, visible 17.8 %, of it under the shoulder 98.7 %
+   visible tones, cd/m2 at p10 p25 p50 p75 p90 p99: 1.0 1.4 2.9 11.2 49.6 168.7
+   equivalent PQ threshold at those tones: 0.0170 0.0160 0.0137 0.0098 0.0062 0.0041
+   SDR, sRGB, 0.016       moved>0.5%:  46.0 %  rms dlnY 0.1526  flat x1.274  ring<0.8:  7.0 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 1.00 1.00 1.00 1.00
+   HDR today, PQ, 0.016   moved>0.5%:  37.6 %  rms dlnY 0.1304  flat x1.171  ring<0.8:  2.2 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.69 0.75 1.33 1.34
+   HDR, PQ, 0.009         moved>0.5%:  53.4 %  rms dlnY 0.1528  flat x1.299  ring<0.8:  2.9 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.84 0.90 1.50 1.48
+   HDR, PQ, per pixel     moved>0.5%:  44.4 %  rms dlnY 0.1452  flat x1.279  ring<0.8:  3.1 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.74 0.86 1.51 1.54
+   per pixel against 0.009: pixels differing by over 0.5 %: 46.6 %, rms 0.0239, p99 0.0798; for scale, SDR against HDR today: 45.8 %, rms 0.0763
+== bfly7-decode8: 2546x1697, visible 69.8 %, of it under the shoulder 99.7 %
+   visible tones, cd/m2 at p10 p25 p50 p75 p90 p99: 1.1 2.0 5.1 13.8 35.2 121.9
+   equivalent PQ threshold at those tones: 0.0167 0.0149 0.0120 0.0092 0.0069 0.0046
+   SDR, sRGB, 0.016       moved>0.5%:  49.9 %  rms dlnY 0.1407  flat x1.200  ring<0.8:  9.1 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 1.00 1.00 1.00 1.00
+   HDR today, PQ, 0.016   moved>0.5%:  39.2 %  rms dlnY 0.1102  flat x1.060  ring<0.8:  3.5 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.71 0.66 1.10 1.22
+   HDR, PQ, 0.009         moved>0.5%:  58.2 %  rms dlnY 0.1339  flat x1.219  ring<0.8:  4.5 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.86 0.85 1.31 1.38
+   HDR, PQ, per pixel     moved>0.5%:  49.2 %  rms dlnY 0.1269  flat x1.199  ring<0.8:  4.8 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.77 0.82 1.34 1.44
+   per pixel against 0.009: pixels differing by over 0.5 %: 48.8 %, rms 0.0211, p99 0.0719; for scale, SDR against HDR today: 47.4 %, rms 0.0581
+== hq: 2546x1697, visible 41.9 %, of it under the shoulder 99.1 %
+   visible tones, cd/m2 at p10 p25 p50 p75 p90 p99: 1.2 2.9 22.5 65.7 103.0 159.6
+   equivalent PQ threshold at those tones: 0.0165 0.0137 0.0080 0.0057 0.0049 0.0042
+   SDR, sRGB, 0.016       moved>0.5%:  59.1 %  rms dlnY 0.1317  flat x1.470  ring<0.8:  3.0 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 1.00 1.00 1.00 1.00
+   HDR today, PQ, 0.016   moved>0.5%:  39.0 %  rms dlnY 0.1016  flat x1.090  ring<0.8:  0.9 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.73 0.79 0.85 0.76
+   HDR, PQ, 0.009         moved>0.5%:  58.3 %  rms dlnY 0.1238  flat x1.280  ring<0.8:  1.5 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.88 0.95 1.04 1.02
+   HDR, PQ, per pixel     moved>0.5%:  59.0 %  rms dlnY 0.1197  flat x1.457  ring<0.8:  1.9 %  rms vs SDR by band 0-5/5-20/20-60/60-162 cd/m2: 0.78 0.92 1.09 1.18
+   per pixel against 0.009: pixels differing by over 0.5 %: 57.7 %, rms 0.0198, p99 0.0694; for scale, SDR against HDR today: 57.6 %, rms 0.0533

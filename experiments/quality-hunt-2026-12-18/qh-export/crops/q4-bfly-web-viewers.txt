@@ -1,0 +1,2 @@
+left to right: Strehl's SDR rendition of the Web preset (what an SDR desktop view shows); the Web file (PQ) as Firefox maps it per Mozilla bug 1993906 (10000 nits = SDR white, DERIVED, not run in Firefox); the Web file's PQ codes shown as sRGB codes (a viewer that ignores the nclx tag, DERIVED)
+origin (1250, 500) in the 2546 x 1697 Web export, size 380 px, no zoom

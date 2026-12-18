@@ -1,0 +1,5 @@
+n11-decode8: ECC nan, page scale 0.9874 / 0.9876; median page - stream +0.09 frames over 1862400 confident px
+   smooth (< 2 frames in the cell): 45.8 % of px; |page - stream - offset| median 1.01, > 2 frames 41.6 %, > 5 frames 27.3 %
+   2-6 frames: 33.2 % of px; |page - stream - offset| median 0.80, > 2 frames 20.8 %, > 5 frames 11.2 %
+   step (> 6 frames): 20.9 % of px; |page - stream - offset| median 2.36, > 2 frames 52.8 %, > 5 frames 37.2 %
+   confident stream px in page cells with contrast < 5: 31.87 %

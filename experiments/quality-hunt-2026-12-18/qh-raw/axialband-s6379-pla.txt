@@ -1,0 +1,6 @@
+  1/31
+  26/31
+stack-1796815577662-6379: 31 planes, step 13 units
+  fine   R: n 1595 offset +4.19 planes (+54 u) kept 0.822 (p10 0.770) | G2: n 3562 offset -0.00 planes (-0 u) kept 1.000 (p10 0.999) | B: n 3562 offset +1.12 planes (+15 u) kept 0.978 (p10 0.940)
+  mid    R: n 258 offset +4.00 planes (+52 u) kept 0.866 (p10 0.841) | G2: n 501 offset -0.00 planes (-0 u) kept 1.000 (p10 1.000) | B: n 490 offset +0.89 planes (+12 u) kept 0.991 (p10 0.979)
+  coarse 

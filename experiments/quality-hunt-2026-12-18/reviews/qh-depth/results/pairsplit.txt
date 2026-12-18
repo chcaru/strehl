@@ -1,0 +1,20 @@
+n11-lf-plane
+  all textured blocks: blocks 14265; slope +0.7202 px a frame, Spearman +0.891, resid robust sd 2.18, |res|>2 px 43.2 %; dy median +0.006, p95 |dy| 5.59, |dy|>1 px 24.0 %
+  depth confident (contrast >= 20 on >= 70 % of the block): blocks 6298; slope +0.6815 px a frame, Spearman +0.995, resid robust sd 0.93, |res|>2 px 5.8 %; dy median +0.001, p95 |dy| 0.29, |dy|>1 px 0.2 %
+  depth not measured (< 10 % confident: out of range, filled): blocks 5068; slope +0.7086 px a frame, Spearman +0.773, resid robust sd 7.27, |res|>2 px 73.0 %; dy median +0.047, p95 |dy| 6.78, |dy|>1 px 58.9 %
+  confident and NCC >= 0.9: blocks 2190; slope +0.6812 px a frame, Spearman +0.989, resid robust sd 0.79, |res|>2 px 3.1 %; dy median -0.005, p95 |dy| 0.28, |dy|>1 px 0.0 %
+n11-lf-web
+  all textured blocks: blocks 4363; slope +0.3871 px a frame, Spearman +0.896, resid robust sd 1.34, |res|>2 px 27.4 %; dy median +0.001, p95 |dy| 4.07, |dy|>1 px 18.9 %
+  depth confident (contrast >= 20 on >= 70 % of the block): blocks 1779; slope +0.3616 px a frame, Spearman +0.994, resid robust sd 0.53, |res|>2 px 2.0 %; dy median -0.004, p95 |dy| 0.16, |dy|>1 px 0.1 %
+  depth not measured (< 10 % confident: out of range, filled): blocks 1711; slope +0.3863 px a frame, Spearman +0.783, resid robust sd 3.29, |res|>2 px 54.2 %; dy median +0.069, p95 |dy| 5.77, |dy|>1 px 45.8 %
+  confident and NCC >= 0.9: blocks 608; slope +0.3602 px a frame, Spearman +0.985, resid robust sd 0.50, |res|>2 px 1.5 %; dy median -0.003, p95 |dy| 0.16, |dy|>1 px 0.0 %
+n11-dibr-web
+  all textured blocks: blocks 4703; slope +0.3098 px a frame, Spearman +0.973, resid robust sd 0.42, |res|>2 px 5.0 %; dy median +0.002, p95 |dy| 0.60, |dy|>1 px 3.3 %
+  depth confident (contrast >= 20 on >= 70 % of the block): blocks 1842; slope +0.3128 px a frame, Spearman +0.995, resid robust sd 0.28, |res|>2 px 1.6 %; dy median +0.000, p95 |dy| 0.13, |dy|>1 px 0.1 %
+  depth not measured (< 10 % confident: out of range, filled): blocks 1946; slope +0.2991 px a frame, Spearman +0.902, resid robust sd 0.28, |res|>2 px 8.0 %; dy median +0.006, p95 |dy| 1.57, |dy|>1 px 7.6 %
+  confident and NCC >= 0.9: blocks 1426; slope +0.3128 px a frame, Spearman +0.995, resid robust sd 0.27, |res|>2 px 1.4 %; dy median +0.001, p95 |dy| 0.11, |dy|>1 px 0.0 %
+ggs-page-web
+  all textured blocks: blocks 4447; slope +0.2934 px a frame, Spearman +0.975, resid robust sd 0.80, |res|>2 px 9.4 %; dy median -0.001, p95 |dy| 0.39, |dy|>1 px 2.4 %
+  depth confident (contrast >= 20 on >= 70 % of the block): blocks 2523; slope +0.2947 px a frame, Spearman +0.985, resid robust sd 0.66, |res|>2 px 3.5 %; dy median -0.001, p95 |dy| 0.29, |dy|>1 px 1.5 %
+  depth not measured (< 10 % confident: out of range, filled): blocks 121; slope +0.3967 px a frame, Spearman +0.860, resid robust sd 1.75, |res|>2 px 33.9 %; dy median -0.004, p95 |dy| 1.12, |dy|>1 px 6.6 %
+  confident and NCC >= 0.9: blocks 1906; slope +0.2912 px a frame, Spearman +0.981, resid robust sd 0.59, |res|>2 px 2.4 %; dy median -0.000, p95 |dy| 0.21, |dy|>1 px 1.2 %

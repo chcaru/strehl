@@ -1,0 +1,15 @@
+scarab: 2546x1697, visible 19.2 %
+  SDR        moved > 0.5 %:  34.1 %  rms d ln Y 0.0808  p99 |d ln Y| 0.3759
+  HDR today  moved > 0.5 %:  19.2 %  rms d ln Y 0.0639  p99 |d ln Y| 0.3149
+  HDR proto  moved > 0.5 %:  34.7 %  rms d ln Y 0.0831  p99 |d ln Y| 0.3888
+  SDR        gradient energy gain: flat decile 1.1048  busy decile 1.4120
+  HDR today  gradient energy gain: flat decile 1.0129  busy decile 1.3125
+  HDR proto  gradient energy gain: flat decile 1.1094  busy decile 1.3930
+  dE ITP plain vs today : p50 0.00  p95 7.04  p99 18.04  share over 1: 16.2 %  over 3: 10.5 %
+  dE ITP plain vs proto : p50 0.00  p95 9.29  p99 20.42  share over 1: 28.9 %  over 3: 17.4 %
+  dE ITP today vs proto : p50 0.00  p95 3.95  p99 9.02  share over 1: 26.0 %  over 3: 8.7 %
+  owner file 2546x1697
+  owner vs hdr-plain: median ln ratio +0.0006  rms 0.0592  high-pass rms diff 0.0592
+  owner vs hdr-sharp: median ln ratio +0.0001  rms 0.0067  high-pass rms diff 0.0089
+  owner vs hdr-proto: median ln ratio +0.0008  rms 0.0371  high-pass rms diff 0.0312
+crops written to crops\c1

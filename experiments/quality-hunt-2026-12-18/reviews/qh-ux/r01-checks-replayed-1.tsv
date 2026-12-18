@@ -1,0 +1,11 @@
+mark	title	fact
+fine	Every plane read and placed	151 of 151 · none refused
+fine	Four-shot planes	151 of 151 planes from four shots
+look	Alignment	ON (sidecar), reference frame 75, 151 placed / 0 refused, 0.0 s · held-out error 6.5 plane px, above the engine's 4 px line for a precise solve
+look	Optical restoration	Restored with a stored lens cutoff (0.740 cycles/px from stack-1795300522964-6430, focus 31741; this stack 32662): this stack could not measure its own
+fine	Colour fringe refinement	Measured on this stack and applied
+fine	Field of view	Field of view scaled to 0.9862 so every frame covers every pixel (1.4 % of the width dropped)
+fact	Empty planes at the ends	No run of near-empty planes at either end
+fact	Range covers the subject	No recorded detail to place
+fact	Soft spots	Not measured for this render
+fact	Light steady	Not measured (four-shot gains only)

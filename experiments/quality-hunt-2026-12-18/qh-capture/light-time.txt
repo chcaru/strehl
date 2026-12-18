@@ -1,0 +1,5 @@
+light x1: shutter 8.00 s, plane 43.0 s, one hold 266 min held 0.30; chunks 371 min
+light x1.83: shutter 4.37 s, plane 27.3 s, one hold 174 min held 0.47; chunks 244 min
+light x2: shutter 4.00 s, plane 25.6 s, one hold 165 min held 0.50; chunks 200 min
+light x4: shutter 2.00 s, plane 17.1 s, one hold 115 min held 0.75; chunks 150 min
+light x8: shutter 1.00 s, plane 13.1 s, one hold 91 min held 0.98; chunks 126 min

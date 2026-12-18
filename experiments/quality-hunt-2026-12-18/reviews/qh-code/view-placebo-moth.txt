@@ -1,0 +1,9 @@
+moth: 2376x1584
+  SDR view      : mean 0.0519  over 0.8: 0.622 %  p99.9 0.891  p99.99 0.924
+  SDR export-box: mean 0.0500  over 0.8: 0.224 %  p99.9 0.838  p99.99 0.887
+  SDR export    : mean 0.0500  over 0.8: 0.132 %  p99.9 0.813  p99.99 0.878
+  SDR order alone (view / export-box): mean x1.039; filter alone (export-box / export): mean x1.000
+  HDR view      : mean 0.0577  over 0.8: 1.287 %  over 1.0: 0.820 %  over 2.0: 0.068 %  p99.9 1.845  p99.99 2.698
+  HDR export-box: mean 0.0565  over 0.8: 1.013 %  over 1.0: 0.634 %  over 2.0: 0.047 %  p99.9 1.732  p99.99 2.593
+  HDR export    : mean 0.0565  over 0.8: 0.914 %  over 1.0: 0.542 %  over 2.0: 0.032 %  p99.9 1.609  p99.99 2.409
+  HDR order alone (view / export-box): mean x1.021; filter alone (export-box / export): mean x1.000

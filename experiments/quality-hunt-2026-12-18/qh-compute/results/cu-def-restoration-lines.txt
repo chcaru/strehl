@@ -1,0 +1,14 @@
+                  9 in-focus tiles of 256 px (75 planned; 0 missing a reference frame, 66 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  R: cutoff 0.410 cycles/px (fitted 0.400, cube-root 0.396, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.01/1.01/1.01; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.67 (0.68) 0.14->0.37 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 0.984 of the designed gain in 0.25-0.40 cycles/px (worst 0.028 of the peak gain there, 0.028 anywhere)
+                  G: cutoff 0.460 cycles/px (fitted 0.428, cube-root 0.427, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.98/0.98/0.98; system -> restored (target) MTF at 0.2/0.3/0.4 0.43->0.67 (0.68) 0.20->0.40 (0.42) 0.04->0.11 (0.21); kernel radius 32 delivers 0.964 of the designed gain in 0.25-0.40 cycles/px (worst 0.046 of the peak gain there, 0.046 anywhere)
+                  B: cutoff 0.529 cycles/px (fitted 0.764, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 1.02/1.02/1.02; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.67 (0.68) 0.28->0.40 (0.42) 0.11->0.15 (0.21); kernel radius 15 delivers 0.988 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.134 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.15 -- even the widest target exceeds the budget, so it is used
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  R: mean weight 0.096; under 0.1 on 87.0 %, over 0.9 on 3.7 % of the samples
+                  G: mean weight 0.122; under 0.1 on 85.2 %, over 0.9 on 8.2 % of the samples
+                  B: mean weight 0.100; under 0.1 on 87.3 %, over 0.9 on 5.5 % of the samples
+                  R: noise power in 0.30-0.50 cycles/px x3.11 designed, x3.01 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.43/x1.96/x2.80/x0.03
+                  G: noise power in 0.30-0.50 cycles/px x4.15 designed, x3.86 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.33/x1.65/x2.24/x1.99
+                  B: noise power in 0.30-0.50 cycles/px x1.65 designed, x1.61 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.22/x1.35/x1.44/x1.25
+tone            : black 0.00025, white 1.15390 (linear), contrast 0.55
+tone ground key : background 24.7 % of the frame, median luminance 0.000740; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000771 (the background's p99.9 0.000386, +1 stop), feather 1 stop; 30.0 % of the frame developed black, 7.22 % feathered (STREHL_TONE_GROUND=key)

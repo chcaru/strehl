@@ -1,0 +1,3 @@
+master.tiff                                   blocks 5679 | x median 0.0006 p99 0.0056 share>1% 0.002 | y median 0.0005 p99 0.0051 share>1% 0.001 | diag median 0.0003 p99 0.0025 share>1% 0.000
+gw-c19-hdr.avif                               blocks 8197 | x median 0.0010 p99 0.0071 share>1% 0.003 | y median 0.0008 p99 0.0065 share>1% 0.002 | diag median 0.0005 p99 0.0033 share>1% 0.000
+master.tiff                                   blocks 5880 | x median 0.0005 p99 0.0040 share>1% 0.000 | y median 0.0005 p99 0.0046 share>1% 0.001 | diag median 0.0003 p99 0.0027 share>1% 0.000

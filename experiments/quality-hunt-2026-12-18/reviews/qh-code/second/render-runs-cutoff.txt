@@ -1,0 +1,2 @@
+moth-cut-rule {'exit': 0, 'wall_s': 116.2, 'lowest_available_gb': 13.3, 'peak_memory': {'peak_wset_gb': 16.3, 'peak_pagefile_gb': 33.1}, 'start_available_gb': 32.6, 'extra': ['STREHL_OPTICAL_RESTORE_CUTOFF=0.564,0.632,0.727']}
+moth-cut-bgreen {'exit': 0, 'wall_s': 109.0, 'lowest_available_gb': 12.3, 'peak_memory': {'peak_wset_gb': 17.04, 'peak_pagefile_gb': 33.01}, 'start_available_gb': 32.8, 'extra': ['STREHL_OPTICAL_RESTORE_CUTOFF=0.564,0.632,0.632']}

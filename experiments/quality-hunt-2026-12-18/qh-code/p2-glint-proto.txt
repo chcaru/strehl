@@ -1,0 +1,10 @@
+amplitude A (DN) | n_eff of the weights | in-focus share | frames at W_MAX
+            1000 |                1.272 |          0.883 | 0
+           10000 |                1.283 |          0.879 | 0
+           30000 |                1.283 |          0.879 | 0
+          100000 |                1.283 |          0.879 | 0
+          300000 |                1.283 |          0.879 | 0
+         1000000 |                1.283 |          0.879 | 0
+         1500000 |                1.283 |          0.879 | 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 715 filtered out; finished in 0.00s
+exit 0

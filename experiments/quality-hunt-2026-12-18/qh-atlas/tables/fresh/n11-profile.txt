@@ -1,0 +1,1 @@
+n11-c19-hdr.avif whole                   1-2 px 0.908 nits nz 1.00 | 3-4 px 0.782 nits nz 1.00 | 5-8 px 0.713 nits nz 1.00 | 9-16 px 0.640 nits nz 1.00 | 17-32 px 0.552 nits nz 1.00 | 33-64 px 0.385 nits nz 1.00 | 65-128 px 0.211 nits nz 1.00
