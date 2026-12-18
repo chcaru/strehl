@@ -326,10 +326,11 @@ Ranked by confidence times gain. The first four need no code.
   from about 56,200 (or as low as 54,082) to 62,100, so 350 to 470 planes at step 17, **245 to 330
   minutes**; a hold shoots at most 75 minutes; the night allows 170 minutes of heating off. Step 34
   with the placement pinned (frame parity, the full stack's warp map): unrestored, 0.999 and 0.987 of
-  the finest band, no dependence on depth phase; restored, 0.95 / 0.92 of detail power, traced to a restoration cutoff that moves 10 %
-  between renders (ARGUED from the logs, Candidate C4); noise power in smooth tones x1.87 to 1.90
-  (finest band), x1.37 (next band), not visible at native scale or at the Web size. A self-aligned step-34
-  subset was visibly softer at the antenna club (seen); step 51 untested.
+  the finest band, no dependence on depth phase; restored, 0.95 / 0.92 of detail power, traced to a
+  restoration cutoff that moves 10 % between renders (ARGUED from the logs, Candidate C4); noise power
+  in smooth tones x1.87 to 1.90 (finest band), x1.37 (next band), not visible at native scale or at the
+  Web size. A self-aligned step-34 subset was visibly softer at the antenna club (seen); step 51
+  untested.
 - Cause: 8 s at f/8 and 2.83x times a step of 17 (about a seventh of the through-focus width).
 - Proposed fix: (a) the plan view states coverage against the night ("350 planes, 4 h 5 min, needs 4
   holds; tonight's heating budget covers 2") in `crates/strehl-ui/src/capture-plan*.rs`; (b) offer the
