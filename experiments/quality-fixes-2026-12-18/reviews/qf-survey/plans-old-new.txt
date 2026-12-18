@@ -1,0 +1,8 @@
+QFR_PLAN night 11, memory 126: old 129 RAWs 327 s (cluster 25 x 25.2); new 145 RAWs 373 s (cluster 41 x 31.5, span 1260), found true 47 at 31, grid 126.0
+QFR_PLAN night 11, seeded 126: old 159 RAWs 413 s (cluster 55 x 16.8); new 159 RAWs 413 s (cluster 55 x 28.0, span 1512), found true 61 at 28, grid 126.0
+QFR_PLAN night 11, default 45: old 245 RAWs 611 s (cluster 25 x 9.0); new 224 RAWs 564 s (cluster 41 x 11.2, span 450), found true 41 at 11, grid 67.5
+QFR_PLAN day 10, memory 126: old 104 RAWs 265 s (cluster 25 x 25.2); new 120 RAWs 311 s (cluster 41 x 31.5, span 1260), found true 46 at 31, grid 126.0
+QFR_PLAN day 10, default 45: old 225 RAWs 562 s (cluster 25 x 9.0); new 241 RAWs 608 s (cluster 41 x 11.2, span 450), found true 47 at 11, grid 45.0
+QFR_PLAN 1x, memory 45: old 81 RAWs 210 s (cluster 25 x 9.0); new 97 RAWs 255 s (cluster 41 x 11.2, span 450), found true 47 at 11, grid 45.0
+QFR_PLAN 1x, memory 58: old 71 RAWs 185 s (cluster 25 x 11.6); new 87 RAWs 230 s (cluster 41 x 14.5, span 580), found true 46 at 14, grid 58.0
+QFR_PLAN 1x, seeded 58: old 101 RAWs 270 s (cluster 55 x 7.7); new 101 RAWs 270 s (cluster 55 x 12.9, span 696), found true 62 at 13, grid 58.0

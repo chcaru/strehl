@@ -471,10 +471,20 @@ fn a_clean_cluster_is_found_as_before() {
 
 /// Review of lane qf-survey: the step as `step_from` reports it, with only
 /// the width and its flag set.
+/// (The follow-up: the span in its own widths as well.)
 fn read(width: Option<f64>, width_low: bool) -> StepJson {
+    read_span(
+        width,
+        width_low,
+        width.map(|_| if width_low { 2.5 } else { 8.0 }),
+    )
+}
+
+fn read_span(width: Option<f64>, width_low: bool, span_widths: Option<f64>) -> StepJson {
     StepJson {
         width,
         width_low,
+        span_widths,
         ..step_from(&[], &[], &[], "test".into())
     }
 }
@@ -495,7 +505,17 @@ fn every_long_position_replaces_a_cluster_that_reads_low_or_nothing() {
     assert!(plan.dense_is_cluster && plan.longs.len() > plan.dense.len());
     assert_eq!(
         every_long_instead(&plan, &read(Some(88.6), true)),
-        Some("every long position (the dense cluster spans under four sharp depths)")
+        Some("every long position (the dense cluster spans under six sharp depths)")
+    );
+    // The follow-up (the architect's decision 2): under six of its widths,
+    // though not under four, it falls back too; at six it stands.
+    assert_eq!(
+        every_long_instead(&plan, &read_span(Some(117.5), false, Some(4.98))),
+        Some("every long position (the dense cluster spans under six sharp depths)")
+    );
+    assert_eq!(
+        every_long_instead(&plan, &read_span(Some(123.5), false, Some(6.0))),
+        None
     );
     assert_eq!(
         every_long_instead(&plan, &read(None, false)),
@@ -512,6 +532,36 @@ fn every_long_position_replaces_a_cluster_that_reads_low_or_nothing() {
     let mut all = plan.clone();
     all.dense = all.longs.clone();
     assert_eq!(every_long_instead(&all, &read(None, false)), None);
+}
+
+/// Review of lane qf-survey (the architect's decision 3): a width from the
+/// fall-back says so, with the cluster's own reading and the grid's long
+/// frames a width (night 11: the grid outside its cluster is 45 apart, 2.8
+/// frames a width at 125.8).
+#[test]
+fn the_fall_back_says_where_its_width_came_from() {
+    let night11 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/n11-grid.json"
+    ));
+    let plan = classify(&night11).unwrap();
+    let cluster = read_span(Some(88.6), true, Some(2.48));
+    let mut every = read_span(Some(125.8), false, Some(65.1));
+    let kind = every_long_instead(&plan, &cluster).unwrap();
+    every.fallback = Some(fallback_json(&plan, kind, &cluster, &every));
+    let v = serde_json::to_value(&every).unwrap();
+    let f = &v["fallback"];
+    assert_eq!(f["reason"], kind);
+    assert_eq!(f["cluster"]["width"], 88.6);
+    assert_eq!(f["grid_spacing"], 45.0);
+    let fpw = f["grid_frames_per_width"].as_f64().unwrap();
+    assert!((fpw - 125.8 / 45.0).abs() < 1e-9, "{fpw}");
+    assert_eq!(
+        f["grid_positions"].as_u64().unwrap() as usize,
+        plan.longs.len() - plan.dense.len()
+    );
+    // Absent when the cluster's reading stands (the JSON as before).
+    let v = serde_json::to_value(read(Some(126.0), false)).unwrap();
+    assert!(v.get("fallback").is_none());
 }
 
 #[test]

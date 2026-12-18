@@ -240,6 +240,11 @@ pub(crate) struct CaptureWorkspace {
     /// the remaining 34 of 47 survey frames (98 s).
     /// Lane g1: only while the run being written is the survey's.
     stop_sequence: Option<(u64, Instant, own_run::Asked)>,
+    /// Review of lane qf-survey (the architect's decision 4): a survey given
+    /// up on before the host named its run. It is watched until the Stop's
+    /// wait runs out; once the host names it, its Stop is asked for as
+    /// [`Self::stop_sequence`] asks (the guessed number can be another run's).
+    stop_unnamed: Option<(own_run::OwnRun, Instant)>,
     /// Lane qf-survey: the pass's survey while the host takes it (its line
     /// and its stall timer).
     survey_watch: Option<tools::SurveyWatch>,
@@ -462,6 +467,7 @@ impl CaptureWorkspace {
             discard_sequence: None,
             capturing_stack: None,
             stop_sequence: None,
+            stop_unnamed: None,
             survey_watch: None,
             survey_price: None,
             survey_price_at: None,
@@ -1095,6 +1101,19 @@ impl CaptureWorkspace {
                 own_run::remove(&run, Some(&asked));
             }
         }
+        // Review of lane qf-survey (decision 4): a survey given up on before
+        // the host named its run, watched until the Stop's wait runs out; once
+        // named, its Stop is asked for below.
+        if let Some((mut run, until)) = self.stop_unnamed.take() {
+            let lost = matches!(run.observe(&s), own_run::Sight::Lost(_));
+            match run.named() {
+                Some(q) => self.stop_sequence = Some((q, until, run.asked.clone())),
+                None if !lost && Instant::now() <= until => {
+                    self.stop_unnamed = Some((run, until));
+                }
+                None => {}
+            }
+        }
         // H18: a stopped survey stops on the host too.
         // Done when the host has moved past it or ended it, the wait is
         // over, or the Stop was sent.
@@ -1679,12 +1698,12 @@ impl CaptureWorkspace {
         let survey = self
             .calibration
             .survey_run()
-            .map(|r| (r.sequence(), r.asked.clone()));
+            .map(|r| (r.sequence(), r.asked.clone(), r.clone()));
         // Lane qf-survey: the pass's survey, watched (its line, its stall
         // timer and its own deadline's words).
         self.watch_survey(&s, now);
         self.calibration.expire(now);
-        if let Some((sequence, asked)) = survey
+        if let Some((sequence, asked, run)) = survey
             && self.calibration.survey_sequence().is_none()
             && matches!(self.calibration, C::Failed(_))
         {
@@ -1698,6 +1717,12 @@ impl CaptureWorkspace {
             // are kept unread, as before.
             if let Some(q) = sequence {
                 self.stop_sequence = Some((q, now + STOP_SEQUENCE_WAIT, asked));
+            }
+            // Review (decision 4): not yet named by a host that names its
+            // runs: the number above is a guess, and the host may start the
+            // survey later. Watched for its name within the same wait.
+            if run.by_request() && run.named().is_none() {
+                self.stop_unnamed = Some((run, now + STOP_SEQUENCE_WAIT));
             }
         }
     }

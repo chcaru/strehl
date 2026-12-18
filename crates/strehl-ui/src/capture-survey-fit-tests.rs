@@ -140,7 +140,8 @@ fn fit(
 /// Control 2: the same sweep at the close-up's measured width, 126 units
 /// (day 10's survey; night 9 121): about 129 frames, its cluster found by
 /// the survey's reader, and the whole survey's time inside its own
-/// deadline.
+/// deadline. (Review follow-up: the widened cluster, 41 frames `w / 4`
+/// apart, makes it about 145.)
 #[test]
 fn night11_at_its_width_fits_and_its_cluster_counts() {
     let (plan, spacing) = fit(N11_RANGE, N11_BUSIEST, (126.0, Cluster::spec(126.0)), false);
@@ -154,7 +155,7 @@ fn night11_at_its_width_fits_and_its_cluster_counts() {
     );
     assert_eq!(spacing, 126.0);
     assert_eq!(plan.left_out, None);
-    assert!((125..=133).contains(&n), "{n}");
+    assert!((141..=149).contains(&n), "{n}");
     assert!(t <= measure::RUN_BUDGET * measure::SURVEY_LIMIT_S, "{t}");
     assert!(
         deadline >= 1.5 * t && deadline <= measure::SURVEY_LIMIT_S,
@@ -165,9 +166,9 @@ fn night11_at_its_width_fits_and_its_cluster_counts() {
     assert!(2.96 * n as f64 <= deadline, "{deadline}");
     let (cluster, dense, gap) = dense_of(&plan.positions, &plan.codes);
     assert!(cluster, "the cluster was not found");
-    assert!((25..=29).contains(&dense), "{dense}");
-    // The width is read from frames 0.2 widths apart.
-    assert!((24..=26).contains(&gap), "{gap}");
+    assert!((41..=49).contains(&dense), "{dense}");
+    // The width is read from frames a quarter of a width apart.
+    assert!((30..=32).contains(&gap), "{gap}");
 }
 
 /// Control 2, the seed: with nothing remembered at the close-up the sweep's
@@ -184,10 +185,15 @@ fn the_sweep_seeds_an_unknown_magnification() {
     assert!((w - 126.0).abs() < 1.0, "{w}");
     let (w0, cluster, source) = measure::survey_seed(None, Some(882.0));
     assert_eq!(source, "sweep");
-    let low = w0 / measure::SEED_BAND;
-    assert!(low / cluster.spacing >= 4.0, "{cluster:?}");
+    // Review (decision 2): three long frames a width at the band's top,
+    // spanning 12 seeded widths.
+    let top = w0 * measure::SEED_BAND;
+    assert!(
+        top / cluster.spacing >= measure::CLUSTER_SEEDED_PER_WIDTH - 1e-9,
+        "{cluster:?}"
+    );
     let span = cluster.spacing * (cluster.count - 1) as f64;
-    assert!(span >= measure::CLUSTER_SPAN_DEPTHS * w0 * measure::SEED_BAND - 1e-6);
+    assert!(span >= 12.0 * w0 - 1e-6, "{cluster:?}");
     // Remembered beats the sweep; nothing at all is the default.
     assert_eq!(
         measure::survey_seed(Some(48.0), Some(882.0)),
@@ -263,7 +269,7 @@ fn ordinary_and_day10_plans_are_as_before() {
         .iter()
         .map(|p| p.as_u64().unwrap() as u16)
         .collect();
-    let (plan, spacing) = fit(D10_RANGE, D10_BUSIEST, (45.0, Cluster::spec(45.0)), false);
+    let (plan, spacing) = fit(D10_RANGE, D10_BUSIEST, (45.0, Cluster::before(45.0)), false);
     println!(
         "QF_D10_45 raws={} host_seconds={:.1} measured_first_to_last=610.5",
         plan.codes.len(),
@@ -281,7 +287,7 @@ fn ordinary_and_day10_plans_are_as_before() {
     for shorten in [false, true] {
         for w in [45.0, 48.0] {
             let range = (23_850.0, 25_206.0);
-            let (plan, spacing) = fit(range, 24_528.0, (w, Cluster::spec(w)), shorten);
+            let (plan, spacing) = fit(range, 24_528.0, (w, Cluster::before(w)), shorten);
             let before = measure::survey_grid(range, 24_528.0, w, (LONG, SHORT), REACH);
             assert_eq!((plan.positions, plan.codes), before);
             assert_eq!(
@@ -679,6 +685,118 @@ fn start_survey_seeds_fits_and_reports() {
     }
 }
 
+/// Review of lane qf-survey after the architect's decision 2: old plans
+/// (the cluster before, `Cluster::before`) against new (the widened
+/// clusters) for night 11's close-up, day 10's, and the owner's ordinary 1x
+/// plan (23,850 to 25,206) at a width of 45 and 58, remembered or not.
+/// Prints frames and the host's seconds (the expected readings are the
+/// review's simulation, in its record). Each new plan fits its limit, its
+/// cluster is found by the survey's reader at its planned spacing with about
+/// its planned count, spans 10 widths (12 seeded widths from the sweep) and
+/// lies inside the 1x range.
+#[test]
+fn old_and_new_plans_side_by_side() {
+    type Case = (&'static str, (f64, f64), f64, f64, &'static str);
+    let cases: [Case; 8] = [
+        (
+            "night 11, memory 126",
+            N11_RANGE,
+            N11_BUSIEST,
+            126.0,
+            "memory",
+        ),
+        (
+            "night 11, seeded 126",
+            N11_RANGE,
+            N11_BUSIEST,
+            126.0,
+            "seed",
+        ),
+        (
+            "night 11, default 45",
+            N11_RANGE,
+            N11_BUSIEST,
+            45.0,
+            "memory",
+        ),
+        (
+            "day 10, memory 126",
+            D10_RANGE,
+            D10_BUSIEST,
+            126.0,
+            "memory",
+        ),
+        ("day 10, default 45", D10_RANGE, D10_BUSIEST, 45.0, "memory"),
+        (
+            "1x, memory 45",
+            (23_850.0, 25_206.0),
+            24_528.0,
+            45.0,
+            "memory",
+        ),
+        (
+            "1x, memory 58",
+            (23_850.0, 25_206.0),
+            24_528.0,
+            58.0,
+            "memory",
+        ),
+        (
+            "1x, seeded 58",
+            (23_850.0, 25_206.0),
+            24_528.0,
+            58.0,
+            "seed",
+        ),
+    ];
+    for (name, range, busiest, w, kind) in cases {
+        let (old_cluster, new_cluster) = if kind == "seed" {
+            // The lane's banded cluster: `w0 / 7.5` apart, 4.8 widths of 1.5 w0.
+            let spacing = 0.2 * w / 1.5;
+            let count = (4.8 * w * 1.5 / spacing - 1e-9).ceil() as usize + 1;
+            (
+                Cluster { count, spacing },
+                Cluster::banded(w, measure::SEED_BAND),
+            )
+        } else {
+            (Cluster::before(w), Cluster::spec(w))
+        };
+        let (old, _) = fit(range, busiest, (w, old_cluster), false);
+        let (new, spacing) = fit(range, busiest, (w, new_cluster), false);
+        let (found, dense, gap) = dense_of(&new.positions, &new.codes);
+        let span = new_cluster.spacing * (new_cluster.count - 1) as f64;
+        println!(
+            "QFR_PLAN {name}: old {} RAWs {:.0} s (cluster {} x {:.1}); new {} RAWs {:.0} s (cluster {} x {:.1}, span {span:.0}), found {found} {dense} at {gap}, grid {spacing:.1}",
+            old.codes.len(),
+            old.seconds.unwrap(),
+            old_cluster.count,
+            old_cluster.spacing,
+            new.codes.len(),
+            new.seconds.unwrap(),
+            new_cluster.count,
+            new_cluster.spacing,
+        );
+        assert!(new.seconds.unwrap() <= measure::RUN_BUDGET * measure::SURVEY_LIMIT_S);
+        assert!(found, "{name}: the cluster was not found");
+        assert!(
+            dense + 2 >= new_cluster.count && dense <= new_cluster.count + 8,
+            "{name}: {dense}"
+        );
+        assert!(
+            (gap as f64 - new_cluster.spacing).abs() <= 1.0,
+            "{name}: {gap}"
+        );
+        let widths = if kind == "seed" { 12.0 } else { 10.0 };
+        assert!(span >= widths * w - 1e-6, "{name}: {span}");
+        if range.1 - range.0 < 2_000.0 {
+            assert!(
+                busiest - span / 2.0 >= range.0 - w && busiest + span / 2.0 <= range.1 + w,
+                "{name}: the cluster runs past the range"
+            );
+        }
+    }
+}
+
 /// Review of lane qf-survey (its mutation R2): the running line and the
 /// stall timer count only the survey's own RAWs. While the host reports
 /// another run (not ours), its count is not the survey's, though the host's
@@ -696,6 +814,63 @@ fn another_runs_raws_are_not_the_surveys() {
     assert_eq!(w.done, 0);
     assert_eq!(w.observe(&s, true, later(91)), None);
     assert_eq!(w.done, 50);
+}
+
+/// Review of lane qf-survey (the architect's decision 4): a survey given up
+/// on before the host named its run is watched within the Stop's wait; when
+/// the host names it (here as sequence 5, not the guessed 3, which another
+/// run took) and reports it capturing, the Stop goes to it.
+#[test]
+fn a_survey_named_after_its_give_up_is_still_stopped() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut ws, inbox, run) = surveying(dir.path());
+    // The host names its runs; the survey's request is listed, not started:
+    // another run (sequence 3) is still busy on the host.
+    let mut waiting = capturing(0);
+    waiting["sequence_id"] = json!(3);
+    waiting["capabilities"]["run_request"] = json!(true);
+    waiting["capture_requests"] = json!([{"id": "survey-req", "sequence_id": null}]);
+    let mut before = waiting.clone();
+    before["sequence_id"] = json!(2);
+    let asked = own_run::Asked::new(own_run::SURVEY, None, Some(1));
+    let sent = OwnRun::sent(
+        &snapshot(before, true),
+        asked,
+        "survey-req".into(),
+        Instant::now(),
+    );
+    if let Calibration::Capturing { run, deadline, .. } = &mut ws.calibration {
+        *run = sent;
+        *deadline = Instant::now() - std::time::Duration::from_secs(1);
+    }
+    let c = ws.connection.as_ref().unwrap();
+    c.replace(snapshot(waiting.clone(), true));
+    ws.poll_tools();
+    let Calibration::Failed(why) = &ws.calibration else {
+        panic!("{}", ws.calibration.stage())
+    };
+    assert!(why.starts_with("The survey: not finished in time"), "{why}");
+    assert!(
+        ws.stop_unnamed.is_some(),
+        "the unnamed survey is not watched"
+    );
+    // The host then starts it as sequence 5 and lists it under the request.
+    let mut started = capturing(1);
+    started["sequence_id"] = json!(5);
+    started["capabilities"]["run_request"] = json!(true);
+    started["capture_requests"] = json!([{"id": "survey-req", "sequence_id": 5,
+        "run": run.file_name().unwrap().to_str().unwrap()}]);
+    ws.connection
+        .as_ref()
+        .unwrap()
+        .replace(with_folder(snapshot(started, true), &run));
+    ws.poll_tools();
+    let mut sent = Vec::new();
+    while let Some(r) = inbox.command() {
+        sent.push(format!("{:?}", r.command));
+    }
+    assert!(sent.iter().any(|c| c.starts_with("Stop")), "{sent:?}");
+    assert!(ws.stop_unnamed.is_none());
 }
 
 /// A live view simulated from a run's long RAWs (the grounding's

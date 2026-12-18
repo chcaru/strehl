@@ -1985,6 +1985,13 @@ pub struct StepJson {
     /// its width); or why it could not be measured. Absent without the flag.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coherent: Option<Value>,
+    /// Review of lane qf-survey: present only when the width was read from
+    /// every long position in place of the dense cluster's own reading
+    /// ([`fallback_json`]): why, the cluster's own reading, and the long
+    /// frames a width of the grid outside the cluster (a grid near one frame
+    /// a width reads the width high).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fallback: Option<Value>,
 }
 
 /// The step from per-position tile energies (focus order) over the tiles
@@ -2024,28 +2031,71 @@ pub fn step_from(
         width_low: crate::focus_step_cmd::span_widths(positions, width)
             .is_some_and(|s| s < crate::focus_step_cmd::MIN_SPAN_WIDTHS),
         coherent: None,
+        fallback: None,
     }
 }
+
+/// Review of lane qf-survey, after the architect's decision: a dense cluster
+/// whose own reading spans fewer of its widths than this is read low by its
+/// span (rig night 11's RAWs: about 12 % low at 4.5 widths, 6 % at 7, 4 % at
+/// 9), so the width is read from every long position instead. Above
+/// [`crate::focus_step_cmd::MIN_SPAN_WIDTHS`], which still sets `width_low`.
+pub const CLUSTER_MIN_SPAN_WIDTHS: f64 = 6.0;
 
 /// Lane qf-survey and its review (`qf-review-survey`): whether the width is
 /// read from every long position instead of the dense cluster's own reading,
 /// and the words for that source. Only for a cluster with long positions
-/// outside it: when its reading spans under
-/// [`crate::focus_step_cmd::MIN_SPAN_WIDTHS`] (`width_low`), or when it gives
-/// no width at all (a cluster too short to hold a tile's peak at half height
-/// on both sides). On rig night 11's survey RAWs a cluster of 20 or fewer of
-/// its 9-unit positions gave no width, where every long position read 126.
+/// outside it: when its reading spans under [`CLUSTER_MIN_SPAN_WIDTHS`], or
+/// when it gives no width at all (a cluster too short to hold a tile's peak
+/// at half height on both sides). On rig night 11's survey RAWs a cluster of
+/// 20 or fewer of its 9-unit positions gave no width, where every long
+/// position read 126.
 pub fn every_long_instead(plan: &Plan, step: &StepJson) -> Option<&'static str> {
     if !plan.dense_is_cluster || plan.longs.len() <= plan.dense.len() {
         return None;
     }
     if step.width.is_none() {
         Some("every long position (the dense cluster gave no width)")
-    } else if step.width_low {
-        Some("every long position (the dense cluster spans under four sharp depths)")
+    } else if step
+        .span_widths
+        .is_some_and(|s| s < CLUSTER_MIN_SPAN_WIDTHS)
+    {
+        Some("every long position (the dense cluster spans under six sharp depths)")
     } else {
         None
     }
+}
+
+/// Review of lane qf-survey (the architect's decision 3): what the step's
+/// `fallback` says when the width came from every long position: why (the
+/// source's words), the
+/// cluster's own reading (its width, positions and span in its widths), and
+/// the grid the fall-back read outside the cluster: its median spacing and
+/// the long frames a width that gives at the width read. Night 11: the grid
+/// alone read 126 at 2.8 frames a width, 147 at 1.4, 165 at 0.93.
+pub fn fallback_json(plan: &Plan, kind: &str, cluster: &StepJson, every: &StepJson) -> Value {
+    let inside: std::collections::BTreeSet<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    let mut grid: Vec<u64> = plan
+        .longs
+        .iter()
+        .map(|s| s.focus)
+        .filter(|f| !inside.contains(f))
+        .collect();
+    grid.sort_unstable();
+    let mut gaps: Vec<u64> = grid.windows(2).map(|w| w[1] - w[0]).collect();
+    gaps.sort_unstable();
+    let spacing = gaps.get(gaps.len() / 2).map(|&g| g as f64);
+    serde_json::json!({
+        "reason": kind,
+        "cluster": {"width": cluster.width, "positions": cluster.positions,
+            "span_widths": cluster.span_widths},
+        "grid_positions": grid.len(),
+        "grid_spacing": spacing,
+        "grid_frames_per_width": match (every.width, spacing) {
+            (Some(w), Some(g)) if g > 0.0 => Some(w / g),
+            _ => None,
+        },
+    })
 }
 
 // ------------------------------------------------------------------ output
@@ -2394,7 +2444,9 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
     // when the cluster gives no width at all (too short to hold a tile's
     // peak), as the reader did before the cluster was found.
     if let Some(kind) = every_long_instead(&plan, &step) {
+        let cluster = step;
         step = step_over(&plan.longs, kind)?;
+        step.fallback = Some(fallback_json(&plan, kind, &cluster, &step));
     }
     // C2: the dense cluster's coherent width (its own decodes).
     if args.coherent_width {

@@ -2088,7 +2088,7 @@ pub(crate) fn plan_survey(
     plan_survey_with(
         range,
         busiest,
-        (w0, Cluster::spec(w0)),
+        (w0, Cluster::before(w0)),
         shutters,
         reach,
         options,
@@ -2098,7 +2098,7 @@ pub(crate) fn plan_survey(
 }
 
 /// [`plan_survey`] on a grid `grid.0` apart with the cluster `grid.1`
-/// (lane qf-survey; with `(w0, Cluster::spec(w0))` exactly
+/// (lane qf-survey; with `(w0, Cluster::before(w0))` exactly
 /// [`plan_survey`]).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn plan_survey_with(
@@ -2183,12 +2183,12 @@ pub(crate) fn survey_grid(
     shutters: (u64, u64),
     reach: (u16, u16),
 ) -> (Vec<u16>, Vec<u64>) {
-    survey_grid_with(range, busiest, w0, Cluster::spec(w0), shutters, reach)
+    survey_grid_with(range, busiest, w0, Cluster::before(w0), shutters, reach)
 }
 
 /// [`survey_grid`] with the grid's margins and spacing `spacing` and the
 /// cluster `cluster` (lane qf-survey; `survey_grid` is this with `w0` and
-/// [`Cluster::spec`]).
+/// [`Cluster::before`]).
 pub(crate) fn survey_grid_with(
     range: (f64, f64),
     busiest: f64,
@@ -2252,9 +2252,23 @@ pub(crate) const SWEEP_SEED_MAX: f64 = 400.0;
 /// points): the cluster is spaced for the lowest width and spans the
 /// highest.
 pub(crate) const SEED_BAND: f64 = 1.5;
-/// The cluster's span in sharp depths (spec 4.2: 25 positions w0 / 5
-/// apart).
-pub(crate) const CLUSTER_SPAN_DEPTHS: f64 = 4.8;
+/// Review of lane qf-survey after the architect's decision 2: a dense
+/// cluster planned for a known width (the lens memory's, or the default)
+/// holds this many long frames, [`CLUSTER_KNOWN_PER_WIDTH`] a width apart:
+/// it spans 10 widths. Simulated on rig night 11's survey RAWs (each planned
+/// cluster emulated by the nearest long frames): within 2.5 % of every long
+/// position's 125.8 at three placements, within 4.2 % with the remembered
+/// width 0.7 to 1.5 times the truth; repeated passes settle at 123.2
+/// (-2.1 %). The spec's 25 frames `w0 / 5` apart (4.8 widths) read 1 to 7 %
+/// low and settled near 113.
+pub(crate) const CLUSTER_KNOWN: usize = 41;
+pub(crate) const CLUSTER_KNOWN_PER_WIDTH: f64 = 4.0;
+/// The same for a width seeded from the sweep: this many long frames,
+/// [`CLUSTER_SEEDED_PER_WIDTH`] a width at the band's top (`SEED_BAND w0`),
+/// so it spans 12 `w0`. Night 11: -4.2 to +4.7 % for a seed 0.6 to 2 times
+/// the truth, -2.2 % at the truth, -5.5 % at 0.5; under 0.45 it falls back.
+pub(crate) const CLUSTER_SEEDED: usize = 55;
+pub(crate) const CLUSTER_SEEDED_PER_WIDTH: f64 = 3.0;
 /// The grid's spacing, in `w0`, tried in turn when the survey does not fit
 /// its limit.
 pub(crate) const THIN: [f64; 7] = [1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0];
@@ -2267,25 +2281,36 @@ pub(crate) struct Cluster {
 }
 
 impl Cluster {
-    /// Spec 4.2: [`CLUSTER`] positions `w0 / 5` apart (at least 4).
-    pub fn spec(w0: f64) -> Self {
+    /// Spec 4.2 before the review: [`CLUSTER`] positions `w0 / 5` apart (at
+    /// least 4), as rig night 11's and day 10's surveys were planned. Kept
+    /// for the controls that replay them.
+    #[cfg(test)]
+    pub fn before(w0: f64) -> Self {
         Self {
             count: CLUSTER,
             spacing: cluster_spacing(w0),
         }
     }
-    /// For a width known only within `band` either way of `w0`: spaced for
-    /// the lowest (five RAWs a width there, as the spec's at `w0`), spanning
-    /// [`CLUSTER_SPAN_DEPTHS`] of the highest. At a band of 1, the spec's.
+    /// A width known (the lens memory's) or the default:
+    /// [`CLUSTER_KNOWN`] positions `w0 / 4` apart (at least 4), 10 widths.
+    pub fn spec(w0: f64) -> Self {
+        Self {
+            count: CLUSTER_KNOWN,
+            spacing: (w0 / CLUSTER_KNOWN_PER_WIDTH).max(4.0),
+        }
+    }
+    /// For a width known only within `band` either way of `w0` (the
+    /// sweep's seed): [`CLUSTER_SEEDED`] positions spaced for
+    /// [`CLUSTER_SEEDED_PER_WIDTH`] a width at the band's top
+    /// (`w0 / 4.5` at a band of 1.5), spanning `12 w0`. At a band of 1, the
+    /// spec's.
     pub fn banded(w0: f64, band: f64) -> Self {
         if band <= 1.0 {
             return Self::spec(w0);
         }
-        let spacing = (CLUSTER_SPACING_DEPTHS * w0 / band).max(4.0);
-        let span = CLUSTER_SPAN_DEPTHS * w0 * band;
         Self {
-            count: (span / spacing - 1e-9).ceil() as usize + 1,
-            spacing,
+            count: CLUSTER_SEEDED,
+            spacing: (w0 / (CLUSTER_SEEDED_PER_WIDTH * band)).max(4.0),
         }
     }
 }

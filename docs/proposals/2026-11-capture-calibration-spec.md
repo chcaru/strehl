@@ -192,6 +192,16 @@ lens position (section 8), else 45:
   positions fall inside, and reads the width from every long position when the cluster
   spans under four of the widths it reads, or gives no width at all (added by the lane's
   review).
+- *Amended again 2026-12-18 (the review's follow-up, on the architect's decision):* the
+  cluster above read the width 1 to 7 % low by its short span, and repeated passes settled
+  near 113 against 126. The cluster is now planned for a width known (lens memory, or the
+  default 45) as 41 positions `w / 4` apart (10 widths); for a width seeded from the sweep
+  as 55 positions `W0 / 4.5` apart (three a width at `1.5 W0`, 12 widths of `W0`).
+  Simulated on rig night 11's survey RAWs both read within 2.5 % of every long position's
+  126 (repeated passes settle at 123), and the seeded one within 4.7 % for a seed 0.6 to 2
+  times the truth. The reader falls back to every long position when the cluster spans
+  under six of the widths it reads (or gives none); the step then carries `fallback` (why,
+  the cluster's own reading, and the long frames a width of the grid it read).
 
 ### 4.3 Stopping and failing
 

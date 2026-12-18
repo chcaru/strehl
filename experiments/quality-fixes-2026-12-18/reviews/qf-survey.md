@@ -261,22 +261,25 @@ passed, clippy and fmt clean, build exit 0.
 
 The pass reads what would prove or refute the fix: whether the journal finishes before `deadline_s`, the
 cluster's source line, the live curve and the second pass. Changes needed:
-- **Expected widths.** The cluster reads under the every-long width by its span (section 1). The first pass
-  (banded, 7.2 widths) should read about 115 to 122, step 16 to 17. The second pass (lens memory, spec
-  cluster, 4.8 widths) should read about 110 to 117, step 15 to 16, not "126". Each later pass stores its
-  own reading, so the memory settles near 113 (DERIVED fixed point of the night-11 curve). Finer steps,
-  about 10 % more planes; not lost detail.
+- **Expected widths (after the follow-up, section 12).** First pass (seeded from the sweep, 55 frames
+  `W0 / 4.5` apart): about 121 to 126, step 17 (simulated 123.1 at a seed of 126; 121.9 to 131.7 for a
+  seed 0.67 to 2 times the truth). Second pass (lens memory, 41 frames `w / 4` apart, 10 widths): about
+  122 to 126, step 17 (simulated 123.5; repeated passes settle at 123.2). Both with the source "dense
+  cluster", not a fall-back (no `fallback` field). A reading under about 118 or over about 132, or a
+  `fallback` on either pass, refutes the geometry. (Before the follow-up: about 115 to 122, then 110 to
+  117.)
 - **Keep the first pass's survey folder** (copy it before Start or New capture deletes it). The reader can
   then be replayed offline against every long position. That is the only measurement of the cluster's
   bias on a real banded cluster.
 - **Read the sweep curve width once at an ordinary magnification** in any routine calibration: the seed's
   first point is the 570 threshold itself (section 2).
-- **Safety.** Every end of the pass must cut the camera's plug and switch the lamp off, also after a
-  failed pass or a crash. The survey leaves the lamp on with managed power (section 5); step 5 names only
-  the plug. After a give-up, check that the host is idle (no survey left running) before the cut. The run
-  sheet's restore must run on every path, not only at the end.
+- **Safety.** Every end of the pass must cut the camera's plug **and switch the lamp off**: after a
+  finished pass, a failed pass, a Stop, a desktop crash or close. The survey leaves the lamp on with
+  managed power (section 5); the lane's step 5 names only the plug. After a give-up, check that the host is
+  idle (no survey left running; Stop it by hand if it is) before the cut. The run sheet's restore runs on
+  every path, not only at the end.
 
-For the architect to decide:
+For the architect to decide (decided after this review; see section 12):
 1. The camera and lamp stay on after any calibration with nobody there (section 5): a timed power-down
    after a failed calibration, or not.
 2. The spec cluster's 4.8 widths read about 7 to 10 % low, and `MIN_SPAN_WIDTHS` 4 misses it. Accept the
@@ -294,3 +297,113 @@ checkout -- crates/strehl-cli/src/survey-cmd.rs` therefore wrote that file under
 that `crates` folder, holding only the file, deleted. The main checkout was untouched (`git status`: only
 `day.log`, as at the start). Both scratch worktrees then got their own `core.worktree` (`git config
 --worktree`). A lane making worktrees by hand here must set it before any git command in them.
+
+## 12. Follow-up after the architect's decisions
+
+Decisions: (1) power-down after a calibration: the owner's call, nothing built; (2) no cluster that
+reads low by design, no fitted correction: widen the clusters at about the same frame count, about
+three or more long frames a width, within 5 % of the every-long 125.8, the flag raised to about six
+widths; (3) one additive field saying a width came from the fall-back; (4) a give-up before the host
+names the survey's run still stops it within the existing wait.
+
+### What changed (code)
+
+- `capture-measure.rs`: `Cluster::spec(w)` (lens memory, or the default 45) is now 41 positions `w / 4`
+  apart (10 widths; `CLUSTER_KNOWN`, `CLUSTER_KNOWN_PER_WIDTH`). `Cluster::banded(w0, 1.5)` (the sweep's
+  seed) is 55 positions `w0 / 4.5` apart: three a width at `1.5 w0`, 12 `w0` in all
+  (`CLUSTER_SEEDED`, `CLUSTER_SEEDED_PER_WIDTH`). The old cluster stays as `Cluster::before` (test only)
+  for the controls that replay night 11 and day 10. `CLUSTER_SPAN_DEPTHS` is gone. The aperture
+  comparison's `cluster_window` is unchanged.
+- `survey-cmd.rs`: `CLUSTER_MIN_SPAN_WIDTHS` 6. `every_long_instead` falls back when the cluster's span
+  in its own widths is under 6 (or it gives no width). `width_low` keeps its meaning (under 4) for the
+  readout. New additive `step.fallback`, present only after a fall-back (`fallback_json`): `reason`,
+  `cluster` (`width`, `positions`, `span_widths`), `grid_positions`, `grid_spacing` and
+  `grid_frames_per_width` (the long positions outside the cluster). Absent otherwise: the JSON is as
+  before.
+- `capture-own-run.rs`: `OwnRun::named()` and `OwnRun::by_request()`. `capture-workspace.rs`:
+  `stop_unnamed`. Correction to section 4: a give-up always had a number to stop, because
+  `OwnRun::sequence()` falls back to a guess (the host's number at the send, plus one). When another run
+  took that number, the Stop was refused by `judge`, or cleared once the host moved past it, and the real
+  survey was never stopped. Now a survey given up on before a host that names its runs has named it is
+  watched until the Stop's 60 s wait runs out. Once named, its own number goes to the Stop (still sent
+  only while it is capturing and judged Mine). The owner's own Stop (`stop_calibration`) has the same
+  guess and is not changed (outside the decision).
+- Tests: `old_and_new_plans_side_by_side`, `a_survey_named_after_its_give_up_is_still_stopped`,
+  `the_fall_back_says_where_its_width_came_from`; the six-width cases added to
+  `every_long_position_replaces_a_cluster_that_reads_low_or_nothing`. The lane's
+  `night11_at_its_width_fits_and_its_cluster_counts` and `the_sweep_seeds_an_unknown_magnification`
+  were moved to the new geometry (145 RAWs, dense 41 to 49 at 30 to 32; three a width at the band's
+  top, 12 widths), and its "as before" replays to `Cluster::before`. Spec 4.2 is amended again.
+
+### The evidence (simulated on night 11's dump; MEASURED by the port, DERIVED as a plan's reading)
+
+The dump was made again (release build of `a9e49349f` plus the scratch dump patch; `strehl survey`
+exit 0). Each planned cluster is emulated by the long frame nearest each of its lattice points, so
+spacings under 45 come out as 45 except in the 9-unit core (stated with each line). Files:
+`sim-geometry.txt` and `sim-geometry2.txt` (from `sim_geometry.py` and `sim_geometry2.py`), and
+`sim-default.txt`.
+
+| Cluster | Reading at 60,990 / 59,500 / 58,000 | Off 125.8 | Span (own widths) |
+| --- | --- | --- | --- |
+| before, memory: 25 x `w / 5` | 117.5 / 123.7 / 124.7 | -6.6 to -0.9 % | 4.7 to 5.1 (now falls back) |
+| chosen, memory: 41 x `w / 4` (w 126) | 123.5 at 60,990 | -1.8 % | 10.2 |
+| 37 x `w / 4`, three placements | 122.6 / 126.2 / 127.4 | -2.5 to +1.3 % | 8.9 to 9.2 |
+| 31 x `w / 3`, three placements | 123.9 / 126.4 / 127.6 | -1.5 to +1.4 % | 9.9 to 10.2 |
+| before, seeded: 55 x `w0 / 7.5` (seed 126) | 120.6 | -4.2 % | 7.8 |
+| chosen, seeded: 55 x `w0 / 4.5` (seed 126) | 123.1 | -2.2 % | 12.1 |
+
+- Memory wrong by a factor m with 41 x `w / 4`: m 0.5 falls back (125.8); m 0.7 gives 120.5 (-4.2 %);
+  m 1.3 124.1; m 1.5 125.1; m 2.0 135.5 (+7.7 %, 1.9 frames a true width). `w / 3` was rejected for this:
+  at m 1.5 it read +7.0 % and at m 2.0 +13.0 %.
+- The seed wrong by f with 55 x `w0 / 4.5`: f 0.5 -5.5 %, f 0.6 -4.2 %, f 0.67 -3.1 %, f 0.8 -2.3 %, f 1.25
+  -1.0 %, f 1.5 -0.6 %, f 2.0 +4.7 %; at f 0.4 it falls back. `w0 / 3` was rejected: +8.1 % at f 1.5,
+  +14.0 % at f 2.0.
+- Fixed point of repeated passes (memory = last reading): 41 x `w / 4` settles at 123.2 (-2.1 %), from
+  118 in one pass (31 x `w / 3`: 123.5; 25 x `w / 3`: 122.3; before: about 113).
+- Caveat: no 1x RAWs exist (night 7's and the older surveys are gone), so the 1x readings are ARGUED
+  from the night-11 curves in units of the width.
+
+### Old plan against new (`old_and_new_plans_side_by_side`, exit 0; `plans-old-new.txt`)
+
+| Case | Old RAWs, s | New RAWs, s | Old reading, step | New reading, step |
+| --- | --- | --- | --- | --- |
+| Night 11, memory 126 | 129, 327 | 145, 373 | 117.5, 16 (cluster) | 123.5, 17 |
+| Night 11, seeded 126 | 159, 413 | 159, 413 | 120.6, 17 | 123.1, 17 |
+| Night 11, default 45 (no seed) | 245, 611 (grid 56) | 224, 564 (grid 67.5) | fall-back 132.9, 18 | fall-back 138.8, 19 |
+| Day 10, memory 126 | 104, 265 | 120, 311 | as night 11 | as night 11 |
+| Day 10, default 45 | 225, 562 | 241, 608 (grid 45) | every long 126.2, 18 (measured on the rig) | fall-back about 126, 17 to 18 (ARGUED: grid 45 as before) |
+| 1x, memory 45 | 81, 210 | 97, 255 | about -7 %, a step finer (ARGUED) | about -2 % (ARGUED) |
+| 1x, memory 58 | 71, 185 | 87, 230 | as above | as above |
+| 1x, seeded 58 | 101, 270 | 101, 270 | about -4 % | about -2 % (ARGUED) |
+
+Every new cluster is found by the reader at its spacing (41 to 47 dense shots for 41 planned; 61 to 62
+for 55) and lies inside the 1x range (580 to 696 units of 1,356). Ordinary plans change: +16 RAWs, about
+45 s, for a remembered or default width; the seeded cluster keeps its count.
+
+### Commands and exit codes
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `cargo test --locked -p strehl-cli --lib -- survey_cmd` | 0 | 25 passed |
+| `cargo clippy --locked -p strehl-cli --lib --tests --no-deps -- -D warnings` | 101 | base files only; none in `survey-cmd*` |
+| `cargo fmt -p strehl-cli -- --check` | 1 | the base's nine files only (`rustfmt --edition 2024` run on the review's test file) |
+| `cargo test --locked -p strehl-ui` | 0 | 2033 passed, 65 ignored |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | 0 | clean (after `Cluster::before` was gated to tests) |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| `python -I rmutate3.py` | 0 | each mutation fails a test, exit 101: F1, F2 (fall-back), R2 (stall timer), D4 (decision 4 undone), G2 (the known-width cluster as before) |
+
+### What the lane's author should attack
+
+- **Default 45 with no sweep seed at the close-up (remaining, for the architect).** The larger cluster
+  makes the fit thin the grid to 67.5. The fall-back then reads 138.8 (+10.3 %, step 19) against the old
+  plan's 132.9 (+5.7 %). The default's wider cluster is needed at 1x (its 10 widths keep a 1x first
+  calibration from falling back onto a grid of one frame a width), so it was not narrowed. At the
+  close-up this path needs a missing sweep seed.
+- The emulation: no cluster finer than 45 exists outside night 11's 9-unit core, so the clusters at 28 to
+  31.5 were read on frames 45 apart; at 1x nothing was measured. Is the reading the same on a real
+  `w / 4` cluster? The rig pass's first and second passes measure it.
+- `CLUSTER_MIN_SPAN_WIDTHS` 6 against `MIN_SPAN_WIDTHS` 4: `width_low` and the fall-back now disagree.
+  A cluster at 4 to 6 widths falls back but its readout says nothing about it being low.
+- Stale memory twice the truth reads +7.7 % (coarser): the remaining coarse-direction case.
+- `stop_unnamed` holds an `OwnRun` clone; it is cleared on Lost or after 60 s, and replaces any
+  `stop_sequence` once named. Check against a second calibration started inside that minute.
