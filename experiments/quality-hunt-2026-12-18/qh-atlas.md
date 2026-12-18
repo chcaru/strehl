@@ -71,12 +71,234 @@ To be completed below.
 
 ## Entries
 
-To be completed below.
+### qh-atlas-01: black pits in saturated blue and violet glints of the published files
+- Where: develop (export), already fixed in the product; the loss is in the owner's files on disk.
+- What is lost today: the brightest blue and violet scales and glints of the butterfly, the green scarab and the
+  weevil carry pure black cores, one pixel to about 180 pixels across, in the files the owner has published.
+  Exported again from the same masters with today's build, they are gone.
+- Evidence: MEASURED. `holes.py` (near-black components, max channel under 0.003 of reference white, 1-400 px,
+  whose 2 px ring averages over 0.5 of reference white in its largest channel; control: a planted 9 px hole is
+  found, a clean glint and a dark patch on the ground are not; `tables/holes.txt`). Published against today's
+  develop of the same master and recipe (command in "Two kinds of picture"):
+
+  | Picture | Published: holes / pixels | Today's develop: holes / pixels |
+  | --- | --- | --- |
+  | butterfly HDR-2 (12-07) | 157 / 860 (largest 94 px) | 2 / 2 |
+  | butterfly HDR (12-06) | 164 / 1009 (largest 178 px) | (same master) |
+  | green scarab HDR-2 (12-05) | 2300 / 2721 | 24 / 25 |
+  | green scarab HDR (12-02) | 210 / 1266 (largest 107 px) | not developed |
+  | glitter weevil HDR (3) (12-05) | 757 / 956 | 0 / 0 |
+  | glitter weevil HDR (2), HDR (11-24, 11-23) | 118 / 642, 61 / 245 | not developed |
+  | green-gold scarab HDR (12-05) | 15 / 134 (largest 105 px) | 1 / 1 |
+  | dragonfly HDR (11-26) | 36 / 136 | not developed |
+  | harlequin, lycorma HDR (11-22, 11-23) | 0 / 0 | 0 / 0 |
+
+  Crops (T1, z2 unless named): `qh-atlas/crops/e1-bfly-blue-glints-pub-vs-today-4059-3164-200-T1z2.png`
+  (left published, right today's develop; black cores in the blue glints at left only),
+  `e1-bfly-hole-pub-vs-today-6219-1659-200-T1z2.png` (the 94 px hole in a blue scale),
+  `e1-gscarab-holes-pub-vs-today-1413-1822-200-T1z2.png` (black pixels sprinkled through the blue rim),
+  `e1-weevil-holes-pub-vs-today-6190-2850-200-T1z2.png` (black pixels in blue scales). At the Web size the
+  94 px hole survives as a dark navy dot of about 3 px: `e1-bfly-hole-pubweb-1643-421-100-T1z4.png` (crop of
+  the owner's `butterfly-result-Web.avif`). Seen with my own eyes in all five crops.
+- Cause: VERIFIED as the develop's rule, not the stack: the owner's master holds the glint as a bright blue with
+  negative red and green (printed values at (4158,3264): R -4.78, G -3.14, B 32.3 in BT.709 master units), and
+  today's develop of the same master no longer turns it black. This is frontier item D1 ("black holes in
+  saturated lights", a bug fix, on since the frontier round); the owner's files predate it.
+- Proposed fix: re-export the affected photographs from today's desktop (no re-stack needed for this class):
+  the butterfly (both HDR files and both Web files), the green scarab (HDR, HDR-2 and their Web files), the
+  glitter weevil (all three HDR files), the green-gold scarab and the dragonfly. Product side, so this does not
+  recur after the next fix: the library already records each export's build (`projects.json`
+  `photo_exports`); a short list of "export-affecting fixes" (build id, what changed) would let the desktop
+  mark exports written before a fix with "export again". Name: an `export_fixes` table beside the presets; no
+  engine change.
+- Expected gain: every black pit gone at native scale (today's develop leaves 0-24 one-pixel components per
+  picture against 15-2300 components); at the Web size the larger pits stop reading as dark dots.
+- Cost and risks: export time only (minutes per picture at the owner's speeds). Re-exporting also brings in
+  every other develop change since (the gamut knee, the ground key, relief off): the owner should look at each
+  before replacing a published file. No rule 51 exposure.
+- Control: the same counter on today's develop of the same masters (the null: if the counter counted real dark
+  gaps it would not fall from 2300 to 24 on an unchanged master). Placebo: harlequin and lycorma, without
+  saturated blue glints, read 0 in both.
+- Known ground: FR D1 (`docs/proposals/2026-12-image-quality-frontier.md` section D1, built and on). New: the
+  count in the owner's published files and the fact that none of them has been exported again.
+- Confidence: high. The defect, its absence after re-export and the cause are each shown on the same master.
+
+### qh-atlas-02: period-2 zipper and pixel grid in pictures stacked before site lift
+- Where: engine (the fold), fixed by site lift on 2026-12-06; the loss is in the owner's masters and files.
+- What is lost today: in the green-gold scarab a one-pixel column alternation runs along the bright green
+  band beside the elytra's specular stripe; in the dragonfly a pixel grid covers the blue glow around the eye's
+  highlight; the weevil's scales carry a fine checker in their colour. All are at native scale; none survives
+  to the Web size.
+- Evidence: MEASURED. `period2.py` (the site-lift spec's demodulated second difference along x, along y and on
+  the diagonal, per 32 px block of the subject, over the block's level; control: a planted 1 % column
+  alternation reads 0.0100 in x only, a planted 1 % checker 0.0099 in the diagonal only, a ramp with noise
+  0.0003; blind spot: a real glint or thin line reads high; `tables/period2.txt`). Share of subject blocks over
+  1 %, x / y / diagonal:
+
+  | Published file (build date of its master) | x | y | diagonal |
+  | --- | --- | --- | --- |
+  | green-gold scarab (12-05) | 0.135 | 0.058 | 0.005 |
+  | green scarab HDR-2 (12-05) | 0.317 | 0.330 | 0.027 |
+  | dragonfly (11-26) | 0.214 | 0.222 | 0.004 |
+  | glitter weevil (3) (12-05) | 0.011 | 0.011 | 0.018 |
+  | butterfly HDR-2 (12-07, after site lift) | 0.033 | 0.044 | 0.001 |
+  | harlequin (11-22) | 0.001 | 0.001 | 0.000 |
+  | lycorma (11-23) | 0.000 | 0.000 | 0.000 |
+
+  The green scarab's share is mostly glints (the strongest block away from glints reads 0.010); the green-gold
+  scarab, the dragonfly and the weevil were checked by eye. Crops:
+  `e2-ggs-zipper-today-vs-pub-4900-4500-200-T3z2.png` (left today's develop, right published, T3: the column
+  alternation in the green band, identical in both, so it is in the master),
+  `e2-ggs-zipper-highpass-4950-4600-96-x4z3.png` (diagnostic: green and R-G minus their 3x3 mean, x4),
+  `e2-dfly-grid-pub-6400-1570-160-T1z2.png` (the grid in the eye's blue glow, visible at T1),
+  `e2-weevil-checker-highpass-today-vs-pub-6464-2368-96-x6z3.png` (diagnostic: a maze-like R-G pattern at the
+  pixel pitch over the scales; at T1 it is hard to see). Web size: `e2-ggs-zipper-pubweb-1300-1195-80-T3z4.png`
+  and `e2-dfly-grid-pubweb-1700-410-80-T1z4.png`, crops of the owner's Web files at the same places: no pattern.
+  Seen with my own eyes: the green-gold scarab and dragonfly crops; the weevil's only in the high-pass view.
+- Cause: VERIFIED for the green-gold scarab as the fold's period-2 hand-over, by known ground: the site-lift spec
+  (`docs/proposals/2026-12-site-lift-fold-spec.md` section 1) measured this pattern in the box x 4955-4995,
+  y 4590-4670 of the ladder scarab, which is this subject in this framing, and site lift took its column
+  alternation from -2.31 / -2.02 / -2.50 % to -0.02 / -0.02 / -0.01 %. The butterfly, stacked the day after site
+  lift, reads an order lower. For the dragonfly and the weevil the same cause is ARGUED (stacked 11-26 and
+  12-05, before site lift; same signature), not shown on a fresh render (see "Renders").
+- Proposed fix: re-stack the green-gold scarab, the green scarab, the glitter weevil and the dragonfly at today's
+  defaults, then re-export (which also clears qh-atlas-01). Product side: the same "export-affecting fixes"
+  list as qh-atlas-01, with "stack again" for engine fixes (site lift, 2026-12-06).
+- Expected gain: the column alternation in the green-gold scarab's bright band from about 2 % to about 0 % of
+  the level at native scale (the spec's figures on the same box); nothing at the Web size.
+- Cost and risks: one render per photograph (minutes each); the owner's region repairs, if any, need their
+  recipe. A re-stack changes everything else that changed since 12-05 (glint layer, Lanczos clamp, restoration
+  gate): compare before replacing.
+- Control: the frames do not carry it (site-lift spec, `STREHL_ONLY_FRAME=86`: -0.1 %); the harlequin and lycorma
+  read 0.000-0.001 (no such pattern) on the same estimator.
+- Known ground: SL W1-W7 (`STREHL_SITE_LIFT`, default on). New: the owner's published files still carry it and
+  the dragonfly is affected too.
+- Confidence: high for the green-gold scarab (same box, fix measured there); medium for the dragonfly and
+  weevil until a fresh render of each shows the pattern gone.
+
+### qh-atlas-03: the ground is not black in four of the owner's eight published HDR files
+- Where: develop (the ground key was never applied to these photographs); the loss is in the files on disk.
+- What is lost today: the ground of the harlequin, the lycorma, the green-gold scarab and the butterfly sits at
+  0.009-0.055 nits with a blue cast instead of black; the green scarab, the weevil and the dragonfly are black.
+  On an HDR screen in a dim room this is a navy veil over the whole ground, at every export size.
+- Evidence: MEASURED. `ground.py` (the far ground: more than 60 px from anything over 1 nit; control: a keyed
+  synthetic reads all-zero 1.0, a band lifted to code 60 reads 0.70 and 0.026 nits; `tables/ground.txt`):
+
+  | Published HDR file | far ground share | share all-zero | mean / p99 nits | mean code R / G / B |
+  | --- | --- | --- | --- | --- |
+  | harlequin (11-22) | 0.43 | 0.0006 | 0.029 / 0.102 | 28 / 36 / 50 |
+  | lycorma (11-23) | 0.48 | 0.0006 | 0.055 / 0.087 | 43 / 48 / 66 |
+  | green-gold scarab (12-05) | 0.71 | 0.050 | 0.009 / 0.021 | 21 / 17 / 31 |
+  | butterfly HDR-2 (12-07) | 0.09 | 0.0007 | 0.020 / 0.037 | 27 / 32 / 32 |
+  | green scarab HDR (12-02, earlier export) | 0.63 | 0.003 | 0.061 / 0.101 | 42 / 51 / 69 |
+  | green scarab HDR-2 (12-05) | 0.64 | 0.9996 | 0 | 0 |
+  | glitter weevil (3), dragonfly | 0.62, 0.47 | 0.9999, 0.9997 | 0 | 0 |
+
+  Today's develop of the same masters with the same recipes gives the same ground (harlequin 0.029 nits,
+  green-gold scarab 0.009 nits): the recipes of the four lifted files carry no `backdrop`.
+- Cause: VERIFIED that it is the recipe: the keyed files' recipes hold a ground key (`backdrop.key = ground`), the
+  lifted ones none. Today's desktop seeds the ground key when a photograph is opened in Develop
+  (`crates/strehl-ui/src/edit-workspace.rs`, `seed_ground_key`, owner's decision of 2026-12-05), so opening and
+  exporting again would key them: ARGUED from the code, not run (no desktop may be started against the owner's
+  library). UNVERIFIED: why the butterfly, exported on 12-07 by a build with seeding, has no key (perhaps the
+  seed's measurement failed on a frame with 9 % ground, or the export ran from a state loaded before seeding).
+- Proposed fix: open each of the four in today's Develop, check the seeded key, export again. Product side: at
+  export, when the recipe has no backdrop and the far ground of the developed picture is not zero, say so in the
+  export result ("ground not keyed: 0.03 nits") rather than writing silently.
+- Expected gain: ground from 0.009-0.055 nits to exactly 0 over 43-71 % of the picture area, all sizes.
+- Cost and risks: none in render time. The key's own collar (qh-atlas-04) comes with it.
+- Control: the far-ground mask excludes the subject and its glow (60 px); the keyed files read exactly 0 on the
+  same measure.
+- Known ground: owner's black-ground requirement; ground key (`STREHL_TONE_GROUND=key`, Develop key, robust
+  ground region, 12-05 to 12-09). New: which published files are not keyed, and that the export path does not
+  warn.
+- Confidence: high for the measurement; medium for "opening re-seeds it" until tried in the owner's desktop.
+
+### qh-atlas-04: a scalloped grey collar where the ground key stops
+- Where: develop (the ground key's level rule) acting on glow that is in the master (engine or optics).
+- What is lost today: with the ground keyed to black, the glow beside the silhouette is kept as subject for
+  15-30 px and then cut to black along a line that follows every bump of the outline; at +4 stops it reads as a
+  dim grey bubble around each tubercle and claw. On an SDR screen it is invisible (T1); on an HDR screen in a
+  dark room the collar is 0.1-0.4 nits against 0.
+- Evidence: MEASURED. `profile.py` (ground light by distance from anything over 1 nit; control: a planted 0.5 nit
+  exp(-d/8) collar reads 0.42 / 0.33 / 0.22 / 0.11 / 0.03 nits over the bins; `tables/ground-profile.txt`).
+  Green scarab, today's develop, keyed: 1-2 px 0.755, 3-4 px 0.507, 5-8 px 0.391, 9-16 px 0.273, 17-32 px
+  0.112 nits (58 % of pixels non-zero), 33-64 px 0.014 nits (9 %). The same with the key removed from the recipe
+  (causal arm, `develop --recipe gs-edits-nokey.json`): identical to 16 px, then 0.136 / 0.054 / 0.040 nits,
+  100 % non-zero. Weevil (keyed): 0.704 / 0.391 / 0.222 / 0.080 / 0.015 nits. Crops: 
+  `e4-gscarab-collar-today-vs-pub-4300-4860-192-T2z2.png` (T2: the collar outline in today's develop and the
+  published file), `e4-gscarab-collar-key-vs-nokey-4300-4860-192-T2z2.png` (T2: keyed against unkeyed: without
+  the key the glow fades into a lifted ground and there is no outline), `e4-gscarab-collar-today-4300-4860-192-
+  T1z2.png` (T1: not visible). Seen with my own eyes.
+- Cause: VERIFIED for the outline: it is the key's boundary (it moves with the key, it is absent without it).
+  The light inside it is in the master before any key; whether it is the merge's glow or optical veil is not
+  shown here (see known ground). A wider key softness (`softness` 3 stops instead of 1) did not move it
+  (17-32 px 0.112 -> 0.099 nits): the collar is above the key's level, so a level rule cannot remove it without
+  also darkening dim parts of the subject.
+- Proposed fix: not yet. The experiment that would tell: a spatial key that also uses distance from the in-focus
+  silhouette (the depth map the render already writes, `STREHL_DEPTH_MAP`), tried on the green scarab and the
+  weevil, judged at T2 for the outline and at T1 on dim hairs and claws for loss.
+- Expected gain: an even fall from subject to black instead of an outlined band; HDR screens only.
+- Cost and risks: a spatial key can eat real hairs (the estimator's halo correction did: known ground below).
+- Control: the unkeyed arm above; the synthetic profile control.
+- Known ground: pooled evidence halved the glow (`STREHL_PYRAMID_POOLED_EVIDENCE`); guide tone N4 refuted; halo
+  correction erases real hairs (`STREHL_FIX_HALO`); veil correction exists only on the estimator. New: the key
+  makes the glow's end visible as an outline.
+- Confidence: medium for the defect (shown at +4 stops; its visibility on the owner's HDR screen is not
+  checked); low for any fix.
 
 ## Negatives
 
-To be completed below.
+Looked for and not found, on today's develop of the five masters (tile tables `tables/rank-dev-*.txt`; the
+published butterfly `rank-pub-bfly.txt`), with the crops that decided:
+
+- **Ringing beside edges** (negative lobes in the master at 1-16 px outside the silhouette): the 0.5th percentile
+  of master luminance there is positive in the median tile of every subject, and the share of pixels below
+  three noise sigmas is 0 in the median tile (largest 0.07 on the green-gold scarab's leg tips, 0.029 on the
+  green scarab). The large negative master values that do exist are colour, not ringing: a saturated blue
+  glint at (4158,3264) of the butterfly holds R -4.78, G -3.14, B 32.3 (out of BT.709 gamut), which is
+  qh-atlas-01's input. Control: a planted -0.01 lobe reads 0.34 of pixels.
+- **Lateral colour fringes**: the shift between the red and green gradient maps per tile has a median of 0.00-0.05
+  px and a 90th percentile of 0.05-0.11 px on all five subjects; the largest values (0.36 px on the butterfly,
+  1.66 px on a dark weevil tile) are dark, low-contrast tiles where the phase correlation has nothing to hold
+  (crop checked: `q-gw-fringe`, no fringe). Control: a planted 1.0 px red shift reads 0.95 px, 0.5 px blue reads
+  0.50.
+- **Clipped or flattened highlights at the export's peak**: at most 2.2e-6 of pixels within 2 codes of each
+  file's maximum PQ code (772 = about 1000 nits); no plateau in the histograms' tails. The highlight compression
+  of the owner's recipe rolls them off instead. (Colour inside near-white highlights is a different matter:
+  see ideas not tested, E5.)
+- **Banding in the 10-bit exports**: the share of 5x5 single-code plateaus on gradients is 0.000 in the median
+  tile of every subject; the highest tiles (0.19 on the weevil) are on its bright, glinting edge, not on a dark
+  gradient (crop `q-gw-band`). The keyed ground is exactly 0, which is a constant field, not banding. Control: a
+  noiseless quantised ramp reads 0.72, the same ramp with 0.8 code of noise 0.00.
+- **Specks and dust on the keyed ground**: none found on the keyed weevil and green scarab beyond the subject's
+  own dim parts (the specks indicator fired on dark textured body areas under 1 nit; crop `q-gw-specks`).
+- **Doubled edges**: the autocorrelation indicator ranked fur and scale rows (periodic texture); the crops of the
+  top tiles (`q-bfly-double`) show parallel hairs, not doubled edges.
+- **Soft islands inside sharp regions**: the block-energy indicator fired only on dark gaps between scales or
+  tubercles (crops `q-bfly-soft`, `q-gs-soft`); no soft patch inside a sharp region was found by eye at the top
+  tiles. The indicator is weak (it is not normalised for local level), so this negative is weak.
+- **Glow at the wing edge of the butterfly** (the highest glow tiles): at +4 stops the ground is black to the
+  fringe scales (`q-bfly-glow`).
 
 ## Ideas not tested
 
-To be completed below.
+Each is a lead seen in a crop or a ranking, without the evidence an entry needs; the test that would settle it
+is named.
+
+- **E5, magenta patches inside near-white speculars** (green-gold scarab, 12-05 master, box 4850,4480 160 px;
+  `crops/e5-ggs-pink-highlight-today-vs-master-4850-4480-160-T3z2.png`: present in the master and in today's
+  develop, so the engine wrote it). The master predates the glint layer (12-08) and the HDR blend (12-09).
+  Test: today's render of `stack-1796516720085-650`, same box at T3; if still there, flip
+  `STREHL_HIGHLIGHT_KNEE`, `STREHL_HIGHLIGHT_FUSION` and the glint layer one at a time on that box.
+- **A spatial ground key** (qh-atlas-04's fix): key strength from distance to the in-focus silhouette as well as
+  level. Test as written in qh-atlas-04.
+- **Soft legs on the harlequin** (`crops`: the femur at 480,4520 looks soft against the sharp elytra). Could be a
+  depth the capture did not cover. Test: today's render with `STREHL_DEPTH_MAP=on` (the desktop sets it) and the
+  capture's focus range against the leg's best-focus plane from a single frame at the far end.
+- **Coloured speckle in the butterfly's dark fur** (5440,4160; per-hair red, green, blue and magenta flecks at +4
+  stops). Iridescent hair or chroma noise. Test: two single four-shot planes at that depth, same crop and
+  transform; real colour is in both, noise is not.
+- **"Export again" marking in the library** (qh-atlas-01 to 03): a list of export-affecting fixes by build;
+  the library already stores each export's settings and build. Test: count how many of the library's
+  `photo_exports` predate D1, site lift and the ground-key seeding (a script over `projects.json`).
