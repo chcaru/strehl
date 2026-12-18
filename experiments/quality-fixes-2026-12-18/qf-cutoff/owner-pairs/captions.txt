@@ -1,0 +1,25 @@
+Lane qf-cutoff (Q16), rule 57 crops. Native scale (one master pixel to one screen pixel), 384 px panels, left to
+right as named, 6 px white gaps. Coordinates are master pixels (x, y) of each panel's top-left corner; the same in
+every panel (the renders share their frames and alignment). One display for every panel of a file: the render's own
+tone points from its log, (v - black) / (white - black), clipped, sRGB curve. A JSON beside each PNG records origin,
+size and transform. Look at them at 100 %.
+
+closeup-most-changed-off-on-unrestored-x3456-y4800-384px.png
+  Night 11's close-up (the weevil at the lens's closest focus), full stack. Panels: switch off (today: joint cutoff
+  0.460) | switch on (green's own fit 0.428) | restoration off. The window where off and on differ most in green
+  high-pass energy over the whole frame. Display black 0.00025, white 1.1539. Off against on: mean 0.96 display
+  codes, 99th percentile 7.8.
+
+closeup-club-off-on-unrestored-x1684-y1492-384px.png
+  The same three renders at the antenna club (the hunt's place), the window inside the club box where off and on
+  differ most. Off against on: mean 0.62 codes, 99th percentile 3.9.
+
+closeup-club-even-odd-full-on-x1684-y1492-384px.png
+  The switch on, three renders of the one capture: even planes | odd planes | all planes (each inside the full
+  stack's alignment). Cutoffs 0.440 / 0.428 / 0.428.
+
+scarab-most-changed-off-on-x4800-y4224-384px.png
+  The green-gold scarab (the owner's stack-1796516720085-650, f/5.6, focus 23 023), an empty store. Panels: switch
+  off (today: restored on the 0.768 seed stored at focus 16 120) | switch on (not restored: no screened fit in the
+  band and its own fits at the ceiling). The window where they differ most. Display black -0.00005, white 0.43571.
+  Mean 0.99 codes, 99th percentile 11.8.

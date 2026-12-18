@@ -1,0 +1,22 @@
+{
+ "size": 384,
+ "transform": "(v - -5e-05) / (0.43571 - -5e-05), clipped, sRGB curve, native scale",
+ "panels": [
+  {
+   "label": "off",
+   "master": "render/g-off-gpu\\master.tiff",
+   "origin_xy": [
+    4800,
+    4224
+   ]
+  },
+  {
+   "label": "on",
+   "master": "render/g-on-gpu\\master.tiff",
+   "origin_xy": [
+    4800,
+    4224
+   ]
+  }
+ ]
+}
