@@ -23,6 +23,14 @@ tmp = os.path.join(rawio.TMP, "noise")
 by = {}
 for n in names:
     by.setdefault(fi[n]["shutter_s"], []).append(n)
+# four-shot runs: pair the same member of consecutive groups (same sensor position)
+if any(fi[n]["member"] and fi[n]["member"] > 1 for n in names):
+    for sh in list(by):
+        ns = by[sh]
+        mem = {}
+        for n in ns:
+            mem.setdefault(fi[n]["member"], []).append(n)
+        by[sh] = [x for m in sorted(mem) for pair in zip(mem[m][:-1:2], mem[m][1::2]) for x in pair]
 iso = fi[names[0]]["iso"]
 g = G * iso / 100
 rng = np.random.default_rng(1)

@@ -39,15 +39,16 @@ for name, label in labels.items():
         f"{g('tile_p10_e'):.0f} / {ex['B']['tile_p10_e']:.0f}",
         f"{100 * g('clip_subj_max'):.3f}",
         f"{S['plane_level_resid_rms_pct']:.2f}",
+        (f"{max(S['member_level_vs_m1_pct']['rms']):.2f}" if S.get('member_level_vs_m1_pct') else "-"),
         f"{d['fwhm_planes_med']}", f"{100 * (d['peak_at_first2'] or 0):.1f} / {100 * (d['peak_at_last2'] or 0):.1f}",
         off("R"), off("B"), f"{nul['med']:+.2f}" if nul else "-", kept("R"), kept("B"),
-        band or "-",
+        "; ".join(f"{k} s: {v['base_pinned64']}/{v['groups']}" for k, v in S.get("rungs", {}).items()) or "-",
         (f"{shortest}: {gm[shortest]['first_fifth'][1]:.2f} -> {gm[shortest]['last_fifth'][1]:.2f}" if shortest else "-"),
     ])
 hdr = ["stack", "planes", "base s", "step u", "min", "G p50 DN", "G p99 max DN", "stops free at p99 max",
-       "R/G, B/G stops", "e- at tile p10 G / B", "G clip % max", "plane level rms %", "G FWHM planes",
+       "R/G, B/G stops", "e- at tile p10 G / B", "G clip % max", "plane level rms %", "members vs m1 rms % (max of 3)", "G FWHM planes",
        "peak at first 2 / last 2 %", "R peak - G (planes)", "B peak - G", "null G1-G2", "R amp kept med / p10",
-       "B amp kept", "rung row banding rms", "ground G1 shortest tier first -> last fifth DN"]
+       "B amp kept", "rung planes with base pinned / rung groups", "ground G1 shortest tier first -> last fifth DN"]
 print("| " + " | ".join(hdr) + " |")
 print("|" + "---|" * len(hdr))
 for r in rows:

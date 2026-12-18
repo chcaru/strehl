@@ -1,0 +1,3 @@
+1 s: filled rows var/model 0.603, other blue rows 0.950, factor 0.635 (520 listed rows, 4 member pairs)
+5 s: filled rows var/model 0.673, other blue rows 1.006, factor 0.669 (520 listed rows, 4 member pairs)
+8 s: filled rows var/model 1.029, other blue rows 1.353, factor 0.760 (520 listed rows, 4 member pairs)
