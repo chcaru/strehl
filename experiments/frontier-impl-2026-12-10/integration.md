@@ -3726,3 +3726,85 @@ Medians, range in brackets, n = 3 per arm (ms; memory MB):
 
 Paint during a live burst (the input script has no keys; the jog cell is headless). The native window. A cold
 disk for the journal read (the copies were warm). The rig.
+
+### Installed (2026-12-18, 00:29, PC only)
+
+The owner's word, through the root (about 00:05 on 2026-12-18): "Install candidate 19 on the PC, replacing the
+Strehl install folder after a backup and restarting your receiver once". PC only: no Pi, rig, camera or settings
+change. Times are from `idle.ps1`.
+
+**As found** (VERIFIED, 00:28; read only):
+- Installed: candidate 17, `Strehl.exe` `a94879163404c3c9...acb00`, `strehl-cli.exe` `80cdec7490dcde60...50f1`.
+- Package: `c19\package`, `Strehl.exe` `795f8f95...d8699f8`, `strehl-cli.exe` `461a76b2...d3996cc`, equal to the
+  receipt.
+- PC state: idle_s 6,353, wow 0, no quiet flag.
+- Processes from the install folder: only the receiver, pid 89180, `"...\Programs\Strehl\Strehl.exe"
+  --capture-receiver --config "...\StrehlCaptureReceiver\receiver.json"`, started 12-17 06:23:27, listening on
+  0.0.0.0:8789. No desktop window was open, so none was closed; the owner opens Strehl as usual.
+- The camera host, read with one GET of `/api/state` (`c17/host-holds.py`, no command): phase disconnected, not
+  busy, no hold active or standing, Heating defined, no alert.
+- The receiver's `/api/status` (`c19/receiver-status.py`, its own key, not printed): ok. Its latest saved RAW is
+  rig day 10's (12-17, 14:18); nothing was arriving.
+- `%LOCALAPPDATA%\Strehl\holds\` was empty.
+
+**The owner's files** (`c19/owner-files19.py`, `c19\install\owner-before.tsv`): 25 lines, read before and after.
+- Candidate 17's set: the 19 settings and state files, `receiver.json`, a digest of the `D:\StrehlCaptures`
+  listing (17,470 files) and the holds folder.
+- Plus the receiver's run lists (`receiver.runs.json`, `receiver.stored-sizes.json`) and `native-desktop.json`.
+- Shortcuts and the firewall rule were recorded too (`links-before.txt`):
+  - `Strehl Capture.lnk` (the installed `Strehl.exe --capture`).
+  - `Strehl RAW Receiver.lnk` (Startup; PowerShell running `Start receiver automatically.ps1`).
+  - "Strehl RAW receiver (installed desktop) - home LAN only" (inbound allow, the installed `Strehl.exe`).
+
+**The install** (VERIFIED):
+1. **Backup** `%LOCALAPPDATA%\Programs\Strehl-backup-20261218-c17-desktop-fc8611a18cf28ab6` (robocopy /E exit 1).
+   It has 10 files, the same count as the install, all equal by hash; its `Strehl.exe` is `a9487916...acb00`.
+   Every file in the install folder is in candidate 17's receipt (9) or is the receipt itself, so nothing of the
+   owner's lived there.
+2. **Receiver stopped at 00:29:28.7**, `Stop-Process -Id 89180`; it was gone at once. The holds were read again
+   just before: none.
+3. `robocopy C:\strehl-scratch\impl\integration\c19\package "%LOCALAPPDATA%\Programs\Strehl" /E /XD source`
+   (exit 1: 6 copied, 4 equal).
+4. **Receiver started at 00:29:31.2** by `Start receiver automatically.ps1`, the Startup shortcut's own script
+   (exit 0). It is the same program path, the same arguments and the exe's folder as working folder. Pid 109400,
+   listening on 0.0.0.0:8789, `/api/status` ok. **Down 2.6 s.**
+
+**Read back** (VERIFIED):
+
+| Check | Result |
+| --- | --- |
+| Installed files against the package's receipt | 9 of 9 equal; `desktop-package.json` equal; 10 files in the folder |
+| `Strehl.exe` / `strehl-cli.exe` | `795f8f95bcfbf4173b4b3539c5784f2968c534d2ac9423b4b51a21587d8699f8` / `461a76b2f3021772ba3d63d3218c3c4f30d8589ec7f595b5e94375af9d3996cc` |
+| Version lines | `strehl-cli.exe --version` and `Strehl.exe --engine-worker --version` (the engine path, which runs before any desktop code) both give `strehl 0.1.0-alpha.6 (desktop-ba170de2daa14c26)`. The desktop has no `--version` of its own and was not launched. |
+| Receiver | pid 109400, the as-found command line, listening on 0.0.0.0:8789, `/api/status` ok |
+| Shortcuts and firewall rule | equal to before (targets, arguments, working folders, file hashes; the rule's program path) |
+| The owner's 25 lines, including the `D:\StrehlCaptures` listing digest and the receiver's run lists | all equal |
+| Files the receiver wrote on start (outside the set) | `receiver.pid`, `receiver.log` and `receiver-error.log` (both empty), as at every start |
+| Camera host | read again: disconnected, no hold, no alert. No command was sent to it; the Pi stays on candidate 16's payload. |
+| `%LOCALAPPDATA%\Strehl\logs` | does not exist yet. It appears when the owner opens the desktop and the first control request is logged. |
+
+**Backups beside the install folder** (`%LOCALAPPDATA%\Programs`):
+- Kept:
+  - `Strehl-backup-20261218-c17-desktop-fc8611a18cf28ab6`: made now; candidate 17; the roll-back.
+  - `Strehl-backup-20261217-pre-c17`: candidate 16, `desktop-273690463d57a228`; the backup before it.
+- Kept because their names do not name a candidate (fix-round installs, 1,191 files each, about 122 MB each):
+  - `Strehl-backup-20261209-pre-handover`: `desktop-bb08ab2446905786`.
+  - `Strehl-backup-20261210-pre-reportfix`: `desktop-da60f49e222aea45`.
+  - `Strehl-backup-20261211-pre-acceptance`: `desktop-83f6ca522ea01536`.
+- Deleted (name and `Strehl.exe` both identify an earlier candidate install's backup; each `Strehl.exe` matched
+  its own receipt and the build recorded in this file):
+  - `Strehl-backup-20261215-pre-c15`: candidate 14, `desktop-d8ec74bdbf584e08`, 10 files, 105.0 MB.
+  - `Strehl-backup-20261216-pre-c16`: candidate 15, `desktop-5a08dae8bbe8f782`, 10 files, 105.6 MB.
+
+**Roll-back to candidate 17:**
+1. If a hold is on, Release now, and read it released.
+2. `Stop receiver.ps1`.
+3. `robocopy "%LOCALAPPDATA%\Programs\Strehl-backup-20261218-c17-desktop-fc8611a18cf28ab6"
+   "%LOCALAPPDATA%\Programs\Strehl" /E`.
+4. `Start receiver automatically.ps1`.
+
+Candidate 17 reads everything candidate 19 writes, because nothing new is saved per photograph. The request log
+is a new file candidate 17 ignores.
+
+The installed desktop was not opened and nothing read the owner's settings. Scratch kept: `c19\package`,
+`c18\package2`, `c17`, `c16` and the part 2 traces.
