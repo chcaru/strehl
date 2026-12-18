@@ -1,0 +1,26 @@
+lens state | green fc | red fc | blue fc | white-noise share past green fc | gather-shaped share | max photosite scale-down k for green (area saved) | for blue
+closest 62 700 | 0.380 | 0.339 | 0.437 | 0.55 | 0.41 | 1.32 (42 %) | 1.14 (24 %)
+closest 62 700 | 0.400 | 0.357 | 0.460 | 0.50 | 0.36 | 1.25 (36 %) | 1.09 (15 %)
+scarab 56 300 | 0.410 | 0.366 | 0.472 | 0.47 | 0.33 | 1.22 (33 %) | 1.06 (11 %)
+scarab 56 300 | 0.454 | 0.405 | 0.522 | 0.35 | 0.23 | 1.10 (18 %) | 0.96 (0 %)
+close-up tile ~59 200 | 0.440 | 0.392 | 0.506 | 0.39 | 0.26 | 1.14 (23 %) | 0.99 (0 %)
+close-up tile ~59 200 | 0.452 | 0.403 | 0.520 | 0.36 | 0.23 | 1.11 (18 %) | 0.96 (0 %)
+mid 22 657 | 0.600 | 0.535 | 0.690 | 0.05 | 0.02 | 0.83 (0 %) | 0.72 (0 %)
+mid 22 657 | 0.630 | 0.562 | 0.725 | 0.03 | 0.01 | 0.79 (0 %) | 0.69 (0 %)
+
+Lead 5: optical contrast above the four-shot Nyquist (0.5 cycles/px), diffraction x photosite aperture
+close-up green fc 0.452: f 0.50 MTF 0.0000
+close-up green fc 0.452: f 0.55 MTF 0.0000
+close-up green fc 0.452: f 0.60 MTF 0.0000
+close-up blue fc 0.520: f 0.50 MTF 0.0057
+close-up blue fc 0.520: f 0.55 MTF 0.0000
+close-up blue fc 0.520: f 0.60 MTF 0.0000
+mid green fc 0.600: f 0.50 MTF 0.0507
+mid green fc 0.600: f 0.55 MTF 0.0163
+mid green fc 0.600: f 0.60 MTF 0.0000
+mid green fc 0.630: f 0.50 MTF 0.0694
+mid green fc 0.630: f 0.55 MTF 0.0305
+mid green fc 0.630: f 0.60 MTF 0.0062
+mid blue fc 0.725: f 0.50 MTF 0.1257
+mid blue fc 0.725: f 0.55 MTF 0.0783
+mid blue fc 0.725: f 0.60 MTF 0.0422
