@@ -243,10 +243,8 @@ Unit tests of this lane (each runs in both suites; the off branch shows main):
 
 ## 8. Not done, risks, questions
 
-- **A3a is the host's choice of desktop** (section 3). A closed desktop stays the host's choice for 15 s. Two fixes,
-  neither in strehl-ui: the holds agent (`strehl-capture` `hold-desktop.rs`, which runs in the desktop) could tell
-  the host it is leaving at a close (`hold_desktop` with no names), or the host could prefer the desktop that called
-  last. Both are the root's decision; the second is a Pi payload.
+- **A3a is the host's choice of desktop** (section 3). A closed desktop stays the host's choice for 15 s. The root
+  chose the desktop-side fix; it is the second commit (section 9). The host-side fix waits for a Pi payload.
 - The "shoot and mark" case says its words in the error line, which the next failed request replaces. The owner's
   Heating says "do not start", so the pass stops instead.
 - Not checked on the rig. Not checked: a host that refuses a stand (no scratch host refuses one on demand); the
@@ -254,3 +252,80 @@ Unit tests of this lane (each runs in both suites; the off branch shows main):
 - Files touched (for `impl/cap-words`): `capture-client.rs`, `capture-workspace.rs`, `app-agent-capture-tests.rs`
   (one test's round), `scripts/check-defaults.py`, and the new `capture-outbox*.rs`, `capture-pass-requests*.rs`.
   None of the plan view's or the release's words.
+
+The root confirmed the hold rule of section 5 on 2026-12-17: a hold request the host refuses follows that hold's
+own "if it fails" setting; one the desktop could not make keeps the pass from starting.
+
+## 9. Second commit: the desktop says it is leaving (rig day 10's A3a)
+
+The root's brief of 2026-12-17, outcomes L1 to L6, after section 3's finding: the host sends a desktop hold request
+to the longest-connected desktop that called in the last 15 s and lists the hold, so a desktop closed and opened again
+within 15 s had its first pass's hold request sent to the closed one, failing after 41 s.
+
+**What was built.** `crates/strehl-ui/src/capture-hold-link.rs` (new) wraps the holds agent's poster (it replaces the
+first commit's logging wrapper, which it keeps). It records this desktop's hold id and the state of its last
+`hold_desktop` heartbeat. At a clean close, after the hold-close give-back, `HoldLink::begin_leaving` posts, on a
+thread of its own, one `hold_desktop {names: [], desktop: <its id>}`; from then on the agent's own heartbeats are not
+posted, in order with it (one lock for both), so none lands after it. If the desktop is still running 10 s later (its
+close was cancelled), its heartbeats go again and its holds are listed again. `app-editing.rs`: `HoldClose` gains the
+leaving step and `leave_pending`; `app-headless.rs`: the headless shutdown takes the same step. `capture-client.rs`,
+`capture-workspace.rs`: `begin_leaving`. Switch `STREHL_HOLD_LEAVING`, on by default as a bug fix, only `off` turns it
+off (declared in `scripts/check-defaults.py`). With both this lane's switches off the agent gets main's poster.
+
+- **L1, after the give-back.** `leave_pending` does nothing until the hold-close step is done (confirmed, unconfirmed
+  or timed out), and starts only at the close's last check, once nothing else holds the close up. The fixed runs'
+  logs show the order: the host's release request answered, then "leaving: desktop ... lists no holds now"
+  (`leave-handover-on-1`: 17:39:53.680 then 17:39:53.914). The hold-close tests pass (section below). VERIFIED (code,
+  unit test `the_leaving_step_follows_the_give_back_and_a_second_close_skips_it`), MEASURED (runs).
+- **L2, bounded, off the UI thread.** The post runs on its own thread; the UI thread (or the headless loop) only reads
+  a flag. The close waits for it at most `LEAVE_WAIT` = 3 s, then closes whatever became of it; a second close closes
+  at once. **Worst case: the close takes 3 s longer** (plus the 100 ms repaint step); the post thread uses the agent's
+  client (2 s to connect, 5 s in all) and ends with the process. It cannot hang the close. VERIFIED from code.
+- **L3, the switch.** Off, `begin_leaving` posts nothing and the agent's heartbeats go as before (unit test
+  `off_posts_nothing_at_a_close`; runs `leave-handover-leaveoff-*`: no leaving line, the request to the closed
+  desktop, failed after 41 s, as main).
+- **L5, every host path that reads a desktop's names** (`strehl-capture` `hold.rs`, read only), VERIFIED from code:
+  - `desktop_seen` (2738) takes an empty list and keeps the desktop's first-seen time; it also sets its last call to
+    now, so the closing desktop counts as "fresh" (called recently) up to 15 s after the leaving heartbeat instead
+    of after its last ordinary one (at most 4 s later).
+  - `desktop_for` (2805) and `desktop_connected` (2799): a desktop that lists no holds is never picked. Their
+    callers: a new hold's apply (the fix); "Release now" for a hold whose state is unknown (`release_lost`, 5404) and
+    the stacked restore (5632), which then go to another desktop that runs the hold, or say truly that none is
+    connected; the state's `desktop_connected` per hold and a Start's admission ("no desktop that runs this hold is
+    connected", 5929): true words once the desktop has gone, where before the Start's hold failed 41 s later.
+  - `no_desktop_words` (2868) reads the names kept for a desktop set aside for not answering; a leaving desktop is
+    not set aside, so it changes nothing.
+  - Paths that read only the last call, never the names, so the empty list changes nothing for them: the release of
+    a hold this desktop applied, by hand or at its cap (`desktop_fresh`, 3101); the lost-desktop check and its alert
+    (3327); the standing hold's confirm (4547); the unsettled holds' asks (5475). A kept hold this desktop still
+    holds after a failed give-back is therefore released or found lost exactly as before, at most 4 s later.
+  So the empty list stops new requests to the closing desktop and makes the words about it true; it takes away no
+  release and raises no alert.
+- **L6, the host change** (for a later Pi payload): `desktop_for` should prefer the most recently first-seen fresh
+  desktop, or better, move a desktop request unanswered for a few seconds to another fresh desktop that runs the
+  hold. That covers what the desktop cannot: a desktop killed, crashed, asleep or switched off sends no leaving
+  heartbeat, and the host still waits 41 s on it.
+
+**L4, failing input first, then the fix** (the `handover` cell: a first desktop connects and is shut down through
+the control helper, the next launches and calibrates 2.7 s after the close; `killed`: the first is killed by its pid
+instead). MEASURED ([no-drop/summary.txt](no-drop/summary.txt); runs `main-handover-*`, `leave*-*`):
+
+| Cell | Main (c18 second cut) | Fix, both switches on | Fix, `STREHL_HOLD_LEAVING=off` |
+| --- | --- | --- | --- |
+| `handover` | **2 of 2 failed** after 41.9 s, "the desktop did not answer in time", row `unknown`, request to the closed desktop | **11 of 11 held** within 0.9 to 2.2 s, the request to the new desktop (its own id in the log) | 2 of 2 failed after 41.8 s, as main |
+| `killed` | not run | **2 of 2 failed** after 41.8 s, request to the killed desktop: the case that waits for the host | |
+
+The first commit's queue is on in all fixed runs, so their first move was not lost (28 or 29 moves each).
+
+**Checks** (MEASURED; strehl-ui, `CARGO_BUILD_JOBS=4`, target in scratch):
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| clippy `-D warnings`, default and `--features multi-stack` | 0, 0 | clean (after collapsing one `if` and allowing `run`'s eighth argument; the suites below ran on the tree just before those two, which change no behaviour) |
+| `cargo test --locked -p strehl-ui`, both switches on | 0 | 1986 passed (1980 + 5 hold-link tests + 1 hold-close test) |
+| the same, `STREHL_REQUEST_QUEUE=off STREHL_HOLD_LEAVING=off` | 0 | 1986 passed |
+| the same, `--features multi-stack` | 0 | 1992 passed |
+| `cargo test --locked -p strehl-capture -- hold` (the hold-close and hold tests, unchanged code) | 0 | 142 passed |
+| `python scripts/check-defaults.py` | 1 | 14 undeclared (main's), 365 found (this lane's two switches declared) |
+| mutation check ([no-drop/mutate.py](no-drop/mutate.py)), 20 wrong fixes | | 20 caught. One of the six new ones first proposed (the leaving heartbeat set without the lock) was equivalent, not caught, and was replaced by "a heartbeat does not hold the order while it is posted", caught. |

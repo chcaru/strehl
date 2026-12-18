@@ -3969,6 +3969,10 @@ impl CaptureWorkspace {
     pub fn begin_close_holds(&self) -> Option<(Vec<String>, Duration)> {
         self.connection.as_ref()?.begin_close_holds()
     }
+    /// Lane no-drop: see [`Connection::begin_leaving`].
+    pub fn begin_leaving(&self) -> Option<std::sync::Arc<std::sync::atomic::AtomicBool>> {
+        self.connection.as_ref()?.begin_leaving()
+    }
     /// Lane hold-close: see [`Connection::close_holds_state`].
     pub fn close_holds_state(&self) -> crate::capture_client::HoldCloseState {
         self.connection.as_ref().map_or(

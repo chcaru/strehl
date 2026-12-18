@@ -39,6 +39,21 @@ fixoff-early-off-2           asked   0.9s  held 0.97   first move None    moves 
 fixoff-early-off-3           asked  0.95s  held 1.02   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
 fixoff-start-off-1           asked  3.27s  held 0.99   first move None    moves   0  hold failed: None                                  pass: idle  log lines 0
 fixoff-start-off-2           asked  3.42s  held 1.01   first move None    moves   0  hold failed: None                                  pass: idle  log lines 0
+leave-handover-leaveoff-1    asked  0.71s  held None   first move 2.0     moves  28  hold failed: the desktop did not answer in time    pass: sweep  log lines 60
+leave-handover-leaveoff-2    asked  0.69s  held None   first move 2.03    moves  29  hold failed: the desktop did not answer in time    pass: sweep  log lines 64
+leave-handover-on-1          asked  0.88s  held 1.06   first move 1.86    moves  28  hold failed: None                                  pass: sweep  log lines 64
+leave-killed-on-1            asked  0.75s  held None   first move 1.82    moves  29  hold failed: the desktop did not answer in time    pass: sweep  log lines 63
+leave-killed-on-2            asked  0.71s  held None   first move 2.04    moves  29  hold failed: the desktop did not answer in time    pass: sweep  log lines 63
+leave10-handover-on-1        asked  0.92s  held 0.99   first move 1.78    moves  28  hold failed: None                                  pass: sweep  log lines 66
+leave10-handover-on-10       asked  0.94s  held 1.03   first move 1.78    moves  28  hold failed: None                                  pass: sweep  log lines 66
+leave10-handover-on-2        asked  0.98s  held 1.27   first move 1.79    moves  29  hold failed: None                                  pass: sweep  log lines 66
+leave10-handover-on-3        asked  1.03s  held 0.94   first move 1.69    moves  28  hold failed: None                                  pass: sweep  log lines 66
+leave10-handover-on-4        asked  0.95s  held 1.04   first move 1.84    moves  29  hold failed: None                                  pass: sweep  log lines 66
+leave10-handover-on-5        asked  0.97s  held 1.07   first move 1.88    moves  28  hold failed: None                                  pass: sweep  log lines 66
+leave10-handover-on-6        asked  1.01s  held 0.99   first move 1.78    moves  28  hold failed: None                                  pass: sweep  log lines 64
+leave10-handover-on-7        asked  0.97s  held 0.99   first move 1.78    moves  28  hold failed: None                                  pass: sweep  log lines 66
+leave10-handover-on-8        asked   1.6s  held 2.16   first move 1.41    moves  29  hold failed: None                                  pass: sweep  log lines 66
+leave10-handover-on-9        asked  1.01s  held 0.98   first move 1.75    moves  29  hold failed: None                                  pass: sweep  log lines 68
 main-10-on-1                 asked 10.41s  held 0.96   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
 main-10-on-2                 asked 10.35s  held 1.03   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
 main-early-on-1              asked  1.24s  held 0.96   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
@@ -56,6 +71,10 @@ fix10-start-on           runs 10  first move lost  0  held 10  hold failed  0
 fixoff-10-off            runs  3  first move lost  3  held  3  hold failed  0
 fixoff-early-off         runs  3  first move lost  3  held  3  hold failed  0
 fixoff-start-off         runs  2  first move lost  0  held  2  hold failed  0
+leave-handover-leaveoff  runs  2  first move lost  0  held  0  hold failed  2
+leave-handover-on        runs  1  first move lost  0  held  1  hold failed  0
+leave-killed-on          runs  2  first move lost  0  held  0  hold failed  2
+leave10-handover-on      runs 10  first move lost  0  held 10  hold failed  0
 main-10-on               runs  2  first move lost  2  held  2  hold failed  0
 main-early-on            runs  2  first move lost  2  held  2  hold failed  0
 main-handover-on         runs  2  first move lost  2  held  0  hold failed  2

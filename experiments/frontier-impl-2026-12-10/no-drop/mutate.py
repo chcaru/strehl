@@ -10,6 +10,8 @@ import subprocess
 import sys
 
 tree, cargo, logdir = map(pathlib.Path, sys.argv[1:4])
+# An optional fourth argument runs only the listed mutations (1-based, comma-separated).
+ONLY = {int(x) for x in sys.argv[4].split(',')} if len(sys.argv) > 4 else None
 SRC = tree / 'crates' / 'strehl-ui' / 'src'
 MUTATIONS = [
     ("N1 a request made while one is pending is refused again (main's send)", 'capture-client.rs',
@@ -54,10 +56,33 @@ MUTATIONS = [
     ("N1 a refused request's answer is not kept for its caller", 'capture-outbox.rs',
      "        self.outcomes.push_back((id.to_owned(), error));",
      "        let _ = (id, error);"),
+    # Second commit: the leaving heartbeat (STREHL_HOLD_LEAVING).
+    ("L3 the leaving heartbeat is posted with the switch off", 'capture-hold-link.rs',
+     "        if !self.leave {\n            return None;\n        }",
+     "        if false {\n            return None;\n        }"),
+    ("L1 the agent's heartbeats go on after the leaving one", 'capture-hold-link.rs',
+     "            if left.is_some_and(|t| t.elapsed() < REVOKE_AFTER) {",
+     "            if false {"),
+    ("L1 the leaving heartbeat lists the holds", 'capture-hold-link.rs',
+     "                        names: Vec::new(),\n                        desktop: Some(id.clone()),",
+     "                        names: vec![\"Heating\".into()],\n                        desktop: Some(id.clone()),"),
+    # (An earlier mutation here only set the mark without holding the lock while posting; it still waited for the
+    # heartbeat under way, so it was equivalent and is replaced by this one.)
+    ("L1 a heartbeat does not hold the order while it is posted", 'capture-hold-link.rs',
+     "        let order = me.as_ref().map(|_| self.order.lock().unwrap());",
+     "        let order = me.as_ref().map(|_| *self.order.lock().unwrap());"),
+    ("L2 a second close waits for the leaving heartbeat", 'app-editing.rs',
+     "        // Lane no-drop: closing again does not wait for the leaving step.\n        self.left = true;",
+     "        // Lane no-drop: closing again does not wait for the leaving step.\n        let _ = self.left;"),
+    ("a cancelled close never lists its holds again", 'capture-hold-link.rs',
+     "            && left.take().is_some()\n            && self.log",
+     "            && left.is_some()\n            && self.log"),
 ]
-FILTER = 'test --locked -p strehl-ui -- outbox::tests pass_requests::tests'
+FILTER = 'test --locked -p strehl-ui -- outbox::tests pass_requests::tests hold_link::tests hold_close'
 results = []
 for i, (name, file, old, new) in enumerate(MUTATIONS, 1):
+    if ONLY is not None and i not in ONLY:
+        continue
     path = SRC / file
     raw = path.read_bytes()
     text = raw.decode('utf-8')

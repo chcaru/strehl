@@ -26,6 +26,8 @@ use strehl_capture::{
 #[path = "capture-host.rs"]
 pub(crate) mod host;
 use host::HostState;
+#[path = "capture-hold-link.rs"]
+pub(crate) mod hold_link;
 #[path = "capture-outbox.rs"]
 pub(crate) mod outbox;
 
@@ -758,6 +760,9 @@ pub(crate) struct Connection {
     /// Lane hold-close: the desktop's holds agent, once the client thread
     /// has started it, so a close can give its holds back.
     holds: Arc<OnceLock<Arc<HoldAgent>>>,
+    /// Lane no-drop: the link the agent posts through, once the client
+    /// thread has made it, so a close can say this desktop is leaving.
+    link: Arc<OnceLock<Arc<hold_link::HoldLink>>>,
     /// Lane no-drop: a test's connection, with no client thread; its first
     /// request goes straight to the inbox and [`Connection::replace`] hands
     /// it the next one waiting.
@@ -791,6 +796,13 @@ impl Connection {
             .get()
             .map_or(HoldCloseState::Confirmed, |a| a.close_state())
     }
+    /// Lane no-drop (`STREHL_HOLD_LEAVING`): the close's last step, after
+    /// its give-back: tells the host, on a thread of its own, that this
+    /// desktop runs no holds now (see [`hold_link`]). `None`: nothing was
+    /// posted; else the flag set once it has been posted or has failed.
+    pub fn begin_leaving(&self) -> Option<Arc<std::sync::atomic::AtomicBool>> {
+        self.link.get()?.begin_leaving()
+    }
     /// A fixture's connection: it sends nothing, and nothing drives the
     /// camera from it.
     pub fn is_fixture(&self) -> bool {
@@ -805,6 +817,8 @@ impl Connection {
         let thread_cadence = cadence.clone();
         let holds = Arc::new(OnceLock::new());
         let thread_holds = holds.clone();
+        let link = Arc::new(OnceLock::new());
+        let thread_link = link.clone();
         std::thread::Builder::new()
             .name("strehl-capture-client".into())
             .spawn(move || {
@@ -816,6 +830,7 @@ impl Connection {
                     &thread_cadence,
                     &ctx,
                     &thread_holds,
+                    &thread_link,
                 ) {
                     output.lock().unwrap().connection_error = Some(format!("{error:#}"));
                     ctx.request_repaint();
@@ -827,6 +842,7 @@ impl Connection {
             cadence,
             fixture: false,
             holds,
+            link,
             detached: false,
         })
     }
@@ -1056,36 +1072,6 @@ fn take_waiting(output: &Mutex<Snapshot>) -> Option<Work> {
     Some(work)
 }
 
-/// Lane no-drop: the desktop's answers to the host's hold requests, each
-/// logged with its outcome.
-fn logged_poster(
-    inner: strehl_capture::hold::desktop::Poster,
-) -> strehl_capture::hold::desktop::Poster {
-    let named = Arc::new(std::sync::atomic::AtomicBool::new(false));
-    Arc::new(move |seen, command: Command| {
-        // The answers; the heartbeat (`hold_desktop`, every few seconds)
-        // once, with this desktop's id, then only when it fails.
-        let answer = matches!(command, Command::HoldResult { .. });
-        let me = match &command {
-            Command::HoldDesktop {
-                desktop: Some(id), ..
-            } => Some(outbox::short(id).to_owned()),
-            _ => None,
-        };
-        let words = outbox::words(&command);
-        let result = inner(seen, command);
-        match (&result, me) {
-            (Ok(()), _) if answer => outbox::log(&format!("hold answer posted: {words}")),
-            (Ok(()), Some(id)) if !named.swap(true, Ordering::Relaxed) => {
-                outbox::log(&format!("this desktop runs its holds as desktop {id}"));
-            }
-            (Ok(()), _) => {}
-            (Err(e), _) => outbox::log(&format!("hold answer not posted: {words}: {e:#}")),
-        }
-        result
-    })
-}
-
 /// What a [`Connection::detached`] was asked to send.
 #[cfg(test)]
 pub(crate) struct TestInbox(mpsc::Receiver<Work>);
@@ -1115,6 +1101,7 @@ impl Connection {
             cadence: Arc::new(AtomicU8::new(Cadence::Live.code())),
             fixture: true,
             holds: Arc::new(OnceLock::new()),
+            link: Arc::new(OnceLock::new()),
             detached: false,
         }
     }
@@ -1133,6 +1120,7 @@ impl Connection {
                 cadence: Arc::new(AtomicU8::new(Cadence::Live.code())),
                 fixture: false,
                 holds: Arc::new(OnceLock::new()),
+                link: Arc::new(OnceLock::new()),
                 detached: true,
             },
             TestInbox(receiver),
@@ -1297,6 +1285,7 @@ fn start_receiver(config: &Config, client: &Client, capture_json: &Path) -> Resu
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run(
     mut config: Config,
     path: PathBuf,
@@ -1305,6 +1294,7 @@ fn run(
     cadence: &AtomicU8,
     ctx: &egui::Context,
     agent: &OnceLock<Arc<HoldAgent>>,
+    link_out: &OnceLock<Arc<hold_link::HoldLink>>,
 ) -> Result<()> {
     let client = client()?;
     let mut configured = config.normalize().is_ok();
@@ -1319,15 +1309,16 @@ fn run(
     // snapshot's line in order, and the log gets each request and each hold
     // answer. Off: the channel alone, no log lines, as before.
     let queue_on = outbox::on();
-    let poster = strehl_capture::hold::desktop::http_poster();
-    let holds = Arc::new(HoldAgent::start(
-        holds_agent_config(&path),
-        if queue_on {
-            logged_poster(poster)
-        } else {
-            poster
-        },
-    ));
+    let leave_on = hold_link::leaving_on();
+    let mut poster = strehl_capture::hold::desktop::http_poster();
+    // The link wraps the agent's poster for the log and the leaving
+    // heartbeat; with both switches off the agent posts as before.
+    if queue_on || leave_on {
+        let link = hold_link::HoldLink::new(poster, queue_on, leave_on);
+        poster = link.poster();
+        let _ = link_out.set(link);
+    }
+    let holds = Arc::new(HoldAgent::start(holds_agent_config(&path), poster));
     // Lane hold-close: a close gives back through it.
     let _ = agent.set(holds.clone());
     let mut holds_due = Instant::now();

@@ -13,7 +13,9 @@ SCENARIO:
 - a number N: `calibrate` N seconds after the launch began.
 - `start`: the plan marked on the host, then the desktop's `start_capture`, and straight after it a lens move
   through the desktop (a request still pending when the host asks the desktop for the capture's hold).
-The last argument sets `STREHL_REQUEST_QUEUE` for the test desktop (`off`) or leaves it unset (`on`, the default).
+The last argument sets `STREHL_REQUEST_QUEUE` for the test desktop (`off`), or `STREHL_HOLD_LEAVING` (`leaveoff`),
+or leaves both unset (`on`, the default). `handover` and `killed`: a first desktop connects and is shut down
+(`handover`) or killed by its pid (`killed`); the next launches and calibrates at once.
 The host's Heating row, its desktop requests, the lens position and the pass's stage are read for WATCH seconds. The
 desktop's own log lines (`capture request ...`) are copied into the result. Timings indicative only.
 """
@@ -65,6 +67,8 @@ env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_'
 env['STREHL_RIG_SCR'] = str(base)
 if switch == 'off':
     env['STREHL_REQUEST_QUEUE'] = 'off'
+if switch == 'leaveoff':
+    env['STREHL_HOLD_LEAVING'] = 'off'
 session = base / 'desk' / (name + '.json')
 CTL = [sys.executable, '-I', str(REPO / 'scripts' / 'strehl-control.py'), '--exe', exe, '--session-file',
        str(session), '--timeout', '60']
@@ -124,7 +128,7 @@ try:
         h.command({'op': 'focus', 'target': here + 39})
         h.until('moved', lambda s: s['position'] == here + 39 and s['phase'] == 'ready' and not s['busy'])
         h.command({'op': 'mark', 'start': False})
-    if scenario == 'handover':
+    if scenario in ('handover', 'killed'):
         # Rig day 10's A3a: a desktop that ran this hold closes and the next starts at once (the rig: about
         # 10 s); its pass asks for the hold while the host still counts the first desktop as connected.
         first = name + '-first'
@@ -135,10 +139,16 @@ try:
         while time.time() < end and not any(x.get('desktop_connected') for x in h.state()['holds']['entries']):
             time.sleep(0.1)
         time.sleep(3)
-        p = subprocess.run([sys.executable, '-I', str(REPO / 'scripts' / 'strehl-control.py'), '--exe', exe,
-                            '--session-file', str(base / 'desk' / (first + '.json')), '--timeout', '60', 'shutdown'],
-                           capture_output=True, text=True, env=env)
-        r['first_shutdown'] = [p.returncode, p.stdout.strip()[-160:]]
+        if scenario == 'killed':
+            # Killed, not closed (as a crash or a power cut): our own test desktop, by the pid it published.
+            pid = json.loads((base / 'desk' / (first + '.json')).read_text(encoding='utf-8'))['pid']
+            p = subprocess.run(['taskkill', '/PID', str(pid), '/F'], capture_output=True, text=True)
+            r['first_killed'] = [p.returncode, pid]
+        else:
+            p = subprocess.run([sys.executable, '-I', str(REPO / 'scripts' / 'strehl-control.py'), '--exe', exe,
+                                '--session-file', str(base / 'desk' / (first + '.json')), '--timeout', '60',
+                                'shutdown'], capture_output=True, text=True, env=env)
+            r['first_shutdown'] = [p.returncode, p.stdout.strip()[-160:]]
         r['first_closed_at'] = time.time()
         time.sleep(2)
     t0 = time.time()
@@ -154,7 +164,7 @@ try:
         time.sleep(2)
         r['start'] = call({'operation': 'start_capture', 'guide_frames': False, 'subject': 'no-drop test'})
         r['move'] = move(h.state(), -30)
-    elif scenario in ('early', 'handover'):
+    elif scenario in ('early', 'handover', 'killed'):
         tries = 0
         while True:
             tries += 1
