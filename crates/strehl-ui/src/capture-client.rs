@@ -587,9 +587,11 @@ pub(crate) struct CapMark {
 }
 /// The `hold_marked` events with reason `cap` in a run's journal.
 pub(crate) fn cap_marks_of(journal: &[u8]) -> Vec<CapMark> {
+    const EVENT: &[u8] = b"hold_marked";
     journal
         .split(|b| *b == b'\n')
-        .filter(|l| !l.is_empty())
+        // Review R4: only a line naming the event is parsed.
+        .filter(|l| l.windows(EVENT.len()).any(|w| w == EVENT))
         .filter_map(|l| serde_json::from_slice::<Value>(l).ok())
         .filter(|e| e["event"] == "hold_marked" && e["data"]["reason"] == "cap")
         .filter_map(|e| {
@@ -601,11 +603,9 @@ pub(crate) fn cap_marks_of(journal: &[u8]) -> Vec<CapMark> {
         })
         .collect()
 }
-/// Lane cap-words: the cap marks of the runs a capped hold may have marked
-/// (the capture being written, then the newest completed and stopped ones),
-/// each journal read again only when its length changed.
-/// Which runs to read for cap marks: none unless the host shows a hold its
-/// cap released (and the words are on).
+/// Lane cap-words: which runs to read for cap marks (the capture being
+/// written, then the newest completed and stopped ones): none unless the
+/// host shows a hold its cap released (and the words are on).
 pub(crate) fn cap_mark_folders(s: &Snapshot) -> Vec<PathBuf> {
     let capped = s.state["holds"]["active"]
         .as_array()
@@ -622,10 +622,34 @@ pub(crate) fn cap_mark_folders(s: &Snapshot) -> Vec<PathBuf> {
         .chain(s.stopped.iter().take(3).map(|c| c.folder.clone()))
         .collect()
 }
+/// Whether every hold the host shows released by its cap already has its
+/// mark in `s.cap_marks` (within 5 minutes of its cap): no journal need be
+/// read again (review R4).
+pub(crate) fn cap_marks_complete(s: &Snapshot) -> bool {
+    let capped: Vec<(&str, u64)> = s.state["holds"]["active"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|a| a["ended"] == "cap")
+        .filter_map(|a| Some((a["name"].as_str()?, a["until_unix_ms"].as_u64()?)))
+        .collect();
+    !capped.is_empty()
+        && capped.iter().all(|(name, cap)| {
+            s.cap_marks
+                .iter()
+                .any(|m| m.name == *name && m.unix_ms.abs_diff(*cap) <= 5 * 60_000)
+        })
+}
+/// The cap marks of `folders`' journals. Each journal is read from where
+/// the last read ended, whole lines only (review R4: a journal only grows,
+/// and a `hold_marked` line is never rewritten); one that shrank is read
+/// again from its start. `cache`: each folder's offset and marks.
 pub(crate) fn read_cap_marks(
     folders: Vec<PathBuf>,
     cache: &mut HashMap<PathBuf, (u64, Vec<CapMark>)>,
 ) -> Vec<CapMark> {
+    use std::io::{Read as _, Seek as _, SeekFrom};
+    const MAX_READ: u64 = 64 * 1024 * 1024;
     if folders.is_empty() {
         cache.clear();
         return Vec::new();
@@ -636,16 +660,25 @@ pub(crate) fn read_cap_marks(
         let Ok(len) = std::fs::metadata(&journal).map(|m| m.len()) else {
             continue;
         };
-        let fresh = cache.get(&folder).is_some_and(|(l, _)| *l == len);
-        if !fresh {
-            let found = read_file(&journal, 64 * 1024 * 1024)
-                .map(|b| cap_marks_of(&b))
-                .unwrap_or_default();
-            cache.insert(folder.clone(), (len, found));
+        let entry = cache.entry(folder).or_insert((0, Vec::new()));
+        if len < entry.0 {
+            *entry = (0, Vec::new());
         }
-        if let Some((_, found)) = cache.get(&folder) {
-            marks.extend(found.iter().cloned());
+        if len > entry.0 {
+            let mut bytes = Vec::new();
+            let read = std::fs::File::open(&journal).and_then(|mut f| {
+                f.seek(SeekFrom::Start(entry.0))?;
+                f.take((len - entry.0).min(MAX_READ))
+                    .read_to_end(&mut bytes)
+            });
+            if read.is_ok()
+                && let Some(end) = bytes.iter().rposition(|b| *b == b'\n')
+            {
+                entry.1.extend(cap_marks_of(&bytes[..=end]));
+                entry.0 += end as u64 + 1;
+            }
         }
+        marks.extend(entry.1.iter().cloned());
     }
     marks
 }
@@ -1351,9 +1384,16 @@ fn run(
             }
             output.lock().unwrap().in_progress = in_progress;
             // Lane cap-words: where a hold's cap marked the stack.
-            let folders = cap_mark_folders(&output.lock().unwrap());
-            let marks = read_cap_marks(folders, &mut cap_cache);
-            output.lock().unwrap().cap_marks = marks;
+            // Only a journal's new bytes, and nothing once every capped
+            // hold's mark is found (review R4).
+            let (folders, complete) = {
+                let s = output.lock().unwrap();
+                (cap_mark_folders(&s), cap_marks_complete(&s))
+            };
+            if !complete {
+                let marks = read_cap_marks(folders, &mut cap_cache);
+                output.lock().unwrap().cap_marks = marks;
+            }
             let result = receiver_config(&config)
                 .and_then(|(settings, url)| get_json(&client, &url, "/api/status", &settings.key));
             let mut s = output.lock().unwrap();
