@@ -38,7 +38,9 @@ capture-side: motion inside a four-shot group at 2.8x.
   the same as qh-compute's cu-def: VERIFIED); the F3 branch `impl/f3-focus` at cace97928 (`strehl-f3.exe`,
   `21fcef69...`), whose switch-off render of the close-up is also `9c4616c7...` (VERIFIED: off is today here).
   Release builds, `--locked`, `CARGO_BUILD_JOBS=4`, `CARGO_INCREMENTAL=0`, line-tables-only debug; "Compiling
-  strehl-cli" seen; two dead-code warnings in this lane's change (the root-domain wrappers, used only by tests).
+  strehl-cli" seen; two dead-code warnings in this lane's change (the root-domain wrappers, used only by tests),
+  since marked `#[cfg(test)]` in commit 3 (that edit was not compiled: a rebuild was started and stopped when the
+  experiment it was for was dropped; it touches no non-test code path).
 - Renders: `qh-shadow/scripts/render.py` (qh-compute's driver with tonight's limits: start at 27 GB available
   with `gpu.lock`, idle 300 s or more, `wow=0`; stop under 5 GB or on the owner's return; read-ahead 2048 MB for
   the close-up), the desktop's four-shot environment at every default, a private cache and `LOCALAPPDATA` per
@@ -75,8 +77,9 @@ noise per band; tiles are classed by the truth's level and texture, never by the
   up to 8 times in 0.02-0.06 cycles/px and leaves flat tiles within 10 % (run, same files). Rich tiles are left
   out of every noise figure below.
 - One group's noise is photon noise: power proportional to level (0.015 to 0.31 linear, factor 20 in level, the
-  power per unit level stays within about 20 %), green variance 2.18e-5 x the green level in master units (red 1.79e-5, blue 2.94e-5,
-  both against green's level: under the colour carry red and blue hold green's noise), no read floor
+  power per unit level stays within about 20 %), green variance 2.18e-5 x the green level in master units (red
+  1.79e-5, blue 2.94e-5, both against green's level: under the colour carry red and blue hold green's noise), no read
+  floor
   (`eval_dn.py` fit on a third pair, 1 203 flat tiles). Its spectrum falls 2 to 3 times from 0.06 to 0.5
   cycles/px (correlated by the gather and the carry).
 - k-group averages (k = 1, 2, 4, 6; disjoint pairs) give the same single-group power at dark levels (0.003 to 0.03
@@ -356,7 +359,11 @@ better route. Idea 9 (a window-local design near glints) was not reached (see th
   the witness then read "too little scene structure", and N11's rebuild found "no member could be placed", so the
   group was folded as member 1 alone, although members 2 and 4 (group 9) and 4 (group 10) were measured to 0.003 to
   0.009 photosite. One member that moved unevenly costs the other three. What a one-shot plane costs where it is the
-  sharpest plane: see the finest-band table below (groups 9 and 10 against the four-shot groups).
+  sharpest plane (`oneshot.py`, `results/oneshot.json`; each group alone, against the four-shot neighbours 11 to 13,
+  reference the product's own group at 60 680, 63 textured tiles, glints in): signal 0.92 and 0.92 at 0.15-0.25,
+  0.85 and 0.83 at 0.25-0.30 (the readings above 0.30 scatter too much to use), and fine-band noise power 1.63 times a
+  four-shot pair's on the flatter tiles. MEASURED; on the product stack no group fell back (cu-def log: 0 folded as
+  one shot), so the cost is the repeat set's, a capture with more motion inside its groups would pay it.
 - Motion between groups (`shift_series.py`, member 1 of each group against the first, G lattice, affine fit, in
   sensor px; `results/shift-C8s.json`): over the 8.8 minutes the picture moved 1.2 to 1.5 px in one axis (most of
   it in the first 2.5 minutes) and 2.2 px in the other (steadily, about 0.25 px a minute), with a scale change of -95
