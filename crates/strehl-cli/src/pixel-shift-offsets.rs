@@ -1477,8 +1477,11 @@ mod review2 {
                 retake_helps(&gm, r),
             ),
         };
+        let local = |m: &GroupMeasurement| m.witness.as_ref().map_or(f64::NAN, |w| w.local_px);
         let mut line = format!(
-            "witness structure {:?} gains {:?} offsets {:?};",
+            "local p99 witness {:.4} windows {:.4}; witness structure {:?} gains {:?} offsets {:?};",
+            local(&gm),
+            first.as_ref().map_or(f64::NAN, local),
             gm.check.precision[1..]
                 .iter()
                 .map(|p| (p * 1e3).round() / 1e3)
