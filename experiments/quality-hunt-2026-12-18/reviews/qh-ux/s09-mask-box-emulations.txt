@@ -1,0 +1,3 @@
+ggs: native pixels with a channel >= 254: 131541; cells of 9x9: A (mean of developed) 756 cells = 46.6 % of native; B (developed mean of master) 1675 cells = 103.1 %
+gs: native pixels with a channel >= 254: 207944; cells of 9x9: A (mean of developed) 50 cells = 1.9 % of native; B (developed mean of master) 2328 cells = 90.7 %
+bfly7-decode8: native pixels with a channel >= 254: 398697; cells of 9x9: A (mean of developed) 45 cells = 0.9 % of native; B (developed mean of master) 2864 cells = 58.2 %

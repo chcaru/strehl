@@ -311,5 +311,242 @@ Looked at and found clean: the plan view's exposure advice gives its gain in num
 `reviews/qh-ux/`: `r01-*` (crops of c19 offscreen screenshots, no resampling, origins above; the
 replayed checks), `r02-*` (cut readings and scores; the dense table's per-plane window is 9 spread
 planes plus the 10 nearest the cut; the script's `peak_within2` column read 0 everywhere from a
-float-matching fault and was dropped from the table; no score uses it), `r03-*` (crops of fixture `plan+calibrated`), `r05-*` (display
-state, monitor profile, colour shifts), and the scripts that made them.
+float-matching fault and was dropped from the table; no score uses it), `r03-*` (crops of fixture
+`plan+calibrated`), `r05-*` (display state, monitor profile, colour shifts), `s09-*`, `s12-*`, `s16-*`
+(second look), and the scripts that made them.
+
+## Second look (lane pass 2, entries 08 to 18)
+
+The lane's head 9430fc233 is merged into this branch. Its first-pass corrections that cite this review
+were read and not re-ruled. Fresh inputs were read only, in place: qh-atlas's c19 renders under
+`C:\strehl-scratch\impl\qh-atlas\r\` (`ggs`, `gs`, `gw`, `hq`, `dfly`, `bfly7-decode8`,
+`n11-decode8`). No desktop was started and no render was made for this look. The only owner file
+opened was a scratch copy of `export-presets.json`, for the Web preset's settings.
+
+| Entry | Verdict | One line |
+| --- | --- | --- |
+| 08 ends row from the painted rail | confirmed, widened | cause VERIFIED; the row also follows the Lens's detail size; marks and the Export tally are unaffected |
+| 09 clip marks and histogram | lowered on the mask figure, confirmed on the rest | the mask point-samples, it does not average: area right, 80 to 90 % of clipped spots never shown |
+| 10 Export cannot proof the Web file | confirmed | `unsupported()` returns early for any HDR preset; the owner's Web preset is HDR AVIF 2546 px with sharpening |
+| 11 "To check" counts failed renders only | confirmed | code; low gain, the card already names the looks |
+| 12 light steadiness unreported | confirmed, corrected | numbers reproduce; the harlequin (an owner stack) has 10 groups over 2 %, which the lane's "at most one" missed |
+| 13 stale renders and exports | lowered | the predicates would mark nearly every old picture after most releases |
+| 14 "not colour managed" line | confirmed with changes | words must say "may", and DXGI cannot see automatic colour management |
+| 15 export-size zoom stop | lowered | duplicates Export's Actual pixels once 10 is fixed |
+| 16 HDR sharpening per pixel | lowered | the conversion evens out the coring, not the strength; 0.009 is as close to SDR and simpler |
+| 17 gamut marks and words | lowered | "this display cannot show them" is wrong on this PC; a hatch over 13 to 19 % of samples is noise |
+| 18 survey outlives its fixed wait | confirmed cause; design changed | the plan already prices the survey; "wait while frames arrive" is bounded only by frames x gap |
+
+### qh-ux-08: confirmed, and wider than the lane says
+
+- VERIFIED (code). `checks_of` reads `self.stack_station.rail` (`app-station-stack.rs:1341-1347`). That
+  rail is updated only in `stack_rail` (`app-station-stack.rs:433`), at `station.lens.level()`. The
+  inspector panel is laid out before the central panel that holds the rail (`studio-shell.rs:689`
+  against `:723`), so in a window the Checks read the rail as the previous frame left it. Headless,
+  the rail is never painted, so the agent interface always reads "No recorded detail to place". That
+  is also the cause of what I saw on the painted station in the first look.
+- Can the owner's own windowed desktop show wrong text? Yes, in two ways: (a) for at least one frame
+  after a render opens, and until egui repaints again (usually at once, but not guaranteed when nothing
+  requests a repaint); (b) whenever he picks another detail size in the Lens, because the row's planes
+  then follow that size's kept shares and not the subject. The Library's and the Export station's
+  records are built on their own rail at the default size (`depth-signature.rs:121-135`, used by
+  `stack_record` and `export_checks`). Neither row carries a mark, so the Export tally and the "N
+  checks need a look" count are never affected. Only the fact text is.
+- The fix stands: compute the row once per render, off the paint path, from the depth map. The depth
+  map has no subject mask, so it needs a floor on the cell's peak contrast (its page 1), or ground
+  cells will "peak" at an end at random. That floor is not yet validated.
+
+### qh-ux-09: the mask figure is refuted; the conclusion is stronger
+
+- VERIFIED (code). The mask is not a box mean of anything. `render_region_sdr8`
+  (`strehl-edit/src/image.rs:241-345`) develops one master pixel per output cell, at
+  `x = col x width / 1024` (nearest decimation). The lane's "kept 48 %, 1.7 %, 0.6 %" emulated a mean of
+  the developed photograph. A mean of the linear master developed afterwards (closer to what the lane
+  described) gives 103 %, 91 % and 58 % instead (`s09-mask-box-emulations.txt`). Neither is the
+  product.
+- MEASURED with the coded rule (`clipmask2.py`; `result.tiff` sampled at the mask's positions,
+  which equals the mask at the default recipe; `s09-mask-as-coded.txt`):
+
+| Picture | Native pixels at a channel 254+ | Mask area / native | Clipped spots shown | 1 to 4 px | 5 to 30 px | over 30 px |
+| --- | --- | --- | --- | --- | --- | --- |
+| ggs | 137,091 | 99 % | 10.3 % of 2,248 | 1.9 % | 12.7 % | 66.9 % |
+| gs | 222,518 | 100 % | 19.5 % of 9,693 | 2.6 % | 15.7 % | 62.8 % |
+| butterfly | 434,027 | 100 % | 18.4 % of 23,176 | 2.3 % | 14.6 % | 61.2 % |
+
+  The marked area is right on average, but the mask shows about 1 small clipped spot in 40. A 9 x 9 px
+  block appears where a sampled pixel happens to clip. Its pattern changes with the crop and the frame,
+  so the marks alias. The lane's fix (marks from the view's own tiles, exact at the zoom shown) is the
+  right one. The caption's "SHADOWS 76 %" against 7.3 % on the subject and the uncounted highlights
+  were not re-measured; the lane's screenshot shows the caption.
+
+### qh-ux-10, 11: confirmed
+
+- 10: VERIFIED. `photo-export.rs:268-273` returns "HDR exports show the development" for any
+  `settings.hdr`. The owner's Web preset (scratch copy) is AVIF, Rec.2020, HDR, quality 100, long edge
+  2546 px (Mitchell), sharpening 0.5 / 0.8 px / 0.016. The gain is high, because it is the file the site
+  receives and, with 16, the place where its sharpening could be judged.
+- 11: VERIFIED. `StackLifecycle::from_parts` (`catalog-subjects.rs:1039-1046`) gives `NeedsLook` only
+  for a render whose status is not Saved. Low gain.
+
+### qh-ux-12: confirmed, with a correction
+
+- MEASURED (`gains.py` on each render's `result.four-shot-groups.json`, `s12-member-gains.txt`; groups
+  with a member gain 2 % or more off member 1, worst, 95th percentile of |gain - 1|):
+
+| Render | Over 2 % | Worst | p95 | sd of gain-1 for members 2 / 3 / 4 |
+| --- | --- | --- | --- | --- |
+| n11 (close-up, tonight) | 11 of 64 | 10.0 % (plane 26) | 2.52 % | 0.85 / 1.87 / 2.37 % |
+| hq (harlequin, owner) | 10 of 162 | 8.2 % (plane 70) | 1.35 % | 0.54 / 0.84 / 0.99 % |
+| gs (green scarab) | 1 of 182 | 2.4 % | 0.54 % | 0.21 / 0.30 / 0.36 % |
+| ggs, gw, dfly, bfly | 0 | 0.8 to 1.9 % | 0.39 to 0.59 % | 0.16 to 0.33 % |
+
+  The lane's numbers for n11 and its four subjects reproduce. Its "the owner's four subjects: at most
+  one" leaves out the harlequin, whose excursions sit in one block, planes 70 to 82 (and plane 6). That
+  is an event during the capture, not scatter.
+- Lamp or exposure? Gains alone cannot separate a lamp change from any other change in the light
+  reaching the sensor during a group's 25 s (shots about 8.5 s apart on n11). The evidence leans to a
+  slow light change. On the two unsteady runs the gain's spread grows with each later member (n11
+  0.85, 1.87, 2.37 %; hq 0.54, 0.84, 0.99 %), as drift accumulating in time would. A per-shot error
+  (shutter or exposure scatter) would give each member the same spread. On the steady runs the spread
+  is flat at 0.2 to 0.3 %, near the estimate's own sigma. ARGUED; a lamp-check run beside a capture
+  would settle it. The row should say "light changed between shots", not name the lamp.
+- Design: as the lane's. The threshold needs the owner's corpus; 2 % separates these seven renders.
+
+### qh-ux-13: stale pictures: lowered
+
+The render record can say which engine wrote it and which recorded conditions a fix needs. It cannot
+say whether the fix changes this picture. For this owner almost every predicate is true of almost every
+picture: all four-shot, all ground-keyed, nearly all with highlight groups and restoration. So after
+most releases every older picture would carry the tag, and "3 fixes" would become wallpaper, which the
+owner's taste and the lane's own risk line warn against. What the tool can honestly say is a dated
+fact: "Rendered with the engine of 2026-12-07; the engine has changed since", with Render again, in the
+existing state line. Naming fixes needs evidence per picture: a cheap re-render of a crop compared with
+the old one, which costs a render. Keep it to the dated fact. Tags only for fixes whose release
+acceptance showed a visible change at the owner's export size.
+
+### qh-ux-14: confirmed with changes
+
+- DXGI reports an SDR display with automatic colour management as `G22_NONE_P709`, the same as a plain
+  SDR display (Microsoft's Advanced Color page, read in the first look). Only the advanced colour info
+  (`DisplayConfigGetDeviceInfo`; type 15 on Windows 11 24H2, else type 9's `wideColorEnforced` bit) can
+  tell them apart. The lane lists both; the DXGI primaries alone would mislead.
+- The words must not assert "look stronger". Which view is wrong depends on the monitor's preset, which
+  software cannot read (first look). Say "may look stronger than in your files". With the warn mark
+  once, and not again after the owner has dismissed it for that display, the line respects his taste.
+  The cost is one call in the existing 750 ms worker (rule 51 clean).
+
+### qh-ux-15: export-size zoom stop: lowered
+
+Once 10 is fixed, the Export station's Actual pixels shows exactly the file's pixels for every preset.
+A third zoom stop in Develop duplicates it at the price of a new control and a 0.3 s preview on every
+recipe rest. That control is not a setting, but it is a second way to do what one view already does.
+What would make it annoying: the stop lags each slider rest, and "2546" beside "100 %" invites
+confusion about which is the photograph. Prefer fixing 10, and give Develop's footer a link "see the
+Web file's pixels" that opens Export at Actual pixels.
+
+### qh-ux-16: HDR sharpening: lowered; a single constant is good enough
+
+- Method (`hdrsharp.py`, `s16-hdr-threshold.txt`): a line-for-line mirror of `sharpen.rs` on
+  luminance. The gain is one multiplier per pixel, so luminance carries the whole effect, and
+  qh-review-code's numpy mirror of the same function reproduced the product's HDR output (median
+  relative difference 0). Input: each render's `result.tiff` at the Web long edge 2546 (PIL bicubic,
+  not Mitchell), nits = Y x 203. This stands in for the HDR rendition below the highlight shoulder only.
+  98.7 to 99.7 % of visible pixels sit below the shoulder. Four pictures: ggs, gs, butterfly,
+  harlequin.
+- Where the owner's tones sit (visible pixels): median 2.9 to 22.5 cd/m2, p90 35.7 to 103. The equivalent
+  PQ threshold at the median is 0.0080 to 0.0137, at p90 0.0049 to 0.0069. The lane's slopes reproduce,
+  and 0.009 sits at the owner's typical tones (about 12 cd/m2).
+- Strength (rms change of ln Y; share of pixels moved over 0.5 %; flat-decile energy gain, the rule-9
+  control first):
+
+| Picture | SDR 0.016 | HDR today 0.016 | HDR 0.009 | HDR per pixel |
+| --- | --- | --- | --- | --- |
+| ggs | 0.079 / 31.6 % / x1.089 | 0.064 / 17.7 % / x1.008 | 0.080 / 34.2 % / x1.061 | 0.074 / 31.4 % / x1.090 |
+| gs | 0.153 / 46.0 % / x1.274 | 0.130 / 37.6 % / x1.171 | 0.153 / 53.4 % / x1.299 | 0.145 / 44.4 % / x1.279 |
+| butterfly | 0.141 / 49.9 % / x1.200 | 0.110 / 39.2 % / x1.060 | 0.134 / 58.2 % / x1.219 | 0.127 / 49.2 % / x1.199 |
+| harlequin | 0.132 / 59.1 % / x1.470 | 0.102 / 39.0 % / x1.090 | 0.124 / 58.3 % / x1.280 | 0.120 / 59.0 % / x1.457 |
+
+  The per-pixel conversion does exactly what it claims: on flat regions its gain matches SDR's to within
+  1 % on all four pictures. But its overall strength is no closer to SDR than 0.009's (0.074 to 0.145
+  against SDR's 0.079 to 0.153; 0.009 gives 0.080 to 0.153).
+- Why neither matches SDR band by band: the amount is applied in coding units too. On a dark-to-bright
+  edge (the owner's subjects on a black ground) PQ codes the span flatter than sRGB at the bright end.
+  So the bright side of high-contrast edges is lifted more in HDR whatever the threshold. In the 20 to
+  162 cd/m2 bands every HDR arm, today's included, sharpens 1.06 to 1.5 x SDR's; below 5 cd/m2, 0.71 to
+  0.90 x. A synthetic 2x step reproduces it: at 100 cd/m2 the per-pixel arm equals SDR (0.0147 against
+  0.0152), and the difference appears only across large spans. A threshold rule cannot fix an amount
+  effect.
+- Per pixel against 0.009: rms difference 0.016 to 0.024 in ln Y. That is a third to a half of the gap
+  between SDR and today's HDR (0.036 to 0.076), which qh-review-code found visible only side by side. So
+  the two are not expected to differ visibly (ARGUED, not looked at).
+- Dark rings (1 px ring around pixels over 0.75 of white, share darkened by over 20 %): SDR 3.0 to 9.1 %,
+  today 0.9 to 3.5 %, 0.009 1.5 to 4.5 %, per pixel 1.8 to 4.8 %. Both stay under SDR and far from
+  the lane-qh-code prototype's doubling, because both keep PQ coding of the detail. Above white the
+  per-pixel rule cores at 0.0038, below 0.009, so it would ring more on true HDR highlights. The stand-in
+  cannot show those (its highlights are rolled off).
+- Settled: a single constant is good enough. Set the Web preset's threshold to 0.009 (qh-review-code's
+  measured remedy with real renditions; no code). Do not build the per-pixel conversion: it adds code
+  for no measured gain in strength and more coring loss above white. If band-by-band equality with SDR
+  is ever wanted, the lever is the amount's coding, not the threshold.
+
+### qh-ux-17: gamut: lowered
+
+- "Rec.2020: keeps them; this display cannot show them" is false on this PC. The AW3423DW's gamut is
+  wider than Display P3, and with HDR or automatic colour management on, the HDR file's extra colour
+  would be shown. The line should follow qh-ux-14's reading and say nothing it cannot know.
+- A hatch over samples the knee moved: the knee moves 13 to 19 % of samples on these pictures, most of
+  a saturated green body. Unless it is limited to moves over a visible difference (the lane says so;
+  the threshold is not given), it covers the subject. It would also be drawn on the clip task, which
+  point-samples at 1024 px (09), so it would alias as the clip marks do. Build it from the view's
+  tiles, or not at all.
+- The colour fact in the preset summary ("sRGB: 13 % compressed into sRGB") is cheap and honest; keep it.
+
+### qh-ux-18: survey wait: confirmed cause; the design must be bounded differently
+
+- VERIFIED (code). The pass's survey waits `survey_deadline` (`SURVEY_TIMEOUT` 360 s plus the light's
+  warm-up) plus another 360 s for a two-shutter survey (`capture-workspace.rs:1057-1059, 1409-1415`).
+  This is about 720 s plus warm-up whatever the survey holds. `plan_survey`
+  (`capture-measure.rs:2008-2060`) fits only the long shutter to 360 s; the number of positions is set
+  by the sweep's range. With its own per-frame model (`longest_fitting_s`: T + 0.55 s + 1 s per frame
+  plus settle), 300 frames take at least about 465 s before any exposure. So the plan already knows
+  before Start that the survey cannot fit, and only says so in `left_out`. DERIVED: 893 s = 720 s plus
+  about 173 s of warm-up, consistent with the rig's failure (the warm-up value was not read).
+- The lane's "give up only when no frame has arrived for max(60 s, 5 median intervals)" cannot hang
+  forever on a finite survey. It is bounded by frames x gap, about 5 h for 300 frames at 60 s, but only if
+  "a frame arrived" counts new positions, not repeated status. Five hours with the camera on breaks the
+  owner's rule that the camera is never left on.
+- Corrected design: set the deadline from the plan's own estimate (`single_run_seconds` of the planned
+  codes, already computed) x 1.5, plus warm-up and transfer. Keep a stall timer (no new position for
+  max(60 s, 5 intervals)) as the early stop. Show "Survey: 142 of 300 RAWs · about 7 min left". Price
+  the survey before Start beside Calibrate, as the lane says. No setting.
+
+### The two notes without entries
+
+- Green-gold scarab, stored cutoff (VERIFIED from `ggs/log.txt:6004-6018`). All three of its own fits
+  stopped at the fit's 0.900 limit (R, G, B "fitted 0.900"). The row shows the harlequin's G cutoff
+  0.768, taken at focus 16120 against this stack's 23023 (a different magnification). The restoration
+  then designs its gain against an assumed system MTF of 0.46 at 0.3 cycles/px (G), target 0.58. If the
+  true cutoff is at or above 0.9, as the pinned fits suggest, a diffraction MTF puts the system 13 %
+  higher at 0.3 and 23 % at 0.4 cycles/px, so the restored MTF would overshoot its target by about as
+  much (DERIVED with a diffraction model, not the engine's). The noise gate keeps the increment on only
+  about 20 % of samples (mean weight 0.17 G), which limits it. A quality loss of uncertain direction
+  (a failed fit at the bound may also mean nothing) and probably small; not shown. For qh-compute. The
+  guidance part is confirmed: the row should say "its own fits reached the limit".
+- Close-up, Fine on 9 tiles (VERIFIED from `n11-decode8/log.txt:3319-3325`). The 9-tile fit is
+  self-consistent: fitted and cube-root cutoffs agree in R and G, 0.400 / 0.396 and 0.428 / 0.427, fit
+  rms 0.0007 to 0.0010. A larger silent fact sits beside it: "detail: SAFE (budget ... at most 1.70 x)
+  ... designed rise x4.15, even the widest target exceeds the budget, so it is used". The restoration
+  raised high-frequency noise 2.4 times past its own budget, the log calls it SAFE, and the row says
+  Fine. The noise gate keeps the increment on 10 to 13 % of samples. Size in the picture not measured.
+  The row should mark Look when the noise budget is exceeded. That is a validated threshold already in
+  the engine.
+
+### Ran and read in the second look
+
+- Ran (Python, read only on the fresh renders): `gains.py` (7 group records), `clipmask.py` and
+  `clipmask2.py` (3 pictures), `hdrsharp.py` (4 pictures). About 2 minutes in all, under 6 GB, no lock
+  needed.
+- Read only: the code for 08, 10, 11 and 18; the restoration lines of two render logs; the scratch copy
+  of the owner's export presets.
+- Not checked: 09's caption numbers; any screenshot (none taken); the visual look of 16's arms; 13, 14,
+  15 and 17 as built (they are designs).
