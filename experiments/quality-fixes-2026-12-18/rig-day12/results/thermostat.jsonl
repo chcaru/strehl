@@ -1,0 +1,7 @@
+{"unix_ms": 1797626074789, "local": "12:34:34", "note": "before pass1", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797626712021, "local": "12:45:12", "note": "after pass1", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797626752911, "local": "12:45:52", "note": "before pass2", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797627346213, "local": "12:55:46", "note": "after pass2", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797627461101, "local": "12:57:41", "note": "before pass3", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797628012217, "local": "13:06:52", "note": "after pass3", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797628078437, "local": "13:07:58", "note": "as left", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}

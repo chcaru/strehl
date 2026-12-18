@@ -309,7 +309,9 @@ def host_brief(hs):
             'light': (hs['power'].get('light') or {}).get('on'), 'camera': (hs['power'].get('camera') or {}).get('on')}
 
 
-def cal(tag):
+def cal(tag, lens=CAL_FROM):
+    """LENS: the lens is moved there first; `-` leaves it where the last pass left it (the run sheet's step 4:
+    the pass's sweep seed is the lens position, and the lens memory is looked up in the seed's bin)."""
     hb = nl.Heart()  # noqa: F841
     out = S / ('cal-%s.jsonl' % tag)
     dfree = free_gb('D:/')
@@ -324,9 +326,14 @@ def cal(tag):
     assert pl['light']['output'] and (pl['light']['watts'] or 0) > 100, ('lamp plug', pl)
     before = set(x.split('\t')[0] for x in d_listing())
     (S / ('d-before-%s.txt' % tag)).write_text('\n'.join(sorted(before)) + '\n')
-    rigx.settled()
-    rigx.cmd('focus', target=CAL_FROM)
-    s = rigx.wait(lambda q: not q['busy'] and q.get('position') == CAL_FROM, 200)
+    s = rigx.settled()
+    if lens != '-':
+        lens = int(lens)
+        rigx.cmd('focus', target=lens)
+        s = rigx.wait(lambda q: not q['busy'] and q.get('position') == lens, 200)
+    mem = SETTINGS.parent / 'capture-lens-memory.json'
+    say(tag, 'exposure at start', json.dumps({k: (s.get('exposure') or {}).get(k) for k in ('iso', 'shutter', 'f_number')}),
+        'shots', s.get('shots_per_plane'), 'lens memory', mem.read_text().replace('\n', ' ') if mem.exists() else None)
     r = nl.tread('before ' + tag)
     say(tag, 'start: lens', s.get('position'), 'D: free %.1f GB' % dfree, 'heating entry', json.dumps(he),
         'holds', json.dumps(holds_brief(s)), 'thermostat', json.dumps({k: r.get(k) for k in ('mode', 'target_c', 'state', 'indoor_c')}),
@@ -370,7 +377,11 @@ def cal(tag):
                 failed_at = time.time()
                 say(tag, 'pass ended', k['stage'], 'error', k['error'])
             # The end: the host must be idle (no survey left capturing). Wait; Stop it by hand after 150 s.
-            if not hs['busy'] and hs['phase'] not in ('capturing', 'paused', 'scanning') and not hb_['pending']:
+            proof = ((c.get('tools') or {}).get('calibration') or {}).get('proof') or {}
+            proof_over = not proof.get('running') and (proof.get('line') or k['stage'] == 'failed'
+                                                      or time.time() - failed_at > 120)
+            if not hs['busy'] and hs['phase'] not in ('capturing', 'paused', 'scanning') and not hb_['pending'] \
+                    and proof_over and time.time() - failed_at > 10:
                 break
             if hs['phase'] == 'capturing' and time.time() - failed_at > 150 and not stop_sent:
                 rigx.cmd('stop')
@@ -746,7 +757,7 @@ if __name__ == '__main__':
     elif op == 'up':
         up()
     elif op == 'cal':
-        cal(a[0])
+        cal(a[0], a[1] if len(a) > 1 else CAL_FROM)
     elif op == 'journal':
         journal(a[0], a[1])
     elif op == 'move':
