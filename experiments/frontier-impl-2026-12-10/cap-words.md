@@ -159,3 +159,100 @@ lane's) and its own partition count; not compared with main.
 `capture-fixture.rs` and `capture-station.rs` (`load_fixture`: the four fixtures), `run-events.rs` and
 `run-events-tests.rs`, `scripts/check-defaults.py`. Nothing on the hold request path or in
 `Connection::send` or its callers. No saved state, no setting, no host file.
+
+## 7. After the review
+
+Review: [cap-words-review.md](cap-words-review.md) on `impl/review-cap-words` (88cde41f0), "fit after
+changes", merged into this branch first (2f65d719a) with its tests. Code: fc94203e2. Sections 1 to 6
+above describe the first build; the words below replace those of section 1.
+
+### 7.1 What changed
+
+| Finding | Change (`capture-hold-cap.rs` unless named) |
+| --- | --- |
+| R1: a kept hold told "release it now" when a fresh hold would be capped too | `plan_cap_lines` also times the hold as a fresh one (the entry's full settle, its limit as set now). Release-now is offered only when that fresh hold lasts the plan; otherwise "split the stack, or raise" its limit |
+| R2: "raise its cap" names nothing | the limit is named where it is set: a hold made in the desktop (`defined: ui`), `raise its "At most, min" (now 100) in the rig settings` (the form's own label); a hold defined in the camera host's holds file, `raise max_minutes (now 90) in its holds file on the camera host` (the desktop cannot change a file hold) |
+| R3: the plane stated as a fact | "about plane N of M". A kept or standing hold's time is its fixed cap, "at 13:55"; a fresh hold's, "at about 17:54" |
+| R4: the journal parsed whole every 2 s | `capture-client.rs` `read_cap_marks`: each journal read from where the last read ended, whole lines only (a partial last line waits); one that shrank is read from its start; only lines naming `hold_marked` are parsed (`cap_marks_of`); and `cap_marks_complete` stops all reading once every capped row has its mark |
+| R5: "its 1 minute count" | "its 1 minute counts", "its 90 minutes count" |
+| Root: "the stack is not held from plane 54" | "Heating released by its 90-minute cap at 13:55: planes from 54 on were shot with the heating free"; the minutes are the hold's own (its hold-on to its cap), the entry's only when the row lacks them |
+
+The words now (the fixtures of section 4 rendered again, `scratch\cap-words\shots\pair-*`, off left,
+on right):
+
+- Kept hold, plan past the cap, a fresh hold would last it: "Heating will be released at 17:34, about
+  plane 52 of 70: it has been held 74 of its 90 minutes; release it now and Start holds it afresh after
+  its settle, or split the stack".
+- Kept hold, a fresh hold capped too (day 10's B5 over 300 planes): "Heating will be released at 13:55,
+  about plane 52 of 300: it has been held 74 of its 90 minutes, and held afresh it would reach its limit
+  too; split the stack, or raise max_minutes (now 90) in its holds file on the camera host".
+- Fresh hold: "Heating will be released at about 18:49, about plane 247 of 300: its 90 minutes count
+  from when it goes on, its 900 s settle included; split the stack, or raise max_minutes (now 90) in its
+  holds file on the camera host".
+- At the cap: "Heating released by its 90-minute cap at 17:18: planes from 54 on were shot with the
+  heating free".
+
+### 7.2 R3: why the demo host is so far off, and whether the estimate can do better cheaply
+
+The estimate is the A7CR timing model (`strehl_capture::timing::initial_plane`: each exposure plus about
+0.55 s, plus 1.0 s a plane; the highlight groups by `highlight_group`), the one the plan view's minutes
+use. The demo host's simulated camera has no such costs and takes a plane far faster: the review's run
+marked plane 250 where the line said 34, and this lane's run plane 270 (MEASURED, below). On the rig the
+model was 3.7 % slow (plane 52 for 54). The host's own line uses the same model without the highlight
+groups (`session.rs` `cycle_estimate` = `initial_plane` only), which is why it gave none for B5: 70
+planes at its 13.2 s fit the 948.6 s left (VERIFIED by reading; the shortfall ARGUED, not measured).
+
+Better cheaply? Before Start there is no measured pace for this plan: the camera, exposure, ladder and
+link of the stack about to start are what the model prices, and a past stack's pace transfers only when
+all of these match. Once in flight the flight view already measures this stack's own pace ("6.2 s a
+plane"), and a line "Heating will be released at 13:55, about plane 54 at this stack's pace" during the
+capture would cost a few lines; it is a new line in the flight view, not asked, so it is not built here
+(a question for the root). The plan view keeps "about", and the record says why. The review's R6
+(retakes and a slower link are outside the estimate, so a stack timed inside the cap can still cross
+it) stands as a note.
+
+### 7.3 R4: the client thread, on against off (MEASURED, indicative)
+
+- `cap-words/live-cap.py` (the review's script, its plane check widened to the new words), debug
+  binaries of this code (`scratch\cap-words\bins2`), the demo host with Heating capped at 1 minute, a
+  1500-plane stack, the 2.7 MB journal from the owner's library copied to scratch and grown every 0.5 s:
+  **on: 114 state reads in 40 s, median gap 348 ms, longest 387 ms; off: 117 reads, median 344 ms,
+  longest 377 ms** (the review at 866e42c13: on 463 and 924 ms, off 360 and 387 ms). Result in
+  `cap-words/live-cap-result.json`. In that window the live run's mark had been found, so no journal
+  was read (the stop of R4).
+- The read itself, the review's ignored test (`REVIEW_JOURNALS` = three journals copied to scratch, 5.4
+  MB in all; `cargo test --locked -p strehl-ui -- --ignored review_time_read_cap_marks --nocapture`,
+  exit 0): first read of all three **68 ms**; a re-read after the 2.7 MB journal grew, worst of 10
+  **4.0 ms** (the review: 486 ms for 13.7 MB, and 96 ms). In `cap-words/read-cap-marks-timing.txt`.
+- At the cap in that run: the row `ended: cap` 61.0 s after Start; the words named the cap 0.26 s after
+  the row was first read, and the plane ("planes from 270 on were shot with the heating free", the
+  journal's 270) 2.1 s after. The line before Start: "Heating will be released at about 17:12, about
+  plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise max_minutes (now
+  1) in its holds file on the camera host".
+- Debug builds; a quiet machine (no other build or test running). Indicative only, not a performance
+  claim.
+
+### 7.4 Checks (fc94203e2's code)
+
+| Check | Result |
+| --- | --- |
+| The review's two failing tests (R1, R5) | pass (they failed at 866e42c13, exit 101, per the review) |
+| `cargo test --locked -p strehl-ui -- holds::cap` | 17 passed, 1 ignored (the timing), exit 0 |
+| `cargo test --locked -p strehl-ui` | **1981 passed**, 64 ignored, exit 0 ("Compiling strehl-ui") |
+| the same with `STREHL_CAP_WORDS=off` | **1981 passed**, 64 ignored, exit 0 |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 ("Checking strehl-ui"); a first run failed on `before_start_line` unused outside the tests, now `#[cfg(test)]` |
+| `cargo fmt -p strehl-ui -- --check` | exit 0 |
+| Off against candidate 18's package, six existing fixtures | 6 of 6 identical, rendered back to back (a render a minute apart differed only in the flight view's clock) |
+
+New tests: `a_kept_hold_capped_afresh_too_is_offered_only_what_helps` (R1, R2: file and form limits,
+and release-now back when the limit is long enough), `a_one_minute_cap_counts_and_ninety_count` (R5,
+"about plane"), `the_journal_is_read_by_its_new_whole_lines_and_no_more_once_marked` (R4: a partial
+line waits, the offset, nothing read when nothing new, a shorter file read again, complete only with
+every capped row's mark).
+
+### 7.5 Files touched after the review
+
+`crates/strehl-ui/src/capture-hold-cap.rs`, `capture-hold-cap-tests.rs`, `capture-client.rs`
+(`cap_marks_of`, `cap_marks_complete` (new), `read_cap_marks`, and the receiver block's cap-marks lines,
+now six), `scripts/check-defaults.py` (the evidence text), `experiments/frontier-impl-2026-12-10/
+cap-words/` (`live-cap.py`, its result, the timing). Nothing in `Connection::send` or its callers.
