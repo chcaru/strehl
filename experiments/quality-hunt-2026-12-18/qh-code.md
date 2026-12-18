@@ -545,8 +545,12 @@ Ranked by cost to the picture the owner exports (the Web and HDR presets, four-s
 
 ## 6. Kept on disk and how to rerun
 
-- Scratch `C:\strehl-scratch\impl\qh-code\` (cleaned at the end, see the hand-back): crops of two library
-  masters, the render pair of the green scarab (`render\scarab-default`, `render\scarab-carryraw`).
+- Scratch `C:\strehl-scratch\impl\qh-code\` holds only test logs and drafts (81 KB). Deleted once their
+  numbers were recorded: the cargo target (2.4 GB), the render pair (1.6 GB: both masters, photographs
+  and caches), the master crops and the test buffers. To rebuild a crop, read the master with
+  `tifffile.memmap` at the origin and size given in the entry and write it with the master's
+  `ImageDescription` (as done here); to rebuild the pair, `render.py scarab-default <capture>` and
+  `render.py scarab-carryraw <capture> STREHL_CARRY_RGB=raw`.
 - Tests on the branch, run by hand (all `#[ignore]`; the real-crop ones read `QH_MASTER_CROP`, a crop
   written as in section 2's evidence, and `QH_OUT`):
   `cargo test --locked -p strehl-edit --release qh_code -- --ignored --nocapture --test-threads=1` and
