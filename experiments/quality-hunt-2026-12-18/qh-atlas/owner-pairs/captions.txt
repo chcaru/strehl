@@ -1,0 +1,20 @@
+Owner pairs, lane qh-atlas, 2026-12-18. Each PNG is two native crops side by side (left | right), same origin,
+size and display transform, enlarged by whole pixels for viewing (zN). Transforms: T1 the picture as an SDR
+screen shows its body; T2 four stops brighter (dark ground and glow); T3 two stops darker (highlights, as an HDR
+screen shows them). "Fresh" = stacked from the RAWs tonight by candidate 19 at the desktop's defaults and
+developed with the owner's own recipe (HDR preset).
+
+e4-gscarab-collar-today-keyed-vs-unkeyed-6150-1000-192-T2z2.png
+  Green scarab, leg setae; origin (6150,1000), 192 px, T2. Left: fresh, with the owner's ground key. Right: the
+  same without the key. The key leaves each seta in a grey bubble with a hard edge (qh-atlas-04).
+e4-gscarab-collar-today-keyed-vs-unkeyed-4300-4860-192-T2z2.png
+  Green scarab, tubercles on the edge; origin (4300,4860), 192 px, T2. Left keyed, right unkeyed (qh-atlas-04).
+e2-ggs-published-vs-restacked-4900-4500-200-T3z2.png
+  Green-gold scarab, the green band beside the specular stripe; origin (4900,4500), 200 px, T3. Left: the
+  published HDR file (stacked 12-05). Right: fresh. The column zipper is gone (qh-atlas-02).
+e2-gscarab-published-vs-restacked-6976-3136-128-T1z3.png
+  Green scarab, yellow tubercles; origin (6976,3136), 128 px, T1. Left published (12-05), right fresh: the pixel
+  grid over the tubercles is gone (qh-atlas-02).
+e7-harlequin-leg-edge-published-vs-restacked-600-4560-96-T1z4.png
+  Harlequin, the right edge of a femur against the ground; origin (600,4560), 96 px, T1. Left published (11-22),
+  right fresh. Both carry the thin dark blue line beside the edge (qh-atlas-07); it is not fixed by a re-stack.

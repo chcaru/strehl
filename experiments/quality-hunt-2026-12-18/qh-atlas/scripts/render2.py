@@ -28,6 +28,7 @@ import psutil
 EXE = r'C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe'
 LOCKS = pathlib.Path('C:/strehl-scratch/impl/locks')
 LOCK = LOCKS / 'gpu.lock'
+QUEUE = LOCKS / 'queue'
 QUIET = LOCKS / 'quiet.flag'
 ROOT = pathlib.Path('C:/strehl-scratch/impl/qh-atlas/r')
 IDLE = r'C:\strehl-scratch\impl\root\idle.ps1'
@@ -96,7 +97,10 @@ env.update({
     'STREHL_FOLD_TRACE': '1',
 })
 for k, v in envs:
-    env[k] = v
+    if v == '-':  # KEY=- removes the variable (the desktop's own default for it)
+        env.pop(k, None)
+    else:
+        env[k] = v
 cmd = [EXE, 'stack', capture, '--merge', 'pyramid', '--srgb', '--out', str(out / 'result.tiff'),
        '--linear-master', str(out / 'master.tiff')] + extra
 
@@ -105,9 +109,22 @@ attempts_low_mem = 0
 rc = None
 summary_extra = ''
 while True:
-    # ---- acquire
+    # ---- acquire: queue with a ticket (coordinator, 2026-12-18): the lock only when no older ticket waits;
+    # an older ticket that has not taken a free lock within 5 minutes is passed.
+    QUEUE.mkdir(parents=True, exist_ok=True)
+    ticket = QUEUE / (time.strftime('%Y%m%d%H%M%S') + '-qh-atlas.txt')
+    ticket.write_text('qh-atlas %s\n' % tag)
+    free_since = None
     held = False
     while not held:
+        older = [t for t in QUEUE.iterdir() if t.name < ticket.name]
+        if LOCK.exists():
+            free_since = None
+        elif older:
+            free_since = free_since or time.time()
+        if older and (free_since is None or time.time() - free_since < 300):
+            time.sleep(15)
+            continue
         if not QUIET.exists():
             try:
                 LOCK.mkdir()
@@ -123,6 +140,7 @@ while True:
             LOCK.rmdir()
             held = False
         time.sleep(30)
+    ticket.unlink(missing_ok=True)
     (LOCK / 'owner.txt').write_text('qh-atlas %s %s\n' % (tag, time.strftime('%Y-%m-%d %H:%M:%S')))
     for n in ('master.tiff', 'result.tiff', 'master.partial.tiff', 'result.partial.tiff'):
         (out / n).unlink(missing_ok=True)

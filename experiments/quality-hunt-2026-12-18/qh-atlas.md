@@ -167,19 +167,12 @@ Web files. Tiles affected are counted where an instrument counts them.
 Not a defect at the owner's sizes: ringing, lateral colour, clipped plateaus, banding, specks, doubled edges and
 soft islands (see Negatives).
 
-## Renders
+## Renders in the first pass
 
-None. The brief lets a render start with 33 GB available and stops it under 10 GB. On this PC tonight the
-available memory with nothing of this lane running was 29.7-32.8 GB (psutil `available`, polled every 30 s
-from 01:35 by `scripts/render.py`, which never took the lock for a render). A full-size four-shot render peaks at
-26.8-29.4 GB private (`experiments/frontier-impl-2026-12-10/f3-focus/results/masters-sha256.txt`,
-`c4-pair/results/fullfloor.txt`), so even a start at 33 GB would have crossed the 10 GB stop. The waiter was
-stopped by its own task id; no lock was left. Consequences, stated where they apply: "today's defaults" in this
-atlas means today's develop of the owner's own masters; whether today's engine still makes classes 2 and 5 on
-the dragonfly, weevil and green-gold scarab is not shown here; the rig lane's close-up stack (`night11`) was not
-rendered for the same reason. The first job for a later round with the memory to spare: render
-`stack-1796516720085-650`, `stack-1795713444768-14989` and `stack-1795460665629-8651` with `scripts/render.py`
-and run `period2.py`, `holes.py` and `magenta.py` on the results.
+None. The brief then let a render start with 33 GB available and stopped it under 10 GB; the PC showed
+29.7-32.8 GB available with nothing of this lane running, and a full-size four-shot render peaks at 26.8-29.4 GB
+private, so no render could run inside those limits. The coordinator changed the conditions at about 02:10; the
+renders of the second pass are listed in "Second pass: fresh renders".
 
 ## Entries
 
@@ -236,6 +229,8 @@ and run `period2.py`, `holes.py` and `magenta.py` on the results.
 - Known ground: FR D1 (`docs/proposals/2026-12-image-quality-frontier.md` section D1, built and on). New: the
   count in the owner's published files and the fact that none of them has been exported again.
 - Confidence: high. The defect, its absence after re-export and the cause are each shown on the same master.
+- Second pass: SETTLED on fresh renders. The fresh HDR exports hold 1 one-pixel black component (green-gold
+  scarab) and 0 on the green scarab, weevil, harlequin and dragonfly (`tables/fresh/*-holes.txt`).
 
 ### qh-atlas-02: period-2 zipper and pixel grid in pictures stacked before site lift
 - Where: engine (the fold), fixed by site lift on 2026-12-06; the loss is in the owner's masters and files.
@@ -292,6 +287,12 @@ and run `period2.py`, `holes.py` and `magenta.py` on the results.
   the dragonfly is affected too.
 - Confidence: high for the green-gold scarab (same box, fix measured there); medium for the dragonfly and
   weevil until a fresh render of each shows the pattern gone.
+- Second pass: SETTLED on fresh renders of all four subjects: the pattern is gone after a re-stack (box powers
+  and tile peaks in "What the fresh renders settled"; crops `f2-*`; owner pairs `owner-pairs/e2-*`). The table
+  above (share of blocks over 1 % on the exports) is withdrawn as a measure of the zipper: the fresh green-gold
+  scarab's export reads 0.127, nearly the published 0.135, with no zipper in its master. A faint residual grid
+  remains on some glints (68x and 156x the box median on one green scarab glint), visible only enlarged.
+  Confidence now high for all four.
 
 ### qh-atlas-03: the ground is not black in four of the owner's eight published HDR files
 - Where: develop (the ground key was never applied to these photographs); the loss is in the files on disk.
@@ -336,6 +337,8 @@ and run `period2.py`, `holes.py` and `magenta.py` on the results.
   warn.
 - Confidence: high for the measurement; medium for "opening re-seeds it" until tried in the owner's desktop;
   low for visibility to a viewer.
+- Second pass: not settled. Fresh renders developed with the saved recipes keep the same ground (harlequin
+  0.0295 nits, green-gold scarab 0.0080 nits), as expected: the command line never seeds a key.
 
 ### qh-atlas-04: a scalloped grey collar where the ground key stops
 - Where: develop (the ground key's level rule) acting on glow that is in the master (engine or optics).
@@ -371,6 +374,10 @@ and run `period2.py`, `holes.py` and `magenta.py` on the results.
   makes the glow's end visible as an outline.
 - Confidence: medium for the defect (shown at +4 stops; its visibility on the owner's HDR screen is not
   checked); low for any fix.
+- Second pass: SETTLED that today's build still makes it: fresh green scarab with the owner's key, 17-32 px
+  0.107 nits and 54 % non-zero; weevil 0.014 nits and 10 %. At the Web size (emulated) it shrinks to a 1-2 px
+  band that is not visible even at +4 stops (`crops/f4-gscarab-collar-fresh-webemulated-1640-262-64-T2z6.png`).
+  Owner pairs: `owner-pairs/e4-*` (fresh render, keyed against the same with the key removed).
 
 ### qh-atlas-05: nothing has been exported since 2026-12-07, and nothing says the exports are stale
 - Where: desktop (library and export).
@@ -393,6 +400,35 @@ and run `period2.py`, `holes.py` and `magenta.py` on the results.
   picture should not mark it.
 - Known ground: none found in qh-ground's map for a stale-export marker. New.
 - Confidence: high that the files are stale; medium that a marker is what the owner wants (owner's decision).
+
+### qh-atlas-06: magenta patches at the rims of the specular highlights (second pass)
+- Where: engine (highlight companions pinned in a channel) with capture (no shorter rung on this capture).
+- What is lost today: inside and around the green-gold scarab's white specular stripes, patches of pink and
+  violet up to about 140 px sit where the highlight should be white or green. The same picture rendered today
+  has them in the same places.
+- Evidence: MEASURED. `magenta.py` (pixels over 1.0 master unit whose green is under 0.85 of the mean of red
+  and blue, in components; control: a planted 100 px patch in a white highlight is found, `tables/magenta.txt`).
+  Green-gold scarab: owner's 12-05 master 47 patches of 9 px or more (1740 px); fresh master 49 (1907 px), largest
+  142 px at (4849,4809) and 115 px at (4907,4575) in both. The master's values at the patch: a plateau of 6.72 in
+  all three channels (the companion's ceiling) and, on its rim, green below red and blue (for example R 5.58,
+  G 4.29, B 6.69). Crops: `crops/f5-ggs-magenta-pub-vs-fresh-4770-4730-160-T3z2.png` (published against fresh
+  export, T3: the violet patch at the centre in both; the zipper beside it gone in the fresh one).
+  Seen with my own eyes. Green scarab: 5 small patches in the old master, 2 in the fresh one (largest 14 px);
+  weevil and harlequin none.
+- Cause: VERIFIED in part by two arms on the same capture and cache (`render2.py`, one switch each):
+  `STREHL_HIGHLIGHT_FUSION=off` leaves the stripe flat grey at the base ceiling with violet rims along all of it
+  (`crops/f5-ggs-magenta-fresh-vs-fusionoff-master-4770-4730-160-T3z2.png`), so the companions remove most of the
+  defect; `STREHL_HIGHLIGHT_KNEE=off` raises it to 111 patches (4613 px), so the chroma knee at 0.60 of the
+  container halves what remains (`crops/f5-ggs-magenta-fresh-vs-kneeoff-master-4770-4730-160-T3z2.png`). What
+  is left is where the companion itself pinned a channel: the plateau at 6.72 is the companion's ceiling.
+  The rest is ARGUED: the knee works on the camera's container per frame and does not see a channel pinned in the
+  companion after fusion.
+- Proposed fix: see "Second pass, later renders" for the ladder capture of the same subject and the knee moved
+  to 0.40; the choice between a capture fix (a shorter rung) and an engine fix (treat a channel pinned in the
+  companion as unknown colour and desaturate there) depends on them.
+- Known ground: SP GH1-GH3 (highlight fusion, ceiling), `STREHL_HIGHLIGHT_KNEE` (BUILD-HIGHLIGHT), the exposure
+  ladder (N13, captured on this subject on 12-06: "clipping gone"). New: the residue measured on the picture the
+  owner published, its cause split by two arms.
 
 ### qh-atlas-07: a magenta or blue halo in the glow just outside the silhouette (second pass)
 - Where: engine (the fold selects on green; red and blue follow green's choice while focusing elsewhere).
