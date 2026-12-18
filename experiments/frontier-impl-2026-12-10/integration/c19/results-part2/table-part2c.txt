@@ -1,0 +1,32 @@
+== capture (median over each arm's runs of each percentile, range in brackets; ms)
+  compares: None memory: null complete: None
+  probe: null
+== develop (median over each arm's runs of each percentile, range in brackets; ms)
+  compares: None memory: null complete: None
+  probe: null
+== ladder complete=None probe=null
+  memory: null
+== sweep complete=None probe=null
+  memory: null
+== start complete=None probe=null
+  memory: null
+== capround2 complete=False stopped=run 5 discarded: not quiet: idle_s=14 wow=0 cpu_load=2 time=22:07 probe={"before": "idle_s=42,131 wow=0 cpu_load=1 time=21:59", "after": "idle_s=15 wow=0 cpu_load=0 time=22:07", "owner_back": true}
+  after_longest_s: B 0.270 (0.261..0.273, n=3)  N 0.255 (0.254..0.255, n=2)
+  after_median_s: B 0.229 (0.223..0.234, n=3)  N 0.232 (0.226..0.238, n=2)
+  before_longest_s: B 0.260 (0.258..0.269, n=3)  N 0.278 (0.272..0.285, n=2)
+  before_median_s: B 0.233 (0.233..0.236, n=3)  N 0.232 (0.229..0.235, n=2)
+  before_p95_s: B 0.253 (0.250..0.260, n=3)  N 0.254 (0.252..0.256, n=2)
+  desktop_memory.peak_private_mb: B 81.700 (80.100..82.400, n=3)  N 90.950 (84.000..97.900, n=2)
+  desktop_memory.peak_wset_mb: B 58.200 (56.300..61.700, n=3)  N 64.000 (53.900..74.100, n=2)
+  launch_s: B 0.850 (0.830..0.940, n=3)  N 0.930 (0.840..1.020, n=2)
+  memory.peak_private_mb: B 81.700 (80.100..82.400, n=3)  N 90.950 (84.000..97.900, n=2)
+  memory.peak_wset_mb: B 58.200 (56.300..61.700, n=3)  N 64.000 (53.900..74.100, n=2)
+  memory.pids: B 12.000 (12.000..12.000, n=3)  N 12.000 (12.000..12.000, n=2)
+  reads_after: B 44.000 (43.000..44.000, n=3)  N 42.500 (42.000..43.000, n=2)
+  reads_before: B 129.000 (127.000..130.000, n=3)  N 129.000 (129.000..129.000, n=2)
+  start: B 0.000 (0.000..0.000, n=3)  N 0.000 (0.000..0.000, n=2)
+  00-B: {"registry_keys_at_cap": ["live", "stack-1795300522964-6430", "stack-1795713444768-14989", "stack-1795860804269-14989", "stack-1795947971615-23060", "stack-1796268703331-23913", "stack-1796555766941-2293"], "held_words": ["Heating released"]}
+  01-N: {"registry_keys_at_cap": ["live", "stack-1795300522964-6430", "stack-1795713444768-14989", "stack-1795860804269-14989", "stack-1795947971615-23060", "stack-1796268703331-23913", "stack-1796555766941-2293"], "held_words": ["Heating released by its 1-minute cap at 22:02: planes from 273 on were shot after the release"]}
+  02-N: {"registry_keys_at_cap": ["live", "stack-1795300522964-6430", "stack-1795713444768-14989", "stack-1795860804269-14989", "stack-1795947971615-23060", "stack-1796268703331-23913", "stack-1796555766941-2293"], "held_words": ["Heating released by its 1-minute cap at 22:03: planes from 274 on were shot after the release"]}
+  03-B: {"registry_keys_at_cap": ["live", "stack-1795300522964-6430", "stack-1795713444768-14989", "stack-1795860804269-14989", "stack-1795947971615-23060", "stack-1796268703331-23913", "stack-1796555766941-2293"], "held_words": ["Heating released"]}
+  04-B: {"registry_keys_at_cap": ["live", "stack-1795300522964-6430", "stack-1795713444768-14989", "stack-1795860804269-14989", "stack-1795947971615-23060", "stack-1796268703331-23913", "stack-1796555766941-2293"], "held_words": ["Heating released"]}

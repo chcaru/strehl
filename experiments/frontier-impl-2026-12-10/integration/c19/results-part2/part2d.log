@@ -1,0 +1,4 @@
+sweep probe {"before": "idle_s=16 wow=0 cpu_load=1 time=22:07", "after": "idle_s=19 wow=0 cpu_load=1 time=22:07"}
+ladder probe {"before": "idle_s=0 wow=0 cpu_load=1 time=22:07", "after": "idle_s=2 wow=0 cpu_load=0 time=22:07"}
+DONE
+exit 0

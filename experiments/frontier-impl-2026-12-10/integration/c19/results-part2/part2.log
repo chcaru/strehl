@@ -1,0 +1,160 @@
+start 2026-12-17 21:26:11 idle_s=40,126 wow=0 cpu_load=3 time=21:26 cells ['capture', 'develop', 'ladder', 'sweep', 'start', 'jog', 'stopq', 'calstart', 'logthread']
+capture 0 B start idle_s=40,130 wow=0 cpu_load=1 time=21:26
+capture 0 B exit 0 after: idle_s=40,141 wow=0 cpu_load=2 time=21:26 
+capture 1 B start idle_s=40,143 wow=0 cpu_load=1 time=21:26
+capture 1 B exit 0 after: idle_s=40,154 wow=0 cpu_load=5 time=21:26 
+capture 2 N start idle_s=40,157 wow=0 cpu_load=2 time=21:26
+capture 2 N exit 0 after: idle_s=40,167 wow=0 cpu_load=1 time=21:26 
+capture 3 N start idle_s=40,170 wow=0 cpu_load=1 time=21:26
+capture 3 N exit 0 after: idle_s=40,181 wow=0 cpu_load=0 time=21:27 
+capture 4 B start idle_s=40,184 wow=0 cpu_load=2 time=21:27
+capture 4 B exit 0 after: idle_s=40,194 wow=0 cpu_load=1 time=21:27 
+capture 5 N start idle_s=40,197 wow=0 cpu_load=1 time=21:27
+capture 5 N exit 0 after: idle_s=40,208 wow=0 cpu_load=2 time=21:27 
+capture 6 N start idle_s=40,210 wow=0 cpu_load=4 time=21:27
+capture 6 N exit 0 after: idle_s=40,221 wow=0 cpu_load=4 time=21:27 
+capture 7 B start idle_s=40,224 wow=0 cpu_load=4 time=21:27
+capture 7 B exit 0 after: idle_s=40,234 wow=0 cpu_load=3 time=21:28 
+capture 8 B start idle_s=40,237 wow=0 cpu_load=1 time=21:28
+capture 8 B exit 0 after: idle_s=40,248 wow=0 cpu_load=3 time=21:28 
+capture 9 N start idle_s=40,250 wow=0 cpu_load=1 time=21:28
+capture 9 N exit 0 after: idle_s=40,261 wow=0 cpu_load=3 time=21:28 
+cmp-capture-00-B-01-B.txt exit 0
+cmp-capture-00-B-02-N.txt exit 0
+cmp-capture-01-B-03-N.txt exit 0
+cmp-capture-04-B-05-N.txt exit 0
+cmp-capture-07-B-06-N.txt exit 0
+cmp-capture-07-B-08-B.txt exit 0
+cmp-capture-08-B-09-N.txt exit 0
+capture memory B {"exit": 0, "pids": 1, "peak_wset_mb": 874.7, "peak_private_mb": 1279.5}
+capture memory N {"exit": 0, "pids": 1, "peak_wset_mb": 878.6, "peak_private_mb": 1280.2}
+DONE
+capture probe {"before": "idle_s=40,127 wow=0 cpu_load=1 time=21:26", "after": "idle_s=40,282 wow=0 cpu_load=1 time=21:28", "owner_back": false}
+develop 0 B start idle_s=40,286 wow=0 cpu_load=0 time=21:28
+develop 0 B exit 0 after: idle_s=40,300 wow=0 cpu_load=2 time=21:29 
+develop 1 B start idle_s=40,303 wow=0 cpu_load=1 time=21:29
+develop 1 B exit 0 after: idle_s=40,317 wow=0 cpu_load=4 time=21:29 
+develop 2 N start idle_s=40,319 wow=0 cpu_load=1 time=21:29
+develop 2 N exit 0 after: idle_s=40,333 wow=0 cpu_load=1 time=21:29 
+develop 3 N start idle_s=40,336 wow=0 cpu_load=4 time=21:29
+develop 3 N exit 0 after: idle_s=40,350 wow=0 cpu_load=0 time=21:29 
+develop 4 B start idle_s=40,353 wow=0 cpu_load=1 time=21:29
+develop 4 B exit 0 after: idle_s=40,367 wow=0 cpu_load=5 time=21:30 
+develop 5 N start idle_s=40,369 wow=0 cpu_load=7 time=21:30
+develop 5 N exit 0 after: idle_s=40,383 wow=0 cpu_load=2 time=21:30 
+develop 6 N start idle_s=40,386 wow=0 cpu_load=5 time=21:30
+develop 6 N exit 0 after: idle_s=40,400 wow=0 cpu_load=12 time=21:30 
+develop 7 B start idle_s=40,403 wow=0 cpu_load=1 time=21:30
+develop 7 B exit 0 after: idle_s=40,417 wow=0 cpu_load=0 time=21:31 
+develop 8 B start idle_s=40,420 wow=0 cpu_load=5 time=21:31
+develop 8 B exit 0 after: idle_s=40,433 wow=0 cpu_load=2 time=21:31 
+develop 9 N start idle_s=40,436 wow=0 cpu_load=2 time=21:31
+develop 9 N exit 0 after: idle_s=40,450 wow=0 cpu_load=2 time=21:31 
+cmp-develop-00-B-01-B.txt exit 0
+cmp-develop-00-B-02-N.txt exit 0
+cmp-develop-01-B-03-N.txt exit 1
+cmp-develop-04-B-05-N.txt exit 0
+cmp-develop-07-B-06-N.txt exit 1
+cmp-develop-07-B-08-B.txt exit 0
+cmp-develop-08-B-09-N.txt exit 0
+develop memory B {"exit": 0, "pids": 1, "peak_wset_mb": 1804.2, "peak_private_mb": 2391.0}
+develop memory N {"exit": 0, "pids": 1, "peak_wset_mb": 1800.1, "peak_private_mb": 2421.7}
+DONE
+develop probe {"before": "idle_s=40,283 wow=0 cpu_load=4 time=21:28", "after": "idle_s=40,477 wow=0 cpu_load=2 time=21:32", "owner_back": false}
+ladder 0 B start idle_s=40,481 wow=0 cpu_load=0 time=21:32
+ladder 0 B exit 0 after: idle_s=40,506 wow=0 cpu_load=2 time=21:32 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.492, "p95": 1.119, "p99": 1.683}, "cost": {"p50": 1.011, "p95": 2.167, "p99": 2.866}, "interval": {"p50": 16.653, "p95": 17.091, "p99": 17.356}}
+ladder 1 B start idle_s=40,509 wow=0 cpu_load=0 time=21:32
+ladder 1 B exit 0 after: idle_s=40,533 wow=0 cpu_load=3 time=21:32 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.492, "p95": 1.229, "p99": 1.702}, "cost": {"p50": 1.002, "p95": 2.031, "p99": 2.817}, "interval": {"p50": 16.648, "p95": 17.071, "p99": 17.356}}
+ladder 2 N start idle_s=40,536 wow=0 cpu_load=3 time=21:33
+ladder 2 N exit 0 after: idle_s=40,561 wow=0 cpu_load=3 time=21:33 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.491, "p95": 1.181, "p99": 1.706}, "cost": {"p50": 1.069, "p95": 2.62, "p99": 3.052}, "interval": {"p50": 16.654, "p95": 17.065, "p99": 17.328}}
+ladder 3 N start idle_s=40,564 wow=0 cpu_load=5 time=21:33
+ladder 3 N exit 0 after: idle_s=40,588 wow=0 cpu_load=5 time=21:33 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.48, "p95": 1.264, "p99": 1.749}, "cost": {"p50": 1.021, "p95": 2.476, "p99": 3.13}, "interval": {"p50": 16.648, "p95": 17.104, "p99": 17.47}}
+ladder 4 B start idle_s=40,591 wow=0 cpu_load=6 time=21:33
+ladder 4 B exit 0 after: idle_s=40,616 wow=0 cpu_load=5 time=21:34 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.476, "p95": 1.1, "p99": 1.665}, "cost": {"p50": 0.955, "p95": 1.952, "p99": 2.778}, "interval": {"p50": 16.652, "p95": 17.104, "p99": 17.404}}
+ladder 5 N start idle_s=40,619 wow=0 cpu_load=1 time=21:34
+ladder 5 N exit 0 after: idle_s=40,643 wow=0 cpu_load=5 time=21:34 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.483, "p95": 1.303, "p99": 1.84}, "cost": {"p50": 0.985, "p95": 2.197, "p99": 2.951}, "interval": {"p50": 16.652, "p95": 17.088, "p99": 17.371}}
+ladder 6 N start idle_s=40,646 wow=0 cpu_load=1 time=21:34
+ladder 6 N exit 0 after: idle_s=40,671 wow=0 cpu_load=1 time=21:35 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.513, "p95": 1.24, "p99": 1.676}, "cost": {"p50": 1.073, "p95": 2.578, "p99": 3.089}, "interval": {"p50": 16.65, "p95": 17.075, "p99": 17.401}}
+ladder 7 B start idle_s=40,673 wow=0 cpu_load=1 time=21:35
+ladder 7 B exit 0 after: idle_s=40,698 wow=0 cpu_load=1 time=21:35 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.478, "p95": 1.175, "p99": 1.672}, "cost": {"p50": 0.971, "p95": 2.049, "p99": 2.89}, "interval": {"p50": 16.649, "p95": 17.081, "p99": 17.316}}
+ladder 8 B start idle_s=40,701 wow=0 cpu_load=3 time=21:35
+ladder 8 B exit 0 after: idle_s=40,725 wow=0 cpu_load=2 time=21:36 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.485, "p95": 1.106, "p99": 1.634}, "cost": {"p50": 1.017, "p95": 2.168, "p99": 2.936}, "interval": {"p50": 16.652, "p95": 17.046, "p99": 17.264}}
+ladder 9 N start idle_s=40,728 wow=0 cpu_load=3 time=21:36
+ladder 9 N exit 0 after: idle_s=40,753 wow=0 cpu_load=7 time=21:36 {"frames": 1229, "missing_target": 2500, "update": {"p50": 0.472, "p95": 1.095, "p99": 1.613}, "cost": {"p50": 0.938, "p95": 1.892, "p99": 2.467}, "interval": {"p50": 16.649, "p95": 17.094, "p99": 17.458}}
+ladder memory B {"exit": 0, "pids": 1, "peak_wset_mb": 256.7, "peak_private_mb": 685.3}
+ladder memory N {"exit": 0, "pids": 1, "peak_wset_mb": 264.6, "peak_private_mb": 697.4}
+DONE
+ladder probe {"before": "idle_s=40,479 wow=0 cpu_load=0 time=21:32", "after": "idle_s=40,801 wow=0 cpu_load=4 time=21:37", "owner_back": false}
+sweep 0 B start idle_s=40,805 wow=0 cpu_load=1 time=21:37
+sweep 0 B exit 0 after: idle_s=40,843 wow=0 cpu_load=6 time=21:38 {"arm": "B", "launch": "\":88600,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c19\\\\part2\\\\sweep\\\\00-B\\\\desk\\\\sweep.json\",\"session\":\"\\\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\00-B\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\00-B\\local\\strehl\\warpmaps \n", "stage_after": "light", "positions": 121, "windows": [41000.0, 63487.0], "sweep_seconds": 32.694074, "cpu_s": 1.406, "wall_s": 32.43, "lens_cut": null, "error": null, "seen_during_pass": {"alerts": [], "notices": [["[41000.0, 63487.0]", "\"Request accepted\""], ["[47000.0, 63487.0]", "\"Request accepted\""], ["[53000.0, 59000.0]", "\"Request accepted\""], ["[53000.0, 63487.0]", "\"Request accepted\""], ["null", "\"Request accepted\""]], "errors": []}, "cpu_ms_per_position": 11.62, "host_requests_by_op": {"focus": 125}, "memory": {"pids": 88, "peak_wset_mb": 28.0, "peak_private_mb": 57.4}}
+sweep 1 N start idle_s=40,846 wow=0 cpu_load=2 time=21:38
+sweep 1 N exit 0 after: idle_s=40,884 wow=0 cpu_load=5 time=21:38 {"arm": "N", "launch": "\":108052,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c19\\\\part2\\\\sweep\\\\01-N\\\\desk\\\\sweep.json\",\"session\":\"\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\01-N\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\01-N\\local\\strehl\\warpmaps \n", "stage_after": "failed", "positions": 121, "windows": [41000.0, 63487.0], "sweep_seconds": 33.0931543, "cpu_s": 1.688, "wall_s": 33.16, "lens_cut": null, "error": "The sweep found no busiest position", "seen_during_pass": {"alerts": [], "notices": [["[41000.0, 63487.0]", "\"Request accepted\""], ["[47000.0, 63487.0]", "\"Request accepted\""], ["[53000.0, 59000.0]", "\"Request accepted\""], ["[53000.0, 63487.0]", "\"Request accepted\""], ["null", "\"Request accepted\""]], "errors": []}, "cpu_ms_per_position": 13.95, "host_requests_by_op": {"focus": 125}, "memory": {"pids": 90, "peak_wset_mb": 28.6, "peak_private_mb": 61.0}}
+sweep 2 N start idle_s=40,887 wow=0 cpu_load=2 time=21:38
+sweep 2 N exit 0 after: idle_s=40,925 wow=0 cpu_load=5 time=21:39 {"arm": "N", "launch": "\":85792,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c19\\\\part2\\\\sweep\\\\02-N\\\\desk\\\\sweep.json\",\"session\":\"\\\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\02-N\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\02-N\\local\\strehl\\warpmaps \n", "stage_after": "failed", "positions": 121, "windows": [41000.0, 63487.0], "sweep_seconds": 33.1746718, "cpu_s": 1.609, "wall_s": 33.07, "lens_cut": null, "error": "The sweep found no busiest position", "seen_during_pass": {"alerts": [], "notices": [["[41000.0, 63487.0]", "\"Request accepted\""], ["[47000.0, 63487.0]", "\"Request accepted\""], ["[53000.0, 59000.0]", "\"Request accepted\""], ["[53000.0, 63487.0]", "\"Request accepted\""], ["null", "\"Request accepted\""]], "errors": []}, "cpu_ms_per_position": 13.3, "host_requests_by_op": {"focus": 125}, "memory": {"pids": 90, "peak_wset_mb": 27.8, "peak_private_mb": 60.9}}
+sweep 3 B start idle_s=40,928 wow=0 cpu_load=1 time=21:39
+sweep 3 B exit 0 after: idle_s=40,966 wow=0 cpu_load=1 time=21:40 {"arm": "B", "launch": "\":106376,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c19\\\\part2\\\\sweep\\\\03-B\\\\desk\\\\sweep.json\",\"session\":\"\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\03-B\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\03-B\\local\\strehl\\warpmaps \n", "stage_after": "failed", "positions": 121, "windows": [41000.0, 63487.0], "sweep_seconds": 33.1107516, "cpu_s": 1.359, "wall_s": 33.12, "lens_cut": null, "error": "The sweep found no busiest position", "seen_during_pass": {"alerts": [], "notices": [["[41000.0, 63487.0]", "\"Request accepted\""], ["[47000.0, 63487.0]", "\"Request accepted\""], ["[53000.0, 59000.0]", "\"Request accepted\""], ["[53000.0, 63487.0]", "\"Request accepted\""], ["null", "\"Request accepted\""]], "errors": []}, "cpu_ms_per_position": 11.23, "host_requests_by_op": {"focus": 125}, "memory": {"pids": 90, "peak_wset_mb": 28.8, "peak_private_mb": 56.5}}
+DONE
+sweep probe {"before": "idle_s=40,802 wow=0 cpu_load=1 time=21:37", "after": "idle_s=40,968 wow=0 cpu_load=2 time=21:40", "owner_back": false}
+start 0 on start idle_s=40,972 wow=0 cpu_load=4 time=21:40
+start 0 on exit 0 after: idle_s=41,008 wow=0 cpu_load=2 time=21:40 {"variant": "on", "launch_s": 0.33, "first_figure_s": 0.94, "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB", "state_reads_30s": 139, "longest_gaps_s": [0.24, 0.236, 0.231], "memory": {"pids": 5, "peak_wset_mb": 33.4, "peak_private_mb": 71.8}}
+start 1 off start idle_s=41,010 wow=0 cpu_load=0 time=21:40
+start 1 off exit 0 after: idle_s=41,046 wow=0 cpu_load=2 time=21:41 {"variant": "off", "launch_s": 0.29, "first_figure_s": 0.89, "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB", "state_reads_30s": 139, "longest_gaps_s": [0.239, 0.237, 0.233], "memory": {"pids": 5, "peak_wset_mb": 42.6, "peak_private_mb": 81.6}}
+start 2 off start idle_s=41,049 wow=0 cpu_load=1 time=21:41
+start 2 off exit 0 after: idle_s=41,084 wow=0 cpu_load=1 time=21:42 {"variant": "off", "launch_s": 0.27, "first_figure_s": 0.95, "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB", "state_reads_30s": 139, "longest_gaps_s": [0.239, 0.238, 0.233], "memory": {"pids": 5, "peak_wset_mb": 33.5, "peak_private_mb": 72.0}}
+start 3 on start idle_s=41,087 wow=0 cpu_load=1 time=21:42
+start 3 on exit 0 after: idle_s=41,123 wow=0 cpu_load=4 time=21:42 {"variant": "on", "launch_s": 0.28, "first_figure_s": 0.88, "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB", "state_reads_30s": 140, "longest_gaps_s": [0.243, 0.232, 0.23], "memory": {"pids": 5, "peak_wset_mb": 36.4, "peak_private_mb": 72.7}}
+start 4 on start idle_s=41,126 wow=0 cpu_load=3 time=21:42
+start 4 on exit 0 after: idle_s=41,161 wow=0 cpu_load=2 time=21:43 {"variant": "on", "launch_s": 0.27, "first_figure_s": 0.9, "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB", "state_reads_30s": 139, "longest_gaps_s": [0.245, 0.244, 0.238], "memory": {"pids": 5, "peak_wset_mb": 33.5, "peak_private_mb": 71.8}}
+start 5 off start idle_s=41,164 wow=0 cpu_load=4 time=21:43
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59324)
+Traceback (most recent call last):
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+----------------------------------------
+start 5 off exit 0 after: idle_s=41,200 wow=0 cpu_load=2 time=21:44 {"variant": "off", "launch_s": 0.27, "first_figure_s": 0.89, "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB", "state_reads_30s": 139, "longest_gaps_s": [0.24, 0.238, 0.231], "memory": {"pids": 5, "peak_wset_mb": 33.5, "peak_private_mb": 71.9}}
+DONE
+start probe {"before": "idle_s=40,969 wow=0 cpu_load=2 time=21:40", "after": "idle_s=41,201 wow=0 cpu_load=4 time=21:44", "owner_back": false}
+jog 0 B {"arm": "B", "queue": "on", "launch_s": 0.84, "calls_ok": 10, "host_moves": 10, "host_moves_ok": 4, "wall_s": 12.12, "cpu_s": 0.266, "state_reads": {"reads": 14, "longest_s": [1.172, 1.155, 1.141]}, "refused": ["{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}"], "command_error": null, "request_logs": {}, "desktop_memory": {"peak_wset_mb": 47.6, "peak_private_mb": 66.1}, "memory": {"pids": 72, "peak_wset_mb": 47.6, "peak_private_mb": 66.1}, "host_loa
+jog 1 N {"arm": "N", "queue": "on", "launch_s": 0.89, "calls_ok": 20, "host_moves": 20, "host_moves_ok": 3, "wall_s": 21.96, "cpu_s": 0.484, "state_reads": {"reads": 26, "longest_s": [1.219, 1.077, 1.073]}, "refused": [], "command_error": "State changed on another controller; review the current values and try again", "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4517}, "desktop_memory": {"peak_wset_mb": 52.1, "peak_private_mb": 65.7}, "memory": {"pids": 106, "peak_wset_mb": 52.1, "peak_private_mb": 65.7}, "host_load": {"before": "idle_s=41,228 wow=0 cpu_load=2 time=21:44", "after": "id
+jog 2 N {"arm": "N", "queue": "on", "launch_s": 0.86, "calls_ok": 20, "host_moves": 20, "host_moves_ok": 3, "wall_s": 21.67, "cpu_s": 0.438, "state_reads": {"reads": 25, "longest_s": [1.125, 1.071, 1.071]}, "refused": [], "command_error": "State changed on another controller; review the current values and try again", "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4517}, "desktop_memory": {"peak_wset_mb": 49.2, "peak_private_mb": 65.8}, "memory": {"pids": 104, "peak_wset_mb": 49.2, "peak_private_mb": 65.8}, "host_load": {"before": "idle_s=41,261 wow=0 cpu_load=2 time=21:45", "after": "id
+jog 3 B {"arm": "B", "queue": "on", "launch_s": 0.85, "calls_ok": 10, "host_moves": 10, "host_moves_ok": 4, "wall_s": 12.11, "cpu_s": 0.25, "state_reads": {"reads": 14, "longest_s": [1.16, 1.15, 1.122]}, "refused": ["{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}"], "command_error": "State changed on another controller; review the current values and try again", "request_logs": {}, "desktop_memory": {"peak_wset_mb": 46.5, "peak_private_mb": 65.2}, "memory":
+jog 4 B {"arm": "B", "queue": "on", "launch_s": 0.84, "calls_ok": 10, "host_moves": 10, "host_moves_ok": 4, "wall_s": 12.16, "cpu_s": 0.25, "state_reads": {"reads": 13, "longest_s": [1.249, 1.235, 1.17]}, "refused": ["{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}"], "command_error": null, "request_logs": {}, "desktop_memory": {"peak_wset_mb": 44.1, "peak_private_mb": 61.7}, "memory": {"pids": 72, "peak_wset_mb": 44.1, "peak_private_mb": 61.7}, "host_load"
+jog 5 N {"arm": "N", "queue": "on", "launch_s": 0.9, "calls_ok": 20, "host_moves": 20, "host_moves_ok": 3, "wall_s": 21.65, "cpu_s": 0.484, "state_reads": {"reads": 26, "longest_s": [1.126, 1.083, 1.058]}, "refused": [], "command_error": "State changed on another controller; review the current values and try again", "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4517}, "desktop_memory": {"peak_wset_mb": 44.3, "peak_private_mb": 65.1}, "memory": {"pids": 105, "peak_wset_mb": 48.5, "peak_private_mb": 65.1}, "host_load": {"before": "idle_s=41,341 wow=0 cpu_load=0 time=21:46", "after": "idl
+jog probe {"before": "idle_s=41,202 wow=0 cpu_load=0 time=21:44", "after": "idle_s=41,372 wow=0 cpu_load=2 time=21:46", "owner_back": false}
+stopq 0 B {"arm": "B", "launch_s": 0.86, "start": 0, "moves": [0, 1], "stop_to_left_capturing_s": 2.04, "stop_presses": 3, "phase_after": "stopped", "moves_after_stop": 1, "posts": [[1797572833.724, "focus", 409], [1797572834.274, "stop", 200]], "cpu_s": 0.078, "request_logs": {}, "desktop_memory": {"peak_wset_mb": 46.3, "peak_private_mb": 59.4}, "memory": {"pids": 20, "peak_wset_mb": 47.2, "peak_private_mb": 59.4}, "host_load": {"before": "idle_s=41,376 wow=0 cpu_load=0 time=21:47", "after": "idle_s=41,391 wow=0 cpu_load=3 time=21:47"}}
+stopq 1 N {"arm": "N", "launch_s": 0.84, "start": 0, "moves": [0, 0], "stop_to_left_capturing_s": 1.33, "stop_presses": 1, "phase_after": "stopped", "moves_after_stop": 1, "posts": [[1797572852.41, "focus", 409], [1797572852.47, "stop", 200]], "cpu_s": 0.031, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 606}, "desktop_memory": {"peak_wset_mb": 45.7, "peak_private_mb": 63.8}, "memory": {"pids": 16, "peak_wset_mb": 46.7, "peak_private_mb": 63.8}, "host_load": {"before": "idle_s=41,395 wow=0 cpu_load=3 time=21:47", "after": "idle_s=41,409 wow=0 cpu_load=2 time=21:47"}}
+stopq 2 N {"arm": "N", "launch_s": 0.86, "start": 0, "moves": [0, 0], "stop_to_left_capturing_s": 1.24, "stop_presses": 1, "phase_after": "stopped", "moves_after_stop": 1, "posts": [[1797572870.227, "focus", 409], [1797572870.234, "stop", 200]], "cpu_s": 0.016, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 606}, "desktop_memory": {"peak_wset_mb": 47.5, "peak_private_mb": 63.8}, "memory": {"pids": 16, "peak_wset_mb": 49.6, "peak_private_mb": 65.9}, "host_load": {"before": "idle_s=41,413 wow=0 cpu_load=3 time=21:47", "after": "idle_s=41,426 wow=0 cpu_load=3 time=21:47"}}
+stopq 3 B {"arm": "B", "launch_s": 0.84, "start": 0, "moves": [0, 1], "stop_to_left_capturing_s": 1.99, "stop_presses": 3, "phase_after": "stopped", "moves_after_stop": 1, "posts": [[1797572888.156, "focus", 409], [1797572888.831, "stop", 200]], "cpu_s": 0.0, "request_logs": {}, "desktop_memory": {"peak_wset_mb": 48.5, "peak_private_mb": 61.1}, "memory": {"pids": 20, "peak_wset_mb": 49.1, "peak_private_mb": 61.2}, "host_load": {"before": "idle_s=41,431 wow=0 cpu_load=5 time=21:47", "after": "idle_s=41,445 wow=0 cpu_load=0 time=21:48"}}
+stopq 4 B {"arm": "B", "launch_s": 1.01, "start": 0, "moves": [0, 1], "stop_to_left_capturing_s": 1.87, "stop_presses": 3, "phase_after": "stopped", "moves_after_stop": 1, "posts": [[1797572906.983, "focus", 409], [1797572907.508, "stop", 200]], "cpu_s": 0.031, "request_logs": {}, "desktop_memory": {"peak_wset_mb": 40.8, "peak_private_mb": 59.3}, "memory": {"pids": 20, "peak_wset_mb": 40.8, "peak_private_mb": 59.3}, "host_load": {"before": "idle_s=41,449 wow=0 cpu_load=3 time=21:48", "after": "idle_s=41,464 wow=0 cpu_load=2 time=21:48"}}
+stopq 5 N {"arm": "N", "launch_s": 0.84, "start": 0, "moves": [0, 0], "stop_to_left_capturing_s": 1.38, "stop_presses": 1, "phase_after": "stopped", "moves_after_stop": 1, "posts": [[1797572925.442, "focus", 409], [1797572925.453, "stop", 200]], "cpu_s": 0.016, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 606}, "desktop_memory": {"peak_wset_mb": 47.4, "peak_private_mb": 64.4}, "memory": {"pids": 16, "peak_wset_mb": 47.4, "peak_private_mb": 64.4}, "host_load": {"before": "idle_s=41,468 wow=0 cpu_load=5 time=21:48", "after": "idle_s=41,482 wow=0 cpu_load=0 time=21:48"}}
+stopq probe {"before": "idle_s=41,373 wow=0 cpu_load=1 time=21:46", "after": "idle_s=41,485 wow=0 cpu_load=3 time=21:48", "owner_back": false}
+calstart 0 B {"arm": "B", "launch_s": 0.85, "calibrate": [0, 1, 0.37], "held_s": 0.54, "first_move_s": 0.54, "moves_30s": 35, "cpu_s": 1.047, "pass_error": "The test pair: The survey's folder was not reported", "request_logs": {}, "desktop_memory": {"peak_wset_mb": 51.5, "peak_private_mb": 65.8}, "memory": {"pids": 11, "peak_wset_mb": 52.4, "peak_private_mb": 65.8}, "host_load": {"before": "idle_s=41,489 wow=0 cpu_load=2 time=21:48", "after": "idle_s=41,523 wow=0 cpu_load=4 time=21:49"}}
+calstart 1 N {"arm": "N", "launch_s": 0.88, "calibrate": [0, 1, 0.35], "held_s": 0.5, "first_move_s": 0.5, "moves_30s": 35, "cpu_s": 1.344, "pass_error": "The test pair: The survey's folder was not reported", "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4852}, "desktop_memory": {"peak_wset_mb": 52.9, "peak_private_mb": 66.4}, "memory": {"pids": 11, "peak_wset_mb": 52.9, "peak_private_mb": 66.4}, "host_load": {"before": "idle_s=41,527 wow=0 cpu_load=1 time=21:49", "after": "idle_s=41,561 wow=0 cpu_load=4 time=21:50"}}
+calstart 2 N {"arm": "N", "launch_s": 0.91, "calibrate": [0, 1, 0.39], "held_s": 0.54, "first_move_s": 0.54, "moves_30s": 35, "cpu_s": 0.906, "pass_error": "The test pair: The survey's folder was not reported", "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4852}, "desktop_memory": {"peak_wset_mb": 54.9, "peak_private_mb": 66.3}, "memory": {"pids": 11, "peak_wset_mb": 54.9, "peak_private_mb": 66.3}, "host_load": {"before": "idle_s=41,565 wow=0 cpu_load=2 time=21:50", "after": "idle_s=41,599 wow=0 cpu_load=2 time=21:50"}}
+calstart 3 B {"arm": "B", "launch_s": 0.83, "calibrate": [0, 1, 0.38], "held_s": 0.62, "first_move_s": 0.5, "moves_30s": 35, "cpu_s": 1.062, "pass_error": "The test pair: The survey's folder was not reported", "request_logs": {}, "desktop_memory": {"peak_wset_mb": 51.8, "peak_private_mb": 65.8}, "memory": {"pids": 11, "peak_wset_mb": 51.8, "peak_private_mb": 65.8}, "host_load": {"before": "idle_s=41,603 wow=0 cpu_load=1 time=21:50", "after": "idle_s=41,637 wow=0 cpu_load=0 time=21:51"}}
+calstart 4 B {"arm": "B", "launch_s": 0.84, "calibrate": [0, 1, 0.37], "held_s": 0.64, "first_move_s": 0.53, "moves_30s": 35, "cpu_s": 1.062, "pass_error": "The test pair: The survey's folder was not reported", "request_logs": {}, "desktop_memory": {"peak_wset_mb": 45.5, "peak_private_mb": 66.1}, "memory": {"pids": 11, "peak_wset_mb": 46.2, "peak_private_mb": 66.1}, "host_load": {"before": "idle_s=41,641 wow=0 cpu_load=1 time=21:51", "after": "idle_s=41,676 wow=0 cpu_load=3 time=21:52"}}
+calstart 5 N {"arm": "N", "launch_s": 0.92, "calibrate": [0, 1, 0.42], "held_s": 0.56, "first_move_s": 0.78, "moves_30s": 34, "cpu_s": 0.984, "pass_error": "The test pair: The survey's folder was not reported", "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4852}, "desktop_memory": {"peak_wset_mb": 54.3, "peak_private_mb": 67.0}, "memory": {"pids": 11, "peak_wset_mb": 54.3, "peak_private_mb": 67.0}, "host_load": {"before": "idle_s=41,680 wow=0 cpu_load=2 time=21:52", "after": "idle_s=41,714 wow=0 cpu_load=3 time=21:52"}}
+calstart probe {"before": "idle_s=41,486 wow=0 cpu_load=2 time=21:48", "after": "idle_s=41,717 wow=0 cpu_load=0 time=21:52", "owner_back": false}
+logthread 0 on {"arm": "N", "queue": "on", "launch_s": 0.84, "calls_ok": 20, "host_moves": 20, "host_moves_ok": 3, "wall_s": 21.75, "cpu_s": 0.484, "state_reads": {"reads": 26, "longest_s": [1.103, 1.069, 1.067]}, "refused": [], "command_error": "State changed on another controller; review the current values and try again", "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4517}, "desktop_memory": {"peak_wset_mb": 51.1, "peak_private_mb": 65.3}, "memory": {"pids": 105, "peak_wset_mb": 51.1, "peak_private_mb": 65.3}, "host_load": {"before": "idle_s=41,721 wow=0 cpu_load=2 time=21:52", "after": "id
+logthread 1 off {"arm": "N", "queue": "off", "launch_s": 0.88, "calls_ok": 10, "host_moves": 10, "host_moves_ok": 4, "wall_s": 12.3, "cpu_s": 0.172, "state_reads": {"reads": 16, "longest_s": [1.208, 1.136, 1.126]}, "refused": ["{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}"], "command_error": null, "request_logs": {}, "desktop_memory": {"peak_wset_mb": 44.8, "peak_private_mb": 62.4}, "memory": {"pids": 73, "peak_wset_mb": 48.3, "peak_private_mb": 62.4}, "host_loa
+logthread 2 off {"arm": "N", "queue": "off", "launch_s": 0.83, "calls_ok": 10, "host_moves": 10, "host_moves_ok": 4, "wall_s": 12.28, "cpu_s": 0.344, "state_reads": {"reads": 15, "longest_s": [1.237, 1.156, 1.153]}, "refused": ["{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}"], "command_error": null, "request_logs": {}, "desktop_memory": {"peak_wset_mb": 44.5, "peak_private_mb": 65.4}, "memory": {"pids": 72, "peak_wset_mb": 44.9, "peak_private_mb": 65.4}, "host_lo
+logthread 3 on {"arm": "N", "queue": "on", "launch_s": 0.88, "calls_ok": 20, "host_moves": 20, "host_moves_ok": 3, "wall_s": 21.63, "cpu_s": 0.438, "state_reads": {"reads": 25, "longest_s": [1.192, 1.073, 1.064]}, "refused": [], "command_error": "State changed on another controller; review the current values and try again", "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4517}, "desktop_memory": {"peak_wset_mb": 41.4, "peak_private_mb": 64.8}, "memory": {"pids": 104, "peak_wset_mb": 41.4, "peak_private_mb": 64.8}, "host_load": {"before": "idle_s=41,800 wow=0 cpu_load=1 time=21:54", "after": "id
+logthread 4 on {"arm": "N", "queue": "on", "launch_s": 0.86, "calls_ok": 20, "host_moves": 20, "host_moves_ok": 3, "wall_s": 21.77, "cpu_s": 0.531, "state_reads": {"reads": 26, "longest_s": [1.214, 1.059, 1.053]}, "refused": [], "command_error": "State changed on another controller; review the current values and try again", "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4517}, "desktop_memory": {"peak_wset_mb": 43.9, "peak_private_mb": 64.6}, "memory": {"pids": 105, "peak_wset_mb": 44.2, "peak_private_mb": 64.6}, "host_load": {"before": "idle_s=41,833 wow=0 cpu_load=5 time=21:54", "after": "id
+logthread 5 off {"arm": "N", "queue": "off", "launch_s": 0.84, "calls_ok": 10, "host_moves": 10, "host_moves_ok": 4, "wall_s": 11.99, "cpu_s": 0.125, "state_reads": {"reads": 14, "longest_s": [1.161, 1.151, 1.134]}, "refused": ["{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}", "{'data': {}, 'error': 'Wait for the previous control request'}"], "command_error": null, "request_logs": {}, "desktop_memory": {"peak_wset_mb": 43.5, "peak_private_mb": 61.6}, "memory": {"pids": 72, "peak_wset_mb": 43.5, "peak_private_mb": 61.6}, "host_lo
+logthread probe {"before": "idle_s=41,718 wow=0 cpu_load=2 time=21:52", "after": "idle_s=41,888 wow=0 cpu_load=1 time=21:55", "owner_back": false}
+DONE 2026-12-17 21:55:34
+exit 0

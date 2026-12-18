@@ -1,0 +1,265 @@
+{
+ "cell": "stopq",
+ "order": [
+  "B",
+  "N",
+  "N",
+  "B",
+  "B",
+  "N"
+ ],
+ "runs": {
+  "00-B": {
+   "arm": "B",
+   "launch_s": 0.86,
+   "start": 0,
+   "moves": [
+    0,
+    1
+   ],
+   "stop_to_left_capturing_s": 2.04,
+   "stop_presses": 3,
+   "phase_after": "stopped",
+   "moves_after_stop": 1,
+   "posts": [
+    [
+     1797572833.724,
+     "focus",
+     409
+    ],
+    [
+     1797572834.274,
+     "stop",
+     200
+    ]
+   ],
+   "cpu_s": 0.078,
+   "request_logs": {},
+   "desktop_memory": {
+    "peak_wset_mb": 46.3,
+    "peak_private_mb": 59.4
+   },
+   "memory": {
+    "pids": 20,
+    "peak_wset_mb": 47.2,
+    "peak_private_mb": 59.4
+   },
+   "host_load": {
+    "before": "idle_s=41,376 wow=0 cpu_load=0 time=21:47",
+    "after": "idle_s=41,391 wow=0 cpu_load=3 time=21:47"
+   }
+  },
+  "01-N": {
+   "arm": "N",
+   "launch_s": 0.84,
+   "start": 0,
+   "moves": [
+    0,
+    0
+   ],
+   "stop_to_left_capturing_s": 1.33,
+   "stop_presses": 1,
+   "phase_after": "stopped",
+   "moves_after_stop": 1,
+   "posts": [
+    [
+     1797572852.41,
+     "focus",
+     409
+    ],
+    [
+     1797572852.47,
+     "stop",
+     200
+    ]
+   ],
+   "cpu_s": 0.031,
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 606
+   },
+   "desktop_memory": {
+    "peak_wset_mb": 45.7,
+    "peak_private_mb": 63.8
+   },
+   "memory": {
+    "pids": 16,
+    "peak_wset_mb": 46.7,
+    "peak_private_mb": 63.8
+   },
+   "host_load": {
+    "before": "idle_s=41,395 wow=0 cpu_load=3 time=21:47",
+    "after": "idle_s=41,409 wow=0 cpu_load=2 time=21:47"
+   }
+  },
+  "02-N": {
+   "arm": "N",
+   "launch_s": 0.86,
+   "start": 0,
+   "moves": [
+    0,
+    0
+   ],
+   "stop_to_left_capturing_s": 1.24,
+   "stop_presses": 1,
+   "phase_after": "stopped",
+   "moves_after_stop": 1,
+   "posts": [
+    [
+     1797572870.227,
+     "focus",
+     409
+    ],
+    [
+     1797572870.234,
+     "stop",
+     200
+    ]
+   ],
+   "cpu_s": 0.016,
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 606
+   },
+   "desktop_memory": {
+    "peak_wset_mb": 47.5,
+    "peak_private_mb": 63.8
+   },
+   "memory": {
+    "pids": 16,
+    "peak_wset_mb": 49.6,
+    "peak_private_mb": 65.9
+   },
+   "host_load": {
+    "before": "idle_s=41,413 wow=0 cpu_load=3 time=21:47",
+    "after": "idle_s=41,426 wow=0 cpu_load=3 time=21:47"
+   }
+  },
+  "03-B": {
+   "arm": "B",
+   "launch_s": 0.84,
+   "start": 0,
+   "moves": [
+    0,
+    1
+   ],
+   "stop_to_left_capturing_s": 1.99,
+   "stop_presses": 3,
+   "phase_after": "stopped",
+   "moves_after_stop": 1,
+   "posts": [
+    [
+     1797572888.156,
+     "focus",
+     409
+    ],
+    [
+     1797572888.831,
+     "stop",
+     200
+    ]
+   ],
+   "cpu_s": 0.0,
+   "request_logs": {},
+   "desktop_memory": {
+    "peak_wset_mb": 48.5,
+    "peak_private_mb": 61.1
+   },
+   "memory": {
+    "pids": 20,
+    "peak_wset_mb": 49.1,
+    "peak_private_mb": 61.2
+   },
+   "host_load": {
+    "before": "idle_s=41,431 wow=0 cpu_load=5 time=21:47",
+    "after": "idle_s=41,445 wow=0 cpu_load=0 time=21:48"
+   }
+  },
+  "04-B": {
+   "arm": "B",
+   "launch_s": 1.01,
+   "start": 0,
+   "moves": [
+    0,
+    1
+   ],
+   "stop_to_left_capturing_s": 1.87,
+   "stop_presses": 3,
+   "phase_after": "stopped",
+   "moves_after_stop": 1,
+   "posts": [
+    [
+     1797572906.983,
+     "focus",
+     409
+    ],
+    [
+     1797572907.508,
+     "stop",
+     200
+    ]
+   ],
+   "cpu_s": 0.031,
+   "request_logs": {},
+   "desktop_memory": {
+    "peak_wset_mb": 40.8,
+    "peak_private_mb": 59.3
+   },
+   "memory": {
+    "pids": 20,
+    "peak_wset_mb": 40.8,
+    "peak_private_mb": 59.3
+   },
+   "host_load": {
+    "before": "idle_s=41,449 wow=0 cpu_load=3 time=21:48",
+    "after": "idle_s=41,464 wow=0 cpu_load=2 time=21:48"
+   }
+  },
+  "05-N": {
+   "arm": "N",
+   "launch_s": 0.84,
+   "start": 0,
+   "moves": [
+    0,
+    0
+   ],
+   "stop_to_left_capturing_s": 1.38,
+   "stop_presses": 1,
+   "phase_after": "stopped",
+   "moves_after_stop": 1,
+   "posts": [
+    [
+     1797572925.442,
+     "focus",
+     409
+    ],
+    [
+     1797572925.453,
+     "stop",
+     200
+    ]
+   ],
+   "cpu_s": 0.016,
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 606
+   },
+   "desktop_memory": {
+    "peak_wset_mb": 47.4,
+    "peak_private_mb": 64.4
+   },
+   "memory": {
+    "pids": 16,
+    "peak_wset_mb": 47.4,
+    "peak_private_mb": 64.4
+   },
+   "host_load": {
+    "before": "idle_s=41,468 wow=0 cpu_load=5 time=21:48",
+    "after": "idle_s=41,482 wow=0 cpu_load=0 time=21:48"
+   }
+  }
+ },
+ "complete": true,
+ "idle_probe": {
+  "before": "idle_s=41,373 wow=0 cpu_load=1 time=21:46",
+  "after": "idle_s=41,485 wow=0 cpu_load=3 time=21:48",
+  "owner_back": false
+ }
+}

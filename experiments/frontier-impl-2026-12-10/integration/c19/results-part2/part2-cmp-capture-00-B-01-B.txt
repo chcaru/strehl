@@ -1,0 +1,18 @@
+ok        scrub    latency          p95    18.75 ->    18.69 (limit 21.62)
+ok        scrub    latency          p99    19.45 ->    20.43 (limit 22.39)
+ok        scrub    frame_time       p95     3.11 ->     3.11 (limit 4.42)
+ok        scrub    frame_time       p99     4.04 ->     3.94 (limit 5.45)
+ok        scrub    interval         p95    18.11 ->    17.79 (limit 20.92)
+ok        scrub    interval         p99    19.04 ->    18.62 (limit 21.94)
+ok        zoom     latency          p95    16.41 ->    15.87 (limit 19.06)
+ok        zoom     latency          p99    16.50 ->    17.41 (limit 19.15)
+ok        zoom     frame_time       p95     1.75 ->     2.06 (limit 2.93)
+ok        zoom     frame_time       p99     2.39 ->     2.83 (limit 3.62)
+ok        pan      latency          p95    17.22 ->    17.81 (limit 19.95)
+ok        pan      latency          p99    17.40 ->    18.11 (limit 20.14)
+ok        pan      frame_time       p95     2.01 ->     1.85 (limit 3.21)
+ok        pan      frame_time       p99     2.36 ->     2.18 (limit 3.59)
+ok        pan      interval         p95    17.33 ->    17.31 (limit 20.06)
+ok        pan      interval         p99    17.50 ->    17.93 (limit 20.25)
+PASS: no p95/p99 regression beyond tolerance
+exit 0

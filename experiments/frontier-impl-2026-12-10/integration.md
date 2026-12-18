@@ -3494,3 +3494,93 @@ Step 1's 2015, plus the fix's 3 new tests (2018 at 945f2580b, measured), plus a3
 The smoothness timings. The native window. The flight view's Stop with requests waiting on a live desktop, and
 the workspace line in (d), as unit tests only. A host that refuses a stand. The phone page. The rig. Whether the
 jog observation above occurs on the rig.
+
+### Part 2 (rule 51), 2026-12-17, 21:26 to 22:07, under the root's quiet.flag
+
+B = candidate 18's second cut (`c18\package2`, `desktop-4cb376ae6fe46497`). N = candidate 19
+(`c19\package`, `desktop-ba170de2daa14c26`).
+
+- Scripts: `smooth19.py` (with `c18/smooth18.py` for candidate 18's cells), `extra19.py` and `table19.py`.
+- Raw outputs are kept in `C:\strehl-scratch\impl\integration\c19\part2\` (all cells), `part2b\` (develop
+  repeated), `part2c\` (`capround2`) and `part2d\` (owed). Logs are `part2*.log`; tables are in
+  [integration/c19/results-part2/](integration/c19/results-part2/).
+- Host load: every run's idle line, with cpu, is in the logs. It was 0 to 10 % before and after each run. The idle
+  probe before and after each cell is in its `summary.json`.
+- Orders: B B N N B N N B B N for the harness and ladder cells (seven compared pairs); B N N B for sweep; B N N B B N
+  for the new cells.
+- **The owner came to the PC at about 22:07** (idle_s 14). `capround2` lost its sixth run, and the follow-up cells
+  did not start (see "Incomplete").
+
+Figures are the median over each arm's runs, with the range in brackets. Times are in ms unless marked s, and
+memory is peak working set / peak private in MB (MEASURED).
+
+| Cell | B | N | Reading |
+| --- | --- | --- | --- |
+| **Capture** (flight fixture), frame time p50 / p95 / p99, scrub | 1.45 / 3.06 (3.02..3.11) / 3.61 (3.22..4.04) | 1.33 / 3.08 (2.96..3.11) / 3.95 (3.09..4.21) | all 7 pairs pass; ranges overlap |
+| capture, interval p50 / p95 / p99, scrub | 16.68 / 17.93 / 18.72 (18.62..19.04) | 16.69 / 18.02 / 18.63 (18.34..19.17) | equal |
+| capture, zoom frame time p99; pan frame time p99 | 2.54 (1.93..2.83); 2.56 (2.18..3.34) | 2.94 (2.76..3.43); 2.63 (2.40..3.85) | zoom p99 +0.4 ms, ranges overlap, the pairs' gate passes |
+| capture, memory | 874.7 / 1,279.5 | 878.6 / 1,280.2 | equal |
+| **Develop** (harlequin), run 1 | scrub latency p99 17.46 (17.38..18.17) | 20.18 (17.63..20.34) | 2 of 5 pairs fail (scrub latency p99 20.34 against 17.38; zoom frame time p99 5.37 in one run) |
+| develop, run 2 (repeat) | scrub latency p99 18.60 (17.55..21.27) | 18.04 (17.10..18.49) | **all 5 B-N pairs pass**; one A/A pair fails (B's own 21.27); run 1's excess was not repeated |
+| develop, frame time p95 scrub / zoom / pan (run 2) | 1.61 / 1.84 / 1.56 | 1.43 / 1.63 / 1.57 | equal or lower |
+| develop, memory, run 1 / run 2 | 1,804.2 / 2,391.0; 1,804.9 / 2,363.5 | 1,800.1 / 2,421.7; 1,805.5 / 2,391.8 | working set equal; private +31 and +28 MB, about B's own spread between the two runs (27.5 MB); one memory run per arm per session |
+| **Ladder** (Depth step, registry8), update p50 / p95 / p99 | 0.485 / 1.119 / 1.672 | 0.483 / 1.240 / 1.706 | p95 +0.12, ranges overlap (B 1.10..1.23, N 1.10..1.30) |
+| ladder, frame cost p50 / p95 / p99 | 1.002 / 2.049 (1.95..2.17) / 2.866 | 1.021 / 2.476 (1.89..2.62) / 3.052 | p95 median +0.43, N's range spans B's; see below |
+| ladder, interval p50 / p95 / p99 | 16.652 / 17.081 / 17.356 | 16.650 / 17.088 / 17.401 | equal; p99 under 17.5 in every run |
+| ladder, memory | 256.7 / 685.3 | 264.6 / 697.4 | +12 MB private |
+| **Sweep** (headless, stand-in wide subject), CPU per position, s per sweep | 11.4 ms (11.23..11.62); 32.9 s | 13.6 ms (13.30..13.95); 33.1 s | **+2.2 ms a position (+19 %)**, n = 2 each; the same 121 positions and 125 moves; wall time equal |
+| sweep, memory | 28.4 / 57.0 | 28.2 / 61.0 | +4 MB private |
+| **Start**, N with the three switches on and off: launch to the first DISK figure; state reads in 30 s | off 0.89 s (0.89..0.95); 139 | on 0.90 s (0.88..0.94); 139 to 140 | equal |
+| start, memory | off 33.5 / 72.0 | on 33.5 / 71.8 | equal |
+| **Calibration at launch** (calstart): hold held; first move; moves in 30 s | 0.62 s (0.54..0.64); 0.53 s; 35 | 0.54 s (0.50..0.56); 0.54 s (0.50..0.78); 35 | equal |
+| calstart, desktop CPU over 30 s; memory | 1.06 s; 51.5 / 65.8 | 0.98 s (0.91..1.34); 54.3 / 66.4 | equal |
+| **Stop while requests wait** (stopq): Stop to the host leaving capturing; presses | 1.99 s (1.87..2.04); 3 (B refuses while one is pending) | 1.33 s (1.24..1.38); 1 | N faster; the move in flight reaches the host on both, nothing after it |
+| stopq, memory | 46.3 / 59.4 | 47.4 / 63.8 | +4 MB private |
+| **Jog burst** (20 moves sent as keys, each held 1 s by the proxy, scratch receiver): moves that reached the host; accepted | 10; 4 (in all three runs) | 20; 3 (in all three runs) | see below |
+| jog, desktop CPU; wall; memory | 0.25 s; 12.1 s; 46.5 / 65.2 | 0.48 s; 21.7 s; 49.2 / 65.7 | CPU follows the requests sent (twice as many) |
+| **Log thread**, N, queue on against off (the jog burst): CPU; peak private; log file | off 0.17 s (0.13..0.34); 62.4; none | on 0.48 s (0.44..0.53); 64.8; 4.5 KB | on sends 20, off 10 |
+| **capround2** (scratch receiver running; the owner's six largest journals, 12.3 MB with the live run): longest state-read gap in the 30 s before the cap, and in the 10 s after it | 0.260 s; 0.270 s (n = 3) | 0.278 s; 0.255 s (n = 2, **incomplete**) | no gap after the cap longer than before, on either; N's words named the plane ("planes from 273 on ..."), so its read ran |
+| capround2, memory | 58.2 / 81.7 | 64.0 / 91.0 (84.0..97.9) | +9 MB private |
+
+**The jog burst** (the root asked for counts and words):
+- B sent 10 moves; the other 10 were refused at the desktop with "Wait for the previous control request". The
+  host accepted 4 of the 10 and refused 6 with "State changed on another controller".
+- N sent all 20; the host accepted 3 and refused 17 with the same words. The lens's own move changes the host's
+  revisions before the next waiting move goes.
+- So in this driver's burst slightly fewer moves reached the lens on N (3 against 4, the same in all six runs).
+  Nothing was lost silently on either build.
+- In the desktop itself the jog controls are greyed while a request waits (no-drop §10's table), so only a driver
+  can make such a burst. Nothing in the traces shows the owner's own controls producing it. Not checked on the rig.
+
+**Verdict against rule 51** (ARGUED from the figures above):
+- **No regression shown in what already ships.**
+  - Capture: all seven pairs pass.
+  - Develop: the repeat passes every B-N pair, and B fails its own A/A pair.
+  - The ladder's frame interval, and the start, are unchanged.
+  - Memory is within a few MB, except develop's peak private: +28 and +31 MB in single runs, about B's own
+    spread between sessions. That is not shown to be noise or real; a third memory run per arm would settle it.
+- **Switched off costs nothing:** the start cell is equal with the switches off and on.
+- **Switched on:**
+  - The sweep's CPU rises by 2.2 ms a position (+19 %), proportional to the requests (each is queued, sent and
+    logged); the sweep's wall time is unchanged.
+  - The ladder's frame-cost p95 median is 0.43 ms higher, inside N's own range but with B's range below it, while
+    the interval does not move.
+  - Neither was split into on against off because the follow-up was owed (below). The figures stand as measured,
+    not attributed.
+- The queue's own work: Stop is faster with requests waiting (1.33 against 1.99 s). A calibration at launch is
+  equal. The log is 4.5 KB for a burst.
+
+### Incomplete and owed (rules 54 and 55)
+
+- **capround2:** 5 of 6 runs (B 3, N 2). The sixth (N) was discarded when the owner came back at 22:07.
+- **Follow-ups not started**, from `extra19.py` (`part2d\`, each summary "run 0 not started: not quiet"):
+  - The sweep with N's switches on against off (to attribute the +2.2 ms a position).
+  - The ladder with N's switches on against off (to attribute the frame-cost p95).
+  - These were added after the main cells; the main cells are complete.
+- A third develop memory run per arm.
+- None of these was rerun; the run stopped at the owner's return as the root asked.
+
+### Not measured in part 2
+
+Paint during a live burst (the input script has no keys; the jog cell is headless). The native window. A cold
+disk for the journal read (the copies were warm). The rig.

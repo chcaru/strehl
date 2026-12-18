@@ -1,0 +1,16 @@
+{
+ "cell": "sweep",
+ "order": [
+  "on",
+  "off",
+  "off",
+  "on"
+ ],
+ "runs": {},
+ "complete": false,
+ "stopped": "run 0 not started: not quiet: idle_s=18 wow=0 cpu_load=2 time=22:07",
+ "idle_probe": {
+  "before": "idle_s=16 wow=0 cpu_load=1 time=22:07",
+  "after": "idle_s=19 wow=0 cpu_load=1 time=22:07"
+ }
+}

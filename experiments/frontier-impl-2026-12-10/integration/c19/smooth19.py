@@ -180,7 +180,7 @@ class Proxy:
 class Demo:
     """A demo host, a proxy, a scratch receiver and a headless test desktop, all under `base`."""
 
-    def __init__(self, base, exe, hold=None, switches_off=False, queue_off=False, registry=None):
+    def __init__(self, base, exe, hold=None, switches_off=False, queue_off=False, registry=None, serve=False):
         # registry: a dict for receiver.runs.json; then no receiver runs (its port refuses connections), as cell b.
         if os.path.exists(base):
             shutil.rmtree(base)
@@ -209,7 +209,7 @@ class Demo:
                 json.dump(registry, f)
         renv = dict(self.env)
         renv['LOCALAPPDATA'] = str(G.check('receiver LOCALAPPDATA', os.path.join(base, 'local')))
-        self.receiver_proc = None if registry is not None else subprocess.Popen([exe, '--capture-receiver', '--config', receiver, '--capture-settings',
+        self.receiver_proc = None if registry is not None and not serve else subprocess.Popen([exe, '--capture-receiver', '--config', receiver, '--capture-settings',
                                                self.settings], env=renv, stdin=subprocess.DEVNULL,
                                               stdout=open(os.path.join(base, 'reg', 'receiver.log'), 'ab'),
                                               stderr=subprocess.STDOUT)
@@ -495,6 +495,99 @@ def run_capround(arm, d):
     return res
 
 
+# capround2 (the root's go message): the owner's six largest journals in D:\StrehlCaptures (2.6, 2.2, 1.9, 1.8, 1.6
+# and 1.6 MB), their records copied read only into scratch with their times, so the cap read is the real one.
+OWNER_STACKS = [r'D:\StrehlCaptures\stack-1795860804269-14989', r'D:\StrehlCaptures\stack-1795947971615-23060',
+                r'D:\StrehlCaptures\stack-1796268703331-23913', r'D:\StrehlCaptures\stack-1796555766941-2293',
+                r'D:\StrehlCaptures\stack-1795713444768-14989', r'D:\StrehlCaptures\stack-1795300522964-6430']
+RECORDS = ('manifest.json', 'transfer-receipts.jsonl', 'events.jsonl', 'result.json')
+
+
+def owner_registry(dst):
+    """Scratch copies of OWNER_STACKS' records (no RAW), file and folder times kept; the registry naming them."""
+    os.makedirs(dst, exist_ok=True)
+    G.check('owner journal copies', dst)
+    reg = {}
+    for src in OWNER_STACKS:
+        to = os.path.join(dst, os.path.basename(src))
+        if not os.path.isdir(to):
+            os.makedirs(to)
+            for f in RECORDS:
+                if os.path.exists(os.path.join(src, f)):
+                    shutil.copy2(os.path.join(src, f), os.path.join(to, f))
+            st = os.stat(src)
+            os.utime(to, (st.st_atime, st.st_mtime))
+        reg[os.path.basename(src)] = {'folder': to, 'compress_raw': True}
+    return reg
+
+
+def run_capround2(arm, d, reg):
+    """As run_capround, with a scratch receiver running (so the receiver round is the real one, about 29 ms, not the
+    1 s connect limit) and the registry naming the live run and the owner's six largest journals (copies). The
+    registry file is written before the receiver starts and again with the live run; its keys are read back at the
+    cap, to show the receiver kept it."""
+    os.makedirs(d + '-fx', exist_ok=True)
+    hold = e2e.fixture_entry(BINS, 'Heating', os.path.join(d + '-fx', 'fixture'))
+    hold.update(settle_s=0, max_minutes=1, on_fail='continue')
+    reg = dict(reg)
+    dm = Demo(d, EXE[arm], hold=hold, registry=reg, serve=True)
+    res = {'arm': arm}
+    regfile = os.path.join(d, 'reg', 'receiver.runs.json')
+    try:
+        dm.h.command({'op': 'connect'})
+        dm.h.until('ready', lambda s: s['phase'] == 'ready' and not s['busy'] and s['connected'], 60)
+        dm.mark(1500)
+        res['launch_s'] = dm.launch()
+        time.sleep(2)
+        before = dm.h.state()['sequence_id']
+        res['start'] = dm.call({'operation': 'start_capture', 'guide_frames': False, 'subject': 'part 2'})[0]
+        dm.h.until('running', lambda s: s['sequence_id'] > before, 60)
+        run = None
+        end = time.time() + 30
+        while run is None and time.time() < end:
+            rs = [dp for dp, _, fs in os.walk(os.path.join(d, 'host', 'journals')) if 'events.jsonl' in fs]
+            run = sorted(rs)[-1] if rs else None
+            time.sleep(0.2)
+        reg['live'] = {'folder': run, 'compress_raw': True}
+        with open(regfile, 'w') as f:
+            json.dump(reg, f)
+        capped = None
+        end = time.time() + 120
+        while time.time() < end:
+            s = dm.h.state()
+            row = next((x for x in (s.get('holds') or {}).get('active') or [] if x.get('name') == 'Heating'), {})
+            if capped is None and row.get('ended') == 'cap':
+                capped = time.time()
+                try:
+                    res['registry_keys_at_cap'] = sorted(json.load(open(regfile, encoding='utf-8')))
+                except (OSError, ValueError) as e:
+                    res['registry_keys_at_cap'] = repr(e)
+            if capped and time.time() - capped > 10:
+                break
+            time.sleep(0.2)
+        res['capped'] = capped is not None
+        if capped:
+            with dm.proxy.lock:
+                t = list(dm.proxy.reads)
+            pre = sorted(b - a for a, b in zip(t, t[1:]) if capped - 30 <= a and b <= capped)
+            post = sorted(b - a for a, b in zip(t, t[1:]) if capped <= b <= capped + 10)
+            res.update(before_median_s=round(pre[len(pre) // 2], 3) if pre else None,
+                       before_p95_s=round(pre[int(len(pre) * 0.95)], 3) if pre else None,
+                       before_longest_s=round(max(pre), 3) if pre else None,
+                       after_median_s=round(post[len(post) // 2], 3) if post else None,
+                       after_longest_s=round(max(post), 3) if post else None,
+                       reads_before=len(pre), reads_after=len(post),
+                       journal_bytes={k: os.path.getsize(os.path.join(v['folder'], 'events.jsonl'))
+                                      for k, v in reg.items()
+                                      if v.get('folder') and os.path.exists(os.path.join(v['folder'], 'events.jsonl'))})
+            words = (dm.capture().get('plan_view') or {}).get('holds') or {}
+            res['held_words'] = words.get('held')
+    finally:
+        dm.close()
+    res['desktop_memory'] = dm.memory
+    return res
+
+
 def write(path, obj):
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(obj, f, indent=1)
@@ -507,6 +600,7 @@ def run_new_cell(cell, out):
         order = order[:2]  # a dry run of the scripts: two runs a cell, no figure kept
     summary = {'cell': cell, 'order': order, 'runs': {}, 'complete': False}
     os.makedirs(os.path.join(out, cell), exist_ok=True)
+    owner_reg = owner_registry(os.path.join(out, 'owner-journals')) if cell == 'capround2' else None
     for n, arm in enumerate(order):
         why = quiet_now()
         if why:
@@ -526,6 +620,8 @@ def run_new_cell(cell, out):
                 res = run_stopq(arm, d)
             elif cell == 'capround':
                 res = run_capround(arm, d)
+            elif cell == 'capround2':
+                res = run_capround2(arm, d, owner_reg)
             else:
                 res = run_calstart(arm, d)
         except Exception as e:  # noqa: BLE001
@@ -568,14 +664,43 @@ def main():
     print('start', time.strftime('%Y-%m-%d %H:%M:%S'), s18.idle()[0], 'cells', cells, flush=True)
     old = [c for c in cells if c in ('capture', 'develop', 'ladder', 'sweep', 'start')]
     new = [c for c in cells if c not in old]
-    for cell in old:
-        # smooth18's main runs one cell and writes <out>/summary.json (with `complete`); kept per cell.
-        sys.argv = ['smooth18.py', out, cell]
-        s18.main()
+    probes = {}
+    for cell in old + new:
+        # The root's rule for part 2: the idle probe before and after every cell, written with the cell; a cell
+        # that ends with idle_s under 60 or wow 1 is incomplete, and no further cell is started.
+        before = s18.idle()[0]
         os.makedirs(os.path.join(out, cell), exist_ok=True)
-        os.replace(os.path.join(out, 'summary.json'), os.path.join(out, cell, 'summary.json'))
-    for cell in new:
-        run_new_cell(cell, out)
+        if cell in old:
+            # smooth18's main runs one cell and writes <out>/summary.json (with `complete`); kept per cell.
+            sys.argv = ['smooth18.py', out, cell]
+            s18.main()
+            os.replace(os.path.join(out, 'summary.json'), os.path.join(out, cell, 'summary.json'))
+        else:
+            run_new_cell(cell, out)
+        after = s18.idle()[0]
+        m = re.search(r'idle_s=([\d,]+) wow=(\d+)', after)
+        owner_back = not m or int(m.group(1).replace(',', '')) < 60 or m.group(2) != '0'
+        probes[cell] = dict(before=before, after=after, owner_back=owner_back)
+        path = os.path.join(out, cell, 'summary.json')
+        try:
+            summary = json.load(open(path, encoding='utf-8'))
+        except (OSError, ValueError):
+            summary = {}
+        summary['idle_probe'] = probes[cell]
+        if owner_back:
+            summary['incomplete'] = f'the owner came to the PC during the cell: {after}'
+            for v in summary.values():
+                if isinstance(v, dict) and 'complete' in v:
+                    v['complete'] = False
+            summary['complete'] = False
+        write(path, summary)
+        write(os.path.join(out, 'probes.json'), probes)
+        print(cell, 'probe', json.dumps(probes[cell]), flush=True)
+        if owner_back:
+            owed = (old + new)[(old + new).index(cell):]
+            write(os.path.join(out, 'stopped.json'), dict(reason=after, owed=owed))
+            print('STOPPED, owed:', owed, flush=True)
+            return 1
     print('DONE', time.strftime('%Y-%m-%d %H:%M:%S'), flush=True)
     return 0
 
