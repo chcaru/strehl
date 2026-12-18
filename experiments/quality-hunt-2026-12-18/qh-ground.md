@@ -144,7 +144,8 @@ crop to coverage off. Four-shot captures always get `STREHL_PIXEL_SHIFT=remosaic
 | --- | --- | --- | --- | --- |
 | Axial CA: red/blue read from their own focus | a7cr-full-potential; cd STREHL_AXIAL_CA | built, off by default | opt-in until measured on more than one subject | second subject |
 | CA by component (shares, own-band scales) | 4S item 8; cd STREHL_CA_COMPONENTS | built, off by default | one subject, one light | second subject |
-| Chroma filter on colour differences | 4S item 3; cd STREHL_CHROMA_FILTER | default on (`smooth`, 1 px) | note says "wants CA_COMPONENTS first" (stale?) | n/a |
+| Colour differences smoothed at 1 px | cd STREHL_CHROMA_FILTER | default on (`smooth`) | a7cr-status: "colour detail measured and then blurred" by it | n/a |
+| Wiener filter of colour differences (`measured`) | 4S item 3; cd STREHL_CHROMA_FILTER | built, off by default | red error 82 % -> 12 % of signal (MEASURED); needs CA components; streaks unexplained | streaks explained; second subject |
 
 ### Defects, dust and specks
 
@@ -161,3 +162,62 @@ crop to coverage off. Four-shot captures always get `STREHL_PIXEL_SHIFT=remosaic
 | Lanczos clamp | cd STREHL_LANCZOS_CLAMP | default on | since 2026-12-09; Mitchell default never clamps | n/a |
 | SDR+HDR gain map in one AVIF | FR D6; cd STREHL_GAIN_MAP | default on (offered; per preset) | export format choice, no pixel change | n/a |
 | Exif in one extent (ffmpeg could not open) | FI avif-exif; cd STREHL_AVIF_EXIF | default on | container fix | n/a |
+
+## 4. Refuted or refused: do not re-propose without new evidence
+
+Pre-2026-11-28 entries come from the docs inventory, `experiments/improvement-opportunities-2026-11-28/reviews/docs-inventory.md`
+("DI"), List 3; its own source aliases (QI, QR2, FP, IQ, SR01...) are defined in its "Conventions".
+
+Merge, fusion, restoration:
+- Frame registration refinement v1 (`STREHL_REFINE_FRAMES`): green fine detail 0.814 -> 0.783 (QI:191-253).
+- Fusion gated on agreement with the election removes the gain; calibrated fusion with bands per site plane
+  stuck at 0.92 detail (DI List 3).
+- Joint three-channel filter to borrow detail 1.00-1.07x; locally adaptive restoration 1-2 %; wider or
+  signed weights across focus: ceiling 7.6 best frames (QR2).
+- Gather kernel in the restoration model: SNR unchanged (QI:255-279). Sharper resampler (Lanczos 3):
+  detail and noise both x1.11. `hard-max` selection: detail x1.13, noise x1.85 (FP:613-615).
+- Member-residual compensation at N_eff 12 is neutral on still groups; its 1.43x came from rescuing
+  demoted groups (FP:885-904).
+- Axial colour v1: fine detail -5 to -7 % (FP:295-318). Chroma smoothing at 2 px smears colour edges.
+  Linear restoration on a specular subject: -259 DN beside a glint (FP:68).
+- Pixel shift as resolution at this aperture: indistinguishable from four averaged exposures on a still
+  group (AI14:147-152). Its measured gain is SNR (1.8x green fine-detail SNR, a7cr-status).
+- Defect map for four-shot stacks: no photosite more than 5 % off. A stiffer rig for member scatter:
+  already at the static floor 0.05-0.08 px (QR2:484-501).
+- Cutoff-fit repairs (noise-spectrum subtraction, dropping near-pinned tiles, sub-ceiling tiles); fixed
+  0.70 px target (amplitude 0.83/0.66) (DI List 3).
+- Finer focus step for detail: the stack already keeps 1.13-1.59 of its sharpest plane's signal power
+  (SHD:511-519).
+- Clip mask in the election (M54); outlier mask (fires on 29.55 % of a still subject); soft gate (cuts a
+  textured patch 30.5 %); fitted shrinkage correction transferred across scenes (0 of 18 pairs, worst
+  83.4x worse); `GAIN_ONLY` PRNU; deconvolution (M115 R_SNR 1.0014, CI 0.965-1.038); crop-early;
+  blur-equalised edges (DI List 3).
+- Occlusion ordering rules without an opacity estimate (four attempts); per-channel focus offset on Bayer
+  input (red fringing 2.965 % -> 10.341 %); RGB fusion on Bayer input (chroma 1.48-1.57x) (IQ).
+- Breathing super-resolution: 19-28 % MSE in synthetic rows, nothing visible; rejection rested on 1-D
+  diversity, so pixel shift changes the premise (SR01; DI J1).
+- Temporal energy guidance: erases weak single-frame detail; the 5.40-12.43 % variance drop mostly
+  appeared with the placebo too (docs/temporal-energy.md; independently verified).
+- Directional (Hamilton-Adams) demosaic: reverted; HF power 1.50x in flattest tiles (cd STREHL_DEMOSAIC).
+- Averaging coarsest pyramid bands; band-0 significance test (cd, both measured, both left off).
+- Guide tone N4 (f/22 guide frames as coarse truth): no glow removed; f/22 reference glowier than the
+  stack; haze around small bright features (experiments/n4-guide-tone-2026-11-29, "(c) do not wire").
+- Unscreened stored cutoff for short stacks: a planted 0.55 taken silently (cd STREHL_RESTORE_SHORT_STAND_IN).
+- Tone pin `step` arm: limit fitted on one stack; planted 3 % sheen moved white +3.06 stops (cd STREHL_TONE_PIN).
+- Restoration clip `fused`: blend transfer 0.93 -> 0.79 (cd STREHL_RESTORE_CLIP).
+- 8-bit dither: not a candidate on current evidence (cd STREHL_DITHER, fix-finish-2026-12-09).
+- Rebuilt highlight groups placed by fields: no difference, 15 s cost (cd STREHL_HIGHLIGHT_REBUILD_FIELDS).
+- Body lift as a default (Q47): refused by the owner; greys and bands the ground (FR section 10).
+
+Capture (DI List 3, all before 2026-11-28):
+- Settle time: no effect from 100 ms to 2 s. ISO in place of exposure: SNR 12.1 vs 11.0 (worse).
+  Finer steps for noise: -21 to +19 %, no direction. Every fourth plane: detail 0.943-0.967.
+- 1 s exposure at closest focus keeps 0.65-0.82 of fine signal; a shorter exposure is not the cure for a
+  moved group (CT:69-79; GRND:321-327).
+- Highlight groups only where the glints are (pins at every one of 76 positions); energy-against-noise
+  and band-ratio focus measures; the half-height sweep rule (GRND).
+- Subject-weighted plane check and `focus-step --subject` on dark backdrops: no change (S4R).
+- Sony AF metadata as a focus prior: no improvement (docs/sony-focus-metadata.md:62-64).
+- Raw per-pixel sharpest-frame depth: speckle 34.4 % vs 0.868 % (DS2).
+
+Export: higher AVIF effort 172.5 s vs 39.0 s for 2.6 % (g-develop.md:120-124).
