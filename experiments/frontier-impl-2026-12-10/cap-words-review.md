@@ -175,3 +175,82 @@ says); a release build's cost of R4; a stand and a kept hold together; the lane'
 deleted, its `target` first. Every process this review started was stopped by its script (the desktops
 by `shutdown` over the control interface, the host by its handle); afterwards no process had that
 folder in its command line (`Get-CimInstance Win32_Process`).
+
+## Second look: the lane's answer at adc63c821
+
+Read: `impl/cap-words` at **adc63c821** (code fc94203e2, the record 2a0283303, the file hold's wording
+adc63c821), merged into this branch as 3d3a59077 and 3e72c3326. Diff read: `git diff 866e42c13
+adc63c821 -- crates`. Tests of my own, not the lane's, as a patch:
+[cap-words-review/second-look-tests.patch](cap-words-review/second-look-tests.patch); their output in
+`second-look-cap-tests.txt`. Builds: debug, `CARGO_BUILD_JOBS=4`, line-tables debug info, NASM on
+`PATH`, "Compiling strehl-ui" seen each time.
+
+**Verdict: fit to integrate at adc63c821.** R1 to R5 are fixed against inputs of my own. Three small
+points remain, none blocking: S1 and S2 are wording, S3 a reader case the receiver does not produce.
+
+| Finding | At adc63c821 | Evidence |
+| --- | --- | --- |
+| R1 | Fixed. B5's kept hold with 200 planes (a fresh hold lasts it) is told "release it now ..."; with 260 planes (a fresh hold is capped too) it is not, and is told to split the stack or raise the limit | `review2_release_now_only_when_a_fresh_hold_lasts_the_plan` passes; my first-look R1 test passes |
+| R2 | Fixed, and true. File hold: "split the stack, or raise this hold's limit (max_minutes, now 90, in the holds file on the camera host)". A hold made in the desktop: `raise its "At most, min" (now 90) in the rig settings`. `max_minutes` is in the host's entry, also for a hold run `on: desktop` (the desktop's holds file has programs and `timeout_s` only); the form with "At most, min" is drawn by `rig_rows` | `review2_the_remedy_names_where_the_limit_is_set` passes; VERIFIED by reading |
+| R3 | Fixed. Kept: "will be released at 13:55, about plane 52 of 70"; fresh: "at about ..., about plane ..." | `review2_about_goes_on_what_is_estimated` passes |
+| R4 | Fixed (below) | MEASURED |
+| R5 | Fixed: "its 1 minute counts" (seen live too) | my first-look test passes |
+
+**R4, my own measure** (`cap-words-review/live-cap.py`, debug binaries of 3e72c3326 = adc63c821 plus
+nothing in the code, the owner's largest journal copied, 2,716,388 bytes, grown every 0.5 s as the
+in-progress run while the capped row stands; CPU 0 to 2 % before and after, no other build running;
+indicative only):
+
+| Run | Words on: reads in 40 s, median, longest gap | `STREHL_CAP_WORDS=off` |
+| --- | --- | --- |
+| first look, 866e42c13 (under load) | 82, 463 ms, 924 ms | 112, 360 ms, 387 ms |
+| second look, run 1 | 100, 377 ms, 600 ms | 112, 357 ms, 389 ms |
+| second look, run 2 | 111, 362 ms, 398 ms | 101, 373 ms, 544 ms |
+
+On and off now overlap; the single long gaps fall on either side. The reader under a changing file, my
+own test `review2_the_offset_reader_survives_partial_lines_truncation_and_replacement`: a half-written
+mark line is not read until its newline arrives, then once; read again unchanged, once; the journal
+replaced by a longer copy of itself (what the receiver does: `receiver.rs` lets `events.jsonl` be
+replaced by the controller's append-only copy), once; shrunk and rewritten, read from its start, the
+new mark only. All pass.
+
+**S3 (low, reproduced, not reachable through the receiver as far as I can see).** The journal replaced
+by *different* content at least as long as the offset already read: the reader cannot tell, keeps the
+old mark and adds the new one (got `[7, 61]`, wanted `[61]`); `cap_plane` takes the lowest, so the words
+would name the stale plane. That one assertion fails (exit 101). The receiver replaces a run's journal
+only with that run's own longer copy (ARGUED from `receiver.rs`), so this needs a run folder reused for
+another run. Fix if wanted: keep the file's first line (or its creation time) with the offset and start
+again when it changes.
+
+**S1 (wording, ARGUED from session-hold.md section 8.2, point 3).** A kept hold that a fresh hold would
+not save is told "..., and held afresh it would reach its limit too; split the stack, or raise this
+hold's limit (...)". Raising the limit does not move the kept hold's cap (a cap change does not release
+it; its cap was fixed when it went on). The owner must also release it so Start holds it afresh. The
+plan view then shows the release-now line, so it corrects itself in two steps. Plainer in one: "...
+raise this hold's limit (...), then release it now and Start holds it afresh".
+
+**S2 (wording).** The cap's words lower-case the hold's name: "planes from 54 on were shot with the fan
+free", "with the hvac free" (`review2_the_words_at_the_cap_for_other_names`, printed). Keep the name as
+written ("with Fan free", or "without Fan held").
+
+**Live, the cap on the demo host (MEASURED, `second-look-live-2.json`).** The plan view before Start:
+"Heating will be released at about 17:43, about plane 34 of 1500: its 1 minute counts from when it goes
+on; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera
+host)". The row read `ended: cap` 61.1 s after Start; the words "Heating released by its 1-minute cap at
+17:43" came 0.52 s after, and "...: planes from 254 on were shot with the heating free" 2.4 s after,
+the journal's mark being 254. (The first second-look run, `second-look-live-1.json`, shows no plane
+time only because my script still looked for the first look's words "from plane"; corrected.)
+
+**Off is still main.** With `STREHL_CAP_WORDS=off` the code paths are the first look's
+(`cap_mark_folders` empty, the host's lines, `held_line`; VERIFIED by reading); live, the off desktop
+said "Heating released". `cargo test --locked -p strehl-ui`: on 1985 passed, off 1985 passed, each with
+my S3 assertion the one failure (exit 101 each, nothing else failed). `cargo clippy --locked -p
+strehl-ui --all-targets --no-deps -- -D warnings` exit 0 ("Compiling strehl-ui"). The lane's pixel
+comparison was not repeated.
+
+**Nothing new on disk.** The answer diff writes files only in `capture-hold-cap-tests.rs` (VERIFIED by
+search of the added lines).
+
+**Not checked:** the rig; a real receiver's delay; a release build; the phone page.
+
+Scratch `C:\strehl-scratch\impl\review-cap-words2\` is deleted; no process of it was left.

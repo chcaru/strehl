@@ -1,0 +1,17 @@
+test capture_workspace::holds::cap::tests::review_time_read_cap_marks ... ignored, review timing; needs REVIEW_JOURNALS
+test capture_workspace::holds::cap::tests::review_a_one_minute_cap_reads_in_good_english ... ok
+review2 replaced by other content: [7, 61]
+thread 'capture_workspace::holds::cap::tests::review2_the_offset_reader_survives_partial_lines_truncation_and_replacement' (5900) panicked at crates\strehl-ui\src\capture-hold-cap-tests.rs:660:5:
+test capture_workspace::holds::cap::tests::review2_the_offset_reader_survives_partial_lines_truncation_and_replacement ... FAILED
+review2 at the cap: Fan released by its 90-minute cap at 17:30: planes from 54 on were shot with the fan free
+review2 at the cap: HVAC released by its 90-minute cap at 17:30: planes from 54 on were shot with the hvac free
+test capture_workspace::holds::cap::tests::review2_the_words_at_the_cap_for_other_names ... ok
+review2 file: Heating will be released at about 19:00, about plane 247 of 300: its 90 minutes count from when it goes on, its 900 s settle included; split the stack, or raise this hold's limit (max_minutes, now 90, in the holds file on the camera host)
+review2 ui: Heating will be released at about 19:00, about plane 247 of 300: its 90 minutes count from when it goes on, its 900 s settle included; split the stack, or raise its "At most, min" (now 90) in the rig settings
+test capture_workspace::holds::cap::tests::review2_the_remedy_names_where_the_limit_is_set ... ok
+test capture_workspace::holds::cap::tests::review2_about_goes_on_what_is_estimated ... ok
+test capture_workspace::holds::cap::tests::review_a_kept_hold_is_not_told_release_now_when_a_fresh_hold_would_be_capped_too ... ok
+test capture_workspace::holds::cap::tests::review2_release_now_only_when_a_fresh_hold_lasts_the_plan ... ok
+    capture_workspace::holds::cap::tests::review2_the_offset_reader_survives_partial_lines_truncation_and_replacement
+test result: FAILED. 21 passed; 1 failed; 1 ignored; 0 measured; 2027 filtered out; finished in 0.20s
+exit 101
