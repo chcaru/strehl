@@ -1,0 +1,40 @@
+{
+ "name": "stopq-on-1",
+ "scenario": "stopq",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "a_connected": true,
+ "calibrate": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "queued_before_stop": null,
+ "stop": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 3
+   }
+  }
+ ],
+ "moves_after_resume": [],
+ "a_log": [
+  "19:55:50.126 capture request this desktop runs its holds as desktop a0ca42ff",
+  "19:55:50.491 capture request sent hold_stand {\"names\":[]} (e5130e36)",
+  "19:55:50.522 capture request queued focus {\"target\":57499} (77730fd1) behind 1 waiting and one sent",
+  "19:55:52.877 capture request not sent focus {\"target\":57499}: the calibration ended",
+  "19:55:53.972 capture request accepted hold_stand {\"names\":[]} (e5130e36)",
+  "19:55:53.973 capture request hold request 1 from the host: hold Heating (to desktop a0ca42ff)",
+  "19:55:54.246 capture request hold answer posted: hold_result {\"desktop\":\"a0ca42ff8f415d6717c178897835b07023c2e31874a54b71\",\"outcome\":\"held\",\"request\":1}"
+ ]
+}

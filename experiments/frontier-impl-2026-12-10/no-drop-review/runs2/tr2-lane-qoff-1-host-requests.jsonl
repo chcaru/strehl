@@ -1,0 +1,217 @@
+{"t": 1797566189.418, "op": "state"}
+{"t": 1797566189.723, "op": "state"}
+{"t": 1797566189.981, "op": "state"}
+{"t": 1797566190.241, "op": "state"}
+{"t": 1797566190.513, "op": "state"}
+{"t": 1797566190.783, "op": "state"}
+{"t": 1797566191.043, "op": "state"}
+{"t": 1797566191.313, "op": "state"}
+{"t": 1797566191.581, "op": "state"}
+{"t": 1797566191.763, "op": "focus", "command": {"op": "focus", "target": 57359}}
+{"t": 1797566191.764, "op": "state"}
+{"t": 1797566191.823, "op": "focus", "command": {"op": "focus", "target": 57487}}
+{"t": 1797566191.824, "op": "state"}
+{"t": 1797566192.034, "op": "state"}
+{"t": 1797566192.101, "op": "focus", "command": {"op": "focus", "target": 57674}}
+{"t": 1797566192.101, "op": "state"}
+{"t": 1797566192.367, "op": "state"}
+{"t": 1797566192.438, "op": "focus", "command": {"op": "focus", "target": 57862}}
+{"t": 1797566192.438, "op": "state"}
+{"t": 1797566192.649, "op": "state"}
+{"t": 1797566192.715, "op": "focus", "command": {"op": "focus", "target": 58049}}
+{"t": 1797566192.717, "op": "state"}
+{"t": 1797566192.991, "op": "state"}
+{"t": 1797566193.052, "op": "focus", "command": {"op": "focus", "target": 58237}}
+{"t": 1797566193.052, "op": "state"}
+{"t": 1797566193.257, "op": "state"}
+{"t": 1797566193.336, "op": "focus", "command": {"op": "focus", "target": 58424}}
+{"t": 1797566193.336, "op": "state"}
+{"t": 1797566193.602, "op": "state"}
+{"t": 1797566193.674, "op": "focus", "command": {"op": "focus", "target": 58612}}
+{"t": 1797566193.674, "op": "state"}
+{"t": 1797566193.88, "op": "state"}
+{"t": 1797566193.95, "op": "focus", "command": {"op": "focus", "target": 58799}}
+{"t": 1797566193.952, "op": "state"}
+{"t": 1797566194.155, "op": "state"}
+{"t": 1797566194.226, "op": "focus", "command": {"op": "focus", "target": 58987}}
+{"t": 1797566194.228, "op": "state"}
+{"t": 1797566194.502, "op": "state"}
+{"t": 1797566194.596, "op": "focus", "command": {"op": "focus", "target": 59174}}
+{"t": 1797566194.596, "op": "state"}
+{"t": 1797566194.865, "op": "state"}
+{"t": 1797566194.935, "op": "focus", "command": {"op": "focus", "target": 59362}}
+{"t": 1797566194.937, "op": "state"}
+{"t": 1797566195.141, "op": "state"}
+{"t": 1797566195.212, "op": "focus", "command": {"op": "focus", "target": 59549}}
+{"t": 1797566195.212, "op": "state"}
+{"t": 1797566195.491, "op": "state"}
+{"t": 1797566195.555, "op": "focus", "command": {"op": "focus", "target": 59737}}
+{"t": 1797566195.556, "op": "state"}
+{"t": 1797566195.759, "op": "state"}
+{"t": 1797566195.831, "op": "focus", "command": {"op": "focus", "target": 59924}}
+{"t": 1797566195.831, "op": "state"}
+{"t": 1797566196.036, "op": "state"}
+{"t": 1797566196.109, "op": "focus", "command": {"op": "focus", "target": 60112}}
+{"t": 1797566196.109, "op": "state"}
+{"t": 1797566196.387, "op": "state"}
+{"t": 1797566196.481, "op": "focus", "command": {"op": "focus", "target": 60299}}
+{"t": 1797566196.483, "op": "state"}
+{"t": 1797566196.764, "op": "state"}
+{"t": 1797566196.85, "op": "focus", "command": {"op": "focus", "target": 60487}}
+{"t": 1797566196.851, "op": "state"}
+{"t": 1797566197.128, "op": "state"}
+{"t": 1797566197.19, "op": "focus", "command": {"op": "focus", "target": 60674}}
+{"t": 1797566197.19, "op": "state"}
+{"t": 1797566197.42, "op": "state"}
+{"t": 1797566197.499, "op": "focus", "command": {"op": "focus", "target": 60862}}
+{"t": 1797566197.501, "op": "state"}
+{"t": 1797566197.787, "op": "state"}
+{"t": 1797566197.868, "op": "focus", "command": {"op": "focus", "target": 61049}}
+{"t": 1797566197.87, "op": "state"}
+{"t": 1797566198.161, "op": "state"}
+{"t": 1797566198.24, "op": "focus", "command": {"op": "focus", "target": 61237}}
+{"t": 1797566198.242, "op": "state"}
+{"t": 1797566198.526, "op": "state"}
+{"t": 1797566198.613, "op": "focus", "command": {"op": "focus", "target": 61424}}
+{"t": 1797566198.614, "op": "state"}
+{"t": 1797566198.892, "op": "state"}
+{"t": 1797566198.982, "op": "focus", "command": {"op": "focus", "target": 61612}}
+{"t": 1797566198.983, "op": "state"}
+{"t": 1797566199.259, "op": "state"}
+{"t": 1797566199.322, "op": "focus", "command": {"op": "focus", "target": 61799}}
+{"t": 1797566199.324, "op": "state"}
+{"t": 1797566199.534, "op": "state"}
+{"t": 1797566199.631, "op": "focus", "command": {"op": "focus", "target": 61987}}
+{"t": 1797566199.633, "op": "state"}
+{"t": 1797566199.901, "op": "state"}
+{"t": 1797566199.97, "op": "focus", "command": {"op": "focus", "target": 62174}}
+{"t": 1797566199.97, "op": "state"}
+{"t": 1797566200.245, "op": "state"}
+{"t": 1797566200.339, "op": "focus", "command": {"op": "focus", "target": 62362}}
+{"t": 1797566200.339, "op": "state"}
+{"t": 1797566200.61, "op": "state"}
+{"t": 1797566200.678, "op": "focus", "command": {"op": "focus", "target": 62549}}
+{"t": 1797566200.678, "op": "state"}
+{"t": 1797566200.895, "op": "state"}
+{"t": 1797566200.958, "op": "focus", "command": {"op": "focus", "target": 62737}}
+{"t": 1797566200.958, "op": "state"}
+{"t": 1797566201.23, "op": "state"}
+{"t": 1797566201.295, "op": "focus", "command": {"op": "focus", "target": 62924}}
+{"t": 1797566201.295, "op": "state"}
+{"t": 1797566201.506, "op": "state"}
+{"t": 1797566201.573, "op": "focus", "command": {"op": "focus", "target": 63112}}
+{"t": 1797566201.573, "op": "state"}
+{"t": 1797566201.789, "op": "state"}
+{"t": 1797566201.85, "op": "focus", "command": {"op": "focus", "target": 63299}}
+{"t": 1797566201.85, "op": "state"}
+{"t": 1797566202.129, "op": "state"}
+{"t": 1797566202.219, "op": "focus", "command": {"op": "focus", "target": 63487}}
+{"t": 1797566202.22, "op": "state"}
+{"t": 1797566202.488, "op": "state"}
+{"t": 1797566202.682, "op": "focus", "command": {"op": "focus", "target": 51359}}
+{"t": 1797566202.682, "op": "state"}
+{"t": 1797566202.748, "op": "focus", "command": {"op": "focus", "target": 51487}}
+{"t": 1797566202.748, "op": "state"}
+{"t": 1797566203.008, "op": "state"}
+{"t": 1797566203.082, "op": "focus", "command": {"op": "focus", "target": 51675}}
+{"t": 1797566203.082, "op": "state"}
+{"t": 1797566203.362, "op": "state"}
+{"t": 1797566203.421, "op": "focus", "command": {"op": "focus", "target": 51862}}
+{"t": 1797566203.421, "op": "state"}
+{"t": 1797566203.632, "op": "state"}
+{"t": 1797566203.697, "op": "focus", "command": {"op": "focus", "target": 52050}}
+{"t": 1797566203.697, "op": "state"}
+{"t": 1797566203.902, "op": "state"}
+{"t": 1797566203.975, "op": "focus", "command": {"op": "focus", "target": 52237}}
+{"t": 1797566203.975, "op": "state"}
+{"t": 1797566204.248, "op": "state"}
+{"t": 1797566204.313, "op": "focus", "command": {"op": "focus", "target": 52425}}
+{"t": 1797566204.313, "op": "state"}
+{"t": 1797566204.516, "op": "state"}
+{"t": 1797566204.589, "op": "focus", "command": {"op": "focus", "target": 52612}}
+{"t": 1797566204.589, "op": "state"}
+{"t": 1797566204.879, "op": "state"}
+{"t": 1797566204.96, "op": "focus", "command": {"op": "focus", "target": 52800}}
+{"t": 1797566204.961, "op": "state"}
+{"t": 1797566205.23, "op": "state"}
+{"t": 1797566205.299, "op": "focus", "command": {"op": "focus", "target": 52987}}
+{"t": 1797566205.299, "op": "state"}
+{"t": 1797566205.509, "op": "state"}
+{"t": 1797566205.578, "op": "focus", "command": {"op": "focus", "target": 53175}}
+{"t": 1797566205.578, "op": "state"}
+{"t": 1797566205.783, "op": "state"}
+{"t": 1797566205.853, "op": "focus", "command": {"op": "focus", "target": 53362}}
+{"t": 1797566205.853, "op": "state"}
+{"t": 1797566206.13, "op": "state"}
+{"t": 1797566206.222, "op": "focus", "command": {"op": "focus", "target": 53550}}
+{"t": 1797566206.222, "op": "state"}
+{"t": 1797566206.505, "op": "state"}
+{"t": 1797566206.59, "op": "focus", "command": {"op": "focus", "target": 53737}}
+{"t": 1797566206.59, "op": "state"}
+{"t": 1797566206.867, "op": "state"}
+{"t": 1797566206.928, "op": "focus", "command": {"op": "focus", "target": 53925}}
+{"t": 1797566206.928, "op": "state"}
+{"t": 1797566207.147, "op": "state"}
+{"t": 1797566207.208, "op": "focus", "command": {"op": "focus", "target": 54112}}
+{"t": 1797566207.208, "op": "state"}
+{"t": 1797566207.471, "op": "state"}
+{"t": 1797566207.55, "op": "focus", "command": {"op": "focus", "target": 54300}}
+{"t": 1797566207.55, "op": "state"}
+{"t": 1797566207.757, "op": "state"}
+{"t": 1797566207.829, "op": "focus", "command": {"op": "focus", "target": 54487}}
+{"t": 1797566207.829, "op": "state"}
+{"t": 1797566208.046, "op": "state"}
+{"t": 1797566208.108, "op": "focus", "command": {"op": "focus", "target": 54675}}
+{"t": 1797566208.108, "op": "state"}
+{"t": 1797566208.378, "op": "state"}
+{"t": 1797566208.446, "op": "focus", "command": {"op": "focus", "target": 54862}}
+{"t": 1797566208.446, "op": "state"}
+{"t": 1797566208.664, "op": "state"}
+{"t": 1797566208.724, "op": "focus", "command": {"op": "focus", "target": 55050}}
+{"t": 1797566208.725, "op": "state"}
+{"t": 1797566209.015, "op": "state"}
+{"t": 1797566209.093, "op": "focus", "command": {"op": "focus", "target": 55237}}
+{"t": 1797566209.093, "op": "state"}
+{"t": 1797566209.384, "op": "state"}
+{"t": 1797566209.463, "op": "focus", "command": {"op": "focus", "target": 55425}}
+{"t": 1797566209.464, "op": "state"}
+{"t": 1797566209.744, "op": "state"}
+{"t": 1797566209.803, "op": "focus", "command": {"op": "focus", "target": 55612}}
+{"t": 1797566209.803, "op": "state"}
+{"t": 1797566210.013, "op": "state"}
+{"t": 1797566210.079, "op": "focus", "command": {"op": "focus", "target": 55800}}
+{"t": 1797566210.082, "op": "state"}
+{"t": 1797566210.356, "op": "state"}
+{"t": 1797566210.449, "op": "focus", "command": {"op": "focus", "target": 55987}}
+{"t": 1797566210.451, "op": "state"}
+{"t": 1797566210.665, "op": "state"}
+{"t": 1797566210.73, "op": "focus", "command": {"op": "focus", "target": 56175}}
+{"t": 1797566210.73, "op": "state"}
+{"t": 1797566211.013, "op": "state"}
+{"t": 1797566211.098, "op": "focus", "command": {"op": "focus", "target": 56362}}
+{"t": 1797566211.101, "op": "state"}
+{"t": 1797566211.364, "op": "state"}
+{"t": 1797566211.439, "op": "focus", "command": {"op": "focus", "target": 56550}}
+{"t": 1797566211.439, "op": "state"}
+{"t": 1797566211.648, "op": "state"}
+{"t": 1797566211.716, "op": "focus", "command": {"op": "focus", "target": 56737}}
+{"t": 1797566211.716, "op": "state"}
+{"t": 1797566211.982, "op": "state"}
+{"t": 1797566212.056, "op": "focus", "command": {"op": "focus", "target": 56925}}
+{"t": 1797566212.056, "op": "state"}
+{"t": 1797566212.266, "op": "state"}
+{"t": 1797566212.33, "op": "focus", "command": {"op": "focus", "target": 57112}}
+{"t": 1797566212.33, "op": "state"}
+{"t": 1797566212.544, "op": "state"}
+{"t": 1797566212.606, "op": "focus", "command": {"op": "focus", "target": 57300}}
+{"t": 1797566212.606, "op": "state"}
+{"t": 1797566212.876, "op": "state"}
+{"t": 1797566213.07, "op": "pixel_shift", "command": {"op": "pixel_shift", "shots": 1}}
+{"t": 1797566213.071, "op": "state"}
+{"t": 1797566213.341, "op": "state"}
+{"t": 1797566213.628, "op": "state"}
+{"t": 1797566213.897, "op": "state"}
+{"t": 1797566214.166, "op": "state"}
+{"t": 1797566214.438, "op": "state"}
+{"t": 1797566214.725, "op": "state"}
+{"t": 1797566214.993, "op": "state"}

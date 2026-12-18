@@ -1,0 +1,72 @@
+{
+ "name": "failback-lane-on",
+ "scenario": "failback",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "a_connected": true,
+ "before_close": {
+  "row": [
+   {
+    "s": 0.0,
+    "state": "held",
+    "failure": null,
+    "ended": null,
+    "alerts": 0,
+    "requests_to": [],
+    "fixture": "held",
+    "phase": "complete"
+   }
+  ],
+  "fixture": "held",
+  "alerts": []
+ },
+ "close": [
+  0,
+  0.65,
+  false
+ ],
+ "a_log": [
+  "19:39:43.684 capture request this desktop runs its holds as desktop fd1f8b47",
+  "19:39:45.022 capture request hold request 1 from the host: hold Heating (to desktop fd1f8b47)",
+  "19:39:45.274 capture request hold answer posted: hold_result {\"desktop\":\"fd1f8b479aca5a5ad8c60771301e64faf23234e1d5f9812f\",\"outcome\":\"held\",\"request\":1}",
+  "19:40:06.530 capture request hold request 2 from the host: alive Heating (to desktop fd1f8b47)",
+  "19:40:06.532 capture request hold answer posted: hold_result {\"desktop\":\"fd1f8b479aca5a5ad8c60771301e64faf23234e1d5f9812f\",\"detail\":\"check\",\"outcome\":\"held\",\"request\":2}",
+  "hold close: Heating: not confirmed (a release failed or the host was not told)",
+  "19:40:07.985 capture request leaving: desktop fd1f8b47 lists no holds now"
+ ],
+ "after_close": [
+  {
+   "s": 0.02,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "complete"
+  },
+  {
+   "s": 14.85,
+   "state": "unknown",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "complete"
+  },
+  {
+   "s": 18.31,
+   "state": "unknown",
+   "failure": null,
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "complete"
+  }
+ ],
+ "alerts_after_close": [
+  "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when that desktop reports it released, or when you dismiss it."
+ ]
+}

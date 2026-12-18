@@ -1,0 +1,162 @@
+{
+ "name": "unreach-lane-on",
+ "scenario": "unreach",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "a_connected": true,
+ "before_close": {
+  "row": [
+   {
+    "s": 0.02,
+    "state": "held",
+    "failure": null,
+    "ended": null,
+    "alerts": 0,
+    "requests_to": [],
+    "fixture": "held",
+    "phase": "complete"
+   }
+  ],
+  "fixture": "held",
+  "alerts": []
+ },
+ "close": [
+  0,
+  11.69,
+  false
+ ],
+ "a_log": [
+  "19:51:22.250 capture request this desktop runs its holds as desktop f2f70b80",
+  "19:51:23.592 capture request hold request 1 from the host: hold Heating (to desktop f2f70b80)",
+  "19:51:23.831 capture request hold answer posted: hold_result {\"desktop\":\"f2f70b8093269bd23541d72ec1676b7b764db7fb5050a5e0\",\"outcome\":\"held\",\"request\":1}",
+  "19:51:45.139 capture request hold request 2 from the host: alive Heating (to desktop f2f70b80)",
+  "19:51:45.141 capture request hold answer posted: hold_result {\"desktop\":\"f2f70b8093269bd23541d72ec1676b7b764db7fb5050a5e0\",\"detail\":\"check\",\"outcome\":\"held\",\"request\":2}",
+  "19:51:51.686 capture request hold answer not posted: hold_release_now {\"name\":\"Heating\"}: error sending request for url (http://127.0.0.1:56598/api/command): operation timed out",
+  "19:51:51.944 capture request hold answer not posted: hold_desktop {\"desktop\":\"f2f70b8093269bd23541d72ec1676b7b764db7fb5050a5e0\",\"names\":[\"Heating\"]}: error sending request for url (http://127.0.0.1:56598/api/command): operation timed out",
+  "hold close: Heating: not confirmed (a release failed or the host was not told)",
+  "19:51:57.213 capture request hold answer not posted: hold_desktop {\"desktop\":\"f2f70b8093269bd23541d72ec1676b7b764db7fb5050a5e0\",\"names\":[\"Heating\"]}: error sending request for url (http://127.0.0.1:56598/api/command): operation timed out",
+  "hold close: leaving heartbeat not confirmed in time"
+ ],
+ "after_close": [
+  {
+   "s": 0.0,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 2.37,
+   "state": "unknown",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 7.33,
+   "state": "unknown",
+   "failure": null,
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  }
+ ],
+ "alerts_after_close": [
+  "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when that desktop reports it released, or when you dismiss it."
+ ],
+ "b_connected": true,
+ "next_stack": [
+  {
+   "s": 0.02,
+   "state": "unknown",
+   "failure": null,
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 0.22,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [
+    "b51888f3"
+   ],
+   "fixture": "released",
+   "phase": "capturing"
+  },
+  {
+   "s": 0.44,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [
+    "b51888f3"
+   ],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 0.64,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 21.36,
+   "state": "releasing",
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [
+    "b51888f3"
+   ],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 21.57,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  }
+ ],
+ "next_hold_applied": [
+  {
+   "held_at_unix_ms": 1797565940958,
+   "name": "Heating",
+   "on": "desktop",
+   "on_fail": "stop",
+   "outcome": "held",
+   "route": "command"
+  }
+ ],
+ "next_marks": [
+  {
+   "from_plane": 1,
+   "name": "Heating",
+   "reason": "over_unsettled"
+  }
+ ],
+ "alerts_at_next": []
+}

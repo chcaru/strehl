@@ -60,6 +60,8 @@ env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_'
 env['STREHL_RIG_SCR'] = str(base)
 if 'qoff' in name:
     env['STREHL_REQUEST_QUEUE'] = 'off'
+if 'leaveoff' in name:
+    env['STREHL_HOLD_LEAVING'] = 'off'
 session = base / 'desk' / (name + '.json')
 CTL = [sys.executable, '-I', str(REPO / 'scripts' / 'strehl-control.py'), '--exe', exe, '--session-file',
        str(session), '--timeout', '60']

@@ -1,0 +1,377 @@
+{
+ "name": "twodesk-c18-on",
+ "scenario": "twodesk",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-c18\\Strehl.exe",
+ "a_connected": true,
+ "close": [
+  0,
+  0.46,
+  false
+ ],
+ "a_log": [],
+ "calibrate": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "after": [
+  {
+   "s": 0.02,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 2.18,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 2.4,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 6.97,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 7.2,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 10.07,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 10.29,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 11.59,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 11.81,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 14.44,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 14.67,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 23.65,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 23.85,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 24.95,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 25.16,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 29.47,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 29.67,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 31.19,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 31.39,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 35.7,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 35.92,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 38.56,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 38.76,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 39.82,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 40.02,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "1a540a8b"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 41.08,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 41.52,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 41.75,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 47.39,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 47.59,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "ready"
+  }
+ ],
+ "b_log": []
+}
