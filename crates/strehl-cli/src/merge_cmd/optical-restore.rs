@@ -63,6 +63,9 @@ mod gear_rules;
 #[path = "restore-short.rs"]
 mod short_rules;
 
+#[path = "restore-steady.rs"]
+mod steady;
+
 pub(super) const ENV: &str = "STREHL_OPTICAL_RESTORE";
 /// Target Gaussian sigma, output px (experiment control): when set, this
 /// target is used as given and the Detail budget ([`DETAIL_ENV`]) is not
@@ -983,7 +986,15 @@ pub(super) fn not_applied(e: &anyhow::Error) {
         "optical restore : NOT APPLIED -- on by default, but {e:#}; writing the unrestored image"
     );
     let plain = short_rules::say(&short_rules::plain_of(e));
-    crate::ui_progress::optical_restore_off(&format!("{e:#}"), plain.as_deref());
+    match short_rules::fields_of(e) {
+        // Lane qf-cutoff (`steady::ENV`): its tokens after today's line.
+        Some(fields) => crate::ui_progress::optical_restore_off_fields(
+            &format!("{e:#}"),
+            plain.as_deref(),
+            fields,
+        ),
+        None => crate::ui_progress::optical_restore_off(&format!("{e:#}"), plain.as_deref()),
+    }
 }
 
 fn cutoff_override() -> Result<Option<[f64; 3]>> {
@@ -2372,6 +2383,9 @@ pub(super) fn restore(
     // Round 5 (`gear_rules::STORED_WHEN_SHORT_ENV`): each usable tile's green
     // reference power in the fit band, for the screen's effective tiles.
     let candidate = gear_rules::stored_when_short()?;
+    // Lane qf-cutoff (`steady::ENV`): the screen is needed under it too.
+    let steady_on = steady::on()?;
+    let screening = candidate || steady_on;
     let mut fit_powers: Vec<f64> = Vec::new();
     // Lane gate-windows, round 5: on member 1's plan the near-clip verdicts
     // are member 1's (`refuse_hot_tiles`), not these planes'.
@@ -2478,7 +2492,7 @@ pub(super) fn restore(
                         .map_or(f32::NAN, |m| m.focus[2] - m.focus[0]);
                     (band(&o.signal), band(&r.signal), extent)
                 });
-                let fit_power = candidate.then(|| {
+                let fit_power = screening.then(|| {
                     let r = refs[1].radial_terms(&reference[1]);
                     r.signal[20..45].iter().sum::<f64>() / 25.0
                 });
@@ -2591,11 +2605,46 @@ pub(super) fn restore(
     }
     let (joint, joint_rms) =
         core::fit_cutoff_joint(&centres, [&ref_signal[0], &ref_signal[1], &ref_signal[2]]);
+    let screen = screening.then(|| {
+        let (_, sr) = &spectra[1];
+        let past = gear_rules::cutoff_check(
+            fits[1].0, joint, true, &centres, &sr.signal, &sr.noise, &sr.count,
+        )
+        .past_snr;
+        gear_rules::screen(
+            joint,
+            [fits[0].0, fits[1].0, fits[2].0],
+            gear_rules::effective_tiles(&fit_powers),
+            past,
+        )
+    });
+    // Lane qf-cutoff: each channel's own fit and its own test, and the
+    // screen, for the steady rule (`steady::ENV`).
+    let found = match (&screen, steady_on) {
+        (Some(s), true) => {
+            let (_, sr) = &spectra[1];
+            let green_past = gear_rules::cutoff_check(
+                fits[1].0, fits[1].0, true, &centres, &sr.signal, &sr.noise, &sr.count,
+            )
+            .past_snr;
+            Some(steady::Found {
+                screen: s.clone(),
+                own: std::array::from_fn(|c| {
+                    steady::Own::of(
+                        fits[c].0,
+                        fits[c].2,
+                        (c == 1).then_some(green_past).flatten(),
+                    )
+                }),
+            })
+        }
+        _ => None,
+    };
     let Choice {
         cutoffs,
         source,
         event,
-    } = choose_cutoffs_short(
+    } = choose_cutoffs_steady(
         Fitted {
             green: joint,
             residual: joint_rms,
@@ -2607,21 +2656,24 @@ pub(super) fn restore(
         cutoffs::model_name(gather.is_some()),
         &cutoffs::store_path(),
         short,
-        candidate.then(|| {
-            let (_, sr) = &spectra[1];
-            let past = gear_rules::cutoff_check(
-                fits[1].0, joint, true, &centres, &sr.signal, &sr.noise, &sr.count,
-            )
-            .past_snr;
-            gear_rules::screen(
-                joint,
-                [fits[0].0, fits[1].0, fits[2].0],
-                gear_rules::effective_tiles(&fit_powers),
-                past,
-            )
-        }),
+        screen,
+        found.as_ref(),
     )
-    .map_err(|e| short_rules::recount(e, used, st.tiles.len(), no_ref, hot))?;
+    .map_err(|e| short_rules::recount(e, used, st.tiles.len(), no_ref, hot))
+    .map_err(|e| match &found {
+        Some(f) => {
+            let report = steady::Report {
+                used: steady::Used::None,
+                cutoff: None,
+                joint,
+                found: f.clone(),
+                rise: None,
+            };
+            eprintln!("{}", report.line());
+            short_rules::with_fields(e, report.tokens())
+        }
+        None => e,
+    })?;
     // Lane restore-gear, round 4 (`gear_rules::CUTOFF_CHECK_ENV`): checks on
     // the cutoff used; the log and the desktop's report only.
     let check = if gear_rules::cutoff_check_on()? {
@@ -3172,7 +3224,7 @@ pub(super) fn restore(
     }
     // GU1: the tiles that measured the response, and how glints were kept
     // out of the filter.
-    let event = format!(
+    let mut event = format!(
         "{event} tiles={used} planned={} hot={hot} glints={}{}",
         st.tiles.len(),
         if carry { "carried" } else { "guarded" },
@@ -3180,6 +3232,22 @@ pub(super) fn restore(
             .as_ref()
             .map_or(String::new(), |k| format!(" check={}", k.token()))
     );
+    // Lane qf-cutoff (`steady::ENV`): which cutoff was used, each channel's
+    // own fit and test, and the designed rise against the budget.
+    if let Some(f) = &found {
+        let report = steady::Report {
+            used: steady::Used::of_event(&event),
+            cutoff: Some(cutoffs[1]),
+            joint,
+            found: f.clone(),
+            rise: match (detail, strength) {
+                (Detail::Budget { budget, .. }, Some(s)) => Some((s.rise, budget, s.within)),
+                _ => None,
+            },
+        };
+        eprintln!("{}", report.line());
+        event = format!("{event} {}", report.tokens());
+    }
     crate::ui_progress::optical_restore(&event, None);
     Ok(chroma_line.is_some())
 }
@@ -3218,10 +3286,9 @@ fn choose_cutoffs(
     choose_cutoffs_short(fitted, given, source, model, store, None, None)
 }
 
-/// [`choose_cutoffs`], and with `short` the number of usable tiles of a stack
-/// too short to fit its cutoff (`gear_rules::STORED_WHEN_SHORT_ENV`): then a
-/// given cutoff, else the nearest stored fit, else an error; its own fit is
-/// neither used nor stored.
+/// [`choose_cutoffs_steady`] without the steady rule (the render's choice
+/// with `steady::ENV` off).
+#[cfg(test)]
 fn choose_cutoffs_short(
     fitted: Fitted,
     given: Option<[f64; 3]>,
@@ -3230,6 +3297,27 @@ fn choose_cutoffs_short(
     store: &Path,
     short: Option<usize>,
     screen: Option<cutoffs::Screen>,
+) -> Result<Choice> {
+    choose_cutoffs_steady(fitted, given, source, model, store, short, screen, None)
+}
+
+/// [`choose_cutoffs`], and with `short` the number of usable tiles of a stack
+/// too short to fit its cutoff (`gear_rules::STORED_WHEN_SHORT_ENV`): then a
+/// given cutoff, else the nearest stored fit, else an error; its own fit is
+/// neither used nor stored. With `steady` (lane qf-cutoff, `steady::ENV`) a
+/// long stack whose own fit does not both measure and pass the screen takes
+/// the rule of `steady` ([`steady_cutoffs`]), and a short stack never takes
+/// the long path's stand-in.
+#[allow(clippy::too_many_arguments)]
+fn choose_cutoffs_steady(
+    fitted: Fitted,
+    given: Option<[f64; 3]>,
+    source: Option<&Source>,
+    model: &str,
+    store: &Path,
+    short: Option<usize>,
+    screen: Option<cutoffs::Screen>,
+    steady: Option<&steady::Found>,
 ) -> Result<Choice> {
     let Fitted {
         green: joint,
@@ -3302,7 +3390,8 @@ fn choose_cutoffs_short(
             // whose own fit cannot measure the cutoff either takes the stored
             // fit a long stack of the same gear takes then.
             Err(none)
-                if short_rules::stand_in_on()?
+                if steady.is_none()
+                    && short_rules::stand_in_on()?
                     && short_rules::own_fit_cannot_measure(joint, joint_rms, per_channel[1]) =>
             {
                 match stand_in(source, model, store) {
@@ -3350,7 +3439,22 @@ fn choose_cutoffs_short(
             )),
         };
     }
-    if joint < JOINT_CEILING && joint_rms <= JOINT_RESIDUAL_LIMIT {
+    let measured = joint < JOINT_CEILING && joint_rms <= JOINT_RESIDUAL_LIMIT;
+    if let Some(found) = steady
+        && !(measured && found.screen.pass)
+    {
+        return steady_cutoffs(
+            joint,
+            joint_rms,
+            measured,
+            per_channel,
+            found,
+            source,
+            model,
+            store,
+        );
+    }
+    if measured {
         let stored = match screen {
             None => store_fit(source, model, joint, joint_rms, tiles, store, None),
             Some(s) if s.pass => {
@@ -3429,6 +3533,95 @@ fn choose_cutoffs_short(
                  {CUTOFF_ENV}=r,g,b"
             ),
             short_rules::unmeasurable_no_stored(),
+        )),
+    }
+}
+
+/// Lane qf-cutoff (`steady::ENV`): the cutoff of a long stack whose joint fit
+/// does not both measure (`measured`) and pass the screen. In order
+/// (`steady::decide`): a screened stored fit of this gear within
+/// `gear_rules::FOCUS_WINDOW` focus units ([`stand_in_screened`]), else
+/// green's own fit when it stands on its own, else not restored. The joint
+/// fit is never used here, so no channel that fails its own test can lift
+/// the cutoff; nothing is stored and nothing is recorded.
+#[allow(clippy::too_many_arguments)]
+fn steady_cutoffs(
+    joint: f64,
+    joint_rms: f64,
+    measured: bool,
+    per_channel: [f64; 3],
+    found: &steady::Found,
+    source: Option<&Source>,
+    model: &str,
+    store: &Path,
+) -> Result<Choice> {
+    let from_green = |g: f64| -> [f64; 3] {
+        std::array::from_fn(|c| g * core::WAVELENGTH_UM[1] / core::WAVELENGTH_UM[c])
+    };
+    let fails = if measured {
+        format!(
+            "its joint fit (green {joint:.3}, relative residual {joint_rms:.4}) fails the screen ({})",
+            found.screen.reasons.join("; ")
+        )
+    } else if joint < JOINT_CEILING {
+        format!(
+            "its joint fit (green {joint:.3}) does not fit the reference channels (relative residual \
+             {joint_rms:.4} over {JOINT_RESIDUAL_LIMIT})"
+        )
+    } else {
+        format!("its joint fit ran to its ceiling (green {joint:.3})")
+    };
+    let stored = stand_in_screened(source, model, store);
+    let green = &found.own[1];
+    match steady::decide(measured, found.screen.pass, stored.is_ok(), green) {
+        steady::Used::Stored => {
+            let (fit, focus) = stored.expect("decided on a stored fit");
+            Ok(Choice {
+                cutoffs: from_green(fit.green),
+                source: format!(
+                    "STORED fit of {} (focus {:.0}, this stack {focus:.0}; {} tiles, relative residual \
+                     {:.4}; {}; screened: {}), because {fails} ({}=on: a screened fit of this lens, \
+                     converter and aperture within {:.0} focus units, never another focus band's); not \
+                     recorded",
+                    fit.capture,
+                    fit.focus,
+                    fit.tiles,
+                    fit.residual,
+                    fit.origin,
+                    fit.screen.as_ref().map_or(String::new(), screen_words),
+                    steady::ENV,
+                    gear_rules::FOCUS_WINDOW
+                ),
+                event: format!(
+                    "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} fitted={joint:.3} \
+                     why=screen-failed",
+                    fit.green, fit.capture, fit.focus
+                ),
+            })
+        }
+        steady::Used::Green => Ok(Choice {
+            cutoffs: from_green(green.fit),
+            source: format!(
+                "the green channel's own fit, with diffraction ratios for red and blue, because {fails}, \
+                 no screened stored fit stands in ({}), and green's own fit stands on its own ({}=on; \
+                 per channel {:.3}/{:.3}/{:.3}); not stored",
+                stored.err().unwrap_or_default(),
+                steady::ENV,
+                per_channel[0],
+                per_channel[1],
+                per_channel[2]
+            ),
+            event: format!("state=measured cutoff={:.3} fit=green", green.fit),
+        }),
+        _ => Err(short_rules::skipped(
+            format!(
+                "optical restoration: {fails}, no screened stored fit stands in ({}), and green's own \
+                 fit does not stand on its own ({:.3}); {}=on borrows no fit from another focus band",
+                stored.err().unwrap_or_default(),
+                green.fit,
+                steady::ENV
+            ),
+            steady::plain_none(),
         )),
     }
 }
@@ -4445,6 +4638,312 @@ mod tests {
         .to_string();
         assert!(err.contains("only 3 usable"), "{err}");
         assert!(err.contains("no stored fit"), "{err}");
+    }
+
+    /// Lane qf-cutoff: the close-up's full render as its log read it
+    /// (qh-capture's review): joint 0.460 within the residual limit, per
+    /// channel R 0.400 / G 0.428 / B 0.764, blue with no zero inside the fit
+    /// window, 2.5 effective tiles.
+    fn close_up() -> (Fitted, steady::Found) {
+        let own = [0.400, 0.428, 0.764];
+        (
+            Fitted {
+                green: 0.460,
+                residual: 0.012,
+                per_channel: own,
+                tiles: 9,
+            },
+            steady::Found {
+                screen: gear_rules::screen(0.460, own, 2.5, Some(0.1)),
+                own: [
+                    steady::Own::of(0.400, Some(0.396), None),
+                    steady::Own::of(0.428, Some(0.427), Some(0.1)),
+                    steady::Own::of(0.764, None, None),
+                ],
+            },
+        )
+    }
+
+    fn the_close_up() -> Source {
+        Source {
+            name: "stack-close-up".into(),
+            camera: Some("ILCE-7CR".into()),
+            lens_type3: Some(33094),
+            lens_model: None,
+            f_number: Some(8.0),
+            focus: Some(60_535.5),
+        }
+    }
+
+    /// A screened, passing fit of `capture` at `focus` for the gear of
+    /// `like`, stored at `path`.
+    fn store_screened(path: &Path, like: &Source, capture: &str, focus: f64, green: f64) {
+        let mut s = like.clone();
+        s.name = capture.into();
+        s.focus = Some(focus);
+        let pass = gear_rules::screen(green, [green * 0.94, green, green * 1.1], 20.0, Some(0.05));
+        assert!(pass.pass);
+        let words = store_fit(Some(&s), "diffraction", green, 0.004, 40, path, Some(pass));
+        assert!(words.starts_with("stored"), "{words}");
+    }
+
+    /// Rule test 1: a channel that fails its own test cannot lift the
+    /// cutoff. Today the close-up restores on the joint 0.460 that blue's
+    /// 0.764 lifted; under the rule, with nothing stored near, on green's own
+    /// 0.428; with a screened fit of the gear stored 721 units away, on that.
+    /// Without blue's lift the joint and green's own fit would not differ by
+    /// this much (the screen fails here on effective tiles alone).
+    #[test]
+    fn a_failed_channel_cannot_lift_the_joint_cutoff() {
+        let path = store("steady-lift");
+        let (fitted, found) = close_up();
+        assert!(!found.own[2].stands() && found.own[1].stands() && !found.screen.pass);
+        let today = choose_cutoffs_short(
+            fitted,
+            None,
+            Some(&the_close_up()),
+            "diffraction",
+            &path,
+            None,
+            Some(found.screen.clone()),
+        )
+        .unwrap();
+        assert!(
+            (today.cutoffs[1] - 0.460).abs() < 1e-12,
+            "{:?}",
+            today.cutoffs
+        );
+        let (fitted, found) = close_up();
+        let steady = choose_cutoffs_steady(
+            fitted,
+            None,
+            Some(&the_close_up()),
+            "diffraction",
+            &path,
+            None,
+            Some(found.screen.clone()),
+            Some(&found),
+        )
+        .unwrap();
+        assert!(
+            (steady.cutoffs[1] - 0.428).abs() < 1e-12,
+            "{:?}",
+            steady.cutoffs
+        );
+        assert_eq!(steady.event, "state=measured cutoff=0.428 fit=green");
+        assert_eq!(steady::Used::of_event(&steady.event), steady::Used::Green);
+        assert!(
+            steady.source.contains("green's own fit stands"),
+            "{}",
+            steady.source
+        );
+        assert!(
+            cutoffs::load(&path).unwrap().is_empty(),
+            "nothing is stored"
+        );
+        // A screened fit of the gear in the focus band stands in first.
+        store_screened(&path, &the_close_up(), "stack-held", 59_814.0, 0.436);
+        let (fitted, found) = close_up();
+        let stored = choose_cutoffs_steady(
+            fitted,
+            None,
+            Some(&the_close_up()),
+            "diffraction",
+            &path,
+            None,
+            Some(found.screen.clone()),
+            Some(&found),
+        )
+        .unwrap();
+        assert!(
+            (stored.cutoffs[1] - 0.436).abs() < 1e-12,
+            "{:?}",
+            stored.cutoffs
+        );
+        assert!(
+            stored
+                .event
+                .starts_with("state=stored cutoff=0.436 from=stack-held from_focus=59814"),
+            "{}",
+            stored.event
+        );
+        assert!(
+            stored.event.ends_with("why=screen-failed"),
+            "{}",
+            stored.event
+        );
+        // Green failing its own test too, and nothing stored: not restored.
+        let empty = store("steady-lift-none");
+        let (fitted, mut found) = close_up();
+        found.own[1] = steady::Own::of(0.428, Some(0.427), Some(1.6));
+        let err = choose_cutoffs_steady(
+            fitted,
+            None,
+            Some(&the_close_up()),
+            "diffraction",
+            &empty,
+            None,
+            Some(found.screen.clone()),
+            Some(&found),
+        )
+        .err()
+        .expect("nothing stands");
+        assert!(format!("{err:#}").contains("borrows no fit"), "{err:#}");
+        assert_eq!(short_rules::plain_of(&err), steady::plain_none());
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    /// Rule test 2: a stored fit from another focus band is not borrowed.
+    /// The green-gold scarab (f/5.6, focus 23 023): its own fits all at the
+    /// ceiling. Today it takes the harlequin's seed at 16 120 (0.768), or an
+    /// unscreened record 356 units away; under the rule neither, nor a
+    /// screened fit 1 477 units away; a screened fit 377 units away does.
+    #[test]
+    fn a_stored_fit_from_another_focus_band_is_not_borrowed() {
+        let path = store("steady-band");
+        let scarab = Source {
+            name: "stack-1796516720085-650".into(),
+            focus: Some(23_023.0),
+            ..weevil()
+        };
+        let own = [0.900, 0.900, 0.900];
+        let fitted = || Fitted {
+            green: 0.900,
+            residual: 0.002,
+            per_channel: own,
+            tiles: 60,
+        };
+        let found = steady::Found {
+            screen: gear_rules::screen(0.900, own, 30.0, Some(0.0)),
+            own: own.map(|f| steady::Own::of(f, None, None)),
+        };
+        let today = choose_cutoffs(fitted(), None, Some(&scarab), "diffraction", &path).unwrap();
+        assert!(
+            today
+                .event
+                .starts_with("state=stored cutoff=0.768 from=stack-1795371396674-6430"),
+            "{}",
+            today.event
+        );
+        let steady = |path: &Path| {
+            choose_cutoffs_steady(
+                fitted(),
+                None,
+                Some(&scarab),
+                "diffraction",
+                path,
+                None,
+                Some(found.screen.clone()),
+                Some(&found),
+            )
+        };
+        assert!(steady(&path).is_err(), "no seed from 16 120");
+        // An unscreened record in the band (the owner's 0.876 at 22 667).
+        let mut old = scarab.clone();
+        old.name = "stack-1796590004308-2293".into();
+        old.focus = Some(22_667.0);
+        let _ = store_fit(Some(&old), "diffraction", 0.876, 0.004, 63, &path, None);
+        let today = choose_cutoffs(fitted(), None, Some(&scarab), "diffraction", &path).unwrap();
+        assert!(
+            today.event.starts_with("state=stored cutoff=0.876"),
+            "{}",
+            today.event
+        );
+        assert!(steady(&path).is_err(), "no unscreened record");
+        store_screened(&path, &scarab, "stack-out-of-band", 24_500.0, 0.81);
+        let err = steady(&path)
+            .err()
+            .expect("no screened fit within 1 000 units");
+        assert!(
+            format!("{err:#}").contains("within 1000 focus units"),
+            "{err:#}"
+        );
+        store_screened(&path, &scarab, "stack-in-band", 23_400.0, 0.84);
+        let c = steady(&path).unwrap();
+        assert!(
+            c.event
+                .starts_with("state=stored cutoff=0.840 from=stack-in-band"),
+            "{}",
+            c.event
+        );
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    /// Rule test 3: a fit that measures and passes the screen is unchanged:
+    /// the same cutoffs, log text and report, and the same record stored.
+    #[test]
+    fn a_passing_fit_is_unchanged() {
+        let own = [0.424, 0.436, 0.544];
+        let fitted = || Fitted {
+            green: 0.464,
+            residual: 0.004,
+            per_channel: own,
+            tiles: 33,
+        };
+        let screen = gear_rules::screen(0.464, own, 20.4, Some(0.05));
+        assert!(screen.pass);
+        let found = steady::Found {
+            screen: screen.clone(),
+            own: [
+                steady::Own::of(0.424, Some(0.42), None),
+                steady::Own::of(0.436, Some(0.43), Some(0.05)),
+                // Blue fails its own test; the passing joint fit stands as before.
+                steady::Own::of(0.544, None, None),
+            ],
+        };
+        let product = Source {
+            focus: Some(56_270.0),
+            f_number: Some(8.0),
+            ..weevil()
+        };
+        let (a, b) = (store("steady-pass-off"), store("steady-pass-on"));
+        let off = choose_cutoffs_short(
+            fitted(),
+            None,
+            Some(&product),
+            "diffraction",
+            &a,
+            None,
+            Some(screen.clone()),
+        )
+        .unwrap();
+        let on = choose_cutoffs_steady(
+            fitted(),
+            None,
+            Some(&product),
+            "diffraction",
+            &b,
+            None,
+            Some(screen),
+            Some(&found),
+        )
+        .unwrap();
+        assert_eq!(off.cutoffs, on.cutoffs);
+        assert_eq!(off.event, on.event);
+        assert_eq!(
+            off.source.replace(&a.display().to_string(), "STORE"),
+            on.source.replace(&b.display().to_string(), "STORE")
+        );
+        let strip = |mut f: cutoffs::Fit| {
+            f.recorded_unix_ms = 0;
+            f
+        };
+        assert_eq!(
+            cutoffs::load(&a)
+                .unwrap()
+                .into_iter()
+                .map(strip)
+                .collect::<Vec<_>>(),
+            cutoffs::load(&b)
+                .unwrap()
+                .into_iter()
+                .map(strip)
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(cutoffs::load(&b).unwrap().len(), 1);
+        for p in [a, b] {
+            let _ = std::fs::remove_dir_all(p.parent().unwrap());
+        }
     }
 
     #[test]

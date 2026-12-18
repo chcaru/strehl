@@ -242,6 +242,19 @@ pub(crate) fn optical_restore_off(reason: &str, plain: Option<&str>) {
     }
 }
 
+/// [`optical_restore_off`] with `fields`, `key=value` tokens added after the
+/// line (lane qf-cutoff, `STREHL_RESTORE_STEADY_CUTOFF`); every token of
+/// [`optical_restore_off`]'s line stays as it was.
+pub(crate) fn optical_restore_off_fields(reason: &str, plain: Option<&str>, fields: &str) {
+    if enabled_value(std::env::var(ENV).ok().as_deref()) {
+        eprintln!("{}", optical_restore_off_fields_line(reason, plain, fields));
+    }
+}
+
+fn optical_restore_off_fields_line(reason: &str, plain: Option<&str>, fields: &str) -> String {
+    format!("{} {fields}", optical_restore_off_line(reason, plain))
+}
+
 /// Plain words may be longer than an engine reason: one short paragraph.
 const PLAIN_LIMIT: usize = 480;
 
@@ -752,6 +765,20 @@ mod tests {
             "{line}"
         );
         assert_eq!(line.split_whitespace().count(), 5, "{line}");
+    }
+
+    /// Lane qf-cutoff: added fields follow today's line, which is unchanged.
+    #[test]
+    fn a_skipped_restoration_line_keeps_its_tokens_before_added_fields() {
+        let reason = "optical restoration: the joint fit fails the screen";
+        let today = optical_restore_off_line(reason, Some("plain words"));
+        let with = optical_restore_off_fields_line(
+            reason,
+            Some("plain words"),
+            "steady=on cutoff_from=none",
+        );
+        assert!(with.starts_with(&today));
+        assert_eq!(with.split_whitespace().count(), 7, "{with}");
     }
 
     #[test]
