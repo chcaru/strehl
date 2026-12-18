@@ -1,0 +1,310 @@
+# Lane rig-day12 (2026-12-18, 12:21 to 13:08): the rig pass for Q7 (lane qf-survey's fix)
+
+Brief: the root's message of about 12:15 (lane `rig-day12`, round [README.md](README.md)). The run sheet:
+[qf-survey.md](qf-survey.md) section 8 and [reviews/qf-survey.md](reviews/qf-survey.md) section 10 (step 5 skipped,
+as the brief says). Procedure: [rig-handover.md](../frontier-impl-2026-12-10/rig-handover.md), with this round's
+rules (no heating hold, thermostat read only, no key printed or copied). Worktree
+`C:\strehl-scratch\impl\wt\rig-day12` (`impl/rig-day12`, from `impl/qf-survey` head `4e3e553f9`). Scratch
+`C:\strehl-scratch\impl\rig-day12\`; captures `C:\strehl-scratch\impl\rig\caps\day12\`. Driver:
+[rig-day12/d12.py](rig-day12/d12.py); small results in [rig-day12/results/](rig-day12/results/).
+
+## Verdict
+
+**The fix is confirmed on the rig (MEASURED).** Three passes on the weevil at the close-up, all "Calibrated": every
+survey finished complete well inside its deadline, the stall timer and the deadline stayed quiet, no Stop, no
+fall-back, the cluster was found every time and its f/8 readings were 120.2, 116.1 and 117.7 units against the
+run sheet's 114 to 128. The seeded pass and the lens-memory pass read as the run sheet expects line by line.
+
+Two things the root must weigh (sections 5 and 6): the run sheet's second pass needed a third pass, because the
+lens memory is looked up in the bin of the pass's sweep seed and a pass started from 62,000 again missed the
+first pass's entry (a pre-existing behaviour); and on passes 2 and 3 the aperture comparison chose f/5.6 and the
+readout restated the width to 108.8 and 110.1 units, step 15, beside a summary that says 116 and 118, step 16.
+
+## 1. Build
+
+- `cargo build --locked --release -p strehl-ui --bin strehl-ui` with `CARGO_BUILD_JOBS=8` and NASM on `PATH`,
+  12:21:57 to 12:30:22, **exit 0**, 380 "Compiling" lines including `strehl-ui`, `strehl-cli` and
+  `strehl-capture` (log `C:\strehl-scratch\impl\rig-day12\build.log`). Tree clean at `4e3e553f9` when it began
+  (the only later commits on this branch are this lane's script and record). No quiet flag at the start.
+- The binary `target\release\strehl-ui.exe`, copied to `C:\strehl-scratch\impl\rig-day12\bin\Strehl.exe`:
+  SHA-256 `aa60a7081aa42a8fd5669d9a2dbe9a48785806628f02801a706e1231165bd084`, both copies (VERIFIED).
+- The Pi's host as installed (no deploy): `strehl-capture-headless` `ed5946aafd4a`, `strehl-sony-ptp`
+  `fa00af42953c`, MainPID 115392.
+
+## 2. The test desktop and its settings
+
+- Scratch Capture settings written by `d12.py settings` at 12:30:41: the host's address and pairing key and the
+  receiver config path read from the owner's `capture.json` at run time, never printed or logged; no `holds.json`
+  and no lens memory beside it. Deleted at the restore (13:07:51); a search of the scratch for the key found no
+  file holding it (13:07:58).
+- Launched 12:30:41 (pid 26904) with a scratch `LOCALAPPDATA`, library, output and session, no `STREHL_*`
+  variable inherited, through `scratchguard` checks. Its request log: "this desktop runs its holds as desktop
+  2a6caa89" with no hold named; the host's Heating entry read `desktop_connected: false` before and after it
+  started and before every pass.
+- **Reading of the brief, for the root.** The test desktop follows its runs through the receiver's registry, so
+  its settings name the owner's receiver config path (the hand-over's assembled settings carry it). The desktop
+  process reads that file and the registry as the product does; this lane's scripts never opened, listed or
+  hashed anything under `StrehlCaptureReceiver`.
+- One offscreen screenshot instance (pid 107516, 12:31:3x, scratch settings, its own scratch `LOCALAPPDATA`)
+  checked the stage: [liveview-59523-1600x1100.png](rig-day12/results/liveview-59523-1600x1100.png) shows the
+  weevil framed as on day 10 (antenna and club above, the blue-green scaled body below, the same outline).
+
+## 3. The heating: no hold, the thermostat only read
+
+- **Every pass sends a stand request whatever the desktop's holds** (`stand_for_pass` asks when the host has an
+  enabled hold that can stand; there is no desktop switch against it). The brief's "make sure it cannot ask"
+  cannot be met by settings alone. It was met in effect: no desktop that runs Heating was connected (checked
+  before each pass), so the host failed each request at once. Its row read `released`, outcome `failed`, "no
+  desktop that runs this hold is connected", **no alert**, nothing run (`d12log.txt`, 12:34:36 and later). The
+  rows were gone from the host's list by the restore (`active []`, `alerts []`).
+- Thermostat reads only (the owner's script, `read`): 12:26 Heat 21, furnace idle, indoor 21 C; the furnace ran on
+  its own call at 12:45 and 13:06; 13:07:58 Heat 21, idle, 21 C. Never written. No hold program exists in the
+  test desktop's settings; the owner's `hold-programs` was not opened.
+
+## 4. What was run (MEASURED)
+
+| Time | Step |
+| --- | --- |
+| 12:26:06 | As found (`d12.py found`, reads only) |
+| 12:30:31 | Dead-man `d12.py deadman watch 360 15:30`, pid 50576 (deadman2's end state without any thermostat step, the camera as found, the plan as found, lamp and camera cut); logger pid 30444 |
+| 12:31:02 to 12:31:14 | Camera powered through the host, connected 12:31:11 (ISO 100, 1 s, f/8, four-shot, "lens returned to 59523"); lamp lit, 164.9 W at its plug. Managed power left on, as found |
+| 12:34:35 to 12:45:12 | Pass 1 from 62,000 (seeded from the sweep) |
+| 12:45:41 | Pass 1's survey moved to `caps\day12\pass1\` |
+| 12:45:53 to 12:56:5x | Pass 2 from 62,000: a second seeded pass (section 5) |
+| 12:57:25 | Pass 2's survey moved to `caps\day12\pass2\`; aperture f/8, ISO 100, 1 s, four-shot set back on the host |
+| 12:57:41 to 13:06:52 | Pass 3 from where pass 2 left the lens (56,571): the lens-memory pass |
+| 13:07:31 | Pass 3's survey moved to `caps\day12\pass3\` |
+| 13:07:41 to 13:07:58 | Restore and read-back (section 8) |
+| 13:08:13, 13:08:25 | Logger stopped by its file; dead-man stopped by pid after the last plug read (it never fired) |
+
+No Accept was pressed in any pass.
+
+## 5. The passes against the run sheet
+
+The run sheet's f/8 readings are the survey reader's (`survey.step.width`); passes 2 and 3 then had their result
+restated to f/5.6 by the aperture comparison (section 6), so their f/8 reading is taken from the lens memory's
+record and the summary sentence of the same result ("about 116 focus units; a step of 16"), which hold the reading
+before the restatement (`capture-workspace.rs` 2492 and 2894 to 2902, VERIFIED by reading).
+
+**Pass 1, seeded from the sweep** (run sheet step 2, from 62,000; scratch lens memory empty):
+
+| Expected | Reading | Result |
+| --- | --- | --- |
+| `sweep_curve_width` 700 to 1,100 | 851.0 (235 tiles) | pass |
+| `survey_plan.source` "sweep" | "sweep" | pass |
+| `w0` 84 to 189 | 119.3 | pass |
+| cluster 55 at `w0 / 4.5` | 55 at 26.5 (119.3 / 4.5 = 26.5) | pass |
+| RAWs 130 to 175 | 138 planned, 138 RAWs in the folder (110 at 1.3 s, 28 at 1/25 s) | pass |
+| Journal ends `finished` "complete" before `deadline_s` | "complete", 138 of 138, 385.9 s from `created` against 611.8 s | pass |
+| No `stop` in the journal | none | pass |
+| "Calibrated" | "Calibrated" at 577 s | pass |
+| Sharp depth 114 to 128 | **120.2 units** (p10 101.0, p90 146.1) | pass |
+| Source "dense cluster: ... spaced ~28 units" | "dense cluster: 62 positions spaced 26 units" (12.2 widths) | pass |
+| No `step.fallback` | absent | pass |
+| Step 16 to 18 | 17 | pass |
+| In focus within two widths of day 10's 56,169 to 62,109 | 56,175 to 62,141 (6 and 32 units off) | pass |
+| Refutes: width under 110 or over 135; source "default" | not met | not refuted |
+
+Run sheet step 3, from pass 1's journal: RAWs 138 against `raws` 138; first to last frame 378.7 s against
+`seconds` 361.2 s (+4.8 %; `created` to `finished` 385.9 s, +6.8 %); `focus_intent` targets: the grid 119 to 120
+apart (41 gaps), the cluster 26 to 27 apart (42 gaps), as planned.
+
+**Pass 2, an unplanned second seeded pass.** The driver moved the lens to 62,000 again, as for pass 1. The pass
+seeds its sweep at the lens position (the desktop had not moved the lens itself, so `moved` is true and the seed
+is the position) and looks the lens memory up in that position's 2,000-unit bin (62,000); pass 1 had recorded its
+width at its busiest position's bin (60,142, bin 60,000). So pass 2 found no remembered width and seeded from the
+sweep again (`capture-workspace.rs` 1984 to 2043, `capture-measure.rs` 956 to 984, VERIFIED by reading; the
+behaviour dates from `1cf40c51f`, not from this fix). Its readings, all MEASURED:
+
+| Line | Reading |
+| --- | --- |
+| Curve, plan | 936.5 (244 tiles); "sweep", `w0` 137.5, cluster 55 at 30.6, 141 RAWs, 368.6 s, deadline 622.8 s |
+| Journal | "complete", 141 of 141 (112 at 1.3 s, 29 at 1/25 s), 395.3 s from `created`; first to last 388.1 s (+5.3 %); no stop; grid 137 to 138 apart, cluster 30 to 31 |
+| Sweep | 51,487 to 63,487, 65 positions, range 55,064 to 62,032, **busiest 56,571** (pass 1: 60,142) |
+| f/8 width | **116.1 units** (lens memory record; summary "about 116 focus units; a step of 16"): -3.4 % against pass 1 |
+| Source, fall-back | "dense cluster: 61 positions spaced 30 units" (14.2 widths as restated); no `fallback` |
+| Readout as shown | Sharp depth "109 units", Step 15, "set f/5.6" (restated, section 6); In focus "56,192 – 62,379, and past an end" |
+
+**Pass 3, the lens-memory pass** (run sheet step 4: "calibrate again", from where the last pass left the lens,
+56,571, bin 56,000, where pass 2's 116.1 was remembered). The reason for this third pass is the one above: pass 2
+did not exercise step 4.
+
+| Expected | Reading | Result |
+| --- | --- | --- |
+| `survey_plan.source` "lens memory" | "lens memory" | pass |
+| `w0` the previous reading | 116.08 (pass 2's record) | pass |
+| cluster 41 at `w / 4` | 41 at 29.0 | pass |
+| RAWs 115 to 160 | 120 planned, 120 in the folder (90 at 1.3 s, 30 at 1/25 s) | pass |
+| Journal "complete" before `deadline_s` | "complete", 120 of 120, 333.9 s against 531.2 s; first to last 326.7 s against 307.5 s planned (+6.2 %); no stop | pass |
+| Sharp depth 114 to 128 at f/8 | **117.7 units** (lens memory record; summary "about 118 focus units; a step of 16") | pass |
+| Source "dense cluster" at about 30 units | "dense cluster: 36 positions spaced 29 units" (9.9 widths as restated) | pass |
+| No `fallback` | absent | pass |
+| Within 4 % of the first pass | -2.1 % against pass 1's 120.2 (+1.4 % against pass 2's 116.1) | pass |
+| Refutes: a fall-back, a width outside 110 to 135, over 6 % between passes | not met at f/8 | not refuted |
+| Readout as shown | Sharp depth "110 units", Step 15, "set f/5.6" (restated); In focus "56,205 – 62,386" | see section 6 |
+
+Its sweep: window 53,571 to 63,487, 54 positions, range 56,206 to 62,294, busiest 56,612; curve 851.8 (306 tiles).
+Journal: grid 116 to 117 apart (47 gaps), cluster 29 apart (40 gaps).
+
+**The deadline and the stall timer stayed quiet in every pass.** `gives_up_seconds` counted down from about
+603, 614 and 504 s at the first RAWs and stood at 247, 239 and 223 s with 129 of 138, 136 of 141 and 110 of 120
+taken. No give-up words, no Stop, no `stop` event. Planned against taken, first to last frame: 361.2 / 378.7 s,
+368.6 / 388.1 s, 307.5 / 326.7 s: the host's timing read 4.8 to 6.2 % under the rig (the run sheet said 8 to 9 %).
+The running line read as designed, "Survey: 0 of 138 RAWs, about 6 min left" to "Survey: 138 RAWs taken, read on
+this PC". No capture during a sweep in any pass.
+
+Each pass also shot its test pair (2 single RAWs), the aperture arms (9 at f/5.6 and 9 at f/11) and one proof
+plane; the product deleted those folders itself (only the survey folders were new on D: after each pass).
+
+## 6. What read wrongly or surprised (for the root; nothing changed here)
+
+1. **The readout and the summary disagree after the aperture choice.** On passes 2 and 3 the comparison chose
+   f/5.6 ("f/5.6: finest detail ×1.17 over f/8"; "f/5.6: f/8 ×1.13, within the error and twice the exposure"), and
+   the result's width and step were restated to f/5.6: the readout says "Sharp depth 109 units" / "110 units" and
+   Step 15, the summary in the same result says "about 116" / "about 118 focus units; a step of 16". The restated
+   108.8 falls under the run sheet's 110 line if read as the survey's reading. The owner's standing choice is f/8.
+   Pass 1 kept f/8 ("f/8: finest detail ×1.14 over f/5.6").
+2. **The lens memory misses a pass started where the previous one started** (section 5, pass 2): record at the
+   busiest position's bin, lookup at the sweep seed's bin. In the owner's flow the lens is left at the busiest
+   position, and a second Calibrate from there finds it (pass 3).
+3. **The busiest position flips** between the antenna club (about 56,600, passes 2 and 3) and the body (60,142,
+   pass 1), so the cluster sits on different parts of the subject: 116 to 118 units at the club, 120 at the body.
+4. **A finished pass fills its plan onto the host without Accept** (`plan_fill`): after pass 3 the host held Start
+   56,146 and End 62,445 with both marks set, step 15, a ladder at 0.8 s with a reactive 1/13 s, f/5.6 and 4 s.
+   The brief's "the result is read, not applied" does not hold for the host's plan; the restore put the owner's
+   back (section 8).
+5. In focus on passes 2 and 3 reaches 62,351 and 62,358 in the summary, about 2.1 widths above day 10's 62,109,
+   "still in focus at the last frame" (the run sheet's two-width line is for the first pass, which met it).
+
+## 7. As found (12:26 to 12:31, MEASURED from the devices)
+
+| Item | As found |
+| --- | --- |
+| Host | `disconnected`, "Camera shut down · supply off", sequence 97, MainPID 115392 |
+| Owner's plan | Start 23,850, End 25,206, `start_set`/`end_set` false, step 8, 500 / 128 / 120, ladder every 2 at 1/20 s with a reactive 1/200 s, subject 22,642, error correction on (2), managed power on, ROI 0.1 / 0.1 / 0.8 / 0.8 |
+| `lens_travel` | near 1,509, far 63,487 (FE 100mm F2.8 Macro GM OSS + 2X Teleconverter) |
+| Lens | `lens_restored` to 59,523; "lens returned to 59523" at the connect |
+| Camera at first connect | ISO 100, 1 s (655370), f/8, four-shot |
+| Holds | Heating enabled, on a desktop, `on_fail` stop, `desktop_connected` false; active [], alerts [], reminders [] |
+| Plugs | camera off 0 W, lamp off 0 W |
+| Thermostat (read) | Heat 21, furnace idle, indoor 21 C |
+| `capture.json`, `holds.json` (size and time only) | 239 B, 672 B, times recorded |
+| `capture-lens-memory.json` | `6bd1cfe9…` |
+| `optical-cutoffs.json`, `optical-restore-choices.json` | `e5fb8436…`, `c67b6a05…` |
+| `%LOCALAPPDATA%\Strehl` listing (names, sizes, times; `hold-programs` left out) | 1,218 files; `holds` empty; `logs` absent |
+| `D:\StrehlCaptures` | 156 entries; 59.6 GB free |
+| Pi `holds.json` | `886447b0…` |
+| Processes | the owner's receiver (pid 109400) the only Strehl process; no quiet flag |
+
+## 8. Restore and as left (13:07:41 to 13:08:25, MEASURED from the devices)
+
+`d12.py restore`: desktop closed (`shutdown` accepted, pid 26904 gone); host idle; holds none; the owner's plan sent
+again (Start, End, step and ladder differed after the passes); the camera set to ISO 100, 1 s, f/8, four-shot, lens
+59,523, read back equal (13:07:50); lamp off through the host, camera off through the host; the settings file with
+the key deleted.
+
+| Item | As left | Equal |
+| --- | --- | --- |
+| Owner's plan | every field above, `start_set`/`end_set` false, ROI and `lens_travel` equal (`plan_diff` empty, 13:07:58) | yes |
+| Camera | ISO 100, 1 s, f/8, four-shot, lens 59,523 before power-off; `lens_restored` to 59,523 | yes |
+| Host | `disconnected`, "Camera shut down · supply off"; MainPID 115392, NRestarts 0 (never restarted) | yes (sequence now 115) |
+| Holds | active [], alerts [], reminders []; Heating `desktop_connected` false | yes |
+| Plugs | camera off 0 W, lamp off 0 W (13:07:51, read again 13:08:23) | yes |
+| Thermostat (read) | Heat 21, idle, 21 C | yes |
+| Owner's five files | sizes and times of `capture.json` and `holds.json`; SHA-256 of the other three | yes |
+| `%LOCALAPPDATA%\Strehl` listing | 1,218 files, no line differs; `holds` empty; `logs` absent | yes |
+| `D:\StrehlCaptures` | 156 entries, listing identical; 59.6 GB free | yes |
+| Pi `holds.json` | `886447b0…` | yes |
+| Scratch files holding the key | none | |
+| Processes of this lane | desktop 26904, screenshot 107516, passes, restore, logger 30444, dead-man 50576: all gone | |
+
+The camera was on from 12:31:02 to 13:07:51.
+
+## 9. Kept on disk
+
+| Folder (`C:\strehl-scratch\impl\rig\caps\day12\`) | What | Files | Bytes |
+| --- | --- | --- | --- |
+| `pass1\stack-1797626167959-115392` | Pass 1's survey (seeded, banded cluster 55 at 26.5) | 142 (138 RAWs) | 4,482,221,581 |
+| `pass2\stack-1797626842362-115392` | Pass 2's survey (seeded, cluster 55 at 30.6, at the antenna club) | 145 (141 RAWs) | 4,519,819,433 |
+| `pass3\stack-1797627536255-115392` | Pass 3's survey (lens memory, cluster 41 at 29.0) | 124 (120 RAWs) | 3,789,385,366 |
+
+12,791,426,380 bytes in all, counted and compared before and after each move. Pass 1's folder is the run sheet's
+"real banded cluster to replay offline against every long position"; pass 3's is the lens-memory cluster.
+
+In the repository, [rig-day12/results/](rig-day12/results/) (7.4 MB): each pass's progress log (`cal-pass*.log`),
+its 3 s polls (`cal-pass*.jsonl`), its final calibration snapshot (`cal-pass*.json`), the journal readings
+(`journal-pass*.json`), the driver's log (`d12.log`), the transitions log (`d12log.txt`), the thermostat reads,
+the dead-man's log, the trimmed as-found and as-left records, and the live view. Checked for addresses and keys
+before the commit (none). The scratch folder's caches and the binary copy are deleted after the commit.
+
+## 10. Traps met
+
+- Calibrate from a fixed lens position for a lens-memory pass, and the memory may be missed (section 5).
+- The pass's stand request goes out whatever the desktop's holds; check `desktop_connected` false first.
+- A finished pass leaves its own plan and aperture on the host without Accept; restore the plan from a script.
+- The driver's first end-of-pass test ended on pass 2 while its proof plane was still running; it now waits for
+  the proof's line (pass 2 was read again after the proof, `cal-pass2.json`).
+- The aperture comparison's restatement changes the readout's width; read the survey's f/8 reading from the lens
+  memory or the summary.
+
+## Part 2: the aperture series (13:14 to 13:35)
+
+The root's message after part 1: a capture only, no analysis. Which aperture is sharper at the close-up was never
+measured; the passes' aperture comparison flipped. Driver: [rig-day12/d12ap.py](rig-day12/d12ap.py) (`series`,
+`manifest`); the as-found, dead-man, camera-up and restore steps are part 1's `d12.py`. No test desktop ran: every
+run went to the host directly as a survey-kind `capture_positions` run, so no plan was written and no hold was
+asked. Small results in [rig-day12/results/part2/](rig-day12/results/part2/).
+
+### What was shot (MEASURED)
+
+| Time | Step |
+| --- | --- |
+| 13:14:49 | As found again (equal to part 1's as-left: plan, holds none, plugs 0 W, Heat 21 idle 21 C, owner files, 1,218 listed files, D: 156 entries and 59.6 GB free, Pi `holds.json` `886447b0…`, MainPID 115392) |
+| 13:15:05 | Dead-man pid 111244 (deadline 15:00); logger pid 92912 |
+| 13:15:09 to 13:15:21 | Camera powered through the host, connected 13:15:18 (ISO 100, 1 s, f/8, four-shot, lens returned to 59,523); lamp lit |
+| 13:15:22 to 13:18:42 | Warm-up: the series waited until the camera had been on 210 s with the lamp lit |
+| 13:18:42 to 13:33:59 | Ten runs, each moved off D: as it ended (`files` and `bytes` equal before and after each move) |
+| 13:34:07 to 13:34:20 | Restore and read-back |
+| 13:34:31, 13:34:40 | Logger stopped; dead-man stopped by pid after the last plug read (it never fired) |
+
+- **Positions:** 33, 15 units apart, 59,902 to 60,382, centred on pass 1's busiest 60,142; ascending in every run,
+  the host's approach to 59,774 first (from below). Every `focus_complete` read back the position asked (330 of
+  330).
+- **Exposure:** single-shot (`shots_per_plane` 1 read back), ISO 100; apertures and shutters set exactly as asked
+  and read back from the host and from the camera's own `FNumber` on every frame: f/5.6 at 0.5 s, f/6.3 at 0.6 s,
+  f/7.1 at 0.8 s, f/8 at 1 s, f/11 at 2 s. No nearest value was needed.
+- **Order:** round 1 f/5.6, 6.3, 7.1, 8, 11 (13:18:49 to 13:26:20); round 2 f/11, 8, 7.1, 6.3, 5.6 (to
+  13:33:58). 75 to 92 s a run of 33 RAWs from f/5.6 to f/8, 124 s at f/11.
+- **33 RAWs in every run, 330 in all; nothing missing.** Lamp 193.9 to 201.5 W at the frames (the host's reading
+  in each `capture_buffered`).
+- **The furnace** (thermostat read every 30 s, never written; Heat 21 throughout) ran on its own call from about
+  13:26:5x to 13:29:0x, during **round 2's f/11 run (29 of 33 frames) and the start of its f/8 run (16 of 33)**;
+  the manifest marks each frame with the nearest read (at most 15 s away). Round 1 was shot with the furnace idle.
+  The hand-over's unreviewed settle facts (frames smear while it runs and for about 8 to 9 minutes after) would
+  touch every run of round 2; the mirrored order lets round 1 stand alone.
+
+### The manifest
+
+`C:\strehl-scratch\impl\rig\caps\day12\aperture\manifest.json` (a copy in
+[results/part2/manifest.json](rig-day12/results/part2/manifest.json)): the positions, the ten runs (round,
+aperture and shutter as set and read back, folder, times, move check), and one row per RAW: file, round, aperture
+as set and as the camera read it, shutter code and seconds, the camera's shutter value, ISO as set and as the
+camera read it, position commanded and read back, capture time, the lamp's watts, and the nearest thermostat read
+(mode, target, state, indoor, seconds off).
+
+| Round | f/5.6 0.5 s | f/6.3 0.6 s | f/7.1 0.8 s | f/8 1 s | f/11 2 s |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 33 | 33 | 33 | 33 | 33 |
+| 2 | 33 | 33 | 33 | 33 (16 with the furnace running) | 33 (29 with the furnace running) |
+
+Folders `aperture\r<round>-f<aperture>-stack-<id>`: 371 files (330 RAWs, the runs' own records and the
+manifest), **11,325,963,450 bytes**.
+
+### As left (13:34:20, MEASURED from the devices)
+
+Plan equal (`plan_diff` empty: Start 23,850, End 25,206, marks unset, step 8, ladder, subject, error correction,
+managed power, ROI); camera ISO 100, 1 s, f/8, four-shot and lens 59,523 read back before power-off; host
+disconnected, "Camera shut down · supply off", MainPID 115392; holds none, alerts none; camera plug off 0 W, lamp
+plug off 0 W (13:34:14, read again 13:34:39); thermostat Heat 21, idle, 21 C (read); the owner's five files equal;
+the owner's listing 1,218 files, no line differs; `D:\StrehlCaptures` listing equal, 59.6 GB free; Pi `holds.json`
+equal; no scratch file holds the key; no process of this lane left.

@@ -1,0 +1,52 @@
+2026-12-18 13:15:22 ap: positions 59902 .. 60382 step 15 n 33
+13:15:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:15:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:16:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:16:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:17:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:17:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:18:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:18:42 ap: round 1 D: free 59.6 GB
+13:18:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:19:24 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:19:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:19:58 ap: run {"round": 1, "f_set": 560, "f_read": 560, "shutter_s_asked": 0.5, "shutter_code": 327690, "shutter_s_set": 0.5, "shutter_read": 327690, "iso_read": 100, "shots_read": 1, "folder": "r1-f560-stack-1797628723523-115392", "began_unix": 1797628723.5308537, "wall_s": 74.6, "phase": "complete", "files_bytes": [[37, 1122555187], [37, 1122555187]], "moved_equal": true}
+13:20:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:20:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:21:18 ap: run {"round": 1, "f_set": 630, "f_read": 630, "shutter_s_asked": 0.6, "shutter_code": 393226, "shutter_s_set": 0.6, "shutter_read": 393226, "iso_read": 100, "shots_read": 1, "folder": "r1-f630-stack-1797628798835-115392", "began_unix": 1797628798.838637, "wall_s": 79.8, "phase": "complete", "files_bytes": [[37, 1137599247], [37, 1137599247]], "moved_equal": true}
+13:21:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:21:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:22:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:22:44 ap: run {"round": 1, "f_set": 710, "f_read": 710, "shutter_s_asked": 0.8, "shutter_code": 524298, "shutter_s_set": 0.8, "shutter_read": 524298, "iso_read": 100, "shots_read": 1, "folder": "r1-f710-stack-1797628879577-115392", "began_unix": 1797628879.5884311, "wall_s": 84.6, "phase": "complete", "files_bytes": [[37, 1131102711], [37, 1131102711]], "moved_equal": true}
+13:22:56 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:23:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:23:56 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:24:16 ap: run {"round": 1, "f_set": 800, "f_read": 800, "shutter_s_asked": 1.0, "shutter_code": 655370, "shutter_s_set": 1.0, "shutter_read": 655370, "iso_read": 100, "shots_read": 1, "folder": "r1-f800-stack-1797628965076-115392", "began_unix": 1797628965.088398, "wall_s": 91.7, "phase": "complete", "files_bytes": [[37, 1131388519], [37, 1131388519]], "moved_equal": true}
+13:24:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:24:56 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:25:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:25:57 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:26:22 ap: run {"round": 1, "f_set": 1100, "f_read": 1100, "shutter_s_asked": 2.0, "shutter_code": 1310730, "shutter_s_set": 2.0, "shutter_read": 1310730, "iso_read": 100, "shots_read": 1, "folder": "r1-f1100-stack-1797629057701-115392", "began_unix": 1797629057.7075803, "wall_s": 124.5, "phase": "complete", "files_bytes": [[37, 1140963503], [37, 1140963503]], "moved_equal": true}
+2026-12-18 13:26:22 ap: round 2 D: free 59.6 GB
+13:26:27 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:26:57 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:27:27 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:27:57 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:28:26 ap: run {"round": 2, "f_set": 1100, "f_read": 1100, "shutter_s_asked": 2.0, "shutter_code": 1310730, "shutter_s_set": 2.0, "shutter_read": 1310730, "iso_read": 100, "shots_read": 1, "folder": "r2-f1100-stack-1797629182266-115392", "began_unix": 1797629182.2654042, "wall_s": 124.3, "phase": "complete", "files_bytes": [[37, 1137696762], [37, 1137696762]], "moved_equal": true}
+13:28:28 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:28:58 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:29:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:29:58 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:29:59 ap: run {"round": 2, "f_set": 800, "f_read": 800, "shutter_s_asked": 1.0, "shutter_code": 655370, "shutter_s_set": 1.0, "shutter_read": 655370, "iso_read": 100, "shots_read": 1, "folder": "r2-f800-stack-1797629307581-115392", "began_unix": 1797629307.5840793, "wall_s": 92.1, "phase": "complete", "files_bytes": [[37, 1133503057], [37, 1133503057]], "moved_equal": true}
+13:30:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:30:59 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:31:24 ap: run {"round": 2, "f_set": 710, "f_read": 710, "shutter_s_asked": 0.8, "shutter_code": 524298, "shutter_s_set": 0.8, "shutter_read": 524298, "iso_read": 100, "shots_read": 1, "folder": "r2-f710-stack-1797629400141-115392", "began_unix": 1797629400.1517353, "wall_s": 84.4, "phase": "complete", "files_bytes": [[37, 1133938835], [37, 1133938835]], "moved_equal": true}
+13:31:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:31:59 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:32:30 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:32:44 ap: run {"round": 2, "f_set": 630, "f_read": 630, "shutter_s_asked": 0.6, "shutter_code": 393226, "shutter_s_set": 0.6, "shutter_read": 393226, "iso_read": 100, "shots_read": 1, "folder": "r2-f630-stack-1797629485283-115392", "began_unix": 1797629485.2986238, "wall_s": 78.9, "phase": "complete", "files_bytes": [[37, 1132712332], [37, 1132712332]], "moved_equal": true}
+13:33:00 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+13:33:30 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-18 13:33:59 ap: run {"round": 2, "f_set": 560, "f_read": 560, "shutter_s_asked": 0.5, "shutter_code": 327690, "shutter_s_set": 0.5, "shutter_read": 327690, "iso_read": 100, "shots_read": 1, "folder": "r2-f560-stack-1797629565174-115392", "began_unix": 1797629565.1779597, "wall_s": 74.5, "phase": "complete", "files_bytes": [[37, 1124304157], [37, 1124304157]], "moved_equal": true}
+2026-12-18 13:33:59 ap: series done in 1118 s
+13:34:00 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
