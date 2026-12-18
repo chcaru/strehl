@@ -61,6 +61,9 @@ def run(block, pos, lamp, iso, seconds, groups, move_away, note):
         fr.run_positions(tag, [pos] * groups, 800, iso, [code] * groups, 4,
                          '%s: %d four-shot groups at %d, ISO %d, %g s' % (block, groups, pos, iso, seconds), lamp=(lamp == 'on'))
     t1 = time.time()
+    e = rigx.state().get('exposure') or {}
+    iso_read, shutter_read = e.get('iso'), e.get('shutter')
+    out(step='read-back', iso=iso_read, shutter=shutter_read, want=[iso, code])
     fr.KEEP = KEEP0 / block
     fr.KEEP.mkdir(parents=True, exist_ok=True)
     fr.move(tag)
@@ -70,7 +73,7 @@ def run(block, pos, lamp, iso, seconds, groups, move_away, note):
     th1 = nl.tread('after ' + tag)
     folders = [r['folder'] for r in rows]
     rec = {'block': block, 'tag': tag, 'focus': pos, 'iso': iso, 'shutter_s': seconds, 'shutter_code': code,
-           'groups': groups, 'lamp': lamp, 'move_away_units': move_away or 0, 'note': note,
+           'groups': groups, 'lamp': lamp, 'iso_read_back': iso_read, 'shutter_read_back': shutter_read, 'move_away_units': move_away or 0, 'note': note,
            'folders': folders, 'journals': [str(pathlib.Path(f) / 'events.jsonl') for f in folders],
            'frames': sum(r.get('frames_on_disk') or 0 for r in rows), 'gb': round(sum(r.get('stored_gb') or 0 for r in rows), 3),
            'start': time.strftime('%H:%M:%S', time.localtime(t0)), 'end': time.strftime('%H:%M:%S', time.localtime(t1)),
@@ -110,7 +113,15 @@ if __name__ == '__main__':
         out(step='lamp-off', plug=p, manage=rigx.state()['power']['manage_stack'])
         assert not p['output'] and (p['watts'] or 0) < 1.0, 'lamp not off'
     else:
+        # 02:32: A5's first try failed ("Nothing in focus anywhere") because the dark set had left the lamp's plug cut.
+        if not day2.plug('light')['output']:
+            day2.plug('light', 'on')
+            time.sleep(2)
         rigx.set_light(True)
+        time.sleep(3)
+        p = day2.plug('light')
+        out(step='lamp-on', plug=p)
+        assert p['output'] and (p['watts'] or 0) > 100, 'lamp not lit'
     for r in range(rounds):
         for iso, sec, g in specs:
             n = g // rounds + (1 if r < g % rounds else 0)
@@ -127,5 +138,10 @@ if __name__ == '__main__':
         rigx.cmd('power_plan', enabled=True)
         rigx.wait(lambda q: not q['busy'] and q['power']['manage_stack'], 60)
         out(step='managed-power-back', manage=rigx.state()['power']['manage_stack'])
+        day2.plug('light', 'on')
+        time.sleep(2)
+        rigx.set_light(True)
+        time.sleep(3)
+        out(step='lamp-plug-back-on', plug=day2.plug('light'))
     rigx.set_exposure(100, rigx.state()['exposure'].get('shutter'))
     out(step='done', iso_now=rigx.state()['exposure'].get('iso'))
