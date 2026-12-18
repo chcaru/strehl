@@ -41,6 +41,11 @@ struct P {
     bal: vec4<f32>,
     // Noise model of a green photosite: gain DN per electron, (read DN)^2.
     v: vec4<f32>,
+    // The registration's form (lane qf-gate, Q13): 0 the nine sums a row of
+    // positions; 1 the gain-term form's thirteen (`pixel_shift::GAIN_ROW`),
+    // with the reference's three more per row after its five. Unused,
+    // unused, unused.
+    q: vec4<u32>,
 }
 
 @group(0) @binding(0) var<uniform> p: P;
@@ -49,7 +54,8 @@ struct P {
 // Integral images, (iw + 1) x (ih + 1) each.
 @group(0) @binding(2) var<storage, read_write> ints: array<f64>;
 // Reference terms: [c, gx, gy] per position row by row, then per row of
-// positions [gx gx, gx gy, gy gy, c, count].
+// positions [gx gx, gx gy, gy gy, c, count], then in the gain-term form per
+// row [gx c, gy c, c c].
 @group(0) @binding(3) var<storage, read_write> terms: array<f64>;
 // Results read back by the host.
 @group(0) @binding(4) var<storage, read_write> out: array<f64>;
@@ -166,6 +172,10 @@ fn ref_terms(@builtin(global_invocation_id) id: vec3<u32>) {
     var s2 = f64(0.0);
     var s3 = f64(0.0);
     var s4 = f64(0.0);
+    var s5 = f64(0.0);
+    var s6 = f64(0.0);
+    var s7 = f64(0.0);
+    let gain = p.q.x == 1u;
     for (var i = 0u; i < nx; i = i + 1u) {
         let x = p.roi.x + i32(i) * step;
         let b00 = block(r, x, y);
@@ -192,6 +202,11 @@ fn ref_terms(@builtin(global_invocation_id) id: vec3<u32>) {
         s2 = s2 + gy * gy;
         s3 = s3 + c;
         s4 = s4 + f64(1.0);
+        if (gain) {
+            s5 = s5 + gx * c;
+            s6 = s6 + gy * c;
+            s7 = s7 + c * c;
+        }
         let o = 3u * (j * nx + i);
         terms[o] = c;
         terms[o + 1u] = gx;
@@ -203,17 +218,28 @@ fn ref_terms(@builtin(global_invocation_id) id: vec3<u32>) {
     terms[o + 2u] = s2;
     terms[o + 3u] = s3;
     terms[o + 4u] = s4;
+    if (gain) {
+        let q = 3u * nx * ny + 5u * ny + 3u * j;
+        terms[q] = s5;
+        terms[q + 1u] = s6;
+        terms[q + 2u] = s7;
+    }
 }
 
 // `Terms::normal`: invocation j writes row j's nine sums
 // `[gx gx, gx gy, gy gy, gx e, gy e, kk, c, e e, count]`, from the member
-// integral at `p.m.y` read at offset `p.n.xy`.
+// integral at `p.m.y` read at offset `p.n.xy`; in the gain-term form
+// (`p.q.x == 1`) `Terms::normal_gain`'s thirteen.
 @compute @workgroup_size(32)
 fn normal(@builtin(global_invocation_id) id: vec3<u32>) {
     let j = id.x;
     let nx = u32(p.roi.z);
     let ny = u32(p.roi.w);
     if (j >= ny) { return; }
+    if (p.q.x == 1u) {
+        normal_gain(j, nx, ny);
+        return;
+    }
     let k = u32(p.m.y);
     let step = p.m.x;
     let y = p.roi.y + i32(j) * step;
@@ -247,6 +273,51 @@ fn normal(@builtin(global_invocation_id) id: vec3<u32>) {
     out[r + 6u] = terms[s + 3u];
     out[r + 7u] = a7;
     out[r + 8u] = terms[s + 4u];
+}
+
+// `Terms::normal_gain`: row j's thirteen sums `[gx gx, gx gy, gy gy, gx kk,
+// gy kk, kk, c, kk kk, count, gx c, gy c, c c, kk c]`; the host finishes
+// them (`pixel_shift::gain_normal`), so no division runs here.
+fn normal_gain(j: u32, nx: u32, ny: u32) {
+    let k = u32(p.m.y);
+    let step = p.m.x;
+    let y = p.roi.y + i32(j) * step;
+    var m3 = f64(0.0);
+    var m4 = f64(0.0);
+    var a5 = f64(0.0);
+    var m7 = f64(0.0);
+    var m12 = f64(0.0);
+    for (var q = 0u; q < nx; q = q + 1u) {
+        var i = q;
+        if (p.t.w == 1u) { i = nx - 1u - q; }
+        let x = p.roi.x + i32(i) * step;
+        let o = 3u * (j * nx + i);
+        let c = terms[o];
+        let gx = terms[o + 1u];
+        let gy = terms[o + 2u];
+        let kk = luma(k, x + p.n.x, y + p.n.y);
+        m3 = m3 + gx * kk;
+        m4 = m4 + gy * kk;
+        a5 = a5 + kk;
+        m7 = m7 + kk * kk;
+        m12 = m12 + kk * c;
+    }
+    let s = 3u * nx * ny + 5u * j;
+    let g = 3u * nx * ny + 5u * ny + 3u * j;
+    let r = 13u * j;
+    out[r] = terms[s];
+    out[r + 1u] = terms[s + 1u];
+    out[r + 2u] = terms[s + 2u];
+    out[r + 3u] = m3;
+    out[r + 4u] = m4;
+    out[r + 5u] = a5;
+    out[r + 6u] = terms[s + 3u];
+    out[r + 7u] = m7;
+    out[r + 8u] = terms[s + 4u];
+    out[r + 9u] = terms[g];
+    out[r + 10u] = terms[g + 1u];
+    out[r + 11u] = terms[g + 2u];
+    out[r + 12u] = m12;
 }
 
 // One witness site's terms (`witness_row_terms`'s, at the buffer's edges as

@@ -163,7 +163,11 @@ pub(crate) fn windowed() -> &'static Windowed {
 /// level floor from the first green plane's model.
 pub fn window_settings(noise: &strehl_core::noise::NoiseModel) -> windows::Settings {
     let g = noise.plane(strehl_core::CfaPlane::G1);
-    windows::settings(windows::level_floor_dn(g.read_floor_dn(), g.gain_dn_per_e))
+    windows::Settings {
+        // Lane qf-gate: the block start with the group check's gain term.
+        gain_term: super::group_check_gain(),
+        ..windows::settings(windows::level_floor_dn(g.read_floor_dn(), g.gain_dn_per_e))
+    }
 }
 
 /// Measure a group from its windows; with every member accepted, the
@@ -1407,6 +1411,233 @@ mod review2 {
                         rms / sigma
                     ));
                     eprintln!("{line} -> {windows_verdict}");
+                }
+            }
+        }
+    }
+
+    /// Lane qf-gate (quality fixes 2026-12-18, Q13): the review's
+    /// `qhr_gain_fallback` (branch `impl/qh-review-raw`, 5ad8e0c77) made to
+    /// run the fix itself, not its emulation. Every group is judged by the
+    /// default gate (witness, then the windows first, `judge` with residual
+    /// compensation) in this process's arm: run it once with
+    /// `STREHL_GROUP_CHECK_GAIN` unset (today) and once with it `on`; each
+    /// line says which. No member is divided by a measured gain here: the
+    /// gain term inside the fit is what is tested.
+    ///
+    /// `qf_scaled`: the frame with every unpinned active sample's signal
+    /// above black multiplied by `g` (a pinned sample stays pinned; the
+    /// result is clamped to white), as the review scaled it.
+    fn qf_scaled(f: &strehl_raw::Frame, g: f64) -> strehl_raw::Frame {
+        let mut out = f.clone();
+        let (black, white) = (f64::from(f.levels.black), f64::from(f.levels.white));
+        let pin = black + f64::from(pixel_shift::CLIP_FRACTION) * (white - black);
+        let (ax, ay, st, w, h) = (
+            f.active.x,
+            f.active.y,
+            f.stride,
+            f.active.width,
+            f.active.height,
+        );
+        out.data[ay * st..(ay + h) * st]
+            .par_chunks_mut(st)
+            .for_each(|row| {
+                for v in &mut row[ax..ax + w] {
+                    let s = f64::from(*v);
+                    if s < pin {
+                        *v = (black + (s - black) * g).round().clamp(0.0, white) as u16;
+                    }
+                }
+            });
+        out
+    }
+
+    /// The default gate's verdict on a group (windows first, the witness's
+    /// where the windows cannot place it), whether a retake would help, the
+    /// witness's verdict alone, and a line of numbers.
+    fn qf_judge(
+        four: [&strehl_raw::Frame; 4],
+        noise: &strehl_core::noise::NoiseModel,
+    ) -> (String, bool, String, String) {
+        let r = ResidualMode::Compensate;
+        let (gm, _) = measure_with_tiles(four, noise);
+        let witness = judge(&gm, r).unwrap_or_else(|| "pass".into());
+        let (wm, rec) = measure_windows(four, noise, r, &gm);
+        let first = wm.as_ref().map(pairs_from_windows);
+        let (verdict, retake) = match &first {
+            Some(m) => (
+                format!(
+                    "windows placed -> {}",
+                    judge(m, r).unwrap_or_else(|| "pass".into())
+                ),
+                retake_helps(m, r),
+            ),
+            None => (
+                format!("windows NOT placed -> witness: {witness}"),
+                retake_helps(&gm, r),
+            ),
+        };
+        let mut line = format!(
+            "witness structure {:?} gains {:?} offsets {:?};",
+            gm.check.precision[1..]
+                .iter()
+                .map(|p| (p * 1e3).round() / 1e3)
+                .collect::<Vec<_>>(),
+            gm.check.gains[1..]
+                .iter()
+                .map(|p| (p * 1e4).round() / 1e4)
+                .collect::<Vec<_>>(),
+            &gm.check.offsets[1..],
+        );
+        for (k, p) in rec.placement.members.iter().enumerate() {
+            line.push_str(&format!(
+                " m{} ({:+.3}, {:+.3}) gain {:.4} used {} {};",
+                k + 2,
+                p.position[0],
+                p.position[1],
+                p.gain,
+                p.windows_used,
+                p.reason.unwrap_or("accepted")
+            ));
+        }
+        (verdict, retake, witness, line)
+    }
+
+    ///   QF_GROUPS="a1,a2,a3,a4;b1,b2,b3,b4" QF_GAINS="1,0.98,0.95,0.9" QF_MEMBER=3
+    ///   QF_PLANT=member1.ARW.straw QF_MOVES="0.5,1,2" [STREHL_GROUP_CHECK_GAIN=on]
+    ///   cargo test --release -p strehl-cli --lib qf_gain_fallback -- --ignored --nocapture
+    #[test]
+    #[ignore = "lane qf-gate: needs real RAWs; minutes in release"]
+    fn qf_gain_fallback() {
+        let arm = if group_check_gain_setting().expect("the switch") {
+            "ON"
+        } else {
+            "off"
+        };
+        let list = |key: &str, default: &str| -> Vec<f64> {
+            std::env::var(key)
+                .unwrap_or_else(|_| default.into())
+                .split(',')
+                .map(|s| s.trim().parse().expect("a number"))
+                .collect()
+        };
+        let gains = list("QF_GAINS", "1");
+        let moves = list("QF_MOVES", "0.5");
+        let who: usize = std::env::var("QF_MEMBER")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(3);
+        let noise_of = |f: &strehl_raw::Frame| {
+            strehl_core::profile::noise_model_for(
+                &f.camera,
+                f.iso,
+                strehl_core::noise::Levels {
+                    black: f.levels.black,
+                    white: f.levels.white,
+                },
+            )
+        };
+        let report =
+            |tag: &str, frames: &[strehl_raw::Frame], noise: &strehl_core::noise::NoiseModel| {
+                let four = [&frames[0], &frames[1], &frames[2], &frames[3]];
+                let (v, retake, w, line) = qf_judge(four, noise);
+                eprintln!("QF {arm} {tag} | {v} | retake {retake} | witness alone: {w} | {line}");
+            };
+        for group in std::env::var("QF_GROUPS")
+            .unwrap_or_default()
+            .split(';')
+            .filter(|g| !g.trim().is_empty())
+        {
+            let paths: Vec<&str> = group.split(',').map(str::trim).collect();
+            assert_eq!(paths.len(), 4, "four members");
+            let real: Vec<strehl_raw::Frame> = paths
+                .iter()
+                .map(|p| strehl_raw::decode(std::path::Path::new(p)).expect("decode"))
+                .collect();
+            let noise = noise_of(&real[0]);
+            let name = std::path::Path::new(paths[0])
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .to_string();
+            for &g in &gains {
+                let frames: Vec<strehl_raw::Frame> = real
+                    .iter()
+                    .enumerate()
+                    .map(|(k, f)| {
+                        if k + 1 == who && g != 1.0 {
+                            qf_scaled(f, g)
+                        } else {
+                            f.clone()
+                        }
+                    })
+                    .collect();
+                report(&format!("{name} m{who} x{g:.3}"), &frames, &noise);
+            }
+        }
+        // Planted: a group made from a real member 1 at measured places
+        // (group 2 of the 8 s repeat set, as the windows placed it), still or
+        // with a subject patch of member 3 (a ninth of the area round the
+        // best window) moved by each of `QF_MOVES` photosites, at each gain.
+        if let Ok(path) = std::env::var("QF_PLANT") {
+            let f = strehl_raw::decode(std::path::Path::new(&path)).expect("decode");
+            let noise = noise_of(&f);
+            let (planes, w, h) = scene(&f, false);
+            let base = [0.31, 0.17];
+            let set = [[-0.091, -0.894], [0.924, -0.900], [0.572, 0.111]];
+            let offs: Vec<[f64; 2]> = std::iter::once([0.0, 0.0]).chain(set).collect();
+            let at = |k: usize, extra: f64| {
+                member(
+                    &f,
+                    &planes,
+                    (w, h),
+                    [base[0] + offs[k][0] + extra, base[1] + offs[k][1]],
+                    &noise,
+                    k as u64 + 11,
+                )
+            };
+            let fixed: Vec<strehl_raw::Frame> = (0..4).map(|k| at(k, 0.0)).collect();
+            let best = {
+                let four = [&fixed[0], &fixed[1], &fixed[2], &fixed[3]];
+                let (gm, _) = measure_with_tiles(four, &noise);
+                let (_, rec) = measure_windows(four, &noise, ResidualMode::Compensate, &gm);
+                rec.placement.windows[0]
+            };
+            let (cx, cy) = (best[0] + 256, best[1] + 256);
+            let (x0, x1, y0, y1) = (
+                cx.saturating_sub(w / 6),
+                (cx + w / 6).min(w),
+                cy.saturating_sub(h / 6),
+                (cy + h / 6).min(h),
+            );
+            let moved_by = |mv: f64| {
+                let full = at(2, mv);
+                let mut m = fixed[2].clone();
+                let (ax, ay, st) = (f.active.x, f.active.y, f.stride);
+                for y in y0..y1 {
+                    let o = (ay + y) * st + ax;
+                    m.data[o + x0..o + x1].copy_from_slice(&full.data[o + x0..o + x1]);
+                }
+                m
+            };
+            let mut arms: Vec<(String, strehl_raw::Frame)> =
+                vec![("still".into(), fixed[2].clone())];
+            for &mv in &moves {
+                arms.push((format!("subject-moved-{mv}"), moved_by(mv)));
+            }
+            for (tag, m3) in arms {
+                for &g in &gains {
+                    let frames: Vec<strehl_raw::Frame> = vec![
+                        fixed[0].clone(),
+                        fixed[1].clone(),
+                        if g != 1.0 {
+                            qf_scaled(&m3, g)
+                        } else {
+                            m3.clone()
+                        },
+                        fixed[3].clone(),
+                    ];
+                    report(&format!("PLANT {tag} m3 x{g:.3}"), &frames, &noise);
                 }
             }
         }

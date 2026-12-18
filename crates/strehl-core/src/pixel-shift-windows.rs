@@ -175,6 +175,12 @@ pub struct Settings {
     /// `false` uses the group check's white-balanced luma of every colour
     /// (for comparison).
     pub green_only: bool,
+    /// The block start's fit ([`Estimator::Block`], [`Estimator::Iterated`])
+    /// with the gain term (`crate::pixel_shift::gain_normal`; lane qf-gate,
+    /// log entry Q13): a member whose light changed by a few per cent keeps
+    /// its windows. Off in [`settings`]; the command line sets it from its
+    /// switch.
+    pub gain_term: bool,
 }
 
 /// How a window registers a member against member 1.
@@ -223,6 +229,7 @@ pub const fn settings(level_floor_dn: f32) -> Settings {
         quarters_lit: true,
         accept_sigma: ACCEPT_SIGMA,
         green_only: true,
+        gain_term: false,
     }
 }
 
@@ -239,6 +246,7 @@ pub const fn settings_before_review(level_floor_dn: f32) -> Settings {
         quarters_lit: false,
         accept_sigma: f64::INFINITY,
         green_only: true,
+        gain_term: false,
     }
 }
 
@@ -1115,7 +1123,10 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
                 (2 * WINDOW) as isize,
             ];
             (
-                block.then(|| crate::pixel_shift::Reference::new_in(&m[0], BLOCK_SEARCH, roi)),
+                block.then(|| {
+                    crate::pixel_shift::Reference::new_in(&m[0], BLOCK_SEARCH, roi)
+                        .with_gain_term(s.gain_term)
+                }),
                 if iterated {
                     IterRef::new(&m[0], &wb, roi)
                 } else {

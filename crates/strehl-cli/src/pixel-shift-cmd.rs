@@ -400,11 +400,17 @@ pub fn check_group(m: &[MemberView<'_>; 4]) -> GroupCheck {
     check_from_fits(group_fits(m))
 }
 
-/// Members 2-4 registered against member 1 on the CPU.
+/// Members 2-4 registered against member 1 on the CPU, with the gain term
+/// when this process asks for it ([`group_check_gain`]).
 fn group_fits(m: &[MemberView<'_>; 4]) -> [pixel_shift::Fit; 3] {
+    group_fits_with(m, group_check_gain())
+}
+
+/// [`group_fits`] with the gain term on or off whatever the switch.
+fn group_fits_with(m: &[MemberView<'_>; 4], gain_term: bool) -> [pixel_shift::Fit; 3] {
     // One reference integral for the three fits, which run side by side
     // (each fit is a pure function of its two members).
-    let reference = pixel_shift::Reference::new(&m[0], CHECK_SEARCH);
+    let reference = pixel_shift::Reference::new(&m[0], CHECK_SEARCH).with_gain_term(gain_term);
     let fits: Vec<pixel_shift::Fit> = m[1..]
         .par_iter()
         .map(|member| reference.register(member, CHECK_STEP))
@@ -470,6 +476,9 @@ pub fn run(args: &PixelShiftArgs) -> Result<()> {
     }
     let residual = ResidualMode::from_env()?;
     let offsets_mode = OffsetsMode::from_env()?;
+    if group_check_gain_setting()? {
+        println!("group check     : members fitted with a gain term ({GROUP_CHECK_GAIN_ENV}=on)");
+    }
     // Pass 1: geometry, gains and photon-transfer bins under the injected model.
     let mut reports = Vec::new();
     let mut ptc = Vec::new();
@@ -917,6 +926,9 @@ pub struct GroupJournal {
     /// Records written, and records used, this process.
     written: std::sync::atomic::AtomicUsize,
     used: std::sync::atomic::AtomicUsize,
+    /// The group check version its records are read and written at
+    /// ([`group_check_version`]: with the gain term, a version of its own).
+    version: u32,
 }
 
 /// A stable identity of the injected noise model (SHA-256 of its `Debug`,
@@ -1028,16 +1040,20 @@ fn measurement_from_json(v: &Value) -> Option<GroupMeasurement> {
     })
 }
 
-/// The journal's windows records in `path` of this code's versions (a torn
-/// or foreign line is skipped), by key and identity.
-fn load_windows(path: &Path) -> HashMap<(JournalKey, String), offsets::WindowRemeasure> {
+/// The journal's windows records in `path` of this code's versions (group
+/// check `version`, [`group_check_version`]; a torn or foreign line is
+/// skipped), by key and identity.
+fn load_windows(
+    path: &Path,
+    version: u32,
+) -> HashMap<(JournalKey, String), offsets::WindowRemeasure> {
     let mut windows = HashMap::new();
     if let Ok(text) = std::fs::read_to_string(path) {
         for line in text.lines() {
             let Ok(r) = serde_json::from_str::<Value>(line) else {
                 continue;
             };
-            if r["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION))
+            if r["v"].as_u64() != Some(u64::from(version))
                 || r["wv"].as_u64() != Some(u64::from(WINDOWS_JOURNAL_VERSION))
             {
                 continue;
@@ -1067,6 +1083,12 @@ impl GroupJournal {
     /// of this code version (a torn or foreign line is skipped), or `None`
     /// under `STREHL_GROUP_JOURNAL=off`.
     pub fn open(dir: &Path) -> Result<Option<Self>> {
+        group_check_gain_setting()?;
+        Self::open_at(dir, group_check_version())
+    }
+
+    /// [`Self::open`] at the group check version `version`.
+    fn open_at(dir: &Path, version: u32) -> Result<Option<Self>> {
         if !journal_enabled()? {
             return Ok(None);
         }
@@ -1080,13 +1102,19 @@ impl GroupJournal {
         let path = crate::align_cmd::cache_root()
             .join("groups")
             .join(format!("{leaf}-{}.jsonl", &hex(&digest)[..16]));
+        Ok(Some(Self::at_path(path, version)))
+    }
+
+    /// The journal whose measurements are kept in `path` (fields and windows
+    /// beside it), with its records of group check `version`.
+    fn at_path(path: PathBuf, version: u32) -> Self {
         let mut records = HashMap::new();
         if let Ok(text) = std::fs::read_to_string(&path) {
             for line in text.lines() {
                 let Ok(r) = serde_json::from_str::<Value>(line) else {
                     continue;
                 };
-                if r["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION)) {
+                if r["v"].as_u64() != Some(u64::from(version)) {
                     continue;
                 }
                 let (Some(shas), Some(noise), Some(m)) = (
@@ -1112,7 +1140,7 @@ impl GroupJournal {
                 let Ok(r) = serde_json::from_str::<Value>(line) else {
                     continue;
                 };
-                if r["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION))
+                if r["v"].as_u64() != Some(u64::from(version))
                     || r["fv"].as_u64() != Some(u64::from(FIELDS_VERSION))
                 {
                     continue;
@@ -1136,8 +1164,8 @@ impl GroupJournal {
             }
         }
         let windows_path = path.with_extension("windows.jsonl");
-        let windows = load_windows(&windows_path);
-        Ok(Some(Self {
+        let windows = load_windows(&windows_path, version);
+        Self {
             path,
             records: std::sync::Mutex::new(records),
             fields_path,
@@ -1146,7 +1174,8 @@ impl GroupJournal {
             windows: std::sync::Mutex::new(windows),
             written: Default::default(),
             used: Default::default(),
-        }))
+            version,
+        }
     }
 
     /// The four members' archive SHA-256, if every one is an archive.
@@ -1171,7 +1200,7 @@ impl GroupJournal {
     pub fn append(&self, key: JournalKey, plane: usize, m: &GroupMeasurement) {
         use std::io::Write;
         let line = json!({
-            "v": GROUP_CHECK_VERSION,
+            "v": self.version,
             "sha256": key.0,
             "noise": key.1,
             "plane": plane,
@@ -1219,7 +1248,7 @@ impl GroupJournal {
     ) {
         use std::io::Write;
         let line = json!({
-            "v": GROUP_CHECK_VERSION,
+            "v": self.version,
             "fv": FIELDS_VERSION,
             "sha256": key.0,
             "noise": key.1,
@@ -1277,7 +1306,7 @@ impl GroupJournal {
     ) {
         use std::io::Write;
         let line = json!({
-            "v": GROUP_CHECK_VERSION,
+            "v": self.version,
             "wv": WINDOWS_JOURNAL_VERSION,
             "sha256": key.0,
             "noise": key.1,
@@ -1417,7 +1446,7 @@ pub(crate) fn journal_placements(path: &Path) -> Result<HashMap<String, [[f64; 2
         let Ok(v) = serde_json::from_str::<Value>(line) else {
             continue;
         };
-        if v["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION)) {
+        if v["v"].as_u64() != Some(u64::from(group_check_version())) {
             continue;
         }
         let (Some(sha), Some(m)) = (v["sha256"][0].as_str(), measurement_from_json(&v["m"])) else {
@@ -1713,7 +1742,71 @@ pub struct GroupMeasurement {
 /// on scenes whose red and blue differ in detail.
 /// 4 (2026-11-27): the witness reports how many tiles it measured
 /// ([`WitnessSummary::local_tiles`]).
+/// A process with the gain term on ([`GROUP_CHECK_GAIN_ENV`]) measures at
+/// [`group_check_version`] instead.
 pub const GROUP_CHECK_VERSION: u32 = 4;
+
+/// Set in the group check version of a measurement made with the gain term
+/// ([`group_check_version`]): far above any version number, so a later
+/// bump of [`GROUP_CHECK_VERSION`] never meets it. A journal record of one
+/// form is never read by a process of the other, and a build that predates
+/// the gain term reads none of its records.
+pub const GAIN_TERM_VERSION_BIT: u32 = 1 << 16;
+
+/// `STREHL_GROUP_CHECK_GAIN` (lane qf-gate, quality hunt Q13): `on` fits
+/// each member of a four-shot group with a gain term (`e = kk / g - c`,
+/// `g` from the fit's own sums: `pixel_shift::gain_normal`), in the group
+/// check on the CPU and the device and in the windows' per-window start,
+/// so a change of light of a few per cent between a group's members no
+/// longer reads as "offsets unmeasurable". `off` (the default, unset or
+/// empty) is the fit without it, bit for bit as before. Measurements with
+/// it on are journaled at a version of their own
+/// ([`GAIN_TERM_VERSION_BIT`]). Off by default until it is timed and
+/// reviewed.
+pub const GROUP_CHECK_GAIN_ENV: &str = "STREHL_GROUP_CHECK_GAIN";
+
+/// Whether `v` (the switch's value) asks for the gain term.
+fn group_check_gain_from(v: Option<&str>) -> Result<bool> {
+    match v.map(str::trim) {
+        None | Some("") | Some("off") | Some("0") => Ok(false),
+        Some("on") | Some("1") => Ok(true),
+        Some(other) => anyhow::bail!("{GROUP_CHECK_GAIN_ENV}={other:?} is not on or off"),
+    }
+}
+
+/// [`GROUP_CHECK_GAIN_ENV`] read once per process: a malformed value is an
+/// error where the group journal is opened (a render's and `follow`'s
+/// start) and in `strehl pixel-shift`; elsewhere it reads as off.
+pub fn group_check_gain_setting() -> Result<bool> {
+    static SETTING: std::sync::OnceLock<Result<bool, String>> = std::sync::OnceLock::new();
+    SETTING
+        .get_or_init(|| {
+            group_check_gain_from(std::env::var(GROUP_CHECK_GAIN_ENV).ok().as_deref())
+                .map_err(|e| e.to_string())
+        })
+        .clone()
+        .map_err(anyhow::Error::msg)
+}
+
+/// Whether this process fits members with the gain term
+/// ([`GROUP_CHECK_GAIN_ENV`]).
+pub fn group_check_gain() -> bool {
+    group_check_gain_setting().unwrap_or(false)
+}
+
+/// The version of this process's group measurements: [`GROUP_CHECK_VERSION`],
+/// with [`GAIN_TERM_VERSION_BIT`] set under the gain term.
+pub fn group_check_version() -> u32 {
+    version_of(group_check_gain())
+}
+
+fn version_of(gain_term: bool) -> u32 {
+    if gain_term {
+        GROUP_CHECK_VERSION | GAIN_TERM_VERSION_BIT
+    } else {
+        GROUP_CHECK_VERSION
+    }
+}
 
 /// The version of the journal's windows records (lane gate-windows): bump
 /// when `offsets::measure_windows` or what it keeps changes.
@@ -1849,7 +1942,14 @@ fn device_check(
         return None;
     }
     let plane = noise.plane(strehl_core::CfaPlane::G1);
-    match strehl_gpu::group_check::group_check(m, CHECK_SEARCH, CHECK_STEP, CHECK_TILE, plane) {
+    match strehl_gpu::group_check::group_check_gain_term(
+        m,
+        CHECK_SEARCH,
+        CHECK_STEP,
+        CHECK_TILE,
+        plane,
+        group_check_gain(),
+    ) {
         Ok(d) => {
             if verify {
                 let fits = group_fits(m);
@@ -2029,8 +2129,19 @@ fn measure_impl(
     noise: &strehl_core::noise::NoiseModel,
     ptc: bool,
 ) -> (GroupMeasurement, Option<pixel_shift::Witness>) {
+    measure_impl_with(frames, noise, ptc, group_check_gain())
+}
+
+/// [`measure_impl`] with the gain term on or off whatever the switch (the
+/// CPU path; tests compare the two forms in one process).
+fn measure_impl_with(
+    frames: [&strehl_raw::Frame; 4],
+    noise: &strehl_core::noise::NoiseModel,
+    ptc: bool,
+    gain_term: bool,
+) -> (GroupMeasurement, Option<pixel_shift::Witness>) {
     let m = views_of(frames);
-    let c = check_group(&m);
+    let c = check_from_fits(group_fits_with(&m, gain_term));
     let witness = c.parities.then(|| {
         let variance = |s| noise.variance(strehl_core::CfaPlane::G1, s);
         if ptc {
@@ -3680,6 +3791,7 @@ pub(crate) mod tests {
             windows: Default::default(),
             written: Default::default(),
             used: Default::default(),
+            version: GROUP_CHECK_VERSION,
         };
         let shas = || ["a".to_string(), "b".into(), "c".into(), "d".into()];
         let key: JournalKey = (shas(), "noise-1".into());
@@ -3687,8 +3799,10 @@ pub(crate) mod tests {
         journal.append_windows(key.clone(), &id, 3, &w);
         assert!(journal.get_windows(&key, &id).is_some());
         // Read back from the file, as a later process does.
-        let loaded = load_windows(&journal.windows_path);
+        let loaded = load_windows(&journal.windows_path, GROUP_CHECK_VERSION);
         assert!(loaded.contains_key(&(key.clone(), id.clone())));
+        // Lane qf-gate: a process with the gain term does not read it.
+        assert!(load_windows(&journal.windows_path, version_of(true)).is_empty());
         // Each input change misses.
         let mut changed = shas();
         changed[2] = "c-retaken".into();
@@ -4010,6 +4124,334 @@ pub(crate) mod tests {
                 .expect("group check");
         let through = finish_measurement(f, check_from_fits(d.fits), d.witness).0;
         assert_eq!(digest_of(&through), PINNED_DIGEST);
+    }
+
+    /// Lane qf-gate: the gain term's switch reads on and off, unset or empty
+    /// is off, and anything else is an error, not a silent off.
+    #[test]
+    fn the_gain_term_switch_reads_on_and_off() {
+        assert!(!group_check_gain_from(None).unwrap());
+        assert!(!group_check_gain_from(Some("")).unwrap());
+        assert!(!group_check_gain_from(Some("off")).unwrap());
+        assert!(!group_check_gain_from(Some(" 0 ")).unwrap());
+        assert!(group_check_gain_from(Some("on")).unwrap());
+        assert!(group_check_gain_from(Some("1")).unwrap());
+        assert!(group_check_gain_from(Some("yes")).is_err());
+        assert_eq!(version_of(false), GROUP_CHECK_VERSION);
+        assert_ne!(version_of(true), GROUP_CHECK_VERSION);
+        // A later bump of the version does not meet the gain term's.
+        for v in GROUP_CHECK_VERSION..GROUP_CHECK_VERSION + 1000 {
+            assert_ne!(v, version_of(true));
+        }
+    }
+
+    /// Lane qf-gate: measurements with and without the gain term are
+    /// journaled apart. A journal opened without it reads today's records
+    /// (version 4, as the base build wrote them) and none of the gain
+    /// term's; one opened with it reads only its own; each form's fields
+    /// likewise.
+    #[test]
+    fn gain_term_measurements_are_journaled_apart() {
+        let dir = std::env::temp_dir().join(format!(
+            "qf-gate-journal-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("j.jsonl");
+        let noise = synthetic_noise();
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0, 1.0, 0.9, 1.0]);
+        let f = [&frames[0], &frames[1], &frames[2], &frames[3]];
+        let off = measure_impl_with(f, &noise, false, false).0;
+        let on = measure_impl_with(f, &noise, false, true).0;
+        assert_ne!(bits(&off), bits(&on), "the forms differ on a dimmed member");
+        let key: JournalKey = (
+            ["a".to_string(), "b".into(), "c".into(), "d".into()],
+            "noise-1".into(),
+        );
+        let field = Some(crate::measured_assembly::Field {
+            centre: [1.0, 2.0],
+            a: [[0.0; 2]; 2],
+            offset: [0.25, -0.5],
+            rows: None,
+        });
+        GroupJournal::at_path(path.clone(), version_of(false)).append(key.clone(), 7, &off);
+        GroupJournal::at_path(path.clone(), version_of(false)).append_fields(
+            key.clone(),
+            7,
+            &[field, None, None],
+        );
+        let on_journal = GroupJournal::at_path(path.clone(), version_of(true));
+        assert!(
+            on_journal.get(&key).is_none(),
+            "the gain term read today's record"
+        );
+        assert!(on_journal.get_fields(&key).is_none());
+        on_journal.append(key.clone(), 7, &on);
+        let back_off = GroupJournal::at_path(path.clone(), version_of(false));
+        let back_on = GroupJournal::at_path(path.clone(), version_of(true));
+        assert_eq!(bits(&back_off.get(&key).unwrap()), bits(&off));
+        assert_eq!(bits(&back_on.get(&key).unwrap()), bits(&on));
+        assert!(back_off.get_fields(&key).is_some());
+        assert!(back_on.get_fields(&key).is_none());
+        // Today's records keep today's version number: a base build reads them.
+        let text = std::fs::read_to_string(&path).unwrap();
+        let versions: Vec<u64> = text
+            .lines()
+            .map(|l| {
+                serde_json::from_str::<Value>(l).unwrap()["v"]
+                    .as_u64()
+                    .unwrap()
+            })
+            .collect();
+        assert_eq!(versions, [4, u64::from(version_of(true))]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Lane qf-gate: pins `measure`'s output with the gain term on the
+    /// pinned group, at the gain term's version (the CPU; the device's is
+    /// pinned to the same digest below). Without the gain term the pinned
+    /// digest above is unchanged.
+    #[test]
+    fn gain_term_measurement_bits_are_pinned() {
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0, 1.004, 0.997, 1.0]);
+        let f = [&frames[0], &frames[1], &frames[2], &frames[3]];
+        let m = measure_impl_with(f, &synthetic_noise(), false, true).0;
+        assert_eq!(
+            (version_of(true), digest_of(&m).as_str()),
+            (
+                GROUP_CHECK_VERSION | GAIN_TERM_VERSION_BIT,
+                GAIN_PINNED_DIGEST
+            ),
+            "the gain term's output changed: bump GROUP_CHECK_VERSION and update this digest"
+        );
+        let off = measure_impl_with(f, &synthetic_noise(), false, false).0;
+        assert_eq!(digest_of(&off), PINNED_DIGEST);
+    }
+
+    /// [`gain_term_measurement_bits_are_pinned`]'s digest.
+    const GAIN_PINNED_DIGEST: &str =
+        "5c176a3c68e27883adb8da234529536e7ea502e3d885e8b36777101850f4986d";
+
+    /// Lane qf-gate, the gate itself: a group whose member 3 got 85 % of the
+    /// light (on a pedestal, as a lit subject) is refused without the gain
+    /// term and passes with it; the same group with member 3 moved by a
+    /// whole photosite off its place is refused in both forms. Without the
+    /// gain term this member's structure falls to zero and its offset is
+    /// misread as (-2, 1), so today's refusal even names the wrong cause (a
+    /// slipped shot; MEASURED 2026-12-18), as the quality hunt saw on night
+    /// 11's group 14.
+    #[test]
+    fn the_gate_passes_a_dimmed_member_with_the_gain_term_only() {
+        let noise = synthetic_noise();
+        let lift = |mut f: [strehl_raw::Frame; 4], gains: [f32; 4]| {
+            for (fr, g) in f.iter_mut().zip(gains) {
+                for v in fr.data.iter_mut() {
+                    *v = (f32::from(*v) + g * 3000.0).round() as u16;
+                }
+            }
+            f
+        };
+        let gains = [1.0, 1.0, 0.85, 1.0];
+        let dimmed = lift(
+            synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], gains),
+            gains,
+        );
+        let f = [&dimmed[0], &dimmed[1], &dimmed[2], &dimmed[3]];
+        let r = ResidualMode::Compensate;
+        let off = measure_impl_with(f, &noise, false, false).0;
+        let on = measure_impl_with(f, &noise, false, true).0;
+        eprintln!("off: {:?}\non: {:?}", off.check, on.check);
+        assert!(
+            judge(&off, r).is_some(),
+            "the failing input: {:?}",
+            off.check
+        );
+        assert!(off.check.precision[2] < 0.8, "{:?}", off.check);
+        assert_eq!(judge(&on, r), None, "{:?}", on.check);
+        assert_eq!(on.check.offsets, [(0, 0), (1, 0), (1, 1), (0, 1)]);
+        assert!(on.check.precision[2] > 0.99, "{:?}", on.check);
+        assert!(
+            (on.check.gains[2] - 0.85).abs() < 2e-3,
+            "{:?}",
+            on.check.gains
+        );
+        // A member off its place by a whole photosite: refused either way.
+        let slipped = lift(
+            synthetic_group([(0, 0), (1, 0), (2, 1), (0, 1)], gains),
+            gains,
+        );
+        let f = [&slipped[0], &slipped[1], &slipped[2], &slipped[3]];
+        for gain_term in [false, true] {
+            let m = measure_impl_with(f, &noise, false, gain_term).0;
+            assert!(
+                judge(&m, r).is_some(),
+                "gain term {gain_term}: {:?}",
+                m.check
+            );
+        }
+    }
+
+    /// Lane qf-gate: the device's group check with the gain term has the
+    /// CPU's pinned gain-term digest, and an order change in its normal
+    /// equations (control 1) does not.
+    /// `cargo test -p strehl-cli --lib -- --ignored device_gain_term`.
+    #[cfg(feature = "gpu")]
+    #[test]
+    #[ignore = "needs a Vulkan GPU with f64"]
+    fn device_gain_term_measurement_bits_are_pinned() {
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0, 1.004, 0.997, 1.0]);
+        let f = [&frames[0], &frames[1], &frames[2], &frames[3]];
+        let noise = synthetic_noise();
+        let m = views_of(f);
+        let plane = noise.plane(strehl_core::CfaPlane::G1);
+        let on_device = |control: u32| {
+            let d = strehl_gpu::group_check::group_check_with_control_gain(
+                &m,
+                CHECK_SEARCH,
+                CHECK_STEP,
+                CHECK_TILE,
+                plane,
+                control,
+                true,
+            )
+            .expect("a device group check");
+            finish_measurement(f, check_from_fits(d.fits), d.witness).0
+        };
+        assert_eq!(digest_of(&on_device(0)), GAIN_PINNED_DIGEST);
+        assert_ne!(
+            digest_of(&on_device(1)),
+            GAIN_PINNED_DIGEST,
+            "control: an order change in the gain-term equations went unnoticed"
+        );
+        assert!(strehl_gpu::group_check::self_test_gain().is_ok());
+        let d = strehl_gpu::group_check::group_check_gain_term(
+            &m,
+            CHECK_SEARCH,
+            CHECK_STEP,
+            CHECK_TILE,
+            plane,
+            true,
+        )
+        .expect("group check");
+        let through = finish_measurement(f, check_from_fits(d.fits), d.witness).0;
+        assert_eq!(digest_of(&through), GAIN_PINNED_DIGEST);
+        // And off through the same entry is today's.
+        let d = strehl_gpu::group_check::group_check_gain_term(
+            &m,
+            CHECK_SEARCH,
+            CHECK_STEP,
+            CHECK_TILE,
+            plane,
+            false,
+        )
+        .expect("group check");
+        let off = finish_measurement(f, check_from_fits(d.fits), d.witness).0;
+        assert_eq!(digest_of(&off), PINNED_DIGEST);
+    }
+
+    /// Lane qf-gate, control 6: on every complete four-shot group of real
+    /// captures, the device's group check equals the CPU's, every number bit
+    /// for bit, without and with the gain term; each arm's witness verdict
+    /// is printed (`QFDEV` lines) for the count of what changes.
+    ///   QF_DIRS="dir1;dir2" cargo test --release -p strehl-cli --lib qf_device_matches_cpu -- --ignored --nocapture
+    #[cfg(feature = "gpu")]
+    #[test]
+    #[ignore = "lane qf-gate: needs real captures and a Vulkan GPU with f64"]
+    fn qf_device_matches_cpu_on_captures() {
+        let r = ResidualMode::Compensate;
+        let mut compared = 0usize;
+        for dir in std::env::var("QF_DIRS")
+            .unwrap_or_default()
+            .split(';')
+            .filter(|d| !d.trim().is_empty())
+        {
+            let dir = Path::new(dir.trim());
+            let name = dir.file_name().unwrap().to_string_lossy().to_string();
+            for g in recorded_groups(dir)
+                .expect("groups")
+                .iter()
+                .filter(|g| g.complete && g.files.len() == 4)
+            {
+                let frames: Vec<strehl_raw::Frame> = g
+                    .files
+                    .par_iter()
+                    .map(|f| strehl_raw::decode(&f.path).expect("decode"))
+                    .collect();
+                let f = [&frames[0], &frames[1], &frames[2], &frames[3]];
+                let noise = strehl_core::profile::noise_model_for(
+                    &frames[0].camera,
+                    frames[0].iso,
+                    strehl_core::noise::Levels {
+                        black: frames[0].levels.black,
+                        white: frames[0].levels.white,
+                    },
+                );
+                let m = views_of(f);
+                let plane = noise.plane(strehl_core::CfaPlane::G1);
+                let mut line = format!("QFDEV {name} plane {}", g.plane);
+                for gain in [false, true] {
+                    let cpu = strehl_gpu::group_check::cpu_group_check_gain(
+                        &m,
+                        CHECK_SEARCH,
+                        CHECK_STEP,
+                        CHECK_TILE,
+                        plane,
+                        gain,
+                    );
+                    let dev = strehl_gpu::group_check::group_check_gain_term(
+                        &m,
+                        CHECK_SEARCH,
+                        CHECK_STEP,
+                        CHECK_TILE,
+                        plane,
+                        gain,
+                    )
+                    .expect("a device group check");
+                    let (a, b) = (
+                        strehl_gpu::group_check::check_bits(&cpu),
+                        strehl_gpu::group_check::check_bits(&dev),
+                    );
+                    let differ = a.iter().zip(&b).filter(|(x, y)| x != y).count();
+                    assert!(
+                        a.len() == b.len() && differ == 0,
+                        "{name} plane {} gain {gain}: {differ} of {} numbers differ",
+                        g.plane,
+                        a.len()
+                    );
+                    let cm = finish_measurement(f, check_from_fits(cpu.fits), cpu.witness).0;
+                    let dm = finish_measurement(f, check_from_fits(dev.fits), dev.witness).0;
+                    assert_eq!(bits(&cm), bits(&dm));
+                    // The CLI's own CPU path gives the same measurement.
+                    let cli = measure_impl_with(f, &noise, false, gain).0;
+                    assert_eq!(
+                        bits(&cli),
+                        bits(&cm),
+                        "{name} plane {} gain {gain}",
+                        g.plane
+                    );
+                    line.push_str(&format!(
+                        " | {} {} structure {:?} gains {:?} offsets {:?}",
+                        if gain { "ON" } else { "off" },
+                        judge(&cm, r).unwrap_or_else(|| "pass".into()),
+                        cm.check.precision[1..]
+                            .iter()
+                            .map(|p| (p * 1e3).round() / 1e3)
+                            .collect::<Vec<_>>(),
+                        cm.check.gains[1..]
+                            .iter()
+                            .map(|p| (p * 1e4).round() / 1e4)
+                            .collect::<Vec<_>>(),
+                        &cm.check.offsets[1..],
+                    ));
+                    compared += 1;
+                }
+                eprintln!("{line}");
+            }
+        }
+        eprintln!("QFDEV compared {compared} measurements");
+        assert!(compared > 0, "no group compared");
     }
 
     /// Review 2026-12-07 section 3: a fault on the device (its read-back

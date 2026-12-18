@@ -53,7 +53,7 @@ const SLOTS: usize = 2;
 pub const PROFILE_ENV: &str = "STREHL_GROUP_CHECK_PROFILE";
 
 /// Words of the uniform block (`P` in the shader).
-const UNIFORM_WORDS: usize = 92;
+const UNIFORM_WORDS: usize = 96;
 
 struct Pipelines {
     bgl: wgpu::BindGroupLayout,
@@ -380,6 +380,9 @@ struct Session {
     tiles: [usize; 2],
     /// Bytes of `stage` the next submission copies into `raw` first.
     upload: u64,
+    /// The registration's gain-term form (lane qf-gate, Q13): the normal
+    /// equations' rows carry `pixel_shift::GAIN_ROW` sums, not nine.
+    gain: bool,
 }
 
 impl Drop for Session {
@@ -431,6 +434,7 @@ impl Session {
         step: usize,
         tile: usize,
         control: u32,
+        gain: bool,
     ) -> Result<Self, String> {
         let s = shape(m, plan, step, tile).ok_or("group check: member buffers do not fit")?;
         if s.nx == 0 || s.ny == 0 || s.tiles[0] == 0 || s.tiles[1] == 0 {
@@ -444,8 +448,10 @@ impl Session {
             .min(ctx.limits.max_buffer_size);
         let raw_bytes = s.raw_words * 4;
         let int_bytes = 2 * s.int_len * 8;
-        let terms_bytes = (3 * s.nx * s.ny + 5 * s.ny) as u64 * 8;
-        let out_len = (9 * s.ny).max(18 * s.tiles[0] * s.tiles[1] + 40 * s.tiles[1]);
+        let gain_rows = if gain { 3 * s.ny } else { 0 };
+        let terms_bytes = (3 * s.nx * s.ny + 5 * s.ny + gain_rows) as u64 * 8;
+        let row = if gain { pixel_shift::GAIN_ROW } else { 9 };
+        let out_len = (row * s.ny).max(18 * s.tiles[0] * s.tiles[1] + 40 * s.tiles[1]);
         let out_bytes = out_len as u64 * 8;
         if [raw_bytes, int_bytes, terms_bytes, out_bytes]
             .iter()
@@ -464,6 +470,7 @@ impl Session {
             ny: s.ny,
             tiles: s.tiles,
             upload: 0,
+            gain,
         };
         let device = session.ctx.device.clone();
         let slot = session.slot.as_mut().expect("held");
@@ -611,6 +618,7 @@ impl Session {
         u[79] = m[0].active[3] as u32;
         u[80..84].copy_from_slice(&[tile as u32, s.tiles[0] as u32, s.tiles[1] as u32, control]);
         u[84..87].copy_from_slice(&plan.bal.map(f32::to_bits));
+        u[92] = u32::from(gain);
         Ok(session)
     }
 
@@ -748,9 +756,9 @@ impl Session {
         let (iw, ih, ny) = (u[66] as usize, u[67] as usize, self.ny);
         let rows = self.run(
             &[(INT_ROWS, ih + 1), (INT_COLS, iw + 1), (NORMAL, ny)],
-            9 * ny,
+            self.row() * ny,
         )?;
-        Ok(pixel_shift::normal_from_rows(rows_of(&rows)))
+        Ok(self.finish(&rows))
     }
 
     /// The current member's normal equations at read offset `o`.
@@ -758,8 +766,28 @@ impl Session {
         self.uniform[76] = o.0 as i32 as u32;
         self.uniform[77] = o.1 as i32 as u32;
         let ny = self.ny;
-        let rows = self.run(&[(NORMAL, ny)], 9 * ny)?;
-        Ok(pixel_shift::normal_from_rows(rows_of(&rows)))
+        let rows = self.run(&[(NORMAL, ny)], self.row() * ny)?;
+        Ok(self.finish(&rows))
+    }
+
+    /// Sums a row of positions carries in this session's form.
+    fn row(&self) -> usize {
+        if self.gain { pixel_shift::GAIN_ROW } else { 9 }
+    }
+
+    /// The normal equations from the device's per-row sums, finished by the
+    /// CPU's own code (in the gain-term form, `pixel_shift::gain_normal`).
+    fn finish(&self, rows: &[f64]) -> [f64; 9] {
+        if self.gain {
+            let rows = rows
+                .as_chunks::<{ pixel_shift::GAIN_ROW }>()
+                .0
+                .iter()
+                .copied();
+            pixel_shift::gain_normal(pixel_shift::normal_from_rows(rows))
+        } else {
+            pixel_shift::normal_from_rows(rows_of(rows))
+        }
     }
 
     /// The witness's tile rows.
@@ -920,6 +948,26 @@ pub fn group_check(
     group_check_with_control(members, search, step, tile, noise, 0)
 }
 
+/// [`group_check`] with the members fitted with the gain term when
+/// `gain_term` (lane qf-gate, Q13: `pixel_shift::Reference::with_gain_term`,
+/// bit for bit as [`cpu_group_check_gain`]); `false` is [`group_check`].
+/// With it on, [`self_test_gain`] runs first as well.
+pub fn group_check_gain_term(
+    members: &[MemberView<'_>; 4],
+    search: isize,
+    step: usize,
+    tile: usize,
+    noise: &PlaneNoise,
+    gain_term: bool,
+) -> Result<DeviceGroupCheck, String> {
+    if !gain_term {
+        return group_check(members, search, step, tile, noise);
+    }
+    self_test()?;
+    self_test_gain()?;
+    group_check_with_control_gain(members, search, step, tile, noise, 0, true)
+}
+
 /// The witness alone of `members` at given `offsets` and `gains`, on the
 /// device, bit for bit as `pixel_shift::witness_without_ptc` with `noise`'s
 /// variance and tiles of `tile`: for a group whose positions were measured
@@ -956,7 +1004,7 @@ fn witness_at_unchecked(
     let device = context::shared()?.device;
     let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
     let measured = (|| {
-        let mut s = Session::begin(members, &plan, step, tile, 0)?;
+        let mut s = Session::begin(members, &plan, step, tile, 0, false)?;
         let rows = s.witness(offsets, gains, noise)?;
         let (w, h) = (members[0].active[2], members[0].active[3]);
         Ok(pixel_shift::witness_from_tile_rows(
@@ -976,6 +1024,31 @@ fn witness_at_unchecked(
 pub fn self_test() -> Result<(), String> {
     static VERDICT: OnceLock<Result<(), String>> = OnceLock::new();
     VERDICT.get_or_init(run_self_test).clone()
+}
+
+/// [`self_test`] for the gain-term form ([`group_check_gain_term`]): the
+/// same synthetic groups fitted with the gain term, on the device and the
+/// CPU, bit for bit; once per process, and only in a process that asks for
+/// the gain term.
+pub fn self_test_gain() -> Result<(), String> {
+    static VERDICT: OnceLock<Result<(), String>> = OnceLock::new();
+    VERDICT.get_or_init(run_self_test_gain).clone()
+}
+
+fn run_self_test_gain() -> Result<(), String> {
+    for (k, case) in synthetic::CASES.iter().enumerate() {
+        let frames = synthetic::group(case);
+        let m = synthetic::views(&frames, case);
+        let noise = synthetic::noise();
+        let cpu = cpu_group_check_gain(&m, 2, 2, 16, &noise, true);
+        let dev = group_check_with_control_gain(&m, 2, 2, 16, &noise, 0, true)?;
+        if check_bits(&cpu) != check_bits(&dev) {
+            return Err(format!(
+                "group check self-test: the device's gain-term measurement of synthetic group {k} differs from the CPU's"
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn run_self_test() -> Result<(), String> {
@@ -1023,7 +1096,21 @@ pub fn cpu_group_check(
     tile: usize,
     noise: &PlaneNoise,
 ) -> DeviceGroupCheck {
-    let reference = pixel_shift::Reference::new(&members[0], search);
+    cpu_group_check_gain(members, search, step, tile, noise, false)
+}
+
+/// [`cpu_group_check`] with the members fitted with the gain term when
+/// `gain_term` (`pixel_shift::Reference::with_gain_term`): the reference
+/// [`group_check_gain_term`] mirrors.
+pub fn cpu_group_check_gain(
+    members: &[MemberView<'_>; 4],
+    search: isize,
+    step: usize,
+    tile: usize,
+    noise: &PlaneNoise,
+    gain_term: bool,
+) -> DeviceGroupCheck {
+    let reference = pixel_shift::Reference::new(&members[0], search).with_gain_term(gain_term);
     let fits: [Fit; 3] = std::array::from_fn(|k| reference.register(&members[k + 1], step));
     let (offsets, gains) = offsets_and_gains(&fits);
     let witness = pixel_shift::covers_all_parities(&offsets).then(|| {
@@ -1085,6 +1172,21 @@ pub fn group_check_with_control(
     noise: &PlaneNoise,
     control: u32,
 ) -> Result<DeviceGroupCheck, String> {
+    group_check_with_control_gain(members, search, step, tile, noise, control, false)
+}
+
+/// [`group_check_with_control`] in the gain-term form when `gain_term`
+/// (without [`self_test_gain`]).
+#[doc(hidden)]
+pub fn group_check_with_control_gain(
+    members: &[MemberView<'_>; 4],
+    search: isize,
+    step: usize,
+    tile: usize,
+    noise: &PlaneNoise,
+    control: u32,
+    gain_term: bool,
+) -> Result<DeviceGroupCheck, String> {
     let plan = ReferencePlan::new(&members[0], search);
     let device = context::shared()?.device;
     let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
@@ -1097,7 +1199,7 @@ pub fn group_check_with_control(
         }
     };
     let measured = (|| {
-        let mut s = Session::begin(members, &plan, step, tile, control)?;
+        let mut s = Session::begin(members, &plan, step, tile, control, gain_term)?;
         mark("slot and upload");
         s.reference()?;
         mark("reference");
