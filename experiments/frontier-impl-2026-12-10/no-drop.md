@@ -553,3 +553,49 @@ the release, and both are kept.
 
 Not checked: the rig; the capture's Stop button in the real desktop with requests waiting (a unit test only); a host
 that refuses a stand; cap-words' journal read in the receiver round; frame times.
+
+## 12. After the third look (fifth commit)
+
+The third look ([no-drop-review.md](no-drop-review.md), "Third look", 7aef74085, merged first) found the lane fit to
+integrate, with one wording fix (T1) and one test (T4). T2 (a `capture_command` answered "applied" can later be not
+sent when a calibration ends) is a line for `docs/desktop-control.md`, written by the integration lane.
+
+**T1. Where the setting really is.** Section 11's words for a hold from a settings file said "let it shoot and mark
+in the settings file on the machine that runs it". For the owner's Heating that is wrong: the desktop runs its
+programs, but its `on_fail` is in the camera host's holds file. VERIFIED from code: the host's holds file entry has
+`on_fail`, `stop` or `continue` (`hold.rs` `HoldEntry`, `OnFail`, serde `snake_case`); the host marks each hold
+`defined` `file` (its holds file) or `ui` (made on a desktop, kept by the host, edited on its row); the desktop's own
+holds file (`hold-desktop.rs` `DesktopFile`) holds only programs and has no `on_fail`. So a hold's "if it fails"
+setting is always on the camera host. The words now (section 11's second form is replaced; the others stand):
+- a hold from the holds file, as the owner's Heating: "Heating: the hold request was not taken: <the host's reason>.
+  The calibration stopped, as a stack would not start (if it fails: do not start). Put the hold right, or set
+  on_fail to continue (now stop, in the holds file on the camera host), then calibrate again"
+- a hold made on a desktop: "... Put the hold right, or tick "If it fails, shoot and mark the stack" in its
+  settings, then calibrate again"
+- one of each: "... Put the hold right, or for a hold made here tick "If it fails, shoot and mark the stack" in its
+  settings, and for any other set on_fail to continue (now stop, in the holds file on the camera host), then
+  calibrate again"
+
+"now stop" is the hold's present value as the host's state reports it. Tested
+(`a_refused_hold_request_says_what_to_do`: the three forms and no em dash).
+
+**T4. The first guard.** A test now pins `send_in_order`'s guard alone: during a pass, a Release standing and a Mark
+are made; the release waits first and carries no pass number, the mark carries the pass's
+(`a_release_made_during_a_pass_carries_no_pass_number`, through a test-only view of the waiting requests' owners).
+Both guards stay: each is now under its own test.
+
+**T3. Not changed.** The workspace's line shows a dropped request in the same words as the log
+(`hold_dismiss {"name":"Heating"}`). The log's `described` has no plainer names: it is built from the same
+`outbox::words`. Plain names for every command would be a new table, not a few lines; left as noted.
+
+**Checks** (MEASURED; strehl-ui, `CARGO_BUILD_JOBS=4`, target in scratch; "Compiling strehl-ui" seen in each):
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| clippy `-D warnings`, default and `--features multi-stack` | 0, 0 | clean |
+| `cargo test --locked -p strehl-ui`, both switches on | 0 | 1997 passed, 63 ignored |
+| the same, `STREHL_REQUEST_QUEUE=off STREHL_HOLD_LEAVING=off` | 0 | 1997 passed |
+| mutation: M28 (`send_in_order`'s guard alone removed, new), M25 (the other guard), M27 (the words) | | 3 of 3 caught; M28 by the new test |
+
+No cells: the words are built from the host's state already in the tests (the hold's `defined` and `on_fail`).

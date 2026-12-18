@@ -163,6 +163,11 @@ impl<W> Outbox<W> {
     pub fn is_empty(&self) -> bool {
         self.waiting.is_empty()
     }
+    /// The waiting requests' pass numbers, in order (third look, T4).
+    #[cfg(test)]
+    pub fn owners(&self) -> Vec<Option<u64>> {
+        self.waiting.iter().map(|w| w.owner).collect()
+    }
     /// Takes back the request just put in line (it could not be sent).
     pub fn take_last(&mut self) -> Option<Waiting<W>> {
         self.waiting.pop_back()

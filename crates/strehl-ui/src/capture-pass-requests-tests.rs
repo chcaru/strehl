@@ -422,21 +422,60 @@ fn a_release_waiting_when_the_calibration_stops_is_sent() {
     }
 }
 
-/// Second review, note D: the words name the next step, and the setting as
-/// the hold's settings name it.
+/// Second review, note D; third look, T1: the words name the next step and
+/// where the setting really is: a hold made here on its row; any other in
+/// the holds file on the camera host, by its key and present value (the
+/// desktop's own holds file carries only programs).
 #[test]
 fn a_refused_hold_request_says_what_to_do() {
     let mut state = ready("stop");
     let file = holds::View::read(&snapshot(state.clone())).unwrap();
     assert_eq!(
         stand_next_step(Some(&file)),
-        "Put the hold right, or let it shoot and mark in the settings file on the machine that runs it, then calibrate again"
+        "Put the hold right, or set on_fail to continue (now stop, in the holds file on the camera host), then calibrate again"
     );
     state["holds"]["entries"][0]["defined"] = json!("ui");
-    let here = holds::View::read(&snapshot(state)).unwrap();
+    let here = holds::View::read(&snapshot(state.clone())).unwrap();
     assert_eq!(
         stand_next_step(Some(&here)),
         "Put the hold right, or tick \u{201c}If it fails, shoot and mark the stack\u{201d} in its settings, then calibrate again"
     );
-    assert!(!stand_next_step(None).contains('\u{2014}'), "no em dash");
+    // One of each.
+    state["holds"]["entries"] = json!([
+        {"name":"Heating","route":"command","on":"desktop","enabled":true,"on_fail":"stop","defined":"file"},
+        {"name":"Fan","route":"ask","enabled":true,"on_fail":"stop","defined":"ui"}]);
+    let both = holds::View::read(&snapshot(state)).unwrap();
+    assert_eq!(
+        stand_next_step(Some(&both)),
+        "Put the hold right, or for a hold made here tick \u{201c}If it fails, shoot and mark the stack\u{201d} in its settings, and for any other set on_fail to continue (now stop, in the holds file on the camera host), then calibrate again"
+    );
+    for words in [
+        stand_next_step(Some(&file)),
+        stand_next_step(Some(&both)),
+        stand_next_step(None),
+    ] {
+        assert!(!words.contains('\u{2014}'), "no em dash: {words}");
+    }
+}
+
+/// Third look, T4: a release made while a pass runs carries no pass's
+/// number (`send_in_order`), and an ordinary request does; so neither guard
+/// alone is all that keeps a release.
+#[test]
+fn a_release_made_during_a_pass_carries_no_pass_number() {
+    let (_dir, mut ws, inbox) = workspace(ready("stop"));
+    sweeping(&mut ws);
+    let _ = commands(&inbox);
+    let s = connection(&ws).snapshot();
+    ws.command(&s, Command::HoldReleaseStanding {});
+    ws.command(&s, Command::Mark { start: true });
+    if !outbox::on() {
+        return;
+    }
+    let epoch = ws.pass_requests.epoch;
+    assert_eq!(
+        connection(&ws).snapshot().outbox.owners(),
+        [None, Some(epoch)],
+        "the release first and unowned, the mark the pass's"
+    );
 }

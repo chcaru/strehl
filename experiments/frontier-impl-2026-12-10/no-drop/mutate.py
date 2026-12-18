@@ -101,6 +101,10 @@ MUTATIONS = [
     ("D the refused stand's words do not say what to do", 'capture-pass-requests.rs',
      "                        stand_next_step(view.as_ref())",
      "                        String::new()"),
+    # Third look: T4, the first guard alone.
+    ("T4 a release made during a pass carries its number", 'capture-client.rs',
+     "        let owner = owner.filter(|_| kind == outbox::Kind::Ordinary);",
+     "        let owner = owner;"),
 ]
 FILTER = 'test --locked -p strehl-ui -- outbox::tests pass_requests::tests hold_link::tests hold_close flight::tests::stop_and_pause'
 results = []
