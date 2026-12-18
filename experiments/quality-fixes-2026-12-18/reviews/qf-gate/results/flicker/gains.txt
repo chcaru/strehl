@@ -1,0 +1,40 @@
+F-stack-1797597825205-115392-on.json
+  plane 1 pass [1.0, 1.056, 1.023, 1.01]
+  plane 2 pass [1.0, 1.049, 1.022, 0.986]
+  plane 3 pass [1.0, 1.01, 0.999, 1.004]
+  plane 4 pass [1.0, 0.994, 0.999, 0.989]
+F-stack-1797597860427-115392-on.json
+  plane 1 pass [1.0, 0.965, 0.992, 0.967]
+  plane 2 pass [1.0, 1.007, 0.995, 0.984]
+  plane 3 pass [1.0, 1.019, 0.995, 1.001]
+  plane 4 pass [1.0, 0.981, 1.002, 0.999]
+F-stack-1797597895153-115392-on.json
+  plane 1 pass [1.0, 1.023, 1.028, 1.015]
+  plane 2 witness pairs misregistered by 0.268 photosite after residual compensa [1.0, 0.992, 0.989, 0.972]
+  plane 3 pass [1.0, 1.043, 1.043, 1.023]
+  plane 4 offsets unmeasurable (too little scene structure) [1.0, 0.986, 0.978, 0.993]
+F-stack-1797597928963-115392-on.json
+  plane 1 offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities [1.0, 1.052, 0.983, 1.001]
+  plane 2 offsets unmeasurable (too little scene structure) [1.0, 0.963, 0.967, 0.958]
+  plane 3 offsets unmeasurable (too little scene structure) [1.0, 0.979, 0.989, 0.961]
+  plane 4 offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities [1.0, 1.014, 0.999, 0.983]
+F-stack-1797597961553-115392-on.json
+  plane 1 offsets [(0, -1), (1, -1), (0, 0)] do not cover the four CFA parities [1.0, 0.999, 1.01, 1.016]
+  plane 2 offsets [(0, -1), (1, -1), (0, 0)] do not cover the four CFA parities [1.0, 1.006, 1.002, 1.086]
+  plane 3 offsets [(0, 0), (1, -1), (0, 0)] do not cover the four CFA parities [1.0, 1.059, 0.999, 1.047]
+  plane 4 offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities [1.0, 0.992, 0.98, 1.003]
+F-stack-1797597993778-115392-on.json
+  plane 1 offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities [1.0, 0.98, 1.057, 1.007]
+  plane 2 offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities [1.0, 1.026, 1.033, 1.006]
+  plane 3 offsets [(0, 0), (1, -1), (0, 0)] do not cover the four CFA parities [1.0, 1.086, 0.969, 0.946]
+  plane 4 offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities [1.0, 0.955, 0.968, 0.935]
+F-stack-1797598027199-115392-on.json
+  plane 1 offsets [(0, -1), (0, -1), (0, 0)] do not cover the four CFA parities [1.0, 0.966, 0.972, 1.001]
+  plane 2 offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities [1.0, 0.997, 1.041, 0.965]
+  plane 3 offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities [1.0, 1.008, 1.017, 1.011]
+  plane 4 offsets [(0, 0), (0, -1), (0, 0)] do not cover the four CFA parities [1.0, 0.949, 0.992, 0.977]
+F-stack-1797598058769-115392-on.json
+  plane 1 offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities [1.0, 0.897, 0.965, 1.028]
+  plane 2 offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities [1.0, 1.067, 1.049, 0.979]
+  plane 3 offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities [1.0, 0.888, 0.942, 0.908]
+  plane 4 offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities [1.0, 0.939, 0.98, 0.987]

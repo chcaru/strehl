@@ -1,0 +1,14 @@
+plane 26 group ptp-131227-390: offsets unmeasurable (too little scene structure) -> pass | placed 100 -> windows | gains [1.0, 1.0129, 1.0639, 1.1007] | structure [0.988, 0.694, 0.223] -> [1.0, 1.0, 1.0] | local 0.2352590560913086 -> 0.2376820147037506
+groups 64; changed 1
+off {'do not cover': 11, 'pass': 52, 'unmeasurable': 1}
+on  {'do not cover': 11, 'pass': 53}
+passing (on) closest to the local limit: [(31, 0.2766), (33, 0.2782), (39, 0.2925), (25, 0.3171), (4, 0.3885)]
+local refusals (on) closest to the limit: []
+groups with a gain 3 % or more off 1:
+  plane 3 group ptp-131227-343 gains [1.0, 0.9969, 0.942, 0.9921] | off pass | on pass
+  plane 14 group ptp-131227-366 gains [1.0, 0.9987, 1.0016, 0.9545] | off pass | on pass
+  plane 23 group ptp-131227-383 gains [1.0, 1.0162, 1.0924, 1.0916] | off pass | on pass
+  plane 26 group ptp-131227-390 gains [1.0, 1.0129, 1.0639, 1.1007] | off unmeasurable | on pass
+  plane 30 group ptp-131227-398 gains [1.0, 1.0063, 0.9883, 0.9655] | off pass | on pass
+  plane 31 group ptp-131227-399 gains [1.0, 1.0, 1.013, 1.0623] | off pass | on pass
+  plane 32 group ptp-131227-402 gains [1.0, 0.9748, 0.9515, 0.9214] | off pass | on pass

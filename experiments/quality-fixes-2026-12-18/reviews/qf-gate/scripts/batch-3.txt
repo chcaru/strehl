@@ -1,0 +1,4 @@
+# Reviewer qf-review-gate, follow-up 2: the green scarab ladder (135 planes, 0.4 s base, 1/15 s and 1/125 s rungs),
+# whole, the desktop's defaults, GPU fold, switch off and on (bound 1.15).
+ladder-off C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr2.exe D:\StrehlCaptures\stack-1796555766941-2293
+ladder-on C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr2.exe D:\StrehlCaptures\stack-1796555766941-2293 STREHL_GROUP_CHECK_GAIN=on

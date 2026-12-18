@@ -1,0 +1,19 @@
+== stack-1797596038605-115392: 16 groups; witness off {'do not cover': 4, 'pass': 7, 'unmeasurable': 5}; on {'do not cover': 3, 'pass': 13}
+  plane 5: offsets unmeasurable (too little scene structure) -> pass | structure [0.765, 0.975, 0.91] -> [0.998, 0.999, 0.999] | offsets [(0, -1), (1, -1), (1, 0)] -> [(0, -1), (1, -1), (1, 0)]
+  plane 9: offsets unmeasurable (too little scene structure) -> pass | structure [0.785, 0.056, 0.147] -> [0.998, 0.996, 0.996] | offsets [(0, -1), (1, -1), (1, 0)] -> [(0, -1), (1, -1), (1, 0)]
+  plane 10: offsets unmeasurable (too little scene structure) -> pass | structure [0.0, 0.0, 0.598] -> [0.994, 0.991, 0.998] | offsets [(0, -1), (1, -1), (1, 0)] -> [(0, -1), (1, -1), (1, 0)]
+  plane 11: offsets unmeasurable (too little scene structure) -> pass | structure [0.725, 0.657, 0.775] -> [0.998, 0.998, 0.998] | offsets [(0, -1), (1, -1), (1, 0)] -> [(0, -1), (1, -1), (1, 0)]
+  plane 14: offsets [(0, -1), (1, -2), (0, 0)] do not cover the four CFA parities -> pass | structure [0.573, 0.636, 0.49] -> [0.998, 0.998, 0.997] | offsets [(0, -1), (1, -2), (0, 0)] -> [(0, -1), (1, -1), (1, 0)]
+  plane 15: offsets unmeasurable (too little scene structure) -> pass | structure [0.783, 0.919, 0.972] -> [0.998, 0.999, 0.999] | offsets [(0, -1), (1, -1), (1, 0)] -> [(0, -1), (1, -1), (1, 0)]
+  structure on - off, witness passes in both: members 21, min +0.000 median +0.013 max +0.185
+  refused in both (3 groups), off: members over 0.8 7 of 9, over 0.9 6
+  refused in both (3 groups), ON: members over 0.8 9 of 9, over 0.9 9
+  refused in both, placeable members change: plane 16 [0.941, 0.568, 0.731] -> [0.999, 0.998, 0.998] (do not cover / do not cover)
+== stack-1797596621248-115392: 8 groups; witness off {'pass': 6, 'do not cover': 2}; on {'pass': 6, 'do not cover': 2}
+  structure on - off, witness passes in both: members 18, min +0.000 median +0.001 max +0.025
+  refused in both (2 groups), off: members over 0.8 6 of 6, over 0.9 6
+  refused in both (2 groups), ON: members over 0.8 6 of 6, over 0.9 6
+== stack-1796648455445-2293: 99 groups; witness off {'pass': 64, 'do not cover': 4, 'disagree locally': 31}; on {'pass': 64, 'do not cover': 4, 'disagree locally': 31}
+  structure on - off, witness passes in both: members 192, min +0.000 median +0.000 max +0.003
+  refused in both (35 groups), off: members over 0.8 105 of 105, over 0.9 105
+  refused in both (35 groups), ON: members over 0.8 105 of 105, over 0.9 105

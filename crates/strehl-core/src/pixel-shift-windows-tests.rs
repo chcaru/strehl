@@ -1507,3 +1507,83 @@ fn a_dark_subject_with_few_windows_is_placed_when_they_agree() {
         p.members
     );
 }
+
+/// Lane qf-gate (Q13): a 10 % step of light between members, planted. Member
+/// 3's signal above black times 0.9 (noise and all, as a dimmer exposure is
+/// not; the fit sees the same shape). Each window's block start registers
+/// without a gain term today, so the change of light reaches every residual;
+/// with [`Settings::gain_term`] the start divides it out. Both arms are
+/// reported; the gain-term arm must place every member within 0.02
+/// photosite on all its windows, and the moved control below must still be
+/// refused with the gain term on.
+#[test]
+fn a_ten_per_cent_step_of_light_keeps_the_windows_with_the_gain_term() {
+    let tex = Texture::new(5);
+    let fixed = vec![0f32; (SIZE.0 + 2 * PAD) * (SIZE.1 + 2 * PAD)];
+    let mut g = group(&tex, SHIFTS, SIZE, &|_, _| true, 0.0, &fixed, 11);
+    let member3 = g[2].clone();
+    let scale = |d: &mut Vec<u16>, s: f64| {
+        for v in d.iter_mut() {
+            let x = f64::from(*v) - f64::from(BLACK);
+            *v = (f64::from(BLACK) + x * s).round().clamp(0.0, 65535.0) as u16;
+        }
+    };
+    scale(&mut g[2], 0.9);
+    let on = Settings {
+        gain_term: true,
+        ..SETTINGS
+    };
+    let off = measure(&views(&g, SIZE), &SETTINGS);
+    let with = measure(&views(&g, SIZE), &on);
+    eprintln!("10 % step, off: {:?}", off.members);
+    eprintln!("10 % step, on: {:?}", with.members);
+    // The failing input: today's start loses member 3's windows (MEASURED
+    // 2026-12-18: none of 8 registered, "fewer than five windows").
+    assert!(!off.members[1].accepted, "{:?}", off.members[1]);
+    assert!(with.accepted(), "{:?}", with.members);
+    for (k, m) in with.members.iter().enumerate() {
+        assert_eq!(
+            m.windows_used,
+            with.windows.len(),
+            "member {}: {m:?}",
+            k + 2
+        );
+        for (a, want) in SHIFTS[k].iter().enumerate() {
+            assert!(
+                (m.position[a] - want).abs() < 0.02,
+                "member {}: {:?} against {:?}",
+                k + 2,
+                m.position,
+                SHIFTS[k]
+            );
+        }
+    }
+    assert!(
+        (with.members[1].gain - 0.9).abs() < 0.01,
+        "{:?}",
+        with.members[1]
+    );
+    // The control: the same group with member 3's left half moved by 0.3
+    // photosite (`dark_subject_group`'s move, on a lit scene) is still
+    // refused for that member with the gain term on.
+    let moved = member(
+        &tex,
+        [SHIFTS[1][0] + 0.3, SHIFTS[1][1]],
+        SIZE,
+        &|_, _| true,
+        0.0,
+        &fixed,
+        13,
+    );
+    let stride = SIZE.0 + 2 * PAD;
+    let mut m3 = member3;
+    for row in 0..SIZE.1 + 2 * PAD {
+        let o = row * stride;
+        m3[o..o + stride / 2].copy_from_slice(&moved[o..o + stride / 2]);
+    }
+    scale(&mut m3, 0.9);
+    g[2] = m3;
+    let moved_on = measure(&views(&g, SIZE), &on);
+    eprintln!("10 % step and a move, on: {:?}", moved_on.members);
+    assert!(!moved_on.members[1].accepted, "{:?}", moved_on.members[1]);
+}

@@ -1,0 +1,5 @@
+on-g8    R/G 0.4608 B/G 0.9978 G mean 0.20070
+on-g13   R/G 0.4602 B/G 1.0002 G mean 0.20294
+on-g9    R/G 0.4662 B/G 0.9879 G mean 0.20032
+on-g10   R/G 0.4685 B/G 0.9830 G mean 0.19920
+off-g10  R/G 0.4613 B/G 0.9965 G mean 0.19854

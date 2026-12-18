@@ -256,8 +256,19 @@ struct Normal {
 }
 
 /// The normal equations of one Lucas-Kanade step over `roi`, every `step`-th
-/// position each way, on [`Integral::luma`].
-fn normal(r: &Integral, k: &Integral, o: (isize, isize), roi: [isize; 4], step: usize) -> Normal {
+/// position each way, on [`Integral::luma`]; with `gain`, the gain-term form
+/// ([`gain_normal`]).
+fn normal(
+    r: &Integral,
+    k: &Integral,
+    o: (isize, isize),
+    roi: [isize; 4],
+    step: usize,
+    gain: bool,
+) -> Normal {
+    if gain {
+        return normal_gain(r, k, o, roi, step);
+    }
     let rows: Vec<[f64; 9]> = (roi[1]..roi[1] + roi[3])
         .step_by(step)
         .collect::<Vec<_>>()
@@ -288,17 +299,96 @@ fn normal(r: &Integral, k: &Integral, o: (isize, isize), roi: [isize; 4], step: 
     }
 }
 
+/// [`normal`]'s gain-term form: per row the sums of [`GAIN_ROW`], each in
+/// `x` order from zero, then [`gain_normal`].
+fn normal_gain(
+    r: &Integral,
+    k: &Integral,
+    o: (isize, isize),
+    roi: [isize; 4],
+    step: usize,
+) -> Normal {
+    let rows: Vec<[f64; GAIN_ROW]> = (roi[1]..roi[1] + roi[3])
+        .step_by(step)
+        .collect::<Vec<_>>()
+        .par_iter()
+        .map(|&y| {
+            let mut acc = [0f64; GAIN_ROW];
+            for x in (roi[0]..roi[0] + roi[2]).step_by(step) {
+                let c = r.luma(x, y);
+                let gx = 0.5 * (r.luma(x + 1, y) - r.luma(x - 1, y));
+                let gy = 0.5 * (r.luma(x, y + 1) - r.luma(x, y - 1));
+                let kk = k.luma(x + o.0, y + o.1);
+                acc[0] += gx * gx;
+                acc[1] += gx * gy;
+                acc[2] += gy * gy;
+                acc[3] += gx * kk;
+                acc[4] += gy * kk;
+                acc[5] += kk;
+                acc[6] += c;
+                acc[7] += kk * kk;
+                acc[8] += 1.0;
+                acc[9] += gx * c;
+                acc[10] += gy * c;
+                acc[11] += c * c;
+                acc[12] += kk * c;
+            }
+            acc
+        })
+        .collect();
+    Normal {
+        a: gain_normal(normal_from_rows(rows)),
+    }
+}
+
 /// The normal equations from their per-row sums, added in row order: how
 /// [`normal`] and the cached terms finish, and how a device's per-row sums
-/// (`strehl_gpu`'s group check) are finished to the same bits.
-pub fn normal_from_rows(rows: impl IntoIterator<Item = [f64; 9]>) -> [f64; 9] {
-    let mut a = [0f64; 9];
+/// (`strehl_gpu`'s group check) are finished to the same bits. Nine sums a
+/// row, or [`GAIN_ROW`] in the gain-term form.
+pub fn normal_from_rows<const N: usize>(rows: impl IntoIterator<Item = [f64; N]>) -> [f64; N] {
+    let mut a = [0f64; N];
     for row in rows {
         for (t, v) in a.iter_mut().zip(row) {
             *t += v;
         }
     }
     a
+}
+
+/// Sums a row of positions carries in the gain-term form of the normal
+/// equations (lane qf-gate, log entry Q13): `[gx gx, gx gy, gy gy, gx kk,
+/// gy kk, kk, c, kk kk, count, gx c, gy c, c c, kk c]`, where `c` is the
+/// reference's luma, `gx` and `gy` its central differences and `kk` the
+/// member's luma at the read position. Positions 0-2, 5, 6 and 8 are the
+/// nine-sum form's.
+pub const GAIN_ROW: usize = 13;
+
+/// The normal equations of the residual `e = kk / g - c` from the
+/// gain-term sums ([`GAIN_ROW`]), with the member's gain `g` from the same
+/// sums: `g = sum kk / sum c`, [`Fit::gain`]'s ratio at the same read
+/// position. Without a gain term (`e = kk - c`) a member whose light changed
+/// by a few per cent between exposures carries `(g - 1) c` in every residual,
+/// which the fit reads as noise: its structure falls to zero and the group
+/// is refused as unmeasurable (MEASURED, quality hunt Q13).
+///
+/// `e` is linear in `kk`, so its sums need no division per position:
+/// `sum gx e = (sum gx kk) / g - sum gx c` and
+/// `sum e e = (sum kk kk) / g^2 - 2 (sum kk c) / g + sum c c`. A gain that is
+/// not positive and finite (a member with no signal) is taken as 1.
+pub fn gain_normal(t: [f64; GAIN_ROW]) -> [f64; 9] {
+    let g = t[5] / t[6].max(f64::MIN_POSITIVE);
+    let g = if g.is_finite() && g > 0.0 { g } else { 1.0 };
+    [
+        t[0],
+        t[1],
+        t[2],
+        t[3] / g - t[9],
+        t[4] / g - t[10],
+        t[5],
+        t[6],
+        (t[7] / g - 2.0 * t[12]) / g + t[11],
+        t[8],
+    ]
 }
 
 /// The reference's side of [`normal`] over `roi` every `step`-th position:
@@ -318,6 +408,10 @@ struct Terms {
     /// `[c, gx, gy]` at each position, row by row.
     at: Vec<[f64; 3]>,
     sums: Vec<[f64; 5]>,
+    /// The gain-term form's reference sums per row (`[gx c, gy c, c c]`,
+    /// each in `x` order from zero), or `None` in the nine-sum form
+    /// ([`Self::with_gain_sums`]).
+    gain_sums: Option<Vec<[f64; 3]>>,
 }
 
 impl Terms {
@@ -363,11 +457,40 @@ impl Terms {
             ys,
             at,
             sums,
+            gain_sums: None,
         }
     }
 
-    /// [`normal`] with the reference's side from these terms.
+    /// These terms with the gain-term form's reference sums, from the kept
+    /// `[c, gx, gy]` in `x` order: the values and order of [`normal_gain`],
+    /// so the same bits.
+    fn with_gain_sums(mut self) -> Self {
+        let n = self.xs.len();
+        self.gain_sums = Some(if n == 0 {
+            vec![[0.0; 3]; self.ys.len()]
+        } else {
+            self.at
+                .par_chunks(n)
+                .map(|row| {
+                    let mut q = [0f64; 3];
+                    for &[c, gx, gy] in row {
+                        q[0] += gx * c;
+                        q[1] += gy * c;
+                        q[2] += c * c;
+                    }
+                    q
+                })
+                .collect()
+        });
+        self
+    }
+
+    /// [`normal`] with the reference's side from these terms (the gain-term
+    /// form when they carry its sums).
     fn normal(&self, k: &Integral, o: (isize, isize)) -> Normal {
+        if let Some(q) = &self.gain_sums {
+            return self.normal_gain(k, o, q);
+        }
         let n = self.xs.len();
         let rows: Vec<[f64; 9]> = (0..self.ys.len())
             .into_par_iter()
@@ -388,6 +511,34 @@ impl Terms {
             .collect();
         Normal {
             a: normal_from_rows(rows),
+        }
+    }
+
+    /// [`normal_gain`] with the reference's side from these terms: per
+    /// position four products and five sums, no division.
+    fn normal_gain(&self, k: &Integral, o: (isize, isize), q: &[[f64; 3]]) -> Normal {
+        let n = self.xs.len();
+        let rows: Vec<[f64; GAIN_ROW]> = (0..self.ys.len())
+            .into_par_iter()
+            .map(|j| {
+                let y = self.ys[j];
+                let (s, r) = (self.sums[j], q[j]);
+                let (mut m3, mut m4, mut a5, mut m7, mut m12) = (0f64, 0f64, 0f64, 0f64, 0f64);
+                for (&[c, gx, gy], &x) in self.at[j * n..(j + 1) * n].iter().zip(&self.xs) {
+                    let kk = k.luma(x + o.0, y + o.1);
+                    m3 += gx * kk;
+                    m4 += gy * kk;
+                    a5 += kk;
+                    m7 += kk * kk;
+                    m12 += kk * c;
+                }
+                [
+                    s[0], s[1], s[2], m3, m4, a5, s[3], m7, s[4], r[0], r[1], r[2], m12,
+                ]
+            })
+            .collect();
+        Normal {
+            a: gain_normal(normal_from_rows(rows)),
         }
     }
 }
@@ -461,6 +612,8 @@ pub struct Reference {
     /// The reference's terms of the normal equations ([`Terms`]), for the
     /// first step a member is registered with.
     terms: std::sync::OnceLock<Terms>,
+    /// Whether members are fitted with the gain term ([`gain_normal`]).
+    gain_term: bool,
 }
 
 impl Reference {
@@ -492,7 +645,23 @@ impl Reference {
             window: (x0, y0, iw, ih),
             integral,
             terms: std::sync::OnceLock::new(),
+            gain_term: false,
         }
+    }
+
+    /// This reference fitting its members with the gain term (`true`:
+    /// lane qf-gate, Q13, [`gain_normal`]) or without (`false`, as
+    /// [`Self::new`] makes it). Set it before the first member is
+    /// registered.
+    pub fn with_gain_term(mut self, on: bool) -> Self {
+        debug_assert!(self.terms.get().is_none(), "set before any member");
+        self.gain_term = on;
+        self
+    }
+
+    /// Whether this reference fits with the gain term.
+    pub fn gain_term(&self) -> bool {
+        self.gain_term
     }
 
     /// [`register`] `member` against this reference.
@@ -505,11 +674,25 @@ impl Reference {
         // (MEASURED: a one-thread pool hung). A member that finds none
         // builds its own and offers it; values are the same whoever builds.
         if self.terms.get().is_none() {
+            let terms = Terms::new(&self.integral, self.roi, step);
+            let terms = if self.gain_term {
+                terms.with_gain_sums()
+            } else {
+                terms
+            };
             // `set` only moves the built value in; a second offer is dropped.
-            let _ = self.terms.set(Terms::new(&self.integral, self.roi, step));
+            let _ = self.terms.set(terms);
         }
         let terms = self.terms.get().filter(|t| t.step == step);
-        fit_member(&self.integral, &k, self.roi, self.search, step, terms)
+        fit_member(
+            &self.integral,
+            &k,
+            self.roi,
+            self.search,
+            step,
+            terms,
+            self.gain_term,
+        )
     }
 }
 
@@ -520,10 +703,11 @@ fn fit_member(
     search: isize,
     step: usize,
     terms: Option<&Terms>,
+    gain: bool,
 ) -> Fit {
     fit_with(search, step, |o| match terms {
         Some(t) => t.normal(k, o).a,
-        None => normal(r, k, o, roi, step).a,
+        None => normal(r, k, o, roi, step, gain).a,
     })
 }
 
@@ -1535,25 +1719,97 @@ mod tests {
             );
             let r = Integral::new(&m[0], &bal, x0, y0, iw, ih);
             for step in [1usize, 2, 3, 4] {
-                let terms = Terms::new(&r, roi, step);
-                for member in &m[1..] {
-                    let k = Integral::new(member, &bal, x0, y0, iw, ih);
-                    for oy in -search..=search {
-                        for ox in -search..=search {
-                            let a = normal(&r, &k, (ox, oy), roi, step).a;
-                            let b = terms.normal(&k, (ox, oy)).a;
-                            assert_eq!(a.map(f64::to_bits), b.map(f64::to_bits), "{ox},{oy}");
+                // Both forms: without and with the gain term (qf-gate).
+                for gain in [false, true] {
+                    let terms = Terms::new(&r, roi, step);
+                    let terms = if gain { terms.with_gain_sums() } else { terms };
+                    for member in &m[1..] {
+                        let k = Integral::new(member, &bal, x0, y0, iw, ih);
+                        for oy in -search..=search {
+                            for ox in -search..=search {
+                                let a = normal(&r, &k, (ox, oy), roi, step, gain).a;
+                                let b = terms.normal(&k, (ox, oy)).a;
+                                assert_eq!(
+                                    a.map(f64::to_bits),
+                                    b.map(f64::to_bits),
+                                    "{ox},{oy} gain {gain}"
+                                );
+                            }
                         }
+                        let a = fit_member(&r, &k, roi, search, step, None, gain);
+                        let b = fit_member(&r, &k, roi, search, step, Some(&terms), gain);
+                        assert_eq!(a.offset, b.offset);
+                        assert_eq!(a.gain.to_bits(), b.gain.to_bits());
+                        assert_eq!(a.structure.to_bits(), b.structure.to_bits());
+                        assert_eq!(a.residual.map(f64::to_bits), b.residual.map(f64::to_bits));
                     }
-                    let a = fit_member(&r, &k, roi, search, step, None);
-                    let b = fit_member(&r, &k, roi, search, step, Some(&terms));
-                    assert_eq!(a.offset, b.offset);
-                    assert_eq!(a.gain.to_bits(), b.gain.to_bits());
-                    assert_eq!(a.structure.to_bits(), b.structure.to_bits());
-                    assert_eq!(a.residual.map(f64::to_bits), b.residual.map(f64::to_bits));
                 }
             }
         }
+    }
+
+    /// Lane qf-gate (Q13), the failing input first: a member whose light
+    /// changed by 5 and 10 % between exposures (signal above black times
+    /// `g`) loses its structure without the gain term (today's fit reads the
+    /// `(g - 1) c` in every residual as noise) and keeps it with the gain
+    /// term, at the right offset and residual; the gain itself is reported
+    /// the same. At no change of light the two forms agree closely. The
+    /// scene sits on a pedestal of 3,000 DN, as a lit subject's soft detail
+    /// does (without it this texture is strong enough that today's form
+    /// keeps 0.87 at 5 %).
+    #[test]
+    fn a_change_of_light_between_members_keeps_its_structure_with_the_gain_term() {
+        let shifts = [(0, 0), (1, 0), (1, 1), (0, 1)];
+        for g in [1.0f32, 0.95, 0.90, 1.08] {
+            let (mut data, active) = group(shifts, [1.0, 1.0, g, 1.0]);
+            let gains = [1.0, 1.0, g, 1.0];
+            for (d, gk) in data.iter_mut().zip(gains) {
+                for v in d.iter_mut() {
+                    *v = (f32::from(*v) + gk * 3000.0).round() as u16;
+                }
+            }
+            let m = views(&data, active);
+            let off = Reference::new(&m[0], 2);
+            let on = Reference::new(&m[0], 2).with_gain_term(true);
+            let (a, b) = (off.register(&m[2], 2), on.register(&m[2], 2));
+            assert_eq!(b.offset, shifts[2], "gain {g}: {b:?}");
+            assert!(b.structure > 0.99, "gain {g}, on: {b:?}");
+            assert!(
+                b.residual.iter().all(|d| d.abs() < 0.05),
+                "gain {g}, on: {b:?}"
+            );
+            assert_eq!(a.gain.to_bits(), b.gain.to_bits(), "the same sums");
+            assert!((b.gain - f64::from(g)).abs() < 2e-3, "gain {g}: {}", b.gain);
+            if g == 1.0 {
+                assert!(a.structure > 0.99 && (a.structure - b.structure).abs() < 1e-3);
+                for i in 0..2 {
+                    assert!((a.residual[i] - b.residual[i]).abs() < 1e-3, "{a:?} {b:?}");
+                }
+            } else {
+                // The control: today's form fails on this input.
+                assert!(a.structure < 0.8, "gain {g}, off: {a:?}");
+            }
+        }
+    }
+
+    /// The gain-term equations at a gain of exactly 1 are the nine-sum
+    /// equations (to rounding), and a member with no signal (gain not
+    /// positive) is taken at gain 1, not divided by zero.
+    #[test]
+    fn gain_normal_reduces_to_the_nine_sum_form() {
+        // Sums of a made-up row set with sum kk == sum c.
+        let t = [
+            4.0, 0.5, 3.0, 10.0, -6.0, 200.0, 200.0, 5000.0, 20.0, 9.0, -5.0, 4900.0, 4940.0,
+        ];
+        let a = gain_normal(t);
+        assert_eq!(a[3], 10.0 - 9.0);
+        assert_eq!(a[4], -6.0 + 5.0);
+        assert_eq!(a[7], 5000.0 - 2.0 * 4940.0 + 4900.0);
+        let mut dark = t;
+        dark[5] = -3.0;
+        let d = gain_normal(dark);
+        assert!(d.iter().all(|v| v.is_finite()));
+        assert_eq!(d[3], 10.0 - 9.0);
     }
 
     /// Members registered side by side against one reference, on a pool of

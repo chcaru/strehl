@@ -1,0 +1,5 @@
+run             : C:\strehl-scratch\impl\qf-review-gate\arms\cu206
+groups          : 1 recorded planes, 1 four-shot, 1 complete
+group check     : members fitted with a gain term (STREHL_GROUP_CHECK_GAIN=on)
+plane    1      : windows NOT placed (too few windows, a spread over 0.05 photosite or an uncertainty over the limit) from 10 windows at 177 DN: m2 (+0.644, -1.249) +- (0.087, 0.085) sigma (0.0262, 0.0222) [spread over the windows above the limit], m3 (+1.088, -0.899) +- (0.007, 0.011) sigma (0.0020, 0.0021), m4 (+1.132, +0.000) +- (0.009, 0.009) sigma (0.0038, 0.0026) (witness: offsets [(1, -1), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite) | offsets [(1, -1), (1, -1), (1, 0)] residual [[-0.2800273763645513, -0.37806280901949063], [0.018653866544757654, 0.0415017853646268], [0.042622605141677594, -0.05062787063400069]] | gate: offsets [(1, -1), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+noise           : injected Profile ; witness photon transfer not fitted

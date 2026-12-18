@@ -353,6 +353,9 @@ pub(crate) fn kind(reason: &str) -> &'static str {
         "shifted photosites leave the sensor"
     } else if reason.contains("black or white level") {
         "members disagree in level"
+    } else if reason.contains("members differ in light") {
+        // `pixel_shift_cmd::GAIN_BOUND`, with the gain term on.
+        "members differ in light"
     } else if reason.contains("comparison arm") {
         "comparison arm"
     } else {

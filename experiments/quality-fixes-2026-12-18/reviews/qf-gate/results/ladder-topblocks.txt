@@ -1,0 +1,12 @@
+x 5440 y 1152: fine energy on/off 1.004; mean L off 0.0172 on 0.0172
+x 3904 y 576: fine energy on/off 0.870; mean L off 0.0024 on 0.0024
+x 6912 y 2432: fine energy on/off 0.998; mean L off 0.0557 on 0.0556
+x 6912 y 2496: fine energy on/off 1.007; mean L off 0.0337 on 0.0339
+x 7104 y 2560: fine energy on/off 0.980; mean L off 0.0369 on 0.0368
+x 5376 y 576: fine energy on/off 1.011; mean L off 0.0034 on 0.0034
+x 3968 y 576: fine energy on/off 0.994; mean L off 0.0030 on 0.0030
+x 3968 y 512: fine energy on/off 0.978; mean L off 0.0035 on 0.0035
+x 5376 y 1152: fine energy on/off 0.998; mean L off 0.0102 on 0.0102
+x 5184 y 4800: fine energy on/off 1.006; mean L off 0.0332 on 0.0333
+x 6976 y 2496: fine energy on/off 0.988; mean L off 0.1075 on 0.1075
+x 5184 y 4928: fine energy on/off 0.995; mean L off 0.0267 on 0.0269

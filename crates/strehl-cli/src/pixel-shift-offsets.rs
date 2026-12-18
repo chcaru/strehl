@@ -163,7 +163,11 @@ pub(crate) fn windowed() -> &'static Windowed {
 /// level floor from the first green plane's model.
 pub fn window_settings(noise: &strehl_core::noise::NoiseModel) -> windows::Settings {
     let g = noise.plane(strehl_core::CfaPlane::G1);
-    windows::settings(windows::level_floor_dn(g.read_floor_dn(), g.gain_dn_per_e))
+    windows::Settings {
+        // Lane qf-gate: the block start with the group check's gain term.
+        gain_term: super::group_check_gain(),
+        ..windows::settings(windows::level_floor_dn(g.read_floor_dn(), g.gain_dn_per_e))
+    }
 }
 
 /// Measure a group from its windows; with every member accepted, the
@@ -1410,5 +1414,855 @@ mod review2 {
                 }
             }
         }
+    }
+
+    /// Lane qf-gate (quality fixes 2026-12-18, Q13): the review's
+    /// `qhr_gain_fallback` (branch `impl/qh-review-raw`, 5ad8e0c77) made to
+    /// run the fix itself, not its emulation. Every group is judged by the
+    /// default gate (witness, then the windows first, `judge` with residual
+    /// compensation) in this process's arm: run it once with
+    /// `STREHL_GROUP_CHECK_GAIN` unset (today) and once with it `on`; each
+    /// line says which. No member is divided by a measured gain here: the
+    /// gain term inside the fit is what is tested.
+    ///
+    /// `qf_scaled`: the frame with every unpinned active sample's signal
+    /// above black multiplied by `g` (a pinned sample stays pinned; the
+    /// result is clamped to white), as the review scaled it.
+    fn qf_scaled(f: &strehl_raw::Frame, g: f64) -> strehl_raw::Frame {
+        let mut out = f.clone();
+        let (black, white) = (f64::from(f.levels.black), f64::from(f.levels.white));
+        let pin = black + f64::from(pixel_shift::CLIP_FRACTION) * (white - black);
+        let (ax, ay, st, w, h) = (
+            f.active.x,
+            f.active.y,
+            f.stride,
+            f.active.width,
+            f.active.height,
+        );
+        out.data[ay * st..(ay + h) * st]
+            .par_chunks_mut(st)
+            .for_each(|row| {
+                for v in &mut row[ax..ax + w] {
+                    let s = f64::from(*v);
+                    if s < pin {
+                        *v = (black + (s - black) * g).round().clamp(0.0, white) as u16;
+                    }
+                }
+            });
+        out
+    }
+
+    /// The default gate's verdict on a group (windows first, the witness's
+    /// where the windows cannot place it), whether a retake would help, the
+    /// witness's verdict alone, and a line of numbers.
+    fn qf_judge(
+        four: [&strehl_raw::Frame; 4],
+        noise: &strehl_core::noise::NoiseModel,
+    ) -> (String, bool, String, String) {
+        let r = ResidualMode::Compensate;
+        let (gm, _) = measure_with_tiles(four, noise);
+        let witness = judge(&gm, r).unwrap_or_else(|| "pass".into());
+        let (wm, rec) = measure_windows(four, noise, r, &gm);
+        let first = wm.as_ref().map(pairs_from_windows);
+        let (verdict, retake) = match &first {
+            Some(m) => (
+                format!(
+                    "windows placed -> {}",
+                    judge(m, r).unwrap_or_else(|| "pass".into())
+                ),
+                retake_helps(m, r),
+            ),
+            None => (
+                format!("windows NOT placed -> witness: {witness}"),
+                retake_helps(&gm, r),
+            ),
+        };
+        let local = |m: &GroupMeasurement| m.witness.as_ref().map_or(f64::NAN, |w| w.local_px);
+        let mut line = format!(
+            "local p99 witness {:.4} windows {:.4}; witness structure {:?} gains {:?} offsets {:?};",
+            local(&gm),
+            first.as_ref().map_or(f64::NAN, local),
+            gm.check.precision[1..]
+                .iter()
+                .map(|p| (p * 1e3).round() / 1e3)
+                .collect::<Vec<_>>(),
+            gm.check.gains[1..]
+                .iter()
+                .map(|p| (p * 1e4).round() / 1e4)
+                .collect::<Vec<_>>(),
+            &gm.check.offsets[1..],
+        );
+        for (k, p) in rec.placement.members.iter().enumerate() {
+            line.push_str(&format!(
+                " m{} ({:+.3}, {:+.3}) gain {:.4} used {} {};",
+                k + 2,
+                p.position[0],
+                p.position[1],
+                p.gain,
+                p.windows_used,
+                p.reason.unwrap_or("accepted")
+            ));
+        }
+        (verdict, retake, witness, line)
+    }
+
+    ///   QF_GROUPS="a1,a2,a3,a4;b1,b2,b3,b4" QF_GAINS="1,0.98,0.95,0.9" QF_MEMBER=3
+    ///   QF_PLANT=member1.ARW.straw QF_MOVES="0.5,1,2" [STREHL_GROUP_CHECK_GAIN=on]
+    ///   cargo test --release -p strehl-cli --lib qf_gain_fallback -- --ignored --nocapture
+    #[test]
+    #[ignore = "lane qf-gate: needs real RAWs; minutes in release"]
+    fn qf_gain_fallback() {
+        let arm = if group_check_gain_setting().expect("the switch") {
+            "ON"
+        } else {
+            "off"
+        };
+        let list = |key: &str, default: &str| -> Vec<f64> {
+            std::env::var(key)
+                .unwrap_or_else(|_| default.into())
+                .split(',')
+                .map(|s| s.trim().parse().expect("a number"))
+                .collect()
+        };
+        let gains = list("QF_GAINS", "1");
+        let moves = list("QF_MOVES", "0.5");
+        let who: usize = std::env::var("QF_MEMBER")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(3);
+        let noise_of = |f: &strehl_raw::Frame| {
+            strehl_core::profile::noise_model_for(
+                &f.camera,
+                f.iso,
+                strehl_core::noise::Levels {
+                    black: f.levels.black,
+                    white: f.levels.white,
+                },
+            )
+        };
+        let report =
+            |tag: &str, frames: &[strehl_raw::Frame], noise: &strehl_core::noise::NoiseModel| {
+                let four = [&frames[0], &frames[1], &frames[2], &frames[3]];
+                let (v, retake, w, line) = qf_judge(four, noise);
+                eprintln!("QF {arm} {tag} | {v} | retake {retake} | witness alone: {w} | {line}");
+            };
+        for group in std::env::var("QF_GROUPS")
+            .unwrap_or_default()
+            .split(';')
+            .filter(|g| !g.trim().is_empty())
+        {
+            let paths: Vec<&str> = group.split(',').map(str::trim).collect();
+            assert_eq!(paths.len(), 4, "four members");
+            let real: Vec<strehl_raw::Frame> = paths
+                .iter()
+                .map(|p| strehl_raw::decode(std::path::Path::new(p)).expect("decode"))
+                .collect();
+            let noise = noise_of(&real[0]);
+            let name = std::path::Path::new(paths[0])
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .to_string();
+            for &g in &gains {
+                let frames: Vec<strehl_raw::Frame> = real
+                    .iter()
+                    .enumerate()
+                    .map(|(k, f)| {
+                        if k + 1 == who && g != 1.0 {
+                            qf_scaled(f, g)
+                        } else {
+                            f.clone()
+                        }
+                    })
+                    .collect();
+                report(&format!("{name} m{who} x{g:.3}"), &frames, &noise);
+            }
+        }
+        // Planted: a group made from a real member 1 at measured places
+        // (group 2 of the 8 s repeat set, as the windows placed it), still or
+        // with a subject patch of member 3 (a ninth of the area round the
+        // best window) moved by each of `QF_MOVES` photosites, at each gain.
+        if let Ok(path) = std::env::var("QF_PLANT") {
+            let f = strehl_raw::decode(std::path::Path::new(&path)).expect("decode");
+            let noise = noise_of(&f);
+            let (planes, w, h) = scene(&f, false);
+            let base = [0.31, 0.17];
+            let set = [[-0.091, -0.894], [0.924, -0.900], [0.572, 0.111]];
+            let offs: Vec<[f64; 2]> = std::iter::once([0.0, 0.0]).chain(set).collect();
+            let at = |k: usize, extra: f64| {
+                member(
+                    &f,
+                    &planes,
+                    (w, h),
+                    [base[0] + offs[k][0] + extra, base[1] + offs[k][1]],
+                    &noise,
+                    k as u64 + 11,
+                )
+            };
+            let fixed: Vec<strehl_raw::Frame> = (0..4).map(|k| at(k, 0.0)).collect();
+            let best = {
+                let four = [&fixed[0], &fixed[1], &fixed[2], &fixed[3]];
+                let (gm, _) = measure_with_tiles(four, &noise);
+                let (_, rec) = measure_windows(four, &noise, ResidualMode::Compensate, &gm);
+                rec.placement.windows[0]
+            };
+            let (cx, cy) = (best[0] + 256, best[1] + 256);
+            let (x0, x1, y0, y1) = (
+                cx.saturating_sub(w / 6),
+                (cx + w / 6).min(w),
+                cy.saturating_sub(h / 6),
+                (cy + h / 6).min(h),
+            );
+            let moved_by = |mv: f64| {
+                let full = at(2, mv);
+                let mut m = fixed[2].clone();
+                let (ax, ay, st) = (f.active.x, f.active.y, f.stride);
+                for y in y0..y1 {
+                    let o = (ay + y) * st + ax;
+                    m.data[o + x0..o + x1].copy_from_slice(&full.data[o + x0..o + x1]);
+                }
+                m
+            };
+            let mut arms: Vec<(String, strehl_raw::Frame)> =
+                vec![("still".into(), fixed[2].clone())];
+            for &mv in &moves {
+                arms.push((format!("subject-moved-{mv}"), moved_by(mv)));
+            }
+            for (tag, m3) in arms {
+                for &g in &gains {
+                    let frames: Vec<strehl_raw::Frame> = vec![
+                        fixed[0].clone(),
+                        fixed[1].clone(),
+                        if g != 1.0 {
+                            qf_scaled(&m3, g)
+                        } else {
+                            m3.clone()
+                        },
+                        fixed[3].clone(),
+                    ];
+                    report(&format!("PLANT {tag} m3 x{g:.3}"), &frames, &noise);
+                }
+            }
+        }
+    }
+
+    // Reviewer qf-review-gate (quality fixes 2026-12-18): attacks on the gain
+    // term. Test-only; nothing here runs in a render.
+
+    /// The noise model of `f`'s camera, ISO and levels.
+    fn qr_noise(f: &strehl_raw::Frame) -> strehl_core::noise::NoiseModel {
+        strehl_core::profile::noise_model_for(
+            &f.camera,
+            f.iso,
+            strehl_core::noise::Levels {
+                black: f.levels.black,
+                white: f.levels.white,
+            },
+        )
+    }
+
+    /// `f` with its signal above black multiplied by `g[c]` at each
+    /// photosite of colour `c` (red, green, blue): a change of light whose
+    /// colour changed as well. As [`qf_scaled`]: a pinned sample stays
+    /// pinned and the result is clamped to white.
+    fn qr_scaled_rgb(f: &strehl_raw::Frame, g: [f64; 3]) -> strehl_raw::Frame {
+        let mut out = f.clone();
+        let (black, white) = (f64::from(f.levels.black), f64::from(f.levels.white));
+        let pin = black + f64::from(pixel_shift::CLIP_FRACTION) * (white - black);
+        let (ax, ay, st, w, h) = (
+            f.active.x,
+            f.active.y,
+            f.stride,
+            f.active.width,
+            f.active.height,
+        );
+        out.data[ay * st..(ay + h) * st]
+            .par_chunks_mut(st)
+            .enumerate()
+            .for_each(|(y, row)| {
+                for x in 0..w {
+                    let v = &mut row[ax + x];
+                    let s = f64::from(*v);
+                    if s < pin {
+                        let c = pixel_shift::cfa_colour(x as isize, y as isize);
+                        *v = (black + (s - black) * g[c]).round().clamp(0.0, white) as u16;
+                    }
+                }
+            });
+        out
+    }
+
+    /// Attack 2: planted subject moves crossed with changes of light, on
+    /// each texture of `QR_PLANTS` (`;`-separated member-1 RAWs), moved
+    /// along `x`, `y` or the diagonal `d` (that length along the diagonal),
+    /// in this process's arm (`STREHL_GROUP_CHECK_GAIN`). The group is
+    /// [`qf_gain_fallback`]'s plant: four members resampled from the
+    /// texture at measured places, member 3's subject patch (a ninth of the
+    /// frame round the best window) moved, member 3 then scaled.
+    ///   QR_PLANTS="a;b" QR_MOVES="0.2,0.5" QR_AXES="x,y,d" QR_GAINS="1,0.9"
+    ///   cargo test --release -p strehl-cli --lib qr_move_gain_map -- --ignored --nocapture
+    #[test]
+    #[ignore = "reviewer qf-review-gate: needs real RAWs; minutes in release"]
+    fn qr_move_gain_map() {
+        let arm = if group_check_gain_setting().expect("the switch") {
+            "ON"
+        } else {
+            "off"
+        };
+        let list = |key: &str, default: &str| -> Vec<f64> {
+            std::env::var(key)
+                .unwrap_or_else(|_| default.into())
+                .split(',')
+                .map(|s| s.trim().parse().expect("a number"))
+                .collect()
+        };
+        let gains = list("QR_GAINS", "1");
+        let moves = list("QR_MOVES", "0.5");
+        let axes: Vec<String> = std::env::var("QR_AXES")
+            .unwrap_or_else(|_| "x".into())
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .collect();
+        for path in std::env::var("QR_PLANTS")
+            .expect("QR_PLANTS")
+            .split(';')
+            .filter(|p| !p.trim().is_empty())
+        {
+            let path = std::path::Path::new(path.trim());
+            let f = strehl_raw::decode(path).expect("decode");
+            let tex = format!(
+                "{}/{}",
+                path.parent()
+                    .and_then(|p| p.file_name())
+                    .map(|s| s.to_string_lossy().to_string())
+                    .unwrap_or_default(),
+                path.file_name().unwrap().to_string_lossy()
+            );
+            let noise = qr_noise(&f);
+            let (planes, w, h) = scene(&f, false);
+            let base = [0.31, 0.17];
+            let set = [[-0.091, -0.894], [0.924, -0.900], [0.572, 0.111]];
+            let offs: Vec<[f64; 2]> = std::iter::once([0.0, 0.0]).chain(set).collect();
+            let at = |k: usize, d: [f64; 2]| {
+                member(
+                    &f,
+                    &planes,
+                    (w, h),
+                    [base[0] + offs[k][0] + d[0], base[1] + offs[k][1] + d[1]],
+                    &noise,
+                    k as u64 + 11,
+                )
+            };
+            let fixed: Vec<strehl_raw::Frame> = (0..4).map(|k| at(k, [0.0, 0.0])).collect();
+            let best = {
+                let four = [&fixed[0], &fixed[1], &fixed[2], &fixed[3]];
+                let (gm, _) = measure_with_tiles(four, &noise);
+                let (_, rec) = measure_windows(four, &noise, ResidualMode::Compensate, &gm);
+                rec.placement.windows[0]
+            };
+            let (cx, cy) = (best[0] + 256, best[1] + 256);
+            let (x0, x1, y0, y1) = (
+                cx.saturating_sub(w / 6),
+                (cx + w / 6).min(w),
+                cy.saturating_sub(h / 6),
+                (cy + h / 6).min(h),
+            );
+            let mut cases: Vec<(String, [f64; 2])> = vec![("still 0".into(), [0.0, 0.0])];
+            for axis in &axes {
+                for &mv in &moves {
+                    let r = mv * std::f64::consts::FRAC_1_SQRT_2;
+                    let d = match axis.as_str() {
+                        "x" => [mv, 0.0],
+                        "y" => [0.0, mv],
+                        "d" => [r, r],
+                        other => panic!("axis {other}"),
+                    };
+                    cases.push((format!("{axis} {mv}"), d));
+                }
+            }
+            for (tag, d) in cases {
+                let m3 = if d == [0.0, 0.0] {
+                    fixed[2].clone()
+                } else {
+                    let full = at(2, d);
+                    let mut m = fixed[2].clone();
+                    let (ax, ay, st) = (f.active.x, f.active.y, f.stride);
+                    for y in y0..y1 {
+                        let o = (ay + y) * st + ax;
+                        m.data[o + x0..o + x1].copy_from_slice(&full.data[o + x0..o + x1]);
+                    }
+                    m
+                };
+                for &g in &gains {
+                    let scaled = if g != 1.0 {
+                        qf_scaled(&m3, g)
+                    } else {
+                        m3.clone()
+                    };
+                    let four = [&fixed[0], &fixed[1], &scaled, &fixed[3]];
+                    let (v, retake, wv, line) = qf_judge(four, &noise);
+                    eprintln!(
+                        "QR {arm} {tex} | {tag} | x{g:.3} | {v} | retake {retake} | witness alone: {wv} | {line}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// Attack 3: how a group's members differ in light from member 1 once
+    /// the one gain the gate measured is divided out, per colour and per
+    /// place, and what an assembly at the group's integer offsets weaves of
+    /// it. For each group of `QR_GROUPS` (`;`-separated, four `,`-separated
+    /// RAWs) and each plant of `QR_SCALES` (`;`-separated `r,g,b` factors
+    /// for member `QR_MEMBER`, default 3; `1,1,1` the group as shot): the
+    /// gate in this process's arm (witness, windows first); the gains the
+    /// assembly divides by (the windows' where they place the group, else
+    /// the witness's); then over blocks of `QR_BLOCK` photosites (default
+    /// 256) of the active area, per member and colour, the block's mean
+    /// over member 1's at the integer offsets, over the member's gain.
+    ///
+    /// The weave: each output site takes red, two greens and blue from the
+    /// members `site_members` names, divided by their gains, as the default
+    /// assembly's `measured_rows` does (no residual shift, no flat). Per
+    /// block and channel, the mean over each of the four site parities
+    /// against the block's mean; `coh` is that pattern averaged over the
+    /// blocks with signal (weight: the block's mean), a fixed pattern a
+    /// member's light leaves at every site of its parity; `rms` is its
+    /// spread over blocks (detail at the half-photosite frequency and noise
+    /// read the same way, with random sign). Blocks with a sample at or
+    /// over the pin (`CLIP_FRACTION`) in any member are left out of the
+    /// weave and summed apart (`hl`: the sites with a pinned sample, all
+    /// blocks pooled).
+    ///   QR_GROUPS="a,b,c,d" QR_SCALES="1,1,1;0.9,0.9,0.9" [STREHL_GROUP_CHECK_GAIN=on]
+    ///   cargo test --release -p strehl-cli --lib qr_gain_weave -- --ignored --nocapture
+    #[test]
+    #[ignore = "reviewer qf-review-gate: needs real RAWs; minutes in release"]
+    fn qr_gain_weave() {
+        let arm = if group_check_gain_setting().expect("the switch") {
+            "ON"
+        } else {
+            "off"
+        };
+        let block: usize = std::env::var("QR_BLOCK")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(256);
+        let who: usize = std::env::var("QR_MEMBER")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(3);
+        let scales: Vec<[f64; 3]> = std::env::var("QR_SCALES")
+            .unwrap_or_else(|_| "1,1,1".into())
+            .split(';')
+            .filter(|s| !s.trim().is_empty())
+            .map(|s| {
+                let v: Vec<f64> = s
+                    .split(',')
+                    .map(|t| t.trim().parse().expect("a number"))
+                    .collect();
+                [v[0], v[1], v[2]]
+            })
+            .collect();
+        for group in std::env::var("QR_GROUPS")
+            .expect("QR_GROUPS")
+            .split(';')
+            .filter(|g| !g.trim().is_empty())
+        {
+            let paths: Vec<&str> = group.split(',').map(str::trim).collect();
+            assert_eq!(paths.len(), 4, "four members");
+            let real: Vec<strehl_raw::Frame> = paths
+                .par_iter()
+                .map(|p| strehl_raw::decode(std::path::Path::new(p)).expect("decode"))
+                .collect();
+            let noise = qr_noise(&real[0]);
+            let name = format!(
+                "{}/{}",
+                std::path::Path::new(paths[0])
+                    .parent()
+                    .and_then(|p| p.file_name())
+                    .map(|s| s.to_string_lossy().to_string())
+                    .unwrap_or_default(),
+                std::path::Path::new(paths[0])
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+            );
+            for s in &scales {
+                let frames: Vec<strehl_raw::Frame> = real
+                    .iter()
+                    .enumerate()
+                    .map(|(k, f)| {
+                        if k + 1 == who && *s != [1.0; 3] {
+                            qr_scaled_rgb(f, *s)
+                        } else {
+                            f.clone()
+                        }
+                    })
+                    .collect();
+                let four = [&frames[0], &frames[1], &frames[2], &frames[3]];
+                let r = ResidualMode::Compensate;
+                let (gm, _) = measure_with_tiles(four, &noise);
+                let (wm, _) = measure_windows(four, &noise, r, &gm);
+                let used = wm
+                    .as_ref()
+                    .map(pairs_from_windows)
+                    .unwrap_or_else(|| gm.clone());
+                let verdict = judge(&used, r).unwrap_or_else(|| "pass".into());
+                let c = &used.check;
+                let head = format!(
+                    "QRW {arm} {name} m{who} x[{:.3},{:.3},{:.3}] | {} | {verdict} | offsets {:?} gains {:?} witness gains {:?} structure {:?}",
+                    s[0],
+                    s[1],
+                    s[2],
+                    if wm.is_some() { "windows" } else { "witness" },
+                    &c.offsets[1..],
+                    c.gains[1..]
+                        .iter()
+                        .map(|g| (g * 1e4).round() / 1e4)
+                        .collect::<Vec<_>>(),
+                    gm.check.gains[1..]
+                        .iter()
+                        .map(|g| (g * 1e4).round() / 1e4)
+                        .collect::<Vec<_>>(),
+                    gm.check.precision[1..]
+                        .iter()
+                        .map(|g| (g * 1e3).round() / 1e3)
+                        .collect::<Vec<_>>(),
+                );
+                if !c.parities {
+                    eprintln!("{head} | no parities: not woven");
+                    continue;
+                }
+                eprintln!("{head}");
+                let stats = qr_weave_stats(four, &c.offsets, &c.gains, block);
+                for line in stats {
+                    eprintln!(
+                        "QRW {arm} {name} m{who} x[{:.3},{:.3},{:.3}] | {line}",
+                        s[0], s[1], s[2]
+                    );
+                }
+            }
+        }
+    }
+
+    /// [`qr_gain_weave`]'s numbers for a group at integer `offsets` with
+    /// `gains`, as printable lines.
+    fn qr_weave_stats(
+        four: [&strehl_raw::Frame; 4],
+        offsets: &[(isize, isize); 4],
+        gains: &[f64; 4],
+        block: usize,
+    ) -> Vec<String> {
+        let f0 = four[0];
+        let (w, h) = (f0.active.width, f0.active.height);
+        let black = f64::from(f0.levels.black);
+        let pin = f64::from(pixel_shift::CLIP_FRACTION) * (f64::from(f0.levels.white) - black);
+        let wb = crate::align_cmd::wb_gains(&f0.wb_coeffs).map(f64::from);
+        let reach = offsets
+            .iter()
+            .map(|o| o.0.unsigned_abs().max(o.1.unsigned_abs()))
+            .max()
+            .unwrap_or(0)
+            + 2;
+        let at = |j: usize, x: isize, y: isize| -> f64 {
+            let f = four[j];
+            let (ox, oy) = offsets[j];
+            let bx = (f.active.x as isize + x + ox) as usize;
+            let by = (f.active.y as isize + y + oy) as usize;
+            f64::from(f.data[by * f.stride + bx]) - black
+        };
+        let (nbx, nby) = ((w - 2 * reach) / block, (h - 2 * reach) / block);
+        // Per block: per member j and colour c, the member's mean at its own
+        // photosites of that colour (at the offsets) [sum, n]; the weave's
+        // per-parity sums of the three channels; whether a sample is pinned.
+        struct Block {
+            colour: [[[f64; 2]; 3]; 4],
+            weave: [[f64; 4]; 3],
+            sites: [f64; 4],
+            pinned: bool,
+            hl: [[f64; 4]; 3],
+            hl_sites: [f64; 4],
+            left: bool,
+            top: bool,
+        }
+        let blocks: Vec<Block> = (0..nbx * nby)
+            .into_par_iter()
+            .map(|b| {
+                let (bx, by) = (b % nbx, b / nbx);
+                let (x0, y0) = (reach + bx * block, reach + by * block);
+                let mut out = Block {
+                    colour: [[[0.0; 2]; 3]; 4],
+                    weave: [[0.0; 4]; 3],
+                    sites: [0.0; 4],
+                    pinned: false,
+                    hl: [[0.0; 4]; 3],
+                    hl_sites: [0.0; 4],
+                    left: x0 + block / 2 < w / 2,
+                    top: y0 + block / 2 < h / 2,
+                };
+                for y in y0..y0 + block {
+                    for x in x0..x0 + block {
+                        let (xi, yi) = (x as isize, y as isize);
+                        for (j, colour) in out.colour.iter_mut().enumerate() {
+                            let (ox, oy) = offsets[j];
+                            let c = pixel_shift::cfa_colour(xi + ox, yi + oy);
+                            colour[c][0] += at(j, xi, yi);
+                            colour[c][1] += 1.0;
+                        }
+                        let sm = pixel_shift::site_members(offsets, xi, yi);
+                        let raw = [
+                            at(sm[0], xi, yi),
+                            at(sm[1], xi, yi),
+                            at(sm[2], xi, yi),
+                            at(sm[3], xi, yi),
+                        ];
+                        let clipped = raw.iter().any(|v| *v >= pin);
+                        let v = [
+                            raw[0] / gains[sm[0]] * wb[0],
+                            0.5 * (raw[1] / gains[sm[1]] + raw[2] / gains[sm[2]]) * wb[1],
+                            raw[3] / gains[sm[3]] * wb[2],
+                        ];
+                        let p = (x & 1) + 2 * (y & 1);
+                        if clipped {
+                            out.pinned = true;
+                            for (acc, val) in out.hl.iter_mut().zip(v) {
+                                acc[p] += val;
+                            }
+                            out.hl_sites[p] += 1.0;
+                        } else {
+                            for (acc, val) in out.weave.iter_mut().zip(v) {
+                                acc[p] += val;
+                            }
+                            out.sites[p] += 1.0;
+                        }
+                    }
+                }
+                out
+            })
+            .collect();
+        let mut lines = Vec::new();
+        // Colour: per member j > 0 and colour, the ratio of means over the
+        // blocks with signal, over the member's gain, minus 1, in per cent:
+        // whole frame (sum over blocks), and the blocks' weighted 10th, 50th
+        // and 90th percentiles; halves left/right and top/bottom.
+        let floor = 20.0;
+        for (j, gain) in gains.iter().enumerate().skip(1) {
+            let mut line = format!("colour m{} gain {gain:.4}:", j + 1);
+            for (c, cname) in ["R", "G", "B"].iter().enumerate() {
+                let mut per: Vec<(f64, f64)> = Vec::new();
+                let (mut s0, mut sj) = (0.0, 0.0);
+                let mut halves = [[0.0f64; 2]; 4];
+                for b in blocks.iter().filter(|b| !b.pinned) {
+                    let m0 = b.colour[0][c][0] / b.colour[0][c][1].max(1.0);
+                    let mj = b.colour[j][c][0] / b.colour[j][c][1].max(1.0);
+                    if m0 < floor {
+                        continue;
+                    }
+                    s0 += m0;
+                    sj += mj;
+                    per.push((mj / m0 / *gain - 1.0, m0));
+                    for (k, on) in [b.left, !b.left, b.top, !b.top].iter().enumerate() {
+                        if *on {
+                            halves[k][0] += m0;
+                            halves[k][1] += mj;
+                        }
+                    }
+                }
+                per.sort_by(|a, b| a.0.total_cmp(&b.0));
+                let total: f64 = per.iter().map(|p| p.1).sum();
+                let q = |f: f64| {
+                    let mut acc = 0.0;
+                    for p in &per {
+                        acc += p.1;
+                        if acc >= f * total {
+                            return p.0;
+                        }
+                    }
+                    f64::NAN
+                };
+                let half = |k: usize| (halves[k][1] / halves[k][0] / *gain - 1.0) * 100.0;
+                line.push_str(&format!(
+                    " {cname} {:+.2}% (blocks {} p10 {:+.2} p50 {:+.2} p90 {:+.2}; L {:+.2} R {:+.2} T {:+.2} B {:+.2})",
+                    (sj / s0 / *gain - 1.0) * 100.0,
+                    per.len(),
+                    q(0.1) * 100.0,
+                    q(0.5) * 100.0,
+                    q(0.9) * 100.0,
+                    half(0),
+                    half(1),
+                    half(2),
+                    half(3),
+                ));
+            }
+            lines.push(line);
+        }
+        // The weave.
+        let mut line = String::from("weave (unpinned blocks with signal):");
+        for (ch, cname) in ["R", "G", "B"].iter().enumerate() {
+            let mut coh = [0.0f64; 4];
+            let mut wsum = 0.0;
+            let mut sq = 0.0;
+            let mut n = 0usize;
+            for b in blocks.iter().filter(|b| !b.pinned) {
+                let total: f64 = b.weave[ch].iter().sum();
+                let sites: f64 = b.sites.iter().sum();
+                let mean = total / sites.max(1.0);
+                if mean < floor || b.sites.iter().any(|s| *s < 1.0) {
+                    continue;
+                }
+                let q: Vec<f64> = (0..4)
+                    .map(|p| b.weave[ch][p] / b.sites[p] / mean - 1.0)
+                    .collect();
+                for p in 0..4 {
+                    coh[p] += mean * q[p];
+                }
+                wsum += mean;
+                sq += q.iter().map(|v| v * v).sum::<f64>() / 4.0;
+                n += 1;
+            }
+            let coh = coh.map(|v| v / wsum.max(f64::MIN_POSITIVE) * 100.0);
+            let amp = (coh.iter().map(|v| v * v).sum::<f64>() / 4.0).sqrt();
+            line.push_str(&format!(
+                " {cname} coh {:.3}% [{:+.3} {:+.3} {:+.3} {:+.3}] rms {:.3}% (blocks {n});",
+                amp,
+                coh[0],
+                coh[1],
+                coh[2],
+                coh[3],
+                (sq / n.max(1) as f64).sqrt() * 100.0
+            ));
+        }
+        lines.push(line);
+        let mut line = String::from("weave at pinned sites (all blocks pooled):");
+        let hl_sites = blocks.iter().fold([0.0f64; 4], |mut a, b| {
+            for (t, v) in a.iter_mut().zip(b.hl_sites) {
+                *t += v;
+            }
+            a
+        });
+        for (ch, cname) in ["R", "G", "B"].iter().enumerate() {
+            let sums = blocks.iter().fold([0.0f64; 4], |mut a, b| {
+                for (t, v) in a.iter_mut().zip(b.hl[ch]) {
+                    *t += v;
+                }
+                a
+            });
+            let mean = sums.iter().sum::<f64>() / hl_sites.iter().sum::<f64>().max(1.0);
+            let q: Vec<f64> = (0..4)
+                .map(|p| (sums[p] / hl_sites[p].max(1.0) / mean - 1.0) * 100.0)
+                .collect();
+            line.push_str(&format!(
+                " {cname} [{:+.2} {:+.2} {:+.2} {:+.2}]%",
+                q[0], q[1], q[2], q[3]
+            ));
+        }
+        line.push_str(&format!(" sites {:?}", hl_sites.map(|v| v as u64)));
+        lines.push(line);
+        lines
+    }
+
+    /// Attack 4: the device's group check against the CPU's, every number
+    /// bit for bit, without and with the gain term, on groups of
+    /// `QR_GROUPS` with member `QR_MEMBER` (default 3) scaled by each of
+    /// `QR_GAINS` (to bring the gain-blind fit to and past its limit).
+    ///   QR_GROUPS="a,b,c,d;..." QR_GAINS="1,0.97,0.95,0.9,1.1"
+    ///   cargo test --release -p strehl-cli --lib qr_device_scaled -- --ignored --nocapture
+    #[cfg(feature = "gpu")]
+    #[test]
+    #[ignore = "reviewer qf-review-gate: needs real captures and a Vulkan GPU with f64"]
+    fn qr_device_scaled() {
+        let r = ResidualMode::Compensate;
+        let who: usize = std::env::var("QR_MEMBER")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(3);
+        let gains: Vec<f64> = std::env::var("QR_GAINS")
+            .unwrap_or_else(|_| "1".into())
+            .split(',')
+            .map(|s| s.trim().parse().expect("a number"))
+            .collect();
+        let mut compared = 0usize;
+        for group in std::env::var("QR_GROUPS")
+            .expect("QR_GROUPS")
+            .split(';')
+            .filter(|g| !g.trim().is_empty())
+        {
+            let paths: Vec<&str> = group.split(',').map(str::trim).collect();
+            let real: Vec<strehl_raw::Frame> = paths
+                .par_iter()
+                .map(|p| strehl_raw::decode(std::path::Path::new(p)).expect("decode"))
+                .collect();
+            let noise = qr_noise(&real[0]);
+            let plane = noise.plane(strehl_core::CfaPlane::G1);
+            for &g in &gains {
+                let frames: Vec<strehl_raw::Frame> = real
+                    .iter()
+                    .enumerate()
+                    .map(|(k, f)| {
+                        if k + 1 == who && g != 1.0 {
+                            qf_scaled(f, g)
+                        } else {
+                            f.clone()
+                        }
+                    })
+                    .collect();
+                let f = [&frames[0], &frames[1], &frames[2], &frames[3]];
+                let m = views_of(f);
+                let mut line = format!("QRDEV {} x{g:.3}", paths[0]);
+                for gain in [false, true] {
+                    let cpu = strehl_gpu::group_check::cpu_group_check_gain(
+                        &m,
+                        CHECK_SEARCH,
+                        CHECK_STEP,
+                        CHECK_TILE,
+                        plane,
+                        gain,
+                    );
+                    let dev = strehl_gpu::group_check::group_check_gain_term(
+                        &m,
+                        CHECK_SEARCH,
+                        CHECK_STEP,
+                        CHECK_TILE,
+                        plane,
+                        gain,
+                    )
+                    .expect("a device group check");
+                    let (a, b) = (
+                        strehl_gpu::group_check::check_bits(&cpu),
+                        strehl_gpu::group_check::check_bits(&dev),
+                    );
+                    let differ = a.iter().zip(&b).filter(|(x, y)| x != y).count();
+                    assert!(
+                        a.len() == b.len() && differ == 0,
+                        "{} x{g} gain {gain}: {differ} of {} numbers differ",
+                        paths[0],
+                        a.len()
+                    );
+                    let cm = finish_measurement(f, check_from_fits(cpu.fits), cpu.witness).0;
+                    let cli = measure_impl_with(f, &noise, false, gain).0;
+                    // `Debug` prints every float round-trip exactly.
+                    assert_eq!(
+                        format!("{cli:?}"),
+                        format!("{cm:?}"),
+                        "{} x{g} gain {gain}",
+                        paths[0]
+                    );
+                    line.push_str(&format!(
+                        " | {} {} structure {:?} numbers {}",
+                        if gain { "ON" } else { "off" },
+                        judge(&cm, r).unwrap_or_else(|| "pass".into()),
+                        cm.check.precision[1..]
+                            .iter()
+                            .map(|p| (p * 1e3).round() / 1e3)
+                            .collect::<Vec<_>>(),
+                        a.len()
+                    ));
+                    compared += 1;
+                }
+                eprintln!("{line}");
+            }
+        }
+        eprintln!("QRDEV compared {compared} measurements, every number equal");
+        assert!(compared > 0);
     }
 }

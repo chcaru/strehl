@@ -1,0 +1,5 @@
+groups 8; verdict changed 0
+off {'pass': 6, 'do not cover': 2}
+on  {'pass': 6, 'do not cover': 2}
+moves {}
+structure on - off, groups passing in both: n 18 min 0.0000 median 0.0000 max 0.0000; under 0.9 off 0 on 0

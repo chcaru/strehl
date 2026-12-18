@@ -1,0 +1,4 @@
+# Reviewer qf-review-gate renders, second batch. Attack 7: the close-up scarab's plane 206 (a slip in both arms;
+# the gain term lifts member 2's structure from 0.786 to 0.864, so the measured assembly now places it), alone.
+off-cu206 C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\qf-review-gate\arms\cu206
+on-cu206 C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\qf-review-gate\arms\cu206 STREHL_GROUP_CHECK_GAIN=on STREHL_GROUP_CHECK_VERIFY=1
