@@ -368,6 +368,7 @@ Files: [scan.py](qf-aperture/scan.py), [an.py](qf-aperture/an.py), [an32.py](qf-
 [units.json](qf-aperture/results/units.json), [product-check.json](qf-aperture/results/product-check.json),
 [detail-tiles.npz](qf-aperture/results/detail-tiles.npz).
 
-Nothing was written under the capture folder. No render, no GPU, no desktop, no timing. Scratch (the tile
-tables, the product runs' JSON, the two binaries' build logs) is deleted after the commit; the worktree's
-`target` is left for the root.
+Nothing was written under the capture folder. No render, no GPU, no desktop, no timing. The tile tables in
+scratch (1.7 GB; rebuilt by `scan.py pairs` and `frames32` in about 1.5 hours) were deleted after the first
+commit; the product runs' JSON and logs and the build and scan logs (181 KB) stay in
+`C:\strehl-scratch\impl\qf-aperture\` for the review. The worktree's `target` is left for the root.
