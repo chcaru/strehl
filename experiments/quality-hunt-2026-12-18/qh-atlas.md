@@ -1,7 +1,9 @@
 # qh-atlas: an atlas of visible defects in the owner's own pictures
 
 Lane `qh-atlas` of the quality hunt of 2026-12-18 (brief: `README.md` in this folder). Territory: the finished
-picture. Status: DRAFT, being filled in during the night. Author-run; nothing here has had independent review.
+picture. Status: complete for this night (five entries, eight negatives, five untested ideas). Author-run;
+nothing here has had independent review. Known ground was checked against `qh-ground.md` at its commit
+5e434d258 and the documents it maps.
 
 ## What was looked at
 
@@ -34,12 +36,11 @@ sharpening 0.5 / 0.8 px / 0.016) and **HDR** (AVIF, Rec.2020, HDR PQ, quality 10
    --out <x.avif>` (exit 0 for all five; 16-49 s each; speed 6 instead of the presets' 0/2 to save time, which
    changes AV1 coding only). This is what the owner would export today from the pictures in the library.
 
-**Today's re-stack (a fresh render of the captures at today's defaults) could not be run during the first
-half of the night**: the brief allows a render to start only with 33 GB of memory available, and the PC
-showed 24-31.8 GB available from 01:35 (psutil `available`, with none of this lane's work running it read
-29.7-31.8 GB). The render harness (`qh-atlas/scripts/render.py`, the desktop's environment for a four-shot
-capture from `crates/strehl-ui/src/jobs.rs`) waited in the background the whole time. See "Renders" below for
-what ran later. Every claim below says which picture it rests on.
+**Today's re-stack (a fresh render of the captures at today's defaults) was not run**: the memory floor of
+the brief was never met (see "Renders"). The render harness is ready (`qh-atlas/scripts/render.py`, the
+desktop's environment for a four-shot capture, read from `crates/strehl-ui/src/jobs.rs`
+`render_command_with` and `configure_render_environment`, plus the round's limits and an isolated
+`STREHL_CACHE_DIR`). Every claim below says which picture it rests on.
 
 ## Method
 
@@ -67,7 +68,33 @@ what ran later. Every claim below says which picture it rests on.
 
 ## Catalogue (ranked by visibility at the owner's export sizes)
 
-To be completed below.
+"Native" is the HDR preset (full size); "Web" is the Web preset (2546 px long edge), judged on the owner's own
+Web files. Tiles affected are counted where an instrument counts them.
+
+| Rank | Class (entry) | Looks like | How often | Native (HDR preset) | Web (2546 px) | Live today? |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Black pits in blue and violet glints (01) | pure black cores in the brightest blue scales and glints | 15-2300 per published picture (butterfly 157, green scarab 2300, weevil 757); 0 on subjects without saturated blue | plainly visible at T1 | larger pits survive as dark navy dots (about 3 px) | no: fixed (D1); re-export |
+| 2 | Period-2 zipper and pixel grid (02) | alternating columns or a fine grid in bright bands beside highlights and in glows | 13-33 % of 32 px subject blocks over 1 % on the green-gold scarab, green scarab and dragonfly (glints included); 3-4 % on the butterfly stacked after site lift | visible at T1 on the dragonfly's glow, at T3 (as HDR shows bright parts) on the green-gold scarab; the weevil's only in a high-pass view | not visible | no for the green-gold scarab (site lift, measured on that box by its spec); argued for the others; re-stack |
+| 3 | Grey collar where the ground key stops (04) | each claw, seta and tubercle in a dim grey bubble with a hard outer edge | every keyed silhouette: 58 % of pixels at 17-32 px from the subject are non-zero on the green scarab, 12 % on the weevil | invisible at T1; clear at +4 stops; 0.1-0.4 nits on an HDR screen | same light, smaller (not checked at Web) | yes (today's develop) |
+| 4 | Ground not black (03) | faint navy veil over the whole ground | 4 of 8 published HDR files (harlequin, lycorma, green-gold scarab, butterfly) | not visible at T1; faint at +4 stops; 0.009-0.055 nits | same | no if the photograph is opened in today's Develop (argued); re-export |
+| 5 | Magenta patches inside white speculars (untested lead E5) | pink blotches in the green-gold scarab's specular stripe | 47 patches of 9 px or more in that master; 5 small in the green scarab | visible at T3 | not checked | unknown: master predates the glint layer and the HDR blend |
+
+Not a defect at the owner's sizes: ringing, lateral colour, clipped plateaus, banding, specks, doubled edges and
+soft islands (see Negatives).
+
+## Renders
+
+None. The brief lets a render start with 33 GB available and stops it under 10 GB. On this PC tonight the
+available memory with nothing of this lane running was 29.7-32.8 GB (psutil `available`, polled every 30 s
+from 01:35 by `scripts/render.py`, which never took the lock for a render). A full-size four-shot render peaks at
+26.8-29.4 GB private (`experiments/frontier-impl-2026-12-10/f3-focus/results/masters-sha256.txt`,
+`c4-pair/results/fullfloor.txt`), so even a start at 33 GB would have crossed the 10 GB stop. The waiter was
+stopped by its own task id; no lock was left. Consequences, stated where they apply: "today's defaults" in this
+atlas means today's develop of the owner's own masters; whether today's engine still makes classes 2 and 5 on
+the dragonfly, weevil and green-gold scarab is not shown here; the rig lane's close-up stack (`night11`) was not
+rendered for the same reason. The first job for a later round with the memory to spare: render
+`stack-1796516720085-650`, `stack-1795713444768-14989` and `stack-1795460665629-8651` with `scripts/render.py`
+and run `period2.py`, `holes.py` and `magenta.py` on the results.
 
 ## Entries
 
@@ -100,6 +127,8 @@ To be completed below.
   `e1-weevil-holes-pub-vs-today-6190-2850-200-T1z2.png` (black pixels in blue scales). At the Web size the
   94 px hole survives as a dark navy dot of about 3 px: `e1-bfly-hole-pubweb-1643-421-100-T1z4.png` (crop of
   the owner's `butterfly-result-Web.avif`). Seen with my own eyes in all five crops.
+  The library index lists 32 exports, 30 still on disk; the newest was written on 2026-12-07 08:53
+  (`tables/library-exports.tsv`), so every published file predates D1.
 - Cause: VERIFIED as the develop's rule, not the stack: the owner's master holds the glint as a bright blue with
   negative red and green (printed values at (4158,3264): R -4.78, G -3.14, B 32.3 in BT.709 master units), and
   today's develop of the same master no longer turns it black. This is frontier item D1 ("black holes in
@@ -160,7 +189,10 @@ To be completed below.
   y 4590-4670 of the ladder scarab, which is this subject in this framing, and site lift took its column
   alternation from -2.31 / -2.02 / -2.50 % to -0.02 / -0.02 / -0.01 %. The butterfly, stacked the day after site
   lift, reads an order lower. For the dragonfly and the weevil the same cause is ARGUED (stacked 11-26 and
-  12-05, before site lift; same signature), not shown on a fresh render (see "Renders").
+  12-05, before site lift; same signature), not shown on a fresh render (see "Renders"). The dragonfly's grid is
+  in its master, not added by the export: on a 96 px box at (6420,1590) the green's power at 0.5 cycles/px is
+  4400x (x) and 6000x (y) the box's median spectral power in the master, against 9500x and 10200x in the
+  published file (`hpview.py`, its printed line kept in `tables/dragonfly-master-period2.txt`).
 - Proposed fix: re-stack the green-gold scarab, the green scarab, the glitter weevil and the dragonfly at today's
   defaults, then re-export (which also clears qh-atlas-01). Product side: the same "export-affecting fixes"
   list as qh-atlas-01, with "stack again" for engine fixes (site lift, 2026-12-06).
@@ -205,6 +237,11 @@ To be completed below.
 - Proposed fix: open each of the four in today's Develop, check the seeded key, export again. Product side: at
   export, when the recipe has no backdrop and the far ground of the developed picture is not zero, say so in the
   export result ("ground not keyed: 0.03 nits") rather than writing silently.
+- Visibility, said plainly: at native scale and T1 the lifted ground cannot be told from black; at +4 stops (T2)
+  it is a faint navy (`crops/e3-harlequin-ground-pub-8400-4600-256-T2.png`, and the same at the Web size,
+  `e3-harlequin-ground-pubweb-2250-1230-128-T2z3.png`). It is measurable everywhere and visible at best on a
+  dark-adapted HDR screen. By rule 57 this would be a reason to stop, except that the owner's requirement is
+  stated as exact black and the fix costs nothing.
 - Expected gain: ground from 0.009-0.055 nits to exactly 0 over 43-71 % of the picture area, all sizes.
 - Cost and risks: none in render time. The key's own collar (qh-atlas-04) comes with it.
 - Control: the far-ground mask excludes the subject and its glow (60 px); the keyed files read exactly 0 on the
@@ -212,7 +249,8 @@ To be completed below.
 - Known ground: owner's black-ground requirement; ground key (`STREHL_TONE_GROUND=key`, Develop key, robust
   ground region, 12-05 to 12-09). New: which published files are not keyed, and that the export path does not
   warn.
-- Confidence: high for the measurement; medium for "opening re-seeds it" until tried in the owner's desktop.
+- Confidence: high for the measurement; medium for "opening re-seeds it" until tried in the owner's desktop;
+  low for visibility to a viewer.
 
 ### qh-atlas-04: a scalloped grey collar where the ground key stops
 - Where: develop (the ground key's level rule) acting on glow that is in the master (engine or optics).
@@ -229,7 +267,9 @@ To be completed below.
   `e4-gscarab-collar-today-vs-pub-4300-4860-192-T2z2.png` (T2: the collar outline in today's develop and the
   published file), `e4-gscarab-collar-key-vs-nokey-4300-4860-192-T2z2.png` (T2: keyed against unkeyed: without
   the key the glow fades into a lifted ground and there is no outline), `e4-gscarab-collar-today-4300-4860-192-
-  T1z2.png` (T1: not visible). Seen with my own eyes.
+  T1z2.png` (T1: not visible), and two more keyed-against-unkeyed pairs on leg setae,
+  `e4-gscarab-setae-key-vs-nokey-1800-1900-192-T2z2.png` and `e4-gscarab-setae-key-vs-nokey-6150-1000-192-
+  T2z2.png` (each seta and claw sits in its own grey bubble with a hard outer edge). Seen with my own eyes.
 - Cause: VERIFIED for the outline: it is the key's boundary (it moves with the key, it is absent without it).
   The light inside it is in the master before any key; whether it is the merge's glow or optical veil is not
   shown here (see known ground). A wider key softness (`softness` 3 stops instead of 1) did not move it
@@ -246,6 +286,28 @@ To be completed below.
   makes the glow's end visible as an outline.
 - Confidence: medium for the defect (shown at +4 stops; its visibility on the owner's HDR screen is not
   checked); low for any fix.
+
+### qh-atlas-05: nothing has been exported since 2026-12-07, and nothing says the exports are stale
+- Where: desktop (library and export).
+- What is lost today: every picture the owner has published was written before D1 (01), and the ones stacked
+  before 2026-12-06 before site lift (02); four lack the ground key (03). The desktop shows them as finished.
+- Evidence: MEASURED. The library index (scratch copy of `projects.json`) records 32 exports, 30 on disk, the
+  newest on 2026-12-07 08:53 (`tables/library-exports.tsv`); entries 01-03 measure what each carries.
+- Cause: VERIFIED as far as the record goes: `photo_exports` stores each export's settings and path, and its
+  version stores the photograph's hash, but no list of fixes exists to compare them against.
+- Proposed fix: a small table of export-affecting fixes (build, date, "export again" or "stack again", one line
+  of why) shipped with the desktop; the library marks each export older than an applicable fix and offers "Export
+  again" with its recorded preset (the code path exists: `start_export_batch(again)` in
+  `crates/strehl-ui/src/app-develop.rs`). Default on; it changes no pixel by itself.
+- Expected gain: the owner's published set catches up with the product: entries 01-03 on the files they were
+  measured on (black pits in 9 of the 11 HDR files checked, the zipper in at least 3 subjects, unkeyed ground
+  in 4), and whatever else changed since on all 30.
+- Cost and risks: none in render time; the risk is noise (too many marks): list only fixes that change what a
+  viewer sees.
+- Control: the counts in 01-03 are the evidence that the marked files differ; a fix with no measured change on a
+  picture should not mark it.
+- Known ground: none found in qh-ground's map for a stale-export marker. New.
+- Confidence: high that the files are stale; medium that a marker is what the owner wants (owner's decision).
 
 ## Negatives
 
@@ -302,3 +364,13 @@ is named.
 - **"Export again" marking in the library** (qh-atlas-01 to 03): a list of export-affecting fixes by build;
   the library already stores each export's settings and build. Test: count how many of the library's
   `photo_exports` predate D1, site lift and the ground-key seeding (a script over `projects.json`).
+
+## Kept on disk
+
+In git, under `qh-atlas/`: the crops (`crops/`, names `<entry>-<subject>-<what>-<x>-<y>-<size>-<transform>.png`),
+the tables with their controls (`tables/`) and the scripts (`scripts/`). Scratch
+`C:\strehl-scratch\impl\qh-atlas\` was deleted at the end: today's develops of the owner's masters (each
+remade in 16-49 s by the `develop` command above), the tile tables, the orientation overviews and the scratch
+copies of the owner's settings. Nothing was written under `D:\StrehlCaptures`, `D:\edited` or the owner's
+`%LOCALAPPDATA%\strehl` and `Pictures\Strehl` folders; nothing there was opened except the three settings files
+named above (as copies), the masters, render logs and edit sidecars of the five runs, and the published AVIFs.
