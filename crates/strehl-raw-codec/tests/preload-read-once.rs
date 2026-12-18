@@ -49,5 +49,8 @@ fn a_file_taken_is_not_read_again_in_its_pass() {
     let kept = preload::take(&a).is_some();
     assert_eq!(after, 1, "fetch, take, fetch read the file {after} times");
     assert!(!kept, "a second copy was kept that no decode will take");
-    assert!(room, "two files did not fit in a two-file budget after fetch, take, fetch");
+    assert!(
+        room,
+        "two files did not fit in a two-file budget after fetch, take, fetch"
+    );
 }

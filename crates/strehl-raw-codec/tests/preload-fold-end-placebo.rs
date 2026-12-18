@@ -46,7 +46,10 @@ fn a_fold_end_with_a_full_shelf_of_untaken_files_lets_the_prefetcher_return() {
     let mut read = 0;
     while read < 2 {
         read += preload::take_stats().0.iter().sum::<u64>();
-        assert!(start.elapsed() < Duration::from_secs(20), "two reads never finished");
+        assert!(
+            start.elapsed() < Duration::from_secs(20),
+            "two reads never finished"
+        );
         std::thread::sleep(Duration::from_millis(5));
     }
     preload::clear();

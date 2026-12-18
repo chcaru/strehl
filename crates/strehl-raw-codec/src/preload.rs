@@ -20,6 +20,17 @@
 //! PRO and 114 against 73 on a WD SN8100, and it does not push the render's
 //! own memory out of the cache. Elsewhere the read is always buffered.
 //!
+//! # Passes
+//!
+//! A fold [`open`]s the shelf and [`clear`]s it at its end, which closes it:
+//! a fetch then returns at once until the next [`open`]. Within a pass each
+//! file is read at most once: [`take`] leaves a mark, and a reader that comes
+//! to the file after its decode reads nothing. Before both (Q12 of the
+//! quality hunt, 2026-12-18) a small budget could hang a render at the
+//! fold's end: files read a second time were never taken and filled the
+//! shelf, readers waited for room until the end, and then filled the emptied
+//! shelf again, where the last of them waited forever.
+//!
 //! # Why the output cannot change
 //!
 //! Bytes are bytes: a decode that finds its file here decodes exactly the
@@ -227,11 +238,17 @@ fn open_unbuffered(path: &Path) -> std::io::Result<std::fs::File> {
     std::fs::File::open(path)
 }
 
+/// A file on the shelf.
 enum Entry {
     /// A reader is reading it.
     Reading,
-    Ready(AlignedBuf),
-    /// Its decode came first and read it itself: a reader must not read it.
+    /// Read, with the bytes it counts against the budget (its buffer may be
+    /// a larger reused one).
+    Ready(AlignedBuf, usize),
+    /// Its decode has been: it took the file, or came first and read it
+    /// itself, or a reader failed to read it. No reader reads it again in
+    /// this pass (Q12: a second read was never taken and held its room for
+    /// the rest of the pass).
     Gone,
 }
 
@@ -244,10 +261,22 @@ struct Shelf {
     spare: Vec<AlignedBuf>,
     /// Bumped by [`clear`]: a read begun before it is discarded.
     generation: u64,
+    /// Set by [`clear`], unset by [`open`]: the pass that asked for the
+    /// files is over, and a fetch returns at once (Q12: readers still
+    /// running at a fold's end used to fill the emptied shelf, and the last
+    /// of them waited for room forever).
+    closed: bool,
+    /// Fetches waiting for room now.
+    waiting: usize,
     counts: [u64; 3],
     bytes_read: u64,
     read_time: Duration,
 }
+
+/// One pass of the shelf, from [`open`] to the next [`clear`]: a reader that
+/// outlives its pass ([`fetch_for`]) reads nothing into the next one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Pass(u64);
 
 static SHELF: Mutex<Option<Shelf>> = Mutex::new(None);
 static CHANGED: Condvar = Condvar::new();
@@ -265,12 +294,38 @@ fn shelf() -> std::sync::MutexGuard<'static, Option<Shelf>> {
     SHELF.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Read `path` and keep it for its decode ([`take`]). Waits while the files
-/// kept and not yet decoded reach the read-ahead limit; returns without
-/// reading if the file is already kept or being read, or once [`clear`] is
-/// called. A failed read keeps nothing: the decode reads the file itself
-/// and reports the error.
+/// Open the shelf for a pass and return it. A shelf already open (a fresh
+/// one, or one a reader opened for the coming pass, as the lateral-colour
+/// preview's hand-off does) stays in its pass, with what it holds.
+pub fn open() -> Pass {
+    let mut guard = shelf();
+    let st = guard.get_or_insert_with(Shelf::default);
+    if st.closed {
+        // Only `Gone` marks can be here: a closed shelf admits no read.
+        st.closed = false;
+        st.files.clear();
+        st.bytes = 0;
+    }
+    Pass(st.generation)
+}
+
+/// Read `path` and keep it for its decode ([`take`]), in the pass the shelf
+/// is in now. Waits while the files kept and not yet decoded reach the
+/// read-ahead limit; returns without reading if the file is already kept,
+/// being read or decoded in this pass, or once [`clear`] ends the pass (or
+/// has ended it). A failed read keeps nothing: the decode reads the file
+/// itself and reports the error.
 pub fn fetch(path: &Path) {
+    fetch_in(None, path);
+}
+
+/// [`fetch`] for `pass` only: nothing once that pass has ended, so a reader
+/// that outlives its pass cannot fill the next one.
+pub fn fetch_for(pass: Pass, path: &Path) {
+    fetch_in(Some(pass), path);
+}
+
+fn fetch_in(pass: Option<Pass>, path: &Path) {
     let Ok(meta) = std::fs::metadata(path) else {
         return;
     };
@@ -278,21 +333,24 @@ pub fn fetch(path: &Path) {
     let limit = limit().max(size);
     let (generation, buf) = {
         let mut guard = shelf();
+        let generation = match pass {
+            Some(Pass(g)) => g,
+            None => guard.get_or_insert_with(Shelf::default).generation,
+        };
         loop {
             let st = guard.get_or_insert_with(Shelf::default);
-            if st.files.contains_key(path) {
+            if st.closed || st.generation != generation || st.files.contains_key(path) {
                 return;
             }
             if st.bytes + size <= limit {
                 st.files.insert(path.to_owned(), Entry::Reading);
                 st.bytes += size;
-                break (st.generation, st.spare.pop());
+                break (generation, st.spare.pop());
             }
-            let g = st.generation;
+            st.waiting += 1;
             guard = CHANGED.wait(guard).unwrap_or_else(|e| e.into_inner());
-            if guard.as_ref().is_none_or(|st| st.generation != g) {
-                return;
-            }
+            let st = guard.get_or_insert_with(Shelf::default);
+            st.waiting -= 1;
         }
     };
     let start = Instant::now();
@@ -308,10 +366,10 @@ pub fn fetch(path: &Path) {
             st.counts[source as usize] += 1;
             st.bytes_read += buf.len() as u64;
             st.read_time += took;
-            st.files.insert(path.to_owned(), Entry::Ready(buf));
+            st.files.insert(path.to_owned(), Entry::Ready(buf, size));
         }
         Err(_) => {
-            st.files.remove(path);
+            st.files.insert(path.to_owned(), Entry::Gone);
             st.bytes -= size;
         }
     }
@@ -321,23 +379,35 @@ pub fn fetch(path: &Path) {
 
 /// The bytes [`fetch`] read for `path`, waiting if a reader is reading them
 /// now; `None` when no reader has them (the caller reads the file itself).
+/// Either way the file is then decoded in this pass: no reader reads it again
+/// until [`clear`].
 pub fn take(path: &Path) -> Option<AlignedBuf> {
     let mut guard = shelf();
     loop {
         let st = guard.as_mut()?;
-        match st.files.get(path) {
-            None | Some(Entry::Gone) => {
+        if st.closed {
+            return None;
+        }
+        match st.files.get_mut(path) {
+            None => {
                 st.files.insert(path.to_owned(), Entry::Gone);
+                // A reader waiting for room to read this file can return.
+                let wake = st.waiting > 0;
+                drop(guard);
+                if wake {
+                    CHANGED.notify_all();
+                }
                 return None;
             }
+            Some(Entry::Gone) => return None,
             Some(Entry::Reading) => {
                 guard = CHANGED.wait(guard).unwrap_or_else(|e| e.into_inner());
             }
-            Some(Entry::Ready(_)) => {
-                let Some(Entry::Ready(buf)) = st.files.remove(path) else {
-                    unreachable!("checked above");
+            Some(entry @ Entry::Ready(..)) => {
+                let Entry::Ready(buf, size) = std::mem::replace(entry, Entry::Gone) else {
+                    unreachable!("matched above");
                 };
-                st.bytes -= buf.capacity().min(st.bytes);
+                st.bytes -= size;
                 drop(guard);
                 CHANGED.notify_all();
                 return Some(buf);
@@ -356,18 +426,76 @@ pub fn recycle(buf: AlignedBuf) {
     }
 }
 
-/// Drop every kept file and wake every waiting reader: the render that
-/// asked for them is over (or failed).
+/// Drop every kept file, close the shelf until the next [`open`] and wake
+/// every waiting reader: the pass that asked for them is over (or failed).
+/// A fetch from then on returns at once without reading.
 pub fn clear() {
     let mut guard = shelf();
-    if let Some(st) = guard.as_mut() {
-        st.generation += 1;
-        st.files.clear();
-        st.bytes = 0;
-        st.spare.clear();
-    }
+    let st = guard.get_or_insert_with(Shelf::default);
+    st.generation += 1;
+    st.closed = true;
+    st.files.clear();
+    st.bytes = 0;
+    st.spare.clear();
     drop(guard);
     CHANGED.notify_all();
+}
+
+/// What the shelf holds now, for a watchdog's line: files read and kept,
+/// files being read, their bytes and the budget, fetches waiting for room,
+/// and whether the shelf is closed.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Status {
+    pub ready: usize,
+    pub reading: usize,
+    pub bytes: usize,
+    pub limit: usize,
+    pub waiting: usize,
+    pub closed: bool,
+}
+
+impl std::fmt::Display for Status {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "read-ahead shelf {}: {} files kept and {} being read, {:.0} of {:.0} MB; \
+             {} fetches waiting for room",
+            if self.closed { "closed" } else { "open" },
+            self.ready,
+            self.reading,
+            self.bytes as f64 / (1u64 << 20) as f64,
+            self.limit as f64 / (1u64 << 20) as f64,
+            self.waiting
+        )
+    }
+}
+
+/// The shelf's [`Status`] now.
+pub fn status() -> Status {
+    let guard = shelf();
+    let limit = limit();
+    guard.as_ref().map_or(
+        Status {
+            limit,
+            ..Status::default()
+        },
+        |st| Status {
+            ready: st
+                .files
+                .values()
+                .filter(|e| matches!(e, Entry::Ready(..)))
+                .count(),
+            reading: st
+                .files
+                .values()
+                .filter(|e| matches!(e, Entry::Reading))
+                .count(),
+            bytes: st.bytes,
+            limit,
+            waiting: st.waiting,
+            closed: st.closed,
+        },
+    )
 }
 
 /// Files read since the last call: from the cache, from the drive
@@ -422,10 +550,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("a");
         std::fs::write(&path, b"abc").unwrap();
+        open();
         fetch(&path);
         assert_eq!(take(&path).as_deref(), Some(&b"abc"[..]));
         assert!(take(&path).is_none());
         fetch(&path);
+        assert!(take(&path).is_none(), "a decoded file is not read again");
         clear();
         assert!(take(&path).is_none());
     }

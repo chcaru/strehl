@@ -46,7 +46,10 @@ fn a_fold_end_after_twice_fetched_files_lets_every_prefetcher_return() {
     // the same files after them.
     for p in [&a, &b] {
         preload::fetch(p);
-        assert!(preload::take(p).is_some(), "the decode takes the hand-off's copy");
+        assert!(
+            preload::take(p).is_some(),
+            "the decode takes the hand-off's copy"
+        );
         preload::fetch(p);
     }
 
