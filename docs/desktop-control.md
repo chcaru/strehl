@@ -321,10 +321,18 @@ whose body top sets the survey's long shutter; and the survey around the sweep's
 range, read by `strehl survey`. Unless the aperture was set by hand since New capture,
 the pass works at the lens's preferred aperture (f/8 on the owner's macro lens and
 converter, set before the sweep) and after the survey compares its neighbours (f/5.6
-and f/11): nine single RAWs each around the busiest position, read against the
-survey's cluster by `strehl aperture-check` and deleted. The camera is left at the
-aperture with the finest detail (the widest within 5 % or two errors of the best), and
-the survey's values are restated for it. It then puts the lens back at the busiest
+and f/11): 17 single RAWs each, a quarter of the survey's measured sharp depth apart,
+around the busiest position moved by the lens's focus offset for that aperture, read
+against the survey's cluster by `strehl aperture-check` and deleted. Within the error
+(two errors of both readings, at least 10 %) the preferred aperture stays; only an
+aperture clearly finer moves the camera (to the widest within the error of the finest),
+and the survey's values, its summary included, are restated for it (lane qf-apcompare;
+before, nine RAWs 0.6 sharp depths apart and a tie went to the widest). The engine's
+`check` gains `within_error` (the apertures within the error of the best reading),
+`kept_within_error`, and per compared aperture `fine_error_frames` (a delete-one-frame
+jackknife), `fine_error_total` (with the tiles' `fine_error`; the one the choice uses)
+and `fine_leave_one_out`. `aperture.plan` gives the arms as planned: `raws`, `seconds` by
+the host's timing, and per arm `f_number`, `raws`, `spacing`, `seconds`. It then puts the lens back at the busiest
 position and the camera's ISO and shutter as they were (moved with the aperture). It
 moves the lens and takes RAWs; the survey's are deleted once read. `stop_calibration`
 stops it (or a `calibrate_step`) at once; what was measured stays.

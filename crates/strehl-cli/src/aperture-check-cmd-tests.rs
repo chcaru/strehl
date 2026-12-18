@@ -224,7 +224,7 @@ fn arm(
 }
 
 #[test]
-fn the_sharper_aperture_is_chosen_and_a_tie_goes_wide() {
+fn the_sharper_aperture_is_chosen_and_a_tie_keeps_the_standing() {
     let reference = arm(800, (1000.0, 9.0, 25), (1.0, 0.0, 1.0, 1.0));
     // Wide open: three quarters of f/8's fine detail, best focus 11 over.
     let wide = arm(560, (1011.0, 16.0, 9), (0.75, 11.0, 0.9, 1.0));
@@ -251,11 +251,14 @@ fn the_sharper_aperture_is_chosen_and_a_tie_goes_wide() {
     );
     // The clipped tile is never used.
     assert!(c.clean < c.lit);
-    // Wide open as good within the tie margin: the wider (faster) aperture.
+    // Wide open as good within the error: the standing aperture stays (lane
+    // qf-apcompare; before, the wider and faster one was taken).
     let tie = arm(560, (1011.0, 16.0, 9), (0.97, 11.0, 0.9, 1.0));
     let c = analyse(800, &[reference.clone(), tie]).unwrap();
-    assert_eq!(c.choice, 560, "{}", c.reason);
-    assert!(c.reason.starts_with("f/5.6: f/8 \u{d7}1.0"), "{}", c.reason);
+    assert_eq!(c.choice, 800, "{}", c.reason);
+    assert!(c.kept_within_error);
+    assert_eq!(c.within_error, [560, 800]);
+    assert!(c.reason.starts_with("f/8: f/5.6 "), "{}", c.reason);
     // A narrower aperture clearly sharper wins.
     let better = arm(1100, (998.0, 16.0, 9), (1.25, -2.0, 1.4, 1.0));
     let c = analyse(800, &[reference, better]).unwrap();
@@ -289,7 +292,7 @@ fn a_failed_control_or_too_few_tiles_keeps_the_reference() {
 }
 
 #[test]
-fn the_tie_rule_prefers_the_widest_within_the_margin() {
+fn a_tie_keeps_the_standing_and_a_clear_win_takes_the_widest_tied() {
     let c = |f, fine, err| Compared {
         f_number: f,
         fine,
@@ -301,8 +304,30 @@ fn the_tie_rule_prefers_the_widest_within_the_margin() {
     assert_eq!(choose(800, &[c(560, 0.77, 0.02), c(1100, 0.99, 0.02)]), 800);
     // f/11 clearly over: f/11.
     assert_eq!(choose(800, &[c(560, 0.77, 0.02), c(1100, 1.2, 0.02)]), 1100);
-    // A large error widens the margin: f/5.6 at 0.9 +- 0.06 ties f/8.
-    assert_eq!(choose(800, &[c(560, 0.9, 0.06)]), 560);
+    // A large error widens the margin: f/5.6 at 0.9 +- 0.06 ties f/8, and
+    // the standing f/8 stays (before: f/5.6).
+    assert_eq!(choose(800, &[c(560, 0.9, 0.06)]), 800);
+    // f/5.6 clearly over f/8 and f/11 within the error of it: the widest of
+    // the two, f/5.6, as before.
+    assert_eq!(choose(800, &[c(560, 1.3, 0.02), c(1100, 1.25, 0.02)]), 560);
+    // The frames' error counts: 1.2 +- 0.01 over tiles is clear, with a
+    // frames' error of 0.12 it ties.
+    let framed = Compared {
+        fine_error_frames: 0.12,
+        ..c(560, 0.85, 0.01)
+    };
+    assert_eq!(choose(800, &[c(560, 1.2, 0.01)]), 560);
+    assert_eq!(
+        choose(
+            800,
+            &[Compared {
+                fine: 1.2,
+                ..framed.clone()
+            }]
+        ),
+        800
+    );
+    assert!((framed.error() - 0.01f64.hypot(0.12)).abs() < 1e-12);
     // An arm that could not be judged is not a candidate.
     let unmeasured = Compared {
         measured: false,
@@ -330,8 +355,9 @@ fn a_narrower_aperture_must_beat_the_wider_by_ten_percent() {
     assert_eq!(choose(800, &[c(1100, 1.08, 0.005)]), 800);
     // 13 % over: f/11.
     assert_eq!(choose(800, &[c(1100, 1.13, 0.005)]), 1100);
-    // f/8 7 % over f/5.6 (f/5.6 at 0.935): f/5.6, the wider.
-    assert_eq!(choose(800, &[c(560, 0.935, 0.005)]), 560);
+    // f/8 7 % over f/5.6 (f/5.6 at 0.935): within the biases, the standing
+    // f/8 stays (lane qf-apcompare; before, f/5.6, the wider).
+    assert_eq!(choose(800, &[c(560, 0.935, 0.005)]), 800);
     // The reason says no better rather than finer for an 8 % reading.
     let control = Control {
         tiles: 40,
@@ -494,4 +520,196 @@ fn the_reason_says_what_was_not_judged() {
         reason(800, 800, &[close], &control),
         "f/8: f/11 \u{d7}1.06, within the error and twice the exposure"
     );
+}
+
+/// Rig day 12's three calibration passes as the engine read them (their
+/// JSON in `rig-day12/results/cal-pass*.json`): f/5.6 at 0.876 +- 0.045,
+/// 1.167 +- 0.214 and 0.882 +- 0.079 of f/8 (bootstrap over tiles), f/11
+/// not judged. The old rule chose f/8, f/5.6, f/5.6 (the last two ties
+/// broken wide, the second said as "finest detail x1.17 over f/8"). Lane
+/// qf-apcompare: a tie keeps the standing f/8, and the words say so.
+#[test]
+fn rig_day12_passes_keep_the_standing_aperture_within_the_error() {
+    let control = Control {
+        tiles: 110,
+        fine: 1.0,
+        fine_error: 0.003,
+        passed: true,
+    };
+    let pass = |fine, err, f11_tiles| {
+        vec![
+            Compared {
+                f_number: 560,
+                tiles: 120,
+                fine,
+                fine_error: err,
+                measured: true,
+                ..Default::default()
+            },
+            Compared {
+                f_number: 1100,
+                tiles: f11_tiles,
+                measured: false,
+                ..Default::default()
+            },
+        ]
+    };
+    let expected = [
+        (
+            pass(0.876, 0.045, 0),
+            "f/8: finest detail \u{d7}1.14 over f/5.6; f/11 not judged (0 tiles)",
+            false,
+        ),
+        (
+            pass(1.167, 0.214, 3),
+            "f/8: f/5.6 \u{d7}1.17, within the error; f/11 not judged (3 tiles)",
+            true,
+        ),
+        (
+            pass(0.882, 0.079, 2),
+            "f/8: f/5.6 no better; f/11 not judged (2 tiles)",
+            true,
+        ),
+    ];
+    for (compared, words, tie) in expected {
+        let choice = choose(800, &compared);
+        assert_eq!(choice, 800, "{words}");
+        assert_eq!(reason(800, choice, &compared, &control), words);
+        assert_eq!(tied_with_best(800, &compared).len() == 2, tie, "{words}");
+    }
+    // Clearly beyond the error, the comparison still moves the plan.
+    let clear = pass(1.30, 0.02, 0);
+    assert_eq!(choose(800, &clear), 560);
+    assert_eq!(
+        reason(800, 560, &clear, &control),
+        "f/5.6: finest detail \u{d7}1.30 over f/8; f/11 not judged (0 tiles)"
+    );
+}
+
+/// A synthetic arm whose finest rings (0.15 to 0.25 cycles/px) peak
+/// narrower than its focus band and `fine_shift` units from it (f/5.6 at
+/// the close-up: about 90 units wide against 106, focused 14 to 27 lower),
+/// `frames` positions `spacing` apart from `first`, the tiles' best focus
+/// spread over 60 units about `focus`, 2 % noise.
+fn narrow_arm(
+    f_number: u64,
+    (first, spacing, frames): (f64, f64, usize),
+    (focus, fine_shift, fine): (f64, f64, f64),
+) -> Arm {
+    let tiles = 80;
+    let frames = (0..frames)
+        .map(|k| {
+            let z = (first + spacing * k as f64).round();
+            let mut cross = Vec::new();
+            for t in 0..tiles {
+                let z0 = focus + 7.5 * (t % 9) as f64 - 30.0;
+                let mut c = [0.0; RINGS];
+                for (r, v) in c.iter_mut().enumerate() {
+                    let (s, at) = if r >= 4 {
+                        (36.0, z0 + fine_shift)
+                    } else {
+                        (45.0, z0)
+                    };
+                    let gain = if r >= 3 { fine * fine } else { 1.0 };
+                    let g = (-(z - at).powi(2) / (2.0 * s * s)).exp();
+                    let n = noise(f_number * 7 + t as u64 * 1000 + k as u64 * 13 + r as u64);
+                    *v = gain * g / (1.0 + r as f64) * (1.0 + 0.02 * n);
+                }
+                cross.push(c);
+            }
+            FramePowers {
+                focus: z,
+                cross,
+                level: (0..tiles).map(|t| 500.0 + 10.0 * t as f64).collect(),
+                clipped: vec![false; tiles],
+            }
+        })
+        .collect();
+    Arm {
+        f_number,
+        frames,
+        shutter: None,
+        dir: None,
+    }
+}
+
+/// Lane qf-apcompare: the old arms' failure and the frames' error that sees
+/// it. One synthetic f/5.6 (fine rings narrow and 20 units off its focus
+/// band) read nine frames 72 apart, as the old arms at the close-up, at
+/// five sampling offsets, and 17 frames 30 apart, as the new, at two. The
+/// dense readings agree and carry a small frames' error; the sparse ones
+/// swing with the offset (0.87 to 4.0 against 0.77), and their frames'
+/// error is on average over five times the dense one's.
+#[test]
+fn the_frames_error_sees_a_sparse_arm() {
+    let reference = narrow_arm(800, (700.0, 15.0, 41), (1000.0, -5.0, 1.0));
+    let read = |spacing: f64, frames: usize, offset: f64| {
+        let span = spacing * (frames - 1) as f64;
+        let wide = narrow_arm(
+            560,
+            (1000.0 - span / 2.0 + offset, spacing, frames),
+            (1000.0, -20.0, 0.8),
+        );
+        let c = analyse(800, &[reference.clone(), wide]).unwrap();
+        c.compared[0].clone()
+    };
+    let dense: Vec<Compared> = [0.0, 15.0].iter().map(|o| read(30.0, 17, *o)).collect();
+    let sparse: Vec<Compared> = [0.0, 15.0, 30.0, 45.0, 60.0]
+        .iter()
+        .map(|o| read(72.0, 9, *o))
+        .collect();
+    let show = |v: &[Compared]| {
+        v.iter()
+            .map(|c| (c.fine, c.fine_error, c.fine_error_frames))
+            .collect::<Vec<_>>()
+    };
+    eprintln!(
+        "sparse (fine, tiles' error, frames' error): {:?}",
+        show(&sparse)
+    );
+    eprintln!("dense: {:?}", show(&dense));
+    let spread = |v: &[Compared]| {
+        let f: Vec<f64> = v.iter().map(|c| c.fine).collect();
+        f.iter().copied().fold(0.0, f64::max) / f.iter().copied().fold(f64::MAX, f64::min)
+    };
+    assert!(dense.iter().all(|c| c.measured));
+    assert!(spread(&dense) < 1.02, "{:?}", show(&dense));
+    let worst_dense = dense
+        .iter()
+        .map(|c| c.fine_error_frames)
+        .fold(0.0, f64::max);
+    // The frames' error of a dense arm: about 0.03 here, where the dense
+    // readings agree to 0.001 (conservative: this arm's finest rings focus
+    // 20 units off its focus band, so a frame left out moves its height).
+    assert!(worst_dense < 0.05, "{:?}", show(&dense));
+    assert!(spread(&sparse) > 1.1, "{:?}", show(&sparse));
+    let mean_sparse = sparse.iter().map(|c| c.fine_error_frames).sum::<f64>() / sparse.len() as f64;
+    assert!(mean_sparse > 5.0 * worst_dense, "{:?}", show(&sparse));
+}
+
+/// Lane qf-apcompare: the width grid reaches a third of the frames' span,
+/// so f/11 at the close-up (s about 80 units, on the old grid's top) is
+/// judged and loses where it carries less fine detail.
+#[test]
+fn a_wide_peak_is_judged_when_the_frames_span_it() {
+    let z: Vec<f64> = (0..17).map(|i| 1000.0 + 30.0 * f64::from(i)).collect();
+    assert_eq!(s_max(&z), 160.0);
+    assert_eq!(s_max(&z[..7]), S_MAX);
+    let c: Vec<f64> = z
+        .iter()
+        .map(|v| 2.0 * (-(v - 1240.0).powi(2) / (2.0 * 84.0 * 84.0)).exp())
+        .collect();
+    let (a, z0, s, r2) = gauss_fit(&c, &z, None);
+    assert!((a - 2.0).abs() < 1e-6 && z0 == 1240.0 && s == 84.0 && r2 > 0.999_999);
+    // The table of whole distances (whole positions) gives the loop's own
+    // values (half positions are computed in the loop): the same fit.
+    let half: Vec<f64> = z.iter().map(|v| v + 0.5).collect();
+    let noisy: Vec<f64> = c
+        .iter()
+        .enumerate()
+        .map(|(i, v)| v * (1.0 + 0.05 * noise(i as u64)))
+        .collect();
+    let (a1, z1, s1, r1) = gauss_fit(&noisy, &z, None);
+    let (a2, z2, s2, r2) = gauss_fit(&noisy, &half, None);
+    assert_eq!((a1, z1 + 0.5, s1, r1), (a2, z2, s2, r2));
 }

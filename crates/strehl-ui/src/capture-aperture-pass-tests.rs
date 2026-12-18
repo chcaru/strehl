@@ -177,15 +177,23 @@ fn the_arms_are_taken_one_command_a_frame_and_deleted() {
     let Stage::Compare(c) = &stage else {
         panic!("{}", ws.pass.stage_name())
     };
-    // Nine RAWs each, 0.6 sharp depths apart (27 at 45), around the busiest
-    // moved by the table's offset (f/8 to f/5.6: 11.5 higher); the survey's
-    // 1/2 s by the light: 1/4 s at f/5.6, 1 s at f/11.
+    // Lane qf-apcompare: 17 RAWs each, a quarter of the sharp depth apart
+    // (11.25 at 45; no survey read here, so the planned 45), around the
+    // busiest moved by the table's offset (f/8 to f/5.6: 11.5 higher); the
+    // survey's 1/2 s by the light: 1/4 s at f/5.6, 1 s at f/11.
     assert_eq!(c.arms.len(), 2);
     let wide = &c.arms[0];
     assert_eq!(wide.f_number, 560);
     assert_eq!(wide.positions.len(), measure::ARM_POSITIONS);
-    assert_eq!(wide.positions[4], 32712);
-    assert_eq!(wide.positions[5] - wide.positions[4], 27);
+    assert_eq!(measure::ARM_POSITIONS, 17);
+    assert_eq!(wide.positions[8], 32712);
+    assert_eq!(wide.positions[9] - wide.positions[8], 11);
+    assert_eq!(wide.positions[16] - wide.positions[0], 180);
+    // Their price in the snapshot: 34 RAWs.
+    assert_eq!(
+        ws.pass.facts.compare_plan.as_ref().unwrap()["raws"],
+        json!(34)
+    );
     assert!(wide.shutters.iter().all(|c| *c == code(1, 4)));
     assert!(c.arms[1].shutters.iter().all(|c| *c == code(1, 1)));
     let arm_positions = [c.arms[0].positions.clone(), c.arms[1].positions.clone()];
@@ -222,8 +230,8 @@ fn the_arms_are_taken_one_command_a_frame_and_deleted() {
             kind,
             ..
         }) => {
-            assert_eq!(positions.len(), 9);
-            assert_eq!(shutters.map(|s| s.len()), Some(9));
+            assert_eq!(positions.len(), 17);
+            assert_eq!(shutters.map(|s| s.len()), Some(17));
             assert_eq!(kind, strehl_capture::session::PositionsKind::Survey);
         }
         other => panic!("{other:?}"),
