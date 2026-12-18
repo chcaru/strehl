@@ -614,6 +614,17 @@ impl CaptureWorkspace {
         } else if open.starts_with("holds") {
             fixture::add_holds(&mut snapshot, which != Fixture::Plan);
         }
+        // Lane cap-words: `plan+cap-kept` (rig day 10's fifth stack before
+        // its Start), `plan+cap-inside` (the same, the cap 40 min ahead),
+        // `plan+cap-fresh` (a fresh hold, a plan past its cap), and
+        // `flight+capped` (released by its cap, the stack marked).
+        match (which == Fixture::Plan, open) {
+            (true, "cap-kept") => fixture::add_cap_kept(&mut snapshot, false),
+            (true, "cap-inside") => fixture::add_cap_kept(&mut snapshot, true),
+            (true, "cap-fresh") => fixture::add_cap_fresh(&mut snapshot),
+            (false, "capped") => fixture::add_capped(&mut snapshot),
+            _ => {}
+        }
         // `plan+all`, `flight+all`: every lane's additions at once (holds,
         // the lamp's check and history, a plan the disk cannot hold), for
         // layout checks of the Capture step.

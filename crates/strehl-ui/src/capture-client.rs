@@ -6,7 +6,7 @@ use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashMap},
     io::Read,
     net::IpAddr,
     path::{Path, PathBuf},
@@ -573,6 +573,81 @@ pub(crate) struct Snapshot {
     /// file, their names, its error and what its start-up sweep released
     /// (`strehl_capture::hold::desktop::Agent::status`). Never a program.
     pub holds_desktop: Value,
+    /// Lane cap-words: where a hold's cap marked a recent run, from its
+    /// journal ([`cap_marks_of`]); read only while the host shows a hold its
+    /// cap released, and not with `STREHL_CAP_WORDS=off`.
+    pub cap_marks: Vec<CapMark>,
+}
+/// Lane cap-words: a run's `hold_marked` with reason `cap`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct CapMark {
+    pub name: String,
+    pub from_plane: u64,
+    pub unix_ms: u64,
+}
+/// The `hold_marked` events with reason `cap` in a run's journal.
+pub(crate) fn cap_marks_of(journal: &[u8]) -> Vec<CapMark> {
+    journal
+        .split(|b| *b == b'\n')
+        .filter(|l| !l.is_empty())
+        .filter_map(|l| serde_json::from_slice::<Value>(l).ok())
+        .filter(|e| e["event"] == "hold_marked" && e["data"]["reason"] == "cap")
+        .filter_map(|e| {
+            Some(CapMark {
+                name: e["data"]["name"].as_str()?.to_owned(),
+                from_plane: e["data"]["from_plane"].as_u64()?,
+                unix_ms: e["unix_ms"].as_u64()?,
+            })
+        })
+        .collect()
+}
+/// Lane cap-words: the cap marks of the runs a capped hold may have marked
+/// (the capture being written, then the newest completed and stopped ones),
+/// each journal read again only when its length changed.
+/// Which runs to read for cap marks: none unless the host shows a hold its
+/// cap released (and the words are on).
+fn cap_mark_folders(s: &Snapshot) -> Vec<PathBuf> {
+    let capped = s.state["holds"]["active"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|a| a["ended"] == "cap");
+    if !capped || !crate::capture_workspace::holds::cap::cap_words_on() {
+        return Vec::new();
+    }
+    s.in_progress
+        .iter()
+        .map(|r| r.folder.clone())
+        .chain(s.completed.iter().take(3).map(|c| c.folder.clone()))
+        .chain(s.stopped.iter().take(3).map(|c| c.folder.clone()))
+        .collect()
+}
+fn read_cap_marks(
+    folders: Vec<PathBuf>,
+    cache: &mut HashMap<PathBuf, (u64, Vec<CapMark>)>,
+) -> Vec<CapMark> {
+    if folders.is_empty() {
+        cache.clear();
+        return Vec::new();
+    }
+    let mut marks = Vec::new();
+    for folder in folders {
+        let journal = folder.join("events.jsonl");
+        let Ok(len) = std::fs::metadata(&journal).map(|m| m.len()) else {
+            continue;
+        };
+        let fresh = cache.get(&folder).is_some_and(|(l, _)| *l == len);
+        if !fresh {
+            let found = read_file(&journal, 64 * 1024 * 1024)
+                .map(|b| cap_marks_of(&b))
+                .unwrap_or_default();
+            cache.insert(folder.clone(), (len, found));
+        }
+        if let Some((_, found)) = cache.get(&folder) {
+            marks.extend(found.iter().cloned());
+        }
+    }
+    marks
 }
 impl Snapshot {
     /// C6 step 4: why the host refused the run a flow asked for, when it
@@ -1073,6 +1148,7 @@ fn run(
     let mut history_due = Instant::now();
     let mut stored_cache = StoredCache::new();
     let mut kind_cache = KindCache::new();
+    let mut cap_cache: HashMap<PathBuf, (u64, Vec<CapMark>)> = HashMap::new();
     let mut last_preview = None;
     // C8: the holds this desktop runs when the host asks; its start-up
     // sweep releases what a previous run of this desktop left held.
@@ -1274,6 +1350,10 @@ fn run(
                 run.test = tests.contains(&run.folder) || is_test_run(&run.folder, &mut kind_cache);
             }
             output.lock().unwrap().in_progress = in_progress;
+            // Lane cap-words: where a hold's cap marked the stack.
+            let folders = cap_mark_folders(&output.lock().unwrap());
+            let marks = read_cap_marks(folders, &mut cap_cache);
+            output.lock().unwrap().cap_marks = marks;
             let result = receiver_config(&config)
                 .and_then(|(settings, url)| get_json(&client, &url, "/api/status", &settings.key));
             let mut s = output.lock().unwrap();

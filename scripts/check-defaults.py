@@ -536,6 +536,24 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane hold-close (reviewed, impl/review-hold-close 861d6bc43), candidate 17: on by default as a bug fix.",
     ),
+    "STREHL_CAP_WORDS": Declared(
+        kind="control",
+        default="on (the plan view times a hold's cap by the plan's own estimate and says when and during which plane it is released; at the cap the hold's line says its cap released it and from which plane; `off` is the host's cap line and \"Heating released\" as before)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-ui capture-hold-cap.rs cap_words_off()/cap_words_on(): only `off` (trimmed, any case) turns it "
+            "off. On, capture-holds.rs View::plan_cap_words() uses plan_cap_lines(): stack_times() lays out "
+            "stack_seconds_at()'s parts plane by plane (plus the camera's warm-up wait and the sentinel visits, as "
+            "seconds_to_end does), cap_fall() finds the plane under way at the cap (a kept or standing hold: its "
+            "until_unix_ms; a fresh one: max_minutes from its hold-on, its settle inside); no estimate, the host's "
+            "line. held_words() gives capped_line() for a row ended `cap`, the plane from Snapshot.cap_marks "
+            "(capture-client.rs read_cap_marks(): the run's journal, hold_marked reason cap, read only while a row "
+            "ended `cap` stands). run-events.rs: the report's summary gives the cap mark's plain reason. Off, every "
+            "path is main's. Words only: no host request, hold state or saved state changes."
+        ),
+        note="Lane cap-words (2026-12-17, rig day 10 step 7): on by default as a bug fix.",
+    ),
     "STREHL_SWEEP_EXTEND": Declared(
         kind="control",
         default="on (the calibration's sweep grows its window where the subject runs off an end and stops at the lens's end; `off` is the window moved once as before)",
