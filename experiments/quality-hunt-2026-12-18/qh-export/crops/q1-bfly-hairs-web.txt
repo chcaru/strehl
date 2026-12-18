@@ -1,0 +1,2 @@
+left to right: today(Mitchell+PQ sharpen), Mitchell no sharpen, Lanczos3 clamped
+origin (2040, 1250), size 200 px, zoom 2x by pixel repetition, transform view203
