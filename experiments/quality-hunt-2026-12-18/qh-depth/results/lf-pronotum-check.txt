@@ -1,0 +1,4 @@
+crop (700, 1900) 640 px, rho 0.51, k0 32.0, u +-0.7, lambda 0.001, kernel depth zc 38.1; blocks 80
+left->right shift x against depth: slope 0.598 px per frame (predicted 0.714 in magnitude), intercept 0.39, corr 0.997; y shift median +0.00; depth range 0.0..63.0
+placebo (centre views, odd vs even frames): slope -0.002 px per frame, blocks 82
+centre view green p99.5 20778.1
