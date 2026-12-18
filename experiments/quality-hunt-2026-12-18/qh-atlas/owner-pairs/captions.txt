@@ -25,3 +25,6 @@ e6-ggs-magenta-today-vs-laddercapture-4770-4730-160-T3z2.png
   The same place. Left fresh render of the published capture; right fresh render of the owner's ladder capture of
   the same subject (one shorter highlight rung), same recipe: the large patch is gone, small ones remain
   (qh-atlas-06).
+e1-bfly-published-vs-today-6219-1659-200-T1z2.png
+  Butterfly, a blue scale; origin (6219,1659), 200 px, T1. Left published HDR-2 (12-07): a black pit in the
+  blue scale. Right fresh (stacked tonight with a 2048 MB read-ahead, the owner's recipe): no pit (qh-atlas-01).

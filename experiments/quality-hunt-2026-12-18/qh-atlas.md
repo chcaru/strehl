@@ -80,6 +80,10 @@ full size.
 - **E5 (first pass's untested idea), magenta patches inside white speculars: still made today; now entry
   qh-atlas-06.** Fresh green-gold scarab master: 49 magenta patches of 9 px or more (old master 47), the same
   places, the largest 142 px at (4849,4809) (`tables/fresh/ggs-magenta.txt`).
+- **The butterfly, rendered at last** with a 2048 MB read-ahead (bfly7-decode8): black pits 5 one- or two-pixel
+  components against 157 (860 px) in the published HDR-2; its tile indicators match the owner's 12-07 master
+  (stacked after site lift): `per05` median 0.5, `percdiag` 0.3, the worst chroma tile 9.9 against 18.0
+  (`tables/fresh/bfly-*.txt`). No new class on it.
 - **qh-atlas-03, unkeyed ground: not settled by rendering.** The command line develops the recipe as saved and
   never seeds a key; the fresh harlequin and green-gold scarab exports read 0.0295 and 0.0080 nits, as before.
   Whether today's desktop seeds a key when these photographs are opened stays ARGUED.
@@ -102,6 +106,9 @@ full size.
 | ggs-knee-040 | green-gold scarab, `STREHL_HIGHLIGHT_KNEE=0.40` (first attempt stopped at 1.7 GB available while another lane compiled; retried) | 0 | 40.3 | 12.62 | 27.41 | 21.1 | 73a07d13fced |
 | n11 | night11 product `stack-1797591159745-115392` | stalled, stopped | 364.5 | 13.94 | 31.74 | 13.0 | none |
 | n11-hlf-off | night11 product, `STREHL_HIGHLIGHT_FUSION=off` | stalled, stopped | 342.0 | 9.78 | 25.10 | 24.5 | none |
+| n11-decode8 | night11 product, `STREHL_DECODE_THREADS=8 STREHL_READ_AHEAD_MB=2048` | 0 | 56.6 | 20.87 | 38.96 | 13.0 | 9c4616c75715 |
+| n11-ra2048 | night11 product, `STREHL_READ_AHEAD_MB=2048` | 0 | 64.5 | 15.29 | 33.12 | 17.8 | 9c4616c75715 |
+| bfly7-decode8 | butterfly, `STREHL_DECODE_THREADS=8 STREHL_READ_AHEAD_MB=2048` | 0 | 105.7 | 21.68 | 39.74 | 10.5 | 128a52033a6c |
 
 From about 03:14 every render queued with a ticket under `locks\queue` (coordinator's rule) and took the lock
 only when no older ticket waited, or after an older ticket had left a free lock untaken for 5 minutes.
@@ -549,6 +556,7 @@ renders of the second pass are listed in "Second pass: fresh renders".
   | n11-hlf-off | lean, `STREHL_HIGHLIGHT_FUSION=off` | frame 64 of 64 folded (04:00:35) | 300 s silent; stopped |
   | n11-decode8 | `STREHL_DECODE_THREADS=8`, `STREHL_READ_AHEAD_MB=2048` | finished, 56.6 s | master 9c4616c75715 |
   | n11-ra2048 | `STREHL_READ_AHEAD_MB=2048` (3 decode threads) | finished, 64.5 s | the same master |
+  | bfly7-decode8 | butterfly, `STREHL_DECODE_THREADS=8`, `STREHL_READ_AHEAD_MB=2048` | finished, 105.7 s | master 128a52033a6c |
 
   A healthy render at that instant prints the fold trace within seconds of its last frame (the green-gold
   scarab's next line is `fold trace : 57.02 s of fold`). Log tails: `tables/fresh/bfly-stalled-log-tail.txt`,
@@ -636,32 +644,40 @@ published butterfly `rank-pub-bfly.txt`), with the crops that decided:
 
 ## Ideas not tested
 
-Each is a lead seen in a crop or a ranking, without the evidence an entry needs; the test that would settle it
-is named.
+Each is a lead without the evidence an entry needs; the test that would settle it is named. (The first pass's
+E5, magenta inside white speculars, became entry qh-atlas-06; its "soft legs on the harlequin" was settled as a
+negative by the fresh depth map.)
 
-- **E5, magenta patches inside near-white speculars** (green-gold scarab, 12-05 master, box 4850,4480 160 px;
-  `crops/e5-ggs-pink-highlight-today-vs-master-4850-4480-160-T3z2.png`: present in the master and in today's
-  develop, so the engine wrote it). The master predates the glint layer (12-08) and the HDR blend (12-09).
-  Test: today's render of `stack-1796516720085-650`, same box at T3; if still there, flip
-  `STREHL_HIGHLIGHT_KNEE`, `STREHL_HIGHLIGHT_FUSION` and the glint layer one at a time on that box.
-- **A spatial ground key** (qh-atlas-04's fix): key strength from distance to the in-focus silhouette as well as
-  level. Test as written in qh-atlas-04.
-- **Soft legs on the harlequin** (`crops`: the femur at 480,4520 looks soft against the sharp elytra). Could be a
-  depth the capture did not cover. Test: today's render with `STREHL_DEPTH_MAP=on` (the desktop sets it) and the
-  capture's focus range against the leg's best-focus plane from a single frame at the far end.
-- **Coloured speckle in the butterfly's dark fur** (5440,4160; per-hair red, green, blue and magenta flecks at +4
-  stops). Iridescent hair or chroma noise. Test: two single four-shot planes at that depth, same crop and
-  transform; real colour is in both, noise is not.
-- **"Export again" marking in the library** (qh-atlas-01 to 03): a list of export-affecting fixes by build;
-  the library already stores each export's settings and build. Test: count how many of the library's
-  `photo_exports` predate D1, site lift and the ground-key seeding (a script over `projects.json`).
+- **A spatial ground key** (qh-atlas-04's fix): key strength from distance to the in-focus silhouette (the depth
+  map the render writes) as well as level. Test on the green scarab and the weevil: the outline at T2, the dim
+  setae and claws at T1.
+- **Pinned-channel chroma in highlight fusion** (qh-atlas-06's fix b): treat a site whose companion pinned a
+  channel as unknown colour. Test on the green-gold scarab's box (4770,4730), with the butterfly's real magenta
+  scales and the dragonfly's blue eye as the controls that must not grey.
+- **Coloured speckle in the butterfly's dark fur** (5440,4160): iridescent hair or chroma noise. Test: two single
+  four-shot planes at that depth, same crop and transform; real colour is in both, noise is not.
+- **A residual grid on glints and in smooth defocus** (green scarab glint 68-156x, night11 defocus 210x the box
+  median at 0.5 cycles/px): measurable, not visible at T1. Test: the site-lift spec's `period2.py` on those
+  boxes with `STREHL_SITE_LIFT` on against off, to tell a remainder of the old fold pattern from something new.
+- **"Export again" marking in the library** (qh-atlas-05): count how many `photo_exports` predate D1, site lift
+  and the ground-key seeding (a script over `projects.json`), then ask the owner whether a mark is wanted.
+- **The read-ahead stall in the owner's desktop** (qh-atlas-08): the desktop sets no read-ahead; whether the
+  engine's default can be filled the same way on a large reactive capture is untested. Test: the butterfly from a
+  test desktop instance with the owner's settings copied to scratch (not run: a desktop on this PC tonight would
+  have needed the owner's settings and about 45 GB).
 
 ## Kept on disk
 
-In git, under `qh-atlas/`: the crops (`crops/`, names `<entry>-<subject>-<what>-<x>-<y>-<size>-<transform>.png`),
-the tables with their controls (`tables/`) and the scripts (`scripts/`). Scratch
-`C:\strehl-scratch\impl\qh-atlas\` was deleted at the end: today's develops of the owner's masters (each
-remade in 16-49 s by the `develop` command above), the tile tables, the orientation overviews and the scratch
-copies of the owner's settings. Nothing was written under `D:\StrehlCaptures`, `D:\edited` or the owner's
-`%LOCALAPPDATA%\strehl` and `Pictures\Strehl` folders; nothing there was opened except the three settings files
-named above (as copies), the masters, render logs and edit sidecars of the five runs, and the published AVIFs.
+In git, under `qh-atlas/`: crops (`crops/`, `<entry>-<subject>-<what>-<x>-<y>-<size>-<transform>.png`; the
+second pass's are `f*`), owner pairs with captions (`owner-pairs/`), tables with their controls (`tables/`, the
+second pass's in `tables/fresh/`) and the scripts (`scripts/`).
+
+In scratch `C:\strehl-scratch\impl\qh-atlas\` until the review has looked (about 7 GB): the fresh linear masters
+and photographs of the owner's stacks and of tonight's close-up (`r\{ggs,gs,gw,hq,dfly,bfly7-decode8,
+n11-decode8,ggs-ladder}\master.tiff` and `result.tiff`, about 0.75 GB each, with each render's `log.txt`), the
+HDR exports developed from them (`dev\*-c19-hdr.avif`), and the render logs of the stalled and arm renders
+(`r\<tag>\log.txt`). The arms' masters, the caches, the Web emulations, the tile tables and the scratch copies
+of the owner's settings were deleted. Nothing was written under `D:\StrehlCaptures`, `D:\edited`, the rig's
+capture folders or the owner's `%LOCALAPPDATA%\strehl` and `Pictures\Strehl`; there, only the three settings
+files named above were copied, and the masters, render logs and edit sidecars of the owner's runs and the
+published AVIFs were read.
