@@ -144,11 +144,25 @@ fn the_report_says_which_holds_were_applied_settled_released_and_marked() {
         "settle 120 s",
         "Heating released at its time limit",
         "Fan released at the capture's end",
-        "Heating marked from plane 3 (cap)",
+        // Lane cap-words: the cap's plain reason (`STREHL_CAP_WORDS=off`:
+        // "(cap)", as before).
+        if crate::capture_workspace::holds::cap::cap_words_on() {
+            "Heating marked from plane 3 (released at its time limit)"
+        } else {
+            "Heating marked from plane 3 (cap)"
+        },
         "not shot held",
     ] {
         assert!(line.contains(words), "{words:?} in {line}");
     }
+    assert_eq!(
+        super::mark_part("Heating", Some(3), "cap", false),
+        "Heating marked from plane 3 (cap)"
+    );
+    assert_eq!(
+        super::mark_part("Heating", Some(3), "by_hand", true),
+        "Heating marked from plane 3 (by hand)"
+    );
     assert_eq!(record.shot_held, Some(false));
     // The mark is worth a look, on its plane.
     assert!(record.events.iter().any(|e| e.weight == Weight::Look

@@ -6,7 +6,7 @@ use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashMap},
     io::Read,
     net::IpAddr,
     path::{Path, PathBuf},
@@ -573,6 +573,145 @@ pub(crate) struct Snapshot {
     /// file, their names, its error and what its start-up sweep released
     /// (`strehl_capture::hold::desktop::Agent::status`). Never a program.
     pub holds_desktop: Value,
+    /// Lane cap-words: where a hold's cap marked a recent run, from its
+    /// journal ([`cap_marks_of`]); read only while the host shows a hold its
+    /// cap released, and not with `STREHL_CAP_WORDS=off`.
+    pub cap_marks: Vec<CapMark>,
+}
+/// Lane cap-words: a run's `hold_marked` with reason `cap`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct CapMark {
+    pub name: String,
+    pub from_plane: u64,
+    pub unix_ms: u64,
+}
+/// The `hold_marked` events with reason `cap` in a run's journal.
+pub(crate) fn cap_marks_of(journal: &[u8]) -> Vec<CapMark> {
+    const EVENT: &[u8] = b"hold_marked";
+    journal
+        .split(|b| *b == b'\n')
+        // Review R4: only a line naming the event is parsed.
+        .filter(|l| l.windows(EVENT.len()).any(|w| w == EVENT))
+        .filter_map(|l| serde_json::from_slice::<Value>(l).ok())
+        .filter(|e| e["event"] == "hold_marked" && e["data"]["reason"] == "cap")
+        .filter_map(|e| {
+            Some(CapMark {
+                name: e["data"]["name"].as_str()?.to_owned(),
+                from_plane: e["data"]["from_plane"].as_u64()?,
+                unix_ms: e["unix_ms"].as_u64()?,
+            })
+        })
+        .collect()
+}
+/// Lane cap-words: which runs to read for cap marks (the capture being
+/// written, then the newest completed and stopped ones): none unless the
+/// host shows a hold its cap released (and the words are on).
+pub(crate) fn cap_mark_folders(s: &Snapshot) -> Vec<PathBuf> {
+    let capped = s.state["holds"]["active"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|a| a["ended"] == "cap");
+    if !capped || !crate::capture_workspace::holds::cap::cap_words_on() {
+        return Vec::new();
+    }
+    s.in_progress
+        .iter()
+        .map(|r| r.folder.clone())
+        .chain(s.completed.iter().take(3).map(|c| c.folder.clone()))
+        .chain(s.stopped.iter().take(3).map(|c| c.folder.clone()))
+        .collect()
+}
+/// Whether every hold the host shows released by its cap already has its
+/// mark in `s.cap_marks` (within 5 minutes of its cap): no journal need be
+/// read again (review R4).
+pub(crate) fn cap_marks_complete(s: &Snapshot) -> bool {
+    let capped: Vec<(&str, u64)> = s.state["holds"]["active"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|a| a["ended"] == "cap")
+        .filter_map(|a| Some((a["name"].as_str()?, a["until_unix_ms"].as_u64()?)))
+        .collect();
+    !capped.is_empty()
+        && capped.iter().all(|(name, cap)| {
+            s.cap_marks
+                .iter()
+                .any(|m| m.name == *name && m.unix_ms.abs_diff(*cap) <= 5 * 60_000)
+        })
+}
+/// What [`read_cap_marks`] keeps of a journal: the offset read to, the marks
+/// found, and the bytes it read at its start and just before the offset.
+pub(crate) type CapMarkCache = HashMap<PathBuf, (u64, Vec<CapMark>, Vec<u8>)>;
+/// Second look, S3: up to [`FINGERPRINT`] bytes at a journal's start and as
+/// many just before `offset`: a journal replaced by other content differs in
+/// them; one replaced by a longer copy of itself (the receiver's) does not.
+const FINGERPRINT: u64 = 256;
+fn journal_fingerprint(file: &mut std::fs::File, offset: u64) -> std::io::Result<Vec<u8>> {
+    use std::io::{Read as _, Seek as _, SeekFrom};
+    let n = offset.min(FINGERPRINT);
+    let mut out = vec![0; 2 * n as usize];
+    let (head, tail) = out.split_at_mut(n as usize);
+    file.seek(SeekFrom::Start(0))?;
+    file.read_exact(head)?;
+    file.seek(SeekFrom::Start(offset - n))?;
+    file.read_exact(tail)?;
+    Ok(out)
+}
+/// The cap marks of `folders`' journals. Each journal is read from where
+/// the last read ended, whole lines only (review R4: a journal only grows,
+/// and a `hold_marked` line is never rewritten). One that shrank, or whose
+/// bytes at its start or just before the offset changed (second look, S3:
+/// replaced by other content), is read again from its start. `cache`: each
+/// folder's offset, marks and those bytes.
+pub(crate) fn read_cap_marks(folders: Vec<PathBuf>, cache: &mut CapMarkCache) -> Vec<CapMark> {
+    use std::io::{Read as _, Seek as _, SeekFrom};
+    const MAX_READ: u64 = 64 * 1024 * 1024;
+    if folders.is_empty() {
+        cache.clear();
+        return Vec::new();
+    }
+    let mut marks = Vec::new();
+    for folder in folders {
+        let journal = folder.join("events.jsonl");
+        let Ok(mut file) = std::fs::File::open(&journal) else {
+            continue;
+        };
+        let Ok(len) = file.metadata().map(|m| m.len()) else {
+            continue;
+        };
+        let entry = cache.entry(folder).or_insert((0, Vec::new(), Vec::new()));
+        if len < entry.0 {
+            *entry = (0, Vec::new(), Vec::new());
+        } else if entry.0 > 0 {
+            match journal_fingerprint(&mut file, entry.0) {
+                Ok(now) if now != entry.2 => *entry = (0, Vec::new(), Vec::new()),
+                Ok(_) => {}
+                // Not readable now: tried again next time, nothing re-read.
+                Err(_) => {
+                    marks.extend(entry.1.iter().cloned());
+                    continue;
+                }
+            }
+        }
+        if len > entry.0 {
+            let mut bytes = Vec::new();
+            let read = file.seek(SeekFrom::Start(entry.0)).and_then(|_| {
+                (&mut file)
+                    .take((len - entry.0).min(MAX_READ))
+                    .read_to_end(&mut bytes)
+            });
+            if read.is_ok()
+                && let Some(end) = bytes.iter().rposition(|b| *b == b'\n')
+            {
+                entry.1.extend(cap_marks_of(&bytes[..=end]));
+                entry.0 += end as u64 + 1;
+                entry.2 = journal_fingerprint(&mut file, entry.0).unwrap_or_default();
+            }
+        }
+        marks.extend(entry.1.iter().cloned());
+    }
+    marks
 }
 impl Snapshot {
     /// C6 step 4: why the host refused the run a flow asked for, when it
@@ -1073,6 +1212,7 @@ fn run(
     let mut history_due = Instant::now();
     let mut stored_cache = StoredCache::new();
     let mut kind_cache = KindCache::new();
+    let mut cap_cache = CapMarkCache::new();
     let mut last_preview = None;
     // C8: the holds this desktop runs when the host asks; its start-up
     // sweep releases what a previous run of this desktop left held.
@@ -1274,6 +1414,17 @@ fn run(
                 run.test = tests.contains(&run.folder) || is_test_run(&run.folder, &mut kind_cache);
             }
             output.lock().unwrap().in_progress = in_progress;
+            // Lane cap-words: where a hold's cap marked the stack.
+            // Only a journal's new bytes, and nothing once every capped
+            // hold's mark is found (review R4).
+            let (folders, complete) = {
+                let s = output.lock().unwrap();
+                (cap_mark_folders(&s), cap_marks_complete(&s))
+            };
+            if !complete {
+                let marks = read_cap_marks(folders, &mut cap_cache);
+                output.lock().unwrap().cap_marks = marks;
+            }
             let result = receiver_config(&config)
                 .and_then(|(settings, url)| get_json(&client, &url, "/api/status", &settings.key));
             let mut s = output.lock().unwrap();

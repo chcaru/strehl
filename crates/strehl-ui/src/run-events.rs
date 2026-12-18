@@ -216,6 +216,35 @@ fn route_word(route: &str) -> &'static str {
         _ => "hold",
     }
 }
+/// Words for why a stack was marked from a plane (`hold_marked`'s reason).
+fn mark_why(reason: &str) -> &'static str {
+    match reason {
+        "cap" => "released at its time limit",
+        "by_hand" => "released by hand",
+        "failed" => "not applied",
+        "desktop_lost" => "its desktop was lost",
+        // Hold state (rig night 3): put on over an earlier hold whose desktop
+        // was lost; that desktop's helper could put the appliance back under
+        // it.
+        "over_unsettled" => "put on over an earlier hold not confirmed put back",
+        _ => "released",
+    }
+}
+/// The report line's part for a mark. Lane cap-words (`plain`): a cap's
+/// mark gives its reason in the same words as the event's line ("released
+/// at its time limit"); off, the reason's own word, as before.
+fn mark_part(name: &str, plane: Option<u64>, reason: &str, plain: bool) -> String {
+    match plane {
+        Some(p) if plain && reason == "cap" => {
+            format!("{name} marked from plane {p} ({})", mark_why(reason))
+        }
+        Some(p) => format!(
+            "{name} marked from plane {p} ({})",
+            reason.replace('_', " ")
+        ),
+        None => format!("{name} marked after the last shot"),
+    }
+}
 /// Words for how a hold ended.
 fn ended_words(ended: &str) -> &'static str {
     match ended {
@@ -295,17 +324,7 @@ impl HoldsRun {
             "hold_marked" => {
                 let plane = d["from_plane"].as_u64();
                 let reason = d["reason"].as_str().unwrap_or_default().to_owned();
-                let why = match reason.as_str() {
-                    "cap" => "released at its time limit",
-                    "by_hand" => "released by hand",
-                    "failed" => "not applied",
-                    "desktop_lost" => "its desktop was lost",
-                    // Hold state (rig night 3): put on over an earlier hold
-                    // whose desktop was lost; that desktop's helper could put
-                    // the appliance back under it.
-                    "over_unsettled" => "put on over an earlier hold not confirmed put back",
-                    _ => "released",
-                };
+                let why = mark_why(&reason);
                 self.marks.push((name.clone(), plane, reason));
                 Some((
                     Weight::Look,
@@ -415,14 +434,9 @@ impl HoldsRun {
             .collect();
         ended.dedup();
         parts.extend(ended);
+        let plain = crate::capture_workspace::holds::cap::cap_words_on();
         for (name, plane, reason) in &self.marks {
-            parts.push(match plane {
-                Some(p) => format!(
-                    "{name} marked from plane {p} ({})",
-                    reason.replace('_', " ")
-                ),
-                None => format!("{name} marked after the last shot"),
-            });
+            parts.push(mark_part(name, *plane, reason, plain));
         }
         parts.push(if held {
             "shot held".to_owned()
