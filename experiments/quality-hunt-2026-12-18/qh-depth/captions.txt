@@ -15,3 +15,5 @@ crops/relief-n11-x1700-y4300-384px-default-relit15-relit6-relief1.png: close-up 
 crops/overview-ggs-picture-depth-contrast-resized.jpg: orientation only, resized: picture | depth page (turbo, dimmed where filled) | log contrast page.
 crops/overview-n11-picture-depth-contrast-resized.jpg: orientation only, resized: the close-up's picture | depth page | log contrast page (73 % of cells filled).
 crops/overview-n11-fine-vs-page-resized.jpg: orientation only, resized: the close-up's per-pixel depth from the RAWs | the engine's page, same colour scale (the two grids differ by the 1 % geometry offset).
+crops/stereo-ggs-leg-setae-plane-x1300-y1820-256px-aperture-vs-pagewarp.png: green-gold scarab leg with setae, plane px (1300, 1820), 256 px; true aperture views left | right (camera RGB, gamma) above, the depth-page warp left | right (the render's sRGB) below: setae stay attached.
+products/n11-closeup-aperture-loop-512.gif: tonight's close-up as eight true views from a circle around the lens's aperture (0.7 of its radius), synthesised from the focal stack with no depth map; 512 px, resized.

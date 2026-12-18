@@ -10,7 +10,7 @@ Labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED. Author-run, not reviewe
 | Id | What | Label | Confidence |
 | --- | --- | --- | --- |
 | [01](#qh-depth-01-views-from-inside-the-lenss-aperture-synthesised-from-the-focal-stack) | A focus stack holds real parallax: views from either side of the lens's own aperture can be synthesised from the aligned frames, with no depth map; their disparity follows the measured defocus disc (82-96 %) on two subjects | MEASURED | medium-high (physics), medium (picture quality) |
-| [02](#qh-depth-02-a-stereo-pair-and-a-wiggle-from-todays-depth-page-scaled-by-the-lenss-own-parallax) | A stereo pair and a wiggle from the picture and the depth page every render already writes, with the disparity the lens recorded (checked against 01 to about 1 plane px) | MEASURED (geometry), owner look owed | medium |
+| [02](#qh-depth-02-a-stereo-pair-and-a-wiggle-from-todays-depth-page-scaled-by-the-lenss-own-parallax) | A stereo pair and a wiggle from the picture and the depth page every render already writes, with the disparity the lens recorded (checked against 01: 0.3 plane px on the scarab, about 1 on the close-up) | MEASURED (geometry), owner look owed | medium |
 | [03](#qh-depth-03-the-depth-pages-worth-and-a-1--geometry-offset-any-depth-product-must-carry) | The depth page's worth measured; per-pixel depth from the RAWs reaches 3 to 3.5 um; the master and its page sit about 1 % larger than the alignment reference frame, which a depth product must record | MEASURED | high |
 
 Negatives: N1 a ground matte from focus evidence cannot replace the level key (it loses smooth, dim and
@@ -115,6 +115,10 @@ wrong by several frames at depth steps; the stack holds per-pixel depth to about
     (the Fourier shift wraps at the region's edge). Looked at, resized: the shape reads as the picture's,
     softer than the finished picture and slightly noisier; out-of-range parts stay as blurred as in the
     picture.
+  - A rocking loop from eight pupil positions on a circle of 0.7 (`scripts/lfwiggle.py`, the region
+    reduced 2 x 2, 8 views in about 4 minutes on the CPU): `products/n11-closeup-aperture-loop-512.gif`
+    (512 px, resized from 1256). Looked at frame by frame: the scape and the pronotum's rim move against
+    each other as the viewpoint circles; colour and tone hold from view to view.
 - Cause: not a defect; a capability (ARGUED physics, MEASURED slopes).
 - Proposed fix (a product): `strehl-cli views <capture> --u 0.7 --out` (a new subcommand, default off,
   nothing in the stack path): gathers each frame through the render's warp map (the fold already does),
@@ -129,6 +133,14 @@ wrong by several frames at depth steps; the stack holds per-pixel depth to about
   engine's four-shot, restoration and highlight fusion (they come from member 1 of the base group); edge
   rings from the deconvolution; low frequencies are carried by a kernel that depends on the depth range,
   hence the blend. Rule 51: off by default, a separate command.
+- Data it needs: frames covering the subject's depth with some margin each side (the kernel assumes the
+  stack spans a point's defocus; at the stack's ends the blend of kernels carries it); stillness within
+  the alignment's own floor (0.5 to 0.7 plane px tonight), since sway smears every view; a step at which
+  the per-frame shear u rho stays under about one plane px (0.36 at the close-up's step 17; a step three
+  times coarser would still pass, UNVERIFIED). Nothing new to capture.
+- What the engine would write: the views themselves (a new command); the per-frame warps it already has.
+- What the owner would see: a "3-D" button on a photograph in the Library or Stack station, a pair (cross
+  or parallel) and a rocking loop, exported at the Web preset's size.
 - Control: placebo (odd against even frames, no u) reads 0.000 to 0.003 px a frame; the slope follows u
   (0.311 at 0.35, 0.584 at 0.7); the planted disc reads back exactly; the depth-map warp of 02 agrees with
   these views (02).
@@ -161,6 +173,13 @@ wrong by several frames at depth steps; the stack holds per-pixel depth to about
     / 1.39, and a slope against depth of -0.04 / +0.05 px a frame where each view moves 0.29 px a frame. So
     the warp reproduces the recorded parallax to about 15 % and 1 plane px. Products
     `products/n11-closeup-stereo-dibr-cross-web.jpg`, `-parallel-web.jpg`.
+  - Green-gold scarab, the same check on the 768 px crop of 01 (leg with setae, elytron edge; MEASURED,
+    `scripts/ggscheck.py`, `results/ggs-page-warp-vs-aperture-views.txt`): the page warp against the
+    aperture views has median shift +0.33 / +0.04 plane px, robust sd 0.20 / 0.27, slope -0.005 px a frame
+    where each view moves 0.276. Crop
+    `crops/stereo-ggs-leg-setae-plane-x1300-y1820-256px-aperture-vs-pagewarp.png` (plane px (1300, 1820),
+    256 px; aperture views left | right above, camera RGB with gamma; page-warp views below, the render's
+    sRGB): the leg's setae stay attached and move with the leg in both kinds of view.
   - The per-pixel depth (03) is too rough to warp as it is: 7.3 % of subject pixels crack open in a view
     at the Web size against 2.0 % with the page (`results/ggs-dibr-cracks.txt`).
   - Looked at (resized and at the Web size, by eye, not fused: the author cannot view a pair
@@ -182,8 +201,13 @@ wrong by several frames at depth steps; the stack holds per-pixel depth to about
   Disocclusions are filled from the ground (black: honest on this ground, not on a lit one). Depth steps
   are flattened at the page's 16 px scale. The scale assumes the measured disc growth; the close-up's
   views reach 0.82 to 0.87 of the disc prediction, so the prediction itself overstates by about 15 %.
+- Data it needs: nothing beyond a render (the picture and `result.depth.tif`), plus the disparity scale
+  (the disc growth a frame, once per lens, magnification and aperture). The engine would add the page's
+  geometry (03) to the sidecar.
+- What the owner would see: in Export, "Stereo pair (cross / parallel)" and "Wiggle", with a preview of
+  the pair; on the site, a pair or a loop beside the picture.
 - Control: the agreement with the aperture views (above) is the control: a wrong sign or scale would
-  show a slope near +-0.29 px a frame, not 0.05.
+  show a slope near +-0.28 px a frame, not 0.005 (scarab) or 0.05 (close-up).
 - Known ground: S1 O2, O3 (stereo, clips; never tested); qh-compute idea 2 (this test). New: the
   physically scaled disparity, the check against the lens's own parallax, the owner-ready pairs.
 - Confidence: medium. Raised by the owner's look at the two pairs (cross-eyed or parallel) on the site's
@@ -302,9 +326,9 @@ wrong by several frames at depth steps; the stack holds per-pixel depth to about
 1. **Edge-aware regularisation of the per-pixel depth for the warp.** A guided filter on the picture
    should keep the per-pixel map's edges and remove its noise. Test: cracks inside the subject under the
    page's 2.0 % with silhouettes following setae in a stereo crop; owner's look.
-2. **A rocking animation from true aperture views** (01 at five or more pupil positions on a circle).
-   Test: the close-up region at u on a circle of 0.7, viewed as a loop; cost about two minutes a view in
-   Python.
+2. **The aperture views of a whole full-body picture.** 01 was run on the close-up's region and a crop of
+   the green-gold scarab. Test: a full frame at plane px (needs a streamed sum rather than a 12 GB
+   volume) against the depth-page pair of 02, both shown to the owner.
 3. **Seeing behind thin structures.** A side view from 01 sees part of the surface a hair hides from the
    centre (the aperture's cone). Test: a hair over a deeper textured surface on the close-up, the side
    view against the centre view at the hair; if the surface shows through, a two-layer product (F1) has
@@ -350,11 +374,13 @@ wrong by several frames at depth steps; the stack holds per-pixel depth to about
 
 ## Kept on disk, and the commits
 
-- Kept in `C:\strehl-scratch\impl\qh-depth\` until the review has re-measured: the close-up's aligned
-  volume (`work\n11-vol.npy`, 5.8 GB) and its per-pixel depth (`work\n11-fd15.npz`), the streamed maps of
-  gs, ggs, hq (`work\*-sd*.npz`, about 0.2 GB each), the green-gold scarab's crop volume, the warp maps
-  (`align\`), the develops (`dev\`, 361 MB each) and the full-size pair and relief images (`work\pair`,
-  `work\dibr`, `work\relief`). Each is rebuilt by the scripts above. Delete with the lane's scratch when
-  the review is done.
+- Kept in `C:\strehl-scratch\impl\qh-depth\` (about 1.5 GB) for the review: the per-pixel depth maps
+  (`work\n11-fd15.npz`, `work\gs-sd15.npz`, `gs-sd07.npz`, `ggs-sd15.npz`, `hq-sd15.npz`), the warp maps
+  (`align\`), the scratch copies of the owner's recipes (`owner\`), and the full-size pair, loop and
+  relief images (`work\pair`, `work\dibr`, `work\relief`, `work\lf`). Deleted after their numbers were
+  recorded: the close-up's aligned volume (5.4 GB) and the scarab's crop volume, every develop TIFF, the
+  matte TIFFs (the first, unregistered set entirely), the half-strip test map and the archive tool's
+  build; each is rebuilt by the scripts above (the volume in about 95 s). Captures were only read;
+  restored ARWs were deleted one by one.
 - Evidence in git: `qh-depth/scripts/`, `qh-depth/results/`, `qh-depth/crops/` (PNG and orientation JPEG),
-  `qh-depth/products/` (owner-ready JPEG and GIF at the Web size).
+  `qh-depth/products/` (owner-ready JPEG and GIF at or below the Web size).
