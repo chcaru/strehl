@@ -198,9 +198,12 @@ reviewed. DRAFT: being filled in.
     unrestored | today | corrected | (corrected - today) x16): today and corrected are equally sharp; the
     difference is a smooth loss of green over the textured head, strongest on bright cell clusters, nothing
     on the defocused pronotum. Second place: `...-x6600-y1700-384px.png`. Web size (box reduction by 3.733 in
-    linear light, the same transform; `qh-compute/crops/level-web2546-head-x5600-y1000-3900x3400master.png`,
-    master region (5600, 1000) 3900 x 3400): corrected minus today -0.54 codes in green on average, 5th
-    percentile -2.9 codes; red +0.10, blue +0.01.
+    linear light, the same transform), over the head region of the master (5600, 1000), 3900 x 3400:
+    corrected minus today -0.54 codes in green on average, 5th percentile -2.9 codes; red +0.10, blue +0.01.
+    Crop at that scale: `qh-compute/crops/level-web2546-today-fixed-x6700-y1300-1433master-384px.png` (master
+    region (6700, 1300), 1433 px, shown at 384 px; today | corrected | difference x16; green -1.03 codes on
+    average there). The step in the difference panel's background (top right) is the prototype's own seam
+    between its 1024 px blocks, visible only at x16; an engine version filters whole channels.
 - Proposed fix: in the restoration's write (`channel`, `crates/strehl-cli/src/merge_cmd/optical-restore.rs`),
   after the square-root filter and the gate, subtract the Gaussian-smoothed (4 px) difference between the
   restored channel and the same kernel applied to the linear channel (on the device: one more convolution
