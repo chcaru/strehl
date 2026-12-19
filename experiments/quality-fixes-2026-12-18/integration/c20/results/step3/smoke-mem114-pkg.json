@@ -1,0 +1,50 @@
+{
+ "stage": "done",
+ "step": {
+  "source": "dense cluster: 37 positions spaced 29 units; 64 px tiles with at least half their area in the subject (computed here, not by focus-step --subject)",
+  "positions": 37,
+  "width": 118.02949315333535,
+  "suggested_step": 16,
+  "fallback": null,
+  "held": null
+ },
+ "summary": "Subject found (41.4 % of the frame), in focus from 56110 to 62160. Detail stays sharp over about 118 focus units; a step of 16 suits it. At 1.3 s the body's diffuse top (green, 99.9th percentile) sits at 0.13 of full scale. The short frames measured 0.0314 of the long (0.0312 commanded). Highlights: the brightest subject site reads 3.6 times the 1.3 s full scale; with a stop of margin (a sparse survey sees glints off their focus) plan for 7.2. Choices: a highlight pass at 8 (code 5242890) with a short group at 1/6 (code 65542); protect highlights with one exposure at 1/6 (code 65542); or accept specks at 8 (code 5242890), about 8675 pinned subject sites a plane. Suggested: the highlight pass.",
+ "readout": [
+  [
+   "In focus",
+   "56,110 – 62,160",
+   "survey, 92 frames"
+  ],
+  [
+   "Plan",
+   "set Start and End, Step 16 and the exposure with an exposure ladder",
+   "from this calibration"
+  ],
+  [
+   "Aperture",
+   "f/8",
+   "f/8; none compared: C:\\strehl-scratch\\impl\\integration\\c20\\ui\\mem114-pkg\\runs\\stack-1797668559175-115392: 4 frames at one shutter in the window; five or more are needed"
+  ],
+  [
+   "Outline",
+   "41 % of the frame",
+   "from the survey"
+  ],
+  [
+   "Sharp depth",
+   "118 units",
+   "100 to 151 across the subject · 37 RAWs 29 apart"
+  ],
+  [
+   "Body",
+   "full scale at 9.8 s; median 3.0 %",
+   "31 positions"
+  ],
+  [
+   "Highlights",
+   "up to 4.8 stops over the body's top",
+   "31 positions, short frames"
+  ]
+ ],
+ "aperture_left": 800
+}

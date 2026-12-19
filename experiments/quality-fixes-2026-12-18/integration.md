@@ -1,6 +1,6 @@
 # Candidate 20: the integration of the quality fixes of 2026-12-18
 
-Status: steps 1, 1b, 1c and 2 done (merges, checks, identity proofs, cross cells, rule 56, the aperture comparison
+Status: steps 1 to 4 done (the package made, its install written, nothing installed) (merges, checks, identity proofs, cross cells, rule 56, the aperture comparison
 and the survey's lens-memory fix joined, step 2 made ready to be left alone). Frozen at step 1c's head. Steps 2 to 4 wait for the root's word. Ledger row `quality-fixes-candidate-20-2026-12-18`. PC only. Installed on the PC:
 candidate 19 (`desktop-ba170de2daa14c26`).
 
@@ -568,4 +568,105 @@ run per arm. Ladder and sweep as candidate 19's part 2. `smooth-capture` and `sm
   0.4 to 1 GB less peak memory. The one line the review names need not be reverted.
 - **Camera RAWs: keep the skip.** Candidate 19's early reads of ARWs gave no benefit from a cold cache
   (7.1 against 7.0 s) and cost 1.2 GB of memory.
+
+## 12. Step 3: the gain term on by default (the root's decision of 23:30)
+
+**The change** (`ad88fb841`, `crates/strehl-cli/src/pixel-shift-cmd.rs`): `GROUP_CHECK_GAIN_DEFAULT` (true);
+`STREHL_GROUP_CHECK_GAIN` unset or empty now means on; `off` or `0` is the fit of before, bit for bit; `on` or `1`
+on; anything else an error where the journal opens. Every process reads it through `group_check_gain_setting`:
+the render, `follow`'s retake decision (the desktop's engine worker is this code, and it removes inherited
+`STREHL_*`, so it always takes the default), `strehl pixel-shift`, and the flag passed to the device mirror. No
+other process decides group verdicts: the Pi's programs contain no group check (their crate does not depend on
+`strehl-cli` or `strehl-gpu`). The bound (1.15) is as built.
+
+Tests: `measurement_bits_are_pinned_to_the_check_version` pins the default (gain term on: version
+`4 | GAIN_TERM_VERSION_BIT`, digest `5c176a3c...`) and the off value (version 4, digest `cfb79cf1...`), whatever the
+environment; `the_gain_term_switch_reads_on_and_off` reads unset and empty as on; the 0.85 fixture became
+`a_member_at_ninety_percent_passes_with_four_members` (0.90: passes, offsets (0,0), (1,0), (1,1), (0,1); the same
+member a photosite off is refused with the term and without) and
+`a_member_at_eighty_five_percent_is_refused_as_a_change_of_light` (0.85: placed right, refused "members differ in
+light ... the light changed", retake true; the off value refuses it too, its structure under 0.8). Documents:
+`scripts/check-defaults.py` (default on), `docs/ARCHITECTURE.md` (a paragraph after the windows-first one),
+`crates/strehl-ui/README.md` (one sentence).
+
+**Checks** (MEASURED, `checks20.sh`, label `checks-3`, at the change):
+
+| Check | Exit, result | Against step 1c |
+| --- | --- | --- |
+| `cargo test -p strehl-cli --lib --bins --tests`, switch unset | 101: 705 passed, 13 failed (the base's 13 names), 37 ignored | +1 (one test became two); step 1c's order-dependent fourteenth did not recur |
+| the same, `STREHL_GROUP_CHECK_GAIN=off` | 101: 705 passed, the same 13, 37 ignored | the tests no longer depend on the environment |
+| `cargo test -p strehl-core` / `-p strehl-gpu` | 0: 1,120 / 7 passed | the same |
+| `cargo test -p strehl-ui`, and `--features multi-stack` | 0: 2,042 / 2,048 passed | the same |
+| clippy: raw-codec, raw, gpu, ui, ui multi-stack / cli, core | 0 each / 101: 37 and 48 errors (the same files and counts) | the same |
+| `cargo fmt --check` | cli 1 with the base's 9 files (after `rustfmt` of the changed file); core and raw as before; others 0 | the same |
+| `check-defaults.py` | 1: 14 undeclared, 366 of 368 | the same |
+| device tests on this PC's GPU, under the lock: `strehl-gpu --test group-check --ignored` and `strehl-cli --features gpu -- --ignored device_measurement_bits device_gain_term` | 0: 5 passed; 0: 2 passed (both device pins: off and gain term) | |
+
+**The proofs on the package's own CLI** (MEASURED; `render20.py`, `batch-3.txt`; identity limits; ticket and lock,
+27 GB to start, 10 GB stop; `strehl-cli.exe` `5083d503...`):
+
+| Render | Switch | Master | Against |
+| --- | --- | --- | --- |
+| `s3-ladder-default` (the ladder, GPU) | unset | `6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e` | **the gate review's on master: equal**. On by default is the review's |
+| `s3-n11-off` (night 11 product, GPU) | `off` | `9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b` | **candidate 19's: equal** |
+| `s3-n11-off-cpu-lean` (CPU fold, lean limits) | `off` | none: stopped by the 10 GB watchdog (8.8 GB at 74 s) | **not rerun**: under step 2's 5 GB line the same render at the frozen step 1c build gave `9c4616c7`; the off path is unchanged by the flip (ARGUED: the flip changes only what unset means) |
+
+**One cache shared between builds** (`x1` to `x5`, product, GPU, one `STREHL_CACHE_DIR`; the group journal's own line):
+
+| Render | Journal | Master |
+| --- | --- | --- |
+| x1 candidate 20, default (on) | 0 reused, 32 measured and kept | `cc01f466...` |
+| x2 **candidate 19 on that cache** | 0 reused, 32 measured and kept: the gain-term records were not read | `9c4616c7...`, exit 0 |
+| x3 candidate 20, default | 192 reused, 0 measured | `cc01f466...` |
+| x4 candidate 20, `off` | 24 reused (candidate 19's), 8 measured (the windows' records are keyed on the binary) | `9c4616c7...` |
+| x5 **candidate 19 again** | 192 reused, 0 measured | `9c4616c7...`, exit 0 |
+
+So candidate 19 neither fails on nor uses what candidate 20 writes with the term on, and the reverse: each reads
+only its own form (the gate review's section 5, now with the default flipped and on the packaged build).
+
+## 13. Step 4: the package (MEASURED)
+
+- `C:\strehl-scratch\impl\integration\c20\package\`, from `package20.ps1` (candidate 19's `package19.ps1` with the
+  folder changed: `scripts/package-desktop.ps1`, `--release --locked` inside) at `ad88fb841`; exit 0; the build
+  printed "Compiling strehl-cli" and "Compiling strehl-ui".
+- Build **`desktop-0af176782e80c7dc`**.
+  - `Strehl.exe` `4c5f4fc622a8359367702429bda40bf37fcbdb0e4f720a81aaf912a507fe06b0` (68,647,424 bytes).
+  - `strehl-cli.exe` `5083d503142c08eb898e1af9a6f4c9d2c5c9037a819d730aa70428850e12b794` (34,549,248 bytes).
+- Receipt `desktop-package.json`: 9 files, 0 mismatches. `strehl-cli --version` prints the build; the packaging
+  script checked `Strehl.exe --engine-worker --version` too. The source snapshot equals the head's `crates`
+  (`git diff --no-index`, exit 0). 139 MB with the source folder and `strehl-source.zip` (8.7 MB).
+- **Rule 56 once more on the package** (`r56_20.py`, the package's desktop against candidate 19's copy, fresh
+  folders): the same as step 1 (section 5): the package re-saved the library copy once (`c6a98d5e...`), candidate 19
+  then the package read it with nothing changed; presets the same 850 characters; Library screenshots equal pixel
+  for pixel; the 35 run folders unchanged.
+- **Smoke checks**: the remembered-width pass of section 10 on the package's desktop: "dense cluster: 37 positions
+  spaced 29 units", 118.0, step 16, f/8 left, readout and summary agreeing; five Capture fixtures drawn offscreen
+  (`plan`, `flight`, `glance`, `plan+calibrating-progress`, `plan+survey`), each exit 0, the progress line and the
+  stage bar in place.
+- **No Pi payload** (section 10): the Pi keeps candidate 16's programs.
+- **The install steps for a rig agent**, PC only, with the key renewal in its place:
+  [integration/c20/install-candidate-20.md](integration/c20/install-candidate-20.md). Not run.
+
+## 14. What changes for the owner
+
+- The four-shot check keeps four shots when the lamp flickers by a few per cent between the exposures, and
+  asks for a retake when one shot's light is more than 15 % off.
+- The close-up calibration finishes, and its survey suggests a step of about 15 to 17 (16 on rig day 12's
+  failing survey).
+- The aperture comparison keeps f/8 unless another aperture is clearly ahead.
+- Stop during a calibration's survey stops the survey on the camera host.
+- The read-ahead cannot hang at the end of a render.
+- Nothing else: no setting, saved file or picture changes otherwise (the off value of every new switch gives
+  candidate 19's pictures).
+
+## 15. What is not proven
+
+- The four-shot CPU fold at the product's own limits on this PC (it does not fit the free memory); its identity is
+  proven at the lean limits, and after the flip only by argument (its rerun met the 10 GB stop).
+- The ladder's CPU fold (not timed; product only).
+- The survey on the real demo host (it cannot reach a survey) and on the rig for the last two survey commits:
+  the rig re-pass of step 1c ran on the same survey code (the root's word); the gain term's default and the
+  package as a whole have not met the rig.
+- The key renewal on the real Pi (reviewed against a stand-in only); the install itself.
+- The desktop's native window; the phone page.
 

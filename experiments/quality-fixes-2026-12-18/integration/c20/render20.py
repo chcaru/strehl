@@ -43,7 +43,7 @@ SCR = pathlib.Path('C:/strehl-scratch/impl/integration/c20/render')
 LOCAL = pathlib.Path('C:/strehl-scratch/impl/integration/c20/render-local')
 FLAG_IS_MINE = '--flag-is-mine' in sys.argv  # step 2: the root's quiet.flag was given to this run
 # Under the root's flag (step 2, the root's conditions of 20:05): start at 27 GB, stop under 5 GB.
-MIN_FREE = 27.0 if FLAG_IS_MINE else 33.0
+MIN_FREE = 27.0  # the root's line since 23:30 on 2026-12-18 (the PC idles near 33 GB)
 KILL_UNDER = 5.0 if FLAG_IS_MINE else 10.0
 MEMSW = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
 OWNER_AREAS = [pathlib.Path('D:/StrehlCaptures'), pathlib.Path(os.environ['LOCALAPPDATA'])]
@@ -149,8 +149,10 @@ def render(tag, preset, exe, capture, kv):
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    cache = out / 'cache'
-    cache.mkdir()
+    # CACHE=<dir>: a cache shared between renders (the cross-version cache test); else a private one, deleted after.
+    shared = kv.pop('CACHE', None)
+    cache = pathlib.Path(shared) if shared else out / 'cache'
+    cache.mkdir(parents=True, exist_ok=True)
     LOCAL.mkdir(parents=True, exist_ok=True)
     for a in OWNER_AREAS:
         if inside(cache, a) or inside(out, a):
@@ -182,10 +184,15 @@ def render(tag, preset, exe, capture, kv):
     digest = sha(master) if master.exists() and not stopped and p.returncode == 0 else None
     (out / 'sha256.txt').write_text('%s\nexit %d\ninput-unchanged %s\nlowest-available-gb %s\n' % (
         digest, p.returncode, same, None if lowest is None else round(lowest, 1)))
+    journal = [l.strip()[:200] for l in open(out / 'log.txt', encoding='utf-8', errors='replace')
+               if l.startswith('group journal')]
+    if journal:
+        note('%s %s' % (tag, ' | '.join(journal)))
     note('%s exit %d master %s input-unchanged %s lowest-available-gb %s peak-private-gb %.2f peak-ws-gb %.2f '
          'wall-s %.1f%s' % (tag, p.returncode, digest, same, None if lowest is None else round(lowest, 1), priv, ws,
                             wall, ' ' + stopped if stopped else ''))
-    shutil.rmtree(cache, ignore_errors=True)
+    if not shared:
+        shutil.rmtree(cache, ignore_errors=True)
     master.unlink(missing_ok=True)
     (out / 'result.tiff').unlink(missing_ok=True)
     return not stopped and p.returncode == 0, bool(stopped and 'owner' in stopped)

@@ -3,7 +3,7 @@
 # strehl-gpu, strehl-cli, strehl-ui). One target folder, c20/target, for the candidate and the base worktree.
 # Waits while quiet.flag exists. CARGO_BUILD_JOBS=8 (the root's brief). No STREHL_* inherited.
 #   checks20.sh <worktree> <label> [phase...]
-# phases: codec raw core gpu gpu-device cli cli-gain cli-cutoff ui ui-multi clippy fmt defaults
+# phases: codec raw core gpu gpu-device cli cli-gain cli-gainoff cli-cutoff ui ui-multi clippy fmt defaults
 # (gpu runs the device tests: only under the GPU lock, which the caller takes.)
 set -u
 wt="$1"; label="$2"; shift 2
@@ -33,8 +33,11 @@ for p in $phases; do
     core) run test-core cargo test --locked -p strehl-core --no-fail-fast ;;
     gpu) run test-gpu cargo test --locked -p strehl-gpu --no-fail-fast ;;
     gpu-device) run test-gpu-device cargo test --locked -p strehl-gpu --test group-check -- --ignored --skip full_size_group_check_timing ;;
+    cli-device) run test-cli-device cargo test --locked -p strehl-cli --features gpu --lib -- --ignored device_measurement_bits device_gain_term ;;
     cli) run test-cli cargo test --locked -p strehl-cli --lib --bins --tests --no-fail-fast ;;
     cli-gain) run test-cli-gain env STREHL_GROUP_CHECK_GAIN=on \
+                cargo test --locked -p strehl-cli --lib --bins --tests --no-fail-fast ;;
+    cli-gainoff) run test-cli-gainoff env STREHL_GROUP_CHECK_GAIN=off \
                 cargo test --locked -p strehl-cli --lib --bins --tests --no-fail-fast ;;
     cli-cutoff) run test-cli-cutoff env STREHL_RESTORE_STEADY_CUTOFF=on \
                 cargo test --locked -p strehl-cli --lib --bins --tests --no-fail-fast ;;
