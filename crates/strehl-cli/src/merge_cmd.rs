@@ -7403,6 +7403,7 @@ impl BandWorker {
                                 widen,
                                 reach,
                                 tag,
+                                pinned_white: f.pinned_white(),
                             }),
                         )
                     })

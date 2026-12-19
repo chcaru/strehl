@@ -473,6 +473,11 @@ pub(crate) struct HighlightUse {
     /// was held at the clip (`Some(false)`, `ceiling=held`). Older engines
     /// omit it.
     pub ceiling_raised: Option<bool>,
+    /// Lane qf-pinned (log Q17): fused sites still clipped in the shortest
+    /// exposure (`clipped=N`, from 64), and whether they were drawn white
+    /// (`clipped_hue=white`). Older engines omit it.
+    pub clipped: Option<u64>,
+    pub clipped_white: bool,
 }
 
 impl HighlightUse {
@@ -488,6 +493,8 @@ impl HighlightUse {
                 Some("held") => Some(false),
                 _ => None,
             },
+            clipped: field("clipped").and_then(|n| n.parse().ok()),
+            clipped_white: field("clipped_hue") == Some("white"),
         })
     }
 
@@ -507,12 +514,29 @@ impl HighlightUse {
                 .push_str("; the white ceiling was held at the clip, so unfused glints stay white"),
             None => {}
         }
+        if let Some(n) = self.clipped {
+            line.push_str(&format!(
+                "; highlights still clipped in the shortest exposure at {n} sites; colour there is \
+                 not true{}",
+                if self.clipped_white {
+                    " (drawn white)"
+                } else {
+                    ""
+                }
+            ));
+        }
         line
     }
 
     /// Every plane with a highlight group used it.
     pub(crate) fn complete(&self) -> bool {
         self.used == self.planes
+    }
+
+    /// Every plane used it and nothing stayed clipped in the shortest
+    /// exposure: the check reads without a warning.
+    pub(crate) fn clean(&self) -> bool {
+        self.complete() && self.clipped.is_none()
     }
 }
 
@@ -2490,6 +2514,29 @@ wrote           : result.partial.tiff (7032 x 4688, 16-bit RGB)\n";
             Some(h),
             "an impossible report is ignored"
         );
+        // Lane qf-pinned: sites still clipped in the shortest exposure.
+        progress
+            .ingest("STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped=3251229\n");
+        let h = progress.highlights.clone().unwrap();
+        assert!(h.complete() && !h.clean());
+        assert_eq!(
+            h.fact(),
+            "Used on 135 of 135 planes; highlights still clipped in the shortest exposure at \
+             3251229 sites; colour there is not true"
+        );
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped=70 clipped_hue=white\n",
+        );
+        assert!(
+            progress
+                .highlights
+                .as_ref()
+                .unwrap()
+                .fact()
+                .ends_with("not true (drawn white)")
+        );
+        progress.ingest("STREHL_UI_PROGRESS event=highlights planes=151 used=151\n");
+        assert!(progress.highlights.as_ref().unwrap().clean());
     }
 
     #[test]

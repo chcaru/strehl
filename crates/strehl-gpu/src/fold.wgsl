@@ -1749,7 +1749,18 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
             if (covered) {
                 let at = p.a.x + i;
                 let keep = 1.0 - wt;
-                work[at] = work[at] * keep + (p.f.z * v) * wt;
+                // STREHL_HIGHLIGHT_PINNED_HUE=white (flag 8): where the
+                // photosite's largest raw companion sample (`hl_pin_max`, the
+                // plane after w2) reaches the companion's pin, its largest
+                // white-balanced sample (the plane after that) over this
+                // colour's gain: one neutral level in every colour.
+                var vb = v;
+                if ((p.c.z & 8u) != 0u) {
+                    let n = lw * p.b.w;
+                    let m = rgbw[p.e.w + n + i];
+                    if (m >= p.g.w) { vb = rgbw[p.e.w + 2u * n + i] * p.f.y; }
+                }
+                work[at] = work[at] * keep + (p.f.z * vb) * wt;
                 atomicAdd(&hl_counts[0], 1u);
                 if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
                 if (v >= p.g.w) { atomicAdd(&hl_counts[4], 1u); }
@@ -1767,6 +1778,58 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
     if (t < 5u) {
         let n = atomicLoad(&hl_counts[t]);
         if (n != 0u) { atomicAdd(&stats[p.c.w + t], n); }
+    }
+}
+
+// STREHL_HIGHLIGHT_PINNED_HUE=white: the companion's sample of one plane at
+// every site of the rect, exactly as `hl_blend` reads it (zero where a
+// native site has none), and the same times this colour's white-balance
+// gain (f.z), stored (flag 16, the photosite's first colour) or kept as the
+// largest so far in the two planes after w2 (e.w + n, e.w + 2n, n the rect
+// size), which `hl_blend` reads with flag 8. Parameters as `hl_blend`'s
+// but f.z; flag 1 carried.
+@compute @workgroup_size(256)
+fn hl_pin_max(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let lw = p.b.z;
+    if (i >= lw * p.b.w) { return; }
+    let px = p.b.x + i % lw; let py = p.b.y + i / lw;
+    let fw = p.a.z; let fh = p.a.w;
+    let c = hl_at(p.c.y, px, py);
+    var v = 0.0;
+    let inside = c.x >= f64(1.5) && c.y >= f64(1.5)
+        && c.x <= f64(fw) - f64(2.5) && c.y <= f64(fh) - f64(2.5);
+    if (inside) {
+        let x0 = min(u32(c.x), fw - 3u);
+        let y0 = min(u32(c.y), fh - 3u);
+        let wx = cr_weights(f32(c.x - f64(x0)));
+        let wy = cr_weights(f32(c.y - f64(y0)));
+        let base = p.a.y + (y0 - 1u) * fw + x0 - 1u;
+        var acc = 0.0;
+        for (var dy = 0u; dy < 4u; dy = dy + 1u) {
+            let row = base + dy * fw;
+            var r = 0.0;
+            r = r + rgbw[row] * wx[0];
+            r = r + rgbw[row + 1u] * wx[1];
+            r = r + rgbw[row + 2u] * wx[2];
+            r = r + rgbw[row + 3u] * wx[3];
+            acc = acc + r * wy[dy];
+        }
+        if ((p.c.z & 1u) != 0u) {
+            v = max(f32(quantize(acc * p.f.y + p.f.x)) - p.f.x, 0.0);
+        } else {
+            v = acc * p.f.y;
+        }
+    }
+    let n = lw * p.b.w;
+    let at = p.e.w + n + i;
+    let vw = v * p.f.z;
+    if ((p.c.z & 16u) != 0u) {
+        rgbw[at] = v;
+        rgbw[at + n] = vw;
+    } else {
+        rgbw[at] = max(rgbw[at], v);
+        rgbw[at + n] = max(rgbw[at + n], vw);
     }
 }
 

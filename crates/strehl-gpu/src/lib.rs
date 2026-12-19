@@ -114,6 +114,7 @@ enum Kernel {
     GlAccum,
     GlVar,
     TileMax,
+    HlPinMax,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -1079,6 +1080,11 @@ pub struct Companion<'a> {
     /// Where the frame's counts go ([`GpuFold::fusion_counts`]), below
     /// [`FUSION_TAGS`].
     pub tag: u32,
+    /// `STREHL_HIGHLIGHT_PINNED_HUE=white` in the engine: at a photosite
+    /// where any colour's companion sample reaches `companion_pin`, every
+    /// colour of it blends the largest of them (`hl_pin_max`). `false`
+    /// records exactly the dispatches of before.
+    pub pinned_white: bool,
 }
 
 /// Count tags [`GpuFold::fusion_counts`] can hold between reads.
@@ -1113,10 +1119,12 @@ struct StagedFusion {
     pin: f32,
     companion_pin: f32,
     tag: u32,
+    pinned_white: bool,
 }
 
 /// The fusion's regions past the channel planes in `rgbw`: the two window
-/// maxima (padded) and the green weights.
+/// maxima (padded) and the green weights (and, for
+/// [`Companion::pinned_white`], two planes of photosite maxima after them).
 #[derive(Clone, Copy, Debug)]
 struct FusionScratch {
     wide: u32,
@@ -1201,6 +1209,31 @@ fn site_channel_of(s: usize) -> usize {
     } else {
         CARRIED_SITES[s - SITES.len()].2
     }
+}
+
+/// The fold planes holding one photosite's colours, for
+/// [`Companion::pinned_white`]: with carried channels, each CFA site with
+/// its two carried planes ([`CARRIED_SITES`]); without, the quad's four
+/// sites.
+fn pinned_groups(planes: usize) -> Vec<Vec<usize>> {
+    if planes <= SITES.len() {
+        return vec![(0..planes).collect()];
+    }
+    SITES
+        .iter()
+        .enumerate()
+        .map(|(s, &site)| {
+            std::iter::once(s)
+                .chain(
+                    CARRIED_SITES
+                        .iter()
+                        .enumerate()
+                        .filter(|&(k, &(dx, dy, _))| (dx, dy) == site && SITES.len() + k < planes)
+                        .map(|(k, _)| SITES.len() + k),
+                )
+                .collect()
+        })
+        .collect()
 }
 
 /// Fill `up` (one slot's persistently mapped upload buffer) with `sources`,
@@ -1912,10 +1945,17 @@ impl GpuFold {
     /// The fusion's regions past the channel planes, for an active area of
     /// `w x h` photosites: two padded window maxima and two green weight
     /// planes. The row maxima use the channel planes' own room.
-    fn ensure_fusion_scratch(&mut self, [w, h]: [usize; 2]) -> Result<(), String> {
+    fn ensure_fusion_scratch(
+        &mut self,
+        [w, h]: [usize; 2],
+        pinned_white: bool,
+    ) -> Result<(), String> {
         let pad = FUSION_WIDEN_MAX + 3;
         let padded = ((w + 2 * pad) * (h + 2 * pad)) as u64;
         let n0 = self.layout.sizes[0].pixels() as u64;
+        // [`Companion::pinned_white`]: two more level-0 planes after w2, the
+        // photosites' largest raw and white-balanced companion samples.
+        let planes0 = if pinned_white { 4 } else { 2 };
         let rows = 2 * ((w + 2 * pad) * h) as u64;
         if rows > self.layout.rgb_len {
             return Err(
@@ -1923,7 +1963,7 @@ impl GpuFold {
             );
         }
         let wide = self.layout.rgb_len;
-        let floats = wide + 2 * padded + 2 * n0;
+        let floats = wide + 2 * padded + planes0 * n0;
         if floats * 4 > self.binding || floats >= u64::from(u32::MAX) {
             return Err(format!(
                 "GPU highlight fusion needs {} bytes of full-resolution scratch, above this device's {} byte binding limit",
@@ -2728,7 +2768,7 @@ impl GpuFold {
         let f = &c.frame;
         self.ensure_comp()?;
         let pad = c.widen + 3;
-        self.ensure_fusion_scratch(c.active_size)?;
+        self.ensure_fusion_scratch(c.active_size, c.pinned_white)?;
         let comp_slot = match self.comp_keys.iter().position(|k| *k == Some(c.key)) {
             Some(s) => s,
             None => {
@@ -2804,6 +2844,7 @@ impl GpuFold {
             pin: c.pin,
             companion_pin: c.companion_pin,
             tag: c.tag,
+            pinned_white: c.pinned_white,
         })
     }
 
@@ -3043,29 +3084,48 @@ impl GpuFold {
             false,
         );
         let sites = dst.len();
-        for (s, &d) in dst.iter().enumerate() {
+        let blend = |s: usize, extra: u32| {
             let ci = site_channel_of(s);
             let flags = u32::from(s >= SITES.len())
                 | if s == 1 { 2 } else { 0 }
-                | if s == 2 { 4 } else { 0 };
-            rec.push(
-                Kernel::HlBlend,
-                Params {
-                    a: [d, l.rgb + (ci * fw * fh) as u32, fw as u32, fh as u32],
-                    b: [rx as u32, ry as u32, lw as u32, lh as u32],
-                    c: [
-                        (PULLS * frame.slot + s) as u32,
-                        (XF_COMP + PULLS * frame.slot + s) as u32,
-                        flags,
-                        f.tag * 8,
-                    ],
-                    d: [sc.wide, sc.narrow, pw as u32, pad as u32],
-                    e: [w as u32, h as u32, sc.w1, sc.w1 + n0 as u32],
-                    f: [frame.black, 1.0 / f.gain[ci], f.ratio, f.full],
-                    g: [f.ramp[0], f.ramp[1], f.pin, f.companion_pin],
-                },
-                n0,
-            );
+                | if s == 2 { 4 } else { 0 }
+                | extra;
+            Params {
+                a: [dst[s], l.rgb + (ci * fw * fh) as u32, fw as u32, fh as u32],
+                b: [rx as u32, ry as u32, lw as u32, lh as u32],
+                c: [
+                    (PULLS * frame.slot + s) as u32,
+                    (XF_COMP + PULLS * frame.slot + s) as u32,
+                    flags,
+                    f.tag * 8,
+                ],
+                d: [sc.wide, sc.narrow, pw as u32, pad as u32],
+                e: [w as u32, h as u32, sc.w1, sc.w1 + n0 as u32],
+                f: [frame.black, 1.0 / f.gain[ci], f.ratio, f.full],
+                g: [f.ramp[0], f.ramp[1], f.pin, f.companion_pin],
+            }
+        };
+        if f.pinned_white {
+            // Photosite by photosite: its colours' largest raw and
+            // white-balanced companion samples (flag 16 stores the first;
+            // f.z is the colour's gain), then each colour's blend reading
+            // them (flag 8). Planes blend independently and the counts are
+            // sums, so the order changes nothing else.
+            for group in pinned_groups(sites) {
+                for (j, &s) in group.iter().enumerate() {
+                    let first = if j == 0 { 16 } else { 0 };
+                    let mut pm = blend(s, first);
+                    pm.f[2] = f.gain[site_channel_of(s)];
+                    rec.push(Kernel::HlPinMax, pm, n0);
+                }
+                for &s in &group {
+                    rec.push(Kernel::HlBlend, blend(s, 8), n0);
+                }
+            }
+        } else {
+            for s in 0..sites {
+                rec.push(Kernel::HlBlend, blend(s, 0), n0);
+            }
         }
         debug_assert!(sites >= 3, "the greens are sites 1 and 2");
         Params {
@@ -4600,5 +4660,38 @@ impl GpuFold {
         }
         self.pending_reset[self.target] = true;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod pinned_white_tests {
+    use super::*;
+
+    #[test]
+    fn a_photosites_colours_are_its_site_and_its_two_carried_planes() {
+        assert_eq!(
+            pinned_groups(SITES.len() + CARRIED_SITES.len()),
+            vec![vec![0, 4, 5], vec![1, 6, 7], vec![2, 8, 9], vec![3, 10, 11]]
+        );
+        // Each group holds one site's three colours.
+        for g in pinned_groups(12) {
+            let mut colours: Vec<usize> = g.iter().map(|&s| site_channel_of(s)).collect();
+            colours.sort_unstable();
+            assert_eq!(colours, vec![0, 1, 2]);
+        }
+        // Without carried channels, the quad.
+        assert_eq!(pinned_groups(4), vec![vec![0, 1, 2, 3]]);
+    }
+
+    #[test]
+    fn the_shader_with_the_pinned_maximum_compiles_and_names_it() {
+        let (_, decorated) = strict::compile(SHADER).expect("fold.wgsl compiles");
+        assert!(decorated > 0);
+        assert_eq!(
+            strict::ENTRY_POINTS[Kernel::HlPinMax.index()],
+            "hl_pin_max",
+            "the entry point table follows the kernels"
+        );
+        assert_eq!(strict::ENTRY_POINTS[Kernel::HlBlend.index()], "hl_blend");
     }
 }
