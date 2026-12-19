@@ -113,6 +113,9 @@ const TARGET: f64 = 0.8;
 const MARGIN_STOPS: f64 = 1.0;
 /// Fewer dense positions than this: the step uses every long position.
 const MIN_DENSE: usize = 5;
+/// Review of lane qf-survey after rig day 12: two whole-unit gaps of a
+/// cluster may exceed twice its smallest gap by this much ([`dense_run`]).
+const ROUNDING_SLACK: u64 = 2;
 /// `focus-step`'s tile edge in green-site samples (64 sensor px), and its
 /// thresholds.
 const TILE: usize = 32;
@@ -520,6 +523,14 @@ pub fn classify(shots: &[Shot]) -> Result<Plan> {
 /// or more shots, at a median gap of at most `1.5 g`, is the cluster, any
 /// grid position inside it included. A run found at the closest gap is used
 /// as before.
+///
+/// Review of lane qf-survey after rig day 12: the run's limit is twice the
+/// gap plus [`ROUNDING_SLACK`]. Focus positions are whole units, so a
+/// cluster `s` apart has gaps of `floor(s)` and `ceil(s)`, and a cluster
+/// position that is also a grid pair (two shutters, so not a single) leaves
+/// a double gap of up to `2 floor(s) + 2`. At 28.5 apart (gaps 28 and 29) the
+/// double gaps of 57 broke a 41-shot cluster into runs of 7 (part 3, pass 2),
+/// at 36.6 (36 and 37) the 73s into runs of 10 (pass 3).
 fn dense_run(singles: &[Shot]) -> &[Shot] {
     let Some(min_gap) = singles.windows(2).map(|w| w[1].focus - w[0].focus).min() else {
         return singles;
@@ -537,9 +548,46 @@ fn dense_run(singles: &[Shot]) -> &[Shot] {
         }
         best
     };
-    let first = run_within(2 * min_gap);
+    // Check of the rig-day-12 fix: a run found is grown outward while the
+    // next gap is at most twice the run's own median gap plus the slack. A
+    // run is found at the gap that first passes, which can be a piece of a
+    // gap split by a grid frame inside the cluster (`d` and `s - d`); its
+    // limit then falls short of the double gaps that grid pairs on cluster
+    // positions leave elsewhere, and the cluster came back in pieces (5 % of
+    // the surveys the planner makes, every width; property test
+    // `the_cluster_finder_takes_every_planned_cluster_whole`). The median is
+    // the cluster's own spacing (whole units, `floor(s)` or `ceil(s)`), so
+    // its double gaps (at most `2 ceil(s)`) are inside the grown limit; the
+    // grid's long frames outside lie eight or more spacings apart.
+    // Repeated until it stops growing: a first run of five can be mostly the
+    // pieces of split gaps, whose median is half the spacing.
+    let grow = |(mut a, mut b): (usize, usize)| {
+        loop {
+            if b - a < 2 {
+                return (a, b);
+            }
+            let mut inner: Vec<u64> = singles[a..b]
+                .windows(2)
+                .map(|w| w[1].focus - w[0].focus)
+                .collect();
+            inner.sort_unstable();
+            let limit = 2 * inner[(inner.len() - 1) / 2] + ROUNDING_SLACK;
+            let (a0, b0) = (a, b);
+            while a > 0 && singles[a].focus - singles[a - 1].focus <= limit {
+                a -= 1;
+            }
+            while b < singles.len() && singles[b].focus - singles[b - 1].focus <= limit {
+                b += 1;
+            }
+            if (a, b) == (a0, b0) {
+                return (a, b);
+            }
+        }
+    };
+    let first = run_within(2 * min_gap + ROUNDING_SLACK);
     if first.1 - first.0 >= MIN_DENSE {
-        return &singles[first.0..first.1];
+        let (a, b) = grow(first);
+        return &singles[a..b];
     }
     let mut gaps: Vec<u64> = singles
         .windows(2)
@@ -548,7 +596,7 @@ fn dense_run(singles: &[Shot]) -> &[Shot] {
     gaps.sort_unstable();
     gaps.dedup();
     for g in gaps.into_iter().filter(|&g| g > min_gap) {
-        let (a, b) = run_within(2 * g);
+        let (a, b) = run_within(2 * g + ROUNDING_SLACK);
         if b - a < MIN_DENSE {
             continue;
         }
@@ -558,6 +606,7 @@ fn dense_run(singles: &[Shot]) -> &[Shot] {
             .collect();
         inner.sort_unstable();
         if 2 * inner[(inner.len() - 1) / 2] <= 3 * g {
+            let (a, b) = grow((a, b));
             return &singles[a..b];
         }
     }

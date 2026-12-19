@@ -1595,7 +1595,17 @@ impl CaptureWorkspace {
                     match (ended, result) {
                         (Some(why), _) => C::Failed(why),
                         (None, Err(e)) => C::Failed(format!("{e:#}")),
-                        (None, Ok(v)) => {
+                        (None, Ok(mut v)) => {
+                            // Review of lane qf-survey, rig day 12: a pass's
+                            // survey whose width came from a fall-back on a
+                            // sparse grid is held at the width it was planned
+                            // for (never coarser) and not remembered.
+                            if let Some(plan) = self.pass.facts.survey_plan.as_ref().filter(|_| {
+                                matches!(self.pass.stage, measure::Stage::Survey { .. })
+                            }) {
+                                let planned = (plan.source != "default").then_some(plan.w0);
+                                measure::hold_sparse_fallback(&mut v, planned);
+                            }
                             // `strehl survey` (plan X1): its step reads as
                             // `focus-step`'s, the whole survey kept beside it.
                             let v = if v["step"].is_object() && v["census"].is_object() {
@@ -2502,7 +2512,9 @@ impl CaptureWorkspace {
                             .map_or(0, |d| d.as_secs());
                         memory.record(
                             f64::from(b),
-                            survey["step"]["width"].as_f64(),
+                            // Review of lane qf-survey, rig day 12: a held
+                            // width is not remembered.
+                            measure::width_to_remember(survey),
                             self.pass.offset_measured,
                             unix,
                         );

@@ -437,6 +437,62 @@ fn a_grid_position_inside_the_cluster_does_not_hide_it() {
     );
 }
 
+/// Review of lane qf-survey after rig day 12 part 3: the surveys as their
+/// journals recorded them (focus target and shutter per frame, read by
+/// `journal_shots.py`). The lens-memory passes planned 41 cluster positions
+/// 28.5 and 36.6 apart; whole-unit gaps of 28 and 29 (36 and 37) with grid
+/// pairs on cluster positions left double gaps of 57 (73) that broke the run
+/// into 7 (10) shots, and the reader fell back to a sparse grid (146.3,
+/// 167.0). The noon pass at 29.0 apart found its 36 (a grid frame two gaps
+/// below now joins: 37), and the sweep-seeded pass its 61, as before.
+#[test]
+fn the_rig_day12_clusters_are_found_whole() {
+    let day12 = |name: &str| {
+        let text = match name {
+            "ap-pass1" => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-ap-pass1-grid.json"
+            ),
+            "ap-pass2" => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-ap-pass2-grid.json"
+            ),
+            "ap-pass3" => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-ap-pass3-grid.json"
+            ),
+            _ => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-pass3-grid.json"
+            ),
+        };
+        let plan = classify(&recorded(text)).unwrap();
+        assert!(plan.dense_is_cluster, "{name}");
+        let f: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+        let mut gaps: Vec<u64> = f.windows(2).map(|w| w[1] - w[0]).collect();
+        gaps.sort_unstable();
+        (f.len(), f[0], f[f.len() - 1], gaps[gaps.len() / 2])
+    };
+    // Pass 2 (lens memory 114.1): 41 planned at 28.5, 5 of them grid pairs.
+    assert_eq!(day12("ap-pass2"), (37, 55_996, 57_195, 29));
+    // Pass 3 (lens memory 146.3): 41 planned at 36.6.
+    assert_eq!(day12("ap-pass3"), (39, 55_797, 57_334, 37));
+    // Noon, lens memory 116.1, 41 at 29.0: the same cluster, one grid frame
+    // 59 below it joined.
+    assert_eq!(day12("pass3"), (37, 55_973, 57_192, 29));
+    // Pass 1, seeded from the sweep: 55 at 26.4, as before.
+    assert_eq!(day12("ap-pass1"), (61, 55_917, 57_341, 26));
+    // The bound: 41 positions 28.9 apart have gaps of 28 and 29, and a pair
+    // at 30,029 leaves a double gap of 58, two over twice the smallest.
+    let mut all = Vec::new();
+    for k in 0..41u64 {
+        let f = (30_000.0 + 28.9 * k as f64).round() as u64;
+        all.push(shot(f, LONG, all.len()));
+        if k == 1 {
+            all.push(shot(f, SHORT, all.len()));
+        }
+    }
+    let plan = classify(&all).unwrap();
+    assert!(plan.dense_is_cluster);
+    assert_eq!(plan.dense.len(), 40, "{}", plan.dense.len());
+}
+
 /// Control for the change above: a cluster with no grid position inside
 /// is found as before, and a run at the closest gap is kept even when a
 /// larger gap would find a longer one.
@@ -571,6 +627,65 @@ fn the_fall_back_says_where_its_width_came_from() {
     // Absent when the cluster's reading stands (the JSON as before).
     let v = serde_json::to_value(read(Some(126.0), false)).unwrap();
     assert!(v.get("fallback").is_none());
+}
+
+/// Check of the rig-day-12 fix: a survey as the planner makes it for a
+/// sweep seed of 56.6 (55 positions 12.58 apart, the grid 56.6 apart): grid
+/// long frames split cluster gaps into 6 and 7, and grid pairs on cluster
+/// positions leave double gaps of 25. With `2 g + 2` alone the reader kept
+/// 4 of the cluster's 51 single long frames (47 missing: the first run
+/// passed at a split gap); grown by its own median it takes them all, and nothing
+/// beyond one double gap of the cluster.
+#[test]
+fn a_cluster_split_by_grid_frames_is_found_whole() {
+    let round = |x: f64| (x + 0.5).floor() as u64;
+    let (w, s, count) = (56.6f64, 56.6 / 4.5, 55usize);
+    let (r0, r1) = (40_000.0f64, 41_350.0f64);
+    let busiest = 40_270.0;
+    let (lo, hi) = (r0 - 3.0 * w, r1 + 2.0 * w);
+    let n = ((hi - lo) / w).ceil() as usize + 1;
+    let mut taken: Vec<(u64, u64)> = Vec::new();
+    for i in 0..n {
+        let p = round(lo + w * i as f64);
+        taken.push((p, LONG));
+        if i % 2 == 0 || i + 1 == n {
+            taken.push((p, SHORT));
+        }
+    }
+    let start = busiest - s * (count as f64 - 1.0) / 2.0;
+    let cluster: Vec<u64> = (0..count).map(|i| round(start + s * i as f64)).collect();
+    taken.extend(cluster.iter().map(|&p| (p, LONG)));
+    taken.sort_unstable();
+    taken.dedup();
+    let all: Vec<Shot> = taken
+        .iter()
+        .enumerate()
+        .map(|(k, &(p, c))| shot(p, c, k))
+        .collect();
+    let pairs: std::collections::BTreeSet<u64> =
+        taken.iter().filter(|t| t.1 == SHORT).map(|t| t.0).collect();
+    let singles: Vec<u64> = cluster
+        .iter()
+        .copied()
+        .filter(|p| !pairs.contains(p))
+        .collect();
+    let plan = classify(&all).unwrap();
+    assert!(plan.dense_is_cluster);
+    let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    let missing: Vec<&u64> = singles.iter().filter(|p| !dense.contains(p)).collect();
+    assert!(
+        missing.is_empty(),
+        "{} of {} missing: {missing:?}",
+        missing.len(),
+        singles.len()
+    );
+    let reach = 2 * (s.ceil() as u64) + 2;
+    assert!(
+        dense
+            .iter()
+            .all(|f| cluster[0] - reach <= *f && *f <= cluster[count - 1] + reach),
+        "{dense:?}"
+    );
 }
 
 #[test]

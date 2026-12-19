@@ -213,48 +213,39 @@ receiver or host.
   lints, 13 lib tests needing private files or variables); `cargo fmt -p strehl-cli -- --check` reports nine
   untouched files. The lane's own files are clean (section 6).
 
-## 8. The rig pass: the final run sheet (the root's; not run)
+## 8. The rig pass: the run sheet for the next pass (the root's; not run)
 
-Updated after the review, its follow-up and this lane's check of it (section 10). PC payload only: a candidate
-desktop built from `impl/qf-survey` at the check's head; the Pi as installed (no host change). The weevil at the
-close-up as night 11 (lens at 62,000), f/8, four-shot; the lamp warm. About 35 minutes with one stand. Only the
-root drives the rig.
+Rewritten after rig day 12 part 3 refuted the lens-memory path, the review's fix and this lane's check of it
+(section 11). PC payload only: a candidate desktop built from `impl/qf-survey` at the check's head; the Pi as
+installed. The weevil at the close-up as on day 12 (lens at 62,000), f/8, four-shot, the lamp warm; a scratch
+lens memory with no entry in the 56,000 to 58,000 bins. Three passes, the second and third from the lens memory.
+About 45 minutes. Only the root drives the rig.
 
-**At every end of every step** (finished, failed, a give-up, a Stop, a desktop crash or close): check the host is
-idle (no survey left capturing: `capture.state.phase` not `capturing`; Stop it by hand if it is), then switch the
-lamp off and cut the camera's plug. A calibration leaves both on with no time limit (review section 5); nothing
-in this fix switches them.
+**At every end** (a pass finished, failed, given up or stopped; the desktop closed or crashed): check the host is
+idle (`capture.state.phase` not `capturing`; Stop it by hand if it is), then switch the lamp off and cut the
+camera's plug. A calibration leaves both on with no time limit; nothing in this fix switches them.
 
-1. **Set-up.** Record the lens position, plan, exposure and `lens_travel`. On the test desktop's own scratch lens
-   memory (a copy, never the owner's file), no entry in the 60,000 bin.
-2. **First pass (seeded from the sweep).** `calibrate` from 62,000. When the stage turns `survey`, read from the
-   snapshot: `pass.sweep_curve_width.width` (the live point the seed rests on; simulated 882), `pass.survey_plan`
-   (`source` "sweep", `w0`, `cluster` 55 at `w0 / 4.5`, `raws`, `seconds`, `deadline_s`), and plan-view
-   `calibration.doing` ("Survey: k of N RAWs, about M min left").
-   - Expected: curve 700 to 1,100; `w0` 84 to 189; RAWs 130 to 175 (159 at a seed of 126 on night 11's range); the survey's journal
-     ends `finished` "complete" before `deadline_s`; "Calibrated"; Sharp depth **114 to 128** with the source
-     "dense cluster: ... positions spaced ~28 units" and no `step.fallback`; step 16 to 18; In focus within two
-     widths of day 10's 56,169 to 62,109.
-   - Refutes the fix: no finish before `deadline_s`; a `stop` in the journal; a `fallback` in the step; a width
-     under 110 or over 135; `source` "default" (the sweep gave no width at the close-up).
-   - **Keep the survey's folder** (`pass` keeps it until Start, New capture or the next calibration: copy it to
-     scratch read-only before step 3). It is the only real banded cluster to replay offline against every long
-     position.
-3. **From the first survey's journal** (`events.jsonl`): the RAW count against `raws`; first-to-last frame
-   seconds against `seconds` (the host's timing read 8 to 9 % under the rig so far); the `focus_intent` targets
-   (grid about `w0` apart, cluster about `w0 / 4.5`).
-4. **Second pass (lens memory).** `calibrate` again. Expected: `survey_plan.source` "lens memory", `w0` the
-   first reading, cluster 41 at `w / 4`, RAWs 115 to 160 (120 at 126 on day 10's range, 145 on night 11's), Sharp depth **114 to
-   128** from "dense cluster" at about 30 units, no `fallback`, within 4 % of the first pass. Refutes it: a
-   `fallback`, a width outside 110 to 135, or more than 6 % between the passes.
-5. **Read once in any routine calibration at the owner's ordinary magnification**: the sweep curve width (the
-   seed's first point is the 570 threshold itself).
-6. **Restore**: plan, exposure and lens as found; the test desktop closed; holds released and read back; lamp
-   off; camera plug cut; the kept survey folder moved to scratch, out of `D:`.
+Read in each pass: `pass.sweep_curve_width` (pass 1), `pass.survey_plan` (`source`, `w0`, `cluster`, `raws`,
+`seconds`, `deadline_s`), the readout's Sharp depth row and its source words, `step.fallback` and `step.held`
+(absent when all is well), the aperture row, the control (f/8 even against odd), the camera's aperture after the
+pass. Copy each survey's folder to scratch read-only before the next pass starts (the pass deletes it at the next
+calibration).
 
-Why the expected widths are 114 to 128 and not the review's 118 to 132 (section 10, point 1): every long
-position 45 apart reads about 4 to 6 % over the true width on curves like night 11's, so the true close-up width
-is about 119 to 121, and a cluster sampled four or more a width over ten widths reads within about 2 % of it.
+| Pass | Confirms | Refutes |
+| --- | --- | --- |
+| 1, sweep seed (from 62,000) | `source` "sweep", curve 750 to 1,000, `w0` 100 to 140; cluster 55; the source words "dense cluster: 55 to 63 positions spaced about 26"; Sharp depth 106 to 124 (day 12: 114.1); step 15 to 17; no `fallback`, no `held`; the journal `complete` before `deadline_s` | a `fallback` or `held`; a dense set under 45; a width outside 100 to 130 |
+| 2, lens memory | `source` "lens memory", `w0` equal to pass 1's reading; cluster 41 at about `w0 / 4`; "dense cluster: 35 or more positions"; Sharp depth within 5 % of pass 1 (the replay of day 12's pass 2 read 118.0 against 114.1); no `fallback`, no `held` | "the dense cluster gave no width"; a dense set under 30; a width more than 7 % from pass 1; any `held` line (the rule caught a fall-back: the camera's plan is safe, but the cluster fix is refuted) |
+| 3, lens memory | `w0` equal to pass 2's reading; as pass 2; Sharp depth within 5 % of pass 2 | a width over pass 1's by more than 6 % (a ratchet); the faults of pass 2 |
+
+The aperture in every pass: f/8 kept and left on the camera; f/5.6 `fine` 0.70 to 0.86 and f/11 0.74 to 0.90 of
+f/8; the control (f/8 even against odd) passes, 0.95 to 1.05, in all three (on day 12 it failed only on the
+ratcheted pass 3). Refutes: another aperture chosen or left; a failed control on a pass whose survey read no
+fall-back.
+
+Then: the three survey folders kept and replayed offline (`day12_runs.py` for the cluster found; the reader for
+the width from the cluster against every long position). Restore: plan, exposure (ISO 100, 1 s, f/8, four-shot)
+and lens as found, read back before power-off; the test desktop closed; lamp off; camera plug cut, 0 W read;
+the kept folders off `D:`.
 
 ## 9. What a reviewer should attack
 
@@ -385,3 +376,87 @@ Roles swapped: this lane checked the reviewer's delta. Brought up with `git merg
 - The target: the clusters read the true width, about 4 % under the every-long readings of recent surveys (point
   1). Accept, or not.
 - The camera and lamp stay on after any calibration with nobody there: still the owner's call.
+
+## 11. Check of the rig-day-12 fix (`e65882bbe`, the review's `2 g + 2` and ratchet rule)
+
+Brought up with `git merge --ff-only impl/qf-review-survey` (exit 0). The `target` folder and this lane's scratch
+had been cleared by housekeeping: rebuilt (each run showed "Compiling" for the crates); no quiet flag.
+
+### Verdicts
+
+1. **The cause: reproduced; rounding is the trigger here, not the whole story.** From the kept journals (read
+   only; `qf-survey/day12_runs.py`, `day12-runs.txt`), the finder ported: ap-pass2 takes 7 (gaps 28 and 29,
+   double gaps 57 over the old limit 56), after `2 g + 2` 37; ap-pass3 10 (double gaps 73 over 72, a grid frame
+   1 unit from a cluster frame making the smallest gap 1), after 39; ap-pass1 61, pass1 62, pass2 61 either
+   way; the noon pass3 36, after 37 (MEASURED). Not the whole story: the run is found at the first gap that
+   passes, and a grid long frame between two cluster positions splits a gap into `d` and `s - d`. At such a
+   smaller gap the limit falls short of the double gaps elsewhere, whatever the rounding.
+2. **`2 g + 2`: refuted as complete; fixed here.** The property test
+   `the_cluster_finder_takes_every_planned_cluster_whole` plans every survey the planner can make (widths 30 to
+   400 every 0.7, both cluster geometries, the grid at 1, 1.25, 1.5 and 2 times `w0`, two ranges, three
+   busiest places, four fractional offsets; positions rounded and clamped as sent; 66,304 cases) and reads each
+   through `classify`. On the review's code **3,140 cases (4.7 %) lost part of the cluster**, every width and
+   both geometries, some keeping 5 of 54 single frames. The fix (`survey-cmd.rs` `dense_run`): a run found is
+   grown outward while the next gap is at most twice the run's own median gap plus 2, repeated until it stops
+   growing (a first run can be mostly split pieces). Result: **0 of 66,304**; nothing beyond one double gap of
+   the cluster's ends; outside the cluster the grid's long frames lie eight or more spacings apart, so no second
+   run joins (ARGUED, and none found). The day-12 replays are unchanged (37, 39, 61, 62, 61, 37). Reader test
+   `a_cluster_split_by_grid_frames_is_found_whole`: without the growth 47 of 51 single frames are missing.
+3. **The ratchet rule: sound; wiring now tested end to end; the first calibration is the gap.**
+   - The 2.5 threshold is taken on the fall-back's own (high) reading over the planned grid, so it errs by the
+     over-read: a grid of about 2.4 true frames a width can pass, over-reading about 5 to 7 % (night 11's
+     curve; `density.txt`). Such a width is remembered and the next pass's 41-frame cluster, planned 5 to 7 %
+     wide, reads near the truth: no runaway (ARGUED).
+   - `a_held_width_reaches_the_plan_and_never_the_lens_memory` drives the engine's result through the
+     workspace and the pass: with 114.1 remembered and 146.3 read from 1.28 frames a width, the plan's width
+     is 114.1, the readout says "114 units, held: the survey read 146 from too few frames; not remembered", and
+     the lens memory still seeds the next pass with 114.1. The review's tests did not cover the wiring (Y1, Y2
+     below survived them).
+   - The first calibration with no memory and no sweep seed (the default 45): the held reading is used as it
+     is, not remembered. At the close-up that is a fall-back from a grid thinned to 67.5 (2.06 frames a width),
+     reading about 139 against about 120: one capture's step about 15 % coarse (19 against 17, still width /
+     6.3). The readout says "139 units, from too few frames; not remembered". Reachable only when the sweep
+     gives no curve width (8 tiles needed; the close-up gave 218 to 249) or a seed under 45. Not changed: capping
+     it by the cluster's own (low) reading would make a finer, longer stack; for the architect.
+4. **The replays: explained; the fall-back is harmless where it can now be reached.** The port's median index is
+   Python's `round`, half to even; the engine's `percentile_sorted` rounds half away from zero. With an even
+   tile count the two take neighbouring widths, the port's the lower: 117.8 against 118.03 (ARGUED from the
+   code; the dump is gone; the sign agrees). Every long position on these plans reads 146 to 167 (1.0 to 1.3
+   frames a width). After the cluster fix the fall-back is not reached on any plan the property test makes; where
+   a cluster still gives nothing (a stale memory under about 0.6 of the truth), the ratchet caps the step at the
+   planned width and keeps the memory. The default path above is the one place it is not capped.
+5. **Breaks of my own** (`qf-survey/mutate_day12.py`, `mutate-day12.txt`; each file written back byte for byte):
+   Y1 the lens memory written with the held width, Y2 the hold never capped by the planned width: both
+   **survived** the review's tests and fail `a_held_width_reaches_the_plan_and_never_the_lens_memory` (exit
+   101). Y3 the run not grown (the review's fix alone), Y4 grown once: both fail the property test (exit 101);
+   Y3 also fails the reader's own new test.
+
+### What this check changed
+
+- `crates/strehl-cli/src/survey-cmd.rs`: `dense_run` grows a found run by its own median gap until stable.
+- `crates/strehl-cli/src/survey-cmd-tests.rs`: `a_cluster_split_by_grid_frames_is_found_whole`.
+- `crates/strehl-ui/src/capture-survey-fit-tests.rs`: the property test; the ratchet's end-to-end test.
+- `crates/strehl-ui/src/capture-tools.rs`: `EngineJob::finished` (test only).
+- `qf-survey/day12_runs.py`, `finder_case.py`, `mutate_day12.py` and their outputs; section 8 rewritten.
+
+### Commands and exit codes
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `git merge --ff-only impl/qf-review-survey` | 0 | to `e65882bbe` |
+| `python -I day12_runs.py <six kept runs>` | 0 | verdict 1 |
+| `cargo test --locked -p strehl-ui -- survey_fit_tests::the_cluster_finder --nocapture` on the review's code | 101 | 3,140 of 66,304 |
+| the same with the growth (once; until stable) | 101; 0 | 16 of 66,304; 0 |
+| `cargo test --locked -p strehl-ui -- survey_fit_tests::a_held_width --nocapture` | 0 | both paths |
+| `python -I mutate_day12.py` | 0 | Y1 to Y4 each fail a test (exit 101) |
+| `cargo test --locked -p strehl-cli --lib -- survey_cmd` (without the growth; with it) | 101; 0 | 47 of 51 missing; 27 passed |
+| `cargo test --locked -p strehl-cli --lib -- aperture_check` | 0 | 18 passed |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | 0 | clean |
+| `cargo fmt -p strehl-ui -- --check`; `rustfmt --edition 2024 --check` on `survey-cmd.rs` and its tests | 0; 0 | clean |
+| `cargo test --locked -p strehl-ui` | 0 | 2040 passed, 65 ignored |
+
+### For the architect
+
+- Ready for the rig pass with section 8.
+- The first calibration with no memory and no sweep seed uses a sparse fall-back's reading uncapped (one
+  capture, about 15 % coarse at the close-up; rare). Cap it by the cluster's own reading (finer, longer), or not.
