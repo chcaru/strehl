@@ -10254,6 +10254,12 @@ fn run_pyramid_prepared(
     run_pyramid_prepared_with_sensor(opts, prepared, source, None)
 }
 
+/// Whether the lateral-colour preview pass is running ([`ca_refine`]): lane
+/// qf-pinned's `STREHL_HIGHLIGHT_PINNED_HUE` blends as off there.
+pub(crate) fn ca_preview_active() -> bool {
+    ca_refine::preview_active()
+}
+
 /// Per-capture lateral-CA refinement (`--refine-ca` / `STREHL_REFINE_CA`,
 /// default ON).
 ///

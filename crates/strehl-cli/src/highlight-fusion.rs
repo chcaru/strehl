@@ -3035,8 +3035,13 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
     let Some(r) = companion_of(&i.frame.path) else {
         return Ok(None);
     };
-    // A value the switch does not know fails the render, not the frame.
-    let pinned = pinned_hue()?;
+    // A value the switch does not know fails the render, not the frame. The
+    // lateral-colour preview blends as off, so the refinement it measures,
+    // and the reference tiles it predicts, are the off render's.
+    let pinned = match pinned_hue()? {
+        PinnedHue::Lift if crate::merge_cmd::ca_preview_active() => PinnedHue::Off,
+        chosen => chosen,
+    };
     // The fold has come this far in its pass: companions only earlier frames
     // used need not stay decoded ([`evict`]).
     if i.bands.is_none()
