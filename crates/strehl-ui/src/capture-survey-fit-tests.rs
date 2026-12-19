@@ -1079,6 +1079,210 @@ fn a_sparse_fall_back_never_coarsens_the_step_nor_is_remembered() {
     }
 }
 
+/// Check of the rig-day-12 fix: the cluster finder over every survey the
+/// planner can produce. Widths 30 to 400 every 0.7 units; the known-width
+/// cluster (41 at `w / 4`) and the sweep seed's (55 at `w0 / 4.5`); the grid
+/// at 1, 1.25, 1.5 and 2 times `w0`; a 1,350- and a 6,000-unit range with the
+/// busiest at three places and four fractional offsets; positions rounded and
+/// clamped as the planner sends them. The reader must take every cluster
+/// position that is a single long frame, and nothing but cluster positions and
+/// grid frames inside the cluster or within one double gap of its ends.
+#[test]
+fn the_cluster_finder_takes_every_planned_cluster_whole() {
+    let mut cases = 0usize;
+    let mut failures: Vec<String> = Vec::new();
+    let mut w = 30.0f64;
+    while w <= 400.0 {
+        for seeded in [false, true] {
+            // A seed from the sweep is always over the default 45.
+            if seeded && w <= measure::DEFAULT_DEPTH {
+                continue;
+            }
+            let cluster = if seeded {
+                Cluster::banded(w, measure::SEED_BAND)
+            } else {
+                Cluster::spec(w)
+            };
+            for k in [1.0, 1.25, 1.5, 2.0] {
+                for (span, frac) in [
+                    (1350.0f64, 0.2f64),
+                    (1350.0, 0.5),
+                    (6000.0, 0.5),
+                    (6000.0, 0.8),
+                ] {
+                    for off in [0.0, 0.3, 0.5, 0.77] {
+                        let range = (40_000.0, 40_000.0 + span);
+                        let busiest = (range.0 + frac * span).round() + off;
+                        let (positions, codes) = measure::survey_grid_with(
+                            range,
+                            busiest,
+                            k * w,
+                            cluster,
+                            (LONG, SHORT),
+                            REACH,
+                        );
+                        cases += 1;
+                        let start = busiest - cluster.spacing * (cluster.count as f64 - 1.0) / 2.0;
+                        let planned: std::collections::BTreeSet<u64> = (0..cluster.count)
+                            .map(|i| (start + cluster.spacing * i as f64).round() as u64)
+                            .collect();
+                        let plan = classify(&as_shots(&positions, &codes)).unwrap();
+                        let mut both = std::collections::BTreeSet::new();
+                        for (p, c) in positions.iter().zip(&codes) {
+                            if *c == SHORT {
+                                both.insert(u64::from(*p));
+                            }
+                        }
+                        let singles: Vec<u64> = planned
+                            .iter()
+                            .copied()
+                            .filter(|p| !both.contains(p))
+                            .collect();
+                        let dense: std::collections::BTreeSet<u64> =
+                            plan.dense.iter().map(|s| s.focus).collect();
+                        let missing = singles.iter().filter(|p| !dense.contains(p)).count();
+                        let reach = 2.0 * cluster.spacing.ceil() + 2.0;
+                        let (lo, hi) = (
+                            *planned.first().unwrap() as f64 - reach,
+                            *planned.last().unwrap() as f64 + reach,
+                        );
+                        let extra = dense
+                            .iter()
+                            .filter(|f| {
+                                !planned.contains(f) && !((lo..=hi).contains(&(**f as f64)))
+                            })
+                            .count();
+                        if !plan.dense_is_cluster || missing > 0 || extra > 0 {
+                            failures.push(format!(
+                                "w {w:.1} {} grid x{k} span {span} at {frac} +{off}: cluster {} x {:.2}, singles {}, dense {}, missing {missing}, beyond {extra}",
+                                if seeded { "seeded" } else { "known" },
+                                cluster.count,
+                                cluster.spacing,
+                                singles.len(),
+                                dense.len()
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        w += 0.7;
+    }
+    let mut tally: std::collections::BTreeMap<String, usize> = Default::default();
+    for f in &failures {
+        let w: f64 = f[2..].split(' ').next().unwrap().parse().unwrap();
+        let bucket = [30.0, 60.0, 120.0, 250.0, 401.0]
+            .windows(2)
+            .find(|b| w >= b[0] && w < b[1])
+            .map_or("?".to_string(), |b| format!("{}-{}", b[0], b[1]));
+        let kind = if f.contains("seeded") {
+            "seeded"
+        } else {
+            "known"
+        };
+        let grid = f.split(" grid ").nth(1).unwrap().split(' ').next().unwrap();
+        let beyond = !f.ends_with("beyond 0");
+        *tally
+            .entry(format!(
+                "{kind} {grid} w {bucket}{}",
+                if beyond { " BEYOND" } else { "" }
+            ))
+            .or_default() += 1;
+    }
+    println!(
+        "QF_PROPERTY cases {cases}, failures {}; by kind, grid and width: {tally:?}",
+        failures.len()
+    );
+    for f in failures.iter().step_by((failures.len() / 25).max(1)) {
+        println!("QF_FAIL {f}");
+    }
+    assert!(failures.is_empty(), "{} of {cases} cases", failures.len());
+}
+
+/// Check of the rig-day-12 fix, end to end: a pass's survey whose width came
+/// from a fall-back on a sparse grid, read through the workspace as the
+/// engine's result arrives and as the pass takes it. With a remembered width
+/// (rig day 12, pass 2: memory 114.1, read 146.3 from 1.28 frames a width),
+/// the step uses 114.1, the readout says it was held, and the lens memory
+/// still seeds the next pass with 114.1. With nothing remembered and no seed
+/// (the default 45), the reading is used as it is and nothing is remembered.
+#[test]
+fn a_held_width_reaches_the_plan_and_never_the_lens_memory() {
+    for remembered in [Some(114.1), None] {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut ws, _inbox, _run) = surveying(dir.path());
+        let memory = dir.path().join("capture-lens-memory.json");
+        if let Some(w) = remembered {
+            let mut m = measure::LensMemory::default();
+            m.record(60_990.0, Some(w), None, 1_797_590_000);
+            m.save(&memory).unwrap();
+        }
+        // The default's grid is thinned to 67.5 at the close-up (2.06 frames a
+        // width read); a remembered 114.1 plans its grid at 114.1 (1.28).
+        let (read, planned_w0, grid, source) = match remembered {
+            Some(w) => (146.3, w, w, "lens memory"),
+            None => (138.8, 45.0, 67.5, "default"),
+        };
+        if let Some(p) = ws.pass.facts.survey_plan.as_mut() {
+            p.w0 = planned_w0;
+            p.source = source;
+        }
+        ws.pass.facts.busiest = Some(60_990);
+        let survey = json!({"step": {"width": read, "suggested_step": 20,
+                "source": "every long position (the dense cluster gave no width)",
+                "fallback": {"reason": "every long position (the dense cluster gave no width)",
+                    "grid_frames_per_width": read / grid}},
+            "census": {"top": 1.0}, "summary": "Detail stays sharp over about 146 focus units."});
+        let job = super::super::tools::EngineJob::finished(Ok(survey));
+        ws.restore_four_after_calibration = false;
+        ws.calibration = Calibration::Measuring {
+            restore_four: false,
+            run: dir.path().join("not-a-run"),
+            job,
+            round: 1,
+            spacing: 12,
+            deadline: Instant::now() + std::time::Duration::from_secs(300),
+            ended: None,
+        };
+        let mut ready = capturing(0);
+        ready["phase"] = json!("ready");
+        ready["busy"] = json!(false);
+        ready["editable"] = json!(true);
+        ws.connection
+            .as_ref()
+            .unwrap()
+            .replace(snapshot(ready, true));
+        ws.poll_tools();
+        let Calibration::Done(v) = &ws.calibration else {
+            panic!("{}", ws.calibration.stage())
+        };
+        let want = remembered.unwrap_or(read);
+        assert_eq!(v["survey"]["step"]["width"], json!(want), "{remembered:?}");
+        assert_eq!(v["survey"]["step"]["held"]["read"], json!(read));
+        assert_eq!(v["width"], json!(want));
+        // The pass takes it: the lens memory is not written with it.
+        let s = ws.connection.as_ref().unwrap().snapshot();
+        ws.poll_pass(&s, Instant::now());
+        assert!(ws.pass.facts.survey.is_some(), "{}", ws.pass.stage_name());
+        let seed = measure::LensMemory::load(&memory).seed(60_990.0).0;
+        assert_eq!(seed, remembered, "the next pass's seed");
+        let row = ws
+            .pass
+            .rows()
+            .into_iter()
+            .find(|r| r[0] == "Sharp depth")
+            .unwrap();
+        println!("QF_HELD {remembered:?}: {row:?}");
+        match remembered {
+            Some(_) => assert_eq!(
+                row[1],
+                "114 units, held: the survey read 146 from too few frames; not remembered"
+            ),
+            None => assert_eq!(row[1], "139 units, from too few frames; not remembered"),
+        }
+    }
+}
+
 /// A live view simulated from a run's long RAWs (the grounding's
 /// `sim-live.py`, ported): each RAW's 2 x 2 quads averaged, reduced to the
 /// camera's 1024 x 680 preview by box means, toned as a preview (0.4 of the

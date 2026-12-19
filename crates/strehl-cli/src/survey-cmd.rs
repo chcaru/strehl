@@ -548,9 +548,46 @@ fn dense_run(singles: &[Shot]) -> &[Shot] {
         }
         best
     };
+    // Check of the rig-day-12 fix: a run found is grown outward while the
+    // next gap is at most twice the run's own median gap plus the slack. A
+    // run is found at the gap that first passes, which can be a piece of a
+    // gap split by a grid frame inside the cluster (`d` and `s - d`); its
+    // limit then falls short of the double gaps that grid pairs on cluster
+    // positions leave elsewhere, and the cluster came back in pieces (5 % of
+    // the surveys the planner makes, every width; property test
+    // `the_cluster_finder_takes_every_planned_cluster_whole`). The median is
+    // the cluster's own spacing (whole units, `floor(s)` or `ceil(s)`), so
+    // its double gaps (at most `2 ceil(s)`) are inside the grown limit; the
+    // grid's long frames outside lie eight or more spacings apart.
+    // Repeated until it stops growing: a first run of five can be mostly the
+    // pieces of split gaps, whose median is half the spacing.
+    let grow = |(mut a, mut b): (usize, usize)| {
+        loop {
+            if b - a < 2 {
+                return (a, b);
+            }
+            let mut inner: Vec<u64> = singles[a..b]
+                .windows(2)
+                .map(|w| w[1].focus - w[0].focus)
+                .collect();
+            inner.sort_unstable();
+            let limit = 2 * inner[(inner.len() - 1) / 2] + ROUNDING_SLACK;
+            let (a0, b0) = (a, b);
+            while a > 0 && singles[a].focus - singles[a - 1].focus <= limit {
+                a -= 1;
+            }
+            while b < singles.len() && singles[b].focus - singles[b - 1].focus <= limit {
+                b += 1;
+            }
+            if (a, b) == (a0, b0) {
+                return (a, b);
+            }
+        }
+    };
     let first = run_within(2 * min_gap + ROUNDING_SLACK);
     if first.1 - first.0 >= MIN_DENSE {
-        return &singles[first.0..first.1];
+        let (a, b) = grow(first);
+        return &singles[a..b];
     }
     let mut gaps: Vec<u64> = singles
         .windows(2)
@@ -569,6 +606,7 @@ fn dense_run(singles: &[Shot]) -> &[Shot] {
             .collect();
         inner.sort_unstable();
         if 2 * inner[(inner.len() - 1) / 2] <= 3 * g {
+            let (a, b) = grow((a, b));
             return &singles[a..b];
         }
     }

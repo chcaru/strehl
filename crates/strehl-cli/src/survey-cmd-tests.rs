@@ -629,6 +629,65 @@ fn the_fall_back_says_where_its_width_came_from() {
     assert!(v.get("fallback").is_none());
 }
 
+/// Check of the rig-day-12 fix: a survey as the planner makes it for a
+/// sweep seed of 56.6 (55 positions 12.58 apart, the grid 56.6 apart): grid
+/// long frames split cluster gaps into 6 and 7, and grid pairs on cluster
+/// positions leave double gaps of 25. With `2 g + 2` alone the reader kept
+/// 4 of the cluster's 51 single long frames (47 missing: the first run
+/// passed at a split gap); grown by its own median it takes them all, and nothing
+/// beyond one double gap of the cluster.
+#[test]
+fn a_cluster_split_by_grid_frames_is_found_whole() {
+    let round = |x: f64| (x + 0.5).floor() as u64;
+    let (w, s, count) = (56.6f64, 56.6 / 4.5, 55usize);
+    let (r0, r1) = (40_000.0f64, 41_350.0f64);
+    let busiest = 40_270.0;
+    let (lo, hi) = (r0 - 3.0 * w, r1 + 2.0 * w);
+    let n = ((hi - lo) / w).ceil() as usize + 1;
+    let mut taken: Vec<(u64, u64)> = Vec::new();
+    for i in 0..n {
+        let p = round(lo + w * i as f64);
+        taken.push((p, LONG));
+        if i % 2 == 0 || i + 1 == n {
+            taken.push((p, SHORT));
+        }
+    }
+    let start = busiest - s * (count as f64 - 1.0) / 2.0;
+    let cluster: Vec<u64> = (0..count).map(|i| round(start + s * i as f64)).collect();
+    taken.extend(cluster.iter().map(|&p| (p, LONG)));
+    taken.sort_unstable();
+    taken.dedup();
+    let all: Vec<Shot> = taken
+        .iter()
+        .enumerate()
+        .map(|(k, &(p, c))| shot(p, c, k))
+        .collect();
+    let pairs: std::collections::BTreeSet<u64> =
+        taken.iter().filter(|t| t.1 == SHORT).map(|t| t.0).collect();
+    let singles: Vec<u64> = cluster
+        .iter()
+        .copied()
+        .filter(|p| !pairs.contains(p))
+        .collect();
+    let plan = classify(&all).unwrap();
+    assert!(plan.dense_is_cluster);
+    let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    let missing: Vec<&u64> = singles.iter().filter(|p| !dense.contains(p)).collect();
+    assert!(
+        missing.is_empty(),
+        "{} of {} missing: {missing:?}",
+        missing.len(),
+        singles.len()
+    );
+    let reach = 2 * (s.ceil() as u64) + 2;
+    assert!(
+        dense
+            .iter()
+            .all(|f| cluster[0] - reach <= *f && *f <= cluster[count - 1] + reach),
+        "{dense:?}"
+    );
+}
+
 #[test]
 fn spread_keeps_the_ends() {
     let shots: Vec<Shot> = (0..30)
