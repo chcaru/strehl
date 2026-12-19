@@ -1,0 +1,18 @@
+px differing by >=4 codes: 2186194 (3.63 %), >=12: 596371; mean signed green -0.138
+  A green 64..400: 12047865 px, mean signed green -0.242, share >=4 0.094
+  A green 400..600: 2463540 px, mean signed green -1.592, share >=4 0.190
+  A green 600..1024: 160272 px, mean signed green +4.090, share >=4 0.424
+tiles with |mean green shift| > 2 codes: 37 of 888
+most changed tiles: (5632,5120)0.98/-19.1 (5632,4864)0.92/-12.6 (5632,4608)0.88/-8.1 (5376,4352)0.83/-7.8 (6144,2816)0.73/-8.5 (4352,4864)0.73/-9.0 (4864,5120)0.70/-7.1 (5888,4864)0.70/-13.3 (5888,4608)0.64/-6.3 (4864,4864)0.63/-10.5
+px differing by >=4 codes: 4854190 (8.06 %), >=12: 811918; mean signed green +0.170
+  A green 64..400: 10242502 px, mean signed green +0.306, share >=4 0.301
+  A green 400..600: 959170 px, mean signed green +0.586, share >=4 0.370
+  A green 600..1024: 197728 px, mean signed green +5.063, share >=4 0.615
+tiles with |mean green shift| > 2 codes: 47 of 888
+most changed tiles: (8192,1280)0.64/-8.7 (6912,1792)0.61/+9.2 (8448,1792)0.56/-6.2 (7168,1280)0.53/-4.7 (5888,2560)0.52/+0.6 (6912,1536)0.52/-2.4 (5632,3072)0.52/-6.9 (6400,2304)0.51/-7.4 (6144,1024)0.51/-5.6 (7168,1536)0.50/-3.8
+px differing by >=4 codes: 1183686 (1.97 %), >=12: 280409; mean signed green +0.052
+  A green 64..400: 16494927 px, mean signed green +0.111, share >=4 0.048
+  A green 400..600: 1096860 px, mean signed green +1.130, share >=4 0.283
+  A green 600..1024: 228118 px, mean signed green +0.460, share >=4 0.272
+tiles with |mean green shift| > 2 codes: 0 of 888
+most changed tiles: (6400,3072)0.30/+0.0 (6400,2816)0.26/+0.5 (5120,3072)0.24/+0.7 (6400,3328)0.24/+0.5 (5888,3072)0.23/+0.7 (5632,3072)0.23/+0.9 (5632,2816)0.23/+1.1 (5888,3328)0.22/+0.8 (6144,3328)0.22/+0.7 (6144,3072)0.22/+1.0

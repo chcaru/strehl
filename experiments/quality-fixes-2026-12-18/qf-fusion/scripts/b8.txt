@@ -1,0 +1,5 @@
+# Dragonfly cluster: which fused frames make it. Fusion only for the three brightest frames there, then for the
+# twenty in-focus frames (indices 72 to 91), then for every frame but those.
+stack Dfuse3 fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_QF_FUSE_FRAMES=497-505
+stack Dfuse20 fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_QF_FUSE_FRAMES=449-577
+stack Dfuse1 fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_QF_FUSE_FRAMES=497-497

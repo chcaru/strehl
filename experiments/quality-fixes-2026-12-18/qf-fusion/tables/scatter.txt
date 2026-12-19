@@ -1,0 +1,33 @@
+control at (6464, 1600): before ['0.000']; planted 2 px blocks of red, magenta, blue, yellow in 40 % of the block: ['1.050']
+control at (6400, 1600): before []; planted 2 px blocks of red, magenta, blue, yellow in 40 % of the block: []
+work/D0/master.tiff blocks scored 903 median 0.189 p99 0.894 p99.9 1.260
+  score 1.529 lit  62 block (5776, 2752)
+  score 1.231 lit  93 block (5920, 2800)
+  score 1.063 lit  49 block (6608, 1280)
+  score 1.020 lit  55 block (5840, 2800)
+  score 0.956 lit  83 block (7952, 1552)
+  score 0.933 lit  77 block (6000, 2736)
+  score 0.915 lit  80 block (7728, 1200)
+  score 0.905 lit  58 block (7696, 1136)
+work/Dk4/master.tiff blocks scored 927 median 0.184 p99 0.799 p99.9 1.063
+  score 1.580 lit  60 block (5776, 2752)
+  score 1.021 lit  89 block (5840, 2784)
+  score 1.001 lit  66 block (5840, 2800)
+work/Dfusoff/master.tiff blocks scored 883 median 0.141 p99 0.891 p99.9 1.159
+  score 1.341 lit  65 block (8752, 1936)
+  score 1.134 lit  84 block (7728, 1200)
+  score 1.117 lit  87 block (8432, 1504)
+work/D0/master.tiff box (6400,1570 160x160): max 0.671 at (6432, 1600) lit 73; blocks 23
+work/Dk4/master.tiff box (6400,1570 160x160): max 0.683 at (6432, 1600) lit 73; blocks 25
+work/D0/master.tiff box (5720,2660 128x128): max 1.529 at (5776, 2752) lit 62; blocks 13
+work/Dk4/master.tiff box (5720,2660 128x128): max 1.580 at (5776, 2752) lit 60; blocks 13
+work/Dk1/master.tiff box (5720,2660 128x128): max 1.049 at (5840, 2784) lit 160; blocks 13
+work/D0/master.tiff box (5720,2660 128x128): max 1.529 at (5776, 2752) lit 62; blocks 13
+work/Dk4/master.tiff box (5720,2660 128x128): max 1.580 at (5776, 2752) lit 60; blocks 13
+work/Dk1/master.tiff box (5720,2660 128x128): max 1.049 at (5840, 2784) lit 160; blocks 13
+work/Dfusoff/master.tiff box (5720,2660 128x128): max 0.252 at (5840, 2736) lit 164; blocks 16
+work/Dexp1/master.tiff box (5720,2660 128x128): max 0.832 at (5840, 2784) lit 96; blocks 12
+# The cluster's own block (5776, 2752), score by arm (MEASURED; inline block_scores of scatter.py on each master):
+# D0 1.529 | knee 4 1.580 | knee 1 0.434 | linear knee 1/8 0.297 | fusion off 0.084 | restoration off 1.279 (fusion
+# off 0.080) | fusion only frames 449-577 0.192, only 497-505 0.285, only 497 0.247, only 0-448 0.274, only 578 up
+# 0.237, only 300-700 1.124 | selection exponent 1 at every band 0.500

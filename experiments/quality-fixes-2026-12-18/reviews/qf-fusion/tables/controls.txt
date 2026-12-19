@@ -1,0 +1,51 @@
+planted: glint px 39195 hue px 73552 ring px 23056 ground tile at (1792, 1792) p99.9 0.00032682681921869516
+--- null: A against itself
+A C:\strehl-scratch\impl\qf-review-fusion\auditctl\A.tiff
+B C:\strehl-scratch\impl\qf-review-fusion\auditctl\A2.tiff
+change: tiles 1024; over 1 % 0, over 5 % 0, over 20 % 0; top: (1984,1984)0.000 (1920,1984)0.000 (1856,1984)0.000 (1792,1984)0.000 (1728,1984)0.000 (1664,1984)0.000 (1600,1984)0.000 (1536,1984)0.000 (1472,1984)0.000 (1408,1984)0.000
+glints (components over white with peak_A > 2): 80 of 211
+  peak B/A       n 80 p1 1.000 p5 1.000 p50 1.000 p95 1.000 p99 1.000
+  integrated B/A n 80 p1 1.000 p5 1.000 p50 1.000 p95 1.000 p99 1.000
+  area>1 B/A     n 80 p1 1.000 p5 1.000 p50 1.000 p95 1.000 p99 1.000
+  lowest peak ratios at  (334,15) 1.000 [peakA 2.8] (300,19) 1.000 [peakA 7.4] (343,47) 1.000 [peakA 6.2] (256,60) 1.000 [peakA 19.0] (314,60) 1.000 [peakA 10.0]
+  highest peak ratios at (678,1052) 1.000 [peakA 3.4] (670,1016) 1.000 [peakA 4.2] (257,885) 1.000 [peakA 6.1] (238,877) 1.000 [peakA 3.5] (754,875) 1.000 [peakA 4.0]
+  peak_A 2..4: peak B/A n 43 p5 1.000 p50 1.000 p95 1.000
+  peak_A 4..8: peak B/A n 17 p5 1.000 p50 1.000 p95 1.000
+  peak_A 8..16: peak B/A n 9 p5 1.000 p50 1.000 p95 1.000
+  peak_A 16..1e+09: peak B/A n 11 p5 1.000 p50 1.000 p95 1.000
+  texture (sd of log2 Y inside, B/A) over 24 components of 50 px or more: n 24 p5 1.000 p50 1.000 p95 1.000
+hue: pixels with max channel over 0.5 in A: 73495; distance B-A (stops) p50 0.0000 p99 0.0000 p99.9 0.0000; over 0.1 0, over 0.25 0, over 0.5 0
+rims: pixels with Y_A > 4: 27146
+  ring   1-  4 px: n 23056, mean Y_A 1.9920, mean Y_B / mean Y_A 1.0000; darker by >5 % 0.0000, brighter by >5 % 0.0000
+  ring   4- 16 px: n 60796, mean Y_A 0.4797, mean Y_B / mean Y_A 1.0000; darker by >5 % 0.0000, brighter by >5 % 0.0000
+  ring  16- 64 px: n 197446, mean Y_A 0.0657, mean Y_B / mean Y_A 1.0000; darker by >5 % 0.0000, brighter by >5 % 0.0000
+  ring  64-256 px: n 922605, mean Y_A 0.0458, mean Y_B / mean Y_A 1.0000; darker by >5 % 0.0000, brighter by >5 % 0.0000
+ground: 493 tiles; mean Y_A 1.077e-04 Y_B 1.077e-04; largest |dY| 0.000e+00; largest Y_B 2.222e-03; pixels changed 0
+--- planted faults
+A C:\strehl-scratch\impl\qf-review-fusion\auditctl\A.tiff
+B C:\strehl-scratch\impl\qf-review-fusion\auditctl\B.tiff
+change: tiles 1024; over 1 % 70, over 5 % 62, over 20 % 16; top: (1984,1984)0.926 (1984,1920)0.926 (1920,1984)0.926 (1984,1856)0.925 (1920,1920)0.924 (1856,1984)0.923 (1984,1792)0.923 (1792,1984)0.923 (1920,1856)0.922 (1920,1792)0.920
+glints (components over white with peak_A > 2): 78 of 208
+  peak B/A       n 78 p1 0.814 p5 0.820 p50 0.835 p95 0.852 p99 0.919
+  integrated B/A n 78 p1 0.819 p5 0.825 p50 0.947 p95 1.028 p99 1.036
+  area>1 B/A     n 78 p1 0.789 p5 0.882 p50 1.000 p95 1.172 p99 1.297
+  lowest peak ratios at  (517,229) 0.811 [peakA 3.4] (670,1016) 0.814 [peakA 4.2] (763,808) 0.819 [peakA 2.6] (678,1052) 0.819 [peakA 3.4] (859,66) 0.820 [peakA 8.3]
+  highest peak ratios at (262,691) 0.977 [peakA 2.1] (265,172) 0.902 [peakA 2.1] (267,354) 0.870 [peakA 2.2] (301,570) 0.860 [peakA 2.2] (265,359) 0.851 [peakA 2.8]
+  peak_A 2..4: peak B/A n 41 p5 0.819 p50 0.835 p95 0.870
+  peak_A 4..8: peak B/A n 17 p5 0.824 p50 0.836 p95 0.840
+  peak_A 8..16: peak B/A n 9 p5 0.824 p50 0.836 p95 0.840
+  peak_A 16..1e+09: peak B/A n 11 p5 0.827 p50 0.832 p95 0.841
+  texture (sd of log2 Y inside, B/A) over 24 components of 50 px or more: n 24 p5 0.774 p50 0.904 p95 0.995
+hue: pixels with max channel over 0.5 in A: 73495; distance B-A (stops) p50 0.3219 p99 0.3219 p99.9 0.3219; over 0.1 73493, over 0.25 73493, over 0.5 0
+rims: pixels with Y_A > 4: 27146
+  ring   1-  4 px: n 23056, mean Y_A 1.9920, mean Y_B / mean Y_A 0.7659; darker by >5 % 0.9999, brighter by >5 % 0.0000
+  ring   4- 16 px: n 60796, mean Y_A 0.4797, mean Y_B / mean Y_A 1.0118; darker by >5 % 0.0192, brighter by >5 % 0.0939
+  ring  16- 64 px: n 197446, mean Y_A 0.0657, mean Y_B / mean Y_A 1.0017; darker by >5 % 0.0002, brighter by >5 % 0.0016
+  ring  64-256 px: n 922605, mean Y_A 0.0458, mean Y_B / mean Y_A 1.0001; darker by >5 % 0.0000, brighter by >5 % 0.0001
+ground: 493 tiles; mean Y_A 1.077e-04 Y_B 1.401e-04; largest |dY| 1.000e-03; largest Y_B 2.222e-03; pixels changed 65536
+--- wfspeckle controls (ladder c20 master)
+C:\strehl-scratch\impl\restack\green-gold-scarab\ladder\master.tiff box (5500,4760 80x230): any 566.8 green 171.2 per 10 000 px
+C:\strehl-scratch\impl\restack\green-gold-scarab\ladder\master.tiff box (5440,4760 50x230): any 4.3 green 1.7 per 10 000 px
+C:\strehl-scratch\impl\restack\green-gold-scarab\ladder\master.tiff box (200,200 400x400): any 0.0 green 0.0 per 10 000 px
+C:\strehl-scratch\impl\restack\green-gold-scarab\ladder\master.tiff box (5440,4760 50x230): before any 5 green 2; 40 planted green points (2x the local median): found any 40 green 40; after any 45 green 42
+C:\strehl-scratch\impl\restack\green-gold-scarab\ladder\master.tiff box (200,200 200x200): before any 0 green 0; 40 planted green points (2x the local median): found any 40 green 40; after any 40 green 40

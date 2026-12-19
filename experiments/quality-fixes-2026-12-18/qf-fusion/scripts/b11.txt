@@ -1,0 +1,8 @@
+# Proofs on the final build (fix3). Night 11's product as single-shot frames (STREHL_PIXEL_SHIFT unset) on
+# candidate 20, GPU fold, to find whether it carries highlight frames; then the four-shot off identities and the
+# weevil (no highlight frames) with the knee on.
+stack N1-c20-gpu c20 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_PIXEL_SHIFT=- STREHL_PIXEL_SHIFT_ASSEMBLY=-
+stack Loff3 fix3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt
+stack Doff3 fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt
+stack W0 c20 D:\StrehlCaptures\stack-1795460665629-8651 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\weevil-s4.warpmap.txt
+stack Wk4 fix3 D:\StrehlCaptures\stack-1795460665629-8651 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\weevil-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4

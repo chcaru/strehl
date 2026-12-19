@@ -1,0 +1,37 @@
+A C:\strehl-scratch\impl\restack\green-gold-scarab\ladder\master.tiff
+B C:/strehl-scratch/impl/qf-review-fusion/work/Lk4/master.tiff
+change: tiles 14652; over 1 % 684, over 5 % 255, over 20 % 33; top: (5312,4864)0.529 (5376,4800)0.449 (5312,4800)0.417 (4928,4544)0.398 (4864,4736)0.368 (4864,4608)0.343 (4928,4608)0.338 (5376,4736)0.329 (4800,4800)0.322 (4864,4480)0.321
+glints (components over white with peak_A > 2): 355 of 971
+  peak B/A       n 355 p1 0.867 p5 0.935 p50 1.000 p95 1.031 p99 1.137
+  integrated B/A n 355 p1 0.944 p5 0.983 p50 1.000 p95 1.062 p99 1.204
+  area>1 B/A     n 355 p1 0.818 p5 0.972 p50 1.000 p95 1.078 p99 1.288
+  lowest peak ratios at  (5372,5002) 0.794 [peakA 7.7] (5369,5075) 0.809 [peakA 25.6] (4858,4920) 0.836 [peakA 21.9] (5077,2941) 0.867 [peakA 25.8] (4863,4348) 0.867 [peakA 27.5]
+  highest peak ratios at (4611,2116) 1.514 [peakA 8.0] (4889,4427) 1.229 [peakA 15.3] (5393,4797) 1.217 [peakA 42.1] (4843,4895) 1.137 [peakA 10.1] (4919,4368) 1.137 [peakA 35.6]
+  peak_A 2..4: peak B/A n 198 p5 0.987 p50 1.000 p95 1.015
+  peak_A 4..8: peak B/A n 97 p5 0.953 p50 0.988 p95 1.002
+  peak_A 8..16: peak B/A n 38 p5 0.916 p50 0.963 p95 1.082
+  peak_A 16..1e+09: peak B/A n 22 p5 0.838 p50 0.962 p95 1.135
+  texture (sd of log2 Y inside, B/A) over 79 components of 50 px or more: n 79 p5 0.941 p50 0.994 p95 1.050
+hue: pixels with max channel over 0.5 in A: 125212; distance B-A (stops) p50 0.0951 p99 0.9873 p99.9 2.0785; over 0.1 61024, over 0.25 28693, over 0.5 8293
+rims: pixels with Y_A > 4: 34394
+  ring   1-  4 px: n 41945, mean Y_A 1.8150, mean Y_B / mean Y_A 1.2515; darker by >5 % 0.0381, brighter by >5 % 0.5081
+  ring   4- 16 px: n 174530, mean Y_A 0.3341, mean Y_B / mean Y_A 1.0714; darker by >5 % 0.0359, brighter by >5 % 0.1705
+  ring  16- 64 px: n 1032247, mean Y_A 0.0579, mean Y_B / mean Y_A 0.9961; darker by >5 % 0.0240, brighter by >5 % 0.0058
+  ring  64-256 px: n 5728090, mean Y_A 0.0339, mean Y_B / mean Y_A 0.9851; darker by >5 % 0.0775, brighter by >5 % 0.0023
+ground: 10586 tiles; mean Y_A 6.103e-05 Y_B 6.063e-05; largest |dY| 6.999e-04; largest Y_B 3.102e-02; pixels changed 42703160
+tiles with bright pixels: 296; with >= 50 px moved over 0.25 stops: 53
+  (4864,4608): 1974 of 4096 px over 0.25 stops, median move 0.241, mean move R/G -0.03 B/G -0.12; median luma A 8.52 B 13.49
+  (4864,4672): 1868 of 4040 px over 0.25 stops, median move 0.234, mean move R/G -0.10 B/G -0.18; median luma A 8.95 B 13.15
+  (4864,4544): 1685 of 3471 px over 0.25 stops, median move 0.242, mean move R/G +0.05 B/G -0.03; median luma A 6.50 B 9.27
+  (4864,4480): 1636 of 3606 px over 0.25 stops, median move 0.227, mean move R/G -0.07 B/G -0.14; median luma A 4.59 B 6.63
+  (5376,4800): 1396 of 2311 px over 0.25 stops, median move 0.302, mean move R/G +0.11 B/G -0.10; median luma A 4.17 B 7.82
+  (4864,4736): 1224 of 2697 px over 0.25 stops, median move 0.229, mean move R/G -0.04 B/G -0.09; median luma A 2.25 B 3.28
+  (5376,4736): 1000 of 2519 px over 0.25 stops, median move 0.209, mean move R/G +0.01 B/G -0.12; median luma A 2.25 B 3.37
+  (5376,4672): 937 of 2548 px over 0.25 stops, median move 0.190, mean move R/G -0.03 B/G -0.11; median luma A 3.51 B 4.96
+  (4864,4800): 913 of 2609 px over 0.25 stops, median move 0.177, mean move R/G -0.06 B/G -0.04; median luma A 2.20 B 2.57
+  (4928,4544): 912 of 1795 px over 0.25 stops, median move 0.254, mean move R/G +0.04 B/G -0.05; median luma A 4.73 B 7.54
+  (4800,4736): 843 of 1473 px over 0.25 stops, median move 0.281, mean move R/G -0.07 B/G -0.17; median luma A 6.34 B 10.28
+  (4928,4608): 808 of 1386 px over 0.25 stops, median move 0.285, mean move R/G -0.07 B/G -0.17; median luma A 6.05 B 9.82
+  (4928,4672): 801 of 1433 px over 0.25 stops, median move 0.276, mean move R/G -0.09 B/G -0.16; median luma A 3.67 B 5.19
+  (4928,4480): 738 of 1693 px over 0.25 stops, median move 0.226, mean move R/G -0.04 B/G -0.13; median luma A 7.15 B 10.07
+  (4800,4672): 714 of 1304 px over 0.25 stops, median move 0.271, mean move R/G -0.07 B/G -0.21; median luma A 4.80 B 6.79

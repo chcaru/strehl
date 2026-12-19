@@ -1,0 +1,30 @@
+A C:\strehl-scratch\impl\restack\dragonfly\master.tiff
+B C:/strehl-scratch/impl/qf-review-fusion/work/Dk4/master.tiff
+change: tiles 14652; over 1 % 1400, over 5 % 496, over 20 % 40; top: (9216,1792)0.812 (6784,1600)0.491 (6016,2752)0.399 (2368,1984)0.375 (8128,1088)0.371 (7936,1472)0.368 (5888,2816)0.367 (6464,1472)0.358 (6656,2368)0.350 (6400,1536)0.323
+glints (components over white with peak_A > 2): 310 of 784
+  peak B/A       n 310 p1 0.840 p5 0.909 p50 1.000 p95 1.129 p99 1.271
+  integrated B/A n 310 p1 0.855 p5 0.941 p50 1.001 p95 1.230 p99 1.442
+  area>1 B/A     n 310 p1 0.737 p5 0.894 p50 1.000 p95 1.182 p99 1.464
+  lowest peak ratios at  (6546,1433) 0.636 [peakA 2.8] (6215,2748) 0.750 [peakA 20.5] (6354,1555) 0.759 [peakA 6.0] (6299,2798) 0.840 [peakA 4.7] (7899,1437) 0.846 [peakA 16.7]
+  highest peak ratios at (6192,2750) 1.479 [peakA 10.7] (6901,1663) 1.450 [peakA 2.7] (7944,1530) 1.276 [peakA 24.6] (8427,1547) 1.273 [peakA 23.8] (6859,1676) 1.251 [peakA 10.5]
+  peak_A 2..4: peak B/A n 124 p5 0.954 p50 1.000 p95 1.070
+  peak_A 4..8: peak B/A n 91 p5 0.883 p50 0.993 p95 1.095
+  peak_A 8..16: peak B/A n 49 p5 0.910 p50 0.967 p95 1.182
+  peak_A 16..1e+09: peak B/A n 46 p5 0.866 p50 1.052 p95 1.177
+  texture (sd of log2 Y inside, B/A) over 160 components of 50 px or more: n 160 p5 0.838 p50 0.975 p95 1.078
+hue: pixels with max channel over 0.5 in A: 104823; distance B-A (stops) p50 0.0184 p99 2.5572 p99.9 5.6823; over 0.1 34728, over 0.25 21119, over 0.5 11710
+rims: pixels with Y_A > 4: 39585
+  ring   1-  4 px: n 54506, mean Y_A 1.8334, mean Y_B / mean Y_A 1.2805; darker by >5 % 0.0797, brighter by >5 % 0.6394
+  ring   4- 16 px: n 228718, mean Y_A 0.3475, mean Y_B / mean Y_A 1.1761; darker by >5 % 0.1069, brighter by >5 % 0.3126
+  ring  16- 64 px: n 1239945, mean Y_A 0.0496, mean Y_B / mean Y_A 0.9815; darker by >5 % 0.0773, brighter by >5 % 0.0215
+  ring  64-256 px: n 7031755, mean Y_A 0.0148, mean Y_B / mean Y_A 0.9875; darker by >5 % 0.0569, brighter by >5 % 0.0110
+ground: 5732 tiles; mean Y_A 1.074e-03 Y_B 1.074e-03; largest |dY| 8.295e-05; largest Y_B 4.068e-02; pixels changed 23273886
+tiles with bright pixels: 613; with >= 50 px moved over 0.25 stops: 81
+  (7616,960): 1245 of 2202 px over 0.25 stops, median move 0.292, mean move R/G +0.05 B/G +0.16; median luma A 4.86 B 8.66
+  (5824,2752): 1014 of 1474 px over 0.25 stops, median move 0.417, mean move R/G -0.10 B/G -0.27; median luma A 4.53 B 5.22
+  (6208,2688): 805 of 1089 px over 0.25 stops, median move 0.508, mean move R/G -0.30 B/G -0.02; median luma A 0.56 B 0.57
+  (7616,1024): 768 of 1083 px over 0.25 stops, median move 0.429, mean move R/G +0.19 B/G -0.02; median luma A 4.93 B 7.14
+  (8128,1088): 748 of 1134 px over 0.25 stops, median move 0.382, mean move R/G +0.34 B/G +0.03; median luma A 1.58 B 1.85
+  (6336,1472): 709 of 1519 px over 0.25 stops, median move 0.225, mean move R/G -0.11 B/G -0.11; median luma A 1.77 B 2.97
+  (8128,1024): 705 of 779 px over 0.25 stops, median move 0.726, mean move R/G +0.80 B/G +0.37; median luma A 0.56 B 0.48
+  (8192,1088): 627 of 1318 px over 0.25 stops, median move 0.234, mean move R/G -0.27 B/G +0.01; median luma A 1.01 B 1.16

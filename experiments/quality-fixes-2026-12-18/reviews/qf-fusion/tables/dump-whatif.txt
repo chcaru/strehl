@@ -1,0 +1,234 @@
+== C:\strehl-scratch\impl\qf-review-fusion\dumps\Ldump call 10 frames 135 levels 8 roi(master) 5000,4500 800x600
+control: max |post - clamp(pre)| / white = 0.00e+00
+-- box edge (5500,4760 80x230): green pre-lo median -0.0044, lo median 0.0299, hi median 0.0519, held at lo 0.710
+   selected - mean per level, green mean / white: L0 -0.0002 L1 -0.0001 L2 -0.0002 L3 -0.0033 L4 -0.0040 L5 -0.0118 L6 +0.0055 L7 -0.0003; sum L0-3 -0.0038, L4+ -0.0107
+   as-dumped      green  138.6  any  149.5
+   shift -0.030   green   25.0  any   25.0; green held at lo 0.987, pre-lo median -0.0344
+   shift -0.020   green   69.6  any   69.6; green held at lo 0.955, pre-lo median -0.0244
+   shift -0.010   green  126.6  any  126.6; green held at lo 0.870, pre-lo median -0.0144
+   shift -0.005   green  137.0  any  137.0; green held at lo 0.798, pre-lo median -0.0094
+   shift +0.000   green  138.6  any  149.5; green held at lo 0.710, pre-lo median -0.0044
+   shift +0.005   green  130.4  any  154.9; green held at lo 0.450, pre-lo median +0.0006
+   shift +0.010   green  100.0  any  125.0; green held at lo 0.242, pre-lo median +0.0056
+   shift +0.015   green   70.1  any   90.2; green held at lo 0.192, pre-lo median +0.0106
+   shift +0.020   green   51.1  any   73.4; green held at lo 0.139, pre-lo median +0.0156
+   shift +0.030   green   39.1  any   60.9; green held at lo 0.047, pre-lo median +0.0256
+   shift +0.040   green   35.3  any   57.1; green held at lo 0.018, pre-lo median +0.0356
+   mean>=L3       green  116.3  any  153.8; green held at lo 0.026, pre-lo median +0.0052
+   mean>=L4       green  107.6  any  135.3; green held at lo 0.193, pre-lo median +0.0017
+   mean>=L5       green  119.6  any  146.7; green held at lo 0.325, pre-lo median +0.0008
+   mean>=L6       green  126.1  any  133.7; green held at lo 0.791, pre-lo median -0.0078
+   unclamped      green  316.3  any  325.5
+-- box inside (5440,4760 50x230): green pre-lo median -0.0772, lo median 0.0455, hi median 0.1168, held at lo 1.000
+   selected - mean per level, green mean / white: L0 -0.0031 L1 -0.0133 L2 -0.0255 L3 -0.0293 L4 -0.0598 L5 +0.0142 L6 +0.0024 L7 -0.0018; sum L0-3 -0.0712, L4+ -0.0450
+   as-dumped      green    0.9  any    1.7
+   shift -0.030   green    0.0  any    0.0; green held at lo 1.000, pre-lo median -0.1072
+   shift -0.020   green    0.9  any    0.9; green held at lo 1.000, pre-lo median -0.0972
+   shift -0.010   green    0.9  any    1.7; green held at lo 1.000, pre-lo median -0.0872
+   shift -0.005   green    0.9  any    1.7; green held at lo 1.000, pre-lo median -0.0822
+   shift +0.000   green    0.9  any    1.7; green held at lo 1.000, pre-lo median -0.0772
+   shift +0.005   green    1.7  any    5.2; green held at lo 0.999, pre-lo median -0.0722
+   shift +0.010   green    2.6  any    7.0; green held at lo 0.999, pre-lo median -0.0672
+   shift +0.015   green    3.5  any   15.7; green held at lo 0.999, pre-lo median -0.0622
+   shift +0.020   green    3.5  any   27.8; green held at lo 0.997, pre-lo median -0.0572
+   shift +0.030   green    5.2  any   29.6; green held at lo 0.978, pre-lo median -0.0472
+   shift +0.040   green   11.3  any   22.6; green held at lo 0.924, pre-lo median -0.0372
+   mean>=L3       green   37.4  any   46.1; green held at lo 0.611, pre-lo median -0.0053
+   mean>=L4       green    7.0  any   15.7; green held at lo 0.953, pre-lo median -0.0326
+   mean>=L5       green    0.9  any    1.7; green held at lo 1.000, pre-lo median -0.0915
+   mean>=L6       green    0.9  any    1.7; green held at lo 1.000, pre-lo median -0.0774
+   unclamped      green   50.4  any   53.9
+-- box bright (5376,4800 60x60): green pre-lo median +0.0344, lo median 0.9312, hi median 6.8251, held at lo 0.461
+   selected - mean per level, green mean / white: L0 -0.2235 L1 +0.0602 L2 +0.1572 L3 +0.2593 L4 +0.2009 L5 -0.0081 L6 -0.0077 L7 -0.0032; sum L0-3 +0.2531, L4+ +0.1819
+   as-dumped      green  636.1  any  750.0
+   shift -0.030   green  644.4  any  752.8; green held at lo 0.495, pre-lo median +0.0044
+   shift -0.020   green  638.9  any  752.8; green held at lo 0.484, pre-lo median +0.0144
+   shift -0.010   green  638.9  any  755.6; green held at lo 0.472, pre-lo median +0.0244
+   shift -0.005   green  636.1  any  752.8; green held at lo 0.466, pre-lo median +0.0294
+   shift +0.000   green  636.1  any  750.0; green held at lo 0.461, pre-lo median +0.0344
+   shift +0.005   green  636.1  any  755.6; green held at lo 0.455, pre-lo median +0.0394
+   shift +0.010   green  638.9  any  755.6; green held at lo 0.450, pre-lo median +0.0444
+   shift +0.015   green  638.9  any  755.6; green held at lo 0.443, pre-lo median +0.0494
+   shift +0.020   green  638.9  any  755.6; green held at lo 0.438, pre-lo median +0.0544
+   shift +0.030   green  641.7  any  755.6; green held at lo 0.421, pre-lo median +0.0644
+   shift +0.040   green  644.4  any  761.1; green held at lo 0.406, pre-lo median +0.0744
+   mean>=L3       green  711.1  any  841.7; green held at lo 0.226, pre-lo median +0.3074
+   mean>=L4       green  622.2  any  730.6; green held at lo 0.593, pre-lo median -0.1561
+   mean>=L5       green  630.6  any  750.0; green held at lo 0.467, pre-lo median +0.0285
+   mean>=L6       green  638.9  any  752.8; green held at lo 0.453, pre-lo median +0.0399
+   unclamped      green  797.2  any  922.2
+-- box leg (5130,4610 200x60): green pre-lo median -0.0152, lo median 0.0413, hi median 0.0648, held at lo 0.837
+   selected - mean per level, green mean / white: L0 -0.0003 L1 -0.0006 L2 -0.0013 L3 -0.0017 L4 -0.0050 L5 -0.0098 L6 -0.0011 L7 -0.0052; sum L0-3 -0.0039, L4+ -0.0212
+   as-dumped      green  121.7  any  190.0
+   shift -0.030   green   44.2  any   44.2; green held at lo 0.971, pre-lo median -0.0452
+   shift -0.020   green   72.5  any   75.8; green held at lo 0.944, pre-lo median -0.0352
+   shift -0.010   green  104.2  any  130.8; green held at lo 0.896, pre-lo median -0.0252
+   shift -0.005   green  115.0  any  160.8; green held at lo 0.869, pre-lo median -0.0202
+   shift +0.000   green  121.7  any  190.0; green held at lo 0.837, pre-lo median -0.0152
+   shift +0.005   green  125.0  any  191.7; green held at lo 0.756, pre-lo median -0.0102
+   shift +0.010   green  120.0  any  167.5; green held at lo 0.633, pre-lo median -0.0052
+   shift +0.015   green  117.5  any  149.2; green held at lo 0.506, pre-lo median -0.0002
+   shift +0.020   green  125.0  any  149.2; green held at lo 0.344, pre-lo median +0.0048
+   shift +0.030   green   90.0  any  115.0; green held at lo 0.123, pre-lo median +0.0148
+   shift +0.040   green   70.0  any   96.7; green held at lo 0.063, pre-lo median +0.0248
+   mean>=L3       green  125.8  any  180.8; green held at lo 0.128, pre-lo median +0.0058
+   mean>=L4       green  115.0  any  160.0; green held at lo 0.209, pre-lo median +0.0036
+   mean>=L5       green  128.3  any  195.0; green held at lo 0.336, pre-lo median +0.0032
+   mean>=L6       green  144.2  any  211.7; green held at lo 0.720, pre-lo median -0.0068
+   unclamped      green  371.7  any  435.0
+== C:\strehl-scratch\impl\qf-review-fusion\dumps\Ldumpoff call 10 frames 135 levels 8 roi(master) 5000,4500 800x600
+control: max |post - clamp(pre)| / white = 0.00e+00
+-- box edge (5500,4760 80x230): green pre-lo median -0.0264, lo median 0.0299, hi median 0.0519, held at lo 0.947
+   selected - mean per level, green mean / white: L0 -0.0002 L1 -0.0001 L2 -0.0002 L3 -0.0039 L4 -0.0209 L5 -0.0195 L6 +0.0005 L7 +0.0055; sum L0-3 -0.0044, L4+ -0.0344
+   as-dumped      green   55.4  any   55.4
+   shift -0.030   green    3.8  any    3.8; green held at lo 0.998, pre-lo median -0.0564
+   shift -0.020   green   13.6  any   13.6; green held at lo 0.993, pre-lo median -0.0464
+   shift -0.010   green   30.4  any   30.4; green held at lo 0.980, pre-lo median -0.0364
+   shift -0.005   green   44.6  any   44.6; green held at lo 0.968, pre-lo median -0.0314
+   shift +0.000   green   55.4  any   55.4; green held at lo 0.947, pre-lo median -0.0264
+   shift +0.005   green   70.7  any   73.9; green held at lo 0.917, pre-lo median -0.0214
+   shift +0.010   green   82.6  any   91.8; green held at lo 0.872, pre-lo median -0.0164
+   shift +0.015   green  104.3  any  120.7; green held at lo 0.759, pre-lo median -0.0114
+   shift +0.020   green  103.3  any  119.6; green held at lo 0.644, pre-lo median -0.0064
+   shift +0.030   green  110.9  any  135.9; green held at lo 0.399, pre-lo median +0.0036
+   shift +0.040   green   75.0  any   94.0; green held at lo 0.245, pre-lo median +0.0136
+   mean>=L3       green  116.3  any  154.9; green held at lo 0.026, pre-lo median +0.0052
+   mean>=L4       green  107.1  any  135.9; green held at lo 0.197, pre-lo median +0.0017
+   mean>=L5       green  119.6  any  121.2; green held at lo 0.843, pre-lo median -0.0078
+   mean>=L6       green   45.7  any   45.7; green held at lo 0.969, pre-lo median -0.0304
+   unclamped      green  353.3  any  353.3
+-- box inside (5440,4760 50x230): green pre-lo median -0.0584, lo median 0.0455, hi median 0.1168, held at lo 0.951
+   selected - mean per level, green mean / white: L0 -0.0027 L1 -0.0131 L2 -0.0251 L3 -0.0336 L4 -0.0300 L5 -0.0013 L6 +0.0082 L7 +0.0067; sum L0-3 -0.0744, L4+ -0.0164
+   as-dumped      green   11.3  any   13.9
+   shift -0.030   green    3.5  any    6.1; green held at lo 0.989, pre-lo median -0.0884
+   shift -0.020   green    5.2  any    9.6; green held at lo 0.979, pre-lo median -0.0784
+   shift -0.010   green    7.8  any   12.2; green held at lo 0.969, pre-lo median -0.0684
+   shift -0.005   green    8.7  any   11.3; green held at lo 0.961, pre-lo median -0.0634
+   shift +0.000   green   11.3  any   13.9; green held at lo 0.951, pre-lo median -0.0584
+   shift +0.005   green   11.3  any   13.0; green held at lo 0.937, pre-lo median -0.0534
+   shift +0.010   green   13.0  any   16.5; green held at lo 0.905, pre-lo median -0.0484
+   shift +0.015   green   12.2  any   17.4; green held at lo 0.829, pre-lo median -0.0434
+   shift +0.020   green   13.9  any   19.1; green held at lo 0.768, pre-lo median -0.0384
+   shift +0.030   green   13.9  any   23.5; green held at lo 0.684, pre-lo median -0.0284
+   shift +0.040   green   17.4  any   30.4; green held at lo 0.611, pre-lo median -0.0184
+   mean>=L3       green   27.8  any   36.5; green held at lo 0.590, pre-lo median -0.0054
+   mean>=L4       green   13.9  any   16.5; green held at lo 0.897, pre-lo median -0.0397
+   mean>=L5       green    5.2  any    9.6; green held at lo 0.981, pre-lo median -0.0716
+   mean>=L6       green    5.2  any    9.6; green held at lo 0.979, pre-lo median -0.0736
+   unclamped      green  168.7  any  170.4
+-- box bright (5376,4800 60x60): green pre-lo median +0.2760, lo median 0.9059, hi median 1.0355, held at lo 0.012
+   selected - mean per level, green mean / white: L0 +0.0005 L1 -0.0065 L2 -0.0019 L3 +0.0060 L4 -0.0146 L5 +0.0028 L6 +0.0140 L7 +0.0076; sum L0-3 -0.0020, L4+ +0.0098
+   as-dumped      green   11.1  any   47.2
+   shift -0.030   green   13.9  any   55.6; green held at lo 0.029, pre-lo median +0.2460
+   shift -0.020   green   13.9  any   52.8; green held at lo 0.023, pre-lo median +0.2560
+   shift -0.010   green   13.9  any   52.8; green held at lo 0.019, pre-lo median +0.2660
+   shift -0.005   green   11.1  any   50.0; green held at lo 0.013, pre-lo median +0.2710
+   shift +0.000   green   11.1  any   47.2; green held at lo 0.012, pre-lo median +0.2760
+   shift +0.005   green   11.1  any   47.2; green held at lo 0.008, pre-lo median +0.2810
+   shift +0.010   green   11.1  any   47.2; green held at lo 0.004, pre-lo median +0.2860
+   shift +0.015   green   11.1  any   47.2; green held at lo 0.002, pre-lo median +0.2910
+   shift +0.020   green    8.3  any   47.2; green held at lo 0.000, pre-lo median +0.2960
+   shift +0.030   green    8.3  any   41.7; green held at lo 0.000, pre-lo median +0.3060
+   shift +0.040   green    5.6  any   38.9; green held at lo 0.000, pre-lo median +0.3160
+   mean>=L3       green    8.3  any   50.0; green held at lo 0.000, pre-lo median +0.2198
+   mean>=L4       green   13.9  any   50.0; green held at lo 0.006, pre-lo median +0.2655
+   mean>=L5       green   13.9  any   52.8; green held at lo 0.025, pre-lo median +0.2514
+   mean>=L6       green   13.9  any   52.8; green held at lo 0.023, pre-lo median +0.2540
+   unclamped      green   11.1  any   47.2
+-- box leg (5130,4610 200x60): green pre-lo median -0.0394, lo median 0.0413, hi median 0.0648, held at lo 0.967
+   selected - mean per level, green mean / white: L0 -0.0003 L1 -0.0006 L2 -0.0013 L3 -0.0041 L4 -0.0117 L5 -0.0224 L6 -0.0098 L7 +0.0017; sum L0-3 -0.0063, L4+ -0.0423
+   as-dumped      green   47.5  any   49.2
+   shift -0.030   green   10.0  any   10.0; green held at lo 0.997, pre-lo median -0.0694
+   shift -0.020   green   13.3  any   13.3; green held at lo 0.993, pre-lo median -0.0594
+   shift -0.010   green   29.2  any   29.2; green held at lo 0.985, pre-lo median -0.0494
+   shift -0.005   green   35.8  any   36.7; green held at lo 0.977, pre-lo median -0.0444
+   shift +0.000   green   47.5  any   49.2; green held at lo 0.967, pre-lo median -0.0394
+   shift +0.005   green   60.0  any   70.8; green held at lo 0.954, pre-lo median -0.0344
+   shift +0.010   green   80.8  any  105.8; green held at lo 0.937, pre-lo median -0.0294
+   shift +0.015   green   97.5  any  147.5; green held at lo 0.911, pre-lo median -0.0244
+   shift +0.020   green  115.8  any  185.0; green held at lo 0.873, pre-lo median -0.0194
+   shift +0.030   green  134.2  any  185.0; green held at lo 0.723, pre-lo median -0.0094
+   shift +0.040   green  129.2  any  155.8; green held at lo 0.479, pre-lo median +0.0006
+   mean>=L3       green  125.8  any  181.7; green held at lo 0.128, pre-lo median +0.0058
+   mean>=L4       green  115.0  any  159.2; green held at lo 0.218, pre-lo median +0.0035
+   mean>=L5       green  145.8  any  230.0; green held at lo 0.511, pre-lo median -0.0003
+   mean>=L6       green   73.3  any   83.3; green held at lo 0.940, pre-lo median -0.0286
+   unclamped      green  746.7  any  749.2
+== C:\strehl-scratch\impl\qf-review-fusion\dumps\Lk4dump call 10 frames 135 levels 8 roi(master) 5000,4500 800x600
+control: max |post - clamp(pre)| / white = 0.00e+00
+-- box edge (5500,4760 80x230): green pre-lo median -0.0209, lo median 0.0299, hi median 0.0519, held at lo 0.944
+   selected - mean per level, green mean / white: L0 -0.0002 L1 -0.0001 L2 -0.0002 L3 -0.0034 L4 -0.0072 L5 -0.0079 L6 -0.0026 L7 -0.0133; sum L0-3 -0.0039, L4+ -0.0309
+   as-dumped      green   81.5  any   87.0
+   shift -0.030   green    5.4  any    5.4; green held at lo 0.998, pre-lo median -0.0509
+   shift -0.020   green   13.0  any   13.0; green held at lo 0.993, pre-lo median -0.0409
+   shift -0.010   green   33.7  any   34.2; green held at lo 0.981, pre-lo median -0.0309
+   shift -0.005   green   57.1  any   57.6; green held at lo 0.968, pre-lo median -0.0259
+   shift +0.000   green   81.5  any   87.0; green held at lo 0.944, pre-lo median -0.0209
+   shift +0.005   green  111.4  any  129.3; green held at lo 0.905, pre-lo median -0.0159
+   shift +0.010   green  121.2  any  144.6; green held at lo 0.850, pre-lo median -0.0109
+   shift +0.015   green  129.3  any  153.3; green held at lo 0.738, pre-lo median -0.0059
+   shift +0.020   green  128.3  any  147.8; green held at lo 0.531, pre-lo median -0.0009
+   shift +0.030   green   81.0  any   99.5; green held at lo 0.272, pre-lo median +0.0091
+   shift +0.040   green   48.4  any   69.6; green held at lo 0.198, pre-lo median +0.0191
+   mean>=L3       green  116.3  any  153.3; green held at lo 0.026, pre-lo median +0.0052
+   mean>=L4       green  107.1  any  134.2; green held at lo 0.194, pre-lo median +0.0017
+   mean>=L5       green  130.4  any  151.6; green held at lo 0.506, pre-lo median -0.0000
+   mean>=L6       green  135.3  any  139.1; green held at lo 0.777, pre-lo median -0.0073
+   unclamped      green  523.9  any  525.5
+-- box inside (5440,4760 50x230): green pre-lo median -0.1243, lo median 0.0455, hi median 0.1168, held at lo 1.000
+   selected - mean per level, green mean / white: L0 -0.0031 L1 -0.0133 L2 -0.0258 L3 -0.0250 L4 -0.0500 L5 -0.0085 L6 -0.0175 L7 -0.0182; sum L0-3 -0.0672, L4+ -0.0941
+   as-dumped      green    0.0  any    0.9
+   shift -0.030   green    0.0  any    0.0; green held at lo 1.000, pre-lo median -0.1543
+   shift -0.020   green    0.0  any    0.0; green held at lo 1.000, pre-lo median -0.1443
+   shift -0.010   green    0.0  any    0.9; green held at lo 1.000, pre-lo median -0.1343
+   shift -0.005   green    0.0  any    0.9; green held at lo 1.000, pre-lo median -0.1293
+   shift +0.000   green    0.0  any    0.9; green held at lo 1.000, pre-lo median -0.1243
+   shift +0.005   green    0.0  any    2.6; green held at lo 1.000, pre-lo median -0.1193
+   shift +0.010   green    0.0  any    3.5; green held at lo 1.000, pre-lo median -0.1143
+   shift +0.015   green    0.0  any    5.2; green held at lo 1.000, pre-lo median -0.1093
+   shift +0.020   green    0.0  any   13.0; green held at lo 1.000, pre-lo median -0.1043
+   shift +0.030   green    0.0  any   26.1; green held at lo 0.999, pre-lo median -0.0943
+   shift +0.040   green    0.0  any   23.5; green held at lo 0.996, pre-lo median -0.0843
+   mean>=L3       green   38.3  any   46.1; green held at lo 0.613, pre-lo median -0.0054
+   mean>=L4       green   11.3  any   20.0; green held at lo 0.942, pre-lo median -0.0324
+   mean>=L5       green    0.9  any    1.7; green held at lo 1.000, pre-lo median -0.0790
+   mean>=L6       green    0.9  any    1.7; green held at lo 1.000, pre-lo median -0.0869
+   unclamped      green    2.6  any    5.2
+-- box bright (5376,4800 60x60): green pre-lo median +0.4350, lo median 0.9312, hi median 6.1373, held at lo 0.254
+   selected - mean per level, green mean / white: L0 +0.2107 L1 +0.2154 L2 +0.2959 L3 +0.1538 L4 +0.0144 L5 -0.1173 L6 -0.0437 L7 -0.0232; sum L0-3 +0.8757, L4+ -0.1698
+   as-dumped      green  116.7  any  194.4
+   shift -0.030   green  119.4  any  205.6; green held at lo 0.285, pre-lo median +0.4050
+   shift -0.020   green  119.4  any  202.8; green held at lo 0.274, pre-lo median +0.4150
+   shift -0.010   green  119.4  any  200.0; green held at lo 0.265, pre-lo median +0.4250
+   shift -0.005   green  119.4  any  197.2; green held at lo 0.262, pre-lo median +0.4300
+   shift +0.000   green  116.7  any  194.4; green held at lo 0.254, pre-lo median +0.4350
+   shift +0.005   green  113.9  any  191.7; green held at lo 0.249, pre-lo median +0.4400
+   shift +0.010   green  113.9  any  188.9; green held at lo 0.244, pre-lo median +0.4450
+   shift +0.015   green  113.9  any  186.1; green held at lo 0.240, pre-lo median +0.4500
+   shift +0.020   green  111.1  any  186.1; green held at lo 0.234, pre-lo median +0.4550
+   shift +0.030   green  111.1  any  186.1; green held at lo 0.223, pre-lo median +0.4650
+   shift +0.040   green  111.1  any  183.3; green held at lo 0.211, pre-lo median +0.4750
+   mean>=L3       green  108.3  any  236.1; green held at lo 0.028, pre-lo median +0.5334
+   mean>=L4       green  102.8  any  200.0; green held at lo 0.156, pre-lo median +0.6145
+   mean>=L5       green   91.7  any  172.2; green held at lo 0.108, pre-lo median +0.6286
+   mean>=L6       green  102.8  any  183.3; green held at lo 0.182, pre-lo median +0.5050
+   unclamped      green  133.3  any  222.2
+-- box leg (5130,4610 200x60): green pre-lo median -0.0533, lo median 0.0413, hi median 0.0648, held at lo 0.979
+   selected - mean per level, green mean / white: L0 -0.0003 L1 -0.0006 L2 -0.0013 L3 -0.0022 L4 -0.0067 L5 -0.0191 L6 -0.0032 L7 -0.0310; sum L0-3 -0.0044, L4+ -0.0600
+   as-dumped      green   31.7  any   84.2
+   shift -0.030   green    8.3  any    8.3; green held at lo 0.998, pre-lo median -0.0833
+   shift -0.020   green    9.2  any   12.5; green held at lo 0.996, pre-lo median -0.0733
+   shift -0.010   green   15.8  any   26.7; green held at lo 0.990, pre-lo median -0.0633
+   shift -0.005   green   23.3  any   50.0; green held at lo 0.986, pre-lo median -0.0583
+   shift +0.000   green   31.7  any   84.2; green held at lo 0.979, pre-lo median -0.0533
+   shift +0.005   green   40.8  any  137.5; green held at lo 0.970, pre-lo median -0.0483
+   shift +0.010   green   50.8  any  154.2; green held at lo 0.959, pre-lo median -0.0433
+   shift +0.015   green   60.0  any  157.5; green held at lo 0.944, pre-lo median -0.0383
+   shift +0.020   green   73.3  any  151.7; green held at lo 0.924, pre-lo median -0.0333
+   shift +0.030   green   94.2  any  133.3; green held at lo 0.830, pre-lo median -0.0233
+   shift +0.040   green   98.3  any  132.5; green held at lo 0.691, pre-lo median -0.0133
+   mean>=L3       green  125.8  any  181.7; green held at lo 0.128, pre-lo median +0.0058
+   mean>=L4       green  115.0  any  159.2; green held at lo 0.211, pre-lo median +0.0036
+   mean>=L5       green  135.8  any  201.7; green held at lo 0.430, pre-lo median +0.0013
+   mean>=L6       green  112.5  any  184.2; green held at lo 0.867, pre-lo median -0.0198
+   unclamped      green  336.7  any  391.7

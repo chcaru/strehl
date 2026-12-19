@@ -1,0 +1,10 @@
+# qf-review-fusion batch 2: the dragonfly (identity, knee 4, knee 1, fusion off) and the held-out green scarab
+# (own solve unset: identity against qf-restack's candidate 20 master af2f8af5...; its S4 map is then pinned in
+# batch 3).
+stack D0rv rv1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\dfly-s4.warpmap.txt
+stack Dk4 rv1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\dfly-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4
+stack Dk1 rv1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\dfly-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1
+stack Dfusoff c20 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\dfly-s4.warpmap.txt STREHL_HIGHLIGHT_FUSION=off
+stack S0rv rv1 D:\StrehlCaptures\stack-1796268703331-23913
+# The CPU preparation (the CPU's knee code) against the device's, at knee 4, on a capture the lane did not prove
+stack Dk4cpuprep rv1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\dfly-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4 STREHL_GPU_PREP=off

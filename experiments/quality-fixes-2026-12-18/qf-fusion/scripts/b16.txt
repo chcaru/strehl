@@ -1,0 +1,7 @@
+# The CPU's knee code against the device's: the same GPU fold fed by the CPU preparation (the CPU blend and
+# variance, STREHL_GPU_PREP=off) and by the device's (hl_blend, hl_variance). Night 11 at the log knee 1 (against
+# 4bf247f6...) and the linear knee 1/8; the ladder at the log knee 4, restoration off (against 8a2f5e57...).
+stack N-k1-cpuprep fix3 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1 STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1 STREHL_GPU_PREP=off
+stack Lk4-cpuprep fix3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4 STREHL_OPTICAL_RESTORE=off STREHL_GPU_PREP=off
+stack N-k1d8-gpu fix3 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1/8 STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1
+stack N-k1d8-cpuprep fix3 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1/8 STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1 STREHL_GPU_PREP=off
