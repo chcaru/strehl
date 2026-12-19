@@ -1,7 +1,7 @@
 # Candidate 20: the integration of the quality fixes of 2026-12-18
 
-Status: step 1 and step 1b done (merges, checks, identity proofs, cross cells, rule 56, the aperture comparison
-joined, step 2 made ready to be left alone). Steps 2 to 4 wait for the root's word. Ledger row `quality-fixes-candidate-20-2026-12-18`. PC only. Installed on the PC:
+Status: steps 1, 1b and 1c done (merges, checks, identity proofs, cross cells, rule 56, the aperture comparison
+and the survey's lens-memory fix joined, step 2 made ready to be left alone). Frozen at step 1c's head. Steps 2 to 4 wait for the root's word. Ledger row `quality-fixes-candidate-20-2026-12-18`. PC only. Installed on the PC:
 candidate 19 (`desktop-ba170de2daa14c26`).
 
 - Branch `impl/integration` in the worktree `C:\strehl-scratch\impl\wt\integration`, from candidate 19's head
@@ -244,9 +244,8 @@ quiet.flag"). The wrapper runs `step2.py`, which:
   peak private bytes, the sampled tree's, the lowest available memory and the host's load every second with
   the top five other processes (`timing20.py`; `render20.py` for `cpu-identity`); per smoothness run, the
   desktop's peak memory and the idle probe per cell.
-- **Times candidate 20 as it stands after step 1b**, frozen in `c20\build-1b` (`strehl-cli.exe`
-  `1ecc8a32...`, `Strehl.exe` `aba332b5...`, `strehl 0.1.0-alpha.6 (d1a1a59d5f85)`), against candidate 19's
-  package CLI and the scratch copy of its desktop. A later rebuild of `c20\build` cannot change what is timed.
+- **Times candidate 20 as it stands after step 1c**, frozen in `c20\build-1c` (see section 10), against
+  candidate 19's package CLI and the scratch copy of its desktop. A later rebuild of `c20\build` cannot change what is timed.
 
 Every engine render: the desktop's environment for a four-shot capture, `STREHL_FOLD_TRACE=1`, the product's
 own defaults for decoders, read-ahead and pyramid workers (none of the identity limits), a private cache, arms
@@ -382,4 +381,65 @@ version pin `measurement_bits_are_pinned_to_the_check_version` takes the on dige
 `the_gate_passes_a_dimmed_member_with_the_gain_term_only` becomes two tests, a member at 0.90 passing with four
 members and a member at 0.85 refused by the bound as a change of light, retake true. Then the switch list,
 "on equals the review" (the ladder, `6816d8d2...`) and "the off value equals candidate 19" again.
+
+## 10. Step 1c: the survey's lens-memory fix joins (the root's word, about 19:00)
+
+The story in three lines:
+- **The rig found it**: on rig day 12 the lens-memory passes counted a cluster of 7, then 10, of 41 planned
+  positions, fell back to the sparse grid, read 146 and then 167 against a true 114 to 124, and the lens
+  memory carried each over-read into the next plan.
+- **The cause**: the cluster finder cut a run at exactly twice its smallest gap; the lens-memory geometry asks
+  for half-unit spacings (a remembered 114.1 gives 28.525), the lens moves in whole units (gaps of 28 and
+  29), and a double gap of 57 is over 2 x 28.
+- **The fix**: the finder grows a run by its own median gap until it is stable; a fall-back width from a
+  grid under 2.5 frames a width is never remembered and never coarsens the step; with no planned width the
+  cluster's own reading caps a sparse fall-back.
+
+**Merge `eea923f33`**: `impl/qf-review-survey` `ed73f7d69` (it contains the apcompare commits through a merge
+of its own). Trial `git merge-tree`: exit 0. **No hunk resolved by hand** (`git show --cc` empty). Since step
+1b the code changed in `survey-cmd.rs` and its tests, and in `strehl-ui`'s `capture-measure.rs`,
+`capture-tools.rs`, `capture-workspace.rs` and the survey fit tests. The lane's files equal its head.
+
+**Checks** (MEASURED, `checks20.sh` at `eea923f33`, label `checks-1c`):
+
+| Check | Exit, result | Against step 1b |
+| --- | --- | --- |
+| `cargo test -p strehl-cli --lib --bins --tests` | 101: 703 passed, **14 failed**, 37 ignored; 27 `survey_cmd` tests pass | the 13 plus one (below) |
+| the same library binary, run again whole | 101: 697 passed, **13 failed**, 37 ignored (the same 13 names) | the same |
+| `cargo test -p strehl-ui` | 0: **2,042 passed**, 65 ignored | +5 |
+| the same, `--features multi-stack` | 0: 2,048 passed | +5 |
+| clippy: raw-codec, raw, gpu, ui, ui multi-stack / cli, core | 0 each / 101: 37 and 48 errors | the same (cli: the same files and counts) |
+| fmt: raw-codec, gpu, ui / cli, core, raw | 0 / 1 (9, 11 and 1 files) | the same |
+| `check-defaults.py` | 1: 14 undeclared, 366 of 368 | the same |
+
+- The fourteenth failure, `merge_cmd::gatefloor::m194c_independent_tests::independent_actual_writer_layout_and_power`
+  ("glint layer: the glint layer is off"), is in code no lane touched and passed in step 1 and step 1b. The
+  same binary passed it 10 of 10 times alone, and a whole rerun of the library gave the base's 13 only. It
+  reads like an order-dependent test (another test's environment); not a failure of this merge.
+- **No Pi payload** (MEASURED, the cross-build at `eea923f33`): `ed5946aa...cf58f` and `fa00af42...4501`,
+  candidate 16's.
+
+**The remembered-width pass, the failing geometry** (MEASURED; the step 1b driver `apdrive.py` with two
+settings: `AP_SURVEY`, the survey the stand-in serves, here rig day 12's `ap-pass2` survey
+`caps\day12\ap-pass2\stack-1797644122160-115392`, read only, the very run that failed; and
+`AP_MEMORY_WIDTH` 114.1, written to the scratch lens memory at the 60,000 and 62,000 bins):
+
+| Build | Survey planned | The reader's source | Width, step | Lens memory after |
+| --- | --- | --- | --- | --- |
+| step 1b (`d1a1a59d5`), the control | lens memory, w0 114.1, cluster 41 at **28.525**, 49 RAWs | "every long position (the dense cluster gave no width): 92 positions spaced 114 units"; fallback: cluster 7 positions, 1.28 grid frames a width | **146.3, step 20** (the rig's failure, reproduced) | not shown |
+| step 1c (`eea923f33`) | the same plan | **"dense cluster: 37 positions spaced 29 units"**; no fallback, nothing held | **118.0, step 16** | 118.0 at bin 60,000 |
+
+The fixed build counts the whole cluster and reads from it: 37 positions, 118.0, step 16, the values of the
+review's replay of this survey (`reviews/qf-survey.md` section 14: ap-pass2 7 to 37, 118.0, step 16). The
+summary says "about 118 focus units; a step of 16" and the readout "Sharp depth 118 units ... 37 RAWs 29
+apart" and "Step 16": they agree. In both runs the aperture row read "none compared: ... 4 frames at one
+shutter in the window": the stand-in's arms come from the series and this survey's frames near the window are
+few; the same on both builds, not part of this fix. Compact results: `results/cross/mem114-1b-summary.json`,
+`mem114-1c-summary.json`.
+
+**The tripwire** (`batch-1c.txt`, the frozen step 1c build): queued behind another lane and the 33 GB mark at the time of this commit; its hash follows in the next commit.
+
+**Frozen**: `c20\build-1c`, `strehl-cli.exe` `1e4dcb5d...`, `Strehl.exe` `2bce6121...`, `strehl 0.1.0-alpha.6
+(eea923f33f07)`. `step2.py` and `batch-2.txt` now time and check this build. It is what step 2 times and the
+package is made from, unless the rig's re-pass fails.
 

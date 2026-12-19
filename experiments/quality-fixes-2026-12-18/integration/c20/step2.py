@@ -4,7 +4,7 @@ quiet.flag is this lane's:
     python -I step2.py [part ...]        (default: every part, in order; done parts are skipped)
 
 Builds: candidate 19's package CLI and a scratch copy of its desktop (`c20\\c19copy`), against candidate 20 as it
-stands after step 1b, frozen in `c20\\build-1b` (CLI and desktop) so that a later rebuild cannot change what is
+stands after step 1c, frozen in `c20\\build-1c` (CLI and desktop) so that a later rebuild cannot change what is
 timed.
 
 Before every part, and before every retry, it waits (and writes nothing to the part) until all of these hold:
@@ -38,7 +38,7 @@ OUT = C / 'step2'
 LOG = C / 'step2.log'
 QUIET = pathlib.Path(r'C:\strehl-scratch\impl\locks\quiet.flag')
 IDLE = r'C:\strehl-scratch\impl\root\idle.ps1'
-FROZEN = C / 'build-1b'
+FROZEN = C / 'build-1c'
 PY = [sys.executable, '-I']
 T = PY + [str(C / 'timing20.py')]
 F = '--flag-is-mine'

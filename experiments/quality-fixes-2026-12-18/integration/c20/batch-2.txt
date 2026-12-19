@@ -1,4 +1,4 @@
 # Candidate 20, step 2 (under the root's quiet.flag: `python -I render20.py batch-2.txt --flag-is-mine`):
 # off = candidate 19 on the CPU fold of a four-shot stack (about 25 GB). Identity limits as batch 1.
 n11-c19-cpu preload C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GPU_FOLD=off
-n11-c20-cpu preload C:\strehl-scratch\impl\integration\c20\build-1b\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GPU_FOLD=off
+n11-c20-cpu preload C:\strehl-scratch\impl\integration\c20\build-1c\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GPU_FOLD=off

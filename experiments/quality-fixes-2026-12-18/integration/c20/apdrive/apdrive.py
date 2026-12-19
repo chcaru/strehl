@@ -22,7 +22,7 @@ import time
 
 SCRATCH = pathlib.Path(r'C:\strehl-scratch\impl\integration\c20')
 PAIR = pathlib.Path(r'C:\strehl-scratch\impl\rig\caps\night11\calibration\A5-survey-stack-1797590217326-115392')
-SURVEY = pathlib.Path(r'C:\strehl-scratch\impl\rig\caps\day12\pass1\stack-1797626167959-115392')
+SURVEY = pathlib.Path(os.environ.get('AP_SURVEY') or r'C:\strehl-scratch\impl\rig\caps\day12\pass1\stack-1797626167959-115392')
 DENSE = pathlib.Path(r'C:\strehl-scratch\impl\rig\caps\day12\aperture')
 exe, name, outp = sys.argv[1:4]
 mode, png = 'pass', None
@@ -66,7 +66,7 @@ settings.write_text(json.dumps({"controller": f"http://127.0.0.1:{hport}", "pair
                                 "lan": "10.0.0.0/24", "receiver_config": str(receiver_json)}))
 # Pass 1's sharp depth remembered where the lens starts (62,000: bin 62,000), as pass 3's lens-memory pass.
 (base / 'settings' / 'capture-lens-memory.json').write_text(json.dumps(
-    {"entries": [{"bin": 62000, "width": 120.2, "offset": None, "unix": 1797626600}]}))
+    {"entries": [{"bin": b, "width": float(os.environ.get('AP_MEMORY_WIDTH') or 120.2), "offset": None, "unix": 1797626600} for b in ((60000, 62000) if os.environ.get('AP_MEMORY_WIDTH') else (62000,))]}))
 env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_')}
 env['LOCALAPPDATA'] = str(inside(base / 'local'))
 session = base / 'desk' / (name + '.json')
