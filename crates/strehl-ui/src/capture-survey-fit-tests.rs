@@ -957,12 +957,15 @@ fn a_stop_before_the_survey_is_named_waits_for_its_name() {
 }
 
 /// Check of the follow-up: the watch of a survey the host has not named is
-/// bounded by the Stop's wait. A host that never names it: the watch ends
-/// once the wait is over, and nothing is sent.
+/// bounded by the Stop's wait after a give-up. A host that never names it:
+/// the watch ends once the wait is over, and nothing is sent. Review of the
+/// check: after the owner's Stop the watch goes on past the wait while the
+/// host lists the request unstarted, and a survey the host names late is
+/// still stopped, with a fresh wait, and its RAWs marked for deletion.
 #[test]
 fn the_watch_of_an_unnamed_survey_ends_with_its_wait() {
     let dir = tempfile::tempdir().unwrap();
-    let (mut ws, inbox, _run) = surveying(dir.path());
+    let (mut ws, inbox, run_dir) = surveying(dir.path());
     let mut waiting = capturing(0);
     waiting["sequence_id"] = json!(2);
     waiting["phase"] = json!("ready");
@@ -977,24 +980,52 @@ fn the_watch_of_an_unnamed_survey_ends_with_its_wait() {
         Instant::now(),
     );
     ws.connection.as_ref().unwrap().replace(s);
-    ws.stop_unnamed = Some((
-        run.clone(),
-        Instant::now() + std::time::Duration::from_secs(60),
-        true,
-    ));
-    ws.poll_tools();
-    assert!(ws.stop_unnamed.is_some(), "dropped inside its wait");
-    ws.stop_unnamed = Some((
-        run,
-        Instant::now() - std::time::Duration::from_secs(1),
-        true,
-    ));
-    ws.poll_tools();
-    assert!(ws.stop_unnamed.is_none(), "watched past its wait");
-    assert!(ws.stop_sequence.is_none() && ws.discard_sequence.is_none());
-    while let Some(r) = inbox.command() {
-        assert!(!format!("{:?}", r.command).starts_with("Stop"));
+    for owner in [false, true] {
+        ws.stop_unnamed = Some((
+            run.clone(),
+            Instant::now() + std::time::Duration::from_secs(60),
+            owner,
+        ));
+        ws.poll_tools();
+        assert!(
+            ws.stop_unnamed.is_some(),
+            "owner {owner}: dropped inside its wait"
+        );
+        ws.stop_unnamed = Some((
+            run.clone(),
+            Instant::now() - std::time::Duration::from_secs(1),
+            owner,
+        ));
+        ws.poll_tools();
+        assert_eq!(
+            ws.stop_unnamed.is_some(),
+            owner,
+            "owner {owner}: the give-up's watch ends with its wait, the owner's does not"
+        );
+        assert!(ws.stop_sequence.is_none() && ws.discard_sequence.is_none());
+        while let Some(r) = inbox.command() {
+            assert!(!format!("{:?}", r.command).starts_with("Stop"));
+        }
     }
+    // The owner's Stop, the wait long over: the host names the survey as
+    // sequence 5 and takes it. The Stop goes to it.
+    let mut started = capturing(1);
+    started["sequence_id"] = json!(5);
+    started["capabilities"]["run_request"] = json!(true);
+    started["capture_requests"] = json!([{"id": "survey-req", "sequence_id": 5,
+        "run": run_dir.file_name().unwrap().to_str().unwrap()}]);
+    ws.connection
+        .as_ref()
+        .unwrap()
+        .replace(with_folder(snapshot(started, true), &run_dir));
+    ws.poll_tools();
+    let mut sent = Vec::new();
+    while let Some(r) = inbox.command() {
+        sent.push(format!("{:?}", r.command));
+    }
+    assert!(sent.iter().any(|c| c.starts_with("Stop")), "{sent:?}");
+    assert_eq!(ws.discard_sequence.as_ref().map(|d| d.0), Some(5));
+    assert!(ws.stop_unnamed.is_none());
 }
 
 /// A live view simulated from a run's long RAWs (the grounding's

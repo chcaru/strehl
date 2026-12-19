@@ -1,0 +1,7 @@
+fin-cli-apc exit 0
+fin-rustfmt exit 0
+fin-cli-clippy exit 101
+fin-ui-tests exit 0
+fin-ui-clippy exit 0
+fin-ui-fmt exit 0
+done

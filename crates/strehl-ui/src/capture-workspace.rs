@@ -1105,17 +1105,28 @@ impl CaptureWorkspace {
         }
         // Review of lane qf-survey (decision 4): a survey given up on before
         // the host named its run, watched until the Stop's wait runs out; once
-        // named, its Stop is asked for below.
+        // named, its Stop is asked for below. Review of the check: after the
+        // owner's Stop (`discard`) the watch lasts while the host still lists
+        // the request unstarted, past that wait, and a survey named late is
+        // given a fresh wait for its Stop: the owner's Stop never lapses into
+        // a survey that then runs to its end. The watch ends when the host
+        // names the run, refuses it or no longer lists it.
         if let Some((mut run, until, discard)) = self.stop_unnamed.take() {
             let lost = matches!(run.observe(&s), own_run::Sight::Lost(_));
+            let now = Instant::now();
             match run.named() {
                 Some(q) => {
+                    let until = if discard {
+                        until.max(now + STOP_SEQUENCE_WAIT)
+                    } else {
+                        until
+                    };
                     self.stop_sequence = Some((q, until, run.asked.clone()));
                     if discard {
                         self.discard_sequence = Some((q, run.asked.clone()));
                     }
                 }
-                None if !lost && Instant::now() <= until => {
+                None if !lost && (discard || now <= until) => {
                     self.stop_unnamed = Some((run, until, discard));
                 }
                 None => {}
@@ -2663,10 +2674,14 @@ impl CaptureWorkspace {
         let arms = measure::arms(
             reference,
             &self.pass.compare,
-            // Lane qf-survey: the sharp depth the survey was planned for.
+            // Lane qf-apcompare: spaced for the sharp depth the survey
+            // measured (lane qf-survey's planned one when it measured none).
             (
                 f64::from(busiest),
-                self.pass.survey_w0.unwrap_or(self.pass.w0),
+                measure::arm_width(
+                    self.pass.facts.survey.as_ref(),
+                    self.pass.survey_w0.unwrap_or(self.pass.w0),
+                ),
             ),
             long,
             &options,
@@ -2689,6 +2704,11 @@ impl CaptureWorkspace {
         if arms.is_empty() {
             return fail(&mut self.pass, "no shutter for the other apertures");
         }
+        // Lane qf-apcompare: what the arms cost, said in the snapshot.
+        self.pass.facts.compare_plan = Some(measure::arms_price(
+            &arms,
+            s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+        ));
         Some(measure::Stage::Compare(Box::new(measure::Compare {
             reference,
             arms,
@@ -2898,6 +2918,12 @@ impl CaptureWorkspace {
                                     c.result["width"] = restated["step"]["width"].clone();
                                     c.result["suggested_step"] =
                                         restated["step"]["suggested_step"].clone();
+                                    // Lane qf-apcompare: the summary agrees
+                                    // with the readout (both the chosen
+                                    // aperture's, the measured named).
+                                    if restated["summary"].is_string() {
+                                        c.result["summary"] = restated["summary"].clone();
+                                    }
                                     c.result["survey"] = restated.clone();
                                 }
                                 self.pass.facts.survey = Some(restated);

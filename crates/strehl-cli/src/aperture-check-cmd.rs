@@ -28,11 +28,13 @@
 //! tell" when it does not, or when too few tiles are clean.
 //!
 //! The choice: each arm's fine-detail amplitude (0.10 to 0.25 cycles/px)
-//! over the reference's, with a bootstrap error over tiles. The best is the
-//! largest; any aperture within max(2 sigma, 10 %) of it ties, and of tied
-//! apertures the widest is chosen (shorter exposure, the same detail): a
-//! narrower aperture must beat the wider by about 10 %, the size of the
-//! biases that favour it ([`TIE_SHARE`]).
+//! over the reference's, with an error from a bootstrap over tiles and a
+//! delete-one jackknife over frames (lane qf-apcompare). The best is the
+//! largest; any aperture within max(2 sigma, 10 %) of it ties. A tie keeps
+//! the reference, the standing aperture ([`choose`]); a clear winner moves
+//! the choice to the widest aperture tied with it (shorter exposure, the
+//! same detail). The 10 % is the size of the biases that favour the
+//! narrower aperture ([`TIE_SHARE`]).
 //!
 //! Read-only over the runs.
 
@@ -102,6 +104,8 @@ const MID_RINGS: [usize; 2] = [1, 2];
 const CLIP_SHARE: f32 = 0.94;
 const R2_MIN: f64 = 0.6;
 const S_MIN: f64 = 10.0;
+/// The width grid's top at least; a third of the frames' span when that is
+/// more ([`s_max`]).
 const S_MAX: f64 = 80.0;
 const S_STEP: f64 = 2.0;
 /// Fewer tiles than this: the arm cannot be judged.
@@ -626,12 +630,30 @@ pub struct TileFit {
     pub r2: f64,
     pub good: bool,
     pub rings: [f64; RINGS],
+    /// Each ring's fitted width (its height is at `z0` with it).
+    pub ring_s: [f64; RINGS],
 }
 
-fn s_grid() -> impl Iterator<Item = f64> {
+fn s_grid(top: f64) -> impl Iterator<Item = f64> {
     (0..)
         .map(|k| S_MIN + S_STEP * f64::from(k))
-        .take_while(|s| *s <= S_MAX + 1e-9)
+        .take_while(move |s| *s <= top + 1e-9)
+}
+
+/// The width grid's top for frames at `z`: [`S_MAX`], or a third of their
+/// span when that is more (lane qf-apcompare). A Gaussian a third of the
+/// span wide still has frames 1.5 widths out on each side of a centred
+/// peak; f/11 at the close-up (s about 80, FWHM 188 units) sat on the old
+/// top and was never judged.
+pub fn s_max(z: &[f64]) -> f64 {
+    let (lo, hi) = z
+        .iter()
+        .fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
+    if hi > lo {
+        S_MAX.max((hi - lo) / 3.0)
+    } else {
+        S_MAX
+    }
 }
 
 /// `c` against `z`: the least-squares `A exp(-(z - z0)^2 / 2 s^2)` with A
@@ -653,12 +675,31 @@ pub fn gauss_fit(c: &[f64], z: &[f64], z0_fixed: Option<f64>) -> (f64, f64, f64,
             (0..=k).map(|i| lo - 30.0 + i as f64).collect()
         }
     };
-    for s in s_grid() {
+    // Lens positions and the 1-unit grid are whole units: the Gaussian at
+    // each whole distance once per width, the same values as computed in
+    // the loop (lane qf-apcompare: the jackknife refits every arm).
+    let whole = centres.len() > 1 && z.iter().chain(&centres).all(|v| v.fract() == 0.0);
+    let reach = if whole {
+        (hi - lo + 32.0).max(0.0) as usize
+    } else {
+        0
+    };
+    let mut table = vec![0.0f64; reach + 1];
+    for s in s_grid(s_max(z)) {
+        if whole {
+            for (d, t) in table.iter_mut().enumerate() {
+                *t = (-(d as f64).powi(2) / (2.0 * s * s)).exp();
+            }
+        }
         for &z0 in &centres {
             let mut cg = 0.0;
             let mut gg = 0.0;
             for (ci, zi) in c.iter().zip(z) {
-                let g = (-(zi - z0).powi(2) / (2.0 * s * s)).exp();
+                let g = if whole {
+                    table[(zi - z0).abs() as usize]
+                } else {
+                    (-(zi - z0).powi(2) / (2.0 * s * s)).exp()
+                };
                 cg += ci * g;
                 gg += g * g;
             }
@@ -685,6 +726,20 @@ pub fn gauss_fit(c: &[f64], z: &[f64], z0_fixed: Option<f64>) -> (f64, f64, f64,
 
 /// Per tile, the arm's fit over `frames` (indices into the arm's frames).
 pub fn fit_arm(arm: &Arm, frames: &[usize], tiles: &[usize]) -> Vec<TileFit> {
+    fit_arm_with(arm, frames, tiles, None)
+}
+
+/// [`fit_arm`], each ring's width free, or held at `held`'s (placed over
+/// all tiles): the jackknife's refits keep the full fit's ring widths, so a
+/// frame left out tests what that frame's values carry, not a fit given a
+/// gap twice the arm's spacing (where a free width finds again the narrow,
+/// overshooting peak the dense arms are there to prevent).
+fn fit_arm_with(
+    arm: &Arm,
+    frames: &[usize],
+    tiles: &[usize],
+    held: Option<&[TileFit]>,
+) -> Vec<TileFit> {
     let z: Vec<f64> = frames.iter().map(|&i| arm.frames[i].focus).collect();
     let spacing = {
         let mut d: Vec<f64> = z
@@ -698,6 +753,7 @@ pub fn fit_arm(arm: &Arm, frames: &[usize], tiles: &[usize]) -> Vec<TileFit> {
     let (zmin, zmax) = z
         .iter()
         .fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
+    let top = s_max(&z);
     tiles
         .par_iter()
         .map(|&t| {
@@ -707,9 +763,16 @@ pub fn fit_arm(arm: &Arm, frames: &[usize], tiles: &[usize]) -> Vec<TileFit> {
                 .collect();
             let (a, z0, s, r2) = gauss_fit(&refc, &z, None);
             let mut rings = [0.0; RINGS];
-            for (r, ring) in rings.iter_mut().enumerate() {
+            let mut ring_s = [0.0; RINGS];
+            for r in 0..RINGS {
                 let c: Vec<f64> = frames.iter().map(|&i| arm.frames[i].cross[t][r]).collect();
-                *ring = gauss_fit(&c, &z, Some(z0)).0;
+                (rings[r], ring_s[r]) = match held {
+                    Some(h) => (height_at(&c, &z, z0, h[t].ring_s[r]), h[t].ring_s[r]),
+                    None => {
+                        let (a, _, rs, _) = gauss_fit(&c, &z, Some(z0));
+                        (a, rs)
+                    }
+                };
             }
             let below = z.iter().filter(|v| **v < z0).count();
             let above = z.iter().filter(|v| **v > z0).count();
@@ -717,7 +780,7 @@ pub fn fit_arm(arm: &Arm, frames: &[usize], tiles: &[usize]) -> Vec<TileFit> {
                 && z0 >= zmin + spacing
                 && z0 <= zmax - spacing
                 && s > S_MIN
-                && s < S_MAX
+                && s < top
                 && a > 0.0
                 && z.len() >= 5
                 && below >= 2
@@ -729,9 +792,26 @@ pub fn fit_arm(arm: &Arm, frames: &[usize], tiles: &[usize]) -> Vec<TileFit> {
                 r2,
                 good,
                 rings,
+                ring_s,
             }
         })
         .collect()
+}
+
+/// The least-squares height of `exp(-(z - z0)^2 / 2 s^2)` through `c`, at
+/// least 0 ([`gauss_fit`]'s at one centre and one width).
+fn height_at(c: &[f64], z: &[f64], z0: f64, s: f64) -> f64 {
+    if s <= 0.0 {
+        // The full fit found no positive height at any width.
+        return 0.0;
+    }
+    let (mut cg, mut gg) = (0.0, 0.0);
+    for (ci, zi) in c.iter().zip(z) {
+        let g = (-(zi - z0).powi(2) / (2.0 * s * s)).exp();
+        cg += ci * g;
+        gg += g * g;
+    }
+    if gg > 1e-30 { (cg / gg).max(0.0) } else { 0.0 }
 }
 
 // ------------------------------------------------------------------ verdict
@@ -757,6 +837,25 @@ pub struct Compared {
     pub width_ratio: f64,
     /// Enough tiles to judge.
     pub measured: bool,
+    /// Lane qf-apcompare: the error of `fine` from the frames, a
+    /// delete-one-frame jackknife over this arm's frames and the
+    /// reference's (each refitted on the same tiles, the focus band free,
+    /// each ring's width held at the full fit's): how much the reading rests
+    /// on single frames. `fine_error` stays the bootstrap over tiles.
+    pub fine_error_frames: f64,
+    /// Both together (`fine_error` and `fine_error_frames` in quadrature):
+    /// the error the choice uses ([`Compared::error`]).
+    pub fine_error_total: f64,
+    /// The jackknife's readings: `fine` with each of this arm's frames left
+    /// out in turn, then each of the reference's.
+    pub fine_leave_one_out: Vec<f64>,
+}
+
+impl Compared {
+    /// The error the choice uses: the tiles' and the frames' together.
+    pub fn error(&self) -> f64 {
+        self.fine_error.hypot(self.fine_error_frames)
+    }
 }
 
 /// Small deterministic generator for the bootstrap.
@@ -841,7 +940,72 @@ pub fn compare(
         focus_shift_error: 1.2533 * 1.4826 * mad / (n as f64).sqrt(),
         width_ratio: median(&mut w),
         measured: n >= MIN_TILES,
+        fine_error_frames: 0.0,
+        fine_error_total: sd(&boots_fine),
+        fine_leave_one_out: Vec::new(),
     }
+}
+
+/// Fits of `arm` with each of `frames` left out in turn, on `tiles`
+/// (placed over `ntiles`), each ring's width held at `held`'s.
+fn leave_one_out(
+    arm: &Arm,
+    frames: &[usize],
+    tiles: &[usize],
+    ntiles: usize,
+    held: &[TileFit],
+) -> Vec<Vec<TileFit>> {
+    (0..frames.len())
+        .map(|k| {
+            let kept: Vec<usize> = frames
+                .iter()
+                .enumerate()
+                .filter(|(j, _)| *j != k)
+                .map(|(_, &f)| f)
+                .collect();
+            let fits = fit_arm_with(arm, &kept, tiles, Some(held));
+            let mut full = vec![TileFit::default(); ntiles];
+            for (i, &t) in tiles.iter().enumerate() {
+                full[t] = fits[i];
+            }
+            full
+        })
+        .collect()
+}
+
+/// The delete-one jackknife's variance of the values `v`.
+fn jackknife_var(v: &[f64]) -> f64 {
+    let n = v.len() as f64;
+    if n < 2.0 {
+        return 0.0;
+    }
+    let m = v.iter().sum::<f64>() / n;
+    (n - 1.0) / n * v.iter().map(|x| (x - m).powi(2)).sum::<f64>()
+}
+
+/// Lane qf-apcompare: the frames' error of `fine` over `idx`: the arm's
+/// frames left out one at a time (`arm_out`) against the full reference,
+/// and the reference's (`ref_out`) against the full arm, the two
+/// jackknife variances added; with the readings. On rig day 12's aperture
+/// series it covered the miss of every sparse (old) arm and read about 0.01
+/// for the dense ones, as their spread over sampling offsets.
+fn frame_error(
+    arm: &[TileFit],
+    refs: &[TileFit],
+    arm_out: &[Vec<TileFit>],
+    ref_out: &[Vec<TileFit>],
+    idx: &[usize],
+) -> (f64, Vec<f64>) {
+    let a: Vec<f64> = arm_out
+        .iter()
+        .map(|f| amp(f, refs, idx, &FINE_RINGS))
+        .collect();
+    let r: Vec<f64> = ref_out
+        .iter()
+        .map(|f| amp(arm, f, idx, &FINE_RINGS))
+        .collect();
+    let error = (jackknife_var(&a) + jackknife_var(&r)).sqrt();
+    (error, a.into_iter().chain(r).collect())
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
@@ -879,6 +1043,11 @@ pub struct Check {
     pub verdict: &'static str,
     pub reason: String,
     pub seconds: f64,
+    /// Lane qf-apcompare: the apertures within the error of the best
+    /// reading (the reference among them keeps it), and whether the choice
+    /// is the reference kept so.
+    pub within_error: Vec<u64>,
+    pub kept_within_error: bool,
 }
 
 /// "f/8" for 800.
@@ -891,30 +1060,59 @@ pub fn f_label(f: u64) -> String {
     }
 }
 
-/// The choice among the reference (1, no error) and the measured arms: the
-/// widest within the tie margin of the best.
-pub fn choose(reference: u64, compared: &[Compared]) -> u64 {
+/// Whether two readings (f-number, amplitude, error) lie within the error
+/// of each other: max(2 sigma of both, 10 % of the larger).
+fn within_error(a: (u64, f64, f64), b: (u64, f64, f64)) -> bool {
+    let margin = (TIE_SIGMAS * a.2.hypot(b.2)).max(TIE_SHARE * a.1.max(b.1));
+    (a.1 - b.1).abs() <= margin
+}
+
+/// The candidates: the reference (1, no error) and the measured arms with
+/// their whole error ([`Compared::error`]).
+fn candidates(reference: u64, compared: &[Compared]) -> Vec<(u64, f64, f64)> {
     let mut cands: Vec<(u64, f64, f64)> = vec![(reference, 1.0, 0.0)];
     cands.extend(
         compared
             .iter()
             .filter(|c| c.measured)
-            .map(|c| (c.f_number, c.fine, c.fine_error)),
+            .map(|c| (c.f_number, c.fine, c.error())),
     );
+    cands
+}
+
+/// The apertures within the error of the best reading.
+pub fn tied_with_best(reference: u64, compared: &[Compared]) -> Vec<u64> {
+    let cands = candidates(reference, compared);
     let best = cands
         .iter()
         .copied()
         .max_by(|a, b| a.1.total_cmp(&b.1))
         .expect("the reference");
-    cands
+    let mut tied: Vec<u64> = cands
         .iter()
-        .filter(|c| {
-            let margin = (TIE_SIGMAS * c.2.hypot(best.2)).max(TIE_SHARE * best.1);
-            c.1 >= best.1 - margin
-        })
+        .filter(|c| within_error(**c, best))
         .map(|c| c.0)
-        .min()
-        .unwrap_or(reference)
+        .collect();
+    tied.sort_unstable();
+    tied
+}
+
+/// The choice among the reference and the measured arms. Lane
+/// qf-apcompare: **within the error the standing aperture stays.** The
+/// reference is the standing aperture (the pass surveys at the lens's
+/// preferred one, the owner's f/8, and compares only from it), so when it
+/// is within the error of the best reading it is kept: a tie never moves the
+/// plan, for exposure or anything else. Only a reading clearly beyond the
+/// error moves it, then as before: the widest aperture within the error of
+/// the best (the same detail for less exposure). Before, the widest tied
+/// aperture was chosen even over the reference, and two of rig day 12's
+/// three calibrations moved the close-up to f/5.6 on a tie.
+pub fn choose(reference: u64, compared: &[Compared]) -> u64 {
+    let tied = tied_with_best(reference, compared);
+    if tied.contains(&reference) {
+        return reference;
+    }
+    tied.into_iter().min().unwrap_or(reference)
 }
 
 /// The whole check over arms already read.
@@ -981,6 +1179,7 @@ pub fn analyse(reference: u64, arms: &[Arm]) -> Result<Check> {
         Control::default()
     };
     let mut compared = Vec::new();
+    let mut judged = Vec::new();
     for (k, a) in arms.iter().enumerate() {
         if k == r {
             continue;
@@ -991,7 +1190,26 @@ pub fn analyse(reference: u64, arms: &[Arm]) -> Result<Check> {
             .copied()
             .filter(|&t| ref_fit[t].good && fit[t].good)
             .collect();
-        compared.push(compare(a.f_number, &fit, &ref_fit, &idx, 5 + k as u64));
+        let c = compare(a.f_number, &fit, &ref_fit, &idx, 5 + k as u64);
+        if c.measured {
+            judged.push((compared.len(), k, fit, idx));
+        }
+        compared.push(c);
+    }
+    // Lane qf-apcompare: the frames' error, each judged arm's frames and the
+    // reference's left out in turn on the tiles judged.
+    if !judged.is_empty() {
+        let mut union: Vec<usize> = judged.iter().flat_map(|j| j.3.iter().copied()).collect();
+        union.sort_unstable();
+        union.dedup();
+        let ref_out = leave_one_out(&arms[r], &all_frames(&arms[r]), &union, ntiles, &ref_fit);
+        for (i, k, fit, idx) in &judged {
+            let arm_out = leave_one_out(&arms[*k], &all_frames(&arms[*k]), idx, ntiles, fit);
+            let c = &mut compared[*i];
+            (c.fine_error_frames, c.fine_leave_one_out) =
+                frame_error(fit, &ref_fit, &arm_out, &ref_out, idx);
+            c.fine_error_total = c.error();
+        }
     }
     compared.sort_by_key(|c| c.f_number);
     let measurable = control.passed && compared.iter().any(|c| c.measured);
@@ -1000,6 +1218,12 @@ pub fn analyse(reference: u64, arms: &[Arm]) -> Result<Check> {
     } else {
         reference
     };
+    let within = if measurable {
+        tied_with_best(reference, &compared)
+    } else {
+        Vec::new()
+    };
+    let kept_within_error = choice == reference && within.iter().any(|f| *f != reference);
     let reason = reason(reference, choice, &compared, &control);
     Ok(Check {
         reference,
@@ -1031,6 +1255,8 @@ pub fn analyse(reference: u64, arms: &[Arm]) -> Result<Check> {
         },
         reason,
         seconds: 0.0,
+        within_error: within,
+        kept_within_error,
     })
 }
 
@@ -1060,7 +1286,7 @@ fn reason(reference: u64, choice: u64, compared: &[Compared], control: &Control)
             compared
                 .iter()
                 .find(|c| c.f_number == f && c.measured)
-                .map(|c| (c.fine, c.fine_error))
+                .map(|c| (c.fine, c.error()))
         }
     };
     if !compared.iter().any(|c| c.measured) {
@@ -1070,7 +1296,7 @@ fn reason(reference: u64, choice: u64, compared: &[Compared], control: &Control)
             f_label(reference)
         );
     }
-    let Some((chosen, _)) = level(choice) else {
+    let Some((chosen, chosen_error)) = level(choice) else {
         return format!(
             "{} kept: no other aperture could be judged",
             f_label(reference)
@@ -1083,8 +1309,12 @@ fn reason(reference: u64, choice: u64, compared: &[Compared], control: &Control)
         .collect();
     others.sort_unstable();
     for f in others {
-        let Some((v, _)) = level(f) else { continue };
+        let Some((v, e)) = level(f) else { continue };
         let x = chosen / v;
+        // Lane qf-apcompare: the words follow the choice's own rule (the
+        // whole error, `within_error`), not a fixed 10 %: rig day 12's pass 2
+        // said "finest detail x1.17 over f/8" of a reading inside its error.
+        let tied = within_error((choice, chosen, chosen_error), (f, v, e));
         let light = (f as f64 / choice as f64).powi(2);
         let exposure = if f > choice {
             format!(
@@ -1098,16 +1328,19 @@ fn reason(reference: u64, choice: u64, compared: &[Compared], control: &Control)
         } else {
             String::new()
         };
-        let words = if x >= 1.0 + TIE_SHARE {
+        let words = if !tied && x > 1.0 {
             format!("finest detail \u{d7}{x:.2} over {}", f_label(f))
-        } else if x <= 0.98 {
+        } else if x > 0.98 {
+            // Within the error and reading no more than the choice.
+            format!("{} no better{exposure}", f_label(f))
+        } else if !tied {
+            format!("{} \u{d7}{:.2}{exposure}", f_label(f), 1.0 / x)
+        } else {
             format!(
                 "{} \u{d7}{:.2}, within the error{exposure}",
                 f_label(f),
                 1.0 / x
             )
-        } else {
-            format!("{} no better{exposure}", f_label(f))
         };
         parts.push(words);
     }

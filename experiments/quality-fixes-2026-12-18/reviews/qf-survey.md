@@ -407,3 +407,51 @@ for 55) and lies inside the 1x range (580 to 696 units of 1,356). Ordinary plans
 - Stale memory twice the truth reads +7.7 % (coarser): the remaining coarse-direction case.
 - `stop_unnamed` holds an `OwnRun` clone; it is cleared on Lost or after 60 s, and replaces any
   `stop_sequence` once named. Check against a second calibration started inside that minute.
+
+## 13. Check of the lane's Stop change (`4e3e553f9`)
+
+The lane's author changed the Stop for a survey a host that names its runs has not yet named (the owner's
+Stop and a give-up): the watch only, never the guessed number. This branch was fast-forwarded to it.
+
+- **The defect: real, narrower than its test (lowered).** `OwnRun::sequence()` returns a guess (the host's
+  number at the send, plus one) until the host names the run. The guessed Stop and delete still need
+  `Asked::judge` to say Mine. That needs kind `survey`, the exact focus positions, one RAW a plane and a
+  manifest written after the send (`capture-own-run.rs` 81-118). The lane's test reproduces it with an
+  `Asked` that carries no positions. In the product the other run must be a survey at identical
+  positions, such as the owner's next calibration landing on the same plan, within the minute. The change
+  is right anyway. On a naming host an unnamed survey has not started: the host names it in the same
+  update that counts it and sets Capturing, before any warm-up (`worker.rs` 2588-2597, warm-ups from
+  2677). So the guess could never stop the survey itself.
+- **Cases after the change** (the owner sees "Calibration stopped. The survey may still be running on
+  the camera; it is not checked or listed as a stack" in each; camera and lamp stay on as after any
+  calibration, section 5):
+  - Named within 60 s: stopped after its group, RAWs deleted.
+  - **Named after 60 s: nothing was stopped; the survey ran to its end (about 5 to 7 min), RAWs kept
+    unlisted.** Possible while the host waits for upload room before counting the run
+    (`prepare_capture`, `transfer.rs` 1170). **Fixed here** (below).
+  - Never named: the host refuses it or stops listing it, so the watch ends (`Lost`) and nothing runs. A
+    request listed and never started is watched on; it cannot run unseen.
+  - Desktop closed during the watch: nothing can be sent. If the host starts it later it runs to its end.
+    This is the same as before the lane. Closing it would need a Stop by request id on the host (a Pi
+    change), not built.
+  - A second Stop press: the calibration has already failed, so the press does nothing; the first watch
+    goes on.
+  - Stop during the sweep: no survey request exists; the pass stops as before.
+  - Stop of an ordinary capture: another code path, untouched by the diff (VERIFIED,
+    `git diff b1b1512d8..4e3e553f9 -- crates`).
+  - A host that does not name runs: the guess as before.
+- **Fixed** (`capture-workspace.rs`, the `stop_unnamed` block): after the owner's Stop the watch no
+  longer lapses at 60 s. It lasts while the host lists the request unstarted, and ends when the host
+  names, refuses or drops it. A survey named late gets a fresh 60 s wait for its Stop and its delete. A
+  give-up's watch keeps the 60 s bound (decision 4). The lane's
+  `the_watch_of_an_unnamed_survey_ends_with_its_wait` now checks both, and a late-named survey being
+  stopped.
+- **Its tests, broken my way** (`rmutate4.py`, `mutations4.txt`):
+  - S1, the owner's unnamed Stop keeping the RAWs: caught by
+    `a_stop_before_the_survey_is_named_waits_for_its_name` (exit 101).
+  - S2, my fix undone: caught by `the_watch_of_an_unnamed_survey_ends_with_its_wait` (exit 101).
+- Commands:
+  - `cargo test --locked -p strehl-ui`: exit 0, 2035 passed.
+  - `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings`: exit 0.
+  - `cargo fmt -p strehl-ui -- --check`: exit 0.
+  - `cargo test --locked -p strehl-ui -- survey_fit_tests`: exit 0, 16 passed.
