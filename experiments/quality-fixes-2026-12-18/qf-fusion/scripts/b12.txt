@@ -1,0 +1,4 @@
+# CPU-fold proofs at the integration's lean limits (read-ahead 512 MiB, 3 decoders, 1 pyramid worker), restoration
+# off, on night 11's product (four-shot, highlight groups at 1.3 s and 1/8 s under an 8 s base). The map comes from
+# the first render (its own solve), then pinned.
+stack N-c20-cpu c20 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GPU_FOLD=off STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1

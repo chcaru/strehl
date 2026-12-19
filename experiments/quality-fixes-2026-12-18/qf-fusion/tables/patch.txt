@@ -1,0 +1,10 @@
+work/L0/master.tiff box (4849,4809) r 20: max 39.819; neutral plateau px 0 (value -); bright non-plateau px 1045; magenta px 9
+work/Lfusoff/master.tiff box (4849,4809) r 20: max 1.414; neutral plateau px 1069 (value 1.069); bright non-plateau px 67; magenta px 67
+work/Lk1/master.tiff box (4849,4809) r 20: max 42.846; neutral plateau px 0 (value -); bright non-plateau px 1294; magenta px 151
+work/Lk2/master.tiff box (4849,4809) r 20: max 42.970; neutral plateau px 0 (value -); bright non-plateau px 1175; magenta px 107
+work/Lk4/master.tiff box (4849,4809) r 20: max 43.189; neutral plateau px 0 (value -); bright non-plateau px 1083; magenta px 15
+work/Lk8/master.tiff box (4849,4809) r 20: max 42.949; neutral plateau px 0 (value -); bright non-plateau px 1054; magenta px 13
+work/Lk16/master.tiff box (4849,4809) r 20: max 40.940; neutral plateau px 0 (value -); bright non-plateau px 1047; magenta px 9
+work/Lk1d8/master.tiff box (4849,4809) r 20: max 39.933; neutral plateau px 0 (value -); bright non-plateau px 1324; magenta px 176
+work/G0/master.tiff box (4842,4798) r 20: max 8.029; neutral plateau px 635 (value 6.725); bright non-plateau px 453; magenta px 161
+work/Gk4/master.tiff box (4842,4798) r 20: max 7.512; neutral plateau px 710 (value 6.725); bright non-plateau px 409; magenta px 149

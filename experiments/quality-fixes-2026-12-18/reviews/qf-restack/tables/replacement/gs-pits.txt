@@ -1,0 +1,5 @@
+C:/strehl-scratch/impl/qf-review-restack/npy/desk-gs.npy holes 1 pixels 1
+C:/strehl-scratch/impl/qf-review-restack/npy/c20-gs.npy holes 1 pixels 1
+desk-gs.npy pits 0 pixels 0 largest 0 (strips of 1024 rows with 8 rows overlap; a pit on an overlap can count twice)
+c20-gs.npy pits 0 pixels 0 largest 0 (strips of 1024 rows with 8 rows overlap; a pit on an overlap can count twice)
+exit 0

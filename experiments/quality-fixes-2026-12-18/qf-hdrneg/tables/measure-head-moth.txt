@@ -1,0 +1,21 @@
+running 1 test
+head-tests.exe : master C:\Users\chris\Pictures\Strehl\strehl-1796662060204-26336-0\master.tiff 9504x6336, baseline 
+Some(DisplayBaseline { black: 0.00023055683, white: 1.7859172, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) 
+})
+reimplementation mismatches against developed_sample: 0
+harness odd against the product's NegativeCurve::Odd, mismatches: 0
+sampled every 3rd pixel: 12818182 visible under 0.6 of white, 990071 with a negative sRGB channel (7.72 %)
+control, no negative channel, today: dE p50 0.11 p95 0.96 (n 1689474)
+no negative channel: in2020 against today, dE p50 0.11 p95 1.01 p99 2.24
+variant | negative px: chroma / sdr2020 p5 p50 p95 | dE x100 vs sdr2020 p50 p95
+today          | 0.939 1.042 1.342 | 0.75 4.86
+odd            | 0.912 1.008 1.111 | 0.70 2.81
+ref-self       | 1.000 1.000 1.000 | 0.00 0.00
+ref-chroma1.3  | 1.300 1.300 1.300 | 3.11 5.99
+neg-doubled    | 0.963 1.115 4.118 | 1.59 28.91
+in2020         | 1.000 1.039 1.259 | 0.46 5.26
+in2020-odd     | 1.000 1.039 1.134 | 0.46 3.37
+sdr709         | 0.815 0.895 0.942 | 1.76 3.42
+test qf_hdrneg_tests::qfh_measure ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 12.79s
+moth exit 0

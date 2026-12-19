@@ -1,0 +1,5 @@
+run 35 exit 101
+test display_region::tests::cancellation_during_development_publishes_no_partial_pixels ... FAILED
+thread 'display_region::tests::cancellation_during_development_publishes_no_partial_pixels' (104516) panicked at crates\strehl-edit\src\display-region-tests.rs:236:5:
+test result: FAILED. 138 passed; 1 failed; 4 ignored; 0 measured; 0 filtered out; finished in 1.79s
+base serial: 1 of 100 runs failed (args: --test-threads=1)

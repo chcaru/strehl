@@ -1,0 +1,6 @@
+# Batch 6: the seeded ground key's evidence for the owner (root's decision (a)): each picture exported again with
+# its recipe plus the key today's Develop seeds on opening (measured by a scratch test desktop on the same master),
+# from scratch copies only, the HDR preset's speed 2. The unkeyed exports are this lane's earlier ones.
+develop ggs-keyed C:\strehl-scratch\impl\restack\green-gold-scarab\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs-seeded.strehl-edits.json 2 C:\strehl-scratch\impl\qf-restack\keyed\green-gold-scarab-seeded-key-HDR-c20.avif
+develop bfly-keyed C:\strehl-scratch\impl\qf-restack\seedtest\bfly-copy\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\bfly-seeded.strehl-edits.json 2 C:\strehl-scratch\impl\qf-restack\keyed\butterfly-seeded-key-HDR-c20.avif
+develop bfly-unkeyed-copy C:\strehl-scratch\impl\qf-restack\seedtest\bfly-copy\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\bfly.strehl-edits.json 2 C:\strehl-scratch\impl\qf-restack\keyed\butterfly-no-key-HDR-c20.avif

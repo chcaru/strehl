@@ -1,0 +1,15 @@
+running 1 test
+head-tests.exe : master C:\strehl-scratch\impl\restack\glitter-weevil\master.tiff 9504x6336, baseline 
+Some(DisplayBaseline { black: -4.9910712e-5, white: 0.25748664, contrast: 0.55, exposure_gain: 1.0, shoulder: None })
+neighbourhood stage applied: true
+60217344 px; with a negative channel before the curve: 2572023 (4.27 %)
+no negative channel but Odd differs from Pass (must be 0): 0
+a negative channel but Odd equals Pass: 0
+black in Pass (all three 0): 40771107; of these not black in Odd (must be 0): 0
+most negative channel -1.48388; channels past -1 (tangent part): 372; largest change 0.27986
+negative-channel magnitudes (every 5th px): p50 0.00733 p95 0.08020 p99 0.23183
+luminance Odd against Pass over moved px: up 2542878, down 29144; luminance at or under 0 lifted over 0: 2043
+luminance ratio Odd / Pass (every 5th px, Pass over 1e-4): p1 0.9977 p50 1.0137 p99 1.2539 max 63.5243
+test qf_hdrneg_tests::qfh_invariants ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 11.04s
+glitter-weevil exit 0

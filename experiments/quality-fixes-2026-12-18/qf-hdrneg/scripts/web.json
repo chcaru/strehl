@@ -1,0 +1,16 @@
+{
+  "format": "avif",
+  "color_space": "rec2020",
+  "hdr": true,
+  "quality": 100,
+  "speed": 0,
+  "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+  },
+  "sharpen": {
+    "amount": 0.5,
+    "radius_px": 0.8,
+    "threshold": 0.016
+  }
+}

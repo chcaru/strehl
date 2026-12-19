@@ -125,8 +125,8 @@ lane's to make: put the question in the final message.
 Written on 2026-12-19 by lane `qf-records` from the records named in each item; every statement is the
 record's, with its label. The brief above is left as it was, apart from the base in "Your tree". The
 quality hunt's log carries the same outcomes under its entries, and the round's new findings as Q34 to
-Q56 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11). The section was brought up to date
-later the same day ("Since the first pass").
+Q62 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11). The section was brought up to date
+later the same day ("Since the first pass", then "The replacement and two more lanes").
 
 ### The lanes
 
@@ -240,6 +240,30 @@ Lanes added during the round:
 - **A new lane, `qf-fusion`**, works on the two fusion faults the re-stack's review found (the ladder's
   speckle and the dragonfly's cluster); its row is in the milestone ledger.
 
+### The replacement and two more lanes (later on 2026-12-19)
+
+- **Two pictures replaced.** The green scarab and the glitter weevil were re-stacked and exported in the
+  owner's library through the installed desktop, 04:00 to 04:31; each master equals the desktop master
+  the review passed, and nothing was overwritten (MEASURED). The desktop's masters differ from the first
+  reviewed ones only by the restoration's stored cutoff, which depends on the history of the owner's
+  engine cache. Records: [qf-restack.md](qf-restack.md) "The replacement",
+  [reviews/qf-restack.md](reviews/qf-restack.md) section 6.
+- **A heal spot for the dragonfly.** One Develop heal over the cluster, tested in scratch, removes its
+  colour and leaves a smooth oval seen at three times; it is kept for the owner's word
+  ([qf-restack.md](qf-restack.md) "A dust spot on the dragonfly's cluster").
+- **`qf-fusion`: reviewed negative.** The lane's fold knee (`STREHL_HIGHLIGHT_FOLD_KNEE`, off) masks the
+  ladder's speckle; the review (`qf-review-fusion`) found the cause in the input-range clamp half
+  engaged, violet and dimmer glints as the knee's costs, and no narrow repair of the cluster (MEASURED).
+  **Record only**: the code is kept as [qf-fusion/fold-knee.patch](qf-fusion/fold-knee.patch). Records:
+  [qf-fusion.md](qf-fusion.md), [reviews/qf-fusion.md](reviews/qf-fusion.md).
+- **`qf-hdrneg` (Q20): reviewed, not a gain.** `STREHL_HDR_CURVE_NEGATIVE=odd` is correct as code and
+  off byte-identical, but farther than today from a hue-and-chroma-keeping reference in the mid-tones on
+  every picture measured, and it whitens the dragonfly's real cyan glint cores (MEASURED; review
+  `qf-review-hdrneg`). Not offered to the owner. **Record only**: the code is kept as
+  [qf-hdrneg/curve-negative-odd.patch](qf-hdrneg/curve-negative-odd.patch). Records:
+  [qf-hdrneg.md](qf-hdrneg.md), [reviews/qf-hdrneg.md](reviews/qf-hdrneg.md).
+- **`qf-pinned` (Q17)** is built (`2036fe231`) and in review; its record comes with its review.
+
 ### The root's decisions
 
 - The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
@@ -261,10 +285,10 @@ At the first pass (early on 2026-12-19) candidate 20 was packaged and not instal
 not run, the re-stack waiting for the install and the veil's step 0 running. All four have moved
 (above). Open now:
 
-- The owner's answers: whether to replace each published picture with its fresh file (the dragonfly
-  with its caveat, the green-gold scarab from its 12-05 capture), and whether to park the veil or fund
-  one of its two routes.
+- The owner's answers: the green-gold scarab and the butterfly (the seeded ground key), the dragonfly
+  (the heal spot), and whether to park the veil or fund one of its two routes. The green scarab and the
+  glitter weevil are done.
 - The phone is to be paired again: its old link holds the old key.
 - The renewal's backups, which hold the old key, are kept for a roll-back until the root's word.
-- Lane `qf-fusion` is working; its review is to come.
+- Lane `qf-pinned`'s review is running.
 - What candidate 20 has not proven: [integration.md](integration.md) section 15.

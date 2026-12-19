@@ -1,0 +1,13 @@
+work/L0/master.tiff edge 171.2 inside 1.7
+work/Lfusoff/master.tiff edge 66.3 inside 1.7
+work/Lk1/master.tiff edge 73.9 inside 0.0
+work/Lk2/master.tiff edge 58.2 inside 0.0
+work/Lk4/master.tiff edge 62.0 inside 0.0
+work/Lk8/master.tiff edge 151.1 inside 0.0
+work/Lk16/master.tiff edge 173.4 inside 0.9
+work/Lk1d8/master.tiff edge 71.2 inside 0.9
+work/Ldump/master.tiff edge 104.3 inside 0.9
+work/Ldumpoff/master.tiff edge 48.4 inside 0.0
+work/Lk4dump/master.tiff edge 47.8 inside 0.0
+work/G0/master.tiff edge 13.6 inside 0.0
+work/Gk4/master.tiff edge 19.6 inside 0.0

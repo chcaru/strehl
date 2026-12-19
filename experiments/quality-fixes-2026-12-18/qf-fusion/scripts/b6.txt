@@ -1,0 +1,3 @@
+# Dose-response: the log knee at 8 and 16 x full on the ladder.
+stack Lk8 fix3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=8
+stack Lk16 fix3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=16

@@ -40,6 +40,8 @@ MEMSW = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_P
 OWNER_AREAS = [pathlib.Path('D:/StrehlCaptures'), pathlib.Path(os.environ['LOCALAPPDATA']),
                pathlib.Path('C:/Users/chris/Pictures/Strehl'), pathlib.Path('D:/edited')]
 KILL_UNDER = 10.0
+# The root's quiet.flag of 2026-12-19 03:21 is raised for this lane: QF_FLAG_IS_MINE=1 lets its jobs run under it.
+FLAG_IS_MINE = os.environ.get('QF_FLAG_IS_MINE') == '1'
 
 
 def free_gb():
@@ -154,7 +156,7 @@ def acquire(tag, need_gb):
     waited = 0
     while True:
         names = sorted(t.name for t in QUEUE.iterdir())
-        if names and names[0] == ticket.name and not QUIET.exists() and not LOCK.exists():
+        if names and names[0] == ticket.name and (FLAG_IS_MINE or not QUIET.exists()) and not LOCK.exists():
             try:
                 LOCK.mkdir()
                 break
@@ -170,7 +172,7 @@ def acquire(tag, need_gb):
     while True:
         i, w = idle()
         fg = free_gb()
-        if i >= 300 and w == 0 and fg >= need_gb and not QUIET.exists():
+        if i >= 300 and w == 0 and fg >= need_gb and (FLAG_IS_MINE or not QUIET.exists()):
             return ticket
         if waited % 600 == 0:
             note('%s lock held, waiting: idle_s %d wow %d available %.1f GB quiet %s' % (tag, i, w, fg, QUIET.exists()))

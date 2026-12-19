@@ -1,0 +1,2 @@
+# Dragonfly: every frame's prepared planes at the cluster (CPU preparation, GPU fold), restoration off, host finish dump too.
+stack Dframes fix2 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_GPU_PREP=off STREHL_DEVICE_FINISH=off STREHL_QF_FRAME_DUMP=C:\strehl-scratch\impl\qf-fusion\dumps\Dframes STREHL_QF_FINISH_DUMP=C:\strehl-scratch\impl\qf-fusion\dumps\Dframes-finish STREHL_QF_FINISH_ROI=2840,1310,96,96

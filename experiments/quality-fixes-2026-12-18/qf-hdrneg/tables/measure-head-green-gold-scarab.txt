@@ -1,0 +1,21 @@
+running 1 test
+head-tests.exe : master C:\strehl-scratch\impl\restack\green-gold-scarab\master.tiff 9504x6336, baseline 
+Some(DisplayBaseline { black: -4.9597467e-5, white: 0.43570122, contrast: 0.55, exposure_gain: 1.0, shoulder: 
+Some(0.8) })
+reimplementation mismatches against developed_sample: 0
+harness odd against the product's NegativeCurve::Odd, mismatches: 0
+sampled every 3rd pixel: 3728742 visible under 0.6 of white, 238116 with a negative sRGB channel (6.39 %)
+control, no negative channel, today: dE p50 0.39 p95 1.16 (n 498467)
+no negative channel: in2020 against today, dE p50 0.39 p95 1.17 p99 1.57
+variant | negative px: chroma / sdr2020 p5 p50 p95 | dE x100 vs sdr2020 p50 p95
+today          | 0.916 1.093 2.022 | 0.92 9.40
+odd            | 0.897 1.023 1.281 | 0.51 2.74
+ref-self       | 1.000 1.000 1.000 | 0.00 0.00
+ref-chroma1.3  | 1.300 1.300 1.300 | 2.43 5.21
+neg-doubled    | 0.944 1.260 5.269 | 2.14 36.92
+in2020         | 1.000 1.061 1.713 | 0.50 7.05
+in2020-odd     | 1.000 1.061 1.316 | 0.50 3.13
+sdr709         | 0.802 0.873 0.930 | 1.21 2.95
+test qf_hdrneg_tests::qfh_measure ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 11.85s
+green-gold-scarab exit 0

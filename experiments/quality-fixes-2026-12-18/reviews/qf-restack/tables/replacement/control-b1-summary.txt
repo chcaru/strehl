@@ -1,0 +1,6 @@
+control b1 sharpened
+samples (pixels) differing in any channel: 4194304 of 4194304; largest |b - a| 2.4673 (linear)
+energy of d by band (cube-root luma): low (sigma > 16 px) 0.0548, mid (1-16 px) 0.2287, fine (< 1 px) 0.7165
+tile level change |mean d| / mean code over 61 lit tiles (mean code > 0.1): max 0.0039, p99 0.0037, median 0.00262 (0.0066 is 2 % of light)
+shift of b against a over 4 tiles: median (+0.000, +0.001) px, largest |shift| 0.001 px
+fine-band ratio b / a over tiles with detail (fine rms of a > 0.005): median 1.111, p5 1.089, p95 1.120 over 62 tiles

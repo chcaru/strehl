@@ -1,0 +1,6 @@
+# fix3 (log and linear knees). Dragonfly at the log knee 4; ladder and dragonfly at linear knees 1/8 and 2/8.
+stack Dk4 fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4
+stack Lk1d8 fix3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1/8
+stack Dk1d8 fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1/8
+# Dragonfly: every frame's prepared planes at the cluster (CPU preparation, GPU fold), restoration off.
+stack Dframes fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_GPU_PREP=off STREHL_QF_FRAME_DUMP=C:\strehl-scratch\impl\qf-fusion\dumps\Dframes STREHL_QF_FINISH_ROI=2840,1310,96,96

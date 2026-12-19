@@ -1,0 +1,19 @@
+{
+  "note": "qf-restack: the heal for the dragonfly cluster (tight-right); add to the dragonfly recipe heals list",
+  "heals": [
+    {
+      "center": [
+        0.607901936026936,
+        0.4364741161616162
+      ],
+      "radius": [
+        0.000946969696969697,
+        0.0033143939393939395
+      ],
+      "source_offset": [
+        0.0023148148148148147,
+        0.0
+      ]
+    }
+  ]
+}

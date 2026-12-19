@@ -1,0 +1,20 @@
+{
+  "schema": "strehl.optical-cutoffs.v1",
+  "fits": [
+    {
+      "camera": "ILCE-7CR",
+      "lens_type3": 33094,
+      "lens_model": "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter",
+      "f_number": 5.6,
+      "model": "diffraction",
+      "focus": 22667.0,
+      "green": 0.876,
+      "residual": 0.001,
+      "tiles": 100,
+      "capture": "stack-1796590004308-2293",
+      "origin": "review qf-restack: the desktop render log's stored fit (green 0.876, three decimals), written by hand",
+      "build": "review",
+      "recorded_unix_ms": 1
+    }
+  ]
+}

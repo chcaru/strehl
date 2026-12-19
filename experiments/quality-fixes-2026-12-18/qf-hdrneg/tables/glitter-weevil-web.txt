@@ -1,0 +1,29 @@
+glitter-weevil-web: 2546x1697, dtype uint16, max code pass 711 odd 710, scale 1023.0
+  moved by >= 1 codes: 845845 px (19.577 %)
+  moved by >= 4 codes: 164773 px (3.814 %)
+  moved by >= 16 codes: 26393 px (0.611 %)
+  largest change: 291 codes
+  R: mean signed change over moved px +2.07 codes; up 407039, down 188650
+  G: mean signed change over moved px +0.11 codes; up 260454, down 206862
+  B: mean signed change over moved px +0.12 codes; up 343918, down 325722
+  dE ITP over moved px: p50 1.32 p95 4.95 p99 10.56 max 46.22; over 1: 607729 px (14.066 % of frame), over 3: 87741
+  chroma odd/pass over moved px: p5 0.901 p50 0.991 p95 1.064; share less chromatic 0.624
+  hue turn (deg) over moved px: p5 -3.90 p50 +0.05 p95 +3.99; |turn| p99 27.62
+  luminance odd/pass over moved px: p1 0.9711 p5 0.9847 p50 1.0018 p95 1.0342 p99 1.0908
+  light of moved px (pass, nits): p5 0.118 p50 8.810 p95 91.213
+  moved px on edges (top decile of gradient): 33.2 %
+  Laplacian rms over moved px (codes): pass 137.58 odd 134.86
+  tiles by mean dE ITP over the tile (x, y of the tile origin: mean dE, moved share, mean dE of moved):
+    (1536, 512): 2.898, 0.887, 3.27
+    (1536, 768): 1.713, 0.689, 2.49
+    (1024, 768): 1.209, 0.686, 1.76
+    (256, 1536): 1.188, 0.490, 2.42
+    (512, 768): 0.956, 0.439, 2.18
+    (1280, 512): 0.919, 0.563, 1.63
+    (1280, 768): 0.878, 0.577, 1.52
+    (1024, 1024): 0.854, 0.540, 1.58
+  ground: all-zero px pass 2903671 odd 2903987; zero in pass and not in odd 4404; zero in odd and not in pass 4720
+  corner top-left: 0.00000 -> 0.00000 nits
+  corner top-right: 0.00000 -> 0.00000 nits
+  corner bottom-left: 0.31677 -> 0.31711 nits
+  corner bottom-right: 0.00000 -> 0.00000 nits

@@ -1,0 +1,65 @@
+run 1 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (36148) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.32s
+run 17 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (68884) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.26s
+run 44 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (38612) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.30s
+run 68 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (56984) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.39s
+run 91 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (28240) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.30s
+run 94 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (102548) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.32s
+run 103 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (63972) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.29s
+run 110 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (63024) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.27s
+run 139 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (88396) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.30s
+run 149 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (54768) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.38s
+run 158 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (52384) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.29s
+run 198 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (56080) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.35s
+run 238 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (101156) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.30s
+run 257 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (57896) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.25s
+run 275 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (104664) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.33s
+run 288 exit 101
+test relief::tests::a_look_edit_keeps_the_field ... FAILED
+thread 'relief::tests::a_look_edit_keeps_the_field' (27556) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.32s
+base relief-only: 16 of 300 runs failed (args: relief::)

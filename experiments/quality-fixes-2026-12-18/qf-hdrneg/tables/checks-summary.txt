@@ -1,0 +1,5 @@
+test strehl-edit exit 0
+clippy strehl-edit exit 0
+fmt strehl-edit exit 0
+check strehl-ui exit 0
+check strehl-ui strehl-cli exit 0

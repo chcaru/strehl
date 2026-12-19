@@ -1,0 +1,27 @@
+dumps/Ddump call 10 block (5776, 2752): selected G/white median 0.28, hue sd 1.84 1.12; frames mean G 0.52, hue sd 0.12 0.08
+  L0 selected minus mean, sd R 0.632 G 0.451 B 0.206; sd (R-G) 0.459 (B-G) 0.283
+  L1 selected minus mean, sd R 0.230 G 0.156 B 0.081; sd (R-G) 0.109 (B-G) 0.084
+  L2 selected minus mean, sd R 0.033 G 0.023 B 0.015; sd (R-G) 0.013 (B-G) 0.008
+  L3 selected minus mean, sd R 0.026 G 0.023 B 0.019; sd (R-G) 0.004 (B-G) 0.006
+  L4 selected minus mean, sd R 0.012 G 0.008 B 0.004; sd (R-G) 0.013 (B-G) 0.004
+  L5 selected minus mean, sd R 0.004 G 0.005 B 0.002; sd (R-G) 0.001 (B-G) 0.003
+  L6 selected minus mean, sd R 0.000 G 0.001 B 0.000; sd (R-G) 0.000 (B-G) 0.000
+  L7 selected minus mean, sd R 0.000 G 0.000 B 0.000; sd (R-G) 0.000 (B-G) 0.000
+dumps/Ddumpoff call 10 block (5776, 2752): selected G/white median 0.75, hue sd 0.25 0.41; frames mean G 0.52, hue sd 0.09 0.18
+  L0 selected minus mean, sd R 0.219 G 0.109 B 0.170; sd (R-G) 0.151 (B-G) 0.136
+  L1 selected minus mean, sd R 0.185 G 0.094 B 0.108; sd (R-G) 0.099 (B-G) 0.033
+  L2 selected minus mean, sd R 0.136 G 0.071 B 0.070; sd (R-G) 0.067 (B-G) 0.010
+  L3 selected minus mean, sd R 0.034 G 0.021 B 0.018; sd (R-G) 0.014 (B-G) 0.004
+  L4 selected minus mean, sd R 0.005 G 0.004 B 0.003; sd (R-G) 0.004 (B-G) 0.002
+  L5 selected minus mean, sd R 0.001 G 0.001 B 0.000; sd (R-G) 0.001 (B-G) 0.000
+  L6 selected minus mean, sd R 0.000 G 0.000 B 0.000; sd (R-G) 0.000 (B-G) 0.000
+  L7 selected minus mean, sd R 0.000 G 0.000 B 0.000; sd (R-G) 0.000 (B-G) 0.000
+dumps/Ddump call 10 block (5840, 2784): selected G/white median 0.22, hue sd 1.18 1.01; frames mean G 2.56, hue sd 0.16 0.07
+  L0 selected minus mean, sd R 0.335 G 0.737 B 0.334; sd (R-G) 0.441 (B-G) 0.419
+  L1 selected minus mean, sd R 0.540 G 0.905 B 0.409; sd (R-G) 0.406 (B-G) 0.504
+  L2 selected minus mean, sd R 0.285 G 0.554 B 0.265; sd (R-G) 0.290 (B-G) 0.297
+  L3 selected minus mean, sd R 0.142 G 0.365 B 0.199; sd (R-G) 0.230 (B-G) 0.176
+  L4 selected minus mean, sd R 0.035 G 0.082 B 0.042; sd (R-G) 0.055 (B-G) 0.041
+  L5 selected minus mean, sd R 0.005 G 0.009 B 0.005; sd (R-G) 0.005 (B-G) 0.004
+  L6 selected minus mean, sd R 0.000 G 0.001 B 0.001; sd (R-G) 0.001 (B-G) 0.000
+  L7 selected minus mean, sd R 0.000 G 0.000 B 0.000; sd (R-G) 0.000 (B-G) 0.000

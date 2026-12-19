@@ -1,0 +1,40 @@
+Lane qf-hdrneg (Q20): native crops of the full-size HDR exports at the owner's HDR preset (AVIF,
+Rec.2020, PQ, quality 100, speed 2), today (left) against STREHL_HDR_CURVE_NEGATIVE=odd (middle), and
+the difference between them (right). ORIENTATION ONLY: these PNGs are SDR and cannot show what the
+switch changes, which is colour outside sRGB and light above reference white. The HDR files in
+C:\strehl-scratch\impl\qf-hdrneg\for-owner\ are the test.
+
+One display transform for every panel: PQ codes decoded to nits (libavif 1.4.0 through imagecodecs),
+divided by 203 (reference white), Rec.2020 converted to Display P3 in linear light, each channel
+clipped to 0..1, sRGB transfer, 8 bits, a Display P3 ICC profile embedded. Files named -plus3stops
+multiply the light by 8 before the clip, both panels alike. Right panel: dE ITP (BT.2124, about 1 is
+one step a viewer can see) between the two files, grey, black at 0 and white at 10 or more.
+Native pixels, no resampling; 320 x 320 px each panel; origin x, y and size in each file name.
+Places chosen by rule before any crop was looked at (scripts/pick.py: the 256 px tiles with the
+highest mean dE ITP, inside the pixels the switch touches, no two within two tiles of each other).
+
+moth-x5600-y736-s320-today-odd-dEx10.png: the moth's yellow-orange scales, upper right of the wing.
+  The yellows lie outside sRGB (blue under zero); odd raises their blue, so they are a shade less
+  saturated. dE ITP in the crop p50 2.52, p95 11.49. No difference seen in this transform.
+moth-x0-y736-s320-today-odd-dEx10.png: the same scales at the left edge. p50 1.50, p95 11.10.
+  The change follows the scales' edges and centres; nothing seen in this transform.
+moth-x3808-y992-s320-today-odd-dEx10.png: the same kind of scales, middle. p50 1.84, p95 11.25.
+green-gold-scarab-x3296-y1760-s320-today-odd-dEx10.png: the pronotum's green sparkle and the dark
+  ground above it. p50 1.56, p95 10.59. On the body the change is grain-sized; above it the right
+  panel shows a grey veil where today's black ground pixels take a faint colour (about 0.001 nits).
+green-gold-scarab-x3296-y1760-s320-today-odd-dEx10-plus3stops.png: the same place at +3 stops, both
+  panels: the ground above the body is not visibly different at this exposure either.
+green-gold-scarab-x5088-y224-s320-today-odd-dEx10.png: top edge of the body. p50 2.31, p95 7.25.
+green-gold-scarab-x5856-y1760-s320-today-odd-dEx10.png: right of the pronotum. p50 1.49, p95 9.72.
+green-scarab-x6368-y3040-s320-today-odd-dEx10.png: yellow glints and blue-green pits of the elytra.
+  p50 1.77, p95 9.24. The change sits on the glints' edges and in the pits.
+green-scarab-x1504-y1760-s320-today-odd-dEx10.png: the deep blue rim. p50 0.00 (ground), p95 14.66.
+  The rim's blue is beyond Display P3, so both panels clip alike here; the right panel shows the
+  whole band moved.
+green-scarab-x4832-y3040-s320-today-odd-dEx10.png: glints and pits again. p50 1.41, p95 9.71.
+dragonfly-x5856-y2528-s320-today-odd-dEx10.png: a row of cyan glints. p50 0.00 (ground), p95 15.61,
+  max 129.9. In this transform the cores clip to white in both; the right panel shows the glints'
+  bodies changed.
+dragonfly-x9184-y1760-s320-today-odd-dEx10.png: a large cyan glint at the right edge. p95 12.60,
+  max 115.5. VISIBLE even here: with odd more of the glint's core is white (brighter, less cyan).
+dragonfly-x6624-y1504-s320-today-odd-dEx10.png: cyan glints. p95 10.58, max 138.5.

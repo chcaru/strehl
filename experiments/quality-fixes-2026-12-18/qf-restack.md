@@ -258,3 +258,275 @@ each name. All crops seen.
 - No key-holding file was opened. Under `%LOCALAPPDATA%\strehl` only `develop-presets.json`,
   `export-presets.json` and `projects.json` were copied to scratch and read there. No desktop was
   started.
+
+## The replacement (the root's message of 2026-12-19, about 03:00)
+
+The root relayed the owner's yes to replacing, through the installed Strehl, the masters and exports of
+the green scarab, the glitter weevil and the green-gold scarab (12-05 capture), and the butterfly's
+exports. **Nothing was replaced.** The installed desktop was never started; no file of the owner's
+library, settings or published folder was written. Two of the brief's own conditions stop it, found
+before anything was written:
+
+**1. Opening the green-gold scarab or the butterfly seeds a ground key, and the export uses it (VERIFIED
+in code, MEASURED on copies).** `edit-workspace.rs` lines 510-523: a photograph whose recipe has no
+`backdrop` and no `ground_key_seeded` is loaded through `seed_ground_key`. `start_export_batch`
+(`app-develop.rs` 1897) exports the editor's in-memory recipe (`freeze_export_job`), seeded key
+included; "Export again" does the same. A scratch test instance (candidate 20's package, headless, a
+scratch catalog and `LOCALAPPDATA`, no capture settings) opened copies of the two run folders: "ground
+key: seeded on opening ... background 61.2 % of the frame" (green-gold scarab) and "10.0 %" (butterfly);
+the snapshots' recipe held `backdrop` `ground` and `ground_key_seeded: true`. The copies' edits files
+were not written (SHA-256 unchanged). So neither picture can be exported through the desktop without its
+recipe
+changing: by the brief, **both are skipped**. The green-gold scarab is not re-stacked either, since its
+export could not follow (no project left half done).
+
+**2. A desktop re-stack takes this PC under the 10 GB stop within 30 s (MEASURED).** A rehearsal on a
+copy of the green scarab's run (the same package build as the installed one, headless, scratch catalog,
+presets and `LOCALAPPDATA`; the RAWs read from `D:\StrehlCaptures`, listing unchanged): `select_stack`,
+then `start_stack` under the render lock with 29.9 GB available, the owner away (`idle_s` 64,130).
+Available memory fell to 9.4 GB at 29 s; the watchdog asked `cancel_stack` and the render stopped
+cleanly ("Cancelled", 32.8 s). The desktop renders with the stack's recorded 32 workers
+(`RAYON_NUM_THREADS` and `STREHL_PYRAMID_WORKERS` 32) and the engine's default decode threads and
+read-ahead, unlike this lane's renders (4 / 2048 MB / 2); the hunt's atlas saw the same (45 GB private,
+3.7 GB available at 59 s). So the green scarab and weevil re-stacks cannot run through the desktop
+within the round's 10 GB rule, and no export without them was asked for. **Both are skipped.**
+
+Also learnt, for whoever does this next (VERIFIED in code): `queue_stack` carries **no** recipe into the
+new run (`queue_stack_with(id, None)`); only the idle Start (`start_stack` with the stack's photograph
+open, `start_edits`) writes the open photograph's edits beside the new run. A re-stack writes a new run
+folder (`create_job_directory`) and never overwrites the old master. Exports never overwrite: a taken
+name gets " (2)", " (3)" (`available_path`), so the new green scarab files would be
+`green-scarab-result-HDR (2).avif` and `green-scarab-result-Web (2).avif` (the `-2` name template is
+keyed to the old run's path), the weevil's `glitter-weevil-result-HDR (4).avif` and
+`glitter-weevil-result-Web (5).avif`, beside the old ones. The desktop asks the engine for deflate, so a
+new master's SHA-256 could differ from this lane's uncompressed master with equal pixels; the check
+compares pixels (corrected later: the desktop's master came out uncompressed, as this lane's did). A GUI
+session (`--agent`) refuses the control interface's `shutdown`; a headless one refuses the owner's
+`projects.json` ("Use a separate headless catalog").
+
+**What was done.** Snapshot (`C:\strehl-scratch\impl\qf-restack\live\state-before\`): scratch copies of
+`projects.json` (SHA-256 `371d6ec9...`), `develop-presets.json` and `export-presets.json`; for each of
+the four projects the listing of its run folders and capture folder and the SHA-256 of its newest
+master, edits and every export on disk (`tables/replacement-snapshot.json`). Backup, copies verified by
+SHA-256, 3.1 GB:
+`C:\strehl-scratch\impl\restack\published-backup\<subject>\` with each newest master, its
+`result.strehl-edits.json` and 14 exports (green scarab 4, weevil 6, green-gold scarab 2, butterfly 2
+including `butterfly-result-HDR-2.avif`). After the tests: the owner's `projects.json` and
+`export-presets.json` hashes unchanged; every run folder and capture folder listing of the four projects
+equal to the snapshot. The two test instances were shut down through the control interface; the
+rehearsal's partial run folder and every copy were deleted. The owner's receiver (`--capture-receiver`)
+ran throughout and still runs; no other Strehl desktop was open.
+
+**For the root to decide.** (a) The green-gold scarab and the butterfly: either the owner accepts the
+seeded key (a recipe change, and the ground goes black), or they stay as they are. (b) The green scarab
+and the weevil: a desktop re-stack needs the stop rule lowered for these renders (for example the 5 GB
+stop the root used under its quiet flag, with no other lane rendering), or the stack's worker count
+lowered (a setting the owner sees). Scripts: `scripts/drive.py`, `backup.py`, `seedtest.py`,
+`mincatalog.py`; ledger `tables/replace-ledger.txt`.
+
+### The root's decisions, carried out (2026-12-19, 03:21 to about 03:40)
+
+**(b) Green scarab and glitter weevil, with a 5 GB stop: nothing replaced.** The root's quiet flag was
+up; no `cargo` or `rustc` ran, no `gpu.lock` existed, 34.0 GB were available and `idle_s` was 64,314.
+The installed desktop (`desktop-0af176782e80c7dc`) was started through the control helper as a native
+window with its agent mailbox and the owner's own catalog (`--gui --catalog`), only the receiver running
+before it. The green scarab (stack 77) was opened (`select_stack`): its recipe in the desktop equalled
+the saved file (the only differences were the same single-precision numbers written longer).
+`start_stack` under the render lock (33.0 GB available): "Stack saved" in 73 s, lowest available 10.7
+GB, no stop. The new run `strehl-1797679372537-32704-0` holds the master, the result and the carried
+recipe.
+
+**The new master is not the reviewed one (MEASURED, `scripts/samepixels.py`; control: a master against
+itself reads equal, one sample nudged by one ulp reads 1 different).** Both are uncompressed float TIFFs
+of the same size; 57,261,254 samples differ, by up to 0.086. Cause (VERIFIED from the two logs,
+`evidence/replacement-gs/`): the optical restoration's cutoffs. Neither render can measure the
+diffraction cutoff on this stack, so each takes a STORED fit: this lane's render, with its private
+cache, took the fit seeded from the owner's render log of the harlequin's capture (R/G/B 0.685 / 0.768 /
+0.884); the desktop, with the owner's shared engine cache, took the fit measured on the butterfly's
+capture of 12-06 (0.781 / 0.876 / 1.008), so the restoration target (0.53 against 0.47 px) and every
+restored pixel differ. Alignment, group checks, highlight fusion and the gamut knee agree in their
+summary lines. This is the class of log entry Q16 (a restoration cutoff that moves between renders; lane
+`qf-cutoff`, off by default).
+
+By the brief the picture was skipped: the old master was never touched (SHA-256 still `13fb338f...`);
+the desktop was closed through its own window close (`CloseMainWindow` on the process it was started as;
+it exited); then the owner's `projects.json` was put back from the snapshot (SHA-256 `371d6ec9...`
+again; the desktop's version, which listed the new run and re-wrote every entry in today's form, is kept
+in scratch as `live/projects-after-gs.json`). Left as they are, not deleted: the new run folder
+`C:\Users\chris\Pictures\Strehl\strehl-1797679372537-32704-0` (789 MB, now not in the library), the
+engine cache entries this render added under the owner's `warpmaps` folder, and three state files the
+desktop re-wrote that this lane may not open (`activities.json` 03:24, `capture-lens-memory.json` at the
+launch
+03:22, `depth-signatures.json` 03:24; names, sizes and times only). After it: every run and capture
+folder of the four projects equal to the snapshot; no file in the published folder changed; the receiver
+still runs. No export was made.
+
+**The weevil was not attempted.** Its reviewed render also took a STORED cutoff fit seeded from a render
+log (`stack-1795433406862-8651`, 0.692 / 0.776 / 0.893), so the desktop would take the store's fit and
+differ in the same way (ARGUED, not run); a second render would only leave a second run folder to undo.
+
+So a desktop re-stack cannot match a master reviewed outside the owner's cache while the stored fit
+depends on the cache's history. Two ways on, for the root: review the desktop's own masters (render into
+the library, compare those against the published files as this lane did, and export after that review),
+or wait for the `qf-cutoff` fix to make the cutoff independent of the store.
+
+**(a) The seeded ground key: evidence for the owner, from scratch copies only.** The key was measured by
+a scratch test desktop on a copy of each master (green-gold scarab: the re-stacked 12-05 master,
+"background 59.6 % of the frame, pedestal 0.000061, threshold 0.000162"; butterfly: the owner's 12-07
+master, "10.0 %, pedestal 0.000562, threshold 0.001085"). The seeded recipe differs from the saved one
+in these fields only: `backdrop` (`key` "ground", `pedestal`, `threshold`, `softness` 1.0) and
+`ground_key_seeded` (true); nothing else (field by field against each saved file). Exports with the key:
+`strehl-cli develop` with that recipe at the HDR preset's speed 2 (`scripts/b6.txt`; the unkeyed
+butterfly made again from the copy is byte for byte the earlier one, SHA-256 `b37a5c16...`, a control
+that the copy and the command are the same).
+
+| Picture | Ground corners, no key -> key (nits, share all-zero) | Collar (`collar.py`, the strongest 128 px blocks) |
+| --- | --- | --- |
+| green-gold scarab | 0.0053-0.0067, 0.00 -> 0.0000, 1.00 in all four | cut light 0.003-0.009 nits; not visible at +4 stops at the worst place |
+| butterfly | bottom 0.014 / 0.018 -> 0.000 (1.00 zero); top left 0.064 -> 0.039 (0.95 zero; glow there) | cut light about 0.010 nits; a grey band 10-20 px wide round every hair, hard-edged, plain at +4 stops, not seen at T1 |
+
+`collar.py` control: a glow cut hard at 40 px scores 1.40, the same glow faded smoothly 0.03. Pairs:
+`owner-pairs/key-*` (left without the key, right with it), captions in `captions.txt`. Nothing was
+written for these two pictures in the library.
+
+### The root's second word: the desktop's masters become the candidates (2026-12-19, 03:34 to 03:40)
+
+**Glitter weevil, re-stacked and not exported (MEASURED).** The same way as the green scarab: the
+installed desktop through its control interface (a fresh session file), `select_stack` 68 (the recipe in
+the desktop equal to the saved file field by field), `start_stack` under the render lock with 32.9 GB
+available and the owner away (`idle_s` 65,071): "Stack saved" in about 60 s, lowest available 16.3 GB,
+no stop. Scratch copy of the catalog after the re-stack (`live/projects-after-gw.json`, SHA-256
+`df876588...`; the copy taken before the desktop closed is the same file). The desktop was closed
+through its window close and exited; the receiver still runs. Then `projects.json` was put back from the
+snapshot: SHA-256 `371d6ec9...` again. The green scarab's post-re-stack catalog was copied after its
+desktop closed (`live/projects-after-gs.json`, `a69a8d6b...`).
+
+| Picture | New run folder (in the library's folder, unlisted) | Master SHA-256 | Against the reviewed master |
+| --- | --- | --- | --- |
+| green scarab | `C:\Users\chris\Pictures\Strehl\strehl-1797679372537-32704-0` (789 MB) | `b387097f5351598a1417af671c70ab2600571d9786bf91068c0c7949a1fccf8c` | 57,261,254 samples differ, up to 0.086 |
+| glitter weevil | `C:\Users\chris\Pictures\Strehl\strehl-1797680081874-67276-0` (804 MB) | `a057e57215da19a117167e83c0cde37a3078f45f0c8b6d1e87b391a9e8b0ac55` | 67,668,692 samples differ, up to 0.442 |
+
+Each master is `master.tiff` in its folder. Both folders are kept; nothing else was written there.
+
+**The stored fits (VERIFIED from the logs and `optical-cutoffs.rs`; the store's time MEASURED).**
+Neither stack can measure its own cutoff (the one-aperture fit runs to its ceiling), so each render
+takes the nearest stored fit in focus position for the same body, optical path, f-number and model,
+within 16,000 units. Both desktop renders took the record of the butterfly capture of 2026-12-06
+(`stack-1796590004308-2293`, focus 22,667, "measured"; R/G/B 0.781 / 0.876 / 1.008), for the green
+scarab at focus 20,108 and the weevil at 25,175. This lane's renders, with a private cache, had only the
+built-in seeds read from the owner's render logs (harlequin and lycorma captures). Neither desktop
+render added or replaced a record: a stack whose fit runs to its ceiling only reads the store, and
+`%LOCALAPPDATA%\strehl\warpmaps\optical-cutoffs.json` still carries its time of 2026-12-12 02:37. This
+branch is not pinned per stack (only the "too few tiles" branch records its choice), so a repeat
+re-stack gives the same master only while the store holds the same nearest record: a later capture of
+the same gear that measures its own fit nearer in focus (within 16,000 units of 20,108 or 25,175) would
+change it.
+
+### The replacement carried out: green scarab and glitter weevil (2026-12-19, 04:00 to 04:31)
+
+The review passed the desktop's own masters (`b387097f...`, `a057e572...`; reproduced by the reviewer
+with a private store holding only the butterfly fit). On the root's go, each picture was re-stacked and
+exported in the installed desktop through its control interface (native window, the owner's catalogue
+and settings), one at a time, each render and export under the render lock with the owner away; the stop
+at 5 GB was never reached. The queue waited for another lane's renders and builds before each job.
+
+| Step | Started with | Lowest available | Result |
+| --- | --- | --- | --- |
+| green scarab re-stack | 32.9 GB, `idle_s` 67,058 | 14.0 GB | "Stack saved"; master equal to the reviewed desktop master |
+| green scarab export | 32.9 GB | 30.8 GB | "Wrote 2 files to D:\edited\macro\insects" |
+| glitter weevil re-stack | 32.7 GB, `idle_s` 67,990 | 20.8 GB | "Stack saved"; master equal to the reviewed desktop master |
+| glitter weevil export | 32.7 GB | 30.7 GB | "Wrote 2 files to D:\edited\macro\insects" |
+
+**Recipes.** Before each re-stack the desktop's recipe equalled the saved file field by field; the new
+run's `result.strehl-edits.json` is byte for byte the old one (green scarab `e3bed4e5...`, weevil
+`ed0d1cf7...`); the key in each stays the owner's (green scarab `ground` seeded on 12-05, weevil
+`dark`); nothing was seeded.
+
+**Masters (MEASURED, SHA-256).** Nothing was overwritten: a re-stack writes a new run folder.
+
+| Picture | Old master (stays) | New master (listed now) |
+| --- | --- | --- |
+| green scarab | `C:\Users\chris\Pictures\Strehl\strehl-1796501579584-8236-0\master.tiff`, 722,614,996 bytes, 2026-12-05 12:13, `13fb338f...` | `...\strehl-1797682068740-2892-0\master.tiff`, 722,614,995 bytes, 2026-12-19 04:08, `b387097f5351598a...` |
+| glitter weevil | `...\strehl-1796502948836-8236-1\master.tiff`, 722,614,981 bytes, 2026-12-05 12:36, `a679824d...` | `...\strehl-1797683000194-2892-1\master.tiff`, 722,614,982 bytes, 2026-12-19 04:23, `a057e57215da19a1...` |
+
+**Exports (MEASURED).** The owner's two ticked presets as they stand: Web (AVIF, Rec.2020 PQ, 10-bit,
+2546 px, Mitchell, sharpening 0.5 / 0.8 px / 0.016, speed 0) and HDR (AVIF, Rec.2020 PQ, 10-bit, full
+size, speed 2), with the desktop's tags. A taken name gets " (n)": nothing was overwritten. Each new
+file: dimensions and encoding equal to the published file it follows (9504 x 6336 or 2546 x 1697; nclx 9
+/ 16 / 9, full range; 10 bits per channel; one image, no gain map; Exif present); pits 0 by the review's
+counter.
+
+| New file in `D:\edited\macro\insects` | Bytes | Written | SHA-256 | Follows (left beside it) |
+| --- | --- | --- | --- | --- |
+| `green-scarab-result-HDR (2).avif` | 26,250,764 | 12-19 04:20 | `ea67fc0a485e3dca...` | `green-scarab-result-HDR-2.avif` (30,338,637, 12-05 12:32, `16756ce4...`, speed 0, 934 pits) |
+| `green-scarab-result-Web (2).avif` | 2,558,077 | 12-19 04:19 | `ac22c6dcbec06e43...` | `green-scarab-result-Web-2.avif` (2,570,261, 12-05 12:17, `b1bd39a0...`) |
+| `glitter-weevil-result-HDR (4).avif` | 28,250,133 | 12-19 04:30 | `7909c2efcbf00fbd...` | `glitter-weevil-result-HDR (3).avif` (34,478,409, 12-05 12:53, `9c20951a...`, speed 0, 417 pits) |
+| `glitter-weevil-result-Web (5).avif` | 2,900,104 | 12-19 04:29 | `a1edd36e04cad04b...` | `glitter-weevil-result-Web (4).avif` (2,900,685, 12-05 12:38, `fa3ef64b...`) |
+
+Also left where they were, untouched: the green scarab's 12-02 files (`green-scarab-result-HDR.avif`,
+`-Web.avif`), the weevil's earlier files (`glitter-weevil-result-HDR.avif`, `HDR (2)`, `Web.avif`, `Web
+(2)`, `Web (3)`, `Web.jpg`), and the old run folders with their masters. The new HDR files are written
+at speed 2 (the HDR preset today) where the published ones were written at speed 0. Native crops looked
+at: `crops/replaced-gs-pits-*` and `crops/replaced-gw-pits-*` (published left, new right, T1): the black
+pits are gone, the rest alike.
+
+**Catalogue (MEASURED by meaning, `scripts/catalogdiff.py`, `tables/catalogdiff-final-redacted.txt`).**
+Against the snapshot, only these changed: node 77 and node 68 each gained their new run as a revision;
+two runs, two photo versions and four exports were added (those above); the selected node moved to 68.
+No other entry changed. Every capture folder's and old run folder's listing of the four projects equals
+the snapshot. The fit store `optical-cutoffs.json` keeps its time of 12-12 02:37.
+
+**The two unlisted folders removed.** Each checked first: the exact path; not in the catalogue; files
+written this morning (`strehl-1797679372537-32704-0` 03:22:52 to 03:24:03;
+`strehl-1797680081874-67276-0`
+03:34:41 to 03:35:36, its render having run 03:34:41 to 03:35:42, a minute past the root's 03:34); its
+master's SHA-256 equal to the newly listed master (`b387097f...`, `a057e572...`). Then one `Remove-Item
+-LiteralPath ... -Recurse` each; both gone. Nothing else was deleted.
+
+The desktop was closed through its window close and exited; the receiver still runs. The green-gold
+scarab, the butterfly, the dragonfly and the ladder were not touched.
+
+## A dust spot on the dragonfly's cluster (2026-12-19, 07:40 to 08:00)
+
+The root's question: can the shipped dust tool remove the 10 x 12 px multicoloured cluster that no
+engine repair removes (the fusion review's section D, near master (5768, 2752))? All in scratch, from
+the fresh dragonfly master (read only) and a scratch copy of the published recipe; candidate 20's
+package; no desktop, no GPU lock; each export after the idle probe.
+
+**The tool (VERIFIED in code).** The Develop heal is the recipe's `heals` list (`strehl-edit`
+`recipe-finishing.rs` `Heal`: `center`, `radius` per axis and `source_offset`, all normalised to width
+and height; at most `MAX_HEALS`). `neighbourhood.rs` clones the source disc onto the spot, scaled per
+channel so the ring at 1.05 to 1.35 radii around the source matches the ring around the spot, with the
+outer 0.3 of the radius feathered. The ground key's "Clear to ground" dots are the other dust tool; they
+clear to black on the keyed ground and cannot sit on a glint. So the heal is the tool, written by hand
+into the scratch recipe.
+
+**Footprint (MEASURED).** A colour-swing map of the fresh master (each pixel's chromaticity against its
+5 x 5 mean, over 0.25, where lit) finds two parts: x 5770 to 5785, y 2749 to 2768 (67 px) and x 5777 to
+5784, y 2772 to 2782 (17 px), with 7 px above at y 2742 to 2749.
+
+**Arms** (`scripts/dust.py`; recipes and exports in `C:\strehl-scratch\impl\qf-restack\dust\`; owner's
+HDR preset as it stands: quality 100, speed 2, Rec.2020 PQ, full size). One ellipse round both parts
+(centre 5777.5, 2765.5; radii 11 x 24 px) with the source 24 px right, 24 px left, 50 px up, 14 up and
+18 right, 20 down and 26 right; two small spots with sources to the right; a tighter ellipse (radii 9 x
+21) 22 px right; the same moved 2 px up and 2 px taller. Seen in crops (`crops/dust-arms-*`): left gives
+a green oval with a dark rim; up a dark hole; up-right a dark oval; down-right a violet patch with a
+yellow corner; two spots two stacked discs; 24 px right a flat lavender oval. **The tighter ellipse 22
+px right is the best**: the glow runs through and no colour is left but one small magenta dot at the
+spot's top; a smooth oval with a faint darker edge shows at three times enlargement and plainer two
+stops darker, and is hard to see at real size. Moving it up took the dot but gave the oval a dark top
+edge.
+
+**Nothing outside the spot changes (MEASURED).** Through the lossless SDR path (`develop` to PNG, the
+same recipe with and without the spot) 580 pixels differ, all inside the spot's box (x 5766 to 5785, y
+2745 to 2785). In the HDR AVIF exports pixels differ out to x 5760 to 6079, y 2688 to 3135, by at most 8
+codes: the AV1 encoder's coding of the blocks round the changed ones, not the develop (control: an
+export against itself reads 0 differing pixels; `scripts/dustcmp.py`).
+
+**For the owner** (`owner-pairs/dfly-cluster-published-restack-spot-*`, captions in `captions.txt`): the
+published file, the re-stack as it is, the re-stack with the spot, at three times (T1 and T3) and in
+context at real size. The spot is a fair retouch, not an invisible one: at real size the glint reads as
+one glow; at three times a smooth oval remains. The heal is kept as `tables/dfly-dust-spot-heal.json`
+and the full scratch recipe as
+`C:\strehl-scratch\impl\qf-restack\dust\dfly-tight-right.strehl-edits.json`, to be added to the
+dragonfly's recipe if the owner says yes. The owner's own Heal in Develop could place it by eye.

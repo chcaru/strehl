@@ -1,0 +1,20 @@
+running 1 test
+head-tests.exe : master C:\strehl-scratch\impl\restack\dragonfly\master.tiff 9504x6336, baseline Some(DisplayBaseline 
+{ black: 0.00042758533, white: 0.7084745, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) })
+reimplementation mismatches against developed_sample: 0
+harness odd against the product's NegativeCurve::Odd, mismatches: 0
+sampled every 3rd pixel: 7446179 visible under 0.6 of white, 143219 with a negative sRGB channel (1.92 %)
+control, no negative channel, today: dE p50 0.06 p95 0.48 (n 1043287)
+no negative channel: in2020 against today, dE p50 0.06 p95 0.48 p99 1.11
+variant | negative px: chroma / sdr2020 p5 p50 p95 | dE x100 vs sdr2020 p50 p95
+today          | 0.861 0.936 1.260 | 1.74 10.67
+odd            | 0.824 0.906 1.148 | 2.43 9.43
+ref-self       | 1.000 1.000 1.000 | 0.00 0.00
+ref-chroma1.3  | 1.300 1.300 1.300 | 4.17 7.61
+neg-doubled    | 0.910 1.034 3.862 | 1.46 60.30
+in2020         | 1.000 1.000 1.188 | 0.00 10.59
+in2020-odd     | 1.000 1.000 1.140 | 0.00 9.44
+sdr709         | 0.604 0.781 0.868 | 4.77 14.88
+test qf_hdrneg_tests::qfh_measure ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 10.16s
+dragonfly exit 0

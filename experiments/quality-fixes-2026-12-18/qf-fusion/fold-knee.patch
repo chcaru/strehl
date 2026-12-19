@@ -1,0 +1,1001 @@
+diff --git a/crates/strehl-cli/src/highlight-fusion.rs b/crates/strehl-cli/src/highlight-fusion.rs
+index 3efea18e6..9768a0a09 100644
+--- a/crates/strehl-cli/src/highlight-fusion.rs
++++ b/crates/strehl-cli/src/highlight-fusion.rs
+@@ -276,6 +276,155 @@ const MAX_SHIFT_PX: f64 = 2.0;
+ /// Bright-map tile side, photosites.
+ const TILE: usize = 16;
+ 
++/// `STREHL_HIGHLIGHT_FOLD_KNEE` (lane qf-fusion, quality fixes of
++/// 2026-12-18; default `off`): fold the fused samples in a compressed range.
++/// `<m>/<d>` (integers, `m` from 1 to 64, `d` from 2 to 255) puts a knee at
++/// `K = m x full` (the base exposure's whole range at `m = 1`) and folds a
++/// fused value `y` over it as `K + (y - K) / d`; `<m>` alone folds it as
++/// `K (1 + ln(y / K))`. Either way the fused pixels' variance is scaled by the
++/// curve's slope squared, and every finished plane (the stack's, each
++/// half-stack's, the glint layer's) is expanded back by the inverse. Below
++/// the knee nothing changes, and the base exposure never reaches it.
++///
++/// Why: beside a highlight fused to tens of times white, the coarse bands
++/// carry that highlight's light at its full height, and the per-band
++/// selections no longer cancel it beside the highlight: the reconstruction
++/// falls under the frames' range and the input-range clamp pins part of
++/// the pixels at their own minimum over the frames, a speckle
++/// (`experiments/quality-fixes-2026-12-18/qf-fusion.md`). The clamp is
++/// monotone under the curve, so it means the same thing in either range.
++/// `off`, `0` or unset: the fold as before, bit for bit.
++pub const FOLD_KNEE_ENV: &str = "STREHL_HIGHLIGHT_FOLD_KNEE";
++
++/// A fold knee in plane units: off when `kk` is 0; `d` 0 is the log curve,
++/// otherwise the linear one of slope `1 / d`.
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub(crate) struct Knee {
++    pub(crate) kk: f32,
++    pub(crate) d: u32,
++}
++
++impl Knee {
++    pub(crate) const OFF: Knee = Knee { kk: 0.0, d: 0 };
++
++    fn on(self) -> bool {
++        self.kk > 0.0
++    }
++}
++
++/// [`FOLD_KNEE_ENV`]'s multiple of the full scale and slope divisor; `(0, 0)`
++/// when off.
++pub(crate) fn fold_knee() -> (u32, u32) {
++    static CACHED: std::sync::OnceLock<(u32, u32)> = std::sync::OnceLock::new();
++    *CACHED.get_or_init(|| {
++        fold_knee_from(std::env::var(FOLD_KNEE_ENV).ok().as_deref())
++            .unwrap_or_else(|e| panic!("{e}"))
++    })
++}
++
++fn fold_knee_from(v: Option<&str>) -> Result<(u32, u32), String> {
++    let bad = |t: &str| {
++        format!("{FOLD_KNEE_ENV}={t:?} is not off, <m> or <m>/<d> (m 1 to 64, d 2 to 255)")
++    };
++    match v.map(str::trim) {
++        None | Some("" | "off" | "0") => Ok((0, 0)),
++        Some(t) => {
++            let (m, d) = match t.split_once('/') {
++                Some((m, d)) => (m.parse::<u32>(), d.parse::<u32>()),
++                None => (t.parse::<u32>(), Ok(0)),
++            };
++            match (m, d) {
++                (Ok(m), Ok(d)) if (1..=64).contains(&m) && (d == 0 || (2..=255).contains(&d)) => {
++                    if t.contains('/') && d == 0 {
++                        Err(bad(t))
++                    } else {
++                        Ok((m, d))
++                    }
++                }
++                _ => Err(bad(t)),
++            }
++        }
++    }
++}
++
++/// The knee for a frame's full scale, from [`fold_knee`]'s `(m, d)`.
++pub(crate) fn knee_for(md: (u32, u32), full: f32) -> Knee {
++    if md.0 == 0 {
++        Knee::OFF
++    } else {
++        Knee {
++            kk: md.0 as f32 * full,
++            d: md.1,
++        }
++    }
++}
++
++/// The fused value as the fold takes it: `y` below the knee, else the
++/// curve (the device's `hl_blend`, operand for operand: each division in
++/// f64 rounded once, the portable `ln`).
++pub(crate) fn knee_compress(y: f32, k: Knee) -> f32 {
++    if k.on() && y > k.kk {
++        let kk = k.kk;
++        if k.d == 0 {
++            let r = (f64::from(y) / f64::from(kk)) as f32;
++            kk * (1.0 + strehl_core::portable_math::ln(r))
++        } else {
++            kk + (f64::from(y - kk) / f64::from(k.d as f32)) as f32
++        }
++    } else {
++        y
++    }
++}
++
++/// The inverse of [`knee_compress`], on the host after the fold (both folds
++/// alike), in f64 rounded once.
++pub(crate) fn knee_expand(y: f32, k: Knee) -> f32 {
++    if k.on() && y > k.kk {
++        let (y, kk) = (f64::from(y), f64::from(k.kk));
++        if k.d == 0 {
++            (kk * ((y - kk) / kk).exp()) as f32
++        } else {
++            (kk + (y - kk) * f64::from(k.d)) as f32
++        }
++    } else {
++        y
++    }
++}
++
++/// The knee the fused frames of this render were folded with (off when off
++/// or when nothing was fused): every frame must agree.
++static KNEE_USED: Mutex<Knee> = Mutex::new(Knee::OFF);
++
++fn note_knee(k: Knee) {
++    if !k.on() {
++        return;
++    }
++    let mut u = KNEE_USED.lock().unwrap_or_else(|e| e.into_inner());
++    assert!(
++        !u.on() || *u == k,
++        "{FOLD_KNEE_ENV}: frames with different knees ({:?} and {k:?})",
++        *u
++    );
++    *u = k;
++}
++
++/// Expand finished planes back from the fold's compressed range: a no-op
++/// when the knee is off or nothing was folded with it.
++pub(crate) fn expand_planes(planes: &mut [Vec<f32>]) {
++    let k = *KNEE_USED.lock().unwrap_or_else(|e| e.into_inner());
++    if !k.on() {
++        return;
++    }
++    for p in planes.iter_mut() {
++        p.par_iter_mut().for_each(|v| *v = knee_expand(*v, k));
++    }
++}
++
++/// Whether finished planes need [`expand_planes`].
++pub(crate) fn knee_active() -> bool {
++    KNEE_USED.lock().unwrap_or_else(|e| e.into_inner()).on()
++}
++
+ fn enabled() -> Result<bool> {
+     match std::env::var(ENV) {
+         Err(std::env::VarError::NotPresent) => Ok(true),
+@@ -2659,6 +2808,36 @@ pub(crate) fn fused_variance(l: f32, w1: f32, w2: f32, model: [f32; 4], k: f32,
+     0.25 * (v1 + v2)
+ }
+ 
++/// [`fused_variance`] where the fold takes the fused samples compressed
++/// ([`FOLD_KNEE_ENV`]): over the knee the luma is expanded back for the
++/// model, and the variance scaled by the curve's slope squared, `(kk / x)^2`
++/// or `1 / d^2` (the device's `hl_variance`, operand for operand).
++pub(crate) fn fused_variance_knee(
++    l: f32,
++    w1: f32,
++    w2: f32,
++    model: [f32; 4],
++    k: f32,
++    ik: f32,
++    knee: Knee,
++) -> f32 {
++    let s = l.max(0.0);
++    if knee.on() && s > knee.kk {
++        let kk = knee.kk;
++        let (x, q) = if knee.d == 0 {
++            let r = (f64::from(s) / f64::from(kk)) as f32;
++            let x = kk * strehl_core::portable_math::exp(r - 1.0);
++            (x, (f64::from(kk) / f64::from(x)) as f32)
++        } else {
++            let d = knee.d as f32;
++            (kk + (s - kk) * d, (1.0f64 / f64::from(d)) as f32)
++        };
++        fused_variance(x, w1, w2, model, k, ik) * (q * q)
++    } else {
++        fused_variance(l, w1, w2, model, k, ik)
++    }
++}
++
+ /// The base frame `path`'s companion in this render, if it has one: a cheap
+ /// test for a consumer.
+ pub(crate) fn companion_of(path: &Path) -> Option<Arc<CompanionRef>> {
+@@ -2893,6 +3072,8 @@ pub(crate) struct Fusion {
+     /// After the blend: planes 1 and 2's weights where blended, for the
+     /// variance.
+     weights: Option<[Vec<f32>; 2]>,
++    /// [`FOLD_KNEE_ENV`] in plane units.
++    knee: Knee,
+ }
+ 
+ /// The ramp's start and span, the pin, and the companion's pin, as the
+@@ -2935,6 +3116,9 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
+     let Some(r) = companion_of(&i.frame.path) else {
+         return Ok(None);
+     };
++    if !qf_fuse_frame(&i.frame.path) {
++        return Ok(None);
++    }
+     // The fold has come this far in its pass: companions only earlier frames
+     // used need not stay decoded ([`evict`]).
+     if i.bands.is_none()
+@@ -2955,6 +3139,101 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
+     }
+ }
+ 
++/// Diagnostic (lane qf-fusion): `STREHL_QF_FUSE_FRAMES=<lo>-<hi>` fuses only
++/// base frames whose file number (`frame-000123`) lies in `lo..=hi`; the
++/// others are their base exposure alone. Unset, every frame is eligible.
++fn qf_fuse_frame(path: &Path) -> bool {
++    static RANGE: std::sync::OnceLock<Option<(u32, u32)>> = std::sync::OnceLock::new();
++    let range = RANGE.get_or_init(|| {
++        let v = std::env::var("STREHL_QF_FUSE_FRAMES").ok()?;
++        let (a, b) = v
++            .trim()
++            .split_once('-')
++            .expect("STREHL_QF_FUSE_FRAMES=<lo>-<hi>");
++        let r = (a.parse().expect("lo"), b.parse().expect("hi"));
++        eprintln!(
++            "STREHL_QF_FUSE_FRAMES: only base frames {}..={} are fused",
++            r.0, r.1
++        );
++        Some(r)
++    });
++    let Some((lo, hi)) = *range else {
++        return true;
++    };
++    let n = path
++        .file_name()
++        .and_then(|n| n.to_str())
++        .and_then(|n| n.strip_prefix("frame-"))
++        .and_then(|n| n.get(..6))
++        .and_then(|n| n.parse::<u32>().ok());
++    n.is_some_and(|n| (lo..=hi).contains(&n))
++}
++
++/// Diagnostic (lane qf-fusion): `STREHL_QF_FRAME_DUMP=<dir>` with
++/// `STREHL_QF_FINISH_ROI=x0,y0,w,h` writes each fully gathered frame's planes
++/// over the region, after any highlight fusion and before the luma, as
++/// `<dir>/p<seq>-i<index>.npy` (`[planes, h, w]`, f32), with a line per frame
++/// in `<dir>/frames.jsonl`. Only the CPU preparation reaches it: on a GPU
++/// fold set `STREHL_GPU_PREP=off`. Unset, nothing is read or written.
++pub(crate) fn qf_frame_dump(
++    index: usize,
++    path: &Path,
++    planes: &[Vec<f32>],
++    width: usize,
++    fused: bool,
++) {
++    static CFG: std::sync::OnceLock<Option<(PathBuf, [usize; 4])>> = std::sync::OnceLock::new();
++    let Some((dir, roi)) = CFG.get_or_init(|| {
++        let dir = std::env::var("STREHL_QF_FRAME_DUMP").ok()?;
++        let r: Vec<usize> = std::env::var("STREHL_QF_FINISH_ROI")
++            .expect("STREHL_QF_FRAME_DUMP needs STREHL_QF_FINISH_ROI")
++            .split(',')
++            .map(|v| v.trim().parse().expect("ROI"))
++            .collect();
++        std::fs::create_dir_all(&dir).expect("frame dump dir");
++        Some((PathBuf::from(dir), [r[0], r[1], r[2], r[3]]))
++    }) else {
++        return;
++    };
++    let [x0, y0, w, h] = *roi;
++    if planes.is_empty() || (y0 + h) * width > planes[0].len() || x0 + w > width {
++        return;
++    }
++    // A running number: the frames of every pass, in the order dumped.
++    static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++    let pass = SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
++    let mut data = Vec::with_capacity(planes.len() * w * h);
++    for p in planes {
++        for y in y0..y0 + h {
++            data.extend_from_slice(&p[y * width + x0..y * width + x0 + w]);
++        }
++    }
++    let name = format!("p{pass}-i{index:04}.npy");
++    let mut head = format!(
++        "{{'descr': '<f4', 'fortran_order': False, 'shape': ({}, {h}, {w}), }}",
++        planes.len()
++    );
++    let total = 10 + head.len() + 1;
++    head.push_str(&" ".repeat((64 - total % 64) % 64));
++    head.push('\n');
++    let mut bytes = b"\x93NUMPY\x01\x00".to_vec();
++    bytes.extend_from_slice(&(head.len() as u16).to_le_bytes());
++    bytes.extend_from_slice(head.as_bytes());
++    for v in &data {
++        bytes.extend_from_slice(&v.to_le_bytes());
++    }
++    std::fs::write(dir.join(&name), bytes).expect("frame dump");
++    let line = serde_json::json!({"seq": pass, "index": index, "path": path.display().to_string(),
++        "fused": fused, "file": name});
++    use std::io::Write as _;
++    let mut f = std::fs::OpenOptions::new()
++        .create(true)
++        .append(true)
++        .open(dir.join("frames.jsonl"))
++        .expect("frames.jsonl");
++    writeln!(f, "{line}").expect("frames.jsonl");
++}
++
+ struct Refusal(String);
+ 
+ impl<E: std::fmt::Display> From<E> for Refusal {
+@@ -3776,6 +4055,11 @@ fn prepare(
+         bands: i.bands.map(<[bool]>::to_vec),
+         columns: i.bands.and(i.columns).map(<[Vec<(usize, usize)>]>::to_vec),
+         bright_tiles: if cpu { bright } else { None },
++        knee: {
++            let k = knee_for(fold_knee(), full);
++            note_knee(k);
++            k
++        },
+         record,
+         started,
+         weights: None,
+@@ -3833,6 +4117,17 @@ impl Fusion {
+     /// The ramp's full scale and black, the brightness windows (widen,
+     /// reach), and the ramp's start and span, the pin and the companion's
+     /// pin, as the device takes them.
++    /// [`FOLD_KNEE_ENV`]'s multiple (0 off), slope divisor (0: the log
++    /// curve) and level, for the device.
++    pub(crate) fn knee(&self) -> (u32, u32, f32) {
++        if self.knee.on() {
++            let (m, d) = fold_knee();
++            (m, d, self.knee.kk)
++        } else {
++            (0, 0, 0.0)
++        }
++    }
++
+     pub(crate) fn levels(&self) -> (f32, f32, usize, usize, [f32; 2], f32, f32) {
+         let (ramp, pin, _) = ramp_levels(self.full);
+         let companion_pin = self.companion_pin;
+@@ -3885,6 +4180,7 @@ impl Fusion {
+         let pulls = self.base_pulls();
+         let companion_pin = self.companion_pin;
+         let (black, full, k) = (self.black, self.full, self.k);
++        let knee = self.knee;
+         let lo = (black + RAMP_LO * full) as u16;
+         let band_rows = crate::align_cmd::BAND_ROWS;
+         let only = self.bands.as_deref();
+@@ -3985,7 +4281,7 @@ impl Fusion {
+                         let v = value(py * gw + px);
+                         if let Some(v) = v {
+                             let keep = 1.0 - w;
+-                            *x = *x * keep + (k * v) * w;
++                            *x = *x * keep + knee_compress(k * v, knee) * w;
+                             c[0] += 1;
+                             if w >= 1.0 {
+                                 c[1] += 1;
+@@ -4112,12 +4408,13 @@ impl Fusion {
+         ];
+         let k = self.k_var;
+         let ik = 1.0 / k;
++        let knee = self.knee;
+         var.par_iter_mut()
+             .zip(luma.par_iter())
+             .zip(w1.par_iter().zip(w2.par_iter()))
+             .for_each(|((v, l), (a, b))| {
+                 if *a > 0.0 || *b > 0.0 {
+-                    *v = fused_variance(*l, *a, *b, model, k, ik);
++                    *v = fused_variance_knee(*l, *a, *b, model, k, ik, knee);
+                 }
+             });
+     }
+@@ -4577,6 +4874,8 @@ fn note_refused(r: &CompanionRef, why: String) {
+ /// Tell the desktop how many planes with a highlight companion used it
+ /// ([`crate::ui_progress::highlights`]); nothing when none had one.
+ pub(crate) fn report_use() {
++    // The render is over: the next one notes its own knee level.
++    *KNEE_USED.lock().unwrap_or_else(|e| e.into_inner()) = Knee::OFF;
+     let s = stats().lock().unwrap_or_else(|e| e.into_inner());
+     let planes = s.fused.len() + s.refused.len();
+     if planes == 0 {
+@@ -5127,6 +5426,97 @@ mod tests {
+         }
+     }
+ 
++    /// `STREHL_HIGHLIGHT_FOLD_KNEE`: parsed strictly; off is `(0, 0)`.
++    #[test]
++    fn fold_knee_parses_strictly() {
++        for off in [None, Some(""), Some("off"), Some("0"), Some(" off ")] {
++            assert_eq!(fold_knee_from(off), Ok((0, 0)), "{off:?}");
++        }
++        assert_eq!(fold_knee_from(Some("1")), Ok((1, 0)));
++        assert_eq!(fold_knee_from(Some("64")), Ok((64, 0)));
++        assert_eq!(fold_knee_from(Some("1/8")), Ok((1, 8)));
++        assert_eq!(fold_knee_from(Some("2/255")), Ok((2, 255)));
++        for bad in [
++            "65", "-1", "1.5", "on", "x", "1/0", "1/1", "1/256", "0/8", "1/", "/8",
++        ] {
++            assert!(fold_knee_from(Some(bad)).is_err(), "{bad}");
++        }
++    }
++
++    /// Both knee curves: the identity up to the knee (so the base exposure,
++    /// which never passes it, is untouched), continuous there, monotone,
++    /// compressed far above it, and undone by the inverse.
++    #[test]
++    fn knee_curve_is_identity_below_and_inverts_above() {
++        let full = 16383.0f32 - 512.0;
++        // Off: every value as it is.
++        for y in [0.0f32, 1.0, full, 40.0 * full] {
++            assert_eq!(knee_compress(y, Knee::OFF).to_bits(), y.to_bits());
++            assert_eq!(knee_expand(y, Knee::OFF).to_bits(), y.to_bits());
++        }
++        for (md, slope0, at40) in [
++            ((1, 0), 1.0f32, 4.7f32),
++            ((1, 8), 0.125, 5.9),
++            ((2, 4), 0.25, 11.6),
++        ] {
++            let k = knee_for(md, full);
++            let kk = k.kk;
++            assert_eq!(kk, md.0 as f32 * full);
++            // Below and at the knee: bit for bit.
++            for y in [0.0f32, 1.0, 0.5 * kk, kk] {
++                assert_eq!(knee_compress(y, k).to_bits(), y.to_bits());
++                assert_eq!(knee_expand(y, k).to_bits(), y.to_bits());
++            }
++            // Continuous at the knee, with the curve's slope just above it.
++            let e = kk * 1e-3;
++            let d = (knee_compress(kk + e, k) - kk) / e;
++            assert!(
++                (d - slope0).abs() < 2e-3 * slope0.max(0.1) + 1e-3,
++                "{md:?}: slope {d}"
++            );
++            // Monotone, compressed, inverted to f32 precision.
++            let mut last = kk;
++            for m in [1.01f32, 1.5, 2.0, 6.7, 40.0, 1000.0] {
++                let y = m * full;
++                if y <= kk {
++                    continue;
++                }
++                let c = knee_compress(y, k);
++                assert!(c > last && c < y, "{md:?} {m}: {c} after {last}");
++                last = c;
++                let back = knee_expand(c, k);
++                assert!((back - y).abs() <= 4e-6 * y, "{md:?} {m}: {back} for {y}");
++            }
++            // Forty times white folds at a few times it.
++            assert!(knee_compress(40.0 * full, k) < at40 * full, "{md:?}");
++        }
++    }
++
++    /// The fused variance under the knee: the plain expression when off or
++    /// below the knee; above it, the model at the expanded level times the
++    /// curve's slope squared.
++    #[test]
++    fn fused_variance_knee_scales_by_the_slope() {
++        let n = noise();
++        let m = model(&n);
++        for k in [Knee { kk: 1000.0, d: 0 }, Knee { kk: 1000.0, d: 8 }] {
++            for l in [0.0f32, 10.0, 500.0, 1000.0] {
++                let a = fused_variance(l, 1.0, 0.5, m, 20.0, 1.0 / 20.0);
++                let b = fused_variance_knee(l, 1.0, 0.5, m, 20.0, 1.0 / 20.0, k);
++                let c = fused_variance_knee(l, 1.0, 0.5, m, 20.0, 1.0 / 20.0, Knee::OFF);
++                assert_eq!(a.to_bits(), b.to_bits(), "{l}");
++                assert_eq!(a.to_bits(), c.to_bits(), "{l}");
++            }
++            for x in [2000.0f32, 40_000.0] {
++                let y = knee_compress(x, k);
++                let v = fused_variance_knee(y, 1.0, 1.0, m, 20.0, 1.0 / 20.0, k);
++                let slope = if k.d == 0 { k.kk / x } else { 1.0 / k.d as f32 };
++                let want = fused_variance(x, 1.0, 1.0, m, 20.0, 1.0 / 20.0) * slope * slope;
++                assert!((v - want).abs() <= 1e-3 * want, "{k:?} {x}: {v} {want}");
++            }
++        }
++    }
++
+     /// A ladder rung of a smooth textured scene with bright blobs (the
+     /// glints), as one mosaic: exposure `e` of the scene, seen shifted by
+     /// `shift` photosites, the injected model's noise, pinned at the raw
+diff --git a/crates/strehl-cli/src/merge_cmd.rs b/crates/strehl-cli/src/merge_cmd.rs
+index 6642c1204..c1bdb9591 100644
+--- a/crates/strehl-cli/src/merge_cmd.rs
++++ b/crates/strehl-cli/src/merge_cmd.rs
+@@ -7378,6 +7378,7 @@ impl BandWorker {
+             match (&fusion, tag, companion_pulls) {
+                 (Some(f), Some(tag), Some((native, carried_c))) => {
+                     let (_, full, widen, reach, ramp, pin, companion_pin) = f.levels();
++                    let (knee, knee_divisor, knee_level) = f.knee();
+                     f.with_companion(|cm1, cgroup| {
+                         gpu.stage_fused(
+                             &base_frame,
+@@ -7403,6 +7404,9 @@ impl BandWorker {
+                                 widen,
+                                 reach,
+                                 tag,
++                                knee,
++                                knee_divisor,
++                                knee_level,
+                             }),
+                         )
+                     })
+@@ -9137,6 +9141,16 @@ fn load_frame_impl_observed(
+         if let Some(p) = scratch.fusion.as_mut() {
+             p.apply_planes(planes)?;
+         }
++        // Diagnostic (`STREHL_QF_FRAME_DUMP`, lane qf-fusion): unset, nothing.
++        if scratch.columns.is_none() {
++            crate::highlight_fusion::qf_frame_dump(
++                index,
++                &frame.path,
++                planes,
++                domain.analysis().width,
++                scratch.fusion.is_some(),
++            );
++        }
+     }
+     // A consumer of a few columns (`WarpScratch::columns`: the optical
+     // restoration's reference tiles) reads no luma.
+@@ -11868,7 +11882,7 @@ fn run_pyramid_prepared_with_sensor(
+         // the full stack.
+         let t_halves = Instant::now();
+         let mut ws = Workspace::new(&sizes);
+-        let (even_planes, odd_planes) = match device.as_mut() {
++        let (mut even_planes, mut odd_planes) = match device.as_mut() {
+             Some(dev) => {
+                 // The host's part of each half's finish (the blend
+                 // maps), side by side; the device resolves and collapses.
+@@ -11900,6 +11914,10 @@ fn run_pyramid_prepared_with_sensor(
+             }
+         };
+         drop_later(odd);
++        // `STREHL_HIGHLIGHT_FOLD_KNEE`: each half back from the fold's
++        // compressed range (a no-op when off).
++        crate::highlight_fusion::expand_planes(&mut even_planes);
++        crate::highlight_fusion::expand_planes(&mut odd_planes);
+         dump_halves(sizes[0], &even_planes, &odd_planes)?;
+         fusion_calibrated::route_halves(even_planes, odd_planes);
+         eprintln!(
+@@ -12073,6 +12091,15 @@ fn run_pyramid_prepared_with_sensor(
+     }
+     drop(ws);
+     drop(merge);
++    // `STREHL_HIGHLIGHT_FOLD_KNEE`: the stack back from the fold's
++    // compressed range (a no-op when off). A region repair folds its own
++    // merges and would need the same: refused rather than half done.
++    ensure!(
++        !(repairs.active() && crate::highlight_fusion::knee_active()),
++        "{} is not supported with a region repair",
++        crate::highlight_fusion::FOLD_KNEE_ENV
++    );
++    crate::highlight_fusion::expand_planes(&mut planes);
+     ensure!(
+         planes.len() == colour_carry::band_planes(),
+         "the band merge returned {} planes, not {}",
+diff --git a/crates/strehl-cli/src/merge_cmd/glint-layer.rs b/crates/strehl-cli/src/merge_cmd/glint-layer.rs
+index 6dccf49fb..d3ae87f6f 100644
+--- a/crates/strehl-cli/src/merge_cmd/glint-layer.rs
++++ b/crates/strehl-cli/src/merge_cmd/glint-layer.rs
+@@ -990,7 +990,7 @@ pub(super) fn prepare(planes: &[Vec<f32>], w: usize, h: usize) -> Result<()> {
+     }
+     let t = Instant::now();
+     // The layer's value per plane, where any weight arrived.
+-    let g: Vec<Vec<f32>> = l
++    let mut g: Vec<Vec<f32>> = l
+         .num
+         .par_iter()
+         .map(|num| {
+@@ -1000,6 +1000,9 @@ pub(super) fn prepare(planes: &[Vec<f32>], w: usize, h: usize) -> Result<()> {
+                 .collect()
+         })
+         .collect();
++    // `STREHL_HIGHLIGHT_FOLD_KNEE`: the layer back from the fold's
++    // compressed range, as the stack is (a no-op when off).
++    crate::highlight_fusion::expand_planes(&mut g);
+     *ready() = Some(Ready {
+         w,
+         h,
+diff --git a/crates/strehl-core/src/pyramid-qf-dump.rs b/crates/strehl-core/src/pyramid-qf-dump.rs
+new file mode 100644
+index 000000000..89530f99b
+--- /dev/null
++++ b/crates/strehl-core/src/pyramid-qf-dump.rs
+@@ -0,0 +1,214 @@
++//! Diagnostic (lane `qf-fusion`, quality fixes of 2026-12-18): a region of a
++//! finished merge, written as NPY files, to read which pyramid levels carry
++//! the light at a place and what the input-range hull does there.
++//!
++//! `STREHL_QF_FINISH_DUMP=<dir>` with `STREHL_QF_FINISH_ROI=x0,y0,w,h` (level-0
++//! plane coordinates). Each host finish writes, under `f<call>-`:
++//!
++//! - `pre`, `post`, `lo`, `hi`: the site planes before and after the hull
++//!   clamp and the hull's bounds, `[planes, h, w]`;
++//! - `contrib`: per level `k`, the site planes a collapse of level `k` alone
++//!   gives (the lift undone), `[levels, planes, h, w]`; their sum is `pre`
++//!   (the collapse and the lift's inverse are linear);
++//! - `mean_contrib`: the same for the plain mean of the frames' coefficients;
++//! - `blend`: per level, the ensemble blend at the region (1 where the level
++//!   selects everywhere), `[levels, h, w]` sampled at level-0 coordinates.
++//!
++//! Unset, nothing is read or kept and the merge is unchanged: every hook is
++//! behind [`Dump::from_env`] returning `None`. Only the host finish has the
++//! hooks: a GPU fold dumps with `STREHL_DEVICE_FINISH=off`.
++use super::{BandMerge, LevelSize, Pyramid, Workspace};
++use std::io::Write;
++use std::path::PathBuf;
++use std::sync::Mutex;
++use std::sync::atomic::{AtomicUsize, Ordering};
++
++pub(crate) const DUMP_ENV: &str = "STREHL_QF_FINISH_DUMP";
++pub(crate) const ROI_ENV: &str = "STREHL_QF_FINISH_ROI";
++
++static CALL: AtomicUsize = AtomicUsize::new(0);
++
++pub(crate) struct Dump {
++    dir: PathBuf,
++    roi: [usize; 4],
++    call: usize,
++    pyrs: Mutex<Vec<Option<Pyramid>>>,
++    pre: Mutex<Option<Vec<Vec<f32>>>>,
++}
++
++fn npy(path: &std::path::Path, shape: &[usize], data: &[f32]) -> std::io::Result<()> {
++    let dims: Vec<String> = shape.iter().map(ToString::to_string).collect();
++    let shape_s = if dims.len() == 1 {
++        format!("({},)", dims[0])
++    } else {
++        format!("({})", dims.join(", "))
++    };
++    let mut head = format!("{{'descr': '<f4', 'fortran_order': False, 'shape': {shape_s}, }}");
++    let total = 10 + head.len() + 1;
++    head.push_str(&" ".repeat((64 - total % 64) % 64));
++    head.push('\n');
++    let mut f = std::io::BufWriter::new(std::fs::File::create(path)?);
++    f.write_all(b"\x93NUMPY\x01\x00")?;
++    f.write_all(
++        &u16::try_from(head.len())
++            .expect("short header")
++            .to_le_bytes(),
++    )?;
++    f.write_all(head.as_bytes())?;
++    for v in data {
++        f.write_all(&v.to_le_bytes())?;
++    }
++    f.flush()
++}
++
++impl Dump {
++    pub(crate) fn from_env(planes: usize) -> Option<Self> {
++        let dir = std::env::var(DUMP_ENV)
++            .ok()
++            .filter(|d| !d.trim().is_empty())?;
++        let roi = std::env::var(ROI_ENV).unwrap_or_else(|_| panic!("{DUMP_ENV} needs {ROI_ENV}"));
++        let v: Vec<usize> = roi
++            .split(',')
++            .map(|s| s.trim().parse().expect("ROI: four integers"))
++            .collect();
++        assert!(v.len() == 4, "{ROI_ENV}: x0,y0,w,h");
++        std::fs::create_dir_all(&dir).expect("dump dir");
++        Some(Self {
++            dir: PathBuf::from(dir),
++            roi: [v[0], v[1], v[2], v[3]],
++            call: CALL.fetch_add(1, Ordering::SeqCst),
++            pyrs: Mutex::new((0..planes).map(|_| None).collect()),
++            pre: Mutex::new(None),
++        })
++    }
++
++    pub(crate) fn keep_pyramid(&self, c: usize, pyr: &Pyramid) {
++        let mut copy = Pyramid::zeros(pyr.sizes());
++        for k in 0..pyr.levels() {
++            copy.level_mut(k).copy_from_slice(pyr.level(k));
++        }
++        self.pyrs.lock().expect("dump")[c] = Some(copy);
++    }
++
++    pub(crate) fn keep_pre(&self, planes: &[Vec<f32>]) {
++        *self.pre.lock().expect("dump") = Some(planes.to_vec());
++    }
++
++    fn crop(&self, size: LevelSize, img: &[f32], out: &mut Vec<f32>) {
++        let [x0, y0, w, h] = self.roi;
++        for y in y0..y0 + h {
++            for x in x0..x0 + w {
++                let (xx, yy) = (x.min(size.width - 1), y.min(size.height - 1));
++                out.push(img[yy * size.width + xx]);
++            }
++        }
++    }
++
++    fn name(&self, n: &str) -> PathBuf {
++        self.dir.join(format!("f{}-{n}.npy", self.call))
++    }
++
++    /// The planes after the clamp, and everything derived from the kept
++    /// pyramids. `merge` is the finished merge; `blends` and `inv_n` its plan's.
++    pub(crate) fn write(
++        &self,
++        merge: &BandMerge,
++        post: &[Vec<f32>],
++        blends: &[Option<Vec<f32>>],
++        inv_n: f32,
++        ws: &mut Workspace,
++    ) {
++        let sizes = merge.sizes.clone();
++        let s0 = sizes[0];
++        let [_, _, w, h] = self.roi;
++        let planes = merge.planes;
++        let levels = sizes.len();
++        let write = |n: &str, shape: &[usize], data: &[f32]| {
++            npy(&self.name(n), shape, data).expect("dump write");
++        };
++        let mut buf = Vec::new();
++        for p in post {
++            self.crop(s0, p, &mut buf);
++        }
++        write("post", &[planes, h, w], &buf);
++        if let Some(pre) = self.pre.lock().expect("dump").as_ref() {
++            buf.clear();
++            for p in pre {
++                self.crop(s0, p, &mut buf);
++            }
++            write("pre", &[planes, h, w], &buf);
++        }
++        for (n, bounds) in [("lo", &merge.lo), ("hi", &merge.hi)] {
++            if bounds.len() == planes {
++                buf.clear();
++                for p in bounds {
++                    self.crop(s0, p, &mut buf);
++                }
++                write(n, &[planes, h, w], &buf);
++            }
++        }
++        // Per level, the blend sampled at level-0 coordinates.
++        buf.clear();
++        let [x0, y0, _, _] = self.roi;
++        for (k, b) in blends.iter().enumerate() {
++            let sk = sizes[k];
++            for y in y0..y0 + h {
++                for x in x0..x0 + w {
++                    let (xx, yy) = ((x >> k).min(sk.width - 1), (y >> k).min(sk.height - 1));
++                    buf.push(b.as_ref().map_or(1.0, |b| b[yy * sk.width + xx]));
++                }
++            }
++        }
++        write("blend", &[levels, h, w], &buf);
++        let pyrs = self.pyrs.lock().expect("dump");
++        if pyrs.iter().any(Option::is_none) {
++            return;
++        }
++        let lift = merge.site_lift != super::Lift::Off;
++        // One level at a time, alone: collapse every plane, undo the lift.
++        let contrib = |level_of: &dyn Fn(usize, usize) -> Vec<f32>, n: &str, ws: &mut Workspace| {
++            let mut out = Vec::new();
++            for k in 0..levels {
++                let mut imgs: Vec<Vec<f32>> = (0..planes)
++                    .map(|c| {
++                        let mut p = Pyramid::zeros(&sizes);
++                        p.level_mut(k).copy_from_slice(&level_of(k, c));
++                        p.collapse(ws)
++                    })
++                    .collect();
++                if lift {
++                    merge.site_lift_undo(&mut imgs);
++                }
++                for img in &imgs {
++                    self.crop(s0, img, &mut out);
++                }
++            }
++            write(n, &[levels, planes, h, w], &out);
++        };
++        contrib(
++            &|k, c| pyrs[c].as_ref().expect("kept").level(k).to_vec(),
++            "contrib",
++            ws,
++        );
++        contrib(
++            &|k, c| {
++                merge.usum[k * planes + c]
++                    .iter()
++                    .map(|v| v * inv_n)
++                    .collect()
++            },
++            "mean_contrib",
++            ws,
++        );
++        let meta = format!(
++            "{{\"roi\": {:?}, \"level0\": [{}, {}], \"planes\": {}, \"levels\": {}, \"frames\": {}, \
++             \"lift\": {}}}\n",
++            self.roi, s0.width, s0.height, planes, levels, merge.frames, lift
++        );
++        std::fs::write(self.dir.join(format!("f{}-meta.json", self.call)), meta).expect("meta");
++        eprintln!(
++            "{DUMP_ENV}: finish {} dumped at {:?} ({} frames, {} planes)",
++            self.call, self.roi, merge.frames, planes
++        );
++    }
++}
+diff --git a/crates/strehl-core/src/pyramid.rs b/crates/strehl-core/src/pyramid.rs
+index 603566334..bc369fb47 100644
+--- a/crates/strehl-core/src/pyramid.rs
++++ b/crates/strehl-core/src/pyramid.rs
+@@ -77,6 +77,8 @@ use rayon::prelude::*;
+ mod depth_guide;
+ #[path = "pyramid-observer.rs"]
+ mod observer;
++#[path = "pyramid-qf-dump.rs"]
++mod qf_dump;
+ pub use depth_guide::DepthGuide;
+ pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
+ 
+@@ -4826,6 +4828,8 @@ impl BandMerge {
+         #[cfg(feature = "native-correction-variance")]
+         let mut census = garnet_spatial_trace::start(self);
+         let lift = self.site_lift != Lift::Off;
++        // Diagnostic (`STREHL_QF_FINISH_DUMP`, lane qf-fusion): unset, `None`.
++        let qf_dump = qf_dump::Dump::from_env(self.planes);
+         let planes: Vec<Vec<f32>> = (0..self.planes)
+             .map(|c| {
+                 let mut pyr = Pyramid::zeros(&self.sizes);
+@@ -4899,6 +4903,9 @@ impl BandMerge {
+                     #[cfg(feature = "native-correction-variance")]
+                     garnet_spatial_trace::resolved(census.as_mut(), self, c, k, out);
+                 }
++                if let Some(d) = &qf_dump {
++                    d.keep_pyramid(c, &pyr);
++                }
+                 let mut img = if self.cfg.hull.bounds_each_level() {
+                     // Bound the partial reconstruction at every level on the way
+                     // down, so an excursion born in a coarse band cannot be
+@@ -4945,6 +4952,9 @@ impl BandMerge {
+         let mut planes = planes;
+         if lift {
+             self.site_lift_undo(&mut planes);
++            if let Some(d) = &qf_dump {
++                d.keep_pre(&planes);
++            }
+             // The hull is a statement about the site planes: their own
+             // bounds, applied to them. Clamping the lifted planes instead
+             // leaves a two-photosite staircase where the clamp is active.
+@@ -4954,6 +4964,9 @@ impl BandMerge {
+                 }
+             }
+         }
++        if let Some(d) = &qf_dump {
++            d.write(self, &planes, &blends, inv_n, ws);
++        }
+         (planes, report)
+     }
+ 
+diff --git a/crates/strehl-gpu/src/fold.wgsl b/crates/strehl-gpu/src/fold.wgsl
+index 4ba196436..b0297308c 100644
+--- a/crates/strehl-gpu/src/fold.wgsl
++++ b/crates/strehl-gpu/src/fold.wgsl
+@@ -1749,7 +1749,23 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
+             if (covered) {
+                 let at = p.a.x + i;
+                 let keep = 1.0 - wt;
+-                work[at] = work[at] * keep + (p.f.z * v) * wt;
++                // STREHL_HIGHLIGHT_FOLD_KNEE (flags bits 8-15: the knee's
++                // multiple of full, 0 off; bits 16-23: the linear curve's
++                // slope divisor, 0 the log curve): the engine's `knee_compress`.
++                var kv = p.f.z * v;
++                let knee = (p.c.z >> 8u) & 0xffu;
++                let kd = (p.c.z >> 16u) & 0xffu;
++                if (knee != 0u) {
++                    let kk = f32(knee) * p.f.w;
++                    if (kv > kk) {
++                        if (kd == 0u) {
++                            kv = kk * (1.0 + pln(div(kv, kk)));
++                        } else {
++                            kv = kk + div(kv - kk, f32(kd));
++                        }
++                    }
++                }
++                work[at] = work[at] * keep + kv * wt;
+                 atomicAdd(&hl_counts[0], 1u);
+                 if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
+                 if (v >= p.g.w) { atomicAdd(&hl_counts[4], 1u); }
+@@ -1773,7 +1789,8 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
+ // The fused luma pixels' variance, as the engine's `fused_variance`, where
+ // either green was replaced (its weight in w1 or w2 above zero).
+ // a = (n, w1 plane (w2 follows), luma, var), f = (gain G1, read G1, gain G2,
+-// read G2), g = (ratio, 1 / ratio).
++// read G2), g = (ratio, 1 / ratio, knee level or 0, the linear knee's slope
++// divisor or 0 for the log one: the engine's `fused_variance_knee`).
+ @compute @workgroup_size(256)
+ fn hl_variance(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+     let i = gid(id, nwg);
+@@ -1781,18 +1798,36 @@ fn hl_variance(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgr
+     let w1 = rgbw[p.a.y + i];
+     let w2 = rgbw[p.a.y + p.a.x + i];
+     if (!(w1 > 0.0 || w2 > 0.0)) { return; }
+-    let s = max(work[p.a.z + i], 0.0);
++    var s = max(work[p.a.z + i], 0.0);
++    let kk = p.g.z;
++    var q = 1.0;
++    let kneed = kk > 0.0 && s > kk;
++    if (kneed) {
++        if (p.g.w == 0.0) {
++            let x = kk * pexp(div(s, kk) - 1.0);
++            q = div(kk, x);
++            s = x;
++        } else {
++            let x = kk + (s - kk) * p.g.w;
++            q = f32(f64(1.0) / f64(p.g.w));
++            s = x;
++        }
++    }
+     let c = s * p.g.y;
+-    let kk = p.g.x * p.g.x;
++    let kk2 = p.g.x * p.g.x;
+     let base1 = p.f.x * s + p.f.y * p.f.y;
+     let comp1 = p.f.x * c + p.f.y * p.f.y;
+     let base2 = p.f.z * s + p.f.w * p.f.w;
+     let comp2 = p.f.z * c + p.f.w * p.f.w;
+     let keep1 = 1.0 - w1;
+     let keep2 = 1.0 - w2;
+-    let v1 = keep1 * keep1 * base1 + w1 * w1 * (kk * comp1);
+-    let v2 = keep2 * keep2 * base2 + w2 * w2 * (kk * comp2);
+-    work[p.a.w + i] = 0.25 * (v1 + v2);
++    let v1 = keep1 * keep1 * base1 + w1 * w1 * (kk2 * comp1);
++    let v2 = keep2 * keep2 * base2 + w2 * w2 * (kk2 * comp2);
++    var out = 0.25 * (v1 + v2);
++    if (kneed) {
++        out = out * (q * q);
++    }
++    work[p.a.w + i] = out;
+ }
+ 
+ // ---- The glint layer (the engine's `glint_layer`, specular-subject GS3) ----
+diff --git a/crates/strehl-gpu/src/lib.rs b/crates/strehl-gpu/src/lib.rs
+index 9b81e97f7..53ab52620 100644
+--- a/crates/strehl-gpu/src/lib.rs
++++ b/crates/strehl-gpu/src/lib.rs
+@@ -1079,6 +1079,13 @@ pub struct Companion<'a> {
+     /// Where the frame's counts go ([`GpuFold::fusion_counts`]), below
+     /// [`FUSION_TAGS`].
+     pub tag: u32,
++    /// `STREHL_HIGHLIGHT_FOLD_KNEE` (the engine's `highlight_fusion`): the
++    /// knee's multiple of `full` (0: off, the blend as before) and its level
++    /// `knee x full` as the engine computed it; `knee_divisor` 0 is the log
++    /// curve, otherwise the linear one of slope `1 / knee_divisor`.
++    pub knee: u32,
++    pub knee_divisor: u32,
++    pub knee_level: f32,
+ }
+ 
+ /// Count tags [`GpuFold::fusion_counts`] can hold between reads.
+@@ -1113,6 +1120,9 @@ struct StagedFusion {
+     pin: f32,
+     companion_pin: f32,
+     tag: u32,
++    knee: u32,
++    knee_divisor: u32,
++    knee_level: f32,
+ }
+ 
+ /// The fusion's regions past the channel planes in `rgbw`: the two window
+@@ -2804,6 +2814,9 @@ impl GpuFold {
+             pin: c.pin,
+             companion_pin: c.companion_pin,
+             tag: c.tag,
++            knee: c.knee,
++            knee_divisor: c.knee_divisor,
++            knee_level: c.knee_level,
+         })
+     }
+ 
+@@ -3047,7 +3060,9 @@ impl GpuFold {
+             let ci = site_channel_of(s);
+             let flags = u32::from(s >= SITES.len())
+                 | if s == 1 { 2 } else { 0 }
+-                | if s == 2 { 4 } else { 0 };
++                | if s == 2 { 4 } else { 0 }
++                | f.knee << 8
++                | f.knee_divisor << 16;
+             rec.push(
+                 Kernel::HlBlend,
+                 Params {
+@@ -3076,7 +3091,12 @@ impl GpuFold {
+                 noise.gain[1],
+                 noise.read_dn[1],
+             ],
+-            g: [f.variance_ratio, 1.0 / f.variance_ratio, 0.0, 0.0],
++            g: [
++                f.variance_ratio,
++                1.0 / f.variance_ratio,
++                f.knee_level,
++                f.knee_divisor as f32,
++            ],
+             ..Default::default()
+         }
+     }

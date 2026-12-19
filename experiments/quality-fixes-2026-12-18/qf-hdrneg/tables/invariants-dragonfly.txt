@@ -1,0 +1,15 @@
+running 1 test
+head-tests.exe : master C:\strehl-scratch\impl\restack\dragonfly\master.tiff 9504x6336, baseline Some(DisplayBaseline 
+{ black: 0.00042758533, white: 0.7084745, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) })
+neighbourhood stage applied: true
+60217344 px; with a negative channel before the curve: 610404 (1.01 %)
+no negative channel but Odd differs from Pass (must be 0): 0
+a negative channel but Odd equals Pass: 0
+black in Pass (all three 0): 43516715; of these not black in Odd (must be 0): 0
+most negative channel -23.25678; channels past -1 (tangent part): 86388; largest change 16.47956
+negative-channel magnitudes (every 5th px): p50 0.03854 p95 3.64295 p99 8.93185
+luminance Odd against Pass over moved px: up 517273, down 93130; luminance at or under 0 lifted over 0: 1004
+luminance ratio Odd / Pass (every 5th px, Pass over 1e-4): p1 0.9698 p50 1.0124 p99 1.5029 max 150.3085
+test qf_hdrneg_tests::qfh_invariants ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 9.52s
+dragonfly exit 0

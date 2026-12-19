@@ -1,0 +1,6 @@
+C:/Users/chris/Pictures/Strehl/strehl-1797679372537-32704-0/master.tiff against C:/strehl-scratch/impl/restack/green-scarab/master.tiff
+samples (pixels) differing in any channel: 19117526 of 58392576; largest |b - a| 0.0863 (linear)
+energy of d by band (cube-root luma): low (sigma > 16 px) 0.0043, mid (1-16 px) 0.2480, fine (< 1 px) 0.7476
+tile level change |mean d| / mean code over 330 lit tiles (mean code > 0.1): max 0.0002, p99 0.0001, median 0.00007 (0.0066 is 2 % of light)
+shift of b against a over 51 tiles: median (+0.000, +0.000) px, largest |shift| 0.002 px
+fine-band ratio b / a over tiles with detail (fine rms of a > 0.005): median 1.001, p5 0.997, p95 1.006 over 351 tiles

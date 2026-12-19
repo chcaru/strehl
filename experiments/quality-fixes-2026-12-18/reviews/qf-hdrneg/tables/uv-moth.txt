@@ -1,0 +1,16 @@
+moth whole frame: u'v' against pre (developed, before the curve); saturation ratio arm/pre p50, |hue turn| p50 deg, du'v' p50 x1000; pixels where no arm reaches the peak
+  [0.5,20) nits negative n= 1837912: today 1.077 6.02 16.0 | odd 1.054 7.19 16.6 | gain 1.060 6.91 16.4 | refY 1.000 0.00 0.0
+  [0.5,20) nits in-gamut n= 2239678: today 1.100 1.31 4.8 | odd 1.100 1.31 4.8 | gain 1.100 1.31 4.8 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.229 6.02 | odd 1.206 7.19 | gain 1.212 6.91 | pre 1.135 0.00
+  [20,100) nits negative n= 1006302: today 1.032 4.32 11.4 | odd 1.014 5.06 11.9 | gain 1.032 4.29 11.4 | refY 1.000 0.00 0.0
+  [20,100) nits in-gamut n=  246815: today 1.168 1.37 9.1 | odd 1.168 1.37 9.1 | gain 1.168 1.37 9.1 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.183 4.32 | odd 1.162 5.06 | gain 1.182 4.29 | pre 1.128 0.00
+      negative pixels where an arm reaches the peak (excluded above): 27
+  [100,203) nits negative n=  360864: today 0.929 5.33 14.8 | odd 0.914 4.81 15.0 | gain 0.932 5.59 15.1 | refY 1.000 0.00 0.0
+  [100,203) nits in-gamut n=   44897: today 1.029 1.38 4.8 | odd 1.029 1.38 4.8 | gain 1.029 1.38 4.8 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.046 5.33 | odd 1.028 4.81 | gain 1.050 5.59 | pre 1.123 0.00
+      negative pixels where an arm reaches the peak (excluded above): 94
+  [203,1000000000.0) nits negative n=  302467: today 0.911 10.86 21.5 | odd 0.909 10.89 21.7 | gain 0.904 10.11 20.1 | refY 1.000 0.00 0.0
+  [203,1000000000.0) nits in-gamut n=   18227: today 0.823 6.03 17.1 | odd 0.823 6.03 17.1 | gain 0.823 6.03 17.1 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.025 10.86 | odd 1.024 10.89 | gain 1.015 10.11 | pre 1.122 0.00
+      negative pixels where an arm reaches the peak (excluded above): 2486
