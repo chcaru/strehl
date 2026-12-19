@@ -609,7 +609,8 @@ light ... the light changed", retake true; the off value refuses it too, its str
 | --- | --- | --- | --- |
 | `s3-ladder-default` (the ladder, GPU) | unset | `6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e` | **the gate review's on master: equal**. On by default is the review's |
 | `s3-n11-off` (night 11 product, GPU) | `off` | `9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b` | **candidate 19's: equal** |
-| `s3-n11-off-cpu-lean` (CPU fold, lean limits) | `off` | none: stopped by the 10 GB watchdog (8.8 GB at 74 s) | **not rerun**: under step 2's 5 GB line the same render at the frozen step 1c build gave `9c4616c7`; the off path is unchanged by the flip (ARGUED: the flip changes only what unset means) |
+| `s3-n11-off-cpu-lean` (CPU fold, lean limits) | `off` | none: stopped by the 10 GB watchdog (8.8 GB at 74 s) | rerun below under the root's flag with a 5 GB stop |
+| `s4-n11-off-cpu-lean` (the same, 00:26 to 00:37 on 2026-12-19, the root's flag, 5 GB stop) | `off` | `9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b` | **candidate 19's: equal** (597.1 s; peak private 27.45 GB; lowest available 7.1 GB) |
 
 **One cache shared between builds** (`x1` to `x5`, product, GPU, one `STREHL_CACHE_DIR`; the group journal's own line):
 
@@ -662,7 +663,7 @@ only its own form (the gate review's section 5, now with the default flipped and
 ## 15. What is not proven
 
 - The four-shot CPU fold at the product's own limits on this PC (it does not fit the free memory); its identity is
-  proven at the lean limits, and after the flip only by argument (its rerun met the 10 GB stop).
+  proven at the lean limits, on the frozen step 1c build and on the package (`s4-n11-off-cpu-lean`).
 - The ladder's CPU fold (not timed; product only).
 - The survey on the real demo host (it cannot reach a survey) and on the rig for the last two survey commits:
   the rig re-pass of step 1c ran on the same survey code (the root's word); the gain term's default and the
