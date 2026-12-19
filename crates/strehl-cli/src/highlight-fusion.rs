@@ -1920,32 +1920,53 @@ fn pinned_group(p: usize, carry: bool) -> &'static [usize] {
 }
 
 /// [`PinnedHue::Lift`]'s value for a colour whose raw companion sample is
-/// `v` and whose inverse white-balance gain is `inv`, where its
-/// photosite's colours reach `raw` at most raw and `wb` at most white
-/// balanced (each sample times its gain): once `raw` reaches the companion's
-/// pin and `v` is at [`LIFT_OWN`] of it, the larger of `v` and `wb * inv`;
-/// else `v` (the device's `hl_blend`, operand for operand).
+/// `v` and whose inverse white-balance gain is `inv`, where its photosite's
+/// colours reach `raw` at most raw, `wb` at most white balanced (each sample
+/// times its gain), and `open` at most white balanced among the colours under
+/// [`LIFT_OWN`] of the pin (the unclipped ones; [`LIFT_NONE`] when every colour
+/// is at or over it). Once `raw` reaches the companion's pin and `v` is at
+/// [`LIFT_OWN`] of it, `v` is raised to the unclipped colours' level, the
+/// larger of `v` and `open * inv`: a clipped colour is at least as bright as
+/// what the photosite measured truly, and no more is known. A second clipped
+/// or near-clipped colour of a saturated glint is so not raised to the first
+/// (an orange glint stays orange, a deep blue one blue; re-review of lane
+/// qf-pinned, section 1). When every colour is clipped there is no unclipped
+/// level and each is raised to the largest balanced level, `wb`: the site is
+/// drawn white, its only lower bound. Else `v` (the device's `hl_blend`,
+/// operand for operand).
 #[inline]
-fn pinned_lift(v: f32, inv: f32, [raw, wb]: [f32; 2], companion_pin: f32) -> f32 {
+fn pinned_lift(v: f32, inv: f32, [raw, wb, open]: [f32; 3], companion_pin: f32) -> f32 {
     if raw >= companion_pin && v >= LIFT_OWN * companion_pin {
-        v.max(wb * inv)
+        let level = if open > LIFT_NONE_BELOW { open } else { wb };
+        v.max(level * inv)
     } else {
         v
     }
 }
 
+/// [`pinned_largest`]'s unclipped level when no colour is unclipped (the
+/// device stores the same), and the bound under which a level reads as none.
+pub(crate) const LIFT_NONE: f32 = -1.0e30;
+const LIFT_NONE_BELOW: f32 = -1.0e29;
+
 /// [`PinnedHue::Lift`] in a CPU blend: the plane's inverse gain, and its
-/// photosite's largest raw and white-balanced companion samples by full quad
-/// index ([`pinned_largest`]).
-type LiftBlend<'a> = (f32, &'a (dyn Fn(usize) -> [f32; 2] + Sync));
+/// photosite's largest raw, white-balanced and unclipped white-balanced
+/// companion samples by full quad index ([`pinned_largest`]).
+type LiftBlend<'a> = (f32, &'a (dyn Fn(usize) -> [f32; 3] + Sync));
 
 /// The largest raw and white-balanced companion samples of `samples`
-/// (`(raw, gain)`), as [`pinned_lift`] takes them; `-inf` for none.
+/// (`(raw, gain)`), and the largest white-balanced among those under `share`
+/// (the unclipped colours), as [`pinned_lift`] takes them; `-inf`, `-inf`
+/// and [`LIFT_NONE`] for none.
 #[inline]
-fn pinned_largest(samples: impl Iterator<Item = (f32, f32)>) -> [f32; 2] {
-    samples.fold([f32::NEG_INFINITY; 2], |[r, w], (v, g)| {
-        [r.max(v), w.max(v * g)]
-    })
+fn pinned_largest(samples: impl Iterator<Item = (f32, f32)>, share: f32) -> [f32; 3] {
+    samples.fold(
+        [f32::NEG_INFINITY, f32::NEG_INFINITY, LIFT_NONE],
+        |[r, w, o], (v, g)| {
+            let b = v * g;
+            [r.max(v), w.max(b), if v < share { o.max(b) } else { o }]
+        },
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -4239,6 +4260,7 @@ impl Fusion {
                             group
                                 .iter()
                                 .filter_map(|&q| sample(q, fi).map(|v| (v, gain[sites[q].2]))),
+                            LIFT_OWN * companion_pin,
                         )
                     };
                     let inv = 1.0 / gain[sites[p].2];
@@ -5892,7 +5914,7 @@ mod tests {
 
     /// `lift` on raw samples of one photosite with the A7CR's balance.
     fn lifted(raw: [f32; 3], gain: [f32; 3], cp: f32) -> [f32; 3] {
-        let m = pinned_largest((0..3).map(|c| (raw[c], gain[c])));
+        let m = pinned_largest((0..3).map(|c| (raw[c], gain[c])), LIFT_OWN * cp);
         std::array::from_fn(|c| pinned_lift(raw[c], 1.0 / gain[c], m, cp))
     }
 
@@ -5941,40 +5963,76 @@ mod tests {
         // A saturated green glint: unchanged.
         let green = [0.08 * full, 0.995 * full, 0.20 * full];
         assert_eq!(lifted(green, gain, cp), green);
-        // A violet glint with red and blue over the pin: red (balanced the
-        // largest) stays, blue rises to red's balanced level, green is not
-        // touched: it stays violet, no less saturated.
+        // A violet glint with red and blue over the pin: no colour under the
+        // share is brighter than either, so neither rises: it keeps off's
+        // violet.
         let violet = [0.99 * full, 0.30 * full, 0.995 * full];
-        let out = lifted(violet, gain, cp);
-        assert_eq!([out[0], out[1]], [violet[0], violet[1]]);
-        assert!(out[2] > violet[2]);
-        let (before, after) = (hue(violet, gain), hue(out, gain));
-        assert!(
-            after[0] == before[0] && after[1] >= before[1],
-            "{before:?} -> {after:?}"
-        );
+        assert_eq!(lifted(violet, gain, cp), violet);
         // A real violet glint with nothing clipped: unchanged.
         let real = [0.36 * full, 0.30 * full, 0.59 * full];
         assert_eq!(lifted(real, gain, cp), real);
         // Just under the companion's pin: nothing triggers.
         let near = [0.3 * full, cp - 1.0, 0.95 * full];
         assert_eq!(lifted(near, gain, cp), near);
-        // A triggered photosite (unit gains, so green's level is the
-        // largest): a colour at the share rises to it, one just under the
-        // share does not, and a colour far under it keeps its sample.
-        let unit = [1.0f32; 3];
+        // The re-review's four cases (section 1): a second bright colour of a
+        // saturated glint is not raised to the clipped first. A red-orange
+        // glint, red and green clipped (the first lift drew it yellow, green
+        // x 1.8): unchanged.
+        let orange2 = [full, full, 0.10 * full];
+        assert_eq!(lifted(orange2, gain, cp), orange2);
+        // A deep blue glint, blue and green clipped (first lift: cyan, green
+        // x 2.6): unchanged.
+        let blue2 = [0.05 * full, full, full];
+        assert_eq!(lifted(blue2, gain, cp), blue2);
+        // An orange glint, red clipped, green a true reading at 0.93 of the
+        // pin (first lift: yellow): unchanged.
+        let orange = [full, 0.93 * cp, 0.05 * full];
+        assert_eq!(lifted(orange, gain, cp), orange);
+        // A blue glint, blue clipped, green true at 0.92 of the pin (first
+        // lift: cyan-white): unchanged.
+        let blue1 = [0.03 * full, 0.92 * cp, full];
+        assert_eq!(lifted(blue1, gain, cp), blue1);
+        // Every colour clipped: no unclipped level, so each rises to the
+        // largest balanced level and the site is white (as the first lift).
+        let all = [full, 0.99 * full, 0.985 * full];
+        let out = lifted(all, gain, cp);
+        let h = hue(out, gain);
+        assert!(
+            h[0].abs() < 1e-5 && h[1].abs() < 1e-5,
+            "{out:?} not white: {h:?}"
+        );
+        // The 12-05 scarab's brightest sites, green and blue clipped and red
+        // true: both rise to red's balanced level where it is higher.
+        let gb = [0.62 * full, full, 0.98 * full];
+        let out = lifted(gb, gain, cp);
+        assert_eq!(out[0], gb[0]);
+        assert!(
+            (out[1] * gain[1] - gb[0] * gain[0]).abs() <= 1e-3,
+            "{out:?}"
+        );
+        assert_eq!(out[2], (gb[0] * gain[0] * (1.0 / gain[2])).max(gb[2]));
+        // The share's edge: red at the share counts as clipped (no level from
+        // it, green keeps its sample); red just under it is an unclipped
+        // reading whose balanced level raises green.
         let share = LIFT_OWN * cp;
-        let edge = [0.2 * full, cp, share];
-        assert_eq!(lifted(edge, unit, cp), [0.2 * full, cp, cp]);
-        let under = [0.2 * full, cp, share - 1.0];
-        assert_eq!(lifted(under, unit, cp), under);
+        let at = [share, cp, 0.1 * full];
+        assert_eq!(lifted(at, gain, cp), at);
+        let under = [share - 1.0, cp, 0.1 * full];
+        let out = lifted(under, gain, cp);
+        assert_eq!(out[1], (share - 1.0) * 2.6);
+        assert_eq!([out[0], out[2]], [under[0], under[2]]);
         // Never lowered: each output at least its input.
-        for raw in [scarab, blue, green, violet, real, near] {
+        for raw in [
+            scarab, blue, green, violet, real, near, orange2, blue2, orange, blue1, all, gb,
+        ] {
             let out = lifted(raw, gain, cp);
             assert!((0..3).all(|c| out[c] >= raw[c]), "{raw:?} -> {out:?}");
         }
         // No sample at all: nothing to take.
-        assert_eq!(pinned_largest(std::iter::empty()), [f32::NEG_INFINITY; 2]);
+        assert_eq!(
+            pinned_largest(std::iter::empty(), share),
+            [f32::NEG_INFINITY, f32::NEG_INFINITY, LIFT_NONE]
+        );
     }
 
     #[test]

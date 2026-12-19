@@ -1082,9 +1082,10 @@ pub struct Companion<'a> {
     pub tag: u32,
     /// `STREHL_HIGHLIGHT_PINNED_HUE=lift` in the engine: at a photosite
     /// where any colour's companion sample reaches `companion_pin`, each
-    /// colour at 0.9 of that pin or more is raised to the photosite's
-    /// largest white-balanced level (`hl_pin_max`, `hl_blend` flag 8), never
-    /// lowered. `false` records exactly the dispatches of before.
+    /// colour at 0.9 of that pin or more is raised to the largest
+    /// white-balanced level of the photosite's colours under that share (all
+    /// its colours' when none is), never lowered (`hl_pin_max`, `hl_blend`
+    /// flag 8). `false` records exactly the dispatches of before.
     pub pinned_lift: bool,
 }
 
@@ -1125,7 +1126,7 @@ struct StagedFusion {
 
 /// The fusion's regions past the channel planes in `rgbw`: the two window
 /// maxima (padded) and the green weights (and, for
-/// [`Companion::pinned_lift`], two planes of photosite maxima after them).
+/// [`Companion::pinned_lift`], three planes of photosite maxima after them).
 #[derive(Clone, Copy, Debug)]
 struct FusionScratch {
     wide: u32,
@@ -1954,9 +1955,10 @@ impl GpuFold {
         let pad = FUSION_WIDEN_MAX + 3;
         let padded = ((w + 2 * pad) * (h + 2 * pad)) as u64;
         let n0 = self.layout.sizes[0].pixels() as u64;
-        // [`Companion::pinned_lift`]: two more level-0 planes after w2, the
-        // photosites' largest raw and white-balanced companion samples.
-        let planes0 = if pinned_lift { 4 } else { 2 };
+        // [`Companion::pinned_lift`]: three more level-0 planes after w2, the
+        // photosites' largest raw, white-balanced and unclipped white-balanced
+        // companion samples.
+        let planes0 = if pinned_lift { 5 } else { 2 };
         let rows = 2 * ((w + 2 * pad) * h) as u64;
         if rows > self.layout.rgb_len {
             return Err(

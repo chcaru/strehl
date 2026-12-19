@@ -1753,15 +1753,20 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
                 // photosite's largest raw companion sample (`hl_pin_max`, the
                 // plane after w2) reaches the companion's pin and this
                 // colour's own sample is at 0.9 of it (the engine's
-                // `LIFT_OWN`), the larger of its sample and the photosite's
-                // largest white-balanced sample (the plane after that) over
-                // this colour's gain: a clipped colour raised, never lowered.
+                // `LIFT_OWN`), the larger of its sample and the level of the
+                // photosite's unclipped colours (their largest white-balanced
+                // sample, the third plane), or with none unclipped (-1e30
+                // there, the engine's `LIFT_NONE`) its largest white-balanced
+                // sample (the second), over this colour's gain: a clipped
+                // colour raised, never lowered.
                 var vb = v;
                 if ((p.c.z & 8u) != 0u) {
                     let n = lw * p.b.w;
                     let m = rgbw[p.e.w + n + i];
                     if (m >= p.g.w && v >= 0.9 * p.g.w) {
-                        vb = max(v, rgbw[p.e.w + 2u * n + i] * p.f.y);
+                        var level = rgbw[p.e.w + 3u * n + i];
+                        if (!(level > -1.0e29)) { level = rgbw[p.e.w + 2u * n + i]; }
+                        vb = max(v, level * p.f.y);
                     }
                 }
                 work[at] = work[at] * keep + (p.f.z * vb) * wt;
@@ -1790,8 +1795,9 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
 // native site has none), and the same times this colour's white-balance
 // gain (f.z), stored (flag 16, the photosite's first colour) or kept as the
 // largest so far in the two planes after w2 (e.w + n, e.w + 2n, n the rect
-// size), which `hl_blend` reads with flag 8. Parameters as `hl_blend`'s
-// but f.z; flag 1 carried.
+// size), and the largest white-balanced among the colours under 0.9 of the
+// pin in a third (e.w + 3n; -1e30 for none), which `hl_blend` reads with
+// flag 8. Parameters as `hl_blend`'s but f.z; flag 1 carried.
 @compute @workgroup_size(256)
 fn hl_pin_max(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
     let i = gid(id, nwg);
@@ -1828,12 +1834,18 @@ fn hl_pin_max(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgro
     let n = lw * p.b.w;
     let at = p.e.w + n + i;
     let vw = v * p.f.z;
+    // The unclipped colours' level: a colour under 0.9 of the pin counts; a
+    // clipped one, or a native site without a sample, is -1e30 (none).
+    var vo = -1.0e30;
+    if ((inside || (p.c.z & 1u) != 0u) && v < 0.9 * p.g.w) { vo = vw; }
     if ((p.c.z & 16u) != 0u) {
         rgbw[at] = v;
         rgbw[at + n] = vw;
+        rgbw[at + 2u * n] = vo;
     } else {
         rgbw[at] = max(rgbw[at], v);
         rgbw[at + n] = max(rgbw[at + n], vw);
+        rgbw[at + 2u * n] = max(rgbw[at + 2u * n], vo);
     }
 }
 
