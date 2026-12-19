@@ -1,0 +1,350 @@
+[
+ {
+  "variant": "arms2-13p",
+  "round": 1,
+  "runs": 18,
+  "control": [
+   0.9948945701368522,
+   1.0032402740254727
+  ],
+  "choices": {
+   "800": 18
+  },
+  "reasons": {
+   "f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles)": 6,
+   "f/8: finest detail ×1.23 over f/5.6; f/11 not judged (0 tiles)": 2,
+   "f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles)": 6,
+   "f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles)": 2,
+   "f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles)": 1,
+   "f/8: finest detail ×1.25 over f/5.6; f/11 not judged (1 tiles)": 1
+  },
+  "arms": {
+   "560": {
+    "measured": 18,
+    "of": 18,
+    "tiles": [
+     76,
+     87
+    ],
+    "fine": [
+     0.7959539120702783,
+     0.8034031352718302,
+     0.8116980608406729
+    ],
+    "spread": 1.0197802266332783,
+    "err_tiles": [
+     0.01271968563174638,
+     0.01554067396336019
+    ]
+   },
+   "1100": {
+    "measured": 0,
+    "of": 18,
+    "tiles": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "variant": "arms2-13p",
+  "round": 2,
+  "runs": 18,
+  "control": [
+   0.9991691666259519,
+   1.0031074420396124
+  ],
+  "choices": {
+   "800": 18
+  },
+  "reasons": {
+   "f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles)": 3,
+   "f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles)": 4,
+   "f/8: finest detail ×1.26 over f/5.6; f/11 not judged (1 tiles)": 3,
+   "f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles)": 3,
+   "f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles)": 4,
+   "f/8: finest detail ×1.25 over f/5.6; f/11 not judged (1 tiles)": 1
+  },
+  "arms": {
+   "560": {
+    "measured": 18,
+    "of": 18,
+    "tiles": [
+     74,
+     86
+    ],
+    "fine": [
+     0.7932930397393811,
+     0.8021659396241934,
+     0.8069575149042898
+    ],
+    "spread": 1.0172250032212533,
+    "err_tiles": [
+     0.011282780311670848,
+     0.013791072146544557
+    ]
+   },
+   "1100": {
+    "measured": 0,
+    "of": 18,
+    "tiles": [
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "variant": "arms2-17p",
+  "round": 1,
+  "runs": 2,
+  "control": [
+   0.9948945701368522,
+   1.0032402740254727
+  ],
+  "choices": {
+   "800": 2
+  },
+  "reasons": {
+   "f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles)": 2
+  },
+  "arms": {
+   "560": {
+    "measured": 2,
+    "of": 2,
+    "tiles": [
+     103,
+     103
+    ],
+    "fine": [
+     0.7992639329179848,
+     0.8001805385366058,
+     0.8010971441552267
+    ],
+    "spread": 1.002293624373302,
+    "err_tiles": [
+     0.012330756366934646,
+     0.012544790073249164
+    ]
+   },
+   "1100": {
+    "measured": 0,
+    "of": 2,
+    "tiles": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "variant": "arms2-17p",
+  "round": 2,
+  "runs": 2,
+  "control": [
+   0.9991691666259519,
+   1.0031074420396124
+  ],
+  "choices": {
+   "800": 2
+  },
+  "reasons": {
+   "f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles)": 2
+  },
+  "arms": {
+   "560": {
+    "measured": 2,
+    "of": 2,
+    "tiles": [
+     98,
+     100
+    ],
+    "fine": [
+     0.7978426866990475,
+     0.7988031150355144,
+     0.7997635433719812
+    ],
+    "spread": 1.002407563176246,
+    "err_tiles": [
+     0.011067898179268584,
+     0.011072111556908818
+    ]
+   },
+   "1100": {
+    "measured": 0,
+    "of": 2,
+    "tiles": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "variant": "arms2-17q",
+  "round": 1,
+  "runs": 2,
+  "control": [
+   0.9948945701368522,
+   1.0032402740254727
+  ],
+  "choices": {
+   "710": 2
+  },
+  "reasons": {
+   "f/7.1: f/8 ×1.03, within the error and ×1.3 the exposure": 2
+  },
+  "arms": {
+   "710": {
+    "measured": 2,
+    "of": 2,
+    "tiles": [
+     110,
+     110
+    ],
+    "fine": [
+     0.9669810308180727,
+     0.968344615775192,
+     0.9697082007323113
+    ],
+    "spread": 1.002820293084686,
+    "err_tiles": [
+     0.0054565132037501535,
+     0.005729374138065511
+    ]
+   }
+  }
+ },
+ {
+  "variant": "arms2-17q",
+  "round": 2,
+  "runs": 2,
+  "control": [
+   0.9991691666259519,
+   1.0031074420396124
+  ],
+  "choices": {
+   "710": 2
+  },
+  "reasons": {
+   "f/7.1: f/8 ×1.03, within the error and ×1.3 the exposure": 2
+  },
+  "arms": {
+   "710": {
+    "measured": 2,
+    "of": 2,
+    "tiles": [
+     106,
+     113
+    ],
+    "fine": [
+     0.9707441912173971,
+     0.9722432759706003,
+     0.9737423607238036
+    ],
+    "spread": 1.0030885268575715,
+    "err_tiles": [
+     0.0031474395552557257,
+     0.003633107183512844
+    ]
+   }
+  }
+ },
+ {
+  "variant": "today",
+  "round": 1,
+  "runs": 5,
+  "control": [
+   0.9948945701368522,
+   0.9948945701368522
+  ],
+  "choices": {
+   "560": 4,
+   "800": 1
+  },
+  "reasons": {
+   "f/5.6: f/8 no better and twice the exposure; f/11 not judged (0 tiles)": 1,
+   "f/5.6: finest detail ×1.64 over f/8; f/11 not judged (0 tiles)": 1,
+   "f/5.6: finest detail ×3.06 over f/8; f/11 not judged (0 tiles)": 1,
+   "f/5.6: finest detail ×2.19 over f/8; f/11 not judged (0 tiles)": 1,
+   "f/8: finest detail ×1.23 over f/5.6; f/11 not judged (0 tiles)": 1
+  },
+  "arms": {
+   "560": {
+    "measured": 5,
+    "of": 5,
+    "tiles": [
+     71,
+     85
+    ],
+    "fine": [
+     0.8106045290136286,
+     1.6446223618838585,
+     3.060956484134745
+    ],
+    "spread": 3.776140367559286,
+    "err_tiles": [
+     0.022776996724465936,
+     1.52706897676135
+    ]
+   },
+   "1100": {
+    "measured": 0,
+    "of": 5,
+    "tiles": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "variant": "today",
+  "round": 2,
+  "runs": 5,
+  "control": [
+   1.0031074420396124,
+   1.0031074420396124
+  ],
+  "choices": {
+   "800": 1,
+   "560": 4
+  },
+  "reasons": {
+   "f/8: finest detail ×1.13 over f/5.6; f/11 not judged (0 tiles)": 1,
+   "f/5.6: finest detail ×1.22 over f/8; f/11 not judged (0 tiles)": 1,
+   "f/5.6: finest detail ×1.31 over f/8; f/11 not judged (0 tiles)": 1,
+   "f/5.6: f/8 ×1.07, within the error and twice the exposure; f/11 not judged (0 tiles)": 1,
+   "f/5.6: finest detail ×1.31 over f/8; f/11 not judged (1 tiles)": 1
+  },
+  "arms": {
+   "560": {
+    "measured": 5,
+    "of": 5,
+    "tiles": [
+     70,
+     87
+    ],
+    "fine": [
+     0.8869734495308353,
+     1.2230441233544684,
+     1.3108300236665198
+    ],
+    "spread": 1.4778683898146934,
+    "err_tiles": [
+     0.03849494252401756,
+     0.3714997369080792
+    ]
+   },
+   "1100": {
+    "measured": 0,
+    "of": 5,
+    "tiles": [
+     0,
+     1
+    ]
+   }
+  }
+ }
+]

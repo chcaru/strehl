@@ -1,0 +1,105 @@
+run,f,frames,first,last,ref_frames,tiles,measured,fine,err_tiles,err_frames,err_total,control,choice,reason,check_s
+arms2-13p-r1-o0-ref0,560,13,59902.0,60262.0,17,76,True,0.8086,0.0148,nan,nan,0.9949,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),8.6
+arms2-13p-r1-o0-ref0,1100,13,59902.0,60262.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),8.6
+arms2-13p-r1-o0-ref1,560,13,59902.0,60262.0,16,77,True,0.8105,0.015,nan,nan,1.0032,800,f/8: finest detail ×1.23 over f/5.6; f/11 not judged (0 tiles),9.2
+arms2-13p-r1-o0-ref1,1100,13,59902.0,60262.0,16,0,False,0.0,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.23 over f/5.6; f/11 not judged (0 tiles),9.2
+arms2-13p-r1-o1-ref0,560,13,59917.0,60277.0,17,82,True,0.8072,0.0155,nan,nan,0.9949,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),5.4
+arms2-13p-r1-o1-ref0,1100,13,59917.0,60277.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),5.4
+arms2-13p-r1-o1-ref1,560,13,59917.0,60277.0,16,85,True,0.8117,0.014,nan,nan,1.0032,800,f/8: finest detail ×1.23 over f/5.6; f/11 not judged (0 tiles),6.1
+arms2-13p-r1-o1-ref1,1100,13,59917.0,60277.0,16,0,False,0.0,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.23 over f/5.6; f/11 not judged (0 tiles),6.1
+arms2-13p-r1-o2-ref0,560,13,59932.0,60292.0,17,84,True,0.8026,0.0127,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),10.4
+arms2-13p-r1-o2-ref0,1100,13,59932.0,60292.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),10.4
+arms2-13p-r1-o2-ref1,560,13,59932.0,60292.0,16,85,True,0.8075,0.0138,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),3.0
+arms2-13p-r1-o2-ref1,1100,13,59932.0,60292.0,16,0,False,0.0,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),3.0
+arms2-13p-r1-o3-ref0,560,13,59947.0,60307.0,17,86,True,0.8036,0.0149,nan,nan,0.9949,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),7.9
+arms2-13p-r1-o3-ref0,1100,13,59947.0,60307.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),7.9
+arms2-13p-r1-o3-ref1,560,13,59947.0,60307.0,16,87,True,0.8087,0.0133,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),3.5
+arms2-13p-r1-o3-ref1,1100,13,59947.0,60307.0,16,1,False,2.3336,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),3.5
+arms2-13p-r1-o4-ref0,560,13,59962.0,60322.0,17,82,True,0.7983,0.0135,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),3.0
+arms2-13p-r1-o4-ref0,1100,13,59962.0,60322.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),3.0
+arms2-13p-r1-o4-ref1,560,13,59962.0,60322.0,16,84,True,0.8033,0.0144,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),2.6
+arms2-13p-r1-o4-ref1,1100,13,59962.0,60322.0,16,0,False,0.0,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),2.6
+arms2-13p-r1-o5-ref0,560,13,59977.0,60337.0,17,81,True,0.7997,0.0141,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r1-o5-ref0,1100,13,59977.0,60337.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r1-o5-ref1,560,13,59977.0,60337.0,16,82,True,0.8036,0.0141,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),2.6
+arms2-13p-r1-o5-ref1,1100,13,59977.0,60337.0,16,0,False,0.0,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),2.6
+arms2-13p-r1-o6-ref0,560,13,59992.0,60352.0,17,81,True,0.7989,0.0154,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r1-o6-ref0,1100,13,59992.0,60352.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r1-o6-ref1,560,13,59992.0,60352.0,16,81,True,0.8022,0.0151,nan,nan,1.0032,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),5.6
+arms2-13p-r1-o6-ref1,1100,13,59992.0,60352.0,16,0,False,0.0,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),5.6
+arms2-13p-r1-o7-ref0,560,13,60007.0,60367.0,17,81,True,0.8014,0.015,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),6.2
+arms2-13p-r1-o7-ref0,1100,13,60007.0,60367.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),6.2
+arms2-13p-r1-o7-ref1,560,13,60007.0,60367.0,16,83,True,0.8036,0.0151,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),7.4
+arms2-13p-r1-o7-ref1,1100,13,60007.0,60367.0,16,1,False,1.1174,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),7.4
+arms2-13p-r1-o8-ref0,560,13,60022.0,60382.0,17,84,True,0.796,0.0138,nan,nan,0.9949,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r1-o8-ref0,1100,13,60022.0,60382.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r1-o8-ref1,560,13,60022.0,60382.0,16,84,True,0.797,0.0135,nan,nan,1.0032,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (1 tiles),2.6
+arms2-13p-r1-o8-ref1,1100,13,60022.0,60382.0,16,1,False,1.2756,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (1 tiles),2.6
+arms2-13p-r2-o0-ref0,560,13,59902.0,60262.0,17,77,True,0.8047,0.0126,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r2-o0-ref0,1100,13,59902.0,60262.0,17,0,False,0.0,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r2-o0-ref1,560,13,59902.0,60262.0,16,74,True,0.8027,0.0138,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.6
+arms2-13p-r2-o0-ref1,1100,13,59902.0,60262.0,16,0,False,0.0,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.6
+arms2-13p-r2-o1-ref0,560,13,59917.0,60277.0,17,80,True,0.7983,0.0113,nan,nan,1.0031,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r2-o1-ref0,1100,13,59917.0,60277.0,17,0,False,0.0,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.7
+arms2-13p-r2-o1-ref1,560,13,59917.0,60277.0,16,79,True,0.7944,0.0122,nan,nan,0.9992,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (1 tiles),2.6
+arms2-13p-r2-o1-ref1,1100,13,59917.0,60277.0,16,1,False,0.6303,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (1 tiles),2.6
+arms2-13p-r2-o2-ref0,560,13,59932.0,60292.0,17,82,True,0.8066,0.012,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),2.8
+arms2-13p-r2-o2-ref0,1100,13,59932.0,60292.0,17,1,False,1.3549,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),2.8
+arms2-13p-r2-o2-ref1,560,13,59932.0,60292.0,16,82,True,0.8021,0.0125,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),8.2
+arms2-13p-r2-o2-ref1,1100,13,59932.0,60292.0,16,0,False,0.0,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),8.2
+arms2-13p-r2-o3-ref0,560,13,59947.0,60307.0,17,85,True,0.7959,0.0121,nan,nan,1.0031,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),3.1
+arms2-13p-r2-o3-ref0,1100,13,59947.0,60307.0,17,0,False,0.0,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),3.1
+arms2-13p-r2-o3-ref1,560,13,59947.0,60307.0,16,86,True,0.7933,0.0119,nan,nan,0.9992,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),7.1
+arms2-13p-r2-o3-ref1,1100,13,59947.0,60307.0,16,0,False,0.0,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),7.1
+arms2-13p-r2-o4-ref0,560,13,59962.0,60322.0,17,85,True,0.8051,0.0115,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),4.4
+arms2-13p-r2-o4-ref0,1100,13,59962.0,60322.0,17,1,False,1.3583,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),4.4
+arms2-13p-r2-o4-ref1,560,13,59962.0,60322.0,16,85,True,0.8025,0.0114,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.9
+arms2-13p-r2-o4-ref1,1100,13,59962.0,60322.0,16,0,False,0.0,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),2.9
+arms2-13p-r2-o5-ref0,560,13,59977.0,60337.0,17,80,True,0.7958,0.0114,nan,nan,1.0031,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (1 tiles),5.1
+arms2-13p-r2-o5-ref0,1100,13,59977.0,60337.0,17,1,False,0.4602,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (1 tiles),5.1
+arms2-13p-r2-o5-ref1,560,13,59977.0,60337.0,16,80,True,0.7935,0.0113,nan,nan,0.9992,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),6.2
+arms2-13p-r2-o5-ref1,1100,13,59977.0,60337.0,16,0,False,0.0,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),6.2
+arms2-13p-r2-o6-ref0,560,13,59992.0,60352.0,17,81,True,0.807,0.0129,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),3.1
+arms2-13p-r2-o6-ref0,1100,13,59992.0,60352.0,17,0,False,0.0,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),3.1
+arms2-13p-r2-o6-ref1,560,13,59992.0,60352.0,16,81,True,0.8049,0.0129,nan,nan,0.9992,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),7.4
+arms2-13p-r2-o6-ref1,1100,13,59992.0,60352.0,16,0,False,0.0,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (0 tiles),7.4
+arms2-13p-r2-o7-ref0,560,13,60007.0,60367.0,17,81,True,0.7957,0.0126,nan,nan,1.0031,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (1 tiles),3.9
+arms2-13p-r2-o7-ref0,1100,13,60007.0,60367.0,17,1,False,0.4629,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (1 tiles),3.9
+arms2-13p-r2-o7-ref1,560,13,60007.0,60367.0,16,81,True,0.7938,0.0124,nan,nan,0.9992,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),2.9
+arms2-13p-r2-o7-ref1,1100,13,60007.0,60367.0,16,0,False,0.0,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.26 over f/5.6; f/11 not judged (0 tiles),2.9
+arms2-13p-r2-o8-ref0,560,13,60022.0,60382.0,17,81,True,0.8042,0.012,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),2.8
+arms2-13p-r2-o8-ref0,1100,13,60022.0,60382.0,17,1,False,0.8351,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.24 over f/5.6; f/11 not judged (1 tiles),2.8
+arms2-13p-r2-o8-ref1,560,13,60022.0,60382.0,16,81,True,0.8023,0.0119,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (1 tiles),2.7
+arms2-13p-r2-o8-ref1,1100,13,60022.0,60382.0,16,1,False,0.827,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (1 tiles),2.7
+arms2-17p-r1-o0-ref0,560,17,59902.0,60382.0,17,103,True,0.7993,0.0125,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),3.2
+arms2-17p-r1-o0-ref0,1100,17,59902.0,60382.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),3.2
+arms2-17p-r1-o0-ref1,560,17,59902.0,60382.0,16,103,True,0.8011,0.0123,nan,nan,1.0032,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),3.2
+arms2-17p-r1-o0-ref1,1100,17,59902.0,60382.0,16,0,False,0.0,0.0,nan,nan,1.0032,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),3.2
+arms2-17p-r2-o0-ref0,560,17,59902.0,60382.0,17,100,True,0.7998,0.0111,nan,nan,1.0031,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),9.9
+arms2-17p-r2-o0-ref0,1100,17,59902.0,60382.0,17,0,False,0.0,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),9.9
+arms2-17p-r2-o0-ref1,560,17,59902.0,60382.0,16,98,True,0.7978,0.0111,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),9.0
+arms2-17p-r2-o0-ref1,1100,17,59902.0,60382.0,16,0,False,0.0,0.0,nan,nan,0.9992,800,f/8: finest detail ×1.25 over f/5.6; f/11 not judged (0 tiles),9.0
+arms2-17q-r1-o0-ref0,710,17,59902.0,60382.0,17,110,True,0.967,0.0057,nan,nan,0.9949,710,"f/7.1: f/8 ×1.03, within the error and ×1.3 the exposure",2.2
+arms2-17q-r1-o0-ref1,710,17,59902.0,60382.0,16,110,True,0.9697,0.0055,nan,nan,1.0032,710,"f/7.1: f/8 ×1.03, within the error and ×1.3 the exposure",2.1
+arms2-17q-r2-o0-ref0,710,17,59902.0,60382.0,17,113,True,0.9737,0.0036,nan,nan,1.0031,710,"f/7.1: f/8 ×1.03, within the error and ×1.3 the exposure",2.2
+arms2-17q-r2-o0-ref1,710,17,59902.0,60382.0,16,106,True,0.9707,0.0031,nan,nan,0.9992,710,"f/7.1: f/8 ×1.03, within the error and ×1.3 the exposure",2.4
+today-r1-o0,560,7,59902.0,60352.0,17,85,True,1.0185,0.1188,nan,nan,0.9949,560,f/5.6: f/8 no better and twice the exposure; f/11 not judged (0 tiles),2.2
+today-r1-o0,1100,7,59902.0,60352.0,17,0,False,0.0,0.0,nan,nan,0.9949,560,f/5.6: f/8 no better and twice the exposure; f/11 not judged (0 tiles),2.2
+today-r1-o1,560,7,59917.0,60367.0,17,82,True,1.6446,0.6239,nan,nan,0.9949,560,f/5.6: finest detail ×1.64 over f/8; f/11 not judged (0 tiles),2.2
+today-r1-o1,1100,7,59917.0,60367.0,17,0,False,0.0,0.0,nan,nan,0.9949,560,f/5.6: finest detail ×1.64 over f/8; f/11 not judged (0 tiles),2.2
+today-r1-o2,560,7,59932.0,60382.0,17,82,True,3.061,1.5271,nan,nan,0.9949,560,f/5.6: finest detail ×3.06 over f/8; f/11 not judged (0 tiles),2.2
+today-r1-o2,1100,7,59932.0,60382.0,17,0,False,0.0,0.0,nan,nan,0.9949,560,f/5.6: finest detail ×3.06 over f/8; f/11 not judged (0 tiles),2.2
+today-r1-o3,560,6,59947.0,60322.0,17,71,True,2.186,0.6855,nan,nan,0.9949,560,f/5.6: finest detail ×2.19 over f/8; f/11 not judged (0 tiles),2.0
+today-r1-o3,1100,6,59947.0,60322.0,17,0,False,0.0,0.0,nan,nan,0.9949,560,f/5.6: finest detail ×2.19 over f/8; f/11 not judged (0 tiles),2.0
+today-r1-o4,560,6,59962.0,60337.0,17,72,True,0.8106,0.0228,nan,nan,0.9949,800,f/8: finest detail ×1.23 over f/5.6; f/11 not judged (0 tiles),2.0
+today-r1-o4,1100,6,59962.0,60337.0,17,0,False,0.0,0.0,nan,nan,0.9949,800,f/8: finest detail ×1.23 over f/5.6; f/11 not judged (0 tiles),2.0
+today-r2-o0,560,7,59902.0,60352.0,17,87,True,0.887,0.0385,nan,nan,1.0031,800,f/8: finest detail ×1.13 over f/5.6; f/11 not judged (0 tiles),2.1
+today-r2-o0,1100,7,59902.0,60352.0,17,0,False,0.0,0.0,nan,nan,1.0031,800,f/8: finest detail ×1.13 over f/5.6; f/11 not judged (0 tiles),2.1
+today-r2-o1,560,7,59917.0,60367.0,17,84,True,1.223,0.3098,nan,nan,1.0031,560,f/5.6: finest detail ×1.22 over f/8; f/11 not judged (0 tiles),13.4
+today-r2-o1,1100,7,59917.0,60367.0,17,0,False,0.0,0.0,nan,nan,1.0031,560,f/5.6: finest detail ×1.22 over f/8; f/11 not judged (0 tiles),13.4
+today-r2-o2,560,7,59932.0,60382.0,17,81,True,1.3073,0.299,nan,nan,1.0031,560,f/5.6: finest detail ×1.31 over f/8; f/11 not judged (0 tiles),12.0
+today-r2-o2,1100,7,59932.0,60382.0,17,0,False,0.0,0.0,nan,nan,1.0031,560,f/5.6: finest detail ×1.31 over f/8; f/11 not judged (0 tiles),12.0
+today-r2-o3,560,6,59947.0,60322.0,17,70,True,0.9377,0.0787,nan,nan,1.0031,560,"f/5.6: f/8 ×1.07, within the error and twice the exposure; f/11 not judged (0 tiles)",10.2
+today-r2-o3,1100,6,59947.0,60322.0,17,0,False,0.0,0.0,nan,nan,1.0031,560,"f/5.6: f/8 ×1.07, within the error and twice the exposure; f/11 not judged (0 tiles)",10.2
+today-r2-o4,560,6,59962.0,60337.0,17,71,True,1.3108,0.3715,nan,nan,1.0031,560,f/5.6: finest detail ×1.31 over f/8; f/11 not judged (1 tiles),10.8
+today-r2-o4,1100,6,59962.0,60337.0,17,1,False,0.8578,0.0,nan,nan,1.0031,560,f/5.6: finest detail ×1.31 over f/8; f/11 not judged (1 tiles),10.8
