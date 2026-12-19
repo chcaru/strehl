@@ -437,6 +437,62 @@ fn a_grid_position_inside_the_cluster_does_not_hide_it() {
     );
 }
 
+/// Review of lane qf-survey after rig day 12 part 3: the surveys as their
+/// journals recorded them (focus target and shutter per frame, read by
+/// `journal_shots.py`). The lens-memory passes planned 41 cluster positions
+/// 28.5 and 36.6 apart; whole-unit gaps of 28 and 29 (36 and 37) with grid
+/// pairs on cluster positions left double gaps of 57 (73) that broke the run
+/// into 7 (10) shots, and the reader fell back to a sparse grid (146.3,
+/// 167.0). The noon pass at 29.0 apart found its 36 (a grid frame two gaps
+/// below now joins: 37), and the sweep-seeded pass its 61, as before.
+#[test]
+fn the_rig_day12_clusters_are_found_whole() {
+    let day12 = |name: &str| {
+        let text = match name {
+            "ap-pass1" => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-ap-pass1-grid.json"
+            ),
+            "ap-pass2" => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-ap-pass2-grid.json"
+            ),
+            "ap-pass3" => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-ap-pass3-grid.json"
+            ),
+            _ => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-pass3-grid.json"
+            ),
+        };
+        let plan = classify(&recorded(text)).unwrap();
+        assert!(plan.dense_is_cluster, "{name}");
+        let f: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+        let mut gaps: Vec<u64> = f.windows(2).map(|w| w[1] - w[0]).collect();
+        gaps.sort_unstable();
+        (f.len(), f[0], f[f.len() - 1], gaps[gaps.len() / 2])
+    };
+    // Pass 2 (lens memory 114.1): 41 planned at 28.5, 5 of them grid pairs.
+    assert_eq!(day12("ap-pass2"), (37, 55_996, 57_195, 29));
+    // Pass 3 (lens memory 146.3): 41 planned at 36.6.
+    assert_eq!(day12("ap-pass3"), (39, 55_797, 57_334, 37));
+    // Noon, lens memory 116.1, 41 at 29.0: the same cluster, one grid frame
+    // 59 below it joined.
+    assert_eq!(day12("pass3"), (37, 55_973, 57_192, 29));
+    // Pass 1, seeded from the sweep: 55 at 26.4, as before.
+    assert_eq!(day12("ap-pass1"), (61, 55_917, 57_341, 26));
+    // The bound: 41 positions 28.9 apart have gaps of 28 and 29, and a pair
+    // at 30,029 leaves a double gap of 58, two over twice the smallest.
+    let mut all = Vec::new();
+    for k in 0..41u64 {
+        let f = (30_000.0 + 28.9 * k as f64).round() as u64;
+        all.push(shot(f, LONG, all.len()));
+        if k == 1 {
+            all.push(shot(f, SHORT, all.len()));
+        }
+    }
+    let plan = classify(&all).unwrap();
+    assert!(plan.dense_is_cluster);
+    assert_eq!(plan.dense.len(), 40, "{}", plan.dense.len());
+}
+
 /// Control for the change above: a cluster with no grid position inside
 /// is found as before, and a run at the closest gap is kept even when a
 /// larger gap would find a longer one.

@@ -113,6 +113,9 @@ const TARGET: f64 = 0.8;
 const MARGIN_STOPS: f64 = 1.0;
 /// Fewer dense positions than this: the step uses every long position.
 const MIN_DENSE: usize = 5;
+/// Review of lane qf-survey after rig day 12: two whole-unit gaps of a
+/// cluster may exceed twice its smallest gap by this much ([`dense_run`]).
+const ROUNDING_SLACK: u64 = 2;
 /// `focus-step`'s tile edge in green-site samples (64 sensor px), and its
 /// thresholds.
 const TILE: usize = 32;
@@ -520,6 +523,14 @@ pub fn classify(shots: &[Shot]) -> Result<Plan> {
 /// or more shots, at a median gap of at most `1.5 g`, is the cluster, any
 /// grid position inside it included. A run found at the closest gap is used
 /// as before.
+///
+/// Review of lane qf-survey after rig day 12: the run's limit is twice the
+/// gap plus [`ROUNDING_SLACK`]. Focus positions are whole units, so a
+/// cluster `s` apart has gaps of `floor(s)` and `ceil(s)`, and a cluster
+/// position that is also a grid pair (two shutters, so not a single) leaves
+/// a double gap of up to `2 floor(s) + 2`. At 28.5 apart (gaps 28 and 29) the
+/// double gaps of 57 broke a 41-shot cluster into runs of 7 (part 3, pass 2),
+/// at 36.6 (36 and 37) the 73s into runs of 10 (pass 3).
 fn dense_run(singles: &[Shot]) -> &[Shot] {
     let Some(min_gap) = singles.windows(2).map(|w| w[1].focus - w[0].focus).min() else {
         return singles;
@@ -537,7 +548,7 @@ fn dense_run(singles: &[Shot]) -> &[Shot] {
         }
         best
     };
-    let first = run_within(2 * min_gap);
+    let first = run_within(2 * min_gap + ROUNDING_SLACK);
     if first.1 - first.0 >= MIN_DENSE {
         return &singles[first.0..first.1];
     }
@@ -548,7 +559,7 @@ fn dense_run(singles: &[Shot]) -> &[Shot] {
     gaps.sort_unstable();
     gaps.dedup();
     for g in gaps.into_iter().filter(|&g| g > min_gap) {
-        let (a, b) = run_within(2 * g);
+        let (a, b) = run_within(2 * g + ROUNDING_SLACK);
         if b - a < MIN_DENSE {
             continue;
         }

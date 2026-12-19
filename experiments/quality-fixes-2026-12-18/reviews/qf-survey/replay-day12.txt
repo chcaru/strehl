@@ -1,0 +1,16 @@
+== ap-pass1 (planned 118.7 from the sweep)
+  engine dump: dense 61 width 114.149977138135; port dense 114.1 step 16 (61 frames, span 12.5 widths)
+  before: cluster 61 shots -> 114.1 step 16 (61 frames, span 12.5 widths); every long 147.8 step 21 (110 frames, span 44.1 widths); final 114.1 step 16 [cluster]
+  fixed: cluster 61 shots -> 114.1 step 16 (61 frames, span 12.5 widths); every long 147.8 step 21 (110 frames, span 44.1 widths); final 114.1 step 16 [cluster]
+== ap-pass2 (planned 114.1 from the lens memory)
+  engine dump: dense 37 width 118.02949315333535; port dense 117.8 step 16 (37 frames, span 10.2 widths)
+  before: cluster 7 shots -> none (0 tiles, 7 frames); every long 146.3 step 20 (92 frames, span 46.8 widths); final 146.3 step 20 [fall-back (grid 114, 1.28 a width)]
+  fixed: cluster 37 shots -> 117.8 step 16 (37 frames, span 10.2 widths); every long 146.3 step 20 (92 frames, span 46.8 widths); final 117.8 step 16 [cluster]
+== ap-pass3 (planned 146.3 from the lens memory)
+  engine dump: dense 39 width 124.19592076732806; port dense 124.2 step 17 (39 frames, span 12.4 widths)
+  before: cluster 10 shots -> none (1 tiles, 10 frames); every long 167.1 step 23 (86 frames, span 45.5 widths); final 167.1 step 23 [fall-back (grid 146, 1.14 a width)]
+  fixed: cluster 39 shots -> 124.2 step 17 (39 frames, span 12.4 widths); every long 167.1 step 23 (86 frames, span 45.5 widths); final 124.2 step 17 [cluster]
+== pass3 (planned 116.1 from the lens memory)
+  engine dump: dense 37 width 117.69410511111346; port dense 117.7 step 16 (37 frames, span 10.4 widths)
+  before: cluster 36 shots -> 117.7 step 16 (36 frames, span 9.9 widths); every long 147.6 step 21 (90 frames, span 45.6 widths); final 117.7 step 16 [cluster]
+  fixed: cluster 37 shots -> 117.7 step 16 (37 frames, span 10.4 widths); every long 147.6 step 21 (90 frames, span 45.6 widths); final 117.7 step 16 [cluster]

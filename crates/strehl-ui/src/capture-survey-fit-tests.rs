@@ -1028,6 +1028,57 @@ fn the_watch_of_an_unnamed_survey_ends_with_its_wait() {
     assert!(ws.stop_unnamed.is_none());
 }
 
+/// Review of lane qf-survey after rig day 12 (the ratchet): a width the
+/// fall-back read from a sparse grid is held at the width the survey was
+/// planned for, never coarser, and not remembered. Pass 2 read 146.3 from a
+/// grid of about 1.3 frames a width against its remembered 114.1, and the
+/// lens memory carried it into pass 3 (167.0). A grid of 2.8 frames a width
+/// (night 11's 45-unit grid, 125.8) is trusted and remembered as before.
+#[test]
+fn a_sparse_fall_back_never_coarsens_the_step_nor_is_remembered() {
+    let survey = |width: f64, fpw: Option<f64>| {
+        let mut v = json!({"step": {"width": width, "suggested_step": 20},
+            "summary": "Detail stays sharp over about 146 focus units."});
+        if let Some(f) = fpw {
+            v["step"]["fallback"] = json!({"grid_frames_per_width": f});
+        }
+        v
+    };
+    // Pass 2: held at its lens memory's 114.1.
+    let mut v = survey(146.3, Some(1.28));
+    assert!(measure::hold_sparse_fallback(&mut v, Some(114.1)));
+    assert_eq!(v["step"]["width"], json!(114.1));
+    assert_eq!(v["step"]["suggested_step"], json!(measure::step_for(114.1)));
+    assert!(measure::step_for(114.1) < measure::step_for(146.3));
+    assert_eq!(v["step"]["held"]["read"], json!(146.3));
+    assert_eq!(measure::width_to_remember(&v), None);
+    let summary = v["summary"].as_str().unwrap();
+    assert!(
+        summary.ends_with("The sharp depth is held at 114 units, the width this survey was planned for: it read 146 from too few frames to trust, so the step is not made coarser and the reading is not remembered."),
+        "{summary}"
+    );
+    // A finer reading than planned is used, still not remembered.
+    let mut v = survey(100.0, Some(1.5));
+    assert!(measure::hold_sparse_fallback(&mut v, Some(114.1)));
+    assert_eq!(v["step"]["width"], json!(100.0));
+    assert_eq!(measure::width_to_remember(&v), None);
+    // The default 45 caps nothing (no measurement); not remembered.
+    let mut v = survey(138.8, Some(2.06));
+    assert!(measure::hold_sparse_fallback(&mut v, None));
+    assert_eq!(v["step"]["width"], json!(138.8));
+    assert_eq!(measure::width_to_remember(&v), None);
+    // A dense enough grid, and a cluster's own reading: as before.
+    for (mut v, planned) in [
+        (survey(125.8, Some(2.8)), Some(45.0)),
+        (survey(123.5, None), Some(114.1)),
+    ] {
+        let before = v.clone();
+        assert!(!measure::hold_sparse_fallback(&mut v, planned));
+        assert_eq!(v, before);
+        assert_eq!(measure::width_to_remember(&v), v["step"]["width"].as_f64());
+    }
+}
+
 /// A live view simulated from a run's long RAWs (the grounding's
 /// `sim-live.py`, ported): each RAW's 2 x 2 quads averaged, reduced to the
 /// camera's 1024 x 680 preview by box means, toned as a preview (0.4 of the

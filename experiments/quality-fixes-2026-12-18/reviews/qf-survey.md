@@ -455,3 +455,115 @@ Stop and a give-up): the watch only, never the guessed number. This branch was f
   - `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings`: exit 0.
   - `cargo fmt -p strehl-ui -- --check`: exit 0.
   - `cargo test --locked -p strehl-ui -- survey_fit_tests`: exit 0, 16 passed.
+
+## 14. The rig's refutation of the lens-memory path, and the fix
+
+Rig day 12 part 3 (`rig-day12.md` on `impl/rig-day12`, build `07974f8f9`): the lens-memory passes counted a
+cluster of 7 and then 10 positions of the 41 planned, fell back, read 146.3 and then 167.0, and the lens
+memory carried each reading into the next plan. This branch merged `impl/qf-review-apcompare`
+(`4418bc26a`) before the fix.
+
+### The cause (VERIFIED from the journals)
+
+`journal_shots.py` reads each run's shots as `strehl survey` does: targets equal the manifest's plan in all
+four, no read-back differs, and 138, 123, 113 and 120 shots. The aperture arms are separate runs and never
+enter a survey's journal, so they are ruled out. The apcompare merge does not touch the survey's plan or
+journal (its `capture-measure.rs` changes are the arms and the comparison), so it is ruled out. The fitted
+count thinned nothing: the pairs lie two `w0` apart in each run, so the grid was `w0`. The cluster's
+centre moved by 63 units at most between the passes and does not matter.
+
+The cause is the cluster finder's limit of exactly twice the smallest gap (`dense_run`, `survey-cmd.rs`),
+met by whole-unit rounding and by my follow-up's geometry:
+- My spacing `w / 4` puts a grid position on every fourth cluster position. Every second grid position
+  is a pair (long and short), so every eighth or so cluster position is a pair and not a single, which
+  leaves a double gap.
+- At 28.5 apart (pass 2, `w0` 114.1) the gaps are 28 and 29, and a double gap is 57, over 2 x 28 = 56.
+  The run broke into pieces, and the first piece of 7 was taken as the cluster.
+- At 36.6 (pass 3) the gaps are 36 and 37, a double gap of 73 over 72, and a grid frame 1 unit from a
+  cluster frame made the smallest gap 1; the second search found 10.
+- At noon `w0` was 116.1, so 29.0 apart: gaps of exactly 29 and double gaps of 58 = 2 x 29, and the cluster
+  of 36 held.
+
+Before my follow-up, clusters at `w / 5` met the grid less often. The same break was possible there too.
+
+### The fix
+
+- `survey-cmd.rs`: `ROUNDING_SLACK` 2. The run's limit is `2 g + 2`, in both searches. Positions are whole
+  units, so two gaps of a cluster `s` apart are at most `2 floor(s) + 2`. The noon pass now counts 37: a
+  grid frame two gaps below joins.
+- Test `the_rig_day12_clusters_are_found_whole` replays the four journals (positions and shutters in
+  `day12-*-grid.json`): ap-pass2 37 at 29, ap-pass3 39 at 37, pass3 37 at 29, ap-pass1 61 at 26. It adds a
+  synthetic 28.9-unit cluster whose double gap is 58. Without the fix it fails (C1, slack 0); with a slack
+  of 1 it fails on the synthetic case (C2); `mutations5-6.txt`.
+
+### The ratchet rule
+
+**A width read by the fall-back from a grid of fewer than 2.5 long frames a width is never written to the
+lens memory, and the step uses the smaller of it and the width the survey was planned for (lens memory
+or sweep seed; the default 45 caps nothing).**
+- Code: `measure::hold_sparse_fallback`, applied where a pass's survey result arrives, and
+  `measure::width_to_remember` where the lens memory is written. It uses `step.fallback` (section 12).
+- The threshold comes from rig night 11's grid: 2.8 frames a width read 126.3 against 125.8, and 1.4 read
+  147.
+- The owner reads, in the summary: "The sharp depth is held at 114 units, the width this survey was
+  planned for: it read 146 from too few frames to trust, so the step is not made coarser and the reading
+  is not remembered."
+- In the readout's Sharp depth row: "114 units, held: the survey read 146 from too few frames; not
+  remembered".
+- A finer reading than planned is used as it is and not remembered.
+- Test: `a_sparse_fall_back_never_coarsens_the_step_nor_is_remembered`. It fails with the rule switched
+  off (H1).
+
+### The four surveys replayed (`replay_day12.py`, `replay-day12.txt`)
+
+The release CLI with the fix and the scratch dump patch, `strehl survey` on each read-only run (exit 0
+each; nothing written under the capture folders). The port matches the engine: pass3 117.694 against
+117.7, ap-pass1 114.150; ap-pass2 engine 118.03 against the port's 117.8.
+
+| Run (planned) | Cluster before → after | Cluster reading after | Every long position | Final before (rig) | Final after |
+| --- | --- | --- | --- | --- | --- |
+| ap-pass1 (sweep 118.7) | 61 → 61 | 114.1, step 16 | 147.8 | 114.1, 16 | 114.1, 16 |
+| ap-pass2 (memory 114.1) | 7 → 37 | 118.0, step 16 | 146.3 | 146.3, 20 | 118.0, 16 |
+| ap-pass3 (memory 146.3) | 10 → 39 | 124.2, step 17 | 167.1 | 167.1, 23 | 124.2, 17 |
+| pass3, noon (memory 116.1) | 36 → 37 | 117.7, step 16 | 147.6 | 117.7, 16 | 117.7, 16 |
+
+All three failed-path readings come back inside 114 to 128. ap-pass3's 124.2 is read from a cluster
+planned for 146.3 (3.4 frames a true width, 12 widths): on the fixed code that pass would have been
+planned from pass 2's 118.0. Every-long readings on these surveys' grids (1.0 to 1.3 frames a width) read
+147 to 167. They are the sparse fall-back the ratchet rule now holds.
+
+### Point 5: pass 3's f/8 control
+
+The control failed because the plan was ratcheted. The reference is the survey's frames inside
+`cluster_window(busiest, survey_w0)`. With `survey_w0` 146.3 they lay 36.6 apart, so its even and odd
+halves were 73 apart: about 1.6 frames a true width each. The halves read 0.17 +- 0.25 and failed. Passes
+1 and 2, at 26.4 and 28.5 apart, passed (1.001, 1.008). With the fix pass 3 is planned from about 118, at
+about 29.5, like pass 2 (ARGUED). No new guard is needed: the existing control turned the sparse
+reference into "could not tell, f/8 kept", the safe outcome.
+
+### What the next rig pass must show
+
+Three passes at the close-up: sweep seed, then the lens memory twice.
+
+| Pass | Confirms | Refutes |
+| --- | --- | --- |
+| 1 (seed) | Source "dense cluster: about 61 positions spaced about 26"; width 112 to 124; step 16 | A fall-back, or a width over 128 |
+| 2 (memory) | Source "dense cluster: 35 or more positions spaced about 29"; width 112 to 126; step 16 or 17; no `step.fallback`, no `step.held` | "the dense cluster gave no width", a cluster under 30 positions, a width over 128 |
+| 3 (memory) | As pass 2; its planned `w0` within 5 % of pass 2's reading; width within 5 % of pass 2's | A reading more than 5 % above pass 2's, or a ratchet over the three passes |
+
+- A `held` line means the rule caught a sparse fall-back: the camera is safe, but the cluster fix is then
+  refuted.
+- The aperture control should pass in all three passes.
+- The lamp is switched off and the plug cut at every end, as in section 10.
+
+Commands (each run showed "Compiling" or "Checking"):
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `cargo test --locked -p strehl-cli --lib -- survey_cmd` | 0 | 26 passed |
+| `cargo clippy --locked -p strehl-cli --lib --tests --no-deps -- -D warnings` | 101 | base files only; none in `survey-cmd*` |
+| `cargo fmt -p strehl-cli -- --check` | 1 | the base's nine files only |
+| `cargo test --locked -p strehl-ui` | 0 | 2038 passed |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | 0 | clean |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| `python -I rmutate5.py`, `rmutate6.py` | 0 | C1, C2 and H1 each fail their test (exit 101) |
