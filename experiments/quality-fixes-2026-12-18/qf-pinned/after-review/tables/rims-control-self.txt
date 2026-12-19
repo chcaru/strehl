@@ -1,0 +1,6 @@
+# lum 0.250; cool px off 15025 white 15025; new 0 gone 0
+# new: 0 px, 0 components; of 9 px or more 0, of 25 or more 0, of 60 or more 0
+# new components: size x y w h medianY medianB/G medianR/G
+# gone: 0 px, 0 components; of 9 px or more 0, of 25 or more 0, of 60 or more 0
+# gone components: size x y w h medianY medianB/G medianR/G
+# tiles (256 px) by new px: new x y gone

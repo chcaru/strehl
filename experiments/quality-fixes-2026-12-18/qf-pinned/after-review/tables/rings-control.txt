@@ -1,0 +1,2 @@
+# core: 0 px moved by 0.01 of white or more; rings by distance from the core
+# ring px | share of frame | master moved >=1e-4 | >=1e-3 | luma on/off p5 p50 p95 | 

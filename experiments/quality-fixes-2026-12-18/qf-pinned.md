@@ -282,3 +282,202 @@ exit 0; `cargo fmt -p strehl-ui --check` exit 0.
 - No key-holding file was opened; no settings file was read (the recipes were qf-restack's scratch copies). No
   desktop was started. A directory listing of `C:\strehl-scratch\impl\restack\*\` showed the names of the
   subfolders of `published-backup` once, by a glob; nothing in it was opened.
+
+## After the review (fix round, 2026-12-19, 10:20 to about 12:00)
+
+The review (`reviews/qf-pinned.md` on `impl/qf-review-pinned`, record `4ef34a936`) confirmed the gain on the 12-05
+picture and corrected two of my statements above. **The worst rim** is not 2 x 30 px: it runs about 190 px along the
+left edge of the right-hand stripe, in four components. **The change outside the stripes** is mostly a 1.2 %
+brightening of the whole picture, because the tone subject's white moves (0.4357 to 0.4307); it is not the knock-on
+I described. The root's five items, each answered below. Evidence and crops in
+[qf-pinned/after-review/](qf-pinned/after-review/). Builds: C (`target\release\strehl.exe`, SHA-256
+`19a34dc7d5d9102f...`, frozen as `C:\strehl-scratch\impl\qf-pinned\builds\final\strehl.exe`). Build C was made
+from the working tree before the three commits, so its version line reads `2036fe231771-dirty`; every touched
+file equals head `2e128cbb2` (VERIFIED by comparing the files, line endings aside). Every render ran on the GPU
+fold with the round's limits and candidate 20's own alignment maps, under the queue and lock.
+
+### 1. Holding the picture's measurements at off's: two of three held, the tone not
+
+Commit `830a4b468`. **Measured before the replacement:** the lateral-colour preview now blends as off whatever the
+switch says (`plan_for`: `lift` reads as off while `ca_preview_active()`). With `lift` on the 12-05 capture, the
+refinement (red (+0.058, -0.075) px, scale +302.5 ppm, 276 of 282 tiles), the 668 predicted reference tiles and the
+237 captured tiles equal off's to the digit (MEASURED, `work/ggs-lift1/stack.log` against `ggs-off-C`).
+
+So the master now differs only through the fold, within about 500 px of the stripes
+(`tables/rings-masters-off-lift.txt`, `scripts/rings.py`; control: a master against itself reads no change):
+
+| Distance from the core change | Share of frame | Master px moved by 1e-4 / 1e-3 of white | HDR file px moved by 4 codes or more: as rendered / with off's tone |
+| --- | --- | --- | --- |
+| 0-16 px | 1.4 % | 63 % / 48 % | 46.9 % / 41.8 % |
+| 16-128 px | 3.9 % | 52 % / 25 % | 32.2 % / 26.3 % |
+| 128-256 px | 4.6 % | 46 % / 7.4 % | 21.2 % / 12.8 % |
+| 256-512 px | 9.7 % | 10.8 % / 0.01 % | 9.7 % / 5.5 % |
+| 512-1024 px | 21.9 % | 0.0018 % / 0 | 2.40 % / **0.44 %** |
+| beyond 1024 px | 58.6 % | 0.0001 % / 0 | 0.61 % / **0.12 %** |
+
+**The tone subject's white still moves:** 0.43570 (off) to 0.43095 with `lift`, -1.09 %. It is measured on the main
+pass's own picture. "With off's tone" is the `lift` master with off's `DisplayBaseline` written into its TIFF
+description: same length, black and white only, nothing else changed (`work/ggs-lift-offtone`), developed with the
+published recipe (`exports/ggs-lift-offtone-HDR.avif`). **Separating the coder's scatter:** beyond 512 px the
+masters are equal to within 1e-4 of white at all but 0.0018 % of pixels. So what the HDR file still moves there
+with the tone held, 0.44 % and 0.12 %, is the AV1 coder (MEASURED). The review's own uncoded control read 0.69 %
+beyond 1024 px for white with the tone and preview moving. **With the tone held, the line is met; as built, it is
+not:** 2.40 % and 0.61 % move beyond 512 px, the tone's share.
+
+Why the tone moves (MEASURED counts, ARGUED cause): the diffuse top is the 99.9th percentile of the subject's
+brightest colour after the highlight set-aside, about the brightest 4 000 quads. Within 16 px of the change, 33 274
+quads lie over off's diffuse top (0.37034) in off and 31 993 with `lift`; elsewhere 9 428 against 9 417. The
+quads that leave the top are the green flames. The tone's set-aside does not take them as highlights, because the
+fold left them under 0.95 of the base pin, so off's tone is raised in part by the defect itself.
+
+Holding the tone exactly at off's value means measuring it on the off picture, which a `lift` render does not
+fold. "Leave those sites out" cannot reach off's value either: off's percentile counts the flames, and any set-aside
+in the `lift` arm alone removes more bright quads, not fewer. A set-aside in both arms changes off. The honest
+routes:
+- (a) accept the shift: 1.1 % brighter, under a side-by-side threshold (the review's reading);
+- (b) a second, off fold for the measurement only: about doubles the render with the switch on, not built;
+- (c) a tone change for every render (setting aside quads near fused pinned light in both arms): its own lane,
+  because off would move.
+
+**Not built; the root's choice.**
+
+### 2. A guard for saturated glints: `lift` adopted, `white` removed
+
+Commit `ddd0ed2c2`. `STREHL_HIGHLIGHT_PINNED_HUE=lift` is the one value (`white` now fails like any unknown value).
+Where a photosite triggers as before (a colour's companion sample at its pin), each colour whose own sample is at
+0.9 of the pin or more is raised to the photosite's largest white-balanced level, divided by its own gain, and never
+lowered. A colour under that share keeps its sample.
+
+Where it differs from white: white set every colour to that level. On a saturated glint whose dominant colour clips
+in every rung, that colour is already the largest, so lift changes nothing and the glint keeps its hue, where white
+drew it grey. On the 12-05 scarab the pinned green rises to the level red and blue reach, and red and blue keep
+their samples: near neutral, as white. The 0.9 share is the reviewer's, not tuned. A misspelt value now fails at
+the render's start, also on a capture without highlight groups (review defect 2).
+
+- **Unit test** (`lift_raises_only_clipped_colours_and_keeps_saturated_glints`, numbers with gains 2.6 / 1 / 1.6),
+  each passing:
+  - the scarab's case (log2 R/G +0.23, B/G +0.40) goes to (-0.17, 0.00);
+  - a blue glint (raw 0.10 / 0.30 / 0.995 of full) and a saturated green glint are unchanged;
+  - a violet glint with red and blue over the pin keeps red and green, and blue rises to red's balanced level, so
+    it stays violet and is not desaturated;
+  - a real violet glint with nothing clipped is unchanged;
+  - a colour at exactly 0.9 of the pin rises, one under it does not;
+  - nothing is ever lowered.
+- **Real-frame test: not done.** No capture in hand clips a saturated glint in every rung (the review's corpus: only
+  the 12-05 capture pins). Planting one would mean rewriting RAW samples of a companion. I judged that not an
+  honest plant within this round.
+- **On the 12-05 picture, equal to white or better** (MEASURED, master `e102666a...`, HDR file `ac2498cf...`, Web
+  emulated):
+
+  | Measure | Off | White | Lift |
+  | --- | --- | --- | --- |
+  | Violet px in the master (of 50 px or more) | 1261 (2) | 868 (0) | 900 (0) |
+  | Violet px in the HDR file (of 50 px or more) | 2309 (4) | 2250 (3) | 2296 (3) |
+  | Violet px at the Web size | 61 | 50 | 49 |
+  | Changed blocks nearer the ladder in chroma, chroma distance median | - | 78.6 %, 0.408 -> 0.196 | **92.1 %, 0.472 -> 0.140** |
+
+  The violet left over 50 px in the files is the 89 px place at (4318, 4682), 1.5 x white, which no arm changes.
+  The flames and patches are gone at both sizes (`after-review/crops/lift-gain-hdr-*`, `lift-gain-web-*`,
+  `lift-violet-hdr-*`, seen). Lift's better ladder score is mostly the held preview: fewer blocks move by chance.
+
+### 3. The Checks sentence
+
+Commit `2e128cbb2`. It now counts focal planes. A plane is still clipped when its fused frame holds 256 or more
+samples near the companion's own pin: samples are counted per colour plane, so that is about 64 quads, the
+capture's own reaction threshold (log Q8, `REACT_MIN_SITES`). "Sites" is gone. On the 12-05 capture the line
+reads "highlights still clipped in the shortest exposure on 135 planes (1 to 135); colour there is not true",
+with "(clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)" under `lift` (MEASURED, render logs).
+`event=highlights` carries `clipped_planes=135 clipped_first=1 clipped_last=135` (and `clipped_hue=lift`). The
+ladder capture (6 samples in the whole stack) and every capture without pinned sites say nothing.
+
+The owner can act on it: every plane, so the shortest rung was too long for the whole subject. Unit tests:
+- the count: nothing from 4, 2 and 255 samples, one plane from 256, three planes named first to last;
+- the words;
+- the tokens;
+- the desktop's parse: words, warning colour, and the first build's `clipped=` and a malformed span read as
+  nothing.
+
+**Still unverified in a running desktop.** The sentence shows only in the capture panel after a stack of a capture
+just received, so a scratch desktop cannot show it without a capture from the rig (the review read the same in
+the code).
+
+### 4. The rims, mapped again with lift
+
+`scripts/rims.py`, the reviewer's counter, unchanged but for its import path. Its control repeats the review's:
+233 of 240 planted found, and off against itself gives 0 new and 0 gone. Cool pixels (luma at least 0.25 of white,
+blue at least 1.2 x green) in the HDR file (MEASURED, `tables/rims-hdr-lift-lum0.25.txt`):
+
+| Arm | Cool px | New against off (components, of 9 / 25 / 60 px or more) | Gone |
+| --- | --- | --- | --- |
+| White (the review) | 18 564 | 2264 (558, 54, 10, 5) | 968 |
+| Lift | 18 547 | 2215 (582, 60, 9, 4) | 983 |
+| Lift, Web size | 914 (off 709) | 165 (86, 1, 0, 0) | 62 |
+
+The guard does not change the rims: the same four components along x 5345 to 5365, y 4728 to 4921 (102, 88, 62 and
+31 px), and the lavender at x 4327 to 4334. The review's 74 % also-blue-in-the-ladder was measured on white; lift
+was not re-measured against the ladder (ARGUED from equal counts and places). Crop of the worst:
+`after-review/crops/lift-rim-hdr-5290-4720-200-T1z2-off-lift-ladder.png`. Off draws a green-yellow edge, lift a blue
+edge with a lavender tint, the ladder a green-yellow edge: a cost, faint at 1:1.
+
+### 5. Proofs with the final code (GPU fold; MEASURED; `tables/ledger.txt`, exit 0 each, listings unchanged)
+
+| Capture | Arm | Master | Against |
+| --- | --- | --- | --- |
+| green-gold scarab 12-05 | off | `3e15e96f0d2c5e6d` | candidate 20: equal |
+| green scarab | off | `af2f8af5f5405132` | candidate 20: equal |
+| glitter weevil | off | `20206763fa66fb21` | candidate 20: equal |
+| green scarab (0 pinned) | lift | `af2f8af5f5405132` | equal to off |
+| dragonfly (0 pinned) | lift | `754588422a1482eb` | equal to off |
+| butterfly ladder (0 pinned) | lift | `542524b15043f69c` | equal to off |
+| 12-05 | lift, device preparation | `e102666adb2c25ca` | |
+| 12-05 | lift, CPU preparation (`STREHL_GPU_PREP=off`) | `e102666adb2c25ca` | the device's: equal |
+| 12-05, region repair (the review's recipe, planes 97..111; colour carry off, so the quad groups) | lift | `10929009055ff6f5`, exit 0 | renders; the Checks line as above |
+| 12-05, lean limits and restoration off (for the CPU fold) | off / lift | `91beeb3103a076fb` / `4a3d19ce85fb334f` | the CPU fold's references |
+
+Exports of the final form, kept for the reviewer:
+- the HDR file `C:\strehl-scratch\impl\qf-pinned\exports\ggs-lift-HDR.avif` (SHA-256 `ac2498cf...`, the
+  published recipe, speed 2);
+- the Web emulation `npy\ggs-lift-web.png`;
+- the off-tone HDR file `exports\ggs-lift-offtone-HDR.avif` (`14005709...`);
+- the master `work\ggs-lift1\out\master.tiff`.
+
+Checks (`scripts/checks3.sh` on the final tree, lean environment, `--locked`, every `STREHL_*` unset; MEASURED,
+exits in `after-review/tables/checks3/exits.txt`):
+- `strehl-gpu`: tests exit 0, 9 passed (the two lane tests); clippy 0; fmt 0.
+- `strehl-cli`: lib tests 702 passed and 13 failed, only the base's private controls (`m194f`, `m194g`,
+  `native-green-probe`, `native-parallel-writeback`); the five lane tests pass. Clippy 37 errors and fmt exit 1:
+  the base's, none in a touched file.
+- `strehl-ui`: tests exit 0, 2042 passed, with the desktop parse test; clippy 0; fmt 0.
+
+### Owed: the four-shot CPU fold
+
+Not run (the root's rule). Runner: `C:\strehl-scratch\impl\qf-pinned\scripts\cpufold.py` with
+`scripts\b-cpufold.txt` (copies in `after-review/scripts/`):
+
+```
+python -I C:\strehl-scratch\impl\qf-pinned\scripts\cpufold.py C:\strehl-scratch\impl\qf-pinned\scripts\b-cpufold.txt
+```
+
+Its rules:
+- It starts a job only while `quiet.flag` exists.
+- It queues a ticket and takes `gpu.lock`, and needs 27 GB available, `idle_s` 300 or more and `wow=0`.
+- The watchdog stops at `QFP_KILL_UNDER` GB, default 10.
+
+Three arms on the 12-05 capture, at lane qf-fusion's lean limits (read-ahead 512 MiB, 2 decoders, 1 pyramid
+worker, restoration off) on candidate 20's map, `STREHL_GPU_FOLD=off`:
+- candidate 20, off;
+- the frozen build C, off;
+- build C, lift.
+
+Expected: the first two equal `91beeb31...` (off on the GPU fold at the same settings), and the third equals
+`4a3d19ce...`.
+
+### Commits of this round
+
+- `ddd0ed2c2`: lift.
+- `830a4b468`: the preview held.
+- `2e128cbb2`: the Checks planes.
+- The record commit follows.
+
+The three code commits were cut from one tree by `scripts/split.py`: block by block, each intermediate file
+written out and committed by path. Only the head was built and tested.
