@@ -308,3 +308,201 @@ disconnected, "Camera shut down · supply off", MainPID 115392; holds none, aler
 plug off 0 W (13:34:14, read again 13:34:39); thermostat Heat 21, idle, 21 C (read); the owner's five files equal;
 the owner's listing 1,218 files, no line differs; `D:\StrehlCaptures` listing equal, 59.6 GB free; Pi `holds.json`
 equal; no scratch file holds the key; no process of this lane left.
+
+## Part 3: the aperture comparison and Stop on the rig (17:09 to 18:04)
+
+The root's message after part 2's analysis (f/5.6 visibly softer than f/8 at this staging, f/7.1 equal, f/11
+worse): run lane `qf-apcompare`'s fix and the survey reviewer's last Stop change (`7258a2334`) on the rig. Run
+sheet: [reviews/qf-apcompare.md](reviews/qf-apcompare.md) section 10 with the lane's
+[qf-apcompare.md](qf-apcompare.md) section 8. Driver: `d12.py` (new: the owner-desktop and idle guard before every
+pass, copies of each new run's journal while a pass runs, `stopcal`), [rig-day12/d12ap3.py](rig-day12/d12ap3.py)
+(one pass's readings). Results in [rig-day12/results/part3/](rig-day12/results/part3/).
+
+### Verdict
+
+**The aperture fix holds; the survey does not (MEASURED).** All three passes kept f/8 and left the camera at f/8.
+f/5.6 read 0.766, 0.747 and 0.807 of f/8 and f/11 read 0.852, 0.843 and 0.898, with errors of 0.015 to 0.025.
+The readout, the summary and the Plan row agreed in every pass, and the Plan row never set an aperture. Passes 1
+and 2 judged both arms clearly behind. Pass 3 said "could not tell" and kept f/8, because the reference's own
+control failed. That came from the survey: on passes 2 and 3 (lens memory) the dense cluster gave no width and
+the reader fell back to every long position. It read 146.3 and then 167.0 units, against 114.1 on pass 1. The
+lens memory carried each high reading into the next pass's plan. This is Q7's machinery and refutes its
+part-1 confirmation on this staging. Stop worked on the real host: with frames arriving, the survey stopped
+within 3 s, and only the run in hand was touched. The "before the host names it" case was not reached (the host
+named the survey within the desktop's first look); a Stop before its first RAW stopped it with 0 RAWs.
+
+### Build and set-up
+
+- `git merge --no-ff impl/qf-review-apcompare` (`07974f8f9`) into this branch: `765247204`. Full release build
+  (`cargo build --locked --release -p strehl-ui --bin strehl-ui`, `CARGO_BUILD_JOBS=8`) 17:09:16 to 17:18:15,
+  **exit 0**, 380 "Compiling" lines including `strehl-cli` and `strehl-ui`. `Strehl.exe` SHA-256
+  `821d001c3f11ec95b8bd699b2df3e1b9af36d70942354d7d6ad1040be4854759` (the copy and `target` equal). No quiet flag.
+- As found 17:18:33: identical to part 2's as left (plan, holds none, plugs 0 W, Heat 21 idle 21 C, owner files,
+  1,218 listed files, D: 156 entries and 59.6 GB free, Pi `holds.json` `886447b0…`, MainPID 115392). Strehl
+  processes: the owner's receiver (pid 109400) and the root's integration desktop from
+  `C:\strehl-scratch\impl\integration\c20\` (pids 67668 and its worker 104596); none from the installed folder.
+- Dead-man pid 100440 (deadline 19:30), logger pid 23264, test desktop pid 93728 (scratch settings as in part 1,
+  no holds file, empty scratch lens memory). Camera powered 17:19:05, connected 17:19:14.
+- **Trap: the camera woke at part 2's last exposure** (ISO 100, 0.5 s, f/5.6), not at the f/8 and 1 s that
+  part 2's restore set and read back before power-off. The restore's target was set to the owner's ISO 100,
+  1 s, f/8 (part 1's as found), and the camera was set to it at 17:19:3x, before pass 1.
+- Guard before every pass and Stop test (`guard_pass`): no Strehl process from the installed folder other than
+  the receiver; Heating `desktop_connected` false; `idle_s` 28,312 to 30,557. Each pass's stand request failed
+  at the host as in part 1 ("no desktop that runs this hold is connected", no alert). The thermostat was only
+  read (before and after each pass; no 30 s log in this part): Heat 21 throughout; the furnace running at
+  17:44:34 and 17:44:56 (after pass 2, before pass 3), idle at the other five reads, so it may have run during
+  pass 2's end or pass 3's start.
+
+### The three passes (MEASURED)
+
+Pass 1 started from 62,000; passes 2 and 3 from where the previous pass left the lens.
+
+| Line | Pass 1 (17:22:06) | Pass 2 (17:34:07) | Pass 3 (17:44:58) |
+| --- | --- | --- | --- |
+| Survey plan | "sweep", `w0` 118.7 (curve 848), cluster 55 at 26.4, 138 RAWs, 361 s, deadline 612 s | "lens memory", `w0` 114.1, cluster 41 at 28.5, 123 RAWs, 315 s, deadline 542 s | "lens memory", `w0` 146.3, cluster 41 at 36.6, 113 RAWs, 291 s, deadline 507 s |
+| Journal | complete, 138 RAWs, 385.2 s | complete, 123 RAWs, 341.6 s; cluster shot (40 gaps of 28 to 29) | complete, 113 RAWs, 315.4 s; cluster shot (40 gaps of 36 to 37) |
+| Width (114 to 128) | **114.1**, "dense cluster: 61 positions spaced 26 units", no fall-back, step 16 | **146.3**, fall-back "every long position (the dense cluster gave no width)" (cluster: 7 positions), step 20 | **167.0**, fall-back, same reason (cluster: 10 positions), step 23 |
+| Busiest | 56,629 | 56,624 | 56,602 |
+| Arms planned | 34 RAWs, spacing 29 and 28 | 34, spacing 36 and 37 | 34, spacing 41 and 42 |
+| Arms shot (copied journals) | f/5.6 17 RAWs 56,412 to 56,869; f/11 17, 56,399 to 56,855; ascending | f/5.6 17, 56,343 to 56,928; f/11 17, 56,329 to 56,915 | f/5.6 17, 56,280 to 56,947; f/11 17, 56,266 to 56,934 |
+| f/5.6 `fine` (0.70 to 0.86) | **0.766** ± 0.018 (frames 0.009), 156 tiles, shift +29 | **0.747** ± 0.023 (0.010), 181 tiles, +27 | **0.807** ± 0.019 (0.015), 220 tiles, +25 |
+| f/11 `fine` (0.74 to 0.88, judged) | **0.852** ± 0.025 (0.007), 155 tiles, shift -9 | **0.843** ± 0.015 (0.007), 181 tiles, -11 | **0.898** ± 0.021 (0.011), 222 tiles, -12 |
+| Control (f/8 even against odd) | 1.001 ± 0.002, passed | 1.008 ± 0.003, passed | **0.169 ± 0.254, failed** (the reference: 20 survey frames 73 units apart) |
+| Verdict, choice | measured, f/8; `within_error` [800]; not kept within the error | the same | **could_not_tell**, f/8 kept |
+| Aperture row | "f/8: finest detail ×1.31 over f/5.6; finest detail ×1.17 over f/11" | "f/8: finest detail ×1.34 over f/5.6; finest detail ×1.19 over f/11" | "could not tell: two sweeps at one aperture differed by ×0.17; f/8 kept" |
+| Compare stage, check | 126 s, 4.4 s | 126 s, 4.0 s | 126 s, 5.0 s |
+| Readout / summary / Plan | Sharp depth 114 / "about 114 … a step of 16" / Step 16, no aperture | 146 / "about 146 … step of 20" / Step 20 | 167 / "about 167 … step of 23" / Step 23 |
+| Host after the pass | f/8; marks 56,086 to 62,257 set, step 16 | f/8; 56,036 to 62,234, step 20 | f/8; 56,079 to 62,173, step 23 |
+| Proof | "not clean, kept" | "clean" | "not clean, kept" |
+
+Against the run sheets:
+- **Pass (the aperture fix):** f/8 kept and left in all three; no "As measured at" restatement; the words agree
+  in every pass; f/5.6 in its band in all three, f/11 in its band in passes 1 and 2 (0.898 in pass 3 is just over
+  0.88); `fine_error_frames` 0.007 to 0.015 (under 0.06); f/11 judged every time (155 to 222 tiles); compare
+  stage 126 s (under 200), check 4 to 5 s (under 60). f/5.6 across the passes 0.747 to 0.807: 0.060 apart, more
+  than the "within 0.05" keep-line and less than the 0.08 refutation, with the arms spaced 29, 36 and 41 units
+  as the survey's width grew. No swing as in part 1 (0.876, 1.167, 0.882 with one pick of f/5.6 each in passes 2
+  and 3).
+- **Not confirmed in pass 3:** the control failed, so the verdict was "could not tell" rather than "clearly
+  behind". The lane's sheet lists "the control failing" among its refutations; the review's corrected sheet does
+  not. Its cause here is upstream (the survey's fall-back left the f/8 reference sparse), and the rule did what
+  it says: it kept f/8.
+- **Fail (the survey, Q7):** "a sharp depth in 114 to 128" fails on passes 2 and 3, each with a fall-back. In
+  part 1 the same lens-memory geometry (41 at 29, busiest 56,612) found 36 cluster positions and read 117.7; here
+  at 28.5 it found 7. The fall-back reads high, the lens memory remembers it, and the next pass plans its
+  cluster from it (146.3, then 167.0): the readings climb from pass to pass. Not looked into (no analysis on the
+  rig). The three surveys are kept for an offline replay.
+
+### Stop on the real host (MEASURED)
+
+| Test | Pressed | Host at the press | After |
+| --- | --- | --- | --- |
+| With frames arriving (`stopcal frames`, 17:55:19) | 17:56:44, at 3 of 103 RAWs | sequence 145, capturing, "Plane 4 of 103" | `stopped` at 17:56:47 (3 s); the count stopped at 4 (the RAW in flight); the run's folder deleted by the owner's Stop (`D:` back to its listing); no other sequence changed; the pass "Calibration stopped"; four-shot set again |
+| Before the host names the survey (`stopcal unnamed`, 17:59:28) | 18:00:47, at the first snapshot in stage `survey` (polled every 0.3 s) | already named: sequence 147 listed in `capture_requests`, capturing, "Studio light on and warm", 0 RAWs | `stopped` at 18:00:51 (4 s), 0 RAWs; the request's row `ended: stopped`; its empty folder (4 files, 11,505 bytes) moved to `ap-stop\` |
+
+The second test did not reach its case: the host named the survey before the desktop's snapshot showed the
+stage, so the unnamed path (`stop_unnamed`) was not exercised on the rig. It was exercised only in the
+review's unit tests. Nothing was left capturing after either test (`phase` `stopped`, not busy, no pending
+frames).
+
+### Restore and as left (18:03:30 to 18:04:05, MEASURED from the devices)
+
+Desktop closed (pid 93728); the owner's plan sent again (Start, End, step and ladder differed); camera ISO 100,
+1 s, f/8, four-shot, lens 59,523, read back equal before power-off; lamp and camera off through the host; plugs
+0 W (18:03:40, again 18:04:02); `plan_diff` empty (marks unset, ROI equal); holds: one row `released` /
+`failed` ("no desktop that runs this hold is connected"), no alert, nothing held; Heat 21, idle, 21 C (read);
+the owner's five files equal; the owner's listing 1,218 files, no line differs; `D:\StrehlCaptures` listing equal,
+59.6 GB free; Pi `holds.json` equal, MainPID 115392; no scratch file holds the key; the logger and dead-man (it
+never fired) stopped, none of this lane's processes left. `lens_restored.from` now reads 44,562 (the lens's own
+reading at the last power-on); `to` is 59,523 as found.
+
+### Kept
+
+| Folder (`C:\strehl-scratch\impl\rig\caps\day12\`) | What | Bytes |
+| --- | --- | --- |
+| `ap-pass1\stack-1797643419242-115392` | pass 1's survey (138 RAWs, the cluster found) | 4,450,889,472 |
+| `ap-pass2\stack-1797644122160-115392` | pass 2's survey (123 RAWs, the cluster not read) | 3,897,817,200 |
+| `ap-pass3\stack-1797644771725-115392` | pass 3's survey (113 RAWs, the cluster not read) | 3,584,871,879 |
+| `ap-stop\stack-1797645646680-115392` | the second Stop's survey (0 RAWs) | 11,505 |
+
+11,933,590,056 bytes in all. The arms and test runs were deleted by the product; their journals were copied as
+they ran ([results/part3/runs/](rig-day12/results/part3/runs/)).
+
+## Part 4: the survey after the cluster fix (18:55 to 19:44)
+
+The root's message after part 3: the cluster finder cut a run at exactly twice the smallest gap, so the
+lens-memory cluster (spacings like 28.5 on a whole-unit lens) fell apart; fixed on `impl/qf-survey` `452e5c033`
+(the run grows by its own median gap; a fall-back width from a grid under 2.5 frames a width is never remembered).
+Run sheet: [qf-survey.md](qf-survey.md) section 8 as merged. Driver as in part 3, plus
+[rig-day12/d12p4.py](rig-day12/d12p4.py) (one pass's lines). Results in
+[rig-day12/results/part4/](rig-day12/results/part4/).
+
+### Verdict
+
+**The cluster fix holds; two of the run sheet's number lines are missed (MEASURED).** All three surveys read
+their width from the dense cluster: 61 positions counted for 55 planned, 42 for 41 and 38 for 41. No pass fell
+back and none was held. The remembered width did not climb from the memory: pass 3 planned from 108.6 and read
+118.9 because its busiest position moved from the antenna club to the body. All three passes kept f/8 and left
+the camera there, and the readout, summary and Plan row agreed every time. Against the root's lines:
+- Widths 111.0, 108.6, 118.9: passes 1 and 2 fall under the 114 floor, and pass 2 is 1.4 units under the 110
+  refutation line.
+- Against section 8: pass 1 sits in its 106 to 124 band; pass 2 is within 5 % of pass 1 (-2.2 %); pass 3 is
+  +7.1 % over pass 1, past the sheet's 6 % "ratchet" line, but not by the memory.
+- The f/8 control passed in the engine every time, but read 1.079 and 0.901 on passes 2 and 3, outside the
+  sheet's 0.95 to 1.05.
+
+### Build and set-up
+
+- `git merge --no-ff impl/qf-survey` (`452e5c033`): `96057510f`. Release build 18:56:02 to 19:02:54, **exit 0**;
+  "Compiling" for `strehl-cli` and `strehl-ui` (the crates the merge changed; the rest was cached from part 3).
+  `Strehl.exe` SHA-256 `82135e53c509590c95ebbcb5db2e289d861c2666d02dcfae5f2bbb0ed9793fa5`. No quiet flag.
+- As found 19:03:08: equal to part 3's as left (one difference: `lens_restored.from`, the lens's own power-on
+  reading, 44,562). The only Strehl process from the installed folder was the receiver (109400). Dead-man pid
+  101192 (deadline 21:00), logger 103052, test desktop 85384 (scratch settings, no holds file, empty scratch lens
+  memory). Camera powered 19:03:34, connected 19:03:41 at ISO 100, 1 s, f/8, four-shot (this time as the owner's).
+- Guard before each pass: no owner desktop, Heating `desktop_connected` false, `idle_s` 34,563 to 36,143. Each
+  pass's stand request failed at the host as before. Thermostat (read before and after each pass): Heat 21; the
+  furnace was running at 19:06:17 (just before pass 1) and idle at the six later reads.
+
+### The three passes (MEASURED)
+
+| Line | Pass 1 (19:06:17, from 62,000) | Pass 2 (19:21:20, from 56,655) | Pass 3 (19:32:35, from 56,570) |
+| --- | --- | --- | --- |
+| Plan | "sweep", curve 845.8, `w0` 118.2, cluster 55 at 26.3, 186 RAWs, 479 s, deadline 788 s | "lens memory", `w0` 111.0 (pass 1's), cluster 41 at 27.7, 130 RAWs, 334 s, deadline 570 s | "lens memory", `w0` 108.6 (pass 2's), cluster 41 at 27.1, 129 RAWs, 330 s, deadline 564 s |
+| Journal | complete, 186 RAWs, 516.4 s | complete, 130 RAWs, 361.5 s | complete, 129 RAWs, 358.7 s |
+| Reader's source | "dense cluster: **61** positions spaced 26 units" (55 planned), 12.8 widths | "dense cluster: **42** positions spaced 28 units" (41 planned), 10.7 widths | "dense cluster: **38** positions spaced 27 units" (41 planned), 9.6 widths |
+| `fallback`, `held` | absent, absent | absent, absent | absent, absent |
+| Sharp depth, step | **111.0** (p10 89.5, p90 144.8), step 15 | **108.6** (p10 72.4, p90 145.0), step 15 | **118.9** (p10 62.0, p90 144.9), step 16 |
+| Busiest | 56,655 (the club) | 56,570 (the club) | **60,104 (the body)** |
+| Lens memory after | 56,000: 111.0 | 56,000: 111.0, 108.6 | 56,000: 111.0, 108.6; 60,000: 118.9 |
+| Arms (17 asked, 17 read each, ascending) | f/5.6 56,445 to 56,888; f/11 56,431 to 56,875 (spacing 27, 28) | 56,364 to 56,799; 56,351 to 56,785 | 59,878 to 60,353; 59,864 to 60,340 |
+| Control (f/8 even against odd) | 0.992 ± 0.003, passed | **1.079 ± 0.088**, passed | **0.901 ± 0.082**, passed |
+| f/5.6 `fine` | 0.788 ± 0.027, 158 tiles | 0.821 ± 0.033, 168 tiles | 0.872 ± 0.035, 151 tiles |
+| f/11 `fine` | 0.881 ± 0.034, 152 tiles | 0.894 ± 0.031, 173 tiles | 0.853 ± 0.016, 132 tiles |
+| Pick | f/8 (measured, `within_error` [800]); camera left at f/8 | the same | the same |
+| Aperture row | "f/8: finest detail ×1.27 over f/5.6; finest detail ×1.14 over f/11" | "×1.22 over f/5.6; ×1.12 over f/11" | "×1.15 over f/5.6; ×1.17 over f/11" |
+| Readout / summary / Plan | 111 / "about 111" / Step 15 | 109 / "about 109" / Step 15 | 119 / "about 119" / Step 16 |
+| Compare stage, check | 131 s, 9.9 s | 133 s, 11.1 s | 126 s, 3.6 s |
+
+Pass 1's survey planned 186 RAWs against day 12's 138 for the same seed band (the merge's planner): 516 s, inside
+its 788 s deadline. In focus: 56,182 to 62,390 "and past an end", 56,098 to 62,174, 56,142 to 62,330. f/5.6 in
+the sheet's 0.70 to 0.86 on passes 1 and 2 and 0.872 on pass 3; f/11 in 0.74 to 0.90 on all three.
+
+### Restore and as left (19:43:33 to 19:44:05, MEASURED from the devices)
+
+Desktop closed (pid 85384); the owner's plan sent again (Start, End, step and ladder differed); camera ISO 100,
+1 s, f/8, four-shot, lens 59,523 read back before power-off; lamp and camera off through the host; plugs 0 W
+(19:43:42, again 19:44:03); `plan_diff` empty; holds active [], alerts []; Heat 21, idle, 21 C (read); the
+owner's five files equal; listing 1,218 files, no line differs; `D:\StrehlCaptures` listing equal, 59.6 GB free;
+Pi `holds.json` equal, MainPID 115392; no scratch file holds the key; logger and dead-man (it never fired)
+stopped; none of this lane's processes left.
+
+### Kept
+
+| Folder (`C:\strehl-scratch\impl\rig\caps\day12\`) | What | Bytes |
+| --- | --- | --- |
+| `p4-pass1\stack-1797649662650-115392` | pass 1's survey, 186 RAWs | 5,899,690,222 |
+| `p4-pass2\stack-1797650557995-115392` | pass 2's survey, 130 RAWs | 4,109,866,274 |
+| `p4-pass3\stack-1797651230928-115392` | pass 3's survey, 129 RAWs | 4,091,519,377 |
+
+14,101,075,873 bytes in all; the arms' journals copied in [results/part4/runs/](rig-day12/results/part4/runs/).
