@@ -51,6 +51,19 @@ def env_for(base, switches_off=False, for_launcher=False):
 s19.env_for = env_for
 s19.s18.env_for = env_for
 
+
+def quiet_now():
+    """As candidate 19's, without its 02:20 to 06:00 clock window (an old rig session's): tonight the root's
+    quiet.flag decides when this runs. The flag must be this run's; the owner must be away."""
+    if os.path.exists(s19.QUIET) and not s19.FLAG_IS_MINE:
+        return 'quiet.flag (not given to this run)'
+    line, ok = s19.s18.idle()
+    return None if ok else 'not quiet: ' + line
+
+
+s19.quiet_now = quiet_now
+s19.s18.quiet_now = quiet_now
+
 if __name__ == '__main__':
     args = sys.argv[1:]
     cells = [a for a in args[1:] if not a.startswith('--')] or ['capture', 'develop', 'ladder', 'sweep']

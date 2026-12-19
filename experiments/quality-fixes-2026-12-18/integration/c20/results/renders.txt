@@ -31,3 +31,7 @@
 2026-12-18 16:59:19 gpudevice waiting: idle_s 26949 wow 0 available 29.9 GB quiet False
 2026-12-18 16:59:57 gpudevice run exit 0 lowest-available-gb 33.4
 2026-12-18 16:59:57 lock and ticket released
+2026-12-18 17:29:49 lock taken for 1 jobs
+2026-12-18 17:29:50 n11-c20-1b waiting: idle_s 28780 wow 0 available 31.9 GB quiet False
+2026-12-18 17:32:22 n11-c20-1b exit 0 master 9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b input-unchanged True lowest-available-gb 18.1 peak-private-gb 33.39 peak-ws-gb 15.42 wall-s 57.7
+2026-12-18 17:32:22 lock and ticket released

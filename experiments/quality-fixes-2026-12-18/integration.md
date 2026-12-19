@@ -1,7 +1,7 @@
 # Candidate 20: the integration of the quality fixes of 2026-12-18
 
-Status: step 1 done (merges, checks, identity proofs, cross cells, rule 56, step 2 made ready). Steps 2 to 4
-wait for the root's word. Ledger row `quality-fixes-candidate-20-2026-12-18`. PC only. Installed on the PC:
+Status: step 1 and step 1b done (merges, checks, identity proofs, cross cells, rule 56, the aperture comparison
+joined, step 2 made ready to be left alone). Steps 2 to 4 wait for the root's word. Ledger row `quality-fixes-candidate-20-2026-12-18`. PC only. Installed on the PC:
 candidate 19 (`desktop-ba170de2daa14c26`).
 
 - Branch `impl/integration` in the worktree `C:\strehl-scratch\impl\wt\integration`, from candidate 19's head
@@ -221,59 +221,72 @@ dead-end Capture settings file, scratch LOCALAPPDATA and output.
   journaled at a version of their own, which candidate 19 skips and measures again (the gate review's section
   5 checked both directions through renders sharing one cache).
 
-## 6. Step 2, made ready (not run)
+## 6. Step 2, made ready to be left alone (not run)
 
-One command, only under the root's quiet.flag and go: `bash C:\strehl-scratch\impl\integration\c20\run-step2.sh`
-(or a list of parts). It refuses to start without the flag; `timing20.py` refuses without the flag and
-`--flag-is-mine` (exercised: exit 1, "refused: rule 51 timings run only under the root's quiet.flag"). Builds:
-candidate 19's package CLI and desktop copy against candidate 20's test build (`c20\build`, built by the
-package's own cargo command; the package itself is step 4). Every engine render: the desktop's environment for
-a four-shot capture, `STREHL_FOLD_TRACE=1`, the product's own defaults for decoders, read-ahead and pyramid
-workers (none of the identity limits), a private cache, arms alternating A B then B A, the GPU lock, a stop
-(render killed by its pid, the part marked incomplete, later parts not started) on any keyboard or mouse input,
-Wow.exe, the flag removed or under 10 GB available. Per render it records the wall time, the master's
-SHA-256, the fold trace, peak working set and peak private bytes (the process's own counters and the sampled
-sum over its tree), the lowest available memory, and the host's load every second with the top five other
-processes.
+Only after the root says the quiet.flag is this lane's: `bash C:\strehl-scratch\impl\integration\c20\run-step2.sh`
+(or a list of parts). It refuses to start without the flag, and so do `timing20.py` and `render20.py` without
+`--flag-is-mine` (exercised for `timing20.py`: exit 1, "refused: rule 51 timings run only under the root's
+quiet.flag"). The wrapper runs `step2.py`, which:
 
-| Part | Brief item | Arms | Stacks, folds, cache | Renders | Expected |
+- **Waits before every part and every retry**, writing nothing to the part, until the root's quiet.flag
+  exists, the idle probe reads idle_s 300 or more and wow=0, and 33 GB are available. A waiting line goes to
+  `c20\step2.log` at most every 10 minutes.
+- **Marks an interrupted part incomplete for that part only** (rules 54 and 55). Inside a part, any keyboard
+  or mouse input, Wow.exe, the flag removed or available memory under 10 GB stops the render (killed by its
+  pid) and the part's record says `complete` false. The runner then renames the part's folder
+  `<part>-incomplete-<time>` with an `INCOMPLETE.json` (exit, idle probe and memory before and after), waits
+  as above, and runs the part again from the start, at most three times. A part counts as done only when
+  its own record says complete and the owner was not at the PC after it.
+- **Resumes**: a done part has `DONE.json` (exit, idle probe with host load, available memory, before and
+  after) and is skipped on the next run. If the flag is removed the runner stops; running it again resumes
+  from the first part not done.
+- **Records host load and peak memory in every part**: per render, the process's own peak working set and
+  peak private bytes, the sampled tree's, the lowest available memory and the host's load every second with
+  the top five other processes (`timing20.py`; `render20.py` for `cpu-identity`); per smoothness run, the
+  desktop's peak memory and the idle probe per cell.
+- **Times candidate 20 as it stands after step 1b**, frozen in `c20\build-1b` (`strehl-cli.exe`
+  `1ecc8a32...`, `Strehl.exe` `aba332b5...`, `strehl 0.1.0-alpha.6 (d1a1a59d5f85)`), against candidate 19's
+  package CLI and the scratch copy of its desktop. A later rebuild of `c20\build` cannot change what is timed.
+
+Every engine render: the desktop's environment for a four-shot capture, `STREHL_FOLD_TRACE=1`, the product's
+own defaults for decoders, read-ahead and pyramid workers (none of the identity limits), a private cache, arms
+alternating A B then B A, the GPU lock.
+
+| Part, in order | Brief item | Arms | Stacks, folds, cache | Renders | Expected |
 | --- | --- | --- | --- | --- | --- |
 | `cpu-identity` | not a timing | C19 against C20, identity limits | product, CPU fold (`batch-2.txt`): off = candidate 19 on the four-shot CPU fold | 2 | 10 min |
 | `gain-gpu-warm` | (a) | C20 `STREHL_GROUP_CHECK_GAIN=off` (set) against `=on` | product and ladder, GPU, later render (one warm-up per arm) | 16 | 20 min |
 | `gain-gpu-cold` | (a) | the same | product and ladder, GPU, first render (fresh cache each) | 8 | 15 min |
-| `gain-cpu-warm` | (a) | the same | product and ladder, CPU fold, later render | 12 | 70 min (the ladder CPU fold is a guess) |
-| `gain-cpu-cold` | (a) | the same | product only, CPU fold, first render | 4 | 10 min |
 | `preload` | (b) | C19 against C20 (gain term unset) | product, read-ahead unset (3,072 MiB) and 2,048 MiB, GPU and CPU fold, later render | 32 | 45 min |
 | `coldcheck` | (c) | none: the method's control | two fresh `robocopy /J` copies of the ARW stack, each read twice | 0 | 2 min |
 | `arw-cold` | (c) | C19 against C20 | the plain ARW stack (12 frames, ladder alignment), GPU, a fresh unbuffered copy per render | 6 | 3 min |
 | `arw-warm` | (c) | C19 against C20 | the same on one copy, after a warm-up per arm | 8 | 2 min |
-| `smooth` | (d) | the copy of C19's desktop against C20's | candidate 18's cells through candidate 19's driver: capture (flight fixture), develop (the harlequin), ladder (Depth step, `registry8`), sweep (stand-in, `wide`) | 7 pairs a cell, plus memory runs | 45 min |
+| `smooth-capture`, `-develop`, `-ladder`, `-sweep` | (d) | the copy of C19's desktop against C20's | candidate 18's cells through candidate 19's driver, one part each: capture (flight fixture), develop (the harlequin), ladder (Depth step, `registry8`), sweep (stand-in, `wide`) | 7 pairs a cell, plus memory runs | 45 min |
+| `gain-cpu-cold` | (a) | gain off against on | product only, CPU fold, first render | 4 | 10 min |
+| `gain-cpu-warm` | (a) | the same | product and ladder, CPU fold, later render | 12 | 70 min (the ladder CPU fold is a guess) |
 
 Product is night 11's close-up `product` (64 groups); ladder is the green scarab ladder
 `stack-1796555766941-2293` (135 planes, 1/15 s and 1/125 s rungs), the gate review's two stacks. Every group
 of both meets the gain term when it is on (it changes the fit of every member), and the ladder's highlight
-rungs are where it changed verdicts.
+rungs are where it changed verdicts. The long CPU-fold parts come last, so a short night still answers the
+default questions.
 
 - **A cold file cache for (c)**: Windows gives no plain way to drop a file from its cache. Each cold render
   therefore reads its own copy of the stack made with `robocopy /J` (unbuffered I/O, so the copy's pages are
   not cached), deleted after. `coldcheck` tests that first: a fresh copy read twice, the first read must be
-  the slower. If it is not, the cold arm is not cold and the root should read `arw-cold` as warm.
+  the slower. If it is not, the cold arm is not cold and `arw-cold` must be read as warm.
 - (c) answers whether candidate 19's read-ahead of camera RAWs warmed the file cache to any effect: candidate
-  19 reads every ARW onto the shelf and the decoders read it again; candidate 20 reads none ahead. A cold
-  copy shows whether that early read helped the decoders.
-- The `smooth` part: the start cell and candidate 19's new cells are not run (they measured candidate 19's
-  switches, which this candidate does not change). The sweep cell is the one that runs candidate 20's new
-  desktop code (the sweep curve's width). Its launcher's guard is given a scratch "owner" folder that holds
-  only a copy of the library, so no copy of the owner's restoration store is made (this round's rule); the
-  develop cell copies the library to a scratch catalog, as before. Candidate 18's driver refuses to start a
-  run between 02:20 and 06:00 (the old rig window): run `smooth` outside it.
-- Memory: the four-shot CPU fold needed about 25 GB (the preload review), so the CPU parts need the other
-  lanes' memory released; a render that brings available memory under 10 GB is stopped and its part marked
-  incomplete.
+  19 reads every ARW onto the shelf and the decoders read it again; candidate 20 reads none ahead.
+- The smoothness parts: the start cell and candidate 19's new cells are not run (they measured candidate 19's
+  switches, which this candidate does not change). The sweep cell runs candidate 20's new desktop code (the
+  sweep curve's width). The launcher's guard is given a scratch "owner" folder holding only a copy of the
+  library, so no copy of the owner's restoration store is made (this round's rule). Candidate 18's old
+  02:20 to 06:00 clock window is dropped in `smooth20.py`: tonight the root's flag decides.
+- Memory: the four-shot CPU fold needed about 25 GB (the preload review); a render that brings available
+  memory under 10 GB is stopped and its part retried as above.
 - Expected lengths are DERIVED from step 1's GPU renders (product about 55 s, ladder 93 s at the identity
-  limits) and the CPU fold's ratio on the ARW stack (7 times the GPU's); the ladder's CPU fold was never run here.
-- Order and length: about 3.5 to 4 hours in all if every part runs. The parts can be run separately and in
-  any order; `gain-gpu-warm` and `preload` answer the default questions first.
+  limits) and the CPU fold's ratio on the ARW stack (7 times the GPU's); the ladder's CPU fold was never run
+  here. About 4 hours in all, plus any waits.
 
 ## 7. Not checked in step 1
 
@@ -302,3 +315,71 @@ rungs are where it changed verdicts.
   `cpu-identity`, `gain-gpu-warm`, `gain-gpu-cold`, `preload` and the ARW parts first; the CPU-fold cells and
   `smooth` can follow.
 - Main moved to `0262689e6` (a ledger row) after `302bcac34`; not merged.
+
+## 9. Step 1b: the aperture comparison joins (the root's word, about 17:00)
+
+**Merge `d1a1a59d5`**: `impl/qf-review-apcompare` `07974f8f9`, the calibration's aperture comparison made
+repeatable (17 RAWs an arm, an error from the frames, a tie keeps the standing aperture). It contains the
+survey branch already merged. Trial `git merge-tree --write-tree --name-only`: exit 0, no conflict. **No hunk
+resolved by hand** (`git show --cc` empty). The lane's files equal its head after the merge. Since step 1 the
+code changed in 7 files: `aperture-check-cmd.rs` and its tests, and five in `strehl-ui` (`capture-measure.rs`,
+`capture-plan.rs`, `capture-workspace.rs`, `capture-fixture.rs`, `capture-aperture-pass-tests.rs`); plus
+`docs/desktop-control.md`.
+
+**Checks** (MEASURED, `checks20.sh` at `d1a1a59d5`, label `checks-1b`; the crates the merge touched, then
+clippy, fmt and `check-defaults.py` as in section 2):
+
+| Check | Exit, result | Against step 1 |
+| --- | --- | --- |
+| `cargo test -p strehl-cli --lib --bins --tests` | 101: 702 passed, 13 failed, 37 ignored; 18 `aperture_check_cmd` tests pass | the same 13 names; +6 passing |
+| `cargo test -p strehl-ui` | **0**: 2,037 passed, 65 ignored (the review's count) | step 1's timing flake did not recur |
+| the same, `--features multi-stack` | 0: 2,043 passed | +2 |
+| clippy: raw-codec, raw, gpu, ui, ui multi-stack | 0 each | the same |
+| clippy: cli, core | 101: 37 and 48 errors | the same files and counts |
+| fmt: raw-codec, gpu, ui / cli, core, raw | 0 / 1 (9, 11 and 1 files) | the same |
+| `check-defaults.py` | 1: 14 undeclared, 366 of 368 | the same |
+
+**No Pi payload** (MEASURED): the cross-build at `d1a1a59d5` (as section 1) gives `strehl-capture-headless`
+`ed5946aa...cf58f` and `strehl-sony-ptp` `fa00af42...4501`, candidate 16's.
+
+**The tripwire: off equals candidate 19** (MEASURED; `render20.py`, `batch-1b.txt`, the identity limits): the
+frozen step 1b build (`c20\build-1b\strehl-cli.exe`, `1ecc8a32...`, `strehl 0.1.0-alpha.6 (d1a1a59d5f85)`)
+renders night 11's `product` on the GPU fold to **`9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b`**,
+candidate 19's master (section 3). Peak private 33.39 GB, working set 15.42 GB, lowest available 18.1 GB.
+Why the render path cannot reach the change (VERIFIED by reading): the changed functions are the aperture
+comparison's own (`TileFit`, `gauss_fit`, `fit_arm`, `compare`, `analyse`, `reason`, the words); `strehl stack`
+never calls them. `coherent-width.rs` and `stillness-cmd.rs` import only the module's FFT helpers (`C64`,
+`fft2_any`, `freq`, `hann2`, `fft_any`), which no hunk touches.
+
+**A calibration pass to the aperture pick** (MEASURED; the review's driver and stand-in,
+`reviews/qf-apcompare/ui/apdrive.py` and `aphost.py`, copied into `c20\apdrive` with its scratch and repository
+paths pointed at this lane's; rig day 12 pass 1's survey and its aperture series, read only; the step 1b
+desktop; scratch settings, library, LOCALAPPDATA and loopback ports; shut down through `shutdown`):
+- Stages: sweep, survey (71 RAWs), compare ("Comparing apertures: reading the sweeps on this PC, 13 s"), done
+  ("Calibrated").
+- The host was asked for **17 positions an arm** at f/5.6 and at f/11 (`capture_positions` 17 and 17; the
+  plan 34 RAWs, 115.2 s, 30 units apart). The reading used 16 frames of each arm ("16 RAWs each at f/5.6 and
+  f/11 against the survey's 33 at f/8; 109 tiles, 31 s"); why one frame an arm is not read was not looked
+  into.
+- **The pick kept f/8**: `before` 800, `left` 800, `choice` 800, verdict measured, `kept_within_error` false,
+  the control passed (1.002 over 160 tiles). Readout: "f/8: finest detail x1.36 over f/5.6; finest detail
+  x1.30 over f/11", the words of the review's run A.
+- **The readout and the summary agree**: Sharp depth "120 units" and Plan "Step 17" in the readout; the
+  summary "Detail stays sharp over about 120 focus units; a step of 17 suits it", `suggested_step` 17. Nothing
+  restated.
+- Compact result: `results/cross/ap-pass-1b-summary.json`.
+
+Its rig pass is the rig lane's, on the same code. Not checked here: a pick other than f/8 in a pass (the
+review's planted gains, unit tests only).
+
+**Step 2 now times this build**: section 6 was rewritten for the runner that can be left alone (`step2.py`),
+on the frozen `c20\build-1b`. Its completeness checks were exercised on planted records (both CPU renders
+hashed after the start: complete; one before the start: not; a timing summary complete; a smoothness cell
+complete and not). The runner itself was not started.
+
+**For step 3 (prepared, not done)**: with the gain term's default flipped, the off value stays `off`; the
+version pin `measurement_bits_are_pinned_to_the_check_version` takes the on digest; and
+`the_gate_passes_a_dimmed_member_with_the_gain_term_only` becomes two tests, a member at 0.90 passing with four
+members and a member at 0.85 refused by the bound as a change of light, retake true. Then the switch list,
+"on equals the review" (the ladder, `6816d8d2...`) and "the off value equals candidate 19" again.
+
