@@ -1,0 +1,13 @@
+# qf-pinned: the four-shot CPU fold proofs on the 12-05 green-gold scarab (the capture that pins), lean limits and
+# restoration off as lane qf-fusion's, alignment pinned to candidate 20's own map. To run ONLY under the root's
+# quiet flag: QFP_KILL_UNDER=5 python -I cpufold.py b-cpufold.txt
+# Build "final" is the frozen build D (lift with the unclipped level, commit 982eec951), SHA-256 b31f0e3f...
+# The first two arms are the GPU fold at the same settings (their masters are the references; the lift arm's
+# could not be rendered before the flag: the owner came back at 14:55):
+#   ggs-c20-cpu  == ggs-off-cpu  == ggs-off-gpu-lean2  (expected 91beeb31..., build C's GPU fold; off is unchanged)
+#   ggs-lift-cpu == ggs-lift-gpu-lean2                 (lift: CPU fold equal to the GPU fold)
+stack ggs-off-gpu-lean2 D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned\work\ggs-off-gpu-lean2\out EXE=final STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=2 STREHL_PYRAMID_WORKERS=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-lift-gpu-lean2 D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned\work\ggs-lift-gpu-lean2\out EXE=final STREHL_HIGHLIGHT_PINNED_HUE=lift STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=2 STREHL_PYRAMID_WORKERS=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-c20-cpu D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned\work\ggs-c20-cpu\out EXE=c20 STREHL_GPU_FOLD=off STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=2 STREHL_PYRAMID_WORKERS=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-off-cpu D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned\work\ggs-off-cpu\out EXE=final STREHL_GPU_FOLD=off STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=2 STREHL_PYRAMID_WORKERS=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-lift-cpu D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned\work\ggs-lift-cpufold\out EXE=final STREHL_GPU_FOLD=off STREHL_HIGHLIGHT_PINNED_HUE=lift STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=2 STREHL_PYRAMID_WORKERS=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt

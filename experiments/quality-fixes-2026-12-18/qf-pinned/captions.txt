@@ -1,0 +1,61 @@
+qf-pinned crops (lane of 2026-12-19). Every panel of a file has the same display transform (rv.py: T1 is
+the HDR file at reference white 1.0 with a soft roll from 0.8; T2 +4 stops; T3 -2 stops, how an HDR screen
+with about 4 x headroom shows the brightest parts). Names carry origin x, y, size s (native px), transform and
+zoom. Panels, left to right: off (candidate 20's engine, the HDR file qf-restack made from the 12-05 capture,
+master 3e15e96f), white (STREHL_HIGHLIGHT_PINNED_HUE=white, same capture, same alignment, same recipe and
+preset, master 025e6fcb), and where named the ladder capture of 2026-12-06 (qf-restack's candidate 20 file,
+master 6816d8d2), whose 1/125 s rung pins nothing: a reference for the true colour, not ground truth (another
+capture, framed about (7, 11) px away, with its own green speckle at some band edges). The ladder panel is
+read at the origin plus (7, 11) at full size and (2, 3) at the Web size.
+All crops seen by the lane.
+
+owner-pairs/owner-1-gain-hdr-x4600-y4500-s400-T1z1-off-white-ladder.png
+  THE CLEAREST GAIN, full-size HDR file at T1, native. The off file draws bright green flames along both edges
+  of the white specular stripe; white has none, and neither has the ladder capture. Inside the stripe the off
+  file's pink-violet patches (see crops/hdr-4770-4730-160-T3z3) are not visible at T1.
+owner-pairs/owner-2-gain-web-x1220-y1180-s120-T1z3-off-white-ladder.png
+  The same place at the Web size (emulated, web.py: Mitchell to 2546 px and the preset's output sharpening; no
+  AV1 step), T1, zoom 3. The green flames are plain in the off file at the Web size; white and the ladder have
+  none.
+owner-pairs/owner-3-cost-hdr-x5300-y4740-s96-T1z4-off-white-ladder.png
+  THE WORST COST found. Left edge of the right-hand specular stripe, T1, zoom 4. Here the ladder shows a real
+  green-yellow edge; off shows it too (brighter); white draws a thin blue-violet rim of about 2 x 30 px
+  instead. Visible at zoom 4, hard to see at 1:1.
+
+crops/defect-hdr-4770-4730-160-T3z3.png             the defect today (off only), the largest violet patch
+                                                     (108 px at 4849, 4809) inside the white, T3 zoom 3
+crops/defect-web-1260-1200-120-T3z4.png             the same at the Web size, T3 zoom 4: a faint pink dot
+crops/hdr-4770-4730-160-T3z3-off-white-ladder.png   the violet patch and the green flame at T3: both gone with
+                                                     white; the ladder agrees
+crops/hdr-4840-4520-160-T3z3-off-white-ladder.png   the second violet patch (104 px at 4907, 4576): gone
+crops/hdr-4880-4560-96-T3z4-off-white-ladder.png    the transition from pinned to unpinned sites at the
+                                                     stripe's right edge, zoom 4: no hard rim or step in
+                                                     level; white and the ladder alike
+crops/hdr-4500-1950-300-T1z1-off-white-ladder.png   the pronotum's highlight at T1: the off file's yellow-green
+                                                     cast in the lower blob is whiter with white, as the ladder;
+                                                     the real blue glints at the left are unchanged
+crops/hdr-4550-2030-160-T3z3-off-white-ladder.png   the same at T3: a bright green spot in the dark gap (off)
+                                                     is gone with white; the ladder has none
+crops/hdr-5300-4740-96-T3z4-off-white-ladder.png    owner-3's place at T3: the blue-violet rim with white
+crops/hdr-5300-4700-128-T3z3-off-white-ladder.png   owner-3's stripe, wider: lavender at the left edge in white
+                                                     (the ladder has some lavender there too)
+crops/hdr-4893-4730-64-T3z6-off-white-ladder.png    the largest new violet speck with white (22 px at 4923,
+                                                     4756), zoom 6: a magenta dot where off has a green cast;
+                                                     the ladder is faintly purple there
+crops/hdr-4303-4545-64-T3z6-off-white-ladder.png    new violet (21 px at 4333, 4569) along a stripe edge: white
+                                                     lavender where off is green-yellow; the ladder lavender
+                                                     at the left part, green further right
+crops/hdr-4260-2020-300-T1z1-off-white-ladder.png   blocks the ladder measure flagged "white farther": dark
+                                                     ground and hairs, no visible difference (a dark-block
+                                                     artefact of the measure; the floor of 0.1 removes them)
+crops/web-1220-1180-120-T3z3-off-white-ladder.png   owner-2's place at T3
+crops/m-ladder-4850-4590-100-T3z4-off-white.png     control: the ladder capture's masters (linear, through T3),
+                                                     candidate 20 left, white right, at its 6 pinned samples
+                                                     (20 to 34 x white): no visible difference
+crops/map-master-change-0.01-x8.png                where the white master differs from off by 0.01 of white
+                                                     or more, the frame shrunk 8 x (white: any pixel of the
+                                                     8 x 8 block): the specular stripes on the elytra and the
+                                                     pronotum's highlight
+crops/map-hdr-export-change-4codes-density-x8.png   share of the HDR file's pixels moved by 4 codes or more,
+                                                     per 8 x 8 block (white = all): around the stripes and
+                                                     their glow, the pronotum; a thin scatter elsewhere

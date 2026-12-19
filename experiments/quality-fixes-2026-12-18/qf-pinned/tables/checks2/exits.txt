@@ -1,0 +1,6 @@
+clippy-cli exit 101
+fmt-cli exit 1
+test-ui exit 0
+clippy-ui exit 0
+fmt-ui exit 0
+done

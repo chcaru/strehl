@@ -1,0 +1,2 @@
+stack ggs-off-B D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned\work\ggs-off-B\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-white-B D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned\work\ggs-white-B\out STREHL_HIGHLIGHT_PINNED_HUE=white MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt

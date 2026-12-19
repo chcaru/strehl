@@ -1,0 +1,22 @@
+qf-pinned after the review: crops of the final form, STREHL_HIGHLIGHT_PINNED_HUE=lift, 12-05 capture. Panels left
+to right: off (candidate 20's HDR file), lift (master e102666a, HDR file ac2498cf, the published recipe and
+preset), the ladder capture of 2026-12-06 read at the origin plus (7, 11) (Web: plus (2, 3)), a reference, not
+ground truth. Transforms as in ../../captions.txt (rv.py T1, T3). Names carry origin x, y, size, transform and
+zoom. All seen.
+
+lift-gain-hdr-4600-4500-400-T1z1-off-lift-ladder.png    the green flames along the stripe: gone with lift, as
+                                                         with white; the ladder has none. THE CLEAREST GAIN.
+lift-gain-web-1220-1180-120-T1z3-off-lift-ladder.png    the same at the Web size (emulated, web.py), zoom 3
+lift-violet-hdr-4770-4730-160-T3z3-off-lift-ladder.png  the violet patch inside the white at T3: gone with lift
+lift-rim-hdr-5290-4720-200-T1z2-off-lift-ladder.png     THE WORST COST: the left edge of the right-hand stripe
+                                                         (x 5345-5365, y 4728-4921 in the file). Off and the
+                                                         ladder draw a green-yellow edge, lift a blue edge with a
+                                                         lavender tint; faint at 1:1, plain at zoom 2. The same
+                                                         as white's (the review's four components).
+
+After the re-review's fix (lift raises a clipped colour only to the unclipped colours' level), the 12-05 masters
+through T3 x3, panels: the first lift (e102666a), the fixed lift (704a43aa), the ladder master read at plus (7, 11).
+m-lift1-lift2-4560-2020-160-T3z3.png   the pronotum's highlight: the same picture; in the gap under the upper lobes
+                                       the fixed lift is a little greener (between off and the first lift, 0.07
+                                       stops in B/G on a 16 px box); the ladder is darker there
+m-lift1-lift2-4820-4600-160-T3z3.png   the left stripe: no difference seen

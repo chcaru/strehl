@@ -1,0 +1,3 @@
+# qf-pinned batch 2: the HDR export of the white master of the 12-05 capture, with the published recipe and
+# preset (speed 2), as qf-restack exported the off master.
+develop ggs-white-hdr C:\strehl-scratch\impl\qf-pinned\work\ggs-white\out\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json 2 C:\strehl-scratch\impl\qf-pinned\exports\ggs-white-HDR.avif

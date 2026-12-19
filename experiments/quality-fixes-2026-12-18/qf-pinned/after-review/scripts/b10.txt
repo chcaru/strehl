@@ -1,0 +1,3 @@
+# qf-pinned: the lift master with off's tone written into its description (same length, nothing else), to split
+# the export's change into the fold's own and the tone's.
+develop ggs-lift-offtone-hdr C:\strehl-scratch\impl\qf-pinned\work\ggs-lift-offtone\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json 2 C:\strehl-scratch\impl\qf-pinned\exports\ggs-lift-offtone-HDR.avif

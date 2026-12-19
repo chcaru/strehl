@@ -1,0 +1,30 @@
+# lum 0.250; cool px off 15025 white 15264; new 233 gone 0
+# new: 233 px, 22 components; of 9 px or more 20, of 25 or more 1, of 60 or more 1
+# new components: size x y w h medianY medianB/G medianR/G
+new	60	5220	4720	2	30	0.48	1.60	1.11
+new	9	5234	4720	3	3	0.46	1.59	1.55
+new	9	5248	4720	3	3	0.46	1.59	1.55
+new	9	5262	4720	3	3	0.46	1.59	1.55
+new	9	5276	4720	3	3	0.46	1.59	1.55
+new	9	5290	4720	3	3	0.46	1.59	1.55
+new	9	5304	4720	3	3	0.46	1.59	1.55
+new	9	5318	4720	3	3	0.46	1.59	1.55
+new	9	5332	4720	3	3	0.46	1.59	1.55
+new	9	5346	4720	3	3	0.46	1.59	1.55
+new	9	5360	4720	3	3	0.46	1.59	1.55
+new	9	5374	4720	3	3	0.46	1.59	1.55
+new	9	5388	4720	3	3	0.46	1.59	1.55
+new	9	5416	4720	3	3	0.46	1.59	1.55
+new	9	5430	4720	3	3	0.46	1.59	1.55
+new	9	5444	4720	3	3	0.46	1.59	1.55
+new	9	5458	4720	3	3	0.46	1.59	1.55
+new	9	5472	4720	3	3	0.46	1.59	1.55
+new	9	5486	4720	3	3	0.46	1.59	1.55
+new	9	5500	4720	3	3	0.46	1.59	1.55
+new	1	5402	4722	1	1	0.46	1.59	1.55
+new	1	5404	4722	1	1	0.46	1.59	1.55
+# gone: 0 px, 0 components; of 9 px or more 0, of 25 or more 0, of 60 or more 0
+# gone components: size x y w h medianY medianB/G medianR/G
+# tiles (256 px) by new px: new x y gone
+T	156	5120	4608	0
+T	77	5376	4608	0
