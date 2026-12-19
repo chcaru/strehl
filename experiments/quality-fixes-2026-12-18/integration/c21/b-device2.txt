@@ -1,0 +1,1 @@
+c21-gpu-faults run C:\PROGRA~1\Git\bin\bash.exe C:/strehl-scratch/impl/integration/c21/checks21.sh C:/strehl-scratch/impl/wt/integration checks gpu-faults

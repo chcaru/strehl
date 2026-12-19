@@ -1,0 +1,4 @@
+lock taken for 1 jobs
+c21-gpu-faults run exit 0 lowest-available-gb 33.1
+lock and ticket released
+exit 0

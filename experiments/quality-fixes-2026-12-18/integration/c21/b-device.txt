@@ -1,0 +1,3 @@
+# Candidate 21: the strehl-gpu device tests (ignored without a GPU), on this PC GPU, under the lock.
+c21-gpu-ignored run C:\PROGRA~1\Git\bin\bash.exe C:/strehl-scratch/impl/integration/c21/checks21.sh C:/strehl-scratch/impl/wt/integration checks gpu-ignored
+c21-cli-device run C:\PROGRA~1\Git\bin\bash.exe C:/strehl-scratch/impl/integration/c21/checks21.sh C:/strehl-scratch/impl/wt/integration checks cli-device

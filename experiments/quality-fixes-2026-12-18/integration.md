@@ -671,3 +671,147 @@ only its own form (the gate review's section 5, now with the default flipped and
 - The key renewal on the real Pi (reviewed against a stand-in only); the install itself.
 - The desktop's native window; the phone page.
 
+# Candidate 21 (2026-12-19): candidate 20 plus lane qf-pinned
+
+The root's brief of 2026-12-19, afternoon. Scratch `C:\strehl-scratch\impl\integration\c21\`; scripts and small results
+in [integration/c21/](integration/c21/). Candidate 20 (`desktop-0af176782e80c7dc`) is installed on the PC since 01:51
+on 12-19 and is the base. The binding rules are the root's sheet `lane-rules-2026-12-19.md`.
+
+## 16. What was merged
+
+| Merge | Branch and head | What it brings |
+| --- | --- | --- |
+| `bdd27de3d` | main `173ea485b` | Records and the ledger only: since candidate 20's head no crate, script or lock file changed |
+| `6b7307e93` | `impl/qf-pinned` `de716bde1` | `STREHL_HIGHLIGHT_PINNED_HUE=lift` (off by default, not offered in the desktop): where every exposure rung pins a colour, the clipped colour is raised to the unclipped colours' level; the lateral-colour preview blends as off under the switch; a Checks sentence, on by default and report only, naming the planes still clipped in the shortest exposure. The lane's record `qf-pinned.md` |
+
+- Trials with `git merge-tree --write-tree --name-only`: exit 0, no conflicted file. **No hunk resolved by hand**
+  (`git show --cc` empty for both). The lane's files equal its head after the merge.
+- Code changed since candidate 20: `highlight-fusion.rs`, `merge_cmd.rs`, `ui-progress.rs` (strehl-cli);
+  `fold.wgsl`, `lib.rs`, `strict.rs` (strehl-gpu); `app-station-capture.rs`, `pipeline.rs` (strehl-ui); and the
+  switch's declaration in `scripts/check-defaults.py`.
+- **The review branch is not merged.** `impl/qf-review-pinned` carries a prototype commit `292dbfd3b` ("not for
+  merging as is", code in `highlight-fusion.rs`, `merge_cmd.rs`, `fold.wgsl`, `lib.rs`). Its record
+  (`reviews/qf-pinned.md` and its folder) is brought in as files only, when its last check ("After the lift fix")
+  lands: done at `a23e076b7` (from `2ef215587`: the review's record through "After the lift fix", which says ready for integration with the switch off by default and the Checks sentence on, and its tables, scripts and crops). No code of the review branch is in the candidate.
+- **No Pi payload** (VERIFIED by the dependency): `strehl-capture` depends on `strehl-raw-codec` alone, and neither
+  changed since candidate 20, so the Pi keeps candidate 16's programs.
+
+## 17. Checks (MEASURED; `checks21.sh` at `6b7307e93`; the one target folder of candidate 20; 8 jobs)
+
+| Check | Exit, result | Against candidate 20 (section 12) |
+| --- | --- | --- |
+| `cargo test -p strehl-cli --lib --bins --tests` | 101: 709 passed, 13 failed (the base's 13 names), 37 ignored | +4 passing (the lane's tests) |
+| `cargo test -p strehl-gpu` | 0: 9 passed, 30 ignored | +2 (the lane's) |
+| `cargo test -p strehl-ui`, and `--features multi-stack` | 0: 2,042 / 2,048 passed | the same counts (the lane extended an existing test) |
+| clippy: raw-codec, raw, gpu, ui, ui multi-stack / cli, core | 0 each / 101: 37 and 48 errors, the same files and counts | the same |
+| `cargo fmt --check`: cli, core, raw / the rest | 1 (9, 11 and 1 files, the base's) / 0 | the same |
+| `check-defaults.py` | 1: 14 undeclared; partition 367 of 369 | the same 14; the new switch declared |
+| device tests on this PC's GPU, under the lock: `strehl-gpu -- --ignored --skip timing`; its `group-check-faults` again with `--test-threads=1`; `strehl-cli --features gpu` device pins | 101: 24 passed, 2 failed (`group-check-faults`, which share the device's slots and need one thread, as candidate 19's `gfaults-serial.sh` ran them); serially 0: 3 passed; 0: 2 passed | no lane test needs the device; the fold's lift on the device is shown by the renders (section 19) |
+
+## 18. The package (MEASURED)
+
+- `C:\strehl-scratch\impl\integration\c21\package\`, from `package21.ps1` (candidate 20's, folder changed, the same
+  target folder) at `6b7307e93`; exit 0; "Compiling strehl-cli", "strehl-gpu", "strehl-ui" seen.
+- Build **`desktop-98884af0f3aab0a9`**: `Strehl.exe` `bb0ed0cacc727c216c229801f1d1cee51d6e73f5a82a6c35506560dd4a7439e9`
+  (68,676,608 bytes); `strehl-cli.exe` `2d0f072a85109823375b32b4ee224290e429a8ce51d6e7857d9539fd07d0a668`
+  (34,574,336 bytes). Receipt 9 of 9, no mismatch; `strehl-cli --version` prints the build; the source snapshot
+  equals the head's `crates` (`git diff --no-index`, exit 0); 139 MB with its source.
+- **Rule 56** (`r56_21.py`, candidate 21's desktop against candidate 20's, scratch copies of the owner's three
+  files): candidate 21 re-saved the library copy once (`c6a98d5e...`, as candidate 20 did), candidate 20 then
+  candidate 21 read it with nothing changed; the presets the same 850 characters; the Library screenshots equal
+  pixel for pixel; the 35 run folders unchanged. No saved type, field or format changed in the diff; the engine's
+  new progress fields (`clipped_planes`, `clipped_first`, `clipped_last`, `clipped_hue`) are only read.
+- **Smoke checks**, scratch settings throughout: five Capture fixtures drawn offscreen by candidate 21 and by
+  candidate 20: **equal pixel for pixel** (`plan`, `flight`, `glance`, `plan+calibrating-progress`, `plan+survey`);
+  the remembered-width calibration pass on the stand-in (section 10): 37 positions, 118.0, step 16, f/8 left.
+- **The install steps:** [integration/c21/install-candidate-21.md](integration/c21/install-candidate-21.md),
+  PC only, not run.
+
+## 19. Identity (MEASURED; `run21.py`, `b-ident.txt`; GPU fold; the round's render limits and the desktop's
+environment; the alignment pinned to qf-restack's solved maps, as lane qf-pinned rendered them)
+
+Each render: the queue, the lock, 27 GB to start, 10 GB stop, the owner away; the capture's listing unchanged
+(every row `input-unchanged True`); the round's limits (4 decoders, 2,048 MiB, 2 workers). C20 and C21 are the two
+packages' CLIs. The pinned maps are qf-restack's (`work\ggs\...2983e982cdb80a04.warpmap.txt`,
+`work\gw\...9a29f3e201abfb2b...`, `work\dfly\...6ecc1f665f527de2...`), copied into each render's own folder.
+
+| Render | Capture | Build, switch | Master SHA-256 | Against |
+| --- | --- | --- | --- | --- |
+| c20-ggs-off | green-gold scarab 12-05 (highlight frames; every plane pinned) | C20 | `3e15e96f0d2c5e6d79d5c07b36cfa605f80a7bec702decb789b8a73ba791643a` | the lane's and the review's candidate 20 master |
+| c21-ggs-off | the same | C21, unset | `3e15e96f...` **equal** | C20 |
+| c20-gw-off | glitter weevil (no highlight groups) | C20 | `20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506` | the lane's |
+| c21-gw-off | the same | C21, unset | `20206763...` **equal** | C20 |
+| c21-ggs-lift | 12-05 scarab | C21, `lift` | `704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f` | **the lane's master after the lift fix: equal** |
+| c21-dfly-lift | dragonfly (fused, nothing pinned) | C21, `lift` | `754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308` | the review's off master `75458842`: **equal** |
+| c21-dfly-off | dragonfly | C21, unset | `75458842...` **equal** | `lift` on the same capture: lift changes nothing where nothing is pinned |
+
+Peak private 24.9 to 31.2 GB; lowest available 19.3 to 23.6 GB. Two renders were cut off when the owner came back
+(`c21-ggs-off` at 15:26, `c21-dfly-off` at 15:38; watchdog by pid, no master) and run again by `ident-loop.py`.
+
+## 20. The Checks sentence in a running desktop
+
+`checksline21.py` (MEASURED): the identity renders' own output (`result.tiff` and the engine's log with its progress
+lines) copied into a scratch run folder, a scratch catalog with one saved record, and the desktop opening it
+headless (`launch --open-run`); the snapshot's `diagnostics.checks` read, and the Stack station drawn offscreen.
+Crops of the Checks pane: `integration/c21/results/checks-line/` (with `captions.txt`).
+
+| Desktop | Render | The Highlight groups row (`fact`; `mark`) |
+| --- | --- | --- |
+| candidate 21 | c21-ggs-off | "Used on 135 of 135 planes; highlights still clipped in the shortest exposure on 135 planes (1 to 135); colour there is not true"; `fine` |
+| candidate 21 | c21-ggs-lift | the same, ending "... colour there is not true (clipped colours lifted)"; `fine` |
+| candidate 20 | c21-ggs-off | "Used on 135 of 135 planes"; `fine`: the new fields are ignored, nothing fails |
+
+- The sentence is shown in a running desktop, on a reopened render. On a live render it comes from the same
+  progress line (ARGUED: one parser, `pipeline.rs`); not watched live.
+- **The row keeps its green `fine` mark.** The lane's `clean()` is used only by the Capture station's panel for the
+  stack it last ran (`app-station-capture.rs`); the Stack station's Checks mark does not change. Whether a row that
+  says "colour there is not true" should read `look` is a decision for the root (section 23).
+
+## 21. The night session, made ready (not run)
+
+One command, only after the root sets the quiet flag and gives the word:
+`bash C:\strehl-scratch\impl\integration\c21\scripts\run-night21.sh` (or a list of parts). It refuses without the
+flag (exercised: `night21.py` exit 3, `timing21.py` exit 1). `night21.py` is candidate 20's `step2.py` with these
+parts; it keeps that runner's behaviour: before every part and retry it waits, writing nothing, for the flag, the
+owner away (idle_s 300 or more, wow 0) and 27 GB; a part cut off is renamed `<part>-incomplete-<time>` and retried,
+at most three times; `DONE.json` per part with the probes, the lowest available memory and whether the page file
+grew; a second run resumes at the first part not done. The CPU-fold part stops a render under 5 GB (the root's
+line under the flag), the GPU timing parts likewise.
+
+| Part, in order | What | Arms | Renders | Expected |
+| --- | --- | --- | --- | --- |
+| `cpu-fold` | the four-shot CPU fold, the 12-05 scarab, lean limits (512 MiB, 2 decoders, 1 worker), restoration off, alignment pinned, `STREHL_FOLD_TRACE=1` (`run21.py b-cpufold21.txt`, from lane qf-pinned's batch) | the GPU reference for lift at the same settings; c20 off; c21 off; c21 lift; c21 lift; c21 off | 6 (1 GPU, 5 CPU) | 55 min |
+| `typical-warm` | rule 51, typical stack (night 11 `product`), GPU, product limits, later render | c20 against c21, switch unset | 2 warm-ups + 6 | 4 min |
+| `typical-cold` | the same, first render | the same | 4 | 4 min |
+| `pinned-warm` | rule 51, the stack that triggers the feature everywhere (the 12-05 scarab: every plane pinned), GPU, product limits, later render | c21 off against c21 `lift` | 2 + 6 | 8 min |
+| `pinned-cold` | the same, first render | the same | 4 | 6 min |
+| `smooth-capture`, `smooth-develop`, `smooth-ladder` | the desktop, as for candidate 20 (section 11) | candidate 20's desktop against 21's (scratch copies) | 7 pairs a cell + memory runs | 30 min |
+
+- **Identities checked by the runner** after `cpu-fold`, before any timing: c20 off = c21 off (twice) = the lane's
+  GPU lean off `91beeb3103a076fb...`, and c21 lift on the CPU fold (twice) = c21 lift on the GPU fold at the same
+  settings. If either fails it stops with exit 5 and starts no timing.
+- **The off and lift CPU-fold times** come from the same part (n = 2 each, order off, lift, lift, off; wall and fold
+  trace in each render's log).
+- **Expected length about 2 hours** of owner-away time, plus waits (DERIVED from candidate 20's walls: product GPU
+  21 to 52 s, CPU fold at lean limits about 10 minutes a render; the 12-05 scarab's GPU renders about a minute).
+- **Left out, and why:** the ladder and the CPU fold at the product's limits (they do not fit this PC's free memory;
+  section 11); the read-ahead and ARW cells (no read-ahead or decode code changed); the desktop's sweep and start
+  cells (no calibration or start code changed: the strehl-ui change is the highlights check's words and its
+  clean mark); a CPU-fold timing of c20 against c21 off (off's CPU path is the same code; its identity is checked
+  and its wall is in the log of `c20-ggs-off-cpu`).
+
+## 22. What changes for the owner, and what is not proven
+
+- **For the owner:** when a capture's highlights stay clipped even in the shortest exposure, the Stack station's
+  Highlight groups check says so, with the planes (its mark stays green). Report only: no picture changes. The
+  colour lift exists in the engine, off and not offered in the desktop. Nothing else.
+- **Not proven:** the lift on a second capture with the defect (none in hand; the review's whole-frame audits are on the
+  12-05 scarab and on captures with nothing pinned); with `lift`, a small green spot in a gap on the pronotum (about
+  16 x 10 px near 4652, 2088) comes back at about half of off's strength, faint at 1:1 (the review; the switch is
+  off); the Checks sentence on a live render in the desktop (shown on reopened renders only, section 20); the
+  four-shot CPU fold and the timings (the night session); the rig (not involved: no capture code changed).
+
+## 23. For the root
+
+- The Checks row's mark stays `fine` (green) with "colour there is not true" (section 20). If it should read `look`,
+  that is a small change in `strehl-ui` and a new package; not made here.

@@ -1,0 +1,11 @@
+# Candidate 21, step 3: identity on the GPU fold (the round's render limits, the desktop's environment, the alignment
+# pinned to qf-restack's solved maps as lane qf-pinned rendered them). Normal mode (no quiet flag; 27 GB, 10 GB stop).
+#   python -I run21.py b-ident.txt
+# With highlight frames: the green-gold scarab of 2026-12-05 (the capture that pins). Lane qf-pinned: c20 3e15e96f...
+stack c20-ggs-off D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\integration\c21\work\c20-ggs-off\out EXE=c20 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack c21-ggs-off D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\integration\c21\work\c21-ggs-off\out EXE=c21 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+# Without highlight frames: the glitter weevil. Lane qf-pinned: c20 20206763...
+stack c20-gw-off D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\integration\c21\work\c20-gw-off\out EXE=c20 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gw\stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt
+stack c21-gw-off D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\integration\c21\work\c21-gw-off\out EXE=c21 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gw\stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt
+# lift on the 12-05 scarab: the lane's master 704a43aa...
+stack c21-ggs-lift D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\integration\c21\work\c21-ggs-lift\out EXE=c21 STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
