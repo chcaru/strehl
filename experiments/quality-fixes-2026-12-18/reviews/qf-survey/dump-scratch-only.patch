@@ -1,0 +1,63 @@
+diff --git a/crates/strehl-cli/src/survey-cmd.rs b/crates/strehl-cli/src/survey-cmd.rs
+index a50d42bba..35d4a1d0a 100644
+--- a/crates/strehl-cli/src/survey-cmd.rs
++++ b/crates/strehl-cli/src/survey-cmd.rs
+@@ -2358,6 +2358,58 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
+         };
+         Ok(step)
+     };
++    // Reviewer qf-review-survey (scratch only, never committed): dump every
++    // long frame's tile energies and the subject masks, then stop.
++    if let Ok(dump) = std::env::var("QFR_DUMP") {
++        let energies: Vec<(usize, Vec<f64>)> = pool.install(|| {
++            plan.longs
++                .par_iter()
++                .map(|s| -> Result<(usize, Vec<f64>)> {
++                    let f = decode(&s.path)?;
++                    Ok(tile_energy(&view(&f)))
++                })
++                .collect::<Result<_>>()
++        })?;
++        let tw = energies[0].0;
++        let tiles = energies[0].1.len();
++        let mask_for = |mid: u64| -> Vec<bool> {
++            match &outline {
++                Some(o) => {
++                    let m = o.mask_at(mid as f64, size);
++                    (0..tiles)
++                        .map(|t| {
++                            let (tx, ty) = (t % tw, t / tw);
++                            let mut n = 0;
++                            for cy in ty * 8..(ty + 1) * 8 {
++                                for cx in tx * 8..(tx + 1) * 8 {
++                                    if cy < m.rows && cx < m.cols && m.cells[cy * m.cols + cx] {
++                                        n += 1;
++                                    }
++                                }
++                            }
++                            n >= 32
++                        })
++                        .collect()
++                }
++                None => vec![true; tiles],
++            }
++        };
++        let longs: Vec<u64> = plan.longs.iter().map(|s| s.focus).collect();
++        let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
++        // A mask for every long position's focus (the step reads the mask at
++        // the middle position of the set it is given).
++        let masks: Vec<Vec<bool>> = longs.iter().map(|&f| mask_for(f)).collect();
++        let a = step_over(&plan.dense, "dump dense")?;
++        let b = step_over(&plan.longs, "dump longs")?;
++        let v = serde_json::json!({
++            "longs": longs, "dense": dense, "dense_is_cluster": plan.dense_is_cluster,
++            "tw": tw, "energies": energies.into_iter().map(|e| e.1).collect::<Vec<_>>(),
++            "masks": masks, "step_dense": a, "step_longs": b,
++        });
++        std::fs::write(&dump, serde_json::to_vec(&v)?)?;
++        eprintln!("dumped {}", dump);
++        return Ok(());
++    }
+     let mut step = step_over(
+         &plan.dense,
+         if plan.dense_is_cluster {

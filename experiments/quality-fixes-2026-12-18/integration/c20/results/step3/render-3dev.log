@@ -1,0 +1,5 @@
+lock taken for 2 jobs
+s3-gpudevice run exit 0 lowest-available-gb 33.7
+s3-clidevice run exit 0 lowest-available-gb 29.4
+lock and ticket released
+exit 0

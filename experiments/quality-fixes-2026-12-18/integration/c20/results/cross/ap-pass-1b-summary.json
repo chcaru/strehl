@@ -1,0 +1,330 @@
+{
+ "name": "ap-pass-1b",
+ "launch_exit": 0,
+ "stages": [
+  [
+   "sweep",
+   "Sweeping the lens: 19 of 33 positions, 5 s"
+  ],
+  [
+   "survey",
+   "Survey: 0 of 71 RAWs, about 3 min left"
+  ],
+  [
+   "survey",
+   "Survey: 0 of 71 RAWs, about 3 min left"
+  ],
+  [
+   "survey",
+   "Survey: 0 of 71 RAWs, about 3 min left"
+  ],
+  [
+   "survey",
+   "Survey: 0 of 71 RAWs, about 3 min left"
+  ],
+  [
+   "survey",
+   "Survey: 0 of 71 RAWs, about 3 min left"
+  ],
+  [
+   "survey",
+   "Survey: 0 of 71 RAWs, about 3 min left"
+  ],
+  [
+   "survey",
+   "Survey: 0 of 71 RAWs, about 3 min left"
+  ],
+  [
+   "survey",
+   "Survey: 0 of 71 RAWs, about 3 min left"
+  ],
+  [
+   "survey",
+   "Survey: 0 of 71 RAWs, about 3 min left"
+  ],
+  [
+   "compare",
+   "Comparing apertures: reading the sweeps on this PC, 2 s"
+  ],
+  [
+   "compare",
+   "Comparing apertures: reading the sweeps on this PC, 8 s"
+  ],
+  [
+   "compare",
+   "Comparing apertures: reading the sweeps on this PC, 13 s"
+  ],
+  [
+   "compare",
+   "Comparing apertures: reading the sweeps on this PC, 19 s"
+  ],
+  [
+   "compare",
+   "Comparing apertures: reading the sweeps on this PC, 25 s"
+  ],
+  [
+   "done",
+   "Calibrated"
+  ]
+ ],
+ "aperture": {
+  "before": 800,
+  "left": 800,
+  "note": null,
+  "plan": {
+   "arms": [
+    {
+     "f_number": 560,
+     "raws": 17,
+     "seconds": 44.849999999999994,
+     "spacing": 30.0
+    },
+    {
+     "f_number": 1100,
+     "raws": 17,
+     "seconds": 70.34999999999998,
+     "spacing": 30.0
+    }
+   ],
+   "raws": 34,
+   "seconds": 115.19999999999997
+  }
+ },
+ "check": {
+  "arms": [
+   {
+    "dir": "C:\\strehl-scratch\\impl\\integration\\c20\\ui\\ap-pass-1b\\runs\\stack-1797643060904-115392",
+    "f_number": 800,
+    "first": 59744.0,
+    "frames": 33,
+    "last": 60434.0,
+    "shutter_code": 851978
+   },
+   {
+    "dir": "C:\\strehl-scratch\\impl\\integration\\c20\\ui\\ap-pass-1b\\runs\\stack-1797643109758-115392",
+    "f_number": 560,
+    "first": 59902.0,
+    "frames": 16,
+    "last": 60352.0,
+    "shutter_code": 327690
+   },
+   {
+    "dir": "C:\\strehl-scratch\\impl\\integration\\c20\\ui\\ap-pass-1b\\runs\\stack-1797643110442-115392",
+    "f_number": 1100,
+    "first": 59902.0,
+    "frames": 16,
+    "last": 60337.0,
+    "shutter_code": 1310730
+   }
+  ],
+  "choice": 800,
+  "clean": 2097,
+  "compare_seconds": 31.316222,
+  "control": {
+   "fine": 1.0022783658947922,
+   "fine_error": 0.0020124193739887546,
+   "passed": true,
+   "tiles": 160
+  },
+  "kept_within_error": false,
+  "lit": 2175,
+  "reason": "f/8: finest detail ×1.36 over f/5.6; finest detail ×1.30 over f/11",
+  "reference": 800,
+  "rings_cycles_per_px": [
+   [
+    0.015,
+    0.03
+   ],
+   [
+    0.03,
+    0.06
+   ],
+   [
+    0.06,
+    0.1
+   ],
+   [
+    0.1,
+    0.15
+   ],
+   [
+    0.15,
+    0.2
+   ],
+   [
+    0.2,
+    0.25
+   ]
+  ],
+  "seconds": 29.7395316,
+  "tile_px": 128,
+  "tiles": 3626,
+  "verdict": "measured",
+  "within_error": [
+   800
+  ]
+ },
+ "compared": [
+  {
+   "by_ring": [
+    0.9346020278611263,
+    0.8608488265209773,
+    0.7801911410426414,
+    0.7318375575164019,
+    0.7287962973791693,
+    0.765045155418792
+   ],
+   "by_ring_error": [
+    0.027362469553191233,
+    0.025903749030756533,
+    0.026460662397159287,
+    0.027652457672573974,
+    0.027265298415285546,
+    0.02957862753783106
+   ],
+   "f_number": 560,
+   "fine": 0.734005800557091,
+   "fine_error": 0.026893764765364585,
+   "fine_error_frames": 0.007036130764692534,
+   "fine_error_total": 0.0277989517678746,
+   "focus_shift": 43.0,
+   "focus_shift_error": 1.0727991187557058,
+   "measured": true,
+   "mid": 0.8340955759002258,
+   "mid_error": 0.025831415782286957,
+   "tiles": 108,
+   "width_ratio": 0.9393939393939394
+  },
+  {
+   "by_ring": [
+    1.0129741223608346,
+    0.9341019814293516,
+    0.8829074768420417,
+    0.8266662994910614,
+    0.6827409452057989,
+    0.4998362286817166
+   ],
+   "by_ring_error": [
+    0.024679423847053104,
+    0.02125764187057085,
+    0.024481351268962583,
+    0.028261143630123404,
+    0.02655708084838179,
+    0.022680142786052543
+   ],
+   "f_number": 1100,
+   "fine": 0.7677756004260535,
+   "fine_error": 0.027286255462664,
+   "fine_error_frames": 0.0022868385308923204,
+   "fine_error_total": 0.027381916799963706,
+   "focus_shift": -1.0,
+   "focus_shift_error": 1.7797778048126458,
+   "measured": true,
+   "mid": 0.9172791769519605,
+   "mid_error": 0.02192076746289086,
+   "tiles": 109,
+   "width_ratio": 1.4193548387096775
+  }
+ ],
+ "summary": "Subject found (42.6 % of the frame), in focus from 56175 to 62141. Detail stays sharp over about 120 focus units; a step of 17 suits it. At 1.3 s the body's diffuse top (green, 99.9th percentile) sits at 0.13 of full scale. The short frames measured 0.0314 of the long (0.0312 commanded). Highlights: the brightest subject site reads 4.6 times the 1.3 s full scale; with a stop of margin (a sparse survey sees glints off their focus) plan for 9.3. Choices: a highlight pass at 8 (code 5242890) with a short group at 1/10 (code 65546); protect highlights with one exposure at 1/8 (code 65544); or accept specks at 8 (code 5242890), about 9624 pinned subject sites a plane. Suggested: the highlight pass.",
+ "suggested_step": 17,
+ "readout": [
+  [
+   "In focus",
+   "56,175 – 62,141",
+   "survey, 110 frames"
+  ],
+  [
+   "Plan",
+   "set Start and End, Step 17 and the exposure with an exposure ladder",
+   "from this calibration"
+  ],
+  [
+   "Aperture",
+   "f/8: finest detail ×1.36 over f/5.6; finest detail ×1.30 over f/11",
+   "16 RAWs each at f/5.6 and f/11 against the survey's 33 at f/8; 109 tiles, 31 s"
+  ],
+  [
+   "Outline",
+   "43 % of the frame",
+   "from the survey"
+  ],
+  [
+   "Sharp depth",
+   "120 units",
+   "101 to 146 across the subject · 62 RAWs 26 apart"
+  ],
+  [
+   "Body",
+   "full scale at 9.7 s; median 2.9 %",
+   "28 positions"
+  ],
+  [
+   "Highlights",
+   "up to 5.2 stops over the body's top",
+   "28 positions, short frames"
+  ]
+ ],
+ "host_ops": [
+  [
+   "pixel_shift",
+   0
+  ],
+  [
+   "capture_positions",
+   2
+  ],
+  [
+   "test_pair_run",
+   0
+  ],
+  [
+   "capture_positions",
+   71
+  ],
+  [
+   "survey_run (pass 1 copied)",
+   0
+  ],
+  [
+   "pixel_shift",
+   0
+  ],
+  [
+   "aperture",
+   0
+  ],
+  [
+   "pixel_shift",
+   0
+  ],
+  [
+   "capture_positions",
+   17
+  ],
+  [
+   "arm_run f560",
+   0
+  ],
+  [
+   "aperture",
+   0
+  ],
+  [
+   "capture_positions",
+   17
+  ],
+  [
+   "arm_run f1100",
+   0
+  ],
+  [
+   "pixel_shift",
+   0
+  ],
+  [
+   "aperture",
+   0
+  ]
+ ]
+}

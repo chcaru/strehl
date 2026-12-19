@@ -1,0 +1,37 @@
+== F1797597825205
+groups 4; changed 0
+off {'pass': 4}
+on  {'pass': 4}
+== F1797597860427
+groups 4; changed 0
+off {'pass': 4}
+on  {'pass': 4}
+== F1797597895153
+plane 2 group ptp-131227-574: witness pairs misregistered by 0.291 photosite after residual compensation -> witness pairs misregistered by 0.268 photosite after residual compensation | placed 111 -> 111 | gains [1.0, 0.9916, 0.9889, 0.972] | structure [0.821, 0.82, 0.809] -> [0.819, 0.82, 0.808] | local 0.4554230868816376 -> 0.4
+plane 3 group ptp-131227-575: offsets unmeasurable (too little scene structure) -> pass | placed 001 -> 111 | gains [1.0, 1.0425, 1.0434, 1.0234] | structure [0.775, 0.772, 0.806] -> [0.813, 0.813, 0.807] | local 0.39730092883110046 -> 0.39730092883110046
+plane 4 group ptp-131227-576: pass -> offsets unmeasurable (too little scene structure) | placed 111 -> 101 | gains [1.0, 0.9863, 0.9779, 0.9929] | structure [0.809, 0.804, 0.81] -> [0.809, 0.795, 0.804] | local 0.38166967034339905 -> 0.38166967034339905
+groups 4; changed 3
+off {'pass': 2, 'misregistered': 1, 'unmeasurable': 1}
+on  {'pass': 2, 'misregistered': 1, 'unmeasurable': 1}
+== F1797597928963
+groups 4; changed 0
+off {'do not cover': 2, 'unmeasurable': 2}
+on  {'do not cover': 2, 'unmeasurable': 2}
+== F1797597961553
+plane 4 group ptp-131227-584: offsets [(0, 0), (0, -1), (1, 0)] do not cover the four CFA parities -> offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities | placed 000 -> 000 | gains [1.0, 0.9922, 0.9801, 1.0033] | structure [0.626, 0.622, 0.63] -> [0.625, 0.62, 0.631] | local None -> None
+groups 4; changed 1
+off {'do not cover': 4}
+on  {'do not cover': 4}
+== F1797597993778
+plane 2 group ptp-131227-586: offsets [(0, 0), (1, 0), (0, 0)] do not cover the four CFA parities -> offsets [(0, 0), (0, 0), (0, 0)] do not cover the four CFA parities | placed 000 -> 000 | gains [1.0, 1.0257, 1.033, 1.0063] | structure [0.432, 0.433, 0.427] -> [0.447, 0.436, 0.434] | local None -> None
+groups 4; changed 1
+off {'do not cover': 4}
+on  {'do not cover': 4}
+== F1797598027199
+groups 4; changed 0
+off {'do not cover': 4}
+on  {'do not cover': 4}
+== F1797598058769
+groups 4; changed 0
+off {'do not cover': 4}
+on  {'do not cover': 4}

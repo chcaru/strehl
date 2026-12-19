@@ -1,0 +1,2 @@
+s3-gpudevice run C:\PROGRA~1\Git\bin\bash.exe C:/strehl-scratch/impl/integration/c20/checks20.sh C:/strehl-scratch/impl/wt/integration checks-3 gpu-device
+s3-clidevice run C:\PROGRA~1\Git\bin\bash.exe C:/strehl-scratch/impl/integration/c20/checks20.sh C:/strehl-scratch/impl/wt/integration checks-3 cli-device

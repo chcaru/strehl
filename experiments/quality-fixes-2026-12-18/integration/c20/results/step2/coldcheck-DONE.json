@@ -1,0 +1,21 @@
+{
+ "part": "coldcheck",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=41,215 wow=0 cpu_load=1 time=20:57",
+  "available_gb": 34.5,
+  "at": "2026-12-18 20:57:05"
+ },
+ "after": {
+  "probe": "idle_s=41,220 wow=0 cpu_load=1 time=20:57",
+  "available_gb": 34.5,
+  "at": "2026-12-18 20:57:10"
+ },
+ "started": "2026-12-18 20:57:05",
+ "memory": {
+  "lowest_available_gb": 34.5,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

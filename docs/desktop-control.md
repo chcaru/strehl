@@ -321,11 +321,20 @@ whose body top sets the survey's long shutter; and the survey around the sweep's
 range, read by `strehl survey`. Unless the aperture was set by hand since New capture,
 the pass works at the lens's preferred aperture (f/8 on the owner's macro lens and
 converter, set before the sweep) and after the survey compares its neighbours (f/5.6
-and f/11): nine single RAWs each around the busiest position, read against the
-survey's cluster by `strehl aperture-check` and deleted. The camera is left at the
-aperture with the finest detail (the widest within 5 % or two errors of the best), and
-the survey's values are restated for it. It then puts the lens back at the busiest
-position and the camera's ISO and shutter as they were (moved with the aperture). It
+and f/11): 17 single RAWs each, a quarter of the survey's measured sharp depth apart,
+around the busiest position moved by the lens's focus offset for that aperture, read
+against the survey's cluster by `strehl aperture-check` and deleted. Within the error
+(two errors of both readings, at least 10 %) the preferred aperture stays; only an
+aperture clearly finer moves the camera (to the widest within the error of the finest),
+and the survey's values, its summary included, are restated for it (lane qf-apcompare;
+before, nine RAWs 0.6 sharp depths apart and a tie went to the widest). The engine's
+`check` gains `within_error` (the apertures within the error of the best reading),
+`kept_within_error`, and per compared aperture `fine_error_frames` (a delete-one-frame
+jackknife), `fine_error_total` (with the tiles' `fine_error`; the one the choice uses)
+and `fine_leave_one_out`. `aperture.plan` gives the arms as planned: `raws`, `seconds`
+by the host's timing, and per arm `f_number`, `raws`, `spacing`, `seconds`. It then puts
+the lens back at the busiest position and the camera's ISO and shutter as they were
+(moved with the aperture). It
 moves the lens and takes RAWs; the survey's are deleted once read. `stop_calibration`
 stops it (or a `calibrate_step`) at once; what was measured stays.
 `capture.tools.calibration.pass` reports its `stage` (`aperture`, `sweep`, `light`,
@@ -339,7 +348,14 @@ survey then runs to it and the plan's Depth line offers it as the limit, the
 starting mark held the approach inside it), the test pair's `test_top`, the survey's
 `shutters` and `survey_depth`, its `f_number` and `aperture` (`before`, `left`,
 `note` saying why none was compared, and the engine's `check`); `light_on_seconds` beside it is
-how long this desktop has seen the light on. `prove` with `count` (1 to 10) takes that
+how long this desktop has seen the light on. Lane qf-survey adds, each only once known:
+`sweep_curve_width` (`width`, the median half-height width of the kept tiles' sweep curves,
+and `tiles`), `survey_plan` (`w0` and its `source`: `lens memory`, `sweep` or `default`; the
+grid's `spacing`; the `cluster`'s `count` and `spacing`; `raws`; `seconds` by the host's
+timing; `deadline_s`, the survey capture's deadline from its Start) and `survey_progress`
+(`done`, `total`, `left_s`). The survey gives up when its plan's deadline passes, or when no
+new RAW has been taken and the lens has not moved for the larger of 60 s and five of its
+intervals between RAWs; the host is then asked to stop it, as `stop_calibration` does. `prove` with `count` (1 to 10) takes that
 many proof planes at the busiest position exactly as the plan stands, each a test run
 of the base group (and of the highlight group when the plan has them) checked by
 `strehl pixel-shift` and then deleted; a finished pass takes one by itself.
@@ -501,7 +517,8 @@ screenshot: `preflight` (`ready`, `summary`, the strip's `chips` with `label`, `
 `sentence` and `fix`, the lamp's among them, and every `blocker` with `check`, `chip`,
 `sentence`, `fix`); `footer` (`ends`, the `disk` row, `disk_refused` when the plan does
 not fit and the `remedies` row then shown); `calibration` (`stage`, `doing`, the
-`readout` rows, `calibration_cost`, `probe_line`, `stale`, `proof`); `lamp` (`running`,
+`readout` rows, `calibration_cost`, `survey_price`: the survey's size and time at the
+plan's range, said beside Calibrate before a pass, `probe_line`, `stale`, `proof`); `lamp` (`running`,
 `line`, `history`, `measure_again`); and `holds` (null without holds: the standing
 `notices`, each entry's `words`, the `standing` lines, the by-hand `asks` with `ticked`,
 `caps`, `held` during a capture, `alerts`, `reminders`, the `test` line, `error`,

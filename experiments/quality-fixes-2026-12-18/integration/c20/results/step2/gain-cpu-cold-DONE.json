@@ -1,0 +1,21 @@
+{
+ "part": "gain-cpu-cold",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=42,209 wow=0 cpu_load=37 time=21:13",
+  "available_gb": 34.4,
+  "at": "2026-12-18 21:13:39"
+ },
+ "after": {
+  "probe": "idle_s=44,634 wow=0 cpu_load=0 time=21:54",
+  "available_gb": 34.7,
+  "at": "2026-12-18 21:54:04"
+ },
+ "started": "2026-12-18 21:13:39",
+ "memory": {
+  "lowest_available_gb": 7.5,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

@@ -1,0 +1,472 @@
+{
+ "tools.calibration": {
+  "core_sample": {
+   "error": null,
+   "reading": false,
+   "sample": null
+  },
+  "exposure_rule": null,
+  "gives_up_seconds": null,
+  "light_on_seconds": 2643.6915614,
+  "pass": {
+   "aperture": {
+    "before": 800,
+    "check": null,
+    "left": null,
+    "note": null,
+    "plan": null
+   },
+   "busiest": 56644,
+   "error": "Calibration stopped",
+   "f_number": 800,
+   "light_on_seconds": 2481.6535385,
+   "looked": null,
+   "offset_measured": null,
+   "searched": false,
+   "seconds": 229.9753027,
+   "seeded": {
+    "offset": 4.109697037296428,
+    "sharp_depth": 166.95125367598666
+   },
+   "shutters": [
+    851978,
+    65561
+   ],
+   "stage": "failed",
+   "stopped_in": "survey",
+   "survey_depth": null,
+   "survey_plan": {
+    "cluster": {
+     "count": 41,
+     "spacing": 41.737813418996666
+    },
+    "deadline_s": 482.19999999999976,
+    "raws": 106,
+    "seconds": 274.79999999999984,
+    "source": "lens memory",
+    "spacing": 166.95125367598666,
+    "w0": 166.95125367598666
+   },
+   "survey_progress": {
+    "done": 0,
+    "left_s": 274.79999999999984,
+    "total": 106
+   },
+   "sweep": {
+    "busiest": 56644.27750321077,
+    "kept_by_position": [
+     [
+      52845.0,
+      0.0
+     ],
+     [
+      53031.70175438596,
+      0.0
+     ],
+     [
+      53218.40350877193,
+      0.0
+     ],
+     [
+      53405.10526315789,
+      0.0
+     ],
+     [
+      53591.80701754386,
+      0.0
+     ],
+     [
+      53778.508771929824,
+      1.0
+     ],
+     [
+      53965.21052631579,
+      0.0
+     ],
+     [
+      54151.912280701756,
+      0.0
+     ],
+     [
+      54338.61403508772,
+      2.0
+     ],
+     [
+      54525.31578947369,
+      0.0
+     ],
+     [
+      54712.01754385965,
+      0.0
+     ],
+     [
+      54898.71929824561,
+      0.0
+     ],
+     [
+      55085.42105263158,
+      0.0
+     ],
+     [
+      55272.12280701754,
+      0.0
+     ],
+     [
+      55458.82456140351,
+      0.0
+     ],
+     [
+      55645.52631578947,
+      0.0
+     ],
+     [
+      55832.228070175435,
+      1.0
+     ],
+     [
+      56018.929824561405,
+      0.0
+     ],
+     [
+      56205.63157894737,
+      7.0
+     ],
+     [
+      56392.333333333336,
+      12.0
+     ],
+     [
+      56579.0350877193,
+      27.0
+     ],
+     [
+      56765.73684210526,
+      12.0
+     ],
+     [
+      56952.43859649123,
+      13.0
+     ],
+     [
+      57139.14035087719,
+      5.0
+     ],
+     [
+      57325.84210526316,
+      6.0
+     ],
+     [
+      57512.54385964912,
+      10.0
+     ],
+     [
+      57699.245614035084,
+      9.0
+     ],
+     [
+      57885.94736842105,
+      14.0
+     ],
+     [
+      58072.649122807015,
+      14.0
+     ],
+     [
+      58259.350877192985,
+      15.0
+     ],
+     [
+      58446.05263157895,
+      9.0
+     ],
+     [
+      58632.754385964916,
+      8.0
+     ],
+     [
+      58819.45614035088,
+      14.0
+     ],
+     [
+      59006.15789473684,
+      10.0
+     ],
+     [
+      59192.85964912281,
+      4.0
+     ],
+     [
+      59379.56140350877,
+      13.0
+     ],
+     [
+      59566.26315789473,
+      10.0
+     ],
+     [
+      59752.9649122807,
+      13.0
+     ],
+     [
+      59939.666666666664,
+      10.0
+     ],
+     [
+      60126.36842105263,
+      20.0
+     ],
+     [
+      60313.070175438595,
+      14.0
+     ],
+     [
+      60499.771929824565,
+      13.0
+     ],
+     [
+      60686.47368421053,
+      17.0
+     ],
+     [
+      60873.17543859649,
+      11.0
+     ],
+     [
+      61059.87719298246,
+      11.0
+     ],
+     [
+      61246.57894736842,
+      10.0
+     ],
+     [
+      61433.28070175438,
+      8.0
+     ],
+     [
+      61619.98245614035,
+      9.0
+     ],
+     [
+      61806.68421052631,
+      8.0
+     ],
+     [
+      61993.38596491228,
+      4.0
+     ],
+     [
+      62180.087719298244,
+      3.0
+     ],
+     [
+      62366.78947368421,
+      2.0
+     ],
+     [
+      62553.491228070176,
+      0.0
+     ],
+     [
+      62740.19298245614,
+      0.0
+     ],
+     [
+      62926.89473684211,
+      0.0
+     ],
+     [
+      63113.59649122807,
+      0.0
+     ],
+     [
+      63300.29824561403,
+      0.0
+     ],
+     [
+      63487.0,
+      0.0
+     ]
+    ],
+    "kept_tiles": 369,
+    "offset": 4.109697037296428,
+    "positions": 58,
+    "range": [
+     55892.99686166883,
+     62407.11547844861
+    ],
+    "seconds": 67.9057363,
+    "window": [
+     52845.0,
+     63487.0
+    ]
+   },
+   "sweep_curve_width": {
+    "tiles": 361,
+    "width": 991.6686393797936
+   },
+   "test_top": 0.10344827586206896
+  },
+  "plan_settings": {
+   "plan": {
+    "exposure": "as-today",
+    "step": "as-today",
+    "stillness_probe": false
+   }
+  },
+  "proof": {
+   "error": null,
+   "line": null,
+   "results": [],
+   "running": false
+  },
+  "result": {
+   "error": "Calibration stopped. The survey may still be running on the camera; it is not checked or listed as a stack. Four-shot is set again"
+  },
+  "stage": "failed",
+  "stillness": {
+   "error": null,
+   "probe": null,
+   "row": null,
+   "running": false,
+   "wanted": false
+  },
+  "survey_kept": false
+ },
+ "plan_view": {
+  "calibration": {
+   "calibration_cost": null,
+   "doing": "Calibration stopped",
+   "probe_line": null,
+   "proof": null,
+   "readout": [
+    [
+     "In focus",
+     "55,893 \u2013 62,407",
+     "live sweep, 58 positions in 68 s"
+    ]
+   ],
+   "stage": "failed",
+   "stale": null,
+   "survey_price": "Survey at the plan's range: up to 255 single RAWs, about 11 min (no sharp depth remembered here: the sweep may set a wider one, and fewer RAWs)."
+  },
+  "footer": {
+   "disk": "60 GB free \u00b7 needs up to 110.0 GB \u00b7 does not fit",
+   "disk_refused": "Stack needs up to 109.98 GB including headroom; only 59.57 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack",
+   "ends": "21:13",
+   "remedies": [
+    "Compact older stacks",
+    "choose another disk"
+   ]
+  },
+  "holds": {
+   "alerts": [],
+   "asks": [],
+   "can_define": true,
+   "can_stand": true,
+   "caps": [
+    "Heating will be released at about 19:33, about plane 105 of 266: its 90 minutes count from when it goes on, its 900 s settle included; split the stack, or raise this hold's limit (max_minutes, now 90, in the holds file on the camera host)"
+   ],
+   "desktop_error": null,
+   "entries": [
+    {
+     "defined": "file",
+     "enabled": true,
+     "name": "Heating",
+     "route": "command",
+     "words": "command on a desktop (none connected) \u00b7 settle 900 s \u00b7 at most 90 min \u00b7 if it fails: do not start"
+    }
+   ],
+   "error": null,
+   "held": [
+    "Heating released"
+   ],
+   "measure_refused": null,
+   "notices": [],
+   "reminders": [],
+   "standing": [],
+   "test": null
+  },
+  "lamp": {
+   "history": "Lamp on for 44 min",
+   "line": null,
+   "measure_again": false,
+   "running": false
+  },
+  "preflight": {
+   "blockers": [
+    {
+     "check": "capacity",
+     "chip": "Disk",
+     "fix": "connection_settings",
+     "sentence": "Stack needs up to 109.98 GB including headroom; only 59.57 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack"
+    },
+    {
+     "check": "subject",
+     "chip": "Subject",
+     "fix": "name_subject",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "chips": [
+    {
+     "fix": null,
+     "label": "Rig",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Light warm",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Camera warm",
+     "mark": "ok",
+     "sentence": "Camera on 44 min: predicted drift 0.00 px/min"
+    },
+    {
+     "fix": null,
+     "label": "Exposure",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Bounds",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Step",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "connection_settings",
+     "label": "Disk",
+     "mark": "warn",
+     "sentence": "Stack needs up to 109.98 GB including headroom; only 59.57 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack"
+    },
+    {
+     "fix": null,
+     "label": "Receiver",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "name_subject",
+     "label": "Subject",
+     "mark": "warn",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "ready": false,
+   "summary": "266 planes \u00b7 2128 RAWs \u00b7 190 min \u00b7 99.8 GB"
+  },
+  "step_offer": null
+ }
+}

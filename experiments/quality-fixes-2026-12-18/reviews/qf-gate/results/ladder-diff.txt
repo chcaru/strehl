@@ -1,0 +1,24 @@
+frame 9504 x 6336; pixels that differ 98.68 %; blocks 14652, differing 14652
+block mean |dL| / L: p50 0.00089 p90 0.00171 p99 0.00342 max 0.02107
+top blocks by mean |dL| / L (x, y, mean L, mean rel, max rel, R/L change, B/L change):
+  x  5440 y  1152 L 0.0215 mean 0.0211 max 3.937 R 0.0092 B 0.0174
+  x  3904 y   576 L 0.0048 mean 0.0208 max 0.446 R 0.0005 B 0.0242
+  x  6912 y  2432 L 0.0666 mean 0.0169 max 1.005 R 0.0009 B 0.0042
+  x  6912 y  2496 L 0.0407 mean 0.0155 max 1.550 R 0.0000 B 0.0118
+  x  7104 y  2560 L 0.0429 mean 0.0134 max 1.303 R 0.0004 B 0.0394
+  x  5376 y   576 L 0.0060 mean 0.0133 max 0.366 R 0.0005 B 0.0081
+  x  3968 y   576 L 0.0054 mean 0.0126 max 0.250 R 0.0003 B 0.0110
+  x  3968 y   512 L 0.0068 mean 0.0117 max 0.199 R 0.0005 B 0.0563
+  x  5376 y  1152 L 0.0133 mean 0.0117 max 2.597 R 0.0065 B 0.0080
+  x  5184 y  4800 L 0.0393 mean 0.0099 max 0.087 R 0.0063 B 0.0021
+  x  6976 y  2496 L 0.1306 mean 0.0093 max 0.283 R 0.0000 B 187.9619
+  x  5184 y  4928 L 0.0317 mean 0.0092 max 0.131 R 0.0077 B 0.0002
+top blocks by colour change (R/L or B/L), mean L > 0.02:
+  x  4160 y   640 L 0.0353 mean 0.0020 max 0.342 R 0.0002 B 767.5818
+  x  7040 y  2560 L 0.1115 mean 0.0061 max 0.501 R 0.0000 B 494.1187
+  x  6080 y  3392 L 0.0763 mean 0.0016 max 0.140 R 0.0001 B 299.1467
+  x  2240 y  3136 L 0.0368 mean 0.0029 max 0.512 R 0.0002 B 269.1869
+  x  6976 y  2496 L 0.1306 mean 0.0093 max 0.283 R 0.0000 B 187.9619
+  x  2240 y  3200 L 0.1322 mean 0.0040 max 0.148 R 0.0003 B 57.6613
+  x  6720 y  2304 L 0.0382 mean 0.0011 max 0.256 R 0.0002 B 51.0614
+  x  2112 y  5120 L 0.0250 mean 0.0003 max 0.031 R 0.0001 B 51.0129

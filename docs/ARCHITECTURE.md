@@ -541,6 +541,17 @@ engine starts:
 Only four-shot renders read the switch (`pixel_shift_cmd::windows_first_in_force`); a single-shot render is
 unchanged.
 
+**Each member of a four-shot group is fitted with a gain term (ON by default since candidate 20, lane qf-gate).**
+`STREHL_GROUP_CHECK_GAIN` (`pixel-shift-cmd.rs`), unset, `on` or `1`: the group check, on the CPU and the device
+(bit-identical), and the windows' start fit each member's light against member 1's, so a light that flickers by a
+few per cent between the four exposures no longer reads as "offsets unmeasurable". A member whose light lies outside
+1/1.15 to 1.15 of member 1's is refused as "members differ in light ... the light changed between exposures", and a
+retake is asked for where retakes are decided (`follow`, the desktop). The measurements are journaled at a version of
+their own (`GROUP_CHECK_VERSION` with `GAIN_TERM_VERSION_BIT`), which a build without the term never reads; it
+measures again. `off` or `0` is the fit of before, bit for bit. Rule 51 (MEASURED by the integration lane under the
+root's flag, 2026-12-18): no measurable cost on either fold, first or later render
+(`experiments/quality-fixes-2026-12-18/integration.md` section 11).
+
 Caveats:
 - With fewer than eight usable tiles from member 1 (B5 and B6 have 7), a stack is restored on a stored, screened fit
   of the same lens set-up within 1 000 focus units when one exists (below); otherwise it is written unrestored.

@@ -44,10 +44,11 @@ the records that entry cites. In the contract read `experiments/quality-fixes-20
 record's folder, and take your brief from the root's message. The points below add to it or change it.
 
 - **Your tree.** A worktree at `C:\strehl-scratch\impl\wt\<lane>` on branch `impl/<lane>`, based on main
-  `71403c444`. Work only there. Begin every shell command with a `cd` into it, or use `git -C` and
-  absolute paths. Never change a file in the main checkout. Never push. The hunt's prototypes and tests
-  are on local branches `impl/qh-*` (read them with `git show <branch>:<path>`); its records, scripts
-  and small tables are on main under `experiments/quality-hunt-2026-12-18/`.
+  `f145d884d` (the commit that added this brief; it first named its parent, `71403c444`). Work only
+  there. Begin every shell command with a `cd` into it, or use `git -C` and absolute paths. Never
+  change a file in the main checkout. Never push. The hunt's prototypes and tests are on local
+  branches `impl/qh-*` (read them with `git show <branch>:<path>`); its records, scripts and small
+  tables are on main under `experiments/quality-hunt-2026-12-18/`.
 - **Show it before building it in (rule 57).** A fix for a picture defect comes with a native crop pair
   from a finished picture at the owner's settings: the defect today, and the same place with the fix.
   Crops of about 400 px or smaller, the same display transform in both, origin and size in the file
@@ -118,3 +119,105 @@ The final message to the root is at most 200 words: worktree, branch and head co
 failed and not run; what is kept on disk; anything that needs the architect's decision. No file dumps.
 A choice that changes what the owner sees, a default, a file format or another lane's code is not the
 lane's to make: put the question in the final message.
+
+## Outcome
+
+Written on 2026-12-19 by lane `qf-records` from the records named in each item; every statement is the
+record's, with its label. The brief above is left as it was, apart from the base in "Your tree". The
+quality hunt's log carries the same outcomes under its entries, and the round's new findings as Q34 to
+Q48 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11).
+
+### The lanes
+
+- **`qf-gate` (Q13): a gain term in the four-shot group check.** A change of light between a group's
+  members no longer reads as "offsets unmeasurable"; a member outside 0.870 to 1.15 of member 1's light
+  is refused as "the light changed between exposures", with a retake. On four whole captures (514 base
+  groups) 2 groups change verdict, each right by its frames; on the scarab's ladder four changed groups
+  are right and one rung (plane 57) is doubtful (MEASURED). It costs nothing measurable on either fold
+  (MEASURED, rule 51). Reviewed by `qf-review-gate`. **In candidate 20 and on by default.** Records:
+  [qf-gate.md](qf-gate.md), [reviews/qf-gate.md](reviews/qf-gate.md), [integration.md](integration.md)
+  sections 11 and 12.
+- **`qf-preload` (Q12): the read-ahead shelf cannot hang a render at the fold's end.** The shelf closes
+  at the fold's end and counts its budget exactly; the review added that only files a decode takes are
+  read ahead, so camera RAWs are not. Night 11's product at 512 MiB, the configuration that hung on
+  candidate 19, finishes with candidate 19's master (MEASURED); every arm rendered is byte-identical,
+  the four-shot CPU fold at the lean limits included (MEASURED). Reviewed by `qf-review-preload`. **In
+  candidate 20, no switch.** Records: [qf-preload.md](qf-preload.md),
+  [reviews/qf-preload.md](reviews/qf-preload.md), [integration.md](integration.md) sections 3 and 11.
+- **`qf-cutoff` (Q16): a steady restoration cutoff.** Switched on, green's cutoff over the full stack
+  and its two halves moves 2.8 % instead of 10.6 %, but the close-up is restored harder (designed noise
+  rise x6.45 against x4.15) and the green-gold scarab is written unrestored (MEASURED); no difference is
+  seen on the close-up and a faint one on the scarab (ARGUED). Off is the base byte for byte on both
+  folds (MEASURED). Reviewed by `qf-review-cutoff`: safe to merge as off; as built, not to be turned on.
+  **In candidate 20 behind `STREHL_RESTORE_STEADY_CUTOFF`, off, not offered in the desktop.** Records:
+  [qf-cutoff.md](qf-cutoff.md), [reviews/qf-cutoff.md](reviews/qf-cutoff.md).
+- **`qf-veil` (Q15): a prototype against the veil at a depth step.** A reasoned negative: four arms
+  behind `STREHL_DEPTH_STEP`; the best takes a tenth off the veil and adds blotches on the glittering
+  weevil (MEASURED). The review corrected the cause (about two thirds of the light enters through the
+  base level, the rest through levels 4 and 5), ran its own experiment, also negative, and named the
+  route: a front layer on a coherent depth surface, about 6 to 9 days. Reviewed by `qf-review-veil`.
+  **Record only**: the code is not merged and is kept as
+  [qf-veil/prototype.patch](qf-veil/prototype.patch). Records: [qf-veil.md](qf-veil.md),
+  [reviews/qf-veil.md](reviews/qf-veil.md).
+- **`qf-survey` (Q7): the close-up calibration survey finishes.** Rig day 12 part 1 confirmed it (three
+  passes, widths 120.2, 116.1 and 117.7 units); part 3 refuted the lens-memory path (the cluster split
+  at whole-unit spacings, the fall-back read 146.3 and then 167.0, and the lens memory carried each
+  reading on); the fix (a run grown by its own median gap, a sparse fall-back never remembered and
+  never coarsening the step, a cap on the default path) held in part 4: every survey read its dense
+  cluster, widths 111.0, 108.6 and 118.9 (MEASURED). Reviewed by `qf-review-survey`, with checks of
+  each later commit. **In candidate 20, no setting.** Records: [qf-survey.md](qf-survey.md),
+  [reviews/qf-survey.md](reviews/qf-survey.md), [rig-day12.md](rig-day12.md).
+- **`qf-key`: a plan to renew the camera host's pairing key.** The plan was read from the code and a
+  script written. The review fixed five defects that could leave the host down or the two sides on
+  different keys, and four smaller ones, tested against a stand-in only (VERIFIED there; the real Pi
+  UNVERIFIED). Reviewed by `qf-review-key`: ready to run after the root's three checks. **Record and
+  script only; the renewal has not been run.** Records: [qf-key.md](qf-key.md),
+  [reviews/qf-key.md](reviews/qf-key.md).
+
+Lanes added during the round:
+
+- **`qf-aperture` (ledger `quality-fixes-aperture-closeup-2026-12-18`): which aperture at the
+  close-up.** From rig day 12's aperture series: f/7.1 carries more fine detail in the frames but is
+  equal in a finished picture; f/5.6 and f/6.3 lose 10 to 18 % of the middle bands in the frames, and
+  f/5.6 keeps the loss in the finished picture (0.80 to 0.88 of f/8 with restoration off), visibly
+  softer on the glints and scale edges; f/11 is plainly softer (MEASURED; what the eye sees ARGUED).
+  Reviewed by `qf-review-aperture`. **Record only.** Records: [aperture-closeup.md](aperture-closeup.md),
+  [reviews/qf-aperture.md](reviews/qf-aperture.md).
+- **`qf-apcompare`: the calibration's aperture comparison repeats.** 17 RAWs an arm, an error from the
+  frames, the standing aperture kept within the error, words that follow the rule. On the rig (rig day
+  12 part 3) all three passes kept f/8, and the readout, the summary and the Plan row agreed (MEASURED);
+  in 337 replays the review never saw f/5.6 or f/11 chosen on real frames. Reviewed by
+  `qf-review-apcompare`. **In candidate 20, no setting.** Records: [qf-apcompare.md](qf-apcompare.md),
+  [reviews/qf-apcompare.md](reviews/qf-apcompare.md).
+- **`rig-day12`: the rig passes.** Part 1 the survey, part 2 the aperture series (330 RAWs), part 3 the
+  aperture comparison and Stop on the real host, part 4 the survey after the cluster fix. Every
+  restore read back equal; the heating was never held (MEASURED). **Record only.** Record:
+  [rig-day12.md](rig-day12.md).
+- **`integration`: candidate 20.** The reviewed lanes merged with no hunk resolved by hand; with every
+  new switch off its masters equal candidate 19's on the GPU fold and, at the lean limits, the CPU fold;
+  rule 51 timings; the package `desktop-0af176782e80c7dc` (MEASURED). No Pi payload: the host keeps
+  candidate 16's programs. Record: [integration.md](integration.md).
+
+### The root's decisions
+
+- The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
+  the fit of before, bit for bit ([integration.md](integration.md) section 12).
+- The steady restoration cutoff stays off and is not offered in the desktop.
+- The read-ahead's exact budget accounting stays, and camera RAWs are not read ahead (no loss at 3,072
+  or 2,048 MiB; candidate 19's read-ahead of camera RAWs gave nothing from a cold cache and held 1.2 GB
+  more: [integration.md](integration.md) section 11).
+- f/8 stays the standing aperture at the close-up.
+- The veil prototype is not merged; step 0 of the review's route runs as lane `qf-veil-surface`.
+- Rig day 12 part 4 is accepted as "the defect is fixed", although two widths (111.0 and 108.6) fell
+  under the run sheet's 114 line, the second also under its 110 refutation line. The root's reading:
+  the estimator repeats to about 5 % on the rig without a heating hold, the sheet's lines came from one
+  simulated survey, and the suggested step errs fine, not coarse.
+
+### Open at the time of writing
+
+- Candidate 20 (`desktop-0af176782e80c7dc`) is packaged and **not installed**. Its install steps are
+  written and not run: [integration/c20/install-candidate-20.md](integration/c20/install-candidate-20.md).
+  What it has not proven: [integration.md](integration.md) section 15.
+- The pairing key's renewal has a reviewed script that has **not been run**.
+- The re-stack and export of the published pictures (Q1) waits for the install.
+- The veil's step 0 (lane `qf-veil-surface`) is running.

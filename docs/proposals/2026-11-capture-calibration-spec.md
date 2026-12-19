@@ -177,6 +177,31 @@ lens position (section 8), else 45:
   Short: five stops under the long. If the read reports pinned samples in the short
   frames (`census.pinned_short_sites` above zero), the short frames alone are taken again
   three stops shorter, once.
+- *Amended 2026-12-18 (lane qf-survey, the quality hunt's Q7; a fault fix, no setting):*
+  rig night 11's first pass at the close-up planned 300 RAWs at the default 45 against a
+  measured 126 and gave up after 893 s. Where the lens memory has no width, `W0` is now
+  seeded from the sweep: the median half-height width `W` of its kept tiles' curves gives
+  `W0 = sqrt(W^2 - 508.6^2) / 5.719` when that exceeds 45 (through the dragonfly's real
+  sweep, 570 for 45, and night 11's survey reduced to a live view, 882 for 126), and the
+  cluster is then spaced for `W0 / 1.5` and spans 4.8 widths of `1.5 W0`. The survey is
+  fitted to 90 % of 720 s by the host's timing whatever the exposure rule's switch (the
+  grid spaced wider, the cluster kept, and said); its capture's deadline is its own time
+  times 1.5, plus 60 s and the light's warm-up; it also gives up when no new RAW has been
+  taken and the lens has not moved for the larger of 60 s and five of its intervals, and
+  the host is then asked to stop it. The survey's reader finds a cluster that grid
+  positions fall inside, and reads the width from every long position when the cluster
+  spans under four of the widths it reads, or gives no width at all (added by the lane's
+  review).
+- *Amended again 2026-12-18 (the review's follow-up, on the architect's decision):* the
+  cluster above read the width 1 to 7 % low by its short span, and repeated passes settled
+  near 113 against 126. The cluster is now planned for a width known (lens memory, or the
+  default 45) as 41 positions `w / 4` apart (10 widths); for a width seeded from the sweep
+  as 55 positions `W0 / 4.5` apart (three a width at `1.5 W0`, 12 widths of `W0`).
+  Simulated on rig night 11's survey RAWs both read within 2.5 % of every long position's
+  126 (repeated passes settle at 123), and the seeded one within 4.7 % for a seed 0.6 to 2
+  times the truth. The reader falls back to every long position when the cluster spans
+  under six of the widths it reads (or gives none); the step then carries `fallback` (why,
+  the cluster's own reading, and the long frames a width of the grid it read).
 
 ### 4.3 Stopping and failing
 

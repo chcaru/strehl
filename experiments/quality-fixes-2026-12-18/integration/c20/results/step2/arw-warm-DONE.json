@@ -1,0 +1,21 @@
+{
+ "part": "arw-warm",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=41,278 wow=0 cpu_load=3 time=20:58",
+  "available_gb": 34.6,
+  "at": "2026-12-18 20:58:08"
+ },
+ "after": {
+  "probe": "idle_s=41,342 wow=0 cpu_load=2 time=20:59",
+  "available_gb": 34.5,
+  "at": "2026-12-18 20:59:12"
+ },
+ "started": "2026-12-18 20:58:08",
+ "memory": {
+  "lowest_available_gb": 29.6,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

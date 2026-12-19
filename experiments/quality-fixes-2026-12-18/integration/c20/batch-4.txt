@@ -1,0 +1,2 @@
+# Candidate 20, the CPU-fold off identity once more on the package (lean limits, 5 GB stop, under the root's flag).
+s4-n11-off-cpu-lean preload C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GROUP_CHECK_GAIN=off STREHL_GPU_FOLD=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1

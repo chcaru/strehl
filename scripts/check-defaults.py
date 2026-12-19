@@ -221,6 +221,27 @@ REGISTRY: dict[str, Declared] = {
             "member motion: 1.43x fine-detail SNR on the A7CR scarab."
         ),
     ),
+    "STREHL_GROUP_CHECK_GAIN": Declared(
+        kind="quality",
+        default="on (each member of a four-shot group fitted with a gain term; `off` or `0` is the fit of before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "pixel-shift-cmd.rs group_check_gain_from(): unset or empty -> GROUP_CHECK_GAIN_DEFAULT (on, candidate 20); "
+            "`off` or `0` -> off; `on` or `1` -> on; "
+            "any other value is an error where the group journal is opened (a render's and `follow`'s start) "
+            "and in `strehl pixel-shift`, else off. On: each member is fitted with a gain from the fit's own "
+            "sums (pixel_shift::gain_normal) in the group check on the CPU and the device and in the windows' "
+            "start; a member whose light lies outside 1/1.15 to 1.15 of member 1's is refused, retake true, "
+            "'members differ in light'; measurements are journaled at their own version. Off byte-identical "
+            "(lane qf-gate; review qf-review-gate; candidate 20's integration)."
+        ),
+        note=(
+            "Lane qf-gate (quality fixes of 2026-12-18, Q13): a change of light of a few per cent between a "
+            "group's members no longer reads as offsets unmeasurable. On by default since candidate 20, after its "
+            "review and rule 51 timings (integration.md section 11): no measurable cost on either fold."
+        ),
+    ),
     "STREHL_CARRY_RGB": Declared(
         kind="control",
         default="on under pixel-shift assembly (STREHL_PIXEL_SHIFT=remosaic), off otherwise",
@@ -4364,6 +4385,21 @@ REGISTRY: dict[str, Declared] = {
             "Lane restore-short: NOT OFFERED. It reads unscreened stored values, which is unsafe: the review planted "
             "an unscreened 0.55 and it was taken silently (designed rise x2.07 against x1.61). Kept off."
         ),
+    ),
+    "STREHL_RESTORE_STEADY_CUTOFF": Declared(
+        kind="quality",
+        default="off (a long stack restores on its own joint fit whether or not it passes the screen, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-steady.rs decide() and optical-restore.rs steady_cutoffs(): `on`, a joint fit that "
+            "measures and passes the screen is used and stored as before; otherwise a screened stored fit of the "
+            "gear within 1 000 focus units, else green's own fit when it stands on its own (not at its ceiling, a "
+            "zero inside the fit window, no signal past it), else not restored; never another focus band's or an "
+            "unscreened fit; a short stack never takes the long path's stand-in. Adds a 'steady cutoff' log line "
+            "and tokens to event=optical-restore. Off byte-identical (lane qf-cutoff)."
+        ),
+        note="Lane qf-cutoff (quality fixes of 2026-12-18, Q16): one capture restores alike in every render; off.",
     ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",

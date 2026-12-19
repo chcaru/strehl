@@ -1,0 +1,52 @@
+ui-price.json: survey_price = "Survey at the plan's range: up to 228 single RAWs, about 9 min (no sharp depth remembered here: the sweep may set a wider one, and fewer RAWs)."; shutdown exit 0
+ui-price126.json: survey_price = "Survey at the plan's range: about 107 single RAWs, about 5 min (sharp depth 126 units, remembered here)."; shutdown exit 0
+ui-pass.json (stand-in, FAKE_RAW_S 1, FAKE_CURVE 530): calibrate call exit 0; shutdown exit 0
+  sweep   idle      | Sweeping the lens: 7 of 33 positions, 2 s | progress None
+  survey  capturing | Survey: 0 of 110 RAWs, about 5 min left | progress {'done': 0, 'left_s': 292.1999999999998, 'total': 110}
+  survey  capturing | Survey: 1 of 110 RAWs, about 5 min left | progress {'done': 1, 'left_s': 289.5436363636362, 'total': 110}
+  survey  capturing | Survey: 4 of 110 RAWs, about 2 min left | progress {'done': 3, 'left_s': 108.7311958, 'total': 110}
+  survey  capturing | Survey: 6 of 110 RAWs, about 2 min left | progress {'done': 6, 'left_s': 108.82615951999999, 'total': 110}
+  survey  capturing | Survey: 9 of 110 RAWs, about 2 min left | progress {'done': 8, 'left_s': 105.5172077142857, 'total': 110}
+  survey  capturing | Survey: 11 of 110 RAWs, about 2 min left | progress {'done': 11, 'left_s': 100.86125048999999, 'total': 110}
+  survey  capturing | Survey: 14 of 110 RAWs, about 2 min left | progress {'done': 14, 'left_s': 96.50129132307691, 'total': 110}
+  survey  capturing | Survey: 17 of 110 RAWs, about 2 min left | progress {'done': 16, 'left_s': 94.6232012, 'total': 110}
+  survey  capturing | Survey: 19 of 110 RAWs, about 2 min left | progress {'done': 19, 'left_s': 90.97586730555555, 'total': 110}
+  survey  capturing | Survey: 22 of 110 RAWs, about 88 s left | progress {'done': 21, 'left_s': 89.358539615, 'total': 110}
+  survey  capturing | Survey: 24 of 110 RAWs, about 86 s left | progress {'done': 24, 'left_s': 86.22932199130435, 'total': 110}
+  survey  capturing | Survey: 27 of 110 RAWs, about 83 s left | progress {'done': 26, 'left_s': 84.54686351999999, 'total': 110}
+  survey  capturing | Survey: 29 of 110 RAWs, about 81 s left | progress {'done': 29, 'left_s': 81.32318595, 'total': 110}
+  survey  capturing | Survey: 32 of 110 RAWs, about 78 s left | progress {'done': 31, 'left_s': 79.34435731333333, 'total': 110}
+  survey  capturing | Survey: 34 of 110 RAWs, about 76 s left | progress {'done': 34, 'left_s': 76.29217992727271, 'total': 110}
+  survey  capturing | Survey: 37 of 110 RAWs, about 73 s left | progress {'done': 36, 'left_s': 74.30007021142858, 'total': 110}
+  survey  capturing | Survey: 39 of 110 RAWs, about 71 s left | progress {'done': 39, 'left_s': 71.12346862631578, 'total': 110}
+  survey  capturing | Survey: 42 of 110 RAWs, about 68 s left | progress {'done': 41, 'left_s': 68.9328962925, 'total': 110}
+  survey  capturing | Survey: 44 of 110 RAWs, about 66 s left | progress {'done': 44, 'left_s': 66.2448082744186, 'total': 110}
+  survey  capturing | Survey: 46 of 110 RAWs, about 64 s left | progress {'done': 46, 'left_s': 64.06834176, 'total': 110}
+  survey  capturing | Survey: 49 of 110 RAWs, about 61 s left | progress {'done': 49, 'left_s': 61.07665298124999, 'total': 110}
+  survey  capturing | Survey: 51 of 110 RAWs, about 59 s left | progress {'done': 51, 'left_s': 59.236410522, 'total': 110}
+  survey  capturing | Survey: 54 of 110 RAWs, about 56 s left | progress {'done': 53, 'left_s': 57.065733605769225, 'total': 110}
+  survey  capturing | Survey: 56 of 110 RAWs, about 54 s left | progress {'done': 56, 'left_s': 54.00970419272727, 'total': 110}
+  survey  capturing | Survey: 59 of 110 RAWs, about 51 s left | progress {'done': 58, 'left_s': 52.13599049122808, 'total': 110}
+  survey  capturing | Survey: 61 of 110 RAWs, about 49 s left | progress {'done': 61, 'left_s': 49.10182093833333, 'total': 110}
+  survey  capturing | Survey: 63 of 110 RAWs, about 47 s left | progress {'done': 63, 'left_s': 47.04504616451612, 'total': 110}
+  survey  capturing | Survey: 66 of 110 RAWs, about 44 s left | progress {'done': 66, 'left_s': 44.003698369230776, 'total': 110}
+  survey  capturing | Survey: 68 of 110 RAWs, about 42 s left | progress {'done': 68, 'left_s': 42.09002179701493, 'total': 110}
+  survey  capturing | Survey: 71 of 110 RAWs, about 39 s left | progress {'done': 71, 'left_s': 39.04862319428572, 'total': 110}
+  survey  capturing | Survey: 73 of 110 RAWs, about 37 s left | progress {'done': 73, 'left_s': 36.99229618888889, 'total': 110}
+  survey  capturing | Survey: 76 of 110 RAWs, about 34 s left | progress {'done': 75, 'left_s': 35.05891077027027, 'total': 110}
+  survey  capturing | Survey: 78 of 110 RAWs, about 32 s left | progress {'done': 78, 'left_s': 32.02917568831169, 'total': 110}
+  survey  capturing | Survey: 81 of 110 RAWs, about 29 s left | progress {'done': 80, 'left_s': 29.98731246835443, 'total': 110}
+  survey  capturing | Survey: 83 of 110 RAWs, about 27 s left | progress {'done': 83, 'left_s': 27.057016887804878, 'total': 110}
+  survey  capturing | Survey: 85 of 110 RAWs, about 25 s left | progress {'done': 85, 'left_s': 25.011520892857142, 'total': 110}
+  survey  capturing | Survey: 88 of 110 RAWs, about 22 s left | progress {'done': 88, 'left_s': 22.014364685057473, 'total': 110}
+  survey  capturing | Survey: 90 of 110 RAWs, about 20 s left | progress {'done': 90, 'left_s': 20.04576768539326, 'total': 110}
+  survey  capturing | Survey: 93 of 110 RAWs, about 17 s left | progress {'done': 92, 'left_s': 18.012802430769234, 'total': 110}
+  survey  capturing | Survey: 95 of 110 RAWs, about 15 s left | progress {'done': 95, 'left_s': 15.00330820212766, 'total': 110}
+  survey  capturing | Survey: 98 of 110 RAWs, about 12 s left | progress {'done': 97, 'left_s': 13.02179864375, 'total': 110}
+  survey  capturing | Survey: 100 of 110 RAWs, about 10 s left | progress {'done': 100, 'left_s': 10.01164908080808, 'total': 110}
+  survey  capturing | Survey: 102 of 110 RAWs, about 8 s left | progress {'done': 102, 'left_s': 7.998196356435643, 'total': 110}
+  survey  capturing | Survey: 105 of 110 RAWs, about 5 s left | progress {'done': 105, 'left_s': 5.009017298076923, 'total': 110}
+  survey  capturing | Survey: 107 of 110 RAWs, about 3 s left | progress {'done': 107, 'left_s': 3.002508291509434, 'total': 110}
+  survey  restoring | The survey: no timed single shots in this survey. Four-shot is set again | progress {'done': 109, 'left_s': 0.9996031166666667, 'total': 110}
+  survey_plan {"cluster": {"count": 55, "spacing": 19.87270552937386}, "deadline_s": 498.2999999999997, "raws": 110, "seconds": 292.1999999999998, "source": "sweep", "spacing": 149.04529147030394, "w0": 149.04529147030394}; sweep_curve_width {"tiles": 218, "width": 992.5939297953155}
+  host ops: [('pixel_shift', 0), ('capture_positions', 2), ('test_pair_run', None), ('capture_positions', 110), ('survey_run', 110), ('pixel_shift', 0)]

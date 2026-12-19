@@ -1,0 +1,104 @@
+== off
+   four-shot groups: 135 groups: 132 assembled from four shots (132 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 1 folded as one shot; refused: 2 witness tiles disagree locally, 1 offsets do not cover the four CFA parities; 124 of 135 the witness could not place placed from their o
+   highlights      : 135 planes fused (1 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 5.786-6.653; 69714370 sites replaced or blended (49991731 with a pinned sample in their footprint, 0 of those not fully replaced; 6 near the companion's own pin); hand-over
+   demoted lines: 3
+     pixel shift     : frame 5 demoted to member 1: offsets [(0, -2), (1, -2), (1, -1)] do not cover the four CFA parities
+     pixel shift     : frame 55 demoted to member 1: witness tiles disagree locally by 1.82 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+     pixel shift     : frame 57 demoted to member 1: witness tiles disagree locally by 1.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+== on
+   four-shot groups: 135 groups: 133 assembled from four shots (133 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 witness tiles disagree locally; 127 of 135 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows
+   highlights      : 135 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 5.786-6.648; 69737952 sites replaced or blended (50008992 with a pinned sample in their footprint, 0 of those not fully replaced; 6 near the companion's own pin); hand-over
+   demoted lines: 2
+     pixel shift     : frame 55 demoted to member 1: witness tiles disagree locally by 1.82 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+     pixel shift     : frame 57 demoted to member 1: witness tiles disagree locally by 1.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlight report planes 135 135 records 152 152
+plane 1: - | patched_sites 501488->501487
+plane 5: companion_rebuilt True->False, companion_weight 0.9993321299552917->None | ratio 6.653081929294928->6.647602711139004, shift_px [-0.025451752008088052, -0.11428985477907627]->[-0.026099735007273205, -0.09474455590782072], patched_sites 508241->508239
+plane 6: base_member1_only True->False, companion_rebuilt True->False, companion_weight 0.9993321299552917->None | ratio 6.280358303779225->6.283770925256626, shift_px [-0.025451752008088052, -0.11428985477907627]->[-0.026099735007273205, -0.09474455590782072], patched_sites 510102->533651
+plane 8: - | patched_sites 530627->530606
+plane 9: - | ratio 6.306065785194167->6.306382798132676, shift_px [-0.032827182422413455, 0.10720416363748997]->[-0.03280532883203391, 0.1073911175129824]
+plane 10: - | ratio 6.125838901611997->6.126187220392558, shift_px [-0.032827182422413455, 0.10720416363748997]->[-0.03280532883203391, 0.1073911175129824]
+plane 11: - | patched_sites 516277->516274
+plane 16: - | patched_sites 520299->520301
+plane 19: companion_rebuilt True->False, companion_weight 0.9994423389434814->None | ratio 6.056839774918918->6.0492810685462794, shift_px [0.05200860543343267, 0.0480922293544461]->[0.058326011520421, 0.00010017373039861892]
+plane 20: companion_rebuilt True->False, companion_weight 0.9994423389434814->None | ratio 6.637165291326103->6.628369563091695, shift_px [0.05200860543343267, 0.0480922293544461]->[0.058326011520421, 0.00010017373039861892], patched_sites 518186->518178
+plane 21: - | patched_sites 525886->525885
+plane 22: - | patched_sites 525762->525756
+plane 24: - | patched_sites 524119->524124
+plane 26: - | patched_sites 525980->525981
+plane 30: - | patched_sites 520396->520401
+plane 31: - | patched_sites 516537->516539
+plane 32: - | patched_sites 518909->518906
+plane 33: companion_rebuilt True->False, companion_weight 0.9985186457633972->None | ratio 6.358795397099914->6.349648855965483, shift_px [0.01026988146879948, 0.09152954322721973]->[0.010273658893216816, 0.09915019727589022], patched_sites 508828->508825
+plane 34: companion_rebuilt True->False, companion_weight 0.9985186457633972->None | ratio 6.535081199438621->6.526264581582665, shift_px [0.01026988146879948, 0.09152954322721973]->[0.010273658893216816, 0.09915019727589022]
+plane 35: - | patched_sites 514522->514523
+plane 36: - | patched_sites 517305->517310
+plane 37: - | patched_sites 528814->528813
+plane 41: - | patched_sites 533954->533961
+plane 43: - | patched_sites 529644->529643
+plane 44: - | patched_sites 533359->533364
+plane 45: - | patched_sites 535422->535420
+plane 48: - | patched_sites 545012->545014
+plane 49: - | patched_sites 545910->545916
+plane 50: - | patched_sites 544869->544865
+plane 52: - | patched_sites 549946->549948
+plane 53: - | patched_sites 544355->544352
+plane 54: - | patched_sites 537779->537788
+plane 55: - | patched_sites 535356->535358
+plane 56: - | ratio 6.412164560471085->6.412102471198576, patched_sites 539968->539958
+plane 57: companion_rebuilt True->False, companion_weight 0.9841427803039551->None | ratio 6.278129541651201->6.2774032249020975, shift_px [0.007161974763366401, -0.046892779078985876]->[0.008053706835170581, -0.0716851924263516], patched_sites 515306->515318
+plane 58: companion_rebuilt True->False, companion_weight 0.9841427803039551->None | ratio 6.202366869084625->6.201567869667564, shift_px [0.007161974763366401, -0.046892779078985876]->[0.008053706835170581, -0.0716851924263516], patched_sites 507459->507574
+plane 59: - | patched_sites 538317->538306
+plane 60: - | patched_sites 522146->522161
+plane 61: - | patched_sites 520852->520854
+plane 62: - | patched_sites 529143->529144
+plane 63: - | patched_sites 524234->524220
+plane 66: - | patched_sites 527821->527822
+plane 67: - | patched_sites 524558->524557
+plane 69: - | patched_sites 516692->516704
+plane 71: - | patched_sites 518697->518693
+plane 72: - | patched_sites 522679->522678
+plane 75: - | patched_sites 504245->504235
+plane 76: - | patched_sites 500797->500800
+plane 77: - | patched_sites 496078->496074
+plane 79: - | patched_sites 491201->491200
+plane 81: - | patched_sites 479631->479629
+plane 82: - | patched_sites 474699->474697
+plane 84: - | patched_sites 470827->470828
+plane 85: - | patched_sites 467684->467685
+plane 86: - | patched_sites 464620->464627
+plane 88: - | patched_sites 462129->462139
+plane 89: - | patched_sites 461943->461942
+plane 90: - | patched_sites 461781->461779
+plane 93: - | patched_sites 475531->475537
+plane 95: - | patched_sites 480706->480697
+plane 96: - | patched_sites 497767->497766
+plane 97: - | patched_sites 503366->503330
+plane 99: - | patched_sites 522873->522860
+plane 101: - | patched_sites 538097->538094
+plane 103: - | patched_sites 544375->544371
+plane 104: - | patched_sites 543632->543633
+plane 105: - | patched_sites 558748->558749
+plane 106: - | patched_sites 563241->563244
+plane 107: - | patched_sites 568542->568533
+plane 108: - | ratio 6.271473502783153->6.2995954413415225
+plane 109: - | patched_sites 567180->567184
+plane 111: - | patched_sites 562951->562952
+plane 113: - | patched_sites 561499->561496
+plane 115: - | patched_sites 539494->539503
+plane 116: - | patched_sites 523566->523564
+plane 117: - | patched_sites 518930->518933
+plane 118: - | patched_sites 505483->505476
+plane 119: - | patched_sites 505242->505224
+plane 120: - | patched_sites 501594->501608
+plane 121: - | ratio 6.015688506161978->5.951240809169239, shift_px [0.052305177873025986, 0.08185889151350163]->[0.052363773205058396, 0.08315718447649992], patched_sites 498650->498651
+plane 122: - | ratio 6.2910509240014125->6.29104121788413, shift_px [0.052305177873025986, 0.08185889151350163]->[0.052363773205058396, 0.08315718447649992], patched_sites 492168->492162
+plane 123: - | patched_sites 490911->490914
+plane 127: - | patched_sites 492840->492823
+plane 128: - | patched_sites 496562->496564
+plane 129: - | patched_sites 498713->498706
+plane 130: - | patched_sites 502952->502956
+plane 131: - | patched_sites 500239->500237
+plane 133: - | patched_sites 509180->509186
+highlight planes differing: 88
+base plane 6: one shot/1 offsets [(0, -2), (1, -2), (1, -1)] do not cover the four CF -> assembled/4 

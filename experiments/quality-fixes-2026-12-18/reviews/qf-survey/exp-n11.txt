@@ -1,0 +1,96 @@
+longs 208 dense 28 grid-only longs 183
+
+# E0 the reader as built (cluster, then the fall-back) and without the fall-back
+lane reader     : width 125.8 (p10 103.6, p90 165.2) step 17 5183 tiles, 208 positions at 45, span 65.11 widths every long (fallback)
+no fall-back    : width 88.6 (p10 66.9, p90 120.1) step 12 79 tiles, 28 positions at 9, span 2.48 widths LOW
+every long      : width 125.8 (p10 103.6, p90 165.2) step 17 5183 tiles, 208 positions at 45, span 65.11 widths
+grid only (45)  : width 126.3 (p10 104.2, p90 165.2) step 18 5200 tiles, 183 positions at 45, span 64.83 widths
+
+# E1 frames dropped at random from the survey (the lane reader; 60 trials each)
+drop 10 %: width median 129.3 min 126.8 max 132.0; step 18..18 (median 18.0); None 0, low 0 of 60
+drop 25 %: width median 135.8 min 132.0 max 142.5; step 18..20 (median 19); None 1, low 0 of 60
+drop 50 %: width median 158.3 min 142.5 max 178.0; step 20..25 (median 22); None 5, low 0 of 60
+every 2nd long kept: width 144.9 (p10 111.6, p90 195.6) step 20 5109 tiles, 104 positions at 90, span 56.21 widths | other half: width 142.9 (p10 111.1, p90 195.0) step 20 5084 tiles, 104 positions at 90, span 57.01 widths
+every 3rd long kept: width 162.9 (p10 141.7, p90 263.5) step 23 4950 tiles, 70 positions at 135, span 50.28 widths
+
+# E2 the grid alone, thinned (the fall-back on a coarse grid: no cluster frames)
+grid every 1 (45 units, 2.80 frames a width): width median 126.3 min 126.3 max 126.3; step 18..18 (median 18); None 0, low 0 of 1 | 126
+grid every 2 (90 units, 1.40 frames a width): width median 146.9 min 146.7 max 147.0; step 20..20 (median 20.0); None 0, low 0 of 2 | 147 147
+grid every 3 (135 units, 0.93 frames a width): width median 165.2 min 165.2 max 165.9; step 23..23 (median 23); None 0, low 0 of 3 | 165 165 166
+grid every 4 (180 units, 0.70 frames a width): width median 201.0 min 200.5 max 201.5; step 28..28 (median 28.0); None 0, low 0 of 4 | 200 201 202 201
+grid every 5 (225 units, 0.56 frames a width): width median 241.5 min 240.8 max 242.0; step 34..34 (median 34); None 0, low 0 of 5 | 242 242 242 241 241
+grid every 6 (270 units, 0.47 frames a width): width median 284.7 min 284.2 max 286.0; step 40..40 (median 40.0); None 0, low 0 of 6 | 284 284 285 284 286 285
+
+# E3 a "cluster" = every long inside a window centred on the busiest 60,990 (the core at 9, the grid at 45)
+span    90: cluster alone width None (0 tiles, 13 positions)
+            reader -> cluster: None step None
+span   120: cluster alone width None (0 tiles, 15 positions)
+            reader -> cluster: None step None
+span   160: cluster alone width None (12 tiles, 21 positions)
+            reader -> cluster: None step None
+span   216: cluster alone width 86.4 (p10 65.0, p90 108.2) step 12 68 tiles, 29 positions at 9, span 2.50 widths LOW
+            reader -> every long (fallback): 125.8 step 17
+span   300: cluster alone width 89.0 (p10 66.9, p90 124.5) step 12 86 tiles, 31 positions at 9, span 2.53 widths LOW
+            reader -> every long (fallback): 125.8 step 17
+span   400: cluster alone width 103.2 (p10 79.8, p90 125.0) step 14 183 tiles, 33 positions at 9, span 3.05 widths LOW
+            reader -> every long (fallback): 125.8 step 17
+span   500: cluster alone width 111.3 (p10 87.0, p90 130.6) step 15 387 tiles, 37 positions at 9, span 4.45 widths
+            reader -> cluster: 111.3 step 15
+span   600: cluster alone width 115.3 (p10 87.8, p90 140.7) step 16 484 tiles, 39 positions at 9, span 5.07 widths
+            reader -> cluster: 115.3 step 16
+span   750: cluster alone width 116.6 (p10 89.6, p90 141.2) step 16 613 tiles, 41 positions at 9, span 5.79 widths
+            reader -> cluster: 116.6 step 16
+span   907: cluster alone width 118.9 (p10 91.6, p90 145.4) step 16 852 tiles, 45 positions at 9, span 7.19 widths
+            reader -> cluster: 118.9 step 16
+span  1200: cluster alone width 121.2 (p10 95.6, p90 145.6) step 17 1190 tiles, 51 positions at 9, span 9.28 widths
+            reader -> cluster: 121.2 step 17
+span  1800: cluster alone width 123.3 (p10 98.4, p90 149.0) step 17 1845 tiles, 65 positions at 45, span 14.23 widths
+            reader -> cluster: 123.3 step 17
+
+# E3b the 9-unit core only, shortened (a cluster too short to bracket a peak)
+ 6 core shots (40 units): cluster width None (0 tiles, 6 positions)
+     lane reader -> cluster None; with fall-back on None -> 125.8
+ 9 core shots (63 units): cluster width None (0 tiles, 9 positions)
+     lane reader -> cluster None; with fall-back on None -> 125.8
+12 core shots (90 units): cluster width None (0 tiles, 12 positions)
+     lane reader -> cluster None; with fall-back on None -> 125.8
+16 core shots (126 units): cluster width None (2 tiles, 16 positions)
+     lane reader -> cluster None; with fall-back on None -> 125.8
+20 core shots (153 units): cluster width None (14 tiles, 20 positions)
+     lane reader -> cluster None; with fall-back on None -> 125.8
+25 core shots (198 units): cluster width 84.5 (p10 66.8, p90 104.3) step 12 57 tiles, 25 positions at 9, span 2.34 widths LOW
+     lane reader -> every long (fallback) 125.8; with fall-back on None -> 125.8
+
+# E4 the cluster placed elsewhere: grid-only windows of 600 (4.8 x 126) and 907 units (the banded cluster)
+span 600 at 54500: width None (0 tiles, 13 positions)
+span 600 at 55000: width None (0 tiles, 14 positions)
+span 600 at 55500: width None (0 tiles, 14 positions)
+span 600 at 56000: width None (5 tiles, 14 positions)
+span 600 at 56500: width 116.7 (p10 103.0, p90 141.0) step 16 496 tiles, 13 positions at 45, span 4.63 widths
+span 600 at 57000: width 121.5 (p10 101.4, p90 153.6) step 17 297 tiles, 13 positions at 45, span 4.45 widths
+span 600 at 57500: width 131.8 (p10 106.9, p90 180.6) step 18 173 tiles, 13 positions at 45, span 4.10 widths
+span 600 at 58000: width 124.1 (p10 107.1, p90 153.7) step 17 382 tiles, 13 positions at 45, span 4.35 widths
+span 600 at 58500: width 125.3 (p10 107.0, p90 160.2) step 17 269 tiles, 13 positions at 45, span 4.31 widths
+span 600 at 59000: width 124.8 (p10 99.2, p90 159.7) step 17 303 tiles, 13 positions at 45, span 4.33 widths
+span 600 at 59500: width 123.7 (p10 104.2, p90 154.2) step 17 419 tiles, 14 positions at 45, span 4.73 widths
+span 600 at 60000: width 125.6 (p10 105.7, p90 150.6) step 17 469 tiles, 14 positions at 45, span 4.66 widths
+span 600 at 60500: width 122.1 (p10 98.8, p90 144.2) step 17 654 tiles, 14 positions at 45, span 4.79 widths
+span 600 at 61000: width 121.4 (p10 96.1, p90 147.4) step 17 432 tiles, 13 positions at 45, span 4.45 widths
+span 600 at 61500: width 126.1 (p10 106.7, p90 147.0) step 18 307 tiles, 13 positions at 45, span 4.28 widths
+span 600 at 62000: width 116.4 (p10 91.2, p90 147.4) step 16 47 tiles, 10 positions at 45, span 3.48 widths LOW
+span 907 at 54500: width None (0 tiles, 20 positions)
+span 907 at 55000: width None (0 tiles, 20 positions)
+span 907 at 55500: width None (0 tiles, 20 positions)
+span 907 at 56000: width 122.3 (p10 104.7, p90 142.8) step 17 48 tiles, 20 positions at 45, span 6.99 widths
+span 907 at 56500: width 118.8 (p10 103.4, p90 150.1) step 16 610 tiles, 20 positions at 45, span 7.20 widths
+span 907 at 57000: width 121.2 (p10 102.2, p90 156.6) step 17 580 tiles, 20 positions at 45, span 7.05 widths
+span 907 at 57500: width 128.6 (p10 105.0, p90 181.4) step 18 361 tiles, 21 positions at 45, span 7.00 widths
+span 907 at 58000: width 126.4 (p10 107.3, p90 165.8) step 18 656 tiles, 21 positions at 45, span 7.12 widths
+span 907 at 58500: width 126.8 (p10 106.7, p90 164.4) step 18 517 tiles, 20 positions at 45, span 6.74 widths
+span 907 at 59000: width 126.8 (p10 101.4, p90 164.8) step 18 544 tiles, 20 positions at 45, span 6.74 widths
+span 907 at 59500: width 125.3 (p10 104.4, p90 155.8) step 17 649 tiles, 20 positions at 45, span 6.82 widths
+span 907 at 60000: width 125.2 (p10 105.6, p90 151.7) step 17 733 tiles, 20 positions at 45, span 6.83 widths
+span 907 at 60500: width 122.9 (p10 99.6, p90 146.4) step 17 989 tiles, 20 positions at 45, span 6.96 widths
+span 907 at 61000: width 122.6 (p10 98.4, p90 148.7) step 17 829 tiles, 20 positions at 45, span 6.97 widths
+span 907 at 61500: width 126.4 (p10 106.6, p90 151.3) step 18 590 tiles, 20 positions at 45, span 6.76 widths
+span 907 at 62000: width 127.3 (p10 103.4, p90 149.8) step 18 188 tiles, 14 positions at 45, span 4.60 widths

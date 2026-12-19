@@ -87,7 +87,7 @@ fn fingerprint() -> &'static str {
         vars.sort();
         let mut text = format!(
             "highlight plan journal {VERSION}\ngroup check {}\nbuild {}\n",
-            crate::pixel_shift_cmd::GROUP_CHECK_VERSION,
+            crate::pixel_shift_cmd::group_check_version(),
             env!("STREHL_BUILD_ID")
         );
         for (k, v) in vars {

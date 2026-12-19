@@ -1,0 +1,7 @@
+groups 16; verdict changed 2
+  plane 9: offsets unmeasurable (too little scene structure) -> pass | structure [0.7845154818122869, 0.056103868868069284, 0.146640292778488] -> [1.0, 1.0, 1.0] | gains [1.0, 0.9598, 0.9169, 0.9214]
+  plane 10: offsets unmeasurable (too little scene structure) -> pass | structure [0.0, 0.0, 0.5983142621451666] -> [1.0, 1.0, 1.0] | gains [1.0, 0.8966, 0.8788, 0.9462]
+off {'do not cover': 3, 'pass': 11, 'unmeasurable': 2}
+on  {'do not cover': 3, 'pass': 13}
+moves {'unmeasurable -> pass': 2}
+structure on - off, groups passing in both: n 33 min 0.0000 median 0.0000 max 0.0000; under 0.9 off 0 on 0

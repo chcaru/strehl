@@ -170,7 +170,10 @@ as an ordinary stack of every RAW.
 
 Since 2026-12-12 each group's members are placed by measuring the group's own
 windows first, and the gate judges those positions; a group the windows cannot
-place keeps the green witness's measurement. Since 2026-12-11 a stack with too
+place keeps the green witness's measurement. Since candidate 20 each member's light is
+fitted too, so a lamp that flickers by a few per cent no longer costs a group its
+four shots; a member more than 15 % off member 1's light is refused as a change
+of light and retaken (`STREHL_GROUP_CHECK_GAIN=off` for before). Since 2026-12-11 a stack with too
 few in-focus tiles to measure its own lens cutoff (one to seven) is restored on a
 stored, screened fit of the same lens set-up when one exists; the render log names
 the fit. The desktop removes inherited `STREHL_*` variables from its renders, so a

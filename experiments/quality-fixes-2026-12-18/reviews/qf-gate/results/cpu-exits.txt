@@ -1,0 +1,5 @@
+weave-real on exit 0
+weave-real off exit 0
+weave-plant on exit 0
+moves off exit 0
+moves on exit 0

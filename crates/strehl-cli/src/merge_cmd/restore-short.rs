@@ -73,6 +73,9 @@ pub(super) struct Skipped {
     detail: String,
     plain: String,
     short: bool,
+    /// Lane qf-cutoff: `key=value` tokens added to the desktop's
+    /// `state=off` line (`STREHL_RESTORE_STEADY_CUTOFF`); none otherwise.
+    fields: Option<String>,
 }
 
 impl std::fmt::Display for Skipped {
@@ -88,6 +91,7 @@ pub(super) fn skipped(detail: String, plain: String) -> anyhow::Error {
         detail,
         plain,
         short: false,
+        fields: None,
     })
 }
 
@@ -97,7 +101,25 @@ pub(super) fn skipped_short(detail: String, used: usize) -> anyhow::Error {
         detail,
         plain: short_no_stored(used, used, 0, 0),
         short: true,
+        fields: None,
     })
+}
+
+/// Lane qf-cutoff: `e` with `fields` for the desktop's `state=off` line, when
+/// it is a [`Skipped`]; any other error unchanged.
+pub(super) fn with_fields(e: anyhow::Error, fields: String) -> anyhow::Error {
+    match e.downcast::<Skipped>() {
+        Ok(mut s) => {
+            s.fields = Some(fields);
+            anyhow::Error::new(s)
+        }
+        Err(e) => e,
+    }
+}
+
+/// The tokens [`with_fields`] added to `e`, if any.
+pub(super) fn fields_of(e: &anyhow::Error) -> Option<&str> {
+    e.downcast_ref::<Skipped>()?.fields.as_deref()
 }
 
 /// A short stack's words with the render's tile counts, which the cutoff
@@ -332,6 +354,24 @@ mod tests {
         );
         // Other errors are not recounted.
         assert_eq!(plain_of(&recount(e, 5, 28, 0, 23)), "plain");
+    }
+
+    /// Lane qf-cutoff: tokens for the `state=off` line ride on a skipped
+    /// error, survive the recount and change neither its text nor its
+    /// words; any other error takes none.
+    #[test]
+    fn a_skipped_error_carries_added_fields_only_when_given() {
+        let e = skipped("detail".into(), "plain".into());
+        assert_eq!(fields_of(&e), None);
+        let e = with_fields(e, "steady=on cutoff_from=none".into());
+        assert_eq!(fields_of(&e), Some("steady=on cutoff_from=none"));
+        let e = recount(e, 5, 28, 0, 23);
+        assert_eq!(fields_of(&e), Some("steady=on cutoff_from=none"));
+        assert_eq!(format!("{e:#}"), "detail");
+        assert_eq!(plain_of(&e), "plain");
+        let other = with_fields(anyhow::anyhow!("engine"), "x=1".into());
+        assert_eq!(fields_of(&other), None);
+        assert_eq!(format!("{other:#}"), "engine");
     }
 
     /// Every branch that can skip a defaulted restoration, with the engine's

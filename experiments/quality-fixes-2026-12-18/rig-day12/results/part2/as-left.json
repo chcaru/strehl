@@ -1,0 +1,105 @@
+{
+ "local": "2026-12-18 13:34:20",
+ "host": {
+  "phase": "disconnected",
+  "connected": false,
+  "busy": false,
+  "position": null,
+  "shots": 1,
+  "iso": null,
+  "shutter": null,
+  "f": null,
+  "ec": true,
+  "start": 23850,
+  "end": 25206,
+  "step": 8,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "usb": null,
+  "preview_generation": 73112,
+  "preview_age_s": null,
+  "sequence_id": 125,
+  "message": "Camera shut down \u00b7 supply off",
+  "camera_on": false,
+  "camera_w": 0.0,
+  "on_for_s": null,
+  "on_for_known": null,
+  "light_on": false,
+  "light_w": 0.0,
+  "manage": true
+ },
+ "plan_diff": {},
+ "lens_restored_now": {
+  "from": 55306,
+  "to": 59523
+ },
+ "heating_entry": {
+  "enabled": true,
+  "on": "desktop",
+  "route": "command",
+  "on_fail": "stop",
+  "desktop_connected": false
+ },
+ "holds": {
+  "active": [],
+  "alerts": [],
+  "reminders": [],
+  "desktop_requests": 0
+ },
+ "plugs": {
+  "camera": {
+   "output": false,
+   "watts": 0.0
+  },
+  "light": {
+   "output": false,
+   "watts": 0.0
+  }
+ },
+ "thermostat": {
+  "mode": 1,
+  "target_c": 21,
+  "state": 0,
+  "indoor_c": 21
+ },
+ "owner_files_equal": {
+  "Strehl/capture.json": true,
+  "Strehl/holds.json": true,
+  "Strehl/capture-lens-memory.json": true,
+  "strehl/warpmaps/optical-cutoffs.json": true,
+  "strehl/warpmaps/optical-restore-choices.json": true,
+  "Strehl/holds (records folder, names)": true,
+  "Strehl/logs exists": true
+ },
+ "owner_listing": {
+  "before": 1218,
+  "after": 1218,
+  "only_before": [],
+  "only_after": []
+ },
+ "d_listing_equal": true,
+ "d_only_before": [],
+ "d_only_after": [],
+ "d_free_gb": 59.57,
+ "pi_holds_sha256_equal": true,
+ "pi": {
+  "unit": "MainPID=115392\nNRestarts=0\nExecMainStartTimestamp=Thu 2026-12-17 13:17:59 GMT\nActiveState=active",
+  "strehl-capture-headless": "ed5946aafd4a",
+  "strehl-sony-ptp": "fa00af42953c",
+  "uptime_s": 613025
+ },
+ "pi_found": {
+  "unit": "MainPID=115392\nNRestarts=0\nExecMainStartTimestamp=Thu 2026-12-17 13:17:59 GMT\nActiveState=active",
+  "strehl-capture-headless": "ed5946aafd4a",
+  "strehl-sony-ptp": "fa00af42953c",
+  "uptime_s": 611853
+ },
+ "scratch_files_with_key": []
+}

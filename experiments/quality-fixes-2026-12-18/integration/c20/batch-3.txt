@@ -1,0 +1,19 @@
+# Candidate 20, step 3 on the package's own CLI (P = c20\package\strehl-cli.exe; C19 = c19\package\strehl-cli.exe).
+# Identity limits (preset preload / gate as in step 1). Every switch unset unless a line sets it.
+#
+# On by default equals the review's master: the ladder with the variable unset (expected 6816d8d2...).
+s3-ladder-default gate C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe D:\StrehlCaptures\stack-1796555766941-2293
+# The off value equals candidate 19: night 11's product, GPU fold (expected 9c4616c7...).
+s3-n11-off preload C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GROUP_CHECK_GAIN=off
+# One cache shared, in turn: the candidate (on by default) writes its journal; candidate 19 reads that cache; the
+# candidate again; the candidate's off value; candidate 19 again. Every render must succeed with its own master.
+x1-c20-default preload C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 CACHE=C:\strehl-scratch\impl\integration\c20\render\xcache
+x2-c19 preload C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 CACHE=C:\strehl-scratch\impl\integration\c20\render\xcache
+x3-c20-default preload C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 CACHE=C:\strehl-scratch\impl\integration\c20\render\xcache
+x4-c20-off preload C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GROUP_CHECK_GAIN=off CACHE=C:\strehl-scratch\impl\integration\c20\render\xcache
+x5-c19 preload C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 CACHE=C:\strehl-scratch\impl\integration\c20\render\xcache
+# The off value on the CPU fold, at the lean limits that fit this PC (step 2), against candidate 19's lean master.
+s3-n11-off-cpu-lean preload C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GROUP_CHECK_GAIN=off STREHL_GPU_FOLD=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1
+# The device tests on the GPU, under the lock (the gain term's mirror among them).
+s3-gpudevice run C:\PROGRA~1\Git\bin\bash.exe C:/strehl-scratch/impl/integration/c20/checks20.sh C:/strehl-scratch/impl/wt/integration checks-3 gpu-device
+s3-clidevice run C:\PROGRA~1\Git\bin\bash.exe C:/strehl-scratch/impl/integration/c20/checks20.sh C:/strehl-scratch/impl/wt/integration checks-3 cli-device

@@ -1,0 +1,7 @@
+m1-rule-disabled exit 101 compiled True result [('81', '2')] failed ['merge_cmd::optical_restore::tests::a_failed_channel_cannot_lift_the_joint_cutoff', 'merge_cmd::optical_restore::tests::a_stored_fit_from_another_focus_band_is_not_borrowed', '|']
+m2-rule-on-passing-fits exit 101 compiled True result [('82', '1')] failed ['merge_cmd::optical_restore::tests::a_passing_fit_is_unchanged', '|']
+m3-green-before-stored exit 101 compiled True result [('81', '2')] failed ['merge_cmd::optical_restore::steady::tests::the_order_is_passing_fit_then_stored_then_green_then_none', 'merge_cmd::optical_restore::tests::a_failed_channel_cannot_lift_the_joint_cutoff', '|']
+m4-borrow-any-band exit 101 compiled True result [('82', '1')] failed ['merge_cmd::optical_restore::tests::a_stored_fit_from_another_focus_band_is_not_borrowed', '|']
+m5-green-branch-uses-joint exit 101 compiled True result [('82', '1')] failed ['merge_cmd::optical_restore::tests::a_failed_channel_cannot_lift_the_joint_cutoff', '|']
+m6-short-stack-takes-stand-in exit 0 compiled True result [('83', '0')] failed ['|']
+m7-ceiling-test-at-grid-end-only exit 101 compiled True result [('82', '1')] failed ['merge_cmd::optical_restore::steady::tests::each_channel_is_tested_on_its_own', '|']

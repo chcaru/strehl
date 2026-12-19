@@ -1,0 +1,21 @@
+{
+ "part": "gain-cpu-warm",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=44,635 wow=0 cpu_load=1 time=21:54",
+  "available_gb": 34.6,
+  "at": "2026-12-18 21:54:05"
+ },
+ "after": {
+  "probe": "idle_s=47,557 wow=0 cpu_load=3 time=22:42",
+  "available_gb": 34.5,
+  "at": "2026-12-18 22:42:47"
+ },
+ "started": "2026-12-18 21:54:05",
+ "memory": {
+  "lowest_available_gb": 7.4,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

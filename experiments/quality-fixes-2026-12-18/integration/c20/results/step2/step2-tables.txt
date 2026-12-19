@@ -1,0 +1,31 @@
+== gain-gpu-warm (cache warm, complete True)
+  ladder             gpu A n=3 wall 25.6 s (23.5..25.7) ws 24.17 priv 39.82 GB low 11.8 GB masters ['19c3ea3d']
+  ladder             gpu B n=3 wall 25.5 s (25.4..25.5) ws 24.06 priv 39.63 GB low 10.0 GB masters ['6816d8d2']
+  product            gpu A n=3 wall 23.7 s (23.5..23.7) ws 24.32 priv 40.07 GB low 12.2 GB masters ['9c4616c7']
+  product            gpu B n=3 wall 21.2 s (21.0..21.4) ws 24.22 priv 39.80 GB low 11.6 GB masters ['cc01f466']
+== gain-gpu-cold (cache cold, complete True)
+  product            gpu A n=2 wall 52.1 s (51.9..52.2) ws 27.98 priv 46.11 GB low 8.4 GB masters ['9c4616c7']
+  product            gpu B n=2 wall 51.8 s (51.5..52.0) ws 26.95 priv 45.03 GB low 10.1 GB masters ['cc01f466']
+== gain-gpu-cold-ladder (cache cold, complete True)
+  ladder             gpu A n=2 wall 91.9 s (91.8..92.0) ws 13.71 priv 30.58 GB low 21.2 GB masters ['19c3ea3d']
+  ladder             gpu B n=2 wall 91.9 s (91.8..92.0) ws 13.16 priv 30.73 GB low 22.0 GB masters ['6816d8d2']
+== preload (cache warm, complete True)
+  product-ra2048     gpu A n=3 wall 24.7 s (21.9..24.8) ws 24.33 priv 39.98 GB low 12.5 GB masters ['9c4616c7']
+  product-ra2048     gpu B n=3 wall 22.1 s (22.0..25.1) ws 23.46 priv 38.98 GB low 12.5 GB masters ['9c4616c7']
+  product-radefault  gpu A n=3 wall 24.9 s (22.2..25.1) ws 24.71 priv 40.34 GB low 11.2 GB masters ['9c4616c7']
+  product-radefault  gpu B n=3 wall 24.9 s (21.9..25.0) ws 24.33 priv 39.95 GB low 10.2 GB masters ['9c4616c7']
+== arw-cold (cache cold, complete True)
+  arw                gpu A n=3 wall 7.1 s (7.0..7.2) ws 5.63 priv 11.02 GB low 31.1 GB masters ['7b7cc1a7']
+  arw                gpu B n=3 wall 7.0 s (6.8..7.0) ws 4.36 priv 9.80 GB low 31.1 GB masters ['7b7cc1a7']
+== arw-warm (cache warm, complete True)
+  arw                gpu A n=3 wall 7.0 s (6.9..7.0) ws 3.29 priv 9.13 GB low 31.9 GB masters ['7b7cc1a7']
+  arw                gpu B n=3 wall 6.9 s (6.9..6.9) ws 3.19 priv 9.01 GB low 32.1 GB masters ['7b7cc1a7']
+== gain-cpu-cold (cache cold, complete True)
+  product            cpu A n=2 wall 603.5 s (595.2..611.8) ws 27.02 priv 27.89 GB low 7.4 GB masters ['9c4616c7']
+  product            cpu B n=2 wall 605.8 s (594.2..617.3) ws 27.23 priv 28.10 GB low 7.6 GB masters ['cc01f466']
+== gain-cpu-warm (cache warm, complete True)
+  product            cpu A n=2 wall 433.7 s (433.7..433.8) ws 22.70 priv 25.35 GB low 11.9 GB masters ['9c4616c7']
+  product            cpu B n=2 wall 435.3 s (435.3..435.4) ws 22.75 priv 25.51 GB low 11.9 GB masters ['cc01f466']
+== gain-cpu-cold-2 (cache cold, complete True)
+  product            cpu A n=2 wall 590.1 s (586.2..594.0) ws 26.82 priv 27.91 GB low 7.8 GB masters ['9c4616c7']
+  product            cpu B n=2 wall 583.4 s (579.1..587.8) ws 27.40 priv 28.27 GB low 7.1 GB masters ['cc01f466']

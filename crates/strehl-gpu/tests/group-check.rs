@@ -134,6 +134,64 @@ fn the_group_check_self_test_passes() {
     gc::self_test().expect("the device checks groups as the CPU does");
 }
 
+/// Lane qf-gate (Q13): with the gain term, the device's group check is the
+/// CPU's, every number bit for bit, on every case, a case with a member 10 %
+/// dimmer among them; the order controls are caught in this form too, and
+/// the gain term's own self-test passes.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn the_device_gain_term_group_check_is_the_cpus() {
+    let noise = synthetic::noise();
+    let mut all = cases();
+    all.push(synthetic::Case {
+        stride: 203,
+        height: 151,
+        active: [10, 8, 180, 132],
+        shifts: [(0, 0), (1, 0), (1, 1), (0, 1)],
+        gains: [1.0, 1.0, 0.9, 1.0],
+        clip: false,
+    });
+    for (k, case) in all.iter().enumerate() {
+        let frames = synthetic::group(case);
+        let m = synthetic::views(&frames, case);
+        for tile in [16usize, 64] {
+            let cpu = gc::cpu_group_check_gain(&m, 2, 2, tile, &noise, true);
+            let dev = gc::group_check_gain_term(&m, 2, 2, tile, &noise, true)
+                .expect("device group check");
+            let (a, b) = (gc::check_bits(&cpu), gc::check_bits(&dev));
+            assert_eq!(a.len(), b.len(), "case {k} tile {tile}: shapes");
+            let differ = a.iter().zip(&b).filter(|(x, y)| x != y).count();
+            assert_eq!(
+                differ,
+                0,
+                "case {k} tile {tile}: {differ} of {} differ",
+                a.len()
+            );
+            // The form is in use: the fits are not the nine-sum form's.
+            let off = gc::check_bits(&gc::cpu_group_check(&m, 2, 2, tile, &noise));
+            assert_ne!(
+                a, off,
+                "case {k} tile {tile}: the gain term changed nothing"
+            );
+        }
+        if k == 2 {
+            continue;
+        }
+        let cpu = gc::check_bits(&gc::cpu_group_check_gain(&m, 2, 2, 64, &noise, true));
+        for control in [1u32, 2, 3] {
+            let d = gc::group_check_with_control_gain(&m, 2, 2, 64, &noise, control, true)
+                .expect("device");
+            let differ = gc::check_bits(&d)
+                .iter()
+                .zip(&cpu)
+                .filter(|(x, y)| x != y)
+                .count();
+            assert!(differ > 0, "case {k}: control {control} went unnoticed");
+        }
+    }
+    gc::self_test_gain().expect("the device checks groups with the gain term as the CPU does");
+}
+
 /// Wall time of a device group check at the A7CR's full size (9504 x 6336
 /// active photosites), after a warm-up, against the CPU's on one thread and
 /// on the whole pool; prints only (--nocapture). Equality is asserted too.

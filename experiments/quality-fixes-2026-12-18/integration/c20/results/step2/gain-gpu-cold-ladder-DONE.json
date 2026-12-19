@@ -1,0 +1,21 @@
+{
+ "part": "gain-gpu-cold-ladder",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=40,305 wow=0 cpu_load=36 time=20:41",
+  "available_gb": 34.5,
+  "at": "2026-12-18 20:41:55"
+ },
+ "after": {
+  "probe": "idle_s=40,679 wow=0 cpu_load=18 time=20:48",
+  "available_gb": 34.5,
+  "at": "2026-12-18 20:48:10"
+ },
+ "started": "2026-12-18 20:41:55",
+ "memory": {
+  "lowest_available_gb": 21.5,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

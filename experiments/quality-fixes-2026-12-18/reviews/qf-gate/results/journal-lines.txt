@@ -1,0 +1,7 @@
+group journal   : 0 measurements reused, 2 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-review-gate\render\shared-cache\groups\g9-02be751fe6a8508c.jsonl); 1 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+group journal   : 0 measurements reused, 0 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-review-gate\render\shared-cache\groups\g9-02be751fe6a8508c.jsonl); 1 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+group journal   : 0 measurements reused, 2 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-review-gate\render\shared-cache\groups\g9-02be751fe6a8508c.jsonl); 1 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+group journal   : 0 measurements reused, 0 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-review-gate\render\shared-cache\groups\g9-02be751fe6a8508c.jsonl); 1 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+group journal   : 1 measurements reused, 1 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-review-gate\render\shared-cache\groups\g9-02be751fe6a8508c.jsonl)
+group journal   : 0 measurements reused, 0 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-review-gate\render\shared-cache\groups\g9-02be751fe6a8508c.jsonl)
+group journal   : 2 measurements reused, 0 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-review-gate\render\shared-cache\groups\g9-02be751fe6a8508c.jsonl)

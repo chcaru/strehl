@@ -1,0 +1,32 @@
+Review qf-review-veil (quality fixes of 2026-12-18): crops of DUMP REBUILDS, not finished pictures. Each panel is
+the fold's luminance rebuilt in Python from the engine's region dump (the lane's rebuild: no ensemble blend, no
+hull), grey, at PLANE scale 1:1 (one plane px to one screen px; the master is 2x, so a 400 master px crop is 200
+px wide). File names give the master px origin and the size in master px. One display for every panel of a file:
+the rebuild's luma mapped onto the master's linear luminance by a straight line fitted on the crop (r 0.98 to
+0.99), then (v - 0.00025) / (1.1539 - 0.00025) and the sRGB curve. Look at them at 100 % or larger.
+
+m1-eye-edge-rebuild-today-arm3-darken-x560-y3960-400master.png
+  The close-up (member-1 fold, restoration off), the eye (left) over the pronotum. Today | the lane's arm 3 as
+  re-implemented here (front, gap 3, no support) | the review's experiment (arm 3 plus "compose only where the
+  candidate is darker"). Both arms darken the eye's margin; arm 3 also dims and smears the bright bulbs of the
+  pronotum beside the edge; the darken arm keeps them but dims the defocused blob above the edge a little.
+
+m1-club-rebuild-today-arm3-darken-x760-y1640-400master.png
+  The antenna club, the hair controls' region. Today | arm 3 | darken arm. Arm 3 lays a grey haze over the club;
+  the darken arm looks like today at this size, with a few new dark specks at 3x.
+
+m1-eye-edge-rebuild-today-coarsewindow-x560-y3960-400master.png
+  Today | the second idea (coarse levels limited to 8 frames round an edge-aware smoothed fine depth). A little
+  darker at the eye's margin; little else changes.
+
+gw-rebuild-today-arm3-darken-x3650-y2150-360master.png
+  The glittering weevil (107MSDCF, single shot), the dark gap the lane's arm 3 filled. Today | arm 3 | darken arm.
+  Arm 3's grey haze is reproduced (the control of the re-implementation). The darken arm keeps the gap dark.
+
+gw-rebuild-today-arm3-darken-x4670-y2150-360master.png, gw-rebuild-today-arm3-darken-x3790-y2480-360master.png
+  The places of the lane's arm-4 blotches. Today | arm 3 | darken arm. Arm 3: haze in the pits and black rings
+  round glints. Darken arm: black voids round glints that swallow the scales beside them (plain at 4x). This is
+  the failure that ends the review's experiment.
+
+gw-rebuild-today-coarsewindow-x3650-y2150-360master.png
+  Today | the coarse-window idea: a slight lift of the dark gap (+11 % mean), hard to see.

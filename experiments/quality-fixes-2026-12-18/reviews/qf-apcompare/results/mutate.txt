@@ -1,0 +1,7 @@
+R1 the frames error four times too small (jackknife variance / 16): exit 0, Compiling seen True, failed []
+R2 the words use the tiles error only, not the whole error: exit 0, Compiling seen True, failed []
+R3 the standing kept only when no arm reads more than it: exit 101, Compiling seen True, failed ['aperture_check_cmd::tests::a_tie_keeps_the_standing_and_a_clear_win_takes_the_widest_tied', 'aperture_check_cmd::tests::rig_day12_passes_keep_the_standing_aperture_within_the_error']
+R4 the jackknife refits with free ring widths (held = None): exit 0, Compiling seen True, failed []
+mut2 R1 the frames error four times too small (jackknife variance / 16): exit 101, Compiling seen True, failed ['aperture_check_cmd::tests::the_jackknife_variance_has_its_scale']
+mut2 R2 the words use the tiles error only, not the whole error: exit 101, Compiling seen True, failed ['aperture_check_cmd::tests::the_words_read_the_frames_error']
+mut2 R4 the jackknife refits with free ring widths (held = None): exit 101, Compiling seen True, failed ['aperture_check_cmd::tests::the_jackknife_holds_the_ring_widths']

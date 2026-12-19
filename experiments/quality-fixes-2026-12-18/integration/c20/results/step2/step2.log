@@ -1,0 +1,51 @@
+2026-12-18 20:02:22 identity: {} -> FAILS
+2026-12-18 20:02:26 (the line above was a test of identity_holds on no renders, before the run)
+2026-12-18 20:02:31 start: parts cpu-identity gain-gpu-warm gain-gpu-cold preload coldcheck arw-cold arw-warm smooth-capture smooth-develop smooth-ladder smooth-sweep gain-cpu-cold gain-cpu-warm; C20 C:\strehl-scratch\impl\integration\c20\build-1c
+2026-12-18 20:02:32 cpu-identity: attempt 1 start; idle_s=37,942 wow=0 cpu_load=1 time=20:02
+2026-12-18 20:03:36 cpu-identity: attempt 1 INCOMPLETE (exit 0); idle_s=38,006 wow=0 cpu_load=26 time=20:03; {'lowest_available_gb': 4.8, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 20:03:37 cpu-identity: attempt 2 start; idle_s=38,007 wow=0 cpu_load=4 time=20:03
+2026-12-18 20:04:08 runner stopped by the lane: the four-shot CPU fold cannot stay above 5 GB here (attempt 2 under way, killed with its render by pid; lock and ticket removed)
+2026-12-18 20:25:01 identity holds: CPU fold (lean limits) c19 = c20 = 9c4616c7..., GPU tripwire n11-c20-1c = 9c4616c7...; the runner restarts without the identity part
+2026-12-18 20:25:01 start: parts gain-gpu-warm gain-gpu-cold preload coldcheck arw-cold arw-warm smooth-capture smooth-develop smooth-ladder smooth-sweep gain-cpu-cold gain-cpu-warm; C20 C:\strehl-scratch\impl\integration\c20\build-1c
+2026-12-18 20:25:02 gain-gpu-warm: attempt 1 start; idle_s=39,292 wow=0 cpu_load=3 time=20:25
+2026-12-18 20:33:52 gain-gpu-warm: done (exit 0); idle_s=39,822 wow=0 cpu_load=2 time=20:33; {'lowest_available_gb': 3.0, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 20:33:53 gain-gpu-cold: attempt 1 start; idle_s=39,823 wow=0 cpu_load=1 time=20:33
+2026-12-18 20:37:39 gain-gpu-cold: attempt 1 INCOMPLETE (exit 0); idle_s=40,048 wow=0 cpu_load=0 time=20:37; {'lowest_available_gb': 2.2, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 20:37:40 gain-gpu-cold: attempt 2 start; idle_s=40,050 wow=0 cpu_load=0 time=20:37
+2026-12-18 20:38:08 runner stopped by the lane to split gain-gpu-cold (its ladder first render went under 5 GB at the product's limits); attempt 2 cut off, discarded
+2026-12-18 20:38:18 start: parts gain-gpu-warm gain-gpu-cold gain-gpu-cold-ladder preload coldcheck arw-cold arw-warm smooth-capture smooth-develop smooth-ladder smooth-sweep gain-cpu-cold gain-cpu-warm; C20 C:\strehl-scratch\impl\integration\c20\build-1c
+2026-12-18 20:38:18 gain-gpu-warm: done before, skipped
+2026-12-18 20:38:20 gain-gpu-cold: attempt 1 start; idle_s=40,090 wow=0 cpu_load=0 time=20:38
+2026-12-18 20:41:54 gain-gpu-cold: done (exit 0); idle_s=40,304 wow=0 cpu_load=26 time=20:41; {'lowest_available_gb': 7.7, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 20:41:55 gain-gpu-cold-ladder: attempt 1 start; idle_s=40,305 wow=0 cpu_load=36 time=20:41
+2026-12-18 20:48:10 gain-gpu-cold-ladder: done (exit 0); idle_s=40,679 wow=0 cpu_load=18 time=20:48; {'lowest_available_gb': 21.5, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 20:48:11 preload: attempt 1 start; idle_s=40,681 wow=0 cpu_load=2 time=20:48
+2026-12-18 20:57:03 preload: done (exit 0); idle_s=41,213 wow=0 cpu_load=44 time=20:57; {'lowest_available_gb': 6.5, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 20:57:05 coldcheck: attempt 1 start; idle_s=41,215 wow=0 cpu_load=1 time=20:57
+2026-12-18 20:57:10 coldcheck: done (exit 0); idle_s=41,220 wow=0 cpu_load=1 time=20:57; {'lowest_available_gb': 34.5, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 20:57:11 arw-cold: attempt 1 start; idle_s=41,221 wow=0 cpu_load=35 time=20:57
+2026-12-18 20:58:06 arw-cold: done (exit 0); idle_s=41,276 wow=0 cpu_load=19 time=20:58; {'lowest_available_gb': 30.4, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 20:58:08 arw-warm: attempt 1 start; idle_s=41,278 wow=0 cpu_load=3 time=20:58
+2026-12-18 20:59:12 arw-warm: done (exit 0); idle_s=41,342 wow=0 cpu_load=2 time=20:59; {'lowest_available_gb': 29.6, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 20:59:14 smooth-capture: attempt 1 start; idle_s=41,344 wow=0 cpu_load=1 time=20:59
+2026-12-18 21:01:55 smooth-capture: done (exit 0); idle_s=41,505 wow=0 cpu_load=26 time=21:01; {'lowest_available_gb': 33.5, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 21:01:56 smooth-develop: attempt 1 start; idle_s=41,506 wow=0 cpu_load=1 time=21:01
+2026-12-18 21:05:17 smooth-develop: done (exit 0); idle_s=41,707 wow=0 cpu_load=9 time=21:05; {'lowest_available_gb': 31.3, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 21:05:19 smooth-ladder: attempt 1 start; idle_s=41,709 wow=0 cpu_load=19 time=21:05
+2026-12-18 21:10:46 smooth-ladder: done (exit 0); idle_s=42,036 wow=0 cpu_load=6 time=21:10; {'lowest_available_gb': 33.6, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 21:10:48 smooth-sweep: attempt 1 start; idle_s=42,038 wow=0 cpu_load=3 time=21:10
+2026-12-18 21:13:38 smooth-sweep: done (exit 0); idle_s=42,208 wow=0 cpu_load=18 time=21:13; {'lowest_available_gb': 34.3, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 21:13:39 gain-cpu-cold: attempt 1 start; idle_s=42,209 wow=0 cpu_load=37 time=21:13
+2026-12-18 21:35:26 NOTE (root, 21:35): the owner's resident 11.6 GB process was stopped at 21:35; gain-cpu-cold was in flight (the render started about 21:24 spans it); available memory is about 11 GB higher from here; figures across 21:35 are not comparable without saying so
+2026-12-18 21:54:04 gain-cpu-cold: done (exit 0); idle_s=44,634 wow=0 cpu_load=0 time=21:54; {'lowest_available_gb': 7.5, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 21:54:05 gain-cpu-warm: attempt 1 start; idle_s=44,635 wow=0 cpu_load=1 time=21:54
+2026-12-18 22:42:47 gain-cpu-warm: done (exit 0); idle_s=47,557 wow=0 cpu_load=3 time=22:42; {'lowest_available_gb': 7.4, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 22:42:47 end
+2026-12-18 22:43:04 start: parts gain-cpu-cold-2 smooth-develop-2 smooth-capture-2; C20 C:\strehl-scratch\impl\integration\c20\build-1c
+2026-12-18 22:43:05 gain-cpu-cold-2: attempt 1 start; idle_s=47,575 wow=0 cpu_load=1 time=22:43
+2026-12-18 23:22:18 gain-cpu-cold-2: done (exit 0); idle_s=49,928 wow=0 cpu_load=1 time=23:22; {'lowest_available_gb': 7.7, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 23:22:20 smooth-develop-2: attempt 1 start; idle_s=49,930 wow=0 cpu_load=4 time=23:22
+2026-12-18 23:25:38 smooth-develop-2: done (exit 0); idle_s=50,128 wow=0 cpu_load=3 time=23:25; {'lowest_available_gb': 30.7, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 23:25:39 smooth-capture-2: attempt 1 start; idle_s=50,129 wow=0 cpu_load=2 time=23:25
+2026-12-18 23:28:18 smooth-capture-2: done (exit 0); idle_s=50,288 wow=0 cpu_load=2 time=23:28; {'lowest_available_gb': 32.7, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-18 23:28:18 end

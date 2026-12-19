@@ -1,0 +1,42 @@
+== chk-price.json (QF_REMEMBER none)
+survey_price ["Survey at the plan's range: up to 238 single RAWs, about 10 min (no sharp depth remembered here: the sweep may set a wider one, and fewer RAWs)."]
+== chk-price126.json (QF_REMEMBER 126)
+survey_price ["Survey at the plan's range: about 123 single RAWs, about 5 min (sharp depth 126 units, remembered here)."]
+== chk-seed.json env {"FAKE_CURVE": "530", "FAKE_RAW_S": "1", "FAKE_STALL_AT": "40", "FAKE_SILENT_AT": null}
+  21.6 s  test    measuring  Test pair at the busiest position: two single RAWs
+  39.6 s  survey  capturing  Survey: 0 of 110 RAWs, about 5 min left
+  43.2 s  survey  capturing  Survey: 3 of 110 RAWs, about 2 min left
+  46.8 s  survey  capturing  Survey: 7 of 110 RAWs, about 2 min left
+  50.4 s  survey  capturing  Survey: 11 of 110 RAWs, about 2 min left
+  53.9 s  survey  capturing  Survey: 14 of 110 RAWs, about 2 min left
+  57.4 s  survey  capturing  Survey: 18 of 110 RAWs, about 2 min left
+  61.0 s  survey  capturing  Survey: 21 of 110 RAWs, about 89 s left
+  64.5 s  survey  capturing  Survey: 24 of 110 RAWs, about 86 s left
+  68.0 s  survey  capturing  Survey: 28 of 110 RAWs, about 82 s left
+  71.8 s  survey  capturing  Survey: 32 of 110 RAWs, about 78 s left
+  75.3 s  survey  capturing  Survey: 35 of 110 RAWs, about 75 s left
+  79.1 s  survey  capturing  Survey: 39 of 110 RAWs, about 71 s left
+  82.6 s  survey  capturing  Survey: 40 of 110 RAWs, about 70 s left
+ 142.6 s  failed  failed     The survey: no new RAW for 60 s (40 of 110 taken). The camera host is asked to stop it; its RAWs are not read
+survey_plan {"cluster": {"count": 55, "spacing": 33.12117588228976}, "deadline_s": 498.2999999999997, "raws": 110, "seconds": 292.1999999999998, "source": "sweep", "spacing": 149.04529147030394, "w0": 149.04529147030394}
+sweep_curve_width {"tiles": 218, "width": 992.5939297953155}
+host ops [[20.8, "pixel_shift", 0], [20.9, "capture_positions", 2], [21.0, "test_pair_run", null], [37.1, "capture_positions", 110], [37.1, "survey_run", 110], [139.3, "stop", 0], [139.4, "pixel_shift", 0]]
+== chk-mem.json env {"FAKE_CURVE": "530", "FAKE_RAW_S": "1", "FAKE_STALL_AT": "40", "FAKE_SILENT_AT": null}
+  20.7 s  test    measuring  Test pair at the busiest position: two single RAWs
+  31.0 s  survey  capturing  Survey: 0 of 94 RAWs, about 4 min left
+  34.5 s  survey  capturing  Survey: 3 of 94 RAWs, about 85 s left
+  37.9 s  survey  capturing  Survey: 7 of 94 RAWs, about 85 s left
+  41.3 s  survey  capturing  Survey: 10 of 94 RAWs, about 82 s left
+  44.7 s  survey  capturing  Survey: 14 of 94 RAWs, about 79 s left
+  48.1 s  survey  capturing  Survey: 17 of 94 RAWs, about 77 s left
+  51.5 s  survey  capturing  Survey: 20 of 94 RAWs, about 74 s left
+  54.9 s  survey  capturing  Survey: 24 of 94 RAWs, about 70 s left
+  58.3 s  survey  capturing  Survey: 27 of 94 RAWs, about 67 s left
+  61.7 s  survey  capturing  Survey: 31 of 94 RAWs, about 63 s left
+  65.1 s  survey  capturing  Survey: 34 of 94 RAWs, about 60 s left
+  68.5 s  survey  capturing  Survey: 38 of 94 RAWs, about 56 s left
+  71.9 s  survey  capturing  Survey: 40 of 94 RAWs, about 54 s left
+ 133.7 s  failed  failed     The survey: no new RAW for 60 s (40 of 94 taken). The camera host is asked to stop it; its RAWs are not read
+survey_plan {"cluster": {"count": 41, "spacing": 31.5}, "deadline_s": 426.2999999999998, "raws": 94, "seconds": 244.19999999999985, "source": "lens memory", "spacing": 126.0, "w0": 126.0}
+sweep_curve_width {"tiles": 218, "width": 992.5939297953155}
+host ops [[17.5, "pixel_shift", 0], [17.5, "capture_positions", 2], [17.6, "test_pair_run", null], [28.3, "capture_positions", 94], [28.3, "survey_run", 94], [130.5, "stop", 0], [130.5, "pixel_shift", 0]]

@@ -1,0 +1,262 @@
+[
+ {
+  "round": 1,
+  "f_set": 560,
+  "f_read": 560,
+  "shutter_s_asked": 0.5,
+  "shutter_code": 327690,
+  "shutter_s_set": 0.5,
+  "shutter_read": 327690,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r1-f560-stack-1797628723523-115392",
+  "began_unix": 1797628723.5308537,
+  "wall_s": 74.6,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1122555187
+   ],
+   [
+    37,
+    1122555187
+   ]
+  ],
+  "moved_equal": true
+ },
+ {
+  "round": 1,
+  "f_set": 630,
+  "f_read": 630,
+  "shutter_s_asked": 0.6,
+  "shutter_code": 393226,
+  "shutter_s_set": 0.6,
+  "shutter_read": 393226,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r1-f630-stack-1797628798835-115392",
+  "began_unix": 1797628798.838637,
+  "wall_s": 79.8,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1137599247
+   ],
+   [
+    37,
+    1137599247
+   ]
+  ],
+  "moved_equal": true
+ },
+ {
+  "round": 1,
+  "f_set": 710,
+  "f_read": 710,
+  "shutter_s_asked": 0.8,
+  "shutter_code": 524298,
+  "shutter_s_set": 0.8,
+  "shutter_read": 524298,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r1-f710-stack-1797628879577-115392",
+  "began_unix": 1797628879.5884311,
+  "wall_s": 84.6,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1131102711
+   ],
+   [
+    37,
+    1131102711
+   ]
+  ],
+  "moved_equal": true
+ },
+ {
+  "round": 1,
+  "f_set": 800,
+  "f_read": 800,
+  "shutter_s_asked": 1.0,
+  "shutter_code": 655370,
+  "shutter_s_set": 1.0,
+  "shutter_read": 655370,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r1-f800-stack-1797628965076-115392",
+  "began_unix": 1797628965.088398,
+  "wall_s": 91.7,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1131388519
+   ],
+   [
+    37,
+    1131388519
+   ]
+  ],
+  "moved_equal": true
+ },
+ {
+  "round": 1,
+  "f_set": 1100,
+  "f_read": 1100,
+  "shutter_s_asked": 2.0,
+  "shutter_code": 1310730,
+  "shutter_s_set": 2.0,
+  "shutter_read": 1310730,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r1-f1100-stack-1797629057701-115392",
+  "began_unix": 1797629057.7075803,
+  "wall_s": 124.5,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1140963503
+   ],
+   [
+    37,
+    1140963503
+   ]
+  ],
+  "moved_equal": true
+ },
+ {
+  "round": 2,
+  "f_set": 1100,
+  "f_read": 1100,
+  "shutter_s_asked": 2.0,
+  "shutter_code": 1310730,
+  "shutter_s_set": 2.0,
+  "shutter_read": 1310730,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r2-f1100-stack-1797629182266-115392",
+  "began_unix": 1797629182.2654042,
+  "wall_s": 124.3,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1137696762
+   ],
+   [
+    37,
+    1137696762
+   ]
+  ],
+  "moved_equal": true
+ },
+ {
+  "round": 2,
+  "f_set": 800,
+  "f_read": 800,
+  "shutter_s_asked": 1.0,
+  "shutter_code": 655370,
+  "shutter_s_set": 1.0,
+  "shutter_read": 655370,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r2-f800-stack-1797629307581-115392",
+  "began_unix": 1797629307.5840793,
+  "wall_s": 92.1,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1133503057
+   ],
+   [
+    37,
+    1133503057
+   ]
+  ],
+  "moved_equal": true
+ },
+ {
+  "round": 2,
+  "f_set": 710,
+  "f_read": 710,
+  "shutter_s_asked": 0.8,
+  "shutter_code": 524298,
+  "shutter_s_set": 0.8,
+  "shutter_read": 524298,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r2-f710-stack-1797629400141-115392",
+  "began_unix": 1797629400.1517353,
+  "wall_s": 84.4,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1133938835
+   ],
+   [
+    37,
+    1133938835
+   ]
+  ],
+  "moved_equal": true
+ },
+ {
+  "round": 2,
+  "f_set": 630,
+  "f_read": 630,
+  "shutter_s_asked": 0.6,
+  "shutter_code": 393226,
+  "shutter_s_set": 0.6,
+  "shutter_read": 393226,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r2-f630-stack-1797629485283-115392",
+  "began_unix": 1797629485.2986238,
+  "wall_s": 78.9,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1132712332
+   ],
+   [
+    37,
+    1132712332
+   ]
+  ],
+  "moved_equal": true
+ },
+ {
+  "round": 2,
+  "f_set": 560,
+  "f_read": 560,
+  "shutter_s_asked": 0.5,
+  "shutter_code": 327690,
+  "shutter_s_set": 0.5,
+  "shutter_read": 327690,
+  "iso_read": 100,
+  "shots_read": 1,
+  "folder": "r2-f560-stack-1797629565174-115392",
+  "began_unix": 1797629565.1779597,
+  "wall_s": 74.5,
+  "phase": "complete",
+  "files_bytes": [
+   [
+    37,
+    1124304157
+   ],
+   [
+    37,
+    1124304157
+   ]
+  ],
+  "moved_equal": true
+ }
+]

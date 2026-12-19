@@ -1,0 +1,2 @@
+old: grid 56.2, cluster 25 x 9: cluster 89.16837699048483 span 2.4223834423166566; every long 167 frames: 132.9 (+5.7 %) step 18
+new: grid 67.5, cluster 41 x 11.25: cluster 112.50242674163019 span 3.9999137177143473; every long 141 frames: 138.8 (+10.3 %) step 19

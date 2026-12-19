@@ -1,0 +1,17 @@
+check-defaults 1
+clippy-strehl-cli 101
+clippy-strehl-core 101
+clippy-strehl-gpu 0
+clippy-strehl-raw 0
+clippy-strehl-raw-codec 0
+clippy-strehl-ui 0
+clippy-strehl-ui-multi 0
+fmt-strehl-cli 1
+fmt-strehl-core 1
+fmt-strehl-gpu 0
+fmt-strehl-raw 1
+fmt-strehl-raw-codec 0
+fmt-strehl-ui 0
+test-cli 101
+test-ui 0
+test-ui-multi 0

@@ -1,0 +1,21 @@
+{
+ "part": "gain-gpu-warm",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=39,292 wow=0 cpu_load=3 time=20:25",
+  "available_gb": 33.4,
+  "at": "2026-12-18 20:25:02"
+ },
+ "after": {
+  "probe": "idle_s=39,822 wow=0 cpu_load=2 time=20:33",
+  "available_gb": 34.2,
+  "at": "2026-12-18 20:33:52"
+ },
+ "started": "2026-12-18 20:25:02",
+ "memory": {
+  "lowest_available_gb": 3.0,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

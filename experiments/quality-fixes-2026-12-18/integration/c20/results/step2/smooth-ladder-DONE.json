@@ -1,0 +1,21 @@
+{
+ "part": "smooth-ladder",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=41,709 wow=0 cpu_load=19 time=21:05",
+  "available_gb": 33.6,
+  "at": "2026-12-18 21:05:19"
+ },
+ "after": {
+  "probe": "idle_s=42,036 wow=0 cpu_load=6 time=21:10",
+  "available_gb": 34.4,
+  "at": "2026-12-18 21:10:46"
+ },
+ "started": "2026-12-18 21:05:19",
+ "memory": {
+  "lowest_available_gb": 33.6,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

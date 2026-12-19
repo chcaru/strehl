@@ -1,0 +1,21 @@
+reference qf-review-gate/render/on-g8/master.tiff, region x 594..8910 y 396..5940, blocks 64 px
+qf-review-gate/render/on-g8/master.tiff
+  R n 4972 E p50 0.00292 p90 0.01115 | E/Eref p50 1.000 p90 1.000 | hl n 395 E p50 0.01925 p90 0.06028, /ref p50 1.000
+  G n 5516 E p50 0.00261 p90 0.00917 | E/Eref p50 1.000 p90 1.000 | hl n 488 E p50 0.00797 p90 0.01837, /ref p50 1.000
+  B n 5350 E p50 0.00265 p90 0.00877 | E/Eref p50 1.000 p90 1.000 | hl n 539 E p50 0.00757 p90 0.01571, /ref p50 1.000
+qf-review-gate/render/on-g13/master.tiff
+  R n 4971 E p50 0.00293 p90 0.01118 | E/Eref p50 0.999 p90 1.162 | hl n 397 E p50 0.01614 p90 0.04144, /ref p50 0.952
+  G n 5506 E p50 0.00261 p90 0.00917 | E/Eref p50 1.000 p90 1.107 | hl n 498 E p50 0.00729 p90 0.01523, /ref p50 0.981
+  B n 5340 E p50 0.00263 p90 0.00878 | E/Eref p50 1.000 p90 1.101 | hl n 549 E p50 0.00690 p90 0.01421, /ref p50 0.989
+qf-gate/render/on-g9/master.tiff
+  R n 4970 E p50 0.00292 p90 0.01116 | E/Eref p50 0.996 p90 1.164 | hl n 397 E p50 0.01548 p90 0.04207, /ref p50 0.958
+  G n 5514 E p50 0.00261 p90 0.00921 | E/Eref p50 1.000 p90 1.100 | hl n 490 E p50 0.00739 p90 0.01531, /ref p50 0.995
+  B n 5350 E p50 0.00264 p90 0.00874 | E/Eref p50 1.000 p90 1.098 | hl n 539 E p50 0.00695 p90 0.01471, /ref p50 0.997
+qf-gate/render/on-g10/master.tiff
+  R n 4971 E p50 0.00294 p90 0.01104 | E/Eref p50 0.998 p90 1.178 | hl n 396 E p50 0.01547 p90 0.04195, /ref p50 0.945
+  G n 5512 E p50 0.00262 p90 0.00918 | E/Eref p50 1.000 p90 1.108 | hl n 492 E p50 0.00733 p90 0.01543, /ref p50 0.988
+  B n 5350 E p50 0.00265 p90 0.00878 | E/Eref p50 0.999 p90 1.105 | hl n 539 E p50 0.00684 p90 0.01435, /ref p50 0.997
+qf-gate/render/off-g9/master.tiff
+  R n 4970 E p50 0.00297 p90 0.01120 | E/Eref p50 1.005 p90 1.323 | hl n 397 E p50 0.01710 p90 0.04437, /ref p50 0.974
+  G n 5514 E p50 0.00259 p90 0.00913 | E/Eref p50 0.998 p90 1.169 | hl n 490 E p50 0.00727 p90 0.01517, /ref p50 0.992
+  B n 5350 E p50 0.00263 p90 0.00882 | E/Eref p50 0.999 p90 1.174 | hl n 539 E p50 0.00702 p90 0.01439, /ref p50 0.990

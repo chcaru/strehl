@@ -1,0 +1,2 @@
+ed5946aafd4a43d46503a909f1b7a3a86a500ce016f779f86445caac726cf58f  /mnt/c/strehl-scratch/impl/integration/c20/target-wsl/aarch64-unknown-linux-gnu/release/strehl-capture-headless
+fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501  /mnt/c/strehl-scratch/impl/integration/c20/target-wsl/aarch64-unknown-linux-gnu/release/strehl-sony-ptp

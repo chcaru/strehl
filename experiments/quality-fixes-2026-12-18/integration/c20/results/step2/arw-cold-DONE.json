@@ -1,0 +1,21 @@
+{
+ "part": "arw-cold",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=41,221 wow=0 cpu_load=35 time=20:57",
+  "available_gb": 34.5,
+  "at": "2026-12-18 20:57:11"
+ },
+ "after": {
+  "probe": "idle_s=41,276 wow=0 cpu_load=19 time=20:58",
+  "available_gb": 34.6,
+  "at": "2026-12-18 20:58:06"
+ },
+ "started": "2026-12-18 20:57:11",
+ "memory": {
+  "lowest_available_gb": 30.4,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

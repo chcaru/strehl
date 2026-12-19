@@ -1,0 +1,6 @@
+R planted x1.00: n 4972 E p50 0.00594 (ref 0.00292) | E/Eref p50 1.966 p90 6.284
+B planted x1.00: n 5350 E p50 0.00504 (ref 0.00265) | E/Eref p50 1.943 p90 5.964
+R planted x0.25: n 4972 E p50 0.00321 (ref 0.00292) | E/Eref p50 1.084 p90 1.989
+B planted x0.25: n 5350 E p50 0.00281 (ref 0.00265) | E/Eref p50 1.081 p90 1.845
+R planted x0.05: n 4972 E p50 0.00293 (ref 0.00292) | E/Eref p50 1.004 p90 1.137
+B planted x0.05: n 5350 E p50 0.00266 (ref 0.00265) | E/Eref p50 1.003 p90 1.116

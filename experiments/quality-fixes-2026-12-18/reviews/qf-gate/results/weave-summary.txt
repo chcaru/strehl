@@ -1,0 +1,183 @@
+== weave-real-on.txt
+2 clean                windows  pass                                          gains [1.0106, 1.0128, 0.9996]
+   m2 g 1.0106: R -0.15 G +0.01 B +0.18
+   m3 g 1.0128: R -0.20 G -0.03 B +0.14
+   m4 g 0.9996: R -0.03 G -0.03 B -0.04
+   weave coh R 0.080 G 0.026 B 0.095 % (rms 0.469 0.456 0.629)
+   pinned sites max |q| R 0.66 G 0.08 B 0.16 %
+8 clean                windows  pass                                          gains [1.0063, 0.9887, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.9887: R +0.06 G -0.00 B -0.08
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 0.064 G 0.027 B 0.085 % (rms 0.468 0.430 0.536)
+   pinned sites max |q| R 0.79 G 0.65 B 0.68 %
+13 clean               windows  pass                                          gains [0.9951, 0.9915, 0.9906]
+   m2 g 0.9951: R +0.04 G +0.07 B +0.06
+   m3 g 0.9915: R +0.03 G +0.03 B -0.05
+   m4 g 0.9906: R +0.08 G -0.00 B -0.14
+   weave coh R 0.030 G 0.028 B 0.074 % (rms 0.533 0.486 0.870)
+   pinned sites max |q| R 0.34 G 0.20 B 0.29 %
+9 fall-back            windows  pass                                          gains [0.9598, 0.9169, 0.9214]
+   m2 g 0.9598: R +0.45 G +0.10 B -0.26
+   m3 g 0.9169: R +0.89 G +0.08 B -0.74
+   m4 g 0.9214: R +0.86 G +0.03 B -0.77
+   weave coh R 0.361 G 0.028 B 0.322 % (rms 0.673 0.435 0.821)
+   pinned sites max |q| R 2.40 G 1.30 B 1.87 %
+10 fall-back           windows  pass                                          gains [0.8966, 0.8788, 0.9462]
+   m2 g 0.8966: R +1.13 G +0.15 B -0.93
+   m3 g 0.8788: R +1.30 G +0.11 B -1.19
+   m4 g 0.9462: R +0.52 G +0.00 B -0.61
+   weave coh R 0.515 G 0.029 B 0.444 % (rms 0.723 0.425 0.731)
+   pinned sites max |q| R 3.29 G 1.61 B 2.62 %
+5 near miss            windows  pass                                          gains [0.9579, 0.9866, 0.9744]
+   m2 g 0.9579: R +0.46 G +0.10 B -0.27
+   m3 g 0.9866: R +0.11 G +0.03 B -0.07
+   m4 g 0.9744: R +0.29 G +0.02 B -0.24
+   weave coh R 0.177 G 0.035 B 0.110 % (rms 0.515 0.435 0.718)
+   pinned sites max |q| R 1.26 G 1.46 B 1.19 %
+11 near miss           windows  pass                                          gains [1.0455, 1.0509, 1.0415]
+   m2 g 1.0455: R -0.51 G -0.03 B +0.51
+   m3 g 1.0509: R -0.56 G -0.05 B +0.52
+   m4 g 1.0415: R -0.45 G -0.06 B +0.37
+   weave coh R 0.224 G 0.027 B 0.210 % (rms 0.558 0.449 0.507)
+   pinned sites max |q| R 0.70 G 0.67 B 0.32 %
+14 near miss           windows  pass                                          gains [0.9438, 0.9485, 0.9395]
+   m2 g 0.9438: R +0.63 G +0.11 B -0.40
+   m3 g 0.9485: R +0.55 G +0.08 B -0.43
+   m4 g 0.9395: R +0.65 G +0.05 B -0.63
+   weave coh R 0.266 G 0.033 B 0.229 % (rms 0.558 0.463 0.833)
+   pinned sites max |q| R 2.11 G 1.91 B 1.86 %
+15 near miss           windows  pass                                          gains [1.0395, 1.0244, 1.0146]
+   m2 g 1.0395: R -0.40 G -0.00 B +0.46
+   m3 g 1.0244: R -0.27 G -0.03 B +0.26
+   m4 g 1.0146: R -0.18 G -0.08 B +0.06
+   weave coh R 0.144 G 0.028 B 0.181 % (rms 0.537 0.445 0.680)
+   pinned sites max |q| R 0.88 G 0.88 B 0.70 %
+== weave-real-off.txt
+2 clean                windows  pass                                          gains [1.0106, 1.0128, 0.9996]
+   m2 g 1.0106: R -0.15 G +0.01 B +0.18
+   m3 g 1.0128: R -0.20 G -0.03 B +0.14
+   m4 g 0.9996: R -0.03 G -0.03 B -0.04
+   weave coh R 0.080 G 0.026 B 0.095 % (rms 0.469 0.456 0.629)
+   pinned sites max |q| R 0.66 G 0.08 B 0.16 %
+8 clean                windows  pass                                          gains [1.0063, 0.9887, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.9887: R +0.06 G -0.00 B -0.08
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 0.064 G 0.027 B 0.085 % (rms 0.468 0.430 0.536)
+   pinned sites max |q| R 0.79 G 0.65 B 0.68 %
+13 clean               windows  pass                                          gains [0.9951, 0.9915, 0.9906]
+   m2 g 0.9951: R +0.04 G +0.07 B +0.06
+   m3 g 0.9915: R +0.03 G +0.03 B -0.05
+   m4 g 0.9906: R +0.08 G -0.00 B -0.14
+   weave coh R 0.030 G 0.028 B 0.074 % (rms 0.533 0.486 0.870)
+   pinned sites max |q| R 0.34 G 0.20 B 0.29 %
+9 fall-back            witness  offsets unmeasurable (too little scene struct gains [0.9606, 0.9177, 0.9218]
+   m2 g 0.9606: R +0.36 G +0.01 B -0.35
+   m3 g 0.9177: R +0.80 G -0.01 B -0.83
+   m4 g 0.9218: R +0.82 G -0.01 B -0.81
+   weave coh R 0.338 G 0.026 B 0.342 % (rms 0.659 0.433 0.829)
+   pinned sites max |q| R 2.37 G 1.29 B 1.84 %
+10 fall-back           witness  offsets unmeasurable (too little scene struct gains [0.8979, 0.88, 0.9463]
+   m2 g 0.8979: R +0.98 G +0.00 B -1.07
+   m3 g 0.8800: R +1.17 G -0.02 B -1.32
+   m4 g 0.9463: R +0.51 G -0.01 B -0.62
+   weave coh R 0.451 G 0.028 B 0.504 % (rms 0.675 0.426 0.754)
+   pinned sites max |q| R 3.23 G 1.61 B 2.55 %
+5 near miss            windows  pass                                          gains [0.9579, 0.9866, 0.9744]
+   m2 g 0.9579: R +0.46 G +0.10 B -0.27
+   m3 g 0.9866: R +0.11 G +0.03 B -0.07
+   m4 g 0.9744: R +0.29 G +0.02 B -0.24
+   weave coh R 0.177 G 0.035 B 0.110 % (rms 0.515 0.435 0.718)
+   pinned sites max |q| R 1.26 G 1.46 B 1.19 %
+11 near miss           windows  pass                                          gains [1.0455, 1.0509, 1.0415]
+   m2 g 1.0455: R -0.51 G -0.03 B +0.51
+   m3 g 1.0509: R -0.56 G -0.05 B +0.52
+   m4 g 1.0415: R -0.45 G -0.06 B +0.37
+   weave coh R 0.224 G 0.027 B 0.210 % (rms 0.558 0.449 0.507)
+   pinned sites max |q| R 0.70 G 0.67 B 0.32 %
+14 near miss           windows  pass                                          gains [0.9438, 0.9485, 0.9395]
+   m2 g 0.9438: R +0.63 G +0.11 B -0.40
+   m3 g 0.9485: R +0.55 G +0.08 B -0.43
+   m4 g 0.9395: R +0.65 G +0.05 B -0.63
+   weave coh R 0.266 G 0.033 B 0.229 % (rms 0.558 0.463 0.833)
+   pinned sites max |q| R 2.11 G 1.91 B 1.86 %
+15 near miss           windows  pass                                          gains [1.0395, 1.0244, 1.0146]
+   m2 g 1.0395: R -0.40 G -0.00 B +0.46
+   m3 g 1.0244: R -0.27 G -0.03 B +0.26
+   m4 g 1.0146: R -0.18 G -0.08 B +0.06
+   weave coh R 0.144 G 0.028 B 0.181 % (rms 0.537 0.445 0.680)
+   pinned sites max |q| R 0.88 G 0.88 B 0.70 %
+== weave-plant-on.txt
+8 clean x[1.000,1.000,1.000] windows  pass                                          gains [1.0063, 0.9887, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.9887: R +0.06 G -0.00 B -0.08
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 0.064 G 0.027 B 0.085 % (rms 0.468 0.430 0.536)
+   pinned sites max |q| R 0.79 G 0.65 B 0.68 %
+8 clean x[0.980,0.980,0.980] windows  pass                                          gains [1.0063, 0.9689, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.9689: R +0.06 G -0.00 B -0.08
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 0.066 G 0.027 B 0.083 % (rms 0.550 0.450 0.759)
+   pinned sites max |q| R 0.90 G 1.15 B 0.72 %
+8 clean x[0.950,0.950,0.950] windows  pass                                          gains [1.0063, 0.9393, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.9393: R +0.06 G -0.00 B -0.08
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 0.064 G 0.027 B 0.084 % (rms 0.486 0.435 0.774)
+   pinned sites max |q| R 1.09 G 1.93 B 0.91 %
+8 clean x[0.900,0.900,0.900] windows  pass                                          gains [1.0063, 0.8899, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.8899: R +0.06 G -0.00 B -0.08
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 0.066 G 0.027 B 0.084 % (rms 0.482 0.436 0.535)
+   pinned sites max |q| R 1.62 G 3.32 B 1.36 %
+8 clean x[0.800,0.800,0.800] windows  pass                                          gains [1.0063, 0.791, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.7910: R +0.06 G -0.00 B -0.08
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 0.064 G 0.027 B 0.085 % (rms 0.468 0.430 0.534)
+   pinned sites max |q| R 3.93 G 6.48 B 3.72 %
+8 clean x[1.020,1.020,1.020] windows  pass                                          gains [1.0063, 1.0085, 1.0039]
+   m2 g 1.0063: R -0.09 G +0.02 B +0.15
+   m3 g 1.0085: R +0.06 G -0.00 B -0.08
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 0.062 G 0.026 B 0.087 % (rms 0.524 0.436 0.566)
+   pinned sites max |q| R 0.34 G 0.05 B 0.48 %
+8 clean x[1.050,1.050,1.050] windows  pass                                          gains [1.0068, 1.0387, 1.004]
+   m2 g 1.0068: R -0.14 G -0.03 B +0.10
+   m3 g 1.0387: R +0.01 G -0.06 B -0.13
+   m4 g 1.0040: R -0.09 G -0.05 B -0.03
+   weave coh R 0.065 G 0.027 B 0.081 % (rms 0.508 0.432 0.555)
+   pinned sites max |q| R 1.00 G 0.97 B 0.94 %
+8 clean x[1.100,1.100,1.100] windows  pass                                          gains [1.0068, 1.0881, 1.004]
+   m2 g 1.0068: R -0.14 G -0.03 B +0.10
+   m3 g 1.0881: R +0.01 G -0.05 B -0.12
+   m4 g 1.0040: R -0.09 G -0.05 B -0.03
+   weave coh R 0.065 G 0.028 B 0.080 % (rms 0.474 0.435 0.614)
+   pinned sites max |q| R 3.45 G 2.84 B 2.95 %
+8 clean x[0.990,1.000,1.010] windows  pass                                          gains [1.0063, 0.9891, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.9891: R -0.97 G -0.04 B +0.88
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 0.397 G 0.026 B 0.369 % (rms 0.591 0.429 0.622)
+   pinned sites max |q| R 0.85 G 0.64 B 0.79 %
+8 clean x[0.970,1.000,1.030] windows  pass                                          gains [1.0063, 0.9898, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.9898: R -3.04 G -0.11 B +2.81
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 1.303 G 0.033 B 1.190 % (rms 1.354 0.428 1.235)
+   pinned sites max |q| R 2.05 G 0.63 B 1.17 %
+8 clean x[0.950,1.000,1.050] windows  pass                                          gains [1.0063, 0.9905, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.9905: R -5.11 G -0.18 B +4.73
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 2.217 G 0.047 B 2.010 % (rms 2.291 0.428 2.181)
+   pinned sites max |q| R 3.26 G 0.61 B 2.22 %
+8 clean x[0.900,0.930,0.960] windows  pass                                          gains [1.0063, 0.9206, 1.0039]
+   m2 g 1.0063: R -0.10 G +0.02 B +0.15
+   m3 g 0.9206: R -3.27 G -0.12 B +3.02
+   m4 g 1.0039: R -0.08 G -0.05 B -0.03
+   weave coh R 1.404 G 0.035 B 1.287 % (rms 1.451 0.429 1.776)
+   pinned sites max |q| R 0.92 G 2.44 B 2.46 %

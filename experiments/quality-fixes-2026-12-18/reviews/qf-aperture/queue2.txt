@@ -1,0 +1,8 @@
+r2-f800-off C:/strehl-scratch/impl/wt/qf-review-aperture/target/release/strehl.exe C:/strehl-scratch/impl/rig/caps/day12/aperture/r2-f800-stack-1797629307581-115392
+r2-f710-off C:/strehl-scratch/impl/wt/qf-review-aperture/target/release/strehl.exe C:/strehl-scratch/impl/rig/caps/day12/aperture/r2-f710-stack-1797629400141-115392
+r1-f800-on C:/strehl-scratch/impl/wt/qf-review-aperture/target/release/strehl.exe C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f800-stack-1797628965076-115392 STREHL_OPTICAL_RESTORE=on STREHL_OPTICAL_RESTORE_CUTOFF=0.403,0.452,0.520
+r1-f710-on C:/strehl-scratch/impl/wt/qf-review-aperture/target/release/strehl.exe C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f710-stack-1797628879577-115392 STREHL_OPTICAL_RESTORE=on STREHL_OPTICAL_RESTORE_CUTOFF=0.449,0.504,0.579
+r1-f560-on C:/strehl-scratch/impl/wt/qf-review-aperture/target/release/strehl.exe C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f560-stack-1797628723523-115392 STREHL_OPTICAL_RESTORE=on STREHL_OPTICAL_RESTORE_CUTOFF=0.524,0.588,0.677
+r2-f800-on C:/strehl-scratch/impl/wt/qf-review-aperture/target/release/strehl.exe C:/strehl-scratch/impl/rig/caps/day12/aperture/r2-f800-stack-1797629307581-115392 STREHL_OPTICAL_RESTORE=on STREHL_OPTICAL_RESTORE_CUTOFF=0.403,0.452,0.520
+r2-f710-on C:/strehl-scratch/impl/wt/qf-review-aperture/target/release/strehl.exe C:/strehl-scratch/impl/rig/caps/day12/aperture/r2-f710-stack-1797629400141-115392 STREHL_OPTICAL_RESTORE=on STREHL_OPTICAL_RESTORE_CUTOFF=0.449,0.504,0.579
+r1-f710-on8 C:/strehl-scratch/impl/wt/qf-review-aperture/target/release/strehl.exe C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f710-stack-1797628879577-115392 STREHL_OPTICAL_RESTORE=on STREHL_OPTICAL_RESTORE_CUTOFF=0.403,0.452,0.520

@@ -1,0 +1,4 @@
+region 1 DARKEN=0 [('gw-tibia-setae-over-ground', 1.045, 0.866)] moved 0.4481
+region 1 DARKEN=1 [('gw-tibia-setae-over-ground', 1.262, 0.848)] moved 0.3438
+region 2 DARKEN=0 [('gw-tarsus-bristles', 0.932, 0.845), ('gw-tarsomere-over-tarsomere', 0.974, 0.862)] moved 0.4317
+region 2 DARKEN=1 [('gw-tarsus-bristles', 1.149, 0.857), ('gw-tarsomere-over-tarsomere', 1.132, 0.91)] moved 0.3569

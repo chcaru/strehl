@@ -1,0 +1,5 @@
+fringe-setae-a {'coefficients': 1024, 'acts': 0.133, 'front_by_bins': 5.12, 'lum_gap_median': 1.002, 'darker_share': 0.5, 'coherence_median': 2.65}
+hair-over-eye {'coefficients': 1024, 'acts': 0.018, 'front_by_bins': 5.94, 'lum_gap_median': 1.026, 'darker_share': 0.389, 'coherence_median': 3.24}
+eye interior {'coefficients': 1600, 'acts': 0.003, 'front_by_bins': 3.7, 'lum_gap_median': 0.772, 'darker_share': 0.75, 'coherence_median': 0.93}
+eye band 8-24 master px {'coefficients': 222, 'acts': 0.077, 'front_by_bins': 5.44, 'lum_gap_median': 0.655, 'darker_share': 0.824, 'coherence_median': 1.78}
+eye band 32-48 master px {'coefficients': 222, 'acts': 0.027, 'front_by_bins': 4.32, 'lum_gap_median': 0.741, 'darker_share': 0.667, 'coherence_median': 1.35}

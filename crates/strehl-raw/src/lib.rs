@@ -467,6 +467,15 @@ pub fn decode_serial(path: &Path, buffer: Option<Vec<u16>>) -> Result<Frame, Raw
     decode_with(path, native_decoder_enabled(), buffer, None, true).map(|(f, _)| f)
 }
 
+/// Whether [`decode_serial`] takes `path` from the read-ahead shelf
+/// ([`preload::take`]): an archive this crate decodes itself. Nothing takes
+/// any other file a reader keeps there (a camera RAW, or any file under
+/// [`DECODER_ENV`]`=rawler`): it would hold its room, unread, until the pass
+/// ends (Q12 review, 2026-12-18).
+pub fn takes_preloaded(path: &Path) -> bool {
+    native_decoder_enabled() && strehl_raw_codec::archive::is_archive(path)
+}
+
 /// Archives this process has decoded in full with their whole-file SHA-256
 /// verified, by path, length and modification time: what [`decode_rows`]
 /// requires before it trusts a partial decode, which cannot be checked.
@@ -1160,6 +1169,16 @@ mod tests {
             worst < 5e-4,
             "rawler's matrix disagrees with M26's rawpy measurement by {worst}: \
              {m:?} vs {M26:?}"
+        );
+    }
+
+    #[test]
+    fn only_archives_this_crate_decodes_are_taken_from_the_read_ahead_shelf() {
+        assert!(!takes_preloaded(Path::new("frame-000001.ARW")));
+        assert!(!takes_preloaded(Path::new("b-1.arw")));
+        assert_eq!(
+            takes_preloaded(Path::new("frame-000001.straw")),
+            native_decoder_enabled()
         );
     }
 }

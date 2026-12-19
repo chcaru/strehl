@@ -1,0 +1,19 @@
+2026-12-18 10:33:31 lock taken for 9 renders
+2026-12-18 10:33:50 base-c8-gpu exit 0 master 06dd500740d129f0ba5ae7f08437663a29ec6f26ba59630d6efda8359a233208 input-unchanged True lowest-available-gb 26.7
+2026-12-18 10:34:09 off-c8-gpu exit 0 master 06dd500740d129f0ba5ae7f08437663a29ec6f26ba59630d6efda8359a233208 input-unchanged True lowest-available-gb 25.6
+2026-12-18 10:34:10 base-c8-cpu waiting: idle_s 3840 wow 0 available 32.1 GB
+2026-12-18 10:35:54 base-c8-cpu exit 1 master None input-unchanged True lowest-available-gb 9.2 STOPPED
+2026-12-18 10:35:54 batch ended after base-c8-cpu (owner back or a failure)
+2026-12-18 10:35:54 lock and ticket released
+2026-12-18 10:48:27 lock taken for 9 renders
+2026-12-18 10:48:29 on-c8-gpu waiting: idle_s 4698 wow 0 available 32.3 GB
+2026-12-18 10:49:24 on-c8-gpu exit 0 master 32f47e070246d06ca4cd7abea5ba71b26ef24a30f2e3d697f898fb8f70c70297 input-unchanged True lowest-available-gb 26.2
+2026-12-18 10:49:33 off-g9 exit 0 master 25dc361b6230b56b74016b68595638547352a8297421026d3ac9e9870c311f6f input-unchanged True lowest-available-gb 30.4
+2026-12-18 10:49:44 on-g9 exit 0 master 111c768ac99748f2096c2eec6590f7507b912177a053bf3c0e6a18f66f302ba1 input-unchanged True lowest-available-gb 28.7
+2026-12-18 10:49:53 off-g10 exit 0 master a8a2d38e0f2f0b325e4b325e6911a7fe1d2ec30a36780745b65819e9fe4afba8 input-unchanged True lowest-available-gb 30.2
+2026-12-18 10:50:04 on-g10 exit 0 master 2692ee84910557aeee40234b8088a2eae466e0375e93a16a94cd19d1218c502b input-unchanged True lowest-available-gb 28.4
+2026-12-18 10:50:23 base-g9-cpu exit 0 master 25dc361b6230b56b74016b68595638547352a8297421026d3ac9e9870c311f6f input-unchanged True lowest-available-gb 20.9
+2026-12-18 10:50:42 off-g9-cpu exit 0 master 25dc361b6230b56b74016b68595638547352a8297421026d3ac9e9870c311f6f input-unchanged True lowest-available-gb 21.0
+2026-12-18 10:51:50 base-c1-cpu exit 0 master 5d96dd27ae19985280908e50f4308aec292a343efca5745c83393a36ba032ef0 input-unchanged True lowest-available-gb 12.0
+2026-12-18 10:53:00 off-c1-cpu exit 0 master 5d96dd27ae19985280908e50f4308aec292a343efca5745c83393a36ba032ef0 input-unchanged True lowest-available-gb 11.4
+2026-12-18 10:53:00 lock and ticket released

@@ -1,0 +1,6 @@
+groups 99; changed 0
+off {'pass': 63, 'do not cover': 3, 'disagree locally': 33}
+on  {'pass': 63, 'do not cover': 3, 'disagree locally': 33}
+passing (on) closest to the local limit: [(57, 0.4795), (63, 0.4816), (32, 0.4877), (43, 0.4902), (64, 0.4953)]
+local refusals (on) closest to the limit: [(40, 0.5115), (49, 0.5172), (56, 0.5173), (69, 0.5188), (36, 0.5316)]
+groups with a gain 3 % or more off 1:

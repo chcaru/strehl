@@ -1,0 +1,4 @@
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\integration\c20\package\source\crates\strehl-ui)
+    Finished `release` profile [optimized] target(s) in 7m 05s
+Built desktop package at C:\strehl-scratch\impl\integration\c20\package
+package exit 0 (2026-12-19T00:09:34)

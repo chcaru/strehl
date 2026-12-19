@@ -383,6 +383,311 @@ fn classify_survey() {
     assert_eq!(p.dense.len(), 4);
 }
 
+/// Lane qf-survey: the shots of a survey as its journal recorded them
+/// (focus and shutter per ordinal, `grid_facts.py`).
+fn recorded(text: &str) -> Vec<Shot> {
+    let v: serde_json::Value = serde_json::from_str(text).unwrap();
+    let p = v["positions"].as_array().unwrap();
+    let c = v["codes"].as_array().unwrap();
+    p.iter()
+        .zip(c)
+        .enumerate()
+        .map(|(k, (p, c))| shot(p.as_u64().unwrap(), c.as_u64().unwrap(), k))
+        .collect()
+}
+
+/// Lane qf-survey: rig night 11's survey (and day 10's) put grid positions
+/// inside the cluster, 4 and 5 units from cluster positions. Before, the
+/// closest gap was the grid's and no cluster was found: the step read every
+/// long position (day 10's readout: "every long position (no dense
+/// cluster): 158 positions spaced 45 units"). Now the cluster is found, the
+/// grid's positions inside it with it.
+#[test]
+fn a_grid_position_inside_the_cluster_does_not_hide_it() {
+    let night11 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/n11-grid.json"
+    ));
+    let plan = classify(&night11).unwrap();
+    assert_eq!(plan.long_code, 851_978);
+    assert!(plan.dense_is_cluster, "{} dense", plan.dense.len());
+    let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    // The 25 cluster positions, 60,882 to 61,098 at 9 units, are all in it.
+    for k in 0..25 {
+        assert!(dense.contains(&(60_882 + 9 * k)), "{dense:?}");
+    }
+    // Nothing far from the cluster: every dense shot lies within it, give
+    // or take one grid spacing at the ends.
+    assert!(
+        dense.iter().all(|f| (60_837..=61_143).contains(f)),
+        "{dense:?}"
+    );
+    assert!(dense.len() <= 31, "{dense:?}");
+    let day10 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/d10-grid.json"
+    ));
+    let plan = classify(&day10).unwrap();
+    assert!(plan.dense_is_cluster);
+    let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    for k in 0..25 {
+        assert!(dense.contains(&(59_999 + 9 * k)), "{dense:?}");
+    }
+    assert!(
+        dense.iter().all(|f| (59_954..=60_260).contains(f)),
+        "{dense:?}"
+    );
+}
+
+/// Review of lane qf-survey after rig day 12 part 3: the surveys as their
+/// journals recorded them (focus target and shutter per frame, read by
+/// `journal_shots.py`). The lens-memory passes planned 41 cluster positions
+/// 28.5 and 36.6 apart; whole-unit gaps of 28 and 29 (36 and 37) with grid
+/// pairs on cluster positions left double gaps of 57 (73) that broke the run
+/// into 7 (10) shots, and the reader fell back to a sparse grid (146.3,
+/// 167.0). The noon pass at 29.0 apart found its 36 (a grid frame two gaps
+/// below now joins: 37), and the sweep-seeded pass its 61, as before.
+#[test]
+fn the_rig_day12_clusters_are_found_whole() {
+    let day12 = |name: &str| {
+        let text = match name {
+            "ap-pass1" => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-ap-pass1-grid.json"
+            ),
+            "ap-pass2" => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-ap-pass2-grid.json"
+            ),
+            "ap-pass3" => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-ap-pass3-grid.json"
+            ),
+            _ => include_str!(
+                "../../../experiments/quality-fixes-2026-12-18/reviews/qf-survey/day12-pass3-grid.json"
+            ),
+        };
+        let plan = classify(&recorded(text)).unwrap();
+        assert!(plan.dense_is_cluster, "{name}");
+        let f: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+        let mut gaps: Vec<u64> = f.windows(2).map(|w| w[1] - w[0]).collect();
+        gaps.sort_unstable();
+        (f.len(), f[0], f[f.len() - 1], gaps[gaps.len() / 2])
+    };
+    // Pass 2 (lens memory 114.1): 41 planned at 28.5, 5 of them grid pairs.
+    assert_eq!(day12("ap-pass2"), (37, 55_996, 57_195, 29));
+    // Pass 3 (lens memory 146.3): 41 planned at 36.6.
+    assert_eq!(day12("ap-pass3"), (39, 55_797, 57_334, 37));
+    // Noon, lens memory 116.1, 41 at 29.0: the same cluster, one grid frame
+    // 59 below it joined.
+    assert_eq!(day12("pass3"), (37, 55_973, 57_192, 29));
+    // Pass 1, seeded from the sweep: 55 at 26.4, as before.
+    assert_eq!(day12("ap-pass1"), (61, 55_917, 57_341, 26));
+    // The bound: 41 positions 28.9 apart have gaps of 28 and 29, and a pair
+    // at 30,029 leaves a double gap of 58, two over twice the smallest.
+    let mut all = Vec::new();
+    for k in 0..41u64 {
+        let f = (30_000.0 + 28.9 * k as f64).round() as u64;
+        all.push(shot(f, LONG, all.len()));
+        if k == 1 {
+            all.push(shot(f, SHORT, all.len()));
+        }
+    }
+    let plan = classify(&all).unwrap();
+    assert!(plan.dense_is_cluster);
+    assert_eq!(plan.dense.len(), 40, "{}", plan.dense.len());
+}
+
+/// Control for the change above: a cluster with no grid position inside
+/// is found as before, and a run at the closest gap is kept even when a
+/// larger gap would find a longer one.
+#[test]
+fn a_clean_cluster_is_found_as_before() {
+    let mut all = Vec::new();
+    for k in 0..10u64 {
+        all.push(shot(30_000 + 90 * k, LONG, all.len()));
+        all.push(shot(30_000 + 90 * k + 45, LONG, all.len()));
+        all.push(shot(30_000 + 90 * k + 45, SHORT, all.len()));
+    }
+    // The cluster at 9 units from 30,180: the grid's long-only positions
+    // inside it (30,270 and 30,360) fall on cluster positions.
+    for k in 0..25u64 {
+        all.push(shot(30_180 + 9 * k, LONG, all.len()));
+    }
+    let plan = classify(&all).unwrap();
+    assert!(plan.dense_is_cluster);
+    // The cluster alone: the grid's long-only 30,090 and 30,450 lie 90 and
+    // 54 units off, which a larger gap would take in. The grid's pairs at
+    // 30,225 and 30,315 are pairs (a short frame there too), not the
+    // cluster's, as before.
+    let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    assert_eq!(
+        dense,
+        (0..25)
+            .map(|k| 30_180 + 9 * k)
+            .filter(|f| ![30_225, 30_315].contains(f))
+            .collect::<Vec<u64>>()
+    );
+}
+
+/// Review of lane qf-survey: the step as `step_from` reports it, with only
+/// the width and its flag set.
+/// (The follow-up: the span in its own widths as well.)
+fn read(width: Option<f64>, width_low: bool) -> StepJson {
+    read_span(
+        width,
+        width_low,
+        width.map(|_| if width_low { 2.5 } else { 8.0 }),
+    )
+}
+
+fn read_span(width: Option<f64>, width_low: bool, span_widths: Option<f64>) -> StepJson {
+    StepJson {
+        width,
+        width_low,
+        span_widths,
+        ..step_from(&[], &[], &[], "test".into())
+    }
+}
+
+/// Review of lane qf-survey: the reader reads every long position when the
+/// found cluster reads low (the lane's fall-back) and when it gives no width
+/// at all (the review's addition: on rig night 11's RAWs a cluster of 20 of
+/// its 9-unit positions gave none, where every long position read 126 and
+/// the reader before the lane read the same); never without a cluster, never
+/// when the cluster is all the long positions there are, and never when the
+/// cluster's reading stands.
+#[test]
+fn every_long_position_replaces_a_cluster_that_reads_low_or_nothing() {
+    let night11 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/n11-grid.json"
+    ));
+    let plan = classify(&night11).unwrap();
+    assert!(plan.dense_is_cluster && plan.longs.len() > plan.dense.len());
+    assert_eq!(
+        every_long_instead(&plan, &read(Some(88.6), true)),
+        Some("every long position (the dense cluster spans under six sharp depths)")
+    );
+    // The follow-up (the architect's decision 2): under six of its widths,
+    // though not under four, it falls back too; at six it stands.
+    assert_eq!(
+        every_long_instead(&plan, &read_span(Some(117.5), false, Some(4.98))),
+        Some("every long position (the dense cluster spans under six sharp depths)")
+    );
+    assert_eq!(
+        every_long_instead(&plan, &read_span(Some(123.5), false, Some(6.0))),
+        None
+    );
+    // Check of the follow-up: the threshold is six, not five (a cluster of
+    // 5 to 6 of its widths reads 4 to 7 % low on night 11's survey).
+    for span in [5.0, 5.5, 5.99] {
+        assert_eq!(
+            every_long_instead(&plan, &read_span(Some(120.0), false, Some(span))),
+            Some("every long position (the dense cluster spans under six sharp depths)"),
+            "{span}"
+        );
+    }
+    assert_eq!(
+        every_long_instead(&plan, &read(None, false)),
+        Some("every long position (the dense cluster gave no width)")
+    );
+    assert_eq!(every_long_instead(&plan, &read(Some(126.0), false)), None);
+    // Without a cluster the dense set already is every long position.
+    let mut none = plan.clone();
+    none.dense_is_cluster = false;
+    none.dense = none.longs.clone();
+    assert_eq!(every_long_instead(&none, &read(None, false)), None);
+    assert_eq!(every_long_instead(&none, &read(Some(88.6), true)), None);
+    // A cluster that is every long position: nothing else to read.
+    let mut all = plan.clone();
+    all.dense = all.longs.clone();
+    assert_eq!(every_long_instead(&all, &read(None, false)), None);
+}
+
+/// Review of lane qf-survey (the architect's decision 3): a width from the
+/// fall-back says so, with the cluster's own reading and the grid's long
+/// frames a width (night 11: the grid outside its cluster is 45 apart, 2.8
+/// frames a width at 125.8).
+#[test]
+fn the_fall_back_says_where_its_width_came_from() {
+    let night11 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/n11-grid.json"
+    ));
+    let plan = classify(&night11).unwrap();
+    let cluster = read_span(Some(88.6), true, Some(2.48));
+    let mut every = read_span(Some(125.8), false, Some(65.1));
+    let kind = every_long_instead(&plan, &cluster).unwrap();
+    every.fallback = Some(fallback_json(&plan, kind, &cluster, &every));
+    let v = serde_json::to_value(&every).unwrap();
+    let f = &v["fallback"];
+    assert_eq!(f["reason"], kind);
+    assert_eq!(f["cluster"]["width"], 88.6);
+    assert_eq!(f["grid_spacing"], 45.0);
+    let fpw = f["grid_frames_per_width"].as_f64().unwrap();
+    assert!((fpw - 125.8 / 45.0).abs() < 1e-9, "{fpw}");
+    assert_eq!(
+        f["grid_positions"].as_u64().unwrap() as usize,
+        plan.longs.len() - plan.dense.len()
+    );
+    // Absent when the cluster's reading stands (the JSON as before).
+    let v = serde_json::to_value(read(Some(126.0), false)).unwrap();
+    assert!(v.get("fallback").is_none());
+}
+
+/// Check of the rig-day-12 fix: a survey as the planner makes it for a
+/// sweep seed of 56.6 (55 positions 12.58 apart, the grid 56.6 apart): grid
+/// long frames split cluster gaps into 6 and 7, and grid pairs on cluster
+/// positions leave double gaps of 25. With `2 g + 2` alone the reader kept
+/// 4 of the cluster's 51 single long frames (47 missing: the first run
+/// passed at a split gap); grown by its own median it takes them all, and nothing
+/// beyond one double gap of the cluster.
+#[test]
+fn a_cluster_split_by_grid_frames_is_found_whole() {
+    let round = |x: f64| (x + 0.5).floor() as u64;
+    let (w, s, count) = (56.6f64, 56.6 / 4.5, 55usize);
+    let (r0, r1) = (40_000.0f64, 41_350.0f64);
+    let busiest = 40_270.0;
+    let (lo, hi) = (r0 - 3.0 * w, r1 + 2.0 * w);
+    let n = ((hi - lo) / w).ceil() as usize + 1;
+    let mut taken: Vec<(u64, u64)> = Vec::new();
+    for i in 0..n {
+        let p = round(lo + w * i as f64);
+        taken.push((p, LONG));
+        if i % 2 == 0 || i + 1 == n {
+            taken.push((p, SHORT));
+        }
+    }
+    let start = busiest - s * (count as f64 - 1.0) / 2.0;
+    let cluster: Vec<u64> = (0..count).map(|i| round(start + s * i as f64)).collect();
+    taken.extend(cluster.iter().map(|&p| (p, LONG)));
+    taken.sort_unstable();
+    taken.dedup();
+    let all: Vec<Shot> = taken
+        .iter()
+        .enumerate()
+        .map(|(k, &(p, c))| shot(p, c, k))
+        .collect();
+    let pairs: std::collections::BTreeSet<u64> =
+        taken.iter().filter(|t| t.1 == SHORT).map(|t| t.0).collect();
+    let singles: Vec<u64> = cluster
+        .iter()
+        .copied()
+        .filter(|p| !pairs.contains(p))
+        .collect();
+    let plan = classify(&all).unwrap();
+    assert!(plan.dense_is_cluster);
+    let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    let missing: Vec<&u64> = singles.iter().filter(|p| !dense.contains(p)).collect();
+    assert!(
+        missing.is_empty(),
+        "{} of {} missing: {missing:?}",
+        missing.len(),
+        singles.len()
+    );
+    let reach = 2 * (s.ceil() as u64) + 2;
+    assert!(
+        dense
+            .iter()
+            .all(|f| cluster[0] - reach <= *f && *f <= cluster[count - 1] + reach),
+        "{dense:?}"
+    );
+}
+
 #[test]
 fn spread_keeps_the_ends() {
     let shots: Vec<Shot> = (0..30)

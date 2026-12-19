@@ -1,0 +1,91 @@
+== spacing 10 jobs
+  sp-ref15-r1v2                ch 800 in [560, 800] kept Y ctl 1.004 fr[33,17] | f560 M 1.016 +-0.005/0.006 n124 dz-4
+                               f/8: f/5.6 no better
+  sp-ref30-r1v2                ch 800 in [560, 800] kept Y ctl 1.003 fr[17,17] | f560 M 1.018 +-0.005/0.007 n124 dz-4
+                               f/8: f/5.6 no better
+  sp-ref30x-r1v2               ch 800 in [560, 800] kept Y ctl 0.999 fr[16,17] | f560 M 1.015 +-0.005/0.006 n117 dz-4
+                               f/8: f/5.6 no better
+  sp-p1-r1                     ch 800 in [560, 800] kept Y ctl 1.000 fr[26,17] | f560 M 0.927 +-0.029/0.005 n119 dz+20
+                               f/8: f/5.6 no better
+  sp-p1-r1-all33               ch 800 in [560, 800] kept Y ctl 1.000 fr[26,33] | f560 M 0.925 +-0.030/0.004 n127 dz+20
+                               f/8: f/5.6 no better
+  sp-ref15-r2v1                ch 800 in [560, 800] kept Y ctl 0.995 fr[33,17] | f560 M 0.985 +-0.004/0.006 n124 dz+5
+                               f/8: f/5.6 no better
+  sp-ref30-r2v1                ch 800 in [560, 800] kept Y ctl 0.998 fr[17,17] | f560 M 0.982 +-0.005/0.007 n124 dz+4
+                               f/8: f/5.6 no better
+  sp-ref30x-r2v1               ch 800 in [560, 800] kept Y ctl 0.991 fr[16,17] | f560 M 0.985 +-0.004/0.007 n120 dz+5
+                               f/8: f/5.6 no better
+  sp-p1-r2                     ch 800 in [560, 800] kept Y ctl 1.000 fr[26,17] | f560 M 0.910 +-0.032/0.005 n123 dz+25
+                               f/8: f/5.6 no better
+  sp-p1-r2-all33               ch 800 in [560, 800] kept Y ctl 1.000 fr[26,33] | f560 M 0.913 +-0.030/0.003 n128 dz+24
+                               f/8: f/5.6 no better
+  chosen: {800: 10}
+  f560 read 0.910 .. 1.018 (max/min 1.119), n 10, whole error up to 0.032
+== ref15 2 jobs
+  ref15-r1                     ch 800 in [800] kept n ctl 0.995 fr[33,17,17] | f560 M 0.800 +-0.012/0.007 n120 dz+23; f1100 M 0.832 +-0.008/0.003 n124 dz-19
+                               f/8: finest detail ×1.25 over f/5.6; finest detail ×1.20 over f/11
+  ref15-r2                     ch 800 in [800] kept n ctl 1.004 fr[33,17,17] | f560 M 0.801 +-0.010/0.007 n115 dz+28; f1100 M 0.832 +-0.007/0.004 n124 dz-22
+                               f/8: finest detail ×1.25 over f/5.6; finest detail ×1.20 over f/11
+  chosen: {800: 2}
+  f560 read 0.800 .. 0.801 (max/min 1.001), n 2, whole error up to 0.014
+  f1100 read 0.832 .. 0.832 (max/min 1.000), n 2, whole error up to 0.009
+== bf-g9x24 6 jobs
+  bf-g9x24-c22377              ch 800 in [800] kept n ctl 1.002 fr[25,9] | f560 M 0.752 +-0.015/0.007 n41 dz-3
+                               f/8: finest detail ×1.33 over f/5.6
+  bf-g9x24-c22489              ch 800 in [800] kept n ctl 0.999 fr[25,9] | f560 M 0.799 +-0.007/0.015 n60 dz+0
+                               f/8: finest detail ×1.25 over f/5.6
+  bf-g9x24-c22601              ch 800 in [800] kept n ctl 0.994 fr[25,9] | f560 M 0.789 +-0.013/0.010 n30 dz+7
+                               f/8: finest detail ×1.27 over f/5.6
+  bf-g9x24-c22713              ch 800 in [800] kept n ctl 1.001 fr[25,9] | f560 M 0.799 +-0.050/0.019 n16 dz+9
+                               f/8: finest detail ×1.25 over f/5.6
+  bf-g9x24-c22825              ch 800 in [800] kept n ctl 1.005 fr[25,9] | f560 M 0.763 +-0.011/0.014 n31 dz+13
+                               f/8: finest detail ×1.31 over f/5.6
+  bf-g9x24-c22937              ch 800 in [800] kept n ctl 1.002 fr[25,9] | f560 M 0.769 +-0.005/0.010 n159 dz+14
+                               f/8: finest detail ×1.30 over f/5.6
+  chosen: {800: 6}
+  f560 read 0.752 .. 0.799 (max/min 1.062), n 6, whole error up to 0.054
+== bf-g17w40 6 jobs
+  bf-g17w40-c22377             ch 800 in [800] kept n ctl 1.002 fr[25,17] | f560 M 0.752 +-0.016/0.004 n41 dz-3
+                               f/8: finest detail ×1.33 over f/5.6
+  bf-g17w40-c22489             ch 800 in [800] kept n ctl 0.999 fr[25,17] | f560 M 0.801 +-0.007/0.006 n58 dz+0
+                               f/8: finest detail ×1.25 over f/5.6
+  bf-g17w40-c22601             ch 800 in [800] kept n ctl 0.994 fr[25,17] | f560 M 0.787 +-0.013/0.007 n29 dz+7
+                               f/8: finest detail ×1.27 over f/5.6
+  bf-g17w40-c22713             ch 800 in [800] kept n ctl 1.001 fr[25,17] | f560 M 0.787 +-0.041/0.011 n15 dz+10
+                               f/8: finest detail ×1.27 over f/5.6
+  bf-g17w40-c22825             ch 800 in [800] kept n ctl 1.005 fr[25,17] | f560 M 0.770 +-0.010/0.006 n28 dz+13
+                               f/8: finest detail ×1.30 over f/5.6
+  bf-g17w40-c22937             ch 800 in [800] kept n ctl 1.002 fr[25,17] | f560 M 0.770 +-0.004/0.006 n154 dz+14
+                               f/8: finest detail ×1.30 over f/5.6
+  chosen: {800: 6}
+  f560 read 0.752 .. 0.801 (max/min 1.065), n 6, whole error up to 0.042
+== bf-g17w45 6 jobs
+  bf-g17w45-c22377             ch 800 in [800] kept n ctl 1.002 fr[25,17] | f560 M 0.752 +-0.015/0.004 n42 dz-3
+                               f/8: finest detail ×1.33 over f/5.6
+  bf-g17w45-c22489             ch 800 in [800] kept n ctl 0.999 fr[25,17] | f560 M 0.797 +-0.008/0.007 n65 dz+1
+                               f/8: finest detail ×1.25 over f/5.6
+  bf-g17w45-c22601             ch 800 in [800] kept n ctl 0.994 fr[25,17] | f560 M 0.789 +-0.011/0.012 n38 dz+6
+                               f/8: finest detail ×1.27 over f/5.6
+  bf-g17w45-c22713             ch 800 in [800] kept n ctl 1.001 fr[25,17] | f560 M 0.789 +-0.042/0.013 n16 dz+9
+                               f/8: finest detail ×1.27 over f/5.6
+  bf-g17w45-c22825             ch 800 in [800] kept n ctl 1.005 fr[25,17] | f560 M 0.775 +-0.012/0.005 n33 dz+13
+                               f/8: finest detail ×1.29 over f/5.6
+  bf-g17w45-c22937             ch 800 in [800] kept n ctl 1.002 fr[25,17] | f560 M 0.769 +-0.005/0.006 n161 dz+15
+                               f/8: finest detail ×1.30 over f/5.6
+  chosen: {800: 6}
+  f560 read 0.752 .. 0.797 (max/min 1.060), n 6, whole error up to 0.044
+== bf-g13w40 6 jobs
+  bf-g13w40-c22377             ch 800 in [800] kept n ctl 1.002 fr[25,13] | f560 M 0.746 +-0.018/0.007 n32 dz-3
+                               f/8: finest detail ×1.34 over f/5.6
+  bf-g13w40-c22489             ch 800 in [800] kept n ctl 0.999 fr[25,13] | f560 M 0.808 +-0.007/0.006 n47 dz+0
+                               f/8: finest detail ×1.24 over f/5.6
+  bf-g13w40-c22601             ch 800 in [800] kept n ctl 0.994 fr[25,13] | f560 M 0.774 +-0.009/0.010 n22 dz+7
+                               f/8: finest detail ×1.29 over f/5.6
+  bf-g13w40-c22713             ch 800 in [800] kept n ctl 1.001 fr[25,13] | f560 M 0.779 +-0.047/0.011 n13 dz+9
+                               f/8: finest detail ×1.28 over f/5.6
+  bf-g13w40-c22825             ch 800 in [800] kept n ctl 1.005 fr[25,13] | f560 M 0.766 +-0.011/0.008 n18 dz+12
+                               f/8: finest detail ×1.31 over f/5.6
+  bf-g13w40-c22937             ch 800 in [800] kept n ctl 1.002 fr[25,13] | f560 M 0.774 +-0.005/0.008 n113 dz+14
+                               f/8: finest detail ×1.29 over f/5.6
+  chosen: {800: 6}
+  f560 read 0.746 .. 0.808 (max/min 1.084), n 6, whole error up to 0.048
