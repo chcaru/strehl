@@ -203,8 +203,12 @@ window, settings, receiver, host, camera, plugs or holds. Lines as read from the
   `aperture` 1100 and its 17 (59,852 to 60,332), then `aperture` 800: the camera left at f/8.
 - `pass.aperture.plan`: 34 RAWs, spacing 30.0 (a quarter of the survey's 120.2), 115 s by the host's timing.
 - Aperture row: "f/8: finest detail x1.36 over f/5.6; finest detail x1.30 over f/11" | "16 RAWs each at f/5.6
-  and f/11 against the survey's 33 at f/8; 109 tiles, 8 s" (16: the series' last frame served two asked
-  positions). `within_error` [800], `kept_within_error` false; frames' errors 0.007 and 0.002.
+  and f/11 against the survey's 33 at f/8; 109 tiles, 8 s" (16: the stand-in's doing, not the product's. The
+  arms asked 17 distinct positions from 59,865 and 59,852, below the series' first frame at 59,902, so the
+  stand-in's nearest-frame pick (`aphost.py` `arm`, a set of ordinals) gave 59,902 for the two lowest positions
+  of each arm and copied 16 frames. The real host takes 17 distinct positions, and `arm_shots` keeps one shot a
+  position, so a real arm reads 17; only a position clamped at an end of the lens's travel could repeat. 16 at
+  30 units reads as steadily as 17: the 13- and 15-frame runs of control 2a.) `within_error` [800], `kept_within_error` false; frames' errors 0.007 and 0.002.
 - Readout Sharp depth "120 units" with "101 to 146 across the subject · 62 RAWs 26 apart"; the result's summary
   "... about 120 focus units; a step of 17 suits it"; Plan "Step 17": readout and summary agree (no
   restatement: f/8 kept).
