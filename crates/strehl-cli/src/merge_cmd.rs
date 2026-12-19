@@ -7403,7 +7403,7 @@ impl BandWorker {
                                 widen,
                                 reach,
                                 tag,
-                                pinned_white: f.pinned_white(),
+                                pinned_lift: f.pinned_lift(),
                             }),
                         )
                     })
@@ -10900,6 +10900,9 @@ fn run_pyramid_prepared_with_sensor(
     optical_restore::set_capture(&opts.dir, paths.first().map(|p| p.as_path()));
     depth_guide::set_focus_step(&opts.dir)?;
     optical_restore::set_noise(&noise);
+    // Lane qf-pinned: a misspelt value fails here, also on a capture
+    // without highlight groups (where no frame would read it).
+    crate::highlight_fusion::pinned_hue()?;
     // Plan S4/X6: the capture's subject (or `--subject`) places the write's
     // white on its diffuse level; none, and the tone is the frame rule's.
     let _tone_subject = image_out::tone_subject::activate(&opts.dir)?;

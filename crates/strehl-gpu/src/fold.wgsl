@@ -1749,16 +1749,20 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
             if (covered) {
                 let at = p.a.x + i;
                 let keep = 1.0 - wt;
-                // STREHL_HIGHLIGHT_PINNED_HUE=white (flag 8): where the
+                // STREHL_HIGHLIGHT_PINNED_HUE=lift (flag 8): where the
                 // photosite's largest raw companion sample (`hl_pin_max`, the
-                // plane after w2) reaches the companion's pin, its largest
-                // white-balanced sample (the plane after that) over this
-                // colour's gain: one neutral level in every colour.
+                // plane after w2) reaches the companion's pin and this
+                // colour's own sample is at 0.9 of it (the engine's
+                // `LIFT_OWN`), the larger of its sample and the photosite's
+                // largest white-balanced sample (the plane after that) over
+                // this colour's gain: a clipped colour raised, never lowered.
                 var vb = v;
                 if ((p.c.z & 8u) != 0u) {
                     let n = lw * p.b.w;
                     let m = rgbw[p.e.w + n + i];
-                    if (m >= p.g.w) { vb = rgbw[p.e.w + 2u * n + i] * p.f.y; }
+                    if (m >= p.g.w && v >= 0.9 * p.g.w) {
+                        vb = max(v, rgbw[p.e.w + 2u * n + i] * p.f.y);
+                    }
                 }
                 work[at] = work[at] * keep + (p.f.z * vb) * wt;
                 atomicAdd(&hl_counts[0], 1u);
@@ -1781,7 +1785,7 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
     }
 }
 
-// STREHL_HIGHLIGHT_PINNED_HUE=white: the companion's sample of one plane at
+// STREHL_HIGHLIGHT_PINNED_HUE=lift: the companion's sample of one plane at
 // every site of the rect, exactly as `hl_blend` reads it (zero where a
 // native site has none), and the same times this colour's white-balance
 // gain (f.z), stored (flag 16, the photosite's first colour) or kept as the

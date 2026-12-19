@@ -4408,9 +4408,10 @@ REGISTRY: dict[str, Declared] = {
         backend="pyramid",
         evidence=(
             "highlight-fusion.rs pinned_hue() and Fusion::apply_planes, the device's hl_pin_max and hl_blend "
-            "(flag 8): `white`, at a photosite where any colour's companion sample reaches the companion's pin, "
-            "every colour takes one white-balanced level, the largest of its colours'; anything but off or white "
-            "fails the render. Off byte-identical (lane qf-pinned)."
+            "(flag 8): `lift`, at a photosite where any colour's companion sample reaches the companion's pin, "
+            "each colour at 0.9 of that pin or more is raised to the photosite's largest white-balanced level, "
+            "never lowered; the lateral-colour preview blends as off; anything but off or lift fails the render "
+            "at its start. Off byte-identical (lane qf-pinned)."
         ),
         note="Lane qf-pinned (quality fixes of 2026-12-18, Q17): violet inside white where every rung pins; off.",
     ),

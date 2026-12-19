@@ -1080,11 +1080,12 @@ pub struct Companion<'a> {
     /// Where the frame's counts go ([`GpuFold::fusion_counts`]), below
     /// [`FUSION_TAGS`].
     pub tag: u32,
-    /// `STREHL_HIGHLIGHT_PINNED_HUE=white` in the engine: at a photosite
-    /// where any colour's companion sample reaches `companion_pin`, every
-    /// colour of it blends the largest of them (`hl_pin_max`). `false`
-    /// records exactly the dispatches of before.
-    pub pinned_white: bool,
+    /// `STREHL_HIGHLIGHT_PINNED_HUE=lift` in the engine: at a photosite
+    /// where any colour's companion sample reaches `companion_pin`, each
+    /// colour at 0.9 of that pin or more is raised to the photosite's
+    /// largest white-balanced level (`hl_pin_max`, `hl_blend` flag 8), never
+    /// lowered. `false` records exactly the dispatches of before.
+    pub pinned_lift: bool,
 }
 
 /// Count tags [`GpuFold::fusion_counts`] can hold between reads.
@@ -1119,12 +1120,12 @@ struct StagedFusion {
     pin: f32,
     companion_pin: f32,
     tag: u32,
-    pinned_white: bool,
+    pinned_lift: bool,
 }
 
 /// The fusion's regions past the channel planes in `rgbw`: the two window
 /// maxima (padded) and the green weights (and, for
-/// [`Companion::pinned_white`], two planes of photosite maxima after them).
+/// [`Companion::pinned_lift`], two planes of photosite maxima after them).
 #[derive(Clone, Copy, Debug)]
 struct FusionScratch {
     wide: u32,
@@ -1212,7 +1213,7 @@ fn site_channel_of(s: usize) -> usize {
 }
 
 /// The fold planes holding one photosite's colours, for
-/// [`Companion::pinned_white`]: with carried channels, each CFA site with
+/// [`Companion::pinned_lift`]: with carried channels, each CFA site with
 /// its two carried planes ([`CARRIED_SITES`]); without, the quad's four
 /// sites.
 fn pinned_groups(planes: usize) -> Vec<Vec<usize>> {
@@ -1948,14 +1949,14 @@ impl GpuFold {
     fn ensure_fusion_scratch(
         &mut self,
         [w, h]: [usize; 2],
-        pinned_white: bool,
+        pinned_lift: bool,
     ) -> Result<(), String> {
         let pad = FUSION_WIDEN_MAX + 3;
         let padded = ((w + 2 * pad) * (h + 2 * pad)) as u64;
         let n0 = self.layout.sizes[0].pixels() as u64;
-        // [`Companion::pinned_white`]: two more level-0 planes after w2, the
+        // [`Companion::pinned_lift`]: two more level-0 planes after w2, the
         // photosites' largest raw and white-balanced companion samples.
-        let planes0 = if pinned_white { 4 } else { 2 };
+        let planes0 = if pinned_lift { 4 } else { 2 };
         let rows = 2 * ((w + 2 * pad) * h) as u64;
         if rows > self.layout.rgb_len {
             return Err(
@@ -2768,7 +2769,7 @@ impl GpuFold {
         let f = &c.frame;
         self.ensure_comp()?;
         let pad = c.widen + 3;
-        self.ensure_fusion_scratch(c.active_size, c.pinned_white)?;
+        self.ensure_fusion_scratch(c.active_size, c.pinned_lift)?;
         let comp_slot = match self.comp_keys.iter().position(|k| *k == Some(c.key)) {
             Some(s) => s,
             None => {
@@ -2844,7 +2845,7 @@ impl GpuFold {
             pin: c.pin,
             companion_pin: c.companion_pin,
             tag: c.tag,
-            pinned_white: c.pinned_white,
+            pinned_lift: c.pinned_lift,
         })
     }
 
@@ -3105,7 +3106,7 @@ impl GpuFold {
                 g: [f.ramp[0], f.ramp[1], f.pin, f.companion_pin],
             }
         };
-        if f.pinned_white {
+        if f.pinned_lift {
             // Photosite by photosite: its colours' largest raw and
             // white-balanced companion samples (flag 16 stores the first;
             // f.z is the colour's gain), then each colour's blend reading
@@ -4664,7 +4665,7 @@ impl GpuFold {
 }
 
 #[cfg(test)]
-mod pinned_white_tests {
+mod pinned_lift_tests {
     use super::*;
 
     #[test]
