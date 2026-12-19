@@ -6,8 +6,9 @@
 qh-shadow and its review folded in at 07:30.
 
 **Update 2026-12-19:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and Q16
-behind a switch that is off; Q15's prototype was a reviewed negative. Candidate 20 is packaged and not
-installed. Each outcome is under its entry, and the round's new findings are Q34 to Q48 in section 11.
+behind a switch that is off; candidate 20 was installed on the PC at 01:51 on 2026-12-19. Q1's re-stack
+is made and reviewed, nothing replaced yet; Q15 is parked pending the owner's answer. Each outcome is
+under its entry, and the round's new findings are Q34 to Q56 in section 11.
 
 The owner asked for a hunt for image quality that Strehl loses or could gain, end to end, and for "a log
 of opportunities and proposed solutions/fixes ... you should be confident of the opportunities" (the
@@ -120,6 +121,15 @@ line once the Web file was found to go only to files the owner shares by hand.
 - Outcome (quality fixes of 2026-12-18): **waits for candidate 20's install.** The owner said yes, after
   the fixes ([round README](../../experiments/quality-fixes-2026-12-18/README.md), "The owner's words").
   Candidate 20 (`desktop-0af176782e80c7dc`) is packaged and not installed.
+- Outcome, later on 2026-12-19: **re-stacked and exported again outside the library, reviewed; nothing
+  replaced, the owner asked.** Candidate 20 was installed at 01:51. Lane `qf-restack` made fresh files
+  with candidate 20's package: no black pits in any, no zipper or grid in any re-stacked one (MEASURED).
+  The review's verdicts: butterfly (export again), green scarab and glitter weevil safe to replace;
+  dragonfly safe with a caveat (a multicoloured cluster inside one fused glint, Q50; its glints are now
+  the cyan the camera measured, the published white a clip); green-gold scarab safe from its 12-05
+  capture. Its ground is still not black and the Web size and artist tags were not made: the desktop
+  only (Q53). Records: [qf-restack.md](../../experiments/quality-fixes-2026-12-18/qf-restack.md),
+  [reviews/qf-restack.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-restack.md).
 
 #### Q2: colour-manage the monitor before judging colour
 
@@ -204,6 +214,14 @@ line once the Web file was found to go only to files the owner shares by hand.
   Owner pairs:
   [r6](../../experiments/quality-hunt-2026-12-18/reviews/qh-atlas/owner-pairs/r6-ggs-fresh-vs-laddercapture-4800-4760-96-T3z4.png),
   `qh-atlas/owner-pairs/e6-*`.
+- Outcome (quality fixes of 2026-12-18, re-stack of 2026-12-19): **the ladder arm is not ready.** With
+  candidate 20 the ladder capture's plateau is gone (the pink-violet patch fixed), but a band of bright
+  green speckle runs beside the specular stripe, visible at T1 (MEASURED: 171 points per 10 000 pixels
+  at the band edge against 14 in the 12-05 capture). It is in candidate 19 too and needs highlight
+  fusion, though no site there is fused in any frame (Q49). Until it is fixed, publish from the 12-05
+  capture (safe to replace). Records:
+  [qf-restack.md](../../experiments/quality-fixes-2026-12-18/qf-restack.md),
+  [reviews/qf-restack.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-restack.md) section 3.
 
 #### Q5: write the Web preset as "Both in one file" for files shared by hand
 
@@ -568,6 +586,17 @@ line once the Web file was found to go only to files the owner shares by hand.
   `qf-veil-surface`. Records: [qf-veil.md](../../experiments/quality-fixes-2026-12-18/qf-veil.md) (the
   code as `qf-veil/prototype.patch`),
   [reviews/qf-veil.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-veil.md).
+- Outcome, later on 2026-12-19: **parked pending the owner's answer.** Three further steps (lane
+  `qf-veil-surface`). Step 0 (a depth surface, a matte and a composite, outside the engine) reported
+  its lines met; a fresh review refuted it (over the close-up's whole frame the composite acts in 53
+  wrong regions, black voids at glints in 11; the engine design undersized; build not funded). One
+  bounded round 2 failed its lines narrowly: no void and nothing outside the targets on five subjects,
+  hairs kept, but the eye still 16 / 10 / 8 % above its own frames at 8 / 16 / 24 px from the edge
+  (line 8 %), from today's +38 to +46 % (MEASURED). Routes priced (DERIVED): automatic, depth-bin sums
+  on the device, 12 to 18 days plus 2 for the criterion; by hand, a Develop brush with a region
+  re-fold, 7 to 9 days. Records:
+  [qf-veil-surface.md](../../experiments/quality-fixes-2026-12-18/qf-veil-surface.md),
+  [reviews/qf-veil-surface.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-veil-surface.md).
 
 #### Q16: the restoration's cutoff is fitted afresh in every render and moves
 
@@ -1603,3 +1632,110 @@ programs change. Nothing here is built unless the entry says so.
   from the memory available (same bytes); (b) set the smoothness limits from the same-against-same
   spread, or take more runs per cell. ARGUED.
 - Size: (a) medium, (b) small. Needs: PC only.
+
+### 11.3 Found later on 2026-12-19 (the install, the re-stack and its review)
+
+Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as above.
+
+#### Q49: green speckle beside a fused specular stripe (the green-gold scarab's ladder capture)
+
+- What was seen: a band of bright green points along the edge of the specular stripe, 70 to 150 px from
+  it, plainly visible at T1, in the ladder capture's master with candidate 19 and candidate 20 alike;
+  the 12-05 capture of the same subject shows about a twelfth as much.
+- Evidence: MEASURED (`reviews/qf-restack.md` section 3; `qf-restack.md`, "What improved"). 171 points
+  per 10 000 pixels at the band edge, 66 with highlight fusion off, 104 with the restoration off, 371
+  with the input-range hull clamp off; the glint layer, the shift fallback and the ensemble gate leave it
+  bit for bit. No site at the band edge is fused in any of 1,084 frames: fused light reaches it through
+  the fold. Where in the fold: the pyramid's reconstruction beside a stripe at 40 times white, with the
+  clamp deciding what is left (ARGUED; the per-band winners were not read).
+- Proposed fix (the review's, ARGUED, not built): keep the fused excess out of the pyramid: fold each
+  fused sample cut at a small multiple of the base pin and add the excess back at the fused sites after
+  the collapse, as the glint layer already carries glints round the restoration. Controls first: the
+  12-05 capture unchanged, the ladder's violet-patch gain kept.
+- Size: medium (the fused values enter the fold on the device). Needs: PC only. Lane `qf-fusion` works
+  on it.
+
+#### Q50: a multicoloured cluster inside a fused glint (the dragonfly)
+
+- What was seen: at about (5765, 2750) the re-stacked dragonfly has red, magenta, blue and yellow pixels
+  in blocks of two or three, about 10 x 12 px, inside a glint the published file draws as a white blob.
+- Evidence: MEASURED (`reviews/qf-restack.md` section 2, "The dragonfly's multicoloured cluster";
+  `crops/dfly-colour-cluster-*`). It is in the master. The highlight frames hold a near-white glint
+  there, no sample pinned in any of 304. Highlight fusion off removes it; the refused groups not
+  rebuilt, the witness's member offsets, the glint layer off and the restoration off leave it. Which part
+  of the fusion makes it is UNVERIFIED (a companion borrowed from another plane, or the placement of a
+  three-pixel glint's colours).
+- Proposed fix: none yet; find the fusion step first. Lane `qf-fusion` works on it.
+- Size: unknown until the step is found. Needs: PC only.
+
+#### Q51: red dots near the dragonfly's glint glow (unverified)
+
+- What was seen: five dim red dots at the lower edge of the brightest glint's glow in the re-stacked
+  dragonfly, where the published file had blue and green ones; one is reddish in the published file too.
+- Evidence: UNVERIFIED (`reviews/qf-restack.md` section 4, "The red dots"). No frame pins any colour
+  there; the reddest quad near each dot is 1.3 to 2.3 times redder than its surround in all four members,
+  but ten places chosen at random read 1.2 to 3.4, one a genuinely red quad: the RAW test cannot tell
+  these dots from the wing's own warm specks. They are not clipping artefacts.
+- Proposed fix: none; a finer test only if the owner sees them.
+- Size: small to look. Needs: nothing yet.
+
+#### Q52: `strehl align` makes only the ordinary map, silently
+
+- What was seen: `strehl align <capture> --out` solves only the ordinary map even with
+  `STREHL_ALIGN_TILES=infocus` set, and says nothing; a render solves both and keeps the in-focus map by
+  its census. A render given the `align` map through `STREHL_WARPMAP` therefore differs from the
+  render's own (the ladder: `f500cc48...` against `6816d8d2...`).
+- Evidence: MEASURED and VERIFIED (`qf-restack.md`, "Alignment isolation"; `reviews/qf-restack.md`
+  section 5: `run_with_frames` in `align_cmd.rs` never calls the in-focus solve; with `STREHL_WARPMAP`
+  naming the render's own in-focus map, two masters were reproduced bit for bit).
+- Proposed fix: `align` runs the in-focus solve when asked (or refuses the variable); until then the
+  rule for agents: `STREHL_WARPMAP` isolates a render only when it names the map the render would solve.
+  Check with `grep ^strategy <map>` (`S4-infocus-information-v1` wanted), or take the map from a first
+  render's private `STREHL_CACHE_DIR`.
+- Size: small. Needs: PC only.
+
+#### Q53: no Web size or artist tags from the command line; only the desktop seeds the ground key
+
+- What was seen: the re-stack could not make Web-size files (no resize or output sharpening on the
+  command line), the fresh files lack the artist and copyright tags, and the green-gold scarab's ground
+  stays unkeyed, because only the desktop's Develop seeds the ground key when a photograph opens.
+- Evidence: VERIFIED by reading (`qf-restack.md`, "The ground key" and "Not done, and why":
+  `seed_ground_key` in `crates/strehl-ui/src/edit-workspace.rs` is called only from the desktop's loader;
+  `develop_cmd.rs` exports the recipe as saved).
+- Proposed fix: give `strehl-cli develop` the export's resize, output sharpening and tags, and a
+  `--seed-ground-key` that calls the same function, so an agent can finish a picture as the desktop
+  does. ARGUED. Meanwhile the owner opens the four unkeyed pictures in Develop and exports from there.
+- Size: small to medium. Needs: PC only.
+
+#### Q54: a receiver started from an agent's tool sits inside that tool's job object
+
+- What was seen: during the install the receiver started from the install agent's PowerShell tool ran
+  inside that tool's job object (`IsProcessInJob` true) and held the tool's call open; the end of the
+  job could have taken the owner's receiver with it.
+- Evidence: MEASURED (`install-candidate-20-record.md`, "Differences from the steps"). It was stopped by
+  its id and started again from a shell outside any job (`IsProcessInJob` false).
+- Proposed fix: the install steps start the receiver outside the agent's job (as that record did) and
+  check `IsProcessInJob` after the start; or the start script detaches the receiver itself. ARGUED.
+- Size: small. Needs: PC only (steps or the start script).
+
+#### Q55: a disconnected host takes no plan, so restoring the plan after a restart powers the camera
+
+- What was seen: after the key renewal's service restart the host held an empty plan; a disconnected
+  host takes no settings, so putting the owner's plan back needed the camera powered (about 13 s, no
+  lamp, no capture, no live view). The restart also made the host forget its run counter and the runs it
+  had named, which cannot be put back.
+- Evidence: MEASURED (`install-candidate-20-record.md` section C.4 and "Differences from the steps").
+- Proposed fix: the host keeps the plan across a restart (on its own disk), or accepts a plan while
+  disconnected and applies it at the next connect. ARGUED.
+- Size: small to medium. Needs: a Pi payload change.
+
+#### Q56: the camera wakes at its last capture's exposure, not the one set before power-off
+
+- What was seen: at rig day 12 part 3 the camera woke at part 2's last exposure (ISO 100, 0.5 s, f/5.6),
+  not at the f/8 and 1 s that part 2's restore had set and read back before power-off.
+- Evidence: MEASURED (`rig-day12.md` part 3, "Build and set-up"). Known ground: the
+  [setup page spec](2026-11-setup-page-spec.md)'s rig traps (the camera keeps its last capture's
+  exposure).
+- Proposed fix: after every power-on the host sets the plan's exposure and reads it back before any
+  capture, and a restore ends with one setting the camera keeps. ARGUED.
+- Size: small. Needs: a Pi payload change for the host's check; the restore scripts are PC only.
