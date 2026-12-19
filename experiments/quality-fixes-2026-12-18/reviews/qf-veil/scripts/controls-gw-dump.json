@@ -1,0 +1,13 @@
+{"eye": null,
+ "hairs": [
+  {"name": "gw-tibia-setae-over-ground", "x": 1250, "y": 2120, "s": 160},
+  {"name": "gw-tarsus-bristles", "x": 520, "y": 600, "s": 160},
+  {"name": "gw-tarsomere-over-tarsomere", "x": 900, "y": 820, "s": 160}
+ ],
+ "dark": [
+  {"name": "gw-elytron-dark-band (lane's window; arm 3's teal haze)", "x": 3700, "y": 2200, "s": 200},
+  {"name": "pits of arm 4's blotch at (3790, 2480)", "x": 3910, "y": 2620, "s": 120},
+  {"name": "arm 4's blotch at (4670, 2150)", "x": 4810, "y": 2290, "s": 120},
+  {"name": "elytron margin haze at (3790, 2480)", "x": 4060, "y": 2620, "s": 100}
+ ],
+ "ground": []}

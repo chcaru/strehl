@@ -1,0 +1,33 @@
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-veil\crates\strehl-core)
+    Finished `release` profile [optimized] target(s) in 1m 54s
+     Running unittests src\lib.rs (target\release\deps\strehl_core-b45375b6eadfc71b.exe)
+
+running 8 tests
+test pyramid::depth_step::tests::a_level_rectangle_covers_the_scaled_rectangle_with_its_margin ... ok
+test pyramid::depth_step::tests::the_dump_is_off_unless_its_prefix_is_set ... ok
+test pyramid::depth_step::tests::a_malformed_rectangle_is_refused_not_ignored ... ok
+test edgeaware::tests::a_plane_with_no_depth_step_is_the_shipped_operator ... ok
+test pyramid::depth_step::tests::the_prototype_is_off_unless_asked_and_refuses_bad_values ... ok
+test pyramid::depth_step::tests::coarse_coefficients_follow_the_fine_levels_depth ... ok
+                       truth: margin 4-12 px +0.000, 12-24 px +0.000; hair 238.0
+       frame 47 (near sharp): margin 4-12 px -0.001, 12-24 px -0.000; hair 208.7
+        frame 12 (far sharp): margin 4-12 px +2.606, 12-24 px +0.006; hair 119.2
+depth step      : STREHL_DEPTH_STEP (10 bins of 4 frames, depth from level 0, cover 0.5): coefficients composed from the fine depth: b2 100.0 %, b3 100.0 %, b4 100.0 %
+depth step      : STREHL_DEPTH_STEP (10 bins of 4 frames, depth from level 1, cover 0.5): coefficients composed from the fine depth: b2 14.3 %, b3 18.4 %, b4 18.8 %
+planted veil off 0.288 depth 2.896 front 0.294; hair off 248.9 depth 241.4 front 274.1 (truth 302.9)
+test pyramid::depth_step::tests::the_fine_depth_composition_worsens_a_planted_veil ... ok
+                       today: margin 4-12 px +1.864, 12-24 px +0.147; hair 167.3
+depth step      : STREHL_DEPTH_STEP (16 bins of 4 frames, depth from level 0, cover 0.5): coefficients composed from the fine depth: b2 100.0 %, b3 100.0 %, b4 100.0 %
+           depth L2 F0 bin 4: margin 4-12 px +0.934, 12-24 px +0.024; hair 183.7
+depth step      : STREHL_DEPTH_STEP (16 bins of 4 frames, depth from level 1, cover 0.5): coefficients composed from the fine depth: b2 27.7 %, b3 15.8 %, b4 20.4 %
+           front L2 F1 bin 4: margin 4-12 px +0.065, 12-24 px -0.103; hair 201.6
+depth step      : STREHL_DEPTH_STEP (16 bins of 4 frames, depth from level 0, cover 0.5): coefficients composed from the fine depth: b1 50.3 %, b2 39.0 %, b3 18.6 %, b4 19.6 %
+           front L1 F0 bin 4: margin 4-12 px +0.111, 12-24 px -0.063; hair 244.9
+depth step      : STREHL_DEPTH_STEP (32 bins of 2 frames, depth from level 0, cover 0.5): coefficients composed from the fine depth: b2 60.7 %, b3 55.2 %, b4 37.9 %
+           front L2 F0 bin 2: margin 4-12 px +0.098, 12-24 px -0.045; hair 183.2
+depth step      : STREHL_DEPTH_STEP (16 bins of 4 frames, depth from level 1, cover 0.5): coefficients composed from the fine depth: b3 15.8 %, b4 20.4 %
+           front L3 F1 bin 4: margin 4-12 px +0.542, 12-24 px -0.184; hair 168.5
+test pyramid::depth_step::tests::plant_at_the_close_ups_proportions ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 911 filtered out; finished in 1.89s
+

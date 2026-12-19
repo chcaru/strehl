@@ -1,0 +1,5 @@
+dark band (arm 3 teal haze) {'coefficients': 2500, 'acts': 0.998, 'front_by_bins': 46.09, 'lum_gap_median': 14.512, 'darker_share': 0.115, 'coherence_median': 5.16}
+pits of arm 4 blotch (3790,2480) {'coefficients': 900, 'acts': 1.0, 'front_by_bins': 42.05, 'lum_gap_median': 1.113, 'darker_share': 0.372, 'coherence_median': 5.25}
+arm 4 blotch (4670,2150) {'coefficients': 900, 'acts': 1.0, 'front_by_bins': 40.75, 'lum_gap_median': 1.491, 'darker_share': 0.266, 'coherence_median': 3.01}
+glints, darken voids (4670,2290) {'coefficients': 1600, 'acts': 1.0, 'front_by_bins': 42.6, 'lum_gap_median': 1.742, 'darker_share': 0.208, 'coherence_median': 3.11}
+elytron margin haze {'coefficients': 625, 'acts': 0.971, 'front_by_bins': 34.82, 'lum_gap_median': 498.732, 'darker_share': 0.081, 'coherence_median': 6.68}

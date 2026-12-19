@@ -1,0 +1,9 @@
+band 8-24 master px level-1 evidence per bin of 4 frames (bin max, mean over the band, in noise expectations):
+   0:476.7 1:368.5 2:300.4 3:276.4 4:272.5 5:262.4 6:307.3 7:446.7 8:553.2 9:622.6 10:601.5 11:520.5 12:405.3 13:231.7 14:104.0 15:47.8
+   level-1 weight share per bin: 0:0.12 1:0.01 2:0.03 3:0.05 4:0.04 5:0.03 6:0.01 7:0.05 8:0.14 9:0.13 10:0.13 11:0.16 12:0.10 13:0.01 14:0.00 15:0.00
+band 32-48 master px level-1 evidence per bin of 4 frames (bin max, mean over the band, in noise expectations):
+   0:33.0 1:30.9 2:31.0 3:35.6 4:48.4 5:70.9 6:132.7 7:295.2 8:530.4 9:766.0 10:874.7 11:787.8 12:571.7 13:311.8 14:134.6 15:57.2
+   level-1 weight share per bin: 0:0.00 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 7:0.01 8:0.07 9:0.16 10:0.25 11:0.23 12:0.24 13:0.04 14:0.00 15:0.00
+eye interior 100-150 master px level-1 evidence per bin of 4 frames (bin max, mean over the band, in noise expectations):
+   0:3.6 1:4.7 2:5.7 3:7.4 4:11.0 5:16.1 6:26.3 7:59.3 8:133.1 9:265.1 10:481.4 11:637.0 12:664.2 13:473.3 14:235.9 15:98.6
+   level-1 weight share per bin: 0:0.00 1:0.00 2:0.00 3:0.00 4:0.00 5:0.00 6:0.00 7:0.00 8:0.01 9:0.06 10:0.15 11:0.28 12:0.31 13:0.17 14:0.02 15:0.01

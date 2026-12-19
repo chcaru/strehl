@@ -1,0 +1,23 @@
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-veil\crates\strehl-core)
+    Finished `release` profile [optimized] target(s) in 2m 08s
+     Running unittests src\lib.rs (target\release\deps\strehl_core-b45375b6eadfc71b.exe)
+
+running 1 test
+                       truth: margin 4-12 px +0.000, 12-24 px +0.000; hair 238.0
+       frame 47 (near sharp): margin 4-12 px -0.001, 12-24 px -0.000; hair 208.7
+        frame 12 (far sharp): margin 4-12 px +2.606, 12-24 px +0.006; hair 119.2
+                       today: margin 4-12 px +1.864, 12-24 px +0.147; hair 167.3
+depth step      : STREHL_DEPTH_STEP (16 bins of 4 frames, depth from level 0, cover 0.5): coefficients composed from the fine depth: b2 100.0 %, b3 100.0 %, b4 100.0 %
+           depth L2 F0 bin 4: margin 4-12 px +0.934, 12-24 px +0.024; hair 183.7
+depth step      : STREHL_DEPTH_STEP (16 bins of 4 frames, depth from level 1, cover 0.5): coefficients composed from the fine depth: b2 100.0 %, b3 100.0 %, b4 100.0 %
+           front L2 F1 bin 4: margin 4-12 px +0.070, 12-24 px -0.062; hair 201.6
+depth step      : STREHL_DEPTH_STEP (16 bins of 4 frames, depth from level 0, cover 0.5): coefficients composed from the fine depth: b1 100.0 %, b2 100.0 %, b3 100.0 %, b4 100.0 %
+           front L1 F0 bin 4: margin 4-12 px +0.135, 12-24 px +0.012; hair 245.8
+depth step      : STREHL_DEPTH_STEP (32 bins of 2 frames, depth from level 0, cover 0.5): coefficients composed from the fine depth: b2 100.0 %, b3 100.0 %, b4 100.0 %
+           front L2 F0 bin 2: margin 4-12 px +0.102, 12-24 px -0.042; hair 183.2
+depth step      : STREHL_DEPTH_STEP (16 bins of 4 frames, depth from level 1, cover 0.5): coefficients composed from the fine depth: b3 100.0 %, b4 100.0 %
+           front L3 F1 bin 4: margin 4-12 px +0.544, 12-24 px -0.169; hair 168.4
+test pyramid::depth_step::tests::plant_at_the_close_ups_proportions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 918 filtered out; finished in 1.74s
+

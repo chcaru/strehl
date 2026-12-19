@@ -1,0 +1,8 @@
+{"eye": null,
+ "hairs": [
+  {"name": "moth-hairs-over-gold-a", "x": 1800, "y": 4080, "s": 160},
+  {"name": "moth-hairs-over-gold-b", "x": 2200, "y": 4120, "s": 160},
+  {"name": "moth-tuft-over-dark", "x": 3200, "y": 4040, "s": 200},
+  {"name": "moth-single-hairs-over-dark", "x": 3600, "y": 4300, "s": 160}
+ ],
+ "ground": [[800, 5900, 256], [2400, 6000, 256]]}

@@ -1,0 +1,1401 @@
+diff --git a/crates/strehl-core/src/pyramid-depth-step.rs b/crates/strehl-core/src/pyramid-depth-step.rs
+new file mode 100644
+index 000000000..e1b0be8c6
+--- /dev/null
++++ b/crates/strehl-core/src/pyramid-depth-step.rs
+@@ -0,0 +1,1180 @@
++//! Lane qf-veil (quality fixes of 2026-12-18, the quality hunt's Q15): the
++//! light veil on a near dark surface in front of a bright deeper one.
++//!
++//! This file holds the lane's region dump, a diagnostic: with
++//! [`DUMP_ENV`] set to a path prefix and [`DUMP_RECT_ENV`] to one or more
++//! rectangles of level-0 coefficients (`x,y,w,h;x,y,w,h`), every folded frame
++//! writes, per pyramid level and rectangle, the luma coefficients the fold
++//! selects on, the band energy, the noise variance and the final selection
++//! weight, as raw little-endian `f32`. The base level writes its Gaussian
++//! luma and its weight. Each level's rectangle is the level-0 rectangle
++//! scaled to the level and widened by [`MARGIN`] coefficients (clipped to the
++//! level), so a reader can collapse the pyramid inside the rectangle.
++//!
++//! Unset, nothing here runs and the fold is unchanged. Set, the GPU fold
++//! refuses ([`super::BandMerge::external_fold_refusal`]) and the CPU fold
++//! runs: the dump reads its buffers. It writes, and returns nothing into the
++//! merge. A malformed value panics rather than dumping nothing, for the
++//! reason [`super::WEIGHT_DUMP_ENV`] gives.
++use super::LevelSize;
++use std::sync::OnceLock;
++
++/// The dump's path prefix.
++pub const DUMP_ENV: &str = "STREHL_DEPTH_STEP_DUMP";
++/// The dump's rectangles, level-0 coefficients: `x,y,w,h[;x,y,w,h ...]`.
++pub const DUMP_RECT_ENV: &str = "STREHL_DEPTH_STEP_DUMP_RECT";
++/// Coefficients added round each level's rectangle.
++pub const MARGIN: usize = 4;
++
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct DumpConfig {
++    pub prefix: String,
++    pub rects: Vec<[usize; 4]>,
++}
++
++/// The dump's configuration, read once; `None` when [`DUMP_ENV`] is unset.
++pub fn dump_config() -> Option<&'static DumpConfig> {
++    static CACHED: OnceLock<Option<DumpConfig>> = OnceLock::new();
++    CACHED
++        .get_or_init(|| {
++            dump_config_from(std::env::var(DUMP_ENV), std::env::var(DUMP_RECT_ENV))
++                .unwrap_or_else(|e| panic!("{e}"))
++        })
++        .as_ref()
++}
++
++fn dump_config_from(
++    prefix: Result<String, std::env::VarError>,
++    rects: Result<String, std::env::VarError>,
++) -> Result<Option<DumpConfig>, String> {
++    let prefix = match prefix {
++        Err(_) => return Ok(None),
++        Ok(p) if p.trim().is_empty() => return Ok(None),
++        Ok(p) => p.trim().to_string(),
++    };
++    let raw = rects.map_err(|_| format!("{DUMP_ENV} is set but {DUMP_RECT_ENV} is not"))?;
++    let mut out = Vec::new();
++    for part in raw.split(';').filter(|p| !p.trim().is_empty()) {
++        let v: Vec<usize> = part
++            .split(',')
++            .map(|t| t.trim().parse::<usize>())
++            .collect::<Result<_, _>>()
++            .map_err(|_| format!("{DUMP_RECT_ENV}={raw:?}: {part:?} is not x,y,w,h"))?;
++        match v[..] {
++            [x, y, w, h] if w > 0 && h > 0 => out.push([x, y, w, h]),
++            _ => return Err(format!("{DUMP_RECT_ENV}={raw:?}: {part:?} is not x,y,w,h")),
++        }
++    }
++    if out.is_empty() {
++        return Err(format!("{DUMP_RECT_ENV}={raw:?} names no rectangle"));
++    }
++    Ok(Some(DumpConfig { prefix, rects: out }))
++}
++
++/// Level `k`'s rectangle `[x0, y0, x1, y1)` for a level-0 rectangle, widened
++/// by [`MARGIN`] and clipped to `sz`; `None` when it misses the level.
++pub fn level_rect(r: [usize; 4], k: usize, sz: LevelSize) -> Option<[usize; 4]> {
++    let [x, y, w, h] = r;
++    let s = 1usize << k;
++    let x0 = (x / s).saturating_sub(MARGIN);
++    let y0 = (y / s).saturating_sub(MARGIN);
++    let x1 = ((x + w).div_ceil(s) + MARGIN).min(sz.width);
++    let y1 = ((y + h).div_ceil(s) + MARGIN).min(sz.height);
++    (x0 < x1 && y0 < y1).then_some([x0, y0, x1, y1])
++}
++
++/// Writes level `k` of frame `frame` for every rectangle: each named array
++/// (level-sized) cut to the rectangle, one file per array, and a small JSON
++/// beside it naming the rectangle and the level's size.
++pub fn dump_level(
++    cfg: &DumpConfig,
++    frame: i64,
++    k: usize,
++    sz: LevelSize,
++    arrays: &[(&str, &[f32])],
++) {
++    for (ri, r) in cfg.rects.iter().enumerate() {
++        let Some([x0, y0, x1, y1]) = level_rect(*r, k, sz) else {
++            continue;
++        };
++        let meta = format!("{}-r{ri}-b{k}.json", cfg.prefix);
++        let json = format!(
++            "{{\"rect0\":[{},{},{},{}],\"k\":{k},\"level\":[{},{}],\"cut\":[{x0},{y0},{x1},{y1}]}}",
++            r[0], r[1], r[2], r[3], sz.width, sz.height
++        );
++        std::fs::write(&meta, json)
++            .unwrap_or_else(|e| panic!("{DUMP_ENV}: cannot write {meta}: {e}"));
++        for (name, a) in arrays {
++            assert_eq!(
++                a.len(),
++                sz.pixels(),
++                "{DUMP_ENV}: {name} is not level-sized"
++            );
++            let mut bytes = Vec::with_capacity((x1 - x0) * (y1 - y0) * 4);
++            for yy in y0..y1 {
++                for v in &a[yy * sz.width + x0..yy * sz.width + x1] {
++                    bytes.extend_from_slice(&v.to_le_bytes());
++                }
++            }
++            let path = format!("{}-r{ri}-f{frame:04}-b{k}-{name}.f32", cfg.prefix);
++            std::fs::write(&path, bytes)
++                .unwrap_or_else(|e| panic!("{DUMP_ENV}: cannot write {path}: {e}"));
++        }
++    }
++}
++
++// ---------------------------------------------------------------------------
++// The prototype: coarse levels follow the fine levels' depth
++// ---------------------------------------------------------------------------
++
++/// The prototype's switch: `off` (default), `on` or `front`. Experiment only,
++/// and a NEGATIVE result (lane qf-veil, 2026-12-18): neither arm removes the
++/// close-up's veil without harming other pictures. `on` makes a planted veil
++/// ten times worse; `front` without the support test fills the dark bands of
++/// a glittering elytron with a teal veil and softens setae; `front` with it
++/// leaves the close-up's veil within a tenth of today's and still adds
++/// blotches on that elytron. Kept so the record can be re-run.
++///
++/// Arm `on`. The fold elects every pyramid level separately. At a depth
++/// step where a dark near surface stands in front of a bright deeper one, the
++/// coarse levels of the near surface's margin are elected from frames focused
++/// between or behind it, where the deeper surface's light spreads over the
++/// margin and carries more band energy than the near surface's own dark
++/// texture: a light veil one blur radius wide. With the switch on, the levels
++/// from [`LEVEL_ENV`] down are composed again after the fold from per-bin sums
++/// of the frames ([`BIN_ENV`] frames to a bin), each bin weighted by how much
++/// of the coefficient's footprint the FINE level ([`FINE_ENV`]) elected from
++/// that bin's frames, counting only fine coefficients the ensemble gate judged
++/// signal. Where too little of the footprint is judged signal ([`COVER_ENV`])
++/// the coefficient keeps today's value. Off, nothing here runs.
++///
++/// The CPU fold only: the GPU fold refuses
++/// ([`super::BandMerge::external_fold_refusal`]) and the CPU fold runs.
++pub const ENV: &str = "STREHL_DEPTH_STEP";
++/// First level composed again (default 2).
++pub const LEVEL_ENV: &str = "STREHL_DEPTH_STEP_LEVEL";
++/// Frames to a bin (default 4).
++pub const BIN_ENV: &str = "STREHL_DEPTH_STEP_BIN";
++/// The fine level that carries the depth (default 0).
++pub const FINE_ENV: &str = "STREHL_DEPTH_STEP_FINE";
++/// Least share of a footprint's fine coefficients judged signal (default 0.5).
++pub const COVER_ENV: &str = "STREHL_DEPTH_STEP_COVER";
++/// Arm `front` only: the least fine-level evidence of a candidate bin, in
++/// multiples of the pooled noise expectation at the fine level (default 4).
++pub const ZMIN_ENV: &str = "STREHL_DEPTH_STEP_ZMIN";
++/// Arm `front` only: the least distance, in bins, by which the fold's own
++/// selection at the coefficient (its weighted mean bin) lies BEHIND the
++/// nearest in-focus bin before the coefficient is composed (default 3):
++/// what makes the arm act at depth steps and nowhere else.
++pub const GAP_ENV: &str = "STREHL_DEPTH_STEP_GAP";
++/// Arm `front` only: the least share of the fine level's coefficients within
++/// [`RADIUS_ENV`] of the coefficient that the fold elected from the candidate
++/// bin or the bins beside it (default 0.3; 0 turns the test off). A surface's
++/// margin follows its interior: the near surface's depth must be what the
++/// fold elects over a good part of the neighbourhood, which a defocused
++/// glint's bokeh rim, sweeping through the frames in front of a surface, is
++/// not (lane qf-veil: without it the arm filled the dark bands of a glittering
++/// elytron with a teal veil).
++pub const SUPPORT_ENV: &str = "STREHL_DEPTH_STEP_SUPPORT";
++/// Arm `front` only: the support test's radius in fine-level px (default 16).
++pub const RADIUS_ENV: &str = "STREHL_DEPTH_STEP_RADIUS";
++/// Frame labels are scaled by this in the depth sum, so `w * label` cannot
++/// overflow `f32` where a weight sits at its `exp(80)` cap.
++const LABEL_SCALE: f32 = 1024.0;
++
++#[derive(Debug, Clone, Copy, PartialEq)]
++pub struct StepConfig {
++    pub level: usize,
++    pub bin: usize,
++    pub fine: usize,
++    pub cover: f32,
++    /// Arm `front` (`STREHL_DEPTH_STEP=front`): each composed coefficient
++    /// takes the NEAREST bin whose fine-level evidence over the footprint is
++    /// significant and a local maximum through focus (occlusion order: the
++    /// nearest surface in focus there is the one a pinhole sees), instead of
++    /// the fine level's elected depth.
++    pub front: bool,
++    pub zmin: f32,
++    pub gap: f32,
++    pub support: f32,
++    pub radius: usize,
++}
++
++/// The prototype's configuration, read once; `None` when it is off.
++pub fn config() -> Option<StepConfig> {
++    static CACHED: OnceLock<Option<StepConfig>> = OnceLock::new();
++    *CACHED.get_or_init(|| {
++        let var = |k: &str| std::env::var(k).ok();
++        config_from(
++            var(ENV),
++            var(LEVEL_ENV),
++            var(BIN_ENV),
++            var(FINE_ENV),
++            var(COVER_ENV),
++            var(ZMIN_ENV),
++            var(GAP_ENV),
++            var(SUPPORT_ENV),
++            var(RADIUS_ENV),
++        )
++        .unwrap_or_else(|e| panic!("{e}"))
++    })
++}
++
++// One parameter per environment variable, read together.
++#[allow(clippy::too_many_arguments)]
++fn config_from(
++    on: Option<String>,
++    level: Option<String>,
++    bin: Option<String>,
++    fine: Option<String>,
++    cover: Option<String>,
++    zmin: Option<String>,
++    gap: Option<String>,
++    support: Option<String>,
++    radius: Option<String>,
++) -> Result<Option<StepConfig>, String> {
++    let front = match on.as_deref().map(str::trim) {
++        None | Some("") | Some("off") | Some("0") => return Ok(None),
++        Some("on") | Some("1") => false,
++        Some("front") => true,
++        Some(other) => return Err(format!("{ENV}={other:?} is not off, on or front")),
++    };
++    fn num<T: std::str::FromStr>(key: &str, v: Option<String>, default: T) -> Result<T, String> {
++        match v {
++            None => Ok(default),
++            Some(s) => s
++                .trim()
++                .parse()
++                .map_err(|_| format!("{key}={s:?} is not a number")),
++        }
++    }
++    let c = StepConfig {
++        level: num(LEVEL_ENV, level, 2usize)?,
++        bin: num(BIN_ENV, bin, 4usize)?,
++        fine: num(FINE_ENV, fine, 0usize)?,
++        cover: num(COVER_ENV, cover, 0.5f32)?,
++        front,
++        zmin: num(ZMIN_ENV, zmin, 4.0f32)?,
++        gap: num(GAP_ENV, gap, 3.0f32)?,
++        support: num(SUPPORT_ENV, support, 0.3f32)?,
++        radius: num(RADIUS_ENV, radius, 16usize)?,
++    };
++    if c.bin == 0 || c.fine >= c.level || !(0.0..=1.0).contains(&c.cover) {
++        return Err(format!(
++            "{ENV}: needs {BIN_ENV} >= 1, {FINE_ENV} < {LEVEL_ENV} and {COVER_ENV} in 0..1 ({c:?})"
++        ));
++    }
++    Ok(Some(c))
++}
++
++/// One bin's sums at the composed levels: `den[k - level]`, and
++/// `num[(k - level) * planes + c]` exactly as the merge's own `num`.
++#[derive(Debug, Clone)]
++pub struct BinSums {
++    pub den: Vec<Vec<f32>>,
++    pub num: Vec<Vec<f32>>,
++}
++
++/// A merge's prototype state.
++#[derive(Debug, Clone)]
++pub struct Step {
++    pub cfg: StepConfig,
++    /// `sum(w * label / LABEL_SCALE)` at the fine level.
++    pub fsum: Vec<f32>,
++    pub bins: Vec<Option<BinSums>>,
++    /// Arm `front`: per bin, the largest fine-level pooled evidence of its
++    /// frames (noise units), fine-level sized.
++    pub fev: Vec<Option<Vec<f32>>>,
++    /// Arm `front`'s support test: per bin, the integral image of the fine
++    /// coefficients the fold elected from that bin; built once, at finish.
++    support_tables: std::sync::OnceLock<Vec<Vec<u32>>>,
++}
++
++impl Step {
++    pub fn new(cfg: StepConfig, sizes: &[LevelSize]) -> Self {
++        assert!(
++            cfg.level < sizes.len(),
++            "{LEVEL_ENV}={} but the pyramid has {} levels",
++            cfg.level,
++            sizes.len()
++        );
++        Self {
++            cfg,
++            fsum: vec![0.0; sizes[cfg.fine].pixels()],
++            bins: Vec::new(),
++            fev: Vec::new(),
++            support_tables: std::sync::OnceLock::new(),
++        }
++    }
++
++    /// Fold level `k` of frame `label` (weights `w`, the planes' level-`k`
++    /// coefficients `coeffs`) into the prototype's sums.
++    pub fn accumulate(
++        &mut self,
++        k: usize,
++        label: i64,
++        sizes: &[LevelSize],
++        w: &[f32],
++        coeffs: &[&[f32]],
++        scale: f32,
++    ) {
++        use rayon::prelude::*;
++        assert!(label >= 0, "{ENV}: a frame was folded without a label");
++        if k == self.cfg.fine {
++            let f = label as f32 / LABEL_SCALE;
++            self.fsum
++                .par_iter_mut()
++                .zip(w.par_iter())
++                .for_each(|(s, w)| *s += *w * f);
++        }
++        if k < self.cfg.level {
++            return;
++        }
++        let b = label as usize / self.cfg.bin;
++        if self.bins.len() <= b {
++            self.bins.resize(b + 1, None);
++        }
++        let planes = coeffs.len();
++        let level = self.cfg.level;
++        let sums = self.bins[b].get_or_insert_with(|| BinSums {
++            den: sizes[level..]
++                .iter()
++                .map(|s| vec![0.0; s.pixels()])
++                .collect(),
++            num: sizes[level..]
++                .iter()
++                .flat_map(|s| (0..planes).map(move |_| vec![0.0; s.pixels()]))
++                .collect(),
++        });
++        let i = k - level;
++        sums.den[i]
++            .par_iter_mut()
++            .zip(w.par_iter())
++            .for_each(|(d, w)| *d += *w);
++        for (c, lv) in coeffs.iter().enumerate() {
++            sums.num[i * planes + c]
++                .par_iter_mut()
++                .zip(w.par_iter())
++                .zip(lv.par_iter())
++                .for_each(|((n, w), l)| *n += *w * (*l / scale));
++        }
++    }
++
++    /// Arm `front`: note frame `label`'s pooled evidence `ev` at level `k`.
++    pub fn note_evidence(&mut self, k: usize, label: i64, ev: &[f32]) {
++        if !self.cfg.front || k != self.cfg.fine {
++            return;
++        }
++        assert!(label >= 0, "{ENV}: a frame was folded without a label");
++        let b = label as usize / self.cfg.bin;
++        if self.fev.len() <= b {
++            self.fev.resize(b + 1, None);
++        }
++        match &mut self.fev[b] {
++            None => self.fev[b] = Some(ev.to_vec()),
++            Some(m) => m.iter_mut().zip(ev).for_each(|(a, e)| *a = a.max(*e)),
++        }
++    }
++
++    pub fn absorb(&mut self, other: &Step) {
++        if self.fev.len() < other.fev.len() {
++            self.fev.resize(other.fev.len(), None);
++        }
++        for (mine, theirs) in self.fev.iter_mut().zip(&other.fev) {
++            match (mine.as_mut(), theirs) {
++                (_, None) => {}
++                (None, Some(t)) => *mine = Some(t.clone()),
++                (Some(m), Some(t)) => m.iter_mut().zip(t).for_each(|(a, e)| *a = a.max(*e)),
++            }
++        }
++        assert_eq!(
++            self.cfg, other.cfg,
++            "{ENV}: absorbing a different configuration"
++        );
++        for (a, b) in self.fsum.iter_mut().zip(&other.fsum) {
++            *a += b;
++        }
++        if self.bins.len() < other.bins.len() {
++            self.bins.resize(other.bins.len(), None);
++        }
++        for (mine, theirs) in self.bins.iter_mut().zip(&other.bins) {
++            let Some(theirs) = theirs else { continue };
++            match mine {
++                None => *mine = Some(theirs.clone()),
++                Some(m) => {
++                    for (a, b) in m.den.iter_mut().zip(&theirs.den) {
++                        a.iter_mut().zip(b).for_each(|(x, y)| *x += y);
++                    }
++                    for (a, b) in m.num.iter_mut().zip(&theirs.num) {
++                        a.iter_mut().zip(b).for_each(|(x, y)| *x += y);
++                    }
++                }
++            }
++        }
++    }
++
++    /// Per bin, the share of level `k`'s coefficient `j` footprint that the
++    /// fine level elected from that bin's frames: `bins` values per
++    /// coefficient, all zero where the footprint's signal cover is under the
++    /// configured least. `fine_den` is the merge's fine-level weight sum,
++    /// `conf` the fine level's ensemble blend (1 everywhere when `None`).
++    pub fn shares(
++        &self,
++        k: usize,
++        sizes: &[LevelSize],
++        fine_den: &[f32],
++        conf: Option<&[f32]>,
++    ) -> Vec<f32> {
++        use rayon::prelude::*;
++        let nb = self.bins.len();
++        if nb == 0 {
++            return Vec::new();
++        }
++        if self.cfg.front {
++            return self.front_shares(k, sizes, fine_den);
++        }
++        let fsz = sizes[self.cfg.fine];
++        let ksz = sizes[k];
++        let s = 1usize << (k - self.cfg.fine);
++        let bw = self.cfg.bin as f32;
++        let cover = self.cfg.cover;
++        let mut out = vec![0.0f32; ksz.pixels() * nb];
++        out.par_chunks_mut(nb).enumerate().for_each(|(j, h)| {
++            let (cy, cx) = (j / ksz.width, j % ksz.width);
++            let (y0, y1) = ((cy * s).saturating_sub(s), (cy * s + s + 1).min(fsz.height));
++            let (x0, x1) = ((cx * s).saturating_sub(s), (cx * s + s + 1).min(fsz.width));
++            let (mut tot, mut n) = (0.0f32, 0usize);
++            for y in y0..y1 {
++                for x in x0..x1 {
++                    n += 1;
++                    let i = y * fsz.width + x;
++                    let d = fine_den[i];
++                    if d <= 0.0 {
++                        continue;
++                    }
++                    let c = conf.map_or(1.0, |c| c[i].clamp(0.0, 1.0));
++                    if c <= 0.0 {
++                        continue;
++                    }
++                    let depth = self.fsum[i] / d * LABEL_SCALE;
++                    // Bin b holds frames b*bw .. b*bw + bw - 1; its centre is
++                    // b*bw + (bw - 1) / 2.
++                    let u = ((depth - (bw - 1.0) / 2.0) / bw).max(0.0);
++                    let b0 = (u.floor() as usize).min(nb - 1);
++                    let fr = (u - b0 as f32).clamp(0.0, 1.0);
++                    h[b0] += c * (1.0 - fr);
++                    h[(b0 + 1).min(nb - 1)] += c * fr;
++                    tot += c;
++                }
++            }
++            if n == 0 || tot < cover * n as f32 {
++                h.fill(0.0);
++            }
++        });
++        out
++    }
++
++    /// Arm `front`'s shares: per coefficient, the nearest bin whose mean
++    /// fine-level evidence over the footprint's centre is at least `zmin`
++    /// times the pooled noise expectation and not below its neighbours' (a
++    /// local maximum through focus), with half shares to the bins beside it;
++    /// none where no bin qualifies.
++    /// Per bin, the integral image (`(w + 1) x (h + 1)`) of the fine-level
++    /// coefficients whose elected depth falls in that bin.
++    fn support_tables(&self, fsz: LevelSize, fine_den: &[f32]) -> &Vec<Vec<u32>> {
++        use rayon::prelude::*;
++        self.support_tables.get_or_init(|| {
++            let nb = self.bins.len();
++            let (w, h) = (fsz.width, fsz.height);
++            let bin_of: Vec<u16> = (0..w * h)
++                .into_par_iter()
++                .map(|i| {
++                    let d = fine_den[i];
++                    if d > 0.0 {
++                        let depth = self.fsum[i] / d * LABEL_SCALE;
++                        ((depth.max(0.0) / self.cfg.bin as f32) as usize).min(nb - 1) as u16
++                    } else {
++                        u16::MAX
++                    }
++                })
++                .collect();
++            (0..nb)
++                .into_par_iter()
++                .map(|b| {
++                    let mut t = vec![0u32; (w + 1) * (h + 1)];
++                    for y in 0..h {
++                        let mut row = 0u32;
++                        for x in 0..w {
++                            row += u32::from(bin_of[y * w + x] == b as u16);
++                            t[(y + 1) * (w + 1) + x + 1] = t[y * (w + 1) + x + 1] + row;
++                        }
++                    }
++                    t
++                })
++                .collect()
++        })
++    }
++
++    fn front_shares(&self, k: usize, sizes: &[LevelSize], fine_den: &[f32]) -> Vec<f32> {
++        use rayon::prelude::*;
++        let nb = self.bins.len();
++        let support =
++            (self.cfg.support > 0.0).then(|| self.support_tables(sizes[self.cfg.fine], fine_den));
++        let fsz = sizes[self.cfg.fine];
++        let ksz = sizes[k];
++        let s = 1usize << (k - self.cfg.fine);
++        let hw = (s / 2).max(1);
++        let floor = self.cfg.zmin * super::pooled_levels(2.0, self.cfg.fine);
++        let mut out = vec![0.0f32; ksz.pixels() * nb];
++        out.par_chunks_mut(nb).enumerate().for_each(|(j, h)| {
++            let (cy, cx) = (j / ksz.width, j % ksz.width);
++            let (y0, y1) = (
++                (cy * s).saturating_sub(hw),
++                (cy * s + hw + 1).min(fsz.height),
++            );
++            let (x0, x1) = (
++                (cx * s).saturating_sub(hw),
++                (cx * s + hw + 1).min(fsz.width),
++            );
++            if y0 >= y1 || x0 >= x1 {
++                return;
++            }
++            let n = ((y1 - y0) * (x1 - x0)) as f32;
++            let z: Vec<f32> = (0..nb)
++                .map(|b| match self.fev.get(b).and_then(|v| v.as_ref()) {
++                    None => 0.0,
++                    Some(ev) => {
++                        let mut acc = 0.0f32;
++                        for y in y0..y1 {
++                            acc += ev[y * fsz.width + x0..y * fsz.width + x1]
++                                .iter()
++                                .sum::<f32>();
++                        }
++                        acc / n
++                    }
++                })
++                .collect();
++            // An interior peak: the first and last bins cannot show that focus
++            // passed through them.
++            let pick = (1..nb.saturating_sub(1))
++                .rev()
++                .find(|&b| z[b] >= floor && z[b] > z[b - 1] && z[b] >= z[b + 1]);
++            // Only where the fold's own selection lies well behind that bin.
++            let i = k - self.cfg.level;
++            let (mut num, mut den) = (0.0f64, 0.0f64);
++            for (b, sums) in self.bins.iter().enumerate() {
++                if let Some(sums) = sums {
++                    let d = f64::from(sums.den[i][j]);
++                    num += d * b as f64;
++                    den += d;
++                }
++            }
++            let behind = |b: usize| den > 0.0 && b as f64 - num / den >= f64::from(self.cfg.gap);
++            // The support test: the share of the neighbourhood the fold
++            // elected from bin b or the bins beside it.
++            let supported = |b: usize| {
++                let Some(t) = support else { return true };
++                let r = self.cfg.radius;
++                let (cy, cx) = (cy * s, cx * s);
++                let (y0, y1) = (cy.saturating_sub(r), (cy + r + 1).min(fsz.height));
++                let (x0, x1) = (cx.saturating_sub(r), (cx + r + 1).min(fsz.width));
++                let w1 = fsz.width + 1;
++                let area = ((y1 - y0) * (x1 - x0)) as f32;
++                let count: u32 = (b.saturating_sub(1)..(b + 2).min(nb))
++                    .map(|bb| {
++                        let tb = &t[bb];
++                        tb[y1 * w1 + x1] + tb[y0 * w1 + x0] - tb[y0 * w1 + x1] - tb[y1 * w1 + x0]
++                    })
++                    .sum();
++                count as f32 >= self.cfg.support * area
++            };
++            if let Some(b) = pick.filter(|&b| behind(b) && supported(b)) {
++                // The bin alone: its neighbours hold frames where the near
++                // surface is already defocused and the deeper one shows
++                // through its margin (on the plant, half shares to them kept
++                // most of the veil).
++                h[b] = 1.0;
++            }
++        });
++        out
++    }
++
++    /// Level `k`'s coefficient `j` of plane `c`, composed from the bins by
++    /// the shares `h`; `None` where the shares are all zero or meet no bin
++    /// with weight.
++    pub fn compose(&self, k: usize, c: usize, planes: usize, j: usize, h: &[f32]) -> Option<f32> {
++        let i = k - self.cfg.level;
++        let (mut acc, mut tot) = (0.0f32, 0.0f32);
++        for (b, share) in h.iter().enumerate() {
++            if *share <= 0.0 {
++                continue;
++            }
++            let Some(sums) = &self.bins[b] else { continue };
++            let den = sums.den[i][j];
++            if den > 0.0 {
++                acc += share * (sums.num[i * planes + c][j] / den);
++                tot += share;
++            }
++        }
++        (tot > 0.0).then(|| acc / tot)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn the_prototype_is_off_unless_asked_and_refuses_bad_values() {
++        let s = |v: &str| Some(v.to_string());
++        assert_eq!(
++            config_from(None, None, None, None, None, None, None, None, None),
++            Ok(None)
++        );
++        assert_eq!(
++            config_from(s("off"), s("x"), None, None, None, None, None, None, None),
++            Ok(None)
++        );
++        assert!(config_from(s("yes"), None, None, None, None, None, None, None, None).is_err());
++        assert!(config_from(s("on"), s("1"), None, s("1"), None, None, None, None, None).is_err());
++        assert!(config_from(s("on"), None, s("0"), None, None, None, None, None, None).is_err());
++        assert!(config_from(s("on"), None, None, None, s("2"), None, None, None, None).is_err());
++        let c = config_from(s("on"), None, None, None, None, None, None, None, None)
++            .unwrap()
++            .unwrap();
++        assert_eq!((c.level, c.bin, c.fine, c.cover), (2, 4, 0, 0.5));
++    }
++
++    fn blur(src: &[f32], w: usize, h: usize, sigma: f32) -> Vec<f32> {
++        if sigma < 0.3 {
++            return src.to_vec();
++        }
++        let r = (3.0 * sigma).ceil() as isize;
++        let k: Vec<f32> = (-r..=r)
++            .map(|i| (-(i * i) as f32 / (2.0 * sigma * sigma)).exp())
++            .collect();
++        let ks: f32 = k.iter().sum();
++        let pass = |a: &[f32], horiz: bool| -> Vec<f32> {
++            let mut out = vec![0.0f32; w * h];
++            for y in 0..h {
++                for x in 0..w {
++                    let mut acc = 0.0f32;
++                    for (t, kv) in k.iter().enumerate() {
++                        let o = t as isize - r;
++                        let (xx, yy) = if horiz {
++                            ((x as isize + o).clamp(0, w as isize - 1) as usize, y)
++                        } else {
++                            (x, (y as isize + o).clamp(0, h as isize - 1) as usize)
++                        };
++                        acc += kv * a[yy * w + xx];
++                    }
++                    out[y * w + x] = acc / ks;
++                }
++            }
++            out
++        };
++        pass(&pass(src, true), false)
++    }
++
++    /// A planted depth step and a planted hair, folded with the prototype off
++    /// and on. Layers (the depth-step physics, simplified): a dark textured
++    /// near surface on the left (x < 96) and a thin bright near hair at x 169
++    /// to 170, both at frame 30; a bright textured deeper surface everywhere
++    /// behind, at frame 6. Frame f is `blur(B, |f - 6| / 2) * (1 - blur(M,
++    /// |f - 30| / 2)) + blur(N M, |f - 30| / 2)`: where the near surface is
++    /// defocused the deeper one shows through its margin. Truth is the pinhole
++    /// view: N where M, else B.
++    ///
++    /// The control: with the prototype off the margin carries a veil. What
++    /// the composition does to it is recorded below (it fails).
++    #[test]
++    fn the_fine_depth_composition_worsens_a_planted_veil() {
++        use super::super::{BandMerge, FrameWorkspace, MergeConfig, Workspace, level_sizes};
++        let (w, h, n, sigma) = (256usize, 128usize, 40usize, 1.0f32);
++        let mut st = 11u64;
++        let mut rnd = move || {
++            st ^= st << 13;
++            st ^= st >> 7;
++            st ^= st << 17;
++            (st % 10_000) as f32 / 10_000.0
++        };
++        // Textures: blobs of a few px, so they carry fine-band energy.
++        let mut tex = |amp: f32, base: f32| -> Vec<f32> {
++            let raw: Vec<f32> = (0..w * h).map(|_| rnd()).collect();
++            blur(&raw, w, h, 1.0)
++                .iter()
++                .map(|v| base + amp * (v - 0.5) * 6.0)
++                .collect()
++        };
++        let back = tex(300.0, 600.0);
++        let near = tex(12.0, 30.0);
++        let mask: Vec<f32> = (0..w * h)
++            .map(|j| {
++                let x = j % w;
++                f32::from(u8::from(x < 96 || (169..171).contains(&x)))
++            })
++            .collect();
++        let near_val: Vec<f32> = (0..w * h)
++            .map(|j| if j % w < 96 { near[j] } else { 900.0 })
++            .collect();
++        let nm: Vec<f32> = near_val.iter().zip(&mask).map(|(a, m)| a * m).collect();
++        let truth: Vec<f32> = (0..w * h)
++            .map(|j| if mask[j] > 0.5 { near_val[j] } else { back[j] })
++            .collect();
++        let mut noise = 21u64;
++        let mut gauss = move || {
++            let mut s = 0.0f32;
++            for _ in 0..12 {
++                noise ^= noise << 13;
++                noise ^= noise >> 7;
++                noise ^= noise << 17;
++                s += (noise % 1_000_000) as f32 / 1_000_000.0;
++            }
++            s - 6.0
++        };
++        let frames: Vec<Vec<f32>> = (0..n)
++            .map(|f| {
++                let rb = (f as f32 - 6.0).abs() / 2.0;
++                let rn = (f as f32 - 30.0).abs() / 2.0;
++                let bb = blur(&back, w, h, rb);
++                let mb = blur(&mask, w, h, rn);
++                let nb = blur(&nm, w, h, rn);
++                (0..w * h)
++                    .map(|j| bb[j] * (1.0 - mb[j]) + nb[j] + sigma * gauss())
++                    .collect()
++            })
++            .collect();
++        let var = vec![sigma * sigma; w * h];
++        let fold = |arm: Option<bool>| {
++            let cfg = MergeConfig {
++                bands: 6,
++                ensemble: true,
++                ..Default::default()
++            };
++            let sizes = level_sizes(w, h, cfg.bands);
++            let mut merge = BandMerge::new(w, h, 1, cfg);
++            merge.step = arm.map(|front| {
++                Box::new(Step::new(
++                    StepConfig {
++                        level: std::env::var("QFV_LEVEL").map_or(2, |v| v.parse().unwrap()),
++                        bin: std::env::var("QFV_BIN").map_or(4, |v| v.parse().unwrap()),
++                        fine: if front {
++                            std::env::var("QFV_FINE").map_or(1, |v| v.parse().unwrap())
++                        } else {
++                            0
++                        },
++                        cover: 0.5,
++                        front,
++                        zmin: 4.0,
++                        gap: 3.0,
++                        support: std::env::var("QFV_SUPPORT").map_or(0.3, |v| v.parse().unwrap()),
++                        radius: 16,
++                    },
++                    &sizes,
++                ))
++            });
++            let mut fws = FrameWorkspace::new(&sizes, 1);
++            for (i, f) in frames.iter().enumerate() {
++                fws.next_frame();
++                merge.label_next_frame(i);
++                merge.add_frame(&[f.as_slice()], f, &var, &mut fws);
++            }
++            if std::env::var_os("QFV_DEBUG").is_some()
++                && let Some(st) = merge.step.as_deref()
++            {
++                for k in 2..sizes.len() {
++                    let all = st.shares(k, &sizes, &merge.den[st.cfg.fine], None);
++                    let nb = st.bins.len();
++                    let sz = sizes[k];
++                    let s = 1usize << k;
++                    let mut picks = Vec::new();
++                    for cx in (83 / s)..=(92 / s) {
++                        let j = (h / 2 / s) * sz.width + cx;
++                        let hh = &all[j * nb..(j + 1) * nb];
++                        picks.push(
++                            hh.iter()
++                                .enumerate()
++                                .fold((0, 0.0f32), |a, (b, v)| if *v > a.1 { (b, *v) } else { a }),
++                        );
++                    }
++                    eprintln!("level {k}: margin picks (bin, share) {picks:?}");
++                }
++            }
++            merge.finish(&mut Workspace::new(&sizes))[0].clone()
++        };
++        // The near surface's margin, 3 to 13 px inside its edge, rows clear of
++        // the borders: excess over the truth in units of the near level.
++        let veil = |img: &[f32]| {
++            let v: Vec<f32> = (16..h - 16)
++                .flat_map(|y| (83..93).map(move |x| y * w + x))
++                .map(|j| img[j] - truth[j])
++                .collect();
++            v.iter().sum::<f32>() / v.len() as f32 / 30.0
++        };
++        // The hair over its surround 4 to 9 px either side.
++        let hair = |img: &[f32]| {
++            let rows = 16..h - 16;
++            let on: f32 = rows
++                .clone()
++                .map(|y| img[y * w + 169] + img[y * w + 170])
++                .sum::<f32>()
++                / (2 * rows.len()) as f32;
++            let off: f32 = rows
++                .clone()
++                .flat_map(|y| [160, 164, 175, 179].map(|x| img[y * w + x]))
++                .sum::<f32>()
++                / (4 * rows.len()) as f32;
++            on - off
++        };
++        if std::env::var_os("QFV_DEBUG").is_some() {
++            let avg: Vec<f32> = (0..w * h)
++                .map(|j| (28..32).map(|f| frames[f][j]).sum::<f32>() / 4.0)
++                .collect();
++            eprintln!(
++                "frame 30 veil {:.3}, frames 28-31 mean veil {:.3}, frame 6 veil {:.3}",
++                veil(&frames[30]),
++                veil(&avg),
++                veil(&frames[6])
++            );
++        }
++        let (off, on, front) = (fold(None), fold(Some(false)), fold(Some(true)));
++        let (v0, v1, v2) = (veil(&off), veil(&on), veil(&front));
++        let (h0, h1, h2, ht) = (hair(&off), hair(&on), hair(&front), hair(&truth));
++        eprintln!(
++            "planted veil off {v0:.3} depth {v1:.3} front {v2:.3}; hair off {h0:.1} depth {h1:.1} \
++             front {h2:.1} (truth {ht:.1})"
++        );
++        // MEASURED 2026-12-18 (release): veil 0.288 -> 2.896, hair 248.9 ->
++        // 241.4 (truth 302.9). The fine level elects the deeper surface seen
++        // through the near surface's defocused margin, so composing the coarse
++        // levels from the fine level's depth makes the veil ten times worse.
++        // Kept as the record of that refutation: the control must hold, and
++        // the composed arm must still read worse than today on this plant
++        // until a rule that passes replaces it.
++        assert!(v0 > 0.15, "control: the plant made no veil ({v0})");
++        assert!(
++            v1 > v0,
++            "the fine-depth composition no longer worsens the planted veil ({v0} -> {v1}): \
++             re-read the record before trusting it"
++        );
++        assert!(
++            h1 < 1.1 * h0 && h1 > 0.8 * h0,
++            "the hair moved: {h0} -> {h1}"
++        );
++    }
++
++    /// `src` convolved with a uniform disc of radius `r` (a defocus blur with
++    /// sharp-rimmed bokeh), clamped at the borders: per output pixel, one
++    /// prefix-sum span per row of the disc.
++    fn disc(src: &[f32], w: usize, h: usize, r: f32) -> Vec<f32> {
++        if r < 0.5 {
++            return src.to_vec();
++        }
++        let ri = r.floor() as isize;
++        let mut pre = vec![0.0f64; (w + 1) * h];
++        for y in 0..h {
++            for x in 0..w {
++                pre[y * (w + 1) + x + 1] = pre[y * (w + 1) + x] + f64::from(src[y * w + x]);
++            }
++        }
++        let spans: Vec<(isize, isize)> = (-ri..=ri)
++            .map(|dy| {
++                let half = (r * r - (dy * dy) as f32).max(0.0).sqrt().floor() as isize;
++                (dy, half)
++            })
++            .collect();
++        let mut out = vec![0.0f32; w * h];
++        for y in 0..h as isize {
++            for x in 0..w as isize {
++                let (mut acc, mut n) = (0.0f64, 0.0f64);
++                for &(dy, half) in &spans {
++                    let yy = (y + dy).clamp(0, h as isize - 1) as usize;
++                    let (a, b) = (x - half, x + half);
++                    // Clamped borders: the part of the span off the row edge
++                    // repeats the edge sample.
++                    let lo = a.max(0) as usize;
++                    let hi = b.min(w as isize - 1) as usize;
++                    let row = yy * (w + 1);
++                    acc += pre[row + hi + 1] - pre[row + lo];
++                    if a < 0 {
++                        acc += (-a) as f64 * f64::from(src[yy * w]);
++                    }
++                    if b > w as isize - 1 {
++                        acc += (b - (w as isize - 1)) as f64 * f64::from(src[yy * w + w - 1]);
++                    }
++                    n += (2 * half + 1) as f64;
++                }
++                out[y as usize * w + x as usize] = (acc / n) as f32;
++            }
++        }
++        out
++    }
++
++    /// A second plant at the close-up's proportions (run by hand:
++    /// `cargo test --release -p strehl-core --lib depth_step -- --ignored
++    /// --nocapture`). Frames 0..63; a bright textured deeper surface with
++    /// sparse glints 20 times its level at frame 12; a dark, weakly textured
++    /// near surface on the left (x < 160) and a bright 3 px hair at x 280,
++    /// both at frame 47; disc blur 0.35 px per frame (bokeh with rims). Prints
++    /// the margin's excess over the truth 4-12 and 12-24 px inside the near
++    /// edge (in units of the near level) and the hair's contrast, for today's
++    /// fold and the prototype's arms.
++    #[test]
++    #[ignore]
++    fn plant_at_the_close_ups_proportions() {
++        use super::super::{BandMerge, FrameWorkspace, MergeConfig, Workspace, level_sizes};
++        let (w, h, n, sigma) = (384usize, 160usize, 64usize, 1.0f32);
++        let (zf, zn, rate) = (12.0f32, 47.0f32, 0.35f32);
++        let mut st = 7u64;
++        let mut rnd = move || {
++            st ^= st << 13;
++            st ^= st >> 7;
++            st ^= st << 17;
++            (st % 1_000_000) as f32 / 1_000_000.0
++        };
++        let raw: Vec<f32> = (0..w * h).map(|_| rnd()).collect();
++        let bt = blur(&raw, w, h, 1.2);
++        // A dark stripe (x 200 to 259) in the deeper surface, at its depth,
++        // among glints: the frames in front of it carry the glints' bokeh rims.
++        let back: Vec<f32> = (0..w * h)
++            .map(|j| {
++                if (200..260).contains(&(j % w)) {
++                    return 20.0 + 60.0 * (bt[j] - 0.5);
++                }
++                let g = if rnd() < 0.01 { 20.0 } else { 1.0 };
++                g * (600.0 + 1800.0 * (bt[j] - 0.5))
++            })
++            .collect();
++        let raw2: Vec<f32> = (0..w * h).map(|_| rnd()).collect();
++        let nt = blur(&raw2, w, h, 1.0);
++        let mask: Vec<f32> = (0..w * h)
++            .map(|j| {
++                let x = j % w;
++                f32::from(u8::from(x < 160 || (279..282).contains(&x)))
++            })
++            .collect();
++        let near_val: Vec<f32> = (0..w * h)
++            .map(|j| {
++                if j % w < 160 {
++                    30.0 + 150.0 * (nt[j] - 0.5)
++                } else {
++                    900.0
++                }
++            })
++            .collect();
++        let nm: Vec<f32> = near_val.iter().zip(&mask).map(|(a, m)| a * m).collect();
++        let truth: Vec<f32> = (0..w * h)
++            .map(|j| if mask[j] > 0.5 { near_val[j] } else { back[j] })
++            .collect();
++        let mut noise = 5u64;
++        let mut gauss = move || {
++            let mut s = 0.0f32;
++            for _ in 0..12 {
++                noise ^= noise << 13;
++                noise ^= noise >> 7;
++                noise ^= noise << 17;
++                s += (noise % 1_000_000) as f32 / 1_000_000.0;
++            }
++            s - 6.0
++        };
++        let frames: Vec<Vec<f32>> = (0..n)
++            .map(|f| {
++                let bb = disc(&back, w, h, rate * (f as f32 - zf).abs());
++                let rn = rate * (f as f32 - zn).abs();
++                let mb = disc(&mask, w, h, rn);
++                let nb = disc(&nm, w, h, rn);
++                (0..w * h)
++                    .map(|j| bb[j] * (1.0 - mb[j]) + nb[j] + sigma * gauss())
++                    .collect()
++            })
++            .collect();
++        let var = vec![sigma * sigma; w * h];
++        let fold = |arm: Option<(bool, usize, usize, usize)>| {
++            let cfg = MergeConfig {
++                bands: 7,
++                ensemble: true,
++                ..Default::default()
++            };
++            let sizes = level_sizes(w, h, cfg.bands);
++            let mut merge = BandMerge::new(w, h, 1, cfg);
++            merge.step = arm.map(|(front, level, fine, bin)| {
++                Box::new(Step::new(
++                    StepConfig {
++                        level,
++                        bin,
++                        fine,
++                        cover: 0.5,
++                        front,
++                        zmin: 4.0,
++                        gap: 3.0,
++                        support: std::env::var("QFV_SUPPORT").map_or(0.3, |v| v.parse().unwrap()),
++                        radius: 16,
++                    },
++                    &sizes,
++                ))
++            });
++            let mut fws = FrameWorkspace::new(&sizes, 1);
++            for (i, f) in frames.iter().enumerate() {
++                fws.next_frame();
++                merge.label_next_frame(i);
++                merge.add_frame(&[f.as_slice()], f, &var, &mut fws);
++            }
++            merge.finish(&mut Workspace::new(&sizes))[0].clone()
++        };
++        let band = |img: &[f32], a: usize, b: usize| {
++            let v: Vec<f32> = (16..h - 16)
++                .flat_map(|y| (160 - b..160 - a).map(move |x| y * w + x))
++                .map(|j| img[j] - truth[j])
++                .collect();
++            v.iter().sum::<f32>() / v.len() as f32 / 30.0
++        };
++        let hair = |img: &[f32]| {
++            let rows = 16..h - 16;
++            let on: f32 = rows
++                .clone()
++                .flat_map(|y| [279, 280, 281].map(|x| img[y * w + x]))
++                .sum::<f32>()
++                / (3 * rows.len()) as f32;
++            let off: f32 = rows
++                .clone()
++                .flat_map(|y| [270, 273, 287, 290].map(|x| img[y * w + x]))
++                .sum::<f32>()
++                / (4 * rows.len()) as f32;
++            on - off
++        };
++        let stripe = |img: &[f32]| {
++            let v: Vec<f32> = (16..h - 16)
++                .flat_map(|y| (212..248).map(move |x| y * w + x))
++                .map(|j| img[j] - truth[j])
++                .collect();
++            v.iter().sum::<f32>() / v.len() as f32 / 20.0
++        };
++        let report = |name: &str, img: &[f32]| {
++            eprintln!(
++                "{name:>28}: margin 4-12 px {:+.3}, 12-24 px {:+.3}; hair {:.1}; dark stripe {:+.3}",
++                band(img, 4, 12),
++                band(img, 12, 24),
++                hair(img),
++                stripe(img)
++            );
++        };
++        report("truth", &truth);
++        report("frame 47 (near sharp)", &frames[47]);
++        report("frame 12 (far sharp)", &frames[12]);
++        report("today", &fold(None));
++        for (front, level, fine, bin) in [
++            (false, 2, 0, 4),
++            (true, 2, 1, 4),
++            (true, 1, 0, 4),
++            (true, 2, 0, 2),
++            (true, 3, 1, 4),
++        ] {
++            let name = format!(
++                "{} L{level} F{fine} bin {bin}",
++                if front { "front" } else { "depth" }
++            );
++            report(&name, &fold(Some((front, level, fine, bin))));
++        }
++    }
++
++    /// A two-layer plant: the fine level elected frame 40 on the left half and
++    /// frame 4 on the right; a coarse coefficient on the left composes from
++    /// bin 10 alone, one on the boundary from both, and a coefficient whose
++    /// footprint the ensemble judged noise keeps today's value (no shares).
++    #[test]
++    fn coarse_coefficients_follow_the_fine_levels_depth() {
++        let sizes = super::super::level_sizes(128, 64, 3);
++        let cfg = StepConfig {
++            level: 2,
++            bin: 4,
++            fine: 0,
++            cover: 0.5,
++            front: false,
++            zmin: 4.0,
++            gap: 3.0,
++            support: 0.0,
++            radius: 16,
++        };
++        let mut st = Step::new(cfg, &sizes);
++        let f0 = sizes[0];
++        let fine_w: Vec<f32> = vec![1.0; f0.pixels()];
++        // The fine level: frame 40 left, frame 4 right, each with weight 1
++        // where it was elected (and 0 elsewhere).
++        let mut den0 = vec![0.0f32; f0.pixels()];
++        for (label, left) in [(40i64, true), (4, false)] {
++            let w: Vec<f32> = (0..f0.pixels())
++                .map(|i| {
++                    if ((i % f0.width) < 64) == left {
++                        fine_w[i]
++                    } else {
++                        0.0
++                    }
++                })
++                .collect();
++            for (d, x) in den0.iter_mut().zip(&w) {
++                *d += x;
++            }
++            st.accumulate(0, label, &sizes, &w, &[&w], 1.0);
++            for k in 2..sizes.len() {
++                let ones = vec![1.0f32; sizes[k].pixels()];
++                let val = vec![label as f32; sizes[k].pixels()];
++                st.accumulate(k, label, &sizes, &ones, &[&val], 1.0);
++            }
++        }
++        let h = st.shares(2, &sizes, &den0, None);
++        let nb = st.bins.len();
++        let k2 = sizes[2];
++        let row = 8 * k2.width;
++        let at = |cx: usize| &h[(row + cx) * nb..(row + cx + 1) * nb];
++        // Left: frame 40 is bin 10 (bin 9 holds no frame).
++        let left = st.compose(2, 0, 1, row + 4, at(4)).unwrap();
++        assert!((left - 40.0).abs() < 1e-4, "left composes {left}");
++        let right = st.compose(2, 0, 1, row + 28, at(28)).unwrap();
++        assert!((right - 4.0).abs() < 1e-4, "right composes {right}");
++        let mid = st.compose(2, 0, 1, row + 16, at(16)).unwrap();
++        assert!(mid > 4.0 && mid < 40.0, "the boundary mixes: {mid}");
++        // Judged noise everywhere: no shares, today's value kept.
++        let none = vec![0.0f32; f0.pixels()];
++        let h0 = st.shares(2, &sizes, &den0, Some(&none));
++        assert!(h0.iter().all(|v| *v == 0.0));
++        assert_eq!(st.compose(2, 0, 1, 0, &h0[..nb]), None);
++    }
++
++    #[test]
++    fn the_dump_is_off_unless_its_prefix_is_set() {
++        assert_eq!(
++            dump_config_from(Err(std::env::VarError::NotPresent), Ok("1,2,3,4".into())),
++            Ok(None)
++        );
++        assert_eq!(
++            dump_config_from(Ok("  ".into()), Ok("1,2,3,4".into())),
++            Ok(None)
++        );
++    }
++
++    #[test]
++    fn a_malformed_rectangle_is_refused_not_ignored() {
++        let p = || Ok("C:/x/d".to_string());
++        assert!(dump_config_from(p(), Err(std::env::VarError::NotPresent)).is_err());
++        assert!(dump_config_from(p(), Ok("1,2,3".into())).is_err());
++        assert!(dump_config_from(p(), Ok("1,2,0,4".into())).is_err());
++        assert!(dump_config_from(p(), Ok(";".into())).is_err());
++        let ok = dump_config_from(p(), Ok("1,2,3,4; 5,6,7,8".into()))
++            .unwrap()
++            .unwrap();
++        assert_eq!(ok.rects, vec![[1, 2, 3, 4], [5, 6, 7, 8]]);
++    }
++
++    #[test]
++    fn a_level_rectangle_covers_the_scaled_rectangle_with_its_margin() {
++        let sz = LevelSize {
++            width: 100,
++            height: 50,
++        };
++        assert_eq!(level_rect([40, 20, 10, 10], 0, sz), Some([36, 16, 54, 34]));
++        // Level 2: 40/4 = 10, (40 + 10) / 4 rounded up = 13, then the margin.
++        assert_eq!(level_rect([40, 20, 10, 10], 2, sz), Some([6, 1, 17, 12]));
++        // Clipped at the level's edge.
++        assert_eq!(level_rect([96, 46, 10, 10], 0, sz), Some([92, 42, 100, 50]));
++    }
++}
+diff --git a/crates/strehl-core/src/pyramid.rs b/crates/strehl-core/src/pyramid.rs
+index 603566334..f2ea58763 100644
+--- a/crates/strehl-core/src/pyramid.rs
++++ b/crates/strehl-core/src/pyramid.rs
+@@ -75,6 +75,8 @@ use rayon::prelude::*;
+ 
+ #[path = "pyramid-depth-guide.rs"]
+ mod depth_guide;
++#[path = "pyramid-depth-step.rs"]
++pub mod depth_step;
+ #[path = "pyramid-observer.rs"]
+ mod observer;
+ pub use depth_guide::DepthGuide;
+@@ -2338,6 +2340,13 @@ pub struct BandMerge {
+     /// Whether the site planes are folded lifted ([`SITE_LIFT_ENV`]): decided
+     /// at construction ([`Self::site_lift`]), read by every executor.
+     site_lift: Lift,
++    /// The caller's label (stack index) of the frame being folded, from
++    /// [`Self::label_next_frame`]; `-1` before the first. Read only by the
++    /// depth-step diagnostics (`depth_step`); changes no arithmetic.
++    step_frame: i64,
++    /// The depth-step prototype's sums ([`depth_step::ENV`]); `None`, and
++    /// never read, when it is off.
++    step: Option<Box<depth_step::Step>>,
+ }
+ 
+ /// One level's window of the ensemble gate's null accumulators.
+@@ -2651,6 +2660,8 @@ impl BandMerge {
+             device_finish: false,
+             guide: None,
+             site_lift: Self::site_lift_for(planes, cfg),
++            step_frame: -1,
++            step: depth_step::config().map(|c| Box::new(depth_step::Step::new(c, &sizes))),
+             sizes,
+         }
+     }
+@@ -3023,6 +3034,7 @@ impl BandMerge {
+     /// stack) for the weight dump's `labels`. Does nothing unless
+     /// [`WEIGHT_DUMP_ENV`] is set; changes no arithmetic either way.
+     pub fn label_next_frame(&mut self, label: usize) {
++        self.step_frame = i64::try_from(label).unwrap_or(i64::MAX);
+         if !self.dmax.is_empty() {
+             self.dlabel.push(i32::try_from(label).unwrap_or(i32::MAX));
+         }
+@@ -3039,6 +3051,12 @@ impl BandMerge {
+         if !self.dmax.is_empty() {
+             return Some("weight diagnostics are on");
+         }
++        if depth_step::dump_config().is_some() {
++            return Some("the depth-step region dump is on");
++        }
++        if self.step.is_some() {
++            return Some("the depth-step prototype is on");
++        }
+         Self::config_refusal(self.cfg)
+     }
+ 
+@@ -3049,6 +3067,12 @@ impl BandMerge {
+         if weight_dump_prefix().is_some() {
+             return Some("weight diagnostics are on");
+         }
++        if depth_step::dump_config().is_some() {
++            return Some("the depth-step region dump is on");
++        }
++        if depth_step::config().is_some() {
++            return Some("the depth-step prototype is on");
++        }
+         Self::config_refusal(cfg)
+     }
+ 
+@@ -4072,6 +4096,27 @@ impl BandMerge {
+             {
+                 guide.multiply(k, *frame, w);
+             }
++            // Diagnostic (`depth_step::DUMP_ENV` only): this level's inputs
++            // and final weight inside the dump's rectangles. Writes files only.
++            if let Some(dump) = depth_step::dump_config() {
++                depth_step::dump_level(
++                    dump,
++                    self.step_frame,
++                    k,
++                    sz,
++                    &[
++                        ("l", lv),
++                        ("w", &*w),
++                        ("e", &*sq),
++                        ("v", ws.var.level(k)),
++                        ("ev", &ws.ev[..px]),
++                    ],
++                );
++            }
++            // The depth-step prototype's arm `front` reads the pooled evidence.
++            if let Some(step) = self.step.as_mut() {
++                step.note_evidence(k, self.step_frame, &ws.ev[..px]);
++            }
+             if let Some(observer) = observer {
+                 let observed_variance = ws.var.level(k);
+                 #[cfg(feature = "spatial-noise-floor")]
+@@ -4149,6 +4194,15 @@ impl BandMerge {
+             ws.var.level(kb),
+             &ws.coarse[..szb.pixels()],
+         );
++        if let Some(dump) = depth_step::dump_config() {
++            depth_step::dump_level(
++                dump,
++                self.step_frame,
++                kb,
++                szb,
++                &[("l", ws.luma.level(kb)), ("w", &ws.coarse[..szb.pixels()])],
++            );
++        }
+         if let Some(observer) = observer {
+             observer.band(BandObservation {
+                 level: kb,
+@@ -4298,6 +4352,18 @@ impl BandMerge {
+                                 *usum += *lv;
+                             });
+                     });
++                // The depth-step prototype (off: `None`, nothing runs).
++                if let Some(step) = self.step.as_mut() {
++                    let coeffs: Vec<&[f32]> = cache.pyramids.iter().map(|p| p.level(k)).collect();
++                    step.accumulate(
++                        k,
++                        self.step_frame,
++                        &self.sizes,
++                        w,
++                        &coeffs,
++                        SOFT_NUMERATOR_SCALE,
++                    );
++                }
+             }
+             SelectMode::HardMax => {
+                 let best = &mut self.best[k][..px];
+@@ -4416,6 +4482,11 @@ impl BandMerge {
+     pub fn absorb(&mut self, other: &BandMerge) {
+         #[cfg(feature = "m194h-pedestal-causality")]
+         m194h::absorb(self, other);
++        match (self.step.as_mut(), other.step.as_ref()) {
++            (Some(a), Some(b)) => a.absorb(b),
++            (None, None) => {}
++            _ => panic!("cannot absorb a merge with a different depth-step prototype"),
++        }
+         assert!(
+             !self.released && !other.released,
+             "cannot absorb released totals (see `absorb_external_remainder`)"
+@@ -4826,6 +4897,43 @@ impl BandMerge {
+         #[cfg(feature = "native-correction-variance")]
+         let mut census = garnet_spatial_trace::start(self);
+         let lift = self.site_lift != Lift::Off;
++        // The depth-step prototype: per composed level, every coefficient's
++        // bin shares from the fine level's depth (empty when it is off).
++        let step_shares: Vec<Vec<f32>> = match self.step.as_deref() {
++            None => Vec::new(),
++            Some(step) => {
++                let fine = step.cfg.fine;
++                let shares: Vec<Vec<f32>> = (step.cfg.level..self.sizes.len())
++                    .map(|k| step.shares(k, &self.sizes, &self.den[fine], blends[fine].as_deref()))
++                    .collect();
++                let nb = step.bins.len().max(1);
++                let line: Vec<String> = shares
++                    .iter()
++                    .enumerate()
++                    .map(|(i, h)| {
++                        let n = h.len() / nb;
++                        let used = h.chunks(nb).filter(|c| c.iter().any(|v| *v > 0.0)).count();
++                        format!(
++                            "b{} {:.1} %",
++                            step.cfg.level + i,
++                            100.0 * used as f64 / n.max(1) as f64
++                        )
++                    })
++                    .collect();
++                eprintln!(
++                    "depth step      : {} {} ({} bins of {} frames, fine level {}, cover {}): \
++                     coefficients composed again: {}",
++                    depth_step::ENV,
++                    if step.cfg.front { "front" } else { "on" },
++                    step.bins.len(),
++                    step.cfg.bin,
++                    fine,
++                    step.cfg.cover,
++                    line.join(", ")
++                );
++                shares
++            }
++        };
+         let planes: Vec<Vec<f32>> = (0..self.planes)
+             .map(|c| {
+                 let mut pyr = Pyramid::zeros(&self.sizes);
+@@ -4867,9 +4975,24 @@ impl BandMerge {
+                         SelectMode::SoftPower => {
+                             // Each coefficient resolved on its own: in parallel.
+                             let blend = blends[k].as_deref();
++                            // The depth-step prototype's shares at this level.
++                            let step = self.step.as_deref().filter(|s| k >= s.cfg.level);
++                            let shares = step.and_then(|s| {
++                                let h = &step_shares[k - s.cfg.level];
++                                (!h.is_empty()).then_some((s, h, s.bins.len()))
++                            });
+                             out.par_iter_mut().enumerate().for_each(|(j, o)| {
+                                 *o = if den[j] > 0.0 {
+-                                    let sel = resolve_soft_numerator(num[j], den[j]);
++                                    let composed = shares.and_then(|(s, h, nb)| {
++                                        s.compose(k, c, self.planes, j, &h[j * nb..(j + 1) * nb])
++                                    });
++                                    let sel = match composed {
++                                        // A composed coefficient is not drawn
++                                        // back toward the mean of every frame:
++                                        // that mean holds the veil.
++                                        Some(v) => return *o = v * SOFT_NUMERATOR_SCALE,
++                                        None => resolve_soft_numerator(num[j], den[j]),
++                                    };
+                                     match blend {
+                                         Some(b) if b[j] < 1.0 => {
+                                             let mean = usum[j] * inv_n;

@@ -1,0 +1,92 @@
+{
+ "npz": "C:/strehl-scratch/impl/qf-review-veil/gw-r0-fd0.npz",
+ "opt": [
+  0.0,
+  3.0,
+  4.0,
+  4.0,
+  2.0
+ ],
+ "hairs": [
+  {
+   "name": "gw-tibia-setae-over-ground",
+   "skipped": "outside the dump"
+  },
+  {
+   "name": "gw-tarsus-bristles",
+   "skipped": "outside the dump"
+  },
+  {
+   "name": "gw-tarsomere-over-tarsomere",
+   "skipped": "outside the dump"
+  }
+ ],
+ "ground": [],
+ "dark": [
+  {
+   "at": [
+    3700,
+    2200,
+    200
+   ],
+   "today_mean_p99": [
+    192.0670662161628,
+    1995.0822277832085
+   ],
+   "arm_mean_p99": [
+    373.3724798262596,
+    1554.335863037111
+   ],
+   "mean_ratio": 1.944
+  },
+  {
+   "at": [
+    3910,
+    2620,
+    120
+   ],
+   "today_mean_p99": [
+    1527.424953990678,
+    9572.961718749968
+   ],
+   "arm_mean_p99": [
+    1460.0933221759894,
+    8509.868886718736
+   ],
+   "mean_ratio": 0.956
+  },
+  {
+   "at": [
+    4810,
+    2290,
+    120
+   ],
+   "today_mean_p99": [
+    637.4199661050902,
+    3633.8722534179637
+   ],
+   "arm_mean_p99": [
+    681.4390619821185,
+    3283.6503417968665
+   ],
+   "mean_ratio": 1.069
+  },
+  {
+   "at": [
+    4060,
+    2620,
+    100
+   ],
+   "today_mean_p99": [
+    113.27498140660227,
+    1621.2597045898435
+   ],
+   "arm_mean_p99": [
+    284.7796661178589,
+    1359.0376452636701
+   ],
+   "mean_ratio": 2.514
+  }
+ ],
+ "moved_share": 0.8398
+}

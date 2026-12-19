@@ -1,0 +1,6 @@
+club-setae-a  placebo 1.000/1.000  blur1 0.875/0.969  blur2 0.662/0.894  fine-half 0.817/0.940
+club-setae-b  placebo 1.000/1.000  blur1 0.895/0.956  blur2 0.699/0.876  fine-half 0.839/0.933
+club-rim-bristles  placebo 1.000/1.000  blur1 0.876/0.956  blur2 0.658/0.887  fine-half 0.816/0.931
+fringe-setae-a  placebo 1.000/1.000  blur1 0.881/0.937  blur2 0.673/0.860  fine-half 0.824/0.919
+fringe-setae-b  placebo 1.000/1.000  blur1 0.894/0.944  blur2 0.699/0.857  fine-half 0.839/0.918
+hair-over-eye  placebo 1.000/1.000  blur1 0.955/0.993  blur2 0.864/0.974  fine-half 0.927/0.987

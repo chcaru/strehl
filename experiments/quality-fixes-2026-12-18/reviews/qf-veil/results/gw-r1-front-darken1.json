@@ -1,0 +1,61 @@
+{
+ "npz": "C:/strehl-scratch/impl/qf-review-veil/gw-r1-fd1.npz",
+ "opt": [
+  1.0,
+  3.0,
+  4.0,
+  4.0,
+  2.0
+ ],
+ "hairs": [
+  {
+   "name": "gw-tibia-setae-over-ground",
+   "bandpass_ratio": 1.262,
+   "ridge_ratio": 0.848
+  },
+  {
+   "name": "gw-tarsus-bristles",
+   "skipped": "outside the dump"
+  },
+  {
+   "name": "gw-tarsomere-over-tarsomere",
+   "skipped": "outside the dump"
+  }
+ ],
+ "ground": [],
+ "dark": [
+  {
+   "at": [
+    3700,
+    2200,
+    200
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    3910,
+    2620,
+    120
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    4810,
+    2290,
+    120
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    4060,
+    2620,
+    100
+   ],
+   "skipped": "outside the dump"
+  }
+ ],
+ "moved_share": 0.3438
+}
