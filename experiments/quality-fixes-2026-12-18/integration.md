@@ -253,7 +253,7 @@ alternating A B then B A, the GPU lock.
 
 | Part, in order | Brief item | Arms | Stacks, folds, cache | Renders | Expected |
 | --- | --- | --- | --- | --- | --- |
-| `cpu-identity` | not a timing | C19 against C20, identity limits | product, CPU fold (`batch-2.txt`): off = candidate 19 on the four-shot CPU fold | 2 | 10 min |
+| `cpu-identity` | not a timing | C19 against C20, identity limits | product, CPU fold (`batch-2.txt`): off = candidate 19 on the four-shot CPU fold; then step 1c's GPU tripwire | 3 | 12 min |
 | `gain-gpu-warm` | (a) | C20 `STREHL_GROUP_CHECK_GAIN=off` (set) against `=on` | product and ladder, GPU, later render (one warm-up per arm) | 16 | 20 min |
 | `gain-gpu-cold` | (a) | the same | product and ladder, GPU, first render (fresh cache each) | 8 | 15 min |
 | `preload` | (b) | C19 against C20 (gain term unset) | product, read-ahead unset (3,072 MiB) and 2,048 MiB, GPU and CPU fold, later render | 32 | 45 min |
@@ -437,7 +437,13 @@ shutter in the window": the stand-in's arms come from the series and this survey
 few; the same on both builds, not part of this fix. Compact results: `results/cross/mem114-1b-summary.json`,
 `mem114-1c-summary.json`.
 
-**The tripwire** (`batch-1c.txt`, the frozen step 1c build): queued behind another lane and the 33 GB mark at the time of this commit; its hash follows in the next commit.
+**The tripwire** (`batch-1c.txt`, the frozen step 1c build): **not yet run**. It waited 45 minutes in the queue behind
+another lane, with available memory at 32.0 to 32.3 GB against the 33 GB mark, and was withdrawn before it
+started (its process stopped by its pid, its ticket removed), so that it could not hold the queue once the
+quiet.flag is set. It is now the third render of step 2's first part, `cpu-identity` (`batch-2.txt`:
+`n11-c20-1c`, the identity limits, GPU fold; expected `9c4616c7...`), and `step2.py` counts that part done
+only when all three renders are hashed. By reading, the merge cannot reach the render path: `survey-cmd.rs`
+is the `survey` command's, and the `strehl-ui` files are the calibration pass's.
 
 **Frozen**: `c20\build-1c`, `strehl-cli.exe` `1e4dcb5d...`, `Strehl.exe` `2bce6121...`, `strehl 0.1.0-alpha.6
 (eea923f33f07)`. `step2.py` and `batch-2.txt` now time and check this build. It is what step 2 times and the

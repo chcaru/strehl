@@ -104,9 +104,9 @@ def complete(kind, out, started):
             done = set()
             for line in (C / 'render' / 'renders.txt').read_text(encoding='utf-8').splitlines():
                 stamp = line[:19]
-                if stamp >= started and re.search(r'^\S+ \S+ (n11-c1[9]-cpu|n11-c20-cpu) exit 0 master [0-9a-f]{64}', line):
+                if stamp >= started and re.search(r'^\S+ \S+ (n11-c1[9]-cpu|n11-c20-cpu|n11-c20-1c) exit 0 master [0-9a-f]{64}', line):
                     done.add(line.split()[2])
-            return done == {'n11-c19-cpu', 'n11-c20-cpu'}
+            return done == {'n11-c19-cpu', 'n11-c20-cpu', 'n11-c20-1c'}
     except (OSError, ValueError, AttributeError):
         return False
     return False
