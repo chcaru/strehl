@@ -713,3 +713,59 @@ fn a_wide_peak_is_judged_when_the_frames_span_it() {
     let (a2, z2, s2, r2) = gauss_fit(&noisy, &half, None);
     assert_eq!((a1, z1 + 0.5, s1, r1), (a2, z2, s2, r2));
 }
+
+/// Review qf-review-apcompare: the frames' error is the delete-one
+/// jackknife's, (n - 1) / n times the sum of squares about the mean. The
+/// error decides whether the standing aperture stays; a slip in its scale
+/// (a sixteenth of the variance) passed every other test.
+#[test]
+fn the_jackknife_variance_has_its_scale() {
+    assert_eq!(jackknife_var(&[1.0, 2.0, 3.0, 4.0]), 3.75);
+    assert_eq!(jackknife_var(&[2.0]), 0.0);
+}
+
+/// Review qf-review-apcompare: the words read the whole error, as the
+/// choice does. A reading clear of the tiles' error alone but inside the
+/// frames' error is said as within the error (the words reading the tiles'
+/// error only passed every other test).
+#[test]
+fn the_words_read_the_frames_error() {
+    let control = Control {
+        tiles: 110,
+        fine: 1.0,
+        fine_error: 0.003,
+        passed: true,
+    };
+    let compared = vec![Compared {
+        f_number: 560,
+        tiles: 120,
+        fine: 1.17,
+        fine_error: 0.01,
+        fine_error_frames: 0.12,
+        measured: true,
+        ..Default::default()
+    }];
+    let choice = choose(800, &compared);
+    assert_eq!(choice, 800);
+    assert_eq!(
+        reason(800, choice, &compared, &control),
+        "f/8: f/5.6 \u{d7}1.17, within the error"
+    );
+}
+
+/// Review qf-review-apcompare: the jackknife's refits hold each ring's
+/// width at the full fit's (free widths passed every other test).
+#[test]
+fn the_jackknife_holds_the_ring_widths() {
+    let a = narrow_arm(560, (760.0, 30.0, 17), (1000.0, -20.0, 0.8));
+    let all: Vec<usize> = (0..a.frames.len()).collect();
+    let tiles: Vec<usize> = (0..a.frames[0].cross.len()).collect();
+    let full = fit_arm(&a, &all, &tiles);
+    let out = leave_one_out(&a, &all, &tiles, tiles.len(), &full);
+    assert_eq!(out.len(), 17);
+    for fits in &out {
+        for &t in &tiles {
+            assert_eq!(fits[t].ring_s, full[t].ring_s, "tile {t}");
+        }
+    }
+}

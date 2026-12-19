@@ -1,0 +1,319 @@
+[
+ {
+  "run": "runA",
+  "stage": "done",
+  "error": null,
+  "aperture_plan": {
+   "arms": [
+    {
+     "f_number": 560,
+     "raws": 17,
+     "seconds": 44.849999999999994,
+     "spacing": 30.0
+    },
+    {
+     "f_number": 1100,
+     "raws": 17,
+     "seconds": 70.34999999999998,
+     "spacing": 30.0
+    }
+   ],
+   "raws": 34,
+   "seconds": 115.19999999999997
+  },
+  "left": 800,
+  "reason": "f/8: finest detail ×1.36 over f/5.6; finest detail ×1.30 over f/11",
+  "choice": 800,
+  "within_error": [
+   800
+  ],
+  "kept_within_error": false,
+  "compare_seconds": 9.6989888,
+  "arms": [
+   {
+    "dir": "C:\\strehl-scratch\\impl\\qf-review-apcompare\\ui\\runA\\runs\\stack-1797641443800-115392",
+    "f_number": 800,
+    "first": 59744.0,
+    "frames": 33,
+    "last": 60434.0,
+    "shutter_code": 851978
+   },
+   {
+    "dir": "C:\\strehl-scratch\\impl\\qf-review-apcompare\\ui\\runA\\runs\\stack-1797641476517-115392",
+    "f_number": 560,
+    "first": 59902.0,
+    "frames": 16,
+    "last": 60352.0,
+    "shutter_code": 327690
+   },
+   {
+    "dir": "C:\\strehl-scratch\\impl\\qf-review-apcompare\\ui\\runA\\runs\\stack-1797641476920-115392",
+    "f_number": 1100,
+    "first": 59902.0,
+    "frames": 16,
+    "last": 60337.0,
+    "shutter_code": 1310730
+   }
+  ],
+  "compared": [
+   {
+    "f_number": 560,
+    "fine": 0.734005800557091,
+    "fine_error": 0.026893764765364585,
+    "fine_error_frames": 0.007036130764692534,
+    "fine_error_total": 0.0277989517678746,
+    "tiles": 108,
+    "focus_shift": 43.0,
+    "measured": true
+   },
+   {
+    "f_number": 1100,
+    "fine": 0.7677756004260535,
+    "fine_error": 0.027286255462664,
+    "fine_error_frames": 0.0022868385308923204,
+    "fine_error_total": 0.027381916799963706,
+    "tiles": 109,
+    "focus_shift": -1.0,
+    "measured": true
+   }
+  ],
+  "readout": [
+   [
+    "In focus",
+    "56,175 – 62,141",
+    "survey, 110 frames"
+   ],
+   [
+    "Plan",
+    "set Start and End, Step 17 and the exposure with an exposure ladder",
+    "from this calibration"
+   ],
+   [
+    "Aperture",
+    "f/8: finest detail ×1.36 over f/5.6; finest detail ×1.30 over f/11",
+    "16 RAWs each at f/5.6 and f/11 against the survey's 33 at f/8; 109 tiles, 10 s"
+   ],
+   [
+    "Outline",
+    "43 % of the frame",
+    "from the survey"
+   ],
+   [
+    "Sharp depth",
+    "120 units",
+    "101 to 146 across the subject · 62 RAWs 26 apart"
+   ],
+   [
+    "Body",
+    "full scale at 9.7 s; median 2.9 %",
+    "28 positions"
+   ],
+   [
+    "Highlights",
+    "up to 5.2 stops over the body's top",
+    "28 positions, short frames"
+   ]
+  ],
+  "doing": "Calibrated",
+  "result_summary": "Subject found (42.6 % of the frame), in focus from 56175 to 62141. Detail stays sharp over about 120 focus units; a step of 17 suits it. At 1.3 s the body's diffuse top (green, 99.9th percentile) sits at 0.13 of full scale. The short frames measured 0.0314 of the long (0.0312 commanded). Highlights: the brightest subject site reads 4.6 times the 1.3 s full scale; with a stop of margin (a sparse survey sees glints off their focus) plan for 9.3. Choices: a highlight pass at 8 (code 5242890) with a short group at 1/10 (code 65546); protect highlights with one exposure at 1/8 (code 65544); or accept specks at 8 (code 5242890), about 9624 pinned subject sites a plane. Suggested: the highlight pass.",
+  "result_width": 120.19657935635041,
+  "result_step": 17,
+  "host_aperture_ops": [
+   {
+    "op": "aperture",
+    "f_number": 560
+   },
+   {
+    "op": "aperture",
+    "f_number": 1100
+   },
+   {
+    "op": "aperture",
+    "f_number": 800
+   }
+  ],
+  "arm_runs": [
+   {
+    "t": 1797641476.772,
+    "op": "arm_run f560",
+    "run": "stack-1797641476517-115392",
+    "frames": 16,
+    "asked": 17
+   },
+   {
+    "t": 1797641477.258,
+    "op": "arm_run f1100",
+    "run": "stack-1797641476920-115392",
+    "frames": 16,
+    "asked": 17
+   }
+  ],
+  "doing_lines": [
+   "Calibrated",
+   "Comparing apertures: 17 single RAWs at f/11",
+   "Comparing apertures: reading the sweeps on this PC, 5 s",
+   "Survey: 0 of 71 RAWs, about 3 min left",
+   "Sweeping the lens: 20 of 33 positions, 5 s",
+   "Test pair at the busiest position: two single RAWs"
+  ]
+ },
+ {
+  "run": "runB",
+  "stage": "done",
+  "error": null,
+  "aperture_plan": {
+   "arms": [
+    {
+     "f_number": 560,
+     "raws": 17,
+     "seconds": 44.849999999999994,
+     "spacing": 30.0
+    },
+    {
+     "f_number": 1100,
+     "raws": 17,
+     "seconds": 70.34999999999998,
+     "spacing": 30.0
+    }
+   ],
+   "raws": 34,
+   "seconds": 115.19999999999997
+  },
+  "left": 800,
+  "reason": "f/8: f/5.6 no better; finest detail ×1.30 over f/11",
+  "choice": 800,
+  "within_error": [
+   560,
+   800
+  ],
+  "kept_within_error": true,
+  "compare_seconds": 17.5852093,
+  "arms": [
+   {
+    "dir": "C:\\strehl-scratch\\impl\\qf-review-apcompare\\ui\\runB\\runs\\stack-1797641609032-115392",
+    "f_number": 800,
+    "first": 59744.0,
+    "frames": 33,
+    "last": 60434.0,
+    "shutter_code": 851978
+   },
+   {
+    "dir": "C:\\strehl-scratch\\impl\\qf-review-apcompare\\ui\\runB\\runs\\stack-1797641639097-115392",
+    "f_number": 560,
+    "first": 59902.0,
+    "frames": 16,
+    "last": 60352.0,
+    "shutter_code": 655370
+   },
+   {
+    "dir": "C:\\strehl-scratch\\impl\\qf-review-apcompare\\ui\\runB\\runs\\stack-1797641639492-115392",
+    "f_number": 1100,
+    "first": 59902.0,
+    "frames": 16,
+    "last": 60337.0,
+    "shutter_code": 1310730
+   }
+  ],
+  "compared": [
+   {
+    "f_number": 560,
+    "fine": 0.9088994915962625,
+    "fine_error": 0.03667085775152307,
+    "fine_error_frames": 0.003939855000608363,
+    "fine_error_total": 0.03688189617764057,
+    "tiles": 107,
+    "focus_shift": 24.0,
+    "measured": true
+   },
+   {
+    "f_number": 1100,
+    "fine": 0.7677756004260535,
+    "fine_error": 0.027286255462664,
+    "fine_error_frames": 0.0022868385308923204,
+    "fine_error_total": 0.027381916799963706,
+    "tiles": 109,
+    "focus_shift": -1.0,
+    "measured": true
+   }
+  ],
+  "readout": [
+   [
+    "In focus",
+    "56,175 – 62,141",
+    "survey, 110 frames"
+   ],
+   [
+    "Plan",
+    "set Start and End, Step 17 and the exposure with an exposure ladder",
+    "from this calibration"
+   ],
+   [
+    "Aperture",
+    "f/8: f/5.6 no better; finest detail ×1.30 over f/11",
+    "16 RAWs each at f/5.6 and f/11 against the survey's 33 at f/8; 109 tiles, 18 s"
+   ],
+   [
+    "Outline",
+    "43 % of the frame",
+    "from the survey"
+   ],
+   [
+    "Sharp depth",
+    "120 units",
+    "101 to 146 across the subject · 62 RAWs 26 apart"
+   ],
+   [
+    "Body",
+    "full scale at 9.7 s; median 2.9 %",
+    "28 positions"
+   ],
+   [
+    "Highlights",
+    "up to 5.2 stops over the body's top",
+    "28 positions, short frames"
+   ]
+  ],
+  "doing": "Calibrated",
+  "result_summary": "Subject found (42.6 % of the frame), in focus from 56175 to 62141. Detail stays sharp over about 120 focus units; a step of 17 suits it. At 1.3 s the body's diffuse top (green, 99.9th percentile) sits at 0.13 of full scale. The short frames measured 0.0314 of the long (0.0312 commanded). Highlights: the brightest subject site reads 4.6 times the 1.3 s full scale; with a stop of margin (a sparse survey sees glints off their focus) plan for 9.3. Choices: a highlight pass at 8 (code 5242890) with a short group at 1/10 (code 65546); protect highlights with one exposure at 1/8 (code 65544); or accept specks at 8 (code 5242890), about 9624 pinned subject sites a plane. Suggested: the highlight pass.",
+  "result_width": 120.19657935635041,
+  "result_step": 17,
+  "host_aperture_ops": [
+   {
+    "op": "aperture",
+    "f_number": 560
+   },
+   {
+    "op": "aperture",
+    "f_number": 1100
+   },
+   {
+    "op": "aperture",
+    "f_number": 800
+   }
+  ],
+  "arm_runs": [
+   {
+    "t": 1797641639.309,
+    "op": "arm_run f560",
+    "run": "stack-1797641639097-115392",
+    "frames": 16,
+    "asked": 17
+   },
+   {
+    "t": 1797641639.728,
+    "op": "arm_run f1100",
+    "run": "stack-1797641639492-115392",
+    "frames": 16,
+    "asked": 17
+   }
+  ],
+  "doing_lines": [
+   "Calibrated",
+   "Comparing apertures: reading the sweeps on this PC, 15 s",
+   "Comparing apertures: reading the sweeps on this PC, 3 s",
+   "Comparing apertures: reading the sweeps on this PC, 9 s",
+   "Survey: 0 of 71 RAWs, about 3 min left",
+   "Sweeping the lens: 17 of 33 positions, 5 s"
+  ]
+ }
+]

@@ -331,9 +331,10 @@ before, nine RAWs 0.6 sharp depths apart and a tie went to the widest). The engi
 `check` gains `within_error` (the apertures within the error of the best reading),
 `kept_within_error`, and per compared aperture `fine_error_frames` (a delete-one-frame
 jackknife), `fine_error_total` (with the tiles' `fine_error`; the one the choice uses)
-and `fine_leave_one_out`. `aperture.plan` gives the arms as planned: `raws`, `seconds` by
-the host's timing, and per arm `f_number`, `raws`, `spacing`, `seconds`. It then puts the lens back at the busiest
-position and the camera's ISO and shutter as they were (moved with the aperture). It
+and `fine_leave_one_out`. `aperture.plan` gives the arms as planned: `raws`, `seconds`
+by the host's timing, and per arm `f_number`, `raws`, `spacing`, `seconds`. It then puts
+the lens back at the busiest position and the camera's ISO and shutter as they were
+(moved with the aperture). It
 moves the lens and takes RAWs; the survey's are deleted once read. `stop_calibration`
 stops it (or a `calibrate_step`) at once; what was measured stays.
 `capture.tools.calibration.pass` reports its `stage` (`aperture`, `sweep`, `light`,
