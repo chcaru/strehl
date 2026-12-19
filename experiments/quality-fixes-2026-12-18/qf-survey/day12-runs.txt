@@ -1,0 +1,36 @@
+== ap-pass1/stack-1797643419242-115392
+   shots 138, positions 138, long-only 82, longs 110, pairs 28
+   long-only gaps (most common): [(26, 30), (27, 18), (237, 12), (238, 8), (10, 6), (16, 4), (17, 2), (227, 1)]
+   limit 2g+0: dense 61 shots [55917]..[57341] gaps [(10, 6), (16, 4), (17, 2), (26, 30), (27, 18)]
+   limit 2g+2: dense 61 shots [55917]..[57341] gaps [(10, 6), (16, 4), (17, 2), (26, 30), (27, 18)]
+   limit 2g+2 grown: dense 61 shots [55917]..[57341] gaps [(10, 6), (16, 4), (17, 2), (26, 30), (27, 18)]
+== ap-pass2/stack-1797644122160-115392
+   shots 123, positions 123, long-only 61, longs 92, pairs 31
+   long-only gaps (most common): [(29, 17), (228, 16), (28, 13), (229, 7), (57, 6), (171, 1)]
+   limit 2g+0: dense 7 shots [56139]..[56310] gaps [(28, 3), (29, 3)]
+   limit 2g+2: dense 37 shots [55996]..[57195] gaps [(28, 13), (29, 17), (57, 6)]
+   limit 2g+2 grown: dense 37 shots [55996]..[57195] gaps [(28, 13), (29, 17), (57, 6)]
+== ap-pass3/stack-1797644771725-115392
+   shots 113, positions 113, long-only 59, longs 86, pairs 27
+   long-only gaps (most common): [(37, 19), (36, 13), (293, 12), (292, 7), (73, 5), (1, 1), (219, 1)]
+   limit 2g+0: dense 10 shots [55870]..[56200] gaps [(36, 3), (37, 6)]
+   limit 2g+2: dense 39 shots [55797]..[57334] gaps [(1, 1), (36, 13), (37, 19), (73, 5)]
+   limit 2g+2 grown: dense 39 shots [55797]..[57334] gaps [(1, 1), (36, 13), (37, 19), (73, 5)]
+== pass1/stack-1797626167959-115392
+   shots 138, positions 138, long-only 82, longs 110, pairs 28
+   long-only gaps (most common): [(27, 26), (26, 22), (239, 12), (238, 7), (3, 6), (23, 4), (24, 2), (29, 1)]
+   limit 2g+0: dense 62 shots [59397]..[60858] gaps [(3, 6), (23, 4), (24, 2), (26, 22), (27, 26), (29, 1)]
+   limit 2g+2: dense 62 shots [59397]..[60858] gaps [(3, 6), (23, 4), (24, 2), (26, 22), (27, 26), (29, 1)]
+   limit 2g+2 grown: dense 62 shots [59397]..[60858] gaps [(3, 6), (23, 4), (24, 2), (26, 22), (27, 26), (29, 1)]
+== pass2/stack-1797626842362-115392
+   shots 141, positions 141, long-only 83, longs 112, pairs 29
+   long-only gaps (most common): [(31, 24), (30, 24), (275, 20), (20, 4), (11, 4), (21, 2), (10, 2), (132, 1)]
+   limit 2g+0: dense 61 shots [55746]..[57396] gaps [(10, 2), (11, 4), (20, 4), (21, 2), (30, 24), (31, 24)]
+   limit 2g+2: dense 61 shots [55746]..[57396] gaps [(10, 2), (11, 4), (20, 4), (21, 2), (30, 24), (31, 24)]
+   limit 2g+2 grown: dense 61 shots [55746]..[57396] gaps [(10, 2), (11, 4), (20, 4), (21, 2), (30, 24), (31, 24)]
+== pass3/stack-1797627536255-115392
+   shots 120, positions 120, long-only 60, longs 90, pairs 30
+   long-only gaps (most common): [(29, 30), (232, 18), (58, 5), (233, 4), (59, 1), (174, 1)]
+   limit 2g+0: dense 36 shots [56032]..[57192] gaps [(29, 30), (58, 5)]
+   limit 2g+2: dense 37 shots [55973]..[57192] gaps [(29, 30), (58, 5), (59, 1)]
+   limit 2g+2 grown: dense 37 shots [55973]..[57192] gaps [(29, 30), (58, 5), (59, 1)]

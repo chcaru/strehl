@@ -113,6 +113,19 @@ impl EngineJob {
             started: Instant::now(),
         })
     }
+    /// A job that has already ended with `result` (tests: a calibration's
+    /// read without an engine).
+    #[cfg(test)]
+    pub fn finished(result: Result<Value>) -> Self {
+        let (tx, rx) = mpsc::channel();
+        let _ = tx.send(result);
+        Self {
+            rx,
+            child: Arc::new(Mutex::new(None)),
+            cancelled: Arc::new(AtomicBool::new(false)),
+            started: Instant::now(),
+        }
+    }
     pub fn poll(&mut self) -> Option<Result<Value>> {
         match self.rx.try_recv() {
             Ok(r) => Some(r),

@@ -1,0 +1,16 @@
+pass1: planned 55 at 26.51111111111111 (lattice matched 55); singles of it 55; dense 62; missing 0; beyond 0
+   perturbed (worst missing beyond the frames dropped, worst beyond): {'drop1': [0, 0], 'drop2': [25, 0], 'retake': [0, 0], 'jitter2': [0, 0], 'clamp_end': [0, 0]}
+pass2: planned 55 at 30.555555555555557 (lattice matched 55); singles of it 55; dense 61; missing 0; beyond 0
+   perturbed (worst missing beyond the frames dropped, worst beyond): {'drop1': [0, 0], 'drop2': [24, 0], 'retake': [0, 0], 'jitter2': [0, 0], 'clamp_end': [0, 0]}
+pass3: planned 41 at 29.025 (lattice matched 41); singles of it 36; dense 37; missing 0; beyond 0
+   perturbed (worst missing beyond the frames dropped, worst beyond): {'drop1': [15, 0], 'drop2': [15, 0], 'retake': [0, 0], 'jitter2': [1, 0], 'clamp_end': [0, 0]}
+ap-pass1: planned 55 at 26.37777777777778 (lattice matched 55); singles of it 55; dense 61; missing 0; beyond 0
+   perturbed (worst missing beyond the frames dropped, worst beyond): {'drop1': [0, 0], 'drop2': [24, 0], 'retake': [0, 0], 'jitter2': [0, 0], 'clamp_end': [0, 0]}
+ap-pass2: planned 41 at 28.525 (lattice matched 39); singles of it 34; dense 37; missing 0; beyond 0
+   perturbed (worst missing beyond the frames dropped, worst beyond): {'drop1': [16, 0], 'drop2': [15, 0], 'retake': [0, 0], 'jitter2': [5, 0], 'clamp_end': [0, 0]}
+ap-pass3: planned 41 at 36.575 (lattice matched 40); singles of it 36; dense 39; missing 0; beyond 1
+   perturbed (worst missing beyond the frames dropped, worst beyond): {'drop1': [18, 1], 'drop2': [17, 1], 'retake': [0, 1], 'jitter2': [4, 1], 'clamp_end': [0, 1]}
+n11: planned 25 at 9.0 (lattice matched 25); singles of it 25; dense 28; missing 0; beyond 0
+   perturbed (worst missing beyond the frames dropped, worst beyond): {'drop1': [0, 0], 'drop2': [9, 0], 'retake': [0, 0], 'jitter2': [0, 0], 'clamp_end': [0, 0]}
+d10: planned 25 at 9.0 (lattice matched 25); singles of it 25; dense 28; missing 0; beyond 0
+   perturbed (worst missing beyond the frames dropped, worst beyond): {'drop1': [0, 0], 'drop2': [10, 0], 'retake': [0, 0], 'jitter2': [8, 0], 'clamp_end': [0, 0]}

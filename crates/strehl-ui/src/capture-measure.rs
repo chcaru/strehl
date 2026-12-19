@@ -1123,6 +1123,77 @@ pub(crate) struct Held {
 /// 2026-11-27: 99 %).
 pub(crate) const DETAIL_TARGET: f64 = 0.99;
 
+/// Review of lane qf-survey after rig day 12 (the ratchet): a width the
+/// survey read from every long position (its fall-back) is trusted only from
+/// a grid of at least this many long frames a width. Rig night 11's survey:
+/// its grid at 2.8 frames a width read 126.3 against 125.8; at 1.4 it read
+/// 147, at 0.9 165. Rig day 12's lens-memory passes fell back to grids of
+/// about 1.3 and 1.0 and read 146.3 and 167.0 against about 114.
+pub(crate) const FALLBACK_MIN_FRAMES_PER_WIDTH: f64 = 2.5;
+
+/// The rule: **a width read by the fall-back from a grid of fewer than
+/// [`FALLBACK_MIN_FRAMES_PER_WIDTH`] long frames a width is never remembered,
+/// and the step uses the smaller of it and the width the survey was planned
+/// for (`planned`: the lens memory's or the sweep's; `None` for the default
+/// 45, which is no measurement).** With no planned width (a first
+/// calibration with nothing remembered and no sweep seed) the dense
+/// cluster's own reading caps it when the cluster gave one (the architect's
+/// decision after the check of the rig-day-12 fix: the finer step); when it
+/// gave none the reading is used as it is. The survey JSON's `step.width`
+/// and `step.suggested_step` are set to the width used, the reading kept as
+/// `step.held` (`read`, `planned`, `cluster`, `grid_frames_per_width`), and
+/// the summary says so. Returns whether it applied.
+pub(crate) fn hold_sparse_fallback(survey: &mut Value, planned: Option<f64>) -> bool {
+    let Some(read) = survey["step"]["width"].as_f64() else {
+        return false;
+    };
+    let Some(fpw) = survey["step"]["fallback"]["grid_frames_per_width"].as_f64() else {
+        return false;
+    };
+    if fpw >= FALLBACK_MIN_FRAMES_PER_WIDTH {
+        return false;
+    }
+    let cluster = survey["step"]["fallback"]["cluster"]["width"]
+        .as_f64()
+        .filter(|w| w.is_finite() && *w > 0.0);
+    let width = match (planned, cluster) {
+        (Some(p), _) => read.min(p),
+        (None, Some(c)) => read.min(c),
+        (None, None) => read,
+    };
+    let line = if width < read && planned.is_some() {
+        format!(
+            " The sharp depth is held at {width:.0} units, the width this survey was planned for: it read {read:.0} from too few frames to trust, so the step is not made coarser and the reading is not remembered."
+        )
+    } else if width < read {
+        format!(
+            " The sharp depth is held at {width:.0} units, what the survey's dense cluster read: every position together read {read:.0} from too few frames to trust, so the step is not made coarser and the reading is not remembered."
+        )
+    } else {
+        format!(
+            " The sharp depth {read:.0} was read from too few frames to trust: it is used as it is and not remembered."
+        )
+    };
+    let step = &mut survey["step"];
+    step["held"] =
+        json!({"read": read, "planned": planned, "cluster": cluster, "grid_frames_per_width": fpw});
+    step["width"] = json!(width);
+    step["suggested_step"] = json!(step_for(width));
+    if let Some(t) = survey["summary"].as_str() {
+        survey["summary"] = json!(format!("{t}{line}"));
+    }
+    true
+}
+
+/// The width a finished survey leaves in the lens memory: none after
+/// [`hold_sparse_fallback`] applied (review of lane qf-survey, rig day 12).
+pub(crate) fn width_to_remember(survey: &Value) -> Option<f64> {
+    if survey["step"]["held"].is_object() {
+        return None;
+    }
+    survey["step"]["width"].as_f64()
+}
+
 /// The coarsest step whose kept detail is at least [`DETAIL_TARGET`] at the
 /// sharp depth `width` (spec 5.4), by the measured retention curve.
 pub(crate) fn step_for(width: f64) -> u16 {
@@ -1892,10 +1963,16 @@ impl Pass {
                 "Sharp depth".into(),
                 format!(
                     "{w:.0} units{}",
-                    if step["width_low"].as_bool() == Some(true) {
-                        ", low: the cluster was short"
-                    } else {
-                        ""
+                    match step["held"]["read"].as_f64() {
+                        // Review of lane qf-survey, rig day 12: a width held.
+                        Some(read) if read > w => format!(
+                            ", held: the survey read {read:.0} from too few frames; not remembered"
+                        ),
+                        Some(_) => ", from too few frames; not remembered".to_owned(),
+                        None if step["width_low"].as_bool() == Some(true) => {
+                            ", low: the cluster was short".to_owned()
+                        }
+                        None => String::new(),
                     }
                 ),
                 format!(
