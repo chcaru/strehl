@@ -567,3 +567,66 @@ Commands (each run showed "Compiling" or "Checking"):
 | `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | 0 | clean |
 | `cargo fmt -p strehl-ui -- --check` | 0 | clean |
 | `python -I rmutate5.py`, `rmutate6.py` | 0 | C1, C2 and H1 each fail their test (exit 101) |
+
+## 15. Check of the author's growing cluster finder (`452e5c033`), and the default's cap
+
+This branch was fast-forwarded to `452e5c033`.
+
+**1. The growing run: confirmed on the kept journals.** It has one gap, a frame missing, which is now
+measured. `grow_check.py` ports `dense_run` at `452e5c033` (`grow-check.txt`). It fits each survey's
+planned cluster, count and spacing from `w0`, to its journal (55 of 55 matched on the seeded passes,
+39 to 41 of 41 on the lens-memory ones, 25 of 25 at night 11 and day 10).
+
+- **As recorded:** every planned single long frame is in the dense set (missing 0) on all eight journals
+  (day 12 `pass1` to `pass3` and `ap-pass1` to `ap-pass3`, night 11, day 10). Nothing lies beyond one
+  double gap of the cluster's ends, except one frame on `ap-pass3` (55,797, 73 below: 2 x 36 + 1). The
+  dense sets, and with them the readings, are those of section 14: `ap-pass1` 61, `ap-pass2` 37,
+  `ap-pass3` 39, `pass3` 37, night 11 and day 10 28.
+- **Read-back off by one or two units does not reach the reader.** It takes the commanded target of the
+  capture event (`pixel-shift-cmd.rs` `all_groups`, `data.target`), not the read-back. A jitter test on
+  the targets (`jitter2` in the file) is only a stress: on the known-width journals it costs 1 to 8
+  frames, and nothing joins.
+- **Not covered by the author's generator, now in
+  `the_cluster_finder_on_frames_a_host_returns`** (1,182 plans: widths 30 to 400 every 3.7, both
+  kinds, grids at 1 and 1.5 `w0`):
+  - a frame shot twice (a retake later in order): no change, in every plan;
+  - a cluster at the travel's far end, positions clamped there: found whole, nothing beyond;
+  - a subject range shorter than the cluster (300 units): found whole, nothing beyond;
+  - one cluster frame missing (a skipped group), each in turn (50,508 cases): never anything beyond, and
+    the cluster is always found. But in 246 cases (0.5 %) the missing frame sits beside a grid pair, and
+    the triple gap it leaves splits the cluster: up to 39 more frames lost, over half the cluster in 20.
+    On the real known-width journals, one missing frame in the worst place costs 15 to 18 frames. The
+    reader then keeps the larger piece. A piece under six of its widths falls back, and a sparse
+    fall-back is held (section 14). So the cost is precision, not a coarse step.
+  - Bridging a missing frame (growing by three median gaps) would close this. Grid singles lie at two
+    `w0` and the cluster's spacing is at most `w0 / 4`, so it could not reach them; but up to one more grid
+    frame within `3 s` of an end would join. Not built: a choice for the architect.
+
+**2. The ratchet's end-to-end test: confirmed, it tests the product's path.**
+`a_held_width_reaches_the_plan_and_never_the_lens_memory` puts the engine's result in through
+`Calibration::Measuring` (`EngineJob::finished`) and `poll_tools`. It then lets the pass take it through
+`poll_pass` (`P::Survey`, `C::Done`, where `memory.record` takes `width_to_remember`), and reads the
+lens memory file and the readout row. Those are the product's calls. One gap: it did not check the step
+the plan is offered. Added: `v["suggested_step"] == step_for(held width)`. Not covered: the aperture
+comparison's restatement of a held width (`at_aperture` scales it like any width; `held` stays).
+
+**3. Built: the default path's cap.** `measure::hold_sparse_fallback`: with no planned width (nothing
+remembered, no sweep seed), a sparse fall-back is capped by the dense cluster's own reading
+(`step.fallback.cluster.width`) when it gave one. The owner reads: "The sharp depth is held at 112 units,
+what the survey's dense cluster read: every position together read 139 from too few frames to trust, so
+the step is not made coarser and the reading is not remembered." When the cluster gave none, the reading
+is used as before: "The sharp depth 139 was read from too few frames to trust: it is used as it is and
+not remembered." Neither is remembered. `step.held` gains `cluster`. Test:
+`a_default_sparse_fall_back_is_capped_by_the_clusters_own_reading` (both cases, and a planned width
+still capping first).
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `cargo test --locked -p strehl-ui` | 0 | 2042 passed |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | 0 | clean |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| `cargo test --locked -p strehl-cli --lib -- survey_cmd` | 0 | 27 passed |
+| `cargo test --locked -p strehl-ui -- the_cluster_finder_on_frames_a_host_returns --nocapture` | 0 | the counts above |
+
+Nothing found should stop the candidate: the losses found end in a held width (precision, not a coarser
+step).

@@ -1199,6 +1199,184 @@ fn the_cluster_finder_takes_every_planned_cluster_whole() {
     assert!(failures.is_empty(), "{} of {cases} cases", failures.len());
 }
 
+/// The architect's decision after the check of the rig-day-12 fix: a first
+/// calibration with nothing remembered and no sweep seed (the default 45)
+/// whose width came from a sparse fall-back. When the dense cluster gave a
+/// reading, it caps the width (the finer step) and the result says so; when
+/// it gave none, the reading is used as before and the result says it came
+/// from few frames. Neither is remembered.
+#[test]
+fn a_default_sparse_fall_back_is_capped_by_the_clusters_own_reading() {
+    // Simulated on night 11: the default's grid thinned to 67.5 read 138.8;
+    // its cluster (41 at 11.25, 4.0 of its widths) read 112.5.
+    let mut v = json!({"step": {"width": 138.8, "suggested_step": 20,
+            "fallback": {"grid_frames_per_width": 2.06,
+                "cluster": {"width": 112.5, "positions": 41, "span_widths": 4.0}}},
+        "summary": "Detail stays sharp over about 139 focus units."});
+    assert!(measure::hold_sparse_fallback(&mut v, None));
+    assert_eq!(v["step"]["width"], json!(112.5));
+    assert_eq!(v["step"]["suggested_step"], json!(measure::step_for(112.5)));
+    assert_eq!(v["step"]["held"]["cluster"], json!(112.5));
+    assert_eq!(measure::width_to_remember(&v), None);
+    let summary = v["summary"].as_str().unwrap();
+    assert!(
+        summary.ends_with(
+            "The sharp depth is held at 112 units, what the survey's dense cluster read: every position together read 139 from too few frames to trust, so the step is not made coarser and the reading is not remembered."
+        ),
+        "{summary}"
+    );
+    // The cluster gave no width: the reading as before, said to come from
+    // few frames, not remembered.
+    let mut v = json!({"step": {"width": 138.8, "suggested_step": 20,
+            "fallback": {"grid_frames_per_width": 2.06,
+                "cluster": {"width": null, "positions": 41, "span_widths": null}}},
+        "summary": "Detail stays sharp over about 139 focus units."});
+    assert!(measure::hold_sparse_fallback(&mut v, None));
+    assert_eq!(v["step"]["width"], json!(138.8));
+    assert_eq!(measure::width_to_remember(&v), None);
+    assert!(
+        v["summary"].as_str().unwrap().ends_with(
+            "The sharp depth 139 was read from too few frames to trust: it is used as it is and not remembered."
+        )
+    );
+    // A planned width still caps first (lens memory or sweep): 114.1.
+    let mut v = json!({"step": {"width": 146.3,
+            "fallback": {"grid_frames_per_width": 1.28, "cluster": {"width": 90.0}}}});
+    assert!(measure::hold_sparse_fallback(&mut v, Some(114.1)));
+    assert_eq!(v["step"]["width"], json!(114.1));
+}
+
+/// Review of the check (452e5c033): the cluster finder on frames as a real
+/// host returns them, which the property test above does not generate.
+/// Widths 30 to 400 every 3.7 units, both cluster kinds, grids at 1 and 1.5
+/// `w0`:
+/// - a frame shot twice (a retake at a later order) changes nothing;
+/// - a cluster at the end of the lens's travel (positions clamped there) and
+///   a subject whose range is shorter than the cluster: found, nothing
+///   beyond its ends but one double gap;
+/// - one cluster frame missing (a group skipped): found, and nothing beyond
+///   its ends, but a missing frame beside a grid pair leaves a triple gap
+///   that splits it, and the reader keeps the larger piece. The losses are
+///   printed (`QFR_DROP1`), not bounded: a piece too short falls back, and a
+///   sparse fall-back is held.
+#[test]
+fn the_cluster_finder_on_frames_a_host_returns() {
+    let mut cases = 0usize;
+    let mut worst_drop = 0usize;
+    let (mut drops, mut split, mut any) = (0usize, 0usize, 0usize);
+    let mut w = 30.0f64;
+    while w <= 400.0 {
+        for seeded in [false, true] {
+            if seeded && w <= measure::DEFAULT_DEPTH {
+                continue;
+            }
+            let cluster = if seeded {
+                Cluster::banded(w, measure::SEED_BAND)
+            } else {
+                Cluster::spec(w)
+            };
+            let half = cluster.spacing * (cluster.count as f64 - 1.0) / 2.0;
+            let reach = 2.0 * cluster.spacing.ceil() + 2.0;
+            for k in [1.0, 1.5] {
+                // (range, busiest): ordinary; at the travel's far end, so the
+                // cluster's upper part clamps; a range shorter than the cluster.
+                let far = f64::from(REACH.1);
+                let layouts = [
+                    ((40_000.0, 41_350.0), 40_675.3),
+                    ((far - 1_350.0, far - 10.0), far - 0.4 * half),
+                    ((40_000.0, 40_300.0), 40_150.6),
+                ];
+                for (range, busiest) in layouts {
+                    let (positions, codes) = measure::survey_grid_with(
+                        range,
+                        busiest,
+                        k * w,
+                        cluster,
+                        (LONG, SHORT),
+                        REACH,
+                    );
+                    let clamp = |x: f64| x.round().clamp(f64::from(REACH.0), far) as u64;
+                    let planned: std::collections::BTreeSet<u64> = (0..cluster.count)
+                        .map(|i| clamp(busiest - half + cluster.spacing * i as f64))
+                        .collect();
+                    let pairs: std::collections::BTreeSet<u64> = positions
+                        .iter()
+                        .zip(&codes)
+                        .filter(|(_, c)| **c == SHORT)
+                        .map(|(p, _)| u64::from(*p))
+                        .collect();
+                    let singles: Vec<u64> = planned
+                        .iter()
+                        .copied()
+                        .filter(|p| !pairs.contains(p))
+                        .collect();
+                    let (lo, hi) = (
+                        *planned.first().unwrap() as f64 - reach,
+                        *planned.last().unwrap() as f64 + reach,
+                    );
+                    let read = |shots: Vec<Shot>| {
+                        let plan = classify(&shots).unwrap();
+                        let dense: std::collections::BTreeSet<u64> =
+                            plan.dense.iter().map(|s| s.focus).collect();
+                        let beyond = dense
+                            .iter()
+                            .filter(|f| !(lo..=hi).contains(&(**f as f64)))
+                            .count();
+                        (plan.dense_is_cluster, dense, beyond)
+                    };
+                    let shots = as_shots(&positions, &codes);
+                    let (found, dense, beyond) = read(shots.clone());
+                    cases += 1;
+                    let missing = singles.iter().filter(|p| !dense.contains(p)).count();
+                    assert!(
+                        found && missing == 0 && beyond == 0,
+                        "w {w:.1} {seeded} x{k} {range:?}: missing {missing}, beyond {beyond}"
+                    );
+                    // A retake: the cluster's middle frame shot again last.
+                    let mid = singles[singles.len() / 2];
+                    let mut again = shots.clone();
+                    let mut r = again
+                        .iter()
+                        .find(|s| s.focus == mid && s.shutter == LONG)
+                        .unwrap()
+                        .clone();
+                    r.order = again.len();
+                    again.push(r);
+                    let (_, dense2, beyond2) = read(again);
+                    assert_eq!((dense2, beyond2), (dense.clone(), 0), "retake, w {w:.1}");
+                    // One cluster frame missing, each in turn.
+                    for &gone in &singles {
+                        let fewer: Vec<Shot> = shots
+                            .iter()
+                            .filter(|s| !(s.focus == gone && s.shutter == LONG))
+                            .cloned()
+                            .collect();
+                        let (found3, dense3, beyond3) = read(fewer);
+                        let lost = singles
+                            .iter()
+                            .filter(|p| **p != gone && !dense3.contains(p))
+                            .count();
+                        worst_drop = worst_drop.max(lost);
+                        if 2 * lost > singles.len() {
+                            split += 1;
+                        }
+                        drops += 1;
+                        any += usize::from(lost > 0);
+                        assert!(
+                            found3 && beyond3 == 0,
+                            "drop {gone}, w {w:.1} {seeded} x{k}: lost {lost}, beyond {beyond3}"
+                        );
+                    }
+                }
+            }
+        }
+        w += 3.7;
+    }
+    println!(
+        "QFR_DROP1 cases {cases}: one missing frame of {drops} cost more frames in {any}, at most {worst_drop}; over half the cluster lost in {split}"
+    );
+}
+
 /// Check of the rig-day-12 fix, end to end: a pass's survey whose width came
 /// from a fall-back on a sparse grid, read through the workspace as the
 /// engine's result arrives and as the pass takes it. With a remembered width
@@ -1260,6 +1438,8 @@ fn a_held_width_reaches_the_plan_and_never_the_lens_memory() {
         assert_eq!(v["survey"]["step"]["width"], json!(want), "{remembered:?}");
         assert_eq!(v["survey"]["step"]["held"]["read"], json!(read));
         assert_eq!(v["width"], json!(want));
+        // Review of the check: the step the plan is offered is the held one.
+        assert_eq!(v["suggested_step"], json!(measure::step_for(want)));
         // The pass takes it: the lens memory is not written with it.
         let s = ws.connection.as_ref().unwrap().snapshot();
         ws.poll_pass(&s, Instant::now());

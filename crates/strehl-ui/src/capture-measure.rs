@@ -1135,10 +1135,14 @@ pub(crate) const FALLBACK_MIN_FRAMES_PER_WIDTH: f64 = 2.5;
 /// [`FALLBACK_MIN_FRAMES_PER_WIDTH`] long frames a width is never remembered,
 /// and the step uses the smaller of it and the width the survey was planned
 /// for (`planned`: the lens memory's or the sweep's; `None` for the default
-/// 45, which is no measurement and caps nothing).** The survey JSON's
-/// `step.width` and `step.suggested_step` are set to the width used, the
-/// reading kept as `step.held` (`read`, `planned`, `grid_frames_per_width`),
-/// and the summary says so. Returns whether it applied.
+/// 45, which is no measurement).** With no planned width (a first
+/// calibration with nothing remembered and no sweep seed) the dense
+/// cluster's own reading caps it when the cluster gave one (the architect's
+/// decision after the check of the rig-day-12 fix: the finer step); when it
+/// gave none the reading is used as it is. The survey JSON's `step.width`
+/// and `step.suggested_step` are set to the width used, the reading kept as
+/// `step.held` (`read`, `planned`, `cluster`, `grid_frames_per_width`), and
+/// the summary says so. Returns whether it applied.
 pub(crate) fn hold_sparse_fallback(survey: &mut Value, planned: Option<f64>) -> bool {
     let Some(read) = survey["step"]["width"].as_f64() else {
         return false;
@@ -1149,10 +1153,21 @@ pub(crate) fn hold_sparse_fallback(survey: &mut Value, planned: Option<f64>) -> 
     if fpw >= FALLBACK_MIN_FRAMES_PER_WIDTH {
         return false;
     }
-    let width = planned.map_or(read, |p| read.min(p));
-    let line = if width < read {
+    let cluster = survey["step"]["fallback"]["cluster"]["width"]
+        .as_f64()
+        .filter(|w| w.is_finite() && *w > 0.0);
+    let width = match (planned, cluster) {
+        (Some(p), _) => read.min(p),
+        (None, Some(c)) => read.min(c),
+        (None, None) => read,
+    };
+    let line = if width < read && planned.is_some() {
         format!(
             " The sharp depth is held at {width:.0} units, the width this survey was planned for: it read {read:.0} from too few frames to trust, so the step is not made coarser and the reading is not remembered."
+        )
+    } else if width < read {
+        format!(
+            " The sharp depth is held at {width:.0} units, what the survey's dense cluster read: every position together read {read:.0} from too few frames to trust, so the step is not made coarser and the reading is not remembered."
         )
     } else {
         format!(
@@ -1160,7 +1175,8 @@ pub(crate) fn hold_sparse_fallback(survey: &mut Value, planned: Option<f64>) -> 
         )
     };
     let step = &mut survey["step"];
-    step["held"] = json!({"read": read, "planned": planned, "grid_frames_per_width": fpw});
+    step["held"] =
+        json!({"read": read, "planned": planned, "cluster": cluster, "grid_frames_per_width": fpw});
     step["width"] = json!(width);
     step["suggested_step"] = json!(step_for(width));
     if let Some(t) = survey["summary"].as_str() {
