@@ -221,6 +221,25 @@ REGISTRY: dict[str, Declared] = {
             "member motion: 1.43x fine-detail SNR on the A7CR scarab."
         ),
     ),
+    "STREHL_GROUP_CHECK_GAIN": Declared(
+        kind="quality",
+        default="off (the four-shot group check fits members without a gain term, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "pixel-shift-cmd.rs group_check_gain_from(): unset, empty, `off` or `0` -> off; `on` or `1` -> on; "
+            "any other value is an error where the group journal is opened (a render's and `follow`'s start) "
+            "and in `strehl pixel-shift`, else off. On: each member is fitted with a gain from the fit's own "
+            "sums (pixel_shift::gain_normal) in the group check on the CPU and the device and in the windows' "
+            "start; a member whose light lies outside 1/1.15 to 1.15 of member 1's is refused, retake true, "
+            "'members differ in light'; measurements are journaled at their own version. Off byte-identical "
+            "(lane qf-gate; review qf-review-gate; candidate 20's integration)."
+        ),
+        note=(
+            "Lane qf-gate (quality fixes of 2026-12-18, Q13): a change of light of a few per cent between a "
+            "group's members no longer reads as offsets unmeasurable. Default decided after rule 51 timings."
+        ),
+    ),
     "STREHL_CARRY_RGB": Declared(
         kind="control",
         default="on under pixel-shift assembly (STREHL_PIXEL_SHIFT=remosaic), off otherwise",
