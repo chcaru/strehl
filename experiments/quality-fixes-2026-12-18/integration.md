@@ -1,0 +1,304 @@
+# Candidate 20: the integration of the quality fixes of 2026-12-18
+
+Status: step 1 done (merges, checks, identity proofs, cross cells, rule 56, step 2 made ready). Steps 2 to 4
+wait for the root's word. Ledger row `quality-fixes-candidate-20-2026-12-18`. PC only. Installed on the PC:
+candidate 19 (`desktop-ba170de2daa14c26`).
+
+- Branch `impl/integration` in the worktree `C:\strehl-scratch\impl\wt\integration`, from candidate 19's head
+  `f6385231d`.
+- Scratch: `C:\strehl-scratch\impl\integration\c20\`. Candidate 19's package (`c19\package`) is the reference.
+  Its CLI was run from there; its desktop never was (a scratch copy, `c20\c19copy\Strehl.exe`, the same
+  SHA-256 `795f8f95...d8699f8`, was started instead).
+- Scripts and small results: [integration/c20/](integration/c20/).
+
+## 1. What was merged
+
+Each merge was tried first with `git merge-tree --write-tree --name-only` on a chain of trial commits
+(every one exit 0, no conflicted file), then made with `git merge --no-ff -F <message file>`.
+
+| Merge | Branch and head | What it brings |
+| --- | --- | --- |
+| `f2ea4307c` | main `302bcac34` | Records and the ledger only (the hunt's log, the round's brief); no crate, script or lock file |
+| `2bd9764af` | `impl/qf-review-preload` `8771089c1` | Q12: the read-ahead shelf closes at the fold's end, counts its budget exactly, and reads ahead only files a decode takes. No switch |
+| `1035997f3` | `impl/qf-review-gate` `b7d7a39f5` | Q13: the group check's gain term, engine and device, with the 1.15 bound, behind `STREHL_GROUP_CHECK_GAIN`, off |
+| `e124f73fe` | `impl/qf-review-cutoff` `0b7406c97` | Q16: the steady restoration cutoff behind `STREHL_RESTORE_STEADY_CUTOFF`, off, not offered in the desktop |
+| `2b62e9365` | `impl/qf-review-survey` `7258a2334` | Q7: the close-up calibration survey finishes; desktop and CLI only |
+| `09d89e605` | `impl/qf-review-key` `7c11a9318` | The key renewal plan, its reviewed script and stand-in. Records and scripts only |
+| `930e76490` | `impl/rig-day12` `560a0788d` | Rig day 12's record, driver and small results. Records and scripts only |
+
+Main has moved on since (`0262689e6`, one ledger commit); it was not merged, as the brief named `302bcac34`.
+
+**Records only, checked before merging** (VERIFIED, `git diff --stat <merge base> <branch> -- crates scripts docs
+Cargo.lock Cargo.toml AGENTS.md`): `impl/qf-review-key` changes nothing there (9 files, all under
+`experiments/`). `impl/rig-day12` contains qf-survey at `4e3e553f9` (an ancestor of `7258a2334`), so its diff
+from main shows the survey's code. Since its merge base with `impl/qf-review-survey` it adds 31 files, all
+under `experiments/` (`git diff --stat impl/qf-review-survey...impl/rig-day12 -- crates scripts docs ...`
+prints nothing).
+
+### Hunks resolved by hand
+
+**None.** `git show --cc --format=` prints nothing for each of the seven merges.
+
+### Files changed by more than one merged branch
+
+Only qf-survey's files, which `impl/rig-day12` carries at the older `4e3e553f9`. Git took the newer side
+everywhere. After the merges every lane's files equal its branch head (VERIFIED, `git diff --stat <head>
+930e76490 -- <the lane's paths>` prints nothing for each of the four code branches).
+
+No two lanes touched the same product file. `merge_cmd.rs` is changed by qf-preload only (the hand-off and
+the fold's end); qf-cutoff's changes are in `merge_cmd/optical-restore.rs`, `restore-short.rs`,
+`restore-steady.rs` and `ui-progress.rs`; qf-gate's in the pixel-shift files, `highlight-plan-journal.rs`,
+`strehl-core` and `strehl-gpu`.
+
+### The Pi payload (MEASURED)
+
+`strehl-raw-codec` changed (qf-preload's `preload.rs` and its tests), and `strehl-capture` depends on it.
+The capture crate never calls `preload` (`grep -rn preload crates/strehl-capture`: nothing). The deploy's
+cross-build (`cross-pi.sh`, a copy of candidate 17's `cross17.sh`; WSL Debian, `cargo build --locked -p
+strehl-capture --no-default-features --release --bin strehl-capture-headless --bin strehl-sony-ptp --target
+aarch64-unknown-linux-gnu`, "Compiling strehl-capture", exit 0) gives:
+
+| Program | SHA-256 | Against the installed Pi payload (candidate 16) |
+| --- | --- | --- |
+| `strehl-capture-headless` | `ed5946aafd4a43d46503a909f1b7a3a86a500ce016f779f86445caac726cf58f` | equal |
+| `strehl-sony-ptp` | `fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501` | equal |
+
+**No Pi payload.** The PC's `strehl-raw-archive` (in the receiver's folder) was not rebuilt: its `main.rs`
+does not use `preload` (ARGUED from the code; not hashed).
+
+### One change of this lane: the gain term's switch declared
+
+`scripts/check-defaults.py` listed `STREHL_GROUP_CHECK_GAIN` as undeclared, a new failure against the base.
+It is now declared (kind quality, default off, the code's values and the bound), after
+`STREHL_PIXEL_SHIFT_RESIDUAL`. No other line changed. The default line will change if the root flips it.
+
+## 2. Checks (MEASURED; `checks20.sh`, one target folder `c20\target`, `CARGO_BUILD_JOBS=8`, `--locked`, no `-q`)
+
+The candidate at `930e76490` and the base, candidate 19's head `f6385231d`, in a detached scratch worktree
+(`C:\strehl-scratch\impl\wt\c20-base`). Exit codes were written before any filter. "Compiling" or "Checking"
+was seen for the crate in every log. The owner was away (idle 5.9 h at the start); other lanes were building.
+
+| Check | Candidate: exit, result | Base: exit, result | New failure |
+| --- | --- | --- | --- |
+| `cargo test -p strehl-raw-codec` | 0: 29 passed | not run | none |
+| `cargo test -p strehl-raw` | 0: 57 passed, 4 ignored | not run | none |
+| `cargo test -p strehl-core` | 0: 1,120 passed, 13 ignored | not run | none |
+| `cargo test -p strehl-gpu` (device tests, under the GPU lock) | 0: 7 passed, 30 ignored (the device ones); then `--test group-check -- --ignored` (skipping its timing): 0, **5 passed** on this PC's GPU, the gain term's mirror among them (`the_device_gain_term_group_check_is_the_cpus`) | not run | none |
+| `cargo test -p strehl-cli --lib --bins --tests` | 101: 696 passed, **13 failed**, 37 ignored | 101: 677 passed, **13 failed**, 31 ignored | none: the same 13 names |
+| `cargo test -p strehl-cli --no-run` (all targets) | 101: the example `native-cfa-develop` misses `Tone::body` | 101: the same error | none |
+| `cargo test -p strehl-ui` | 101: 2,034 passed, **1 failed**, 65 ignored | not run | none (below) |
+| the same, `--features multi-stack` | 0: 2,041 passed, 65 ignored | not run | none |
+| clippy `--all-targets --no-deps -D warnings`: raw-codec, raw, gpu, ui, ui multi-stack | 0 each | 0 each | none |
+| clippy, `strehl-cli` | 101: 37 errors | 101: 37 errors | none: the same files, the same count in each |
+| clippy, `strehl-core` | 101: 48 errors | 101: 48 errors | none: the same files and counts |
+| `cargo fmt --check`: raw-codec, gpu, ui | 0 each | 0 each | none |
+| `cargo fmt --check`: cli, core, raw | 1, 1, 1 | 1, 1, 1 | none: the same 9, 11 and 1 files (`merge_cmd.rs` 9 hunks in both) |
+| `python scripts/check-defaults.py` | 1: 14 undeclared; partition 366 of 368 found | 1: 14 undeclared; partition 364 of 366 found | none (after the declaration in section 1) |
+
+- A first try of the device tests from the render batch ran WSL's `bash` (exit 127, nothing run); they were
+  rerun with Git Bash under their own ticket and lock.
+- **The 13 `strehl-cli` failures** are the base's: `merge_cmd`'s private controls (`native-green-probe`,
+  `m194f`, `m194g`, `native-parallel-writeback`), which need private files or an output folder. The candidate
+  adds 19 passing and 6 ignored tests (qf-preload's `decode_ahead`, qf-gate's pins and ignored `qr_*`,
+  qf-cutoff's, qf-survey's).
+- **The one `strehl-ui` failure** is `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once`
+  ("the scrub is not due yet": left `[0, 1]`). The test sleeps 20 ms against a 30 ms settle, so a loaded PC
+  can make the scrub due; no lane touched `frame-trace*.rs` (last change `34c3df1ca`). The same test binary
+  then passed 20 of 20 runs of that test alone, and the whole binary once: **2,035 passed**, 65 ignored, exit
+  0 (the survey review's count).
+- **`check-defaults.py`**: before the declaration the candidate listed 15 undeclared, `STREHL_GROUP_CHECK_GAIN`
+  the new one. The partition's gap of 2 is the base's own: `STREHL_RESTORE_MIN_TILES` and
+  `STREHL_RESTORE_BLEND_PIN` are of kind `experiment`, which no bucket counts. The two new switches found
+  (`STREHL_GROUP_CHECK_GAIN`, `STREHL_RESTORE_STEADY_CUTOFF`) are both declared.
+- **With `STREHL_GROUP_CHECK_GAIN=on` in the environment** (`test-cli-gain`, for step 3): exit 101, 687
+  passed, **15 failed**. The 13 above, and two of qf-gate's tests, which assume the switch unset:
+  `measurement_bits_are_pinned_to_the_check_version` (the off digest; on gives `5c176a3c...` at version 4)
+  and `the_gate_passes_a_dimmed_member_with_the_gain_term_only`, whose dimmed member reads 0.850 of member 1's
+  and is refused by the 1.15 bound ("members differ in light ... (limit 0.870 to 1.150)"). Flipping the
+  default must update both.
+
+## 3. Identity proofs
+
+`render20.py` with `batch-1.txt` (MEASURED). One ticket and the GPU lock for the batch; each render started
+only with 33 GB available, idle_s 300 or more and wow 0; a watchdog for 10 GB and the owner; the identity
+limits (`STREHL_DECODE_THREADS=4`, `STREHL_READ_AHEAD_MB=2048`, `STREHL_PYRAMID_WORKERS=2`) unless a row says
+otherwise; a private cache in scratch, deleted after; the capture folder's listing equal before and after in
+every row. Two environments, so that each review's recorded master can be reproduced: `preload` (the preload
+review's: deflate TIFFs, fold trace) and `gate` (the gate review's). C19 is candidate 19's package CLI
+(`461a76b2...`); C20 the test build (`caf5986c...`). Wall times are not timings. A first start of the batch
+(15:24) was stopped by this lane before any render (it held the lock while waiting for memory its own checks
+used); the lock and ticket were removed and the batch ran again after the checks (`results/renders.txt` keeps
+both). Available memory stood at 29 to 32 GB most of the afternoon, so each render waited for the 33 GB mark.
+
+| Render | Build, switches | Stack, fold | Master SHA-256 | Against | Peak private / working set, lowest available |
+| --- | --- | --- | --- | --- | --- |
+| arw-c19 | C19 | plain ARW stack A (12 frames), GPU | `7b7cc1a78bea904404a5b07fbd8c5362ced7c32cb839f4ee14acc276f97a9581` | the preload review's | 9.70 / 4.15 GB, 29.9 GB |
+| arw-c20 | C20 | the same | `7b7cc1a7...` **equal** | C19 | 8.19 / 2.69 GB, 31.5 GB |
+| arw-c19-cpu | C19 | the same, CPU fold | `7b7cc1a7...` | | 9.09 / 8.79 GB, 21.9 GB |
+| arw-c20-cpu | C20 | the same, CPU fold | `7b7cc1a7...` **equal** | C19 | 9.06 / 8.77 GB, 18.4 GB |
+| n11-c19 | C19 | night 11 `product` (four-shot), GPU | `9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b` | the preload lane's | 33.82 / 15.98 GB, 14.8 GB |
+| n11-c20 | C20 | the same | `9c4616c7...` **equal** | C19 | 34.41 / 16.38 GB, 15.4 GB |
+| n11-c20-lean | C20, read-ahead 512 MiB, 3 decoders, 1 worker (the configuration that hung on candidate 19) | the same | `9c4616c7...` **equal**, exit 0 in 59.7 s | the lane's | 31.36 / 14.07 GB, 17.8 GB |
+| ladder-c19 | C19 | the green scarab ladder (135 planes, highlight rungs), GPU, `gate` environment | `19c3ea3d9743d640554f3c2531c5cb2a13428d9d738fce71e9f37af5f7690031` | the gate review's off (and the hunt's base) | 31.80 / 14.24 GB, 13.6 GB |
+| ladder-c20-off | C20, every switch unset | the same | `19c3ea3d...` **equal** | C19 | 31.59 / 14.10 GB, 18.9 GB |
+| ladder-c20-on | C20, `STREHL_GROUP_CHECK_GAIN=on` | the same | `6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e` **equal** | the gate review's on (bound 1.15, `ladder-on`) | 31.74 / 14.17 GB, 16.7 GB |
+
+Stack A is `D:\StrehlCaptures\stack-1794611747115-9758` with the preload review's settings for plain frames
+(no four-shot, `STREHL_ALIGN_TILES=ladder`); `product` is
+`C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392`; the ladder is
+`D:\StrehlCaptures\stack-1796555766941-2293`.
+
+**On equals the review** (MEASURED): with `STREHL_GROUP_CHECK_GAIN=on` the merged build reproduces the gate
+review's final ladder master, `6816d8d2...`, made with its own binary after the bound was set to 1.15
+(`reviews/qf-gate/results/renders.txt`, `ladder-on`). The merge kept the gain term's behaviour, bound included.
+
+- Off equals candidate 19 on the GPU fold on three stacks (a plain one, a four-shot one, a four-shot one with
+  highlight groups) and on the CPU fold on the plain one. Every switch was unset in these rows, so the cutoff's
+  off path was in each.
+- On the plain ARW stack candidate 20's peak private memory is 1.5 GB lower (8.19 against 9.70 GB) and its
+  working set 1.5 GB lower: candidate 19 read ARWs onto the shelf that no decode took (the preload review's
+  point 5). One run each; not a timing.
+
+## 4. The survey and Stop flows (cross cells)
+
+`cross20.py` and `cross20.sh`. N is candidate 20's test build (`c20\build\Strehl.exe`, built as the
+package builds it, `strehl 0.1.0-alpha.6 (930e764902a5)`); B is the scratch copy of candidate 19's desktop.
+Every desktop had a Capture settings file this lane wrote, a scratch library, output and LOCALAPPDATA (no
+seeding from the owner's cache), loopback ports only, and was stopped through `shutdown` (exit 0 every
+time). Hosts, receivers and stand-ins were stopped by their own pids. The PC was busy with this lane's builds
+(load 10 to 100 %): these cells check behaviour, not time.
+
+**The real demo host cannot reach the survey** (MEASURED). The real `strehl-capture-headless --demo` (built
+from this head, `c20\bins`), its transfer pointed at a scratch receiver, the desktop through a logging proxy.
+The pass sweeps (34 lens moves), takes the test pair and then fails on both builds with the same words, "The
+test pair: The survey's folder was not reported": the demo camera keeps its RAWs "on SD" and never sends a
+run to the receiver. Candidate 19's cross cells ended the same way. So the survey itself was driven against
+lane qf-survey's stand-in (`qf-survey/qfhost.py`, as its review drove it), which serves night 11's real test
+pair (read only) and counts survey RAWs at one a second without writing them.
+
+| Cell | N (candidate 20) | B (candidate 19) |
+| --- | --- | --- |
+| **Demo host, pass** | Sweep 22 s, then test, then failed as above. Its new field read on the real host's sweep: `sweep_curve_width` 293.2 over 251 tiles | The same stages and words; no such field |
+| **Demo host, Stop in the sweep** | `stop_calibration` answered in 0.69 s; the pass read "Calibration stopped"; the host was `ready`, not busy, "Focus settled" (the move in flight finished, nothing after it) | The same, 1.0 s |
+| **Stand-in, pass to the survey's end** | Sweep curve 992.6 (218 tiles); survey planned from the sweep: W0 149.0, cluster 55 RAWs at 33.1, grid 149.0, **110 RAWs, 292.2 s, deadline 498.3 s**. Survey from 20.2 s to 133.0 s; `survey_progress` counted 0 to 109 of 110 and its time left fell from 292 s to the measured pace (116 s after three RAWs). Ended "The survey: no timed single shots in this survey. Four-shot is set again" (the stand-in writes no RAWs), and the host was sent `pixel_shift 4` | The old plan: **182 RAWs** (the 45-unit grid). Survey from 23.8 s to 207.2 s; no plan or progress fields. The same end and the same `pixel_shift 4` |
+| **Stand-in, the owner's Stop during the survey** | Stop at 5 of 110: the call answered in 0.52 s; the host received `stop` 0.40 s after the press, then `pixel_shift 4`; the run read `stopped` at 5 of 110; the pass "Calibration stopped" | Stop at 3 of 182: 0.46 s; `stop` at the host 0.39 s after; the same sequence |
+
+- N's plan, its deadline and the RAW count equal the survey review's UI run (`reviews/qf-survey.md` section 8:
+  110 RAWs, 292.2 s, deadline 498.3 s). The cluster's spacing is the follow-up's wider one (33.1, after
+  `b1b1512d8`), not the review's first 19.9.
+- The give-up words (stall, host silent, deadline) were not driven here. They are the lane's unit tests and the
+  review's mutations, which pass in the suites above, and the rig pass of day 12.
+- The Stop of a survey the host has not yet named was not driven (the stand-in names a run at once). It is
+  `7258a2334`'s own change, after the rig pass; unit tests only.
+- A first try of the four stand-in cells failed at once on both builds with "Live view is off: the sweep reads
+  it": the stand-in serves no live view for its first 8 s. The wait before `calibrate` was raised from 6 to
+  12 s and the cells were rerun; the first try's files are kept in `cross-results/first-try/`.
+
+## 5. Rule 56: the owner's saved files
+
+`r56_20.py` (MEASURED). The three files a desktop reads at start were copied once from the owner's folder
+into `c20\r56\owner` (`develop-presets.json` 1,526 bytes, `export-presets.json` 2,314, `projects.json`
+2,960,972); nothing else under `%LOCALAPPDATA%\strehl` was opened. In each state folder the library copy's
+`selected` was cleared, so that no photograph opened (its edits live in the owner's run folder); every other
+field is the owner's. Each desktop: headless, `--catalog` the copy (the presets beside it are the copies), a
+dead-end Capture settings file, scratch LOCALAPPDATA and output.
+
+| Step | Entries in the snapshot's `projects` | Export presets read | Files it changed | Shutdown |
+| --- | --- | --- | --- | --- |
+| Candidate 20 on the copies | 46 | the owner's (850 characters of `export_capabilities`) | `projects.json` (re-saved in its own form: the copy had been rewritten with an indent) | 0 |
+| Candidate 19 on what candidate 20 left | 46 | the same, character for character | none | 0 |
+| Candidate 20 on what candidate 19 left | 46 | the same | none | 0 |
+
+- `develop-presets.json` and `export-presets.json` kept their SHA-256 throughout (`6f83d4b2...`,
+  `6f547d35...`). After candidate 20's first save, `projects.json` read `c6a98d5e...` and stayed so through
+  both later starts, so each build writes what the other reads, byte for byte.
+- An offscreen Library screenshot (1680 by 1050) from each build, each on fresh copies: **identical, every
+  pixel**.
+- The 35 run folders the library names (194 files) had the same names, sizes and times before and after.
+- No error or warning line in any desktop's log.
+- No saved file, field or format changes in the merged code (VERIFIED from the diff): the survey's engine
+  output gains an optional `fallback` field (absent unless used); the gain term's group measurements are
+  journaled at a version of their own, which candidate 19 skips and measures again (the gate review's section
+  5 checked both directions through renders sharing one cache).
+
+## 6. Step 2, made ready (not run)
+
+One command, only under the root's quiet.flag and go: `bash C:\strehl-scratch\impl\integration\c20\run-step2.sh`
+(or a list of parts). It refuses to start without the flag; `timing20.py` refuses without the flag and
+`--flag-is-mine` (exercised: exit 1, "refused: rule 51 timings run only under the root's quiet.flag"). Builds:
+candidate 19's package CLI and desktop copy against candidate 20's test build (`c20\build`, built by the
+package's own cargo command; the package itself is step 4). Every engine render: the desktop's environment for
+a four-shot capture, `STREHL_FOLD_TRACE=1`, the product's own defaults for decoders, read-ahead and pyramid
+workers (none of the identity limits), a private cache, arms alternating A B then B A, the GPU lock, a stop
+(render killed by its pid, the part marked incomplete, later parts not started) on any keyboard or mouse input,
+Wow.exe, the flag removed or under 10 GB available. Per render it records the wall time, the master's
+SHA-256, the fold trace, peak working set and peak private bytes (the process's own counters and the sampled
+sum over its tree), the lowest available memory, and the host's load every second with the top five other
+processes.
+
+| Part | Brief item | Arms | Stacks, folds, cache | Renders | Expected |
+| --- | --- | --- | --- | --- | --- |
+| `cpu-identity` | not a timing | C19 against C20, identity limits | product, CPU fold (`batch-2.txt`): off = candidate 19 on the four-shot CPU fold | 2 | 10 min |
+| `gain-gpu-warm` | (a) | C20 `STREHL_GROUP_CHECK_GAIN=off` (set) against `=on` | product and ladder, GPU, later render (one warm-up per arm) | 16 | 20 min |
+| `gain-gpu-cold` | (a) | the same | product and ladder, GPU, first render (fresh cache each) | 8 | 15 min |
+| `gain-cpu-warm` | (a) | the same | product and ladder, CPU fold, later render | 12 | 70 min (the ladder CPU fold is a guess) |
+| `gain-cpu-cold` | (a) | the same | product only, CPU fold, first render | 4 | 10 min |
+| `preload` | (b) | C19 against C20 (gain term unset) | product, read-ahead unset (3,072 MiB) and 2,048 MiB, GPU and CPU fold, later render | 32 | 45 min |
+| `coldcheck` | (c) | none: the method's control | two fresh `robocopy /J` copies of the ARW stack, each read twice | 0 | 2 min |
+| `arw-cold` | (c) | C19 against C20 | the plain ARW stack (12 frames, ladder alignment), GPU, a fresh unbuffered copy per render | 6 | 3 min |
+| `arw-warm` | (c) | C19 against C20 | the same on one copy, after a warm-up per arm | 8 | 2 min |
+| `smooth` | (d) | the copy of C19's desktop against C20's | candidate 18's cells through candidate 19's driver: capture (flight fixture), develop (the harlequin), ladder (Depth step, `registry8`), sweep (stand-in, `wide`) | 7 pairs a cell, plus memory runs | 45 min |
+
+Product is night 11's close-up `product` (64 groups); ladder is the green scarab ladder
+`stack-1796555766941-2293` (135 planes, 1/15 s and 1/125 s rungs), the gate review's two stacks. Every group
+of both meets the gain term when it is on (it changes the fit of every member), and the ladder's highlight
+rungs are where it changed verdicts.
+
+- **A cold file cache for (c)**: Windows gives no plain way to drop a file from its cache. Each cold render
+  therefore reads its own copy of the stack made with `robocopy /J` (unbuffered I/O, so the copy's pages are
+  not cached), deleted after. `coldcheck` tests that first: a fresh copy read twice, the first read must be
+  the slower. If it is not, the cold arm is not cold and the root should read `arw-cold` as warm.
+- (c) answers whether candidate 19's read-ahead of camera RAWs warmed the file cache to any effect: candidate
+  19 reads every ARW onto the shelf and the decoders read it again; candidate 20 reads none ahead. A cold
+  copy shows whether that early read helped the decoders.
+- The `smooth` part: the start cell and candidate 19's new cells are not run (they measured candidate 19's
+  switches, which this candidate does not change). The sweep cell is the one that runs candidate 20's new
+  desktop code (the sweep curve's width). Its launcher's guard is given a scratch "owner" folder that holds
+  only a copy of the library, so no copy of the owner's restoration store is made (this round's rule); the
+  develop cell copies the library to a scratch catalog, as before. Candidate 18's driver refuses to start a
+  run between 02:20 and 06:00 (the old rig window): run `smooth` outside it.
+- Memory: the four-shot CPU fold needed about 25 GB (the preload review), so the CPU parts need the other
+  lanes' memory released; a render that brings available memory under 10 GB is stopped and its part marked
+  incomplete.
+- Expected lengths are DERIVED from step 1's GPU renders (product about 55 s, ladder 93 s at the identity
+  limits) and the CPU fold's ratio on the ARW stack (7 times the GPU's); the ladder's CPU fold was never run here.
+- Order and length: about 3.5 to 4 hours in all if every part runs. The parts can be run separately and in
+  any order; `gain-gpu-warm` and `preload` answer the default questions first.
+
+## 7. Not checked in step 1
+
+- The four-shot CPU fold's bytes (step 2's `cpu-identity`, about 25 GB). The plain ARW stack's CPU fold
+  was checked.
+- The survey on the real demo host (it cannot reach it; see section 4); the survey's give-up words and the
+  Stop of a survey not yet named, outside unit tests; the rig (day 12 passed the survey at `4e3e553f9`; the
+  last survey commit, `7258a2334`, came after it).
+- The native window; the phone page.
+- `strehl-raw-archive`'s bytes (ARGUED unchanged in behaviour).
+- `STREHL_RESTORE_STEADY_CUTOFF=on` renders (it stays off and is not offered; its review rendered it).
+- Speed and smoothness: step 2.
+- The package: step 4.
+
+## 8. For the root
+
+- **Flipping the gain term on** (step 3) needs two of qf-gate's tests changed: the version pin's digest
+  (`measurement_bits_are_pinned_to_the_check_version`) and the dimmed-member test, whose fixture (0.850 of
+  member 1's light) lies outside the 1.15 bound the review added, so with the switch on it is refused (section
+  2). The switch's off value stays `off`. The desktop removes every inherited `STREHL_*` before it starts the
+  engine, so only a flip in code reaches the owner's renders and retakes.
+- **The survey's last commit was not on the rig.** Rig day 12 passed Q7 at `4e3e553f9`; `7258a2334` (the
+  owner's Stop of an unnamed survey no longer lapses at 60 s) came after and is in this candidate on unit
+  tests only.
+- **Step 2's ladder CPU-fold cells are the long ones** (section 6). If the evening is short, run
+  `cpu-identity`, `gain-gpu-warm`, `gain-gpu-cold`, `preload` and the ARW parts first; the CPU-fold cells and
+  `smooth` can follow.
+- Main moved to `0262689e6` (a ledger row) after `302bcac34`; not merged.

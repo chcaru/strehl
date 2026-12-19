@@ -1,0 +1,306 @@
+{
+ "name": "demo-pass-c20",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c20\\build\\Strehl.exe",
+ "host": "demo",
+ "mode": "pass",
+ "start": "2026-12-18 15:24:26",
+ "idle_before": "idle_s=21,257 wow=0 cpu_load=4 time=15:24",
+ "receiver_pid": 888,
+ "launch": [
+  0,
+  "l\\\\integration\\\\c20\\\\cross\\\\demo-pass-c20\\\\desk\\\\agent-sessions\\\\session-f143f818830c8e3a7309754f864b06ad908b76328d9d23b9a6d614e42970ff5f\\\\session.json\",\"build\":\"development\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c20\\\\cross\\\\demo-pass-c20\\\\desk\\\\demo-pass-c20.json.log\"}}"
+ ],
+ "calibrate": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "log": [
+  {
+   "t": 1797636279.1,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "ready",
+    "busy": false,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Focus settled"
+   },
+   "s": 2.6
+  },
+  {
+   "t": 1797636283.6,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "moving",
+    "busy": true,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Moving to 59877\u2026"
+   },
+   "s": 7.1
+  },
+  {
+   "t": 1797636285.7,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "moving",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "ready",
+    "busy": false,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Focus settled"
+   },
+   "s": 9.2
+  },
+  {
+   "t": 1797636287.9,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "moving",
+    "busy": true,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Moving to 61564\u2026"
+   },
+   "s": 11.4
+  },
+  {
+   "t": 1797636290.2,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "moving",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "ready",
+    "busy": false,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Focus settled"
+   },
+   "s": 13.7
+  },
+  {
+   "t": 1797636294.6,
+   "stage": "test",
+   "error": null,
+   "line": null,
+   "tool_stage": "capturing",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": {
+    "tiles": 251,
+    "width": 293.1738748724165
+   },
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "capturing",
+    "busy": true,
+    "sequence_id": 1,
+    "completed": 0,
+    "total": 2,
+    "message": "Approaching the start from the capture direction\u2026"
+   },
+   "s": 18.1
+  },
+  {
+   "t": 1797636296.8,
+   "stage": "failed",
+   "error": "The test pair: The survey's folder was not reported",
+   "line": null,
+   "tool_stage": "failed",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": {
+    "tiles": 251,
+    "width": 293.1738748724165
+   },
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "complete",
+    "completed": 2,
+    "total": 2,
+    "sequence_id": 1
+   },
+   "host": {
+    "phase": "complete",
+    "busy": false,
+    "sequence_id": 1,
+    "completed": 2,
+    "total": 2,
+    "message": "Complete \u00b7 2 planes / 2 RAWs on SD; metadata saved"
+   },
+   "s": 20.3
+  }
+ ],
+ "after": {
+  "t": 1797636296.9,
+  "stage": "failed",
+  "error": "The test pair: The survey's folder was not reported",
+  "line": null,
+  "tool_stage": "failed",
+  "tool_error": null,
+  "survey_plan": null,
+  "survey_progress": null,
+  "sweep_curve_width": {
+   "tiles": 251,
+   "width": 293.1738748724165
+  },
+  "notice": "Request accepted",
+  "desk_state": {
+   "phase": "complete",
+   "completed": 2,
+   "total": 2,
+   "sequence_id": 1
+  },
+  "host": {
+   "phase": "complete",
+   "busy": false,
+   "sequence_id": 1,
+   "completed": 2,
+   "total": 2,
+   "message": "Complete \u00b7 2 planes / 2 RAWs on SD; metadata saved"
+  }
+ },
+ "runs_files": [],
+ "shutdown": 0,
+ "proxy_ops": {
+  "focus": 34,
+  "capture_positions": 1
+ },
+ "proxy_non_focus": [
+  [
+   1797636294.308,
+   "/api/command",
+   "capture_positions",
+   200
+  ]
+ ],
+ "desk_log_tail": [
+  "15:24:44.555 capture request sent focus {\"target\":60252} (1bc6cef9)",
+  "15:24:44.558 capture request accepted focus {\"target\":60252} (1bc6cef9)",
+  "15:24:45.043 capture request sent focus {\"target\":60439} (48669ad2)",
+  "15:24:45.067 capture request accepted focus {\"target\":60439} (48669ad2)",
+  "15:24:45.563 capture request sent focus {\"target\":60627} (34e63a7d)",
+  "15:24:45.589 capture request accepted focus {\"target\":60627} (34e63a7d)",
+  "15:24:46.052 capture request sent focus {\"target\":60814} (8cce80ca)",
+  "15:24:46.078 capture request accepted focus {\"target\":60814} (8cce80ca)",
+  "15:24:46.572 capture request sent focus {\"target\":61002} (57128d66)",
+  "15:24:46.575 capture request accepted focus {\"target\":61002} (57128d66)",
+  "15:24:47.091 capture request sent focus {\"target\":61189} (48cd1741)",
+  "15:24:47.112 capture request accepted focus {\"target\":61189} (48cd1741)",
+  "15:24:47.398 capture request sent focus {\"target\":61377} (aad97f4d)",
+  "15:24:47.401 capture request accepted focus {\"target\":61377} (aad97f4d)",
+  "15:24:47.916 capture request sent focus {\"target\":61564} (941f55ae)",
+  "15:24:47.938 capture request accepted focus {\"target\":61564} (941f55ae)",
+  "15:24:48.434 capture request sent focus {\"target\":61752} (145ca0b5)",
+  "15:24:48.455 capture request accepted focus {\"target\":61752} (145ca0b5)",
+  "15:24:48.984 capture request sent focus {\"target\":61939} (81368c80)",
+  "15:24:48.986 capture request accepted focus {\"target\":61939} (81368c80)",
+  "15:24:49.471 capture request sent focus {\"target\":62127} (c715986f)",
+  "15:24:49.502 capture request accepted focus {\"target\":62127} (c715986f)",
+  "15:24:49.989 capture request sent focus {\"target\":62314} (f97161ea)",
+  "15:24:50.001 capture request accepted focus {\"target\":62314} (f97161ea)",
+  "15:24:50.508 capture request sent focus {\"target\":62502} (58d05b0d)",
+  "15:24:50.535 capture request accepted focus {\"target\":62502} (58d05b0d)",
+  "15:24:51.026 capture request sent focus {\"target\":62689} (fc1d90c4)",
+  "15:24:51.043 capture request accepted focus {\"target\":62689} (fc1d90c4)",
+  "15:24:51.696 capture request sent focus {\"target\":62877} (cc0508fb)",
+  "15:24:51.721 capture request accepted focus {\"target\":62877} (cc0508fb)",
+  "15:24:52.213 capture request sent focus {\"target\":63064} (49603a73)",
+  "15:24:52.239 capture request accepted focus {\"target\":63064} (49603a73)",
+  "15:24:52.732 capture request sent focus {\"target\":63252} (52d70969)",
+  "15:24:52.735 capture request accepted focus {\"target\":63252} (52d70969)",
+  "15:24:53.220 capture request sent focus {\"target\":63439} (a2b890da)",
+  "15:24:53.241 capture request accepted focus {\"target\":63439} (a2b890da)",
+  "15:24:53.738 capture request sent focus {\"target\":63627} (2e29a336)",
+  "15:24:53.741 capture request accepted focus {\"target\":63627} (2e29a336)",
+  "15:24:54.287 capture request sent capture_positions {\"keep_power_on\":true,\"kind\":\"survey\",\"positions\":[60672,60672],\"shutters\":[65541,65546]} (8b6ed09d)",
+  "15:24:54.309 capture request accepted capture_positions {\"keep_power_on\":true,\"kind\":\"survey\",\"positions\":[60672,60672],\"shutters\":[65541,65546]} (8b6ed09d)"
+ ]
+}

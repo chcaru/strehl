@@ -1,0 +1,317 @@
+{
+ "name": "demo-stop-N",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c20\\build\\Strehl.exe",
+ "host": "demo",
+ "mode": "stop",
+ "start": "2026-12-18 15:26:39",
+ "idle_before": "idle_s=21,390 wow=0 cpu_load=82 time=15:26",
+ "receiver_pid": 23300,
+ "launch": [
+  0,
+  "h\\\\impl\\\\integration\\\\c20\\\\cross\\\\demo-stop-N\\\\desk\\\\agent-sessions\\\\session-993f5784574d32a361d8ef8698102ac90b4f602477d707f7087121b4fb453643\\\\session.json\",\"build\":\"development\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c20\\\\cross\\\\demo-stop-N\\\\desk\\\\demo-stop-N.json.log\"}}"
+ ],
+ "calibrate": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "before_stop": {
+  "t": 1797636418.5,
+  "stage": "sweep",
+  "error": null,
+  "line": null,
+  "tool_stage": "idle",
+  "tool_error": null,
+  "survey_plan": null,
+  "survey_progress": null,
+  "sweep_curve_width": null,
+  "notice": "Request accepted",
+  "desk_state": {
+   "phase": "moving",
+   "completed": 0,
+   "total": 0,
+   "sequence_id": 0
+  },
+  "host": {
+   "phase": "ready",
+   "busy": false,
+   "sequence_id": 0,
+   "completed": 0,
+   "total": 0,
+   "message": "Focus settled"
+  },
+  "s": 9.8
+ },
+ "stop_calibration": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 3
+   }
+  }
+ ],
+ "stop_call_s": 0.69,
+ "log": [
+  {
+   "t": 1797636411.8,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "moving",
+    "busy": true,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Moving to 58377\u2026"
+   },
+   "s": 3.1
+  },
+  {
+   "t": 1797636414.0,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "ready",
+    "busy": false,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Focus settled"
+   },
+   "s": 5.3
+  },
+  {
+   "t": 1797636416.2,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": null,
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "moving",
+    "busy": true,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Moving to 59689\u2026"
+   },
+   "s": 7.5
+  },
+  {
+   "t": 1797636418.5,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "moving",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "ready",
+    "busy": false,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Focus settled"
+   },
+   "s": 9.8
+  },
+  {
+   "t": 1797636421.4,
+   "stage": "failed",
+   "error": "Calibration stopped",
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 0
+   },
+   "host": {
+    "phase": "ready",
+    "busy": false,
+    "sequence_id": 0,
+    "completed": 0,
+    "total": 0,
+    "message": "Focus settled"
+   },
+   "s": 12.7
+  }
+ ],
+ "after": {
+  "t": 1797636421.6,
+  "stage": "failed",
+  "error": "Calibration stopped",
+  "line": null,
+  "tool_stage": "idle",
+  "tool_error": null,
+  "survey_plan": null,
+  "survey_progress": null,
+  "sweep_curve_width": null,
+  "notice": "Request accepted",
+  "desk_state": {
+   "phase": "ready",
+   "completed": 0,
+   "total": 0,
+   "sequence_id": 0
+  },
+  "host": {
+   "phase": "ready",
+   "busy": false,
+   "sequence_id": 0,
+   "completed": 0,
+   "total": 0,
+   "message": "Focus settled"
+  }
+ },
+ "proxy_after_stop": [
+  [
+   1797636418.225,
+   "/api/command",
+   "focus",
+   200
+  ],
+  [
+   1797636418.989,
+   "/api/command",
+   "focus",
+   200
+  ]
+ ],
+ "host_after_stop": {
+  "phase": "ready",
+  "busy": false,
+  "sequence_id": 0,
+  "completed": 0,
+  "total": 0,
+  "message": "Focus settled"
+ },
+ "after_stop": {
+  "t": 1797636426.8,
+  "stage": "failed",
+  "error": "Calibration stopped",
+  "line": null,
+  "tool_stage": "idle",
+  "tool_error": null,
+  "survey_plan": null,
+  "survey_progress": null,
+  "sweep_curve_width": null,
+  "notice": "Request accepted",
+  "desk_state": {
+   "phase": "ready",
+   "completed": 0,
+   "total": 0,
+   "sequence_id": 0
+  },
+  "host": {
+   "phase": "ready",
+   "busy": false,
+   "sequence_id": 0,
+   "completed": 0,
+   "total": 0,
+   "message": "Focus settled"
+  }
+ },
+ "runs_files": [],
+ "shutdown": 0,
+ "proxy_ops": {
+  "focus": 17
+ },
+ "proxy_non_focus": [],
+ "desk_log_tail": [
+  "15:26:49.196 capture request pass started, no stand asked: no hold is enabled",
+  "15:26:49.238 capture request sent focus {\"target\":57499} (65a0d0e5)",
+  "15:26:49.252 capture request accepted focus {\"target\":57499} (65a0d0e5)",
+  "15:26:49.562 capture request sent focus {\"target\":57627} (07940a5c)",
+  "15:26:49.567 capture request accepted focus {\"target\":57627} (07940a5c)",
+  "15:26:50.334 capture request sent focus {\"target\":57814} (b51de302)",
+  "15:26:50.356 capture request accepted focus {\"target\":57814} (b51de302)",
+  "15:26:51.074 capture request sent focus {\"target\":58002} (3029da76)",
+  "15:26:51.086 capture request accepted focus {\"target\":58002} (3029da76)",
+  "15:26:51.411 capture request sent focus {\"target\":58189} (4cee5ad6)",
+  "15:26:51.448 capture request accepted focus {\"target\":58189} (4cee5ad6)",
+  "15:26:51.736 capture request sent focus {\"target\":58377} (91f4585d)",
+  "15:26:51.740 capture request accepted focus {\"target\":58377} (91f4585d)",
+  "15:26:52.402 capture request sent focus {\"target\":58564} (c45b1576)",
+  "15:26:52.424 capture request accepted focus {\"target\":58564} (c45b1576)",
+  "15:26:53.133 capture request sent focus {\"target\":58752} (9afee07d)",
+  "15:26:53.135 capture request accepted focus {\"target\":58752} (9afee07d)",
+  "15:26:53.380 capture request sent focus {\"target\":58939} (de3ee581)",
+  "15:26:53.384 capture request accepted focus {\"target\":58939} (de3ee581)",
+  "15:26:54.058 capture request sent focus {\"target\":59127} (122e929c)",
+  "15:26:54.061 capture request accepted focus {\"target\":59127} (122e929c)",
+  "15:26:54.739 capture request sent focus {\"target\":59314} (2295fb6a)",
+  "15:26:54.743 capture request accepted focus {\"target\":59314} (2295fb6a)",
+  "15:26:55.419 capture request sent focus {\"target\":59502} (8acfc199)",
+  "15:26:55.422 capture request accepted focus {\"target\":59502} (8acfc199)",
+  "15:26:56.131 capture request sent focus {\"target\":59689} (7949e0aa)",
+  "15:26:56.134 capture request accepted focus {\"target\":59689} (7949e0aa)",
+  "15:26:56.831 capture request sent focus {\"target\":59877} (97d312a0)",
+  "15:26:56.835 capture request accepted focus {\"target\":59877} (97d312a0)",
+  "15:26:57.544 capture request sent focus {\"target\":60064} (39c3f95a)",
+  "15:26:57.549 capture request accepted focus {\"target\":60064} (39c3f95a)",
+  "15:26:58.223 capture request sent focus {\"target\":60252} (8337eea5)",
+  "15:26:58.225 capture request accepted focus {\"target\":60252} (8337eea5)",
+  "15:26:58.986 capture request sent focus {\"target\":60439} (a0bf7bce)",
+  "15:26:58.990 capture request accepted focus {\"target\":60439} (a0bf7bce)"
+ ]
+}

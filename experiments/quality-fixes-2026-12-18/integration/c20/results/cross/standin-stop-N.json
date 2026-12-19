@@ -1,0 +1,643 @@
+{
+ "name": "standin-stop-N",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c20\\build\\Strehl.exe",
+ "host": "standin",
+ "mode": "stop",
+ "start": "2026-12-18 15:35:37",
+ "idle_before": "idle_s=21,929 wow=0 cpu_load=100 time=15:35",
+ "launch": [
+  0,
+  "integration\\\\c20\\\\cross\\\\standin-stop-N\\\\desk\\\\agent-sessions\\\\session-055e7dd3259639dc297cdca1959fc8e18c5273e94a94b2f42784ab552036f431\\\\session.json\",\"build\":\"development\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c20\\\\cross\\\\standin-stop-N\\\\desk\\\\standin-stop-N.json.log\"}}"
+ ],
+ "calibrate": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "before_stop": {
+  "t": 1797636991.2,
+  "stage": "survey",
+  "error": null,
+  "line": null,
+  "tool_stage": "capturing",
+  "tool_error": null,
+  "survey_plan": {
+   "cluster": {
+    "count": 55,
+    "spacing": 33.12117588228976
+   },
+   "deadline_s": 498.2999999999997,
+   "raws": 110,
+   "seconds": 292.1999999999998,
+   "source": "sweep",
+   "spacing": 149.04529147030394,
+   "w0": 149.04529147030394
+  },
+  "survey_progress": {
+   "done": 5,
+   "left_s": 102.22429875,
+   "total": 110
+  },
+  "sweep_curve_width": {
+   "tiles": 218,
+   "width": 992.5939297953155
+  },
+  "notice": "Request accepted",
+  "desk_state": {
+   "phase": "capturing",
+   "completed": 5,
+   "total": 110,
+   "sequence_id": 4
+  },
+  "host": null,
+  "s": 35.0
+ },
+ "stop_calibration": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 3
+   }
+  }
+ ],
+ "stop_call_s": 0.52,
+ "log": [
+  {
+   "t": 1797636960.7,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": null,
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 2
+   },
+   "host": null,
+   "s": 4.5
+  },
+  {
+   "t": 1797636970.9,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": {
+    "tiles": 186,
+    "width": 992.6041851174778
+   },
+   "notice": null,
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 2
+   },
+   "host": null,
+   "s": 14.7
+  },
+  {
+   "t": 1797636973.4,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": {
+    "tiles": 186,
+    "width": 992.6041851174778
+   },
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 2
+   },
+   "host": null,
+   "s": 17.2
+  },
+  {
+   "t": 1797636976.1,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": {
+    "tiles": 186,
+    "width": 992.6041851174778
+   },
+   "notice": null,
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 2
+   },
+   "host": null,
+   "s": 19.9
+  },
+  {
+   "t": 1797636979.1,
+   "stage": "sweep",
+   "error": null,
+   "line": null,
+   "tool_stage": "idle",
+   "tool_error": null,
+   "survey_plan": null,
+   "survey_progress": null,
+   "sweep_curve_width": {
+    "tiles": 186,
+    "width": 992.6041851174778
+   },
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "ready",
+    "completed": 0,
+    "total": 0,
+    "sequence_id": 2
+   },
+   "host": null,
+   "s": 22.9
+  },
+  {
+   "t": 1797636983.9,
+   "stage": "survey",
+   "error": null,
+   "line": null,
+   "tool_stage": "capturing",
+   "tool_error": null,
+   "survey_plan": {
+    "cluster": {
+     "count": 55,
+     "spacing": 33.12117588228976
+    },
+    "deadline_s": 498.2999999999997,
+    "raws": 110,
+    "seconds": 292.1999999999998,
+    "source": "sweep",
+    "spacing": 149.04529147030394,
+    "w0": 149.04529147030394
+   },
+   "survey_progress": {
+    "done": 0,
+    "left_s": 292.1999999999998,
+    "total": 110
+   },
+   "sweep_curve_width": {
+    "tiles": 218,
+    "width": 992.5939297953155
+   },
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "capturing",
+    "completed": 0,
+    "total": 110,
+    "sequence_id": 4
+   },
+   "host": null,
+   "s": 27.7
+  },
+  {
+   "t": 1797636988.9,
+   "stage": "survey",
+   "error": null,
+   "line": null,
+   "tool_stage": "capturing",
+   "tool_error": null,
+   "survey_plan": {
+    "cluster": {
+     "count": 55,
+     "spacing": 33.12117588228976
+    },
+    "deadline_s": 498.2999999999997,
+    "raws": 110,
+    "seconds": 292.1999999999998,
+    "source": "sweep",
+    "spacing": 149.04529147030394,
+    "w0": 149.04529147030394
+   },
+   "survey_progress": {
+    "done": 2,
+    "left_s": 286.88727272727255,
+    "total": 110
+   },
+   "sweep_curve_width": {
+    "tiles": 218,
+    "width": 992.5939297953155
+   },
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "capturing",
+    "completed": 2,
+    "total": 110,
+    "sequence_id": 4
+   },
+   "host": null,
+   "s": 32.7
+  },
+  {
+   "t": 1797636991.2,
+   "stage": "survey",
+   "error": null,
+   "line": null,
+   "tool_stage": "capturing",
+   "tool_error": null,
+   "survey_plan": {
+    "cluster": {
+     "count": 55,
+     "spacing": 33.12117588228976
+    },
+    "deadline_s": 498.2999999999997,
+    "raws": 110,
+    "seconds": 292.1999999999998,
+    "source": "sweep",
+    "spacing": 149.04529147030394,
+    "w0": 149.04529147030394
+   },
+   "survey_progress": {
+    "done": 5,
+    "left_s": 102.22429875,
+    "total": 110
+   },
+   "sweep_curve_width": {
+    "tiles": 218,
+    "width": 992.5939297953155
+   },
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "capturing",
+    "completed": 5,
+    "total": 110,
+    "sequence_id": 4
+   },
+   "host": null,
+   "s": 35.0
+  },
+  {
+   "t": 1797636994.0,
+   "stage": "failed",
+   "error": "Calibration stopped",
+   "line": null,
+   "tool_stage": "failed",
+   "tool_error": null,
+   "survey_plan": {
+    "cluster": {
+     "count": 55,
+     "spacing": 33.12117588228976
+    },
+    "deadline_s": 498.2999999999997,
+    "raws": 110,
+    "seconds": 292.1999999999998,
+    "source": "sweep",
+    "spacing": 149.04529147030394,
+    "w0": 149.04529147030394
+   },
+   "survey_progress": {
+    "done": 5,
+    "left_s": 102.22429875,
+    "total": 110
+   },
+   "sweep_curve_width": {
+    "tiles": 218,
+    "width": 992.5939297953155
+   },
+   "notice": "Request accepted",
+   "desk_state": {
+    "phase": "stopped",
+    "completed": 5,
+    "total": 110,
+    "sequence_id": 4
+   },
+   "host": null,
+   "s": 37.8
+  }
+ ],
+ "after": {
+  "t": 1797636994.3,
+  "stage": "failed",
+  "error": "Calibration stopped",
+  "line": null,
+  "tool_stage": "failed",
+  "tool_error": null,
+  "survey_plan": {
+   "cluster": {
+    "count": 55,
+    "spacing": 33.12117588228976
+   },
+   "deadline_s": 498.2999999999997,
+   "raws": 110,
+   "seconds": 292.1999999999998,
+   "source": "sweep",
+   "spacing": 149.04529147030394,
+   "w0": 149.04529147030394
+  },
+  "survey_progress": {
+   "done": 5,
+   "left_s": 102.22429875,
+   "total": 110
+  },
+  "sweep_curve_width": {
+   "tiles": 218,
+   "width": 992.5939297953155
+  },
+  "notice": "Request accepted",
+  "desk_state": {
+   "phase": "stopped",
+   "completed": 5,
+   "total": 110,
+   "sequence_id": 4
+  },
+  "host": null
+ },
+ "host_stop_after_s": [
+  0.4
+ ],
+ "after_stop": {
+  "t": 1797636999.6,
+  "stage": "failed",
+  "error": "Calibration stopped",
+  "line": null,
+  "tool_stage": "failed",
+  "tool_error": null,
+  "survey_plan": {
+   "cluster": {
+    "count": 55,
+    "spacing": 33.12117588228976
+   },
+   "deadline_s": 498.2999999999997,
+   "raws": 110,
+   "seconds": 292.1999999999998,
+   "source": "sweep",
+   "spacing": 149.04529147030394,
+   "w0": 149.04529147030394
+  },
+  "survey_progress": {
+   "done": 5,
+   "left_s": 102.22429875,
+   "total": 110
+  },
+  "sweep_curve_width": {
+   "tiles": 218,
+   "width": 992.5939297953155
+  },
+  "notice": "Request accepted",
+  "desk_state": {
+   "phase": "stopped",
+   "completed": 5,
+   "total": 110,
+   "sequence_id": 4
+  },
+  "host": null
+ },
+ "runs_files": [],
+ "shutdown": 0,
+ "host_ops": [
+  {
+   "t": 1797636981.84,
+   "op": "pixel_shift",
+   "command": {
+    "op": "pixel_shift",
+    "shots": 1
+   },
+   "raws": 0
+  },
+  {
+   "t": 1797636981.898,
+   "op": "capture_positions",
+   "command": {
+    "op": "capture_positions",
+    "positions": [
+     56267,
+     56267
+    ],
+    "keep_power_on": true,
+    "kind": "survey"
+   },
+   "raws": 2
+  },
+  {
+   "t": 1797636981.939,
+   "op": "test_pair_run",
+   "run": "stack-1797636981897-115392",
+   "ordinals": [
+    244,
+    245
+   ],
+   "files": [
+    "frame-000245.ARW",
+    "frame-000246.ARW"
+   ]
+  },
+  {
+   "t": 1797636983.665,
+   "op": "capture_positions",
+   "command": {
+    "op": "capture_positions",
+    "positions": [
+     55373,
+     55406,
+     55439,
+     55472,
+     55505,
+     55538,
+     55571,
+     55605,
+     55638,
+     55671,
+     55704,
+     55737,
+     55770,
+     55798,
+     55798,
+     55803,
+     55836,
+     55870,
+     55903,
+     55936,
+     55947,
+     55969,
+     56002,
+     56035,
+     56068,
+     56096,
+     56096,
+     56101,
+     56135,
+     56168,
+     56201,
+     56234,
+     56245,
+     56267,
+     56300,
+     56333,
+     56366,
+     56394,
+     56394,
+     56399,
+     56433,
+     56466,
+     56499,
+     56532,
+     56543,
+     56565,
+     56598,
+     56631,
+     56664,
+     56692,
+     56692,
+     56698,
+     56731,
+     56764,
+     56797,
+     56830,
+     56841,
+     56863,
+     56896,
+     56929,
+     56963,
+     56990,
+     56990,
+     56996,
+     57029,
+     57062,
+     57095,
+     57128,
+     57139,
+     57161,
+     57288,
+     57288,
+     57437,
+     57586,
+     57586,
+     57735,
+     57884,
+     57884,
+     58033,
+     58182,
+     58182,
+     58331,
+     58480,
+     58480,
+     58630,
+     58779,
+     58779,
+     58928,
+     59077,
+     59077,
+     59226,
+     59375,
+     59375,
+     59524,
+     59673,
+     59673,
+     59822,
+     59971,
+     59971,
+     60120,
+     60269,
+     60269,
+     60418,
+     60567,
+     60567,
+     60716,
+     60865,
+     60865,
+     61014,
+     61014
+    ],
+    "keep_power_on": true,
+    "kind": "survey"
+   },
+   "raws": 110
+  },
+  {
+   "t": 1797636983.667,
+   "op": "survey_run",
+   "run": "stack-1797636983666-115392",
+   "raws": 110
+  },
+  {
+   "t": 1797636991.629,
+   "op": "stop",
+   "command": {
+    "op": "stop"
+   },
+   "raws": 0
+  },
+  {
+   "t": 1797636991.726,
+   "op": "pixel_shift",
+   "command": {
+    "op": "pixel_shift",
+    "shots": 4
+   },
+   "raws": 0
+  }
+ ],
+ "desk_log_tail": [
+  "15:36:16.331 capture request sent focus {\"target\":53327} (a05777a8)",
+  "15:36:16.497 capture request accepted focus {\"target\":53327} (a05777a8)",
+  "15:36:16.608 capture request sent focus {\"target\":53514} (286a9ba6)",
+  "15:36:16.768 capture request accepted focus {\"target\":53514} (286a9ba6)",
+  "15:36:16.963 capture request sent focus {\"target\":53702} (06c985e3)",
+  "15:36:17.104 capture request accepted focus {\"target\":53702} (06c985e3)",
+  "15:36:17.293 capture request sent focus {\"target\":53889} (b352e196)",
+  "15:36:17.396 capture request accepted focus {\"target\":53889} (b352e196)",
+  "15:36:17.573 capture request sent focus {\"target\":54077} (a188e61d)",
+  "15:36:17.688 capture request accepted focus {\"target\":54077} (a188e61d)",
+  "15:36:17.850 capture request sent focus {\"target\":54264} (d30742c8)",
+  "15:36:17.969 capture request accepted focus {\"target\":54264} (d30742c8)",
+  "15:36:18.225 capture request sent focus {\"target\":54452} (8743d240)",
+  "15:36:18.514 capture request accepted focus {\"target\":54452} (8743d240)",
+  "15:36:18.664 capture request sent focus {\"target\":54639} (4269b8b3)",
+  "15:36:18.737 capture request accepted focus {\"target\":54639} (4269b8b3)",
+  "15:36:19.177 capture request sent focus {\"target\":54827} (4bd048ba)",
+  "15:36:19.390 capture request accepted focus {\"target\":54827} (4bd048ba)",
+  "15:36:19.663 capture request sent focus {\"target\":55014} (3f34e31d)",
+  "15:36:19.737 capture request accepted focus {\"target\":55014} (3f34e31d)",
+  "15:36:20.056 capture request sent focus {\"target\":55202} (076373e5)",
+  "15:36:20.064 capture request accepted focus {\"target\":55202} (076373e5)",
+  "15:36:20.558 capture request sent focus {\"target\":55389} (caedc34f)",
+  "15:36:20.560 capture request accepted focus {\"target\":55389} (caedc34f)",
+  "15:36:21.013 capture request sent focus {\"target\":55577} (8dbdf090)",
+  "15:36:21.014 capture request accepted focus {\"target\":55577} (8dbdf090)",
+  "15:36:21.247 capture request sent focus {\"target\":55764} (44ee5e0a)",
+  "15:36:21.248 capture request accepted focus {\"target\":55764} (44ee5e0a)",
+  "15:36:21.481 capture request sent focus {\"target\":55952} (4b5b1fe9)",
+  "15:36:21.482 capture request accepted focus {\"target\":55952} (4b5b1fe9)",
+  "15:36:21.814 capture request sent pixel_shift {\"shots\":1} (1c2cc338)",
+  "15:36:21.841 capture request accepted pixel_shift {\"shots\":1} (1c2cc338)",
+  "15:36:21.867 capture request sent capture_positions {\"keep_power_on\":true,\"kind\":\"survey\",\"positions\":[56267,56267],\"shutters\":[851978,65561]} (2fab8667)",
+  "15:36:21.941 capture request accepted capture_positions {\"keep_power_on\":true,\"kind\":\"survey\",\"positions\":[56267,56267],\"shutters\":[851978,65561]} (2fab8667)",
+  "15:36:23.665 capture request sent capture_positions {\"keep_power_on\":true,\"kind\":\"survey\",\"positions\":[55373,55406,55439,55472,55505,55538,55571,55605,... (423d645e)",
+  "15:36:23.668 capture request accepted capture_positions {\"keep_power_on\":true,\"kind\":\"survey\",\"positions\":[55373,55406,55439,55472,55505,55538,55571,55605,... (423d645e)",
+  "15:36:31.629 capture request sent stop (27d8ef74)",
+  "15:36:31.631 capture request accepted stop (27d8ef74)",
+  "15:36:31.701 capture request sent pixel_shift {\"shots\":4} (b2642fbe)",
+  "15:36:31.727 capture request accepted pixel_shift {\"shots\":4} (b2642fbe)"
+ ]
+}

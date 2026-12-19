@@ -1,0 +1,21 @@
+# Candidate 20, step 1: identity renders. <tag> <preset> <exe> <capture> [KEY=VALUE ...]
+# C19 = candidate 19's package CLI (installed build); C20 = this head's test build (c20\build\strehl-cli.exe).
+#
+# Ordinary stack: the preload review's ARW stack A (12 plain frames, all placed), its environment (preset preload,
+# no four-shot, ladder alignment); its review recorded 7b7cc1a7... on both folds at 3072 and 250 MiB.
+arw-c19 preload C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe D:\StrehlCaptures\stack-1794611747115-9758 STREHL_PIXEL_SHIFT=- STREHL_PIXEL_SHIFT_ASSEMBLY=- STREHL_ALIGN_TILES=ladder
+arw-c20 preload C:\strehl-scratch\impl\integration\c20\build\strehl-cli.exe D:\StrehlCaptures\stack-1794611747115-9758 STREHL_PIXEL_SHIFT=- STREHL_PIXEL_SHIFT_ASSEMBLY=- STREHL_ALIGN_TILES=ladder
+arw-c20-cpu preload C:\strehl-scratch\impl\integration\c20\build\strehl-cli.exe D:\StrehlCaptures\stack-1794611747115-9758 STREHL_PIXEL_SHIFT=- STREHL_PIXEL_SHIFT_ASSEMBLY=- STREHL_ALIGN_TILES=ladder STREHL_GPU_FOLD=off
+arw-c19-cpu preload C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe D:\StrehlCaptures\stack-1794611747115-9758 STREHL_PIXEL_SHIFT=- STREHL_PIXEL_SHIFT_ASSEMBLY=- STREHL_ALIGN_TILES=ladder STREHL_GPU_FOLD=off
+# Four-shot, night 11's close-up product (the preload and gate reviews' stack), GPU fold.
+n11-c19 preload C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392
+n11-c20 preload C:\strehl-scratch\impl\integration\c20\build\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392
+# The hang the preload lane fixed: 512 MiB, 3 decoders, 1 worker; the lane's master 9c4616c7...
+n11-c20-lean preload C:\strehl-scratch\impl\integration\c20\build\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1
+# Four-shot with highlight groups: the green scarab ladder (135 planes, 1/15 s and 1/125 s rungs), the gate review's
+# environment. Its review: off 19c3ea3d... (the same as the hunt's base render), on 6816d8d2... (bound 1.15).
+ladder-c19 gate C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe D:\StrehlCaptures\stack-1796555766941-2293
+ladder-c20-off gate C:\strehl-scratch\impl\integration\c20\build\strehl-cli.exe D:\StrehlCaptures\stack-1796555766941-2293
+ladder-c20-on gate C:\strehl-scratch\impl\integration\c20\build\strehl-cli.exe D:\StrehlCaptures\stack-1796555766941-2293 STREHL_GROUP_CHECK_GAIN=on
+# The device tests (strehl-gpu, the gate's mirror), under the lock.
+gputest run C:\PROGRA~1\Git\bin\bash.exe C:/strehl-scratch/impl/integration/c20/checks20.sh C:/strehl-scratch/impl/wt/integration checks-cand gpu

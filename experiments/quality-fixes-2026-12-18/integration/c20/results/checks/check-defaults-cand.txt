@@ -1,0 +1,4 @@
+  undeclared (FAIL)           14
+  partition sums to          366
+  switches found in crates/  368
+FAIL: the partition does not sum to the total found.

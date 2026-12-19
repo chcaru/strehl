@@ -1,0 +1,9 @@
+release build exit 0
+debug build exit 0
+c8d9ac07d77b5d81dedf5e697f8f565605696a2168fe0178345a2cbdc8d5c2a5 *bins/strehl-capture-headless.exe
+a55293b325700b4a7c8cdba623a34a7cba459a439de6ec849984733e68e86293 *bins/strehl-capture-receiver.exe
+ee448d986c03d27fa0e01b01d7c7f3fe9ed63c1986756ffc8cb3b10d5a734031 *bins/examples/hold-desktop-agent.exe
+159d9a8d460a0c32a060b0f6715681b3d24bc8bb01a70e45ef08ffc011d27023 *bins/examples/hold-fixture.exe
+0040a652a78ded46df735bdad93adedbb0a32f22e0916d2ecd15ed7ef5b2578b *build/Strehl.exe
+caf5986c47485e529bd1e2f5d7510b1b71c740904577103ca0cc0af9e6ef09b5 *build/strehl-cli.exe
+copied
