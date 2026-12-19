@@ -1,0 +1,10 @@
+06310a46f67ee63cde783c055ccf6ed73cfae9a5
+ M crates/strehl-cli/src/highlight-fusion.rs
+ M crates/strehl-cli/src/merge_cmd.rs
+ M crates/strehl-cli/src/ui-progress.rs
+ M crates/strehl-gpu/src/fold.wgsl
+ M crates/strehl-gpu/src/lib.rs
+ M crates/strehl-gpu/src/strict.rs
+ M crates/strehl-ui/src/app-station-capture.rs
+ M crates/strehl-ui/src/pipeline.rs
+ M scripts/check-defaults.py

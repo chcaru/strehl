@@ -1,0 +1,3 @@
+f4f7e38307cfd3bbd6400d92fc5e08d5b1b6093c
+?? experiments/quality-fixes-2026-12-18/qf-pinned.md
+?? experiments/quality-fixes-2026-12-18/qf-pinned/

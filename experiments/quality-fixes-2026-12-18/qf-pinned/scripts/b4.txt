@@ -1,0 +1,7 @@
+stack gs-off D:\StrehlCaptures\stack-1796268703331-23913 C:\strehl-scratch\impl\qf-pinned\work\gs-off\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gs\stack-1796268703331-23913-61270763f2a1c311.warpmap.txt
+stack gs-white D:\StrehlCaptures\stack-1796268703331-23913 C:\strehl-scratch\impl\qf-pinned\work\gs-white\out STREHL_HIGHLIGHT_PINNED_HUE=white MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gs\stack-1796268703331-23913-61270763f2a1c311.warpmap.txt
+stack dfly-off D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\qf-pinned\work\dfly-off\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
+stack dfly-white D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\qf-pinned\work\dfly-white\out STREHL_HIGHLIGHT_PINNED_HUE=white MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
+stack gw-off D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\qf-pinned\work\gw-off\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gw\stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt
+stack bfly-off D:\StrehlCaptures\stack-1796648455445-2293 C:\strehl-scratch\impl\qf-pinned\work\bfly-off\out
+stack ggs-white-cpuprep D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned\work\ggs-white-cpuprep\out STREHL_HIGHLIGHT_PINNED_HUE=white STREHL_GPU_PREP=off MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
