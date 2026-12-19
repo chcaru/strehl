@@ -172,10 +172,16 @@ def acquire(tag, need_gb):
     while True:
         i, w = idle()
         fg = free_gb()
-        if i >= 300 and w == 0 and fg >= need_gb and QUIET.exists():
+        builds = [q.info['name'] for q in psutil.process_iter(['name'])
+                  if (q.info['name'] or '').lower() in ('cargo.exe', 'rustc.exe')]
+        if i >= 300 and w == 0 and fg >= need_gb and QUIET.exists() and not builds:
+            probe = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+                                    r'C:\strehl-scratch\impl\root\idle.ps1'], capture_output=True, text=True)
+            note('%s start probe: %s available %.1f GB, no cargo or rustc running' % (tag, probe.stdout.strip(), fg))
             return ticket
         if waited % 600 == 0:
-            note('%s lock held, waiting: idle_s %d wow %d available %.1f GB quiet %s' % (tag, i, w, fg, QUIET.exists()))
+            note('%s lock held, waiting: idle_s %d wow %d available %.1f GB quiet %s builds running %d' % (
+                tag, i, w, fg, QUIET.exists(), len(builds)))
         time.sleep(30)
         waited += 30
 

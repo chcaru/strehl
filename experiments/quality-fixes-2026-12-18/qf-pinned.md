@@ -339,7 +339,9 @@ routes:
 - (c) a tone change for every render (setting aside quads near fused pinned light in both arms): its own lane,
   because off would move.
 
-**Not built; the root's choice.**
+**The root's decision (11:31 on 12-19): accept the 1.09 %.** The measurement follows the corrected picture, off's
+value is raised by the flames, and an exact hold would double the render or move off. No second fold and no tone
+change.
 
 ### 2. A guard for saturated glints: `lift` adopted, `white` removed
 
@@ -481,3 +483,12 @@ Expected: the first two equal `91beeb31...` (off on the GPU fold at the same set
 
 The three code commits were cut from one tree by `scripts/split.py`: block by block, each intermediate file
 written out and committed by path. Only the head was built and tested.
+
+### The CPU fold proof: not run, the owner came back (11:41 on 12-19)
+
+The root set the quiet flag at 11:31 and the 5 GB stop for these runs. The runner (now also waiting until no `cargo`
+or `rustc` runs, and noting the probe at each start) took the queue and the lock at 11:31:41. It waited first for
+another lane's build to end (three build processes, gone by 11:38), then for the owner's absence. At 11:41 the probe
+read `idle_s` 0 to 1 four times over a minute (wow 0): the owner was back. No arm had started. The lane stopped its
+own runner (by process id), removed its lock and ticket, and reported (`after-review/tables/ledger-cpufold.txt`). The
+proof is still owed, with the same runner and arms.
