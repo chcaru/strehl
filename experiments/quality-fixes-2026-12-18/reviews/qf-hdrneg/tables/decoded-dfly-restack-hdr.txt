@@ -1,0 +1,7 @@
+dfly-restack inside the mask: 1.01 % of the frame; moved by >=16 codes 33.39 %; max 769; p99 512
+dfly-restack outside the mask (codec only): 98.99 % of the frame; moved by >=16 codes 0.00 %; max 9; p99 2
+  black today 72.15 %; black today not odd 40922 (in mask 19); black odd not today 41137 (in mask 8)
+  corner top left 64x64: mean code today 0.000 odd 0.000; max today 0 odd 0
+  corner top right 64x64: mean code today 0.000 odd 0.000; max today 0 odd 0
+  corner bottom left 64x64: mean code today 0.000 odd 0.000; max today 0 odd 0
+  corner bottom right 64x64: mean code today 0.000 odd 0.000; max today 0 odd 0

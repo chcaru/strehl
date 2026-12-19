@@ -1,0 +1,40 @@
+dfly-hdr: 9504x6336, dtype uint16, max code pass 775 odd 774, scale 1023.0
+  moved by >= 1 codes: 4727218 px (7.850 %)
+  moved by >= 4 codes: 590434 px (0.981 %)
+  moved by >= 16 codes: 203842 px (0.339 %)
+  largest change: 769 codes
+  mask: 610404 px (1.01 %) have a negative channel before the curve
+    inside the mask: moved by >= 1: 588403 px (96.396 % of those)
+    inside the mask: moved by >= 4: 466732 px (76.463 % of those)
+    inside the mask: moved by >= 16: 203842 px (33.395 % of those)
+    inside the mask: largest 769 codes
+    outside the mask (codec only): moved by >= 1: 4138815 px (6.944 % of those)
+    outside the mask (codec only): moved by >= 4: 123702 px (0.208 % of those)
+    outside the mask (codec only): moved by >= 16: 0 px (0.000 % of those)
+    outside the mask (codec only): largest 9 codes
+  below: perceptual statistics over moved pixels inside the mask only
+  R: mean signed change over moved px +27.17 codes; up 451791, down 94805
+  G: mean signed change over moved px +2.22 codes; up 286657, down 103464
+  B: mean signed change over moved px +2.62 codes; up 271370, down 198993
+  dE ITP over moved px: p50 3.79 p95 19.38 p99 57.68 max 154.18; over 1: 550235 px (0.914 % of frame), over 3: 347987
+  chroma odd/pass over moved px: p5 0.853 p50 0.972 p95 1.054; share less chromatic 0.762
+  hue turn (deg) over moved px: p5 -0.87 p50 +0.87 p95 +4.30; |turn| p99 23.64
+  luminance odd/pass over moved px: p1 0.9643 p5 0.9805 p50 1.0143 p95 1.1984 p99 1.4846
+  light of moved px (pass, nits): p5 0.685 p50 39.344 p95 445.736
+  moved px on edges (top decile of gradient): 8.5 %
+  Laplacian rms over moved px (codes): pass 173.85 odd 152.41
+  tiles by mean dE ITP over the tile (x, y of the tile origin: mean dE, moved share, mean dE of moved):
+    (5888, 2560): 4.073, 0.387, 10.52
+    (9216, 1792): 3.739, 0.338, 11.06
+    (6144, 2560): 3.087, 0.402, 7.67
+    (6400, 2560): 2.952, 0.353, 8.35
+    (6656, 1536): 2.804, 0.361, 7.76
+    (7424, 1536): 2.419, 0.348, 6.94
+    (8960, 1536): 2.293, 0.269, 8.53
+    (6400, 1536): 2.265, 0.239, 9.46
+  codec floor, dE ITP over moved px outside the mask: p50 1.04 p95 2.24 p99 2.81 max 6.18; n 4138815
+  ground: all-zero px pass 43446336 odd 43446551; zero in pass and not in odd 40922; zero in odd and not in pass 41137
+  corner top-left: 0.00000 -> 0.00000 nits
+  corner top-right: 0.00000 -> 0.00000 nits
+  corner bottom-left: 0.00000 -> 0.00000 nits
+  corner bottom-right: 0.00000 -> 0.00000 nits

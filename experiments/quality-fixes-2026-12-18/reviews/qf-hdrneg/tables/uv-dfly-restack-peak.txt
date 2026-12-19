@@ -1,0 +1,10 @@
+dfly-restack whole frame: u'v' against pre (developed, before the curve); saturation ratio arm/pre p50, |hue turn| p50 deg, du'v' p50 x1000; pixels where no arm reaches the peak
+      negative pixels where an arm reaches the peak (excluded above): 239414
+      negative pixels where an arm reaches the peak (excluded above): 130204
+  [100,203) nits negative n=     387: today 0.615 18.50 116.0 | odd 0.621 16.15 114.7 | gain 0.603 19.24 119.2 | refY 0.834 0.00 43.9
+      against the master (placed, no recipe), negative: today 0.641 18.50 | odd 0.650 16.15 | gain 0.633 19.24 | pre 1.046 0.00
+      negative pixels where an arm reaches the peak (excluded above): 78593
+  [203,1000000000.0) nits negative n=   51266: today 0.878 15.26 38.5 | odd 0.755 11.34 41.9 | gain 0.718 10.33 44.7 | refY 0.497 0.01 60.7
+  [203,1000000000.0) nits in-gamut n=     247: today 0.000 79.21 58.6 | odd 0.000 79.21 58.6 | gain 0.000 79.21 58.6 | refY 0.000 81.24 58.9
+      against the master (placed, no recipe), negative: today 0.948 15.26 | odd 0.812 11.34 | gain 0.772 10.33 | pre 1.085 0.00
+      negative pixels where an arm reaches the peak (excluded above): 84539

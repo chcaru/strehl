@@ -1,0 +1,14 @@
+dfly-restack: luma quantiles pass -> odd: p10 0.00000 -> 0.00000 (+0.000 %); p50 0.00000 -> 0.00000 (+0.000 %); p90 0.00624 -> 0.00624 (+0.063 %); p99 0.38368 -> 0.38471 (+0.268 %)
+   negative visible pixels: |luma change| p50 1.50 %, p99 45.16 %
+dfly-pub: luma quantiles pass -> odd: p10 0.00000 -> 0.00000 (+0.000 %); p50 0.00000 -> 0.00000 (+0.000 %); p90 0.00770 -> 0.00772 (+0.151 %); p99 0.51994 -> 0.51867 (-0.245 %)
+   negative visible pixels: |luma change| p50 1.63 %, p99 20.00 %
+moth: luma quantiles pass -> odd: p10 0.00015 -> 0.00015 (+0.090 %); p50 0.00967 -> 0.00967 (+0.028 %); p90 0.11984 -> 0.11993 (+0.073 %); p99 0.90237 -> 0.90282 (+0.050 %)
+   negative visible pixels: |luma change| p50 0.25 %, p99 8.61 %
+gscarab: luma quantiles pass -> odd: p10 0.00000 -> 0.00000 (+0.000 %); p50 0.00000 -> 0.00000 (+0.000 %); p90 0.01103 -> 0.01106 (+0.245 %); p99 0.45097 -> 0.45162 (+0.144 %)
+   negative visible pixels: |luma change| p50 0.47 %, p99 14.76 %
+weevil: luma quantiles pass -> odd: p10 0.00000 -> 0.00000 (+0.000 %); p50 0.00000 -> 0.00000 (+0.000 %); p90 0.09416 -> 0.09437 (+0.222 %); p99 0.51820 -> 0.51857 (+0.070 %)
+   negative visible pixels: |luma change| p50 1.36 %, p99 22.62 %
+lycorma: luma quantiles pass -> odd: p10 0.00019 -> 0.00019 (+0.687 %); p50 0.00042 -> 0.00042 (+0.007 %); p90 0.18269 -> 0.18269 (+0.000 %); p99 0.40660 -> 0.40660 (+0.000 %)
+   negative visible pixels: |luma change| p50 0.31 %, p99 4.19 %
+harlequin: luma quantiles pass -> odd: p10 0.00009 -> 0.00009 (+1.588 %); p50 0.00051 -> 0.00051 (+0.009 %); p90 0.19404 -> 0.19404 (+0.002 %); p99 0.48349 -> 0.48349 (+0.000 %)
+   negative visible pixels: |luma change| p50 0.30 %, p99 3.40 %

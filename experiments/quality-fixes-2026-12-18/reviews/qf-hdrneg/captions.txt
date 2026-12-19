@@ -1,0 +1,48 @@
+Crops of review qf-review-hdrneg (lane qf-hdrneg, log entry Q20). Worst thing found first.
+
+Source of every crop: the reviewer's harness qrv_dump (crates/strehl-edit/src/qf-review-hdrneg-tests.rs,
+commit of the reviewer's code), whole windows of the uncoded export light (Rec.2020 nits after
+hdr_gamut, exactly what the HDR export codes; no codec), the owner's recipe, the HDR preset's full size.
+
+Layout of each crop (3 x 2 panels of 320 x 320 native pixels, 6 px grey gaps):
+  top:    today (pass) | odd | refY
+  bottom: dE ITP today against refY | dE ITP odd against refY | dE ITP odd against today
+refY is the reference that does not beg the question: the same display curve applied to the
+pixel's luminance norm (the placement's own norm) as one gain on all three channels, so the
+hue and chroma of the developed colour (master plus recipe) are kept exactly.
+
+One display transform for the top row of every crop, identical on all panels: light / 500 nits,
+Rec.2020 to BT.709 primaries, each channel clipped to 0..1, sRGB encoding, no resampling.
+The colours at issue lie outside BT.709, so the top row clips them; the bottom row is exact.
+Heat maps: grey 0 to 40 dE ITP (white = 40 or more; 1 is about one visible step).
+
+1. dragonfly-restack-x8960-y1600-s320-today-odd-refY.png  (phone)
+   Fresh re-stack master, cyan glints, the lane's largest change. Origin (8960, 1600), 320 x 320.
+   Whole frame, glint pixels over 203 nits that reach the 1000-nit peak in some arm (51 266):
+   saturation in u'v' against the developed colour today 0.878, odd 0.755 (odd whiter);
+   hue turned toward green today 13.8 deg, odd 9.4 deg. Below the peak (84 539): saturation
+   1.013 against 1.031, turn 12.1 against 11.5 deg (no whitening). Every arm turns the glints
+   8 to 14 deg toward green: that is the curve's shoulder on the positive channels, not Q20.
+2. moth-x5440-y640-s320-today-odd-refY.png  (phone)
+   Owner's master, yellow scales, the tile where odd moves farthest from refY compared with
+   today (sum over the tile, script tiles.py). Origin (5440, 640). Window dE ITP to refY
+   p50 / p95: today 7.69 / 27.75, odd 9.22 / 28.50; odd against today p50 1.27, p95 11.17.
+   The thin rings in the third heat map are where odd differs most from today: magnitudes
+   between about 0.01 and 0.2 of white (odd shrinks them); they are not edges in the picture.
+3. harlequin-x7040-y1600-s320-today-odd-refY.png  (phone; a picture the lane did not use)
+   Owner's master, orange hair on black, the tile where odd moves farthest from refY.
+   Origin (7040, 1600). Window dE ITP to refY p50 / p95: today 0.99 / 21.35, odd 0.98 / 23.27.
+   Odd slightly brighter and farther from refY in the hair; the black ground unchanged here.
+4. dragonfly-restack-x6400-y2560-s320-today-odd-refY.png
+   Second glint tile (odd nearest to refY compared with today on the whole frame).
+   Origin (6400, 2560). dE ITP to refY p50 / p95 today 2.95 / 35.60, odd 2.94 / 28.44.
+5. green-scarab-x4800-y2880-s320-today-odd-refY.png
+   Fresh re-stack, ground key; the tile where odd moves farthest from refY. Origin (4800, 2880).
+   dE ITP to refY p50 / p95 today 3.30 / 9.56, odd 3.77 / 11.33.
+6. lycorma-x7680-y1920-s320-today-odd-refY.png  (a picture the lane did not use)
+   Owner's master, unkeyed. Origin (7680, 1920). Only a small orange patch changes
+   (dE odd against today p95 0.00 over the window). The rest shows today's look against refY:
+   in-gamut colours come out about 1.16 to 1.22 times as saturated as refY in the mid-tones,
+   with or without the switch.
+
+Phone set: crops 1, 2 and 3, sent as they are (one transform, stated above).

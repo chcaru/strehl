@@ -1,0 +1,10 @@
+weevil: black today, not with odd: 15; black with odd, not today: 0
+   PQ 10-bit code of the brightest channel (full range): max 6, p50 1; more than 20 px from a recorded lit pixel: 1 (codes [5])
+gscarab: black today, not with odd: 34; black with odd, not today: 0
+   PQ 10-bit code of the brightest channel (full range): max 11, p50 3; more than 20 px from a recorded lit pixel: 8 (codes [0, 1, 2, 7])
+moth: black today, not with odd: 183; black with odd, not today: 0
+   PQ 10-bit code of the brightest channel (full range): max 3, p50 1; more than 20 px from a recorded lit pixel: 180 (codes [0, 1, 2, 3])
+lycorma: black today, not with odd: 75; black with odd, not today: 0
+   PQ 10-bit code of the brightest channel (full range): max 6, p50 2; more than 20 px from a recorded lit pixel: 75 (codes [0, 1, 2, 3, 4, 5, 6])
+harlequin: black today, not with odd: 86; black with odd, not today: 0
+   PQ 10-bit code of the brightest channel (full range): max 4, p50 2; more than 20 px from a recorded lit pixel: 85 (codes [0, 1, 2, 3, 4])

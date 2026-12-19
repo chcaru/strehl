@@ -1,0 +1,320 @@
+From 97ac3086340979193fd3e9b004224cc653c578c0 Mon Sep 17 00:00:00 2001
+From: Chris Caruso <chriscaruso@live.com>
+Date: Sat, 19 Dec 2026 09:22:44 -0800
+Subject: [PATCH] qf-review-hdrneg: research harness and export example (review
+ of Q20)
+
+Reviewer's code only, no product change:
+
+- src/qf-review-hdrneg-tests.rs (ignored test qrv_dump): for a whole
+  master and recipe, the value before the HDR display curve, the
+  product's Pass and Odd carried to the export's light (Rec.2020 nits
+  after hdr_gamut), two hue-keeping references (the same curve on the
+  luminance norm, and on the largest channel, as one gain) and a
+  candidate form (a negative channel scaled by the pixel's tone gain).
+  Writes negative pixels, one in 16 others, and whole windows.
+- examples/qrv-export.rs: export_image with a settings file, or the
+  uncoded HDR light of gain_map_renditions; public interfaces only, so
+  it builds at main for byte comparisons.
+- lib.rs: the test module registered under cfg(test).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ crates/strehl-edit/examples/qrv-export.rs     |  47 ++++
+ crates/strehl-edit/src/lib.rs                 |   3 +
+ .../strehl-edit/src/qf-review-hdrneg-tests.rs | 215 ++++++++++++++++++
+ 3 files changed, 265 insertions(+)
+ create mode 100644 crates/strehl-edit/examples/qrv-export.rs
+ create mode 100644 crates/strehl-edit/src/qf-review-hdrneg-tests.rs
+
+diff --git a/crates/strehl-edit/examples/qrv-export.rs b/crates/strehl-edit/examples/qrv-export.rs
+new file mode 100644
+index 000000000..c1a8a2993
+--- /dev/null
++++ b/crates/strehl-edit/examples/qrv-export.rs
+@@ -0,0 +1,47 @@
++//! Reviewer qf-review-hdrneg: one export through `export_image` with an
++//! `ExportSettings` JSON file, or (mode `renditions`) the uncoded HDR light
++//! of `gain_map_renditions` written as raw little-endian f32 (RGB, nits,
++//! output primaries). Public interfaces only, so it builds at main and at the
++//! lane's head.
++//!
++//!   qrv-export export <master> <recipe> <settings> <out>
++//!   qrv-export renditions <master> <recipe> <settings> <out.f32>
++use anyhow::{Context, Result, ensure};
++use std::{io::Write, path::PathBuf, sync::atomic::AtomicBool};
++use strehl_edit::{
++    DevelopmentRecipe, ExportSettings, export_image, gain_map_renditions, load_tiff,
++};
++
++fn main() -> Result<()> {
++    let a: Vec<String> = std::env::args().collect();
++    ensure!(
++        a.len() == 6,
++        "usage: qrv-export export|renditions master recipe settings out"
++    );
++    let out = PathBuf::from(&a[5]);
++    ensure!(!out.exists(), "output exists");
++    let recipe: DevelopmentRecipe =
++        serde_json::from_slice(&std::fs::read(&a[3])?).context("recipe")?;
++    recipe.validate()?;
++    let settings: ExportSettings =
++        serde_json::from_slice(&std::fs::read(&a[4])?).context("settings")?;
++    settings.validate()?;
++    let image = load_tiff(std::path::Path::new(&a[2]))?;
++    match a[1].as_str() {
++        "export" => {
++            let report = export_image(&out, &image, &recipe, &settings, &AtomicBool::new(false))?;
++            println!("{}", serde_json::to_string(&report)?);
++        }
++        "renditions" => {
++            let ([w, h], _sdr, hdr) = gain_map_renditions(&image, &recipe, &settings)?;
++            let mut f = std::io::BufWriter::new(std::fs::File::create(&out)?);
++            for v in &hdr {
++                f.write_all(&v.to_le_bytes())?;
++            }
++            f.flush()?;
++            println!("{w} {h}");
++        }
++        other => anyhow::bail!("unknown mode {other}"),
++    }
++    Ok(())
++}
+diff --git a/crates/strehl-edit/src/lib.rs b/crates/strehl-edit/src/lib.rs
+index ee58842dd..b5622264f 100644
+--- a/crates/strehl-edit/src/lib.rs
++++ b/crates/strehl-edit/src/lib.rs
+@@ -56,6 +56,9 @@ mod d1_census_tests;
+ #[cfg(test)]
+ #[path = "qf-hdrneg-tests.rs"]
+ mod qf_hdrneg_tests;
++#[cfg(test)]
++#[path = "qf-review-hdrneg-tests.rs"]
++mod qf_review_hdrneg_tests;
+ 
+ pub(crate) use recipe::bounded as recipe_bounded;
+ 
+diff --git a/crates/strehl-edit/src/qf-review-hdrneg-tests.rs b/crates/strehl-edit/src/qf-review-hdrneg-tests.rs
+new file mode 100644
+index 000000000..da160c8dd
+--- /dev/null
++++ b/crates/strehl-edit/src/qf-review-hdrneg-tests.rs
+@@ -0,0 +1,215 @@
++//! Reviewer qf-review-hdrneg (review of lane qf-hdrneg, log entry Q20):
++//! a dump of whole masters for a reference that does not beg the question.
++//! Research only: `#[ignore]`, inputs from the environment:
++//!
++//! - `QRV_MASTER`: a scene-linear master (read only).
++//! - `QRV_RECIPE`: the photograph's recipe (read only).
++//! - `QRV_OUT`: an output prefix in the reviewer's scratch.
++//!
++//! For every pixel of the samples the export develops (the neighbourhood
++//! stage and Relief applied as `staged_for_finish` does), the value before
++//! the HDR display curve (`pre`, linear BT.709, white 1) is formed, and four
++//! arms are carried to the export's light (Rec.2020 nits after `hdr_gamut`):
++//! the product's `Pass`, the product's `Odd`, and two hue-keeping references
++//! (the same curve applied to luminance Y, or to the largest channel M, as
++//! one gain on all three channels), and a candidate form (a negative channel
++//! scaled by the pixel's own tone gain T(Y)/Y). Written for every pixel with a
++//! negative channel in `pre`, and every 16th other pixel as a control; the
++//! windows in `QRV_WINDOWS` whole.
++//!
++//! `cargo test --locked --release -p strehl-edit --lib qrv_ -- --ignored --nocapture`
++use crate::{
++    DevelopmentRecipe, OutputColorSpace, image::NegativeCurve, load_tiff, recipe::PixelRecipe,
++};
++use rayon::prelude::*;
++use std::io::Write;
++
++/// The reviewer's own copy of the display curve (checked below against the
++/// product on every pixel at or over zero).
++fn curve(linear: f32, c: f32) -> f32 {
++    let x = if linear <= 0.003_130_8 {
++        linear * 12.92
++    } else {
++        1.055 * linear.powf(1.0 / 2.4) - 0.055
++    };
++    let styled = if x <= 1.0 {
++        x + (x * x * (3.0 - 2.0 * x) - x) * c
++    } else {
++        1.0 + (x - 1.0) * (1.0 - c).max(0.01)
++    };
++    if styled <= 0.04045 {
++        styled / 12.92
++    } else {
++        ((styled + 0.055) / 1.055).powf(2.4)
++    }
++}
++
++fn close(a: f32, b: f32) -> bool {
++    (a - b).abs() <= 2e-5 * (1.0 + b.abs())
++}
++
++#[test]
++#[ignore = "qf-review-hdrneg: reads a master, run by hand"]
++fn qrv_dump() {
++    let Ok(master) = std::env::var("QRV_MASTER") else {
++        eprintln!("QRV_MASTER not set; skipped");
++        return;
++    };
++    let recipe: DevelopmentRecipe = serde_json::from_slice(
++        &std::fs::read(std::env::var("QRV_RECIPE").expect("QRV_RECIPE")).expect("recipe"),
++    )
++    .expect("parse");
++    recipe.validate().expect("valid");
++    let out = std::env::var("QRV_OUT").expect("QRV_OUT");
++    let image = load_tiff(std::path::Path::new(&master)).expect("master");
++    let cancel = std::sync::atomic::AtomicBool::new(false);
++    let staged = image.staged_for_finish(&recipe, &cancel).expect("stage");
++    let source = staged.as_ref().unwrap_or(&image);
++    let prepared = recipe.prepare();
++    let b = source.baseline.expect("a placed master");
++    let c = b.contrast;
++    let white = recipe.hdr.reference_white_nits;
++    let peak = recipe.hdr.peak_nits;
++    let space = OutputColorSpace::Rec2020;
++    let light = |v: [f32; 3]| {
++        crate::avif::hdr_gamut(
++            space.convert_from_linear_srgb(v).map(|x| x * white),
++            peak,
++            space,
++        )
++    };
++    let (w, h) = (source.width as usize, source.height as usize);
++    eprintln!(
++        "master {master} {w}x{h} staged {} contrast {c} white {white} peak {peak}",
++        staged.is_some()
++    );
++    // Per row: (records, counts). Counts: [pixels, negative, own-curve
++    // mismatches, changed with none negative (developed), changed with none
++    // negative (light), Y <= 0 among negative].
++    // Windows written whole (x, y, w, h; `QRV_WINDOWS` = "x,y,w,h;..."):
++    // light of pass, odd, refY and the gain form, 12 f32 per pixel.
++    let windows: Vec<[usize; 4]> = std::env::var("QRV_WINDOWS")
++        .unwrap_or_default()
++        .split(';')
++        .filter(|s| !s.is_empty())
++        .map(|s| {
++            let v: Vec<usize> = s.split(',').map(|t| t.trim().parse().unwrap()).collect();
++            [v[0], v[1], v[2], v[3]]
++        })
++        .collect();
++    type Row = (Vec<u32>, Vec<f32>, [u64; 6], Vec<Vec<f32>>);
++    let rows: Vec<Row> = (0..h)
++        .into_par_iter()
++        .map(|y| {
++            let mut idx = Vec::new();
++            let mut rec = Vec::new();
++            let mut wins = vec![Vec::new(); windows.len()];
++            let mut n = [0u64; 6];
++            for x in 0..w {
++                let i = y * w + x;
++                let (raw, uv) = source.raw_uv(i);
++                let placed = b.place(raw);
++                let pre = prepared.pixel(placed, uv);
++                let pass = source.developed_sample(raw, uv, &prepared, NegativeCurve::Pass);
++                let odd = source.developed_sample(raw, uv, &prepared, NegativeCurve::Odd);
++                n[0] += 1;
++                let neg = pre.iter().any(|v| *v < 0.0);
++                n[1] += u64::from(neg);
++                let mine_pass = pre.map(|v| if v < 0.0 { v } else { curve(v, c) });
++                let mine_odd = pre.map(|v| if v < 0.0 { -curve(-v, c) } else { curve(v, c) });
++                if (0..3).any(|k| !close(mine_pass[k], pass[k]) || !close(mine_odd[k], odd[k])) {
++                    n[2] += 1;
++                }
++                let (lp, lo) = (light(pass), light(odd));
++                if !neg {
++                    if pass.map(f32::to_bits) != odd.map(f32::to_bits) {
++                        n[3] += 1;
++                    }
++                    if lp.map(f32::to_bits) != lo.map(f32::to_bits) {
++                        n[4] += 1;
++                    }
++                }
++                let win = windows
++                    .iter()
++                    .position(|&[x0, y0, ww, wh]| x >= x0 && x < x0 + ww && y >= y0 && y < y0 + wh);
++                if !(neg || i % 16 == 0 || win.is_some()) {
++                    continue;
++                }
++                let m = pre.into_iter().fold(f32::MIN, f32::max);
++                // The placement's own norm (luminance, floored for blues).
++                let yl = (0.2126 * pre[0] + 0.7152 * pre[1] + 0.0722 * pre[2]).max(0.0722 * m);
++                let ref_y = if yl > 0.0 {
++                    let k = curve(yl, c) / yl;
++                    pre.map(|v| v * k)
++                } else {
++                    n[5] += u64::from(neg);
++                    pass
++                };
++                let ref_m = if m > 0.0 {
++                    let k = curve(m, c) / m;
++                    pre.map(|v| v * k)
++                } else {
++                    pass
++                };
++                // The gain form (reviewer's candidate): a negative channel
++                // takes the pixel's own tone gain T(n)/n, as the hue-keeping
++                // reference does; channels at or over zero as today.
++                let gain = if yl > 0.0 {
++                    let k = curve(yl, c) / yl;
++                    std::array::from_fn(|q| if pre[q] < 0.0 { pre[q] * k } else { pass[q] })
++                } else {
++                    pass
++                };
++                let (ly, lg) = (light(ref_y), light(gain));
++                if let Some(k) = win {
++                    for v in [lp, lo, ly, lg] {
++                        wins[k].extend_from_slice(&v);
++                    }
++                }
++                if !(neg || i % 16 == 0) {
++                    continue;
++                }
++                idx.push(i as u32 | if neg { 0x8000_0000 } else { 0 });
++                for v in [placed, pre, lp, lo, ly, light(ref_m), lg] {
++                    rec.extend_from_slice(&v);
++                }
++            }
++            (idx, rec, n, wins)
++        })
++        .collect();
++    for (k, _) in windows.iter().enumerate() {
++        let mut f =
++            std::io::BufWriter::new(std::fs::File::create(format!("{out}-win{k}.f32")).unwrap());
++        for row in &rows {
++            for v in &row.3[k] {
++                f.write_all(&v.to_le_bytes()).unwrap();
++            }
++        }
++        f.flush().unwrap();
++    }
++    let mut totals = [0u64; 6];
++    let mut fi = std::io::BufWriter::new(std::fs::File::create(format!("{out}.idx")).unwrap());
++    let mut fr = std::io::BufWriter::new(std::fs::File::create(format!("{out}.rec")).unwrap());
++    for (idx, rec, n, _) in &rows {
++        for k in 0..6 {
++            totals[k] += n[k];
++        }
++        for v in idx {
++            fi.write_all(&v.to_le_bytes()).unwrap();
++        }
++        for v in rec {
++            fr.write_all(&v.to_le_bytes()).unwrap();
++        }
++    }
++    fi.flush().unwrap();
++    fr.flush().unwrap();
++    let meta = format!(
++        "{{\"width\":{w},\"height\":{h},\"contrast\":{c},\"white\":{white},\"peak\":{peak},\
++         \"pixels\":{},\"negative\":{},\"own_curve_mismatch\":{},\
++         \"changed_none_negative_developed\":{},\"changed_none_negative_light\":{},\
++         \"negative_with_y_le_0\":{}}}",
++        totals[0], totals[1], totals[2], totals[3], totals[4], totals[5]
++    );
++    std::fs::write(format!("{out}.json"), &meta).unwrap();
++    eprintln!("{meta}");
++}
+-- 
+2.55.0.windows.2
+

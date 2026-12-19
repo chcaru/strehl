@@ -1,0 +1,16 @@
+gscarab whole frame: u'v' against pre (developed, before the curve); saturation ratio arm/pre p50, |hue turn| p50 deg, du'v' p50 x1000; pixels where no arm reaches the peak
+  [0.5,20) nits negative n= 1899287: today 1.021 1.87 8.3 | odd 0.994 2.97 8.6 | gain 1.001 2.78 8.4 | refY 1.000 0.00 0.0
+  [0.5,20) nits in-gamut n=  598180: today 1.023 1.21 3.2 | odd 1.023 1.21 3.2 | gain 1.023 1.21 3.2 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.021 1.87 | odd 0.994 2.97 | gain 1.001 2.78 | pre 1.000 0.00
+  [20,100) nits negative n=  462865: today 0.988 1.55 6.6 | odd 0.944 1.94 8.1 | gain 0.995 1.55 6.6 | refY 0.991 0.00 0.9
+  [20,100) nits in-gamut n=   29619: today 1.150 0.96 8.0 | odd 1.150 0.96 8.0 | gain 1.150 0.96 8.0 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 0.988 1.55 | odd 0.944 1.94 | gain 0.995 1.55 | pre 1.000 0.00
+      negative pixels where an arm reaches the peak (excluded above): 1
+  [100,203) nits negative n=  200704: today 0.984 0.88 3.4 | odd 0.957 0.87 5.2 | gain 0.995 0.90 3.3 | refY 1.000 0.00 0.0
+  [100,203) nits in-gamut n=    7167: today 1.036 0.90 4.3 | odd 1.036 0.90 4.3 | gain 1.036 0.90 4.3 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 0.984 0.88 | odd 0.957 0.87 | gain 0.995 0.90 | pre 1.000 0.00
+      negative pixels where an arm reaches the peak (excluded above): 44
+  [203,1000000000.0) nits negative n=  214859: today 0.954 3.59 9.0 | odd 0.953 3.62 9.1 | gain 0.953 3.29 8.7 | refY 0.969 0.00 3.2
+  [203,1000000000.0) nits in-gamut n=    1664: today 0.960 4.32 9.1 | odd 0.960 4.32 9.1 | gain 0.960 4.32 9.1 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 0.954 3.59 | odd 0.953 3.62 | gain 0.953 3.29 | pre 1.000 0.00
+      negative pixels where an arm reaches the peak (excluded above): 191

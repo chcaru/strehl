@@ -1,0 +1,15 @@
+dfly-restack region 8960,1600 640x480: u'v' against pre (developed, before the curve); saturation ratio arm/pre p50, |hue turn| p50 deg, du'v' p50 x1000; pixels where no arm reaches the peak
+  [0.5,20) nits negative n=   19625: today 1.197 6.00 25.4 | odd 1.160 7.16 24.0 | gain 1.169 6.99 24.3 | refY 1.000 0.00 0.0
+  [0.5,20) nits in-gamut n=    5065: today 1.158 2.74 11.4 | odd 1.158 2.74 11.4 | gain 1.158 2.74 11.4 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.299 6.00 | odd 1.257 7.16 | gain 1.269 6.99 | pre 1.084 0.00
+  [20,100) nits negative n=    8642: today 1.002 4.01 11.9 | odd 0.974 4.66 12.1 | gain 1.005 4.23 11.7 | refY 1.000 0.00 0.0
+  [20,100) nits in-gamut n=     237: today 1.174 1.35 7.3 | odd 1.174 1.35 7.3 | gain 1.174 1.35 7.3 | refY 1.000 0.01 0.0
+      against the master (placed, no recipe), negative: today 1.089 4.01 | odd 1.056 4.66 | gain 1.094 4.23 | pre 1.081 0.00
+  [100,203) nits negative n=    8601: today 0.846 15.08 32.3 | odd 0.856 15.40 32.4 | gain 0.870 15.71 32.1 | refY 1.000 0.01 0.0
+  [100,203) nits in-gamut n=      81: today 0.944 6.32 9.0 | odd 0.944 6.32 9.0 | gain 0.944 6.32 9.0 | refY 1.000 0.01 0.0
+      against the master (placed, no recipe), negative: today 0.916 15.08 | odd 0.927 15.40 | gain 0.942 15.71 | pre 1.082 0.00
+      negative pixels where an arm reaches the peak (excluded above): 86
+  [203,1000000000.0) nits negative n=    8904: today 0.991 14.50 29.1 | odd 1.017 14.37 27.3 | gain 0.937 13.16 23.7 | refY 1.000 0.01 0.0
+  [203,1000000000.0) nits in-gamut n=      37: today 0.850 5.76 11.4 | odd 0.850 5.76 11.4 | gain 0.850 5.76 11.4 | refY 1.000 0.01 0.0
+      against the master (placed, no recipe), negative: today 1.078 14.50 | odd 1.107 14.37 | gain 1.017 13.16 | pre 1.085 0.00
+      negative pixels where an arm reaches the peak (excluded above): 7969

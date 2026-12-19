@@ -1,0 +1,11 @@
+hue angle (deg) of the BT.709 green primary 127.7, blue primary -94.1
+no arm at the peak: n=84539, pre hue p50 -140.2 deg
+   today: signed hue turn p50 -12.08 deg (p10 -18.3, p90 +1.0)
+   odd: signed hue turn p50 -11.49 deg (p10 -17.8, p90 +0.9)
+   gain: signed hue turn p50 -10.49 deg (p10 -17.0, p90 +0.8)
+   refY: signed hue turn p50 +0.01 deg (p10 +0.0, p90 +0.0)
+an arm at the peak: n=51266, pre hue p50 -137.8 deg
+   today: signed hue turn p50 -13.81 deg (p10 -19.9, p90 +19.9)
+   odd: signed hue turn p50 -9.41 deg (p10 -14.4, p90 +27.3)
+   gain: signed hue turn p50 -8.22 deg (p10 -13.4, p90 +28.1)
+   refY: signed hue turn p50 +0.01 deg (p10 +0.0, p90 +29.8)

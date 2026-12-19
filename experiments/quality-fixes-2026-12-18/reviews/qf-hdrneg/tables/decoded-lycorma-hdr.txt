@@ -1,0 +1,7 @@
+lycorma inside the mask: 4.45 % of the frame; moved by >=16 codes 14.86 %; max 189; p99 24
+lycorma outside the mask (codec only): 95.55 % of the frame; moved by >=16 codes 0.00 %; max 8; p99 2
+  black today 0.00 %; black today not odd 68 (in mask 60); black odd not today 15 (in mask 4)
+  corner top left 64x64: mean code today 46.364 odd 46.465; max today 118 odd 118
+  corner top right 64x64: mean code today 53.989 odd 54.079; max today 118 odd 118
+  corner bottom left 64x64: mean code today 42.863 odd 43.043; max today 108 odd 108
+  corner bottom right 64x64: mean code today 51.260 odd 51.332; max today 113 odd 113

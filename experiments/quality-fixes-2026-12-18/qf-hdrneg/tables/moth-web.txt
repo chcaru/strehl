@@ -1,0 +1,29 @@
+moth-web: 2546x1697, dtype uint16, max code pass 771 odd 771, scale 1023.0
+  moved by >= 1 codes: 2090502 px (48.385 %)
+  moved by >= 4 codes: 386973 px (8.957 %)
+  moved by >= 16 codes: 134545 px (3.114 %)
+  largest change: 525 codes
+  R: mean signed change over moved px +0.14 codes; up 619429, down 534039
+  G: mean signed change over moved px +0.04 codes; up 516971, down 499357
+  B: mean signed change over moved px +4.28 codes; up 1057331, down 724642
+  dE ITP over moved px: p50 1.30 p95 5.59 p99 11.08 max 60.46; over 1: 1448867 px (33.534 % of frame), over 3: 213761
+  chroma odd/pass over moved px: p5 0.877 p50 0.995 p95 1.128; share less chromatic 0.578
+  hue turn (deg) over moved px: p5 -7.30 p50 -0.05 p95 +7.20; |turn| p99 28.96
+  luminance odd/pass over moved px: p1 0.9707 p5 0.9836 p50 1.0004 p95 1.0194 p99 1.0459
+  light of moved px (pass, nits): p5 0.031 p50 3.311 p95 94.288
+  moved px on edges (top decile of gradient): 14.6 %
+  Laplacian rms over moved px (codes): pass 151.81 odd 150.74
+  tiles by mean dE ITP over the tile (x, y of the tile origin: mean dE, moved share, mean dE of moved):
+    (768, 256): 3.004, 0.789, 3.81
+    (1024, 256): 2.876, 0.730, 3.94
+    (1280, 256): 2.638, 0.677, 3.90
+    (0, 256): 2.602, 0.702, 3.71
+    (256, 256): 1.977, 0.662, 2.99
+    (1280, 0): 1.782, 0.607, 2.94
+    (512, 256): 1.503, 0.594, 2.53
+    (1536, 0): 1.436, 0.544, 2.64
+  ground: all-zero px pass 191 odd 163; zero in pass and not in odd 83; zero in odd and not in pass 55
+  corner top-left: 26.28202 -> 26.28794 nits
+  corner top-right: 22.84607 -> 22.85100 nits
+  corner bottom-left: 0.07084 -> 0.07084 nits
+  corner bottom-right: 0.19921 -> 0.19925 nits

@@ -1,0 +1,8 @@
+harlequin whole frame: u'v' against pre (developed, before the curve); saturation ratio arm/pre p50, |hue turn| p50 deg, du'v' p50 x1000; pixels where no arm reaches the peak
+  [0.5,20) nits negative n=  187466: today 1.106 6.80 22.6 | odd 1.113 8.36 26.0 | gain 1.112 7.99 24.7 | refY 1.000 0.00 0.0
+  [0.5,20) nits in-gamut n=  745794: today 1.155 1.23 5.2 | odd 1.155 1.23 5.2 | gain 1.155 1.23 5.2 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.463 6.80 | odd 1.469 8.36 | gain 1.469 7.99 | pre 1.320 0.00
+  [20,100) nits negative n=   70166: today 1.137 7.46 23.3 | odd 1.123 8.05 23.6 | gain 1.136 7.58 23.5 | refY 1.000 0.00 0.0
+  [20,100) nits in-gamut n=  550998: today 1.200 0.62 8.3 | odd 1.200 0.62 8.3 | gain 1.200 0.62 8.3 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.509 7.46 | odd 1.489 8.05 | gain 1.507 7.58 | pre 1.326 0.00
+  [100,203) nits in-gamut n=   37638: today 1.080 1.42 5.1 | odd 1.080 1.42 5.1 | gain 1.080 1.42 5.1 | refY 1.000 0.00 0.0

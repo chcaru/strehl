@@ -1,0 +1,26 @@
+weevil: black today, not with odd: 15; black with odd, not today: 0
+   odd light of these: max 0.000625 nits, p50 3.16e-05; max channel 0.000896 nits;
+   pre of the first five: [[-1e-05, 0.0, -0.0], [-0.00043, 4e-05, -0.00043], [-0.0, 0.0, -0.0], [-6e-05, 1e-05, -4e-05], [-0.0004, 7e-05, -0.00059]]
+   odd light of the first five: [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0001, 0.0001, 0.0]]
+   distance to the nearest lit (recorded) pixel: p50 8.1 px, max 40.5 px; bbox x 1622..7639 y 648..5827
+gscarab: black today, not with odd: 34; black with odd, not today: 0
+   odd light of these: max 0.00173 nits, p50 0.000211; max channel 0.00254 nits;
+   pre of the first five: [[-0.00049, 9e-05, -0.00173], [0.00046, -0.00027, -0.00235], [-0.00488, 0.00053, -0.00542], [-0.00126, 0.00032, -0.00432], [-0.0072, 0.00108, -0.00438]]
+   odd light of the first five: [[0.0001, 0.0002, 0.0], [0.0005, 0.0004, 0.0], [0.0001, 0.0003, 0.0], [0.0006, 0.0008, 0.0], [0.0, 0.0025, 0.0001]]
+   distance to the nearest lit (recorded) pixel: p50 2.8 px, max 817.5 px; bbox x 653..9380 y 1427..5944
+moth: black today, not with odd: 183; black with odd, not today: 0
+   odd light of these: max 0.000187 nits, p50 2.89e-05; max channel 0.000268 nits;
+   pre of the first five: [[-0.00018, 2e-05, -0.00031], [-0.00034, 5e-05, -0.0002], [-0.00045, 6e-05, -0.00025], [-0.00024, 3e-05, -0.00013], [0.00012, -0.00013, -6e-05]]
+   odd light of the first five: [[0.0, 0.0, 0.0], [0.0, 0.0001, 0.0], [0.0, 0.0001, 0.0], [0.0, 0.0001, 0.0], [0.0002, 0.0, 0.0001]]
+   distance to the nearest lit (recorded) pixel: p50 62.0 px, max 808.8 px; bbox x 37..9501 y 10..6335
+lycorma: black today, not with odd: 75; black with odd, not today: 0
+   odd light of these: max 0.000277 nits, p50 6.77e-05; max channel 0.000913 nits;
+   pre of the first five: [[0.00016, -0.00014, -8e-05], [8e-05, -0.00011, 0.0], [-0.00043, 7e-05, -0.00029], [-0.00038, 5e-05, -0.00017], [-0.00041, 6e-05, -0.0001]]
+   odd light of the first five: [[0.0004, 0.0, 0.0001], [0.0001, 0.0, 0.0001], [0.0, 0.0002, 0.0], [0.0, 0.0001, 0.0], [0.0, 0.0001, 0.0001]]
+   distance to the nearest lit (recorded) pixel: p50 115.7 px, max 1865.9 px; bbox x 488..9182 y 5..6335
+harlequin: black today, not with odd: 86; black with odd, not today: 0
+   odd light of these: max 0.000322 nits, p50 8.97e-05; max channel 0.00044 nits;
+   pre of the first five: [[-0.00048, 8e-05, -0.00012], [0.00024, -0.00039, 7e-05], [-0.00062, 0.0001, -0.0003], [-0.00057, 5e-05, -0.00024], [-0.00042, 8e-05, -0.00048]]
+   odd light of the first five: [[0.0, 0.0002, 0.0001], [0.0002, 0.0, 0.0002], [0.0, 0.0003, 0.0001], [0.0, 0.0, 0.0], [0.0001, 0.0002, 0.0]]
+   distance to the nearest lit (recorded) pixel: p50 78.6 px, max 2643.8 px; bbox x 0..9208 y 780..6175
+dfly-restack: black today, not with odd: 0; black with odd, not today: 0

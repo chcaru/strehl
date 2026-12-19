@@ -1,0 +1,982 @@
+diff --git a/crates/strehl-edit/examples/qf-hdrneg-export.rs b/crates/strehl-edit/examples/qf-hdrneg-export.rs
+new file mode 100644
+index 000000000..f003eb2bb
+--- /dev/null
++++ b/crates/strehl-edit/examples/qf-hdrneg-export.rs
+@@ -0,0 +1,41 @@
++//! Lane qf-hdrneg (quality fixes of 2026-12-18, log entry Q20): one export of
++//! one master through `export_image`, the path the desktop's Export uses,
++//! with export settings read from a JSON file (an `ExportSettings` object, as
++//! the owner's `export-presets.json` holds under `output.settings`). Built at
++//! the base and at the lane's head, it gives byte comparisons of the HDR and
++//! Web presets between builds, which the command line cannot (it has no
++//! resize or output sharpening). Uses only interfaces the base has.
++//!
++//!   cargo run --release --locked -p strehl-edit --example qf-hdrneg-export -- \
++//!       <master.tiff> <recipe.json> <settings.json> <out file>
++//!
++//! The artist, copyright and description tags the desktop adds are not
++//! written. Prints the export's report as JSON.
++use anyhow::{Context, Result, ensure};
++use std::{path::PathBuf, sync::atomic::AtomicBool};
++use strehl_edit::{DevelopmentRecipe, ExportSettings, export_image, load_tiff};
++
++fn main() -> Result<()> {
++    let args: Vec<String> = std::env::args().collect();
++    ensure!(
++        args.len() == 5,
++        "usage: qf-hdrneg-export <master.tiff> <recipe.json> <settings.json> <out file>"
++    );
++    let (master, recipe, settings, out) = (
++        PathBuf::from(&args[1]),
++        PathBuf::from(&args[2]),
++        PathBuf::from(&args[3]),
++        PathBuf::from(&args[4]),
++    );
++    ensure!(!out.exists(), "output already exists");
++    let recipe: DevelopmentRecipe =
++        serde_json::from_slice(&std::fs::read(&recipe)?).context("reading the recipe")?;
++    recipe.validate()?;
++    let settings: ExportSettings =
++        serde_json::from_slice(&std::fs::read(&settings)?).context("reading the settings")?;
++    settings.validate()?;
++    let image = load_tiff(&master)?;
++    let report = export_image(&out, &image, &recipe, &settings, &AtomicBool::new(false))?;
++    println!("{}", serde_json::to_string_pretty(&report)?);
++    Ok(())
++}
+diff --git a/crates/strehl-edit/src/avif-gainmap-tests.rs b/crates/strehl-edit/src/avif-gainmap-tests.rs
+index 57922a6e0..3079d682b 100644
+--- a/crates/strehl-edit/src/avif-gainmap-tests.rs
++++ b/crates/strehl-edit/src/avif-gainmap-tests.rs
+@@ -434,7 +434,12 @@ fn the_ground_of_an_export_stays_black_on_the_hdr_side() {
+         ));
+         hdr.extend(
+             space
+-                .convert_from_linear_srgb(image.developed_sample(raw, uv, &prepared))
++                .convert_from_linear_srgb(image.developed_sample(
++                    raw,
++                    uv,
++                    &prepared,
++                    crate::image::NegativeCurve::Pass,
++                ))
+                 .map(|v| (v * recipe.hdr.reference_white_nits).clamp(0.0, recipe.hdr.peak_nits)),
+         );
+     }
+diff --git a/crates/strehl-edit/src/avif.rs b/crates/strehl-edit/src/avif.rs
+index bc8ea5735..a30ffbbed 100644
+--- a/crates/strehl-edit/src/avif.rs
++++ b/crates/strehl-edit/src/avif.rs
+@@ -180,7 +180,11 @@ pub(crate) fn color_pass(
+         None
+     };
+     let domain = if settings.hdr {
+-        Domain::Hdr(settings.color_space, recipe.hdr.reference_white_nits)
++        Domain::Hdr(
++            settings.color_space,
++            recipe.hdr.reference_white_nits,
++            crate::image::NegativeCurve::from_switch(),
++        )
+     } else {
+         Domain::Sdr(settings.color_space, job.knee)
+     };
+diff --git a/crates/strehl-edit/src/d1-census-tests.rs b/crates/strehl-edit/src/d1-census-tests.rs
+index 47e901935..e7f5cc255 100644
+--- a/crates/strehl-edit/src/d1-census-tests.rs
++++ b/crates/strehl-edit/src/d1-census-tests.rs
+@@ -55,7 +55,11 @@ fn d1_census() {
+     }
+     let prepared = recipe.prepare();
+     let space = OutputColorSpace::Rec2020;
+-    let domain = crate::export_pipeline::Domain::Hdr(space, recipe.hdr.reference_white_nits);
++    let domain = crate::export_pipeline::Domain::Hdr(
++        space,
++        recipe.hdr.reference_white_nits,
++        crate::image::NegativeCurve::from_switch(),
++    );
+     let blend = crate::finish_switches::hdr_gamut_blend();
+     let peak = recipe.hdr.peak_nits;
+     let mut light = vec![0.0f32; w * h * 3];
+diff --git a/crates/strehl-edit/src/display-region.rs b/crates/strehl-edit/src/display-region.rs
+index d99857494..6787bd10f 100644
+--- a/crates/strehl-edit/src/display-region.rs
++++ b/crates/strehl-edit/src/display-region.rs
+@@ -82,6 +82,7 @@ impl LinearImage {
+         let prepared = recipe.prepare();
+         let knee = self.srgb_knee();
+         let dither = crate::finish_switches::dither_on();
++        let negative = crate::image::NegativeCurve::from_switch();
+         let source_row = |y: u32| {
+             (
+                 region.min[1] + (u64::from(y) * u64::from(extent[1]) / u64::from(size[1])) as u32,
+@@ -228,7 +229,7 @@ impl LinearImage {
+                                 }
+                             })
+                         } else {
+-                            self.developed_sample(raw, uv, &prepared)
++                            self.developed_sample(raw, uv, &prepared, negative)
+                         };
+                         ensure!(
+                             extended.iter().all(|v| v.is_finite()),
+diff --git a/crates/strehl-edit/src/export-pipeline.rs b/crates/strehl-edit/src/export-pipeline.rs
+index 72f2f8cab..c84f7a612 100644
+--- a/crates/strehl-edit/src/export-pipeline.rs
++++ b/crates/strehl-edit/src/export-pipeline.rs
+@@ -12,7 +12,7 @@ use crate::{
+     color::decode_srgb,
+     export::check_cancel,
+     gamut::GamutKnee,
+-    image::srgb_encode,
++    image::{NegativeCurve, srgb_encode},
+     resample::{Resize, catmull_rom, resize_rgb},
+     scale_bar::{Burn, ScaleBarReport, burn_scale_bar, scale_bar_font},
+     sharpen::{Coding, sharpen},
+@@ -161,14 +161,16 @@ pub(crate) enum Domain {
+     /// sRGB-coded display values in the output primaries, 0..1, brought
+     /// into the gamut by the photograph's knee for that space (plan GT3).
+     Sdr(OutputColorSpace, GamutKnee),
+-    /// Absolute light in the output primaries, nits, unclamped.
+-    Hdr(OutputColorSpace, f32),
++    /// Absolute light in the output primaries, nits, unclamped; the
++    /// reference white in nits, and what the display curve does with a
++    /// channel under zero (read once per export).
++    Hdr(OutputColorSpace, f32, NegativeCurve),
+ }
+ 
+ impl Domain {
+     pub fn space(self) -> OutputColorSpace {
+         match self {
+-            Self::Sdr(s, _) | Self::Hdr(s, _) => s,
++            Self::Sdr(s, _) | Self::Hdr(s, _, _) => s,
+         }
+     }
+ }
+@@ -204,8 +206,8 @@ pub(crate) fn develop_value(
+ ) -> [f32; 3] {
+     match domain {
+         Domain::Sdr(space, knee) => sdr_value(image, recipe, space, &knee, raw, uv),
+-        Domain::Hdr(space, white) => space
+-            .convert_from_linear_srgb(image.developed_sample(raw, uv, recipe))
++        Domain::Hdr(space, white, negative) => space
++            .convert_from_linear_srgb(image.developed_sample(raw, uv, recipe, negative))
+             .map(|v| v * white),
+     }
+ }
+@@ -375,7 +377,7 @@ pub(crate) fn run_stages(
+         buffer.make_linear();
+         let level = match domain {
+             Domain::Sdr(..) => 1.0,
+-            Domain::Hdr(_, white) => white,
++            Domain::Hdr(_, white, _) => white,
+         };
+         let colour = match bar.style {
+             ScaleBarStyle::Light => [level; 3],
+diff --git a/crates/strehl-edit/src/finish-switches.rs b/crates/strehl-edit/src/finish-switches.rs
+index 29ab11790..8617c35a4 100644
+--- a/crates/strehl-edit/src/finish-switches.rs
++++ b/crates/strehl-edit/src/finish-switches.rs
+@@ -29,6 +29,14 @@
+ //!   before. Only `iloc` changes (one extent fewer, 8 bytes); the AV1
+ //!   payload and the Exif item's bytes are the same ([`crate::avif`]). The
+ //!   gain-map file always wrote one piece and does not read it.
++//! - [`HDR_CURVE_NEGATIVE`] `odd` (lane qf-hdrneg, log entry Q20; off by
++//!   default): the HDR rendition's display curve acts on a negative
++//!   channel's magnitude and keeps its sign, as the curve does above zero,
++//!   instead of passing the channel through untouched. Unset, empty, `pass`
++//!   or `off` is today's rendition, byte for byte. Only the HDR rendition
++//!   reads it (the HDR export, the gain map's HDR side, Develop's HDR view);
++//!   the SDR renditions and the analysis behind the adaptive suggestions do
++//!   not ([`crate::image::NegativeCurve`]).
+ //!
+ //! Each is read once per process.
+ use std::sync::OnceLock;
+@@ -39,6 +47,7 @@ pub const HDR_GAMUT: &str = "STREHL_HDR_GAMUT";
+ pub const LANCZOS_CLAMP: &str = "STREHL_LANCZOS_CLAMP";
+ pub const GAIN_MAP: &str = "STREHL_GAIN_MAP";
+ pub const AVIF_EXIF: &str = "STREHL_AVIF_EXIF";
++pub const HDR_CURVE_NEGATIVE: &str = "STREHL_HDR_CURVE_NEGATIVE";
+ 
+ /// `name` is on when it holds `on` (or the word `on`) and off when it holds
+ /// `off`; unset or empty is `default`. Any other value is reported once and
+@@ -75,3 +84,21 @@ switch!(hdr_gamut_blend, HDR_GAMUT, "blend", true);
+ switch!(lanczos_clamp, LANCZOS_CLAMP, "on", true);
+ switch!(gain_map_offered, GAIN_MAP, "on", true);
+ switch!(avif_exif_one_extent, AVIF_EXIF, "one-extent", true);
++
++/// [`HDR_CURVE_NEGATIVE`]: `odd` (or `on`) is true; unset, empty, `pass` or
++/// `off` is false; any other value is reported once and read as `pass`. Its
++/// off word is `pass`, which `read` would report, hence its own reader.
++pub fn hdr_curve_negative_odd() -> bool {
++    static ON: OnceLock<bool> = OnceLock::new();
++    *ON.get_or_init(|| match std::env::var(HDR_CURVE_NEGATIVE) {
++        Err(_) => false,
++        Ok(v) => match v.trim() {
++            "" | "pass" | "off" => false,
++            "odd" | "on" => true,
++            other => {
++                eprintln!("{HDR_CURVE_NEGATIVE}={other}: expected `odd` or `pass`; using `pass`");
++                false
++            }
++        },
++    })
++}
+diff --git a/crates/strehl-edit/src/image.rs b/crates/strehl-edit/src/image.rs
+index 2ee4c9f8f..45e31b395 100644
+--- a/crates/strehl-edit/src/image.rs
++++ b/crates/strehl-edit/src/image.rs
+@@ -408,10 +408,13 @@ impl LinearImage {
+         ([p[0], p[1], p[2]], uv)
+     }
+ 
++    /// The analysis value behind `developed_pixel`: the adaptive suggestions
++    /// and the desktop's effect previews read it, so it keeps today's curve
++    /// whatever [`NegativeCurve`] the HDR rendition uses.
+     #[inline]
+     pub(crate) fn developed_at<R: PixelRecipe + ?Sized>(&self, i: usize, recipe: &R) -> [f32; 3] {
+         let (raw, uv) = self.raw_uv(i);
+-        self.developed_sample(raw, uv, recipe)
++        self.developed_sample(raw, uv, recipe, NegativeCurve::Pass)
+     }
+ 
+     #[inline]
+@@ -430,11 +433,16 @@ impl LinearImage {
+         GamutKnee::for_picture(self, crate::OutputColorSpace::Srgb)
+     }
+ 
++    /// The HDR rendition of one sample: linear BT.709, reference white 1.
++    /// `negative` says what the display curve does with a channel under zero
++    /// (a colour outside the sRGB gamut); callers read it once, outside their
++    /// loops ([`NegativeCurve::from_switch`]).
+     pub(crate) fn developed_sample<R: PixelRecipe + ?Sized>(
+         &self,
+         raw: [f32; 3],
+         uv: [f32; 2],
+         recipe: &R,
++        negative: NegativeCurve,
+     ) -> [f32; 3] {
+         let base = self.baseline.map_or(raw, |b| b.place(raw));
+         let developed = recipe.pixel(base, uv);
+@@ -444,19 +452,12 @@ impl LinearImage {
+         self.baseline.map_or(developed, |b| {
+             developed.map(|linear| {
+                 if linear < 0.0 {
+-                    return linear;
++                    return match negative {
++                        NegativeCurve::Pass => linear,
++                        NegativeCurve::Odd => -hdr_display_curve(-linear, b.contrast),
++                    };
+                 }
+-                let x = if linear <= 0.0031308 {
+-                    linear * 12.92
+-                } else {
+-                    1.055 * linear.powf(1.0 / 2.4) - 0.055
+-                };
+-                let styled = if x <= 1.0 {
+-                    x + (x * x * (3.0 - 2.0 * x) - x) * b.contrast
+-                } else {
+-                    1.0 + (x - 1.0) * (1.0 - b.contrast).max(0.01)
+-                };
+-                srgb_decode(styled)
++                hdr_display_curve(linear, b.contrast)
+             })
+         })
+     }
+@@ -549,6 +550,51 @@ pub(crate) fn srgb_decode(v: f32) -> f32 {
+     }
+ }
+ 
++/// What the HDR rendition's display curve does with a channel under zero:
++/// a colour outside the sRGB gamut, which the SDR renditions bring into
++/// their gamut before the curve and the HDR rendition keeps (log entry Q20,
++/// lane qf-hdrneg; `STREHL_HDR_CURVE_NEGATIVE`).
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub(crate) enum NegativeCurve {
++    /// Returned as it is: slope 1 under zero against the curve's
++    /// `1 - contrast` just above it. Today's rendition, byte for byte.
++    #[default]
++    Pass,
++    /// Curved by its magnitude, sign kept: the odd extension of the curve,
++    /// with one slope through zero. A channel at or over zero is curved as
++    /// with `Pass`, bit for bit.
++    Odd,
++}
++
++impl NegativeCurve {
++    /// The process's choice ([`crate::finish_switches::hdr_curve_negative_odd`],
++    /// read once per process). Read it once per job, outside per-pixel loops.
++    pub(crate) fn from_switch() -> Self {
++        if crate::finish_switches::hdr_curve_negative_odd() {
++            Self::Odd
++        } else {
++            Self::Pass
++        }
++    }
++}
++
++/// The HDR rendition's display curve for a channel at or over zero: the SDR
++/// view's S-curve on sRGB-coded values, continued above white by its tangent.
++#[inline]
++fn hdr_display_curve(linear: f32, contrast: f32) -> f32 {
++    let x = if linear <= 0.0031308 {
++        linear * 12.92
++    } else {
++        1.055 * linear.powf(1.0 / 2.4) - 0.055
++    };
++    let styled = if x <= 1.0 {
++        x + (x * x * (3.0 - 2.0 * x) - x) * contrast
++    } else {
++        1.0 + (x - 1.0) * (1.0 - contrast).max(0.01)
++    };
++    srgb_decode(styled)
++}
++
+ pub fn load_tiff(path: &Path) -> Result<LinearImage> {
+     let mut decoder = Decoder::new(BufReader::new(
+         File::open(path).with_context(|| format!("opening {}", path.display()))?,
+@@ -760,6 +806,115 @@ mod tests {
+         assert!(hdr[7] > 1.0, "HDR was clipped to SDR white");
+     }
+ 
++    /// Log entry Q20 (lane qf-hdrneg): `Pass` returns a channel under zero as
++    /// it is (today); `Odd` curves its magnitude and keeps the sign. Every
++    /// channel at or over zero, -0.0 and NaN included, is the same bits in
++    /// both; the analysis value (`developed_pixel`) keeps `Pass`.
++    #[test]
++    fn a_negative_channel_is_curved_by_its_magnitude_only_with_odd() {
++        let samples = [
++            [-0.02f32, 0.15, 0.03],
++            [-0.3, 0.6, -0.001],
++            [-1.5, 3.0, -0.0004],
++            [0.0, -0.0, 0.18],
++            [0.5, 0.25, 0.125],
++            [f32::NAN, 0.2, -0.05],
++        ];
++        let image = LinearImage {
++            width: samples.len() as u32,
++            height: 1,
++            pixels: samples.iter().flatten().copied().collect(),
++            origin: ImageOrigin::SceneLinear,
++            baseline: Some(DisplayBaseline {
++                black: 0.0,
++                white: 1.0,
++                contrast: 0.55,
++                exposure_gain: 1.0,
++                shoulder: None,
++            }),
++            baked_recipe: None,
++        };
++        let recipe = DevelopmentRecipe::default();
++        let prepared = recipe.prepare();
++        for (i, raw) in samples.iter().enumerate() {
++            let (raw_i, uv) = image.raw_uv(i);
++            assert_eq!(raw_i.map(f32::to_bits), raw.map(f32::to_bits));
++            let pass = image.developed_sample(raw_i, uv, &prepared, NegativeCurve::Pass);
++            let odd = image.developed_sample(raw_i, uv, &prepared, NegativeCurve::Odd);
++            let analysis = image.developed_pixel(i, &recipe);
++            assert_eq!(analysis.map(f32::to_bits), pass.map(f32::to_bits));
++            // The value before the curve: the placement and the recipe.
++            let before = prepared.pixel(image.baseline.unwrap().place(raw_i), uv);
++            for c in 0..3 {
++                let v = before[c];
++                if v < 0.0 {
++                    assert_eq!(pass[c].to_bits(), v.to_bits(), "{i}/{c}: Pass moved it");
++                    let want = -hdr_display_curve(-v, 0.55);
++                    assert_eq!(odd[c].to_bits(), want.to_bits(), "{i}/{c}");
++                    // The sign is kept; as above zero, the curve shrinks a
++                    // magnitude under mid-grey (code 0.5, linear 0.214) or
++                    // over white, and grows one between.
++                    assert!(odd[c] < 0.0, "{i}/{c}: {} from {v}", odd[c]);
++                    let shrinks = -v < 0.2 || -v > 1.0;
++                    assert_eq!(odd[c] > v, shrinks, "{i}/{c}: {} from {v}", odd[c]);
++                } else {
++                    assert_eq!(odd[c].to_bits(), pass[c].to_bits(), "{i}/{c}");
++                }
++            }
++        }
++        // The hunt's failing input (qh-code): green [-0.02, 0.15, 0.03].
++        let (raw, uv) = image.raw_uv(0);
++        let odd = image.developed_sample(raw, uv, &prepared, NegativeCurve::Odd);
++        assert!((odd[0] + 0.0104).abs() < 5e-5, "{odd:?}");
++        // Without a baseline (an SDR import) there is no curve: both equal.
++        let plain = LinearImage {
++            baseline: None,
++            ..image.clone()
++        };
++        let (raw, uv) = plain.raw_uv(1);
++        assert_eq!(
++            plain
++                .developed_sample(raw, uv, &prepared, NegativeCurve::Odd)
++                .map(f32::to_bits),
++            plain
++                .developed_sample(raw, uv, &prepared, NegativeCurve::Pass)
++                .map(f32::to_bits)
++        );
++    }
++
++    /// The odd form is odd and has one slope through zero, equal to the
++    /// curve's own slope just above zero (`1 - contrast`; `Pass` has slope 1
++    /// below zero, a kink). Monotone over the whole range, the tangent part
++    /// past one included.
++    #[test]
++    fn the_odd_curve_is_smooth_through_zero_and_monotone() {
++        for contrast in [0.0f32, 0.3, 0.55, 0.9] {
++            let odd = |v: f32| {
++                if v < 0.0 {
++                    -hdr_display_curve(-v, contrast)
++                } else {
++                    hdr_display_curve(v, contrast)
++                }
++            };
++            let h = 1e-5f32;
++            let above = odd(h) / h;
++            let below = odd(-h) / -h;
++            assert!(
++                (above - (1.0 - contrast)).abs() < 1e-3,
++                "{contrast}: {above}"
++            );
++            assert!((above - below).abs() < 1e-6, "{contrast}: {above} {below}");
++            let mut last = f32::NEG_INFINITY;
++            for k in -4000..=4000 {
++                let v = k as f32 * 0.001;
++                let y = odd(v);
++                assert_eq!(y, -odd(-v), "{contrast}: not odd at {v}");
++                assert!(y >= last, "{contrast}: not monotone at {v}");
++                last = y;
++            }
++        }
++    }
++
+     /// A baseline with a shoulder (white on the subject, plan S4/X6): the SDR
+     /// view rolls a glint off below white exactly as `highlight_shoulder`
+     /// does after the placement, tones below the knee are untouched, the HDR
+diff --git a/crates/strehl-edit/src/learned-development.rs b/crates/strehl-edit/src/learned-development.rs
+index 48c07e548..5a9000150 100644
+--- a/crates/strehl-edit/src/learned-development.rs
++++ b/crates/strehl-edit/src/learned-development.rs
+@@ -227,7 +227,12 @@ impl PreparedSdrDevelopment {
+             "Active scene treatment is SDR-only; learned HDR development is unsupported"
+         );
+         let (raw, uv) = self.source_pixel(i)?;
+-        let developed = self.image.developed_sample(raw, uv, &*self.recipe);
++        let developed = self.image.developed_sample(
++            raw,
++            uv,
++            &*self.recipe,
++            crate::image::NegativeCurve::from_switch(),
++        );
+         ensure!(
+             developed.iter().all(|v| v.is_finite()),
+             "Nonfinite developed sample"
+@@ -355,11 +360,13 @@ impl PreparedSdrDevelopment {
+             !self.is_active(),
+             "Active scene treatment is SDR-only; learned HDR development is unsupported"
+         );
++        let negative = crate::image::NegativeCurve::from_switch();
+         self.render_region(region, output, cancelled, |raw, uv| {
+             let developed = if self.image.origin == ImageOrigin::DisplayReferred {
+                 self.display_sample(raw, uv)?.map(crate::color::decode_srgb)
+             } else {
+-                self.image.developed_sample(raw, uv, &*self.recipe)
++                self.image
++                    .developed_sample(raw, uv, &*self.recipe, negative)
+             };
+             ensure!(
+                 developed.iter().all(|v| v.is_finite()),
+diff --git a/crates/strehl-edit/src/lib.rs b/crates/strehl-edit/src/lib.rs
+index 317b0e89e..ee58842dd 100644
+--- a/crates/strehl-edit/src/lib.rs
++++ b/crates/strehl-edit/src/lib.rs
+@@ -53,6 +53,9 @@ mod xmp;
+ #[cfg(test)]
+ #[path = "d1-census-tests.rs"]
+ mod d1_census_tests;
++#[cfg(test)]
++#[path = "qf-hdrneg-tests.rs"]
++mod qf_hdrneg_tests;
+ 
+ pub(crate) use recipe::bounded as recipe_bounded;
+ 
+diff --git a/crates/strehl-edit/src/qf-hdrneg-tests.rs b/crates/strehl-edit/src/qf-hdrneg-tests.rs
+new file mode 100644
+index 000000000..f0435a37c
+--- /dev/null
++++ b/crates/strehl-edit/src/qf-hdrneg-tests.rs
+@@ -0,0 +1,333 @@
++//! Lane qf-hdrneg (quality fixes of 2026-12-18, log entry Q20): harnesses on
++//! the owner's whole masters with the owner's saved recipes
++//! (`experiments/quality-fixes-2026-12-18/qf-hdrneg.md`). Research only:
++//! every test is `#[ignore]` and reads its inputs from the environment:
++//!
++//! - `QFH_MASTER`: a scene-linear master (read only).
++//! - `QFH_RECIPE`: the photograph's `result.strehl-edits.json` (read only).
++//!
++//! `cargo test --locked -p strehl-edit --release --lib qfh_ -- --ignored --nocapture --test-threads=1`
++use crate::{
++    DevelopmentRecipe, OutputColorSpace, image::NegativeCurve, load_tiff, recipe::PixelRecipe,
++};
++
++fn inputs() -> Option<(crate::LinearImage, DevelopmentRecipe)> {
++    let master = std::env::var("QFH_MASTER").ok()?;
++    let image = load_tiff(std::path::Path::new(&master)).expect("master");
++    let recipe: DevelopmentRecipe = match std::env::var("QFH_RECIPE") {
++        Ok(path) => serde_json::from_slice(&std::fs::read(&path).expect("recipe")).expect("parse"),
++        Err(_) => DevelopmentRecipe::default(),
++    };
++    recipe.validate().expect("valid recipe");
++    eprintln!(
++        "master {master} {}x{}, baseline {:?}",
++        image.width, image.height, image.baseline
++    );
++    Some((image, recipe))
++}
++
++fn oklab(c: [f32; 3]) -> [f32; 3] {
++    let [r, g, b] = c;
++    let l = 0.412_221_5 * r + 0.536_332_5 * g + 0.051_445_99 * b;
++    let m = 0.211_903_5 * r + 0.680_699_5 * g + 0.107_396_96 * b;
++    let s = 0.088_302_46 * r + 0.281_718_85 * g + 0.629_978_7 * b;
++    let [l, m, s] = [l, m, s].map(f32::cbrt);
++    [
++        0.210_454_26 * l + 0.793_617_8 * m - 0.004_072_047 * s,
++        1.977_998_5 * l - 2.428_592_2 * m + 0.450_593_7 * s,
++        0.025_904_037 * l + 0.782_771_77 * m - 0.808_675_77 * s,
++    ]
++}
++
++fn de(a: [f32; 3], b: [f32; 3]) -> f32 {
++    100.0 * ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
++}
++
++fn pct(v: &mut [f32], p: f64) -> f32 {
++    if v.is_empty() {
++        return f32::NAN;
++    }
++    v.sort_by(f32::total_cmp);
++    v[((v.len() - 1) as f64 * p).round() as usize]
++}
++
++/// The quality hunt's measure (review qh-code, `qhr_hdr_negative_channels`)
++/// reproduced, with controls that must fail. Every 3rd pixel of the master
++/// (no neighbourhood stage, as the hunt ran it), visible and under 0.6 of
++/// white by today's HDR luminance. For pixels with a negative sRGB channel
++/// before the curve: chroma ratio and dE OKLab x100 against the SDR
++/// Rec.2020 rendition. Variants: today (the product), odd (this harness's
++/// own odd extension), and three controls: the reference against itself
++/// (must read 0), the reference with OKLab chroma x1.3 (must read 30 % of
++/// the chroma), today with its negative channels doubled (must read farther
++/// than today).
++#[test]
++#[ignore = "qf-hdrneg: reads a master, run by hand"]
++fn qfh_measure() {
++    let Some((image, recipe)) = inputs() else {
++        eprintln!("QFH_MASTER not set; skipped");
++        return;
++    };
++    let prepared = recipe.prepare();
++    let b = image.baseline.expect("a placed master");
++    let c = b.contrast;
++    let curve = |linear: f32| -> f32 {
++        let x = if linear <= 0.003_130_8 {
++            linear * 12.92
++        } else {
++            1.055 * linear.powf(1.0 / 2.4) - 0.055
++        };
++        let styled = if x <= 1.0 {
++            x + (x * x * (3.0 - 2.0 * x) - x) * c
++        } else {
++            1.0 + (x - 1.0) * (1.0 - c).max(0.01)
++        };
++        crate::image::srgb_decode(styled)
++    };
++    let k2020 = crate::GamutKnee::for_picture(&image, OutputColorSpace::Rec2020);
++    let k709 = crate::GamutKnee::for_picture(&image, OutputColorSpace::Srgb);
++    let names = [
++        "today",
++        "odd",
++        "ref-self",
++        "ref-chroma1.3",
++        "neg-doubled",
++        "in2020",
++        "in2020-odd",
++        "sdr709",
++    ];
++    let n = (image.width * image.height) as usize;
++    let (mut vis, mut neg, mut mism, mut odd_mism) = (0usize, 0usize, 0usize, 0usize);
++    let mut ratio: Vec<Vec<f32>> = vec![Vec::new(); names.len()];
++    let mut des: Vec<Vec<f32>> = vec![Vec::new(); names.len()];
++    let mut ctrl: Vec<f32> = Vec::new();
++    let mut ctrl_in2020: Vec<f32> = Vec::new();
++    for i in (0..n).step_by(3) {
++        let (raw, uv) = image.raw_uv(i);
++        let today = image.developed_sample(raw, uv, &prepared, NegativeCurve::Pass);
++        let pre = prepared.pixel(b.place(raw), uv);
++        let rebuilt = pre.map(|x| if x < 0.0 { x } else { curve(x) });
++        if rebuilt
++            .iter()
++            .zip(&today)
++            .any(|(a, b)| (a - b).abs() > 1e-6 * (1.0 + b.abs()))
++        {
++            mism += 1;
++        }
++        // The product's odd form against this harness's own.
++        let product_odd = image.developed_sample(raw, uv, &prepared, NegativeCurve::Odd);
++        let own_odd = pre.map(|v| if v < 0.0 { -curve(-v) } else { curve(v) });
++        if own_odd
++            .iter()
++            .zip(&product_odd)
++            .any(|(a, b)| (a - b).abs() > 1e-6 * (1.0 + b.abs()))
++        {
++            odd_mism += 1;
++        }
++        let y = OutputColorSpace::Srgb.luminance(today);
++        if !(1.0 / 256.0..=0.6).contains(&y) {
++            continue;
++        }
++        vis += 1;
++        let sdr2020 = OutputColorSpace::Rec2020.to_linear_srgb(
++            crate::export_pipeline::develop_value(
++                &image,
++                &prepared,
++                crate::export_pipeline::Domain::Sdr(OutputColorSpace::Rec2020, k2020),
++                raw,
++                uv,
++            )
++            .map(crate::color::decode_srgb),
++        );
++        let r = oklab(sdr2020);
++        let cr = (r[1] * r[1] + r[2] * r[2]).sqrt();
++        let negative = today.iter().any(|x| *x < 0.0);
++        if !negative {
++            if i % 7 == 0 {
++                ctrl.push(de(oklab(today), r));
++                // What the Rec.2020-primaries alternative does to a colour
++                // inside sRGB, which `odd` leaves alone by construction.
++                let moved = OutputColorSpace::Rec2020.to_linear_srgb(
++                    OutputColorSpace::Rec2020
++                        .convert_from_linear_srgb(pre)
++                        .map(|v| if v < 0.0 { v } else { curve(v) }),
++                );
++                ctrl_in2020.push(de(oklab(today), oklab(moved)));
++            }
++            continue;
++        }
++        neg += 1;
++        let odd = pre.map(|v| if v < 0.0 { -curve(-v) } else { curve(v) });
++        let doubled = today.map(|v| if v < 0.0 { 2.0 * v } else { v });
++        // Alternatives: the curve per channel in Rec.2020 primaries (negatives
++        // there passed, as today), the same with negatives there curved by
++        // magnitude, and the SDR sRGB view (the gamut brought in first).
++        let in2020 = |odd2020: bool| {
++            OutputColorSpace::Rec2020.to_linear_srgb(
++                OutputColorSpace::Rec2020
++                    .convert_from_linear_srgb(pre)
++                    .map(|v| match (v < 0.0, odd2020) {
++                        (true, false) => v,
++                        (true, true) => -curve(-v),
++                        _ => curve(v),
++                    }),
++            )
++        };
++        let sdr709 = image
++            .display_sample(raw, uv, &prepared, &k709)
++            .map(crate::color::decode_srgb);
++        let o = [
++            oklab(today),
++            oklab(odd),
++            r,
++            [r[0], 1.3 * r[1], 1.3 * r[2]],
++            oklab(doubled),
++            oklab(in2020(false)),
++            oklab(in2020(true)),
++            oklab(sdr709),
++        ];
++        for k in 0..names.len() {
++            let co = (o[k][1] * o[k][1] + o[k][2] * o[k][2]).sqrt();
++            ratio[k].push(co / cr.max(1e-6));
++            des[k].push(de(o[k], r));
++        }
++    }
++    eprintln!("reimplementation mismatches against developed_sample: {mism}");
++    eprintln!("harness odd against the product's NegativeCurve::Odd, mismatches: {odd_mism}");
++    eprintln!(
++        "sampled every 3rd pixel: {vis} visible under 0.6 of white, {neg} with a negative sRGB channel ({:.2} %)",
++        100.0 * neg as f64 / vis.max(1) as f64
++    );
++    eprintln!(
++        "control, no negative channel, today: dE p50 {:.2} p95 {:.2} (n {})",
++        pct(&mut ctrl, 0.5),
++        pct(&mut ctrl, 0.95),
++        ctrl.len()
++    );
++    eprintln!(
++        "no negative channel: in2020 against today, dE p50 {:.2} p95 {:.2} p99 {:.2}",
++        pct(&mut ctrl_in2020, 0.5),
++        pct(&mut ctrl_in2020, 0.95),
++        pct(&mut ctrl_in2020, 0.99),
++    );
++    eprintln!("variant | negative px: chroma / sdr2020 p5 p50 p95 | dE x100 vs sdr2020 p50 p95");
++    for k in 0..names.len() {
++        eprintln!(
++            "{:14} | {:.3} {:.3} {:.3} | {:.2} {:.2}",
++            names[k],
++            pct(&mut ratio[k], 0.05),
++            pct(&mut ratio[k], 0.5),
++            pct(&mut ratio[k], 0.95),
++            pct(&mut des[k], 0.5),
++            pct(&mut des[k], 0.95),
++        );
++    }
++}
++
++/// The switch's invariants on a whole master, every pixel, on the samples
++/// the export develops (the neighbourhood stage applied, as
++/// `export::gain_map_renditions` does): with `Odd`, every pixel whose
++/// channels are all at or over zero before the curve is the `Pass` value bit
++/// for bit; a pixel black in `Pass` (all three exactly 0) stays black; and
++/// how far the moved pixels move (linear sRGB, and their luminance). Writes
++/// the mask of pixels with a negative channel before the curve to
++/// `QFH_OUT/negative-<w>x<h>.u8` when `QFH_OUT` is set.
++#[test]
++#[ignore = "qf-hdrneg: reads a master, run by hand"]
++fn qfh_invariants() {
++    let Some((image, recipe)) = inputs() else {
++        eprintln!("QFH_MASTER not set; skipped");
++        return;
++    };
++    let cancel = std::sync::atomic::AtomicBool::new(false);
++    let staged = image.staged_for_finish(&recipe, &cancel).expect("stage");
++    let source = staged.as_ref().unwrap_or(&image);
++    eprintln!("neighbourhood stage applied: {}", staged.is_some());
++    let prepared = recipe.prepare();
++    let b = source.baseline.expect("a placed master");
++    let n = (source.width * source.height) as usize;
++    let mut mask = vec![0u8; n];
++    let (mut negative, mut nonneg_changed, mut neg_unchanged) = (0usize, 0usize, 0usize);
++    let (mut black_pass, mut black_lost, mut tangent) = (0usize, 0usize, 0usize);
++    let (mut lum_up, mut lum_down, mut dark_lifted) = (0usize, 0usize, 0usize);
++    let mut max_abs = 0.0f32;
++    let mut most_negative = 0.0f32;
++    let mut lum_ratio: Vec<f32> = Vec::new();
++    let mut moved_chan: Vec<f32> = Vec::new();
++    for (i, m) in mask.iter_mut().enumerate() {
++        let (raw, uv) = source.raw_uv(i);
++        let pre = prepared.pixel(b.place(raw), uv);
++        let pass = source.developed_sample(raw, uv, &prepared, NegativeCurve::Pass);
++        let odd = source.developed_sample(raw, uv, &prepared, NegativeCurve::Odd);
++        let has_negative = pre.iter().any(|v| *v < 0.0);
++        let same = pass
++            .iter()
++            .zip(&odd)
++            .all(|(a, b)| a.to_bits() == b.to_bits());
++        if pass.iter().all(|v| *v == 0.0) {
++            black_pass += 1;
++            black_lost += usize::from(!odd.iter().all(|v| *v == 0.0));
++        }
++        if !has_negative {
++            nonneg_changed += usize::from(!same);
++            continue;
++        }
++        *m = 1;
++        negative += 1;
++        neg_unchanged += usize::from(same);
++        for (c, v) in pre.iter().enumerate() {
++            if *v < 0.0 {
++                most_negative = most_negative.min(*v);
++                tangent += usize::from(-*v > 1.0);
++                let d = (odd[c] - pass[c]).abs();
++                max_abs = max_abs.max(d);
++                if i % 5 == 0 {
++                    moved_chan.push(-*v);
++                }
++            }
++        }
++        let ya = OutputColorSpace::Srgb.luminance(pass);
++        let yo = OutputColorSpace::Srgb.luminance(odd);
++        lum_up += usize::from(yo > ya);
++        lum_down += usize::from(yo < ya);
++        dark_lifted += usize::from(ya <= 0.0 && yo > 0.0);
++        if ya > 1e-4 && i % 5 == 0 {
++            lum_ratio.push(yo / ya);
++        }
++    }
++    eprintln!(
++        "{n} px; with a negative channel before the curve: {negative} ({:.2} %)",
++        100.0 * negative as f64 / n as f64
++    );
++    eprintln!("no negative channel but Odd differs from Pass (must be 0): {nonneg_changed}");
++    eprintln!("a negative channel but Odd equals Pass: {neg_unchanged}");
++    eprintln!(
++        "black in Pass (all three 0): {black_pass}; of these not black in Odd (must be 0): {black_lost}"
++    );
++    eprintln!(
++        "most negative channel {most_negative:.5}; channels past -1 (tangent part): {tangent}; largest change {max_abs:.5}"
++    );
++    eprintln!(
++        "negative-channel magnitudes (every 5th px): p50 {:.5} p95 {:.5} p99 {:.5}",
++        pct(&mut moved_chan, 0.5),
++        pct(&mut moved_chan, 0.95),
++        pct(&mut moved_chan, 0.99)
++    );
++    eprintln!(
++        "luminance Odd against Pass over moved px: up {lum_up}, down {lum_down}; luminance at or under 0 lifted over 0: {dark_lifted}"
++    );
++    eprintln!(
++        "luminance ratio Odd / Pass (every 5th px, Pass over 1e-4): p1 {:.4} p50 {:.4} p99 {:.4} max {:.4}",
++        pct(&mut lum_ratio, 0.01),
++        pct(&mut lum_ratio, 0.5),
++        pct(&mut lum_ratio, 0.99),
++        pct(&mut lum_ratio, 1.0)
++    );
++    if let Ok(out) = std::env::var("QFH_OUT") {
++        std::fs::write(
++            format!("{out}/negative-{}x{}.u8", source.width, source.height),
++            &mask,
++        )
++        .expect("write mask");
++    }
++}
+diff --git a/crates/strehl-edit/tests/hdr-curve-negative-odd.rs b/crates/strehl-edit/tests/hdr-curve-negative-odd.rs
+new file mode 100644
+index 000000000..e5f84d547
+--- /dev/null
++++ b/crates/strehl-edit/tests/hdr-curve-negative-odd.rs
+@@ -0,0 +1,108 @@
++//! `STREHL_HDR_CURVE_NEGATIVE=odd` (lane qf-hdrneg, log entry Q20), in a test
++//! binary of its own: the switch is read once per process. With it on, the
++//! desktop's HDR view (the float texture of a display region) curves a
++//! negative channel by its magnitude; every pixel with no channel under zero
++//! keeps the analysis value (`developed_pixel`, which never follows the
++//! switch) bit for bit, and the SDR view's codes are those of
++//! `display_pixel`, as without the switch.
++use std::sync::atomic::AtomicBool;
++use strehl_edit::*;
++
++/// The display curve above zero, as `image.rs` has it (this test's own copy).
++fn curve(linear: f32, contrast: f32) -> f32 {
++    let x = if linear <= 0.003_130_8 {
++        linear * 12.92
++    } else {
++        1.055 * linear.powf(1.0 / 2.4) - 0.055
++    };
++    let styled = if x <= 1.0 {
++        x + (x * x * (3.0 - 2.0 * x) - x) * contrast
++    } else {
++        1.0 + (x - 1.0) * (1.0 - contrast).max(0.01)
++    };
++    if styled <= 0.040_45 {
++        styled / 12.92
++    } else {
++        ((styled + 0.055) / 1.055).powf(2.4)
++    }
++}
++
++#[test]
++fn odd_moves_only_the_hdr_view_and_only_where_a_channel_is_negative() {
++    // SAFETY: the only test in this binary; it sets the switch before any
++    // switch is read, and nothing else reads or writes the environment.
++    unsafe { std::env::set_var(finish_switches::HDR_CURVE_NEGATIVE, "odd") };
++    assert!(finish_switches::hdr_curve_negative_odd());
++    let samples: Vec<[f32; 3]> = vec![
++        [-0.02, 0.15, 0.03],
++        [0.4, -0.01, 0.05],
++        [0.02, 0.2, -0.15],
++        [0.18, 0.18, 0.18],
++        [0.0, 0.0, 0.0],
++        [3.0, 1.2, 0.4],
++        [0.05, 0.3, 0.0],
++        [-0.6, 0.9, 0.2],
++    ];
++    let image = LinearImage {
++        width: samples.len() as u32,
++        height: 1,
++        pixels: samples.iter().flatten().copied().collect(),
++        origin: ImageOrigin::SceneLinear,
++        baseline: Some(DisplayBaseline {
++            black: 0.0,
++            white: 1.0,
++            contrast: 0.55,
++            exposure_gain: 1.0,
++            shoulder: None,
++        }),
++        baked_recipe: None,
++    };
++    let recipe = DevelopmentRecipe::default();
++    let view = image
++        .render_display_region_mode(
++            &recipe,
++            DisplayRegionRequest {
++                min: [0, 0],
++                max: [image.width, 1],
++                stride: 1,
++            },
++            &AtomicBool::new(false),
++            true,
++        )
++        .unwrap();
++    let mut moved = 0;
++    for (i, raw) in samples.iter().enumerate() {
++        let hdr = &view.rgba_linear[i * 4..i * 4 + 3];
++        let analysis = image.developed_pixel(i, &recipe);
++        let sdr = image
++            .display_pixel(i, &recipe)
++            .map(|v| (v * 255.0 + 0.5) as u8);
++        assert_eq!(&view.rgb[i * 3..i * 3 + 3], &sdr, "{i}: the SDR view moved");
++        let negative = raw.iter().any(|v| *v < 0.0);
++        for c in 0..3 {
++            if raw[c] < 0.0 {
++                // The analysis value keeps today's form (the channel as it
++                // is, after the placement); the view curves its magnitude.
++                let v = analysis[c];
++                assert!(v < 0.0, "{i}/{c}");
++                let want = -curve(-v, 0.55);
++                assert!(
++                    (hdr[c] - want).abs() <= 1e-6 * (1.0 + want.abs()) && hdr[c] != v,
++                    "{i}/{c}: {} against {want} (today {v})",
++                    hdr[c]
++                );
++                moved += 1;
++            } else {
++                assert_eq!(hdr[c].to_bits(), analysis[c].to_bits(), "{i}/{c}");
++            }
++        }
++        if !negative {
++            assert_eq!(
++                [hdr[0], hdr[1], hdr[2]].map(f32::to_bits),
++                analysis.map(f32::to_bits),
++                "{i}"
++            );
++        }
++    }
++    assert_eq!(moved, 4);
++}
+diff --git a/scripts/check-defaults.py b/scripts/check-defaults.py
+index 7b85c1148..2c3d246d8 100644
+--- a/scripts/check-defaults.py
++++ b/scripts/check-defaults.py
+@@ -2153,6 +2153,26 @@ REGISTRY: dict[str, Declared] = {
+             f'export light outside 0..peak. Record: experiments/fixes-2026-12-09/finish.md, experiments/fixes-2026-12-09/README.md'
+         ),
+     ),
++    "STREHL_HDR_CURVE_NEGATIVE": Declared(
++        kind='control',
++        default='pass (a channel under zero passes the HDR display curve untouched, as before)',
++        verified='measured',
++        backend='any',
++        evidence=(
++            'strehl-edit finish-switches.rs hdr_curve_negative_odd(): unset, empty, `pass` or `off` -> '
++            'false; `odd` or `on` -> true; anything else reported and read as pass. image.rs '
++            'NegativeCurve::from_switch(), read once per export (avif.rs, Domain::Hdr) and once per '
++            'display region (display-region.rs); developed_sample curves a negative channel by its '
++            'magnitude with Odd. The SDR renditions and developed_pixel (adaptive analysis) never read '
++            'it. MEASURED 2026-12-19 (lane qf-hdrneg): unset and pass byte-identical to the base on the '
++            'owner HDR and Web presets, two pictures; with odd the SDR exports are byte-identical.'
++        ),
++        note=(
++            'Lane qf-hdrneg (quality fixes of 2026-12-18, Q20): an arm for the owner to judge on his '
++            'HDR display, not a measured gain; default off. Record: '
++            'experiments/quality-fixes-2026-12-18/qf-hdrneg.md'
++        ),
++    ),
+     "STREHL_LANCZOS_CLAMP": Declared(
+         kind='quality',
+         default='on since 2026-12-09 (a Lanczos 3 resize is clamped; `off` unclamped; Mitchell, the default filter, never clamps)',
