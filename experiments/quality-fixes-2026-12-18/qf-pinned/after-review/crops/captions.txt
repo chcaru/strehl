@@ -13,3 +13,10 @@ lift-rim-hdr-5290-4720-200-T1z2-off-lift-ladder.png     THE WORST COST: the left
                                                          ladder draw a green-yellow edge, lift a blue edge with a
                                                          lavender tint; faint at 1:1, plain at zoom 2. The same
                                                          as white's (the review's four components).
+
+After the re-review's fix (lift raises a clipped colour only to the unclipped colours' level), the 12-05 masters
+through T3 x3, panels: the first lift (e102666a), the fixed lift (704a43aa), the ladder master read at plus (7, 11).
+m-lift1-lift2-4560-2020-160-T3z3.png   the pronotum's highlight: the same picture; in the gap under the upper lobes
+                                       the fixed lift is a little greener (between off and the first lift, 0.07
+                                       stops in B/G on a 16 px box); the ladder is darker there
+m-lift1-lift2-4820-4600-160-T3z3.png   the left stripe: no difference seen

@@ -492,3 +492,91 @@ another lane's build to end (three build processes, gone by 11:38), then for the
 read `idle_s` 0 to 1 four times over a minute (wow 0): the owner was back. No arm had started. The lane stopped its
 own runner (by process id), removed its lock and ticket, and reported (`after-review/tables/ledger-cpufold.txt`). The
 proof is still owed, with the same runner and arms.
+
+### The re-review's lift defect, fixed (14:00 to 15:00 on 12-19)
+
+The re-review ("After the fix round", section 1, `tables/after-lift-cases.txt` on `impl/qf-review-pinned` at
+`967bd1e12`) found that lift raised a second bright colour of a saturated glint to its clipped first one: a colour
+that was itself clipped, or a true reading at 0.90 to 0.98 of the pin, both count as at the share. An orange glint
+clipped in every rung turned yellow (green x 1.8 to 1.9), a deep blue one cyan (green x 2.6 to 2.8). My unit test
+never put a second colour at or over the share.
+
+**The fix** (commit `982eec951`, the reviewer's rule): a clipped colour (at 0.9 of the pin or more) is raised only to
+the largest white-balanced level among the photosite's colours under that share. A clipped colour is at least as
+bright as what the photosite measured truly, and nothing more is known. When every colour is clipped there is no
+such level: each rises to the largest balanced level, so the site is drawn white, its only lower bound, as the
+first lift drew it. A colour under the share is never touched, and nothing is lowered.
+- **Sound?** The all-clipped case is the one place the rule needs a fallback. Without it, a fully clipped site
+  would keep off's violet or green cast. With it, the fallback gives exactly what both earlier builds gave on the
+  12-05 core's fully clipped sites.
+- **CPU:** `pinned_largest` also keeps the unclipped level, `LIFT_NONE` (-1e30) for none; `pinned_lift` uses it, or
+  the largest when it is none.
+- **Device:** `hl_pin_max` keeps the same level in a third plane after `w2` (-1e30 for a clipped colour and for a
+  native site without a sample, which the CPU skips), and `hl_blend` reads it. The lift arm allocates one more
+  level-0 plane; off records exactly the old dispatches.
+
+**1. Unit test** (`lift_raises_only_clipped_colours_and_keeps_saturated_glints`; raw samples in units of the full
+scale, gains 2.6 / 1 / 1.6, companion pin 0.98): each passes.
+
+| Case | Raw R, G, B | First lift | Fixed lift |
+| --- | --- | --- | --- |
+| Red-orange, red and green clipped | 1.0, 1.0, 0.10 | green to red's level: yellow | unchanged |
+| Deep blue, blue and green clipped | 0.05, 1.0, 1.0 | green to blue's level: cyan | unchanged |
+| Orange, red clipped, green true at 0.93 of the pin | 1.0, 0.911, 0.05 | yellow | unchanged |
+| Blue, blue clipped, green true at 0.92 of the pin | 0.03, 0.902, 1.0 | cyan-white | unchanged |
+| Every colour clipped | 1.0, 0.99, 0.985 | white | white (log2 R/G, B/G within 1e-5 of 0) |
+| 12-05, green pinned, red and blue true | log2 R/G +0.23, B/G +0.40 | green to blue's level | the same |
+| 12-05 brightest, green and blue clipped, red true | 0.62, 1.0, 0.98 | both to blue's level | both to red's level, where higher |
+| Violet, red and blue clipped | 0.99, 0.30, 0.995 | blue to red's level | unchanged (off's violet) |
+| The share's edge: red at the share / just under it, green pinned | 0.882 / 0.882 - 1 DN, 0.98, 0.10 | | unchanged / green raised to red's balanced level |
+
+Nothing is lowered in any case. The blue and green glints far under the share, the real violet glint and the
+near-pin case are unchanged, as before.
+
+**2. The 12-05 master with the fixed lift is not equal to the first one:** `704a43aa6ca53337` against `e102666a...`
+(GPU fold, MEASURED).
+- **Where:** 0.084 % of the pixels (50 379) move by 0.01 of white or more, all on the stripes and the pronotum's
+  highlight (`after-review/tables/diff-master-lift1-lift2-0.01.txt`, largest components at (4826..4961,
+  4444..4878), (4593..4752, 2059..2151) and (5353..5419, 4620..4972)). The rest move by 3e-8 or less: the fold's
+  coarse bands carry the core's change.
+- **Why:** at sites where two colours are at the share, the first lift raised both to the clipped one's level; the
+  fixed lift raises them only to the unclipped colour's.
+- **Better or worse?** The same within 0.02 stops: the summed hue of the moved pixels against the first lift's is
+  stripe (-0.185, -0.146) for (-0.183, -0.142), pronotum (-0.13, -0.60) for (-0.11, -0.58), right stripe (-0.278,
+  -0.180) for (-0.277, -0.179), log2 R/G and B/G.
+- In one gap under the pronotum's lobes (16 px box at (4652, 2088)) the fixed lift sits between off and the first
+  lift (B/G -0.67; off -0.70, the first lift -0.62), a little greener. The ladder is darker there and far from all
+  three (B/G -1.26).
+- Violet in the master: 908 px, none of 50 px or more (the first lift 900).
+- The tone, the colour refinement and the reference tiles read the same as the first lift's (log lines equal).
+- Not visible at T1; at T3 x3 the stripe looks the same and the gap is faintly greener
+  (`after-review/crops/m-lift1-lift2-*`). The picture is neither better nor worse here; the fix is for glints this
+  capture does not have.
+
+**3. Proofs** (build D, `target\release\strehl.exe` SHA-256 `b31f0e3fb6064a4e...`, built from the tree committed as
+`982eec951`; its version line reads `b396764c6652-dirty` because it was built before the commit; GPU fold,
+MEASURED):
+
+| Capture | Arm | Master | Against |
+| --- | --- | --- | --- |
+| 12-05 | off | `3e15e96f0d2c5e6d` | candidate 20: equal |
+| 12-05 | lift, device preparation | `704a43aa6ca53337` | |
+| 12-05 | lift, CPU preparation | `704a43aa6ca53337` | the device's: equal |
+| green scarab (0 pinned) | lift | `af2f8af5f5405132` | off and candidate 20: equal |
+
+Tests, clippy and fmt (`after-review/tables/checks4/exits.txt`):
+- `strehl-gpu` 9 passed, clippy 0, fmt 0.
+- `strehl-cli` lib 702 passed and 13 failed: only the base's private controls; the four lane tests pass. Clippy 37
+  and fmt exit 1: the base's, none in `highlight-fusion.rs`.
+- `strehl-ui` 2042 passed, clippy 0, fmt 0.
+- `scripts/check-defaults.py`: 14 undeclared, as the base.
+
+**4. The frozen build and the runner.** `C:\strehl-scratch\impl\qf-pinned\builds\final\strehl.exe` is now build D
+(`b31f0e3f...`). The GPU-fold reference arms at the lean settings could not be rendered: the owner came back at
+14:55, and the first was stopped by the watchdog. They are now the batch's first two arms
+(`scripts\b-cpufold.txt`), run under the flag before the CPU arms.
+- Expected: `ggs-c20-cpu` == `ggs-off-cpu` == `ggs-off-gpu-lean2` (`91beeb31...`, build C's lean off; off's path is
+  unchanged by the fix, ARGUED).
+- Expected: `ggs-lift-cpu` == `ggs-lift-gpu-lean2` (a new hash, not yet rendered).
+- Command unchanged: `QFP_KILL_UNDER=5 python -I C:\strehl-scratch\impl\qf-pinned\scripts\cpufold.py
+  C:\strehl-scratch\impl\qf-pinned\scripts\b-cpufold.txt`.
