@@ -580,3 +580,5 @@ Tests, clippy and fmt (`after-review/tables/checks4/exits.txt`):
 - Expected: `ggs-lift-cpu` == `ggs-lift-gpu-lean2` (a new hash, not yet rendered).
 - Command unchanged: `QFP_KILL_UNDER=5 python -I C:\strehl-scratch\impl\qf-pinned\scripts\cpufold.py
   C:\strehl-scratch\impl\qf-pinned\scripts\b-cpufold.txt`.
+
+**Change of plan (root, 12-19 afternoon):** the lane's own four-shot CPU fold proof is cancelled; the integrator runs the CPU-fold arms on the candidate 21 package tonight and may reuse `scripts/cpufold.py` and `b-cpufold.txt` by path. No process of the lane is waiting for the flag (checked by process listing), and no ticket of it is queued.
