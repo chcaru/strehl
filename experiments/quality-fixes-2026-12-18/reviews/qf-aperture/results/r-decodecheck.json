@@ -1,0 +1,24 @@
+[
+ {
+  "file": "r1-f800-stack-1797628965076-115392/frame-000017.ARW.straw",
+  "restore_exit": 0,
+  "shape": [
+   6376,
+   9600
+  ],
+  "independent": true,
+  "max_abs_diff": 0,
+  "visible_equal": true
+ },
+ {
+  "file": "r1-f560-stack-1797628723523-115392/frame-000004.ARW.straw",
+  "restore_exit": 0,
+  "shape": [
+   6376,
+   9600
+  ],
+  "independent": true,
+  "max_abs_diff": 0,
+  "visible_equal": true
+ }
+]

@@ -1,0 +1,6 @@
+# qf-review-fusion batch 3: HDR exports at the owner's preset (Rec.2020 PQ, quality 100, the published speed) with
+# each published recipe, of the knee arms and fusion off; the off arms' exports are qf-restack's (same masters,
+# same recipes, same speeds, candidate 20).
+develop Lk4x rv1 C:\strehl-scratch\impl\qf-review-fusion\work\Lk4\master.tiff C:\strehl-scratch\impl\qf-review-fusion\recipes\ggs.json 2
+develop Lfusoffx c20 C:\strehl-scratch\impl\qf-review-fusion\work\Lfusoff\master.tiff C:\strehl-scratch\impl\qf-review-fusion\recipes\ggs.json 2
+develop Dk4x rv1 C:\strehl-scratch\impl\qf-review-fusion\work\Dk4\master.tiff C:\strehl-scratch\impl\qf-review-fusion\recipes\dfly.json 0

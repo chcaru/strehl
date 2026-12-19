@@ -1,0 +1,8 @@
+{"eye": null,
+ "hairs": [
+  {"name": "gw-tibia-setae-over-ground", "x": 1250, "y": 2120, "s": 160},
+  {"name": "gw-tarsus-bristles", "x": 520, "y": 600, "s": 160},
+  {"name": "gw-tarsomere-over-tarsomere", "x": 900, "y": 820, "s": 160},
+  {"name": "gw-elytron-dark-band", "x": 3700, "y": 2200, "s": 200}
+ ],
+ "ground": [[600, 4200, 256], [4000, 200, 256]]}

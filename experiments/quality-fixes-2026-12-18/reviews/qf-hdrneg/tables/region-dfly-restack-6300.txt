@@ -1,0 +1,24 @@
+dfly-restack region 6300,1470 360x360, negative, refY >= 203.0 nits: n=8638
+  master R:G:B over Y median -0.287 : 1.298 : 1.791   Y709 p50 2.91
+  pre    R:G:B over Y median -0.416 : 1.328 : 1.870   Y709 p50 4.7
+  pass   R:G:B over Y median -0.654 : 1.413 : 1.662   Y709 p50 336
+  odd    R:G:B over Y median -0.537 : 1.387 : 1.619   Y709 p50 386
+  refY   R:G:B over Y median -0.207 : 1.290 : 1.631   Y709 p50 461
+  refM   R:G:B over Y median -0.295 : 1.306 : 1.693   Y709 p50 364
+  ITP chroma p50: pass 0.1475 odd 0.1377 refY 0.1114
+  ITP hue p50 (deg): pass -87.8 odd -86.7 refY -80.8
+  dE ITP to refY p50/p95: pass 30.5 / 95.6 odd 23.8 / 50.8; odd nearer 66.9 %
+  chroma/refY p50: pass 1.189 odd 1.172; |hue turn| p50 pass 5.74 odd 4.70
+  intensity I p50: pass 0.6303 odd 0.6454 refY 0.6663
+dfly-restack region 6300,1470 360x360, in-gamut sample, refY >= 203.0 nits: n=158
+  master R:G:B over Y median +0.491 : 1.182 : 0.719   Y709 p50 2.21
+  pre    R:G:B over Y median +0.322 : 1.238 : 0.620   Y709 p50 3.72
+  pass   R:G:B over Y median +0.538 : 1.169 : 0.833   Y709 p50 394
+  odd    R:G:B over Y median +0.538 : 1.169 : 0.833   Y709 p50 394
+  refY   R:G:B over Y median +0.356 : 1.223 : 0.682   Y709 p50 401
+  refM   R:G:B over Y median +0.339 : 1.226 : 0.682   Y709 p50 334
+  ITP chroma p50: pass 0.0510 odd 0.0510 refY 0.0744
+  ITP hue p50 (deg): pass -114.1 odd -114.1 refY -125.0
+  dE ITP to refY p50/p95: pass 15.1 / 25.2 odd 15.1 / 25.2; odd nearer 0.0 %
+  chroma/refY p50: pass 0.686 odd 0.686; |hue turn| p50 pass 3.31 odd 3.31
+  intensity I p50: pass 0.6488 odd 0.6488 refY 0.6497

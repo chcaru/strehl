@@ -1,0 +1,2 @@
+# C:/strehl-scratch/impl/qf-review-restack/npy/c20-ggs-ladder.npy: multicoloured clusters in glints 0
+# outliers x y share_red_up share_blue_up

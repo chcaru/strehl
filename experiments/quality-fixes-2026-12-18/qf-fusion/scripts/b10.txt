@@ -1,0 +1,4 @@
+# Dragonfly cluster: soft selection at every band (exponent 1, no ramp). If the cluster is made by band-wise
+# selection between frames at different focus, it falls; if it is in a frame's own colours, it stays.
+stack Dexp1 fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt ARGV=--pyramid-exponent,1,--pyramid-sharpen,1.0
+stack Dexp1off fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt ARGV=--pyramid-exponent,1,--pyramid-sharpen,1.0 STREHL_HIGHLIGHT_FUSION=off

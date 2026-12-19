@@ -1,0 +1,50 @@
+dumps/Ddump call 10 box (5740,2720 70x70)
+  r: pinned at lo 0.393, at hi 0.000, inside 0.607; excursion beyond the hull / hull width: p50 0.10 p90 0.23 max 0.4 (over clamped px); hull width / white p50 0.280; post / white max 3.15
+  g: pinned at lo 0.495, at hi 0.000, inside 0.505; excursion beyond the hull / hull width: p50 0.11 p90 0.24 max 0.6 (over clamped px); hull width / white p50 0.468; post / white max 3.64
+  b: pinned at lo 0.438, at hi 0.000, inside 0.562; excursion beyond the hull / hull width: p50 0.13 p90 0.27 max 0.6 (over clamped px); hull width / white p50 0.129; post / white max 1.36
+  colours disagree (some pinned, some not): 0.165 of px; all three pinned 0.357; none 0.478
+dumps/Ddumpoff call 10 box (5740,2720 70x70)
+  r: pinned at lo 0.037, at hi 0.028, inside 0.936; excursion beyond the hull / hull width: p50 0.04 p90 0.09 max 0.2 (over clamped px); hull width / white p50 0.279; post / white max 1.04
+  g: pinned at lo 0.002, at hi 0.115, inside 0.883; excursion beyond the hull / hull width: p50 0.10 p90 0.21 max 0.4 (over clamped px); hull width / white p50 0.458; post / white max 1.07
+  b: pinned at lo 0.001, at hi 0.026, inside 0.974; excursion beyond the hull / hull width: p50 0.04 p90 0.15 max 0.3 (over clamped px); hull width / white p50 0.127; post / white max 1.01
+  colours disagree (some pinned, some not): 0.161 of px; all three pinned 0.003; none 0.836
+passes [19, 151] -> main pass of 151 frames
+brightest frames (green max / white, index, fused, score, lit px, file):
+  5.47  i 78  fused True   score 0.389 lit 1546  frame-000497.ARW.straw
+  5.46  i 79  fused True   score 0.395 lit 1543  frame-000501.ARW.straw
+  5.00  i 80  fused True   score 0.405 lit 1535  frame-000505.ARW.straw
+  5.00  i 81  fused True   score 0.408 lit 1540  frame-000513.ARW.straw
+  4.56  i 83  fused True   score 0.385 lit 1585  frame-000525.ARW.straw
+  4.55  i 82  fused True   score 0.384 lit 1583  frame-000517.ARW.straw
+  4.51  i 77  fused True   score 0.348 lit 1555  frame-000485.ARW.straw
+  4.50  i 76  fused True   score 0.341 lit 1543  frame-000481.ARW.straw
+  4.10  i 84  fused True   score 0.368 lit 1651  frame-000529.ARW.straw
+  4.10  i 85  fused True   score 0.369 lit 1666  frame-000537.ARW.straw
+  3.49  i 75  fused True   score 0.308 lit 1550  frame-000469.ARW.straw
+  3.49  i 74  fused True   score 0.304 lit 1543  frame-000461.ARW.straw
+  3.24  i 87  fused True   score 0.343 lit 1743  frame-000549.ARW.straw
+  3.22  i 86  fused True   score 0.341 lit 1740  frame-000541.ARW.straw
+  2.74  i 73  fused True   score 0.264 lit 1547  frame-000457.ARW.straw
+  2.73  i 72  fused True   score 0.256 lit 1548  frame-000449.ARW.straw
+  2.61  i 89  fused True   score 0.315 lit 1790  frame-000573.ARW.straw
+  2.58  i 88  fused True   score 0.317 lit 1762  frame-000553.ARW.straw
+largest scores:
+  score 0.408  i 81  fused True   green max 5.00 lit 1540  frame-000513.ARW.straw
+  score 0.405  i 80  fused True   green max 5.00 lit 1535  frame-000505.ARW.straw
+  score 0.395  i 79  fused True   green max 5.46 lit 1543  frame-000501.ARW.straw
+  score 0.389  i 78  fused True   green max 5.47 lit 1546  frame-000497.ARW.straw
+  score 0.385  i 83  fused True   green max 4.56 lit 1585  frame-000525.ARW.straw
+  score 0.384  i 82  fused True   green max 4.55 lit 1583  frame-000517.ARW.straw
+  score 0.369  i 85  fused True   green max 4.10 lit 1666  frame-000537.ARW.straw
+  score 0.368  i 84  fused True   green max 4.10 lit 1651  frame-000529.ARW.straw
+  score 0.348  i 77  fused True   green max 4.51 lit 1555  frame-000485.ARW.straw
+  score 0.343  i 87  fused True   green max 3.24 lit 1743  frame-000549.ARW.straw
+  score 0.341  i 86  fused True   green max 3.22 lit 1740  frame-000541.ARW.straw
+  score 0.341  i 76  fused True   green max 4.50 lit 1543  frame-000481.ARW.straw
+  score 0.317  i 88  fused True   green max 2.58 lit 1762  frame-000553.ARW.straw
+  score 0.315  i 89  fused True   green max 2.61 lit 1790  frame-000573.ARW.straw
+  score 0.308  i 75  fused True   green max 3.49 lit 1550  frame-000469.ARW.straw
+  score 0.304  i 74  fused True   green max 3.49 lit 1543  frame-000461.ARW.straw
+  score 0.296  i 90  fused True   green max 2.13 lit 1808  frame-000565.ARW.straw
+  score 0.293  i 91  fused True   green max 2.14 lit 1828  frame-000577.ARW.straw
+sheet look/dfly-frames-sheet.png frames in index order: [72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89]

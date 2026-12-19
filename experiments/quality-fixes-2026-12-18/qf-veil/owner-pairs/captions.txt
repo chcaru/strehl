@@ -1,0 +1,43 @@
+Lane qf-veil (quality fixes of 2026-12-18), the veil at the close-up's eye. Coordinates are master pixels (x, y)
+of the top-left corner; every panel is native scale (one master pixel to one screen pixel) unless it says Web. One
+display for every panel: (v - 0.00025) / (1.1539 - 0.00025) on the linear master, sRGB curve (the qh-shadow
+review's transform for this picture). Look at them at 100 %. These are not a fix: the prototype is a negative
+result, and these crops show why.
+
+The prototype needs the CPU fold. On this PC the close-up's four-shot CPU fold holds about 26 GB and was stopped by
+the round's 10 GB watchdog in every attempt (six), so the close-up pairs compare the member-1 fold (one shot of
+each four-shot group, STREHL_PIXEL_SHIFT=member1, restoration off), which carries the same veil, with and without
+the prototype. Not the owner's settings: the four-shot, restored picture is the first panel of the first file.
+
+eye-edge-today-fourshot-vs-today-member1-vs-front-member1-x640-y4040-224px.png
+  The dark eye (left) in front of the bright pronotum. Panels: today's picture (four-shot, restored, GPU fold) |
+  today's member-1 fold (unrestored) | the same with STREHL_DEPTH_STEP=front (fine level 1). The light grey band on
+  the eye side of the edge is in all three; the prototype lowers it by about a tenth (profile +1.18 -> +1.12 at
+  16 px from the edge, +0.47 -> +0.41 at 32 px): not visible.
+
+eye-edge-web-member1-today-vs-front-x560-y3960-448master.png
+  The same place at the Web size (448 master px reduced by 2546/9504 with Lanczos standing in for the preset's
+  Mitchell filter, no sharpening, then shown 3x by pixel repetition): member-1 today | prototype. No difference
+  to see.
+
+club-setae-member1-today-vs-front-x1080-y2120-160px.png, club-rim-bristles-member1-today-vs-front-x760-y1760-160px.png,
+fringe-setae-member1-today-vs-front-x800-y4300-160px.png
+  Hair controls on the close-up: member-1 today | prototype. Setae on the antenna club over its scales, bristles on
+  the club's rim over the ground, setae on the brown fringe between eye and pronotum. Unchanged (band-pass contrast
+  1.00 / 1.00 / 0.95 of today's).
+
+gw-elytron-today-vs-front-unsupported-x3650-y2150-360px.png
+  The other subject: the owner's single-shot glittering weevil (107MSDCF, CPU fold, restoration off). Today | the
+  prototype's arm without the support test. The dark bands of the elytron fill with a teal haze: the nearest
+  "in-focus" peak there is a glint's bokeh rim in the frames in front of the surface. The failure that ended
+  that arm.
+
+gw-elytron-today-vs-front-supported-x3790-y2480-360px.png, gw-elytron-today-vs-front-supported-x4670-y2150-360px.png
+  The same subject, today | the arm with the support test (the version kept behind the switch). Fewer places
+  change (2.3 % of pixels against 20.7 %), but where they do the pits and the dark gaps between scales soften
+  and a teal haze appears: new visible blotches at native scale. The failure that ended the family.
+
+gw-tibia-setae-today-vs-front-unsupported-vs-supported-x1250-y2120-160px.png
+  Setae of a tibia over the ground on the same subject: today | arm without support | arm with support. Without
+  the support test the setae soften and a brown haze appears (band-pass 0.95, ridge 0.90); with it they are
+  today's.

@@ -1,0 +1,12 @@
+# Finish dumps (diagnostic build), restoration off (fold only), host finish; ladder and dragonfly, fusion on and off.
+stack Ldump fix1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_DEVICE_FINISH=off STREHL_QF_FINISH_DUMP=C:\strehl-scratch\impl\qf-fusion\dumps\Ldump STREHL_QF_FINISH_ROI=2650,2350,160,160
+stack Ldumpoff fix1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_DEVICE_FINISH=off STREHL_HIGHLIGHT_FUSION=off STREHL_QF_FINISH_DUMP=C:\strehl-scratch\impl\qf-fusion\dumps\Ldumpoff STREHL_QF_FINISH_ROI=2650,2350,160,160
+stack Ddump fix1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_DEVICE_FINISH=off STREHL_QF_FINISH_DUMP=C:\strehl-scratch\impl\qf-fusion\dumps\Ddump STREHL_QF_FINISH_ROI=2840,1310,96,96
+stack Ddumpoff fix1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_DEVICE_FINISH=off STREHL_HIGHLIGHT_FUSION=off STREHL_QF_FINISH_DUMP=C:\strehl-scratch\impl\qf-fusion\dumps\Ddumpoff STREHL_QF_FINISH_ROI=2840,1310,96,96
+# The knee, the owner's settings (restoration on, device finish): ladder at 1, 2, 4 x full; dragonfly at 1.
+stack Lk1 fix1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1
+stack Dk1 fix1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1
+stack Lk4 fix1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4
+stack Lk2 fix1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=2
+# Off identity on the new build: ladder and dragonfly default.
+stack Loff fix1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt

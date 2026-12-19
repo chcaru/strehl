@@ -1,0 +1,447 @@
+{
+ "tag": "ap3",
+ "survey_plan": {
+  "cluster": {
+   "count": 41,
+   "spacing": 36.579160071842125
+  },
+  "deadline_s": 506.7249999999998,
+  "raws": 113,
+  "seconds": 291.14999999999986,
+  "source": "lens memory",
+  "spacing": 146.3166402873685,
+  "w0": 146.3166402873685
+ },
+ "curve": {
+  "tiles": 344,
+  "width": 980.9393853000402
+ },
+ "busiest": 56602,
+ "sweep_window": [
+  53624.0,
+  63487.0
+ ],
+ "width": 166.95125367598666,
+ "suggested_step": 23,
+ "source": "every long position (the dense cluster gave no width): 86 positions spaced 73 units; 64 px tiles with at least half their area in the subject (computed here, not by focus-step --subject)",
+ "fallback": {
+  "cluster": {
+   "positions": 10,
+   "span_widths": null,
+   "width": null
+  },
+  "grid_frames_per_width": 1.143501737506758,
+  "grid_positions": 76,
+  "grid_spacing": 146.0,
+  "reason": "every long position (the dense cluster gave no width)"
+ },
+ "p10_p90": [
+  124.02206644389662,
+  272.3733969684399
+ ],
+ "summary": "Subject found (41.8 % of the frame), in focus from 56163 to 62089. Detail stays sharp over about 167 focus units; a step of 23 suits it. At 1.3 s the body's diffuse top (green, 99.9th percentile) sits at 0.13 of full scale. The short frames measured 0.0316 of the long (0.0312 commanded). Highlights: the brightest subject site reads 4.0 times the 1.3 s full scale; with a stop of margin (a sparse survey sees glints off their focus) plan for 8.1. Choices: a highlight pass at 8 (code 5242890) with a short group at 1/8 (code 65544); protect highlights with one exposure at 1/8 (code 65544); or accept specks at 8 (code 5242890), about 8768 pinned subject sites a plane. Suggested: the highlight pass.",
+ "readout": {
+  "In focus": [
+   "56,163 \u2013 62,089",
+   "survey, 86 frames"
+  ],
+  "Plan": [
+   "set Start and End, Step 23 and the exposure with an exposure ladder",
+   "from this calibration"
+  ],
+  "Aperture": [
+   "could not tell: two sweeps at one aperture differed by \u00d70.17; f/8 kept",
+   "17 RAWs each at f/5.6 and f/11 against the survey's 20 at f/8; 222 tiles, 126 s"
+  ],
+  "Proof": [
+   "not clean, kept; 52.7 s a plane",
+   "one plane at the busiest position, as the plan stands"
+  ],
+  "Outline": [
+   "42 % of the frame",
+   "from the survey"
+  ],
+  "Sharp depth": [
+   "167 units",
+   "124 to 272 across the subject \u00b7 86 RAWs 73 apart"
+  ],
+  "Body": [
+   "full scale at 9.8 s; median 2.9 %",
+   "27 positions, light on 27 min"
+  ],
+  "Highlights": [
+   "up to 5.0 stops over the body's top",
+   "27 positions, short frames"
+  ]
+ },
+ "aperture": {
+  "before": 800,
+  "left": 800,
+  "note": null,
+  "plan": {
+   "arms": [
+    {
+     "f_number": 560,
+     "raws": 17,
+     "seconds": 38.04999999999999,
+     "spacing": 41.0
+    },
+    {
+     "f_number": 1100,
+     "raws": 17,
+     "seconds": 70.34999999999998,
+     "spacing": 42.0
+    }
+   ],
+   "raws": 34,
+   "seconds": 108.39999999999998
+  },
+  "choice": 800,
+  "reference": 800,
+  "reason": "could not tell: two sweeps at one aperture differed by \u00d70.17; f/8 kept",
+  "within_error": [],
+  "kept_within_error": false,
+  "verdict": "could_not_tell",
+  "check_seconds": 4.9852228,
+  "control": {
+   "fine": 0.1690971059888502,
+   "fine_error": 0.25434464823348746,
+   "passed": false,
+   "tiles": 181
+  },
+  "arms": [
+   {
+    "f_number": 800,
+    "frames": 20,
+    "first": 56273.0,
+    "last": 56931.0,
+    "shutter_code": 851978
+   },
+   {
+    "f_number": 560,
+    "frames": 17,
+    "first": 56280.0,
+    "last": 56947.0,
+    "shutter_code": 393226
+   },
+   {
+    "f_number": 1100,
+    "frames": 17,
+    "first": 56266.0,
+    "last": 56934.0,
+    "shutter_code": 1638410
+   }
+  ],
+  "compared": [
+   {
+    "f_number": 560,
+    "fine": 0.8071671670498551,
+    "fine_error": 0.012445581399802981,
+    "fine_error_frames": 0.014802105118315737,
+    "fine_error_total": 0.019338945480888842,
+    "tiles": 220,
+    "focus_shift": 25.0,
+    "width_ratio": 0.9302325581395349,
+    "mid": 0.8638132684834356,
+    "measured": true
+   },
+   {
+    "f_number": 1100,
+    "fine": 0.8977144882233956,
+    "fine_error": 0.01802637359653677,
+    "fine_error_frames": 0.01082850148159667,
+    "fine_error_total": 0.021028708694992643,
+    "tiles": 222,
+    "focus_shift": -12.0,
+    "width_ratio": 1.4,
+    "mid": 0.9856380474083893,
+    "measured": true
+   }
+  ]
+ },
+ "runs_seen": [
+  {
+   "folder": "stack-1797644760875-115392",
+   "kind": "survey",
+   "planned_raws": 2,
+   "captured": 1,
+   "f_numbers": [
+    800
+   ],
+   "positions": [
+    56602,
+    56602
+   ],
+   "ascending": true,
+   "gaps": [
+    0
+   ],
+   "finished": null
+  },
+  {
+   "folder": "stack-1797644771725-115392",
+   "kind": "survey",
+   "planned_raws": 113,
+   "captured": 113,
+   "f_numbers": [
+    800
+   ],
+   "positions": [
+    55065,
+    55065,
+    55212,
+    55358,
+    55358,
+    55504,
+    55651,
+    55651,
+    55797,
+    55870,
+    55907,
+    55943,
+    55943,
+    55944,
+    55980,
+    56017,
+    56053,
+    56090,
+    56126,
+    56163,
+    56200,
+    56236,
+    56236,
+    56273,
+    56309,
+    56346,
+    56382,
+    56383,
+    56419,
+    56456,
+    56492,
+    56529,
+    56529,
+    56565,
+    56602,
+    56639,
+    56675,
+    56712,
+    56748,
+    56785,
+    56821,
+    56821,
+    56858,
+    56895,
+    56931,
+    56968,
+    57004,
+    57041,
+    57078,
+    57114,
+    57114,
+    57151,
+    57187,
+    57224,
+    57260,
+    57297,
+    57334,
+    57407,
+    57407,
+    57553,
+    57699,
+    57699,
+    57846,
+    57992,
+    57992,
+    58138,
+    58284,
+    58284,
+    58431,
+    58577,
+    58577,
+    58723,
+    58870,
+    58870,
+    59016,
+    59162,
+    59162,
+    59309,
+    59455,
+    59455,
+    59601,
+    59748,
+    59748,
+    59894,
+    60040,
+    60040,
+    60187,
+    60333,
+    60333,
+    60479,
+    60626,
+    60626,
+    60772,
+    60918,
+    60918,
+    61064,
+    61211,
+    61211,
+    61357,
+    61503,
+    61503,
+    61650,
+    61796,
+    61796,
+    61942,
+    62089,
+    62089,
+    62235,
+    62381,
+    62381,
+    62528,
+    62674,
+    62674
+   ],
+   "ascending": true,
+   "gaps": [
+    0,
+    1,
+    36,
+    37,
+    73,
+    146,
+    147
+   ],
+   "finished": {
+    "completed": 113,
+    "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements",
+    "outcome": "complete"
+   }
+  },
+  {
+   "folder": "stack-1797645105504-115392",
+   "kind": "survey",
+   "planned_raws": 17,
+   "captured": 17,
+   "f_numbers": [
+    560
+   ],
+   "positions": [
+    56280,
+    56321,
+    56363,
+    56405,
+    56447,
+    56488,
+    56530,
+    56572,
+    56614,
+    56655,
+    56697,
+    56739,
+    56780,
+    56822,
+    56864,
+    56906,
+    56947
+   ],
+   "ascending": true,
+   "gaps": [
+    41,
+    42
+   ],
+   "finished": {
+    "completed": 17,
+    "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements",
+    "outcome": "complete"
+   }
+  },
+  {
+   "folder": "stack-1797645149305-115392",
+   "kind": "survey",
+   "planned_raws": 17,
+   "captured": 17,
+   "f_numbers": [
+    1100
+   ],
+   "positions": [
+    56266,
+    56308,
+    56349,
+    56391,
+    56433,
+    56475,
+    56516,
+    56558,
+    56600,
+    56642,
+    56683,
+    56725,
+    56767,
+    56809,
+    56850,
+    56892,
+    56934
+   ],
+   "ascending": true,
+   "gaps": [
+    41,
+    42
+   ],
+   "finished": {
+    "completed": 17,
+    "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements",
+    "outcome": "complete"
+   }
+  },
+  {
+   "folder": "stack-1797645233207-115392",
+   "kind": "test",
+   "planned_raws": 4,
+   "captured": 1,
+   "f_numbers": [
+    800
+   ],
+   "positions": [
+    56602
+   ],
+   "ascending": true,
+   "gaps": [],
+   "finished": {
+    "completed": 1,
+    "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements",
+    "outcome": "complete"
+   }
+  },
+  {
+   "folder": "stack-1797645273088-115392",
+   "kind": "test",
+   "planned_raws": 4,
+   "captured": 1,
+   "f_numbers": [
+    800
+   ],
+   "positions": [
+    56602
+   ],
+   "ascending": true,
+   "gaps": [],
+   "finished": {
+    "completed": 1,
+    "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements",
+    "outcome": "complete"
+   }
+  }
+ ],
+ "host_after": {
+  "position": 56602,
+  "shots": 4,
+  "iso": 100,
+  "shutter": 5242890,
+  "f": 800,
+  "start": 56079,
+  "end": 62173,
+  "step": 23,
+  "start_set": true,
+  "end_set": true
+ }
+}

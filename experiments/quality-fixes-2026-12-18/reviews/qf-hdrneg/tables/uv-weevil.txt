@@ -1,0 +1,16 @@
+weevil whole frame: u'v' against pre (developed, before the curve); saturation ratio arm/pre p50, |hue turn| p50 deg, du'v' p50 x1000; pixels where no arm reaches the peak
+  [0.5,20) nits negative n= 1461339: today 1.159 3.68 21.2 | odd 1.099 4.91 18.7 | gain 1.108 4.76 18.8 | refY 1.000 0.01 0.0
+  [0.5,20) nits in-gamut n=  614627: today 1.145 2.06 6.2 | odd 1.145 2.06 6.2 | gain 1.145 2.06 6.2 | refY 1.000 0.01 0.0
+      against the master (placed, no recipe), negative: today 1.250 3.68 | odd 1.190 4.91 | gain 1.199 4.76 | pre 1.084 0.00
+  [20,100) nits negative n=  716413: today 1.012 2.80 4.0 | odd 0.991 3.23 5.3 | gain 1.011 2.80 3.9 | refY 1.000 0.01 0.0
+  [20,100) nits in-gamut n=  269284: today 1.151 1.08 6.4 | odd 1.151 1.08 6.4 | gain 1.151 1.08 6.4 | refY 1.000 0.01 0.0
+      against the master (placed, no recipe), negative: today 1.135 2.80 | odd 1.104 3.23 | gain 1.133 2.80 | pre 1.101 0.00
+      negative pixels where an arm reaches the peak (excluded above): 8
+  [100,203) nits negative n=  102892: today 0.975 3.06 4.5 | odd 0.954 2.97 5.0 | gain 0.990 3.19 4.4 | refY 1.000 0.01 0.0
+  [100,203) nits in-gamut n=   35508: today 1.058 1.22 3.7 | odd 1.058 1.22 3.7 | gain 1.058 1.22 3.7 | refY 1.000 0.01 0.0
+      against the master (placed, no recipe), negative: today 1.077 3.06 | odd 1.053 2.97 | gain 1.097 3.19 | pre 1.102 0.00
+      negative pixels where an arm reaches the peak (excluded above): 178
+  [203,1000000000.0) nits negative n=   18080: today 0.975 11.28 17.5 | odd 0.979 11.31 18.6 | gain 0.950 10.82 16.1 | refY 1.000 0.01 0.0
+  [203,1000000000.0) nits in-gamut n=    1800: today 0.824 8.01 15.1 | odd 0.824 8.01 15.1 | gain 0.824 8.01 15.1 | refY 1.000 0.01 0.0
+      against the master (placed, no recipe), negative: today 1.086 11.28 | odd 1.090 11.31 | gain 1.056 10.82 | pre 1.103 0.00
+      negative pixels where an arm reaches the peak (excluded above): 60

@@ -44,10 +44,11 @@ the records that entry cites. In the contract read `experiments/quality-fixes-20
 record's folder, and take your brief from the root's message. The points below add to it or change it.
 
 - **Your tree.** A worktree at `C:\strehl-scratch\impl\wt\<lane>` on branch `impl/<lane>`, based on main
-  `71403c444`. Work only there. Begin every shell command with a `cd` into it, or use `git -C` and
-  absolute paths. Never change a file in the main checkout. Never push. The hunt's prototypes and tests
-  are on local branches `impl/qh-*` (read them with `git show <branch>:<path>`); its records, scripts
-  and small tables are on main under `experiments/quality-hunt-2026-12-18/`.
+  `f145d884d` (the commit that added this brief; it first named its parent, `71403c444`). Work only
+  there. Begin every shell command with a `cd` into it, or use `git -C` and absolute paths. Never
+  change a file in the main checkout. Never push. The hunt's prototypes and tests are on local
+  branches `impl/qh-*` (read them with `git show <branch>:<path>`); its records, scripts and small
+  tables are on main under `experiments/quality-hunt-2026-12-18/`.
 - **Show it before building it in (rule 57).** A fix for a picture defect comes with a native crop pair
   from a finished picture at the owner's settings: the defect today, and the same place with the fix.
   Crops of about 400 px or smaller, the same display transform in both, origin and size in the file
@@ -118,3 +119,176 @@ The final message to the root is at most 200 words: worktree, branch and head co
 failed and not run; what is kept on disk; anything that needs the architect's decision. No file dumps.
 A choice that changes what the owner sees, a default, a file format or another lane's code is not the
 lane's to make: put the question in the final message.
+
+## Outcome
+
+Written on 2026-12-19 by lane `qf-records` from the records named in each item; every statement is the
+record's, with its label. The brief above is left as it was, apart from the base in "Your tree". The
+quality hunt's log carries the same outcomes under its entries, and the round's new findings as Q34 to
+Q62 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11). The section was brought up to date
+later the same day ("Since the first pass", then "The replacement and two more lanes").
+
+### The lanes
+
+- **`qf-gate` (Q13): a gain term in the four-shot group check.** A change of light between a group's
+  members no longer reads as "offsets unmeasurable"; a member outside 0.870 to 1.15 of member 1's light
+  is refused as "the light changed between exposures", with a retake. On four whole captures (514 base
+  groups) 2 groups change verdict, each right by its frames; on the scarab's ladder four changed groups
+  are right and one rung (plane 57) is doubtful (MEASURED). It costs nothing measurable on either fold
+  (MEASURED, rule 51). Reviewed by `qf-review-gate`. **In candidate 20 and on by default.** Records:
+  [qf-gate.md](qf-gate.md), [reviews/qf-gate.md](reviews/qf-gate.md), [integration.md](integration.md)
+  sections 11 and 12.
+- **`qf-preload` (Q12): the read-ahead shelf cannot hang a render at the fold's end.** The shelf closes
+  at the fold's end and counts its budget exactly; the review added that only files a decode takes are
+  read ahead, so camera RAWs are not. Night 11's product at 512 MiB, the configuration that hung on
+  candidate 19, finishes with candidate 19's master (MEASURED); every arm rendered is byte-identical,
+  the four-shot CPU fold at the lean limits included (MEASURED). Reviewed by `qf-review-preload`. **In
+  candidate 20, no switch.** Records: [qf-preload.md](qf-preload.md),
+  [reviews/qf-preload.md](reviews/qf-preload.md), [integration.md](integration.md) sections 3 and 11.
+- **`qf-cutoff` (Q16): a steady restoration cutoff.** Switched on, green's cutoff over the full stack
+  and its two halves moves 2.8 % instead of 10.6 %, but the close-up is restored harder (designed noise
+  rise x6.45 against x4.15) and the green-gold scarab is written unrestored (MEASURED); no difference is
+  seen on the close-up and a faint one on the scarab (ARGUED). Off is the base byte for byte on both
+  folds (MEASURED). Reviewed by `qf-review-cutoff`: safe to merge as off; as built, not to be turned on.
+  **In candidate 20 behind `STREHL_RESTORE_STEADY_CUTOFF`, off, not offered in the desktop.** Records:
+  [qf-cutoff.md](qf-cutoff.md), [reviews/qf-cutoff.md](reviews/qf-cutoff.md).
+- **`qf-veil` (Q15): a prototype against the veil at a depth step.** A reasoned negative: four arms
+  behind `STREHL_DEPTH_STEP`; the best takes a tenth off the veil and adds blotches on the glittering
+  weevil (MEASURED). The review corrected the cause (about two thirds of the light enters through the
+  base level, the rest through levels 4 and 5), ran its own experiment, also negative, and named the
+  route: a front layer on a coherent depth surface, about 6 to 9 days. Reviewed by `qf-review-veil`.
+  **Record only**: the code is not merged and is kept as
+  [qf-veil/prototype.patch](qf-veil/prototype.patch). Records: [qf-veil.md](qf-veil.md),
+  [reviews/qf-veil.md](reviews/qf-veil.md).
+- **`qf-survey` (Q7): the close-up calibration survey finishes.** Rig day 12 part 1 confirmed it (three
+  passes, widths 120.2, 116.1 and 117.7 units); part 3 refuted the lens-memory path (the cluster split
+  at whole-unit spacings, the fall-back read 146.3 and then 167.0, and the lens memory carried each
+  reading on); the fix (a run grown by its own median gap, a sparse fall-back never remembered and
+  never coarsening the step, a cap on the default path) held in part 4: every survey read its dense
+  cluster, widths 111.0, 108.6 and 118.9 (MEASURED). Reviewed by `qf-review-survey`, with checks of
+  each later commit. **In candidate 20, no setting.** Records: [qf-survey.md](qf-survey.md),
+  [reviews/qf-survey.md](reviews/qf-survey.md), [rig-day12.md](rig-day12.md).
+- **`qf-key`: a plan to renew the camera host's pairing key.** The plan was read from the code and a
+  script written. The review fixed five defects that could leave the host down or the two sides on
+  different keys, and four smaller ones, tested against a stand-in only (VERIFIED there; the real Pi
+  UNVERIFIED). Reviewed by `qf-review-key`: ready to run after the root's three checks. **Record and
+  script only; the renewal has not been run.** Records: [qf-key.md](qf-key.md),
+  [reviews/qf-key.md](reviews/qf-key.md).
+
+Lanes added during the round:
+
+- **`qf-aperture` (ledger `quality-fixes-aperture-closeup-2026-12-18`): which aperture at the
+  close-up.** From rig day 12's aperture series: f/7.1 carries more fine detail in the frames but is
+  equal in a finished picture; f/5.6 and f/6.3 lose 10 to 18 % of the middle bands in the frames, and
+  f/5.6 keeps the loss in the finished picture (0.80 to 0.88 of f/8 with restoration off), visibly
+  softer on the glints and scale edges; f/11 is plainly softer (MEASURED; what the eye sees ARGUED).
+  Reviewed by `qf-review-aperture`. **Record only.** Records: [aperture-closeup.md](aperture-closeup.md),
+  [reviews/qf-aperture.md](reviews/qf-aperture.md).
+- **`qf-apcompare`: the calibration's aperture comparison repeats.** 17 RAWs an arm, an error from the
+  frames, the standing aperture kept within the error, words that follow the rule. On the rig (rig day
+  12 part 3) all three passes kept f/8, and the readout, the summary and the Plan row agreed (MEASURED);
+  in 337 replays the review never saw f/5.6 or f/11 chosen on real frames. Reviewed by
+  `qf-review-apcompare`. **In candidate 20, no setting.** Records: [qf-apcompare.md](qf-apcompare.md),
+  [reviews/qf-apcompare.md](reviews/qf-apcompare.md).
+- **`rig-day12`: the rig passes.** Part 1 the survey, part 2 the aperture series (330 RAWs), part 3 the
+  aperture comparison and Stop on the real host, part 4 the survey after the cluster fix. Every
+  restore read back equal; the heating was never held (MEASURED). **Record only.** Record:
+  [rig-day12.md](rig-day12.md).
+- **`integration`: candidate 20.** The reviewed lanes merged with no hunk resolved by hand; with every
+  new switch off its masters equal candidate 19's on the GPU fold and, at the lean limits, the CPU fold;
+  rule 51 timings; the package `desktop-0af176782e80c7dc` (MEASURED). No Pi payload: the host keeps
+  candidate 16's programs. Record: [integration.md](integration.md).
+
+### Since the first pass (later on 2026-12-19)
+
+- **Candidate 20 installed on the PC** (01:41 to 01:51, on the owner's word): `desktop-0af176782e80c7dc`,
+  9 of 9 files equal to the package's receipt, both version lines read back, the receiver running from
+  the new files; candidate 19 kept as the roll-back `Strehl-backup-20261219-c19-desktop-ba170de2daa14c26`
+  (MEASURED). No Pi payload. Record:
+  [install-candidate-20-record.md](install-candidate-20-record.md).
+- **The pairing key renewed** in the same session, the reviewed script's first real run (stamp
+  `20261219-014807`): both sides on the new key, the old refused, the host answering the PC's settings
+  (MEASURED). 220 scratch copies of the old key were deleted; the renewal's own backups, which hold the
+  old key, are kept for a roll-back. Same record, section C.
+- **What differed from the steps** (that record, "Differences from the steps"): the root's quiet flag
+  was absent, because another lane's render was to be left running; putting the host's plan back after
+  the service restart needed the camera powered for about 13 s (no lamp, no capture, no live view),
+  since a disconnected host takes no plan; the receiver was started a second time, because the first
+  start sat inside the install agent's tool job object; a different read-only helper (`inst20.py`) read
+  the owner's files. The restart also made the host forget its run counter and the runs it had named.
+- **`qf-restack` (Q1, Q4): the published pictures stacked and exported again** with candidate 20,
+  outside the library. Every fresh file has no black pits and every re-stacked one no zipper or grid
+  (MEASURED). Reviewed by `qf-review-restack`: butterfly, green scarab and glitter weevil safe to
+  replace; dragonfly safe with a caveat (a multicoloured cluster about 10 x 12 px inside one fused
+  glint; its cyan glints are the colour the camera measured, the published white a clip); the
+  green-gold scarab safe from its 12-05 capture, its ladder arm not yet (green speckle beside the
+  stripe, found in candidate 19 too). The Web size, the artist tags and the ground key need the
+  desktop. **Nothing replaced: the owner has been asked.** The review's four lines in
+  `crates/strehl-raw/Cargo.toml` (its diagnostic) are not on main. Records:
+  [qf-restack.md](qf-restack.md), [reviews/qf-restack.md](reviews/qf-restack.md).
+- **`qf-veil-surface` (Q15): the veil's route, step 0 and one further attempt.** Step 0 (a depth
+  surface, a matte and a composite, outside the engine) reported every pass line met. A fresh review,
+  `qf-review-veil-surface`, refuted it: over the close-up's whole frame the composite acts in 53 wrong
+  regions, with black voids at glints in 11 of them; the engine design was undersized; build not
+  funded (MEASURED). One bounded round 2, judged by the review's audit scripts unchanged, failed its
+  lines narrowly: no void and nothing changed outside the targets on five subjects, hairs kept, but the
+  eye still 16 / 10 / 8 % above its own frames at 8 / 16 / 24 px from the edge against a line of 8 %
+  (MEASURED). Routes priced (DERIVED): automatic, depth-bin sums on the device, 12 to 18 days plus 2
+  for the criterion; by hand, a Develop brush with a region re-fold, 7 to 9 days. **Parked pending the
+  owner's answer; records only**, no code merged. Records: [qf-veil-surface.md](qf-veil-surface.md),
+  [reviews/qf-veil-surface.md](reviews/qf-veil-surface.md).
+- **A new lane, `qf-fusion`**, works on the two fusion faults the re-stack's review found (the ladder's
+  speckle and the dragonfly's cluster); its row is in the milestone ledger.
+
+### The replacement and two more lanes (later on 2026-12-19)
+
+- **Two pictures replaced.** The green scarab and the glitter weevil were re-stacked and exported in the
+  owner's library through the installed desktop, 04:00 to 04:31; each master equals the desktop master
+  the review passed, and nothing was overwritten (MEASURED). The desktop's masters differ from the first
+  reviewed ones only by the restoration's stored cutoff, which depends on the history of the owner's
+  engine cache. Records: [qf-restack.md](qf-restack.md) "The replacement",
+  [reviews/qf-restack.md](reviews/qf-restack.md) section 6.
+- **A heal spot for the dragonfly.** One Develop heal over the cluster, tested in scratch, removes its
+  colour and leaves a smooth oval seen at three times; it is kept for the owner's word
+  ([qf-restack.md](qf-restack.md) "A dust spot on the dragonfly's cluster").
+- **`qf-fusion`: reviewed negative.** The lane's fold knee (`STREHL_HIGHLIGHT_FOLD_KNEE`, off) masks the
+  ladder's speckle; the review (`qf-review-fusion`) found the cause in the input-range clamp half
+  engaged, violet and dimmer glints as the knee's costs, and no narrow repair of the cluster (MEASURED).
+  **Record only**: the code is kept as [qf-fusion/fold-knee.patch](qf-fusion/fold-knee.patch). Records:
+  [qf-fusion.md](qf-fusion.md), [reviews/qf-fusion.md](reviews/qf-fusion.md).
+- **`qf-hdrneg` (Q20): reviewed, not a gain.** `STREHL_HDR_CURVE_NEGATIVE=odd` is correct as code and
+  off byte-identical, but farther than today from a hue-and-chroma-keeping reference in the mid-tones on
+  every picture measured, and it whitens the dragonfly's real cyan glint cores (MEASURED; review
+  `qf-review-hdrneg`). Not offered to the owner. **Record only**: the code is kept as
+  [qf-hdrneg/curve-negative-odd.patch](qf-hdrneg/curve-negative-odd.patch). Records:
+  [qf-hdrneg.md](qf-hdrneg.md), [reviews/qf-hdrneg.md](reviews/qf-hdrneg.md).
+- **`qf-pinned` (Q17)** is built (`2036fe231`) and in review; its record comes with its review.
+
+### The root's decisions
+
+- The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
+  the fit of before, bit for bit ([integration.md](integration.md) section 12).
+- The steady restoration cutoff stays off and is not offered in the desktop.
+- The read-ahead's exact budget accounting stays, and camera RAWs are not read ahead (no loss at 3,072
+  or 2,048 MiB; candidate 19's read-ahead of camera RAWs gave nothing from a cold cache and held 1.2 GB
+  more: [integration.md](integration.md) section 11).
+- f/8 stays the standing aperture at the close-up.
+- The veil prototype is not merged; step 0 of the review's route runs as lane `qf-veil-surface`.
+- Rig day 12 part 4 is accepted as "the defect is fixed", although two widths (111.0 and 108.6) fell
+  under the run sheet's 114 line, the second also under its 110 refutation line. The root's reading:
+  the estimator repeats to about 5 % on the rig without a heating hold, the sheet's lines came from one
+  simulated survey, and the suggested step errs fine, not coarse.
+
+### Open now
+
+At the first pass (early on 2026-12-19) candidate 20 was packaged and not installed, the key's renewal
+not run, the re-stack waiting for the install and the veil's step 0 running. All four have moved
+(above). Open now:
+
+- The owner's answers: the green-gold scarab and the butterfly (the seeded ground key), the dragonfly
+  (the heal spot), and whether to park the veil or fund one of its two routes. The green scarab and the
+  glitter weevil are done.
+- The phone is to be paired again: its old link holds the old key.
+- The renewal's backups, which hold the old key, are kept for a roll-back until the root's word.
+- Lane `qf-pinned`'s review is running.
+- What candidate 20 has not proven: [integration.md](integration.md) section 15.

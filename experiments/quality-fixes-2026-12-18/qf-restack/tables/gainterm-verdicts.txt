@@ -1,0 +1,31 @@
+== ggs
+groups 135; verdict changed 0
+off {'pass': 135}
+on  {'pass': 135}
+moves {}
+structure on - off, groups passing in both: n 405 min -0.0006 median 0.0000 max 0.0001; under 0.9 off 0 on 0
+== ggs-ladder
+groups 135; verdict changed 1
+  plane 6: offsets [(0, -2), (1, -2), (1, -1)] do not cover the four CFA parities -> pass | structure [0.0, 0.0, 0.0] -> [1.0, 1.0, 1.0] | gains [1.0, 1.1095, 1.1329, 1.0992]
+off {'pass': 132, 'do not cover': 1, 'disagree locally': 2}
+on  {'pass': 133, 'disagree locally': 2}
+moves {'do not cover -> pass': 1}
+structure on - off, groups passing in both: n 396 min -0.0003 median 0.0000 max 0.0372; under 0.9 off 0 on 0
+== gs
+groups 182; verdict changed 0
+off {'pass': 182}
+on  {'pass': 182}
+moves {}
+structure on - off, groups passing in both: n 546 min -0.0000 median 0.0000 max 0.0435; under 0.9 off 0 on 0
+== gw
+groups 199; verdict changed 0
+off {'pass': 199}
+on  {'pass': 199}
+moves {}
+structure on - off, groups passing in both: n 597 min -0.0002 median 0.0000 max 0.0081; under 0.9 off 0 on 0
+== dfly
+groups 151; verdict changed 0
+off {'pass': 151}
+on  {'pass': 151}
+moves {}
+structure on - off, groups passing in both: n 453 min -0.0004 median 0.0000 max 0.0010; under 0.9 off 0 on 0

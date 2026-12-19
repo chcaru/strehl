@@ -1,0 +1,24 @@
+control on C:/strehl-scratch/impl/qf-review-restack/npy/pub-gs.npy rows 3072..3584: before 395 holes; ten planted; after 400 holes; planted found 5 of 10
+C:/strehl-scratch/impl/qf-review-restack/npy/pub-hq.npy holes 0 pixels 0
+C:/strehl-scratch/impl/qf-review-restack/npy/pub-gs.npy holes 2261 pixels 2404
+C:/strehl-scratch/impl/qf-review-restack/npy/c20-gs.npy holes 1 pixels 1
+C:/strehl-scratch/impl/qf-review-restack/npy/pub-dfly.npy holes 48 pixels 60
+C:/strehl-scratch/impl/qf-review-restack/npy/c20-dfly.npy holes 0 pixels 0
+exit 0
+control: planted 9 px pit inside a glint and a dark line open to the ground -> (1, 9, 9) (expect 1 pit, 9 px)
+fooling input: the same plus a real 4 px dark pore -> (2, 13, 9) (counted: the blind spot)
+pub-hq.npy pits 0 pixels 0 largest 0 (strips of 1024 rows with 8 rows overlap; a pit on an overlap can count twice)
+pub-gs.npy pits 934 pixels 1122 largest 12 (strips of 1024 rows with 8 rows overlap; a pit on an overlap can count twice)
+c20-gs.npy pits 0 pixels 0 largest 0 (strips of 1024 rows with 8 rows overlap; a pit on an overlap can count twice)
+pub-dfly.npy pits 18 pixels 24 largest 4 (strips of 1024 rows with 8 rows overlap; a pit on an overlap can count twice)
+c20-dfly.npy pits 0 pixels 0 largest 0 (strips of 1024 rows with 8 rows overlap; a pit on an overlap can count twice)
+exit 0
+control 1 texture alone: x 0.64 y 0.51
+control 1 texture + 1 % column alternation: x 8.60 y 0.51
+control 2 the same blurred (sigma 0.6): x 8.64 y 0.43  (alternation still read)
+control 2 texture alone blurred (sigma 0.6): x 0.54 y 0.43  (a blur alone does not make a peak)
+C:/Users/chris/Pictures/Strehl/strehl-1795715293316-42828-0/master.tiff box (6420,1590) 256 px: period-2 peak over neighbours x 4.49 y 4.69
+C:/strehl-scratch/impl/restack/dragonfly/master.tiff box (6420,1590) 256 px: period-2 peak over neighbours x 0.81 y 0.90
+C:/Users/chris/Pictures/Strehl/strehl-1796501579584-8236-0/master.tiff box (6976,3136) 256 px: period-2 peak over neighbours x 1.40 y 5.11
+C:/strehl-scratch/impl/restack/green-scarab/master.tiff box (6976,3136) 256 px: period-2 peak over neighbours x 0.97 y 1.21
+exit 0

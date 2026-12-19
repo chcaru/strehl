@@ -1,0 +1,20 @@
+Review of qf-fusion: crops at native scale. "hdr" crops are the finished HDR export at the owner's preset
+(Rec.2020 PQ, quality 100, the published speed, the published recipe); each panel shows the export's 10-bit PQ
+code scaled to 8 bit, no tone mapping, the same for every panel. "master" crops are the linear master through
+the qf-restack transform T3 (x 1/4, soft knee, sRGB). File names give origin x, y (master px), size and zoom.
+Panels left to right as named: c20 = candidate 20 as installed (knee off), k4 = STREHL_HIGHLIGHT_FOLD_KNEE=4,
+k1 = knee 1, fusoff = STREHL_HIGHLIGHT_FUSION=off.
+
+01-cost-ladder-hdr-violet-c20-k4-fusoff-5580-4840-160-z2.png
+  For the owner (the worst cost). Green-gold scarab, ladder capture, the dark stripe beside the speckled band.
+  The knee draws a violet streak down the dark stripe's faint reflection and violet dots, where today's file
+  and fusion off draw it grey-white.
+02-gain-ladder-hdr-speckle-c20-k4-fusoff-5420-4770-180-z2.png
+  For the owner (the clearest gain). The same capture, the band's right edge. Today: bright green speckle along
+  the edge. Knee 4: most of it gone, a sparser blue-grey speckle left. Fusion off: clean edge, but the pink-violet
+  patch the ladder fixed is back at the left.
+03-left-dfly-cluster-master-c20-k4-k1-fusoff-5720-2660-128-T3z3.png
+  For the owner (the worst thing left). Dragonfly, the multicoloured cluster inside the glint. Knee 4 leaves it
+  as it is; knee 1 shifts it but leaves it; fusion off removes it and draws the glint as a large white plateau.
+04-cost-ladder-hdr-stripe-gaps-c20-k4-4880-4530-128-z3.png
+  Evidence. The ladder's fused white stripe: the knee tints the darker gaps inside the stripe lilac.

@@ -1,0 +1,27 @@
+{'id': 'cu-E1', 'cat': 'near margin', 'D': 36.8, 'alpha': 1.0, 'near': True, 'T': 9.0, 'hand': [30, 42], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-E2', 'cat': 'near margin', 'D': 48.8, 'alpha': 1.0, 'near': True, 'T': 9.0, 'hand': [41, 52], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-E3', 'cat': 'near margin', 'D': 45.7, 'alpha': 1.0, 'near': True, 'T': 9.0, 'hand': [40, 52], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-I1', 'cat': 'plain', 'D': 40.4, 'alpha': 0.0, 'near': False, 'T': 9.0, 'hand': [34, 44], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-I2', 'cat': 'plain', 'D': 57.5, 'alpha': 0.0, 'near': False, 'T': 9.0, 'hand': [50, 62], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-P1', 'cat': 'glint', 'D': 17.0, 'alpha': 0.0, 'near': False, 'T': 9.0, 'hand': [14, 22], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-P2', 'cat': 'glint', 'D': 22.1, 'alpha': 0.0, 'near': False, 'T': 9.0, 'hand': [16, 26], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-P3', 'cat': 'glint', 'D': 53.6, 'alpha': 0.0, 'near': False, 'T': 9.0, 'hand': [48, 58], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-P4', 'cat': 'plain', 'D': 36.7, 'alpha': 0.0, 'near': False, 'T': 9.0, 'hand': [31, 41], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-F1', 'cat': 'hair', 'D': 28.4, 'alpha': 0.0, 'near': False, 'T': 9.0, 'hand': [24, 36], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-F2', 'cat': 'hair', 'D': 52.1, 'alpha': 0.0, 'near': False, 'T': 9.0, 'hand': [44, 58], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-F3', 'cat': 'hair', 'D': 42.7, 'alpha': 1.0, 'near': True, 'T': 9.0, 'hand': [37, 47], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-S1', 'cat': 'hair', 'D': 63.0, 'alpha': 0.75, 'near': True, 'T': 9.0, 'hand': [58, 63], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-S2', 'cat': 'hair', 'D': 63.0, 'alpha': 0.96, 'near': True, 'T': 9.0, 'hand': [58, 63], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-C1', 'cat': 'hair', 'D': 20.6, 'alpha': 0.0, 'near': False, 'T': 9.5, 'hand': [16, 27], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-C2', 'cat': 'hair', 'D': 20.6, 'alpha': 0.0, 'near': False, 'T': 9.5, 'hand': [14, 26], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-C3', 'cat': 'hair', 'D': 26.5, 'alpha': 0.0, 'near': False, 'T': 9.5, 'hand': [21, 32], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-C4', 'cat': 'plain', 'D': 16.1, 'alpha': 0.0, 'near': False, 'T': 9.5, 'hand': [12, 21], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-C5', 'cat': 'plain', 'D': 21.8, 'alpha': 0.0, 'near': False, 'T': 9.5, 'hand': [18, 30], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-C6', 'cat': 'glint', 'D': 8.0, 'alpha': 0.0, 'near': False, 'T': 9.5, 'hand': [0, 12], 'pass': True, 'in_front_frames': 0.0, 'in_front_T': 0.0}
+{'id': 'cu-C7', 'cat': 'hair', 'D': 0.0, 'alpha': 0.0, 'near': False, 'T': 9.5, 'pass': 'unreadable'}
+{'id': 'cu-G1', 'cat': 'ground', 'D': None, 'alpha': 0.0, 'near': False, 'T': 9.0, 'pass': True}
+{'id': 'cu-G2', 'cat': 'ground', 'D': None, 'alpha': 0.0, 'near': False, 'T': 9.0, 'pass': True}
+{'id': 'cu-G3', 'cat': 'ground', 'D': 59.7, 'alpha': 0.94, 'near': True, 'T': 9.0, 'pass': False}
+{'id': 'cu-G4', 'cat': 'ground', 'D': 0.0, 'alpha': 0.0, 'near': False, 'T': 9.5, 'pass': True}
+{'id': 'cu-G5', 'cat': 'ground', 'D': None, 'alpha': 0.0, 'near': False, 'T': 9.5, 'pass': True}
+surface 20 / 20 ground 4 / 5

@@ -1,0 +1,7 @@
+cu         void px (under half of today)     95 in   11 components; composite <= 0:      3 px in    3 components
+cu-argmax  void px (under half of today)    485 in   70 components; composite <= 0:      8 px in    3 components
+gw         void px (under half of today)      0 in    0 components; composite <= 0:      0 px in    0 components
+sc         void px (under half of today)   1020 in   29 components; composite <= 0:     83 px in   11 components
+sc-argmax  void px (under half of today)    676 in   24 components; composite <= 0:     20 px in    4 components
+bf         void px (under half of today)   1053 in   75 components; composite <= 0:     25 px in    9 components
+hq         void px (under half of today)      0 in    0 components; composite <= 0:      0 px in    0 components

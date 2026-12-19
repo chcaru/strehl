@@ -1,0 +1,1 @@
+{'label': 'gw-agg', 'regions': 5, 'regions_4px_or_more': 3, 'changed_share': 9.561361615549783e-05, 'changed_l1px': 197, 'darker_share_of_changed': 0.8324873096446701, 'matte_share': 0.0026864028701557388, 'matte_components': 444, 'matte_components_no_action': 441, 'matte_no_action_l1px': 5223, 'white': 0.2596835210837681, 'abs_floor': 7.466075012207088, 'T': 24.0, 'mode': 'agg'}

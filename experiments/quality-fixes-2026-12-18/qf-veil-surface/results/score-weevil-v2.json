@@ -1,0 +1,306 @@
+{
+ "surface_points": 18,
+ "surface_pass": 17,
+ "surface_share": 0.944,
+ "ground_points": 3,
+ "ground_pass": 3,
+ "points": [
+  {
+   "id": "gw-D1",
+   "cat": "plain",
+   "D": 68.2,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    60,
+    76
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-D2",
+   "cat": "plain",
+   "D": 83.4,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    70,
+    92
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-D3",
+   "cat": "hair",
+   "D": 84.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    72,
+    92
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-M1",
+   "cat": "near margin",
+   "D": 132.2,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    60,
+    76
+   ],
+   "pass": false,
+   "in_front_frames": 56.2,
+   "in_front_T": 2.34
+  },
+  {
+   "id": "gw-M2",
+   "cat": "near margin",
+   "D": 74.1,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    60,
+    84
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-M3",
+   "cat": "near margin",
+   "D": 89.8,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    80,
+    100
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-P1",
+   "cat": "glint",
+   "D": 77.9,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    64,
+    88
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-P2",
+   "cat": "glint",
+   "D": 80.1,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    64,
+    92
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-P3",
+   "cat": "plain",
+   "D": 81.6,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    68,
+    92
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-P4",
+   "cat": "glint",
+   "D": 99.7,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    88,
+    120
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-P5",
+   "cat": "glint",
+   "D": 109.1,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    96,
+    124
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-P6",
+   "cat": "glint",
+   "D": 116.9,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    96,
+    128
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-P7",
+   "cat": "plain",
+   "D": 100.3,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    88,
+    108
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-P8",
+   "cat": "glint",
+   "D": 113.6,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    96,
+    124
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-T1",
+   "cat": "hair",
+   "D": 175.8,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    160,
+    196
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-T2",
+   "cat": "hair",
+   "D": 193.4,
+   "alpha": 0.15,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    180,
+    204
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-T3",
+   "cat": "plain",
+   "D": 173.1,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "hand": [
+    160,
+    188
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-T4",
+   "cat": "hair",
+   "D": 161.7,
+   "alpha": 0.0,
+   "near": false,
+   "T": 22.5,
+   "hand": [
+    148,
+    184
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "gw-G1",
+   "cat": "ground",
+   "D": null,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "pass": true
+  },
+  {
+   "id": "gw-G2",
+   "cat": "ground",
+   "D": 172.3,
+   "alpha": 0.0,
+   "near": false,
+   "T": 24.0,
+   "pass": true
+  },
+  {
+   "id": "gw-G3",
+   "cat": "ground",
+   "D": null,
+   "alpha": 0.0,
+   "near": false,
+   "T": 22.5,
+   "pass": true
+  }
+ ]
+}

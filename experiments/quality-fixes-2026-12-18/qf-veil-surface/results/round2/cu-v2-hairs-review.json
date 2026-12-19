@@ -1,0 +1,44 @@
+{
+ "npz": "C:/strehl-scratch/impl/qf-veil-surface/cu-v2-rect0.npz",
+ "opt": null,
+ "hairs": [
+  {
+   "name": "seta-glow-over-eye",
+   "bandpass_ratio": 1.0,
+   "ridge_ratio": 1.0
+  },
+  {
+   "name": "seta-over-eye-lower",
+   "bandpass_ratio": 1.0,
+   "ridge_ratio": 1.0
+  },
+  {
+   "name": "eye-margin-strands",
+   "bandpass_ratio": 1.183,
+   "ridge_ratio": 0.964
+  },
+  {
+   "name": "eye-margin-strands-b",
+   "bandpass_ratio": 0.986,
+   "ridge_ratio": 0.99
+  },
+  {
+   "name": "pronotum-hairs-at-edge",
+   "bandpass_ratio": 0.998,
+   "ridge_ratio": 1.0
+  },
+  {
+   "name": "pronotum-hairs-at-edge-b",
+   "bandpass_ratio": 1.046,
+   "ridge_ratio": 0.999
+  },
+  {
+   "name": "eye-interior-specks",
+   "bandpass_ratio": 1.009,
+   "ridge_ratio": 0.991
+  }
+ ],
+ "ground": [],
+ "dark": [],
+ "moved_share": 0.0403
+}

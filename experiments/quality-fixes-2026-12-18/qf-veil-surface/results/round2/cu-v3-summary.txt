@@ -1,0 +1,1 @@
+{'label': 'cu-v3', 'regions': 12, 'regions_4px_or_more': 5, 'changed_share': 0.0003879281025745672, 'changed_l1px': 1460, 'darker_share_of_changed': 1.0, 'matte_share': 0.0010779618576335747, 'matte_components': 1, 'matte_components_no_action': 0, 'matte_no_action_l1px': 0, 'white': 0.9701706625640389, 'abs_floor': 28.454174466797756, 'T': 8.5, 'mode': 'criterion-v3'}

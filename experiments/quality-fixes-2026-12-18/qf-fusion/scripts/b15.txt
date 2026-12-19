@@ -1,0 +1,4 @@
+# The CPU arms again with 2 decoders (the first stopped at 10.0 GB).
+stack N-k1-cpu fix3 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1 STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=2 STREHL_PYRAMID_WORKERS=1 STREHL_GPU_FOLD=off
+stack N-off-cpu fix3 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=2 STREHL_PYRAMID_WORKERS=1 STREHL_GPU_FOLD=off
+stack N-c20-cpu c20 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=2 STREHL_PYRAMID_WORKERS=1 STREHL_GPU_FOLD=off

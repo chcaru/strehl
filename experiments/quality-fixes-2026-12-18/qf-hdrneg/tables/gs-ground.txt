@@ -1,0 +1,4 @@
+black px: pass 41135981 odd 41136081; open ground (black and over 16 px from a lit px of pass): 39972429
+black in pass, not in odd: 4774 px; in the mask 71, outside 4703; in the open ground 0; largest code pass 0 odd 9
+black in odd, not in pass: 4874 px; in the mask 43, outside 4831; in the open ground 0; largest code pass 5 odd 0
+open ground all black in odd: True

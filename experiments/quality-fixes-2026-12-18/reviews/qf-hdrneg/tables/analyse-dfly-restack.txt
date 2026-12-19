@@ -1,0 +1,44 @@
+=== dfly-restack: {'width': 9504, 'height': 6336, 'contrast': 0.55, 'white': 203, 'peak': 1000, 'pixels': 60217344, 'negative': 610404, 'own_curve_mismatch': 0, 'changed_none_negative_developed': 0, 'changed_none_negative_light': 0, 'negative_with_y_le_0': 0}
+records 4335640, negative 610404 (1.01 % of the frame)
+metric controls on the in-gamut sample (refY as the input):
+  self: dE p50/p99 0 / 0
+  chroma x1.3 (linear): chroma ratio p5/50/95 1.22 / 1.26 / 1.31; |hue turn| p50/95 1.18 / 2.27 deg; dE p50 0
+  30 % toward grey: chroma ratio p5/50/95 0.697 / 0.724 / 0.755; |hue turn| p50/95 1.27 / 2.59 deg; dE p50 0
+  hue +10 deg in T-P: hue turn p5/50/95 10 / 10 / 10
+  in gamut, today vs refY (n=477934): dE p50/p95 3.08 / 12.4; chroma/ref p5/50/95 0.929 / 1.15 / 1.32; |hue| p50/95 0.938 / 3.48
+  in gamut, today vs refM (n=477934): dE p50/p95 3.92 / 14.6; chroma/ref p5/50/95 0.935 / 1.13 / 1.29; |hue| p50/95 0.945 / 3.53
+  ground (negative, under 0.5 nit, n=25993): |light change| p50/p99/max nits 0.0077/1.4/6.7; black in today, not in odd: 0; black in odd, not in today: 0; odd light max over these 19.8 nits (today 13.5)
+negative pixels, visible (refY over 0.5 nit):
+  vs refY (n=584411): dE p50/p95/p99 pass 12.2 / 53.7 / 91.7 | odd 11.5 / 37 / 57.3; odd nearer on 60.4 %; gain form dE p50/p95 10.9 / 34.2
+    chroma/ref p5/50/95 pass 0.896 / 1.08 / 1.39 | odd 0.898 / 1.05 / 1.31; |hue turn| p50/95 pass 3.33 / 9.85 | odd 4.58 / 9.28
+  vs refM (n=584411): dE p50/p95/p99 pass 13 / 34.1 / 55 | odd 11.4 / 27.8 / 38.9; odd nearer on 65.8 %; gain form dE p50/p95 10.7 / 26.8
+    chroma/ref p5/50/95 pass 0.913 / 1.06 / 1.25 | odd 0.909 / 1.02 / 1.16; |hue turn| p50/95 pass 3.45 / 9.31 | odd 4.65 / 8.73
+by refY light (nits): n; dE ITP p50 to refY pass/odd/gain; odd nearer than pass %; look gain s; dE p50 to look-matched pass/odd/gain; chroma/look p50 pass/odd/gain
+  [0.5,5) n=137575: 9.71/8.42/8.46; 95 %; s 1.105; 5.95/6.48/6.36; 1.038/0.993/0.997
+  [5,20) n=101839: 12.79/12.11/12.05; 88 %; s 1.290; 13.37/18.33/16.35; 0.882/0.836/0.853
+  [20,50) n=65599: 8.25/9.51/8.27; 21 %; s 1.261; 18.67/24.15/19.74; 0.830/0.792/0.823
+  [50,100) n=64613: 5.01/7.43/4.17; 10 %; s 1.153; 17.22/20.25/15.59; 0.840/0.815/0.855
+  [100,203) n=78980: 16.02/16.14/15.79; 32 %; s 0.955; 14.29/14.58/14.88; 0.968/0.972/0.998
+  [203,1000000000.0) n=135805: 30.55/25.59/17.76; 64 %; s 0.654; 52.42/49.19/37.38; 1.715/1.757/1.541
+continuity: chroma/refY p50 by min/max of pre (just inside vs just outside sRGB):
+    [+0.05,+0.10) n=   18947: pass 1.086 odd 1.086; dE to refY p50 pass 5.68 odd 5.68
+    [+0.00,+0.05) n=   17095: pass 1.093 odd 1.093; dE to refY p50 pass 7.01 odd 7.01
+    [-0.05,+0.00) n=  187127: pass 1.112 odd 1.085; dE to refY p50 pass 9.34 odd 8.93
+    [-0.10,-0.05) n=  109072: pass 1.114 odd 1.051; dE to refY p50 pass 11.66 odd 10.60
+    [-0.30,-0.10) n=  255038: pass 1.034 odd 1.008; dE to refY p50 pass 17.13 odd 15.94
+    [-10.00,-0.30) n=   33174: pass 0.994 odd 0.995; dE to refY p50 pass 28.14 odd 22.33
+  bright negative, 50-203 nits:
+  vs refY (n=143593): dE p50/p95/p99 pass 10.2 / 31.6 / 53.3 | odd 10.5 / 31.3 / 46.9; odd nearer on 22.5 %; gain form dE p50/p95 9.46 / 33.2
+    chroma/ref p5/50/95 pass 0.862 / 0.944 / 1.01 | odd 0.858 / 0.935 / 1.01; |hue turn| p50/95 pass 3.58 / 9 | odd 3.48 / 9.21
+  vs refM (n=143593): dE p50/p95/p99 pass 12.6 / 34.4 / 42.5 | odd 13.1 / 34.5 / 44.5; odd nearer on 32.3 %; gain form dE p50/p95 11.6 / 33.5
+    chroma/ref p5/50/95 pass 0.89 / 0.955 / 1.01 | odd 0.883 / 0.94 / 1.02; |hue turn| p50/95 pass 3.66 / 9.25 | odd 3.54 / 9.41
+    R:G:B median (G=1): master [-0.176  1.     1.792], pre [-0.27   1.     1.853], pass [-0.247  1.     1.53 ], odd [-0.224  1.     1.531], refY [-0.271  1.     1.85 ]
+    light nits p50/p99: pass 103 / 171 odd 104 / 171 refY 107 / 201; peak-clamped channel: pass 0.0 % odd 0.0 %
+  bright negative, over 203 nits (glints):
+  vs refY (n=135805): dE p50/p95/p99 pass 30.5 / 88.4 / 110 | odd 25.6 / 54.6 / 63.8; odd nearer on 64.2 %; gain form dE p50/p95 17.8 / 47.5
+    chroma/ref p5/50/95 pass 0.911 / 1.12 / 3.4 | odd 0.921 / 1.15 / 2.07; |hue turn| p50/95 pass 7.28 / 15.1 | odd 6.7 / 11.6
+  vs refM (n=135805): dE p50/p95/p99 pass 22.6 / 52.4 / 76.1 | odd 18.4 / 30.5 / 40.7; odd nearer on 51.9 %; gain form dE p50/p95 13 / 29.4
+    chroma/ref p5/50/95 pass 0.906 / 1.1 / 2.03 | odd 0.89 / 1.09 / 1.22; |hue turn| p50/95 pass 7.08 / 11.5 | odd 5.84 / 9.82
+    R:G:B median (G=1): master [-0.236  1.     1.567], pre [-0.33   1.     1.611], pass [-0.518  1.     1.286], odd [-0.446  1.     1.295], refY [-0.188  1.     1.483]
+    light nits p50/p99: pass 292 / 1e+03 odd 319 / 1e+03 refY 384 / 1e+03; peak-clamped channel: pass 15.2 % odd 21.9 %
+

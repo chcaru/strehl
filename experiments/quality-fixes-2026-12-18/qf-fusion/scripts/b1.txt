@@ -1,0 +1,5 @@
+# Reproduce on candidate 20 with the renders' own in-focus maps: ladder default and fusion off; dragonfly default and fusion off.
+stack L0 c20 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt
+stack Lfusoff c20 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FUSION=off
+stack D0 c20 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt
+stack Dfusoff c20 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_HIGHLIGHT_FUSION=off

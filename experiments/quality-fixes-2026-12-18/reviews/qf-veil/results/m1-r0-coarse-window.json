@@ -1,0 +1,109 @@
+{
+ "npz": "C:/strehl-scratch/impl/qf-review-veil/m1-r0-cw.npz",
+ "opt": [
+  2.0,
+  8.0,
+  5.0
+ ],
+ "eye_today": {
+  "-80": 0.047,
+  "-64": 0.013,
+  "-48": 0.402,
+  "-32": 0.43,
+  "-24": 0.71,
+  "-16": 0.975,
+  "-8": 2.047,
+  "-4": 2.564,
+  "0": 4.597,
+  "8": 5.548
+ },
+ "eye_arm_own_edges": {
+  "-80": 0.028,
+  "-64": -0.016,
+  "-48": 0.304,
+  "-32": 0.315,
+  "-24": 0.51,
+  "-16": 0.858,
+  "-8": 1.875,
+  "-4": 2.442,
+  "0": 4.9,
+  "8": 5.566
+ },
+ "eye_arm_today_edges": {
+  "-80": 0.017,
+  "-64": -0.016,
+  "-48": 0.338,
+  "-32": 0.315,
+  "-24": 0.483,
+  "-16": 0.858,
+  "-8": 1.913,
+  "-4": 2.442,
+  "0": 4.642,
+  "8": 5.472
+ },
+ "bright_side_arm_over_today": {
+  "4": 0.979,
+  "8": 0.979,
+  "16": 0.974,
+  "24": 0.966,
+  "32": 0.963,
+  "40": 0.954
+ },
+ "hairs": [
+  {
+   "name": "club-setae-a",
+   "skipped": "outside the dump"
+  },
+  {
+   "name": "club-setae-b",
+   "skipped": "outside the dump"
+  },
+  {
+   "name": "club-rim-bristles",
+   "skipped": "outside the dump"
+  },
+  {
+   "name": "fringe-setae-a",
+   "bandpass_ratio": 1.066,
+   "ridge_ratio": 0.993
+  },
+  {
+   "name": "fringe-setae-b",
+   "bandpass_ratio": 1.016,
+   "ridge_ratio": 0.999
+  },
+  {
+   "name": "hair-over-eye",
+   "bandpass_ratio": 1.05,
+   "ridge_ratio": 0.999
+  }
+ ],
+ "ground": [
+  {
+   "at": [
+    1000,
+    100,
+    256
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    4000,
+    600,
+    256
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    3000,
+    3200,
+    256
+   ],
+   "skipped": "outside the dump"
+  }
+ ],
+ "dark": [],
+ "moved_share": 0.3805
+}

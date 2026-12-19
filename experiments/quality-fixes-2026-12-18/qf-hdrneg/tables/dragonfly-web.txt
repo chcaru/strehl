@@ -1,0 +1,29 @@
+dragonfly-web: 2546x1697, dtype uint16, max code pass 774 odd 774, scale 1023.0
+  moved by >= 1 codes: 597256 px (13.824 %)
+  moved by >= 4 codes: 66713 px (1.544 %)
+  moved by >= 16 codes: 12506 px (0.289 %)
+  largest change: 683 codes
+  R: mean signed change over moved px +2.48 codes; up 197012, down 160886
+  G: mean signed change over moved px +0.13 codes; up 159600, down 146331
+  B: mean signed change over moved px +0.12 codes; up 246226, down 241307
+  dE ITP over moved px: p50 1.13 p95 3.07 p99 9.24 max 102.18; over 1: 424061 px (9.815 % of frame), over 3: 31496
+  chroma odd/pass over moved px: p5 0.000 p50 1.000 p95 1.207; share less chromatic 0.553
+  hue turn (deg) over moved px: p5 -34.38 p50 +0.00 p95 +13.53; |turn| p99 146.80
+  luminance odd/pass over moved px: p1 0.9128 p5 0.9679 p50 1.0014 p95 1.0417 p99 1.1380
+  light of moved px (pass, nits): p5 0.000 p50 0.636 p95 93.509
+  moved px on edges (top decile of gradient): 25.3 %
+  Laplacian rms over moved px (codes): pass 146.19 odd 143.34
+  tiles by mean dE ITP over the tile (x, y of the tile origin: mean dE, moved share, mean dE of moved):
+    (2048, 256): 1.375, 0.522, 2.63
+    (1792, 256): 1.318, 0.543, 2.43
+    (1536, 512): 1.285, 0.409, 3.14
+    (2304, 256): 0.936, 0.283, 3.31
+    (1536, 256): 0.723, 0.401, 1.80
+    (2304, 512): 0.646, 0.321, 2.01
+    (1280, 256): 0.456, 0.344, 1.32
+    (1792, 512): 0.454, 0.313, 1.45
+  ground: all-zero px pass 2912306 odd 2912825; zero in pass and not in odd 26155; zero in odd and not in pass 26674
+  corner top-left: 0.00000 -> 0.00000 nits
+  corner top-right: 0.00000 -> 0.00000 nits
+  corner bottom-left: 0.00000 -> 0.00000 nits
+  corner bottom-right: 0.00000 -> 0.00000 nits

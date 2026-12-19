@@ -1,0 +1,2 @@
+T (frames) 9.0 S 27.0 surface share 0.778 near-layer share 0.1633
+T (frames) 9.5 S 28.5 surface share 0.933 near-layer share 0.0028

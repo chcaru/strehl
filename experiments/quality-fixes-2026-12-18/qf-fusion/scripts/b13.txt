@@ -1,0 +1,11 @@
+# Proofs on the final build (fix3), after the checks (no compile beside a render).
+# Off on the GPU fold: the ladder and the dragonfly against candidate 20's masters; the weevil (no highlight frames)
+# on candidate 20 and with the knee at 4.
+stack Loff3 fix3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt
+stack Doff3 fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt
+stack W0 c20 D:\StrehlCaptures\stack-1795460665629-8651 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\weevil-s4.warpmap.txt
+stack Wk4 fix3 D:\StrehlCaptures\stack-1795460665629-8651 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\weevil-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4
+# The device finish against the CPU finish with the knee on (restoration off: one finish).
+stack Lk4fc fix3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4 STREHL_OPTICAL_RESTORE=off STREHL_FINISH_CHECK=1
+# Night 11's product at the lean limits, restoration off: GPU fold with the knee at 1 and 4, then the CPU fold.
+stack N-k1-gpu fix3 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_HIGHLIGHT_FOLD_KNEE=1 STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1

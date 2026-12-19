@@ -1,0 +1,12 @@
+# qf-review-fusion batch 1: identity of the reviewer's own build, the knee, fusion off, and the finish dumps with
+# a wider region (master 5000..5800 x 4500..5100: the band edge, the band, the leg). rv1 = lane head 3120d68b4.
+stack L0rv rv1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\ladder-s4.warpmap.txt
+stack Lk4 rv1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4
+stack Lfusoff c20 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FUSION=off
+stack Ldump rv1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\ladder-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_DEVICE_FINISH=off STREHL_QF_FINISH_DUMP=C:\strehl-scratch\impl\qf-review-fusion\dumps\Ldump STREHL_QF_FINISH_ROI=2500,2250,400,300
+stack Ldumpoff rv1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\ladder-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_DEVICE_FINISH=off STREHL_HIGHLIGHT_FUSION=off STREHL_QF_FINISH_DUMP=C:\strehl-scratch\impl\qf-review-fusion\dumps\Ldumpoff STREHL_QF_FINISH_ROI=2500,2250,400,300
+stack Lk4dump rv1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\ladder-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off STREHL_DEVICE_FINISH=off STREHL_HIGHLIGHT_FOLD_KNEE=4 STREHL_QF_FINISH_DUMP=C:\strehl-scratch\impl\qf-review-fusion\dumps\Lk4dump STREHL_QF_FINISH_ROI=2500,2250,400,300
+# The existing engine switch that averages the coarsest Laplacian bands (a repair of the coarse selection's
+# bias, the cause the dumps point to), at the owner's settings otherwise.
+stack Lmc3 c20 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\ladder-s4.warpmap.txt STREHL_PYRAMID_MEAN_COARSE=3
+stack Lmc3off c20 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\ladder-s4.warpmap.txt STREHL_PYRAMID_MEAN_COARSE=3 STREHL_HIGHLIGHT_FUSION=off

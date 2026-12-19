@@ -1,0 +1,12 @@
+# qf-review-fusion batch 4: the knee swept on the held-out green scarab (S4 map of S0rv pinned), fusion off, then the HDR exports.
+stack S0pin rv1 D:\StrehlCaptures\stack-1796268703331-23913 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\gs-s4.warpmap.txt
+stack Sk16 rv1 D:\StrehlCaptures\stack-1796268703331-23913 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\gs-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=16
+stack Sk8 rv1 D:\StrehlCaptures\stack-1796268703331-23913 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\gs-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=8
+stack Sk4 rv1 D:\StrehlCaptures\stack-1796268703331-23913 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\gs-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4
+stack Sk2 rv1 D:\StrehlCaptures\stack-1796268703331-23913 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\gs-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=2
+stack Sk1 rv1 D:\StrehlCaptures\stack-1796268703331-23913 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\gs-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=1
+stack Sfusoff c20 D:\StrehlCaptures\stack-1796268703331-23913 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\maps\gs-s4.warpmap.txt STREHL_HIGHLIGHT_FUSION=off
+develop Lk4x rv1 C:\strehl-scratch\impl\qf-review-fusion\work\Lk4\master.tiff C:\strehl-scratch\impl\qf-review-fusion\recipes\ggs.json 2
+develop Lfusoffx c20 C:\strehl-scratch\impl\qf-review-fusion\work\Lfusoff\master.tiff C:\strehl-scratch\impl\qf-review-fusion\recipes\ggs.json 2
+develop Dk4x rv1 C:\strehl-scratch\impl\qf-review-fusion\work\Dk4\master.tiff C:\strehl-scratch\impl\qf-review-fusion\recipes\dfly.json 0
+develop Sk4x rv1 C:\strehl-scratch\impl\qf-review-fusion\work\Sk4\master.tiff C:\strehl-scratch\impl\qf-review-fusion\recipes\gs.json 0

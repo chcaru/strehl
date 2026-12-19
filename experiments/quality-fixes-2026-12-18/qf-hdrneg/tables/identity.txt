@@ -1,0 +1,15 @@
+subject	settings	arms	against base
+dragonfly	hdr	base 659f576c74716a2c	odd differs
+dragonfly	web	base 09b333bcf1fed523	odd differs
+glitter-weevil	hdr	base de8dfd46c6b47c83	odd differs
+glitter-weevil	web	base 5bcbec02fdfc711b	odd differs
+green-gold-scarab	hdr	base 2db2400afdc76dc9	unset EQUAL; pass EQUAL; odd differs
+green-gold-scarab	sdr-full	base 4cd2412d30c01c85	odd EQUAL
+green-gold-scarab	sdr-web	base 3f731b9da09edc58	odd EQUAL
+green-gold-scarab	web	base 030bf55c83806fb7	unset EQUAL; pass EQUAL; odd differs
+green-scarab	hdr	base bbdd41f3fa7c1d3a	odd differs
+green-scarab	web	base a7ac78bd9f30602a	odd differs
+moth	hdr	base b37a5c163d56a229	unset EQUAL; pass EQUAL; odd differs
+moth	sdr-full	base b04a5c4cacf92469	odd EQUAL
+moth	sdr-web	base fb78163a767e9cfe	odd EQUAL
+moth	web	base 34f3a13f13e584b3	unset EQUAL; pass EQUAL; odd differs

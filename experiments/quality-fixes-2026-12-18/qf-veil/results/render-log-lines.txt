@@ -1,0 +1,34 @@
+== today-base
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+memory plan     : 1 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== today-nr
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== dump-nr3
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: the depth-step region dump is on); CPU fold
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: the depth-step region dump is on); CPU fold
+== front-nr
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 1 execution threads
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: the depth-step region dump is on); CPU fold
+STOPPED by the watchdog: available 8.4 GB under 10
+== m1-front4
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: the depth-step region dump is on); CPU fold
+depth step      : STREHL_DEPTH_STEP (15 bins of 4 frames, depth from level 1, cover 0.5): coefficients composed from the fine depth: b2 0.4 %, b3 0.3 %, b4 0.4 %, b5 0.5 %, b6 1.4 %, b7 1.8 %
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+== gw-front4
+memory plan     : 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: the depth-step prototype is on); CPU fold
+depth step      : STREHL_DEPTH_STEP (75 bins of 4 frames, depth from level 1, cover 0.5): coefficients composed from the fine depth: b2 0.4 %, b3 0.4 %, b4 0.3 %, b5 0.2 %, b6 0.2 %, b7 0.4 %
+memory plan     : 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+== id3-front-cpu
+memory plan     : 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: the depth-step prototype is on); CPU fold
+depth step      : STREHL_DEPTH_STEP (9 bins of 4 frames, depth from level 1, cover 0.5): coefficients composed from the fine depth: b2 2.4 %, b3 1.6 %, b4 1.0 %, b5 0.6 %, b6 0.7 %, b7 1.1 %
+memory plan     : 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 2 execution threads

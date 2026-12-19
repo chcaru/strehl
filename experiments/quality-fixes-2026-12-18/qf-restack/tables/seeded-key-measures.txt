@@ -1,0 +1,18 @@
+control hard cut at 40 px: best score 1.401
+control smooth fade to zero: best score 0.032
+ggs-nokey.npy corners TL/TR/BL/BR: 0.0053 nits 0.00 zero | 0.0067 nits 0.00 zero | 0.0058 nits 0.00 zero | 0.0058 nits 0.00 zero
+ggs-key.npy corners TL/TR/BL/BR: 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero
+bfly-nokey.npy corners TL/TR/BL/BR: 0.0635 nits 0.00 zero | 1.8938 nits 0.00 zero | 0.0138 nits 0.00 zero | 0.0180 nits 0.00 zero
+bfly-key.npy corners TL/TR/BL/BR: 0.0389 nits 0.95 zero | 1.8911 nits 0.09 zero | 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero
+ggs-key.npy: blocks with a cut 431
+  block (6912,2816) 128 px: 206 cut pixels, mean 0.009 nits, score 0.12
+  block (2048,5120) 128 px: 335 cut pixels, mean 0.007 nits, score 0.12
+  block (2304,2944) 128 px: 648 cut pixels, mean 0.004 nits, score 0.10
+  block (4864,512) 128 px: 427 cut pixels, mean 0.005 nits, score 0.10
+  block (6144,1920) 128 px: 295 cut pixels, mean 0.005 nits, score 0.09
+bfly-key.npy: blocks with a cut 232
+  block (8960,3712) 128 px: 538 cut pixels, mean 0.010 nits, score 0.23
+  block (9088,3968) 128 px: 480 cut pixels, mean 0.010 nits, score 0.22
+  block (8960,3584) 128 px: 546 cut pixels, mean 0.010 nits, score 0.22
+  block (3328,5376) 128 px: 788 cut pixels, mean 0.008 nits, score 0.22
+  block (9344,4736) 128 px: 610 cut pixels, mean 0.008 nits, score 0.21

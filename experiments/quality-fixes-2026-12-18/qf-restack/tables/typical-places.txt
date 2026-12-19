@@ -1,0 +1,5 @@
+pub-ggs.npy candidates 57; chosen tile (4608,3584) 256 px, fine band 0.02725, median level 0.100
+pub-gs.npy candidates 31; chosen tile (6656,2560) 256 px, fine band 0.01738, median level 0.012
+pub-gw.npy candidates 76; chosen tile (6656,2816) 256 px, fine band 0.02833, median level 0.071
+pub-dfly.npy candidates 39; chosen tile (4608,1280) 256 px, fine band 0.01074, median level 0.004
+pub-bfly.npy candidates 43; chosen tile (512,512) 256 px, fine band 0.02198, median level 0.137

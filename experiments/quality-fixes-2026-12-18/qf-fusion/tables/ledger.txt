@@ -1,0 +1,141 @@
+2026-12-19 03:13:14 L0 lock taken: idle_s 63784 wow 0 available 32.1 GB
+2026-12-19 03:14:25 L0 c20 stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lowest-available-gb 17.6 set {} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 03:14:28 Lfusoff lock taken: idle_s 63858 wow 0 available 31.4 GB
+2026-12-19 03:15:18 Lfusoff c20 stack exit 0 master cc607890288c72959c95a0ac1fa492b66d993b3e25313be87e065154c14c8425 input-unchanged True lowest-available-gb 20.3 set {'STREHL_HIGHLIGHT_FUSION': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 03:15:21 D0 lock taken: idle_s 63911 wow 0 available 27.7 GB
+2026-12-19 03:16:31 D0 c20 stack exit 0 master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308 input-unchanged True lowest-available-gb 15.9 set {} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 03:16:34 Dfusoff lock taken: idle_s 63984 wow 0 available 31.2 GB
+2026-12-19 03:17:28 Dfusoff c20 stack exit 0 master 24f0a4f14a5d96760ecf94e8ba989b189bd97afec24b79c8e60d9c6ad4fb1a13 input-unchanged True lowest-available-gb 22.0 set {'STREHL_HIGHLIGHT_FUSION': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 03:17:28 batch done: batches/b1.txt
+2026-12-19 03:45:28 Ldump waiting: oldest 20261219T114524Z-qf-review-restack.txt lock True quiet False state (65718, 0, 30.234817504882812)
+2026-12-19 03:46:50 Ldump lock taken: idle_s 65801 wow 0 available 33.7 GB
+2026-12-19 03:48:04 Ldump fix1 stack exit 0 master 5035f90694cc672e0452b6b5524f445826af7482c4f3c0f138c3ca68d717e266 input-unchanged True lowest-available-gb 18.2 set {'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_DEVICE_FINISH': 'off', 'STREHL_QF_FINISH_DUMP': 'C:\\strehl-scratch\\impl\\qf-fusion\\dumps\\Ldump', 'STREHL_QF_FINISH_ROI': '2650,2350,160,160'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 03:48:05 Ldumpoff waiting: oldest 20261219T114643Z-qf-review-restack.txt lock False quiet False state (65875, 0, 33.521549224853516)
+2026-12-19 03:49:28 Ldumpoff lock taken: idle_s 65958 wow 0 available 32.6 GB
+2026-12-19 03:52:22 Ldumpoff fix1 stack exit 0 master 7bb679a8aeb86f9f45819141ff621e8cdf353ad0da7be15c420c53ee5e42873a input-unchanged True lowest-available-gb 21.8 set {'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_DEVICE_FINISH': 'off', 'STREHL_HIGHLIGHT_FUSION': 'off', 'STREHL_QF_FINISH_DUMP': 'C:\\strehl-scratch\\impl\\qf-fusion\\dumps\\Ldumpoff', 'STREHL_QF_FINISH_ROI': '2650,2350,160,160'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 03:52:24 Ddump waiting: oldest 20261219T114824Z-qf-review-restack.txt lock False quiet False state (66134, 0, 31.576126098632812)
+2026-12-19 03:54:06 Ddump lock taken: idle_s 66237 wow 0 available 32.6 GB
+2026-12-19 03:55:15 Ddump fix1 stack exit 0 master 0b3a7160bfb8f764ec27be46a7ee09b97d4148065099b05fc087fef5295c4e2d input-unchanged True lowest-available-gb 17.8 set {'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_DEVICE_FINISH': 'off', 'STREHL_QF_FINISH_DUMP': 'C:\\strehl-scratch\\impl\\qf-fusion\\dumps\\Ddump', 'STREHL_QF_FINISH_ROI': '2840,1310,96,96'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 03:55:16 Ddumpoff waiting: oldest 20261219T115347Z-qf-review-restack.txt lock False quiet False state (66307, 0, 32.14815139770508)
+2026-12-19 03:57:39 Ddumpoff lock taken: idle_s 66449 wow 0 available 32.2 GB
+2026-12-19 03:58:35 Ddumpoff fix1 stack exit 0 master 3630a818b1a2dc49d640dc56f5e7a115e7e61e018faef50bcf2d777134824240 input-unchanged True lowest-available-gb 22.9 set {'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_DEVICE_FINISH': 'off', 'STREHL_HIGHLIGHT_FUSION': 'off', 'STREHL_QF_FINISH_DUMP': 'C:\\strehl-scratch\\impl\\qf-fusion\\dumps\\Ddumpoff', 'STREHL_QF_FINISH_ROI': '2840,1310,96,96'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 03:58:38 Lk1 lock taken: idle_s 66508 wow 0 available 33.2 GB
+2026-12-19 03:59:50 Lk1 fix1 stack exit 0 master 666fcfaa9111c189232a42dc72302eaea6e56f97d33e09cdf33ea57350794657 input-unchanged True lowest-available-gb 17.5 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 03:59:53 Dk1 lock taken: idle_s 66583 wow 0 available 32.0 GB
+2026-12-19 04:01:07 Dk1 fix1 stack exit 0 master 76a85c2a76c4e613745cb1a541445df058d0ef5decd17eb861e95d875e634957 input-unchanged True lowest-available-gb 16.9 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:01:08 Lk4 waiting: oldest 20261219T120026Z-qf-restack.txt lock False quiet False state (66658, 0, 30.56551742553711)
+2026-12-19 04:04:34 Dframes waiting: oldest 20261219T120026Z-qf-restack.txt lock False quiet False state (66865, 0, 30.835494995117188)
+2026-12-19 04:08:31 Lk4 lock taken: idle_s 67101 wow 0 available 32.6 GB
+2026-12-19 04:09:43 Lk4 fix1 stack exit 0 master e9a74924b79938abd371602870f77913594f406212b6b56f2eb5b11f4c7b008d input-unchanged True lowest-available-gb 18.7 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '4'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 04:09:45 Lk2 waiting: oldest 20261219T120433Z-qf-fusion.txt lock False quiet False state (67175, 0, 32.38719940185547)
+2026-12-19 04:09:57 Dframes lock taken: idle_s 67188 wow 0 available 32.7 GB
+2026-12-19 04:13:34 Dframes fix2 stack exit 15 master None input-unchanged True lowest-available-gb 9.9 set {'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_GPU_PREP': 'off', 'STREHL_DEVICE_FINISH': 'off', 'STREHL_QF_FRAME_DUMP': 'C:\\strehl-scratch\\impl\\qf-fusion\\dumps\\Dframes', 'STREHL_QF_FINISH_DUMP': 'C:\\strehl-scratch\\impl\\qf-fusion\\dumps\\Dframes-finish', 'STREHL_QF_FINISH_ROI': '2840,1310,96,96'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STOPPED by the watchdog: available 9.9 GB
+2026-12-19 04:13:34 batch ended after Dframes (owner back or a failure)
+2026-12-19 04:14:47 Dk4 waiting: oldest 20261219T120835Z-qf-restack.txt lock False quiet False state (67478, 0, 31.0330810546875)
+2026-12-19 04:20:02 Lk2 waiting: oldest 20261219T120835Z-qf-restack.txt lock True quiet False state (67792, 0, 30.786083221435547)
+2026-12-19 04:20:25 Lk2 lock taken: idle_s 67815 wow 0 available 32.9 GB
+2026-12-19 04:21:39 Lk2 fix1 stack exit 0 master 96c265f8acdeed779343285b634db1cd052b352ce081189e0dca744535ef1804 input-unchanged True lowest-available-gb 18.2 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '2'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 04:21:40 Loff waiting: oldest 20261219T121446Z-qf-fusion.txt lock False quiet False state (67891, 0, 32.5372200012207)
+2026-12-19 04:21:52 Dk4 lock taken: idle_s 67902 wow 0 available 32.8 GB
+2026-12-19 04:21:55 Lk8 waiting: oldest 20261219T121446Z-qf-fusion.txt lock True quiet False state (67906, 0, 32.25825119018555)
+2026-12-19 04:23:11 Dk4 fix3 stack exit 0 master 1ec3a6ab18103370982d6f7ee59419e413f84f00167c5bd9af772c52805c2b06 input-unchanged True lowest-available-gb 18.7 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '4'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:23:13 Lk1d8 waiting: oldest 20261219T122118Z-qf-restack.txt lock False quiet False state (67983, 0, 32.537044525146484)
+2026-12-19 04:24:03 Loff lock taken: idle_s 68033 wow 0 available 32.7 GB
+2026-12-19 04:25:17 Loff fix1 stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lowest-available-gb 18.0 set {} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 04:25:17 batch done: batches/b2.txt
+2026-12-19 04:25:38 Lk8 lock taken: idle_s 68128 wow 0 available 33.0 GB
+2026-12-19 04:26:54 Lk8 fix3 stack exit 0 master bf28c4adfbe5bb4f7029fcf91672b026bf24fe61a188e7a81c7f2e0d717cc3c9 input-unchanged True lowest-available-gb 18.6 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '8'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 04:26:56 Lk16 waiting: oldest 20261219T122311Z-qf-fusion.txt lock False quiet False state (68206, 0, 32.588382720947266)
+2026-12-19 04:27:15 Lk1d8 lock taken: idle_s 68226 wow 0 available 32.9 GB
+2026-12-19 04:28:33 Lk1d8 fix3 stack exit 0 master 9b79a72341102119f0b2229468fb505e888660c984540617ff42b13009f814ba input-unchanged True lowest-available-gb 18.1 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1/8'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 04:28:34 Dk1d8 waiting: oldest 20261219T122402Z-qf-restack.txt lock False quiet False state (68304, 0, 32.54380798339844)
+2026-12-19 04:30:10 Lk4dump waiting: oldest 20261219T122654Z-qf-fusion.txt lock False quiet False state (68401, 0, 32.96125030517578)
+2026-12-19 04:30:20 Lk16 lock taken: idle_s 68410 wow 0 available 32.9 GB
+2026-12-19 04:31:30 Lk16 fix3 stack exit 0 master 80643b03b38880a9c16447443c1305f2e3011f293e6de94c841a1cce9eb9ff5e input-unchanged True lowest-available-gb 19.1 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '16'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 04:31:30 batch done: batches/b6.txt
+2026-12-19 04:31:40 Dk1d8 lock taken: idle_s 68490 wow 0 available 33.7 GB
+2026-12-19 04:32:49 Dk1d8 fix3 stack exit 0 master fb6de472b85d1a1a9483575da5f35891fc6680df8bad3566a7e1ea3271190b11 input-unchanged True lowest-available-gb 20.1 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1/8'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:32:50 Dframes waiting: oldest 20261219T123009Z-qf-fusion.txt lock False quiet False state (68561, 0, 33.53657531738281)
+2026-12-19 04:32:53 Lk4dump lock taken: idle_s 68563 wow 0 available 33.7 GB
+2026-12-19 04:34:05 Lk4dump fix3 stack exit 0 master 8a2f5e57b756271a54a1047317525566ce2a03a3952a6aeb01c28b3f07124304 input-unchanged True lowest-available-gb 18.5 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '4', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_DEVICE_FINISH': 'off', 'STREHL_QF_FINISH_DUMP': 'C:\\strehl-scratch\\impl\\qf-fusion\\dumps\\Lk4dump', 'STREHL_QF_FINISH_ROI': '2650,2350,160,160'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 04:34:06 G0 waiting: oldest 20261219T123249Z-qf-fusion.txt lock False quiet False state (68637, 0, 33.740604400634766)
+2026-12-19 04:34:13 Dframes lock taken: idle_s 68644 wow 0 available 33.9 GB
+2026-12-19 04:43:29 Dframes fix3 stack exit 0 master 0b3a7160bfb8f764ec27be46a7ee09b97d4148065099b05fc087fef5295c4e2d input-unchanged True lowest-available-gb 14.8 set {'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_GPU_PREP': 'off', 'STREHL_QF_FRAME_DUMP': 'C:\\strehl-scratch\\impl\\qf-fusion\\dumps\\Dframes', 'STREHL_QF_FINISH_ROI': '2840,1310,96,96'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:43:29 batch done: batches/b5.txt
+2026-12-19 04:43:49 G0 lock taken: idle_s 69219 wow 0 available 34.1 GB
+2026-12-19 04:44:47 G0 c20 stack exit 0 master 3e15e96f0d2c5e6d79d5c07b36cfa605f80a7bec702decb789b8a73ba791643a input-unchanged True lowest-available-gb 21.2 set {} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ggs1205-s4.warpmap.txt 
+2026-12-19 04:44:50 Gk4 lock taken: idle_s 69280 wow 0 available 33.5 GB
+2026-12-19 04:44:50 Dfuse3 waiting: oldest 20261219T124447Z-qf-fusion.txt lock True quiet False state (69280, 0, 33.559104919433594)
+2026-12-19 04:45:52 Gk4 fix3 stack exit 0 master c4a08194d9c887be045ef54f3fbd5fb5c1b68767a2c0b1765bb4a1f03e0c6dae input-unchanged True lowest-available-gb 20.4 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '4'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ggs1205-s4.warpmap.txt 
+2026-12-19 04:45:52 batch done: batches/b7.txt
+2026-12-19 04:46:12 Dfuse3 lock taken: idle_s 69363 wow 0 available 33.7 GB
+2026-12-19 04:47:32 Dfuse3 fix3 stack exit 0 master 480fe3e01eb2a3ce6319ebf7b5872d9b007395bf4ed786bf7960fd45c78caa3a input-unchanged True lowest-available-gb 17.2 set {'STREHL_QF_FUSE_FRAMES': '497-505'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:47:35 Dfuse20 lock taken: idle_s 69445 wow 0 available 32.1 GB
+2026-12-19 04:48:46 Dfuse20 fix3 stack exit 0 master a8a9f9b28e589b6136f81ce6c56b09f28af5ee78aa3bd6d980b923af1d42a64e input-unchanged True lowest-available-gb 17.9 set {'STREHL_QF_FUSE_FRAMES': '449-577'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:48:48 Dfuse1 lock taken: idle_s 69519 wow 0 available 33.0 GB
+2026-12-19 04:49:58 Dfuse1 fix3 stack exit 0 master e809b97f96a8f850d9a29a5814bf712c4ff21fb5dd91f02573eff6c9d16f7ff2 input-unchanged True lowest-available-gb 18.8 set {'STREHL_QF_FUSE_FRAMES': '497-497'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:49:58 batch done: batches/b8.txt
+2026-12-19 04:50:49 Dfuselo lock taken: idle_s 69639 wow 0 available 34.1 GB
+2026-12-19 04:51:58 Dfuselo fix3 stack exit 0 master f0d21d048bcb014b4c834de22049d967f8999a8e7c627ac51774a6856532623b input-unchanged True lowest-available-gb 18.9 set {'STREHL_QF_FUSE_FRAMES': '0-448'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:52:00 Dfusehi lock taken: idle_s 69711 wow 0 available 33.6 GB
+2026-12-19 04:53:09 Dfusehi fix3 stack exit 0 master 811755ad6c293e836c59e0eee6b90cb820ef1348adfd7caee16cae93f0896d02 input-unchanged True lowest-available-gb 19.9 set {'STREHL_QF_FUSE_FRAMES': '578-99999'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:53:12 Dfusewide lock taken: idle_s 69782 wow 0 available 33.6 GB
+2026-12-19 04:54:21 Dfusewide fix3 stack exit 0 master 0ae40194054e77c433b2d32390fcd8e57fc1874e5a0bd635eb58174823131dc0 input-unchanged True lowest-available-gb 19.1 set {'STREHL_QF_FUSE_FRAMES': '300-700'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:54:21 batch done: batches/b9.txt
+2026-12-19 04:55:10 Dexp1 lock taken: idle_s 69901 wow 0 available 33.9 GB
+2026-12-19 04:55:36 N1-c20-gpu waiting: oldest 20261219T125508Z-qf-fusion.txt lock True quiet False state (69926, 0, 23.33763885498047)
+2026-12-19 04:58:31 Dexp1 fix3 stack exit 0 master 6374725098601edff3c8a9ab9f111e48c6e5b829ea051a1d9ad27f0cc089df8d input-unchanged True lowest-available-gb 18.9 set {} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 04:58:32 Dexp1off waiting: oldest 20261219T125532Z-qf-fusion.txt lock False quiet False state (70102, 0, 33.3613395690918)
+2026-12-19 04:58:38 N1-c20-gpu lock taken: idle_s 70109 wow 0 available 33.8 GB
+2026-12-19 04:59:32 N1-c20-gpu c20 stack exit 1 master None input-unchanged True lowest-available-gb 19.6 set {'STREHL_PIXEL_SHIFT': '-', 'STREHL_PIXEL_SHIFT_ASSEMBLY': '-'} warpmap None 
+2026-12-19 04:59:32 batch ended after N1-c20-gpu (owner back or a failure)
+2026-12-19 04:59:54 N-c20-cpu waiting: oldest 20261219T125831Z-qf-fusion.txt lock False quiet False state (70184, 0, 30.046619415283203)
+2026-12-19 04:59:55 Dexp1off lock taken: idle_s 70185 wow 0 available 29.9 GB
+2026-12-19 04:59:56 Loff3 waiting: oldest 20261219T125831Z-qf-fusion.txt lock True quiet False state (70186, 0, 29.130157470703125)
+2026-12-19 05:01:46 Dexp1off fix3 stack exit 0 master f099e7c655816c3f7584ce780f729bf67f22b74369f59f48e3a3a93f469ccb65 input-unchanged True lowest-available-gb 21.8 set {'STREHL_HIGHLIGHT_FUSION': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 05:01:46 batch done: batches/b10.txt
+2026-12-19 05:01:56 N-c20-cpu lock taken: idle_s 70307 wow 0 available 33.5 GB
+2026-12-19 05:02:14 N-c20-cpu c20 stack exit 15 master None input-unchanged True lowest-available-gb 8.8 set {'STREHL_GPU_FOLD': 'off', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '3', 'STREHL_PYRAMID_WORKERS': '1'} warpmap None STOPPED by the watchdog: available 8.8 GB
+2026-12-19 05:02:14 batch ended after N-c20-cpu (owner back or a failure)
+2026-12-19 05:02:19 Loff3 lock taken: idle_s 70329 wow 0 available 28.1 GB
+2026-12-19 05:03:31 Loff3 fix3 stack exit 15 master None input-unchanged True lowest-available-gb 9.9 set {} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STOPPED by the watchdog: available 9.9 GB
+2026-12-19 05:03:31 batch ended after Loff3 (owner back or a failure)
+2026-12-19 05:10:07 Loff3 lock taken: idle_s 70797 wow 0 available 34.3 GB
+2026-12-19 05:11:15 Loff3 fix3 stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lowest-available-gb 19.3 set {} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 05:11:18 Doff3 lock taken: idle_s 70868 wow 0 available 33.9 GB
+2026-12-19 05:12:26 Doff3 fix3 stack exit 0 master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308 input-unchanged True lowest-available-gb 20.5 set {} warpmap C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt 
+2026-12-19 05:12:29 W0 lock taken: idle_s 70939 wow 0 available 33.8 GB
+2026-12-19 05:13:34 W0 c20 stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 24.9 set {} warpmap C:\strehl-scratch\impl\qf-fusion\maps\weevil-s4.warpmap.txt 
+2026-12-19 05:13:37 Wk4 lock taken: idle_s 71007 wow 0 available 34.0 GB
+2026-12-19 05:14:43 Wk4 fix3 stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 24.7 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '4'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\weevil-s4.warpmap.txt 
+2026-12-19 05:14:46 Lk4fc lock taken: idle_s 71076 wow 0 available 33.8 GB
+2026-12-19 05:15:52 Lk4fc fix3 stack exit 0 master 8a2f5e57b756271a54a1047317525566ce2a03a3952a6aeb01c28b3f07124304 input-unchanged True lowest-available-gb 18.1 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '4', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_FINISH_CHECK': '1'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 05:15:55 N-k1-gpu lock taken: idle_s 71145 wow 0 available 34.0 GB
+2026-12-19 05:16:50 N-k1-gpu fix3 stack exit 0 master 4bf247f63a27fa6a7e9f31f9da6ab1b02024014582c50b4cf77087f7d989660a input-unchanged True lowest-available-gb 22.3 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '3', 'STREHL_PYRAMID_WORKERS': '1'} warpmap None 
+2026-12-19 05:16:50 batch done: batches/b13.txt
+2026-12-19 05:17:16 N-k1-gpu-map lock taken: idle_s 71226 wow 0 available 34.2 GB
+2026-12-19 05:18:02 N-k1-gpu-map fix3 stack exit 0 master 4bf247f63a27fa6a7e9f31f9da6ab1b02024014582c50b4cf77087f7d989660a input-unchanged True lowest-available-gb 22.9 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '3', 'STREHL_PYRAMID_WORKERS': '1'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt 
+2026-12-19 05:18:05 N-off-gpu-map lock taken: idle_s 71276 wow 0 available 33.9 GB
+2026-12-19 05:18:51 N-off-gpu-map fix3 stack exit 0 master 2aaf8af6cb702d6e24cb5bac0b2d78d3ba190d0497b82c924297318ad1a3716c input-unchanged True lowest-available-gb 22.8 set {'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '3', 'STREHL_PYRAMID_WORKERS': '1'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt 
+2026-12-19 05:18:54 N-k1-cpu lock taken: idle_s 71324 wow 0 available 33.8 GB
+2026-12-19 05:24:11 N-k1-cpu fix3 stack exit 15 master None input-unchanged True lowest-available-gb 10.0 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '3', 'STREHL_PYRAMID_WORKERS': '1', 'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt STOPPED by the watchdog: available 10.0 GB
+2026-12-19 05:24:11 batch ended after N-k1-cpu (owner back or a failure)
+2026-12-19 05:24:27 N-k1-cpu lock taken: idle_s 71658 wow 0 available 34.4 GB
+2026-12-19 05:30:16 N-k1-cpu fix3 stack exit 15 master None input-unchanged True lowest-available-gb 9.9 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '2', 'STREHL_PYRAMID_WORKERS': '1', 'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt STOPPED by the watchdog: available 9.9 GB
+2026-12-19 05:30:16 batch ended after N-k1-cpu (owner back or a failure)
+2026-12-19 05:30:40 N-k1-cpuprep lock taken: idle_s 72031 wow 0 available 34.3 GB
+2026-12-19 05:37:40 N-k1-cpuprep fix3 stack exit 0 master 4bf247f63a27fa6a7e9f31f9da6ab1b02024014582c50b4cf77087f7d989660a input-unchanged True lowest-available-gb 19.3 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '3', 'STREHL_PYRAMID_WORKERS': '1', 'STREHL_GPU_PREP': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt 
+2026-12-19 05:37:43 Lk4-cpuprep lock taken: idle_s 72453 wow 0 available 33.9 GB
+2026-12-19 05:46:26 Lk4-cpuprep fix3 stack exit 0 master 8a2f5e57b756271a54a1047317525566ce2a03a3952a6aeb01c28b3f07124304 input-unchanged True lowest-available-gb 15.7 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '4', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_GPU_PREP': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt 
+2026-12-19 05:46:29 N-k1d8-gpu lock taken: idle_s 72979 wow 0 available 33.8 GB
+2026-12-19 05:47:17 N-k1d8-gpu fix3 stack exit 0 master d72b481ff5a91fee8d0faf0382116d679eb70bb647a07bda97bade88b74972fc input-unchanged True lowest-available-gb 22.1 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1/8', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '3', 'STREHL_PYRAMID_WORKERS': '1'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt 
+2026-12-19 05:47:19 N-k1d8-cpuprep lock taken: idle_s 73030 wow 0 available 33.9 GB
+2026-12-19 05:54:28 N-k1d8-cpuprep fix3 stack exit 0 master d72b481ff5a91fee8d0faf0382116d679eb70bb647a07bda97bade88b74972fc input-unchanged True lowest-available-gb 19.6 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1/8', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '3', 'STREHL_PYRAMID_WORKERS': '1', 'STREHL_GPU_PREP': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt 
+2026-12-19 05:54:28 batch done: batches/b16.txt
+2026-12-19 05:58:41 N-k1-cpu lock taken: idle_s 73710 wow 0 available 33.7 GB; probe: idle_s=73,711 wow=0 cpu_load=1 time=05:58
+2026-12-19 06:06:41 N-k1-cpu fix3 stack exit 0 master 4bf247f63a27fa6a7e9f31f9da6ab1b02024014582c50b4cf77087f7d989660a input-unchanged True lowest-available-gb 9.0 set {'STREHL_HIGHLIGHT_FOLD_KNEE': '1', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '2', 'STREHL_PYRAMID_WORKERS': '1', 'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt 
+2026-12-19 06:06:45 N-off-cpu lock taken: idle_s 74194 wow 0 available 33.1 GB; probe: idle_s=74,195 wow=0 cpu_load=4 time=06:06
+2026-12-19 06:14:41 N-off-cpu fix3 stack exit 0 master 2aaf8af6cb702d6e24cb5bac0b2d78d3ba190d0497b82c924297318ad1a3716c input-unchanged True lowest-available-gb 9.3 set {'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '2', 'STREHL_PYRAMID_WORKERS': '1', 'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt 
+2026-12-19 06:14:45 N-c20-cpu lock taken: idle_s 74674 wow 0 available 33.7 GB; probe: idle_s=74,675 wow=0 cpu_load=2 time=06:14
+2026-12-19 06:22:45 N-c20-cpu c20 stack exit 0 master 2aaf8af6cb702d6e24cb5bac0b2d78d3ba190d0497b82c924297318ad1a3716c input-unchanged True lowest-available-gb 9.7 set {'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '2', 'STREHL_PYRAMID_WORKERS': '1', 'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-fusion\maps\n11-product.warpmap.txt 
+2026-12-19 06:22:45 batch done: batches/b15.txt

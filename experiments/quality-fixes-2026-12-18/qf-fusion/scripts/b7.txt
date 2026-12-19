@@ -1,0 +1,5 @@
+# Evidence for the knee at 4: the ladder's finish dump with it (restoration off, host finish); the 12-05 capture
+# of the same subject (companion ceiling 6.7) on candidate 20 and with the knee.
+stack Lk4dump fix3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4 STREHL_OPTICAL_RESTORE=off STREHL_DEVICE_FINISH=off STREHL_QF_FINISH_DUMP=C:\strehl-scratch\impl\qf-fusion\dumps\Lk4dump STREHL_QF_FINISH_ROI=2650,2350,160,160
+stack G0 c20 D:\StrehlCaptures\stack-1796516720085-650 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ggs1205-s4.warpmap.txt
+stack Gk4 fix3 D:\StrehlCaptures\stack-1796516720085-650 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\ggs1205-s4.warpmap.txt STREHL_HIGHLIGHT_FOLD_KNEE=4

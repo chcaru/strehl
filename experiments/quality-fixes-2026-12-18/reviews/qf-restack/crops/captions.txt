@@ -1,0 +1,47 @@
+Crops of review qf-review-restack (2026-12-19). Each crop is a square of native pixels; its origin x, y and
+its size are in the file name (x-y-size), enlarged by z (nearest neighbour). Every panel of one file uses the
+same display: T1 the picture as an SDR screen shows it (203 nits as white), T3 two stops darker (inside
+highlights), as the lane's rv.py. Panels from HDR files are decoded PQ; panels from masters are the linear
+master through the same transform (its unit as reference white).
+
+For the owner (three):
+
+dfly-glint-three-ways-6400-1570-160-T1z2.png: the dragonfly's brightest glint. Left, the published file:
+  white where the base exposure clipped (the published render fused no highlight group). Middle, the fresh
+  file: cyan, the colour the short highlight frames measured with no channel clipped. Right, the fresh file
+  with every place the base exposure clipped simply drawn white (the clip read from the published render's
+  master, moved by the measured 2 px shift): this is what "white" would mean today. The red dots at the
+  lower edge are in the middle and right panels.
+dfly-colour-cluster-pub-vs-fresh-5720-2660-128-T3z3.png: WORSE IN THE FRESH FILE. Left published, right
+  fresh, two stops darker. Inside a glint near (5765, 2750) the fresh file has a cluster of red, magenta,
+  blue and yellow pixels, two or three pixels each. The highlight frames there hold a near-white glint
+  (R:G:B about 1 : 1 : 0.9). The published file has a plain white blob.
+dfly-colour-cluster-pub-vs-fresh-5720-2660-128-T1z3.png: the same at T1, as an SDR screen shows it.
+
+For the record (diagnosis):
+
+ladder-speckle-arms-L0-fusoff-ladoff-resoff-glintoff-refuse-c19-5520-4800-128-T1z2.png: the ladder
+  capture's master at the band's right edge, seven renders left to right: candidate 20 as published by the
+  lane; highlight fusion off; the exposure ladder off (the 1/125 s rung alone); optical restoration off; the
+  glint layer off; the shift fallback refused; candidate 19. Only fusion off removes most of the speckle.
+ladder-green-difference-fusion-on-minus-off-5376-4736-256-z1.png: the ladder master's green, fusion on minus
+  off, grey for no change, white for more light (full white at +0.02). The stripe at the left; the added
+  points at the band's right edge, 70 to 150 px from it; nothing in the band's middle.
+ladder-hull-clamp-L0-unclamped-unclampedfusoff-fusoff-5520-4800-128-T1z2.png: candidate 20; the input-range
+  hull clamp off; the clamp off and fusion off; fusion off. Without the clamp the band's edge turns mottled
+  (fusion on) or black with green points (fusion off); inside the band, off this crop, 51 % and 40 % of the
+  pixels read zero or less: the pyramid's reconstruction undershoots beside the stripe and the clamp holds the
+  band up.
+
+The replacement (second brief): the owner's desktop re-stacked masters, developed in scratch with the
+published recipes and preset.
+gs-largest-diff-reviewed-vs-desktop-2588-4380-200-T1z2.png: green scarab, the place where the reviewed and
+  the desktop masters differ most in fine detail; reviewed left, desktop right. No visible difference.
+gw-largest-diff-reviewed-vs-desktop-5660-3612-200-T1z2.png: glitter weevil, the same; reviewed left, desktop
+  right. No visible difference.
+gs-typical-pub-reviewed-desktop-6656-2560-128-T4z3.png: green scarab elytra, two stops up; published,
+  reviewed, desktop. The published grid and coloured dots are gone in both re-stacks; the two re-stacks
+  cannot be told apart.
+gw-typical-pub-reviewed-desktop-6656-2816-128-T1z3.png: glitter weevil scales; published, reviewed,
+  desktop. The published black pixels in the blue scales are gone in both; the two re-stacks cannot be told
+  apart.

@@ -1,0 +1,8 @@
+lycorma whole frame: u'v' against pre (developed, before the curve); saturation ratio arm/pre p50, |hue turn| p50 deg, du'v' p50 x1000; pixels where no arm reaches the peak
+  [0.5,20) nits negative n=   27415: today 1.128 6.34 22.6 | odd 1.124 7.20 22.3 | gain 1.125 7.06 22.3 | refY 1.000 0.00 0.0
+  [0.5,20) nits in-gamut n= 1038214: today 1.161 1.62 6.5 | odd 1.161 1.62 6.5 | gain 1.161 1.62 6.5 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.271 6.34 | odd 1.266 7.20 | gain 1.268 7.06 | pre 1.125 0.00
+  [20,100) nits negative n=    2185: today 1.149 7.26 26.7 | odd 1.135 8.36 28.2 | gain 1.149 7.51 27.3 | refY 1.000 0.00 0.0
+  [20,100) nits in-gamut n=  691047: today 1.224 1.84 10.6 | odd 1.224 1.84 10.6 | gain 1.224 1.84 10.6 | refY 1.000 0.00 0.0
+      against the master (placed, no recipe), negative: today 1.289 7.26 | odd 1.273 8.36 | gain 1.288 7.51 | pre 1.119 0.00
+  [100,203) nits in-gamut n=   13262: today 1.089 2.02 5.9 | odd 1.089 2.02 5.9 | gain 1.089 2.02 5.9 | refY 1.000 0.00 0.0

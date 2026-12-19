@@ -1,0 +1,22 @@
+# python -I rawsum.py raw/cluster (region 5740,2700 80x100)
+base frames: 604
+  R  frames with a pinned photosite 386, largest count 68, median max above black 15871
+  G1 frames with a pinned photosite 604, largest count 383, median max above black 15871
+  G2 frames with a pinned photosite 604, largest count 369, median max above black 15871
+  B  frames with a pinned photosite 122, largest count 20, median max above black 10590
+companion (no G1 photosite near the pin) frames: 304
+  R  frames with a pinned photosite 0, largest count 0, median max above black 422
+  G1 frames with a pinned photosite 0, largest count 0, median max above black 762
+  G2 frames with a pinned photosite 0, largest count 0, median max above black 737
+  B  frames with a pinned photosite 0, largest count 0, median max above black 218
+other frames (retakes and pinned frames outside the record): 44
+sharpest companion frames (G1 focus):
+  frame-000509.ARW.straw focus 6955 max R 1316 G1 1666 G2 1566 B 602 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000512.ARW.straw focus 6660 max R 1446 G1 1443 G2 1576 B 507 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000493.ARW.straw focus 6617 max R 1186 G1 1714 G2 1387 B 569 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000510.ARW.straw focus 6441 max R 1475 G1 1584 G2 1472 B 642 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+base frames with the most pinned G1 photosites:
+  frame-000946.ARW.straw plane 151 pinned {'B': 0, 'G1': 383, 'G2': 369, 'R': 0}
+  frame-000945.ARW.straw plane 151 pinned {'B': 0, 'G1': 381, 'G2': 363, 'R': 0}
+  frame-000942.ARW.straw plane 150 pinned {'B': 0, 'G1': 377, 'G2': 359, 'R': 0}
+  frame-000941.ARW.straw plane 150 pinned {'B': 0, 'G1': 374, 'G2': 359, 'R': 0}

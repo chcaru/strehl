@@ -1,0 +1,33 @@
+Crops of lane qf-fusion (quality fixes of 2026-12-18), made on 2026-12-19 from linear masters (float TIFF,
+BT.709) of renders at the owner's settings (the desktop's four-shot defaults, restoration on), each on the
+capture's own in-focus map. Each crop is a square of native pixels; its origin x, y and its size are in the file
+name, then the transform and the zoom (nearest neighbour). Every panel of one file uses the same display: T1 the
+master's unit as white, identity to 0.8 then a soft knee, sRGB (as an SDR screen shows it); T2 the same after
+x16 (+4 stops, ground); T3 after x1/4 (two stops darker, inside highlights). Left panel: candidate 20 today.
+Right panel(s): the same build with STREHL_HIGHLIGHT_FOLD_KNEE=4 (knee 4), or =1 (knee 1) where named.
+
+For the owner:
+
+ladder-speckle-c20-vs-knee4-5400-4760-200-T1z2.png: the green-gold scarab's ladder capture, the band beside
+  the bright stripe. Left: the band of bright green speckle along its right edge. Right, knee 4: the speckle
+  is gone; a few faint blue-green points remain at the very edge (the fusion-off render has them too).
+  Speckle count 171 -> 62 per 10 000 px (fusion off 66).
+dfly-cluster-c20-vs-knee4-vs-knee1-5720-2660-128-T3z3.png: the dragonfly's multicoloured cluster. Left today;
+  middle knee 4: unchanged (the knee does not reach this glint, which is under 4 x white); right knee 1: the
+  colours are much weaker but the glint is softer. Knee 1 is NOT proposed: it adds a violet fringe to the
+  ladder's stripe and a violet patch to the dragonfly's cyan glint (record, section 3).
+dfly-cluster-c20-vs-knee4-vs-knee1-5720-2660-128-T1z3.png: the same three at T1.
+
+Controls (each should look the same left and right):
+
+control-ladder-patch-c20-vs-knee4-4780-4740-140-T3z2.png: the ladder's stripe where the pink-violet patch
+  was (fixed by the ladder); it stays white with its inner detail (magenta pixels in the 41 px box 9 -> 15).
+control-ladder-stripe-c20-vs-knee4-5300-4900-200-T3z2.png: the stripe beside the band: the same detail.
+control-ladder-worst-core-c20-vs-knee4-5300-5040-128-T3z3.png: the glint cores the knee changed most (luma
+  0.76 to 0.81 of today at three points near the stripe): a few sparkles slightly dimmer, nothing lost.
+control-ladder-ground-c20-vs-knee4-0-0-200-T2z2.png: the ground at the top left corner, four stops brighter:
+  the same (corner means equal to six decimals).
+control-dfly-cyan-c20-vs-knee4-6400-1570-160-T3z2.png: the dragonfly's brightest glint, its measured cyan:
+  the same hue (median B/G 1.376 -> 1.372, R/G -0.251 -> -0.244).
+control-1205-patch-c20-vs-knee4-4770-4730-140-T3z2.png: the 12-05 capture of the same scarab (companion
+  ceiling 6.7, which already had no speckle band): its stripe and its violet plateau as they were.

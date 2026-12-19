@@ -286,6 +286,56 @@ def up():
     say('up: lamp', json.dumps(plugs()))
 
 
+# ---------------------------------------------------------------- part 3 guards
+def owner_desktop_running():
+    """A Strehl process from the installed folder other than the receiver recorded as found: the owner's desktop.
+    Returns the offending rows (pid, path); empty when none."""
+    receiver = {p.split('\t')[0] for p in json.loads(ASFOUND.read_text())['processes']
+                if p.split('\t')[2].lower() == 'strehl.exe' and 'programs' in p.lower()}
+    installed = str(OWNER / 'Programs' / 'Strehl').lower()
+    out = []
+    for p in processes():
+        f = p.split('\t')
+        if len(f) >= 4 and f[2].lower() == 'strehl.exe' and f[3].lower().startswith(installed) and f[0] not in receiver:
+            out.append(f[0])
+    return out
+
+
+def idle_s():
+    r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+                        'C:/strehl-scratch/impl/root/idle.ps1'], capture_output=True, text=True, timeout=60)
+    for tok in r.stdout.split():
+        if tok.startswith('idle_s='):
+            return int(tok.split('=')[1].replace(',', ''))
+    return None
+
+
+def guard_pass():
+    s = rigx.state()
+    he = heating_entry(s)
+    own = owner_desktop_running()
+    idl = idle_s()
+    say('guard: owner desktop processes', own, 'heating entry', json.dumps(he), 'idle_s', idl)
+    assert not own, 'the owner\'s desktop is running: no pass'
+    assert he and he['desktop_connected'] is False, 'a desktop that runs Heating is connected: no pass'
+    assert idl is None or idl >= 60, 'the owner is at the PC: no pass'
+
+
+def copy_runs(tag, before):
+    """Copies the journal and manifest of this session's new runs on D: (the arms are deleted by the product after
+    their check), small files only."""
+    for e in os.scandir(CAPS):
+        if e.name in before or not e.is_dir():
+            continue
+        dst = S / 'runs' / tag / e.name
+        dst.mkdir(parents=True, exist_ok=True)
+        for n in ('events.jsonl', 'manifest.json', 'result.json'):
+            try:
+                shutil.copy2(os.path.join(e.path, n), dst / n)
+            except OSError:
+                pass
+
+
 # ---------------------------------------------------------------- one pass
 def snap():
     return desk.capture(desk.snapshot())
@@ -313,6 +363,7 @@ def cal(tag, lens=CAL_FROM):
     """LENS: the lens is moved there first; `-` leaves it where the last pass left it (the run sheet's step 4:
     the pass's sweep seed is the lens position, and the lens memory is looked up in the seed's bin)."""
     hb = nl.Heart()  # noqa: F841
+    guard_pass()
     out = S / ('cal-%s.jsonl' % tag)
     dfree = free_gb('D:/')
     assert dfree > D_FLOOR_GB + 12, 'D: has %.1f GB free: not starting' % dfree
@@ -356,6 +407,11 @@ def cal(tag, lens=CAL_FROM):
             continue
         k = compact(c)
         hb_ = host_brief(hs)
+        if k['stage'] not in ('sweep', 'search', None):
+            try:
+                copy_runs(tag, before)
+            except Exception as e:  # noqa: BLE001
+                say(tag, 'copy_runs error', repr(e)[:160])
         rec = {'t': round(time.time() - t0, 1), 'local': time.strftime('%H:%M:%S'), **k, 'host': hb_,
                'holds': holds_brief(hs)}
         with out.open('a', encoding='utf-8') as f:
@@ -404,6 +460,85 @@ def cal(tag, lens=CAL_FROM):
         sweep_capture, 'stop sent by hand', stop_sent, 'host', json.dumps(host_brief(hs)), 'holds',
         json.dumps(holds_brief(hs)), 'thermostat', json.dumps({k: r.get(k) for k in ('mode', 'target_c', 'state', 'indoor_c')}),
         'new on D:', json.dumps(new), 'D: free %.1f GB' % free_gb('D:/'))
+
+
+# ---------------------------------------------------------------- Stop on the real host
+def stopcal(tag, mode):
+    """A pass from where the lens stands, stopped by the owner's Stop (`stop_calibration`). MODE `frames`: once
+    the host has taken at least 3 of the survey's RAWs. MODE `unnamed`: at the first snapshot whose pass stage is
+    `survey` (the request sent; pressed before the host names it, if the timing allows). Then the host is read
+    every second for 150 s: phase, sequence, count, the survey's request as the host lists it, and the frames on
+    D: in this session's new folders."""
+    hb = nl.Heart()  # noqa: F841
+    guard_pass()
+    out = S / ('stop-%s.jsonl' % tag)
+    before = set(x.split('\t')[0] for x in d_listing())
+    s = rigx.state()
+    assert s['connected'] and not s['busy'] and (s['power']['light'] or {}).get('on')
+    assert free_gb('D:/') > D_FLOOR_GB + 12
+
+    def rec(note, hs=None, c=None):
+        hs = hs or rigx.state()
+        frames = {}
+        for e in os.scandir(CAPS):
+            if e.name not in before and e.is_dir():
+                frames[e.name] = sum(1 for x in os.scandir(e.path) if x.name.startswith('frame-'))
+        r = {'local': time.strftime('%H:%M:%S'), 'unix_ms': nl.now_ms(), 'note': note, 'host': host_brief(hs),
+             'requests': hs.get('capture_requests'), 'frames_on_d': frames}
+        if c is not None:
+            r['pass'] = compact(c)
+        with out.open('a', encoding='utf-8') as f:
+            f.write(json.dumps(r, default=str) + '\n')
+        return r
+    rec('before')
+    t0 = time.time()
+    rc, rep, err = desk.op('calibrate')
+    say(tag, 'calibrate sent exit', rc, str(rep)[:200])
+    pressed = None
+    while time.time() - t0 < 20 * 60 and pressed is None:
+        nl.beat('stop ' + tag)
+        c = snap()
+        k = compact(c)
+        if mode == 'unnamed' and k['stage'] == 'survey':
+            hs = rigx.state()
+            r0 = rec('at the press (before)', hs, c)
+            rc, rep, err = desk.op('stop_calibration')
+            pressed = time.time()
+            say(tag, 'STOP pressed (unnamed) exit', rc, str(rep)[:160], 'host then', json.dumps(r0['host']),
+                'requests', json.dumps(r0['requests'])[:400])
+            break
+        if mode == 'frames' and k['stage'] == 'survey':
+            hs = rigx.state()
+            if hs['phase'] == 'capturing' and (hs.get('completed') or 0) >= 3 and (hs.get('total') or 0) > 2:
+                r0 = rec('at the press (before)', hs, c)
+                rc, rep, err = desk.op('stop_calibration')
+                pressed = time.time()
+                say(tag, 'STOP pressed (frames) exit', rc, str(rep)[:160], 'host then', json.dumps(r0['host']),
+                    'frames on D:', json.dumps(r0['frames_on_d']))
+                break
+        if k['stage'] in ('failed', 'done'):
+            say(tag, 'pass ended before the press', k['stage'], k['error'])
+            break
+        time.sleep(0.3 if mode == 'unnamed' else 1.0)
+    end = time.time() + 150
+    while time.time() < end:
+        nl.beat('stop watch ' + tag)
+        try:
+            r = rec('after', None, snap())
+        except Exception as e:  # noqa: BLE001
+            r = rec('after (no snapshot: %s)' % repr(e)[:80])
+        time.sleep(1.0)
+    hs = rigx.state()
+    c = snap()
+    (S / ('stop-%s.json' % tag)).write_text(json.dumps({'tools.calibration': (c.get('tools') or {}).get('calibration'),
+                                                        'plan_view': c.get('plan_view')}, indent=1, default=str))
+    rows = [json.loads(x) for x in out.read_text(encoding='utf-8').splitlines()]
+    after = [x for x in rows if x['note'].startswith('after')]
+    first_idle = next((x['local'] for x in after if x['host']['phase'] not in ('capturing', 'paused')), None)
+    say(tag, 'result: pressed at', time.strftime('%H:%M:%S', time.localtime(pressed)) if pressed else None,
+        'host first not capturing', first_idle, 'host now', json.dumps(host_brief(hs)), 'frames on D: last',
+        json.dumps(after[-1]['frames_on_d'] if after else None), 'pass', json.dumps(compact(c)),
+        'D: new', json.dumps(sorted(set(x.split('\t')[0] for x in d_listing()) - before)))
 
 
 # ---------------------------------------------------------------- journal
@@ -758,6 +893,8 @@ if __name__ == '__main__':
         up()
     elif op == 'cal':
         cal(a[0], a[1] if len(a) > 1 else CAL_FROM)
+    elif op == 'stopcal':
+        stopcal(a[0], a[1])
     elif op == 'journal':
         journal(a[0], a[1])
     elif op == 'move':

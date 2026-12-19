@@ -1,0 +1,10 @@
+{
+ "tiles": 58312,
+ "lit": 23325,
+ "clean": 22291,
+ "detail_before_depth": 5854,
+ "white_p9999": 0.39675405621528625,
+ "depth_map": false,
+ "detail": 4000,
+ "flat": 3000
+}

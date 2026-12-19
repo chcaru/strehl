@@ -1,0 +1,11 @@
+{"eye": null,
+ "hairs": [
+  {"name": "seta-glow-over-eye", "x": 680, "y": 4380, "s": 64},
+  {"name": "seta-over-eye-lower", "x": 640, "y": 4440, "s": 64},
+  {"name": "eye-margin-strands", "x": 676, "y": 4200, "s": 64},
+  {"name": "eye-margin-strands-b", "x": 676, "y": 4300, "s": 64},
+  {"name": "pronotum-hairs-at-edge", "x": 750, "y": 4200, "s": 64},
+  {"name": "pronotum-hairs-at-edge-b", "x": 750, "y": 4320, "s": 64},
+  {"name": "eye-interior-specks", "x": 480, "y": 4150, "s": 96}
+ ],
+ "ground": [], "dark": []}

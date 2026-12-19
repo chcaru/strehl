@@ -1,0 +1,1 @@
+{'label': 'gw-v3', 'regions': 0, 'regions_4px_or_more': 0, 'changed_share': 0.0, 'changed_l1px': 0, 'darker_share_of_changed': None, 'matte_share': 0.0, 'matte_components': 0, 'matte_components_no_action': 0, 'matte_no_action_l1px': 0, 'white': 0.2596835210837681, 'abs_floor': 7.466075012207088, 'T': 24.0, 'mode': 'criterion-v3'}

@@ -1,0 +1,87 @@
+2026-12-19 02:00:31 L0 waiting: oldest 20261219T100030Z-qf-review-restack.txt lock True quiet False state (59421, 0, 24.673084259033203)
+2026-12-19 02:04:34 L0 lock taken: idle_s 59664 wow 0 available 32.5 GB
+2026-12-19 02:05:49 L0 c20 stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lowest-available-gb 16.9 set {} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 02:05:51 Lfusoff lock taken: idle_s 59742 wow 0 available 32.0 GB
+2026-12-19 02:06:47 Lfusoff c20 stack exit 0 master cc607890288c72959c95a0ac1fa492b66d993b3e25313be87e065154c14c8425 input-unchanged True lowest-available-gb 23.4 set {'STREHL_HIGHLIGHT_FUSION': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 02:06:50 Lladoff lock taken: idle_s 59800 wow 0 available 32.8 GB
+2026-12-19 02:07:56 Lladoff c20 stack exit 0 master f36f844c9bbb1d5de343acbfd75f45e5f50ed46a48b42403855466b7d144d116 input-unchanged True lowest-available-gb 20.3 set {'STREHL_HIGHLIGHT_LADDER': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 02:07:57 Lresoff waiting: oldest 20261219T100735Z-qf-veil-surface.txt lock False quiet False state (59867, 0, 32.77531433105469)
+2026-12-19 02:12:20 Lresoff lock taken: idle_s 60130 wow 0 available 33.1 GB
+2026-12-19 02:12:57 Lrefuse waiting: oldest 20261219T100756Z-qf-review-restack.txt lock True quiet False state (60167, 0, 19.836048126220703)
+2026-12-19 02:13:28 Lresoff c20 stack exit 0 master 5035f90694cc672e0452b6b5524f445826af7482c4f3c0f138c3ca68d717e266 input-unchanged True lowest-available-gb 19.1 set {'STREHL_OPTICAL_RESTORE': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 02:13:29 Lc19 waiting: oldest 20261219T101255Z-qf-review-restack.txt lock False quiet False state (60199, 0, 33.233848571777344)
+2026-12-19 02:13:39 Lrefuse lock taken: idle_s 60210 wow 0 available 33.9 GB
+2026-12-19 02:13:56 Xdfly-oldmaster waiting: oldest 20261219T101255Z-qf-review-restack.txt lock True quiet False state (60226, 0, 21.998409271240234)
+2026-12-19 02:14:20 Lglintoff waiting: oldest 20261219T101255Z-qf-review-restack.txt lock True quiet False state (60250, 0, 20.797637939453125)
+2026-12-19 02:14:47 Lrefuse c20 stack exit 0 master 4456322e674ae38c626a40cd36266915b985e9c4401bf161056470f7ae264408 input-unchanged True lowest-available-gb 19.5 set {'STREHL_HIGHLIGHT_SHIFT': 'refuse'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 02:14:49 D0 waiting: oldest 20261219T101328Z-qf-review-restack.txt lock False quiet False state (60279, 0, 33.09646224975586)
+2026-12-19 02:14:52 Lc19 lock taken: idle_s 60282 wow 0 available 33.1 GB
+2026-12-19 02:16:17 Lc19 c19 stack exit 0 master 19c3ea3d9743d640554f3c2531c5cb2a13428d9d738fce71e9f37af5f7690031 input-unchanged True lowest-available-gb 19.0 set {} warpmap None 
+2026-12-19 02:16:17 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b1.txt
+2026-12-19 02:16:39 Xdfly-oldmaster lock taken: idle_s 60389 wow 0 available 33.9 GB
+2026-12-19 02:19:42 Xdfly-oldmaster c20 develop exit 0 out C:\strehl-scratch\impl\qf-review-restack\work\Xdfly-oldmaster\export.avif sha256 470a041a516215cce6b4a6cad7617fa339e795639ca336d367218e2d321774ee master-unchanged True 
+2026-12-19 02:19:42 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b3.txt
+2026-12-19 02:20:03 Lglintoff lock taken: idle_s 60593 wow 0 available 34.2 GB
+2026-12-19 02:21:06 Lglintoff c20 stack exit 0 master d958f713aedbc1b6f26dd3a64a029edfb8e13e999825206b9ab7170760de778c input-unchanged True lowest-available-gb 20.0 set {'STREHL_GLINT_LAYER': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 02:21:06 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b4.txt
+2026-12-19 02:21:11 D0 lock taken: idle_s 60662 wow 0 available 33.9 GB
+2026-12-19 02:21:52 Ldump waiting: oldest 20261219T101447Z-qf-review-restack.txt lock True quiet False state (60702, 0, 21.596477508544922)
+2026-12-19 02:22:17 D0 c20 stack exit 0 master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308 input-unchanged True lowest-available-gb 20.6 set {} warpmap C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt 
+2026-12-19 02:22:19 Dfusoff waiting: oldest 20261219T101640Z-qf-veil-surface.txt lock False quiet False state (60729, 0, 33.82764434814453)
+2026-12-19 02:28:34 Ldump lock taken: idle_s 61105 wow 0 available 33.1 GB
+2026-12-19 02:29:57 Ldump c20 stack exit 15 master None input-unchanged True lowest-available-gb 8.7 set {'STREHL_GPU_FOLD': 'off', 'STREHL_PYRAMID_WEIGHT_DUMP': 'C:\\strehl-scratch\\impl\\qf-review-restack\\wdump\\wd'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt STOPPED by the watchdog: available 8.7 GB
+2026-12-19 02:29:57 batch ended after Ldump (owner back or a failure)
+2026-12-19 02:30:01 Dfusoff lock taken: idle_s 61192 wow 0 available 34.1 GB
+2026-12-19 02:30:54 Dfusoff c20 stack exit 0 master 24f0a4f14a5d96760ecf94e8ba989b189bd97afec24b79c8e60d9c6ad4fb1a13 input-unchanged True lowest-available-gb 24.9 set {'STREHL_HIGHLIGHT_FUSION': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt 
+2026-12-19 02:30:55 Dgated waiting: oldest 20261219T102944Z-qf-veil-surface.txt lock False quiet False state (61245, 0, 33.78557205200195)
+2026-12-19 02:32:23 Ldump2 waiting: oldest 20261219T103054Z-qf-review-restack.txt lock True quiet False state (61333, 0, 26.40084457397461)
+2026-12-19 02:37:18 Dgated lock taken: idle_s 61628 wow 0 available 33.6 GB
+2026-12-19 02:38:29 Dgated c20 stack exit 0 master ec0df048c1aad0fcb60484bed056ac6cf516a9f033f38a18a570af1f3b8e0e88 input-unchanged True lowest-available-gb 18.8 set {'STREHL_PIXEL_SHIFT_ASSEMBLY': 'gated'} warpmap C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt 
+2026-12-19 02:38:29 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b2.txt
+2026-12-19 02:38:46 Ldump2 lock taken: idle_s 61716 wow 0 available 33.5 GB
+2026-12-19 02:39:10 Dwitness waiting: oldest 20261219T103222Z-qf-review-restack.txt lock True quiet False state (61740, 0, 14.869426727294922)
+2026-12-19 02:48:06 Ldump2 c20 stack exit 15 master None input-unchanged True lowest-available-gb 9.9 set {'STREHL_GPU_FOLD': 'off', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_DECODE_THREADS': '2', 'STREHL_PYRAMID_WORKERS': '1', 'STREHL_PYRAMID_WEIGHT_DUMP': 'C:\\strehl-scratch\\impl\\qf-review-restack\\wdump\\on'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt STOPPED by the watchdog: available 9.9 GB
+2026-12-19 02:48:06 batch ended after Ldump2 (owner back or a failure)
+2026-12-19 02:48:12 Dwitness lock taken: idle_s 62283 wow 0 available 34.2 GB
+2026-12-19 02:48:39 Lensoff waiting: oldest 20261219T103908Z-qf-review-restack.txt lock True quiet False state (62310, 0, 22.14837646484375)
+2026-12-19 02:49:05 Dwitness c20 stack exit 0 master 5b9d6bed187a789be426fa63339b24c6d7aaedc9fc6a9de0fc3cd48da64e657d input-unchanged True lowest-available-gb 20.2 set {'STREHL_PIXEL_SHIFT_OFFSETS': 'witness'} warpmap C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt 
+2026-12-19 02:49:05 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b7.txt
+2026-12-19 02:51:42 Lensoff lock taken: idle_s 62492 wow 0 available 31.5 GB
+2026-12-19 02:52:49 Dglintoff waiting: oldest 20261219T104838Z-qf-review-restack.txt lock True quiet False state (62559, 0, 21.41460418701172)
+2026-12-19 02:52:53 Lensoff c20 stack exit 0 master 805d27bb586b6dbd9ba1445e9d066dc0acd8d487c619316b60aad0729abf0efe input-unchanged True lowest-available-gb 18.4 set {'STREHL_PYRAMID_ENSEMBLE': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 02:52:55 Lensofffus waiting: oldest 20261219T105241Z-qf-veil-surface.txt lock False quiet False state (62565, 0, 33.2130241394043)
+2026-12-19 02:54:51 Dglintoff lock taken: idle_s 62681 wow 0 available 34.0 GB
+2026-12-19 02:55:57 Dglintoff c20 stack exit 0 master 95d4b6ff7ce284279c6f4f9e11775dcf35b99dae4d83add2a6990684c458fd3b input-unchanged True lowest-available-gb 20.4 set {'STREHL_GLINT_LAYER': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt 
+2026-12-19 02:55:59 Dresoff waiting: oldest 20261219T105253Z-qf-review-restack.txt lock False quiet False state (62749, 0, 33.7297477722168)
+2026-12-19 02:56:17 Lensofffus lock taken: idle_s 62768 wow 0 available 34.0 GB
+2026-12-19 02:57:06 Lensofffus c20 stack exit 0 master e025a584513d0bbc8208b3d793d7e941eea423bef39700fee0a5b24336fbd344 input-unchanged True lowest-available-gb 24.9 set {'STREHL_PYRAMID_ENSEMBLE': 'off', 'STREHL_HIGHLIGHT_FUSION': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 02:57:06 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b8.txt
+2026-12-19 02:57:21 Dresoff lock taken: idle_s 62832 wow 0 available 33.9 GB
+2026-12-19 02:58:18 Dresoff c20 stack exit 0 master 0b3a7160bfb8f764ec27be46a7ee09b97d4148065099b05fc087fef5295c4e2d input-unchanged True lowest-available-gb 22.1 set {'STREHL_OPTICAL_RESTORE': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt 
+2026-12-19 02:58:18 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b9.txt
+2026-12-19 02:59:45 Lhulloff lock taken: idle_s 62976 wow 0 available 34.3 GB
+2026-12-19 03:00:51 Lhulloff c20 stack exit 0 master faf19c517925fdcad650ef9192d90504838097b1f2b8304debd312d4ca7c6b04 input-unchanged True lowest-available-gb 20.3 set {'STREHL_HULL': 'unclamped'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 03:00:54 Lhullofffus lock taken: idle_s 63044 wow 0 available 33.8 GB
+2026-12-19 03:01:43 Lhullofffus c20 stack exit 0 master 8a787e66a9ad8413f6d7a13f18428a90c3e7779d8780513b8f1871ea1e2315ee input-unchanged True lowest-available-gb 24.7 set {'STREHL_HULL': 'unclamped', 'STREHL_HIGHLIGHT_FUSION': 'off'} warpmap C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 
+2026-12-19 03:01:43 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b10.txt
+2026-12-19 03:38:02 Xgs-desktop lock taken: idle_s 65272 wow 0 available 32.7 GB
+2026-12-19 03:40:47 Xgs-desktop c20 develop exit 0 out C:\strehl-scratch\impl\qf-review-restack\work\Xgs-desktop\export.avif sha256 1f1743acfa63d6639bb515844bf5f1ecf29731df2125972bb421de3da60de0ce master-unchanged True 
+2026-12-19 03:40:50 Xgw-desktop lock taken: idle_s 65440 wow 0 available 30.9 GB
+2026-12-19 03:41:34 Bfly1206 waiting: oldest 20261219T114047Z-qf-review-restack.txt lock True quiet False state (65484, 0, 29.40892791748047)
+2026-12-19 03:43:40 Xgw-desktop c20 develop exit 0 out C:\strehl-scratch\impl\qf-review-restack\work\Xgw-desktop\export.avif sha256 7c667800a802ab90049cfb3a729120641eb29068cab9eb8199d7f16735165487 master-unchanged True 
+2026-12-19 03:43:40 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b11.txt
+2026-12-19 03:43:57 Bfly1206 lock taken: idle_s 65627 wow 0 available 30.4 GB
+2026-12-19 03:45:24 Bfly1206 c20 stack exit 0 master 7bd39895946e803360635ba4b618e3aaa318e788910849ffab73bc92ef866c43 input-unchanged True lowest-available-gb 15.4 set {} warpmap None 
+2026-12-19 03:45:27 GSfit lock taken: idle_s 65717 wow 0 available 31.0 GB
+2026-12-19 03:46:43 GSfit c20 stack exit 0 master af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74 input-unchanged True lowest-available-gb 18.4 set {} warpmap C:\strehl-scratch\impl\qf-restack\work\gs\stack-1796268703331-23913-61270763f2a1c311.warpmap.txt 
+2026-12-19 03:46:44 GWfit waiting: oldest 20261219T114526Z-qf-fusion.txt lock False quiet False state (65794, 0, 33.49310302734375)
+2026-12-19 03:48:07 GWfit lock taken: idle_s 65877 wow 0 available 33.6 GB
+2026-12-19 03:48:25 GSfit2 waiting: oldest 20261219T114643Z-qf-review-restack.txt lock True quiet False state (65895, 0, 27.312557220458984)
+2026-12-19 03:49:12 GWfit c20 stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 23.9 set {} warpmap C:\strehl-scratch\impl\qf-restack\work\gw\stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt 
+2026-12-19 03:49:12 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b12.txt
+2026-12-19 03:52:28 GSfit2 lock taken: idle_s 66138 wow 0 available 33.4 GB
+2026-12-19 03:53:47 GSfit2 c20 stack exit 0 master b387097f5351598a1417af671c70ab2600571d9786bf91068c0c7949a1fccf8c input-unchanged True lowest-available-gb 18.1 set {} warpmap C:\strehl-scratch\impl\qf-restack\work\gs\stack-1796268703331-23913-61270763f2a1c311.warpmap.txt 
+2026-12-19 03:53:48 GWfit2 waiting: oldest 20261219T115222Z-qf-fusion.txt lock False quiet False state (66219, 0, 32.79254913330078)
+2026-12-19 03:55:31 GWfit2 lock taken: idle_s 66321 wow 0 available 30.3 GB
+2026-12-19 03:57:27 GWfit2 c20 stack exit 0 master a057e57215da19a117167e83c0cde37a3078f45f0c8b6d1e87b391a9e8b0ac55 input-unchanged True lowest-available-gb 21.9 set {} warpmap C:\strehl-scratch\impl\qf-restack\work\gw\stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt 
+2026-12-19 03:57:27 batch done: C:/strehl-scratch/impl/qf-review-restack/batches/b13.txt

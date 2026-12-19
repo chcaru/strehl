@@ -1,0 +1,13 @@
+{"eye": null,
+ "hairs": [
+  {"name": "sc-tibia-setae-over-ground-a", "x": 6400, "y": 1280, "s": 128},
+  {"name": "sc-tibia-setae-over-ground-b", "x": 6500, "y": 1400, "s": 128},
+  {"name": "sc-tibia-setae-over-ground-c", "x": 6600, "y": 1600, "s": 128},
+  {"name": "sc-spines-over-ground", "x": 4450, "y": 4820, "s": 128}
+ ],
+ "dark": [
+  {"name": "sc-elytron-glints-a", "x": 4200, "y": 4250, "s": 160},
+  {"name": "sc-elytron-glints-b", "x": 4800, "y": 4450, "s": 160},
+  {"name": "sc-elytral-rim", "x": 4300, "y": 4560, "s": 120}
+ ],
+ "ground": [[4150, 4750, 100], [7000, 1250, 128], [7100, 1550, 128]]}

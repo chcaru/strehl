@@ -1,0 +1,5 @@
+# Dragonfly cluster bisection: fusion for every frame but the twenty in focus (low side, high side), and for a wider
+# band around focus.
+stack Dfuselo fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_QF_FUSE_FRAMES=0-448
+stack Dfusehi fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_QF_FUSE_FRAMES=578-99999
+stack Dfusewide fix3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-fusion\maps\dfly-s4.warpmap.txt STREHL_QF_FUSE_FRAMES=300-700
