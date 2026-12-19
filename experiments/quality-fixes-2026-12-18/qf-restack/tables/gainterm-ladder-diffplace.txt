@@ -1,0 +1,23 @@
+C:/strehl-scratch/impl/restack/green-gold-scarab/ladder/master.tiff vs arms/ggs-ladder-gainoff/master.tiff: pixels differing 59421842 of 60217344 (98.679 %)
+  block (4032,320) 64 px: mean |dY| 0.00003 over level 0.00006 = 0.344
+  block (5056,256) 64 px: mean |dY| 0.00003 over level 0.00002 = 0.324
+  block (3840,832) 64 px: mean |dY| 0.00003 over level 0.00006 = 0.321
+  block (3712,640) 64 px: mean |dY| 0.00003 over level 0.00004 = 0.314
+  block (5504,704) 64 px: mean |dY| 0.00003 over level 0.00003 = 0.311
+  block (4096,384) 64 px: mean |dY| 0.00003 over level 0.00004 = 0.298
+  block (3968,384) 64 px: mean |dY| 0.00003 over level 0.00002 = 0.285
+  block (5056,320) 64 px: mean |dY| 0.00003 over level 0.00005 = 0.282
+  block (3840,896) 64 px: mean |dY| 0.00003 over level 0.00007 = 0.281
+  block (6848,5056) 64 px: mean |dY| 0.00003 over level 0.00004 = 0.279
+lit blocks (level over 0.01), 2683; by relative difference:
+  block (5440,1152) 64 px: mean |dY| 0.00045 over level 0.02142 = 0.021
+  block (6912,2432) 64 px: mean |dY| 0.00113 over level 0.06642 = 0.017
+  block (6912,2496) 64 px: mean |dY| 0.00063 over level 0.04097 = 0.015
+  block (7104,2560) 64 px: mean |dY| 0.00057 over level 0.04286 = 0.013
+  block (5376,1152) 64 px: mean |dY| 0.00016 over level 0.01335 = 0.012
+  block (5184,4800) 64 px: mean |dY| 0.00039 over level 0.03940 = 0.010
+  block (6976,2496) 64 px: mean |dY| 0.00121 over level 0.13058 = 0.009
+  block (5184,4928) 64 px: mean |dY| 0.00029 over level 0.03179 = 0.009
+  block (5184,4736) 64 px: mean |dY| 0.00036 over level 0.04157 = 0.009
+  block (5184,4864) 64 px: mean |dY| 0.00031 over level 0.03595 = 0.009
+lit blocks relative difference: median 0.00015, p99 0.00477, max 0.02114

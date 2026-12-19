@@ -1,0 +1,12 @@
+C:/Users/chris/Pictures/Strehl/strehl-1795715293316-42828-0/master.tiff vs C:/strehl-scratch/impl/restack/dragonfly/master.tiff: tiles 888 (lit 19); median ratios new/old: level 1.003 fine band 0.904 (lit 2.670) chroma speckle 1.033
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 29 tiles
+    tile (5888,2560) level 0.0174->0.0181 fine 0.01480->0.17827 (12.05x) chroma 0.03789->0.25215 (6.66x)
+    tile (6400,1536) level 0.0143->0.0124 fine 0.00833->0.08458 (10.15x) chroma 0.01939->0.11606 (5.99x)
+    tile (5632,2560) level 0.0083->0.0076 fine 0.00902->0.06735 (7.46x) chroma 0.01281->0.09905 (7.73x)
+    tile (9216,1792) level 0.0126->0.0118 fine 0.00831->0.05580 (6.71x) chroma 0.02032->0.09090 (4.47x)
+  colour speckle > 1.5x: 47 tiles
+    tile (5632,2560) level 0.0083->0.0076 fine 0.00902->0.06735 (7.46x) chroma 0.01281->0.09905 (7.73x)
+    tile (5888,2560) level 0.0174->0.0181 fine 0.01480->0.17827 (12.05x) chroma 0.03789->0.25215 (6.66x)
+    tile (8192,1536) level 0.0123->0.0122 fine 0.00372->0.02174 (5.84x) chroma 0.00666->0.04292 (6.45x)
+    tile (6400,1536) level 0.0143->0.0124 fine 0.00833->0.08458 (10.15x) chroma 0.01939->0.11606 (5.99x)

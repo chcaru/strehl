@@ -1,0 +1,18 @@
+# python -I glintraw.py raw/p63 381 385 50.0 (plane 63: base member 1 frame 381, its own companion member 1 frame 385; the engine's ratio for the pair 50.29)
+base frame-000381.ARW.straw, companion frame-000385.ARW.straw, region [6300, 1470, 360, 360], black 512 white 15360
+companion pinned quads (any channel): 0 of 32400
+ratio base / companion over 39 unpinned quads: nan
+ratio used: 50.000 (given)
+check: base G / companion G over 1911 quads with G between 0.2 and 0.7 of white: median 50.63
+base quads pinned in B    :      2
+base quads pinned in G    :    885
+base quads pinned in GB   :    712
+base quads pinned in RG   :     84
+base quads pinned in RGB  :    828
+G and B pinned, R not: 712 quads; companion x ratio, camera RGB above black, median R 8150 G 60038 B 29475 (G / R 8.02, B / R 4.04); after white balance R:G:B median 0.22 : 1 : 1.30
+   linear Rec.709 R:G:B over Y, median 0.32 : 0.93 : 3.39; Rec.709 red negative in 27 % of them; Rec.2020 red negative in 6 %
+   consistency: base R / (companion R x ratio) median 1.023, quartiles 0.976 1.079
+all three pinned: 828 quads; companion x ratio, camera RGB above black, median R 27200 G 170025 B 76825 (G / R 6.80, B / R 3.11); after white balance R:G:B median 0.26 : 1 : 1.12
+   linear Rec.709 R:G:B over Y, median 0.54 : 0.89 : 2.57; Rec.709 red negative in 6 % of them; Rec.2020 red negative in 0 %
+any pinned: 2511 quads; companion x ratio, camera RGB above black, median R 9900 G 55950 B 23050 (G / R 6.76, B / R 3.01); after white balance R:G:B median 0.26 : 1 : 1.13
+   linear Rec.709 R:G:B over Y, median 0.56 : 0.90 : 2.61; Rec.709 red negative in 12 % of them; Rec.2020 red negative in 2 %

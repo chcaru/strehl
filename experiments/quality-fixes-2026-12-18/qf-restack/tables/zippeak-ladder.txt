@@ -1,0 +1,6 @@
+control 1 texture alone: x 0.64 y 0.51
+control 1 texture + 1 % column alternation: x 8.60 y 0.51
+control 2 the same blurred (sigma 0.6): x 8.64 y 0.43  (alternation still read)
+control 2 texture alone blurred (sigma 0.6): x 0.54 y 0.43  (a blur alone does not make a peak)
+C:/Users/chris/Pictures/Strehl/strehl-1796517716087-30520-0/master.tiff box (4950,4600) 96 px: period-2 peak over neighbours x 9.76 y 2.52
+C:/strehl-scratch/impl/restack/green-gold-scarab/ladder/master.tiff box (4950,4600) 96 px: period-2 peak over neighbours x 1.00 y 1.18

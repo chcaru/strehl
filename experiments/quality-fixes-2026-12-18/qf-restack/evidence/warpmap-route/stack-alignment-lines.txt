@@ -1,0 +1,5 @@
+8:STREHL_UI_PROGRESS event=stage name=alignment total=135
+10:STREHL_UI_PROGRESS event=align-result source=override reference=67 placed=135 refused=0 total=135 frames=135
+68:alignment       : ON (sidecar-override), reference frame 67, 135 placed / 0 refused, 0.0 s
+183:STREHL_UI_PROGRESS event=stage name=alignment total=135
+185:STREHL_UI_PROGRESS event=align-result source=override reference=67 placed=135 refused=0 total=135 frames=135

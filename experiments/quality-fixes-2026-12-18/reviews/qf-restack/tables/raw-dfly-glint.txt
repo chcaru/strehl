@@ -1,0 +1,30 @@
+# python -I rawsum.py raw/dfly-glintA.jsonl (region 6300,1470 360x360; every frame of stack-1795713444768-14989)
+base frames: 604
+  R  frames with a pinned photosite 530, largest count 922, median max above black 15871
+  G1 frames with a pinned photosite 604, largest count 5471, median max above black 15871
+  G2 frames with a pinned photosite 604, largest count 5457, median max above black 15871
+  B  frames with a pinned photosite 604, largest count 2359, median max above black 15871
+companion (no G1 photosite near the pin) frames: 304
+  R  frames with a pinned photosite 0, largest count 0, median max above black 725
+  G1 frames with a pinned photosite 0, largest count 0, median max above black 4202
+  G2 frames with a pinned photosite 0, largest count 0, median max above black 4146
+  B  frames with a pinned photosite 0, largest count 0, median max above black 2036
+other frames (retakes and pinned frames outside the record): 44
+sharpest companion frames (G1 focus):
+  frame-000387.ARW.straw focus 69392 max R 2677 G1 9234 G2 9382 B 4228 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000388.ARW.straw focus 68453 max R 2781 G1 9364 G2 9122 B 4469 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000385.ARW.straw focus 67157 max R 2775 G1 9461 G2 9261 B 4445 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000386.ARW.straw focus 66424 max R 2636 G1 9406 G2 9289 B 4793 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000399.ARW.straw focus 64984 max R 2418 G1 9105 G2 9335 B 4256 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000398.ARW.straw focus 64770 max R 2281 G1 9076 G2 8858 B 4510 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000397.ARW.straw focus 64588 max R 2437 G1 9189 G2 9019 B 4266 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000376.ARW.straw focus 64461 max R 2932 G1 10043 G2 11272 B 5381 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+base frames with the most pinned G1 photosites:
+  frame-000945.ARW.straw plane 151 pinned {'B': 2216, 'G1': 5471, 'G2': 5457, 'R': 0}
+  frame-000944.ARW.straw plane 150 pinned {'B': 2221, 'G1': 5470, 'G2': 5450, 'R': 0}
+  frame-000941.ARW.straw plane 150 pinned {'B': 2219, 'G1': 5467, 'G2': 5450, 'R': 0}
+  frame-000942.ARW.straw plane 150 pinned {'B': 2224, 'G1': 5464, 'G2': 5437, 'R': 0}
+  frame-000946.ARW.straw plane 151 pinned {'B': 2209, 'G1': 5460, 'G2': 5437, 'R': 0}
+  frame-000947.ARW.straw plane 151 pinned {'B': 2209, 'G1': 5459, 'G2': 5441, 'R': 0}
+  frame-000948.ARW.straw plane 151 pinned {'B': 2208, 'G1': 5459, 'G2': 5445, 'R': 0}
+  frame-000943.ARW.straw plane 150 pinned {'B': 2221, 'G1': 5447, 'G2': 5443, 'R': 0}

@@ -1,0 +1,11 @@
+# C:/strehl-scratch/impl/qf-review-restack/npy/c20-bfly.npy: dots 168299, pixels 533692, of them red-led 177
+# C:/strehl-scratch/impl/qf-review-restack/npy/c20-dfly.npy: dots 10561, pixels 31346, of them red-led 1278
+# C:/strehl-scratch/impl/qf-review-restack/npy/c20-ggs.npy: dots 32400, pixels 76421, of them red-led 9
+# C:/strehl-scratch/impl/qf-review-restack/npy/c20-ggs-ladder.npy: dots 31712, pixels 75849, of them red-led 6
+# C:/strehl-scratch/impl/qf-review-restack/npy/c20-gs.npy: dots 100035, pixels 288607, of them red-led 799
+# C:/strehl-scratch/impl/qf-review-restack/npy/c20-gw.npy: dots 24427, pixels 65799, of them red-led 221
+# C:/strehl-scratch/impl/qf-review-restack/npy/pub-bfly.npy: dots 168779, pixels 537267, of them red-led 129
+# C:/strehl-scratch/impl/qf-review-restack/npy/pub-dfly.npy: dots 15873, pixels 37797, of them red-led 1287
+# C:/strehl-scratch/impl/qf-review-restack/npy/pub-ggs.npy: dots 33708, pixels 83198, of them red-led 6
+# C:/strehl-scratch/impl/qf-review-restack/npy/pub-gs.npy: dots 162721, pixels 352916, of them red-led 570
+# C:/strehl-scratch/impl/qf-review-restack/npy/pub-gw.npy: dots 65509, pixels 119843, of them red-led 375

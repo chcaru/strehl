@@ -1,0 +1,4 @@
+C:/Users/chris/Pictures/Strehl/strehl-1796501579584-8236-0/master.tiff box (6976,3136) 96 px: period-2 peak over neighbours x 1.64 y 3.06
+C:/strehl-scratch/impl/restack/green-scarab/master.tiff box (6976,3136) 96 px: period-2 peak over neighbours x 0.84 y 1.21
+C:/Users/chris/Pictures/Strehl/strehl-1796501579584-8236-0/master.tiff box (5170,2100) 96 px: period-2 peak over neighbours x 2.88 y 4.84
+C:/strehl-scratch/impl/restack/green-scarab/master.tiff box (5170,2100) 96 px: period-2 peak over neighbours x 1.96 y 3.96

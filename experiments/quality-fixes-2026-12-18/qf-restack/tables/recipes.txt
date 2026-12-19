@@ -1,0 +1,42 @@
+ggs run strehl-1796517716087-30520-0 recipe mtime 2026-12-05 18:07:47 sha256 08bc416f373b91a5 bytes 138315
+   keys ['global', 'hdr', 'regions', 'spatial', 'version']
+   backdrop null ground_key_seeded None
+   regions 0, with source range 0; crop null
+   ground_spots 0
+   version 1
+gs run strehl-1796501579584-8236-0 recipe mtime 2026-12-05 12:15:27 sha256 e3bed4e56ef8b1e5 bytes 138466
+   keys ['backdrop', 'global', 'ground_key_seeded', 'hdr', 'regions', 'spatial', 'version']
+   backdrop {"threshold": 0.00048768602, "softness": 1.0, "key": "ground", "pedestal": 0.00047935423} ground_key_seeded True
+   regions 0, with source range 0; crop null
+   ground_spots 0
+   version 1
+gw run strehl-1796502948836-8236-1 recipe mtime 2026-12-05 12:35:48 sha256 ed0d1cf795a0d741 bytes 138950
+   keys ['backdrop', 'global', 'hdr', 'heals', 'regions', 'scale_bar', 'spatial', 'version']
+   backdrop {"threshold": 0.0015878617, "softness": 1.0, "key": "dark"} ground_key_seeded None
+   regions 0, with source range 0; crop null
+   ground_spots 0
+   version 1
+dfly run strehl-1795715293316-42828-0 recipe mtime 2026-11-26 09:56:50 sha256 fbcac3a48b78e805 bytes 138409
+   keys ['backdrop', 'global', 'hdr', 'regions', 'spatial', 'version']
+   backdrop {"threshold": 0.00788519, "softness": 4.0, "key": "dark"} ground_key_seeded None
+   regions 0, with source range 0; crop null
+   ground_spots 0
+   version 1
+bfly run strehl-1796662060204-26336-0 recipe mtime 2026-12-07 08:49:47 sha256 2528063f77e83550 bytes 138316
+   keys ['global', 'hdr', 'regions', 'spatial', 'version']
+   backdrop null ground_key_seeded None
+   regions 0, with source range 0; crop null
+   ground_spots 0
+   version 1
+hq run strehl-1795373067952-16708-0 recipe mtime 2026-11-22 10:49:03 sha256 efa2ded37554c070 bytes 138319
+   keys ['global', 'hdr', 'regions', 'spatial', 'version']
+   backdrop null ground_key_seeded None
+   regions 0, with source range 0; crop null
+   ground_spots 0
+   version 1
+lyc run strehl-1795436071822-21884-0 recipe mtime 2026-11-23 10:09:02 sha256 c63261f0ec9cf452 bytes 138319
+   keys ['global', 'hdr', 'regions', 'spatial', 'version']
+   backdrop null ground_key_seeded None
+   regions 0, with source range 0; crop null
+   ground_spots 0
+   version 1

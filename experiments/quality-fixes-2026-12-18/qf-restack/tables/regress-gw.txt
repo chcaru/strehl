@@ -1,0 +1,4 @@
+C:/Users/chris/Pictures/Strehl/strehl-1796502948836-8236-1/master.tiff vs C:/strehl-scratch/impl/restack/glitter-weevil/master.tiff: tiles 888 (lit 133); median ratios new/old: level 0.973 fine band 1.005 (lit 1.148) chroma speckle 0.526
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 0 tiles
+  colour speckle > 1.5x: 0 tiles

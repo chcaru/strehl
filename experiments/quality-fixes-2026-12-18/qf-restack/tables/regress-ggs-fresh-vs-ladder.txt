@@ -1,0 +1,22 @@
+C:/strehl-scratch/impl/restack/green-gold-scarab/master.tiff vs C:/strehl-scratch/impl/restack/green-gold-scarab/ladder/master.tiff: tiles 888 (lit 111); median ratios new/old: level 0.980 fine band 0.991 (lit 0.996) chroma speckle 0.993
+  softer (lit, fine band < 0.8x): 2 tiles
+    tile (5120,4608) level 0.0401->0.0387 fine 0.00827->0.00279 (0.34x) chroma 0.00773->0.00281 (0.36x)
+    tile (5120,2304) level 0.0481->0.0471 fine 0.00820->0.00634 (0.77x) chroma 0.00800->0.00659 (0.82x)
+  noisier (dark, fine band > 1.5x): 10 tiles
+    tile (2816,2816) level 0.0000->0.0000 fine 0.00001->0.00012 (10.77x) chroma 0.00002->0.00019 (9.39x)
+    tile (2304,5120) level 0.0000->-0.0000 fine 0.00003->0.00007 (2.37x) chroma 0.00005->0.00016 (2.90x)
+    tile (3072,2560) level 0.0000->0.0000 fine 0.00027->0.00062 (2.25x) chroma 0.00036->0.00081 (2.25x)
+    tile (2048,3328) level -0.0000->-0.0000 fine 0.00016->0.00033 (2.13x) chroma 0.00019->0.00045 (2.38x)
+    tile (2816,4096) level 0.0000->0.0000 fine 0.00001->0.00003 (2.06x) chroma 0.00002->0.00004 (1.79x)
+    tile (2304,4352) level 0.0008->0.0009 fine 0.00028->0.00048 (1.67x) chroma 0.00038->0.00067 (1.74x)
+    tile (4864,5888) level 0.0000->0.0000 fine 0.00010->0.00016 (1.66x) chroma 0.00012->0.00019 (1.63x)
+    tile (5376,5120) level 0.0082->0.0279 fine 0.00238->0.00392 (1.65x) chroma 0.00258->0.00441 (1.71x)
+  colour speckle > 1.5x: 21 tiles
+    tile (2816,2816) level 0.0000->0.0000 fine 0.00001->0.00012 (10.77x) chroma 0.00002->0.00019 (9.39x)
+    tile (4864,4608) level 0.0871->0.0864 fine 0.08263->0.44376 (5.37x) chroma 0.07771->0.30602 (3.94x)
+    tile (5376,4864) level 0.0409->0.0426 fine 0.00928->0.04182 (4.51x) chroma 0.01116->0.04308 (3.86x)
+    tile (5376,4608) level 0.0432->0.0445 fine 0.04251->0.14862 (3.50x) chroma 0.04071->0.12380 (3.04x)
+    tile (2304,5120) level 0.0000->-0.0000 fine 0.00003->0.00007 (2.37x) chroma 0.00005->0.00016 (2.90x)
+    tile (2048,3328) level -0.0000->-0.0000 fine 0.00016->0.00033 (2.13x) chroma 0.00019->0.00045 (2.38x)
+    tile (4864,4352) level 0.0960->0.0923 fine 0.11867->0.36854 (3.11x) chroma 0.10191->0.23739 (2.33x)
+    tile (3072,2560) level 0.0000->0.0000 fine 0.00027->0.00062 (2.25x) chroma 0.00036->0.00081 (2.25x)

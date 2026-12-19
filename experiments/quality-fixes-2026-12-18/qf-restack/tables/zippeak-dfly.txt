@@ -1,0 +1,2 @@
+C:/Users/chris/Pictures/Strehl/strehl-1795715293316-42828-0/master.tiff box (6420,1590) 96 px: period-2 peak over neighbours x 25.79 y 15.69
+C:/strehl-scratch/impl/restack/dragonfly/master.tiff box (6420,1590) 96 px: period-2 peak over neighbours x 1.36 y 1.34

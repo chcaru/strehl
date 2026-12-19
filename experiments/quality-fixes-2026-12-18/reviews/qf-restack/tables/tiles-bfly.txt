@@ -1,0 +1,4 @@
+# C:/strehl-scratch/impl/qf-review-restack/npy/c20-bfly.npy against C:/strehl-scratch/impl/qf-review-restack/npy/pub-bfly.npy, shift 0 0
+# tiles 888 (not all black); listed (D > 6.0 codes or a texture ratio) 0; by hint {}
+# D quantiles over tiles: p50 0.13 p90 0.43 p99 1.00 max 2.04
+# x y D dY F C Ya hint

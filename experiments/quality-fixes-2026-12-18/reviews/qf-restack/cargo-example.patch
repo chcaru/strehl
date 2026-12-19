@@ -1,0 +1,12 @@
+diff --git a/crates/strehl-raw/Cargo.toml b/crates/strehl-raw/Cargo.toml
+index e232d77db..1bf5a065f 100644
+--- a/crates/strehl-raw/Cargo.toml
++++ b/crates/strehl-raw/Cargo.toml
+@@ -45,3 +45,7 @@ path = "../../experiments/setup-page-2026-11-27/probe-any.rs"
+ [[example]]
+ name = "setup-sensor"
+ path = "../../experiments/setup-page-2026-11-27/sensor.rs"
++
++[[example]]
++name = "qfr-rawdump"
++path = "../../experiments/quality-fixes-2026-12-18/reviews/qf-restack/rawdump.rs"

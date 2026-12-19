@@ -1,0 +1,12 @@
+C:/Users/chris/Pictures/Strehl/strehl-1796501579584-8236-0/master.tiff vs C:/strehl-scratch/impl/restack/green-scarab/master.tiff: tiles 888 (lit 81); median ratios new/old: level 1.011 fine band 0.840 (lit 1.589) chroma speckle 0.527
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 90 tiles
+    tile (3840,1792) level 0.0006->0.0006 fine 0.00291->0.00750 (2.58x) chroma 0.00601->0.01977 (3.29x)
+    tile (4608,4096) level 0.0133->0.0132 fine 0.01111->0.02425 (2.18x) chroma 0.01860->0.04292 (2.31x)
+    tile (5888,4096) level 0.0121->0.0120 fine 0.00669->0.01445 (2.16x) chroma 0.01078->0.02481 (2.30x)
+    tile (6912,3840) level 0.0121->0.0119 fine 0.00653->0.01371 (2.10x) chroma 0.01022->0.02194 (2.15x)
+  colour speckle > 1.5x: 146 tiles
+    tile (3840,1792) level 0.0006->0.0006 fine 0.00291->0.00750 (2.58x) chroma 0.00601->0.01977 (3.29x)
+    tile (4096,4608) level 0.0006->0.0006 fine 0.00176->0.00357 (2.03x) chroma 0.00339->0.00860 (2.54x)
+    tile (4096,1792) level 0.0039->0.0039 fine 0.00773->0.01579 (2.04x) chroma 0.01418->0.03520 (2.48x)
+    tile (3584,4352) level 0.0005->0.0005 fine 0.00116->0.00225 (1.94x) chroma 0.00256->0.00621 (2.42x)

@@ -1,0 +1,7 @@
+ggs green-gold-scarab-result-HDR.avif bytes 59656775 mtime 2026-12-05 18:10:31 sha256 bd039807c29c8ae5 record green-gold-scarab-result-HDR.avif 2026-12-05 18:10 speed 2
+gs green-scarab-result-HDR-2.avif bytes 30338637 mtime 2026-12-05 12:32:57 sha256 16756ce4d10af642 record green-scarab-result-HDR-2.avif 2026-12-05 12:32 speed 0
+gw glitter-weevil-result-HDR (3).avif bytes 34478409 mtime 2026-12-05 12:53:09 sha256 9c20951a514bf032 record glitter-weevil-result-HDR (3).avif 2026-12-05 12:53 speed 0
+dfly dragonfly-result-HDR.avif bytes 22912304 mtime 2026-11-26 10:11:18 sha256 30f0c28152e42433 record dragonfly-result-HDR.avif 2026-11-26 10:11 speed 0
+bfly butterfly-result-HDR-2.avif bytes 79069430 mtime 2026-12-07 08:53:08 sha256 8150b8248f4d1f4a record stack-1796648455445-2293-result-HDR.avif 2026-12-07 08:53 speed 2
+hq harlequin-beetle-result-HDR.avif bytes 60431331 mtime 2026-11-22 10:56:24 sha256 477c5f24dd1b61bb record harlequin-beetle-result-HDR.avif 2026-11-22 10:56 speed 6
+lyc lycorma-delicatula-result-HDR.avif bytes 54249945 mtime 2026-11-23 10:15:32 sha256 711cf899dde25557 record lycorma-delicatula-result-HDR.avif 2026-11-23 10:15 speed 6

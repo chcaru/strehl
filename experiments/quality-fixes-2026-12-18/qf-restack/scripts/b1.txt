@@ -1,0 +1,3 @@
+# Batch 1: the identity proof first. The ladder capture of the green-gold scarab through align --out + STREHL_WARPMAP
+# under the integration's `gate` preset; candidate 20's own render of it (internal solve) gave master 6816d8d2...
+stack ggs-ladder D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\restack\green-gold-scarab\ladder

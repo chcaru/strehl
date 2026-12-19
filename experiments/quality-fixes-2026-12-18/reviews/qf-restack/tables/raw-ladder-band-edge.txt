@@ -1,0 +1,22 @@
+# python -I rawsum.py raw/ladderedge (ladder capture stack-1796555766941-2293, region 5480,4740 120x260)
+base frames: 540
+  R  frames with a pinned photosite 0, largest count 0, median max above black 325
+  G1 frames with a pinned photosite 0, largest count 0, median max above black 932
+  G2 frames with a pinned photosite 0, largest count 0, median max above black 937
+  B  frames with a pinned photosite 0, largest count 0, median max above black 273
+companion (no G1 photosite near the pin) frames: 544
+  R  frames with a pinned photosite 0, largest count 0, median max above black 53
+  G1 frames with a pinned photosite 0, largest count 0, median max above black 141
+  G2 frames with a pinned photosite 0, largest count 0, median max above black 143
+  B  frames with a pinned photosite 0, largest count 0, median max above black 46
+other frames (retakes and pinned frames outside the record): 0
+sharpest companion frames (G1 focus):
+  frame-000759.ARW.straw focus 645 max R 111 G1 313 G2 333 B 114 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000760.ARW.straw focus 638 max R 89 G1 305 G2 312 B 77 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000757.ARW.straw focus 615 max R 83 G1 311 G2 311 B 80 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000758.ARW.straw focus 608 max R 87 G1 315 G2 304 B 95 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+base frames with the most pinned G1 photosites:
+  frame-000001.ARW.straw plane 1 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000002.ARW.straw plane 1 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000003.ARW.straw plane 1 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}
+  frame-000004.ARW.straw plane 1 pinned {'B': 0, 'G1': 0, 'G2': 0, 'R': 0}

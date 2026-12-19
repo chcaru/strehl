@@ -1,0 +1,93 @@
+2026-12-19 00:45:44 ggs-ladder start (stack)
+2026-12-19 00:45:49 ggs-ladder align exit 0  lowest-available-gb 24.6 map 8b472e36acc520e5
+2026-12-19 00:46:59 ggs-ladder stack exit 0 master f500cc4825b725e76545218c87d61cc0c1751d6a6c685c850d7cde865cff8257 input-unchanged True lowest-available-gb 19.1 peak-private-gb 31.77 
+2026-12-19 00:46:59 ggs-ladder   group journal   : 0 measurements reused, 68 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\cache\groups\stack-1796555766941-2293-b5f87c20d6f7b77b.jsonl); 51 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:46:59 ggs-ladder   four-shot groups: 17 groups: 17 assembled from four shots (17 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 16 of 17 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.048 / 0.038
+2026-12-19 00:46:59 ggs-ladder   group journal   : 0 measurements reused, 338 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\cache\groups\stack-1796555766941-2293-b5f87c20d6f7b77b.jsonl); 271 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:46:59 ggs-ladder   four-shot groups: 135 groups: 133 assembled from four shots (133 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 witness tiles disagree locally; 127 of 135 the witness could not place placed from their own windows (STRE
+2026-12-19 00:46:59 batch done: batches/b1.txt
+2026-12-19 00:47:55 ggs-ladder start (stack)
+2026-12-19 00:49:15 ggs-ladder stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lowest-available-gb 18.7 peak-private-gb 31.91 
+2026-12-19 00:49:15 ggs-ladder   group journal   : 0 measurements reused, 68 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\cache\groups\stack-1796555766941-2293-b5f87c20d6f7b77b.jsonl); 51 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:49:15 ggs-ladder   four-shot groups: 17 groups: 17 assembled from four shots (17 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 16 of 17 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.048 / 0.038
+2026-12-19 00:49:15 ggs-ladder   group journal   : 0 measurements reused, 338 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\cache\groups\stack-1796555766941-2293-b5f87c20d6f7b77b.jsonl); 271 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:49:15 ggs-ladder   four-shot groups: 135 groups: 133 assembled from four shots (133 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 witness tiles disagree locally; 127 of 135 the witness could not place placed from their own windows (STRE
+2026-12-19 00:49:15 ggs-ladder solved map(s) kept from the private cache: stack-1796555766941-2293-15bfa76f55d01d55.warpmap.txt 8b472e36acc520e5, stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 45637d80210bdb2c
+2026-12-19 00:49:15 batch done: batches/b2.txt
+2026-12-19 00:49:28 ggs start (stack)
+2026-12-19 00:50:42 ggs stack exit 0 master 3e15e96f0d2c5e6d79d5c07b36cfa605f80a7bec702decb789b8a73ba791643a input-unchanged True lowest-available-gb 20.2 peak-private-gb 30.63 
+2026-12-19 00:50:42 ggs   group journal   : 0 measurements reused, 51 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\ggs\cache\groups\stack-1796516720085-650-db7427a26a793829.jsonl); 34 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:50:42 ggs   four-shot groups: 17 groups: 17 assembled from four shots (17 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 16 of 17 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.054 / 0.063
+2026-12-19 00:50:42 ggs   group journal   : 0 measurements reused, 287 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\ggs\cache\groups\stack-1796516720085-650-db7427a26a793829.jsonl); 203 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:50:42 ggs   four-shot groups: 135 groups: 135 assembled from four shots (135 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 128 of 135 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.051 / 
+2026-12-19 00:50:42 ggs solved map(s) kept from the private cache: stack-1796516720085-650-2983e982cdb80a04.warpmap.txt b0a19637564a53e2, stack-1796516720085-650-7208a73c29163654.warpmap.txt e712b1f481cdaba9
+2026-12-19 00:50:43 gs start (stack)
+2026-12-19 00:52:21 gs stack exit 0 master af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74 input-unchanged True lowest-available-gb 19.6 peak-private-gb 31.55 
+2026-12-19 00:52:21 gs   group journal   : 0 measurements reused, 69 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\gs\cache\groups\stack-1796268703331-23913-dc58c24f46a9dd12.jsonl); 46 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:52:21 gs   four-shot groups: 23 groups: 23 assembled from four shots (23 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 19 of 23 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.155 / 0.075
+2026-12-19 00:52:21 gs   group journal   : 0 measurements reused, 386 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\gs\cache\groups\stack-1796268703331-23913-dc58c24f46a9dd12.jsonl); 273 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:52:21 gs   four-shot groups: 182 groups: 182 assembled from four shots (182 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 165 of 182 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.133 / 
+2026-12-19 00:52:21 gs solved map(s) kept from the private cache: stack-1796268703331-23913-61270763f2a1c311.warpmap.txt 99f1f078922988c7, stack-1796268703331-23913-8a5aaeddca36db32.warpmap.txt 1d3201940ddf925e
+2026-12-19 00:52:23 gw start (stack)
+2026-12-19 00:53:48 gw stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 20.3 peak-private-gb 25.13 
+2026-12-19 00:53:48 gw   group journal   : 0 measurements reused, 50 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\gw\cache\groups\stack-1795460665629-8651-a868285719ebdd95.jsonl); 25 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:53:48 gw   four-shot groups: 25 groups: 25 assembled from four shots (25 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 10 of 25 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.089 / 0.064
+2026-12-19 00:53:48 gw   group journal   : 0 measurements reused, 348 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\gw\cache\groups\stack-1795460665629-8651-a868285719ebdd95.jsonl); 199 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:53:48 gw   four-shot groups: 199 groups: 199 assembled from four shots (199 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 77 of 199 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.088 / 0
+2026-12-19 00:53:48 gw solved map(s) kept from the private cache: stack-1795460665629-8651-729a15df3dff72a1.warpmap.txt 57b7c1b512905f37, stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt c3fa77e2571e782f
+2026-12-19 00:53:49 dfly start (stack)
+2026-12-19 00:55:18 dfly stack exit 0 master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308 input-unchanged True lowest-available-gb 19.2 peak-private-gb 31.08 
+2026-12-19 00:55:18 dfly   group journal   : 0 measurements reused, 57 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\dfly\cache\groups\stack-1795713444768-14989-dbad95d991653f4a.jsonl); 38 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:55:18 dfly   four-shot groups: 19 groups: 19 assembled from four shots (19 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 9 of 19 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.138 / 0.099 
+2026-12-19 00:55:18 dfly   group journal   : 0 measurements reused, 321 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\dfly\cache\groups\stack-1795713444768-14989-dbad95d991653f4a.jsonl); 227 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 00:55:18 dfly   four-shot groups: 151 groups: 151 assembled from four shots (151 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 62 of 151 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.147 / 0
+2026-12-19 00:55:18 dfly solved map(s) kept from the private cache: stack-1795713444768-14989-5411e1dd28f6da04.warpmap.txt 2443fb038d26387c, stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt 84a892749cd4aefd
+2026-12-19 00:55:18 batch done: batches/b3.txt
+2026-12-19 00:55:25 ggs-hdr start (develop)
+2026-12-19 00:57:06 ggs-hdr develop exit 0 out C:\strehl-scratch\impl\restack\green-gold-scarab\green-gold-scarab-result-HDR-c20.avif bytes 52221140 sha256 2db2400afdc76dc95ffd8031bea6fbc6347b428dd8064871de5ab99a6f42fe54 master-unchanged True recipe C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json speed 2 
+2026-12-19 00:57:08 ggs-ladder-hdr start (develop)
+2026-12-19 00:59:03 ggs-ladder-hdr develop exit 0 out C:\strehl-scratch\impl\restack\green-gold-scarab\ladder\green-gold-scarab-ladder-result-HDR-c20.avif bytes 52670590 sha256 63963adb0a08cc3b833a90d57ebfb30618d12811653b79c1e8a0b5772bddea3c master-unchanged True recipe C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json speed 2 
+2026-12-19 00:59:04 bfly-hdr start (develop)
+2026-12-19 01:01:20 bfly-hdr develop exit 0 out C:\strehl-scratch\impl\restack\butterfly\butterfly-result-HDR-2-c20.avif bytes 79022704 sha256 b37a5c163d56a2290e396215c6aba8b889134df721911064963ce2e697ee6ae4 master-unchanged True recipe C:\strehl-scratch\impl\qf-restack\recipes\bfly.strehl-edits.json speed 2 
+2026-12-19 01:01:21 gs-hdr start (develop)
+2026-12-19 01:04:06 gs-hdr develop exit 0 out C:\strehl-scratch\impl\restack\green-scarab\green-scarab-result-HDR-2-c20.avif bytes 26119585 sha256 66f5cea169f93374b09757cca35510c5a182e338856ed8239cb7dd9d2179b822 master-unchanged True recipe C:\strehl-scratch\impl\qf-restack\recipes\gs.strehl-edits.json speed 0 
+2026-12-19 01:04:06 gw-hdr waiting for the queue: oldest 20261219T090353Z-qf-review-veil-surface.txt lock False quiet False
+2026-12-19 01:07:27 gw-hdr start (develop)
+2026-12-19 01:10:09 gw-hdr develop exit 0 out C:\strehl-scratch\impl\restack\glitter-weevil\glitter-weevil-result-HDR-3-c20.avif bytes 28187154 sha256 86ce6b34442e0e3cfffee7d7c3a3eb70e560eae3532344e6f2078a18aee9a620 master-unchanged True recipe C:\strehl-scratch\impl\qf-restack\recipes\gw.strehl-edits.json speed 0 
+2026-12-19 01:10:09 dfly-hdr waiting for the queue: oldest 20261219T090626Z-qf-review-veil-surface.txt lock False quiet False
+2026-12-19 01:16:11 dfly-hdr start (develop)
+2026-12-19 01:19:16 dfly-hdr develop exit 0 out C:\strehl-scratch\impl\restack\dragonfly\dragonfly-result-HDR-c20.avif bytes 21901416 sha256 5755154de78cb22f540a141d89c095dd846dcf1b8ef8391da01cd951c204ffbd master-unchanged True recipe C:\strehl-scratch\impl\qf-restack\recipes\dfly.strehl-edits.json speed 0 
+2026-12-19 01:19:17 ggs start (pixshift)
+2026-12-19 01:20:26 ggs pixel-shift off exit 0 input-unchanged True 
+2026-12-19 01:20:26 ggs waiting for the queue: oldest 20261219T092021Z-qf-review-veil-surface.txt lock False quiet False
+2026-12-19 01:27:27 ggs start (pixshift)
+2026-12-19 01:28:37 ggs pixel-shift on exit 0 input-unchanged True 
+2026-12-19 01:28:37 ggs-ladder waiting for the queue: oldest 20261219T092717Z-qf-review-veil-surface.txt lock False quiet False
+2026-12-19 01:32:58 ggs-ladder start (pixshift)
+2026-12-19 01:34:05 ggs-ladder pixel-shift off exit 0 input-unchanged True 
+2026-12-19 01:34:05 ggs-ladder waiting for the queue: oldest 20261219T093123Z-qf-review-veil-surface.txt lock False quiet False
+2026-12-19 01:40:06 ggs-ladder start (pixshift)
+2026-12-19 01:41:16 ggs-ladder pixel-shift on exit 0 input-unchanged True 
+2026-12-19 01:41:17 gs start (pixshift)
+2026-12-19 01:42:50 gs pixel-shift off exit 0 input-unchanged True 
+2026-12-19 01:42:51 gs start (pixshift)
+2026-12-19 01:43:02 ggs-ladder-gainoff waiting for the queue: oldest 20261219T094250Z-qf-restack.txt lock True quiet False
+2026-12-19 01:44:14 gs pixel-shift on exit 0 input-unchanged True 
+2026-12-19 01:44:14 gw waiting for the queue: oldest 20261219T094302Z-qf-restack.txt lock False quiet False
+2026-12-19 01:44:23 ggs-ladder-gainoff start (stack)
+2026-12-19 01:45:47 ggs-ladder-gainoff stack exit 0 master 19c3ea3d9743d640554f3c2531c5cb2a13428d9d738fce71e9f37af5f7690031 input-unchanged True lowest-available-gb 19.7 peak-private-gb 32.21 
+2026-12-19 01:45:47 ggs-ladder-gainoff   group journal   : 0 measurements reused, 68 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\ggs-ladder-gainoff\cache\groups\stack-1796555766941-2293-b5f87c20d6f7b77b.jsonl); 51 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 01:45:47 ggs-ladder-gainoff   four-shot groups: 17 groups: 17 assembled from four shots (17 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 15 of 17 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.048 / 0.038
+2026-12-19 01:45:47 ggs-ladder-gainoff   group journal   : 0 measurements reused, 338 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-restack\work\ggs-ladder-gainoff\cache\groups\stack-1796555766941-2293-b5f87c20d6f7b77b.jsonl); 271 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-19 01:45:47 ggs-ladder-gainoff   four-shot groups: 135 groups: 132 assembled from four shots (132 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 1 folded as one shot; refused: 2 witness tiles disagree locally, 1 offsets do not cover the four CFA parities; 124 of 135 the witness could
+2026-12-19 01:45:47 ggs-ladder-gainoff solved map(s) kept from the private cache: stack-1796555766941-2293-15bfa76f55d01d55.warpmap.txt 8b472e36acc520e5, stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt 45637d80210bdb2c
+2026-12-19 01:45:47 batch done: batches/b5.txt
+2026-12-19 01:45:55 gw start (pixshift)
+2026-12-19 01:47:25 gw pixel-shift off exit 0 input-unchanged True 
+2026-12-19 01:47:26 gw start (pixshift)
+2026-12-19 01:48:50 gw pixel-shift on exit 0 input-unchanged True 
+2026-12-19 01:48:51 dfly start (pixshift)
+2026-12-19 01:50:05 dfly pixel-shift off exit 0 input-unchanged True 
+2026-12-19 01:50:06 dfly start (pixshift)
+2026-12-19 01:51:10 dfly pixel-shift on exit 0 input-unchanged True 
+2026-12-19 01:51:10 batch done: batches/b4.txt
