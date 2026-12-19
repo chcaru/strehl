@@ -1,0 +1,363 @@
+{
+ "surface_points": 20,
+ "surface_pass": 18,
+ "surface_share": 0.9,
+ "ground_points": 5,
+ "ground_pass": 5,
+ "points": [
+  {
+   "id": "cu-E1",
+   "cat": "near margin",
+   "D": 37.0,
+   "alpha": 1.0,
+   "near": true,
+   "T": 9.0,
+   "hand": [
+    30,
+    42
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-E2",
+   "cat": "near margin",
+   "D": 49.0,
+   "alpha": 1.0,
+   "near": true,
+   "T": 9.0,
+   "hand": [
+    41,
+    52
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-E3",
+   "cat": "near margin",
+   "D": 46.0,
+   "alpha": 1.0,
+   "near": true,
+   "T": 9.0,
+   "hand": [
+    40,
+    52
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-I1",
+   "cat": "plain",
+   "D": 44.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "hand": [
+    34,
+    44
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-I2",
+   "cat": "plain",
+   "D": 48.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "hand": [
+    50,
+    62
+   ],
+   "pass": false,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-P1",
+   "cat": "glint",
+   "D": 18.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "hand": [
+    14,
+    22
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-P2",
+   "cat": "glint",
+   "D": 25.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "hand": [
+    16,
+    26
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-P3",
+   "cat": "glint",
+   "D": 54.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "hand": [
+    48,
+    58
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-P4",
+   "cat": "plain",
+   "D": 38.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "hand": [
+    31,
+    41
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-F1",
+   "cat": "hair",
+   "D": 29.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "hand": [
+    24,
+    36
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-F2",
+   "cat": "hair",
+   "D": 52.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "hand": [
+    44,
+    58
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-F3",
+   "cat": "hair",
+   "D": 43.0,
+   "alpha": 0.97,
+   "near": true,
+   "T": 9.0,
+   "hand": [
+    37,
+    47
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-S1",
+   "cat": "hair",
+   "D": 46.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "hand": [
+    58,
+    63
+   ],
+   "pass": false,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-S2",
+   "cat": "hair",
+   "D": 63.0,
+   "alpha": 0.54,
+   "near": true,
+   "T": 9.0,
+   "hand": [
+    58,
+    63
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-C1",
+   "cat": "hair",
+   "D": 20.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.5,
+   "hand": [
+    16,
+    27
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-C2",
+   "cat": "hair",
+   "D": 21.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.5,
+   "hand": [
+    14,
+    26
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-C3",
+   "cat": "hair",
+   "D": 27.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.5,
+   "hand": [
+    21,
+    32
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-C4",
+   "cat": "plain",
+   "D": 16.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.5,
+   "hand": [
+    12,
+    21
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-C5",
+   "cat": "plain",
+   "D": 21.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.5,
+   "hand": [
+    18,
+    30
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-C6",
+   "cat": "glint",
+   "D": 8.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.5,
+   "hand": [
+    0,
+    12
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "cu-C7",
+   "cat": "hair",
+   "D": 26.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.5,
+   "pass": "unreadable"
+  },
+  {
+   "id": "cu-G1",
+   "cat": "ground",
+   "D": 60.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "pass": true
+  },
+  {
+   "id": "cu-G2",
+   "cat": "ground",
+   "D": 35.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "pass": true
+  },
+  {
+   "id": "cu-G3",
+   "cat": "ground",
+   "D": 55.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.0,
+   "pass": true
+  },
+  {
+   "id": "cu-G4",
+   "cat": "ground",
+   "D": 0.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.5,
+   "pass": true
+  },
+  {
+   "id": "cu-G5",
+   "cat": "ground",
+   "D": 44.0,
+   "alpha": 0.0,
+   "near": false,
+   "T": 9.5,
+   "pass": true
+  }
+ ]
+}

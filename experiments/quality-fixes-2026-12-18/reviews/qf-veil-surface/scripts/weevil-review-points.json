@@ -1,0 +1,131 @@
+{
+ "subject": "glittering weevil 107MSDCF, review points chosen from today's master only (render gw-dump, 20e5e81d), before wsurf.py ran on it",
+ "points": [
+  {
+   "id": "gw-R-G0",
+   "cat": "largest glint (auto, brightest local maxima on the body)",
+   "x": 3596,
+   "y": 1656
+  },
+  {
+   "id": "gw-R-G1",
+   "cat": "largest glint (auto, brightest local maxima on the body)",
+   "x": 3760,
+   "y": 2660
+  },
+  {
+   "id": "gw-R-G2",
+   "cat": "largest glint (auto, brightest local maxima on the body)",
+   "x": 3640,
+   "y": 2364
+  },
+  {
+   "id": "gw-R-G3",
+   "cat": "largest glint (auto, brightest local maxima on the body)",
+   "x": 3916,
+   "y": 2236
+  },
+  {
+   "id": "gw-R-G4",
+   "cat": "largest glint (auto, brightest local maxima on the body)",
+   "x": 4420,
+   "y": 2936
+  },
+  {
+   "id": "gw-R-G5",
+   "cat": "largest glint (auto, brightest local maxima on the body)",
+   "x": 4560,
+   "y": 2544
+  },
+  {
+   "id": "gw-R-G6",
+   "cat": "largest glint (auto, brightest local maxima on the body)",
+   "x": 3016,
+   "y": 1596
+  },
+  {
+   "id": "gw-R-G7",
+   "cat": "largest glint (auto, brightest local maxima on the body)",
+   "x": 3000,
+   "y": 1216
+  },
+  {
+   "id": "gw-R-L1",
+   "cat": "leg femur beside the elytron (step)",
+   "x": 1920,
+   "y": 2720
+  },
+  {
+   "id": "gw-R-L2",
+   "cat": "middle tibia (blue) beside the elytron edge",
+   "x": 3200,
+   "y": 1200
+  },
+  {
+   "id": "gw-R-L3",
+   "cat": "lower tibia (blue) beside the elytron",
+   "x": 3440,
+   "y": 3400
+  },
+  {
+   "id": "gw-R-L4",
+   "cat": "tarsus over ground",
+   "x": 4320,
+   "y": 3720
+  },
+  {
+   "id": "gw-R-H1",
+   "cat": "leg hair fringe over ground (front leg, right)",
+   "x": 5440,
+   "y": 2400
+  },
+  {
+   "id": "gw-R-H2",
+   "cat": "hairs on the hind leg crossing near the body",
+   "x": 2400,
+   "y": 3160
+  },
+  {
+   "id": "gw-R-A1",
+   "cat": "antenna over the head (dark segments)",
+   "x": 5600,
+   "y": 3040
+  },
+  {
+   "id": "gw-R-A2",
+   "cat": "antenna/rostrum region",
+   "x": 5920,
+   "y": 3280
+  },
+  {
+   "id": "gw-R-M1",
+   "cat": "pronotum margin over the elytra base",
+   "x": 4400,
+   "y": 2400
+  },
+  {
+   "id": "gw-R-M2",
+   "cat": "elytron margin over ground (top)",
+   "x": 2800,
+   "y": 1150
+  },
+  {
+   "id": "gw-R-D1",
+   "cat": "dark band on the elytron",
+   "x": 2400,
+   "y": 2000
+  },
+  {
+   "id": "gw-R-D2",
+   "cat": "dark band on the elytron",
+   "x": 3280,
+   "y": 1600
+  },
+  {
+   "id": "gw-R-D3",
+   "cat": "dark band near the elytral suture",
+   "x": 3800,
+   "y": 2900
+  }
+ ]
+}

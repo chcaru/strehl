@@ -1,0 +1,1 @@
+{'label': 'hq-v3', 'regions': 0, 'regions_4px_or_more': 0, 'changed_share': 0.0, 'changed_l1px': 0, 'darker_share_of_changed': None, 'matte_share': 0.00037889416045981705, 'matte_components': 3, 'matte_components_no_action': 3, 'matte_no_action_l1px': 1426, 'white': 0.5649968666965444, 'abs_floor': 13.631941073242626, 'T': 16.0, 'mode': 'criterion-v3'}

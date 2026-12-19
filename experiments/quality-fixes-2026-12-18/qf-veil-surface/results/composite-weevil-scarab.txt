@@ -1,0 +1,5 @@
+T 24.0 near-layer coefficients with a window, per level {2: 0.0462, 3: 0.0456, 4: 0.05, 5: 0.0529, 6: 0.0882, 7: 0.2692} alpha > 0.5 share 0.0002
+T 22.5 near-layer coefficients with a window, per level {2: 0.0, 3: 0.0, 4: 0.0, 5: 0.0, 6: 0.0, 7: 0.0} alpha > 0.5 share 0.0
+T 24.0 near-layer coefficients with a window, per level {2: 0.3454, 3: 0.3122, 4: 0.2822, 5: 0.2778, 6: 0.2821, 7: 0.5} alpha > 0.5 share 0.0172
+T 17.0 near-layer coefficients with a window, per level {2: 0.4492, 3: 0.4361, 4: 0.4242, 5: 0.3929, 6: 0.4132, 7: 0.4345} alpha > 0.5 share 0.008
+T 15.0 near-layer coefficients with a window, per level {2: 0.335, 3: 0.3382, 4: 0.3672, 5: 0.3843, 6: 0.4081, 7: 0.4487} alpha > 0.5 share 0.0024

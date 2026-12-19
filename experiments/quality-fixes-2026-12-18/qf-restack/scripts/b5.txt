@@ -1,0 +1,4 @@
+# Batch 5: the ladder capture once more with the gain term off (plane 6's verdict depends on it: strehl pixel-shift
+# off "offsets do not cover the four CFA parities", on "pass", gains 1.11-1.13). The same procedure as the on
+# render (its own alignment solve, private cache); output in scratch, not in the owner's folder.
+stack ggs-ladder-gainoff D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\qf-restack\arms\ggs-ladder-gainoff STREHL_GROUP_CHECK_GAIN=off

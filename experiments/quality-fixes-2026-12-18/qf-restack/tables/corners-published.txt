@@ -1,0 +1,9 @@
+control keyed (all zero): [(0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0)]
+control lifted to code 60: ['0.0866 nits 0.00 zero', '0.0866 nits 0.00 zero', '0.0866 nits 0.00 zero', '0.0866 nits 0.00 zero']
+pub-bfly.npy corners TL/TR/BL/BR: 0.0636 nits 0.00 zero | 1.8939 nits 0.00 zero | 0.0138 nits 0.00 zero | 0.0180 nits 0.00 zero
+pub-dfly.npy corners TL/TR/BL/BR: 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero
+pub-ggs.npy corners TL/TR/BL/BR: 0.0065 nits 0.01 zero | 0.0078 nits 0.01 zero | 0.0070 nits 0.01 zero | 0.0072 nits 0.01 zero
+pub-gs.npy corners TL/TR/BL/BR: 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero
+pub-gw.npy corners TL/TR/BL/BR: 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero | 0.0000 nits 1.00 zero
+pub-hq.npy corners TL/TR/BL/BR: 0.0171 nits 0.00 zero | 0.0225 nits 0.00 zero | 0.0159 nits 0.00 zero | 0.0156 nits 0.00 zero
+pub-lyc.npy corners TL/TR/BL/BR: 0.0396 nits 0.00 zero | 0.0579 nits 0.00 zero | 0.0341 nits 0.00 zero | 0.0521 nits 0.00 zero

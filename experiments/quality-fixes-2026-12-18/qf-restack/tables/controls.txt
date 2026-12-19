@@ -1,0 +1,22 @@
+# pits.py --control
+control: planted 9 px pit inside a glint and a dark line open to the ground -> (1, 9, 9) (expect 1 pit, 9 px)
+fooling input: the same plus a real 4 px dark pore -> (2, 13, 9) (counted: the blind spot)
+# corners.py --control
+control keyed (all zero): [(0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0)]
+control lifted to code 60: ['0.0866 nits 0.00 zero', '0.0866 nits 0.00 zero', '0.0866 nits 0.00 zero', '0.0866 nits 0.00 zero']
+# zippeak.py --control
+control 1 texture alone: x 0.64 y 0.51
+control 1 texture + 1 % column alternation: x 8.60 y 0.51
+control 2 the same blurred (sigma 0.6): x 8.64 y 0.43  (alternation still read)
+control 2 texture alone blurred (sigma 0.6): x 0.54 y 0.43  (a blur alone does not make a peak)
+# regress.py --control
+control: one tile blurred (sigma 1.5) -> tiles 16 (lit 16); median ratios new/old: level 1.000 fine band 1.000 (lit 1.000) chroma speckle 1.000
+  softer (lit, fine band < 0.8x): 1 tiles
+    tile (256,256) level 0.1504->0.1503 fine 0.02248->0.00429 (0.19x) chroma 0.00641->0.00052 (0.08x)
+  noisier (dark, fine band > 1.5x): 0 tiles
+  colour speckle > 1.5x: 0 tiles
+control: blue noise added to one tile -> tiles 16 (lit 16); median ratios new/old: level 1.000 fine band 1.000 (lit 1.000) chroma speckle 1.000
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 0 tiles
+  colour speckle > 1.5x: 1 tiles
+    tile (0,512) level 0.1501->0.1501 fine 0.02248->0.02261 (1.01x) chroma 0.00640->0.04110 (6.43x)

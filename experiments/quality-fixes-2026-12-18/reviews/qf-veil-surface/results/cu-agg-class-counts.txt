@@ -1,0 +1,8 @@
+defocused foreground   regions  23  level-1 px   9733
+eye area               regions   5  level-1 px   1861
+glint (cluster)        regions  11  level-1 px     89
+glint (subtle)         regions   3  level-1 px    575
+glint (void)           regions  11  level-1 px   1189
+other                  regions   3  level-1 px     27
+seta glow              regions   2  level-1 px    125
+veil target            regions   1  level-1 px   3209

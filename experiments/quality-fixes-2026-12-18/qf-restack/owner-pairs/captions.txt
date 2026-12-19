@@ -1,0 +1,73 @@
+Owner pairs of lane qf-restack (2026-12-19). In every picture the left panel is the file you published
+and the right panel is the same photograph made again with candidate 20 (build
+desktop-0af176782e80c7dc). For the green-gold scarab a third panel on the right is the ladder capture of
+2026-12-06 with the same recipe. Each crop is a square of native pixels; its origin x, y and its size
+are in the file name (x-y-size), and it is shown enlarged by z (nearest neighbour, so each pixel is a
+block). The same display in every panel of a file: T1 is the picture as an SDR screen shows it (203 nits
+as white), T2 four stops brighter (to see the ground), T3 two stops darker (to see inside highlights, as
+an HDR screen does), T4 two stops brighter. The overview files are shrunk eight times: orientation only,
+they show nothing at pixel level.
+
+butterfly (exported again from your own master, not re-stacked)
+bfly-glint-pit-6219-1659-200-T1z2.png: the largest black core of the published file, inside a blue
+  scale. Gone in the fresh file; the scale is blue all through.
+bfly-blue-glints-4059-3164-200-T1z2.png: black cores in a column of blue glints. Gone in the fresh file.
+bfly-typical-512-512-256-T1z2.png: wing scales and fur, a place chosen by rule before the fresh file
+  existed. No visible difference: the same master, the same recipe.
+bfly-overview-orientation-only-T1-div8.jpg: the whole picture, orientation only.
+
+green-gold scarab (re-stacked; third panel the ladder capture)
+ggs-zipper-4900-4500-200-T3z2.png: the bright green band beside the white stripe. Published: a
+  column-by-column zipper all along it. Fresh: gone. Ladder: the band is white-green instead (more
+  highlight range); no zipper.
+ggs-magenta-4770-4730-160-T3z2.png: the pink-violet patch inside the white specular. Published and fresh
+  both have it (the fresh stack does not fix this capture's clipping). The ladder capture does not:
+  white there.
+ggs-ladder-speckle2-5376-4736-256-T1z2.png: WORSE IN THE LADDER. Along the right edge of the bright
+  stripe the ladder carries a band of bright green speckle, plainly visible at T1, that neither the
+  published nor the fresh 12-05 file has.
+ggs-ladder-speckle-5120-4608-256-T1z2.png: the same speckle beside the leg (top right of the third
+  panel), and the zipper at the right edge of the published file.
+ggs-ground-corner-0-0-256-T2z2.png: the top left corner of the ground at four stops up. Not black in any
+  of the three: no file has a ground key (the recipe has none). Fresh about 0.005 to 0.007 nits against
+  0.007 to 0.008.
+ggs-typical-4608-3584-256-T1z2.png: elytral surface, chosen by rule beforehand. The same detail in all
+three.
+ggs-overview-orientation-only-T1-div8.jpg: orientation only.
+
+green scarab (re-stacked)
+gs-pits-1413-1822-200-T1z2.png: the blue rim of a leg. Published: black pixels sprinkled through it.
+Fresh: none.
+gs-grid-6976-3136-128-T1z3.png: yellow glints on the elytra. Published: a pixel grid and red and green
+  dots in the glints. Fresh: clean, crisper glints.
+gs-typical-6656-2560-256-T4z2.png: elytral texture, chosen by rule beforehand (two stops up). Fresh is
+  cleaner: the coloured dots at the glints' edges are gone.
+gs-overview-orientation-only-T1-div8.jpg: orientation only.
+
+glitter weevil (re-stacked)
+gw-pits-6190-2850-200-T1z2.png: blue scales. Published: black pixels in the blue scales. Fresh: none.
+gw-checker-6464-2368-128-T1z3.png: scales enlarged three times. Published: a fine colour checker and a
+  pixel grid on the brightest glints. Fresh: smooth scales, cleaner glints.
+gw-heal-5533-1403-200-T1z2.png: the place of your two heals. The fresh picture is healed in the same
+  place; no difference seen.
+gw-typical-6656-2816-256-T1z2.png: scales near the edge, chosen by rule beforehand. Fresh: the black
+  dots in the blue scales are gone, the rest the same.
+gw-overview-orientation-only-T1-div8.jpg: orientation only.
+
+dragonfly (re-stacked)
+dfly-grid-6400-1570-160-T1z2.png: the brightest blue glow on the wing. Published: a pixel grid over it
+  and a large clipped white area. Fresh: no grid, less clipped, structure in the glow; the glow is
+  darker and bluer around it, and a few red dots sit at its lower edge where the published file has blue
+  and green ones.
+dfly-eye-5960-2640-96-T1z4.png: another blue glow (named "eye" by the hunt), enlarged four times.
+  Published: the grid. Fresh: none.
+dfly-typical-4608-1280-256-T2z2.png: wing veins, chosen by rule beforehand, four stops up. The same
+  detail; the fresh one slightly calmer.
+dfly-overview-orientation-only-T1-div8.jpg: orientation only. The brightest glints read white and yellow
+  in the published file and cyan in the fresh one: a change of look to judge, not only a fix.
+
+The gain term (candidate 20's own change), in ../crops/ because it shows no difference:
+gainterm-ladder-off-vs-on-master-6880-2400-160-T1z2.png and
+gainterm-ladder-off-vs-on-master-5376-1088-160-T1z2.png: the ladder capture's masters with the gain term
+off (left) and on (right), at the two places where they differ most. One group (plane 6) was folded as
+one shot when off and from four shots when on. No difference can be seen.

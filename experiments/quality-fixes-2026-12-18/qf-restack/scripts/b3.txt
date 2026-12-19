@@ -1,0 +1,6 @@
+# Batch 3: the four re-stacks (candidate 20, the desktop's four-shot environment, every setting at its default as
+# projects.json records for each run; private cache; the render solves its own alignment).
+stack ggs D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\restack\green-gold-scarab
+stack gs D:\StrehlCaptures\stack-1796268703331-23913 C:\strehl-scratch\impl\restack\green-scarab
+stack gw D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\restack\glitter-weevil
+stack dfly D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\restack\dragonfly

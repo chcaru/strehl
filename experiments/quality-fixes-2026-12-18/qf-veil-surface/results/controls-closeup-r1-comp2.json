@@ -1,0 +1,94 @@
+{
+ "npz": "C:/strehl-scratch/impl/qf-veil-surface/cu-r1-comp2.npz",
+ "opt": null,
+ "eye": "outside the dump",
+ "hairs": [
+  {
+   "name": "club-setae-a",
+   "bandpass_ratio": 1.0,
+   "ridge_ratio": 1.0
+  },
+  {
+   "name": "club-setae-b",
+   "bandpass_ratio": 1.0,
+   "ridge_ratio": 1.0
+  },
+  {
+   "name": "club-rim-bristles",
+   "bandpass_ratio": 1.0,
+   "ridge_ratio": 1.0
+  },
+  {
+   "name": "fringe-setae-a",
+   "skipped": "outside the dump"
+  },
+  {
+   "name": "fringe-setae-b",
+   "skipped": "outside the dump"
+  },
+  {
+   "name": "hair-over-eye",
+   "skipped": "outside the dump"
+  }
+ ],
+ "ground": [
+  {
+   "at": [
+    950,
+    3810,
+    120
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    1100,
+    3830,
+    80
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    770,
+    4000,
+    40
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    960,
+    1610,
+    100
+   ],
+   "today_mean_p99": [
+    190.88818626798243,
+    1996.3528417968687
+   ],
+   "arm_mean_p99": [
+    190.88818626798243,
+    1996.3528417968687
+   ],
+   "mean_ratio": 1.0
+  },
+  {
+   "at": [
+    730,
+    1610,
+    40
+   ],
+   "today_mean_p99": [
+    24.87560615539551,
+    38.12090774536132
+   ],
+   "arm_mean_p99": [
+    24.87560615539551,
+    38.12090774536132
+   ],
+   "mean_ratio": 1.0
+  }
+ ],
+ "dark": [],
+ "moved_share": 0.0
+}

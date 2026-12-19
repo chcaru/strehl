@@ -1,0 +1,7 @@
+# control: b = a shifted 1 px; tile (0,0) blurred, (256,256) blue speckle, (512,512) darker by 40 codes; expected: those three listed, no other
+# tiles 20 (not all black); listed (D > 6.0 codes or a texture ratio) 3; by hint {'level': 1, 'softer': 1, 'speckle': 1}
+# D quantiles over tiles: p50 2.92 p90 3.46 p99 33.58 max 40.11
+# x y D dY F C Ya hint
+512 512 40.1 -40.0 1.00 1.00 400 level
+256 256 5.7 -0.0 1.01 6.30 400 speckle
+0 0 3.2 -0.0 0.29 0.08 399 softer

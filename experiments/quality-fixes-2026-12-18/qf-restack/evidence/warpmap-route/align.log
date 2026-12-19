@@ -1,0 +1,17 @@
+cmd: C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe align D:\StrehlCaptures\stack-1796555766941-2293 --out C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\warpmap.txt
+env: STREHL_ALIGN_TILES=infocus STREHL_CACHE_DIR=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\cache STREHL_DECODE_THREADS=4 STREHL_DEPTH_MAP=on STREHL_GPU_FOLD=auto STREHL_GROUND_REGION=robust STREHL_HIGHLIGHT_REPORT=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\highlight-report.jsonl STREHL_HIGHLIGHT_SHIFT=fallback STREHL_PIXEL_SHIFT=remosaic STREHL_PIXEL_SHIFT_ASSEMBLY=refused STREHL_PYRAMID_WORKERS=2 STREHL_READ_AHEAD_MB=2048 STREHL_RESTORE_GLINTS=carry STREHL_TEMPORAL_ENERGY=off STREHL_TONE_GROUND=key STREHL_UI_PROGRESS=1
+start 2026-12-19 00:45:44 available_gb 33.5
+pid 22684
+  frames: 135 from the caller's list (four-shot member 1 per plane)
+stack stack-1796555766941-2293: 135 frames, digest bf130c8d9db137f6
+  reference frame 67 (middle, default)
+  decoded 135 frames and measured 841/864 edges in 3.7 s (2.7% refused), plane 4752x3168
+align: track prior on, lambda=1 huber=Some(1.0) px
+
+  placed 135/135 frames, refused 0
+  total corner drift frame 0 -> 134: 35.946 plane px
+  held-out corner error (median): 3.090 plane px
+  cycle-consistency floor: 0.531 plane px
+  wrote C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\warpmap.txt
+
+exit 0 stopped '' lowest_available_gb 24.6 peak_private_gb 8.81 end 2026-12-19 00:45:49

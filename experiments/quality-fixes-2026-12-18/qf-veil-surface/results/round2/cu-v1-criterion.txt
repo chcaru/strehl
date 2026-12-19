@@ -1,0 +1,1 @@
+variant 1 T 8.5 components 55 large 3 reach 32 (component, area, depth, seeds, grown): [(3, 1505, 42.3, 125, 2650), (9, 868, 47.1, 0, 0), (15, 2306, 30.8, 0, 0)] alpha>0 share 0.0007

@@ -1,0 +1,12 @@
+C:/Users/chris/Pictures/Strehl/strehl-1796517716087-30520-0/master.tiff box (4950,4600) 96 px: period-2 peak over neighbours x 9.76 y 2.52
+C:/strehl-scratch/impl/restack/green-gold-scarab/master.tiff box (4950,4600) 96 px: period-2 peak over neighbours x 0.95 y 0.94
+control: one tile blurred (sigma 1.5) -> tiles 16 (lit 16); median ratios new/old: level 1.000 fine band 1.000 (lit 1.000) chroma speckle 1.000
+  softer (lit, fine band < 0.8x): 1 tiles
+    tile (256,256) level 0.1504->0.1503 fine 0.02248->0.00429 (0.19x) chroma 0.00641->0.00052 (0.08x)
+  noisier (dark, fine band > 1.5x): 0 tiles
+  colour speckle > 1.5x: 0 tiles
+control: blue noise added to one tile -> tiles 16 (lit 16); median ratios new/old: level 1.000 fine band 1.000 (lit 1.000) chroma speckle 1.000
+  softer (lit, fine band < 0.8x): 0 tiles
+  noisier (dark, fine band > 1.5x): 0 tiles
+  colour speckle > 1.5x: 1 tiles
+    tile (0,512) level 0.1501->0.1501 fine 0.02248->0.02261 (1.01x) chroma 0.00640->0.04110 (6.43x)

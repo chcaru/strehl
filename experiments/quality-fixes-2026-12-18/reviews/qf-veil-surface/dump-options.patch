@@ -1,0 +1,86 @@
+diff --git a/crates/strehl-core/src/pyramid-depth-step.rs b/crates/strehl-core/src/pyramid-depth-step.rs
+index e1b0be8c6..c175e54a1 100644
+--- a/crates/strehl-core/src/pyramid-depth-step.rs
++++ b/crates/strehl-core/src/pyramid-depth-step.rs
+@@ -30,6 +30,23 @@ pub const MARGIN: usize = 4;
+ pub struct DumpConfig {
+     pub prefix: String,
+     pub rects: Vec<[usize; 4]>,
++    /// Review qf-review-veil-surface: per rectangle, the finest level written
++    /// (a fifth number `x,y,w,h,m`; default 0, every level).
++    pub min_level: Vec<usize>,
++}
++
++/// Review qf-review-veil-surface: a comma list of array names to write
++/// (default every name).
++pub const DUMP_NAMES_ENV: &str = "STREHL_DEPTH_STEP_DUMP_NAMES";
++
++fn dump_names() -> &'static Option<Vec<String>> {
++    static CACHED: OnceLock<Option<Vec<String>>> = OnceLock::new();
++    CACHED.get_or_init(|| {
++        std::env::var(DUMP_NAMES_ENV)
++            .ok()
++            .filter(|v| !v.trim().is_empty())
++            .map(|v| v.split(',').map(|s| s.trim().to_string()).collect())
++    })
+ }
+ 
+ /// The dump's configuration, read once; `None` when [`DUMP_ENV`] is unset.
+@@ -54,6 +71,7 @@ fn dump_config_from(
+     };
+     let raw = rects.map_err(|_| format!("{DUMP_ENV} is set but {DUMP_RECT_ENV} is not"))?;
+     let mut out = Vec::new();
++    let mut min_level = Vec::new();
+     for part in raw.split(';').filter(|p| !p.trim().is_empty()) {
+         let v: Vec<usize> = part
+             .split(',')
+@@ -61,14 +79,25 @@ fn dump_config_from(
+             .collect::<Result<_, _>>()
+             .map_err(|_| format!("{DUMP_RECT_ENV}={raw:?}: {part:?} is not x,y,w,h"))?;
+         match v[..] {
+-            [x, y, w, h] if w > 0 && h > 0 => out.push([x, y, w, h]),
++            [x, y, w, h] if w > 0 && h > 0 => {
++                out.push([x, y, w, h]);
++                min_level.push(0);
++            }
++            [x, y, w, h, m] if w > 0 && h > 0 => {
++                out.push([x, y, w, h]);
++                min_level.push(m);
++            }
+             _ => return Err(format!("{DUMP_RECT_ENV}={raw:?}: {part:?} is not x,y,w,h")),
+         }
+     }
+     if out.is_empty() {
+         return Err(format!("{DUMP_RECT_ENV}={raw:?} names no rectangle"));
+     }
+-    Ok(Some(DumpConfig { prefix, rects: out }))
++    Ok(Some(DumpConfig {
++        prefix,
++        rects: out,
++        min_level,
++    }))
+ }
+ 
+ /// Level `k`'s rectangle `[x0, y0, x1, y1)` for a level-0 rectangle, widened
+@@ -94,6 +123,9 @@ pub fn dump_level(
+     arrays: &[(&str, &[f32])],
+ ) {
+     for (ri, r) in cfg.rects.iter().enumerate() {
++        if k < cfg.min_level.get(ri).copied().unwrap_or(0) {
++            continue;
++        }
+         let Some([x0, y0, x1, y1]) = level_rect(*r, k, sz) else {
+             continue;
+         };
+@@ -105,6 +137,11 @@ pub fn dump_level(
+         std::fs::write(&meta, json)
+             .unwrap_or_else(|e| panic!("{DUMP_ENV}: cannot write {meta}: {e}"));
+         for (name, a) in arrays {
++            if let Some(keep) = dump_names()
++                && !keep.iter().any(|n| n == name)
++            {
++                continue;
++            }
+             assert_eq!(
+                 a.len(),
+                 sz.pixels(),

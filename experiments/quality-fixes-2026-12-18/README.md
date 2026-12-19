@@ -125,7 +125,8 @@ lane's to make: put the question in the final message.
 Written on 2026-12-19 by lane `qf-records` from the records named in each item; every statement is the
 record's, with its label. The brief above is left as it was, apart from the base in "Your tree". The
 quality hunt's log carries the same outcomes under its entries, and the round's new findings as Q34 to
-Q48 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11).
+Q56 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11). The section was brought up to date
+later the same day ("Since the first pass").
 
 ### The lanes
 
@@ -198,6 +199,47 @@ Lanes added during the round:
   rule 51 timings; the package `desktop-0af176782e80c7dc` (MEASURED). No Pi payload: the host keeps
   candidate 16's programs. Record: [integration.md](integration.md).
 
+### Since the first pass (later on 2026-12-19)
+
+- **Candidate 20 installed on the PC** (01:41 to 01:51, on the owner's word): `desktop-0af176782e80c7dc`,
+  9 of 9 files equal to the package's receipt, both version lines read back, the receiver running from
+  the new files; candidate 19 kept as the roll-back `Strehl-backup-20261219-c19-desktop-ba170de2daa14c26`
+  (MEASURED). No Pi payload. Record:
+  [install-candidate-20-record.md](install-candidate-20-record.md).
+- **The pairing key renewed** in the same session, the reviewed script's first real run (stamp
+  `20261219-014807`): both sides on the new key, the old refused, the host answering the PC's settings
+  (MEASURED). 220 scratch copies of the old key were deleted; the renewal's own backups, which hold the
+  old key, are kept for a roll-back. Same record, section C.
+- **What differed from the steps** (that record, "Differences from the steps"): the root's quiet flag
+  was absent, because another lane's render was to be left running; putting the host's plan back after
+  the service restart needed the camera powered for about 13 s (no lamp, no capture, no live view),
+  since a disconnected host takes no plan; the receiver was started a second time, because the first
+  start sat inside the install agent's tool job object; a different read-only helper (`inst20.py`) read
+  the owner's files. The restart also made the host forget its run counter and the runs it had named.
+- **`qf-restack` (Q1, Q4): the published pictures stacked and exported again** with candidate 20,
+  outside the library. Every fresh file has no black pits and every re-stacked one no zipper or grid
+  (MEASURED). Reviewed by `qf-review-restack`: butterfly, green scarab and glitter weevil safe to
+  replace; dragonfly safe with a caveat (a multicoloured cluster about 10 x 12 px inside one fused
+  glint; its cyan glints are the colour the camera measured, the published white a clip); the
+  green-gold scarab safe from its 12-05 capture, its ladder arm not yet (green speckle beside the
+  stripe, found in candidate 19 too). The Web size, the artist tags and the ground key need the
+  desktop. **Nothing replaced: the owner has been asked.** The review's four lines in
+  `crates/strehl-raw/Cargo.toml` (its diagnostic) are not on main. Records:
+  [qf-restack.md](qf-restack.md), [reviews/qf-restack.md](reviews/qf-restack.md).
+- **`qf-veil-surface` (Q15): the veil's route, step 0 and one further attempt.** Step 0 (a depth
+  surface, a matte and a composite, outside the engine) reported every pass line met. A fresh review,
+  `qf-review-veil-surface`, refuted it: over the close-up's whole frame the composite acts in 53 wrong
+  regions, with black voids at glints in 11 of them; the engine design was undersized; build not
+  funded (MEASURED). One bounded round 2, judged by the review's audit scripts unchanged, failed its
+  lines narrowly: no void and nothing changed outside the targets on five subjects, hairs kept, but the
+  eye still 16 / 10 / 8 % above its own frames at 8 / 16 / 24 px from the edge against a line of 8 %
+  (MEASURED). Routes priced (DERIVED): automatic, depth-bin sums on the device, 12 to 18 days plus 2
+  for the criterion; by hand, a Develop brush with a region re-fold, 7 to 9 days. **Parked pending the
+  owner's answer; records only**, no code merged. Records: [qf-veil-surface.md](qf-veil-surface.md),
+  [reviews/qf-veil-surface.md](reviews/qf-veil-surface.md).
+- **A new lane, `qf-fusion`**, works on the two fusion faults the re-stack's review found (the ladder's
+  speckle and the dragonfly's cluster); its row is in the milestone ledger.
+
 ### The root's decisions
 
 - The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
@@ -213,11 +255,16 @@ Lanes added during the round:
   the estimator repeats to about 5 % on the rig without a heating hold, the sheet's lines came from one
   simulated survey, and the suggested step errs fine, not coarse.
 
-### Open at the time of writing
+### Open now
 
-- Candidate 20 (`desktop-0af176782e80c7dc`) is packaged and **not installed**. Its install steps are
-  written and not run: [integration/c20/install-candidate-20.md](integration/c20/install-candidate-20.md).
-  What it has not proven: [integration.md](integration.md) section 15.
-- The pairing key's renewal has a reviewed script that has **not been run**.
-- The re-stack and export of the published pictures (Q1) waits for the install.
-- The veil's step 0 (lane `qf-veil-surface`) is running.
+At the first pass (early on 2026-12-19) candidate 20 was packaged and not installed, the key's renewal
+not run, the re-stack waiting for the install and the veil's step 0 running. All four have moved
+(above). Open now:
+
+- The owner's answers: whether to replace each published picture with its fresh file (the dragonfly
+  with its caveat, the green-gold scarab from its 12-05 capture), and whether to park the veil or fund
+  one of its two routes.
+- The phone is to be paired again: its old link holds the old key.
+- The renewal's backups, which hold the old key, are kept for a roll-back until the root's word.
+- Lane `qf-fusion` is working; its review is to come.
+- What candidate 20 has not proven: [integration.md](integration.md) section 15.

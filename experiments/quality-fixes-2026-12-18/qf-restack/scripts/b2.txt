@@ -1,0 +1,3 @@
+# Batch 2: the identity proof again, the render solving its own alignment into a private cache (the desktop's way).
+# Expected: candidate 20's own render of the ladder, master 6816d8d2... (integration step 3, s3-ladder-default).
+stack ggs-ladder D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\restack\green-gold-scarab\ladder

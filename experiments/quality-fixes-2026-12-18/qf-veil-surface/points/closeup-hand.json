@@ -1,0 +1,11 @@
+{"read": "2026-12-19 00:30-00:45, by eye from montages of every frame (step 1; 20 plane px tiles; montage.py), before surface.py ran. [lo, hi]: frames that look sharp at the point. null: no sharp plane readable (scored as unreadable).",
+ "cu-E1": [30, 42], "cu-E2": [41, 52], "cu-E3": [40, 52], "cu-I1": [34, 44], "cu-I2": [50, 62],
+ "cu-P1": [14, 22], "cu-P2": [16, 26], "cu-P3": [48, 58], "cu-P4": [31, 41],
+ "cu-F1": [24, 36], "cu-F2": [44, 58], "cu-F3": [37, 47],
+ "cu-S1": [58, 63], "cu-S2": [58, 63],
+ "cu-C1": [16, 27], "cu-C2": [14, 26], "cu-C3": [21, 32], "cu-C4": [12, 21], "cu-C5": [18, 30], "cu-C6": [0, 12],
+ "cu-C7": null,
+ "notes": {"cu-S1": "the bright curved band (a seta) is sharp in no frame; the eye under it sharpens at the stack's near end",
+           "cu-S2": "the eye's lower part sharpens at the stack's near end (61-63)",
+           "cu-C7": "rim bristles not resolved at this tile; no plane reads sharp",
+           "cu-G3": "noise only in every frame; the bright corner in late frames is spill"}}

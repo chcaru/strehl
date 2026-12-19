@@ -1,0 +1,11 @@
+frames 299 level-1 region 1172 1758 levels [1, 2, 3, 4, 5, 6, 7]
+today rebuilt 8 s
+pass A row 0 14 s
+pass A row 256 27 s
+pass A row 512 34 s
+pass A row 768 42 s
+pass A row 1024 46 s
+T 24.0 surface share 0.347
+median done 54 s
+matte: step-rule share 0.0405 after darker 0.0073 after open/close 0.0027 76 s
+composite done 78 s changed share (|diff| > 3 % and 0.002) 0.00012

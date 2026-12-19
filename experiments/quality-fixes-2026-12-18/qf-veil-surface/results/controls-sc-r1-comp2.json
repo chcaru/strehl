@@ -1,0 +1,94 @@
+{
+ "npz": "C:/strehl-scratch/impl/qf-veil-surface/sc-r1-comp2.npz",
+ "opt": null,
+ "hairs": [
+  {
+   "name": "sc-tibia-setae-over-ground-a",
+   "bandpass_ratio": 1.0,
+   "ridge_ratio": 1.0
+  },
+  {
+   "name": "sc-tibia-setae-over-ground-b",
+   "bandpass_ratio": 1.0,
+   "ridge_ratio": 1.0
+  },
+  {
+   "name": "sc-tibia-setae-over-ground-c",
+   "bandpass_ratio": 1.0,
+   "ridge_ratio": 1.0
+  },
+  {
+   "name": "sc-spines-over-ground",
+   "skipped": "outside the dump"
+  }
+ ],
+ "ground": [
+  {
+   "at": [
+    4150,
+    4750,
+    100
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    7000,
+    1250,
+    128
+   ],
+   "today_mean_p99": [
+    9.34363973615109,
+    18.887239265441895
+   ],
+   "arm_mean_p99": [
+    9.34363973615109,
+    18.887239265441895
+   ],
+   "mean_ratio": 1.0
+  },
+  {
+   "at": [
+    7100,
+    1550,
+    128
+   ],
+   "today_mean_p99": [
+    7.056066113310862,
+    17.757606124877935
+   ],
+   "arm_mean_p99": [
+    7.056066113310862,
+    17.757606124877935
+   ],
+   "mean_ratio": 1.0
+  }
+ ],
+ "dark": [
+  {
+   "at": [
+    4200,
+    4250,
+    160
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    4800,
+    4450,
+    160
+   ],
+   "skipped": "outside the dump"
+  },
+  {
+   "at": [
+    4300,
+    4560,
+    120
+   ],
+   "skipped": "outside the dump"
+  }
+ ],
+ "moved_share": 0.0
+}

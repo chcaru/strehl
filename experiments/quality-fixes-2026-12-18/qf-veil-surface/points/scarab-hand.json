@@ -1,0 +1,6 @@
+{"read": "2026-12-19 00:50-00:58, by eye from montages of every 2nd frame (20 plane px tiles), before surface.py ran on this subject. [lo, hi]: frames that look sharp at the point; null: no sharp plane readable.",
+ "sc-A1": [126, 142], "sc-A2": [116, 130], "sc-A3": [116, 134], "sc-A4": [104, 124], "sc-A5": [100, 120],
+ "sc-A6": [110, 128], "sc-A7": [76, 100], "sc-A8": [106, 124], "sc-A9": [118, 136],
+ "sc-B1": [54, 72], "sc-B2": [60, 76], "sc-B3": [62, 76], "sc-B4": [66, 80], "sc-B5": [72, 88],
+ "sc-B6": null, "sc-B7": [80, 98],
+ "notes": {"sc-B6": "noise in every frame; no seta at the point at this tile"}}

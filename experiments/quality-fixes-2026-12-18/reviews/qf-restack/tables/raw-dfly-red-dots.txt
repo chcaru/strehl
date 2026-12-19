@@ -1,0 +1,61 @@
+# python -I reddots.py raw/reddots (dots) then --control
+dot (6480, 1669): groups whose four members all show the reddest quad near it
+  plane  56 (member 1 frame 341): excess R/G over surround per member 1.6 1.6 1.6 1.6; member 1 quad R 441 G 566 B 777 pinned False
+  plane  75 (member 1 frame 461): excess R/G over surround per member 1.6 1.5 1.7 1.6; member 1 quad R 484 G 913 B 1189 pinned False
+  plane  76 (member 1 frame 469): excess R/G over surround per member 1.6 1.6 1.6 1.5; member 1 quad R 521 G 946 B 1158 pinned False
+dot (6491, 1672): groups whose four members all show the reddest quad near it
+  plane  71 (member 1 frame 433): excess R/G over surround per member 2.1 2.2 2.3 2.3; member 1 quad R 653 G 604 B 633 pinned False
+  plane  70 (member 1 frame 441): excess R/G over surround per member 2.1 2.3 2.5 2.7; member 1 quad R 703 G 648 B 705 pinned False
+  plane  67 (member 1 frame 413): excess R/G over surround per member 2.1 2.2 2.2 2.9; member 1 quad R 687 G 644 B 710 pinned False
+dot (6523, 1687): groups whose four members all show the reddest quad near it
+  plane  69 (member 1 frame 421): excess R/G over surround per member 1.4 1.7 1.5 1.8; member 1 quad R 525 G 830 B 1011 pinned False
+  plane  67 (member 1 frame 413): excess R/G over surround per member 1.4 1.8 1.4 1.5; member 1 quad R 517 G 808 B 1426 pinned False
+  plane  70 (member 1 frame 441): excess R/G over surround per member 1.3 1.5 1.5 1.8; member 1 quad R 485 G 818 B 1068 pinned False
+dot (6555, 1696): groups whose four members all show the reddest quad near it
+  plane  56 (member 1 frame 341): excess R/G over surround per member 1.4 1.4 1.3 1.4; member 1 quad R 294 G 371 B 582 pinned False
+  plane  57 (member 1 frame 345): excess R/G over surround per member 1.4 1.4 1.4 1.3; member 1 quad R 309 G 398 B 605 pinned False
+  plane  55 (member 1 frame 333): excess R/G over surround per member 1.3 1.4 1.3 1.3; member 1 quad R 287 G 381 B 589 pinned False
+dot (6576, 1696): groups whose four members all show the reddest quad near it
+  plane  69 (member 1 frame 421): excess R/G over surround per member 2.0 2.0 2.2 2.0; member 1 quad R 1597 G 1390 B 1487 pinned False
+  plane  70 (member 1 frame 441): excess R/G over surround per member 2.0 2.1 1.9 2.1; member 1 quad R 1595 G 1342 B 1467 pinned False
+  plane  71 (member 1 frame 433): excess R/G over surround per member 1.8 2.1 1.9 1.9; member 1 quad R 1345 G 1234 B 1377 pinned False
+dot (6573, 1685): groups whose four members all show the reddest quad near it
+  plane  68 (member 1 frame 417): excess R/G over surround per member 1.8 1.8 2.0 1.8; member 1 quad R 300 G 267 B 309 pinned False
+  plane  69 (member 1 frame 421): excess R/G over surround per member 1.7 1.8 1.9 2.0; member 1 quad R 289 G 272 B 314 pinned False
+  plane  71 (member 1 frame 433): excess R/G over surround per member 1.8 1.7 1.9 1.9; member 1 quad R 285 G 264 B 386 pinned False
+dot (6542, 1700): groups whose four members all show the reddest quad near it
+  plane  41 (member 1 frame 245): excess R/G over surround per member 1.3 1.3 1.3 1.2; member 1 quad R 364 G 495 B 721 pinned False
+  plane  43 (member 1 frame 257): excess R/G over surround per member 1.2 1.3 1.4 1.3; member 1 quad R 282 G 399 B 623 pinned False
+  plane  39 (member 1 frame 233): excess R/G over surround per member 1.3 1.3 1.3 1.2; member 1 quad R 343 G 466 B 654 pinned False
+dot (6560, 1662): groups whose four members all show the reddest quad near it
+  plane  68 (member 1 frame 417): excess R/G over surround per member 1.7 1.6 1.6 1.7; member 1 quad R 651 G 640 B 1235 pinned False
+  plane  70 (member 1 frame 441): excess R/G over surround per member 1.8 1.6 1.8 1.5; member 1 quad R 630 G 616 B 1171 pinned False
+  plane  71 (member 1 frame 433): excess R/G over surround per member 1.6 1.7 1.6 1.5; member 1 quad R 537 G 578 B 1076 pinned False
+dot (6466, 1666): groups whose four members all show the reddest quad near it
+  plane  58 (member 1 frame 353): excess R/G over surround per member 1.5 1.5 1.6 1.6; member 1 quad R 523 G 990 B 1660 pinned False
+  plane  57 (member 1 frame 345): excess R/G over surround per member 1.5 1.6 1.6 1.5; member 1 quad R 694 G 1321 B 2002 pinned False
+  plane  55 (member 1 frame 333): excess R/G over surround per member 1.6 1.5 1.6 1.5; member 1 quad R 649 G 1152 B 1649 pinned False
+dot (6494, 1698): groups whose four members all show the reddest quad near it
+  plane  68 (member 1 frame 417): excess R/G over surround per member 1.7 1.7 2.0 1.8; member 1 quad R 667 G 690 B 960 pinned False
+  plane  67 (member 1 frame 413): excess R/G over surround per member 1.8 1.7 2.1 1.7; member 1 quad R 1376 G 1328 B 1611 pinned False
+  plane  65 (member 1 frame 393): excess R/G over surround per member 1.6 1.6 2.0 1.9; member 1 quad R 658 G 668 B 751 pinned False
+dot (6569, 1650): groups whose four members all show the reddest quad near it
+  plane  69 (member 1 frame 421): excess R/G over surround per member 1.6 1.6 1.6 1.5; member 1 quad R 364 G 374 B 556 pinned False
+  plane  67 (member 1 frame 413): excess R/G over surround per member 1.5 1.9 1.5 1.5; member 1 quad R 294 G 316 B 548 pinned False
+  plane  68 (member 1 frame 417): excess R/G over surround per member 1.5 1.9 1.5 1.5; member 1 quad R 350 G 402 B 522 pinned False
+dot (6475, 1694): groups whose four members all show the reddest quad near it
+  plane  67 (member 1 frame 413): excess R/G over surround per member 3.4 2.7 2.6 2.8; member 1 quad R 5126 G 2102 B 1503 pinned False
+  plane  69 (member 1 frame 421): excess R/G over surround per member 4.2 3.2 2.5 2.8; member 1 quad R 3454 G 1182 B 1274 pinned False
+  plane  70 (member 1 frame 441): excess R/G over surround per member 3.8 2.7 2.4 2.5; member 1 quad R 3460 G 1317 B 1449 pinned False
+dot (6474, 1676): groups whose four members all show the reddest quad near it
+  plane  67 (member 1 frame 413): excess R/G over surround per member 1.8 1.9 2.2 1.9; member 1 quad R 756 G 1002 B 1217 pinned False
+  plane  66 (member 1 frame 401): excess R/G over surround per member 1.8 1.8 2.2 1.8; member 1 quad R 803 G 985 B 1243 pinned False
+  plane  65 (member 1 frame 393): excess R/G over surround per member 1.8 1.8 2.0 1.8; member 1 quad R 796 G 1001 B 1402 pinned False
+dot (6557, 1666): groups whose four members all show the reddest quad near it
+  plane  68 (member 1 frame 417): excess R/G over surround per member 1.8 1.6 1.7 1.7; member 1 quad R 651 G 640 B 1235 pinned False
+  plane  70 (member 1 frame 441): excess R/G over surround per member 1.8 1.6 1.9 1.6; member 1 quad R 630 G 616 B 1171 pinned False
+  plane  71 (member 1 frame 433): excess R/G over surround per member 1.6 1.8 1.7 1.6; member 1 quad R 537 G 578 B 1076 pinned False
+dot (6500, 1665): groups whose four members all show the reddest quad near it
+  plane  68 (member 1 frame 417): excess R/G over surround per member 2.4 2.5 2.4 2.6; member 1 quad R 605 G 618 B 700 pinned False
+  plane  69 (member 1 frame 421): excess R/G over surround per member 2.2 2.5 2.4 2.6; member 1 quad R 566 G 619 B 826 pinned False
+  plane  67 (member 1 frame 413): excess R/G over surround per member 2.6 2.2 2.3 2.6; member 1 quad R 687 G 644 B 710 pinned False

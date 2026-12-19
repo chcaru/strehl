@@ -1,0 +1,2 @@
+gw-r0-surf2 defined 0.986 share with depth over 140 (in front of every elytron reading, 60-128): 0.057
+gw-r0-ctl-argmax defined 1.0 share with depth over 140 (in front of every elytron reading, 60-128): 0.09

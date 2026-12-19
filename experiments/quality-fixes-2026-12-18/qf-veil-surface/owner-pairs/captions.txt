@@ -1,0 +1,37 @@
+Lane qf-veil-surface (quality fixes of 2026-12-18, step 0 of the veil route). Coordinates are master pixels (x, y)
+of the top-left corner; native scale (one master pixel to one screen pixel). One display for both panels: the
+linear master, (v - 0.00025) / (1.1539 - 0.00025), the sRGB curve (the qh-shadow review's transform for this
+picture). Look at it at 100 %.
+
+eye-edge-today-vs-composite-x560-y3960-400px.png
+  The close-up weevil's dark eye (left) in front of the bright pronotum. Left: today's picture, the four-shot
+  restored master at the owner's settings (render cu-4shot-today, SHA-256 9c4616c7..., the same as the lane's
+  today). Right: the same master with the depth-surface composite applied. The light grey band on the eye's side of
+  the edge is gone: the eye stays dark, with its own texture, up to its outline. Nothing right of the edge changes
+  (checked on the pixels: every changed pixel lies in master x 639-762 of this crop's 560-960).
+  What differs from a real build: the composite was made outside the engine on the member-1 fold (one shot of each
+  four-shot group; the four-shot CPU fold does not fit this PC), on luminance only, and is carried onto the
+  four-shot master as a luminance ratio (composite / today, both member-1 rebuilds, enlarged 2x). So the colour of
+  the corrected band is today's colour scaled, not a re-folded colour; the restoration ran before the ratio, not
+  after the composite; the ensemble blend and hull are not in the rebuild.
+
+The two pairs below show variant 3 (V3) of round 2, the version that acts only where a large dark surface in focus
+lies next to a wide bright surface far behind it. Same method and display as the pair above.
+
+eye-edge-today-vs-v3-x560-y3960-400px.png
+  The same place as the first pair. Left: today's picture. Right: V3. The wide light grey band on the eye's side
+  of the edge is gone, and the eye keeps its own texture. One thing is not fixed: a thin light rim stays along the
+  eye's outline. Measured against the eye's own sharp frames, today's eye is 38 / 46 / 42 % too light at 8 / 16 /
+  24 px from the edge; V3 leaves 16 / 10 / 8 %. From 32 px outwards V3 stays within 2-7 % of the eye's own frames
+  all the way to 216 px, against today's 4-38 %, and there is no visible step where the treatment ends. Nothing
+  on the bright side of the edge changes.
+
+glint-scales-today-vs-v3-x4100-y5540-320px.png
+  The bright cyan scales where the first composite punched black pits beside the glints (the reviewer's crop).
+  Left: today. Right: V3. V3 changes nothing here: the two panels are identical, pixel for pixel.
+
+What differs from a real build, for both: the treatment was worked out on a single shot of each four-shot group
+(the four-shot fold does not fit this computer outside the engine), on brightness only, and carried onto the
+four-shot picture at the owner's settings as a brightness ratio. So the corrected band keeps today's colour,
+scaled (a build would recompose the colour too); the restoration ran before the ratio, not after; and the engine's
+ensemble blend and hull are not in the calculation.
