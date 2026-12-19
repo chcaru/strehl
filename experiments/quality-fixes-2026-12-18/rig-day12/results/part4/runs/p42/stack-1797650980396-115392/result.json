@@ -1,0 +1,8 @@
+{
+  "completed_camera_events": 17,
+  "finished_unix_ms": 1797651055767,
+  "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements",
+  "outcome": "complete",
+  "raw_file_verification": "pc-durable-sha256",
+  "schema": "strehl-capture-result-v1"
+}
