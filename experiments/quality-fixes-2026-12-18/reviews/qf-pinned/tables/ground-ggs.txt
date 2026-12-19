@@ -1,0 +1,4 @@
+# ground pixels: 39964096 (66.4 % of the frame)
+off: all channels 0 in 0.70 %, <= 4 in 1.33 %, <= 16 in 5.67 %; codes median [21.0, 17.0, 32.0] p99 [29.0, 30.0, 41.0]; light median 0.01002 nits
+white: all channels 0 in 0.69 %, <= 4 in 1.30 %, <= 16 in 5.58 %; codes median [21.0, 17.0, 32.0] p99 [29.0, 31.0, 41.0]; light median 0.01002 nits
+white - off on the ground: mean signed change R G B [0.142, 0.133, 0.231] codes; moved by 4 or more 1.02 %; largest 39 codes

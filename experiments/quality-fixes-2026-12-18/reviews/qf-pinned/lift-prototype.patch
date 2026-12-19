@@ -1,0 +1,159 @@
+diff --git a/crates/strehl-cli/src/highlight-fusion.rs b/crates/strehl-cli/src/highlight-fusion.rs
+index bdf8ebd66..df8a4fbe5 100644
+--- a/crates/strehl-cli/src/highlight-fusion.rs
++++ b/crates/strehl-cli/src/highlight-fusion.rs
+@@ -1870,12 +1870,23 @@ pub(crate) enum PinnedHue {
+     #[default]
+     Off,
+     White,
++    /// Review prototype (qf-review-pinned, not for shipping): where the
++    /// photosite triggers as for `White`, only a colour whose own sample is
++    /// at least [`LIFT_OWN`] of the companion's pin is raised to the
++    /// photosite's largest white-balanced level; the other colours keep
++    /// their samples.
++    Lift,
+ }
+ 
++/// [`PinnedHue::Lift`]: a colour counts as clipped from this share of the
++/// companion's pin.
++const LIFT_OWN: f32 = 0.9;
++
+ fn parse_pinned_hue(v: Option<&str>) -> std::result::Result<PinnedHue, String> {
+     match v.map(str::trim) {
+         None | Some("") | Some("off") => Ok(PinnedHue::Off),
+         Some("white") => Ok(PinnedHue::White),
++        Some("lift") => Ok(PinnedHue::Lift),
+         Some(other) => Err(format!("{PINNED_HUE_ENV}={other:?}: expected off or white")),
+     }
+ }
+@@ -1918,6 +1929,16 @@ fn pinned_white(v: f32, inv: f32, [raw, wb]: [f32; 2], companion_pin: f32) -> f3
+     if raw >= companion_pin { wb * inv } else { v }
+ }
+ 
++/// [`PinnedHue::Lift`]'s value (the device's `hl_blend` with flag 32).
++#[inline]
++fn pinned_lift(v: f32, inv: f32, [raw, wb]: [f32; 2], companion_pin: f32) -> f32 {
++    if raw >= companion_pin && v >= LIFT_OWN * companion_pin {
++        v.max(wb * inv)
++    } else {
++        v
++    }
++}
++
+ /// [`PinnedHue::White`] in a CPU blend: the plane's inverse gain, and its
+ /// photosite's largest raw and white-balanced companion samples by full quad
+ /// index ([`pinned_largest`]).
+@@ -3937,7 +3958,12 @@ impl Fusion {
+     /// [`PINNED_HUE_ENV`] is `white`: the device blends each photosite's
+     /// colours as [`Self::apply_planes`] does.
+     pub(crate) fn pinned_white(&self) -> bool {
+-        self.pinned == PinnedHue::White
++        self.pinned != PinnedHue::Off
++    }
++
++    /// [`PINNED_HUE_ENV`] is the review prototype `lift`.
++    pub(crate) fn pinned_lift(&self) -> bool {
++        self.pinned == PinnedHue::Lift
+     }
+ 
+     /// The frame was staged on the device with counts under `tag`: its
+@@ -4043,6 +4069,7 @@ impl Fusion {
+             // `white` ([`PinnedHue::White`]), the plane's inverse gain and
+             // its photosite's largest raw and white-balanced companion
+             // samples ([`pinned_white`]); the counts stay `value`'s.
++            let lift = self.pinned == PinnedHue::Lift;
+             let blend = |s: usize,
+                          plane: &mut [f32],
+                          weight: Option<&mut [f32]>,
+@@ -4085,6 +4112,7 @@ impl Fusion {
+                             let keep = 1.0 - w;
+                             let b = match white {
+                                 None => v,
++                                Some((inv, m)) if lift => pinned_lift(v, inv, m(fi), companion_pin),
+                                 Some((inv, m)) => pinned_white(v, inv, m(fi), companion_pin),
+                             };
+                             *x = *x * keep + (k * b) * w;
+@@ -4126,7 +4154,7 @@ impl Fusion {
+                 anyhow::bail!("a CPU fusion without its companion's frames");
+             };
+             let (mut m1, group) = held.item.take().expect("held");
+-            let white = self.pinned == PinnedHue::White;
++            let white = self.pinned != PinnedHue::Off;
+             let cgain = crate::align_cmd::wb_gains(&m1.wb_coeffs);
+             // With `white`, the native sites' samples and coverage are kept
+             // until every colour of a photosite is in hand, then blended
+diff --git a/crates/strehl-cli/src/merge_cmd.rs b/crates/strehl-cli/src/merge_cmd.rs
+index ed4779c9b..fae8d1f6b 100644
+--- a/crates/strehl-cli/src/merge_cmd.rs
++++ b/crates/strehl-cli/src/merge_cmd.rs
+@@ -7404,6 +7404,7 @@ impl BandWorker {
+                                 reach,
+                                 tag,
+                                 pinned_white: f.pinned_white(),
++                                pinned_lift: f.pinned_lift(),
+                             }),
+                         )
+                     })
+diff --git a/crates/strehl-gpu/src/fold.wgsl b/crates/strehl-gpu/src/fold.wgsl
+index 8f39c25bd..42be606e2 100644
+--- a/crates/strehl-gpu/src/fold.wgsl
++++ b/crates/strehl-gpu/src/fold.wgsl
+@@ -1758,7 +1758,16 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
+                 if ((p.c.z & 8u) != 0u) {
+                     let n = lw * p.b.w;
+                     let m = rgbw[p.e.w + n + i];
+-                    if (m >= p.g.w) { vb = rgbw[p.e.w + 2u * n + i] * p.f.y; }
++                    if (m >= p.g.w) {
++                        let wl = rgbw[p.e.w + 2u * n + i] * p.f.y;
++                        // Review prototype `lift` (flag 32): only a colour
++                        // at 0.9 of its own pin or more, raised, never lowered.
++                        if ((p.c.z & 32u) != 0u) {
++                            if (v >= 0.9 * p.g.w) { vb = max(v, wl); }
++                        } else {
++                            vb = wl;
++                        }
++                    }
+                 }
+                 work[at] = work[at] * keep + (p.f.z * vb) * wt;
+                 atomicAdd(&hl_counts[0], 1u);
+diff --git a/crates/strehl-gpu/src/lib.rs b/crates/strehl-gpu/src/lib.rs
+index b60adacde..a36503ce9 100644
+--- a/crates/strehl-gpu/src/lib.rs
++++ b/crates/strehl-gpu/src/lib.rs
+@@ -1085,6 +1085,9 @@ pub struct Companion<'a> {
+     /// colour of it blends the largest of them (`hl_pin_max`). `false`
+     /// records exactly the dispatches of before.
+     pub pinned_white: bool,
++    /// Review prototype (qf-review-pinned): with `pinned_white`, only a
++    /// colour near its own pin takes the photosite's largest level (flag 32).
++    pub pinned_lift: bool,
+ }
+ 
+ /// Count tags [`GpuFold::fusion_counts`] can hold between reads.
+@@ -1120,6 +1123,7 @@ struct StagedFusion {
+     companion_pin: f32,
+     tag: u32,
+     pinned_white: bool,
++    pinned_lift: bool,
+ }
+ 
+ /// The fusion's regions past the channel planes in `rgbw`: the two window
+@@ -2845,6 +2849,7 @@ impl GpuFold {
+             companion_pin: c.companion_pin,
+             tag: c.tag,
+             pinned_white: c.pinned_white,
++            pinned_lift: c.pinned_lift,
+         })
+     }
+ 
+@@ -3118,8 +3123,9 @@ impl GpuFold {
+                     pm.f[2] = f.gain[site_channel_of(s)];
+                     rec.push(Kernel::HlPinMax, pm, n0);
+                 }
++                let lift = if f.pinned_lift { 32 } else { 0 };
+                 for &s in &group {
+-                    rec.push(Kernel::HlBlend, blend(s, 8), n0);
++                    rec.push(Kernel::HlBlend, blend(s, 8 | lift), n0);
+                 }
+             }
+         } else {

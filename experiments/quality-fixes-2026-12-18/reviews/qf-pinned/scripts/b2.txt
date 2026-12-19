@@ -1,0 +1,7 @@
+# qf-review-pinned batch 2: re-stack with a region repair (planes 97..111 zero-based over the stripe), white and
+# off; the SDR develops (no AV1 step) of the off and white masters; my own HDR export of the white master.
+stack ggs-white-rr D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned\work\ggs-white-rr\out STREHL_HIGHLIGHT_PINNED_HUE=white REGION_RECIPE=C:\strehl-scratch\impl\qf-review-pinned\recipes\ggs-repair.json MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-off-rr D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned\work\ggs-off-rr\out REGION_RECIPE=C:\strehl-scratch\impl\qf-review-pinned\recipes\ggs-repair.json MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+develop ggs-off-sdr C:\strehl-scratch\impl\qf-review-pinned\work\ggs-off\out\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json sdr C:\strehl-scratch\impl\qf-review-pinned\exports\ggs-off-sdr.tiff
+develop ggs-white-sdr C:\strehl-scratch\impl\qf-review-pinned\work\ggs-white\out\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json sdr C:\strehl-scratch\impl\qf-review-pinned\exports\ggs-white-sdr.tiff
+develop ggs-white-hdr C:\strehl-scratch\impl\qf-review-pinned\work\ggs-white\out\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json 2 C:\strehl-scratch\impl\qf-review-pinned\exports\ggs-white-HDR.avif

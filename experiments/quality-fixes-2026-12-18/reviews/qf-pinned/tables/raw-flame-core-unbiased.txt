@@ -1,0 +1,182 @@
+# flame place by the off master alone (unbiased): 14861 px
+# 12-05: 330 frames registered directly (corrcoef >= 0.9), the rest take the nearest one's offset
+# colour fit on frame 622 (132521 quads): M (BT.709 from camera WB RGB, per unit of master / DN)
+# [[ 5.4055377e-05 -1.6640304e-05  1.5479638e-05]
+#  [ 1.8850327e-05  3.6077949e-05  2.0737458e-05]
+#  [ 3.3081790e-06  1.4301991e-05  2.8315808e-05]]
+# held-out frame 621 (132524 quads): median relative error per channel [0.13500000536441803, 0.12700000405311584, 0.12600000202655792]; log2 R/G, B/G of the sums: master -1.007 -0.790, predicted -0.954 -0.759
+# sharpest base frames at the stripe: [622, 613, 609, 626, 621, 628, 615, 610]
+# ggs: window of 64 frames (40 base sharpest at the stripe, planes about frames 589..650)
+# ggs flame quads: 5508; per frame: frame tier ratio valid_quads pinned_quads median G/max(R,B) median G
+F	ggs	589	base	1.0	2323	2518	1.481	0.477
+F	ggs	591	base	1.0	2288	2540	1.481	0.485
+F	ggs	592	base	1.0	2251	2576	1.475	0.484
+F	ggs	593	highlight	6.4	4608	233	1.528	0.999
+F	ggs	594	highlight	6.4	4566	227	1.530	1.060
+F	ggs	595	highlight	6.4	4637	189	1.527	1.013
+F	ggs	596	highlight	6.4	4604	252	1.535	0.964
+F	ggs	597	base	1.0	2264	2521	1.471	0.487
+F	ggs	598	base	1.0	2202	2581	1.470	0.482
+F	ggs	599	base	1.0	2277	2536	1.477	0.480
+F	ggs	601	base	1.0	2226	2540	1.470	0.481
+F	ggs	602	base	1.0	2379	2451	1.481	0.468
+F	ggs	603	base	1.0	2274	2526	1.474	0.469
+F	ggs	604	base	1.0	2327	2472	1.480	0.471
+F	ggs	605	highlight	6.4	4692	136	1.523	0.951
+F	ggs	606	highlight	6.4	4671	161	1.526	0.960
+F	ggs	607	highlight	6.4	4591	206	1.524	0.996
+F	ggs	608	highlight	6.4	4647	150	1.525	0.989
+F	ggs	609	base	1.0	2418	2400	1.488	0.460
+F	ggs	610	base	1.0	2362	2455	1.482	0.463
+F	ggs	611	base	1.0	2281	2504	1.475	0.466
+F	ggs	612	base	1.0	2316	2469	1.481	0.462
+F	ggs	613	base	1.0	2393	2413	1.491	0.451
+F	ggs	614	base	1.0	2265	2470	1.478	0.472
+F	ggs	615	base	1.0	2353	2422	1.487	0.464
+F	ggs	616	base	1.0	2308	2468	1.482	0.465
+F	ggs	617	highlight	6.4	4683	122	1.531	0.946
+F	ggs	618	highlight	6.4	4645	162	1.530	0.965
+F	ggs	619	highlight	6.4	4649	186	1.536	0.915
+F	ggs	620	highlight	6.3	4632	145	1.530	0.975
+F	ggs	621	base	1.0	2407	2390	1.495	0.447
+F	ggs	622	base	1.0	2448	2353	1.496	0.452
+F	ggs	623	base	1.0	2356	2411	1.492	0.467
+F	ggs	624	base	1.0	2324	2443	1.488	0.467
+F	ggs	625	base	1.0	2394	2396	1.499	0.448
+F	ggs	626	base	1.0	2446	2342	1.504	0.459
+F	ggs	627	base	1.0	2365	2392	1.495	0.458
+F	ggs	628	base	1.0	2462	2359	1.502	0.433
+F	ggs	629	highlight	6.4	4668	122	1.539	0.945
+F	ggs	630	highlight	6.4	4714	75	1.540	0.946
+F	ggs	631	highlight	6.3	4636	118	1.537	0.946
+F	ggs	632	highlight	6.3	4696	122	1.544	0.911
+F	ggs	633	base	1.0	2385	2401	1.503	0.444
+F	ggs	634	base	1.0	2441	2346	1.506	0.452
+F	ggs	635	base	1.0	2335	2409	1.499	0.452
+F	ggs	636	base	1.0	2396	2346	1.498	0.457
+F	ggs	637	base	1.0	2359	2424	1.510	0.438
+F	ggs	638	base	1.0	2421	2364	1.510	0.445
+F	ggs	639	base	1.0	2333	2403	1.505	0.447
+F	ggs	640	base	1.0	2372	2362	1.506	0.454
+F	ggs	641	highlight	6.4	4708	74	1.547	0.919
+F	ggs	642	highlight	6.4	4693	91	1.552	0.951
+F	ggs	643	highlight	6.3	4716	99	1.552	0.896
+F	ggs	644	highlight	6.3	4623	116	1.549	0.918
+F	ggs	645	base	1.0	2452	2328	1.519	0.441
+F	ggs	646	base	1.0	2385	2396	1.521	0.436
+F	ggs	647	base	1.0	2315	2423	1.513	0.443
+F	ggs	648	base	1.0	2358	2380	1.516	0.444
+F	ggs	649	base	1.0	2407	2380	1.527	0.435
+F	ggs	650	base	1.0	2380	2411	1.530	0.432
+F	ggs	653	highlight	6.4	4710	81	1.564	0.933
+F	ggs	654	highlight	6.4	4670	124	1.565	0.954
+F	ggs	655	highlight	6.3	4704	115	1.566	0.909
+F	ggs	656	highlight	6.2	4717	95	1.564	0.894
+# ggs flame quads with any valid frame: 4860 of 5508; master off G/max(R,B) there median 1.75; best frame G/max(R,B) median 1.71 p90 1.90 p99 2.02; quads where some frame reaches the master's ratio: 2286 (47.0 %)
+# ggs flame quads, the window's highlight frames averaged per quad (4860 quads): G median raw 1.058 off 0.939 white 0.724; log2 R/G, B/G median raw -0.68 -0.77 off -0.92 -1.00 white -0.59 -0.52; chroma distance to raw median off 0.465 white 0.425, white nearer in 57.1 %; |log2 G / raw G| median off 0.517 white 0.484, white nearer in 44.3 %
+# ggs violet place, quads summed over the window: rung, which quads, n, camera WB log2 R/G B/G, BT.709 log2 R/G B/G
+V	ggs	1/15	G pinned, R and B not	4317	+0.229	+0.396	-0.349	-0.624
+V	ggs	1/15	nothing pinned	2168	-0.244	+0.076	-0.705	-0.654
+V	ggs	base	G pinned, R and B not	378	+0.431	+0.775	-0.229	-0.529
+V	ggs	base	nothing pinned	12	-0.111	+0.720	-0.574	-0.454
+# ladder: 277 frames registered directly
+# lad: window of 88 frames (40 base sharpest at the stripe, planes about frames 788..868)
+# lad flame quads: 5508; per frame: frame tier ratio valid_quads pinned_quads median G/max(R,B) median G
+F	lad	788	base	1.0	2402	2441	1.485	0.471
+F	lad	789	highlight	6.5	4669	151	1.527	0.980
+F	lad	790	highlight	6.5	4673	183	1.531	0.938
+F	lad	791	highlight	6.5	4619	177	1.530	1.002
+F	lad	792	highlight	6.4	4701	139	1.526	0.956
+F	lad	793	highlight	39.2	4817	0	1.531	0.756
+F	lad	794	highlight	35.5	4795	0	1.528	0.680
+F	lad	795	highlight	32.5	4750	0	1.529	0.647
+F	lad	796	highlight	34.8	4789	0	1.526	0.708
+F	lad	797	base	1.0	2482	2368	1.490	0.457
+F	lad	798	base	1.0	2367	2437	1.480	0.472
+F	lad	799	base	1.0	2467	2373	1.491	0.463
+F	lad	800	base	1.0	2440	2398	1.483	0.467
+F	lad	801	base	1.0	2414	2373	1.480	0.465
+F	lad	802	base	1.0	2529	2317	1.488	0.448
+F	lad	803	base	1.0	2458	2366	1.487	0.463
+F	lad	804	base	1.0	2514	2342	1.500	0.435
+F	lad	805	highlight	6.3	4701	144	1.531	0.896
+F	lad	806	highlight	6.4	4731	115	1.526	0.890
+F	lad	807	highlight	6.3	4720	103	1.523	0.915
+F	lad	808	highlight	6.3	4665	192	1.535	0.865
+F	lad	809	highlight	39.4	4798	0	1.539	0.730
+F	lad	810	highlight	35.8	4746	0	1.537	0.654
+F	lad	811	highlight	32.2	4650	0	1.527	0.657
+F	lad	812	highlight	34.0	4660	0	1.522	0.714
+F	lad	813	base	1.0	2440	2339	1.484	0.464
+F	lad	814	base	1.0	2584	2257	1.488	0.442
+F	lad	815	base	1.0	2524	2287	1.490	0.454
+F	lad	816	base	1.0	2538	2275	1.491	0.458
+F	lad	817	base	1.0	2590	2244	1.500	0.444
+F	lad	818	base	1.0	2569	2269	1.496	0.444
+F	lad	819	base	1.0	2494	2313	1.489	0.451
+F	lad	820	base	1.0	2544	2262	1.491	0.446
+F	lad	821	highlight	6.4	4759	76	1.530	0.864
+F	lad	822	highlight	6.5	4745	95	1.533	0.889
+F	lad	823	highlight	6.5	4719	136	1.536	0.846
+F	lad	824	highlight	6.5	4738	68	1.530	0.899
+F	lad	825	highlight	38.8	4767	0	1.527	0.671
+F	lad	826	highlight	35.8	4728	0	1.526	0.634
+F	lad	827	highlight	31.8	4637	0	1.519	0.580
+F	lad	828	highlight	33.5	4664	0	1.526	0.616
+F	lad	829	base	1.0	2647	2174	1.505	0.434
+F	lad	830	base	1.0	2576	2247	1.503	0.435
+F	lad	831	base	1.0	2561	2233	1.499	0.448
+F	lad	832	base	1.0	2554	2237	1.497	0.447
+F	lad	833	base	1.0	2555	2264	1.506	0.436
+F	lad	834	base	1.0	2520	2303	1.502	0.433
+F	lad	835	base	1.0	2562	2226	1.501	0.456
+F	lad	836	base	1.0	2528	2259	1.502	0.453
+F	lad	837	highlight	6.4	4752	68	1.540	0.891
+F	lad	838	highlight	6.7	4766	52	1.539	0.885
+F	lad	839	highlight	6.3	4704	144	1.544	0.846
+F	lad	840	highlight	6.3	4725	123	1.547	0.831
+F	lad	841	highlight	39.5	4752	0	1.548	0.683
+F	lad	842	highlight	35.3	4676	0	1.549	0.615
+F	lad	843	highlight	30.5	4567	0	1.535	0.587
+F	lad	844	highlight	32.6	4622	0	1.533	0.614
+F	lad	845	base	1.0	2586	2226	1.512	0.438
+F	lad	846	base	1.0	2612	2201	1.507	0.437
+F	lad	847	base	1.0	2550	2233	1.511	0.450
+F	lad	848	base	1.0	2617	2230	1.516	0.424
+F	lad	849	base	1.0	2535	2275	1.516	0.438
+F	lad	850	base	1.0	2561	2250	1.514	0.441
+F	lad	851	base	1.0	2504	2280	1.516	0.443
+F	lad	852	base	1.0	2576	2268	1.523	0.425
+F	lad	853	highlight	6.3	4737	75	1.550	0.884
+F	lad	854	highlight	6.3	4751	59	1.550	0.876
+F	lad	855	highlight	6.2	4738	106	1.555	0.835
+F	lad	856	highlight	6.1	4717	122	1.557	0.841
+F	lad	857	highlight	38.3	4734	0	1.553	0.696
+F	lad	858	highlight	35.7	4672	0	1.559	0.647
+F	lad	859	highlight	29.8	4538	0	1.547	0.578
+F	lad	860	highlight	32.4	4616	0	1.550	0.628
+F	lad	861	base	1.0	2497	2318	1.524	0.439
+F	lad	862	base	1.0	2693	2108	1.518	0.422
+F	lad	863	base	1.0	2478	2299	1.524	0.438
+F	lad	864	base	1.0	2568	2276	1.530	0.426
+F	lad	866	base	1.0	2500	2319	1.529	0.430
+F	lad	867	base	1.0	2521	2326	1.541	0.418
+F	lad	868	base	1.0	2512	2339	1.541	0.425
+F	lad	869	highlight	6.4	4724	91	1.564	0.903
+F	lad	870	highlight	6.4	4746	70	1.565	0.903
+F	lad	871	highlight	6.3	4735	109	1.566	0.859
+F	lad	872	highlight	6.3	4708	129	1.566	0.866
+F	lad	873	highlight	37.2	4685	0	1.561	0.705
+F	lad	874	highlight	36.4	4671	0	1.566	0.695
+F	lad	875	highlight	29.5	4524	0	1.559	0.585
+F	lad	876	highlight	31.8	4573	0	1.560	0.633
+# lad flame quads with any valid frame: 4880 of 5508; master off G/max(R,B) there median 1.75; best frame G/max(R,B) median 1.75 p90 1.96 p99 2.08; quads where some frame reaches the master's ratio: 2585 (53.0 %)
+# lad flame quads, the window's highlight frames averaged per quad (4880 quads): G median raw 0.843 off 0.943 white 0.725; log2 R/G, B/G median raw -0.70 -0.77 off -0.92 -1.00 white -0.59 -0.52; chroma distance to raw median off 0.460 white 0.422, white nearer in 56.7 %; |log2 G / raw G| median off 0.635 white 0.520, white nearer in 53.9 %
+# lad violet place, quads summed over the window: rung, which quads, n, camera WB log2 R/G B/G, BT.709 log2 R/G B/G
+V	lad	1/125	nothing pinned	8448	-0.221	-0.188	-0.701	-0.746
+V	lad	1/15	G pinned, R and B not	4546	+0.256	+0.393	-0.331	-0.631
+V	lad	1/15	nothing pinned	1992	-0.199	-0.036	-0.675	-0.699
+V	lad	base	G pinned, R and B not	235	+0.489	+0.639	-0.187	-0.589
+V	lad	base	nothing pinned	3	+0.207	-0.293	-0.357	-0.859
+# master off at the violet place: BT.709 log2 R/G +0.523 B/G +0.754
+# master white at the violet place: BT.709 log2 R/G +0.042 B/G +0.145

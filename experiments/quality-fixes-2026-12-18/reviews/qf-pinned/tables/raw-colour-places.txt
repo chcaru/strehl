@@ -1,0 +1,33 @@
+# place violet: 765 px in 140 components
+#   master off there: median R G B [5.184000015258789, 3.4519999027252197, 5.974999904632568], log2 R/G 0.52 B/G 0.75 (sums)
+#   master white there: median R G B [5.448999881744385, 5.21999979019165, 5.833000183105469], log2 R/G 0.04 B/G 0.14 (sums)
+# place core: 27137 px in 192 components
+#   master off there: median R G B [6.724999904632568, 6.724999904632568, 6.724999904632568], log2 R/G -0.02 B/G -0.02 (sums)
+#   master white there: median R G B [6.724999904632568, 6.724999904632568, 6.724999904632568], log2 R/G -0.02 B/G -0.02 (sums)
+# place flame: 6001 px in 209 components
+#   master off there: median R G B [0.28999999165534973, 0.6679999828338623, 0.1589999943971634], log2 R/G -1.17 B/G -1.69 (sums)
+#   master white there: median R G B [0.23100000619888306, 0.32499998807907104, 0.22599999606609344], log2 R/G -0.55 B/G -0.41 (sums)
+# place rim: 1876 px in 347 components
+#   master off there: median R G B [1.1959999799728394, 1.6950000524520874, 1.6299999952316284], log2 R/G -0.29 B/G 0.01 (sums)
+#   master white there: median R G B [1.0460000038146973, 1.253000020980835, 1.7400000095367432], log2 R/G -0.16 B/G 0.43 (sums)
+# ladder master: content at 12-05 master (x, y) sits at ladder (x + 7, y + 11), peak 47.91
+
+capture place rung frames quads Gpinned Rpinned Bpinned log2R/G log2B/G (unpinned quads, G-weighted) G/pin median, p95
+# ggs: 330 frames registered with r >= 0.9
+ggs	core	base	218	1605624	0.988	0.936	0.869	-0.24	-0.07	1.020	1.020
+ggs	core	hl-1/15	112	825072	0.652	0.191	0.048	-0.23	-0.18	1.020	1.020
+ggs	flame	base	218	439706	0.526	0.296	0.187	-0.15	-0.09	0.945	1.020
+ggs	flame	hl-1/15	112	225904	0.056	0.004	0.000	-0.24	-0.24	0.155	0.960
+ggs	rim	base	218	182238	0.896	0.646	0.550	-0.23	+0.22	1.020	1.020
+ggs	rim	hl-1/15	112	93691	0.226	0.020	0.002	-0.27	-0.04	0.495	1.020
+ggs	violet	base	218	76736	0.984	0.928	0.871	-0.28	+0.02	1.020	1.020
+ggs	violet	hl-1/15	112	39424	0.558	0.148	0.049	-0.22	-0.08	0.964	1.020
+# lad: 277 frames registered with r >= 0.9
+lad	core	base	177	1308010	0.993	0.950	0.867	-0.22	-0.15	1.020	1.020
+lad	core	hl-1/15	100	739055	0.645	0.186	0.049	-0.21	-0.22	1.020	1.020
+lad	flame	base	177	357009	0.463	0.233	0.148	-0.14	-0.08	0.779	1.020
+lad	flame	hl-1/15	100	201700	0.050	0.002	0.000	-0.27	-0.21	0.137	0.926
+lad	rim	base	177	148843	0.924	0.685	0.603	-0.17	+0.10	1.020	1.020
+lad	rim	hl-1/15	100	84100	0.247	0.020	0.003	-0.29	-0.01	0.534	1.020
+lad	violet	base	177	62304	0.990	0.945	0.883	-0.21	-0.20	1.020	1.020
+lad	violet	hl-1/15	100	35200	0.557	0.141	0.047	-0.22	-0.10	0.956	1.020

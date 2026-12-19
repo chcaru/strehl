@@ -1,0 +1,16 @@
+standard matrix (scaled 5.54e-05):
+[[ 8.4254935e-05 -1.8806819e-05 -1.0097246e-05]
+ [-9.3473948e-06  9.0366490e-05 -2.5668225e-05]
+ [-7.0882856e-07 -2.3132704e-05  7.9192402e-05]]
+fitted M  held-out frame 621: chroma of sums master -1.007 -0.790 predicted -0.954 -0.759; median rel err [0.135 0.127 0.126]; camera neutral -> log2 R/G -0.517 B/G -0.720
+   camera log2 G/max(R,B) in [-1.0, 0.1):  27626 quads, master -0.652 -0.694 predicted -0.641 -0.729
+   camera log2 G/max(R,B) in [0.1, 0.3):  33166 quads, master -1.038 -0.754 predicted -0.960 -0.741
+   camera log2 G/max(R,B) in [0.3, 0.6):  63296 quads, master -1.162 -0.841 predicted -1.100 -0.777
+   camera log2 G/max(R,B) in [0.6, 2.0):   8379 quads, master -1.291 -0.972 predicted -1.325 -0.826
+standard  held-out frame 621: chroma of sums master -1.007 -0.790 predicted -0.938 -0.725; median rel err [0.157 0.126 0.135]; camera neutral -> log2 R/G +0.000 B/G +0.000
+   camera log2 G/max(R,B) in [-1.0, 0.1):  27626 quads, master -0.652 -0.694 predicted -0.288 -0.216
+   camera log2 G/max(R,B) in [0.1, 0.3):  33166 quads, master -1.038 -0.754 predicted -0.959 -0.631
+   camera log2 G/max(R,B) in [0.3, 0.6):  63296 quads, master -1.162 -0.841 predicted -1.211 -0.967
+   camera log2 G/max(R,B) in [0.6, 2.0):   8379 quads, master -1.291 -0.972 predicted -1.579 -1.456
+ladder 1/125 core truth, camera WB log2 -0.221 -0.188 -> fitted M -0.701 -0.746, standard -0.423 -0.386
+12-05 1/15 core, nothing pinned, camera WB log2 -0.244 +0.076 -> fitted M -0.705 -0.654, standard -0.410 +0.108

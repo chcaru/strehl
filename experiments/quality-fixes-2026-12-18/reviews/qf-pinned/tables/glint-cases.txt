@@ -1,0 +1,21 @@
+case: arm  log2 R/G  log2 B/G  level (white-balanced, units of the pin)
+green-white specular (the 12-05 core: camera WB G 1.17 x R, 1.14 x B, G 1.6 x the pin)
+   true   -0.23 -0.18  level 1.60
+   off    +0.44 +0.49  level 1.41
+   white  +0.00 +0.00  level 1.41
+   lift   -0.05 +0.00  level 1.41
+saturated blue glint, B 3 x the pin (structural blue)
+   true   -1.00 +1.74  level 3.00
+   off    -1.00 +1.52  level 2.57
+   white  +0.00 +0.00  level 2.57
+   lift   -1.00 +1.52  level 2.57
+saturated green glint, G 3 x the pin
+   true   -2.32 -2.00  level 3.00
+   off    -0.74 -0.42  level 1.00
+   white  +0.00 +0.00  level 1.00
+   lift   -0.74 -0.42  level 1.00
+violet glint, R and B over the pin, G not
+   true   +1.36 +1.51  level 2.00
+   off    +1.35 +1.51  level 2.00
+   white  +0.00 +0.00  level 2.00
+   lift   +1.51 +1.51  level 2.00

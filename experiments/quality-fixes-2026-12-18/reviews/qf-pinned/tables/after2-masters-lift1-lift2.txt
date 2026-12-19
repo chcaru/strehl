@@ -1,0 +1,21 @@
+stripes (4300..5700, 4200..5200) pixels moved >= 0.01 between the lifts: 34321
+   off     on them: log2 R/G, B/G -0.252 -0.243  G med 2.881
+   lift1   on them: log2 R/G, B/G -0.225 -0.153  G med 2.607
+   lift2   on them: log2 R/G, B/G -0.226 -0.156  G med 2.628
+   ladder  on them: log2 R/G, B/G -0.406 -0.318  G med 2.364
+   components of 16 px or more: 22; lift2 nearer the ladder in chroma in 12
+   lift1: violet px 177, cool (B >= 1.2 G, luma >= 0.25) px 5817
+   lift2: violet px 182, cool (B >= 1.2 G, luma >= 0.25) px 5744
+pronotum (4000..5000, 1700..2500) pixels moved >= 0.01 between the lifts: 7096
+   off     on them: log2 R/G, B/G -0.125 -0.614  G med 1.191
+   lift1   on them: log2 R/G, B/G -0.112 -0.574  G med 1.150
+   lift2   on them: log2 R/G, B/G -0.130 -0.596  G med 1.171
+   ladder  on them: log2 R/G, B/G -0.154 -1.377  G med 1.099
+   components of 16 px or more: 4; lift2 nearer the ladder in chroma in 3
+   lift1: violet px 0, cool (B >= 1.2 G, luma >= 0.25) px 186
+   lift2: violet px 0, cool (B >= 1.2 G, luma >= 0.25) px 185
+pronotum gap box (4652, 2088) 16 px:
+   off     -0.251 -0.702  G med 0.508
+   lift1   -0.169 -0.623  G med 0.442
+   lift2   -0.240 -0.675  G med 0.470
+   ladder  -0.184 -1.263  G med 0.349

@@ -1,0 +1,5 @@
+# qf-review-pinned after the lift fix: my build of the lane's head ffaf45595 (crates checked out into this worktree).
+stack ggs-off-F D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned\work\ggs-off-F\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-lift-F D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned\work\ggs-lift-F\out STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack dfly-lift-F D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\qf-review-pinned\work\dfly-lift-F\out STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
+develop ggs-lift-F-hdr C:\strehl-scratch\impl\qf-review-pinned\work\ggs-lift-F\out\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json 2 C:\strehl-scratch\impl\qf-review-pinned\exports\ggs-lift-F-HDR.avif
