@@ -1,0 +1,11 @@
+r1-f800-on exit 0 master e003bcce2fab8f25f6e9ef1174a4d52619162c28eb15cdb586cd88404810e410 input-unchanged True start-available-gb 33.8 lowest-available-gb 27.7 peak-private-gb 10.3 wall-s 10
+r1-f710-on exit 0 master 3c1e40adbdb22edc591b88fb16c70b4da450377e0350c50274aec3c9483d8ef0 input-unchanged True start-available-gb 33.3 lowest-available-gb 28.0 peak-private-gb 10.7 wall-s 10
+r1-f560-on exit 0 master a359308f3c97c46d76266bb2a71ecd48488cce61dd714fa9137d3588435678a6 input-unchanged True start-available-gb 33.8 lowest-available-gb 28.3 peak-private-gb 10.7 wall-s 10
+r2-f800-off exit 0 master 081101051a631cf5deff95232fe90fbf9440d885021f1c41828e33dd5d45ee17 input-unchanged True start-available-gb 33.0 lowest-available-gb 27.0 peak-private-gb 10.7 wall-s 10
+r2-f710-off exit 0 master a19218686fd21bcc333156271cb95485bd95ee91c7ea4997435f38f798ce94db input-unchanged True start-available-gb 33.6 lowest-available-gb 27.3 peak-private-gb 10.5 wall-s 10
+r1-f800-on exit 0 master 1d2062fc12db8f0e2a877d6df4deb339ae71f69bcc658a988f7d6fb68e0aeea8 input-unchanged True start-available-gb 33.5 lowest-available-gb 27.8 peak-private-gb 11.7 wall-s 12
+r1-f710-on exit 0 master a9c0c3555e050b6e2dbca6ea72677bae98fc1daa85a1ac358768df57200a5ba5 input-unchanged True start-available-gb 33.6 lowest-available-gb 27.5 peak-private-gb 11.5 wall-s 14
+r1-f560-on exit 0 master 7c149897e54d3b61d0003f03f944e4c5d0548f63de58f991e6b167b9d9dbe515 input-unchanged True start-available-gb 33.2 lowest-available-gb 25.8 peak-private-gb 11.8 wall-s 14
+r2-f800-on exit 0 master ca0d967395b476d85e50cc1d8e9394ff654293be1a797f3886c4fdfad7ba9aca input-unchanged True start-available-gb 33.5 lowest-available-gb 27.7 peak-private-gb 11.3 wall-s 14
+r2-f710-on exit 0 master 5be9f9832691de4d158b1c8b1bf4877558e189f0bddaf6ecc6e51a8a50ffc47d input-unchanged True start-available-gb 33.5 lowest-available-gb 27.5 peak-private-gb 11.3 wall-s 14
+r1-f710-on8 exit 0 master 84c698a3694bbbb7206ba1f376c3e46cba6f769d9e15dab1d9533e0e04629d11 input-unchanged True start-available-gb 33.6 lowest-available-gb 27.9 peak-private-gb 11.9 wall-s 14
