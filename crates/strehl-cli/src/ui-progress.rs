@@ -276,15 +276,17 @@ fn optical_restore_off_line(reason: &str, plain: Option<&str>) -> String {
 /// the whole picture (an unfused plane's pins may render coloured), `held`
 /// under `STREHL_HIGHLIGHT_CEILING=guarded`.
 ///
-/// `clipped` (lane qf-pinned, log Q17) is set when fused sites were still
-/// clipped in the shortest exposure: their count, and whether
-/// `STREHL_HIGHLIGHT_PINNED_HUE=white` drew them white (`clipped_hue=white`).
+/// `clipped` (lane qf-pinned, log Q17) is set when planes' highlights stayed
+/// clipped in the shortest exposure: how many planes, the first and the last
+/// (`clipped_planes`, `clipped_first`, `clipped_last`), and whether
+/// `STREHL_HIGHLIGHT_PINNED_HUE=lift` lifted the clipped colours
+/// (`clipped_hue=lift`).
 pub(crate) fn highlights(
     planes: usize,
     used: usize,
     reason: Option<&str>,
     ceiling: Option<&str>,
-    clipped: Option<(usize, bool)>,
+    clipped: Option<(crate::highlight_fusion::StillClipped, bool)>,
 ) {
     if enabled_value(std::env::var(ENV).ok().as_deref()) {
         eprintln!(
@@ -299,16 +301,19 @@ fn highlights_line(
     used: usize,
     reason: Option<&str>,
     ceiling: Option<&str>,
-    clipped: Option<(usize, bool)>,
+    clipped: Option<(crate::highlight_fusion::StillClipped, bool)>,
 ) -> String {
     let mut line = format!("STREHL_UI_PROGRESS event=highlights planes={planes} used={used}");
     if let Some(c) = ceiling {
         line.push_str(&format!(" ceiling={c}"));
     }
-    if let Some((n, white)) = clipped {
-        line.push_str(&format!(" clipped={n}"));
-        if white {
-            line.push_str(" clipped_hue=white");
+    if let Some((c, lifted)) = clipped {
+        line.push_str(&format!(
+            " clipped_planes={} clipped_first={} clipped_last={}",
+            c.planes, c.first, c.last
+        ));
+        if lifted {
+            line.push_str(" clipped_hue=lift");
         }
     }
     if let Some(r) = reason {
@@ -376,14 +381,21 @@ mod gu1_tests {
             super::highlights_line(151, 151, None, None, None),
             "STREHL_UI_PROGRESS event=highlights planes=151 used=151"
         );
-        // Lane qf-pinned: sites still clipped in the shortest exposure.
+        // Lane qf-pinned: planes still clipped in the shortest exposure.
+        let c = crate::highlight_fusion::StillClipped {
+            planes: 128,
+            first: 4,
+            last: 137,
+        };
         assert_eq!(
-            super::highlights_line(135, 135, None, None, Some((3_251_229, false))),
-            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped=3251229"
+            super::highlights_line(135, 135, None, None, Some((c, false))),
+            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped_planes=128 \
+             clipped_first=4 clipped_last=137"
         );
         assert_eq!(
-            super::highlights_line(135, 135, None, None, Some((64, true))),
-            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped=64 clipped_hue=white"
+            super::highlights_line(135, 135, None, None, Some((c, true))),
+            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped_planes=128 \
+             clipped_first=4 clipped_last=137 clipped_hue=lift"
         );
         assert_eq!(
             super::alignment_census_line(Some(0.4321), None, (0.5, 0.61), true),

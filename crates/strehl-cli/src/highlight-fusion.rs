@@ -4773,30 +4773,55 @@ pub(crate) fn report_use() {
         s.fused.len(),
         s.refused.values().next().map(String::as_str),
         raised.then(|| if ceiling_guarded() { "held" } else { "raised" }),
-        still_clipped(&s).map(|n| (n, matches!(pinned_hue(), Ok(PinnedHue::Lift)))),
+        still_clipped(&s).map(|c| (c, matches!(pinned_hue(), Ok(PinnedHue::Lift)))),
     );
 }
 
-/// Lane qf-pinned (log Q17): fewer fused sites near the companion's own pin
-/// than this are not reported as still clipped (the owner's renders other
-/// than the green-gold scarab of 2026-12-05 hold 0 or 1).
-const STILL_CLIPPED_MIN: usize = 64;
+/// Lane qf-pinned (log Q17): a plane counts as still clipped when its fused
+/// frame holds this many samples whose companion sample is near its own pin.
+/// Samples are counted per colour plane, so about 256 is about 64 quads, the
+/// capture's own reaction threshold (`REACT_MIN_SITES`, log Q8): a highlight
+/// the shortest exposure did not hold, not a few stray photosites. The
+/// owner's renders other than the green-gold scarab of 2026-12-05 hold 0 or
+/// 1 in a whole stack.
+const STILL_CLIPPED_PLANE_MIN: usize = 256;
 
-/// The fused sites whose companion sample is near its own pin, summed over
-/// the fused frames: highlights clipped even in the shortest exposure, whose
-/// colour the picture cannot show truly. `None` under
-/// [`STILL_CLIPPED_MIN`].
-fn still_clipped(s: &Stats) -> Option<usize> {
-    let n: usize = s.fused.values().map(|r| r.companion_pinned).sum();
-    (n >= STILL_CLIPPED_MIN).then_some(n)
+/// The planes whose highlights stayed clipped even in the shortest exposure
+/// ([`STILL_CLIPPED_PLANE_MIN`]): how many, the first and the last.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct StillClipped {
+    pub(crate) planes: usize,
+    pub(crate) first: u64,
+    pub(crate) last: u64,
 }
 
-/// The plain words for [`still_clipped`], as the Checks row says them.
-fn still_clipped_words(n: usize, white: bool) -> String {
+/// [`StillClipped`] of a render's fused frames; `None` when no plane counts.
+fn still_clipped(s: &Stats) -> Option<StillClipped> {
+    let planes: Vec<u64> = s
+        .fused
+        .iter()
+        .filter(|(_, r)| r.companion_pinned >= STILL_CLIPPED_PLANE_MIN)
+        .map(|(&plane, _)| plane)
+        .collect();
+    Some(StillClipped {
+        planes: planes.len(),
+        first: *planes.first()?,
+        last: *planes.last()?,
+    })
+}
+
+/// The plain words for [`still_clipped`], as the render's highlights line
+/// and the desktop's check say them.
+fn still_clipped_words(c: StillClipped, lifted: bool) -> String {
+    let on = if c.planes == 1 {
+        format!("plane {}", c.first)
+    } else {
+        format!("{} planes ({} to {})", c.planes, c.first, c.last)
+    };
     format!(
-        "highlights still clipped in the shortest exposure at {n} sites; colour there is not true{}",
-        if white {
-            " (drawn white, STREHL_HIGHLIGHT_PINNED_HUE=white)"
+        "highlights still clipped in the shortest exposure on {on}; colour there is not true{}",
+        if lifted {
+            " (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)"
         } else {
             ""
         }
@@ -4907,9 +4932,9 @@ fn summary_of(s: &Stats) -> Option<String> {
         .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), k| {
             (a.min(*k), b.max(*k))
         });
-    let white = matches!(pinned_hue(), Ok(PinnedHue::Lift));
+    let lifted = matches!(pinned_hue(), Ok(PinnedHue::Lift));
     let plan_note = match still_clipped(s) {
-        Some(n) => format!("{plan_note}; {}", still_clipped_words(n, white)),
+        Some(c) => format!("{plan_note}; {}", still_clipped_words(c, lifted)),
         None => plan_note,
     };
     Some(format!(
@@ -5816,37 +5841,52 @@ mod tests {
         }
     }
 
-    /// Lane qf-pinned: the still-clipped count is the fused frames' sum,
-    /// reported from 64, in the log's words.
+    /// Lane qf-pinned: a plane counts as still clipped from 256 samples near
+    /// the companion's own pin; the words name the planes.
     #[test]
-    fn still_clipped_sites_are_counted_from_sixty_four_and_named() {
+    fn still_clipped_planes_count_from_256_samples_and_are_named() {
         let mut s = Stats::default();
         assert_eq!(still_clipped(&s), None);
-        for (frame, n) in [(1u64, 40usize), (2, 23)] {
+        let put = |s: &mut Stats, plane: u64, n: usize| {
             s.fused.insert(
-                frame,
+                plane,
                 Record {
                     companion_pinned: n,
                     ..Default::default()
                 },
             );
-        }
-        assert_eq!(still_clipped(&s), None, "63 sites are not reported");
-        s.fused.insert(
-            3,
-            Record {
-                companion_pinned: 1,
-                ..Default::default()
-            },
-        );
-        assert_eq!(still_clipped(&s), Some(64));
+        };
+        // A handful of photosites in a few frames (the ladder capture: 6
+        // samples in a whole stack) says nothing, nor do 255 on one plane.
+        put(&mut s, 3, 4);
+        put(&mut s, 9, 2);
+        put(&mut s, 12, 255);
+        assert_eq!(still_clipped(&s), None);
+        put(&mut s, 40, 256);
         assert_eq!(
-            still_clipped_words(64, false),
-            "highlights still clipped in the shortest exposure at 64 sites; colour there is not true"
+            still_clipped(&s),
+            Some(StillClipped {
+                planes: 1,
+                first: 40,
+                last: 40
+            })
+        );
+        assert_eq!(
+            still_clipped_words(still_clipped(&s).unwrap(), false),
+            "highlights still clipped in the shortest exposure on plane 40; colour there is not true"
+        );
+        put(&mut s, 4, 32_903);
+        put(&mut s, 137, 14_674);
+        let c = still_clipped(&s).unwrap();
+        assert_eq!((c.planes, c.first, c.last), (3, 4, 137));
+        assert_eq!(
+            still_clipped_words(c, false),
+            "highlights still clipped in the shortest exposure on 3 planes (4 to 137); colour there is \
+             not true"
         );
         assert!(
-            still_clipped_words(64, true)
-                .ends_with("(drawn white, STREHL_HIGHLIGHT_PINNED_HUE=white)")
+            still_clipped_words(c, true)
+                .ends_with("not true (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)")
         );
     }
 
