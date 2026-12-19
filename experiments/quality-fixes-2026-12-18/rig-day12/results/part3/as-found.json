@@ -1,0 +1,163 @@
+{
+ "local": "2026-12-18 17:18:33",
+ "unix": 1797643113.9321444,
+ "host": {
+  "phase": "disconnected",
+  "connected": false,
+  "busy": false,
+  "position": null,
+  "shots": 1,
+  "iso": null,
+  "shutter": null,
+  "f": null,
+  "ec": true,
+  "start": 23850,
+  "end": 25206,
+  "step": 8,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "usb": null,
+  "preview_generation": 73112,
+  "preview_age_s": null,
+  "sequence_id": 125,
+  "message": "Camera shut down \u00b7 supply off",
+  "camera_on": false,
+  "camera_w": 0.0,
+  "on_for_s": null,
+  "on_for_known": null,
+  "light_on": false,
+  "light_w": 0.0,
+  "manage": true
+ },
+ "plan": {
+  "start": 23850,
+  "end": 25206,
+  "step": 8,
+  "settle_ms": 500,
+  "approach": 128,
+  "capture_timeout_s": 120,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "subject_ref": 22642,
+  "error_correction": true,
+  "retakes_max": 2,
+  "manage_stack": true,
+  "roi": {
+   "height": 0.800000011920929,
+   "width": 0.800000011920929,
+   "x": 0.10000000149011612,
+   "y": 0.10000000149011612
+  },
+  "start_set": false,
+  "end_set": false,
+  "schedule_stage": "complete",
+  "program_settings": {
+   "sentinels": {
+    "enabled": false
+   },
+   "warm_up": {
+    "law": {
+     "amplitude_px": 10.4,
+     "clock": "power_on",
+     "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly",
+     "tau_min": 6.7
+    },
+    "max_rate_px_min": 0.2,
+    "max_wait_min": 20.0,
+    "minutes": 15.0,
+    "mode": "rate"
+   }
+  },
+  "lens_travel": {
+   "far": 63487,
+   "lens": "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter",
+   "near": 1509
+  }
+ },
+ "lens_restored": {
+  "from": 55306,
+  "to": 59523
+ },
+ "heating_entry": {
+  "enabled": true,
+  "on": "desktop",
+  "route": "command",
+  "on_fail": "stop",
+  "desktop_connected": false
+ },
+ "holds": {
+  "active": [],
+  "alerts": [],
+  "reminders": [],
+  "desktop_requests": 0
+ },
+ "plugs": {
+  "camera": {
+   "output": false,
+   "watts": 0.0
+  },
+  "light": {
+   "output": false,
+   "watts": 0.0
+  }
+ },
+ "thermostat": {
+  "selected_mode": 1,
+  "target_c": 21,
+  "equipment_state": 0,
+  "indoor_c": 21
+ },
+ "owner_files": {
+  "Strehl/capture.json": {
+   "size": 239,
+   "mtime_ns": 1794616996629650700
+  },
+  "Strehl/holds.json": {
+   "size": 672,
+   "mtime_ns": 1797032670573268100
+  },
+  "Strehl/capture-lens-memory.json": {
+   "size": 1115,
+   "mtime_ns": 1797401674369758000,
+   "sha256": "6bd1cfe95685d383dae44aa2f15589b19e2c8e2b4cbe9f54317b3fe505282f8d"
+  },
+  "strehl/warpmaps/optical-cutoffs.json": {
+   "size": 3860,
+   "mtime_ns": 1797071821258832900,
+   "sha256": "e5fb843603eee9d18ff7c553ce77595a89ad56a3cf3ce3e1e7bc4553d9935d6c"
+  },
+  "strehl/warpmaps/optical-restore-choices.json": {
+   "size": 529,
+   "mtime_ns": 1797071840455992900,
+   "sha256": "c67b6a05ea3015dd3a2ba9875401a8b4a47be76a713112468e8012c7bd6df117"
+  },
+  "Strehl/holds (records folder, names)": [],
+  "Strehl/logs exists": false
+ },
+ "owner_listing_files": 1218,
+ "d_entries": 156,
+ "d_free_gb": 59.57,
+ "c_free_gb": 307.46,
+ "pi_holds_sha256": "886447b0698d011977ae5dc0c0576e1f3f2042db763ae74b95d1a62df4563221",
+ "pi": {
+  "unit": "MainPID=115392\nNRestarts=0\nExecMainStartTimestamp=Thu 2026-12-17 13:17:59 GMT\nActiveState=active",
+  "strehl-capture-headless": "ed5946aafd4a",
+  "strehl-sony-ptp": "fa00af42953c",
+  "uptime_s": 626478
+ },
+ "quiet_flag": false
+}
