@@ -1,0 +1,5 @@
+lock taken for 1 jobs
+s4-n11-off-cpu-lean group journal   : 0 measurements reused, 32 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\integration\c20\render\s4-n11-off-cpu-lean\cache\groups\stack-1797591159745-115392-14137a315 | group journal   : 0 measurements reused, 160 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\integration\c20\render\s4-n11-off-cpu-lean\cache\groups\stack-1797591159745-115392-14137a31
+s4-n11-off-cpu-lean exit 0 master 9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b input-unchanged True lowest-available-gb 7.1 peak-private-gb 27.45 peak-ws-gb 26.61 wall-s 597.1
+lock and ticket released
+exit 0
