@@ -1,0 +1,21 @@
+{
+ "part": "preload",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=40,681 wow=0 cpu_load=2 time=20:48",
+  "available_gb": 34.5,
+  "at": "2026-12-18 20:48:11"
+ },
+ "after": {
+  "probe": "idle_s=41,213 wow=0 cpu_load=44 time=20:57",
+  "available_gb": 34.5,
+  "at": "2026-12-18 20:57:03"
+ },
+ "started": "2026-12-18 20:48:11",
+ "memory": {
+  "lowest_available_gb": 6.5,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

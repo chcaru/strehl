@@ -1,0 +1,13 @@
+{
+ "cell": "gain-gpu",
+ "cold": true,
+ "repeats": 2,
+ "complete": false,
+ "start": "2026-12-18 20:37:40",
+ "exes": {
+  "C:\\strehl-scratch\\impl\\integration\\c20\\build-1c\\strehl-cli.exe": "1e4dcb5da871798879e1102fb93073923528c471c198769c2352c2edfe44477f"
+ },
+ "cpus": 32,
+ "idle_before": "idle_s=40,051 wow=0 cpu_load=2 time=20:37",
+ "renders": 0
+}

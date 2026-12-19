@@ -35,3 +35,17 @@
 2026-12-18 17:29:50 n11-c20-1b waiting: idle_s 28780 wow 0 available 31.9 GB quiet False
 2026-12-18 17:32:22 n11-c20-1b exit 0 master 9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b input-unchanged True lowest-available-gb 18.1 peak-private-gb 33.39 peak-ws-gb 15.42 wall-s 57.7
 2026-12-18 17:32:22 lock and ticket released
+2026-12-18 20:00:10 n11-c20-1c withdrawn while waiting for 33 GB (never started); folded into step 2's cpu-identity
+2026-12-18 20:02:32 lock taken for 3 jobs
+2026-12-18 20:03:35 n11-c19-cpu exit 15 master None input-unchanged True lowest-available-gb 4.3 peak-private-gb 29.53 peak-ws-gb 28.66 wall-s 61.0 STOPPED by the watchdog: available 4.3 GB
+2026-12-18 20:03:35 batch ended after n11-c19-cpu (owner back or a failure)
+2026-12-18 20:03:35 lock and ticket released
+2026-12-18 20:03:38 lock taken for 3 jobs
+2026-12-18 20:04:08 runner stopped by the lane: the four-shot CPU fold cannot stay above 5 GB here (attempt 2 under way, killed with its render by pid; lock and ticket removed)
+2026-12-18 20:04:28 lock taken for 1 jobs
+2026-12-18 20:05:21 n11-c20-1c exit 0 master 9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b input-unchanged True lowest-available-gb 17.7 peak-private-gb 33.04 peak-ws-gb 15.48 wall-s 51.8
+2026-12-18 20:05:21 lock and ticket released
+2026-12-18 20:05:21 lock taken for 2 jobs
+2026-12-18 20:15:13 n11-c19-cpu-lean exit 0 master 9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b input-unchanged True lowest-available-gb 6.4 peak-private-gb 27.56 peak-ws-gb 26.75 wall-s 590.3
+2026-12-18 20:24:52 n11-c20-cpu-lean exit 0 master 9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b input-unchanged True lowest-available-gb 6.6 peak-private-gb 27.55 peak-ws-gb 26.74 wall-s 576.6
+2026-12-18 20:24:52 lock and ticket released

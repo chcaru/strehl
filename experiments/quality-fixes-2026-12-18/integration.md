@@ -1,6 +1,6 @@
 # Candidate 20: the integration of the quality fixes of 2026-12-18
 
-Status: steps 1, 1b and 1c done (merges, checks, identity proofs, cross cells, rule 56, the aperture comparison
+Status: steps 1, 1b, 1c and 2 done (merges, checks, identity proofs, cross cells, rule 56, the aperture comparison
 and the survey's lens-memory fix joined, step 2 made ready to be left alone). Frozen at step 1c's head. Steps 2 to 4 wait for the root's word. Ledger row `quality-fixes-candidate-20-2026-12-18`. PC only. Installed on the PC:
 candidate 19 (`desktop-ba170de2daa14c26`).
 
@@ -221,7 +221,7 @@ dead-end Capture settings file, scratch LOCALAPPDATA and output.
   journaled at a version of their own, which candidate 19 skips and measures again (the gate review's section
   5 checked both directions through renders sharing one cache).
 
-## 6. Step 2, made ready to be left alone (not run)
+## 6. Step 2, made ready to be left alone (run on the evening of 2026-12-18: section 11)
 
 Only after the root says the quiet.flag is this lane's: `bash C:\strehl-scratch\impl\integration\c20\run-step2.sh`
 (or a list of parts). It refuses to start without the flag, and so do `timing20.py` and `render20.py` without
@@ -448,4 +448,124 @@ is the `survey` command's, and the `strehl-ui` files are the calibration pass's.
 **Frozen**: `c20\build-1c`, `strehl-cli.exe` `1e4dcb5d...`, `Strehl.exe` `2bce6121...`, `strehl 0.1.0-alpha.6
 (eea923f33f07)`. `step2.py` and `batch-2.txt` now time and check this build. It is what step 2 times and the
 package is made from, unless the rig's re-pass fails.
+
+## 11. Step 2: rule 51 timings (2026-12-18, 20:02 to 23:29, under the root's quiet.flag)
+
+The root raised the flag at 20:05 and gave it to this lane, with conditions: start a cell at 27 GB available or
+more (the PC idled at about 32 GB), stop a job under 5 GB, start regardless of other lanes' tickets but never
+while a `gpu.lock` exists, the owner's gate unchanged. The scripts were changed for that before the run
+(`render20.py`, `timing20.py`, `step2.py`). Builds: candidate 19's package CLI and a scratch copy of its
+desktop (C19, B) against the frozen step 1c build `c20\build-1c` (C20, N). Every probe in the run read the
+owner away (idle_s from 37,942 rising; wow 0). No page-file growth was seen in any part (`paged` false
+throughout). At 21:35 the root stopped an 11.6 GB process of the owner's at his word; the cell in flight was
+`gain-cpu-cold` (marked; see below).
+
+### The identity proofs, first (MEASURED; `render/renders.txt`)
+
+- **The four-shot CPU fold at the identity limits did not fit**: `n11-c19-cpu` took available memory to 4.3 GB
+  in 61 s and was stopped by the watchdog; this lane stopped the runner's retry, which would have met the same
+  limit, and reran the identity at the lean limits the preload lane used (read-ahead 512 MiB, 3 decoders, 1 pyramid
+  worker), the same on both builds:
+  - `n11-c19-cpu-lean` and `n11-c20-cpu-lean`: **both `9c4616c75715...557b`**, candidate 19's master, which is
+    also the GPU fold's. Wall 590 and 577 s; peak private 27.6 GB; lowest available 6.4 and 6.6 GB.
+- **The GPU tripwire** `n11-c20-1c` (identity limits): **`9c4616c7...`**; 51.8 s; peak private 33.0 GB.
+- **Off equals candidate 19 on both folds; the identity holds.** The CPU-fold cells below run at the lean
+  limits on both arms for the same reason.
+
+### The engine cells (MEASURED; `timing20.py`, `summarise20.py`; medians, range in brackets; wall in s; peak
+working set / peak private and lowest available in GB)
+
+A = the gain term off (set), B = on (gain cells); A = candidate 19, B = candidate 20 (read-ahead and ARW cells).
+
+| Cell | Stack, fold, render | A | B | Masters A / B |
+| --- | --- | --- | --- | --- |
+| gain, later | product, GPU | 23.7 (23.5..23.7); 24.3 / 40.1; 12.2 | **21.2 (21.0..21.4)**; 24.2 / 39.8; 11.6 | `9c4616c7` / `cc01f466` |
+| gain, later | ladder, GPU | 25.6 (23.5..25.7); 24.2 / 39.8; 11.8 | 25.5 (25.4..25.5); 24.1 / 39.6; 10.0 | `19c3ea3d` / `6816d8d2` |
+| gain, first | product, GPU | 52.1 (51.9..52.2); 28.0 / 46.1; 8.4 | 51.8 (51.5..52.0); 27.0 / 45.0; 10.1 | as above |
+| gain, first | ladder, GPU, lean limits | 91.9 (91.8..92.0); 13.7 / 30.6; 21.2 | 91.9 (91.8..92.0); 13.2 / 30.7; 22.0 | as above |
+| gain, first | product, CPU fold, lean | 603.5 (595.2..611.8); 27.0 / 27.9; 7.4 | 605.8 (594.2..617.3); 27.2 / 28.1; 7.6 | as above |
+| gain, later | product, CPU fold, lean | 433.7 (433.7..433.8); 22.7 / 25.4; 11.9 | 435.3 (435.3..435.4); 22.8 / 25.5; 11.9 | as above |
+| read-ahead, later | product, GPU, budget unset (3,072 MiB) | 24.9 (22.2..25.1); 24.7 / 40.3; 11.2 | 24.9 (21.9..25.0); 24.3 / 40.0; 10.2 | `9c4616c7`, both |
+| read-ahead, later | product, GPU, 2,048 MiB | 24.7 (21.9..24.8); 24.3 / 40.0; 12.5 | 22.1 (22.0..25.1); 23.5 / 39.0; 12.5 | `9c4616c7`, both |
+| ARW, cold file cache | plain ARW stack, GPU | 7.1 (7.0..7.2); 5.6 / 11.0; 31.1 | 7.0 (6.8..7.0); **4.4 / 9.8**; 31.1 | `7b7cc1a7`, both |
+| ARW, warm | the same | 7.0 (6.9..7.0); 3.3 / 9.1; 31.9 | 6.9 (6.9..6.9); 3.2 / 9.0; 32.1 | `7b7cc1a7`, both |
+
+n = 3 a cell (2 for the first renders and the CPU fold). Every render exited 0; every master equalled its arm's
+identity master.
+
+- **The gain term's cost (rule 51)**: on is not slower anywhere. Later render GPU: product 2.5 s faster, ladder
+  equal; first render GPU: equal on both; CPU fold: within 1.6 s of 600 and 435 s (0.4 %). Peak memory equal
+  within 1 GB. The product's faster later render is in the highlight planning (trace: "hl: shift awaited"
+  7.9 s over 21 off against 3.7 s over 18 on; decoder idle 53.6 against 43.0 s): the gain term changes which
+  highlight groups pass, so fewer shifts are waited for (ARGUED from the trace). The per-group gain fit itself
+  is not visible in any trace line ("hl: group measurements" 0.23 against 0.29 s over 64).
+- **The read-ahead's exact accounting**: no loss at the default budget (24.9 against 24.9 s) or at 2,048 MiB
+  (22.1 against 24.7 s; both arms' ranges span 22 to 25 s); peak memory 0.4 to 1 GB lower on candidate 20.
+  The line the review names need not be reverted.
+- **Camera RAWs**: candidate 20 is no slower from a cold file cache (7.0 against 7.1 s) or warm (6.9 against
+  7.0 s), and holds 1.2 GB less private and working-set memory from cold. **Candidate 19's read-ahead of ARWs
+  did not warm the cache to any effect** on this stack. The cold arm is cold: the method's control
+  (`coldcheck`) read a fresh `robocopy /J` copy (16 files, 1.49 GB) in 0.53 and 0.48 s the first time and 0.34
+  and 0.33 s the second.
+- Host load: the busiest other processes during the renders were `System` (about one core, the kernel's I/O)
+  and the harness's own Python (under one core); nothing else above 20 % of a core.
+- Memory: the product's GPU later render peaks at 40 GB private (commit) and took available memory to 10 to
+  12 GB; at the product's limits the four-shot CPU fold and the ladder's first render do not fit this PC with
+  32 GB available (both were stopped by the 5 GB watchdog: incomplete attempts kept as `*-incomplete-*`).
+  The lean limits were used for those cells on both arms.
+- 21:35: `gain-cpu-cold`'s second render (B0, 617 s) straddled it; its neighbours read 612, 594 and 595 s and
+  its peak memory matched, so it is not out of line within the cell. The cell's first renders (about 600 s)
+  are slower than the later renders after 21:35 (434 s); whether that is the warm cache or the freed memory is
+  not separable from these figures, so the cell was rerun after 21:35 (`gain-cpu-cold-2`, below).
+
+**The CPU fold's first render again, after 21:35** (`gain-cpu-cold-2`, 22:43 to 23:22): A 590.1 s (586.2..594.0),
+B 583.4 s (579.1..587.8); peak 26.8 / 27.9 and 27.4 / 28.3 GB; lowest available 7.8 and 7.1 GB; masters as
+above. So the first render is about 590 s with or without the freed memory, and the later render's 434 s is
+the warm cache. Off and on stay within 1 %.
+
+### The desktop (MEASURED; candidate 18's cells through candidate 19's driver; B = candidate 19, N = candidate 20)
+
+Each cell: B B N N B N N B B N (seven compared pairs, two of them B against B as the A/A control); a memory
+run per arm. Ladder and sweep as candidate 19's part 2. `smooth-capture` and `smooth-develop` were run twice
+(the second after the CPU cells, 23:22 to 23:29). Figures: p99 in ms, median over the arm's runs (range).
+
+| Cell | B (candidate 19) | N (candidate 20) | Pairs passing (B against N; the A/A pair) |
+| --- | --- | --- | --- |
+| Capture, run 1: scrub latency / zoom frame time / pan latency | 19.97 / 3.49 (2.98..5.64) / 17.96 | 19.48 / 4.02 (2.90..5.38) / 18.10 (17.68..20.95) | 3 of 5; A/A **fails** (zoom frame time 3.49 to 5.64) |
+| Capture, run 2: the same | 19.40 / 3.12 (2.58..4.97) / 18.41 | 19.07 / 2.83 (2.29..3.37) / 19.01 | 4 of 5; A/A **fails** (scrub frame time 3.55 to 6.01) |
+| Capture memory, peak working set / private (MB) | 871.1 / 1,291.7; 870.3 / 1,280.2 | 870.9 / 1,292.5; 870.5 / 1,282.9 | equal |
+| Develop, run 1: scrub latency / zoom frame time / pan latency | 17.44 / 2.49 (1.95..7.22) / 17.60 | 18.19 / 3.45 / 18.23 | 2 of 5; A/A **fails** (zoom frame time 1.95 to 7.22) |
+| Develop, run 2: the same | 18.04 / 2.81 (2.20..4.38) / 17.75 | 17.85 / 2.86 / 17.44 | **5 of 5**; A/A **fails** |
+| Develop memory | 1,805.5 / 2,393.3; 1,806.5 / 2,394.8 | 1,807.2 / 2,393.1; 1,800.5 / 2,392.0 | equal |
+| Ladder (Depth step): update p99 / frame cost p95 / interval p99 | 2.083 / 2.373 / 17.248 | 1.971 / 2.299 / 17.248 | equal (n = 5 each); memory 257.0 / 686.6 against 266.1 / 685.1 MB |
+| Sweep (stand-in `wide`): desktop CPU per position | 10.72, 9.82 ms | 10.84, 11.88 ms | inside candidate 19's measured spread (9.7 to 12.8 ms); 121 positions and about 33 s on every run; memory 28.7 to 29.1 / 61.4 to 61.8 against 30.5 to 30.9 / 61.9 MB |
+
+- Every failing pair fails on a single p99 by up to 1 ms over its limit; the A/A pair of candidate 19 against
+  itself fails in every one of the four runs, by more (up to 5 ms). The develop failures of run 1 did not
+  repeat (run 2: 5 of 5). Neither lane since candidate 19 changed develop or the capture view's drawing code.
+  **No regression shown** (ARGUED from the figures: the failures sit inside candidate 19's own spread).
+- The sweep cell is the one that runs candidate 20's new desktop code (the sweep curve's width, once per
+  sweep): about +1 ms of CPU a position on the medians, n = 2, inside the noise candidate 19 measured with
+  n = 3 (its owed runs: 9.7 to 12.8 ms on every arm). Not resolvable with these runs.
+
+### Incomplete and owed
+
+- Incomplete attempts, discarded and kept as `step2\*-incomplete-*`: `cpu-identity` at the identity limits
+  (watchdog, 4.3 GB); `gain-gpu-cold` with the ladder at the product's limits (watchdog, under 5 GB; its product
+  renders were redone in the completed part); one attempt stopped by this lane to split that part.
+- **Not timed at the product's own limits**: the four-shot CPU fold and the ladder's first render, which do
+  not fit this PC's free memory (both arms ran at the lean limits instead); the ladder's CPU fold (each render
+  about 10 minutes; product only). The read-ahead cell on the CPU fold was dropped: the CPU fold does not use
+  the read-ahead shelf (`decode_serially(false)`; the preload review's point 3), so its budget cannot reach it.
+- Every part that counts is complete (`DONE.json` in each folder with the probes and memory before and after).
+
+### Recommendations (ARGUED from the figures above)
+
+- **The gain term: on by default.** It costs nothing measurable on either fold, first or later render
+  (product's later GPU render 2.5 s faster through fewer highlight shifts waited for), and its masters equal
+  the review's. Step 3 then updates the two tests as the root described.
+- **The read-ahead's exact budget accounting: keep it.** No loss at the default 3,072 MiB or at 2,048 MiB, and
+  0.4 to 1 GB less peak memory. The one line the review names need not be reverted.
+- **Camera RAWs: keep the skip.** Candidate 19's early reads of ARWs gave no benefit from a cold cache
+  (7.1 against 7.0 s) and cost 1.2 GB of memory.
 

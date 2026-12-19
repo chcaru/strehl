@@ -1,0 +1,21 @@
+{
+ "part": "smooth-capture",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=41,344 wow=0 cpu_load=1 time=20:59",
+  "available_gb": 34.5,
+  "at": "2026-12-18 20:59:14"
+ },
+ "after": {
+  "probe": "idle_s=41,505 wow=0 cpu_load=26 time=21:01",
+  "available_gb": 34.5,
+  "at": "2026-12-18 21:01:55"
+ },
+ "started": "2026-12-18 20:59:14",
+ "memory": {
+  "lowest_available_gb": 33.5,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

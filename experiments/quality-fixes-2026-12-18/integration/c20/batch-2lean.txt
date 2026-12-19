@@ -1,0 +1,4 @@
+# Step 2, the identity at the lean limits the preload lane used (512 MiB, 3 decoders, 1 worker), CPU fold: the
+# product limits put the four-shot CPU fold under the 5 GB watchdog on this PC (20:03). Then the GPU tripwire.
+n11-c19-cpu-lean preload C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GPU_FOLD=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1
+n11-c20-cpu-lean preload C:\strehl-scratch\impl\integration\c20\build-1c\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_GPU_FOLD=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=3 STREHL_PYRAMID_WORKERS=1

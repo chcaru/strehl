@@ -41,9 +41,10 @@ QUEUE = LOCKS / 'queue'
 QUIET = LOCKS / 'quiet.flag'
 SCR = pathlib.Path('C:/strehl-scratch/impl/integration/c20/render')
 LOCAL = pathlib.Path('C:/strehl-scratch/impl/integration/c20/render-local')
-MIN_FREE = 33.0
-KILL_UNDER = 10.0
 FLAG_IS_MINE = '--flag-is-mine' in sys.argv  # step 2: the root's quiet.flag was given to this run
+# Under the root's flag (step 2, the root's conditions of 20:05): start at 27 GB, stop under 5 GB.
+MIN_FREE = 27.0 if FLAG_IS_MINE else 33.0
+KILL_UNDER = 5.0 if FLAG_IS_MINE else 10.0
 MEMSW = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
 OWNER_AREAS = [pathlib.Path('D:/StrehlCaptures'), pathlib.Path(os.environ['LOCALAPPDATA'])]
 
@@ -215,7 +216,9 @@ def main(batch):
     try:
         while True:
             oldest = sorted(t.name for t in QUEUE.glob('*.txt'))[0]
-            if oldest == ticket.name and (FLAG_IS_MINE or not QUIET.exists()):
+            # Under the root's flag other lanes' tickets cannot move: start regardless of them, never while a
+            # gpu.lock exists (mkdir fails then).
+            if FLAG_IS_MINE or (oldest == ticket.name and not QUIET.exists()):
                 try:
                     LOCK.mkdir()
                     held = True

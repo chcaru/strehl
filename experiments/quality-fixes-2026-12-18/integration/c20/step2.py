@@ -8,7 +8,7 @@ stands after step 1c, frozen in `c20\\build-1c` (CLI and desktop) so that a late
 timed.
 
 Before every part, and before every retry, it waits (and writes nothing to the part) until all of these hold:
-the root's quiet.flag exists; the idle probe reads idle_s 300 or more and wow=0; 33 GB or more are available. It
+the root's quiet.flag exists; the idle probe reads idle_s 300 or more and wow=0; 27 GB or more are available (the root's line for this run). It
 writes a waiting line to step2.log at most every 10 minutes.
 
 A part is done when its own record says so (`summary.json` complete for a timing part; every cell complete for a
@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 
 import psutil
@@ -44,10 +45,11 @@ T = PY + [str(C / 'timing20.py')]
 F = '--flag-is-mine'
 
 PARTS = [
-    ('cpu-identity', PY + [str(C / 'render20.py'), str(C / 'batch-2.txt'), F], 'renders'),
     ('gain-gpu-warm', T + ['gain-gpu', '--repeats', '3', F], 'timing'),
-    ('gain-gpu-cold', T + ['gain-gpu', '--repeats', '2', '--cold', F], 'timing'),
-    ('preload', T + ['preload', '--repeats', '3', F], 'timing'),
+    ('gain-gpu-cold', T + ['gain-gpu', '--repeats', '2', '--cold', '--stacks', 'product', F], 'timing'),
+    # 20:37: the ladder's first render at the product's limits took available memory under 5 GB: lean limits.
+    ('gain-gpu-cold-ladder', T + ['gain-gpu', '--repeats', '2', '--cold', '--lean', '--stacks', 'ladder', F], 'timing'),
+    ('preload', T + ['preload-gpu', '--repeats', '3', F], 'timing'),
     ('coldcheck', T + ['coldcheck', '--repeats', '2', F], 'timing'),
     ('arw-cold', T + ['arw', '--repeats', '3', '--cold', F], 'timing'),
     ('arw-warm', T + ['arw', '--repeats', '3', F], 'timing'),
@@ -55,8 +57,13 @@ PARTS = [
     ('smooth-develop', PY + [str(C / 'smooth20.py'), '{out}', F, 'develop'], 'smooth:develop'),
     ('smooth-ladder', PY + [str(C / 'smooth20.py'), '{out}', F, 'ladder'], 'smooth:ladder'),
     ('smooth-sweep', PY + [str(C / 'smooth20.py'), '{out}', F, 'sweep'], 'smooth:sweep'),
-    ('gain-cpu-cold', T + ['gain-cpu', '--repeats', '2', '--cold', '--stacks', 'product', F], 'timing'),
-    ('gain-cpu-warm', T + ['gain-cpu', '--repeats', '2', F], 'timing'),
+    ('gain-cpu-cold', T + ['gain-cpu', '--repeats', '2', '--cold', '--lean', '--stacks', 'product', F], 'timing'),
+    ('gain-cpu-warm', T + ['gain-cpu', '--repeats', '2', '--lean', '--stacks', 'product', F], 'timing'),
+    # Repeats asked for by the first pass (only when named on the command line): the CPU-fold first render again,
+    # all after 21:35 (the owner's 11.6 GB process stopped), and the two noisy smoothness cells.
+    ('gain-cpu-cold-2', T + ['gain-cpu', '--repeats', '2', '--cold', '--lean', '--stacks', 'product', F], 'timing'),
+    ('smooth-develop-2', PY + [str(C / 'smooth20.py'), '{out}', F, 'develop'], 'smooth:develop'),
+    ('smooth-capture-2', PY + [str(C / 'smooth20.py'), '{out}', F, 'capture'], 'smooth:capture'),
 ]
 
 
@@ -83,7 +90,7 @@ def wait_quiet():
         if not QUIET.exists():
             return None
         line, idle, wow, avail = probe()
-        if idle >= 300 and wow == 0 and avail >= 33.0:
+        if idle >= 300 and wow == 0 and avail >= 27.0:
             return dict(probe=line, available_gb=avail, at=time.strftime('%Y-%m-%d %H:%M:%S'))
         if time.time() - last > 600:
             log('waiting: %s available %.1f GB' % (line, avail))
@@ -112,6 +119,46 @@ def complete(kind, out, started):
     return False
 
 
+class Sampler:
+    """Every 2 s through a part: the lowest available memory and the page file's use. A part whose page-file
+    use rose by more than 0.5 GB over its start is marked `paged` (the root's condition)."""
+
+    def __init__(self):
+        self.stop = threading.Event()
+        self.low = 1e9
+        self.swap0 = psutil.swap_memory().used
+        self.swap_max = self.swap0
+        self.t = threading.Thread(target=self.run, daemon=True)
+        self.t.start()
+
+    def run(self):
+        while not self.stop.is_set():
+            self.low = min(self.low, psutil.virtual_memory().available / 2 ** 30)
+            self.swap_max = max(self.swap_max, psutil.swap_memory().used)
+            self.stop.wait(2)
+
+    def result(self):
+        self.stop.set()
+        self.t.join(5)
+        rise = (self.swap_max - self.swap0) / 2 ** 30
+        return dict(lowest_available_gb=round(self.low, 1), pagefile_rise_gb=round(rise, 2), paged=rise > 0.5)
+
+
+C19_GPU = '9c4616c75715be063291387fa4efa0902afbe6ed2b63e70dce8fcbd4241a557b'
+
+
+def identity_holds(started):
+    """Off = candidate 19: the two CPU-fold masters equal, and the GPU tripwire equals candidate 19's master."""
+    h = {}
+    for line in (C / 'render' / 'renders.txt').read_text(encoding='utf-8').splitlines():
+        m = re.search(r'^(\S+ \S+) (n11-c19-cpu|n11-c20-cpu|n11-c20-1c) exit 0 master ([0-9a-f]{64})', line)
+        if m and m.group(1) >= started:
+            h[m.group(2)] = m.group(3)
+    ok = h.get('n11-c19-cpu') == h.get('n11-c20-cpu') is not None and h.get('n11-c20-1c') == C19_GPU
+    log('identity: %s -> %s' % (h, 'holds' if ok else 'FAILS'))
+    return ok
+
+
 def main():
     if not QUIET.exists():
         print('no quiet.flag: step 2 runs only under the root\'s flag, once the root has given it to this lane')
@@ -123,7 +170,7 @@ def main():
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('STREHL_', 'RAYON_'))}
     env['C20_CLI'] = str(FROZEN / 'strehl-cli.exe')
     env['C20_N_EXE'] = str(FROZEN / 'Strehl.exe')
-    names = sys.argv[1:] or [p[0] for p in PARTS]
+    names = sys.argv[1:] or [p[0] for p in PARTS if not p[0].endswith('-2')]
     OUT.mkdir(parents=True, exist_ok=True)
     log('start: parts %s; C20 %s' % (' '.join(names), FROZEN))
     for name, cmd, kind in PARTS:
@@ -145,19 +192,24 @@ def main():
                 argv = argv[:3] + ['--out', str(out)] + argv[3:]
             started = time.strftime('%Y-%m-%d %H:%M:%S')
             log('%s: attempt %d start; %s' % (name, attempt, before['probe']))
+            sampler = Sampler()
             with open(C / ('step2-%s.log' % name), 'a', encoding='utf-8') as f:
                 rc = subprocess.run(argv, env=env, stdout=f, stderr=subprocess.STDOUT).returncode
+            memory = sampler.result()
             after_line, idle, wow, avail = probe()
             after = dict(probe=after_line, available_gb=avail, at=time.strftime('%Y-%m-%d %H:%M:%S'))
             out.mkdir(parents=True, exist_ok=True)
-            meta = dict(part=name, attempt=attempt, exit=rc, before=before, after=after, started=started)
+            meta = dict(part=name, attempt=attempt, exit=rc, before=before, after=after, started=started, memory=memory)
             if complete(kind, out, started) and idle >= 60 and wow == 0:
                 (out / 'DONE.json').write_text(json.dumps(meta, indent=1))
-                log('%s: done (exit %d); %s' % (name, rc, after_line))
+                log('%s: done (exit %d); %s; %s' % (name, rc, after_line, memory))
+                if name == 'cpu-identity' and not identity_holds(started):
+                    log('IDENTITY FAILED: stopped for the root (no timing part started)')
+                    return 5
                 break
             meta['why'] = 'not complete by its own record, or the owner at the PC after it (rules 54, 55)'
             (out / 'INCOMPLETE.json').write_text(json.dumps(meta, indent=1))
-            log('%s: attempt %d INCOMPLETE (exit %d); %s' % (name, attempt, rc, after_line))
+            log('%s: attempt %d INCOMPLETE (exit %d); %s; %s' % (name, attempt, rc, after_line, memory))
         else:
             log('%s: three attempts incomplete; going on to the next part' % name)
     log('end')

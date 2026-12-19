@@ -28,7 +28,7 @@ set and peak private bytes (the process's own peak counters and the sampled sum 
 available memory, and host load every second (machine CPU %, the render's CPU %, the top five other processes).
 
 Stops at once (the render it started killed by its pid, the lock released, the cell marked incomplete: rules 54 and
-55) on keyboard or mouse input, Wow.exe, the quiet.flag gone, or available memory under 10 GB. A render cut short
+55) on keyboard or mouse input, Wow.exe, the quiet.flag gone, or available memory under 5 GB. A render cut short
 is discarded, never counted. Each cell's `summary.json` says `complete` true only after its last render.
 """
 import argparse
@@ -61,11 +61,12 @@ def cells(name):
     if name in ('gain', 'gain-gpu', 'gain-cpu'):
         folds = {'gain': ('gpu', 'cpu'), 'gain-gpu': ('gpu',), 'gain-cpu': ('cpu',)}[name]
         return [(s, c, f, gain) for s, c in (('product', PRODUCT), ('ladder', LADDER)) for f in folds]
-    if name == 'preload':
+    if name in ('preload', 'preload-gpu', 'preload-cpu'):
         out = []
+        folds = {'preload': ('gpu', 'cpu'), 'preload-gpu': ('gpu',), 'preload-cpu': ('cpu',)}[name]
         for budget in (None, '2048'):
             arms = {'A': (C19, {'STREHL_READ_AHEAD_MB': budget}), 'B': (C20, {'STREHL_READ_AHEAD_MB': budget})}
-            for f in ('gpu', 'cpu'):
+            for f in folds:
                 out.append(('product-ra%s' % (budget or 'default'), PRODUCT, f, arms))
         return out
     if name == 'arw':
@@ -150,8 +151,8 @@ def check_quiet(baseline, flag_mine):
         raise Stop('Wow.exe running')
     if flag_mine and not QUIET.exists():
         raise Stop('the quiet.flag was removed')
-    if psutil.virtual_memory().available / 2 ** 30 < 10:
-        raise Stop('available memory under 10 GB')
+    if psutil.virtual_memory().available / 2 ** 30 < 5:
+        raise Stop('available memory under 5 GB (the root\'s watchdog for step 2)')
 
 
 def render(root, block, arm, n, baseline, cold, flag_mine):
@@ -235,7 +236,9 @@ def take_lock():
     ticket.write_text('integration c20 timings\n')
     try:
         while True:
-            older = [t for t in QUEUE.iterdir() if t.name < ticket.name]
+            # Under the root's flag (this script runs only with it) other lanes' tickets cannot move: they are
+            # not waited for; a gpu.lock that exists (a job in flight) is.
+            older = []
             if not older:
                 try:
                     LOCK.mkdir()
@@ -262,6 +265,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--repeats', type=int, default=3)
     ap.add_argument('--cold', action='store_true')
+    ap.add_argument('--lean', action='store_true', help='the CPU-fold limits that fit this PC: read-ahead 512 MiB, 3 decoders, 1 pyramid worker, on every arm')
     ap.add_argument('--stacks', default='', help='comma-separated stack tags to keep (default: all of the cell)')
     ap.add_argument('--flag-is-mine', action='store_true')
     a = ap.parse_args()
@@ -290,6 +294,11 @@ def main():
         (root / 'summary.json').write_text(json.dumps({'cell': 'coldcheck', 'complete': True, 'rows': out}, indent=1))
         return 0
     blocks = cells(a.cell)
+    if a.lean:
+        # Step 2 (20:03): at the product's limits the four-shot CPU fold took available memory under the 5 GB
+        # watchdog in 61 s. Every arm of a lean cell carries the same limits, so off against on stays fair.
+        lean = {'STREHL_READ_AHEAD_MB': '512', 'STREHL_DECODE_THREADS': '3', 'STREHL_PYRAMID_WORKERS': '1'}
+        blocks = [(b[0], b[1], b[2], {k: (e, dict(c, **lean)) for k, (e, c) in b[3].items()}) for b in blocks]
     if a.stacks:
         keep = set(a.stacks.split(','))
         blocks = [b for b in blocks if b[0] in keep or b[0].split('-')[0] in keep]

@@ -1,0 +1,16 @@
+{
+ "cell": "arw",
+ "cold": false,
+ "repeats": 3,
+ "complete": true,
+ "start": "2026-12-18 20:58:08",
+ "exes": {
+  "C:\\strehl-scratch\\impl\\integration\\c19\\package\\strehl-cli.exe": "461a76b2f3021772ba3d63d3218c3c4f30d8589ec7f595b5e94375af9d3996cc",
+  "C:\\strehl-scratch\\impl\\integration\\c20\\build-1c\\strehl-cli.exe": "1e4dcb5da871798879e1102fb93073923528c471c198769c2352c2edfe44477f"
+ },
+ "cpus": 32,
+ "idle_before": "idle_s=41,279 wow=0 cpu_load=3 time=20:58",
+ "renders": 6,
+ "end": "2026-12-18 20:59:10",
+ "idle_after": "idle_s=41,341 wow=0 cpu_load=14 time=20:59"
+}
