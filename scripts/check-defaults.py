@@ -223,11 +223,12 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_GROUP_CHECK_GAIN": Declared(
         kind="quality",
-        default="off (the four-shot group check fits members without a gain term, as before)",
+        default="on (each member of a four-shot group fitted with a gain term; `off` or `0` is the fit of before)",
         verified="code",
         backend="pyramid",
         evidence=(
-            "pixel-shift-cmd.rs group_check_gain_from(): unset, empty, `off` or `0` -> off; `on` or `1` -> on; "
+            "pixel-shift-cmd.rs group_check_gain_from(): unset or empty -> GROUP_CHECK_GAIN_DEFAULT (on, candidate 20); "
+            "`off` or `0` -> off; `on` or `1` -> on; "
             "any other value is an error where the group journal is opened (a render's and `follow`'s start) "
             "and in `strehl pixel-shift`, else off. On: each member is fitted with a gain from the fit's own "
             "sums (pixel_shift::gain_normal) in the group check on the CPU and the device and in the windows' "
@@ -237,7 +238,8 @@ REGISTRY: dict[str, Declared] = {
         ),
         note=(
             "Lane qf-gate (quality fixes of 2026-12-18, Q13): a change of light of a few per cent between a "
-            "group's members no longer reads as offsets unmeasurable. Default decided after rule 51 timings."
+            "group's members no longer reads as offsets unmeasurable. On by default since candidate 20, after its "
+            "review and rule 51 timings (integration.md section 11): no measurable cost on either fold."
         ),
     ),
     "STREHL_CARRY_RGB": Declared(

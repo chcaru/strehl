@@ -1758,17 +1758,25 @@ pub const GAIN_TERM_VERSION_BIT: u32 = 1 << 16;
 /// `g` from the fit's own sums: `pixel_shift::gain_normal`), in the group
 /// check on the CPU and the device and in the windows' per-window start,
 /// so a change of light of a few per cent between a group's members no
-/// longer reads as "offsets unmeasurable". `off` (the default, unset or
-/// empty) is the fit without it, bit for bit as before. Measurements with
-/// it on are journaled at a version of their own
-/// ([`GAIN_TERM_VERSION_BIT`]). Off by default until it is timed and
-/// reviewed.
+/// longer reads as "offsets unmeasurable", and a member whose light lies
+/// outside [`GAIN_BOUND`] is refused as a change of light, with a retake.
+/// On by default ([`GROUP_CHECK_GAIN_DEFAULT`]; candidate 20, after its
+/// review and rule 51 timings): unset or empty is on. `off` (or `0`) is the
+/// fit without it, bit for bit as before the lane. Measurements with it on
+/// are journaled at a version of their own ([`GAIN_TERM_VERSION_BIT`]).
 pub const GROUP_CHECK_GAIN_ENV: &str = "STREHL_GROUP_CHECK_GAIN";
+
+/// The gain term's default when [`GROUP_CHECK_GAIN_ENV`] is unset or empty:
+/// on. Every process reads the switch through [`group_check_gain_setting`]
+/// (the render, `follow`'s retake decision, `strehl pixel-shift` and the
+/// device mirror's flag), so none can disagree.
+pub const GROUP_CHECK_GAIN_DEFAULT: bool = true;
 
 /// Whether `v` (the switch's value) asks for the gain term.
 fn group_check_gain_from(v: Option<&str>) -> Result<bool> {
     match v.map(str::trim) {
-        None | Some("") | Some("off") | Some("0") => Ok(false),
+        None | Some("") => Ok(GROUP_CHECK_GAIN_DEFAULT),
+        Some("off") | Some("0") => Ok(false),
         Some("on") | Some("1") => Ok(true),
         Some(other) => anyhow::bail!("{GROUP_CHECK_GAIN_ENV}={other:?} is not on or off"),
     }
@@ -1776,7 +1784,7 @@ fn group_check_gain_from(v: Option<&str>) -> Result<bool> {
 
 /// [`GROUP_CHECK_GAIN_ENV`] read once per process: a malformed value is an
 /// error where the group journal is opened (a render's and `follow`'s
-/// start) and in `strehl pixel-shift`; elsewhere it reads as off.
+/// start) and in `strehl pixel-shift`; elsewhere it reads as the default.
 pub fn group_check_gain_setting() -> Result<bool> {
     static SETTING: std::sync::OnceLock<Result<bool, String>> = std::sync::OnceLock::new();
     SETTING
@@ -1791,7 +1799,7 @@ pub fn group_check_gain_setting() -> Result<bool> {
 /// Whether this process fits members with the gain term
 /// ([`GROUP_CHECK_GAIN_ENV`]).
 pub fn group_check_gain() -> bool {
-    group_check_gain_setting().unwrap_or(false)
+    group_check_gain_setting().unwrap_or(GROUP_CHECK_GAIN_DEFAULT)
 }
 
 /// The version of this process's group measurements: [`GROUP_CHECK_VERSION`],
@@ -4097,21 +4105,31 @@ pub(crate) mod tests {
         }
         assert!(field_from_json(&json!({"centre": [1]})).is_none());
     }
-    /// Pins `measure`'s output on a synthetic group. If this fails, what
-    /// `measure` computes changed: bump `GROUP_CHECK_VERSION` (journaled
+    /// Pins the group check's output on a synthetic group, in its default
+    /// form (the gain term on, journaled at `GROUP_CHECK_VERSION` with
+    /// `GAIN_TERM_VERSION_BIT`) and in its off value (`GROUP_CHECK_VERSION`
+    /// alone), whatever this process's environment. If this fails, what the
+    /// check computes changed: bump `GROUP_CHECK_VERSION` (journaled
     /// measurements of the old code must not be reused), then update the
-    /// digest here.
+    /// digests here.
     #[test]
     fn measurement_bits_are_pinned_to_the_check_version() {
         let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0, 1.004, 0.997, 1.0]);
-        let m = measure(
-            [&frames[0], &frames[1], &frames[2], &frames[3]],
-            &synthetic_noise(),
-        );
+        let f = [&frames[0], &frames[1], &frames[2], &frames[3]];
+        let noise = synthetic_noise();
+        let default = group_check_gain_from(None).expect("the default");
+        assert!(default, "the gain term is on by default");
+        let m = measure_impl_with(f, &noise, false, default).0;
         assert_eq!(
-            (GROUP_CHECK_VERSION, digest_of(&m).as_str()),
+            (version_of(default), digest_of(&m).as_str()),
+            (4 | GAIN_TERM_VERSION_BIT, GAIN_PINNED_DIGEST),
+            "the default check's output changed: bump GROUP_CHECK_VERSION and update this digest"
+        );
+        let off = measure_impl_with(f, &noise, false, false).0;
+        assert_eq!(
+            (version_of(false), digest_of(&off).as_str()),
             (4, PINNED_DIGEST),
-            "measure's output changed: bump GROUP_CHECK_VERSION and update this digest"
+            "the off value's output changed: bump GROUP_CHECK_VERSION and update this digest"
         );
     }
 
@@ -4174,11 +4192,13 @@ pub(crate) mod tests {
     }
 
     /// Lane qf-gate: the gain term's switch reads on and off, unset or empty
-    /// is off, and anything else is an error, not a silent off.
+    /// is the default (on, candidate 20), and anything else is an error, not
+    /// a silent default.
     #[test]
     fn the_gain_term_switch_reads_on_and_off() {
-        assert!(!group_check_gain_from(None).unwrap());
-        assert!(!group_check_gain_from(Some("")).unwrap());
+        assert!(group_check_gain_from(None).unwrap());
+        assert!(group_check_gain_from(Some("")).unwrap());
+        assert!(group_check_gain_from(Some(" on ")).unwrap());
         assert!(!group_check_gain_from(Some("off")).unwrap());
         assert!(!group_check_gain_from(Some(" 0 ")).unwrap());
         assert!(group_check_gain_from(Some("on")).unwrap());
@@ -4281,42 +4301,69 @@ pub(crate) mod tests {
     const GAIN_PINNED_DIGEST: &str =
         "5c176a3c68e27883adb8da234529536e7ea502e3d885e8b36777101850f4986d";
 
-    /// Lane qf-gate, the gate itself: a group whose member 3 got 85 % of the
-    /// light (on a pedestal, as a lit subject) is refused without the gain
-    /// term and passes with it; the same group with member 3 moved by a
-    /// whole photosite off its place is refused in both forms. Without the
-    /// gain term this member's structure falls to zero and its offset is
-    /// misread as (-2, 1), so today's refusal even names the wrong cause (a
-    /// slipped shot; MEASURED 2026-12-18), as the quality hunt saw on night
-    /// 11's group 14.
-    #[test]
-    fn the_gate_passes_a_dimmed_member_with_the_gain_term_only() {
-        let noise = synthetic_noise();
-        let lift = |mut f: [strehl_raw::Frame; 4], gains: [f32; 4]| {
-            for (fr, g) in f.iter_mut().zip(gains) {
-                for v in fr.data.iter_mut() {
-                    *v = (f32::from(*v) + g * 3000.0).round() as u16;
-                }
+    /// Lane qf-gate's fixture as two tests (candidate 20, the gain term on by
+    /// default). Member 3 of a group gets `light` of member 1's (on a
+    /// pedestal, as a lit subject); `place` puts it where it belongs or a
+    /// whole photosite off.
+    fn dimmed_group(light: f32, place: (isize, isize)) -> [strehl_raw::Frame; 4] {
+        let gains = [1.0, 1.0, light, 1.0];
+        let mut f = synthetic_group([(0, 0), (1, 0), place, (0, 1)], gains);
+        for (fr, g) in f.iter_mut().zip(gains) {
+            for v in fr.data.iter_mut() {
+                *v = (f32::from(*v) + g * 3000.0).round() as u16;
             }
-            f
-        };
-        let gains = [1.0, 1.0, 0.85, 1.0];
-        let dimmed = lift(
-            synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], gains),
-            gains,
-        );
-        let f = [&dimmed[0], &dimmed[1], &dimmed[2], &dimmed[3]];
+        }
+        f
+    }
+
+    /// A member at 90 % of member 1's light, inside the bound: with the gain
+    /// term (the default) the group passes with all four members at their
+    /// places; the same member a whole photosite off its place is refused
+    /// with the gain term and without it.
+    #[test]
+    fn a_member_at_ninety_percent_passes_with_four_members() {
+        let noise = synthetic_noise();
         let r = ResidualMode::Compensate;
-        let off = measure_impl_with(f, &noise, false, false).0;
+        let g = dimmed_group(0.90, (1, 1));
+        let f = [&g[0], &g[1], &g[2], &g[3]];
         let on = measure_impl_with(f, &noise, false, true).0;
-        eprintln!("off: {:?}\non: {:?}", off.check, on.check);
+        assert_eq!(demotion_in(&on, r, true), None, "{:?}", on.check);
+        assert_eq!(on.check.offsets, [(0, 0), (1, 0), (1, 1), (0, 1)]);
         assert!(
-            judge(&off, r).is_some(),
-            "the failing input: {:?}",
-            off.check
+            on.check.precision.iter().all(|&p| p > 0.99),
+            "{:?}",
+            on.check
         );
-        assert!(off.check.precision[2] < 0.8, "{:?}", off.check);
-        assert_eq!(judge(&on, r), None, "{:?}", on.check);
+        assert!(
+            (on.check.gains[2] - 0.90).abs() < 2e-3,
+            "{:?}",
+            on.check.gains
+        );
+        let slipped = dimmed_group(0.90, (2, 1));
+        let f = [&slipped[0], &slipped[1], &slipped[2], &slipped[3]];
+        for gain_term in [false, true] {
+            let m = measure_impl_with(f, &noise, false, gain_term).0;
+            assert!(
+                demotion_in(&m, r, gain_term).is_some(),
+                "gain term {gain_term}: {:?}",
+                m.check
+            );
+        }
+    }
+
+    /// A member at 85 % of member 1's light, outside the 1.15 bound: with the
+    /// gain term (the default) the group is placed (its offsets are read
+    /// right) but refused as a change of light, with a retake. Without it
+    /// (the off value) it is refused too, as before the lane: the member's
+    /// structure falls under 0.8 and its offset is misread, as the quality
+    /// hunt saw on night 11's group 14.
+    #[test]
+    fn a_member_at_eighty_five_percent_is_refused_as_a_change_of_light() {
+        let noise = synthetic_noise();
+        let r = ResidualMode::Compensate;
+        let g = dimmed_group(0.85, (1, 1));
+        let f = [&g[0], &g[1], &g[2], &g[3]];
+        let on = measure_impl_with(f, &noise, false, true).0;
         assert_eq!(on.check.offsets, [(0, 0), (1, 0), (1, 1), (0, 1)]);
         assert!(on.check.precision[2] > 0.99, "{:?}", on.check);
         assert!(
@@ -4324,20 +4371,17 @@ pub(crate) mod tests {
             "{:?}",
             on.check.gains
         );
-        // A member off its place by a whole photosite: refused either way.
-        let slipped = lift(
-            synthetic_group([(0, 0), (1, 0), (2, 1), (0, 1)], gains),
-            gains,
+        let (reason, retake) = demotion_in(&on, r, true).expect("refused for its light");
+        assert!(reason.contains("members differ in light"), "{reason}");
+        assert!(reason.contains("the light changed"), "{reason}");
+        assert!(retake, "a retake helps a change of light");
+        let off = measure_impl_with(f, &noise, false, false).0;
+        assert!(off.check.precision[2] < 0.8, "{:?}", off.check);
+        assert!(
+            demotion_in(&off, r, false).is_some(),
+            "the off value: {:?}",
+            off.check
         );
-        let f = [&slipped[0], &slipped[1], &slipped[2], &slipped[3]];
-        for gain_term in [false, true] {
-            let m = measure_impl_with(f, &noise, false, gain_term).0;
-            assert!(
-                judge(&m, r).is_some(),
-                "gain term {gain_term}: {:?}",
-                m.check
-            );
-        }
     }
 
     /// Lane qf-gate: the device's group check with the gain term has the
