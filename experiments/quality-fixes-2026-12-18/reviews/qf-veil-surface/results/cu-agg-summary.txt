@@ -1,0 +1,1 @@
+{'label': 'cu-agg', 'regions': 59, 'regions_4px_or_more': 55, 'changed_share': 0.004465955854844743, 'changed_l1px': 16808, 'darker_share_of_changed': 0.9946454069490719, 'matte_share': 0.005935565673570724, 'matte_components': 78, 'matte_components_no_action': 42, 'matte_no_action_l1px': 2217, 'white': 0.9701706625640389, 'abs_floor': 28.454174466797756, 'T': 8.5, 'mode': 'agg'}

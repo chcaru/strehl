@@ -1,0 +1,21 @@
+Lane qf-veil-surface: crops of DUMP REBUILDS (grey luminance of the fold rebuilt from the engine's region dump, no
+ensemble blend, no hull) at PLANE scale 1:1 (the master is 2x), and level-1 maps. Display of rebuild crops: the
+rebuild's luma mapped to the master's linear luminance by a straight line fitted on the crop, then (v - 0.00025) /
+(1.1539 - 0.00025) and the sRGB curve, identical in both panels. File names give master px origin and size.
+
+closeup-eye-edge-rebuild-today-vs-composite-x560-y3960-400master.png
+  The close-up's eye over the pronotum (member-1 fold). Today | composite. The band on the eye's side goes; the
+  pronotum is unchanged.
+
+closeup-seta-band-rebuild-today-vs-composite-x420-y4500-224master.png
+  Lower left of the eye, where a defocused seta (sharp in no frame) lies over the eye's near end. The matte covers
+  part of it: the composite removes some of the seta's glow on its upper side, so the glow is narrower above the
+  seta than below. Seen at 3x, faint at native scale. A change at another depth step, flagged for the review.
+
+closeup-eye-region-surface-and-matte-level1.png, weevil-elytra-surface-and-matte-level1.png,
+scarab-elytral-rim-surface-and-matte-level1.png
+  Level-1 maps (master px / 4): today's rebuild | the depth surface (blue = the region's deepest frame, red = its
+  nearest; black = no surface) | the matte in red over today's. Close-up: the matte follows the eye's margin
+  against the pronotum (and the seta band and part of the fringe below). Weevil (held out): a smooth surface over
+  patches, gaps and the right elytron, a handful of small islands (bokeh) and almost no matte. Scarab: no matte to
+  speak of.

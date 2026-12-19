@@ -1,0 +1,36 @@
+rank	area_l1	box	max|rel|	mean_rel	class	by
+0	3736	2588,4300,3176,5012	17.808	-0.254	bright edge: black serrated band (visible)	looked
+1	2104	3448,5024,3996,5168	30.546	-0.247	pit and glint rim: black voids (visible)	looked
+2	155	3936,5148,4044,5188	0.443	-0.210	glint area: faint	looked
+3	61	2576,4188,2612,4244	0.658	-0.296	rim line over dark: faint	looked
+4	59	3108,5024,3140,5072	0.488	-0.300	glint: void (visible)	looked
+5	57	1156,2104,1196,2136	0.635	-0.527	ground specks: faint	looked
+6	50	5496,4400,5520,4444	0.300	-0.134	glint: void (visible)	looked
+7	32	2524,4208,2556,4256	0.527	-0.423	rim line over dark: faint	looked
+8	30	4024,5056,4052,5084	0.214	-0.116	pit rim: faint	looked
+9	27	7612,3932,7656,3956	0.651	-0.384	hair over dark texture: faint	looked
+10	18	4008,5092,4032,5112	0.254	-0.113	pit rim: faint	looked
+11	11	3172,4920,3192,4936	0.208	-0.148	edge: faint	looked
+12	10	7600,3964,7612,3984	0.452	-0.379	hair over dark texture: faint	looked
+13	10	3092,5020,3104,5036	0.378	-0.258	glint: void (visible)	looked
+14	9	3372,5064,3396,5076	0.111	-0.096	edge: faint	looked
+15	6	1136,2116,1148,2128	0.594	-0.486	ground specks: faint	looked
+16	5	3356,5068,3368,5076	0.120	-0.108	edge: faint	looked
+17	4	2548,4200,2556,4212	0.044	-0.039	rim line over dark: faint	looked
+18	4	3960,5136,3976,5148	0.033	-0.032	small (<=4 level-1 px)	size
+19	3	3076,5012,3084,5020	0.134	-0.095	small (<=4 level-1 px)	size
+20	2	3072,1800,3080,1804	0.048	+0.042	small (<=4 level-1 px)	size
+21	2	4396,1888,4404,1892	0.036	+0.035	small (<=4 level-1 px)	size
+22	2	6712,3084,6720,3088	0.089	+0.085	small (<=4 level-1 px)	size
+23	2	2748,4580,2756,4584	0.037	-0.034	small (<=4 level-1 px)	size
+24	2	3140,4880,3148,4884	0.161	+0.128	small (<=4 level-1 px)	size
+25	2	3984,5140,3992,5144	0.034	-0.033	small (<=4 level-1 px)	size
+26	1	6152,928,6156,932	0.036	+0.036	small (<=4 level-1 px)	size
+27	1	2564,4220,2568,4224	0.031	-0.031	small (<=4 level-1 px)	size
+28	1	5576,4248,5580,4252	0.037	+0.037	small (<=4 level-1 px)	size
+29	1	2720,4520,2724,4524	0.030	-0.030	small (<=4 level-1 px)	size
+30	1	2740,4524,2744,4528	0.031	-0.031	small (<=4 level-1 px)	size
+31	1	2744,4560,2748,4564	0.031	-0.031	small (<=4 level-1 px)	size
+32	1	3588,5064,3592,5068	0.031	-0.031	small (<=4 level-1 px)	size
+33	1	3620,5064,3624,5068	0.034	+0.034	small (<=4 level-1 px)	size
+34	1	3424,5072,3428,5076	0.046	+0.046	small (<=4 level-1 px)	size

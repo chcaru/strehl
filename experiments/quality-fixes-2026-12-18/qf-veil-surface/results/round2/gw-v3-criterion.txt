@@ -1,0 +1,1 @@
+variant 3 T 24.0 components 786 large 0 reach 64 (component, area, depth, seeds, grown): [] alpha>0 share 0.0

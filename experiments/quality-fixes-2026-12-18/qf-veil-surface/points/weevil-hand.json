@@ -1,0 +1,6 @@
+{"read": "2026-12-19 00:35-00:50, by eye from montages of every 4th frame (20 plane px tiles), before surface.py ran on this subject. [lo, hi]: frames that look sharp at the point. Bokeh rings of glints are visible at frames 100-190 in front of the elytra (e.g. gw-D1, gw-M1, gw-P1, gw-P6): they are not read as sharp planes.",
+ "gw-D1": [60, 76], "gw-D2": [70, 92], "gw-D3": [72, 92],
+ "gw-M1": [60, 76], "gw-M2": [60, 84], "gw-M3": [80, 100],
+ "gw-P1": [64, 88], "gw-P2": [64, 92], "gw-P3": [68, 92], "gw-P4": [88, 120], "gw-P5": [96, 124],
+ "gw-P6": [96, 128], "gw-P7": [88, 108], "gw-P8": [96, 124],
+ "gw-T1": [160, 196], "gw-T2": [180, 204], "gw-T3": [160, 188], "gw-T4": [148, 184]}

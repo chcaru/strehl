@@ -1,0 +1,279 @@
+{
+ "surface_points": 15,
+ "surface_pass": 15,
+ "surface_share": 1.0,
+ "ground_points": 4,
+ "ground_pass": 4,
+ "points": [
+  {
+   "id": "sc-A1",
+   "cat": "glint",
+   "D": 133.2,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "hand": [
+    126,
+    142
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-A2",
+   "cat": "glint",
+   "D": 124.9,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "hand": [
+    116,
+    130
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-A3",
+   "cat": "plain",
+   "D": 127.6,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "hand": [
+    116,
+    134
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-A4",
+   "cat": "near margin",
+   "D": 110.2,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "hand": [
+    104,
+    124
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-A5",
+   "cat": "near margin",
+   "D": 111.6,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "hand": [
+    100,
+    120
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-A6",
+   "cat": "near margin",
+   "D": 117.4,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "hand": [
+    110,
+    128
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-A7",
+   "cat": "hair",
+   "D": 92.6,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "hand": [
+    76,
+    100
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-A8",
+   "cat": "plain",
+   "D": 113.8,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "hand": [
+    106,
+    124
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-A9",
+   "cat": "plain",
+   "D": 126.7,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "hand": [
+    118,
+    136
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-B1",
+   "cat": "hair",
+   "D": 65.1,
+   "alpha": 0.0,
+   "near": false,
+   "T": 15.0,
+   "hand": [
+    54,
+    72
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-B2",
+   "cat": "hair",
+   "D": 69.2,
+   "alpha": 0.0,
+   "near": false,
+   "T": 15.0,
+   "hand": [
+    60,
+    76
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-B3",
+   "cat": "hair",
+   "D": 69.1,
+   "alpha": 0.0,
+   "near": false,
+   "T": 15.0,
+   "hand": [
+    62,
+    76
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-B4",
+   "cat": "plain",
+   "D": 71.4,
+   "alpha": 0.0,
+   "near": false,
+   "T": 15.0,
+   "hand": [
+    66,
+    80
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-B5",
+   "cat": "glint",
+   "D": 84.4,
+   "alpha": 0.0,
+   "near": false,
+   "T": 15.0,
+   "hand": [
+    72,
+    88
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-B6",
+   "cat": "hair",
+   "D": null,
+   "alpha": 0.0,
+   "near": false,
+   "T": 15.0,
+   "pass": "unreadable"
+  },
+  {
+   "id": "sc-B7",
+   "cat": "plain",
+   "D": 89.2,
+   "alpha": 0.21,
+   "near": false,
+   "T": 15.0,
+   "hand": [
+    80,
+    98
+   ],
+   "pass": true,
+   "in_front_frames": 0.0,
+   "in_front_T": 0.0
+  },
+  {
+   "id": "sc-G1",
+   "cat": "ground",
+   "D": null,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "pass": true
+  },
+  {
+   "id": "sc-G2",
+   "cat": "ground",
+   "D": null,
+   "alpha": 0.0,
+   "near": false,
+   "T": 17.0,
+   "pass": true
+  },
+  {
+   "id": "sc-G3",
+   "cat": "ground",
+   "D": null,
+   "alpha": 0.0,
+   "near": false,
+   "T": 15.0,
+   "pass": true
+  },
+  {
+   "id": "sc-G4",
+   "cat": "ground",
+   "D": null,
+   "alpha": 0.0,
+   "near": false,
+   "T": 15.0,
+   "pass": true
+  }
+ ]
+}

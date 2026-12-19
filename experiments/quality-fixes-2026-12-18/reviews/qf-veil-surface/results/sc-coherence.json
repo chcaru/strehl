@@ -1,0 +1,32 @@
+{
+ "surface": {
+  "T": 17.0,
+  "surf": 0.3359,
+  "front3T": 0.0087,
+  "front140": 0.0002,
+  "jump3T": 0.0235,
+  "near_pre": 0.06562,
+  "near_dark": 0.01106,
+  "near": 0.00645
+ },
+ "surface_before_median": {
+  "T": 17.0,
+  "surf": 0.3359,
+  "front3T": 0.0086,
+  "front140": 0.0001,
+  "jump3T": 0.0269,
+  "near_pre": 0.06562,
+  "near_dark": 0.01106,
+  "near": 0.00645
+ },
+ "argmax_control": {
+  "T": 17.0,
+  "surf": 0.3359,
+  "front3T": 0.0024,
+  "front140": 0.0001,
+  "jump3T": 0.0391,
+  "near_pre": 0.11004,
+  "near_dark": 0.01942,
+  "near": 0.01023
+ }
+}

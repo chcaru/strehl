@@ -1,0 +1,41 @@
+Review qf-review-veil-surface (quality fixes of 2026-12-18). Coordinates are master pixels (x, y) of the top-left
+corner; native scale (one master pixel to one screen pixel). Each pair: left today, right the step-0 composite. The
+composite cannot be rendered in the engine; it is carried onto the dump render's own linear master (member-1 or
+single shot, restoration off) as the luminance ratio (today + change) / today from the level-1 rebuild, enlarged 4x
+bilinear: the lane's own pair method. One display for both panels: (v - 0.00025) / (white - 0.00025), clipped, sRGB
+curve; white named below. Look at them at 100 %.
+
+cu-glint-voids-today-vs-composite-x4100-y5540-320px.png  (THE WORST FOUND)
+  Close-up weevil, night 11 product stack, member-1 (master 090726b8), white 0.97. The cyan scales at the lower
+  right of the frame, far from the eye. The composite punches black dots into the dark gaps beside bright scales
+  (for example right panel near (545, 60), (435, 210), (385, 255)). Outside the lane's rectangles.
+
+cu-defocused-blobs-today-vs-composite-x120-y5400-320px.png
+  Close-up, white 0.97. The lower left of the frame is out of focus in every frame. The composite paints a dark
+  streak and blob into the smooth blur (centre right of the right panel).
+
+cu-eye-matte-end-today-vs-composite-x420-y4060-400px.png
+  Close-up, white 0.97. The eye's edge over the pronotum (the lane's target), member-1. The grey band beside the
+  edge goes, as the lane says. The matte ends 96 px into the eye (about x 640 here), where today's veil is still
+  +12 to +17 % of the eye's level; I do not see the step on this speckled surface at native scale.
+
+sc-pit-rim-voids-today-vs-composite-x3520-y4900-320px.png
+  Green scarab, member-1 (master 14b1de53), white 0.6. A pit with a glinting rim on the margin: black holes in the
+  pit and below it in the right panel.
+
+bf-wing-glints-today-vs-composite-x6440-y2000-320px.png
+  Sunset moth (stack-1796648455445-2293), member-1 (master 08606d30), white 1.2. Green wing scales: the composite
+  removes some glow round the bright scales but leaves black shadows beside the bright clusters (right panel, about
+  (460-520, 60-110) and (500-560, 240-260)). Not a near-dark-over-far-bright place: the matte fired on the wing.
+
+cu-agg-overview-reduced32.png
+  Orientation only (reduced 32x, not for judging): the close-up's whole frame, grey today; red where the composite
+  darkens, green where it lightens, blue where the matte is set and nothing changes.
+
+cu-audit-sheet-ranks00-17-native-pairs.png
+  The close-up audit's first 18 regions, each a 160 px native pair (today | composite), white 0.97, labelled by rank
+  and origin; the sheet itself is only pasted, not resampled.
+
+bf-leg-over-fur-today-vs-composite-x7000-y4600-400px.png
+  Sunset moth, white 1.2. A dark leg across the orange thorax fur, the moth's near-over-far step: no veil visible
+  today, and the composite changes nothing here (the ratio is exactly 1).

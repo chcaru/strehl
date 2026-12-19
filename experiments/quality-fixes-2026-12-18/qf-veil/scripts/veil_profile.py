@@ -65,6 +65,36 @@ def profile_array(a, ax0, x0, x1, y0, y1, label, scale=0.5):
     return summarise(prof, edges, label, scale)
 
 
+COMMON_DS = (-80, -64, -48, -32, -24, -16)
+
+
+def common_edge(test, ref, ax0, x0, x1, y0, y1, scale=0.5, ds=COMMON_DS):
+    """The common-edge measure (added by lane qf-veil-surface, 2026-12-19; the review qf-review-veil found that the
+    own-edge profile above compares different places near the edge and takes its baseline inside the veil).
+
+    test, ref: 2-D arrays on ONE grid (column 0 is global column ax0; rows y0..y1 are the arrays' own rows). ref is
+    the near surface's own image where it is sharp (for the close-up's eye: the fold rebuilt from the eye's own
+    frames only). The edge is found per row on REF only (veil_profile's rule: the largest rise, dark side left), and
+    both arrays are read at the same columns. Reading: lift(d) = (test(d) - ref(d)) / base, base = ref's level
+    100-150 master px into the dark side, median over rows, d in master px (scale = plane px per master px).
+    A veil reads positive; the near surface's own frames read 0 by construction; a test whose edge moved reads the
+    difference that the move makes at those places (no longer hidden by re-finding the edge). Returns a dict."""
+    pad = int(round(160 * scale))
+    rows = [ref[y, x0 - ax0 - pad:x1 - ax0 + int(round(30 * scale))].astype(np.float64) for y in range(y0, y1)]
+    _, edges = profile_rows(rows, x0, x1, scale)
+    assert len(edges) == y1 - y0, 'a reference row with no positive baseline: choose other rows'
+    b0, b1 = int(round(150 * scale)), int(round(100 * scale))
+    vals = []
+    for y, e in zip(range(y0, y1), edges.astype(int)):
+        c = e - ax0
+        base = ref[y, c - b0:c - b1].astype(np.float64).mean()
+        vals.append([(float(test[y, c + int(round(d * scale))]) - float(ref[y, c + int(round(d * scale))])) / base
+                     for d in ds])
+    med = np.median(np.array(vals), 0)
+    return dict(rows=len(vals), edge_x_median=float(np.median(edges)),
+                lift={int(d): round(float(v), 3) for d, v in zip(ds, med)})
+
+
 if __name__ == '__main__':
     mp, x0, x1, y0, y1, outp = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), \
         sys.argv[6]

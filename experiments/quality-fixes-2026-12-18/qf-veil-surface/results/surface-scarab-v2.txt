@@ -1,0 +1,2 @@
+T (frames) 17.0 S 51.0 surface share 0.891 near-layer share 0.014 variant 2 darker share of the step pixels 0.128
+T (frames) 15.0 S 45.0 surface share 0.413 near-layer share 0.0065 variant 2 darker share of the step pixels 0.106
