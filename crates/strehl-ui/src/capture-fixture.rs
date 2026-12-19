@@ -132,6 +132,7 @@ pub(crate) fn pass_facts(surveyed: bool) -> super::measure::Facts {
         f_number: Some(560),
         aperture_check: None,
         aperture_note: None,
+        compare_plan: None,
         survey,
         preview_size: Some([w, h]),
         revision: 1 + u64::from(surveyed),

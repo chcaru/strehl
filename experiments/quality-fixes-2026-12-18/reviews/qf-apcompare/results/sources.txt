@@ -1,0 +1,15 @@
+r1-f560|C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f560-stack-1797628723523-115392|-|0,0|0,0|0
+r1-f630|C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f630-stack-1797628798835-115392|-|0,0|0,0|0
+r1-f710|C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f710-stack-1797628879577-115392|-|0,0|0,0|0
+r1-f800|C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f800-stack-1797628965076-115392|-|0,0|0,0|0
+r1-f1100|C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f1100-stack-1797629057701-115392|-|0,0|0,0|0
+r2-f1100|C:/strehl-scratch/impl/rig/caps/day12/aperture/r2-f1100-stack-1797629182266-115392|-|0,0|0,0|0
+r2-f800|C:/strehl-scratch/impl/rig/caps/day12/aperture/r2-f800-stack-1797629307581-115392|-|0,0|0,0|0
+r2-f710|C:/strehl-scratch/impl/rig/caps/day12/aperture/r2-f710-stack-1797629400141-115392|-|0,0|0,0|0
+r2-f630|C:/strehl-scratch/impl/rig/caps/day12/aperture/r2-f630-stack-1797629485283-115392|-|0,0|0,0|0
+r2-f560|C:/strehl-scratch/impl/rig/caps/day12/aperture/r2-f560-stack-1797629565174-115392|-|0,0|0,0|0
+p1all|C:/strehl-scratch/impl/rig/caps/day12/pass1/stack-1797626167959-115392|-|0,0|0,0|0
+r1-f800-blur0.4|C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f800-stack-1797628965076-115392|-|0,0|0,0|0.4
+r1-f800-blur0.7|C:/strehl-scratch/impl/rig/caps/day12/aperture/r1-f800-stack-1797628965076-115392|-|0,0|0,0|0.7
+bf560|D:/StrehlCaptures/stack-1796590004308-2293|-|0,0|6,10|0
+bf800|D:/StrehlCaptures/stack-1796648455445-2293|-|6,10|6,10|0

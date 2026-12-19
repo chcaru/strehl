@@ -92,12 +92,17 @@ pub(crate) enum Stage {
 }
 
 /// An aperture arm's single RAWs (the owner's decision 2 of 2026-12-07).
-pub(crate) const ARM_POSITIONS: usize = 9;
-/// Its spacing in the cluster's: 0.6 sharp depths, so nine span the
-/// cluster's 4.8. On the butterfly nine 0.6 depths apart judged 16 to 88
-/// tiles where nine 0.4 apart judged 10 to 45 (MEASURED,
-/// `aperture/short-arms.py`).
-pub(crate) const ARM_SPACING_CLUSTERS: f64 = 3.0;
+/// Lane qf-apcompare: 17, a quarter of the measured sharp depth apart, so
+/// they span four sharp depths. Nine 0.6 depths apart (72 units at the
+/// close-up) left a fine ring's through-focus peak (about 90 units wide)
+/// between frames: its free-width fit read f/5.6 at 0.81 to 3.06 of f/8 by
+/// where the frames fell, and three calibrations flipped (rig day 12).
+pub(crate) const ARM_POSITIONS: usize = 17;
+/// Their spacing in sharp depths as the survey measured them (the reference
+/// cluster's own spacing is a fifth to a quarter): a third of the narrowest
+/// fine ring's through-focus width (f/5.6 at the close-up, 0.75 of the sharp
+/// depth; experiments/quality-fixes-2026-12-18/qf-apcompare.md).
+pub(crate) const ARM_SPACING_DEPTHS: f64 = 0.25;
 /// An arm's shutter at most, seconds (f/11 after a 1.3 s survey is 2.5 s).
 pub(crate) const ARM_LONG_MAX_S: f64 = 4.0;
 /// The camera takes a new aperture within this, or the pass goes on
@@ -166,18 +171,34 @@ pub(crate) fn cluster_window(busiest: f64, w0: f64) -> (f64, f64) {
     (busiest - half - 1.0, busiest + half + 1.0)
 }
 
+/// An arm's spacing at sharp depth `width` (never under 4 units, as the
+/// cluster's).
+pub(crate) fn arm_spacing(width: f64) -> f64 {
+    (ARM_SPACING_DEPTHS * width).max(4.0)
+}
+
+/// The sharp depth the arms are spaced for: the survey's measured one,
+/// else the one its cluster was planned for.
+pub(crate) fn arm_width(survey: Option<&Value>, planned: f64) -> f64 {
+    survey
+        .and_then(|v| v["step"]["width"].as_f64())
+        .filter(|w| w.is_finite() && *w > 0.0)
+        .unwrap_or(planned)
+}
+
 /// The arms against the survey at `reference`: for each aperture the
-/// camera offers, nine positions around the busiest moved by the lens's
-/// focus offset (`offset(f)`, lens units from the reference to `f`), at the
-/// survey's long shutter scaled by the light (at most `max` seconds:
-/// [`ARM_LONG_MAX_S`], or C1's shutter cap when longer). `at` is the
-/// busiest position and the sharp depth the survey's cluster was spaced
-/// for.
+/// camera offers, [`ARM_POSITIONS`] positions [`arm_spacing`] apart around
+/// the busiest moved by the lens's focus offset (`offset(f)`, lens units
+/// from the reference to `f`: each arm centred where its own aperture
+/// focuses), at the survey's long shutter scaled by the light (at most `max`
+/// seconds: [`ARM_LONG_MAX_S`], or C1's shutter cap when longer). `at` is
+/// the busiest position and the sharp depth the survey measured
+/// ([`arm_width`]).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn arms(
     reference: u64,
     compare: &[u64],
-    (busiest, w0): (f64, f64),
+    (busiest, width): (f64, f64),
     long: u64,
     options: &[u64],
     reach: (u16, u16),
@@ -185,7 +206,7 @@ pub(crate) fn arms(
     max: f64,
 ) -> Vec<Arm> {
     let (near, far) = (f64::from(reach.0), f64::from(reach.1.max(reach.0)));
-    let spacing = ARM_SPACING_CLUSTERS * cluster_spacing(w0);
+    let spacing = arm_spacing(width);
     let Some(t) = seconds(long) else {
         return Vec::new();
     };
@@ -209,6 +230,27 @@ pub(crate) fn arms(
             })
         })
         .collect()
+}
+
+/// The arms' price by the host's own timing: RAWs and seconds of capture
+/// (each arm its own run; the aperture changes and the reading on this PC
+/// are not in it). `None` seconds when a shutter is not known.
+pub(crate) fn arms_price(arms: &[Arm], settle_ms: u32) -> Value {
+    let each: Vec<Value> = arms
+        .iter()
+        .map(|a| {
+            json!({"f_number": a.f_number, "raws": a.positions.len(),
+                "spacing": a.positions.windows(2).map(|w| f64::from(w[1]) - f64::from(w[0]))
+                    .find(|d| *d > 0.0),
+                "seconds": single_run_seconds(&a.shutters, settle_ms)})
+        })
+        .collect();
+    let raws: usize = arms.iter().map(|a| a.positions.len()).sum();
+    let seconds: Option<f64> = arms
+        .iter()
+        .map(|a| single_run_seconds(&a.shutters, settle_ms))
+        .sum();
+    json!({"raws": raws, "seconds": seconds, "arms": each})
 }
 
 /// `strehl aperture-check`'s arguments: the survey's cluster at the
@@ -297,9 +339,48 @@ pub(crate) fn at_aperture(
             v["step"]["suggested_step"] = json!(step_for(w));
         }
     }
+    // Lane qf-apcompare: the summary says what the readout and the plan now
+    // use (the chosen aperture's), then what was measured, named as such.
+    if from != to
+        && let Some(measured) = survey["summary"].as_str()
+    {
+        v["summary"] = json!(format!(
+            "{} As measured at {}: {measured}",
+            restated_sentence(&v, to),
+            super::aperture::f_label(from)
+        ));
+    }
     v["aperture"] = json!({"from": from, "to": to, "focus_units": units,
         "width_ratio": width_ratio, "measured": survey.clone()});
     v
+}
+
+/// The restated survey in a sentence: "At f/5.6, the aperture chosen: in
+/// focus from 56192 to 62379; detail stays sharp over about 109 focus
+/// units; a step of 15 suits it."
+fn restated_sentence(v: &Value, to: u64) -> String {
+    let mut parts = Vec::new();
+    if let (Some(a), Some(b)) = (
+        v["depth"]["in_focus_first"].as_f64(),
+        v["depth"]["in_focus_last"].as_f64(),
+    ) {
+        parts.push(format!("in focus from {a:.0} to {b:.0}"));
+    }
+    if let Some(w) = v["step"]["width"].as_f64() {
+        parts.push(format!("detail stays sharp over about {w:.0} focus units"));
+    }
+    if let Some(st) = v["step"]["suggested_step"].as_u64() {
+        parts.push(format!("a step of {st} suits it"));
+    }
+    format!(
+        "At {}, the aperture chosen: {}.",
+        super::aperture::f_label(to),
+        if parts.is_empty() {
+            "the survey as measured".to_owned()
+        } else {
+            parts.join("; ")
+        }
+    )
 }
 
 /// The verdict of `strehl aperture-check` as the pass uses it: the choice,
@@ -361,6 +442,8 @@ pub(crate) struct Facts {
     /// (held, another lens, the camera did not take one).
     pub aperture_check: Option<Value>,
     pub aperture_note: Option<String>,
+    /// Lane qf-apcompare: the arms as planned, [`arms_price`].
+    pub compare_plan: Option<Value>,
     /// The sweep's preview size (its tiles cover part of it).
     pub preview_size: Option<[usize; 2]>,
     /// Counts every change of the facts the lenses draw.
@@ -1660,6 +1743,7 @@ impl Pass {
                 "left": self.aperture_left,
                 "note": self.facts.aperture_note,
                 "check": self.facts.aperture_check,
+                "plan": self.facts.compare_plan,
             },
         })
     }
@@ -1788,6 +1872,21 @@ impl Pass {
             let spread = match (step["width_p10"].as_f64(), step["width_p90"].as_f64()) {
                 (Some(a), Some(b)) => format!("{a:.0} to {b:.0} across the subject \u{b7} "),
                 _ => String::new(),
+            };
+            // Lane qf-apcompare: a depth restated for another aperture says
+            // so, and what was measured (the summary says the same).
+            let aperture = &v["aperture"];
+            let spread = match (
+                aperture["from"].as_u64(),
+                aperture["to"].as_u64(),
+                aperture["measured"]["step"]["width"].as_f64(),
+            ) {
+                (Some(from), Some(to), Some(measured)) if from != to => format!(
+                    "at {}, from {measured:.0} measured at {} \u{b7} {spread}",
+                    super::aperture::f_label(to),
+                    super::aperture::f_label(from)
+                ),
+                _ => spread,
             };
             rows.push([
                 "Sharp depth".into(),
@@ -3109,6 +3208,108 @@ mod tests {
         let same = at_aperture(&survey, 800, 800, 0.0, 1.0, &options());
         assert_eq!(same["depth"], survey["depth"]);
         assert_eq!(same["advice"], survey["advice"]);
+    }
+
+    /// Lane qf-apcompare: at the close-up (sharp depth 120, f/5.6 best
+    /// focus 11.5 higher by the table, f/11 2.1 lower), 17 RAWs an arm a
+    /// quarter of the measured sharp depth apart (30 units) about each
+    /// aperture's own focus; their price by the host's timing.
+    #[test]
+    fn the_arms_are_dense_about_their_own_focus_and_priced() {
+        let opts = vec![
+            code(13, 10),
+            code(6, 10),
+            code(25, 10),
+            code(1, 1),
+            code(2, 1),
+        ];
+        let offset = |f: u64| if f == 560 { 11.5 } else { -2.1 };
+        // The measured sharp depth, not the one the survey was planned for.
+        let survey = json!({"step": {"width": 120.0}});
+        let w = arm_width(Some(&survey), 140.0);
+        assert_eq!(w, 120.0);
+        assert_eq!(arm_width(None, 140.0), 140.0);
+        assert_eq!(arm_width(Some(&json!({})), 140.0), 140.0);
+        let a = arms(
+            800,
+            &[560, 1100],
+            (60_142.0, w),
+            code(13, 10),
+            &opts,
+            (1509, 63487),
+            offset,
+            ARM_LONG_MAX_S,
+        );
+        assert_eq!(a.len(), 2);
+        for (arm, centre) in a.iter().zip([60_153.5f64, 60_139.9]) {
+            assert_eq!(arm.positions.len(), 17);
+            assert!(
+                arm.positions.windows(2).all(|p| p[1] - p[0] == 30),
+                "{arm:?}"
+            );
+            assert_eq!(arm.positions[8], centre.round() as u16);
+        }
+        assert!(a[0].shutters.iter().all(|c| *c == code(6, 10)));
+        assert!(a[1].shutters.iter().all(|c| *c == code(25, 10)));
+        let price = arms_price(&a, 500);
+        assert_eq!(price["raws"], json!(34));
+        assert_eq!(price["arms"][0]["spacing"], json!(30.0));
+        let run = |codes: &[u64]| single_run_seconds(codes, 500).unwrap();
+        let seconds = price["seconds"].as_f64().unwrap();
+        assert!((seconds - run(&a[0].shutters) - run(&a[1].shutters)).abs() < 1e-9);
+        // Against nine RAWs an arm (before): 16 more RAWs, under a minute.
+        let added = seconds - run(&a[0].shutters[..9]) - run(&a[1].shutters[..9]);
+        eprintln!("arms {seconds:.1} s by the host's timing, {added:.1} s more than nine each");
+        assert!(added > 30.0 && added < 60.0, "{added}");
+        // An arm at the shutter cap still fits its run's limit (each arm is
+        // its own run, given the survey machinery's time).
+        let capped = single_run_seconds(&[code(4, 1); ARM_POSITIONS], 500).unwrap();
+        let limit = super::super::tools::SURVEY_TIMEOUT.as_secs_f64();
+        assert!(capped <= RUN_BUDGET * limit, "{capped} of {limit}");
+    }
+
+    /// Lane qf-apcompare: a survey restated at the aperture chosen, and the
+    /// readout and the summary say the same numbers (the chosen aperture's,
+    /// which the plan uses), each naming what was measured at f/8.
+    #[test]
+    fn the_readout_and_the_summary_agree_after_a_restatement() {
+        let survey = json!({"summary": "Subject found (42.3 % of the frame), in focus from 56164 to 62351. Detail stays sharp over about 116 focus units; a step of 16 suits it.",
+            "depth": {"in_focus_first": 56164.0, "in_focus_last": 62351.0},
+            "step": {"width": 116.0, "width_p10": 100.0, "width_p90": 140.0,
+                "suggested_step": 16, "positions": 61, "spacing": 30.0}});
+        let v = at_aperture(&survey, 800, 560, 28.0, 0.94, &options());
+        let step = step_for(116.0 * 0.94);
+        let mut pass = Pass::default();
+        pass.facts.survey = Some(v.clone());
+        let rows = pass.rows();
+        let row = |name: &str| rows.iter().find(|r| r[0] == name).unwrap().clone();
+        let depth = row("Sharp depth");
+        assert_eq!(depth[1], "109 units");
+        assert!(
+            depth[2].starts_with("at f/5.6, from 116 measured at f/8 \u{b7} 94 to 132 across"),
+            "{}",
+            depth[2]
+        );
+        assert_eq!(
+            row("In focus")[1],
+            format!(
+                "{} \u{2013} {}",
+                super::super::style::focus_units(56_192),
+                super::super::style::focus_units(62_379)
+            )
+        );
+        let summary = v["summary"].as_str().unwrap();
+        assert!(
+            summary.starts_with(&format!(
+                "At f/5.6, the aperture chosen: in focus from 56192 to 62379; detail stays sharp over about 109 focus units; a step of {step} suits it. As measured at f/8: Subject found"
+            )),
+            "{summary}"
+        );
+        // The plan's step is the summary's.
+        assert_eq!(calibrated(&v, None).step, Some(step));
+        // At the same aperture the summary is the measured one.
+        let same = at_aperture(&survey, 800, 800, 0.0, 1.0, &options());
+        assert_eq!(same["summary"], survey["summary"]);
     }
 
     #[test]

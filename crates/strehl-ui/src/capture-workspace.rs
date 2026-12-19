@@ -2674,10 +2674,14 @@ impl CaptureWorkspace {
         let arms = measure::arms(
             reference,
             &self.pass.compare,
-            // Lane qf-survey: the sharp depth the survey was planned for.
+            // Lane qf-apcompare: spaced for the sharp depth the survey
+            // measured (lane qf-survey's planned one when it measured none).
             (
                 f64::from(busiest),
-                self.pass.survey_w0.unwrap_or(self.pass.w0),
+                measure::arm_width(
+                    self.pass.facts.survey.as_ref(),
+                    self.pass.survey_w0.unwrap_or(self.pass.w0),
+                ),
             ),
             long,
             &options,
@@ -2700,6 +2704,11 @@ impl CaptureWorkspace {
         if arms.is_empty() {
             return fail(&mut self.pass, "no shutter for the other apertures");
         }
+        // Lane qf-apcompare: what the arms cost, said in the snapshot.
+        self.pass.facts.compare_plan = Some(measure::arms_price(
+            &arms,
+            s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+        ));
         Some(measure::Stage::Compare(Box::new(measure::Compare {
             reference,
             arms,
@@ -2909,6 +2918,12 @@ impl CaptureWorkspace {
                                     c.result["width"] = restated["step"]["width"].clone();
                                     c.result["suggested_step"] =
                                         restated["step"]["suggested_step"].clone();
+                                    // Lane qf-apcompare: the summary agrees
+                                    // with the readout (both the chosen
+                                    // aperture's, the measured named).
+                                    if restated["summary"].is_string() {
+                                        c.result["summary"] = restated["summary"].clone();
+                                    }
                                     c.result["survey"] = restated.clone();
                                 }
                                 self.pass.facts.survey = Some(restated);
