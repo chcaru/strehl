@@ -71,3 +71,38 @@ gainterm-ladder-off-vs-on-master-6880-2400-160-T1z2.png and
 gainterm-ladder-off-vs-on-master-5376-1088-160-T1z2.png: the ladder capture's masters with the gain term
 off (left) and on (right), at the two places where they differ most. One group (plane 6) was folded as
 one shot when off and from four shots when on. No difference can be seen.
+
+The ground key Develop would add (green-gold scarab and butterfly). Left: the export as the recipe
+stands (no key). Right: the same picture exported with the key today's Develop adds when the photograph
+is opened (measured by a test copy of the desktop on the same master). Made from copies in scratch,
+never from the library. Green-gold scarab: the re-stacked 12-05 master. Butterfly: your master of 12-07.
+key-ggs-ground-corner-0-0-256-T2z2.png: top left corner, four stops up. Without the key a dark navy
+  ground with coloured specks (about 0.006 nits); with it, pure black.
+  key-ggs-collar-worst-6848-2752-256-T2z2.png (and -T1z2): the place along the outline where the key's
+  cut is strongest by measure, four stops up (and as an SDR screen shows it). No collar can be seen: the
+  glow beside this beetle is too faint for the cut to show.
+key-ggs-overview-orientation-only-T2-div8.jpg: whole picture four stops up, orientation only: the ground
+  goes from navy to black.
+key-bfly-ground-corner-0-6080-256-T2z2.png: bottom left corner, four stops up: dark grey without the
+  key, black with it.
+key-bfly-collar-worst-8896-3648-256-T2z2.png: hairs at the right edge, four stops up. With the key each
+  hair sits in a grey band about 10 to 20 px wide that ends in a hard line against black: the key's
+  collar, plainly visible at four stops up.
+key-bfly-collar-worst-8896-3648-256-T1z2.png: the same place as an SDR screen shows it: no difference
+seen.
+key-bfly-collar-2-3264-5312-256-T2z2.png: fur hairs below the body, four stops up: the same grey bands
+  around every hair end.
+key-bfly-overview-orientation-only-T2-div8.jpg: whole picture four stops up, orientation only.
+
+A dust spot on the dragonfly's coloured cluster. Three panels with one display each: left the published
+file, middle the re-stack as it is, right the re-stack with one Heal spot (the Develop heal tool, a
+clone from 22 px to the right, matched in tone) over the cluster.
+dfly-cluster-published-restack-spot-5713-2702-128-T1z3.png: the cluster enlarged three times. Published:
+  a clipped white glow with a pixel grid. Re-stack: the glow has structure and colour, but a small
+  cluster of red, blue and yellow pixels sits in it. With the spot: the cluster is gone and the glow
+  runs through; a smooth oval with a faint darker edge and one small magenta dot at its top can be seen
+  at this enlargement.
+dfly-cluster-published-restack-spot-5578-2566-400-T1z1.png: the same place in context at its real size.
+  With the spot the glint reads as one white-pink glow; the oval is hard to see.
+dfly-cluster-published-restack-spot-5713-2702-128-T3z3.png: as the first, two stops darker (as an HDR
+  screen shows the bright glow): the oval's edge shows more plainly here.

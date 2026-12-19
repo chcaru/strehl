@@ -1,0 +1,6 @@
+pub-gs corners mean code / share zero: 0/1.00 0/1.00 0/1.00 0/1.00
+c20-gs corners mean code / share zero: 0/1.00 0/1.00 0/1.00 0/1.00
+desk-gs corners mean code / share zero: 0/1.00 0/1.00 0/1.00 0/1.00
+pub-gw corners mean code / share zero: 0/1.00 0/1.00 0/1.00 0/1.00
+c20-gw corners mean code / share zero: 0/1.00 0/1.00 0/1.00 0/1.00
+desk-gw corners mean code / share zero: 0/1.00 0/1.00 0/1.00 0/1.00

@@ -9,7 +9,8 @@ master.tiff, result.depth.tif, highlight report, log). The capture's listing is 
 
 Batch lines (`#` starts a comment):
     stack <tag> <c19|c20> <capture> [KEY=VALUE ...]      KEY=- removes a variable; WARPMAP=<file> copies the
-                                                         file into the work folder and names it STREHL_WARPMAP
+                                                         file into the work folder and names it STREHL_WARPMAP;
+                                                         CACHE=<dir> uses that STREHL_CACHE_DIR and keeps it
     develop <tag> <c19|c20> <master.tiff> <recipe.json> <speed>   HDR export as the lane's (Rec.2020, quality
                                                          100), out to the work folder; the master is read only
 
@@ -188,8 +189,10 @@ def job_stack(tag, build, capture, kv):
         shutil.rmtree(work)
     work.mkdir(parents=True)
     LOCAL.mkdir(parents=True, exist_ok=True)
-    cache = work / 'cache'
-    cache.mkdir()
+    keep = kv.pop('CACHE', None)
+    cache = pathlib.Path(keep) if keep else work / 'cache'
+    refuse_owner_area(cache)
+    cache.mkdir(parents=True, exist_ok=True)
     env = base_env(work, cache)
     wfrom = kv.pop('WARPMAP', None)
     if wfrom:
@@ -211,7 +214,8 @@ def job_stack(tag, build, capture, kv):
     maps = sorted(cache.glob('*.warpmap.txt'))
     for m in maps:
         shutil.copyfile(m, work / m.name)
-    shutil.rmtree(cache, ignore_errors=True)
+    if not keep:
+        shutil.rmtree(cache, ignore_errors=True)
     info = {'tag': tag, 'build': build, 'exe_sha256': sha(EXES[build]), 'capture': capture, 'exit': rc,
             'stopped': stopped, 'master_sha256': digest, 'input_unchanged': same,
             'lowest_available_gb': None if lowest is None else round(lowest, 1), 'set': kv, 'warpmap_from': wfrom,

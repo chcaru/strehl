@@ -1,0 +1,4 @@
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.768 from=stack-1795371396674-6430 from_focus=16120 focus=22667 fitted=0.896 tiles=39 planned=200 hot=161 glints=carried
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.768 from=stack-1795371396674-6430 from_focus=16120 focus=20108 fitted=0.900 tiles=21 planned=200 hot=179 glints=carried
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.876 from=stack-1796590004308-2293 from_focus=22667 focus=20108 fitted=0.900 tiles=21 planned=200 hot=179 glints=carried
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.876 from=stack-1796590004308-2293 from_focus=22667 focus=25175 fitted=0.900 tiles=98 planned=200 hot=102 glints=carried

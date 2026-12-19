@@ -1,0 +1,3 @@
+C:/Users/chris/Pictures/Strehl/strehl-1797679372537-32704-0/master.tiff sha256 b387097f5351598a1417af671c70ab2600571d9786bf91068c0c7949a1fccf8c compression NONE (6336, 9504, 3) float32
+C:/strehl-scratch/impl/restack/green-scarab/master.tiff sha256 af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74 compression NONE (6336, 9504, 3) float32
+DIFFER: 57261254 samples, largest |difference| 0.0862856

@@ -1,0 +1,4 @@
+C:/strehl-scratch/impl/restack/published-backup/glitter-weevil/master.tiff box (6464,2368) 256 px: period-2 peak over neighbours x 6.74 y 7.34
+C:/strehl-scratch/impl/restack/glitter-weevil/master.tiff box (6464,2368) 256 px: period-2 peak over neighbours x 0.91 y 0.77
+C:/Users/chris/Pictures/Strehl/strehl-1797680081874-67276-0/master.tiff box (6464,2368) 256 px: period-2 peak over neighbours x 0.91 y 0.80
+exit 0

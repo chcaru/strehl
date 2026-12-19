@@ -1,0 +1,6 @@
+C:/Users/chris/Pictures/Strehl/strehl-1797680081874-67276-0/master.tiff against C:/strehl-scratch/impl/restack/glitter-weevil/master.tiff
+samples (pixels) differing in any channel: 22430068 of 58392576; largest |b - a| 0.4423 (linear)
+energy of d by band (cube-root luma): low (sigma > 16 px) 0.0272, mid (1-16 px) 0.8190, fine (< 1 px) 0.1538
+tile level change |mean d| / mean code over 331 lit tiles (mean code > 0.1): max 0.0010, p99 0.0008, median 0.00020 (0.0066 is 2 % of light)
+shift of b against a over 49 tiles: median (-0.000, +0.000) px, largest |shift| 0.001 px
+fine-band ratio b / a over tiles with detail (fine rms of a > 0.005): median 0.993, p5 0.990, p95 1.000 over 486 tiles

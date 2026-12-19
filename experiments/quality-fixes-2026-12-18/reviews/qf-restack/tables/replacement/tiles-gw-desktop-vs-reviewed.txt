@@ -1,0 +1,4 @@
+# C:/strehl-scratch/impl/qf-review-restack/npy/desk-gw.npy against C:/strehl-scratch/impl/qf-review-restack/npy/c20-gw.npy, shift 0 0
+# tiles 421 (not all black); listed (D > 6.0 codes or a texture ratio) 0; by hint {}
+# D quantiles over tiles: p50 0.60 p90 0.89 p99 1.47 max 1.52
+# x y D dY F C Ya hint

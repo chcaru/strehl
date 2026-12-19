@@ -1,0 +1,6 @@
+control b3 times 1.02
+samples (pixels) differing in any channel: 4194304 of 4194304; largest |b - a| 0.6495 (linear)
+energy of d by band (cube-root luma): low (sigma > 16 px) 0.8456, mid (1-16 px) 0.1489, fine (< 1 px) 0.0055
+tile level change |mean d| / mean code over 61 lit tiles (mean code > 0.1): max 0.0066, p99 0.0066, median 0.00662 (0.0066 is 2 % of light)
+shift of b against a over 4 tiles: median (-0.000, -0.000) px, largest |shift| 0.000 px
+fine-band ratio b / a over tiles with detail (fine rms of a > 0.005): median 1.007, p5 1.007, p95 1.007 over 62 tiles

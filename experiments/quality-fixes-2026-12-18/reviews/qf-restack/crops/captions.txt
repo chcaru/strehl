@@ -32,3 +32,16 @@ ladder-hull-clamp-L0-unclamped-unclampedfusoff-fusoff-5520-4800-128-T1z2.png: ca
   (fusion on) or black with green points (fusion off); inside the band, off this crop, 51 % and 40 % of the
   pixels read zero or less: the pyramid's reconstruction undershoots beside the stripe and the clamp holds the
   band up.
+
+The replacement (second brief): the owner's desktop re-stacked masters, developed in scratch with the
+published recipes and preset.
+gs-largest-diff-reviewed-vs-desktop-2588-4380-200-T1z2.png: green scarab, the place where the reviewed and
+  the desktop masters differ most in fine detail; reviewed left, desktop right. No visible difference.
+gw-largest-diff-reviewed-vs-desktop-5660-3612-200-T1z2.png: glitter weevil, the same; reviewed left, desktop
+  right. No visible difference.
+gs-typical-pub-reviewed-desktop-6656-2560-128-T4z3.png: green scarab elytra, two stops up; published,
+  reviewed, desktop. The published grid and coloured dots are gone in both re-stacks; the two re-stacks
+  cannot be told apart.
+gw-typical-pub-reviewed-desktop-6656-2816-128-T1z3.png: glitter weevil scales; published, reviewed,
+  desktop. The published black pixels in the blue scales are gone in both; the two re-stacks cannot be told
+  apart.

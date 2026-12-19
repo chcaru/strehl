@@ -251,6 +251,104 @@ Classification: a product gap (`align` silently ignores `STREHL_ALIGN_TILES`; no
 the lane following `AGENTS.md`'s generic advice; not the documented resampler limit, and not a fault of
 the override.
 
+## 6. The replacement: the desktop's own masters (second brief, 2026-12-19 03:35 to 04:05)
+
+The owner said yes to replacing the green scarab and the glitter weevil. The installed desktop
+re-stacked both into the library (runs `strehl-1797679372537-32704-0`, master `b387097f...`, and
+`strehl-1797680081874-67276-0`, master `a057e572...`). Its masters are not the ones reviewed above
+(`af2f8af5...`, `20206763...`). The lane gave the stored restoration cutoff as the cause. Evidence in
+`reviews/qf-restack/tables/replacement/`; pairs in `crops/` (names `gs-*`, `gw-*`).
+
+| Question | Verdict | In one line |
+| --- | --- | --- |
+| Is the cause right, and the whole difference? | CONFIRMED | Two renders with only the butterfly's stored fit reproduce both desktop masters bit for bit |
+| Is the desktop's master as good? | CONFIRMED | Every counter equals the reviewed master's; desktop against reviewed lists no tile; desktop against published lists the same kinds of tile, none worse |
+| Which is nearer the published strength? | Neither, in practice | The published masters were not restored at all; desktop and reviewed differ in the fine band by +0.2 % (scarab) and -1 % (weevil) |
+
+**1. The cause, and nothing else (VERIFIED).** The two logs agree line for line on alignment (the same
+in-focus census, 0.523 against 0.686 px on the scarab), the group verdicts, highlight fusion (every
+count, ratio and hand-over), the glint layer and the gamut knee. They differ only in the restoration's
+stored fit: reviewed green 0.768 (the harlequin seed), desktop 0.876 (`from=stack-1796590004308-2293`,
+the butterfly of 12-06), and in what follows from it (target 0.53 against 0.47 px on the scarab, 0.55
+against 0.50 on the weevil, and the develop's measured white). The decisive test was two renders
+(candidate 20, the lane's in-focus maps through `STREHL_WARPMAP`, a private cache whose cutoff store
+holds one hand-written record: that capture, focus 22 667, green 0.876 from the desktop's log;
+`tables/replacement/hand-written-store-*`). Both came out bit-identical to the desktop: green scarab
+`b387097f5351598a...` and glitter weevil `a057e57215da19a1...`, full SHA-256 equal (MEASURED, exit 0).
+Controls: the same renders with the seeds alone gave the reviewed masters again (`af2f8af5...`,
+`20206763...`). A first try failed for a reason worth knowing: candidate 20 rendering the butterfly's
+12-06 capture into a fresh store does **not** measure that fit again (its own fit ran to 0.896 and it
+took the harlequin seed), so the owner's record was written by an older build and cannot be remade with
+today's. So the desktop's master depends on which builds have rendered which captures into the owner's
+cache: the class of log entry Q16.
+
+Where and how much (`masterdiff.py`; controls on a 2048 px crop: a sharpening puts 72 % of the
+difference in the fine band with no shift and no level change; a 0.5 px shift puts 53 % in the mid band
+and reads 0.41 px; a 2 % level change puts 85 % in the low band):
+
+| Picture | Pixels differing | Largest | Energy low / mid / fine | Shift | Level change, lit tiles | Fine band desktop / reviewed |
+| --- | --- | --- | --- | --- | --- | --- |
+| Green scarab | 19.1 M of 58.4 M | 0.086 | 0.004 / 0.248 / 0.748 | under 0.002 px | at most 0.02 % of code | 1.001 (0.997 to 1.006) |
+| Glitter weevil | 22.4 M of 58.4 M | 0.442 | 0.027 / 0.819 / 0.154 | under 0.001 px | at most 0.10 % of code | 0.993 (0.990 to 1.000) |
+
+By brightness: on the dark ground (luma under 0.001) 6 % (scarab) and 7 to 14 % (weevil) of pixels
+differ, where the restoration's noise gate leaves samples alone; on the lit subject 85 to 100 %, by up
+to 1.5 to 6 % of the local level (99th percentile). The weevil's difference sits mostly in the mid band
+(1 to 16 px), which on its own would look like more than restoration; the bit-identical reproduction
+settles it: it is the restoration's kernel and its 2 px noise gate moving with the cutoff, and nothing
+else.
+
+**2. As good as the reviewed master (MEASURED; `tables/replacement/`).** The exports below were made
+from the desktop's masters with the published recipes at the published preset (`develop`, speed 0, exit
+0; in scratch only).
+
+| Counter | Green scarab published / reviewed / desktop | Glitter weevil published / reviewed / desktop |
+| --- | --- | --- |
+| Pits (`pits.py`) | 934 / 0 / 0 | 417 / 0 / 0 |
+| Holes (`holes.py`) | 2261 / 1 / 1 | 808 / 0 / 0 |
+| Zipper x / y | box (6976,3136) 1.40/5.11, 0.97/1.21, 1.01/1.24; box (5170,2100) 1.73/2.46, 0.90/1.45, 0.92/1.46 | box (6464,2368) 6.74/7.34, 0.91/0.77, 0.91/0.80 |
+| Ground corners | all four 0 codes, all zero, in every file | the same |
+| Tiles listed, desktop against reviewed | 0 of 431 (largest D 0.58 codes) | 0 of 421 (largest D 1.52 codes) |
+| Tiles listed, desktop against published | 160 (153 colour, 2 level, 5 keyed-ground ratios); reviewed: 160 (152, 3, 5) | 184 (122 colour, 62 level); reviewed: 207 (108, 99) |
+
+No tile of either picture is hinted softer, speckled or noisier against the published file, as before.
+Where the desktop restores harder or softer the effect is at most 1 % in the fine band. No ringing, halo
+or noise was seen at the largest differences at native scale:
+`crops/gs-largest-diff-reviewed-vs-desktop-2588-4380-200-T1z2.png` and
+`crops/gw-largest-diff-reviewed-vs-desktop-5660-3612-200-T1z2.png`, reviewed left, desktop right: the
+same picture. The flattest lit tile (the control) moves by 0.0 % on the scarab and -1 % on the weevil.
+
+**3. Fine-detail gain against the published master** (`finegain.py`, places chosen by rule from the
+reviewed master's fine-band percentiles, the flattest lit tile first as the control; cube-root luma):
+
+| Place | Scarab reviewed / desktop over published | Weevil reviewed / desktop over published |
+| --- | --- | --- |
+| Flattest lit (control) | 1.151 / 1.151 at (4864,1280) | 0.872 / 0.861 at (5632,4352) |
+| p50 of detail | 1.150 / 1.152 at (5120,2048) | 1.072 / 1.062 at (4608,4352) |
+| p75 | 1.036 / 1.038 at (5376,2304) | 1.042 / 1.033 at (4096,3840) |
+| p90 | 0.967 / 0.969 at (6144,3328) | 1.093 / 1.083 at (8704,2816) |
+| p99 | 0.999 / 1.002 at (5376,3072) | 0.916 / 0.908 at (6400,2816) |
+
+Both published renders ran with the restoration off ("colour carry is off" in their logs), so neither
+re-stack is "nearer" to a published strength: both restore, and they differ from each other by 0.1 to
+1.1 % of the fine band. The gains against the published file also hold the zipper's and pits' removal
+(the scarab's control tile rises 15 % for that reason, its grid gone). The desktop's master is what the
+owner's own desktop gives today, which is what the owner asked for. Pairs three ways (published,
+reviewed, desktop): `crops/gs-typical-pub-reviewed-desktop-6656-2560-128-T4z3.png` and
+`crops/gw-typical-pub-reviewed-desktop-6656-2816-128-T1z3.png`: reviewed and desktop cannot be told
+apart; both are cleaner than the published file.
+
+**4. Verdicts.** Green scarab: **safe to replace with the desktop's master**. Glitter weevil: **safe to
+replace with the desktop's master**. One note for the root, not a fault of these masters: another render
+of either capture in the owner's desktop will match only while the owner's cutoff store holds the same
+record (Q16); the export should be made from these masters, not from a later re-stack.
+
+Commands for this section (each exit 0): `masterdiff.py --control` and on both pairs; `decode2.py`;
+`holes.py`, `pits.py`, `zippeak.py`, `tiles.py` (desktop against published and against reviewed),
+`finegain.py`; two develops (`Xgs-desktop`, `Xgw-desktop`) and five renders (`Bfly1206`, `GSfit`,
+`GWfit`, `GSfit2`, `GWfit2`), each under the ticket and lock with the owner away, ledger
+`tables/ledger.txt`. The owner's run folders were read only; the hand-written store lived in scratch.
+
 ## Commands, exit codes and what ran
 
 - Renders (`arms.py`, ledger `tables/ledger.txt`): 19 stack jobs, 17 with exit 0 (each named in the
@@ -286,5 +384,8 @@ example and its `[[example]]` entry in `crates/strehl-raw/Cargo.toml`). Deleted 
 numbers were recorded: every render's master and cache (6.9 GB), the decoded arrays (4.4 GB), the RAW
 region dumps (114 MB), the difference maps, dot lists and look crops. Left in
 `C:\strehl-scratch\impl\qf-review-restack\` (under 1 MB): the batch files, the runner's ledger and logs.
-The worktree's `target` folder is left for the root. No key-holding file was opened; no settings file
-was read (the recipes were the lane's scratch copies).
+For the second brief, also deleted: the five renders' masters, the two scratch exports of the desktop's
+masters, their decoded arrays and the two private caches (with the hand-written store, kept in git under
+`tables/replacement/`). The worktree's `target` folder is left for the root. No key-holding file was
+opened; no settings file was read (the recipes were the lane's scratch copies and the published backups;
+the owner's run folders were read only).
