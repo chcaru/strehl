@@ -1,0 +1,59 @@
+2026-12-20 15:04:38 q63-map waiting for the queue: oldest 20261220T225454Z-qf-lampsteps.txt lock True quiet False
+2026-12-20 15:09:00 q63-map lock held, waiting: wow 0 available 44.2 GB quiet False builds 8
+2026-12-20 15:09:44 batch1 runner stopped by its pid at the rules update (it held the lock while this review's test build ran); lock and ticket released; restarted with run.py probing idle_s, wow and builds before it takes the lock
+2026-12-20 15:09:48 q63-map waiting for the queue: oldest 20261220T230622Z-qf-lampsteps.txt lock False quiet False
+2026-12-20 15:12:07 tests waiting for the queue: oldest 20261220T230849Z-qf-lampsteps.txt lock True quiet False
+2026-12-20 15:12:29 q63-map start probe: idle_s=27,069 wow=0 cpu_load=1 time=15:12 available 44.4 GB, no build of this review running
+2026-12-20 15:12:29 q63-map start (align)
+2026-12-20 15:12:32 q63-map align exit 0 strategy 'strategy S4-infocus-information-v1' map e041574170f63b17 input-unchanged True 
+2026-12-20 15:12:32 q63-head-plant waiting for the queue: oldest 20261220T231131Z-qf-lampsteps.txt lock False quiet False
+2026-12-20 15:13:29 tests start probe: idle_s=27,128 wow=0 cpu_load=9 time=15:13 available 38.8 GB, no build of this review running
+2026-12-20 15:13:32 tests turn done in 3 s
+2026-12-20 15:15:13 q63-head-plant start probe: idle_s=27,232 wow=0 cpu_load=13 time=15:15 available 40.7 GB, no build of this review running
+2026-12-20 15:15:13 q63-head-plant start (stack)
+2026-12-20 15:15:13 q63-head-plant map copied from C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt (sha256 e041574170f63b17)
+2026-12-20 15:15:33 q63-head-plant stack exit 0 master f757541064a6d60cdeac63db45602d143f70a0e135e820eee41a27baf6294514 input-unchanged True lift ('2', '6') lowest-gb 33.1 
+2026-12-20 15:15:33 q63-base-plant waiting for the queue: oldest 20261220T231505Z-qf-lampsteps.txt lock False quiet False
+2026-12-20 15:16:34 q63-base-plant start probe: idle_s=27,314 wow=0 cpu_load=13 time=15:16 available 41.2 GB, no build of this review running
+2026-12-20 15:16:34 q63-base-plant start (stack)
+2026-12-20 15:16:34 q63-base-plant map copied from C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt (sha256 e041574170f63b17)
+2026-12-20 15:16:50 q63-base-plant stack exit 0 master bc754521b1bbbf5772a348c3cec738395758e0a48c90d75983c9964bba30ccb2 input-unchanged True lift ('0', '6') lowest-gb 33.6 
+2026-12-20 15:16:50 q63-base-plant-lift waiting for the queue: oldest 20261220T231617Z-qf-lampsteps.txt lock False quiet False
+2026-12-20 15:18:31 q63-base-plant-lift start probe: idle_s=27,431 wow=0 cpu_load=9 time=15:18 available 42.1 GB, no build of this review running
+2026-12-20 15:18:31 q63-base-plant-lift start (stack)
+2026-12-20 15:18:31 q63-base-plant-lift map copied from C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt (sha256 e041574170f63b17)
+2026-12-20 15:18:47 q63-base-plant-lift stack exit 0 master f757541064a6d60cdeac63db45602d143f70a0e135e820eee41a27baf6294514 input-unchanged True lift None lowest-gb 32.9 
+2026-12-20 15:18:47 q63-head-ctl waiting for the queue: oldest 20261220T231825Z-qf-lampsteps.txt lock False quiet False
+2026-12-20 15:19:49 q63-head-ctl start probe: idle_s=27,508 wow=0 cpu_load=10 time=15:19 available 41.4 GB, no build of this review running
+2026-12-20 15:19:49 q63-head-ctl start (stack)
+2026-12-20 15:19:49 q63-head-ctl map copied from C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt (sha256 e041574170f63b17)
+2026-12-20 15:20:08 q63-head-ctl stack exit 0 master 040ba0642396177ab343d6b2e2c50f10bc2d64d9370a7ffb8d8e1232425f0c12 input-unchanged True lift ('0', '6') lowest-gb 34.1 
+2026-12-20 15:20:10 q63-base-ctl start probe: idle_s=27,529 wow=0 cpu_load=16 time=15:20 available 44.7 GB, no build of this review running
+2026-12-20 15:20:10 q63-base-ctl start (stack)
+2026-12-20 15:20:10 q63-base-ctl map copied from C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt (sha256 e041574170f63b17)
+2026-12-20 15:20:24 q63-base-ctl stack exit 0 master 040ba0642396177ab343d6b2e2c50f10bc2d64d9370a7ffb8d8e1232425f0c12 input-unchanged True lift ('0', '6') lowest-gb 34.2 
+2026-12-20 15:20:25 ladder start probe: idle_s=27,545 wow=0 cpu_load=0 time=15:20 available 40.6 GB, no build of this review running
+2026-12-20 15:20:25 ladder start (stack)
+2026-12-20 15:20:25 ladder map copied from C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt (sha256 45637d80210bdb2c)
+2026-12-20 15:21:59 ladder stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lift ('12', '135') lowest-gb 26.6 
+2026-12-20 15:22:00 ggs start probe: idle_s=27,640 wow=0 cpu_load=5 time=15:22 available 45.9 GB, no build of this review running
+2026-12-20 15:22:00 ggs start (stack)
+2026-12-20 15:22:00 ggs map copied from C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt (sha256 b0a19637564a53e2)
+2026-12-20 15:22:43 desk-a waiting for the queue: oldest 20261220T232159Z-qf-review-smallfixes.txt lock True quiet False
+2026-12-20 15:23:08 ggs stack exit 0 master 704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f input-unchanged True lift ('135', '135') lowest-gb 34.4 
+2026-12-20 15:23:08 ladder-lift waiting for the queue: oldest 20261220T232225Z-qf-lampsteps.txt lock False quiet False
+2026-12-20 15:24:25 desk-a start probe: idle_s=27,784 wow=0 cpu_load=1 time=15:24 available 47.1 GB, no build of this review running
+2026-12-20 15:25:09 ladder-lift start probe: idle_s=27,828 wow=0 cpu_load=3 time=15:25 available 47.1 GB, no build of this review running
+2026-12-20 15:25:09 ladder-lift start (stack)
+2026-12-20 15:25:09 ladder-lift map copied from C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt (sha256 45637d80210bdb2c)
+2026-12-20 15:26:20 ladder-lift stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lift None lowest-gb 33.0 
+2026-12-20 15:26:21 q52-ladder-set waiting for the queue: oldest 20261220T232416Z-qf-lampsteps.txt lock False quiet False
+2026-12-20 15:27:02 q52-ladder-set start probe: idle_s=27,941 wow=0 cpu_load=2 time=15:27 available 47.0 GB, no build of this review running
+2026-12-20 15:27:02 q52-ladder-set start (align)
+2026-12-20 15:27:21 q52-ladder-set align exit 0 strategy 'strategy S4-infocus-information-v1' map 45637d80210bdb2c input-unchanged True 
+2026-12-20 15:27:22 q52-ladder-unset start probe: idle_s=27,961 wow=0 cpu_load=2 time=15:27 available 45.4 GB, no build of this review running
+2026-12-20 15:27:22 q52-ladder-unset start (align)
+2026-12-20 15:27:28 q52-ladder-unset align exit 0 strategy 'strategy S3-ba-unit-measured-component-v1' map 8b472e36acc520e5 input-unchanged True 
+2026-12-20 15:27:28 batch done: batch1.txt
+2026-12-20 15:28:25 desk-b start probe: idle_s=28,025 wow=0 cpu_load=6 time=15:28 available 47.3 GB, no build of this review running
+2026-12-20 15:29:30 desk-b start probe: idle_s=28,089 wow=0 cpu_load=20 time=15:29 available 46.3 GB, no build of this review running

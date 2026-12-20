@@ -1,0 +1,185 @@
+{
+ "exe": "C:\\strehl-scratch\\impl\\qf-review-smallfixes\\package\\strehl-ui.exe",
+ "exe_sha256": "8264e9b444d8c3ee8c6eb1611a2d2ee91e4983ffca170a1ac38b97fc78c5d6bd",
+ "capture": "C:\\strehl-scratch\\impl\\qf-review-smallfixes\\q63\\dfly-p1-6",
+ "checks_first": [
+  {
+   "fact": "6 of 6 \u00b7 none refused",
+   "mark": "fine",
+   "title": "Every plane read and placed"
+  },
+  {
+   "fact": "6 of 6 planes assembled from four shots",
+   "mark": "fine",
+   "title": "Four-shot planes"
+  },
+  {
+   "fact": "ON (sidecar), reference frame 3, 6 placed / 0 refused, 0.0 s \u00b7 held-out error not measured",
+   "mark": "fact",
+   "title": "Alignment"
+  },
+  {
+   "fact": "In-focus census 0.34 px (ordinary map 1.04 px) \u00b7 in-focus map chosen",
+   "mark": "fact",
+   "title": "In-focus alignment"
+  },
+  {
+   "fact": "Not restored: only 6 frames could be placed, and mapping the subject's depth needs at least 7. Fine detail is softer than in a restored picture.",
+   "mark": "look",
+   "title": "Optical restoration"
+  },
+  {
+   "fact": "Used on 6 of 6 planes",
+   "mark": "fine",
+   "title": "Highlight groups"
+  },
+  {
+   "fact": "4.98 % of samples brought into sRGB by the knee (limit 1.17)",
+   "mark": "fact",
+   "title": "Colour outside sRGB"
+  },
+  {
+   "fact": "Measured on this stack and applied",
+   "mark": "fine",
+   "title": "Colour fringe refinement"
+  },
+  {
+   "fact": "Field of view scaled to 0.9976 so every frame covers every pixel (0.2 % of the width dropped)",
+   "mark": "fine",
+   "title": "Field of view"
+  },
+  {
+   "fact": "No run of near-empty planes at either end",
+   "mark": "fact",
+   "title": "Empty planes at the ends"
+  },
+  {
+   "fact": "No recorded detail to place",
+   "mark": "fact",
+   "title": "Range covers the subject"
+  },
+  {
+   "fact": "Not measured for this render",
+   "mark": "fact",
+   "title": "Soft spots"
+  },
+  {
+   "fact": "Not measured (four-shot gains only)",
+   "mark": "fact",
+   "title": "Light steady"
+  }
+ ],
+ "edits_after_render": {},
+ "edits_after_edit": {
+  "C:\\strehl-scratch\\impl\\qf-review-smallfixes\\desk\\out\\strehl-1797809069147-33464-0\\result.strehl-edits.json": "{\n  \"version\": 1,\n  \"global\": {\n    \"exposure\": 0.0,\n    \"contrast\": 37.0,\n    \"highlights\": 0.0,\n    \"shadows\": 0.0,\n    \"whites\": 0.0,\n    \"blacks\": 0.0,\n    \"vibrance\": 0.0,\n    \"saturation\": 0.0,\n    \"temperature\": 0.0,\n    \"tint\": 0.0\n  },\n  \"regions\": [],\n  \"hdr\": {\n    \"reference_white_nits\": 203.0,\n    \"peak_nits\": 1000.0,\n    \"quality\": 100,\n    \"speed\": 6\n  },\n  \"backdrop\": {\n    \"threshold\": 0.0013620118,\n    \"softness\": 1.0,\n    \"key\": \"ground\",\n    \"pedestal\": 0.0009618134\n  },\n  \"ground_key_seeded\": true\n}"
+ },
+ "catalog_stacks": [
+  3
+ ],
+ "queue_reply": "{\"data\":{\"result\":{\"operation\":\"queue_stack\",\"queue_id\":1,\"state\":\"queued\"},\"revision\":19}}",
+ "activities_queued": {
+  "current": [
+   {
+    "cancel": "kill",
+    "done": 6,
+    "elapsed_seconds": 2.2072243,
+    "eta_seconds": 1.4449595,
+    "facts": "32 workers \u00b7 6 RAW \u00b7 1.1 GB",
+    "id": 9289003595465663347,
+    "kind": "stack",
+    "lane": "heavy",
+    "log": "\\\\?\\C:\\strehl-scratch\\impl\\qf-review-smallfixes\\desk\\out\\strehl-1797809086625-33464-1\\render.log",
+    "phase": "Render & save",
+    "queued": null,
+    "stack": 3,
+    "state": "running",
+    "title": "Stack \u00b7 dfly-p1-6",
+    "total": 6
+   }
+  ],
+  "history": [
+   {
+    "action": {
+     "action": "reveal",
+     "path": "\\\\?\\C:\\strehl-scratch\\impl\\qf-review-smallfixes\\desk\\out\\strehl-1797809069147-33464-0\\result.tiff"
+    },
+    "finished": 1797809082,
+    "kind": "stack",
+    "log": "\\\\?\\C:\\strehl-scratch\\impl\\qf-review-smallfixes\\desk\\out\\strehl-1797809069147-33464-0\\render.log",
+    "outcome": "done",
+    "stack": 3,
+    "summary": "Stack saved",
+    "title": "Stack \u00b7 dfly-p1-6",
+    "took_seconds": 13.2864199
+   }
+  ],
+  "history_total": 1,
+  "queue_paused": false
+ },
+ "checks_restack": [
+  {
+   "fact": "6 of 6 \u00b7 none refused",
+   "mark": "fine",
+   "title": "Every plane read and placed"
+  },
+  {
+   "fact": "6 of 6 planes assembled from four shots",
+   "mark": "fine",
+   "title": "Four-shot planes"
+  },
+  {
+   "fact": "ON (sidecar), reference frame 3, 6 placed / 0 refused, 0.0 s \u00b7 held-out error not measured",
+   "mark": "fact",
+   "title": "Alignment"
+  },
+  {
+   "fact": "Not restored: only 6 frames could be placed, and mapping the subject's depth needs at least 7. Fine detail is softer than in a restored picture.",
+   "mark": "look",
+   "title": "Optical restoration"
+  },
+  {
+   "fact": "Used on 6 of 6 planes",
+   "mark": "fine",
+   "title": "Highlight groups"
+  },
+  {
+   "fact": "4.98 % of samples brought into sRGB by the knee (limit 1.17)",
+   "mark": "fact",
+   "title": "Colour outside sRGB"
+  },
+  {
+   "fact": "Field of view scaled to 0.9976 so every frame covers every pixel (0.2 % of the width dropped)",
+   "mark": "fine",
+   "title": "Field of view"
+  },
+  {
+   "fact": "No run of near-empty planes at either end",
+   "mark": "fact",
+   "title": "Empty planes at the ends"
+  },
+  {
+   "fact": "No recorded detail to place",
+   "mark": "fact",
+   "title": "Range covers the subject"
+  },
+  {
+   "fact": "Not measured for this render",
+   "mark": "fact",
+   "title": "Soft spots"
+  },
+  {
+   "fact": "Not measured (four-shot gains only)",
+   "mark": "fact",
+   "title": "Light steady"
+  }
+ ],
+ "edits_after_restack": {
+  "C:\\strehl-scratch\\impl\\qf-review-smallfixes\\desk\\out\\strehl-1797809069147-33464-0\\result.strehl-edits.json": "{\n  \"version\": 1,\n  \"global\": {\n    \"exposure\": 0.0,\n    \"contrast\": 37.0,\n    \"highlights\": 0.0,\n    \"shadows\": 0.0,\n    \"whites\": 0.0,\n    \"blacks\": 0.0,\n    \"vibrance\": 0.0,\n    \"saturation\": 0.0,\n    \"temperature\": 0.0,\n    \"tint\": 0.0\n  },\n  \"regions\": [],\n  \"hdr\": {\n    \"reference_white_nits\": 203.0,\n    \"peak_nits\": 1000.0,\n    \"quality\": 100,\n    \"speed\": 6\n  },\n  \"backdrop\": {\n    \"threshold\": 0.0013620118,\n    \"softness\": 1.0,\n    \"key\": \"ground\",\n    \"pedestal\": 0.0009618134\n  },\n  \"ground_key_seeded\": true\n}",
+  "C:\\strehl-scratch\\impl\\qf-review-smallfixes\\desk\\out\\strehl-1797809086625-33464-1\\result.strehl-edits.json": "{\n  \"version\": 1,\n  \"global\": {\n    \"exposure\": 0.0,\n    \"contrast\": 37.0,\n    \"highlights\": 0.0,\n    \"shadows\": 0.0,\n    \"whites\": 0.0,\n    \"blacks\": 0.0,\n    \"vibrance\": 0.0,\n    \"saturation\": 0.0,\n    \"temperature\": 0.0,\n    \"tint\": 0.0\n  },\n  \"regions\": [],\n  \"hdr\": {\n    \"reference_white_nits\": 203.0,\n    \"peak_nits\": 1000.0,\n    \"quality\": 100,\n    \"speed\": 6\n  },\n  \"backdrop\": {\n    \"threshold\": 0.0013620118,\n    \"softness\": 1.0,\n    \"key\": \"ground\",\n    \"pedestal\": 0.0009618134\n  },\n  \"ground_key_seeded\": true\n}"
+ },
+ "input_unchanged": true,
+ "masters": {
+  "C:\\strehl-scratch\\impl\\qf-review-smallfixes\\desk\\out\\strehl-1797809069147-33464-0\\master.tiff": "040ba0642396177ab343d6b2e2c50f10bc2d64d9370a7ffb8d8e1232425f0c12",
+  "C:\\strehl-scratch\\impl\\qf-review-smallfixes\\desk\\out\\strehl-1797809086625-33464-1\\master.tiff": "040ba0642396177ab343d6b2e2c50f10bc2d64d9370a7ffb8d8e1232425f0c12"
+ }
+}

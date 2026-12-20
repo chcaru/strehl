@@ -1,0 +1,224 @@
+cli C:\strehl-scratch\impl\wt\qf-smallfixes\target\debug\deps\strehl_cli-5572da74217921e6.exe Sun Dec 20 15:08:57 2026
+ui C:\strehl-scratch\impl\wt\qf-smallfixes\target\debug\deps\strehl_ui-f97af3ffceca2a6b.exe Sun Dec 20 15:11:21 2026
+strehl_cli-5572da74217921e6.exe highlight_fusion::tests::the_auto_count_reads_every_member exit 0
+  test highlight_fusion::tests::the_auto_count_reads_every_member_of_a_four_shot_group ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 759 filtered out; finished in 0.20s
+strehl_cli-5572da74217921e6.exe highlight_fusion::tests::the_highlights_line_names exit 0
+  test highlight_fusion::tests::the_highlights_line_names_the_pinned_hue_setting_in_force ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 759 filtered out; finished in 0.00s
+strehl_cli-5572da74217921e6.exe highlight_fusion::tests::still_clipped_planes exit 0
+  test highlight_fusion::tests::still_clipped_planes_count_from_256_samples_and_are_named ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 759 filtered out; finished in 0.00s
+strehl_cli-5572da74217921e6.exe align_cmd::tests::align_makes exit 0
+  test align_cmd::tests::align_makes_the_in_focus_map_when_asked_and_says_so_when_not ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 759 filtered out; finished in 0.00s
+strehl_cli-5572da74217921e6.exe depth_guide::tests exit 0
+  test merge_cmd::depth_guide::tests::a_planted_gaussian_width_is_recovered ... ok
+  test merge_cmd::depth_guide::tests::the_focus_distance_peak_test_applies_only_to_coarse_steps ... ok
+  test merge_cmd::depth_guide::tests::the_cover_record_names_a_crop_and_no_alignment ... ok
+  test merge_cmd::depth_guide::tests::the_smoothed_width_of_a_planted_peak_is_its_own ... ok
+  test merge_cmd::depth_guide::tests::smoothing_fills_a_hole_from_its_confident_neighbours ... ok
+  test merge_cmd::depth_guide::tests::cell_energy_of_a_difference_is_that_of_the_band_image ... ok
+  test merge_cmd::depth_guide::tests::a_measured_depth_map_is_written_beside_the_output ... ok
+  test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 753 filtered out; finished in 0.01s
+strehl_cli-5572da74217921e6.exe optical_restore::tests::a_spectrum_without_roll_off exit 0
+  test merge_cmd::optical_restore::tests::a_spectrum_without_roll_off_takes_the_nearest_stored_fit ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 759 filtered out; finished in 0.06s
+strehl_cli-5572da74217921e6.exe optical_restore::tests::a_failed_channel_cannot_lift exit 0
+  test merge_cmd::optical_restore::tests::a_failed_channel_cannot_lift_the_joint_cutoff ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 759 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_ui-f97af3ffceca2a6b.exe a_queued_restack_carries exit 0
+  test app::activities::tests::a_queued_restack_carries_the_saved_photographs_recipe ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2110 filtered out; finished in 0.02s
+strehl_ui-f97af3ffceca2a6b.exe the_optical_restoration_report exit 0
+  test pipeline::tests::the_optical_restoration_report_names_a_stored_fit ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2110 filtered out; finished in 0.00s
+strehl_ui-f97af3ffceca2a6b.exe the_restoration_row_looks exit 0
+  test run_record::tests::the_restoration_row_looks_when_the_rise_exceeds_its_budget ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2110 filtered out; finished in 0.00s
+strehl_ui-f97af3ffceca2a6b.exe the_record_keeps_which exit 0
+  test run_record::tests::the_record_keeps_which_stored_fit_was_used ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2110 filtered out; finished in 0.00s
+strehl_ui-f97af3ffceca2a6b.exe run_record exit 0
+  test run_record::tests::both_tiers_of_the_stillness_line_are_read ... ok
+  test run_record::tests::a_tier_left_out_or_malformed_is_absent_not_zero ... ok
+  test run_record::tests::the_four_shot_row_of_a_render_log ... ignored, reads a render log named by P4C_LOG
+  test run_record::tests::figures_are_read_from_the_summary_and_absent_when_not_reported ... ok
+  test run_record::tests::the_four_shot_line_is_read_or_left_alone ... ok
+  test run_record::tests::the_highlight_row_looks_when_highlights_stay_clipped ... ok
+  test run_record::tests::the_moved_row_comes_from_the_render_log_and_is_absent_without_it ... ok
+  test run_record::tests::a_record_round_trips_and_an_older_one_reads_with_defaults ... ok
+  test run_record::tests::the_tally_counts_marked_rows_only ... ok
+  test run_record::tests::the_record_keeps_which_stored_fit_was_used ... ok
+  test run_record::tests::the_restoration_row_looks_when_the_rise_exceeds_its_budget ... ok
+  test run_record::tests::the_four_shot_row_counts_every_group_the_render_did ... ok
+  test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 2099 filtered out; finished in 0.00s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.01s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.01s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.01s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.01s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.01s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.01s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.01s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.02s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.01s
+strehl_cli-5572da74217921e6.exe decode_ahead::tests exit 0
+  test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+  test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+  test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+  test merge_cmd::decode_ahead::tests::a_panic_in_the_fold_ends_the_pass_and_does_not_hang ... ok
+  test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+  test merge_cmd::decode_ahead::tests::the_fold_end_watchdog_names_the_threads_still_running_and_then_returns ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 754 filtered out; finished in 0.01s
+decode_ahead repeats failed: 0
