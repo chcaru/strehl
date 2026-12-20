@@ -1,0 +1,3 @@
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-ui)
+     Running unittests src\main.rs (target\debug\deps\strehl_ui-734c6e87a6fc23a9.exe)
+test result: ok. 2043 passed; 0 failed; 65 ignored; 0 measured; 0 filtered out; finished in 32.59s

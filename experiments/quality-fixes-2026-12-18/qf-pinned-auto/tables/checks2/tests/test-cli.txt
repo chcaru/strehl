@@ -1,0 +1,30 @@
+     Running unittests src\lib.rs (target\debug\deps\strehl_cli-7522162ee1b77dec.exe)
+    merge_cmd::gatefloor::native_green_probe_independent_tests::independent_green_probe_controls
+    merge_cmd::gatefloor::native_parallel_writeback_independent_tests::independent_parallel_writeback_controls
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_gate_and_child_semantics
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_manifest_semantics
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_plan_and_actual_confidence_reread
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_relocated_chain_and_live_corruption
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_source_observer_and_second_file_read
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_actual_plan_controls
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_bounded_json_paths_aliases
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_ledger_changed_input
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_manifest_schema_tuple_controls
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_settings_geometry
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_source_rails_and_fault
+test result: FAILED. 705 passed; 13 failed; 37 ignored; 0 measured; 0 filtered out; finished in 81.78s
+     Running unittests src\main.rs (target\debug\deps\strehl-5dfefc6278c397a7.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\bin\strehl-common-input.rs (target\debug\deps\strehl_common_input-7bc46693d8493939.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\build-identity-at-start.rs (target\debug\deps\build_identity_at_start-8a8ff1e635efa682.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\byte-freeze.rs (target\debug\deps\byte_freeze-16695f55e7b0e493.exe)
+freeze `coffee-bean-20-gate2-unaligned` HOLDS: 741F4984E35534F26AFB551F21EB0E9EF4EE48C6D5586CB091CE1443A58FB943 (49450027 bytes, alignment off, 10 chunks of <= 2 frames) -- reproduced twice
+freeze `coffee-bean-20-gate2-sidecar` HOLDS: 175265B68F54085A369433D08BD34EE3B0BBE1051D41485DFABB5A7CEF2D1500 (49450027 bytes, alignment on-sidecar-override, 10 chunks of <= 2 frames, 20 placed / 0 refused) -- reproduced twice
+freeze `coffee-bean-20-gate2-pyramid` HOLDS: F0AA963E29DC2C76D60BB5610CE210E75E5FA4D0D9F04954570FAC5A1260051D (49450027 bytes, alignment off, 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 20 execution threads) -- reproduced twice
+freeze `coffee-bean-20-gate2-pyramid-sidecar` HOLDS: E8BEBDE479D9FAB354DA4498CE7CB8DD33579D738B18992601D04DE3F2A0E3C4 (49450027 bytes, alignment on-sidecar-override, 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 20 execution threads, 20 placed / 0 refused) -- reproduced twice
+freeze `coffee-bean-20-gate2-clamped-sidecar` HOLDS: 6931EC69C278AF535A45370496F0B05356B5024E1DE0CD59AE18C22425960715 (49450027 bytes, alignment on-sidecar-override, 10 chunks of <= 2 frames, 20 placed / 0 refused) -- reproduced twice
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 538.02s
+     Running tests\windows-first-default.rs (target\debug\deps\windows_first_default-e6f093106b8b3456.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

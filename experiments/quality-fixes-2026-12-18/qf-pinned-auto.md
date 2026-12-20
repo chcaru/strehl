@@ -26,8 +26,8 @@ off needs two) and per-photosite kernels on every fused frame, pinned or not.
   (`AUTO_MIN_CLIPPED`); otherwise it takes the off path exactly: no maxima, no extra device planes, the old
   dispatches. The threshold is the Checks sentence's 256 samples a plane, taken in photosites (about 64 quads, the
   capture's own reaction threshold, log Q8). On the captures in hand it separates by wide margins: the 12-05
-  companions hold 7 105 to 15 019 such photosites, the ladder capture 1 in one frame, every other capture 0
-  (below).
+  companions hold 7 105 to 15 019 such photosites, the ladder capture of 12-06 1 or 2 in eight companions, every
+  other capture 0 (below).
 - **Per frame, not per run.** The brief asked for one decision per run. A per-run decision needs every companion's
   clipping before the first fused frame folds, and the run learns that only as it decodes them (the preview decodes
   a seventeenth of them; reading them all first would be the extra read the brief rules out). Per frame gives the
@@ -38,9 +38,11 @@ off needs two) and per-photosite kernels on every fused frame, pinned or not.
   A stack with some clipped planes lifts only those. Lift on a frame without a clipped photosite changes no
   pixel, so a per-frame choice differs from `lift` only on frames holding 1 to 255 such photosites. The root's
   decision.
-- **Pure, so both folds and both caches decide alike.** `auto_choice` is a function of the count alone. It is
-  reached through the same plan (`plan_for`) for the CPU preparation and the device's, on the preview pass (which
-  blends as off, as for lift) and the main pass. The count does not depend on any cache: no journal, stored fit or
+- **Pure, so both folds and both caches decide alike.** `auto_choice` is a function of the count alone. Since
+  `2751b26d4` the frame's whole choice is one function, `frame_choice(setting, preview, clipped)`: no fold mode,
+  cache or journal is an input. `plan_for` calls it for the CPU fold, the device's fold and the CPU consumers of a
+  device run (the restoration's reference frames), on the preview pass (which blends as off, as for lift) and the
+  main pass. The count does not depend on any cache: no journal, stored fit or
   earlier render enters it (the trap of hunt log Q60). One caveat, ARGUED: with a ladder, which rung is the shortest
   fused depends on the ladder's pair measurements, which the plan journal may supply. No ladder capture in hand
   pins.
@@ -48,8 +50,8 @@ off needs two) and per-photosite kernels on every fused frame, pinned or not.
   (... the most on a plane K)". The per-frame report records `pinned_hue_auto: {lift, companion_clipped_photosites}`.
   With the switch set, the render logs the device fusion scratch's most level-0 planes ("2 off path, 5 lift path";
   `GpuFold::fusion_planes`).
-- **Unchanged:** unset and `off` (the default stays off in these commits); `lift`; the Checks sentence (it says
-  "(clipped colours lifted)" when auto lifted at least one plane).
+- **Unchanged:** unset and `off` (the default stays off in the code commits; only the last commit makes unset
+  `auto`); `lift`; the Checks sentence (it says "(clipped colours lifted)" when auto lifted at least one plane).
 - `scripts/check-defaults.py`: the declaration names `auto`.
 
 ## What is measured so far
@@ -135,3 +137,156 @@ line dirty). It equals the head's code. Nothing has been rendered with it.
 - `work\ggs-auto-cold\` (its master, log and report);
 - `warmcache\` (batch 1's cache, build of `7a3b39cb3`; batch 2 uses `warmcache2`);
 - `checks1\`, `build-1.log`, `build-2.log`, `ledger.txt`, `b1.out`, `test-hf.log`.
+
+## After the restart of 2026-12-19 (a second agent, from about 22:25)
+
+The agent above was ended by the PC's restart at 22:21. A second agent took the lane over from its notes. The stop
+section above is kept as it was written.
+
+### Commits after the restart
+
+- `b6ea4863e`: takes `a7a438bdd`'s default change out again, so that a code commit can come before it.
+- `2751b26d4`: the frame's choice becomes one pure function, `frame_choice(setting, preview, clipped)`, with a test
+  over every setting, both passes and the threshold. It replaces a test loop that compared `auto_choice` with itself
+  and so could not fail. Behaviour unchanged (the renders below).
+- `2fde1a3ae`: the same default change as `a7a438bdd` (unset or empty is `auto`, `off` the render of before;
+  `PinnedHue::default`; two test assertions; `scripts/check-defaults.py`). Every render and check below ran on
+  this commit's code.
+- To keep the default change last, the record went in the same way: a commit takes `2fde1a3ae`'s change out
+  again, then this record's commit, then the same default change once more as the branch's last commit
+  ("DEFAULT CHANGE: STREHL_HIGHLIGHT_PINNED_HUE defaults to auto"). Its tree's code is `2fde1a3ae`'s, which is the
+  head build below. The root takes everything before that last commit and decides on it alone; each default
+  commit before it is cancelled by the next commit.
+
+### Builds
+
+Release builds of the CLI and desktop in the worktree's `target` (`scripts/build-both.sh`, both exit 0, each with
+"Compiling strehl-cli" in its log):
+
+| Build | Code | Copy | SHA-256 (first 16) |
+| --- | --- | --- | --- |
+| head | `2fde1a3ae` (auto the default), version line `2fde1a3ae79b` | `exe-head\strehl.exe` | `44cac70591fe58de` |
+| pre | `2751b26d4`'s `highlight-fusion.rs` in the head's tree (unset is off), version line also `2fde1a3ae79b` | `exe-pre\strehl.exe` | `ef604336eb937409` |
+
+The pre build's version line does not say "dirty" although the tree was dirty when it was built. The two files
+differ and the log shows the recompile. Build D of the stop section was not used.
+
+### Renders (batch 3)
+
+GPU fold, one render at a time under the queue and the lock, `scripts/run.py` with `b3-head.txt` and `b3-pre.txt`.
+Every inherited `STREHL_*` is removed first, as the desktop does. The memory switches are those of the rules sheet.
+Candidate 20's maps are pinned through `STREHL_WARPMAP`, with private caches, and every capture's listing was unchanged
+after its render. "Unset" means no `STREHL_HIGHLIGHT_PINNED_HUE` in the environment, which is how the desktop renders.
+The summary columns come from `scripts/summarize.py`: the auto line, the device's fusion planes (the three lines a run
+prints, the last after the main pass) and whether the GPU profile lists the lift's kernel `hl_pin_max`. MEASURED, `tables/ledger.txt`, `tables/b3-summary.txt`.
+
+| Arm | Build, setting | Master (first 16) | Expected | Auto: lift on / most clipped a plane | Device planes | `hl_pin_max` |
+| --- | --- | --- | --- | --- | --- | --- |
+| ggs-unset-cold | head, unset, fresh cache | `704a43aa6ca53337` | candidate 21's lift master: **equal** | 135 of 135 / 15 019 | 2, 2, 5 | (not profiled) |
+| ggs-unset-warm | head, unset, the same cache warm | `704a43aa6ca53337` | **equal** | 135 of 135 / 15 019 | 2, 2, 5 | listed (control) |
+| ggs-unset-cpuprep | head, unset, `STREHL_GPU_PREP=off` | `704a43aa6ca53337` | **equal** | 135 of 135 / 15 019 | 0, 0, 0 (the CPU prepares) | (not profiled) |
+| ggs-off | head, `off` | `3e15e96f0d2c5e6d` | candidate 20's off master: **equal** | (not auto) | (not printed for off) | not listed |
+| ggs-lift | head, `lift` | `704a43aa6ca53337` | **equal** | (not auto) | 2, 2, 5 | (not profiled) |
+| dfly-unset | head, unset | `754588422a1482eb` | the dragonfly's off master: **equal** | 0 of 151 / 0 | 2, 2, 2 | **not listed** |
+| dfly-lift | head, `lift` | `754588422a1482eb` | **equal** (lift changes nothing here) | (not auto) | 2, 2, 5 | listed |
+| gs-unset | head, unset | `af2f8af5f5405132` | the green scarab's off master: **equal** | 0 of 182 / 0 | 2, 2, 2 | **not listed** |
+| gs-off | head, `off` | `af2f8af5f5405132` | **equal** | (not auto) | (not printed) | not listed |
+| gw-unset | head, unset | `20206763fa66fb21` | the weevil's off master (no highlight groups): **equal** | no fused plane | 0, 0, 0 | not listed |
+| ladder-unset | head, unset | `6816d8d2b1a51015` | candidate 20's ladder master: **equal** | 0 of 135 / 2 | 2, 2, 2 | (not profiled) |
+| ggs-pre-unset | pre, unset | `3e15e96f0d2c5e6d` | `3e15e96f` (main's off): **equal** | (not auto: no `pinned_hue_auto` record) | (not printed) | (not profiled) |
+| dfly-pre-unset | pre, unset | `754588422a1482eb` | `75458842` (main's off): **equal** | (not auto: no `pinned_hue_auto` record) | (not printed) | (not profiled) |
+
+What the rows show:
+
+- **Auto lifts where every rung pins.** On the 12-05 green-gold scarab, unset (the desktop's way) gives candidate 21's
+  lift master bit for bit: with a cold cache and then the same cache warm, and with the CPU preparation as well as the
+  device's. The log says the lift path on 135 of 135 main-pass planes and on 0 of 17 preview planes (the preview
+  blends as off). The three restoration reference frames, a CPU consumer of the device run, lift too. The per-frame
+  report gives 138 lift and 17 off (159 lift with the CPU preparation, which plans more partial consumers; the
+  master is the same).
+- **Auto takes the off path where nothing pins (proof 1).** On the dragonfly and the green scarab the bytes equal
+  off. The trace says 0 planes lifted, the companions' largest count is 0, and the device's fusion scratch never
+  grows past 2 level-0 planes. The GPU profile does not list `hl_pin_max`. The controls show that both probes can
+  fail: on the same dragonfly, `lift` gives the same bytes but 5 planes and lists `hl_pin_max`, and the warm 12-05 arm
+  lists it too. So auto saves the lift's work where it changes nothing, and the bytes alone could not show that.
+- **Under the threshold.** The ladder capture of 12-06 holds 1 or 2 photosites at the pin in eight companions. Auto
+  takes the off path there and gives candidate 20's master.
+- **No fusion.** The weevil has no highlight groups. Nothing is counted and its master is unchanged.
+
+### Checks on the head `2fde1a3ae`
+
+MEASURED, exit codes written before any filter (`tables/checks2/`):
+
+- `cargo test --locked -p strehl-gpu`: exit 0, 9 passed, 30 ignored. Run under the lock (`scripts/checks-locked.py`).
+- `cargo test --locked --no-fail-fast -p strehl-cli --lib --bins --tests`: exit 101. The lib has 705 passed and 13
+  failed. The 13 are the base's private controls (`m194f`, `m194g`, `native-green-probe`,
+  `native-parallel-writeback`), as the review of qf-pinned lists them. Every other target passes, and `byte-freeze`
+  passes 5 of 5 with `auto` the default. That is now MEASURED, where the stop section called it ARGUED.
+- `strehl-ui` 2043 passed, 0 failed; `strehl-edit` 255 passed, 0 failed.
+- The test binaries were built without the lock first (`scripts/tests-nolock-build.sh`, each `--no-run` exit 0).
+  A wider `--no-run` over every target stopped on the base's example `blend-render`: it names
+  `highlight_fusion::StillClipped`, which the example's module tree cannot see. The lane did not touch it.
+- Clippy `-D warnings`: `strehl-gpu` exit 0 (cached; `lib.rs` has not changed since `checks1`, which ran it
+  fresh); `strehl-cli` exit 101 with 37 errors, all in files this lane did not touch (`image_out.rs`,
+  `measured-assembly.rs`, `merge_cmd.rs` at lines 2367, 3839 and 5140, `gatefloor.rs`, experiment sources), the
+  base's count; `strehl-ui` exit 0 ("Checking strehl-ui").
+- Fmt `--check`: `strehl-gpu` 0, `strehl-ui` 0; `strehl-cli` exit 1 with the base's 327 hunks. None is in
+  `highlight-fusion.rs`, and none is in `merge_cmd.rs` near the lane's lines.
+- `python -I scripts/check-defaults.py`: exit 1 with 14 undeclared and the partition FAIL, the same as the base
+  `4f644638a` run from a `git archive` copy (exit 1, 14, the same list; one "seen at" line moves by the lane's 14
+  lines in `merge_cmd.rs`).
+- **Mutation control** (`checks2/mutation.log`): with the threshold moved to 257 and the preview arm removed, the
+  three new tests fail (exit 101, 27 passed, 3 failed). The file was then restored from `HEAD`.
+
+### What the default changes
+
+With `2fde1a3ae`, a render changes only where a fused frame's companion holds 256 or more photosites at its own pin
+in the shortest rung fused into it. Of the captures in hand only the 12-05 green-gold scarab does (all 135 planes; it
+becomes candidate 21's lift master `704a43aa`). The dragonfly, the green scarab, the 12-06 ladder, the weevil and
+the freeze's coffee bean stay byte-identical (above). Other captures in the owner's library were not rendered: by the
+rule, any capture whose shortest rung holds a highlight of 256 or more pinned photosites will change, and only on
+those planes. UNVERIFIED for the rest of the library.
+
+### Proofs, one by one
+
+1. No pinned site: auto equals off and takes the off path, by the trace, the plane count and the profile, on the
+   dragonfly, the green scarab and the weevil. **Done.**
+2. Started the desktop's way (unset, the default commit): lift on the 12-05 scarab, the off path on the others.
+   **Done, through the CLI.** A render started from the desktop's own window was not run (see below).
+3. A planted input turns the decision on and off at the threshold
+   (`clipped_photosites_count_the_active_area_at_the_companions_pin`). `frame_choice` takes no fold input and is
+   tested (`a_frames_choice_is_the_setting_the_pass_and_the_count_alone`). The mutation control fails all three.
+   **Done.** Both folds deciding alike rests on that test and on the CPU preparation's equal master. The four-shot
+   CPU fold was not run (rules sheet).
+4. Unset before the default commit and `off`: `off` equals candidate 20 on 12-05 and on the green scarab (head
+   build). Unset before the default (the pre build): `3e15e96f` on 12-05 and `75458842` on the dragonfly, main's off masters, with no auto record in the report. `lift` is unchanged: `704a43aa` on 12-05, `75458842` on the
+   dragonfly. **Done.**
+5. Tests, clippy and fmt: above. **Done**; the failures are the base's.
+
+### Owed to the root's session
+
+- The four-shot CPU fold (`STREHL_GPU_FOLD=off`) at the lean settings: unset at the head equal to `704a43aa` on
+  12-05, and `off` equal to candidate 20.
+- Rule 51 timings of auto against off on a stack without clipping, GPU and CPU fold. The extra work is one pass of
+  integer comparisons over each companion's member 1 (and over each ladder rung) on the decoder threads (DERIVED
+  small, not timed). On a stack that lifts, auto costs what `lift` costs; the profile of `ggs-unset-warm` shows
+  `hl_pin_max` at 13.6 % of the main pass's device time (a profile, not a rule 51 timing).
+- A render from the desktop's own window with the default commit installed. The desktop passes no
+  `STREHL_HIGHLIGHT_PINNED_HUE`, so it takes the default, as the unset arms here do through the CLI.
+
+### Not verified
+
+- The ladder caveat above: which rung is the shortest fused can come from the plan journal. No capture in hand both
+  has a ladder and pins (ARGUED).
+- The per-frame choice differs from a per-run one only on a stack that mixes planes with 256 or more pinned
+  photosites and planes with 1 to 255. No such capture is in hand.
+- No finished picture (rule 57) was made in this lane. The 12-05 master is candidate 21's lift master, whose HDR and
+  Web exports the qf-pinned lane and its review already judged.
+
+### Paths in scratch (`C:\strehl-scratch\impl\qf-pinned-auto\`)
+
+- `exe-head\`, `exe-pre\` (the two builds); `work\<arm>\` (master, log, report, `stack.json`); `warmcache3\` (the
+  12-05 cache of the cold and warm arms);
+- `checks2\` (lint, tests, mutation, prebuild logs); `ledger.txt`; `b3.out`;
+- `scripts\`: `build-both.sh`, `b3-head.txt`, `b3-pre.txt`, `run-b3.sh`, `summarize.py`, `lint.sh`, `tests.sh`,
+  `tests-nolock-build.sh`, `checks-locked.py`, `test-hf.sh` (copies in `qf-pinned-auto/scripts/`).
