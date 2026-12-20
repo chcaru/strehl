@@ -90,6 +90,24 @@ strehl develop result.tiff --out photograph.png --color-space srgb
 strehl develop result.tiff --out photograph-p3.jpg --color-space display-p3 --quality 100
 ```
 
+The command line can make the desktop's finished files (hunt log Q53). `--export-presets` with
+`--preset NAME` takes the settings of one image preset from a copy of the desktop's
+`export-presets.json` (resize, output sharpening, codec, colour space), and the preset's text
+switches decide whether `--artist`, `--copyright` and `--description` are written, as in the
+desktop's batch. `--date-time YYYY-MM-DDTHH:MM:SS` writes the file's date; without it no date is
+written, where the desktop writes the time of its export. `--seed-ground-key` seeds the ground key as
+Develop does when it opens a photograph (`--ground-largest-only` for the "ground pockets" switch
+off), and `--side-files` reads the dust dots' and Relief's files beside `--recipe`. `--long-edge`,
+`--resize-filter` and `--sharpen-amount`, `--sharpen-radius`, `--sharpen-threshold` set or replace
+those steps with or without a preset. Without any of these options the command writes the bytes it
+wrote before them.
+
+```text
+strehl develop master.tiff --recipe result.strehl-edits.json --seed-ground-key \
+  --export-presets export-presets.json --preset Web --artist "Name" --copyright "(c) 2026 Name" \
+  --date-time 2026-12-20T10:37:25 --out picture-Web.avif
+```
+
 ## Verification and limits
 
 **VERIFIED, October 21, 2026:** the editing crate's 52 tests cover format

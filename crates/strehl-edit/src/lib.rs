@@ -12,6 +12,8 @@ mod dither;
 mod export;
 #[path = "export-pipeline.rs"]
 mod export_pipeline;
+#[path = "export-preset.rs"]
+mod export_preset;
 #[path = "export-preview.rs"]
 mod export_preview;
 #[path = "finish-switches.rs"]
@@ -68,6 +70,7 @@ pub use export::{
     ExportExtras, ExportFormat, ExportReport, ExportSettings, export_image, export_image_with,
     export_image_with_coverage, export_image_with_gain_map_design, gain_map_renditions,
 };
+pub use export_preset::ImagePreset;
 pub use export_preview::{ExportPreview, render_export_preview};
 pub use gamut::{
     GamutCensus, GamutKnee, KNEE_THRESHOLD, gamut_census, gamut_crops, gamut_lattice_step, hue_deg,
@@ -75,7 +78,7 @@ pub use gamut::{
 };
 pub use ground_key::{
     GROUND_SOFT_STOPS, GroundKey, ROBUST_MIN_SHARE, measure_ground_key, measure_ground_key_with,
-    robust_region,
+    robust_region, seed_ground_key,
 };
 pub use ground_spots::{
     GROUND_SPOT_LIMIT_FRACTION, GROUND_SPOTS_FORMAT, GroundSpot, GroundSpotsFile, MAX_GROUND_SPOTS,

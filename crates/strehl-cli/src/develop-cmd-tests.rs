@@ -1,0 +1,423 @@
+//! `develop`'s export steps (hunt log Q53): without them the bytes of before;
+//! with them the export the desktop's batch makes from the same inputs.
+use super::*;
+use clap::Parser;
+use strehl_edit::{DisplayBaseline, ImageOrigin, LinearImage, export_image, save_linear_tiff};
+
+#[derive(Parser)]
+struct Cli {
+    #[command(flatten)]
+    args: DevelopArgs,
+}
+
+fn parse(words: &[&str]) -> std::result::Result<DevelopArgs, clap::Error> {
+    Cli::try_parse_from(std::iter::once("develop").chain(words.iter().copied())).map(|c| c.args)
+}
+
+struct Dir(PathBuf);
+impl Dir {
+    fn new(name: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!(
+            "strehl-develop-{name}-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Self(dir)
+    }
+    fn path(&self, name: &str) -> PathBuf {
+        self.0.join(name)
+    }
+    fn text(&self, name: &str) -> String {
+        self.path(name).to_string_lossy().into_owned()
+    }
+}
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// A dark, slightly noisy ground with a lit, textured subject in the middle
+/// and a few glints: enough ground for the key to be measured.
+fn master(width: u32, height: u32) -> LinearImage {
+    let (w, h) = (width as usize, height as usize);
+    let mut pixels = vec![0.0f32; w * h * 3];
+    for y in 0..h {
+        for x in 0..w {
+            let i = (y * w + x) * 3;
+            let n = ((x * 7919 + y * 104_729) % 97) as f32 / 97.0;
+            let ground = 0.0004 + 0.0002 * n;
+            let inside = (w / 3..2 * w / 3).contains(&x) && (h / 3..2 * h / 3).contains(&y);
+            let t = (x as f32 * 0.37).sin().abs() * (y as f32 * 0.21).cos().abs();
+            let v = if inside {
+                [0.05 + 0.5 * t, 0.08 + 0.4 * t, 0.02 + 0.2 * t]
+            } else {
+                [ground; 3]
+            };
+            pixels[i..i + 3].copy_from_slice(&v);
+            if inside && (x + 3 * y) % 23 == 0 {
+                pixels[i..i + 3].copy_from_slice(&[4.0, 3.5, 2.0]);
+            }
+        }
+    }
+    LinearImage {
+        width,
+        height,
+        pixels,
+        origin: ImageOrigin::SceneLinear,
+        baseline: Some(DisplayBaseline {
+            black: 0.0,
+            white: 1.0,
+            contrast: 0.3,
+            exposure_gain: 1.0,
+            shoulder: Some(0.8),
+        }),
+        baked_recipe: None,
+    }
+}
+
+const PRESETS: &str = r#"{
+  "version": 1,
+  "presets": [
+    {"id": "00000000000000000000000000000001", "name": "Web", "enabled": true,
+     "output": {"kind": "image", "settings": {"format": "png", "color_space": "srgb", "hdr": false,
+       "quality": 100, "speed": 6, "resize": {"long_edge": 200, "filter": "mitchell"},
+       "sharpen": {"amount": 0.5, "radius_px": 0.8, "threshold": 0.016}},
+       "copyright": true, "description": false}},
+    {"id": "00000000000000000000000000000004", "name": "Archive", "enabled": false,
+     "output": {"kind": "archive"}}
+  ],
+  "template": "{subject}-{view}-{preset}",
+  "destinations": {}
+}"#;
+
+fn setup(name: &str) -> (Dir, LinearImage) {
+    let dir = Dir::new(name);
+    let image = master(384, 288);
+    save_linear_tiff(&dir.path("master.tiff"), &image).unwrap();
+    std::fs::write(dir.path("export-presets.json"), PRESETS).unwrap();
+    (dir, image)
+}
+
+fn develop(dir: &Dir, out: &str, extra: &[&str]) -> Vec<u8> {
+    let (input, out_path) = (dir.text("master.tiff"), dir.text(out));
+    let mut words = vec![input.as_str(), "--out", out_path.as_str()];
+    words.extend_from_slice(extra);
+    run(&parse(&words).unwrap()).unwrap();
+    std::fs::read(dir.path(out)).unwrap()
+}
+
+/// The command as it was before Q53: these settings, `export_image`.
+fn before(dir: &Dir, out: &str, image: &LinearImage, format: ExportFormat) -> Vec<u8> {
+    let recipe = DevelopmentRecipe::default();
+    let settings = ExportSettings {
+        format,
+        hdr: false,
+        gain_map: false,
+        color_space: OutputColorSpace::Srgb,
+        quality: recipe.hdr.quality,
+        speed: recipe.hdr.speed,
+        embed_recipe: format == ExportFormat::Tiff,
+        ..Default::default()
+    };
+    export_image(
+        &dir.path(out),
+        image,
+        &recipe,
+        &settings,
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    std::fs::read(dir.path(out)).unwrap()
+}
+
+#[test]
+fn without_the_new_options_the_bytes_are_those_of_before() {
+    let (dir, _) = setup("same");
+    let image = load_tiff(&dir.path("master.tiff")).unwrap();
+    for (ext, format) in [("png", ExportFormat::Png), ("tiff", ExportFormat::Tiff)] {
+        let now = develop(&dir, &format!("now.{ext}"), &[]);
+        let then = before(&dir, &format!("then.{ext}"), &image, format);
+        assert_eq!(now, then, "{ext}");
+    }
+}
+
+#[test]
+fn a_preset_gives_the_desktops_resolved_settings() {
+    let (dir, image) = setup("preset");
+    let presets = dir.text("export-presets.json");
+    let got = develop(
+        &dir,
+        "web.png",
+        &[
+            "--export-presets",
+            &presets,
+            "--preset",
+            "Web",
+            "--artist",
+            " A. Artist ",
+            "--copyright",
+            "(c) A. Artist",
+            "--description",
+            "not written: the preset's description switch is off",
+            "--date-time",
+            "2026-12-20T04:00:27",
+            "--utc-offset-minutes",
+            "-480",
+        ],
+    );
+    // The desktop's batch: the preset resolved with the batch's text, then
+    // `export_image_with` with the date (development-job.rs export_with).
+    let preset: ImagePreset = serde_json::from_value(
+        serde_json::from_str::<serde_json::Value>(PRESETS).unwrap()["presets"][0]["output"]
+            .as_object()
+            .map(|o| {
+                let mut o = o.clone();
+                o.remove("kind");
+                serde_json::Value::Object(o)
+            })
+            .unwrap(),
+    )
+    .unwrap();
+    let settings = preset
+        .resolve(" A. Artist ", "(c) A. Artist", "anything")
+        .unwrap();
+    assert_eq!(settings.metadata.artist, "A. Artist");
+    assert!(settings.metadata.description.is_empty());
+    let extras = ExportExtras {
+        date_time: Some(ExportDateTime {
+            year: 2026,
+            month: 12,
+            day: 20,
+            hour: 4,
+            minute: 0,
+            second: 27,
+            utc_offset_minutes: -480,
+        }),
+        ..Default::default()
+    };
+    export_image_with(
+        &dir.path("desktop.png"),
+        &image,
+        &DevelopmentRecipe::default(),
+        &settings,
+        &extras,
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(got, std::fs::read(dir.path("desktop.png")).unwrap());
+    // The PNG's IHDR: width and height, big-endian, at bytes 16 and 20.
+    let be = |at: usize| u32::from_be_bytes(got[at..at + 4].try_into().unwrap());
+    assert_eq!((be(16), be(20)), (200, 150));
+
+    // The failing input: another sharpening amount is another file.
+    let other = develop(
+        &dir,
+        "web-sharper.png",
+        &[
+            "--export-presets",
+            &presets,
+            "--preset",
+            "Web",
+            "--artist",
+            " A. Artist ",
+            "--copyright",
+            "(c) A. Artist",
+            "--date-time",
+            "2026-12-20T04:00:27",
+            "--utc-offset-minutes",
+            "-480",
+            "--sharpen-amount",
+            "1.0",
+        ],
+    );
+    assert_ne!(got, other);
+}
+
+#[test]
+fn a_preset_refuses_another_format_and_an_archive() {
+    let (dir, _) = setup("refuse");
+    let presets = dir.text("export-presets.json");
+    let (input, out) = (dir.text("master.tiff"), dir.text("web.avif"));
+    let args = parse(&[
+        &input,
+        "--out",
+        &out,
+        "--export-presets",
+        &presets,
+        "--preset",
+        "Web",
+    ])
+    .unwrap();
+    assert!(run(&args).is_err());
+    let out = dir.text("archive.tiff");
+    let args = parse(&[
+        &input,
+        "--out",
+        &out,
+        "--export-presets",
+        &presets,
+        "--preset",
+        "Archive",
+    ])
+    .unwrap();
+    assert!(run(&args).is_err());
+    // A preset fixes the codec settings.
+    assert!(
+        parse(&[
+            &input,
+            "--out",
+            &out,
+            "--export-presets",
+            &presets,
+            "--preset",
+            "Web",
+            "--hdr"
+        ])
+        .is_err()
+    );
+}
+
+#[test]
+fn resize_and_sharpening_options_change_only_what_they_name() {
+    let (dir, image) = setup("steps");
+    let got = develop(
+        &dir,
+        "small.png",
+        &["--long-edge", "120", "--sharpen-amount", "0.7"],
+    );
+    let settings = ExportSettings {
+        format: ExportFormat::Png,
+        hdr: false,
+        color_space: OutputColorSpace::Srgb,
+        quality: DevelopmentRecipe::default().hdr.quality,
+        speed: DevelopmentRecipe::default().hdr.speed,
+        resize: Some(Resize {
+            long_edge: 120,
+            filter: ResizeFilter::Mitchell,
+        }),
+        sharpen: Some(OutputSharpening {
+            amount: 0.7,
+            ..OutputSharpening::default()
+        }),
+        ..Default::default()
+    };
+    export_image_with(
+        &dir.path("want.png"),
+        &image,
+        &DevelopmentRecipe::default(),
+        &settings,
+        &ExportExtras::default(),
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(got, std::fs::read(dir.path("want.png")).unwrap());
+    let (input, out) = (dir.text("master.tiff"), dir.text("x.png"));
+    let args = parse(&[&input, "--out", &out, "--resize-filter", "lanczos3"]).unwrap();
+    assert!(run(&args).is_err(), "a filter without a resize is refused");
+}
+
+#[test]
+fn the_ground_key_is_seeded_as_the_desktop_seeds_it() {
+    let (dir, image) = setup("seed");
+    let seeded = seed_ground_key(&image, DevelopmentRecipe::default(), true);
+    assert!(
+        seeded.backdrop.is_some() && seeded.ground_key_seeded,
+        "the plant has a ground to key"
+    );
+    let got = develop(&dir, "seeded.png", &["--seed-ground-key"]);
+    export_image_with(
+        &dir.path("want.png"),
+        &image,
+        &seeded,
+        &ExportSettings {
+            format: ExportFormat::Png,
+            hdr: false,
+            color_space: OutputColorSpace::Srgb,
+            quality: seeded.hdr.quality,
+            speed: seeded.hdr.speed,
+            ..Default::default()
+        },
+        &ExportExtras::default(),
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(got, std::fs::read(dir.path("want.png")).unwrap());
+    // Control: the key changes the picture.
+    assert_ne!(got, develop(&dir, "plain.png", &[]));
+    // A recipe whose seeded key was removed is not seeded again.
+    let removed = DevelopmentRecipe {
+        ground_key_seeded: true,
+        ..DevelopmentRecipe::default()
+    };
+    std::fs::write(
+        dir.path("removed.json"),
+        serde_json::to_vec(&removed).unwrap(),
+    )
+    .unwrap();
+    let recipe = dir.text("removed.json");
+    assert_eq!(
+        develop(
+            &dir,
+            "removed.png",
+            &["--seed-ground-key", "--recipe", &recipe]
+        ),
+        develop(&dir, "removed-plain.png", &["--recipe", &recipe])
+    );
+}
+
+#[test]
+fn side_files_apply_relief_beside_the_recipe() {
+    let (dir, _) = setup("side");
+    let recipe = dir.path("result.strehl-edits.json");
+    std::fs::write(
+        &recipe,
+        serde_json::to_vec(&DevelopmentRecipe::default()).unwrap(),
+    )
+    .unwrap();
+    let file = strehl_edit::ReliefFile::new(1.0);
+    std::fs::write(
+        strehl_edit::relief_path(&recipe),
+        serde_json::to_vec(&file).unwrap(),
+    )
+    .unwrap();
+    let recipe = recipe.to_string_lossy().into_owned();
+    let with = develop(&dir, "side.png", &["--recipe", &recipe, "--side-files"]);
+    let explicit = develop(
+        &dir,
+        "explicit.png",
+        &["--recipe", &recipe, "--relief", "1"],
+    );
+    assert_eq!(with, explicit);
+    assert_ne!(with, develop(&dir, "none.png", &["--recipe", &recipe]));
+    let (input, out) = (dir.text("master.tiff"), dir.text("y.png"));
+    assert!(
+        parse(&[
+            &input,
+            "--out",
+            &out,
+            "--recipe",
+            &recipe,
+            "--side-files",
+            "--relief",
+            "1"
+        ])
+        .is_err()
+    );
+}
+
+#[test]
+fn dates_parse_and_refuse() {
+    assert_eq!(
+        parse_date_time("2026-12-20T04:00:27"),
+        Ok([2026, 12, 20, 4, 0, 27])
+    );
+    assert_eq!(
+        parse_date_time("2026:12:20 04:00:27"),
+        Ok([2026, 12, 20, 4, 0, 27])
+    );
+    assert!(parse_date_time("2026-12-20").is_err());
+    assert!(parse_date_time("2026-12-20T04:00").is_err());
+}

@@ -16,9 +16,11 @@ use std::{
     io::{Read, Write},
     path::{Path, PathBuf},
 };
-use strehl_edit::{
-    ExportFormat, ExportMetadata, ExportSettings, OutputColorSpace, Resize, ResizeFilter,
-};
+use strehl_edit::{ExportFormat, ExportSettings, OutputColorSpace, Resize, ResizeFilter};
+
+/// One photograph file, encoded from the developed master: shared with the
+/// command line's `develop --export-presets` (hunt log Q53).
+pub(crate) use strehl_edit::ImagePreset;
 
 const VERSION: u32 = 1;
 const MAX_BYTES: usize = 1024 * 1024;
@@ -29,60 +31,6 @@ const MAX_DESTINATIONS: usize = 4096;
 /// File stems are kept well below Windows' 255-character component limit.
 const MAX_STEM_CHARS: usize = 120;
 pub(crate) const DEFAULT_TEMPLATE: &str = "{subject}-{view}-{preset}";
-
-/// One photograph file, encoded from the developed master.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct ImagePreset {
-    /// `metadata` stays empty here; the switches below fill it per batch.
-    pub settings: ExportSettings,
-    /// Write the preferences' artist and copyright.
-    #[serde(default)]
-    pub copyright: bool,
-    /// Write the photograph's description.
-    #[serde(default)]
-    pub description: bool,
-}
-
-impl ImagePreset {
-    pub fn validate(&self) -> Result<()> {
-        self.settings.validate()?;
-        ensure!(
-            self.settings.metadata.is_empty(),
-            "A preset carries metadata switches, not the text itself"
-        );
-        Ok(())
-    }
-
-    /// The settings for one export, with the batch's text filled in.
-    pub fn resolve(
-        &self,
-        artist: &str,
-        copyright: &str,
-        description: &str,
-    ) -> Result<ExportSettings> {
-        let mut settings = self.settings.clone();
-        settings.metadata = ExportMetadata {
-            artist: if self.copyright {
-                artist.trim().into()
-            } else {
-                String::new()
-            },
-            copyright: if self.copyright {
-                copyright.trim().into()
-            } else {
-                String::new()
-            },
-            description: if self.description {
-                description.trim().into()
-            } else {
-                String::new()
-            },
-        };
-        settings.validate()?;
-        Ok(settings)
-    }
-}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
