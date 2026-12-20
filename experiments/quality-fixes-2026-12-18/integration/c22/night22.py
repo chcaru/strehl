@@ -7,7 +7,7 @@ first, each with its own done-file (c22\\units\\<unit>\\DONE.json); the runner r
   GPU identities (run22.py, one line each; the round's render limits; alignment pinned to qf-restack's maps), each
   about 1 to 3 min, candidate 22 with the setting unset unless named:
     c22-dfly-unset 75458842, c22-gw-unset 20206763, c22-gs-unset af2f8af5, c22-ladder-unset 6816d8d2 (all equal to
-    candidate 21), c22-ggs-unset 704a43aa (auto takes the lift path), c22-ggs-off 3e15e96f (off)
+    candidate 21; the ladder lifts 8 planes, checked from its highlights line), c22-ggs-unset 704a43aa (auto takes the lift path), c22-ggs-off 3e15e96f (off)
   desk-restack     the 12-05 scarab re-stacked by a scratch desktop of candidate 22 (desk22.py): 704a43aa
   smooth-capture, smooth-develop   candidate 21's desktop against 22's (smooth22.py), about 3 min each
   pinned-cold, pinned-warm         rule 51, 12-05 scarab, candidate 21 against 22, setting unset in both (timing22.py);
@@ -42,7 +42,7 @@ import time
 
 import psutil
 
-C = pathlib.Path(r'C:\strehl-scratch\impl\integration\c22')
+C = pathlib.Path(r'C:\strehl-scratch\impl\integration\c22')  # work, units and logs; the package is c22b's
 SC = C / 'scripts'
 UNITS_DIR = C / 'units'
 LOG = C / 'night22.log'
@@ -53,7 +53,7 @@ PY = [sys.executable, '-I']
 T = PY + [str(SC / 'timing22.py')]
 F = '--flag-is-mine'
 C21 = r'C:\strehl-scratch\impl\integration\c21b\package\strehl-cli.exe'
-C22 = r'C:\strehl-scratch\impl\integration\c22\package\strehl-cli.exe'
+C22 = r'C:\strehl-scratch\impl\integration\c22b\package\strehl-cli.exe'
 CAPS = {
     'ggs': (r'D:\StrehlCaptures\stack-1796516720085-650',
             r'C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt'),
@@ -77,6 +77,21 @@ H = dict(ggs_lift='704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c
          typical='cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678',
          lean_lift='79f7d1b2d8fd5d5475c275a95f96e55f778a1bba68ae448c1baa038bb7bb7265',
          lean_off='91beeb3103a076fb549d2b0f3f473ce363fc852b3fa45a41032c4818ce412235')
+
+
+# The root's word of 2026-12-20 (threshold 1, the review's ruling): the 12-06 ladder lifts 8 planes, master unchanged.
+LIFTED = {'c22-ladder-unset': 8}
+
+
+def lifted_planes(tag):
+    """(lifted, fused) from the render's highlights line 'STREHL_HIGHLIGHT_PINNED_HUE=auto: the lift path on N of M
+    fused planes'; None when the line is absent (no fused planes)."""
+    log_path = C / 'work' / tag / 'stack.log'
+    if not log_path.exists():
+        return None
+    m = re.search(r'=auto: the lift path on (\d+) of (\d+) fused planes',
+                  log_path.read_text(encoding='utf-8', errors='replace'))
+    return [int(m.group(1)), int(m.group(2))] if m else None
 
 
 def ident(tag, cap, extra=''):
@@ -352,12 +367,17 @@ def main():
             ok = ok and not cut  # a whole render is evidence by itself, whatever came after it
             if ok:
                 meta['master'] = master
+                meta['auto_lifted'] = lifted_planes(name) if kind == 'ident' else None
                 (out / 'DONE.json').write_text(json.dumps(meta, indent=1))
                 log('%s: done (exit %d), master %s; %s; %s' % (name, rc, master[:16], after_line, memory))
                 if not master.startswith(want):
                     log('IDENTITY FAILED: %s gives %s, expected %s: stopped for the root' % (name, master, want))
                     return 5
-                log('%s: identity holds (%s)' % (name, want[:16]))
+                log('%s: identity holds (%s); auto lifted %s' % (name, want[:16], meta['auto_lifted']))
+                if name in LIFTED and (meta['auto_lifted'] or [None])[0] != LIFTED[name]:
+                    log('LIFT COUNT FAILED: %s lifted %s planes, expected %d: stopped for the root'
+                        % (name, meta['auto_lifted'], LIFTED[name]))
+                    return 5
                 continue
         elif cell_complete(kind, out) and not why and i >= 60 and w == 0:
             (out / 'DONE.json').write_text(json.dumps(meta, indent=1))

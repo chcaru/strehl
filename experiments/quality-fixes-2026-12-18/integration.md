@@ -1115,3 +1115,25 @@ with a unit that has a grandchild: both killed at once, nothing left.
   `DESK_LINE_GB=5`): a desktop re-stack runs at the product's limits, and qf-restack's re-stacks went down to 9.4 GB.
 - After a complete session: the install (`install22.py`), on the owner's standing word, only with no Strehl desktop
   open and the owner away.
+
+## 31. The second cut: the per-frame threshold is one photosite (the review's ruling, 2026-12-20)
+
+- **Merge `5bbe6e093`** of `impl/qf-pinned-auto` `7bf9dd1db`: the lane's code change `61de4d866` (a fused frame
+  takes the lift path when its companion holds one or more photosites at its pin; the Checks sentence keeps its own
+  256), its record `2aab7dfa4`, and the default commit last again. A clean merge. Code changed since the first cut:
+  `highlight-fusion.rs` and the declaration in `scripts/check-defaults.py`.
+- **The package** (MEASURED; `package22b.ps1`, `C:\strehl-scratch\impl\integration\c22b\package\`; exit 0):
+  build **`desktop-524da95a7efa3939`**; `Strehl.exe`
+  `79af90e00f27bec3c842e1a0fef31b1c975d1f1217a5a56a47c7c86fa9c34593`; `strehl-cli.exe`
+  `e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4`. Receipt 9 of 9, no mismatch; the source
+  snapshot equals the merge's `crates`. The first cut (`desktop-bf597180bd4abfbb`) is deleted and is not to be
+  installed.
+- **Checks** (MEASURED; `checks22.sh` at `5bbe6e093`): the command-line engine tests 705 passed, the same 13
+  failing names, unset, `off` and `lift` alike (the freeze test 5 of 5); `strehl-gpu` 0; desktop 2,043 and
+  2,049 passed; clippy and fmt the base's counts; check-defaults the same but the declaration (one photosite). The
+  device tests (section 28's, run under the lock at 01:40 on the root's word) do not depend on the change.
+- **Rule 56** (`r56_22.py`, the second cut against candidate 21): the same result as the first cut's (section 29).
+- **Smoke:** the five Capture fixtures equal candidate 21's pixel for pixel; the remembered-width pass 37 RAWs 29
+  apart, 118 units, step 16, f/8.
+- **The session's change** (the root's word): the 12-06 ladder now lifts 8 planes, and its master must still be
+  `6816d8d2`. `night22.py` reads the count from the render's highlights line and stops (exit 5) if it is not 8.

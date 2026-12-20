@@ -30,7 +30,7 @@ import time
 import psutil
 
 INST = pathlib.Path(os.environ['LOCALAPPDATA']) / 'Programs' / 'Strehl'
-PKG = pathlib.Path(r'C:\strehl-scratch\impl\integration\c22\package')
+PKG = pathlib.Path(r'C:\strehl-scratch\impl\integration\c22b\package')
 OLD = pathlib.Path(r'C:\strehl-scratch\impl\integration\c21b\package\desktop-package.json')
 OUT = pathlib.Path(r'C:\strehl-scratch\impl\integration\c22\install')
 IDLE = r'C:\strehl-scratch\impl\root\idle.ps1'

@@ -2,7 +2,7 @@
 
     python -I desk22.py <work dir> [<expected master sha256 prefix>]
 
-A headless scratch desktop from candidate 22's package (`c22\\package\\Strehl.exe`; never the installed one), driven
+A headless scratch desktop from candidate 22's package (`c22b\\package\\Strehl.exe`; never the installed one), driven
 only through scripts/strehl-control.py: LOCALAPPDATA = <work>\\local (the desktop's engine cache is always under
 LOCALAPPDATA\\strehl\\warpmaps), a scratch catalog, output folder and dead-end capture settings in <work>; no STREHL_*
 inherited (the desktop removes them before a render anyway). The 12-05 green-gold scarab is imported with
@@ -28,7 +28,7 @@ import time
 
 import psutil
 
-PKG = pathlib.Path(r'C:\strehl-scratch\impl\integration\c22\package')
+PKG = pathlib.Path(r'C:\strehl-scratch\impl\integration\c22b\package')
 EXE = PKG / 'Strehl.exe'
 CTL = r'C:\strehl-scratch\impl\wt\integration\scripts\strehl-control.py'
 CAPTURE = r'D:\StrehlCaptures\stack-1796516720085-650'

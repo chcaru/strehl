@@ -19,7 +19,7 @@ for v in $(env | sed -n 's/^\(STREHL_[A-Z0-9_]*\)=.*/\1/p'); do unset "$v"; done
 git rev-parse HEAD > "$out/head.txt"
 run() { # name, command...
   local name="$1"; shift
-  while [ -e /c/strehl-scratch/impl/locks/quiet.flag ]; do sleep 30; done
+  if [ "${C22_UNDER_FLAG:-}" != 1 ]; then while [ -e /c/strehl-scratch/impl/locks/quiet.flag ]; do sleep 30; done; fi
   echo "== $name: $* ($(date))" >> "$out/progress.log"
   "$@" > "$out/$name.log" 2>&1
   local ec=$?
