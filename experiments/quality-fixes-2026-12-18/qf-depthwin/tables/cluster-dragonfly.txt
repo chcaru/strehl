@@ -1,0 +1,11 @@
+Doff/master.tiff box (5776,2752 16x16): max 1.529 at (5776, 2752) lit 62; blocks 1
+Doff/master.tiff box (5840,2784 16x16): max 0.751 at (5840, 2784) lit 71; blocks 1
+Dwin/master.tiff box (5776,2752 16x16): max 0.631 at (5776, 2752) lit 123; blocks 1
+Dwin/master.tiff box (5840,2784 16x16): max 0.735 at (5840, 2784) lit 70; blocks 1
+Dwin3/master.tiff box (5776,2752 16x16): max 0.629 at (5776, 2752) lit 123; blocks 1
+Dwin3/master.tiff box (5840,2784 16x16): max 0.740 at (5840, 2784) lit 70; blocks 1
+Dwin3u/master.tiff box (5776,2752 16x16): max 0.633 at (5776, 2752) lit 123; blocks 1
+Dwin3u/master.tiff box (5840,2784 16x16): max 0.776 at (5840, 2784) lit 71; blocks 1
+Dglob3/master.tiff box (5776,2752 16x16): max 0.864 at (5776, 2752) lit 122; blocks 1
+Dglob3/master.tiff box (5840,2784 16x16): max 1.298 at (5840, 2784) lit 65; blocks 1
+(Down, Dn: measured before their masters were deleted: 0.631/0.749 and 0.641/0.718)

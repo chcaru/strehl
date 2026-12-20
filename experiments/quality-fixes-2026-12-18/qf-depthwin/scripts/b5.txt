@@ -1,0 +1,4 @@
+# Batch 5 (w1): the dragonfly with `own` (default widths) and narrow (w0 2, wextra 2, taper 2, own); the ladder narrow.
+stack Down w1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-own\window.json
+stack Dn w1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-n\window.json
+stack Ln w1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\L-n\window.json

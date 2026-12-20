@@ -1,0 +1,2 @@
+# Batch 4 (w1): the `own` variant on the ladder (coarse levels windowed only where the place's own cell is).
+stack Lown w1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\L-own\window.json

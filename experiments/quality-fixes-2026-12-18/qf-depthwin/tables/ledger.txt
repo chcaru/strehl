@@ -1,0 +1,96 @@
+2026-12-19 10:20:18 Wc20 lock taken: idle_s 89409 wow 0 available 33.1 GB
+2026-12-19 10:21:45 Wc20 c20 stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 19.5 set {} warpmap None 
+2026-12-19 10:21:45 batch done: scripts/b1.txt
+2026-12-19 10:26:23 P93 lock taken: idle_s 89774 wow 0 available 30.1 GB
+2026-12-19 10:26:37 P93 rv2 stack exit 0 master 99141f9bb59ce7afbc81187303e2848c5a282ac06d1458764e3a4772958cdae1 input-unchanged True lowest-available-gb 22.4 set {'STREHL_QF_PLANE_WINDOW': '93-93'} warpmap None 
+2026-12-19 10:26:39 P85 lock taken: idle_s 89790 wow 0 available 27.5 GB
+2026-12-19 10:26:53 P85 rv2 stack exit 0 master c4e8f4512d75d92b33dccc4268bb04497d10d171730723612462ba7bc1a4cdd8 input-unchanged True lowest-available-gb 22.3 set {'STREHL_QF_PLANE_WINDOW': '85-85'} warpmap None 
+2026-12-19 10:26:53 batch done: scripts/b3.txt
+2026-12-19 10:28:31 Loff lock taken: idle_s 89901 wow 0 available 33.2 GB
+2026-12-19 10:29:42 Loff w1 stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lowest-available-gb 19.1 set {} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 10:29:43 Doff waiting: oldest 20261219T182843Z-qf-pinned.txt lock False quiet False state (89974, 0, 32.92548751831055)
+2026-12-19 10:31:06 Doff lock taken: idle_s 90057 wow 0 available 33.1 GB
+2026-12-19 10:32:16 Doff w1 stack exit 0 master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308 input-unchanged True lowest-available-gb 19.9 set {} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt 
+2026-12-19 10:32:17 Woff waiting: oldest 20261219T183213Z-qf-pinned.txt lock False quiet False state (90128, 0, 33.17613220214844)
+2026-12-19 10:33:40 Woff lock taken: idle_s 90211 wow 0 available 32.7 GB
+2026-12-19 10:34:47 Woff w1 stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 21.8 set {} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\weevil-s4.warpmap.txt 
+2026-12-19 10:34:49 Lwin waiting: oldest 20261219T183336Z-qf-pinned.txt lock False quiet False state (90280, 0, 33.21883773803711)
+2026-12-19 10:44:50 Lwin waiting: oldest 20261219T183336Z-qf-pinned.txt lock True quiet False state (90881, 0, 17.790435791015625)
+2026-12-19 10:45:13 Lwin lock taken: idle_s 90904 wow 0 available 33.1 GB
+2026-12-19 10:46:22 Lwin w1 stack exit 0 master 3d1578eb351d13a7604b5063401fd7c586b979111ebb127087e6e8c4c9e27284 input-unchanged True lowest-available-gb 19.1 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-q\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 10:46:23 Lwinu waiting: oldest 20261219T184506Z-qf-pinned.txt lock False quiet False state (90974, 0, 33.63444900512695)
+2026-12-19 10:48:06 Lwinu lock taken: idle_s 91077 wow 0 available 33.4 GB
+2026-12-19 10:49:15 Lwinu w1 stack exit 0 master 9769d72b6c0fca266205057a9631612b1bf2b35246a1592746688de8bb53deda input-unchanged True lowest-available-gb 19.2 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-q\\window.json', 'STREHL_HULL': 'unclamped'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 10:49:17 Loffu waiting: oldest 20261219T184746Z-qf-pinned.txt lock False quiet False state (91148, 0, 33.33930587768555)
+2026-12-19 10:50:59 Loffu lock taken: idle_s 91250 wow 0 available 33.3 GB
+2026-12-19 10:52:07 Loffu w1 stack exit 0 master faf19c517925fdcad650ef9192d90504838097b1f2b8304debd312d4ca7c6b04 input-unchanged True lowest-available-gb 19.7 set {'STREHL_HULL': 'unclamped'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 10:52:08 Dwin waiting: oldest 20261219T185045Z-qf-pinned.txt lock False quiet False state (91319, 0, 33.36848068237305)
+2026-12-19 10:53:51 Dwin lock taken: idle_s 91422 wow 0 available 33.4 GB
+2026-12-19 10:55:02 Dwin w1 stack exit 0 master 419aa8e4daf7916b582ce60405f3a495b490017e76a1e2cd26cbf80009d0c241 input-unchanged True lowest-available-gb 18.2 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\D-q\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt 
+2026-12-19 10:55:02 batch done: scripts/b2.txt
+2026-12-19 10:55:09 Lown waiting: oldest 20261219T185333Z-qf-pinned.txt lock False quiet False state (91500, 0, 31.931682586669922)
+2026-12-19 10:56:32 Lown lock taken: idle_s 91583 wow 0 available 30.8 GB
+2026-12-19 10:57:45 Lown w1 stack exit 0 master 8747c38f4a85adfdcbf79e17700a5b333fc29d2eb84bb6579b77a7eb7c60997f input-unchanged True lowest-available-gb 15.2 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-own\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 10:57:45 batch done: scripts/b4.txt
+2026-12-19 10:57:49 Down waiting: oldest 20261219T185625Z-qf-pinned.txt lock True quiet False state (91660, 0, 26.872955322265625)
+2026-12-19 10:59:32 Down lock taken: idle_s 91763 wow 0 available 30.5 GB
+2026-12-19 11:00:42 Down w1 stack exit 0 master 763deaf51fc59b0d882988ad1502c99957ac4bd61934bed18c760dfa892e35be input-unchanged True lowest-available-gb 17.2 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\D-own\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt 
+2026-12-19 11:00:43 Dn waiting: oldest 20261219T185921Z-qf-pinned.txt lock False quiet False state (91834, 0, 31.141746520996094)
+2026-12-19 11:03:06 Dn lock taken: idle_s 91977 wow 0 available 31.1 GB
+2026-12-19 11:04:17 Dn w1 stack exit 0 master ebe4959124def87ac668ceaf1a9e6e5c3411055ed2b4528cc46b95bacd5c8082 input-unchanged True lowest-available-gb 18.4 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\D-n\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt 
+2026-12-19 11:04:18 Ln waiting: oldest 20261219T190244Z-qf-pinned.txt lock False quiet False state (92049, 0, 32.52136993408203)
+2026-12-19 11:06:21 Ln lock taken: idle_s 92171 wow 0 available 33.7 GB
+2026-12-19 11:07:34 Ln w1 stack exit 0 master 6ba5eec754c5696983abce1666777b612bf30af18f20ccaee8f53cd44e147fd7 input-unchanged True lowest-available-gb 17.8 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-n\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 11:07:34 batch done: scripts/b5.txt
+2026-12-19 11:07:37 Lwin2 waiting: oldest 20261219T190618Z-qf-pinned.txt lock False quiet False state (92248, 0, 33.658592224121094)
+2026-12-19 11:07:43 Lwin2 waiting: oldest 20261219T190618Z-qf-pinned.txt lock True quiet False state (92254, 0, 32.3711051940918)
+2026-12-19 11:09:40 Lwin2 lock taken: idle_s 92371 wow 0 available 31.5 GB
+2026-12-19 11:10:51 Lwin2 w2 stack exit 0 master 01ef5325e6483b3704b9fc682a59cf41b44449adaaa9a7c8772e89bdd1c344e3 input-unchanged True lowest-available-gb 16.5 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-q\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 11:10:53 Lpo waiting: oldest 20261219T190741Z-qf-depthwin.txt lock False quiet False state (92443, 0, 31.84781265258789)
+2026-12-19 11:11:06 Lwin2 lock taken: idle_s 92456 wow 0 available 31.9 GB
+2026-12-19 11:12:15 Lwin2 w2 stack exit 0 master 01ef5325e6483b3704b9fc682a59cf41b44449adaaa9a7c8772e89bdd1c344e3 input-unchanged True lowest-available-gb 18.1 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-q\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 11:12:16 Lpo waiting: oldest 20261219T190923Z-qf-pinned.txt lock False quiet False state (92527, 0, 31.849048614501953)
+2026-12-19 11:13:55 Lpo lock taken: idle_s 92626 wow 0 available 33.1 GB
+2026-12-19 11:15:05 Lpo w2 stack exit 0 master 2f0343606f4f268f9c7ec8c847ccdae77c0c8f5611e16ae86596b730927ab6f2 input-unchanged True lowest-available-gb 19.4 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-q-patchopen\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 11:15:07 Lpf waiting: oldest 20261219T191352Z-qf-pinned.txt lock False quiet False state (92698, 0, 33.01708984375)
+2026-12-19 11:16:50 Lpf lock taken: idle_s 92800 wow 0 available 32.8 GB
+2026-12-19 11:18:03 Lpf w2 stack exit 0 master c733e7525005a7646564a05c2730471c8e718eab34aaf3249d2ee8a48bab5d37 input-unchanged True lowest-available-gb 14.5 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-q-patchfine\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 11:18:05 Lpc lock taken: idle_s 92876 wow 0 available 29.3 GB
+2026-12-19 11:20:21 Lpc w2 stack exit 0 master a4d2688f96aa8489b63dbd5f3d0cda57019de18d9ead61835d55d3935d1873ed input-unchanged True lowest-available-gb 14.0 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-q-patchcoarse\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 11:20:21 batch done: scripts/b6.txt
+2026-12-19 11:20:29 Dglob waiting: oldest 20261219T192026Z-qf-depthwin.txt lock False quiet False state (93020, 0, 23.77971649169922)
+2026-12-19 11:20:51 Dglob lock taken: idle_s 93042 wow 0 available 29.6 GB
+2026-12-19 11:22:24 Dglob w2 stack exit 15 master None input-unchanged True lowest-available-gb 9.8 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\D-glob73-83\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STOPPED by the watchdog: available 9.8 GB
+2026-12-19 11:22:24 batch ended after Dglob (owner back or a failure)
+2026-12-19 11:22:38 Dglob lock taken: idle_s 93149 wow 0 available 33.1 GB
+2026-12-19 11:23:51 Dglob w2 stack exit 15 master None input-unchanged True lowest-available-gb 10.0 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\D-glob73-83\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STOPPED by the watchdog: available 10.0 GB
+2026-12-19 11:23:51 batch ended after Dglob (owner back or a failure)
+2026-12-19 11:33:27 Loff3 waiting: oldest 20261219T193141Z-qf-pinned.txt lock True quiet True state (93798, 0, 33.102943420410156)
+2026-12-19 11:43:33 Loff3 waiting: oldest 20261219T193325Z-qf-depthwin.txt lock False quiet False state (0, 0, 27.936702728271484)
+2026-12-19 11:55:23 Loff3 waiting: oldest 20261219T193325Z-qf-depthwin.txt lock False quiet False state (4, 0, 28.476943969726562)
+2026-12-19 12:02:10 Loff3 lock taken: idle_s 315 wow 0 available 31.3 GB
+2026-12-19 12:03:27 Loff3 w3 stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lowest-available-gb 17.2 set {} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 12:03:28 Doff3 waiting: oldest 20261219T195555Z-qf-review-pinned.txt lock False quiet False state (393, 0, 31.251728057861328)
+2026-12-19 12:04:51 Doff3 lock taken: idle_s 475 wow 0 available 31.2 GB
+2026-12-19 12:06:07 Doff3 w3 stack exit 0 master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308 input-unchanged True lowest-available-gb 17.8 set {} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt 
+2026-12-19 12:06:08 Woff3 waiting: oldest 20261219T200444Z-qf-review-pinned.txt lock False quiet False state (553, 0, 31.56175994873047)
+2026-12-19 12:07:51 Woff3 lock taken: idle_s 656 wow 0 available 31.3 GB
+2026-12-19 12:09:04 Woff3 w3 stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 21.6 set {} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\weevil-s4.warpmap.txt 
+2026-12-19 12:09:06 Dwin3 waiting: oldest 20261219T200732Z-qf-review-pinned.txt lock False quiet False state (730, 0, 31.557594299316406)
+2026-12-19 12:10:48 Dwin3 lock taken: idle_s 833 wow 0 available 31.6 GB
+2026-12-19 12:12:04 Dwin3 w3 stack exit 15 master None input-unchanged True lowest-available-gb 18.5 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\D-q\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STOPPED: owner back (idle_s 0 wow 0)
+2026-12-19 12:12:04 batch ended after Dwin3 (owner back or a failure)
+2026-12-19 12:12:13 Wwin3 waiting: oldest 20261219T201039Z-qf-review-pinned.txt lock False quiet False state (1, 0, 31.419193267822266)
+2026-12-19 12:19:36 Wwin3 lock taken: idle_s 399 wow 0 available 31.5 GB
+2026-12-19 12:20:49 Wwin3 w3 stack exit 0 master 8e9eeadc32be9445e61fac3270cae5218b0762c28eff068afd86a98dc28b2e37 input-unchanged True lowest-available-gb 22.1 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\W-q\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\weevil-s4.warpmap.txt 
+2026-12-19 12:20:51 Dwin3 waiting: oldest 20261219T201919Z-qf-review-pinned.txt lock False quiet False state (473, 0, 31.429237365722656)
+2026-12-19 12:22:33 Dwin3 lock taken: idle_s 576 wow 0 available 31.8 GB
+2026-12-19 12:23:49 Dwin3 w3 stack exit 0 master 1c4ceb37c6c7a29651ef6b9e145189e1dcb917049eed551221aac57bcc9aa466 input-unchanged True lowest-available-gb 19.6 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\D-q\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt 
+2026-12-19 12:23:51 Dglob3 waiting: oldest 20261219T202218Z-qf-review-pinned.txt lock False quiet False state (653, 0, 33.3593635559082)
+2026-12-19 12:25:53 Dglob3 lock taken: idle_s 776 wow 0 available 33.7 GB
+2026-12-19 12:27:10 Dglob3 w3 stack exit 0 master e38baaa422aeaecc68e2d79b11f60934e9d45345cb4893056e69565680a3a970 input-unchanged True lowest-available-gb 19.7 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\D-glob73-83\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt 
+2026-12-19 12:27:12 Lwin3 lock taken: idle_s 855 wow 0 available 33.2 GB
+2026-12-19 12:28:25 Lwin3 w3 stack exit 0 master 01ef5325e6483b3704b9fc682a59cf41b44449adaaa9a7c8772e89bdd1c344e3 input-unchanged True lowest-available-gb 19.5 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\L-q\\window.json'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt 
+2026-12-19 12:28:28 Dwin3u lock taken: idle_s 931 wow 0 available 33.3 GB
+2026-12-19 12:29:41 Dwin3u w3 stack exit 0 master 53493e894197c2fb3a7fe7c9dd839268f932913f202b887736997ee354aeb10e input-unchanged True lowest-available-gb 19.6 set {'STREHL_QF_DEPTH_WINDOW': 'C:\\strehl-scratch\\impl\\qf-depthwin\\win\\D-q\\window.json', 'STREHL_HULL': 'unclamped'} warpmap C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt 
+2026-12-19 12:29:41 batch done: scripts/b10.txt

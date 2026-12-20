@@ -1,0 +1,6 @@
+# Batch 10 (w3): the rest of batch 8 after the owner came back at 12:12 (Dwin3 was stopped then; its output is not used).
+stack Wwin3 w3 D:\StrehlCaptures\stack-1795460665629-8651 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\weevil-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\W-q\window.json
+stack Dwin3 w3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-q\window.json
+stack Dglob3 w3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-glob73-83\window.json
+stack Lwin3 w3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\L-q\window.json
+stack Dwin3u w3 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-q\window.json STREHL_HULL=unclamped

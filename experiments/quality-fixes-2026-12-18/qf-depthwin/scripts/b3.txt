@@ -1,0 +1,3 @@
+# Batch 3 (the review's diagnostic build rv2, STREHL_QF_PLANE_WINDOW): single planes at the dim boxes' own focus, for the 17 % question. Own solve (a subset refuses the 135-frame map); boxes registered locally.
+stack P93 rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=93-93
+stack P85 rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=85-85

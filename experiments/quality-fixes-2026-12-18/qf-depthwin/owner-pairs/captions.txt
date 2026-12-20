@@ -1,0 +1,44 @@
+qf-depthwin owner pairs (2026-12-19). Left: today (candidate 20, qf-restack's export of the same master as this
+lane's off render). Right: the per-place depth window (STREHL_QF_DEPTH_WINDOW, the design as committed). HDR: the
+export at the published recipe and speed, PQ codes shown as code / 769, 8 bit, the same for both panels. Web: the
+quality hunt's web.py emulation of the Web preset from each HDR file (no AV1 step), same mapping. Origins and
+sizes in each file's own pixels; zoom is nearest-neighbour. Ladder: Lwin2 (build w2; w3 gives the same master).
+Dragonfly: Dwin3, weevil: Wwin3 (build w3).
+
+Chosen for the owner: 01 (the gain on the ladder), 08 (the gain on the dragonfly), 10 (the worst harm).
+
+01-ladder-band-edge-HDR-today-vs-window-x5420-y4770-180-z2.png
+  The band beside the specular stripe. Today: smooth in the middle (held at the frames' floor), green speckle at
+  its edge. Window: one even texture to the edge, the elytron as elsewhere. The gain.
+02-ladder-band-edge-Web-today-vs-window-x1440-y1270-96-z4.png
+  The same at the Web size: the smooth band and its speckled edge become even texture; plain at 4x, faint at 1:1.
+03-ladder-pink-patch-HDR-today-vs-window-x4780-y4740-140-z3.png
+  The pink-violet patch inside the white specular: today nearly clean (9 magenta px), the window brings violet
+  rims back (53). A harm; the global window at the patch's own focus does the same (39).
+04-ladder-pink-patch-Web-today-vs-window-x1280-y1268-48-z6.png
+  The same at the Web size.
+05-ladder-plain-elytron-HDR-today-vs-window-x3880-y5120-256-z1.png
+  A plain textured area away from any stripe, the control: the same in both.
+06-dfly-cluster-HDR-today-vs-window-x5720-y2660-128-z3.png
+  The dragonfly's multicoloured cluster: today red, magenta, blue and yellow blocks; the window leaves smaller,
+  fewer coloured blocks in a pinker glint (score 1.53 to 0.63). Partly mended; a grey smoky shape appears above
+  it, out of focus, where today is black.
+07-dfly-cluster-Web-today-vs-window-x1520-y704-48-z6.png
+  The same at the Web size: the cluster is hard to see in either; the grey shape above it shows in the window.
+08-dfly-glare-removed-HDR-today-vs-window-x5250-y1450-300-z1.png
+  A glint over the wing cells. Today: a grey-green haze of defocused glare lies over the cells and the vein. Window:
+  the haze is gone, the cells and the vein show through, the glint is crisp. The largest gain on the dragonfly.
+09-dfly-harm-vein-softer-HDR-today-vs-window-x7800-y1100-160-z2.png
+  A vein crossing the membrane with glints. Window: the vein and the glints are softer; the window follows the
+  membrane's depth. A harm at a thin structure across depth.
+10-dfly-harm-blue-rim-HDR-today-vs-window-x6680-y1560-128-z3.png
+  A saturated cyan glint: the window adds a deep-blue band along its lower edge. The worst harm found.
+11-dfly-harm-vein-softer-Web-today-vs-window-x2080-y288-48-z6.png
+  The vein of 09 at the Web size.
+12-dfly-glare-removed-Web-today-vs-window-x1400-y384-96-z4.png
+  The glare of 08 at the Web size: the grey-green haze over the cells is gone; plain at 1:1.
+13-weevil-held-out-most-changed-HDR-today-vs-window-x4352-y2560-256-z1.png
+  The held-out weevil (no highlight frames), its most changed 256 px tile in the HDR export (+7 codes on
+  average): a dark area a little lighter and its texture slightly reshuffled; nothing to see as a defect.
+14-weevil-held-out-plain-scales-HDR-today-vs-window-x6464-y2368-256-z1.png
+  A plain field of scales on the weevil, the control: the same in both.

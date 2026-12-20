@@ -1,0 +1,44 @@
+today
+  line 1: edge any 567 green 171; flat1 any 706 green 271; edge / flat1 (any) 0.803
+  line 2: body median 0.122 p99 22.78, beside median 0.311 p99 24.01
+  line 3: magenta px 9
+control: today, stripe boxes scaled by 0.9 (line 2 must fail)
+  line 1: edge any 567 green 171; flat1 any 706 green 271; edge / flat1 (any) 0.803
+  line 2: body median 0.110 p99 20.50, beside median 0.280 p99 21.61 ratio to the first: body median 0.900 p99 0.900, beside median 0.900 p99 0.900
+  line 3: magenta px 9
+Loff/master.tiff
+  line 1: edge any 567 green 171; flat1 any 706 green 271; edge / flat1 (any) 0.803
+  line 2: body median 0.122 p99 22.78, beside median 0.311 p99 24.01
+  line 3: magenta px 9
+Lwin2/master.tiff
+  line 1: edge any 639 green 134; flat1 any 704 green 270; edge / flat1 (any) 0.907
+  line 2: body median 0.135 p99 23.24, beside median 0.292 p99 24.48 ratio to the first: body median 1.100 p99 1.020, beside median 0.939 p99 1.020
+  line 3: magenta px 53
+Lwinu/master.tiff
+  line 1: edge any 640 green 134; flat1 any 704 green 271; edge / flat1 (any) 0.910
+  line 2: body median 0.086 p99 23.24, beside median 0.239 p99 24.48 ratio to the first: body median 0.705 p99 1.020, beside median 0.769 p99 1.020
+  line 3: magenta px 93
+../../qf-review-fusion/work/Lunc/master.tiff
+  line 1: edge any 937 green 372; flat1 any 707 green 272; edge / flat1 (any) 1.326
+  line 2: body median 0.049 p99 22.78, beside median 0.261 p99 24.01 ratio to the first: body median 0.399 p99 1.000, beside median 0.838 p99 1.000
+  line 3: magenta px 36
+Lown/master.tiff
+  line 1: edge any 676 green 149; flat1 any 704 green 270; edge / flat1 (any) 0.961
+  line 2: body median 0.128 p99 22.95, beside median 0.295 p99 24.36 ratio to the first: body median 1.048 p99 1.007, beside median 0.947 p99 1.015
+  line 3: magenta px 53
+Ln/master.tiff
+  line 1: edge any 699 green 152; flat1 any 720 green 276; edge / flat1 (any) 0.971
+  line 2: body median 0.135 p99 22.68, beside median 0.290 p99 24.29 ratio to the first: body median 1.104 p99 0.996, beside median 0.932 p99 1.012
+  line 3: magenta px 102
+Lpo/master.tiff
+  line 1: edge any 636 green 134; flat1 any 704 green 270; edge / flat1 (any) 0.903
+  line 2: body median 0.135 p99 23.24, beside median 0.292 p99 24.48 ratio to the first: body median 1.103 p99 1.020, beside median 0.939 p99 1.020
+  line 3: magenta px 9
+Lpf/master.tiff
+  line 1: edge any 639 green 134; flat1 any 704 green 270; edge / flat1 (any) 0.907
+  line 2: body median 0.135 p99 23.24, beside median 0.292 p99 24.48 ratio to the first: body median 1.100 p99 1.020, beside median 0.939 p99 1.020
+  line 3: magenta px 21
+Lpc/master.tiff
+  line 1: edge any 636 green 134; flat1 any 704 green 270; edge / flat1 (any) 0.903
+  line 2: body median 0.135 p99 23.24, beside median 0.292 p99 24.48 ratio to the first: body median 1.103 p99 1.020, beside median 0.939 p99 1.020
+  line 3: magenta px 22
