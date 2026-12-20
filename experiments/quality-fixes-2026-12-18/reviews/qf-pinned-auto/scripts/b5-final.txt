@@ -1,0 +1,2 @@
+# qf-review-pinned-auto: the lane's final head 7bf9dd1db (exe-final, threshold 1, auto the default), 12-05 unset, fresh cache.
+stack ggs-final-unset D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned-auto\work\ggs-final-unset\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
