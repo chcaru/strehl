@@ -1,0 +1,207 @@
+{
+ "missing preset name": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: 0 presets are named \"NoSuch\""
+  ]
+ },
+ "preset name in other case": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: 0 presets are named \"web\""
+  ]
+ },
+ "archive preset": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: preset \"Archive\" does not write an image"
+  ]
+ },
+ "preset format against extension": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: preset \"Web\" writes Avif; give the output that format's extension"
+  ]
+ },
+ "unknown field in settings": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: reading the preset",
+   "Caused by:",
+   "    unknown field `dither`, expected one of `format`, `color_space`, `hdr`, `quality`, `speed`, `embed_recipe`, `metadata`, `resize`, `sharpen`, `scale_bar`, `linear`, `gain_map`"
+  ]
+ },
+ "unknown field in output": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: reading the preset",
+   "Caused by:",
+   "    unknown field `look`, expected one of `settings`, `copyright`, `description`"
+  ]
+ },
+ "unknown field at preset level (ignored by design?)": {
+  "exit": 1,
+  "reached_the_master_load": true,
+  "stderr_tail": [
+   "Error: opening C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bad\\no-such-master.tiff",
+   "Caused by:",
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "two presets of one name": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: 2 presets are named \"Web\""
+  ]
+ },
+ "metadata text inside a preset": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: A preset carries metadata switches, not the text itself"
+  ]
+ },
+ "gain_map true in a hand-edited preset (desktop overrides it from its marks)": {
+  "exit": 1,
+  "reached_the_master_load": true,
+  "stderr_tail": [
+   "Error: opening C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bad\\no-such-master.tiff",
+   "Caused by:",
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "presets file is not JSON": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: reading the export presets",
+   "Caused by:",
+   "    key must be a string at line 1 column 3"
+  ]
+ },
+ "presets file missing": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "--preset without --export-presets": {
+  "exit": 2,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "  --export-presets <EXPORT_PRESETS>",
+   "Usage: strehl-review-7a4119aed.exe develop --out <OUT> --preset <PRESET> --export-presets <EXPORT_PRESETS> <INPUT>",
+   "For more information, try '--help'."
+  ]
+ },
+ "--export-presets with --hdr": {
+  "exit": 2,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "error: the argument '--export-presets <EXPORT_PRESETS>' cannot be used with '--hdr'",
+   "Usage: strehl-review-7a4119aed.exe develop --out <OUT> --export-presets <EXPORT_PRESETS> --preset <PRESET> <INPUT>",
+   "For more information, try '--help'."
+  ]
+ },
+ "--export-presets with --speed": {
+  "exit": 2,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "error: the argument '--export-presets <EXPORT_PRESETS>' cannot be used with '--speed <SPEED>'",
+   "Usage: strehl-review-7a4119aed.exe develop --out <OUT> --export-presets <EXPORT_PRESETS> --preset <PRESET> <INPUT>",
+   "For more information, try '--help'."
+  ]
+ },
+ "--resize-filter without a resize": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: --resize-filter needs a resize: --long-edge or a preset that resizes"
+  ]
+ },
+ "--sharpen-amount 5 (out of range)": {
+  "exit": 1,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "Error: sharpening amount must be finite and in 0..=2"
+  ]
+ },
+ "--long-edge 8 (out of range)": {
+  "exit": 2,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "error: invalid value '8' for '--long-edge <LONG_EDGE>': 8 is not in 16..=65535",
+   "For more information, try '--help'."
+  ]
+ },
+ "--date-time malformed": {
+  "exit": 1,
+  "reached_the_master_load": true,
+  "stderr_tail": [
+   "Error: opening C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bad\\no-such-master.tiff",
+   "Caused by:",
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "--date-time not a date": {
+  "exit": 2,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "error: invalid value 'yesterday' for '--date-time <DATE_TIME>': expected YYYY-MM-DDTHH:MM:SS, got \"yesterday\"",
+   "For more information, try '--help'."
+  ]
+ },
+ "--utc-offset-minutes without --date-time": {
+  "exit": 2,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "  --date-time <DATE_TIME>",
+   "Usage: strehl-review-7a4119aed.exe develop --out <OUT> --date-time <DATE_TIME> --utc-offset-minutes <UTC_OFFSET_MINUTES> <INPUT>",
+   "For more information, try '--help'."
+  ]
+ },
+ "--relief with --side-files": {
+  "exit": 2,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "error: the argument '--side-files' cannot be used with '--relief <RELIEF>'",
+   "Usage: strehl-review-7a4119aed.exe develop --out <OUT> --recipe <RECIPE> --side-files <INPUT>",
+   "For more information, try '--help'."
+  ]
+ },
+ "--side-files without --recipe": {
+  "exit": 2,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "  --recipe <RECIPE>",
+   "Usage: strehl-review-7a4119aed.exe develop --out <OUT> --recipe <RECIPE> --side-files <INPUT>",
+   "For more information, try '--help'."
+  ]
+ },
+ "--ground-largest-only without --seed-ground-key": {
+  "exit": 2,
+  "reached_the_master_load": false,
+  "stderr_tail": [
+   "  --seed-ground-key",
+   "Usage: strehl-review-7a4119aed.exe develop --out <OUT> --seed-ground-key --ground-largest-only <INPUT>",
+   "For more information, try '--help'."
+  ]
+ },
+ "scale bar preset without --um-per-px": {
+  "exit": 1,
+  "reached_the_master_load": true,
+  "stderr_tail": [
+   "Error: opening C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bad\\no-such-master.tiff",
+   "Caused by:",
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ }
+}

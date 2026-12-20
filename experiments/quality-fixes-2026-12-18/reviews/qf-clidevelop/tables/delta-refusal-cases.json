@@ -1,0 +1,114 @@
+{
+ "nothing beside": {
+  "exit": 1,
+  "result": "load",
+  "stderr_tail": [
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "dots only": {
+  "exit": 1,
+  "result": "refused",
+  "stderr_tail": [
+   "Error: the photograph has a file beside its edits that Develop applies on opening: the dust dots (C:\\strehl-scratch\\impl\\qf-review-clidevelop\\refusal\\dots-only\\result.strehl-ground-spots.json). Give --side-files to apply it as Develop does, or --without-side-files to leave it out on purpose"
+  ]
+ },
+ "Relief only": {
+  "exit": 1,
+  "result": "refused",
+  "stderr_tail": [
+   "Error: the photograph has a file beside its edits that Develop applies on opening: Relief (C:\\strehl-scratch\\impl\\qf-review-clidevelop\\refusal\\Relief-only\\result.strehl-relief.json). Give --side-files to apply it as Develop does, or --without-side-files to leave it out on purpose"
+  ]
+ },
+ "both": {
+  "exit": 1,
+  "result": "refused",
+  "stderr_tail": [
+   "Error: the photograph has a file beside its edits that Develop applies on opening: the dust dots (C:\\strehl-scratch\\impl\\qf-review-clidevelop\\refusal\\both\\result.strehl-ground-spots.json), Relief (C:\\strehl-scratch\\impl\\qf-review-clidevelop\\refusal\\both\\result.strehl-relief.json). Give --side-files to apply it as Develop does, or --without-side-files to leave it out on purpose"
+  ]
+ },
+ "dots file empty (0 bytes)": {
+  "exit": 1,
+  "result": "refused",
+  "stderr_tail": [
+   "Error: the photograph has a file beside its edits that Develop applies on opening: the dust dots (C:\\strehl-scratch\\impl\\qf-review-clidevelop\\refusal\\dots-file-empty-(0-bytes)\\result.strehl-ground-spots.json). Give --side-files to apply it as Develop does, or --without-side-files to leave it out on purpose"
+  ]
+ },
+ "Relief file unreadable": {
+  "exit": 1,
+  "result": "refused",
+  "stderr_tail": [
+   "Error: the photograph has a file beside its edits that Develop applies on opening: Relief (C:\\strehl-scratch\\impl\\qf-review-clidevelop\\refusal\\Relief-file-unreadable\\result.strehl-relief.json). Give --side-files to apply it as Develop does, or --without-side-files to leave it out on purpose"
+  ]
+ },
+ "Relief only, --relief 1": {
+  "exit": 1,
+  "result": "load",
+  "stderr_tail": [
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "Relief only, --relief 0": {
+  "exit": 1,
+  "result": "load",
+  "stderr_tail": [
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "dots only, --relief 1": {
+  "exit": 1,
+  "result": "refused",
+  "stderr_tail": [
+   "Error: the photograph has a file beside its edits that Develop applies on opening: the dust dots (C:\\strehl-scratch\\impl\\qf-review-clidevelop\\refusal\\dots-only,---relief-1\\result.strehl-ground-spots.json). Give --side-files to apply it as Develop does, or --without-side-files to leave it out on purpose"
+  ]
+ },
+ "both, --without-side-files": {
+  "exit": 1,
+  "result": "load",
+  "stderr_tail": [
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "both, --side-files, files unreadable": {
+  "exit": 1,
+  "result": "load",
+  "stderr_tail": [
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "both, --side-files and --without-side-files": {
+  "exit": 2,
+  "result": "parser",
+  "stderr_tail": [
+   "For more information, try '--help'."
+  ]
+ },
+ "both, preset mode": {
+  "exit": 1,
+  "result": "refused",
+  "stderr_tail": [
+   "Error: the photograph has a file beside its edits that Develop applies on opening: the dust dots (C:\\strehl-scratch\\impl\\qf-review-clidevelop\\refusal\\both,-preset-mode\\result.strehl-ground-spots.json), Relief (C:\\strehl-scratch\\impl\\qf-review-clidevelop\\refusal\\both,-preset-mode\\result.strehl-relief.json). Give --side-files to apply it as Develop does, or --without-side-files to leave it out on purpose"
+  ]
+ },
+ "dots only, relative --recipe": {
+  "exit": 1,
+  "result": "refused",
+  "stderr_tail": [
+   "Error: the photograph has a file beside its edits that Develop applies on opening: the dust dots (result.strehl-ground-spots.json). Give --side-files to apply it as Develop does, or --without-side-files to leave it out on purpose"
+  ]
+ },
+ "dots beside, recipe copied as edits-copy.json": {
+  "exit": 1,
+  "result": "load",
+  "stderr_tail": [
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ },
+ "no --recipe, dots beside the master": {
+  "exit": 1,
+  "result": "load",
+  "stderr_tail": [
+   "    The system cannot find the file specified. (os error 2)"
+  ]
+ }
+}

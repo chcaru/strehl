@@ -1,0 +1,99 @@
+{
+ "name": "delta",
+ "ticket": "20261220T213828Z-qf-review-clidevelop.txt",
+ "jobs": [
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b3\\dfly-Web.avif",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-fb8c0703b.exe",
+   "exit": 0,
+   "wall_s": 33.5,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 2813205,
+   "sha256": "98d0b2593657d4a86259a7338a1a5a26892425e161f120cf510091af51b6b4ac"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b3\\dfly-HDR.avif",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-fb8c0703b.exe",
+   "exit": 0,
+   "wall_s": 57.2,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 22085209,
+   "sha256": "460c7544646a4a66721d41f2697a9d5bd99056be225be5158d64033e75d0dcdb"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b3\\gw-Web.avif",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-fb8c0703b.exe",
+   "exit": 0,
+   "wall_s": 33.0,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 2900104,
+   "sha256": "a1edd36e04cad04bd03bbe74dcf105d87b8c6e768568105047e82a85ae1bb870"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b3\\gw-HDR.avif",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-fb8c0703b.exe",
+   "exit": 0,
+   "wall_s": 50.9,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 28250133,
+   "sha256": "7909c2efcbf00fbd8731c96e190fd8d3850559c764618d5ee7ea823f272a68c3"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b3\\ggs.png",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-fb8c0703b.exe",
+   "exit": 0,
+   "wall_s": 1.5,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 90659905,
+   "sha256": "85d8d0d849a3289d68320968a8e37456ff98f9f5f6afd14c84ec3e48a1c4c6a0"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b3\\bfly-hdr10.avif",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-fb8c0703b.exe",
+   "exit": 0,
+   "wall_s": 14.5,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 83025636,
+   "sha256": "bb9cc587862a658899a770245f69057c16edcafd8a349f8f402f8af0084247f9"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b3\\ggs-without-side.png",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-fb8c0703b.exe",
+   "exit": 0,
+   "wall_s": 1.5,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 90659905,
+   "sha256": "85d8d0d849a3289d68320968a8e37456ff98f9f5f6afd14c84ec3e48a1c4c6a0"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b3\\dfly-Web-gmfield-unset.avif",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-fb8c0703b.exe",
+   "exit": 0,
+   "wall_s": 33.0,
+   "stopped": "",
+   "stderr_tail": "preset \"Web\": its \"gain_map\" field is ignored, as the desktop ignores it; one-file marks are not read here\n",
+   "bytes": 2813205,
+   "sha256": "98d0b2593657d4a86259a7338a1a5a26892425e161f120cf510091af51b6b4ac"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b3\\dfly-Web-gmfield-switch-off.avif",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-fb8c0703b.exe",
+   "exit": 0,
+   "wall_s": 33.1,
+   "stopped": "",
+   "stderr_tail": "preset \"Web\": its \"gain_map\" field is ignored, as the desktop ignores it; one-file marks are not read here\n",
+   "bytes": 2813205,
+   "sha256": "98d0b2593657d4a86259a7338a1a5a26892425e161f120cf510091af51b6b4ac"
+  }
+ ],
+ "probe_start": "idle_s=22,089 wow=0 cpu_load=0 time=13:49 available 46.2 GB at 2026-12-20 13:49:30",
+ "lowest_available_gb": 37.5,
+ "probe_end": "idle_s=22,349 wow=0 cpu_load=1 time=13:53"
+}

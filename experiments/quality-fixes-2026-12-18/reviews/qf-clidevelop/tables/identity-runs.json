@@ -1,0 +1,99 @@
+{
+ "name": "identity",
+ "ticket": "20261220T195822Z-qf-review-clidevelop.txt",
+ "jobs": [
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b1\\ggs-c22.png",
+   "exe": "C:\\strehl-scratch\\impl\\integration\\c22b\\package\\strehl-cli.exe",
+   "exit": 0,
+   "wall_s": 1.7,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 90659905,
+   "sha256": "85d8d0d849a3289d68320968a8e37456ff98f9f5f6afd14c84ec3e48a1c4c6a0"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b1\\ggs-c22-hdr10.avif",
+   "exe": "C:\\strehl-scratch\\impl\\integration\\c22b\\package\\strehl-cli.exe",
+   "exit": 0,
+   "wall_s": 9.0,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 24618350,
+   "sha256": "6164f12af2da1264fd99b308a0b9b2c3fe01fbb29b306c19d183a5a7560a33a3"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b1\\ggs-mine.png",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-7a4119aed.exe",
+   "exit": 0,
+   "wall_s": 1.5,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 90659905,
+   "sha256": "85d8d0d849a3289d68320968a8e37456ff98f9f5f6afd14c84ec3e48a1c4c6a0"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b1\\ggs-mine-hdr10.avif",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-7a4119aed.exe",
+   "exit": 0,
+   "wall_s": 8.5,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 24618350,
+   "sha256": "6164f12af2da1264fd99b308a0b9b2c3fe01fbb29b306c19d183a5a7560a33a3"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b1\\bfly-c22.png",
+   "exe": "C:\\strehl-scratch\\impl\\integration\\c22b\\package\\strehl-cli.exe",
+   "exit": 0,
+   "wall_s": 2.0,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 318512785,
+   "sha256": "1d7f521ac74362d0e10b7d048b1826e925aa8792528cfa723b06425ea9ca4971"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b1\\bfly-c22-hdr10.avif",
+   "exe": "C:\\strehl-scratch\\impl\\integration\\c22b\\package\\strehl-cli.exe",
+   "exit": 0,
+   "wall_s": 14.5,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 83025636,
+   "sha256": "bb9cc587862a658899a770245f69057c16edcafd8a349f8f402f8af0084247f9"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b1\\bfly-mine.png",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-7a4119aed.exe",
+   "exit": 0,
+   "wall_s": 2.0,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 318512785,
+   "sha256": "1d7f521ac74362d0e10b7d048b1826e925aa8792528cfa723b06425ea9ca4971"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b1\\bfly-mine-hdr10.avif",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-7a4119aed.exe",
+   "exit": 0,
+   "wall_s": 14.5,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 83025636,
+   "sha256": "bb9cc587862a658899a770245f69057c16edcafd8a349f8f402f8af0084247f9"
+  },
+  {
+   "out": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\b1\\ggs-mine-seeded.png",
+   "exe": "C:\\strehl-scratch\\impl\\qf-review-clidevelop\\bin\\strehl-review-7a4119aed.exe",
+   "exit": 0,
+   "wall_s": 1.5,
+   "stopped": "",
+   "stderr_tail": "",
+   "bytes": 90659905,
+   "sha256": "85d8d0d849a3289d68320968a8e37456ff98f9f5f6afd14c84ec3e48a1c4c6a0"
+  }
+ ],
+ "probe_start": "idle_s=15,633 wow=0 cpu_load=2 time=12:01 available 46.2 GB at 2026-12-20 12:01:53",
+ "lowest_available_gb": 43.1,
+ "probe_end": "idle_s=15,690 wow=0 cpu_load=3 time=12:02"
+}

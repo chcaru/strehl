@@ -1,0 +1,185 @@
+{
+ "window": "x 4304..4332, y 4668..4696 (the lane's vnum.py window)",
+ "sweep": [
+  {
+   "ratio": 0.6,
+   "floor_nits": 0.5,
+   "today": 22,
+   "healed": 0
+  },
+  {
+   "ratio": 0.6,
+   "floor_nits": 1.0,
+   "today": 22,
+   "healed": 0
+  },
+  {
+   "ratio": 0.6,
+   "floor_nits": 2.0,
+   "today": 22,
+   "healed": 0
+  },
+  {
+   "ratio": 0.6,
+   "floor_nits": 5.0,
+   "today": 22,
+   "healed": 0
+  },
+  {
+   "ratio": 0.6,
+   "floor_nits": 10.0,
+   "today": 22,
+   "healed": 0
+  },
+  {
+   "ratio": 0.7,
+   "floor_nits": 0.5,
+   "today": 35,
+   "healed": 0
+  },
+  {
+   "ratio": 0.7,
+   "floor_nits": 1.0,
+   "today": 35,
+   "healed": 0
+  },
+  {
+   "ratio": 0.7,
+   "floor_nits": 2.0,
+   "today": 35,
+   "healed": 0
+  },
+  {
+   "ratio": 0.7,
+   "floor_nits": 5.0,
+   "today": 35,
+   "healed": 0
+  },
+  {
+   "ratio": 0.7,
+   "floor_nits": 10.0,
+   "today": 35,
+   "healed": 0
+  },
+  {
+   "ratio": 0.8,
+   "floor_nits": 0.5,
+   "today": 60,
+   "healed": 8
+  },
+  {
+   "ratio": 0.8,
+   "floor_nits": 1.0,
+   "today": 60,
+   "healed": 8
+  },
+  {
+   "ratio": 0.8,
+   "floor_nits": 2.0,
+   "today": 60,
+   "healed": 8
+  },
+  {
+   "ratio": 0.8,
+   "floor_nits": 5.0,
+   "today": 60,
+   "healed": 8
+  },
+  {
+   "ratio": 0.8,
+   "floor_nits": 10.0,
+   "today": 60,
+   "healed": 8
+  },
+  {
+   "ratio": 0.9,
+   "floor_nits": 0.5,
+   "today": 118,
+   "healed": 33
+  },
+  {
+   "ratio": 0.9,
+   "floor_nits": 1.0,
+   "today": 118,
+   "healed": 33
+  },
+  {
+   "ratio": 0.9,
+   "floor_nits": 2.0,
+   "today": 118,
+   "healed": 33
+  },
+  {
+   "ratio": 0.9,
+   "floor_nits": 5.0,
+   "today": 118,
+   "healed": 33
+  },
+  {
+   "ratio": 0.9,
+   "floor_nits": 10.0,
+   "today": 118,
+   "healed": 33
+  },
+  {
+   "ratio": 0.95,
+   "floor_nits": 0.5,
+   "today": 150,
+   "healed": 57
+  },
+  {
+   "ratio": 0.95,
+   "floor_nits": 1.0,
+   "today": 150,
+   "healed": 57
+  },
+  {
+   "ratio": 0.95,
+   "floor_nits": 2.0,
+   "today": 150,
+   "healed": 57
+  },
+  {
+   "ratio": 0.95,
+   "floor_nits": 5.0,
+   "today": 150,
+   "healed": 57
+  },
+  {
+   "ratio": 0.95,
+   "floor_nits": 10.0,
+   "today": 150,
+   "healed": 57
+  }
+ ],
+ "heal": {
+  "today_dst_oval_mean": 265.1,
+  "healed_dst_oval_mean": 351.7,
+  "today_src_oval_mean": 310.2,
+  "today_dst_ring_mean": 286.9,
+  "today_src_ring_mean": 270.3,
+  "healed_minus_source_per_pixel_p50": 43.2,
+  "healed_minus_source_per_pixel_abs_p90": 258.0
+ },
+ "row_profile_today_x4315_4324": [
+  626.2,
+  525.5,
+  454.9,
+  364.6,
+  387.6,
+  300.7,
+  229.4,
+  202.0,
+  196.4,
+  166.4,
+  202.1,
+  179.5,
+  285.3,
+  436.7,
+  640.8,
+  638.7,
+  585.1,
+  554.4,
+  621.3
+ ]
+}
