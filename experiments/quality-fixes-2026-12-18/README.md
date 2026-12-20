@@ -126,7 +126,8 @@ Written on 2026-12-19 by lane `qf-records` from the records named in each item; 
 record's, with its label. The brief above is left as it was, apart from the base in "Your tree". The
 quality hunt's log carries the same outcomes under its entries, and the round's new findings as Q34 to
 Q62 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11). The section was brought up to date
-later the same day ("Since the first pass", then "The replacement and two more lanes").
+later the same day ("Since the first pass", "The replacement and two more lanes", then "Candidate 21,
+the depth window and the last replacements").
 
 ### The lanes
 
@@ -264,6 +265,37 @@ Lanes added during the round:
   [qf-hdrneg.md](qf-hdrneg.md), [reviews/qf-hdrneg.md](reviews/qf-hdrneg.md).
 - **`qf-pinned` (Q17)** is built (`2036fe231`) and in review; its record comes with its review.
 
+### Candidate 21, the depth window and the last replacements (afternoon and evening of 2026-12-19)
+
+- **`qf-pinned` (Q17): in candidate 21, off by default.** `STREHL_HIGHLIGHT_PINNED_HUE=lift` raises a
+  colour clipped in every rung only to the level of the site's unclipped colours. On the 12-05
+  green-gold scarab it removes the pink-violet patches and the green flames along the specular stripes,
+  with thin blue-violet rims at a few stripe edges as its cost. The review (`qf-review-pinned`, after
+  the lift fix) found it ready, and that render fit to replace the published file (MEASURED). Off is
+  byte-identical; the Checks sentence names captures clipped in every rung. The switch is not offered
+  in the desktop, so its measured cost (the later render 16.4 s off against 18.7 s with `lift`, main fold
+  +0.6 s) is not shipped. Records: [qf-pinned.md](qf-pinned.md),
+  [reviews/qf-pinned.md](reviews/qf-pinned.md).
+- **Candidate 21** (candidate 20 plus `qf-pinned`): its night session in units finished at 19:32 with
+  every identity equal ([integration.md](integration.md) sections 25 and 26); final desktop
+  `desktop-b03534778d92b0f1`; merged to main as `f332aaa10`. **Not installed**: the owner has not been
+  asked yet (the root's account).
+- **The depth window.** The fusion review's global plane window (a diagnostic, kept as
+  [reviews/qf-fusion/window/plane-window.patch](reviews/qf-fusion/window/plane-window.patch)) removed
+  the ladder's speckle band and took the dragonfly's cluster from 1.53 to 0.28 (MEASURED;
+  [reviews/qf-fusion.md](reviews/qf-fusion.md) "A depth window"). Lane `qf-depthwin` built a per-place
+  window on the GPU fold: it met two of its six lines and failed four (the pink patch returns, the
+  cluster only reduced, thin structures across a depth step softer, one line by a mis-chosen
+  statistic). That report is the author's and **not reviewed**. **Record only**: the code is kept as
+  [qf-depthwin/depth-window-code.patch](qf-depthwin/depth-window-code.patch). Record:
+  [qf-depthwin.md](qf-depthwin.md). The root's decision on the owner's yes: the veil and the depth
+  window are parked as the priced main candidate for the next round (10 to 13 days, no guarantee).
+- **The last replacements** (on the owner's "yes, yes, yes." of about 14:10): the dragonfly
+  re-stacked with one heal spot and exported (14:18 to 14:27; master equal to the reviewed
+  `754588422a1482eb`), the butterfly exported again with the accepted seeded ground key (14:32 to
+  14:37); nothing overwritten (MEASURED, [qf-restack.md](qf-restack.md) "The dragonfly and the
+  butterfly"). With the green scarab and the glitter weevil of the night, four pictures are replaced.
+
 ### The root's decisions
 
 - The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
@@ -285,10 +317,10 @@ At the first pass (early on 2026-12-19) candidate 20 was packaged and not instal
 not run, the re-stack waiting for the install and the veil's step 0 running. All four have moved
 (above). Open now:
 
-- The owner's answers: the green-gold scarab and the butterfly (the seeded ground key), the dragonfly
-  (the heal spot), and whether to park the veil or fund one of its two routes. The green scarab and the
-  glitter weevil are done.
+- Candidate 21's install: the owner has not been asked yet. The green-gold scarab's replacement waits
+  for it. The other four pictures are done.
+- The depth window and the veil: parked as the priced main candidate for the next round; the
+  per-place prototype's report wants a review before any build.
 - The phone is to be paired again: its old link holds the old key.
 - The renewal's backups, which hold the old key, are kept for a roll-back until the root's word.
-- Lane `qf-pinned`'s review is running.
 - What candidate 20 has not proven: [integration.md](integration.md) section 15.
