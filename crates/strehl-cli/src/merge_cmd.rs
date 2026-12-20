@@ -11520,6 +11520,9 @@ fn run_pyramid_prepared_with_sensor(
                 ahead.run_prefetcher(decode_ahead::PREFETCH_AHEAD)
             });
         }
+        // Hunt log Q45: should the fold panic, its pass ends on the way out
+        // as below, or the scope would wait on decoders waiting for room.
+        let _end_on_unwind = ahead.end_on_unwind();
         let fold_result = fold_pool.install(|| -> Result<()> {
             #[cfg(feature = "temporal-energy")]
             if temporal_active {

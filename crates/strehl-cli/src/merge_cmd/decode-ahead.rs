@@ -322,6 +322,27 @@ impl<'s, S: PyramidFrameSource> DecodeAhead<'s, S> {
         drop(st);
         self.changed.notify_all();
     }
+
+    /// A guard for the fold's own thread inside the decoders' scope: should
+    /// the fold panic, it ends the pass on the way out, as the fold's normal
+    /// end does, so the scope can join the decoders and re-raise the panic.
+    pub(super) fn end_on_unwind(&self) -> EndOnUnwind<'_, 's, S> {
+        EndOnUnwind(self)
+    }
+}
+
+/// [`DecodeAhead::end_on_unwind`].
+pub(super) struct EndOnUnwind<'a, 's, S: PyramidFrameSource>(&'a DecodeAhead<'s, S>);
+
+impl<S: PyramidFrameSource> Drop for EndOnUnwind<'_, '_, S> {
+    fn drop(&mut self) {
+        // Only on a panic: the fold's normal end stops and clears itself, in
+        // its own order (hunt log Q45).
+        if std::thread::panicking() {
+            self.0.stop();
+            strehl_raw::preload::clear();
+        }
+    }
 }
 
 impl<S: PyramidFrameSource> PyramidFrameSource for DecodeAhead<'_, S> {
@@ -648,6 +669,43 @@ mod tests {
             }
             ahead.stop();
         });
+    }
+
+    /// Hunt log Q45 (a): a panic on the fold's own thread, with decoders
+    /// waiting for room in the decode window, ends the pass through the
+    /// guard, so the scope joins and the panic reaches the caller instead of
+    /// the process waiting forever.
+    #[test]
+    fn a_panic_in_the_fold_ends_the_pass_and_does_not_hang() {
+        let (sent, got) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let src = Counting {
+                n: 40,
+                decoded: AtomicUsize::new(0),
+                panic_at: None,
+            };
+            let ahead = DecodeAhead::new(&src, (0..40).collect(), 2);
+            let unwound = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                std::thread::scope(|scope| {
+                    for _ in 0..DECODERS {
+                        scope.spawn(|| ahead.run_decoder());
+                    }
+                    let _end = ahead.end_on_unwind();
+                    // The decoders fill the window and wait for room.
+                    while src.decoded.load(SeqCst) < 2 {
+                        std::thread::yield_now();
+                    }
+                    panic!("planted fold panic");
+                })
+            }));
+            let _ = sent.send(unwound.is_err());
+        });
+        let answer = got.recv_timeout(std::time::Duration::from_secs(20));
+        assert_eq!(
+            answer,
+            Ok(true),
+            "the fold's panic left the scope waiting on its decoders"
+        );
     }
 
     #[test]

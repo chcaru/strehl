@@ -326,6 +326,17 @@ pub fn fetch_for(pass: Pass, path: &Path) {
 }
 
 fn fetch_in(pass: Option<Pass>, path: &Path) {
+    fetch_with(pass, path, |buf| {
+        read_whole(path, ReadMode::from_env(), buf)
+    });
+}
+
+/// [`fetch_in`] with its reader given (tests plant one that fails).
+fn fetch_with(
+    pass: Option<Pass>,
+    path: &Path,
+    read: impl FnOnce(Option<AlignedBuf>) -> std::io::Result<(AlignedBuf, Source)>,
+) {
     let Ok(meta) = std::fs::metadata(path) else {
         return;
     };
@@ -353,9 +364,39 @@ fn fetch_in(pass: Option<Pass>, path: &Path) {
             st.waiting -= 1;
         }
     };
+    // Hunt log Q45: a reader that panics marks its file failed, as a failed
+    // read does, or the decode taking it would wait on `Reading` forever.
+    struct Unwinding<'p> {
+        path: &'p Path,
+        generation: u64,
+        size: usize,
+    }
+    impl Drop for Unwinding<'_> {
+        fn drop(&mut self) {
+            if !std::thread::panicking() {
+                return;
+            }
+            let mut guard = shelf();
+            if let Some(st) = guard.as_mut()
+                && st.generation == self.generation
+                && matches!(st.files.get(self.path), Some(Entry::Reading))
+            {
+                st.files.insert(self.path.to_owned(), Entry::Gone);
+                st.bytes -= self.size;
+            }
+            drop(guard);
+            CHANGED.notify_all();
+        }
+    }
+    let unwinding = Unwinding {
+        path,
+        generation,
+        size,
+    };
     let start = Instant::now();
-    let read = read_whole(path, ReadMode::from_env(), buf);
+    let read = read(buf);
     let took = start.elapsed();
+    drop(unwinding);
     let mut guard = shelf();
     let st = guard.get_or_insert_with(Shelf::default);
     if st.generation != generation {
@@ -545,8 +586,45 @@ mod tests {
         }
     }
 
+    /// The tests here that open, fill and clear the process-wide shelf, one
+    /// at a time.
+    static SHELF_TESTS: Mutex<()> = Mutex::new(());
+
+    /// Hunt log Q45 (b): a reader that panics while its file is `Reading`
+    /// marks the file failed, gives its room back and wakes the decode
+    /// waiting on it, which then reads the file itself.
+    #[test]
+    fn a_reader_that_panics_marks_its_file_failed() {
+        let _one = SHELF_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("panics");
+        std::fs::write(&path, b"abc").unwrap();
+        open();
+        let unwound = std::panic::catch_unwind(|| {
+            fetch_with(None, &path, |_| panic!("planted reader panic"));
+        });
+        assert!(unwound.is_err(), "the planted reader panicked");
+        let (sent, got) = std::sync::mpsc::channel();
+        let waiting = path.clone();
+        std::thread::spawn(move || {
+            let _ = sent.send(take(&waiting).is_none());
+        });
+        let answer = got.recv_timeout(Duration::from_secs(10));
+        let bytes = shelf().as_ref().map_or(0, |st| st.bytes);
+        // Wakes a decode still waiting (the failure case), so no thread is
+        // left behind.
+        clear();
+        assert_eq!(
+            answer,
+            Ok(true),
+            "a decode waited on a file whose reader panicked"
+        );
+        assert_eq!(bytes, 0, "the panicked read still held its room");
+    }
+
     #[test]
     fn fetched_files_are_taken_once_and_cleared() {
+        let _one = SHELF_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("a");
         std::fs::write(&path, b"abc").unwrap();
