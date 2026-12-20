@@ -1,0 +1,22 @@
+{
+ "unit": "c21-ggs-lift-cpu-2",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=3,804 wow=0 cpu_load=6 time=18:50",
+  "available_gb": 34.6,
+  "at": "2026-12-19 18:50:16"
+ },
+ "after": {
+  "probe": "idle_s=4,801 wow=0 cpu_load=1 time=19:06",
+  "available_gb": 34.7,
+  "at": "2026-12-19 19:06:53"
+ },
+ "started": "2026-12-19 18:50:16",
+ "memory": {
+  "lowest_available_gb": 12.0,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "master": "79f7d1b2d8fd5d5475c275a95f96e55f778a1bba68ae448c1baa038bb7bb7265"
+}

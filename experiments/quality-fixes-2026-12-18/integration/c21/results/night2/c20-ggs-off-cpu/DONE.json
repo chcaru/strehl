@@ -1,0 +1,7 @@
+{
+ "unit": "c20-ggs-off-cpu",
+ "master": "91beeb3103a076fb549d2b0f3f473ce363fc852b3fa45a41032c4818ce412235",
+ "seeded_from": "work/c20-ggs-off-cpu/stack.json",
+ "lowest_available_gb": 11.3,
+ "peak_private_gb": 24.32
+}

@@ -46,6 +46,10 @@ import time
 import psutil
 
 LOCKS = pathlib.Path('C:/strehl-scratch/impl/locks')
+# The root's lines: 10 GB for every GPU timing cell; 5 GB only for the two typical-stack cells (night 11 product at
+# the product's limits), the root's word of 2026-12-19 evening; night21b.py sets C21_TIMING_LINE_GB=5 for those two.
+LINE_GB = float(os.environ.get('C21_TIMING_LINE_GB', '10'))
+assert LINE_GB in (5.0, 10.0), LINE_GB
 LOCK, QUEUE, QUIET = LOCKS / 'gpu.lock', LOCKS / 'queue', LOCKS / 'quiet.flag'
 C19 = r'C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe'
 P20 = r'C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe'
@@ -160,8 +164,8 @@ def check_quiet(baseline, flag_mine):
         raise Stop('Wow.exe running')
     if flag_mine and not QUIET.exists():
         raise Stop('the quiet.flag was removed')
-    if psutil.virtual_memory().available / 2 ** 30 < 10:
-        raise Stop('available memory under 10 GB (the root\'s line for the GPU timing cells)')
+    if psutil.virtual_memory().available / 2 ** 30 < LINE_GB:
+        raise Stop('available memory under %g GB (the root\'s line for this cell)' % LINE_GB)
 
 
 def render(root, block, arm, n, baseline, cold, flag_mine):

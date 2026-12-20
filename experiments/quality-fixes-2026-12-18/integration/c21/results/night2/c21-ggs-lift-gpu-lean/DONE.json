@@ -1,0 +1,7 @@
+{
+ "unit": "c21-ggs-lift-gpu-lean",
+ "master": "79f7d1b2d8fd5d5475c275a95f96e55f778a1bba68ae448c1baa038bb7bb7265",
+ "seeded_from": "work/c21-ggs-lift-gpu-lean/stack.json",
+ "lowest_available_gb": 24.7,
+ "peak_private_gb": 25.81
+}

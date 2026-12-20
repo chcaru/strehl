@@ -1,0 +1,21 @@
+{
+ "unit": "typical-cold",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=5,920 wow=0 cpu_load=1 time=19:25",
+  "available_gb": 35.3,
+  "at": "2026-12-19 19:25:32"
+ },
+ "after": {
+  "probe": "idle_s=6,126 wow=0 cpu_load=0 time=19:28",
+  "available_gb": 35.3,
+  "at": "2026-12-19 19:28:58"
+ },
+ "started": "2026-12-19 19:25:32",
+ "memory": {
+  "lowest_available_gb": 8.4,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

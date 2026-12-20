@@ -920,3 +920,116 @@ started again beside it.
 **What this means for installing candidate 21** (ARGUED): the GPU identities hold on the final package, so with the
 switch unset it gives candidate 20's pictures on the GPU fold. What stays open is the rule 51 evidence: the CPU
 fold of candidate 21, the timings against candidate 20, the cost of `lift`, and the desktop's smoothness.
+
+## 26. The night session in units: complete (2026-12-19, 17:53 to 19:32)
+
+**The runner** (`night21b.py`, `run-night21b.sh`; the root's change of the evening: short windows count). Each
+identity render and each timing or smoothness cell is a unit with its own `DONE.json` (`c21\units\<unit>`); the
+runner resumes at the first unit not done. An identity render that ran to its end and wrote its master is evidence
+by itself; its hash is checked at once (off against `91beeb31...`, lift against the GPU lean lift reference). A
+timing or smoothness cell is all or nothing and is redone whole. No attempt limit. Before each unit the runner waits,
+without the lock and writing nothing to the unit, for the flag, the owner away 300 s with wow 0, and 27 GB. While a
+unit runs, its own watchdog reads the last input and Wow.exe every 2 s and kills the unit's process tree by pid at the
+owner's return, at 03:00 or if the flag goes, then removes this lane's lock and tickets. Exercised before the run with
+a planted input at 4 s: the unit and its grandchild were killed at 4.0 s and the lock was released.
+Stop lines: 5 GB for the four-shot CPU-fold renders; 10 GB for everything else, except the two typical-stack cells,
+which ran under 5 GB on the root's word (a), placed last, after the proofs.
+
+**Seeded as done** from their own `stack.json` (whole runs of section 25): `c21-ggs-lift-gpu-lean` (`79f7d1b2...`,
+17:28) and `c20-ggs-off-cpu` (`91beeb31...`, 17:45).
+
+**Two faults of the lane, fixed during the run** (both in `night21b.log`):
+- At 17:53 the runner took the GPU lock itself for the smoothness cell, and the driver's `withlock18.sh` waited on it.
+  I stopped the runner and its tree by pid, released the lock and the driver's ticket, and let every unit take the lock
+  itself. That unit was redone whole (`smooth-capture-incomplete-20261219-175651`).
+- At 18:03 `typical-cold` crossed the 10 GB line (lowest 8.0 GB). The runner held both typical cells for the root
+  (the root answered "a": the 5 GB line, as candidate 20's same cells were timed) and went on with the others. One
+  automatic restart step waited on itself (its own process check matched its command line); I stopped it and
+  restarted the runner by hand at 19:25.
+
+The owner did not come back during any unit after 17:53, so no unit was cut by the owner in this run.
+
+### Identities (MEASURED; all hold)
+
+| Render | Fold, limits | Master | Wall | Fold traces (highlight pass + main) | Peak private | Lowest available |
+| --- | --- | --- | --- | --- | --- | --- |
+| `c21-ggs-lift-gpu-lean` | GPU, lean | `79f7d1b2d8fd5d54...` (the lift reference) | 79 s | 10.2 + 64.0 s | 25.8 GB | 24.7 GB |
+| `c20-ggs-off-cpu` | CPU, lean | `91beeb3103a076fb...` = the lean off reference | 981 s | 113.1 + 860.6 s | 24.3 GB | 11.3 GB |
+| `c21-ggs-off-cpu` | CPU, lean | `91beeb31...` **equal** | 988 s | 113.5 + 868.5 s | 24.6 GB | 11.4 GB |
+| `c21-ggs-lift-cpu` | CPU, lean | `79f7d1b2...` **equal to the GPU fold** | 967 s | 111.9 + 848.6 s | 24.6 GB | 11.9 GB |
+| `c21-ggs-lift-cpu-2` | CPU, lean | `79f7d1b2...` **equal** | 990 s | 111.5 + 872.4 s | 24.5 GB | 12.0 GB |
+| `c21-ggs-off-cpu-2` | CPU, lean | `91beeb31...` **equal** | 985 s | 111.8 + 866.5 s | 24.3 GB | 11.9 GB |
+
+With section 25's three GPU identities, both switch settings give the same pixels on both folds:
+- **off**: candidate 20 equals candidate 21, on the GPU fold and on the CPU fold;
+- **lift**: the CPU fold equals the GPU fold (MEASURED).
+
+**The CPU fold's cost of lift** (n = 2 each, order off, lift, lift, off; DERIVED from the walls):
+- off 988 and 985 s, against lift 967 and 990 s;
+- main fold trace: off 868.5 and 866.5 s, against lift 848.6 and 872.4 s.
+
+No difference is resolvable at n = 2: the spread inside each arm (up to 24 s) is larger than any gap between them.
+Candidate 20's 981 s sits inside both arms.
+
+### Rule 51 timings (MEASURED; `timing21.py`, `summarise20.py`; GPU fold, product limits, alignment solved as the desktop; medians, range in brackets; warm-ups left out)
+
+| Cell | Arm | n | Wall | Main fold trace | Peak working set / private | Lowest available | Other processes' CPU | Master |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| typical (night 11 product), first render, cold cache | candidate 20 | 2 | 49.9 s (49.8..50.0) | 24.2 s | 27.1 / 45.5 GB | 9.6 GB | 332 % of a core | `cc01f466` |
+| | candidate 21, unset | 2 | 49.3 s (49.2..49.4) | 23.8 s | 27.2 / 45.3 GB | 9.9 GB | 367 % | `cc01f466` **equal** |
+| typical, later render, warm | candidate 20 | 3 | 20.6 s (20.4..21.6) | 13.6 s | 25.9 / 41.5 GB | 11.6 GB | 382 % | `cc01f466` |
+| | candidate 21, unset | 3 | 20.7 s (20.6..22.9) | 13.8 s | 24.5 / 40.3 GB | 13.1 GB | 386 % | `cc01f466` |
+| pinned (12-05 scarab, every plane pinned), first render, cold | candidate 21, off | 2 | 57.8 s (57.2..58.4) | 25.9 s | 23.3 / 41.3 GB | 12.9 GB | 380 % | `3e15e96f` |
+| | candidate 21, `lift` | 2 | 58.0 s (57.8..58.2) | 26.7 s | 23.9 / 42.2 GB | 12.8 GB | 362 % | `704a43aa` |
+| pinned, later render, warm | candidate 21, off | 3 | 16.4 s (16.1..18.6) | 9.6 s | 19.0 / 34.4 GB | 17.8 GB | 337 % | `3e15e96f` |
+| | candidate 21, `lift` | 3 | 18.7 s (17.8..18.8) | 10.3 s | 19.2 / 34.6 GB | 17.7 GB | 387 % | `704a43aa` |
+
+What the table shows:
+- **Candidate 20 against 21, switch unset:** equal within the noise, first render and later render. The pixels are
+  equal too. Candidate 20's own figures for the same stack on the night of 12-18 were 51.8 s first and 21.2 s later.
+  So the switch costs nothing when it is off.
+- **Off against lift, on the stack that pins every plane:**
+  - first render: +0.2 s on the medians (+0.3 %), inside the spread;
+  - later render: +2.3 s on the medians (+14 %), with off's range (16.1 to 18.6 s) reaching lift's (17.8 to 18.8 s);
+  - main fold: +0.6 s (+7 %).
+
+  The fold gap is consistent in every run (off 9.4 to 9.7 s, lift 10.1 to 10.4 s), and it is the lift's per-pixel
+  work on the device. Lift is off by default and not offered in the desktop, so this cost is not shipped (ARGUED).
+- **Other processes' CPU** (machine CPU minus the render's tree, per cent of one core) was 330 to 390 %, the same as
+  candidate 20's cells (370 to 465 %). Most of it is the kernel (`System`) and the timing script's own sampling.
+- **Memory:**
+  - every cell's page file was unchanged;
+  - the typical cells' lowest available was 8.4 GB (cold) and 7.9 GB (warm), under the root's 5 GB line for those
+    two cells only, and never under 5 GB;
+  - the pinned cells kept 11.3 GB or more, inside the 10 GB line.
+
+### Smoothness (MEASURED; candidate 18's cells through candidate 19's driver, `smooth21.py`; B = candidate 20's desktop, N = candidate 21's final desktop `desktop-b03534778d92b0f1`; order B B N N B N N B B N; p99 in ms, median over the arm's runs (range); `smoothsum21.py`)
+
+| Cell | B (candidate 20) | N (candidate 21) | Pairs passing (B against N; the two A/A pairs) |
+| --- | --- | --- | --- |
+| Capture: scrub latency / zoom frame time / pan latency / scrub frame time | 19.34 / 2.76 / 18.18 / 3.69 | 19.01 / 2.25 / 18.43 / 3.85 (3.39..4.84) | 4 of 5; A/A 2 of 2 |
+| Capture memory, peak working set / private (MB) | 870.9 / 1,291.7 | 871.2 / 1,291.1 | equal |
+| Develop: the same | 17.78 (17.71..34.27) / 2.35 / 17.59 / 2.15 | 18.26 / 2.44 / 17.58 / 1.96 | **5 of 5**; A/A 2 of 2 |
+| Develop memory | 1,806.1 / 2,391.4 | 1,797.0 / 2,395.9 | equal |
+| Ladder (Depth step): update p99 / frame cost p95 / interval p99 | 1.836 / 1.855 / 17.269 | 1.887 / 1.894 / 17.175 | equal (n = 5 each); memory 262.1 / 692.5 against 258.8 / 686.5 MB |
+
+- The one failing pair (capture, runs 07-B and 06-N) failed on a single p99: scrub frame time, 3.47 to 4.84 ms against
+  a limit of 4.82 ms. Candidate 20's own A/A pairs failed by up to 5 ms on its night.
+- Candidate 21 changes no drawing code: the strehl-ui change is the Checks row's words and mark.
+- **No regression shown** (ARGUED from the figures: the one failure is 0.02 ms over its limit, on one p99, inside the
+  spread both builds have shown).
+
+### Left out, and why
+
+- The ladder and the CPU fold at the product's limits do not fit this PC's free memory (section 11). The CPU fold ran
+  at the lean limits instead, as identities.
+- The read-ahead and ARW cells: no read-ahead or decode code changed.
+- The desktop's sweep and start cells: no calibration or start code changed.
+
+### Lowest available memory in the session
+
+- 7.9 GB, in `typical-warm`, under the root's 5 GB line for that cell. No page-file growth in any unit.
+- The lowest under a 10 GB line was 11.3 GB (`pinned-cold`, `c20-ggs-off-cpu`).
+
+Records: `integration/c21/results/night2/` (per unit: `DONE.json`, the summaries, `timing.jsonl`, the comparisons,
+the renders' `stack.json`; `night21b.log`; `timing-tables.txt`, `smoothness.txt`, `cpu-fold-walls.txt`).

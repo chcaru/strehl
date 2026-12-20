@@ -1,0 +1,22 @@
+{
+ "unit": "typical-cold",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=959 wow=0 cpu_load=5 time=18:02",
+  "available_gb": 34.1,
+  "at": "2026-12-19 18:02:51"
+ },
+ "after": {
+  "probe": "idle_s=1,007 wow=0 cpu_load=6 time=18:03",
+  "available_gb": 35.3,
+  "at": "2026-12-19 18:03:39"
+ },
+ "started": "2026-12-19 18:02:51",
+ "memory": {
+  "lowest_available_gb": 8.0,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "why": "cut (exit) or not complete by its own record; redone whole later (rules 54, 55)"
+}
