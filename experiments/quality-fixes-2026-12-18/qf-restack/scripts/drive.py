@@ -7,6 +7,7 @@
     python -I drive.py <mode> restack <stack id> <out folder of runs>
     python -I drive.py <mode> open    <stack id> <run index>
     python -I drive.py <mode> export
+    python -I drive.py <mode> add-heal <heal json>
     python -I drive.py <mode> snapshot <file>
 
 mode `rehearsal`: candidate 20's package, headless, a scratch catalog, presets and LOCALAPPDATA (no capture
@@ -49,6 +50,8 @@ STOP_GB = 5.0 if sys.argv[1] == 'live' else 10.0
 
 
 def builds_running():
+    if os.environ.get('QF_IGNORE_BUILDS') == '1':  # the root allowed another lane's build during an export
+        return []
     return [p.info['name'] for p in psutil.process_iter(['name'])
             if (p.info['name'] or '').lower() in ('rustc.exe', 'cargo.exe')]
 cmd = sys.argv[2]
@@ -101,7 +104,7 @@ def idle():
     return (int(m.group(1).replace(',', '')) if m else 0), (int(w.group(1)) if w else 1)
 
 
-def acquire(tag):
+def acquire(tag, need_gb=27.0):
     QUEUE.mkdir(parents=True, exist_ok=True)
     ticket = QUEUE / ('%s-qf-restack.txt' % time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()))
     ticket.write_text('qf-restack %s\n' % tag)
@@ -123,7 +126,7 @@ def acquire(tag):
     n = 0
     while True:
         i, w = idle()
-        if i >= 300 and w == 0 and free_gb() >= 27 and (FLAG_IS_MINE or not QUIET.exists()) and not builds_running():
+        if i >= 300 and w == 0 and free_gb() >= need_gb and (FLAG_IS_MINE or not QUIET.exists()) and not builds_running():
             note('%s lock held; idle_s %d wow %d available %.1f GB' % (tag, i, w, free_gb()))
             return ticket
         if n % 20 == 0:
@@ -152,20 +155,22 @@ def engines():
         return []
 
 
-def watch(tag, done):
+def watch(tag, done, stop_gb=None, finish_if_owner_back=False):
     """Polls until done(snapshot) is true; stops on low memory or the owner's return. Returns '' or why."""
     lowest, last_idle = 1e9, 0
     while True:
         fg = free_gb()
         lowest = min(lowest, fg)
         why = ''
-        if fg < STOP_GB:
+        if fg < (STOP_GB if stop_gb is None else stop_gb):
             why = 'available %.1f GB' % fg
         elif time.time() - last_idle > 15:
             last_idle = time.time()
             i, w = idle()
-            if i < 60 or w:
+            if (i < 60 or w) and not finish_if_owner_back:
                 why = 'owner back (idle_s %d wow %d)' % (i, w)
+            elif i < 60 or w:
+                note('%s owner back (idle_s %d wow %d): the export in hand is left to finish' % (tag, i, w))
         if why:
             note('%s STOPPING: %s' % (tag, why))
             call({'operation': 'cancel_stack'})
@@ -249,6 +254,23 @@ elif cmd == 'open-stack':
     note('open-stack: active %s photo %s ready %s backdrop %s' % (
         s.get('active_stack'), json.dumps(s.get('photo'))[:300], s.get('photo_ready'),
         json.dumps((s.get('development') or {}).get('backdrop'))))
+elif cmd == 'add-heal':
+    # The dragonfly's one heal spot (the owner's yes): the recipe the desktop holds now, plus the kept heal, and
+    # nothing else, through the desktop's own set_develop. Refused if the recipe already has heals.
+    heal = json.loads(pathlib.Path(sys.argv[3]).read_text(encoding='utf-8'))['heals']
+    rev, s = snap()
+    recipe = s['development']
+    if recipe.get('heals'):
+        raise SystemExit('the recipe already has heals: %s' % recipe['heals'])
+    recipe = dict(recipe)
+    recipe['heals'] = heal
+    rc, reply = call({'operation': 'set_develop', 'recipe': recipe})
+    if rc != 0:
+        raise SystemExit('set_develop refused')
+    rev, s2 = snap()
+    before, after = s['development'], s2['development']
+    changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+    note('add-heal: fields changed %s; heals now %s' % (changed, json.dumps(after.get('heals'))))
 elif cmd == 'open':
     rc, reply = call({'operation': 'select_run', 'stack_id': int(sys.argv[3]), 'run_index': int(sys.argv[4])})
     for _ in range(120):
@@ -263,13 +285,13 @@ elif cmd == 'export':
     st = s['export_capabilities']['station']
     note('export: ticked %s one_file %s destination %s' % ([t['name'] for t in st['ticked']], st['one_file'],
                                                           s['export_capabilities'].get('destination')))
-    ticket = acquire('export')
+    ticket = acquire('export', 12.0)
     try:
         rc, reply = call({'operation': 'export_ticked_presets'})
         if rc != 0:
             raise SystemExit('export refused')
         time.sleep(5)
-        why, lowest = watch('export', lambda s: not s['export_capabilities']['station']['running'])
+        why, lowest = watch('export', lambda s: not s['export_capabilities']['station']['running'], 10.0, True)
     finally:
         release(ticket)
     rev, s = snap()

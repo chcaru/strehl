@@ -211,6 +211,12 @@ def job_stack(tag, capture, outdir, kv):
     cache.mkdir()
     env = base_env(work, cache)
     map_from = kv.pop('MAP_FROM', None)
+    # STORE_FROM: a hand-written restoration cutoff store put in the private cache before the render (the
+    # review's test of a desktop master: its stored fit, written by hand from the desktop's log).
+    store_from = kv.pop('STORE_FROM', None)
+    if store_from:
+        shutil.copyfile(store_from, cache / 'optical-cutoffs.json')
+        note('%s cutoff store copied from %s' % (tag, store_from))
     for k, v in kv.items():
         if v == '-':
             env.pop(k, None)
