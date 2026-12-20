@@ -1,0 +1,3 @@
+inside the mask: smooth tiles 116; band-1 ratio median 1.406 p90 2.849; over 2: 30
+outside the mask: smooth tiles 211; band-1 ratio median 0.997 p90 1.025; over 2: 8
+tiles inside the mask: 718 of 3263 lit

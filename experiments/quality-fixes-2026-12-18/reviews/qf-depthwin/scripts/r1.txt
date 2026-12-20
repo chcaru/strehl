@@ -1,0 +1,16 @@
+# Batch r1 (my build of ca960d31d): identity, then the cause-separating arms.
+# Identity: switch unset must give 6816d8d2...; the author's window must give 01ef5325... (Lwin2).
+stack Roff r1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\ladder-s4.warpmap.txt
+stack Rwin r1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\L-q\window.json
+# The clamp's engagement, same build both sides.
+stack Rwinu r1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\L-q\window.json STREHL_HULL=unclamped
+# The close-up, today, own solve (its map and depth map make the window for the veil).
+stack Coff r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392
+# Causes: coarse-only and fine-only windows; fused cells opened; the ensemble blend off.
+stack Dcoarse r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\D-coarse\window.json
+stack Dfine r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\D-fine\window.json
+stack Dfused r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\D-fused\window.json
+stack Dens r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-q\window.json STREHL_PYRAMID_ENSEMBLE=off
+stack Doffens r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_PYRAMID_ENSEMBLE=off
+stack Lcoarse r1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\L-coarse\window.json
+stack Lfused r1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\L-fused\window.json

@@ -1,0 +1,21 @@
+A C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff
+B C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff
+change: tiles 14652; over 1 % 4976, over 5 % 1718, over 20 % 378; top: (3904,1792)1.322 (3712,1664)1.301 (6400,2816)1.300 (2688,2816)1.228 (7808,1088)1.148 (6528,1216)0.979 (5760,2624)0.974 (3584,1152)0.955 (8000,1216)0.952 (6272,2816)0.909
+glints (components over white with peak_A > 2): 303 of 922
+  peak B/A       n 303 p1 0.698 p5 0.955 p50 1.006 p95 1.239 p99 1.594
+  integrated B/A n 303 p1 0.728 p5 0.990 p50 1.018 p95 1.850 p99 2.394
+  area>1 B/A     n 303 p1 0.447 p5 0.969 p50 1.030 p95 2.647 p99 3.440
+  lowest peak ratios at  (7400,1161) 0.269 [peakA 2.2] (6835,1681) 0.463 [peakA 5.5] (7387,1145) 0.489 [peakA 2.4] (6900,1664) 0.697 [peakA 2.7] (8777,1943) 0.737 [peakA 2.2]
+  highest peak ratios at (7627,983) 2.044 [peakA 3.9] (8030,1234) 1.769 [peakA 2.2] (7965,1555) 1.621 [peakA 2.3] (7371,1136) 1.595 [peakA 2.5] (7827,1044) 1.549 [peakA 2.9]
+  peak_A 2..4: peak B/A n 119 p5 0.952 p50 1.008 p95 1.413
+  peak_A 4..8: peak B/A n 86 p5 0.952 p50 1.011 p95 1.220
+  peak_A 8..16: peak B/A n 51 p5 0.981 p50 1.001 p95 1.057
+  peak_A 16..1e+09: peak B/A n 47 p5 0.967 p50 1.006 p95 1.052
+  texture (sd of log2 Y inside, B/A) over 176 components of 50 px or more: n 176 p5 0.484 p50 0.942 p95 1.024
+hue: pixels with max channel over 0.5 in A: 104193; distance B-A (stops) p50 0.1482 p99 3.0730 p99.9 6.1744; over 0.1 60364, over 0.25 39286, over 0.5 22603
+rims: pixels with Y_A > 4: 39585
+  ring   1-  4 px: n 54506, mean Y_A 1.8334, mean Y_B / mean Y_A 1.0548; darker by >5 % 0.1206, brighter by >5 % 0.3310
+  ring   4- 16 px: n 228718, mean Y_A 0.3475, mean Y_B / mean Y_A 1.1611; darker by >5 % 0.1433, brighter by >5 % 0.3589
+  ring  16- 64 px: n 1239945, mean Y_A 0.0496, mean Y_B / mean Y_A 1.1668; darker by >5 % 0.1373, brighter by >5 % 0.2354
+  ring  64-256 px: n 7031755, mean Y_A 0.0148, mean Y_B / mean Y_A 1.0568; darker by >5 % 0.0812, brighter by >5 % 0.2288
+ground: 5732 tiles; mean Y_A 1.074e-03 Y_B 1.074e-03; largest |dY| 9.189e-04; largest Y_B 4.062e-02; pixels changed 11583777

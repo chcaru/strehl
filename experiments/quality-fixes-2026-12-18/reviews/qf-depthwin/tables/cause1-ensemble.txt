@@ -1,0 +1,20 @@
+== /c/strehl-scratch/impl/qf-depthwin/work/Doff
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff box (5776,2752 16x16): max 1.529 at (5776, 2752) lit 62; blocks 1
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff box (5712,2688 128x128): max 1.529 at (5776, 2752) lit 62; blocks 13
+== /c/strehl-scratch/impl/qf-depthwin/work/Dwin3
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff box (5776,2752 16x16): max 0.629 at (5776, 2752) lit 123; blocks 1
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff box (5712,2688 128x128): max 0.768 at (5824, 2752) lit 80; blocks 15
+== /c/strehl-scratch/impl/qf-depthwin/work/Dglob3
+C:/strehl-scratch/impl/qf-depthwin/work/Dglob3/master.tiff box (5776,2752 16x16): max 0.864 at (5776, 2752) lit 122; blocks 1
+C:/strehl-scratch/impl/qf-depthwin/work/Dglob3/master.tiff box (5712,2688 128x128): max 1.072 at (5824, 2768) lit 89; blocks 16
+== work/Dens
+work/Dens/master.tiff box (5776,2752 16x16): max 0.629 at (5776, 2752) lit 123; blocks 1
+work/Dens/master.tiff box (5712,2688 128x128): max 0.768 at (5824, 2752) lit 80; blocks 15
+== work/Doffens
+work/Doffens/master.tiff box (5776,2752 16x16): max 1.530 at (5776, 2752) lit 62; blocks 1
+work/Doffens/master.tiff box (5712,2688 128x128): max 1.530 at (5776, 2752) lit 62; blocks 13
+== glare set gain (mean luma over the set, against Doff)
+glare set tables/glare-set-dfly.npz: 33287 px; today mean luma 0.05052
+  C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff: mean luma over the set 0.01432, over today 0.283
+  work/Dens/master.tiff: mean luma over the set 0.01432, over today 0.283
+  work/Doffens/master.tiff: mean luma over the set 0.05052, over today 1.000

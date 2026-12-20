@@ -1,0 +1,4 @@
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs work/XCAF/export.avif: 9504 x 6336; moved by 4 codes or more 0.1088; mid tones (64..400) 0.180 of the frame, mean signed change +3.54 codes, share moved 0.3867; 256 px tiles (mostly mid tone) with mean change over +4: 90, under -4: 25 of 888
+  largest tile mean changes: (5376,1536)-54.7 (7680,768)+37.9 (6144,1536)+37.7 (5888,3072)+37.3 (5632,2560)+34.3 (7424,1792)+30.8 (6144,1280)+30.0 (7424,1280)+28.1
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs work/XCAF/export.avif: moved 0.1088; of the frame: level moved (low-pass over 4) 0.1015, texture only (high-pass over 4, low-pass under 2) 0.0103; moved pixels inside the level-moved area 0.6870 of all moved
+  windowed at level 0: 0.436 of the frame, moved there 0.2404; windowed at some level: 0.553, moved there 0.1969; open at every level: moved there 0.0000; share of all moved px inside some window 1.000

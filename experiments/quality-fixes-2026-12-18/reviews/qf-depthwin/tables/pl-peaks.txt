@@ -1,0 +1,29 @@
+C:/strehl-scratch/impl/qf-depthwin/work/Loff/master.tiff vs self (arm scale over 2: 0.9): fused glints 788; peak ratio p5 0.900 p50 0.900 p95 0.900; integrated ratio p5 0.900 p50 0.900 p95 0.900; peaks over 16: n 30 p50 0.900
+exit 0
+C:/strehl-scratch/impl/qf-depthwin/work/Loff/master.tiff vs C:/strehl-scratch/impl/qf-depthwin/work/Lwin2/master.tiff (arm scale over 2: 1): fused glints 788; peak ratio p5 0.951 p50 1.012 p95 1.153; integrated ratio p5 0.971 p50 1.012 p95 1.157; peaks over 16: n 30 p50 1.005
+exit 0
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff vs C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff (arm scale over 2: 1): fused glints 521; peak ratio p5 0.946 p50 1.012 p95 1.341; integrated ratio p5 0.955 p50 1.015 p95 1.376; peaks over 16: n 52 p50 1.006
+exit 0
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\qf-review-depthwin\scripts\pl.py", line 185, in <module>
+    cmd_peaks(sys.argv[2], sys.argv[3], float(sys.argv[4]) if len(sys.argv) > 4 else 1.0)
+  File "C:\strehl-scratch\impl\qf-review-depthwin\scripts\pl.py", line 172, in cmd_peaks
+    pt, pa, scale, n, *np.percentile(pr, [5, 50, 95]), *np.percentile(ir, [5, 50, 95]),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\lib\_function_base_impl.py", line 4246, in percentile
+    return _quantile_unchecked(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\lib\_function_base_impl.py", line 4510, in _quantile_unchecked
+    return _ureduce(a,
+           ^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\lib\_function_base_impl.py", line 3880, in _ureduce
+    r = func(a, **kwargs)
+        ^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\lib\_function_base_impl.py", line 4669, in _quantile_ureduce_func
+    result = _quantile(arr,
+             ^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\lib\_function_base_impl.py", line 4793, in _quantile
+    slices_having_nans = np.isnan(arr[-1, ...])
+                                  ~~~^^^^^^^^^
+IndexError: index -1 is out of bounds for axis 0 with size 0
+exit 1

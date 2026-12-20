@@ -1,0 +1,4 @@
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff vs comp/CHF/master.tiff; glints: largest channel over 1.00 in either, grown 6 px
+unmasked: textured tiles 911; under 0.85 in either band 0; under 0.92 0
+masked:   textured tiles kept 894 (dropped, under a quarter unmasked: 17); under 0.85 1; under 0.92 4
+  masked fail, tile (6720, 1216): masked 0.815 / 0.787; unmasked 0.960 / 0.943; unmasked share 0.98

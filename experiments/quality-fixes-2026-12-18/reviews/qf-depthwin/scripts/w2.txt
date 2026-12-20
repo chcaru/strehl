@@ -1,0 +1,5 @@
+# Witness renders, the rest (build rv2, plane window, own solve).
+stack P61 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=61-61
+stack P82 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=82-82
+stack P78 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=78-78
+stack P40 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=40-40

@@ -1,0 +1,28 @@
+depth map work/Coff/result.depth.tif, cells (396, 594), rows 4100..4250 (cells 256..266), edge x 751 (cell 46.9)
+  x   480..  495 ( -263 px): focus median  47.3 p10  42.4 p90  51.9, filled 0.00
+  x   496..  511 ( -247 px): focus median  47.4 p10  42.7 p90  52.1, filled 0.00
+  x   512..  527 ( -231 px): focus median  47.6 p10  43.0 p90  52.2, filled 0.00
+  x   528..  543 ( -215 px): focus median  47.8 p10  43.2 p90  52.2, filled 0.00
+  x   544..  559 ( -199 px): focus median  47.9 p10  43.2 p90  52.2, filled 0.00
+  x   560..  575 ( -183 px): focus median  47.9 p10  43.1 p90  52.1, filled 0.00
+  x   576..  591 ( -167 px): focus median  47.8 p10  42.9 p90  52.1, filled 0.00
+  x   592..  607 ( -151 px): focus median  47.6 p10  42.5 p90  52.2, filled 0.00
+  x   608..  623 ( -135 px): focus median  47.3 p10  41.9 p90  52.3, filled 0.00
+  x   624..  639 ( -119 px): focus median  47.0 p10  41.1 p90  52.2, filled 0.00
+  x   640..  655 ( -103 px): focus median  46.6 p10  40.5 p90  52.0, filled 0.00
+  x   656..  671 (  -87 px): focus median  46.0 p10  39.8 p90  51.4, filled 0.00
+  x   672..  687 (  -71 px): focus median  45.0 p10  39.0 p90  50.7, filled 0.00
+  x   688..  703 (  -55 px): focus median  42.8 p10  37.7 p90  49.3, filled 0.00
+  x   704..  719 (  -39 px): focus median  38.2 p10  35.3 p90  46.5, filled 0.00
+  x   720..  735 (  -23 px): focus median  30.8 p10  30.0 p90  41.1, filled 0.00
+  x   736..  751 (   -7 px): focus median  23.7 p10  21.3 p90  33.4, filled 0.20
+  x   752..  767 (   +9 px): focus median  16.4 p10  14.0 p90  26.5, filled 0.20
+  x   768..  783 (  +25 px): focus median  12.2 p10   9.3 p90  22.3, filled 0.20
+  x   784..  799 (  +41 px): focus median  11.4 p10   7.2 p90  20.6, filled 0.30
+  x   800..  815 (  +57 px): focus median  11.3 p10   7.5 p90  20.3, filled 0.30
+  x   816..  831 (  +73 px): focus median  11.3 p10   8.4 p90  20.3, filled 0.30
+  x   832..  847 (  +89 px): focus median  11.3 p10   8.5 p90  20.4, filled 0.20
+  x   848..  863 ( +105 px): focus median  11.5 p10   8.5 p90  20.4, filled 0.20
+  x   864..  879 ( +121 px): focus median  11.9 p10   7.8 p90  20.5, filled 0.20
+eye interior 96..512 px: median 48.3 p10 42.4 p90 53.5; filled 0.01; median of unfilled 48.2
+band 8..48 px: median 38.3 p10 30.6 p90 47.4; filled 0.00; median of unfilled 38.3

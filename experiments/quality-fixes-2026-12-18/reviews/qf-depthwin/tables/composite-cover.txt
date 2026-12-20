@@ -1,0 +1,24 @@
+glare set 33287 px; today glints (luma over 2) 67845 px
+  within   8 px of a glint: 0.001 of the glare set; mask area 0.0041 of the frame
+  within  16 px of a glint: 0.016 of the glare set; mask area 0.0076 of the frame
+  within  32 px of a glint: 0.132 of the glare set; mask area 0.0164 of the frame
+  within  48 px of a glint: 0.297 of the glare set; mask area 0.0270 of the frame
+  within  64 px of a glint: 0.447 of the glare set; mask area 0.0395 of the frame
+  within  96 px of a glint: 0.746 of the glare set; mask area 0.0670 of the frame
+  within 128 px of a glint: 0.781 of the glare set; mask area 0.0972 of the frame
+  within 192 px of a glint: 0.781 of the glare set; mask area 0.1597 of the frame
+  component 1: 3339 px, nearest glint 19 px
+  component 2: 1950 px, nearest glint 347 px
+  component 3: 1461 px, nearest glint 4 px
+  component 4: 10221 px, nearest glint 21 px
+  component 5: 1589 px, nearest glint 18 px
+  component 6: 1757 px, nearest glint 11 px
+  component 7: 1134 px, nearest glint 15 px
+  component 8: 1189 px, nearest glint 17 px
+  component 9: 1084 px, nearest glint 10 px
+  component 10: 1360 px, nearest glint 8 px
+  component 11: 3233 px, nearest glint 335 px
+  component 12: 1093 px, nearest glint 935 px
+  component 13: 1472 px, nearest glint 33 px
+  component 14: 1029 px, nearest glint 348 px
+  component 15: 1376 px, nearest glint 61 px

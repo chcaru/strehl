@@ -1,0 +1,7 @@
+# Witness renders (build rv2, the fusion review's plane window, own solve): single planes of the dragonfly at the
+# focus of the glare set (55), the vein and smooth tile 2 (61), smooth tile 1 (82), the cluster (78), rim 1 (40).
+stack P55 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=55-55
+stack P61 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=61-61
+stack P82 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=82-82
+stack P78 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=78-78
+stack P40 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=40-40

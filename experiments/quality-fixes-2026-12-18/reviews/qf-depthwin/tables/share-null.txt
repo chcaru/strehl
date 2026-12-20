@@ -1,0 +1,12 @@
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin/exports/D-win-HDR.avif: moved 0.2511; of the frame: level moved (low-pass over 4) 0.2152, texture only (high-pass over 4, low-pass under 2) 0.0084; moved pixels inside the level-moved area 0.7229 of all moved
+  windowed at level 0: 0.436 of the frame, moved there 0.5462; windowed at some level: 0.553, moved there 0.4542; open at every level: moved there 0.0002; share of all moved px inside some window 1.000
+C:/strehl-scratch/impl/restack/green-gold-scarab/ladder/green-gold-scarab-ladder-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin/exports/L-win-HDR.avif: moved 0.0836; of the frame: level moved (low-pass over 4) 0.0585, texture only (high-pass over 4, low-pass under 2) 0.0103; moved pixels inside the level-moved area 0.5930 of all moved
+  windowed at level 0: 0.224 of the frame, moved there 0.2567; windowed at some level: 0.294, moved there 0.2454; open at every level: moved there 0.0162; share of all moved px inside some window 0.863
+proxy fitted on C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff / C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif (every 3rd px): |proxy - export| p50 228.0 p90 228.0 codes; share over 4 0.999
+  proxy share moved by 4 or more, C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff -> C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff: 0.1588
+  proxy share moved by 4 or more, C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff -> C:/strehl-scratch/impl/qf-depthwin/work/Dwin/master.tiff: 0.1599
+  proxy share moved by 4 or more, C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff -> C:/strehl-scratch/impl/qf-depthwin/work/Dwin3u/master.tiff: 0.1853
+  proxy share moved by 4 or more, C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff -> C:/strehl-scratch/impl/qf-depthwin/work/Dglob3/master.tiff: 0.3460
+proxy fitted on C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff / C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif (every 3rd px): |proxy - export| p50 228.0 p90 228.0 codes; share over 4 0.999
+  proxy share moved by 4 or more, C:/strehl-scratch/impl/qf-depthwin/work/Dwin/master.tiff -> C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff: 0.0119
+  proxy share moved by 4 or more, C:/strehl-scratch/impl/qf-depthwin/work/Dwin/master.tiff -> C:/strehl-scratch/impl/qf-depthwin/work/Dwin3u/master.tiff: 0.0801

@@ -1,0 +1,43 @@
+# Batch r4 (re-ordered 23:40 after the root's design change: a targeted window, fused cells as today; the cluster
+# no longer claimed). Composite exports for line 7 first; then the witnesses and the veil; the cause arms last.
+develop XCN c20 C:\strehl-scratch\impl\qf-review-depthwin\comp\CN\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0
+develop XC0 c20 C:\strehl-scratch\impl\qf-review-depthwin\comp\C0\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0
+develop XCHF c20 C:\strehl-scratch\impl\qf-review-depthwin\comp\CHF\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0
+develop XCGF c20 C:\strehl-scratch\impl\qf-review-depthwin\comp\CGF\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0
+# Witnesses: the vein and the dimmed small glints (61), the smooth wing tiles near glints (82).
+stack P61 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=61-61
+# The veil: today on the close-up (own solve); its window is made from this render's depth map after it ends.
+stack Coff r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392
+stack P82 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=82-82
+stack Cwin r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\C-q\window.json
+stack P47 rv2 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_QF_PLANE_WINDOW=47-47
+# The root's second bound (00:30): the window everywhere but today's fused cells, at today's white.
+develop XCAF c20 C:\strehl-scratch\impl\qf-review-depthwin\comp\CAF\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0
+stack Cown0 r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\C-own0\window.json
+# The veil's remainder (00:47): Cown0 equals Cwin, so the coarse footprint is not why the veil stays. A global plane
+# window over the depth window's own frames (41..52) and a narrower one (44..50): every mechanism windowed.
+stack P41to52 rv2 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_QF_PLANE_WINDOW=41-52
+# P41to52 reads the veil as plane 47 does: the remainder is in a mechanism the window does not touch. The ensemble
+# blend toward the all-frame mean first (it averaged half of level 0 on the dragonfly's ground).
+stack Cens r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\C-q\window.json STREHL_PYRAMID_ENSEMBLE=off
+stack Coffens r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_PYRAMID_ENSEMBLE=off
+# The builder's list (01:00): the hull and the restoration, window on and off.
+stack Chu r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\C-q\window.json STREHL_HULL=unclamped
+stack Coffhu r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_HULL=unclamped
+stack Crw r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\C-q\window.json STREHL_OPTICAL_RESTORE=off
+stack P10to20 rv2 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_QF_PLANE_WINDOW=10-20
+stack Crof r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_OPTICAL_RESTORE=off
+stack Dcoarse r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\D-coarse\window.json
+stack Dfine r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\D-fine\window.json
+# The pronotum's own in-focus frames (its depth 10..20 at the veil's rows): with P41to52, the two sides' truths for a
+# pyramid-blend test of the veil's remainder (scripts/veilblend.py).
+stack P44to50 rv2 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_QF_PLANE_WINDOW=44-50
+stack P78 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=78-78
+stack P40 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=40-40
+develop XCG c20 C:\strehl-scratch\impl\qf-review-depthwin\comp\CG\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0
+develop XCH c20 C:\strehl-scratch\impl\qf-review-depthwin\comp\CH\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0
+# Coarse levels only against fine levels only.
+# The cluster's remainder (no longer claimed by stage one; kept for the record).
+stack DgOff r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_GLINT_LAYER=off
+stack DgWin r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-q\window.json STREHL_GLINT_LAYER=off
+stack Rwinu r1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\L-q\window.json STREHL_HULL=unclamped

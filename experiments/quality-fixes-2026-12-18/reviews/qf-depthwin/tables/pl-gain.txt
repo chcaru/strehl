@@ -1,0 +1,37 @@
+glare set from C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff vs C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff: 15 components of 1000 px or more, 33287 px
+  3339 px at (6234, 702)
+  1950 px at (5933, 1068)
+  1461 px at (5391, 1475)
+  10221 px at (5311, 1564)
+  1589 px at (4038, 1574)
+  1757 px at (4558, 1595)
+  1134 px at (5064, 1713)
+  1189 px at (4441, 1761)
+  1084 px at (6043, 1769)
+  1360 px at (6495, 2613)
+  3233 px at (2588, 2856)
+  1093 px at (7634, 3723)
+  1472 px at (5370, 4342)
+  1029 px at (3278, 4710)
+  1376 px at (2514, 5731)
+glare set ../tables/glare-set-dfly.npz: 33287 px; today mean luma 0.05052
+  C:/strehl-scratch/impl/qf-depthwin/work/Doff3/master.tiff: mean luma over the set 0.05052, over today 1.000
+  C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff: mean luma over the set 0.01432, over today 0.283
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\qf-review-depthwin\scripts\pl.py", line 277, in <module>
+    cmd_gain(sys.argv[2], sys.argv[3], sys.argv[4:])
+  File "C:\strehl-scratch\impl\qf-review-depthwin\scripts\pl.py", line 267, in cmd_gain
+    ya = luma(tifffile.memmap(p, mode='r'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\tifffile\tifffile.py", line 1631, in memmap
+    with TiffFile(filename, **kwargs) as tif:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\tifffile\tifffile.py", line 4525, in __init__
+    fh = FileHandle(file, mode=mode, name=name, offset=offset, size=size)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\tifffile\tifffile.py", line 12716, in __init__
+    self.open()
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\tifffile\tifffile.py", line 12736, in open
+    self._fh = open(  # noqa: SIM115
+               ^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\strehl-scratch\\impl\\qf-depthwin\\work\\Down\\master.tiff'

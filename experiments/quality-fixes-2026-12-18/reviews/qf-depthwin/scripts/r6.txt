@@ -1,0 +1,6 @@
+# Batch r6 (05:00 on 12-20, the root's veil-seam check): the eye's frames in two halves, so that one half's coarse
+# level can be judged against the other's (circularity), and the rim's frames 30..40, a witness for the depth in the
+# veil's band (the engine's depth map reads 38 there, between the eye's 48 and the pronotum's 11).
+stack P41to46 rv2 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_QF_PLANE_WINDOW=41-46
+stack P47to52 rv2 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_QF_PLANE_WINDOW=47-52
+stack P30to40 rv2 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_QF_PLANE_WINDOW=30-40

@@ -1,0 +1,11 @@
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff / C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff / plane work/P61/master.tiff (index 61, tolerance 3): components 28; dropped for registration 70
+  negative channel: n 2; arm / today median 1.008 (under 0.8: 0); plane / today median 0.257; arm nearer the plane than today 0.00
+    28 px at (6838, 1345): today 2.204 arm 2.211 plane 1.023
+    1075 px at (6746, 1479): today 20.657 arm 20.918 plane 1.019
+  no negative channel: n 26; arm / today median 1.006 (under 0.8: 0); plane / today median 0.934; arm nearer the plane than today 0.35
+    2 px at (5464, 2131): today 0.706 arm 0.669 plane 0.662
+    19 px at (5562, 1898): today 1.850 arm 1.851 plane 1.103
+    31 px at (5568, 1895): today 3.347 arm 3.348 plane 1.105
+    5 px at (4493, 2530): today 1.148 arm 1.149 plane 0.913
+    2 px at (4520, 2352): today 0.988 arm 0.989 plane 0.971
+    8 px at (4439, 2326): today 1.334 arm 1.335 plane 1.069
