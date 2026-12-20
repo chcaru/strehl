@@ -1,0 +1,6 @@
+# qf-review-pinned-auto batch 1: the review's threshold build (exe-thr: the head plus STREHL_REVIEW_AUTO_MIN).
+# GPU fold, candidate 20's maps pinned through STREHL_WARPMAP, private caches. Unset = the head's default auto.
+# 12-05 green-gold scarab, threshold 12000: planes 75..128 lift, the rest the off path (a partial lift).
+stack ggs-thr12000 D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned-auto\work\ggs-thr12000\out STREHL_REVIEW_AUTO_MIN=12000 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+# 12-06 ladder, threshold 1: the eight companions with 1 or 2 pinned photosites lift.
+stack ladder-thr1 D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\qf-review-pinned-auto\work\ladder-thr1\out STREHL_REVIEW_AUTO_MIN=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt

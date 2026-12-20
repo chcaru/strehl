@@ -1,0 +1,38 @@
+off C:\strehl-scratch\impl\qf-pinned-auto\work\ggs-off\out\master.tiff
+lift C:\strehl-scratch\impl\qf-pinned-auto\work\ggs-lift\out\master.tiff
+tol 0.01
+changed pixels 188892 in 3406 regions (8-connected)
+regions under      4 px:   2174 ( 63.8 % of regions),   1.8 % of changed pixels
+regions under     16 px:   3061 ( 89.9 % of regions),   5.1 % of changed pixels
+regions under     64 px:   3314 ( 97.3 % of regions),   9.1 % of changed pixels
+regions under    256 px:   3368 ( 98.9 % of regions),  12.5 % of changed pixels
+regions under   1024 px:   3389 ( 99.5 % of regions),  18.6 % of changed pixels
+regions under   4096 px:   3399 ( 99.8 % of regions),  29.8 % of changed pixels
+regions under  16384 px:   3404 ( 99.9 % of regions),  54.0 % of changed pixels
+largest 15 regions (pixels, bounding box x0 y0 w h):
+    66045   4793  4210  187  747
+    20884   5330  4579  101  550
+    14790   4571  4406   77  571
+     9076   4291  4458   62  274
+     8673   5224  4310   55  325
+     6656   4597  2055  155   97
+     6511   4991  4794   79  296
+     4085   5100  2717   77  135
+     2905   5035  2901   73   81
+     2454   4508  4688   26  210
+     2381   4172  2497   44  101
+     2148   4180  2598   52   72
+     2036   4755  4160   59   72
+     1636   5155  2540   47   60
+     1285   4924  4861   26   88
+ten regions of 64..255 px (pixels, x0 y0 w h):
+      253   5006  4253   17   39
+      231   4603  2075   25   14
+      220   4169  3283   17   23
+      216   5529  4861   18   25
+      206   5070  5001   28   24
+      203   4839  4165   18   37
+      187   5019  2822   24   17
+      177   2166  4636   18   32
+      169   4927  4834   14   22
+      169   5099  4458   29   14

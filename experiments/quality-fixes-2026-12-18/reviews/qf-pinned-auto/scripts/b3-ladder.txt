@@ -1,0 +1,2 @@
+# qf-review-pinned-auto: the ruling's one render, out of turn under the root's quiet flag (exe-thr).
+stack ladder-thr1 D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\qf-review-pinned-auto\work\ladder-thr1\out STREHL_REVIEW_AUTO_MIN=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt

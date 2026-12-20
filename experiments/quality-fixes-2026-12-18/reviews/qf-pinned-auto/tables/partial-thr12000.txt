@@ -1,0 +1,35 @@
+off C:\strehl-scratch\impl\qf-pinned-auto\work\ggs-off\out\master.tiff
+lift C:\strehl-scratch\impl\qf-pinned-auto\work\ggs-lift\out\master.tiff
+partial C:\strehl-scratch\impl\qf-review-pinned-auto\work\ggs-thr12000\out\master.tiff
+depth C:\strehl-scratch\impl\qf-review-pinned-auto\work\ggs-thr12000\result.depth.tif
+lifted planes 75-128, boundaries after planes [74, 128], tol 0.01
+changed pixels (lift vs off): 188892
+all changed pixels                 n   188892  t<0.1   0.8 %  0.1..0.9   5.1 %  t>0.9  94.1 %  median t 1.012
+in-focus plane lifted              n   186332  t<0.1   0.1 %  0.1..0.9   5.2 %  t>0.9  94.7 %  median t 1.013
+in-focus plane not lifted          n     2560  t<0.1  50.3 %  0.1..0.9   0.7 %  t>0.9  49.0 %  median t 0.031
+boundary 0.5..1.5 planes, lifted   n        3  t<0.1   0.0 %  0.1..0.9   0.0 %  t>0.9 100.0 %  median t 1.029
+boundary 0.5..1.5 planes, not lifted n        2  t<0.1   0.0 %  0.1..0.9   0.0 %  t>0.9 100.0 %  median t 1.346
+boundary 1.5..2.5 planes, lifted   n      171  t<0.1   0.0 %  0.1..0.9   9.9 %  t>0.9  90.1 %  median t 0.999
+boundary 1.5..2.5 planes, not lifted n      330  t<0.1   0.0 %  0.1..0.9   2.1 %  t>0.9  97.9 %  median t 0.998
+boundary 2.5..3.5 planes, lifted   n      165  t<0.1   0.0 %  0.1..0.9   0.0 %  t>0.9 100.0 %  median t 1.000
+boundary 2.5..3.5 planes, not lifted n      185  t<0.1   0.0 %  0.1..0.9   3.2 %  t>0.9  96.8 %  median t 0.996
+boundary 3.5..5.5 planes, lifted   n      732  t<0.1   0.0 %  0.1..0.9   0.1 %  t>0.9  99.9 %  median t 1.000
+boundary 3.5..5.5 planes, not lifted n       68  t<0.1   0.0 %  0.1..0.9   0.0 %  t>0.9 100.0 %  median t 0.999
+boundary 5.5..10.5 planes, lifted  n     3390  t<0.1   0.0 %  0.1..0.9   0.4 %  t>0.9  99.6 %  median t 1.000
+boundary 5.5..10.5 planes, not lifted n      301  t<0.1   9.3 %  0.1..0.9   0.0 %  t>0.9  90.7 %  median t 1.000
+boundary 10.5..200.5 planes, lifted n   181871  t<0.1   0.1 %  0.1..0.9   5.3 %  t>0.9  94.6 %  median t 1.014
+boundary 10.5..200.5 planes, not lifted n     1674  t<0.1  75.3 %  0.1..0.9   0.2 %  t>0.9  24.5 %  median t 0.001
+planes 1..10                       n 0
+planes 11..20                      n 0
+planes 21..30                      n 0
+planes 31..40                      n      178  t<0.1 100.0 %  0.1..0.9   0.0 %  t>0.9   0.0 %  median t -0.000
+planes 41..50                      n      307  t<0.1 100.0 %  0.1..0.9   0.0 %  t>0.9   0.0 %  median t -0.000
+planes 51..60                      n      694  t<0.1  82.7 %  0.1..0.9   0.6 %  t>0.9  16.7 %  median t 0.002
+planes 61..70                      n      858  t<0.1  26.7 %  0.1..0.9   0.0 %  t>0.9  73.3 %  median t 0.999
+planes 71..80                      n     1888  t<0.1   0.0 %  0.1..0.9   1.6 %  t>0.9  98.4 %  median t 1.000
+planes 81..90                      n    14884  t<0.1   0.0 %  0.1..0.9   0.5 %  t>0.9  99.5 %  median t 1.000
+planes 91..100                     n    43824  t<0.1   0.1 %  0.1..0.9   2.5 %  t>0.9  97.4 %  median t 1.001
+planes 101..110                    n    88779  t<0.1   0.1 %  0.1..0.9   4.4 %  t>0.9  95.5 %  median t 1.041
+planes 111..120                    n    37480  t<0.1   0.1 %  0.1..0.9  12.2 %  t>0.9  87.7 %  median t 1.053
+planes 121..130                    n 0
+planes 131..140                    n 0

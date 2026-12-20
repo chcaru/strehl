@@ -1,0 +1,7 @@
+capture	records	near_pin>0	near_pin>=256	most near_pin	most auto count	report
+stack-1795713444768-14989	185	0	0	0	None	C:\strehl-scratch\impl\qf-depthwin\work\Dglob3\highlight-report.jsonl
+stack-1796268703331-23913	205	0	0	0	None	C:\strehl-scratch\impl\qf-chroma\work\base-scarab\highlight-report.jsonl
+stack-1796516720085-650	176	152	152	32903	15019	C:\strehl-scratch\impl\qf-pinned-auto\work\ggs-unset-cpuprep\highlight-report.jsonl
+stack-1796555766941-2293	59	5	0	2	None	C:\strehl-scratch\impl\qf-review-fusion\work\Lw20\highlight-report.jsonl
+stack-1796648455445-2293	119	0	0	0	None	C:\strehl-scratch\impl\qf-chroma\work\base-moth\highlight-report.jsonl
+stack-1797591159745-115392	77	0	0	0	None	C:\strehl-scratch\impl\integration\c20\render\n11-c19-cpu-lean\highlight-report.jsonl
