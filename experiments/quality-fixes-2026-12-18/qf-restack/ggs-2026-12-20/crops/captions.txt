@@ -1,0 +1,8 @@
+ggs-violet-patch-x4649-y4609-s400-T1-old-new.png: violet-patch, origin (4649, 4609), 400 px native, T1; left the library master of 12-05 (29aa2e72), right the new master
+ggs-violet-patch-x4649-y4609-s400-T3-old-new.png: violet-patch, origin (4649, 4609), 400 px native, T3; left the library master of 12-05 (29aa2e72), right the new master
+ggs-flame-1-x4696-y4120-s400-T1-old-new.png: flame-1, origin (4696, 4120), 400 px native, T1; left the library master of 12-05 (29aa2e72), right the new master
+ggs-flame-1-x4696-y4120-s400-T3-old-new.png: flame-1, origin (4696, 4120), 400 px native, T3; left the library master of 12-05 (29aa2e72), right the new master
+ggs-flame-2-x4120-y4376-s400-T1-old-new.png: flame-2, origin (4120, 4376), 400 px native, T1; left the library master of 12-05 (29aa2e72), right the new master
+ggs-flame-2-x4120-y4376-s400-T3-old-new.png: flame-2, origin (4120, 4376), 400 px native, T3; left the library master of 12-05 (29aa2e72), right the new master
+ggs-fine-detail-x4000-y5400-s400-T1-old-new.png: fine-detail, origin (4000, 5400), 400 px native, T1; left the library master of 12-05 (29aa2e72), right the new master
+ggs-ground-corner-x0-y0-s256-T2-old-new.png: ground-corner, origin (0, 0), 256 px native, T2; left the library master of 12-05 (29aa2e72), right the new master

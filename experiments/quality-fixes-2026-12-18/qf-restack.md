@@ -647,3 +647,138 @@ butterfly's), the selected node moved to 82; nothing else. The butterfly's captu
 the snapshot.
 
 What remains of the owner's yes: the green-gold scarab, waiting for candidate 21.
+
+## The green-gold scarab (prepared 2026-12-19 evening; waits for the root's word)
+
+Candidate 21 (`desktop-b03534778d92b0f1`) is installed. The owner's yes covers the re-stack of the 12-05
+capture and the seeded ground key. The root asks for the re-stack with
+`STREHL_HIGHLIGHT_PINNED_HUE=lift` in the installed desktop's process environment, the master checked
+against `704a43aa...` (lift; off is `3e15e96f...`).
+
+**Backup (MEASURED, `scripts/backup3.py`).** The present master (`29aa2e72...`, 722,614,997 bytes), its
+`result.strehl-edits.json` (`08bc416f...`), `green-gold-scarab-result-HDR.avif` (`bd039807...`) and
+`-Web.avif` (`077a53d3...`) were in `published-backup\green-gold-scarab\` from the morning; each copy
+still equals its original by SHA-256. Snapshot: scratch copies of the three settings files
+(`projects.json` `ec8c7d3f...`, equal by meaning to the state after the butterfly) and the listings of
+the run folder, the capture folder, the published folder and the run folders' parent.
+
+**A blocker found before the run (VERIFIED in candidate 21's code).** The desktop removes every
+inherited `STREHL_*` variable from the engine's environment before a render
+(`crates/strehl-ui/src/jobs.rs` `configure_render_environment`, line 1177, calling
+`remove_experimental_overrides` on `std::env::vars_os()`; the render logs of every desktop run today say
+"Inherited STREHL_* overrides removed"). Nothing in the desktop passes `STREHL_HIGHLIGHT_PINNED_HUE` on,
+and the integration record calls the switch "not offered in the desktop". So a desktop started with the
+variable re-stacks with the switch off, and the master would be the off master (`3e15e96f...` if the
+desktop takes the same stored cutoff), not `704a43aa...`: the run would stop at the master check by the
+root's own rule.
+
+**The recipe, if run.** Opening the stack seeds the ground key on the present master (measured this
+morning on a copy: pedestal 0.000069, threshold 0.000183); the idle Start carries that recipe into the
+new run, so the new run's key is the one measured on the old master, not the new (a key measured on the
+new 12-05 master read pedestal 0.000061, threshold 0.000162). Everything else in the recipe stays.
+
+## The green-gold scarab replaced (2026-12-20, 03:51 to 04:05)
+
+Candidate 22 (`desktop-524da95a7efa3939`) makes the flame fix the engine's default (pinned hue `auto`),
+so no switch or variable was set. The root installed it at 03:51 and gave the go, with its quiet flag
+naming this lane. The owner was away throughout (`idle_s` 8,828 at the start, 9,351 at the export).
+Scripts, tables and crops are in `qf-restack/ggs-2026-12-20/`.
+
+**A risk found in preparation (VERIFIED by the result).** The session's master `704a43aa...` was
+rendered with an empty cutoff store, so it took the harlequin seed (focus 16,120). The owner's store
+still holds the butterfly capture's fit of 12-06 (focus 22,667), which is nearer this stack's 23,023.
+The root decided that the library gets what the product makes with the owner's own state. The
+installed desktop's master was therefore to be predicted by hash before the library was touched.
+
+**Controls for a tile review (MEASURED; `tables/controls.txt`).** Before any new master existed,
+`scripts/ggs-check.py controls` fixed five measures against `704a43aa...`:
+- M1: tile levels.
+- M1b: placement.
+- M2: flame colour, over the 83,239 px where the fix changes the master.
+- M3: ground corners.
+- M4: specks.
+
+Every negative control failed as required:
+- The off master `3e15e96f...`: 0 % of 103 flame tiles like the fix, and two violet components over
+  50 px.
+- A 1 px shift: read as 1.000 px.
+- The ground raised by 0.001: caught.
+- 30 planted specks and 30 planted pits: caught.
+
+The synthetic positive control failed, so the lane stopped as the root's rule required. It was the
+fixed master sharpened by an unsharp mask (sigma 1 px, amount 0.3). It failed M1 (8.66 against 0.565),
+M2 (86.4 % of tiles against 90 %) and M4 (245 tiles). That arm is far harsher than a real change of
+fit: dark pits went 19 -> 536, where the green scarab's real pair went 550 -> 564. M1 is also
+fragile: a tile whose channel mean is near zero inflates the ratio. The root chose a prediction by
+hash instead. M1 and M1b were dropped; M2, M3 and M4 kept their bounds.
+
+**The prediction P (MEASURED; `tables/p-result.json`).**
+- Route (`scripts/p-render.py`): a headless scratch desktop from candidate 22's package. It used a
+  scratch LOCALAPPDATA, dead-end capture settings, and a scratch catalogue made from this lane's copy
+  of the owner's catalogue, holding only the 12-05 run, with that folder copied in.
+- The same operations as the live run: `select_stack 78` (it seeded the key: pedestal 0.0000689,
+  threshold 0.000183), then `start_stack`.
+- No warp map was placed: the desktop solved its own alignment, as the installed one does.
+- The private store held one hand-written record. The values come from the cutoff lines of the 12-19
+  desktop renders (`evidence/replacement-gs/`: green 0.876, focus 22,667, 63 tiles, residual 0.0021,
+  measured). The gear fields are the A7CR seeds' (`optical-cutoffs.rs`).
+- The 12-19 reviewer had reproduced the desktop's green scarab master bit for bit with the same
+  hand-written value (`qf-review-restack` b13, GSfit2).
+- The owner's store was not opened, copied or hashed.
+- Result: master `3f079b9d70b835d772e00055c4432dc7b9258bd93bb3ee9b54de3d3cd5f30abb`. Its log reads
+  "STORED fit of stack-1796590004308-2293 (focus 22667, this stack 23023 ...)". 57 s; lowest available
+  24.8 GB; the capture and the library's run folder unchanged.
+
+**P judged (MEASURED; `tables/judge-p.txt`): PASS.**
+
+| Measure | P | Off master (control) |
+| --- | --- | --- |
+| M2 flame colour | 97.1 % of 103 tiles nearer the fix; both patch tiles too (d_ref 0.0012 / 0.0005, d_off 0.0036 / 0.0108); violet 882 px, none over 50 px | 0 %; violet 1,261 px, two components over 50 px |
+| M3 ground corners | 0.000043 to 0.000053, equal to `704a43aa`, under the key's threshold | equal |
+| M4 specks | no tile flagged; pits 16 (ref 19), swing 21,591 (ref 23,400) | no tile flagged |
+
+Crops seen (old library master left, P right; the review's `rv.py` transform): the green flames and
+the column zipper along the stripe edges are gone at T1 and T3, and the violet patch is gone.
+
+**The replacement (MEASURED).**
+- The installed desktop was started through the control interface as a native window with the owner's
+  catalogue (only the owner's receiver was running).
+- `select_stack 78` seeded the same key as P (pedestal 0.0000689, threshold 0.000183).
+- Re-stack under the render lock, taken out of turn under the root's flag, with the 5 GB line: 47.5 GB
+  at the start, "Stack saved" in about 60 s, lowest available 26.2 GB.
+- New run: `C:\Users\chris\Pictures\Strehl\strehl-1797767951276-29528-0`. Its `master.tiff` is
+  722,614,995 bytes, SHA-256 `3f079b9d...`: **equal to P**. Its log names the butterfly fit, as P's did.
+- Export with the owner's ticked presets (Web, HDR) under the lock: "Wrote 2 files to
+  D:\edited\macro\insects", lowest available 45.4 GB.
+- The desktop was closed through its window close and exited in 1 s. The receiver still runs. Lock
+  and ticket released.
+
+| New file in `D:\edited\macro\insects` | Bytes | Written | SHA-256 | Beside the old file |
+| --- | --- | --- | --- | --- |
+| `green-gold-scarab-result-HDR (2).avif` | 23,211,161 | 12-20 04:01 | `47e826c0ffff294f...` | `green-gold-scarab-result-HDR.avif` (59,656,775, 12-05, 5 pits) |
+| `green-gold-scarab-result-Web (2).avif` | 1,963,193 | 12-20 04:00 | `2c7eb941bd0a9005...` | `green-gold-scarab-result-Web.avif` (4,579,651, 12-05) |
+
+Both new files are the published files' sizes (9504 x 6336 and 2546 x 1697), nclx 9 / 16 / 9 full
+range, 10 bits, one image (the old HDR file held two image items), with Exif and 0 pits. The HDR
+file's four ground corners read 0.000 nits, all pixels zero: the seeded key holds. That accounts for
+most of the smaller files, the ground being about 60 % of the frame.
+
+Violet in the HDR file (`tables/violet-hdr2.tsv`): 2,232 px, three components of 50 px or more. The
+largest is the 91 px place at (4318, 4682), which the pinned lane found no arm changes. The two
+patches inside the white specular, at (4849, 4809) and (4907, 4576), are gone.
+
+**After (MEASURED; `scripts/verify6.py`, `catalogdiff.py`).**
+- Catalogue against the snapshot: node 78 gained the new run; one run, one photo version and two
+  exports were added; the selected node moved from 82 to 78; nothing else changed.
+- The capture folder and the old run folder equal the snapshot.
+- The published folder only gained the two files.
+- The old master, edits and both old exports still equal their backups by SHA-256.
+- The fit store keeps its time of 12-12 02:37.
+- No key-holding file was opened.
+
+**Kept in scratch.** P's run folder (`C:\strehl-scratch\impl\qf-restack\pwork\out\...`, 812 MB,
+until the root's word) and the scripts and tables. The copy of the old run folder and the decoded
+export were deleted.
+
+Not checked: the four-shot CPU fold (not run, by rule); the Web file's violet count; the new master's
+crops against P, which are not needed since the two are equal bit for bit.
