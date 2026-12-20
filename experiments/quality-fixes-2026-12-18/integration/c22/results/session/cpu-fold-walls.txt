@@ -1,0 +1,3 @@
+c22-ggs-unset-cpu      exit 0 wall 980.0 s fold traces (highlight pass + main) 109.20+864.58 s lowest 27.0 GB peak private 24.26 GB
+c22-ggs-unset-cpu-2    exit 0 wall 973.0 s fold traces (highlight pass + main) 110.02+857.44 s lowest 27.1 GB peak private 24.26 GB
+c22-ggs-off-cpu        exit 0 wall 976.0 s fold traces (highlight pass + main) 110.81+859.20 s lowest 26.8 GB peak private 24.21 GB

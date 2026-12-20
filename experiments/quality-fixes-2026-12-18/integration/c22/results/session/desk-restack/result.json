@@ -1,0 +1,118 @@
+{
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c22b\\package\\Strehl.exe",
+ "exe_sha256": "79af90e00f27bec3c842e1a0fef31b1c975d1f1217a5a56a47c7c86fa9c34593",
+ "capture": "D:\\StrehlCaptures\\stack-1796516720085-650",
+ "map": "C:\\strehl-scratch\\impl\\qf-restack\\work\\ggs\\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt",
+ "map_sha256": "b0a19637564a53e2e5ab113cb2b64c009655807688f8cfe7cf76abc72000d4a9",
+ "line_gb": 5.0,
+ "expected": "704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f",
+ "wall_s": 48.0,
+ "history": [
+  {
+   "action": {
+    "action": "reveal",
+    "path": "\\\\?\\C:\\strehl-scratch\\impl\\integration\\c22\\units\\desk-restack\\w\\out\\strehl-1797762804001-32640-0\\result.tiff"
+   },
+   "finished": 1797762851,
+   "kind": "stack",
+   "log": "\\\\?\\C:\\strehl-scratch\\impl\\integration\\c22\\units\\desk-restack\\w\\out\\strehl-1797762804001-32640-0\\render.log",
+   "outcome": "done",
+   "stack": 3,
+   "summary": "Stack saved",
+   "title": "Stack \u00b7 stack-1796516720085-650",
+   "took_seconds": 47.7766314
+  }
+ ],
+ "checks": [
+  {
+   "fact": "135 of 135 \u00b7 none refused",
+   "mark": "fine",
+   "title": "Every plane read and placed"
+  },
+  {
+   "fact": "135 of 135 planes assembled from four shots",
+   "mark": "fine",
+   "title": "Four-shot planes"
+  },
+  {
+   "fact": "ON (sidecar), reference frame 67, 135 placed / 0 refused, 0.0 s \u00b7 held-out error not measured",
+   "mark": "fact",
+   "title": "Alignment"
+  },
+  {
+   "fact": "Restored with a stored lens cutoff (0.768 cycles/px from stack-1795371396674-6430, focus 16120; this stack 23023): this stack could not measure its own \u00b7 118 of 200 tiles measured (82 near clipping) \u00b7 glints carried around the filter",
+   "mark": "look",
+   "title": "Optical restoration"
+  },
+  {
+   "fact": "Used on 135 of 135 planes; highlights still clipped in the shortest exposure on 135 planes (1 to 135); colour there is not true (clipped colours lifted)",
+   "mark": "look",
+   "title": "Highlight groups"
+  },
+  {
+   "fact": "base members 0.056 / 0.050 px rms across / down over 135 groups; highlight members 0.086 / 0.075 px rms across / down over 68 groups",
+   "mark": "fact",
+   "title": "Stand stillness"
+  },
+  {
+   "fact": "13.13 % of samples brought into sRGB by the knee (limit 1.36)",
+   "mark": "fact",
+   "title": "Colour outside sRGB"
+  },
+  {
+   "fact": "Measured on this stack and applied",
+   "mark": "fine",
+   "title": "Colour fringe refinement"
+  },
+  {
+   "fact": "Field of view scaled to 0.9907 so every frame covers every pixel (0.9 % of the width dropped)",
+   "mark": "fine",
+   "title": "Field of view"
+  },
+  {
+   "fact": "No run of near-empty planes at either end",
+   "mark": "fact",
+   "title": "Empty planes at the ends"
+  },
+  {
+   "fact": "No recorded detail to place",
+   "mark": "fact",
+   "title": "Range covers the subject"
+  },
+  {
+   "fact": "Not measured for this render",
+   "mark": "fact",
+   "title": "Soft spots"
+  },
+  {
+   "fact": "Not measured (four-shot gains only)",
+   "mark": "fact",
+   "title": "Light steady"
+  }
+ ],
+ "stopped": "",
+ "lowest_available_gb": 26.8,
+ "peak_private_gb": 40.92,
+ "input_unchanged": true,
+ "masters": [
+  "C:\\strehl-scratch\\impl\\integration\\c22\\units\\desk-restack\\w\\out\\strehl-1797762804001-32640-0\\master.tiff"
+ ],
+ "master_sha256": "704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f",
+ "log_lines": [
+  "render.log: Inherited STREHL_* overrides removed; STREHL_CACHE_DIR explicitly set to the shared engine cache C:\\strehl-scratch\\impl\\integration\\c22\\units\\desk-restack\\w\\local\\strehl\\warpmaps.",
+  "render.log: highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from C:\\strehl-scratch\\impl\\integration\\c22\\units\\desk-restack\\w\\local\\strehl\\warpmaps\\highlight-plans\\stack-1796516720085-650-db7427a26a7938",
+  "render.log: alignment       : ON (sidecar), reference frame 67, 135 placed / 0 refused, 0.0 s",
+  "render.log: highlights      : device fusion scratch 2 level-0 planes at most (2 off path, 5 lift path)",
+  "render.log: highlights      : device fusion scratch 2 level-0 planes at most (2 off path, 5 lift path)",
+  "render.log: group journal   : 0 measurements reused, 51 measured and kept (STREHL_GROUP_JOURNAL; C:\\strehl-scratch\\impl\\integration\\c22\\units\\desk-restack\\w\\local\\strehl\\warpmaps\\groups\\stack-1796516720085-650-db7427a26a793829.jsonl); 34 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)",
+  "render.log: highlights      : 17 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 6.334-6.388; 8843971 sites replaced or blended (6339241 with a pinned sample in their footprint, 0 of those not fully replaced; 405895 near the",
+  "render.log: highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from C:\\strehl-scratch\\impl\\integration\\c22\\units\\desk-restack\\w\\local\\strehl\\warpmaps\\highlight-plans\\stack-1796516720085-650-db7427a26a7938",
+  "render.log: alignment       : ON (sidecar), reference frame 67, 135 placed / 0 refused, 0.0 s",
+  "render.log: highlights      : device fusion scratch 5 level-0 planes at most (2 off path, 5 lift path)",
+  "render.log: tone subject    : subject 27.0 % of the frame (4063851 quads, from the capture's manifest (plan.subject)); 2.102 % of it set aside as highlights (1.427 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-qua",
+  "render.log: group journal   : 0 measurements reused, 287 measured and kept (STREHL_GROUP_JOURNAL; C:\\strehl-scratch\\impl\\integration\\c22\\units\\desk-restack\\w\\local\\strehl\\warpmaps\\groups\\stack-1796516720085-650-db7427a26a793829.jsonl); 203 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)",
+  "render.log: highlights      : 135 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 6.291-6.414; 70205690 sites replaced or blended (50340084 with a pinned sample in their footprint, 0 of those not fully replaced; 3251229 near"
+ ],
+ "run": "C:\\strehl-scratch\\impl\\integration\\c22\\units\\desk-restack\\w\\out\\strehl-1797762804001-32640-0",
+ "equal": true
+}

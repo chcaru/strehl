@@ -1,0 +1,11 @@
+test-gpu exit 0
+test-cli exit 101
+clippy-gpu exit 0
+clippy-cli exit 101
+fmt-gpu exit 0
+fmt-cli exit 1
+test-ui exit 0
+test-edit exit 0
+clippy-ui exit 0
+fmt-ui exit 0
+done

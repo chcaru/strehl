@@ -1,0 +1,33 @@
+     Running unittests src\lib.rs (target\debug\deps\strehl_gpu-c91aa47ab35df18d.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests\convolve.rs (target\debug\deps\convolve-ddfa90b3ee0f470b.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\convolve-lost.rs (target\debug\deps\convolve_lost-7b45d85884532bd2.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\fold.rs (target\debug\deps\fold-bf382cef6122244d.exe)
+test result: ok. 0 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\fold-lost.rs (target\debug\deps\fold_lost-95cec1b0947c211f.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\graphics-error.rs (target\debug\deps\graphics_error-46e19b003231b956.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\group-check.rs (target\debug\deps\group_check-df1587f95e8ec0ec.exe)
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\group-check-faults.rs (target\debug\deps\group_check_faults-317bfc95afb998ef.exe)
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\group-check-lost.rs (target\debug\deps\group_check_lost-3ea95e2832ab3f36.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\probe-noise.rs (target\debug\deps\probe_noise-0aba46336d6961e1.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\probe-sums.rs (target\debug\deps\probe_sums-9f49f674ef8af695.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\room.rs (target\debug\deps\room-0ec920a7d57f6d69.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\screen-census.rs (target\debug\deps\screen_census-325df253afc7e3fb.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\self-test.rs (target\debug\deps\self_test-aecc9ea8b24fd04a.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\support.rs (target\debug\deps\support-b7b4b78c35ae7845.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\timing.rs (target\debug\deps\timing-972b0be025703f84.exe)
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

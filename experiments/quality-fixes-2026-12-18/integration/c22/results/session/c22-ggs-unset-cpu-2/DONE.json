@@ -1,0 +1,27 @@
+{
+ "unit": "c22-ggs-unset-cpu-2",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=6,056 wow=0 cpu_load=3 time=03:05",
+  "available_gb": 49.8,
+  "at": "2026-12-20 03:05:32"
+ },
+ "after": {
+  "probe": "idle_s=7,035 wow=0 cpu_load=3 time=03:21",
+  "available_gb": 49.7,
+  "at": "2026-12-20 03:21:50"
+ },
+ "started": "2026-12-20 03:05:32",
+ "memory": {
+  "lowest_available_gb": 26.7,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "expected": "79f7d1b2d8fd5d5475c275a95f96e55f778a1bba68ae448c1baa038bb7bb7265",
+ "master": "79f7d1b2d8fd5d5475c275a95f96e55f778a1bba68ae448c1baa038bb7bb7265",
+ "auto_lifted": [
+  135,
+  135
+ ]
+}

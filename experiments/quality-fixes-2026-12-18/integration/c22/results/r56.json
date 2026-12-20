@@ -1,0 +1,240 @@
+{
+ "start": "2026-12-20 02:03:56",
+ "owner_copies": {
+  "projects.json": "ec8c7d3f1985e2fe6a66d4ce8a9c0b4bd97fba6bb82e7c7d6cde430f02d5d937",
+  "develop-presets.json": "6f83d4b2e28a828c54b1851f5ab40d1caba35400e6295adf70b35fc8b0d2d7d5",
+  "export-presets.json": "6f547d35f2d4e9717e7cd83173cba1c030f2f124bb51be81113d8699cade64ba"
+ },
+ "run_folders": 38,
+ "listing_before": [
+  "c69b95d56a0dcd0163c8c08e8c2472d9cf91d06525437d3bcefa822a2a41c33e",
+  226
+ ],
+ "c20_first": {
+  "label": "c20-1",
+  "exe_sha256": "79af90e00f27bec3c842e1a0fef31b1c975d1f1217a5a56a47c7c86fa9c34593",
+  "before": {
+   "projects.json": "fd2d913b4ec916e95bc809cda057807f72c57a675b732944e22bfe50a57d1c20",
+   "develop-presets.json": "6f83d4b2e28a828c54b1851f5ab40d1caba35400e6295adf70b35fc8b0d2d7d5",
+   "export-presets.json": "6f547d35f2d4e9717e7cd83173cba1c030f2f124bb51be81113d8699cade64ba"
+  },
+  "launch": [
+   0,
+   "rehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\state-a\\\\agent-sessions\\\\session-d6eea7fa0d0bf768fc2afcc991f22f82ed22edb1be2a0a5986fdc6877c265d5e\\\\session.json\",\"build\":\"desktop-524da95a7efa3939\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\w-c20-1\\\\desk\\\\c20-1.json.log\"}}"
+  ],
+  "snapshot_exit": 0,
+  "snapshot_keys": [
+   "active_stack",
+   "activities",
+   "adaptive",
+   "application",
+   "before_preview",
+   "busy",
+   "capture",
+   "development",
+   "diagnostics",
+   "display",
+   "error",
+   "export",
+   "export_capabilities",
+   "exposure_ev",
+   "frame_index_base",
+   "frame_performance",
+   "grants",
+   "ground_spots",
+   "headless",
+   "imported_session",
+   "notices",
+   "output_directory",
+   "photo",
+   "photo_history",
+   "photo_ready",
+   "photo_view",
+   "progress_source_identity",
+   "project_list_truncated",
+   "projects",
+   "pyramid_gate",
+   "relief",
+   "relief_held",
+   "revision",
+   "route",
+   "saved_diagnostics",
+   "selected_frame",
+   "selected_region",
+   "semantics",
+   "session",
+   "settings"
+  ],
+  "runs_listed": 46,
+  "export_presets": "{\"color_spaces\": [\"srgb\", \"display_p3\", \"rec2020\"], \"coverage_preserving_formats\": [\"tiff\", \"png\"], \"defaults\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"hdr\": true, \"quality\": 100, \"speed\": 6}, \"destination\": null, \"formats\": [\"avif\", \"tiff\", \"png\", \"jpeg\"], \"hdr_available\": false, \"station\": {\"error\": null, \"loaded\": true, \"one_file\": \"offered\", \"result\": null, \"running\": false, \"ticked\": [{\"id\": \"00000000000000000000000000000001\", \"name\": \"Web\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 2546 px long edge \\u00b7 10-bit\"}, {\"id\": \"00000000000000000000000000000002\", \"name\": \"HDR\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 full size \\u00b7 10-bit\"}]}, \"transparent_coverage\": false, \"view_bundle\": {\"available\": false, \"busy\": false, \"last_export\": null, \"scope\": \"Complete bound artifacts; no original RAWs or developed edit versions\"}}",
+  "errors": [],
+  "shutdown": 0,
+  "after": {
+   "projects.json": "16c4bd8cbc211163a0a43b78666ab0ed99e7ba553540aaafecbd7036edae68f5",
+   "develop-presets.json": "6f83d4b2e28a828c54b1851f5ab40d1caba35400e6295adf70b35fc8b0d2d7d5",
+   "export-presets.json": "6f547d35f2d4e9717e7cd83173cba1c030f2f124bb51be81113d8699cade64ba"
+  },
+  "changed": [
+   "projects.json"
+  ],
+  "log_errors": []
+ },
+ "c19_after_c20": {
+  "label": "c19-1",
+  "exe_sha256": "088348b7118d72fd963c4e1f70408da2b9b51f2c0c542a45e29c048f09dc4cd5",
+  "before": {
+   "projects.json": "16c4bd8cbc211163a0a43b78666ab0ed99e7ba553540aaafecbd7036edae68f5",
+   "develop-presets.json": "6f83d4b2e28a828c54b1851f5ab40d1caba35400e6295adf70b35fc8b0d2d7d5",
+   "export-presets.json": "6f547d35f2d4e9717e7cd83173cba1c030f2f124bb51be81113d8699cade64ba"
+  },
+  "launch": [
+   0,
+   "rehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\state-a\\\\agent-sessions\\\\session-fed42576d447b4595d8723b078b0287cfc328b4752e97675cc3cbf4fbb8cb66a\\\\session.json\",\"build\":\"desktop-b03534778d92b0f1\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\w-c19-1\\\\desk\\\\c19-1.json.log\"}}"
+  ],
+  "snapshot_exit": 0,
+  "snapshot_keys": [
+   "active_stack",
+   "activities",
+   "adaptive",
+   "application",
+   "before_preview",
+   "busy",
+   "capture",
+   "development",
+   "diagnostics",
+   "display",
+   "error",
+   "export",
+   "export_capabilities",
+   "exposure_ev",
+   "frame_index_base",
+   "frame_performance",
+   "grants",
+   "ground_spots",
+   "headless",
+   "imported_session",
+   "notices",
+   "output_directory",
+   "photo",
+   "photo_history",
+   "photo_ready",
+   "photo_view",
+   "progress_source_identity",
+   "project_list_truncated",
+   "projects",
+   "pyramid_gate",
+   "relief",
+   "relief_held",
+   "revision",
+   "route",
+   "saved_diagnostics",
+   "selected_frame",
+   "selected_region",
+   "semantics",
+   "session",
+   "settings"
+  ],
+  "runs_listed": 46,
+  "export_presets": "{\"color_spaces\": [\"srgb\", \"display_p3\", \"rec2020\"], \"coverage_preserving_formats\": [\"tiff\", \"png\"], \"defaults\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"hdr\": true, \"quality\": 100, \"speed\": 6}, \"destination\": null, \"formats\": [\"avif\", \"tiff\", \"png\", \"jpeg\"], \"hdr_available\": false, \"station\": {\"error\": null, \"loaded\": true, \"one_file\": \"offered\", \"result\": null, \"running\": false, \"ticked\": [{\"id\": \"00000000000000000000000000000001\", \"name\": \"Web\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 2546 px long edge \\u00b7 10-bit\"}, {\"id\": \"00000000000000000000000000000002\", \"name\": \"HDR\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 full size \\u00b7 10-bit\"}]}, \"transparent_coverage\": false, \"view_bundle\": {\"available\": false, \"busy\": false, \"last_export\": null, \"scope\": \"Complete bound artifacts; no original RAWs or developed edit versions\"}}",
+  "errors": [],
+  "shutdown": 0,
+  "after": {
+   "projects.json": "16c4bd8cbc211163a0a43b78666ab0ed99e7ba553540aaafecbd7036edae68f5",
+   "develop-presets.json": "6f83d4b2e28a828c54b1851f5ab40d1caba35400e6295adf70b35fc8b0d2d7d5",
+   "export-presets.json": "6f547d35f2d4e9717e7cd83173cba1c030f2f124bb51be81113d8699cade64ba"
+  },
+  "changed": [],
+  "log_errors": []
+ },
+ "c20_after_c19": {
+  "label": "c20-2",
+  "exe_sha256": "79af90e00f27bec3c842e1a0fef31b1c975d1f1217a5a56a47c7c86fa9c34593",
+  "before": {
+   "projects.json": "16c4bd8cbc211163a0a43b78666ab0ed99e7ba553540aaafecbd7036edae68f5",
+   "develop-presets.json": "6f83d4b2e28a828c54b1851f5ab40d1caba35400e6295adf70b35fc8b0d2d7d5",
+   "export-presets.json": "6f547d35f2d4e9717e7cd83173cba1c030f2f124bb51be81113d8699cade64ba"
+  },
+  "launch": [
+   0,
+   "rehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\state-a\\\\agent-sessions\\\\session-8b4ad30076dd1c28732eba405f3a968907f0e3617adb05408e18338eb97c76fa\\\\session.json\",\"build\":\"desktop-524da95a7efa3939\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\w-c20-2\\\\desk\\\\c20-2.json.log\"}}"
+  ],
+  "snapshot_exit": 0,
+  "snapshot_keys": [
+   "active_stack",
+   "activities",
+   "adaptive",
+   "application",
+   "before_preview",
+   "busy",
+   "capture",
+   "development",
+   "diagnostics",
+   "display",
+   "error",
+   "export",
+   "export_capabilities",
+   "exposure_ev",
+   "frame_index_base",
+   "frame_performance",
+   "grants",
+   "ground_spots",
+   "headless",
+   "imported_session",
+   "notices",
+   "output_directory",
+   "photo",
+   "photo_history",
+   "photo_ready",
+   "photo_view",
+   "progress_source_identity",
+   "project_list_truncated",
+   "projects",
+   "pyramid_gate",
+   "relief",
+   "relief_held",
+   "revision",
+   "route",
+   "saved_diagnostics",
+   "selected_frame",
+   "selected_region",
+   "semantics",
+   "session",
+   "settings"
+  ],
+  "runs_listed": 46,
+  "export_presets": "{\"color_spaces\": [\"srgb\", \"display_p3\", \"rec2020\"], \"coverage_preserving_formats\": [\"tiff\", \"png\"], \"defaults\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"hdr\": true, \"quality\": 100, \"speed\": 6}, \"destination\": null, \"formats\": [\"avif\", \"tiff\", \"png\", \"jpeg\"], \"hdr_available\": false, \"station\": {\"error\": null, \"loaded\": true, \"one_file\": \"offered\", \"result\": null, \"running\": false, \"ticked\": [{\"id\": \"00000000000000000000000000000001\", \"name\": \"Web\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 2546 px long edge \\u00b7 10-bit\"}, {\"id\": \"00000000000000000000000000000002\", \"name\": \"HDR\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 full size \\u00b7 10-bit\"}]}, \"transparent_coverage\": false, \"view_bundle\": {\"available\": false, \"busy\": false, \"last_export\": null, \"scope\": \"Complete bound artifacts; no original RAWs or developed edit versions\"}}",
+  "errors": [],
+  "shutdown": 0,
+  "after": {
+   "projects.json": "16c4bd8cbc211163a0a43b78666ab0ed99e7ba553540aaafecbd7036edae68f5",
+   "develop-presets.json": "6f83d4b2e28a828c54b1851f5ab40d1caba35400e6295adf70b35fc8b0d2d7d5",
+   "export-presets.json": "6f547d35f2d4e9717e7cd83173cba1c030f2f124bb51be81113d8699cade64ba"
+  },
+  "changed": [],
+  "log_errors": []
+ },
+ "shot_c19": [
+  0,
+  "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\shots\\\\library-c19.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\shots\\\\library-c19.png.log\",\"pid\":9900,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1571350}}"
+ ],
+ "shot_c20": [
+  0,
+  "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\shots\\\\library-c20.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c22\\\\r56\\\\shots\\\\library-c20.png.log\",\"pid\":30084,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1571350}}"
+ ],
+ "shots_equal": true,
+ "shots_size": [
+  [
+   1680,
+   1050
+  ],
+  [
+   1680,
+   1050
+  ]
+ ],
+ "listing_after": [
+  "c69b95d56a0dcd0163c8c08e8c2472d9cf91d06525437d3bcefa822a2a41c33e",
+  226
+ ],
+ "listing_unchanged": true
+}

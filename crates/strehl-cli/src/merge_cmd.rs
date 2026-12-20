@@ -7675,6 +7675,20 @@ impl BandWorker {
         if let Some(report) = self.gpu.as_ref().and_then(|gpu| gpu.profile_report()) {
             eprintln!("gpu profile     : {report}");
         }
+        // Lane qf-pinned-auto: with the switch set, what the device's fusion
+        // held (2 level-0 planes on the off path, 5 once a frame lifted).
+        #[cfg(feature = "gpu")]
+        if let Some(gpu) = self.gpu.as_ref()
+            && !matches!(
+                crate::highlight_fusion::pinned_hue(),
+                Ok(crate::highlight_fusion::PinnedHue::Off)
+            )
+        {
+            eprintln!(
+                "highlights      : device fusion scratch {} level-0 planes at most (2 off path, 5 lift path)",
+                gpu.fusion_planes()
+            );
+        }
         #[cfg(feature = "gpu")]
         if let (Some(gpu), Some(alt)) = (self.gpu.as_mut(), self.alt.as_ref()) {
             // The other half-stack's totals are in the device's second

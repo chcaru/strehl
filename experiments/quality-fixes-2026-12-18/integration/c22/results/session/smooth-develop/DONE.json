@@ -1,0 +1,22 @@
+{
+ "unit": "smooth-develop",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=4,427 wow=0 cpu_load=2 time=02:38",
+  "available_gb": 50.1,
+  "at": "2026-12-20 02:38:23"
+ },
+ "after": {
+  "probe": "idle_s=4,621 wow=0 cpu_load=6 time=02:41",
+  "available_gb": 49.2,
+  "at": "2026-12-20 02:41:36"
+ },
+ "started": "2026-12-20 02:38:23",
+ "memory": {
+  "lowest_available_gb": 47.1,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "expected": null
+}

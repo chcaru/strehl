@@ -1,0 +1,12 @@
+== pinned-cold (cache cold, complete True)
+  ggs                gpu A n=2 wall 55.5 s (52.9..58.0) ws 23.50 priv 40.84 GB low 27.1 GB others 262% (worst 325%) masters ['3e15e96f']
+  ggs                gpu B n=2 wall 57.2 s (56.7..57.7) ws 23.65 priv 41.64 GB low 26.2 GB others 256% (worst 283%) masters ['704a43aa']
+== pinned-warm (cache warm, complete True)
+  ggs                gpu A n=3 wall 16.1 s (15.6..16.1) ws 18.32 priv 34.47 GB low 32.2 GB others 144% (worst 151%) masters ['3e15e96f']
+  ggs                gpu B n=3 wall 16.9 s (16.6..16.9) ws 18.77 priv 34.96 GB low 31.9 GB others 164% (worst 169%) masters ['704a43aa']
+== typical-cold (cache cold, complete True)
+  product            gpu A n=2 wall 45.8 s (44.8..46.8) ws 27.07 priv 45.18 GB low 22.9 GB others 184% (worst 189%) masters ['cc01f466']
+  product            gpu B n=2 wall 45.5 s (45.3..45.8) ws 26.82 priv 45.03 GB low 23.6 GB others 164% (worst 166%) masters ['cc01f466']
+== typical-warm (cache warm, complete True)
+  product            gpu A n=3 wall 18.8 s (18.4..19.0) ws 23.69 priv 39.30 GB low 26.8 GB others 197% (worst 228%) masters ['cc01f466']
+  product            gpu B n=3 wall 19.4 s (19.3..19.8) ws 24.52 priv 40.07 GB low 26.6 GB others 168% (worst 225%) masters ['cc01f466']

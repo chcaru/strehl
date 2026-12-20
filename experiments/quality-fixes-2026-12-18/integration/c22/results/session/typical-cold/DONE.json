@@ -1,0 +1,25 @@
+{
+ "unit": "typical-cold",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=8,019 wow=0 cpu_load=2 time=03:38",
+  "available_gb": 49.1,
+  "at": "2026-12-20 03:38:15"
+ },
+ "after": {
+  "probe": "idle_s=8,209 wow=0 cpu_load=0 time=03:41",
+  "available_gb": 50.0,
+  "at": "2026-12-20 03:41:25"
+ },
+ "started": "2026-12-20 03:38:15",
+ "memory": {
+  "lowest_available_gb": 23.3,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "expected": {
+  "A": "cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678",
+  "B": "cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678"
+ }
+}

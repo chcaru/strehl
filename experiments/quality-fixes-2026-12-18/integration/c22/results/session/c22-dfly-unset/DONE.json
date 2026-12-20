@@ -1,0 +1,31 @@
+{
+ "unit": "c22-dfly-unset",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=3,666 wow=0 cpu_load=9 time=02:25",
+  "available_gb": 48.4,
+  "at": "2026-12-20 02:25:42"
+ },
+ "after": {
+  "probe": "idle_s=3,740 wow=0 cpu_load=3 time=02:26",
+  "available_gb": 48.5,
+  "at": "2026-12-20 02:26:56"
+ },
+ "started": "2026-12-20 02:25:42",
+ "memory": {
+  "lowest_available_gb": 35.2,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "expected": "754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308",
+ "master": "754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308",
+ "auto_lifted": [
+  0,
+  151
+ ],
+ "auto_lifted_first_read": [
+  0,
+  19
+ ]
+}

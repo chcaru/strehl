@@ -1034,3 +1034,191 @@ What the table shows:
 
 Records: `integration/c21/results/night2/` (per unit: `DONE.json`, the summaries, `timing.jsonl`, the comparisons,
 the renders' `stack.json`; `night21b.log`; `timing-tables.txt`, `smoothness.txt`, `cpu-fold-walls.txt`).
+
+# Candidate 22 (2026-12-20): candidate 21 plus lane qf-pinned-auto
+
+The root's brief of 2026-12-19, late evening, after the PC restarted at 22:21. Scratch
+`C:\strehl-scratch\impl\integration\c22\`; scripts and small results in [integration/c22/](integration/c22/).
+Candidate 21 (`desktop-b03534778d92b0f1`) is installed on the PC since 20:46 on 12-19 and is the base. Why: the
+desktop removes every `STREHL_*` variable before a render, so `lift` could not be used from the desktop; the owner
+said yes to the fix being automatic on such stacks.
+
+## 27. What was merged
+
+| Merge | Branch and head | What it brings |
+| --- | --- | --- |
+| fast-forward | main `4f644638a` | Candidate 21, its records, and the test-only fix of the flaky relief test (`ddf0decfb`) |
+| `532011974` | `impl/qf-pinned-auto` `d26bc9e19` | `STREHL_HIGHLIGHT_PINNED_HUE=auto`, and its separate last commit making `auto` the default: a fused frame takes the lift path only when its companion holds 256 or more photosites at its own pin in its shortest fused rung; otherwise the off path exactly. The lane's record `qf-pinned-auto.md` |
+
+- A clean merge: no file conflicted, no hunk resolved by hand.
+- Code changed since candidate 21: `highlight-fusion.rs` and `merge_cmd.rs` (strehl-cli), `lib.rs` (strehl-gpu), and
+  the setting's declaration in `scripts/check-defaults.py`.
+- **No Pi payload** (VERIFIED by the dependency, as for candidate 21): no crate the Pi's programs are built from
+  changed.
+
+## 28. Checks (MEASURED; `checks22.sh` at `532011974`; candidate 20's target folder; 8 jobs)
+
+| Check | Exit, result | Against candidate 21 (section 17) |
+| --- | --- | --- |
+| `cargo test -p strehl-cli --lib --bins --tests` | 101: 705 passed, 13 failed, 37 ignored | the same 13 names; the lane's tests pass (candidate 21's own log at that point: 702) |
+| the same with the setting `off`, and with `lift` | 101: 705 passed, 13 failed each | the same 13 names |
+| `cargo test -p strehl-gpu` | 0 | as before |
+| `cargo test -p strehl-ui`, and `--features multi-stack` | 0: 2,043 / 2,049 passed | +1 each (the relief test fix on main) |
+| clippy: raw-codec, raw, gpu, ui, ui multi-stack / cli, core | 0 each / 101: 8 + 33 and 26 + 44 errors | the same counts |
+| `cargo fmt --check`: cli, core, raw / the rest | 1 (67, 81 and 4 places, the base's; the cli places 14 lines lower in `merge_cmd.rs`) / 0 | the same |
+| `check-defaults.py` | 1: the same output but the one declaration, which now names `auto` as the default | the same |
+
+The device tests (`strehl-gpu` `group-check` and `group-check-faults`, the CLI's device pins) wait in the GPU queue
+(`devlock22.py`); the session's GPU identities exercise the device fold in any case.
+
+## 29. The package (MEASURED)
+
+- `C:\strehl-scratch\impl\integration\c22\package\`, from `package22.ps1` at `532011974`; exit 0; "Compiling
+  strehl-cli", "strehl-gpu", "strehl-ui" seen.
+- Build **`desktop-bf597180bd4abfbb`**: `Strehl.exe`
+  `851eb9245b49d70fe4e75ae42cc02a33e291975fa76aa2af2110f367b501f3f2`; `strehl-cli.exe`
+  `ecbf3615c3f02798bd05107f825ca496a978a317d818c04d3de42b4bc9ab08a1`. Receipt 9 of 9, no mismatch;
+  `strehl-cli --version` prints the build; the source snapshot equals the head's `crates` (`git diff --no-index`,
+  exit 0); 139 MB with its source.
+- **Rule 56** (`r56_22.py`; candidate 22's desktop against candidate 21's, both scratch copies; fresh scratch copies
+  of the owner's three files): candidate 22 re-saved the library copy once (its `selected` cleared), then candidate
+  21 and candidate 22 read it with nothing changed; the presets the same 850 characters; the Library screenshots
+  equal pixel for pixel; the 38 run folders unchanged. No saved type, field or format changed in the diff.
+- **Smoke checks**, scratch settings throughout:
+  - five Capture fixtures drawn offscreen by candidate 21 and candidate 22: **equal pixel for pixel** (`plan`,
+    `flight`, `glance`, `plan+calibrating-progress`, `plan+survey`);
+  - the remembered-width calibration pass on the stand-in (section 10): 37 RAWs 29 apart, 118 units, step 16, f/8
+    left, as candidate 21's.
+
+## 30. The session, made ready (not run)
+
+One command, only under the root's quiet flag and on its word:
+`bash C:\strehl-scratch\impl\integration\c22\scripts\run-night22.sh`. It refuses without the flag (exercised: exit
+3). `night22.py` is candidate 21's unit runner (section 26) with candidate 22's units. Its watchdog was exercised
+with a unit that has a grandchild: both killed at once, nothing left.
+
+| Unit, in order | What | Expected master |
+| --- | --- | --- |
+| `c22-dfly-unset`, `c22-gw-unset`, `c22-gs-unset`, `c22-ladder-unset` | GPU, the round's limits, alignment pinned to qf-restack's maps; candidate 22, setting unset | `75458842`, `20206763`, `af2f8af5`, `6816d8d2`: candidate 21's |
+| `c22-ggs-unset`, `c22-ggs-off` | the same, the 12-05 green-gold scarab | `704a43aa` (auto takes the lift path), `3e15e96f` |
+| `desk-restack` | a scratch desktop of candidate 22 re-stacks the 12-05 scarab through the control interface (`desk22.py`) | `704a43aa` |
+| `smooth-capture`, `smooth-develop` | the desktop, candidate 21 against 22 | no regression |
+| `pinned-cold`, `pinned-warm` | rule 51, the 12-05 scarab, GPU, product limits, candidate 21 against 22, unset in both | A `3e15e96f`, B `704a43aa` |
+| `c22-ggs-unset-cpu` (twice), `c22-ggs-off-cpu` | the four-shot CPU fold, lean limits | `79f7d1b2`, `91beeb31` |
+| `typical-cold`, `typical-warm` | rule 51, night 11 product, GPU, product limits, candidate 21 against 22, unset; last, under the 5 GB line | both arms `cc01f466` |
+
+- Every master is checked at once against the full SHA-256 in the records; a differing hash stops the runner
+  (exit 5).
+- The typical stack's identity is proved through its timing cells' masters, both arms (the root's answer of
+  2026-12-20): its renders take available memory to about 8 GB, so it cannot run as a 10 GB identity unit.
+- `desk-restack` runs under the 5 GB line (the root's answer of 2026-12-20; `run-night22.sh` sets
+  `DESK_LINE_GB=5`): a desktop re-stack runs at the product's limits, and qf-restack's re-stacks went down to 9.4 GB.
+- After a complete session: the install (`install22.py`), on the owner's standing word, only with no Strehl desktop
+  open and the owner away.
+
+## 31. The second cut: the per-frame threshold is one photosite (the review's ruling, 2026-12-20)
+
+- **Merge `5bbe6e093`** of `impl/qf-pinned-auto` `7bf9dd1db`: the lane's code change `61de4d866` (a fused frame
+  takes the lift path when its companion holds one or more photosites at its pin; the Checks sentence keeps its own
+  256), its record `2aab7dfa4`, and the default commit last again. A clean merge. Code changed since the first cut:
+  `highlight-fusion.rs` and the declaration in `scripts/check-defaults.py`.
+- **The package** (MEASURED; `package22b.ps1`, `C:\strehl-scratch\impl\integration\c22b\package\`; exit 0):
+  build **`desktop-524da95a7efa3939`**; `Strehl.exe`
+  `79af90e00f27bec3c842e1a0fef31b1c975d1f1217a5a56a47c7c86fa9c34593`; `strehl-cli.exe`
+  `e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4`. Receipt 9 of 9, no mismatch; the source
+  snapshot equals the merge's `crates`. The first cut (`desktop-bf597180bd4abfbb`) is deleted and is not to be
+  installed.
+- **Checks** (MEASURED; `checks22.sh` at `5bbe6e093`): the command-line engine tests 705 passed, the same 13
+  failing names, unset, `off` and `lift` alike (the freeze test 5 of 5); `strehl-gpu` 0; desktop 2,043 and
+  2,049 passed; clippy and fmt the base's counts; check-defaults the same but the declaration (one photosite). The
+  device tests (section 28's, run under the lock at 01:40 on the root's word) do not depend on the change.
+- **Rule 56** (`r56_22.py`, the second cut against candidate 21): the same result as the first cut's (section 29).
+- **Smoke:** the five Capture fixtures equal candidate 21's pixel for pixel; the remembered-width pass 37 RAWs 29
+  apart, 118 units, step 16, f/8.
+- **The session's change** (the root's word): the 12-06 ladder now lifts 8 planes, and its master must still be
+  `6816d8d2`. `night22.py` reads the count from the render's highlights line and stops (exit 5) if it is not 8.
+
+## 32. The session: complete (2026-12-20, 02:25 to 03:45), and the install
+
+**The runner** (`night22.py`, section 30, on the second cut `desktop-524da95a7efa3939`) under the root's quiet
+flag, the owner away throughout (idle 3,666 s at the start, 8,424 s at the end; wow 0). No unit was cut and none
+was held. The clock limit was moved from 03:00 to the root's 07:00 before the start.
+
+**One fault of the lane, fixed during the run:** at 02:30 the runner stopped at the ladder's lift check. The check
+read the first of the render's two "lift path" lines (the first pass, 0 of 17 planes); the main pass's line, the
+count the root states, reads 8 of 135. The master was already equal. I changed the check to read the last line,
+corrected the four done units' counts (the first read kept beside it in their `DONE.json`), logged it, and
+restarted the runner at 02:31; it resumed at the next unit.
+
+### Identities (MEASURED; all hold)
+
+| Unit | Fold, limits | Master | Lift path (main pass) | Lowest available |
+| --- | --- | --- | --- | --- |
+| `c22-dfly-unset` | GPU, the round's | `75458842...` equal to candidate 21 | 0 of 151 | 35.2 GB |
+| `c22-gw-unset` | GPU | `20206763...` equal | no fused planes | 39.8 GB |
+| `c22-gs-unset` | GPU | `af2f8af5...` equal | 0 of 182 | 35.5 GB |
+| `c22-ladder-unset` (12-06) | GPU | `6816d8d2...` equal | **8 of 135** | 35.6 GB |
+| `c22-ggs-unset` (12-05, auto) | GPU | `704a43aa...` = candidate 21's lift | 135 of 135 | 36.9 GB |
+| `c22-ggs-off` (12-05, `off`) | GPU | `3e15e96f...` = candidate 21's off | (off) | 36.4 GB |
+| `desk-restack` | a scratch desktop of candidate 22, `start_stack` at its defaults, the 5 GB line | **`704a43aa...` equal** | 135 of 135 | 26.8 GB (peak private 40.9 GB, 48 s) |
+| `c22-ggs-unset-cpu`, `-cpu-2` | CPU, lean | `79f7d1b2...` twice, equal to the GPU lean lift reference | 135 of 135 | 27.0, 26.7 GB |
+| `c22-ggs-off-cpu` | CPU, lean | `91beeb31...` equal | (off) | 26.7 GB |
+
+- **The proof missing for candidate 21:** a render started from the desktop itself takes the lift path. The
+  engine's log says "Inherited STREHL_* overrides removed" and "the lift path on 135 of 135 fused planes", with
+  alignment from the pinned sidecar (135 placed). The capture's listing was unchanged in every unit.
+- **CPU fold walls** (lean limits): auto 980 and 973 s, off 976 s; main fold trace 864.6 and 857.4 s against
+  859.2 s. No cost resolvable at this n (candidate 21's night: 967 to 990 s).
+
+### Rule 51 timings (MEASURED; `timing22.py`, `summarise20.py`; GPU fold, product limits, alignment solved as the desktop; A = candidate 21, B = candidate 22, the setting unset in both; medians, range in brackets; warm-ups left out)
+
+| Cell | A wall | B wall | Main fold trace A / B | Lowest available | Masters |
+| --- | --- | --- | --- | --- | --- |
+| typical (night 11 product), first render, n = 2 | 45.8 s (44.8..46.8) | 45.5 s (45.3..45.8) | 22.2..23.4 / 22.8..23.0 s | 22.9 / 23.6 GB | `cc01f466` both |
+| typical, later render, n = 3 | 18.8 s (18.4..19.0) | 19.4 s (19.3..19.8) | 12.6 / 12.9 s | 26.8 / 26.6 GB | `cc01f466` both |
+| typical, later render, repeated, n = 3 | 18.8 s (18.6..19.4) | 18.9 s (18.8..19.4) | 12.8 / 12.8 s | 26.3 / 26.7 GB | `cc01f466` both |
+| pinned (12-05 scarab), first render, n = 2 | 55.5 s (52.9..58.0) | 57.2 s (56.7..57.7) | 25.4 / 26.6 s | 27.1 / 26.2 GB | `3e15e96f` / `704a43aa` |
+| pinned, later render, n = 3 | 16.1 s (15.6..16.1) | 16.9 s (16.6..16.9) | 9.0 / 9.9 s | 32.2 / 31.9 GB | `3e15e96f` / `704a43aa` |
+
+- **Typical stack:** auto takes the off path on all of its 62 fused planes (0 lifted), and its only extra work is
+  the count. The first warm cell showed B 0.6 s slower with ranges apart; I ran the warm cell once more at once
+  (`typical-warm-2`, the same conditions): 18.8 against 18.9 s, overlapping. Equal within the noise (MEASURED);
+  the first-render cell is equal too.
+- **The 12-05 scarab:** candidate 22 pays the lift, +0.8 s later render (+5 %) and +0.9 s on the main fold, as
+  candidate 21's `lift` did (16.4 against 18.7 s then, which the owner accepted).
+- Other processes' CPU 127 to 262 % of a core; no page-file growth in any unit.
+
+### Smoothness (MEASURED; `smooth22.py`, B = candidate 21's desktop, N = candidate 22's; p99 in ms, medians over 5 runs; `smoothsum22.py`)
+
+| Cell | B | N | Pairs passing |
+| --- | --- | --- | --- |
+| Capture: scrub latency / zoom frame / pan latency / scrub frame | 19.50 / 1.86 / 17.88 / 3.65 | 19.51 / 1.90 / 18.00 / 3.69 | **5 of 5**; A/A 2 of 2 |
+| Capture memory, peak working set / private (MB) | 811.8 / 1,274.6 | 808.6 / 1,214.8 | equal |
+| Develop: the same | 17.75 / 2.61 / 17.45 / 1.13 | 17.48 / 2.24 / 17.37 / 1.14 | 4 of 5; A/A 2 of 2 |
+| Develop memory | 1,801.7 / 2,400.0 | 1,801.4 / 2,373.6 | equal |
+
+The one failing pair (develop, 04-B against 05-N) failed on one p99: zoom frame time 1.61 against 3.49 ms (limit
+2.77); B's 1.61 is the lowest of its five runs and N's median is lower than B's. No drawing code changed. No
+regression shown (ARGUED).
+
+### Lowest available memory in the session
+
+22.2 GB (`typical-warm`); never near any line. The desktop re-stack under its 5 GB line kept 26.8 GB.
+
+### The install (MEASURED; `install22.py`, on the owner's standing word passed on by the root)
+
+- **As found, 03:49:41:** idle 8,707 s, wow 0; no Strehl desktop window open; one receiver, from the install
+  folder; the install folder equal to candidate 21's receipt, 9 of 9.
+- **Roll-back copy:** `%LOCALAPPDATA%\Programs\Strehl-backup-20261220-c21-desktop-b03534778d92b0f1`, checked 9 of 9
+  against candidate 21's receipt.
+- **Receiver stopped at 03:49:43**, the package copied, **started again at 03:49:44** with its own command line and
+  working folder (taken from the process table, not written anywhere).
+- **As left, 03:49:45:** the install folder equal to `c22b`'s receipt, 9 of 9; `strehl-cli --version` prints
+  `desktop-524da95a7efa3939`; the receiver runs from the install folder with the same command line, listening on
+  the same port as before; no other Strehl process.
+- **Roll-back to candidate 21:** stop the receiver, copy the backup folder over the install folder, start the
+  receiver. Candidate 21 reads everything candidate 22 writes (rule 56, sections 29 and 31).
+
+Records: `integration/c22/results/session/` (per unit `DONE.json`, the timing cells' `summary.json` and
+`timing.jsonl`, the renders' `stack.json`, the desktop re-stack's `result.json`, the smoothness comparisons;
+`night22.log`, `timing-tables.txt`, `smoothness.txt`, `cpu-fold-walls.txt`).

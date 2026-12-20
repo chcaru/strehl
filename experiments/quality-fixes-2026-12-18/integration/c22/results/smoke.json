@@ -1,0 +1,67 @@
+{
+ "plan": {
+  "c21": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c21\\fx-plan.png",
+   "exists": true
+  },
+  "c22": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c22\\fx-plan.png",
+   "exists": true
+  },
+  "equal": true
+ },
+ "flight": {
+  "c21": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c21\\fx-flight.png",
+   "exists": true
+  },
+  "c22": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c22\\fx-flight.png",
+   "exists": true
+  },
+  "equal": true
+ },
+ "glance": {
+  "c21": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c21\\fx-glance.png",
+   "exists": true
+  },
+  "c22": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c22\\fx-glance.png",
+   "exists": true
+  },
+  "equal": true
+ },
+ "plan+calibrating-progress": {
+  "c21": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c21\\fx-plan_calibrating-progress.png",
+   "exists": true
+  },
+  "c22": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c22\\fx-plan_calibrating-progress.png",
+   "exists": true
+  },
+  "equal": true
+ },
+ "plan+survey": {
+  "c21": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c21\\fx-plan_survey.png",
+   "exists": true
+  },
+  "c22": {
+   "exit": 0,
+   "png": "C:\\strehl-scratch\\impl\\integration\\c22\\smoke\\c22\\fx-plan_survey.png",
+   "exists": true
+  },
+  "equal": true
+ }
+}

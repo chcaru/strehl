@@ -641,6 +641,9 @@ pub struct GpuFold {
     stats: wgpu::Buffer,
     /// The fusion's regions in `rgbw`, once a companion has been staged.
     fusion_scratch: Option<FusionScratch>,
+    /// The most level-0 planes the fusion's scratch has held for a frame:
+    /// 2 (the green weights), 5 with [`Companion::pinned_lift`].
+    fusion_planes_max: usize,
     /// One storage binding's byte limit on this device.
     binding: u64,
     /// Mapped read-back buffers for level 0's luma, reused.
@@ -1763,6 +1766,7 @@ impl GpuFold {
             comp_upload: Vec::new(),
             stats,
             fusion_scratch: None,
+            fusion_planes_max: 0,
             binding,
             luma_pool: Default::default(),
             next_slot: 0,
@@ -1821,6 +1825,14 @@ impl GpuFold {
             ));
         }
         Some(out)
+    }
+
+    /// The most level-0 planes the highlight fusion's scratch has held for a
+    /// frame since the fold was made: 0 with no fused frame, 2 for the blend's
+    /// green weights, 5 once a frame took `STREHL_HIGHLIGHT_PINNED_HUE`'s lift
+    /// path (its photosite maxima).
+    pub fn fusion_planes(&self) -> usize {
+        self.fusion_planes_max
     }
 
     /// Bytes of device memory the fold holds.
@@ -1990,6 +2002,7 @@ impl GpuFold {
             self.rebind();
         }
         self.fusion_scratch = Some(scratch);
+        self.fusion_planes_max = self.fusion_planes_max.max(planes0 as usize);
         Ok(())
     }
 

@@ -1,0 +1,24 @@
+{
+ "unit": "desk-restack",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=4,124 wow=0 cpu_load=1 time=02:33",
+  "available_gb": 49.2,
+  "at": "2026-12-20 02:33:20"
+ },
+ "after": {
+  "probe": "idle_s=4,269 wow=0 cpu_load=4 time=02:35",
+  "available_gb": 50.1,
+  "at": "2026-12-20 02:35:45"
+ },
+ "started": "2026-12-20 02:33:20",
+ "memory": {
+  "lowest_available_gb": 27.1,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "expected": "704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f",
+ "master": "704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f",
+ "auto_lifted": null
+}

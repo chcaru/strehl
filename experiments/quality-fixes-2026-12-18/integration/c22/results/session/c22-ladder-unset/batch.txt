@@ -1,0 +1,1 @@
+stack c22-ladder-unset D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\integration\c22\work\c22-ladder-unset\out EXE=c22 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt
