@@ -1,0 +1,44 @@
+diff --git a/crates/strehl-cli/src/pixel-shift-cmd.rs b/crates/strehl-cli/src/pixel-shift-cmd.rs
+index 75a8b1793..a6186b47d 100644
+--- a/crates/strehl-cli/src/pixel-shift-cmd.rs
++++ b/crates/strehl-cli/src/pixel-shift-cmd.rs
+@@ -2576,6 +2576,8 @@ impl StackGroups {
+         if let Some(n) = limit {
+             planes.truncate(n);
+         }
++        // Diagnostic (review qf-review-fusion, a depth window): unset, nothing.
++        qf_plane_window(&mut planes)?;
+         ensure!(
+             four > 0,
+             "{PIXEL_SHIFT_ENV}=remosaic: no complete four-shot group is recorded in {}",
+@@ -5651,3 +5653,30 @@ pub(crate) mod tests {
+         assert!(list.planes.contains(&PathBuf::from("sixteen-1.ARW")));
+     }
+ }
++
++/// Diagnostic (review `qf-review-fusion`, a depth window; not for shipping):
++/// `STREHL_QF_PLANE_WINDOW=<lo>-<hi>` keeps only the base planes `lo..=hi`
++/// (zero-based, in plane order) of a four-shot stack; their highlight
++/// companions follow, the others are never read. Unset, nothing changes.
++fn qf_plane_window(planes: &mut Vec<PathBuf>) -> Result<()> {
++    let Ok(v) = std::env::var("STREHL_QF_PLANE_WINDOW") else {
++        return Ok(());
++    };
++    let (lo, hi) = v
++        .trim()
++        .split_once('-')
++        .context("STREHL_QF_PLANE_WINDOW=<lo>-<hi>")?;
++    let (lo, hi): (usize, usize) = (lo.parse()?, hi.parse()?);
++    ensure!(
++        lo <= hi && hi < planes.len(),
++        "STREHL_QF_PLANE_WINDOW={v}: the stack has {} planes",
++        planes.len()
++    );
++    planes.truncate(hi + 1);
++    planes.drain(..lo);
++    eprintln!(
++        "STREHL_QF_PLANE_WINDOW: base planes {lo}..={hi} only ({} planes)",
++        planes.len()
++    );
++    Ok(())
++}

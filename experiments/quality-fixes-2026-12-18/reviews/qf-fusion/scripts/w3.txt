@@ -1,0 +1,10 @@
+# Depth window, step 3 (rv2: the lane head plus STREHL_QF_PLANE_WINDOW): windows about the band edge's focus (index 93), owner's settings, clamped and unclamped. Own solve per window (a 135-frame map is refused for a subset).
+stack Lw5 rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=88-98
+stack Lw5u rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=88-98 STREHL_HULL=unclamped
+stack Lw3 rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=90-96
+stack Lw3u rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=90-96 STREHL_HULL=unclamped
+stack Lw10 rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=83-103
+stack Lw10u rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=83-103 STREHL_HULL=unclamped
+stack Lw20 rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=73-113
+stack Lw20u rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=73-113 STREHL_HULL=unclamped
+stack Dw5 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=73-83

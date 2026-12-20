@@ -1,0 +1,28 @@
+# python -I depthat.py L0s result.depth.tif ...
+edge     (5500,4760 80x230): cells 90, measured 84; focus index p10 89.6 p25 92.3 p50 93.6 p75 94.4 p90 94.8; median contrast 50
+inside   (5440,4760 50x230): cells 60, measured 55; focus index p10 77.1 p25 85.7 p50 91.3 p75 94.8 p90 95.8; median contrast 50
+stripe   (5340,4770 128x128): cells 81, measured 51; focus index p10 73.8 p25 80.6 p50 89.4 p75 93.1 p90 96.9; median contrast 50
+stripe2  (5380,4740 60x250): cells 64, measured 54; focus index p10 84.4 p25 91.8 p50 94.2 p75 97.1 p90 98.1; median contrast 50
+leg      (5130,4610 200x60): cells 56, measured 53; focus index p10 95.0 p25 102.2 p50 105.6 p75 106.8 p90 107.3; median contrast 50
+patch    (4829,4789 41x41): cells 12, measured 12; focus index p10 86.5 p25 93.2 p50 100.5 p75 103.8 p90 104.7; median contrast 50
+flat1    (4080,5320 80x230): cells 75, measured 66; focus index p10 86.5 p25 89.9 p50 92.4 p75 95.3 p90 96.6; median contrast 50
+flat3    (3880,5120 80x230): cells 90, measured 78; focus index p10 91.4 p25 92.4 p50 93.7 p75 94.8 p90 95.5; median contrast 50
+# dragonfly D0s
+cluster  (5765,2745 24x30): cells 6, measured 6; focus index p10 77.5 p25 77.8 p50 78.4 p75 78.6 p90 78.7; median contrast 50
+block    (5776,2752 16x16): cells 1, measured 1; focus index p10 77.6 p25 77.6 p50 77.6 p75 77.6 p90 77.6; median contrast 50
+next     (5840,2784 16x16): cells 1, measured 1; focus index p10 71.7 p25 71.7 p50 71.7 p75 71.7 p90 71.7; median contrast 50
+# python -I levels.py (stripe beside the band)
+C:\strehl-scratch\impl\qf-review-fusion\work\L0s\master.tiff (+0,+0): median 0.31, p99 24.01, share over 4 x white 0.192
+C:\strehl-scratch\impl\qf-review-fusion\work\Lunc\master.tiff (+0,+0): median 0.26, p99 24.01, share over 4 x white 0.192
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw20\master.tiff (-2,-6): median 0.29, p99 24.92, share over 4 x white 0.190
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw10\master.tiff (-3,-8): median 0.31, p99 25.41, share over 4 x white 0.197
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw5\master.tiff (-4,-9): median 0.34, p99 23.69, share over 4 x white 0.212
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw3\master.tiff (-4,-10): median 0.33, p99 23.24, share over 4 x white 0.215
+# pink patch at its own focus (Lp10, 90-110), shift -2 -6
+C:\strehl-scratch\impl\qf-review-fusion\work\Lp10\master.tiff box (4847,4803) r 20: max 41.412; neutral plateau px 0 (value -); bright non-plateau px 996; magenta px 39
+# dragonfly cluster, scatter.py box; Dw5 (73-83) shift -12 4 (phase peak 0.03)
+C:\strehl-scratch\impl\qf-review-fusion\work\D0s\master.tiff box (5776,2752 16x16): max 1.529 at (5776, 2752) lit 62; blocks 1
+C:\strehl-scratch\impl\qf-review-fusion\work\D0s\master.tiff box (5840,2784 16x16): max 0.751 at (5840, 2784) lit 71; blocks 1
+C:\strehl-scratch\impl\qf-review-fusion\work\Dw5\master.tiff box (5764,2756 16x16): max 0.275 at (5760, 2768) lit 191; blocks 3
+C:\strehl-scratch\impl\qf-review-fusion\work\Dw5\master.tiff box (5828,2788 16x16): max 0.681 at (5840, 2784) lit 165; blocks 4
+C:\strehl-scratch\impl\qf-review-fusion\work\Dw5\master.tiff box (5708,2664 128x128): max 0.542 at (5760, 2784) lit 120; blocks 12

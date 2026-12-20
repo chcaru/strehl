@@ -1,0 +1,3 @@
+# Depth window, step 5: the existing per-pixel depth-guided fusion (STREHL_FUSION=depth), candidate 20, GPU fold, ladder and dragonfly.
+stack Lfd c20 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\ladder-s4.warpmap.txt STREHL_FUSION=depth
+stack Dfd c20 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\dfly-s4.warpmap.txt STREHL_FUSION=depth

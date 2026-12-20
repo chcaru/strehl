@@ -1,0 +1,2 @@
+# Depth window, step 4: a window about the pink patch's own focus (index 100), clamped.
+stack Lp10 rv2 D:\StrehlCaptures\stack-1796555766941-2293 STREHL_QF_PLANE_WINDOW=90-110

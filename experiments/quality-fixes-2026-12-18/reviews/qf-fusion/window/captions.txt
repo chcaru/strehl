@@ -1,0 +1,17 @@
+A depth window (review qf-review-fusion, 2026-12-19). Linear masters through the qf-restack transforms (T1
+identity, T3 x 1/4; soft knee, sRGB, 8 bit), the same for every panel; origins in the all-plane master's px,
+each windowed master read at its registered shift. Windows are zero-based plane indices about the band edge's
+focus (93) unless said.
+
+win-edge-clamped-all-w20-w5-w3-5420-4770-180-T1z2.png
+  Green-gold scarab, ladder, owner's settings: all 135 planes (today), +-20, +-5, +-3. Today the band's middle is
+  smooth (held at the frames' floor) and its edge is speckled; with a window the band shows one even fine texture
+  from middle to edge and the edge speckle is gone.
+win-edge-unclamped-all-w20-w5-w3-5420-4770-180-T1z2.png
+  The same with the hull clamp off. All planes: the band beside the stripe falls to black (the coarse
+  under-shoot). +-20: a little left. +-5 and +-3: none, and the same as clamped.
+win-patch-all-w10-p10-4780-4740-140-T3z2.png
+  The pink patch: all planes, +-10 about 93 (violet rims return: the patch's focus, 100, is at the window's
+  edge), and 90..110 about its own focus (as all planes).
+win-dfly-cluster-all-w5-5720-2660-128-T3z3.png
+  Dragonfly cluster: all planes, and 73..83 about its focus (78). The multicoloured blocks are gone.
