@@ -1,0 +1,11 @@
+witness ../work/WPgw127/master.tiff shift onto today (dx, dy) = (1, -18), peak 0.115
+voids: 8 components of 4 px or more, 159 px
+     59 px at (4707, 4907): act 1.00; near depth 129.5; today 0.00591 arm 0.00266 witness 0.00412 -> harm
+     34 px at (4711, 4895): act 1.00; near depth 129.3; today 0.00545 arm 0.00246 witness 0.00327 -> veil removed
+     18 px at (4686, 4925): act 1.00; near depth 129.8; today 0.00714 arm 0.00347 witness 0.00561 -> harm
+     16 px at (4703, 4925): act 1.00; near depth 129.8; today 0.00798 arm 0.00377 witness 0.00495 -> veil removed
+     11 px at (4702, 4911): act 1.00; near depth 129.5; today 0.00578 arm 0.00253 witness 0.00468 -> harm
+     10 px at (4720, 4908): act 1.00; near depth 129.4; today 0.00673 arm 0.00308 witness 0.00429 -> veil removed
+      7 px at (4727, 4894): act 1.00; near depth 129.3; today 0.00526 arm 0.00239 witness 0.00384 -> harm
+      4 px at (4711, 4926): act 1.00; near depth 129.7; today 0.00813 arm 0.00388 witness 0.00536 -> veil removed
+tally: veil removed 4 components 64 px; harm 4 components 95 px; unread 0 components 0 px

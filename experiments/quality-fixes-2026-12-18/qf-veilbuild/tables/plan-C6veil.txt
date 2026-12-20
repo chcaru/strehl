@@ -1,0 +1,13 @@
+grid 1188 x 792 (8 master px a cell): dated 0.395; acted 71709 cells, 0.0762 of the frame; near depth of acted cells p10/p50/p90 [30.9 54.4 61.6]
+    9380 cells (0.0100): master x 2160..5120, y 2728..5040; mean act 0.99; level-2 luma median 58
+    8579 cells (0.0091): master x 0..2296, y 3432..4712; mean act 0.92; level-2 luma median 386
+    5268 cells (0.0056): master x 5264..7520, y 3608..4616; mean act 1.00; level-2 luma median 35
+    4422 cells (0.0047): master x 2600..4584, y 1976..2200; mean act 0.97; level-2 luma median 67
+    3891 cells (0.0041): master x 1480..3504, y 1008..1576; mean act 0.97; level-2 luma median 7
+    3427 cells (0.0036): master x 1864..2584, y 2008..2816; mean act 0.97; level-2 luma median 32
+    3399 cells (0.0036): master x 5184..6464, y 4504..5152; mean act 1.00; level-2 luma median 138
+    3258 cells (0.0035): master x 2592..3432, y 5040..5680; mean act 0.81; level-2 luma median 700
+    3214 cells (0.0034): master x 872..1736, y 4128..4648; mean act 0.78; level-2 luma median 2331
+    3141 cells (0.0033): master x 5608..7248, y 5720..6064; mean act 0.96; level-2 luma median 138
+    3001 cells (0.0032): master x 5536..7304, y 5416..5592; mean act 0.96; level-2 luma median 149
+    2321 cells (0.0025): master x 408..1216, y 5912..6336; mean act 0.81; level-2 luma median 999

@@ -1,0 +1,57 @@
+== Pgw: today Pgw-today, arm Pgw-veil
+veil seam       : STREHL_VEIL_SEAM=on (CPU fold): 199 frames in 50 bins (580 MB), cells 1188x792: 37.1 % dated, 2924 step cells (near depth median 135.9), 96427 cells acted
+== plan
+grid 1188 x 792 (8 master px a cell): dated 0.371; acted 96427 cells, 0.1025 of the frame; near depth of acted cells p10/p50/p90 [ 80.7 135.8 163.2]
+   16148 cells (0.0172): master x 2688..4848, y 4120..6080; mean act 0.93; level-2 luma median 89
+    7473 cells (0.0079): master x 5000..6048, y 2096..3800; mean act 0.98; level-2 luma median 64
+    6141 cells (0.0065): master x 7256..9232, y 2488..3464; mean act 0.94; level-2 luma median -14
+    5398 cells (0.0057): master x 3016..4072, y 2616..3640; mean act 0.87; level-2 luma median 114
+    3917 cells (0.0042): master x 6328..8040, y 1048..1736; mean act 0.99; level-2 luma median -23
+    3570 cells (0.0038): master x 4112..4928, y 2152..3016; mean act 0.90; level-2 luma median 109
+    3133 cells (0.0033): master x 6200..7024, y 3448..4352; mean act 0.89; level-2 luma median 144
+    3129 cells (0.0033): master x 6432..7968, y 176..696; mean act 0.97; level-2 luma median -14
+    2813 cells (0.0030): master x 608..1464, y 5888..6336; mean act 0.97; level-2 luma median 40
+    2637 cells (0.0028): master x 1976..3024, y 4624..5152; mean act 0.98; level-2 luma median 31
+    2530 cells (0.0027): master x 3696..4432, y 3992..4592; mean act 0.98; level-2 luma median 64
+    2262 cells (0.0024): master x 5624..6888, y 1456..1920; mean act 0.96; level-2 luma median -26
+== support (bit for bit outside the plan's support)
+master 9504 x 6336, grid 1188 x 792 (8 px a cell), halo 3 cells
+acted cells 96427 (0.1025 of the frame); support 0.1907 of the frame
+pixels differing: inside the support 3788190, OUTSIDE 107298 first at [(7786, 552), (5895, 1024), (5472, 1536), (7300, 2048), (3703, 2560)]
+VERDICT: something besides the plan differs
+outside the support (halo 3 cells): 107298 differing px
+relative size: max 4.47e+00 p99 3.54e-04 median 4.54e-07; over 1e-6 38556, over 1e-4 2741, over 1e-3 469
+distance to the support: median 8 px, p99 228, max 279; over 1e-4 relative: max distance 258
+in a 512 px block that holds support: 106015 of 107298 (0.9880)
+== far differences (over 64 px from the support; the restoration's frame-wide filter, not the plan)
+far (over 64 px from the support): 11080 px differ (0.0002 of the frame)
+  |d| linear: median 2.10e-09 p99 5.57e-07 max 4.00e-06
+  |d| / value: median 5.69e-07 p99 1.16e-04 max 2.67e-02
+  16-bit display codes: median 0 p99 1 max 2; 10-bit display codes: px moving 1 or more 4, max 1
+    64..128 px: 7206 px, |d| max 2.91e-06, 16-bit codes max 2
+   128..256 px: 3301 px, |d| max 4.00e-06, 16-bit codes max 1
+   256..512 px: 573 px, |d| max 4.02e-07, 16-bit codes max 1
+== audit
+audit exit 0
+today C:/strehl-scratch/impl/qf-veilseam/work/Pgw-today/master.tiff
+arm C:/strehl-scratch/impl/qf-veilseam/work/Pgw-veil/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00007
+detail: textured tiles 51 (band-1 rms over 4 x 0.00399); band 1 ratio p1 1.000 p50 1.000; band 2 ratio p1 1.000 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 359 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 179 in 21 components; components of 4 px or more: 8 (largest 59)
+holes (voids that are also local holes in the arm and not in today): pixels 0, components of 4 px or more: 0 (largest 0)
+ground: tiles 9673, largest change of the tile mean 2.63e-05
+changed (|d| > 3 % and 0.002): share of the frame 0.0001; tiles with over 5 % of px changed 6
+luma mean ratio over lit tiles: median 1.0000 p1 0.9962 p99 1.0002
+  void component 59 px at (4707, 4907)
+  void component 34 px at (4711, 4895)
+  void component 18 px at (4686, 4925)
+  void component 16 px at (4703, 4925)
+== noise split
+smooth tiles 359: ratio median 1.000 p90 1.000
+  never acted on: 225 tiles, median 1.000 p90 1.000, max 1.000
+  acted on (any cell): 134 tiles, median 1.000 p90 1.000, max 1.020
+tiles over 1.50 (x, y master px of the tile corner; ratio; act share; today mean):
+cells a tile 8
+== seam signature
+seam signature: 0 components, 0 px

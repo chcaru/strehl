@@ -1,0 +1,59 @@
+== Pbfly: today Pbfly-today, arm Pbfly-veil
+veil seam       : STREHL_VEIL_SEAM=on (CPU fold): 99 frames in 25 bins (297 MB), cells 1188x792: 90.4 % dated, 12147 step cells (near depth median 62.5), 137290 cells acted
+== plan
+grid 1188 x 792 (8 master px a cell): dated 0.904; acted 137290 cells, 0.1459 of the frame; near depth of acted cells p10/p50/p90 [27.8 59.  88.6]
+   30997 cells (0.0329): master x 5752..9240, y 1872..4472; mean act 0.91; level-2 luma median 673
+   13265 cells (0.0141): master x 2304..4872, y 3816..4680; mean act 0.90; level-2 luma median 207
+   13220 cells (0.0141): master x 5024..6432, y 4440..5952; mean act 0.92; level-2 luma median 1579
+    9509 cells (0.0101): master x 2184..3256, y 2592..3488; mean act 0.74; level-2 luma median 1253
+    9467 cells (0.0101): master x 8496..9384, y 4072..5704; mean act 0.88; level-2 luma median 414
+    8805 cells (0.0094): master x 7248..8176, y 4640..5448; mean act 0.74; level-2 luma median 1346
+    6328 cells (0.0067): master x 1896..2720, y 3552..4384; mean act 0.79; level-2 luma median 1472
+    4643 cells (0.0049): master x 7136..8360, y 5568..6328; mean act 0.89; level-2 luma median 286
+    4538 cells (0.0048): master x 4056..5152, y 4632..5888; mean act 0.86; level-2 luma median 1136
+    3439 cells (0.0037): master x 5048..5728, y 3464..4064; mean act 0.81; level-2 luma median 1090
+    2062 cells (0.0022): master x 368..904, y 336..920; mean act 1.00; level-2 luma median 3388
+    1658 cells (0.0018): master x 248..912, y 4280..4744; mean act 0.90; level-2 luma median 422
+== support (bit for bit outside the plan's support)
+master 9504 x 6336, grid 1188 x 792 (8 px a cell), halo 3 cells
+acted cells 137290 (0.1459 of the frame); support 0.2646 of the frame
+pixels differing: inside the support 12451289, OUTSIDE 1463509 first at [(1576, 0), (471, 512), (2860, 1024), (5385, 1536), (258, 2048)]
+VERDICT: something besides the plan differs
+outside the support (halo 3 cells): 1463509 differing px
+relative size: max 3.76e+01 p99 5.59e-04 median 5.94e-07; over 1e-6 580750, over 1e-4 55928, over 1e-3 8927
+distance to the support: median 16 px, p99 773, max 1110; over 1e-4 relative: max distance 1092
+in a 512 px block that holds support: 1309733 of 1463509 (0.8949)
+== far differences (over 64 px from the support; the restoration's frame-wide filter, not the plan)
+far (over 64 px from the support): 363973 px differ (0.0060 of the frame)
+  |d| linear: median 3.35e-08 p99 4.11e-05 max 2.66e-03
+  |d| / value: median 9.75e-07 p99 6.85e-04 max 1.79e+01
+  16-bit display codes: median 0 p99 4 max 107; 10-bit display codes: px moving 1 or more 2033, max 2
+    64..128 px: 74910 px, |d| max 3.70e-04, 16-bit codes max 35
+   128..256 px: 110596 px, |d| max 2.66e-03, 16-bit codes max 107
+   256..512 px: 118794 px, |d| max 2.28e-03, 16-bit codes max 103
+   512..1024 px: 57731 px, |d| max 1.01e-03, 16-bit codes max 56
+  1024..inf px: 1942 px, |d| max 1.44e-04, 16-bit codes max 4
+== audit
+audit exit 0
+today C:/strehl-scratch/impl/qf-veilseam/work/Pbfly-today/master.tiff
+arm C:/strehl-scratch/impl/qf-veilseam/work/Pbfly-veil/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00900
+detail: textured tiles 3863 (band-1 rms over 4 x 0.00893); band 1 ratio p1 1.000 p50 1.000; band 2 ratio p1 1.000 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 1264 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 17 in 1 components; components of 4 px or more: 1 (largest 17)
+holes (voids that are also local holes in the arm and not in today): pixels 0, components of 4 px or more: 0 (largest 0)
+ground: tiles 1381, largest change of the tile mean 2.89e-05
+changed (|d| > 3 % and 0.002): share of the frame 0.0014; tiles with over 5 % of px changed 133
+luma mean ratio over lit tiles: median 1.0000 p1 0.9946 p99 1.0000
+  void component 17 px at (6192, 6312)
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (640, 5568): 0.271, 0.0015, 0.952, 0.000
+  (640, 5504): 0.059, 0.0022, 0.998, 0.000
+== noise split
+smooth tiles 1264: ratio median 1.000 p90 1.000
+  never acted on: 901 tiles, median 1.000 p90 1.000, max 1.000
+  acted on (any cell): 363 tiles, median 1.000 p90 1.000, max 1.007
+tiles over 1.50 (x, y master px of the tile corner; ratio; act share; today mean):
+cells a tile 8
+== seam signature
+seam signature: 0 components, 0 px

@@ -1,0 +1,5 @@
+magenta: today 20396 px, arm 20366 px; new in the arm 0 px, components of 4 px or more 0 (largest 0)
+deep blue: today 10976 px, arm 10980 px; new in the arm 1 px, components of 4 px or more 0 (largest 1)
+classes exit 0
+C:/strehl-scratch/impl/qf-veilseam/work/Pdfly-today/master.tiff vs C:/strehl-scratch/impl/qf-veilseam/work/Pdfly-veil/master.tiff: dark-blue rim pixels 0 in 0 components; components of 4 px or more 0 (largest 0)
+bluerim exit 0

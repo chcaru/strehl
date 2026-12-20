@@ -1,0 +1,48 @@
+witness ../work/W27to32/master.tiff shift onto today (dx, dy) = (36, 11), peak 0.147
+voids: 45 components of 4 px or more, 4238 px
+   1214 px at (1108, 2040): act 0.94; today 0.00634 arm 0.00281 witness 0.00300 -> veil removed
+    742 px at (1262, 2011): act 0.98; today 0.00686 arm 0.00307 witness 0.00298 -> veil removed
+    467 px at (1414, 2030): act 0.57; today 0.01182 arm 0.00511 witness 0.00494 -> veil removed
+    394 px at (536, 6242): act 0.77; today 0.06095 arm 0.02933 witness 0.14382 -> harm
+    320 px at (1463, 2008): act 0.55; today 0.01247 arm 0.00552 witness 0.00564 -> veil removed
+    141 px at (1211, 2023): act 1.00; today 0.00556 arm 0.00255 witness 0.00224 -> veil removed
+     82 px at (1384, 1987): act 1.00; today 0.00797 arm 0.00360 witness 0.00379 -> veil removed
+     76 px at (1259, 2023): act 1.00; today 0.00563 arm 0.00258 witness 0.00240 -> veil removed
+     67 px at (1332, 2141): act 0.67; today 0.00997 arm 0.00465 witness 0.00444 -> veil removed
+     65 px at (1153, 2172): act 1.00; today 0.00953 arm 0.00457 witness 0.00570 -> veil removed
+     62 px at (1264, 2103): act 1.00; today 0.01022 arm 0.00477 witness 0.00519 -> veil removed
+     52 px at (1384, 1927): act 1.00; today 0.00604 arm 0.00286 witness 0.00302 -> veil removed
+     51 px at (1419, 1953): act 1.00; today 0.00884 arm 0.00409 witness 0.00507 -> veil removed
+     44 px at (1267, 2098): act 1.00; today 0.01157 arm 0.00551 witness 0.00584 -> veil removed
+     41 px at (1240, 2060): act 1.00; today 0.00922 arm 0.00447 witness 0.00444 -> veil removed
+     35 px at (1397, 1976): act 1.00; today 0.00765 arm 0.00365 witness 0.00353 -> veil removed
+     29 px at (1427, 1968): act 1.00; today 0.01265 arm 0.00605 witness 0.00621 -> veil removed
+     29 px at (1333, 2003): act 1.00; today 0.00596 arm 0.00284 witness 0.00256 -> veil removed
+     29 px at (1250, 2195): act 1.00; today 0.01054 arm 0.00510 witness 0.00534 -> veil removed
+     28 px at (1200, 2138): act 1.00; today 0.00949 arm 0.00449 witness 0.00481 -> veil removed
+     26 px at (1495, 1971): act 1.00; today 0.01146 arm 0.00534 witness 0.00526 -> veil removed
+     26 px at (1338, 2121): act 1.00; today 0.01235 arm 0.00582 witness 0.00662 -> veil removed
+     19 px at (1414, 1968): act 0.50; today 0.00834 arm 0.00386 witness 0.00477 -> veil removed
+     17 px at (1395, 1934): act 1.00; today 0.00722 arm 0.00347 witness 0.00392 -> veil removed
+     17 px at (1244, 2016): act 1.00; today 0.00513 arm 0.00247 witness 0.00237 -> veil removed
+     16 px at (1260, 2148): act 1.00; today 0.01256 arm 0.00603 witness 0.00592 -> veil removed
+     14 px at (1145, 2169): act 1.00; today 0.01103 arm 0.00531 witness 0.00611 -> veil removed
+     13 px at (1513, 2070): act 1.00; today 0.01467 arm 0.00718 witness 0.00781 -> veil removed
+     11 px at (1115, 2097): act 1.00; today 0.00597 arm 0.00289 witness 0.00312 -> veil removed
+     11 px at (1319, 2156): act 1.00; today 0.01176 arm 0.00551 witness 0.00683 -> veil removed
+     11 px at (1209, 2159): act 1.00; today 0.01059 arm 0.00512 witness 0.00569 -> veil removed
+     10 px at (1238, 2046): act 1.00; today 0.00837 arm 0.00411 witness 0.00392 -> veil removed
+      8 px at (1498, 1967): act 1.00; today 0.01307 arm 0.00623 witness 0.00692 -> veil removed
+      8 px at (1373, 1998): act 1.00; today 0.00780 arm 0.00384 witness 0.00349 -> veil removed
+      8 px at (1250, 2152): act 1.00; today 0.01087 arm 0.00523 witness 0.00527 -> veil removed
+      8 px at (1198, 2158): act 1.00; today 0.01058 arm 0.00501 witness 0.00542 -> veil removed
+      7 px at (1133, 2094): act 1.00; today 0.00742 arm 0.00350 witness 0.00747 -> harm
+      7 px at (1345, 2124): act 1.00; today 0.01166 arm 0.00530 witness 0.00606 -> veil removed
+      6 px at (1276, 2116): act 1.00; today 0.01106 arm 0.00538 witness 0.00566 -> veil removed
+      5 px at (1420, 1943): act 1.00; today 0.00963 arm 0.00466 witness 0.00551 -> veil removed
+      5 px at (1136, 2112): act 1.00; today 0.00786 arm 0.00365 witness 0.00301 -> veil removed
+      5 px at (1348, 2118): act 1.00; today 0.01391 arm 0.00664 witness 0.00760 -> veil removed
+      4 px at (1395, 1940): act 1.00; today 0.00671 arm 0.00332 witness 0.00372 -> veil removed
+      4 px at (1455, 2060): act 1.00; today 0.01284 arm 0.00618 witness 0.00668 -> veil removed
+      4 px at (1283, 2213): act 1.00; today 0.01153 arm 0.00572 witness 0.00732 -> veil removed
+tally: veil removed 43 components 3837 px; harm 2 components 401 px; unread 0 components 0 px

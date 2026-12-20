@@ -1,0 +1,55 @@
+witness ../work/WPdfly51/master.tiff shift onto today (dx, dy) = (-6, 14), peak 0.079
+voids: 52 components of 4 px or more, 6354 px
+   3122 px at (5447, 1602): act 0.88; near depth 57.8; today 0.02872 arm 0.00942 witness 0.00917 -> veil removed
+    549 px at (5452, 1642): act 1.00; near depth 57.8; today 0.01106 arm 0.00425 witness 0.00855 -> harm
+    527 px at (5065, 1714): act 1.00; near depth 50.1; today 0.02601 arm 0.01111 witness 0.00990 -> veil removed
+    461 px at (5323, 1577): act 1.00; near depth 54.8; today 0.01165 arm 0.00503 witness 0.00767 -> harm
+    248 px at (6002, 1815): act 1.00; near depth 67.4; today 0.01477 arm 0.00663 witness nan -> unread
+    193 px at (5115, 1743): act 1.00; near depth 50.1; today 0.00906 arm 0.00396 witness 0.00464 -> veil removed
+    158 px at (4565, 1621): act 0.33; near depth 52.9; today 0.03504 arm 0.01439 witness 0.01902 -> veil removed
+    136 px at (3070, 5738): act 1.00; near depth 82.0; today 0.04960 arm 0.02216 witness nan -> unread
+    134 px at (5509, 1674): act 1.00; near depth 58.7; today 0.00689 arm 0.00311 witness 0.00951 -> harm
+     78 px at (5353, 1575): act 1.00; near depth 54.8; today 0.02389 arm 0.01114 witness 0.00868 -> veil removed
+     74 px at (4588, 1623): act 0.50; near depth 52.9; today 0.05486 arm 0.02481 witness 0.01156 -> veil removed
+     73 px at (4975, 2195): act 0.83; near depth 57.9; today 0.00894 arm 0.00401 witness 0.00397 -> veil removed
+     59 px at (6132, 1007): act 0.56; near depth 45.2; today 0.01089 arm 0.00452 witness nan -> unread
+     58 px at (6052, 1800): act 1.00; near depth 67.6; today 0.04434 arm 0.02102 witness nan -> unread
+     48 px at (4522, 1819): act 1.00; near depth 54.4; today 0.00646 arm 0.00303 witness 0.00714 -> harm
+     48 px at (2531, 5753): act 1.00; near depth 81.6; today 0.04514 arm 0.02113 witness nan -> unread
+     47 px at (3050, 5687): act 0.50; near depth 82.0; today 0.04835 arm 0.02172 witness nan -> unread
+     42 px at (2561, 5737): act 1.00; near depth 81.6; today 0.02581 arm 0.01223 witness nan -> unread
+     32 px at (3060, 5782): act 1.00; near depth 82.0; today 0.02404 arm 0.01139 witness nan -> unread
+     26 px at (2558, 5752): act 1.00; near depth 81.6; today 0.03352 arm 0.01579 witness nan -> unread
+     25 px at (5386, 4383): act 0.75; near depth 86.1; today 0.05626 arm 0.02701 witness nan -> unread
+     15 px at (2544, 5749): act 1.00; near depth 81.6; today 0.04794 arm 0.02316 witness nan -> unread
+     13 px at (5509, 1686): act 1.00; near depth 57.8; today 0.00620 arm 0.00284 witness 0.00315 -> veil removed
+     11 px at (6004, 1818): act 1.00; near depth 67.3; today 0.01322 arm 0.00628 witness nan -> unread
+     11 px at (5397, 4382): act 0.50; near depth 86.1; today 0.05184 arm 0.02420 witness nan -> unread
+     11 px at (2556, 5761): act 1.00; near depth 81.6; today 0.03021 arm 0.01447 witness nan -> unread
+     10 px at (5656, 2232): act 1.00; near depth 63.3; today 0.00934 arm 0.00436 witness nan -> unread
+     10 px at (2552, 5756): act 1.00; near depth 81.6; today 0.04068 arm 0.01962 witness nan -> unread
+      9 px at (5557, 1646): act 1.00; near depth 58.6; today 0.00665 arm 0.00320 witness 0.00458 -> veil removed
+      8 px at (6154, 1010): act 1.00; near depth 45.2; today 0.01394 arm 0.00614 witness nan -> unread
+      8 px at (6056, 1822): act 1.00; near depth 67.7; today 0.01991 arm 0.00955 witness nan -> unread
+      8 px at (2539, 5749): act 1.00; near depth 81.6; today 0.04760 arm 0.02267 witness nan -> unread
+      7 px at (5142, 1759): act 1.00; near depth 50.1; today 0.00534 arm 0.00255 witness 0.00232 -> veil removed
+      7 px at (4984, 1828): act 1.00; near depth 50.1; today 0.01816 arm 0.00830 witness 0.02110 -> harm
+      7 px at (2554, 5749): act 1.00; near depth 81.6; today 0.04189 arm 0.02012 witness nan -> unread
+      6 px at (6151, 1004): act 1.00; near depth 45.2; today 0.01353 arm 0.00604 witness nan -> unread
+      6 px at (4642, 1598): act 1.00; near depth 52.5; today 0.02070 arm 0.00990 witness 0.02206 -> harm
+      6 px at (2795, 2976): act 1.00; near depth 59.8; today 0.00544 arm 0.00264 witness nan -> unread
+      6 px at (5402, 4390): act 1.00; near depth 86.2; today 0.04377 arm 0.02000 witness nan -> unread
+      6 px at (2532, 5736): act 1.00; near depth 81.6; today 0.02970 arm 0.01399 witness nan -> unread
+      5 px at (5042, 1721): act 1.00; near depth 50.1; today 0.00978 arm 0.00463 witness 0.00528 -> veil removed
+      5 px at (2789, 2974): act 1.00; near depth 59.7; today 0.00522 arm 0.00249 witness nan -> unread
+      5 px at (2528, 5738): act 1.00; near depth 81.6; today 0.02538 arm 0.01129 witness nan -> unread
+      4 px at (5357, 1605): act 1.00; near depth 54.6; today 0.00606 arm 0.00292 witness 0.00228 -> veil removed
+      4 px at (5113, 1755): act 1.00; near depth 50.1; today 0.01143 arm 0.00555 witness 0.00479 -> veil removed
+      4 px at (5231, 1806): act 1.00; near depth 56.2; today 0.00581 arm 0.00284 witness 0.00375 -> veil removed
+      4 px at (6008, 1814): act 1.00; near depth 67.4; today 0.01610 arm 0.00797 witness nan -> unread
+      4 px at (4535, 1816): act 1.00; near depth 54.6; today 0.00630 arm 0.00311 witness 0.00438 -> veil removed
+      4 px at (4984, 1824): act 1.00; near depth 50.1; today 0.02001 arm 0.00930 witness 0.01986 -> harm
+      4 px at (2567, 5754): act 1.00; near depth 81.6; today 0.02784 arm 0.01340 witness nan -> unread
+      4 px at (2550, 5755): act 1.00; near depth 81.6; today 0.04443 arm 0.02138 witness nan -> unread
+      4 px at (2527, 5762): act 1.00; near depth 81.6; today 0.03821 arm 0.01882 witness nan -> unread
+tally: veil removed 15 components 4275 px; harm 7 components 1209 px; unread 30 components 870 px

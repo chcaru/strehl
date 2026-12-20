@@ -1,0 +1,12 @@
+exports C:/strehl-scratch/impl/qf-veilseam/desk/runs/today/veilseam close-up-result-HDR.avif | C:/strehl-scratch/impl/qf-veilseam/desk/runs/today/veilseam close-up-result-HDR (4).avif; support = acted cells grown by 3 cells (0.1275 of the frame)
+pixels differing: 3400204; largest 252 codes
+  inside the support    :   1904001 px differ, largest 252 codes, over 4 codes 690078
+  1..64 px out          :    399141 px differ, largest  24 codes, over 4 codes 991
+  64..256 px out        :    618531 px differ, largest   8 codes, over 4 codes 1544
+  256..1024 px out      :    476449 px differ, largest   8 codes, over 4 codes 1416
+  1024..inf px out      :      2082 px differ, largest   4 codes, over 4 codes 0
+  largest: 252 codes at (1178, 4225), 0 px from the support
+  largest: 242 codes at (1160, 4192), 0 px from the support
+  largest: 240 codes at (1123, 4290), 0 px from the support
+  largest: 228 codes at (1166, 4191), 0 px from the support
+  largest: 226 codes at (1124, 4290), 0 px from the support

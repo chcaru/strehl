@@ -1,0 +1,79 @@
+== Pgs: today Pgs-today, arm Pgs-veil
+veil seam       : STREHL_VEIL_SEAM=on (CPU fold): 182 frames in 46 bins (534 MB), cells 1188x792: 34.1 % dated, 4972 step cells (near depth median 114.7), 115357 cells acted
+== plan
+grid 1188 x 792 (8 master px a cell): dated 0.341; acted 115357 cells, 0.1226 of the frame; near depth of acted cells p10/p50/p90 [ 85.2 126.1 143.5]
+   80883 cells (0.0860): master x 3672..8224, y 1288..5184; mean act 0.94; level-2 luma median 212
+    9245 cells (0.0098): master x 3248..4424, y 2032..3264; mean act 0.88; level-2 luma median 228
+    1630 cells (0.0017): master x 6288..6792, y 968..1648; mean act 1.00; level-2 luma median 41
+    1624 cells (0.0017): master x 7584..8288, y 4480..4912; mean act 0.99; level-2 luma median 29
+    1547 cells (0.0016): master x 2592..3120, y 4616..5192; mean act 0.92; level-2 luma median 16
+    1440 cells (0.0015): master x 4888..5664, y 408..696; mean act 0.96; level-2 luma median 30
+    1366 cells (0.0015): master x 5912..6464, y 4776..5248; mean act 0.84; level-2 luma median 56
+    1333 cells (0.0014): master x 5752..6664, y 1616..1824; mean act 1.00; level-2 luma median -19
+    1208 cells (0.0013): master x 7648..8200, y 2304..2664; mean act 1.00; level-2 luma median 1
+    1194 cells (0.0013): master x 6784..7160, y 1456..2072; mean act 1.00; level-2 luma median -20
+    1191 cells (0.0013): master x 7640..8160, y 1720..2104; mean act 1.00; level-2 luma median 44
+    1050 cells (0.0011): master x 5600..6096, y 5256..5728; mean act 1.00; level-2 luma median -1
+== support (bit for bit outside the plan's support)
+master 9504 x 6336, grid 1188 x 792 (8 px a cell), halo 3 cells
+acted cells 115357 (0.1226 of the frame); support 0.2202 of the frame
+pixels differing: inside the support 8543161, OUTSIDE 489337 first at [(4881, 386), (5661, 589), (6036, 1024), (2732, 1536), (1720, 2048)]
+VERDICT: something besides the plan differs
+outside the support (halo 3 cells): 489337 differing px
+relative size: max 2.48e+01 p99 1.46e-02 median 4.75e-06; over 1e-6 338101, over 1e-4 88645, over 1e-3 29971
+distance to the support: median 30 px, p99 2093, max 2286; over 1e-4 relative: max distance 2280
+in a 512 px block that holds support: 377120 of 489337 (0.7707)
+== audit
+audit exit 0
+today C:/strehl-scratch/impl/qf-veilseam/work/Pgs-today/master.tiff
+arm C:/strehl-scratch/impl/qf-veilseam/work/Pgs-veil/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00044
+detail: textured tiles 2493 (band-1 rms over 4 x 0.00264); band 1 ratio p1 0.988 p50 1.000; band 2 ratio p1 0.989 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 325 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 9977 in 466 components; components of 4 px or more: 182 (largest 540)
+holes (voids that are also local holes in the arm and not in today): pixels 6, components of 4 px or more: 0 (largest 2)
+ground: tiles 9883, largest change of the tile mean 3.77e-05
+changed (|d| > 3 % and 0.002): share of the frame 0.0111; tiles with over 5 % of px changed 828
+luma mean ratio over lit tiles: median 0.9997 p1 0.9622 p99 1.0004
+  void component 540 px at (4564, 1983)
+  void component 530 px at (6430, 3195)
+  void component 453 px at (4020, 2730)
+  void component 404 px at (6577, 3186)
+== noise split
+smooth tiles 325: ratio median 1.000 p90 1.000
+  never acted on: 170 tiles, median 1.000 p90 1.000, max 1.000
+  acted on (any cell): 155 tiles, median 1.000 p90 1.000, max 1.010
+tiles over 1.50 (x, y master px of the tile corner; ratio; act share; today mean):
+cells a tile 8
+== seam signature
+seam signature: 45 components, 2205 px
+    125 px at x 5756..5784, y 2530..2544
+    109 px at x 5657..5665, y 2510..2538
+    102 px at x 6186..6222, y 2391..2404
+     99 px at x 5784..5800, y 2538..2561
+     86 px at x 5404..5424, y 3913..3932
+     81 px at x 5428..5458, y 2522..2546
+     66 px at x 5792..5819, y 3988..4004
+     64 px at x 5892..5907, y 3214..3229
+     63 px at x 6560..6566, y 3028..3043
+     62 px at x 6441..6458, y 3212..3219
+     58 px at x 6462..6479, y 3202..3211
+     57 px at x 6723..6734, y 3425..3436
+     50 px at x 5747..5757, y 3578..3598
+     49 px at x 6186..6200, y 3426..3435
+     49 px at x 5661..5669, y 2489..2507
+     48 px at x 3750..3760, y 3866..3879
+     48 px at x 3665..3676, y 3022..3040
+     47 px at x 3952..3967, y 3759..3765
+     46 px at x 6415..6436, y 3776..3786
+     45 px at x 3691..3714, y 2660..2677
+     43 px at x 3758..3766, y 3850..3863
+     42 px at x 6544..6562, y 3727..3737
+     42 px at x 5512..5522, y 2551..2561
+     40 px at x 6598..6614, y 3190..3198
+     38 px at x 6314..6320, y 3485..3498
+     38 px at x 4924..4936, y 4460..4472
+     35 px at x 6326..6331, y 4291..4304
+     35 px at x 5842..5853, y 2356..2367
+     34 px at x 6667..6679, y 3196..3205
+     34 px at x 6412..6426, y 3205..3214

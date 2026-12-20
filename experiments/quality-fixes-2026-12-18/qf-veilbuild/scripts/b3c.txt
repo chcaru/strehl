@@ -1,0 +1,13 @@
+# qf-veilbuild batch 3c, the coordinator's order of 10:5x: the causal test first (the close-up with the optical
+# restoration off, both arms on the CPU fold), then the four pictures' arms, then one spot check: the CPU fold
+# with the switch unset on the smallest capture (green-gold scarab, 21 GB), hashed against its GPU master.
+stack Cnr-off v6 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_GPU_FOLD=off STREHL_OPTICAL_RESTORE=off
+stack Cnr-veil v6 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_GPU_FOLD=off STREHL_OPTICAL_RESTORE=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil
+stack Pgw-veil v6 D:\StrehlCaptures\stack-1795460665629-8651 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pgw-today STREHL_GPU_FOLD=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil
+stack Pdfly-today v6 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt
+stack Pdfly-veil v6 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_GPU_FOLD=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil
+stack Pbfly-today v6 D:\StrehlCaptures\stack-1796648455445-2293
+stack Pbfly-veil v6 D:\StrehlCaptures\stack-1796648455445-2293 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pbfly-today STREHL_GPU_FOLD=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil
+stack Pggs-today v6 D:\StrehlCaptures\stack-1796516720085-650
+stack Pggs-veil v6 D:\StrehlCaptures\stack-1796516720085-650 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pggs-today STREHL_GPU_FOLD=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil
+stack Pggs-cpu v6 D:\StrehlCaptures\stack-1796516720085-650 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pggs-today STREHL_GPU_FOLD=off

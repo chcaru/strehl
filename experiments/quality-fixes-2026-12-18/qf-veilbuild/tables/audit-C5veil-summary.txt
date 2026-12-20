@@ -1,0 +1,59 @@
+today C:/strehl-scratch/impl/qf-review-depthwin/work/Coff/master.tiff
+arm C:/strehl-scratch/impl/qf-veilseam/work/C5veil/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00093
+detail: textured tiles 3271 (band-1 rms over 4 x 0.00009); band 1 ratio p1 0.994 p50 1.000; band 2 ratio p1 0.993 p50 1.000; tiles under 0.85 in either band: 3
+noise: smoothest lit tenth 766 tiles, band-1 ratio median 1.000 p90 1.678
+voids: pixels 4762 in 269 components; components of 4 px or more: 86 (largest 1222)
+holes (voids that are also local holes in the arm and not in today): pixels 112, components of 4 px or more: 7 (largest 12)
+ground: tiles 3183, largest change of the tile mean 0.00e+00
+changed (|d| > 3 % and 0.002): share of the frame 0.0137; tiles with over 5 % of px changed 595
+luma mean ratio over lit tiles: median 1.0000 p1 0.9189 p99 1.0000
+  void component 1222 px at (1107, 2040)
+  void component 726 px at (1262, 2011)
+  void component 394 px at (536, 6242)
+  void component 265 px at (1450, 2059)
+  void component 235 px at (1423, 2034)
+  void component 141 px at (1210, 2023)
+  void component 134 px at (1472, 2025)
+  void component 86 px at (1384, 1927)
+  void component 84 px at (1461, 2119)
+  void component 75 px at (1259, 2023)
+  hole component 12 px at (1469, 2120)
+  hole component 11 px at (1470, 2109)
+  hole component 8 px at (1538, 2099)
+  hole component 6 px at (1456, 2084)
+  hole component 5 px at (1442, 2213)
+  hole component 5 px at (1390, 2097)
+  hole component 5 px at (1442, 2062)
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (512, 6272): 0.253, 0.1557, 1.277, 1.000
+  (1344, 1920): 0.251, 0.0084, 1.026, 0.580
+  (576, 6208): 0.246, 0.0725, 1.744, 0.857
+  (512, 6208): 0.241, 0.0375, 2.775, 0.385
+  (1280, 1984): 0.240, 0.0126, 1.020, 0.645
+  (1216, 1984): 0.235, 0.0091, 1.018, 0.503
+  (640, 4224): 0.216, 0.0195, 1.131, 0.901
+  (448, 6272): 0.215, 0.0816, 1.146, 0.883
+  (640, 4288): 0.193, 0.0214, 1.047, 0.884
+  (1152, 1984): 0.185, 0.0081, 1.012, 0.254
+  (640, 4352): 0.173, 0.0201, 1.038, 0.798
+  (640, 4160): 0.172, 0.0259, 1.076, 0.911
+  (576, 4352): 0.170, 0.0176, 1.066, 0.866
+  (832, 6272): 0.161, 0.0591, 1.133, 0.935
+  (1408, 2048): 0.158, 0.0473, 1.022, 0.878
+  (576, 4288): 0.153, 0.0173, 1.008, 0.756
+  (704, 6144): 0.152, 0.0327, 1.208, 0.556
+  (1472, 1856): 0.145, 0.0242, 1.005, 0.544
+  (1216, 2048): 0.144, 0.0310, 1.042, 0.852
+  (2368, 3328): 0.144, 0.2327, 2.055, 0.767
+10 textured tiles losing most detail (x, y: band1, band2 ratio):
+  (640, 6272): 0.536, 0.838
+  (4352, 1792): 0.823, 1.390
+  (704, 6272): 0.830, 1.047
+  (832, 6144): 0.856, 0.910
+  (832, 6016): 0.909, 0.920
+  (576, 4544): 0.985, 0.961
+  (576, 4480): 0.975, 0.973
+  (1344, 4160): 0.985, 0.975
+  (704, 4416): 0.976, 0.984
+  (640, 4480): 0.993, 0.977

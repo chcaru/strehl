@@ -1,0 +1,127 @@
+2026-12-20 07:54:46 Ggpu-c22 lock taken: idle_s 805 wow 0 available 45.4 GB
+2026-12-20 07:57:56 Ggpu-c22 c22 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 30.4 set {} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 07:57:59 Gcpu-c22 lock taken: idle_s 998 wow 0 available 45.2 GB
+2026-12-20 08:05:28 Ggpu-v2 waiting: oldest 20261220T155756Z-qf-veilbuild.txt lock True quiet False state (1447, 0, 22.458759307861328)
+2026-12-20 08:05:45 Gcpu-c22 c22 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 13.0 set {'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 08:05:45 batch done: b0.txt
+2026-12-20 08:05:51 Ggpu-v2 lock taken: idle_s 1470 wow 0 available 46.3 GB
+2026-12-20 08:06:43 Ggpu-v2 v2 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 32.0 set {} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 08:06:45 Ggpu-veil lock taken: idle_s 1524 wow 0 available 46.7 GB
+2026-12-20 08:07:38 Ggpu-veil v2 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 32.5 set {'STREHL_VEIL_SEAM': 'on'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 08:07:41 Gcpu-v2 lock taken: idle_s 1579 wow 0 available 47.6 GB
+2026-12-20 08:16:33 Gcpu-v2 v2 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 12.2 set {'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 08:16:35 Gcpu-veil lock taken: idle_s 2114 wow 0 available 49.2 GB
+2026-12-20 08:24:41 Gcpu-veil v2 stack exit 0 master 8117b8e2d7279b1bbf867e9e35c4b6096a01a7899f38233c4adb43fc28e1892e input-unchanged True lowest-available-gb 18.2 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 08:24:41 batch done: b1.txt
+2026-12-20 08:36:18 C4veil lock taken: idle_s 3296 wow 0 available 49.4 GB
+2026-12-20 08:43:36 C4veil v4 stack exit 0 master 0efee1f5ef2d02d5e3e475ff4a90cf7aaea52d52dda5840f48edff40b7ca74a6 input-unchanged True lowest-available-gb 18.1 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 08:43:38 G4gpu lock taken: idle_s 3737 wow 0 available 49.0 GB
+2026-12-20 08:44:27 G4gpu v4 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 33.0 set {} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 08:44:29 G4cpu lock taken: idle_s 3788 wow 0 available 47.5 GB
+2026-12-20 08:51:56 G4cpu v4 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 16.6 set {'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 08:51:56 batch done: b2.txt
+2026-12-20 08:59:41 C5veil lock taken: idle_s 4700 wow 0 available 49.5 GB
+2026-12-20 09:07:16 C5veil v5 stack exit 0 master 4f385cda5d3199d839ba0da04992c0d902e095dd7575307fd5dc6516b39202ed input-unchanged True lowest-available-gb 18.1 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 09:07:18 G5gpu lock taken: idle_s 5157 wow 0 available 48.9 GB
+2026-12-20 09:08:05 G5gpu v5 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 32.0 set {} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 09:08:08 G5cpu lock taken: idle_s 5207 wow 0 available 47.7 GB
+2026-12-20 09:16:12 G5cpu v5 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 18.0 set {'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 09:16:12 batch done: b4.txt
+2026-12-20 09:28:41 C6veil lock taken: idle_s 6440 wow 0 available 49.4 GB
+2026-12-20 09:36:48 C6veil v6 stack exit 0 master f14fa920e46827bfa25233e8aa2480aa6298b94bb1bc418c470fed001fa89edf input-unchanged True lowest-available-gb 17.9 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 09:36:51 W27to32 lock taken: idle_s 6930 wow 0 available 48.1 GB
+2026-12-20 09:37:06 W27to32 rv2 stack exit 0 master d2142f8989115cb8aa9082280cceb56adb9b146a6708007428512efeff635197 input-unchanged True lowest-available-gb 37.2 set {'STREHL_QF_PLANE_WINDOW': '27-32'} warpmap None 
+2026-12-20 09:37:09 G6gpu lock taken: idle_s 6948 wow 0 available 46.7 GB
+2026-12-20 09:37:57 G6gpu v6 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 31.1 set {} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 09:38:00 G6cpu lock taken: idle_s 6999 wow 0 available 47.3 GB
+2026-12-20 09:46:06 G6cpu v6 stack exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-available-gb 17.1 set {'STREHL_GPU_FOLD': 'off'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt 
+2026-12-20 09:46:06 batch done: b5.txt
+2026-12-20 09:48:39 Pgs-today lock taken: idle_s 7638 wow 0 available 48.8 GB
+2026-12-20 09:48:41 Pgs-today v6 stack exit 1 master None input-unchanged True lowest-available-gb 48.8 set {'STREHL_WARPMAP': '@WORK\\align.warpmap.txt'} warpmap None 
+2026-12-20 09:48:41 batch ended after Pgs-today (owner back or a failure)
+2026-12-20 09:50:08 Pgs-today lock taken: idle_s 7727 wow 0 available 48.8 GB
+2026-12-20 09:51:49 Pgs-today v6 stack exit 0 master af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74 input-unchanged True lowest-available-gb 34.3 set {} warpmap None cachefrom None 
+2026-12-20 09:51:52 Pgs-veil lock taken: idle_s 7831 wow 0 available 48.6 GB
+2026-12-20 10:13:10 Pgs-veil v6 stack exit 0 master 38c0a024f9e0343d481c3ef2e2842de92632a5598c400156bd356d24ed0f5286 input-unchanged True lowest-available-gb 14.5 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap None cachefrom C:\strehl-scratch\impl\qf-veilseam\work\Pgs-today 
+2026-12-20 10:13:13 Pgw-today lock taken: idle_s 9112 wow 0 available 46.7 GB
+2026-12-20 10:15:07 Pgw-today v6 stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 33.6 set {} warpmap None cachefrom None 
+2026-12-20 10:15:08 Pgw-veil waiting: oldest 20261220T181408Z-qf-step34.txt lock False quiet False state (9227, 0, 45.64441680908203)
+2026-12-20 10:16:31 Pgw-veil lock taken: idle_s 9310 wow 0 available 45.7 GB
+2026-12-20 10:36:12 Pgw-veil v6 stack exit 15 master None input-unchanged True lowest-available-gb 9.5 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap None cachefrom C:\strehl-scratch\impl\qf-veilseam\work\Pgw-today STOPPED by the watchdog: available 9.5 GB
+2026-12-20 10:36:12 batch ended after Pgw-veil (owner back or a failure)
+2026-12-20 10:36:27 Pgs-cpu waiting: oldest 20261220T181619Z-qf-step34.txt lock True quiet False state (10506, 0, 40.57802200317383)
+2026-12-20 10:36:46 Pgw-veil waiting: oldest 20261220T181619Z-qf-step34.txt lock True quiet False state (10525, 0, 25.90799331665039)
+2026-12-20 10:40:09 Pgw-veil lock taken: idle_s 10728 wow 0 available 47.6 GB
+2026-12-20 10:46:31 Pgw-veil v6 stack exit 15 master None input-unchanged True lowest-available-gb 7.5 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap None cachefrom C:\strehl-scratch\impl\qf-veilseam\work\Pgw-today STOPPED by the watchdog: available 7.5 GB
+2026-12-20 10:46:31 Pgw-veil stopped by the memory watchdog: waiting to run it again (try 2)
+2026-12-20 10:46:33 Pgw-veil waiting: oldest 20261220T183702Z-qf-step34.txt lock False quiet False state (11112, 0, 29.073307037353516)
+2026-12-20 10:48:40 Cnr-off waiting: oldest 20261220T184134Z-qf-clidevelop.txt lock True quiet False state (11239, 0, 44.421112060546875)
+2026-12-20 10:55:43 Cnr-off lock taken: idle_s 11662 wow 0 available 45.1 GB
+2026-12-20 11:02:06 Cnr-off v6 stack exit 0 master 2aaf8af6cb702d6e24cb5bac0b2d78d3ba190d0497b82c924297318ad1a3716c input-unchanged True lowest-available-gb 14.1 set {'STREHL_GPU_FOLD': 'off', 'STREHL_OPTICAL_RESTORE': 'off'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt cachefrom None 
+2026-12-20 11:02:07 Cnr-veil waiting: oldest 20261220T185342Z-qf-smallfixes.txt lock False quiet False state (12046, 0, 46.373714447021484)
+2026-12-20 11:12:09 Cnr-veil waiting: oldest 20261220T185342Z-qf-smallfixes.txt lock True quiet False state (12648, 0, 48.249671936035156)
+2026-12-20 11:22:11 Cnr-veil waiting: oldest 20261220T185852Z-qf-clidevelop.txt lock True quiet False state (13250, 0, 46.784061431884766)
+2026-12-20 11:23:13 Cnr-veil lock taken: idle_s 13312 wow 0 available 49.0 GB
+2026-12-20 11:29:53 Cnr-veil v6 stack exit 0 master c2edd80a3fe84e584a36c37f45fb21e123b5c87d42281c20fbf487f0e92b3da3 input-unchanged True lowest-available-gb 19.8 set {'STREHL_GPU_FOLD': 'off', 'STREHL_OPTICAL_RESTORE': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt cachefrom None 
+2026-12-20 11:29:54 Pgw-veil waiting: oldest 20261220T190522Z-qf-smallfixes.txt lock False quiet False state (13714, 0, 48.57332992553711)
+2026-12-20 11:39:56 Pgw-veil waiting: oldest 20261220T192311Z-qf-clidevelop.txt lock True quiet False state (14315, 0, 46.602237701416016)
+2026-12-20 11:40:39 Pgw-veil lock taken: idle_s 14358 wow 0 available 49.1 GB
+2026-12-20 12:01:00 Pgw-veil v6 stack exit 0 master 3067a91c80dcc6780c2a8a924cdde4830bc180ec18172fc8c4bc05a12df20f91 input-unchanged True lowest-available-gb 19.8 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap None cachefrom C:\strehl-scratch\impl\qf-veilseam\work\Pgw-today 
+2026-12-20 12:01:01 Pdfly-today waiting: oldest 20261220T193008Z-qf-smallfixes.txt lock False quiet False state (15580, 0, 46.34457778930664)
+2026-12-20 12:02:28 WPgw127 waiting: oldest 20261220T195822Z-qf-review-clidevelop.txt lock True quiet False state (15667, 0, 43.651771545410156)
+2026-12-20 12:03:04 Pdfly-today lock taken: idle_s 15703 wow 0 available 47.7 GB
+2026-12-20 12:04:20 Pdfly-today v6 stack exit 0 master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308 input-unchanged True lowest-available-gb 33.1 set {} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt cachefrom None 
+2026-12-20 12:04:22 Pdfly-veil waiting: oldest 20261220T200125Z-qf-smallfixes.txt lock False quiet False state (15781, 0, 46.871917724609375)
+2026-12-20 12:07:30 WPgw127 lock taken: idle_s 15969 wow 0 available 48.2 GB
+2026-12-20 12:07:44 WPgw127 rv2 stack exit 0 master 0d55b78406ed5f23c36bb215a95838efeba3983cc53e1dc44946665524152ceb input-unchanged True lowest-available-gb 42.5 set {'STREHL_QF_PLANE_WINDOW': '127-132'} warpmap None cachefrom None 
+2026-12-20 12:07:45 WPgs119 waiting: oldest 20261220T200245188457Z-qf-veilseam.txt lock False quiet False state (15984, 0, 47.518802642822266)
+2026-12-20 12:14:23 Pdfly-veil waiting: oldest 20261220T200251Z-qf-review-clidevelop.txt lock True quiet False state (16382, 0, 46.552886962890625)
+2026-12-20 12:16:06 Pdfly-veil lock taken: idle_s 16485 wow 0 available 48.0 GB
+2026-12-20 12:17:46 WPgs119 waiting: oldest 20261220T200420Z-qf-veilbuild.txt lock True quiet False state (16586, 0, 32.11906051635742)
+2026-12-20 12:27:48 WPgs119 waiting: oldest 20261220T200420Z-qf-veilbuild.txt lock True quiet False state (17187, 0, 19.667369842529297)
+2026-12-20 12:33:06 Pdfly-veil v6 stack exit 0 master dcd6054d7363f6a404f5c8f0cbee5f470d3ce3e89750b51ea8eac4d008cb5ed2 input-unchanged True lowest-available-gb 11.3 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt cachefrom None 
+2026-12-20 12:33:07 Pbfly-today waiting: oldest 20261220T200543Z-qf-smallfixes.txt lock False quiet False state (17506, 0, 48.458961486816406)
+2026-12-20 12:34:50 WPgs119 lock taken: idle_s 17610 wow 0 available 49.0 GB
+2026-12-20 12:35:04 WPgs119 rv2 stack exit 0 master 7cfeef406a351e075575a80c74dae26bfb93f19183c9be979877a7c24ef10825 input-unchanged True lowest-available-gb 41.7 set {'STREHL_QF_PLANE_WINDOW': '119-124'} warpmap None cachefrom None 
+2026-12-20 12:35:05 WPgs131 waiting: oldest 20261220T200815Z-qf-step34.txt lock False quiet False state (17625, 0, 48.27753829956055)
+2026-12-20 12:38:49 WPdfly51 waiting: oldest 20261220T201314055995Z-qf-veilseam.txt lock True quiet False state (17848, 0, 48.90803527832031)
+2026-12-20 12:43:08 Pbfly-today waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (18108, 0, 48.88035583496094)
+2026-12-20 12:45:07 WPgs131 waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (18226, 0, 48.87546157836914)
+2026-12-20 12:48:50 WPdfly51 waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (18449, 0, 48.832427978515625)
+2026-12-20 12:53:10 Pbfly-today waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (18709, 0, 48.783023834228516)
+2026-12-20 12:55:08 WPgs131 waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (18827, 0, 48.73536682128906)
+2026-12-20 12:58:51 WPdfly51 waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (19051, 0, 48.8095703125)
+2026-12-20 13:03:11 Pbfly-today waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (19310, 0, 48.825225830078125)
+2026-12-20 13:05:09 WPgs131 waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (19429, 0, 48.8018913269043)
+2026-12-20 13:08:53 WPdfly51 waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (19652, 0, 48.75967788696289)
+2026-12-20 13:13:12 Pbfly-today waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (19912, 0, 47.097198486328125)
+2026-12-20 13:15:11 WPgs131 waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (20030, 0, 47.854366302490234)
+2026-12-20 13:18:55 WPdfly51 waiting: oldest 20261220T202701Z-qf-clidevelop.txt lock True quiet False state (20254, 0, 45.657142639160156)
+2026-12-20 13:20:15 Pbfly-today lock taken: idle_s 20334 wow 0 available 48.5 GB
+2026-12-20 13:21:59 Pbfly-today v6 stack exit 0 master 542524b15043f69cd9bee6e78c081230ea62ae50258c4d78182fb42f1eb1f22b input-unchanged True lowest-available-gb 31.7 set {} warpmap None cachefrom None 
+2026-12-20 13:22:01 Pbfly-veil waiting: oldest 20261220T203435Z-qf-smallfixes.txt lock False quiet False state (20440, 0, 47.95929718017578)
+2026-12-20 13:23:53 WPgs131 lock taken: idle_s 20553 wow 0 available 48.6 GB
+2026-12-20 13:24:07 WPgs131 rv2 stack exit 0 master 5c0fd89bf1f1189265165e77f90ff954bc40e343389b377e73a776ef127971cb input-unchanged True lowest-available-gb 42.2 set {'STREHL_QF_PLANE_WINDOW': '131-136'} warpmap None cachefrom None 
+2026-12-20 13:24:08 WPgs139 waiting: oldest 20261220T203517Z-qf-step34.txt lock False quiet False state (20567, 0, 47.903682708740234)
+2026-12-20 13:26:17 WPdfly51 lock taken: idle_s 20697 wow 0 available 48.3 GB
+2026-12-20 13:26:31 WPdfly51 rv2 stack exit 0 master a2cc899d47450fc1b5ddb7c6422c72c54261931cd1e10c4cbdf5aaa34f052929 input-unchanged True lowest-available-gb 41.6 set {'STREHL_QF_PLANE_WINDOW': '51-56'} warpmap None cachefrom None 
+2026-12-20 13:26:31 batch done: b8.txt
+2026-12-20 13:29:43 Pbfly-veil lock taken: idle_s 20902 wow 0 available 48.6 GB
+2026-12-20 13:34:10 WPgs139 waiting: oldest 20261220T212159Z-qf-veilbuild.txt lock True quiet False state (21169, 0, 14.715019226074219)
+2026-12-20 13:43:22 Pbfly-veil v6 stack exit 0 master 2fe3d6284dcde7798077ad9a34ec52a5b1c3e8abdeb1e4679e81835ffe76ac2b input-unchanged True lowest-available-gb 13.4 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap None cachefrom C:\strehl-scratch\impl\qf-veilseam\work\Pbfly-today 
+2026-12-20 13:43:24 Pggs-today waiting: oldest 20261220T212337Z-qf-smallfixes.txt lock False quiet False state (21723, 0, 48.33231735229492)
+2026-12-20 13:44:11 WPgs139 waiting: oldest 20261220T212337Z-qf-smallfixes.txt lock True quiet False state (21770, 0, 35.8895378112793)
+2026-12-20 13:44:54 WPgs139 lock taken: idle_s 21813 wow 0 available 48.2 GB
+2026-12-20 13:45:07 WPgs139 rv2 stack exit 0 master ce35ea5cfd867096e3d4131d389c833924c115a0b2bdb4492c2cad68e4eeaf6d input-unchanged True lowest-available-gb 41.6 set {'STREHL_QF_PLANE_WINDOW': '139-144'} warpmap None cachefrom None 
+2026-12-20 13:45:07 batch done: b7.txt
+2026-12-20 13:53:25 Pggs-today waiting: oldest 20261220T213828Z-qf-review-clidevelop.txt lock True quiet False state (22324, 0, 47.42291259765625)
+2026-12-20 13:54:08 Pggs-today lock taken: idle_s 22367 wow 0 available 46.7 GB
+2026-12-20 13:55:30 Pggs-today v6 stack exit 0 master 704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f input-unchanged True lowest-available-gb 34.4 set {} warpmap None cachefrom None 
+2026-12-20 13:55:32 Pggs-veil waiting: oldest 20261220T214450Z-qf-smallfixes.txt lock False quiet False state (22451, 0, 47.47897720336914)
+2026-12-20 14:05:33 Pggs-veil waiting: oldest 20261220T215530Z-qf-veilbuild.txt lock True quiet False state (23052, 0, 44.14017868041992)
+2026-12-20 14:10:16 Pggs-veil lock taken: idle_s 23335 wow 0 available 45.1 GB
+2026-12-20 14:26:38 Pggs-veil v6 stack exit 0 master 641ca589e1e3d98a8b6a92d588ca4cc41d0bf0c5aa3345d5f2c1d55b113613a7 input-unchanged True lowest-available-gb 14.6 set {'STREHL_GPU_FOLD': 'off', 'STREHL_VEIL_SEAM': 'on', 'STREHL_VEIL_SEAM_DUMP': '@WORK\\veil'} warpmap None cachefrom C:\strehl-scratch\impl\qf-veilseam\work\Pggs-today 
+2026-12-20 14:26:39 Pggs-cpu waiting: oldest 20261220T215638Z-qf-smallfixes.txt lock False quiet False state (24318, 0, 46.6061897277832)
+2026-12-20 14:30:42 Pggs-cpu lock taken: idle_s 24561 wow 0 available 46.8 GB
+2026-12-20 14:46:28 Pggs-cpu v6 stack exit 0 master 704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f input-unchanged True lowest-available-gb 17.7 set {'STREHL_GPU_FOLD': 'off'} warpmap None cachefrom C:\strehl-scratch\impl\qf-veilseam\work\Pggs-today 
+2026-12-20 14:46:28 batch done: b3c.txt
