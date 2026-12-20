@@ -4656,6 +4656,34 @@ fn loader_plan() -> (usize, usize) {
 /// Counts fold passes, so a pass's companion loader stops when it ends.
 static PASS_GEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
+/// For tests elsewhere in the crate (hunt log Q45, the review's change):
+/// open a pass whose companions are only named, as a render with highlight
+/// groups does before its decoders plan.
+#[cfg(test)]
+pub(crate) fn open_named_pass_for_tests() {
+    *pass().write().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(Pass {
+        paths: Vec::new(),
+        placements: Vec::new(),
+        first: HashMap::new(),
+        uses: HashMap::new(),
+        position: HashMap::new(),
+        cap: LOADED_KEPT,
+        full: PlaneGeometry {
+            width: 8,
+            height: 8,
+        },
+        rect: [0, 0, 8, 8],
+        carry: false,
+    }));
+}
+
+/// For tests elsewhere in the crate: wait for companion `key`'s shift as a
+/// decoder does; true when the wait ended without one.
+#[cfg(test)]
+pub(crate) fn await_shift_for_tests(key: &str) -> bool {
+    await_shift(key).is_none()
+}
+
 /// The pass's decoders plan no more.
 pub(crate) fn end_pass() {
     PASS_GEN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);

@@ -340,6 +340,9 @@ impl<S: PyramidFrameSource> Drop for EndOnUnwind<'_, '_, S> {
         // its own order (hunt log Q45).
         if std::thread::panicking() {
             self.0.stop();
+            // The review's change: wake a decoder waiting for a companion's
+            // shift at once, not after its 20 s guard, and close the pass.
+            crate::highlight_fusion::end_pass();
             strehl_raw::preload::clear();
         }
     }
@@ -705,6 +708,44 @@ mod tests {
             answer,
             Ok(true),
             "the fold's panic left the scope waiting on its decoders"
+        );
+    }
+
+    /// Hunt log Q45, the review's change: a fold panic in a render with
+    /// highlight groups ends the highlight pass as well, as the fold's
+    /// normal end does, so a decoder waiting for a companion's shift is woken
+    /// at once instead of after its 20 s guard (`SHIFT_WAIT`).
+    #[test]
+    fn a_panic_in_the_fold_wakes_a_decoder_waiting_for_a_shift() {
+        crate::highlight_fusion::open_named_pass_for_tests();
+        let (sent, got) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let t = std::time::Instant::now();
+            let none = crate::highlight_fusion::await_shift_for_tests("q45-review-fold-panic");
+            let _ = sent.send((none, t.elapsed()));
+        });
+        // The decoder is in the wait.
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let src = Counting {
+            n: 4,
+            decoded: AtomicUsize::new(0),
+            panic_at: None,
+        };
+        let ahead = DecodeAhead::new(&src, (0..4).collect(), 2);
+        let unwound = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            std::thread::scope(|_| {
+                let _end = ahead.end_on_unwind();
+                panic!("planted fold panic");
+            })
+        }));
+        assert!(
+            unwound.is_err(),
+            "the planted panic did not reach the caller"
+        );
+        let waited = got.recv_timeout(std::time::Duration::from_secs(5));
+        assert!(
+            matches!(waited, Ok((true, _))),
+            "the fold's panic left a decoder in the shift wait: {waited:?}"
         );
     }
 
