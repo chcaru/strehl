@@ -19,6 +19,28 @@ the monitor's colour management waits for the owner; (3) build the four fixes; (
 the veil behind a switch; (5) the stereo product is not decided, nothing is built for it; (6) renew the
 camera host's pairing key.
 
+Later, on the evening of 2026-12-19 (times as the root recorded them):
+
+> what's the depth window?
+>
+> yes, install it.
+
+(about 20:45: the second is the yes to candidate 21's install)
+
+> depth window, go.
+
+(about 20:50)
+
+> yeah, flame fix automatic on such stacks.
+>
+> please always just install new candidates if strehl isn't open and im not using -- most of the time
+> while you're building.
+
+(about 21:40)
+
+The PC was restarted at about 22:20 on 2026-12-19 at the owner's request. Three lane agents were lost;
+two lanes were continued by fresh agents from their records.
+
 ## Lanes
 
 | Lane | Log entry | What it builds | Switch |
@@ -127,7 +149,8 @@ record's, with its label. The brief above is left as it was, apart from the base
 quality hunt's log carries the same outcomes under its entries, and the round's new findings as Q34 to
 Q62 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11). The section was brought up to date
 later the same day ("Since the first pass", "The replacement and two more lanes", then "Candidate 21,
-the depth window and the last replacements").
+the depth window and the last replacements") and on 2026-12-20 ("Candidate 22, the fifth picture and
+three more lanes"); the findings now run to Q65.
 
 ### The lanes
 
@@ -296,6 +319,69 @@ Lanes added during the round:
   14:37); nothing overwritten (MEASURED, [qf-restack.md](qf-restack.md) "The dragonfly and the
   butterfly"). With the green scarab and the glitter weevil of the night, four pictures are replaced.
 
+### Candidate 22, the fifth picture and three more lanes (evening of 2026-12-19 to 2026-12-20)
+
+- **Candidate 21 installed on the PC** at 20:46 on 2026-12-19, on the owner's "yes, install it." (the
+  root's account). The install agent's read-only checks are
+  [rig-day12/inst21.py](rig-day12/inst21.py); the record taken from that lane names no roll-back copy.
+- **`qf-pinned-auto` (Q17): the engine chooses the flame fix per frame, on by default.**
+  `STREHL_HIGHLIGHT_PINNED_HUE=auto` takes the lift path on a fused frame whose companion holds one or
+  more photosites at its pin in its shortest fused rung, and the off path exactly otherwise. Built
+  because the desktop removes inherited `STREHL_*` variables, so `lift` could not be used from it; the
+  owner said yes to the fix being automatic. The threshold was first 256 photosites; the review's
+  ruling lowered it to one. Records: [qf-pinned-auto.md](qf-pinned-auto.md),
+  [reviews/qf-pinned.md](reviews/qf-pinned.md) "The auto value".
+- **The review of the auto value** (`qf-review-pinned-auto`): ready for integration per frame at one
+  photosite; off by path and by bytes where nothing pins; the decision pure of fold, cache and journal
+  (MEASURED and VERIFIED by reading). It read the lane's threshold commit `61de4d866` but did not build
+  or render it (it rendered the threshold through its own review switch: on the ladder, 8 planes lifted
+  and the master unchanged). Still owed by the review: its third cache-history arm (stopped, not run)
+  and its renders at the lane's final head. The integration session re-proved those identities on the
+  package. Two minor points are new log entries: Q63 (the count reads member 1 only) and Q64 (under
+  `auto` the highlights line still says `lift`).
+- **Candidate 22** (candidate 21 plus `qf-pinned-auto`; merges `532011974` and `5bbe6e093`, main
+  `0a8c6eb6e`), build `desktop-524da95a7efa3939` ([integration.md](integration.md) sections 27 to 32,
+  MEASURED):
+  - every identity equal: the 12-05 scarab `704a43aa...` under `auto` and `3e15e96f...` under `off`,
+    the 12-06 ladder `6816d8d2...` with 8 of 135 planes lifted, the dragonfly, weevil and green scarab
+    as candidate 21; the four-shot CPU fold at the lean limits; a scratch desktop's re-stack takes the
+    lift path and gives `704a43aa...`;
+  - rule 51: the typical stack equal within the noise (later render 18.8 against 18.9 s on the repeat,
+    first render 45.8 against 45.5 s); the 12-05 scarab pays the lift, +0.8 s later render (16.1
+    against 16.9 s) and +0.9 s main fold;
+  - smoothness: 5 of 5 capture pairs, 4 of 5 develop pairs (one p99 zoom frame), no regression shown
+    (ARGUED for that pair); peak memory equal;
+  - **installed on the PC** at 03:49 on 2026-12-20 under the owner's standing word, with no Strehl
+    window open and the owner away; candidate 21 kept as the roll-back
+    `Strehl-backup-20261220-c21-desktop-b03534778d92b0f1`. The root verified the installed programs
+    against the package by SHA-256 (the root's account). No Pi payload.
+- **The fifth picture: the green-gold scarab replaced** through candidate 22's installed desktop, 03:51
+  to 04:05 on 2026-12-20 by the lane's record, with no switch set. The library master equals the lane's
+  scratch prediction bit for bit (`3f079b9d...`) and is not `704a43aa...`, because the run took the
+  stored fit of the butterfly's capture from the owner's store, as the product does (Q60). The lane's
+  measures, fixed before the master existed, pass: flames nearer the fix in 97.1 % of 103 tiles, ground
+  corners equal, no speck tile (MEASURED). One violet place of about 91 px remains, which no arm of the
+  pinned lane changes; the two violet patches inside the white specular are gone. Nothing was
+  overwritten. **The published set of five is complete.** Record: [qf-restack.md](qf-restack.md) "The
+  green-gold scarab replaced".
+- **`qf-reliefrace` (Q58): fixed in test code**, merged as `ddf0decfb`. The test pins the field it
+  asserts on; parallel tests sharing the cache of eight fields had evicted it (VERIFIED by a
+  deterministic control). The lane's counts: base 19 of 300 and 12 of 150 full runs failed, fixed 0 of
+  400 (MEASURED); the root's re-run of the lane's binaries: base 7 of 100, fixed 0 of 250. Found and not
+  fixed: an empty-slot eviction race in the field cache (Q65; only a slower update). Record:
+  [qf-reliefrace.md](qf-reliefrace.md).
+- **`qf-chroma` (Q14): stopped at the restart, interim and unreviewed.** `STREHL_CHROMA_FILTER=guided`
+  removes the lent colour (dark side x0.93 to x0.99 of the raw arm) but raises the temporal colour noise
+  x1.5 to x2.2 and the colour speckle (x3.6 moth, x12.4 weevil), and moves glint cores; `guided-dark`
+  fails by construction (MEASURED by the author). A negative on its own lines so far. No owner pairs
+  made; a CPU-fold off identity owed. **Record only**: the code is kept as
+  [qf-chroma/chroma-filter-code.patch](qf-chroma/chroma-filter-code.patch). Record:
+  [qf-chroma.md](qf-chroma.md).
+- **In work, records to come** (the root's account): `qf-depthwin2`, the depth window in the fold,
+  stage one, on the owner's "depth window, go.", with a review of the prototype beside it; and
+  `qf-huekeep` (Q57), reviewed as fit to show the owner as a comparison, not as a default, with a
+  clamped form in work.
+
 ### The root's decisions
 
 - The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
@@ -310,6 +396,10 @@ Lanes added during the round:
   under the run sheet's 114 line, the second also under its 110 refutation line. The root's reading:
   the estimator repeats to about 5 % on the rig without a heating hold, the sheet's lines came from one
   simulated survey, and the suggested step errs fine, not coarse.
+- On the owner's yes of about 21:40 on 2026-12-19, `STREHL_HIGHLIGHT_PINNED_HUE` defaults to `auto`
+  per frame at one photosite (the review's ruling), in candidate 22.
+- On the owner's standing word, a checked candidate is installed on the PC without asking when no
+  Strehl window is open and the owner is not using the machine.
 
 ### Open now
 
@@ -317,10 +407,16 @@ At the first pass (early on 2026-12-19) candidate 20 was packaged and not instal
 not run, the re-stack waiting for the install and the veil's step 0 running. All four have moved
 (above). Open now:
 
-- Candidate 21's install: the owner has not been asked yet. The green-gold scarab's replacement waits
-  for it. The other four pictures are done.
-- The depth window and the veil: parked as the priced main candidate for the next round; the
-  per-place prototype's report wants a review before any build.
+- Candidate 21 and then candidate 22 are installed; all five published pictures are replaced.
+- The depth window: stage one in development as `qf-depthwin2` on the owner's "depth window, go.", with
+  the review of the prototype beside it; the veil waits on it. Their records come in a later pass.
+- `qf-huekeep` (Q57): a clamped form in work; records to come.
+- `qf-chroma` (Q14): the owner's decision to close it or not; a CPU-fold off identity owed if it goes
+  on.
+- The auto value's review: its third cache-history arm and its renders at the lane's final head; Q63
+  and Q64. The lift's 5-plane scratch against a smaller GPU's binding limit, now reached by default on
+  pinned stacks, is not checked (the review's section 6).
+- Q65, the relief cache's empty-slot eviction race.
 - The phone is to be paired again: its old link holds the old key.
 - The renewal's backups, which hold the old key, are kept for a roll-back until the root's word.
 - What candidate 20 has not proven: [integration.md](integration.md) section 15.

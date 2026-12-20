@@ -1,0 +1,225 @@
+baseline white 1.86590 black 0.000233; model gain 0.4040 DN/e floor 1.330 DN, 14848.0 DN per unit
+
+window (2000, 1700) 400 px
+  mirror check smooth:0           against default          median relative difference 9.46e-08, share under 1e-3 0.8848 (off cores 0.8876)
+  mirror check guided:3           against guided-k3        median relative difference 8.94e-07, share under 1e-3 0.9215 (off cores 0.9242)
+  mirror check guided-dark:3      against guided-dark-k3   median relative difference 7.28e-07, share under 1e-3 0.9241 (off cores 0.9270)
+  bright   1797 px | raw noise a/b 3.51/2.57
+      default                dL -1.21 da -0.47 db -1.60 chroma x0.861 noise a/b 2.08/1.74 negR|B 0.00 %
+      guided-k3              dL -0.04 da +0.09 db -0.11 chroma x0.992 noise a/b 3.32/2.52 negR|B 0.00 %
+      guided-dark-k3         dL -2.43 da -1.03 db -3.41 chroma x0.733 noise a/b 2.67/2.43 negR|B 0.00 %
+      mirror guided:10       dL +0.01 da +0.21 db -0.12 chroma x0.987 noise a/b 3.07/2.43 negR|B 0.00 %
+      mirror guided:30       dL -0.23 da +0.13 db -0.41 chroma x0.953 noise a/b 2.44/2.11 negR|B 0.00 %
+      mirror guided-dark:30  dL -2.23 da -1.14 db -2.84 chroma x0.760 noise a/b 1.61/1.23 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.05 da +0.22 db -0.19 chroma x0.980 noise a/b 2.59/2.26 negR|B 0.00 %
+  dark     1444 px | raw noise a/b 2.90/2.49
+      default                dL +3.50 da +2.00 db +3.66 chroma x1.320 noise a/b 1.59/1.52 negR|B 4.64 %
+      guided-k3              dL -0.02 da -0.09 db +0.08 chroma x0.991 noise a/b 2.60/2.25 negR|B 0.00 %
+      guided-dark-k3         dL -1.61 da -1.56 db -1.56 chroma x0.786 noise a/b 1.73/1.64 negR|B 0.00 %
+      mirror guided:10       dL -0.13 da -0.25 db +0.06 chroma x0.971 noise a/b 2.25/1.98 negR|B 0.00 %
+      mirror guided:30       dL +0.55 da +0.24 db +0.88 chroma x1.046 noise a/b 1.63/1.61 negR|B 0.00 %
+      mirror guided-dark:30  dL +0.08 da -0.13 db +0.35 chroma x0.987 noise a/b 1.26/1.20 negR|B 0.00 %
+      mirror guided-ratio:30 dL +0.29 da +0.00 db +0.64 chroma x1.014 noise a/b 1.76/1.69 negR|B 0.00 %
+  flat       19 px, not judged
+  core      113 px | raw noise a/b 8.20/5.43
+      default                dL -0.05 da -0.20 db -0.01 chroma x1.003 noise a/b 8.44/5.61 negR|B 0.00 %
+      guided-k3              dL -0.00 da -0.09 db +0.01 chroma x1.002 noise a/b 8.31/5.44 negR|B 0.00 %
+      guided-dark-k3         dL -0.06 da -0.18 db -0.02 chroma x1.002 noise a/b 8.45/5.66 negR|B 0.00 %
+      mirror guided:10       dL -0.05 da -0.05 db +0.00 chroma x0.997 noise a/b 7.96/5.32 negR|B 0.00 %
+      mirror guided:30       dL -0.39 da -0.29 db -0.15 chroma x0.989 noise a/b 7.41/5.11 negR|B 0.00 %
+      mirror guided-dark:30  dL -4.12 da +2.55 db -9.86 chroma x0.685 noise a/b 4.36/2.48 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.10 da -0.11 db +0.01 chroma x0.996 noise a/b 7.60/5.16 negR|B 0.00 %
+  ring      649 px | raw noise a/b 3.99/4.14
+      default                dL -0.30 da +0.17 db -0.71 chroma x0.970 noise a/b 4.33/4.45 negR|B 0.31 %
+      guided-k3              dL +0.07 da +0.30 db -0.11 chroma x0.996 noise a/b 4.10/4.11 negR|B 0.00 %
+      guided-dark-k3         dL -1.04 da -0.28 db -1.75 chroma x0.929 noise a/b 4.27/4.78 negR|B 0.00 %
+      mirror guided:10       dL +0.02 da +0.04 db +0.04 chroma x0.997 noise a/b 3.50/3.96 negR|B 0.00 %
+      mirror guided:30       dL -0.09 da +0.02 db -0.07 chroma x0.988 noise a/b 3.02/3.77 negR|B 0.00 %
+      mirror guided-dark:30  dL -3.20 da -1.23 db -4.56 chroma x0.787 noise a/b 2.01/2.23 negR|B 0.00 %
+      mirror guided-ratio:30 dL +0.08 da +0.10 db +0.13 chroma x0.998 noise a/b 3.00/3.70 negR|B 0.00 %
+  cores: guided-k3              OKLab difference against the default x100: median 0.04 p99 1.10 max 1.71
+  cores: guided-dark-k3         OKLab difference against the default x100: median 0.03 p99 0.43 max 0.67
+  cores: mirror guided:10       OKLab difference against the default x100: median 0.97 p99 5.03 max 5.91
+  cores: mirror guided:30       OKLab difference against the default x100: median 1.91 p99 7.78 max 7.97
+  cores: mirror guided-dark:30  OKLab difference against the default x100: median 12.97 p99 25.93 max 34.50
+  cores: mirror guided-ratio:30 OKLab difference against the default x100: median 1.43 p99 7.49 max 7.93
+  injected noise let through, bright: smooth:0 0.04/0.03; guided:10 0.07/0.06; guided:30 0.04/0.04; guided-dark:30 0.04/0.03; guided-ratio:30 0.05/0.04; raw:0 0.13/0.10
+  injected noise let through, dark  : smooth:0 0.05/0.03; guided:10 0.07/0.07; guided:30 0.05/0.04; guided-dark:30 0.05/0.04; guided-ratio:30 0.05/0.05; raw:0 0.14/0.10
+
+window (4950, 2250) 400 px
+  mirror check smooth:0           against default          median relative difference 8.32e-06, share under 1e-3 0.7970 (off cores 0.8148)
+  mirror check guided:3           against guided-k3        median relative difference 2.24e-06, share under 1e-3 0.8906 (off cores 0.9068)
+  mirror check guided-dark:3      against guided-dark-k3   median relative difference 2.84e-06, share under 1e-3 0.8934 (off cores 0.9134)
+  bright   3074 px | raw noise a/b 2.83/3.15
+      default                dL -0.01 da +1.61 db -1.57 chroma x0.812 noise a/b 2.08/2.15 negR|B 0.10 %
+      guided-k3              dL -0.02 da +0.14 db -0.17 chroma x0.981 noise a/b 2.76/3.05 negR|B 0.00 %
+      guided-dark-k3         dL +0.01 da +3.84 db -3.54 chroma x0.592 noise a/b 2.43/2.60 negR|B 0.00 %
+      mirror guided:10       dL -0.02 da +0.13 db -0.17 chroma x0.980 noise a/b 2.64/2.93 negR|B 0.00 %
+      mirror guided:30       dL -0.03 da +0.53 db -0.56 chroma x0.931 noise a/b 2.39/2.65 negR|B 0.00 %
+      mirror guided-dark:30  dL -0.03 da +3.52 db -3.36 chroma x0.608 noise a/b 1.21/1.31 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.05 da +0.21 db -0.31 chroma x0.967 noise a/b 2.42/2.68 negR|B 0.00 %
+  dark     4059 px | raw noise a/b 1.96/2.37
+      default                dL +0.44 da -3.42 db +3.54 chroma x1.583 noise a/b 1.64/1.73 negR|B 4.56 %
+      guided-k3              dL +0.04 da -0.01 db +0.12 chroma x0.987 noise a/b 1.77/2.15 negR|B 0.00 %
+      guided-dark-k3         dL +0.12 da +1.47 db -1.06 chroma x0.684 noise a/b 1.27/1.49 negR|B 0.00 %
+      mirror guided:10       dL +0.09 da +0.03 db +0.18 chroma x0.967 noise a/b 1.57/1.91 negR|B 0.00 %
+      mirror guided:30       dL +0.10 da -0.25 db +0.47 chroma x1.007 noise a/b 1.37/1.60 negR|B 0.00 %
+      mirror guided-dark:30  dL +0.11 da +0.36 db -0.07 chroma x0.884 noise a/b 0.87/1.01 negR|B 0.00 %
+      mirror guided-ratio:30 dL +0.12 da -0.23 db +0.48 chroma x1.003 noise a/b 1.35/1.61 negR|B 0.00 %
+  flat       23 px | raw noise a/b 0.38/0.57
+      default                dL -0.03 da +0.04 db -0.12 chroma x0.961 noise a/b 0.09/0.20 negR|B 0.00 %
+      guided-k3              dL -0.03 da +0.04 db -0.10 chroma x0.966 noise a/b 0.10/0.22 negR|B 0.00 %
+      guided-dark-k3         dL -0.03 da +0.06 db -0.13 chroma x0.957 noise a/b 0.09/0.20 negR|B 0.00 %
+      mirror guided:10       dL -0.03 da +0.04 db -0.11 chroma x0.962 noise a/b 0.09/0.20 negR|B 0.00 %
+      mirror guided:30       dL -0.03 da +0.04 db -0.11 chroma x0.961 noise a/b 0.09/0.20 negR|B 0.00 %
+      mirror guided-dark:30  dL -0.03 da +0.04 db -0.11 chroma x0.961 noise a/b 0.09/0.20 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.03 da +0.03 db -0.09 chroma x0.970 noise a/b 0.10/0.23 negR|B 0.00 %
+  core     1593 px | raw noise a/b 5.10/5.69
+      default                dL +0.03 da +0.02 db +0.01 chroma x1.000 noise a/b 5.19/5.85 negR|B 0.00 %
+      guided-k3              dL +0.02 da -0.05 db +0.06 chroma x1.002 noise a/b 5.11/5.73 negR|B 0.00 %
+      guided-dark-k3         dL +0.02 da +0.09 db -0.06 chroma x0.998 noise a/b 5.42/6.06 negR|B 0.00 %
+      mirror guided:10       dL -0.01 da +0.01 db -0.02 chroma x0.999 noise a/b 5.00/5.57 negR|B 0.00 %
+      mirror guided:30       dL -0.02 da +0.09 db -0.10 chroma x0.996 noise a/b 4.91/5.45 negR|B 0.00 %
+      mirror guided-dark:30  dL -0.17 da +12.87 db -12.66 chroma x0.586 noise a/b 2.66/2.87 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.02 da +0.01 db -0.02 chroma x0.999 noise a/b 4.89/5.42 negR|B 0.00 %
+  ring     6070 px | raw noise a/b 3.74/4.17
+      default                dL +0.04 da +0.26 db -0.30 chroma x0.974 noise a/b 3.83/4.05 negR|B 1.24 %
+      guided-k3              dL -0.01 da +0.14 db -0.14 chroma x0.989 noise a/b 3.78/4.14 negR|B 0.00 %
+      guided-dark-k3         dL -0.07 da +2.36 db -2.39 chroma x0.841 noise a/b 4.32/4.52 negR|B 0.00 %
+      mirror guided:10       dL +0.00 da +0.01 db +0.03 chroma x0.997 noise a/b 3.57/3.90 negR|B 0.00 %
+      mirror guided:30       dL -0.00 da +0.17 db -0.13 chroma x0.984 noise a/b 3.49/3.70 negR|B 0.00 %
+      mirror guided-dark:30  dL -0.06 da +4.73 db -4.58 chroma x0.676 noise a/b 1.71/1.80 negR|B 0.00 %
+      mirror guided-ratio:30 dL +0.01 da -0.02 db +0.08 chroma x0.998 noise a/b 3.37/3.58 negR|B 0.00 %
+  cores: guided-k3              OKLab difference against the default x100: median 0.06 p99 1.73 max 3.80
+  cores: guided-dark-k3         OKLab difference against the default x100: median 0.05 p99 0.83 max 2.65
+  cores: mirror guided:10       OKLab difference against the default x100: median 0.47 p99 3.27 max 6.06
+  cores: mirror guided:30       OKLab difference against the default x100: median 1.21 p99 4.40 max 5.93
+  cores: mirror guided-dark:30  OKLab difference against the default x100: median 18.41 p99 37.20 max 50.22
+  cores: mirror guided-ratio:30 OKLab difference against the default x100: median 0.95 p99 3.91 max 5.48
+  injected noise let through, bright: smooth:0 0.03/0.03; guided:10 0.08/0.07; guided:30 0.05/0.05; guided-dark:30 0.03/0.03; guided-ratio:30 0.05/0.05; raw:0 0.11/0.11
+  injected noise let through, flat  : smooth:0 0.04/0.04; guided:10 0.04/0.03; guided:30 0.04/0.04; guided-dark:30 0.04/0.03; guided-ratio:30 0.04/0.04; raw:0 0.14/0.14
+  injected noise let through, dark  : smooth:0 0.04/0.04; guided:10 0.08/0.07; guided:30 0.05/0.05; guided-dark:30 0.04/0.04; guided-ratio:30 0.05/0.05; raw:0 0.13/0.12
+
+window (4550, 4550) 400 px
+  mirror check smooth:0           against default          median relative difference 1.04e-07, share under 1e-3 0.9245 (off cores 0.9246)
+  mirror check guided:3           against guided-k3        median relative difference 5.97e-07, share under 1e-3 0.9589 (off cores 0.9590)
+  mirror check guided-dark:3      against guided-dark-k3   median relative difference 3.97e-07, share under 1e-3 0.9596 (off cores 0.9597)
+  bright   7684 px | raw noise a/b 1.91/1.91
+      default                dL -0.03 da +0.01 db -0.11 chroma x0.907 noise a/b 0.96/0.96 negR|B 0.00 %
+      guided-k3              dL -0.01 da +0.09 db -0.11 chroma x0.967 noise a/b 1.78/1.78 negR|B 0.00 %
+      guided-dark-k3         dL +0.39 da +1.96 db -0.75 chroma x0.539 noise a/b 1.09/1.05 negR|B 0.00 %
+      mirror guided:10       dL -0.03 da +0.08 db -0.15 chroma x0.949 noise a/b 1.61/1.56 negR|B 0.00 %
+      mirror guided:30       dL -0.04 da +0.03 db -0.13 chroma x0.921 noise a/b 1.21/1.20 negR|B 0.00 %
+      mirror guided-dark:30  dL +0.10 da +0.87 db -0.51 chroma x0.728 noise a/b 0.77/0.78 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.02 da +0.03 db -0.08 chroma x0.922 noise a/b 1.28/1.25 negR|B 0.00 %
+  dark     3904 px | raw noise a/b 1.39/1.45
+      default                dL -0.20 da -2.42 db +1.49 chroma x1.574 noise a/b 1.04/1.12 negR|B 0.15 %
+      guided-k3              dL +0.02 da -0.01 db +0.06 chroma x0.963 noise a/b 1.26/1.33 negR|B 0.00 %
+      guided-dark-k3         dL +0.29 da +0.72 db +0.07 chroma x0.643 noise a/b 0.70/0.76 negR|B 0.00 %
+      mirror guided:10       dL +0.08 da +0.03 db +0.15 chroma x0.892 noise a/b 1.07/1.13 negR|B 0.00 %
+      mirror guided:30       dL +0.00 da -0.61 db +0.50 chroma x1.000 noise a/b 0.87/0.91 negR|B 0.00 %
+      mirror guided-dark:30  dL +0.04 da -0.40 db +0.42 chroma x0.921 noise a/b 0.68/0.73 negR|B 0.00 %
+      mirror guided-ratio:30 dL +0.12 da -0.37 db +0.58 chroma x0.904 noise a/b 0.84/0.87 negR|B 0.00 %
+  flat        1 px, not judged
+  hair    81400 px | raw noise a/b 1.53/1.47
+      default                dL -0.01 da -0.13 db +0.08 chroma x0.964 noise a/b 0.73/0.72 negR|B 0.01 %
+      guided-k3              dL -0.00 da +0.03 db -0.03 chroma x0.968 noise a/b 1.33/1.27 negR|B 0.00 %
+      guided-dark-k3         dL +0.16 da +0.87 db -0.36 chroma x0.740 noise a/b 0.85/0.81 negR|B 0.00 %
+      mirror guided:10       dL +0.00 da +0.05 db -0.04 chroma x0.944 noise a/b 1.11/1.05 negR|B 0.00 %
+      mirror guided:30       dL -0.00 da -0.01 db +0.00 chroma x0.940 noise a/b 0.79/0.80 negR|B 0.00 %
+      mirror guided-dark:30  dL +0.04 da +0.23 db -0.12 chroma x0.874 noise a/b 0.63/0.64 negR|B 0.00 %
+      mirror guided-ratio:30 dL +0.00 da -0.02 db +0.03 chroma x0.944 noise a/b 0.93/0.84 negR|B 0.00 %
+  core        0 px, not judged
+  ring        0 px, not judged
+  injected noise let through, bright: smooth:0 0.04/0.04; guided:10 0.09/0.08; guided:30 0.05/0.05; guided-dark:30 0.04/0.04; guided-ratio:30 0.05/0.05; raw:0 0.14/0.13
+  injected noise let through, hair  : smooth:0 0.04/0.04; guided:10 0.06/0.06; guided:30 0.04/0.04; guided-dark:30 0.04/0.04; guided-ratio:30 0.05/0.04; raw:0 0.14/0.13
+  injected noise let through, dark  : smooth:0 0.05/0.05; guided:10 0.08/0.08; guided:30 0.05/0.05; guided-dark:30 0.05/0.05; guided-ratio:30 0.05/0.05; raw:0 0.15/0.15
+
+window (6140, 1856) 400 px
+  mirror check smooth:0           against default          median relative difference 5.89e-05, share under 1e-3 0.7021 (off cores 0.7313)
+  mirror check guided:3           against guided-k3        median relative difference 7.29e-06, share under 1e-3 0.8422 (off cores 0.8695)
+  mirror check guided-dark:3      against guided-dark-k3   median relative difference 1.13e-05, share under 1e-3 0.8427 (off cores 0.8772)
+  bright   3952 px | raw noise a/b 2.90/3.32
+      default                dL +0.02 da +1.28 db -1.41 chroma x0.864 noise a/b 2.10/2.16 negR|B 1.37 %
+      guided-k3              dL -0.02 da +0.10 db -0.13 chroma x0.988 noise a/b 2.82/3.24 negR|B 0.00 %
+      guided-dark-k3         dL -0.16 da +4.61 db -4.76 chroma x0.566 noise a/b 2.30/2.57 negR|B 0.00 %
+      mirror guided:10       dL -0.02 da +0.10 db -0.13 chroma x0.987 noise a/b 2.69/3.14 negR|B 0.00 %
+      mirror guided:30       dL -0.03 da +0.53 db -0.56 chroma x0.944 noise a/b 2.51/2.92 negR|B 0.00 %
+      mirror guided-dark:30  dL -0.15 da +4.04 db -4.23 chroma x0.610 noise a/b 1.24/1.42 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.03 da +0.18 db -0.22 chroma x0.977 noise a/b 2.47/2.91 negR|B 0.00 %
+  dark     6307 px | raw noise a/b 2.01/2.44
+      default                dL +0.77 da -3.87 db +4.09 chroma x1.608 noise a/b 1.57/1.63 negR|B 10.92 %
+      guided-k3              dL +0.03 da +0.00 db +0.09 chroma x0.993 noise a/b 1.80/2.21 negR|B 0.00 %
+      guided-dark-k3         dL +0.10 da +1.85 db -1.45 chroma x0.686 noise a/b 1.19/1.42 negR|B 0.00 %
+      mirror guided:10       dL +0.07 da +0.08 db +0.10 chroma x0.977 noise a/b 1.60/1.99 negR|B 0.00 %
+      mirror guided:30       dL +0.10 da -0.15 db +0.41 chroma x1.013 noise a/b 1.36/1.70 negR|B 0.00 %
+      mirror guided-dark:30  dL +0.10 da +0.59 db -0.30 chroma x0.885 noise a/b 0.87/1.04 negR|B 0.00 %
+      mirror guided-ratio:30 dL +0.11 da -0.12 db +0.39 chroma x1.009 noise a/b 1.35/1.70 negR|B 0.00 %
+  flat        5 px, not judged
+  core     3028 px | raw noise a/b 6.41/6.79
+      default                dL +0.07 da +0.45 db -0.29 chroma x0.990 noise a/b 6.63/7.03 negR|B 0.00 %
+      guided-k3              dL +0.03 da -0.04 db +0.05 chroma x1.002 noise a/b 6.41/6.83 negR|B 0.00 %
+      guided-dark-k3         dL +0.05 da +0.60 db -0.44 chroma x0.985 noise a/b 6.73/7.33 negR|B 0.00 %
+      mirror guided:10       dL -0.01 da +0.00 db -0.00 chroma x1.000 noise a/b 6.32/6.66 negR|B 0.00 %
+      mirror guided:30       dL -0.03 da +0.08 db -0.09 chroma x0.997 noise a/b 6.19/6.48 negR|B 0.00 %
+      mirror guided-dark:30  dL +0.02 da +13.33 db -12.48 chroma x0.595 noise a/b 3.07/3.05 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.02 da -0.00 db -0.00 chroma x0.999 noise a/b 6.17/6.45 negR|B 0.00 %
+  ring    10571 px | raw noise a/b 3.69/4.40
+      default                dL +0.19 da -0.21 db -0.01 chroma x0.996 noise a/b 3.66/3.86 negR|B 4.88 %
+      guided-k3              dL -0.01 da +0.10 db -0.11 chroma x0.991 noise a/b 3.67/4.32 negR|B 0.00 %
+      guided-dark-k3         dL -0.06 da +3.36 db -3.34 chroma x0.781 noise a/b 3.96/4.36 negR|B 0.00 %
+      mirror guided:10       dL +0.01 da +0.01 db +0.02 chroma x0.997 noise a/b 3.50/4.13 negR|B 0.00 %
+      mirror guided:30       dL +0.01 da +0.18 db -0.12 chroma x0.983 noise a/b 3.38/3.92 negR|B 0.00 %
+      mirror guided-dark:30  dL -0.04 da +4.93 db -4.77 chroma x0.670 noise a/b 1.76/1.96 negR|B 0.00 %
+      mirror guided-ratio:30 dL +0.01 da -0.01 db +0.07 chroma x0.996 noise a/b 3.26/3.80 negR|B 0.00 %
+  cores: guided-k3              OKLab difference against the default x100: median 0.13 p99 9.68 max 19.64
+  cores: guided-dark-k3         OKLab difference against the default x100: median 0.09 p99 2.12 max 6.13
+  cores: mirror guided:10       OKLab difference against the default x100: median 0.62 p99 10.03 max 21.55
+  cores: mirror guided:30       OKLab difference against the default x100: median 1.40 p99 10.00 max 22.10
+  cores: mirror guided-dark:30  OKLab difference against the default x100: median 17.92 p99 39.73 max 54.06
+  cores: mirror guided-ratio:30 OKLab difference against the default x100: median 1.16 p99 10.02 max 21.54
+  injected noise let through, bright: smooth:0 0.03/0.03; guided:10 0.08/0.08; guided:30 0.06/0.05; guided-dark:30 0.03/0.03; guided-ratio:30 0.05/0.05; raw:0 0.10/0.10
+  injected noise let through, dark  : smooth:0 0.04/0.04; guided:10 0.08/0.07; guided:30 0.05/0.05; guided-dark:30 0.04/0.04; guided-ratio:30 0.05/0.05; raw:0 0.13/0.12
+
+window (4800, 5900) 400 px
+  mirror check smooth:0           against default          median relative difference 3.91e-08, share under 1e-3 1.0000 (off cores 1.0000)
+  mirror check guided:3           against guided-k3        median relative difference 2.32e-07, share under 1e-3 1.0000 (off cores 1.0000)
+  mirror check guided-dark:3      against guided-dark-k3   median relative difference 1.28e-07, share under 1e-3 1.0000 (off cores 1.0000)
+  bright   3361 px | raw noise a/b 1.21/1.13
+      default                dL -0.03 da +0.04 db -0.10 chroma x0.820 noise a/b 0.44/0.48 negR|B 0.00 %
+      guided-k3              dL +0.00 da +0.06 db -0.03 chroma x0.934 noise a/b 1.02/0.97 negR|B 0.00 %
+      guided-dark-k3         dL -0.17 da +0.31 db -0.65 chroma x0.573 noise a/b 0.54/0.57 negR|B 0.00 %
+      mirror guided:10       dL -0.02 da +0.05 db -0.06 chroma x0.880 noise a/b 0.77/0.77 negR|B 0.00 %
+      mirror guided:30       dL -0.03 da +0.04 db -0.09 chroma x0.830 noise a/b 0.51/0.48 negR|B 0.00 %
+      mirror guided-dark:30  dL -0.05 da +0.08 db -0.18 chroma x0.788 noise a/b 0.45/0.43 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.02 da -0.06 db +0.03 chroma x0.876 noise a/b 0.60/0.64 negR|B 0.00 %
+  dark       74 px | raw noise a/b 1.14/0.96
+      default                dL +0.14 da -1.50 db +1.72 chroma x1.392 noise a/b 1.00/0.98 negR|B 0.00 %
+      guided-k3              dL +0.00 da -0.07 db +0.06 chroma x0.930 noise a/b 1.06/0.87 negR|B 0.00 %
+      guided-dark-k3         dL -0.35 da -0.36 db -0.43 chroma x0.637 noise a/b 0.56/0.42 negR|B 0.00 %
+      mirror guided:10       dL -0.11 da -0.27 db +0.01 chroma x0.835 noise a/b 0.88/0.72 negR|B 0.00 %
+      mirror guided:30       dL +0.04 da -0.79 db +0.83 chroma x1.088 noise a/b 0.84/0.73 negR|B 0.00 %
+      mirror guided-dark:30  dL +0.01 da -0.78 db +0.75 chroma x1.060 noise a/b 0.76/0.68 negR|B 0.00 %
+      mirror guided-ratio:30 dL -0.10 da -0.80 db +0.53 chroma x0.908 noise a/b 0.74/0.56 negR|B 0.00 %
+  flat       25 px | raw noise a/b 0.34/0.21
+      default                dL +0.01 da +0.02 db +0.01 chroma x0.991 noise a/b 0.09/0.09 negR|B 0.00 %
+      guided-k3              dL +0.01 da +0.01 db +0.01 chroma x0.994 noise a/b 0.09/0.07 negR|B 0.00 %
+      guided-dark-k3         dL +0.01 da +0.03 db -0.00 chroma x0.986 noise a/b 0.09/0.09 negR|B 0.00 %
+      mirror guided:10       dL +0.01 da +0.01 db +0.01 chroma x0.992 noise a/b 0.09/0.08 negR|B 0.00 %
+      mirror guided:30       dL +0.01 da +0.02 db +0.01 chroma x0.991 noise a/b 0.09/0.09 negR|B 0.00 %
+      mirror guided-dark:30  dL +0.01 da +0.02 db +0.01 chroma x0.991 noise a/b 0.09/0.09 negR|B 0.00 %
+      mirror guided-ratio:30 dL +0.01 da +0.01 db +0.02 chroma x0.995 noise a/b 0.10/0.07 negR|B 0.00 %
+  core        0 px, not judged
+  ring        0 px, not judged
+  injected noise let through, bright: smooth:0 0.07/0.08; guided:10 0.08/0.08; guided:30 0.07/0.07; guided-dark:30 0.07/0.07; guided-ratio:30 0.08/0.07; raw:0 0.24/0.23
+  injected noise let through, flat  : smooth:0 0.03/0.03; guided:10 0.04/0.03; guided:30 0.03/0.03; guided-dark:30 0.03/0.03; guided-ratio:30 0.04/0.03; raw:0 0.12/0.14
+  injected noise let through, dark  : smooth:0 0.06/0.06; guided:10 0.08/0.07; guided:30 0.06/0.05; guided-dark:30 0.05/0.05; guided-ratio:30 0.05/0.04; raw:0 0.16/0.14
+
+LINES (each arm against the default arm where a ratio of noise is asked)
+  guided-k3              dark side max x0.993 (line <= 1.10 PASS); bright side min x0.934 (line >= 0.95 FAIL); noise worst ratio 2.290 (line <= 1.15 FAIL)
+  guided-dark-k3         dark side max x0.786 (line <= 1.10 PASS); bright side min x0.539 (line >= 0.95 FAIL); noise worst ratio 1.398 (line <= 1.15 FAIL)
+  mirror guided:10       dark side max x0.977 (line <= 1.10 PASS); bright side min x0.880 (line >= 0.95 FAIL); noise worst ratio 1.735 (line <= 1.15 FAIL)
+  mirror guided:30       dark side max x1.088 (line <= 1.10 PASS); bright side min x0.830 (line >= 0.95 FAIL); noise worst ratio 1.356 (line <= 1.15 FAIL)
+  mirror guided-dark:30  dark side max x1.060 (line <= 1.10 PASS); bright side min x0.608 (line >= 0.95 FAIL); noise worst ratio 1.015 (line <= 1.15 PASS)
+  mirror guided-ratio:30 dark side max x1.014 (line <= 1.10 PASS); bright side min x0.876 (line >= 0.95 FAIL); noise worst ratio 1.355 (line <= 1.15 FAIL)
+  default: dark x1.320..1.608, bright x0.812..0.907

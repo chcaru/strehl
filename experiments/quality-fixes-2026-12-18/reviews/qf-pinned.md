@@ -573,3 +573,157 @@ everywhere else**, and the fix is right for glints this capture does not have. N
 
 **3. Proofs** (MEASURED, my build): off `3e15e96f0d2c5e6d` (candidate 20); fixed lift on the dragonfly (no pinned site)
 `754588422a1482eb` (off and candidate 20).
+
+## The auto value
+
+Review of lane `qf-pinned-auto` (`STREHL_HIGHLIGHT_PINNED_HUE=auto`, the default in its last commit), its record
+`qf-pinned-auto.md` at head `d26bc9e19` (code equal to `2fde1a3ae`). Reviewer's branch `impl/qf-review-pinned-auto`,
+from about 00:50 on 2026-12-20. My builds, release, CLI and desktop as the package builds them, each with
+"Compiling strehl-cli" in its log:
+
+| Build | Code | `strehl.exe` SHA-256 (first 16) |
+| --- | --- | --- |
+| exe-head | `d26bc9e19` as committed | `579cef7a108f1971` |
+| exe-thr | the head plus a review switch, `STREHL_REVIEW_AUTO_MIN`, that replaces the threshold in `auto_choice` (unset: 256, the head) | `44db251d7da977c0` |
+
+The patch is `qf-pinned-auto/scripts/patch-threshold.py`; the source was restored after the build. GPU fold, queue
+and lock, candidate 20's maps through `STREHL_WARPMAP`, private caches, every capture's listing unchanged. The runner is
+the lane's `run.py` with my paths (`scripts/adapt.py`). One render ran out of turn under the root's quiet flag, which
+named this lane for the first ruling (`scripts/run-now.py`). Lowest available memory 21.9 GB. Ledger in
+`qf-pinned-auto/tables/ledger.txt`, scripts and tables in [qf-pinned-auto/](qf-pinned-auto/).
+
+### Verdict
+
+**Ready for integration once the threshold change is in** (the lane's `61de4d866`, read, not yet built or rendered
+by me). That change replaces 256 with 1 and is the only fix this review asks for. The owed items below stay with the
+root's session. Under auto, the decision depends only on the setting, the pass and the companion's own count. It
+takes the off path exactly where nothing pins, and it gives lift's master where every rung pins.
+
+### 1. Per frame or per run, and the threshold (the first ruling, sent at about 01:45)
+
+**Ruling: per frame, with the threshold lowered from 256 to 1 photosite at the pin.** The root accepted it, and the
+lane changed the constant.
+
+**A frame that is not lifted keeps off's colour where it is in focus. Nothing nearby repairs it** (MEASURED, exe-thr,
+12-05 scarab, `STREHL_REVIEW_AUTO_MIN=12000`). That threshold lifts planes 75 to 128 (54 of 135; the log says so, and
+the device held 5 planes). The master is `070176994cc8e1e4`. On each pixel that lift moves against off by 0.01 of
+white or more (188 892 pixels), `t` places the partial master on the line from off (0) to lift (1). The pixel's
+in-focus plane comes from the run's depth map (`scripts/partial.py`, `tables/partial-thr12000.txt`):
+
+| Pixels (in-focus plane) | n | off's value (t < 0.1) | mixed | lift's value (t > 0.9) |
+| --- | --- | --- | --- | --- |
+| lifted plane | 186 332 | 0.1 % | 5.2 % | 94.7 % |
+| unlifted plane, within 10 planes of a lifted one | 886 | 3.2 % | 1.5 % | 95.4 % |
+| unlifted plane, farther | 1 674 | 75.3 % | 0.2 % | 24.5 % |
+
+- Mixing across the boundary is narrow. Pixels within a few planes of it take lift's value from their lifted
+  neighbours.
+- Farther away, an unlifted plane's flame stays off's. The clusters at (5981, 2952), planes 36 to 42, and (2155, 3277),
+  planes 54 to 59, are off's to the pixel.
+- So the risk is not small flames spread over many planes. The risk is a glint whose own frames fall under the
+  threshold: it is not touched at all.
+- The mixed 5 % on lifted planes sits mostly in planes 101 to 120, at `t` of about 1.04. It is not off's colour.
+
+**Under 256, real flames go untouched.** The lift's change on 12-05 falls into 3 406 connected regions (8-connected,
+0.01 of white; `scripts/blobs.py`, `tables/blobs-ggs-off-lift.txt`). 98.9 % of them are under 256 px and carry 12.5 %
+of the changed pixels. Every frame of 12-05 lifts anyway, because its large glints put each companion at 7 105 to
+15 019. But a capture whose only clipped highlights are small would stay at off's colour under 256. The Checks line
+would then still report the clipped planes. Its count, `companion_near_pin`, counts fold samples: 2.05 to 2.27 times
+auto's member-1 count on 12-05 (`scripts/twocounts.py`). So the Checks line flags a plane from about 120 of auto's
+photosites. At 256, a plane in that band is reported clipped and not lifted.
+
+**A low threshold costs no pixels** (MEASURED, exe-thr, 12-06 ladder, `STREHL_REVIEW_AUTO_MIN=1`). Eight planes lift and
+the device held 5 planes, yet the master is candidate 20's `6816d8d2b1a51015` bit for bit. The 1 or 2 photosites in
+those companions sit on planes 103 to 108 and 115 to 116, moving from plane to plane (`scripts/counts.py`). That is a
+real glint coming into focus, not a hot photosite: a hot photosite would pin in every frame. In my earlier corpus scan,
+none of the other captures holds a pinned photosite in its sampled shortest frames (section D).
+
+**Per run** (any frame over the line lifts all) would give the pixels of per frame at threshold 1, because lift on a
+frame with no pinned photosite changes nothing (the lane's dragonfly control, `75458842` with lift). It would add the
+lift's planes and kernels to every frame, and it needs every companion's count before the first fold, which is an
+extra read or a wait.
+
+Costs of the three:
+
+| Choice | Pixels | Cost |
+| --- | --- | --- |
+| per frame, 256 | small glints keep off's colour | the least |
+| per frame, 1 | every frame with a pinned photosite lifted | the lift path on those frames only (8 of 135 on the 12-06 ladder) |
+| per run | as per frame at 1 | the lift path on every frame of a stack with one pinned photosite, plus the extra read |
+
+A hot photosite pinned in every short exposure would, at threshold 1, put a whole stack on the lift path. Its pixels
+would be unchanged (the lift raises nothing where the other colours are dark), and the cost would be lift's: the
+lane's profile shows `hl_pin_max` at 13.6 % of the main pass's device time on 12-05. That case is not seen in the
+corpus (ARGUED from the scan; not timed).
+
+The partial-lift crops (`qf-pinned-auto/crops/a-*`, `b-*`: off, lift and threshold 12000, master, T3, native) show
+the clusters above. At native scale and -2 stops the differences are a few pink or violet pixels on the glint's edge,
+hard to see. The small-flame crops (`c-*`, `d-*`: off and lift) are the same kind. These are master crops, not a
+finished picture.
+
+### 2. The off path, by path and not only by bytes
+
+The lane's controls hold (read in its record and logs). With nothing pinned (the dragonfly, the green scarab), auto
+prints 0 lifted, 2 device planes, and no `hl_pin_max` in the profile. Lift on the same dragonfly shows 5 planes and
+`hl_pin_max`. So the probes can fail, and they did not. My runs agree:
+- exe-thr at threshold 12000 printed 54 of 135 and 5 planes.
+- exe-thr at threshold 1 on the ladder printed 8 of 135 and 5 planes, against 2 at 256 in the lane's run.
+- `off` on exe-head printed no auto line and wrote no `pinned_hue_auto` record (`ggs-off-cold`).
+
+In the code, `plan_for` sets `Fusion.pinned` from `frame_choice`. The CPU blend takes the lift arm only when that is
+`Lift`, and the device sizes its scratch from `Companion::pinned_lift`, which is the same field (VERIFIED by reading).
+
+### 3. Purity of the decision
+
+- **Inputs.** `frame_choice(setting, preview, clipped)`. The setting is read once (`OnceLock`). The preview flag is
+  `ca_preview_active()`. The count is made once, in the companion's decode (`Loaded.clipped`, its only constructor),
+  from its files. No fold mode, cache or journal enters it, and the CPU fold, the device and the CPU consumers all go
+  through `plan_for` (VERIFIED by reading).
+- **Cache history** (MEASURED, exe-head, 12-05, one shared cache): `off` first, giving `3e15e96f`. Then unset on the
+  same cache, now warm from `off`, giving `704a43aa`: lift on 135 of 135, 5 planes, 287 group measurements reused.
+  The third arm, `off` after unset on that cache, was queued and then stopped by me for the root's quiet flag. It is
+  NOT RUN.
+- **The ladder caveat** (ARGUED): the count is taken from the shortest rung actually fused, so it follows the fused
+  companion even when the plan journal decides the rung. The decision cannot disagree with the picture it lifts.
+- **A count blind spot** (ARGUED, harmless on the evidence): the count reads member 1 only, but the lift triggers on
+  the assembled group. On the 12-06 ladder, planes 113 and 114 hold a companion sample near the pin with a count of
+  0, so they take the off path. Lift there would change nothing that the threshold-1 render shows. A glint pinned only
+  in members 2 to 4 could be missed. This is a matter of one or two photosites.
+
+### 4. The default commit
+
+- `d26bc9e19` changes the parse, `PinnedHue::default`, two test assertions and `check-defaults.py`. Byte-freeze
+  passes 5 of 5 (the lane's run, MEASURED there). The freeze's coffee bean has no highlight groups, so it cannot see
+  this default.
+- The lane's `61de4d866` takes the default out again for the threshold change. The default commit must come back as
+  the last commit.
+- Nothing else declares this default: the desktop removes inherited `STREHL_*` variables, so it takes the engine's
+  default.
+- One wording nit: under auto, the highlights line says "(clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)".
+  It should name auto.
+
+### 5. Which captures in `D:\StrehlCaptures` change under the default
+
+Read only, from records already on disk:
+- 129 highlight reports left by earlier renders in scratch (`scripts/reports.py`, `tables/reports-by-capture.tsv`).
+- My earlier corpus scan (section D: 24 sampled shortest-rung frames per capture with highlight groups).
+
+Findings:
+- **The 12-05 green-gold scarab changes** (every plane).
+- **The 12-06 ladder** lifts 8 planes with the same bytes (MEASURED at threshold 1).
+- **No pinned sample in any full render** of the dragonfly, the green scarab and the 12-07 moth.
+- **No pinned photosite in the sampled frames** of the other highlight-group captures. Captures without highlight
+  groups never fuse, so they cannot change.
+- **Not checked:** the unsampled shortest-rung frames of about ten captures, and captures outside `D:`.
+- No capture on `D:` is newer than 2026-12-09.
+
+### 6. Owed to the root's session
+
+- The CPU fold (`STREHL_GPU_FOLD=off`) at the lean settings: unset at the final head equal to `704a43aa` on 12-05,
+  and `off` equal to candidate 20.
+- Rule 51 timings of auto against off. The cost of the count on a stack without clipping, and the lift path on a
+  ladder that lifts few planes.
+- A render from the desktop's own window.
+- My third cache-history arm, and renders at the lane's final head: 12-05 unset `704a43aa`; ladder unset `6816d8d2`
+  with 8 lifted; dragonfly 0 lifted and 2 planes.
+- The lift's 5-plane scratch against a smaller GPU's binding limit, now reached by default on pinned stacks.

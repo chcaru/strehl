@@ -1,0 +1,25 @@
+temporal colour noise (OKLab a/b x100, rms of the halves difference / sqrt 2) on the raw master's classes
+
+window (6400, 2000) 64 px
+  bright     55 px: raw:0 0.163/0.258 (x3.04/x3.44); smooth:0 0.054/0.075 (x1.00/x1.00); guided:3 0.133/0.140 (x2.48/x1.86); guided-dark:3 0.066/0.103 (x1.22/x1.38)
+  dark       62 px: raw:0 0.277/0.499 (x3.12/x3.02); smooth:0 0.089/0.165 (x1.00/x1.00); guided:3 0.174/0.308 (x1.96/x1.87); guided-dark:3 0.110/0.230 (x1.24/x1.39)
+  lit      3944 px: raw:0 0.194/0.266 (x2.87/x2.77); smooth:0 0.068/0.096 (x1.00/x1.00); guided:3 0.106/0.141 (x1.57/x1.47); guided-dark:3 0.078/0.107 (x1.14/x1.11)
+rows 512 of 6336
+rows 1024 of 6336
+rows 1536 of 6336
+rows 2048 of 6336
+rows 2560 of 6336
+rows 3072 of 6336
+rows 3584 of 6336
+rows 4096 of 6336
+rows 4608 of 6336
+rows 5120 of 6336
+rows 5632 of 6336
+rows 6144 of 6336
+rows 6336 of 6336
+
+WHOLE FRAME (tiles of 512 px)
+  bright   5217865 px: raw:0 0.373/0.490 (x1.70/x1.91); smooth:0 0.220/0.256 (x1.00/x1.00); guided:3 0.207/0.257 (x0.94/x1.00); guided-dark:3 0.222/0.256 (x1.01/x1.00)
+  dark      174681 px: raw:0 0.326/0.427 (x2.67/x2.49); smooth:0 0.122/0.171 (x1.00/x1.00); guided:3 0.218/0.280 (x1.79/x1.63); guided-dark:3 0.134/0.176 (x1.10/x1.03)
+  flat        5994 px: raw:0 0.176/0.230 (x2.93/x2.74); smooth:0 0.060/0.084 (x1.00/x1.00); guided:3 0.062/0.086 (x1.03/x1.02); guided-dark:3 0.061/0.085 (x1.01/x1.01)
+  lit     14951298 px: raw:0 0.214/0.273 (x2.88/x2.76); smooth:0 0.074/0.099 (x1.00/x1.00); guided:3 0.108/0.136 (x1.45/x1.37); guided-dark:3 0.083/0.108 (x1.12/x1.09)

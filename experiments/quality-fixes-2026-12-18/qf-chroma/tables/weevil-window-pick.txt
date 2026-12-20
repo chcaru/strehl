@@ -1,0 +1,12 @@
+tile (6400, 2000): dark 5795 px lent x1.247, bright 6922 px, lit 118477 px
+tile (6000, 2000): dark 7058 px lent x1.186, bright 6989 px, lit 139050 px
+tile (6000, 2400): dark 7144 px lent x1.181, bright 7112 px, lit 135120 px
+tile (6400, 2400): dark 7505 px lent x1.171, bright 7971 px, lit 132939 px
+tile (6000, 2800): dark 7125 px lent x1.158, bright 6806 px, lit 142402 px
+tile (5600, 2400): dark 5184 px lent x1.198, bright 4818 px, lit 146246 px
+tile (5600, 2000): dark 5937 px lent x1.166, bright 5316 px, lit 153245 px
+tile (6400, 2800): dark 5651 px lent x1.175, bright 5285 px, lit 146774 px
+tile (6000, 3200): dark 3639 px lent x1.215, bright 4132 px, lit 127466 px
+tile (6000, 800): dark 1931 px lent x1.365, bright 6461 px, lit 111733 px
+tile (5600, 1600): dark 2002 px lent x1.348, bright 19617 px, lit 104337 px
+tile (5600, 800): dark 1819 px lent x1.378, bright 14580 px, lit 112613 px

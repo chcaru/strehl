@@ -1,0 +1,6 @@
+# Batch 2c: the rest of 2b after the watchdog stopped new-moth-guided at 9.2 GB available (the lane's own test build ran beside it).
+stack new-moth-guided C:\strehl-scratch\impl\qf-chroma\new\strehl.exe D:\StrehlCaptures\stack-1796648455445-2293 C:\strehl-scratch\impl\qf-chroma\r\new-moth-guided STREHL_CHROMA_FILTER=guided
+stack new-moth-guided-dark C:\strehl-scratch\impl\qf-chroma\new\strehl.exe D:\StrehlCaptures\stack-1796648455445-2293 C:\strehl-scratch\impl\qf-chroma\r\new-moth-guided-dark STREHL_CHROMA_FILTER=guided-dark
+stack diag-weevil C:\strehl-scratch\impl\qf-chroma\diag\strehl.exe D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\qf-chroma\r\diag-weevil STREHL_QF_CHROMA_HALVES=C:\strehl-scratch\impl\qf-chroma\halves\weevil
+stack new-weevil-guided C:\strehl-scratch\impl\qf-chroma\new\strehl.exe D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\qf-chroma\r\new-weevil-guided STREHL_CHROMA_FILTER=guided
+stack new-weevil-guided-dark C:\strehl-scratch\impl\qf-chroma\new\strehl.exe D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\qf-chroma\r\new-weevil-guided-dark STREHL_CHROMA_FILTER=guided-dark

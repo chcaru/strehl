@@ -1,0 +1,6 @@
+noiseless scene 400 px; classes: bright 24948, dark 24482, lit 64629
+  truth (raw)  bright: chroma x1.000 "noise" a/b 1.13/1.60 | dark: chroma x1.000 "noise" 1.05/2.10 | lit "noise" 1.20/2.27
+  default      bright: chroma x1.043 "noise" a/b 0.79/1.21 | dark: chroma x2.137 "noise" 0.80/1.32 | lit "noise" 0.72/1.17
+  guided:3     bright: chroma x1.001 "noise" a/b 1.13/1.60 | dark: chroma x1.015 "noise" 1.09/2.16 | lit "noise" 1.21/2.31
+  guided:10    bright: chroma x1.003 "noise" a/b 1.16/1.63 | dark: chroma x0.980 "noise" 1.13/2.18 | lit "noise" 1.21/2.33
+  guided:30    bright: chroma x0.984 "noise" a/b 1.15/1.54 | dark: chroma x0.963 "noise" 0.63/1.27 | lit "noise" 1.00/1.79

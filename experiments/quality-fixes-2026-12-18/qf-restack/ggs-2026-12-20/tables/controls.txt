@@ -1,0 +1,47 @@
+== controls 2026-12-20 03:51:47
+REF C:\strehl-scratch\impl\integration\c22\work\c22-ggs-unset\out\master.tiff sha256 704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f as expected
+OFF C:\strehl-scratch\impl\integration\c22\work\c22-ggs-off\out\master.tiff sha256 3e15e96f0d2c5e6d79d5c07b36cfa605f80a7bec702decb789b8a73ba791643a as expected
+GSA C:\strehl-scratch\impl\restack\green-scarab\master.tiff sha256 af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74 as expected
+GSB C:\Users\chris\Pictures\Strehl\strehl-1797682068740-2892-0\master.tiff sha256 b387097f5351598a1417af671c70ab2600571d9786bf91068c0c7949a1fccf8c as expected
+OLD C:\Users\chris\Pictures\Strehl\strehl-1796517716087-30520-0\master.tiff sha256 29aa2e72befefc08ce71e3c704de6fe6b19b3642c293680dfdc5c1427e158249 as expected
+GS pair M1 max d 0.2825 at (6656, 3648) over 4520 lit tiles -> B1 = 0.5650
+GS pair M1b worst 0.000 px [] -> PASS
+GS pair M4 PASS flagged [] totals (564, 550, 237808, 232407)
+regions: footprint 83239 px, 103 flame tiles, 9 textured tiles; crops {'violet-patch': [4649, 4609, 400], 'flame-1': [4696, 4120, 400], 'flame-2': [4120, 4376, 400], 'fine-detail': [4000, 5400, 400], 'ground-corner': [0, 0, 256]}
+control REF-self M1   PASS  max d 0.0000 at (0, 0) over 3583 lit tiles (bound 0.5650)
+control REF-self M1b  PASS  worst |shift| 0.000 px; [(3072, 4096, np.float64(0.0), np.float64(-0.0)), (3072, 1536, np.float64(0.0), np.float64(0.0)), (3584, 2560, np.float64(-0.0), np.float64(0.0)), (3584, 5120, np.float64(-0.0), np.float64(0.0)), (5632, 3584, np.float64(-0.0), np.float64(0.0)), (4608, 5120, np.float64(-0.0), np.float64(-0.0)), (5632, 4608, np.float64(0.0), np.float64(-0.0)), (4608, 512, np.float64(0.0), np.float64(-0.0)), (5120, 1536, np.float64(0.0), np.float64(-0.0))]
+control REF-self M2   PASS  lift-like 100.0 % of 103 tiles; patch tiles lift-like True; violet px 908, components >= 50 px 0 []
+control REF-self M3   PASS  corners new ['0.000043', '0.000053', '0.000046', '0.000047'] ref ['0.000043', '0.000053', '0.000046', '0.000047']
+control REF-self M4   PASS  flagged tiles 0 []; totals pits new/ref 19/19 swing new/ref 23400/23400
+control REF-self VERDICT PASS
+control OFF M1   FAIL  max d 2.3565 at (2816, 2624) over 3583 lit tiles (bound 0.5650)
+control OFF M1b  PASS  worst |shift| 0.001 px; [(3072, 4096, np.float64(-0.0), np.float64(-0.0)), (3072, 1536, np.float64(0.0), np.float64(-0.0)), (3584, 2560, np.float64(0.0), np.float64(-0.0)), (3584, 5120, np.float64(-0.0), np.float64(-0.0)), (5632, 3584, np.float64(0.0), np.float64(-0.0)), (4608, 5120, np.float64(0.0), np.float64(0.0)), (5632, 4608, np.float64(-0.001), np.float64(-0.001)), (4608, 512, np.float64(0.0), np.float64(-0.0)), (5120, 1536, np.float64(-0.0), np.float64(-0.0))]
+control OFF M2   FAIL  lift-like 0.0 % of 103 tiles; patch tiles lift-like False; violet px 1261, components >= 50 px 2 [(105, 4907, 4576), (111, 4849, 4809)]
+control OFF M3   PASS  corners new ['0.000043', '0.000053', '0.000046', '0.000047'] ref ['0.000043', '0.000053', '0.000046', '0.000047']
+control OFF M4   PASS  flagged tiles 0 []; totals pits new/ref 19/19 swing new/ref 23350/23400
+control OFF VERDICT FAIL
+control sharpened M1   FAIL  max d 8.6580 at (2816, 2624) over 3583 lit tiles (bound 0.5650)
+control sharpened M1b  PASS  worst |shift| 0.000 px; [(3072, 4096, np.float64(0.0), np.float64(-0.0)), (3072, 1536, np.float64(0.0), np.float64(0.0)), (3584, 2560, np.float64(-0.0), np.float64(-0.0)), (3584, 5120, np.float64(0.0), np.float64(-0.0)), (5632, 3584, np.float64(0.0), np.float64(0.0)), (4608, 5120, np.float64(-0.0), np.float64(-0.0)), (5632, 4608, np.float64(-0.0), np.float64(-0.0)), (4608, 512, np.float64(0.0), np.float64(-0.0)), (5120, 1536, np.float64(0.0), np.float64(-0.0))]
+control sharpened M2   FAIL  lift-like 86.4 % of 103 tiles; patch tiles lift-like True; violet px 1074, components >= 50 px 0 []
+control sharpened M3   PASS  corners new ['0.000043', '0.000053', '0.000046', '0.000047'] ref ['0.000043', '0.000053', '0.000046', '0.000047']
+control sharpened M4   FAIL  flagged tiles 245 [('pits', 4352, 2048, 21, 0), ('pits', 4608, 2048, 63, 0), ('swing', 4096, 512, 489, 174), ('swing', 4352, 512, 515, 206), ('swing', 4608, 512, 306, 122), ('swing', 4864, 512, 443, 196)]; totals pits new/ref 536/19 swing new/ref 69054/23400
+control sharpened VERDICT FAIL
+control rolled-1px M1   FAIL  max d 483.0495 at (2816, 2624) over 3583 lit tiles (bound 0.5650)
+control rolled-1px M1b  FAIL  worst |shift| 1.000 px; [(3072, 4096, np.float64(1.0), np.float64(0.0)), (3072, 1536, np.float64(1.0), np.float64(-0.0)), (3584, 2560, np.float64(1.0), np.float64(-0.0)), (3584, 5120, np.float64(1.0), np.float64(-0.0)), (5632, 3584, np.float64(1.0), np.float64(-0.0)), (4608, 5120, np.float64(1.0), np.float64(0.0)), (5632, 4608, np.float64(1.0), np.float64(0.0)), (4608, 512, np.float64(1.0), np.float64(0.0)), (5120, 1536, np.float64(1.0), np.float64(0.0))]
+control rolled-1px M2   FAIL  lift-like 65.0 % of 103 tiles; patch tiles lift-like True; violet px 908, components >= 50 px 0 []
+control rolled-1px M3   PASS  corners new ['0.000043', '0.000053', '0.000046', '0.000047'] ref ['0.000043', '0.000053', '0.000046', '0.000047']
+control rolled-1px M4   PASS  flagged tiles 0 []; totals pits new/ref 19/19 swing new/ref 23400/23400
+control rolled-1px VERDICT FAIL
+control ground+0.001 M1   FAIL  max d 4658.5954 at (2816, 2624) over 3583 lit tiles (bound 0.5650)
+control ground+0.001 M1b  PASS  worst |shift| 0.000 px; [(3072, 4096, np.float64(0.0), np.float64(-0.0)), (3072, 1536, np.float64(0.0), np.float64(0.0)), (3584, 2560, np.float64(-0.0), np.float64(-0.0)), (3584, 5120, np.float64(0.0), np.float64(-0.0)), (5632, 3584, np.float64(-0.0), np.float64(0.0)), (4608, 5120, np.float64(0.0), np.float64(0.0)), (5632, 4608, np.float64(0.0), np.float64(0.0)), (4608, 512, np.float64(0.0), np.float64(0.0)), (5120, 1536, np.float64(0.0), np.float64(0.0))]
+control ground+0.001 M2   PASS  lift-like 100.0 % of 103 tiles; patch tiles lift-like True; violet px 909, components >= 50 px 0 []
+control ground+0.001 M3   FAIL  corners new ['0.001043', '0.001053', '0.001046', '0.001047'] ref ['0.000043', '0.000053', '0.000046', '0.000047']
+control ground+0.001 M4   PASS  flagged tiles 0 []; totals pits new/ref 13/19 swing new/ref 18018/23400
+control ground+0.001 VERDICT FAIL
+control planted-specks M1   FAIL  max d 1.0433 at (3264, 4224) over 3583 lit tiles (bound 0.5650)
+control planted-specks M1b  PASS  worst |shift| 0.000 px; [(3072, 4096, np.float64(-0.0), np.float64(0.0)), (3072, 1536, np.float64(0.0), np.float64(0.0)), (3584, 2560, np.float64(-0.0), np.float64(0.0)), (3584, 5120, np.float64(-0.0), np.float64(0.0)), (5632, 3584, np.float64(-0.0), np.float64(0.0)), (4608, 5120, np.float64(-0.0), np.float64(-0.0)), (5632, 4608, np.float64(0.0), np.float64(-0.0)), (4608, 512, np.float64(0.0), np.float64(-0.0)), (5120, 1536, np.float64(0.0), np.float64(-0.0))]
+control planted-specks M2   PASS  lift-like 100.0 % of 103 tiles; patch tiles lift-like True; violet px 908, components >= 50 px 0 []
+control planted-specks M3   PASS  corners new ['0.000043', '0.000053', '0.000046', '0.000047'] ref ['0.000043', '0.000053', '0.000046', '0.000047']
+control planted-specks M4   FAIL  flagged tiles 2 [('pits', 3072, 4096, 789, 0), ('swing', 3072, 4096, 121, 0)]; totals pits new/ref 808/19 swing new/ref 23521/23400
+control planted-specks VERDICT FAIL
+CONTROLS NOT AS REQUIRED: stop and report

@@ -1,0 +1,25 @@
+1. noiseless edge, against the noiseless truth
+  class bright    120 px
+  class dark      120 px
+  class flat     6840 px
+  raw             bright x1.000 noise 0.00/0.00; dark x1.000 noise 0.00/0.00; flat x1.000 noise 0.00/0.00
+  default         bright x0.739 noise 0.00/0.00; dark x2.682 noise 0.00/0.00; flat x1.000 noise 0.01/0.00
+  guided k3       bright x1.000 noise 0.00/0.00; dark x1.000 noise 0.00/0.00; flat x1.000 noise 0.00/0.00
+  guided-dark k3  bright x0.739 noise 0.00/0.00; dark x1.000 noise 0.00/0.00; flat x1.000 noise 0.01/0.00
+2. the edge with one frame of model noise, against the noiseless truth
+  class bright    120 px
+  class dark      120 px
+  class flat     6840 px
+  raw             bright x1.001 noise 0.14/0.05; dark x1.000 noise 0.25/0.35; flat x1.000 noise 0.14/0.03
+  default         bright x0.739 noise 0.04/0.06; dark x2.682 noise 0.04/0.04; flat x1.000 noise 0.03/0.03
+  guided k3       bright x1.001 noise 0.05/0.04; dark x0.998 noise 0.09/0.12; flat x1.000 noise 0.03/0.03
+  guided-dark k3  bright x0.734 noise 0.07/0.10; dark x0.997 noise 0.10/0.12; flat x1.000 noise 0.03/0.03
+3. flat bright patch with model noise, against the noiseless truth
+  class bright      0 px
+  class dark        0 px
+  class flat    14400 px
+  raw             bright n/a; dark n/a; flat x1.000 noise 0.15/0.04
+  default         bright n/a; dark n/a; flat x1.000 noise 0.03/0.03
+  guided k3       bright n/a; dark n/a; flat x1.000 noise 0.03/0.03
+  guided-dark k3  bright n/a; dark n/a; flat x1.000 noise 0.03/0.03
+4. guided at k = 1e6 against the default smoothing: max |difference| 2.38e-07 (values up to 0.613)

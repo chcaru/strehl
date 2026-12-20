@@ -1,0 +1,7 @@
+# Batch 1: the base build (main 2006aba73), GPU fold. Default and raw arms of the moth and the weevil, the
+# default arm of the green scarab (the third off-identity capture).
+stack base-moth C:\strehl-scratch\impl\qf-chroma\base\strehl.exe D:\StrehlCaptures\stack-1796648455445-2293 C:\strehl-scratch\impl\qf-chroma\r\base-moth
+stack base-moth-raw C:\strehl-scratch\impl\qf-chroma\base\strehl.exe D:\StrehlCaptures\stack-1796648455445-2293 C:\strehl-scratch\impl\qf-chroma\r\base-moth-raw STREHL_CARRY_RGB=raw
+stack base-weevil C:\strehl-scratch\impl\qf-chroma\base\strehl.exe D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\qf-chroma\r\base-weevil
+stack base-weevil-raw C:\strehl-scratch\impl\qf-chroma\base\strehl.exe D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\qf-chroma\r\base-weevil-raw STREHL_CARRY_RGB=raw
+stack base-scarab C:\strehl-scratch\impl\qf-chroma\base\strehl.exe D:\StrehlCaptures\stack-1796268703331-23913 C:\strehl-scratch\impl\qf-chroma\r\base-scarab

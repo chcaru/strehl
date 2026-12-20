@@ -1,0 +1,5 @@
+# Batch 2: the lane's build, GPU fold. Off on the three captures (unset), then the two variants on the moth
+# and the weevil (k = 3, the code's constant).
+stack new-moth-off C:\strehl-scratch\impl\qf-chroma\new\strehl.exe D:\StrehlCaptures\stack-1796648455445-2293 C:\strehl-scratch\impl\qf-chroma\r\new-moth-off
+stack new-weevil-off C:\strehl-scratch\impl\qf-chroma\new\strehl.exe D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\qf-chroma\r\new-weevil-off
+stack new-scarab-off C:\strehl-scratch\impl\qf-chroma\new\strehl.exe D:\StrehlCaptures\stack-1796268703331-23913 C:\strehl-scratch\impl\qf-chroma\r\new-scarab-off

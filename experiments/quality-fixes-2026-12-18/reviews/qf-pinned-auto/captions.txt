@@ -1,0 +1,10 @@
+Review of qf-pinned-auto, master crops (linear master, BT.709, through rv.py's transform T3: -2 stops; native pixels
+repeated by the zoom factor). Panels left to right as named. Origins and sizes in master pixels.
+
+a-master-5920-2890-128-T3z3-off-lift-thr12000.png  origin (5920, 2890), 128 px, x3: off, lift, threshold 12000
+  (planes 75..128 lifted). The glint at (5981, 2952) is in focus on planes 36..42, which were not lifted: the third
+  panel keeps off's pink edge.
+b-master-2100-3200-128-T3z3-off-lift-thr12000.png  origin (2100, 3200), 128 px, x3: off, lift, threshold 12000.
+  Planes 54..59, not lifted: the third panel is off's.
+c-master-4582-2050-64-T3z5-off-lift.png  origin (4582, 2050), 64 px, x5: off, lift. A flame region of 231 px.
+d-master-2142-4612-80-T3z4-off-lift.png  origin (2142, 4612), 80 px, x4: off, lift. A flame region of 177 px.

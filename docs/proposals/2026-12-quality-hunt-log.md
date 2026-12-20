@@ -5,12 +5,13 @@
 **Date:** 2026-12-18, written from 06:40 by lane `qh-log` from the lanes' and the reviews' records; lane
 qh-shadow and its review folded in at 07:30.
 
-**Update 2026-12-19:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and Q16
-behind a switch that is off; candidate 20 was installed on the PC at 01:51 on 2026-12-19. Of Q1's
-re-stack four pictures were replaced in the owner's library that day; the green-gold scarab waits for
-candidate 21, which holds Q17 (`lift`, off by default) and is not installed. Q15 and the depth window
-are parked as the priced main candidate for the next round; Q20 was built and reviewed, not a gain.
-Each outcome is under its entry, and the round's new findings are Q34 to Q62 in section 11.
+**Update 2026-12-20:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and
+Q16 behind a switch that is off. Q17's fix is chosen by the engine per frame and is on by default in
+candidate 22, installed on the PC at 03:49 on 2026-12-20. All five published pictures of Q1 are
+replaced in the owner's library. Q15 and the depth window are parked as the priced main candidate for
+the next round; Q20 was built and reviewed, not a gain; Q14's lane stopped as an unreviewed negative
+so far; Q58 is fixed in test code. Each outcome is under its entry, and the round's new findings are
+Q34 to Q65 in section 11.
 
 The owner asked for a hunt for image quality that Strehl loses or could gain, end to end, and for "a log
 of opportunities and proposed solutions/fixes ... you should be confident of the opportunities" (the
@@ -149,6 +150,19 @@ line once the Web file was found to go only to files the owner shares by hand.
   overwritten (MEASURED, [qf-restack.md](../../experiments/quality-fixes-2026-12-18/qf-restack.md) "The
   dragonfly and the butterfly"). The green-gold scarab is to be re-stacked with `lift` (Q17) once
   candidate 21 is installed (the root's account).
+- Outcome, 2026-12-20: **all five published pictures replaced.** The green-gold scarab's 12-05 capture
+  was re-stacked and exported in the owner's library through candidate 22's installed desktop, 03:51 to
+  04:05 by the lane's record (exports written 04:00 and 04:01), with the flame fix as the engine's
+  default and no switch set. The library master equals the lane's scratch prediction bit for bit
+  (`3f079b9d...`, MEASURED). It is not the session's `704a43aa...`: the run took the restoration's
+  stored fit of the butterfly's capture (focus 22,667) from the owner's store, as the product does (Q60).
+  Judged by the lane's measures fixed before the master existed: the flames nearer the fix in 97.1 % of
+  103 tiles, the ground corners equal, no speck tile (MEASURED). The HDR export's ground corners read
+  zero. One violet place of about 91 px remains at (4318, 4682), which no arm of the pinned lane
+  changes; the two violet patches inside the white specular are gone. Nothing was overwritten (new run
+  folder, new export names beside the old files). Not reviewed by a second lane. Record:
+  [qf-restack.md](../../experiments/quality-fixes-2026-12-18/qf-restack.md) "The green-gold scarab
+  replaced".
 
 #### Q2: colour-manage the monitor before judging colour
 
@@ -565,6 +579,17 @@ line once the Web file was found to go only to files the owner shares by hand.
 - Confidence: high on the bias; medium that a noise-model range makes the filter a net gain.
 - Sources: qh-code-02; `reviews/qh-code.md` "qh-code-02". Crops on branch `impl/qh-review-code`
   (`reviews/qh-code/c2/`).
+- Outcome (2026-12-19, interim): **built behind a switch, stopped at the PC's restart, not reviewed; a
+  negative on its own lines so far.** Lane `qf-chroma` built `STREHL_CHROMA_FILTER=guided` (the range
+  from the injected noise model) and `guided-dark`; off is byte-identical on three captures on the GPU
+  fold (MEASURED). `guided` removes the lent colour (dark side x0.93 to x0.99 of the raw arm) but raises
+  the temporal colour noise x1.5 to x2.2 and the colour speckle (x3.6 on the moth, x12.4 on the
+  weevil, whole frame), and moves glint cores (MEASURED by the author). `guided-dark` fails by
+  construction (chroma x0.54 to x0.79). No k and no variant measured met lines 1 to 3 together. No
+  exports and no owner pairs were made; a CPU-fold off identity is owed. The owner's decision to close
+  it or not is open. The code is kept as
+  [a patch](../../experiments/quality-fixes-2026-12-18/qf-chroma/chroma-filter-code.patch). Record:
+  [qf-chroma.md](../../experiments/quality-fixes-2026-12-18/qf-chroma.md).
 
 #### Q15: a light veil on a near dark surface in front of a bright deeper one (the close-up's eye)
 
@@ -712,6 +737,24 @@ line once the Web file was found to go only to files the owner shares by hand.
   +0.6 s, `integration.md` section 26) is not shipped. Candidate 21 is not installed. Records:
   [qf-pinned.md](../../experiments/quality-fixes-2026-12-18/qf-pinned.md),
   [reviews/qf-pinned.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-pinned.md).
+- Outcome (2026-12-20): **the engine chooses the fix per frame; on by default in candidate 22,
+  installed.** Lane `qf-pinned-auto` added `STREHL_HIGHLIGHT_PINNED_HUE=auto`, now the default: a fused
+  frame takes the lift path when its companion holds one or more photosites at its pin in its shortest
+  fused rung, and the off path exactly otherwise. The desktop removes inherited `STREHL_*` variables,
+  so `lift` could not be used from it; the owner said yes to the fix being automatic on such stacks.
+  Candidate 22 (`desktop-524da95a7efa3939`): every identity equal, a desktop re-stack on the lift path
+  included (12-05 scarab `704a43aa...`; the 12-06 ladder `6816d8d2...` with 8 planes lifted; the
+  dragonfly 0 lifted); rule 51: the typical stack equal within the noise, the 12-05 scarab +0.8 s later
+  render (16.1 against 16.9 s) and +0.9 s main fold, as `lift` cost; smoothness 5 of 5 capture pairs, 4
+  of 5 develop pairs, no regression shown (MEASURED; ARGUED for the one pair). Installed on the PC at
+  03:49 on 2026-12-20 under the owner's standing word; the root checked the installed programs against
+  the package by SHA-256. The review (`qf-review-pinned-auto`) ruled per frame at one photosite; it read
+  the lane's threshold commit and did not build or render it, and its third cache-history arm and its
+  renders at the lane's final head are owed (the session proved those identities on the package). Its
+  two minor points are Q63 and Q64. Records:
+  [qf-pinned-auto.md](../../experiments/quality-fixes-2026-12-18/qf-pinned-auto.md),
+  [reviews/qf-pinned.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-pinned.md) "The auto
+  value", [integration.md](../../experiments/quality-fixes-2026-12-18/integration.md) sections 27 to 32.
 
 #### Q18: the restoration's square-root domain adds light to textured areas (lowered)
 
@@ -1856,6 +1899,13 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
 - Proposed fix (the review's): hold the first field and assert on content, or run the relief tests
   serially. A test fix only; no product change.
 - Size: small. Needs: PC only (tests).
+- Outcome (2026-12-19): **fixed in test code** (lane `qf-reliefrace`, merged as `ddf0decfb`). The test
+  pins its field; the cache's `slot()` puts a pinned slot back only under `#[cfg(test)]`, so a non-test
+  build compiles the same code (ARGUED from the diff). Cause VERIFIED by a deterministic control. The
+  lane's counts: base 19 of 300 and 12 of 150 full runs failed, fixed 0 of 400 (MEASURED). The root
+  re-ran the lane's binaries: base 7 of 100, fixed 0 of 250 (the root's account). The other test named
+  above did not fail in those runs and was not investigated. Found and not fixed: Q65. Record:
+  [qf-reliefrace.md](../../experiments/quality-fixes-2026-12-18/qf-reliefrace.md).
 
 #### Q59: the fold's per-band consistency beside large edges, the common ground of Q49 and Q50 (argued)
 
@@ -1915,4 +1965,41 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   re-stack loses an owner's edits in practice is UNVERIFIED.
 - Proposed fix: a queued re-stack carries the photograph's saved recipe as the idle Start does; the
   traps go into `docs/desktop-control.md`. ARGUED.
+- Size: small. Needs: PC only.
+
+### 11.5 Found by the auto value's review and the relief lane (2026-12-20)
+
+Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as above.
+
+#### Q63: the auto value's count reads member 1 of a four-shot group only
+
+- What was seen: `auto` decides from the count of photosites at the pin in the companion's member 1,
+  but the lift acts on the assembled group. On the 12-06 ladder, planes 113 and 114 hold a companion
+  sample near the pin with a count of 0, so they take the off path.
+- Evidence: ARGUED (`reviews/qf-pinned.md` "The auto value", section 3, "A count blind spot"): lift there
+  would change nothing that the threshold-1 render shows, so no effect is seen. A glint pinned only in
+  members 2 to 4 could be missed; a matter of one or two photosites.
+- Proposed fix: count over the assembled group's members. ARGUED.
+- Size: small. Needs: PC only.
+
+#### Q64: under `auto` the highlights line still names `lift`
+
+- What was seen: when `auto` takes the lift path, the engine's highlights line ends "(clipped colours
+  lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)". The setting in force is `auto`.
+- Evidence: VERIFIED by reading (`reviews/qf-pinned.md` "The auto value", section 4; the string is in
+  `crates/strehl-cli/src/highlight-fusion.rs` at main `0a8c6eb6e`). The desktop's Checks row names no
+  setting.
+- Proposed fix: name the setting in force. A wording fix and its test.
+- Size: small. Needs: PC only.
+
+#### Q65: an empty slot in the relief field cache can be evicted before it is built
+
+- What was seen: `slot()` may forget a slot that is still empty: between `slot()` returning it and its
+  caller marking it as building, another caller's `slot()` can evict it. Two callers can then build
+  the same field at once.
+- Evidence: ARGUED (`qf-reliefrace.md` "Seen in the product, not fixed"). The cost a user would see is a
+  slower Relief update in that rare case (more than eight field requests in flight), not different
+  pixels, if a field build is deterministic; whether it is bit for bit under rayon's scheduling is not
+  verified.
+- Proposed fix: do not evict a slot that is empty or building. ARGUED.
 - Size: small. Needs: PC only.

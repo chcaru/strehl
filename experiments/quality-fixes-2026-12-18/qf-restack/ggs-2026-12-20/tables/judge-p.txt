@@ -1,0 +1,8 @@
+== judge P 2026-12-20 03:58:22
+P C:\strehl-scratch\impl\qf-restack\pwork\out\strehl-1797767830857-18448-0\master.tiff sha256 3f079b9d70b835d772e00055c4432dc7b9258bd93bb3ee9b54de3d3cd5f30abb
+M2 PASS lift-like 97.1 % of 103 tiles; patch tiles lift-like True; violet px 882, components >= 50 px 0 []
+   patch tile (4864,4544): footprint 2436 px, d_ref 0.0012, d_off 0.0036
+   patch tile (4800,4800): footprint 1599 px, d_ref 0.0005, d_off 0.0108
+M3 PASS corners P ['0.000043', '0.000053', '0.000046', '0.000047'] ref ['0.000043', '0.000053', '0.000046', '0.000047']
+M4 PASS flagged tiles 0 []; totals pits P/ref 16/19 swing P/ref 21591/23400
+P VERDICT PASS
