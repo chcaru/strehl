@@ -1109,7 +1109,9 @@ with a unit that has a grandchild: both killed at once, nothing left.
 
 - Every master is checked at once against the full SHA-256 in the records; a differing hash stops the runner
   (exit 5).
-- The typical stack's identity is proved through its timing cells' masters: its renders take available memory to
-  about 8 GB, so it cannot run as a 10 GB identity unit.
+- The typical stack's identity is proved through its timing cells' masters, both arms (the root's answer of
+  2026-12-20): its renders take available memory to about 8 GB, so it cannot run as a 10 GB identity unit.
+- `desk-restack` runs under the 5 GB line (the root's answer of 2026-12-20; `run-night22.sh` sets
+  `DESK_LINE_GB=5`): a desktop re-stack runs at the product's limits, and qf-restack's re-stacks went down to 9.4 GB.
 - After a complete session: the install (`install22.py`), on the owner's standing word, only with no Strehl desktop
   open and the owner away.
