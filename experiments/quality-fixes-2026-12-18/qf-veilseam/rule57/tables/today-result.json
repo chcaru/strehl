@@ -1,0 +1,40 @@
+{
+ "run": "today",
+ "master_sha256": "cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c22b\\package\\Strehl.exe",
+ "exe_sha256": "79af90e00f27bec3c842e1a0fef31b1c975d1f1217a5a56a47c7c86fa9c34593",
+ "photo": {
+  "height": 6336,
+  "origin": "scene_linear",
+  "source": "\\\\?\\C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\master.tiff",
+  "width": 9504
+ },
+ "recipe_equal_to_today": true,
+ "destination": "\\\\?\\C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today",
+ "ticked": [
+  {
+   "id": "00000000000000000000000000000001",
+   "name": "Web",
+   "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit"
+  },
+  {
+   "id": "00000000000000000000000000000002",
+   "name": "HDR",
+   "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 full size \u00b7 10-bit"
+  }
+ ],
+ "last_export": null,
+ "lowest_available_gb": 43.4,
+ "exports": [
+  {
+   "path": "C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-HDR.avif",
+   "bytes": 22013184,
+   "sha256": "73b0a8b40908ba08f56f31d984503a4472b12a61d9197c028a02b5dada3c8e5e"
+  },
+  {
+   "path": "C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-Web.avif",
+   "bytes": 2350643,
+   "sha256": "53685c32b5d09a437a5cdd124ff510481aa3a0c91d15149722e668539e68d028"
+  }
+ ]
+}

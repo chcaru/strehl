@@ -1,0 +1,45 @@
+today HDR: veilseam close-up-result-HDR.avif 9504x6336 uint16 max code 772
+today Web: veilseam close-up-result-Web.avif 2546x1697 uint16 max code 771
+cured-plain HDR: veilseam close-up-result-HDR (2).avif 9504x6336 uint16 max code 772
+cured-plain Web: veilseam close-up-result-Web (2).avif 2546x1697 uint16 max code 771
+cured HDR: veilseam close-up-result-HDR (3).avif 9504x6336 uint16 max code 772
+cured Web: veilseam close-up-result-Web (3).avif 2546x1697 uint16 max code 771
+-- HDR export (scale 1.00000 of master px)
+R (cured export, mean of 100..150 px into the eye, median over rows): 1.4468 nits; profile bands d-4..d+4
+today        nits at 8,16,24,32,48,64,96 px: 4.0720 2.9384 2.5245 2.0492 1.6812 1.5732 1.3583 | share of R: +1.815 +1.031 +0.745 +0.416 +0.162 +0.087 -0.061 | bright +4..+40: 17.513 nits
+cured-plain  nits at 8,16,24,32,48,64,96 px: 3.1369 1.7983 1.6569 1.3927 1.2263 1.1248 1.0945 | share of R: +1.168 +0.243 +0.145 -0.037 -0.152 -0.223 -0.244 | bright +4..+40: 17.500 nits
+cured        nits at 8,16,24,32,48,64,96 px: 3.0200 1.8341 1.6837 1.3432 1.2218 1.1180 1.0925 | share of R: +1.087 +0.268 +0.164 -0.072 -0.155 -0.227 -0.245 | bright +4..+40: 17.490 nits
+cured-plain  holes (under half of today, today above its 20th percentile): 858 px in 6 components, largest 821
+cured        holes (under half of today, today above its 20th percentile): 337 px in 6 components, largest 324
+cured-plain  far from the step (outside the changed box + 64 px): 15027 pixels differ, largest 7 codes, over rows 3968..4479, columns 320..959 (master px); inside: 184333 differ
+cured        far from the step (outside the changed box + 64 px): 14686 pixels differ, largest 6 codes, over rows 3968..4479, columns 320..959 (master px); inside: 178718 differ
+today        ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9430 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+cured-plain  ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9430 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+cured        ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9430 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+-- Web export (scale 0.26789 of master px)
+R (cured export, mean of 100..150 px into the eye, median over rows): 1.4812 nits; profile bands d-4..d+4
+today        nits at 8,16,24,32,48,64,96 px: 4.7338 3.1471 2.6870 2.1014 1.8333 1.6103 1.3818 | share of R: +2.196 +1.125 +0.814 +0.419 +0.238 +0.087 -0.067 | bright +4..+40: 19.362 nits
+cured-plain  nits at 8,16,24,32,48,64,96 px: 3.4995 1.9916 1.7244 1.4423 1.3264 1.1741 1.1099 | share of R: +1.363 +0.345 +0.164 -0.026 -0.104 -0.207 -0.251 | bright +4..+40: 19.341 nits
+cured        nits at 8,16,24,32,48,64,96 px: 3.2827 2.1262 1.7808 1.4277 1.3405 1.1653 1.1245 | share of R: +1.216 +0.435 +0.202 -0.036 -0.095 -0.213 -0.241 | bright +4..+40: 19.338 nits
+cured-plain  holes (under half of today, today above its 20th percentile): 54 px in 3 components, largest 48
+cured        holes (under half of today, today above its 20th percentile): 17 px in 3 components, largest 9
+cured-plain  far from the step (outside the changed box + 64 px): 23033 pixels differ, largest 6 codes, over rows 3822..5013, columns 0..1190 (master px); inside: 15571 differ
+cured        far from the step (outside the changed box + 64 px): 22933 pixels differ, largest 6 codes, over rows 3822..5013, columns 0..1190 (master px); inside: 14938 differ
+today        ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9765 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+cured-plain  ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9765 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+cured        ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9765 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+light removed 16..48 px in, rows 4060..4187: 0.6207 nits; rows 4192..4319: 0.5990 nits
+windows (y, x, height, width) in master px, chosen by rule on the HDR exports: {"1-eye-strongest": [4060, 462, 128, 320], "2-eye-second": [4192, 463, 128, 320], "3-bright-side": [4060, 702, 128, 320], "4-hole": [4044, 624, 200, 200], "5-far": [3068, 4652, 200, 200], "0-step-overview": [3700, 300, 900, 1200]}
+HDR-1-eye-strongest-today-vs-cured-x462-y4060-320x128: lossless round trip True; mean luminance today 4.7260, right 4.4391 nits (-0.2869)
+HDR-2-eye-second-today-vs-cured-x463-y4192-320x128: lossless round trip True; mean luminance today 3.7688, right 3.5156 nits (-0.2532)
+HDR-3-bright-side-today-vs-cured-x702-y4060-320x128: lossless round trip True; mean luminance today 34.7432, right 34.6258 nits (-0.1174)
+HDR-4-hole-today-vs-cured-x624-y4044-200x200: lossless round trip True; mean luminance today 7.5405, right 7.2537 nits (-0.2868)
+HDR-4-hole-today-vs-cured-plain-x624-y4044-200x200: lossless round trip True; mean luminance today 7.5405, right 7.2085 nits (-0.3320)
+HDR-5-far-today-vs-cured-x4652-y3068-200x200: lossless round trip True; mean luminance today 1.8253, right 1.8253 nits (+0.0000)
+Web-1-eye-strongest-today-vs-cured-x124-y1088-86x34: lossless round trip True; mean luminance today 4.9831, right 4.6979 nits (-0.2852)
+Web-2-eye-second-today-vs-cured-x124-y1123-86x34: lossless round trip True; mean luminance today 3.8965, right 3.6452 nits (-0.2514)
+Web-3-bright-side-today-vs-cured-x188-y1088-86x34: lossless round trip True; mean luminance today 35.9963, right 35.8678 nits (-0.1285)
+Web-4-hole-today-vs-cured-x167-y1083-54x54: lossless round trip True; mean luminance today 7.7712, right 7.4899 nits (-0.2813)
+Web-4-hole-today-vs-cured-plain-x167-y1083-54x54: lossless round trip True; mean luminance today 7.7712, right 7.4433 nits (-0.3279)
+Web-5-far-today-vs-cured-x1246-y822-54x54: lossless round trip True; mean luminance today 1.8277, right 1.8277 nits (+0.0000)
+Web-0-step-overview-today-vs-cured-x80-y991-321x241: lossless round trip True; mean luminance today 18.8742, right 18.8474 nits (-0.0268)

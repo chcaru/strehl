@@ -1,0 +1,52 @@
+qf-veilseam pairs: the close-up weevil's eye beside its pronotum, exported through the product.
+
+THIS IS AN UPPER BOUND. The cured picture takes the eye's coarse light from a render of the eye's own frames
+(41 to 52), not from the depth bins a real fold would keep. Nothing here is in the engine. The cure acts only
+in rows 4060 to 4320, the part of the step where its eye/bright line is known, with a 64 px taper. Above and
+below those rows the veil is today's.
+
+What each file is:
+- The capture is night 11's close-up, stack-1797591159745-115392. It is not in the owner's library and was
+  never published, so it has no edits of its own.
+- Develop: the owner's GlitterWeevil preset (contrast 20, highlights 30, vibrance 50, saturation 10), applied
+  in a scratch desktop of candidate 22. The desktop measured its adaptive look on today's master (strength 1,
+  balance) and seeded its ground key when the photograph opened.
+- That same saved recipe was used for both cured pictures; the desktop's own recipe was checked equal, field
+  by field, before each export.
+- Export: the owner's ticked presets as they stand. Web: AVIF, Rec.2020 PQ, 10-bit, 2546 px, Mitchell,
+  sharpening. HDR: AVIF, Rec.2020 PQ, 10-bit, full size.
+
+How to look:
+- Each .avif holds today on the left and the cured picture on the right, with an 8 px black gap between.
+- Both halves are the decoded codes of the product's own exports, at the export's native pixels, written
+  losslessly (the round trip was checked equal).
+- View the .avif on an HDR screen.
+- Each .png is the same window in one fixed display transform, for the record: nits / 20 (white at 20
+  nits), Rec.2020 to BT.709, clipped, sRGB curve. The transform is brighter than an HDR screen shows, so the
+  dark eye can be seen.
+- Names give the export (HDR or Web), the window, the right-hand picture, and the origin and size in that
+  export's own pixels.
+
+The windows, chosen by rule on the HDR exports before looking:
+0 (Web only) The whole step, about 1200 x 900 master px. Look at the grey haze on the eye along its edge with
+  the bright pronotum (left); on the right it is gone.
+1 The eye beside the step, in the half of the acted rows where today carries more veil. Look at the right
+  quarter of each half, the 16 to 48 px beside the edge: the grey haze over the dark eye is gone on the
+  right. The granules are unchanged.
+2 The same, in the other half of the acted rows.
+3 The bright side beside window 1. It must not lose light or gain a dark rim. Its mean is 0.3 % lower on the
+  right (the window includes 40 px of eye).
+4 The darkest change, chosen by the "under half of today" rule on the plain form. Two files: cured (median
+  and floor) and cured-plain (neither). This is the band itself, where today's 2 to 3 nits become 1 to 1.3:
+  the haze removed, with no bright feature within 8 px. In this finished picture neither form leaves a hole
+  beside a bright granule. Plain: two 4 px spots; cured: none. The granule holes of the model study came
+  from acting above row 4060, where the line is wrong; this picture does not act there.
+5 Far from the step. It must be equal: every code is equal in both exports.
+
+Not yet real:
+- The near light comes from the eye frames' render, not from the fold.
+- The line between eye and pronotum was drawn by hand from that render.
+- Only 260 rows of the step are cured.
+- The cure also darkens the eye 64 to 96 px from the edge by about 20 % of its level, because the eye
+  frames' render is darker there than today. Whether that is today's deep veil or the stand-in's own
+  defocus is not known.

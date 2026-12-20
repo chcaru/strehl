@@ -16,6 +16,11 @@ two crop strips are under [qf-veilseam/](qf-veilseam/) (`scripts/`, `tables/`, `
   to circular. The harm it shows is not: where that stand-in has the wrong depth, it punches dark holes
   beside bright granules. A 5 x 5 median on the coarse difference plus a floor removes the holes. It costs
   some of the gain at the edge: +0.11 / +0.22 at 16 / 8 px.
+- **In the finished picture, as an upper bound (MEASURED, section 10).** The product's own Web and HDR
+  exports were made at the owner's preset and sizes. The cured form takes out 38 to 60 % of today's light
+  on the eye at 16 to 48 px. The bright side loses 0.13 %, the ground stays black and nothing far from the
+  step changes. No hole beside a bright granule appears, because this picture acts only where its line is
+  right.
 - **The model is reproduced (VERIFIED):** 0.00350 / 0.00787 / 0.01177 at 3 / 5 / 7 levels, with a hard
   truth of 0.00367.
 - **The engine's filters give the same excess (MEASURED):** 0.01186 against 0.01177 in the same crop. The
@@ -345,6 +350,108 @@ level-2 add per frame. It does not touch selection.
 
 The case against it: on real data, the sign of a wrong near depth is dark holes, and that depth is exactly
 what the band makes hard to know.
+
+## 10. Rule 57: the finished picture, an upper bound (added on the root's request)
+
+Everything here is an **upper bound**: the cured masters take the eye's coarse light from a render of the
+eye's own frames (P41to52), not from the depth bins a fold would keep. Files: [qf-veilseam/rule57/](qf-veilseam/rule57/)
+(`pairs/` with `captions.txt`, `tables/`); scripts `make_masters.py`, `build_catalog.py`, `desk.py`, `pairs.py`
+and `hole_where.py`.
+
+**Which picture.** Night 11's close-up of a weevil, `stack-1797591159745-115392`, master Coff (the depth window
+reviewer's render, SHA-256 `cc01f466...`).
+
+- It is **not** the published dragonfly, and it is in no published picture: the owner's catalogue (scratch
+  copy) does not hold it, so it has no edits of its own.
+- **Develop settings, chosen thus:**
+  - the owner's GlitterWeevil develop preset (the weevil preset, as the aperture review used for the close-up);
+  - applied through the control interface of a headless scratch desktop of candidate 22, as `set_adjustments`
+    with its adjustments, then `adaptive_develop` at strength 1, balance;
+  - the desktop measured the adaptive look on today's master and seeded the ground key when the photograph
+    opened (pedestal 0.00074);
+  - that saved recipe (`tables/today-recipe.json`) was copied to both cured runs, and the desktop's recipe was
+    checked equal, field by field, before each export.
+
+**The masters (MEASURED, `tables/make-masters.txt`).**
+
+- Each is a byte copy of Coff, patched in place. "cured-plain" is the K3 form; "cured" adds the 5 x 5 median
+  and the floor.
+- They act only in rows 4060..4320, where the eye/bright line is known, with a 64 px taper. Changed pixels
+  lie in rows 3990..4394 and columns 322..806. Outside the crop each is equal to today.
+- SHA-256: today `cc01f466...`, cured-plain `c605b717...`, cured `e7b78cf9...`.
+
+**The exports (MEASURED).**
+
+- **Route.** Candidate 22's `Strehl.exe` (headless, never the installed one) ran on a scratch catalogue of
+  three runs, with the owner's develop and export presets copied beside it. From the export presets the
+  per-subject destinations and file names were dropped, so the files landed in scratch.
+- **Environment.** Scratch LOCALAPPDATA and a dead-end Capture settings file. Each export was made under the
+  render lock with a queue ticket, with the owner away (idle_s at least 14,000, wow 0) and 43 to 50 GB
+  available. The lowest reading was 43.4 GB.
+- **Presets.** `export_ticked_presets` with the owner's ticked Web and HDR presets as they stand.
+- **Capture.** The capture folder listing was unchanged.
+- **The first attempt** shut the desktop down before the queued batch started. It made no file and was
+  fixed.
+
+| Export | File (scratch) | SHA-256 (16) |
+| --- | --- | --- |
+| today HDR / Web | `veilseam close-up-result-HDR.avif` / `-Web.avif` | `73b0a8b40908ba08` / `53685c32b5d09a43` |
+| cured-plain HDR / Web | `... HDR (2).avif` / `... Web (2).avif` | `696d373e6221cfb9` / `83aac58ef2255767` |
+| cured HDR / Web | `... HDR (3).avif` / `... Web (3).avif` | `714eee26b3da9b01` / `740ebfa0a77b77a6` |
+
+**Read from the decoded exports (MEASURED, `rule57/tables/exports-measured.txt`).** Luminance is in nits.
+Values are taken along rows 4100..4250, at the given distance into the eye from the eye/bright edge (mean over
+d +- 4 px, median over rows).
+
+| Export | today at 16 / 24 / 32 / 48 px | cured | today over cured |
+| --- | --- | --- | --- |
+| HDR | 2.94 / 2.52 / 2.05 / 1.68 | 1.83 / 1.68 / 1.34 / 1.22 | +0.60 / +0.50 / +0.53 / +0.38 |
+| Web | 3.15 / 2.69 / 2.10 / 1.83 | 2.13 / 1.78 / 1.43 / 1.34 | +0.48 / +0.51 / +0.47 / +0.37 |
+
+- **What the cure removes.** It takes out 38 to 60 % of today's light in the band at 16 to 48 px. Without the
+  median and floor it reads 1.80 instead of 1.83 nits at 16 px.
+- **Deeper in the eye.** The cure also darkens the eye by about 0.27 nits at 96 px (about 20 % of the eye's
+  level). There the eye frames' render is darker than today. This is either today's deep veil (the model
+  gave +0.18 at 200 px) or the stand-in's own defocus. UNVERIFIED which.
+- **Bright side:** 17.513 to 17.490 nits (HDR) and 19.362 to 19.338 (Web), +4..+40 px beyond the edge: 0.13
+  % lower. In window 3, which includes 40 px of eye, the mean is 0.34 % lower. No dark rim was seen.
+- **Ground:** the three ground corners are at code 0 in every channel in all six files, as today. The fourth
+  corner is subject.
+- **Nothing changed far from the step.**
+  - HDR: outside the changed box plus 64 px, 14,686 pixels differ by at most 6 codes, all within rows
+    3968..4479 and columns 320..959. This is the AV1 coding of neighbouring blocks.
+  - Web: 22,933 pixels differ by at most 6 codes, all within rows 3822..5013 and columns 0..1190 in master
+    px. This is the resize, the sharpening and the coding reach.
+  - The far window (5) is equal.
+- **Holes.**
+  - The rule "under half of today, today above its 20th percentile" flags 337 px (cured) and 858 px
+    (plain) in the HDR export. The largest component lies in the band itself, 20 px into the eye, where
+    today's 2.2 to 2.8 nits become 1.0 to 1.3. Today's peak within 8 px there is 4 to 5 nits, so this is
+    the haze removed, not a void beside a granule. A 96 px look at 4x (`look_hole.py`, scratch only) shows
+    a smooth darker gap, with no edged hole.
+  - Beside bright features (26 to 48 nits): plain two 4 px spots, cured none.
+  - The granule voids of section 5 came from acting above row 4060, where the held line is wrong. This
+    picture does not act there, so it cannot show them. The model-study crops in `crops/` show them.
+
+**Pairs** (`rule57/pairs/`). Windows were chosen by rule on the HDR exports before looking:
+
+- 1 and 2: the eye beside the step, the two halves of the acted rows;
+- 3: the bright side;
+- 4: the darkest change, cured and plain;
+- 5: far from the step;
+- 0: the whole step, Web only.
+
+Each AVIF holds today's decoded codes on the left and the cured export's on the right, with an 8 px black
+gap. They are at native pixels, losslessly re-encoded (CICP 9/16/0; round trip checked equal). Each PNG uses
+one display transform (white at 20 nits). Seen: in windows 1, 2 and 0 the grey haze over the dark eye beside
+the pronotum is gone and the granules are unchanged; windows 3 and 5 look alike.
+
+**What is still not real:**
+
+- The near light comes from the eye frames' render.
+- The line was drawn from that render.
+- Only 260 rows of the step are cured.
+- No other capture was audited.
 
 ## Prior art cited
 

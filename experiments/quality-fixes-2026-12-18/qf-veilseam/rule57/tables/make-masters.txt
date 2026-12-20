@@ -1,0 +1,6 @@
+label edge median 743 (frame column), rows 4060..4320; level-3 cells acted on 2453
+today: size 722614979, sha256 cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678, outside the crop equal to today: True
+cured-plain: 177467 pixels changed, rows 3990..4394, columns 322..806; min value -8.80239
+cured-plain: size 722614979, sha256 c605b7173a8ca7d2d80f36c1d0f8cb4d67e5093d1817d3963565ceb6bc930945, outside the crop equal to today: True
+cured: 175376 pixels changed, rows 3990..4394, columns 322..806; min value -8.80239
+cured: size 722614979, sha256 e7b78cf9950b3f0ac984e91c468cecd036c6f699922b6b9eafb9dcb2b39362c9, outside the crop equal to today: True

@@ -1,0 +1,41 @@
+{
+ "run": "cured",
+ "master_sha256": "e7b78cf9950b3f0ac984e91c468cecd036c6f699922b6b9eafb9dcb2b39362c9",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c22b\\package\\Strehl.exe",
+ "exe_sha256": "79af90e00f27bec3c842e1a0fef31b1c975d1f1217a5a56a47c7c86fa9c34593",
+ "edits_copied_from_today_sha256": "56b8c130025be90fca8e185cd623fe0db3cfe9e9b8da57e5ab20a4f8af44fa17",
+ "photo": {
+  "height": 6336,
+  "origin": "scene_linear",
+  "source": "\\\\?\\C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\cured\\master.tiff",
+  "width": 9504
+ },
+ "recipe_equal_to_today": true,
+ "destination": "\\\\?\\C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\cured",
+ "ticked": [
+  {
+   "id": "00000000000000000000000000000001",
+   "name": "Web",
+   "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit"
+  },
+  {
+   "id": "00000000000000000000000000000002",
+   "name": "HDR",
+   "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 full size \u00b7 10-bit"
+  }
+ ],
+ "last_export": null,
+ "lowest_available_gb": 45.4,
+ "exports": [
+  {
+   "path": "C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-HDR (3).avif",
+   "bytes": 22016279,
+   "sha256": "714eee26b3da9b015c40784ce3e71a7ff0f9c7aad89e4dfbbccf49b9a646935d"
+  },
+  {
+   "path": "C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-Web (3).avif",
+   "bytes": 2350754,
+   "sha256": "740ebfa0a77b77a60225f147aad4cef381097f528a0556b7d5f3475500171153"
+  }
+ ]
+}
