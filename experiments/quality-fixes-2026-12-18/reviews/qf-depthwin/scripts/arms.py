@@ -30,7 +30,9 @@ import time
 
 import psutil
 
-EXES = {'c20': r'C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe'}
+EXES = {'c20': r'C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe',
+        'c22': r'C:\strehl-scratch\impl\integration\c22b\package\strehl-cli.exe',
+        'v6': r'C:\strehl-scratch\impl\qf-veilseam\builds\v6\strehl-cli.exe'}
 for _d in pathlib.Path('C:/strehl-scratch/impl/qf-review-depthwin/builds').glob('*/strehl-cli.exe'):
     EXES[_d.parent.name] = str(_d)
 LOCKS = pathlib.Path('C:/strehl-scratch/impl/locks')

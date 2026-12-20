@@ -1,0 +1,30 @@
+RAW archives: 512 files, 19711844457 bytes (19.71 GB)
+  tier base: 256 files, mean 46.1 MB, total 11.81 GB
+  tier highlight: 256 files, mean 30.9 MB, total 7.90 GB
+event keys: ['data', 'event', 'sequence', 'unix_ms']
+first focus_intent to finished: 2687.1 s over 64 planes = 41.99 s a plane (rungs on every second plane)
+archive GB a plane: rungs every second plane 0.308; rungs on every plane 0.431; base only 0.185
+survey-n11 56152-62137 (5985 units) step 17: 353 planes
+survey-n11 56152-62137 (5985 units) step 25.5: 235 planes
+survey-n11 56152-62137 (5985 units) step 34: 177 planes
+survey-n11 56152-62137 (5985 units) step 51: 118 planes
+day12-widest 56086-62386 (6300 units) step 17: 371 planes
+day12-widest 56086-62386 (6300 units) step 25.5: 248 planes
+day12-widest 56086-62386 (6300 units) step 34: 186 planes
+day12-widest 56086-62386 (6300 units) step 51: 124 planes
+hunt-low 54082-62100 (8018 units) step 17: 472 planes
+hunt-low 54082-62100 (8018 units) step 25.5: 315 planes
+hunt-low 54082-62100 (8018 units) step 34: 236 planes
+hunt-low 54082-62100 (8018 units) step 51: 158 planes
+seconds a plane from events.jsonl (focus_intent to next focus_intent, last to finished):
+  planes with highlight rungs (1.3 s + 1/8 s groups): 32, median 48.78 s, mean 48.80 s
+  planes with the base group only: 32, median 35.11 s, mean 35.17 s
+survey-n11 step 17: 353 planes; minutes rungs every plane (48.8 s) 287, rungs every 2nd plane (42.0 s) 247; archive GB rungs every plane (0.431) 152, every 2nd (0.308) 109
+survey-n11 step 25.5: 235 planes; minutes rungs every plane (48.8 s) 191, rungs every 2nd plane (42.0 s) 164; archive GB rungs every plane (0.431) 101, every 2nd (0.308) 72
+survey-n11 step 34: 177 planes; minutes rungs every plane (48.8 s) 144, rungs every 2nd plane (42.0 s) 124; archive GB rungs every plane (0.431) 76, every 2nd (0.308) 55
+day12-widest step 17: 371 planes; minutes rungs every plane (48.8 s) 302, rungs every 2nd plane (42.0 s) 260; archive GB rungs every plane (0.431) 160, every 2nd (0.308) 114
+day12-widest step 25.5: 248 planes; minutes rungs every plane (48.8 s) 202, rungs every 2nd plane (42.0 s) 174; archive GB rungs every plane (0.431) 107, every 2nd (0.308) 76
+day12-widest step 34: 186 planes; minutes rungs every plane (48.8 s) 151, rungs every 2nd plane (42.0 s) 130; archive GB rungs every plane (0.431) 80, every 2nd (0.308) 57
+hunt-low step 17: 472 planes; minutes rungs every plane (48.8 s) 384, rungs every 2nd plane (42.0 s) 330; archive GB rungs every plane (0.431) 203, every 2nd (0.308) 145
+hunt-low step 25.5: 315 planes; minutes rungs every plane (48.8 s) 256, rungs every 2nd plane (42.0 s) 220; archive GB rungs every plane (0.431) 136, every 2nd (0.308) 97
+hunt-low step 34: 236 planes; minutes rungs every plane (48.8 s) 192, rungs every 2nd plane (42.0 s) 165; archive GB rungs every plane (0.431) 102, every 2nd (0.308) 73

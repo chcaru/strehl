@@ -1,0 +1,2 @@
+glare set C:/strehl-scratch/impl/qf-review-depthwin/tables/glare-set-dfly.npz: 33287 px; today mean luma 0.05052
+  C:/strehl-scratch/impl/qf-veilseam/work/Pdfly-veil/master.tiff: mean luma over the set 0.04539, over today 0.899

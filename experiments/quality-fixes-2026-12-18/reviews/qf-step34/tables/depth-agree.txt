@@ -1,0 +1,17 @@
+shapes (2, 396, 594) (2, 396, 594) (2, 396, 594)
+s17: contrast>0 cells 63062, most common depth 21.738 held by 30498 cells
+s34: contrast>0 cells 45380, most common depth 11.364 held by 17209 cells
+s68: contrast>0 cells 30184, most common depth 6.033 held by 7412 cells
+s17-def vs s17-giv depth identical: True
+cells measured in both (s17, s34), not at a slab end: 23946
+  all                  n  23946  d17 - 2 d34: median -0.197  MAD 0.236 (sigma ~0.350)  p5 -1.00 p95 +1.09  |diff|<0.25: 0.41  |diff|<0.5: 0.71
+  contrast < 1.2       n    340  d17 - 2 d34: median -0.573  MAD 0.326 (sigma ~0.484)  p5 -1.28 p95 +2.52  |diff|<0.25: 0.06  |diff|<0.5: 0.19
+  contrast 1.2 to 10   n   2735  d17 - 2 d34: median -0.196  MAD 0.617 (sigma ~0.915)  p5 -2.49 p95 +3.39  |diff|<0.25: 0.19  |diff|<0.5: 0.37
+  contrast >= 10       n  20871  d17 - 2 d34: median -0.194  MAD 0.213 (sigma ~0.316)  p5 -0.89 p95 +0.66  |diff|<0.25: 0.44  |diff|<0.5: 0.76
+  contrast capped 50   n  16416  d17 - 2 d34: median -0.201  MAD 0.202 (sigma ~0.299)  p5 -0.85 p95 +0.54  |diff|<0.25: 0.45  |diff|<0.5: 0.78
+classes (contrast >= 1.2): on by d17 5852, of them on by 2 d34 0.41, midway by 2 d34 0.10
+                                         midway by d17 5954, of them midway by 2 d34 0.42, on by 2 d34 0.10
+d17 fractional part histogram (10 bins): 2416 2395 2305 2425 2408 2408 2370 2431 2360 2428
+d34 fractional part histogram (10 bins): 2409 2419 2377 2437 2432 2390 2445 2331 2321 2385
+d17 - 4 d68 (contrast >= 10, n 18509): median -0.235  sigma ~0.366
+depth gradient (step-17 planes per 16 px cell) over measured cells: p50 0.97 p90 1.70 p99 2.50 max 8.57

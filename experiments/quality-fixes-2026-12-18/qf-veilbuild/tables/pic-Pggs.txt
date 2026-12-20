@@ -1,0 +1,55 @@
+== Pggs: today Pggs-today, arm Pggs-veil
+veil seam       : STREHL_VEIL_SEAM=on (CPU fold): 135 frames in 34 bins (399 MB), cells 1188x792: 26.8 % dated, 2438 step cells (near depth median 100.3), 60888 cells acted
+== plan
+grid 1188 x 792 (8 master px a cell): dated 0.268; acted 60888 cells, 0.0647 of the frame; near depth of acted cells p10/p50/p90 [ 57.9  95.3 129.4]
+   10639 cells (0.0113): master x 4848..5984, y 2576..5688; mean act 0.88; level-2 luma median 117
+    9260 cells (0.0098): master x 4504..5472, y 2736..4160; mean act 0.75; level-2 luma median 773
+    2852 cells (0.0030): master x 6712..7232, y 4176..5112; mean act 0.95; level-2 luma median 19
+    2644 cells (0.0028): master x 6528..7320, y 2240..2824; mean act 1.00; level-2 luma median -10
+    2391 cells (0.0025): master x 2240..3072, y 3896..4640; mean act 1.00; level-2 luma median 14
+    2049 cells (0.0022): master x 2560..3120, y 3240..4048; mean act 1.00; level-2 luma median 281
+    1709 cells (0.0018): master x 5936..6264, y 2536..3504; mean act 1.00; level-2 luma median -27
+    1707 cells (0.0018): master x 6056..6608, y 3856..4504; mean act 0.96; level-2 luma median -7
+    1499 cells (0.0016): master x 3288..3568, y 2416..3136; mean act 0.92; level-2 luma median 73
+    1486 cells (0.0016): master x 3920..4632, y 5384..5864; mean act 0.92; level-2 luma median 20
+    1416 cells (0.0015): master x 5352..5816, y 1032..1672; mean act 1.00; level-2 luma median -10
+    1308 cells (0.0014): master x 6528..7184, y 2720..3144; mean act 0.87; level-2 luma median 19
+== support (bit for bit outside the plan's support)
+master 9504 x 6336, grid 1188 x 792 (8 px a cell), halo 3 cells
+acted cells 60888 (0.0647 of the frame); support 0.1280 of the frame
+pixels differing: inside the support 2118173, OUTSIDE 44312 first at [(5164, 539), (4092, 1024), (3783, 1916), (5616, 2048), (3588, 2560)]
+VERDICT: something besides the plan differs
+outside the support (halo 3 cells): 44312 differing px
+relative size: max 1.25e+00 p99 3.79e-03 median 5.66e-07; over 1e-6 18557, over 1e-4 4103, over 1e-3 1364
+distance to the support: median 8 px, p99 50, max 91; over 1e-4 relative: max distance 49
+in a 512 px block that holds support: 44312 of 44312 (1.0000)
+== far differences (over 64 px from the support; the restoration's frame-wide filter, not the plan)
+far (over 64 px from the support): 60 px differ (0.0000 of the frame)
+  |d| linear: median 9.31e-10 p99 1.05e-08 max 1.49e-08
+  |d| / value: median 1.55e-07 p99 4.01e-07 max 4.89e-07
+  16-bit display codes: median 0 p99 0 max 1; 10-bit display codes: px moving 1 or more 0, max 0
+    64..128 px: 60 px, |d| max 1.49e-08, 16-bit codes max 1
+== audit
+audit exit 0
+today C:/strehl-scratch/impl/qf-veilseam/work/Pggs-today/master.tiff
+arm C:/strehl-scratch/impl/qf-veilseam/work/Pggs-veil/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00005
+detail: textured tiles 455 (band-1 rms over 4 x 0.00257); band 1 ratio p1 1.000 p50 1.000; band 2 ratio p1 1.000 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 271 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 8 in 6 components; components of 4 px or more: 0 (largest 3)
+holes (voids that are also local holes in the arm and not in today): pixels 0, components of 4 px or more: 0 (largest 0)
+ground: tiles 10898, largest change of the tile mean 2.04e-05
+changed (|d| > 3 % and 0.002): share of the frame 0.0000; tiles with over 5 % of px changed 2
+luma mean ratio over lit tiles: median 1.0000 p1 0.9965 p99 1.0000
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (4032, 1024): 0.084, 0.0044, 0.986, 0.057
+  (4864, 5952): 0.059, 0.0004, 0.997, 0.000
+  (3968, 1024): 0.038, 0.0013, 0.995, 0.000
+== noise split
+smooth tiles 271: ratio median 1.000 p90 1.000
+  never acted on: 204 tiles, median 1.000 p90 1.000, max 1.000
+  acted on (any cell): 67 tiles, median 1.000 p90 1.000, max 1.000
+tiles over 1.50 (x, y master px of the tile corner; ratio; act share; today mean):
+cells a tile 8
+== seam signature
+seam signature: 0 components, 0 px

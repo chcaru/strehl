@@ -1,0 +1,50 @@
+today C:/strehl-scratch/impl/qf-veilseam/work/Pgw-today/master.tiff
+arm C:/strehl-scratch/impl/qf-veilseam/work/Pgw-veil/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00007
+detail: textured tiles 51 (band-1 rms over 4 x 0.00399); band 1 ratio p1 1.000 p50 1.000; band 2 ratio p1 1.000 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 359 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 179 in 21 components; components of 4 px or more: 8 (largest 59)
+holes (voids that are also local holes in the arm and not in today): pixels 0, components of 4 px or more: 0 (largest 0)
+ground: tiles 9673, largest change of the tile mean 2.63e-05
+changed (|d| > 3 % and 0.002): share of the frame 0.0001; tiles with over 5 % of px changed 6
+luma mean ratio over lit tiles: median 1.0000 p1 0.9962 p99 1.0002
+  void component 59 px at (4707, 4907)
+  void component 34 px at (4711, 4895)
+  void component 18 px at (4686, 4925)
+  void component 16 px at (4703, 4925)
+  void component 11 px at (4702, 4911)
+  void component 10 px at (4720, 4908)
+  void component 7 px at (4727, 4894)
+  void component 4 px at (4711, 4926)
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (4672, 4864): 0.283, 0.0068, 1.041, 0.443
+  (2240, 3200): 0.100, 0.0044, 0.965, 0.000
+  (4608, 4864): 0.074, 0.0085, 1.013, 0.001
+  (4608, 4928): 0.069, 0.0140, 0.990, 0.184
+  (2304, 3200): 0.068, 0.0047, 1.007, 0.000
+  (4672, 4800): 0.062, 0.0066, 1.010, 0.000
+  (4544, 4864): 0.059, 0.0062, 1.009, 0.000
+  (4608, 4800): 0.055, 0.0065, 1.008, 0.000
+  (4736, 4864): 0.048, 0.0102, 1.020, 0.042
+  (4544, 4736): 0.048, 0.0050, 1.002, 0.000
+  (4480, 4864): 0.044, 0.0083, 1.000, 0.000
+  (4672, 4736): 0.043, 0.0045, 1.000, 0.000
+  (3456, 5888): 0.041, 0.0006, 0.999, 0.000
+  (4608, 4736): 0.041, 0.0055, 0.999, 0.000
+  (4544, 4800): 0.041, 0.0075, 0.999, 0.000
+  (192, 4992): 0.037, 0.0061, 0.990, 0.000
+  (4480, 4800): 0.034, 0.0075, 0.999, 0.000
+  (6784, 1728): 0.031, 0.0009, 0.995, 0.000
+  (832, 6208): 0.030, 0.0002, 0.995, 0.000
+  (5120, 3712): 0.030, 0.0039, 0.999, 0.000
+10 textured tiles losing most detail (x, y: band1, band2 ratio):
+  (5312, 3136): 1.000, 1.000
+  (5248, 3200): 1.000, 1.000
+  (5312, 3200): 1.000, 1.000
+  (5056, 3008): 1.000, 1.000
+  (5632, 1984): 1.000, 1.000
+  (5376, 3328): 1.000, 1.000
+  (5760, 3840): 1.000, 1.000
+  (5184, 3392): 1.000, 1.000
+  (5056, 3072): 1.000, 1.000
+  (7936, 3136): 1.000, 1.000

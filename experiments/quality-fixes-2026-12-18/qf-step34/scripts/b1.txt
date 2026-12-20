@@ -1,0 +1,8 @@
+# qf-step34 batch 1: each arm solves its own alignment into a private cache (a fresh map per arm).
+# s17-def: the full capture (step 17) as the desktop renders it, restoration on with its own fit; gives the map
+#          and the cutoff the full depth measures.
+# s34-off: every second plane (step 34), restoration off.
+# s68-off: every fourth plane (step 68), restoration off: the deliberately worse arm for the controls.
+stack s17-def C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 C:\strehl-scratch\impl\qf-step34\runs\s17-def
+stack s34-off C:\strehl-scratch\impl\qf-step34\arms\n11-k2 C:\strehl-scratch\impl\qf-step34\runs\s34-off STREHL_OPTICAL_RESTORE=off
+stack s68-off C:\strehl-scratch\impl\qf-step34\arms\n11-k4 C:\strehl-scratch\impl\qf-step34\runs\s68-off STREHL_OPTICAL_RESTORE=off

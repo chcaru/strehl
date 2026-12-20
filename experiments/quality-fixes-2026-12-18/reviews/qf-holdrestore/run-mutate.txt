@@ -1,0 +1,23 @@
+base: 23 tests, 0 failing []
+M1 never-raise guard removed (lower whatever the found target): 23 tests, caught by 1: test_found_below_hold_target
+M2 release restores from the token: 23 tests, caught by 1: test_token_never_decides
+M3 state file deleted before the restore and its read-back: 23 tests, caught by 2: test_crash_between_restore_and_deletion, test_write_fails_at_release_then_later_succeeds
+M4 hold writes the thermostat before the state file: 23 tests, caught by 3: test_crash_after_hold_write, test_crash_between_state_file_and_write, test_second_hold_before_release
+M5 mode test removed (an Off thermostat is held): 23 tests, caught by 1: test_mode_not_heat
+M6 release ignores a hand change (restores whenever not found): 23 tests, caught by 2: test_change_by_hand_during_hold, test_hand_change_after_a_lost_hold_then_new_hold
+M7 hold ignores a hand change since an earlier hold: 23 tests, caught by 1: test_hand_change_after_a_lost_hold_then_new_hold
+M8 release drops the state file even when the restore failed: 23 tests, caught by 1: test_write_fails_at_release_then_later_succeeds
+M9 hold overwrites a kept state file with what it reads now: 23 tests, caught by 2: test_hand_change_after_a_lost_hold_then_new_hold, test_second_hold_before_release
+M10 check reads held whenever a state file exists: 23 tests, caught by 2: test_change_by_hand_during_hold, test_crash_between_restore_and_deletion
+M11 lock does nothing: 23 tests, caught by 1: test_calls_wait_for_each_other
+M12 writable range test removed: 23 tests, caught by 1: test_found_above_writable_range
+M13 corrupt state file read as no state file: 23 tests, caught by 2: test_corrupt_state_file, test_empty_state_file
+M14 release ignores the read-back value (exit code only): 23 tests, caught by 0: SURVIVES
+M15 hold ignores the read-back value (exit code only): 23 tests, caught by 0: SURVIVES
+M16 release writes the hold target over a hand change instead of nothing: 23 tests, caught by 2: test_change_by_hand_during_hold, test_hand_change_after_a_lost_hold_then_new_hold
+M17 lock time-out returns from the lock without holding it: 23 tests, caught by 0: SURVIVES
+M18 tolerance widened from 0.3 to 3 C: 23 tests, caught by 12: test_calls_wait_for_each_other, test_change_by_hand_during_hold, test_corrupt_state_file, test_crash_after_hold_write, test_crash_between_restore_and_deletion, test_crash_between_state_file_and_write, test_empty_state_file, test_found_between_hold_and_21, test_hand_change_after_a_lost_hold_then_new_hold, test_second_hold_before_release, test_write_fails_at_hold, test_write_fails_at_release_then_later_succeeds
+M19 release keeps the state file after reading the found setting: 23 tests, caught by 4: test_crash_between_restore_and_deletion, test_crash_between_state_file_and_write, test_found_at_hold_target, test_write_fails_at_hold
+M20 unreadable thermostat at release reads as released (exit 0): 23 tests, caught by 1: test_unreadable_at_release_then_later
+survivors: ['M14 release ignores the read-back value (exit code only)', 'M15 hold ignores the read-back value (exit code only)', 'M17 lock time-out returns from the lock without holding it']
+exit=0

@@ -1,0 +1,4 @@
+master 9504 x 6336, grid 1188 x 792 (8 px a cell), halo 3 cells
+acted cells 71709 (0.0762 of the frame); support 0.1275 of the frame
+pixels differing: inside the support 2059724, OUTSIDE 0
+VERDICT: only the plan differs

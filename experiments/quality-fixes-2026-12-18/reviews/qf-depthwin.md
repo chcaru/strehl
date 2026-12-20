@@ -570,6 +570,64 @@ judge, it reproduces the lane's reading exactly: +0.023 / +0.104 at 16 / 8 px.
 
    Rule 57 on a finished picture, and rule 51, come before any default.
 
+### 9b. Rulings on two of section 9's lines (the root's request, about 09:30 on 12-20)
+
+The arm is the lane's v5: `C:\strehl-scratch\impl\qf-veilseam\work\C5veil`, master `4f385cda...`, on the CPU
+fold with today's map, so it sits on today's grid. I started no render. Scripts are `scripts/vs/vsbright.py`,
+`vsrows.py` and `vsrule.py`; tables are `vs-bright-1.txt`, `vs-rows-1.txt` and `vs-rule-1.txt`. Crops 04 and 05
+use one transform (linear to white 0.12, then sRGB). Crop 04 is 400 x 320 px at native scale; crop 05 is
+200 x 100 px at x3, with the named rows ticked in red.
+
+**A, the bright side (MEASURED).**
+- On the rows the lane named, the window did not lie on the bright side. On rows 4153 and 4187, the judges'
+  largest-rise edge sat on bright eye facets at x 704 and x 712. Those facets show in every render, the eye
+  frames included: 0.065..0.093 at x 704..708 on row 4153, and 0.10 at x 716 on row 4187. The window (+4..+40 px)
+  therefore lay on the eye's band. v5 changes nothing from x 744 onwards on these rows: its pixels equal today's
+  there to 3 decimals.
+- So its 0.775 and 0.91 readings are the cure at work in the band, not a loss on the pronotum.
+- On the old rule the judges' edge misses the far edge by over 16 px on 12 to 13 rows. Today's own edge misses it
+  on 87 rows.
+- The line as written is ill-posed; restated (verbatim): **"Bright side: per row 4100..4250, the arm over today
+  across [e + 4, e + 40] px. e is the far surface's edge, found on the far side's own plane-window render (P10to20
+  here): the first column in 700..840 whose 5 px row mean passes the midpoint between that render's level at
+  660..700 and its 60th percentile over 760..860, then a median over 9 rows. The median ratio must be at least
+  0.99, with no row under 0.95. Neither the arm nor the eye judges place the edge."**
+- With that rule e reads median 738 (p10 731, p90 750). Results as median / minimum / rows under 0.95 / rows
+  under 0.99:
+
+  | Input | Median | Minimum | Rows under 0.95 | Rows under 0.99 | Line |
+  | --- | --- | --- | --- | --- | --- |
+  | v5 | 1.000 | 0.966 | 0 | 33 | passes |
+  | v4 | 1.000 | 0.999 | 0 | 0 | passes |
+  | failing input: today x 0.93 over the window | 0.930 | | 150 | | fails |
+  | failing input: a dark rim, x 0.80 over 8 px | 0.963 | 0.926 | 31 | | fails |
+  | each eye judge (pronotum defocused) | 0.77 to 0.80 | | | | fails |
+
+- v5's 33 rows under 0.99 are rows where e falls a few px inside the eye's rim, because the far surface shows
+  through the near edge's blur (ARGUED).
+
+**B, the halves (MEASURED).**
+- On the same edge, the two judges differ by 0.093 at 16 px and 0.040 at 24 px in either direction.
+- A perfect cure equal to one half would read 0.093 against the other at 16 px. The line as written ("0.10 or
+  less against each half") leaves it a margin of 0.007, so the line is too tight to rule on.
+- Restated (verbatim): **"Halves: at 16, 24, 32 and 48 px inside the same edge e, |arm minus the mean of the two
+  half judges (P41to46, P47to52)| over that mean's level at 100..150 px in, median over rows, at most 0.10. Noise
+  floor: each half differs from the mean by 0.046 / 0.020 / 0.039 / 0.022 there, so a perfect cure passes with
+  0.05 to spare."**
+- Readings at 16 / 24 / 32 / 48 px:
+
+  | Input | 16 px | 24 px | 32 px | 48 px | Line |
+  | --- | --- | --- | --- | --- | --- |
+  | today | 0.534 | 0.465 | 0.320 | 0.251 | fails |
+  | half cure (0.5 today + 0.5 the halves' mean) | 0.267 | 0.232 | 0.160 | 0.125 | fails |
+  | v4 | 0.240 | 0.147 | 0.051 | 0.014 | fails |
+  | **v5** | **+0.038** | **+0.004** | **-0.042** | **-0.031** | **passes** |
+
+- On this edge v5 also passes the old form against each half: +0.078 / +0.034 / -0.005 / -0.013 against P41to46,
+  and -0.010 / -0.018 / -0.058 / -0.024 against P47to52.
+- The lane's +0.16 at 16 px against P41to46 came from the judge's own edges.
+- **UNVERIFIED:** both rules on any capture other than the close-up; P10to20 stands in for the far bin.
+
 ## State at the end (04:45 on 12-20)
 
 Every arm the root asked for has run and been measured: `Dcoarse`, `Dfine` and their exports (section 5.7),

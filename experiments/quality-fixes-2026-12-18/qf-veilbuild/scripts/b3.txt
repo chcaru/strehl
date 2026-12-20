@@ -1,0 +1,16 @@
+# qf-veilbuild batch 3: the five published pictures, build v6 (form 6, f80aee115, exe c1fe5ca1), on the
+# coordinator's word of 2026-12-20. Today = the GPU fold with the switch unset, alignment solved by the run into its
+# own empty cache; the arm = the CPU fold with the veil seam on, with today's solved maps copied into its empty cache
+# under their own names (the warp maps only). Each run has its own empty
+# cache folder, so both arms start from the same empty cutoff store. The dragonfly's pair pins the review's map
+# dfly-s4, so the review's glare set applies; its arm is also the secondary run.
+stack Pgs-today v6 D:\StrehlCaptures\stack-1796268703331-23913
+stack Pgs-veil v6 D:\StrehlCaptures\stack-1796268703331-23913 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pgs-today STREHL_GPU_FOLD=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil
+stack Pgw-today v6 D:\StrehlCaptures\stack-1795460665629-8651
+stack Pgw-veil v6 D:\StrehlCaptures\stack-1795460665629-8651 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pgw-today STREHL_GPU_FOLD=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil
+stack Pdfly-today v6 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt
+stack Pdfly-veil v6 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_GPU_FOLD=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil
+stack Pbfly-today v6 D:\StrehlCaptures\stack-1796648455445-2293
+stack Pbfly-veil v6 D:\StrehlCaptures\stack-1796648455445-2293 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pbfly-today STREHL_GPU_FOLD=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil
+stack Pggs-today v6 D:\StrehlCaptures\stack-1796516720085-650
+stack Pggs-veil v6 D:\StrehlCaptures\stack-1796516720085-650 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pggs-today STREHL_GPU_FOLD=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil

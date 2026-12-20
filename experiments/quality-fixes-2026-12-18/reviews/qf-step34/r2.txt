@@ -1,0 +1,4 @@
+# Review of qf-step34, batch 2 (rrender.py): the odd planes' arm on the ordinary map (S3), forced by
+# STREHL_ALIGN_CHOICE=ladder, at the lane's given cutoff: with odd-s4 (batch 1) it shows what the map kind alone
+# does to a step-34 arm.
+stack odd-s3 C:\strehl-scratch\impl\qf-review-step34\arms\n11-odd C:\strehl-scratch\impl\qf-review-step34\runs\odd-s3 STREHL_ALIGN_CHOICE=ladder STREHL_OPTICAL_RESTORE_CUTOFF=0.414,0.464,0.534

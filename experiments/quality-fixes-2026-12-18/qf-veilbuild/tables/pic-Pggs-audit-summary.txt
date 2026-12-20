@@ -1,0 +1,42 @@
+today C:/strehl-scratch/impl/qf-veilseam/work/Pggs-today/master.tiff
+arm C:/strehl-scratch/impl/qf-veilseam/work/Pggs-veil/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00005
+detail: textured tiles 455 (band-1 rms over 4 x 0.00257); band 1 ratio p1 1.000 p50 1.000; band 2 ratio p1 1.000 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 271 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 8 in 6 components; components of 4 px or more: 0 (largest 3)
+holes (voids that are also local holes in the arm and not in today): pixels 0, components of 4 px or more: 0 (largest 0)
+ground: tiles 10898, largest change of the tile mean 2.04e-05
+changed (|d| > 3 % and 0.002): share of the frame 0.0000; tiles with over 5 % of px changed 2
+luma mean ratio over lit tiles: median 1.0000 p1 0.9965 p99 1.0000
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (4032, 1024): 0.084, 0.0044, 0.986, 0.057
+  (4864, 5952): 0.059, 0.0004, 0.997, 0.000
+  (3968, 1024): 0.038, 0.0013, 0.995, 0.000
+  (4288, 5888): 0.032, 0.0023, 1.001, 0.000
+  (4224, 5888): 0.028, 0.0002, 0.998, 0.000
+  (4928, 5888): 0.027, 0.0028, 1.001, 0.000
+  (4224, 576): 0.024, 0.0019, 1.000, 0.000
+  (4992, 5888): 0.023, 0.0001, 0.992, 0.000
+  (4288, 5952): 0.022, 0.0000, 0.993, 0.000
+  (4160, 5824): 0.021, 0.0009, 1.002, 0.000
+  (4736, 2304): 0.021, 0.0307, 0.999, 0.000
+  (2432, 4416): 0.020, 0.0017, 0.999, 0.000
+  (4352, 5952): 0.019, 0.0006, 0.999, 0.000
+  (6912, 4672): 0.019, 0.0011, 1.000, 0.000
+  (4096, 5760): 0.019, 0.0012, 0.998, 0.000
+  (5248, 5120): 0.017, 0.0352, 0.999, 0.120
+  (4928, 5312): 0.016, 0.0044, 0.999, 0.000
+  (6208, 4032): 0.016, 0.0004, 1.003, 0.000
+  (4992, 2112): 0.015, 0.0107, 1.000, 0.000
+  (4864, 5312): 0.014, 0.0049, 1.000, 0.000
+10 textured tiles losing most detail (x, y: band1, band2 ratio):
+  (5248, 5184): 0.999, 0.999
+  (4992, 2176): 1.000, 1.000
+  (4928, 3712): 1.000, 1.000
+  (4992, 2112): 1.000, 1.000
+  (4864, 3392): 1.000, 1.000
+  (5248, 5312): 1.000, 1.000
+  (4864, 3712): 1.000, 1.000
+  (4800, 3712): 1.000, 1.000
+  (4672, 2304): 1.000, 1.000
+  (5248, 5248): 1.000, 1.000

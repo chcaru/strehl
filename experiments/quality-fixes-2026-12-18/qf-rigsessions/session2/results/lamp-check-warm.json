@@ -1,0 +1,25 @@
+{
+ "line": "The lamp is not steady: 3.74 % rms over 20 frames, largest step 8.15 % (checked just now). Wait a few minutes and measure again",
+ "result": {
+  "steadiness": {
+   "frames": 20,
+   "largest_step": 0.08150996015553402,
+   "largest_step_at": 13,
+   "max": 1.0925089158032564,
+   "min": 0.9492984559566588,
+   "rms": 0.03736167030325153,
+   "steady": false,
+   "step_rms": 0.03414546240604559,
+   "threshold": 0.005,
+   "trend": -0.08266428855644221
+  },
+  "unix": 1797802478
+ },
+ "setting": {
+  "check_in_calibration": false,
+  "ripple_hz": 120.0,
+  "rung_rule": false
+ },
+ "stage": "idle",
+ "state": "not_steady"
+}

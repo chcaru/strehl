@@ -1,0 +1,27 @@
+Crops of the review of qf-step34. Origins and sizes are in master pixels (9504 x 6336). T1 is the lane's
+display transform (the same for every panel); zN is a pixel-repeat zoom (no resampling). Panels left to right.
+"blur s" is step 17 blurred by a variance-matched 3-tap kernel of s px (bands.py blur()). Masters: step 17 =
+the lane's s17-giv; step 34 = the lane's s34-giv (even planes, in-focus map); odd arm = the review's odd-s3 (odd
+planes, ordinary map); step 68 = the lane's s68-giv. Given restoration cutoff in every arm.
+
+worst-s34-x1696-y5664-s192-T1z2.png
+  origin 1696, 5664, 192 px, x2: step 17 | step 34 | step 17 blur 0.3 | step 17 blur 0.5 | step 68.
+  Lowest coherent B1 gain of all tiles; out of focus (depth 42 to 49), soft in every arm. Not a step loss.
+place1-x1376-y4144-s192-T1z2.png, place2-x736-y4160-s192-T1z2.png
+  rule-chosen fine + steep + midway squares (places.py, on step 17's data only); same five panels.
+place1-zoom-x1408-y4176-s128-T1z3.png, place2-zoom-x768-y4224-s128-T1z3.png
+  128 px, x3: step 17 | step 34 | step 17 blur 0.3.
+place2-cal-x768-y4256-s96-T1z4.png
+  96 px, x4: step 17 | step 34 | step 17 blur 0.3 | step 17 blur 0.5. Step 34 matches the 0.3 px strip here.
+worst-infocus-even-x4384-y6176-s128-T1z3.png
+  128 px, x3: step 17 | step 34 | odd arm | step 17 blur 0.5. The in-focus tile where the lane's step-34 arm
+  loses most (B1 power 0.872); the odd arm keeps it.
+worst-infocus-even-native-x4256-y5944-s384-T1z1.png
+  384 px, native: step 17 | step 34 | step 17 blur 0.5. The same tile in context, at 1:1.
+worst-infocus-odd-x2720-y4768-s128-T1z3.png
+  128 px, x3: step 17 | odd arm | step 34 | step 17 blur 0.5. The odd arm's worst in-focus tile (B1 power
+  0.873); the even arm keeps it.
+adaptive-sdr-dark-as-exported-x4272-y3248-s192-z2.png, adaptive-sdr-dark-lift2-x4272-y3248-s192-z2.png
+  192 px, x2, from the review's SDR full-size exports with the GlitterWeevil preset's Adaptive part
+  (darkcrops.py): step 17 | step 34 | step 68. The darkest smooth square (median 2 % of white), as exported
+  and lifted 2 stops in linear light (orientation only). No grain visible in any arm.

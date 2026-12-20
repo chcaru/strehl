@@ -1,0 +1,67 @@
+12:01:50 waiting for the queue: oldest 20261220T195822Z-qf-review-clidevelop.txt lock False
+12:07:12 launch exit 0 {"data":{"state":"session_published","pid":5136,"session_file":"C:\\strehl-scratch\\impl\\qf-step34\\desk\\w-s17\\session\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\qf-step34\\desk\\cat\\agent-sessions\\session-31acbb99e1ef98bd73f5e8fa00c7788ce71a6e5e69ffbed03442e5ea01e446d2\\session.j 
+12:07:14 open: ready True photo {"height": 6336, "origin": "scene_linear", "source": "\\\\?\\C:\\strehl-scratch\\impl\\qf-step34\\runs\\s17-giv\\master.tiff", "width": 9504}
+12:07:14 recipe keys ['backdrop', 'global', 'ground_key_seeded', 'hdr', 'regions', 'version']; preset keys ['adaptive', 'adjustments']; changed ['adaptive', 'adjustments']
+12:07:14 call {"operation": "set_develop", "recipe": {"backdrop": {"key": "ground", "pedestal": 0.0007404584903270006, "softness": 1.0, "threshold": 0.0007793674012646079}, "global": {"blacks": 0.0, "contrast": 0.0, "exposure": 0.0, "highlights": 0.0, "saturation": 0.0, "shadows": 0.0, "temperature": 0.0, "tint": -> exit 2 {"data":{},"error":"Expected exactly one JSON AgentRequest: unknown field `adjustments`, expected one of `version`, `global`, `regions`, `hdr`, `spatial`, `crop`, `scale_bar`, `heals`, `backdrop`, `glints`, `ground_key_seeded`, `layers_order`, `ground_spots` at line 1 column 903"} 
+12:07:15 shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":6}} 
+12:07:16 desktop 5136 gone
+export-s17 exit 2
+12:07:16 waiting for the queue: oldest 20261220T200226Z-qf-veilbuild.txt lock False
+12:08:15 waiting for the queue: oldest 20261220T200245188457Z-qf-veilseam.txt lock True
+12:18:15 waiting for the queue: oldest 20261220T200420Z-qf-veilbuild.txt lock True
+12:28:15 waiting for the queue: oldest 20261220T200420Z-qf-veilbuild.txt lock True
+12:35:16 launch exit 1 {"data":{},"error":"Session publication already exists; select a fresh --session-file path"} 
+export-s17 exit 2
+12:35:17 waiting for the queue: oldest 20261220T200838Z-qf-step34.txt lock False
+12:45:17 waiting for the queue: oldest 20261220T202701Z-qf-clidevelop.txt lock True
+12:55:17 waiting for the queue: oldest 20261220T202701Z-qf-clidevelop.txt lock True
+13:05:17 waiting for the queue: oldest 20261220T202701Z-qf-clidevelop.txt lock True
+13:15:17 waiting for the queue: oldest 20261220T202701Z-qf-clidevelop.txt lock True
+13:24:18 launch exit 0 {"data":{"state":"session_published","pid":17324,"session_file":"C:\\strehl-scratch\\impl\\qf-step34\\desk\\w-s34\\session\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\qf-step34\\desk\\cat\\agent-sessions\\session-b58963f35a59eb5089058f744abdb5b913fdb871a1ad9a242fc66cf8caa91db7\\session. 
+13:24:21 open: ready True photo {"height": 6336, "origin": "scene_linear", "source": "\\\\?\\C:\\strehl-scratch\\impl\\qf-step34\\runs\\s34-giv\\master.tiff", "width": 9504}
+13:24:21 recipe keys ['backdrop', 'global', 'ground_key_seeded', 'hdr', 'regions', 'version']; preset keys ['adaptive', 'adjustments']; changed ['global']
+13:24:21 call {"operation": "set_develop", "recipe": {"backdrop": {"key": "ground", "pedestal": 0.0007227831520140171, "softness": 1.0, "threshold": 0.0007532449089922011}, "global": {"exposure": 0.0, "contrast": 20.0, "highlights": 30.0, "shadows": 0.0, "whites": 0.0, "blacks": 0.0, "vibrance": 50.0, "saturation -> exit 0 {"data":{"result":{"state":"applied"},"revision":6}} 
+13:24:24 after set_develop: adjustments null adaptive null backdrop {"key": "ground", "pedestal": 0.0007227831520140171, "softness": 1.0, "threshold": 0.0007532449089922011}
+13:24:24 export: ticked ['Web', 'HDR'] destination \\?\C:\strehl-scratch\impl\qf-step34\runs\s34-giv
+13:24:24 call {"operation": "export_ticked_presets"} -> exit 0 {"data":{"result":{"operation":"export_ticked_presets","presets":["Web","HDR"],"state":"queued"},"revision":7}} 
+13:25:59 export done: stopped '' lowest 44.9 GB result Wrote 2 files to C:\strehl-scratch\impl\qf-step34\runs\s34-giv error None
+13:25:59 shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":8}} 
+13:26:00 desktop 17324 gone
+13:26:00 new file result.strehl-edits.json 529 bytes sha256 412682110f3613341d3c29d5bc81d19033e6dac873cdebf4b342524c068c320a
+13:26:00 new file step34-result-HDR.avif 22934629 bytes sha256 0e9e17ea3e435e48f2734492feef26f625401b8bb69c05ca5c291e833c6c286d
+13:26:00 new file step34-result-Web.avif 2364757 bytes sha256 a86aff90d02156a4f28c76bc5f9638dfbb0f177bb847d5f600b42d2792730627
+13:26:00 master unchanged: True
+export-s34 exit 0
+13:26:01 waiting for the queue: oldest 20261220T203847Z-qf-veilbuild.txt lock False
+13:36:01 waiting for the queue: oldest 20261220T212159Z-qf-veilbuild.txt lock True
+13:45:22 launch exit 0 {"data":{"state":"session_published","pid":8428,"session_file":"C:\\strehl-scratch\\impl\\qf-step34\\desk\\w-s68\\session-1797801960\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\qf-step34\\desk\\cat\\agent-sessions\\session-b682196848e4ffd4bf38633dfa095fb3359d47b02838d66d8e1198415c045ba6 
+13:45:25 open: ready True photo {"height": 6336, "origin": "scene_linear", "source": "\\\\?\\C:\\strehl-scratch\\impl\\qf-step34\\runs\\s68-giv\\master.tiff", "width": 9504}
+13:45:25 recipe keys ['backdrop', 'global', 'ground_key_seeded', 'hdr', 'regions', 'version']; preset keys ['adaptive', 'adjustments']; changed ['global']
+13:45:25 call {"operation": "set_develop", "recipe": {"backdrop": {"key": "ground", "pedestal": 0.0007267405744642019, "softness": 1.0, "threshold": 0.0007556690834462643}, "global": {"exposure": 0.0, "contrast": 20.0, "highlights": 30.0, "shadows": 0.0, "whites": 0.0, "blacks": 0.0, "vibrance": 50.0, "saturation -> exit 0 {"data":{"result":{"state":"applied"},"revision":6}} 
+13:45:28 after set_develop: adjustments null adaptive null backdrop {"key": "ground", "pedestal": 0.0007267405744642019, "softness": 1.0, "threshold": 0.0007556690834462643}
+13:45:28 export: ticked ['Web', 'HDR'] destination \\?\C:\strehl-scratch\impl\qf-step34\runs\s68-giv
+13:45:29 call {"operation": "export_ticked_presets"} -> exit 0 {"data":{"result":{"operation":"export_ticked_presets","presets":["Web","HDR"],"state":"queued"},"revision":7}} 
+13:47:03 export done: stopped '' lowest 45.3 GB result Wrote 2 files to C:\strehl-scratch\impl\qf-step34\runs\s68-giv error None
+13:47:03 shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":8}} 
+13:47:04 desktop 8428 gone
+13:47:04 new file result.strehl-edits.json 528 bytes sha256 706119591765074d0669e75fbde365bf195e56eeb1bf346db201c2e0366fd0f4
+13:47:04 new file step68-result-HDR.avif 23361609 bytes sha256 1484471bb89ff1d22980df97e301d3ff2ffa142a1f17fcc1ea6f37635b52d8ef
+13:47:04 new file step68-result-Web.avif 2363937 bytes sha256 fa5f051970f0c072a7eb9d95212c33720f73f7e344f9fbdd42569819f4e25959
+13:47:04 master unchanged: True
+export-s68 exit 0
+13:47:07 waiting for the queue: oldest 20261220T212654858366Z-qf-veilseam.txt lock False
+13:56:49 launch exit 0 {"data":{"state":"session_published","pid":2300,"session_file":"C:\\strehl-scratch\\impl\\qf-step34\\desk\\w-s17\\session-1797803227\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\qf-step34\\desk\\cat\\agent-sessions\\session-d3b5aa1b6481473dc5a91b44d86fedcd1b61d40aec931cfe04779b45ee573701 
+13:56:51 open: ready True photo {"height": 6336, "origin": "scene_linear", "source": "\\\\?\\C:\\strehl-scratch\\impl\\qf-step34\\runs\\s17-giv\\master.tiff", "width": 9504}
+13:56:51 recipe keys ['backdrop', 'global', 'ground_key_seeded', 'hdr', 'regions', 'version']; preset keys ['adaptive', 'adjustments']; changed ['global']
+13:56:51 call {"operation": "set_develop", "recipe": {"backdrop": {"key": "ground", "pedestal": 0.0007404584903270006, "softness": 1.0, "threshold": 0.0007793674012646079}, "global": {"exposure": 0.0, "contrast": 20.0, "highlights": 30.0, "shadows": 0.0, "whites": 0.0, "blacks": 0.0, "vibrance": 50.0, "saturation -> exit 0 {"data":{"result":{"state":"applied"},"revision":6}} 
+13:56:54 after set_develop: adjustments null adaptive null backdrop {"key": "ground", "pedestal": 0.0007404584903270006, "softness": 1.0, "threshold": 0.0007793674012646079}
+13:56:54 export: ticked ['Web', 'HDR'] destination \\?\C:\strehl-scratch\impl\qf-step34\runs\s17-giv
+13:56:55 call {"operation": "export_ticked_presets"} -> exit 0 {"data":{"result":{"operation":"export_ticked_presets","presets":["Web","HDR"],"state":"queued"},"revision":7}} 
+13:58:35 export done: stopped '' lowest 42.3 GB result Wrote 2 files to C:\strehl-scratch\impl\qf-step34\runs\s17-giv error None
+13:58:35 shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":8}} 
+13:58:36 desktop 2300 gone
+13:58:36 new file result.strehl-edits.json 528 bytes sha256 923d8736f1aa6fdb689af7ddf585701c6efad5861106788044a82b721fb24728
+13:58:36 new file step17-result-HDR.avif 21900033 bytes sha256 132f5d624b6ac0e03d67e0bc3db5ce7784a8064fad4f5b8a88e8761a0689a72a
+13:58:36 new file step17-result-Web.avif 2343371 bytes sha256 d7cd0e9b35c6a2023ef18451513c95327770848349df4902a780ad43b4dd5ed7
+13:58:36 master unchanged: True
+export-s17 retry exit 0

@@ -8,11 +8,12 @@ qh-shadow and its review folded in at 07:30.
 **Update 2026-12-20:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and
 Q16 behind a switch that is off. Q17's fix is chosen by the engine per frame and is on by default in
 candidate 22, installed on the PC at 03:49 on 2026-12-20. All five published pictures of Q1 are
-replaced in the owner's library. On the owner's "agree." of 07:20 on 2026-12-20: the depth window
-(Q59) is a reviewed negative and stopped; Q57's hue-keeping shoulder was shown and today's curve is
-kept; Q15's veil goes to a default-off CPU prototype after a model study. Q20 was built and reviewed,
-not a gain; Q14's lane stopped as an unreviewed negative so far; Q58 is fixed in test code. Each
-outcome is under its entry, and the round's new findings are Q34 to Q65 in section 11.
+replaced in the owner's library. On the owner's "agree." of 07:20 on 2026-12-20 the depth window
+(Q59) is stopped and today's HDR curve (Q57) kept. Later that day: Q15's CPU prototype was built and
+reviewed, and stays a patch on record; Q10's step 34 holds with limits; Q53 is built and fit for the
+next candidate; Q21 was a stage zero; Q14 is closed. Q20 was built and reviewed, not a gain; Q58 is
+fixed in test code. Each outcome is under its entry, and the round's new findings are Q34 to Q71 in
+section 11.
 
 The owner asked for a hunt for image quality that Strehl loses or could gain, end to end, and for "a log
 of opportunities and proposed solutions/fixes ... you should be confident of the opportunities" (the
@@ -409,6 +410,12 @@ line once the Web file was found to go only to files the owner shares by hand.
 - Sources: qh-capture-07, qh-raw-01, qh-ux-12; `reviews/qh-capture.md` "07", `reviews/qh-raw.md` section
   2, `reviews/qh-ux.md` "qh-ux-12". Pair: `qh-raw/owner-pairs/q09-plane-level-n11-4112-5216-400-T1.png`
   (no seam seen).
+- Outcome, 2026-12-20: **the light steps by up to a fifth, then the lamp failed; see Q66.** Rig session 2
+  of lane `qf-rigsessions` measured steps between groups up to 19.5 % and inside one group up to 24 %,
+  following the lamp plug's power (r = 0.98), against the plan's line of 2 %; the desktop's lamp check
+  read 3.37 and 3.74 % rms against its 0.5 % (MEASURED). In session 2B the lamp, not the mains, made the
+  steps, and it stopped giving light at 14:23:23 (MEASURED). Record:
+  [qf-rigsessions.md](../../experiments/quality-fixes-2026-12-18/qf-rigsessions.md) sections 9 to 11.
 
 #### Q10: plan the close-up to fit the night
 
@@ -451,6 +458,19 @@ line once the Web file was found to go only to files the owner shares by hand.
   `reviews/qh-shadow.md` "The every-2nd subset and its alignment"; `reviews/qh-atlas.md` "What limits
   the close-up". Owner pairs: `reviews/qh-capture/owner-pairs/`
   (step 17 | 34 | 51, self-aligned), `qh-capture/owner-pairs/pinned/` (pinned), with captions.
+- Outcome, 2026-12-20: **step 34 at the close-up holds with limits** (lane `qf-step34`, renders only,
+  and its independent review). Across the whole frame step 34 keeps 99 % of step 17's B1 detail in phase
+  and 96 to 97 % of the finest band (B0), the same on a kept plane as midway between two; banding larger
+  than a 0.2 px blur is excluded; noise is not visible in the owner's exports and the ground is as black
+  as step 17's (MEASURED by the review). The limits: in 2 to 6 % of in-focus 128 px tiles (4 to 11 of
+  189) one step-34 arm loses detail (B1 0.87 to 0.92 of step 17), a shade softer at 1:1 at the worst
+  place and not visible at Web size; the two alignment map kinds place the same RAWs 1 to 4 px apart
+  (Q71), so the map kind decides more than the step; the lane's "0.96" is mostly its measure. The
+  capture figures are VERIFIED: 177 to 186 planes, 144 to 151 minutes and 76 to 80 GB with highlight
+  rungs on every plane, more than D: holds today. The review's advice: shoot step 34 with rungs on every
+  plane, treat a soft patch at one depth as the known cost, and render with both map kinds if a patch
+  looks soft. Records: [qf-step34.md](../../experiments/quality-fixes-2026-12-18/qf-step34.md),
+  [reviews/qf-step34.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-step34.md).
 
 #### Q11: shoot a long close-up in held chunks (lowered)
 
@@ -591,6 +611,8 @@ line once the Web file was found to go only to files the owner shares by hand.
   it or not is open. The code is kept as
   [a patch](../../experiments/quality-fixes-2026-12-18/qf-chroma/chroma-filter-code.patch). Record:
   [qf-chroma.md](../../experiments/quality-fixes-2026-12-18/qf-chroma.md).
+- Outcome, 2026-12-20: **closed.** The root closed lane `qf-chroma`, the owner leaving the choice to the
+  root. No exports or owner pairs were made; the patch stays on record.
 
 #### Q15: a light veil on a near dark surface in front of a bright deeper one (the close-up's eye)
 
@@ -676,6 +698,25 @@ line once the Web file was found to go only to files the owner shares by hand.
   default. The owner agreed ("agree.", 07:20 on 2026-12-20); the build runs as
   `quality-fixes-qf-veilbuild-2026-12-20`. Record:
   [qf-veilseam.md](../../experiments/quality-fixes-2026-12-18/qf-veilseam.md).
+- Outcome, 2026-12-20: **the CPU prototype built and reviewed; a patch on record, not on main.** Lane
+  `qf-veilbuild` built six forms; form 6 (`f80aee115`, `STREHL_VEIL_SEAM`, CPU fold only) is off
+  identical on both folds (VERIFIED by the review). On night 11's close-up eye the finished HDR export
+  falls from 2.75 / 2.50 / 2.31 to 1.82 / 1.66 / 1.63 nits at 16 / 24 / 32 px, and the bright side keeps
+  its 20.05 nits (MEASURED by the review). The review found the capture's pronotum planes lit 1.24 times
+  brighter than the eye's (1.232 to 1.286 by area, MEASURED): the failing lamp (Q66). In the model, with
+  the gains equalised, the join's excess falls from 0.0118 to 0.0042 against a truth of 0.0037 (DERIVED;
+  the real share is smaller by an amount not known). None of the five published pictures is clearly
+  better at the owner's sizes, and the plan cuts notches into smooth glow: four visible harms of one
+  class. The root's earlier idea that the cure would remove the dragonfly's glare is refuted: 0.899 of
+  today against the line of 0.60 (MEASURED by the lane). Next only after a gate: an evenly lit capture
+  with a dark near surface in front of a bright far one; if today's veil there is under a third of the
+  close-up's at 16 to 32 px, the lamp was the cause and a per-plane gain is the cure instead. The code
+  is kept as [a patch](../../experiments/quality-fixes-2026-12-18/qf-veilbuild/veil-seam-code.patch)
+  against `9992e4f5f`. Records:
+  [qf-veilbuild.md](../../experiments/quality-fixes-2026-12-18/qf-veilbuild.md),
+  [reviews/qf-veilbuild.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-veilbuild.md) and
+  section 9b of
+  [reviews/qf-depthwin.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-depthwin.md).
 
 #### Q16: the restoration's cutoff is fitted afresh in every render and moves
 
@@ -873,6 +914,16 @@ line once the Web file was found to go only to files the owner shares by hand.
 - Confidence: high on the measurement; low on the worth.
 - Sources: qh-atlas-04, qh-code-06; `reviews/qh-code.md` "qh-code-06", `reviews/qh-atlas.md` "04". Owner
   pairs: `reviews/qh-code/owner-pairs/qh-code-06-*` (lift 4 and lift 0), `qh-atlas/owner-pairs/e4-*`.
+- Outcome, 2026-12-20: **a stage zero, with the review's limits** (lane `qf-clidevelop`). On the
+  butterfly the collar is real under every outline: 8 px out, the ground under the key's threshold reads
+  0.0292 nits today, 0.0297 unkeyed and 0.0000 without the disc. On the green-gold scarab most of the
+  light the lane called collar is not keyed ground; the key keeps about 40 % of the ground's own glow at
+  0.004 nits (MEASURED by the review). At normal brightness on an SDR screen the arms are equal by
+  quantisation, so "nothing differs" there is not a viewing result; an HDR display in a dark room is not
+  checked. The disc switch (`STREHL_GROUND_KEY_DISC`) was built and reverted; nothing is proposed for the
+  product. Review:
+  [reviews/qf-clidevelop.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-clidevelop.md) "Claim
+  4".
 
 ### 2.5 The desktop's guidance
 
@@ -1856,6 +1907,16 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   `--seed-ground-key` that calls the same function, so an agent can finish a picture as the desktop
   does. ARGUED. Meanwhile the owner opens the four unkeyed pictures in Develop and exports from there.
 - Size: small to medium. Needs: PC only.
+- Outcome, 2026-12-20: **built; reviewed FIT FOR THE NEXT CANDIDATE at `fb8c0703b`.** `strehl develop`
+  takes the export's resize, output sharpening, tags and the seeded ground key; it gives four published
+  files byte for byte with their presets and is identical to main without the new options (MEASURED by
+  the review). It stops when a dots or Relief file sits beside the recipe and neither `--side-files` nor
+  `--without-side-files` is given. Limit: not for a photograph with a coverage mask or a gain-map mark.
+  The violet place on the green-gold scarab was a stage zero: seen at native
+  size and barely at Web size; the heal trades a coloured fleck for a pale disc (ARGUED by the
+  reviewer's eye). The lane's record and code come to main with the next candidate
+  (`experiments/quality-fixes-2026-12-18/qf-clidevelop.md`). Review:
+  [reviews/qf-clidevelop.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-clidevelop.md).
 
 #### Q54: a receiver started from an agent's tool sits inside that tool's job object
 
@@ -2052,3 +2113,94 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   verified.
 - Proposed fix: do not evict a slot that is empty or building. ARGUED.
 - Size: small. Needs: PC only.
+
+### 11.6 Found by the rig sessions and the lanes of 2026-12-20
+
+Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as above.
+
+#### Q66: the light steps between planes, and the engine corrects it only inside a group
+
+- What was seen: in rig session 2 the light moved in steps, between about 1.10 and 0.82 to 0.95 of the
+  median, following the lamp plug's power: steps between consecutive groups median 5.7 %, largest
+  19.5 %; inside one group up to 24 %; r = 0.98 with the plug's watts. Session 2B then found the lamp,
+  not the mains, behind the steps, and the lamp stopped giving light at 14:23:23.
+- Evidence: MEASURED (`qf-rigsessions.md` sections 9 and 10). The veil's review read night 11's
+  close-up pronotum planes 1.24 times brighter than the eye's (`reviews/qf-veilbuild.md` section 6,
+  MEASURED), the likely source of most of Q15's veil there (DERIVED from a model). Lane `qf-lampsteps`
+  is still running; its interim, UNREVIEWED, finds the five published captures clean and the 12-06
+  ladder and night 11 not. From the code (ARGUED): the engine corrects a step between a group's members
+  (the four-shot gate and its gain term) and nothing between planes.
+- Proposed fix: none yet. The next result is the evenly lit gate: an evenly lit capture with a dark near
+  surface in front of a bright far one, once the lamp works. If the veil there is under a third of the
+  close-up's, a per-plane photometric gain is the cure to price, not the veil seam. Q9's lamp check and
+  its words for the owner still apply.
+- Status: open. Size: not known. Needs: the rig with a working lamp, then PC only.
+
+#### Q67: the host cuts the lamp after one failed identity check of its plug, with no retry
+
+- What was seen: in session 2 the host ended two runs with "Could not verify the configured Light
+  Shelly on the LAN" and its fault path switched the lamp off. The lamp's plug left 8.9 % of reads
+  unanswered while lit and 4.6 % with the lamp off, mostly one read at a time, the longest gap 6.1 s
+  (MEASURED, `qf-rigsessions.md` sections 9, 10 and 11.2).
+- Evidence: ARGUED from the code (`qf-rigsessions.md` section 11.2). Every `set` and `read` finds the
+  plug through `address` (`crates/strehl-capture/src/power.rs` 277-299): one `Shelly.GetDeviceInfo`
+  request with a 3 s wait, then one try by `.local` name, no retry; the error at line 298 ends the run.
+  `warm_light` (`worker.rs` 2681-2685 for a capture, 4652-4656 for a follow-up) calls the set (4225) and
+  the read (4236) with `?`; the fault path then cuts the lamp (`worker.rs` 3094-3103 and 4848-4856).
+- Proposed fix: retry the identity check and the status read a few times before failing a run, or
+  tolerate a short gap while the lamp is known to be on. Not changed. ARGUED.
+- Size: small. Needs: Pi payload.
+
+#### Q68: the host's timed release of a kept heating hold is untested
+
+- What was seen: since 2026-12-15 the product keeps a hold after a completed stack for its own settle,
+  then the host releases it. In session 1 the hold was released by hand 32 s after the stack; in
+  session 2 no plan stack ran, so no hold was kept.
+- Evidence: VERIFIED by the session logs (`qf-rigsessions.md` sections 8, 9 and 11.3). The heating hold
+  program itself was rewritten, reviewed, installed and proven on 2026-12-20 (section 7 there;
+  `reviews/qf-holdrestore.md`).
+- Proposed fix: exercise the timed release in the next rig session with a plan stack, reading the
+  thermostat before and after. ARGUED.
+- Size: small. Needs: the rig.
+
+#### Q69: the command line stops on a short real stack with "the in-focus solve is singular"
+
+- What was seen: candidate 22's CLI, run bare (every `STREHL_*` variable removed, then a scratch cache
+  and the batch variables set) on session 1's stack, exits 1 after about 5 s with "Error: the in-focus
+  solve is singular". The desktop rendered the same stack with `STREHL_PIXEL_SHIFT=remosaic`, which it
+  sets for four-shot captures, and aligned 8 frames; the command line saw 64 planes.
+- Evidence: MEASURED (`qf-rigsessions.md` section 11.3). The missing pixel-shift setting is the likely
+  cause (UNVERIFIED; not run with it).
+- Proposed fix: run it again with the setting; whatever the cause, the command line should refuse with
+  a plain sentence or fall back, not end in a singular solve. ARGUED.
+- Size: small. Needs: PC only (the stack is kept in the rig lane's scratch).
+
+#### Q70: `scripts/check-defaults.py` exits 1 on main with 14 undeclared switches
+
+- What was seen: run from the repository root on main at `37f7d9307` and on the veil lane's head, the
+  check exits 1 with the same 14 undeclared switches (`STREHL_ALIGN_INFOCUS_MASK`,
+  `STREHL_ALIGN_INFOCUS_PASSES`, `STREHL_BAND_NOISE_SCALE`, `STREHL_ENERGY_LOO`,
+  `STREHL_ENSEMBLE_N_REF`, `STREHL_GROUP_CHECK_DEVICE`, `STREHL_GROUP_CHECK_PROFILE`,
+  `STREHL_GROUP_CHECK_VERIFY`, `STREHL_HALVES_DUMP`, `STREHL_NOISE_UNIT_MIN`, `STREHL_PERF_OUT`,
+  `STREHL_THUMB_TIMING`, `STREHL_TIFF_COMPRESS`, `STREHL_UI`) and the bookkeeping failure "partition does
+  not sum".
+- Evidence: MEASURED (`qf-veilbuild.md` section 8, `qf-veilbuild/tables/check-defaults-*.txt`); the
+  root reports a second lane's run with the same result, whose record is not on main. The failure is
+  main's, not a lane's.
+- Proposed fix: declare each switch with its default and evidence, and mend the partition. A records
+  task with a code read per switch. ARGUED.
+- Size: small. Needs: PC only.
+
+#### Q71: the two alignment map kinds place the same frames 1 to 4 px apart
+
+- What was seen: in the step test the ordinary map (S3) and the in-focus map (S4) place the same RAW 1
+  to 4 px apart (rms over planes), up to 10 px at the corners, while maps of one kind at steps 17 and 34
+  agree to 0.1 to 0.2 px. The map change alone costs as much coherence (in-phase agreement) as halving
+  the planes; at one map kind step 34 keeps 99 % of B1.
+- Evidence: MEASURED (`reviews/qf-step34.md` section 1, `reviews/qf-step34/tables/mapdiff.txt`). Step
+  17 on the in-focus map reads 1.033 of the ordinary map's finest-band power, with coherence 0.974: a
+  difference in placement, not a loss of detail. Scoping reading (ARGUED, not reviewed): the desktop
+  keeps the census's pick, and the in-focus map has slightly more fine power, not less.
+- Proposed fix: none for now. When a close-up looks soft in one patch, render it with both map kinds
+  (the review's advice); a measure of which kind places a given stack better would need a known plant.
+- Size: not known. Needs: PC only.

@@ -1,0 +1,54 @@
+plan C:/strehl-scratch/impl/qf-veilseam/work/C6veil/veil: 1188 x 792 cells; rows 4100..4250 (cells 512..532), edge x 751 (cell 93.9)
+whole frame: dated 0.395, acted cells 71709 (0.0762), near depth of acted cells p10/p50/p90 [30.9 54.4 61.6]
+  x   488..  495 ( -259 px): depth median  47.1 p10  41.7 p90  51.9 (dated 1.00) | ds median  47.4 p10  42.0 p90  51.9 (dated 1.00) | act 1.00 | znear median  42.9 p10  42.9 p90  50.2 (dated 1.00)
+  x   496..  503 ( -251 px): depth median  47.1 p10  42.0 p90  51.9 (dated 1.00) | ds median  47.5 p10  42.2 p90  51.9 (dated 1.00) | act 1.00 | znear median  42.9 p10  42.9 p90  50.2 (dated 1.00)
+  x   504..  511 ( -243 px): depth median  47.5 p10  42.3 p90  52.4 (dated 1.00) | ds median  47.4 p10  42.4 p90  52.2 (dated 1.00) | act 1.00 | znear median  45.2 p10  42.9 p90  50.2 (dated 1.00)
+  x   512..  519 ( -235 px): depth median  47.9 p10  42.7 p90  52.8 (dated 1.00) | ds median  47.8 p10  42.7 p90  52.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  42.9 p90  50.2 (dated 1.00)
+  x   520..  527 ( -227 px): depth median  47.9 p10  43.0 p90  52.6 (dated 1.00) | ds median  47.9 p10  42.7 p90  52.7 (dated 1.00) | act 0.90 | znear median  47.8 p10  44.1 p90  50.4 (dated 0.90)
+  x   528..  535 ( -219 px): depth median  47.7 p10  43.0 p90  52.7 (dated 1.00) | ds median  48.0 p10  42.9 p90  52.7 (dated 1.00) | act 0.90 | znear median  47.5 p10  44.1 p90  50.4 (dated 0.90)
+  x   536..  543 ( -211 px): depth median  48.1 p10  42.8 p90  53.0 (dated 1.00) | ds median  48.0 p10  42.9 p90  52.7 (dated 1.00) | act 0.95 | znear median  47.0 p10  44.0 p90  50.3 (dated 0.95)
+  x   544..  551 ( -203 px): depth median  48.2 p10  42.8 p90  52.8 (dated 1.00) | ds median  48.2 p10  43.0 p90  52.7 (dated 1.00) | act 0.95 | znear median  47.0 p10  44.0 p90  50.3 (dated 0.95)
+  x   552..  559 ( -195 px): depth median  48.5 p10  43.0 p90  52.1 (dated 1.00) | ds median  48.2 p10  43.0 p90  52.5 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   560..  567 ( -187 px): depth median  48.4 p10  43.1 p90  52.2 (dated 1.00) | ds median  48.2 p10  43.0 p90  52.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   568..  575 ( -179 px): depth median  48.2 p10  43.1 p90  52.4 (dated 1.00) | ds median  48.2 p10  43.0 p90  52.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   576..  583 ( -171 px): depth median  48.1 p10  42.7 p90  52.7 (dated 1.00) | ds median  48.1 p10  42.8 p90  52.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   584..  591 ( -163 px): depth median  48.2 p10  42.4 p90  52.6 (dated 1.00) | ds median  48.1 p10  42.4 p90  52.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   592..  599 ( -155 px): depth median  48.0 p10  41.8 p90  52.4 (dated 1.00) | ds median  48.0 p10  41.8 p90  52.4 (dated 1.00) | act 0.95 | znear median  47.6 p10  44.2 p90  50.3 (dated 0.95)
+  x   600..  607 ( -147 px): depth median  47.6 p10  40.9 p90  52.1 (dated 1.00) | ds median  47.6 p10  40.9 p90  52.3 (dated 1.00) | act 0.95 | znear median  47.6 p10  44.2 p90  50.3 (dated 0.95)
+  x   608..  615 ( -139 px): depth median  47.5 p10  40.7 p90  52.0 (dated 1.00) | ds median  47.5 p10  40.7 p90  52.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   616..  623 ( -131 px): depth median  47.5 p10  40.8 p90  52.2 (dated 1.00) | ds median  47.5 p10  40.6 p90  52.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   624..  631 ( -123 px): depth median  47.5 p10  40.1 p90  52.7 (dated 1.00) | ds median  47.5 p10  40.2 p90  52.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   632..  639 ( -115 px): depth median  46.8 p10  39.2 p90  53.0 (dated 1.00) | ds median  46.8 p10  39.6 p90  52.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   640..  647 ( -107 px): depth median  46.4 p10  38.6 p90  52.3 (dated 1.00) | ds median  46.7 p10  39.2 p90  52.2 (dated 1.00) | act 0.95 | znear median  47.6 p10  44.2 p90  50.3 (dated 0.95)
+  x   648..  655 (  -99 px): depth median  46.2 p10  38.4 p90  51.5 (dated 1.00) | ds median  46.5 p10  39.0 p90  51.8 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   656..  663 (  -91 px): depth median  46.5 p10  38.8 p90  50.6 (dated 1.00) | ds median  46.5 p10  38.8 p90  51.4 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   664..  671 (  -83 px): depth median  46.8 p10  39.0 p90  51.0 (dated 1.00) | ds median  46.5 p10  39.0 p90  51.3 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   672..  679 (  -75 px): depth median  46.8 p10  39.2 p90  51.4 (dated 1.00) | ds median  46.4 p10  39.0 p90  51.0 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   680..  687 (  -67 px): depth median  46.4 p10  39.0 p90  51.3 (dated 1.00) | ds median  45.7 p10  38.9 p90  51.0 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   688..  695 (  -59 px): depth median  44.1 p10  38.2 p90  50.7 (dated 1.00) | ds median  44.1 p10  37.9 p90  50.7 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   696..  703 (  -51 px): depth median  42.6 p10  37.1 p90  50.3 (dated 1.00) | ds median  43.5 p10  36.7 p90  50.3 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   704..  711 (  -43 px): depth median  42.5 p10  35.7 p90  50.2 (dated 1.00) | ds median  42.6 p10  35.6 p90  49.9 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   712..  719 (  -35 px): depth median  42.7 p10  34.8 p90  49.8 (dated 1.00) | ds median  42.3 p10  35.3 p90  49.5 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   720..  727 (  -27 px): depth median  40.1 p10  33.1 p90  48.7 (dated 1.00) | ds median  41.0 p10  33.6 p90  48.7 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   728..  735 (  -19 px): depth median  34.4 p10  28.6 p90  47.6 (dated 1.00) | ds median  35.3 p10  31.5 p90  47.5 (dated 1.00) | act 1.00 | znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+  x   736..  743 (  -11 px): depth median  31.2 p10   1.6 p90  46.7 (dated 1.00) | ds median  27.9 p10   5.0 p90  44.7 (dated 1.00) | act 0.70 | znear median  49.0 p10  43.9 p90  50.7 (dated 0.70)
+  x   744..  751 (   -3 px): depth median  13.6 p10   1.2 p90  40.0 (dated 1.00) | ds median  11.7 p10   1.2 p90  39.6 (dated 1.00) | act 0.30 | znear median  49.7 p10  46.8 p90  50.2 (dated 0.30)
+  x   752..  759 (   +5 px): depth median  10.2 p10   0.9 p90  18.9 (dated 1.00) | ds median   9.8 p10   0.8 p90  20.7 (dated 1.00) | act 0.05 | znear median  44.0 p10  44.0 p90  44.0 (dated 0.05)
+  x   760..  767 (  +13 px): depth median   9.9 p10   0.6 p90  19.8 (dated 1.00) | ds median   9.4 p10   0.6 p90  20.1 (dated 1.00) | act 0.00 | znear none
+  x   768..  775 (  +21 px): depth median   9.6 p10   0.5 p90  20.1 (dated 1.00) | ds median   9.1 p10   0.5 p90  19.8 (dated 1.00) | act 0.00 | znear none
+  x   776..  783 (  +29 px): depth median   8.3 p10   0.5 p90  19.8 (dated 1.00) | ds median   8.5 p10   0.5 p90  20.0 (dated 1.00) | act 0.00 | znear none
+  x   784..  791 (  +37 px): depth median   7.5 p10   0.6 p90  20.0 (dated 1.00) | ds median   8.1 p10   0.6 p90  20.1 (dated 1.00) | act 0.00 | znear none
+  x   792..  799 (  +45 px): depth median   8.4 p10   0.8 p90  20.4 (dated 1.00) | ds median   7.9 p10   0.6 p90  20.3 (dated 1.00) | act 0.00 | znear none
+  x   800..  807 (  +53 px): depth median   8.4 p10   0.7 p90  20.6 (dated 1.00) | ds median   7.7 p10   0.7 p90  20.4 (dated 1.00) | act 0.00 | znear none
+  x   808..  815 (  +61 px): depth median   7.6 p10   0.6 p90  20.4 (dated 1.00) | ds median   7.8 p10   0.7 p90  20.4 (dated 1.00) | act 0.00 | znear none
+  x   816..  823 (  +69 px): depth median   7.6 p10   0.7 p90  20.2 (dated 1.00) | ds median   7.6 p10   0.7 p90  20.4 (dated 1.00) | act 0.00 | znear none
+  x   824..  831 (  +77 px): depth median   7.3 p10   0.8 p90  20.3 (dated 1.00) | ds median   7.4 p10   0.8 p90  20.7 (dated 1.00) | act 0.00 | znear none
+  x   832..  839 (  +85 px): depth median   7.0 p10   0.9 p90  21.1 (dated 1.00) | ds median   7.6 p10   0.9 p90  21.2 (dated 1.00) | act 0.00 | znear none
+  x   840..  847 (  +93 px): depth median   7.6 p10   0.9 p90  22.4 (dated 1.00) | ds median   8.3 p10   0.9 p90  21.4 (dated 1.00) | act 0.00 | znear none
+  x   848..  855 ( +101 px): depth median   9.8 p10   1.0 p90  22.5 (dated 1.00) | ds median   9.9 p10   0.9 p90  22.2 (dated 1.00) | act 0.00 | znear none
+  x   856..  863 ( +109 px): depth median  11.5 p10   0.7 p90  22.5 (dated 1.00) | ds median  10.6 p10   1.0 p90  22.2 (dated 1.00) | act 0.00 | znear none
+  x   864..  871 ( +117 px): depth median  11.8 p10   0.8 p90  22.3 (dated 1.00) | ds median  11.6 p10   1.2 p90  21.6 (dated 1.00) | act 0.00 | znear none
+  x   872..  879 ( +125 px): depth median  11.8 p10   1.2 p90  20.9 (dated 1.00) | ds median  11.8 p10   1.9 p90  21.0 (dated 1.00) | act 0.00 | znear none
+eye interior 96..512 px (gate 48 +/- 3): depth median  48.1 p10  41.6 p90  53.1 (dated 1.00); ds median  48.3 p10  42.1 p90  53.0 (dated 1.00); act mean 0.87; znear median  42.9 p10  42.9 p90  48.6 (dated 0.87)
+band 8..48 px: depth median  42.1 p10  33.5 p90  49.7 (dated 1.00); ds median  42.0 p10  33.6 p90  49.5 (dated 1.00); act mean 1.00; znear median  47.3 p10  44.0 p90  50.2 (dated 1.00)
+pronotum 96..512 px right (control): depth median  13.4 p10   4.1 p90  22.8 (dated 1.00); ds median  13.6 p10   4.9 p90  22.2 (dated 1.00); act mean 0.06; znear median  30.5 p10  30.5 p90  30.5 (dated 0.06)

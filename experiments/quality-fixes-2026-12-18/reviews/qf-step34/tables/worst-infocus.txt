@@ -1,0 +1,60 @@
+s34-giv.npz: in-focus tiles 189; g B1 p5 0.953 p50 0.989; g B0 p5 0.902 p50 0.968; p B1 p5 0.935 p50 0.998
+  in-focus tiles with B1 power ratio under 0.92: 4; under 0.90: 1; under 0.88: 1 (of 189)
+  lowest power B1: (x 4384, y 6176) pB1 0.872 pB0 0.869 gB1 0.929 gB0 0.904 n 32 depth 31.3
+  lowest power B1: (x 4128, y 5280) pB1 0.918 pB0 0.920 gB1 0.955 gB0 0.940 n 26 depth 30.9
+  lowest power B1: (x 3872, y 5152) pB1 0.918 pB0 0.921 gB1 0.954 gB0 0.933 n 46 depth 32.2
+  lowest power B1: (x 3488, y 5024) pB1 0.920 pB0 0.950 gB1 0.953 gB0 0.929 n 30 depth 33.9
+  lowest g B1: (x 672, y 4128) gB1 0.824 gB0 0.702 pB1 0.937 n 29 depth 20.4
+  lowest g B1: (x 4640, y 6048) gB1 0.895 gB0 0.639 pB1 0.999 n 27 depth 14.9
+  lowest g B1: (x 4384, y 6176) gB1 0.929 gB0 0.904 pB1 0.872 n 32 depth 31.3
+  lowest g B1: (x 1184, y 4256) gB1 0.932 gB0 0.878 pB1 0.933 n 19 depth 32.0
+s34-vs-s17s4.npz: in-focus tiles 189; g B1 p5 0.961 p50 0.994; g B0 p5 0.917 p50 0.974; p B1 p5 0.929 p50 0.991
+  in-focus tiles with B1 power ratio under 0.92: 6; under 0.90: 3; under 0.88: 1 (of 189)
+  lowest power B1: (x 4384, y 6176) pB1 0.876 pB0 0.850 gB1 0.933 gB0 0.902 n 32 depth 31.3
+  lowest power B1: (x 1184, y 2080) pB1 0.897 pB0 0.875 gB1 0.944 gB0 0.914 n 16 depth 29.9
+  lowest power B1: (x 1312, y 1952) pB1 0.898 pB0 0.882 gB1 0.944 gB0 0.911 n 24 depth 29.6
+  lowest power B1: (x 4128, y 5280) pB1 0.904 pB0 0.882 gB1 0.949 gB0 0.923 n 26 depth 30.9
+  lowest g B1: (x 4384, y 6176) gB1 0.933 gB0 0.902 pB1 0.876 n 32 depth 31.3
+  lowest g B1: (x 1184, y 2080) gB1 0.944 gB0 0.914 pB1 0.897 n 16 depth 29.9
+  lowest g B1: (x 1312, y 1952) gB1 0.944 gB0 0.911 pB1 0.898 n 24 depth 29.6
+  lowest g B1: (x 1184, y 4256) gB1 0.949 gB0 0.925 pB1 0.908 n 19 depth 32.0
+odds3-vs-s17.npz: in-focus tiles 189; g B1 p5 0.952 p50 0.991; g B0 p5 0.919 p50 0.966; p B1 p5 0.912 p50 0.989
+  in-focus tiles with B1 power ratio under 0.92: 11; under 0.90: 5; under 0.88: 2 (of 189)
+  lowest power B1: (x 2720, y 4768) pB1 0.873 pB0 0.869 gB1 0.931 gB0 0.913 n 26 depth 40.1
+  lowest power B1: (x 2848, y 4640) pB1 0.879 pB0 0.901 gB1 0.932 gB0 0.929 n 26 depth 28.2
+  lowest power B1: (x 2464, y 4640) pB1 0.880 pB0 0.889 gB1 0.935 gB0 0.924 n 29 depth 36.7
+  lowest power B1: (x 1824, y 4384) pB1 0.886 pB0 0.892 gB1 0.937 gB0 0.928 n 29 depth 40.9
+  lowest g B1: (x 2720, y 4768) gB1 0.931 gB0 0.913 pB1 0.873 n 26 depth 40.1
+  lowest g B1: (x 2848, y 4640) gB1 0.932 gB0 0.929 pB1 0.879 n 26 depth 28.2
+  lowest g B1: (x 2464, y 4640) gB1 0.935 gB0 0.924 pB1 0.880 n 29 depth 36.7
+  lowest g B1: (x 1824, y 4384) gB1 0.937 gB0 0.928 pB1 0.886 n 29 depth 40.9
+s17s4-vs-s17.npz: in-focus tiles 189; g B1 p5 0.976 p50 0.997; g B0 p5 0.923 p50 0.986; p B1 p5 0.992 p50 1.007
+  in-focus tiles with B1 power ratio under 0.92: 0; under 0.90: 0; under 0.88: 0 (of 189)
+  lowest power B1: (x 672, y 4128) pB1 0.947 pB0 0.969 gB1 0.833 gB0 0.713 n 29 depth 20.4
+  lowest power B1: (x 32, y 3488) pB1 0.966 pB0 0.993 gB1 0.978 gB0 0.967 n 31 depth 40.5
+  lowest power B1: (x 2080, y 4768) pB1 0.982 pB0 1.011 gB1 0.966 gB0 0.866 n 29 depth 54.7
+  lowest power B1: (x 3488, y 5152) pB1 0.983 pB0 0.986 gB1 0.988 gB0 0.970 n 29 depth 40.6
+  lowest g B1: (x 672, y 4128) gB1 0.833 gB0 0.713 pB1 0.947 n 29 depth 20.4
+  lowest g B1: (x 4640, y 6048) gB1 0.924 gB0 0.702 pB1 1.026 n 27 depth 14.9
+  lowest g B1: (x 672, y 2208) gB1 0.962 gB0 0.708 pB1 1.053 n 20 depth 7.6
+  lowest g B1: (x 32, y 4128) gB1 0.963 gB0 0.839 pB1 1.010 n 17 depth 57.1
+s68-giv.npz: in-focus tiles 189; g B1 p5 0.901 p50 0.935; g B0 p5 0.795 p50 0.854; p B1 p5 0.845 p50 0.904
+  in-focus tiles with B1 power ratio under 0.92: 122; under 0.90: 85; under 0.88: 41 (of 189)
+  lowest power B1: (x 4384, y 6176) pB1 0.789 pB0 0.725 gB1 0.879 gB0 0.813 n 32 depth 31.3
+  lowest power B1: (x 4128, y 5408) pB1 0.817 pB0 0.731 gB1 0.897 gB0 0.826 n 24 depth 33.7
+  lowest power B1: (x 3488, y 5024) pB1 0.819 pB0 0.755 gB1 0.895 gB0 0.811 n 30 depth 33.9
+  lowest power B1: (x 1184, y 4256) pB1 0.820 pB0 0.754 gB1 0.871 gB0 0.771 n 19 depth 32.0
+  lowest g B1: (x 672, y 4128) gB1 0.743 gB0 0.570 pB1 0.825 n 29 depth 20.4
+  lowest g B1: (x 4640, y 6048) gB1 0.850 gB0 0.601 pB1 0.923 n 27 depth 14.9
+  lowest g B1: (x 1184, y 4256) gB1 0.871 gB0 0.771 pB1 0.820 n 19 depth 32.0
+  lowest g B1: (x 4384, y 6176) gB1 0.879 gB0 0.813 pB1 0.789 n 32 depth 31.3
+c-blur05.npz: in-focus tiles 189; g B1 p5 0.935 p50 0.942; g B0 p5 0.834 p50 0.853; p B1 p5 0.877 p50 0.889
+  in-focus tiles with B1 power ratio under 0.92: 189; under 0.90: 171; under 0.88: 21 (of 189)
+  lowest power B1: (x 32, y 4128) pB1 0.868 pB0 0.569 gB1 0.929 gB0 0.740 n 17 depth 57.1
+  lowest power B1: (x 1184, y 2208) pB1 0.872 pB0 0.703 gB1 0.932 gB0 0.831 n 40 depth 25.4
+  lowest power B1: (x 672, y 4128) pB1 0.873 pB0 0.726 gB1 0.933 gB0 0.845 n 29 depth 20.4
+  lowest power B1: (x 1568, y 2080) pB1 0.874 pB0 0.714 gB1 0.933 gB0 0.838 n 44 depth 20.9
+  lowest g B1: (x 32, y 4128) gB1 0.929 gB0 0.740 pB1 0.868 n 17 depth 57.1
+  lowest g B1: (x 1184, y 2208) gB1 0.932 gB0 0.831 pB1 0.872 n 40 depth 25.4
+  lowest g B1: (x 672, y 4128) gB1 0.933 gB0 0.845 pB1 0.873 n 29 depth 20.4
+  lowest g B1: (x 1568, y 2080) gB1 0.933 gB0 0.838 pB1 0.874 n 44 depth 20.9

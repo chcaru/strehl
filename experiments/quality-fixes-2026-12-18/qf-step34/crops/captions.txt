@@ -1,0 +1,52 @@
+qf-step34 crops. Masters are night 11's product close-up of the glitter weevil (9504 x 6336 px), rendered by
+candidate 22's command line: step 17 (all 64 planes), step 34 (every second plane, aligned on its own) and
+step 68 (every fourth plane, aligned on its own; the deliberately worse arm).
+
+Display transform (the same for every panel of every file): scripts/rv.py T1 (the master's unit is reference
+white; linear to sRGB with a soft shoulder above 0.8), nearest-neighbour zoom by the factor in the name.
+Name: <arm set>-<place>-x<origin x>-y<origin y>-s<size in master px>-T1z<zoom>. Origins are top-left in master
+pixels. Panels left to right: step 17 | step 34 | step 68, 4 px white gaps, unless named otherwise.
+
+"giv" = restoration at one given cutoff for every arm (0.414/0.464/0.534, the full depth's own fit);
+"off" = restoration off for every arm. Places chosen by rule from the step-17 render before any arm was looked
+at (tables/places.txt), except the two "worst" crops.
+
+giv-club-a-x1500-y1450-s384-T1z1.png        antenna club, hunt log place A, native
+giv-club-a-zoom-x1600-y1500-s192-T1z2.png   the same club, 192 px at 2x
+giv-club-b-x2112-y1472-s384-T1z1.png        antenna club, hunt log place B, native
+giv-club-b-zoom-x2208-y1568-s192-T1z2.png   the same club, 192 px at 2x
+giv-edge-p99-x2048-y4096-s384-T1z1.png      99th percentile of in-focus B1 detail (scale edges), depth 15.7
+giv-edge-p90-x2432-y4224-s384-T1z1.png      90th percentile of in-focus B1 detail, depth 15.9
+giv-smooth-x7168-y1792-s384-T1z1.png        flattest lit subject square (level 0.218), native
+giv-smooth-highpass-x7168-y1792-s384-x12.png  the same square: B0 + B1 bands of cube-root luma x12 around
+                                            mid-grey (not T1; a noise view, the same gain for every panel)
+giv-smooth-highpass-x7168-y1792-s384-x60.png  as above at x60: grain rises from step 17 to 34 to 68
+off-club-a-zoom-x1600-y1500-s192-T1z2.png   club A at 2x, restoration off
+off-edge-p99-x2048-y4096-s384-T1z1.png      edge square, restoration off
+off-smooth-highpass-x7168-y1792-s384-x12.png  smooth square high-pass x12, restoration off
+off-worst-1-x2752-y4864-s192-T1z2.png       step 34's lowest glint-free 64 px tile (restoration off), chosen
+                                            after looking; the difference is glint brightness on a few
+                                            scales, the scale texture the same
+off-worst-4-x640-y2048-s192-T1z2.png        the fourth lowest; an out-of-focus body edge, soft in all three,
+                                            where step 17 carries a stronger fringe; no in-focus detail lost
+
+The owner's exports (scratch headless desktop of candidate 22, GlitterWeevil develop without its Adaptive
+part, Web and HDR presets; scripts/export-drive.py, scripts/export-crops.py). Decoded with rv.py cache and
+shown through rv.py T1 (PQ to nits / 203, Rec.2020 to Rec.709, the same soft shoulder). Panels step 17 |
+step 34 | step 68. Web origins are the master places x 2546 / 9504, in Web pixels.
+web-club-a-x402-y388-s160-T1z2.png         Web export (2546 px long edge), club A, 160 px at 2x
+web-club-b-x566-y394-s160-T1z2.png         Web, club B
+web-edge-p99-x549-y1097-s160-T1z2.png      Web, edge square p99
+web-edge-p90-x652-y1132-s160-T1z2.png      Web, edge square p90
+web-smooth-x1920-y480-s160-T1z2.png        Web, smooth tone
+hdr-club-a-x1500-y1450-s384-T1z1.png       HDR export (full size), club A, native
+hdr-club-b-x2112-y1472-s384-T1z1.png       HDR, club B
+hdr-edge-p99-x2048-y4096-s384-T1z1.png     HDR, edge square p99
+hdr-edge-p90-x2432-y4224-s384-T1z1.png     HDR, edge square p90
+hdr-smooth-x7168-y1792-s384-T1z1.png       HDR, smooth tone
+
+Eye calibration (scripts/eyecal.py), panels: step 17 | step 34 | step 17 blurred by a 0.5 px Gaussian (the
+audit's blur plant, which the whole-frame audit reads as 0.90 of B1 power) | step 68; giv masters, T1, 2x.
+eyecal-club-a-x1600-y1500-s160-T1z2.png
+eyecal-club-b-x2208-y1568-s160-T1z2.png
+eyecal-edge-p99-x2144-y4192-s160-T1z2.png

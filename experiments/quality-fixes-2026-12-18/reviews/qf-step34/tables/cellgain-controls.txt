@@ -1,0 +1,60 @@
+s34-off (s34-off.npz, kept planes 2): detailed cells 9272
+  B0 all detailed: p 1.005  g 0.964  rho 0.962
+  B1 all detailed: p 0.992  g 0.986  rho 0.990
+  B2 all detailed: p 0.989  g 0.992  rho 0.997
+  B0 coherent gain on a kept plane 0.966, midway 0.962: midway minus on -0.0037 (SE 0.0026; n 2196 / 2245)
+  B1 coherent gain on a kept plane 0.987, midway 0.985: midway minus on -0.0011 (SE 0.0013; n 2196 / 2245)
+  B0 g by distance to the nearest kept plane: 0.00 0.968+-0.002; 0.12 0.963+-0.003; 0.25 0.963+-0.004; 0.38 0.966+-0.002; 0.50 0.967+-0.003; 0.62 0.962+-0.003; 0.75 0.961+-0.003; 0.88 0.963+-0.003
+  B1 g by distance to the nearest kept plane: 0.00 0.988+-0.001; 0.12 0.985+-0.002; 0.25 0.985+-0.001; 0.38 0.987+-0.001; 0.50 0.986+-0.002; 0.62 0.984+-0.001; 0.75 0.985+-0.002; 0.88 0.986+-0.001
+  B1 by depth: 0.5-8 g 0.989 p 1.002; 8-16 g 0.980 p 0.999; 16-24 g 0.984 p 0.987; 24-32 g 0.978 p 0.976; 32-40 g 0.988 p 0.986; 40-48 g 0.992 p 0.995; 48-56 g 0.989 p 0.999; 56-62.5 g 0.992 p 1.017
+  finest third (n 2657): B0 on 0.970 mid 0.968 diff -0.002 (SE 0.004); B1 on 0.988 mid 0.988 diff -0.001 (SE 0.002)
+  steep quarter (n 1671): B0 on 0.944 mid 0.949 diff +0.005 (SE 0.006); B1 on 0.975 mid 0.976 diff +0.001 (SE 0.003)
+  finest and steep (n 442): B0 on 0.946 mid 0.959 diff +0.014 (SE 0.011); B1 on 0.976 mid 0.981 diff +0.004 (SE 0.006)
+  tiles with >= 16 detailed cells: 228; g B1 p1 0.799 p5 0.827 p50 0.987; g B0 p1 0.348 p5 0.431 p50 0.971
+  worst tiles by g B1: (x 1824, y 5792) gB1 0.781 gB0 0.340 pB1 0.869 rhoB0 0.390 n 16 depth 46.6 midway 0.31 grad nan; (x 1696, y 5664) gB1 0.789 gB0 0.307 pB1 0.917 rhoB0 0.302 n 21 depth 45.3 midway 0.29 grad 1.71; (x 1824, y 6176) gB1 0.798 gB0 0.258 pB1 0.956 rhoB0 0.273 n 18 depth 49.2 midway 0.61 grad 0.10; (x 1568, y 5152) gB1 0.803 gB0 0.467 pB1 0.872 rhoB0 0.486 n 18 depth 41.9 midway 0.22 grad 2.17; (x 1568, y 5408) gB1 0.803 gB0 0.384 pB1 0.889 rhoB0 0.396 n 16 depth 43.5 midway 0.12 grad nan; (x 1952, y 5664) gB1 0.812 gB0 0.427 pB1 0.912 rhoB0 0.430 n 26 depth 46.0 midway 0.19 grad 6.75
+  worst tiles by g B0: (x 1824, y 6176) gB1 0.798 gB0 0.258 pB1 0.956 rhoB0 0.273 n 18 depth 49.2 midway 0.61 grad 0.10; (x 1696, y 5664) gB1 0.789 gB0 0.307 pB1 0.917 rhoB0 0.302 n 21 depth 45.3 midway 0.29 grad 1.71; (x 1824, y 5792) gB1 0.781 gB0 0.340 pB1 0.869 rhoB0 0.390 n 16 depth 46.6 midway 0.31 grad nan; (x 1696, y 5536) gB1 0.836 gB0 0.368 pB1 0.912 rhoB0 0.386 n 18 depth 44.7 midway 0.33 grad nan; (x 1184, y 5280) gB1 0.823 gB0 0.377 pB1 0.944 rhoB0 0.365 n 18 depth 42.5 midway 0.28 grad 0.10; (x 1568, y 5408) gB1 0.803 gB0 0.384 pB1 0.889 rhoB0 0.396 n 16 depth 43.5 midway 0.12 grad nan
+blur05 (c-blur05.npz, kept planes 2): detailed cells 9281
+  B0 all detailed: p 0.736  g 0.851  rho 0.992
+  B1 all detailed: p 0.890  g 0.942  rho 0.999
+  B2 all detailed: p 0.965  g 0.982  rho 1.000
+  B0 coherent gain on a kept plane 0.851, midway 0.850: midway minus on -0.0007 (SE 0.0012; n 2201 / 2249)
+  B1 coherent gain on a kept plane 0.942, midway 0.942: midway minus on -0.0001 (SE 0.0005; n 2201 / 2249)
+  B0 g by distance to the nearest kept plane: 0.00 0.852+-0.001; 0.12 0.850+-0.002; 0.25 0.850+-0.002; 0.38 0.850+-0.001; 0.50 0.853+-0.001; 0.62 0.851+-0.001; 0.75 0.850+-0.001; 0.88 0.850+-0.002
+  B1 g by distance to the nearest kept plane: 0.00 0.941+-0.000; 0.12 0.942+-0.000; 0.25 0.942+-0.001; 0.38 0.942+-0.000; 0.50 0.942+-0.000; 0.62 0.941+-0.001; 0.75 0.942+-0.000; 0.88 0.941+-0.001
+  B1 by depth: 0.5-8 g 0.942 p 0.890; 8-16 g 0.941 p 0.889; 16-24 g 0.941 p 0.888; 24-32 g 0.941 p 0.888; 32-40 g 0.942 p 0.889; 40-48 g 0.942 p 0.891; 48-56 g 0.943 p 0.893; 56-62.5 g 0.944 p 0.894
+  finest third (n 2662): B0 on 0.850 mid 0.850 diff +0.000 (SE 0.002); B1 on 0.939 mid 0.939 diff +0.000 (SE 0.001)
+  steep quarter (n 1670): B0 on 0.853 mid 0.853 diff +0.000 (SE 0.002); B1 on 0.943 mid 0.942 diff -0.001 (SE 0.001)
+  finest and steep (n 442): B0 on 0.853 mid 0.855 diff +0.002 (SE 0.003); B1 on 0.939 mid 0.939 diff +0.000 (SE 0.002)
+  tiles with >= 16 detailed cells: 228; g B1 p1 0.932 p5 0.935 p50 0.943; g B0 p1 0.743 p5 0.770 p50 0.852
+  worst tiles by g B1: (x 32, y 4128) gB1 0.929 gB0 0.740 pB1 0.868 rhoB0 0.982 n 17 depth 57.1 midway 0.29 grad 1.11; (x 800, y 4640) gB1 0.931 gB0 0.855 pB1 0.870 rhoB0 0.994 n 19 depth 57.0 midway 0.26 grad 1.14; (x 1184, y 2208) gB1 0.932 gB0 0.831 pB1 0.872 rhoB0 0.991 n 40 depth 25.4 midway 0.20 grad 0.83; (x 672, y 4128) gB1 0.933 gB0 0.845 pB1 0.873 rhoB0 0.992 n 29 depth 20.4 midway 0.41 grad 5.04; (x 672, y 4256) gB1 0.933 gB0 0.847 pB1 0.873 rhoB0 0.992 n 30 depth 36.2 midway 0.30 grad 4.28; (x 1568, y 2080) gB1 0.933 gB0 0.838 pB1 0.874 rhoB0 0.991 n 44 depth 20.9 midway 0.27 grad 0.73
+  worst tiles by g B0: (x 1824, y 6176) gB1 0.964 gB0 0.727 pB1 0.933 rhoB0 0.966 n 18 depth 49.2 midway 0.61 grad 0.10; (x 1952, y 5920) gB1 0.960 gB0 0.731 pB1 0.925 rhoB0 0.970 n 17 depth 47.7 midway 0.06 grad nan; (x 32, y 4128) gB1 0.929 gB0 0.740 pB1 0.868 rhoB0 0.982 n 17 depth 57.1 midway 0.29 grad 1.11; (x 1824, y 6048) gB1 0.970 gB0 0.748 pB1 0.943 rhoB0 0.969 n 16 depth 48.5 midway 0.25 grad nan; (x 1952, y 5792) gB1 0.969 gB0 0.748 pB1 0.941 rhoB0 0.968 n 18 depth 46.8 midway 0.56 grad nan; (x 1824, y 5408) gB1 0.959 gB0 0.752 pB1 0.923 rhoB0 0.970 n 18 depth 43.8 midway 0.06 grad 7.29
+noise (c-noise.npz, kept planes 2): detailed cells 9279
+  B0 all detailed: p 1.000  g 1.000  rho 1.000
+  B1 all detailed: p 1.000  g 1.000  rho 1.000
+  B2 all detailed: p 1.000  g 1.000  rho 1.000
+  B0 coherent gain on a kept plane 1.000, midway 1.000: midway minus on +0.0000 (SE 0.0000; n 2199 / 2248)
+  B1 coherent gain on a kept plane 1.000, midway 1.000: midway minus on +0.0000 (SE 0.0000; n 2199 / 2248)
+  B0 g by distance to the nearest kept plane: 0.00 1.000+-0.000; 0.12 1.000+-0.000; 0.25 1.000+-0.000; 0.38 1.000+-0.000; 0.50 1.000+-0.000; 0.62 1.000+-0.000; 0.75 1.000+-0.000; 0.88 1.000+-0.000
+  B1 g by distance to the nearest kept plane: 0.00 1.000+-0.000; 0.12 1.000+-0.000; 0.25 1.000+-0.000; 0.38 1.000+-0.000; 0.50 1.000+-0.000; 0.62 1.000+-0.000; 0.75 1.000+-0.000; 0.88 1.000+-0.000
+  B1 by depth: 0.5-8 g 1.000 p 1.000; 8-16 g 1.000 p 1.000; 16-24 g 1.000 p 1.000; 24-32 g 1.000 p 1.000; 32-40 g 1.000 p 1.000; 40-48 g 1.000 p 1.000; 48-56 g 1.000 p 1.000; 56-62.5 g 1.000 p 1.000
+  finest third (n 2661): B0 on 1.000 mid 1.000 diff +0.000 (SE 0.000); B1 on 1.000 mid 1.000 diff +0.000 (SE 0.000)
+  steep quarter (n 1670): B0 on 1.000 mid 1.000 diff -0.000 (SE 0.000); B1 on 1.000 mid 1.000 diff -0.000 (SE 0.000)
+  finest and steep (n 444): B0 on 1.000 mid 1.000 diff -0.000 (SE 0.000); B1 on 1.000 mid 1.000 diff -0.000 (SE 0.000)
+  tiles with >= 16 detailed cells: 228; g B1 p1 0.999 p5 1.000 p50 1.000; g B0 p1 0.998 p5 0.999 p50 1.000
+  worst tiles by g B1: (x 1952, y 5792) gB1 0.999 gB0 0.998 pB1 0.998 rhoB0 0.996 n 18 depth 46.8 midway 0.56 grad nan; (x 1312, y 5152) gB1 0.999 gB0 0.999 pB1 0.999 rhoB0 0.998 n 24 depth 41.9 midway 0.08 grad nan; (x 1440, y 5280) gB1 0.999 gB0 0.999 pB1 0.999 rhoB0 0.996 n 17 depth 42.6 midway 0.18 grad nan; (x 1824, y 5408) gB1 1.000 gB0 1.000 pB1 1.000 rhoB0 0.997 n 18 depth 43.8 midway 0.06 grad 7.29; (x 1824, y 5792) gB1 1.000 gB0 1.001 pB1 1.000 rhoB0 0.997 n 16 depth 46.6 midway 0.31 grad nan; (x 3360, y 4256) gB1 1.000 gB0 0.998 pB1 1.000 rhoB0 0.998 n 19 depth 8.4 midway 0.32 grad 2.20
+  worst tiles by g B0: (x 1824, y 6048) gB1 1.000 gB0 0.998 pB1 1.000 rhoB0 0.996 n 16 depth 48.5 midway 0.25 grad nan; (x 1440, y 5408) gB1 1.000 gB0 0.998 pB1 1.001 rhoB0 0.997 n 17 depth 43.5 midway 0.18 grad nan; (x 3360, y 4256) gB1 1.000 gB0 0.998 pB1 1.000 rhoB0 0.998 n 19 depth 8.4 midway 0.32 grad 2.20; (x 1952, y 5792) gB1 0.999 gB0 0.998 pB1 0.998 rhoB0 0.996 n 18 depth 46.8 midway 0.56 grad nan; (x 1696, y 5280) gB1 1.000 gB0 0.999 pB1 1.000 rhoB0 0.998 n 17 depth 42.9 midway 0.59 grad nan; (x 1440, y 5280) gB1 0.999 gB0 0.999 pB1 0.999 rhoB0 0.996 n 17 depth 42.6 midway 0.18 grad nan
+shift (c-shift.npz, kept planes 2): detailed cells 9279
+  B0 all detailed: p 1.002  g 1.000  rho 0.999
+  B1 all detailed: p 1.000  g 1.000  rho 1.000
+  B2 all detailed: p 1.000  g 1.000  rho 1.000
+  B0 coherent gain on a kept plane 1.000, midway 1.000: midway minus on -0.0000 (SE 0.0000; n 2199 / 2248)
+  B1 coherent gain on a kept plane 1.000, midway 1.000: midway minus on -0.0000 (SE 0.0000; n 2199 / 2248)
+  B0 g by distance to the nearest kept plane: 0.00 1.000+-0.000; 0.12 1.000+-0.000; 0.25 1.000+-0.000; 0.38 1.000+-0.000; 0.50 1.000+-0.000; 0.62 1.000+-0.000; 0.75 1.000+-0.000; 0.88 1.000+-0.000
+  B1 g by distance to the nearest kept plane: 0.00 1.000+-0.000; 0.12 1.000+-0.000; 0.25 1.000+-0.000; 0.38 1.000+-0.000; 0.50 1.000+-0.000; 0.62 1.000+-0.000; 0.75 1.000+-0.000; 0.88 1.000+-0.000
+  B1 by depth: 0.5-8 g 1.000 p 1.000; 8-16 g 1.000 p 1.000; 16-24 g 1.000 p 1.000; 24-32 g 1.000 p 1.000; 32-40 g 1.000 p 1.000; 40-48 g 1.000 p 1.000; 48-56 g 1.000 p 1.000; 56-62.5 g 1.000 p 1.000
+  finest third (n 2661): B0 on 1.000 mid 1.000 diff -0.000 (SE 0.000); B1 on 1.000 mid 1.000 diff -0.000 (SE 0.000)
+  steep quarter (n 1670): B0 on 1.000 mid 1.000 diff -0.000 (SE 0.000); B1 on 1.000 mid 1.000 diff -0.000 (SE 0.000)
+  finest and steep (n 444): B0 on 1.000 mid 1.000 diff -0.000 (SE 0.000); B1 on 1.000 mid 1.000 diff -0.000 (SE 0.000)
+  tiles with >= 16 detailed cells: 228; g B1 p1 1.000 p5 1.000 p50 1.000; g B0 p1 0.995 p5 0.999 p50 1.000
+  worst tiles by g B1: (x 1568, y 5408) gB1 1.000 gB0 1.001 pB1 0.999 rhoB0 0.957 n 16 depth 43.5 midway 0.12 grad nan; (x 1824, y 5408) gB1 1.000 gB0 1.003 pB1 0.999 rhoB0 0.974 n 18 depth 43.8 midway 0.06 grad 7.29; (x 4256, y 4512) gB1 1.000 gB0 0.985 pB1 0.999 rhoB0 0.955 n 16 depth 12.5 midway 0.31 grad 2.78; (x 1312, y 2080) gB1 1.000 gB0 1.000 pB1 0.999 rhoB0 0.999 n 26 depth 28.4 midway 0.15 grad 0.49; (x 2080, y 5664) gB1 1.000 gB0 0.999 pB1 0.999 rhoB0 0.988 n 17 depth 45.3 midway 0.29 grad 4.79; (x 2592, y 4512) gB1 1.000 gB0 0.999 pB1 0.999 rhoB0 0.999 n 18 depth 24.9 midway 0.44 grad 1.39
+  worst tiles by g B0: (x 4256, y 4512) gB1 1.000 gB0 0.985 pB1 0.999 rhoB0 0.955 n 16 depth 12.5 midway 0.31 grad 2.78; (x 1824, y 6176) gB1 1.000 gB0 0.993 pB1 1.000 rhoB0 0.980 n 18 depth 49.2 midway 0.61 grad 0.10; (x 1824, y 6048) gB1 1.000 gB0 0.995 pB1 1.000 rhoB0 0.964 n 16 depth 48.5 midway 0.25 grad nan; (x 1696, y 5536) gB1 1.000 gB0 0.996 pB1 0.999 rhoB0 0.982 n 18 depth 44.7 midway 0.33 grad nan; (x 1568, y 5792) gB1 1.000 gB0 0.997 pB1 1.000 rhoB0 0.987 n 18 depth 46.2 midway 0.00 grad 2.14; (x 1952, y 5664) gB1 1.000 gB0 0.998 pB1 1.000 rhoB0 0.995 n 27 depth 46.0 midway 0.19 grad 6.75

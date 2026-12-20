@@ -1,0 +1,232 @@
+[
+ {
+  "a": "b2/dfly-Web.avif",
+  "b": "b2/dfly-Web.avif",
+  "a_bytes": 2813205,
+  "a_sha256": "98d0b2593657d4a86259a7338a1a5a26892425e161f120cf510091af51b6b4ac",
+  "b_bytes": 2813205,
+  "b_sha256": "98d0b2593657d4a86259a7338a1a5a26892425e161f120cf510091af51b6b4ac",
+  "bytes_equal": true,
+  "shape": [
+   [
+    1697,
+    2546,
+    3
+   ],
+   [
+    1697,
+    2546,
+    3
+   ]
+  ],
+  "dtype": [
+   "uint16",
+   "uint16"
+  ],
+  "samples_differing": 0,
+  "pixels_differing": 0,
+  "max_abs_diff": 0,
+  "tags_differing": {},
+  "private_tags_equal": {
+   "IFD0:Artist": true,
+   "IFD0:Copyright": true
+  },
+  "tags_count": [
+   31,
+   31
+  ]
+ },
+ {
+  "a": "D:/edited/macro/insects/dragonfly-result-Web (2).avif",
+  "b": "b2/dfly-Web.avif",
+  "a_bytes": 2813205,
+  "a_sha256": "98d0b2593657d4a86259a7338a1a5a26892425e161f120cf510091af51b6b4ac",
+  "b_bytes": 2813205,
+  "b_sha256": "98d0b2593657d4a86259a7338a1a5a26892425e161f120cf510091af51b6b4ac",
+  "bytes_equal": true,
+  "shape": [
+   [
+    1697,
+    2546,
+    3
+   ],
+   [
+    1697,
+    2546,
+    3
+   ]
+  ],
+  "dtype": [
+   "uint16",
+   "uint16"
+  ],
+  "samples_differing": 0,
+  "pixels_differing": 0,
+  "max_abs_diff": 0,
+  "tags_differing": {},
+  "private_tags_equal": {
+   "IFD0:Artist": true,
+   "IFD0:Copyright": true
+  },
+  "tags_count": [
+   31,
+   31
+  ]
+ },
+ {
+  "a": "D:/edited/macro/insects/dragonfly-result-HDR (2).avif",
+  "b": "b2/dfly-HDR.avif",
+  "a_bytes": 22085209,
+  "a_sha256": "460c7544646a4a66721d41f2697a9d5bd99056be225be5158d64033e75d0dcdb",
+  "b_bytes": 22085209,
+  "b_sha256": "460c7544646a4a66721d41f2697a9d5bd99056be225be5158d64033e75d0dcdb",
+  "bytes_equal": true,
+  "shape": [
+   [
+    6336,
+    9504,
+    3
+   ],
+   [
+    6336,
+    9504,
+    3
+   ]
+  ],
+  "dtype": [
+   "uint16",
+   "uint16"
+  ],
+  "samples_differing": 0,
+  "pixels_differing": 0,
+  "max_abs_diff": 0,
+  "tags_differing": {},
+  "private_tags_equal": {
+   "IFD0:Artist": true,
+   "IFD0:Copyright": true
+  },
+  "tags_count": [
+   31,
+   31
+  ]
+ },
+ {
+  "a": "D:/edited/macro/insects/glitter-weevil-result-Web (5).avif",
+  "b": "b2/gw-Web.avif",
+  "a_bytes": 2900104,
+  "a_sha256": "a1edd36e04cad04bd03bbe74dcf105d87b8c6e768568105047e82a85ae1bb870",
+  "b_bytes": 2900104,
+  "b_sha256": "a1edd36e04cad04bd03bbe74dcf105d87b8c6e768568105047e82a85ae1bb870",
+  "bytes_equal": true,
+  "shape": [
+   [
+    1697,
+    2546,
+    3
+   ],
+   [
+    1697,
+    2546,
+    3
+   ]
+  ],
+  "dtype": [
+   "uint16",
+   "uint16"
+  ],
+  "samples_differing": 0,
+  "pixels_differing": 0,
+  "max_abs_diff": 0,
+  "tags_differing": {},
+  "private_tags_equal": {
+   "IFD0:Artist": true,
+   "IFD0:Copyright": true
+  },
+  "tags_count": [
+   31,
+   31
+  ]
+ },
+ {
+  "a": "D:/edited/macro/insects/glitter-weevil-result-HDR (4).avif",
+  "b": "b2/gw-HDR.avif",
+  "a_bytes": 28250133,
+  "a_sha256": "7909c2efcbf00fbd8731c96e190fd8d3850559c764618d5ee7ea823f272a68c3",
+  "b_bytes": 28250133,
+  "b_sha256": "7909c2efcbf00fbd8731c96e190fd8d3850559c764618d5ee7ea823f272a68c3",
+  "bytes_equal": true,
+  "shape": [
+   [
+    6336,
+    9504,
+    3
+   ],
+   [
+    6336,
+    9504,
+    3
+   ]
+  ],
+  "dtype": [
+   "uint16",
+   "uint16"
+  ],
+  "samples_differing": 0,
+  "pixels_differing": 0,
+  "max_abs_diff": 0,
+  "tags_differing": {},
+  "private_tags_equal": {
+   "IFD0:Artist": true,
+   "IFD0:Copyright": true
+  },
+  "tags_count": [
+   31,
+   31
+  ]
+ },
+ {
+  "a": "b2/ggs-old-p3.tiff",
+  "b": "b2/ggs-Print.tiff",
+  "a_bytes": 361448001,
+  "a_sha256": "2b1a9684a8d4b7eebb307944a41975b24e334232f710d0fc7c81800ccbfa29e0",
+  "b_bytes": 361309929,
+  "b_sha256": "69dc955e5fcc2f33b492404ad9ab2e8f6df402bd55fce24e966ed3ae7da8cf00",
+  "bytes_equal": false,
+  "shape": [
+   [
+    6336,
+    9504,
+    3
+   ],
+   [
+    6336,
+    9504,
+    3
+   ]
+  ],
+  "dtype": [
+   "uint16",
+   "uint16"
+  ],
+  "samples_differing": 0,
+  "pixels_differing": 0,
+  "max_abs_diff": 0,
+  "tags_differing": {
+   "IFD0:ImageDescription": [
+    "<text of 138112 characters>",
+    "<text of 40 characters>"
+   ],
+   "IFD0:StripOffsets": [
+    "(Binary data 3410 bytes, use -b option to extract)",
+    "(Binary data 3408 bytes, use -b option to extract)"
+   ]
+  },
+  "private_tags_equal": {
+   "IFD0:ImageDescription": false
+  },
+  "tags_count": [
+   48,
+   48
+  ]
+ }
+]

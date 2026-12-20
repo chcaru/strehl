@@ -1,0 +1,7 @@
+cmd: C:\strehl-scratch\impl\wt\qf-review-step34\target\release\examples\step-pair-develop.exe fit C:\strehl-scratch\impl\qf-review-step34\dev\recipe-in.json C:\strehl-scratch\impl\qf-step34\runs\s17-giv\master.tiff C:\strehl-scratch\impl\qf-review-step34\dev\recipe-fitted.json
+env: 
+start 2026-12-20 14:29:42 available_gb 47.3
+pid 33020
+fitted on C:\strehl-scratch\impl\qf-step34\runs\s17-giv\master.tiff (9504 x 6336): 1 spatial treatment(s), backdrop Some(Backdrop { threshold: 0.0007532449, softness: 1.0, key: Ground, enabled: true, pedestal: 0.00072278315 })
+
+exit 0 stopped '' lowest_available_gb 47.3 peak_private_gb 0.68 end 2026-12-20 14:29:44

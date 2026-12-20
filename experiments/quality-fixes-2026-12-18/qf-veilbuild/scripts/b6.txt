@@ -1,0 +1,11 @@
+# qf-veilbuild batch 6, after batch 3. The coordinator's rule: when pixels differ outside the plan's support, render
+# the picture's CPU fold with the switch unset as the true "today". On the close-up even the CPU fold with the switch
+# unset (G6cpu) differs from the arm outside the support (155075 px, up to 316 px away), so the fold is not the only
+# suspect: the last pair is the causal test of the optical restoration (both arms with it off).
+stack Pgs-cpu v6 D:\StrehlCaptures\stack-1796268703331-23913 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pgs-today STREHL_GPU_FOLD=off
+stack Pgw-cpu v6 D:\StrehlCaptures\stack-1795460665629-8651 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pgw-today STREHL_GPU_FOLD=off
+stack Pdfly-cpu v6 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_GPU_FOLD=off
+stack Pbfly-cpu v6 D:\StrehlCaptures\stack-1796648455445-2293 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pbfly-today STREHL_GPU_FOLD=off
+stack Pggs-cpu v6 D:\StrehlCaptures\stack-1796516720085-650 CACHEFROM=C:\strehl-scratch\impl\qf-veilseam\work\Pggs-today STREHL_GPU_FOLD=off
+stack Cnr-off v6 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_GPU_FOLD=off STREHL_OPTICAL_RESTORE=off
+stack Cnr-veil v6 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_GPU_FOLD=off STREHL_OPTICAL_RESTORE=off STREHL_VEIL_SEAM=on STREHL_VEIL_SEAM_DUMP=@WORK\veil

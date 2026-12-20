@@ -1,0 +1,6 @@
+places from C:/strehl-scratch/impl/qf-step34/runs/s17-def (384 px squares, 128 px grid; 3384 squares, 2246 subject)
+club-a 1500 1450 (hunt log)
+club-b 2112 1472 (hunt log)
+edge-p99 2048 4096 (B1 power 0.00802, level 0.232, median depth 15.7; of 271 in-focus subject squares)
+edge-p90 2432 4224 (B1 power 0.0049, level 0.211, median depth 15.9; of 271 in-focus subject squares)
+smooth 7168 1792 (B0 power / level^2 1.99e-07, level 0.218, median depth 21.7)

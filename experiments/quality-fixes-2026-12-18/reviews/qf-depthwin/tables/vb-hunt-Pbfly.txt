@@ -1,0 +1,26 @@
+C:/strehl-scratch/impl/qf-veilseam/work/Pbfly-today/master.tiff vs C:/strehl-scratch/impl/qf-veilseam/work/Pbfly-veil/master.tiff: 9504 x 6336, white (p99.9 luma) 4.5032
+  tiles with an 8 px block darker by over 0.01: 23, brighter by over 0.01: 0 (of 58806)
+  tiles with an 8 px block darker by over 0.02: 0, brighter by over 0.02: 0 (of 58806)
+  tiles with an 8 px block darker by over 0.05: 0, brighter by over 0.05: 0 (of 58806)
+  largest darkening (tile x, y: block min, tile mean):
+     6176  6304: -0.0176 -0.0094
+     5824   960: -0.0165 -0.0045
+     6080   768: -0.0144 -0.0053
+     1696     0: -0.0137 -0.0040
+     6080   736: -0.0130 -0.0032
+     8800  4672: -0.0127 -0.0069
+     5120  2560: -0.0122 -0.0022
+     5760  5568: -0.0122 -0.0056
+     8832  1504: -0.0118 -0.0039
+     6208  6304: -0.0116 -0.0039
+      640  5536: -0.0113 -0.0020
+     5728  5536: -0.0111 -0.0031
+     5120  2592: -0.0111 -0.0028
+      640  5568: -0.0111 -0.0035
+     1728     0: -0.0111 -0.0024
+  largest brightening:
+     2528  3200: +0.0035 +0.0003
+     2624  3072: +0.0015 -0.0006
+     5696  5184: +0.0014 -0.0009
+      160  2976: +0.0012 +0.0000
+     7200  2432: +0.0011 -0.0008

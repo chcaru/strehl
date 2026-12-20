@@ -1,0 +1,43 @@
+today C:/strehl-scratch/impl/qf-veilseam/work/Pbfly-today/master.tiff
+arm C:/strehl-scratch/impl/qf-veilseam/work/Pbfly-veil/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00900
+detail: textured tiles 3863 (band-1 rms over 4 x 0.00893); band 1 ratio p1 1.000 p50 1.000; band 2 ratio p1 1.000 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 1264 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 17 in 1 components; components of 4 px or more: 1 (largest 17)
+holes (voids that are also local holes in the arm and not in today): pixels 0, components of 4 px or more: 0 (largest 0)
+ground: tiles 1381, largest change of the tile mean 2.89e-05
+changed (|d| > 3 % and 0.002): share of the frame 0.0014; tiles with over 5 % of px changed 133
+luma mean ratio over lit tiles: median 1.0000 p1 0.9946 p99 1.0000
+  void component 17 px at (6192, 6312)
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (640, 5568): 0.271, 0.0015, 0.952, 0.000
+  (640, 5504): 0.059, 0.0022, 0.998, 0.000
+  (9152, 5440): 0.033, 0.0009, 1.012, 0.000
+  (6144, 6272): 0.031, 0.0337, 1.002, 0.209
+  (9024, 5312): 0.025, 0.0008, 1.003, 0.000
+  (8768, 4672): 0.024, 0.0955, 0.997, 0.387
+  (6464, 2432): 0.023, 0.0115, 0.998, 0.042
+  (1728, 0): 0.021, 0.1063, 0.997, 0.381
+  (9152, 5504): 0.021, 0.0010, 1.012, 0.000
+  (8960, 5312): 0.020, 0.0017, 1.001, 0.000
+  (8000, 2880): 0.020, 0.1105, 1.005, 0.348
+  (8768, 5056): 0.018, 0.0171, 0.998, 0.000
+  (8000, 2944): 0.016, 0.1234, 1.000, 0.342
+  (5888, 5312): 0.016, 0.1808, 1.000, 0.413
+  (5120, 2560): 0.015, 0.1240, 1.000, 0.259
+  (8640, 2560): 0.015, 0.0166, 0.999, 0.000
+  (8064, 3072): 0.014, 0.0494, 1.000, 0.000
+  (6208, 6272): 0.014, 0.0272, 1.002, 0.088
+  (9088, 5376): 0.014, 0.0010, 1.000, 0.000
+  (9088, 5248): 0.013, 0.0016, 1.000, 0.000
+10 textured tiles losing most detail (x, y: band1, band2 ratio):
+  (5440, 5504): 0.999, 0.998
+  (5760, 5760): 0.999, 0.999
+  (6016, 5312): 0.999, 0.999
+  (5760, 5568): 0.999, 0.999
+  (5760, 960): 0.999, 0.999
+  (6016, 5376): 0.999, 0.999
+  (5696, 5760): 0.999, 1.000
+  (5952, 5376): 0.999, 0.999
+  (5952, 5312): 1.000, 0.999
+  (2304, 2880): 0.999, 0.999

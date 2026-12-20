@@ -1,0 +1,65 @@
+== Pdfly: today Pdfly-today, arm Pdfly-veil
+veil seam       : STREHL_VEIL_SEAM=on (CPU fold): 151 frames in 38 bins (444 MB), cells 1188x792: 54.1 % dated, 9215 step cells (near depth median 86.8), 168774 cells acted
+== plan
+grid 1188 x 792 (8 master px a cell): dated 0.541; acted 168774 cells, 0.1794 of the frame; near depth of acted cells p10/p50/p90 [ 51.7  83.2 123. ]
+   33452 cells (0.0356): master x 3568..6680, y 1032..3680; mean act 0.93; level-2 luma median 113
+   15696 cells (0.0167): master x 2360..4032, y 3736..5344; mean act 0.82; level-2 luma median 74
+   15430 cells (0.0164): master x 2600..4928, y 1296..2744; mean act 0.97; level-2 luma median 83
+   15378 cells (0.0163): master x 7312..9504, y 2720..3624; mean act 0.89; level-2 luma median 136
+   14758 cells (0.0157): master x 4728..6152, y 3856..5208; mean act 0.84; level-2 luma median 59
+    9369 cells (0.0100): master x 2448..7720, y 552..1592; mean act 1.00; level-2 luma median 25
+    6211 cells (0.0066): master x 5200..7088, y 704..1216; mean act 1.00; level-2 luma median 141
+    4533 cells (0.0048): master x 2776..3664, y 5344..5976; mean act 0.88; level-2 luma median 182
+    3924 cells (0.0042): master x 7616..9064, y 888..1632; mean act 1.00; level-2 luma median -149
+    3464 cells (0.0037): master x 7536..8312, y 2000..2640; mean act 0.75; level-2 luma median 115
+    3238 cells (0.0034): master x 8416..9504, y 1304..2080; mean act 1.00; level-2 luma median -259
+    2884 cells (0.0031): master x 6856..7480, y 1608..2424; mean act 0.82; level-2 luma median 107
+== support (bit for bit outside the plan's support)
+master 9504 x 6336, grid 1188 x 792 (8 px a cell), halo 3 cells
+acted cells 168774 (0.1794 of the frame); support 0.2933 of the frame
+pixels differing: inside the support 7978946, OUTSIDE 661891 first at [(5997, 680), (5320, 1024), (3520, 1536), (3463, 2048), (3088, 2560)]
+VERDICT: something besides the plan differs
+outside the support (halo 3 cells): 661891 differing px
+relative size: max 6.72e+00 p99 7.76e-04 median 1.88e-06; over 1e-6 388285, over 1e-4 49072, over 1e-3 5054
+distance to the support: median 49 px, p99 726, max 869; over 1e-4 relative: max distance 851
+in a 512 px block that holds support: 617622 of 661891 (0.9331)
+== far differences (over 64 px from the support; the restoration's frame-wide filter, not the plan)
+far (over 64 px from the support): 306752 px differ (0.0051 of the frame)
+  |d| linear: median 1.16e-08 p99 5.05e-06 max 1.54e-04
+  |d| / value: median 3.04e-06 p99 5.19e-04 max 1.28e+00
+  16-bit display codes: median 0 p99 2 max 44; 10-bit display codes: px moving 1 or more 931, max 1
+    64..128 px: 94481 px, |d| max 1.41e-04, 16-bit codes max 42
+   128..256 px: 95299 px, |d| max 6.90e-05, 16-bit codes max 37
+   256..512 px: 80351 px, |d| max 1.54e-04, 16-bit codes max 44
+   512..1024 px: 36621 px, |d| max 8.45e-05, 16-bit codes max 25
+== audit
+audit exit 0
+today C:/strehl-scratch/impl/qf-veilseam/work/Pdfly-today/master.tiff
+arm C:/strehl-scratch/impl/qf-veilseam/work/Pdfly-veil/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00098
+detail: textured tiles 911 (band-1 rms over 4 x 0.00187); band 1 ratio p1 0.999 p50 1.000; band 2 ratio p1 0.999 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 327 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 6441 in 108 components; components of 4 px or more: 52 (largest 3122)
+holes (voids that are also local holes in the arm and not in today): pixels 5, components of 4 px or more: 0 (largest 1)
+ground: tiles 3134, largest change of the tile mean 1.16e-10
+changed (|d| > 3 % and 0.002): share of the frame 0.0015; tiles with over 5 % of px changed 84
+luma mean ratio over lit tiles: median 1.0000 p1 0.9562 p99 1.0002
+  void component 3122 px at (5447, 1602)
+  void component 549 px at (5452, 1642)
+  void component 527 px at (5065, 1714)
+  void component 461 px at (5323, 1577)
+== noise split
+smooth tiles 327: ratio median 1.000 p90 1.000
+  never acted on: 90 tiles, median 1.000 p90 1.000, max 1.000
+  acted on (any cell): 237 tiles, median 1.000 p90 1.000, max 1.049
+tiles over 1.50 (x, y master px of the tile corner; ratio; act share; today mean):
+cells a tile 8
+== seam signature
+seam signature: 7 components, 415 px
+    119 px at x 5452..5468, y 1615..1635
+     74 px at x 2556..2576, y 5755..5772
+     62 px at x 5505..5514, y 1610..1627
+     46 px at x 4975..4980, y 2196..2214
+     38 px at x 5528..5539, y 1686..1693
+     38 px at x 5480..5496, y 1623..1629
+     38 px at x 3296..3308, y 5715..5725

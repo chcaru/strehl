@@ -1,0 +1,24 @@
+== s17 S3 (lane) vs s34 S4 (lane)
+planes placed by both: 32 (0 .. 62)
+point ( 4752,  3168): difference over planes rms about its mean 1.350 px, max |diff| 2.780 px at plane 2 (-1.59, +2.28); planes 0, 16, 48, 62: -1.41+2.15i -0.41+1.19i -0.26-0.82i -0.35-2.44i
+point (  500,   500): difference over planes rms about its mean 2.742 px, max |diff| 6.126 px at plane 0 (+5.46, +2.78); planes 0, 16, 48, 62: +5.46+2.78i +2.53+1.69i -1.84-0.15i -1.96-1.63i
+point ( 9000,   500): difference over planes rms about its mean 4.097 px, max |diff| 9.603 px at plane 2 (-5.42, +7.93); planes 0, 16, 48, 62: -4.96+8.06i -2.14+3.63i -0.17-2.53i -0.39-4.25i
+point (  500,  5800): difference over planes rms about its mean 1.623 px, max |diff| 4.302 px at plane 0 (+2.16, -3.72); planes 0, 16, 48, 62: +2.16-3.72i +1.32-1.22i -0.36+0.89i -0.33-0.65i
+point ( 9000,  5800): difference over planes rms about its mean 3.450 px, max |diff| 8.427 px at plane 2 (-8.32, +1.33); planes 0, 16, 48, 62: -8.26+1.57i -3.35+0.71i +1.32-1.49i +1.24-3.27i
+point ( 1824,  5792): difference over planes rms about its mean 1.044 px, max |diff| 2.936 px at plane 0 (+0.55, -2.89); planes 0, 16, 48, 62: +0.55-2.89i +0.60-0.91i -0.10+0.52i -0.09-1.06i
+== s17 S3 vs s34 own S3
+planes placed by both: 32 (0 .. 62)
+point ( 4752,  3168): difference over planes rms about its mean 0.109 px, max |diff| 0.245 px at plane 52 (+0.05, -0.24); planes 0, 16, 48, 62: +0.04-0.03i +0.11+0.04i -0.08-0.05i +0.02+0.10i
+point (  500,   500): difference over planes rms about its mean 0.209 px, max |diff| 0.492 px at plane 52 (-0.21, -0.44); planes 0, 16, 48, 62: -0.28-0.00i +0.04+0.05i -0.32-0.22i -0.08+0.05i
+point ( 9000,   500): difference over planes rms about its mean 0.222 px, max |diff| 0.582 px at plane 56 (+0.57, -0.12); planes 0, 16, 48, 62: +0.16-0.33i +0.13-0.01i +0.18-0.18i +0.12+0.03i
+point (  500,  5800): difference over planes rms about its mean 0.187 px, max |diff| 0.367 px at plane 4 (-0.08, +0.36); planes 0, 16, 48, 62: -0.07+0.27i +0.08+0.10i -0.34+0.09i -0.07+0.17i
+point ( 9000,  5800): difference over planes rms about its mean 0.202 px, max |diff| 0.537 px at plane 56 (+0.48, +0.24); planes 0, 16, 48, 62: +0.36-0.05i +0.17+0.04i +0.15+0.13i +0.13+0.15i
+point ( 1824,  5792): difference over planes rms about its mean 0.156 px, max |diff| 0.312 px at plane 4 (-0.03, +0.31); planes 0, 16, 48, 62: -0.01+0.22i +0.09+0.09i -0.27+0.09i -0.04+0.17i
+== s17 S4 (review) vs s34 S4
+planes placed by both: 32 (0 .. 62)
+point ( 4752,  3168): difference over planes rms about its mean 0.126 px, max |diff| 0.312 px at plane 60 (+0.28, -0.13); planes 0, 16, 48, 62: -0.16-0.07i -0.05-0.01i +0.04+0.09i +0.20+0.01i
+point (  500,   500): difference over planes rms about its mean 0.111 px, max |diff| 0.312 px at plane 52 (+0.03, -0.31); planes 0, 16, 48, 62: -0.07-0.02i +0.01+0.03i -0.05+0.03i -0.00-0.11i
+point ( 9000,   500): difference over planes rms about its mean 0.209 px, max |diff| 0.523 px at plane 60 (+0.46, -0.24); planes 0, 16, 48, 62: -0.24-0.02i -0.11+0.03i +0.13+0.03i +0.39-0.11i
+point (  500,  5800): difference over planes rms about its mean 0.093 px, max |diff| 0.190 px at plane 10 (-0.08, -0.17); planes 0, 16, 48, 62: -0.07-0.12i +0.01-0.04i -0.05+0.14i -0.00+0.13i
+point ( 9000,  5800): difference over planes rms about its mean 0.200 px, max |diff| 0.463 px at plane 60 (+0.46, -0.02); planes 0, 16, 48, 62: -0.24-0.12i -0.11-0.04i +0.13+0.14i +0.39+0.13i
+point ( 1824,  5792): difference over planes rms about its mean 0.098 px, max |diff| 0.209 px at plane 6 (-0.17, -0.12); planes 0, 16, 48, 62: -0.10-0.12i -0.01-0.04i -0.02+0.14i +0.06+0.13i

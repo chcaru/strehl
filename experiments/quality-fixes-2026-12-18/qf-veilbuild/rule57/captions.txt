@@ -1,0 +1,48 @@
+qf-veilbuild pairs: night 11's close-up weevil, the eye beside its pronotum, exported through the product, today
+on the left and the engine's veil seam (form 6, v6) on the right.
+
+This is the engine's own result: the CPU fold with STREHL_VEIL_SEAM=on, master f14fa920, against today's
+master cc01f466. Nothing was drawn by hand. The seam acts wherever its plan finds a dark near side at a depth
+step, over 7.6 % of the frame. It is a default-off research prototype; nothing here is a conclusion until the
+independent review.
+
+What each file is:
+- The capture is night 11's close-up, stack-1797591159745-115392. It is not in the owner's library and was
+  never published, so it has no edits of its own.
+- Develop: the owner's GlitterWeevil preset (contrast 20, highlights 30, vibrance 50, saturation 10), applied
+  in a scratch desktop of candidate 22, as for the stand-in pairs. The recipe saved on today's master was used
+  for v6 too; the desktop's own recipe was checked equal, field by field, before the export.
+- Export: the owner's ticked presets as they stand. Web: AVIF, Rec.2020 PQ, 10-bit, 2546 px, Mitchell,
+  sharpening. HDR: AVIF, Rec.2020 PQ, 10-bit, full size.
+- One file per pair (form A): the peak codes of the two halves are equal in every window, or differ by 1.
+
+How to look:
+- Each .avif holds today on the left and v6 on the right, with an 8 px black gap between.
+- Both halves are the decoded codes of the product's own exports, at the export's native pixels, written
+  losslessly (the round trip was checked equal).
+- View the .avif on an HDR screen.
+- Each .png is the same window in one fixed display transform, for the record: nits / 20 (white at 20
+  nits), Rec.2020 to BT.709, clipped, sRGB curve. The transform is brighter than an HDR screen shows, so the
+  dark eye can be seen.
+- Names give the export (HDR or Web), the window, the right-hand picture, and the origin and size in that
+  export's own pixels.
+
+The windows (windows 1 to 5 chosen by the stand-in pairs' rule on the HDR exports before looking; window 6
+named by the coordinator):
+0 (Web only) The whole step, about 1200 x 900 master px. Look at the grey haze on the eye along its edge with
+  the bright pronotum.
+1 The eye beside the step, where today carries more veil. Look at the 16 to 48 px beside the edge (the right
+  quarter of each half): the grey haze over the dark eye is less on the right. Mean -0.24 nits.
+2 The same, in the other half of the step's rows. Mean -0.20 nits.
+3 The bright side beside window 1. It must not lose light or gain a dark rim. Its mean is 0.4 % lower on the
+  right (the window includes 40 px of eye).
+4 The darkest change on the eye, by the "under half of today" rule: the haze removed between granules. Over
+  the whole eye and step region, one 6 px spot falls under half of today in the HDR export, none in Web.
+5 Far from the step and the plan. Every code is equal in the HDR export; the Web export moves by at most 2.
+6 HONEST HARM: the seam at (536, 6242), master x 448..648, y 6120..6320. A stepped dark line runs along the
+  bright surface's edge on the right, where the plan's correction stops in one cell. It is visible in both
+  exports, by up to 83 codes (HDR) and 84 (Web). See the record's section 7.
+
+Not yet real:
+- The seam at window 6 is not fixed; the coordinator allowed no further form.
+- Only the close-up was exported; the five published pictures were not.

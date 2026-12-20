@@ -1,0 +1,5 @@
+state file: 15.0
+A lock kept 4 s by another process: check exit 0 after 4.1 s 
+B lock kept 40 s by another process: check exit 1 after 30.2 s (stderr: PermissionError: [Errno 13] Permission denied)
+C holder killed 3 s after taking the lock: check exit 0 after 3.1 s 
+exit=0

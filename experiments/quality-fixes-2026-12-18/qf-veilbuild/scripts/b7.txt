@@ -1,0 +1,6 @@
+# qf-veilbuild batch 7: in-focus witnesses for the published pictures' void components (the review's window build
+# rv2, STREHL_QF_PLANE_WINDOW = six planes about the voids' near depth, its own alignment as the close-up's W27to32).
+stack WPgw127 rv2 D:\StrehlCaptures\stack-1795460665629-8651 STREHL_QF_PLANE_WINDOW=127-132
+stack WPgs119 rv2 D:\StrehlCaptures\stack-1796268703331-23913 STREHL_QF_PLANE_WINDOW=119-124
+stack WPgs131 rv2 D:\StrehlCaptures\stack-1796268703331-23913 STREHL_QF_PLANE_WINDOW=131-136
+stack WPgs139 rv2 D:\StrehlCaptures\stack-1796268703331-23913 STREHL_QF_PLANE_WINDOW=139-144

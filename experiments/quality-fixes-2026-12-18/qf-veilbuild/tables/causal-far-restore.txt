@@ -1,0 +1,7 @@
+far (over 64 px from the support): 27523 px differ (0.0005 of the frame)
+  |d| linear: median 1.34e-07 p99 4.61e-05 max 3.84e-04
+  |d| / value: median 4.48e-06 p99 1.82e-03 max 1.12e+00
+  16-bit display codes: median 0 p99 5 max 38; 10-bit display codes: px moving 1 or more 238, max 1
+    64..128 px: 10335 px, |d| max 3.84e-04, 16-bit codes max 32
+   128..256 px: 14308 px, |d| max 1.18e-04, 16-bit codes max 38
+   256..512 px: 2880 px, |d| max 2.01e-04, 16-bit codes max 13

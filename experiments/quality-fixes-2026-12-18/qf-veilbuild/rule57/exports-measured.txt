@@ -1,0 +1,35 @@
+today HDR: veilseam close-up-result-HDR.avif 9504x6336 uint16 max code 772
+today Web: veilseam close-up-result-Web.avif 2546x1697 uint16 max code 771
+v6 HDR: veilseam close-up-result-HDR (4).avif 9504x6336 uint16 max code 774
+v6 Web: veilseam close-up-result-Web (4).avif 2546x1697 uint16 max code 771
+-- HDR export (scale 1.00000 of master px)
+R (cured export, mean of 100..150 px into the eye, median over rows): 1.5127 nits; profile bands d-4..d+4
+today        nits at 8,16,24,32,48,64,96 px: 4.0720 2.9384 2.5245 2.0492 1.6812 1.5732 1.3583 | share of R: +1.692 +0.942 +0.669 +0.355 +0.111 +0.040 -0.102 | bright +4..+40: 17.513 nits
+v6           nits at 8,16,24,32,48,64,96 px: 3.2064 1.8297 1.6750 1.3744 1.1582 1.1492 1.1136 | share of R: +1.120 +0.210 +0.107 -0.091 -0.234 -0.240 -0.264 | bright +4..+40: 17.513 nits
+v6           holes (under half of today, today above its 20th percentile): 6 px in 1 components, largest 6
+v6           far from the step (outside the changed box + 64 px): 3190885 pixels differ, largest 252 codes, over rows 656..6335, columns 0..9279 (master px); inside: 209319 differ
+today        ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9430 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+v6           ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9430 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+-- Web export (scale 0.26789 of master px)
+R (cured export, mean of 100..150 px into the eye, median over rows): 1.5107 nits; profile bands d-4..d+4
+today        nits at 8,16,24,32,48,64,96 px: 4.7338 3.1471 2.6870 2.1014 1.8333 1.6103 1.3818 | share of R: +2.134 +1.083 +0.779 +0.391 +0.214 +0.066 -0.085 | bright +4..+40: 19.362 nits
+v6           nits at 8,16,24,32,48,64,96 px: 3.9155 2.1124 1.7448 1.4236 1.2918 1.1648 1.1253 | share of R: +1.592 +0.398 +0.155 -0.058 -0.145 -0.229 -0.255 | bright +4..+40: 19.364 nits
+v6           holes (under half of today, today above its 20th percentile): 0 px in 0 components, largest 0
+v6           far from the step (outside the changed box + 64 px): 479186 pixels differ, largest 85 codes, over rows 955..6331, columns 0..9500 (master px); inside: 16513 differ
+today        ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9765 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+v6           ground corners: 0.0000 nits / 1.00 zero; 0.0000 nits / 1.00 zero; 6.9763 nits / 0.00 zero; 0.0000 nits / 1.00 zero
+light removed 16..48 px in, rows 4192..4319: 0.5532 nits; rows 4060..4187: 0.5318 nits
+windows (y, x, height, width) in master px, chosen by rule on the HDR exports: {"1-eye-strongest": [4192, 463, 128, 320], "2-eye-second": [4060, 462, 128, 320], "3-bright-side": [4192, 703, 128, 320], "4-hole": [4044, 621, 200, 200], "5-far": [3068, 4652, 200, 200], "6-seam": [6120, 448, 200, 200], "0-step-overview": [3700, 300, 900, 1200]}
+HDR-1-eye-strongest-today-vs-v6-x463-y4192-320x128: lossless round trip True; mean luminance today 3.7688, right 3.5331 nits (-0.2357)
+HDR-2-eye-second-today-vs-v6-x462-y4060-320x128: lossless round trip True; mean luminance today 4.7260, right 4.5238 nits (-0.2022)
+HDR-3-bright-side-today-vs-v6-x703-y4192-320x128: lossless round trip True; mean luminance today 26.0931, right 25.9864 nits (-0.1067)
+HDR-4-hole-today-vs-v6-x621-y4044-200x200: lossless round trip True; mean luminance today 7.3313, right 7.0937 nits (-0.2376)
+HDR-5-far-today-vs-v6-x4652-y3068-200x200: lossless round trip True; mean luminance today 1.8253, right 1.8253 nits (+0.0000)
+HDR-6-seam-today-vs-v6-x448-y6120-200x200: lossless round trip True; mean luminance today 8.6520, right 7.3465 nits (-1.3055)
+Web-1-eye-strongest-today-vs-v6-x124-y1123-86x34: lossless round trip True; mean luminance today 3.8965, right 3.6646 nits (-0.2319)
+Web-2-eye-second-today-vs-v6-x124-y1088-86x34: lossless round trip True; mean luminance today 4.9831, right 4.7834 nits (-0.1997)
+Web-3-bright-side-today-vs-v6-x188-y1123-86x34: lossless round trip True; mean luminance today 26.6419, right 26.5429 nits (-0.0990)
+Web-4-hole-today-vs-v6-x166-y1083-54x54: lossless round trip True; mean luminance today 7.5054, right 7.2715 nits (-0.2339)
+Web-5-far-today-vs-v6-x1246-y822-54x54: lossless round trip True; mean luminance today 1.8277, right 1.8278 nits (+0.0000)
+Web-6-seam-today-vs-v6-x120-y1639-54x54: lossless round trip True; mean luminance today 8.9422, right 7.6373 nits (-1.3049)
+Web-0-step-overview-today-vs-v6-x80-y991-321x241: lossless round trip True; mean luminance today 18.8742, right 18.6715 nits (-0.2027)

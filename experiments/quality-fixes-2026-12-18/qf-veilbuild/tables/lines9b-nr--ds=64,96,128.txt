@@ -1,0 +1,15 @@
+P10to20 shift onto today (dx, dy, peak): (55, -14, 0.07614385962124716)
+P41to46 shift onto today (dx, dy, peak): (27, -8, 0.12844874808289247)
+P47to52 shift onto today (dx, dy, peak): (18, -6, 0.15277123019090005)
+e on P10to20: median 738 p10 731 p90 750
+noise floor: P41to46 against the mean: -0.010 / -0.015 / -0.014
+noise floor: P47to52 against the mean: +0.010 / +0.015 / +0.014
+C:/strehl-scratch/impl/qf-veilseam/work/Cnr-off/master.tiff
+  bright: median 1.000 min 1.000 (row 4100), rows under 0.95 0, under 0.99 0 -> PASS
+  halves at 64/96/128 px: +0.225 / +0.165 / +0.112 -> FAIL
+../work/Cnr-off/master.tiff
+  bright: median 1.000 min 1.000 (row 4100), rows under 0.95 0, under 0.99 0 -> PASS
+  halves at 64/96/128 px: +0.225 / +0.165 / +0.112 -> FAIL
+../work/Cnr-veil/master.tiff
+  bright: median 0.999 min 0.966 (row 4225), rows under 0.95 0, under 0.99 36 -> PASS
+  halves at 64/96/128 px: -0.010 / -0.003 / -0.016 -> PASS

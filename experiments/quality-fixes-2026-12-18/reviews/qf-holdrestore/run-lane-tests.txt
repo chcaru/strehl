@@ -1,0 +1,98 @@
+test_calls_wait_for_each_other (__main__.NewProgram.test_calls_wait_for_each_other)
+A check started while another call holds the lock waits for it (the product may run them together). ... ok
+test_change_by_hand_during_hold (__main__.NewProgram.test_change_by_hand_during_hold)
+Final: Heat 19.5, the hand's setting, untouched (old: overwritten with 21). ... ok
+test_corrupt_state_file (__main__.NewProgram.test_corrupt_state_file)
+Final: Heat 15 (the hold target) untouched, every call failing loudly until a person looks. ... ok
+test_crash_after_hold_write (__main__.NewProgram.test_crash_after_hold_write)
+Final: Heat 18: held at 15 by a hold that died after its write; the watchdog's release restores. ... ok
+test_crash_between_restore_and_deletion (__main__.NewProgram.test_crash_between_restore_and_deletion)
+Final: Heat 18; the next release sees the found setting and only clears the record (old: 21). ... ok
+test_crash_between_state_file_and_write (__main__.NewProgram.test_crash_between_state_file_and_write)
+Final: Heat 18 untouched; the release finds the found setting and only clears the record (old: ... ok
+test_empty_state_file (__main__.NewProgram.test_empty_state_file)
+Final: Heat 15 untouched, as for a corrupt file. ... ok
+test_found_21 (__main__.NewProgram.test_found_21)
+Final: Heat 21, the found setting. ... ok
+test_found_above_writable_range (__main__.NewProgram.test_found_above_writable_range)
+Final: Heat 24 untouched: a target the helper could not write back is never lowered. ... ok
+test_found_at_hold_target (__main__.NewProgram.test_found_at_hold_target)
+Final: Heat 15 untouched, no write at all (old: Heat 21). ... ok
+test_found_below_hold_target (__main__.NewProgram.test_found_below_hold_target)
+Final: Heat 12 untouched; never raised during the hold (old: raised to 15, then Heat 21). ... ok
+test_found_between_hold_and_21 (__main__.NewProgram.test_found_between_hold_and_21)
+Final: Heat 18, the found setting (old: Heat 21). ... ok
+test_hand_change_after_a_lost_hold_then_new_hold (__main__.NewProgram.test_hand_change_after_a_lost_hold_then_new_hold)
+Final: Heat 20, the hand's setting: a record left by a hold never released is not used to write over a ... ok
+test_mode_not_heat (__main__.NewProgram.test_mode_not_heat)
+Final: Off with its target untouched; the mode never changed (old: Heat 15, then Heat 21). ... ok
+test_real_path_fails_loudly (__main__.NewProgram.test_real_path_fails_loudly)
+The unreplaced outside calls raise instead of reaching the thermostat. ... ok
+test_release_twice (__main__.NewProgram.test_release_twice)
+Final: Heat 18; the second release writes nothing (old: 21, twice). ... ok
+test_release_with_no_hold (__main__.NewProgram.test_release_with_no_hold)
+Final: Heat 18 untouched: a stray release or the receiver's sweep writes nothing (old: 21). ... ok
+test_second_hold_before_release (__main__.NewProgram.test_second_hold_before_release)
+Final: Heat 18, the first hold's found setting; the record is not replaced by the held state (old: the ... ok
+test_token_never_decides (__main__.NewProgram.test_token_never_decides)
+Final: Heat 18 whatever token the release is given (old: 21 whatever the token). ... ok
+test_unreadable_at_hold (__main__.NewProgram.test_unreadable_at_hold)
+Final: Heat 18 untouched; no state file; the product's later release writes nothing (old: 21). ... ok
+test_unreadable_at_release_then_later (__main__.NewProgram.test_unreadable_at_release_then_later)
+Final: Heat 18; an unreadable thermostat keeps the record for a later release (old: 21). ... ok
+test_write_fails_at_hold (__main__.NewProgram.test_write_fails_at_hold)
+Final: Heat 18 untouched; the record cleared by the release without a write (old: 21). ... ok
+test_write_fails_at_release_then_later_succeeds (__main__.NewProgram.test_write_fails_at_release_then_later_succeeds)
+Final: Heat 18 after the retry; held at 15 between (old: 21). ... ok
+test_calls_wait_for_each_other (__main__.OldProgram.test_calls_wait_for_each_other)
+A check started while another call holds the lock waits for it (the product may run them together). ... skipped 'the old program takes no lock'
+test_change_by_hand_during_hold (__main__.OldProgram.test_change_by_hand_during_hold)
+Final: Heat 19.5, the hand's setting, untouched (old: overwritten with 21). ... expected failure
+test_corrupt_state_file (__main__.OldProgram.test_corrupt_state_file)
+Final: Heat 15 (the hold target) untouched, every call failing loudly until a person looks. ... skipped 'the old program has no state file'
+test_crash_after_hold_write (__main__.OldProgram.test_crash_after_hold_write)
+Final: Heat 18: held at 15 by a hold that died after its write; the watchdog's release restores. ... expected failure
+test_crash_between_restore_and_deletion (__main__.OldProgram.test_crash_between_restore_and_deletion)
+Final: Heat 18; the next release sees the found setting and only clears the record (old: 21). ... expected failure
+test_crash_between_state_file_and_write (__main__.OldProgram.test_crash_between_state_file_and_write)
+Final: Heat 18 untouched; the release finds the found setting and only clears the record (old: ... expected failure
+test_empty_state_file (__main__.OldProgram.test_empty_state_file)
+Final: Heat 15 untouched, as for a corrupt file. ... skipped 'the old program has no state file'
+test_found_21 (__main__.OldProgram.test_found_21)
+Final: Heat 21, the found setting. ... ok
+test_found_above_writable_range (__main__.OldProgram.test_found_above_writable_range)
+Final: Heat 24 untouched: a target the helper could not write back is never lowered. ... expected failure
+test_found_at_hold_target (__main__.OldProgram.test_found_at_hold_target)
+Final: Heat 15 untouched, no write at all (old: Heat 21). ... expected failure
+test_found_below_hold_target (__main__.OldProgram.test_found_below_hold_target)
+Final: Heat 12 untouched; never raised during the hold (old: raised to 15, then Heat 21). ... expected failure
+test_found_between_hold_and_21 (__main__.OldProgram.test_found_between_hold_and_21)
+Final: Heat 18, the found setting (old: Heat 21). ... expected failure
+test_hand_change_after_a_lost_hold_then_new_hold (__main__.OldProgram.test_hand_change_after_a_lost_hold_then_new_hold)
+Final: Heat 20, the hand's setting: a record left by a hold never released is not used to write over a ... expected failure
+test_mode_not_heat (__main__.OldProgram.test_mode_not_heat)
+Final: Off with its target untouched; the mode never changed (old: Heat 15, then Heat 21). ... expected failure
+test_real_path_fails_loudly (__main__.OldProgram.test_real_path_fails_loudly)
+The unreplaced outside calls raise instead of reaching the thermostat. ... ok
+test_release_twice (__main__.OldProgram.test_release_twice)
+Final: Heat 18; the second release writes nothing (old: 21, twice). ... expected failure
+test_release_with_no_hold (__main__.OldProgram.test_release_with_no_hold)
+Final: Heat 18 untouched: a stray release or the receiver's sweep writes nothing (old: 21). ... expected failure
+test_second_hold_before_release (__main__.OldProgram.test_second_hold_before_release)
+Final: Heat 18, the first hold's found setting; the record is not replaced by the held state (old: the ... expected failure
+test_token_never_decides (__main__.OldProgram.test_token_never_decides)
+Final: Heat 18 whatever token the release is given (old: 21 whatever the token). ... expected failure
+test_unreadable_at_hold (__main__.OldProgram.test_unreadable_at_hold)
+Final: Heat 18 untouched; no state file; the product's later release writes nothing (old: 21). ... expected failure
+test_unreadable_at_release_then_later (__main__.OldProgram.test_unreadable_at_release_then_later)
+Final: Heat 18; an unreadable thermostat keeps the record for a later release (old: 21). ... expected failure
+test_write_fails_at_hold (__main__.OldProgram.test_write_fails_at_hold)
+Final: Heat 18 untouched; the record cleared by the release without a write (old: 21). ... expected failure
+test_write_fails_at_release_then_later_succeeds (__main__.OldProgram.test_write_fails_at_release_then_later_succeeds)
+Final: Heat 18 after the retry; held at 15 between (old: 21). ... expected failure
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.845s
+
+OK (skipped=3, expected failures=18)
+exit=0

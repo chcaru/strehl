@@ -1,0 +1,4 @@
+{"local": "13:55:49", "op": "on", "set_error": null, "output": true, "watts": 0.0, "timer_duration": 2100.0, "timer_started_at": 1797803748.32}
+{"local": "14:26:57", "op": "off", "set_error": null, "output": false, "watts": 0.0, "timer_duration": null, "timer_started_at": null}
+{"local": "14:35:20", "op": "on", "set_error": null, "output": true, "watts": 18.2, "timer_duration": 120.0, "timer_started_at": 1797806117.51}
+{"local": "14:35:49", "op": "off", "set_error": null, "output": false, "watts": 0.0, "timer_duration": null, "timer_started_at": null}

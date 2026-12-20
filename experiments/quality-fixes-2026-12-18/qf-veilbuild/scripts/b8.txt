@@ -1,0 +1,3 @@
+# qf-veilbuild batch 8: in-focus witness for the dragonfly's void components (near depth 50..57, beside the
+# glints at about (5450, 1600)), the review's window build rv2 with its own alignment, as batch 7.
+stack WPdfly51 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=51-56

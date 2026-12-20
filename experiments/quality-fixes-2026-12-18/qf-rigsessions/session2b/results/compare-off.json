@@ -1,0 +1,83 @@
+{
+ "lit_199W": {
+  "samples": 806,
+  "unanswered": 72,
+  "rate": 0.0893,
+  "latency_median_ms": 154.0,
+  "latency_over_1s": 113,
+  "minutes": 27.3
+ },
+ "lit_17W": {
+  "samples": 104,
+  "unanswered": 7,
+  "rate": 0.0673,
+  "latency_median_ms": 153.0,
+  "latency_over_1s": 15,
+  "minutes": 3.5
+ },
+ "off": {
+  "samples": 237,
+  "unanswered": 11,
+  "rate": 0.0464,
+  "latency_median_ms": 87.5,
+  "latency_over_1s": 21,
+  "minutes": 8.0
+ },
+ "drop_to_17W_unix": 1797805403.85,
+ "gpu_switches_lit": [
+  {
+   "unix": 1797803792.3,
+   "kind": "off",
+   "dGPU_W": -121.0,
+   "dV": 0.5,
+   "counted": false
+  },
+  {
+   "unix": 1797805613.3,
+   "kind": "on",
+   "dGPU_W": 117.2,
+   "dV": -0.47,
+   "counted": false
+  }
+ ],
+ "gpu_counted_lit": 0,
+ "volts_lit": {
+  "v_min": 114.5,
+  "v_max": 118.6,
+  "corr_v_gpu": -0.44750250753884774,
+  "gpu_w_range": [
+   9.79,
+   204.07
+  ]
+ },
+ "gpu_switches_off": [
+  {
+   "unix": 1797805710.6,
+   "kind": "on",
+   "dGPU_W": 110.3,
+   "dV": -0.37,
+   "counted": false
+  }
+ ],
+ "gpu_counted_off": 0,
+ "volts_off": {
+  "v_min": 117.0,
+  "v_max": 118.5,
+  "corr_v_gpu": -0.7224348331085627,
+  "gpu_w_range": [
+   9.81,
+   182.43
+  ]
+ },
+ "camera_plug": {
+  "reads": 39,
+  "unanswered": 2,
+  "watts": [
+   0.0
+  ],
+  "rssi": [
+   -47,
+   -46
+  ]
+ }
+}
