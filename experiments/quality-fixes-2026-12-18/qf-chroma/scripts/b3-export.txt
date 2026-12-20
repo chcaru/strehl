@@ -1,0 +1,8 @@
+# Batch 3: the finished pictures (rule 57). HDR export at the owner's HDR preset (AVIF, Rec.2020, HDR, quality 100,
+# speed 2) with the owner's saved recipe (scratch copies), the lane's build for every arm (the develop code is
+# unchanged by the lane).
+develop x-moth-default C:\strehl-scratch\impl\qf-chroma\new\strehl.exe C:\strehl-scratch\impl\qf-chroma\r\base-moth\master.tiff C:\strehl-scratch\impl\qf-chroma\owner\moth.strehl-edits.json 2 C:\strehl-scratch\impl\qf-chroma\x\moth-default-HDR.avif
+develop x-moth-guided C:\strehl-scratch\impl\qf-chroma\new\strehl.exe C:\strehl-scratch\impl\qf-chroma\r\new-moth-guided\master.tiff C:\strehl-scratch\impl\qf-chroma\owner\moth.strehl-edits.json 2 C:\strehl-scratch\impl\qf-chroma\x\moth-guided-HDR.avif
+develop x-moth-guided-dark C:\strehl-scratch\impl\qf-chroma\new\strehl.exe C:\strehl-scratch\impl\qf-chroma\r\new-moth-guided-dark\master.tiff C:\strehl-scratch\impl\qf-chroma\owner\moth.strehl-edits.json 2 C:\strehl-scratch\impl\qf-chroma\x\moth-guided-dark-HDR.avif
+develop x-weevil-default C:\strehl-scratch\impl\qf-chroma\new\strehl.exe C:\strehl-scratch\impl\qf-chroma\r\base-weevil\master.tiff C:\strehl-scratch\impl\qf-chroma\owner\weevil.strehl-edits.json 2 C:\strehl-scratch\impl\qf-chroma\x\weevil-default-HDR.avif
+develop x-weevil-guided C:\strehl-scratch\impl\qf-chroma\new\strehl.exe C:\strehl-scratch\impl\qf-chroma\r\new-weevil-guided\master.tiff C:\strehl-scratch\impl\qf-chroma\owner\weevil.strehl-edits.json 2 C:\strehl-scratch\impl\qf-chroma\x\weevil-guided-HDR.avif

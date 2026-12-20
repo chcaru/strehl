@@ -1,0 +1,29 @@
+temporal colour noise (OKLab a/b x100, rms of the halves difference / sqrt 2) on the raw master's classes
+
+window (2000, 1700) 400 px
+  bright   1797 px: raw:0 0.954/0.739 (x1.72/x1.53); smooth:0 0.556/0.483 (x1.00/x1.00); guided-dark-ratio:3 0.754/0.626 (x1.36/x1.30); guided-dark-ratio:30 0.690/0.563 (x1.24/x1.17)
+  dark     1444 px: raw:0 0.806/0.769 (x1.39/x1.72); smooth:0 0.580/0.447 (x1.00/x1.00); guided-dark-ratio:3 0.575/0.593 (x0.99/x1.32); guided-dark-ratio:30 0.479/0.533 (x0.83/x1.19)
+  lit     59581 px: raw:0 0.751/0.622 (x1.59/x1.61); smooth:0 0.472/0.385 (x1.00/x1.00); guided-dark-ratio:3 0.557/0.462 (x1.18/x1.20); guided-dark-ratio:30 0.512/0.425 (x1.08/x1.10)
+
+window (4950, 2250) 400 px
+  bright   3074 px: raw:0 0.892/0.916 (x1.56/x1.62); smooth:0 0.572/0.565 (x1.00/x1.00); guided-dark-ratio:3 0.703/0.707 (x1.23/x1.25); guided-dark-ratio:30 0.666/0.664 (x1.16/x1.18)
+  dark     4059 px: raw:0 0.779/0.774 (x1.53/x1.47); smooth:0 0.508/0.525 (x1.00/x1.00); guided-dark-ratio:3 0.531/0.517 (x1.05/x0.99); guided-dark-ratio:30 0.460/0.434 (x0.91/x0.83)
+  flat       23 px: raw:0 0.202/0.182 (x2.24/x2.46); smooth:0 0.090/0.074 (x1.00/x1.00); guided-dark-ratio:3 0.094/0.079 (x1.04/x1.06); guided-dark-ratio:30 0.092/0.076 (x1.02/x1.03)
+  lit    117994 px: raw:0 0.427/0.474 (x1.75/x1.78); smooth:0 0.245/0.266 (x1.00/x1.00); guided-dark-ratio:3 0.293/0.298 (x1.20/x1.12); guided-dark-ratio:30 0.264/0.271 (x1.08/x1.02)
+
+window (4550, 4550) 400 px
+  bright   7684 px: raw:0 0.530/0.541 (x2.36/x2.32); smooth:0 0.225/0.233 (x1.00/x1.00); guided-dark-ratio:3 0.406/0.385 (x1.81/x1.66); guided-dark-ratio:30 0.306/0.290 (x1.36/x1.24)
+  dark     3904 px: raw:0 0.720/0.687 (x2.03/x2.01); smooth:0 0.355/0.341 (x1.00/x1.00); guided-dark-ratio:3 0.543/0.481 (x1.53/x1.41); guided-dark-ratio:30 0.413/0.367 (x1.16/x1.08)
+  lit     81400 px: raw:0 0.430/0.443 (x2.06/x2.20); smooth:0 0.208/0.201 (x1.00/x1.00); guided-dark-ratio:3 0.288/0.269 (x1.38/x1.34); guided-dark-ratio:30 0.233/0.219 (x1.12/x1.09)
+  hair    81400 px: raw:0 0.430/0.443 (x2.06/x2.20); smooth:0 0.208/0.201 (x1.00/x1.00); guided-dark-ratio:3 0.288/0.269 (x1.38/x1.34); guided-dark-ratio:30 0.233/0.219 (x1.12/x1.09)
+
+window (6140, 1856) 400 px
+  bright   3952 px: raw:0 1.099/1.089 (x1.57/x1.59); smooth:0 0.699/0.686 (x1.00/x1.00); guided-dark-ratio:3 0.879/0.895 (x1.26/x1.30); guided-dark-ratio:30 0.822/0.811 (x1.18/x1.18)
+  dark     6307 px: raw:0 0.808/0.846 (x1.38/x1.52); smooth:0 0.586/0.558 (x1.00/x1.00); guided-dark-ratio:3 0.594/0.628 (x1.01/x1.13); guided-dark-ratio:30 0.520/0.525 (x0.89/x0.94)
+  lit     96674 px: raw:0 0.591/0.613 (x1.61/x1.72); smooth:0 0.367/0.356 (x1.00/x1.00); guided-dark-ratio:3 0.424/0.411 (x1.15/x1.15); guided-dark-ratio:30 0.385/0.363 (x1.05/x1.02)
+
+window (4800, 5900) 400 px
+  bright   3361 px: raw:0 0.420/0.460 (x2.77/x2.49); smooth:0 0.151/0.185 (x1.00/x1.00); guided-dark-ratio:3 0.244/0.255 (x1.61/x1.38); guided-dark-ratio:30 0.159/0.189 (x1.05/x1.02)
+  dark       74 px: raw:0 0.552/0.412 (x3.42/x2.59); smooth:0 0.161/0.159 (x1.00/x1.00); guided-dark-ratio:3 0.284/0.222 (x1.76/x1.40); guided-dark-ratio:30 0.201/0.149 (x1.25/x0.93)
+  flat       25 px: raw:0 0.187/0.150 (x2.50/x2.36); smooth:0 0.075/0.064 (x1.00/x1.00); guided-dark-ratio:3 0.078/0.061 (x1.04/x0.96); guided-dark-ratio:30 0.076/0.061 (x1.01/x0.96)
+  lit     58859 px: raw:0 0.226/0.228 (x3.09/x2.88); smooth:0 0.073/0.079 (x1.00/x1.00); guided-dark-ratio:3 0.106/0.104 (x1.45/x1.31); guided-dark-ratio:30 0.077/0.082 (x1.05/x1.03)

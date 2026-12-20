@@ -1,0 +1,40 @@
+diff --git a/crates/strehl-cli/src/merge_cmd/optical-restore.rs b/crates/strehl-cli/src/merge_cmd/optical-restore.rs
+index 1cf05060b..50d876610 100644
+--- a/crates/strehl-cli/src/merge_cmd/optical-restore.rs
++++ b/crates/strehl-cli/src/merge_cmd/optical-restore.rs
+@@ -2378,6 +2378,35 @@ pub(super) fn restore(
+         st.width == gw && merged.iter().all(|p| p.len() == gw * gh),
+         "optical restoration: the measured grid does not match the output"
+     );
++    // qf-chroma DIAGNOSTIC (never on the branch): each half as the write
++    // develops it before the restoration, normalised camera RGB, f32 LE.
++    if let Some(dir) = std::env::var_os("STREHL_QF_CHROMA_HALVES")
++        && merged.len() == colour_carry::PLANES
++        && ha.len() == colour_carry::PLANES
++        && hb.len() == colour_carry::PLANES
++    {
++        use std::io::Write as _;
++        let dir = std::path::PathBuf::from(dir);
++        for (name, h) in [("half-a", &ha), ("half-b", &hb)] {
++            let planes: Vec<Vec<f32>> = h
++                .iter()
++                .enumerate()
++                .map(|(p, v)| {
++                    let s = norm.scale(channel_of(p, h.len()));
++                    v.iter().map(|x| x.max(0.0) * s).collect()
++                })
++                .collect();
++            let rgb = colour_carry::interleave(&planes, gw, gh);
++            drop(planes);
++            let path = dir.join(format!("{name}-{mw}x{mh}.f32"));
++            let mut f = std::io::BufWriter::new(std::fs::File::create(&path)?);
++            for v in &rgb {
++                f.write_all(&v.to_le_bytes())?;
++            }
++            f.flush()?;
++            eprintln!("qf-chroma halves: wrote {}", path.display());
++        }
++    }
+     let tiles: Vec<ClipTile> = st.tiles.iter().map(clip_tile).collect();
+     let clip_of = near_clip(merged, gw, norm.range, &tiles)?;
+     let mut out: [core::SpectrumSum; 3] = std::array::from_fn(|_| core::SpectrumSum::new());

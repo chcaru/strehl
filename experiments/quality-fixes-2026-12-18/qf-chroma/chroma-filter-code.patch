@@ -1,0 +1,513 @@
+diff --git a/crates/strehl-cli/src/merge_cmd.rs b/crates/strehl-cli/src/merge_cmd.rs
+index cc0b74eb0..f497e3aec 100644
+--- a/crates/strehl-cli/src/merge_cmd.rs
++++ b/crates/strehl-cli/src/merge_cmd.rs
+@@ -10906,6 +10906,9 @@ fn run_pyramid_prepared_with_sensor(
+     optical_restore::set_capture(&opts.dir, paths.first().map(|p| p.as_path()));
+     depth_guide::set_focus_step(&opts.dir)?;
+     optical_restore::set_noise(&noise);
++    // Lane qf-chroma: the guided chroma filter's range comes from the same
++    // injected model (nothing changes unless STREHL_CHROMA_FILTER asks).
++    colour_carry::set_noise(&noise);
+     // Lane qf-pinned: a misspelt value fails here, also on a capture
+     // without highlight groups (where no frame would read it).
+     crate::highlight_fusion::pinned_hue()?;
+@@ -14128,6 +14131,9 @@ fn write_merged_observed_with_reconstruction(
+                         optical_restore::CHROMA_ENV
+                     );
+                 }
++                // Lane qf-chroma: green's DN per unit, for the guided
++                // filter's range (unused by the default smoothing).
++                colour_carry::set_dn_per_unit(range / (gains[1] * eg));
+                 colour_carry::smooth_chroma(&mut rgb, mw, mh);
+                 if let Some(l) = layered.as_mut() {
+                     let t = Instant::now();
+diff --git a/crates/strehl-cli/src/merge_cmd/colour-carry.rs b/crates/strehl-cli/src/merge_cmd/colour-carry.rs
+index 83cb8ac15..2b81de8f6 100644
+--- a/crates/strehl-cli/src/merge_cmd/colour-carry.rs
++++ b/crates/strehl-cli/src/merge_cmd/colour-carry.rs
+@@ -95,11 +95,18 @@ pub(super) fn active() -> bool {
+ /// 6.6 / 8.3 / 5.9); smoothing the colour difference at 1 px gave 11.9 /
+ /// 12.8 / 11.8 with colour-edge coherence 0.92-0.94 of the plain render's
+ /// (2 px: 12.8 in every channel but colour edges at 0.60).
++///
++/// `STREHL_CHROMA_FILTER=guided` or `guided-dark` (lane qf-chroma, off by
++/// default) replaces the Gaussian by [`guided`] of the same taps.
+ pub(super) fn smooth_chroma(rgb: &mut [f32], w: usize, h: usize) {
+     if RAW.load(Ordering::Relaxed) {
+         return;
+     }
+     assert_eq!(rgb.len(), w * h * 3);
++    if let Some(g) = guide() {
++        guided(rgb, w, h, g, None);
++        return;
++    }
+     for c in [0usize, 2] {
+         let diff: Vec<f32> = rgb.par_chunks_exact(3).map(|p| p[c] - p[1]).collect();
+         let smooth = axial_colour::blur(&diff, w, h, CHROMA_SIGMA);
+@@ -119,6 +126,10 @@ pub(super) fn smooth_chroma_where(rgb: &mut [f32], w: usize, h: usize, wanted: &
+         return;
+     }
+     assert_eq!(rgb.len(), w * h * 3);
++    if let Some(g) = guide() {
++        guided(rgb, w, h, g, Some((wanted, t)));
++        return;
++    }
+     let (tw, th) = (w.div_ceil(t), h.div_ceil(t));
+     let near = optical_restore::grow_tiles(wanted, tw, th, 1);
+     for c in [0usize, 2] {
+@@ -149,6 +160,225 @@ pub(super) fn smooth_chroma_where(rgb: &mut [f32], w: usize, h: usize, wanted: &
+     }
+ }
+ 
++/// Lane qf-chroma (hunt log Q14): the guided colour-difference filter's
++/// settings for this render, once [`set_noise`] and [`set_dn_per_unit`] have
++/// given it the injected model and the write's scale.
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub(super) struct Guide {
++    /// One frame's green noise from the injected model: gain DN/e and the
++    /// read floor in DN (`NoiseModel::plane(G1)`).
++    pub(super) gain: f32,
++    pub(super) floor: f32,
++    /// DN of green per unit of the write's normalised RGB
++    /// (`range / (wb gain of green x exposure gain)`).
++    pub(super) dn_per_unit: f32,
++    /// The range in standard deviations of the pair's ln G difference.
++    pub(super) k: f32,
++    /// `guided-dark`: the range weight only for a neighbour brighter than
++    /// the sample, so a dark sample stops borrowing a bright side's colour
++    /// and every other pair keeps the Gaussian's weight.
++    pub(super) dark_only: bool,
++}
++
++/// The range of [`guided`], in standard deviations of the ln G difference of
++/// a pair under one frame's noise. Chosen by the lane on the moth's five
++/// windows (record `qf-chroma.md`); `STREHL_CHROMA_GUIDED_K` overrides it for
++/// experiments.
++pub(super) const GUIDED_K: f32 = 3.0;
++/// Experiment: [`GUIDED_K`] for this render (0.25 to 1000).
++pub(super) const GUIDED_K_ENV: &str = "STREHL_CHROMA_GUIDED_K";
++
++/// What `STREHL_CHROMA_FILTER` asks of the carry's smoothing: 0 the
++/// Gaussian (unset, `smooth`, and `measured`, which the restoration handles),
++/// 1 `guided`, 2 `guided-dark`. Set at activation, cleared with the carry.
++static FILTER: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
++/// The injected model's green `(gain, floor)` and the write's DN per unit,
++/// as `f32` bits; 0 when not recorded.
++static NOISE_GAIN: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
++static NOISE_FLOOR: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
++static DN_PER_UNIT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
++static K_BITS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
++/// Whether the guided filter's report line has been written this render.
++static SAID: AtomicBool = AtomicBool::new(false);
++
++/// Record the fold's injected noise model for the guided filter. Nothing
++/// changes unless `STREHL_CHROMA_FILTER` asks for it.
++pub(super) fn set_noise(model: &strehl_core::noise::NoiseModel) {
++    let n = model.plane(strehl_core::CfaPlane::G1);
++    NOISE_GAIN.store(n.gain_dn_per_e.to_bits(), Ordering::Relaxed);
++    NOISE_FLOOR.store(n.read_floor_dn().to_bits(), Ordering::Relaxed);
++}
++
++/// Record the write's scale, DN of green per unit of its normalised RGB.
++pub(super) fn set_dn_per_unit(v: f32) {
++    DN_PER_UNIT.store(v.to_bits(), Ordering::Relaxed);
++}
++
++/// The guided filter's settings, when this render asked for it and they are
++/// known; `None` keeps the Gaussian. Asked for without the model or the
++/// scale, the Gaussian runs and the log says so.
++fn guide() -> Option<Guide> {
++    let f = FILTER.load(Ordering::Relaxed);
++    if f == 0 {
++        return None;
++    }
++    let get = |a: &std::sync::atomic::AtomicU32| f32::from_bits(a.load(Ordering::Relaxed));
++    let g = Guide {
++        gain: get(&NOISE_GAIN),
++        floor: get(&NOISE_FLOOR),
++        dn_per_unit: get(&DN_PER_UNIT),
++        k: get(&K_BITS),
++        dark_only: f == 2,
++    };
++    let known = g.gain > 0.0 && g.floor >= 0.0 && g.dn_per_unit > 0.0 && g.k > 0.0;
++    if !SAID.swap(true, Ordering::Relaxed) {
++        if known {
++            let at = |frac: f32| {
++                let s = frac * g.dn_per_unit;
++                ((g.gain * s + g.floor * g.floor) / (s * s)).sqrt()
++            };
++            eprintln!(
++                "chroma filter   : GUIDED ({}={}) -- red and blue = green + their difference \
++                 from green under the {CHROMA_SIGMA} px Gaussian, each neighbour weighted by \
++                 exp(-(ln G_j - ln G_i)^2 / (2 k^2 (v_i + v_j))), k {}, v the injected model's \
++                 one-frame variance of ln G (green gain {:.4} DN/e, read floor {:.2} DN, {:.1} DN \
++                 per unit; sigma of ln G {:.4} at 1/64, {:.4} at 1/8, {:.4} at 1/2 of the range){}",
++                optical_restore::CHROMA_ENV,
++                if g.dark_only { "guided-dark" } else { "guided" },
++                g.k,
++                g.gain,
++                g.floor,
++                g.dn_per_unit,
++                at(1.0 / 64.0),
++                at(0.125),
++                at(0.5),
++                if g.dark_only {
++                    "; the range weight only for a neighbour brighter than the sample"
++                } else {
++                    ""
++                }
++            );
++        } else {
++            eprintln!(
++                "chroma filter   : {}=guided asked for, but this render recorded no noise model \
++                 or write scale; the 1 px smoothing is applied instead",
++                optical_restore::CHROMA_ENV
++            );
++        }
++    }
++    known.then_some(g)
++}
++
++/// The variance of ln G for one frame's sample of `v` normalised units:
++/// `(gain s + floor^2) / s^2`, `s` in DN, at least one DN (darker samples
++/// take one DN's, so their weights are all but flat).
++#[inline]
++fn ln_var(v: f32, g: &Guide) -> f32 {
++    let s = (v * g.dn_per_unit).max(1.0);
++    (g.gain * s + g.floor * g.floor) / (s * s)
++}
++
++/// Lane qf-chroma: the colour-difference smoothing with a range. Red and blue
++/// become green plus a weighted mean of their neighbours' differences from
++/// green, the weights the 1 px Gaussian's ([`axial_colour::gaussian_taps`],
++/// radius 3, edge clamped as [`axial_colour::blur`]) times
++/// `exp(-(ln G_j - ln G_i)^2 / (2 k^2 (v_i + v_j)))`, with `v` the injected
++/// model's one-frame variance of ln G ([`ln_var`]). One frame's variance
++/// bounds a merged sample's, so the range errs towards the Gaussian. With
++/// `wanted` (tiles of `t` px), only the samples of those tiles change, the
++/// same bits as the whole image's there; the input need be right only on
++/// those tiles grown by one (`t` at least the radius).
++fn guided(rgb: &mut [f32], w: usize, h: usize, g: Guide, wanted: Option<(&[bool], usize)>) {
++    let (ru, k) = axial_colour::gaussian_taps(CHROMA_SIGMA);
++    let r = ru as isize;
++    let lg: Vec<f32> = rgb
++        .par_chunks_exact(3)
++        .map(|p| p[1].max(1e-9).ln())
++        .collect();
++    let var: Vec<f32> = rgb.par_chunks_exact(3).map(|p| ln_var(p[1], &g)).collect();
++    let inv = -0.5 / (g.k * g.k);
++    let src: &[f32] = rgb;
++    let sample = |x: usize, y: usize| -> [f32; 2] {
++        let i = y * w + x;
++        let (li, vi) = (lg[i], var[i]);
++        let (mut n0, mut n2, mut den) = (0f32, 0f32, 0f32);
++        for (ty, ky) in k.iter().enumerate() {
++            let yy = (y as isize + ty as isize - r).clamp(0, h as isize - 1) as usize;
++            for (tx, kx) in k.iter().enumerate() {
++                let xx = (x as isize + tx as isize - r).clamp(0, w as isize - 1) as usize;
++                let j = yy * w + xx;
++                let d = lg[j] - li;
++                let rw = if g.dark_only && d <= 0.0 {
++                    1.0
++                } else {
++                    (inv * d * d / (vi + var[j])).exp()
++                };
++                let wt = ky * kx * rw;
++                let p = &src[3 * j..3 * j + 3];
++                n0 += wt * (p[0] - p[1]);
++                n2 += wt * (p[2] - p[1]);
++                den += wt;
++            }
++        }
++        [n0 / den, n2 / den]
++    };
++    let out: Vec<Option<[f32; 2]>> = match wanted {
++        None => (0..w * h)
++            .into_par_iter()
++            .map(|i| Some(sample(i % w, i / w)))
++            .collect(),
++        Some((wanted, t)) => {
++            let (tw, th) = (w.div_ceil(t), h.div_ceil(t));
++            assert!(ru <= t && wanted.len() == tw * th);
++            (0..w * h)
++                .into_par_iter()
++                .map(|i| {
++                    let (x, y) = (i % w, i / w);
++                    wanted[(y / t) * tw + x / t].then(|| sample(x, y))
++                })
++                .collect()
++        }
++    };
++    drop((lg, var));
++    rgb.par_chunks_exact_mut(3)
++        .zip(out.par_iter())
++        .for_each(|(p, o)| {
++            if let Some([d0, d2]) = o {
++                p[0] = p[1] + d0;
++                p[2] = p[1] + d2;
++            }
++        });
++}
++
++/// Parse `STREHL_CHROMA_FILTER`'s carry part: 0 Gaussian, 1 guided, 2
++/// guided-dark.
++fn filter_code(f: optical_restore::ChromaFilter) -> u8 {
++    match f {
++        optical_restore::ChromaFilter::Smooth | optical_restore::ChromaFilter::Measured => 0,
++        optical_restore::ChromaFilter::Guided => 1,
++        optical_restore::ChromaFilter::GuidedDark => 2,
++    }
++}
++
++fn guided_k() -> Result<f32> {
++    match std::env::var(GUIDED_K_ENV) {
++        Err(std::env::VarError::NotPresent) => Ok(GUIDED_K),
++        Err(e) => Err(e).context(GUIDED_K_ENV),
++        Ok(v) if v.trim().is_empty() => Ok(GUIDED_K),
++        Ok(v) => {
++            let k: f32 = v
++                .trim()
++                .parse()
++                .with_context(|| format!("{GUIDED_K_ENV}={v:?}"))?;
++            ensure!(
++                k.is_finite() && (0.25..=1000.0).contains(&k),
++                "{GUIDED_K_ENV} must be 0.25 to 1000"
++            );
++            Ok(k)
++        }
++    }
++}
++
+ /// Planes the band merge folds in this render.
+ pub(super) fn band_planes() -> usize {
+     if active() { PLANES } else { BAND_PLANES }
+@@ -161,6 +391,11 @@ impl Drop for Active {
+     fn drop(&mut self) {
+         ACTIVE.store(false, Ordering::Relaxed);
+         RAW.store(false, Ordering::Relaxed);
++        FILTER.store(0, Ordering::Relaxed);
++        SAID.store(false, Ordering::Relaxed);
++        for a in [&NOISE_GAIN, &NOISE_FLOOR, &DN_PER_UNIT, &K_BITS] {
++            a.store(0, Ordering::Relaxed);
++        }
+     }
+ }
+ 
+@@ -224,8 +459,13 @@ pub(super) fn activate_if_requested(
+         "{ENV}=on cannot combine with STREHL_RESTORE (the gather-kernel restoration runs on the \
+          four CFA planes)"
+     );
++    // Lane qf-chroma: a misspelt filter fails here, before the fold.
++    let filter = filter_code(optical_restore::chroma_filter()?);
++    let k = if filter == 0 { 0.0 } else { guided_k()? };
+     ACTIVE.store(true, Ordering::Relaxed);
+     RAW.store(raw, Ordering::Relaxed);
++    FILTER.store(filter, Ordering::Relaxed);
++    K_BITS.store(k.to_bits(), Ordering::Relaxed);
+     eprintln!(
+         "colour carry    : ON ({}) -- every site's red, green and blue gathered (measured for \
+          a pixel-shift group, Malvar otherwise) and merged as {PLANES} planes on one green \
+@@ -386,6 +626,134 @@ mod tests {
+         }
+     }
+ 
++    fn test_guide(dark_only: bool) -> Guide {
++        Guide {
++            gain: 0.37,
++            floor: 3.0,
++            dn_per_unit: 14_848.0,
++            k: GUIDED_K,
++            dark_only,
++        }
++    }
++
++    /// Lane qf-chroma: the guided filter at its tiles equals the whole
++    /// image's there, bit for bit, and moves nothing else.
++    #[test]
++    fn the_guided_filter_at_its_tiles_equals_the_whole_images() {
++        let (t, w, h) = (16usize, 16usize * 4 + 5, 16usize * 3 + 7);
++        let img: Vec<f32> = (0..w * h * 3)
++            .map(|i| 0.01 + ((i * 40_503) % 65_521) as f32 * 1e-5)
++            .collect();
++        let (tw, th) = (w.div_ceil(t), h.div_ceil(t));
++        let wanted: Vec<bool> = (0..tw * th)
++            .map(|i| [0, 7, tw * th - 1].contains(&i))
++            .collect();
++        for dark_only in [false, true] {
++            let g = test_guide(dark_only);
++            let mut whole = img.clone();
++            guided(&mut whole, w, h, g, None);
++            let mut sparse = img.clone();
++            guided(&mut sparse, w, h, g, Some((&wanted, t)));
++            for i in 0..w * h {
++                let tile = (i / w / t) * tw + (i % w) / t;
++                for c in 0..3 {
++                    let expect = if wanted[tile] {
++                        whole[3 * i + c]
++                    } else {
++                        img[3 * i + c]
++                    };
++                    assert_eq!(sparse[3 * i + c].to_bits(), expect.to_bits(), "{i} {c}");
++                }
++            }
++        }
++    }
++
++    /// With an unbounded range the guided filter is the Gaussian (to float
++    /// rounding: a 7 x 7 product against two separable passes).
++    #[test]
++    fn an_unbounded_range_gives_the_gaussian() {
++        let (w, h) = (37usize, 29usize);
++        let img: Vec<f32> = (0..w * h * 3)
++            .map(|i| 0.01 + ((i * 7_919) % 1_009) as f32 * 1e-3)
++            .collect();
++        let mut a = img.clone();
++        smooth_chroma(&mut a, w, h);
++        let mut b = img.clone();
++        let g = Guide {
++            k: 1e9,
++            ..test_guide(false)
++        };
++        guided(&mut b, w, h, g, None);
++        for (x, y) in a.iter().zip(&b) {
++            assert!((x - y).abs() <= 2e-6 * x.abs().max(1.0), "{x} {y}");
++        }
++    }
++
++    /// The defect of hunt log Q14 and the two variants: across a sharp edge
++    /// from a bright saturated surface to a dark one of another colour, the
++    /// Gaussian lends the dark side the bright side's colour difference and
++    /// takes some from the bright side; `guided` keeps both; `guided-dark`
++    /// keeps the dark side and leaves the bright side as the Gaussian's.
++    #[test]
++    fn the_guided_filter_keeps_colour_on_both_sides_of_an_edge() {
++        let (w, h) = (24usize, 8usize);
++        let (bright, dark) = ([0.45f32, 0.60, 0.12], [0.02f32, 0.05, 0.06]);
++        let img: Vec<f32> = (0..w * h)
++            .flat_map(|i| if i % w < 12 { bright } else { dark })
++            .collect();
++        let ratio = |v: &[f32], x: usize| {
++            let p = &v[3 * (4 * w + x)..3 * (4 * w + x) + 3];
++            (p[0] / p[1], p[2] / p[1])
++        };
++        let mut smooth = img.clone();
++        smooth_chroma(&mut smooth, w, h);
++        let mut both = img.clone();
++        guided(&mut both, w, h, test_guide(false), None);
++        let mut dark_only = img.clone();
++        guided(&mut dark_only, w, h, test_guide(true), None);
++        // Today's defect: the first dark sample's red-to-green is far from
++        // its own 0.40 (the bright side's difference, -0.15, lent), and the
++        // last bright sample's is pulled towards the dark side's.
++        let (r_dark, _) = ratio(&smooth, 12);
++        assert!(r_dark < 0.0, "the Gaussian lends: {r_dark}");
++        let (r_bright, _) = ratio(&smooth, 11);
++        assert!(r_bright > 0.78, "the Gaussian takes: {r_bright}");
++        for x in [11, 12, 13] {
++            let truth = if x < 12 {
++                (0.45 / 0.60, 0.12 / 0.60)
++            } else {
++                (0.40, 1.2)
++            };
++            let (r, b) = ratio(&both, x);
++            assert!(
++                (r - truth.0).abs() < 1e-3 && (b - truth.1).abs() < 1e-3,
++                "{x}: {r} {b}"
++            );
++        }
++        let (r, b) = ratio(&dark_only, 12);
++        assert!((r - 0.40).abs() < 1e-3 && (b - 1.2).abs() < 1e-3, "{r} {b}");
++        let (a, b) = (ratio(&dark_only, 11), ratio(&smooth, 11));
++        assert!(
++            (a.0 - b.0).abs() < 1e-5 && (a.1 - b.1).abs() < 1e-5,
++            "{a:?} {b:?}"
++        );
++    }
++
++    #[test]
++    fn the_chroma_filter_setting_parses() {
++        use optical_restore::{ChromaFilter as F, parse_chroma_filter as p};
++        assert_eq!(p("").unwrap(), F::Smooth);
++        assert_eq!(p(" smooth ").unwrap(), F::Smooth);
++        assert_eq!(p("measured").unwrap(), F::Measured);
++        assert_eq!(p("guided").unwrap(), F::Guided);
++        assert_eq!(p("guided-dark").unwrap(), F::GuidedDark);
++        assert!(p("guide").is_err());
++        assert_eq!(filter_code(F::Smooth), 0);
++        assert_eq!(filter_code(F::Measured), 0);
++        assert_eq!(filter_code(F::Guided), 1);
++        assert_eq!(filter_code(F::GuidedDark), 2);
++    }
++
+     #[test]
+     fn every_site_has_each_channel_exactly_once() {
+         for (dx, dy) in BAND_PLANE_OFFSETS {
+diff --git a/crates/strehl-cli/src/merge_cmd/optical-restore.rs b/crates/strehl-cli/src/merge_cmd/optical-restore.rs
+index eccd56c14..15f92bb51 100644
+--- a/crates/strehl-cli/src/merge_cmd/optical-restore.rs
++++ b/crates/strehl-cli/src/merge_cmd/optical-restore.rs
+@@ -164,7 +164,9 @@ pub(super) const DUMP_ENV: &str = "STREHL_OPTICAL_RESTORE_DUMP";
+ pub(super) const GATHER_ENV: &str = "STREHL_OPTICAL_RESTORE_GATHER";
+ /// `measured` replaces the colour carry's fixed chroma smoothing by a
+ /// Wiener filter of each colour difference designed from the halves' spectra
+-/// (proposal item 3); `smooth` (default) keeps the 1 px smoothing.
++/// (proposal item 3); `smooth` (default) keeps the 1 px smoothing; `guided`
++/// and `guided-dark` give it a range in ln G from the injected noise model
++/// (lane qf-chroma, [`ChromaFilter`]).
+ pub(super) const CHROMA_ENV: &str = "STREHL_CHROMA_FILTER";
+ const MAX_GAIN: f64 = 8.0;
+ /// Added before the square root, DN.
+@@ -1030,19 +1032,44 @@ fn gather_in_model() -> Result<bool> {
+     }
+ }
+ 
+-/// Whether the write's chroma filter is measured (`STREHL_CHROMA_FILTER`).
+-pub(super) fn chroma_measured() -> Result<bool> {
++/// The write's chroma filter (`STREHL_CHROMA_FILTER`): `smooth` (default,
++/// the 1 px Gaussian), `measured` (proposal item 3, inside the restoration),
++/// `guided` or `guided-dark` (lane qf-chroma, `colour_carry::smooth_chroma`).
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(super) enum ChromaFilter {
++    Smooth,
++    Measured,
++    Guided,
++    GuidedDark,
++}
++
++/// [`ChromaFilter`] from a setting's text (unset counts as empty).
++pub(super) fn parse_chroma_filter(v: &str) -> Result<ChromaFilter> {
++    match v.trim() {
++        "" | "smooth" => Ok(ChromaFilter::Smooth),
++        "measured" => Ok(ChromaFilter::Measured),
++        "guided" => Ok(ChromaFilter::Guided),
++        "guided-dark" => Ok(ChromaFilter::GuidedDark),
++        other => {
++            anyhow::bail!("{CHROMA_ENV}={other:?} is not smooth, measured, guided or guided-dark")
++        }
++    }
++}
++
++/// The write's chroma filter as this render asks for it.
++pub(super) fn chroma_filter() -> Result<ChromaFilter> {
+     match std::env::var(CHROMA_ENV) {
+-        Err(std::env::VarError::NotPresent) => Ok(false),
++        Err(std::env::VarError::NotPresent) => Ok(ChromaFilter::Smooth),
+         Err(e) => Err(e).context(CHROMA_ENV),
+-        Ok(v) => match v.trim() {
+-            "" | "smooth" => Ok(false),
+-            "measured" => Ok(true),
+-            other => anyhow::bail!("{CHROMA_ENV}={other:?} is not smooth or measured"),
+-        },
++        Ok(v) => parse_chroma_filter(&v),
+     }
+ }
+ 
++/// Whether the write's chroma filter is measured (`STREHL_CHROMA_FILTER`).
++pub(super) fn chroma_measured() -> Result<bool> {
++    Ok(chroma_filter()? == ChromaFilter::Measured)
++}
++
+ /// The target given by [`SIGMA_ENV`], if any (then the Detail budget is not
+ /// consulted).
+ fn sigma_t() -> Result<Option<f64>> {

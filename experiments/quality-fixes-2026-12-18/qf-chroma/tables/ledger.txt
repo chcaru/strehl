@@ -1,0 +1,54 @@
+2026-12-19 19:56:30 base-moth start (stack)
+2026-12-19 19:58:35 base-moth stack exit 0 master 542524b15043f69cd9bee6e78c081230ea62ae50258c4d78182fb42f1eb1f22b input-unchanged True lowest-available-gb 15.5 peak-private-gb 33.27 exe 3910385ad9648412 
+2026-12-19 19:58:36 base-moth-raw start (stack)
+2026-12-19 20:00:17 base-moth-raw stack exit 0 master 894afdd60f2d7e8943c6ac37bf5c75fa9f3e58e9a170a4c99cef579da2632184 input-unchanged True lowest-available-gb 16.2 peak-private-gb 33.35 exe 3910385ad9648412 
+2026-12-19 20:00:19 base-weevil start (stack)
+2026-12-19 20:01:49 base-weevil stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 20.3 peak-private-gb 25.11 exe 3910385ad9648412 
+2026-12-19 20:01:51 base-weevil-raw start (stack)
+2026-12-19 20:04:02 base-weevil-raw stack exit 0 master 67ab70a1031652a00f995a4c05adffffc31aee674cf7aca82917a234b2e88050 input-unchanged True lowest-available-gb 13.0 peak-private-gb 24.83 exe 3910385ad9648412 
+2026-12-19 20:04:03 base-scarab start (stack)
+2026-12-19 20:06:28 base-scarab stack exit 0 master af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74 input-unchanged True lowest-available-gb 19.9 peak-private-gb 31.67 exe 3910385ad9648412 
+2026-12-19 20:06:28 batch done: b1-base.txt
+2026-12-19 20:12:25 new-moth-off waiting for the queue: oldest 20261220T041225160360Z-qf-huekeep.txt lock True quiet False
+2026-12-19 20:13:06 new-moth-off start (stack)
+2026-12-19 20:15:33 new-moth-off stack exit 0 master 542524b15043f69cd9bee6e78c081230ea62ae50258c4d78182fb42f1eb1f22b input-unchanged True lowest-available-gb 16.0 peak-private-gb 33.53 exe 4e94f1148f6a2367 
+2026-12-19 20:15:33 new-weevil-off waiting for the queue: oldest 20261220T041259134989Z-qf-huekeep.txt lock False quiet False
+2026-12-19 20:18:03 diag-moth waiting for the queue: oldest 20261220T041533Z-qf-chroma.txt lock False quiet False
+2026-12-19 20:18:14 new-weevil-off start (stack)
+2026-12-19 20:20:37 new-weevil-off stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 20.7 peak-private-gb 24.85 exe 4e94f1148f6a2367 
+2026-12-19 20:20:37 new-scarab-off waiting for the queue: oldest 20261220T041630859283Z-qf-huekeep.txt lock False quiet False
+2026-12-19 20:23:05 diag-moth start (stack)
+2026-12-19 20:25:42 diag-moth stack exit 0 master 542524b15043f69cd9bee6e78c081230ea62ae50258c4d78182fb42f1eb1f22b input-unchanged True lowest-available-gb 13.6 peak-private-gb 34.41 exe cdadfc25a1ca79d4 
+2026-12-19 20:25:42 new-moth-guided waiting for the queue: oldest 20261220T041855447277Z-qf-huekeep.txt lock False quiet False
+2026-12-19 20:26:18 new-scarab-off start (stack)
+2026-12-19 20:28:32 new-scarab-off stack exit 0 master af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74 input-unchanged True lowest-available-gb 12.8 peak-private-gb 31.82 exe 4e94f1148f6a2367 
+2026-12-19 20:28:32 batch done: b2a-off.txt
+2026-12-19 20:32:24 new-moth-guided start (stack)
+2026-12-19 20:33:19 new-moth-guided stack exit 15 master None input-unchanged True lowest-available-gb 9.2 peak-private-gb 32.69 exe 4e94f1148f6a2367 STOPPED by the watchdog: available 9.2 GB
+2026-12-19 20:33:19 batch ended after new-moth-guided (owner back or a failure)
+2026-12-19 20:37:18 new-moth-guided waiting for the queue: oldest 20261220T043608420992Z-qf-huekeep.txt lock True quiet False
+2026-12-19 20:38:19 new-moth-guided start (stack)
+2026-12-19 20:40:13 new-moth-guided stack exit 0 master e2ee845c54622f29ceafdcd1aed89eb76ab44b85c7d5f0eae9497d4e29c7ecc0 input-unchanged True lowest-available-gb 17.3 peak-private-gb 33.50 exe 4e94f1148f6a2367 
+2026-12-19 20:40:13 new-moth-guided-dark waiting for the queue: oldest 20261220T043737943870Z-qf-huekeep.txt lock False quiet False
+2026-12-19 20:41:55 new-moth-guided-dark start (stack)
+2026-12-19 20:43:39 new-moth-guided-dark stack exit 0 master 7279b6ae619e5bca8252f73c164298a47e91eec4c1eabff45c87193c30fc126c input-unchanged True lowest-available-gb 17.8 peak-private-gb 33.80 exe 4e94f1148f6a2367 
+2026-12-19 20:43:39 diag-weevil waiting for the queue: oldest 20261220T044104310463Z-qf-huekeep.txt lock False quiet False
+2026-12-19 20:45:20 diag-weevil lock held, waiting: idle_s 41 wow 0 available 32.4 GB quiet False
+2026-12-19 20:55:47 diag-weevil lock held, waiting: idle_s 90 wow 0 available 32.2 GB quiet False
+2026-12-19 21:06:15 diag-weevil lock held, waiting: idle_s 517 wow 0 available 19.9 GB quiet False
+2026-12-19 21:09:55 diag-weevil start (stack)
+2026-12-19 21:11:39 diag-weevil stack exit 0 master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506 input-unchanged True lowest-available-gb 17.6 peak-private-gb 25.11 exe cdadfc25a1ca79d4 
+2026-12-19 21:11:39 new-weevil-guided waiting for the queue: oldest 20261220T050238769819Z-qf-huekeep.txt lock False quiet False
+2026-12-19 21:17:20 new-weevil-guided lock held, waiting: idle_s 0 wow 0 available 28.6 GB quiet False
+2026-12-19 21:27:50 new-weevil-guided lock held, waiting: idle_s 258 wow 0 available 17.3 GB quiet False
+2026-12-19 21:30:27 new-weevil-guided start (stack)
+2026-12-19 21:32:06 new-weevil-guided stack exit 0 master b5abf29c4acf710a679f6ee6c5bef44d9a865e06b3765d283649bf6f9b0a5b82 input-unchanged True lowest-available-gb 16.5 peak-private-gb 25.14 exe 4e94f1148f6a2367 
+2026-12-19 21:32:06 new-weevil-guided-dark waiting for the queue: oldest 20261220T051156Z-qf-pinned-auto.txt lock False quiet False
+2026-12-19 21:32:15 x-moth-default waiting for the queue: oldest 20261220T051156Z-qf-pinned-auto.txt lock False quiet False
+2026-12-19 21:42:06 new-weevil-guided-dark waiting for the queue: oldest 20261220T052241Z-qf-depthwin2.txt lock False quiet False
+2026-12-19 21:42:15 x-moth-default waiting for the queue: oldest 20261220T052241Z-qf-depthwin2.txt lock False quiet False
+2026-12-19 21:52:06 new-weevil-guided-dark waiting for the queue: oldest 20261220T052241Z-qf-depthwin2.txt lock False quiet False
+2026-12-19 21:52:15 x-moth-default waiting for the queue: oldest 20261220T052241Z-qf-depthwin2.txt lock False quiet False
+2026-12-19 22:02:06 new-weevil-guided-dark waiting for the queue: oldest 20261220T052241Z-qf-depthwin2.txt lock False quiet False
+2026-12-19 22:02:15 x-moth-default waiting for the queue: oldest 20261220T052241Z-qf-depthwin2.txt lock False quiet False
+2026-12-19 22:09:10 STOPPED by the root's stop of 2026-12-19: runners b2c (new-weevil-guided-dark waiting) and b3-export (x-moth-default waiting) stopped before starting; tickets removed

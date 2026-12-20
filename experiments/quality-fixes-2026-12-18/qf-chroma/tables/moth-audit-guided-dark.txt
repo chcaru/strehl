@@ -1,0 +1,90 @@
+rows 256 of 6336
+rows 512 of 6336
+rows 768 of 6336
+rows 1024 of 6336
+rows 1280 of 6336
+rows 1536 of 6336
+rows 1792 of 6336
+rows 2048 of 6336
+rows 2304 of 6336
+rows 2560 of 6336
+rows 2816 of 6336
+rows 3072 of 6336
+rows 3328 of 6336
+rows 3584 of 6336
+rows 3840 of 6336
+rows 4096 of 6336
+rows 4352 of 6336
+rows 4608 of 6336
+rows 4864 of 6336
+rows 5120 of 6336
+rows 5376 of 6336
+rows 5632 of 6336
+rows 5888 of 6336
+rows 6144 of 6336
+rows 6336 of 6336
+
+WHOLE FRAME C:/strehl-scratch/impl/qf-chroma/r/new-moth-guided-dark/master.tiff (9504 x 6336), arm guided-dark against the default and the raw arm
+  dark side     639235 px: lent chroma against raw  default x1.395  guided-dark x0.714
+  bright side   950803 px: kept chroma against raw  default x0.843  guided-dark x0.640
+  colour noise, smooth_lit  26712349 px: raw 1.214 default 0.589 guided-dark 0.667 (x1.133 of the default)
+  colour noise, bright        950803 px: raw 2.781 default 1.646 guided-dark 1.949 (x1.184 of the default)
+  speckle px (lit)             raw 2.715e+05 default 6.428e+04 guided-dark 7.473e+04 (x1.163 of the default)
+  zipper energy (edges)        raw 9.364e+07 default 4.423e+07 guided-dark 4.03e+07 (x0.911 of the default)
+  false colour px (fine, grey) raw 3004 default 30 guided-dark 18 (x0.600 of the default)
+
+  noise rose most (lit, away from edges; tiles with 2000 px or more)
+    tile ( 4352,  4096): x1.356 (default 0.491, 2588 px)
+    tile ( 8704,  4096): x1.326 (default 0.366, 9399 px)
+    tile ( 3840,  4096): x1.321 (default 0.423, 2766 px)
+    tile ( 2304,  5120): x1.297 (default 0.399, 2815 px)
+    tile ( 2560,  4608): x1.292 (default 0.385, 2870 px)
+    tile ( 2560,  4864): x1.289 (default 0.411, 4298 px)
+
+  bright-side noise rose most (300 px or more)
+    tile ( 2816,  4608): x1.575 (484 px)
+    tile ( 2816,  4096): x1.547 (629 px)
+    tile ( 3072,  4608): x1.525 (1155 px)
+    tile ( 3328,  4608): x1.504 (1444 px)
+    tile ( 3328,  4864): x1.486 (2002 px)
+    tile ( 2560,  4864): x1.475 (2293 px)
+
+  speckle rose most
+    tile ( 3072,  1536): 365 -> 596 (raw 1095)
+    tile ( 4864,   768): 210 -> 426 (raw 1003)
+    tile ( 3840,  1024): 249 -> 463 (raw 912)
+    tile ( 4608,   768): 259 -> 472 (raw 923)
+    tile ( 5120,  1280): 188 -> 401 (raw 1172)
+    tile ( 3584,  1024): 215 -> 421 (raw 764)
+
+  zipper rose most
+    tile ( 3072,  4352): x4.348 (435 edge px)
+    tile ( 3328,  4352): x3.824 (466 edge px)
+    tile ( 2816,  4608): x3.586 (503 edge px)
+    tile ( 3072,  4864): x3.168 (1840 edge px)
+    tile ( 3072,  4608): x3.158 (1199 edge px)
+    tile ( 2048,  4608): x3.147 (945 edge px)
+
+  false colour rose most
+    tile ( 7168,  4352): 0 -> 2 (raw 6, 1300 fine px)
+    tile ( 4608,  1280): 0 -> 1 (raw 0, 179 fine px)
+    tile (    0,     0): 0 -> 0 (raw 0, 33 fine px)
+    tile (  256,     0): 0 -> 0 (raw 0, 253 fine px)
+    tile (  512,     0): 0 -> 0 (raw 0, 703 fine px)
+    tile (  768,     0): 0 -> 0 (raw 0, 229 fine px)
+
+  lent colour fell most (dark side, 300 px or more)
+    tile ( 9216,   256): x2.089 -> x0.724 (754 px)
+    tile ( 7680,   256): x1.927 -> x0.657 (3547 px)
+    tile ( 8192,  1024): x1.903 -> x0.637 (478 px)
+    tile ( 5632,  5632): x1.942 -> x0.684 (1519 px)
+    tile ( 4352,  5376): x1.907 -> x0.650 (1254 px)
+    tile ( 8192,     0): x1.919 -> x0.670 (1842 px)
+
+  lent colour rose most (dark side, 300 px or more)
+    tile ( 3584,  3328): x0.988 -> x0.919 (392 px)
+    tile ( 3840,  3328): x0.973 -> x0.897 (586 px)
+    tile ( 3840,  3072): x1.024 -> x0.884 (662 px)
+    tile ( 4352,  2048): x0.965 -> x0.823 (778 px)
+    tile ( 4096,  3072): x1.033 -> x0.869 (982 px)
+    tile ( 3584,  3072): x1.014 -> x0.835 (525 px)
