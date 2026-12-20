@@ -1901,7 +1901,7 @@ fn ramp(v: u16, black: f32, full: f32) -> f32 {
 /// ([`plan_for`]), so its measurements are the off render's.
 ///
 /// `auto` (lane qf-pinned-auto): each fused frame takes `lift` only when its
-/// companion holds [`AUTO_MIN_CLIPPED`] photosites or more at the
+/// companion holds [`AUTO_MIN_CLIPPED`] photosite (one is enough) at the
 /// companion's own pin in the shortest exposure rung fused into it
 /// ([`clipped_photosites`], counted on the decoded companion, a pure function
 /// of its files); every other frame takes the off path exactly (no maxima,
@@ -1923,11 +1923,19 @@ pub(crate) enum PinnedHue {
 
 /// [`PinnedHue::Auto`]: a fused frame takes `lift` when its companion holds
 /// this many photosites at the companion's own pin in its shortest fused
-/// rung. The Checks sentence's plane threshold (256 samples, about 64 quads,
-/// the capture's own reaction threshold, log Q8) in photosites: a highlight
-/// the shortest exposure did not hold, not a few stray photosites (the
-/// ladder capture of 2026-12-06 has 1 such photosite in one frame).
-pub(crate) const AUTO_MIN_CLIPPED: usize = 256;
+/// rung: one. The review of lane qf-pinned-auto (2026-12-20) measured that
+/// the lift is local (unlifted planes keep off's colour on most of their
+/// flame pixels) and that 98.9 % of the 3406 flame regions on the 12-05
+/// scarab are under 256 px, so a higher threshold would leave a small glint
+/// its violet. Lift on a frame with no pinned photosite changes no pixel;
+/// the off path for a count of 0 saves its work. The ladder capture of
+/// 2026-12-06 lifts 8 planes (1 or 2 photosites each, a real glint moving
+/// across planes 103 to 116) with the same bytes.
+///
+/// Not [`STILL_CLIPPED_PLANE_MIN`] (256 samples): that one decides when the
+/// desktop's Checks sentence warns that a plane stayed clipped, a warning
+/// about the picture, not this choice of path.
+pub(crate) const AUTO_MIN_CLIPPED: usize = 1;
 
 /// [`PinnedHue::Auto`]'s choice for a frame whose companion holds `clipped`
 /// photosites at its own pin ([`clipped_photosites`]). The same function on
@@ -4926,7 +4934,8 @@ pub(crate) fn report_use() {
 /// capture's own reaction threshold (`REACT_MIN_SITES`, log Q8): a highlight
 /// the shortest exposure did not hold, not a few stray photosites. The
 /// owner's renders other than the green-gold scarab of 2026-12-05 hold 0 or
-/// 1 in a whole stack.
+/// 1 in a whole stack. This is the Checks sentence's warning threshold only:
+/// `auto`'s choice of the lift path is [`AUTO_MIN_CLIPPED`] (one photosite).
 const STILL_CLIPPED_PLANE_MIN: usize = 256;
 
 /// The planes whose highlights stayed clipped even in the shortest exposure
@@ -4974,7 +4983,7 @@ fn auto_note(s: &Stats) -> Option<String> {
     let most = decided.iter().map(|(_, c)| *c).max().unwrap_or(0);
     Some(format!(
         "{PINNED_HUE_ENV}=auto: the lift path on {lifted} of {} fused planes (a companion with at least \
-         {AUTO_MIN_CLIPPED} photosites at its own pin in its shortest rung; the most on a plane {most}){}",
+         {AUTO_MIN_CLIPPED} photosite(s) at its own pin in its shortest rung; the most on a plane {most}){}",
         decided.len(),
         if lifted == 0 {
             ", every plane the off path"
@@ -5979,20 +5988,20 @@ mod tests {
         }
     }
 
-    /// Lane qf-pinned-auto: `auto` parses; its choice turns on at 256
-    /// clipped photosites, as a pure function of the count, so every fold
+    /// Lane qf-pinned-auto: `auto` parses; its choice turns on at one
+    /// clipped photosite, as a pure function of the count, so every fold
     /// and pass that plans a frame decides it alike.
     #[test]
-    fn auto_takes_lift_from_256_clipped_photosites() {
+    fn auto_takes_lift_from_one_clipped_photosite() {
         assert_eq!(parse_pinned_hue(Some("auto")), Ok(PinnedHue::Auto));
-        assert_eq!(auto_choice(0), PinnedHue::Off);
+        assert_eq!(AUTO_MIN_CLIPPED, 1);
+        assert_eq!(auto_choice(0), PinnedHue::Off, "nothing pinned: off");
         assert_eq!(
             auto_choice(1),
-            PinnedHue::Off,
-            "the ladder capture's lone photosite"
+            PinnedHue::Lift,
+            "the ladder capture's lone photosite: lift"
         );
-        assert_eq!(auto_choice(AUTO_MIN_CLIPPED - 1), PinnedHue::Off);
-        assert_eq!(auto_choice(AUTO_MIN_CLIPPED), PinnedHue::Lift);
+        assert_eq!(auto_choice(2), PinnedHue::Lift);
         assert_eq!(auto_choice(32_903), PinnedHue::Lift);
     }
 
@@ -6003,7 +6012,7 @@ mod tests {
     #[test]
     fn a_frames_choice_is_the_setting_the_pass_and_the_count_alone() {
         use PinnedHue::{Auto, Lift, Off};
-        for n in [0, 1, AUTO_MIN_CLIPPED - 1, AUTO_MIN_CLIPPED, 15_019] {
+        for n in [0, 1, 2, 255, 256, 15_019] {
             for s in [Off, Lift, Auto] {
                 assert_eq!(frame_choice(s, true, n), Off, "the preview, {s:?} {n}");
             }
@@ -6011,8 +6020,8 @@ mod tests {
             assert_eq!(frame_choice(Lift, false, n), Lift);
         }
         assert_eq!(frame_choice(Auto, false, 0), Off);
-        assert_eq!(frame_choice(Auto, false, AUTO_MIN_CLIPPED - 1), Off);
-        assert_eq!(frame_choice(Auto, false, AUTO_MIN_CLIPPED), Lift);
+        assert_eq!(frame_choice(Auto, false, 1), Lift);
+        assert_eq!(frame_choice(Auto, false, 255), Lift);
         assert_eq!(frame_choice(Auto, false, 15_019), Lift);
     }
 
@@ -6039,15 +6048,19 @@ mod tests {
                 f.data[y * f.stride + x] = v;
             }
         };
-        plant(&mut f, AUTO_MIN_CLIPPED - 1, at);
-        assert_eq!(clipped_photosites(&f), AUTO_MIN_CLIPPED - 1);
+        // No photosite at the pin: the off path.
         assert_eq!(auto_choice(clipped_photosites(&f)), PinnedHue::Off);
-        plant(&mut f, AUTO_MIN_CLIPPED, at);
+        // One photosite at the pin: lift.
+        plant(&mut f, 1, at);
+        assert_eq!(clipped_photosites(&f), 1);
         assert_eq!(auto_choice(clipped_photosites(&f)), PinnedHue::Lift);
-        // Just under the pin does not count.
+        plant(&mut f, 300, at);
+        assert_eq!(clipped_photosites(&f), 300);
+        // Just under the pin does not count: still the off path.
         let mut g = scene_frame(1.0, 7, &dark);
         plant(&mut g, 1000, under);
         assert_eq!(clipped_photosites(&g), 0);
+        assert_eq!(auto_choice(clipped_photosites(&g)), PinnedHue::Off);
         // Clipped samples in the padding outside the active area do not
         // count either.
         let mut h = scene_frame(1.0, 7, &dark);

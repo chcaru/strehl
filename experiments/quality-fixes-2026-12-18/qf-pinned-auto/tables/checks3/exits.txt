@@ -1,0 +1,9 @@
+test-cli exit 101
+test-ui exit 0
+test-edit exit 0
+clippy-cli exit 101
+clippy-ui exit 0
+fmt-cli exit 1
+fmt-ui exit 0
+check-defaults exit 1
+done
