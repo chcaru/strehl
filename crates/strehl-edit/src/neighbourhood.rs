@@ -543,7 +543,13 @@ impl<'a> Neighbourhood<'a> {
         backdrop: Backdrop,
         kernel: &GroundKernel,
     ) {
-        let key = self.ground_key(origin, size, backdrop.pedestal, kernel);
+        // `STREHL_GROUND_KEY_DISC=off` (a demonstration switch): the blurred
+        // light alone, without the disc's maximum.
+        let key = if crate::finish_switches::ground_key_disc() {
+            self.ground_key(origin, size, backdrop.pedestal, kernel)
+        } else {
+            self.ground_blurred(origin, size, backdrop.pedestal, kernel)
+        };
         out.par_chunks_mut(size[0] * 3)
             .zip(key.par_chunks(size[0]))
             .enumerate()

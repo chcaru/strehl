@@ -2134,6 +2134,24 @@ REGISTRY: dict[str, Declared] = {
             'Record: experiments/frontier-impl-2026-12-10/avif-exif.md'
         ),
     ),
+    "STREHL_GROUND_KEY_DISC": Declared(
+        kind='research',
+        default='full (the ground key takes its maximum over the disc, as before; `off` drops the disc)',
+        verified='measured',
+        backend='any',
+        evidence=(
+            'strehl-edit finish-switches.rs ground_key_disc(): unset, empty, `full` or `on` -> true; '
+            '`off` -> false; anything else reported and read as full. neighbourhood.rs ground_band: '
+            'off keys each pixel on the blurred light alone (ground_blurred) instead of its maximum '
+            'over the disc (ground_key); the key\'s measurement (ground-key.rs) is not changed. '
+            'tests/ground-key-disc.rs: unset equals full byte for byte; off changes the collar only.'
+        ),
+        note=(
+            'qf-clidevelop Part 2B (hunt log Q21): a demonstration switch for pairs with and without '
+            'the disc, not a fix and not offered in the desktop. '
+            'Record: experiments/quality-fixes-2026-12-18/qf-clidevelop.md'
+        ),
+    ),
     "STREHL_HDR_GAMUT": Declared(
         kind='quality',
         default='blend (on since 2026-12-09; `off` clamps each channel to 0..peak)',

@@ -29,6 +29,11 @@
 //!   before. Only `iloc` changes (one extent fewer, 8 bytes); the AV1
 //!   payload and the Exif item's bytes are the same ([`crate::avif`]). The
 //!   gain-map file always wrote one piece and does not read it.
+//! - [`GROUND_KEY_DISC`] `full`: the ground key keys each pixel on the
+//!   maximum of the blurred light over its disc (the default, unchanged).
+//!   `off` keys it on the blurred light alone ([`crate::neighbourhood`]);
+//!   the key's measurement is not changed. A demonstration switch for the
+//!   collar's pairs (lane qf-clidevelop, hunt log Q21), not a fix.
 //!
 //! Each is read once per process.
 use std::sync::OnceLock;
@@ -39,6 +44,7 @@ pub const HDR_GAMUT: &str = "STREHL_HDR_GAMUT";
 pub const LANCZOS_CLAMP: &str = "STREHL_LANCZOS_CLAMP";
 pub const GAIN_MAP: &str = "STREHL_GAIN_MAP";
 pub const AVIF_EXIF: &str = "STREHL_AVIF_EXIF";
+pub const GROUND_KEY_DISC: &str = "STREHL_GROUND_KEY_DISC";
 
 /// `name` is on when it holds `on` (or the word `on`) and off when it holds
 /// `off`; unset or empty is `default`. Any other value is reported once and
@@ -75,3 +81,4 @@ switch!(hdr_gamut_blend, HDR_GAMUT, "blend", true);
 switch!(lanczos_clamp, LANCZOS_CLAMP, "on", true);
 switch!(gain_map_offered, GAIN_MAP, "on", true);
 switch!(avif_exif_one_extent, AVIF_EXIF, "one-extent", true);
+switch!(ground_key_disc, GROUND_KEY_DISC, "full", true);
