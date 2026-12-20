@@ -1,0 +1,60 @@
+  partition sums to          367
+  switches found in crates/  369
+  declared but absent          0  (not counted above)
+
+  how the declared defaults were established
+    measured (ran the binary)   35
+    code     (read the line)   320
+    assumed  (UNEXAMINED)        0
+    --------------------------------------
+    sums to                    355
+
+  DOMAIN -- what this script does NOT look at
+    env switches audited       369
+    CLI --flags declared         0
+    CLI --flags in the source  149
+    CLI --flags UNAUDITED      149  <- outside every count above
+      --agreement-sigma       --alignment             --all-groups            --anchor-lighting-only
+      --apply                 --arm                   --auto-exposure         --binned
+      --bridge                --buffer                --cache                 --capture
+      --check                 --coherent-width        --color-space           --confidence-map
+      --confidence-tail       --config                --contribution-maps     --count
+      --cover                 --decodes               --demo                  --demosaic
+      --detail                --detail-roi            --dump-evidence         --every
+      --exercise              --exposure              --file                  --fix-ca
+      --flat-roi              --focus                 --focus-evidence        --focus-first
+      --focus-second          --force-tilted          --frames                --gain-map
+      --gate                  --groups                --grow                  --hash-sources
+      --hdr                   --held                  --held-at               --held-runs
+      --hold-records          --html                  --identity              --idle-timeout-s
+      --index-map             --input                 --interval-ms           --journal-dir
+      --json                  --k                     --level-min             --limit
+      --linear-master         --linear-srgb           --long                  --long-shutter
+      --manifest              --maps                  --mask-png              --max-planes
+      --member                --memory-limit-gib      --memory-model          --merge
+      --n-eff-map             --name                  --native-single         --no-register
+      --no-repeat-grouping    --offscreen-screenshot  --omit-acquisition      --only-pass
+      --optical               --original-cfa-reconstruction  --out                   --out-dir
+      --output-dir            --pair                  --pass                  --patch-size
+      --peak-refinement       --photometric           --planes                --plant-blur
+      --plant-loss            --plant-slip            --powers                --precision-weights
+      --print-json            --pyramid-bands         --pyramid-base          --pyramid-exponent
+      --pyramid-gate          --pyramid-select        --pyramid-sharpen       --quality
+      --recipe                --records               --rect                  --reference
+      --refine-ca             --region-only-master    --region-only-photo     --region-recipe
+      --released              --released-runs         --relief                --reproducibility
+      --resampler             --resampler-cost        --reuse-ca-from         --ripple-hz
+      --run                   --sample                --sensitivity           --sensor-master
+      --sensor-master-placebo  --shift                 --short                 --short-shutter
+      --size                  --spans                 --speed                 --srgb
+      --stats                 --stats-placebo         --stride                --subject
+      --target-n-eff          --threads               --tier                  --uncertainty-repeat-proposals
+      --utc-offset-minutes    --verify-plant          --verify-warp           --web-bind
+      --web-test-failure      --web-test-seconds      --web-test-session      --width
+      --window
+    These are not passing. They are unexamined. A dead --flag
+    cannot be reported by this script in its present form.
+
+FAIL: the partition does not sum to the total found.
+      This script's own bookkeeping is broken; fix it before
+      believing any other line it printed.

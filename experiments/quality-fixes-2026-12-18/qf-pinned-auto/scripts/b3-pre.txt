@@ -1,0 +1,4 @@
+# qf-pinned-auto batch 3, the build before the default commit (exe-pre, 2751b26d4's code): unset is off there.
+# Unset must equal main's off masters: 12-05 3e15e96f (candidate 20), dragonfly 75458842.
+stack ggs-pre-unset D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned-auto\work\ggs-pre-unset\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack dfly-pre-unset D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\qf-pinned-auto\work\dfly-pre-unset\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt

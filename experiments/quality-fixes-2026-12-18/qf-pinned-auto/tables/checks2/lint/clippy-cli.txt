@@ -1,0 +1,73 @@
+error: the loop variable `r` is only used to index `m`
+   --> crates\strehl-cli\src\image_out.rs:405:18
+error: the loop variable `c` is only used to index `v`
+    --> crates\strehl-cli\src\image_out.rs:1461:14
+error: using `chunks_exact` with a constant chunk size
+    --> crates\strehl-cli\src\image_out.rs:1970:43
+error: using `chunks_exact_mut` with a constant chunk size
+    --> crates\strehl-cli\src\image_out.rs:1970:67
+    --> crates\strehl-cli\src\image_out.rs:1970:67
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\strehl-cli\src\merge_cmd.rs:2367:6
+error: this `if` statement can be collapsed
+    --> crates\strehl-cli\src\merge_cmd.rs:3839:13
+error: large size difference between variants
+    --> crates\strehl-cli\src\merge_cmd.rs:5140:1
+error: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\strehl-cli\src\focus-step-cmd.rs:195:8
+error: could not compile `strehl-cli` (lib) due to 8 previous errors
+error: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:17
+error: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:48
+error: variable does not need to be mutable
+   --> crates\strehl-cli\src\merge_cmd\known-scene-benchmark.rs:907:9
+error: function `variance_warp` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:993:19
+error: function `variance_crop` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:996:19
+error: constant `MAX_TRACE` is never used
+  --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:15:7
+error: fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+  --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:24:5
+error: function `f32_hash` is never used
+  --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:54:4
+error: function `prepared` is never used
+  --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:72:15
+error: function `inputs` is never used
+  --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:81:15
+error: function `after` is never used
+  --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:98:15
+error: function `gather_site` is never used
+   --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:107:15
+error: function `field` is never used
+   --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:198:4
+error: the loop variable `arm` is used to index `edges`
+   --> crates\strehl-cli\src\..\..\..\experiments\raw-quality-2026-10-27\insect-blur-phase\full\graph.rs:525:24
+error: the loop variable `r` is only used to index `m`
+   --> crates\strehl-cli\src\image_out.rs:405:18
+error: manual implementation of `.is_multiple_of()`
+    --> crates\strehl-cli\src\image_out.rs:3672:25
+error: the loop variable `r` is used to index `want_m`
+    --> crates\strehl-cli\src\image_out.rs:3919:26
+error: items after a test module
+   --> crates\strehl-cli\src\merge_cmd\fold-trace.rs:160:1
+error: manual implementation of `.is_multiple_of()`
+  --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-probe-fill/independent-tests.rs:99:34
+error: using `chunks_exact` with a constant chunk size
+  --> crates\strehl-cli\src\merge_cmd\sensor-master-tests.rs:24:45
+error: using `chunks_exact` with a constant chunk size
+  --> crates\strehl-cli\src\merge_cmd\sensor-master-tests.rs:49:10
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/m193c-output-grid/registration-derivative.rs:701:17
+error: using `chunks_exact` with a constant chunk size
+   --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:272:28
+error: the loop variable `route` is used to index `merged`
+   --> C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:336:18
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\strehl-cli\src\merge_cmd.rs:2367:6
+error: the loop variable `b` is used to index `valid`
+    --> crates\strehl-cli\src\measured-assembly.rs:3877:22
+error: manual `!RangeInclusive::contains` implementation
+    --> crates\strehl-cli\src\measured-assembly.rs:3879:33
+error: could not compile `strehl-cli` (lib test) due to 33 previous errors

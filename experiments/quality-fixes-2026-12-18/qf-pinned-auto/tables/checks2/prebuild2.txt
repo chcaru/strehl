@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.52s
+gpu no-run exit 0
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 56.39s
+cli no-run exit 0
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-ui)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 48.04s
+ui no-run exit 0
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-edit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.13s
+edit no-run exit 0

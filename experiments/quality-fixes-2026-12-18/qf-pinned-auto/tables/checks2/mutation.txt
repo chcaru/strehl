@@ -1,0 +1,12 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli)
+test highlight_fusion::tests::a_frames_choice_is_the_setting_the_pass_and_the_count_alone ... FAILED
+test highlight_fusion::tests::auto_takes_lift_from_256_clipped_photosites ... FAILED
+test highlight_fusion::tests::lift_raises_only_clipped_colours_and_keeps_saturated_glints ... ok
+test highlight_fusion::tests::still_clipped_planes_count_from_256_samples_and_are_named ... ok
+test highlight_fusion::tests::clipped_photosites_count_the_active_area_at_the_companions_pin ... FAILED
+test highlight_fusion::tests::a_lone_frame_reads_each_colour_from_its_own_photosites ... ok
+thread 'highlight_fusion::tests::a_frames_choice_is_the_setting_the_pass_and_the_count_alone' (12012) panicked at crates\strehl-cli\src\highlight-fusion.rs:6009:17:
+thread 'highlight_fusion::tests::auto_takes_lift_from_256_clipped_photosites' (23224) panicked at crates\strehl-cli\src\highlight-fusion.rs:5996:9:
+thread 'highlight_fusion::tests::clipped_photosites_count_the_active_area_at_the_companions_pin' (31256) panicked at crates\strehl-cli\src\highlight-fusion.rs:6047:9:
+test result: FAILED. 27 passed; 3 failed; 2 ignored; 0 measured; 723 filtered out; finished in 0.95s
+test exit 101

@@ -609,6 +609,10 @@ struct Loaded {
     rebuilt_weight: Option<f32>,
     /// Survey N13: the shorter highlight groups fused into it.
     ladder: Option<LadderOutcome>,
+    /// [`PinnedHue::Auto`]: [`clipped_photosites`] of the shortest rung fused
+    /// into it (its own member 1 without a ladder), counted at decode; 0 for
+    /// any other setting (not counted).
+    clipped: usize,
 }
 
 impl Drop for Loaded {
@@ -927,14 +931,29 @@ fn decode_companion_traced(r: &CompanionRef) -> Result<Arc<Loaded>> {
         r.companion_plane,
         r.residual,
     )?;
+    // Lane qf-pinned-auto: the companion's own clipping, counted on the
+    // decoded samples before a ladder rewrites them, only for `auto`.
+    let auto = matches!(pinned_hue(), Ok(PinnedHue::Auto));
+    let own = if auto { clipped_photosites(&m1) } else { 0 };
     // Survey N13: the plane's shorter highlight groups, fused into this one.
-    let ladder = (!r.rungs.is_empty()).then(|| merge_ladder(r, &mut m1, &mut group, &noise));
+    let (ladder, rung_clipped) = if r.rungs.is_empty() {
+        (None, Vec::new())
+    } else {
+        let (o, c) = merge_ladder(r, &mut m1, &mut group, &noise, auto);
+        (Some(o), c)
+    };
+    // The shortest rung fused: the companion itself, or the ladder's last.
+    let clipped = match &ladder {
+        Some(o) if o.rungs > 1 => rung_clipped.get(o.rungs - 2).copied().unwrap_or(0),
+        _ => own,
+    };
     Ok(Arc::new(Loaded {
         frames: std::sync::RwLock::new(Some((m1, group))),
         gate,
         rebuilt: rebuilt.is_some(),
         rebuilt_weight: rebuilt,
         ladder,
+        clipped,
     }))
 }
 
@@ -1138,8 +1157,9 @@ fn merge_ladder(
     m1: &mut strehl_raw::Frame,
     group: &mut Option<MeasuredGroup>,
     noise: &NoiseModel,
-) -> LadderOutcome {
-    let decoded = r
+    count: bool,
+) -> (LadderOutcome, Vec<usize>) {
+    let decoded: Vec<RungInput> = r
         .rungs
         .iter()
         .map(|rung| RungInput {
@@ -1158,9 +1178,19 @@ fn merge_ladder(
     // The plan journal keeps each rung's pair measurement under the fused
     // companion's whole identity (every rung's files and commanded ratio).
     let plan = r.plan.as_deref().and_then(|j| Some((j, r.plan_ids()?)));
-    tr(Step::HlLadder, || {
+    // Lane qf-pinned-auto: each rung's own clipping, before the fuse rescales
+    // it (0 for a rung that could not be read, and when not counting).
+    let clipped: Vec<usize> = decoded
+        .iter()
+        .map(|rung| match (&rung.frames, count) {
+            (Ok((f, _)), true) => clipped_photosites(f),
+            _ => 0,
+        })
+        .collect();
+    let outcome = tr(Step::HlLadder, || {
         fuse_ladder_planned(m1, group, noise, decoded, plan)
-    })
+    });
+    (outcome, clipped)
 }
 
 /// A rung's pair measurement (its ratio to the rung before and its shift
@@ -1852,7 +1882,8 @@ fn ramp(v: u16, black: f32, full: f32) -> f32 {
 
 /// `STREHL_HIGHLIGHT_PINNED_HUE` (lane qf-pinned, log Q17): what the blend
 /// takes where the companion itself pins. Unset, empty or `off`: each
-/// colour's own companion sample, as before (byte-identical). `lift`: at a
+/// colour's own companion sample, as before (byte-identical); since lane
+/// qf-pinned-auto's default commit, unset or empty is `auto`. `lift`: at a
 /// photosite where any colour's companion sample reaches its pin
 /// (`companion_pin`, raw), each colour whose own sample is at [`LIFT_OWN`]
 /// of that pin or more (clipped, or nearly) is raised to the photosite's
@@ -1868,14 +1899,83 @@ fn ramp(v: u16, black: f32, full: f32) -> f32 {
 /// photosite's colours are the quad's four sites. The lateral-colour
 /// preview takes each colour's own sample whatever the value
 /// ([`plan_for`]), so its measurements are the off render's.
+///
+/// `auto` (lane qf-pinned-auto): each fused frame takes `lift` only when its
+/// companion holds [`AUTO_MIN_CLIPPED`] photosites or more at the
+/// companion's own pin in the shortest exposure rung fused into it
+/// ([`clipped_photosites`], counted on the decoded companion, a pure function
+/// of its files); every other frame takes the off path exactly (no maxima,
+/// no extra device planes). A stack with no such frame is the off render byte
+/// for byte.
 pub(crate) const PINNED_HUE_ENV: &str = "STREHL_HIGHLIGHT_PINNED_HUE";
 
 /// [`PINNED_HUE_ENV`]'s value.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum PinnedHue {
-    #[default]
     Off,
     Lift,
+    /// [`PINNED_HUE_ENV`]`=auto`, the default (lane qf-pinned-auto, on the
+    /// owner's yes): lift on the frames whose companion is clipped
+    /// ([`auto_choice`]); a frame's fusion holds `Off` or `Lift`.
+    #[default]
+    Auto,
+}
+
+/// [`PinnedHue::Auto`]: a fused frame takes `lift` when its companion holds
+/// this many photosites at the companion's own pin in its shortest fused
+/// rung. The Checks sentence's plane threshold (256 samples, about 64 quads,
+/// the capture's own reaction threshold, log Q8) in photosites: a highlight
+/// the shortest exposure did not hold, not a few stray photosites (the
+/// ladder capture of 2026-12-06 has 1 such photosite in one frame).
+pub(crate) const AUTO_MIN_CLIPPED: usize = 256;
+
+/// [`PinnedHue::Auto`]'s choice for a frame whose companion holds `clipped`
+/// photosites at its own pin ([`clipped_photosites`]). The same function on
+/// every fold and every pass, so the CPU and the device fold decide alike.
+pub(crate) fn auto_choice(clipped: usize) -> PinnedHue {
+    if clipped >= AUTO_MIN_CLIPPED {
+        PinnedHue::Lift
+    } else {
+        PinnedHue::Off
+    }
+}
+
+/// What a fused frame's blend takes: `Off` in the lateral-colour preview
+/// (which blends as off whatever the setting), [`auto_choice`] of the
+/// companion's clipped count under `auto`, else the setting. Its inputs are
+/// the setting, the pass and the companion's count: no fold, mode, cache or
+/// journal enters it, so the CPU fold, the device's fold and the CPU
+/// consumers of a device run decide a frame alike.
+pub(crate) fn frame_choice(setting: PinnedHue, preview: bool, clipped: usize) -> PinnedHue {
+    match setting {
+        _ if preview => PinnedHue::Off,
+        PinnedHue::Auto => auto_choice(clipped),
+        chosen => chosen,
+    }
+}
+
+/// Photosites of a decoded frame's active area at the companion's own pin
+/// (black-subtracted, at `ramp_levels(full).2` of the container's room above
+/// black, the level the blend counts as near the companion's pin): what
+/// [`PinnedHue::Auto`] reads, counted once per decoded companion.
+pub(crate) fn clipped_photosites(frame: &strehl_raw::Frame) -> usize {
+    let black = frame.levels.black;
+    let full = f32::from(CONTAINER_MAX_DN) - black;
+    let (_, _, pin) = ramp_levels(full);
+    // The smallest raw code the f32 test `v - black >= pin` admits, so the
+    // pass is one integer comparison a photosite (a compiler vectorises it).
+    let Some(at) = (0..=u16::MAX).find(|&v| f32::from(v) - black >= pin) else {
+        return 0;
+    };
+    let (ax, ay) = (frame.active.x, frame.active.y);
+    let (w, h) = (frame.active.width, frame.active.height);
+    (0..h)
+        .into_par_iter()
+        .map(|y| {
+            let row = &frame.data[(ay + y) * frame.stride + ax..][..w];
+            row.iter().map(|&v| usize::from(v >= at)).sum::<usize>()
+        })
+        .sum()
 }
 
 /// [`PinnedHue::Lift`]: a colour counts as clipped from this share of the
@@ -1885,9 +1985,13 @@ pub(crate) const LIFT_OWN: f32 = 0.9;
 
 fn parse_pinned_hue(v: Option<&str>) -> std::result::Result<PinnedHue, String> {
     match v.map(str::trim) {
-        None | Some("") | Some("off") => Ok(PinnedHue::Off),
+        // The default is `auto`; `off` gives the render of before.
+        None | Some("") | Some("auto") => Ok(PinnedHue::Auto),
+        Some("off") => Ok(PinnedHue::Off),
         Some("lift") => Ok(PinnedHue::Lift),
-        Some(other) => Err(format!("{PINNED_HUE_ENV}={other:?}: expected off or lift")),
+        Some(other) => Err(format!(
+            "{PINNED_HUE_ENV}={other:?}: expected off, lift or auto"
+        )),
     }
 }
 
@@ -3014,6 +3118,9 @@ pub(crate) struct Fusion {
     weights: Option<[Vec<f32>; 2]>,
     /// [`PINNED_HUE_ENV`].
     pinned: PinnedHue,
+    /// [`clipped_photosites`] of the companion (0 unless the setting is
+    /// [`PinnedHue::Auto`]).
+    clipped: usize,
 }
 
 /// The ramp's start and span, the pin, and the companion's pin, as the
@@ -3059,10 +3166,8 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
     // A value the switch does not know fails the render, not the frame. The
     // lateral-colour preview blends as off, so the refinement it measures,
     // and the reference tiles it predicts, are the off render's.
-    let pinned = match pinned_hue()? {
-        PinnedHue::Lift if crate::merge_cmd::ca_preview_active() => PinnedHue::Off,
-        chosen => chosen,
-    };
+    let setting = pinned_hue()?;
+    let preview = crate::merge_cmd::ca_preview_active();
     // The fold has come this far in its pass: companions only earlier frames
     // used need not stay decoded ([`evict`]).
     if i.bands.is_none()
@@ -3072,7 +3177,15 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
         FOLD_AT.fetch_max(pos, std::sync::atomic::Ordering::Relaxed);
     }
     match prepare(&i, &r, mode) {
-        Ok(f) => Ok(Some(Fusion { pinned, ..f })),
+        Ok(f) => {
+            // The same choice for every `mode`: it takes no fold input.
+            let pinned = frame_choice(setting, preview, f.clipped);
+            let mut f = Fusion { pinned, ..f };
+            if setting == PinnedHue::Auto {
+                f.record.auto = Some((pinned == PinnedHue::Lift, f.clipped));
+            }
+            Ok(Some(f))
+        }
         // A partial consumer without the fold's measurements: silently the
         // base exposure (the fold's account stands).
         Err(Refusal(why)) if why.is_empty() => Ok(None),
@@ -3124,6 +3237,9 @@ struct Record {
     partial: bool,
     /// The companion is the next plane's ([`handover_gated`]).
     borrowed: bool,
+    /// [`PinnedHue::Auto`]: whether this frame took the lift path, and its
+    /// companion's [`clipped_photosites`].
+    auto: Option<(bool, usize)>,
 }
 
 impl Record {
@@ -3908,6 +4024,7 @@ fn prepare(
         started,
         weights: None,
         pinned: PinnedHue::Off,
+        clipped: l.clipped,
     })
 }
 
@@ -4738,6 +4855,10 @@ fn note_fused(r: &CompanionRef, record: Record, seconds: f64) {
             "base_pinned_sites": record.pinned,
             "pinned_not_fully_replaced": record.pinned_unreplaced,
             "companion_near_pin": record.companion_pinned,
+            "pinned_hue_auto": record.auto.map(|(lift, clipped)| serde_json::json!({
+                "lift": lift,
+                "companion_clipped_photosites": clipped,
+            })),
             "seconds": seconds,
             "seconds_load_shift_bright_ratio_sites_gather": record.steps,
             "partial": record.partial,
@@ -4795,7 +4916,7 @@ pub(crate) fn report_use() {
         s.fused.len(),
         s.refused.values().next().map(String::as_str),
         raised.then(|| if ceiling_guarded() { "held" } else { "raised" }),
-        still_clipped(&s).map(|c| (c, matches!(pinned_hue(), Ok(PinnedHue::Lift)))),
+        still_clipped(&s).map(|c| (c, lifted(&s))),
     );
 }
 
@@ -4830,6 +4951,37 @@ fn still_clipped(s: &Stats) -> Option<StillClipped> {
         first: *planes.first()?,
         last: *planes.last()?,
     })
+}
+
+/// Whether the clipped colours were lifted: `lift`, or `auto` on at least one
+/// fused frame.
+fn lifted(s: &Stats) -> bool {
+    match pinned_hue() {
+        Ok(PinnedHue::Lift) => true,
+        Ok(PinnedHue::Auto) => s.fused.values().any(|r| r.auto.is_some_and(|(l, _)| l)),
+        _ => false,
+    }
+}
+
+/// [`PinnedHue::Auto`]'s account for the highlights line: on how many fused
+/// planes it took the lift path, and the companions' largest clipped count.
+fn auto_note(s: &Stats) -> Option<String> {
+    if !matches!(pinned_hue(), Ok(PinnedHue::Auto)) {
+        return None;
+    }
+    let decided: Vec<(bool, usize)> = s.fused.values().filter_map(|r| r.auto).collect();
+    let lifted = decided.iter().filter(|(l, _)| *l).count();
+    let most = decided.iter().map(|(_, c)| *c).max().unwrap_or(0);
+    Some(format!(
+        "{PINNED_HUE_ENV}=auto: the lift path on {lifted} of {} fused planes (a companion with at least \
+         {AUTO_MIN_CLIPPED} photosites at its own pin in its shortest rung; the most on a plane {most}){}",
+        decided.len(),
+        if lifted == 0 {
+            ", every plane the off path"
+        } else {
+            ""
+        }
+    ))
 }
 
 /// The plain words for [`still_clipped`], as the render's highlights line
@@ -4954,9 +5106,12 @@ fn summary_of(s: &Stats) -> Option<String> {
         .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), k| {
             (a.min(*k), b.max(*k))
         });
-    let lifted = matches!(pinned_hue(), Ok(PinnedHue::Lift));
     let plan_note = match still_clipped(s) {
-        Some(c) => format!("{plan_note}; {}", still_clipped_words(c, lifted)),
+        Some(c) => format!("{plan_note}; {}", still_clipped_words(c, lifted(s))),
+        None => plan_note,
+    };
+    let plan_note = match auto_note(s) {
+        Some(n) => format!("{plan_note}; {n}"),
         None => plan_note,
     };
     Some(format!(
@@ -5824,11 +5979,96 @@ mod tests {
         }
     }
 
+    /// Lane qf-pinned-auto: `auto` parses; its choice turns on at 256
+    /// clipped photosites, as a pure function of the count, so every fold
+    /// and pass that plans a frame decides it alike.
+    #[test]
+    fn auto_takes_lift_from_256_clipped_photosites() {
+        assert_eq!(parse_pinned_hue(Some("auto")), Ok(PinnedHue::Auto));
+        assert_eq!(auto_choice(0), PinnedHue::Off);
+        assert_eq!(
+            auto_choice(1),
+            PinnedHue::Off,
+            "the ladder capture's lone photosite"
+        );
+        assert_eq!(auto_choice(AUTO_MIN_CLIPPED - 1), PinnedHue::Off);
+        assert_eq!(auto_choice(AUTO_MIN_CLIPPED), PinnedHue::Lift);
+        assert_eq!(auto_choice(32_903), PinnedHue::Lift);
+    }
+
+    /// Lane qf-pinned-auto: the frame's choice, as `plan_for` makes it for
+    /// the CPU fold, the device's fold and the CPU consumers alike (it takes
+    /// no mode): the preview blends as off whatever the setting; `off` and
+    /// `lift` ignore the count; `auto` follows it at the threshold.
+    #[test]
+    fn a_frames_choice_is_the_setting_the_pass_and_the_count_alone() {
+        use PinnedHue::{Auto, Lift, Off};
+        for n in [0, 1, AUTO_MIN_CLIPPED - 1, AUTO_MIN_CLIPPED, 15_019] {
+            for s in [Off, Lift, Auto] {
+                assert_eq!(frame_choice(s, true, n), Off, "the preview, {s:?} {n}");
+            }
+            assert_eq!(frame_choice(Off, false, n), Off);
+            assert_eq!(frame_choice(Lift, false, n), Lift);
+        }
+        assert_eq!(frame_choice(Auto, false, 0), Off);
+        assert_eq!(frame_choice(Auto, false, AUTO_MIN_CLIPPED - 1), Off);
+        assert_eq!(frame_choice(Auto, false, AUTO_MIN_CLIPPED), Lift);
+        assert_eq!(frame_choice(Auto, false, 15_019), Lift);
+    }
+
+    /// Lane qf-pinned-auto: the clipped count reads the active area at the
+    /// companion's own pin; a planted frame turns `auto` on and off at the
+    /// threshold, and the padding outside the active area does not count.
+    #[test]
+    fn clipped_photosites_count_the_active_area_at_the_companions_pin() {
+        let dark = |x: f32, y: f32| {
+            let _ = (x, y);
+            100.0
+        };
+        let mut f = scene_frame(1.0, 7, &dark);
+        assert_eq!(clipped_photosites(&f), 0);
+        let black = f.levels.black;
+        let full = f32::from(CONTAINER_MAX_DN) - black;
+        let (_, _, pin) = ramp_levels(full);
+        let at = (black + pin).ceil() as u16;
+        let under = at - 2;
+        let (ax, ay, w) = (f.active.x, f.active.y, f.active.width);
+        let plant = |f: &mut strehl_raw::Frame, n: usize, v: u16| {
+            for i in 0..n {
+                let (x, y) = (ax + i % w, ay + i / w);
+                f.data[y * f.stride + x] = v;
+            }
+        };
+        plant(&mut f, AUTO_MIN_CLIPPED - 1, at);
+        assert_eq!(clipped_photosites(&f), AUTO_MIN_CLIPPED - 1);
+        assert_eq!(auto_choice(clipped_photosites(&f)), PinnedHue::Off);
+        plant(&mut f, AUTO_MIN_CLIPPED, at);
+        assert_eq!(auto_choice(clipped_photosites(&f)), PinnedHue::Lift);
+        // Just under the pin does not count.
+        let mut g = scene_frame(1.0, 7, &dark);
+        plant(&mut g, 1000, under);
+        assert_eq!(clipped_photosites(&g), 0);
+        // Clipped samples in the padding outside the active area do not
+        // count either.
+        let mut h = scene_frame(1.0, 7, &dark);
+        for x in 0..f.active.x {
+            for y in 0..h.buffer_height {
+                let i = y * h.stride + x;
+                h.data[i] = CONTAINER_MAX_DN;
+            }
+        }
+        assert_eq!(clipped_photosites(&h), 0);
+    }
+
     /// Lane qf-pinned: the switch reads off, lift, or fails.
     #[test]
     fn the_pinned_hue_switch_is_off_unless_lift_and_refuses_anything_else() {
-        assert_eq!(parse_pinned_hue(None), Ok(PinnedHue::Off));
-        assert_eq!(parse_pinned_hue(Some("")), Ok(PinnedHue::Off));
+        assert_eq!(
+            parse_pinned_hue(None),
+            Ok(PinnedHue::Auto),
+            "the default is auto"
+        );
+        assert_eq!(parse_pinned_hue(Some("")), Ok(PinnedHue::Auto));
         assert_eq!(parse_pinned_hue(Some("off")), Ok(PinnedHue::Off));
         assert_eq!(parse_pinned_hue(Some(" lift ")), Ok(PinnedHue::Lift));
         assert!(
@@ -5836,7 +6076,7 @@ mod tests {
             "the first build's value is gone"
         );
         assert!(parse_pinned_hue(Some("Lift")).is_err());
-        assert_eq!(PinnedHue::default(), PinnedHue::Off);
+        assert_eq!(PinnedHue::default(), PinnedHue::Auto);
     }
 
     /// Each photosite group is one site's three colours, the same
