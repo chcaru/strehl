@@ -274,9 +274,57 @@ fn the_ground_is_never_lifted() {
     );
 }
 
+/// Fields tests keep remembered while they hold a [`Pin`]. This binary's
+/// tests share Relief's process-wide cache and run in parallel: a test that
+/// asserts a field was kept, not rebuilt, would otherwise see it forgotten
+/// whenever the tests beside it made [`REMEMBERED`] others between its two
+/// calls (hunt log Q58: 27 of 200 parallel runs failed so).
+static PINNED: Mutex<Vec<(u64, Arc<Slot>)>> = Mutex::new(Vec::new());
+
+/// Keeps the slot of one field key remembered until dropped.
+struct Pin(u64);
+
+fn pin(image: &LinearImage, recipe: &DevelopmentRecipe) -> Pin {
+    let key = field_key(image, recipe).1;
+    let kept = slot(key);
+    PINNED
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .push((key, kept));
+    Pin(key)
+}
+
+impl Drop for Pin {
+    fn drop(&mut self) {
+        PINNED
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .retain(|(k, _)| *k != self.0);
+    }
+}
+
+/// Called by [`slot`] (tests only) before it looks for `key`: a pinned slot
+/// the cache has forgotten is put back, so every caller for `key` meets the
+/// same slot and the same field.
+pub(super) fn keep_pinned(fields: &mut Fields, key: u64) {
+    if fields.iter().any(|(k, _)| *k == key) {
+        return;
+    }
+    if let Some((_, kept)) = PINNED
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .find(|(k, _)| *k == key)
+    {
+        fields.push((key, kept.clone()));
+    }
+}
+
 /// The field reads no part of the look: an edit of exposure, contrast or a
 /// colour keeps the same field (no rebuild); the strength or the
-/// neighbourhood stage makes another. The hold follows the look.
+/// neighbourhood stage makes another. The hold follows the look. The first
+/// field is pinned: the parallel tests beside this one must not make the
+/// cache forget it between the calls (the cache's bound is not under test).
 #[test]
 fn a_look_edit_keeps_the_field() {
     let image = beetle(128);
@@ -285,6 +333,7 @@ fn a_look_edit_keeps_the_field() {
         relief: RELIEF_REFERENCE,
         ..Default::default()
     };
+    let _kept = pin(&image, &recipe);
     let first = relief(&image, &recipe, None, &cancel).unwrap().unwrap();
     let mut edited = recipe.clone();
     edited.global.exposure = 0.7;

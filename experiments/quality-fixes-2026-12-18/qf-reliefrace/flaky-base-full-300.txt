@@ -1,0 +1,43 @@
+exe C:\strehl-scratch\impl\qf-reliefrace\bin\base-tests.exe
+sha256 ec21f19847c920bba920e20f001a3aeceefd1b5d4a19efdef4220222e4c87c9d
+args []
+runs 300
+run 11 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (34824) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 43 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (104980) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 55 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (42152) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 60 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (34204) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 83 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (59628) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 87 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (105000) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 91 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (57908) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 94 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (51644) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 126 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (46716) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 132 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (105896) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 156 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (43056) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 157 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (35920) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 177 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (97780) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 195 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (97412) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 206 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (101656) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 240 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (101516) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 267 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (676) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 272 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (40508) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+run 284 exit 101 test result: FAILED. 138 passed; 1 failed failed=['relief::tests::a_look_edit_keeps_the_field']
+   thread 'relief::tests::a_look_edit_keeps_the_field' (10428) panicked at crates\strehl-edit\src\relief-tests.rs:294:5:
+19 of 300 runs failed (planned 300); args []; failing tests {'relief::tests::a_look_edit_keeps_the_field': 19}; 250 s

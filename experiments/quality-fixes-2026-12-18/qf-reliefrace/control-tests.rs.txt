@@ -1,0 +1,38 @@
+
+// TEMPORARY control of lane qf-reliefrace, never committed: the cause made
+// deterministic. Between the two calls this thread itself builds
+// REMEMBERED + 1 other fields, as the parallel tests do by chance.
+fn qf_reliefrace_control(pinned: bool) -> bool {
+    let image = beetle(112);
+    let cancel = AtomicBool::new(false);
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let _kept = pinned.then(|| pin(&image, &recipe));
+    let first = relief(&image, &recipe, None, &cancel).unwrap().unwrap();
+    for k in 0..=REMEMBERED as u32 {
+        let other = beetle(40 + k);
+        field(&other, &recipe, None, &cancel).unwrap().unwrap();
+    }
+    let mut edited = recipe.clone();
+    edited.global.exposure = 0.7;
+    let second = relief(&image, &edited, None, &cancel).unwrap().unwrap();
+    Arc::ptr_eq(&first.field, &second.field)
+}
+
+#[test]
+#[ignore]
+fn qf_reliefrace_control_unpinned_is_rebuilt() {
+    let kept = qf_reliefrace_control(false);
+    println!("unpinned: same field = {kept}");
+    assert!(!kept, "the control: without the pin the field must be forgotten and rebuilt");
+}
+
+#[test]
+#[ignore]
+fn qf_reliefrace_control_pinned_is_kept() {
+    let kept = qf_reliefrace_control(true);
+    println!("pinned: same field = {kept}");
+    assert!(kept, "the pin must keep the field");
+}
