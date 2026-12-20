@@ -4403,8 +4403,7 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_HIGHLIGHT_PINNED_HUE": Declared(
         kind="quality",
-        default="auto (a fused frame lifts only when its companion holds 256 photosites at its pin; "
-        "`off` gives the render of before)",
+        default="off (each colour blends its own companion sample, as before)",
         verified="code",
         backend="pyramid",
         evidence=(
@@ -4416,8 +4415,7 @@ REGISTRY: dict[str, Declared] = {
             "photosites at its own pin in its shortest fused rung (auto_choice, clipped_photosites), else the off "
             "path exactly; anything but off, lift or auto fails the render at its start. Off byte-identical."
         ),
-        note="Lane qf-pinned (quality fixes of 2026-12-18, Q17): violet inside white where every rung pins; "
-        "default auto since lane qf-pinned-auto's default commit (the owner's yes).",
+        note="Lane qf-pinned (quality fixes of 2026-12-18, Q17): violet inside white where every rung pins; off.",
     ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",
