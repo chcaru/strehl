@@ -5999,7 +5999,7 @@ mod tests {
         let at = (black + pin).ceil() as u16;
         let under = at - 2;
         let (ax, ay, w) = (f.active.x, f.active.y, f.active.width);
-        let mut plant = |f: &mut strehl_raw::Frame, n: usize, v: u16| {
+        let plant = |f: &mut strehl_raw::Frame, n: usize, v: u16| {
             for i in 0..n {
                 let (x, y) = (ax + i % w, ay + i / w);
                 f.data[y * f.stride + x] = v;
