@@ -1,0 +1,4 @@
+# Batch 7 (w2): diagnosis of the dragonfly's remaining cluster: the global window 73..83 made through this lane's mechanism (every cell, every level, taper 0.5), against the review's Dw5 (planes 73..83 only, own solve); and today's dragonfly unclamped.
+stack Dglob w2 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-glob73-83\window.json
+stack Dwin2u w2 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-q\window.json STREHL_HULL=unclamped
+stack Dwin2 w2 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-q\window.json

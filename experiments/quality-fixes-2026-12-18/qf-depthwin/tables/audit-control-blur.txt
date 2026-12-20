@@ -1,0 +1,43 @@
+today ../qf-review-fusion/work/L0s/master.tiff
+arm control: today blurred sigma 0.7 px
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00005
+detail: textured tiles 454 (band-1 rms over 4 x 0.00261); band 1 ratio p1 0.679 p50 0.733; band 2 ratio p1 0.868 p50 0.892; tiles under 0.85 in either band: 452
+noise: smoothest lit tenth 269 tiles, band-1 ratio median 0.673 p90 0.713
+voids: pixels 51 in 44 components; components of 4 px or more: 1 (largest 4)
+holes (voids that are also local holes in the arm and not in today): pixels 6, components of 4 px or more: 0 (largest 2)
+ground: tiles 10903, largest change of the tile mean 6.18e-05
+changed (|d| > 3 % and 0.002): share of the frame 0.0706; tiles with over 5 % of px changed 2820
+luma mean ratio over lit tiles: median 1.0000 p1 0.9963 p99 1.0048
+  void component 4 px at (4582, 2134)
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (4608, 448): 0.292, 0.0001, 0.679, 0.003
+  (3008, 3904): 0.277, 0.0001, 0.729, 0.000
+  (4160, 576): 0.255, 0.0001, 0.751, 0.000
+  (3904, 1024): 0.252, 0.0001, 0.668, 0.001
+  (2176, 5248): 0.249, 0.0001, 0.700, 0.002
+  (2240, 2816): 0.236, 0.0001, 0.731, 0.000
+  (4096, 768): 0.235, 0.0001, 0.618, 0.000
+  (4736, 6080): 0.235, 0.0001, 0.728, 0.000
+  (2368, 3264): 0.230, 0.0001, 0.765, 0.001
+  (6080, 2624): 0.227, 0.0001, 0.770, 0.001
+  (5120, 256): 0.226, 0.0002, 0.699, 0.002
+  (2560, 3072): 0.220, 0.0001, 0.767, 0.000
+  (6336, 4160): 0.220, 0.0001, 0.597, 0.000
+  (6080, 3968): 0.217, 0.0001, 0.600, 0.000
+  (6016, 2688): 0.217, 0.0001, 0.594, 0.000
+  (3392, 320): 0.214, 0.0001, 0.563, 0.002
+  (3072, 1856): 0.213, 0.0001, 0.801, 0.000
+  (7168, 3136): 0.212, 0.0004, 0.689, 0.006
+  (6208, 2240): 0.210, 0.0002, 0.774, 0.000
+  (7168, 3584): 0.210, 0.0001, 0.761, 0.000
+10 textured tiles losing most detail (x, y: band1, band2 ratio):
+  (4864, 3456): 0.676, 0.885
+  (4864, 2368): 0.677, 0.877
+  (4288, 3648): 0.677, 0.896
+  (4864, 3136): 0.678, 0.878
+  (4672, 2496): 0.679, 0.884
+  (5440, 3840): 0.679, 0.885
+  (5120, 3712): 0.680, 0.876
+  (4672, 2432): 0.680, 0.883
+  (5440, 3776): 0.680, 0.882
+  (4288, 3712): 0.681, 0.883

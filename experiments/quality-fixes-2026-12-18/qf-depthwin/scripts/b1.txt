@@ -1,0 +1,2 @@
+# Batch 1: today's weevil (candidate 20, own solve, depth map on): the held-out capture's plain render, its map and its warp maps.
+stack Wc20 c20 D:\StrehlCaptures\stack-1795460665629-8651

@@ -1,0 +1,4 @@
+# Batch 9: HDR exports of the windowed masters with each published recipe and speed (candidate 20's develop, as qf-restack exported today's from the same masters as Loff, Doff, Woff).
+develop XL c20 C:\strehl-scratch\impl\qf-depthwin\work\Lwin3\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\ggs.strehl-edits.json 2
+develop XD c20 C:\strehl-scratch\impl\qf-depthwin\work\Dwin3\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0
+develop XW c20 C:\strehl-scratch\impl\qf-depthwin\work\Wwin3\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\gw.strehl-edits.json 0

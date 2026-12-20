@@ -271,3 +271,125 @@ once their numbers were recorded (the sweep's other masters, `Lmc3`, the identit
 what-if masters, the RAW regions); scratch now about 5 GB. The worktree's `target` folder is left. The RAW
 dump binary was qf-review-restack's, copied, not rebuilt. No key-holding file was opened; only the three
 recipes were copied from the owner's library, read only.
+
+## A depth window (the root's follow-up, 2026-12-19)
+
+The question: does a fold that admits only the planes near the local focus remove the ladder's speckle (and
+the dragonfly's cluster)? The root's hypothesis: in the dim band the fine bands are picked from frames far from
+the band's focus, where the bright stripe's defocus blur spills over it.
+
+**Lines committed before the first render** (written at 09:39 and committed before any render of this section):
+
+- The hypothesis **holds** for the speckle if at some window the **unclamped** band-edge count (box (5500,
+  4760, 80 x 230), the any-colour rule of `wfspeckle.py`) falls to within twice the flat control's count
+  (a flat dim region away from any stripe, unclamped, all planes), while the stripe's fused level is kept
+  (median luma of the stripe body within 10 % of the all-plane render) and the pink patch stays absent.
+- It is **refuted** if the unclamped band-edge count stays above 100 at the narrowest window.
+- Anything between is **partly**, reported with the curve over the windows.
+- The same counts clamped (owner's settings) are reported beside them, with the beside-the-leg box (5130,
+  4610, 200 x 60) and the stripe body (5340, 4770, 128 x 128).
+
+### Result: refuted by the line as written; partly on the control (MEASURED)
+
+**How the windows were made.** No existing switch keeps a range of planes in a four-shot stack (`--max-frames`
+keeps the first n; region repair, which builds everything from a source range, is refused with colour carry;
+`STREHL_ONLY_FRAME` keeps one frame). So a diagnostic was added on this branch, in its own commit and as
+[qf-fusion/window/plane-window.patch](qf-fusion/window/plane-window.patch): `STREHL_QF_PLANE_WINDOW=<lo>-<hi>`
+keeps base planes `lo..=hi` (zero-based) in `pixel-shift-cmd.rs`'s `discover`, their companions following.
+Build `rv2` (the lane head plus this, `cargo build --locked --release`, exit 0, "Compiling strehl-cli",
+`strehl.exe` SHA-256 `c68b0b8b...`). A 135-frame warp map is refused for a subset ("not fitted on this
+bracket"), so each window solved its own alignment; each windowed master was registered to the all-plane master
+by phase correlation of log green over (4600..5900, 4300..5300) (shifts (-2, -6) to (-4, -10) px) and every box
+read at the shifted place. Owner's settings otherwise; candidate 20 for the all-plane arms (`L0s` own solve
+`6816d8d2...`, equal to the installed build's master; `Lunc` the same with `STREHL_HULL=unclamped`).
+
+**The focus** (the render's own depth map, `result.depth.tif`, fractional plane index, cells of 16 master px;
+`tables/window-depth-levels.txt`): band edge median 93.6 (p10 89.6, p90 94.8), the white stripe beside it
+(5380, 4740, 60 x 250) 94.2 (84.4 to 98.1), the leg box 105.6, the pink patch 100.5 (86.5 to 104.7). The band's
+in-focus range across the box is about 5 planes (p10 to p90). Windows centred on index 93: +-3, +-5, +-10, +-20.
+
+**The control first.** The flat dim boxes away from any stripe (`flatbox.py`: median green within 25 % of the
+band edge's, over 600 px from any pixel over 4 x white, the least textured) read 629 to 1049 per 10 000 px with
+the any-colour rule (165 to 292 green), clamped and unclamped alike (the clamp does not act there). This dim
+elytron is textured: the counter reads its own surface at that level. The committed lines were set without that
+number, and against it they cannot both be read: the "holds" count (within twice the control, about 1400) is
+met at every window **and with all planes**, and the "refuted" count (over 100 at the narrowest window) is met
+too, since the control itself reads 557 at +-3. By the letter: **refuted** (418 > 100 at +-3). The line was
+mis-set; the curve against the control is the informative reading.
+
+Band edge (5500, 4760, 80 x 230), any colour / green per 10 000 px (`tables/window-measures.txt`):
+
+| Planes | all (135) | +-20 | +-10 | +-5 | +-3 |
+| --- | --- | --- | --- | --- | --- |
+| Unclamped | 937 / 372 | 880 / 194 | 743 / 153 | 535 / 100 | 418 / 77 |
+| Clamped (owner's) | 567 / 171 | 727 / 167 | 707 / 146 | 510 / 97 | 385 / 72 |
+| Flat control 1 (4080, 5320), unclamped | 707 / 272 | 735 / 292 | 730 / 293 | 534 / 187 | 557 / 187 |
+| Band edge / flat 1, unclamped, any | 1.33 | 1.20 | 1.02 | 1.00 | 0.75 |
+| Band edge median green, clamped | 0.0445 | 0.0499 | 0.0512 | 0.0520 | 0.0520 |
+
+- **What the window does to the band** (MEASURED, crops `window/win-edge-*`): with all planes and the clamp off
+  the band beside the stripe collapses to black (median green 0.0285 against 0.0445 clamped, the inside box at
+  0): the reconstruction under-shoots far beside the stripe. At +-20 a little of that is left; at +-5 and +-3
+  none, and the clamped and unclamped renders are nearly the same (535 / 510, 418 / 385): **the clamp no
+  longer acts, because the reconstruction no longer falls under the frames' floor.** The band edge's excess over
+  ordinary surface is gone from +-10 down, and the edge-specific bright green speckle is gone in the picture: the
+  band shows one even fine texture from its middle to its edge, like the elytron away from the stripe.
+- **The stripe beside the band** (its focus 94, inside every window): p99 luma 24.0 with all planes, 23.2 to
+  25.4 in the windows; share over 4 x white 0.19 to 0.21; median 0.31 to 0.34. Kept, within 10 % at p99.
+- **The pink patch** (focus 100.5): magenta px (the lane's `patchvals` rule, r 20) 9 with all planes, 109 to 115
+  in windows centred on 93 (the patch at or past the window's edge), 39 in a window centred on its own focus
+  (90..110, `Lp10`), where the crop shows it as the all-plane render does (`window/win-patch-*`). So the patch
+  returns when the window misses its focus; at its own focus it stays fixed (one render).
+- **Level**: the windowed renders are about 17 % brighter in the band and also on the flat control far from any
+  stripe (flat 3: 0.0414 -> 0.049). Not explained (UNVERIFIED): fewer planes in the base level's mean, or the
+  restoration measured on fewer frames.
+
+**Reading** (DERIVED): the root's mechanism holds for the band edge in the sense that matters. The planes far
+from the band's focus make the coarse under-shoot beside the stripe; without them the reconstruction stays inside
+the frames' range, the clamp does nothing, and no speckle band forms. What does not vanish is the elytron's
+ordinary fine texture, which the counter also reads (hence the mis-set line).
+
+### The dragonfly's cluster with a window (MEASURED)
+
+Own solve `D0s` (candidate 20, `754588422...`, equal to the installed build's): the cluster's focus index 78.4
+(77.5 to 78.7), the next block's 71.7. Window 73..83 (+-5), registered shift (-12, 4) (a weak correlation peak,
+0.03: read with care; the crop agrees). `scatter.py box`: the cluster block 1.53 -> 0.28, the next block 0.75 ->
+0.68, the 128 px box's maximum 1.53 -> 0.54. In the crop (`window/win-dfly-cluster-*`) the red, magenta, blue and
+yellow blocks are gone; a soft white glint with a faint pink tint is left. Agrees with the lane's frame subsets
+(in-focus fused frames only: 0.19).
+
+### What a per-pixel version needs, and the existing switch
+
+- A centre per pixel (the depth map serves for smooth surfaces: the band, the stripe and the cluster each had a
+  coherent focus here) and a width of a few planes (here +-5 was enough, +-10 nearly; the band's in-focus spread
+  is about 5). At depth steps a single centre is wrong on one side: that is what the veil lane's near-surface
+  matte (variant 3) adds; its depth surface passed its focus points on three subjects and would serve as the
+  centre, the matte as the step (ARGUED).
+- Every quantity of the fold must be built from the admitted frames only, per pixel: the selection, the mean
+  fallback, the base level and the hull (as `region-repair.rs` does for a region). Coarse levels need the window
+  over their footprint, so near a step the coarse bands still see both sides (ARGUED).
+- An existing switch already weights frames by their distance from a measured per-pixel focus:
+  `STREHL_FUSION=depth` (`pyramid-depth-guide.rs`, Gaussian transfer with a floor). It has no GPU fold: on this
+  four-shot capture it fell to the CPU fold (its log: "gpu fold: off (auto: STREHL_FUSION=depth has no GPU
+  implementation)") and the watchdog stopped it at 9.7 GB after 17 of 135 frames. **That was a four-shot CPU
+  fold the rules forbid; I started it without knowing the switch forces the CPU fold, and stopped by the
+  watchdog, it changed nothing.** Not measured; the dragonfly arm was not started.
+
+### One cause or not
+
+- **The speckle**: made by planes far from the band's focus, through the coarse under-shoot and the half-engaged
+  clamp (MEASURED here: it vanishes in windows of +-5 to +-10 and the clamp stops acting).
+- **The cluster**: made by fused frames far from the glint's focus, through the finest bands (MEASURED here and
+  by the lane's subsets).
+- **The veil**: defocused light entering through the base and coarse levels (MEASURED by the veil lanes, not
+  here), removed by a composite from the near surface's own frames (MEASURED by `qf-veil-surface`).
+- **One cause in the input, three paths in the fold** (DERIVED for the speckle and the cluster from these
+  windows; ARGUED for the veil by analogy): all three come from admitting frames far from the local focus into a
+  fold that sums bands across frames. The paths differ (coarse selection plus clamp; fine selection across
+  colours; base and coarse means), so one per-pixel depth window is a plausible single remedy, not one bug.
+
+### Not done
+
+No per-pixel window; no whole-frame audit of the windows (the rest of the frame is out of focus by
+construction); no HDR or Web export of a windowed render; the 17 % level change not explained; the registration
+of `Dw5` rests on a weak correlation peak. Masters kept in scratch: `L0s`, `Lunc`, `Lw*`, `Lp10`, `D0s`, `Dw5`.

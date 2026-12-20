@@ -1,0 +1,3 @@
+# Depth window, step 1: the ladder at the owner's settings, its own solve (candidate 20), for the in-focus map,
+# the depth map and the identity with 6816d8d2...
+stack L0s c20 D:\StrehlCaptures\stack-1796555766941-2293

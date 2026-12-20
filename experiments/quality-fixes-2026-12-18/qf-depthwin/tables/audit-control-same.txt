@@ -1,0 +1,42 @@
+today ../qf-review-fusion/work/L0s/master.tiff
+arm control: today itself
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00005
+detail: textured tiles 454 (band-1 rms over 4 x 0.00261); band 1 ratio p1 1.000 p50 1.000; band 2 ratio p1 1.000 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 269 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 0 in 0 components; components of 4 px or more: 0 (largest 0)
+holes (voids that are also local holes in the arm and not in today): pixels 0, components of 4 px or more: 0 (largest 0)
+ground: tiles 10903, largest change of the tile mean 0.00e+00
+changed (|d| > 3 % and 0.002): share of the frame 0.0000; tiles with over 5 % of px changed 0
+luma mean ratio over lit tiles: median 1.0000 p1 1.0000 p99 1.0000
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (9408, 6272): 0.000, 0.0000, 1.000, 0.000
+  (9344, 6272): 0.000, 0.0000, 1.000, 0.000
+  (9280, 6272): 0.000, 0.0000, 1.000, 0.000
+  (9216, 6272): 0.000, 0.0000, 1.000, 0.000
+  (9152, 6272): 0.000, 0.0000, 1.000, 0.000
+  (9088, 6272): 0.000, 0.0000, 1.000, 0.000
+  (9024, 6272): 0.000, 0.0000, 1.000, 0.000
+  (8960, 6272): 0.000, 0.0000, 1.000, 0.000
+  (8896, 6272): 0.000, 0.0000, 1.000, 0.000
+  (8832, 6272): 0.000, 0.0001, 1.000, 0.000
+  (8768, 6272): 0.000, 0.0001, 1.000, 0.000
+  (8704, 6272): 0.000, 0.0000, 1.000, 0.000
+  (8640, 6272): 0.000, 0.0001, 1.000, 0.000
+  (8576, 6272): 0.000, 0.0001, 1.000, 0.000
+  (8512, 6272): 0.000, 0.0001, 1.000, 0.000
+  (8448, 6272): 0.000, 0.0001, 1.000, 0.000
+  (8384, 6272): 0.000, 0.0001, 1.000, 0.000
+  (8320, 6272): 0.000, 0.0001, 1.000, 0.000
+  (8256, 6272): 0.000, 0.0001, 1.000, 0.000
+  (8192, 6272): 0.000, 0.0001, 1.000, 0.000
+10 textured tiles losing most detail (x, y: band1, band2 ratio):
+  (3840, 1152): 1.000, 1.000
+  (5440, 1152): 1.000, 1.000
+  (5376, 1152): 1.000, 1.000
+  (3840, 1216): 1.000, 1.000
+  (3776, 1216): 1.000, 1.000
+  (3776, 1280): 1.000, 1.000
+  (3712, 1344): 1.000, 1.000
+  (5568, 1344): 1.000, 1.000
+  (3712, 1408): 1.000, 1.000
+  (5568, 1408): 1.000, 1.000

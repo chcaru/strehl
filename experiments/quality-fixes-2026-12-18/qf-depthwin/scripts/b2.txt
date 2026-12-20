@@ -1,0 +1,8 @@
+# Batch 2 (build w1): off identity on three captures (pinned maps), then the first windowed arms on the two tuning captures.
+stack Loff w1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt
+stack Doff w1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt
+stack Woff w1 D:\StrehlCaptures\stack-1795460665629-8651 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\weevil-s4.warpmap.txt
+stack Lwin w1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\L-q\window.json
+stack Lwinu w1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\L-q\window.json STREHL_HULL=unclamped
+stack Loffu w1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\ladder-s4.warpmap.txt STREHL_HULL=unclamped
+stack Dwin w1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-q\window.json

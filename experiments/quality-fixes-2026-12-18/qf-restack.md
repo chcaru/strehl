@@ -530,3 +530,120 @@ one glow; at three times a smooth oval remains. The heal is kept as `tables/dfly
 and the full scratch recipe as
 `C:\strehl-scratch\impl\qf-restack\dust\dfly-tight-right.strehl-edits.json`, to be added to the
 dragonfly's recipe if the owner says yes. The owner's own Heal in Develop could place it by eye.
+
+## The dragonfly and the butterfly (prepared 2026-12-19 afternoon; run on the root's word)
+
+The owner's yes, relayed by the root (about 14:10): the dragonfly replaced by its re-stack with the one
+heal spot on the cluster; the seeded ground key accepted for the green-gold scarab and the butterfly. In
+this run: the dragonfly (re-stack, heal, export) and the butterfly (exports only, from its present
+master, the seeded key). Not the green-gold scarab: it waits for candidate 21.
+
+**Backup (MEASURED, `scripts/backup2.py`, `C:\strehl-scratch\impl\restack\published-backup\`, now 3.8
+GB).** Dragonfly, copied and verified by SHA-256: `master.tiff` of `strehl-1795715293316-42828-0`
+(722,614,994 bytes, `31a2f781...`), its `result.strehl-edits.json` (`fbcac3a4...`),
+`dragonfly-result-HDR.avif` (`30f0c281...`) and `dragonfly-result-Web.avif` (`7f414875...`). Butterfly:
+the master, edits, `butterfly-result-HDR-2.avif` and `stack-1796648455445-2293-result-Web.avif` were
+there from the morning and still equal the originals; the 12-06 files `butterfly-result-HDR.avif` and
+`butterfly-result-Web.avif` copied and verified. Snapshot: scratch copies of the three settings files
+(`projects.json` `2f702729...`) and the listings of both projects' run and capture folders, the
+published folder and the run folders' parent.
+
+**Steps, in order.** Each through the installed desktop's control interface, the owner away by the idle
+probe and the owner's desktop not running (only the receiver), the render lock around each re-stack and
+export, 27 GB to start. 1. Dragonfly: `select_stack` 75; check the desktop's recipe equals the saved
+file field by field and holds no seeded key (its `dark` backdrop stays); `start_stack` (the idle Start
+carries the open recipe). 2. Check the new master's SHA-256 against the reviewed fresh master
+`754588422a1482eb...` (the review reproduced it). Prediction: equal, since the nearest stored cutoff for
+focus 32,662 is the seed of `stack-1795300522964-6430` (focus 31,741) that this lane's render took,
+unless the owner's store holds a nearer record. If not equal: read the fit the desktop's log names and
+run the review's test: candidate 20, this lane's in-focus map (`S4-infocus-information-v1`, through
+`STREHL_WARPMAP`), a private cache whose cutoff store holds one hand-written record of that fit; the
+master must come out bit for bit the desktop's. 3. Add the kept heal (`tables/dfly-dust-spot-heal.json`)
+through `set_develop`: the desktop's own recipe plus `heals`, nothing else; check only `heals` changed.
+4. Export with the owner's ticked presets as they stand (Web and HDR); check pits 0, dimensions and
+encoding as the published files, the spot in a native crop. 5. Butterfly: `select_stack` 82 (its present
+master opens; the desktop seeds the ground key, as the owner accepted); check the recipe differs from
+the saved file only in `backdrop` and `ground_key_seeded`; export as in 4; check the ground corners
+black. 6. After each picture: the catalogue changed only for it; the capture listings equal the
+snapshot. Close the desktop through its window close; the receiver runs.
+
+**Stop conditions, fixed before the run.** Stop, put the listing back and report, at any of: a seeded
+key or any other recipe change on the dragonfly; a dragonfly master that is neither
+`754588422a1482eb...` nor reproduced bit for bit by the review's test; a butterfly recipe change beyond
+`backdrop` and `ground_key_seeded`; a dialogue or error in the desktop; the owner's own desktop open;
+available memory under the line the root sets; the owner back (then finish the step in hand only if
+stopping is less safe, and close the desktop this lane started). A re-stack stopped part way leaves its
+run folder unlisted; nothing is overwritten in any case.
+
+### The run (2026-12-19, 14:18 to 14:27): the dragonfly done, the butterfly stopped
+
+The root's word at 14:18 (its quiet flag up; the 5 GB line for the dragonfly's re-stack only). The other
+lane's build was waited out (no `cargo` or `rustc` from 14:22); then `idle_s` 624, `wow=0`, 33.2 GB
+available, only the owner's receiver running. The installed desktop (`desktop-0af176782e80c7dc`) through
+its control interface, as before.
+
+**Dragonfly: done (MEASURED).**
+- Opened (`select_stack` 75): the desktop's recipe equalled the saved file field by field; its `dark`
+  backdrop stayed and no key was seeded.
+- Re-stack under the render lock (31.9 GB at the start): "Stack saved" in 72 s, lowest available 9.8 GB.
+  New run `C:\Users\chris\Pictures\Strehl\strehl-1797718986535-79188-0`; `master.tiff` 722,614,994
+  bytes, SHA-256 `754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308`: **equal to the
+  reviewed fresh master**. The prediction held: the desktop took the seed of `stack-1795300522964-6430`
+  (focus 31,741), as this lane's render did. The carried recipe file is byte for byte the old one
+  (`fbcac3a4...`).
+- Heal (`set_develop`, the desktop's recipe plus the kept heal): only `heals` changed; the heal is the 9
+  x 21 px ellipse at (5777.5, 2765.5), source 22 px to the right.
+- Export under the lock: "Wrote 2 files to D:\edited\macro\insects", lowest available 30.2 GB.
+
+| New file | Bytes | Written | SHA-256 | Beside the old file |
+| --- | --- | --- | --- | --- |
+| `dragonfly-result-HDR (2).avif` | 22,085,209 | 14:26:01 | `460c7544646a4a66...` | `dragonfly-result-HDR.avif` (22,912,304, 11-26 10:11, `30f0c281...`, 18 pits) |
+| `dragonfly-result-Web (2).avif` | 2,813,205 | 14:25:08 | `98d0b2593657d4a8...` | `dragonfly-result-Web.avif` (2,938,458, 11-26 09:58, `7f414875...`) |
+
+Both: 10 bits, nclx 9 / 16 / 9, Exif present, the published files' sizes; pits 0. The HDR file is pixel
+for pixel the scratch export with the same heal (`dust/dfly-tight-right-HDR-c20.avif`, 0 pixels differ),
+so the owner gets exactly the spot shown in `owner-pairs/dfly-cluster-*`. Crop seen
+(`crops/replaced-dfly-*`). The old run folder, master and exports stay as they were.
+
+**Butterfly: not exported (stopped by the owner's return).** Opened (`select_stack` 82, its present
+master): the desktop seeded the key ("background 10.0 % of the frame, pedestal 0.000562, threshold
+0.001085"), and the recipe differed from the saved file only in `backdrop` and `ground_key_seeded`, as
+accepted. The next idle probe read 24 s: the owner was back. Nothing had been written for the butterfly;
+the installed desktop was closed by its window close at once (it exited) and the root told. The
+butterfly's edits file is unchanged (`2528063f...`); its export waits for the root's word.
+
+**After (MEASURED).** The catalogue against the afternoon snapshot: node 75 gained the new run, one run,
+one photo version and two exports were added (the dragonfly's), the selected node moved to 75; nothing
+else changed. The two projects' run and capture folder listings equal the snapshot. The receiver runs.
+
+### The butterfly's exports (2026-12-19, 14:32 to 14:37): done
+
+The root's word at 14:31 (no quiet flag; another lane's build allowed to go on; the 10 GB stop). Probe
+before the start: `idle_s` 366, `wow=0`; only the owner's receiver of the owner's programs running.
+- Opened (`select_stack` 82, the present master of `strehl-1796662060204-26336-0`): the desktop seeded
+  the ground key as the owner accepted (`ground`, pedestal 0.000562, threshold 0.001085, softness 1.0);
+  the recipe differed from the saved file only in `backdrop` and `ground_key_seeded`.
+- Export under the render lock. A first try waited with the lock held for 27 GB (23.9 GB available while
+  another lane's program ran); this lane stopped its own waiting driver, released the lock and ticket,
+  and started the export at 12 GB, the line this lane's exports used all day (an export is not a fold
+  render). Nothing had been written by the first try (published folder listing unchanged). Then: 30.8 GB
+  at the start, "Wrote 2 files to D:\edited\macro\insects", lowest 28.2 GB; the owner stayed away
+  (`idle_s` 620 at the end).
+
+| New file | Bytes | Written | SHA-256 | Beside |
+| --- | --- | --- | --- | --- |
+| `butterfly-result-HDR (2).avif` | 76,408,669 | 14:35:59 | `2fe582178b843e6c...` | `butterfly-result-HDR-2.avif` (79,069,430, 12-07 08:53, 79 pits) and the 12-06 `butterfly-result-HDR.avif` |
+| `butterfly-result-Web (2).avif` | 7,711,111 | 14:33:54 | `7b5f45afd4a84242...` | `stack-1796648455445-2293-result-Web.avif` (7,850,360, 12-07 08:51) and the 12-06 `butterfly-result-Web.avif` |
+
+Both: 10 bits, nclx 9 / 16 / 9, Exif present, the published sizes; pits 0. Ground corners of the HDR
+file: bottom left and right 0.000 nits, all zero; top left 0.039 nits with 95 % of pixels zero (the
+subject's glow reaches that corner); top right is the subject. The HDR file is pixel for pixel this
+lane's scratch export with the seeded key (`keyed/butterfly-seeded-key-HDR-c20.avif`), so the owner gets
+the key shown in `owner-pairs/key-bfly-*`, its collar included. The butterfly's edits file is unchanged
+(`2528063f...`): the seeded key is held in the export's recorded version, and Develop seeds the same key
+whenever the photograph is opened. The desktop was closed by its window close and exited; the receiver
+runs. Catalogue against the state after the dragonfly: one photo version and two exports added (the
+butterfly's), the selected node moved to 82; nothing else. The butterfly's capture folder listing equals
+the snapshot.
+
+What remains of the owner's yes: the green-gold scarab, waiting for candidate 21.

@@ -1,0 +1,10 @@
+depth map work\Wc20\result.depth.tif, 594 x 396 cells, 199 frames
+params {'cmin': 5.0, 'cfull': 20.0, 'w0': 4.0, 'wextra': 4.0, 'nmin': 4, 'wmax': 40.0, 'foot': 1.2, 'taper': 4.0, 'levels': 7, 'glint': 1, 'mode': 'quant', 'q': 0.1, 'kmin': 0.25}
+known cells (contrast >= cmin) 0.332, kept after the neighbour and width tests 0.312
+level 0 radius 0 cells: windowed cells 0.312, median width 10.3 frames
+level 1 radius 0 cells: windowed cells 0.312, median width 10.3 frames
+level 2 radius 0.6 cells: windowed cells 0.328, median width 10.0 frames
+level 3 radius 1.2 cells: windowed cells 0.337, median width 11.0 frames
+level 4 radius 2.4 cells: windowed cells 0.346, median width 14.0 frames
+level 5 radius 4.8 cells: windowed cells 0.361, median width 18.0 frames
+level 6 radius 9.6 cells: windowed cells 0.368, median width 24.0 frames

@@ -7,9 +7,10 @@ qh-shadow and its review folded in at 07:30.
 
 **Update 2026-12-19:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and Q16
 behind a switch that is off; candidate 20 was installed on the PC at 01:51 on 2026-12-19. Of Q1's
-re-stack the green scarab and the glitter weevil were replaced at 04:00 to 04:31, three pictures wait
-for the owner; Q15 is parked pending the owner's answer; Q20 was built and reviewed, not a gain; Q17 is
-in review. Each outcome is under its entry, and the round's new findings are Q34 to Q62 in section 11.
+re-stack four pictures were replaced in the owner's library that day; the green-gold scarab waits for
+candidate 21, which holds Q17 (`lift`, off by default) and is not installed. Q15 and the depth window
+are parked as the priced main candidate for the next round; Q20 was built and reviewed, not a gain.
+Each outcome is under its entry, and the round's new findings are Q34 to Q62 in section 11.
 
 The owner asked for a hunt for image quality that Strehl loses or could gain, end to end, and for "a log
 of opportunities and proposed solutions/fixes ... you should be confident of the opportunities" (the
@@ -141,6 +142,13 @@ line once the Web file was found to go only to files the owner shares by hand.
   scratch, Q50). Records: [qf-restack.md](../../experiments/quality-fixes-2026-12-18/qf-restack.md) "The
   replacement", [reviews/qf-restack.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-restack.md)
   section 6.
+- Outcome, afternoon of 2026-12-19: **four of five pictures replaced; the green-gold scarab waits for
+  candidate 21.** On the owner's yes of about 14:10 the dragonfly was re-stacked, given its one heal
+  spot and exported (run 14:18 to 14:27; master equal to the reviewed `754588422a1482eb`), and the
+  butterfly was exported again with the accepted seeded ground key (14:32 to 14:37); nothing was
+  overwritten (MEASURED, [qf-restack.md](../../experiments/quality-fixes-2026-12-18/qf-restack.md) "The
+  dragonfly and the butterfly"). The green-gold scarab is to be re-stacked with `lift` (Q17) once
+  candidate 21 is installed (the root's account).
 
 #### Q2: colour-manage the monitor before judging colour
 
@@ -614,6 +622,16 @@ line once the Web file was found to go only to files the owner shares by hand.
   re-fold, 7 to 9 days. Records:
   [qf-veil-surface.md](../../experiments/quality-fixes-2026-12-18/qf-veil-surface.md),
   [reviews/qf-veil-surface.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-veil-surface.md).
+- Outcome, depth window (2026-12-19): **parked as the priced main candidate for the next round** (the
+  root's decision on the owner's yes). The fusion review's global plane window, a diagnostic, read the
+  ladder's band edge at 1.00 to 1.02 of a flat control at +-5 to +-10 planes against 1.33 with all
+  planes, and took the dragonfly's cluster from 1.53 to 0.28 (MEASURED); it argues one cause in the input
+  for the speckle, the cluster and the veil (ARGUED for the veil). Lane `qf-depthwin`'s per-place window
+  met two of its six lines and failed four (MEASURED by the author, **not reviewed**); the eye's veil
+  was not rendered; by its design no change at the eye is expected (ARGUED). A product version: about
+  10 to 13 days after a step 0 that passes two fixes, no guarantee (ARGUED). Records:
+  [reviews/qf-fusion.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-fusion.md) "A depth
+  window", [qf-depthwin.md](../../experiments/quality-fixes-2026-12-18/qf-depthwin.md).
 
 #### Q16: the restoration's cutoff is fitted afresh in every render and moves
 
@@ -684,6 +702,16 @@ line once the Web file was found to go only to files the owner shares by hand.
 - Sources: qh-atlas-06 fix (b), qh-raw-03 engine arm; `reviews/qh-raw.md` section 3 "The engine arm".
 - Outcome (2026-12-19): **built, in review.** Lane `qf-pinned` built it at `2036fe231`; its record is
   not on main until its review is done.
+- Outcome (2026-12-19): **built as `STREHL_HIGHLIGHT_PINNED_HUE=lift`, reviewed, in candidate 21, off by
+  default.** Lane `qf-pinned` first drew such sites white; after the review, `lift` raises a colour
+  clipped in every rung only to the level of the site's unclipped colours. On the 12-05 green-gold
+  scarab it removes the pink-violet patches and the green flames along the specular stripes, at the cost
+  of thin blue-violet rims at a few stripe edges; the review found that render fit to replace the
+  published file (MEASURED). Off is byte-identical; the Checks sentence names such captures. Not offered
+  in the desktop: the measured cost (the later render 16.4 s off against 18.7 s with `lift`, main fold
+  +0.6 s, `integration.md` section 26) is not shipped. Candidate 21 is not installed. Records:
+  [qf-pinned.md](../../experiments/quality-fixes-2026-12-18/qf-pinned.md),
+  [reviews/qf-pinned.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-pinned.md).
 
 #### Q18: the restoration's square-root domain adds light to textured areas (lowered)
 
@@ -1689,6 +1717,11 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   a repair either (MEASURED). Not merged. Common ground with Q50: Q59. Records:
   [qf-fusion.md](../../experiments/quality-fixes-2026-12-18/qf-fusion.md),
   [reviews/qf-fusion.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-fusion.md) section A.
+- Outcome, depth window (2026-12-19): with only the planes near the band's focus (+-5 to +-10 of 135)
+  the reconstruction no longer falls under the frames' floor, the clamp stops acting and the speckle band
+  is gone (MEASURED, the fusion review's global windows). Lane `qf-depthwin`'s per-place window removed
+  it too (its line 1, MEASURED by the author, not reviewed) but brought back the pink patch (line 3).
+  Parked with Q15.
 
 #### Q50: a multicoloured cluster inside a fused glint (the dragonfly)
 
@@ -1714,6 +1747,10 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   [reviews/qf-fusion.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-fusion.md) section D,
   [qf-restack.md](../../experiments/quality-fixes-2026-12-18/qf-restack.md) "A dust spot on the
   dragonfly's cluster".
+- Outcome, depth window (2026-12-19): a global window of +-5 planes about the glint's focus took the
+  cluster from 1.53 to 0.28 (MEASURED, the fusion review). The per-place window only reduced it, to 0.63
+  (its line 4 failed; MEASURED by the author, not reviewed). In the owner's library the dragonfly was
+  replaced with the heal spot instead (Q1).
 
 #### Q51: red dots near the dragonfly's glint glow (unverified)
 
@@ -1834,6 +1871,12 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   fold, judged on both faults and on captures without them; the lane's knee and averaging the coarse
   bands are refuted as repairs (Q49).
 - Size: large (the fold, on the device and the CPU). Needs: PC only.
+- Outcome, depth window (2026-12-19): the fusion review's windows support one cause in the input for the
+  speckle and the cluster: frames far from the local focus admitted into a fold that sums bands across
+  frames, through different paths in the fold (DERIVED for those two, ARGUED for the veil by analogy).
+  The per-place prototype met two of its six lines (MEASURED by the author, not reviewed): sound for
+  smooth surfaces, failing at fused saturated highlights and at thin structures across a depth step.
+  Parked with Q15.
 
 #### Q60: the restoration's stored cutoff depends on the history of the owner's engine cache
 

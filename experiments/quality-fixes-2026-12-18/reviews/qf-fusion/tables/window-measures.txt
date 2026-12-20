@@ -1,0 +1,20 @@
+C:\strehl-scratch\impl\qf-review-fusion\work\L0s\master.tiff
+  shift (+0, +0) peak 1.00 | any/green per 10 000 px: edge 567/171  leg 358/118  stripe 114/171  flat1 706/271  flat2 622/166  flat3 698/165  flat4 1048/291 | stripe level 0.12, 1.45 | pink patch magenta px 9, max 39.8
+C:\strehl-scratch\impl\qf-review-fusion\work\Lunc\master.tiff
+  shift (+0, +0) peak 0.17 | any/green per 10 000 px: edge 937/372  leg 967/354  stripe 389/217  flat1 707/272  flat2 629/171  flat3 697/165  flat4 1049/292 | stripe level 0.05, 1.25 | pink patch magenta px 36, max 39.8
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw3\master.tiff
+  shift (-4, -10) peak 0.09 | any/green per 10 000 px: edge 385/72  leg 2/0  stripe 115/148  flat1 555/187  flat2 0/0  flat3 582/112  flat4 272/31 | stripe level 0.12, 3.04 | pink patch magenta px 114, max 32.0
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw3u\master.tiff
+  shift (-4, -10) peak 0.05 | any/green per 10 000 px: edge 418/77  leg 5/1  stripe 170/164  flat1 557/187  flat2 0/0  flat3 583/111  flat4 273/31 | stripe level 0.12, 3.01 | pink patch magenta px 115, max 32.0
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw5\master.tiff
+  shift (-4, -9) peak 0.10 | any/green per 10 000 px: edge 510/97  leg 15/2  stripe 149/165  flat1 532/186  flat2 0/0  flat3 626/128  flat4 558/86 | stripe level 0.12, 2.75 | pink patch magenta px 110, max 34.0
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw5u\master.tiff
+  shift (-4, -9) peak 0.05 | any/green per 10 000 px: edge 535/100  leg 16/2  stripe 242/195  flat1 534/187  flat2 0/0  flat3 623/128  flat4 557/86 | stripe level 0.11, 2.70 | pink patch magenta px 116, max 34.0
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw10\master.tiff
+  shift (-3, -8) peak 0.14 | any/green per 10 000 px: edge 707/146  leg 266/61  stripe 292/222  flat1 732/293  flat2 0/0  flat3 698/160  flat4 1209/312 | stripe level 0.11, 1.91 | pink patch magenta px 109, max 37.4
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw10u\master.tiff
+  shift (-3, -8) peak 0.06 | any/green per 10 000 px: edge 743/153  leg 275/62  stripe 627/287  flat1 730/293  flat2 0/0  flat3 701/160  flat4 1210/313 | stripe level 0.09, 1.91 | pink patch magenta px 115, max 37.4
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw20\master.tiff
+  shift (-2, -6) peak 0.19 | any/green per 10 000 px: edge 727/167  leg 556/127  stripe 200/175  flat1 734/292  flat2 20/3  flat3 714/171  flat4 1112/280 | stripe level 0.11, 1.28 | pink patch magenta px 66, max 41.2
+C:\strehl-scratch\impl\qf-review-fusion\work\Lw20u\master.tiff
+  shift (-2, -6) peak 0.07 | any/green per 10 000 px: edge 880/194  leg 588/136  stripe 762/298  flat1 735/292  flat2 20/3  flat3 711/171  flat4 1111/280 | stripe level 0.05, 1.30 | pink patch magenta px 66, max 41.2

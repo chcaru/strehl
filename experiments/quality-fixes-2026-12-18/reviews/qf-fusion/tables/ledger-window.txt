@@ -1,0 +1,39 @@
+2026-12-19 09:39:20 L0s waiting: oldest 20261219T173830Z-qf-review-pinned.txt lock True quiet False state (86951, 0, 19.44457244873047)
+2026-12-19 09:40:23 L0s lock taken: idle_s 87014 wow 0 available 30.7 GB
+2026-12-19 09:41:56 L0s c20 stack exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lowest-available-gb 17.4 set {} warpmap None 
+2026-12-19 09:41:56 batch done: C:/strehl-scratch/impl/qf-review-fusion/scripts/w1.txt
+2026-12-19 09:42:33 Lunc lock taken: idle_s 87144 wow 0 available 32.4 GB
+2026-12-19 09:43:41 Lunc c20 stack exit 0 master faf19c517925fdcad650ef9192d90504838097b1f2b8304debd312d4ca7c6b04 input-unchanged True lowest-available-gb 17.3 set {'STREHL_HULL': 'unclamped'} warpmap C:\strehl-scratch\impl\qf-review-fusion\ladder-s4.warpmap.txt 
+2026-12-19 09:43:43 D0s waiting: oldest 20261219T174251Z-qf-review-pinned.txt lock False quiet False state (87213, 0, 31.32372283935547)
+2026-12-19 09:45:45 D0s lock taken: idle_s 87336 wow 0 available 30.1 GB
+2026-12-19 09:47:13 D0s c20 stack exit 0 master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308 input-unchanged True lowest-available-gb 14.5 set {} warpmap None 
+2026-12-19 09:47:13 batch done: C:/strehl-scratch/impl/qf-review-fusion/scripts/w2.txt
+2026-12-19 09:52:18 Lw5 lock taken: idle_s 87729 wow 0 available 32.4 GB
+2026-12-19 09:52:21 Lw5 rv2 stack exit 1 master None input-unchanged True lowest-available-gb 32.4 set {'STREHL_QF_PLANE_WINDOW': '88-98'} warpmap C:\strehl-scratch\impl\qf-review-fusion\ladder-s4.warpmap.txt 
+2026-12-19 09:52:21 batch ended after Lw5 (owner back or a failure)
+2026-12-19 09:52:39 Lw5 lock taken: idle_s 87750 wow 0 available 32.2 GB
+2026-12-19 09:52:59 Lw5 rv2 stack exit 0 master 9754fa30dff6f27242b6e371478602c2cd2c440541624d799d4518d67c307855 input-unchanged True lowest-available-gb 21.0 set {'STREHL_QF_PLANE_WINDOW': '88-98'} warpmap None 
+2026-12-19 09:53:02 Lw5u lock taken: idle_s 87773 wow 0 available 31.7 GB
+2026-12-19 09:53:21 Lw5u rv2 stack exit 0 master 45c3b09b38befa131428c218d9809a7fb8f7b549aac29579d257d875417d82e5 input-unchanged True lowest-available-gb 21.7 set {'STREHL_QF_PLANE_WINDOW': '88-98', 'STREHL_HULL': 'unclamped'} warpmap None 
+2026-12-19 09:53:23 Lw3 lock taken: idle_s 87794 wow 0 available 30.9 GB
+2026-12-19 09:53:41 Lw3 rv2 stack exit 0 master 3230da7fc0f6a0ce9bb24163b9844f7f796a88bcd47845f796d61b598af2784d input-unchanged True lowest-available-gb 19.7 set {'STREHL_QF_PLANE_WINDOW': '90-96'} warpmap None 
+2026-12-19 09:53:44 Lw3u lock taken: idle_s 87814 wow 0 available 29.6 GB
+2026-12-19 09:54:01 Lw3u rv2 stack exit 0 master c5dffec42259eaeaed90975ca89ddd21f0e5008e06c087fee2b993dbdc7aa160 input-unchanged True lowest-available-gb 18.1 set {'STREHL_QF_PLANE_WINDOW': '90-96', 'STREHL_HULL': 'unclamped'} warpmap None 
+2026-12-19 09:54:04 Lw10 lock taken: idle_s 87834 wow 0 available 27.9 GB
+2026-12-19 09:54:34 Lw10 rv2 stack exit 0 master 8f183a80ab23e4ca1df23d896dc04e0a650365c01fe346d4bc3ba677b83f9e62 input-unchanged True lowest-available-gb 14.9 set {'STREHL_QF_PLANE_WINDOW': '83-103'} warpmap None 
+2026-12-19 09:54:37 Lw10u lock taken: idle_s 87867 wow 0 available 28.5 GB
+2026-12-19 09:55:06 Lw10u rv2 stack exit 0 master 7633308aa930f8b18644e223dda8b1101476c1a14f4233f47f063499820b0888 input-unchanged True lowest-available-gb 18.1 set {'STREHL_QF_PLANE_WINDOW': '83-103', 'STREHL_HULL': 'unclamped'} warpmap None 
+2026-12-19 09:55:08 Lw20 lock taken: idle_s 87899 wow 0 available 31.2 GB
+2026-12-19 09:55:53 Lw20 rv2 stack exit 0 master 3277ab6ed6d10129d3cf0c2b43c85c855677ad9af147da35afa748b519e10152 input-unchanged True lowest-available-gb 16.6 set {'STREHL_QF_PLANE_WINDOW': '73-113'} warpmap None 
+2026-12-19 09:55:56 Lw20u lock taken: idle_s 87947 wow 0 available 31.2 GB
+2026-12-19 09:56:41 Lw20u rv2 stack exit 0 master b248a0c3af8dfd204cd4a01583bac722c45740e8ac48d1f4b38ca8ac8f8175bc input-unchanged True lowest-available-gb 15.7 set {'STREHL_QF_PLANE_WINDOW': '73-113', 'STREHL_HULL': 'unclamped'} warpmap None 
+2026-12-19 09:56:44 Dw5 lock taken: idle_s 87995 wow 0 available 31.2 GB
+2026-12-19 09:57:02 Dw5 rv2 stack exit 0 master 95a297f0d65d4d88213f265abcba5fd7d773b9b94e0ce4c494f568604f410fb3 input-unchanged True lowest-available-gb 21.4 set {'STREHL_QF_PLANE_WINDOW': '73-83'} warpmap None 
+2026-12-19 09:57:02 batch done: C:/strehl-scratch/impl/qf-review-fusion/scripts/w3.txt
+2026-12-19 09:58:34 Lp10 lock taken: idle_s 88104 wow 0 available 31.1 GB
+2026-12-19 09:59:05 Lp10 rv2 stack exit 0 master c27fc1b89735291a36d44b8690fa3ae71ed0c5d32fe3548433b603bb90ba70c0 input-unchanged True lowest-available-gb 17.0 set {'STREHL_QF_PLANE_WINDOW': '90-110'} warpmap None 
+2026-12-19 09:59:05 batch done: C:/strehl-scratch/impl/qf-review-fusion/scripts/w4.txt
+2026-12-19 09:59:50 Lfd waiting: oldest 20261219T175917Z-qf-review-pinned.txt lock True quiet False state (88181, 0, 21.53558349609375)
+2026-12-19 10:00:33 Lfd lock taken: idle_s 88224 wow 0 available 33.1 GB
+2026-12-19 10:02:41 Lfd c20 stack exit 15 master None input-unchanged True lowest-available-gb 9.7 set {'STREHL_FUSION': 'depth'} warpmap C:\strehl-scratch\impl\qf-review-fusion\ladder-s4.warpmap.txt STOPPED by the watchdog: available 9.7 GB
+2026-12-19 10:02:41 batch ended after Lfd (owner back or a failure)

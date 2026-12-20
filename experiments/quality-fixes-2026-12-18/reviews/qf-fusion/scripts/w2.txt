@@ -1,0 +1,4 @@
+# Depth window, step 2 (candidate 20): the ladder with all planes and the hull clamp off (the unclamped control),
+# and the dragonfly's own solve for its in-focus map and depth map (identity with 754588422...).
+stack Lunc c20 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-review-fusion\ladder-s4.warpmap.txt STREHL_HULL=unclamped
+stack D0s c20 D:\StrehlCaptures\stack-1795713444768-14989
