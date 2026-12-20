@@ -4938,7 +4938,7 @@ pub(crate) fn report_use() {
         s.fused.len(),
         s.refused.values().next().map(String::as_str),
         raised.then(|| if ceiling_guarded() { "held" } else { "raised" }),
-        still_clipped(&s).map(|c| (c, lifted(&s))),
+        still_clipped(&s).map(|c| (c, lifted(&s).is_some())),
     );
 }
 
@@ -4976,13 +4976,18 @@ fn still_clipped(s: &Stats) -> Option<StillClipped> {
     })
 }
 
-/// Whether the clipped colours were lifted: `lift`, or `auto` on at least one
-/// fused frame.
-fn lifted(s: &Stats) -> bool {
+/// Whether the clipped colours were lifted (`lift`, or `auto` on at least
+/// one fused frame), as the value of [`PINNED_HUE_ENV`] in force (hunt log
+/// Q64: the line named `lift` under `auto`).
+fn lifted(s: &Stats) -> Option<&'static str> {
     match pinned_hue() {
-        Ok(PinnedHue::Lift) => true,
-        Ok(PinnedHue::Auto) => s.fused.values().any(|r| r.auto.is_some_and(|(l, _)| l)),
-        _ => false,
+        Ok(PinnedHue::Lift) => Some("lift"),
+        Ok(PinnedHue::Auto) => s
+            .fused
+            .values()
+            .any(|r| r.auto.is_some_and(|(l, _)| l))
+            .then_some("auto"),
+        _ => None,
     }
 }
 
@@ -5008,8 +5013,9 @@ fn auto_note(s: &Stats) -> Option<String> {
 }
 
 /// The plain words for [`still_clipped`], as the render's highlights line
-/// and the desktop's check say them.
-fn still_clipped_words(c: StillClipped, lifted: bool) -> String {
+/// and the desktop's check say them; `lifted` is the setting in force when
+/// the clipped colours were lifted.
+fn still_clipped_words(c: StillClipped, lifted: Option<&str>) -> String {
     let on = if c.planes == 1 {
         format!("plane {}", c.first)
     } else {
@@ -5017,11 +5023,9 @@ fn still_clipped_words(c: StillClipped, lifted: bool) -> String {
     };
     format!(
         "highlights still clipped in the shortest exposure on {on}; colour there is not true{}",
-        if lifted {
-            " (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)"
-        } else {
-            ""
-        }
+        lifted.map_or(String::new(), |setting| format!(
+            " (clipped colours lifted, {PINNED_HUE_ENV}={setting})"
+        ))
     )
 }
 
@@ -6219,7 +6223,7 @@ mod tests {
             })
         );
         assert_eq!(
-            still_clipped_words(still_clipped(&s).unwrap(), false),
+            still_clipped_words(still_clipped(&s).unwrap(), None),
             "highlights still clipped in the shortest exposure on plane 40; colour there is not true"
         );
         put(&mut s, 4, 32_903);
@@ -6227,14 +6231,50 @@ mod tests {
         let c = still_clipped(&s).unwrap();
         assert_eq!((c.planes, c.first, c.last), (3, 4, 137));
         assert_eq!(
-            still_clipped_words(c, false),
+            still_clipped_words(c, None),
             "highlights still clipped in the shortest exposure on 3 planes (4 to 137); colour there is \
              not true"
         );
         assert!(
-            still_clipped_words(c, true)
+            still_clipped_words(c, Some("lift"))
                 .ends_with("not true (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)")
         );
+        assert!(
+            still_clipped_words(c, Some("auto"))
+                .ends_with("not true (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=auto)")
+        );
+    }
+
+    /// Hunt log Q64: the highlights line names the setting in force. With
+    /// the variable unset (this test binary's case) that is `auto`, and a
+    /// still-clipped plane that took the lift path must not read `=lift`.
+    #[test]
+    fn the_highlights_line_names_the_pinned_hue_setting_in_force() {
+        let setting = pinned_hue().expect("the test binary runs with a valid setting");
+        let mut s = Stats::default();
+        s.fused.insert(
+            40,
+            Record {
+                companion_pinned: 300,
+                auto: Some((true, 300)),
+                ..Default::default()
+            },
+        );
+        let line = summary_of(&s).expect("a fused plane gives a line");
+        let named = match setting {
+            PinnedHue::Auto => "auto",
+            PinnedHue::Lift => "lift",
+            PinnedHue::Off => return,
+        };
+        assert!(
+            line.contains(&format!(
+                "(clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE={named})"
+            )),
+            "{line}"
+        );
+        if setting == PinnedHue::Auto {
+            assert!(!line.contains("STREHL_HIGHLIGHT_PINNED_HUE=lift"), "{line}");
+        }
     }
 
     /// `lift` on raw samples of one photosite with the A7CR's balance.
