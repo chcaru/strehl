@@ -62,7 +62,9 @@ Optional launch arguments:
 | `--wait` | Keep the launcher attached until its owned process exits; emit a final exit event. |
 
 The default headless catalog is the publication path with its extension changed
-to `.projects.json`. A headless process holds an exclusive catalog lease. Keep
+to `.projects.json`. A headless session refuses the interactive desktop's own
+`projects.json` ("Use a separate headless catalog"): pass a scratch copy with
+`--catalog`. A headless process holds an exclusive catalog lease. Keep
 outputs outside capture directories. Existing publication files are refused;
 use a fresh filename for another launch. An existing isolated catalog can be
 reused with `--catalog` after its previous process has exited. Do not remove an
@@ -156,7 +158,11 @@ snapshots and inspect the requested output. The MCP tool catalog exposes the
 full current schema and command descriptions.
 
 Stacks also wait in a serial queue. `queue_stack` queues a catalog stack with
-its saved recipe and starts it when no other stack runs; `remove_queued_stack`,
+its saved recipe and starts it when no other stack runs. It carries the edits
+saved beside the stack's newest saved photograph, read again when the run
+begins, as an idle Start with that photograph open does; a stack with no saved
+photograph on disk queues with no edits. Builds before the quality fixes of
+2026-12-20 carried no edits here (hunt log Q62). `remove_queued_stack`,
 `move_queued_stack` and `resume_queue` manage it. The same render is never
 queued twice behind itself. The snapshot key `activities` lists running and
 waiting work with phase, counts and time left, the recent history, and
@@ -188,7 +194,10 @@ if ($shutdownExit -ne 0) { throw "Shutdown refused or failed: $shutdownExit" }
 `stop` is an alias for `shutdown`. This operation takes one fresh snapshot and
 sends one revision-bound `shutdown` request. It applies only to an idle headless
 workspace and saves before accepting shutdown. Active work, GUI sessions, or a
-revision change can cause refusal. Inspect the state and decide what to do;
+revision change can cause refusal. A GUI session (`--gui`, or a desktop started
+with `--agent`) always refuses `shutdown`: close it through its own window close
+(for example `CloseMainWindow` on the process id you started) and watch that
+process exit. Inspect the state and decide what to do;
 the helper does not cancel, kill, or retry on your behalf. A successful reply
 means shutdown was accepted. Observe the published PID exiting to confirm
 completion before reusing the catalog.

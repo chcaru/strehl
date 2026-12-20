@@ -588,6 +588,73 @@ fn a_queued_start_across_a_restart_keeps_the_photographs_edits_and_dots() {
     assert_eq!(std::fs::read(&dots_file).unwrap(), dots_bytes);
 }
 
+/// Hunt log Q62: a re-stack queued without the photograph open (the
+/// library's Re-stack, Retry, the control interface's `queue_stack`) carries
+/// the edits saved beside the stack's newest saved photograph, as an idle
+/// Start with that photograph open does; a stack with no saved photograph
+/// queues with none.
+#[test]
+fn a_queued_restack_carries_the_saved_photographs_recipe() {
+    let (mut app, files) = queue_fixture();
+    let stack = app.active_stack.unwrap();
+    // No saved render yet: nothing to carry.
+    app.activity_hub.queue.paused = true;
+    let bare = app.queue_stack(stack).unwrap();
+    let item = app
+        .activity_hub
+        .queue
+        .items()
+        .find(|i| i.id == bare)
+        .unwrap();
+    assert!(item.photo.is_none() && item.request.recipe.is_none());
+    app.activity_hub.queue = Default::default();
+    app.activity_hub.queue.paused = true;
+    // A saved render with edits beside its photograph, not open.
+    let directory = files.path().join("results").join("run-1");
+    std::fs::create_dir_all(&directory).unwrap();
+    let photo = directory.join("photograph.tiff");
+    std::fs::write(&photo, b"a photograph").unwrap();
+    let recipe = open_edited_photo(&mut app, &photo);
+    std::fs::write(
+        crate::edit_workspace::recipe_path(&photo),
+        serde_json::to_vec(&recipe).unwrap(),
+    )
+    .unwrap();
+    app.editor = Default::default();
+    app.result = None;
+    let draft = app.catalog.node(stack).unwrap().stack.clone().unwrap();
+    let run = crate::workspace_history::Run {
+        directory: directory.clone(),
+        source: draft.source.clone(),
+        output: photo.clone(),
+        log: directory.join("render.log"),
+        label: "run-1".into(),
+        created: crate::workspace_history::timestamp(),
+        status: "Saved".into(),
+        frames: draft.sources.len(),
+        sources: draft.sources.clone(),
+        settings: draft.settings.clone(),
+        exposure: draft.exposure,
+        gate: draft.gate,
+        workers: draft.workers,
+        pinned: false,
+        imported: None,
+    };
+    app.catalog.add_revision(stack, run).unwrap();
+    let queued = app.queue_stack(stack).unwrap();
+    let item = app
+        .activity_hub
+        .queue
+        .items()
+        .find(|i| i.id == queued)
+        .unwrap();
+    assert_eq!(item.photo.as_deref(), Some(photo.as_path()));
+    let carried = item.request.recipe.as_ref().expect("the saved edits");
+    assert_eq!(carried.crop, recipe.crop);
+    assert_eq!(carried.heals.len(), 1);
+    assert_eq!(carried.global.contrast, recipe.global.contrast);
+}
+
 /// Lane spot-tool, round 5, rule 56 demonstration (run by hand with
 /// `SPOT_TOOL_DEMO_DIR` set to a scratch folder): a library with one stack
 /// and a queued Start carrying an edited photograph's edits and dots.
