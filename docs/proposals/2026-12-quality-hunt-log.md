@@ -707,7 +707,7 @@ line once the Web file was found to go only to files the owner shares by hand.
   the gains equalised, the join's excess falls from 0.0118 to 0.0042 against a truth of 0.0037 (DERIVED;
   the real share is smaller by an amount not known). None of the five published pictures is clearly
   better at the owner's sizes, and the plan cuts notches into smooth glow: four visible harms of one
-  class. The root's earlier idea that the cure would take away the dragonfly's glare is refuted: 0.899 of
+  class. The root's earlier idea that the cure would remove the dragonfly's glare is refuted: 0.899 of
   today against the line of 0.60 (MEASURED by the lane). Next only after a gate: an evenly lit capture
   with a dark near surface in front of a bright far one; if today's veil there is under a third of the
   close-up's at 16 to 32 px, the lamp was the cause and a per-plane gain is the cure instead. The code

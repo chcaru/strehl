@@ -477,7 +477,7 @@ Lanes added during the round:
     known).
   - None of the five published pictures is clearly better at the owner's sizes, and the plan cuts
     notches into smooth glow: four visible harms of one class (MEASURED, ARGUED by eye).
-  - The root's earlier idea that the cure would take away the dragonfly's glare is refuted: 0.899 of
+  - The root's earlier idea that the cure would remove the dragonfly's glare is refuted: 0.899 of
     today against the line of 0.60 (MEASURED by the lane).
   - Next only after a gate: an evenly lit capture with a dark near surface in front of a bright far
     one. **Record only**: the code is kept as
