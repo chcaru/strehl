@@ -1,0 +1,3 @@
+dragonfly; Web px 2376 x 1584; |dv| > 0.004: 8416 px; |dv| > 0.010: 3028 px; |dv| > 0.020: 1152 px; largest area over 0.01: 563 Web px at master x 5444..5572, y 1588..1700 (mean dv -0.0307); min dv -0.0874, max dv +0.0238
+butterfly; Web px 2376 x 1584; |dv| > 0.004: 2073 px; |dv| > 0.010: 234 px; |dv| > 0.020: 0 px; largest area over 0.01: 41 Web px at master x 6176..6212, y 6300..6316 (mean dv -0.0142); min dv -0.0183, max dv +0.0075
+green-gold-scarab; Web px 2376 x 1584; |dv| > 0.004: 179 px; |dv| > 0.010: 20 px; |dv| > 0.020: 0 px; largest area over 0.01: 20 Web px at master x 4032..4048, y 1032..1064 (mean dv -0.0130); min dv -0.0180, max dv +0.0031

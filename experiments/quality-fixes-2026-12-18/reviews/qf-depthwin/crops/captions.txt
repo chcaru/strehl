@@ -1,3 +1,20 @@
 01-glare-witness-today-window-plane55-x5250-y1480-256-g12.png: dragonfly master, origin (5250, 1480), 256 px, gain 12 (pair.py transform), left today (candidate 20, Doff), middle the prototype (Dwin3), right plane 55 rendered alone (rv2) registered by (-6, +21) px, peak 0.07. Today carries a glare blob across the vein; window and plane 55 do not.
 02-cluster-today-window-globalsel-x5730-y2710-96-g03-z4.png: dragonfly master, origin (5730, 2710), 96 px, gain 0.3, zoom 4; left today (Doff), middle the prototype (Dwin3), right the selection-only global window 73..83 (Dglob3). Both windows leave red and blue blocks and show a bluish bokeh ring to the right.
 03-wing-texture-today-window-plane82-x8352-y1632-128-g16-z3.png: dragonfly master, origin (8352, 1632), 128 px at native scale, gain 16, zoom 3 (nearest neighbour), the same pair.py transform for every panel. Left today (Doff), middle the prototype window (Dwin3), right plane 82 rendered alone (rv2) and registered by (-39, +16) px (band-pass correlation 0.79 over 384 px). What the plane proves: the fine membrane sparkle and the sharp vein that the window shows are present in the single frame in focus there (finest-band pattern correlation with the plane 0.76 for the window, 0.23 for today, 0.06 for a displaced null, at tile 8384,1664), so line 11's rise on this wing is real detail that today flattens into smooth blotches with pink specks. What it does not prove: the plane is one unrestored frame, noisier than any fold; the white bar at the window's top glint is not in the plane (a fused-glint harm, which a rule keeping fused cells as today removes).
+
+Review of qf-veilbuild (12-20). Native master crops, nearest-neighbour zoom as named; one transform per row
+(linear to the row's white = today's 99.7th percentile, 97th for the green scarab, then sRGB); panels today | v6
+(component box in red) | witness where named, registered at the lane's or the review's shift.
+06, 06b  close-up, the largest changes the seam detector does not flag, (1184, 4288) and (1088, 4256): v6 darkens
+         the gaps between scales; W27to32 and P30to40 (their depth, 29 to 34) show the gaps dark. Supported.
+07       close-up, (4416, 4608): a smooth far field (depth 12 to 23); v6 cuts a darker patch with an edge; P10to20
+         shows the field smooth. Unsupported: a notch the detector misses.
+08       close-up, the 11 seam components: row 1 the seam (harm); rows 2 to 11 the granule field, veil removed
+         (W27to32 dark between granules).
+09       dragonfly, the 7 seam components: rows 1, 3, 6 the notch in the glow (harm); 5 veil or neutral; 2, 4, 7
+         no visible change.
+10       green scarab, 15 components drawn at random (seed 20261220) from the 30 the table lists: no harm seen;
+         10w and 10x the first five beside WPgs131 and WPgs139, which show the gaps dark.
+11       glitter weevil, the overshoot cluster (4620..4768, 4844..4980) beside WPgw127.
+12, 12b  the dragonfly's and the green scarab's largest unflagged changes with their witnesses.
+12c      green scarab, its largest Web-visible patch and its one brightening point (6528, 3032).

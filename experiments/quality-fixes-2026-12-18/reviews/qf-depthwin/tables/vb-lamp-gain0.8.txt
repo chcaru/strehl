@@ -1,0 +1,5 @@
+eye C:/strehl-scratch/impl/qf-review-depthwin/work/P41to52/master.tiff@10,-4, bright side C:/strehl-scratch/impl/qf-review-depthwin/work/P10to20/master.tiff@54,-13, edge 751, levels 7; edge column per row median 346
+  eye    eye 0.01850, veil band 0.02217, excess 0.00367, ratio 0.198
+  bright eye 0.01891, veil band 0.02829, excess 0.00938, ratio 0.496
+  hard   eye 0.01850, veil band 0.02217, excess 0.00367, ratio 0.198
+  blend  eye 0.01847, veil band 0.02262, excess 0.00415, ratio 0.224

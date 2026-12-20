@@ -1,0 +1,41 @@
+far edge (P10to20 rule), rows 4100..4250: median 738, p10 731, p90 750, min 728, max 753
+
+A. bright side, arm / today over [edge + 4, edge + 40], 150 rows: median, min, rows under 0.95, under 0.99
+  v5                       1.000 0.966   0  33
+  v4                       1.000 0.999   0   0
+  P41to46                  0.796 0.254 114 122
+  P47to52                  0.773 0.249 116 119
+  plant: x0.93 window      0.930 0.930 150 150
+  plant: x0.80 rim 8 px    0.963 0.926  31 149
+  v5 on the old rule (largest rise on P41to46) 1.000 0.913   2  14; its edge differs from the far edge by over 16 px on 12 rows
+  v5 on the old rule (largest rise on P47to52) 1.000 0.775   7  21; its edge differs from the far edge by over 16 px on 13 rows
+  v5 on the old rule (largest rise on today  ) 1.000 0.775   1   1; its edge differs from the far edge by over 16 px on 87 rows
+
+B. lift at d = -8,-16,-24,-32,-48 px from the far edge, share of the judge's level 100..150 px in
+judge P41to46
+  today        +0.563 +0.566 +0.479 +0.341 +0.266
+  v5           +0.122 +0.078 +0.034 -0.005 -0.013
+  v4           +0.415 +0.279 +0.166 +0.045 +0.035
+  P41to52      +0.020 +0.023 -0.000 -0.010 +0.004
+  P41to46      +0.000 +0.000 +0.000 +0.000 +0.000
+  P47to52      +0.105 +0.093 +0.040 +0.081 +0.044
+  halves mean  +0.053 +0.047 +0.020 +0.041 +0.022
+  half cure    +0.310 +0.305 +0.248 +0.200 +0.147
+judge P47to52
+  today        +0.483 +0.477 +0.423 +0.291 +0.226
+  v5           +0.014 -0.010 -0.018 -0.058 -0.024
+  v4           +0.309 +0.231 +0.101 +0.045 -0.001
+  P41to52      -0.072 -0.072 -0.046 -0.078 -0.050
+  P41to46      -0.102 -0.092 -0.040 -0.076 -0.044
+  P47to52      +0.000 +0.000 +0.000 +0.000 +0.000
+  halves mean  -0.051 -0.046 -0.020 -0.038 -0.022
+  half cure    +0.223 +0.215 +0.197 +0.132 +0.104
+judge halves mean
+  today        +0.512 +0.534 +0.465 +0.320 +0.251
+  v5           +0.062 +0.038 +0.004 -0.042 -0.031
+  v4           +0.358 +0.240 +0.147 +0.051 +0.014
+  P41to52      -0.029 -0.031 -0.029 -0.055 -0.021
+  P41to46      -0.052 -0.046 -0.020 -0.039 -0.022
+  P47to52      +0.052 +0.046 +0.020 +0.039 +0.022
+  halves mean  +0.000 +0.000 +0.000 +0.000 +0.000
+  half cure    +0.256 +0.267 +0.232 +0.160 +0.125

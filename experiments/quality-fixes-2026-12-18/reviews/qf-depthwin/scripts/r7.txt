@@ -1,0 +1,5 @@
+# Batch r7 (12-20, the veil prototype's review): off identity on the close-up, the review's own runs. Candidate 22's
+# package on the GPU fold against the lane's v6 exe (form 6, f80aee115) with the switch unset, GPU and CPU fold.
+stack I7c22gpu c22 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt
+stack I7v6gpu v6 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt
+stack I7v6cpu v6 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_GPU_FOLD=off

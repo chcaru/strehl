@@ -1,0 +1,3 @@
+close-up; Web px 2376 x 1584; |dv| > 0.004: 33382 px; |dv| > 0.010: 15832 px; |dv| > 0.020: 5224 px; largest area over 0.01: 3072 Web px at master x 560..820, y 4084..4596 (mean dv -0.0182); min dv -0.0812, max dv +0.0142
+green-scarab; Web px 2376 x 1584; |dv| > 0.004: 40510 px; |dv| > 0.010: 13537 px; |dv| > 0.020: 3117 px; largest area over 0.01: 439 Web px at master x 3924..4120, y 3672..3776 (mean dv -0.0185); min dv -0.0705, max dv +0.0668
+glitter-weevil; Web px 2376 x 1584; |dv| > 0.004: 3859 px; |dv| > 0.010: 932 px; |dv| > 0.020: 343 px; largest area over 0.01: 548 Web px at master x 4620..4768, y 4844..4980 (mean dv -0.0260); min dv -0.0597, max dv +0.0083

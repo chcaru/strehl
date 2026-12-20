@@ -1,0 +1,7 @@
+mean luma over each box, each render at its shift onto today; ratio to P41to52
+P10to20  pronotum 0.20535 (x1.232)  eye 0.10659 (x1.286)  whole 0.09317 (x1.240)
+P30to40  pronotum 0.16603 (x0.996)  eye 0.08373 (x1.010)  whole 0.07531 (x1.002)
+P41to46  pronotum 0.16524 (x0.992)  eye 0.08308 (x1.002)  whole 0.07477 (x0.995)
+P47to52  pronotum 0.16804 (x1.008)  eye 0.08387 (x1.012)  whole 0.07563 (x1.006)
+P41to52  pronotum 0.16663 (x1.000)  eye 0.08289 (x1.000)  whole 0.07515 (x1.000)
+today    pronotum 0.19062 (x1.144)  eye 0.08505 (x1.026)  whole 0.08790 (x1.170)
