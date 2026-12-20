@@ -1,0 +1,7 @@
+# Batch d16 (build s7; development, round 3): Dw2ofull (fused-cell rule at every level) gives back the gain
+# (0.927); every glare pixel lies within 128 px of a fused cell. nf: no fused-cell rule at levels 2-6;
+# f4: the rule at levels 2-3 only. Full first-pass depth, then the preview's.
+stack Dw2onffull s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-w2onf-full\window.json
+stack Dw2of4full s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-w2of4-full\window.json
+stack Dw2onfpv s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-w2onf-pv\window.json
+stack Dw2of4pv s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-w2of4-pv\window.json

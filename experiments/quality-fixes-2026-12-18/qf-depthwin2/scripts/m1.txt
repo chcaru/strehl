@@ -1,0 +1,16 @@
+# Batch m1 (build m1 = the prototype moved onto main 4f644638a): off identity on three captures, the window on three (must reproduce the prototype's masters), main's own build on the ladder.
+stack Loff m1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt
+stack Doff m1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt
+stack Woff m1 D:\StrehlCaptures\stack-1795460665629-8651 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\weevil-s4.warpmap.txt
+stack Lon m1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-q\window.json
+stack Don m1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-q\window.json
+stack Won m1 D:\StrehlCaptures\stack-1795460665629-8651 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\weevil-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\W-q\window.json
+stack Lmain c21b D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt
+# Development (not judged): qf-pinned's lift beside the window, for the design note.
+stack Lonlift m1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-q\window.json STREHL_HIGHLIGHT_PINNED_HUE=lift
+stack Lofflift m1 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_HIGHLIGHT_PINNED_HUE=lift
+stack Donlift m1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-q\window.json STREHL_HIGHLIGHT_PINNED_HUE=lift
+stack Dofflift m1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_HIGHLIGHT_PINNED_HUE=lift
+# Development: dragonfly single planes at two wing places' own focus (the review's diagnostic build rv2), for the mid-tone question.
+stack DP84 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=84-84
+stack DP70 rv2 D:\StrehlCaptures\stack-1795713444768-14989 STREHL_QF_PLANE_WINDOW=70-70

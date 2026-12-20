@@ -1,0 +1,4 @@
+# Batch s2a (build s2, development): the plain renders with the two-peak diagnostic (must equal the off masters), the ladder unclamped.
+stack Lp s2 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_PEAKS=C:\strehl-scratch\impl\qf-depthwin2\peaks\L
+stack Dp s2 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_PEAKS=C:\strehl-scratch\impl\qf-depthwin2\peaks\D
+stack Lpu s2 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_HULL=unclamped

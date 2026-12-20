@@ -1,0 +1,9 @@
+# Batch d12 (build s7; development, round 3): the same preview-made mask, fused cells as today, seam profile and
+# white as today; intervals from (a) the full first pass's depth map (reachability: the prototype's source) or
+# (b) the preview with neighbour depth carried into the mask's peakless cells (nbfill=6). Then the far end once
+# (window3.py grow=-1) and the ladder.
+stack Dfull s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-full\window.json
+stack Dnb6 s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-nb6\window.json
+stack Dall s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-all\window.json
+stack Lnb6 s7 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-nb6\window.json
+stack Lall s7 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-all\window.json

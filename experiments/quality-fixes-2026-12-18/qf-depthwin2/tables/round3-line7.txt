@@ -1,0 +1,20 @@
+== Dw2ofullx
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin2/work/Dw2ofullx/export.avif: 9504 x 6336; moved by 4 codes or more 0.0790; mid tones (64..400) 0.180 of the frame, mean signed change +2.61 codes, share moved 0.2856; 256 px tiles (mostly mid tone) with mean change over +4: 72, under -4: 15 of 888
+  largest tile mean changes: (5888,3072)+39.3 (6144,1536)+35.8 (5632,2560)+30.8 (7424,1792)+28.6 (7680,1536)+25.5 (8192,1536)+24.4 (7424,1280)+24.1 (8192,1792)+23.9
+level-moved area 0.0676 of the frame (4073191 px); towards the plane 0.0240, away 0.0046, no witness 0.0385; counted (away + no witness) 0.0431 of the frame
+== Dr2ofullx
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin2/work/Dr2ofullx/export.avif: 9504 x 6336; moved by 4 codes or more 0.0565; mid tones (64..400) 0.180 of the frame, mean signed change +1.82 codes, share moved 0.2146; 256 px tiles (mostly mid tone) with mean change over +4: 61, under -4: 13 of 888
+  largest tile mean changes: (6144,1536)+24.4 (5632,2560)+23.8 (7424,1280)+21.4 (6144,1280)+18.8 (6400,1536)+17.8 (5888,3072)+17.4 (7424,1792)+16.7 (6400,2304)+16.5
+level-moved area 0.0496 of the frame (2984200 px); towards the plane 0.0171, away 0.0048, no witness 0.0275; counted (away + no witness) 0.0323 of the frame
+== TFwidex
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin2/work/TFwidex/export.avif: 9504 x 6336; moved by 4 codes or more 0.0920; mid tones (64..400) 0.180 of the frame, mean signed change +3.01 codes, share moved 0.3366; 256 px tiles (mostly mid tone) with mean change over +4: 81, under -4: 26 of 888
+  largest tile mean changes: (5376,1536)-52.2 (5888,3072)+39.9 (6144,1536)+37.1 (6144,512)-35.3 (7680,768)+34.9 (5632,2560)+34.1 (6144,1280)+31.4 (7424,1792)+30.6
+level-moved area 0.0849 of the frame (5110190 px); towards the plane 0.0323, away 0.0050, no witness 0.0470; counted (away + no witness) 0.0520 of the frame
+== TFwsrcx
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin2/work/TFwsrcx/export.avif: 9504 x 6336; moved by 4 codes or more 0.0916; mid tones (64..400) 0.180 of the frame, mean signed change +2.99 codes, share moved 0.3357; 256 px tiles (mostly mid tone) with mean change over +4: 81, under -4: 27 of 888
+  largest tile mean changes: (5376,1536)-52.2 (5888,3072)+39.9 (6144,1536)+37.1 (6144,512)-35.3 (7680,768)+34.9 (5632,2560)+34.1 (6144,1280)+31.4 (7424,1792)+30.6
+level-moved area 0.0844 of the frame (5085196 px); towards the plane 0.0326, away 0.0047, no witness 0.0467; counted (away + no witness) 0.0513 of the frame
+== TFwsrcpvx
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin2/work/TFwsrcpvx/export.avif: 9504 x 6336; moved by 4 codes or more 0.0808; mid tones (64..400) 0.180 of the frame, mean signed change +1.84 codes, share moved 0.3051; 256 px tiles (mostly mid tone) with mean change over +4: 63, under -4: 32 of 888
+  largest tile mean changes: (5376,1536)-54.9 (5888,3072)+40.0 (5632,2560)+31.5 (5888,2560)+29.0 (6144,512)-29.0 (6144,1280)+28.1 (6912,1280)+27.5 (6144,3072)+24.1
+level-moved area 0.0683 of the frame (4113788 px); towards the plane 0.0264, away 0.0045, no witness 0.0368; counted (away + no witness) 0.0414 of the frame

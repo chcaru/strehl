@@ -1,0 +1,4 @@
+# Batch d9 (build s7; development): the near-glints window with open levels filled inside the mask (window3.py
+# fill=1; the root's chosen end, 00:58). White logged three ways, placed as today.
+stack Dc3 s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-c3\window.json
+stack Lc3 s7 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-c3\window.json

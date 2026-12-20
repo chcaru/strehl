@@ -1,0 +1,1182 @@
+diff --git a/crates/strehl-cli/src/merge_cmd.rs b/crates/strehl-cli/src/merge_cmd.rs
+index cc0b74eb0..7c6e7aeee 100644
+--- a/crates/strehl-cli/src/merge_cmd.rs
++++ b/crates/strehl-cli/src/merge_cmd.rs
+@@ -99,6 +99,8 @@ pub(crate) mod halo;
+ mod member_plan;
+ #[path = "merge_cmd/optical-restore.rs"]
+ mod optical_restore;
++#[path = "merge_cmd/qf-depth-window.rs"]
++mod qf_depth_window;
+ /// `stack --detail` (plan D2).
+ pub(crate) use optical_restore::{DETAIL_ENV, Detail};
+ #[path = "merge_cmd/placement-check.rs"]
+@@ -5472,6 +5474,10 @@ impl LumaTap {
+                     }
+                     depth_guide::record_energies(index, &data[..cells])
+                         .map_err(|e| e.to_string())?;
++                    if check && depth_guide::preview_dump_active() {
++                        depth_guide::record_preview_luma(index, &data[cells..cells + w * h])
++                            .map_err(|e| e.to_string())?;
++                    }
+                     // The crops follow the energies (and the luma, kept
+                     // with them for the check).
+                     if !tiles.is_empty() {
+@@ -10458,6 +10464,15 @@ mod ca_refine {
+     /// every 8th (every 8th measured within 2 ppm of the full stack on bug-4
+     /// and 42 ppm low on bee-3, at a sixth of the time).
+     fn stride_for(frames: usize) -> usize {
++        // Lane qf-depthwin2 (a diagnostic, unset by default): a denser
++        // preview, to measure what its depth gains for a confined window.
++        if let Some(s) = std::env::var("STREHL_QF_PREVIEW_STRIDE")
++            .ok()
++            .and_then(|v| v.trim().parse::<usize>().ok())
++            .filter(|&s| s >= 1)
++        {
++            return s;
++        }
+         (frames / 32).clamp(1, 8)
+     }
+ 
+@@ -11277,6 +11292,66 @@ fn run_pyramid_prepared_with_sensor(
+         gpu_prep_refusal(warps, defect_plan.is_some(), levels)?,
+     )?;
+     eprintln!("gpu fold        : {gpu_line}");
++    // Lane qf-depthwin (prototype, default off): the depth window.
++    if let Some(path) = qf_depth_window::requested()? {
++        let window = qf_depth_window::read(&path)?;
++        let g = domain.analysis();
++        if ca_refine::preview_active() {
++            // The lateral-colour preview folds every 8th frame of the same list
++            // to measure channel alignment: left as today, so the correction
++            // the windowed render applies is the plain render's.
++            eprintln!("depth window    : not applied to the lateral-colour preview pass");
++        } else if qf_depth_window::matches(
++            &window,
++            paths,
++            [domain.rect.x, domain.rect.y],
++            [g.width, g.height],
++        )? {
++            #[cfg(feature = "gpu")]
++            let gpu = worker.gpu.as_mut();
++            #[cfg(not(feature = "gpu"))]
++            let gpu: Option<&mut ()> = None;
++            let Some(gpu) = gpu else {
++                bail!("{}: the depth window has no CPU fold", qf_depth_window::ENV);
++            };
++            let levels = window.levels.len();
++            // Lane qf-depthwin2: a confined window's mask, for the white's
++            // set-aside (`tone_subject::set_window_mask`).
++            if let Some((m, sha)) = &window.mask {
++                eprintln!(
++                    "depth window    : confined by its mask (sha256 {sha}): acts in {:.3} % of the \
++                     cells, fully in {:.3} %",
++                    100.0 * m.iter().filter(|&&v| v > 0.0).count() as f64 / m.len().max(1) as f64,
++                    100.0 * m.iter().filter(|&&v| v >= 1.0).count() as f64 / m.len().max(1) as f64
++                );
++                image_out::tone_subject::set_window_mask(window.cells.0, window.cells.1, m.clone());
++            }
++            #[cfg(feature = "gpu")]
++            gpu.enable_depth_window(&strehl_gpu::DepthWindow {
++                cells: window.cells,
++                levels: window.levels,
++                taper: window.taper,
++                glint: window.glint,
++            })
++            .map_err(|e| anyhow::anyhow!("{}: {e}", qf_depth_window::ENV))?;
++            #[cfg(not(feature = "gpu"))]
++            let _ = gpu;
++            eprintln!(
++                "depth window    : applied from {} ({} levels, taper {} frames, glint layer {}; \
++                 lane qf-depthwin prototype)",
++                path.display(),
++                levels,
++                window.taper,
++                if window.glint { "windowed" } else { "as today" }
++            );
++        } else {
++            eprintln!(
++                "depth window    : not applied: this pass folds {} frames, not the window's {}",
++                paths.len(),
++                window.frames.len()
++            );
++        }
++    }
+     {
+         use strehl_core::pyramid as p;
+         let lift = match worker.merge.planes() {
+@@ -11321,7 +11396,10 @@ fn run_pyramid_prepared_with_sensor(
+             axial_colour::gaussian_taps(s1),
+             axial_colour::gaussian_taps(s2),
+         );
+-        let check = std::env::var(DEPTH_CHECK_ENV).is_ok_and(|v| v.trim() == "1");
++        // Lane qf-depthwin2's preview dump reads the preview's luma back
++        // through the check's path (the check runs with it; no pixel moves).
++        let check = std::env::var(DEPTH_CHECK_ENV).is_ok_and(|v| v.trim() == "1")
++            || (preview_tap.is_some() && depth_guide::preview_dump_active());
+         match gpu.enable_depth(
+             [(t1.0, &t1.1), (t2.0, &t2.1)],
+             depth_guide::RECORD_CELL,
+diff --git a/crates/strehl-cli/src/merge_cmd/depth-guide.rs b/crates/strehl-cli/src/merge_cmd/depth-guide.rs
+index e544694b6..68a515729 100644
+--- a/crates/strehl-cli/src/merge_cmd/depth-guide.rs
++++ b/crates/strehl-cli/src/merge_cmd/depth-guide.rs
+@@ -716,6 +716,21 @@ fn analyse(
+             &fits[0],
+         )?;
+     }
++    // Lane qf-depthwin2 diagnostic (`QF_PEAKS_ENV`): the finest band's first
++    // and second through-focus peak per cell, for the depth window's maker.
++    // Writes a file; nothing in the render reads it.
++    if let Some(dir) = std::env::var_os(QF_PEAKS_ENV) {
++        write_qf_peaks(
++            std::path::Path::new(&dir),
++            &energy[0],
++            frames,
++            cells,
++            cw,
++            ch,
++            &fits[0],
++            scale,
++        )?;
++    }
+     let valid: Vec<usize> = fits
+         .iter()
+         .map(|f| f.iter().filter(|f| f.is_some()).count())
+@@ -774,6 +789,77 @@ fn analyse(
+ /// sidecar (`<path>.json`: cells, frames, the capture's focus step).
+ pub(super) const PEAK_WIDTHS_ENV: &str = "STREHL_DEPTH_PEAK_WIDTHS";
+ 
++/// Lane qf-depthwin2 (a diagnostic, default unset): `STREHL_QF_DEPTH_PEAKS=<dir>`
++/// writes `<dir>/peaks.bin` (little-endian f32, four pages of `cw * ch`: the
++/// first peak's focus and contrast as the depth map's own peak test finds them,
++/// then a second peak's) and `<dir>/peaks.json`. The second peak is the same
++/// test ([`axial_colour::peak`], or its focus-scaled form) on the cell's curve
++/// with the first peak's run masked to the curve's minimum (the frames within
++/// half its width over 30 % of its height, plus two); it is kept only when its
++/// contrast is at least a quarter of the first's and it lies outside the masked
++/// run. Contrast 0 where a cell has no such peak. A pass over other frames (the
++/// lateral-colour preview) writes too; the main pass writes last.
++pub(super) const QF_PEAKS_ENV: &str = "STREHL_QF_DEPTH_PEAKS";
++
++#[allow(clippy::too_many_arguments)]
++fn write_qf_peaks(
++    dir: &std::path::Path,
++    energy: &[f32],
++    frames: usize,
++    cells: usize,
++    cw: usize,
++    ch: usize,
++    fits: &[Option<(f64, f64)>],
++    scale: Option<f64>,
++) -> Result<()> {
++    let peak = |k: &[f64]| match scale {
++        None => axial_colour::peak(k),
++        Some(q) => axial_colour::peak_scaled(k, q),
++    };
++    let two: Vec<[f32; 4]> = (0..cells)
++        .into_par_iter()
++        .map(|c| {
++            let Some((d1, c1)) = fits[c] else {
++                return [0.0; 4];
++            };
++            let mut k = curve(energy, frames, cells, c);
++            let half = smoothed_width(&k).unwrap_or(4.0) / 2.0 + 2.0;
++            let floor = k.iter().copied().fold(f64::INFINITY, f64::min);
++            for (i, v) in k.iter_mut().enumerate() {
++                if (i as f64 - d1).abs() <= half {
++                    *v = floor;
++                }
++            }
++            let second =
++                peak(&k).filter(|(d2, c2)| (d2 - d1).abs() > half && *c2 >= 0.25 * c1.min(50.0));
++            let (d2, c2) = second.unwrap_or((0.0, 0.0));
++            [
++                d1 as f32,
++                c1.min(50.0) as f32,
++                d2 as f32,
++                c2.min(50.0) as f32,
++            ]
++        })
++        .collect();
++    std::fs::create_dir_all(dir).with_context(|| format!("{}", dir.display()))?;
++    let mut bytes: Vec<u8> = Vec::with_capacity(16 * cells);
++    for page in 0..4 {
++        bytes.extend(two.iter().flat_map(|t| t[page].to_le_bytes()));
++    }
++    std::fs::write(dir.join("peaks.bin"), bytes)?;
++    let meta = serde_json::json!({
++        "schema": "qf-depthwin2-peaks-v1", "cells": [cw, ch], "cell_plane_px": CELL,
++        "frames": frames, "pages": ["first focus", "first contrast", "second focus", "second contrast"],
++    });
++    std::fs::write(dir.join("peaks.json"), serde_json::to_string_pretty(&meta)?)?;
++    eprintln!(
++        "depth map       : {QF_PEAKS_ENV}: {} of {cells} cells with a second peak written to {}",
++        two.iter().filter(|t| t[3] > 0.0).count(),
++        dir.display()
++    );
++    Ok(())
++}
++
+ fn write_peak_widths(
+     path: &std::path::Path,
+     energy: &[f32],
+@@ -1209,10 +1295,127 @@ pub(super) struct TapGuard;
+ impl Drop for TapGuard {
+     fn drop(&mut self) {
+         *tap() = None;
++        *preview_dump() = None;
+         member_plan::end();
+     }
+ }
+ 
++/// Lane qf-depthwin2 (a diagnostic, default unset):
++/// `STREHL_QF_PREVIEW_DUMP=<dir>` writes what the lateral-colour preview
++/// measures before the main fold, for the depth window's mask: the preview's
++/// depth map (each 8 plane px cell's focus in the whole stack's frame units
++/// and its peak contrast, 0 where no peak was fitted) and, for each frame the
++/// preview folds, each cell's mean and largest green luma. The preview reads
++/// its luma back for this (as `STREHL_DEPTH_CHECK=1` does, with that check);
++/// nothing reaches the fold. Files: `preview.json`, `depth.bin` (focus page,
++/// contrast page), `luma.bin` (per recorded frame, a mean page then a maximum
++/// page), little-endian f32, `cw * ch` a page.
++pub(super) const QF_PREVIEW_DUMP_ENV: &str = "STREHL_QF_PREVIEW_DUMP";
++
++struct PreviewDump {
++    dir: std::path::PathBuf,
++    w: usize,
++    cw: usize,
++    ch: usize,
++    /// Per frame of the stack (NaN where not recorded): cell means, maxima.
++    mean: Vec<f32>,
++    max: Vec<f32>,
++}
++
++static PREVIEW_DUMP: std::sync::Mutex<Option<PreviewDump>> = std::sync::Mutex::new(None);
++
++fn preview_dump() -> std::sync::MutexGuard<'static, Option<PreviewDump>> {
++    PREVIEW_DUMP.lock().unwrap_or_else(|e| e.into_inner())
++}
++
++fn preview_dump_dir() -> Option<std::path::PathBuf> {
++    std::env::var_os(QF_PREVIEW_DUMP_ENV)
++        .filter(|v| !v.is_empty())
++        .map(std::path::PathBuf::from)
++}
++
++/// Whether the preview's luma is being kept for [`QF_PREVIEW_DUMP_ENV`].
++pub(super) fn preview_dump_active() -> bool {
++    preview_dump().is_some()
++}
++
++/// Frame `index`'s cell means and maxima of the preview's green luma
++/// (`w x h`, read back from the device).
++pub(super) fn record_preview_luma(index: usize, luma: &[f32]) -> Result<()> {
++    let mut guard = preview_dump();
++    let Some(d) = guard.as_mut() else {
++        return Ok(());
++    };
++    let (w, cw, ch) = (d.w, d.cw, d.ch);
++    ensure!(
++        luma.len() >= w * ch * CELL,
++        "{QF_PREVIEW_DUMP_ENV}: frame {index}: {} luma values for {w} x {}",
++        luma.len(),
++        ch * CELL
++    );
++    let cells = cw * ch;
++    ensure!(
++        (index + 1) * cells <= d.mean.len(),
++        "{QF_PREVIEW_DUMP_ENV}: frame {index} is past the stack"
++    );
++    let stats: Vec<(f32, f32)> = (0..cells)
++        .into_par_iter()
++        .map(|c| {
++            let (cy, cx) = (c / cw, c % cw);
++            let (mut s, mut m) = (0f64, f32::NEG_INFINITY);
++            for y in cy * CELL..(cy + 1) * CELL {
++                for &v in &luma[y * w + cx * CELL..y * w + (cx + 1) * CELL] {
++                    s += f64::from(v);
++                    m = m.max(v);
++                }
++            }
++            ((s / (CELL * CELL) as f64) as f32, m)
++        })
++        .collect();
++    for (c, (mean, max)) in stats.into_iter().enumerate() {
++        d.mean[index * cells + c] = mean;
++        d.max[index * cells + c] = max;
++    }
++    Ok(())
++}
++
++/// Writes the dump at the preview's end ([`finish_preview_tap`]).
++fn write_preview_dump(kept: &[usize], depth: &[f32], contrast: &[f32]) -> Result<()> {
++    let Some(d) = preview_dump().take() else {
++        return Ok(());
++    };
++    let cells = d.cw * d.ch;
++    std::fs::create_dir_all(&d.dir).with_context(|| format!("{}", d.dir.display()))?;
++    let page = |v: &[f32]| v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
++    let mut bytes = page(depth);
++    bytes.extend(page(contrast));
++    std::fs::write(d.dir.join("depth.bin"), bytes)?;
++    let mut bytes = Vec::with_capacity(kept.len() * cells * 8);
++    for &k in kept {
++        bytes.extend(page(&d.mean[k * cells..(k + 1) * cells]));
++        bytes.extend(page(&d.max[k * cells..(k + 1) * cells]));
++    }
++    std::fs::write(d.dir.join("luma.bin"), bytes)?;
++    let missing = kept.iter().filter(|&&k| d.mean[k * cells].is_nan()).count();
++    let meta = serde_json::json!({
++        "schema": "qf-depthwin2-preview-v1", "cells": [d.cw, d.ch], "cell_plane_px": CELL,
++        "frames": d.mean.len() / cells, "recorded": kept, "luma_missing": missing,
++        "luma": "green luma of the preview's prepared planes (the fold's luma), per recorded frame: mean page, maximum page",
++        "depth": "focus in the whole stack's frame units, then the peak contrast (0: no fitted peak)",
++    });
++    std::fs::write(
++        d.dir.join("preview.json"),
++        serde_json::to_string_pretty(&meta)?,
++    )?;
++    eprintln!(
++        "depth map       : {QF_PREVIEW_DUMP_ENV}: the preview's depth and the luma of its {} frames \
++         ({missing} without luma) written to {}",
++        kept.len(),
++        d.dir.display()
++    );
++    Ok(())
++}
++
+ /// The measurement failed after the fold: the stack shows no usable depth.
+ /// A defaulted restoration renders again without restoring (the fold it
+ /// ran folded in half-stacks, whose sums are associated differently from
+@@ -1317,6 +1520,16 @@ pub(super) fn begin_preview_tap(frames: usize, domain: PyramidDomain) -> Option<
+         placed: vec![false; frames],
+         started: Instant::now(),
+     });
++    if let Some(dir) = preview_dump_dir() {
++        *preview_dump() = Some(PreviewDump {
++            dir,
++            w,
++            cw,
++            ch,
++            mean: vec![f32::NAN; frames * cells],
++            max: vec![f32::NAN; frames * cells],
++        });
++    }
+     Some(TapGuard)
+ }
+ 
+@@ -1357,6 +1570,13 @@ pub(super) fn finish_preview_tap() {
+         .iter()
+         .map(|f| f.is_some_and(|f| f.1 >= 5.0))
+         .collect();
++    let contrast: Vec<f32> = a.fits[0]
++        .iter()
++        .map(|f| f.map_or(0.0, |f| f.1 as f32))
++        .collect();
++    if let Err(e) = write_preview_dump(&kept, &depth, &contrast) {
++        eprintln!("depth map       : {QF_PREVIEW_DUMP_ENV}: not written ({e:#})");
++    }
+     let n = optical_restore::predict(t.w, t.h, t.cw, CELL, &depth, &confident);
+     eprintln!(
+         "reference crops : {n} candidate tiles predicted from the preview's {} frames, to be \
+diff --git a/crates/strehl-cli/src/merge_cmd/qf-depth-window.rs b/crates/strehl-cli/src/merge_cmd/qf-depth-window.rs
+new file mode 100644
+index 000000000..0b51346ec
+--- /dev/null
++++ b/crates/strehl-cli/src/merge_cmd/qf-depth-window.rs
+@@ -0,0 +1,298 @@
++//! Lane qf-depthwin (quality fixes of 2026-12-18): a per-place depth window on
++//! the fold. A prototype behind `STREHL_QF_DEPTH_WINDOW` (default off): not a
++//! product setting, not timed, GPU fold only.
++//!
++//! `STREHL_QF_DEPTH_WINDOW=<window.json>` names a window made outside the
++//! engine from an earlier render's depth map (`STREHL_DEPTH_MAP=on`'s
++//! `<stem>.depth.tif`) by the lane's script `window.py`: per pyramid level,
++//! each 8 px cell's admitted frame interval. The GPU fold then multiplies each
++//! frame's selection weights by its admission there
++//! ([`strehl_gpu::GpuFold::enable_depth_window`]). The record is
++//! `experiments/quality-fixes-2026-12-18/qf-depthwin.md`.
++//!
++//! The file is JSON (`schema` `qf-depthwin-window-v1`): `cells` `[cw, ch]`,
++//! `cell_plane_px` 8, `analysis_origin_plane_px`, `analysis_size_plane_px`,
++//! `frames` (the folded frames' file names, in fold order), `levels`,
++//! `taper` (frames), `glint` (bool), and `data`, a file beside it of
++//! little-endian f32: for each level, `lo` then `hi`, `cw * ch` each.
++//!
++//! The window is applied only to a fold of exactly the frames it names, on
++//! exactly its domain; a pass over other frames (the lateral-colour preview)
++//! folds as today and says so. With no GPU fold the render is refused.
++use super::*;
++
++pub(super) const ENV: &str = "STREHL_QF_DEPTH_WINDOW";
++
++/// The window file asked for, or `None` (unset, empty or `off`).
++pub(super) fn requested() -> Result<Option<PathBuf>> {
++    match std::env::var(ENV) {
++        Err(std::env::VarError::NotPresent) => Ok(None),
++        Err(e) => Err(e).context(ENV),
++        Ok(v) => match v.trim() {
++            "" | "off" => Ok(None),
++            path => Ok(Some(PathBuf::from(path))),
++        },
++    }
++}
++
++/// A window read from disk, before it is checked against a fold.
++#[derive(Debug)]
++pub(super) struct Window {
++    pub cells: (usize, usize),
++    pub origin: [usize; 2],
++    pub size: [usize; 2],
++    pub frames: Vec<String>,
++    pub levels: Vec<(Vec<f32>, Vec<f32>)>,
++    pub taper: f32,
++    pub glint: bool,
++    /// Lane qf-depthwin2's confined window: each cell's mask value `m` in
++    /// [0, 1] (the intervals already carry it: open where `m` is 0, widened
++    /// towards every frame as `m` falls), from the file `mask` names, and its
++    /// SHA-256. The white's measurement sets aside the cells where `m > 0`.
++    pub mask: Option<(Vec<f32>, String)>,
++}
++
++pub(super) fn read(path: &Path) -> Result<Window> {
++    let text =
++        std::fs::read_to_string(path).with_context(|| format!("{ENV}: {}", path.display()))?;
++    let v: serde_json::Value =
++        serde_json::from_str(&text).with_context(|| format!("{ENV}: {}", path.display()))?;
++    ensure!(
++        v["schema"] == "qf-depthwin-window-v1",
++        "{ENV}: {} is not a qf-depthwin-window-v1 file",
++        path.display()
++    );
++    let pair = |key: &str| -> Result<[usize; 2]> {
++        let a = v[key]
++            .as_array()
++            .with_context(|| format!("{ENV}: no {key}"))?;
++        ensure!(a.len() == 2, "{ENV}: {key} is not a pair");
++        let n = |i: usize| {
++            a[i].as_u64()
++                .map(|n| n as usize)
++                .with_context(|| format!("{ENV}: {key}"))
++        };
++        Ok([n(0)?, n(1)?])
++    };
++    let [cw, ch] = pair("cells")?;
++    ensure!(v["cell_plane_px"] == 8, "{ENV}: cells must be 8 plane px");
++    let levels = v["levels"]
++        .as_u64()
++        .context("STREHL_QF_DEPTH_WINDOW: no levels")? as usize;
++    ensure!((1..=16).contains(&levels), "{ENV}: 1 to 16 levels");
++    let taper = v["taper"]
++        .as_f64()
++        .context("STREHL_QF_DEPTH_WINDOW: no taper")? as f32;
++    let frames = v["frames"]
++        .as_array()
++        .context("STREHL_QF_DEPTH_WINDOW: no frames")?
++        .iter()
++        .map(|f| {
++            f.as_str()
++                .map(str::to_owned)
++                .context("STREHL_QF_DEPTH_WINDOW: a frame is not a name")
++        })
++        .collect::<Result<Vec<_>>>()?;
++    let data = path.with_file_name(
++        v["data"]
++            .as_str()
++            .context("STREHL_QF_DEPTH_WINDOW: no data")?,
++    );
++    let bytes = std::fs::read(&data).with_context(|| format!("{ENV}: {}", data.display()))?;
++    let n = cw * ch;
++    ensure!(
++        bytes.len() == levels * 2 * n * 4,
++        "{ENV}: {} holds {} bytes, not {} levels of {cw} x {ch} cells",
++        data.display(),
++        bytes.len(),
++        levels
++    );
++    let floats: Vec<f32> = bytes
++        .as_chunks::<4>()
++        .0
++        .iter()
++        .map(|b| f32::from_le_bytes(*b))
++        .collect();
++    ensure!(
++        floats.iter().all(|f| f.is_finite()),
++        "{ENV}: the window holds a value that is not finite"
++    );
++    let levels = floats
++        .chunks_exact(2 * n)
++        .map(|l| (l[..n].to_vec(), l[n..].to_vec()))
++        .collect();
++    let mask = match v["mask"].as_str() {
++        None => None,
++        Some(name) => {
++            let file = path.with_file_name(name);
++            let bytes =
++                std::fs::read(&file).with_context(|| format!("{ENV}: {}", file.display()))?;
++            ensure!(
++                bytes.len() == n * 4,
++                "{ENV}: {} holds {} bytes, not {cw} x {ch} cells",
++                file.display(),
++                bytes.len()
++            );
++            let sha = {
++                use sha2::Digest;
++                sha2::Sha256::digest(&bytes)
++                    .iter()
++                    .map(|b| format!("{b:02x}"))
++                    .collect::<String>()
++            };
++            if let Some(want) = v["mask_sha256"].as_str() {
++                ensure!(
++                    want == sha,
++                    "{ENV}: {} is not the mask the window was made with",
++                    file.display()
++                );
++            }
++            let m: Vec<f32> = bytes
++                .as_chunks::<4>()
++                .0
++                .iter()
++                .map(|b| f32::from_le_bytes(*b))
++                .collect();
++            ensure!(
++                m.iter().all(|x| (0.0..=1.0).contains(x)),
++                "{ENV}: a mask value outside 0 to 1"
++            );
++            Some((m, sha))
++        }
++    };
++    Ok(Window {
++        cells: (cw, ch),
++        origin: pair("analysis_origin_plane_px")?,
++        size: pair("analysis_size_plane_px")?,
++        frames,
++        levels,
++        taper,
++        glint: v["glint"].as_bool().unwrap_or(false),
++        mask,
++    })
++}
++
++/// Whether `window` belongs to a fold of `paths` over the analysis domain at
++/// `origin` of `size`: `Ok(true)` when it does, `Ok(false)` for a fold of
++/// other frames, an error for the same frames on another domain.
++pub(super) fn matches(
++    window: &Window,
++    paths: &[PathBuf],
++    origin: [usize; 2],
++    size: [usize; 2],
++) -> Result<bool> {
++    let names: Vec<String> = paths
++        .iter()
++        .map(|p| {
++            p.file_name()
++                .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
++        })
++        .collect();
++    if names != window.frames {
++        return Ok(false);
++    }
++    ensure!(
++        window.origin == origin && window.size == size,
++        "{ENV}: the window's domain {:?} + {:?} is not this fold's {origin:?} + {size:?}",
++        window.origin,
++        window.size
++    );
++    Ok(true)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    struct Gone(PathBuf);
++    impl Drop for Gone {
++        fn drop(&mut self) {
++            let _ = std::fs::remove_dir_all(&self.0);
++        }
++    }
++
++    fn scratch(name: &str) -> Gone {
++        let dir =
++            std::env::temp_dir().join(format!("strehl-qf-depthwin-{name}-{}", std::process::id()));
++        std::fs::create_dir_all(&dir).unwrap();
++        Gone(dir)
++    }
++
++    fn write(dir: &Path, levels: usize, cells: (usize, usize), extra: usize) -> PathBuf {
++        let json = dir.join("window.json");
++        let n = cells.0 * cells.1;
++        let mut data = Vec::new();
++        for k in 0..levels * 2 * n + extra {
++            data.extend_from_slice(&(k as f32).to_le_bytes());
++        }
++        std::fs::write(dir.join("window.bin"), data).unwrap();
++        let v = serde_json::json!({
++            "schema": "qf-depthwin-window-v1",
++            "cells": [cells.0, cells.1],
++            "cell_plane_px": 8,
++            "analysis_origin_plane_px": [0, 0],
++            "analysis_size_plane_px": [cells.0 * 8, cells.1 * 8],
++            "frames": ["a.ARW", "b.ARW"],
++            "levels": levels,
++            "taper": 2.0,
++            "glint": true,
++            "data": "window.bin",
++        });
++        std::fs::write(&json, serde_json::to_vec(&v).unwrap()).unwrap();
++        json
++    }
++
++    #[test]
++    fn a_window_reads_its_levels_and_matches_only_its_own_fold() {
++        let dir = scratch("read");
++        let w = read(&write(&dir.0, 2, (3, 2), 0)).unwrap();
++        assert_eq!(w.cells, (3, 2));
++        assert_eq!(w.levels.len(), 2);
++        // Level 1's lo starts after level 0's lo and hi.
++        assert_eq!(w.levels[1].0[0], 12.0);
++        assert_eq!(w.levels[1].1[5], 23.0);
++        assert!(w.glint && w.taper == 2.0);
++        let paths = [PathBuf::from("x/a.ARW"), PathBuf::from("x/b.ARW")];
++        assert!(matches(&w, &paths, [0, 0], [24, 16]).unwrap());
++        // Other frames (a preview pass): not applied, no error.
++        assert!(!matches(&w, &paths[..1], [0, 0], [24, 16]).unwrap());
++        // The same frames on another domain: refused.
++        assert!(matches(&w, &paths, [8, 0], [24, 16]).is_err());
++    }
++
++    #[test]
++    fn a_mask_reads_with_its_hash_and_another_mask_is_refused() {
++        let dir = scratch("mask");
++        let json = write(&dir.0, 1, (3, 2), 0);
++        let m: Vec<u8> = [0.0f32, 0.25, 1.0, 1.0, 0.5, 0.0]
++            .iter()
++            .flat_map(|v| v.to_le_bytes())
++            .collect();
++        std::fs::write(dir.0.join("mask.bin"), &m).unwrap();
++        let sha = {
++            use sha2::Digest;
++            sha2::Sha256::digest(&m)
++                .iter()
++                .map(|b| format!("{b:02x}"))
++                .collect::<String>()
++        };
++        let mut v: serde_json::Value =
++            serde_json::from_slice(&std::fs::read(&json).unwrap()).unwrap();
++        v["mask"] = "mask.bin".into();
++        v["mask_sha256"] = sha.clone().into();
++        std::fs::write(&json, serde_json::to_vec(&v).unwrap()).unwrap();
++        let w = read(&json).unwrap();
++        let (mask, got) = w.mask.unwrap();
++        assert_eq!(mask[1], 0.25);
++        assert_eq!(got, sha);
++        v["mask_sha256"] = "00".into();
++        std::fs::write(&json, serde_json::to_vec(&v).unwrap()).unwrap();
++        assert!(read(&json).is_err());
++    }
++
++    #[test]
++    fn a_short_or_long_data_file_is_refused() {
++        let dir = scratch("short");
++        assert!(read(&write(&dir.0, 2, (3, 2), 1)).is_err());
++    }
++}
+diff --git a/crates/strehl-cli/src/tone-subject.rs b/crates/strehl-cli/src/tone-subject.rs
+index e9e870672..d9aab4b65 100644
+--- a/crates/strehl-cli/src/tone-subject.rs
++++ b/crates/strehl-cli/src/tone-subject.rs
+@@ -120,6 +120,47 @@ pub(crate) fn set_fused_ceilings(steps: Vec<f32>) {
+     *FUSED_CEILINGS.lock().unwrap_or_else(|e| e.into_inner()) = steps;
+ }
+ 
++/// Lane qf-depthwin2 (a prototype, default off): a confined depth window's
++/// mask, each 8 plane px cell's `m` in [0, 1] (`cw`, `ch`, row-major; 0 where
++/// the window leaves the fold as today), published when the window is applied
++/// ([`set_window_mask`]). The diffuse top is measured three ways and logged
++/// (nothing set aside, the cells where `m > 0` set aside, the cells where
++/// `m = 1` set aside); [`WINDOW_WHITE_ENV`] picks the one the white takes
++/// (default: nothing set aside, today's definition). `None` (every render
++/// without such a window): nothing changes and nothing is logged.
++static WINDOW_MASK: std::sync::Mutex<Option<(usize, usize, Vec<f32>)>> =
++    std::sync::Mutex::new(None);
++
++/// `STREHL_QF_WINDOW_WHITE=asis|acts|core`: which diffuse top a confined
++/// window's render places white on ([`WINDOW_MASK`]); unset is `asis`.
++pub(crate) const WINDOW_WHITE_ENV: &str = "STREHL_QF_WINDOW_WHITE";
++
++/// Publish a confined depth window's mask ([`WINDOW_MASK`]).
++pub(crate) fn set_window_mask(cw: usize, ch: usize, m: Vec<f32>) {
++    assert_eq!(m.len(), cw * ch, "a window mask of {cw} x {ch} cells");
++    *WINDOW_MASK.lock().unwrap_or_else(|e| e.into_inner()) = Some((cw, ch, m));
++}
++
++/// The window's `m` at each quad of a `qw x qh` grid; `None` when no mask
++/// applies to this grid (none published, or another grid: a cropped output,
++/// which is told so).
++fn window_mask_for(qw: usize, qh: usize) -> Option<Vec<f32>> {
++    let guard = WINDOW_MASK.lock().unwrap_or_else(|e| e.into_inner());
++    let (cw, ch, acts) = guard.as_ref()?;
++    if (qw, qh) != (cw * 8, ch * 8) {
++        eprintln!(
++            "tone subject    : the depth window's mask ({cw} x {ch} cells) is not set aside: the \
++             output's {qw} x {qh} quads are another grid"
++        );
++        return None;
++    }
++    Some(
++        (0..qw * qh)
++            .map(|i| acts[(i / qw / 8) * cw + (i % qw) / 8])
++            .collect(),
++    )
++}
++
+ /// The ceilings a quad may be pinned at ([`near_pin`]'s first): the base
+ /// exposure's, then, in a fused render, each further exposure's the fusion
+ /// stacked ([`set_fused_ceilings`]), when their last is the render's own
+@@ -902,10 +943,18 @@ pub(crate) fn measure_with(
+         .collect();
+     let mut kept: Vec<f32> = Vec::with_capacity(quads);
+     let (mut highlights, mut pinned_count) = (0usize, 0usize);
++    // Lane qf-depthwin2: a confined depth window's mask at each quad, and the
++    // kept samples outside its acting cells and outside its whole cells.
++    let window = window_mask_for(qw, qh);
++    let (mut out_acts, mut out_core) = (Vec::new(), Vec::new());
++    let (mut acts, mut core) = (0usize, 0usize);
+     for (i, &m) in bright.iter().enumerate() {
+         if m.is_nan() {
+             continue;
+         }
++        let wm = window.as_ref().map_or(0.0, |w| w[i]);
++        acts += usize::from(wm > 0.0);
++        core += usize::from(wm >= 1.0);
+         let l = local[(i / qw / BLOCK) * bw + (i % qw) / BLOCK];
+         if pinned[i] {
+             highlights += 1;
+@@ -914,6 +963,37 @@ pub(crate) fn measure_with(
+             highlights += 1;
+         } else {
+             kept.push(m);
++            if window.is_some() {
++                if wm <= 0.0 {
++                    out_acts.push(m);
++                }
++                if wm < 1.0 {
++                    out_core.push(m);
++                }
++            }
++        }
++    }
++    if window.is_some() {
++        let mode = std::env::var(WINDOW_WHITE_ENV).unwrap_or_default();
++        let pct =
++            |v: &[f32]| (v.len() >= MIN_QUADS).then(|| percentile(&mut v.to_vec(), SUBJECT_PCT));
++        let (all, a, c) = (pct(&kept), pct(&out_acts), pct(&out_core));
++        eprintln!(
++            "tone subject    : depth window's mask over {acts} subject quads ({:.3} %), whole over \
++             {core} ({:.3} %); diffuse top as today {all:?}, acting cells set aside {a:?}, whole \
++             cells set aside {c:?}; white on {} (lane qf-depthwin2, {WINDOW_WHITE_ENV})",
++            100.0 * acts as f64 / quads.max(1) as f64,
++            100.0 * core as f64 / quads.max(1) as f64,
++            match mode.trim() {
++                "acts" => "acting cells set aside",
++                "core" => "whole cells set aside",
++                _ => "as today",
++            }
++        );
++        match mode.trim() {
++            "acts" => kept = out_acts,
++            "core" => kept = out_core,
++            _ => {}
+         }
+     }
+     if kept.len() < MIN_QUADS {
+diff --git a/crates/strehl-gpu/src/fold.wgsl b/crates/strehl-gpu/src/fold.wgsl
+index 62f64cfe8..72937d99a 100644
+--- a/crates/strehl-gpu/src/fold.wgsl
++++ b/crates/strehl-gpu/src/fold.wgsl
+@@ -1915,9 +1915,60 @@ fn gl_cells(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
+     for (var k = 1u; k < p.b.x; k = k + 1u) {
+         v = v * z;
+     }
++    if (p.c.z == 1u) {
++        // Lane qf-depthwin: the cell's level-0 admission of this frame.
++        rgbw[p.a.w + c] = min(v, p.f.y) * qf_admit(p.c.x, p.c.y, c, p.g.x, p.g.y);
++        return;
++    }
+     rgbw[p.a.w + c] = min(v, p.f.y);
+ }
+ 
++// ---- Lane qf-depthwin (prototype, default off): the depth window ----
++// A cell's admission of frame `f`: 1 inside its [lo, hi] (consts at `lo_at`,
++// `hi_at`), falling to 0 over `taper` frames outside it (smoothstep).
++fn qf_admit(lo_at: u32, hi_at: u32, c: u32, f: f32, taper: f32) -> f32 {
++    let lo = f32(consts[lo_at + c]);
++    let hi = f32(consts[hi_at + c]);
++    let d = max(lo - f, f - hi);
++    if (d <= 0.0) { return 1.0; }
++    if (d >= taper) { return 0.0; }
++    let u = 1.0 - d / taper;
++    return u * u * (3.0 - 2.0 * u);
++}
++
++// One coefficient of level k per invocation: its weight times the frame's
++// admission, read bilinearly between the 8 px cells' centres at the
++// coefficient's level-0 position (x 2^k, y 2^k), as `gl_accum` reads cells.
++// a = (weight in work, level w, level h, k), b = (lo, hi consts offsets, cw,
++// ch), f = (frame, taper).
++@compute @workgroup_size(256)
++fn qf_window(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
++    let i = gid(id, nwg);
++    let w = p.a.y;
++    if (i >= w * p.a.z) { return; }
++    let s = f32(1u << p.a.w);
++    let x = f32(i % w) * s;
++    let y = f32(i / w) * s;
++    let cw = p.b.z; let ch = p.b.w;
++    let fx = clamp((x - 3.5) * 0.125, 0.0, f32(cw - 1u));
++    let x0 = u32(fx);
++    let x1 = min(x0 + 1u, cw - 1u);
++    let tx = fx - f32(x0);
++    let fy = clamp((y - 3.5) * 0.125, 0.0, f32(ch - 1u));
++    let y0 = u32(fy);
++    let y1 = min(y0 + 1u, ch - 1u);
++    let ty = fy - f32(y0);
++    let f = p.f.x; let t = p.f.y;
++    let a = qf_admit(p.b.x, p.b.y, y0 * cw + x0, f, t);
++    let b = qf_admit(p.b.x, p.b.y, y0 * cw + x1, f, t);
++    let c = qf_admit(p.b.x, p.b.y, y1 * cw + x0, f, t);
++    let d = qf_admit(p.b.x, p.b.y, y1 * cw + x1, f, t);
++    let g = (a + (b - a) * tx) + ((c + (d - c) * tx) - (a + (b - a) * tx)) * ty;
++    if (g < 1.0) {
++        work[p.a.x + i] = work[p.a.x + i] * g;
++    }
++}
++
+ // One level-0 pixel per invocation: the weight read bilinearly between cell
+ // centres (`glint_layer::weight_at`), added to the denominator, and times each
+ // plane as supplied to that plane's numerator.
+diff --git a/crates/strehl-gpu/src/lib.rs b/crates/strehl-gpu/src/lib.rs
+index 7435096ca..04e99c366 100644
+--- a/crates/strehl-gpu/src/lib.rs
++++ b/crates/strehl-gpu/src/lib.rs
+@@ -115,6 +115,7 @@ enum Kernel {
+     GlVar,
+     TileMax,
+     HlPinMax,
++    QfWindow,
+ }
+ 
+ /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
+@@ -683,10 +684,43 @@ pub struct GpuFold {
+     /// off): each plane's `sum w x` at level 0, then `sum w`.
+     glint: wgpu::Buffer,
+     glint_plan: Option<GlintPlan>,
++    /// Lane qf-depthwin's prototype ([`GpuFold::enable_depth_window`]):
++    /// where the per-cell frame windows sit in `consts`; `None`: off.
++    depth_window: Option<DepthWindowPlan>,
++    /// The caller's frame index ([`GpuFold::tag_support`]), read only by
++    /// the depth window.
++    window_frame: usize,
+     pub adapter: String,
+     pub decorated_results: usize,
+ }
+ 
++/// Lane qf-depthwin (prototype, default off): per pyramid level, each cell's
++/// admitted frame interval `[lo, hi]` (fractional frame indices; open cells
++/// hold `-1e9, 1e9`), on the 8 px cell grid of the fold's level 0.
++#[derive(Clone, Debug)]
++pub struct DepthWindow {
++    /// Cells across and down.
++    pub cells: (usize, usize),
++    /// Per level, from level 0: `lo` then `hi`, `cells.0 * cells.1` each,
++    /// row-major. Levels past the end read the last.
++    pub levels: Vec<(Vec<f32>, Vec<f32>)>,
++    /// Frames over which a weight falls from 1 to 0 outside `[lo, hi]`.
++    pub taper: f32,
++    /// Also scale the glint layer's cell weights by level 0's window.
++    pub glint: bool,
++}
++
++#[derive(Clone, Copy, Debug)]
++struct DepthWindowPlan {
++    /// `consts` offsets of each level's `lo` and `hi`.
++    lo: [u32; 16],
++    hi: [u32; 16],
++    levels: usize,
++    cells: (u32, u32),
++    taper: f32,
++    glint: bool,
++}
++
+ /// Time every dispatch with GPU timestamps and keep per-kernel totals
+ /// ([`GpuFold::profile_report`]). Each dispatch then runs in its own pass and
+ /// every submit waits, so throughput drops: a diagnostic, never a default.
+@@ -1451,6 +1485,61 @@ fn site_channel(dx: usize, dy: usize) -> usize {
+     }
+ }
+ 
++/// The fold's constants (`fold.wgsl`'s `consts` layout), before anything a
++/// fold appends ([`GpuFold::enable_depth_window`]).
++fn base_consts() -> Vec<f64> {
++    let mut consts: Vec<f64> = Vec::with_capacity(30);
++    consts.extend_from_slice(&LN_SERIES);
++    consts.extend_from_slice(&EXP_SERIES);
++    consts.extend_from_slice(&[
++        std::f64::consts::LN_2,
++        std::f64::consts::LOG2_E,
++        std::f64::consts::SQRT_2,
++    ]);
++    consts.extend_from_slice(&LN64_SERIES);
++    consts.extend_from_slice(&SIN_SERIES);
++    consts.extend_from_slice(&COS_SERIES);
++    consts.extend_from_slice(&[
++        PIO2_HI,
++        PIO2_LO,
++        PIO2_HI + PIO2_LO,
++        std::f64::consts::TAU,
++        LN_UNIFORM_FLOOR,
++        1.0 / f64::from(1u32 << 24),
++    ]);
++    // The f32 screen's constants, exactly as `portable_math` rounds them.
++    consts.extend(
++        [
++            std::f32::consts::SQRT_2,
++            std::f32::consts::LN_2,
++            LN_UNIFORM_FLOOR as f32,
++            1.0f32 / 3.0,
++            0.2f32,
++            1.0f32 / 7.0,
++            1.0f32 / 9.0,
++            1.0f32 / 11.0,
++            std::f32::consts::FRAC_PI_2 / (1u32 << 22) as f32,
++            -1.0f32 / 6.0,
++            1.0f32 / 120.0,
++            -1.0f32 / 5040.0,
++            1.0f32 / 362_880.0,
++            -0.5f32,
++            1.0f32 / 24.0,
++            -1.0f32 / 720.0,
++            1.0f32 / 40320.0,
++            -1.0f32 / 3_628_800.0,
++        ]
++        .map(f64::from),
++    );
++    debug_assert_eq!(consts.len(), 91, "fold.wgsl consts layout");
++    // `C_TAPS`: the depth energies' blur taps ([`Self::enable_depth`]).
++    consts.extend_from_slice(&[0.0; DEPTH_TAPS_MAX]);
++    // `C_CROPS`: two halves of window corners, alternated per frame.
++    debug_assert_eq!(consts.len(), 155, "fold.wgsl C_CROPS");
++    consts.extend(std::iter::repeat_n(0.0, 2 * 2 * CROP_WINDOWS_MAX));
++    consts
++}
++
+ impl GpuFold {
+     /// A fold for `merge`'s geometry and configuration, or why there is none.
+     pub fn new(merge: &BandMerge) -> Result<Self, String> {
+@@ -1610,55 +1699,7 @@ impl GpuFold {
+         );
+         queue.write_buffer(&work, 0, bytemuck::cast_slice(&weight_screen_tables()));
+         let acc = accumulator_banks(&device, &layout.acc_len, "fold-acc");
+-        let mut consts: Vec<f64> = Vec::with_capacity(30);
+-        consts.extend_from_slice(&LN_SERIES);
+-        consts.extend_from_slice(&EXP_SERIES);
+-        consts.extend_from_slice(&[
+-            std::f64::consts::LN_2,
+-            std::f64::consts::LOG2_E,
+-            std::f64::consts::SQRT_2,
+-        ]);
+-        consts.extend_from_slice(&LN64_SERIES);
+-        consts.extend_from_slice(&SIN_SERIES);
+-        consts.extend_from_slice(&COS_SERIES);
+-        consts.extend_from_slice(&[
+-            PIO2_HI,
+-            PIO2_LO,
+-            PIO2_HI + PIO2_LO,
+-            std::f64::consts::TAU,
+-            LN_UNIFORM_FLOOR,
+-            1.0 / f64::from(1u32 << 24),
+-        ]);
+-        // The f32 screen's constants, exactly as `portable_math` rounds them.
+-        consts.extend(
+-            [
+-                std::f32::consts::SQRT_2,
+-                std::f32::consts::LN_2,
+-                LN_UNIFORM_FLOOR as f32,
+-                1.0f32 / 3.0,
+-                0.2f32,
+-                1.0f32 / 7.0,
+-                1.0f32 / 9.0,
+-                1.0f32 / 11.0,
+-                std::f32::consts::FRAC_PI_2 / (1u32 << 22) as f32,
+-                -1.0f32 / 6.0,
+-                1.0f32 / 120.0,
+-                -1.0f32 / 5040.0,
+-                1.0f32 / 362_880.0,
+-                -0.5f32,
+-                1.0f32 / 24.0,
+-                -1.0f32 / 720.0,
+-                1.0f32 / 40320.0,
+-                -1.0f32 / 3_628_800.0,
+-            ]
+-            .map(f64::from),
+-        );
+-        debug_assert_eq!(consts.len(), 91, "fold.wgsl consts layout");
+-        // `C_TAPS`: the depth energies' blur taps ([`Self::enable_depth`]).
+-        consts.extend_from_slice(&[0.0; DEPTH_TAPS_MAX]);
+-        // `C_CROPS`: two halves of window corners, alternated per frame.
+-        debug_assert_eq!(consts.len(), 155, "fold.wgsl C_CROPS");
+-        consts.extend(std::iter::repeat_n(0.0, 2 * 2 * CROP_WINDOWS_MAX));
++        let consts = base_consts();
+         let consts = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+             label: Some("fold-consts"),
+             contents: bytemuck::cast_slice(&consts),
+@@ -1786,6 +1827,8 @@ impl GpuFold {
+             support: None,
+             glint,
+             glint_plan: None,
++            depth_window: None,
++            window_frame: 0,
+             adapter: adapter_name,
+             decorated_results,
+         };
+@@ -2330,12 +2373,23 @@ impl GpuFold {
+                     (cw * ch) as usize,
+                 );
+             }
++            // Lane qf-depthwin: with the depth window's glint option, each
++            // cell's weight times this frame's level-0 admission there.
++            let (gw, gf) = match &self.depth_window {
++                Some(win) if win.glint && win.cells == (cw, ch) => (
++                    [win.lo[0], win.hi[0], 1, 0],
++                    [self.window_frame as f32, win.taper, 0.0, 0.0],
++                ),
++                _ => ([0; 4], [0.0; 4]),
++            };
+             rec.push(
+                 Kernel::GlCells,
+                 Params {
+                     a: [at, cw, ch, 0],
+                     b: [g.power, g.mode, vcells, 0],
++                    c: gw,
+                     f: [g.scale, g.cap, g.kv, 0.0],
++                    g: gf,
+                     ..Default::default()
+                 },
+                 (cw * ch) as usize,
+@@ -2410,6 +2464,24 @@ impl GpuFold {
+                 },
+                 px,
+             );
++            // Lane qf-depthwin (prototype, off unless enabled): the weights
++            // times this frame's admission by the depth window. An averaged
++            // level's zero weights stay zero.
++            if let Some(win) = &self.depth_window
++                && !sc.averaged
++            {
++                let j = k.min(win.levels - 1);
++                rec.push(
++                    Kernel::QfWindow,
++                    Params {
++                        a: [l.weight, s.width as u32, s.height as u32, k as u32],
++                        b: [win.lo[j], win.hi[j], win.cells.0, win.cells.1],
++                        f: [self.window_frame as f32, win.taper, 0.0, 0.0],
++                        ..Default::default()
++                    },
++                    px,
++                );
++            }
+             rec.accum(l, l.weight, k, self.support_target(k));
+         }
+         // The base band: the coarsest band's weight reduced once, or zero.
+@@ -2471,6 +2543,8 @@ impl GpuFold {
+ 
+     /// The tag the next fold's admission maps carry (the caller's frame).
+     pub fn tag_support(&mut self, tag: usize) {
++        // Lane qf-depthwin: the frame index the depth window reads.
++        self.window_frame = tag;
+         if let Some(support) = self.support.as_mut() {
+             support.tag = tag;
+         }
+@@ -3882,6 +3956,69 @@ impl GpuFold {
+         Ok(())
+     }
+ 
++    /// Lane qf-depthwin (prototype, default off): from the next frame on,
++    /// each level's selection weights are multiplied by the frame's
++    /// admission by `window` before they are accumulated, so the selection,
++    /// and through the coarsest band's weight the base, take only frames near
++    /// each place's focus. The admission of a cell is 1 inside its `[lo, hi]`
++    /// and falls smoothly to 0 over `taper` frames outside it; a coefficient
++    /// reads it bilinearly between cell centres at its level-0 position (the
++    /// factor is interpolated, not the interval). The ensemble's sums, the
++    /// mean fallback and the hull keep every frame. The data is appended to
++    /// `consts`, so call this before [`Self::enable_depth`] (which writes
++    /// there). The CPU fold has no counterpart.
++    pub fn enable_depth_window(&mut self, window: &DepthWindow) -> Result<(), String> {
++        if self.depth.is_some() || self.folded_frames > 0 {
++            return Err(
++                "the depth window must be enabled before the depth energies and the fold".into(),
++            );
++        }
++        let s0 = self.layout.sizes[0];
++        let (cw, ch) = window.cells;
++        if (cw, ch) != (s0.width / 8, s0.height / 8) {
++            return Err(format!(
++                "the depth window's {cw} x {ch} cells do not match the fold's {} x {} px",
++                s0.width, s0.height
++            ));
++        }
++        let n = cw * ch;
++        if window.levels.is_empty()
++            || window.levels.len() > 16
++            || window
++                .levels
++                .iter()
++                .any(|(lo, hi)| lo.len() != n || hi.len() != n)
++            || !(window.taper > 0.0 && window.taper.is_finite())
++        {
++            return Err("the depth window's levels, cells or taper are malformed".into());
++        }
++        let mut consts = base_consts();
++        let mut plan = DepthWindowPlan {
++            lo: [0; 16],
++            hi: [0; 16],
++            levels: window.levels.len(),
++            cells: (cw as u32, ch as u32),
++            taper: window.taper,
++            glint: window.glint,
++        };
++        for (k, (lo, hi)) in window.levels.iter().enumerate() {
++            plan.lo[k] = consts.len() as u32;
++            consts.extend(lo.iter().map(|&v| f64::from(v)));
++            plan.hi[k] = consts.len() as u32;
++            consts.extend(hi.iter().map(|&v| f64::from(v)));
++        }
++        self.consts = self
++            .device
++            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
++                label: Some("fold-consts"),
++                contents: bytemuck::cast_slice(&consts),
++                usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
++            });
++        self.depth_window = Some(plan);
++        self.rebind();
++        Ok(())
++    }
++
+     /// The glint layer (the engine's `glint_layer`, specular-subject plan
+     /// GS3): with the device's depth energies ([`Self::enable_depth`]), every
+     /// frame added keeping its luma also accumulates, after the luma, the
+diff --git a/crates/strehl-gpu/src/strict.rs b/crates/strehl-gpu/src/strict.rs
+index 348563397..35770432b 100644
+--- a/crates/strehl-gpu/src/strict.rs
++++ b/crates/strehl-gpu/src/strict.rs
+@@ -215,4 +215,5 @@ pub const ENTRY_POINTS: &[&str] = &[
+     "gl_var",
+     "tile_max",
+     "hl_pin_max",
++    "qf_window",
+ ];

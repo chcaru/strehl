@@ -1,0 +1,5 @@
+# Batch d19 (develop at c20, the dragonfly's recipe; development, round 3): line 7 (7b, 7c) for the level arms with
+# the fused-cell rule at every level (everywhere, by reach) and the two-fold composite (wide).
+develop Dw2ofullx c20 C:\strehl-scratch\impl\qf-depthwin2\work\Dw2ofull\master.tiff C:\strehl-scratch\impl\qf-depthwin2\recipes\dfly.strehl-edits.json 0
+develop Dr2ofullx c20 C:\strehl-scratch\impl\qf-depthwin2\work\Dr2ofull\master.tiff C:\strehl-scratch\impl\qf-depthwin2\recipes\dfly.strehl-edits.json 0
+develop TFwidex c20 C:\strehl-scratch\impl\qf-depthwin2\comp\TF-Dw2onffull-wide-f2\master.tiff C:\strehl-scratch\impl\qf-depthwin2\recipes\dfly.strehl-edits.json 0

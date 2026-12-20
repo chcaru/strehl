@@ -1,0 +1,6 @@
+# Batch d7 (line 7, development): HDR exports with c20 and the owner's dragonfly recipe at the reviewer's speed 0.
+# Today's export is the restack's dragonfly-result-HDR-c20.avif (the reviewer's control: a c20 export of Doff
+# equals it bit for bit). The near-glints arm at its own white, and its pixels under today's tags (composite.py
+# all), so the white's effect and the fold's stay apart.
+develop Dc3x c20 C:\strehl-scratch\impl\qf-depthwin2\work\Dc3\master.tiff C:\strehl-scratch\impl\qf-depthwin2\recipes\dfly.strehl-edits.json 0
+develop Dc3tx c20 C:\strehl-scratch\impl\qf-depthwin2\comp\Dc3-today\master.tiff C:\strehl-scratch\impl\qf-depthwin2\recipes\dfly.strehl-edits.json 0

@@ -1,0 +1,12 @@
+# Batch s3a (build s3 = s2 + every accumulator made again for the windowed mean; development, not judged).
+# s2 refused the windowed mean whenever the restoration's second accumulator existed (Lopen, s2, exit 1).
+# Lopen: a v2 window admitting every frame everywhere, windowed mean on: must equal Ls3off up to the rounding of
+#   usum / wsum against usum x 1/n (tests the admissions in the scratch, wsum's arena in both accumulators, the
+#   counts read back, resolve).
+# Ls3off: s3 with the switch off (must equal m1's Loff, 6816d8d2...).
+# Lmean, Lmean20: the prototype's intervals (L-q, reproduced exactly by window2.py two=0) with the windowed mean and
+#   decision, widened 0 and 20 frames: against m1's Lon, the windowed ensemble's own effect (line 11's noise).
+stack Lopen s3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-open\window.json
+stack Ls3off s3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt
+# dropped 23:00 (root: the windowed ensemble has no measured cause): stack Lmean s3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-mean\window.json
+# dropped 23:00 (root: the windowed ensemble has no measured cause): stack Lmean20 s3 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-mean20\window.json

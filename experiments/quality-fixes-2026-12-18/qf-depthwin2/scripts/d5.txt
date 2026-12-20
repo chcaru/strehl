@@ -1,0 +1,4 @@
+# Batch d5 (build s5 = the prototype plus the preview dump; development): the switch unset, the preview's dump on.
+# The masters must equal main's (6816d8d2..., 75458842...): the dump changes no pixel.
+stack Ld5 s5 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_PREVIEW_DUMP=C:\strehl-scratch\impl\qf-depthwin2\preview\L-off
+stack Dd5 s5 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_PREVIEW_DUMP=C:\strehl-scratch\impl\qf-depthwin2\preview\D-off

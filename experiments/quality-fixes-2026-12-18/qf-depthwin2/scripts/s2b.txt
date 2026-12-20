@@ -1,0 +1,10 @@
+# Batch s2b (build s2, development, not judged): stage one's plumbing and the windowed mean's noise.
+# Ls2off: s2 with the switch off (must equal m1's Loff, 6816d8d2...).
+# Lopen: a v2 window admitting every frame everywhere, windowed mean on: must equal Ls2off up to the rounding of
+#   usum / wsum against usum x 1/n (tests the admissions in the scratch, wsum's arena, the counts read back, resolve).
+# Lmean, Lmean20: the prototype's intervals (L-q, reproduced exactly by window2.py two=0) with the windowed mean and
+#   decision, widened 0 and 20 frames: against m1's Lon, the windowed ensemble's own effect (line 11's noise).
+stack Lopen s2 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-open\window.json
+stack Ls2off s2 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt
+stack Lmean s2 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-mean\window.json
+stack Lmean20 s2 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-mean20\window.json

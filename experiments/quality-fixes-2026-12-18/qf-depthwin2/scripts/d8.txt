@@ -1,0 +1,8 @@
+# Batch d8 (build s7; development): the confined windows of d6 again, the white logged three ways (unset
+# STREHL_QF_WINDOW_WHITE: white as today). Masters must equal Lc1's and Dc1's (the white is a tag, not pixels).
+stack Lc2 s7 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-c1\window.json
+stack Dc2 s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-c1\window.json
+# The other end of the extent (the root, 00:40): the window everywhere the preview's depth gives an interval,
+# fused cells as today (window3.py grow=-1).
+stack Lall s7 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-all\window.json
+stack Dall s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-all\window.json

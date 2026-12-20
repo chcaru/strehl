@@ -1,0 +1,4 @@
+# Batch d6 (build s6 = f1890e98a; development): the confined window made from the preview's dump (window3.py).
+# The dump stays on: S2 remakes the mask from the windowed run's own preview and compares the hashes.
+stack Lc1 s6 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-c1\window.json STREHL_QF_PREVIEW_DUMP=C:\strehl-scratch\impl\qf-depthwin2\preview\L-c1
+stack Dc1 s6 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-c1\window.json STREHL_QF_PREVIEW_DUMP=C:\strehl-scratch\impl\qf-depthwin2\preview\D-c1
