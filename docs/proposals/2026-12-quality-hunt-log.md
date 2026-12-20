@@ -8,10 +8,11 @@ qh-shadow and its review folded in at 07:30.
 **Update 2026-12-20:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and
 Q16 behind a switch that is off. Q17's fix is chosen by the engine per frame and is on by default in
 candidate 22, installed on the PC at 03:49 on 2026-12-20. All five published pictures of Q1 are
-replaced in the owner's library. Q15 and the depth window are parked as the priced main candidate for
-the next round; Q20 was built and reviewed, not a gain; Q14's lane stopped as an unreviewed negative
-so far; Q58 is fixed in test code. Each outcome is under its entry, and the round's new findings are
-Q34 to Q65 in section 11.
+replaced in the owner's library. On the owner's "agree." of 07:20 on 2026-12-20: the depth window
+(Q59) is a reviewed negative and stopped; Q57's hue-keeping shoulder was shown and today's curve is
+kept; Q15's veil goes to a default-off CPU prototype after a model study. Q20 was built and reviewed,
+not a gain; Q14's lane stopped as an unreviewed negative so far; Q58 is fixed in test code. Each
+outcome is under its entry, and the round's new findings are Q34 to Q65 in section 11.
 
 The owner asked for a hunt for image quality that Strehl loses or could gain, end to end, and for "a log
 of opportunities and proposed solutions/fixes ... you should be confident of the opportunities" (the
@@ -657,6 +658,24 @@ line once the Web file was found to go only to files the owner shares by hand.
   10 to 13 days after a step 0 that passes two fixes, no guarantee (ARGUED). Records:
   [reviews/qf-fusion.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-fusion.md) "A depth
   window", [qf-depthwin.md](../../experiments/quality-fixes-2026-12-18/qf-depthwin.md).
+- Outcome, 2026-12-20: **the veil: a model study done; a default-off CPU prototype agreed.** The
+  picture is night 11's close-up weevil (`stack-1797591159745-115392`, its eye beside the pronotum),
+  never published. The root's brief to the veil lane and one ledger row first named the dragonfly in
+  error; the row was corrected on main at `29bbf1cb1`. The depth window is not the veil's cure: on that
+  eye it removes about a seventh of the veil (MEASURED), and the rest comes through the pyramid's join
+  across the depth step, which no windowed path carries (ARGUED from a model;
+  [reviews/qf-depthwin.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-depthwin.md) section
+  6). The earlier reading of one cause in the input for the veil (above, and Q59) does not hold for the
+  veil. Lane `qf-veilseam` (merged as `9992e4f5f`, records only) found a post-fold rule: the eye side's
+  level-2 coarse level replaced by the mean of the frames near that side's depth removes the lift beyond
+  about 16 px from the edge (MEASURED with a stand-in for the near bin); in the finished picture, as an
+  upper bound, it takes 38 to 60 % of today's light off the eye at 16 to 48 px, the bright side 0.13 %
+  lower and the ground black (MEASURED, rule 57 pairs). The independent check (the depth window's review,
+  section 9) found it not circular when judged against frames the form did not use, holes beside bright
+  granules without the median and floor, and a default-off CPU prototype justified, not a GPU form or a
+  default. The owner agreed ("agree.", 07:20 on 2026-12-20); the build runs as
+  `quality-fixes-qf-veilbuild-2026-12-20`. Record:
+  [qf-veilseam.md](../../experiments/quality-fixes-2026-12-18/qf-veilseam.md).
 
 #### Q16: the restoration's cutoff is fitted afresh in every render and moves
 
@@ -755,6 +774,10 @@ line once the Web file was found to go only to files the owner shares by hand.
   [qf-pinned-auto.md](../../experiments/quality-fixes-2026-12-18/qf-pinned-auto.md),
   [reviews/qf-pinned.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-pinned.md) "The auto
   value", [integration.md](../../experiments/quality-fixes-2026-12-18/integration.md) sections 27 to 32.
+- Outcome, the review's closing renders (04:04 to 04:22 on 2026-12-20, MEASURED): the third
+  cache-history arm gives `3e15e96f` (off, unset, off: `3e15e96f`, `704a43aa`, `3e15e96f`), and the
+  lane's final head `7bf9dd1db` gives `704a43aa` on the 12-05 scarab. The verdict stands. Open: the lift's
+  scratch against a smaller GPU's binding limit.
 
 #### Q18: the restoration's square-root domain adds light to textured areas (lowered)
 
@@ -1883,6 +1906,19 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   luminance norm, the ratios kept) and a look at the 1000-nit peak's gamut map. It changes in-gamut
   highlights too, so the owner judges a pair on his HDR display.
 - Size: small to medium. Needs: PC only.
+- Outcome (2026-12-20): **built, reviewed, shown to the owner; today's curve kept, lane closed.** Lane
+  `qf-huekeep` built `STREHL_HDR_SHOULDER=hue`, `hue-lum` and, in round 3, `hue-light` capped at the
+  peak (off by default). Capped `hue-light` turns the dragonfly's glint cores 0.50 degrees (today 12.78),
+  changes no pixel under white and no SDR file, and keeps the over-peak count at today's (33 870 against
+  33 873) (MEASURED). The review (`qf-review-huekeep`) found round 3's build and pairs fit to show, form A
+  (one file, side by side) first and form B for flipping, with two costs: the brightest glint cores are
+  paler than today's, and the dragonfly's cores are about a tenth brighter (median 1.10, p95 1.34)
+  (MEASURED). Not verified: anything on a display, and which hue is the specimen's own colour. The owner
+  saw the pairs and keeps today's curve ("agree.", 07:20 on 2026-12-20). Round 4's signed light target
+  was checked in numpy and not built (it brings back falls in order). The code is not on main; it is kept
+  as [a patch](../../experiments/quality-fixes-2026-12-18/qf-huekeep/hue-light-code.patch). Records:
+  [qf-huekeep.md](../../experiments/quality-fixes-2026-12-18/qf-huekeep.md),
+  [reviews/qf-huekeep.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-huekeep.md).
 
 #### Q58: a race in the relief field cache makes a relief test fail in a share of full test runs
 
@@ -1927,6 +1963,19 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   The per-place prototype met two of its six lines (MEASURED by the author, not reviewed): sound for
   smooth surfaces, failing at fused saturated highlights and at thin structures across a depth step.
   Parked with Q15.
+- Outcome, 2026-12-20: **the depth window in the fold: a reviewed negative, stopped** on the owner's
+  "agree." of 07:20. On the dragonfly's glare near glints, against a line of 0.60: with the fused-cell
+  rule at every level, no split, extent or depth source takes the in-fold window below about 0.86 (0.859
+  to 0.942), so the depth source was not the crux; without the rule at the coarse levels it reaches 0.315
+  with 96 blue and 87 magenta components (MEASURED by lane `qf-depthwin2` and the review alike). The
+  review: not sound as a per-coefficient fold window in any form measured. A blend of two folds in pixel
+  space, with a mask made before the fold, reaches 0.515 with 3 blue and 0 magenta components but does
+  not pass line 7b (+2.99 codes) or the noise tail (MEASURED), and costs a second GPU fold and a 723 MB
+  master (DERIVED). It stays on record as a priced option, not built. The code is kept as
+  [a patch](../../experiments/quality-fixes-2026-12-18/qf-depthwin2/depth-window-stage-one-code.patch).
+  Records: [qf-depthwin2.md](../../experiments/quality-fixes-2026-12-18/qf-depthwin2.md) section 7,
+  [reviews/qf-depthwin.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-depthwin.md) sections
+  5.7 and 7.
 
 #### Q60: the restoration's stored cutoff depends on the history of the owner's engine cache
 
