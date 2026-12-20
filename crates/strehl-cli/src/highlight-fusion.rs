@@ -1938,6 +1938,20 @@ pub(crate) fn auto_choice(clipped: usize) -> PinnedHue {
     }
 }
 
+/// What a fused frame's blend takes: `Off` in the lateral-colour preview
+/// (which blends as off whatever the setting), [`auto_choice`] of the
+/// companion's clipped count under `auto`, else the setting. Its inputs are
+/// the setting, the pass and the companion's count: no fold, mode, cache or
+/// journal enters it, so the CPU fold, the device's fold and the CPU
+/// consumers of a device run decide a frame alike.
+pub(crate) fn frame_choice(setting: PinnedHue, preview: bool, clipped: usize) -> PinnedHue {
+    match setting {
+        _ if preview => PinnedHue::Off,
+        PinnedHue::Auto => auto_choice(clipped),
+        chosen => chosen,
+    }
+}
+
 /// Photosites of a decoded frame's active area at the companion's own pin
 /// (black-subtracted, at `ramp_levels(full).2` of the container's room above
 /// black, the level the blend counts as near the companion's pin): what
@@ -3161,11 +3175,8 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
     }
     match prepare(&i, &r, mode) {
         Ok(f) => {
-            let pinned = match setting {
-                _ if preview => PinnedHue::Off,
-                PinnedHue::Auto => auto_choice(f.clipped),
-                chosen => chosen,
-            };
+            // The same choice for every `mode`: it takes no fold input.
+            let pinned = frame_choice(setting, preview, f.clipped);
             let mut f = Fusion { pinned, ..f };
             if setting == PinnedHue::Auto {
                 f.record.auto = Some((pinned == PinnedHue::Lift, f.clipped));
@@ -5980,11 +5991,26 @@ mod tests {
         assert_eq!(auto_choice(AUTO_MIN_CLIPPED - 1), PinnedHue::Off);
         assert_eq!(auto_choice(AUTO_MIN_CLIPPED), PinnedHue::Lift);
         assert_eq!(auto_choice(32_903), PinnedHue::Lift);
-        // The CPU fold and the device fold reach the choice through the
-        // same plan (`plan_for`, both modes), from the same count.
-        for n in [0, 255, 256, 4000] {
-            assert_eq!(auto_choice(n), auto_choice(n));
+    }
+
+    /// Lane qf-pinned-auto: the frame's choice, as `plan_for` makes it for
+    /// the CPU fold, the device's fold and the CPU consumers alike (it takes
+    /// no mode): the preview blends as off whatever the setting; `off` and
+    /// `lift` ignore the count; `auto` follows it at the threshold.
+    #[test]
+    fn a_frames_choice_is_the_setting_the_pass_and_the_count_alone() {
+        use PinnedHue::{Auto, Lift, Off};
+        for n in [0, 1, AUTO_MIN_CLIPPED - 1, AUTO_MIN_CLIPPED, 15_019] {
+            for s in [Off, Lift, Auto] {
+                assert_eq!(frame_choice(s, true, n), Off, "the preview, {s:?} {n}");
+            }
+            assert_eq!(frame_choice(Off, false, n), Off);
+            assert_eq!(frame_choice(Lift, false, n), Lift);
         }
+        assert_eq!(frame_choice(Auto, false, 0), Off);
+        assert_eq!(frame_choice(Auto, false, AUTO_MIN_CLIPPED - 1), Off);
+        assert_eq!(frame_choice(Auto, false, AUTO_MIN_CLIPPED), Lift);
+        assert_eq!(frame_choice(Auto, false, 15_019), Lift);
     }
 
     /// Lane qf-pinned-auto: the clipped count reads the active area at the
