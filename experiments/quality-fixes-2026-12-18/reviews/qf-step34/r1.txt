@@ -1,0 +1,7 @@
+# Review of qf-step34, batch 1 (rrender.py). Both at the lane's given cutoff, both on the in-focus map (S4),
+# forced by STREHL_ALIGN_CHOICE=infocus (a control switch of align-infocus.rs), each solving its own map.
+# s17-s4: the full capture on the map kind the step-34 arm's census chose: is the even 0.96 the map, not the step?
+# odd-s4: the other step-34 arm, planes 1, 3, ..., 63 (no highlight groups on night 11's odd planes): a second,
+#         independent step-34 arm whose kept planes are step 34's midway planes, for a differential banding test.
+stack s17-s4 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 C:\strehl-scratch\impl\qf-review-step34\runs\s17-s4 STREHL_ALIGN_CHOICE=infocus STREHL_OPTICAL_RESTORE_CUTOFF=0.414,0.464,0.534
+stack odd-s4 C:\strehl-scratch\impl\qf-review-step34\arms\n11-odd C:\strehl-scratch\impl\qf-review-step34\runs\odd-s4 STREHL_ALIGN_CHOICE=infocus STREHL_OPTICAL_RESTORE_CUTOFF=0.414,0.464,0.534

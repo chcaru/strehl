@@ -1,0 +1,5 @@
+source archives 512
+n11-k2 copies 384 not byte-identical to any source archive 0 []
+n11-k4 copies 192 not byte-identical to any source archive 0 []
+source listing unchanged: True 516
+exit 0

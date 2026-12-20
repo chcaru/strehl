@@ -1,0 +1,71 @@
+measure: cube-root luma; glint cells (any pixel over 0.8 linear, dilated by one cell) left out: 8541 of 89211 subject cells
+cell selection per arm: symmetric (detailed and smooth chosen on the mean of arm and reference powers)
+reference C:\strehl-scratch\impl\qf-step34\runs\s17-off; cells 396 x 594; subject 80670; detailed 11754 (of them at a slab end 0); smooth 13053
+depth of detailed cells (plane index): p10 8.7 p50 32.8 p90 52.0; detailed cells holding the depth map's fill value 21.738 (left out of the distance classes): 198
+s34 (every 2 planes, C:\strehl-scratch\impl\qf-step34\runs\s34-off):
+  all detailed               n  11781  power ratio B0 0.977  B1 0.960  B2 0.960
+  detailed, measured depth   n  11585  power ratio B0 0.977  B1 0.960  B2 0.960
+  on a kept plane (<0.25)    n   2902  power ratio B0 0.960  B1 0.952  B2 0.962
+  midway (>=0.75)            n   2897  power ratio B0 0.976  B1 0.957  B2 0.958
+  at a slab end              n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast low third         n   2124  power ratio B0 1.205  B1 1.232  B2 1.200
+  contrast middle third      n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast top third         n   9461  power ratio B0 0.970  B1 0.952  B2 0.950
+  midway minus on-plane: B0 +0.016  B1 +0.005  B2 -0.004
+  smooth cells (noise)      n  13535  power ratio B0 1.795  B1 1.315  B2 0.995
+  64 px tiles with >= 4 detailed cells: 1251; B1 ratio p1 0.625 p5 0.747 p50 0.964 p95 1.281; under 0.8: 129; under 0.9: 360
+  lowest tiles (x, y, B1 ratio, median depth): (2816, 4928) 0.434 d44.4; (1984, 5312) 0.438 d46.6; (1472, 5248) 0.465 d42.2; (704, 2112) 0.495 d8.8; (704, 4096) 0.501 d27.1; (2048, 5760) 0.502 d46.2; (1664, 1728) 0.521 d13.1; (768, 2112) 0.547 d15.1
+s68 (every 4 planes, C:\strehl-scratch\impl\qf-step34\runs\s68-off):
+  all detailed               n  11785  power ratio B0 0.942  B1 0.919  B2 0.931
+  detailed, measured depth   n  11592  power ratio B0 0.942  B1 0.919  B2 0.931
+  on a kept plane (<0.25)    n   1400  power ratio B0 0.962  B1 0.944  B2 0.957
+  midway (>=0.75)            n   7236  power ratio B0 0.911  B1 0.897  B2 0.922
+  farthest (>=1.75)          n   1499  power ratio B0 0.883  B1 0.879  B2 0.915
+  at a slab end              n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast low third         n   2131  power ratio B0 1.279  B1 1.302  B2 1.258
+  contrast middle third      n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast top third         n   9461  power ratio B0 0.932  B1 0.907  B2 0.918
+  midway minus on-plane: B0 -0.051  B1 -0.046  B2 -0.036
+  smooth cells (noise)      n  13348  power ratio B0 3.263  B1 1.757  B2 0.970
+  64 px tiles with >= 4 detailed cells: 1251; B1 ratio p1 0.525 p5 0.647 p50 0.924 p95 1.313; under 0.8: 250; under 0.9: 533
+  lowest tiles (x, y, B1 ratio, median depth): (2816, 4928) 0.338 d44.4; (2048, 5760) 0.343 d46.2; (704, 2112) 0.351 d8.8; (1984, 5312) 0.353 d46.6; (1472, 5248) 0.357 d42.2; (704, 4096) 0.400 d27.1; (4736, 6272) 0.466 d8.5; (1920, 6272) 0.482 d49.8
+plants made from the reference:
+blur05 (0.5 px everywhere):
+  all detailed               n  11755  power ratio B0 0.811  B1 0.918  B2 0.973
+  detailed, measured depth   n  11554  power ratio B0 0.811  B1 0.918  B2 0.973
+  on a kept plane (<0.25)    n   2884  power ratio B0 0.810  B1 0.918  B2 0.973
+  midway (>=0.75)            n   2893  power ratio B0 0.812  B1 0.918  B2 0.973
+  at a slab end              n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast low third         n   2093  power ratio B0 0.792  B1 0.925  B2 0.979
+  contrast middle third      n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast top third         n   9461  power ratio B0 0.812  B1 0.918  B2 0.972
+  midway minus on-plane: B0 +0.002  B1 +0.001  B2 -0.000
+  smooth cells (noise)      n  13031  power ratio B0 0.452  B1 0.852  B2 0.986
+  64 px tiles with >= 4 detailed cells: 1254; B1 ratio p1 0.894 p5 0.902 p50 0.919 p95 0.947; under 0.8: 0; under 0.9: 41
+  lowest tiles (x, y, B1 ratio, median depth): (64, 5184) 0.881 d29.2; (704, 4096) 0.889 d27.1; (64, 3776) 0.889 d47.5; (0, 3264) 0.891 d26.5; (1152, 2112) 0.891 d30.1; (384, 3776) 0.891 d33.6; (704, 4288) 0.892 d47.2; (3776, 4864) 0.892 d7.9
+band (0.7 px only where the sharpest plane is midway between step-34 planes):
+  all detailed               n  11759  power ratio B0 0.910  B1 0.956  B2 0.984
+  detailed, measured depth   n  11555  power ratio B0 0.910  B1 0.956  B2 0.984
+  on a kept plane (<0.25)    n   2887  power ratio B0 1.007  B1 0.999  B2 0.998
+  midway (>=0.75)            n   2882  power ratio B0 0.624  B1 0.830  B2 0.943
+  at a slab end              n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast low third         n   2094  power ratio B0 0.910  B1 0.963  B2 0.989
+  contrast middle third      n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast top third         n   9461  power ratio B0 0.910  B1 0.956  B2 0.984
+  midway minus on-plane: B0 -0.383  B1 -0.168  B2 -0.055
+  smooth cells (noise)      n  13159  power ratio B0 0.964  B1 0.984  B2 0.994
+  64 px tiles with >= 4 detailed cells: 1254; B1 ratio p1 0.865 p5 0.900 p50 0.961 p95 1.000; under 0.8: 0; under 0.9: 67
+  lowest tiles (x, y, B1 ratio, median depth): (3200, 5312) 0.808 d50.7; (1408, 4160) 0.812 d22.3; (3968, 5440) 0.817 d36.6; (1088, 4224) 0.821 d25.8; (3648, 6208) 0.834 d40.9; (2688, 5056) 0.835 d52.8; (64, 4032) 0.839 d50.5; (4672, 6144) 0.843 d18.4
+fool (blur05 plus photon-like noise, scale 0.0003046, aimed at smooth B0 ratio 1.95):
+  all detailed               n  11756  power ratio B0 0.811  B1 0.918  B2 0.973
+  detailed, measured depth   n  11554  power ratio B0 0.811  B1 0.918  B2 0.973
+  on a kept plane (<0.25)    n   2884  power ratio B0 0.810  B1 0.918  B2 0.973
+  midway (>=0.75)            n   2892  power ratio B0 0.812  B1 0.918  B2 0.973
+  at a slab end              n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast low third         n   2093  power ratio B0 0.793  B1 0.925  B2 0.979
+  contrast middle third      n      0  power ratio B0 nan  B1 nan  B2 nan
+  contrast top third         n   9461  power ratio B0 0.812  B1 0.918  B2 0.972
+  midway minus on-plane: B0 +0.002  B1 +0.001  B2 -0.000
+  smooth cells (noise)      n  13153  power ratio B0 1.861  B1 1.262  B2 1.012
+  64 px tiles with >= 4 detailed cells: 1254; B1 ratio p1 0.894 p5 0.902 p50 0.919 p95 0.947; under 0.8: 0; under 0.9: 42
+  lowest tiles (x, y, B1 ratio, median depth): (64, 5184) 0.880 d29.2; (704, 4096) 0.889 d27.1; (64, 3776) 0.889 d47.5; (384, 3776) 0.890 d33.6; (0, 3264) 0.891 d26.5; (1152, 2112) 0.891 d30.1; (704, 4288) 0.892 d47.2; (3776, 4864) 0.893 d7.9

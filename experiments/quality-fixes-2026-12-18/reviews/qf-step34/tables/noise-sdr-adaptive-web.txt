@@ -1,0 +1,7 @@
+sdr exports; reference s17; cells 106 x 159; ground cells 5448
+  s17    ground: share of pixels at code 0 (all channels) 0.7361; ground cell level p50 0.00e+00 p99.9 1.69e-03 max 1.74e-03 (relative to reference white)
+  s34    ground: share of pixels at code 0 (all channels) 0.7519; ground cell level p50 0.00e+00 p99.9 1.67e-03 max 1.70e-03 (relative to reference white)
+  s68    ground: share of pixels at code 0 (all channels) 0.7542; ground cell level p50 0.00e+00 p99.9 1.65e-03 max 1.70e-03 (relative to reference white)
+  dark smooth cells, level 0.005-0.015 of reference white (n 361): median grain s17 0.038; s34 0.042; s68 0.047 (8-bit sRGB codes)
+  dark smooth cells, level 0.015-0.035 of reference white (n 353): median grain s17 0.034; s34 0.037; s68 0.043 (8-bit sRGB codes)
+  dark smooth cells, level 0.035-0.080 of reference white (n 327): median grain s17 0.059; s34 0.062; s68 0.070 (8-bit sRGB codes)

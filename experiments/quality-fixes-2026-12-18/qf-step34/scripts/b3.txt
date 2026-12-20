@@ -1,0 +1,2 @@
+# qf-step34 batch 3: the step-68 control arm at the same given cutoff, on its own chosen in-focus map (S4).
+stack s68-giv C:\strehl-scratch\impl\qf-step34\arms\n11-k4 C:\strehl-scratch\impl\qf-step34\runs\s68-giv STREHL_OPTICAL_RESTORE_CUTOFF=0.414,0.464,0.534 MAP_FROM=C:\strehl-scratch\impl\qf-step34\work\s68-off\n11-k4-778ac50a9d1f88e0.warpmap.txt

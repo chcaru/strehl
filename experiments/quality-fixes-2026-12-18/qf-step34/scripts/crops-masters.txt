@@ -1,0 +1,14 @@
+# qf-step34 master crops (linear masters through rv.py T1; panels left to right: step 17 | step 34 | step 68).
+# Places from tables/places.txt (chosen by rule from the step-17 render before any arm was looked at), plus
+# the step-34 arm's lowest glint-free tiles from the audit (tables/audit-off-cbrt-symmetric.txt), chosen after looking.
+giv-club-a T1 1500 1450 384 1 1 C:\strehl-scratch\impl\qf-step34\runs\s17-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-giv\master.tiff
+giv-club-b T1 2112 1472 384 1 1 C:\strehl-scratch\impl\qf-step34\runs\s17-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-giv\master.tiff
+giv-club-a-zoom T1 1600 1500 192 2 1 C:\strehl-scratch\impl\qf-step34\runs\s17-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-giv\master.tiff
+giv-club-b-zoom T1 2208 1568 192 2 1 C:\strehl-scratch\impl\qf-step34\runs\s17-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-giv\master.tiff
+giv-edge-p99 T1 2048 4096 384 1 1 C:\strehl-scratch\impl\qf-step34\runs\s17-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-giv\master.tiff
+giv-edge-p90 T1 2432 4224 384 1 1 C:\strehl-scratch\impl\qf-step34\runs\s17-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-giv\master.tiff
+giv-smooth T1 7168 1792 384 1 1 C:\strehl-scratch\impl\qf-step34\runs\s17-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-giv\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-giv\master.tiff
+off-club-a-zoom T1 1600 1500 192 2 1 C:\strehl-scratch\impl\qf-step34\runs\s17-off\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-off\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-off\master.tiff
+off-edge-p99 T1 2048 4096 384 1 1 C:\strehl-scratch\impl\qf-step34\runs\s17-off\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-off\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-off\master.tiff
+off-worst-1 T1 2752 4864 192 2 1 C:\strehl-scratch\impl\qf-step34\runs\s17-off\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-off\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-off\master.tiff
+off-worst-4 T1 640 2048 192 2 1 C:\strehl-scratch\impl\qf-step34\runs\s17-off\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s34-off\master.tiff C:\strehl-scratch\impl\qf-step34\runs\s68-off\master.tiff

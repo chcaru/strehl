@@ -1,0 +1,12 @@
+# qf-step34 batch 2: the arms on the maps their own first renders solved, named by STREHL_WARPMAP (copied into
+# each work folder), at matched restoration.
+# s17-id:  identity control: s17-def again through its own map; must equal cc01f466... bit for bit.
+# s17-off: step 17, restoration off.
+# s17-giv / s34-giv: step 17 and step 34 with one cutoff for both, GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF: the
+#          full depth's own measured fit (s17-def: R/G/B 0.414/0.464/0.534, "state=measured").
+# s34 uses its own render's chosen in-focus map (S4, census chose infocus); s17's census chose the ordinary map,
+# whose two cached copies hold the same placements (they differ only in a note line).
+stack s17-id C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 C:\strehl-scratch\impl\qf-step34\runs\s17-id MAP_FROM=C:\strehl-scratch\impl\qf-step34\work\s17-def\stack-1797591159745-115392-81681612fe13df4d.warpmap.txt
+stack s17-off C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 C:\strehl-scratch\impl\qf-step34\runs\s17-off STREHL_OPTICAL_RESTORE=off MAP_FROM=C:\strehl-scratch\impl\qf-step34\work\s17-def\stack-1797591159745-115392-81681612fe13df4d.warpmap.txt
+stack s17-giv C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 C:\strehl-scratch\impl\qf-step34\runs\s17-giv STREHL_OPTICAL_RESTORE_CUTOFF=0.414,0.464,0.534 MAP_FROM=C:\strehl-scratch\impl\qf-step34\work\s17-def\stack-1797591159745-115392-81681612fe13df4d.warpmap.txt
+stack s34-giv C:\strehl-scratch\impl\qf-step34\arms\n11-k2 C:\strehl-scratch\impl\qf-step34\runs\s34-giv STREHL_OPTICAL_RESTORE_CUTOFF=0.414,0.464,0.534 MAP_FROM=C:\strehl-scratch\impl\qf-step34\work\s34-off\n11-k2-99dfbcde24bf5a39.warpmap.txt

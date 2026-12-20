@@ -1,0 +1,120 @@
+== real arms, given cutoff (against s17-giv)
+step 34 given (s34-giv against s17-giv, keep every 2):
+  all detailed n 9481: B0 0.983 B1 0.960 B2 0.954; smooth n 13092: B0 1.798
+  midway minus on-plane B1 (step-17 map): +0.0031, bootstrap SE 0.0140, 95% interval -0.0233 .. +0.0295 (on n 2253, mid n 2287)
+  midway minus on-plane B0 (step-17 map): +0.0070, SE 0.0177
+  midway minus on-plane B1 (step 34 own map x 2): -0.0217, SE 0.0154 (on n 1757, mid n 1757)
+  midway minus on-plane B1 (both maps agree on the class): -0.0169, SE 0.0215 (on n 829, mid n 816)
+  B1 ratio by distance to the nearest kept plane (step-17 planes): 0.00-0.12 0.949+-0.014 (n 1131); 0.12-0.25 0.968+-0.013 (n 1122); 0.25-0.38 0.976+-0.013 (n 1118); 0.38-0.50 0.976+-0.016 (n 1168); 0.50-0.62 0.945+-0.016 (n 1120); 0.62-0.75 0.946+-0.014 (n 1119); 0.75-0.88 0.962+-0.014 (n 1138); 0.88-1.00 0.960+-0.014 (n 1149)
+  B1 ratio by depth (step-17 plane): 0.5-8 0.978+-0.015 (n 814); 8-16 0.968+-0.015 (n 1385); 16-24 0.982+-0.011 (n 1118); 24-32 0.927+-0.011 (n 1172); 32-40 0.960+-0.010 (n 1365); 40-48 0.969+-0.010 (n 1785); 48-56 0.944+-0.015 (n 984); 56-62.5 0.957+-0.018 (n 442)
+  steep (depth gradient >= p75 1.26 plane/cell) n 1710: B0 0.991 B1 0.970; midway minus on B1 +0.0010 SE 0.0293
+  finest (B0 top 30 %) n 2720: B0 0.997 B1 0.971; midway minus on B1 -0.0089 SE 0.0207
+  steep and finest n 455: B0 0.998 B1 0.973; midway minus on B1 -0.0164 SE 0.0490
+step 68 given (s68-giv against s17-giv, keep every 4):
+  all detailed n 9488: B0 0.794 B1 0.857 B2 0.908; smooth n 12776: B0 3.261
+  midway minus on-plane B1 (step-17 map): -0.0513, bootstrap SE 0.0145, 95% interval -0.0779 .. -0.0208 (on n 1103, mid n 5669)
+  midway minus on-plane B0 (step-17 map): -0.0728, SE 0.0170
+  B1 ratio by distance to the nearest kept plane (step-17 planes): 0.00-0.25 0.886+-0.013 (n 1103); 0.25-0.50 0.909+-0.018 (n 1165); 0.50-0.75 0.889+-0.015 (n 1138); 0.75-1.00 0.859+-0.015 (n 1184); 1.00-1.25 0.857+-0.017 (n 1108); 1.25-1.50 0.799+-0.017 (n 1105); 1.50-1.75 0.836+-0.015 (n 1119); 1.75-2.00 0.819+-0.015 (n 1153)
+  B1 ratio by depth (step-17 plane): 0.5-8 0.876+-0.016 (n 814); 8-16 0.875+-0.017 (n 1391); 16-24 0.877+-0.012 (n 1118); 24-32 0.808+-0.009 (n 1174); 32-40 0.852+-0.012 (n 1365); 40-48 0.875+-0.012 (n 1786); 48-56 0.834+-0.017 (n 985); 56-62.5 0.875+-0.019 (n 442)
+  steep (depth gradient >= p75 1.26 plane/cell) n 1710: B0 0.806 B1 0.868; midway minus on B1 -0.0393 SE 0.0340
+  finest (B0 top 30 %) n 2723: B0 0.801 B1 0.860; midway minus on B1 -0.0660 SE 0.0227
+  steep and finest n 450: B0 0.799 B1 0.848; midway minus on B1 -0.0793 SE 0.0685
+step 68 given, step-34 phase (s68-giv against s17-giv, keep every 2):
+  all detailed n 9488: B0 0.794 B1 0.857 B2 0.908; smooth n 12776: B0 3.261
+  midway minus on-plane B1 (step-17 map): +0.0070, bootstrap SE 0.0149, 95% interval -0.0224 .. +0.0355 (on n 2256, mid n 2292)
+  midway minus on-plane B0 (step-17 map): +0.0121, SE 0.0164
+== real arms, restoration off (against s17-off)
+step 34 off (s34-off against s17-off, keep every 2):
+  all detailed n 11781: B0 0.977 B1 0.960 B2 0.960; smooth n 13535: B0 1.795
+  midway minus on-plane B1 (step-17 map): +0.0050, bootstrap SE 0.0127, 95% interval -0.0199 .. +0.0285 (on n 2902, mid n 2897)
+  midway minus on-plane B0 (step-17 map): +0.0164, SE 0.0151
+  midway minus on-plane B1 (step 34 own map x 2): -0.0124, SE 0.0137 (on n 2424, mid n 2423)
+  midway minus on-plane B1 (both maps agree on the class): -0.0121, SE 0.0176 (on n 1126, mid n 1126)
+  B1 ratio by distance to the nearest kept plane (step-17 planes): 0.00-0.12 0.940+-0.011 (n 1474); 0.12-0.25 0.965+-0.011 (n 1428); 0.25-0.38 0.977+-0.012 (n 1439); 0.38-0.50 0.981+-0.013 (n 1521); 0.50-0.62 0.954+-0.013 (n 1425); 0.62-0.75 0.947+-0.012 (n 1401); 0.75-0.88 0.966+-0.011 (n 1478); 0.88-1.00 0.948+-0.013 (n 1419)
+  B1 ratio by depth (step-17 plane): 0.5-8 0.984+-0.013 (n 1029); 8-16 0.958+-0.009 (n 1637); 16-24 0.969+-0.009 (n 1458); 24-32 0.932+-0.009 (n 1413); 32-40 0.956+-0.007 (n 1970); 40-48 0.966+-0.007 (n 2083); 48-56 0.963+-0.011 (n 1370); 56-62.5 0.964+-0.016 (n 625)
+  steep (depth gradient >= p75 1.26 plane/cell) n 2351: B0 0.977 B1 0.960; midway minus on B1 +0.0176 SE 0.0290
+  finest (B0 top 30 %) n 3476: B0 0.993 B1 0.974; midway minus on B1 +0.0132 SE 0.0198
+  steep and finest n 629: B0 0.980 B1 0.959; midway minus on B1 +0.0550 SE 0.0438
+step 68 off (s68-off against s17-off, keep every 4):
+  all detailed n 11785: B0 0.942 B1 0.919 B2 0.931; smooth n 13348: B0 3.263
+  midway minus on-plane B1 (step-17 map): -0.0464, bootstrap SE 0.0131, 95% interval -0.0726 .. -0.0228 (on n 1400, mid n 7236)
+  midway minus on-plane B0 (step-17 map): -0.0510, SE 0.0194
+  B1 ratio by distance to the nearest kept plane (step-17 planes): 0.00-0.25 0.944+-0.012 (n 1400); 0.25-0.50 0.973+-0.016 (n 1516); 0.50-0.75 0.948+-0.014 (n 1440); 0.75-1.00 0.906+-0.015 (n 1489); 1.00-1.25 0.921+-0.016 (n 1412); 1.25-1.50 0.875+-0.016 (n 1384); 1.50-1.75 0.903+-0.013 (n 1452); 1.75-2.00 0.879+-0.013 (n 1499)
+  B1 ratio by depth (step-17 plane): 0.5-8 0.942+-0.015 (n 1030); 8-16 0.924+-0.012 (n 1650); 16-24 0.927+-0.011 (n 1460); 24-32 0.873+-0.009 (n 1412); 32-40 0.909+-0.010 (n 1970); 40-48 0.938+-0.010 (n 2079); 48-56 0.917+-0.015 (n 1366); 56-62.5 0.947+-0.020 (n 625)
+  steep (depth gradient >= p75 1.26 plane/cell) n 2351: B0 0.946 B1 0.922; midway minus on B1 -0.0115 SE 0.0358
+  finest (B0 top 30 %) n 3478: B0 0.970 B1 0.940; midway minus on B1 -0.0400 SE 0.0219
+  steep and finest n 632: B0 0.957 B1 0.924; midway minus on B1 -0.0064 SE 0.0647
+== plants made from s17-giv (against s17-giv)
+(blur: variance-matched Gaussian everywhere; step:a: a px only where the step-17 map puts a cell 0.75 plane or
+ more from a step-34 plane, the lane's plant; band:a: a x distance px, distance from <truth>: d17 = the map the
+ measure uses, d34 = step 34's own map x 2 where it measured, an independent estimate of where focus lies)
+p-warp-scale (p-warp-scale against s17-giv, keep every 2):
+  all detailed n 9476: B0 0.960 B1 0.975 B2 0.984; smooth n 12530: B0 0.810
+  midway minus on-plane B1 (step-17 map): -0.0153, bootstrap SE 0.0129, 95% interval -0.0405 .. +0.0070 (on n 2261, mid n 2290)
+  midway minus on-plane B0 (step-17 map): -0.0062, SE 0.0139
+p-warp-shift (p-warp-shift against s17-giv, keep every 2):
+  all detailed n 9471: B0 0.981 B1 0.998 B2 1.000; smooth n 12645: B0 0.699
+  midway minus on-plane B1 (step-17 map): +0.0008, bootstrap SE 0.0015, 95% interval -0.0022 .. +0.0037 (on n 2253, mid n 2284)
+  midway minus on-plane B0 (step-17 map): +0.0031, SE 0.0040
+p-blur02 (p-blur02 against s17-giv, keep every 2):
+  all detailed n 9470: B0 0.951 B1 0.982 B2 0.995; smooth n 12669: B0 0.869
+  midway minus on-plane B1 (step-17 map): -0.0001, bootstrap SE 0.0001, 95% interval -0.0004 .. +0.0002 (on n 2257, mid n 2285)
+  midway minus on-plane B0 (step-17 map): -0.0008, SE 0.0005
+p-blur03 (p-blur03 against s17-giv, keep every 2):
+  all detailed n 9471: B0 0.892 B1 0.959 B2 0.988; smooth n 12667: B0 0.725
+  midway minus on-plane B1 (step-17 map): -0.0000, bootstrap SE 0.0003, 95% interval -0.0007 .. +0.0006 (on n 2257, mid n 2285)
+  midway minus on-plane B0 (step-17 map): -0.0001, SE 0.0011
+p-blur04 (p-blur04 against s17-giv, keep every 2):
+  all detailed n 9471: B0 0.818 B1 0.929 B2 0.979; smooth n 12664: B0 0.557
+  midway minus on-plane B1 (step-17 map): +0.0000, bootstrap SE 0.0006, 95% interval -0.0012 .. +0.0010 (on n 2256, mid n 2285)
+  midway minus on-plane B0 (step-17 map): +0.0005, SE 0.0020
+p-blur05 (p-blur05 against s17-giv, keep every 2):
+  all detailed n 9472: B0 0.732 B1 0.892 B2 0.967; smooth n 12669: B0 0.390
+  midway minus on-plane B1 (step-17 map): -0.0000, bootstrap SE 0.0009, 95% interval -0.0018 .. +0.0016 (on n 2256, mid n 2287)
+  midway minus on-plane B0 (step-17 map): +0.0003, SE 0.0024
+p-step07-d17 (p-step07-d17 against s17-giv, keep every 2):
+  all detailed n 9468: B0 0.886 B1 0.948 B2 0.983; smooth n 12763: B0 0.961
+  midway minus on-plane B1 (step-17 map): -0.1963, bootstrap SE 0.0012, 95% interval -0.1985 .. -0.1940 (on n 2258, mid n 2275)
+  midway minus on-plane B0 (step-17 map): -0.4634, SE 0.0020
+p-band03-d17 (p-band03-d17 against s17-giv, keep every 2):
+  all detailed n 9470: B0 0.963 B1 0.986 B2 0.996; smooth n 12680: B0 0.977
+  midway minus on-plane B1 (step-17 map): -0.0301, bootstrap SE 0.0003, 95% interval -0.0307 .. -0.0296 (on n 2257, mid n 2284)
+  midway minus on-plane B0 (step-17 map): -0.0825, SE 0.0007
+p-band05-d17 (p-band05-d17 against s17-giv, keep every 2):
+  all detailed n 9467: B0 0.904 B1 0.961 B2 0.988; smooth n 12739: B0 0.931
+  midway minus on-plane B1 (step-17 map): -0.0808, bootstrap SE 0.0007, 95% interval -0.0823 .. -0.0795 (on n 2257, mid n 2281)
+  midway minus on-plane B0 (step-17 map): -0.2115, SE 0.0016
+p-band07-d17 (p-band07-d17 against s17-giv, keep every 2):
+  all detailed n 9471: B0 0.829 B1 0.927 B2 0.977; smooth n 12782: B0 0.864
+  midway minus on-plane B1 (step-17 map): -0.1505, bootstrap SE 0.0013, 95% interval -0.1531 .. -0.1479 (on n 2258, mid n 2279)
+  midway minus on-plane B0 (step-17 map): -0.3671, SE 0.0025
+p-band03-d34 (p-band03-d34 against s17-giv, keep every 2):
+  all detailed n 9470: B0 0.964 B1 0.986 B2 0.996; smooth n 12680: B0 0.977
+  midway minus on-plane B1 (step-17 map): -0.0163, bootstrap SE 0.0007, 95% interval -0.0176 .. -0.0150 (on n 2257, mid n 2284)
+  midway minus on-plane B0 (step-17 map): -0.0446, SE 0.0018
+p-band05-d34 (p-band05-d34 against s17-giv, keep every 2):
+  all detailed n 9467: B0 0.905 B1 0.962 B2 0.988; smooth n 12739: B0 0.931
+  midway minus on-plane B1 (step-17 map): -0.0438, bootstrap SE 0.0018, 95% interval -0.0471 .. -0.0404 (on n 2257, mid n 2281)
+  midway minus on-plane B0 (step-17 map): -0.1145, SE 0.0046
+  midway minus on-plane B1 (step 34 own map x 2): -0.0815, SE 0.0007 (on n 1757, mid n 1756)
+  midway minus on-plane B1 (both maps agree on the class): -0.0831, SE 0.0011 (on n 829, mid n 816)
+  B1 ratio by distance to the nearest kept plane (step-17 planes): 0.00-0.12 0.985+-0.001 (n 1131); 0.12-0.25 0.981+-0.001 (n 1126); 0.25-0.38 0.977+-0.001 (n 1113); 0.38-0.50 0.966+-0.001 (n 1158); 0.50-0.62 0.958+-0.001 (n 1117); 0.62-0.75 0.950+-0.001 (n 1123); 0.75-0.88 0.941+-0.002 (n 1134); 0.88-1.00 0.937+-0.002 (n 1147)
+  B1 ratio by depth (step-17 plane): 0.5-8 0.963+-0.001 (n 814); 8-16 0.960+-0.001 (n 1372); 16-24 0.962+-0.001 (n 1119); 24-32 0.961+-0.001 (n 1174); 32-40 0.962+-0.001 (n 1365); 40-48 0.962+-0.001 (n 1780); 48-56 0.963+-0.001 (n 983); 56-62.5 0.964+-0.003 (n 442)
+  steep (depth gradient >= p75 1.26 plane/cell) n 1710: B0 0.907 B1 0.962; midway minus on B1 -0.0315 SE 0.0045
+  finest (B0 top 30 %) n 2715: B0 0.908 B1 0.961; midway minus on B1 -0.0456 SE 0.0022
+  steep and finest n 450: B0 0.910 B1 0.960; midway minus on B1 -0.0342 SE 0.0057
+p-band07-d34 (p-band07-d34 against s17-giv, keep every 2):
+  all detailed n 9471: B0 0.831 B1 0.928 B2 0.977; smooth n 12782: B0 0.864
+  midway minus on-plane B1 (step-17 map): -0.0816, bootstrap SE 0.0033, 95% interval -0.0879 .. -0.0753 (on n 2258, mid n 2279)
+  midway minus on-plane B0 (step-17 map): -0.1990, SE 0.0078
+  midway minus on-plane B1 (step 34 own map x 2): -0.1517, SE 0.0013 (on n 1757, mid n 1756)
+  midway minus on-plane B1 (both maps agree on the class): -0.1544, SE 0.0019 (on n 829, mid n 816)
+  B1 ratio by distance to the nearest kept plane (step-17 planes): 0.00-0.12 0.971+-0.002 (n 1132); 0.12-0.25 0.964+-0.002 (n 1126); 0.25-0.38 0.956+-0.002 (n 1113); 0.38-0.50 0.936+-0.002 (n 1159); 0.50-0.62 0.920+-0.002 (n 1117); 0.62-0.75 0.906+-0.002 (n 1123); 0.75-0.88 0.889+-0.003 (n 1133); 0.88-1.00 0.883+-0.003 (n 1146)
+  B1 ratio by depth (step-17 plane): 0.5-8 0.930+-0.003 (n 814); 8-16 0.924+-0.002 (n 1372); 16-24 0.929+-0.002 (n 1120); 24-32 0.926+-0.003 (n 1172); 32-40 0.928+-0.002 (n 1365); 40-48 0.928+-0.002 (n 1780); 48-56 0.930+-0.002 (n 984); 56-62.5 0.933+-0.005 (n 442)
+  steep (depth gradient >= p75 1.26 plane/cell) n 1710: B0 0.834 B1 0.928; midway minus on B1 -0.0586 SE 0.0083
+  finest (B0 top 30 %) n 2715: B0 0.841 B1 0.929; midway minus on B1 -0.0840 SE 0.0040
+  steep and finest n 455: B0 0.843 B1 0.927; midway minus on B1 -0.0650 SE 0.0106
+p-band10-d34 (p-band10-d34 against s17-giv, keep every 2):
+  all detailed n 9468: B0 0.721 B1 0.867 B2 0.955; smooth n 12850: B0 0.753
+  midway minus on-plane B1 (step-17 map): -0.1440, bootstrap SE 0.0057, 95% interval -0.1551 .. -0.1333 (on n 2258, mid n 2275)
+  midway minus on-plane B0 (step-17 map): -0.3016, SE 0.0116

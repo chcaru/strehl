@@ -1,0 +1,5 @@
+place 1: origin x 1376 y 4144 (192 px); cells fine+steep+midway 29 of 144; median depth 28.7; median gradient 1.79 plane/cell
+place 2: origin x 736 y 4160 (192 px); cells fine+steep+midway 25 of 144; median depth 24.7; median gradient 2.38 plane/cell
+place 3: origin x 800 y 2288 (192 px); cells fine+steep+midway 21 of 144; median depth 12.9; median gradient 1.45 plane/cell
+place 4: origin x 1088 y 2368 (192 px); cells fine+steep+midway 19 of 144; median depth 14.6; median gradient 1.25 plane/cell
+place 5: origin x 1072 y 4192 (192 px); cells fine+steep+midway 16 of 144; median depth 30.7; median gradient 1.92 plane/cell
