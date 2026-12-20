@@ -1,0 +1,1 @@
+stack c22-gw-unset D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\integration\c22\work\c22-gw-unset\out EXE=c22 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gw\stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt

@@ -1,0 +1,25 @@
+{
+ "unit": "c22-gw-unset",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=3,742 wow=0 cpu_load=4 time=02:26",
+  "available_gb": 48.6,
+  "at": "2026-12-20 02:26:57"
+ },
+ "after": {
+  "probe": "idle_s=3,810 wow=0 cpu_load=6 time=02:28",
+  "available_gb": 48.3,
+  "at": "2026-12-20 02:28:05"
+ },
+ "started": "2026-12-20 02:26:57",
+ "memory": {
+  "lowest_available_gb": 39.8,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "expected": "20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506",
+ "master": "20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506",
+ "auto_lifted": null,
+ "auto_lifted_first_read": null
+}

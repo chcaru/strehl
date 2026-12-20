@@ -1,0 +1,27 @@
+== capture
+  B builds ['desktop-b03534778d92b0f1'], 5 runs
+    scrub latency      p99 median 19.50 (19.30..19.60)
+    zoom frame_time    p99 median 1.86 (1.50..2.01)
+    pan latency        p99 median 17.88 (17.50..17.97)
+    scrub frame_time   p99 median 3.65 (3.33..3.79)
+  N builds ['desktop-524da95a7efa3939'], 5 runs
+    scrub latency      p99 median 19.51 (19.03..19.70)
+    zoom frame_time    p99 median 1.90 (1.74..2.21)
+    pan latency        p99 median 18.00 (17.90..18.38)
+    scrub frame_time   p99 median 3.69 (3.53..3.85)
+  B against N pass 5 of 5 {}; A/A {'cmp-capture-00-B-01-B.txt': 0, 'cmp-capture-07-B-08-B.txt': 0}
+  memory {'B': {'exit': 0, 'pids': 1, 'peak_wset_mb': 811.8, 'peak_private_mb': 1274.6}, 'N': {'exit': 0, 'pids': 1, 'peak_wset_mb': 808.6, 'peak_private_mb': 1214.8}}
+== develop
+  B builds ['desktop-b03534778d92b0f1'], 5 runs
+    scrub latency      p99 median 17.75 (17.12..17.78)
+    zoom frame_time    p99 median 2.61 (1.61..3.39)
+    pan latency        p99 median 17.45 (17.12..17.61)
+    scrub frame_time   p99 median 1.13 (1.07..1.33)
+  N builds ['desktop-524da95a7efa3939'], 5 runs
+    scrub latency      p99 median 17.48 (17.28..17.59)
+    zoom frame_time    p99 median 2.24 (1.98..3.49)
+    pan latency        p99 median 17.37 (17.32..17.49)
+    scrub frame_time   p99 median 1.14 (1.01..1.16)
+  B against N pass 4 of 5 {'cmp-develop-04-B-05-N.txt': 1}; A/A {'cmp-develop-00-B-01-B.txt': 0, 'cmp-develop-07-B-08-B.txt': 0}
+  memory {'B': {'exit': 0, 'pids': 1, 'peak_wset_mb': 1801.7, 'peak_private_mb': 2400.0}, 'N': {'exit': 0, 'pids': 1, 'peak_wset_mb': 1801.4, 'peak_private_mb': 2373.6}}
+    cmp-develop-04-B-05-N.txt: REGRESSED zoom     frame_time       p99     1.61 ->     3.49 (limit 2.77)

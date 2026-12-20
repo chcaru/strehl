@@ -1,0 +1,1 @@
+stack c22-dfly-unset D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\integration\c22\work\c22-dfly-unset\out EXE=c22 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt

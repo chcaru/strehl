@@ -24,7 +24,7 @@ cut cell is renamed <unit>-incomplete-<time> and redone whole later. No attempt 
 Before each unit the runner waits, without the lock and writing nothing to the unit, until the quiet.flag exists, the
 owner has been away 300 s with wow 0, and 27 GB are available. Each unit takes the lock itself. While a unit runs, the
 runner's own watchdog reads the last input and Wow.exe every 2 s: at the owner's return (input in the last 60 s, or
-Wow.exe), at 03:00, or if the flag goes, it kills the unit's process tree by pid (and any process started from this
+Wow.exe), at 07:00 (the root's deadline), or if the flag goes, it kills the unit's process tree by pid (and any process started from this
 lane's c22 folders or the two packages' CLIs), removes this lane's lock and tickets, and marks the unit incomplete.
 Stop lines: run22.py 5 GB for the four-shot CPU-fold renders and 10 GB otherwise; timing22.py 10 GB, 5 GB for the two
 typical cells; desk22.py DESK_LINE_GB (the root's line for the desktop render; DESK_LINE_GB in this environment).
@@ -89,9 +89,11 @@ def lifted_planes(tag):
     log_path = C / 'work' / tag / 'stack.log'
     if not log_path.exists():
         return None
-    m = re.search(r'=auto: the lift path on (\d+) of (\d+) fused planes',
-                  log_path.read_text(encoding='utf-8', errors='replace'))
-    return [int(m.group(1)), int(m.group(2))] if m else None
+    # The render writes the line once per fusion pass: first the preview pass (a few planes), last the main pass,
+    # whose count is the one the root states (fixed 2026-12-20 02:31, after the first read took the preview's).
+    ms = re.findall(r'=auto: the lift path on (\d+) of (\d+) fused planes',
+                    log_path.read_text(encoding='utf-8', errors='replace'))
+    return [int(ms[-1][0]), int(ms[-1][1])] if ms else None
 
 
 def ident(tag, cap, extra=''):
@@ -153,11 +155,11 @@ def probe():
 
 
 def past_three():
-    return '0300' <= time.strftime('%H%M') < '0600'
+    return '0700' <= time.strftime('%H%M') < '1200'  # the root's deadline of 2026-12-20: 07:00
 
 
 def wait_quiet():
-    """The probe once every condition holds; None if the flag is gone or 03:00 has come."""
+    """The probe once every condition holds; None if the flag is gone or 07:00 has come."""
     last = 0.0
     while True:
         if not QUIET.exists() or past_three():
@@ -248,7 +250,7 @@ def run_unit(argv, env, log_path):
             elif not QUIET.exists():
                 why = 'the quiet.flag was removed'
             elif past_three():
-                why = '03:00'
+                why = '07:00'
             if why:
                 kill_tree(p)
                 break
@@ -325,7 +327,7 @@ def main():
         name, kind, cmd, want = todo[0]
         before = wait_quiet()
         if before is None:
-            log('end: %s before %s; left: %s' % ('03:00' if past_three() else 'the quiet.flag is gone', name,
+            log('end: %s before %s; left: %s' % ('07:00' if past_three() else 'the quiet.flag is gone', name,
                                                  ' '.join(u[0] for u in todo)))
             return 1
         out = UNITS_DIR / name

@@ -1,0 +1,51 @@
+2026-12-20 02:25:40 start: units c22-dfly-unset c22-gw-unset c22-gs-unset c22-ladder-unset c22-ggs-unset c22-ggs-off desk-restack smooth-capture smooth-develop pinned-cold pinned-warm c22-ggs-unset-cpu c22-ggs-unset-cpu-2 c22-ggs-off-cpu typical-cold typical-warm; DESK_LINE_GB 5
+2026-12-20 02:25:42 c22-dfly-unset: start; idle_s=3,666 wow=0 cpu_load=9 time=02:25
+2026-12-20 02:26:56 c22-dfly-unset: done (exit 0), master 754588422a1482eb; idle_s=3,740 wow=0 cpu_load=3 time=02:26; {'lowest_available_gb': 35.2, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:26:56 c22-dfly-unset: identity holds (754588422a1482eb); auto lifted [0, 19]
+2026-12-20 02:26:57 c22-gw-unset: start; idle_s=3,742 wow=0 cpu_load=4 time=02:26
+2026-12-20 02:28:05 c22-gw-unset: done (exit 0), master 20206763fa66fb21; idle_s=3,810 wow=0 cpu_load=6 time=02:28; {'lowest_available_gb': 39.8, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:28:05 c22-gw-unset: identity holds (20206763fa66fb21); auto lifted None
+2026-12-20 02:28:07 c22-gs-unset: start; idle_s=3,811 wow=0 cpu_load=10 time=02:28
+2026-12-20 02:29:29 c22-gs-unset: done (exit 0), master af2f8af5f5405132; idle_s=3,893 wow=0 cpu_load=2 time=02:29; {'lowest_available_gb': 35.5, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:29:29 c22-gs-unset: identity holds (af2f8af5f5405132); auto lifted [0, 23]
+2026-12-20 02:29:31 c22-ladder-unset: start; idle_s=3,895 wow=0 cpu_load=3 time=02:29
+2026-12-20 02:30:42 c22-ladder-unset: done (exit 0), master 6816d8d2b1a51015; idle_s=3,967 wow=0 cpu_load=3 time=02:30; {'lowest_available_gb': 35.6, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:30:42 c22-ladder-unset: identity holds (6816d8d2b1a51015); auto lifted [0, 17]
+2026-12-20 02:30:42 LIFT COUNT FAILED: c22-ladder-unset lifted [0, 17] planes, expected 8: stopped for the root
+2026-12-20 02:31:00 the lift count read the preview pass line; corrected to the main pass (the last line): ladder [8, 135], so the ladder check holds; runner restarted
+2026-12-20 02:31:07 start: units c22-dfly-unset c22-gw-unset c22-gs-unset c22-ladder-unset c22-ggs-unset c22-ggs-off desk-restack smooth-capture smooth-develop pinned-cold pinned-warm c22-ggs-unset-cpu c22-ggs-unset-cpu-2 c22-ggs-off-cpu typical-cold typical-warm; DESK_LINE_GB 5
+2026-12-20 02:31:08 c22-ggs-unset: start; idle_s=3,993 wow=0 cpu_load=3 time=02:31
+2026-12-20 02:32:14 c22-ggs-unset: done (exit 0), master 704a43aa6ca53337; idle_s=4,059 wow=0 cpu_load=9 time=02:32; {'lowest_available_gb': 36.9, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:32:14 c22-ggs-unset: identity holds (704a43aa6ca53337); auto lifted [135, 135]
+2026-12-20 02:32:16 c22-ggs-off: start; idle_s=4,060 wow=0 cpu_load=5 time=02:32
+2026-12-20 02:33:18 c22-ggs-off: done (exit 0), master 3e15e96f0d2c5e6d; idle_s=4,122 wow=0 cpu_load=10 time=02:33; {'lowest_available_gb': 36.4, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:33:18 c22-ggs-off: identity holds (3e15e96f0d2c5e6d); auto lifted None
+2026-12-20 02:33:20 desk-restack: start; idle_s=4,124 wow=0 cpu_load=1 time=02:33
+2026-12-20 02:35:45 desk-restack: done (exit 0), master 704a43aa6ca53337; idle_s=4,269 wow=0 cpu_load=4 time=02:35; {'lowest_available_gb': 27.1, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:35:45 desk-restack: identity holds (704a43aa6ca53337); auto lifted None
+2026-12-20 02:35:46 smooth-capture: start; idle_s=4,271 wow=0 cpu_load=7 time=02:35
+2026-12-20 02:38:22 smooth-capture: done (exit 0); idle_s=4,426 wow=0 cpu_load=2 time=02:38; {'lowest_available_gb': 49.1, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:38:23 smooth-develop: start; idle_s=4,427 wow=0 cpu_load=2 time=02:38
+2026-12-20 02:41:36 smooth-develop: done (exit 0); idle_s=4,621 wow=0 cpu_load=6 time=02:41; {'lowest_available_gb': 47.1, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:41:38 pinned-cold: start; idle_s=4,622 wow=0 cpu_load=11 time=02:41
+2026-12-20 02:45:30 pinned-cold: done (exit 0); idle_s=4,855 wow=0 cpu_load=4 time=02:45; {'lowest_available_gb': 26.2, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:45:30 pinned-cold: masters {'A': ['3e15e96f0d2c5e6d'], 'B': ['704a43aa6ca53337']}
+2026-12-20 02:45:32 pinned-warm: start; idle_s=4,856 wow=0 cpu_load=3 time=02:45
+2026-12-20 02:49:05 pinned-warm: done (exit 0); idle_s=5,070 wow=0 cpu_load=1 time=02:49; {'lowest_available_gb': 27.4, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 02:49:05 pinned-warm: masters {'A': ['3e15e96f0d2c5e6d'], 'B': ['704a43aa6ca53337']}
+2026-12-20 02:49:06 c22-ggs-unset-cpu: start; idle_s=5,071 wow=0 cpu_load=3 time=02:49
+2026-12-20 03:05:31 c22-ggs-unset-cpu: done (exit 0), master 79f7d1b2d8fd5d54; idle_s=6,055 wow=0 cpu_load=4 time=03:05; {'lowest_available_gb': 27.0, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 03:05:31 c22-ggs-unset-cpu: identity holds (79f7d1b2d8fd5d54); auto lifted [135, 135]
+2026-12-20 03:05:32 c22-ggs-unset-cpu-2: start; idle_s=6,056 wow=0 cpu_load=3 time=03:05
+2026-12-20 03:21:50 c22-ggs-unset-cpu-2: done (exit 0), master 79f7d1b2d8fd5d54; idle_s=7,035 wow=0 cpu_load=3 time=03:21; {'lowest_available_gb': 26.7, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 03:21:50 c22-ggs-unset-cpu-2: identity holds (79f7d1b2d8fd5d54); auto lifted [135, 135]
+2026-12-20 03:21:51 c22-ggs-off-cpu: start; idle_s=7,036 wow=0 cpu_load=4 time=03:21
+2026-12-20 03:38:14 c22-ggs-off-cpu: done (exit 0), master 91beeb3103a076fb; idle_s=8,018 wow=0 cpu_load=3 time=03:38; {'lowest_available_gb': 26.7, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 03:38:14 c22-ggs-off-cpu: identity holds (91beeb3103a076fb); auto lifted None
+2026-12-20 03:38:15 typical-cold: start; idle_s=8,019 wow=0 cpu_load=2 time=03:38
+2026-12-20 03:41:25 typical-cold: done (exit 0); idle_s=8,209 wow=0 cpu_load=0 time=03:41; {'lowest_available_gb': 23.3, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 03:41:25 typical-cold: masters {'A': ['cc01f466981193a7'], 'B': ['cc01f466981193a7']}
+2026-12-20 03:41:26 typical-warm: start; idle_s=8,210 wow=0 cpu_load=4 time=03:41
+2026-12-20 03:44:59 typical-warm: done (exit 0); idle_s=8,424 wow=0 cpu_load=8 time=03:44; {'lowest_available_gb': 22.2, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-20 03:44:59 typical-warm: masters {'A': ['cc01f466981193a7'], 'B': ['cc01f466981193a7']}
+2026-12-20 03:44:59 end: every unit done

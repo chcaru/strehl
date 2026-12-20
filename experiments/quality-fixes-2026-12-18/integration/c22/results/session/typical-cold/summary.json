@@ -1,0 +1,16 @@
+{
+ "cell": "c22-typical",
+ "cold": true,
+ "repeats": 2,
+ "complete": true,
+ "start": "2026-12-20 03:38:15",
+ "exes": {
+  "C:\\strehl-scratch\\impl\\integration\\c21b\\package\\strehl-cli.exe": "6c7608ea35da9cb2e25d768b1897fce62aa201f6a28e40b1a57ca6e78b5452c8",
+  "C:\\strehl-scratch\\impl\\integration\\c22b\\package\\strehl-cli.exe": "e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4"
+ },
+ "cpus": 32,
+ "idle_before": "idle_s=8,021 wow=0 cpu_load=2 time=03:38",
+ "renders": 4,
+ "end": "2026-12-20 03:41:21",
+ "idle_after": "idle_s=8,207 wow=0 cpu_load=2 time=03:41"
+}

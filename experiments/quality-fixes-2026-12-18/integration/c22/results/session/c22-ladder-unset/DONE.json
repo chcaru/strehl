@@ -1,0 +1,31 @@
+{
+ "unit": "c22-ladder-unset",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=3,895 wow=0 cpu_load=3 time=02:29",
+  "available_gb": 48.8,
+  "at": "2026-12-20 02:29:31"
+ },
+ "after": {
+  "probe": "idle_s=3,967 wow=0 cpu_load=3 time=02:30",
+  "available_gb": 49.0,
+  "at": "2026-12-20 02:30:42"
+ },
+ "started": "2026-12-20 02:29:31",
+ "memory": {
+  "lowest_available_gb": 35.6,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "expected": "6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e",
+ "master": "6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e",
+ "auto_lifted": [
+  8,
+  135
+ ],
+ "auto_lifted_first_read": [
+  0,
+  17
+ ]
+}
