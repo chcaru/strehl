@@ -1352,15 +1352,41 @@ pub fn run_with_frames(args: &AlignArgs, frames: Option<Vec<PathBuf>>) -> Result
     // are read-only corpus, and this way an explicit `strehl align` populates
     // exactly the entry `strehl stack` will later look for. `--out` still puts
     // the sidecar anywhere the caller asks.
+    let ordinary_key = guide_align::extend_key(
+        solve_config_key(reference, &args.spans, resampler),
+        &args.dir,
+    )?;
+    let set = std::env::var_os(infocus::TILES_ENV).is_some_and(|v| !v.is_empty());
+    let (map, key) = match align_makes(infocus::enabled()?, set) {
+        AlignMakes::InFocus => {
+            // As a render does: the ordinary map under its own key, then the
+            // in-focus map solved on top of it.
+            if args.out.is_none() {
+                save_atomic(&map, &sidecar_path(&args.dir, ordinary_key))?;
+            }
+            println!(
+                "  in-focus solve ({}): the map a render solves, on top of the ordinary map",
+                infocus::TILES_ENV
+            );
+            let map = infocus_map(&args.dir, &paths, map, reference, &args.spans)?;
+            (map, infocus_key(ordinary_key)?)
+        }
+        AlignMakes::Ordinary { render_differs } => {
+            if render_differs {
+                println!(
+                    "  NOTE: this is the ordinary map. A render solves the in-focus map on top of \
+                     it ({} unset is on), so a render given this map through STREHL_WARPMAP \
+                     differs from its own. Set {}=infocus to make that map here.",
+                    infocus::TILES_ENV,
+                    infocus::TILES_ENV
+                );
+            }
+            (map, ordinary_key)
+        }
+    };
     let out = match args.out.clone() {
         Some(out) => out,
-        None => sidecar_path(
-            &args.dir,
-            guide_align::extend_key(
-                solve_config_key(reference, &args.spans, resampler),
-                &args.dir,
-            )?,
-        ),
+        None => sidecar_path(&args.dir, key),
     };
     save_atomic(&map, &out)?;
 
@@ -2721,10 +2747,7 @@ pub(crate) fn load_or_solve_observed(
     // GA: likewise extended only when STREHL_ALIGN_TILES=infocus.
     let in_focus = infocus::enabled()?;
     let key = if in_focus {
-        let mut h = DefaultHasher::new();
-        ordinary_key.hash(&mut h);
-        infocus::hash_into(&mut h)?;
-        h.finish()
+        infocus_key(ordinary_key)?
     } else {
         ordinary_key
     };
@@ -2830,6 +2853,40 @@ pub(crate) fn load_or_solve_observed(
         progress.unplaced_frames(&map);
     }
     Ok(Some((map, "solved")))
+}
+
+/// The cache key of the in-focus map solved on top of the ordinary map
+/// cached under `ordinary_key`: the render's and `strehl align`'s alike.
+fn infocus_key(ordinary_key: u64) -> Result<u64> {
+    let mut h = DefaultHasher::new();
+    ordinary_key.hash(&mut h);
+    infocus::hash_into(&mut h)?;
+    Ok(h.finish())
+}
+
+/// Hunt log Q52: what `strehl align` makes. A render solves the in-focus map
+/// on top of the ordinary one whenever [`infocus::TILES_ENV`] leaves it on,
+/// unset included; the command made the ordinary map only, silently, so a
+/// render given its map through `STREHL_WARPMAP` differed from the render's
+/// own. Set on explicitly, the command solves the map a render would. Unset,
+/// it keeps the ordinary map, as the sessions built on it expect, and says
+/// that a render's own map differs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AlignMakes {
+    InFocus,
+    Ordinary { render_differs: bool },
+}
+
+fn align_makes(on: bool, set: bool) -> AlignMakes {
+    match (on, set) {
+        (true, true) => AlignMakes::InFocus,
+        (true, false) => AlignMakes::Ordinary {
+            render_differs: true,
+        },
+        (false, _) => AlignMakes::Ordinary {
+            render_differs: false,
+        },
+    }
 }
 
 /// A cached sidecar at `side`, when it exists and answers this request.
@@ -5479,6 +5536,31 @@ pub fn cover_scale(map: &WarpMap, margin: f64) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Hunt log Q52: the align command makes the in-focus map when asked
+    /// for it by name, and otherwise keeps the ordinary map, saying so when
+    /// a render would solve the in-focus one.
+    #[test]
+    fn align_makes_the_in_focus_map_when_asked_and_says_so_when_not() {
+        assert_eq!(align_makes(true, true), AlignMakes::InFocus);
+        assert_eq!(
+            align_makes(true, false),
+            AlignMakes::Ordinary {
+                render_differs: true
+            }
+        );
+        assert_eq!(
+            align_makes(false, true),
+            AlignMakes::Ordinary {
+                render_differs: false
+            }
+        );
+        // The in-focus key is the render's: the ordinary key extended, and
+        // the same for the same ordinary key.
+        assert_eq!(infocus_key(7).unwrap(), infocus_key(7).unwrap());
+        assert_ne!(infocus_key(7).unwrap(), 7);
+        assert_ne!(infocus_key(7).unwrap(), infocus_key(8).unwrap());
+    }
 
     #[test]
     fn the_streaming_ladder_measures_exactly_the_whole_stack_edges() {
