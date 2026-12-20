@@ -294,3 +294,39 @@ fn the_moved_row_comes_from_the_render_log_and_is_absent_without_it() {
             .all(|c| c.title != "Moved while shooting")
     );
 }
+
+/// Candidate 21: the Highlight groups row is marked for a look when its
+/// sentence says highlights stayed clipped in the shortest exposure, and
+/// stays fine without it, as the capture panel's line does.
+#[test]
+fn the_highlight_row_looks_when_highlights_stay_clipped() {
+    let row = |line: &str| {
+        let mut p = PipelineProgress::default();
+        p.ingest(line);
+        checks_of(&p, 135, &DepthRail::default())
+            .into_iter()
+            .find(|c| c.title == "Highlight groups")
+            .expect("the row")
+    };
+    let clean = row("STREHL_UI_PROGRESS event=highlights planes=135 used=135\n");
+    assert_eq!(clean.fact, "Used on 135 of 135 planes");
+    assert_eq!(clean.mark, Some(w::Mark::Fine));
+    let clipped = row(
+        "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped_planes=135 \
+         clipped_first=1 clipped_last=135\n",
+    );
+    assert!(
+        clipped.fact.ends_with("colour there is not true"),
+        "{}",
+        clipped.fact
+    );
+    assert_eq!(clipped.mark, Some(w::Mark::Look));
+    let lifted = row(
+        "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped_planes=1 \
+         clipped_first=40 clipped_last=40 clipped_hue=lift\n",
+    );
+    assert_eq!(lifted.mark, Some(w::Mark::Look));
+    // Not every plane used: a look, as before.
+    let partial = row("STREHL_UI_PROGRESS event=highlights planes=135 used=120\n");
+    assert_eq!(partial.mark, Some(w::Mark::Look));
+}

@@ -349,11 +349,14 @@ pub(crate) fn checks_of(p: &PipelineProgress, planes: usize, rail: &DepthRail) -
         });
     }
     if let Some(h) = &p.highlights {
-        // A capture must never spend its highlight frames silently.
+        // A capture must never spend its highlight frames silently. A row
+        // that says highlights stayed clipped in the shortest exposure
+        // (colour there is not true) is marked for a look too, as the
+        // capture panel's line is (`HighlightUse::clean`).
         checks.push(StackCheck {
             title: "Highlight groups",
             fact: h.fact(),
-            mark: Some(if h.complete() {
+            mark: Some(if h.clean() {
                 w::Mark::Fine
             } else {
                 w::Mark::Look
