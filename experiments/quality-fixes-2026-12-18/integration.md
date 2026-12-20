@@ -1034,3 +1034,82 @@ What the table shows:
 
 Records: `integration/c21/results/night2/` (per unit: `DONE.json`, the summaries, `timing.jsonl`, the comparisons,
 the renders' `stack.json`; `night21b.log`; `timing-tables.txt`, `smoothness.txt`, `cpu-fold-walls.txt`).
+
+# Candidate 22 (2026-12-20): candidate 21 plus lane qf-pinned-auto
+
+The root's brief of 2026-12-19, late evening, after the PC restarted at 22:21. Scratch
+`C:\strehl-scratch\impl\integration\c22\`; scripts and small results in [integration/c22/](integration/c22/).
+Candidate 21 (`desktop-b03534778d92b0f1`) is installed on the PC since 20:46 on 12-19 and is the base. Why: the
+desktop removes every `STREHL_*` variable before a render, so `lift` could not be used from the desktop; the owner
+said yes to the fix being automatic on such stacks.
+
+## 27. What was merged
+
+| Merge | Branch and head | What it brings |
+| --- | --- | --- |
+| fast-forward | main `4f644638a` | Candidate 21, its records, and the test-only fix of the flaky relief test (`ddf0decfb`) |
+| `532011974` | `impl/qf-pinned-auto` `d26bc9e19` | `STREHL_HIGHLIGHT_PINNED_HUE=auto`, and its separate last commit making `auto` the default: a fused frame takes the lift path only when its companion holds 256 or more photosites at its own pin in its shortest fused rung; otherwise the off path exactly. The lane's record `qf-pinned-auto.md` |
+
+- A clean merge: no file conflicted, no hunk resolved by hand.
+- Code changed since candidate 21: `highlight-fusion.rs` and `merge_cmd.rs` (strehl-cli), `lib.rs` (strehl-gpu), and
+  the setting's declaration in `scripts/check-defaults.py`.
+- **No Pi payload** (VERIFIED by the dependency, as for candidate 21): no crate the Pi's programs are built from
+  changed.
+
+## 28. Checks (MEASURED; `checks22.sh` at `532011974`; candidate 20's target folder; 8 jobs)
+
+| Check | Exit, result | Against candidate 21 (section 17) |
+| --- | --- | --- |
+| `cargo test -p strehl-cli --lib --bins --tests` | 101: 705 passed, 13 failed, 37 ignored | the same 13 names; the lane's tests pass (candidate 21's own log at that point: 702) |
+| the same with the setting `off`, and with `lift` | 101: 705 passed, 13 failed each | the same 13 names |
+| `cargo test -p strehl-gpu` | 0 | as before |
+| `cargo test -p strehl-ui`, and `--features multi-stack` | 0: 2,043 / 2,049 passed | +1 each (the relief test fix on main) |
+| clippy: raw-codec, raw, gpu, ui, ui multi-stack / cli, core | 0 each / 101: 8 + 33 and 26 + 44 errors | the same counts |
+| `cargo fmt --check`: cli, core, raw / the rest | 1 (67, 81 and 4 places, the base's; the cli places 14 lines lower in `merge_cmd.rs`) / 0 | the same |
+| `check-defaults.py` | 1: the same output but the one declaration, which now names `auto` as the default | the same |
+
+The device tests (`strehl-gpu` `group-check` and `group-check-faults`, the CLI's device pins) wait in the GPU queue
+(`devlock22.py`); the session's GPU identities exercise the device fold in any case.
+
+## 29. The package (MEASURED)
+
+- `C:\strehl-scratch\impl\integration\c22\package\`, from `package22.ps1` at `532011974`; exit 0; "Compiling
+  strehl-cli", "strehl-gpu", "strehl-ui" seen.
+- Build **`desktop-bf597180bd4abfbb`**: `Strehl.exe`
+  `851eb9245b49d70fe4e75ae42cc02a33e291975fa76aa2af2110f367b501f3f2`; `strehl-cli.exe`
+  `ecbf3615c3f02798bd05107f825ca496a978a317d818c04d3de42b4bc9ab08a1`. Receipt 9 of 9, no mismatch;
+  `strehl-cli --version` prints the build; the source snapshot equals the head's `crates` (`git diff --no-index`,
+  exit 0); 139 MB with its source.
+- **Rule 56** (`r56_22.py`; candidate 22's desktop against candidate 21's, both scratch copies; fresh scratch copies
+  of the owner's three files): candidate 22 re-saved the library copy once (its `selected` cleared), then candidate
+  21 and candidate 22 read it with nothing changed; the presets the same 850 characters; the Library screenshots
+  equal pixel for pixel; the 38 run folders unchanged. No saved type, field or format changed in the diff.
+- **Smoke checks**, scratch settings throughout:
+  - five Capture fixtures drawn offscreen by candidate 21 and candidate 22: **equal pixel for pixel** (`plan`,
+    `flight`, `glance`, `plan+calibrating-progress`, `plan+survey`);
+  - the remembered-width calibration pass on the stand-in (section 10): 37 RAWs 29 apart, 118 units, step 16, f/8
+    left, as candidate 21's.
+
+## 30. The session, made ready (not run)
+
+One command, only under the root's quiet flag and on its word:
+`bash C:\strehl-scratch\impl\integration\c22\scripts\run-night22.sh`. It refuses without the flag (exercised: exit
+3). `night22.py` is candidate 21's unit runner (section 26) with candidate 22's units. Its watchdog was exercised
+with a unit that has a grandchild: both killed at once, nothing left.
+
+| Unit, in order | What | Expected master |
+| --- | --- | --- |
+| `c22-dfly-unset`, `c22-gw-unset`, `c22-gs-unset`, `c22-ladder-unset` | GPU, the round's limits, alignment pinned to qf-restack's maps; candidate 22, setting unset | `75458842`, `20206763`, `af2f8af5`, `6816d8d2`: candidate 21's |
+| `c22-ggs-unset`, `c22-ggs-off` | the same, the 12-05 green-gold scarab | `704a43aa` (auto takes the lift path), `3e15e96f` |
+| `desk-restack` | a scratch desktop of candidate 22 re-stacks the 12-05 scarab through the control interface (`desk22.py`) | `704a43aa` |
+| `smooth-capture`, `smooth-develop` | the desktop, candidate 21 against 22 | no regression |
+| `pinned-cold`, `pinned-warm` | rule 51, the 12-05 scarab, GPU, product limits, candidate 21 against 22, unset in both | A `3e15e96f`, B `704a43aa` |
+| `c22-ggs-unset-cpu` (twice), `c22-ggs-off-cpu` | the four-shot CPU fold, lean limits | `79f7d1b2`, `91beeb31` |
+| `typical-cold`, `typical-warm` | rule 51, night 11 product, GPU, product limits, candidate 21 against 22, unset; last, under the 5 GB line | both arms `cc01f466` |
+
+- Every master is checked at once against the full SHA-256 in the records; a differing hash stops the runner
+  (exit 5).
+- The typical stack's identity is proved through its timing cells' masters: its renders take available memory to
+  about 8 GB, so it cannot run as a 10 GB identity unit.
+- After a complete session: the install (`install22.py`), on the owner's standing word, only with no Strehl desktop
+  open and the owner away.
