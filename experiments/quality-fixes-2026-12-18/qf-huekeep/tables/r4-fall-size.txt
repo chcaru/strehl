@@ -1,0 +1,9 @@
+r3-dragonfly: above-white 393003, deep blue 17825, cyan 218044
+r3-butterfly: above-white 1200125, deep blue 4767, cyan 47577
+r3-green-scarab: above-white 302347, deep blue 5786, cyan 11961
+r3-dragonfly deep blue: 208 of 2000 fall; largest drop p50 0.02 % max 1.0 %; at exposure p50 10.08 times white
+r3-dragonfly cyan: 39 of 2000 fall; largest drop p50 0.03 % max 1.4 %; at exposure p50 7.44 times white
+r3-butterfly deep blue: 30 of 2000 fall; largest drop p50 0.01 % max 0.1 %; at exposure p50 3.43 times white
+r3-butterfly cyan: 217 of 2000 fall; largest drop p50 0.00 % max 0.0 %; at exposure p50 2.75 times white
+r3-green-scarab deep blue: 13 of 2000 fall; largest drop p50 0.00 % max 0.0 %; at exposure p50 19.12 times white
+r3-green-scarab cyan: 206 of 2000 fall; largest drop p50 0.00 % max 0.1 %; at exposure p50 2.77 times white

@@ -1,0 +1,34 @@
+head-butterfly: {'width': 9504, 'height': 6336, 'contrast': 0.55, 'white': 203, 'peak': 1000, 'arms': 7, 'switch': 'Hue', 'pixels': 60217344, 'above_white': 1200125, 'own_curve_mismatch': 0, 'forms_changed_under_white': 0, 'product_changed_under_white': 0, 'developed_sample_vs_form_mismatch': 0, 'product_vs_copy_mismatch': 0, 'product_max_channel_over_today': 0}
+per arm: |turn| p50, signed turn p50 (deg, u'v' about D65); saturation arm/pre p50; luminance arm/today p50; gamut map acted %
+P1 cyan glint cores (Y>=2): n=20273
+  today  |turn|  13.31  signed +13.23  p5/50/95 |turn| 3.31 / 13.3 / 16.5  sat 0.934  lum 1.000  gamut   8.4 %
+  max0   |turn|   1.82  signed  +1.44  p5/50/95 |turn| 0.143 / 1.82 / 6.67  sat 0.978  lum 1.006  gamut   2.7 %
+  hue1   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 2.67e-07 / 2.87e-06 / 7.89e-06  sat 1.000  lum 1.003  gamut   2.7 %
+  hue2   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 4.27e-07 / 5.02e-06 / 0.588  sat 1.000  lum 1.003  gamut   2.7 %
+  lum1   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 2.8e-07 / 2.94e-06 / 8.22e-06  sat 1.000  lum 1.000  gamut   2.5 %
+  refY   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 2.84e-07 / 2.93e-06 / 8.34e-06  sat 1.000  lum 1.144  gamut   4.0 %
+  prod   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 2.67e-07 / 2.87e-06 / 7.89e-06  sat 1.000  lum 1.003  gamut   2.7 %
+cyan glints Y 1..2: n=15903
+  today  |turn|  11.50  signed +10.58  p5/50/95 |turn| 1.35 / 11.5 / 16.6  sat 0.931  lum 1.000  gamut   3.3 %
+  max0   |turn|   3.43  signed  +2.56  p5/50/95 |turn| 0.229 / 3.43 / 6.99  sat 0.969  lum 0.996  gamut   0.6 %
+  hue1   |turn|   0.00  signed  +0.00  p5/50/95 |turn| 5.46e-07 / 1.01e-05 / 2.25  sat 1.000  lum 0.992  gamut   0.6 %
+  hue2   |turn|   1.28  signed  +1.10  p5/50/95 |turn| 0.0416 / 1.28 / 4.86  sat 0.988  lum 0.994  gamut   0.6 %
+  lum1   |turn|   0.00  signed  +0.00  p5/50/95 |turn| 5.68e-07 / 1.09e-05 / 2.25  sat 1.000  lum 1.000  gamut   0.7 %
+  refY   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 2.79e-07 / 2.88e-06 / 7.77e-06  sat 1.000  lum 1.164  gamut   0.7 %
+  prod   |turn|   0.00  signed  +0.00  p5/50/95 |turn| 5.46e-07 / 1.01e-05 / 2.25  sat 1.000  lum 0.992  gamut   0.6 %
+in-gamut highlights Y>=1: n=283926
+  today  |turn|   6.13  signed  -2.18  p5/50/95 |turn| 0.562 / 6.13 / 14.3  sat 0.824  lum 1.000  gamut   0.2 %
+  max0   |turn|   2.80  signed  -0.82  p5/50/95 |turn| 0.0956 / 2.8 / 7.73  sat 0.997  lum 0.966  gamut   0.1 %
+  hue1   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 3.99e-07 / 6.03e-06 / 3.06  sat 1.000  lum 0.955  gamut   0.1 %
+  hue2   |turn|   0.51  signed  -0.00  p5/50/95 |turn| 1e-06 / 0.505 / 4.67  sat 1.000  lum 0.959  gamut   0.1 %
+  lum1   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 4.07e-07 / 6.15e-06 / 3.07  sat 1.000  lum 1.000  gamut   0.2 %
+  refY   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 2.57e-07 / 2.88e-06 / 8.78e-06  sat 1.000  lum 1.044  gamut   0.2 %
+  prod   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 3.99e-07 / 6.03e-06 / 3.06  sat 1.000  lum 0.955  gamut   0.1 %
+all above white: n=1200110
+  today  |turn|   6.61  signed  +2.73  p5/50/95 |turn| 0.342 / 6.61 / 18.9  sat 0.908  lum 1.000  gamut  23.0 %
+  max0   |turn|   2.03  signed  +0.04  p5/50/95 |turn| 0.0847 / 2.03 / 6.21  sat 0.989  lum 0.954  gamut  18.4 %
+  hue1   |turn|   0.10  signed  -0.00  p5/50/95 |turn| 5.14e-07 / 0.0964 / 4.52  sat 1.000  lum 0.948  gamut  19.1 %
+  hue2   |turn|   0.68  signed  +0.00  p5/50/95 |turn| 1.57e-06 / 0.683 / 5.26  sat 0.998  lum 0.949  gamut  18.8 %
+  lum1   |turn|   0.10  signed  -0.00  p5/50/95 |turn| 5.23e-07 / 0.0964 / 4.52  sat 1.000  lum 1.000  gamut  19.1 %
+  refY   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 1.77e-07 / 2.17e-06 / 8.08e-06  sat 1.000  lum 1.104  gamut  19.6 %
+  prod   |turn|   0.10  signed  -0.00  p5/50/95 |turn| 5.14e-07 / 0.0964 / 4.52  sat 1.000  lum 0.948  gamut  19.1 %

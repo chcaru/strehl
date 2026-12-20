@@ -1,0 +1,7 @@
+r3-dragonfly: above-white 393003; mapped by the peak map: today 96857, hue-light 58173, newly mapped 276, no longer mapped 38960; largest channel within 0.1 nit of the peak: today 24079, hue-light 42378
+r3-green-scarab: above-white 302347; mapped by the peak map: today 193689, hue-light 177464, newly mapped 19, no longer mapped 16244; largest channel within 0.1 nit of the peak: today 103, hue-light 132
+r3-glitter-weevil: above-white 132410; mapped by the peak map: today 4229, hue-light 2797, newly mapped 5, no longer mapped 1437; largest channel within 0.1 nit of the peak: today 0, hue-light 4
+r3-butterfly: above-white 1200125; mapped by the peak map: today 275636, hue-light 237715, newly mapped 288, no longer mapped 38209; largest channel within 0.1 nit of the peak: today 1854, hue-light 2194
+r3-green-gold-scarab: above-white 191010; mapped by the peak map: today 14666, hue-light 12450, newly mapped 42, no longer mapped 2258; largest channel within 0.1 nit of the peak: today 112, hue-light 492
+r3-green-gold-pub: above-white 187687; mapped by the peak map: today 14111, hue-light 11909, newly mapped 28, no longer mapped 2230; largest channel within 0.1 nit of the peak: today 42, hue-light 292
+r2-dragonfly: above-white 393003; mapped by the peak map: today 96857, hue-light 65904, newly mapped 1619, no longer mapped 32572; largest channel within 0.1 nit of the peak: today 24079, hue-light 44056

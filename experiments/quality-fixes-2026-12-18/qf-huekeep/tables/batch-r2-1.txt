@@ -1,0 +1,5 @@
+start: idle_s=621 wow=0 cpu_load=3 time=01:34 mem_gb=48.3 quiet=False
+lock taken 2026-12-20T01:34:57
+2026-12-20T01:34:59	hue-light	butterfly	hdr	exit 0	136 s	bc02b6f6f810091e4ff99834225eaa223433de61532736936dc76a83cff04346	idle_s=623 wow=0 cpu_load=8 time=01:34	head3-export.exe	batch
+conditions lost before hue-light:green-gold-scarab:hdr: idle_s=762 wow=0 cpu_load=7 time=01:37 mem_gb=48.2 quiet=True; stopping
+lock released 2026-12-20T01:37:18, held 141 s

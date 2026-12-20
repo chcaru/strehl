@@ -1,0 +1,35 @@
+uncoded-green-scarab: off dump/full-green-scarab-full-today.f32
+  on dump/full-green-scarab-full-prod.f32
+  dump full-green-scarab (9504x6336, peak 1000)
+P4 peak: largest code off 769.119140625 on 769.119140625; the peak (1000 nits) is code 769.1; uncoded light max today 1000.000 prod 1000.000 nits
+P4 rise of a Rec.2020 channel, prod - today (uncoded, dumped pixels): max 466.636 nits; pixels with a rise over 1 nit 4.9619 % of above-white 35.684 %; rise over 5 % of today 23.532 % of above-white
+   channel R: largest rise 112.184 nits at today [  0.   499.58 418.87] -> [112.18 513.01 359.15] (pre [-1.626  6.491  4.005])
+   channel G: largest rise 72.827 nits at today [  0.   126.38 135.01] -> [  0.   199.21 205.38] (pre [-3.527  2.41   2.173])
+   channel B: largest rise 466.636 nits at today [ 977.7  1000.    277.42] -> [ 993.32 1000.    744.06] (pre [17.046 16.725 -3.569])
+P4 gamut map acted on above-white pixels: today 193689 prod 163566 (prod only 2, today only 30125)
+P1 cores Y>=2 in the files, n=1528: off |turn| p50 12.85 signed +12.85 sat 0.973 | on |turn| p50 0.00 signed -0.00 sat 1.000
+glints Y 1..2 in the files, n=3118: off |turn| p50 9.95 signed +9.46 sat 0.959 | on |turn| p50 0.00 signed +0.00 sat 1.000
+in-gamut highlights Y>=1 in the files, n=27140: off |turn| p50 4.22 signed +1.68 sat 0.961 | on |turn| p50 0.14 signed +0.00 sat 1.000
+change: above-white pixels 0.502 % of the frame; dE ITP inside p50/p95/p99 5.6 / 19.8 / 27.4, outside (codec floor) p95/p99 0 / 0; largest code change inside 661.16064453125 outside 0.0
+moved (dE ITP > 1): inside 87.94 % of above-white, outside 0.0000 % of the rest
+P5a hue steps > 10 deg, white boundary (max pre 1..1.5): off 88824/812006 = 10.939 %, on 118557/812275 = 14.596 %; ratio 1.334 (line: 1.10 or less)
+P5a hue steps > 10 deg, gamut boundary (hdr_gamut acted): off 80254/818275 = 9.808 %, on 127386/818566 = 15.562 %; ratio 1.587 (line: 1.10 or less)
+P5a hue steps > 10 deg, all above white: off 117299/1092843 = 10.733 %, on 164742/1093237 = 15.069 %; ratio 1.404 (line: 1.10 or less)
+P5b Laplacian rms of PQ I over moved (265871 px): off 0.08023 on 0.07683 ratio 0.958 (line: 1.05 or less)
+P5b Laplacian rms of PQ I over white boundary moved (149470 px): off 0.08523 on 0.08090 ratio 0.949 (line: 1.05 or less)
+P5c off: lit pixels (over 1 nit) with a channel at code 0: 0; pixels with a channel at the peak code: 103
+P5c on: lit pixels (over 1 nit) with a channel at code 0: 0; pixels with a channel at the peak code: 126
+P5c uncoded, dumped pixels: a channel at 0 while lit today 224525 prod 196117; a channel at the peak today 103 prod 122
+P3 ground: open ground (black off, > 16 px from lit) 0 px; not black on: 0; black pixels off 0 on 0; corner 64 px blocks mean code off/on [0, 0] [0, 0]
+tiles with the most change (mean dE ITP, x, y, p99):
+   0.844 at (5888, 3072), p99 16.94
+   0.636 at (5120, 3072), p99 14.04
+   0.583 at (5376, 3072), p99 13.44
+   0.576 at (6400, 3072), p99 15.65
+   0.567 at (3584, 4864), p99 18.85
+   0.521 at (6144, 2816), p99 14.79
+   0.494 at (6400, 3328), p99 14.93
+   0.483 at (2560, 4352), p99 17.02
+   0.436 at (5376, 3328), p99 12.38
+   0.433 at (6400, 2816), p99 13.72
+heat map heat/uncoded-green-scarab-heat.png (297x198, 32 px blocks, white = mean dE ITP 8)

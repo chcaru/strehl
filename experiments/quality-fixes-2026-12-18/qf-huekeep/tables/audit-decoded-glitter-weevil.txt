@@ -1,0 +1,35 @@
+decoded-glitter-weevil: off exports/base/glitter-weevil-hdr.avif
+  on exports/hue/glitter-weevil-hdr.avif
+  dump full-glitter-weevil (9504x6336, peak 1000)
+P4 peak: largest code off 706 on 706; the peak (1000 nits) is code 769.1; uncoded light max today 569.435 prod 566.047 nits
+P4 rise of a Rec.2020 channel, prod - today (uncoded, dumped pixels): max 253.007 nits; pixels with a rise over 1 nit 0.8547 % of above-white 12.974 %; rise over 5 % of today 10.103 % of above-white
+   channel R: largest rise 55.509 nits at today [  1.67 324.85 310.23] -> [ 57.18 330.73 279.89] (pre [-1.038  3.165  2.416])
+   channel G: largest rise 24.058 nits at today [100.73 328.22   0.  ] -> [105.79 352.28   0.  ] (pre [-0.635  3.717 -0.697])
+   channel B: largest rise 253.007 nits at today [  0.    17.53 227.47] -> [  0.     5.76 480.47] (pre [-0.685 -0.06   8.103])
+P4 gamut map acted on above-white pixels: today 4229 prod 2628 (prod only 15, today only 1616)
+P1 cores Y>=2 in the files, n=1710: off |turn| p50 10.71 signed +9.51 sat 1.013 | on |turn| p50 0.30 signed +0.02 sat 0.999
+glints Y 1..2 in the files, n=15272: off |turn| p50 11.70 signed -2.20 sat 0.970 | on |turn| p50 0.49 signed +0.13 sat 0.998
+in-gamut highlights Y>=1 in the files, n=28178: off |turn| p50 8.18 signed +5.50 sat 0.824 | on |turn| p50 0.92 signed +0.23 sat 0.995
+change: above-white pixels 0.220 % of the frame; dE ITP inside p50/p95/p99 8.25 / 34.8 / 44.6, outside (codec floor) p95/p99 1.02 / 1.83; largest code change inside 459.0 outside 8.0
+moved (dE ITP > 1): inside 93.02 % of above-white, outside 6.2561 % of the rest
+P5a hue steps > 10 deg, white boundary (max pre 1..1.5): off 119108/559253 = 21.298 %, on 124688/559886 = 22.270 %; ratio 1.046 (line: 1.10 or less)
+P5a hue steps > 10 deg, gamut boundary (hdr_gamut acted): off 5827/26356 = 22.109 %, on 5412/26521 = 20.406 %; ratio 0.923 (line: 1.10 or less)
+P5a hue steps > 10 deg, all above white: off 133643/611960 = 21.839 %, on 140084/613081 = 22.849 %; ratio 1.046 (line: 1.10 or less)
+P5b Laplacian rms of PQ I over moved (3882167 px): off 0.03908 on 0.03889 ratio 0.995 (line: 1.05 or less)
+P5b Laplacian rms of PQ I over white boundary moved (139298 px): off 0.07101 on 0.06842 ratio 0.964 (line: 1.05 or less)
+P5c off: lit pixels (over 1 nit) with a channel at code 0: 87793; pixels with a channel at the peak code: 0
+P5c on: lit pixels (over 1 nit) with a channel at code 0: 86937; pixels with a channel at the peak code: 0
+P5c uncoded, dumped pixels: a channel at 0 while lit today 7901 prod 6399; a channel at the peak today 0 prod 0
+P3 ground: open ground (black off, > 16 px from lit) 39399186 px; not black on: 0; black pixels off 40754127 on 40754218; corner 64 px blocks mean code off/on [0, 0] [0, 0]
+tiles with the most change (mean dE ITP, x, y, p99):
+   1.107 at (5888, 2816), p99 21.93
+   1.074 at (5632, 2304), p99 16.21
+   1.026 at (5632, 2048), p99 17.22
+   1.012 at (5632, 2560), p99 19.04
+   1.006 at (5120, 3328), p99 23.18
+   0.994 at (6144, 2304), p99 16.80
+   0.986 at (5120, 3072), p99 22.21
+   0.976 at (6400, 2304), p99 16.76
+   0.940 at (6400, 2816), p99 11.15
+   0.938 at (6400, 2560), p99 13.58
+heat map heat/decoded-glitter-weevil-heat.png (297x198, 32 px blocks, white = mean dE ITP 8)

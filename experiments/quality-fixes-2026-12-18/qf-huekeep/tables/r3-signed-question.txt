@@ -1,0 +1,6 @@
+r3-dragonfly capped: all light p5 1.00 p50 1.00, under 0.8x 0.0 %, under 0.25x 0; cores light p50 1.10 p95 1.34 over 1.25x 10032, under 0.8x 0.0 %; turn cores 0.00 glints 1.29
+r3-dragonfly signed: all light p5 1.00 p50 1.00, under 0.8x 0.0 %, under 0.25x 0; cores light p50 1.01 p95 1.29 over 1.25x 6149, under 0.8x 0.0 %; turn cores 0.00 glints 1.29
+r3-butterfly capped: all light p5 1.00 p50 1.00, under 0.8x 0.0 %, under 0.25x 0; cores light p50 1.02 p95 1.11 over 1.25x 21, under 0.8x 0.0 %; turn cores 0.00 glints 4.32
+r3-butterfly signed: all light p5 1.00 p50 1.00, under 0.8x 0.0 %, under 0.25x 0; cores light p50 1.00 p95 1.08 over 1.25x 4, under 0.8x 0.0 %; turn cores 0.00 glints 4.32
+r3-glitter-weevil capped: all light p5 1.00 p50 1.00, under 0.8x 0.0 %, under 0.25x 0; cores light p50 1.02 p95 1.06 over 1.25x 0, under 0.8x 0.0 %; turn cores 0.53 glints 3.01
+r3-glitter-weevil signed: all light p5 1.00 p50 1.00, under 0.8x 0.0 %, under 0.25x 0; cores light p50 1.01 p95 1.05 over 1.25x 0, under 0.8x 0.0 %; turn cores 0.53 glints 3.01

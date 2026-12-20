@@ -1,0 +1,35 @@
+uncoded-butterfly: off dump/full-butterfly-full-today.f32
+  on dump/full-butterfly-full-prod.f32
+  dump full-butterfly (9504x6336, peak 1000)
+P4 peak: largest code off 769.119140625 on 769.119140625; the peak (1000 nits) is code 769.1; uncoded light max today 1000.000 prod 1000.000 nits
+P4 rise of a Rec.2020 channel, prod - today (uncoded, dumped pixels): max 584.146 nits; pixels with a rise over 1 nit 4.6524 % of above-white 11.802 %; rise over 5 % of today 12.579 % of above-white
+   channel R: largest rise 546.320 nits at today [ 195.06 1000.    841.8 ] -> [ 741.38 1000.    885.2 ] (pre [-5.105 21.769 12.486])
+   channel G: largest rise 139.212 nits at today [  0.   489.19 452.85] -> [ 45.83 628.4  471.78] (pre [-4.225  9.059  5.983])
+   channel B: largest rise 584.146 nits at today [  0.    99.54 329.63] -> [  0.    69.15 913.78] (pre [-5.526  0.793 34.339])
+P4 gamut map acted on above-white pixels: today 275636 prod 229012 (prod only 113, today only 46737)
+P1 cores Y>=2 in the files, n=20273: off |turn| p50 13.31 signed +13.23 sat 0.934 | on |turn| p50 0.00 signed -0.00 sat 1.000
+glints Y 1..2 in the files, n=15903: off |turn| p50 11.50 signed +10.58 sat 0.931 | on |turn| p50 0.00 signed +0.00 sat 1.000
+in-gamut highlights Y>=1 in the files, n=283926: off |turn| p50 6.13 signed -2.18 sat 0.824 | on |turn| p50 0.00 signed -0.00 sat 1.000
+change: above-white pixels 1.993 % of the frame; dE ITP inside p50/p95/p99 13.9 / 45.3 / 56.6, outside (codec floor) p95/p99 0 / 0; largest code change inside 683.305419921875 outside 0.0
+moved (dE ITP > 1): inside 95.55 % of above-white, outside 0.0000 % of the rest
+P5a hue steps > 10 deg, white boundary (max pre 1..1.5): off 746539/3630896 = 20.561 %, on 582770/3631722 = 16.047 %; ratio 0.780 (line: 1.10 or less)
+P5a hue steps > 10 deg, gamut boundary (hdr_gamut acted): off 293540/1289110 = 22.771 %, on 207342/1289471 = 16.080 %; ratio 0.706 (line: 1.10 or less)
+P5a hue steps > 10 deg, all above white: off 955496/4454735 = 21.449 %, on 751647/4456010 = 16.868 %; ratio 0.786 (line: 1.10 or less)
+P5b Laplacian rms of PQ I over moved (1146671 px): off 0.06872 on 0.06203 ratio 0.903 (line: 1.05 or less)
+P5b Laplacian rms of PQ I over white boundary moved (760536 px): off 0.06860 on 0.06165 ratio 0.899 (line: 1.05 or less)
+P5c off: lit pixels (over 1 nit) with a channel at code 0: 0; pixels with a channel at the peak code: 1859
+P5c on: lit pixels (over 1 nit) with a channel at code 0: 0; pixels with a channel at the peak code: 1893
+P5c uncoded, dumped pixels: a channel at 0 while lit today 285565 prod 240761; a channel at the peak today 1854 prod 1886
+P3 ground: open ground (black off, > 16 px from lit) 0 px; not black on: 0; black pixels off 0 on 0; corner 64 px blocks mean code off/on [18, 29] [18, 29]
+tiles with the most change (mean dE ITP, x, y, p99):
+   5.507 at (0, 1536), p99 52.19
+   4.375 at (256, 1536), p99 51.36
+   4.352 at (5632, 768), p99 48.78
+   3.819 at (5632, 1024), p99 50.08
+   3.484 at (0, 1280), p99 46.44
+   3.186 at (0, 768), p99 35.94
+   2.922 at (256, 1024), p99 40.05
+   2.826 at (512, 2560), p99 53.13
+   2.652 at (1024, 1792), p99 53.30
+   2.465 at (0, 1024), p99 38.39
+heat map heat/uncoded-butterfly-heat.png (297x198, 32 px blocks, white = mean dE ITP 8)

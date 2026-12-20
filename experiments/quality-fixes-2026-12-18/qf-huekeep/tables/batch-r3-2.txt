@@ -1,0 +1,23 @@
+start: idle_s=13,249 wow=0 cpu_load=0 time=05:05 mem_gb=46.7 quiet=False
+lock taken 2026-12-20T05:05:25
+2026-12-20T05:05:26	pair-h4	dragonfly-x5952-y2496-384x384	hdr	exit 0	19 s	38c03fe6f280f73f39325163b48e77b2beccf669d665c52cccde90a2af493ff5	idle_s=13,251 wow=0 cpu_load=2 time=05:05	head4-tests.exe	batch
+2026-12-20T05:05:48	pair-h4	dragonfly-x9024-y1536-384x384	hdr	exit 0	20 s	f3dd48a9b4b42131fd0e1ce300cc519d95f3de08db4e84e1c1d79e031a717be4	idle_s=13,273 wow=0 cpu_load=18 time=05:05	head4-tests.exe	batch
+2026-12-20T05:06:12	pair-h4	green-scarab-x5760-y3072-384x384	hdr	exit 0	23 s	cd6b242a9027bb75260691c9a47d266a2fd9bcedf69b1b5030ce8e79f566602e	idle_s=13,296 wow=0 cpu_load=3 time=05:06	head4-tests.exe	batch
+2026-12-20T05:06:38	pair-h4	butterfly-x0-y1344-384x384	hdr	exit 0	22 s	ca0c23a1c9b76e4b236457bc00a1ec1a054c54201851820b7def2984e9d60385	idle_s=13,322 wow=0 cpu_load=2 time=05:06	head4-tests.exe	batch
+2026-12-20T05:07:03	pair-h4	green-gold-pub-x4800-y4224-384x384	hdr	exit 0	19 s	bfe0c3819fd67243a5350f92db4ac08fb648ce6fadf28be64536a8f7596cf6c9	idle_s=13,348 wow=0 cpu_load=0 time=05:07	head4-tests.exe	batch
+2026-12-20T05:07:26	unset-h4	dragonfly-x5952-y2496-384x384	hdr	exit 0	6 s	27b5479f5bb5c657e43d157da90427ef367afb9aa9432a6d40ecb22fc9a84372	idle_s=13,370 wow=0 cpu_load=4 time=05:07	head4-export.exe	batch
+2026-12-20T05:07:35	unset-h4	dragonfly-x9024-y1536-384x384	hdr	exit 0	6 s	05f9c474816e2aed17ae0ef8852a1ee8da03f0e82bff41a134591f64366465c2	idle_s=13,379 wow=0 cpu_load=5 time=05:07	head4-export.exe	batch
+2026-12-20T05:07:44	unset-h4	green-scarab-x5760-y3072-384x384	hdr	exit 0	7 s	3be604c5b7f54fd9ff21491abe5c26d15dbefa8b3abb0a02ed294ad86ae5dc27	idle_s=13,388 wow=0 cpu_load=0 time=05:07	head4-export.exe	batch
+2026-12-20T05:07:54	unset-h4	butterfly-x0-y1344-384x384	hdr	exit 0	7 s	d2242f6a25070d48c307717d801535c9a1941415bcf99a968379a02d1486fbe3	idle_s=13,399 wow=0 cpu_load=4 time=05:07	head4-export.exe	batch
+2026-12-20T05:08:04	unset-h4	green-gold-pub-x4800-y4224-384x384	hdr	exit 0	6 s	c3a30d9216dfee2ba44625d1da1bb3e86a8fb718ad32e9c4e637f2b0c763093e	idle_s=13,409 wow=0 cpu_load=4 time=05:08	head4-export.exe	batch
+2026-12-20T05:08:14	hue-light	dragonfly-x5952-y2496-384x384	hdr	exit 0	6 s	0e4c5c8ec5d7468ea742a7336daaa8d613757f3f4fcb844ee9a6ee4030715218	idle_s=13,418 wow=0 cpu_load=6 time=05:08	head4-export.exe	batch
+2026-12-20T05:08:23	hue-light	dragonfly-x9024-y1536-384x384	hdr	exit 0	6 s	96157d4fd3c6eaed43dfa0212073261d6c17c506c2d3cd3d15418087c7aaa884	idle_s=13,427 wow=0 cpu_load=7 time=05:08	head4-export.exe	batch
+2026-12-20T05:08:32	hue-light	green-scarab-x5760-y3072-384x384	hdr	exit 0	7 s	965c8ae17709054bdf192d530c9b6554beb608dec18b6d6758d750fbbbac39d1	idle_s=13,436 wow=0 cpu_load=4 time=05:08	head4-export.exe	batch
+2026-12-20T05:08:42	hue-light	butterfly-x0-y1344-384x384	hdr	exit 0	7 s	f165740ae26c4d47a80b0e3cbe8b31b3bd62450d4e870fd9bf7d8cb9d27d93ea	idle_s=13,447 wow=0 cpu_load=20 time=05:08	head4-export.exe	batch
+2026-12-20T05:08:52	hue-light	green-gold-pub-x4800-y4224-384x384	hdr	exit 0	6 s	7963468289061cdae6468f88d0b9a5c34ede9998701340d2766d1cdd65afd63f	idle_s=13,457 wow=0 cpu_load=2 time=05:08	head4-export.exe	batch
+2026-12-20T05:09:02	hue-h4	dragonfly-x5952-y2496-384x384	hdr	exit 0	6 s	7eb5e2a0890416afa95da917f3c2cbd6d46d05d6dcde965dd6db7e1f59c1b147	idle_s=13,466 wow=0 cpu_load=0 time=05:09	head4-export.exe	batch
+2026-12-20T05:09:11	hue-h4	dragonfly-x9024-y1536-384x384	hdr	exit 0	6 s	c529f195b5aca04e41ebd6013a4824766f915713fd38da8d3cd2454784ca3214	idle_s=13,475 wow=0 cpu_load=15 time=05:09	head4-export.exe	batch
+2026-12-20T05:09:20	hue-h4	green-scarab-x5760-y3072-384x384	hdr	exit 0	7 s	3209b6728c999ef170cd3d53e316861c6b2323d4e1701b181fa163f1df47c86c	idle_s=13,485 wow=0 cpu_load=1 time=05:09	head4-export.exe	batch
+2026-12-20T05:09:31	hue-h4	butterfly-x0-y1344-384x384	hdr	exit 0	7 s	c2e59002b891060c41492a3d26d6216cc927f28b2351adac3162a6206bc1815c	idle_s=13,496 wow=0 cpu_load=12 time=05:09	head4-export.exe	batch
+2026-12-20T05:09:41	hue-h4	green-gold-pub-x4800-y4224-384x384	hdr	exit 0	6 s	08df022be095022a9ce1cfff80145ea68b5a7c91de6e2d44fa9a51d08202423c	idle_s=13,506 wow=0 cpu_load=3 time=05:09	head4-export.exe	batch
+lock released 2026-12-20T05:09:48, held 263 s

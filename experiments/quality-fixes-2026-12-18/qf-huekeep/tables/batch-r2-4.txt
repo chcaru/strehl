@@ -1,0 +1,10 @@
+start: idle_s=10,706 wow=0 cpu_load=3 time=04:23 mem_gb=47.3 quiet=False
+lock taken 2026-12-20T04:23:02
+2026-12-20T04:23:03	unset-h3	dragonfly-x5952-y2496-384x384	hdr	exit 0	6 s	27b5479f5bb5c657e43d157da90427ef367afb9aa9432a6d40ecb22fc9a84372	idle_s=10,707 wow=0 cpu_load=2 time=04:23	head3-export.exe	batch
+2026-12-20T04:23:12	unset-h3	dragonfly-x9024-y1536-384x384	hdr	exit 0	6 s	05f9c474816e2aed17ae0ef8852a1ee8da03f0e82bff41a134591f64366465c2	idle_s=10,717 wow=0 cpu_load=2 time=04:23	head3-export.exe	batch
+2026-12-20T04:23:22	unset-h3	dragonfly-x5376-y2176-384x384	hdr	exit 0	4 s	8120f4c2d3e4963871825c99d6e854e0b18bd74bb5dee128cec998a9679ef0f7	idle_s=10,726 wow=0 cpu_load=1 time=04:23	head3-export.exe	batch
+2026-12-20T04:23:29	unset-h3	butterfly-x0-y1344-384x384	hdr	exit 0	7 s	d2242f6a25070d48c307717d801535c9a1941415bcf99a968379a02d1486fbe3	idle_s=10,733 wow=0 cpu_load=1 time=04:23	head3-export.exe	batch
+2026-12-20T04:23:39	unset-h3	green-scarab-x5760-y3072-384x384	hdr	exit 0	7 s	3be604c5b7f54fd9ff21491abe5c26d15dbefa8b3abb0a02ed294ad86ae5dc27	idle_s=10,743 wow=0 cpu_load=0 time=04:23	head3-export.exe	batch
+2026-12-20T04:23:49	hue-h3	dragonfly-x5376-y2176-384x384	hdr	exit 0	4 s	31a8d650d230ce1cd0292d5f9d6e37ce24d1fa8afd07810677d830e969a147e5	idle_s=10,754 wow=0 cpu_load=3 time=04:23	head3-export.exe	batch
+2026-12-20T04:23:56	unset-h3	green-gold-scarab	hdr	exit 0	104 s	2db2400afdc76dc95ffd8031bea6fbc6347b428dd8064871de5ab99a6f42fe54	idle_s=10,761 wow=0 cpu_load=3 time=04:23	head3-export.exe	batch
+lock released 2026-12-20T04:25:41, held 159 s

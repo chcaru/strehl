@@ -1,0 +1,12 @@
+start: idle_s=15,151 wow=0 cpu_load=3 time=05:37 mem_gb=49.7 quiet=False
+lock taken 2026-12-20T05:37:06
+2026-12-20T05:37:08	hue-light	dragonfly	sdr-full	exit 0	0 s	8157d6b50a26337122ea32df60105f13dca74e6be145a3d9d722491d01717a29	idle_s=15,152 wow=0 cpu_load=2 time=05:37	head4-export.exe	batch
+2026-12-20T05:37:11	hue-light	green-scarab	sdr-full	exit 0	0 s	e3ec416e237447509e27c515a0e1998519b66a2320efa4ade910bbc34fa464d4	idle_s=15,156 wow=0 cpu_load=0 time=05:37	head4-export.exe	batch
+2026-12-20T05:37:15	hue-light	butterfly	sdr-full	exit 0	1 s	b04a5c4cacf9246911bb6b68aedc410d9f0eee9424db6b606dc4110798b4f467	idle_s=15,160 wow=0 cpu_load=4 time=05:37	head4-export.exe	batch
+2026-12-20T05:37:20	hue-light	dragonfly	p3-full	exit 0	2 s	cb63aa8f25b7995b0ce4db984052a148a6326f5a6586dc10deae351ee0885e30	idle_s=15,164 wow=0 cpu_load=3 time=05:37	head4-export.exe	batch
+2026-12-20T05:37:25	hue-light	green-scarab	p3-full	exit 0	2 s	3fe54ad55738f2c1811c7808b89d9ac42347b50af5cdd0dfae5695e3935c6bed	idle_s=15,170 wow=0 cpu_load=1 time=05:37	head4-export.exe	batch
+2026-12-20T05:37:31	hue-light	butterfly	p3-full	exit 0	0 s	a3c6fa6380af8bdbc59210df3acb1526e549c4a821e3d5fee2caac42721f61f9	idle_s=15,176 wow=0 cpu_load=2 time=05:37	head4-export.exe	batch
+2026-12-20T05:37:35	hue-light	dragonfly	sdr-web	exit 0	26 s	2f5639ca841e0b1c7e7b531479d2efc43a0e299e4dcf033884651bac2ca44f56	idle_s=15,180 wow=0 cpu_load=3 time=05:37	head4-export.exe	batch
+2026-12-20T05:38:04	hue-light	green-scarab	sdr-web	exit 0	23 s	41ab05eaa124c0c3f1b02669ddc3db28d08c21431d5da7b29d36bf43317eefab	idle_s=15,209 wow=0 cpu_load=2 time=05:38	head4-export.exe	batch
+2026-12-20T05:38:30	hue-light	butterfly	sdr-web	exit 0	33 s	fb78163a767e9cfe6cfad919547f27381763dfeae3fc245110cf8e2ab3646bae	idle_s=15,235 wow=0 cpu_load=3 time=05:38	head4-export.exe	batch
+lock released 2026-12-20T05:39:04, held 118 s

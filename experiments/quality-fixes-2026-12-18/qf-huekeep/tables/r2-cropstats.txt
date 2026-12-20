@@ -1,0 +1,18 @@
+r2-dragonfly window 5952,2496 384x384: above-white pixels 28934 (19.6 %), cyan cores Y>=2 13081, Y>=8 3434, in-gamut over 203 nits 1730
+  today : |turn| p50 12.92 deg (signed -12.55); saturation/pre p50 0.94; whitened (sat under half of pre) 6.7 %; luminance/today p50 1.00, p5 1.00
+  switch: |turn| p50 0.24 deg (signed -0.00); saturation/pre p50 0.97; whitened (sat under half of pre) 10.2 %; luminance/today p50 1.03, p5 1.00
+r2-dragonfly window 9024,1536 384x384: above-white pixels 20663 (14.0 %), cyan cores Y>=2 7429, Y>=8 2156, in-gamut over 203 nits 344
+  today : |turn| p50 15.23 deg (signed -15.11); saturation/pre p50 0.88; whitened (sat under half of pre) 3.7 %; luminance/today p50 1.00, p5 1.00
+  switch: |turn| p50 0.41 deg (signed -0.02); saturation/pre p50 0.93; whitened (sat under half of pre) 9.1 %; luminance/today p50 1.04, p5 1.00
+r2-dragonfly window 5376,2176 384x384: above-white pixels 2441 (1.7 %), cyan cores Y>=2 0, Y>=8 0, in-gamut over 203 nits 1128
+  today : |turn| p50 3.31 deg (signed -2.73); saturation/pre p50 0.51; whitened (sat under half of pre) 43.6 %; luminance/today p50 1.00, p5 1.00
+  switch: |turn| p50 1.41 deg (signed -0.79); saturation/pre p50 0.74; whitened (sat under half of pre) 0.1 %; luminance/today p50 1.00, p5 1.00
+r2-butterfly window 0,1344 384x384: above-white pixels 24663 (16.7 %), cyan cores Y>=2 0, Y>=8 0, in-gamut over 203 nits 291
+  today : |turn| p50 14.32 deg (signed +14.32); saturation/pre p50 0.84; whitened (sat under half of pre) 0.0 %; luminance/today p50 1.00, p5 1.00
+  switch: |turn| p50 5.06 deg (signed +5.06); saturation/pre p50 0.91; whitened (sat under half of pre) 0.0 %; luminance/today p50 1.00, p5 1.00
+r2-green-scarab window 5760,3072 384x384: above-white pixels 11255 (7.6 %), cyan cores Y>=2 13, Y>=8 0, in-gamut over 203 nits 1526
+  today : |turn| p50 3.47 deg (signed +2.75); saturation/pre p50 0.96; whitened (sat under half of pre) 0.2 %; luminance/today p50 1.00, p5 1.00
+  switch: |turn| p50 0.58 deg (signed +0.11); saturation/pre p50 0.97; whitened (sat under half of pre) 0.2 %; luminance/today p50 1.00, p5 1.00
+full-dragonfly window 5376,2176 384x384: above-white pixels 2441 (1.7 %), cyan cores Y>=2 0, Y>=8 0, in-gamut over 203 nits 1128
+  today : |turn| p50 3.31 deg (signed -2.73); saturation/pre p50 0.51; whitened (sat under half of pre) 43.6 %; luminance/today p50 1.00, p5 1.00
+  switch: |turn| p50 0.06 deg (signed -0.00); saturation/pre p50 1.00; whitened (sat under half of pre) 0.0 %; luminance/today p50 0.76, p5 0.64

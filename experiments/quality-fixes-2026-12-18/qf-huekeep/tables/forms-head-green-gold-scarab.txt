@@ -1,0 +1,10 @@
+head-green-gold-scarab: above-white pixels 191010 (0.317 % of the frame)
+  today  lum/today 1 / 1 / 1  max ch/today p50/p99/max 1.000/1.000/1.000  max ch +1 %: 0.00 %  largest rise 0.0 nits  gamut 7.7 %
+  hue1   lum/today 0.877 / 0.966 / 1  max ch/today p50/p99/max 0.991/1.011/2.135  max ch +1 %: 1.10 %  largest rise 277.5 nits  gamut 6.1 %
+  lum1   lum/today 1 / 1 / 1  max ch/today p50/p99/max 1.026/1.251/2.135  max ch +1 %: 71.38 %  largest rise 510.8 nits  gamut 6.3 %
+  prod   lum/today 0.877 / 0.966 / 1  max ch/today p50/p99/max 0.991/1.011/2.135  max ch +1 %: 1.10 %  largest rise 277.5 nits  gamut 6.1 %
+by today's light: |turn| p50/p95 and saturation/pre p50 per arm
+  today Y [203,300) n=  55698: today 3.68/10.4 s0.65 | hue1 0.11/3.3 s1.00 | lum1 0.11/3.3 s1.00 | prod 0.11/3.3 s1.00
+  today Y [300,450) n=  36724: today 1.25/7.9 s0.61 | hue1 0.00/0.0 s1.00 | lum1 0.00/0.0 s1.00 | prod 0.00/0.0 s1.00
+  today Y [450,700) n=  34243: today 0.75/3.3 s0.66 | hue1 0.00/0.0 s1.00 | lum1 0.00/0.0 s1.00 | prod 0.00/0.0 s1.00
+  today Y [700,1001) n=   4188: today 0.20/0.9 s0.68 | hue1 0.00/0.0 s1.00 | lum1 0.00/0.0 s1.00 | prod 0.00/0.0 s1.00

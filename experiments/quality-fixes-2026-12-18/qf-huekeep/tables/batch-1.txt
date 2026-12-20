@@ -1,0 +1,9 @@
+start: idle_s=2,474 wow=0 cpu_load=2 time=23:59 mem_gb=49.1 quiet=False
+lock taken 2026-12-19T23:59:26
+2026-12-19T23:59:28	hue	dragonfly	sdr-full	exit 0	1 s	8157d6b50a26337122ea32df60105f13dca74e6be145a3d9d722491d01717a29	idle_s=2,477 wow=0 cpu_load=9 time=23:59	head-export.exe	batch
+2026-12-19T23:59:34	hue	green-scarab	sdr-full	exit 0	1 s	e3ec416e237447509e27c515a0e1998519b66a2320efa4ade910bbc34fa464d4	idle_s=2,482 wow=0 cpu_load=6 time=23:59	head-export.exe	batch
+2026-12-19T23:59:39	hue	butterfly	sdr-full	exit 0	0 s	b04a5c4cacf9246911bb6b68aedc410d9f0eee9424db6b606dc4110798b4f467	idle_s=2,488 wow=0 cpu_load=5 time=23:59	head-export.exe	batch
+2026-12-19T23:59:45	hue	dragonfly	p3-full	exit 0	1 s	cb63aa8f25b7995b0ce4db984052a148a6326f5a6586dc10deae351ee0885e30	idle_s=2,493 wow=0 cpu_load=3 time=23:59	head-export.exe	batch
+2026-12-19T23:59:51	hue	green-scarab	p3-full	exit 0	1 s	3fe54ad55738f2c1811c7808b89d9ac42347b50af5cdd0dfae5695e3935c6bed	idle_s=2,500 wow=0 cpu_load=5 time=23:59	head-export.exe	batch
+conditions lost before hue:butterfly:p3-full: idle_s=0 wow=0 cpu_load=13 time=23:59 mem_gb=51.0 quiet=False; stopping
+lock released 2026-12-19T23:59:55, held 29 s

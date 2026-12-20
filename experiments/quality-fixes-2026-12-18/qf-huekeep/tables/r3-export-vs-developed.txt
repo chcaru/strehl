@@ -1,0 +1,3 @@
+r3-dragonfly vs exports/hue-light/dragonfly-hdr.avif (arm 6): above-white 393003; |decoded code - developed light code| p50 1.04 p99 3.25 max 6.50
+r3-green-gold-pub vs exports/hue-light/green-gold-pub-hdr.avif (arm 6): above-white 187687; |decoded code - developed light code| p50 0.93 p99 3.13 max 5.47
+r3-green-gold-pub vs exports/unset-h4/green-gold-pub-hdr.avif (arm 0): above-white 187687; |decoded code - developed light code| p50 0.92 p99 3.12 max 6.00

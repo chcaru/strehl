@@ -1,0 +1,5 @@
+dragonfly (5952,2496): above-white 28934; over the peak before the map: today 14.7 %, hue-light r2 20.0 %, capped 14.7 %; light/today all p50 1.03 p95 1.30; cores 13081: light/today p50 1.12 p95 1.39, over 1.25x 1801
+dragonfly (9024,1536): above-white 20663; over the peak before the map: today 15.0 %, hue-light r2 22.3 %, capped 15.0 %; light/today all p50 1.03 p95 1.24; cores 7429: light/today p50 1.12 p95 1.30, over 1.25x 777
+green-scarab (5760,3072): above-white 11255; over the peak before the map: today 0.1 %, hue-light r2 0.1 %, capped 0.1 %; light/today all p50 1.00 p95 1.02; cores under 20
+butterfly (0,1344): above-white 24663; over the peak before the map: today 0.0 %, hue-light r2 0.0 %, capped 0.0 %; light/today all p50 1.00 p95 1.01; cores under 20
+green-gold-pub (4800,4224): above-white 36960; over the peak before the map: today 0.0 %, hue-light r2 0.1 %, capped 0.0 %; light/today all p50 1.00 p95 1.00; cores under 20

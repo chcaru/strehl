@@ -1,0 +1,7 @@
+﻿head 735ad8adcc92adf50be3cebec84ba75d8ff483b7; status:  M crates/strehl-edit/src/image.rs  M crates/strehl-edit/src/qf-huekeep-tests.rs  M crates/strehl-edit/src/recipe-prepared.rs  M crates/strehl-edit/tests/hdr-shoulder-hue-light.rs  M scripts/check-defaults.py
+test-unset (switch ''): exit 0; strehl-edit compiled/checked lines 1; failure lines 0; result lines 24
+test-light-unit (switch ''): exit 0; strehl-edit compiled/checked lines 0; failure lines 0; result lines 1
+clippy (switch ''): exit 0; strehl-edit compiled/checked lines 1; failure lines 0; result lines 0
+fmt (switch ''): exit 0; strehl-edit compiled/checked lines 0; failure lines 0; result lines 0
+check-ui (switch ''): exit 0; strehl-edit compiled/checked lines 1; failure lines 0; result lines 0
+check-cli (switch ''): exit 0; strehl-edit compiled/checked lines 1; failure lines 0; result lines 0

@@ -1,0 +1,1580 @@
+diff --git a/crates/strehl-edit/examples/qf-huekeep-export.rs b/crates/strehl-edit/examples/qf-huekeep-export.rs
+new file mode 100644
+index 000000000..6db029f5e
+--- /dev/null
++++ b/crates/strehl-edit/examples/qf-huekeep-export.rs
+@@ -0,0 +1,47 @@
++//! Lane qf-huekeep (log entry Q57): one export through `export_image` with an
++//! `ExportSettings` JSON file. Public interfaces only, so it builds at the
++//! base and at the lane's head for byte comparisons (after the review's
++//! `qrv-export`, lane qf-review-hdrneg).
++//!
++//!   qf-huekeep-export <master> <recipe> <settings> <out> [x0 y0 w h]
++//!
++//! With a rectangle the recipe gets an unrotated crop of those pixels (for
++//! the owner's native crops): the master is developed and staged as for the
++//! whole picture and the export codes only the rectangle.
++use anyhow::{Context, Result, ensure};
++use std::{path::PathBuf, sync::atomic::AtomicBool};
++use strehl_edit::{Crop, DevelopmentRecipe, ExportSettings, export_image, load_tiff};
++
++fn main() -> Result<()> {
++    let a: Vec<String> = std::env::args().collect();
++    ensure!(
++        a.len() == 5 || a.len() == 9,
++        "usage: qf-huekeep-export master recipe settings out [x0 y0 w h]"
++    );
++    let out = PathBuf::from(&a[4]);
++    ensure!(!out.exists(), "output exists");
++    let mut recipe: DevelopmentRecipe =
++        serde_json::from_slice(&std::fs::read(&a[2])?).context("recipe")?;
++    recipe.validate()?;
++    let settings: ExportSettings =
++        serde_json::from_slice(&std::fs::read(&a[3])?).context("settings")?;
++    settings.validate()?;
++    let image = load_tiff(std::path::Path::new(&a[1]))?;
++    if a.len() == 9 {
++        ensure!(recipe.crop.is_none(), "the recipe has a crop of its own");
++        let r: Vec<f64> = a[5..9]
++            .iter()
++            .map(|s| s.parse())
++            .collect::<Result<_, _>>()?;
++        let (w, h) = (f64::from(image.width), f64::from(image.height));
++        recipe.crop = Some(Crop {
++            min: [(r[0] / w) as f32, (r[1] / h) as f32],
++            max: [((r[0] + r[2]) / w) as f32, ((r[1] + r[3]) / h) as f32],
++            angle_deg: 0.0,
++        });
++        recipe.validate()?;
++    }
++    let report = export_image(&out, &image, &recipe, &settings, &AtomicBool::new(false))?;
++    println!("{}", serde_json::to_string(&report)?);
++    Ok(())
++}
+diff --git a/crates/strehl-edit/src/finish-switches.rs b/crates/strehl-edit/src/finish-switches.rs
+index 29ab11790..448185785 100644
+--- a/crates/strehl-edit/src/finish-switches.rs
++++ b/crates/strehl-edit/src/finish-switches.rs
+@@ -30,7 +30,17 @@
+ //!   payload and the Exif item's bytes are the same ([`crate::avif`]). The
+ //!   gain-map file always wrote one piece and does not read it.
+ //!
++//! - [`HDR_SHOULDER`] `hue` or `hue-lum` (lane qf-huekeep, log entry Q57;
++//!   off by default): the HDR display curve's shoulder above white keeps the
++//!   colour's hue ([`crate::image::hdr_curve_hue`]). Unset, empty, `channel`
++//!   or `off` is the shoulder on each channel, the build before, bit for
++//!   bit. Only colours with a channel over white move; the SDR view and the
++//!   SDR exports never read it. It moves the HDR export (the plain AVIF, the
++//!   Web preset and the gain map's HDR side), the desktop's HDR view and
++//!   `developed_pixel`, together.
++//!
+ //! Each is read once per process.
++use crate::image::HdrShoulder;
+ use std::sync::OnceLock;
+ 
+ pub const GROUND_REGION: &str = "STREHL_GROUND_REGION";
+@@ -39,6 +49,7 @@ pub const HDR_GAMUT: &str = "STREHL_HDR_GAMUT";
+ pub const LANCZOS_CLAMP: &str = "STREHL_LANCZOS_CLAMP";
+ pub const GAIN_MAP: &str = "STREHL_GAIN_MAP";
+ pub const AVIF_EXIF: &str = "STREHL_AVIF_EXIF";
++pub const HDR_SHOULDER: &str = "STREHL_HDR_SHOULDER";
+ 
+ /// `name` is on when it holds `on` (or the word `on`) and off when it holds
+ /// `off`; unset or empty is `default`. Any other value is reported once and
+@@ -75,3 +86,29 @@ switch!(hdr_gamut_blend, HDR_GAMUT, "blend", true);
+ switch!(lanczos_clamp, LANCZOS_CLAMP, "on", true);
+ switch!(gain_map_offered, GAIN_MAP, "on", true);
+ switch!(avif_exif_one_extent, AVIF_EXIF, "one-extent", true);
++
++/// [`HDR_SHOULDER`]: unset, empty, `channel` or `off` is
++/// [`HdrShoulder::Channel`]; `hue` or `on` is [`HdrShoulder::Hue`];
++/// `hue-lum` is [`HdrShoulder::HueLum`]; `hue-light` is
++/// [`HdrShoulder::HueLight`]. Any other value is reported once
++/// and read as `channel`. Read once per process.
++pub(crate) fn hdr_shoulder() -> HdrShoulder {
++    static MODE: OnceLock<HdrShoulder> = OnceLock::new();
++    *MODE.get_or_init(|| hdr_shoulder_from(std::env::var(HDR_SHOULDER).ok().as_deref()))
++}
++
++/// [`hdr_shoulder`]'s reading of one value (`None` when unset).
++pub(crate) fn hdr_shoulder_from(value: Option<&str>) -> HdrShoulder {
++    match value.map(str::trim) {
++        None | Some("" | "channel" | "off") => HdrShoulder::Channel,
++        Some("hue" | "on") => HdrShoulder::Hue,
++        Some("hue-lum") => HdrShoulder::HueLum,
++        Some("hue-light") => HdrShoulder::HueLight,
++        Some(other) => {
++            eprintln!(
++                "{HDR_SHOULDER}={other}: expected `hue`, `hue-lum`, `hue-light` or `channel`; using `channel`"
++            );
++            HdrShoulder::Channel
++        }
++    }
++}
+diff --git a/crates/strehl-edit/src/image.rs b/crates/strehl-edit/src/image.rs
+index 2ee4c9f8f..b97846a4f 100644
+--- a/crates/strehl-edit/src/image.rs
++++ b/crates/strehl-edit/src/image.rs
+@@ -435,29 +435,32 @@ impl LinearImage {
+         raw: [f32; 3],
+         uv: [f32; 2],
+         recipe: &R,
++    ) -> [f32; 3] {
++        self.developed_sample_with(raw, uv, recipe, crate::finish_switches::hdr_shoulder())
++    }
++
++    /// [`Self::developed_sample`] with the HDR shoulder given, not read from
++    /// the switch (lane qf-huekeep: both sides of an owner pair in one run).
++    #[inline]
++    pub(crate) fn developed_sample_with<R: PixelRecipe + ?Sized>(
++        &self,
++        raw: [f32; 3],
++        uv: [f32; 2],
++        recipe: &R,
++        shoulder: HdrShoulder,
+     ) -> [f32; 3] {
+         let base = self.baseline.map_or(raw, |b| b.place(raw));
+         let developed = recipe.pixel(base, uv);
+-        // Match the original SDR midtone style while retaining HDR headroom.
+-        // The display S-curve is extended with its positive tangent above white;
+-        // evaluating the cubic there would fold the highlight order backwards.
+         self.baseline.map_or(developed, |b| {
+-            developed.map(|linear| {
+-                if linear < 0.0 {
+-                    return linear;
+-                }
+-                let x = if linear <= 0.0031308 {
+-                    linear * 12.92
+-                } else {
+-                    1.055 * linear.powf(1.0 / 2.4) - 0.055
+-                };
+-                let styled = if x <= 1.0 {
+-                    x + (x * x * (3.0 - 2.0 * x) - x) * b.contrast
+-                } else {
+-                    1.0 + (x - 1.0) * (1.0 - b.contrast).max(0.01)
+-                };
+-                srgb_decode(styled)
+-            })
++            if shoulder != HdrShoulder::Channel && developed.iter().any(|&l| l > 1.0) {
++                return hdr_curve_hue(
++                    developed,
++                    b.contrast,
++                    shoulder,
++                    recipe.hdr_peak_over_white(),
++                );
++            }
++            developed.map(|linear| hdr_curve_channel(linear, b.contrast))
+         })
+     }
+ 
+@@ -549,6 +552,157 @@ pub(crate) fn srgb_decode(v: f32) -> f32 {
+     }
+ }
+ 
++/// The HDR display curve on one channel, linear in and out (white 1): the
++/// original SDR midtone style while retaining HDR headroom. The display
++/// S-curve is extended with its positive tangent above white; evaluating the
++/// cubic there would fold the highlight order backwards. A negative channel
++/// passes as it is.
++#[inline]
++pub(crate) fn hdr_curve_channel(linear: f32, contrast: f32) -> f32 {
++    if linear < 0.0 {
++        return linear;
++    }
++    let x = if linear <= 0.0031308 {
++        linear * 12.92
++    } else {
++        1.055 * linear.powf(1.0 / 2.4) - 0.055
++    };
++    let styled = if x <= 1.0 {
++        x + (x * x * (3.0 - 2.0 * x) - x) * contrast
++    } else {
++        1.0 + (x - 1.0) * (1.0 - contrast).max(0.01)
++    };
++    srgb_decode(styled)
++}
++
++/// The HDR display curve's treatment of a colour with a channel over white
++/// (`STREHL_HDR_SHOULDER`, lane qf-huekeep, log entry Q57).
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub(crate) enum HdrShoulder {
++    /// The shoulder on each channel (the build before; the default).
++    Channel,
++    /// `hue`: the shoulder on the largest channel, one set of ratios.
++    Hue,
++    /// `hue-lum`: `Hue`'s colour at the luminance `Channel` gives.
++    HueLum,
++    /// `hue-light`: today's own ratios handed over to the colour's own over
++    /// two stops, at today's light with negative channels clamped, capped so
++    /// that no more light reaches the peak than today's
++    /// ([`hdr_curve_hue_light`]).
++    HueLight,
++}
++
++/// Stops above white over which [`hdr_curve_hue`] hands the colour from the
++/// look's ratios at white to the developed colour's own.
++pub(crate) const HUE_SHOULDER_STOPS: f32 = 1.0;
++
++/// Stops above white over which [`hdr_curve_hue_light`] hands the colour
++/// from today's own ratios to the developed colour's.
++pub(crate) const HUE_LIGHT_STOPS: f32 = 2.0;
++
++/// The hue-keeping shoulder at today's light (`STREHL_HDR_SHOULDER=hue-light`,
++/// lane qf-huekeep rounds 2 and 3, the review's clamped luminance target with
++/// its two-stop hand-over and its peak cap). `today` is the per-channel
++/// curve's value and `m` the largest channel. The ratios move from today's
++/// own at this exposure (weight 0 at white, so the value meets today's with a
++/// matching slope) to the developed colour's (`v / m` times today's largest
++/// channel) by a smoothstep on `log2 m` over [`HUE_LIGHT_STOPS`] stops. The
++/// colour is then scaled by `k` toward the BT.709 luminance of today's value
++/// with its negative channels clamped to 0, and never below its own:
++/// `k = max(1, Y(max(today, 0)) / Y(max(base, 0)))`. Clamping keeps the
++/// target from falling toward black where a negative channel, passed
++/// linearly, pulls today's luminance down (`hue-lum`'s dark specks).
++///
++/// The cap (round 3): `k` is lowered where needed so that the largest
++/// Rec.2020 channel never exceeds the larger of `peak` (the export's peak
++/// over its reference white) and today's own largest Rec.2020 channel. The
++/// clamped target can lift a colour over the peak where today stays under
++/// it, and the export's peak map then whitens it (the review's H10: on the
++/// re-stacked dragonfly 11 711 of 11 788 new over-peak pixels came from the
++/// target). With the cap no colour goes over the peak that today keeps under
++/// it, and none goes further over. The cap reads Rec.2020, the owner's HDR
++/// space; an HDR export in another space gets the same values. A grey is
++/// today's value bit for bit.
++#[inline]
++pub(crate) fn hdr_curve_hue_light(v: [f32; 3], contrast: f32, peak: f32) -> [f32; 3] {
++    let m = v[0].max(v[1]).max(v[2]);
++    let today = v.map(|l| hdr_curve_channel(l, contrast));
++    let t = hdr_curve_channel(m, contrast);
++    let s = (m.log2() / HUE_LIGHT_STOPS).clamp(0.0, 1.0);
++    let w = s * s * (3.0 - 2.0 * s);
++    let base: [f32; 3] = std::array::from_fn(|k| today[k] + (v[k] / m * t - today[k]) * w);
++    let clamped = |a: [f32; 3]| a.map(|x| x.max(0.0));
++    let (yt, yb) = (
++        crate::recipe::luma(clamped(today)),
++        crate::recipe::luma(clamped(base)),
++    );
++    let mut k = if yb > 0.0 && yt > yb { yt / yb } else { 1.0 };
++    let top = |a: [f32; 3]| {
++        let r = crate::OutputColorSpace::Rec2020.convert_from_linear_srgb(a);
++        r[0].max(r[1]).max(r[2])
++    };
++    let lb = top(base);
++    if lb > 0.0 {
++        k = k.min(peak.max(top(today)) / lb);
++    }
++    if k == 1.0 {
++        return base;
++    }
++    base.map(|x| x * k)
++}
++
++/// The HDR display curve for a colour with a channel over white, keeping its
++/// hue (`STREHL_HDR_SHOULDER=hue` or `hue-lum`). Applied per channel, the
++/// shoulder compresses the larger channel more and turns the hue (the
++/// re-stacked dragonfly's cyan glints 8 to 14 degrees toward green). Here
++/// the shoulder acts on the largest channel `m` alone, and the colour keeps
++/// one set of ratios scaled by it, so the hue does not turn with brightness.
++/// The ratios are the look's at white (`curve(v / m)` per channel, today's
++/// value when `m` is 1) blended by a smoothstep over the first
++/// [`HUE_SHOULDER_STOPS`] stop to the colour's own (`v / m`): the value is
++/// continuous at white with today's, and from one stop over white has the
++/// developed colour's hue and saturation exactly. With `Hue` the largest
++/// channel is today's value bit for bit and the others are no higher than
++/// the ratios allow, so a saturated highlight is dimmer than today's; with
++/// `HueLum` the colour is scaled to the luminance (BT.709) today's curve
++/// gives, which raises the largest channel instead. A grey keeps today's
++/// value with `Hue`. Every colour with no channel over 1 never comes here.
++/// `peak` is the HDR export's peak over its reference white; only
++/// `HueLight` reads it ([`hdr_curve_hue_light`]).
++#[inline]
++pub(crate) fn hdr_curve_hue(
++    v: [f32; 3],
++    contrast: f32,
++    shoulder: HdrShoulder,
++    peak: f32,
++) -> [f32; 3] {
++    if shoulder == HdrShoulder::HueLight {
++        return hdr_curve_hue_light(v, contrast, peak);
++    }
++    let m = v[0].max(v[1]).max(v[2]);
++    let t = hdr_curve_channel(m, contrast);
++    let s = (m.log2() / HUE_SHOULDER_STOPS).clamp(0.0, 1.0);
++    let w = s * s * (3.0 - 2.0 * s);
++    let out = v.map(|l| {
++        let u = l / m;
++        let look = if l == m {
++            1.0
++        } else {
++            hdr_curve_channel(u, contrast)
++        };
++        (look + (u - look) * w) * t
++    });
++    if shoulder == HdrShoulder::HueLum {
++        let today = v.map(|l| hdr_curve_channel(l, contrast));
++        let (yt, yo) = (crate::recipe::luma(today), crate::recipe::luma(out));
++        if yt > 0.0 && yo > 0.0 {
++            let k = yt / yo;
++            return out.map(|x| x * k);
++        }
++    }
++    out
++}
++
+ pub fn load_tiff(path: &Path) -> Result<LinearImage> {
+     let mut decoder = Decoder::new(BufReader::new(
+         File::open(path).with_context(|| format!("opening {}", path.display()))?,
+@@ -726,6 +880,202 @@ pub fn save_sdr_tiff(path: &Path, image: &LinearImage, recipe: &DevelopmentRecip
+ mod tests {
+     use super::*;
+ 
++    /// The hue-keeping shoulder (lane qf-huekeep, Q57) as a function, with
++    /// no switch read: continuous with today's curve at white, the developed
++    /// colour's ratios from one stop over white, today's largest channel
++    /// (`Hue`) or today's luminance (`HueLum`), a grey unchanged, and every
++    /// output channel non-decreasing in exposure for a fixed colour.
++    #[test]
++    fn the_hue_shoulder_keeps_the_ratios_and_meets_today_at_white() {
++        use HdrShoulder::{Hue, HueLum};
++        let c = 0.55;
++        let today = |v: [f32; 3]| v.map(|l| hdr_curve_channel(l, c));
++        let colours: [[f32; 3]; 6] = [
++            [0.08, 0.6, 1.0],
++            [-0.222, 0.71, 1.0],
++            [1.0, 0.75, 0.25],
++            [1.0, 0.05, 0.4],
++            [0.3, 1.0, -0.02],
++            [1.0, 1.0, 1.0],
++        ];
++        for col in colours {
++            // At white from above: today's value (the look's ratios). The
++            // form is continuous there, not smooth: the gap closes in
++            // proportion to the distance from white (slope under 1).
++            for s in [Hue, HueLum] {
++                let gap = |d: f32| {
++                    let v = col.map(|x| x * (1.0 + d));
++                    let (a, b) = (hdr_curve_hue(v, c, s, PEAK), today(v));
++                    (0..3)
++                        .map(|k| (a[k] - b[k]).abs() / (1.0 + b[k].abs()))
++                        .fold(0.0f32, f32::max)
++                };
++                let (g3, g4) = (gap(1e-3), gap(1e-4));
++                assert!(g3 <= 1e-3 && g4 <= 1e-4, "{col:?} {s:?}: {g3} {g4}");
++                assert!(
++                    g4 <= 0.2 * g3 + 2e-6,
++                    "{col:?} {s:?}: not closing, {g3} {g4}"
++                );
++            }
++            // From one stop over white: the colour's own ratios.
++            for e in [2.0f32, 3.0, 8.0, 40.0] {
++                let v = col.map(|x| x * e);
++                let a = hdr_curve_hue(v, c, Hue, PEAK);
++                let t = hdr_curve_channel(e, c);
++                for k in 0..3 {
++                    assert!(
++                        (a[k] - col[k] * t).abs() <= 1e-6 * (1.0 + t),
++                        "{col:?} x{e}: {a:?}"
++                    );
++                }
++                // `Hue`: the largest channel is today's, bit for bit.
++                let m = |v: [f32; 3]| v[0].max(v[1]).max(v[2]);
++                assert_eq!(m(a).to_bits(), m(today(v)).to_bits(), "{col:?} x{e}");
++                // `HueLum`: the same ratios at today's luminance.
++                let l = hdr_curve_hue(v, c, HueLum, PEAK);
++                let (yl, yt) = (crate::recipe::luma(l), crate::recipe::luma(today(v)));
++                assert!(
++                    (yl - yt).abs() <= 1e-5 * yt.abs(),
++                    "{col:?} x{e}: {yl} {yt}"
++                );
++                for k in 0..3 {
++                    assert!((l[k] * a[0] - a[k] * l[0]).abs() <= 1e-5 * (1.0 + l[0] * a[0]).abs());
++                }
++            }
++            // Non-decreasing in exposure, every channel, both forms.
++            for s in [Hue, HueLum] {
++                let mut last = hdr_curve_hue(col.map(|x| x * 1.000_01), c, s, PEAK);
++                for step in 1..=4000 {
++                    let e = 1.000_01 + step as f32 * 0.005;
++                    let now = hdr_curve_hue(col.map(|x| x * e), c, s, PEAK);
++                    for k in 0..3 {
++                        if col[k] >= 0.0 {
++                            assert!(
++                                now[k] >= last[k] - 1e-6 * now[k].abs(),
++                                "{col:?} {s:?} x{e} ch {k}"
++                            );
++                        }
++                    }
++                    last = now;
++                }
++            }
++        }
++        // A grey keeps today's value bit for bit (`Hue`).
++        for g in [1.5f32, 3.0, 6.0, 30.0] {
++            assert_eq!(
++                hdr_curve_hue([g; 3], c, Hue, PEAK).map(f32::to_bits),
++                today([g; 3]).map(f32::to_bits)
++            );
++        }
++        // The switch's words.
++        use crate::finish_switches::hdr_shoulder_from;
++        for (w, want) in [
++            (None, HdrShoulder::Channel),
++            (Some(""), HdrShoulder::Channel),
++            (Some("channel"), HdrShoulder::Channel),
++            (Some("off"), HdrShoulder::Channel),
++            (Some("hue"), Hue),
++            (Some(" on "), Hue),
++            (Some("hue-lum"), HueLum),
++            (Some("odd"), HdrShoulder::Channel),
++        ] {
++            assert_eq!(hdr_shoulder_from(w), want, "{w:?}");
++        }
++    }
++
++    /// `hue-light` (lane qf-huekeep rounds 2 and 3) as a function: smooth at
++    /// white (the gap to today's value closes with the square of the
++    /// distance), the developed colour's ratios from two stops over, the
++    /// largest Rec.2020 channel never over the peak or today's own (the cap),
++    /// never less light than today's value with negative channels clamped
++    /// unless at that cap, every non-negative channel non-decreasing in
++    /// exposure, and a grey bit for bit today's.
++    /// The owner's HDR peak over reference white (1000 over 203 nits).
++    const PEAK: f32 = 1000.0 / 203.0;
++
++    /// The largest Rec.2020 channel of a linear BT.709 colour.
++    fn top2020(a: [f32; 3]) -> f32 {
++        let r = crate::OutputColorSpace::Rec2020.convert_from_linear_srgb(a);
++        r[0].max(r[1]).max(r[2])
++    }
++
++    #[test]
++    fn the_light_shoulder_keeps_today_s_light_and_meets_today_smoothly() {
++        let c = 0.55;
++        let today = |v: [f32; 3]| v.map(|l| hdr_curve_channel(l, c));
++        let luma0 = |v: [f32; 3]| crate::recipe::luma(v.map(|x| x.max(0.0)));
++        let colours: [[f32; 3]; 8] = [
++            [0.08, 0.6, 1.0],
++            [-0.222, 0.71, 1.0],
++            [1.0, 0.75, 0.25],
++            [1.0, 0.05, 0.4],
++            [0.3, 1.0, -0.02],
++            [1.0, 0.8606, -0.0567],
++            [-0.1409, 0.518, 1.0],
++            [1.0, 0.7, 0.5],
++        ];
++        for col in colours {
++            let gap = |d: f32| {
++                let v = col.map(|x| x * (1.0 + d));
++                let (a, b) = (hdr_curve_hue_light(v, c, PEAK), today(v));
++                (0..3)
++                    .map(|k| (a[k] - b[k]).abs() / (1.0 + b[k].abs()))
++                    .fold(0.0f32, f32::max)
++            };
++            assert!(gap(1e-4) <= 1e-5, "{col:?}: {}", gap(1e-4));
++            assert!(gap(1e-3) <= 1e-5, "{col:?}: {}", gap(1e-3));
++            for e in [1.3f32, 2.0, 4.0, 8.0, 40.0] {
++                let v = col.map(|x| x * e);
++                let a = hdr_curve_hue_light(v, c, PEAK);
++                // The cap: the largest Rec.2020 channel no higher than the
++                // peak or today's own; under the cap, no less light.
++                let (cap, ta) = (PEAK.max(top2020(today(v))), top2020(a));
++                assert!(ta <= cap * (1.0 + 1e-6), "{col:?} x{e}: over the cap");
++                assert!(
++                    luma0(a) >= luma0(today(v)) * (1.0 - 1e-5) || ta >= cap * (1.0 - 1e-5),
++                    "{col:?} x{e}: less light than today, under the cap"
++                );
++                if e >= 4.0 {
++                    let m = |v: [f32; 3]| v[0].max(v[1]).max(v[2]);
++                    for k in 0..3 {
++                        assert!(
++                            (a[k] / m(a) - col[k]).abs() <= 1e-5,
++                            "{col:?} x{e}: ratios {a:?}"
++                        );
++                    }
++                }
++            }
++            let mut last = hdr_curve_hue_light(col.map(|x| x * 1.000_01), c, PEAK);
++            for step in 1..=4000 {
++                let e = 1.000_01 + step as f32 * 0.005;
++                let now = hdr_curve_hue_light(col.map(|x| x * e), c, PEAK);
++                for k in 0..3 {
++                    if col[k] >= 0.0 {
++                        assert!(
++                            now[k] >= last[k] - 1e-6 * now[k].abs(),
++                            "{col:?} x{e} ch {k}"
++                        );
++                    }
++                }
++                last = now;
++            }
++        }
++        for g in [1.0001f32, 1.5, 3.0, 6.0, 30.0] {
++            assert_eq!(
++                hdr_curve_hue_light([g; 3], c, PEAK).map(f32::to_bits),
++                today([g; 3]).map(f32::to_bits)
++            );
++            assert_eq!(
++                hdr_curve_hue([g; 3], c, HdrShoulder::HueLight, PEAK).map(f32::to_bits),
++                today([g; 3]).map(f32::to_bits)
++            );
++        }
++        assert_eq!(
++            crate::finish_switches::hdr_shoulder_from(Some("hue-light")),
++            HdrShoulder::HueLight
++        );
++    }
++
+     #[test]
+     fn hdr_baseline_matches_sdr_midtone_but_preserves_monotone_headroom() {
+         let image = LinearImage {
+diff --git a/crates/strehl-edit/src/lib.rs b/crates/strehl-edit/src/lib.rs
+index 317b0e89e..b94628a5f 100644
+--- a/crates/strehl-edit/src/lib.rs
++++ b/crates/strehl-edit/src/lib.rs
+@@ -53,6 +53,12 @@ mod xmp;
+ #[cfg(test)]
+ #[path = "d1-census-tests.rs"]
+ mod d1_census_tests;
++#[cfg(test)]
++#[path = "qf-huekeep-pair-tests.rs"]
++mod qf_huekeep_pair_tests;
++#[cfg(test)]
++#[path = "qf-huekeep-tests.rs"]
++mod qf_huekeep_tests;
+ 
+ pub(crate) use recipe::bounded as recipe_bounded;
+ 
+diff --git a/crates/strehl-edit/src/qf-huekeep-pair-tests.rs b/crates/strehl-edit/src/qf-huekeep-pair-tests.rs
+new file mode 100644
+index 000000000..d54d219e6
+--- /dev/null
++++ b/crates/strehl-edit/src/qf-huekeep-pair-tests.rs
+@@ -0,0 +1,214 @@
++//! Lane qf-huekeep round 3 (log entry Q57): an owner pair in one HDR AVIF
++//! (form A). Research only: `#[ignore]`, inputs from the environment:
++//!
++//! - `QFK_MASTER`, `QFK_RECIPE`, `QFK_SETTINGS`: the master, the photograph's
++//!   recipe and the export settings (read only; the settings must be HDR).
++//! - `QFK_RECT`: `x0,y0,w,h`, the window in master pixels.
++//! - `QFK_LEFT`, `QFK_RIGHT`: the shoulder of each side, in the switch's
++//!   words (`channel` for today, `hue-light`, `hue`).
++//! - `QFK_GAP`: the black gap between the sides in pixels (default 8).
++//! - `QFK_OUT`: the AVIF to write (must not exist).
++//!
++//! Each side is the export's own pixel path for that window, as
++//! `export_image` runs it with the window as an unrotated crop: the master
++//! staged as for the whole picture, the crop's layout, the developed value
++//! with the side's shoulder ([`crate::LinearImage::developed_sample_with`];
++//! the switch is not read), Rec.2020 light at reference white, the HDR gamut
++//! step, PQ, 10-bit 4:4:4 full range, the export's own rav1e configuration
++//! and container boxes. Not written: the Exif item (no display meaning).
++//! The `clli` box is the composite's. Each side is also coded alone and its
++//! AV1 payload written beside the output (`-left.av1`, `-right.av1`), so a
++//! checker can find those exact bytes in the product's own crop export of
++//! the same window and switch: proof that the composite's sides take the
++//! product's path.
++//!
++//! `cargo test --locked --release -p strehl-edit --lib qfk_pair -- --ignored --nocapture`
++use crate::{
++    Crop, DevelopmentRecipe, ExportSettings, LinearImage, OutputColorSpace,
++    avif::{encoder_config, hdr_gamut, pq_encode},
++    export_pipeline::Layout,
++    image::HdrShoulder,
++    load_tiff,
++};
++use rav1e::prelude::*;
++use std::sync::{Arc, atomic::AtomicBool};
++
++/// One side: the light the export codes (Rec.2020 nits), row-major RGB.
++fn side_light(
++    image: &LinearImage,
++    recipe: &DevelopmentRecipe,
++    settings: &ExportSettings,
++    shoulder: HdrShoulder,
++) -> ([u32; 2], Vec<f32>) {
++    let cancel = AtomicBool::new(false);
++    let layout = Layout::new(image, recipe.crop.as_ref(), settings.resize.as_ref()).unwrap();
++    let staged = image.staged_for_finish(recipe, &cancel).unwrap();
++    let source = staged.as_ref().unwrap_or(image);
++    let prepared = recipe.prepare();
++    let space = settings.color_space;
++    let (white, peak) = (recipe.hdr.reference_white_nits, recipe.hdr.peak_nits);
++    let blend = crate::finish_switches::hdr_gamut_blend();
++    let [w, h] = layout.output;
++    let mut out = Vec::with_capacity((w * h * 3) as usize);
++    for y in 0..h {
++        for x in 0..w {
++            let (raw, uv) = layout.sample(source, x, y);
++            let developed = source.developed_sample_with(raw, uv, &prepared, shoulder);
++            let lin = space.convert_from_linear_srgb(developed).map(|v| v * white);
++            let light = if blend {
++                hdr_gamut(lin, peak, space)
++            } else {
++                lin.map(|v| v.clamp(0.0, peak))
++            };
++            out.extend_from_slice(&light);
++        }
++    }
++    (layout.output, out)
++}
++
++/// The export's HDR coding of `light` (copied from `avif::color_pass`):
++/// the AV1 payload, the `av1C` record, the largest light and the summed
++/// luminance.
++fn code(settings: &ExportSettings, w: u32, h: u32, light: &[f32]) -> (Vec<u8>, Vec<u8>, f32, f64) {
++    let space = settings.color_space;
++    assert_eq!(space, OutputColorSpace::Rec2020, "the owner's HDR space");
++    let mut config = encoder_config(settings, w, h);
++    config.color_description = Some(ColorDescription {
++        color_primaries: ColorPrimaries::BT2020,
++        transfer_characteristics: TransferCharacteristics::SMPTE2084,
++        matrix_coefficients: MatrixCoefficients::BT2020NCL,
++    });
++    let threads = std::thread::available_parallelism().map_or(1, usize::from);
++    let mut context: Context<u16> = Config::new()
++        .with_encoder_config(config)
++        .with_threads(threads)
++        .new_context()
++        .unwrap();
++    let mut frame = context.new_frame();
++    let (kr, kb) = space.ycbcr_coefficients();
++    let (mut max_light, mut sum_light) = (0.0f32, 0.0f64);
++    for y in 0..h as usize {
++        for x in 0..w as usize {
++            let i = (y * w as usize + x) * 3;
++            let l = [light[i], light[i + 1], light[i + 2]];
++            max_light = max_light.max(l.into_iter().fold(0.0, f32::max));
++            sum_light += f64::from(space.luminance(l));
++            let p = l.map(pq_encode);
++            let yy = kr * p[0] + (1.0 - kr - kb) * p[1] + kb * p[2];
++            let codes = [
++                (yy * 1023.0).round(),
++                ((p[2] - yy) / (2.0 * (1.0 - kb)) * 1023.0).round() + 512.0,
++                ((p[0] - yy) / (2.0 * (1.0 - kr)) * 1023.0).round() + 512.0,
++            ];
++            for (c, code) in codes.into_iter().enumerate() {
++                let plane = &mut frame.planes[c];
++                let offset = plane.cfg.yorigin * plane.cfg.stride
++                    + plane.cfg.xorigin
++                    + y * plane.cfg.stride
++                    + x;
++                plane.data[offset] = code.clamp(0.0, 1023.0) as u16;
++            }
++        }
++    }
++    context.send_frame(Arc::new(frame)).unwrap();
++    context.flush();
++    let payload = loop {
++        match context.receive_packet() {
++            Ok(packet) => break packet.data,
++            Err(EncoderStatus::Encoded) => continue,
++            Err(status) => panic!("AV1 encoding failed: {status:?}"),
++        }
++    };
++    (
++        payload,
++        context.container_sequence_header(),
++        max_light,
++        sum_light,
++    )
++}
++
++#[test]
++#[ignore = "qf-huekeep: reads a master, run by hand"]
++fn qfk_pair() {
++    let Ok(master) = std::env::var("QFK_MASTER") else {
++        eprintln!("QFK_MASTER not set; skipped");
++        return;
++    };
++    let var = |k: &str| std::env::var(k).unwrap_or_else(|_| panic!("{k}"));
++    let out = std::path::PathBuf::from(var("QFK_OUT"));
++    assert!(!out.exists(), "output exists");
++    let mut recipe: DevelopmentRecipe =
++        serde_json::from_slice(&std::fs::read(var("QFK_RECIPE")).unwrap()).unwrap();
++    recipe.validate().unwrap();
++    let settings: ExportSettings =
++        serde_json::from_slice(&std::fs::read(var("QFK_SETTINGS")).unwrap()).unwrap();
++    settings.validate().unwrap();
++    assert!(settings.hdr && settings.resize.is_none() && settings.sharpen.is_none());
++    let r: Vec<f64> = var("QFK_RECT")
++        .split(',')
++        .map(|s| s.trim().parse().unwrap())
++        .collect();
++    let gap: u32 = std::env::var("QFK_GAP")
++        .ok()
++        .map_or(8, |g| g.parse().unwrap());
++    let shoulder = |k: &str| {
++        let s = var(k);
++        let mode = crate::finish_switches::hdr_shoulder_from(Some(&s));
++        assert!(
++            s == "channel" || mode != HdrShoulder::Channel,
++            "{k}={s}: not a shoulder"
++        );
++        mode
++    };
++    let (left, right) = (shoulder("QFK_LEFT"), shoulder("QFK_RIGHT"));
++    let image = load_tiff(std::path::Path::new(&master)).unwrap();
++    assert!(recipe.crop.is_none(), "the recipe has a crop of its own");
++    let (iw, ih) = (f64::from(image.width), f64::from(image.height));
++    recipe.crop = Some(Crop {
++        min: [(r[0] / iw) as f32, (r[1] / ih) as f32],
++        max: [((r[0] + r[2]) / iw) as f32, ((r[1] + r[3]) / ih) as f32],
++        angle_deg: 0.0,
++    });
++    recipe.validate().unwrap();
++    let ([w, h], a) = side_light(&image, &recipe, &settings, left);
++    let (_, b) = side_light(&image, &recipe, &settings, right);
++    // Each side alone, for the checker.
++    for (side, light) in [("left", &a), ("right", &b)] {
++        let (payload, ..) = code(&settings, w, h, light);
++        let mut p = out.clone().into_os_string();
++        p.push(format!("-{side}.av1"));
++        std::fs::write(&p, &payload).unwrap();
++    }
++    // The composite: left, a black gap, right.
++    let cw = 2 * w + gap;
++    let mut light = vec![0.0f32; (cw * h * 3) as usize];
++    for y in 0..h as usize {
++        for x in 0..w as usize {
++            for c in 0..3 {
++                let s = (y * w as usize + x) * 3 + c;
++                light[(y * cw as usize + x) * 3 + c] = a[s];
++                light[(y * cw as usize + x + (w + gap) as usize) * 3 + c] = b[s];
++            }
++        }
++    }
++    let (payload, _av1c, max_light, sum_light) = code(&settings, cw, h, &light);
++    let maxcll = max_light.ceil() as u16;
++    let maxfall = (sum_light / (f64::from(cw) * f64::from(h))).ceil() as u16;
++    use avif_serialize::{Aviffy, constants as c};
++    let mut container = Aviffy::new();
++    container
++        .set_color_primaries(c::ColorPrimaries::Bt2020)
++        .set_transfer_characteristics(c::TransferCharacteristics::Smpte2084)
++        .set_matrix_coefficients(c::MatrixCoefficients::Bt2020Ncl)
++        .set_full_color_range(true)
++        .set_chroma_subsampling((false, false));
++    container.set_content_light_level(maxcll, maxfall);
++    let data = container.to_vec(&payload, None, cw, h, 10);
++    std::fs::write(&out, &data).unwrap();
++    eprintln!(
++        "{{\"out\":{:?},\"width\":{cw},\"height\":{h},\"gap\":{gap},\"left\":\"{left:?}\",\"right\":\"{right:?}\",\
++         \"maxcll\":{maxcll},\"maxfall\":{maxfall},\"bytes\":{}}}",
++        out.display().to_string(),
++        data.len()
++    );
++}
+diff --git a/crates/strehl-edit/src/qf-huekeep-tests.rs b/crates/strehl-edit/src/qf-huekeep-tests.rs
+new file mode 100644
+index 000000000..b449f14b5
+--- /dev/null
++++ b/crates/strehl-edit/src/qf-huekeep-tests.rs
+@@ -0,0 +1,353 @@
++//! Lane qf-huekeep (log entry Q57): a dump of whole masters for the HDR
++//! shoulder above white. Research only: `#[ignore]`, inputs from the
++//! environment:
++//!
++//! - `QFK_MASTER`: a scene-linear master (read only), or `synth` for the
++//!   synthetic controls (patches of known colour, contrast 0.55).
++//! - `QFK_RECIPE`: the photograph's recipe (read only; unused for `synth`).
++//! - `QFK_OUT`: an output prefix in the lane's scratch.
++//!
++//! For every pixel of the samples the export develops (the neighbourhood
++//! stage and Relief applied as `staged_for_finish` does), the value before
++//! the HDR display curve (`pre`, linear BT.709, white 1) is formed, and the
++//! arms below are carried to the export's light (Rec.2020 nits after
++//! `hdr_gamut`, as the HDR AVIF codes them):
++//!
++//! 0. `today`: the product's per-channel curve on `pre` (checked against this
++//!    file's own copy of the curve on every pixel).
++//! 1. `max0`: above white, the colour's ratios through today's curve at
++//!    white (`look(v / m)`), scaled by today's curve of the largest channel
++//!    `T(m)`. The hue the look gives the colour at white.
++//! 2. `hue1`: as `max0`, the ratios blended from `look(v / m)` to `v / m`
++//!    by a smoothstep over the first stop above white: from one stop over
++//!    white the scene's ratios exactly.
++//! 3. `hue2`: the same over two stops.
++//! 4. `lum1`: `hue1`'s colour scaled to today's luminance (BT.709 Y).
++//! 5. `refY`: the review's hue-keeping reference (today's curve on the
++//!    luminance norm as one gain, on every pixel).
++//! 6. `prod`: the product's `developed_sample`, which follows the switch
++//!    `STREHL_HDR_SHOULDER` this process reads (checked against the product's
++//!    form from `pre` and against this file's copy of that form).
++//!
++//! Every pixel above white (a channel of `pre` over 1) is written, and every
++//! 32nd other pixel as a control. Arms 1 to 4 equal `today` bit for bit on
++//! every pixel with no channel over 1 (counted).
++//!
++//! `cargo test --locked --release -p strehl-edit --lib qfk_ -- --ignored --nocapture`
++use crate::{DevelopmentRecipe, OutputColorSpace, load_tiff, recipe::PixelRecipe};
++use rayon::prelude::*;
++use std::io::Write;
++
++pub(crate) const ARMS: usize = 7;
++
++/// This file's own copy of today's display curve for one channel (checked
++/// against the product on every pixel).
++pub(crate) fn curve1(linear: f32, c: f32) -> f32 {
++    if linear < 0.0 {
++        return linear;
++    }
++    let x = if linear <= 0.003_130_8 {
++        linear * 12.92
++    } else {
++        1.055 * linear.powf(1.0 / 2.4) - 0.055
++    };
++    let styled = if x <= 1.0 {
++        x + (x * x * (3.0 - 2.0 * x) - x) * c
++    } else {
++        1.0 + (x - 1.0) * (1.0 - c).max(0.01)
++    };
++    if styled <= 0.04045 {
++        styled / 12.92
++    } else {
++        ((styled + 0.055) / 1.055).powf(2.4)
++    }
++}
++
++fn luma(v: [f32; 3]) -> f32 {
++    0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
++}
++
++/// The candidate forms (arms 1 to 4). `stops` 0 is `max0`.
++pub(crate) fn hue_form(v: [f32; 3], c: f32, stops: f32, lum: bool) -> [f32; 3] {
++    let today = v.map(|l| curve1(l, c));
++    if !v.iter().any(|&l| l > 1.0) {
++        return today;
++    }
++    let m = v[0].max(v[1]).max(v[2]);
++    let t = curve1(m, c);
++    let w = if stops <= 0.0 {
++        0.0
++    } else {
++        let s = (m.log2() / stops).clamp(0.0, 1.0);
++        s * s * (3.0 - 2.0 * s)
++    };
++    let r = v.map(|l| {
++        let u = l / m;
++        let look = if l == m { 1.0 } else { curve1(u, c) };
++        look + (u - look) * w
++    });
++    let out = r.map(|x| x * t);
++    if lum {
++        let (yt, yo) = (luma(today), luma(out));
++        if yt > 0.0 && yo > 0.0 {
++            let k = yt / yo;
++            return out.map(|x| x * k);
++        }
++    }
++    out
++}
++
++fn ref_y(pre: [f32; 3], c: f32, today: [f32; 3]) -> [f32; 3] {
++    let m = pre.into_iter().fold(f32::MIN, f32::max);
++    let yl = luma(pre).max(0.0722 * m);
++    if yl > 0.0 {
++        let k = curve1(yl, c) / yl;
++        pre.map(|v| v * k)
++    } else {
++        today
++    }
++}
++
++/// The product's form for the switch this process reads (`STREHL_HDR_SHOULDER`),
++/// from `pre`: today's curve per channel, or the hue form above white.
++fn product_hue(pre: [f32; 3], c: f32, today: [f32; 3], peak: f32) -> [f32; 3] {
++    use crate::image::{HdrShoulder, hdr_curve_hue};
++    match crate::finish_switches::hdr_shoulder() {
++        HdrShoulder::Channel => today,
++        _ if !pre.iter().any(|&l| l > 1.0) => today,
++        s => hdr_curve_hue(pre, c, s, peak),
++    }
++}
++
++/// The synthetic controls: (label, pre) patches.
++fn synth_patches() -> Vec<[f32; 3]> {
++    let mut p = Vec::new();
++    // A: a cyan above white whose per-channel shoulder provably turns hue
++    // (the larger channel compressed more), at 1 to 8 times white.
++    for k in [1.25f32, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0] {
++        p.push([0.08 * k, 0.6 * k, k]);
++    }
++    // B: the dragonfly's glint colour (R:G:B over Y -0.416 : 1.328 : 1.870,
++    // the review's region median) at Y 1 to 6.
++    for y in [1.0f32, 2.0, 3.0, 4.7, 6.0] {
++        p.push([-0.416 * y, 1.328 * y, 1.870 * y]);
++    }
++    // C: under white, every channel at or under 1: nothing may change.
++    for v in [
++        [0.2f32, 0.5, 0.8],
++        [0.9, 0.4, 0.1],
++        [-0.05, 0.3, 0.99],
++        [1.0, 1.0, 1.0],
++        [0.0, 0.0, 0.0],
++        [1.0, 0.2, 0.05],
++    ] {
++        p.push(v);
++    }
++    // D: a grey above white (no hue to turn).
++    for k in [1.5f32, 3.0, 6.0] {
++        p.push([k, k, k]);
++    }
++    p
++}
++
++#[test]
++#[ignore = "qf-huekeep: reads a master, run by hand"]
++fn qfk_dump() {
++    let Ok(master) = std::env::var("QFK_MASTER") else {
++        eprintln!("QFK_MASTER not set; skipped");
++        return;
++    };
++    let out = std::env::var("QFK_OUT").expect("QFK_OUT");
++    let space = OutputColorSpace::Rec2020;
++    let (white, peak) = (203.0f32, 1000.0f32);
++    let light = |v: [f32; 3], white: f32, peak: f32| {
++        let lin = space.convert_from_linear_srgb(v).map(|x| x * white);
++        let l = crate::avif::hdr_gamut(lin, peak, space);
++        (l, lin.map(f32::to_bits) != l.map(f32::to_bits))
++    };
++    let arms = |pre: [f32; 3], c: f32, today: [f32; 3]| -> [[f32; 3]; ARMS] {
++        [
++            today,
++            hue_form(pre, c, 0.0, false),
++            hue_form(pre, c, 1.0, false),
++            hue_form(pre, c, 2.0, false),
++            hue_form(pre, c, 1.0, true),
++            ref_y(pre, c, today),
++            product_hue(pre, c, today, peak / white),
++        ]
++    };
++    if master == "synth" {
++        let c = 0.55;
++        let mut fr = std::io::BufWriter::new(std::fs::File::create(format!("{out}.rec")).unwrap());
++        let mut ff = std::io::BufWriter::new(std::fs::File::create(format!("{out}.flg")).unwrap());
++        let mut fi = std::io::BufWriter::new(std::fs::File::create(format!("{out}.idx")).unwrap());
++        let patches = synth_patches();
++        for (i, pre) in patches.iter().enumerate() {
++            let today = pre.map(|l| curve1(l, c));
++            let mut flags = 0u8;
++            let mut rec = vec![*pre];
++            for (k, a) in arms(*pre, c, today).into_iter().enumerate() {
++                let (l, acted) = light(a, white, peak);
++                flags |= u8::from(acted) << k;
++                rec.push(l);
++            }
++            let above = pre.iter().any(|&l| l > 1.0);
++            fi.write_all(&(i as u32 | if above { 0x8000_0000 } else { 0 }).to_le_bytes())
++                .unwrap();
++            for v in rec {
++                for x in v {
++                    fr.write_all(&x.to_le_bytes()).unwrap();
++                }
++            }
++            ff.write_all(&[flags]).unwrap();
++        }
++        let meta = format!(
++            "{{\"width\":{},\"height\":1,\"contrast\":{c},\"white\":{white},\"peak\":{peak},\"arms\":{ARMS}}}",
++            patches.len()
++        );
++        std::fs::write(format!("{out}.json"), &meta).unwrap();
++        eprintln!("{meta}");
++        return;
++    }
++    let recipe: DevelopmentRecipe = serde_json::from_slice(
++        &std::fs::read(std::env::var("QFK_RECIPE").expect("QFK_RECIPE")).expect("recipe"),
++    )
++    .expect("parse");
++    recipe.validate().expect("valid");
++    let image = load_tiff(std::path::Path::new(&master)).expect("master");
++    let cancel = std::sync::atomic::AtomicBool::new(false);
++    let staged = image.staged_for_finish(&recipe, &cancel).expect("stage");
++    let source = staged.as_ref().unwrap_or(&image);
++    let prepared = recipe.prepare();
++    let b = source.baseline.expect("a placed master");
++    let c = b.contrast;
++    let (white, peak) = (recipe.hdr.reference_white_nits, recipe.hdr.peak_nits);
++    let (w, h) = (source.width as usize, source.height as usize);
++    eprintln!(
++        "master {master} {w}x{h} staged {} contrast {c} white {white} peak {peak}",
++        staged.is_some()
++    );
++    // Counts: [pixels, above white, own-curve mismatches (this file's curve
++    // against the product's per-channel curve), arms 1-4 changed with no
++    // channel over 1, `developed_sample` changed with none over 1,
++    // `developed_sample` against the product form from `pre` (mismatches),
++    // the product form against this file's copy of the switch's form
++    // (mismatches), the product's largest BT.709 channel over today's].
++    let mode = crate::finish_switches::hdr_shoulder();
++    eprintln!("switch {mode:?}");
++    // `QFK_FULL` set: also the light of today and of the product for every
++    // pixel, row-major f32 RGB, for a whole-frame audit without the codec.
++    let full = std::env::var_os("QFK_FULL").is_some();
++    type Row = (Vec<u32>, Vec<f32>, Vec<u8>, [u64; 8], Vec<f32>, Vec<f32>);
++    let rows: Vec<Row> = (0..h)
++        .into_par_iter()
++        .map(|y| {
++            let mut idx = Vec::new();
++            let mut rec = Vec::new();
++            let mut flg = Vec::new();
++            let mut n = [0u64; 8];
++            let (mut ft, mut fp) = (Vec::new(), Vec::new());
++            let bits = |v: [f32; 3]| v.map(f32::to_bits);
++            for x in 0..w {
++                let i = y * w + x;
++                let (raw, uv) = source.raw_uv(i);
++                let pre = prepared.pixel(b.place(raw), uv);
++                let developed = source.developed_sample(raw, uv, &prepared);
++                let today = pre.map(|l| crate::image::hdr_curve_channel(l, c));
++                n[0] += 1;
++                let above = pre.iter().any(|&l| l > 1.0);
++                n[1] += u64::from(above);
++                let mine = pre.map(|l| curve1(l, c));
++                if bits(mine) != bits(today) {
++                    n[2] += 1;
++                }
++                let mut a = arms(pre, c, today);
++                if bits(a[6]) != bits(developed) {
++                    n[5] += 1;
++                }
++                a[6] = developed;
++                let copy = match mode {
++                    crate::image::HdrShoulder::Channel => a[0],
++                    crate::image::HdrShoulder::Hue => a[2],
++                    crate::image::HdrShoulder::HueLum => a[4],
++                    crate::image::HdrShoulder::HueLight => product_hue(pre, c, today, peak / white),
++                };
++                if bits(copy) != bits(developed) {
++                    n[6] += 1;
++                }
++                let mx = |v: [f32; 3]| v[0].max(v[1]).max(v[2]);
++                if mx(developed) > mx(today) {
++                    n[7] += 1;
++                }
++                if !above {
++                    if a[1..5].iter().any(|v| bits(*v) != bits(today)) {
++                        n[3] += 1;
++                    }
++                    if bits(developed) != bits(today) {
++                        n[4] += 1;
++                    }
++                }
++                if full {
++                    ft.extend_from_slice(&light(a[0], white, peak).0);
++                    fp.extend_from_slice(&light(a[6], white, peak).0);
++                }
++                if !(above || i % 32 == 0) {
++                    continue;
++                }
++                idx.push(i as u32 | if above { 0x8000_0000 } else { 0 });
++                rec.extend_from_slice(&pre);
++                let mut flags = 0u8;
++                for (k, v) in a.into_iter().enumerate() {
++                    let (l, acted) = light(v, white, peak);
++                    flags |= u8::from(acted) << k;
++                    rec.extend_from_slice(&l);
++                }
++                flg.push(flags);
++            }
++            (idx, rec, flg, n, ft, fp)
++        })
++        .collect();
++    let mut totals = [0u64; 8];
++    let mut fi = std::io::BufWriter::new(std::fs::File::create(format!("{out}.idx")).unwrap());
++    let mut fr = std::io::BufWriter::new(std::fs::File::create(format!("{out}.rec")).unwrap());
++    let mut ff = std::io::BufWriter::new(std::fs::File::create(format!("{out}.flg")).unwrap());
++    if full {
++        for (k, name) in [(4usize, "today"), (5, "prod")] {
++            let mut f = std::io::BufWriter::new(
++                std::fs::File::create(format!("{out}-full-{name}.f32")).unwrap(),
++            );
++            for row in &rows {
++                let v = if k == 4 { &row.4 } else { &row.5 };
++                for x in v {
++                    f.write_all(&x.to_le_bytes()).unwrap();
++                }
++            }
++            f.flush().unwrap();
++        }
++    }
++    for (idx, rec, flg, n, _, _) in &rows {
++        for k in 0..8 {
++            totals[k] += n[k];
++        }
++        for v in idx {
++            fi.write_all(&v.to_le_bytes()).unwrap();
++        }
++        for v in rec {
++            fr.write_all(&v.to_le_bytes()).unwrap();
++        }
++        ff.write_all(flg).unwrap();
++    }
++    fi.flush().unwrap();
++    fr.flush().unwrap();
++    ff.flush().unwrap();
++    let meta = format!(
++        "{{\"width\":{w},\"height\":{h},\"contrast\":{c},\"white\":{white},\"peak\":{peak},\
++         \"arms\":{ARMS},\"switch\":\"{mode:?}\",\"pixels\":{},\"above_white\":{},\"own_curve_mismatch\":{},\
++         \"forms_changed_under_white\":{},\"product_changed_under_white\":{},\
++         \"developed_sample_vs_form_mismatch\":{},\"product_vs_copy_mismatch\":{},\
++         \"product_max_channel_over_today\":{}}}",
++        totals[0], totals[1], totals[2], totals[3], totals[4], totals[5], totals[6], totals[7]
++    );
++    std::fs::write(format!("{out}.json"), &meta).unwrap();
++    eprintln!("{meta}");
++}
+diff --git a/crates/strehl-edit/src/recipe-prepared.rs b/crates/strehl-edit/src/recipe-prepared.rs
+index ec3081bbf..12929fba9 100644
+--- a/crates/strehl-edit/src/recipe-prepared.rs
++++ b/crates/strehl-edit/src/recipe-prepared.rs
+@@ -349,6 +349,9 @@ impl<'a> PreparedRecipe<'a> {
+ /// Anything that develops one pixel: a recipe, or a recipe prepared for a loop.
+ pub(crate) trait PixelRecipe: Sync {
+     fn pixel(&self, rgb: [f32; 3], uv: [f32; 2]) -> [f32; 3];
++    /// The HDR export's peak over its reference white (the `hue-light`
++    /// shoulder's cap, lane qf-huekeep round 3).
++    fn hdr_peak_over_white(&self) -> f32;
+ }
+ 
+ impl PixelRecipe for DevelopmentRecipe {
+@@ -356,6 +359,11 @@ impl PixelRecipe for DevelopmentRecipe {
+     fn pixel(&self, rgb: [f32; 3], uv: [f32; 2]) -> [f32; 3] {
+         self.apply_pixel(rgb, uv)
+     }
++
++    #[inline]
++    fn hdr_peak_over_white(&self) -> f32 {
++        self.hdr.peak_nits / self.hdr.reference_white_nits
++    }
+ }
+ 
+ impl PixelRecipe for PreparedRecipe<'_> {
+@@ -363,6 +371,11 @@ impl PixelRecipe for PreparedRecipe<'_> {
+     fn pixel(&self, rgb: [f32; 3], uv: [f32; 2]) -> [f32; 3] {
+         self.apply_pixel(rgb, uv)
+     }
++
++    #[inline]
++    fn hdr_peak_over_white(&self) -> f32 {
++        self.recipe.hdr_peak_over_white()
++    }
+ }
+ 
+ #[cfg(test)]
+diff --git a/crates/strehl-edit/tests/hdr-shoulder-hue-light.rs b/crates/strehl-edit/tests/hdr-shoulder-hue-light.rs
+new file mode 100644
+index 000000000..00d1f3916
+--- /dev/null
++++ b/crates/strehl-edit/tests/hdr-shoulder-hue-light.rs
+@@ -0,0 +1,203 @@
++//! `STREHL_HDR_SHOULDER=hue-light` (lane qf-huekeep round 2, log entry Q57),
++//! in a test binary of its own: the switch is read once per process. With it
++//! on, the developed value of a colour over white keeps the colour's hue from
++//! two stops over white at no less light than today's unless at the peak cap
++//! (round 3: no more light over the peak than today's), and every
++//! reader of the developed value agrees: `LinearImage::developed_pixel`, the
++//! learned snapshot's `developed_pixel`, the desktop's HDR view (the float
++//! texture of a display region) and the HDR export's light. A colour with
++//! every channel at or under white keeps today's value bit for bit, and the
++//! SDR view's codes are `display_pixel`'s.
++use std::sync::{Arc, atomic::AtomicBool};
++use strehl_edit::learned_development::PreparedSdrDevelopment;
++use strehl_edit::*;
++
++/// Today's display curve on one channel (this test's own copy).
++fn curve(linear: f32, contrast: f32) -> f32 {
++    if linear < 0.0 {
++        return linear;
++    }
++    let x = if linear <= 0.003_130_8 {
++        linear * 12.92
++    } else {
++        1.055 * linear.powf(1.0 / 2.4) - 0.055
++    };
++    let styled = if x <= 1.0 {
++        x + (x * x * (3.0 - 2.0 * x) - x) * contrast
++    } else {
++        1.0 + (x - 1.0) * (1.0 - contrast).max(0.01)
++    };
++    if styled <= 0.040_45 {
++        styled / 12.92
++    } else {
++        ((styled + 0.055) / 1.055).powf(2.4)
++    }
++}
++
++/// u'v' hue angle (degrees) of a linear BT.709 colour about D65.
++fn hue(v: [f32; 3]) -> f64 {
++    let v = v.map(f64::from);
++    let x = 0.4124 * v[0] + 0.3576 * v[1] + 0.1805 * v[2];
++    let y = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
++    let z = 0.0193 * v[0] + 0.1192 * v[1] + 0.9505 * v[2];
++    let d = x + 15.0 * y + 3.0 * z;
++    let (u, w) = (4.0 * x / d, 9.0 * y / d);
++    let dw = 0.9505 + 15.0 + 3.0 * 1.089; // D65 white (1, 1, 1): X 0.9505, Y 1, Z 1.089
++    let (u0, w0) = (4.0 * 0.9505 / dw, 9.0 / dw);
++    (w - w0).atan2(u - u0).to_degrees()
++}
++
++/// The largest Rec.2020 channel of a linear BT.709 colour (ITU-R BT.2087).
++fn top2020(v: [f32; 3]) -> f64 {
++    let v = v.map(f64::from);
++    let m = [
++        [0.627_404, 0.329_283, 0.043_313],
++        [0.069_097, 0.919_540, 0.011_363],
++        [0.016_391, 0.088_013, 0.895_596],
++    ];
++    m.iter()
++        .map(|r| r[0] * v[0] + r[1] * v[1] + r[2] * v[2])
++        .fold(f64::MIN, f64::max)
++}
++
++#[test]
++fn hue_light_moves_only_colours_over_white_and_every_reader_agrees() {
++    // SAFETY: the only test in this binary; it sets the switch before any
++    // switch is read, and nothing else reads or writes the environment.
++    unsafe { std::env::set_var(finish_switches::HDR_SHOULDER, "hue-light") };
++    let samples: Vec<[f32; 3]> = vec![
++        [0.2, 0.5, 0.8],
++        [0.9, 0.4, 0.1],
++        [0.18, 0.18, 0.18],
++        [0.0, 0.0, 0.0],
++        [0.24, 1.8, 3.0],
++        [3.0, 1.2, 0.4],
++        [1.6, 0.9, 0.2],
++        [4.0, 4.0, 4.0],
++        [-0.8, 2.6, 3.7],
++        [0.05, 0.3, -0.01],
++        [0.3, 2.4, 4.5],
++        [5.0, 2.0, -0.3],
++        [-1.2, 9.0, 14.0],
++    ];
++    let image = LinearImage {
++        width: samples.len() as u32,
++        height: 1,
++        pixels: samples.iter().flatten().copied().collect(),
++        origin: ImageOrigin::SceneLinear,
++        baseline: Some(DisplayBaseline {
++            black: 0.0,
++            white: 1.0,
++            contrast: 0.55,
++            exposure_gain: 1.0,
++            shoulder: None,
++        }),
++        baked_recipe: None,
++    };
++    let recipe = DevelopmentRecipe::default();
++    let cancel = AtomicBool::new(false);
++    let view = image
++        .render_display_region_mode(
++            &recipe,
++            DisplayRegionRequest {
++                min: [0, 0],
++                max: [image.width, 1],
++                stride: 1,
++            },
++            &cancel,
++            true,
++        )
++        .unwrap();
++    let snapshot = PreparedSdrDevelopment::prepare(
++        Arc::new(image.clone()),
++        [7; 32],
++        recipe.clone(),
++        None,
++        &cancel,
++        |_, _, _| unreachable!("no treatment, no resolve"),
++    )
++    .unwrap();
++    // The HDR export's light in BT.709 primaries (no conversion), before
++    // coding: in range it is the developed value times reference white.
++    let settings: ExportSettings = serde_json::from_str(
++        r#"{"format":"avif","color_space":"srgb","hdr":true,"quality":100,"speed":6}"#,
++    )
++    .unwrap();
++    let ([w, h], _sdr, light) = gain_map_renditions(&image, &recipe, &settings).unwrap();
++    assert_eq!([w, h], [image.width, 1]);
++    let white = recipe.hdr.reference_white_nits;
++    let peak = recipe.hdr.peak_nits;
++    let mut moved = 0;
++    for (i, raw) in samples.iter().enumerate() {
++        let developed = image.developed_pixel(i, &recipe);
++        let hdr = [
++            view.rgba_linear[i * 4],
++            view.rgba_linear[i * 4 + 1],
++            view.rgba_linear[i * 4 + 2],
++        ];
++        let bits = |v: [f32; 3]| v.map(f32::to_bits);
++        assert_eq!(
++            bits(hdr),
++            bits(developed),
++            "{i}: the HDR view and developed_pixel"
++        );
++        assert_eq!(
++            bits(snapshot.developed_pixel(i).unwrap()),
++            bits(developed),
++            "{i}: the learned snapshot and developed_pixel"
++        );
++        let lit = [light[i * 3], light[i * 3 + 1], light[i * 3 + 2]];
++        if developed.iter().all(|v| (0.0..=peak / white).contains(v)) {
++            assert_eq!(
++                bits(lit),
++                bits(developed.map(|v| v * white)),
++                "{i}: the export's light"
++            );
++        }
++        let sdr = image
++            .display_pixel(i, &recipe)
++            .map(|v| (v * 255.0 + 0.5) as u8);
++        assert_eq!(&view.rgb[i * 3..i * 3 + 3], &sdr, "{i}: the SDR view moved");
++        let today = raw.map(|v| curve(v, 0.55));
++        if raw.iter().any(|v| *v > 1.0) {
++            let grey = raw[0] == raw[1] && raw[1] == raw[2];
++            if grey {
++                assert_eq!(bits(developed), bits(today), "{i}: a grey moved");
++            } else {
++                assert_ne!(bits(developed), bits(today), "{i}: the switch did not act");
++                moved += 1;
++            }
++            // The cap (round 3): the largest Rec.2020 channel no higher than
++            // the peak or today's own. Under it, never less light than
++            // today's value with negative channels clamped to 0 (BT.709
++            // luminance).
++            let cap = f64::from(peak / white).max(top2020(today));
++            assert!(
++                top2020(developed) <= cap * (1.0 + 1e-6),
++                "{i}: over the cap"
++            );
++            let y0 = |v: [f32; 3]| {
++                let v = v.map(|x| f64::from(x.max(0.0)));
++                0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
++            };
++            assert!(
++                y0(developed) >= y0(today) * (1.0 - 1e-5)
++                    || top2020(developed) >= cap * (1.0 - 1e-5),
++                "{i}: less light than today, under the cap"
++            );
++            // From two stops over white the hue is the developed colour's.
++            let m = raw[0].max(raw[1]).max(raw[2]);
++            if m >= 4.0 && !grey {
++                let turn = hue(developed) - hue(*raw);
++                assert!(turn.abs() < 1e-3, "{i}: turned {turn} degrees");
++            }
++        } else {
++            assert_eq!(
++                bits(developed),
++                bits(today),
++                "{i}: a colour under white moved"
++            );
++        }
++    }
++    assert_eq!(moved, 7);
++}
+diff --git a/crates/strehl-edit/tests/hdr-shoulder-hue.rs b/crates/strehl-edit/tests/hdr-shoulder-hue.rs
+new file mode 100644
+index 000000000..0f57b113f
+--- /dev/null
++++ b/crates/strehl-edit/tests/hdr-shoulder-hue.rs
+@@ -0,0 +1,167 @@
++//! `STREHL_HDR_SHOULDER=hue` (lane qf-huekeep, log entry Q57), in a test
++//! binary of its own: the switch is read once per process. With it on, the
++//! developed value of a colour over white keeps the colour's hue, and every
++//! reader of the developed value agrees: `LinearImage::developed_pixel`, the
++//! learned snapshot's `developed_pixel`, the desktop's HDR view (the float
++//! texture of a display region) and the HDR export's light. A colour with
++//! every channel at or under white keeps today's value bit for bit, and the
++//! SDR view's codes are `display_pixel`'s.
++use std::sync::{Arc, atomic::AtomicBool};
++use strehl_edit::learned_development::PreparedSdrDevelopment;
++use strehl_edit::*;
++
++/// Today's display curve on one channel (this test's own copy).
++fn curve(linear: f32, contrast: f32) -> f32 {
++    if linear < 0.0 {
++        return linear;
++    }
++    let x = if linear <= 0.003_130_8 {
++        linear * 12.92
++    } else {
++        1.055 * linear.powf(1.0 / 2.4) - 0.055
++    };
++    let styled = if x <= 1.0 {
++        x + (x * x * (3.0 - 2.0 * x) - x) * contrast
++    } else {
++        1.0 + (x - 1.0) * (1.0 - contrast).max(0.01)
++    };
++    if styled <= 0.040_45 {
++        styled / 12.92
++    } else {
++        ((styled + 0.055) / 1.055).powf(2.4)
++    }
++}
++
++/// u'v' hue angle (degrees) of a linear BT.709 colour about D65.
++fn hue(v: [f32; 3]) -> f64 {
++    let v = v.map(f64::from);
++    let x = 0.4124 * v[0] + 0.3576 * v[1] + 0.1805 * v[2];
++    let y = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
++    let z = 0.0193 * v[0] + 0.1192 * v[1] + 0.9505 * v[2];
++    let d = x + 15.0 * y + 3.0 * z;
++    let (u, w) = (4.0 * x / d, 9.0 * y / d);
++    let dw = 0.9505 + 15.0 + 3.0 * 1.089; // D65 white (1, 1, 1): X 0.9505, Y 1, Z 1.089
++    let (u0, w0) = (4.0 * 0.9505 / dw, 9.0 / dw);
++    (w - w0).atan2(u - u0).to_degrees()
++}
++
++#[test]
++fn hue_moves_only_colours_over_white_and_every_reader_agrees() {
++    // SAFETY: the only test in this binary; it sets the switch before any
++    // switch is read, and nothing else reads or writes the environment.
++    unsafe { std::env::set_var(finish_switches::HDR_SHOULDER, "hue") };
++    let samples: Vec<[f32; 3]> = vec![
++        [0.2, 0.5, 0.8],
++        [0.9, 0.4, 0.1],
++        [0.18, 0.18, 0.18],
++        [0.0, 0.0, 0.0],
++        [0.24, 1.8, 3.0],
++        [3.0, 1.2, 0.4],
++        [1.6, 0.9, 0.2],
++        [4.0, 4.0, 4.0],
++        [-0.8, 2.6, 3.7],
++        [0.05, 0.3, -0.01],
++    ];
++    let image = LinearImage {
++        width: samples.len() as u32,
++        height: 1,
++        pixels: samples.iter().flatten().copied().collect(),
++        origin: ImageOrigin::SceneLinear,
++        baseline: Some(DisplayBaseline {
++            black: 0.0,
++            white: 1.0,
++            contrast: 0.55,
++            exposure_gain: 1.0,
++            shoulder: None,
++        }),
++        baked_recipe: None,
++    };
++    let recipe = DevelopmentRecipe::default();
++    let cancel = AtomicBool::new(false);
++    let view = image
++        .render_display_region_mode(
++            &recipe,
++            DisplayRegionRequest {
++                min: [0, 0],
++                max: [image.width, 1],
++                stride: 1,
++            },
++            &cancel,
++            true,
++        )
++        .unwrap();
++    let snapshot = PreparedSdrDevelopment::prepare(
++        Arc::new(image.clone()),
++        [7; 32],
++        recipe.clone(),
++        None,
++        &cancel,
++        |_, _, _| unreachable!("no treatment, no resolve"),
++    )
++    .unwrap();
++    // The HDR export's light in BT.709 primaries (no conversion), before
++    // coding: in range it is the developed value times reference white.
++    let settings: ExportSettings = serde_json::from_str(
++        r#"{"format":"avif","color_space":"srgb","hdr":true,"quality":100,"speed":6}"#,
++    )
++    .unwrap();
++    let ([w, h], _sdr, light) = gain_map_renditions(&image, &recipe, &settings).unwrap();
++    assert_eq!([w, h], [image.width, 1]);
++    let white = recipe.hdr.reference_white_nits;
++    let peak = recipe.hdr.peak_nits;
++    let mut moved = 0;
++    for (i, raw) in samples.iter().enumerate() {
++        let developed = image.developed_pixel(i, &recipe);
++        let hdr = [
++            view.rgba_linear[i * 4],
++            view.rgba_linear[i * 4 + 1],
++            view.rgba_linear[i * 4 + 2],
++        ];
++        let bits = |v: [f32; 3]| v.map(f32::to_bits);
++        assert_eq!(
++            bits(hdr),
++            bits(developed),
++            "{i}: the HDR view and developed_pixel"
++        );
++        assert_eq!(
++            bits(snapshot.developed_pixel(i).unwrap()),
++            bits(developed),
++            "{i}: the learned snapshot and developed_pixel"
++        );
++        let lit = [light[i * 3], light[i * 3 + 1], light[i * 3 + 2]];
++        if developed.iter().all(|v| (0.0..=peak / white).contains(v)) {
++            assert_eq!(
++                bits(lit),
++                bits(developed.map(|v| v * white)),
++                "{i}: the export's light"
++            );
++        }
++        let sdr = image
++            .display_pixel(i, &recipe)
++            .map(|v| (v * 255.0 + 0.5) as u8);
++        assert_eq!(&view.rgb[i * 3..i * 3 + 3], &sdr, "{i}: the SDR view moved");
++        let today = raw.map(|v| curve(v, 0.55));
++        if raw.iter().any(|v| *v > 1.0) {
++            let grey = raw[0] == raw[1] && raw[1] == raw[2];
++            if grey {
++                assert_eq!(bits(developed), bits(today), "{i}: a grey moved");
++            } else {
++                assert_ne!(bits(developed), bits(today), "{i}: the switch did not act");
++                moved += 1;
++            }
++            // From one stop over white the hue is the developed colour's.
++            let m = raw[0].max(raw[1]).max(raw[2]);
++            if m >= 2.0 && !grey {
++                let turn = hue(developed) - hue(*raw);
++                assert!(turn.abs() < 1e-3, "{i}: turned {turn} degrees");
++            }
++        } else {
++            assert_eq!(
++                bits(developed),
++                bits(today),
++                "{i}: a colour under white moved"
++            );
++        }
++    }
++    assert_eq!(moved, 4);
++}
+diff --git a/scripts/check-defaults.py b/scripts/check-defaults.py
+index 1cd141972..5f6b3b8dc 100644
+--- a/scripts/check-defaults.py
++++ b/scripts/check-defaults.py
+@@ -2153,6 +2153,29 @@ REGISTRY: dict[str, Declared] = {
+             f'export light outside 0..peak. Record: experiments/fixes-2026-12-09/finish.md, experiments/fixes-2026-12-09/README.md'
+         ),
+     ),
++    "STREHL_HDR_SHOULDER": Declared(
++        kind='quality',
++        default='channel (off: the shoulder above white on each channel, the build before)',
++        verified='measured',
++        backend='any',
++        evidence=(
++            'strehl-edit finish-switches.rs hdr_shoulder(): unset, empty, `channel` or `off` -> '
++            'Channel; `hue` or `on` -> Hue; `hue-lum` -> HueLum; `hue-light` -> HueLight (round 2: '
++            'two-stop hand-over from today\'s ratios at today\'s clamped light; round 3: capped so the largest Rec.2020 channel never exceeds the peak or today\'s own); anything else reported and read as '
++            'channel. image.rs developed_sample: a colour with a channel over white goes through '
++            'hdr_curve_hue (the shoulder on the largest channel, one set of ratios) when the '
++            'switch is not channel; every other colour, and every colour when off, takes the '
++            'per-channel curve of before, bit for bit. tests/hdr-shoulder-hue.rs (on). MEASURED '
++            '2026-12-19 by lane qf-huekeep: off byte-identical on real exports; SDR exports '
++            'byte-identical with it on.'
++        ),
++        note=(
++            'qf-huekeep (log Q57): the per-channel shoulder turns glint hue (the re-stacked '
++            'dragonfly\'s cyan glints 8 to 14 degrees toward green). Moves the HDR export, the Web '
++            'preset, the gain map\'s HDR side, the desktop HDR view and developed_pixel together. '
++            'A prototype, off by default. Record: experiments/quality-fixes-2026-12-18/qf-huekeep.md'
++        ),
++    ),
+     "STREHL_LANCZOS_CLAMP": Declared(
+         kind='quality',
+         default='on since 2026-12-09 (a Lanczos 3 resize is clamped; `off` unclamped; Mitchell, the default filter, never clamps)',

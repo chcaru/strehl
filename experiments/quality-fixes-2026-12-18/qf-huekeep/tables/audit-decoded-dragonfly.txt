@@ -1,0 +1,35 @@
+decoded-dragonfly: off exports/base/dragonfly-hdr.avif
+  on exports/hue/dragonfly-hdr.avif
+  dump full-dragonfly (9504x6336, peak 1000)
+P4 peak: largest code off 775 on 775; the peak (1000 nits) is code 769.1; uncoded light max today 1000.000 prod 1000.000 nits
+P4 rise of a Rec.2020 channel, prod - today (uncoded, dumped pixels): max 998.031 nits; pixels with a rise over 1 nit 5.7023 % of above-white 32.825 %; rise over 5 % of today 31.287 % of above-white
+   channel R: largest rise 998.031 nits at today [  0.   926.61 973.12] -> [ 998.03 1000.    999.99] (pre [-10.258  24.765  22.553])
+   channel G: largest rise 400.184 nits at today [  0.   110.48 153.4 ] -> [  42.51  510.66 1000.  ] (pre [-15.221  12.002  27.751])
+   channel B: largest rise 846.598 nits at today [  0.   110.48 153.4 ] -> [  42.51  510.66 1000.  ] (pre [-15.221  12.002  27.751])
+P4 gamut map acted on above-white pixels: today 96857 prod 56093 (prod only 98, today only 40862)
+P1 cores Y>=2 in the files, n=89155: off |turn| p50 13.24 signed -12.31 sat 1.022 | on |turn| p50 0.50 signed +0.10 sat 0.995
+glints Y 1..2 in the files, n=43125: off |turn| p50 14.57 signed -14.55 sat 0.960 | on |turn| p50 0.38 signed +0.01 sat 0.999
+in-gamut highlights Y>=1 in the files, n=84574: off |turn| p50 4.72 signed +0.05 sat 0.649 | on |turn| p50 0.85 signed +0.07 sat 0.994
+change: above-white pixels 0.653 % of the frame; dE ITP inside p50/p95/p99 16.4 / 40.6 / 61.7, outside (codec floor) p95/p99 0.896 / 1.76; largest code change inside 769.0 outside 9.0
+moved (dE ITP > 1): inside 96.78 % of above-white, outside 4.6988 % of the rest
+P5a hue steps > 10 deg, white boundary (max pre 1..1.5): off 152899/581636 = 26.288 %, on 151365/590797 = 25.620 %; ratio 0.975 (line: 1.10 or less)
+P5a hue steps > 10 deg, gamut boundary (hdr_gamut acted): off 12109/253406 = 4.778 %, on 13914/246608 = 5.642 %; ratio 1.181 (line: 1.10 or less)
+P5a hue steps > 10 deg, all above white: off 182524/971184 = 18.794 %, on 186721/976032 = 19.131 %; ratio 1.018 (line: 1.10 or less)
+P5b Laplacian rms of PQ I over moved (3191403 px): off 0.04403 on 0.04319 ratio 0.981 (line: 1.05 or less)
+P5b Laplacian rms of PQ I over white boundary moved (205317 px): off 0.06541 on 0.06289 ratio 0.961 (line: 1.05 or less)
+P5c off: lit pixels (over 1 nit) with a channel at code 0: 59752; pixels with a channel at the peak code: 19971
+P5c on: lit pixels (over 1 nit) with a channel at code 0: 24990; pixels with a channel at the peak code: 28029
+P5c uncoded, dumped pixels: a channel at 0 while lit today 69832 prod 22309; a channel at the peak today 24079 prod 33241
+P3 ground: open ground (black off, > 16 px from lit) 31157175 px; not black on: 0; black pixels off 43446336 on 43446116; corner 64 px blocks mean code off/on [0, 0] [0, 0]
+tiles with the most change (mean dE ITP, x, y, p99):
+   6.478 at (9216, 1792), p99 58.90
+   6.332 at (5888, 2560), p99 53.37
+   5.099 at (6144, 2560), p99 41.35
+   4.942 at (6656, 1536), p99 47.89
+   4.605 at (6400, 2560), p99 42.37
+   3.876 at (7424, 1024), p99 38.69
+   3.767 at (7424, 1536), p99 42.02
+   3.693 at (8960, 1536), p99 43.85
+   3.515 at (8704, 1536), p99 39.40
+   3.236 at (6400, 1536), p99 45.48
+heat map heat/decoded-dragonfly-heat.png (297x198, 32 px blocks, white = mean dE ITP 8)
