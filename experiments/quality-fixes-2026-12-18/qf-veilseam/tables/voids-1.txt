@@ -1,0 +1,18 @@
+K3        void px 2479 in 75 components (largest 374); under 0: 39; lift d=-256,-150,-96,-64,-48,-32,-24,-16,-8,-4: -0.038 -0.036 +0.001 -0.011 -0.001 -0.007 -0.005 +0.023 +0.104 +0.079; ramp: largest 16 px change of the smoothed difference, 100..460 px in, share of the eye level 0.046
+    component 374 px at frame (664, 3882), -101 px from the label edge (eye side), today peak within 8 px 0.237
+    component 251 px at frame (532, 3655), -233 px from the label edge (eye side), today peak within 8 px 0.177
+    component 214 px at frame (602, 3782), -163 px from the label edge (eye side), today peak within 8 px 0.119
+    component 190 px at frame (583, 3732), -182 px from the label edge (eye side), today peak within 8 px 0.133
+    component 131 px at frame (692, 3958), -73 px from the label edge (eye side), today peak within 8 px 0.126
+    component 117 px at frame (725, 4139), -18 px from the label edge (eye side), today peak within 8 px 0.079
+    component 110 px at frame (553, 3701), -212 px from the label edge (eye side), today peak within 8 px 0.106
+    component 88 px at frame (714, 4160), -35 px from the label edge (eye side), today peak within 8 px 0.180
+    component 81 px at frame (636, 3832), -129 px from the label edge (eye side), today peak within 8 px 0.138
+    component 73 px at frame (633, 3814), -132 px from the label edge (eye side), today peak within 8 px 0.123
+    component 58 px at frame (586, 3795), -179 px from the label edge (eye side), today peak within 8 px 0.172
+    component 49 px at frame (618, 3832), -147 px from the label edge (eye side), today peak within 8 px 0.191
+K4        void px 1304 in 56 components (largest 368); under 0: 11; lift d=-256,-150,-96,-64,-48,-32,-24,-16,-8,-4: -0.064 -0.036 -0.003 -0.008 -0.014 -0.030 -0.046 +0.011 +0.097 +0.037; ramp: largest 16 px change of the smoothed difference, 100..460 px in, share of the eye level 0.029
+K5        void px 705 in 22 components (largest 584); under 0: 11; lift d=-256,-150,-96,-64,-48,-32,-24,-16,-8,-4: -0.049 -0.035 -0.018 -0.036 -0.054 -0.080 -0.068 +0.028 +0.103 +0.024; ramp: largest 16 px change of the smoothed difference, 100..460 px in, share of the eye level 0.019
+K3 agree  void px 1263 in 51 components (largest 214); under 0: 11; lift d=-256,-150,-96,-64,-48,-32,-24,-16,-8,-4: -0.038 -0.036 +0.001 -0.011 -0.001 -0.007 -0.005 +0.023 +0.104 +0.079; ramp: largest 16 px change of the smoothed difference, 100..460 px in, share of the eye level 0.046
+K4 agree  void px 338 in 12 components (largest 115); under 0: 11; lift d=-256,-150,-96,-64,-48,-32,-24,-16,-8,-4: -0.064 -0.036 -0.003 -0.008 -0.014 -0.028 -0.029 +0.125 +0.265 +0.232; ramp: largest 16 px change of the smoothed difference, 100..460 px in, share of the eye level 0.029
+void crop centred at frame (599, 3792), origin (439, 3632), 320 px

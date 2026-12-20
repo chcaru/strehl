@@ -1,0 +1,100 @@
+2026-12-20 05:05:48 ticket 20261220T130548336066Z-qf-veilseam.txt
+2026-12-20 05:05:49 waiting: lock held; older tickets ['20261220T125923760453Z-qf-huekeep.txt', '20261220T130010Z-qf-depthwin2.txt', '20261220T130051Z-qf-review-depthwin.txt', '20261220T130409Z-qf-depthwin2.txt', '20261220T130514Z-qf-depthwin2.txt']
+2026-12-20 05:10:05 waiting: lock held; older tickets ['20261220T130010Z-qf-depthwin2.txt', '20261220T130051Z-qf-review-depthwin.txt', '20261220T130409Z-qf-depthwin2.txt', '20261220T130514Z-qf-depthwin2.txt']
+2026-12-20 05:11:10 waiting: older tickets ['20261220T130051Z-qf-review-depthwin.txt', '20261220T130409Z-qf-depthwin2.txt', '20261220T130514Z-qf-depthwin2.txt']
+2026-12-20 05:11:31 waiting: lock held; older tickets ['20261220T130051Z-qf-review-depthwin.txt', '20261220T130409Z-qf-depthwin2.txt', '20261220T130514Z-qf-depthwin2.txt']
+2026-12-20 05:11:52 waiting: lock held; older tickets ['20261220T130409Z-qf-depthwin2.txt', '20261220T130514Z-qf-depthwin2.txt']
+2026-12-20 05:15:26 waiting: lock held; older tickets ['20261220T130514Z-qf-depthwin2.txt']
+2026-12-20 05:18:39 lock taken for export today (idle_s 14043 wow 0 available 47.3 GB)
+2026-12-20 05:18:39 cli develop result.tiff exit 0 {
+  "width": 9504,
+  "height": 6336,
+  "format": "tiff",
+  "color_space": "srgb",
+  "hdr": false,
+  "bit_depth": 16,
+  "bytes": 361310202,
+  "hdr_metadata": null,
+  "metadata": [
+    "recipe"
+  ]
+} 
+2026-12-20 05:18:40 launch exit 0 {"data":{"state":"session_published","pid":31252,"session_file":"C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\session\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\cat\\agent-sessions\\session-35bd33b7a465f8a675fa173a8caf8d137670a16fd744bd30934f397ed0e869bf\\session.jso 
+2026-12-20 05:18:42 call {"operation": "set_adjustments", "adjustments": {"exposure": 0.0, "contrast": 20.0, "highlights": 30.0, "shadows": 0.0, "whites": 0.0, "blacks": 0.0, "vibrance": 50.0, "saturation": 10.0, "temperature -> exit 0 {"data":{"result":{"state":"applied"},"revision":6}} 
+2026-12-20 05:18:46 call {"operation": "adaptive_develop", "strength": 1.0, "intent": "balance"} -> exit 0 {"data":{"result":{"intent":"balance","operation":"adaptive_develop","selected_region":null,"state":"queued"},"revision":7}} 
+2026-12-20 05:18:57 export-ticked exit 0 {"data":{"result":{"operation":"export_ticked_presets","presets":["Web","HDR"],"state":"queued"},"revision":9}} 
+2026-12-20 05:19:03 exports []
+2026-12-20 05:19:04 shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":10}} 
+2026-12-20 05:19:05 desktop 31252 gone
+2026-12-20 05:19:05 lock and ticket released
+2026-12-20 05:19:05 today finished with 0
+2026-12-20 05:19:05 capture listing unchanged: True
+2026-12-20 05:19:24 ticket 20261220T131924632812Z-qf-veilseam.txt
+2026-12-20 05:19:25 waiting: lock held; older tickets ['20261220T130949692824Z-qf-huekeep.txt', '20261220T131132Z-qf-review-depthwin.txt', '20261220T131511Z-qf-depthwin2.txt']
+2026-12-20 05:26:36 waiting: older tickets ['20261220T131132Z-qf-review-depthwin.txt', '20261220T131511Z-qf-depthwin2.txt']
+2026-12-20 05:26:57 waiting: older tickets ['20261220T131511Z-qf-depthwin2.txt']
+2026-12-20 05:27:18 waiting: lock held; older tickets ['20261220T131511Z-qf-depthwin2.txt']
+2026-12-20 05:30:31 lock taken for export today (idle_s 14755 wow 0 available 48.0 GB)
+2026-12-20 05:30:31 launch exit 1 {"data":{},"error":"Session publication already exists; select a fresh --session-file path"} 
+2026-12-20 05:30:31 lock and ticket released
+2026-12-20 05:30:31 today finished with 2
+2026-12-20 05:30:31 capture listing unchanged: True
+2026-12-20 05:30:39 ticket 20261220T133039880033Z-qf-veilseam.txt
+2026-12-20 05:30:41 waiting: older tickets ['20261220T132627866375Z-qf-huekeep.txt', '20261220T132655Z-qf-review-depthwin.txt']
+2026-12-20 05:31:02 waiting: lock held; older tickets ['20261220T132627866375Z-qf-huekeep.txt', '20261220T132655Z-qf-review-depthwin.txt']
+2026-12-20 05:34:42 waiting: lock held; older tickets ['20261220T132655Z-qf-review-depthwin.txt']
+2026-12-20 05:35:03 lock taken for export today (idle_s 15027 wow 0 available 47.8 GB)
+2026-12-20 05:35:03 launch exit 0 {"data":{"state":"session_published","pid":8708,"session_file":"C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\session\\today-1797773439.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\cat\\agent-sessions\\session-49f9f9c441eb6a3de92e2b9d3b238c3d82045d214d8a2472ee9b8ecc78537bc4\\s 
+2026-12-20 05:35:06 export-ticked exit 0 {"data":{"result":{"operation":"export_ticked_presets","presets":["Web","HDR"],"state":"queued"},"revision":4}} 
+2026-12-20 05:36:42 exports [('C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-HDR.avif', 22013184), ('C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-Web.avif', 2350643)]
+2026-12-20 05:36:43 shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":5}} 
+2026-12-20 05:36:44 desktop 8708 gone
+2026-12-20 05:36:44 lock and ticket released
+2026-12-20 05:36:44 today finished with 0
+2026-12-20 05:36:44 ticket 20261220T133644742768Z-qf-veilseam.txt
+2026-12-20 05:36:46 waiting: older tickets ['20261220T133435191911Z-qf-huekeep.txt']
+2026-12-20 05:37:07 waiting: lock held; older tickets ['20261220T133435191911Z-qf-huekeep.txt']
+2026-12-20 05:39:15 lock taken for export cured-plain (idle_s 15280 wow 0 available 49.8 GB)
+2026-12-20 05:39:16 cli develop result.tiff exit 0 {
+  "width": 9504,
+  "height": 6336,
+  "format": "tiff",
+  "color_space": "srgb",
+  "hdr": false,
+  "bit_depth": 16,
+  "bytes": 361310202,
+  "hdr_metadata": null,
+  "metadata": [
+    "recipe"
+  ]
+} 
+2026-12-20 05:39:16 launch exit 0 {"data":{"state":"session_published","pid":33620,"session_file":"C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\session\\cured-plain-1797773804.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\cat\\agent-sessions\\session-5a161a248e71857e24fb40b32c7e5cfee279d4e4cd2701e778606abe7ea2 
+2026-12-20 05:39:19 export-ticked exit 0 {"data":{"result":{"operation":"export_ticked_presets","presets":["Web","HDR"],"state":"queued"},"revision":4}} 
+2026-12-20 05:40:52 exports [('C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-HDR (2).avif', 22016473), ('C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-Web (2).avif', 2351113)]
+2026-12-20 05:40:52 shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":5}} 
+2026-12-20 05:40:53 desktop 33620 gone
+2026-12-20 05:40:53 lock and ticket released
+2026-12-20 05:40:53 cured-plain finished with 0
+2026-12-20 05:40:54 ticket 20261220T134054098957Z-qf-veilseam.txt
+2026-12-20 05:40:55 lock taken for export cured (idle_s 15380 wow 0 available 49.8 GB)
+2026-12-20 05:40:56 cli develop result.tiff exit 0 {
+  "width": 9504,
+  "height": 6336,
+  "format": "tiff",
+  "color_space": "srgb",
+  "hdr": false,
+  "bit_depth": 16,
+  "bytes": 361310202,
+  "hdr_metadata": null,
+  "metadata": [
+    "recipe"
+  ]
+} 
+2026-12-20 05:40:56 launch exit 0 {"data":{"state":"session_published","pid":32528,"session_file":"C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\session\\cured-1797774053.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\cat\\agent-sessions\\session-28d760f7220d4128ff3177c8f17c22cd4770d2ab0ab1cebf8af194592e8e12a1\\ 
+2026-12-20 05:40:58 export-ticked exit 0 {"data":{"result":{"operation":"export_ticked_presets","presets":["Web","HDR"],"state":"queued"},"revision":4}} 
+2026-12-20 05:42:33 exports [('C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-HDR (3).avif', 22016279), ('C:\\strehl-scratch\\impl\\qf-veilseam\\desk\\runs\\today\\veilseam close-up-result-Web (3).avif', 2350754)]
+2026-12-20 05:42:33 shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":5}} 
+2026-12-20 05:42:34 desktop 32528 gone
+2026-12-20 05:42:34 lock and ticket released
+2026-12-20 05:42:34 cured finished with 0
+2026-12-20 05:42:35 capture listing unchanged: True
