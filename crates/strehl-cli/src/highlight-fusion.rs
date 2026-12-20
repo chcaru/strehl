@@ -1946,13 +1946,18 @@ pub(crate) fn clipped_photosites(frame: &strehl_raw::Frame) -> usize {
     let black = frame.levels.black;
     let full = f32::from(CONTAINER_MAX_DN) - black;
     let (_, _, pin) = ramp_levels(full);
+    // The smallest raw code the f32 test `v - black >= pin` admits, so the
+    // pass is one integer comparison a photosite (a compiler vectorises it).
+    let Some(at) = (0..=u16::MAX).find(|&v| f32::from(v) - black >= pin) else {
+        return 0;
+    };
     let (ax, ay) = (frame.active.x, frame.active.y);
     let (w, h) = (frame.active.width, frame.active.height);
     (0..h)
         .into_par_iter()
         .map(|y| {
             let row = &frame.data[(ay + y) * frame.stride + ax..][..w];
-            row.iter().filter(|&&v| f32::from(v) - black >= pin).count()
+            row.iter().map(|&v| usize::from(v >= at)).sum::<usize>()
         })
         .sum()
 }
