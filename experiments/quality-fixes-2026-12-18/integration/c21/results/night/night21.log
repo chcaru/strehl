@@ -1,0 +1,14 @@
+2026-12-19 16:55:07 start: parts gpu-identity cpu-fold typical-warm typical-cold pinned-warm pinned-cold smooth-capture smooth-develop smooth-ladder
+2026-12-19 16:55:08 gpu-identity: attempt 1 start; idle_s=1,922 wow=0 cpu_load=5 time=16:55
+2026-12-19 16:58:43 gpu-identity: done (exit 0); idle_s=2,137 wow=0 cpu_load=3 time=16:58; {'lowest_available_gb': 18.5, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 16:58:43 gpu identity: {'n-ggs-off': '3e15e96f0d2c5e6d', 'n-ggs-lift': '704a43aa6ca53337', 'n-dfly-lift': '754588422a1482eb'} -> holds
+2026-12-19 16:58:45 cpu-fold: attempt 1 start; idle_s=2,139 wow=0 cpu_load=2 time=16:58
+2026-12-19 17:00:05 cpu-fold: attempt 1 INCOMPLETE (exit 1); idle_s=0 wow=0 cpu_load=2 time=17:00; {'lowest_available_gb': 22.8, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 17:00:06 waiting: idle_s=0 wow=0 cpu_load=6 time=17:00 available 33.6 GB
+2026-12-19 17:09:18 cpu-fold: attempt 2 start; idle_s=325 wow=0 cpu_load=1 time=17:09
+2026-12-19 17:20:08 cpu-fold: attempt 2 INCOMPLETE (exit 1); idle_s=4 wow=0 cpu_load=7 time=17:20; {'lowest_available_gb': 12.7, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 17:20:09 waiting: idle_s=6 wow=0 cpu_load=1 time=17:20 available 35.2 GB
+2026-12-19 17:27:18 cpu-fold: attempt 3 start; idle_s=306 wow=0 cpu_load=7 time=17:27
+2026-12-19 17:46:57 cpu-fold: attempt 3 INCOMPLETE (exit 1); idle_s=5 wow=0 cpu_load=9 time=17:46; {'lowest_available_gb': 11.6, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 17:46:57 cpu-fold: three attempts incomplete; going on to the next part
+2026-12-19 17:46:58 GUARD stopped the runner (pid 28156): the CPU-fold part ran out of attempts; no timing part may start

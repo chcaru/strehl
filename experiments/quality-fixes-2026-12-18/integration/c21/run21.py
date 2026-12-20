@@ -48,7 +48,9 @@ LEDGER = pathlib.Path('C:/strehl-scratch/impl/integration/c21/ledger.txt')
 MEMSW = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
 OWNER_AREAS = [pathlib.Path('D:/StrehlCaptures'), pathlib.Path(os.environ['LOCALAPPDATA']),
                pathlib.Path('C:/Users/chris/Pictures/Strehl'), pathlib.Path('D:/edited')]
-KILL_UNDER = 5.0 if UNDER_FLAG else 10.0
+# The root's lines for candidate 21's night: 5 GB for the four-shot CPU-fold arms under the flag, 10 GB otherwise
+# (set per job in job_stack).
+KILL_UNDER = 10.0
 
 
 def free_gb():
@@ -226,6 +228,9 @@ def job_stack(tag, capture, outdir, kv):
     cache.mkdir()
     env = base_env(work, cache)
     map_from = kv.pop('MAP_FROM', None)
+    global KILL_UNDER
+    KILL_UNDER = 5.0 if UNDER_FLAG and kv.get('STREHL_GPU_FOLD') == 'off' else 10.0
+    note('%s stop line %.0f GB' % (tag, KILL_UNDER))
     exe = {'c20': C20, 'c21': C21}[kv.pop('EXE')]
     region_recipe = kv.pop('REGION_RECIPE', None)
     for k, v in kv.items():

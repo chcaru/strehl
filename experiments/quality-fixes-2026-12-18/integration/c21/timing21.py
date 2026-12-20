@@ -160,8 +160,8 @@ def check_quiet(baseline, flag_mine):
         raise Stop('Wow.exe running')
     if flag_mine and not QUIET.exists():
         raise Stop('the quiet.flag was removed')
-    if psutil.virtual_memory().available / 2 ** 30 < 5:
-        raise Stop('available memory under 5 GB (the root\'s watchdog for step 2)')
+    if psutil.virtual_memory().available / 2 ** 30 < 10:
+        raise Stop('available memory under 10 GB (the root\'s line for the GPU timing cells)')
 
 
 def render(root, block, arm, n, baseline, cold, flag_mine):

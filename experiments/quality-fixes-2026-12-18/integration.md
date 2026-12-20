@@ -775,8 +775,9 @@ flag (exercised: `night21.py` exit 3, `timing21.py` exit 1). `night21.py` is can
 parts; it keeps that runner's behaviour: before every part and retry it waits, writing nothing, for the flag, the
 owner away (idle_s 300 or more, wow 0) and 27 GB; a part cut off is renamed `<part>-incomplete-<time>` and retried,
 at most three times; `DONE.json` per part with the probes, the lowest available memory and whether the page file
-grew; a second run resumes at the first part not done. The CPU-fold part stops a render under 5 GB (the root's
-line under the flag), the GPU timing parts likewise.
+grew; a second run resumes at the first part not done. The four-shot CPU-fold renders stop under 5 GB (the root's
+line under the flag); every other render and the GPU timing parts stop under 10 GB (the root's lines of 16:54,
+set before the run; section 25).
 
 | Part, in order | What | Arms | Renders | Expected |
 | --- | --- | --- | --- | --- |
@@ -864,3 +865,58 @@ old rule (`complete()`) it fails (exit 101, MEASURED), and passes with the chang
 - **The night session points at the final package** (`run21.py`, `timing21.py`, `night21.py`; the desktop copy for
   the smoothness cells is the final `Strehl.exe`), with the GPU identities first. Not started.
 
+## 25. The night session, run (stopped at `cpu-fold`; 2026-12-19, 16:55 to 17:47)
+
+Run under the root's quiet flag (up from 16:55), on the final package `c21b`, by
+`run-night21.sh` with the stop lines of section 21 (5 GB for the four-shot CPU-fold renders, 10 GB for every
+other render). A guard beside the runner, `guard21.py`, stopped the runner by its process id when the CPU-fold
+part had used its three attempts, so that no timing part started (the root's rule). Logs and part records:
+`integration/c21/results/night/` (`night21.log`, the part files) and `integration/c21/results/ledger.txt`.
+
+**Stopped at `cpu-fold`.** The owner came back at the PC three times (17:00, 17:20, 17:46: idle under 300 s, wow 0)
+while a render was running. Each time the watchdog stopped the render in hand by its process id (exit 15, no
+master kept), the runner released the lock and marked the part incomplete. A cut part is redone whole, so no
+partial number is kept. After the third attempt the guard stopped the runner (17:46:58). The lock was free and the
+queue was empty afterwards; no process of the session was left running.
+
+**Done: `gpu-identity`** (MEASURED; attempt 1, 16:55 to 16:58; probes idle 1,922 s then 2,137 s, wow 0, the probe's
+`cpu_load` 5 then 3; lowest available 18.5 GB, no page-file growth). All three equal:
+
+| Render | Build, switch | Master | Expected |
+| --- | --- | --- | --- |
+| `n-ggs-off` | c21b, unset | `3e15e96f0d2c5e6d...` | `3e15e96f` (candidate 20's): **equal** |
+| `n-ggs-lift` | c21b, `lift` | `704a43aa6ca53337...` | `704a43aa` (the lane's after the lift fix): **equal** |
+| `n-dfly-lift` | c21b, `lift` | `754588422a1482eb...` | `75458842` (off on the same capture): **equal** |
+
+Peak private 30.6 to 31.3 GB.
+
+**`cpu-fold`, the renders that finished** (MEASURED; the 12-05 scarab, lean limits, restoration off, alignment
+pinned, `STREHL_FOLD_TRACE=1`; `cpuwalls21.py`, `results/night/cpu-fold-walls.txt`). They are listed as
+evidence only: the part is incomplete, so the identity check after it was not reached.
+
+| Render | Fold | Master | Wall | Fold traces (highlight pass + main) | Peak private | Lowest available |
+| --- | --- | --- | --- | --- | --- | --- |
+| `c21-ggs-lift-gpu-lean` (three times: attempts 1 cut, 2 and 3 whole) | GPU | `79f7d1b2d8fd5d54...` all whole runs | 79 s | 10.2 + 64.0 s | 25.8 GB | 23.0 / 24.7 GB |
+| `c20-ggs-off-cpu` (attempt 3) | CPU | `91beeb3103a076fb...` = the lane's GPU lean off: **equal** | 981 s | 113.1 + 860.6 s | 24.3 GB | 11.3 GB |
+| `c21-ggs-off-cpu` | CPU | cut at 17:46 (attempt 3), no master | | | 23.8 GB | 13.8 GB |
+| `c21-ggs-lift-cpu`, `-2`; `c21-ggs-off-cpu-2` | CPU | not reached | | | | |
+
+- `79f7d1b2...` is the new GPU lean reference for `lift` after the lane's lift fix (the lane's `4a3d19ce...` was
+  from before the fix; the lane's record says the post-fix hash had not been rendered). It came out the same in
+  both whole runs, so the GPU fold is repeatable at these settings. It is the hash the CPU-fold `lift` arms must
+  equal.
+- Candidate 20's CPU fold gives the GPU fold's lean `off` master: VERIFIED once more for candidate 20. For candidate
+  21 the CPU fold is **not proven** either way: no c21 CPU render finished.
+- Host load: the probe's `cpu_load` read 7 at 17:27 (attempt 3 start) and 9 at 17:46 (after the cut). The
+  lowest available memory in the whole session was 11.3 GB (during `c20-ggs-off-cpu`); the page file did not grow.
+
+**Left, not run:** the rest of `cpu-fold` (c21 off twice, c21 `lift` twice on the CPU fold, about 45 minutes of
+owner-away time without a break; one candidate 20 CPU render took 16 minutes); `typical-warm`, `typical-cold`,
+`pinned-warm`, `pinned-cold` (the rule 51 timings, about 22 minutes); `smooth-capture`, `smooth-develop`,
+`smooth-ladder` (about 30 minutes). So there is **no timing table and no smoothness verdict** for candidate 21
+yet. A later run of `run-night21.sh` resumes at `cpu-fold` (`gpu-identity` has its `DONE.json`); the guard has to be
+started again beside it.
+
+**What this means for installing candidate 21** (ARGUED): the GPU identities hold on the final package, so with the
+switch unset it gives candidate 20's pictures on the GPU fold. What stays open is the rule 51 evidence: the CPU
+fold of candidate 21, the timings against candidate 20, the cost of `lift`, and the desktop's smoothness.
