@@ -1,0 +1,5 @@
+ground pixels 216060; today ground mean 0.00519
+eye frames   ground diff mean +0.00176, p99 +0.04055, max 9x9 mean +0.09132; by distance from subject: 0..16 px +0.00695; 16..48 px +0.00882; 48..128 px +0.00101
+K3           ground diff mean +0.00028, p99 +0.00584, max 9x9 mean +0.00970; by distance from subject: 0..16 px +0.00220; 16..48 px +0.00123; 48..128 px +0.00011
+K3M5 floorG  ground diff mean +0.00022, p99 +0.00406, max 9x9 mean +0.00656; by distance from subject: 0..16 px +0.00133; 16..48 px +0.00099; 48..128 px +0.00011
+K4M5 floorG  ground diff mean +0.00009, p99 +0.00076, max 9x9 mean +0.00118; by distance from subject: 0..16 px +0.00013; 16..48 px +0.00031; 48..128 px +0.00011

@@ -1,0 +1,11 @@
+plant nostep, 32 frames, noise 0.0015; truth near/left 0.0601 far/right 0.0613
+today          near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.001 -0.001 +0.003 +0.001 -0.000 -0.002 +0.002 +0.001 +0.006
+               near band 8..16 px +0.00005, deep 50..75 px +0.00002; far side (abs) d=1,2,4,8,16,32,64: -0.00085 -0.00170 -0.00299 -0.00007 -0.00037 -0.00006 +0.00004; low-pass(8) |o-t| max within 96 px 0.00464
+                 interior near/left: residual high-pass rms 0.001869, texture corr with truth 0.9858, mean o-t -0.000001
+                 interior far/right: residual high-pass rms 0.001779, texture corr with truth 0.9867, mean o-t -0.000001
+                 (16 s)
+wn+near2       near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.001 -0.002 +0.003 +0.000 +0.000 -0.002 -0.002 -0.002 +0.003
+               near band 8..16 px +0.00003, deep 50..75 px +0.00002; far side (abs) d=1,2,4,8,16,32,64: -0.00067 -0.00174 -0.00300 -0.00005 -0.00038 -0.00006 +0.00004; low-pass(8) |o-t| max within 96 px 0.00487
+                 interior near/left: residual high-pass rms 0.001867, texture corr with truth 0.9859, mean o-t -0.000001
+                 interior far/right: residual high-pass rms 0.001779, texture corr with truth 0.9867, mean o-t -0.000001
+                 (18 s, max |arm - today| 0.03246)

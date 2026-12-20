@@ -1,0 +1,13 @@
+plant hair, 32 frames, noise 0.0015; truth near/left 0.1201 far/right 0.1214
+today          hair depth below its surround: 0.09830 (truth 0.11332, ratio 0.867); o - t at 4/8/16/32 px: -0.00990 -0.00817 -0.00536 -0.00054
+                 interior near/left: residual high-pass rms 0.002428, texture corr with truth 0.9962, mean o-t -0.000001
+                 interior far/right: residual high-pass rms 0.005249, texture corr with truth 0.9832, mean o-t -0.000641
+                 (17 s)
+near2          hair depth below its surround: 0.09830 (truth 0.11332, ratio 0.867); o - t at 4/8/16/32 px: -0.00990 -0.00817 -0.00536 -0.00054
+                 interior near/left: residual high-pass rms 0.002428, texture corr with truth 0.9962, mean o-t -0.000001
+                 interior far/right: residual high-pass rms 0.005249, texture corr with truth 0.9832, mean o-t -0.000641
+                 (17 s, max |arm - today| 0.00000)
+wn+near2       hair depth below its surround: 0.10042 (truth 0.11332, ratio 0.886); o - t at 4/8/16/32 px: -0.01050 -0.00817 -0.00536 -0.00054
+                 interior near/left: residual high-pass rms 0.002428, texture corr with truth 0.9962, mean o-t -0.000001
+                 interior far/right: residual high-pass rms 0.005053, texture corr with truth 0.9842, mean o-t -0.000745
+                 (15 s, max |arm - today| 0.08488)

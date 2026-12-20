@@ -1,0 +1,9 @@
+plant slope, 32 frames, noise 0.0015; truth near/left 0.0445 far/right 0.0983
+today          low-pass(8) o - t: mean +0.00000, max |.| 0.00048; at x 480..544 max |.| 0.00030
+                 interior near/left: residual high-pass rms 0.003072, texture corr with truth 0.9499, mean o-t +0.000000
+                 interior far/right: residual high-pass rms 0.006058, texture corr with truth 0.9773, mean o-t +0.000003
+                 (42 s)
+forced         low-pass(8) o - t: mean +0.00000, max |.| 0.00048; at x 480..544 max |.| 0.00031
+                 interior near/left: residual high-pass rms 0.003072, texture corr with truth 0.9499, mean o-t -0.000001
+                 interior far/right: residual high-pass rms 0.006058, texture corr with truth 0.9773, mean o-t +0.000003
+                 (49 s, max |arm - today| 0.00025)

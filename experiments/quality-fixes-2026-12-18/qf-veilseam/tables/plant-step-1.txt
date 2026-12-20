@@ -1,0 +1,41 @@
+plant step, 32 frames, noise 0.0015; truth near/left 0.0200 far/right 0.1225
+today          near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.012 -0.004 -0.008 -0.015 -0.011 +0.006 +0.007 -0.005 +0.021
+               near band 8..16 px +0.00084, deep 50..75 px -0.00013; far side (abs) d=1,2,4,8,16,32,64: -0.01787 -0.00998 -0.02005 -0.01175 -0.00477 +0.00198 +0.00060; low-pass(8) |o-t| max within 96 px 0.02511
+                 interior near/left: residual high-pass rms 0.001897, texture corr with truth 0.8500, mean o-t -0.000006
+                 interior far/right: residual high-pass rms 0.002430, texture corr with truth 0.9962, mean o-t +0.000016
+                 (16 s)
+window         near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.003 -0.002 -0.003 -0.007 -0.007 -0.011 -0.040 -0.034 +0.023
+               near band 8..16 px -0.00017, deep 50..75 px +0.00002; far side (abs) d=1,2,4,8,16,32,64: -0.05566 -0.05255 -0.04668 -0.02846 -0.01283 -0.00059 +0.00005; low-pass(8) |o-t| max within 96 px 0.03193
+                 interior near/left: residual high-pass rms 0.001632, texture corr with truth 0.8853, mean o-t -0.000001
+                 interior far/right: residual high-pass rms 0.002430, texture corr with truth 0.9962, mean o-t -0.000001
+                 (16 s, max |arm - today| 0.09603)
+side0          near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.001 +0.031 +0.161 +0.350 +0.761 +1.004 +1.409 +2.053 +2.602
+               near band 8..16 px +0.02037, deep 50..75 px +0.00009; far side (abs) d=1,2,4,8,16,32,64: -0.05578 -0.04781 -0.04534 -0.02886 -0.01390 -0.00113 -0.00022; low-pass(8) |o-t| max within 96 px 0.02758
+                 interior near/left: residual high-pass rms 0.001895, texture corr with truth 0.8499, mean o-t +0.000056
+                 interior far/right: residual high-pass rms 0.002430, texture corr with truth 0.9962, mean o-t -0.000012
+                 (23 s, max |arm - today| 0.09486)
+side1          near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.001 +0.030 +0.161 +0.349 +0.757 +1.001 +1.401 +1.999 +2.013
+               near band 8..16 px +0.02028, deep 50..75 px +0.00008; far side (abs) d=1,2,4,8,16,32,64: -0.03380 -0.03534 -0.04448 -0.02888 -0.01387 -0.00113 -0.00021; low-pass(8) |o-t| max within 96 px 0.02717
+                 interior near/left: residual high-pass rms 0.001895, texture corr with truth 0.8499, mean o-t +0.000055
+                 interior far/right: residual high-pass rms 0.002430, texture corr with truth 0.9962, mean o-t -0.000012
+                 (11 s, max |arm - today| 0.07984)
+side2          near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.003 +0.028 +0.158 +0.342 +0.739 +0.980 +1.312 +1.148 +0.385
+               near band 8..16 px +0.01966, deep 50..75 px +0.00006; far side (abs) d=1,2,4,8,16,32,64: -0.02581 -0.02325 -0.03696 -0.02695 -0.01373 -0.00109 -0.00017; low-pass(8) |o-t| max within 96 px 0.02724
+                 interior near/left: residual high-pass rms 0.001895, texture corr with truth 0.8499, mean o-t +0.000053
+                 interior far/right: residual high-pass rms 0.002430, texture corr with truth 0.9962, mean o-t -0.000011
+                 (12 s, max |arm - today| 0.05168)
+side3          near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.010 +0.016 +0.138 +0.300 +0.592 +0.690 +0.573 +0.134 +0.023
+               near band 8..16 px +0.01320, deep 50..75 px -0.00008; far side (abs) d=1,2,4,8,16,32,64: -0.02219 -0.01671 -0.02936 -0.02145 -0.01191 -0.00084 -0.00002; low-pass(8) |o-t| max within 96 px 0.02760
+                 interior near/left: residual high-pass rms 0.001896, texture corr with truth 0.8500, mean o-t +0.000045
+                 interior far/right: residual high-pass rms 0.002430, texture corr with truth 0.9962, mean o-t -0.000007
+                 (12 s, max |arm - today| 0.02253)
+win+side0      near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.001 +0.003 +0.009 +0.017 +0.032 +0.047 +0.095 +0.482 +1.273
+               near band 8..16 px +0.00100, deep 50..75 px +0.00009; far side (abs) d=1,2,4,8,16,32,64: -0.05089 -0.04919 -0.04526 -0.02827 -0.01329 -0.00088 +0.00001; low-pass(8) |o-t| max within 96 px 0.02951
+                 interior near/left: residual high-pass rms 0.001632, texture corr with truth 0.8853, mean o-t +0.000002
+                 interior far/right: residual high-pass rms 0.002430, texture corr with truth 0.9962, mean o-t -0.000004
+                 (22 s, max |arm - today| 0.09556)
+win+side2      near lift (share of near level) d=-64,-48,-32,-24,-16,-12,-8,-4,-2: -0.002 +0.001 +0.004 +0.007 +0.012 -0.001 +0.020 +0.034 +0.046
+               near band 8..16 px +0.00020, deep 50..75 px +0.00007; far side (abs) d=1,2,4,8,16,32,64: -0.05451 -0.05070 -0.04524 -0.02829 -0.01326 -0.00087 +0.00001; low-pass(8) |o-t| max within 96 px 0.03222
+                 interior near/left: residual high-pass rms 0.001632, texture corr with truth 0.8853, mean o-t +0.000001
+                 interior far/right: residual high-pass rms 0.002430, texture corr with truth 0.9962, mean o-t -0.000004
+                 (13 s, max |arm - today| 0.09603)

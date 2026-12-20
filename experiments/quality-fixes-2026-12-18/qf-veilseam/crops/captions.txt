@@ -1,0 +1,23 @@
+qf-veilseam crops. Luma (BT.709) of the masters, native pixels, no resampling. Each strip is five 320 px tiles
+side by side with 4 px white gaps. One display transform for every tile: (luma - 0.00025) / (0.3 - 0.00025),
+clipped, sRGB curve. This is brighter than the owner's transform (white 1.1539), to show the dark side.
+Made by scripts/voids2.py.
+
+Tiles, left to right:
+  1 today (Coff, the reviewer's render of the close-up with no window)
+  2 post form K3: today, with the level-3 Gaussian (8 master px cells) replaced on the eye side near the step
+    by that of the eye frames' render (P41to52, registered +18, -4)
+  3 K3M5: as 2, the level-3 difference median-filtered over 5 x 5 cells
+  4 K3M5 floorG: as 3, never darker than half the eye render's level-3 Gaussian
+  5 K4M5 floorG: as 4, from level 4 (16 master px cells)
+
+variants-step-x520-y4000-320px.png  origin x 520, y 4000 (frame coordinates), 320 x 320. The eye (left) meets
+  the bright pronotum (right). Tile 1 shows the light haze on the eye beside the step; tiles 2 to 5 remove most
+  of it beyond about 16 px from the edge.
+variants-upper-x439-y3632-320px.png  origin x 439, y 3632, 320 x 320. The eye's upper rim against the black
+  ground. Here the eye/bright label is WRONG (held from row 4060), so the form acts where there is no step: a
+  failing input. Tile 2 shows the harm: dark holes beside bright granules (voids) and a light band on the
+  ground beside the rim. Tiles 4 and 5 show what the median and floor remove.
+
+Orientation only: the eye frames' render is a stand-in for the engine's near-depth bin, and it is itself
+defocused at the eye's rim.
