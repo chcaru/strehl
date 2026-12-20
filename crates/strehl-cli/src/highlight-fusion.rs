@@ -934,7 +934,11 @@ fn decode_companion_traced(r: &CompanionRef) -> Result<Arc<Loaded>> {
     // Lane qf-pinned-auto: the companion's own clipping, counted on the
     // decoded samples before a ladder rewrites them, only for `auto`.
     let auto = matches!(pinned_hue(), Ok(PinnedHue::Auto));
-    let own = if auto { clipped_photosites(&m1) } else { 0 };
+    let own = if auto {
+        group_clipped_photosites(&m1, group.as_ref())
+    } else {
+        0
+    };
     // Survey N13: the plane's shorter highlight groups, fused into this one.
     let (ladder, rung_clipped) = if r.rungs.is_empty() {
         (None, Vec::new())
@@ -1183,7 +1187,7 @@ fn merge_ladder(
     let clipped: Vec<usize> = decoded
         .iter()
         .map(|rung| match (&rung.frames, count) {
-            (Ok((f, _)), true) => clipped_photosites(f),
+            (Ok((f, g)), true) => group_clipped_photosites(f, g.as_ref()),
             _ => 0,
         })
         .collect();
@@ -1984,6 +1988,16 @@ pub(crate) fn clipped_photosites(frame: &strehl_raw::Frame) -> usize {
             row.iter().map(|&v| usize::from(v >= at)).sum::<usize>()
         })
         .sum()
+}
+
+/// [`clipped_photosites`] of a highlight group as the gather assembles it:
+/// member 1 and, unless the group is used as member 1 alone, its other three
+/// members (hunt log Q63: the lift acts on the assembled group, so a glint
+/// pinned only in member 2, 3 or 4 counts). Only `auto`'s choice reads it,
+/// at its threshold of one photosite, so summing over members or counting
+/// their union gives the same choice.
+fn group_clipped_photosites(m1: &strehl_raw::Frame, group: Option<&MeasuredGroup>) -> usize {
+    clipped_photosites(m1) + group.map_or(0, |g| g.members.iter().map(clipped_photosites).sum())
 }
 
 /// [`PinnedHue::Lift`]: a colour counts as clipped from this share of the
@@ -6071,6 +6085,64 @@ mod tests {
             }
         }
         assert_eq!(clipped_photosites(&h), 0);
+    }
+
+    /// Hunt log Q63: `auto` counts every member of the group the gather
+    /// assembles, so a glint pinned only in member 2, 3 or 4 takes the lift
+    /// path; a group with no member at the pin stays on the off path.
+    #[test]
+    fn the_auto_count_reads_every_member_of_a_four_shot_group() {
+        let dark = |x: f32, y: f32| {
+            let _ = (x, y);
+            100.0
+        };
+        let frame = || scene_frame(1.0, 7, &dark);
+        let group = |members: [strehl_raw::Frame; 3]| MeasuredGroup {
+            members,
+            offsets: [(0, 0); 4],
+            gains: [1.0; 4],
+            residuals: None,
+            keep: true,
+            noise_scales: None,
+        };
+        let m1 = frame();
+        let black = m1.levels.black;
+        let (_, _, pin) = ramp_levels(f32::from(CONTAINER_MAX_DN) - black);
+        let at = (black + pin).ceil() as u16;
+        let plant = |f: &mut strehl_raw::Frame, n: usize| {
+            let (ax, ay, w) = (f.active.x, f.active.y, f.active.width);
+            for i in 0..n {
+                f.data[(ay + i / w) * f.stride + ax + i % w] = at;
+            }
+        };
+        // The control: no member at the pin, the off path.
+        let none = group([frame(), frame(), frame()]);
+        assert_eq!(group_clipped_photosites(&m1, Some(&none)), 0);
+        // Pinned in one member other than member 1 only.
+        for k in 0..3 {
+            let mut members = [frame(), frame(), frame()];
+            plant(&mut members[k], 2);
+            let g = group(members);
+            assert_eq!(clipped_photosites(&m1), 0, "member 1 holds none");
+            assert_eq!(
+                group_clipped_photosites(&m1, Some(&g)),
+                2,
+                "member {} pinned alone",
+                k + 2
+            );
+            assert_eq!(
+                auto_choice(group_clipped_photosites(&m1, Some(&g))),
+                PinnedHue::Lift
+            );
+        }
+        // Every member counts; a demoted group (member 1 alone) counts it.
+        let mut m1p = frame();
+        plant(&mut m1p, 1);
+        let mut members = [frame(), frame(), frame()];
+        plant(&mut members[0], 3);
+        plant(&mut members[2], 5);
+        assert_eq!(group_clipped_photosites(&m1p, Some(&group(members))), 9);
+        assert_eq!(group_clipped_photosites(&m1p, None), 1);
     }
 
     /// Lane qf-pinned: the switch reads off, lift, or fails.
