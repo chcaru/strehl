@@ -1,0 +1,63 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-pinned-auto\crates\strehl-cli)
+     Running unittests src\lib.rs (target\debug\deps\strehl_cli-7522162ee1b77dec.exe)
+test highlight_fusion::plan_journal::tests::a_key_changes_with_every_part_and_the_kind ... ok
+test highlight_fusion::plan_journal::tests::a_record_survives_a_reopen_and_a_torn_line_is_skipped ... ok
+test highlight_fusion::plan_journal::tests::the_switch_refuses_a_typo ... ok
+test highlight_fusion::tests::a_frames_choice_is_the_setting_the_pass_and_the_count_alone ... ok
+test highlight_fusion::tests::a_pinned_group_is_one_photosites_three_colours ... ok
+test highlight_fusion::tests::a_lone_frame_reads_each_colour_from_its_own_photosites ... ok
+test highlight_fusion::tests::a_partial_consumers_rows_cover_every_pull ... ok
+test highlight_fusion::tests::auto_takes_lift_from_one_clipped_photosite ... ok
+test highlight_fusion::tests::bench_ladder_steps ... ignored
+test highlight_fusion::tests::bench_planning_steps ... ignored
+test highlight_fusion::tests::a_ladders_logged_ratio_is_the_companions_own_exposure ... ok
+test highlight_fusion::tests::lift_raises_only_clipped_colours_and_keeps_saturated_glints ... ok
+test highlight_fusion::tests::pinned_sites_count_quads_inside_the_subject ... ok
+test highlight_fusion::tests::plan_values_round_trip_exactly ... ok
+test highlight_fusion::tests::clipped_photosites_count_the_active_area_at_the_companions_pin ... ok
+test highlight_fusion::tests::spans_intersect_as_column_sets ... ok
+test highlight_fusion::tests::still_clipped_planes_count_from_256_samples_and_are_named ... ok
+test highlight_fusion::tests::the_fused_ceilings_step_through_the_ladder ... ok
+test highlight_fusion::tests::the_pinned_hue_switch_is_off_unless_lift_and_refuses_anything_else ... ok
+test highlight_fusion::tests::the_ramp_switches_between_three_quarters_and_nine_tenths_of_the_pin ... ok
+test highlight_fusion::tests::the_summary_says_which_hand_overs_were_gated ... ok
+test highlight_fusion::tests::the_variance_is_the_injected_model_on_each_sample ... ok
+test highlight_fusion::tests::a_journaled_ladder_is_the_measured_ladder ... ok
+test highlight_fusion::tests::the_window_maxima_are_brights_maxima_everywhere ... ok
+test highlight_fusion::tests::rescale_run_is_the_per_sample_rescale ... ok
+test highlight_fusion::tests::the_brightness_is_the_largest_sample_inside_the_buffer ... ok
+test highlight_fusion::tests::a_shift_wait_ends_at_once_with_its_pass_whichever_comes_first ... ok
+test highlight_fusion::tests::report_lines_written_together_stay_whole ... ok
+test highlight_fusion::tests::a_soft_or_shifted_companion_is_not_an_exposure_disagreement ... ok
+test highlight_fusion::tests::window_maxima_over_chosen_rows_are_the_whole_maps ... ok
+test highlight_fusion::tests::a_shorter_rung_restores_what_the_longest_pinned ... ok
+test highlight_fusion::tests::sample3_is_three_samples ... ok
+    merge_cmd::gatefloor::native_green_probe_independent_tests::independent_green_probe_controls
+    merge_cmd::gatefloor::native_parallel_writeback_independent_tests::independent_parallel_writeback_controls
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_gate_and_child_semantics
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_manifest_semantics
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_plan_and_actual_confidence_reread
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_relocated_chain_and_live_corruption
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_source_observer_and_second_file_read
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_actual_plan_controls
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_bounded_json_paths_aliases
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_ledger_changed_input
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_manifest_schema_tuple_controls
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_settings_geometry
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_source_rails_and_fault
+test result: FAILED. 705 passed; 13 failed; 37 ignored; 0 measured; 0 filtered out; finished in 69.83s
+     Running unittests src\main.rs (target\debug\deps\strehl-5dfefc6278c397a7.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\bin\strehl-common-input.rs (target\debug\deps\strehl_common_input-7bc46693d8493939.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\build-identity-at-start.rs (target\debug\deps\build_identity_at_start-8a8ff1e635efa682.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\byte-freeze.rs (target\debug\deps\byte_freeze-16695f55e7b0e493.exe)
+freeze `coffee-bean-20-gate2-unaligned` HOLDS: 741F4984E35534F26AFB551F21EB0E9EF4EE48C6D5586CB091CE1443A58FB943 (49450027 bytes, alignment off, 10 chunks of <= 2 frames) -- reproduced twice
+freeze `coffee-bean-20-gate2-sidecar` HOLDS: 175265B68F54085A369433D08BD34EE3B0BBE1051D41485DFABB5A7CEF2D1500 (49450027 bytes, alignment on-sidecar-override, 10 chunks of <= 2 frames, 20 placed / 0 refused) -- reproduced twice
+freeze `coffee-bean-20-gate2-pyramid` HOLDS: F0AA963E29DC2C76D60BB5610CE210E75E5FA4D0D9F04954570FAC5A1260051D (49450027 bytes, alignment off, 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 20 execution threads) -- reproduced twice
+freeze `coffee-bean-20-gate2-pyramid-sidecar` HOLDS: E8BEBDE479D9FAB354DA4498CE7CB8DD33579D738B18992601D04DE3F2A0E3C4 (49450027 bytes, alignment on-sidecar-override, 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 20 execution threads, 20 placed / 0 refused) -- reproduced twice
+freeze `coffee-bean-20-gate2-clamped-sidecar` HOLDS: 6931EC69C278AF535A45370496F0B05356B5024E1DE0CD59AE18C22425960715 (49450027 bytes, alignment on-sidecar-override, 10 chunks of <= 2 frames, 20 placed / 0 refused) -- reproduced twice
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 407.01s
+     Running tests\windows-first-default.rs (target\debug\deps\windows_first_default-e6f093106b8b3456.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

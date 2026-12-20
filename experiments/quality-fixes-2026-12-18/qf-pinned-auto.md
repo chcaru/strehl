@@ -22,7 +22,8 @@ off needs two) and per-photosite kernels on every fused frame, pinned or not.
   rung fused into the companion, read before the ladder rescales the samples. The count is made once per companion
   decode, on the decoder threads, from the decoded samples: a pure function of the companion's files. No extra file
   is read; the cost is one pass over a decoded frame (about 60 M samples) per companion decode.
-- **The rule.** A fused frame takes the lift path when its companion holds 256 or more such photosites
+- **The rule** (the threshold is 1 since the ruling of 2026-12-20, the last section; this paragraph describes the
+  first build). A fused frame takes the lift path when its companion holds 256 or more such photosites
   (`AUTO_MIN_CLIPPED`); otherwise it takes the off path exactly: no maxima, no extra device planes, the old
   dispatches. The threshold is the Checks sentence's 256 samples a plane, taken in photosites (about 64 quads, the
   capture's own reaction threshold, log Q8). On the captures in hand it separates by wide margins: the 12-05
@@ -290,3 +291,67 @@ those planes. UNVERIFIED for the rest of the library.
 - `checks2\` (lint, tests, mutation, prebuild logs); `ledger.txt`; `b3.out`;
 - `scripts\`: `build-both.sh`, `b3-head.txt`, `b3-pre.txt`, `run-b3.sh`, `summarize.py`, `lint.sh`, `tests.sh`,
   `tests-nolock-build.sh`, `checks-locked.py`, `test-hf.sh` (copies in `qf-pinned-auto/scripts/`).
+
+## The threshold ruling of 2026-12-20: one photosite
+
+The review of this lane (`qf-review-pinned-auto`) ruled, and the root accepted it, early on 2026-12-20:
+
+- **Per frame stands.** A per-run decision would gain no pixel and would cost an extra read.
+- **The threshold goes from 256 to 1.** Any photosite at the companion's own pin in its shortest fused rung makes
+  its frame take the lift path. A count of 0 keeps the off path exactly.
+
+The reviewer's numbers (MEASURED by the reviewer, GPU fold; quoted from the root's message, not re-measured here):
+
+- Partial lift is local: at a test threshold of 12 000, the planes left unlifted kept off's colour on 75 % of their
+  flame pixels.
+- 98.9 % of the 3406 flame regions on the 12-05 scarab are under 256 px. A small glint whose frames each stay under
+  256 pinned photosites would keep its violet at the old threshold.
+- At threshold 1 the 12-06 ladder lifts 8 planes (5 device planes on those) and its master is still `6816d8d2`. Its
+  1 or 2 sites move across planes 103 to 116, so they are a real glint, not hot photosites.
+
+### What changed
+
+- `61de4d866`: `AUTO_MIN_CLIPPED` is 1, in the one pure choice (`auto_choice`, reached through `frame_choice`). The
+  tests move to the new boundary: 0 photosites off, 1 lift, 1000 samples 2 codes under the pin off. The Checks
+  sentence keeps its own 256 (`STILL_CLIPPED_PLANE_MIN`). That threshold decides when the desktop warns that a
+  plane stayed clipped, which is a warning about the picture, not this choice; comments on both constants say so.
+  The auto line now says "at least 1 photosite(s)". `scripts/check-defaults.py`'s evidence names the new threshold.
+- The default commit stays last, as before: `9eace3b2d` takes `d26bc9e19`'s default out, `61de4d866` changes the
+  threshold, this record follows, and the same default change comes last.
+
+### What changes for the owner's captures
+
+With the default commit, a frame lifts wherever its companion holds any photosite at its pin in its shortest fused
+rung.
+
+- The 12-05 green-gold scarab: unchanged from the 256 build, all 135 planes lift (7 105 to 15 019 photosites each),
+  master `704a43aa`.
+- The 12-06 ladder: now lifts the 8 planes with 1 or 2 such photosites. Its master stays `6816d8d2` (the
+  reviewer's render), so those 8 planes now cost the lift's device work (5 planes) for no change in bytes.
+- The dragonfly, the green scarab, the weevil and the freeze's coffee bean: 0 such photosites, so the off path and
+  the same bytes as before (the counts are in the batch 3 table above, which used 256; 0 is under either threshold).
+- Other captures in the library: any plane with a pinned photosite now lifts. UNVERIFIED beyond the captures named.
+
+No render was run for this change (the root's instruction: the integrator's session re-proves every identity on the
+package). The checks below ran on the final tree.
+
+### Checks on the final tree (threshold 1 plus the default)
+
+MEASURED, exit codes written before any filter (`qf-pinned-auto/tables/checks3/`, script `scripts/checks3.sh`),
+run under the root's quiet flag on the root's word:
+
+- `cargo test --locked --no-fail-fast -p strehl-cli --lib --bins --tests`: exit 101 ("Compiling strehl-cli"). The lib
+  has 705 passed and 13 failed, the same 13 base private controls as before. The three lane tests pass under their
+  new names and boundaries (`auto_takes_lift_from_one_clipped_photosite`,
+  `a_frames_choice_is_the_setting_the_pass_and_the_count_alone`,
+  `clipped_photosites_count_the_active_area_at_the_companions_pin`). `byte-freeze` passes 5 of 5.
+- `strehl-ui` 2043 passed, 0 failed (exit 0); `strehl-edit` 255 passed, 0 failed (exit 0).
+- Clippy `-D warnings`: `strehl-cli` exit 101 with the base's 37 errors, none in `highlight-fusion.rs`; `strehl-ui`
+  exit 0 ("Checking strehl-ui").
+- Fmt `--check`: `strehl-cli` exit 1 with the base's 327 hunks, none in `highlight-fusion.rs`; `strehl-ui` exit 0.
+- `python -I scripts/check-defaults.py`: exit 1, 14 undeclared and the partition FAIL, as the base.
+- `strehl-gpu` was not re-run. This change does not touch it and it does not depend on `strehl-cli`; its tests,
+  clippy and fmt passed on the lane's device change (`checks2`).
+- **Mutation control** (`checks3/mutation.txt`): with the threshold moved to 2 and the preview arm removed, the three
+  tests fail (exit 101, 27 passed, 3 failed). The file was restored from a copy and its diff against `61de4d866` is
+  the default change alone.
