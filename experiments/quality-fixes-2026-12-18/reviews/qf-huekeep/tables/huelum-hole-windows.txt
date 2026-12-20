@@ -1,0 +1,6 @@
+base-dragonfly holes 81 today light there p50 nits 20.6 hue-lum p50 2.48 hue p50 23.7
+ top windows (n, x, y): [(np.int64(17), 8320, 1472), (np.int64(17), 8320, 1408), (np.int64(17), 8320, 1344), (np.int64(17), 8320, 1280), (np.int64(17), 8320, 1216)]
+ holes in pair-8 window (5952,2496): 4
+base-butterfly holes 83 today light there p50 nits 8.5 hue-lum p50 1.2 hue p50 9.1
+ top windows (n, x, y): [(np.int64(27), 3712, 3264), (np.int64(26), 3712, 3392), (np.int64(26), 3712, 3328), (np.int64(25), 3776, 3264), (np.int64(23), 3776, 3392)]
+ holes in pair-8 window (5952,2496): 0

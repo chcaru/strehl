@@ -1,0 +1,8 @@
+== glitter-weevil: above-white 132410; whitened by on and not off (coloured) 0; ICtCp I drop summed -902029
+most intensity lost: window (5056, 3136): above-white 6908, newly whitened 0, light on/off p5/p50 0.69/0.93, I drop sum -60114
+most intensity lost: window (5120, 3136): above-white 7098, newly whitened 0, light on/off p5/p50 0.69/0.93, I drop sum -59584
+most intensity lost: window (5056, 3072): above-white 6540, newly whitened 0, light on/off p5/p50 0.70/0.93, I drop sum -55589
+dimmest median (128 px stride, >= 1500 above-white): window (4864, 3456): median 0.877, n 1597
+dimmest median (128 px stride, >= 1500 above-white): window (4736, 3584): median 0.880, n 1783
+dimmest median (128 px stride, >= 1500 above-white): window (3968, 3328): median 0.886, n 1698
+given window (5184, 3264): above-white 6020, newly whitened 0, light on/off p5/p50 0.71/0.94

@@ -1,0 +1,4 @@
+hue export vs uncoded developed_sample with hue (switch Hue), above-white n=393003: |code diff| p50 1.04 p99 3.24 max 5.9; over 16 codes 0.00 %
+hue export vs uncoded today (switch Hue), above-white n=393003: |code diff| p50 26.03 p99 580.00 max 769.0; over 16 codes 66.96 %
+base export vs uncoded developed_sample with hue (switch Hue), above-white n=393003: |code diff| p50 26.07 p99 579.08 max 768.9; over 16 codes 67.03 %
+base export vs uncoded today (switch Hue), above-white n=393003: |code diff| p50 1.05 p99 3.27 max 7.1; over 16 codes 0.00 %

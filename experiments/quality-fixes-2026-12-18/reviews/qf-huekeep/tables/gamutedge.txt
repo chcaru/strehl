@@ -1,0 +1,12 @@
+== base-dragonfly
+today: neither n=454669: steps 11.2 % (pre 11.0 %), |dI| p50/p95 5.1/25.6 | straddle n=48696: steps 6.9 % (pre 14.4 %), |dI| p50/p95 12.3/72.4 | both n=167415: steps 7.2 % (pre 6.1 %), |dI| p50/p95 7.1/48.6
+hue: neither n=540229: steps 9.9 % (pre 9.6 %), |dI| p50/p95 5.0/25.1 | straddle n=40493: steps 7.3 % (pre 18.2 %), |dI| p50/p95 19.1/81.8 | both n=90058: steps 9.7 % (pre 8.5 %), |dI| p50/p95 6.9/47.5
+== base-green-scarab
+today: neither n=87173: steps 6.1 % (pre 11.5 %), |dI| p50/p95 8.2/30.4 | straddle n=115117: steps 3.8 % (pre 14.6 %), |dI| p50/p95 17.5/43.6 | both n=275046: steps 0.3 % (pre 5.0 %), |dI| p50/p95 10.8/33.0
+hue: neither n=132907: steps 9.4 % (pre 10.4 %), |dI| p50/p95 8.6/30.8 | straddle n=128581: steps 9.7 % (pre 12.5 %), |dI| p50/p95 16.5/44.0 | both n=215848: steps 4.7 % (pre 5.0 %), |dI| p50/p95 11.0/34.2
+== base-butterfly
+today: neither n=1286625: steps 19.7 % (pre 12.3 %), |dI| p50/p95 10.6/37.8 | straddle n=201580: steps 20.9 % (pre 14.5 %), |dI| p50/p95 20.4/54.7 | both n=366483: steps 8.9 % (pre 11.3 %), |dI| p50/p95 12.9/42.1
+hue: neither n=1387329: steps 13.0 % (pre 12.1 %), |dI| p50/p95 9.0/35.0 | straddle n=171597: steps 14.3 % (pre 15.0 %), |dI| p50/p95 15.7/46.1 | both n=295762: steps 11.9 % (pre 11.8 %), |dI| p50/p95 12.1/38.4
+== base-glitter-weevil
+today: neither n=166099: steps 11.2 % (pre 13.9 %), |dI| p50/p95 8.8/31.6 | straddle n=6936: steps 19.3 % (pre 30.3 %), |dI| p50/p95 16.8/66.4 | both n=3915: steps 7.0 % (pre 19.1 %), |dI| p50/p95 11.8/55.7
+hue: neither n=170449: steps 16.5 % (pre 14.2 %), |dI| p50/p95 7.7/28.6 | straddle n=4257: steps 18.2 % (pre 31.8 %), |dI| p50/p95 19.1/61.0 | both n=2244: steps 1.8 % (pre 20.1 %), |dI| p50/p95 10.9/40.7

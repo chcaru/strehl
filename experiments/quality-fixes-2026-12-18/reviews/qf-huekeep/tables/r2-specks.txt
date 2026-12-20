@@ -1,0 +1,5 @@
+dragonfly above-white lit over 2 nits 393003 | hue-light light/today under 0.5: 0 under 0.25: 0 min 0.913 | over 1.25: 23852 p99.9 2.55
+green-scarab above-white lit over 2 nits 302347 | hue-light light/today under 0.5: 0 under 0.25: 0 min 0.946 | over 1.25: 51 p99.9 1.11
+glitter-weevil above-white lit over 2 nits 132410 | hue-light light/today under 0.5: 0 under 0.25: 0 min 0.965 | over 1.25: 85 p99.9 1.2
+butterfly above-white lit over 2 nits 1200125 | hue-light light/today under 0.5: 0 under 0.25: 0 min 0.956 | over 1.25: 906 p99.9 1.2
+green-gold-scarab above-white lit over 2 nits 191010 | hue-light light/today under 0.5: 0 under 0.25: 0 min 0.965 | over 1.25: 16 p99.9 1.04

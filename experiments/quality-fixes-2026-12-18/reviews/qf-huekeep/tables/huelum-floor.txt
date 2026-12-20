@@ -1,0 +1,8 @@
+base-dragonfly floored hue-lum: light/today (today Y>0) p0.1/p5/p50 [1. 1. 1.] | hue-lum p0.1 1.0 | hue p0.1/p5 [0.579 0.698] | largest channel / today p95 1.432
+base-dragonfly floored hue-lum order falls over 2000 colours x 2000 steps: 3590
+base-glitter-weevil floored hue-lum: light/today (today Y>0) p0.1/p5/p50 [1. 1. 1.] | hue-lum p0.1 1.0 | hue p0.1/p5 [0.576 0.69 ] | largest channel / today p95 1.449
+base-glitter-weevil floored hue-lum order falls over 2000 colours x 2000 steps: 2616
+base-butterfly floored hue-lum: light/today (today Y>0) p0.1/p5/p50 [1. 1. 1.] | hue-lum p0.1 1.0 | hue p0.1/p5 [0.683 0.73 ] | largest channel / today p95 1.37
+base-butterfly floored hue-lum order falls over 2000 colours x 2000 steps: 0
+base-green-scarab floored hue-lum: light/today (today Y>0) p0.1/p5/p50 [1. 1. 1.] | hue-lum p0.1 1.0 | hue p0.1/p5 [0.64  0.864] | largest channel / today p95 1.157
+base-green-scarab floored hue-lum order falls over 2000 colours x 2000 steps: 0

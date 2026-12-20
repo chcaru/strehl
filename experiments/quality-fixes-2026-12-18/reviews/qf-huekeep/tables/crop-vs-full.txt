@@ -1,0 +1,8 @@
+dragonfly 5952 2496 hue crop vs full window: max 6 mean 0.465 p99.9 4.0
+dragonfly 5952 2496 today crop vs full window: max 7 mean 0.508 p99.9 4.0
+green-scarab 5760 3072 hue crop vs full window: max 7 mean 1.057 p99.9 5.0
+green-scarab 5760 3072 today crop vs full window: max 7 mean 1.055 p99.9 5.0
+butterfly 0 1344 hue crop vs full window: max 7 mean 1.076 p99.9 5.0
+butterfly 0 1344 today crop vs full window: max 7 mean 1.089 p99.9 5.0
+glitter-weevil 5184 3264 hue crop vs full window: max 6 mean 0.658 p99.9 4.0
+glitter-weevil 5184 3264 today crop vs full window: max 6 mean 0.653 p99.9 4.0

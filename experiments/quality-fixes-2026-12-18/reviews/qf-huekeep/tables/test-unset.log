@@ -1,0 +1,507 @@
+﻿tree 28e73f7169743223d2c65c892e7584fb3fc9e00f; STREHL_HDR_SHOULDER=''
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.4
+   Compiling autocfg v1.5.1
+   Compiling crossbeam-utils v0.8.22
+   Compiling getrandom v0.4.3
+   Compiling crossbeam-epoch v0.9.20
+   Compiling num-traits v0.2.19
+   Compiling crossbeam-deque v0.8.7
+   Compiling memchr v2.8.3
+   Compiling syn v2.0.119
+   Compiling syn v3.0.3
+   Compiling crc32fast v1.5.1
+   Compiling log v0.4.34
+   Compiling simd-adler32 v0.3.10
+   Compiling rayon-core v1.13.0
+   Compiling jobserver v0.1.35
+   Compiling num-integer v0.1.47
+   Compiling either v1.18.0
+   Compiling adler2 v2.0.1
+   Compiling typenum v1.20.1
+   Compiling anyhow v1.0.104
+   Compiling miniz_oxide v0.8.9
+   Compiling num-bigint v0.4.8
+   Compiling hybrid-array v0.4.14
+   Compiling find-msvc-tools v0.1.11
+   Compiling shlex v2.0.1
+   Compiling arrayvec v0.7.8
+   Compiling zerocopy v0.8.56
+   Compiling serde_core v1.0.229
+   Compiling equator-macro v0.4.2
+   Compiling stable_deref_trait v1.2.1
+   Compiling thiserror v2.0.20
+   Compiling as-slice v0.2.1
+   Compiling zerocopy-derive v0.8.56
+   Compiling cc v1.4.4
+   Compiling equator v0.4.2
+   Compiling rayon v1.12.0
+   Compiling aligned-vec v0.6.4
+   Compiling v_frame v0.3.9
+   Compiling flate2 v1.1.9
+   Compiling num-rational v0.4.2
+   Compiling thiserror-impl v2.0.20
+   Compiling nasm-rs v0.3.2
+   Compiling libc v0.2.189
+   Compiling zune-core v0.5.3
+   Compiling zmij v1.0.23
+   Compiling built v0.8.1
+   Compiling paste v1.0.15
+   Compiling av-scenechange v0.14.1
+   Compiling zune-jpeg v0.5.15
+   Compiling rav1e v0.8.1
+   Compiling aligned v0.4.3
+   Compiling arg_enum_proc_macro v0.3.4
+   Compiling profiling-procmacros v1.0.18
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling fdeflate v0.3.7
+   Compiling nom v8.0.0
+   Compiling no_std_io2 v0.9.4
+   Compiling ttf-parser v0.25.1
+   Compiling windows-link v0.2.1
+   Compiling bitflags v2.13.1
+   Compiling serde_json v1.0.151
+   Compiling y4m v0.8.0
+   Compiling const-oid v0.10.2
+   Compiling serde v1.0.229
+   Compiling pastey v0.1.1
+   Compiling pxfm v0.1.30
+   Compiling av1-grain v0.2.5
+   Compiling owned_ttf_parser v0.25.1
+   Compiling half v2.7.1
+   Compiling digest v0.11.3
+   Compiling png v0.18.1
+   Compiling windows-sys v0.61.2
+   Compiling bitstream-io v4.10.0
+   Compiling moxcms v0.8.1
+   Compiling profiling v1.0.18
+   Compiling maybe-rayon v0.1.1
+   Compiling num-derive v0.4.2
+   Compiling serde_derive v1.0.229
+   Compiling itertools v0.14.0
+   Compiling simd_helpers v0.1.0
+   Compiling byteorder-lite v0.1.0
+   Compiling new_debug_unreachable v1.0.6
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling itoa v1.0.18
+   Compiling noop_proc_macro v0.3.0
+   Compiling bytemuck v1.25.2
+   Compiling fax v0.2.7
+   Compiling weezl v0.1.12
+   Compiling cpufeatures v0.3.1
+   Compiling quick-error v2.0.1
+   Compiling tiff v0.11.3
+   Compiling sha2 v0.11.0
+   Compiling image v0.25.10
+   Compiling ab_glyph v0.2.32
+   Compiling avif-serialize v0.8.9
+   Compiling quick-xml v0.41.0
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling tempfile v3.27.0
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-review-huekeep\crates\strehl-edit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 27s
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\strehl_edit-b63b2fe00634079e.exe)
+
+running 145 tests
+test avif_gainmap::tests::check_written_files ... ignored
+test avif::tests::tiles_follow_image_area_and_cap ... ok
+test avif_gainmap::tests::write_swapped_fixture ... ignored
+test d1_census_tests::d1_census ... ignored, by hand: a whole master named by STREHL_D1_MASTER
+test avif::tests::the_hdr_gamut_blend_keeps_luminance_and_hue_direction ... ok
+test avif_gainmap::tests::no_change_is_an_exact_code_and_the_range_is_covered ... ok
+test avif_gainmap::tests::the_tmap_payload_is_iso_21496_1_with_three_channels_and_zero_offsets ... ok
+test dither::tests::off_is_the_old_rounding ... ok
+test avif_gainmap::tests::black_stays_black_whatever_the_map_code ... ok
+test display_region::tests::invalid_and_cancelled_work_is_refused_before_publication ... ok
+test avif_gainmap::tests::the_map_gives_back_the_hdr_rendition ... ok
+test dither::tests::black_and_white_are_kept_and_codes_are_deterministic ... ok
+test avif_gainmap::tests::the_gain_map_setting_is_never_written_and_still_read ... ok
+test ground_spots::tests::a_mask_maps_onto_smaller_and_larger_rasters ... ok
+test avif_gainmap::tests::the_strict_tmap_check_refuses_what_readers_refuse ... ok
+test ground_key::tests::no_dark_flat_region_is_still_no_region ... ok
+test image::tests::a_blue_of_non_positive_luminance_is_not_rendered_black ... ok
+test image::thumbnail::tests::thumbnail_timing ... ignored, times real photographs named in STREHL_THUMB_TIMING
+test ground_key::tests::the_robust_region_survives_an_under_black_rim_and_pockets ... ok
+test image::tests::hdr_baseline_matches_sdr_midtone_but_preserves_monotone_headroom ... ok
+test image::tests::a_shoulder_rolls_off_the_sdr_view_only ... ok
+test avif_gainmap::tests::a_gain_map_is_refused_outside_hdr_avif_and_on_a_display_master ... ok
+test display_region::tests::float_display_keeps_real_highlights_and_sdr_import_has_no_invented_headroom ... ok
+test learned_asset::tests::absent_tables_and_masks_reopen_without_implicit_defaults ... ok
+test learned_asset::tests::malformed_metadata_is_rejected_before_field_preparation ... ok
+test learned_asset::tests::corruption_at_each_envelope_layer_is_rejected ... ok
+test learned_asset::tests::identities_are_bound_to_the_content_without_claiming_authentication ... ok
+test image::thumbnail::tests::independent_big_endian_three_strip_fixture_preserves_rows_and_channels ... ok
+test learned_asset::tests::correctly_hashed_descriptor_count_and_canonical_encoding_are_required ... ok
+test display_region::tests::sdr_only_pixels_match_combined_without_allocating_float_payload ... ok
+test learned_asset::tests::correctly_hashed_invalid_float_data_is_rejected ... ok
+test learned_asset::tests::unsupported_versions_flags_and_declared_sizes_fail_with_valid_digests ... ok
+test learned_asset::tests::float_payload_retains_signed_zero_and_subnormal_bits ... ok
+test export::coverage_tests::coverage_export_refuses_bad_masks_unsupported_formats_cancel_and_overwrite_before_publication ... ok
+test learned_asset::tests::reopen_retains_content_identity_and_pixel_results ... ok
+test dither::tests::the_mean_is_kept_and_a_shallow_ramp_has_no_treads ... ok
+test learned_development::tests::active_sdr_rejects_hdr_and_display_referred_sources_before_output ... ok
+test learned_development::tests::active_missing_corrupt_wrong_source_key_and_other_identities_fail_before_jobs ... ok
+test learned_asset::tests::payload_presence_lengths_and_ranges_are_checked_when_freezing ... ok
+test learned_asset::tests::metadata_validation_rejects_invalid_matrices_before_field_allocation ... ok
+test image::thumbnail::tests::sparse_thumbnail_matches_native_linear_samples_and_preserves_metadata ... ok
+test learned_development::tests::cancellation_bounds_and_invalid_amounts_refuse_without_partial_preflight_writes ... ok
+test avif_gainmap::tests::the_ground_of_an_export_stays_black_on_the_hdr_side ... ok
+test learned_profile::tests::brightness_uses_number_of_points_not_number_of_intervals ... ok
+test learned_profile::tests::asymmetric_matrix_and_lut_have_independently_known_composition ... ok
+test learned_asset::tests::semantic_planes_use_full_image_coordinates_and_pixel_centers ... ok
+test learned_development::tests::snapshot_rejects_reloaded_image_instance_and_retains_recipe_revision ... ok
+test learned_development::tests::amount_endpoints_and_linear_mix_keep_complete_branches_and_edit_order ... ok
+test learned_profile::tests::explicit_scale_precedes_brightness_gain_lookup ... ok
+test learned_development::tests::native_crops_preserve_full_image_gain_and_manual_region_coordinates ... ok
+test learned_development::tests::overview_uses_full_footprint_center_and_known_area_average ... ok
+test learned_profile::tests::explicit_tone_knots_preserve_headroom_and_have_monotone_domain ... ok
+test learned_profile::tests::crop_and_full_frame_match_without_rebasing_gain_coordinates ... ok
+test learned_profile::tests::invalid_maps_tables_matrices_and_pixel_arguments_fail_closed ... ok
+test learned_profile::tests::extreme_finite_pixels_return_errors_instead_of_panicking ... ok
+test learned_profile::tests::cancellation_and_invalid_crop_buffers_do_not_publish_an_image ... ok
+test learned_profile::tests::nonlinear_transfer_decodes_known_half_code_values ... ok
+test learned_profile::tests::constant_gain_adds_no_flat_structure_or_step_shoulders ... ok
+test display_region::tests::coarse_preview_rejects_checker_aliasing_and_preserves_a_flat_control ... ok
+test learned_profile::tests::overlapping_semantics_normalize_independent_outputs ... ok
+test display_region::tests::native_region_matches_original_sdr_and_keeps_global_annotation_coordinates ... ok
+test learned_scene_asset::tests::canonical_header_duplicate_unknown_counts_and_every_envelope_layer_are_checked ... ok
+test learned_scene_asset::tests::correctly_hashed_nonfinite_out_of_range_and_incorrect_field_lengths_fail ... ok
+test image::thumbnail::tests::srgb_thumbnail_decodes_color_before_averaging_and_rejects_truncation ... ok
+test learned_scene_asset::tests::reopen_keeps_exact_fields_prepared_pixels_and_shared_immutable_handles ... ok
+test learned_profile::tests::zero_amount_is_exact_identity_even_for_signed_zero_and_headroom ... ok
+test learned_profile::tests::profile_gain_precedes_nonlinear_tone_curve ... ok
+test learned_development::tests::resolution_is_once_and_slider_changes_share_every_immutable_field ... ok
+test learned_profile::tests::spatial_gain_plane_is_sampled_at_full_image_pixel_centers ... ok
+test learned_scene_asset::tests::accepted_signed_zero_and_subnormal_payload_bits_survive ... ok
+test image::thumbnail::tests::sparse_navigation_is_not_a_full_lowpass_and_long_rows_are_rejected ... ok
+test learned_scene_asset::tests::literal_legacy_wire_bytes_are_unchanged_and_codecs_never_cross_load ... ok
+test learned_profile::tests::asymmetric_lut_reveals_channel_and_axis_transposition ... ok
+test learned_development::tests::pending_source_repairs_preserve_bypass_preview_but_refuse_active_scene ... ok
+test learned_store::tests::keys_cannot_supply_paths_or_ambiguous_encodings ... ok
+test learned_scene_asset::tests::malformed_metadata_is_refused_before_decoded_field_allocation ... ok
+test learned_store::tests::opening_requires_an_existing_absolute_directory ... ok
+test image::tests::the_hue_shoulder_keeps_the_ratios_and_meets_today_at_white ... ok
+test export_preview::tests::an_export_without_stages_is_the_development_and_cancellation_is_refused ... ok
+test learned_store::tests::cancellation_before_and_after_writing_never_publishes_partial_content ... ok
+test learned_profile::tests::identity_tables_preserve_negative_values_and_hdr_offsets_for_all_encodings ... ok
+test metadata::tests::civil_dates_and_offsets_are_exact ... ok
+test metadata::tests::ascii_fallbacks_and_json_escaping_are_lossless_where_promised ... ok
+test learned_store::scene_tests::scene_cancellation_before_and_after_complete_write_never_publishes ... ok
+test learned_store::tests::interrupted_process_temporaries_are_ignored_and_not_deleted ... ok
+test metadata::tests::exif_block_is_a_sorted_ascii_ifd ... ok
+test metadata::tests::metadata_validation_refuses_controls_oversize_and_reserved_wording ... ok
+test learned_store::tests::immutable_save_load_and_repeat_use_one_exact_object ... ok
+test metadata::tests::xmp_packet_round_trips_unicode_and_escapes_markup ... ok
+test metadata::tests::jpeg_inserter_places_xmp_after_jfif_and_exif_at_any_write_size ... ok
+test metadata::tests::png_inserter_places_one_valid_itxt_before_the_first_idat_at_any_write_size ... ok
+test qf_huekeep_tests::qfk_dump ... ignored, qf-huekeep: reads a master, run by hand
+test recipe::prepared::tests::layer_order_changes_application_but_not_list_order ... ok
+test image::thumbnail::tests::known_wide_primaries_and_compressed_fallback_match_managed_decoder ... ok
+test learned_store::tests::concurrent_saves_publish_one_complete_object ... ok
+test learned_store::tests::replacing_the_directory_cannot_redirect_an_open_store ... ok
+test export::coverage_tests::coverage_export_preserves_supported_rgb_metadata_alpha_and_ordinary_bytes ... ok
+test publish::tests::cancellation_after_encoding_removes_the_complete_temporary ... ok
+test learned_store::tests::missing_wrong_key_and_corrupt_existing_assets_never_fall_back_or_overwrite ... ok
+test learned_store::scene_tests::scene_replaced_store_and_orphan_temporaries_are_not_adopted ... ok
+test learned_store::tests::competing_publishers_only_reuse_valid_identical_content ... ok
+test learned_store::scene_tests::scene_requires_every_external_identity_for_both_read_and_write ... ok
+test learned_store::tests::every_external_identity_is_required_for_read_and_write ... ok
+test learned_store::scene_tests::scene_and_legacy_storage_coexist_idempotently_without_cross_codec_fallback ... ok
+test publish::tests::write_error_leaves_neither_a_final_nor_temporary_file ... ok
+test learned_store::tests::oversized_truncated_and_directory_entries_are_rejected ... ok
+test publish::tests::concurrent_destination_is_not_replaced_and_temporary_is_removed ... ok
+test learned_store::scene_tests::scene_missing_corrupt_wrong_key_oversized_and_directory_objects_never_fall_back ... ok
+test relief::tests::the_relief_file_round_trips_and_the_recipe_never_holds_it ... ok
+test resample::tests::downscale_is_anti_aliased_where_point_sampling_aliases ... ok
+test relief::tests::off_enters_nothing ... ok
+test resample::tests::catmull_rom_is_exact_at_centres_and_on_ramps ... ok
+test resample::tests::target_never_enlarges_and_keeps_aspect ... ok
+test scalar_tiff::tests::scalar_reader_preserves_exact_integer_masks ... ok
+test resample::tests::mitchell_overshoots_a_step_less_than_lanczos ... ok
+test resample::tests::integer_reduction_preserves_the_mean ... ok
+test scalar_tiff::tests::scalar_reader_retains_nan_and_checks_hash_geometry_type_and_budget ... ok
+test learned_store::scene_tests::scene_concurrent_and_competing_publication_only_reuses_exact_valid_content ... ok
+test resample::tests::a_clamped_lanczos_does_not_ring_under_the_samples_beside_a_glint ... ok
+test learned_development::tests::bypass_reuses_existing_nonzero_edit_paths_for_absent_disabled_and_zero_assets ... ok
+test ground_spots::tests::a_click_on_the_subject_a_bristle_a_large_patch_or_bare_ground_clears_nothing ... ok
+test ground_spots::tests::a_dot_the_key_still_keeps_is_written_black ... ok
+test resample::tests::constants_survive_unclamped_including_hdr_light ... ok
+test ground_spots::tests::on_a_noisy_ground_the_lone_dot_goes_and_every_lit_pixel_of_the_bristle_stays ... ok
+test image::thumbnail::tests::compressed_strips_give_the_uncompressed_thumbnail ... ok
+test ground_spots::tests::a_spot_is_removed_one_by_one_or_all_at_once_and_does_nothing_without_the_key ... ok
+test display_region::tests::cancellation_during_development_publishes_no_partial_pixels ... ok
+test avif_gainmap::tests::the_file_has_the_items_references_and_group_of_avif_1_2 ... ok
+test ground_spots::tests::a_dot_beside_a_bristle_goes_and_the_picture_equals_one_without_it ... ok
+test relief::tests::beta_one_is_the_identity ... ok
+test relief::tests::a_step_is_compressed_and_its_texture_kept_without_a_halo ... ok
+test export_preview::tests::preview_pixels_equal_the_exports_for_resize_sharpening_crop_and_scale_bar ... ok
+test relief::tests::a_master_changed_below_its_top_rows_is_not_served_the_old_field ... ok
+test relief::tests::a_buffer_replaced_in_memory_at_a_loaded_masters_address_gets_its_own_field ... ok
+test relief::tests::an_embedded_recipe_is_followed_by_relief_when_it_is_on ... ok
+test relief::tests::the_subject_keeps_its_mean_light ... ok
+test relief::tests::a_superseded_build_stops_and_a_wanted_one_finishes ... ok
+test relief::tests::two_loaded_masters_equal_in_their_top_rows_do_not_share_a_field ... ok
+test relief::tests::a_look_edit_keeps_the_field ... ok
+test relief::tests::the_view_and_the_export_agree ... ok
+test avif_gainmap::tests::the_base_is_the_plain_sdr_avif_exports_coding ... ok
+test relief::tests::the_ground_is_never_lifted ... ok
+test ground_spots::tests::bands_preview_rasters_display_regions_and_exports_clear_the_same_place ... ok
+test recipe::prepared::tests::a_shrunken_box_is_caught_by_the_same_grid ... ok
+test recipe::prepared::tests::culled_and_prepared_paths_are_bit_identical_to_the_unculled_loop ... ok
+
+test result: ok. 140 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 9.16s
+
+     Running tests\adaptive.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\adaptive-0a86d1e617be54b5.exe)
+
+running 14 tests
+test invalid_geometry_metadata_and_sampled_nonfinite_values_fail ... ok
+test feathered_exposure_cannot_invent_recorded_highlight_variation ... ok
+test regional_highlight_treatment_has_exact_scope_and_frozen_strength ... ok
+test clipped_white_is_dimmed_without_inventing_texture_or_claiming_recovery ... ok
+test frozen_base_strength_is_exact_and_regions_hue_hdr_are_preserved ... ok
+test small_region_metering_is_local_and_disabled_regions_are_rejected ... ok
+test actual_tone_stays_ordered_and_keeps_linear_headroom_without_new_clipping ... ok
+test bright_color_outliers_are_protected_without_global_brightening ... ok
+test flat_dark_and_black_background_controls_do_not_manufacture_a_scene ... ok
+test local_paint_does_not_compensate_global_metering ... ok
+test hdr_point_lights_and_bright_colors_are_not_mistaken_for_sdr_clipping ... ok
+test low_key_high_key_and_saturated_subjects_keep_their_identity ... ok
+test separated_black_white_compositions_and_isolated_color_outliers_are_not_reinterpreted ... ok
+test sampling_is_bounded_deterministic_and_checks_spatial_phase_bias ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\adaptive-options.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\adaptive_options-d7829a0cedd44c55.exe)
+
+running 7 tests
+test compression_is_monotone_hue_preserving_and_does_not_lift_other_light ... ok
+test glint_compression_judges_a_lit_subject_on_dark_ground_by_its_own_level ... ok
+test glint_compression_lowers_small_bright_spots_but_not_large_bright_areas ... ok
+test default_wire_form_is_unchanged_and_version_two_is_portable_at_native_coordinates ... ok
+test flat_noise_and_hard_edges_are_not_invented_texture ... ok
+test tone_selection_and_dark_protection_cover_color_as_well_as_light ... ok
+test selective_treatment_keeps_light_placement_and_rejects_a_bad_offset ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running tests\adaptive-signature.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\adaptive_signature-4f2f1a21e84a3d23.exe)
+
+running 5 tests
+test embedded_midtone_noise_follows_tonal_slope_without_new_fine_structure ... ok
+test signature_keeps_dark_floor_hue_neutrals_and_bright_channels_bounded ... ok
+test presence_is_scene_relative_and_monotone_with_reversible_portable_amount ... ok
+test signature_preserves_flat_noise_and_does_not_make_hard_edge_bands ... ok
+test strongest_presence_is_valid_for_each_tonal_scope ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests\avif-container.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\avif_container-e6bb8bd27f59c9e5.exe)
+
+running 2 tests
+test the_checks_fail_on_planted_faults ... ok
+test every_avif_export_stores_each_item_in_one_piece ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests\avif-exif-off.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\avif_exif_off-f27af76f9fae51b7.exe)
+
+running 1 test
+test off_writes_the_exif_item_in_two_extents_as_before ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests\development.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\development-803296dce1c43949.exe)
+
+running 11 tests
+test region_feather_and_normalized_location_are_resolution_independent ... ok
+test source_repair_provenance_allows_tone_but_requires_restack_for_geometry_changes ... ok
+test hdr_is_not_allowed_to_relabel_a_clipped_sdr_photograph ... ok
+test invalid_recipes_and_geometry_fail_before_rendering ... ok
+test xmp_import_reports_nonportable_look_and_rejects_invalid_values ... ok
+test neutral_recipe_is_exact_and_exposure_recovers_highlights_before_display_clamp ... ok
+test cropped_preview_preserves_full_image_region_coordinates ... ok
+test exports_preserve_an_existing_destination_byte_for_byte ... ok
+test master_roundtrip_keeps_negative_and_above_white_samples ... ok
+test neutral_sdr_load_edit_export_roundtrip_is_within_one_code_value ... ok
+test avif_is_real_ten_bit_bt2020_pq_and_survives_independent_container_inspection ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\display-region-review.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\display_region_review-dc79b8d1216dfddd.exe)
+
+running 3 tests
+test sdr_only_path_rejects_nonfinite_baseline_without_reading_unrequested_pixels ... ok
+test asymmetric_native_region_keeps_ellipse_on_the_full_photograph ... ok
+test odd_coarse_bins_include_the_last_source_row_and_column ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\export.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\export-e26f134da9305d54.exe)
+
+running 6 tests
+test default_export_is_highest_supported_hdr_rec2020_avif ... ok
+test cancelled_invalid_and_existing_destinations_remain_untouched ... ok
+test finite_input_that_overflows_development_cannot_publish_black_hdr_pixels ... ok
+test sdr_formats_have_real_bit_depth_and_embedded_profiles ... ok
+test neutral_reference_white_has_exact_luminance_metadata_in_every_gamut ... ok
+test all_avif_gamuts_signal_primaries_transfer_and_matrix_together ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests\export-freeze.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\export_freeze-3622cd9803d3ada6.exe)
+
+running 2 tests
+test option_free_recipe_serialization_is_frozen ... ok
+test option_free_exports_are_byte_identical_to_the_pre_p7_build ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.39s
+
+     Running tests\export-pipeline.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\export_pipeline-6f94e6109f3b9e3c.exe)
+
+running 11 tests
+test a_recipe_with_non_ascii_names_embeds_as_escaped_json ... ok
+test coverage_follows_the_crop_and_refuses_a_resize ... ok
+test sharpening_keeps_hue_and_saturation ... ok
+test recipe_switch_is_off_by_default_and_reproduces_the_old_description_when_on ... ok
+test an_unturned_crop_is_the_exact_window_of_the_full_export ... ok
+test a_straightened_crop_levels_a_horizon_descending_to_the_right ... ok
+test output_sharpening_passes_the_flat_roi_control_before_any_edge_claim ... ok
+test resize_keeps_hdr_headroom_and_never_enlarges ... ok
+test the_scale_bar_burns_at_its_calibrated_length_and_follows_resize ... ok
+test metadata_reaches_every_format_without_changing_pixels ... ok
+test the_buffered_path_without_work_matches_the_fused_path_byte_for_byte ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests\export-stamp.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\export_stamp-714b7a71515c4258.exe)
+
+running 5 tests
+test the_linear_master_names_strehl ... ok
+test the_read_back_sees_a_missing_stamp ... ok
+test every_format_names_strehl_without_text_or_date ... ok
+test an_empty_field_writes_nothing ... ok
+test every_format_names_strehl_beside_the_text_and_date ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests\finishing.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\finishing-ff34a4213b7b8a2b.exe)
+
+running 11 tests
+test scale_bar_labels_and_suggestions_use_round_lengths ... ok
+test heals_and_backdrops_validate_their_geometry ... ok
+test white_balance_pick_reports_clamping_and_refuses_impossible_samples ... ok
+test a_pending_repair_exports_with_the_repairs_the_master_holds ... ok
+test crop_geometry_fits_rounds_and_shrinks_about_its_centre ... ok
+test white_balance_pick_neutralizes_the_sampled_patch_through_the_recipe ... ok
+test stroke_weight_follows_the_polyline_within_its_radius ... ok
+test backdrops_serialise_as_before_and_the_ground_key_is_refused_by_older_builds ... ok
+test option_free_recipes_stay_readable_by_the_older_schema_and_new_fields_are_refused ... ok
+test the_largest_stroke_recipe_fits_the_engine_recipe_cap ... ok
+test brush_paths_simplify_within_a_tenth_of_the_radius_and_respect_caps ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\gamut.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\gamut-52c4ecd0f33731a7.exe)
+
+running 6 tests
+test the_knee_keeps_in_gamut_colour_and_lands_the_limit_on_the_edge ... ok
+test a_preview_draws_with_the_photograph_s_knee ... ok
+test linear_transfer_is_tiff_and_sdr_only_and_says_so ... ok
+test the_elytron_keeps_its_gradation_and_its_hue ... ok
+test a_wide_gamut_export_holds_colour_srgb_cannot ... ok
+test every_sdr_renderer_uses_the_same_knee ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests\glints.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\glints-c12bccbe14614f37.exe)
+
+running 5 tests
+test the_dial_is_absent_at_one_and_bounded ... ok
+test glints_at_zero_leave_the_glint_at_the_body_cap_not_below ... ok
+test the_body_never_moves_and_glints_scale_with_the_dial ... ok
+test a_region_equals_the_same_pixels_of_the_whole_pass ... ok
+test every_renderer_shows_the_dial ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests\ground-key.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\ground_key-0f5675a859e962d5.exe)
+
+running 5 tests
+test without_the_ground_key_a_recipe_renders_as_before ... ok
+test any_rect_with_the_ground_key_equals_the_whole_photograph_pass ... ok
+test a_grey_card_or_a_small_dark_patch_is_not_keyed ... ok
+test the_preview_patch_and_the_export_carry_the_ground_key ... ok
+test a_noisy_dark_ground_goes_to_exactly_zero_and_a_thin_seta_and_a_dim_leg_stay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.69s
+
+     Running tests\ground-robust.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\ground_robust-810cb54b2d4e18ea.exe)
+
+running 1 test
+test a_lit_blue_ground_codes_1_or_2_without_a_key_and_exactly_0_with_the_seeded_key ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests\hdr-shoulder-hue.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\hdr_shoulder_hue-82942819099450bc.exe)
+
+running 1 test
+test hue_moves_only_colours_over_white_and_every_reader_agrees ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\learned-scene.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\learned_scene-4f175e8e957e7497.exe)
+
+running 8 tests
+test explicit_power_encoding_and_asymmetric_lut_are_used ... ok
+test sdr_cap_preserves_middle_channel_relation_for_every_rgb_permutation ... ok
+test query_scale_and_exposure_are_distinct_operations ... ok
+test malformed_parameters_pixels_and_buffers_fail_before_publication ... ok
+test zero_amount_keeps_complete_baseline_bits_and_does_not_resolve_candidate ... ok
+test transforms_are_applied_in_declared_order_before_negative_clamp ... ok
+test subunit_exposure_and_query_factors_are_supported ... ok
+test native_crops_match_full_render_and_rebased_coordinates_do_not ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\neighbourhood.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\neighbourhood-33c7e1c9034e8286.exe)
+
+running 5 tests
+test a_heal_takes_tone_matched_source_and_leaves_the_rest_bit_identical ... ok
+test a_dark_key_cleans_a_black_ground_to_black_and_keeps_the_subject ... ok
+test the_preview_patch_with_its_halo_matches_the_export_pixels ... ok
+test any_rect_with_its_halo_equals_the_whole_photograph_pass ... ok
+test the_backdrop_is_smoothed_from_backdrop_only_and_the_subject_is_untouched ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests\quality-review.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\quality_review-e307b0aa140da114.exe)
+
+running 3 tests
+test off_center_crop_keeps_concave_region_and_cfa_image_coordinates ... ok
+test repair_provenance_keeps_order_geometry_and_feather_but_allows_tone_edits ... ok
+test tagged_foreign_rgb_profile_is_refused_instead_of_assumed_srgb ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\spatial.rs (C:\strehl-scratch\impl\qf-review-huekeep\target-test\debug\deps\spatial-4c821a36a7e077ff.exe)
+
+running 5 tests
+test bounded_fields_fit_sidecar_with_maximum_text_annotations_and_reject_malformed_data ... ok
+test persisted_field_and_native_region_use_the_same_full_image_coordinates ... ok
+test scoped_spatial_treatment_preserves_other_regions_and_source_constraints ... ok
+test spatial_response_is_not_a_global_curve_and_black_white_edges_stay_flat ... ok
+test reanalysis_blending_retains_effective_amount_for_portable_presets ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+   Doc-tests strehl_edit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

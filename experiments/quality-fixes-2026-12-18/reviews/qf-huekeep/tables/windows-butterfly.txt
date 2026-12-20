@@ -1,0 +1,12 @@
+== butterfly: above-white 1200125; whitened by on and not off (coloured) 52; ICtCp I drop summed -8282463
+most newly whitened: window (6272, 2176): above-white 6469, newly whitened 9, light on/off p5/p50 0.94/0.98, I drop sum -14028
+most newly whitened: window (6272, 2240): above-white 5206, newly whitened 8, light on/off p5/p50 0.94/0.98, I drop sum -11722
+most newly whitened: window (6336, 2176): above-white 6138, newly whitened 8, light on/off p5/p50 0.94/0.98, I drop sum -13169
+most intensity lost: window (0, 1408): above-white 26005, newly whitened 0, light on/off p5/p50 0.70/0.80, I drop sum -377835
+most intensity lost: window (0, 1344): above-white 24663, newly whitened 0, light on/off p5/p50 0.70/0.80, I drop sum -356612
+most intensity lost: window (64, 1408): above-white 24206, newly whitened 0, light on/off p5/p50 0.70/0.80, I drop sum -348542
+dimmest median (128 px stride, >= 1500 above-white): window (0, 2048): median 0.789, n 4281
+dimmest median (128 px stride, >= 1500 above-white): window (512, 1408): median 0.798, n 1976
+dimmest median (128 px stride, >= 1500 above-white): window (0, 1408): median 0.801, n 26005
+given window (0, 1344): above-white 24663, newly whitened 0, light on/off p5/p50 0.70/0.80
+given window (1920, 384): above-white 14914, newly whitened 0, light on/off p5/p50 0.92/0.96

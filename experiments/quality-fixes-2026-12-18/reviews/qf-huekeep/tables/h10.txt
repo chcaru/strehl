@@ -1,0 +1,33 @@
+== base-dragonfly: above-white 393003, cores 89152, glints Y1-2 43121
+today     turn |u'v'| cores 12.31 glints 14.62 | light/today p5/p50/p95 1.00/1.00/1.00 | over the peak: all 33873, cores 30308, of cores today keeps under it 0 | cores largest channel / peak p95 2.21
+hue-light turn |u'v'| cores 0.00 glints 1.29 | light/today p5/p50/p95 1.00/1.00/1.31 | over the peak: all 45658, cores 40510, of cores today keeps under it 10205 | cores largest channel / peak p95 2.40
+hl-cap    turn |u'v'| cores 0.00 glints 1.29 | light/today p5/p50/p95 1.00/1.00/1.22 | over the peak: all 33870, cores 30305, of cores today keeps under it 0 | cores largest channel / peak p95 2.21
+hl-cap1   turn |u'v'| cores 0.00 glints 1.29 | light/today p5/p50/p95 1.00/1.00/1.22 | over the peak: all 33870, cores 30305, of cores today keeps under it 0 | cores largest channel / peak p95 2.21
+hue-light over the peak where today is not: 11788; of these over already in r2 (the hand-over, today's light): 77; only after the light target k: 11711
+   cores today keeps under the peak (n=58844): today turn 12.30, pushed over 0
+   cores today keeps under the peak (n=58844): hue turn 0.00, pushed over 77
+   cores today keeps under the peak (n=58844): hue-light turn 0.00, pushed over 10205
+   cores today keeps under the peak (n=58844): hl-cap turn 0.00, pushed over 0
+   cores today keeps under the peak (n=58844): hl-cap1 turn 0.00, pushed over 0
+== base-butterfly: above-white 1200125, cores 20272, glints Y1-2 15904
+today     turn |u'v'| cores 13.25 glints 11.50 | light/today p5/p50/p95 1.00/1.00/1.00 | over the peak: all 1948, cores 518, of cores today keeps under it 0 | cores largest channel / peak p95 0.82
+hue-light turn |u'v'| cores 0.00 glints 4.32 | light/today p5/p50/p95 1.00/1.00/1.01 | over the peak: all 2502, cores 601, of cores today keeps under it 84 | cores largest channel / peak p95 0.85
+hl-cap    turn |u'v'| cores 0.00 glints 4.32 | light/today p5/p50/p95 1.00/1.00/1.01 | over the peak: all 1947, cores 517, of cores today keeps under it 0 | cores largest channel / peak p95 0.85
+hl-cap1   turn |u'v'| cores 0.00 glints 4.32 | light/today p5/p50/p95 1.00/1.00/1.01 | over the peak: all 1947, cores 517, of cores today keeps under it 0 | cores largest channel / peak p95 0.85
+hue-light over the peak where today is not: 555; of these over already in r2 (the hand-over, today's light): 15; only after the light target k: 540
+   cores today keeps under the peak (n=19754): today turn 13.30, pushed over 0
+   cores today keeps under the peak (n=19754): hue turn 0.00, pushed over 13
+   cores today keeps under the peak (n=19754): hue-light turn 0.00, pushed over 84
+   cores today keeps under the peak (n=19754): hl-cap turn 0.00, pushed over 0
+   cores today keeps under the peak (n=19754): hl-cap1 turn 0.00, pushed over 0
+== base-green-scarab: above-white 302347, cores 1528, glints Y1-2 3118
+today     turn |u'v'| cores 12.85 glints 9.95 | light/today p5/p50/p95 1.00/1.00/1.00 | over the peak: all 131, cores 0, of cores today keeps under it 0 | cores largest channel / peak p95 0.54
+hue-light turn |u'v'| cores 0.02 glints 4.11 | light/today p5/p50/p95 1.00/1.00/1.02 | over the peak: all 163, cores 0, of cores today keeps under it 0 | cores largest channel / peak p95 0.56
+hl-cap    turn |u'v'| cores 0.02 glints 4.11 | light/today p5/p50/p95 1.00/1.00/1.02 | over the peak: all 131, cores 0, of cores today keeps under it 0 | cores largest channel / peak p95 0.56
+hl-cap1   turn |u'v'| cores 0.02 glints 4.11 | light/today p5/p50/p95 1.00/1.00/1.02 | over the peak: all 131, cores 0, of cores today keeps under it 0 | cores largest channel / peak p95 0.56
+hue-light over the peak where today is not: 32; of these over already in r2 (the hand-over, today's light): 3; only after the light target k: 29
+   cores today keeps under the peak (n=1528): today turn 12.85, pushed over 0
+   cores today keeps under the peak (n=1528): hue turn 0.00, pushed over 0
+   cores today keeps under the peak (n=1528): hue-light turn 0.02, pushed over 0
+   cores today keeps under the peak (n=1528): hl-cap turn 0.02, pushed over 0
+   cores today keeps under the peak (n=1528): hl-cap1 turn 0.02, pushed over 0

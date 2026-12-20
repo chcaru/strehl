@@ -1,0 +1,8 @@
+base-dragonfly clamped-target hue-lum: light/today p0.1/p5/p50/p95 [0.986 0.999 1.    1.307] largest channel/today p50/p95 [1.13  1.466]
+base-dragonfly clamped-target order falls: 0
+base-glitter-weevil clamped-target hue-lum: light/today p0.1/p5/p50/p95 [0.992 0.999 1.    1.026] largest channel/today p50/p95 [1.039 1.457]
+base-glitter-weevil clamped-target order falls: 0
+base-butterfly clamped-target hue-lum: light/today p0.1/p5/p50/p95 [1.   1.   1.   1.01] largest channel/today p50/p95 [1.055 1.374]
+base-butterfly clamped-target order falls: 0
+base-green-scarab clamped-target hue-lum: light/today p0.1/p5/p50/p95 [0.999 1.    1.003 1.019] largest channel/today p50/p95 [1.026 1.162]
+base-green-scarab clamped-target order falls: 0

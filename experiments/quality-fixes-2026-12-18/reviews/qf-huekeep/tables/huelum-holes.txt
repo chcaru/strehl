@@ -1,0 +1,5 @@
+base-dragonfly above-white 393003 | today Y709 <= 0: 1029 | hue-lum largest channel under half of hue: 797 under 0.8: 10275 | product dump light hue-lum/hue under 0.5: 529
+base-glitter-weevil above-white 132410 | today Y709 <= 0: 93 | hue-lum largest channel under half of hue: 86 under 0.8: 187 | product dump light hue-lum/hue under 0.5: 41
+base-butterfly above-white 1200125 | today Y709 <= 0: 2027 | hue-lum largest channel under half of hue: 611 under 0.8: 992 | product dump light hue-lum/hue under 0.5: 227
+base-green-scarab above-white 302347 | today Y709 <= 0: 251 | hue-lum largest channel under half of hue: 173 under 0.8: 425 | product dump light hue-lum/hue under 0.5: 92
+base-green-gold-scarab above-white 191010 | today Y709 <= 0: 61 | hue-lum largest channel under half of hue: 12 under 0.8: 23 | product dump light hue-lum/hue under 0.5: 6

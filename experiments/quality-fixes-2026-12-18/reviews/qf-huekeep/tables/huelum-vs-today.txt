@@ -1,0 +1,8 @@
+base-dragonfly hue uncoded light/today under 0.5: 0 under 0.25: 0 min 0.512 over 2: 329 max 6.41
+base-dragonfly hue-lum uncoded light/today under 0.5: 203 under 0.25: 81 min 0.001 over 2: 28 max 6.42
+base-glitter-weevil hue uncoded light/today under 0.5: 0 under 0.25: 0 min 0.547 over 2: 0 max 1.67
+base-glitter-weevil hue-lum uncoded light/today under 0.5: 34 under 0.25: 13 min 0.007 over 2: 0 max 1.67
+base-butterfly hue uncoded light/today under 0.5: 0 under 0.25: 0 min 0.567 over 2: 15 max 2.6
+base-butterfly hue-lum uncoded light/today under 0.5: 188 under 0.25: 83 min 0.003 over 2: 14 max 2.38
+base-green-scarab hue uncoded light/today under 0.5: 0 under 0.25: 0 min 0.539 over 2: 0 max 1.57
+base-green-scarab hue-lum uncoded light/today under 0.5: 82 under 0.25: 37 min 0.002 over 2: 0 max 1.54

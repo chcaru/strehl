@@ -1,0 +1,22 @@
+Reviewer's pairs, qf-review-huekeep (lane qf-huekeep, log entry Q57). HDR AVIF windows of 384 x 384 px
+at native scale, exported by my build of 28e73f716 through export_image (the lane's example, with an
+unrotated recipe crop), the owner's HDR preset (Rec.2020 PQ, quality 100, speed 2), switch
+STREHL_HDR_SHOULDER unset ("today"), "hue" or "hue-lum". Origins are the window's top-left pixel in the
+full picture. The files of a set differ only by the switch: same colr, av1C and pixi; outside the
+above-white pixels at most 7 codes apart (two encodes). The clli box differs (MaxCLL below): view on a
+display that reaches 1000 nits or in a viewer that ignores clli. Numbers: tables/mypairs.txt.
+
+A. dragonfly-x5376-y2176-384-today.avif / -hue.avif  (for the owner, optional)
+   Re-stacked dragonfly master. The dragonfly's dimmest window by median light among windows with
+   enough highlight (rev windows.py): small highlights whose hue today turns only 3.5 degrees
+   (u'v', median against the developed colour) and which "hue" brings to 0.6 degrees, at 0.76 of
+   today's light at the median (the dimmest twentieth 0.64). The place where "hue" costs most light
+   for least change of colour. MaxCLL 940 / 925. Look: are these highlights duller, and is their
+   colour any different?
+
+B. butterfly-x3712-y3264-384-today.avif / -hue-lum.avif / -hue.avif  (evidence, not for the owner)
+   The owner's butterfly master. The window with the most "hue-lum" dark specks of the picture: 27 of
+   its 1 372 above-white pixels are under a quarter of today's light with "hue-lum" (none with "hue").
+   They are deep blue or cyan highlight pixels whose luminance today is near zero (a negative channel
+   passed linearly); "hue-lum" scales them to today's luminance and so nearly to black. MaxCLL 763 /
+   957 / 936.

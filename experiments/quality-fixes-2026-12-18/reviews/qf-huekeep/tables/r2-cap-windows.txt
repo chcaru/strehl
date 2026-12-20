@@ -1,0 +1,3 @@
+window (5952,2496) above-white 28934: over the peak before the map: today 14.7 % | hue 14.6 % | hue-light 20.0 % | hl-cap1 14.7 %
+window (9024,1536) above-white 20663: over the peak before the map: today 15.0 % | hue 14.9 % | hue-light 22.3 % | hl-cap1 15.0 %
+window (8960,1536) above-white 26118: over the peak before the map: today 18.1 % | hue 18.0 % | hue-light 26.0 % | hl-cap1 18.1 %

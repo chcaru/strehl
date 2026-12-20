@@ -1,0 +1,8 @@
+base-dragonfly hue-light falls 0 colours 0 of 2000
+base-dragonfly hl-cap1 falls 0 colours 0 of 2000
+base-glitter-weevil hue-light falls 0 colours 0 of 2000
+base-glitter-weevil hl-cap1 falls 0 colours 0 of 2000
+base-butterfly hue-light falls 0 colours 0 of 2000
+base-butterfly hl-cap1 falls 0 colours 0 of 2000
+base-green-scarab hue-light falls 0 colours 0 of 2000
+base-green-scarab hl-cap1 falls 0 colours 0 of 2000

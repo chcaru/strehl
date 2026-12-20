@@ -1,0 +1,9 @@
+﻿tree: C:\strehl-scratch\impl\wt\qf-review-huekeep at e76a36a96255ae82d1adfada8d8113462065ed4e; status:
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-review-huekeep\crates\strehl-edit)
+    Finished `release` profile [optimized] target(s) in 1m 10s
+example exit 0
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-review-huekeep\crates\strehl-edit)
+    Finished `release` profile [optimized] target(s) in 1m 34s
+  Executable unittests src\lib.rs (C:\strehl-scratch\impl\qf-review-huekeep\target\release\deps\strehl_edit-5a86db4d0c957f78.exe)
+test build exit 0
+tests binary: C:\strehl-scratch\impl\qf-review-huekeep\target\release\deps\strehl_edit-5a86db4d0c957f78.exe
