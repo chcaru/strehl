@@ -473,6 +473,13 @@ pub(crate) struct HighlightUse {
     /// was held at the clip (`Some(false)`, `ceiling=held`). Older engines
     /// omit it.
     pub ceiling_raised: Option<bool>,
+    /// Lane qf-pinned (log Q17): the planes whose highlights stayed clipped
+    /// in the shortest exposure, how many and the first and last
+    /// (`clipped_planes`, `clipped_first`, `clipped_last`), and whether the
+    /// clipped colours were lifted (`clipped_hue=lift`). Older engines omit
+    /// them.
+    pub clipped: Option<(u64, u64, u64)>,
+    pub clipped_lifted: bool,
 }
 
 impl HighlightUse {
@@ -488,6 +495,15 @@ impl HighlightUse {
                 Some("held") => Some(false),
                 _ => None,
             },
+            clipped: match (
+                field("clipped_planes").and_then(|n| n.parse().ok()),
+                field("clipped_first").and_then(|n| n.parse().ok()),
+                field("clipped_last").and_then(|n| n.parse().ok()),
+            ) {
+                (Some(n), Some(a), Some(b)) if n > 0 && a <= b => Some((n, a, b)),
+                _ => None,
+            },
+            clipped_lifted: field("clipped_hue") == Some("lift"),
         })
     }
 
@@ -507,12 +523,34 @@ impl HighlightUse {
                 .push_str("; the white ceiling was held at the clip, so unfused glints stay white"),
             None => {}
         }
+        if let Some((n, first, last)) = self.clipped {
+            let on = if n == 1 {
+                format!("plane {first}")
+            } else {
+                format!("{n} planes ({first} to {last})")
+            };
+            line.push_str(&format!(
+                "; highlights still clipped in the shortest exposure on {on}; colour there is not \
+                 true{}",
+                if self.clipped_lifted {
+                    " (clipped colours lifted)"
+                } else {
+                    ""
+                }
+            ));
+        }
         line
     }
 
     /// Every plane with a highlight group used it.
     pub(crate) fn complete(&self) -> bool {
         self.used == self.planes
+    }
+
+    /// Every plane used it and nothing stayed clipped in the shortest
+    /// exposure: the check reads without a warning.
+    pub(crate) fn clean(&self) -> bool {
+        self.complete() && self.clipped.is_none()
     }
 }
 
@@ -2490,6 +2528,41 @@ wrote           : result.partial.tiff (7032 x 4688, 16-bit RGB)\n";
             Some(h),
             "an impossible report is ignored"
         );
+        // Lane qf-pinned: planes still clipped in the shortest exposure.
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped_planes=128 \
+             clipped_first=4 clipped_last=137\n",
+        );
+        let h = progress.highlights.clone().unwrap();
+        assert!(h.complete() && !h.clean());
+        assert_eq!(
+            h.fact(),
+            "Used on 135 of 135 planes; highlights still clipped in the shortest exposure on 128 \
+             planes (4 to 137); colour there is not true"
+        );
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped_planes=1 \
+             clipped_first=40 clipped_last=40 clipped_hue=lift\n",
+        );
+        assert!(
+            progress
+                .highlights
+                .as_ref()
+                .unwrap()
+                .fact()
+                .ends_with("on plane 40; colour there is not true (clipped colours lifted)")
+        );
+        // The first build's token, or a malformed span, reads as nothing.
+        progress
+            .ingest("STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped=3251229\n");
+        assert!(progress.highlights.as_ref().unwrap().clean());
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped_planes=2 \
+             clipped_first=9 clipped_last=3\n",
+        );
+        assert!(progress.highlights.as_ref().unwrap().clean());
+        progress.ingest("STREHL_UI_PROGRESS event=highlights planes=151 used=151\n");
+        assert!(progress.highlights.as_ref().unwrap().clean());
     }
 
     #[test]

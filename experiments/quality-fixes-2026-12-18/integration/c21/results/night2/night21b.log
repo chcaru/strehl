@@ -1,0 +1,42 @@
+2026-12-19 17:53:03 seed c21-ggs-lift-gpu-lean: done before, master 79f7d1b2d8fd5d54
+2026-12-19 17:53:03 seed c20-ggs-off-cpu: done before, master 91beeb3103a076fb
+2026-12-19 17:53:03 start: units smooth-capture smooth-develop typical-cold typical-warm smooth-ladder pinned-cold pinned-warm c21-ggs-off-cpu c21-ggs-lift-cpu c21-ggs-lift-cpu-2 c21-ggs-off-cpu-2
+2026-12-19 17:53:04 smooth-capture: start; idle_s=372 wow=0 cpu_load=2 time=17:53
+2026-12-19 17:56:50 smooth-capture: stopped by the lane (runner pid 83972 and its tree): the runner held the lock that the smoothness driver's withlock18.sh waits for; runner fixed, restarted; the unit is redone whole
+2026-12-19 17:56:50 start: units smooth-capture smooth-develop typical-cold typical-warm smooth-ladder pinned-cold pinned-warm c21-ggs-off-cpu c21-ggs-lift-cpu c21-ggs-lift-cpu-2 c21-ggs-off-cpu-2
+2026-12-19 17:56:51 smooth-capture: start; idle_s=599 wow=0 cpu_load=0 time=17:56
+2026-12-19 17:59:31 smooth-capture: done (exit 0); idle_s=759 wow=0 cpu_load=4 time=17:59; {'lowest_available_gb': 33.9, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 17:59:32 smooth-develop: start; idle_s=760 wow=0 cpu_load=2 time=17:59
+2026-12-19 18:02:50 smooth-develop: done (exit 0); idle_s=958 wow=0 cpu_load=1 time=18:02; {'lowest_available_gb': 31.8, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 18:02:51 typical-cold: start; idle_s=959 wow=0 cpu_load=5 time=18:02
+2026-12-19 18:03:39 typical-cold: INCOMPLETE (exit 0, not complete); idle_s=1,007 wow=0 cpu_load=6 time=18:03; {'lowest_available_gb': 8.0, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 18:03:39 typical-cold failed by itself: stopped for the root
+2026-12-19 18:04:08 typical-cold: the night 11 product at the product's limits goes under the 10 GB line (lowest 8.0 GB; candidate 20's same cells went to 7.7 GB cold and 3.0 GB warm under the 5 GB line); typical-cold and typical-warm held for the root's decision; runner restarted with them held
+2026-12-19 18:04:08 start: units smooth-capture smooth-develop typical-cold typical-warm smooth-ladder pinned-cold pinned-warm c21-ggs-off-cpu c21-ggs-lift-cpu c21-ggs-lift-cpu-2 c21-ggs-off-cpu-2
+2026-12-19 18:04:09 smooth-ladder: start; idle_s=1,037 wow=0 cpu_load=1 time=18:04
+2026-12-19 18:04:48 the root's word (a): typical-cold and typical-warm may run under the 5 GB line, last, after the CPU identities; scripts changed (timing21.py C21_TIMING_LINE_GB, default 10); the runner in hand keeps them held and is restarted when it ends
+2026-12-19 18:09:35 smooth-ladder: done (exit 0); idle_s=1,363 wow=0 cpu_load=2 time=18:09; {'lowest_available_gb': 35.0, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 18:09:37 pinned-cold: start; idle_s=1,365 wow=0 cpu_load=3 time=18:09
+2026-12-19 18:13:35 pinned-cold: done (exit 0); idle_s=1,603 wow=0 cpu_load=0 time=18:13; {'lowest_available_gb': 11.3, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 18:13:36 pinned-warm: start; idle_s=1,604 wow=0 cpu_load=2 time=18:13
+2026-12-19 18:17:26 pinned-warm: done (exit 0); idle_s=1,834 wow=0 cpu_load=2 time=18:17; {'lowest_available_gb': 12.7, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 18:17:28 c21-ggs-off-cpu: start; idle_s=1,835 wow=0 cpu_load=1 time=18:17
+2026-12-19 18:34:01 c21-ggs-off-cpu: done (exit 0), master 91beeb3103a076fb; idle_s=2,829 wow=0 cpu_load=4 time=18:34; {'lowest_available_gb': 11.4, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 18:34:01 c21-ggs-off-cpu: identity holds (91beeb3103a076fb)
+2026-12-19 18:34:02 c21-ggs-lift-cpu: start; idle_s=2,830 wow=0 cpu_load=0 time=18:34
+2026-12-19 18:50:15 c21-ggs-lift-cpu: done (exit 0), master 79f7d1b2d8fd5d54; idle_s=3,803 wow=0 cpu_load=1 time=18:50; {'lowest_available_gb': 11.9, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 18:50:15 c21-ggs-lift-cpu: identity holds (79f7d1b2d8fd5d54)
+2026-12-19 18:50:16 c21-ggs-lift-cpu-2: start; idle_s=3,804 wow=0 cpu_load=6 time=18:50
+2026-12-19 19:06:53 c21-ggs-lift-cpu-2: done (exit 0), master 79f7d1b2d8fd5d54; idle_s=4,801 wow=0 cpu_load=1 time=19:06; {'lowest_available_gb': 12.0, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 19:06:53 c21-ggs-lift-cpu-2: identity holds (79f7d1b2d8fd5d54)
+2026-12-19 19:06:55 c21-ggs-off-cpu-2: start; idle_s=4,803 wow=0 cpu_load=2 time=19:06
+2026-12-19 19:23:26 c21-ggs-off-cpu-2: done (exit 0), master 91beeb3103a076fb; idle_s=5,794 wow=0 cpu_load=0 time=19:23; {'lowest_available_gb': 11.9, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 19:23:26 c21-ggs-off-cpu-2: identity holds (91beeb3103a076fb)
+2026-12-19 19:23:26 end: every unit done but the held ones: typical-cold typical-warm
+2026-12-19 19:25:30 restart for the two typical cells (5 GB line, the root's word); the automatic restart step had waited on itself (its own check matched its command line) and was stopped by the lane
+2026-12-19 19:25:30 start: units smooth-capture smooth-develop smooth-ladder pinned-cold pinned-warm c21-ggs-off-cpu c21-ggs-lift-cpu c21-ggs-lift-cpu-2 c21-ggs-off-cpu-2 typical-cold typical-warm
+2026-12-19 19:25:32 typical-cold: start; idle_s=5,920 wow=0 cpu_load=1 time=19:25
+2026-12-19 19:28:58 typical-cold: done (exit 0); idle_s=6,126 wow=0 cpu_load=0 time=19:28; {'lowest_available_gb': 8.4, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 19:28:59 typical-warm: start; idle_s=6,127 wow=0 cpu_load=1 time=19:28
+2026-12-19 19:32:54 typical-warm: done (exit 0); idle_s=6,362 wow=0 cpu_load=2 time=19:32; {'lowest_available_gb': 7.9, 'pagefile_rise_gb': 0.0, 'paged': False}
+2026-12-19 19:32:54 end: every unit done

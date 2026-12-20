@@ -1,0 +1,8 @@
+# qf-review-pinned batch 3, the review's prototype build (2036fe231 + lift-prototype.patch): the `lift` value on
+# the 12-05 capture; white and off again with the prototype build (must equal 025e6fcb and 3e15e96f); exports.
+stack ggs-lift D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned\work\ggs-lift\out STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-white-proto D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned\work\ggs-white-proto\out STREHL_HIGHLIGHT_PINNED_HUE=white MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-off-proto D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned\work\ggs-off-proto\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+develop ggs-lift-sdr C:\strehl-scratch\impl\qf-review-pinned\work\ggs-lift\out\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json sdr C:\strehl-scratch\impl\qf-review-pinned\exports\ggs-lift-sdr.tiff
+develop ggs-lift-hdr C:\strehl-scratch\impl\qf-review-pinned\work\ggs-lift\out\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json 2 C:\strehl-scratch\impl\qf-review-pinned\exports\ggs-lift-HDR.avif
+develop ggs-white-offtone-sdr C:\strehl-scratch\impl\qf-review-pinned\work\ggs-white-offtone\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json sdr C:\strehl-scratch\impl\qf-review-pinned\exports\ggs-white-offtone-sdr.tiff

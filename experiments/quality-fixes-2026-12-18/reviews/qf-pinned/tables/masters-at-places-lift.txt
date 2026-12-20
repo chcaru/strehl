@@ -1,0 +1,23 @@
+violet 765
+   off          log2 R/G +0.52 B/G +0.75, G median 3.452
+   white        log2 R/G +0.04 B/G +0.14, G median 5.220
+   lift         log2 R/G +0.03 B/G +0.14, G median 5.213
+   ladder@7,11  log2 R/G -0.34 B/G -0.28, G median 6.574
+flame (off only) 14861
+   off          log2 R/G -1.02 B/G -1.15, G median 0.872
+   white        log2 R/G -0.71 B/G -0.64, G median 0.641
+   lift         log2 R/G -0.71 B/G -0.64, G median 0.640
+   ladder@7,11  log2 R/G -0.58 B/G -0.52, G median 0.599
+flame (white changed most) 6001
+   off          log2 R/G -1.17 B/G -1.69, G median 0.668
+   white        log2 R/G -0.55 B/G -0.41, G median 0.325
+   lift         log2 R/G -0.52 B/G -0.41, G median 0.324
+   ladder@7,11  log2 R/G -0.27 B/G -0.23, G median 0.293
+rim (white blue, off not) 1876
+   off          log2 R/G -0.29 B/G +0.01, G median 1.695
+   white        log2 R/G -0.16 B/G +0.43, G median 1.253
+   lift         log2 R/G -0.16 B/G +0.43, G median 1.252
+   ladder@7,11  log2 R/G -0.20 B/G +0.34, G median 1.186
+off violet px (window) 765  bright-green px near the plateau 14861
+white violet px (window) 197  bright-green px near the plateau 4636
+lift violet px (window) 177  bright-green px near the plateau 4495

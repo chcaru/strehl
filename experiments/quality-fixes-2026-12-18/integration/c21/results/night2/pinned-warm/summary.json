@@ -1,0 +1,15 @@
+{
+ "cell": "c21-pinned",
+ "cold": false,
+ "repeats": 3,
+ "complete": true,
+ "start": "2026-12-19 18:13:36",
+ "exes": {
+  "C:\\strehl-scratch\\impl\\integration\\c21b\\package\\strehl-cli.exe": "6c7608ea35da9cb2e25d768b1897fce62aa201f6a28e40b1a57ca6e78b5452c8"
+ },
+ "cpus": 32,
+ "idle_before": "idle_s=1,605 wow=0 cpu_load=3 time=18:13",
+ "renders": 6,
+ "end": "2026-12-19 18:17:23",
+ "idle_after": "idle_s=1,832 wow=0 cpu_load=0 time=18:17"
+}

@@ -1,0 +1,3 @@
+# Candidate 21, step 3, the review's third identity: lift on the dragonfly (fused, 0 pinned) equals off, 75458842...
+stack c21-dfly-lift D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\integration\c21\work\c21-dfly-lift\out EXE=c21 STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
+stack c21-dfly-off D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\integration\c21\work\c21-dfly-off\out EXE=c21 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt

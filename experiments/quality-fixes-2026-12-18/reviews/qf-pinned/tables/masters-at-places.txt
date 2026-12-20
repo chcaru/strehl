@@ -1,0 +1,16 @@
+violet 765
+   off          log2 R/G +0.52 B/G +0.75, G median 3.452
+   white        log2 R/G +0.04 B/G +0.14, G median 5.220
+   ladder@7,11  log2 R/G -0.34 B/G -0.28, G median 6.574
+violet, dilated 3 px (registration slack) 5568
+   off          log2 R/G +0.05 B/G +0.14, G median 4.808
+   white        log2 R/G -0.02 B/G +0.07, G median 5.643
+   ladder@7,11  log2 R/G -0.36 B/G -0.30, G median 6.458
+flame (off only) 14861
+   off          log2 R/G -1.02 B/G -1.15, G median 0.872
+   white        log2 R/G -0.71 B/G -0.64, G median 0.641
+   ladder@7,11  log2 R/G -0.58 B/G -0.52, G median 0.599
+flame (white changed most) 6001
+   off          log2 R/G -1.17 B/G -1.69, G median 0.668
+   white        log2 R/G -0.55 B/G -0.41, G median 0.325
+   ladder@7,11  log2 R/G -0.27 B/G -0.23, G median 0.293

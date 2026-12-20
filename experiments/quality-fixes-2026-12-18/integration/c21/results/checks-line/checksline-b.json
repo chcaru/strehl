@@ -1,0 +1,176 @@
+{
+ "c21-ggs-off C:\\strehl-scratch\\impl\\integration\\c21\\desk\\c21b\\Strehl.exe": {
+  "launch": 0,
+  "checks": [
+   {
+    "fact": "135 of 135 \u00b7 none refused",
+    "mark": "fine",
+    "title": "Every plane read and placed"
+   },
+   {
+    "fact": "135 of 135 planes assembled from four shots",
+    "mark": "fine",
+    "title": "Four-shot planes"
+   },
+   {
+    "fact": "ON (sidecar-override), reference frame 67, 135 placed / 0 refused, 0.0 s \u00b7 held-out error not measured",
+    "mark": "fact",
+    "title": "Alignment"
+   },
+   {
+    "fact": "Restored with a stored lens cutoff (0.768 cycles/px from stack-1795371396674-6430, focus 16120; this stack 23023): this stack could not measure its own \u00b7 118 of 200 tiles measured (82 near clipping) \u00b7 glints carried around the filter",
+    "mark": "look",
+    "title": "Optical restoration"
+   },
+   {
+    "fact": "Used on 135 of 135 planes; highlights still clipped in the shortest exposure on 135 planes (1 to 135); colour there is not true",
+    "mark": "look",
+    "title": "Highlight groups"
+   },
+   {
+    "fact": "base members 0.056 / 0.050 px rms across / down over 135 groups; highlight members 0.086 / 0.075 px rms across / down over 68 groups",
+    "mark": "fact",
+    "title": "Stand stillness"
+   },
+   {
+    "fact": "13.18 % of samples brought into sRGB by the knee (limit 1.36)",
+    "mark": "fact",
+    "title": "Colour outside sRGB"
+   },
+   {
+    "fact": "Measured on this stack and applied",
+    "mark": "fine",
+    "title": "Colour fringe refinement"
+   },
+   {
+    "fact": "Field of view scaled to 0.9907 so every frame covers every pixel (0.9 % of the width dropped)",
+    "mark": "fine",
+    "title": "Field of view"
+   },
+   {
+    "fact": "No run of near-empty planes at either end",
+    "mark": "fact",
+    "title": "Empty planes at the ends"
+   },
+   {
+    "fact": "No recorded detail to place",
+    "mark": "fact",
+    "title": "Range covers the subject"
+   },
+   {
+    "fact": "Not measured for this render",
+    "mark": "fact",
+    "title": "Soft spots"
+   },
+   {
+    "fact": "Not measured (four-shot gains only)",
+    "mark": "fact",
+    "title": "Light steady"
+   }
+  ],
+  "highlights": [
+   {
+    "fact": "Used on 135 of 135 planes; highlights still clipped in the shortest exposure on 135 planes (1 to 135); colour there is not true",
+    "mark": "look",
+    "title": "Highlight groups"
+   },
+   {
+    "fact": "base members 0.056 / 0.050 px rms across / down over 135 groups; highlight members 0.086 / 0.075 px rms across / down over 68 groups",
+    "mark": "fact",
+    "title": "Stand stillness"
+   }
+  ],
+  "shutdown": 0,
+  "screenshot": [
+   0,
+   "png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c21\\\\checksline\\\\c21-ggs-off-c21b-stack.png.log\",\"pid\":107616,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":857763}}"
+  ]
+ },
+ "b-dfly-off C:\\strehl-scratch\\impl\\integration\\c21\\desk\\c21b\\Strehl.exe": {
+  "launch": 0,
+  "checks": [
+   {
+    "fact": "151 of 151 \u00b7 none refused",
+    "mark": "fine",
+    "title": "Every plane read and placed"
+   },
+   {
+    "fact": "151 of 151 planes assembled from four shots",
+    "mark": "fine",
+    "title": "Four-shot planes"
+   },
+   {
+    "fact": "ON (sidecar-override), reference frame 75, 151 placed / 0 refused, 0.0 s \u00b7 held-out error not measured",
+    "mark": "fact",
+    "title": "Alignment"
+   },
+   {
+    "fact": "Restored with a stored lens cutoff (0.740 cycles/px from stack-1795300522964-6430, focus 31741; this stack 32662): this stack could not measure its own \u00b7 74 of 200 tiles measured (126 near clipping) \u00b7 glints carried around the filter",
+    "mark": "look",
+    "title": "Optical restoration"
+   },
+   {
+    "fact": "Used on 151 of 151 planes",
+    "mark": "fine",
+    "title": "Highlight groups"
+   },
+   {
+    "fact": "base members 0.084 / 0.145 px rms across / down over 151 groups; highlight members 0.119 / 0.177 px rms across / down over 72 groups",
+    "mark": "fact",
+    "title": "Stand stillness"
+   },
+   {
+    "fact": "5.51 % of samples brought into sRGB by the knee (limit 1.24)",
+    "mark": "fact",
+    "title": "Colour outside sRGB"
+   },
+   {
+    "fact": "Measured on this stack and applied",
+    "mark": "fine",
+    "title": "Colour fringe refinement"
+   },
+   {
+    "fact": "Field of view scaled to 0.9872 so every frame covers every pixel (1.3 % of the width dropped)",
+    "mark": "fine",
+    "title": "Field of view"
+   },
+   {
+    "fact": "No run of near-empty planes at either end",
+    "mark": "fact",
+    "title": "Empty planes at the ends"
+   },
+   {
+    "fact": "No recorded detail to place",
+    "mark": "fact",
+    "title": "Range covers the subject"
+   },
+   {
+    "fact": "Not measured for this render",
+    "mark": "fact",
+    "title": "Soft spots"
+   },
+   {
+    "fact": "Not measured (four-shot gains only)",
+    "mark": "fact",
+    "title": "Light steady"
+   }
+  ],
+  "highlights": [
+   {
+    "fact": "Used on 151 of 151 planes",
+    "mark": "fine",
+    "title": "Highlight groups"
+   },
+   {
+    "fact": "base members 0.084 / 0.145 px rms across / down over 151 groups; highlight members 0.119 / 0.177 px rms across / down over 72 groups",
+    "mark": "fact",
+    "title": "Stand stillness"
+   }
+  ],
+  "shutdown": 0,
+  "screenshot": [
+   0,
+   ".png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c21\\\\checksline\\\\b-dfly-off-c21b-stack.png.log\",\"pid\":52500,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1294849}}"
+  ]
+ }
+}

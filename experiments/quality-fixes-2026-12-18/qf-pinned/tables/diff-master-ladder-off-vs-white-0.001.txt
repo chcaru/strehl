@@ -1,0 +1,11 @@
+# changed pixels 644 of 60217344 (0.00107 %), components 6, tiles with a change 2, unit linear master, change >= 0.001
+# components: size x0 y0 x1 y1 largest_change
+C	331	4900	4616	4924	4636	1.7400
+C	214	4865	4668	4884	4689	0.9954
+C	53	4903	4638	4914	4645	0.0024
+C	29	4929	4622	4934	4631	0.0012
+C	12	4863	4678	4866	4685	0.0016
+C	5	4866	4685	4869	4688	0.0019
+# tiles (256 px): changed_px x y largest_change
+T	642	4864	4608	1.7400
+T	2	4608	4608	0.0011

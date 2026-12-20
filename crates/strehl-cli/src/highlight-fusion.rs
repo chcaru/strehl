@@ -1850,6 +1850,125 @@ fn ramp(v: u16, black: f32, full: f32) -> f32 {
     u * u * (3.0 - 2.0 * u)
 }
 
+/// `STREHL_HIGHLIGHT_PINNED_HUE` (lane qf-pinned, log Q17): what the blend
+/// takes where the companion itself pins. Unset, empty or `off`: each
+/// colour's own companion sample, as before (byte-identical). `lift`: at a
+/// photosite where any colour's companion sample reaches its pin
+/// (`companion_pin`, raw), each colour whose own sample is at [`LIFT_OWN`]
+/// of that pin or more (clipped, or nearly) is raised to the photosite's
+/// largest white-balanced level (the largest of its colours' samples times
+/// their gains, over the colour's gain); it is never lowered, and a colour
+/// under that share keeps its sample. A colour clipped even in the shortest
+/// exposure (green on a green-white specular) is so no longer drawn below
+/// the colours that are not (violet inside white, green flames beside it),
+/// while a saturated glint whose dominant colour clips keeps its hue: that
+/// colour is already the largest, and the others are not touched. (The
+/// first build's `white`, every colour set to that level, greyed such
+/// glints; review of lane qf-pinned, section D.) Without colour carry the
+/// photosite's colours are the quad's four sites. The lateral-colour
+/// preview takes each colour's own sample whatever the value
+/// ([`plan_for`]), so its measurements are the off render's.
+pub(crate) const PINNED_HUE_ENV: &str = "STREHL_HIGHLIGHT_PINNED_HUE";
+
+/// [`PINNED_HUE_ENV`]'s value.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum PinnedHue {
+    #[default]
+    Off,
+    Lift,
+}
+
+/// [`PinnedHue::Lift`]: a colour counts as clipped from this share of the
+/// companion's pin (a sample interpolated beside a clipped one reads a
+/// little under it). The review's prototype value, not tuned.
+pub(crate) const LIFT_OWN: f32 = 0.9;
+
+fn parse_pinned_hue(v: Option<&str>) -> std::result::Result<PinnedHue, String> {
+    match v.map(str::trim) {
+        None | Some("") | Some("off") => Ok(PinnedHue::Off),
+        Some("lift") => Ok(PinnedHue::Lift),
+        Some(other) => Err(format!("{PINNED_HUE_ENV}={other:?}: expected off or lift")),
+    }
+}
+
+/// [`PINNED_HUE_ENV`], read once.
+pub(crate) fn pinned_hue() -> Result<PinnedHue> {
+    static CHOICE: std::sync::OnceLock<std::result::Result<PinnedHue, String>> =
+        std::sync::OnceLock::new();
+    CHOICE
+        .get_or_init(|| parse_pinned_hue(std::env::var(PINNED_HUE_ENV).ok().as_deref()))
+        .clone()
+        .map_err(|e| anyhow::anyhow!(e))
+}
+
+/// The fold planes holding the colours of one photosite ([`fold_sites`]):
+/// with colour carry, each CFA site and its two carried channels; without,
+/// the quad's four CFA sites.
+const PINNED_GROUPS_CARRY: [[usize; 3]; 4] = [[0, 4, 5], [1, 6, 7], [2, 8, 9], [3, 10, 11]];
+const PINNED_GROUP_QUAD: [usize; 4] = [0, 1, 2, 3];
+
+/// The planes sharing plane `p`'s photosite ([`PINNED_GROUPS_CARRY`]).
+fn pinned_group(p: usize, carry: bool) -> &'static [usize] {
+    if carry {
+        PINNED_GROUPS_CARRY
+            .iter()
+            .find(|g| g.contains(&p))
+            .map_or(&PINNED_GROUP_QUAD[..0], |g| &g[..])
+    } else {
+        &PINNED_GROUP_QUAD
+    }
+}
+
+/// [`PinnedHue::Lift`]'s value for a colour whose raw companion sample is
+/// `v` and whose inverse white-balance gain is `inv`, where its photosite's
+/// colours reach `raw` at most raw, `wb` at most white balanced (each sample
+/// times its gain), and `open` at most white balanced among the colours under
+/// [`LIFT_OWN`] of the pin (the unclipped ones; [`LIFT_NONE`] when every colour
+/// is at or over it). Once `raw` reaches the companion's pin and `v` is at
+/// [`LIFT_OWN`] of it, `v` is raised to the unclipped colours' level, the
+/// larger of `v` and `open * inv`: a clipped colour is at least as bright as
+/// what the photosite measured truly, and no more is known. A second clipped
+/// or near-clipped colour of a saturated glint is so not raised to the first
+/// (an orange glint stays orange, a deep blue one blue; re-review of lane
+/// qf-pinned, section 1). When every colour is clipped there is no unclipped
+/// level and each is raised to the largest balanced level, `wb`: the site is
+/// drawn white, its only lower bound. Else `v` (the device's `hl_blend`,
+/// operand for operand).
+#[inline]
+fn pinned_lift(v: f32, inv: f32, [raw, wb, open]: [f32; 3], companion_pin: f32) -> f32 {
+    if raw >= companion_pin && v >= LIFT_OWN * companion_pin {
+        let level = if open > LIFT_NONE_BELOW { open } else { wb };
+        v.max(level * inv)
+    } else {
+        v
+    }
+}
+
+/// [`pinned_largest`]'s unclipped level when no colour is unclipped (the
+/// device stores the same), and the bound under which a level reads as none.
+pub(crate) const LIFT_NONE: f32 = -1.0e30;
+const LIFT_NONE_BELOW: f32 = -1.0e29;
+
+/// [`PinnedHue::Lift`] in a CPU blend: the plane's inverse gain, and its
+/// photosite's largest raw, white-balanced and unclipped white-balanced
+/// companion samples by full quad index ([`pinned_largest`]).
+type LiftBlend<'a> = (f32, &'a (dyn Fn(usize) -> [f32; 3] + Sync));
+
+/// The largest raw and white-balanced companion samples of `samples`
+/// (`(raw, gain)`), and the largest white-balanced among those under `share`
+/// (the unclipped colours), as [`pinned_lift`] takes them; `-inf`, `-inf`
+/// and [`LIFT_NONE`] for none.
+#[inline]
+fn pinned_largest(samples: impl Iterator<Item = (f32, f32)>, share: f32) -> [f32; 3] {
+    samples.fold(
+        [f32::NEG_INFINITY, f32::NEG_INFINITY, LIFT_NONE],
+        |[r, w, o], (v, g)| {
+            let b = v * g;
+            [r.max(v), w.max(b), if v < share { o.max(b) } else { o }]
+        },
+    )
+}
+
 // ---------------------------------------------------------------------------
 // assembled samples of a group (no interpolation of colour)
 // ---------------------------------------------------------------------------
@@ -2893,6 +3012,8 @@ pub(crate) struct Fusion {
     /// After the blend: planes 1 and 2's weights where blended, for the
     /// variance.
     weights: Option<[Vec<f32>; 2]>,
+    /// [`PINNED_HUE_ENV`].
+    pinned: PinnedHue,
 }
 
 /// The ramp's start and span, the pin, and the companion's pin, as the
@@ -2935,6 +3056,13 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
     let Some(r) = companion_of(&i.frame.path) else {
         return Ok(None);
     };
+    // A value the switch does not know fails the render, not the frame. The
+    // lateral-colour preview blends as off, so the refinement it measures,
+    // and the reference tiles it predicts, are the off render's.
+    let pinned = match pinned_hue()? {
+        PinnedHue::Lift if crate::merge_cmd::ca_preview_active() => PinnedHue::Off,
+        chosen => chosen,
+    };
     // The fold has come this far in its pass: companions only earlier frames
     // used need not stay decoded ([`evict`]).
     if i.bands.is_none()
@@ -2944,7 +3072,7 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
         FOLD_AT.fetch_max(pos, std::sync::atomic::Ordering::Relaxed);
     }
     match prepare(&i, &r, mode) {
-        Ok(f) => Ok(Some(f)),
+        Ok(f) => Ok(Some(Fusion { pinned, ..f })),
         // A partial consumer without the fold's measurements: silently the
         // base exposure (the fold's account stands).
         Err(Refusal(why)) if why.is_empty() => Ok(None),
@@ -3779,6 +3907,7 @@ fn prepare(
         record,
         started,
         weights: None,
+        pinned: PinnedHue::Off,
     })
 }
 
@@ -3845,6 +3974,12 @@ impl Fusion {
             pin,
             companion_pin,
         )
+    }
+
+    /// [`PINNED_HUE_ENV`] is `lift` for this frame: the device blends each
+    /// photosite's colours as [`Self::apply_planes`] does.
+    pub(crate) fn pinned_lift(&self) -> bool {
+        self.pinned == PinnedHue::Lift
     }
 
     /// The frame was staged on the device with counts under `tag`: its
@@ -3946,11 +4081,15 @@ impl Fusion {
         if gather_bands.iter().any(|&b| b) {
             let row_gathered = |py: usize| gather_bands[py / band_rows] && wanted(py);
             // Blend one site's plane from the companion's samples `value`
-            // (by full quad index; `None` where it has none).
+            // (by full quad index; `None` where it has none). With
+            // `lift` ([`PinnedHue::Lift`]), the plane's inverse gain and
+            // its photosite's largest raw and white-balanced companion
+            // samples ([`pinned_lift`]); the counts stay `value`'s.
             let blend = |s: usize,
                          plane: &mut [f32],
                          weight: Option<&mut [f32]>,
-                         value: &(dyn Fn(usize) -> Option<f32> + Sync)|
+                         value: &(dyn Fn(usize) -> Option<f32> + Sync),
+                         lift: Option<LiftBlend<'_>>|
              -> Counts {
                 let (dx, dy, _) = sites[s];
                 let (ox, oy) = (dx as f64 * 0.5, dy as f64 * 0.5);
@@ -3982,10 +4121,15 @@ impl Fusion {
                             continue;
                         }
                         let pinned = near >= CONTAINER_MAX_DN - 2;
-                        let v = value(py * gw + px);
+                        let fi = py * gw + px;
+                        let v = value(fi);
                         if let Some(v) = v {
                             let keep = 1.0 - w;
-                            *x = *x * keep + (k * v) * w;
+                            let b = match lift {
+                                None => v,
+                                Some((inv, m)) => pinned_lift(v, inv, m(fi), companion_pin),
+                            };
+                            *x = *x * keep + (k * b) * w;
                             c[0] += 1;
                             if w >= 1.0 {
                                 c[1] += 1;
@@ -4024,6 +4168,12 @@ impl Fusion {
                 anyhow::bail!("a CPU fusion without its companion's frames");
             };
             let (mut m1, group) = held.item.take().expect("held");
+            let lifted = self.pinned == PinnedHue::Lift;
+            let cgain = crate::align_cmd::wb_gains(&m1.wb_coeffs);
+            // With `lift`, the native sites' samples and coverage are kept
+            // until every colour of a photosite is in hand, then blended
+            // with the carried ones below.
+            let mut native: Vec<(Vec<f32>, Vec<bool>)> = Vec::new();
             let [w1, w2] = &mut weights;
             let mut w1 = Some(&mut w1[..]);
             let mut w2 = Some(&mut w2[..]);
@@ -4038,13 +4188,24 @@ impl Fusion {
                 self.carry,
                 |(dx, dy), dst, cover, inv| {
                     let s = dy * 2 + dx;
+                    if lifted {
+                        if native.len() <= s {
+                            native.resize_with(s + 1, Default::default);
+                        }
+                        let n = geom.pixels();
+                        native[s] = (
+                            dst[..n].par_iter().map(|&d| d * inv).collect(),
+                            cover[..n].to_vec(),
+                        );
+                        return;
+                    }
                     let weight = match s {
                         1 => w1.take(),
                         2 => w2.take(),
                         _ => None,
                     };
                     let value = |fi: usize| cover[fi].then(|| dst[fi] * inv);
-                    let c = blend(s, &mut planes[s], weight, &value);
+                    let c = blend(s, &mut planes[s], weight, &value, None);
                     for (a, b) in counts.iter_mut().zip(c) {
                         *a += b;
                     }
@@ -4068,10 +4229,56 @@ impl Fusion {
                     scratch.carried.len() >= CARRIED_SITES.len(),
                     "the companion's carried channels are missing"
                 );
+            }
+            if lifted {
+                anyhow::ensure!(
+                    native.len() == 4,
+                    "the companion's sites were not all gathered"
+                );
+                let carried = &scratch.carried;
+                // Plane `p`'s companion sample at full quad index `fi`.
+                let sample = |p: usize, fi: usize| -> Option<f32> {
+                    if p < 4 {
+                        let (v, c) = &native[p];
+                        c[fi].then_some(v[fi])
+                    } else {
+                        Some(carried[p - 4][fi])
+                    }
+                };
+                let planes_n = if self.carry {
+                    4 + CARRIED_SITES.len()
+                } else {
+                    4
+                };
+                // The companion's white balance, as the device takes it.
+                let gain = cgain;
+                for (p, plane) in planes.iter_mut().enumerate().take(planes_n) {
+                    let group = pinned_group(p, self.carry);
+                    let value = |fi: usize| sample(p, fi);
+                    let largest = |fi: usize| {
+                        pinned_largest(
+                            group
+                                .iter()
+                                .filter_map(|&q| sample(q, fi).map(|v| (v, gain[sites[q].2]))),
+                            LIFT_OWN * companion_pin,
+                        )
+                    };
+                    let inv = 1.0 / gain[sites[p].2];
+                    let weight = match p {
+                        1 => w1.take(),
+                        2 => w2.take(),
+                        _ => None,
+                    };
+                    let c = blend(p, plane, weight, &value, Some((inv, &largest)));
+                    for (a, b) in counts.iter_mut().zip(c) {
+                        *a += b;
+                    }
+                }
+            } else if self.carry {
                 for k in 0..CARRIED_SITES.len() {
                     let carried = &scratch.carried[k];
                     let value = |fi: usize| Some(carried[fi]);
-                    let c = blend(4 + k, &mut planes[4 + k], None, &value);
+                    let c = blend(4 + k, &mut planes[4 + k], None, &value, None);
                     for (a, b) in counts.iter_mut().zip(c) {
                         *a += b;
                     }
@@ -4588,7 +4795,59 @@ pub(crate) fn report_use() {
         s.fused.len(),
         s.refused.values().next().map(String::as_str),
         raised.then(|| if ceiling_guarded() { "held" } else { "raised" }),
+        still_clipped(&s).map(|c| (c, matches!(pinned_hue(), Ok(PinnedHue::Lift)))),
     );
+}
+
+/// Lane qf-pinned (log Q17): a plane counts as still clipped when its fused
+/// frame holds this many samples whose companion sample is near its own pin.
+/// Samples are counted per colour plane, so about 256 is about 64 quads, the
+/// capture's own reaction threshold (`REACT_MIN_SITES`, log Q8): a highlight
+/// the shortest exposure did not hold, not a few stray photosites. The
+/// owner's renders other than the green-gold scarab of 2026-12-05 hold 0 or
+/// 1 in a whole stack.
+const STILL_CLIPPED_PLANE_MIN: usize = 256;
+
+/// The planes whose highlights stayed clipped even in the shortest exposure
+/// ([`STILL_CLIPPED_PLANE_MIN`]): how many, the first and the last.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct StillClipped {
+    pub(crate) planes: usize,
+    pub(crate) first: u64,
+    pub(crate) last: u64,
+}
+
+/// [`StillClipped`] of a render's fused frames; `None` when no plane counts.
+fn still_clipped(s: &Stats) -> Option<StillClipped> {
+    let planes: Vec<u64> = s
+        .fused
+        .iter()
+        .filter(|(_, r)| r.companion_pinned >= STILL_CLIPPED_PLANE_MIN)
+        .map(|(&plane, _)| plane)
+        .collect();
+    Some(StillClipped {
+        planes: planes.len(),
+        first: *planes.first()?,
+        last: *planes.last()?,
+    })
+}
+
+/// The plain words for [`still_clipped`], as the render's highlights line
+/// and the desktop's check say them.
+fn still_clipped_words(c: StillClipped, lifted: bool) -> String {
+    let on = if c.planes == 1 {
+        format!("plane {}", c.first)
+    } else {
+        format!("{} planes ({} to {})", c.planes, c.first, c.last)
+    };
+    format!(
+        "highlights still clipped in the shortest exposure on {on}; colour there is not true{}",
+        if lifted {
+            " (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)"
+        } else {
+            ""
+        }
+    )
 }
 
 /// The render's summary line, when it had highlight companions.
@@ -4695,6 +4954,11 @@ fn summary_of(s: &Stats) -> Option<String> {
         .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), k| {
             (a.min(*k), b.max(*k))
         });
+    let lifted = matches!(pinned_hue(), Ok(PinnedHue::Lift));
+    let plan_note = match still_clipped(s) {
+        Some(c) => format!("{plan_note}; {}", still_clipped_words(c, lifted)),
+        None => plan_note,
+    };
     Some(format!(
         "highlights      : {} planes fused ({} of them a demoted base group's member 1, {} with a \
          demoted highlight group's member 1), {} the base exposure alone; ratio {:.3}-{:.3}; {sites} \
@@ -5558,6 +5822,217 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Lane qf-pinned: the switch reads off, lift, or fails.
+    #[test]
+    fn the_pinned_hue_switch_is_off_unless_lift_and_refuses_anything_else() {
+        assert_eq!(parse_pinned_hue(None), Ok(PinnedHue::Off));
+        assert_eq!(parse_pinned_hue(Some("")), Ok(PinnedHue::Off));
+        assert_eq!(parse_pinned_hue(Some("off")), Ok(PinnedHue::Off));
+        assert_eq!(parse_pinned_hue(Some(" lift ")), Ok(PinnedHue::Lift));
+        assert!(
+            parse_pinned_hue(Some("white")).is_err(),
+            "the first build's value is gone"
+        );
+        assert!(parse_pinned_hue(Some("Lift")).is_err());
+        assert_eq!(PinnedHue::default(), PinnedHue::Off);
+    }
+
+    /// Each photosite group is one site's three colours, the same
+    /// photosite in every plane of it ([`fold_sites`]).
+    #[test]
+    fn a_pinned_group_is_one_photosites_three_colours() {
+        let sites = fold_sites(true);
+        for p in 0..sites.len() {
+            let g = pinned_group(p, true);
+            assert!(g.contains(&p), "plane {p} in its own group");
+            let (dx, dy, _) = sites[p];
+            let mut colours: Vec<usize> = g
+                .iter()
+                .map(|&q| {
+                    assert_eq!((sites[q].0, sites[q].1), (dx, dy), "plane {q} beside {p}");
+                    sites[q].2
+                })
+                .collect();
+            colours.sort_unstable();
+            assert_eq!(colours, vec![0, 1, 2], "plane {p}'s group");
+        }
+        for p in 0..4 {
+            assert_eq!(pinned_group(p, false), &[0, 1, 2, 3]);
+        }
+    }
+
+    /// Lane qf-pinned: a plane counts as still clipped from 256 samples near
+    /// the companion's own pin; the words name the planes.
+    #[test]
+    fn still_clipped_planes_count_from_256_samples_and_are_named() {
+        let mut s = Stats::default();
+        assert_eq!(still_clipped(&s), None);
+        let put = |s: &mut Stats, plane: u64, n: usize| {
+            s.fused.insert(
+                plane,
+                Record {
+                    companion_pinned: n,
+                    ..Default::default()
+                },
+            );
+        };
+        // A handful of photosites in a few frames (the ladder capture: 6
+        // samples in a whole stack) says nothing, nor do 255 on one plane.
+        put(&mut s, 3, 4);
+        put(&mut s, 9, 2);
+        put(&mut s, 12, 255);
+        assert_eq!(still_clipped(&s), None);
+        put(&mut s, 40, 256);
+        assert_eq!(
+            still_clipped(&s),
+            Some(StillClipped {
+                planes: 1,
+                first: 40,
+                last: 40
+            })
+        );
+        assert_eq!(
+            still_clipped_words(still_clipped(&s).unwrap(), false),
+            "highlights still clipped in the shortest exposure on plane 40; colour there is not true"
+        );
+        put(&mut s, 4, 32_903);
+        put(&mut s, 137, 14_674);
+        let c = still_clipped(&s).unwrap();
+        assert_eq!((c.planes, c.first, c.last), (3, 4, 137));
+        assert_eq!(
+            still_clipped_words(c, false),
+            "highlights still clipped in the shortest exposure on 3 planes (4 to 137); colour there is \
+             not true"
+        );
+        assert!(
+            still_clipped_words(c, true)
+                .ends_with("not true (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)")
+        );
+    }
+
+    /// `lift` on raw samples of one photosite with the A7CR's balance.
+    fn lifted(raw: [f32; 3], gain: [f32; 3], cp: f32) -> [f32; 3] {
+        let m = pinned_largest((0..3).map(|c| (raw[c], gain[c])), LIFT_OWN * cp);
+        std::array::from_fn(|c| pinned_lift(raw[c], 1.0 / gain[c], m, cp))
+    }
+
+    /// log2 R/G and log2 B/G once white-balanced.
+    fn hue(raw: [f32; 3], gain: [f32; 3]) -> [f32; 2] {
+        let b: [f32; 3] = std::array::from_fn(|c| raw[c] * gain[c]);
+        [(b[0] / b[1]).log2(), (b[2] / b[1]).log2()]
+    }
+
+    /// The 12-05 case is lifted towards neutral; saturated glints that clip
+    /// in every rung keep their hue (where the first build's `white` drew
+    /// them grey); nothing unclipped moves and nothing is lowered.
+    #[test]
+    fn lift_raises_only_clipped_colours_and_keeps_saturated_glints() {
+        let full = 16383.0f32 - 512.0;
+        let (_, _, cp) = ramp_levels(full);
+        let gain = [2.6f32, 1.0, 1.6];
+        // The green-gold scarab of 2026-12-05: green pinned in the shortest
+        // rung, red and blue true, violet once balanced (log2 R/G +0.23,
+        // B/G +0.40 as the review read the RAW frames).
+        let scarab = [
+            0.995 * full * 2f32.powf(0.23) / 2.6,
+            0.995 * full,
+            0.995 * full * 2f32.powf(0.40) / 1.6,
+        ];
+        let h0 = hue(scarab, gain);
+        assert!((h0[0] - 0.23).abs() < 1e-4 && (h0[1] - 0.40).abs() < 1e-4);
+        let out = lifted(scarab, gain, cp);
+        assert_eq!(
+            [out[0], out[2]],
+            [scarab[0], scarab[2]],
+            "red and blue keep their samples"
+        );
+        assert!(out[1] > scarab[1], "green is raised");
+        let h = hue(out, gain);
+        assert!(
+            h[1].abs() < 1e-4,
+            "green raised to blue's balanced level: {h:?}"
+        );
+        assert!((h[0] - (0.23 - 0.40)).abs() < 1e-4, "{h:?}");
+        // A blue structural glint whose blue clips in every rung (true log2
+        // B/G about +1.74; the review's case): unchanged, blue is already the
+        // largest and red and green are under the share.
+        let blue = [0.10 * full, 0.30 * full, 0.995 * full];
+        assert_eq!(lifted(blue, gain, cp), blue);
+        // A saturated green glint: unchanged.
+        let green = [0.08 * full, 0.995 * full, 0.20 * full];
+        assert_eq!(lifted(green, gain, cp), green);
+        // A violet glint with red and blue over the pin: no colour under the
+        // share is brighter than either, so neither rises: it keeps off's
+        // violet.
+        let violet = [0.99 * full, 0.30 * full, 0.995 * full];
+        assert_eq!(lifted(violet, gain, cp), violet);
+        // A real violet glint with nothing clipped: unchanged.
+        let real = [0.36 * full, 0.30 * full, 0.59 * full];
+        assert_eq!(lifted(real, gain, cp), real);
+        // Just under the companion's pin: nothing triggers.
+        let near = [0.3 * full, cp - 1.0, 0.95 * full];
+        assert_eq!(lifted(near, gain, cp), near);
+        // The re-review's four cases (section 1): a second bright colour of a
+        // saturated glint is not raised to the clipped first. A red-orange
+        // glint, red and green clipped (the first lift drew it yellow, green
+        // x 1.8): unchanged.
+        let orange2 = [full, full, 0.10 * full];
+        assert_eq!(lifted(orange2, gain, cp), orange2);
+        // A deep blue glint, blue and green clipped (first lift: cyan, green
+        // x 2.6): unchanged.
+        let blue2 = [0.05 * full, full, full];
+        assert_eq!(lifted(blue2, gain, cp), blue2);
+        // An orange glint, red clipped, green a true reading at 0.93 of the
+        // pin (first lift: yellow): unchanged.
+        let orange = [full, 0.93 * cp, 0.05 * full];
+        assert_eq!(lifted(orange, gain, cp), orange);
+        // A blue glint, blue clipped, green true at 0.92 of the pin (first
+        // lift: cyan-white): unchanged.
+        let blue1 = [0.03 * full, 0.92 * cp, full];
+        assert_eq!(lifted(blue1, gain, cp), blue1);
+        // Every colour clipped: no unclipped level, so each rises to the
+        // largest balanced level and the site is white (as the first lift).
+        let all = [full, 0.99 * full, 0.985 * full];
+        let out = lifted(all, gain, cp);
+        let h = hue(out, gain);
+        assert!(
+            h[0].abs() < 1e-5 && h[1].abs() < 1e-5,
+            "{out:?} not white: {h:?}"
+        );
+        // The 12-05 scarab's brightest sites, green and blue clipped and red
+        // true: both rise to red's balanced level where it is higher.
+        let gb = [0.62 * full, full, 0.98 * full];
+        let out = lifted(gb, gain, cp);
+        assert_eq!(out[0], gb[0]);
+        assert!(
+            (out[1] * gain[1] - gb[0] * gain[0]).abs() <= 1e-3,
+            "{out:?}"
+        );
+        assert_eq!(out[2], (gb[0] * gain[0] * (1.0 / gain[2])).max(gb[2]));
+        // The share's edge: red at the share counts as clipped (no level from
+        // it, green keeps its sample); red just under it is an unclipped
+        // reading whose balanced level raises green.
+        let share = LIFT_OWN * cp;
+        let at = [share, cp, 0.1 * full];
+        assert_eq!(lifted(at, gain, cp), at);
+        let under = [share - 1.0, cp, 0.1 * full];
+        let out = lifted(under, gain, cp);
+        assert_eq!(out[1], (share - 1.0) * 2.6);
+        assert_eq!([out[0], out[2]], [under[0], under[2]]);
+        // Never lowered: each output at least its input.
+        for raw in [
+            scarab, blue, green, violet, real, near, orange2, blue2, orange, blue1, all, gb,
+        ] {
+            let out = lifted(raw, gain, cp);
+            assert!((0..3).all(|c| out[c] >= raw[c]), "{raw:?} -> {out:?}");
+        }
+        // No sample at all: nothing to take.
+        assert_eq!(
+            pinned_largest(std::iter::empty(), share),
+            [f32::NEG_INFINITY, f32::NEG_INFINITY, LIFT_NONE]
+        );
     }
 
     #[test]

@@ -1,0 +1,21 @@
+{
+ "part": "gpu-identity",
+ "attempt": 1,
+ "exit": 0,
+ "before": {
+  "probe": "idle_s=1,922 wow=0 cpu_load=5 time=16:55",
+  "available_gb": 33.6,
+  "at": "2026-12-19 16:55:08"
+ },
+ "after": {
+  "probe": "idle_s=2,137 wow=0 cpu_load=3 time=16:58",
+  "available_gb": 32.8,
+  "at": "2026-12-19 16:58:43"
+ },
+ "started": "2026-12-19 16:55:08",
+ "memory": {
+  "lowest_available_gb": 18.5,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ }
+}

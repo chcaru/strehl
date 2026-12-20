@@ -1,0 +1,6 @@
+# export pixels changed by >= 4 codes, split by a master change >= 0.01 dilated 32 px
+area near a master change: 2.8096 % of the frame
+changed: 3299659 (5.4796 %)
+  near: 624564 (1.0372 % of the frame), of them under code 64: 22
+  elsewhere: 2675095 (4.4424 % of the frame), of them under code 64: 529286
+  mean signed change of the changed pixels, R G B: near [3.96 2.39 5.74], elsewhere [2.07 2.12 3.77]

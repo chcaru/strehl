@@ -1,0 +1,2 @@
+lift (lane file), window (4200..5600, 4200..5200), ladder at +7,+11: new cool px 1879, with a ladder cool px within 2 px 1440 (77 %); gone 785, of them in the ladder 70 (9 %)
+control: bright pixels within 12 px of the new ones, not new: 26 % have a ladder cool px within 2 px

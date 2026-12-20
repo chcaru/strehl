@@ -1,0 +1,9 @@
+# qf-review-pinned after the fix round: my build of the lane's head 11dfed38b (crates and check-defaults checked out
+# from it into this worktree). Off identity, lift on the 12-05 capture, lift on two captures with no pinned site,
+# lift on the 12-06 ladder capture (6 pinned samples), then the HDR export of the lift master.
+stack ggs-off-L D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned\work\ggs-off-L\out MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-lift-L D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned\work\ggs-lift-L\out STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack gs-lift-L D:\StrehlCaptures\stack-1796268703331-23913 C:\strehl-scratch\impl\qf-review-pinned\work\gs-lift-L\out STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gs\stack-1796268703331-23913-61270763f2a1c311.warpmap.txt
+stack dfly-lift-L D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\qf-review-pinned\work\dfly-lift-L\out STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
+stack ladder-lift-L D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\qf-review-pinned\work\ladder-lift-L\out STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt
+develop ggs-lift-L-hdr C:\strehl-scratch\impl\qf-review-pinned\work\ggs-lift-L\out\master.tiff C:\strehl-scratch\impl\qf-restack\recipes\ggs.strehl-edits.json 2 C:\strehl-scratch\impl\qf-review-pinned\exports\ggs-lift-L-HDR.avif

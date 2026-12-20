@@ -1,0 +1,4 @@
+window (4200..5600, 4200..5200), ladder read at +7,+11: white new cool px 1959, of them with a ladder cool px within 2 px: 1444 (74 %); off gone cool px 783, with a ladder cool px within 2 px: 72 (9 %)
+window (4200..5600, 4200..5200), ladder read at +7,+11: white new cool px 1959, of them with a ladder cool px within 4 px: 1613 (82 %); off gone cool px 783, with a ladder cool px within 4 px: 159 (20 %)
+control: as many bright pixels within 12 px of the new ones, not new: 27 % have a ladder cool px within 2 px
+ladder cool px in the window: 10893; off 7365; white 10119

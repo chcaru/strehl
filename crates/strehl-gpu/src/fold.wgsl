@@ -1749,7 +1749,27 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
             if (covered) {
                 let at = p.a.x + i;
                 let keep = 1.0 - wt;
-                work[at] = work[at] * keep + (p.f.z * v) * wt;
+                // STREHL_HIGHLIGHT_PINNED_HUE=lift (flag 8): where the
+                // photosite's largest raw companion sample (`hl_pin_max`, the
+                // plane after w2) reaches the companion's pin and this
+                // colour's own sample is at 0.9 of it (the engine's
+                // `LIFT_OWN`), the larger of its sample and the level of the
+                // photosite's unclipped colours (their largest white-balanced
+                // sample, the third plane), or with none unclipped (-1e30
+                // there, the engine's `LIFT_NONE`) its largest white-balanced
+                // sample (the second), over this colour's gain: a clipped
+                // colour raised, never lowered.
+                var vb = v;
+                if ((p.c.z & 8u) != 0u) {
+                    let n = lw * p.b.w;
+                    let m = rgbw[p.e.w + n + i];
+                    if (m >= p.g.w && v >= 0.9 * p.g.w) {
+                        var level = rgbw[p.e.w + 3u * n + i];
+                        if (!(level > -1.0e29)) { level = rgbw[p.e.w + 2u * n + i]; }
+                        vb = max(v, level * p.f.y);
+                    }
+                }
+                work[at] = work[at] * keep + (p.f.z * vb) * wt;
                 atomicAdd(&hl_counts[0], 1u);
                 if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
                 if (v >= p.g.w) { atomicAdd(&hl_counts[4], 1u); }
@@ -1767,6 +1787,65 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
     if (t < 5u) {
         let n = atomicLoad(&hl_counts[t]);
         if (n != 0u) { atomicAdd(&stats[p.c.w + t], n); }
+    }
+}
+
+// STREHL_HIGHLIGHT_PINNED_HUE=lift: the companion's sample of one plane at
+// every site of the rect, exactly as `hl_blend` reads it (zero where a
+// native site has none), and the same times this colour's white-balance
+// gain (f.z), stored (flag 16, the photosite's first colour) or kept as the
+// largest so far in the two planes after w2 (e.w + n, e.w + 2n, n the rect
+// size), and the largest white-balanced among the colours under 0.9 of the
+// pin in a third (e.w + 3n; -1e30 for none), which `hl_blend` reads with
+// flag 8. Parameters as `hl_blend`'s but f.z; flag 1 carried.
+@compute @workgroup_size(256)
+fn hl_pin_max(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let lw = p.b.z;
+    if (i >= lw * p.b.w) { return; }
+    let px = p.b.x + i % lw; let py = p.b.y + i / lw;
+    let fw = p.a.z; let fh = p.a.w;
+    let c = hl_at(p.c.y, px, py);
+    var v = 0.0;
+    let inside = c.x >= f64(1.5) && c.y >= f64(1.5)
+        && c.x <= f64(fw) - f64(2.5) && c.y <= f64(fh) - f64(2.5);
+    if (inside) {
+        let x0 = min(u32(c.x), fw - 3u);
+        let y0 = min(u32(c.y), fh - 3u);
+        let wx = cr_weights(f32(c.x - f64(x0)));
+        let wy = cr_weights(f32(c.y - f64(y0)));
+        let base = p.a.y + (y0 - 1u) * fw + x0 - 1u;
+        var acc = 0.0;
+        for (var dy = 0u; dy < 4u; dy = dy + 1u) {
+            let row = base + dy * fw;
+            var r = 0.0;
+            r = r + rgbw[row] * wx[0];
+            r = r + rgbw[row + 1u] * wx[1];
+            r = r + rgbw[row + 2u] * wx[2];
+            r = r + rgbw[row + 3u] * wx[3];
+            acc = acc + r * wy[dy];
+        }
+        if ((p.c.z & 1u) != 0u) {
+            v = max(f32(quantize(acc * p.f.y + p.f.x)) - p.f.x, 0.0);
+        } else {
+            v = acc * p.f.y;
+        }
+    }
+    let n = lw * p.b.w;
+    let at = p.e.w + n + i;
+    let vw = v * p.f.z;
+    // The unclipped colours' level: a colour under 0.9 of the pin counts; a
+    // clipped one, or a native site without a sample, is -1e30 (none).
+    var vo = -1.0e30;
+    if ((inside || (p.c.z & 1u) != 0u) && v < 0.9 * p.g.w) { vo = vw; }
+    if ((p.c.z & 16u) != 0u) {
+        rgbw[at] = v;
+        rgbw[at + n] = vw;
+        rgbw[at + 2u * n] = vo;
+    } else {
+        rgbw[at] = max(rgbw[at], v);
+        rgbw[at + n] = max(rgbw[at + n], vw);
+        rgbw[at + 2u * n] = max(rgbw[at + 2u * n], vo);
     }
 }
 

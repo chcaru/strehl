@@ -1,0 +1,63 @@
+Review of qf-pinned (2026-12-19). Every panel of a file has the same display transform (scripts/rv.py, the
+hunt's: T1 is the HDR file at reference white 1.0 with a soft roll from 0.8; T2 +4 stops; T3 -2 stops). Names carry
+origin x, y, size s (native px of that file), transform and zoom. Panels left to right as named: off = candidate 20's
+engine (the HDR file qf-restack made from the 12-05 capture, master 3e15e96f); white = STREHL_HIGHLIGHT_PINNED_HUE=white
+(master 025e6fcb; the HDR file is byte-identical to the lane's, 0a64721e, and my own export of my own render);
+lift = the review's prototype (master 60f780e1, HDR 05d8df5f); ladder = the 12-06 capture (qf-restack's candidate 20
+file, master 6816d8d2), read at the origin plus (7, 11) at full size and (2, 3) at the Web size: a reference, not
+ground truth (its own green speckle band, its glow lifted by its 40 x stripe). Web = the hunt's web.py emulation (no
+AV1 step). All seen by the reviewer.
+
+The worst thing first.
+
+owner-pairs/1-cost-hdr-x5320-y4720-s128-T1z3-off-white-ladder.png
+  THE WORST COST, the part of white's rims that the ladder does not share. Left edge of the right-hand stripe, HDR
+  file, T1, zoom 3. Off: a green-yellow edge (part flame). White: a thin blue-violet line of about 2 x 30 px and a few
+  lavender specks. Ladder: a faint green-yellow edge. Faint at 1:1, plain at zoom 2 and more; absent at the Web size.
+owner-pairs/2-gain-hdr-x4600-y4500-s400-T1z1-off-white-ladder.png
+  THE CLEAREST GAIN at full size, T1, native. Off draws lime flames along both edges of the white stripe; white has
+  none and looks like the ladder. The RAW frames show the edge light is green-tinted, but much less than off draws it.
+owner-pairs/3-gain-web-x1220-y1180-s120-T1z3-off-white-ladder.png
+  The same at the Web size, T1, zoom 3: the flames are plain in off, gone in white, as in the ladder.
+
+crops/c-rim-hdr-5300-4720-200-T1z2-off-white-ladder.png   the rim along the right-hand stripe's left edge, wider: most of
+                                                           white's blue edge is also blue-cyan in the ladder; the
+                                                           green-yellow tongues are off's
+crops/c-hdr-5320-4860-96-T1z3-off-white-ladder.png        the largest new component (119 px): white's lavender spot,
+                                                           the ladder cyan-blue at the same edge
+crops/c-rim-hdr-4280-4460-180-T1z2-off-white-ladder.png   the left stripe's right edge: lavender in white and in the
+                                                           ladder, green flame in off
+crops/c-hdr-5280-4700-240-T1z1-off-white-ladder.png       the rim at 1:1: barely seen
+crops/c-web-1400-1240-100-T1z3-off-white-ladder.png       the rim at the Web size, zoom 3: not seen
+crops/d-hdr-5300-4720-200-T1z2-off-white-lift.png         the prototype `lift` draws the same rim as white
+crops/a-hdr-4770-4730-160-T3z2-off-white-ladder.png       the violet patch and the flames at T3: white close to the
+                                                           ladder; the ladder's core is pale green-white, white's
+                                                           neutral to faint lavender
+crops/e-hdr-4500-2000-200-T3z2-off-white-lift-ladder.png  the pronotum's highlight: off's green spot gone in white,
+                                                           lift and the ladder; the blue and orange glints at the left
+                                                           unchanged
+crops/b-glow-hdr-5560-4560-384-T1z1-off-white.png         the glow tile where the HDR file's light rises 12 %: no
+                                                           difference seen at T1
+crops/b-glow-hdr-5560-4560-384-T2z1-off-white.png         the same at +4 stops: the surface a touch brighter and
+                                                           yellower in white; off's magenta streak in the dark gap
+                                                           weaker in white
+tables/change-density-hdr-x8.png                          share of the HDR file's pixels moved by 4 codes or more,
+                                                           8 x 8 blocks (white = all): includes the AV1 coder's
+                                                           scatter and its near-black chroma blobs
+tables/change-density-sdr-x8.png                          the same for the SDR develop to TIFF (no coder), 10-bit-
+                                                           equivalent codes: the whole bright beetle moves, mostly the
+                                                           tone baseline's 1.2 % (tables/glow-sdr-tone-only.txt)
+tables/rims-*-map.png                                     new (white) and gone (grey) cool pixels, 16 x (full size)
+                                                           or 4 x (Web) shrunk
+
+After the fix round (lift, the lane's head 11dfed38b):
+crops/f-hdr-4406-2050-128-T3z3-off-white-lift.png   the densest place where the lane's lift HDR file differs from
+crops/f-hdr-4406-2050-128-T1z3-off-white-lift.png   white's (the dark band under the pronotum): no difference seen at
+                                                     T3 or T1; lift looks like white everywhere looked
+
+After the lift fix (the lane's head ffaf45595; off / first lift / fixed lift, the ladder where named):
+crops/g-hdr-4600-2040-128-T1z3-off-lift1-lift2.png         the pronotum gap: off's green spot, gone with the first
+crops/g-hdr-4600-2040-128-T3z3-off-lift1-lift2.png         lift, back at about half strength with the fixed lift
+crops/g-hdr-4540-1990-240-T1z1-off-lift1-lift2-ladder.png  the same at 1:1: a faint dot; the ladder has none
+crops/g-hdr-4600-4500-400-T1z1-off-lift1-lift2.png         the flames: gone with both lifts at full size
+crops/g-web-1220-1180-120-T1z3-off-white-lift2.png         and at the Web size (off / white / fixed lift)

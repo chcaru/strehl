@@ -1,0 +1,10 @@
+bright green "flame" px (luma >= 0.25, G >= 1.6 max(R,B)) and violet px (luma >= 1.5, G < 0.85 min(R,B)) in the stripes window and the pronotum window
+HDR full size
+   off    stripes flame  83138 violet   854 | pronotum flame  26654 violet     5
+   white  stripes flame  80500 violet   437 | pronotum flame  27145 violet     0
+   lift1  stripes flame  80032 violet   432 | pronotum flame  27334 violet     0
+   lift2  stripes flame  79884 violet   436 | pronotum flame  27451 violet     0
+Web (emulated)
+   off    stripes flame   5540 violet    24 | pronotum flame   1451 violet     0
+   white  stripes flame   5342 violet     5 | pronotum flame   1458 violet     0
+   lift2  stripes flame   5299 violet     6 | pronotum flame   1474 violet     0

@@ -1,0 +1,3 @@
+# Candidate 21, second cut: a render whose Highlight groups row has no still-clipped sentence (the dragonfly, nothing
+# pinned), for the Checks screenshot; the final package c21b (EXE=c21). Expected 75458842...
+stack b-dfly-off D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\integration\c21\work\b-dfly-off\out EXE=c21 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt

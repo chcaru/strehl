@@ -4401,6 +4401,20 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane qf-cutoff (quality fixes of 2026-12-18, Q16): one capture restores alike in every render; off.",
     ),
+    "STREHL_HIGHLIGHT_PINNED_HUE": Declared(
+        kind="quality",
+        default="off (each colour blends its own companion sample, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "highlight-fusion.rs pinned_hue() and Fusion::apply_planes, the device's hl_pin_max and hl_blend "
+            "(flag 8): `lift`, at a photosite where any colour's companion sample reaches the companion's pin, "
+            "each colour at 0.9 of that pin or more is raised to the largest white-balanced level of the "
+            "photosite's colours under that share (all its colours' when every one is clipped), never lowered; the lateral-colour preview blends as off; anything but off or lift fails the render "
+            "at its start. Off byte-identical (lane qf-pinned)."
+        ),
+        note="Lane qf-pinned (quality fixes of 2026-12-18, Q17): violet inside white where every rung pins; off.",
+    ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",
         default="measured (the blend transfer measured on the usable tiles)",

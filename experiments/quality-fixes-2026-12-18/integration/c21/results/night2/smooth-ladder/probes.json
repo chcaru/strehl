@@ -1,0 +1,7 @@
+{
+ "ladder": {
+  "before": "idle_s=1,040 wow=0 cpu_load=2 time=18:04",
+  "after": "idle_s=1,362 wow=0 cpu_load=0 time=18:09",
+  "owner_back": false
+ }
+}

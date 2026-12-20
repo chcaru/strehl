@@ -1,0 +1,22 @@
+{
+ "unit": "c21-ggs-off-cpu",
+ "exit": 0,
+ "stopped": "",
+ "before": {
+  "probe": "idle_s=1,835 wow=0 cpu_load=1 time=18:17",
+  "available_gb": 35.4,
+  "at": "2026-12-19 18:17:28"
+ },
+ "after": {
+  "probe": "idle_s=2,829 wow=0 cpu_load=4 time=18:34",
+  "available_gb": 34.6,
+  "at": "2026-12-19 18:34:01"
+ },
+ "started": "2026-12-19 18:17:28",
+ "memory": {
+  "lowest_available_gb": 11.4,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "master": "91beeb3103a076fb549d2b0f3f473ce363fc852b3fa45a41032c4818ce412235"
+}

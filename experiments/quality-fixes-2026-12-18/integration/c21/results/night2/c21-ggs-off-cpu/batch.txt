@@ -1,0 +1,1 @@
+stack c21-ggs-off-cpu D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\integration\c21\work\c21-ggs-off-cpu\out EXE=c21 STREHL_GPU_FOLD=off STREHL_OPTICAL_RESTORE=off STREHL_READ_AHEAD_MB=512 STREHL_DECODE_THREADS=2 STREHL_PYRAMID_WORKERS=1 STREHL_FOLD_TRACE=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt

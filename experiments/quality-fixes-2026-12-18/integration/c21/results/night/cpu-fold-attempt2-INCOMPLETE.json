@@ -1,0 +1,22 @@
+{
+ "part": "cpu-fold",
+ "attempt": 2,
+ "exit": 1,
+ "before": {
+  "probe": "idle_s=325 wow=0 cpu_load=1 time=17:09",
+  "available_gb": 33.7,
+  "at": "2026-12-19 17:09:18"
+ },
+ "after": {
+  "probe": "idle_s=4 wow=0 cpu_load=7 time=17:20",
+  "available_gb": 35.2,
+  "at": "2026-12-19 17:20:08"
+ },
+ "started": "2026-12-19 17:09:18",
+ "memory": {
+  "lowest_available_gb": 12.7,
+  "pagefile_rise_gb": 0.0,
+  "paged": false
+ },
+ "why": "not complete by its own record, or the owner at the PC after it (rules 54, 55)"
+}

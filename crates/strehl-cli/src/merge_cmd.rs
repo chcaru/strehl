@@ -7403,6 +7403,7 @@ impl BandWorker {
                                 widen,
                                 reach,
                                 tag,
+                                pinned_lift: f.pinned_lift(),
                             }),
                         )
                     })
@@ -10253,6 +10254,12 @@ fn run_pyramid_prepared(
     run_pyramid_prepared_with_sensor(opts, prepared, source, None)
 }
 
+/// Whether the lateral-colour preview pass is running ([`ca_refine`]): lane
+/// qf-pinned's `STREHL_HIGHLIGHT_PINNED_HUE` blends as off there.
+pub(crate) fn ca_preview_active() -> bool {
+    ca_refine::preview_active()
+}
+
 /// Per-capture lateral-CA refinement (`--refine-ca` / `STREHL_REFINE_CA`,
 /// default ON).
 ///
@@ -10899,6 +10906,9 @@ fn run_pyramid_prepared_with_sensor(
     optical_restore::set_capture(&opts.dir, paths.first().map(|p| p.as_path()));
     depth_guide::set_focus_step(&opts.dir)?;
     optical_restore::set_noise(&noise);
+    // Lane qf-pinned: a misspelt value fails here, also on a capture
+    // without highlight groups (where no frame would read it).
+    crate::highlight_fusion::pinned_hue()?;
     // Plan S4/X6: the capture's subject (or `--subject`) places the write's
     // white on its diffuse level; none, and the tone is the frame rule's.
     let _tone_subject = image_out::tone_subject::activate(&opts.dir)?;

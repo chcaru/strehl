@@ -1,0 +1,6 @@
+c21-ggs-lift-gpu-lean  exit 0 wall 79.0 s fold traces (highlight pass + main) 10.24+64.04 s lowest 24.7 GB peak private 25.81 GB
+c20-ggs-off-cpu        exit 0 wall 981.0 s fold traces (highlight pass + main) 113.14+860.64 s lowest 11.3 GB peak private 24.32 GB
+c21-ggs-off-cpu        exit 0 wall 988.0 s fold traces (highlight pass + main) 113.49+868.52 s lowest 11.5 GB peak private 24.56 GB
+c21-ggs-lift-cpu       exit 0 wall 967.0 s fold traces (highlight pass + main) 111.86+848.57 s lowest 11.5 GB peak private 24.55 GB
+c21-ggs-lift-cpu-2     exit 0 wall 990.0 s fold traces (highlight pass + main) 111.49+872.40 s lowest 11.5 GB peak private 24.50 GB
+c21-ggs-off-cpu-2      exit 0 wall 985.0 s fold traces (highlight pass + main) 111.75+866.49 s lowest 11.8 GB peak private 24.28 GB

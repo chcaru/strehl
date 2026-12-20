@@ -1,0 +1,57 @@
+{
+ "capture": {
+  "runs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "complete": true,
+  "compares": {
+   "cmp-capture-00-B-01-B.txt": 0,
+   "cmp-capture-00-B-02-N.txt": 0,
+   "cmp-capture-01-B-03-N.txt": 0,
+   "cmp-capture-04-B-05-N.txt": 0,
+   "cmp-capture-07-B-06-N.txt": 1,
+   "cmp-capture-07-B-08-B.txt": 0,
+   "cmp-capture-08-B-09-N.txt": 0
+  },
+  "memory": {
+   "B": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 870.9,
+    "peak_private_mb": 1291.7
+   },
+   "N": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 871.2,
+    "peak_private_mb": 1291.1
+   }
+  },
+  "results": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": null,
+   "7": null,
+   "8": null,
+   "9": null
+  }
+ },
+ "idle_probe": {
+  "before": "idle_s=602 wow=0 cpu_load=0 time=17:56",
+  "after": "idle_s=756 wow=0 cpu_load=0 time=17:59",
+  "owner_back": false
+ }
+}

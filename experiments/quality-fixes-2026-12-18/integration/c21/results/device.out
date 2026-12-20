@@ -1,0 +1,5 @@
+lock taken for 2 jobs
+c21-gpu-ignored run exit 0 lowest-available-gb 32.2
+c21-cli-device run exit 0 lowest-available-gb 29.6
+lock and ticket released
+exit 0

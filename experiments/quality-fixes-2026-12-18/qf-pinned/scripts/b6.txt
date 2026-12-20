@@ -1,0 +1,1 @@
+stack ladder-white D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\qf-pinned\work\ladder-white\out STREHL_HIGHLIGHT_PINNED_HUE=white MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt

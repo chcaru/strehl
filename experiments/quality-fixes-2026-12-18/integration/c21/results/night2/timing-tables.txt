@@ -1,0 +1,13 @@
+== pinned-cold (cache cold, complete True)
+  ggs                gpu A n=2 wall 57.8 s (57.2..58.4) ws 23.30 priv 41.29 GB low 12.9 GB others 380% (worst 383%) masters ['3e15e96f']
+  ggs                gpu B n=2 wall 58.0 s (57.8..58.2) ws 23.93 priv 42.17 GB low 12.8 GB others 362% (worst 377%) masters ['704a43aa']
+== pinned-warm (cache warm, complete True)
+  ggs                gpu A n=3 wall 16.4 s (16.1..18.6) ws 19.00 priv 34.42 GB low 17.8 GB others 337% (worst 388%) masters ['3e15e96f']
+  ggs                gpu B n=3 wall 18.7 s (17.8..18.8) ws 19.23 priv 34.63 GB low 17.7 GB others 387% (worst 392%) masters ['704a43aa']
+== typical-cold (cache cold, complete True)
+  product            gpu A n=2 wall 49.9 s (49.8..50.0) ws 27.11 priv 45.52 GB low 9.6 GB others 332% (worst 366%) masters ['cc01f466']
+  product            gpu B n=2 wall 49.3 s (49.2..49.4) ws 27.17 priv 45.34 GB low 9.9 GB others 367% (worst 374%) masters ['cc01f466']
+== typical-cold-incomplete-20261219-192532 (cache cold, complete False, available memory under 10 GB (the root's line for the GPU timing cells) at 2026-12-19 18:03:35)
+== typical-warm (cache warm, complete True)
+  product            gpu A n=3 wall 20.6 s (20.4..21.6) ws 25.92 priv 41.53 GB low 11.6 GB others 382% (worst 424%) masters ['cc01f466']
+  product            gpu B n=3 wall 20.7 s (20.6..22.9) ws 24.54 priv 40.33 GB low 13.1 GB others 386% (worst 389%) masters ['cc01f466']

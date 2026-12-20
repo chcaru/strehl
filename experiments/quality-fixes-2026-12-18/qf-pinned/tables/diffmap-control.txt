@@ -1,0 +1,7 @@
+# changed pixels 56 of 1200000 (0.00467 %), components 2, tiles with a change 2, unit control
+# components: size x0 y0 x1 y1 largest_change
+C	50	200	100	205	110	4.0000
+C	6	1100	900	1103	902	9.0000
+# tiles (256 px): changed_px x y largest_change
+T	50	0	0	4.0000
+T	6	1024	768	9.0000

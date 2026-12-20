@@ -1,0 +1,1 @@
+stack ggs-lift1 D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-pinned\work\ggs-lift1\out STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt

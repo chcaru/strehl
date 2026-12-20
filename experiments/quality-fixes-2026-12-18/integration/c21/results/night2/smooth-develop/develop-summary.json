@@ -1,0 +1,57 @@
+{
+ "develop": {
+  "runs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "complete": true,
+  "compares": {
+   "cmp-develop-00-B-01-B.txt": 0,
+   "cmp-develop-00-B-02-N.txt": 0,
+   "cmp-develop-01-B-03-N.txt": 0,
+   "cmp-develop-04-B-05-N.txt": 0,
+   "cmp-develop-07-B-06-N.txt": 0,
+   "cmp-develop-07-B-08-B.txt": 0,
+   "cmp-develop-08-B-09-N.txt": 0
+  },
+  "memory": {
+   "B": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 1806.1,
+    "peak_private_mb": 2391.4
+   },
+   "N": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 1797.0,
+    "peak_private_mb": 2395.9
+   }
+  },
+  "results": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": null,
+   "7": null,
+   "8": null,
+   "9": null
+  }
+ },
+ "idle_probe": {
+  "before": "idle_s=763 wow=0 cpu_load=1 time=17:59",
+  "after": "idle_s=956 wow=0 cpu_load=2 time=18:02",
+  "owner_back": false
+ }
+}

@@ -1,0 +1,1 @@
+stack bfly-white D:\StrehlCaptures\stack-1796648455445-2293 C:\strehl-scratch\impl\qf-pinned\work\bfly-white\out STREHL_HIGHLIGHT_PINNED_HUE=white MAP_FROM=C:\strehl-scratch\impl\qf-pinned\work\bfly-off\stack-1796648455445-2293-ba3ef572f28fe4b1.warpmap.txt

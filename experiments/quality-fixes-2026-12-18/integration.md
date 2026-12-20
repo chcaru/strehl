@@ -671,3 +671,366 @@ only its own form (the gate review's section 5, now with the default flipped and
 - The key renewal on the real Pi (reviewed against a stand-in only); the install itself.
 - The desktop's native window; the phone page.
 
+# Candidate 21 (2026-12-19): candidate 20 plus lane qf-pinned
+
+The root's brief of 2026-12-19, afternoon. Scratch `C:\strehl-scratch\impl\integration\c21\`; scripts and small results
+in [integration/c21/](integration/c21/). Candidate 20 (`desktop-0af176782e80c7dc`) is installed on the PC since 01:51
+on 12-19 and is the base. The binding rules are the root's sheet `lane-rules-2026-12-19.md`.
+
+## 16. What was merged
+
+| Merge | Branch and head | What it brings |
+| --- | --- | --- |
+| `bdd27de3d` | main `173ea485b` | Records and the ledger only: since candidate 20's head no crate, script or lock file changed |
+| `6b7307e93` | `impl/qf-pinned` `de716bde1` | `STREHL_HIGHLIGHT_PINNED_HUE=lift` (off by default, not offered in the desktop): where every exposure rung pins a colour, the clipped colour is raised to the unclipped colours' level; the lateral-colour preview blends as off under the switch; a Checks sentence, on by default and report only, naming the planes still clipped in the shortest exposure. The lane's record `qf-pinned.md` |
+
+- Trials with `git merge-tree --write-tree --name-only`: exit 0, no conflicted file. **No hunk resolved by hand**
+  (`git show --cc` empty for both). The lane's files equal its head after the merge.
+- Code changed since candidate 20: `highlight-fusion.rs`, `merge_cmd.rs`, `ui-progress.rs` (strehl-cli);
+  `fold.wgsl`, `lib.rs`, `strict.rs` (strehl-gpu); `app-station-capture.rs`, `pipeline.rs` (strehl-ui); and the
+  switch's declaration in `scripts/check-defaults.py`.
+- **The review branch is not merged.** `impl/qf-review-pinned` carries a prototype commit `292dbfd3b` ("not for
+  merging as is", code in `highlight-fusion.rs`, `merge_cmd.rs`, `fold.wgsl`, `lib.rs`). Its record
+  (`reviews/qf-pinned.md` and its folder) is brought in as files only, when its last check ("After the lift fix")
+  lands: done at `a23e076b7` (from `2ef215587`: the review's record through "After the lift fix", which says ready for integration with the switch off by default and the Checks sentence on, and its tables, scripts and crops). No code of the review branch is in the candidate.
+- **No Pi payload** (VERIFIED by the dependency): `strehl-capture` depends on `strehl-raw-codec` alone, and neither
+  changed since candidate 20, so the Pi keeps candidate 16's programs.
+
+## 17. Checks (MEASURED; `checks21.sh` at `6b7307e93`; the one target folder of candidate 20; 8 jobs)
+
+| Check | Exit, result | Against candidate 20 (section 12) |
+| --- | --- | --- |
+| `cargo test -p strehl-cli --lib --bins --tests` | 101: 709 passed, 13 failed (the base's 13 names), 37 ignored | +4 passing (the lane's tests) |
+| `cargo test -p strehl-gpu` | 0: 9 passed, 30 ignored | +2 (the lane's) |
+| `cargo test -p strehl-ui`, and `--features multi-stack` | 0: 2,042 / 2,048 passed | the same counts (the lane extended an existing test) |
+| clippy: raw-codec, raw, gpu, ui, ui multi-stack / cli, core | 0 each / 101: 37 and 48 errors, the same files and counts | the same |
+| `cargo fmt --check`: cli, core, raw / the rest | 1 (9, 11 and 1 files, the base's) / 0 | the same |
+| `check-defaults.py` | 1: 14 undeclared; partition 367 of 369 | the same 14; the new switch declared |
+| device tests on this PC's GPU, under the lock: `strehl-gpu -- --ignored --skip timing`; its `group-check-faults` again with `--test-threads=1`; `strehl-cli --features gpu` device pins | 101: 24 passed, 2 failed (`group-check-faults`, which share the device's slots and need one thread, as candidate 19's `gfaults-serial.sh` ran them); serially 0: 3 passed; 0: 2 passed | no lane test needs the device; the fold's lift on the device is shown by the renders (section 19) |
+
+## 18. The package, first cut (MEASURED; superseded by the second cut, section 24)
+
+- `C:\strehl-scratch\impl\integration\c21\package\`, from `package21.ps1` (candidate 20's, folder changed, the same
+  target folder) at `6b7307e93`; exit 0; "Compiling strehl-cli", "strehl-gpu", "strehl-ui" seen.
+- Build **`desktop-98884af0f3aab0a9`**: `Strehl.exe` `bb0ed0cacc727c216c229801f1d1cee51d6e73f5a82a6c35506560dd4a7439e9`
+  (68,676,608 bytes); `strehl-cli.exe` `2d0f072a85109823375b32b4ee224290e429a8ce51d6e7857d9539fd07d0a668`
+  (34,574,336 bytes). Receipt 9 of 9, no mismatch; `strehl-cli --version` prints the build; the source snapshot
+  equals the head's `crates` (`git diff --no-index`, exit 0); 139 MB with its source.
+- **Rule 56** (`r56_21.py`, candidate 21's desktop against candidate 20's, scratch copies of the owner's three
+  files): candidate 21 re-saved the library copy once (`c6a98d5e...`, as candidate 20 did), candidate 20 then
+  candidate 21 read it with nothing changed; the presets the same 850 characters; the Library screenshots equal
+  pixel for pixel; the 35 run folders unchanged. No saved type, field or format changed in the diff; the engine's
+  new progress fields (`clipped_planes`, `clipped_first`, `clipped_last`, `clipped_hue`) are only read.
+- **Smoke checks**, scratch settings throughout: five Capture fixtures drawn offscreen by candidate 21 and by
+  candidate 20: **equal pixel for pixel** (`plan`, `flight`, `glance`, `plan+calibrating-progress`, `plan+survey`);
+  the remembered-width calibration pass on the stand-in (section 10): 37 positions, 118.0, step 16, f/8 left.
+- **The install steps:** [integration/c21/install-candidate-21.md](integration/c21/install-candidate-21.md),
+  PC only, not run.
+
+## 19. Identity (MEASURED; `run21.py`, `b-ident.txt`; GPU fold; the round's render limits and the desktop's
+environment; the alignment pinned to qf-restack's solved maps, as lane qf-pinned rendered them)
+
+Each render: the queue, the lock, 27 GB to start, 10 GB stop, the owner away; the capture's listing unchanged
+(every row `input-unchanged True`); the round's limits (4 decoders, 2,048 MiB, 2 workers). C20 and C21 are the two
+packages' CLIs. The pinned maps are qf-restack's (`work\ggs\...2983e982cdb80a04.warpmap.txt`,
+`work\gw\...9a29f3e201abfb2b...`, `work\dfly\...6ecc1f665f527de2...`), copied into each render's own folder.
+
+| Render | Capture | Build, switch | Master SHA-256 | Against |
+| --- | --- | --- | --- | --- |
+| c20-ggs-off | green-gold scarab 12-05 (highlight frames; every plane pinned) | C20 | `3e15e96f0d2c5e6d79d5c07b36cfa605f80a7bec702decb789b8a73ba791643a` | the lane's and the review's candidate 20 master |
+| c21-ggs-off | the same | C21, unset | `3e15e96f...` **equal** | C20 |
+| c20-gw-off | glitter weevil (no highlight groups) | C20 | `20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506` | the lane's |
+| c21-gw-off | the same | C21, unset | `20206763...` **equal** | C20 |
+| c21-ggs-lift | 12-05 scarab | C21, `lift` | `704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f` | **the lane's master after the lift fix: equal** |
+| c21-dfly-lift | dragonfly (fused, nothing pinned) | C21, `lift` | `754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308` | the review's off master `75458842`: **equal** |
+| c21-dfly-off | dragonfly | C21, unset | `75458842...` **equal** | `lift` on the same capture: lift changes nothing where nothing is pinned |
+
+Peak private 24.9 to 31.2 GB; lowest available 19.3 to 23.6 GB. Two renders were cut off when the owner came back
+(`c21-ggs-off` at 15:26, `c21-dfly-off` at 15:38; watchdog by pid, no master) and run again by `ident-loop.py`.
+
+## 20. The Checks sentence in a running desktop
+
+`checksline21.py` (MEASURED): the identity renders' own output (`result.tiff` and the engine's log with its progress
+lines) copied into a scratch run folder, a scratch catalog with one saved record, and the desktop opening it
+headless (`launch --open-run`); the snapshot's `diagnostics.checks` read, and the Stack station drawn offscreen.
+Crops of the Checks pane: `integration/c21/results/checks-line/` (with `captions.txt`).
+
+| Desktop | Render | The Highlight groups row (`fact`; `mark`) |
+| --- | --- | --- |
+| candidate 21 | c21-ggs-off | "Used on 135 of 135 planes; highlights still clipped in the shortest exposure on 135 planes (1 to 135); colour there is not true"; `fine` |
+| candidate 21 | c21-ggs-lift | the same, ending "... colour there is not true (clipped colours lifted)"; `fine` |
+| candidate 20 | c21-ggs-off | "Used on 135 of 135 planes"; `fine`: the new fields are ignored, nothing fails |
+
+- The sentence is shown in a running desktop, on a reopened render. On a live render it comes from the same
+  progress line (ARGUED: one parser, `pipeline.rs`); not watched live.
+- **On the first cut the row kept its green `fine` mark.** The lane's `clean()` was used only by the Capture
+  station's panel for the stack it last ran (`app-station-capture.rs`). The root decided the row must read `look`:
+  section 24 (the second cut).
+
+## 21. The night session, made ready (not run)
+
+One command, only after the root sets the quiet flag and gives the word:
+`bash C:\strehl-scratch\impl\integration\c21\scripts\run-night21.sh` (on the final package, `c21b`; section 24) (or a list of parts). It refuses without the
+flag (exercised: `night21.py` exit 3, `timing21.py` exit 1). `night21.py` is candidate 20's `step2.py` with these
+parts; it keeps that runner's behaviour: before every part and retry it waits, writing nothing, for the flag, the
+owner away (idle_s 300 or more, wow 0) and 27 GB; a part cut off is renamed `<part>-incomplete-<time>` and retried,
+at most three times; `DONE.json` per part with the probes, the lowest available memory and whether the page file
+grew; a second run resumes at the first part not done. The four-shot CPU-fold renders stop under 5 GB (the root's
+line under the flag); every other render and the GPU timing parts stop under 10 GB (the root's lines of 16:54,
+set before the run; section 25).
+
+| Part, in order | What | Arms | Renders | Expected |
+| --- | --- | --- | --- | --- |
+| `gpu-identity` | the three GPU identities re-proved on the final package (the round's render limits, alignment pinned; `b-gpuident.txt`): 12-05 off `3e15e96f`, 12-05 `lift` `704a43aa`, dragonfly `lift` `75458842`; any other hash stops the runner (exit 5) | c21b | 3 | 4 min |
+| `cpu-fold` | the four-shot CPU fold, the 12-05 scarab, lean limits (512 MiB, 2 decoders, 1 worker), restoration off, alignment pinned, `STREHL_FOLD_TRACE=1` (`run21.py b-cpufold21.txt`, from lane qf-pinned's batch) | the GPU reference for lift at the same settings; c20 off; c21 off; c21 lift; c21 lift; c21 off | 6 (1 GPU, 5 CPU) | 55 min |
+| `typical-warm` | rule 51, typical stack (night 11 `product`), GPU, product limits, later render | c20 against c21, switch unset | 2 warm-ups + 6 | 4 min |
+| `typical-cold` | the same, first render | the same | 4 | 4 min |
+| `pinned-warm` | rule 51, the stack that triggers the feature everywhere (the 12-05 scarab: every plane pinned), GPU, product limits, later render | c21 off against c21 `lift` | 2 + 6 | 8 min |
+| `pinned-cold` | the same, first render | the same | 4 | 6 min |
+| `smooth-capture`, `smooth-develop`, `smooth-ladder` | the desktop, as for candidate 20 (section 11) | candidate 20's desktop against 21's (scratch copies) | 7 pairs a cell + memory runs | 30 min |
+
+- **Identities checked by the runner** after `cpu-fold`, before any timing: c20 off = c21 off (twice) = the lane's
+  GPU lean off `91beeb3103a076fb...`, and c21 lift on the CPU fold (twice) = c21 lift on the GPU fold at the same
+  settings. If either fails it stops with exit 5 and starts no timing.
+- **The off and lift CPU-fold times** come from the same part (n = 2 each, order off, lift, lift, off; wall and fold
+  trace in each render's log).
+- **Expected length about 2 hours** of owner-away time, plus waits (DERIVED from candidate 20's walls: product GPU
+  21 to 52 s, CPU fold at lean limits about 10 minutes a render; the 12-05 scarab's GPU renders about a minute).
+- **Left out, and why:** the ladder and the CPU fold at the product's limits (they do not fit this PC's free memory;
+  section 11); the read-ahead and ARW cells (no read-ahead or decode code changed); the desktop's sweep and start
+  cells (no calibration or start code changed: the strehl-ui change is the highlights check's words and its
+  clean mark); a CPU-fold timing of c20 against c21 off (off's CPU path is the same code; its identity is checked
+  and its wall is in the log of `c20-ggs-off-cpu`).
+
+## 22. What changes for the owner, and what is not proven
+
+- **For the owner:** when a capture's highlights stay clipped even in the shortest exposure, the Stack station's
+  Highlight groups check says so, with the planes, and is marked for a look, as the Capture station's line is.
+  Report only: no picture changes. The
+  colour lift exists in the engine, off and not offered in the desktop. Nothing else.
+- **Not proven:** the lift on a second capture with the defect (none in hand; the review's whole-frame audits are on the
+  12-05 scarab and on captures with nothing pinned); with `lift`, a small green spot in a gap on the pronotum (about
+  16 x 10 px near 4652, 2088) comes back at about half of off's strength, faint at 1:1 (the review; the switch is
+  off); the Checks sentence on a live render in the desktop (shown on reopened renders only, section 20); the
+  four-shot CPU fold and the timings (the night session); the rig (not involved: no capture code changed).
+
+## 23. For the root
+
+- Settled: the Checks row reads `look` with the sentence (section 24).
+
+## 24. The second cut: the Checks row reads look (the root's decision, 2026-12-19 afternoon)
+
+**The change** (`ad926a2c2`, `strehl-ui` only): the Highlight groups row takes the `look` mark whenever
+`HighlightUse::clean()` is false: not every plane used (as before), or planes still clipped in the shortest exposure.
+A render without the sentence keeps `fine`. No new colour or widget; the fact text is unchanged. The Capture
+station's "Highlight groups:" line already takes the warning colour through the same `clean()`
+(`capture-flight.rs`, `if *all { ink2 } else { warn }`, fed by `app-station-capture.rs`), so the row and the line now
+agree (VERIFIED by reading; the line was not drawn here: it needs a stack run in the same desktop session).
+
+**Test** `the_highlight_row_looks_when_highlights_stay_clipped` (run-record-tests.rs): a clean row `fine`; the
+sentence `look`; the sentence with "(clipped colours lifted)" `look`; 120 of 135 planes used `look`. Control: with the
+old rule (`complete()`) it fails (exit 101, MEASURED), and passes with the change.
+
+**Checks** (MEASURED; `checks21.sh`, label `checks-look`, then a rerun after `rustfmt` of the test file):
+
+| Check | Exit, result |
+| --- | --- |
+| `cargo test -p strehl-ui` | 0: **2,043 passed**, 65 ignored (+1). The first run, under load, failed `frame_trace...writes_once` (the known timing test) and `photo_viewport...export_shows_the_presets_own_pixels...` (a polling test); neither is in a touched file; the rerun passed both |
+| `cargo test -p strehl-ui --features multi-stack` | 0: **2,049 passed** |
+| clippy `strehl-ui` (and multi-stack) | 0, 0 |
+| `cargo fmt -p strehl-ui -- --check` | 0 (after `rustfmt` of the new test) |
+| clippy and fmt of the other crates | unchanged (cli 37 and core 48 clippy errors; cli, core, raw fmt the base's files) |
+
+**The final package** `C:\strehl-scratch\impl\integration\c21b\package\` (MEASURED; `package21b.ps1` at
+`ad926a2c2`, exit 0). The first cut stays in `c21\package\` for comparison and is not to be installed.
+- Build **`desktop-b03534778d92b0f1`**: `Strehl.exe` `088348b7118d72fd963c4e1f70408da2b9b51f2c0c542a45e29c048f09dc4cd5`;
+  `strehl-cli.exe` `6c7608ea35da9cb2e25d768b1897fce62aa201f6a28e40b1a57ca6e78b5452c8`. Receipt 9 of 9; the source
+  snapshot equals the head's `crates`; 139 MB.
+- **`strehl-cli.exe` is not bit-identical to the first cut's** (89 bytes differ, `cmp -l`): the build name is
+  compiled in, and it is made from the whole source snapshot. So the night session's first part re-proves the three
+  GPU identities on this package before the CPU arms (section 21). One is already shown: the final package's
+  dragonfly with the switch unset, `b-dfly-off`, gives `75458842...` (MEASURED).
+- **Rule 56** (`r56_21.py`, `r56b.json`): as on the first cut: the final package re-saved the library copy once
+  (`c6a98d5e...`), candidate 20 then the final package read it with nothing changed; presets equal; Library
+  screenshots equal pixel for pixel; the 35 run folders unchanged.
+- **Smoke checks**: the five Capture fixtures equal candidate 20's pixel for pixel; the remembered-width calibration
+  pass: 37 positions, 118.0, step 16, f/8 left.
+- **The row in the running desktop** (`checksline21.py`, the final package's desktop, reopened renders, offscreen
+  screenshots by the helper's `screenshot` command):
+  - `C:\strehl-scratch\impl\integration\c21\checksline\c21-ggs-off-c21b-stack.png`: the 12-05 render, the sentence,
+    mark `look` (the orange warning triangle);
+  - `C:\strehl-scratch\impl\integration\c21\checksline\b-dfly-off-c21b-stack.png`: the dragonfly, "Used on 151 of
+    151 planes", mark `fine` (green).
+  - Crops of the row: `integration/c21/results/checks-line/*-c21b-*.png`, captions beside them.
+- **The night session points at the final package** (`run21.py`, `timing21.py`, `night21.py`; the desktop copy for
+  the smoothness cells is the final `Strehl.exe`), with the GPU identities first. Not started.
+
+## 25. The night session, run (stopped at `cpu-fold`; 2026-12-19, 16:55 to 17:47)
+
+Run under the root's quiet flag (up from 16:55), on the final package `c21b`, by
+`run-night21.sh` with the stop lines of section 21 (5 GB for the four-shot CPU-fold renders, 10 GB for every
+other render). A guard beside the runner, `guard21.py`, stopped the runner by its process id when the CPU-fold
+part had used its three attempts, so that no timing part started (the root's rule). Logs and part records:
+`integration/c21/results/night/` (`night21.log`, the part files) and `integration/c21/results/ledger.txt`.
+
+**Stopped at `cpu-fold`.** The owner came back at the PC three times (17:00, 17:20, 17:46: idle under 300 s, wow 0)
+while a render was running. Each time the watchdog stopped the render in hand by its process id (exit 15, no
+master kept), the runner released the lock and marked the part incomplete. A cut part is redone whole, so no
+partial number is kept. After the third attempt the guard stopped the runner (17:46:58). The lock was free and the
+queue was empty afterwards; no process of the session was left running.
+
+**Done: `gpu-identity`** (MEASURED; attempt 1, 16:55 to 16:58; probes idle 1,922 s then 2,137 s, wow 0, the probe's
+`cpu_load` 5 then 3; lowest available 18.5 GB, no page-file growth). All three equal:
+
+| Render | Build, switch | Master | Expected |
+| --- | --- | --- | --- |
+| `n-ggs-off` | c21b, unset | `3e15e96f0d2c5e6d...` | `3e15e96f` (candidate 20's): **equal** |
+| `n-ggs-lift` | c21b, `lift` | `704a43aa6ca53337...` | `704a43aa` (the lane's after the lift fix): **equal** |
+| `n-dfly-lift` | c21b, `lift` | `754588422a1482eb...` | `75458842` (off on the same capture): **equal** |
+
+Peak private 30.6 to 31.3 GB.
+
+**`cpu-fold`, the renders that finished** (MEASURED; the 12-05 scarab, lean limits, restoration off, alignment
+pinned, `STREHL_FOLD_TRACE=1`; `cpuwalls21.py`, `results/night/cpu-fold-walls.txt`). They are listed as
+evidence only: the part is incomplete, so the identity check after it was not reached.
+
+| Render | Fold | Master | Wall | Fold traces (highlight pass + main) | Peak private | Lowest available |
+| --- | --- | --- | --- | --- | --- | --- |
+| `c21-ggs-lift-gpu-lean` (three times: attempts 1 cut, 2 and 3 whole) | GPU | `79f7d1b2d8fd5d54...` all whole runs | 79 s | 10.2 + 64.0 s | 25.8 GB | 23.0 / 24.7 GB |
+| `c20-ggs-off-cpu` (attempt 3) | CPU | `91beeb3103a076fb...` = the lane's GPU lean off: **equal** | 981 s | 113.1 + 860.6 s | 24.3 GB | 11.3 GB |
+| `c21-ggs-off-cpu` | CPU | cut at 17:46 (attempt 3), no master | | | 23.8 GB | 13.8 GB |
+| `c21-ggs-lift-cpu`, `-2`; `c21-ggs-off-cpu-2` | CPU | not reached | | | | |
+
+- `79f7d1b2...` is the new GPU lean reference for `lift` after the lane's lift fix (the lane's `4a3d19ce...` was
+  from before the fix; the lane's record says the post-fix hash had not been rendered). It came out the same in
+  both whole runs, so the GPU fold is repeatable at these settings. It is the hash the CPU-fold `lift` arms must
+  equal.
+- Candidate 20's CPU fold gives the GPU fold's lean `off` master: VERIFIED once more for candidate 20. For candidate
+  21 the CPU fold is **not proven** either way: no c21 CPU render finished.
+- Host load: the probe's `cpu_load` read 7 at 17:27 (attempt 3 start) and 9 at 17:46 (after the cut). The
+  lowest available memory in the whole session was 11.3 GB (during `c20-ggs-off-cpu`); the page file did not grow.
+
+**Left, not run:** the rest of `cpu-fold` (c21 off twice, c21 `lift` twice on the CPU fold, about 45 minutes of
+owner-away time without a break; one candidate 20 CPU render took 16 minutes); `typical-warm`, `typical-cold`,
+`pinned-warm`, `pinned-cold` (the rule 51 timings, about 22 minutes); `smooth-capture`, `smooth-develop`,
+`smooth-ladder` (about 30 minutes). So there is **no timing table and no smoothness verdict** for candidate 21
+yet. A later run of `run-night21.sh` resumes at `cpu-fold` (`gpu-identity` has its `DONE.json`); the guard has to be
+started again beside it.
+
+**What this means for installing candidate 21** (ARGUED): the GPU identities hold on the final package, so with the
+switch unset it gives candidate 20's pictures on the GPU fold. What stays open is the rule 51 evidence: the CPU
+fold of candidate 21, the timings against candidate 20, the cost of `lift`, and the desktop's smoothness.
+
+## 26. The night session in units: complete (2026-12-19, 17:53 to 19:32)
+
+**The runner** (`night21b.py`, `run-night21b.sh`; the root's change of the evening: short windows count). Each
+identity render and each timing or smoothness cell is a unit with its own `DONE.json` (`c21\units\<unit>`); the
+runner resumes at the first unit not done. An identity render that ran to its end and wrote its master is evidence
+by itself; its hash is checked at once (off against `91beeb31...`, lift against the GPU lean lift reference). A
+timing or smoothness cell is all or nothing and is redone whole. No attempt limit. Before each unit the runner waits,
+without the lock and writing nothing to the unit, for the flag, the owner away 300 s with wow 0, and 27 GB. While a
+unit runs, its own watchdog reads the last input and Wow.exe every 2 s and kills the unit's process tree by pid at the
+owner's return, at 03:00 or if the flag goes, then removes this lane's lock and tickets. Exercised before the run with
+a planted input at 4 s: the unit and its grandchild were killed at 4.0 s and the lock was released.
+Stop lines: 5 GB for the four-shot CPU-fold renders; 10 GB for everything else, except the two typical-stack cells,
+which ran under 5 GB on the root's word (a), placed last, after the proofs.
+
+**Seeded as done** from their own `stack.json` (whole runs of section 25): `c21-ggs-lift-gpu-lean` (`79f7d1b2...`,
+17:28) and `c20-ggs-off-cpu` (`91beeb31...`, 17:45).
+
+**Two faults of the lane, fixed during the run** (both in `night21b.log`):
+- At 17:53 the runner took the GPU lock itself for the smoothness cell, and the driver's `withlock18.sh` waited on it.
+  I stopped the runner and its tree by pid, released the lock and the driver's ticket, and let every unit take the lock
+  itself. That unit was redone whole (`smooth-capture-incomplete-20261219-175651`).
+- At 18:03 `typical-cold` crossed the 10 GB line (lowest 8.0 GB). The runner held both typical cells for the root
+  (the root answered "a": the 5 GB line, as candidate 20's same cells were timed) and went on with the others. One
+  automatic restart step waited on itself (its own process check matched its command line); I stopped it and
+  restarted the runner by hand at 19:25.
+
+The owner did not come back during any unit after 17:53, so no unit was cut by the owner in this run.
+
+### Identities (MEASURED; all hold)
+
+| Render | Fold, limits | Master | Wall | Fold traces (highlight pass + main) | Peak private | Lowest available |
+| --- | --- | --- | --- | --- | --- | --- |
+| `c21-ggs-lift-gpu-lean` | GPU, lean | `79f7d1b2d8fd5d54...` (the lift reference) | 79 s | 10.2 + 64.0 s | 25.8 GB | 24.7 GB |
+| `c20-ggs-off-cpu` | CPU, lean | `91beeb3103a076fb...` = the lean off reference | 981 s | 113.1 + 860.6 s | 24.3 GB | 11.3 GB |
+| `c21-ggs-off-cpu` | CPU, lean | `91beeb31...` **equal** | 988 s | 113.5 + 868.5 s | 24.6 GB | 11.4 GB |
+| `c21-ggs-lift-cpu` | CPU, lean | `79f7d1b2...` **equal to the GPU fold** | 967 s | 111.9 + 848.6 s | 24.6 GB | 11.9 GB |
+| `c21-ggs-lift-cpu-2` | CPU, lean | `79f7d1b2...` **equal** | 990 s | 111.5 + 872.4 s | 24.5 GB | 12.0 GB |
+| `c21-ggs-off-cpu-2` | CPU, lean | `91beeb31...` **equal** | 985 s | 111.8 + 866.5 s | 24.3 GB | 11.9 GB |
+
+With section 25's three GPU identities, both switch settings give the same pixels on both folds:
+- **off**: candidate 20 equals candidate 21, on the GPU fold and on the CPU fold;
+- **lift**: the CPU fold equals the GPU fold (MEASURED).
+
+**The CPU fold's cost of lift** (n = 2 each, order off, lift, lift, off; DERIVED from the walls):
+- off 988 and 985 s, against lift 967 and 990 s;
+- main fold trace: off 868.5 and 866.5 s, against lift 848.6 and 872.4 s.
+
+No difference is resolvable at n = 2: the spread inside each arm (up to 24 s) is larger than any gap between them.
+Candidate 20's 981 s sits inside both arms.
+
+### Rule 51 timings (MEASURED; `timing21.py`, `summarise20.py`; GPU fold, product limits, alignment solved as the desktop; medians, range in brackets; warm-ups left out)
+
+| Cell | Arm | n | Wall | Main fold trace | Peak working set / private | Lowest available | Other processes' CPU | Master |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| typical (night 11 product), first render, cold cache | candidate 20 | 2 | 49.9 s (49.8..50.0) | 24.2 s | 27.1 / 45.5 GB | 9.6 GB | 332 % of a core | `cc01f466` |
+| | candidate 21, unset | 2 | 49.3 s (49.2..49.4) | 23.8 s | 27.2 / 45.3 GB | 9.9 GB | 367 % | `cc01f466` **equal** |
+| typical, later render, warm | candidate 20 | 3 | 20.6 s (20.4..21.6) | 13.6 s | 25.9 / 41.5 GB | 11.6 GB | 382 % | `cc01f466` |
+| | candidate 21, unset | 3 | 20.7 s (20.6..22.9) | 13.8 s | 24.5 / 40.3 GB | 13.1 GB | 386 % | `cc01f466` |
+| pinned (12-05 scarab, every plane pinned), first render, cold | candidate 21, off | 2 | 57.8 s (57.2..58.4) | 25.9 s | 23.3 / 41.3 GB | 12.9 GB | 380 % | `3e15e96f` |
+| | candidate 21, `lift` | 2 | 58.0 s (57.8..58.2) | 26.7 s | 23.9 / 42.2 GB | 12.8 GB | 362 % | `704a43aa` |
+| pinned, later render, warm | candidate 21, off | 3 | 16.4 s (16.1..18.6) | 9.6 s | 19.0 / 34.4 GB | 17.8 GB | 337 % | `3e15e96f` |
+| | candidate 21, `lift` | 3 | 18.7 s (17.8..18.8) | 10.3 s | 19.2 / 34.6 GB | 17.7 GB | 387 % | `704a43aa` |
+
+What the table shows:
+- **Candidate 20 against 21, switch unset:** equal within the noise, first render and later render. The pixels are
+  equal too. Candidate 20's own figures for the same stack on the night of 12-18 were 51.8 s first and 21.2 s later.
+  So the switch costs nothing when it is off.
+- **Off against lift, on the stack that pins every plane:**
+  - first render: +0.2 s on the medians (+0.3 %), inside the spread;
+  - later render: +2.3 s on the medians (+14 %), with off's range (16.1 to 18.6 s) reaching lift's (17.8 to 18.8 s);
+  - main fold: +0.6 s (+7 %).
+
+  The fold gap is consistent in every run (off 9.4 to 9.7 s, lift 10.1 to 10.4 s), and it is the lift's per-pixel
+  work on the device. Lift is off by default and not offered in the desktop, so this cost is not shipped (ARGUED).
+- **Other processes' CPU** (machine CPU minus the render's tree, per cent of one core) was 330 to 390 %, the same as
+  candidate 20's cells (370 to 465 %). Most of it is the kernel (`System`) and the timing script's own sampling.
+- **Memory:**
+  - every cell's page file was unchanged;
+  - the typical cells' lowest available was 8.4 GB (cold) and 7.9 GB (warm), under the root's 5 GB line for those
+    two cells only, and never under 5 GB;
+  - the pinned cells kept 11.3 GB or more, inside the 10 GB line.
+
+### Smoothness (MEASURED; candidate 18's cells through candidate 19's driver, `smooth21.py`; B = candidate 20's desktop, N = candidate 21's final desktop `desktop-b03534778d92b0f1`; order B B N N B N N B B N; p99 in ms, median over the arm's runs (range); `smoothsum21.py`)
+
+| Cell | B (candidate 20) | N (candidate 21) | Pairs passing (B against N; the two A/A pairs) |
+| --- | --- | --- | --- |
+| Capture: scrub latency / zoom frame time / pan latency / scrub frame time | 19.34 / 2.76 / 18.18 / 3.69 | 19.01 / 2.25 / 18.43 / 3.85 (3.39..4.84) | 4 of 5; A/A 2 of 2 |
+| Capture memory, peak working set / private (MB) | 870.9 / 1,291.7 | 871.2 / 1,291.1 | equal |
+| Develop: the same | 17.78 (17.71..34.27) / 2.35 / 17.59 / 2.15 | 18.26 / 2.44 / 17.58 / 1.96 | **5 of 5**; A/A 2 of 2 |
+| Develop memory | 1,806.1 / 2,391.4 | 1,797.0 / 2,395.9 | equal |
+| Ladder (Depth step): update p99 / frame cost p95 / interval p99 | 1.836 / 1.855 / 17.269 | 1.887 / 1.894 / 17.175 | equal (n = 5 each); memory 262.1 / 692.5 against 258.8 / 686.5 MB |
+
+- The one failing pair (capture, runs 07-B and 06-N) failed on a single p99: scrub frame time, 3.47 to 4.84 ms against
+  a limit of 4.82 ms. On candidate 20's night the A/A pairs (candidate 19 against itself) failed by up to 5 ms
+  (section 11).
+- Candidate 21 changes no drawing code: the strehl-ui change is the Checks row's words and mark.
+- **No regression shown** (ARGUED from the figures: the one failure is 0.02 ms over its limit, on one p99, inside the
+  spread both builds have shown).
+
+### Left out, and why
+
+- The ladder and the CPU fold at the product's limits do not fit this PC's free memory (section 11). The CPU fold ran
+  at the lean limits instead, as identities.
+- The read-ahead and ARW cells: no read-ahead or decode code changed.
+- The desktop's sweep and start cells: no calibration or start code changed.
+
+### Lowest available memory in the session
+
+- 7.9 GB, in `typical-warm`, under the root's 5 GB line for that cell. No page-file growth in any unit.
+- The lowest under a 10 GB line was 11.3 GB (`pinned-cold`, `c20-ggs-off-cpu`).
+
+Records: `integration/c21/results/night2/` (per unit: `DONE.json`, the summaries, `timing.jsonl`, the comparisons,
+the renders' `stack.json`; `night21b.log`; `timing-tables.txt`, `smoothness.txt`, `cpu-fold-walls.txt`).

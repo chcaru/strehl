@@ -1,0 +1,8 @@
+# blocks of 16 px where white and off differ by > 8 codes on average, ladder luma >= 0.1 of white: 1409
+white nearer the ladder in chroma: 1298 of 1409 (92.1 %)
+chroma distance to the ladder, median: off 0.472, white 0.140 (log2 units, R/G + B/G)
+luma over the ladder, median: off 0.872, white 0.944; p10-p90 off 0.704-1.071, white 0.881-1.006
+# blocks where white is farther from the ladder than off by > 0.3 (x y shift dist_off dist_white)
+5344 4784 (7,11) 0.111 1.669 lum 0.91 0.80
+5344 4816 (7,11) 0.284 0.977 lum 0.95 0.77
+5344 4848 (7,11) 0.248 0.659 lum 1.04 0.85

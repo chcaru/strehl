@@ -275,9 +275,24 @@ fn optical_restore_off_line(reason: &str, plain: Option<&str>) -> String {
 /// while others were fused: `raised` when the develop ceiling still rises for
 /// the whole picture (an unfused plane's pins may render coloured), `held`
 /// under `STREHL_HIGHLIGHT_CEILING=guarded`.
-pub(crate) fn highlights(planes: usize, used: usize, reason: Option<&str>, ceiling: Option<&str>) {
+///
+/// `clipped` (lane qf-pinned, log Q17) is set when planes' highlights stayed
+/// clipped in the shortest exposure: how many planes, the first and the last
+/// (`clipped_planes`, `clipped_first`, `clipped_last`), and whether
+/// `STREHL_HIGHLIGHT_PINNED_HUE=lift` lifted the clipped colours
+/// (`clipped_hue=lift`).
+pub(crate) fn highlights(
+    planes: usize,
+    used: usize,
+    reason: Option<&str>,
+    ceiling: Option<&str>,
+    clipped: Option<(crate::highlight_fusion::StillClipped, bool)>,
+) {
     if enabled_value(std::env::var(ENV).ok().as_deref()) {
-        eprintln!("{}", highlights_line(planes, used, reason, ceiling));
+        eprintln!(
+            "{}",
+            highlights_line(planes, used, reason, ceiling, clipped)
+        );
     }
 }
 
@@ -286,10 +301,20 @@ fn highlights_line(
     used: usize,
     reason: Option<&str>,
     ceiling: Option<&str>,
+    clipped: Option<(crate::highlight_fusion::StillClipped, bool)>,
 ) -> String {
     let mut line = format!("STREHL_UI_PROGRESS event=highlights planes={planes} used={used}");
     if let Some(c) = ceiling {
         line.push_str(&format!(" ceiling={c}"));
+    }
+    if let Some((c, lifted)) = clipped {
+        line.push_str(&format!(
+            " clipped_planes={} clipped_first={} clipped_last={}",
+            c.planes, c.first, c.last
+        ));
+        if lifted {
+            line.push_str(" clipped_hue=lift");
+        }
     }
     if let Some(r) = reason {
         line.push_str(&format!(" reason={}", reason_token(r)));
@@ -342,7 +367,7 @@ mod gu1_tests {
     #[test]
     fn the_checks_lines_are_tokens() {
         assert_eq!(
-            super::highlights_line(182, 181, Some("ratio refused"), Some("raised")),
+            super::highlights_line(182, 181, Some("ratio refused"), Some("raised"), None),
             "STREHL_UI_PROGRESS event=highlights planes=182 used=181 ceiling=raised reason=ratio-refused"
         );
         // X58: signs, brackets and `=` survive; the token has no space.
@@ -353,8 +378,24 @@ mod gu1_tests {
         assert_eq!(super::reason_token("  "), "unstated");
         assert_eq!(super::reason_token("µm"), "%C2%B5m");
         assert_eq!(
-            super::highlights_line(151, 151, None, None),
+            super::highlights_line(151, 151, None, None, None),
             "STREHL_UI_PROGRESS event=highlights planes=151 used=151"
+        );
+        // Lane qf-pinned: planes still clipped in the shortest exposure.
+        let c = crate::highlight_fusion::StillClipped {
+            planes: 128,
+            first: 4,
+            last: 137,
+        };
+        assert_eq!(
+            super::highlights_line(135, 135, None, None, Some((c, false))),
+            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped_planes=128 \
+             clipped_first=4 clipped_last=137"
+        );
+        assert_eq!(
+            super::highlights_line(135, 135, None, None, Some((c, true))),
+            "STREHL_UI_PROGRESS event=highlights planes=135 used=135 clipped_planes=128 \
+             clipped_first=4 clipped_last=137 clipped_hue=lift"
         );
         assert_eq!(
             super::alignment_census_line(Some(0.4321), None, (0.5, 0.61), true),

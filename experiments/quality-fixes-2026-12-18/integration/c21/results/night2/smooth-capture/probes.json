@@ -1,0 +1,7 @@
+{
+ "capture": {
+  "before": "idle_s=602 wow=0 cpu_load=0 time=17:56",
+  "after": "idle_s=756 wow=0 cpu_load=0 time=17:59",
+  "owner_back": false
+ }
+}
