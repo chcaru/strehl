@@ -11822,11 +11822,16 @@ fn run_pyramid_prepared_with_sensor(
         // O1: the measured depth map beside the output, when asked for.
         if let Some(out) = opts.out.as_deref() {
             let g = domain.analysis();
+            let cover = alignment.as_ref().map_or((None, [0, 0]), |(map, _, fit)| {
+                let p = map.geometry();
+                (Some(*fit), [p.width, p.height])
+            });
             depth_guide::write_map(
                 out,
                 paths,
                 [domain.rect.x, domain.rect.y],
                 [g.width, g.height],
+                cover,
             )?;
         }
         // The lateral-colour profile the gather composes each channel with,
