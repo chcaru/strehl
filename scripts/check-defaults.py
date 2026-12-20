@@ -4410,8 +4410,10 @@ REGISTRY: dict[str, Declared] = {
             "highlight-fusion.rs pinned_hue() and Fusion::apply_planes, the device's hl_pin_max and hl_blend "
             "(flag 8): `lift`, at a photosite where any colour's companion sample reaches the companion's pin, "
             "each colour at 0.9 of that pin or more is raised to the largest white-balanced level of the "
-            "photosite's colours under that share (all its colours' when every one is clipped), never lowered; the lateral-colour preview blends as off; anything but off or lift fails the render "
-            "at its start. Off byte-identical (lane qf-pinned)."
+            "photosite's colours under that share (all its colours' when every one is clipped), never lowered; the lateral-colour preview blends as off. "
+            "`auto` (lane qf-pinned-auto): a fused frame takes lift only when its companion holds 256 or more "
+            "photosites at its own pin in its shortest fused rung (auto_choice, clipped_photosites), else the off "
+            "path exactly; anything but off, lift or auto fails the render at its start. Off byte-identical."
         ),
         note="Lane qf-pinned (quality fixes of 2026-12-18, Q17): violet inside white where every rung pins; off.",
     ),
