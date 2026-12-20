@@ -215,26 +215,61 @@ fn sdr_only_pixels_match_combined_without_allocating_float_payload() {
     assert!(sdr.rgba_linear.is_empty());
     assert_eq!(sdr.source_samples, 63 * 44);
 }
+/// Cancel flags (by address) a test asked to set after this many developed
+/// rows, and the rows developed so far: [`row_developed`].
+static CANCEL_AFTER: std::sync::Mutex<Vec<(usize, usize, usize)>> =
+    std::sync::Mutex::new(Vec::new());
+
+/// Called by the development (tests only) after each developed row: sets
+/// `cancelled` once its test's count of rows is reached. Flags no test
+/// registered are left alone, so the tests beside it are not touched.
+pub(super) fn row_developed(cancelled: &AtomicBool) {
+    let address = std::ptr::from_ref(cancelled) as usize;
+    let mut armed = CANCEL_AFTER.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(entry) = armed.iter_mut().find(|(a, ..)| *a == address) {
+        entry.2 += 1;
+        if entry.2 >= entry.1 {
+            cancelled.store(true, Ordering::Relaxed);
+        }
+    }
+}
+
+/// Hunt log Q58's second test. The cancel used to be set by the test's
+/// thread after a 1 ms sleep, which raced the whole development: when the
+/// development finished first (a sleep on Windows can last a timer tick,
+/// about 15 ms) the patch was whole and `Ok`, and the test failed. Now the
+/// cancel is set by the development itself once 8 rows are developed, so it
+/// always lands during the development, with some rows done and most not.
 #[test]
 fn cancellation_during_development_publishes_no_partial_pixels() {
+    const AFTER: usize = 8;
     let image = plant(2048, 1536, |_, _| [0.2; 3]);
-    let cancel = std::sync::Arc::new(AtomicBool::new(false));
-    let worker_cancel = cancel.clone();
-    let worker = std::thread::spawn(move || {
-        image.render_display_region(
-            &DevelopmentRecipe::default(),
-            DisplayRegionRequest {
-                min: [0, 0],
-                max: [2048, 1536],
-                stride: 1,
-            },
-            &worker_cancel,
-        )
-    });
-    std::thread::sleep(std::time::Duration::from_millis(1));
-    cancel.store(true, Ordering::Relaxed);
+    let cancel = AtomicBool::new(false);
+    let address = std::ptr::from_ref(&cancel) as usize;
+    CANCEL_AFTER
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .push((address, AFTER, 0));
+    let result = image.render_display_region(
+        &DevelopmentRecipe::default(),
+        DisplayRegionRequest {
+            min: [0, 0],
+            max: [2048, 1536],
+            stride: 1,
+        },
+        &cancel,
+    );
+    let developed = {
+        let mut armed = CANCEL_AFTER.lock().unwrap_or_else(|e| e.into_inner());
+        let i = armed.iter().position(|(a, ..)| *a == address).unwrap();
+        armed.remove(i).2
+    };
     assert!(
-        worker.join().unwrap().is_err(),
+        (AFTER..1536).contains(&developed),
+        "the cancel must land during the development ({developed} of 1536 rows developed)"
+    );
+    assert!(
+        result.is_err(),
         "A cancelled refinement must not return a partially developed patch"
     );
 }
