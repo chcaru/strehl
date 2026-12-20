@@ -1,8 +1,8 @@
 # Lane qf-step34: step 34 at the close-up, stage zero (hunt log Q10)
 
-Branch `impl/qf-step34`, worktree `C:\strehl-scratch\impl\wt\qf-step34`, based on main of 2026-12-20. Ledger row
-`quality-fixes-qf-step34-2026-12-20`. Renders and analysis only: nothing in the engine or the desktop was
-edited or built. Scripts, tables, maps and crops are under [qf-step34/](qf-step34/).
+Branch `impl/qf-step34`, worktree `C:\strehl-scratch\impl\wt\qf-step34`, based on main of 2026-12-20.
+Ledger row `quality-fixes-qf-step34-2026-12-20`. Renders and analysis only: nothing in the engine or the
+desktop was edited or built. Scripts, tables, maps and crops are under [qf-step34/](qf-step34/).
 
 ## The answer
 

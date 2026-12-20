@@ -234,9 +234,9 @@ on open ground):
 
 ## Checks the lane left open (MEASURED; `lints.sh`, `tables/lint-exits.txt`)
 
-Base side (main of 2026-12-20): `git archive` of `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `crates`,
-`third-party` and `experiments` (the CLI includes sources from `experiments`; without it base clippy fails
-to resolve `experiments/native-gpu-gather`, a first attempt I discarded).
+Base side (main of 2026-12-20): `git archive` of `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`,
+`crates`, `third-party` and `experiments` (the CLI includes sources from `experiments`; without it base
+clippy fails to resolve `experiments/native-gpu-gather`, a first attempt I discarded).
 
 | Check | Head `7a4119aed` | Base (main of 2026-12-20) |
 | --- | --- | --- |

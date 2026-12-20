@@ -55,8 +55,8 @@ Each picture's pair shares one alignment: today solves it into an empty cache, a
 today's solved `*.warpmap.txt` (`CACHEFROM`) in its own empty cache. The dragonfly's pair pins the review's map so
 the review's glare set applies. Every run has an empty cutoff store, scratch cache and state, and the batch
 environment (`STREHL_DECODE_THREADS=4`, `STREHL_READ_AHEAD_MB=2048`, `STREHL_PYRAMID_WORKERS=2`). Every render
-started with the owner not at the PC (idle 300 s or more, no game), one at a time under the shared lock with a ticket; the
-ledger (`tables/ledger.txt`) records idle seconds, available memory and exit per run.
+started with the owner not at the PC (idle 300 s or more, no game), one at a time under the shared lock
+with a ticket; the ledger (`tables/ledger.txt`) records idle seconds, available memory and exit per run.
 
 **"Today" for the five pictures is the GPU fold (DERIVED).** The coordinator cut the CPU-fold "true today" renders.
 The GPU and CPU folds give one master on the close-up (`cc01f466`, MEASURED, line 1); one spot check on the
@@ -380,9 +380,9 @@ Command, from the repository root: `python -I scripts/check-defaults.py` (MEASUR
 
 ## 9. Memory and time (indicative)
 
-Indicative only (MEASURED by the runner, not rule 51 timings): one render at a time, the owner not at the PC, but other
-lanes' work on the machine between renders, and the arm runs a different fold from today. Wall time, peak resident
-memory of the render, and the lowest available memory seen during it.
+Indicative only (MEASURED by the runner, not rule 51 timings): one render at a time, the owner not at
+the PC, but other lanes' work on the machine between renders, and the arm runs a different fold from
+today. Wall time, peak resident memory of the render, and the lowest available memory seen during it.
 
 | Picture (frames) | Today, GPU fold | Arm, CPU fold, seam on |
 | --- | --- | --- |

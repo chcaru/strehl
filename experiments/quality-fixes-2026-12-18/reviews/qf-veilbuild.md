@@ -143,8 +143,9 @@ At Web size (a display stand-in, `vsweb.py`: 4 x 4 box means, gamma 2.2 to the p
 ## 5. Off identity on the CPU fold
 
 v6 with the switch unset on the CPU fold (`STREHL_GPU_FOLD=off`): `cc01f466`, today's master to the bit, equal to
-candidate 22's GPU render (MEASURED, ledger `I7v6cpu`, 15:04 on 12-20; owner not at the PC, `wow=0`; lowest available
-memory 14.2 GB during the run). **Off identity VERIFIED on both folds** against candidate 22's package.
+candidate 22's GPU render (MEASURED, ledger `I7v6cpu`, 15:04 on 12-20; owner not at the PC, `wow=0`;
+lowest available memory 14.2 GB during the run). **Off identity VERIFIED on both folds** against
+candidate 22's package.
 
 ## 6. The lamp step (the root's question)
 

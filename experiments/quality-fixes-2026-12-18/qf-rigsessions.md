@@ -1,10 +1,11 @@
 # Lane qf-rigsessions, stage zero (2026-12-20): the rig in unattended sessions, read and planned
 
-Ledger row `quality-fixes-qf-rigsessions-2026-12-20`. Worktree `C:\strehl-scratch\impl\wt\qf-rigsessions`
-(`impl/qf-rigsessions`, from main of 2026-12-20). Stage zero only: records and code read. No program that talks
-to the thermostat, the plugs, the Pi, the camera or the lamp was run, and no capture was taken. The only
-look at the owner's files was a listing of names, sizes and times under `%LOCALAPPDATA%\Strehl`
-(PowerShell `Get-ChildItem`, 2026-12-20). Nothing key-bearing was opened.
+Ledger row `quality-fixes-qf-rigsessions-2026-12-20`. Worktree
+`C:\strehl-scratch\impl\wt\qf-rigsessions` (`impl/qf-rigsessions`, from main of 2026-12-20). Stage zero
+only: records and code read. No program that talks to the thermostat, the plugs, the Pi, the camera or
+the lamp was run, and no capture was taken. The only look at the owner's files was a listing of names,
+sizes and times under `%LOCALAPPDATA%\Strehl` (PowerShell `Get-ChildItem`, 2026-12-20). Nothing
+key-bearing was opened.
 
 Labels: MEASURED (read from a device or file this stage), VERIFIED (read in code), DERIVED (follows from
 read facts), ARGUED, UNVERIFIED.
@@ -325,8 +326,8 @@ each new hold settles 15 min again. A stack across holds is undecided (the seam 
 
 On the owner's word of 2026-12-20 ("you can change the heating program as you need per your suggestion"),
 relayed by the root. Code and tests only: nothing installed, no thermostat, plug, Pi, camera or lamp
-touched. Files in [qf-rigsessions/](qf-rigsessions/): `heating-hold.py` (the new program), `test_heating_hold.py`
-(the tests), `old_failures.py` (why each scenario fails on the old program).
+touched. Files in [qf-rigsessions/](qf-rigsessions/): `heating-hold.py` (the new program),
+`test_heating_hold.py` (the tests), `old_failures.py` (why each scenario fails on the old program).
 
 ### 7.1 What the program does now
 
@@ -384,8 +385,8 @@ sits at the hold target (7.4).
 
 ### 7.3 Tests (MEASURED)
 
-`python -I test_heating_hold.py` with `HOLD_TEST_TMP=C:\strehl-scratch\impl\qf-rigsessions\tmp`: **Ran 46
-tests, OK (skipped=3, expected failures=18)**, exit 0. The new program passes all 23 of its tests: 22
+`python -I test_heating_hold.py` with `HOLD_TEST_TMP=C:\strehl-scratch\impl\qf-rigsessions\tmp`: **Ran
+46 tests, OK (skipped=3, expected failures=18)**, exit 0. The new program passes all 23 of its tests: 22
 scenarios and a lock test, none skipped. The old program runs the same 22 scenarios plus the lock test. It
 passes 2 (found 21, the guard) and fails 18 as expected. The corrupt-file, empty-file and lock tests are
 skipped for it, since it has no state file and takes no lock. In every test the two outside calls are a
@@ -555,10 +556,10 @@ added five lines to the heating log. The program left its empty lock file, as de
 ## 8. Session 1 on the rig (2026-12-20, 12:22 to 13:16): the short acceptance of candidates 21 and 22
 
 The root assigned the rig in writing for this session only. Driver:
-[`qf-rigsessions/session1/s1.py`](qf-rigsessions/session1/s1.py). Scratch `C:\strehl-scratch\impl\qf-rigsessions\s1\`.
-The thermostat was written by one route only, the installed `heating-hold.py`: by the product's hold
-and release, and by the driver's `release` and `check`. Nothing else wrote it. All times are local.
-Labels: MEASURED unless said otherwise.
+[`qf-rigsessions/session1/s1.py`](qf-rigsessions/session1/s1.py). Scratch
+`C:\strehl-scratch\impl\qf-rigsessions\s1\`. The thermostat was written by one route only, the installed
+`heating-hold.py`: by the product's hold and release, and by the driver's `release` and `check`. Nothing
+else wrote it. All times are local. Labels: MEASURED unless said otherwise.
 
 **As found (12:22:30 to 12:22:36), reads only.**
 - The thermostat read Heat at the setting found, twice. `check` read 1 and there was no state file.
@@ -647,8 +648,9 @@ exposure.
 The root assigned the rig in writing for this session only. Driver:
 [`session2/s2.py`](qf-rigsessions/session2/s2.py), on session 1's functions. Analysis:
 [`session2/analyse.py`](qf-rigsessions/session2/analyse.py). Results:
-[`session2/results/`](qf-rigsessions/session2/results/). Scratch `C:\strehl-scratch\impl\qf-rigsessions\s2\`.
-The 16 groups' frames (20 folders, 2.1 GB) are kept there for a reviewer.
+[`session2/results/`](qf-rigsessions/session2/results/). Scratch
+`C:\strehl-scratch\impl\qf-rigsessions\s2\`. The 16 groups' frames (20 folders, 2.1 GB) are kept there
+for a reviewer.
 
 **The line, stated before looking:** the plan's 2 % between the members of a group or between groups.
 

@@ -1,13 +1,14 @@
 # Review of qf-holdrestore (2026-12-20): the heating hold that restores what it found
 
 Independent review of lane qf-holdrestore at its head cc89efc90 (branch `impl/qf-review-holdrestore`). Under
-review: [`qf-rigsessions/heating-hold.py`](../qf-rigsessions/heating-hold.py), its tests, `old_failures.py`, and
-section 7 of [`qf-rigsessions.md`](../qf-rigsessions.md). Nothing here touched the thermostat, a plug, the Pi, the
-camera or the lamp. The real thermostat script and the helper were neither run nor imported. Every run below
-loads the program through the lane's own test loader, which swaps `subprocess` for a guard that raises and
-points every outside path into a scratch folder. Each script of this review asserts that swap before it runs
-anything (`guard_ok` in `mutate.py`, `load` in `model.py` and `lockprobe.py`). Temperatures in this record are
-stand-in values (18, 13, 19.5 and so on) or the old program's own 15 and 21. None is the house's setting.
+review: [`qf-rigsessions/heating-hold.py`](../qf-rigsessions/heating-hold.py), its tests,
+`old_failures.py`, and section 7 of [`qf-rigsessions.md`](../qf-rigsessions.md). Nothing here touched
+the thermostat, a plug, the Pi, the camera or the lamp. The real thermostat script and the helper were
+neither run nor imported. Every run below loads the program through the lane's own test loader, which
+swaps `subprocess` for a guard that raises and points every outside path into a scratch folder. Each
+script of this review asserts that swap before it runs anything (`guard_ok` in `mutate.py`, `load` in
+`model.py` and `lockprobe.py`). Temperatures in this record are stand-in values (18, 13, 19.5 and so on)
+or the old program's own 15 and 21. None is the house's setting.
 
 ## Verdict
 
@@ -285,8 +286,8 @@ setting for a house left at 15. The owner should know of it.
 ## What could not be verified
 
 - The installed helper's contents (sizes only); its decimal parsing is DERIVED from the blob size.
-- Whether the maker's app has a schedule or another state that a HomeKit write overrides, and so is not put
-  back by restoring the mode and target.
+- Whether the maker's app has a schedule or another state that a HomeKit write overrides, and so is not
+  put back by restoring the mode and target.
 - NTFS durability of the rename (ARGUED).
 - The product's behaviour end to end: no desktop, host or receiver was run. Call sites were read, not executed.
 - The `timeout_s` of the owner's hold record (60 s per the lane): `holds.json` was not opened.
