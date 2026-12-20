@@ -1882,7 +1882,8 @@ fn ramp(v: u16, black: f32, full: f32) -> f32 {
 
 /// `STREHL_HIGHLIGHT_PINNED_HUE` (lane qf-pinned, log Q17): what the blend
 /// takes where the companion itself pins. Unset, empty or `off`: each
-/// colour's own companion sample, as before (byte-identical). `lift`: at a
+/// colour's own companion sample, as before (byte-identical); since lane
+/// qf-pinned-auto's default commit, unset or empty is `auto`. `lift`: at a
 /// photosite where any colour's companion sample reaches its pin
 /// (`companion_pin`, raw), each colour whose own sample is at [`LIFT_OWN`]
 /// of that pin or more (clipped, or nearly) is raised to the photosite's
@@ -1911,11 +1912,12 @@ pub(crate) const PINNED_HUE_ENV: &str = "STREHL_HIGHLIGHT_PINNED_HUE";
 /// [`PINNED_HUE_ENV`]'s value.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum PinnedHue {
-    #[default]
     Off,
     Lift,
-    /// [`PINNED_HUE_ENV`]`=auto`: lift on the frames whose companion is
-    /// clipped ([`auto_choice`]); a frame's fusion holds `Off` or `Lift`.
+    /// [`PINNED_HUE_ENV`]`=auto`, the default (lane qf-pinned-auto, on the
+    /// owner's yes): lift on the frames whose companion is clipped
+    /// ([`auto_choice`]); a frame's fusion holds `Off` or `Lift`.
+    #[default]
     Auto,
 }
 
@@ -1983,9 +1985,10 @@ pub(crate) const LIFT_OWN: f32 = 0.9;
 
 fn parse_pinned_hue(v: Option<&str>) -> std::result::Result<PinnedHue, String> {
     match v.map(str::trim) {
-        None | Some("") | Some("off") => Ok(PinnedHue::Off),
+        // The default is `auto`; `off` gives the render of before.
+        None | Some("") | Some("auto") => Ok(PinnedHue::Auto),
+        Some("off") => Ok(PinnedHue::Off),
         Some("lift") => Ok(PinnedHue::Lift),
-        Some("auto") => Ok(PinnedHue::Auto),
         Some(other) => Err(format!(
             "{PINNED_HUE_ENV}={other:?}: expected off, lift or auto"
         )),
@@ -6060,8 +6063,12 @@ mod tests {
     /// Lane qf-pinned: the switch reads off, lift, or fails.
     #[test]
     fn the_pinned_hue_switch_is_off_unless_lift_and_refuses_anything_else() {
-        assert_eq!(parse_pinned_hue(None), Ok(PinnedHue::Off));
-        assert_eq!(parse_pinned_hue(Some("")), Ok(PinnedHue::Off));
+        assert_eq!(
+            parse_pinned_hue(None),
+            Ok(PinnedHue::Auto),
+            "the default is auto"
+        );
+        assert_eq!(parse_pinned_hue(Some("")), Ok(PinnedHue::Auto));
         assert_eq!(parse_pinned_hue(Some("off")), Ok(PinnedHue::Off));
         assert_eq!(parse_pinned_hue(Some(" lift ")), Ok(PinnedHue::Lift));
         assert!(
@@ -6069,7 +6076,7 @@ mod tests {
             "the first build's value is gone"
         );
         assert!(parse_pinned_hue(Some("Lift")).is_err());
-        assert_eq!(PinnedHue::default(), PinnedHue::Off);
+        assert_eq!(PinnedHue::default(), PinnedHue::Auto);
     }
 
     /// Each photosite group is one site's three colours, the same
