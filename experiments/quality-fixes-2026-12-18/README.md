@@ -46,6 +46,21 @@ On 2026-12-20 the root put three questions, each with its recommendation: build 
 
 > agree.
 
+Later on 2026-12-20, answering the root's questions, the owner wrote these (only these words of the
+owner's from that day are recorded here):
+
+> you can use the rig.
+
+(the first sentence of that line)
+
+> please always delete old backups moving forward.
+
+> they're local network, right? if so, it's fine to keep.
+
+> you can change the heating program as you need per your suggestion
+
+(the last at about 11:35, per [qf-rigsessions.md](qf-rigsessions.md) section 7.7)
+
 ## Lanes
 
 | Lane | Log entry | What it builds | Switch |
@@ -155,8 +170,8 @@ quality hunt's log carries the same outcomes under its entries, and the round's 
 Q62 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11). The section was brought up to date
 later the same day ("Since the first pass", "The replacement and two more lanes", then "Candidate 21,
 the depth window and the last replacements") and on 2026-12-20 ("Candidate 22, the fifth picture and
-three more lanes", then "The owner's agreement: the depth window, the hue and the veil"); the findings
-now run to Q65.
+three more lanes", then "The owner's agreement: the depth window, the hue and the veil", then "The veil
+prototype, the rig sessions and the step test"); the findings now run to Q71.
 
 ### The lanes
 
@@ -449,6 +464,90 @@ Lanes added during the round:
   - The root's own clock estimates ran up to an hour ahead on 12-19 and 12-20; the records' times and
     the probes' times are the ones given here.
 
+### The veil prototype, the rig sessions and the step test (later on 2026-12-20)
+
+- **The veil (Q15): the CPU prototype built and reviewed; a patch on record, not on main.** Lane
+  `qf-veilbuild` built six forms; form 6 (`f80aee115`, `STREHL_VEIL_SEAM`, CPU fold only) is off
+  identical on both folds (VERIFIED by the review).
+  - On night 11's close-up eye the finished HDR export falls from 2.75 / 2.50 / 2.31 to 1.82 / 1.66 /
+    1.63 nits at 16 / 24 / 32 px; the bright side keeps its 20.05 nits (MEASURED by the review).
+  - The review found the capture's pronotum planes lit 1.24 times brighter than the eye's, because the
+    lamp was failing (MEASURED). In the model, with the gains equalised, the join's excess falls from
+    0.0118 to 0.0042 against a truth of 0.0037 (DERIVED; the real share is smaller by an amount not
+    known).
+  - None of the five published pictures is clearly better at the owner's sizes, and the plan cuts
+    notches into smooth glow: four visible harms of one class (MEASURED, ARGUED by eye).
+  - The root's earlier idea that the cure would take away the dragonfly's glare is refuted: 0.899 of
+    today against the line of 0.60 (MEASURED by the lane).
+  - Next only after a gate: an evenly lit capture with a dark near surface in front of a bright far
+    one. **Record only**: the code is kept as
+    [qf-veilbuild/veil-seam-code.patch](qf-veilbuild/veil-seam-code.patch) against `9992e4f5f`.
+    Records: [qf-veilbuild.md](qf-veilbuild.md), [reviews/qf-veilbuild.md](reviews/qf-veilbuild.md),
+    [reviews/qf-depthwin.md](reviews/qf-depthwin.md) section 9b.
+- **Light steps (Q66): open.** The rig lane measured the lamp's light stepping by up to a fifth between
+  groups (19.5 %) and 24 % inside one, following the plug's power, and then the lamp stopped giving light
+  at 14:23:23 (MEASURED). Lane `qf-lampsteps` is still running; its interim, UNREVIEWED, finds the five
+  published captures clean and the 12-06 ladder and night 11 not. The engine corrects a step between a
+  group's members and nothing between planes (ARGUED from the code). The next result is the evenly lit
+  gate.
+- **The heating hold program: rewritten, reviewed, installed and proven.** On the owner's word of
+  2026-12-20 the program records the setting found before it writes, never raises it, and restores
+  exactly that setting; it does nothing when no hold is recorded (56 tests OK, MEASURED). The
+  independent review found it **SAFE TO INSTALL AND PROVE** (an exhaustive model of the program's own
+  code, no violation, VERIFIED); its three changes and five tests were taken. It was installed at
+  12:13:41 and proven on the real thermostat from 12:14:08 to 12:14:51: read, hold, release, read, with
+  the setting found returned. The residual cases, as the review states them:
+  - a hand change to exactly the hold target during a hold that lowered it: the release puts back the
+    setting found;
+  - a power cut in the middle of a hold: the hold target stays until the owner's account logs on, and
+    the receiver then puts back the setting found;
+  - the state file lost while a hold is on: the hold target stays, with no record of the setting found.
+
+  Records: [qf-rigsessions.md](qf-rigsessions.md) section 7,
+  [reviews/qf-holdrestore.md](reviews/qf-holdrestore.md).
+- **The rig sessions, unattended** (lane `qf-rigsessions`, head `b41f35e7c`):
+  - Session 1 (12:22 to 13:16): the short rig acceptance of candidates 21 and 22 passed, with the
+    limits the lane names: the host's timed release of a kept hold was not exercised (the hold was
+    released by hand 32 s after the stack), and the Checks sentence as the desktop words it was not
+    checked.
+  - Session 2 (13:20 to 13:50): the light steps above; the host cut the lamp twice after its plug
+    missed a check.
+  - Session 2B (13:55 to 14:36, the lamp only): the steps are the lamp's, not the mains'; the lamp's
+    plug left 8.9 % of reads unanswered while lit and 4.6 % off (MEASURED).
+  - Session 3 was not run; the rig was handed back at 15:07. A slip in session 2B put two files into the
+    owner's warp-map cache; they were moved out (section 11.4). Record:
+    [qf-rigsessions.md](qf-rigsessions.md).
+- **Step 34 at the close-up (Q10): holds with limits** per its review. Across the whole frame step 34
+  keeps 99 % of step 17's B1 detail in phase and 96 to 97 % of B0; banding larger than a 0.2 px blur is
+  excluded; noise is not visible in the owner's exports (MEASURED). Limits: in 2 to 6 % of in-focus tiles
+  one step-34 arm loses detail, not visible at Web size; the two map kinds place frames 1 to 4 px apart
+  (Q71); the lane's "0.96" is mostly its measure. A whole-subject capture takes 144 to 151 minutes and 76
+  to 80 GB with rungs on every plane (VERIFIED), more than D: holds today. Records:
+  [qf-step34.md](qf-step34.md), [reviews/qf-step34.md](reviews/qf-step34.md).
+- **Q53: built; reviewed FIT FOR THE NEXT CANDIDATE at `fb8c0703b`.** `strehl develop` gives four
+  published files byte for byte with their presets and is identical to main without the new options
+  (MEASURED by the review). The violet place and the collar (Q21) are stage zeros with the review's
+  limits; the disc switch was built and reverted. The lane's record and code come to main with the next
+  candidate. Review: [reviews/qf-clidevelop.md](reviews/qf-clidevelop.md).
+- **`qf-chroma` (Q14): closed** by the root, the owner leaving the choice to the root. No pairs were
+  made.
+- **New open points**, as hunt log entries: Q67, the host cuts the lamp after a failed identity check of
+  its plug with no retry (`crates/strehl-capture/src/power.rs` 277-299); Q68, the kept hold's timed
+  release is untested; Q69, the command line stops on a short stack with "the in-focus solve is
+  singular"; Q70, `scripts/check-defaults.py` exits 1 on main with 14 undeclared switches; Q71, the two
+  alignment map kinds place frames 1 to 4 px rms apart. The scoping reading of Q71 (ARGUED, not
+  reviewed): the desktop keeps the census's pick, and the in-focus map has slightly more fine power, not
+  less.
+- **Corrections of the root's own statements:**
+  - A private detail in two ledger rows, reworded.
+  - "The cure fixes a real fault on close-ups" was said before the review. The review found most of the
+    close-up's veil made by the failing lamp (by the model), and no published picture clearly better.
+  - "Switching between the two alignment methods costs as much detail as halving the planes" is not
+    right: the figure is a difference in coherence between two placements, not a loss of detail; the
+    in-focus map carries 1.033 of the ordinary map's finest-band power (`reviews/qf-step34.md` section
+    1).
+  - The root's clock times ran ahead again; the probes' times are authoritative.
+
 ### The root's decisions
 
 - The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
@@ -469,22 +568,31 @@ Lanes added during the round:
   Strehl window is open and the owner is not using the machine.
 - On the owner's "agree." of 07:20 on 2026-12-20: the depth window is stopped, today's HDR curve is
   kept, and the veil goes to a default-off CPU prototype (`qf-veilbuild`).
+- The veil seam stays a patch on record and is not merged; a next stage only after the evenly lit gate.
+- On the owner's word of 2026-12-20 the heating hold program restores the setting found and never raises
+  it; it was installed and proven on 2026-12-20.
+- `qf-chroma` (Q14) is closed.
+- `strehl develop` (Q53, `fb8c0703b`) goes into the next candidate.
 
 ### Open now
 
-At the first pass (early on 2026-12-19) candidate 20 was packaged and not installed, the key's renewal
-not run, the re-stack waiting for the install and the veil's step 0 running. All four have moved
-(above). Open now:
+As of the evening of 2026-12-20:
 
-- Candidate 21 and then candidate 22 are installed; all five published pictures are replaced.
-- The veil's CPU prototype (`qf-veilbuild`), held to the check's first lines; no GPU form, default or
-  install before an independent review and rule 51.
+- Candidate 22 is installed on the PC; all five published pictures are replaced.
+- Light steps (Q66): `qf-lampsteps` is running and unreviewed; the evenly lit gate comes next, once the
+  lamp gives steady light again ([qf-rigsessions.md](qf-rigsessions.md) section 11.1). The veil seam's
+  next stage waits on that gate.
+- The next candidate: Q53 (`strehl develop`, `fb8c0703b`) and the small fixes of
+  `quality-fixes-qf-smallfixes-2026-12-20` (among them Q63, Q64 and Q65).
+- The rig's open points: Q67 (no retry before the host cuts the lamp), Q68 (the kept hold's timed
+  release), and the host's marks, left set at 59,495 and 59,551, which wait for a word.
+- Q69 (the command line's singular solve on a short stack), Q70 (`scripts/check-defaults.py` exits 1
+  on main) and Q71 (the two map kinds' placement).
+- A whole-subject close-up at step 34 needs 76 to 80 GB, more than D: holds today, and two heating
+  holds.
 - The two-fold blend for the dragonfly's glare: a priced option on record, not built.
-- `qf-chroma` (Q14): the owner's decision to close it or not; a CPU-fold off identity owed if it goes
-  on.
-- Q63 and Q64 from the auto value's review. The lift's 5-plane scratch against a smaller GPU's binding
-  limit, now reached by default on pinned stacks, is not checked (the review's section 6).
-- Q65, the relief cache's empty-slot eviction race.
+- The lift's 5-plane scratch against a smaller GPU's binding limit is not checked (the auto value's
+  review, section 6).
 - The phone is to be paired again: its old link holds the old key.
 - The renewal's backups, which hold the old key, are kept for a roll-back until the root's word.
 - What candidate 20 has not proven: [integration.md](integration.md) section 15.
