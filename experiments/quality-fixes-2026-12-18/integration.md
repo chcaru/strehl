@@ -1014,7 +1014,8 @@ What the table shows:
 | Ladder (Depth step): update p99 / frame cost p95 / interval p99 | 1.836 / 1.855 / 17.269 | 1.887 / 1.894 / 17.175 | equal (n = 5 each); memory 262.1 / 692.5 against 258.8 / 686.5 MB |
 
 - The one failing pair (capture, runs 07-B and 06-N) failed on a single p99: scrub frame time, 3.47 to 4.84 ms against
-  a limit of 4.82 ms. Candidate 20's own A/A pairs failed by up to 5 ms on its night.
+  a limit of 4.82 ms. On candidate 20's night the A/A pairs (candidate 19 against itself) failed by up to 5 ms
+  (section 11).
 - Candidate 21 changes no drawing code: the strehl-ui change is the Checks row's words and mark.
 - **No regression shown** (ARGUED from the figures: the one failure is 0.02 ms over its limit, on one p99, inside the
   spread both builds have shown).
