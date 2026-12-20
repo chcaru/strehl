@@ -204,6 +204,11 @@ pub(crate) enum OpticalRestore {
         from: String,
         from_focus: f32,
         focus: f32,
+        /// The engine's `why=` token, when it gave one (hunt log Q25).
+        why: Option<String>,
+        /// Which stored fit, `<origin> <build> <recorded ms>`, from the
+        /// engine's `fit_*` tokens when it gave them (hunt log Q60).
+        fit: Option<String>,
     },
     /// Restored with a cutoff given by the operator's environment.
     Given { cutoff: f32 },
@@ -235,6 +240,17 @@ impl OpticalRestore {
                 from: field("from")?.chars().take(80).collect(),
                 from_focus: number("from_focus")?,
                 focus: number("focus")?,
+                why: field("why").map(|w| w.chars().take(40).collect()),
+                fit: match (
+                    field("fit_origin"),
+                    field("fit_build"),
+                    field("fit_recorded"),
+                ) {
+                    (Some(o), Some(b), Some(r)) => {
+                        Some(format!("{o} {b} {r}").chars().take(128).collect())
+                    }
+                    _ => None,
+                },
             }),
             "off" => Some(Self::Off {
                 reason: reason_words(field("reason").unwrap_or("unstated")),
@@ -257,9 +273,19 @@ impl OpticalRestore {
                 from,
                 from_focus,
                 focus,
+                why,
+                ..
             } => format!(
                 "Restored with a stored lens cutoff ({cutoff:.3} cycles/px from {from}, focus \
-                 {from_focus:.0}; this stack {focus:.0}): this stack could not measure its own"
+                 {from_focus:.0}; this stack {focus:.0}): this stack could not measure its own{}",
+                // Hunt log Q25: why, in words, when the engine said.
+                match why.as_deref() {
+                    Some("own-fit-at-limit") => " (its own fits reached the limit)",
+                    Some("own-fit-mismatch") => " (one aperture did not fit its three colours)",
+                    Some("too-few-tiles") => " (too few in-focus tiles)",
+                    Some("screen-failed") => " (its own fit failed the screen)",
+                    _ => "",
+                }
             ),
             Self::Given { cutoff } => {
                 format!(
@@ -753,6 +779,9 @@ pub struct PipelineProgress {
     /// A flagged lens-cutoff check from the same line, in words
     /// (`check=`, `STREHL_RESTORE_CUTOFF_CHECK`; `ok` or absent: `None`).
     pub(crate) restore_check: Option<String>,
+    /// The designed rise and its budget when the rise exceeds the budget
+    /// (`rise_within=no` on the same line; hunt log Q25).
+    pub(crate) restore_over_budget: Option<(f32, f32)>,
     /// The in-focus alignment's census (`event=alignment-census`).
     pub(crate) alignment_census: Option<AlignmentCensus>,
     /// The photograph's gamut knee (`event=gamut-knee`).
@@ -1389,6 +1418,16 @@ impl PipelineProgress {
                 self.optical_restore = Some(report);
                 self.restore_tiles = RestoreTiles::parse(&field);
                 self.restore_check = restore_check_words(field("check"));
+                let number = |name: &str| {
+                    field(name)
+                        .and_then(|v| v.parse::<f32>().ok())
+                        .filter(|v| v.is_finite())
+                };
+                self.restore_over_budget =
+                    match (field("rise_within"), number("rise"), number("budget")) {
+                        (Some("no"), Some(rise), Some(budget)) => Some((rise, budget)),
+                        _ => None,
+                    };
             }
             return;
         }
@@ -2313,10 +2352,39 @@ wrote           : result.partial.tiff (7032 x 4688, 16-bit RGB)\n";
                 cutoff: 0.776,
                 from: "stack-1795433406862-8651".into(),
                 from_focus: 31239.0,
-                focus: 25175.0
+                focus: 25175.0,
+                why: None,
+                fit: None,
             }
         );
         assert!(report.fact().contains("stack-1795433406862-8651"));
+        assert!(report.fact().ends_with("could not measure its own"));
+        // Hunt log Q25 and Q60: a newer engine says why, and which fit.
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.776 \
+             from=stack-1795433406862-8651 from_focus=31239 focus=25175 fitted=0.900 \
+             why=own-fit-at-limit fit_origin=measured fit_build=0.1.0-alpha.6 \
+             fit_recorded=1796000000000 tiles=9 planned=12 hot=0 glints=carried \
+             rise=4.15 budget=1.70 rise_within=no\n",
+        );
+        let report = progress.optical_restore.clone().unwrap();
+        assert!(
+            report
+                .fact()
+                .ends_with("could not measure its own (its own fits reached the limit)"),
+            "{}",
+            report.fact()
+        );
+        assert!(matches!(
+            &report,
+            OpticalRestore::Stored { fit: Some(f), .. } if f == "measured 0.1.0-alpha.6 1796000000000"
+        ));
+        assert_eq!(progress.restore_over_budget, Some((4.15, 1.70)));
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.740 \
+             rise=1.20 budget=1.70 rise_within=yes\n",
+        );
+        assert_eq!(progress.restore_over_budget, None);
         progress.ingest("STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.740\n");
         assert_eq!(
             progress.optical_restore,

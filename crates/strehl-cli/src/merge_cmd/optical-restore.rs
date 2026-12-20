@@ -3247,6 +3247,14 @@ pub(super) fn restore(
         };
         eprintln!("{}", report.line());
         event = format!("{event} {}", report.tokens());
+    } else if let (Detail::Budget { budget, .. }, Some(s)) = (detail, strength) {
+        // Hunt log Q25: the designed rise against the budget, as the steady
+        // report carries it, so the desktop can mark a rise over budget.
+        event = format!(
+            "{event} rise={:.2} budget={budget:.2} rise_within={}",
+            s.rise,
+            if s.within { "yes" } else { "no" }
+        );
     }
     crate::ui_progress::optical_restore(&event, None);
     Ok(chroma_line.is_some())
@@ -3382,8 +3390,11 @@ fn choose_cutoffs_steady(
                 ),
                 event: format!(
                     "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} fitted={joint:.3} \
-                     why=too-few-tiles",
-                    fit.green, fit.capture, fit.focus
+                     why=too-few-tiles{}",
+                    fit.green,
+                    fit.capture,
+                    fit.focus,
+                    fit_tokens(&fit)
                 ),
             }),
             // Lane restore-short (`short_rules::STAND_IN_ENV`): a short stack
@@ -3418,8 +3429,11 @@ fn choose_cutoffs_steady(
                             ),
                             event: format!(
                                 "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} \
-                             fitted={joint:.3} why=too-few-tiles stand-in=long-path",
-                                fit.green, fit.capture, fit.focus
+                             fitted={joint:.3} why=too-few-tiles stand-in=long-path{}",
+                                fit.green,
+                                fit.capture,
+                                fit.focus,
+                                fit_tokens(&fit)
                             ),
                         })
                     }
@@ -3519,9 +3533,20 @@ fn choose_cutoffs_steady(
                  residual {:.4}; {}), because {unmeasurable}",
                 fit.capture, fit.focus, fit.tiles, fit.residual, fit.origin
             ),
+            // Hunt log Q25: why this stack's own fit was not used, for the
+            // desktop's row (the other stored branches name theirs).
             event: format!(
-                "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} fitted={joint:.3}",
-                fit.green, fit.capture, fit.focus
+                "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} fitted={joint:.3} \
+                 why={}{}",
+                fit.green,
+                fit.capture,
+                fit.focus,
+                if joint < JOINT_CEILING {
+                    "own-fit-mismatch"
+                } else {
+                    "own-fit-at-limit"
+                },
+                fit_tokens(&fit)
             ),
         }),
         Err(why) => Err(short_rules::skipped(
@@ -3594,8 +3619,11 @@ fn steady_cutoffs(
                 ),
                 event: format!(
                     "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} fitted={joint:.3} \
-                     why=screen-failed",
-                    fit.green, fit.capture, fit.focus
+                     why=screen-failed{}",
+                    fit.green,
+                    fit.capture,
+                    fit.focus,
+                    fit_tokens(&fit)
                 ),
             })
         }
@@ -3765,6 +3793,33 @@ fn stand_in_screened(
             gear_rules::FOCUS_WINDOW
         )
     })
+}
+
+/// Hunt log Q60: which stored fit a picture used, as tokens on its
+/// restoration event, so the render's log (the picture's record) says: a
+/// built-in seed or a fit a render measured, the build that recorded it and
+/// when (ms since 1970; 0 for a seed). With the capture already in `from=`,
+/// a measured record is named exactly.
+fn fit_tokens(fit: &cutoffs::Fit) -> String {
+    let token = |s: &str| -> String {
+        s.chars()
+            .take(40)
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || "._-".contains(c) {
+                    c
+                } else {
+                    '_'
+                }
+            })
+            .collect()
+    };
+    let origin = fit.origin.split(':').next().unwrap_or("").trim();
+    format!(
+        " fit_origin={} fit_build={} fit_recorded={}",
+        token(origin),
+        token(&fit.build),
+        fit.recorded_unix_ms
+    )
 }
 
 /// The stored fit to stand in for this stack's cutoff, with this stack's
@@ -4767,8 +4822,10 @@ mod tests {
             "{}",
             stored.event
         );
+        // Hunt log Q60: the stored fit's identity follows the reason.
         assert!(
-            stored.event.ends_with("why=screen-failed"),
+            stored.event.contains(" why=screen-failed fit_origin=")
+                && stored.event.contains(" fit_recorded="),
             "{}",
             stored.event
         );
@@ -4969,10 +5026,13 @@ mod tests {
                 .starts_with("STORED fit of stack-1795433406862-8651")
         );
         assert!(choice.source.contains("ran to its ceiling"));
+        // Hunt log Q25: the event names why (its own fit ran to the limit);
+        // Q60: and which stored fit it used (a built-in seed here).
         assert_eq!(
             choice.event,
             "state=stored cutoff=0.776 from=stack-1795433406862-8651 from_focus=31239 \
-             focus=25175 fitted=0.900"
+             focus=25175 fitted=0.900 why=own-fit-at-limit fit_origin=seed \
+             fit_build=0.1.0-alpha.6 fit_recorded=0"
         );
         // Nothing was stored for a fit that failed.
         assert!(cutoffs::load(&path).unwrap().is_empty());

@@ -86,6 +86,13 @@ pub(crate) struct RunFigures {
     /// The restoration's cutoff (cycles/px) and whether this stack measured it.
     pub restore_cutoff: Option<f32>,
     pub restore_own: Option<bool>,
+    /// The capture a stored fit came from, and which fit (`<origin> <build>
+    /// <recorded ms>`) when the engine said (hunt log Q60). Absent in older
+    /// records; an older build reading a record with them ignores them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub restore_from: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub restore_fit: Option<String>,
     /// The render's own total, seconds.
     pub seconds: Option<f32>,
     /// The engine's `build` line.
@@ -230,6 +237,12 @@ pub(crate) fn figures_of(p: &PipelineProgress) -> RunFigures {
         }
         _ => (None, None),
     };
+    let (restore_from, restore_fit) = match &p.optical_restore {
+        Some(crate::pipeline::OpticalRestore::Stored { from, fit, .. }) => {
+            (Some(from.clone()), fit.clone())
+        }
+        _ => (None, None),
+    };
     RunFigures {
         planes: p.frames_total,
         placed: p.placed.or(p.frames_accepted),
@@ -250,6 +263,8 @@ pub(crate) fn figures_of(p: &PipelineProgress) -> RunFigures {
         highlights: p.highlights.as_ref().map(|h| [h.used, h.planes]),
         restore_cutoff,
         restore_own,
+        restore_from,
+        restore_fit,
         seconds: summary(p, "Total").and_then(leading_number),
         build: summary(p, "Build").map(|b| b.chars().take(120).collect()),
     }
@@ -332,16 +347,23 @@ pub(crate) fn checks_of(p: &PipelineProgress, planes: usize, rail: &DepthRail) -
                     Some(tiles) => format!("{} \u{b7} {}", restore.fact(), tiles.fact()),
                     None => restore.fact(),
                 };
-                match &p.restore_check {
+                let line = match &p.restore_check {
                     Some(words) => format!("{line} \u{b7} {words}"),
+                    None => line,
+                };
+                match p.restore_over_budget {
+                    Some((rise, budget)) => format!(
+                        "{line} \u{b7} designed rise x{rise:.2} exceeds its noise budget \
+                         x{budget:.2}, so the picture carries more noise than the budget allows"
+                    ),
                     None => line,
                 }
             },
             // Whether the stack measured its own cutoff is a fact: a
-            // stand-in fit, no restoration or a flagged cutoff check is
-            // marked for a look.
+            // stand-in fit, no restoration, a flagged cutoff check or a rise
+            // over its noise budget (hunt log Q25) is marked for a look.
             mark: Some(match restore {
-                _ if p.restore_check.is_some() => w::Mark::Look,
+                _ if p.restore_check.is_some() || p.restore_over_budget.is_some() => w::Mark::Look,
                 crate::pipeline::OpticalRestore::Measured { .. }
                 | crate::pipeline::OpticalRestore::Given { .. } => w::Mark::Fine,
                 _ => w::Mark::Look,

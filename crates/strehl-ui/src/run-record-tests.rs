@@ -330,3 +330,69 @@ fn the_highlight_row_looks_when_highlights_stay_clipped() {
     let partial = row("STREHL_UI_PROGRESS event=highlights planes=135 used=120\n");
     assert_eq!(partial.mark, Some(w::Mark::Look));
 }
+
+/// Hunt log Q25: the close-up measured its own cutoff, but its designed rise
+/// (x4.15) exceeded the noise budget (x1.70), and the row said Fine. It is a
+/// look now, and says why; a rise within its budget stays fine.
+#[test]
+fn the_restoration_row_looks_when_the_rise_exceeds_its_budget() {
+    let row = |line: &str| {
+        let mut p = PipelineProgress::default();
+        p.ingest(line);
+        checks_of(&p, 32, &DepthRail::default())
+            .into_iter()
+            .find(|c| c.title == "Optical restoration")
+            .expect("the row")
+    };
+    let over = row(
+        "STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.740 tiles=9 \
+         planned=12 hot=66 glints=carried rise=4.15 budget=1.70 rise_within=no\n",
+    );
+    assert_eq!(over.mark, Some(w::Mark::Look));
+    assert!(
+        over.fact
+            .contains("designed rise x4.15 exceeds its noise budget x1.70"),
+        "{}",
+        over.fact
+    );
+    let within = row(
+        "STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.740 tiles=9 \
+         planned=12 hot=0 glints=carried rise=1.20 budget=1.70 rise_within=yes\n",
+    );
+    assert_eq!(within.mark, Some(w::Mark::Fine));
+}
+
+/// Hunt log Q60: the record keeps which stored fit the picture used; a record
+/// without it (an older build's, or a render that measured its own) reads as
+/// before and writes no new field.
+#[test]
+fn the_record_keeps_which_stored_fit_was_used() {
+    let mut p = PipelineProgress::default();
+    p.ingest(
+        "STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.776 \
+         from=stack-1795433406862-8651 from_focus=31239 focus=25175 fitted=0.900 \
+         why=own-fit-at-limit fit_origin=measured fit_build=0.1.0-alpha.6 \
+         fit_recorded=1796000000000\n",
+    );
+    let f = figures_of(&p);
+    assert_eq!(f.restore_from.as_deref(), Some("stack-1795433406862-8651"));
+    assert_eq!(
+        f.restore_fit.as_deref(),
+        Some("measured 0.1.0-alpha.6 1796000000000")
+    );
+    let text = serde_json::to_string(&f).unwrap();
+    assert_eq!(serde_json::from_str::<RunFigures>(&text).unwrap(), f);
+    let own = RunFigures {
+        restore_cutoff: Some(0.74),
+        restore_own: Some(true),
+        ..RunFigures::default()
+    };
+    let text = serde_json::to_string(&own).unwrap();
+    assert!(
+        !text.contains("restore_from") && !text.contains("restore_fit"),
+        "{text}"
+    );
+    let older: RunFigures =
+        serde_json::from_str(r#"{"restore_cutoff":0.776,"restore_own":false}"#).unwrap();
+    assert_eq!((older.restore_from, older.restore_fit), (None, None));
+}
