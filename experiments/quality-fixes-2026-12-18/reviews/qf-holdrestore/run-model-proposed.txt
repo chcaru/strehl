@@ -1,0 +1,139 @@
+== R1 program calls only, every crash and failure, no person: 21 abstract states reached, 0 distinct violations
+   stranded (thermostat reads a hold's write, no state file): 0
+   by invariant: {}
+   no violation
+== R2 program calls and a person's changes between calls: 78 abstract states reached, 8 distinct violations
+   stranded (thermostat reads a hold's write, no state file): 0
+   by invariant: {'a': 4, 'f': 4}
+   VIOLATION a: wrote 15.5, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 15.5), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 18.0, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 18.0), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 23.0, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 23.0), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 19.5, owner setting (1, 15.0)
+     via hand/other ; hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 19.5), owner (1, 15.0), held-by-program False
+     via hand/other ; hold->0 ; hand/hold_target ; release->0
+== R3 from a record left by an unreleased hold, then a person at 15 or 13: 36 abstract states reached, 4 distinct violations
+   stranded (thermostat reads a hold's write, no state file): 0
+   by invariant: {'a': 2, 'f': 2}
+   VIOLATION a: wrote 18.0, owner setting (1, 15.0)
+     via release->0
+   VIOLATION f: release exit 0 left (1, 18.0), owner (1, 15.0), held-by-program False
+     via release->0
+   VIOLATION a: wrote 19.5, owner setting (1, 15.0)
+     via release->0 ; hand/other ; hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 19.5), owner (1, 15.0), held-by-program False
+     via release->0 ; hand/other ; hold->0 ; hand/hold_target ; release->0
+== R4 a person's change between a call's read and its write: 111 abstract states reached, 32 distinct violations
+   stranded (thermostat reads a hold's write, no state file): 0
+   by invariant: {'a': 16, 'b': 1, 'f': 15}
+   VIOLATION b: write changed the mode from 0
+     via hold[hand_after_read:off]->0
+   VIOLATION a: wrote 15.0, owner setting (0, 18.0)
+     via hold[hand_after_read:off]->0
+   VIOLATION a: wrote 15.0, owner setting (1, 13.0)
+     via hold[hand_after_read:cooler]->0
+   VIOLATION a: hold exit 0 left the target above the owner setting
+     via hold[hand_after_read:cooler]->0
+   VIOLATION a: wrote 15.5, owner setting (1, 15.0)
+     via hold->0 ; release[hand_after_read:hold_target]->0
+   VIOLATION f: release exit 0 left (1, 15.5), owner (1, 15.0), held-by-program False
+     via hold->0 ; release[hand_after_read:hold_target]->0
+   VIOLATION f: release exit 0 left (1, 15.5), owner (1, 19.5), held-by-program False
+     via hold->0 ; release[hand_after_read:other]->0
+   VIOLATION a: wrote 15.5, owner setting (0, 18.0)
+     via hold->0 ; release[hand_after_read:off]->0
+   VIOLATION f: release exit 0 left (1, 15.5), owner (0, 18.0), held-by-program False
+     via hold->0 ; release[hand_after_read:off]->0
+   VIOLATION a: wrote 15.5, owner setting (1, 13.0)
+     via hold->0 ; release[hand_after_read:cooler]->0
+   VIOLATION f: release exit 0 left (1, 15.5), owner (1, 13.0), held-by-program False
+     via hold->0 ; release[hand_after_read:cooler]->0
+   VIOLATION a: wrote 18.0, owner setting (1, 15.0)
+     via hold->0 ; release[hand_after_read:hold_target]->0
+== R5 events from outside the program (state file lost; late write): 44 abstract states reached, 11 distinct violations
+   stranded (thermostat reads a hold's write, no state file): 9
+     shortest: late_hold_write
+   by invariant: {'a': 1, 'e': 1, 'f': 8, 'g': 1}
+   VIOLATION e: state records (1, 15.0) while the thermostat reads what a hold wrote
+     via late_hold_write ; hold->0
+   VIOLATION a: hold exit 0 left the target above the owner setting
+     via late_hold_write ; hold->0
+   VIOLATION f: release exit 0 left (1, 15.0), owner (1, 12.0), held-by-program True
+     via late_hold_write ; release->0
+   VIOLATION g: check reads released (1) while the thermostat reads what a hold wrote
+     via late_hold_write ; check->1
+   VIOLATION f: release exit 0 left (1, 15.0), owner (1, 15.2), held-by-program True
+     via late_hold_write ; release->0
+   VIOLATION f: release exit 0 left (1, 15.0), owner (1, 15.5), held-by-program True
+     via late_hold_write ; release->0
+   VIOLATION f: release exit 0 left (1, 15.0), owner (1, 18.0), held-by-program True
+     via late_hold_write ; release->0
+   VIOLATION f: release exit 0 left (1, 15.0), owner (1, 23.0), held-by-program True
+     via late_hold_write ; release->0
+   VIOLATION f: release exit 0 left (1, 15.0), owner (1, 24.0), held-by-program True
+     via late_hold_write ; release->0
+   VIOLATION f: release exit 0 left (1, 15.0), owner (0, 18.0), held-by-program True
+     via late_hold_write ; release->0
+   VIOLATION f: release exit 0 left (1, 15.0), owner (1, None), held-by-program True
+     via late_hold_write ; release->0
+== R6 thermostat stores 0.5 C steps: 54 abstract states reached, 8 distinct violations
+   stranded (thermostat reads a hold's write, no state file): 0
+   by invariant: {'a': 4, 'f': 4}
+   VIOLATION a: wrote 15.5, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 15.5), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 16.0, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 16.0), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 22.5, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 22.5), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 19.5, owner setting (1, 15.0)
+     via hand/other ; hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 19.5), owner (1, 15.0), held-by-program False
+     via hand/other ; hold->0 ; hand/hold_target ; release->0
+   whole-F owners: [15.56, 16.11, 16.67, 18.33, 22.78, 23.33]
+== R7 thermostat stores whole F: 90 abstract states reached, 14 distinct violations
+   stranded (thermostat reads a hold's write, no state file): 0
+   by invariant: {'a': 7, 'f': 7}
+   VIOLATION a: wrote 15.6, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 15.56), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 19.44), owner (1, 19.5), held-by-program False
+     via hand/other ; hold->0 ; release->0
+   VIOLATION a: wrote 16.1, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 16.11), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 16.7, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 16.67), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 18.3, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 18.33), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 22.8, owner setting (1, 15.0)
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 22.78), owner (1, 15.0), held-by-program False
+     via hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 19.5, owner setting (1, 15.0)
+     via hand/other ; hold->0 ; hand/hold_target ; release->0
+   VIOLATION f: release exit 0 left (1, 19.44), owner (1, 15.0), held-by-program False
+     via hand/other ; hold->0 ; hand/hold_target ; release->0
+   VIOLATION a: wrote 19.4, owner setting (1, 15.0)
+     via hand/other ; hold->0 ; release->0 ; hold->0 ; hand/hold_target ; release->0
+exit=0

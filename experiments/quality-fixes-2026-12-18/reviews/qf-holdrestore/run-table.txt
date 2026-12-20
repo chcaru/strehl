@@ -1,0 +1,74 @@
+| State file | Thermostat | Command | Writes | Exit | Thermostat after | State file after |
+| --- | --- | --- | --- | --- | --- | --- |
+| absent | Heat 18 | hold | 15.0 | 0 | Heat 15.0 | found 1/18.0, hold 15.0 |
+| absent | Heat 18 | release | none | 0 | Heat 18.0 | absent |
+| absent | Heat 18 | check | none | 1 | Heat 18.0 | absent |
+| absent | Heat 13 | hold | none | 0 | Heat 13.0 | found 1/13.0, hold None |
+| absent | Heat 13 | release | none | 0 | Heat 13.0 | absent |
+| absent | Heat 13 | check | none | 1 | Heat 13.0 | absent |
+| absent | Heat 15 (hold target) | hold | none | 0 | Heat 15.0 | found 1/15.0, hold None |
+| absent | Heat 15 (hold target) | release | none | 0 | Heat 15.0 | absent |
+| absent | Heat 15 (hold target) | check | none | 1 | Heat 15.0 | absent |
+| absent | Heat 19.5 (other) | hold | 15.0 | 0 | Heat 15.0 | found 1/19.5, hold 15.0 |
+| absent | Heat 19.5 (other) | release | none | 0 | Heat 19.5 | absent |
+| absent | Heat 19.5 (other) | check | none | 1 | Heat 19.5 | absent |
+| absent | Off 18 | hold | none | 0 | Off 18.0 | found 0/18.0, hold None |
+| absent | Off 18 | release | none | 0 | Off 18.0 | absent |
+| absent | Off 18 | check | none | 1 | Off 18.0 | absent |
+| absent | unreadable | hold | none | 3 | unchanged | absent |
+| absent | unreadable | release | none | 0 | unchanged | absent |
+| absent | unreadable | check | none | 2 | unchanged | absent |
+| valid, lowered (found Heat 18, hold 15) | Heat 18 | hold | 15.0 | 0 | Heat 15.0 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | Heat 18 | release | none | 0 | Heat 18.0 | absent |
+| valid, lowered (found Heat 18, hold 15) | Heat 18 | check | none | 1 | Heat 18.0 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | Heat 13 | hold | none | 4 | Heat 13.0 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | Heat 13 | release | none | 0 | Heat 13.0 | absent |
+| valid, lowered (found Heat 18, hold 15) | Heat 13 | check | none | 1 | Heat 13.0 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | Heat 15 (hold target) | hold | none | 0 | Heat 15.0 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | Heat 15 (hold target) | release | 18.0 | 0 | Heat 18.0 | absent |
+| valid, lowered (found Heat 18, hold 15) | Heat 15 (hold target) | check | none | 0 | Heat 15.0 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | Heat 19.5 (other) | hold | none | 4 | Heat 19.5 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | Heat 19.5 (other) | release | none | 0 | Heat 19.5 | absent |
+| valid, lowered (found Heat 18, hold 15) | Heat 19.5 (other) | check | none | 1 | Heat 19.5 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | Off 18 | hold | none | 4 | Off 18.0 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | Off 18 | release | none | 0 | Off 18.0 | absent |
+| valid, lowered (found Heat 18, hold 15) | Off 18 | check | none | 1 | Off 18.0 | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | unreadable | hold | none | 3 | unchanged | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | unreadable | release | none | 4 | unchanged | found 1/18.0, hold 15.0 |
+| valid, lowered (found Heat 18, hold 15) | unreadable | check | none | 2 | unchanged | found 1/18.0, hold 15.0 |
+| valid, not lowered (found Heat 13) | Heat 18 | hold | none | 4 | Heat 18.0 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | Heat 18 | release | none | 0 | Heat 18.0 | absent |
+| valid, not lowered (found Heat 13) | Heat 18 | check | none | 1 | Heat 18.0 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | Heat 13 | hold | none | 0 | Heat 13.0 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | Heat 13 | release | none | 0 | Heat 13.0 | absent |
+| valid, not lowered (found Heat 13) | Heat 13 | check | none | 0 | Heat 13.0 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | Heat 15 (hold target) | hold | none | 4 | Heat 15.0 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | Heat 15 (hold target) | release | none | 0 | Heat 15.0 | absent |
+| valid, not lowered (found Heat 13) | Heat 15 (hold target) | check | none | 1 | Heat 15.0 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | Heat 19.5 (other) | hold | none | 4 | Heat 19.5 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | Heat 19.5 (other) | release | none | 0 | Heat 19.5 | absent |
+| valid, not lowered (found Heat 13) | Heat 19.5 (other) | check | none | 1 | Heat 19.5 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | Off 18 | hold | none | 4 | Off 18.0 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | Off 18 | release | none | 0 | Off 18.0 | absent |
+| valid, not lowered (found Heat 13) | Off 18 | check | none | 1 | Off 18.0 | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | unreadable | hold | none | 3 | unchanged | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | unreadable | release | none | 4 | unchanged | found 1/13.0, hold None |
+| valid, not lowered (found Heat 13) | unreadable | check | none | 2 | unchanged | found 1/13.0, hold None |
+| corrupt or empty | Heat 18 | hold | none | 5 | Heat 18.0 | corrupt |
+| corrupt or empty | Heat 18 | release | none | 5 | Heat 18.0 | corrupt |
+| corrupt or empty | Heat 18 | check | none | 2 | Heat 18.0 | corrupt |
+| corrupt or empty | Heat 13 | hold | none | 5 | Heat 13.0 | corrupt |
+| corrupt or empty | Heat 13 | release | none | 5 | Heat 13.0 | corrupt |
+| corrupt or empty | Heat 13 | check | none | 2 | Heat 13.0 | corrupt |
+| corrupt or empty | Heat 15 (hold target) | hold | none | 5 | Heat 15.0 | corrupt |
+| corrupt or empty | Heat 15 (hold target) | release | none | 5 | Heat 15.0 | corrupt |
+| corrupt or empty | Heat 15 (hold target) | check | none | 2 | Heat 15.0 | corrupt |
+| corrupt or empty | Heat 19.5 (other) | hold | none | 5 | Heat 19.5 | corrupt |
+| corrupt or empty | Heat 19.5 (other) | release | none | 5 | Heat 19.5 | corrupt |
+| corrupt or empty | Heat 19.5 (other) | check | none | 2 | Heat 19.5 | corrupt |
+| corrupt or empty | Off 18 | hold | none | 5 | Off 18.0 | corrupt |
+| corrupt or empty | Off 18 | release | none | 5 | Off 18.0 | corrupt |
+| corrupt or empty | Off 18 | check | none | 2 | Off 18.0 | corrupt |
+| corrupt or empty | unreadable | hold | none | 5 | unchanged | corrupt |
+| corrupt or empty | unreadable | release | none | 5 | unchanged | corrupt |
+| corrupt or empty | unreadable | check | none | 2 | unchanged | corrupt |

@@ -1,0 +1,6 @@
+{"unix": 1797803996.2938457, "event": "load begins"}
+{"unix": 1797804100.9435022, "event": "note", "invalid_before": 1797804100.9435022, "why": "window 1: the CLI failed at once on a directory STREHL_WARPMAP; no load"}
+{"unix": 1797804140.2147458, "event": "load begins"}
+{"unix": 1797804260.8296025, "event": "load ends", "renders": 22}
+{"unix": 1797804381.1258237, "event": "load begins"}
+{"unix": 1797804501.4712093, "event": "load ends", "renders": 22}

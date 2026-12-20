@@ -1,0 +1,64 @@
+== lane program
+................C:\strehl-scratch\impl\wt\qf-review-holdrestore\experiments\quality-fixes-2026-12-18\reviews\qf-holdrestore\test_review_additions.py:71: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\strehl-scratch\\impl\\qf-review-holdrestore\\tmp\\tmp0o17rk3t\\heating-hold.lock' mode='a+' encoding='cp1252'>
+  code = 1          # what Python's exit would be
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\strehl-scratch\impl\wt\qf-review-holdrestore\experiments\quality-fixes-2026-12-18\reviews\qf-holdrestore\test_review_additions.py:75: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\strehl-scratch\\impl\\qf-review-holdrestore\\tmp\\tmp0o17rk3t\\heating-hold.lock' mode='a+' encoding='cp1252'>
+  rcode = 1
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+FFF................................
+======================================================================
+FAIL: test_r3_lock_timeout_is_not_released (__main__.Additions.test_r3_lock_timeout_is_not_released)
+A check that cannot get the lock must not exit 1 ("released").
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\qf-review-holdrestore\experiments\quality-fixes-2026-12-18\reviews\qf-holdrestore\test_review_additions.py", line 76, in test_r3_lock_timeout_is_not_released
+    self.assertNotEqual(code, 1)
+AssertionError: 1 == 1
+
+======================================================================
+FAIL: test_r4_state_record_off_with_hold_is_not_written_from (__main__.Additions.test_r4_state_record_off_with_hold_is_not_written_from)
+A state record with an Off found mode and a hold target: no write (it would switch Off to Heat).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\qf-review-holdrestore\experiments\quality-fixes-2026-12-18\reviews\qf-holdrestore\test_review_additions.py", line 86, in test_r4_state_record_off_with_hold_is_not_written_from
+    self.assertEqual(p.t.writes, [])
+AssertionError: Lists differ: [18.0] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+18.0
+
+- [18.0]
++ []
+
+======================================================================
+FAIL: test_r5_state_record_with_a_raising_hold_target_is_not_written_from (__main__.Additions.test_r5_state_record_with_a_raising_hold_target_is_not_written_from)
+A state record whose hold target is above its found target: `hold` must not write it.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\qf-review-holdrestore\experiments\quality-fixes-2026-12-18\reviews\qf-holdrestore\test_review_additions.py", line 94, in test_r5_state_record_with_a_raising_hold_target_is_not_written_from
+    self.assertEqual(p.t.writes, [])
+AssertionError: Lists differ: [23.0] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+23.0
+
+- [23.0]
++ []
+
+----------------------------------------------------------------------
+Ran 51 tests in 1.877s
+
+FAILED (failures=3)
+exit=1
+== proposed program
+................C:\strehl-scratch\impl\qf-review-holdrestore\proposed\heating-hold.py:332: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\strehl-scratch\\impl\\qf-review-holdrestore\\tmp\\tmp90ay75uf\\heating-hold.lock' mode='a+' encoding='cp1252'>
+  return 2 if op == 'check' else 6
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...................................
+----------------------------------------------------------------------
+Ran 51 tests in 2.035s
+
+OK
+exit=0
