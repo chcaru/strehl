@@ -2,27 +2,38 @@
 
 Lane `impl/qf-clidevelop`, based on main of 2026-12-20; ledger row
 `quality-fixes-qf-clidevelop-2026-12-20`. Scripts and tables are in [qf-clidevelop/](qf-clidevelop/).
-Nothing here is a conclusion until an independent review.
+Reviewed independently on 2026-12-20 (`reviews/qf-clidevelop.md` on branch `impl/qf-review-clidevelop`,
+head `9811256d2`); the corrections it asked for are folded in below and listed in
+[After the review](#after-the-review).
 
 ## In short
 
-- **The violet place (Part 2A): seen at native size, barely at the Web size; the heal is mixed.**
-  At normal brightness the fleck shows as a magenta mark at native size (MEASURED: 60 violet pixels
-  near the place, 8 after the heal; the visibility calls are ARGUED). The healed oval shows less than the
-  violet at normal brightness and about as much at -2 stops. Pairs: `qf-clidevelop/pairs/violet-*`.
+- **The violet place (Part 2A): seen at native size, barely at the Web size; the heal trades a
+  coloured fleck for a geometric one.** At normal brightness the fleck shows as a magenta mark at
+  native size. The heal removes 62 to 100 % of the violet pixels near the place, whatever the
+  threshold (MEASURED by the review: 22 to 150 pixels today, 0 to 57 healed, as the green ratio goes
+  from 0.6 to 0.95; this lane's 60 / 8 is the 0.8 point). The healed oval shows less than the fleck at
+  normal brightness; at -2 stops this lane saw it "about as much", the reviewer more (ARGUED, both).
+  Pairs: `qf-clidevelop/pairs/violet-*`.
 - **The collar (Part 2B): plain on the butterfly at +4 stops, slight on the scarab; removing the disc
   keeps hair and wing edge, all but the faintest hair segments.** At 8 px from the outline the butterfly
   keeps 0.032 nits (the unkeyed ground's own level) and 0.003 without the disc; the scarab keeps 0.008
   and 0.004 (MEASURED). Without the disc, 0.09 % (butterfly) and 0.54 % (scarab) of the lit thin pixels
   keep under half their light. Those pixels averaged 0.19 nits on the butterfly (at most 0.32) and 0.14
   on the scarab: 10 to 18 times the unkeyed ground, about 1 % of the subject's mean (MEASURED). On the
-  butterfly they are the faintest hair segments, which go dim without the disc at +4 stops; everything
-  is invisible at normal brightness on both (ARGUED). Pairs: `qf-clidevelop/pairs/collar-*`. A
-  demonstration, not a fix.
+  butterfly they are the faintest hair segments, which go dim without the disc at +4 stops (ARGUED). At
+  normal brightness on an SDR screen the arms cannot differ: the transform maps 0.02 to 0.06 nits to
+  8-bit codes 0 and 1 (DERIVED by the review), so that is not a viewing result. Pairs:
+  `qf-clidevelop/pairs/collar-*`, made with a research switch (`1b2233955`) that was then removed
+  (`c7238837a`). A demonstration, not a fix.
 - **Part 1 passes (MEASURED).** `strehl develop` with the owner's export preset, the saved edits and
   the seeded ground key writes the scratch desktop's Web and HDR files of the green-gold scarab byte for
   byte, and the butterfly's published HDR file byte for byte. A different sharpening amount is reported
   as 595,105 differing pixels. Without the new options the command writes the bytes it wrote before.
+  The review reproduced four more published files byte for byte (dragonfly, glitter weevil; Web and
+  HDR). Since the review the command refuses to leave a dots' or Relief's file out without a word, and
+  ignores a `gain_map` field in a presets file as the desktop does (see
+  [After the review](#after-the-review)).
 
 ## Part 1: the tool (hunt log Q53)
 
@@ -157,8 +168,18 @@ time of its export, the command line writes `--date-time` or nothing.
   - Its light rises 33 % and ends 23 % above its ring; the place had sat 8 % below the ring.
 - **Verdict:**
   - Not a negative by the first test: the place can be seen at native size.
-  - Mixed by the second test: the oval does not show more than the violet at the owner's normal
-    brightness, and shows about as much at -2 stops.
+  - By the second test: the oval does not show more than the violet at the owner's normal
+    brightness. At -2 stops this lane saw it about as much; the review saw it **more**, a round smooth
+    disc with a clear rim, and called the heal a trade of a coloured fleck for a geometric one
+    (ARGUED, both). On that reading the heal is a negative at -2 stops.
+  - Why it brightens (DERIVED by the review from `neighbourhood.rs` `prepare_heal`): the heal scales
+    its source by the ratio of the rings, and the place sits in a dark trough of the bright edge; a
+    source 20 px up lies on the bright side, so the oval fills the trough. A source along the trough
+    was not rendered.
+  - The violet count depends on the threshold: 22 to 150 pixels today and 0 to 57 healed as the green
+    ratio goes from 0.6 to 0.95 (MEASURED by the review,
+    `reviews/qf-clidevelop/tables/violet-sweep.json`);
+    60 / 8 is the 0.8 point. At 0.9 and above most of the count is the edge's ordinary fringe.
   - At the Web size the heal is worth little either way.
 
 ## Part 2B: the ground key's collar (hunt log Q21)
@@ -173,7 +194,10 @@ time of its export, the command line writes `--date-time` or nothing.
 ### Method
 
 - The switch: `STREHL_GROUND_KEY_DISC=off` (commit `1b2233955`, research only, declared in
-  `scripts/check-defaults.py`).
+  `scripts/check-defaults.py`), **removed again by `c7238837a`** after the review: Develop and the
+  exports run inside the desktop, so the variable in its environment would have reached an installed
+  desktop's pictures, and the declaration named a test file that did not exist. The pairs below were
+  made with `bin/strehl-p2.exe`, built at `1b2233955`.
   - Off, the key uses the blurred light without the disc's maximum. The key's measurement is unchanged.
   - Unset, it writes the same bytes. MEASURED: `strehl-p2.exe` with the switch unset gives the scarab's
     `85d8d0d8...` PNG and `6164f12a...` HDR again, and the butterfly's published HDR file
@@ -225,7 +249,9 @@ Open ground is 11.8 % of the butterfly's frame and 75.8 % of the scarab's; band 
 - The hunt measured 0.111 / 0.081 / 0.043 nits (3-6 / 6-10 / 10-16 px) on another photograph. The
   scarab's are 5 to 19 times lower.
 - Seen (ARGUED, my own viewing of `collar-ggs-6900-3300-400-z1-T2-...`):
-  - At normal brightness the three arms look the same.
+  - At normal brightness on an SDR screen the three arms cannot differ (the transform gives 8-bit
+    codes 0 and 1 to these levels; DERIVED by the review), so this is not a viewing result. An HDR
+    display was not used.
   - At +4 stops, today shows a faint lighter band along the elytron's edge. Nodisc is darker there.
     Unkeyed shows the grey ground everywhere.
 
@@ -248,7 +274,13 @@ was not checked for that, and its thin light changes by 0.5 %.
   halos. Without the disc they end clean on black, and the faint long hairs crossing the ground are
   still there to their ends. The wing's outer edge and its scales are kept, and the halo along the edge
   goes (`collar-bfly-wing`). The leg and antenna setae are kept, and their halos go (`collar-bfly-setae`).
-- At normal brightness the three arms of every pair look alike on both pictures.
+- At normal brightness the three arms of every pair are alike on an SDR screen by quantisation, not by
+  viewing (see above).
+- The review's correction on the scarab (MEASURED there): drawn from the key's own threshold instead of
+  4 thresholds, the scarab's collar at 8 px is 0.0001 nits; most of the light this lane counts at 4
+  thresholds is faint subject edge or ground noise above the key's threshold. Below the threshold the
+  scarab's key keeps about 40 % of the ground's own glow just outside the outline, at 0.004 nits. The
+  butterfly's collar holds under every outline.
 - **What removing the disc costs: the faintest hair segments.** The 100 losing pixels average 0.19
   nits (about 10 times the unkeyed ground far out, 0.0195; 1.4 % of the subject's mean of 13 nits).
   `scripts/losers.py` finds the 128 px window holding most of them, origin (3484, 5216), with 26 losers.
@@ -259,6 +291,59 @@ was not checked for that, and its thin light changes by 0.5 %.
   So the disc does carry a little real hair: the dimmest tips, under the key's threshold, which the
   disc's maximum lifts with the collar. This is seen only at +4 stops, and on 0.09 % of the thin pixels.
 
+## After the review
+
+The review (`reviews/qf-clidevelop.md`, branch `impl/qf-review-clidevelop`, `9811256d2`) confirmed the
+tool with limits and asked for three follow-ups and two corrections (the corrections are folded into
+Part 2A and 2B above).
+
+1. **The disc switch is gone.** `c7238837a` reverts `1b2233955` (a new commit; history kept). After it
+   `git diff 24c7a24ea HEAD -- crates scripts docs` was empty (VERIFIED): the code was `24c7a24ea`'s,
+   and the branch held only the record besides.
+2. **No silent drop of side files (`bdfb713e2`).** With `--recipe`, the command now stops before
+   reading the master when a dust dots' or Relief's file lies beside the recipe and neither
+   `--side-files` nor the new `--without-side-files` is given; `--relief` counts as a choice about
+   Relief's file only. The message names both ways out. Test
+   `side_files_left_out_silently_are_refused` (`crates/strehl-cli/src/develop-cmd-tests.rs`): it
+   refuses with a dots' file, refuses with `--relief` and a dots' file, writes nothing when it refuses,
+   gives the bytes of before with `--without-side-files`, refuses with Relief's file alone, accepts
+   `--relief` there and accepts a recipe with no side file. Seen to fail first (MEASURED, under the lock
+   at 13:16): the test binary built before the fix fails it at its first assertion, the refusal
+   (`develop-cmd-tests.rs:440`), and fails the gain-map test at its byte comparison; 6 passed, 3 failed
+   (the third is the older side-files test, which now names `--without-side-files`). The binary built
+   after the fix passes all 9 `develop_cmd` tests.
+3. **The limits are stated where a user sees them**: at the end of `strehl develop --help`
+   (`develop_cmd::LIMITS`, shown by the subcommand's `after_help`) and in `docs/export-formats.md`.
+   They are the gain-map marks (not read), the coverage mask (ignored), the default recipe without an
+   edits file and the unbaked depth repairs, and the UTC default of `--date-time` for PNG, TIFF and
+   JPEG. One was fixed because it was a few lines: a `"gain_map": true` written into a presets file
+   is now ignored with a note on stderr, as the desktop ignores the field (it decides from its marks
+   file alone, `gain-map-marks.rs` `apply_to_presets`, and never writes the field). Test
+   `a_presets_own_gain_map_field_is_not_followed`: the same preset with and without the field gives
+   the same bytes.
+
+Identities re-checked with the follow-up's release build `bin/strehl-p3.exe` (`75287bf4d89f53f5...`),
+under the lock (`scripts/recheck-jobs.py`, `scripts/batch.py`; `tables/recheck-runs.json`):
+
+| Picture | Output | Expected (source) | `strehl-p3.exe` |
+| --- | --- | --- | --- |
+| scarab, saved key | `develop --recipe` PNG | `85d8d0d849a3289d...` (base build) | equal |
+| scarab | `--hdr --speed 10` AVIF | `6164f12af2da1264...` (base build) | equal |
+| scarab | preset Web | `e19d7da4...` (scratch candidate 22 desktop) | equal |
+| scarab | preset HDR | `40e49acf...` (scratch candidate 22 desktop) | equal |
+| butterfly, seeded | preset HDR | `2fe582178b843e6c...` (published file) | equal |
+| dragonfly | preset Web | `98d0b2593657d4a8...` (published file, the review) | equal |
+| dragonfly | preset HDR | `460c7544646a4a66...` (published file, the review) | equal |
+| glitter weevil | preset Web | `a1edd36e04cad04b...` (published file, the review) | equal |
+| glitter weevil | preset HDR | `7909c2efcbf00fbd...` (published file, the review) | equal |
+
+All nine are byte-identical (MEASURED, batches at 13:16 and 13:26). The four reviewer pictures ran with
+the review's own arguments, `--side-files` included; neither run folder has a side file.
+
+Checks: `cargo clippy --locked -p strehl-cli --lib --tests --no-deps -- -D warnings` fails only in files
+this lane did not touch (the review found the same list on the base); `rustfmt --check` passes on
+`develop_cmd.rs` and its tests. The `lib.rs` change is one attribute line.
+
 ## Not checked
 
 - The pairs were judged on an SDR screen through the transforms above, not on the owner's HDR display.
@@ -268,8 +353,9 @@ was not checked for that, and its thin light changes by 0.5 %.
 - The collar was measured on two pictures only.
 - The thin-structure measure is a proxy (a two-step opening). It does not tell hair from membrane from
   noise.
-- No fix is proposed or tested. The disc switch is a research switch for these pairs; the root may drop
-  commit `1b2233955`.
+- No fix is proposed or tested. The disc switch was a research switch for these pairs; it was removed by
+  `c7238837a` (the tree's code equals `24c7a24ea`'s again, VERIFIED with `git diff 24c7a24ea HEAD --
+  crates scripts docs` before the follow-up below).
 - strehl-cli's failing tests, clippy and fmt were read as pre-existing; they were not re-run on the base.
 - `strehl-p1.exe` (the acceptance build) was built while nine strehl-cli files carried rustfmt-only
   changes that were never committed. `strehl-p2.exe` was built from the committed tree plus the switch.
@@ -283,9 +369,10 @@ was not checked for that, and its thin light changes by 0.5 %.
   - `batch.py`: the lock and the queue;
   - `cmp.py`, `look.py`, `vnum.py`, `heal-arms.py`;
   - `pairs.py` and `pairs_lib.py`;
-  - `collar.py`, `losers.py`, `capped.py`, `overview.py`.
+  - `collar.py`, `losers.py`, `capped.py`, `overview.py`;
+  - `recheck-jobs.py` and `recheck-table.py`: the re-checks after the review.
 - Tables in `qf-clidevelop/tables/`: `part1-runs.json`, `acceptance-cmp.json`, `part2-runs.json`,
-  `collar-ggs.json`, `collar-bfly.json`.
+  `collar-ggs.json`, `collar-bfly.json`, `recheck-runs.json`.
 - Pairs in `qf-clidevelop/pairs/`, with `captions.txt`; the arm previews are in `pairs/heal-arms/`.
 - Kept in scratch (`C:\strehl-scratch\impl\qf-clidevelop\`) until the root decides:
   - the exports the crops come from (`acc/`, `p2/`, `dref/exports/`);
