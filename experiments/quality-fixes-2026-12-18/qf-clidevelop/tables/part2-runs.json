@@ -1,0 +1,248 @@
+{
+ "binary": {
+  "strehl-p2.exe": "19a7bc94324e3b605ff4bcc048ae8b15147ec8e23045f00be9e193a3941a0015",
+  "built_from": "1b2233955 (24c7a24ea + the disc switch)"
+ },
+ "batches": [
+  {
+   "name": "part 2 scarab",
+   "probe_start": "idle_s=13,082 wow=0 cpu_load=1 time=11:19 available 48.9 GB at 2026-12-20 11:19:23",
+   "lowest_available_gb": 45.4,
+   "jobs": [
+    {
+     "args": [
+      "develop",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\ggs\\master.tiff",
+      "--recipe",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\ggs\\result.strehl-edits.json",
+      "--out",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\ggs-p2.png"
+     ],
+     "env": {},
+     "exit": 0,
+     "wall_s": 1.7,
+     "bytes": 90659905,
+     "sha256": "85d8d0d849a3289d68320968a8e37456ff98f9f5f6afd14c84ec3e48a1c4c6a0",
+     "stderr_tail": ""
+    },
+    {
+     "args": [
+      "develop",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\ggs\\master.tiff",
+      "--recipe",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\ggs\\result.strehl-edits.json",
+      "--hdr",
+      "--speed",
+      "10",
+      "--out",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\ggs-p2-hdr.avif"
+     ],
+     "env": {},
+     "exit": 0,
+     "wall_s": 8.0,
+     "bytes": 24618350,
+     "sha256": "6164f12af2da1264fd99b308a0b9b2c3fe01fbb29b306c19d183a5a7560a33a3",
+     "stderr_tail": ""
+    },
+    {
+     "args": [
+      "develop",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\ggs\\master.tiff",
+      "--recipe",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\heal\\ggs-heal-d-up20-r7x8.strehl-edits.json",
+      "--out",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\ggs-heal-d-Web.avif",
+      "--export-presets",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\settings-copy\\export-presets.json",
+      "--preset",
+      "Web",
+      "--artist",
+      "<artist>",
+      "--copyright",
+      "<copyright>",
+      "--date-time",
+      "2026-12-20T10:37:25",
+      "--seed-ground-key"
+     ],
+     "env": {},
+     "exit": 0,
+     "wall_s": 32.6,
+     "bytes": 1963122,
+     "sha256": "f890effa216329f0cb0114d75068f978f955276517eed7b2d5c317b6f363a9a9",
+     "stderr_tail": ""
+    },
+    {
+     "args": [
+      "develop",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\ggs\\master.tiff",
+      "--recipe",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\heal\\ggs-heal-d-up20-r7x8.strehl-edits.json",
+      "--out",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\ggs-heal-d-HDR.avif",
+      "--export-presets",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\settings-copy\\export-presets.json",
+      "--preset",
+      "HDR",
+      "--artist",
+      "<artist>",
+      "--copyright",
+      "<copyright>",
+      "--date-time",
+      "2026-12-20T10:37:25",
+      "--seed-ground-key"
+     ],
+     "env": {},
+     "exit": 0,
+     "wall_s": 42.8,
+     "bytes": 23211046,
+     "sha256": "a78295de26918494a76ffb7d410c03435b9ee76efd82b3c20634cd88e09ba946",
+     "stderr_tail": ""
+    },
+    {
+     "args": [
+      "develop",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\ggs\\master.tiff",
+      "--recipe",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\ggs\\result.strehl-edits.json",
+      "--out",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\ggs-nodisc-HDR.avif",
+      "--export-presets",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\settings-copy\\export-presets.json",
+      "--preset",
+      "HDR",
+      "--artist",
+      "<artist>",
+      "--copyright",
+      "<copyright>",
+      "--date-time",
+      "2026-12-20T10:37:25",
+      "--seed-ground-key"
+     ],
+     "env": {
+      "STREHL_GROUND_KEY_DISC": "off"
+     },
+     "exit": 0,
+     "wall_s": 42.7,
+     "bytes": 22624727,
+     "sha256": "7592ef088de074ec314de39be6744264d6fa5707de3dc5894bf4858e72fd166e",
+     "stderr_tail": ""
+    },
+    {
+     "args": [
+      "develop",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\ggs\\master.tiff",
+      "--recipe",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\ggs-unkeyed.strehl-edits.json",
+      "--out",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\ggs-unkeyed-HDR.avif",
+      "--export-presets",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\settings-copy\\export-presets.json",
+      "--preset",
+      "HDR",
+      "--artist",
+      "<artist>",
+      "--copyright",
+      "<copyright>",
+      "--date-time",
+      "2026-12-20T10:37:25"
+     ],
+     "env": {},
+     "exit": 0,
+     "wall_s": 98.3,
+     "bytes": 52270244,
+     "sha256": "4e067c6e721e1108321524306feb8e52dfb341238fe55c114b6e56c46f962fbf",
+     "stderr_tail": ""
+    }
+   ]
+  },
+  {
+   "name": "part 2 butterfly",
+   "probe_start": "idle_s=13,971 wow=0 cpu_load=3 time=11:34 available 48.9 GB at 2026-12-20 11:34:12",
+   "lowest_available_gb": 45.2,
+   "jobs": [
+    {
+     "args": [
+      "develop",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\bfly\\master.tiff",
+      "--recipe",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\bfly\\result.strehl-edits.json",
+      "--out",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\bfly-p2-HDR.avif",
+      "--export-presets",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\settings-copy\\export-presets.json",
+      "--preset",
+      "HDR",
+      "--artist",
+      "<artist>",
+      "--copyright",
+      "<copyright>",
+      "--date-time",
+      "2026-12-19T14:33:19",
+      "--seed-ground-key"
+     ],
+     "env": {},
+     "exit": 0,
+     "wall_s": 123.1,
+     "bytes": 76408669,
+     "sha256": "2fe582178b843e6c3b7d456139747c3a179bc2dc38aa35330fccd929b6270d42",
+     "stderr_tail": "ground key      : seeded on opening (0.20 s): background 10.0 % of the frame, pedestal 0.000562, threshold 0.001085\n"
+    },
+    {
+     "args": [
+      "develop",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\bfly\\master.tiff",
+      "--recipe",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\bfly\\result.strehl-edits.json",
+      "--out",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\bfly-nodisc-HDR.avif",
+      "--export-presets",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\settings-copy\\export-presets.json",
+      "--preset",
+      "HDR",
+      "--artist",
+      "<artist>",
+      "--copyright",
+      "<copyright>",
+      "--date-time",
+      "2026-12-19T14:33:19",
+      "--seed-ground-key"
+     ],
+     "env": {
+      "STREHL_GROUND_KEY_DISC": "off"
+     },
+     "exit": 0,
+     "wall_s": 121.9,
+     "bytes": 76091232,
+     "sha256": "6cff15e0b558575c1897ca55c3f1bcf19933ecffc6835c0a7329eca51c74f0ef",
+     "stderr_tail": "ground key      : seeded on opening (0.21 s): background 10.0 % of the frame, pedestal 0.000562, threshold 0.001085\n"
+    },
+    {
+     "args": [
+      "develop",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\bfly\\master.tiff",
+      "--recipe",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\inputs\\bfly\\result.strehl-edits.json",
+      "--out",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\p2\\bfly-unkeyed-HDR.avif",
+      "--export-presets",
+      "C:\\strehl-scratch\\impl\\qf-clidevelop\\settings-copy\\export-presets.json",
+      "--preset",
+      "HDR",
+      "--artist",
+      "<artist>",
+      "--copyright",
+      "<copyright>",
+      "--date-time",
+      "2026-12-19T14:33:19"
+     ],
+     "env": {},
+     "exit": 0,
+     "wall_s": 129.9,
+     "bytes": 79022796,
+     "sha256": "9fea5603053426a15091c43c97f1727e76162e955400e827c8f45656afd30d14",
+     "stderr_tail": ""
+    }
+   ]
+  }
+ ]
+}
