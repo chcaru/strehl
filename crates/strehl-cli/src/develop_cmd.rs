@@ -113,8 +113,55 @@ pub struct DevelopArgs {
     pub ground_largest_only: bool,
     /// Read the dust dots' file and Relief's file beside `--recipe`, as the
     /// desktop does on opening; any such file that cannot be read stops.
+    /// Without this option or `--without-side-files`, the command stops when
+    /// such a file exists (`--relief` counts as a choice about Relief's).
     #[arg(long, requires = "recipe")]
     pub side_files: bool,
+    /// Leave out the dots' and Relief's files beside `--recipe` on purpose:
+    /// the picture is then not the one Develop shows.
+    #[arg(long, requires = "recipe", conflicts_with = "side_files")]
+    pub without_side_files: bool,
+}
+
+/// What the command does not follow from the desktop (the review of
+/// 2026-12-20), shown at the end of `strehl develop --help`.
+pub const LIMITS: &str = "\
+Not followed from the desktop:
+  - one-file gain-map marks (export-presets.gain-map.json) are not read; a
+    preset gives its plain file, and a \"gain_map\" field written into the
+    presets file is ignored, as the desktop ignores it;
+  - a coverage mask beside the photograph is ignored (the desktop refuses
+    AVIF and writes alpha into PNG and TIFF);
+  - without an edits file the desktop uses the master's baked recipe; this
+    command uses the default recipe, and pending depth repairs are not baked;
+  - the zone of --date-time defaults to UTC: PNG, TIFF and JPEG carry it in
+    XMP CreateDate, where the desktop writes its local zone; give
+    --utc-offset-minutes (AVIF carries no zone).";
+
+/// The dots' or Relief's file beside `edits` that these options would leave
+/// out without a word, as an error naming the way out.
+fn refuse_silent_drop(args: &DevelopArgs, edits: &Path) -> Result<()> {
+    if args.side_files || args.without_side_files {
+        return Ok(());
+    }
+    let spots = strehl_edit::ground_spots_path(edits);
+    let relief = strehl_edit::relief_path(edits);
+    let left_out: Vec<String> = [
+        (spots.exists(), "the dust dots", &spots),
+        (relief.exists() && args.relief.is_none(), "Relief", &relief),
+    ]
+    .into_iter()
+    .filter(|(found, ..)| *found)
+    .map(|(_, what, path)| format!("{what} ({})", path.display()))
+    .collect();
+    ensure!(
+        left_out.is_empty(),
+        "the photograph has a file beside its edits that Develop applies on opening: {}. \
+         Give --side-files to apply it as Develop does, or --without-side-files to leave it out \
+         on purpose",
+        left_out.join(", ")
+    );
+    Ok(())
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -167,7 +214,16 @@ fn read_preset(path: &Path, name: &str) -> Result<ImagePreset> {
             == Some("image".into()),
         "preset {name:?} does not write an image"
     );
-    let preset: ImagePreset = serde_json::from_value(output).context("reading the preset")?;
+    let mut preset: ImagePreset = serde_json::from_value(output).context("reading the preset")?;
+    // The desktop never writes this field and decides it from its marks file
+    // alone (`gain-map-marks.rs` `apply_to_presets`), which is not read here.
+    if preset.settings.gain_map {
+        eprintln!(
+            "preset {name:?}: its \"gain_map\" field is ignored, as the desktop ignores it; \
+             one-file marks are not read here"
+        );
+        preset.settings.gain_map = false;
+    }
     preset.validate()?;
     Ok(preset)
 }
@@ -214,6 +270,7 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
         "output already exists; choose a new export filename"
     );
     let mut recipe: DevelopmentRecipe = if let Some(path) = &args.recipe {
+        refuse_silent_drop(args, path)?;
         serde_json::from_slice(&std::fs::read(path)?).context("reading development recipe")?
     } else {
         DevelopmentRecipe::default()

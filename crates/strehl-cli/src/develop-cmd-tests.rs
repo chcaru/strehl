@@ -391,7 +391,14 @@ fn side_files_apply_relief_beside_the_recipe() {
         &["--recipe", &recipe, "--relief", "1"],
     );
     assert_eq!(with, explicit);
-    assert_ne!(with, develop(&dir, "none.png", &["--recipe", &recipe]));
+    assert_ne!(
+        with,
+        develop(
+            &dir,
+            "none.png",
+            &["--recipe", &recipe, "--without-side-files"]
+        )
+    );
     let (input, out) = (dir.text("master.tiff"), dir.text("y.png"));
     assert!(
         parse(&[
@@ -405,6 +412,116 @@ fn side_files_apply_relief_beside_the_recipe() {
             "1"
         ])
         .is_err()
+    );
+}
+
+/// The review of 2026-12-20: a dots' or Relief's file beside `--recipe` that
+/// the options would leave out stops the command, unless it is left out on
+/// purpose; nothing is written.
+#[test]
+fn side_files_left_out_silently_are_refused() {
+    let (dir, image) = setup("left-out");
+    let recipe = dir.path("result.strehl-edits.json");
+    std::fs::write(
+        &recipe,
+        serde_json::to_vec(&DevelopmentRecipe::default()).unwrap(),
+    )
+    .unwrap();
+    // Only the file's presence counts: the refusal comes before it is read.
+    std::fs::write(strehl_edit::ground_spots_path(&recipe), b"not read").unwrap();
+    let recipe = recipe.to_string_lossy().into_owned();
+    let input = dir.text("master.tiff");
+    let attempt = |out: &str, extra: &[&str]| {
+        let out = dir.text(out);
+        let mut words = vec![input.as_str(), "--out", out.as_str(), "--recipe", &recipe];
+        words.extend_from_slice(extra);
+        run(&parse(&words).unwrap())
+    };
+    let refused = attempt("dots.png", &[]).expect_err("dots left out without a word");
+    assert!(
+        format!("{refused:#}").contains("--side-files"),
+        "the message names the way out: {refused:#}"
+    );
+    assert!(!dir.path("dots.png").exists());
+    // Relief's value given by hand does not leave the dots out on purpose.
+    assert!(attempt("dots-relief.png", &["--relief", "1"]).is_err());
+    // Left out on purpose: the bytes of before.
+    let kept = develop(
+        &dir,
+        "without.png",
+        &["--recipe", &recipe, "--without-side-files"],
+    );
+    assert_eq!(
+        kept,
+        before(&dir, "then.png", &image, ExportFormat::Png),
+        "leaving them out on purpose is the command of before"
+    );
+    // The two choices exclude each other.
+    let out = dir.text("z.png");
+    assert!(
+        parse(&[
+            &input,
+            "--out",
+            &out,
+            "--recipe",
+            &recipe,
+            "--side-files",
+            "--without-side-files"
+        ])
+        .is_err()
+    );
+    // Relief's file alone: `--relief` is a choice about it.
+    std::fs::remove_file(strehl_edit::ground_spots_path(
+        &dir.path("result.strehl-edits.json"),
+    ))
+    .unwrap();
+    std::fs::write(
+        strehl_edit::relief_path(&dir.path("result.strehl-edits.json")),
+        serde_json::to_vec(&strehl_edit::ReliefFile::new(1.0)).unwrap(),
+    )
+    .unwrap();
+    assert!(attempt("relief.png", &[]).is_err());
+    attempt("relief-hand.png", &["--relief", "0.5"]).unwrap();
+    // No side file: nothing to refuse.
+    std::fs::remove_file(strehl_edit::relief_path(
+        &dir.path("result.strehl-edits.json"),
+    ))
+    .unwrap();
+    attempt("none.png", &[]).unwrap();
+}
+
+/// The desktop takes a preset's one-file gain map from its marks file only
+/// (`gain-map-marks.rs` `apply_to_presets`); the presets file's own field is
+/// never written and never decides. The command line reads no marks, so a
+/// hand-written `"gain_map": true` gives the preset's plain HDR file.
+#[test]
+fn a_presets_own_gain_map_field_is_not_followed() {
+    let (dir, _) = setup("gain-map");
+    let preset = |gain_map: &str| {
+        format!(
+            r#"{{"version": 1, "presets": [{{"id": "00000000000000000000000000000002",
+              "name": "HDR", "enabled": true, "output": {{"kind": "image", "settings": {{
+              "format": "avif", "color_space": "rec2020", "hdr": true, "quality": 90,
+              "speed": 10{gain_map}}}, "copyright": false, "description": false}}}}],
+              "template": "{{subject}}", "destinations": {{}}}}"#
+        )
+    };
+    std::fs::write(dir.path("plain.json"), preset("")).unwrap();
+    std::fs::write(dir.path("marked.json"), preset(r#", "gain_map": true"#)).unwrap();
+    let (plain, marked) = (dir.text("plain.json"), dir.text("marked.json"));
+    let a = develop(
+        &dir,
+        "plain.avif",
+        &["--export-presets", &plain, "--preset", "HDR"],
+    );
+    let b = develop(
+        &dir,
+        "marked.avif",
+        &["--export-presets", &marked, "--preset", "HDR"],
+    );
+    assert_eq!(
+        a, b,
+        "the field in the presets file does not make a gain map"
     );
 }
 

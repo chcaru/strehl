@@ -97,16 +97,26 @@ switches decide whether `--artist`, `--copyright` and `--description` are writte
 desktop's batch. `--date-time YYYY-MM-DDTHH:MM:SS` writes the file's date; without it no date is
 written, where the desktop writes the time of its export. `--seed-ground-key` seeds the ground key as
 Develop does when it opens a photograph (`--ground-largest-only` for the "ground pockets" switch
-off), and `--side-files` reads the dust dots' and Relief's files beside `--recipe`. `--long-edge`,
+off), and `--side-files` reads the dust dots' and Relief's files beside `--recipe`. When such a file
+exists and neither `--side-files` nor `--without-side-files` is given, the command stops instead of
+leaving it out without a word (`--relief` counts as a choice about Relief's file). `--long-edge`,
 `--resize-filter` and `--sharpen-amount`, `--sharpen-radius`, `--sharpen-threshold` set or replace
 those steps with or without a preset. Without any of these options the command writes the bytes it
-wrote before them.
+wrote before them, for a recipe with no side file beside it.
 
 ```text
-strehl develop master.tiff --recipe result.strehl-edits.json --seed-ground-key \
+strehl develop master.tiff --recipe result.strehl-edits.json --seed-ground-key --side-files \
   --export-presets export-presets.json --preset Web --artist "Name" --copyright "(c) 2026 Name" \
-  --date-time 2026-12-20T10:37:25 --out picture-Web.avif
+  --date-time 2026-12-20T10:37:25 --utc-offset-minutes -480 --out picture-Web.avif
 ```
+
+Not followed from the desktop (also listed at the end of `strehl develop --help`): the one-file
+gain-map marks (`export-presets.gain-map.json`) are not read, so a preset gives its plain file, and a
+`gain_map` field written into the presets file is ignored, as the desktop ignores it; a coverage mask
+beside the photograph is ignored (the desktop refuses AVIF and writes alpha into PNG and TIFF); without
+an edits file the command uses the default recipe where the desktop uses the master's baked one, and
+pending depth repairs are not baked; the zone of `--date-time` defaults to UTC, which PNG, TIFF and JPEG
+carry in XMP `CreateDate` where the desktop writes its local zone (AVIF carries no zone).
 
 ## Verification and limits
 
