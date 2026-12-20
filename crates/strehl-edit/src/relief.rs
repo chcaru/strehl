@@ -517,6 +517,10 @@ fn superseded(image_key: u64, key: u64) -> bool {
 /// bytes (never one being built).
 fn slot(key: u64) -> Arc<Slot> {
     let mut fields = FIELDS.lock().unwrap_or_else(|e| e.into_inner());
+    // Tests only: a field a test holds pinned comes back if the tests
+    // running beside it have made it be forgotten (hunt log Q58).
+    #[cfg(test)]
+    tests::keep_pinned(&mut fields, key);
     if let Some(i) = fields.iter().position(|(k, _)| *k == key) {
         let entry = fields.remove(i);
         let slot = entry.1.clone();
