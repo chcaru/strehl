@@ -594,8 +594,8 @@ named this lane for the first ruling (`scripts/run-now.py`). Lowest available me
 
 ### Verdict
 
-**Ready for integration once the threshold change is in** (the lane's `61de4d866`, read, not yet built or rendered
-by me). That change replaces 256 with 1 and is the only fix this review asks for. The owed items below stay with the
+**Ready for integration.** The threshold change (the lane's `61de4d866`, final head `7bf9dd1db`) replaces 256 with 1
+and is the only fix this review asks for. I rendered it in section 7. The owed items below stay with the
 root's session. Under auto, the decision depends only on the setting, the pass and the companion's own count. It
 takes the off path exactly where nothing pins, and it gives lift's master where every rung pins.
 
@@ -681,8 +681,7 @@ In the code, `plan_for` sets `Fusion.pinned` from `frame_choice`. The CPU blend 
   through `plan_for` (VERIFIED by reading).
 - **Cache history** (MEASURED, exe-head, 12-05, one shared cache): `off` first, giving `3e15e96f`. Then unset on the
   same cache, now warm from `off`, giving `704a43aa`: lift on 135 of 135, 5 planes, 287 group measurements reused.
-  The third arm, `off` after unset on that cache, was queued and then stopped by me for the root's quiet flag. It is
-  NOT RUN.
+  The third arm, `off` after unset on that cache, gives `3e15e96f` (section 7).
 - **The ladder caveat** (ARGUED): the count is taken from the shortest rung actually fused, so it follows the fused
   companion even when the plan journal decides the rung. The decision cannot disagree with the picture it lifts.
 - **A count blind spot** (ARGUED, harmless on the evidence): the count reads member 1 only, but the lift triggers on
@@ -723,7 +722,20 @@ Findings:
   and `off` equal to candidate 20.
 - Rule 51 timings of auto against off. The cost of the count on a stack without clipping, and the lift path on a
   ladder that lifts few planes.
-- A render from the desktop's own window.
-- My third cache-history arm, and renders at the lane's final head: 12-05 unset `704a43aa`; ladder unset `6816d8d2`
-  with 8 lifted; dragonfly 0 lifted and 2 planes.
+- A render from the desktop's own window (since done by the root's session: `704a43aa`).
 - The lift's 5-plane scratch against a smaller GPU's binding limit, now reached by default on pinned stacks.
+
+### 7. Closing renders (after the quiet flag, 04:04 to 04:22 on 2026-12-20)
+
+MEASURED, GPU fold, queue and lock in turn, owner away:
+- **Third cache arm** (exe-head, `off` on the cache that was warmed by `off` and then by unset): `3e15e96f`, candidate
+  20's off master. Cache history across settings changes nothing: the sequence off, unset, off gives `3e15e96f`,
+  `704a43aa`, `3e15e96f`.
+- **The lane's final head `7bf9dd1db`** (threshold 1, auto the default; its `crates` built in this worktree, exit 0,
+  "Compiling strehl-cli", `strehl.exe` `c94c46c903ae6202...`; my sources restored afterwards). The 12-05 scarab unset,
+  fresh cache, gives `704a43aa`: the lift path on 135 of 135 and 0 of 17 in the preview, 5 device planes.
+- I did not repeat the ladder or the dragonfly. The root's session proved them on candidate 22's package (`6816d8d2`
+  with 8 of 135 lifted; `75458842`), and nothing here gives a reason to doubt those hashes.
+
+**The verdict stands: ready for integration.** The threshold change is in, and the record's other owed items are the
+root's (CPU fold, now proved twice at `79f7d1b2` lean by the root's session; rule 51 timings; the smaller GPU).

@@ -1,0 +1,6 @@
+today C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff, arm C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff, plane work/P55/master.tiff
+  tile (7808, 896): registration peak 0.16, band-2 correlation 0.10 over 384 px at -38,+40; finest band rms today 0.00152 arm 0.00306 plane 0.00317; correlation arm-plane 0.05, today-plane 0.03, null 0.03
+  tile (7616, 1152): registration peak 0.09, band-2 correlation 0.08 over 384 px at -37,+24; finest band rms today 0.00236 arm 0.00593 plane 0.00252; correlation arm-plane 0.58, today-plane 0.27, null 0.05
+  tile (8128, 1216): registration peak 0.04, band-2 correlation 0.06 over 384 px at -8,+57; finest band rms today 0.00037 arm 0.00103 plane 0.00087; correlation arm-plane 0.02, today-plane 0.14, null 0.02
+  tile (6272, 1472): registration peak 0.07, band-2 correlation 0.11 over 384 px at -20,+15; finest band rms today 0.00130 arm 0.00618 plane 0.00279; correlation arm-plane -0.01, today-plane 0.01, null 0.01
+  tile (6272, 1536): registration peak 0.09, band-2 correlation 0.12 over 384 px at -20,+15; finest band rms today 0.00043 arm 0.00182 plane 0.00183; correlation arm-plane -0.08, today-plane 0.15, null 0.01

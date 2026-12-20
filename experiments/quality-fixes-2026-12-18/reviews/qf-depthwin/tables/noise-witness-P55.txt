@@ -1,0 +1,7 @@
+plane 55, tolerance 4: 5 smooth tiles over 2 at this depth
+  (7808, 896) depth 55.7 ratio 2.02: band-1 rms today 0.00152 arm 0.00306 plane 0.00265 (plane / arm 0.86; reg peak 0.05)
+  (7616, 1152) depth 56.8 ratio 2.51: band-1 rms today 0.00237 arm 0.00593 plane 0.00245 (plane / arm 0.41; reg peak 0.13)
+  (8128, 1216) depth 58.3 ratio 2.80: band-1 rms today 0.00037 arm 0.00103 plane 0.00513 (plane / arm 4.98; reg peak 0.06)
+  (6272, 1472) depth 58.6 ratio 4.74: band-1 rms today 0.00130 arm 0.00618 plane 0.00262 (plane / arm 0.42; reg peak 0.07)
+  (6272, 1536) depth 53.0 ratio 4.19: band-1 rms today 0.00043 arm 0.00182 plane 0.00145 (plane / arm 0.80; reg peak 0.08)
+  median plane / arm 0.80, median plane / today 2.01

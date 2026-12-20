@@ -1,0 +1,18 @@
+head-hue-lum-dragonfly: {'width': 9504, 'height': 6336, 'contrast': 0.55, 'white': 203, 'peak': 1000, 'arms': 7, 'switch': 'HueLum', 'pixels': 60217344, 'above_white': 393003, 'own_curve_mismatch': 0, 'forms_changed_under_white': 0, 'product_changed_under_white': 0, 'developed_sample_vs_form_mismatch': 0, 'product_vs_copy_mismatch': 0, 'product_max_channel_over_today': 332561}
+per arm: |turn| p50, signed turn p50 (deg, u'v' about D65); saturation arm/pre p50; luminance arm/today p50; gamut map acted %
+P1 cyan glint cores (Y>=2): n=89155
+  today  |turn|  13.17  signed -12.30  p5/50/95 |turn| 2.27 / 13.2 / 26.1  sat 1.022  lum 1.000  gamut  73.0 %
+  lum1   |turn|   0.00  signed  +0.00  p5/50/95 |turn| 3.22e-07 / 3.49e-06 / 28.6  sat 1.000  lum 1.000  gamut  35.5 %
+  prod   |turn|   0.00  signed  +0.00  p5/50/95 |turn| 3.22e-07 / 3.49e-06 / 28.6  sat 1.000  lum 1.000  gamut  35.5 %
+cyan glints Y 1..2: n=43125
+  today  |turn|  14.62  signed -14.60  p5/50/95 |turn| 3.47 / 14.6 / 20.5  sat 0.960  lum 1.000  gamut  28.6 %
+  lum1   |turn|   0.00  signed  +0.00  p5/50/95 |turn| 2.89e-07 / 3.27e-06 / 0.367  sat 1.000  lum 1.000  gamut  11.3 %
+  prod   |turn|   0.00  signed  +0.00  p5/50/95 |turn| 2.89e-07 / 3.27e-06 / 0.367  sat 1.000  lum 1.000  gamut  11.3 %
+in-gamut highlights Y>=1: n=84574
+  today  |turn|   3.64  signed  -0.01  p5/50/95 |turn| 0.217 / 3.64 / 17  sat 0.646  lum 1.000  gamut   4.0 %
+  lum1   |turn|   0.00  signed  +0.00  p5/50/95 |turn| 6.74e-07 / 1.79e-05 / 5.19  sat 1.000  lum 1.000  gamut   4.5 %
+  prod   |turn|   0.00  signed  +0.00  p5/50/95 |turn| 6.74e-07 / 1.79e-05 / 5.19  sat 1.000  lum 1.000  gamut   4.5 %
+all above white: n=392617
+  today  |turn|  10.21  signed  -8.81  p5/50/95 |turn| 0.654 / 10.2 / 20  sat 0.851  lum 1.000  gamut  24.7 %
+  lum1   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 5.21e-07 / 7.01e-05 / 7.5  sat 0.997  lum 1.000  gamut  13.7 %
+  prod   |turn|   0.00  signed  -0.00  p5/50/95 |turn| 5.21e-07 / 7.01e-05 / 7.5  sat 0.997  lum 1.000  gamut  13.7 %

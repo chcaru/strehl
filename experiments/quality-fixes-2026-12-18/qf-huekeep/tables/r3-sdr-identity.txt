@@ -1,0 +1,9 @@
+dragonfly-sdr-full.tiff base 8157d6b50a263371 hue-light 8157d6b50a263371 EQUAL
+green-scarab-sdr-full.tiff base e3ec416e23744750 hue-light e3ec416e23744750 EQUAL
+butterfly-sdr-full.tiff base b04a5c4cacf92469 hue-light b04a5c4cacf92469 EQUAL
+dragonfly-p3-full.tiff base cb63aa8f25b7995b hue-light cb63aa8f25b7995b EQUAL
+green-scarab-p3-full.tiff base 3fe54ad55738f2c1 hue-light 3fe54ad55738f2c1 EQUAL
+butterfly-p3-full.tiff base a3c6fa6380af8bdb hue-light a3c6fa6380af8bdb EQUAL
+dragonfly-sdr-web.avif base 2f5639ca841e0b1c hue-light 2f5639ca841e0b1c EQUAL
+green-scarab-sdr-web.avif base 41ab05eaa124c0c3 hue-light 41ab05eaa124c0c3 EQUAL
+butterfly-sdr-web.avif base fb78163a767e9cfe hue-light fb78163a767e9cfe EQUAL

@@ -1,0 +1,54 @@
+C:\strehl-scratch\impl\qf-huekeep\scripts\light_np.py:26: RuntimeWarning: invalid value encountered in divide
+  base = tv * (1 - w) + v / m[..., None] * t[..., None] * w
+synthetic colours (10): gap to today at 1 + 1e-4 (relative to 1 + |today|), falls over 4000 steps
+  hue    gap 2.12e-05 (line 1e-5); colours that fall 0
+  light  gap 9.25e-10 (line 1e-5); colours that fall 0
+  cap    gap 9.25e-10 (line 1e-5); colours that fall 0
+  grey equals today: True, capped True
+
+r2-dragonfly: above-white 393003; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.579 p5 0.698 p50 0.928 p95 1.122; under 0.8 19.93 %; under 0.25 0; largest channel/today p50 0.992; over the peak before the map 33756 (today 33880)
+  light  light/today (lit) p0.1 0.995 p5 1.000 p50 1.000 p95 1.278; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.051; over the peak before the map 45664 (today 33880)
+  cap    light/today (lit) p0.1 0.881 p5 0.999 p50 1.000 p95 1.202; under 0.8 0.02 %; under 0.25 0; largest channel/today p50 1.033; over the peak before the map 35922 (today 33880)
+  cores Y>=2    n= 89155: today |turn| 13.17 sat 1.02 whitened 12.9 % | hue |turn|  0.00 sat 1.00 whitened 19.2 % | light |turn|  0.00 sat 1.00 whitened 23.1 % | cap |turn|  0.00 sat 1.00 whitened 19.1 %
+  glints Y1-2   n= 43125: today |turn| 14.62 sat 0.96 whitened  0.7 % | hue |turn|  0.00 sat 1.00 whitened  0.1 % | light |turn|  1.29 sat 1.00 whitened  0.1 % | cap |turn|  1.29 sat 1.00 whitened  0.1 %
+  in-gamut Y>=1 n= 84943: today |turn|  3.61 sat 0.65 whitened 18.2 % | hue |turn|  0.00 sat 1.00 whitened  3.4 % | light |turn|  0.75 sat 0.88 whitened  4.4 % | cap |turn|  0.74 sat 0.88 whitened  4.2 %
+  cores Y>=8    n= 26145: today |turn| 12.90 sat 0.63 whitened 43.6 % | hue |turn|  0.00 sat 0.27 whitened 65.5 % | light |turn|  0.00 sat 0.15 whitened 76.8 % | cap |turn|  0.00 sat 0.27 whitened 65.2 %
+  order on 2000 real colours ramped 1..21: `cap` falls on 0, `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.55e-10
+
+r2-butterfly: above-white 1200125; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.683 p5 0.730 p50 0.948 p95 0.998; under 0.8 14.57 %; under 0.25 0; largest channel/today p50 0.986; over the peak before the map 1913 (today 1950)
+  light  light/today (lit) p0.1 1.000 p5 1.000 p50 1.000 p95 1.010; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.014; over the peak before the map 2504 (today 1950)
+  cap    light/today (lit) p0.1 0.998 p5 1.000 p50 1.000 p95 1.010; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.014; over the peak before the map 2067 (today 1950)
+  cores Y>=2    n= 20273: today |turn| 13.31 sat 0.93 whitened  1.7 % | hue |turn|  0.00 sat 1.00 whitened  1.8 % | light |turn|  0.00 sat 1.00 whitened  2.0 % | cap |turn|  0.00 sat 1.00 whitened  1.7 %
+  glints Y1-2   n= 15903: today |turn| 11.50 sat 0.93 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  4.32 sat 0.97 whitened  0.0 % | cap |turn|  4.32 sat 0.97 whitened  0.0 %
+  in-gamut Y>=1 n=283939: today |turn|  6.13 sat 0.82 whitened  0.3 % | hue |turn|  0.00 sat 1.00 whitened  0.1 % | light |turn|  1.18 sat 0.97 whitened  0.1 % | cap |turn|  1.18 sat 0.97 whitened  0.1 %
+  cores Y>=8    n=  1342: today |turn| 12.21 sat 0.90 whitened 25.7 % | hue |turn|  0.00 sat 1.00 whitened 27.6 % | light |turn|  0.00 sat 1.00 whitened 29.4 % | cap |turn|  0.00 sat 1.00 whitened 26.0 %
+  order on 2000 real colours ramped 1..21: `cap` falls on 0, `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.11e-10
+
+r2-green-scarab: above-white 302347; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.640 p5 0.864 p50 0.979 p95 1.006; under 0.8 1.15 %; under 0.25 0; largest channel/today p50 0.991; over the peak before the map 131 (today 131)
+  light  light/today (lit) p0.1 1.000 p5 1.000 p50 1.001 p95 1.018; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.008; over the peak before the map 163 (today 131)
+  cap    light/today (lit) p0.1 1.000 p5 1.000 p50 1.001 p95 1.018; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.008; over the peak before the map 139 (today 131)
+  cores Y>=2    n=  1528: today |turn| 12.85 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  0.02 sat 1.00 whitened  0.0 % | cap |turn|  0.02 sat 1.00 whitened  0.0 %
+  glints Y1-2   n=  3118: today |turn|  9.95 sat 0.96 whitened  0.1 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  4.11 sat 0.98 whitened  0.0 % | cap |turn|  4.11 sat 0.98 whitened  0.0 %
+  in-gamut Y>=1 n= 27142: today |turn|  4.22 sat 0.96 whitened  0.5 % | hue |turn|  0.14 sat 1.00 whitened  0.0 % | light |turn|  1.91 sat 0.99 whitened  0.0 % | cap |turn|  1.91 sat 0.99 whitened  0.0 %
+  order on 2000 real colours ramped 1..21: `cap` falls on 0, `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.00e-10
+
+r2-glitter-weevil: above-white 132410; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.576 p5 0.690 p50 0.964 p95 1.001; under 0.8 17.22 %; under 0.25 0; largest channel/today p50 0.995; over the peak before the map 0 (today 0)
+  light  light/today (lit) p0.1 0.997 p5 0.999 p50 1.000 p95 1.019; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.006; over the peak before the map 25 (today 0)
+  cap    light/today (lit) p0.1 0.997 p5 0.999 p50 1.000 p95 1.019; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.006; over the peak before the map 6 (today 0)
+  cores Y>=2    n=  1710: today |turn| 10.61 sat 1.01 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  0.53 sat 1.00 whitened  0.0 % | cap |turn|  0.53 sat 1.00 whitened  0.0 %
+  glints Y1-2   n= 15272: today |turn| 11.69 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  3.01 sat 1.00 whitened  0.0 % | cap |turn|  3.01 sat 1.00 whitened  0.0 %
+  in-gamut Y>=1 n= 29554: today |turn|  7.62 sat 0.81 whitened  2.0 % | hue |turn|  0.20 sat 1.00 whitened  0.7 % | light |turn|  3.45 sat 0.92 whitened  0.8 % | cap |turn|  3.45 sat 0.92 whitened  0.8 %
+  order on 2000 real colours ramped 1..21: `cap` falls on 0, `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.35e-10
+
+r2-green-gold-scarab: above-white 191010; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.644 p5 0.877 p50 0.966 p95 1.000; under 0.8 1.71 %; under 0.25 0; largest channel/today p50 0.991; over the peak before the map 89 (today 112)
+  light  light/today (lit) p0.1 1.000 p5 1.000 p50 1.000 p95 1.002; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.014; over the peak before the map 503 (today 112)
+  cap    light/today (lit) p0.1 0.883 p5 1.000 p50 1.000 p95 1.002; under 0.8 0.04 %; under 0.25 0; largest channel/today p50 1.014; over the peak before the map 179 (today 112)
+  cores Y>=2    n=   163: today |turn| 11.27 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  0.00 sat 1.00 whitened  0.0 % | cap |turn|  0.00 sat 1.00 whitened  0.0 %
+  glints Y1-2   n=   257: today |turn| 10.45 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  1.67 sat 1.00 whitened  0.0 % | cap |turn|  1.67 sat 1.00 whitened  0.0 %
+  in-gamut Y>=1 n=149774: today |turn|  0.92 sat 0.66 whitened  4.3 % | hue |turn|  0.00 sat 1.00 whitened  1.0 % | light |turn|  0.00 sat 1.00 whitened  1.2 % | cap |turn|  0.00 sat 1.00 whitened  1.2 %
+  order on 2000 real colours ramped 1..21: `cap` falls on 0, `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.60e-10

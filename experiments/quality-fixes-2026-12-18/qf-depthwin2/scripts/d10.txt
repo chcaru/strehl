@@ -1,0 +1,5 @@
+# Batch d10 (build s7; development): the near-glints window grown by the coarse levels' footprint (window3.py
+# grow=4 and grow=8 cells, 64 and 128 master px; no fill). White as today, logged three ways.
+stack Dg8 s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-g8\window.json
+stack Dg4 s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-g4\window.json
+stack Lg8 s7 D:\StrehlCaptures\stack-1796555766941-2293 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\L-g8\window.json

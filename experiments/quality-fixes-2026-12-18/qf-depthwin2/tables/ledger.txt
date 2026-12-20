@@ -1,0 +1,9 @@
+2026-12-19 21:08:54 Loff waiting: oldest 20261220T044339Z-qf-chroma.txt lock True quiet False state (676, 0, 20.416526794433594)
+2026-12-19 21:15:57 Loff lock taken: idle_s 1099 wow 0 available 30.9 GB
+2026-12-19 21:17:14 Loff m1 stack exit 15 master None input-unchanged True lowest-available-gb 15.3 set {} warpmap C:\strehl-scratch\impl\qf-depthwin2\maps\ladder-s4.warpmap.txt STOPPED: owner back (idle_s 0 wow 0)
+2026-12-19 21:17:14 batch ended after Loff (owner back or a failure)
+2026-12-19 21:22:43 Loff waiting: oldest 20261220T051139Z-qf-chroma.txt lock True quiet False state (16, 0, 21.83257293701172)
+2026-12-19 21:32:44 Loff waiting: oldest 20261220T051156Z-qf-pinned-auto.txt lock True quiet False state (553, 0, 13.408428192138672)
+2026-12-19 21:43:07 Loff waiting: oldest 20261220T052241Z-qf-depthwin2.txt lock False quiet False state (0, 0, 32.35993194580078)
+2026-12-19 21:53:49 Loff waiting: oldest 20261220T052241Z-qf-depthwin2.txt lock False quiet False state (0, 0, 31.778594970703125)
+2026-12-19 22:04:31 Loff waiting: oldest 20261220T052241Z-qf-depthwin2.txt lock False quiet False state (151, 0, 31.316120147705078)

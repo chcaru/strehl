@@ -1,0 +1,76 @@
+Owner pairs, lane qf-huekeep (log entry Q57): the HDR shoulder above white, today against the test
+switch STREHL_HDR_SHOULDER=hue. Look at them on the HDR display, at 100 %, side by side.
+
+How they were made: each file is an HDR AVIF of a 384 x 384 px window at native scale, exported by
+the product's own export path (export_image) from the master and the photograph's own recipe, with
+an unrotated crop of that window and the owner's HDR preset (Rec.2020, PQ, quality 100, speed 2).
+The two files of a pair differ only by the switch. Each crop equals the same window of the full-size
+export to within the codec (at most 7 codes of 1023, mean 0.25). "today" is the build of today,
+switch unset; "hue" has the switch on. Origins are the window's top-left pixel in the full picture.
+
+What changes: only pixels with a channel over reference white (203 nits before the display curve).
+Every other pixel is today's, bit for bit. Glints and highlights keep the colour the master and
+recipe give them instead of turning toward green (cyan) or toward white (in-gamut highlights).
+They are also a little dimmer where they are strongly coloured (the brightest channel stays today's).
+
+1. dragonfly-x5952-y2496-384-today.avif / -hue.avif
+   Origin (5952, 2496), 384 x 384, re-stacked dragonfly master. The densest cyan glints of the
+   picture. Today the glints are turned 13 degrees toward green at the median; with "hue" they
+   keep the master's cyan, a bluer cyan. NOT CLEARLY A GAIN in the brightest cores: where a glint
+   is far brighter than the display's 1000 nits, "hue" sends a little more of it to white (8.5 %
+   of this window's above-white pixels against 6.7 % today), and coloured glint rims are dimmer
+   (median 0.95 of today's light, the dimmest twentieth 0.74). Look at the cores of the tall
+   glints along the lower half: whiter, or truer?
+
+2. dragonfly-x9024-y1536-384-today.avif / -hue.avif
+   Origin (9024, 1536), 384 x 384, re-stacked dragonfly master. The large glint at lower right
+   and the small cyan spots at upper left. Today 15 degrees toward green; "hue" keeps the cyan.
+   Cost: the glint is dimmer (median 0.87 of today's light, the dimmest twentieth 0.63), and a
+   few more core pixels go white at the peak (6.9 % against 3.7 %). This is the COST PAIR for both
+   "coloured highlights dimmer" and "brightest cores whiter at the peak": of the whole dragonfly,
+   it is the window where "hue" dims glints most and whitens the most cores that today kept
+   coloured. Look at the large glint: is it duller, and are its centres whiter?
+
+3. green-scarab-x5760-y3072-384-today.avif / -hue.avif
+   Origin (5760, 3072), 384 x 384, re-stacked green scarab master. The yellow ridges and the
+   small cyan-green glints. Today turns them 3.5 degrees at the median and evens their colour;
+   "hue" keeps the master's own variation, so the yellow cores show small orange flecks where
+   today they are an even lemon yellow. NOT CLEARLY A GAIN: the flecks are in the master, but
+   they may read as colour mottle. Look at the yellow cores at 100 %.
+
+4. butterfly-x1920-y384-384-today.avif / -hue.avif
+   Origin (1920, 384), 384 x 384, the owner's butterfly master. An in-gamut highlight example: the
+   lit wing scales. Today the brightest parts of each scale fade toward white (saturation 0.73 of
+   the master's); with "hue" they keep the master's yellow-green (1.00), 0.96 of today's light at
+   the median. Look at whether the scales read richer or heavier. It is also the butterfly's
+   COST PAIR for hue grain at a highlight's edge: of the whole picture, this window has the most
+   neighbour pixels whose hue "hue" separates by over 10 degrees where the master does not. These
+   are the edges of each scale's highlight, just above white. Look for fine colour grain there.
+
+5. green-gold-scarab-x4800-y4224-384-today.avif / -hue.avif
+   Origin (4800, 4224), 384 x 384, re-stacked green-gold scarab master. An in-gamut highlight: a
+   broad lit area of the shell. Today it keeps 0.63 of the master's saturation and fades toward
+   white; "hue" keeps all of it (1.00), at 0.96 of today's light at the median (dimmest twentieth
+   0.91). Look at whether the highlight reads as richer gold or as heavier and flatter.
+
+6. glitter-weevil-x5184-y3264-384-today.avif / -hue.avif
+   Origin (5184, 3264), 384 x 384, re-stacked glitter weevil master. COST PAIR for hue grain at a
+   highlight's edge: of the whole weevil, this window has the most neighbour pixels whose hue
+   "hue" separates by over 10 degrees where the master does not (just above white, where "hue"
+   blends from today's look to the master's colour). Today turns these scales 10 degrees at the
+   median; "hue" turns them 2.3 degrees. Light 0.93 of today's at the median, dimmest twentieth
+   0.71. NOT CLEARLY A GAIN: look for fine colour grain at the scales' bright edges.
+
+7. butterfly-x0-y1344-384-today.avif / -hue.avif
+   Origin (0, 1344), 384 x 384, the owner's butterfly master, at the picture's left edge. COST
+   PAIR for "coloured highlights dimmer": of the whole butterfly, this window loses the most
+   light. Today turns these highlights 14 degrees; "hue" keeps their colour (0.02 degrees), but
+   at 0.80 of today's light at the median (dimmest twentieth 0.70). NOT CLEARLY A GAIN: look at
+   whether the highlights look duller.
+
+8. dragonfly-x5952-y2496-384-today.avif / -hue-lum.avif
+   The window of pair 1, with the other form, STREHL_HDR_SHOULDER=hue-lum: the same kept colour
+   at today's luminance, so coloured glints are not dimmer (median 1.00 of today's light). To get
+   there it raises the brightest channel (82 % of the dragonfly's above-white pixels by over 1 %,
+   median +9.5 %). Whitened cores: 6.9 % against 6.7 % today and 8.5 % with "hue". Compare it with
+   pair 1's "hue" file too.

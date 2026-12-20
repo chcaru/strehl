@@ -1,0 +1,6 @@
+# Batch r3: the cluster's remainder after the ensemble blend was ruled out (cause test 1). Window on and off with the
+# glint layer off, then with the optical restoration off. Same pinned map as Dwin3 / Doff.
+stack DgOff r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_GLINT_LAYER=off
+stack DgWin r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-q\window.json STREHL_GLINT_LAYER=off
+stack DrOff r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_OPTICAL_RESTORE=off
+stack DrWin r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin\win\D-q\window.json STREHL_OPTICAL_RESTORE=off

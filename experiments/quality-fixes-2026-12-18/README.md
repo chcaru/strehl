@@ -41,6 +41,11 @@ Later, on the evening of 2026-12-19 (times as the root recorded them):
 The PC was restarted at about 22:20 on 2026-12-19 at the owner's request. Three lane agents were lost;
 two lanes were continued by fresh agents from their records.
 
+On 2026-12-20 the root put three questions, each with its recommendation: build the veil prototype
+(yes), stop the depth window (yes), keep today's hue curve (keep). The owner answered at 07:20:
+
+> agree.
+
 ## Lanes
 
 | Lane | Log entry | What it builds | Switch |
@@ -150,7 +155,8 @@ quality hunt's log carries the same outcomes under its entries, and the round's 
 Q62 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11). The section was brought up to date
 later the same day ("Since the first pass", "The replacement and two more lanes", then "Candidate 21,
 the depth window and the last replacements") and on 2026-12-20 ("Candidate 22, the fifth picture and
-three more lanes"); the findings now run to Q65.
+three more lanes", then "The owner's agreement: the depth window, the hue and the veil"); the findings
+now run to Q65.
 
 ### The lanes
 
@@ -382,6 +388,67 @@ Lanes added during the round:
   `qf-huekeep` (Q57), reviewed as fit to show the owner as a comparison, not as a default, with a
   clamped form in work.
 
+### The owner's agreement: the depth window, the hue and the veil (morning of 2026-12-20)
+
+- **The auto value's review closed** (`0838d25f9`; renders 04:04 to 04:22, MEASURED). Its third
+  cache-history arm gives `3e15e96f` (off, unset, off: `3e15e96f`, `704a43aa`, `3e15e96f`), and the
+  lane's final head `7bf9dd1db` gives `704a43aa` on the 12-05 scarab. The verdict stands. What the
+  section above lists as owed by the review is done; the smaller GPU's binding limit stays open.
+  Record: [reviews/qf-pinned.md](reviews/qf-pinned.md) "The auto value", section 7.
+- **`qf-depthwin2`: the depth window in the fold, a reviewed negative, stopped** on the owner's
+  "agree.". The work is on the dragonfly's glare near glints, judged against a line of 0.60 of today's
+  light:
+  - with the fused-cell rule at every level, no split, extent or depth source takes the in-fold window
+    below about 0.86 (0.859 to 0.942; MEASURED);
+  - without the rule at the coarse levels it reaches 0.315, with 96 blue and 87 magenta components
+    (MEASURED by the lane and the review alike);
+  - the review: not sound as a per-coefficient fold window in any form measured;
+  - a blend of two folds in pixel space, with a mask made before the fold, reaches 0.515 with 3 blue
+    and 0 magenta components, but does not pass line 7b (+2.99 codes) or the noise tail (MEASURED). It
+    costs a second GPU fold and a 723 MB master (DERIVED). It stays on record as a priced option, not
+    built.
+
+  **Record only**: the code is kept as
+  [qf-depthwin2/depth-window-stage-one-code.patch](qf-depthwin2/depth-window-stage-one-code.patch).
+  Records: [qf-depthwin2.md](qf-depthwin2.md) section 7, [reviews/qf-depthwin.md](reviews/qf-depthwin.md)
+  sections 5.7 and 7 (the review also covers the first prototype, `qf-depthwin`).
+- **`qf-huekeep` (Q57): shown, today's curve kept, lane closed.** Round 3's
+  `STREHL_HDR_SHOULDER=hue-light`, capped at the peak, turns the dragonfly's glint cores 0.50 degrees
+  (today 12.78), changes no pixel under white and no SDR file, and keeps the over-peak count at today's
+  (MEASURED). The review (`qf-review-huekeep`) found the build and pairs fit to show, form A (one file,
+  side by side) first and form B for flipping. Its costs: the brightest glint cores paler than today's,
+  and the dragonfly's cores about a tenth brighter (median 1.10, p95 1.34) (MEASURED). Not verified:
+  anything on a display, and which hue is the specimen's own colour. The owner saw the pairs and keeps
+  today's curve. **Record only**: the code is kept as
+  [qf-huekeep/hue-light-code.patch](qf-huekeep/hue-light-code.patch). Records:
+  [qf-huekeep.md](qf-huekeep.md) (pairs in `qf-huekeep/owner-pairs-r3/`, forms A and B, with captions),
+  [reviews/qf-huekeep.md](reviews/qf-huekeep.md).
+- **The veil (Q15): a model study done, a CPU prototype agreed.** The picture is night 11's close-up
+  weevil (`stack-1797591159745-115392`, its eye beside the pronotum), never published.
+  - Lane `qf-veilseam` (merged as `9992e4f5f`, records only): the eye side's level-2 coarse level,
+    replaced after the fold by the mean of the frames near that side's depth, loses the lift beyond
+    about 16 px from the edge (MEASURED with a stand-in for the near bin).
+  - Rule 57 pairs, as an upper bound: 38 to 60 % of today's light taken off the eye at 16 to 48 px, the
+    bright side 0.13 % lower, the ground black (MEASURED).
+  - The independent check ([reviews/qf-depthwin.md](reviews/qf-depthwin.md) section 9): not circular,
+    judged against frames the form did not use; holes beside bright granules without the median and
+    floor; a default-off CPU prototype justified, not a GPU form or a default.
+  - The owner agreed. The build is allocated as `quality-fixes-qf-veilbuild-2026-12-20` and continues on
+    `impl/qf-veilseam`. Record: [qf-veilseam.md](qf-veilseam.md).
+- **Corrections of the root's own statements** (the root's account, set against the records):
+  - The root wrote "dragonfly" for the veil's picture in the veil lane's brief and in one ledger row.
+    The picture is night 11's close-up weevil; the row was corrected on main at `29bbf1cb1`. The depth
+    window's glare work is on the dragonfly, which is right.
+  - "The depth window's open problem is the depth source" is not true: the builder measured that the
+    full first pass's depth gains nothing at the near-glints mask (0.942 against the preview's 0.885)
+    and that no depth source takes the glare below about 0.86 with fused cells as today
+    ([qf-depthwin2.md](qf-depthwin2.md) sections 7.2 and 7.2d).
+  - "The window touches the veil" is not true: on the close-up the window removes about a seventh of the
+    veil, and no windowed path carries the rest (MEASURED,
+    [reviews/qf-depthwin.md](reviews/qf-depthwin.md) section 6).
+  - The root's own clock estimates ran up to an hour ahead on 12-19 and 12-20; the records' times and
+    the probes' times are the ones given here.
+
 ### The root's decisions
 
 - The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
@@ -400,6 +467,8 @@ Lanes added during the round:
   per frame at one photosite (the review's ruling), in candidate 22.
 - On the owner's standing word, a checked candidate is installed on the PC without asking when no
   Strehl window is open and the owner is not using the machine.
+- On the owner's "agree." of 07:20 on 2026-12-20: the depth window is stopped, today's HDR curve is
+  kept, and the veil goes to a default-off CPU prototype (`qf-veilbuild`).
 
 ### Open now
 
@@ -408,14 +477,13 @@ not run, the re-stack waiting for the install and the veil's step 0 running. All
 (above). Open now:
 
 - Candidate 21 and then candidate 22 are installed; all five published pictures are replaced.
-- The depth window: stage one in development as `qf-depthwin2` on the owner's "depth window, go.", with
-  the review of the prototype beside it; the veil waits on it. Their records come in a later pass.
-- `qf-huekeep` (Q57): a clamped form in work; records to come.
+- The veil's CPU prototype (`qf-veilbuild`), held to the check's first lines; no GPU form, default or
+  install before an independent review and rule 51.
+- The two-fold blend for the dragonfly's glare: a priced option on record, not built.
 - `qf-chroma` (Q14): the owner's decision to close it or not; a CPU-fold off identity owed if it goes
   on.
-- The auto value's review: its third cache-history arm and its renders at the lane's final head; Q63
-  and Q64. The lift's 5-plane scratch against a smaller GPU's binding limit, now reached by default on
-  pinned stacks, is not checked (the review's section 6).
+- Q63 and Q64 from the auto value's review. The lift's 5-plane scratch against a smaller GPU's binding
+  limit, now reached by default on pinned stacks, is not checked (the review's section 6).
 - Q65, the relief cache's empty-slot eviction race.
 - The phone is to be paired again: its old link holds the old key.
 - The renewal's backups, which hold the old key, are kept for a roll-back until the root's word.

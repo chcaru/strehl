@@ -1,0 +1,12 @@
+
+above white 393003, cores 89152
+over the peak before the map (numpy): today 33873, capped hue-light 33870; capped hue-light held exactly at the peak (not over, not mapped) 11802
+at the peak code decoded: today 19971, hue-light 35100
+  at the peak code in hue-light but not today: 17191; of these over the peak before the map 10193, held at the cap 6481, other 517
+  there, today's largest channel (nits) p5/p50/p95: 588 / 842 / 990; codes below 769 p50 19
+  there, light (Y2020) hue-light / today p5/p50/p95: 0.961 / 1.12 / 1.36
+cores whitened (C/L under half of pre's): today 13.7 %, hue-light 21.0 %
+  whitened cores over the peak before the map: today 11908 of 12240, hue-light 18497 of 18748
+cores, hue-light C/L against today's at the same pixel p1/p5/p50/p95: 6.91e-07 / 0.0867 / 0.786 / 1.07; paler than today (ratio < 0.95) 71778, < 0.8 47912
+  cores whitened only in hue-light (6628): ratio to today p5/p50/p95 0.127 / 0.371 / 0.618
+  cores over the peak in both (30308): ratio p5/p50/p95 1.41e-06 / 0.568 / 1.07; light ratio p5/p50/p95 0.977 / 1.09 / 1.37

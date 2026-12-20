@@ -1,0 +1,91 @@
+window win\D-q, place (7886, 1166), cell (492, 72), frames 151
+level 0
+  y  70  34..57   41..61   43..64   43..65   46..65 
+  y  71  34..57   42..63   46..65   49..66   52..66 
+  y  72   open   42..63   49..65   53..66   56..66 
+  y  73  34..57   42..63   49..65   54..67   57..67 
+  y  74  38..64   42..63   49..66   54..67   57..68 
+level 1
+  y  70  34..57   41..61   43..64   43..65   46..65 
+  y  71  34..57   42..63   46..65   49..66   52..66 
+  y  72   open   42..63   49..65   53..66   56..66 
+  y  73  34..57   42..63   49..65   54..67   57..67 
+  y  74  38..64   42..63   49..66   54..67   57..68 
+level 2
+  y  70  36..55   42..57   45..60   46..61   49..63 
+  y  71  36..56   42..60   48..61   50..64   51..65 
+  y  72  36..56   48..61   48..64   53..65   55..66 
+  y  73  42..56   42..61   48..64   53..66   56..66 
+  y  74  42..64   47..61   49..65   53..66   57..67 
+level 3
+  y  70  36..56   37..60   42..61   45..63   46..64 
+  y  71  36..57   40..61   45..64   48..65   50..65 
+  y  72  36..60   42..61   47..64   49..66   52..66 
+  y  73  40..62   42..64   48..65   52..66   53..67 
+  y  74  42..69   47..66   48..66   53..67   56..68 
+level 4
+  y  70  36..63   36..64   40..65   42..66   43..66 
+  y  71  36..65   36..65   40..66   42..66   45..67 
+  y  72  36..69   36..67   42..67   42..67   47..68 
+  y  73  36..71   41..70   42..69   47..68   48..69 
+  y  74  42..77   42..75   47..74   48..71   50..70 
+level 5
+  y  70  40..74   41..74   41..74   42..74   42..75 
+  y  71  40..76   41..76   42..76   42..76   42..76 
+  y  72  41..77   41..77   42..77   42..77   43..77 
+  y  73  42..79   42..79   42..79   43..78   44..78 
+  y  74  42..81   42..81   43..81   45..81   46..81 
+level 6
+  y  70  44..80   44..80   44..80   45..80   45..80 
+  y  71  44..80   44..81   45..81   45..81   45..81 
+  y  72  44..81   45..81   45..81   45..81   45..81 
+  y  73  45..81   45..81   45..81   45..81   46..81 
+  y  74  45..81   45..81   46..82   46..82   46..82 
+tile (7872, 1152) 64 px; today luma mean 0.0247, arm 0.0283; cyan-ish share of today 0.936
+band 1 (0.7-1.4): rms ratio 0.627
+   today top   0.0 %..  1.0 %: share of today energy 0.913, arm energy / today there 0.296, share of today energy lost here 1.059
+   today top   1.0 %..  5.0 %: share of today energy 0.074, arm energy / today there 1.015, share of today energy lost here -0.002
+   today top   5.0 %.. 20.0 %: share of today energy 0.013, arm energy / today there 2.062, share of today energy lost here -0.022
+   today top  20.0 %..100.0 %: share of today energy 0.001, arm energy / today there 17.173, share of today energy lost here -0.035
+   cyan-ish px 3833: share of today energy 0.971, arm / today 0.356
+   other    px  263: share of today energy 0.029, arm / today 1.616
+band 2 (1.4-2.8): rms ratio 0.730
+   today top   0.0 %..  1.0 %: share of today energy 0.871, arm energy / today there 0.421, share of today energy lost here 1.080
+   today top   1.0 %..  5.0 %: share of today energy 0.102, arm energy / today there 0.922, share of today energy lost here 0.017
+   today top   5.0 %.. 20.0 %: share of today energy 0.025, arm energy / today there 2.074, share of today energy lost here -0.057
+   today top  20.0 %..100.0 %: share of today energy 0.002, arm energy / today there 9.258, share of today energy lost here -0.040
+   cyan-ish px 3833: share of today energy 0.974, arm / today 0.499
+   other    px  263: share of today energy 0.026, arm / today 1.858
+tile (6784, 1664) 64 px; today luma mean 0.0492, arm 0.0418; cyan-ish share of today 0.992
+band 1 (0.7-1.4): rms ratio 0.496
+   today top   0.0 %..  1.0 %: share of today energy 0.967, arm energy / today there 0.212, share of today energy lost here 1.010
+   today top   1.0 %..  5.0 %: share of today energy 0.030, arm energy / today there 1.199, share of today energy lost here -0.008
+   today top   5.0 %.. 20.0 %: share of today energy 0.003, arm energy / today there 1.507, share of today energy lost here -0.002
+   today top  20.0 %..100.0 %: share of today energy 0.000, arm energy / today there 1.958, share of today energy lost here -0.001
+   cyan-ish px 4065: share of today energy 1.000, arm / today 0.246
+   other    px   31: share of today energy 0.000, arm / today 0.444
+band 2 (1.4-2.8): rms ratio 0.451
+   today top   0.0 %..  1.0 %: share of today energy 0.902, arm energy / today there 0.173, share of today energy lost here 0.937
+   today top   1.0 %..  5.0 %: share of today energy 0.084, arm energy / today there 0.378, share of today energy lost here 0.065
+   today top   5.0 %.. 20.0 %: share of today energy 0.013, arm energy / today there 1.068, share of today energy lost here -0.001
+   today top  20.0 %..100.0 %: share of today energy 0.001, arm energy / today there 1.802, share of today energy lost here -0.001
+   cyan-ish px 4065: share of today energy 1.000, arm / today 0.203
+   other    px   31: share of today energy 0.000, arm / today 0.398
+tile (7872, 1152) 64 px: today luma max 1.440 p99 0.1452; arm max 0.841 p99 0.1698
+  (7872, 1168) today RGB -0.184 1.952 1.152 | arm -0.038 1.121 0.660
+  (7872, 1169) today RGB -0.164 1.717 1.567 | arm -0.025 1.098 0.845
+  (7873, 1169) today RGB 0.040 1.466 1.256 | arm 0.060 0.867 0.630
+  (7873, 1168) today RGB -0.022 1.430 1.187 | arm 0.055 0.817 0.625
+  (7873, 1170) today RGB 0.064 1.147 0.946 | arm 0.066 0.793 0.519
+  (7872, 1170) today RGB 0.105 1.037 1.113 | arm 0.090 0.885 0.680
+  (7872, 1167) today RGB -0.076 1.111 1.040 | arm 0.028 0.705 0.573
+  (7873, 1167) today RGB 0.054 1.027 0.849 | arm 0.105 0.608 0.477
+tile (6784, 1664) 64 px: today luma max 5.500 p99 0.3217; arm max 2.546 p99 0.2902
+  (6835, 1681) today RGB 1.180 6.627 7.061 | arm 0.836 3.002 3.066
+  (6835, 1682) today RGB 0.276 5.238 4.857 | arm -0.066 1.617 1.577
+  (6834, 1682) today RGB 0.589 4.407 4.795 | arm 0.131 1.615 1.755
+  (6836, 1681) today RGB 0.324 3.715 3.871 | arm -0.157 1.436 1.449
+  (6834, 1681) today RGB 0.456 3.761 5.335 | arm 0.670 2.541 2.973
+  (6836, 1682) today RGB 0.483 4.028 3.997 | arm -0.262 1.050 1.041
+  (6835, 1680) today RGB 0.593 3.280 4.300 | arm 0.562 2.525 2.968
+  (6836, 1683) today RGB -0.046 2.890 2.761 | arm -0.035 0.854 0.892

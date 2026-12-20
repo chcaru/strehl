@@ -1,0 +1,4 @@
+# Batch d20 (develop at c20, the dragonfly's recipe; development, round 3): line 7 for the two-fold composites with
+# the pre-fold mask (wide, fused and source cells as today), full and preview depth.
+develop TFwsrcx c20 C:\strehl-scratch\impl\qf-depthwin2\comp\TF-Dw2onffull-widesrc-f2\master.tiff C:\strehl-scratch\impl\qf-depthwin2\recipes\dfly.strehl-edits.json 0
+develop TFwsrcpvx c20 C:\strehl-scratch\impl\qf-depthwin2\comp\TF-Dw2onfpv-widesrc-f2\master.tiff C:\strehl-scratch\impl\qf-depthwin2\recipes\dfly.strehl-edits.json 0

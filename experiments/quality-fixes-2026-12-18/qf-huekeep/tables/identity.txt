@@ -1,0 +1,16 @@
+butterfly        hdr       base b37a5c163d56a229 | hue d990952651d988b3 | hue-light b9a2908953eef396 | unset equal
+butterfly        p3-full   base a3c6fa6380af8bdb | hue equal | hue-light equal
+butterfly        sdr-full  base b04a5c4cacf92469 | hue equal | hue-light equal
+butterfly        sdr-web   base fb78163a767e9cfe | hue equal | hue-light equal
+butterfly        web       base 34f3a13f13e584b3 | unset equal
+dragonfly        hdr       base 659f576c74716a2c | channel equal | hue 7726642dc638b35e | hue-light ed3adc5605bddbf2 | hue-lum 2c22fe3a0620b6da | unset equal | unset-h3 equal | unset-h4 equal
+dragonfly        p3-full   base cb63aa8f25b7995b | hue equal | hue-light equal
+dragonfly        sdr-full  base 8157d6b50a263371 | hue equal | hue-light equal
+dragonfly        sdr-web   base 2f5639ca841e0b1c | hue equal | hue-light equal
+dragonfly        web       base 09b333bcf1fed523 | hue-light 4527e33ff3b2648d | unset equal | unset-h3 equal | unset-h4 equal
+glitter-weevil   hdr       base de8dfd46c6b47c83 | hue d84c6eef7355cd10 | hue-light 863ffd65b60a4d6c
+green-scarab     hdr       base bbdd41f3fa7c1d3a | hue a2d859c905024326 | hue-light 49827fc169a83c43 | unset equal
+green-scarab     p3-full   base 3fe54ad55738f2c1 | hue equal | hue-light equal
+green-scarab     sdr-full  base e3ec416e23744750 | hue equal | hue-light equal
+green-scarab     sdr-web   base 41ab05eaa124c0c3 | hue equal | hue-light equal
+green-scarab     web       base a7ac78bd9f30602a | unset equal

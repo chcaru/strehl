@@ -1,0 +1,31 @@
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff vs work/Dfine/master.tiff; glints: largest channel over 1.00 in either, grown 6 px
+unmasked: textured tiles 911; under 0.85 in either band 8; under 0.92 15
+masked:   textured tiles kept 893 (dropped, under a quarter unmasked: 18); under 0.85 7; under 0.92 17
+  masked fail, tile (6720, 1216): masked 0.775 / 0.729; unmasked 0.935 / 0.922; unmasked share 0.98
+  masked fail, tile (6720, 1600): masked 0.800 / 0.982; unmasked 0.940 / 0.943; unmasked share 0.70
+  masked fail, tile (8896, 1664): masked 0.799 / 1.038; unmasked 1.021 / 1.024; unmasked share 0.56
+  masked fail, tile (6464, 2752): masked 0.873 / 0.811; unmasked 0.843 / 0.768; unmasked share 0.95
+  masked fail, tile (6016, 2816): masked 0.645 / 0.822; unmasked 1.789 / 1.658; unmasked share 0.95
+  masked fail, tile (5696, 3136): masked 0.698 / 0.925; unmasked 0.990 / 1.000; unmasked share 0.96
+  masked fail, tile (2240, 4416): masked 0.653 / 0.828; unmasked 1.014 / 1.072; unmasked share 0.97
+  tile (6912, 1088): unmasked 0.785 / 0.886; masked 1.011 / 1.041; unmasked share 0.76
+      glint 407 px at (6946, 1105): peak luma today 11.618, arm 9.009; today peak pixel smallest channel 0.717
+  tile (7488, 1216): unmasked 0.748 / 0.817; masked 1.100 / 1.130; unmasked share 0.50
+      glint 1032 px at (7494, 1226): peak luma today 17.572, arm 13.429; today peak pixel smallest channel -5.129
+  tile (6336, 1536): unmasked 0.795 / 0.957; masked 0.946 / 0.964; unmasked share 0.68
+      glint 2943 px at (6393, 1536): peak luma today 34.172, arm 34.180; today peak pixel smallest channel 16.719
+      glint 243 px at (6364, 1569): peak luma today 8.373, arm 8.525; today peak pixel smallest channel -4.222
+      glint 80 px at (6350, 1548): peak luma today 6.001, arm 4.887; today peak pixel smallest channel 2.294
+      glint 5 px at (6362, 1553): peak luma today 1.177, arm 1.381; today peak pixel smallest channel 0.662
+  tile (6784, 1664): unmasked 0.488 / 0.435; masked 0.966 / 0.937; unmasked share 0.93
+      glint 32 px at (6833, 1678): peak luma today 5.500, arm 2.532; today peak pixel smallest channel 1.180
+  tile (8768, 1920): unmasked 0.798 / 0.931; masked 0.991 / 0.976; unmasked share 0.94
+      glint 11 px at (8775, 1942): peak luma today 2.180, arm 1.605; today peak pixel smallest channel 0.896
+  tile (6848, 2624): unmasked 0.899 / 0.833; masked 1.007 / 0.953; unmasked share 0.89
+      glint 30 px at (6908, 2676): peak luma today 1.389, arm 0.397; today peak pixel smallest channel -0.160
+      glint 5 px at (6879, 2673): peak luma today 0.898, arm 0.872; today peak pixel smallest channel 0.526
+  tile (6464, 2752): unmasked 0.843 / 0.768; masked 0.873 / 0.811; unmasked share 0.95
+      glint 12 px at (6471, 2775): peak luma today 0.294, arm 0.213; today peak pixel smallest channel 0.050
+  tile (2304, 4416): unmasked 0.809 / 0.847; masked 1.086 / 1.059; unmasked share 0.90
+      glint 27 px at (2335, 4420): peak luma today 1.195, arm 0.669; today peak pixel smallest channel 0.343
+      glint 2 px at (2335, 4440): peak luma today 0.816, arm 0.798; today peak pixel smallest channel 0.447

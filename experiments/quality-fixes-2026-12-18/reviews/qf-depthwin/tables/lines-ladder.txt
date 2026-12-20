@@ -1,0 +1,30 @@
+C:/strehl-scratch/impl/qf-depthwin/work/Loff/master.tiff
+  line 1: edge any 567 green 171; flat1 any 706 green 271; edge / flat1 (any) 0.803
+  line 2: body median 0.122 p99 22.78, beside median 0.311 p99 24.01
+  line 3: magenta px 9
+C:/strehl-scratch/impl/qf-depthwin/work/Lwin2/master.tiff
+  line 1: edge any 639 green 134; flat1 any 704 green 270; edge / flat1 (any) 0.907
+  line 2: body median 0.135 p99 23.24, beside median 0.292 p99 24.48 ratio to the first: body median 1.100 p99 1.020, beside median 0.939 p99 1.020
+  line 3: magenta px 53
+C:/strehl-scratch/impl/qf-depthwin/work/Lwinu/master.tiff
+  line 1: edge any 640 green 134; flat1 any 704 green 271; edge / flat1 (any) 0.910
+  line 2: body median 0.086 p99 23.24, beside median 0.239 p99 24.48 ratio to the first: body median 0.705 p99 1.020, beside median 0.769 p99 1.020
+  line 3: magenta px 93
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\qf-review-depthwin\scripts\lines.py", line 71, in <module>
+    report(p, ref)
+  File "C:\strehl-scratch\impl\qf-review-depthwin\scripts\lines.py", line 50, in report
+    m = tifffile.memmap(path, mode='r')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\tifffile\tifffile.py", line 1631, in memmap
+    with TiffFile(filename, **kwargs) as tif:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\tifffile\tifffile.py", line 4525, in __init__
+    fh = FileHandle(file, mode=mode, name=name, offset=offset, size=size)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\tifffile\tifffile.py", line 12716, in __init__
+    self.open()
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\tifffile\tifffile.py", line 12736, in open
+    self._fh = open(  # noqa: SIM115
+               ^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\strehl-scratch\\impl\\qf-depthwin\\work\\Loffu\\master.tiff'

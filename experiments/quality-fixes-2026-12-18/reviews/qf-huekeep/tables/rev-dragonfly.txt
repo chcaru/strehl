@@ -1,0 +1,77 @@
+== dragonfly: 9504x6336, white 203, peak 1000; above-white 393003 (0.653 % of frame)
+
+-- controls
+under white, lit over 20 nits (n=24042), on vs off decoded, |turn| oklab: p50 0.000 p99 4.250; codes differ on 6.42 % of these
+under white, lit over 20 nits (n=24042), on vs off decoded, |turn| ictcp: p50 0.000 p99 3.749; codes differ on 6.42 % of these
+under white, lit over 20 nits (n=24042), on vs off decoded, |turn| uv: p50 0.000 p99 3.744; codes differ on 6.42 % of these
+under white, uncoded hue vs today largest difference: 0.0
+planted 10-degree Oklab rotation of pre on the cores, read in oklab: p50 10.00
+planted 10-degree Oklab rotation of pre on the cores, read in ictcp: p50 -9.48
+planted 10-degree Oklab rotation of pre on the cores, read in uv: p50 10.94
+
+-- glint hue: cyan cores (pre R<0<G,B; Y709 of pre >= 2), n = 89152
+cores [oklab vs pre at scene light]: off |t| 10.85 (signed -10.55) C/Cpre 0.82 | on |t| 0.64 (signed +0.20) C/Cpre 0.70 | lum |t| 0.58 (signed +0.23) C/Cpre 0.69 | unc-today 10.74 | unc-hue 0.00 | unc-lum 0.00
+cores [uv vs pre at scene light]: off |t| 12.78 (signed -12.36) C/Cpre 1.02 | on |t| 0.50 (signed +0.02) C/Cpre 1.00 | lum |t| 0.47 (signed +0.03) C/Cpre 1.00 | unc-today 13.17 | unc-hue 0.00 | unc-lum 0.00
+cores [ictcp vs pre at scene light]: off |t| 11.75 (signed +11.41) C/Cpre 1.03 | on |t| 0.85 (signed -0.55) C/Cpre 0.98 | lum |t| 0.78 (signed -0.57) C/Cpre 0.98 | unc-today 11.59 | unc-hue 0.42 | unc-lum 0.39
+cores [ictcp vs pre at the arm's luminance]: off 12.14 | on 0.68 | lum 0.62
+glints Y1-2 [oklab vs pre at scene light]: off |t| 11.66 (signed -11.59) C/Cpre 0.94 | on |t| 0.38 (signed +0.08) C/Cpre 0.83 | lum |t| 0.38 (signed +0.07) C/Cpre 0.89 | unc-today 11.67 | unc-hue 0.00 | unc-lum 0.00
+glints Y1-2 [uv vs pre at scene light]: off |t| 14.57 (signed -14.55) C/Cpre 0.96 | on |t| 0.38 (signed +0.01) C/Cpre 1.00 | lum |t| 0.37 (signed +0.01) C/Cpre 1.00 | unc-today 14.62 | unc-hue 0.00 | unc-lum 0.00
+glints Y1-2 [ictcp vs pre at scene light]: off |t| 12.65 (signed +12.58) C/Cpre 0.96 | on |t| 0.50 (signed -0.35) C/Cpre 0.98 | lum |t| 0.43 (signed -0.24) C/Cpre 0.98 | unc-today 12.69 | unc-hue 0.24 | unc-lum 0.15
+glints Y1-2 [ictcp vs pre at the arm's luminance]: off 12.82 | on 0.38 | lum 0.38
+all coloured above-white (Oklab C/L of pre > 0.08), n=366968 [oklab vs pre at scene light]: off |t| 9.00 (signed -7.88) C/Cpre 0.86 | on |t| 0.90 (signed -0.10) C/Cpre 0.86 | lum |t| 0.88 (signed -0.09) C/Cpre 0.91 | unc-today 8.97 | unc-hue 0.38 | unc-lum 0.33
+all coloured above-white (Oklab C/L of pre > 0.08), n=366968 [uv vs pre at scene light]: off |t| 10.65 (signed -9.50) C/Cpre 0.86 | on |t| 0.73 (signed -0.17) C/Cpre 0.99 | lum |t| 0.71 (signed -0.16) C/Cpre 0.99 | unc-today 10.79 | unc-hue 0.00 | unc-lum 0.00
+all coloured above-white (Oklab C/L of pre > 0.08), n=366968 [ictcp vs pre at scene light]: off |t| 9.61 (signed +8.42) C/Cpre 0.88 | on |t| 0.96 (signed -0.07) C/Cpre 0.97 | lum |t| 0.93 (signed -0.03) C/Cpre 0.98 | unc-today 9.58 | unc-hue 0.51 | unc-lum 0.47
+all coloured above-white (Oklab C/L of pre > 0.08), n=366968 [ictcp vs pre at the arm's luminance]: off 9.71 | on 0.90 | lum 0.87
+in-sRGB coloured, Y>=1, n=67230 [oklab vs pre at scene light]: off |t| 4.17 (signed +0.11) C/Cpre 0.61 | on |t| 0.66 (signed +0.03) C/Cpre 0.86 | lum |t| 0.67 (signed +0.04) C/Cpre 0.90 | unc-today 3.87 | unc-hue 0.00 | unc-lum 0.00
+in-sRGB coloured, Y>=1, n=67230 [uv vs pre at scene light]: off |t| 5.20 (signed +0.12) C/Cpre 0.69 | on |t| 0.69 (signed +0.08) C/Cpre 1.00 | lum |t| 0.70 (signed +0.09) C/Cpre 1.00 | unc-today 4.95 | unc-hue 0.00 | unc-lum 0.00
+in-sRGB coloured, Y>=1, n=67230 [ictcp vs pre at scene light]: off |t| 4.23 (signed -0.24) C/Cpre 0.67 | on |t| 0.67 (signed -0.06) C/Cpre 0.98 | lum |t| 0.67 (signed -0.06) C/Cpre 0.98 | unc-today 3.90 | unc-hue 0.13 | unc-lum 0.09
+in-sRGB coloured, Y>=1, n=67230 [ictcp vs pre at the arm's luminance]: off 4.24 | on 0.65 | lum 0.66
+
+-- rim reference (pixels 3 to 8 px outside each above-white blob, under white, lit)
+cores vs rim [oklab], n=68255 of 89152 with a coherent rim: |turn| pre 11.50 (signed -10.80) | off 22.33 (signed -22.02) | on 11.33 (signed -9.39) | lum 11.05 (signed -9.38)
+coloured above-white vs rim [oklab], n=266219 of 366968 with a coherent rim: |turn| pre 11.01 (signed -6.32) | off 18.78 (signed -16.67) | on 11.05 (signed -6.18) | lum 10.98 (signed -6.20)
+cores vs rim [uv], n=68182 of 89152 with a coherent rim: |turn| pre 10.13 (signed -7.62) | off 20.91 (signed -20.57) | on 10.36 (signed -7.28) | lum 10.23 (signed -7.24)
+coloured above-white vs rim [uv], n=268214 of 366968 with a coherent rim: |turn| pre 10.58 (signed -2.71) | off 17.85 (signed -15.25) | on 11.07 (signed -3.86) | lum 11.01 (signed -3.79)
+cores vs rim [ictcp], n=68191 of 89152 with a coherent rim: |turn| pre 11.11 (signed +10.31) | off 22.28 (signed +21.88) | on 10.62 (signed +8.19) | lum 10.31 (signed +8.26)
+coloured above-white vs rim [ictcp], n=267449 of 366968 with a coherent rim: |turn| pre 10.17 (signed +5.39) | off 18.18 (signed +15.95) | on 10.21 (signed +5.04) | lum 10.15 (signed +5.15)
+
+-- median Oklab turn against pre by log2 of pre's largest channel (coloured, sampled under white)
+bin log2(m)      n     off turn    on turn   on/off Y
+[-1.50,-1.00)     4731     +0.47     +0.46     1.000
+[-1.00,-0.50)     4265     +0.17     +0.15     1.000
+[-0.50,-0.25)     1863     -0.50     -0.49     1.000
+[-0.25,-0.10)      988     -1.44     -1.54     1.000
+[-0.10,+0.00)      644     -3.04     -3.03     1.000
+[+0.00,+0.10)    20893     -4.10     -3.56     0.989
+[+0.10,+0.25)    29369     -5.19     -3.15     0.954
+[+0.25,+0.50)    44204     -6.75     -2.26     0.899
+[+0.50,+0.75)    39387     -7.78     -0.90     0.841
+[+0.75,+1.00)    33916     -8.46     -0.09     0.809
+[+1.00,+1.50)    48208     -9.32     +0.05     0.800
+[+1.50,+2.00)    31297     -9.42     +0.08     0.814
+[+2.00,+3.00)    43803     -9.04     +0.09     0.908
+[+3.00,+5.00)    63554    -10.53     +0.32     1.023
+
+-- costs
+light on/off, above-white decoded p5/p50/p95: 0.698 / 0.927 / 1.12; coloured 0.694 / 0.922 / 1.13; cores 0.857 / 1.01 / 1.29; uncoded 0.698 / 0.928 / 1.12; share dimmer than 0.8: 20.0 %; stops p5 -0.52
+   ICtCp I change on-off (x720 ~ JND units): p5/p50/p95 -24.4 / -5.36 / 10.4
+light lum/off, above-white decoded p5/p50/p95: 0.989 / 1 / 1.01; coloured 0.989 / 1 / 1.01; cores 0.989 / 1 / 1.01; uncoded 1 / 1 / 1; share dimmer than 0.8: 0.1 %; stops p5 -0.02
+   ICtCp I change lum-off (x720 ~ JND units): p5/p50/p95 -0.725 / 0.648 / 2.92
+pixels with a channel at or over the peak code 769: off 19971
+pixels with a channel at or over the peak code 769: on 28029
+pixels with a channel at or over the peak code 769: lum 24929
+cores: off: whitened (C/L under half of pre) 13.7 %, C/L ratio p50 1.14 | on: whitened (C/L under half of pre) 21.1 %, C/L ratio p50 1.00 | lum: whitened (C/L under half of pre) 16.6 %, C/L ratio p50 1.00
+coloured above-white: off: whitened (C/L under half of pre) 7.4 %, C/L ratio p50 0.92 | on: whitened (C/L under half of pre) 7.3 %, C/L ratio p50 0.99 | lum: whitened (C/L under half of pre) 6.2 %, C/L ratio p50 0.99
+
+-- hue steps between neighbours (both above white, both coloured), share over 10 degrees, Oklab
+distance 1, all (n=670780): pre 9.99 | off 10.68 | on 10.90 | lum 10.82
+distance 1, first stop (a pixel under 2x white) (n=301763): pre 12.40 | off 12.02 | on 11.66 | lum 11.68
+distance 1, both over 2x white (n=369017): pre 8.02 | off 9.59 | on 10.28 | lum 10.11
+distance 2, all (n=624560): pre 18.58 | off 18.33 | on 20.21 | lum 20.12
+distance 2, first stop (a pixel under 2x white) (n=278778): pre 23.38 | off 22.37 | on 22.45 | lum 22.51
+distance 2, both over 2x white (n=345782): pre 14.72 | off 15.07 | on 18.41 | lum 18.19
+pixels exactly black (codes 0,0,0): off 43446336
+pixels exactly black (codes 0,0,0): on 43446116
+pixels exactly black (codes 0,0,0): lum 43446433
+on: black off and not black on 34232, of which open ground (over 16 px from non-black) 0 of 31782042
+lum: black off and not black on 32880, of which open ground (over 16 px from non-black) 0 of 31782042

@@ -1,0 +1,7 @@
+start: idle_s=9,711 wow=0 cpu_load=0 time=04:06 mem_gb=46.6 quiet=False
+lock taken 2026-12-20T04:06:27
+2026-12-20T04:06:28	hue-light	green-gold-scarab	hdr	exit 0	104 s	e21e51ce8b75937f84a9549f2013ed7b0e839630329d5bf7774d72a5be1d5753	idle_s=9,713 wow=0 cpu_load=4 time=04:06	head3-export.exe	batch
+2026-12-20T04:08:16	hue-light	dragonfly	hdr	exit 0	57 s	2686a08a25ad9167bf145f004ab9fda43424d212606a438fc6d2e86a805fcf21	idle_s=9,820 wow=0 cpu_load=3 time=04:08	head3-export.exe	batch
+2026-12-20T04:09:16	hue-light	green-scarab	hdr	exit 0	54 s	e14a8e2b8217f82b7ef0aeceaee5fd5f67213c57f2564c420d42c225fddba875	idle_s=9,880 wow=0 cpu_load=3 time=04:09	head3-export.exe	batch
+2026-12-20T04:10:14	hue-light	glitter-weevil	hdr	exit 0	55 s	4b46b02e4fffb785ddf4b2c8610fe2b4ea5474926160f27556e4153fee97cc33	idle_s=9,938 wow=0 cpu_load=1 time=04:10	head3-export.exe	batch
+lock released 2026-12-20T04:11:09, held 282 s

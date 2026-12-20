@@ -1,0 +1,10 @@
+head-hue-dragonfly: above-white pixels 393003 (0.653 % of the frame)
+  today  lum/today 1 / 1 / 1  max ch/today p50/p99/max 1.000/1.000/1.000  max ch +1 %: 0.00 %  largest rise 0.0 nits  gamut 24.6 %
+  hue1   lum/today 0.698 / 0.928 / 1.12  max ch/today p50/p99/max 0.993/1.661/7.036  max ch +1 %: 15.76 %  largest rise 998.0 nits  gamut 14.3 %
+  lum1   lum/today 1 / 1 / 1  max ch/today p50/p99/max 1.095/1.688/7.193  max ch +1 %: 82.53 %  largest rise 523.9 nits  gamut 13.7 %
+  prod   lum/today 0.698 / 0.928 / 1.12  max ch/today p50/p99/max 0.993/1.661/7.036  max ch +1 %: 15.76 %  largest rise 998.0 nits  gamut 14.3 %
+by today's light: |turn| p50/p95 and saturation/pre p50 per arm
+  today Y [203,300) n=  83306: today 7.39/19.0 s0.79 | hue1 0.00/2.8 s1.00 | lum1 0.00/2.8 s1.00 | prod 0.00/2.8 s1.00
+  today Y [300,450) n=  43887: today 10.79/18.7 s1.03 | hue1 0.00/0.0 s1.00 | lum1 0.00/0.0 s1.00 | prod 0.00/0.0 s1.00
+  today Y [450,700) n=  25300: today 7.61/16.9 s0.99 | hue1 0.00/0.0 s1.00 | lum1 0.00/0.0 s1.00 | prod 0.00/0.0 s1.00
+  today Y [700,1001) n=  18722: today 14.04/108.7 s0.08 | hue1 26.71/107.4 s0.00 | lum1 0.00/109.3 s0.07 | prod 26.71/107.4 s0.00

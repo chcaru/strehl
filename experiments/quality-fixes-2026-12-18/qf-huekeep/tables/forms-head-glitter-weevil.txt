@@ -1,0 +1,8 @@
+head-glitter-weevil: above-white pixels 132410 (0.220 % of the frame)
+  today  lum/today 1 / 1 / 1  max ch/today p50/p99/max 1.000/1.000/1.000  max ch +1 %: 0.00 %  largest rise 0.0 nits  gamut 3.2 %
+  hue1   lum/today 0.69 / 0.964 / 1  max ch/today p50/p99/max 0.995/1.062/2.157  max ch +1 %: 2.39 %  largest rise 253.0 nits  gamut 2.0 %
+  lum1   lum/today 1 / 1 / 1  max ch/today p50/p99/max 1.031/1.639/2.070  max ch +1 %: 67.86 %  largest rise 486.6 nits  gamut 2.0 %
+  prod   lum/today 0.69 / 0.964 / 1  max ch/today p50/p99/max 0.995/1.062/2.157  max ch +1 %: 2.39 %  largest rise 253.0 nits  gamut 2.0 %
+by today's light: |turn| p50/p95 and saturation/pre p50 per arm
+  today Y [203,300) n=  23911: today 8.75/17.3 s0.86 | hue1 0.00/2.8 s1.00 | lum1 0.00/2.8 s1.00 | prod 0.00/2.8 s1.00
+  today Y [300,450) n=   2489: today 1.89/11.8 s0.60 | hue1 0.00/0.0 s1.00 | lum1 0.00/0.0 s1.00 | prod 0.00/0.0 s1.00

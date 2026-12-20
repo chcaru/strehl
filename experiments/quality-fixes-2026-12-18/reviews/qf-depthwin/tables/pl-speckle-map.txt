@@ -1,0 +1,19 @@
+C:/strehl-scratch/impl/qf-depthwin/work/Loff/master.tiff tiles (99, 148) any total 772572 green total 258371
+exit 0
+C:/strehl-scratch/impl/qf-depthwin/work/Lwin2/master.tiff tiles (99, 148) any total 805602 green total 265822
+exit 0
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff tiles (99, 148) any total 1372439 green total 33345
+exit 0
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff tiles (99, 148) any total 1443312 green total 34465
+exit 0
+C:/strehl-scratch/impl/qf-depthwin/work/Loff/master.tiff box (4080,5320 80x230): before any 1299 green 499; 40 planted green points (2x the local median): found any 40 green 40; after any 1334 green 535
+exit 0
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\lib\_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/c/strehl-scratch/impl/qf-review-depthwin/tables/speck-Loff.npz'
+exit 1
+speck-Loff.npz -> speck-Lwin2.npz: total any 772572 -> 805602; tiles up by 40 or more 234, down by 40 or more 21; top rises (5056,4544)+472 (4992,2752)+417 (5184,4800)+409 (5184,4736)+402 (4544,2368)+399 (5120,2880)+380 (5056,4608)+351 (4160,2880)+349
+speck-Doff.npz -> speck-Dwin3.npz: total any 1372439 -> 1443312; tiles up by 40 or more 587, down by 40 or more 40; top rises (7872,1088)+393 (7616,1152)+361 (6848,1472)+347 (8960,1792)+340 (7808,1664)+326 (2240,1920)+321 (8384,1664)+318 (8256,1216)+314

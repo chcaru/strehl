@@ -1,0 +1,57 @@
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+== harlequin: 9504x6336, white 203, peak 1000; above-white 31798 (0.053 % of frame)
+
+-- controls
+under white, lit over 20 nits (n=224298), on vs off decoded, |turn| oklab: p50 0.000 p99 1.576; codes differ on 1.48 % of these
+under white, lit over 20 nits (n=224297), on vs off decoded, |turn| ictcp: p50 0.000 p99 1.039; codes differ on 1.48 % of these
+under white, lit over 20 nits (n=224299), on vs off decoded, |turn| uv: p50 0.000 p99 1.375; codes differ on 1.48 % of these
+under white, uncoded hue vs today largest difference: 0.0
+planted 10-degree Oklab rotation of pre on the cores, read in oklab: p50 nan
+planted 10-degree Oklab rotation of pre on the cores, read in ictcp: p50 nan
+planted 10-degree Oklab rotation of pre on the cores, read in uv: p50 nan
+
+-- glint hue: cyan cores (pre R<0<G,B; Y709 of pre >= 2), n = 0
+all coloured above-white (Oklab C/L of pre > 0.08), n=31396 [oklab vs pre at scene light]: off |t| 9.46 (signed +9.46) C/Cpre 1.02 | on |t| 7.99 (signed +7.99) C/Cpre 1.02 | unc-today 9.54 | unc-hue 8.08 | unc-lum 8.08
+all coloured above-white (Oklab C/L of pre > 0.08), n=31396 [uv vs pre at scene light]: off |t| 7.20 (signed +7.20) C/Cpre 0.96 | on |t| 5.88 (signed +5.88) C/Cpre 0.98 | unc-today 7.26 | unc-hue 5.95 | unc-lum 5.95
+all coloured above-white (Oklab C/L of pre > 0.08), n=31396 [ictcp vs pre at scene light]: off |t| 7.00 (signed -7.00) C/Cpre 1.09 | on |t| 6.14 (signed -6.14) C/Cpre 1.09 | unc-today 7.05 | unc-hue 6.21 | unc-lum 6.22
+all coloured above-white (Oklab C/L of pre > 0.08), n=31396 [ictcp vs pre at the arm's luminance]: off 6.97 | on 6.11
+
+-- rim reference (pixels 3 to 8 px outside each above-white blob, under white, lit)
+cores vs rim [oklab], n=0 of 0 with a coherent rim: |turn| pre nan (signed +nan) | off nan (signed +nan) | on nan (signed +nan)
+coloured above-white vs rim [oklab], n=31126 of 31396 with a coherent rim: |turn| pre 2.56 (signed -1.65) | off 7.71 (signed +7.64) | on 6.38 (signed +6.22)
+cores vs rim [uv], n=0 of 0 with a coherent rim: |turn| pre nan (signed +nan) | off nan (signed +nan) | on nan (signed +nan)
+coloured above-white vs rim [uv], n=31126 of 31396 with a coherent rim: |turn| pre 2.13 (signed -0.15) | off 7.03 (signed +6.93) | on 5.85 (signed +5.67)
+cores vs rim [ictcp], n=0 of 0 with a coherent rim: |turn| pre nan (signed +nan) | off nan (signed +nan) | on nan (signed +nan)
+coloured above-white vs rim [ictcp], n=31126 of 31396 with a coherent rim: |turn| pre 2.24 (signed +2.04) | off 4.88 (signed -4.85) | on 4.05 (signed -3.98)
+
+-- median Oklab turn against pre by log2 of pre's largest channel (coloured, sampled under white)
+bin log2(m)      n     off turn    on turn   on/off Y
+[-1.50,-1.00)    44546     -1.42     -1.42     1.000
+[-1.00,-0.50)    33989     +0.45     +0.45     1.000
+[-0.50,-0.25)     8335     +3.16     +3.18     1.000
+[-0.25,-0.10)     3256     +5.38     +5.39     1.000
+[-0.10,+0.00)     1489     +7.30     +7.30     1.000
+[+0.00,+0.10)    23719     +9.04     +8.10     0.989
+[+0.10,+0.25)     7591    +10.85     +7.63     0.959
+[+0.25,+0.50)       86    +13.31     +6.92     0.919
+
+-- costs
+light on/off, above-white decoded p5/p50/p95: 0.949 / 0.984 / 1; coloured 0.949 / 0.984 / 1; cores n/a; uncoded 0.949 / 0.984 / 0.999; share dimmer than 0.8: 0.0 %; stops p5 -0.08
+   ICtCp I change on-off (x720 ~ JND units): p5/p50/p95 -3.74 / -1.16 / 0.0262
+pixels with a channel at or over the peak code 769: off 0
+pixels with a channel at or over the peak code 769: on 0
+coloured above-white: off: whitened (C/L under half of pre) 0.0 %, C/L ratio p50 1.00 | on: whitened (C/L under half of pre) 0.0 %, C/L ratio p50 1.01
+
+-- hue steps between neighbours (both above white, both coloured), share over 10 degrees, Oklab
+distance 1, all (n=47056): pre 0.00 | off 0.01 | on 0.00 | unc-today 0.01 | unc-hue 0.00 | unc-lum 0.00
+distance 1, first stop (a pixel under 2x white) (n=47056): pre 0.00 | off 0.01 | on 0.00 | unc-today 0.01 | unc-hue 0.00 | unc-lum 0.00
+distance 1, both over 2x white (n=0): pre nan | off nan | on nan | unc-today nan | unc-hue nan | unc-lum nan
+distance 2, all (n=34403): pre 0.06 | off 0.12 | on 0.10 | unc-today 0.10 | unc-hue 0.07 | unc-lum 0.07
+distance 2, first stop (a pixel under 2x white) (n=34403): pre 0.06 | off 0.12 | on 0.10 | unc-today 0.10 | unc-hue 0.07 | unc-lum 0.07
+distance 2, both over 2x white (n=0): pre nan | off nan | on nan | unc-today nan | unc-hue nan | unc-lum nan
+pixels exactly black (codes 0,0,0): off 153
+pixels exactly black (codes 0,0,0): on 153
+on: black off and not black on 0, of which open ground (over 16 px from non-black) 0 of 0

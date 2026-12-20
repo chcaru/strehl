@@ -1,0 +1,9 @@
+
+cores under the peak today (n=58844): C/L against pre's p5 / p50 / p95, and share under 0.5 and under 0.1
+  today     0.853 / 1.22 / 1.49   under 0.5 0.6 %  under 0.1 0.0 %
+  hue-light 0.932 / 1 / 1.01   under 0.5 0.4 %  under 0.1 0.0 %
+  hue       0.932 / 1 / 1.01   under 0.5 0.4 %  under 0.1 0.0 %
+cores over the peak today (n=30308): C/L against pre's p5 / p50 / p95, and share under 0.5 and under 0.1
+  today     1.53e-07 / 0.734 / 1.34   under 0.5 39.3 %  under 0.1 23.1 %
+  hue-light 1.37e-07 / 0.331 / 0.934   under 0.5 61.0 %  under 0.1 35.3 %
+  hue       1.37e-07 / 0.328 / 0.936   under 0.5 61.3 %  under 0.1 35.6 %

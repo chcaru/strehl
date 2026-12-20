@@ -1,0 +1,6 @@
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff vs C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff, mask comp/CHF/mask.npz: mask 0.0754 of the frame; edge band 644507 px, interior band 1703490 px (glints excluded)
+  feather 0: seam ratio overall 1.118; edge step 0.3241 of local luma; tiles 214, ratio p50 0.884 p90 2.072 max 49.892; worst (5888,2816) 49.89, (8704,2048) 8.17, (6400,2560) 5.94, (3072,3584) 4.10
+  feather 2: seam ratio overall 0.819; edge step 0.2376 of local luma; tiles 214, ratio p50 0.686 p90 1.520 max 37.611; worst (5888,2816) 37.61, (8704,2048) 6.23, (6400,2560) 4.53, (3072,3584) 3.24
+  feather 8: seam ratio overall 0.710; edge step 0.1967 of local luma; tiles 214, ratio p50 0.608 p90 1.364 max 39.321; worst (5888,2816) 39.32, (8704,2048) 6.34, (6400,2560) 3.87, (9472,2304) 2.83
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff vs comp/CHF/master.tiff, mask comp/CHF/mask.npz: mask 0.0754 of the frame; edge band 644950 px, interior band 1703529 px (glints excluded)
+  master: seam ratio overall 0.726; edge step 0.2003 of local luma; tiles 214, ratio p50 0.608 p90 1.364 max 39.321; worst (5888,2816) 39.32, (8704,2048) 6.34, (6400,2560) 3.87, (9472,2304) 2.83

@@ -1,0 +1,4 @@
+# Batch d13 (build s7; development, round 3): full-depth intervals and neighbour-filled preview intervals, each
+# with the mask grown by 8 cells (128 px: the reach of the coarse levels' expansion; the bound's 128 px).
+stack Dfullg8 s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-fullg8\window.json
+stack Dnb6g8 s7 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-depthwin2\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-depthwin2\win\D-nb6g8\window.json

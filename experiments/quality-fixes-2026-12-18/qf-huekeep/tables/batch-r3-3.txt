@@ -1,0 +1,8 @@
+start: idle_s=14,783 wow=0 cpu_load=0 time=05:30 mem_gb=48.9 quiet=False
+lock taken 2026-12-20T05:30:59
+2026-12-20T05:31:00	hue-light	green-gold-pub	hdr	exit 0	43 s	b2144f6686aeb5da75365f40462a0d153e9109e04f6a9fa0d1ceb1f4e054e272	idle_s=14,785 wow=0 cpu_load=2 time=05:31	head4-export.exe	batch
+2026-12-20T05:31:46	unset-h4	green-gold-pub	hdr	exit 0	44 s	d181b6b3d33a6c7a41023c99251e9039604c53d7138c40aed9e89f427fb19ab4	idle_s=14,831 wow=0 cpu_load=1 time=05:31	head4-export.exe	batch
+2026-12-20T05:32:33	unset-h4	dragonfly	hdr	exit 0	57 s	659f576c74716a2c09fe13412eeeb6f50c176e648b75de93c00d27545877e03a	idle_s=14,878 wow=0 cpu_load=1 time=05:32	head4-export.exe	batch
+2026-12-20T05:33:33	unset-h4	dragonfly	web	exit 0	28 s	09b333bcf1fed52345adc7bc135c5f474988fa575552fe5bb298215216ed2bbc	idle_s=14,938 wow=0 cpu_load=2 time=05:33	head4-export.exe	batch
+2026-12-20T05:34:05	hue-light	dragonfly	web	exit 0	28 s	4527e33ff3b2648d1b7289850836eeb79ac93687caf0358c063a6668a8709b58	idle_s=14,970 wow=0 cpu_load=0 time=05:34	head4-export.exe	batch
+lock released 2026-12-20T05:34:33, held 214 s

@@ -1,0 +1,7 @@
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff vs work/Dfine/master.tiff: glint components (largest channel over 1, 2 px or more) 815
+  today peak luma 1..2, negative channel: n 55; peak ratio p5 0.723 p50 1.002; under 0.8 0.073, under 0.6 0.055
+  today peak luma 1..2, no negative channel: n 232; peak ratio p5 0.989 p50 1.001; under 0.8 0.000, under 0.6 0.000
+  today peak luma over 2, negative channel: n 160; peak ratio p5 0.942 p50 1.003; under 0.8 0.019, under 0.6 0.006
+  today peak luma over 2, no negative channel: n 94; peak ratio p5 0.996 p50 1.006; under 0.8 0.011, under 0.6 0.000
+  today peak luma under 1 (a channel over 1), negative channel: n 94; peak ratio p5 0.711 p50 1.004; under 0.8 0.074, under 0.6 0.043
+  today peak luma under 1 (a channel over 1), no negative channel: n 180; peak ratio p5 0.913 p50 1.003; under 0.8 0.028, under 0.6 0.022

@@ -1,0 +1,2 @@
+# qf-review-pinned-auto: the third cache-history arm (exe-head), `off` on the cache already warmed by off then unset.
+stack ggs-off-after-unset D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-review-pinned-auto\work\ggs-off-after-unset\out STREHL_HIGHLIGHT_PINNED_HUE=off CACHE=C:\strehl-scratch\impl\qf-review-pinned-auto\xcache MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt

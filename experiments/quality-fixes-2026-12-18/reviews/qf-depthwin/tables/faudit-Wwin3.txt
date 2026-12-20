@@ -1,0 +1,17 @@
+A C:/strehl-scratch/impl/qf-depthwin/work/Woff/master.tiff
+B C:/strehl-scratch/impl/qf-depthwin/work/Wwin3/master.tiff
+change: tiles 14652; over 1 % 1085, over 5 % 162, over 20 % 11; top: (3264,2624)0.423 (3776,5824)0.317 (4544,4928)0.288 (6912,1920)0.253 (2560,3200)0.249 (5120,2560)0.246 (7168,2496)0.241 (7168,2112)0.237 (4544,2752)0.226 (5696,3392)0.219
+glints (components over white with peak_A > 2): 0 of 123
+  peak B/A       n 0
+  integrated B/A n 0
+  area>1 B/A     n 0
+  lowest peak ratios at  
+  highest peak ratios at 
+  peak_A 2..4: peak B/A n 0
+  peak_A 4..8: peak B/A n 0
+  peak_A 8..16: peak B/A n 0
+  peak_A 16..1e+09: peak B/A n 0
+  texture (sd of log2 Y inside, B/A) over 0 components of 50 px or more: n 0
+hue: pixels with max channel over 0.5 in A: 15130; distance B-A (stops) p50 0.0078 p99 0.6713 p99.9 2.5242; over 0.1 1005, over 0.25 415, over 0.5 207
+rims: pixels with Y_A > 4: 0
+ground: 9362 tiles; mean Y_A 8.942e-05 Y_B 8.923e-05; largest |dY| 2.300e-03; largest Y_B 1.228e-02; pixels changed 17585634

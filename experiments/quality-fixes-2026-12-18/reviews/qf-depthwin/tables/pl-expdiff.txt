@@ -1,0 +1,35 @@
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif: 9504 x 6336; moved by 4 codes or more 0.0000; mid tones (64..400) 0.180 of the frame, mean signed change +0.00 codes, share moved 0.0000; 256 px tiles (mostly mid tone) with mean change over +4: 0, under -4: 0 of 888
+  largest tile mean changes: (9216,5888)+0.0 (8960,5888)+0.0 (8704,5888)+0.0 (8448,5888)+0.0 (8192,5888)+0.0 (7936,5888)+0.0 (7680,5888)+0.0 (7424,5888)+0.0
+  corner tl largest code: today 0 arm 0
+  corner tr largest code: today 0 arm 0
+  corner bl largest code: today 0 arm 0
+  corner br largest code: today 0 arm 0
+exit 0
+C:/strehl-scratch/impl/restack/green-gold-scarab/ladder/green-gold-scarab-ladder-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin/exports/L-off-HDR.avif: 9504 x 6336; moved by 4 codes or more 0.0000; mid tones (64..400) 0.204 of the frame, mean signed change +0.00 codes, share moved 0.0000; 256 px tiles (mostly mid tone) with mean change over +4: 0, under -4: 0 of 888
+  largest tile mean changes: (9216,5888)+0.0 (8960,5888)+0.0 (8704,5888)+0.0 (8448,5888)+0.0 (8192,5888)+0.0 (7936,5888)+0.0 (7680,5888)+0.0 (7424,5888)+0.0
+  corner tl largest code: today 113 arm 113
+  corner tr largest code: today 105 arm 105
+  corner bl largest code: today 90 arm 90
+  corner br largest code: today 93 arm 93
+exit 0
+C:/strehl-scratch/impl/restack/dragonfly/dragonfly-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin/exports/D-win-HDR.avif: 9504 x 6336; moved by 4 codes or more 0.2511; mid tones (64..400) 0.180 of the frame, mean signed change +8.72 codes, share moved 0.8876; 256 px tiles (mostly mid tone) with mean change over +4: 289, under -4: 12 of 888
+  largest tile mean changes: (5376,1536)-53.1 (6144,1536)+44.3 (5632,2560)+44.2 (5888,3072)+44.1 (7680,768)+43.0 (6144,1280)+39.7 (7424,1792)+35.9 (7424,1280)+35.2
+  corner tl largest code: today 0 arm 0
+  corner tr largest code: today 0 arm 0
+  corner bl largest code: today 0 arm 0
+  corner br largest code: today 0 arm 0
+exit 0
+C:/strehl-scratch/impl/restack/green-gold-scarab/ladder/green-gold-scarab-ladder-result-HDR-c20.avif vs C:/strehl-scratch/impl/qf-depthwin/exports/L-win-HDR.avif: 9504 x 6336; moved by 4 codes or more 0.0836; mid tones (64..400) 0.204 of the frame, mean signed change +1.66 codes, share moved 0.2430; 256 px tiles (mostly mid tone) with mean change over +4: 33, under -4: 0 of 888
+  largest tile mean changes: (5376,4608)+20.8 (5120,4608)+20.0 (4096,2560)+17.7 (5120,4864)+16.8 (4608,4608)+15.3 (4352,4608)+11.2 (4352,4352)+11.1 (5376,4864)+10.9
+  corner tl largest code: today 113 arm 111
+  corner tr largest code: today 105 arm 105
+  corner bl largest code: today 90 arm 90
+  corner br largest code: today 93 arm 93
+exit 0
+C:/strehl-scratch/impl/restack/glitter-weevil/glitter-weevil-result-HDR-3-c20.avif vs C:/strehl-scratch/impl/qf-depthwin/exports/W-win-HDR.avif: 9504 x 6336; moved by 4 codes or more 0.0509; mid tones (64..400) 0.212 of the frame, mean signed change +0.78 codes, share moved 0.1905; 256 px tiles (mostly mid tone) with mean change over +4: 10, under -4: 2 of 888
+  largest tile mean changes: (5632,3328)+10.8 (4352,2560)+9.2 (7168,2048)+7.6 (6912,1792)+7.0 (5120,2560)+6.8 (5120,2304)+6.8 (6656,1792)+6.7 (7424,1792)+5.7
+  corner tl largest code: today 0 arm 0
+  corner tr largest code: today 0 arm 0
+  corner bl largest code: today 0 arm 0
+  corner br largest code: today 0 arm 0
+exit 0

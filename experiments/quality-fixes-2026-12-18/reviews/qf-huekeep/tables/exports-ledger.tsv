@@ -1,0 +1,15 @@
+2026-12-20T00:24:07	unset	dragonfly	hdr	exit 0	56 s	659f576c74716a2c09fe13412eeeb6f50c176e648b75de93c00d27545877e03a	idle_s=1,261 wow=0 cpu_load=28 time=00:21	head-export.exe
+2026-12-20T00:27:05	hue	dragonfly	hdr	exit 0	62 s	7726642dc638b35e8791978e613d6482e6a6a65d279e8062c5eee73afde071c8	idle_s=1,469 wow=0 cpu_load=1 time=00:25	head-export.exe
+2026-12-20T00:31:09	unset	green-scarab	hdr	exit 0	52 s	bbdd41f3fa7c1d3aa3520b1cf0427895dd9e749588591d22b5dd0c1fd5629711	idle_s=1,653 wow=0 cpu_load=16 time=00:28	head-export.exe
+2026-12-20T00:34:04	unset	lycorma	hdr	exit 0	112 s	a960f6b91cfe392f8535f7b74c8c89bc874ddcb0dd693f1efcae23b5f283f793	idle_s=1,887 wow=0 cpu_load=0 time=00:32	head-export.exe
+2026-12-20T00:43:02	hue	harlequin	hdr	exit 0	111 s	418ca7179405a56fadb966cbae52a580f434f115a04e00603dc35359b930d241	idle_s=2,216 wow=0 cpu_load=100 time=00:37	head-export.exe
+2026-12-20T00:48:56	unset	harlequin	hdr	exit 0	112 s	3d71800d43f7232a5b37527ecec22eaa632f02dfb0e54efaaeb5afa5bf22cbd1	idle_s=2,660 wow=0 cpu_load=2 time=00:44	head-export.exe
+2026-12-20T00:53:20	unset	green-gold-scarab	hdr	exit 0	145 s	2db2400afdc76dc95ffd8031bea6fbc6347b428dd8064871de5ab99a6f42fe54	idle_s=3,014 wow=0 cpu_load=3 time=00:50	head-export.exe
+2026-12-20T01:03:18	hue	green-gold-scarab	hdr	exit 0	129 s	f1ad925b460d555047ff6ea4fb4929c9f7f79932ecc3edec299dc42d194dab5d	idle_s=3,312 wow=0 cpu_load=99 time=00:55	head-export.exe
+2026-12-20T01:14:33	unset	dragonfly-x5376-y2176-384x384	hdr	exit 0	6 s	8120f4c2d3e4963871825c99d6e854e0b18bd74bb5dee128cec998a9679ef0f7	idle_s=4,437 wow=0 cpu_load=3 time=01:14	head-export.exe
+2026-12-20T01:14:42	hue	dragonfly-x5376-y2176-384x384	hdr	exit 0	8 s	31a8d650d230ce1cd0292d5f9d6e37ce24d1fa8afd07810677d830e969a147e5	idle_s=4,446 wow=0 cpu_load=67 time=01:14	head-export.exe
+2026-12-20T01:14:53	unset	butterfly-x3712-y3264-384x384	hdr	exit 0	6 s	ea79b30ed6fb4498e2fb9d770e9408d8775d99fa82f5e1dc279480cbb5d5ece6	idle_s=4,457 wow=0 cpu_load=2 time=01:14	head-export.exe
+2026-12-20T01:15:01	hue-lum	butterfly-x3712-y3264-384x384	hdr	exit 0	8 s	a923f14d7564bf0e996eb95df734d4fbbadfcbe5b4dff6b9a792430110499fbe	idle_s=4,465 wow=0 cpu_load=11 time=01:15	head-export.exe
+2026-12-20T01:15:13	hue	butterfly-x3712-y3264-384x384	hdr	exit 0	8 s	b664780204104bfc3944ca4f39060ff0f167df34c18c48f0a380509f47400b34	idle_s=4,477 wow=0 cpu_load=100 time=01:15	head-export.exe
+2026-12-20T04:38:15	unset	dragonfly	hdr	exit 0	58 s	659f576c74716a2c09fe13412eeeb6f50c176e648b75de93c00d27545877e03a	idle_s=11,289 wow=0 cpu_load=88 time=04:32	r2-export.exe
+2026-12-20T04:42:15	hue-light	dragonfly	hdr	exit 0	61 s	2686a08a25ad9167bf145f004ab9fda43424d212606a438fc6d2e86a805fcf21	idle_s=11,680 wow=0 cpu_load=2 time=04:39	r2-export.exe

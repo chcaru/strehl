@@ -1,0 +1,124 @@
+== Dwin3 against Doff (D)
+-- 4 cluster
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff box (5776,2752 16x16): max 1.529 at (5776, 2752) lit 62; blocks 1
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff box (5776,2752 16x16): max 0.629 at (5776, 2752) lit 123; blocks 1
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff box (5712,2688 128x128): max 1.529 at (5776, 2752) lit 62; blocks 13
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff box (5712,2688 128x128): max 0.768 at (5824, 2752) lit 80; blocks 15
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff blocks scored 1045 median 0.181 p99 0.791 p99.9 1.055
+  score 1.103 lit 107 block (7952, 1552)
+  score 1.058 lit  94 block (5920, 2800)
+  score 0.999 lit  82 block (8224, 1136)
+  score 0.976 lit  56 block (5840, 2800)
+  score 0.954 lit  97 block (8928, 1536)
+  score 0.935 lit 169 block (8096, 1088)
+  score 0.932 lit  78 block (6000, 2736)
+  score 0.889 lit 125 block (5840, 2736)
+  score 0.887 lit 122 block (7728, 1200)
+  score 0.835 lit  50 block (7808, 1312)
+  score 0.800 lit 127 block (7600, 1008)
+  score 0.779 lit 112 block (6624, 1504)
+-- 10 glare set
+glare set C:/strehl-scratch/impl/qf-depthwin2/review/glare-set-dfly.npz: 33287 px; today mean luma 0.05052
+  C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff: mean luma over the set 0.01432, over today 0.283
+-- 2 fused glints
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff vs C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff (arm scale over 2: 1): fused glints 521; peak ratio p5 0.946 p50 1.012 p95 1.341; integrated ratio p5 0.955 p50 1.015 p95 1.376; peaks over 16: n 52 p50 1.006
+-- 3b strict magenta
+magenta: today 1852 px, arm 2390 px; new in the arm 366 px, components of 4 px or more 27 (largest 87)
+  new 87 px at (5715, 2209)
+  new 25 px at (5772, 2763)
+  new 23 px at (6646, 1179)
+  new 18 px at (7080, 1019)
+  new 15 px at (5781, 2778)
+  new 9 px at (6002, 1779)
+  new 9 px at (4826, 2118)
+  new 9 px at (3611, 1158)
+deep blue: today 10976 px, arm 12849 px; new in the arm 2531 px, components of 4 px or more 129 (largest 181)
+  new 181 px at (9294, 1916)
+  new 93 px at (8016, 1227)
+  new 76 px at (9341, 1934)
+  new 75 px at (3768, 1183)
+  new 68 px at (7426, 1190)
+  new 63 px at (8533, 1911)
+  new 55 px at (8928, 1555)
+  new 53 px at (7722, 1208)
+-- 5 deep blue near glints
+magenta: today 20396 px, arm 24880 px; new in the arm 2571 px, components of 4 px or more 136 (largest 329)
+  new 329 px at (6334, 1401)
+  new 96 px at (9463, 2316)
+  new 66 px at (8002, 1566)
+  new 64 px at (8855, 1553)
+  new 52 px at (8019, 1557)
+  new 50 px at (6750, 1475)
+  new 43 px at (6434, 2646)
+  new 40 px at (9283, 1906)
+deep blue: today 10976 px, arm 12849 px; new in the arm 2531 px, components of 4 px or more 129 (largest 181)
+  new 181 px at (9294, 1916)
+  new 93 px at (8016, 1227)
+  new 76 px at (9341, 1934)
+  new 75 px at (3768, 1183)
+  new 68 px at (7426, 1190)
+  new 63 px at (8533, 1911)
+  new 55 px at (8928, 1555)
+  new 53 px at (7722, 1208)
+-- 1c speckle map
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff tiles (99, 148) any total 1443312 green total 34465
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff tiles (99, 148) any total 1372439 green total 33345
+tiles up by 40 px or more: 587; largest rise 393; total today 1372439 arm 1443312
+  (7872, 1088): +393 (today 158)
+  (7616, 1152): +361 (today 22)
+  (6848, 1472): +347 (today 211)
+  (8960, 1792): +340 (today 176)
+  (7808, 1664): +326 (today 86)
+  (2240, 1920): +321 (today 238)
+  (8384, 1664): +318 (today 7)
+  (8256, 1216): +314 (today 13)
+  (7488, 896): +307 (today 184)
+  (7488, 960): +288 (today 50)
+  (7552, 896): +282 (today 167)
+  (6272, 1472): +274 (today 16)
+  (8576, 1536): +274 (today 238)
+  (7616, 1216): +271 (today 265)
+  (8000, 1472): +264 (today 62)
+-- 6, 8, 11 audit
+today C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff
+arm C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00098
+detail: textured tiles 911 (band-1 rms over 4 x 0.00187); band 1 ratio p1 0.857 p50 1.003; band 2 ratio p1 0.829 p50 1.003; tiles under 0.85 in either band: 15
+noise: smoothest lit tenth 327 tiles, band-1 ratio median 1.013 p90 2.349
+voids: pixels 105914 in 3082 components; components of 4 px or more: 1405 (largest 10221)
+holes (voids that are also local holes in the arm and not in today): pixels 1471, components of 4 px or more: 101 (largest 46)
+ground: tiles 3134, largest change of the tile mean 1.02e-04
+changed (|d| > 3 % and 0.002): share of the frame 0.0347; tiles with over 5 % of px changed 1952
+luma mean ratio over lit tiles: median 1.0056 p1 0.8469 p99 1.5071
+  void component 10221 px at (5311, 1564)
+  void component 3339 px at (6234, 702)
+  void component 3233 px at (2588, 2856)
+  void component 1950 px at (5933, 1068)
+  void component 1757 px at (4558, 1595)
+  void component 1589 px at (4038, 1574)
+  void component 1472 px at (5370, 4342)
+  void component 1461 px at (5391, 1475)
+  void component 1376 px at (2514, 5731)
+  void component 1360 px at (6495, 2613)
+  hole component 46 px at (9066, 1632)
+  hole component 26 px at (6750, 1632)
+  hole component 24 px at (6770, 1641)
+  hole component 23 px at (6361, 1578)
+  hole component 23 px at (8929, 1541)
+  hole component 19 px at (8454, 1236)
+  hole component 17 px at (6347, 1550)
+  hole component 15 px at (6764, 1238)
+  hole component 14 px at (6713, 1596)
+  hole component 13 px at (6324, 1583)
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+10 textured tiles losing most detail (x, y: band1, band2 ratio):
+
+smooth tiles 327; ratio over 1.5: 67, over 2: 43
+  (8384, 1664): band-1 ratio 5.94, today mean 0.0135, today band-1 rms 0.00042
+  (5952, 2944): band-1 ratio 4.75, today mean 0.0114, today band-1 rms 0.00026
+  (6272, 1472): band-1 ratio 4.74, today mean 0.0299, today band-1 rms 0.00130
+  (6592, 1600): band-1 ratio 4.66, today mean 0.0115, today band-1 rms 0.00046
+  (6528, 1664): band-1 ratio 4.28, today mean 0.0152, today band-1 rms 0.00086
+  (6272, 1536): band-1 ratio 4.19, today mean 0.0110, today band-1 rms 0.00043
+  (8320, 1664): band-1 ratio 4.16, today mean 0.0133, today band-1 rms 0.00071
+  (7808, 1664): band-1 ratio 3.76, today mean 0.0111, today band-1 rms 0.00061

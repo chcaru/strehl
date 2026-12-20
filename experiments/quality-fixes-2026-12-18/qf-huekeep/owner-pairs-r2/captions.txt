@@ -1,0 +1,52 @@
+Owner pairs, round 2, lane qf-huekeep (log entry Q57): the HDR shoulder above white, today against
+the test switch STREHL_HDR_SHOULDER=hue-light. Look at them on the HDR display, at 100 %, side by
+side.
+
+What hue-light is: highlights over reference white keep the colour of the master and recipe, at
+today's light. The first version ("hue") kept the colour but dimmed coloured highlights, so a
+preference between it and today could have been about the light. Here the light is today's (median
+1.00 of today's on five pictures, no highlight under 0.8), so these pairs ask about the hue alone.
+
+How they were made: each file is an HDR AVIF of a 384 x 384 px window at native scale, exported by
+the product's own export path from the master and the photograph's own recipe, with the owner's HDR
+preset (Rec.2020, PQ, quality 100, speed 2). The two files of a pair differ only by the switch and
+carry the same colour and encoder boxes. Origins are the window's top-left pixel in the full picture.
+Every pixel under white is today's, bit for bit.
+
+One viewing note: on pairs 3 and 5 the files' MaxCLL label differs (pair 3: today 810 nits,
+hue-light 1000; pair 5: 940 against 1000), because hue-light lifts the brightest channel a little
+to keep the light. A viewer that tone-maps by that label on a display under 1000 nits could map the
+two sides slightly differently. View them on a display that reaches 1000 nits, or in a viewer that
+ignores the label.
+
+1. dragonfly-x5952-y2496-384-today.avif / -hue-light.avif
+   Origin (5952, 2496), re-stacked dragonfly. The densest cyan glints. Today the glints turn
+   13 degrees toward green; hue-light keeps the master's cyan (0.2 degrees) at the same light
+   (median 1.03 of today's). Cost: where a glint is far brighter than the display's 1000 nits,
+   more of its centre goes white (10.2 % of the window's highlight pixels against 6.7 % today).
+
+2. dragonfly-x9024-y1536-384-today.avif / -hue-light.avif
+   Origin (9024, 1536), re-stacked dragonfly. The large glint at lower right. Today 15 degrees
+   toward green; hue-light keeps the cyan (0.4 degrees) at the same light (median 1.04). This is
+   the window where the white centres grow most: 9.1 % of highlight pixels against 3.7 % today.
+   Look at the large glint's centre: whiter, or truer?
+
+3. butterfly-x0-y1344-384-today.avif / -hue-light.avif
+   Origin (0, 1344), the butterfly, at the picture's left edge. Today turns these highlights
+   14 degrees; hue-light turns them 5 degrees, at the same light (the first version kept their
+   colour fully but lost a fifth of the light here). Most of these highlights are within one
+   stop of white, where hue-light hands over from today's colour slowly.
+
+4. green-scarab-x5760-y3072-384-today.avif / -hue-light.avif
+   Origin (5760, 3072), re-stacked green scarab. The yellow ridges. Today evens their colour to a
+   lemon yellow; hue-light lets some of the master's own variation show (small orange flecks in
+   the yellow cores, fewer than the first version showed), at the same light. Look at the yellow
+   cores at 100 %: richer, or mottled?
+
+5. dragonfly-x5376-y2176-384-today.avif / -hue-light.avif
+   Origin (5376, 2176), re-stacked dragonfly. Coloured highlights that today fades toward white
+   (0.51 of the master's saturation). hue-light keeps 0.74 of it at the same light, and the hue is
+   off by 1.4 degrees against today's 3.3. This was the window where the first version cost the
+   most light (a quarter, while keeping all the saturation); here the light is today's.
+
+record-hue/ holds the first version ("hue") of the same five windows, for the record only.

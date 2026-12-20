@@ -1,0 +1,105 @@
+C:\strehl-scratch/impl/qf-huekeep/scripts\light_np.py:26: RuntimeWarning: invalid value encountered in divide
+  base = tv * (1 - w) + v / m[..., None] * t[..., None] * w
+synthetic colours (10): gap to today at 1 + 1e-4 (relative to 1 + |today|), falls over 4000 steps
+  hue    gap 2.12e-05 (line 1e-5); colours that fall 0
+  light  gap 9.25e-10 (line 1e-5); colours that fall 0
+  grey equals today: True
+
+r2-dragonfly: above-white 393003; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.579 p5 0.698 p50 0.928 p95 1.122; under 0.8 19.93 %; under 0.25 0; largest channel/today p50 0.992; over the peak before the map 33756 (today 33880)
+  light  light/today (lit) p0.1 0.995 p5 1.000 p50 1.000 p95 1.278; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.051; over the peak before the map 45664 (today 33880)
+  cores Y>=2    n= 89155: today |turn| 13.17 sat 1.02 whitened 12.9 % | hue |turn|  0.00 sat 1.00 whitened 19.2 % | light |turn|  0.00 sat 1.00 whitened 23.1 %
+  glints Y1-2   n= 43125: today |turn| 14.62 sat 0.96 whitened  0.7 % | hue |turn|  0.00 sat 1.00 whitened  0.1 % | light |turn|  1.29 sat 1.00 whitened  0.1 %
+  in-gamut Y>=1 n= 84943: today |turn|  3.61 sat 0.65 whitened 18.2 % | hue |turn|  0.00 sat 1.00 whitened  3.4 % | light |turn|  0.75 sat 0.88 whitened  4.4 %
+  cores Y>=8    n= 26145: today |turn| 12.90 sat 0.63 whitened 43.6 % | hue |turn|  0.00 sat 0.27 whitened 65.5 % | light |turn|  0.00 sat 0.15 whitened 76.8 %
+  order on 2000 real colours ramped 1..21: `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.55e-10
+
+r2-green-scarab: above-white 302347; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.640 p5 0.864 p50 0.979 p95 1.006; under 0.8 1.15 %; under 0.25 0; largest channel/today p50 0.991; over the peak before the map 131 (today 131)
+  light  light/today (lit) p0.1 1.000 p5 1.000 p50 1.001 p95 1.018; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.008; over the peak before the map 163 (today 131)
+  cores Y>=2    n=  1528: today |turn| 12.85 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  0.02 sat 1.00 whitened  0.0 %
+  glints Y1-2   n=  3118: today |turn|  9.95 sat 0.96 whitened  0.1 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  4.11 sat 0.98 whitened  0.0 %
+  in-gamut Y>=1 n= 27142: today |turn|  4.22 sat 0.96 whitened  0.5 % | hue |turn|  0.14 sat 1.00 whitened  0.0 % | light |turn|  1.91 sat 0.99 whitened  0.0 %
+  order on 2000 real colours ramped 1..21: `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.03e-10
+
+r2-glitter-weevil: above-white 132410; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.576 p5 0.690 p50 0.964 p95 1.001; under 0.8 17.22 %; under 0.25 0; largest channel/today p50 0.995; over the peak before the map 0 (today 0)
+  light  light/today (lit) p0.1 0.997 p5 0.999 p50 1.000 p95 1.019; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.006; over the peak before the map 25 (today 0)
+  cores Y>=2    n=  1710: today |turn| 10.61 sat 1.01 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  0.53 sat 1.00 whitened  0.0 %
+  glints Y1-2   n= 15272: today |turn| 11.69 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  3.01 sat 1.00 whitened  0.0 %
+  in-gamut Y>=1 n= 29554: today |turn|  7.62 sat 0.81 whitened  2.0 % | hue |turn|  0.20 sat 1.00 whitened  0.7 % | light |turn|  3.45 sat 0.92 whitened  0.8 %
+  order on 2000 real colours ramped 1..21: `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.35e-10
+
+r2-butterfly: above-white 1200125; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.683 p5 0.730 p50 0.948 p95 0.998; under 0.8 14.57 %; under 0.25 0; largest channel/today p50 0.986; over the peak before the map 1913 (today 1950)
+  light  light/today (lit) p0.1 1.000 p5 1.000 p50 1.000 p95 1.010; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.014; over the peak before the map 2504 (today 1950)
+  cores Y>=2    n= 20273: today |turn| 13.31 sat 0.93 whitened  1.7 % | hue |turn|  0.00 sat 1.00 whitened  1.8 % | light |turn|  0.00 sat 1.00 whitened  2.0 %
+  glints Y1-2   n= 15903: today |turn| 11.50 sat 0.93 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  4.32 sat 0.97 whitened  0.0 %
+  in-gamut Y>=1 n=283939: today |turn|  6.13 sat 0.82 whitened  0.3 % | hue |turn|  0.00 sat 1.00 whitened  0.1 % | light |turn|  1.18 sat 0.97 whitened  0.1 %
+  cores Y>=8    n=  1342: today |turn| 12.21 sat 0.90 whitened 25.7 % | hue |turn|  0.00 sat 1.00 whitened 27.6 % | light |turn|  0.00 sat 1.00 whitened 29.4 %
+  order on 2000 real colours ramped 1..21: `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.20e-10
+
+r2-green-gold-scarab: above-white 191010; under-white sampled pixels changed by `light`: max 0.0
+  hue    light/today (lit) p0.1 0.644 p5 0.877 p50 0.966 p95 1.000; under 0.8 1.71 %; under 0.25 0; largest channel/today p50 0.991; over the peak before the map 89 (today 112)
+  light  light/today (lit) p0.1 1.000 p5 1.000 p50 1.000 p95 1.002; under 0.8 0.00 %; under 0.25 0; largest channel/today p50 1.014; over the peak before the map 503 (today 112)
+  cores Y>=2    n=   163: today |turn| 11.27 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  0.00 sat 1.00 whitened  0.0 %
+  glints Y1-2   n=   257: today |turn| 10.45 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | light |turn|  1.67 sat 1.00 whitened  0.0 %
+  in-gamut Y>=1 n=149774: today |turn|  0.92 sat 0.66 whitened  4.3 % | hue |turn|  0.00 sat 1.00 whitened  1.0 % | light |turn|  0.00 sat 1.00 whitened  1.2 %
+  order on 2000 real colours ramped 1..21: `light` falls on 0, `hue` on 0; real-colour gap at 1 + 1e-4 9.60e-10
+
+r2-dragonfly: counts {"width": 9504, "height": 6336, "white": 203, "peak": 1000, "arms": 7, "pixels": 60217344, "above_white": 393003, "own_curve_mismatch": 0, "forms_changed_under_white": 0, "product_changed_under_white": 0, "developed_sample_vs_form_mismatch": 0, "product_vs_copy_mismatch": 0, "product_max_channel_over_today": 388135}
+  numpy copy against the product (above-white light): max |diff| 0.0041 nits, p99.9 0.00048
+  sampled under-white pixels: largest |hue-light - today| 0.0
+  hue       light/today (lit above-white) p0.1 0.579 p5 0.698 p50 0.928 p95 1.122 max 6.41; under 0.8 19.93 %; under 0.25 0; a channel at the peak 33241 (today 24079)
+  hue-light light/today (lit above-white) p0.1 0.995 p5 1.000 p50 1.000 p95 1.278 max 6.94; under 0.8 0.00 %; under 0.25 0; a channel at the peak 44056 (today 24079)
+  cores Y>=2      n=  89155: today |turn| 13.17 sat 1.02 whitened 12.9 % | hue |turn|  0.00 sat 1.00 whitened 19.2 % | hue-light |turn|  0.00 sat 1.00 whitened 23.1 %
+  glints Y1-2     n=  43125: today |turn| 14.62 sat 0.96 whitened  0.7 % | hue |turn|  0.00 sat 1.00 whitened  0.1 % | hue-light |turn|  1.29 sat 1.00 whitened  0.1 %
+  cores Y>=8      n=  26145: today |turn| 12.88 sat 0.63 whitened 43.6 % | hue |turn|  0.00 sat 0.27 whitened 65.5 % | hue-light |turn|  0.00 sat 0.15 whitened 76.8 %
+  in-gamut Y>=1   n=  84943: today |turn|  3.61 sat 0.65 whitened 18.2 % | hue |turn|  0.00 sat 1.00 whitened  3.4 % | hue-light |turn|  0.75 sat 0.88 whitened  4.4 %
+  all above white n= 393003: today |turn| 10.20 sat 0.85 whitened  8.3 % | hue |turn|  0.00 sat 1.00 whitened  5.5 % | hue-light |turn|  2.48 sat 0.90 whitened  6.7 %
+  coloured above-white |turn| p50 by stops over white: [0,0.5) n 103518: today 7.62 hue 4.22 light 7.26; [0.5,1) n 78201: today 10.34 hue 0.66 light 6.90; [1,1.5) n 50006: today 12.13 hue 0.00 light 3.49; [1.5,2) n 32054: today 12.93 hue 0.00 light 0.38; [2,3) n 44628: today 12.22 hue 0.00 light 0.00; [3,9) n 76102: today 13.79 hue 0.00 light 0.00
+
+r2-green-scarab: counts {"width": 9504, "height": 6336, "white": 203, "peak": 1000, "arms": 7, "pixels": 60217344, "above_white": 302347, "own_curve_mismatch": 0, "forms_changed_under_white": 0, "product_changed_under_white": 0, "developed_sample_vs_form_mismatch": 0, "product_vs_copy_mismatch": 0, "product_max_channel_over_today": 296792}
+  numpy copy against the product (above-white light): max |diff| 0.0043 nits, p99.9 0.00019
+  sampled under-white pixels: largest |hue-light - today| 0.0
+  hue       light/today (lit above-white) p0.1 0.640 p5 0.864 p50 0.979 p95 1.006 max 1.57; under 0.8 1.15 %; under 0.25 0; a channel at the peak 122 (today 103)
+  hue-light light/today (lit above-white) p0.1 1.000 p5 1.000 p50 1.001 p95 1.018 max 1.54; under 0.8 0.00 %; under 0.25 0; a channel at the peak 153 (today 103)
+  cores Y>=2      n=   1528: today |turn| 12.85 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | hue-light |turn|  0.02 sat 1.00 whitened  0.0 %
+  glints Y1-2     n=   3118: today |turn|  9.95 sat 0.96 whitened  0.1 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | hue-light |turn|  4.11 sat 0.98 whitened  0.0 %
+  in-gamut Y>=1   n=  27142: today |turn|  4.22 sat 0.96 whitened  0.5 % | hue |turn|  0.14 sat 1.00 whitened  0.0 % | hue-light |turn|  1.91 sat 0.99 whitened  0.0 %
+  all above white n= 302347: today |turn|  3.85 sat 0.96 whitened  0.1 % | hue |turn|  0.00 sat 0.98 whitened  0.1 % | hue-light |turn|  1.20 sat 0.97 whitened  0.1 %
+  coloured above-white |turn| p50 by stops over white: [0,0.5) n 83695: today 3.77 hue 2.39 light 3.63; [0.5,1) n 65426: today 4.08 hue 0.34 light 2.81; [1,1.5) n 62149: today 3.84 hue 0.00 light 1.22; [1.5,2) n 45961: today 4.02 hue 0.00 light 0.16; [2,3) n 40272: today 3.47 hue 0.00 light 0.00; [3,9) n 4738: today 4.21 hue 0.00 light 0.00
+
+r2-glitter-weevil: counts {"width": 9504, "height": 6336, "white": 203, "peak": 1000, "arms": 7, "pixels": 60217344, "above_white": 132410, "own_curve_mismatch": 0, "forms_changed_under_white": 0, "product_changed_under_white": 0, "developed_sample_vs_form_mismatch": 0, "product_vs_copy_mismatch": 0, "product_max_channel_over_today": 129018}
+  numpy copy against the product (above-white light): max |diff| 0.0004 nits, p99.9 0.00014
+  sampled under-white pixels: largest |hue-light - today| 0.0
+  hue       light/today (lit above-white) p0.1 0.576 p5 0.690 p50 0.964 p95 1.001 max 1.67; under 0.8 17.22 %; under 0.25 0; a channel at the peak 0 (today 0)
+  hue-light light/today (lit above-white) p0.1 0.997 p5 0.999 p50 1.000 p95 1.019 max 1.67; under 0.8 0.00 %; under 0.25 0; a channel at the peak 4 (today 0)
+  cores Y>=2      n=   1710: today |turn| 10.61 sat 1.01 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | hue-light |turn|  0.53 sat 1.00 whitened  0.0 %
+  glints Y1-2     n=  15272: today |turn| 11.69 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | hue-light |turn|  3.01 sat 1.00 whitened  0.0 %
+  in-gamut Y>=1   n=  29554: today |turn|  7.90 sat 0.82 whitened  3.3 % | hue |turn|  0.32 sat 1.00 whitened  0.8 % | hue-light |turn|  3.67 sat 0.92 whitened  0.9 %
+  all above white n= 132410: today |turn|  9.39 sat 0.89 whitened  0.8 % | hue |turn|  1.78 sat 0.99 whitened  0.2 % | hue-light |turn|  6.35 sat 0.93 whitened  0.2 %
+  coloured above-white |turn| p50 by stops over white: [0,0.5) n 67992: today 8.03 hue 4.72 light 7.77; [0.5,1) n 32281: today 11.77 hue 0.74 light 7.94; [1,1.5) n 16535: today 13.09 hue 0.00 light 3.77; [1.5,2) n 10222: today 13.00 hue 0.00 light 0.42; [2,3) n 3200: today 17.58 hue 0.00 light 0.00
+
+r2-butterfly: counts {"width": 9504, "height": 6336, "white": 203, "peak": 1000, "arms": 7, "pixels": 60217344, "above_white": 1200125, "own_curve_mismatch": 0, "forms_changed_under_white": 0, "product_changed_under_white": 0, "developed_sample_vs_form_mismatch": 0, "product_vs_copy_mismatch": 0, "product_max_channel_over_today": 1094602}
+  numpy copy against the product (above-white light): max |diff| 0.0043 nits, p99.9 0.00020
+  sampled under-white pixels: largest |hue-light - today| 0.0
+  hue       light/today (lit above-white) p0.1 0.683 p5 0.730 p50 0.948 p95 0.998 max 2.60; under 0.8 14.57 %; under 0.25 0; a channel at the peak 1886 (today 1854)
+  hue-light light/today (lit above-white) p0.1 1.000 p5 1.000 p50 1.000 p95 1.010 max 2.81; under 0.8 0.00 %; under 0.25 0; a channel at the peak 2363 (today 1854)
+  cores Y>=2      n=  20273: today |turn| 13.31 sat 0.93 whitened  1.7 % | hue |turn|  0.00 sat 1.00 whitened  1.8 % | hue-light |turn|  0.00 sat 1.00 whitened  2.0 %
+  glints Y1-2     n=  15903: today |turn| 11.50 sat 0.93 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | hue-light |turn|  4.32 sat 0.97 whitened  0.0 %
+  cores Y>=8      n=   1342: today |turn| 12.21 sat 0.90 whitened 25.7 % | hue |turn|  0.00 sat 1.00 whitened 27.6 % | hue-light |turn|  0.00 sat 1.00 whitened 29.4 %
+  in-gamut Y>=1   n= 283939: today |turn|  6.13 sat 0.82 whitened  0.3 % | hue |turn|  0.00 sat 1.00 whitened  0.1 % | hue-light |turn|  1.18 sat 0.97 whitened  0.1 %
+  all above white n=1200125: today |turn|  6.61 sat 0.91 whitened  0.2 % | hue |turn|  0.10 sat 1.00 whitened  0.1 % | hue-light |turn|  2.28 sat 0.96 whitened  0.1 %
+  coloured above-white |turn| p50 by stops over white: [0,0.5) n 443549: today 3.87 hue 1.48 light 3.68; [0.5,1) n 277300: today 7.63 hue 0.27 light 5.16; [1,1.5) n 167576: today 9.35 hue 0.00 light 2.86; [1.5,2) n 139516: today 9.54 hue 0.00 light 0.29; [2,3) n 140423: today 8.93 hue 0.00 light 0.00; [3,9) n 31265: today 9.68 hue 0.00 light 0.00
+
+r2-green-gold-scarab: counts {"width": 9504, "height": 6336, "white": 203, "peak": 1000, "arms": 7, "pixels": 60217344, "above_white": 191010, "own_curve_mismatch": 0, "forms_changed_under_white": 0, "product_changed_under_white": 0, "developed_sample_vs_form_mismatch": 0, "product_vs_copy_mismatch": 0, "product_max_channel_over_today": 179590}
+  numpy copy against the product (above-white light): max |diff| 0.0029 nits, p99.9 0.00027
+  sampled under-white pixels: largest |hue-light - today| 0.0
+  hue       light/today (lit above-white) p0.1 0.644 p5 0.877 p50 0.966 p95 1.000 max 1.53; under 0.8 1.71 %; under 0.25 0; a channel at the peak 89 (today 112)
+  hue-light light/today (lit above-white) p0.1 1.000 p5 1.000 p50 1.000 p95 1.002 max 1.53; under 0.8 0.00 %; under 0.25 0; a channel at the peak 501 (today 112)
+  cores Y>=2      n=    163: today |turn| 11.27 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | hue-light |turn|  0.00 sat 1.00 whitened  0.0 %
+  glints Y1-2     n=    257: today |turn| 10.45 sat 0.97 whitened  0.0 % | hue |turn|  0.00 sat 1.00 whitened  0.0 % | hue-light |turn|  1.67 sat 1.00 whitened  0.0 %
+  in-gamut Y>=1   n= 149774: today |turn|  1.60 sat 0.65 whitened  6.8 % | hue |turn|  0.00 sat 1.00 whitened  1.0 % | hue-light |turn|  0.15 sat 1.00 whitened  1.2 %
+  all above white n= 191010: today |turn|  2.26 sat 0.67 whitened  5.6 % | hue |turn|  0.00 sat 1.00 whitened  0.8 % | hue-light |turn|  0.45 sat 0.98 whitened  1.1 %
+  coloured above-white |turn| p50 by stops over white: [0,0.5) n 36026: today 4.85 hue 2.88 light 4.59; [0.5,1) n 26691: today 4.71 hue 0.42 light 2.98; [1,1.5) n 20962: today 2.42 hue 0.00 light 0.60; [1.5,2) n 19005: today 1.57 hue 0.00 light 0.03; [2,3) n 36466: today 1.02 hue 0.00 light 0.00; [3,9) n 11392: today 0.73 hue 0.00 light 0.00

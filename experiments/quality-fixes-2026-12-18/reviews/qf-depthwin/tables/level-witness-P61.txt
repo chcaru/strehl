@@ -1,0 +1,4 @@
+tile (7232, 1152) 128 px, plane shift -31,+24 peak 0.05: mean today 0.0103 arm 0.0105 plane 0.0126; band-1 rms today 0.00096 arm 0.00141 plane 0.00152
+tile (8000, 1152) 64 px, plane shift -42,+25 peak 0.06: mean today 0.0123 arm 0.0139 plane 0.0171; band-1 rms today 0.00079 arm 0.00227 plane 0.00244
+tile (6400, 1344) 128 px, plane shift -21,+23 peak 0.05: mean today 0.0269 arm 0.0293 plane 0.0355; band-1 rms today 0.01810 arm 0.01851 plane 0.01016
+tile (7168, 1088) 256 px, plane shift -31,+24 peak 0.05: mean today 0.0522 arm 0.0533 plane 0.0417; band-1 rms today 0.05031 arm 0.05063 plane 0.01400

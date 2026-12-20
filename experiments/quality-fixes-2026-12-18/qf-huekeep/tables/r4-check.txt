@@ -1,0 +1,74 @@
+synthetic deep blues and cyans (12), falls over 1..21: capped 0, signed 1, lum 4
+  [-0.2  -0.05  1.  ]: signed Y of pre -0.0061; light/today at 1.5, 3, 8 times: capped 1.01 1.10 1.20; signed 1.01 1.10 1.20; lum 1.05 1.13 1.20
+  [-0.3 -0.1  1. ]: signed Y of pre -0.0631; light/today at 1.5, 3, 8 times: capped 1.01 1.09 1.18; signed 1.01 1.09 1.18; lum 1.05 1.11 1.18
+  [0.02 0.05 1.  ]: signed Y of pre +0.1122; light/today at 1.5, 3, 8 times: capped 1.01 1.00 1.00; signed 1.01 1.00 1.00; lum 1.00 1.00 1.00
+  [-0.1  0.1  1. ]: signed Y of pre +0.1225; light/today at 1.5, 3, 8 times: capped 1.01 1.03 0.97; signed 1.00 1.00 0.97; lum 1.00 1.00 1.00
+  [-0.05 -0.02  1.  ]: signed Y of pre +0.0473; light/today at 1.5, 3, 8 times: capped 1.02 1.26 1.56; signed 1.02 1.26 1.56; lum 0.96 0.81 0.31
+  [-0.5  0.8  1. ]: signed Y of pre +0.5381; light/today at 1.5, 3, 8 times: capped 1.00 1.11 1.36; signed 1.00 1.03 1.27; lum 1.00 1.00 1.00
+  [-0.6  1.   0.7]: signed Y of pre +0.6382; light/today at 1.5, 3, 8 times: capped 1.01 1.14 1.42; signed 1.01 1.13 1.41; lum 1.00 1.00 1.00
+  [-0.22245989  0.71016043  1.        ]: signed Y of pre +0.5328; light/today at 1.5, 3, 8 times: capped 1.00 1.04 1.13; signed 1.00 1.00 1.01; lum 1.00 1.00 1.00
+  [-0.3  0.3  1. ]: signed Y of pre +0.2230; light/today at 1.5, 3, 8 times: capped 1.00 1.02 1.26; signed 1.00 1.00 1.00; lum 1.00 1.00 1.00
+  [-0.8  0.5  1. ]: signed Y of pre +0.2597; light/today at 1.5, 3, 8 times: capped 0.99 1.21 3.00; signed 1.00 1.00 2.41; lum 1.00 1.00 1.00
+  [-0.15  0.    1.  ]: signed Y of pre +0.0403; light/today at 1.5, 3, 8 times: capped 1.01 1.09 1.17; signed 1.01 1.09 1.17; lum 0.85 0.48 1.17
+  [-0.25  0.02  1.  ]: signed Y of pre +0.0334; light/today at 1.5, 3, 8 times: capped 1.01 1.11 1.35; signed 1.01 1.09 1.11; lum 0.56 1.11 1.11
+
+r3-dragonfly: above-white 393003, deep blue 17825, cyan 218044
+  capped specks: all under 0.25 0, under 0.5 0, min 0.700 | deep blue under 0.25 0, under 0.5 0, min 0.700 | cyan under 0.25 0, under 0.5 0, min 0.700
+  signed specks: all under 0.25 0, under 0.5 0, min 0.700 | deep blue under 0.25 0, under 0.5 0, min 0.700 | cyan under 0.25 0, under 0.5 0, min 0.700
+  lum    specks: all under 0.25 81, under 0.5 203, min 0.001 | deep blue under 0.25 75, under 0.5 189, min 0.001 | cyan under 0.25 67, under 0.5 167, min 0.001
+  order, random (2000 colours ramped 1..21): capped falls 0, signed falls 10, lum falls 23
+  order, deep blue (2000 colours ramped 1..21): capped falls 0, signed falls 212, lum falls 362
+  order, cyan (2000 colours ramped 1..21): capped falls 0, signed falls 21, lum falls 54
+
+r3-green-scarab: above-white 302347, deep blue 5786, cyan 11961
+  capped specks: all under 0.25 0, under 0.5 0, min 0.953 | deep blue under 0.25 0, under 0.5 0, min 0.970 | cyan under 0.25 0, under 0.5 0, min 0.970
+  signed specks: all under 0.25 0, under 0.5 0, min 0.953 | deep blue under 0.25 0, under 0.5 0, min 0.970 | cyan under 0.25 0, under 0.5 0, min 0.970
+  lum    specks: all under 0.25 37, under 0.5 82, min 0.002 | deep blue under 0.25 37, under 0.5 82, min 0.002 | cyan under 0.25 2, under 0.5 10, min 0.043
+  order, random (2000 colours ramped 1..21): capped falls 0, signed falls 5, lum falls 6
+  order, deep blue (2000 colours ramped 1..21): capped falls 0, signed falls 13, lum falls 324
+  order, cyan (2000 colours ramped 1..21): capped falls 0, signed falls 212, lum falls 59
+
+r3-glitter-weevil: above-white 132410, deep blue 6519, cyan 66608
+  capped specks: all under 0.25 0, under 0.5 0, min 0.995 | deep blue under 0.25 0, under 0.5 0, min 0.997 | cyan under 0.25 0, under 0.5 0, min 0.995
+  signed specks: all under 0.25 0, under 0.5 0, min 1.000 | deep blue under 0.25 0, under 0.5 0, min 1.000 | cyan under 0.25 0, under 0.5 0, min 1.000
+  lum    specks: all under 0.25 13, under 0.5 34, min 0.007 | deep blue under 0.25 13, under 0.5 34, min 0.007 | cyan under 0.25 2, under 0.5 7, min 0.063
+  order, random (2000 colours ramped 1..21): capped falls 0, signed falls 18, lum falls 6
+  order, deep blue (2000 colours ramped 1..21): capped falls 0, signed falls 15, lum falls 111
+  order, cyan (2000 colours ramped 1..21): capped falls 0, signed falls 35, lum falls 5
+synthetic deep blues and cyans (12), falls over 1..21: capped 0, signed 1, lum 4
+  [-0.2  -0.05  1.  ]: signed Y of pre -0.0061; light/today at 1.5, 3, 8 times: capped 1.01 1.10 1.20; signed 1.01 1.10 1.20; lum 1.05 1.13 1.20
+  [-0.3 -0.1  1. ]: signed Y of pre -0.0631; light/today at 1.5, 3, 8 times: capped 1.01 1.09 1.18; signed 1.01 1.09 1.18; lum 1.05 1.11 1.18
+  [0.02 0.05 1.  ]: signed Y of pre +0.1122; light/today at 1.5, 3, 8 times: capped 1.01 1.00 1.00; signed 1.01 1.00 1.00; lum 1.00 1.00 1.00
+  [-0.1  0.1  1. ]: signed Y of pre +0.1225; light/today at 1.5, 3, 8 times: capped 1.01 1.03 0.97; signed 1.00 1.00 0.97; lum 1.00 1.00 1.00
+  [-0.05 -0.02  1.  ]: signed Y of pre +0.0473; light/today at 1.5, 3, 8 times: capped 1.02 1.26 1.56; signed 1.02 1.26 1.56; lum 0.96 0.81 0.31
+  [-0.5  0.8  1. ]: signed Y of pre +0.5381; light/today at 1.5, 3, 8 times: capped 1.00 1.11 1.36; signed 1.00 1.03 1.27; lum 1.00 1.00 1.00
+  [-0.6  1.   0.7]: signed Y of pre +0.6382; light/today at 1.5, 3, 8 times: capped 1.01 1.14 1.42; signed 1.01 1.13 1.41; lum 1.00 1.00 1.00
+  [-0.22245989  0.71016043  1.        ]: signed Y of pre +0.5328; light/today at 1.5, 3, 8 times: capped 1.00 1.04 1.13; signed 1.00 1.00 1.01; lum 1.00 1.00 1.00
+  [-0.3  0.3  1. ]: signed Y of pre +0.2230; light/today at 1.5, 3, 8 times: capped 1.00 1.02 1.26; signed 1.00 1.00 1.00; lum 1.00 1.00 1.00
+  [-0.8  0.5  1. ]: signed Y of pre +0.2597; light/today at 1.5, 3, 8 times: capped 0.99 1.21 3.00; signed 1.00 1.00 2.41; lum 1.00 1.00 1.00
+  [-0.15  0.    1.  ]: signed Y of pre +0.0403; light/today at 1.5, 3, 8 times: capped 1.01 1.09 1.17; signed 1.01 1.09 1.17; lum 0.85 0.48 1.17
+  [-0.25  0.02  1.  ]: signed Y of pre +0.0334; light/today at 1.5, 3, 8 times: capped 1.01 1.11 1.35; signed 1.01 1.09 1.11; lum 0.56 1.11 1.11
+
+r3-butterfly: above-white 1200125, deep blue 4767, cyan 47577
+  capped specks: all under 0.25 0, under 0.5 0, min 0.807 | deep blue under 0.25 0, under 0.5 0, min 0.893 | cyan under 0.25 0, under 0.5 0, min 0.893
+  signed specks: all under 0.25 0, under 0.5 0, min 0.807 | deep blue under 0.25 0, under 0.5 0, min 0.893 | cyan under 0.25 0, under 0.5 0, min 0.893
+  lum    specks: all under 0.25 83, under 0.5 188, min 0.003 | deep blue under 0.25 81, under 0.5 183, min 0.003 | cyan under 0.25 6, under 0.5 27, min 0.021
+  order, random (2000 colours ramped 1..21): capped falls 0, signed falls 8, lum falls 1
+  order, deep blue (2000 colours ramped 1..21): capped falls 0, signed falls 38, lum falls 621
+  order, cyan (2000 colours ramped 1..21): capped falls 0, signed falls 222, lum falls 7
+
+r3-green-gold-scarab: above-white 191010, deep blue 262, cyan 732
+  capped specks: all under 0.25 0, under 0.5 0, min 0.738 | deep blue under 0.25 0, under 0.5 0, min 0.784 | cyan under 0.25 0, under 0.5 0, min 0.784
+  signed specks: all under 0.25 0, under 0.5 0, min 0.738 | deep blue under 0.25 0, under 0.5 0, min 0.784 | cyan under 0.25 0, under 0.5 0, min 0.784
+  lum    specks: all under 0.25 1, under 0.5 6, min 0.156 | deep blue under 0.25 1, under 0.5 6, min 0.156 | cyan under 0.25 0, under 0.5 1, min 0.352
+  order, random (2000 colours ramped 1..21): capped falls 0, signed falls 1, lum falls 2
+  order, deep blue (262 colours ramped 1..21): capped falls 0, signed falls 4, lum falls 41
+  order, cyan (732 colours ramped 1..21): capped falls 0, signed falls 31, lum falls 17
+
+r3-green-gold-pub: above-white 187687, deep blue 304, cyan 678
+  capped specks: all under 0.25 0, under 0.5 0, min 0.694 | deep blue under 0.25 0, under 0.5 0, min 0.705 | cyan under 0.25 0, under 0.5 0, min 0.765
+  signed specks: all under 0.25 0, under 0.5 0, min 0.694 | deep blue under 0.25 0, under 0.5 0, min 0.705 | cyan under 0.25 0, under 0.5 0, min 0.765
+  lum    specks: all under 0.25 1, under 0.5 4, min 0.078 | deep blue under 0.25 1, under 0.5 4, min 0.078 | cyan under 0.25 0, under 0.5 1, min 0.267
+  order, random (2000 colours ramped 1..21): capped falls 0, signed falls 0, lum falls 0
+  order, deep blue (304 colours ramped 1..21): capped falls 0, signed falls 3, lum falls 45
+  order, cyan (678 colours ramped 1..21): capped falls 0, signed falls 30, lum falls 19

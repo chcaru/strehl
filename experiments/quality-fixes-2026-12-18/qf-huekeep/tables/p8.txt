@@ -1,0 +1,81 @@
+
+dragonfly glint (review median): ratios [-0.2225  0.7102  1.    ]
+  k = 1 + 0.0001: hue gap/today 2.85e-05 (0.285 d); c1 gap/today 5.76e-09 (0.000 d)
+  k = 1 + 0.001: hue gap/today 2.86e-04 (0.286 d); c1 gap/today 5.76e-07 (0.001 d)
+  k = 1 + 0.01: hue gap/today 2.87e-03 (0.287 d); c1 gap/today 5.82e-05 (0.006 d)
+  k = 1 + 0.1: hue gap/today 2.89e-02 (0.289 d); c1 gap/today 5.99e-03 (0.060 d)
+  today slope d(value)/dk per channel under white [-0.2225  0.6465  0.45  ] over white [-0.2225  0.6465  0.45  ]
+  hue   slope d(value)/dk per channel under white [-0.2225  0.6465  0.45  ] over white [-0.1001  0.361   0.45  ]
+  c1    slope d(value)/dk per channel under white [-0.2225  0.6465  0.45  ] over white [-0.2225  0.6465  0.45  ]
+  today PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.052 0.084 0.051]
+  hue   PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0.01  0.037 0.003] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.052 0.084 0.051]
+  c1    PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.052 0.084 0.051]
+  hue   non-decreasing over k 1..21 (4000 steps, positive channels): 0 decreasing steps
+  c1    non-decreasing over k 1..21 (4000 steps, positive channels): 0 decreasing steps
+
+green scarab yellow, median near white (n 9915): ratios [ 1.      0.8606 -0.0567]
+  k = 1 + 0.0001: hue gap/today 1.65e-05 (0.165 d); c1 gap/today 3.81e-09 (0.000 d)
+  k = 1 + 0.001: hue gap/today 1.65e-04 (0.165 d); c1 gap/today 3.82e-07 (0.000 d)
+  k = 1 + 0.01: hue gap/today 1.63e-03 (0.163 d); c1 gap/today 3.84e-05 (0.004 d)
+  k = 1 + 0.1: hue gap/today 1.39e-02 (0.139 d); c1 gap/today 3.70e-03 (0.037 d)
+  today slope d(value)/dk per channel under white [ 0.45    0.58   -0.0567] over white [ 0.45    0.58   -0.0567]
+  hue   slope d(value)/dk per channel under white [ 0.45    0.58   -0.0567] over white [ 0.45    0.4148 -0.0255]
+  c1    slope d(value)/dk per channel under white [ 0.45    0.58   -0.0567] over white [ 0.45    0.58   -0.0567]
+  today PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.054 0.066 0.013]
+  hue   PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0.006 0.018 0.023] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.054 0.066 0.013]
+  c1    PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.054 0.066 0.013]
+  hue   non-decreasing over k 1..21 (4000 steps, positive channels): 0 decreasing steps
+  c1    non-decreasing over k 1..21 (4000 steps, positive channels): 0 decreasing steps
+
+butterfly, median near white (n 70987): ratios [1.     0.3055 0.0363]
+  k = 1 + 0.0001: hue gap/today 2.51e-05 (0.251 d); c1 gap/today 1.72e-09 (0.000 d)
+  k = 1 + 0.001: hue gap/today 2.52e-04 (0.252 d); c1 gap/today 1.74e-07 (0.000 d)
+  k = 1 + 0.01: hue gap/today 2.52e-03 (0.252 d); c1 gap/today 1.84e-05 (0.002 d)
+  k = 1 + 0.1: hue gap/today 2.57e-02 (0.257 d); c1 gap/today 2.67e-03 (0.027 d)
+  today slope d(value)/dk per channel under white [0.45   0.4013 0.0265] over white [0.45   0.4013 0.0265]
+  hue   slope d(value)/dk per channel under white [0.45   0.4013 0.0265] over white [0.45   0.1499 0.0096]
+  c1    slope d(value)/dk per channel under white [0.45   0.4013 0.0265] over white [0.45   0.4013 0.0265]
+  today PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.059 0.107 0.086]
+  hue   PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0.012 0.062 0.048] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.059 0.107 0.086]
+  c1    PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.059 0.107 0.086]
+  hue   non-decreasing over k 1..21 (4000 steps, positive channels): 0 decreasing steps
+  c1    non-decreasing over k 1..21 (4000 steps, positive channels): 70 decreasing steps
+
+dragonfly cyan, median near white (n 5385): ratios [-0.1409  0.518   1.    ]
+  k = 1 + 0.0001: hue gap/today 3.36e-05 (0.336 d); c1 gap/today 5.20e-09 (0.000 d)
+  k = 1 + 0.001: hue gap/today 3.36e-04 (0.336 d); c1 gap/today 5.21e-07 (0.001 d)
+  k = 1 + 0.01: hue gap/today 3.39e-03 (0.339 d); c1 gap/today 5.30e-05 (0.005 d)
+  k = 1 + 0.1: hue gap/today 3.53e-02 (0.353 d); c1 gap/today 5.89e-03 (0.059 d)
+  today slope d(value)/dk per channel under white [-0.1409  0.6066  0.45  ] over white [-0.1409  0.6066  0.45  ]
+  hue   slope d(value)/dk per channel under white [-0.1409  0.6066  0.45  ] over white [-0.0634  0.2706  0.45  ]
+  c1    slope d(value)/dk per channel under white [-0.1409  0.6066  0.45  ] over white [-0.1409  0.6066  0.45  ]
+  today PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.08  0.103 0.051]
+  hue   PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0.038 0.057 0.003] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.08  0.103 0.051]
+  c1    PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.08  0.103 0.051]
+  hue   non-decreasing over k 1..21 (4000 steps, positive channels): 0 decreasing steps
+  c1    non-decreasing over k 1..21 (4000 steps, positive channels): 67 decreasing steps
+
+mild in-gamut (1, 0.7, 0.5): ratios [1.  0.7 0.5]
+  k = 1 + 0.0001: hue gap/today 3.35e-05 (0.335 d); c1 gap/today 5.81e-09 (0.000 d)
+  k = 1 + 0.001: hue gap/today 3.35e-04 (0.335 d); c1 gap/today 5.81e-07 (0.001 d)
+  k = 1 + 0.01: hue gap/today 3.37e-03 (0.337 d); c1 gap/today 5.87e-05 (0.006 d)
+  k = 1 + 0.1: hue gap/today 3.52e-02 (0.352 d); c1 gap/today 6.07e-03 (0.061 d)
+  today slope d(value)/dk per channel under white [0.45   0.648  0.5955] over white [0.45   0.648  0.5955]
+  hue   slope d(value)/dk per channel under white [0.45   0.648  0.5955] over white [0.45   0.3568 0.261 ]
+  c1    slope d(value)/dk per channel under white [0.45   0.648  0.5955] over white [0.45   0.648  0.5955]
+  today PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.061 0.083 0.103]
+  hue   PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0.013 0.036 0.056] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.061 0.083 0.103]
+  c1    PQ code ramp 0.9..1.2 step 0.001: change of slope at white [0. 0. 0.] codes/step, largest elsewhere [0. 0. 0.]; slope near white [0.061 0.083 0.103]
+  hue   non-decreasing over k 1..21 (4000 steps, positive channels): 0 decreasing steps
+  c1    non-decreasing over k 1..21 (4000 steps, positive channels): 70 decreasing steps
+
+head-hue-dragonfly: cyan cores and glints, uncoded light from the numpy copies
+  P1 cores Y>=2   n=  89155 today |turn| p50 13.17  luminance / today p5 1.000 p50 1.000  largest channel over today 0
+  P1 cores Y>=2   n=  89155 hue   |turn| p50  0.00  luminance / today p5 0.857 p50 1.014  largest channel over today 0
+  P1 cores Y>=2   n=  89155 c1    |turn| p50  0.00  luminance / today p5 0.857 p50 1.014  largest channel over today 0
+  glints Y 1..2   n=  43125 today |turn| p50 14.62  luminance / today p5 1.000 p50 1.000  largest channel over today 0
+  glints Y 1..2   n=  43125 hue   |turn| p50  0.00  luminance / today p5 0.708 p50 0.844  largest channel over today 0
+  glints Y 1..2   n=  43125 c1    |turn| p50  0.00  luminance / today p5 0.708 p50 0.844  largest channel over today 0
+  all above white n= 393003 today |turn| p50 10.20  luminance / today p5 1.000 p50 1.000  largest channel over today 0
+  all above white n= 393003 hue   |turn| p50  0.00  luminance / today p5 0.698 p50 0.928  largest channel over today 0
+  all above white n= 393003 c1    |turn| p50  0.01  luminance / today p5 0.700 p50 0.949  largest channel over today 0

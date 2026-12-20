@@ -1,0 +1,33 @@
+head-hue-dragonfly: check of the numpy copies against the dump (above-white pixels)
+  today   max |numpy - dump| 0.0030 nits; over the peak before the map 33880; a negative Rec.2020 channel 88600 of 393003
+  hue     max |numpy - dump| 0.0040 nits; over the peak before the map 33756; a negative Rec.2020 channel 24149 of 393003
+  hue-lum max |numpy - dump| 0.0041 nits; over the peak before the map 30369; a negative Rec.2020 channel 24149 of 393003
+cyan glint pixels by Y of pre: saturation / pre p50, whitened (saturation under half of pre), |turn| p50, Y of the light p50, over the peak before the map
+cores Y>=2: n=89155
+  today   blend (product)   sat 1.022 whitened  12.9 % |turn| 13.17  Y   381 nits  over peak  34.0 %
+  today   scale (not built) sat 1.043 whitened   9.3 % |turn| 12.84  Y   381 nits  over peak  34.0 %
+  hue     blend (product)   sat 1.000 whitened  19.2 % |turn|  0.00  Y   398 nits  over peak  33.9 %
+  hue     scale (not built) sat 1.000 whitened   0.1 % |turn|  0.00  Y   385 nits  over peak  33.9 %
+  hue-lum blend (product)   sat 1.000 whitened  14.9 % |turn|  0.00  Y   381 nits  over peak  29.4 %
+  hue-lum scale (not built) sat 1.000 whitened   0.0 % |turn|  0.00  Y   374 nits  over peak  29.4 %
+Y 2..4: n=28104
+  today   blend (product)   sat 1.034 whitened   0.2 % |turn| 13.93  Y   263 nits  over peak   0.8 %
+  today   scale (not built) sat 1.034 whitened   0.2 % |turn| 13.93  Y   263 nits  over peak   0.8 %
+  hue     blend (product)   sat 1.000 whitened   0.0 % |turn|  0.00  Y   247 nits  over peak   0.8 %
+  hue     scale (not built) sat 1.000 whitened   0.0 % |turn|  0.00  Y   247 nits  over peak   0.8 %
+  hue-lum blend (product)   sat 1.000 whitened   0.0 % |turn|  0.00  Y   263 nits  over peak   1.3 %
+  hue-lum scale (not built) sat 1.000 whitened   0.0 % |turn|  0.00  Y   263 nits  over peak   1.3 %
+Y 4..8: n=34906
+  today   blend (product)   sat 1.090 whitened   0.0 % |turn| 12.78  Y   387 nits  over peak  17.5 %
+  today   scale (not built) sat 1.091 whitened   0.0 % |turn| 12.78  Y   387 nits  over peak  17.5 %
+  hue     blend (product)   sat 1.000 whitened   0.0 % |turn|  0.00  Y   403 nits  over peak  17.3 %
+  hue     scale (not built) sat 1.000 whitened   0.0 % |turn|  0.00  Y   396 nits  over peak  17.3 %
+  hue-lum blend (product)   sat 1.000 whitened   0.0 % |turn|  0.00  Y   387 nits  over peak  11.4 %
+  hue-lum scale (not built) sat 1.000 whitened   0.0 % |turn|  0.00  Y   383 nits  over peak  11.4 %
+Y>=8: n=26145
+  today   blend (product)   sat 0.628 whitened  43.6 % |turn| 12.90  Y   722 nits  over peak  91.7 %
+  today   scale (not built) sat 0.880 whitened  31.6 % |turn| 11.69  Y   664 nits  over peak  91.7 %
+  hue     blend (product)   sat 0.268 whitened  65.5 % |turn|  0.00  Y   830 nits  over peak  91.8 %
+  hue     scale (not built) sat 1.000 whitened   0.3 % |turn|  0.00  Y   549 nits  over peak  91.8 %
+  hue-lum blend (product)   sat 0.490 whitened  50.7 % |turn|  0.00  Y   722 nits  over peak  83.7 %
+  hue-lum scale (not built) sat 1.000 whitened   0.0 % |turn|  0.00  Y   538 nits  over peak  83.7 %

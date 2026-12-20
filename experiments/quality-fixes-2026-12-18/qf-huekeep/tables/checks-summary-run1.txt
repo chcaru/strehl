@@ -1,0 +1,6 @@
+﻿head 4d4b9ff1b4e844f4cd179af2ebce47904a1c7e61; status: 
+test-unset (switch ''): exit 101; strehl-edit compiled/checked lines 1; failure lines 2
+test-hue (switch 'hue'): exit 101; strehl-edit compiled/checked lines 0; failure lines 2
+test-hue-lum (switch 'hue-lum'): exit 101; strehl-edit compiled/checked lines 0; failure lines 4
+clippy (switch ''): exit 0; strehl-edit compiled/checked lines 1; failure lines 0
+fmt (switch ''): exit 0; strehl-edit compiled/checked lines 0; failure lines 0

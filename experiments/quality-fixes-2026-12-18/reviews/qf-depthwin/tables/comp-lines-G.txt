@@ -1,0 +1,145 @@
+==== CG (comp/CG/master.tiff)
+  comp/CG/master.tiff: mean luma over the set 0.01432, over today 0.283
+comp/CG/master.tiff box (5776,2752 16x16): max 1.529 at (5776, 2752) lit 62; blocks 1
+comp/CG/master.tiff box (5712,2688 128x128): max 1.529 at (5776, 2752) lit 62; blocks 13
+magenta: today 20396 px, arm 20507 px; new in the arm 38 px, components of 4 px or more 2 (largest 19)
+deep blue: today 10976 px, arm 10996 px; new in the arm 67 px, components of 4 px or more 4 (largest 30)
+magenta: today 1852 px, arm 1854 px; new in the arm 3 px, components of 4 px or more 0 (largest 1)
+deep blue: today 10976 px, arm 10996 px; new in the arm 67 px, components of 4 px or more 4 (largest 30)
+today C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff
+arm comp/CG/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00098
+detail: textured tiles 911 (band-1 rms over 4 x 0.00187); band 1 ratio p1 0.999 p50 1.000; band 2 ratio p1 0.999 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 327 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 36592 in 162 components; components of 4 px or more: 75 (largest 10221)
+holes (voids that are also local holes in the arm and not in today): pixels 79, components of 4 px or more: 5 (largest 12)
+ground: tiles 3134, largest change of the tile mean 0.00e+00
+changed (|d| > 3 % and 0.002): share of the frame 0.0021; tiles with over 5 % of px changed 80
+luma mean ratio over lit tiles: median 1.0000 p1 0.9629 p99 1.0021
+  void component 10221 px at (5311, 1564)
+  void component 3339 px at (6234, 702)
+  void component 3233 px at (2588, 2856)
+  void component 1950 px at (5933, 1068)
+  void component 1757 px at (4558, 1595)
+  void component 1589 px at (4038, 1574)
+  void component 1472 px at (5370, 4342)
+  void component 1461 px at (5391, 1475)
+  void component 1376 px at (2514, 5731)
+  void component 1360 px at (6495, 2613)
+  hole component 12 px at (6259, 772)
+  hole component 10 px at (5396, 4380)
+  hole component 7 px at (6264, 719)
+  hole component 5 px at (4597, 1644)
+  hole component 5 px at (6258, 748)
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (5376, 1536): 0.724, 0.2644, 1.083, 0.939
+  (5376, 1600): 0.701, 0.0451, 1.012, 0.636
+  (5440, 1600): 0.683, 0.0366, 1.069, 0.890
+  (2688, 2816): 0.593, 0.0724, 1.133, 0.288
+  (4032, 1600): 0.523, 0.0124, 1.083, 0.609
+  (2624, 2816): 0.469, 0.2153, 1.300, 0.865
+  (6208, 768): 0.466, 0.0125, 0.886, 0.296
+  (4544, 1600): 0.460, 0.0698, 1.090, 0.817
+  (2624, 2880): 0.456, 0.0431, 0.995, 0.509
+  (5376, 1472): 0.423, 0.1511, 1.165, 0.719
+  (6272, 704): 0.421, 0.0448, 0.950, 0.689
+  (5440, 1536): 0.416, 0.0979, 1.045, 0.663
+  (6272, 768): 0.412, 0.0155, 1.109, 0.568
+  (4544, 1536): 0.404, 0.1465, 1.373, 0.341
+  (5376, 4352): 0.360, 0.0732, 1.016, 0.891
+  (4416, 1792): 0.347, 0.0127, 1.061, 0.318
+  (3264, 4736): 0.309, 0.0067, 0.983, 0.404
+  (7616, 3712): 0.303, 0.0198, 0.987, 0.727
+  (6016, 1728): 0.290, 0.2057, 0.985, 0.855
+  (5504, 1600): 0.278, 0.0295, 1.029, 0.896
+10 textured tiles losing most detail (x, y: band1, band2 ratio):
+  (6272, 704): 0.950, 0.884
+  (6208, 640): 0.937, 0.951
+  (5376, 4288): 0.942, 0.994
+  (5504, 1536): 0.953, 0.962
+  (4992, 1664): 0.966, 0.957
+  (5440, 1472): 1.033, 0.975
+  (5376, 1472): 1.165, 0.976
+  (6016, 1728): 0.985, 1.092
+  (4416, 1728): 0.988, 0.987
+  (4480, 1728): 0.999, 0.996
+change: tiles 14652; over 1 % 89, over 5 % 63, over 20 % 27; top: (5376,1536)0.722 (5376,1600)0.686 (5440,1600)0.665 (2688,2816)0.584 (4032,1600)0.484 (2624,2816)0.467 (4544,1600)0.453 (2624,2880)0.446 (6208,768)0.431 (5376,1472)0.420
+  peak B/A       n 321 p1 1.000 p5 1.000 p50 1.000 p95 1.000 p99 1.090
+  integrated B/A n 321 p1 1.000 p5 1.000 p50 1.000 p95 1.000 p99 1.214
+  area>1 B/A     n 321 p1 1.000 p5 1.000 p50 1.000 p95 1.000 p99 1.450
+  peak_A 2..4: peak B/A n 130 p5 1.000 p50 1.000 p95 1.000
+  peak_A 4..8: peak B/A n 92 p5 1.000 p50 1.000 p95 1.000
+  peak_A 8..16: peak B/A n 52 p5 1.000 p50 1.000 p95 1.000
+  peak_A 16..1e+09: peak B/A n 47 p5 1.000 p50 1.000 p95 1.000
+==== CGF (comp/CGF/master.tiff)
+  comp/CGF/master.tiff: mean luma over the set 0.02417, over today 0.478
+comp/CGF/master.tiff box (5776,2752 16x16): max 1.529 at (5776, 2752) lit 62; blocks 1
+comp/CGF/master.tiff box (5712,2688 128x128): max 1.529 at (5776, 2752) lit 62; blocks 13
+magenta: today 20396 px, arm 20396 px; new in the arm 0 px, components of 4 px or more 0 (largest 0)
+deep blue: today 10976 px, arm 10975 px; new in the arm 0 px, components of 4 px or more 0 (largest 0)
+magenta: today 1852 px, arm 1852 px; new in the arm 0 px, components of 4 px or more 0 (largest 0)
+deep blue: today 10976 px, arm 10975 px; new in the arm 0 px, components of 4 px or more 0 (largest 0)
+today C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff
+arm comp/CGF/master.tiff
+frame 9504 x 6336, tiles 148 x 99, luma p20 0.00098
+detail: textured tiles 911 (band-1 rms over 4 x 0.00187); band 1 ratio p1 1.000 p50 1.000; band 2 ratio p1 1.000 p50 1.000; tiles under 0.85 in either band: 0
+noise: smoothest lit tenth 327 tiles, band-1 ratio median 1.000 p90 1.000
+voids: pixels 28872 in 113 components; components of 4 px or more: 58 (largest 9543)
+holes (voids that are also local holes in the arm and not in today): pixels 52, components of 4 px or more: 4 (largest 12)
+ground: tiles 3134, largest change of the tile mean 0.00e+00
+changed (|d| > 3 % and 0.002): share of the frame 0.0017; tiles with over 5 % of px changed 74
+luma mean ratio over lit tiles: median 1.0000 p1 0.9603 p99 1.0000
+  void component 9543 px at (5311, 1564)
+  void component 3038 px at (6234, 708)
+  void component 2486 px at (2588, 2862)
+  void component 1880 px at (5933, 1072)
+  void component 1481 px at (4038, 1592)
+  void component 1376 px at (2514, 5731)
+  void component 1351 px at (5370, 4343)
+  void component 1092 px at (7634, 3723)
+  void component 1042 px at (4559, 1618)
+  void component 1026 px at (3278, 4710)
+  hole component 12 px at (6259, 772)
+  hole component 9 px at (5396, 4380)
+  hole component 5 px at (4597, 1644)
+  hole component 4 px at (6259, 748)
+20 tiles changing most (x, y master px: mean |d| / mean, today mean, band1 ratio, changed share):
+  (5376, 1600): 0.699, 0.0451, 1.012, 0.636
+  (5440, 1600): 0.683, 0.0366, 1.069, 0.890
+  (2688, 2816): 0.589, 0.0724, 1.132, 0.288
+  (4032, 1600): 0.522, 0.0124, 1.083, 0.609
+  (6208, 768): 0.465, 0.0125, 0.886, 0.296
+  (2624, 2880): 0.412, 0.0431, 0.997, 0.508
+  (6272, 768): 0.396, 0.0155, 1.105, 0.479
+  (6272, 704): 0.316, 0.0448, 0.965, 0.630
+  (3264, 4736): 0.309, 0.0067, 0.983, 0.404
+  (5376, 4352): 0.308, 0.0732, 1.003, 0.837
+  (7616, 3712): 0.292, 0.0198, 0.988, 0.725
+  (4416, 1792): 0.282, 0.0127, 1.060, 0.310
+  (5504, 1600): 0.276, 0.0295, 1.029, 0.874
+  (5376, 1408): 0.274, 0.0071, 1.380, 0.176
+  (2496, 5696): 0.268, 0.0615, 0.982, 0.676
+  (5312, 1600): 0.242, 0.0041, 1.095, 0.122
+  (6016, 1792): 0.241, 0.0464, 1.000, 0.760
+  (4544, 1600): 0.241, 0.0698, 1.021, 0.765
+  (5312, 1536): 0.222, 0.0342, 1.001, 0.843
+  (5440, 1536): 0.220, 0.0979, 1.002, 0.563
+10 textured tiles losing most detail (x, y: band1, band2 ratio):
+  (5504, 1536): 0.953, 0.962
+  (6272, 704): 0.965, 0.969
+  (2752, 2880): 0.996, 1.000
+  (5376, 4352): 1.003, 0.997
+  (2688, 2880): 0.998, 1.016
+  (6208, 640): 0.998, 0.999
+  (4992, 1664): 0.999, 0.999
+  (6016, 1088): 0.999, 1.000
+  (6208, 704): 1.001, 0.999
+  (5952, 1024): 1.000, 1.003
+change: tiles 14652; over 1 % 77, over 5 % 48, over 20 % 21; top: (5376,1600)0.684 (5440,1600)0.664 (2688,2816)0.581 (4032,1600)0.483 (6208,768)0.431 (2624,2880)0.403 (6272,768)0.372 (6272,704)0.309 (5376,4352)0.304 (7616,3712)0.278
+  peak B/A       n 322 p1 1.000 p5 1.000 p50 1.000 p95 1.000 p99 1.000
+  integrated B/A n 322 p1 1.000 p5 1.000 p50 1.000 p95 1.000 p99 1.000
+  area>1 B/A     n 322 p1 1.000 p5 1.000 p50 1.000 p95 1.000 p99 1.000
+  peak_A 2..4: peak B/A n 131 p5 1.000 p50 1.000 p95 1.000
+  peak_A 4..8: peak B/A n 92 p5 1.000 p50 1.000 p95 1.000
+  peak_A 8..16: peak B/A n 52 p5 1.000 p50 1.000 p95 1.000
+  peak_A 16..1e+09: peak B/A n 47 p5 1.000 p50 1.000 p95 1.000

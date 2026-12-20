@@ -1,0 +1,12 @@
+== dragonfly: above-white 393003; whitened by on and not off (coloured) 6713; ICtCp I drop summed -3156102
+most newly whitened: window (8960, 1536): above-white 26118, newly whitened 1291, light on/off p5/p50 0.64/0.90, I drop sum -240925
+most newly whitened: window (8960, 1600): above-white 27106, newly whitened 1254, light on/off p5/p50 0.64/0.89, I drop sum -255127
+most newly whitened: window (8896, 1600): above-white 25261, newly whitened 1138, light on/off p5/p50 0.66/0.90, I drop sum -226761
+most intensity lost: window (8960, 1600): above-white 27106, newly whitened 1254, light on/off p5/p50 0.64/0.89, I drop sum -255127
+most intensity lost: window (8960, 1536): above-white 26118, newly whitened 1291, light on/off p5/p50 0.64/0.90, I drop sum -240925
+most intensity lost: window (9024, 1600): above-white 22498, newly whitened 883, light on/off p5/p50 0.64/0.87, I drop sum -237558
+dimmest median (128 px stride, >= 1500 above-white): window (5376, 2176): median 0.756, n 2442
+dimmest median (128 px stride, >= 1500 above-white): window (5504, 2176): median 0.776, n 3669
+dimmest median (128 px stride, >= 1500 above-white): window (5632, 2048): median 0.778, n 3678
+given window (5952, 2496): above-white 28934, newly whitened 853, light on/off p5/p50 0.74/0.95
+given window (9024, 1536): above-white 20663, newly whitened 883, light on/off p5/p50 0.63/0.87

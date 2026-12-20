@@ -1,0 +1,3 @@
+r2-dragonfly vs exports/hue-light/dragonfly-hdr.avif (arm 6): above-white 393003; |decoded code - developed light code| p50 1.04 p99 3.24 max 6.19
+r2-dragonfly vs exports/base/dragonfly-hdr.avif (arm 0): above-white 393003; |decoded code - developed light code| p50 1.05 p99 3.27 max 7.12
+r2-butterfly vs exports/hue-light/butterfly-hdr.avif (arm 6): above-white 1200125; |decoded code - developed light code| p50 1.03 p99 3.22 max 6.22

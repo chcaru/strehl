@@ -1,0 +1,17 @@
+glare set tables/glare-set-dfly.npz; plane work/P55/master.tiff
+   3339 px at (6234, 702): today 0.0619 arm 0.0172 plane 0.0246 (plane shift -20,+30 peak 0.04); arm/today 0.28 plane/today 0.40
+   1950 px at (5933, 1068): today 0.0326 arm 0.0111 plane 0.0132 (plane shift -15,+26 peak 0.13); arm/today 0.34 plane/today 0.41
+   1461 px at (5391, 1475): today 0.0536 arm 0.0142 plane 0.0219 (plane shift -8,+22 peak 0.07); arm/today 0.26 plane/today 0.41
+  10221 px at (5311, 1564): today 0.0490 arm 0.0107 plane 0.0121 (plane shift -7,+21 peak 0.05); arm/today 0.22 plane/today 0.25
+   1589 px at (4038, 1574): today 0.0228 arm 0.0060 plane 0.0062 (plane shift +10,+20 peak 0.13); arm/today 0.26 plane/today 0.27
+   1757 px at (4558, 1595): today 0.1011 arm 0.0328 plane 0.0377 (plane shift +3,+20 peak 0.15); arm/today 0.32 plane/today 0.37
+   1134 px at (5064, 1713): today 0.0213 arm 0.0072 plane 0.0075 (plane shift -3,+19 peak 0.11); arm/today 0.34 plane/today 0.35
+   1189 px at (4441, 1761): today 0.0338 arm 0.0090 plane 0.0119 (plane shift +5,+18 peak 0.12); arm/today 0.27 plane/today 0.35
+   1084 px at (6043, 1769): today 0.0811 arm 0.0296 plane 0.0997 (plane shift -17,+16 peak 0.02); arm/today 0.37 plane/today 1.23
+   1360 px at (6495, 2613): today 0.0590 arm 0.0141 plane 0.0611 (plane shift -3,+4 peak 0.02); arm/today 0.24 plane/today 1.04
+   3233 px at (2588, 2856): today 0.0620 arm 0.0202 plane 0.0339 (plane shift +30,+4 peak 0.05); arm/today 0.33 plane/today 0.55
+   1093 px at (7634, 3723): today 0.0162 arm 0.0056 plane 0.0121 (plane shift +10,-22 peak 0.01); arm/today 0.35 plane/today 0.75
+   1472 px at (5370, 4342): today 0.0665 arm 0.0236 plane 0.0152 (plane shift -86,-74 peak 0.01); arm/today 0.36 plane/today 0.23
+   1029 px at (3278, 4710): today 0.0089 arm 0.0033 plane 0.0042 (plane shift +11,+0 peak 0.01); arm/today 0.37 plane/today 0.48
+   1376 px at (2514, 5731): today 0.0446 arm 0.0151 plane 0.0013 (plane shift +26,+219 peak 0.02); arm/today 0.34 plane/today 0.03
+  union 33287 px: today 0.0505 arm 0.0143 plane 0.0212; arm/today 0.283 plane/today 0.419

@@ -1,0 +1,4 @@
+base-dragonfly channels that fall 68 fall as share of the largest channel p50/p95/max [0.25544 3.22149 5.47109] in nits at 203 white, max 1110.6
+base-glitter-weevil channels that fall 13 fall as share of the largest channel p50/p95/max [0.01383 6.696   7.84532] in nits at 203 white, max 1592.6
+base-butterfly channels that fall 3 fall as share of the largest channel p50/p95/max [7.66222 9.52905 9.73647] in nits at 203 white, max 1976.5
+base-green-scarab channels that fall 6 fall as share of the largest channel p50/p95/max [ 3.34781 11.03017 11.43929] in nits at 203 white, max 2322.2

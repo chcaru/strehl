@@ -1,0 +1,2 @@
+today clamp-held share: edge 0.872, inside 0.962, flat1 0.345, flat2 0.335, flat3 0.371, flat4 0.378; frame 0.0769; tiles over 0.2: 1799
+exit 0

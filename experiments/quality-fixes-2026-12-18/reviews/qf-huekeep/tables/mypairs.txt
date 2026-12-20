@@ -1,0 +1,7 @@
+== dragonfly (5376,2176) 384: above-white 2442 (1.7 %)
+unset: clli (940, 6); light/today p5/p50 1.00/1.00; under 0.25 of today 0; u'v' |turn| vs pre p50 3.46; codes outside the mask differ at most 0
+hue: clli (925, 6); light/today p5/p50 0.64/0.76; under 0.25 of today 0; u'v' |turn| vs pre p50 0.57; codes outside the mask differ at most 7
+== butterfly (3712,3264) 384: above-white 1372 (0.9 %)
+unset: clli (763, 6); light/today p5/p50 1.00/1.00; under 0.25 of today 0; u'v' |turn| vs pre p50 2.67; codes outside the mask differ at most 0
+hue-lum: clli (957, 6); light/today p5/p50 0.62/1.00; under 0.25 of today 27; u'v' |turn| vs pre p50 0.07; codes outside the mask differ at most 6
+hue: clli (936, 6); light/today p5/p50 0.66/1.02; under 0.25 of today 0; u'v' |turn| vs pre p50 0.07; codes outside the mask differ at most 6

@@ -1,0 +1,5 @@
+plane 82, tolerance 3: 3 smooth tiles over 2 at this depth
+  (8320, 1664) depth 81.7 ratio 4.16: band-1 rms today 0.00071 arm 0.00295 plane 0.00254 (plane / arm 0.86; reg peak 0.08)
+  (8384, 1664) depth 80.6 ratio 5.94: band-1 rms today 0.00042 arm 0.00247 plane 0.00258 (plane / arm 1.04; reg peak 0.06)
+  (6016, 2624) depth 80.4 ratio 3.04: band-1 rms today 0.00062 arm 0.00187 plane 0.00082 (plane / arm 0.44; reg peak 0.09)
+  median plane / arm 0.86, median plane / today 3.57

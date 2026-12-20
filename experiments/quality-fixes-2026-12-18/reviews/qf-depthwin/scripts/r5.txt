@@ -1,0 +1,9 @@
+# Batch r5 (02:00, the root's last four): coarse against fine levels first (the builder's open question is the depth
+# source at glare cells), then the pronotum's own frames for the veil model, then today with restoration off.
+stack Dcoarse r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\D-coarse\window.json
+stack Dfine r1 D:\StrehlCaptures\stack-1795713444768-14989 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\dfly-s4.warpmap.txt STREHL_QF_DEPTH_WINDOW=C:\strehl-scratch\impl\qf-review-depthwin\win\D-fine\window.json
+stack P10to20 rv2 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_QF_PLANE_WINDOW=10-20
+stack Crof r1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 WARPMAP=C:\strehl-scratch\impl\qf-review-depthwin\maps\close-coff.warpmap.txt STREHL_OPTICAL_RESTORE=off
+# The root's 02:40 request: line 7 on both arms at today's white (composites made by scripts/after-cf.sh).
+develop XDc0 c20 C:\strehl-scratch\impl\qf-review-depthwin\comp\Dc0\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0
+develop XDf0 c20 C:\strehl-scratch\impl\qf-review-depthwin\comp\Df0\master.tiff C:\strehl-scratch\impl\qf-depthwin\recipes\dfly.strehl-edits.json 0

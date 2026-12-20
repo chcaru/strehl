@@ -1,0 +1,53 @@
+Owner pairs, round 3, lane qf-huekeep (log entry Q57): the HDR highlights over reference white, today
+against the test switch STREHL_HDR_SHOULDER=hue-light. Look at them on the HDR display at 100 %.
+
+What hue-light does: highlights over white keep the colour of the master and recipe, where today's
+curve turns them (the dragonfly's cyan glints about 13 degrees toward green) and fades some toward
+white. Light is kept at today's level or a little above it. Since round 2 it never sends more light
+into the display's 1000-nit peak than today does. Every pixel under white is today's, bit for bit.
+
+Two forms of the same five windows (384 x 384 px, native scale, no resize):
+
+form-a/  one file per window, today on the LEFT and hue-light on the RIGHT, an 8-px black gap
+         between them. Both sides reach the display in one picture, one encode, one set of
+         metadata. Start here.
+form-b/  two files per window (-today and -hue-light) for flipping between them in one viewer at
+         the same position. The two files' content light level labels are the same (patched to
+         equal values; the pixels are unchanged), so a viewer that tone-maps by the label treats
+         both alike.
+
+Both forms carry exactly the product's own pixels: each side of a form-a file, coded alone, is the
+product's crop export byte for byte. The files are HDR AVIF, Rec.2020, PQ, the owner's HDR preset
+(quality 100, speed 2). Origins are the window's top-left pixel in the full picture.
+
+1. dragonfly-x5952-y2496  (re-stacked dragonfly; the gain)
+   The densest cyan glints. Today they turn 13 degrees toward green; hue-light keeps the master's
+   cyan (0.2 degrees). Look at the colour of the glints: true cyan, or the greener cyan of today?
+   The cost here: the glint cores are a little brighter than today's (median 1.12 times; one in
+   twenty over 1.39 times), and slightly more of their centres go white at the peak (8.5 % of
+   highlight pixels against 6.7 %).
+
+2. dragonfly-x9024-y1536  (re-stacked dragonfly; the cost)
+   The large glint at lower right. Today 15 degrees toward green, hue-light 0.3 degrees. This is
+   where the cost shows if anywhere: the large glint's centre whiter (6.9 % of highlight pixels
+   white against 3.7 % today) and its cores brighter (median 1.12, p95 1.30 times). The share of
+   pixels the display's peak has to clip is the same as today's (15.0 %). Look at the large glint's
+   centre: whiter and brighter, or truer?
+
+3. green-scarab-x5760-y3072  (re-stacked green scarab)
+   The yellow ridges. Today evens their colour toward lemon yellow (3.5 degrees); hue-light lets
+   some of the master's own variation show (0.6 degrees), at the same light. Look at the yellow
+   cores at 100 %: richer, or mottled?
+
+4. butterfly-x0-y1344  (the butterfly, left edge)
+   Today turns these highlights 14 degrees; hue-light turns them 5 degrees, at the same light. Most
+   of them are within one stop of white, where hue-light changes from today's colour gradually, so
+   it keeps only part of the gain here.
+
+5. green-gold-scarab-x4800-y4224  (the green-gold scarab as published, with the flame fix)
+   Coloured highlights that today fades toward white: they keep 0.61 of the developed colour's
+   saturation today, 0.99 with hue-light, at the same light (6.6 % of them nearly white today, 0.6 %
+   with hue-light). Look at the highlights' colour: gold-green, or paler?
+
+record-hue/  the first version ("hue") of the same five windows, for the record only, not for
+             viewing: it keeps the colour fully but is dimmer.

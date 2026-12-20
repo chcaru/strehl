@@ -1,0 +1,6 @@
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff box (5776,2752 16x16): max 1.529 at (5776, 2752) lit 62; blocks 1
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff box (5776,2752 16x16): max 0.629 at (5776, 2752) lit 123; blocks 1
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3u/master.tiff box (5776,2752 16x16): max 0.633 at (5776, 2752) lit 123; blocks 1
+C:/strehl-scratch/impl/qf-depthwin/work/Dglob3/master.tiff box (5776,2752 16x16): max 0.864 at (5776, 2752) lit 122; blocks 1
+C:/strehl-scratch/impl/qf-depthwin/work/Doff/master.tiff box (5712,2688 128x128): max 1.529 at (5776, 2752) lit 62; blocks 13
+C:/strehl-scratch/impl/qf-depthwin/work/Dwin3/master.tiff box (5712,2688 128x128): max 0.768 at (5824, 2752) lit 80; blocks 15
