@@ -3,8 +3,10 @@ has said that the quiet.flag is this lane's:
 
     python -I night21.py [part ...]        (default: every part, in order; done parts are skipped)
 
-A copy of candidate 20's step2.py. Builds: candidate 20's and candidate 21's packages (CLIs by path; desktops as
+A copy of candidate 20's step2.py. Builds: candidate 20's package and candidate 21's final package (c21b) (CLIs by path; desktops as
 copies in c21\\desk). Parts, in order:
+  gpu-identity    C21_UNDER_FLAG=1 run21.py b-gpuident.txt: on the final package (c21b), 12-05 off == 3e15e96f...,
+                  12-05 lift == 704a43aa..., dragonfly lift == 75458842...; if one differs the runner stops (exit 5).
   cpu-fold        C21_UNDER_FLAG=1 run21.py b-cpufold21.txt: the 12-05 green-gold scarab at lean limits, restoration
                   off, alignment pinned: c20 off == c21 off (twice) == 91beeb31..., c21 lift on the CPU fold (twice) ==
                   c21 lift on the GPU fold at the same settings; the off and lift walls on the CPU fold. If an
@@ -40,12 +42,14 @@ LOG = C / 'night21.log'
 QUIET = pathlib.Path(r'C:\strehl-scratch\impl\locks\quiet.flag')
 IDLE = r'C:\strehl-scratch\impl\root\idle.ps1'
 PACKAGES = [pathlib.Path(r'C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe'),
-            C / 'package' / 'strehl-cli.exe', C / 'desk' / 'c20' / 'Strehl.exe', C / 'desk' / 'c21' / 'Strehl.exe']
+            pathlib.Path(r'C:\strehl-scratch\impl\integration\c21b\package\strehl-cli.exe'), C / 'desk' / 'c20' / 'Strehl.exe',
+            C / 'desk' / 'c21' / 'Strehl.exe']
 PY = [sys.executable, '-I']
 T = PY + [str(SC / 'timing21.py')]
 F = '--flag-is-mine'
 
 PARTS = [
+    ('gpu-identity', PY + [str(SC / 'run21.py'), str(SC / 'b-gpuident.txt')], 'gpuident'),
     ('cpu-fold', PY + [str(SC / 'run21.py'), str(SC / 'b-cpufold21.txt')], 'cpufold'),
     ('typical-warm', T + ['c21-typical', '--repeats', '3', F], 'timing'),
     ('typical-cold', T + ['c21-typical', '--repeats', '2', '--cold', F], 'timing'),
@@ -99,6 +103,8 @@ def complete(kind, out, started):
             return s.get('complete') is not False and bool(inner.get('complete'))
         if kind == 'cpufold':
             return set(cpufold_hashes(started)) == set(CPU_TAGS)
+        if kind == 'gpuident':
+            return set(cpufold_hashes(started, GPU_EXPECTED)) == set(GPU_EXPECTED)
     except (OSError, ValueError, AttributeError):
         return False
     return False
@@ -132,13 +138,22 @@ class Sampler:
 CPU_TAGS = ('c21-ggs-lift-gpu-lean', 'c20-ggs-off-cpu', 'c21-ggs-off-cpu', 'c21-ggs-lift-cpu', 'c21-ggs-lift-cpu-2',
             'c21-ggs-off-cpu-2')
 OFF_LEAN = '91beeb3103a076fb'
+GPU_EXPECTED = {'n-ggs-off': '3e15e96f0d2c5e6d', 'n-ggs-lift': '704a43aa6ca53337', 'n-dfly-lift': '754588422a1482eb'}
 
 
-def cpufold_hashes(started):
+def gpu_identity_holds(started):
+    h = cpufold_hashes(started, GPU_EXPECTED)
+    ok = all(h.get(t, '').startswith(v) for t, v in GPU_EXPECTED.items())
+    log('gpu identity: %s -> %s' % ({k: v[:16] for k, v in h.items()}, 'holds' if ok else 'FAILS'))
+    return ok
+
+
+def cpufold_hashes(started, tags=None):
+    tags = CPU_TAGS if tags is None else tags
     h = {}
     for line in (C / 'ledger.txt').read_text(encoding='utf-8').splitlines():
         m = re.search(r'^(\S+ \S+) (\S+) stack exit 0 master ([0-9a-f]{64})', line)
-        if m and m.group(1) >= started and m.group(2) in CPU_TAGS:
+        if m and m.group(1) >= started and m.group(2) in tags:
             h[m.group(2)] = m.group(3)
     return h
 
@@ -180,7 +195,7 @@ def main():
             if out.exists():
                 out.rename(OUT / ('%s-incomplete-%s' % (name, time.strftime('%Y%m%d-%H%M%S'))))
             argv = [a.replace('{out}', str(out)) for a in cmd]
-            penv = dict(env, C21_UNDER_FLAG='1') if kind == 'cpufold' else env
+            penv = dict(env, C21_UNDER_FLAG='1') if kind in ('cpufold', 'gpuident') else env
             if kind == 'timing':
                 argv = argv[:3] + ['--out', str(out)] + argv[3:]
             started = time.strftime('%Y-%m-%d %H:%M:%S')
@@ -196,6 +211,9 @@ def main():
             if complete(kind, out, started) and idle >= 60 and wow == 0:
                 (out / 'DONE.json').write_text(json.dumps(meta, indent=1))
                 log('%s: done (exit %d); %s; %s' % (name, rc, after_line, memory))
+                if name == 'gpu-identity' and not gpu_identity_holds(started):
+                    log('GPU IDENTITY FAILED on the final package: stopped for the root')
+                    return 5
                 if name == 'cpu-fold' and not identity_holds(started):
                     log('IDENTITY FAILED: stopped for the root (no timing part started)')
                     return 5

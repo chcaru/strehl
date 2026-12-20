@@ -708,7 +708,7 @@ on 12-19 and is the base. The binding rules are the root's sheet `lane-rules-202
 | `check-defaults.py` | 1: 14 undeclared; partition 367 of 369 | the same 14; the new switch declared |
 | device tests on this PC's GPU, under the lock: `strehl-gpu -- --ignored --skip timing`; its `group-check-faults` again with `--test-threads=1`; `strehl-cli --features gpu` device pins | 101: 24 passed, 2 failed (`group-check-faults`, which share the device's slots and need one thread, as candidate 19's `gfaults-serial.sh` ran them); serially 0: 3 passed; 0: 2 passed | no lane test needs the device; the fold's lift on the device is shown by the renders (section 19) |
 
-## 18. The package (MEASURED)
+## 18. The package, first cut (MEASURED; superseded by the second cut, section 24)
 
 - `C:\strehl-scratch\impl\integration\c21\package\`, from `package21.ps1` (candidate 20's, folder changed, the same
   target folder) at `6b7307e93`; exit 0; "Compiling strehl-cli", "strehl-gpu", "strehl-ui" seen.
@@ -763,14 +763,14 @@ Crops of the Checks pane: `integration/c21/results/checks-line/` (with `captions
 
 - The sentence is shown in a running desktop, on a reopened render. On a live render it comes from the same
   progress line (ARGUED: one parser, `pipeline.rs`); not watched live.
-- **The row keeps its green `fine` mark.** The lane's `clean()` is used only by the Capture station's panel for the
-  stack it last ran (`app-station-capture.rs`); the Stack station's Checks mark does not change. Whether a row that
-  says "colour there is not true" should read `look` is a decision for the root (section 23).
+- **On the first cut the row kept its green `fine` mark.** The lane's `clean()` was used only by the Capture
+  station's panel for the stack it last ran (`app-station-capture.rs`). The root decided the row must read `look`:
+  section 24 (the second cut).
 
 ## 21. The night session, made ready (not run)
 
 One command, only after the root sets the quiet flag and gives the word:
-`bash C:\strehl-scratch\impl\integration\c21\scripts\run-night21.sh` (or a list of parts). It refuses without the
+`bash C:\strehl-scratch\impl\integration\c21\scripts\run-night21.sh` (on the final package, `c21b`; section 24) (or a list of parts). It refuses without the
 flag (exercised: `night21.py` exit 3, `timing21.py` exit 1). `night21.py` is candidate 20's `step2.py` with these
 parts; it keeps that runner's behaviour: before every part and retry it waits, writing nothing, for the flag, the
 owner away (idle_s 300 or more, wow 0) and 27 GB; a part cut off is renamed `<part>-incomplete-<time>` and retried,
@@ -780,6 +780,7 @@ line under the flag), the GPU timing parts likewise.
 
 | Part, in order | What | Arms | Renders | Expected |
 | --- | --- | --- | --- | --- |
+| `gpu-identity` | the three GPU identities re-proved on the final package (the round's render limits, alignment pinned; `b-gpuident.txt`): 12-05 off `3e15e96f`, 12-05 `lift` `704a43aa`, dragonfly `lift` `75458842`; any other hash stops the runner (exit 5) | c21b | 3 | 4 min |
 | `cpu-fold` | the four-shot CPU fold, the 12-05 scarab, lean limits (512 MiB, 2 decoders, 1 worker), restoration off, alignment pinned, `STREHL_FOLD_TRACE=1` (`run21.py b-cpufold21.txt`, from lane qf-pinned's batch) | the GPU reference for lift at the same settings; c20 off; c21 off; c21 lift; c21 lift; c21 off | 6 (1 GPU, 5 CPU) | 55 min |
 | `typical-warm` | rule 51, typical stack (night 11 `product`), GPU, product limits, later render | c20 against c21, switch unset | 2 warm-ups + 6 | 4 min |
 | `typical-cold` | the same, first render | the same | 4 | 4 min |
@@ -803,7 +804,8 @@ line under the flag), the GPU timing parts likewise.
 ## 22. What changes for the owner, and what is not proven
 
 - **For the owner:** when a capture's highlights stay clipped even in the shortest exposure, the Stack station's
-  Highlight groups check says so, with the planes (its mark stays green). Report only: no picture changes. The
+  Highlight groups check says so, with the planes, and is marked for a look, as the Capture station's line is.
+  Report only: no picture changes. The
   colour lift exists in the engine, off and not offered in the desktop. Nothing else.
 - **Not proven:** the lift on a second capture with the defect (none in hand; the review's whole-frame audits are on the
   12-05 scarab and on captures with nothing pinned); with `lift`, a small green spot in a gap on the pronotum (about
@@ -813,5 +815,52 @@ line under the flag), the GPU timing parts likewise.
 
 ## 23. For the root
 
-- The Checks row's mark stays `fine` (green) with "colour there is not true" (section 20). If it should read `look`,
-  that is a small change in `strehl-ui` and a new package; not made here.
+- Settled: the Checks row reads `look` with the sentence (section 24).
+
+## 24. The second cut: the Checks row reads look (the root's decision, 2026-12-19 afternoon)
+
+**The change** (`ad926a2c2`, `strehl-ui` only): the Highlight groups row takes the `look` mark whenever
+`HighlightUse::clean()` is false: not every plane used (as before), or planes still clipped in the shortest exposure.
+A render without the sentence keeps `fine`. No new colour or widget; the fact text is unchanged. The Capture
+station's "Highlight groups:" line already takes the warning colour through the same `clean()`
+(`capture-flight.rs`, `if *all { ink2 } else { warn }`, fed by `app-station-capture.rs`), so the row and the line now
+agree (VERIFIED by reading; the line was not drawn here: it needs a stack run in the same desktop session).
+
+**Test** `the_highlight_row_looks_when_highlights_stay_clipped` (run-record-tests.rs): a clean row `fine`; the
+sentence `look`; the sentence with "(clipped colours lifted)" `look`; 120 of 135 planes used `look`. Control: with the
+old rule (`complete()`) it fails (exit 101, MEASURED), and passes with the change.
+
+**Checks** (MEASURED; `checks21.sh`, label `checks-look`, then a rerun after `rustfmt` of the test file):
+
+| Check | Exit, result |
+| --- | --- |
+| `cargo test -p strehl-ui` | 0: **2,043 passed**, 65 ignored (+1). The first run, under load, failed `frame_trace...writes_once` (the known timing test) and `photo_viewport...export_shows_the_presets_own_pixels...` (a polling test); neither is in a touched file; the rerun passed both |
+| `cargo test -p strehl-ui --features multi-stack` | 0: **2,049 passed** |
+| clippy `strehl-ui` (and multi-stack) | 0, 0 |
+| `cargo fmt -p strehl-ui -- --check` | 0 (after `rustfmt` of the new test) |
+| clippy and fmt of the other crates | unchanged (cli 37 and core 48 clippy errors; cli, core, raw fmt the base's files) |
+
+**The final package** `C:\strehl-scratch\impl\integration\c21b\package\` (MEASURED; `package21b.ps1` at
+`ad926a2c2`, exit 0). The first cut stays in `c21\package\` for comparison and is not to be installed.
+- Build **`desktop-b03534778d92b0f1`**: `Strehl.exe` `088348b7118d72fd963c4e1f70408da2b9b51f2c0c542a45e29c048f09dc4cd5`;
+  `strehl-cli.exe` `6c7608ea35da9cb2e25d768b1897fce62aa201f6a28e40b1a57ca6e78b5452c8`. Receipt 9 of 9; the source
+  snapshot equals the head's `crates`; 139 MB.
+- **`strehl-cli.exe` is not bit-identical to the first cut's** (89 bytes differ, `cmp -l`): the build name is
+  compiled in, and it is made from the whole source snapshot. So the night session's first part re-proves the three
+  GPU identities on this package before the CPU arms (section 21). One is already shown: the final package's
+  dragonfly with the switch unset, `b-dfly-off`, gives `75458842...` (MEASURED).
+- **Rule 56** (`r56_21.py`, `r56b.json`): as on the first cut: the final package re-saved the library copy once
+  (`c6a98d5e...`), candidate 20 then the final package read it with nothing changed; presets equal; Library
+  screenshots equal pixel for pixel; the 35 run folders unchanged.
+- **Smoke checks**: the five Capture fixtures equal candidate 20's pixel for pixel; the remembered-width calibration
+  pass: 37 positions, 118.0, step 16, f/8 left.
+- **The row in the running desktop** (`checksline21.py`, the final package's desktop, reopened renders, offscreen
+  screenshots by the helper's `screenshot` command):
+  - `C:\strehl-scratch\impl\integration\c21\checksline\c21-ggs-off-c21b-stack.png`: the 12-05 render, the sentence,
+    mark `look` (the orange warning triangle);
+  - `C:\strehl-scratch\impl\integration\c21\checksline\b-dfly-off-c21b-stack.png`: the dragonfly, "Used on 151 of
+    151 planes", mark `fine` (green).
+  - Crops of the row: `integration/c21/results/checks-line/*-c21b-*.png`, captions beside them.
+- **The night session points at the final package** (`run21.py`, `timing21.py`, `night21.py`; the desktop copy for
+  the smoothness cells is the final `Strehl.exe`), with the GPU identities first. Not started.
+

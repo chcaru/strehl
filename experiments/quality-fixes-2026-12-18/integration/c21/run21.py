@@ -38,7 +38,7 @@ import psutil
 
 EXE = os.environ.get('QFP_EXE', r'C:\strehl-scratch\impl\wt\qf-pinned\target\release\strehl.exe')
 C20 = r'C:\strehl-scratch\impl\integration\c20\package\strehl-cli.exe'
-C21 = r'C:\strehl-scratch\impl\integration\c21\package\strehl-cli.exe'
+C21 = r'C:\strehl-scratch\impl\integration\c21b\package\strehl-cli.exe'  # the final package (second cut)
 UNDER_FLAG = os.environ.get('C21_UNDER_FLAG') == '1'
 LOCKS = pathlib.Path('C:/strehl-scratch/impl/locks')
 LOCK, QUEUE, QUIET = LOCKS / 'gpu.lock', LOCKS / 'queue', LOCKS / 'quiet.flag'

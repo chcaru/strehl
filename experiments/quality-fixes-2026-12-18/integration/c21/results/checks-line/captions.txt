@@ -3,3 +3,5 @@ x 1336..1676, y 480..560 (340 x 80 px), the Highlight groups row.
 c21-ggs-off-c21: candidate 21 desktop, candidate 21 render, switch unset: the new sentence, green mark.
 c21-ggs-lift-c21: the same with lift: "(clipped colours lifted)" at the end.
 c21-ggs-off-c20: candidate 20 desktop reading the same render log: the row as before, the new fields ignored.
+c21-ggs-off-c21b: the final package (c21b) desktop, the 12-05 render: the sentence, now with the look mark.
+b-dfly-off-c21b: the final package desktop, a dragonfly render by the final package (nothing pinned): no sentence, the fine mark.

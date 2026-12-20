@@ -7,9 +7,11 @@ rig idle.
 
 - **PC only.** No crate the Pi's programs are built from changed since candidate 20 (`strehl-capture` depends on
   `strehl-raw-codec` alone; neither changed): the Pi keeps candidate 16's programs. **No Pi deploy.**
-- **The package:** `C:\strehl-scratch\impl\integration\c21\package\`, build `desktop-98884af0f3aab0a9`;
-  `Strehl.exe` `bb0ed0cacc727c216c229801f1d1cee51d6e73f5a82a6c35506560dd4a7439e9`; `strehl-cli.exe`
-  `2d0f072a85109823375b32b4ee224290e429a8ce51d6e7857d9539fd07d0a668`. Its receipt is `desktop-package.json`.
+- **The package (final, the second cut):** `C:\strehl-scratch\impl\integration\c21b\package\`, build
+  `desktop-b03534778d92b0f1`; `Strehl.exe` `088348b7118d72fd963c4e1f70408da2b9b51f2c0c542a45e29c048f09dc4cd5`;
+  `strehl-cli.exe` `6c7608ea35da9cb2e25d768b1897fce62aa201f6a28e40b1a57ca6e78b5452c8`. Its receipt is
+  `desktop-package.json`. The first cut (`c21\package`, `desktop-98884af0f3aab0a9`) is not to be installed: its
+  Checks row kept a green mark with the still-clipped sentence.
 - **This round's rule on the owner's files** holds throughout: under `%LOCALAPPDATA%\strehl` only
   `develop-presets.json`, `export-presets.json` and `projects.json` may be opened; `capture.json`, `holds.json`,
   `hold-programs` and `%LOCALAPPDATA%\StrehlCaptureReceiver` by names, sizes and times only.
@@ -18,7 +20,8 @@ rig idle.
 
 - When a capture's highlights stay clipped even in the shortest exposure, the Stack station's highlights check
   now says so, with the planes: "highlights still clipped in the shortest exposure on N planes (a to b); colour
-  there is not true" (the row keeps its green mark). Report only: the picture does not change.
+  there is not true", and the row is marked for a look (the warning tone already used for rows the owner should
+  look at), as the Capture station's "Highlight groups:" line is. Report only: the picture does not change.
 - Nothing else. The colour lift for such highlights (`STREHL_HIGHLIGHT_PINNED_HUE=lift`) is in the engine but off
   and not offered in the desktop; with it off every picture is byte for byte candidate 20's. If it is used (the
   root's re-stack of the 12-05 scarab), one known small cost: a small green spot in a gap on the pronotum (about
@@ -53,11 +56,11 @@ rule 51 timings until the night session has run; the rig (not involved: no captu
    (exit 1 is a copy). Check it file for file by hash against the install folder.
 2. **Stop the receiver** by its process id from A.4 (`Stop-Process -Id <pid>`), after reading the holds once more
    (none).
-3. `robocopy C:\strehl-scratch\impl\integration\c21\package "%LOCALAPPDATA%\Programs\Strehl" /E /XD source`.
+3. `robocopy C:\strehl-scratch\impl\integration\c21b\package "%LOCALAPPDATA%\Programs\Strehl" /E /XD source`.
 4. **Start the receiver** with the Startup shortcut's own script, `Start receiver automatically.ps1` (the same
    program path, arguments and working folder as found). Check its process, port and `/api/status`.
 5. **Read back:** the install folder against this package's receipt (every file equal); `strehl-cli.exe --version`
-   and `Strehl.exe --engine-worker --version` both print `desktop-98884af0f3aab0a9`; the shortcuts and the firewall
+   and `Strehl.exe --engine-worker --version` both print `desktop-b03534778d92b0f1`; the shortcuts and the firewall
    rule as found. Do not open the desktop.
 
 ## C. As left

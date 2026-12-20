@@ -1,0 +1,6 @@
+# Candidate 21, the night session's first part: the three GPU identities re-proved on the final package (c21b), the
+# round's render limits, alignment pinned (as b-ident.txt). Expected: 12-05 off 3e15e96f..., 12-05 lift 704a43aa...,
+# dragonfly lift 75458842... ONLY under the root's quiet flag: C21_UNDER_FLAG=1 python -I run21.py b-gpuident.txt
+stack n-ggs-off D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\integration\c21\work\n-ggs-off\out EXE=c21 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack n-ggs-lift D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\integration\c21\work\n-ggs-lift\out EXE=c21 STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack n-dfly-lift D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\integration\c21\work\n-dfly-lift\out EXE=c21 STREHL_HIGHLIGHT_PINNED_HUE=lift MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
