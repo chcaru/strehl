@@ -11,9 +11,9 @@ candidate 22, installed on the PC at 03:49 on 2026-12-20. All five published pic
 replaced in the owner's library. On the owner's "agree." of 07:20 on 2026-12-20 the depth window
 (Q59) is stopped and today's HDR curve (Q57) kept. Later that day: Q15's CPU prototype was built and
 reviewed, and stays a patch on record; Q10's step 34 holds with limits; Q53 is built and fit for the
-next candidate; Q21 was a stage zero; Q14 is closed. Q20 was built and reviewed, not a gain; Q58 is
-fixed in test code. Each outcome is under its entry, and the round's new findings are Q34 to Q71 in
-section 11.
+next candidate; Q21 was a stage zero; Q14 is closed; Q66's light steps were measured and reviewed,
+and a warning is to be built, not a correction. Q20 was built and reviewed, not a gain; Q58 is fixed in
+test code. Each outcome is under its entry, and the round's new findings are Q34 to Q71 in section 11.
 
 The owner asked for a hunt for image quality that Strehl loses or could gain, end to end, and for "a log
 of opportunities and proposed solutions/fixes ... you should be confident of the opportunities" (the
@@ -717,6 +717,10 @@ line once the Web file was found to go only to files the owner shares by hand.
   [reviews/qf-veilbuild.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-veilbuild.md) and
   section 9b of
   [reviews/qf-depthwin.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-depthwin.md).
+- Outcome, the evenly lit gate (2026-12-20): the gate the veil's review asked for was run and reviewed
+  (Q66): the light step carries 66 to 85 % of the eye's veil on night 11, and the residual at 16 to 24 px
+  (0.16 against the 0.10 line) is most likely the fold electing the pronotum's defocus spill (ARGUED),
+  which is what the shelved seam patch removes.
 
 #### Q16: the restoration's cutoff is fitted afresh in every render and moves
 
@@ -2135,6 +2139,30 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   close-up's, a per-plane photometric gain is the cure to price, not the veil seam. Q9's lamp check and
   its words for the owner still apply.
 - Status: open. Size: not known. Needs: the rig with a working lamp, then PC only.
+- Outcome, 2026-12-20: **the gate holds; build the warning, not the correction.** Lane `qf-lampsteps`
+  re-rendered night 11 from a copy with the light between planes evened out (same build, settings and
+  map). Its independent review, with the review's figures where the two differ:
+  - Against judges at each arm's own light the evenly lit eye keeps 30 / 34 / 22 / 15 % of today's
+    lift at 16 / 24 / 32 / 48 px: the light step carries 66 to 85 % of the veil (MEASURED).
+  - A placebo with one uniform gain of 0.78 keeps today's lift (0.564 against 0.534 at 16 px), and an
+    arm with the noise restored to the model moves by at most 0.001 from the lane's: the noise mismatch
+    did not make the fall (MEASURED).
+  - Read strictly, the line "under a third" misses at 24 px by 0.004 (0.338).
+  - The residual of 0.16 at 16 px is not light left between the two sides; it is most likely the fold
+    electing the pronotum's defocus spill (ARGUED).
+  - The correction as proposed is not sound: one gain per plane leaves a 3.7 % red-to-blue step on night
+    11; the dead band acts on single steps, so a 10.5 % drift in 0.5 % steps passes, and it switches the
+    whole chain on and off; the carrier should be the per-frame white-balance gains the fold already
+    uploads; the noise scale needs a shot term and a read term; and the gauge must be causal while
+    stacking during capture. Its gain is not visible at the owner's display or Web size (ARGUED by eye).
+  - The lane found the five published captures' plane steps at most 1.70 % (2.14 % on member 1, by the
+    review), and night 11 and the 12-06 ladder up to 9 to 10 % (MEASURED).
+
+  The verdict: build the warning (a Checks sentence and a live line during capture, on member 1, on
+  abrupt steps), allocated as `quality-fixes-qf-lightwarn-2026-12-20`; not the correction. The review's
+  four conditions stand for a later correction behind a switch that is off. Records:
+  [qf-lampsteps.md](../../experiments/quality-fixes-2026-12-18/qf-lampsteps.md),
+  [reviews/qf-lampsteps.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-lampsteps.md).
 
 #### Q67: the host cuts the lamp after one failed identity check of its plug, with no retry
 
@@ -2150,6 +2178,8 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
 - Proposed fix: retry the identity check and the status read a few times before failing a run, or
   tolerate a short gap while the lamp is known to be on. Not changed. ARGUED.
 - Size: small. Needs: Pi payload.
+- Outcome, 2026-12-20: allocated as `quality-fixes-qf-plugretry-2026-12-20` (a bounded retry in the
+  host).
 
 #### Q68: the host's timed release of a kept heating hold is untested
 
