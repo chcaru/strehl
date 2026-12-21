@@ -1,0 +1,33 @@
+== Strehl.exe 68890624 68890624 same size True
+ build id in B at [('0x36e23bc', 'A holds its own id there'), ('0x36f2e9a', 'A holds its own id there'), ('0x3702b61', 'A holds its own id there'), ('0x37a3bac', 'A holds its own id there'), ('0x37df6e0', 'A holds its own id there')]
+ differing bytes 117
+  COFF link time                                 2 bytes, 0x118..0x119
+  build id                                      70 bytes, 0x36e23c4..0x37df6f7
+  debug entry 0 time                             2 bytes, 0x3905ec4..0x3905ec5
+  debug entry 1 time                             2 bytes, 0x3905ee0..0x3905ee1
+  debug entry 2 time                             2 bytes, 0x3905efc..0x3905efd
+  debug entry 0 data type 2 (38 bytes)          15 bytes, 0x3906bd4..0x3906be3
+  UNEXPLAINED 24
+    0x134b433 0x134b439 .text b'\xc7\x0f\x10\x05xz:\x02\x0f\x11@\x10\x0f\x10\x05]z:\x02\x0f\x11\x00H\xb83a95a6b)H\x89G H\xc7\x85\xb0\x06\x00\x00\x00\x00\x00\x00H\x8d\x8d\xb0\x06\x00\x00' | b'\xc7\x0f\x10\x05xz:\x02\x0f\x11@\x10\x0f\x10\x05]z:\x02\x0f\x11\x00H\xb88ae6eba)H\x89G H\xc7\x85\xb0\x06\x00\x00\x00\x00\x00\x00H\x8d\x8d\xb0\x06\x00\x00'
+    0x1369901 0x1369907 .text b'\x00\x0f\x10\x05\xaa\x958\x02\x0f\x11@\x10\x0f\x10\x05\x8f\x958\x02\x0f\x11\x00H\xb83a95a6b)H\x89G H\xc7\x850\x02\x00\x00\x00\x00\x00\x00H\x8d\x8d0\x02\x00\x00' | b'\x00\x0f\x10\x05\xaa\x958\x02\x0f\x11@\x10\x0f\x10\x05\x8f\x958\x02\x0f\x11\x00H\xb88ae6eba)H\x89G H\xc7\x850\x02\x00\x00\x00\x00\x00\x00H\x8d\x8d0\x02\x00\x00'
+    0x239bee2 0x239bee8 .text b'\x01\x00\x00\x0f\x84\xc9\x0e\x00\x00f\x0f\x10\x05\x058D\x01f\x0f\x11\x00H\xb973a95a6bH\x89H\x10\xc6\x85\xc8\x00\x00\x00\x03H\xc7\x85\xd0\x00\x00\x00\x18\x00\x00\x00H' | b'\x01\x00\x00\x0f\x84\xc9\x0e\x00\x00f\x0f\x10\x05\x058D\x01f\x0f\x11\x00H\xb978ae6ebaH\x89H\x10\xc6\x85\xc8\x00\x00\x00\x03H\xc7\x85\xd0\x00\x00\x00\x18\x00\x00\x00H'
+    0x26f015a 0x26f0160 .text b'\x06\x00\x00\x0f\x84\xb2a\x00\x00\xf3\x0fo\x05\x8d\xf5\x0e\x01\xf3\x0f\x7f\x00H\xb973a95a6bH\x89H\x10\xc6\x85`\x03\x00\x00\x03H\xc7\x85h\x03\x00\x00\x18\x00\x00\x00H' | b'\x06\x00\x00\x0f\x84\xb2a\x00\x00\xf3\x0fo\x05\x8d\xf5\x0e\x01\xf3\x0f\x7f\x00H\xb978ae6ebaH\x89H\x10\xc6\x85`\x03\x00\x00\x03H\xc7\x85h\x03\x00\x00\x18\x00\x00\x00H'
+== strehl-cli.exe 34846208 34846208 same size True
+ build id in B at [('0x1ba3fe7', 'A holds its own id there'), ('0x1bc2354', 'A holds its own id there'), ('0x1bd29fa', 'A holds its own id there'), ('0x1be2631', 'A holds its own id there')]
+ differing bytes 92
+  COFF link time                                 2 bytes, 0x100..0x101
+  build id                                      56 bytes, 0x1ba3fef..0x1be2648
+  debug entry 0 time                             2 bytes, 0x1ced9c4..0x1ced9c5
+  debug entry 1 time                             2 bytes, 0x1ced9e0..0x1ced9e1
+  debug entry 2 time                             2 bytes, 0x1ced9fc..0x1ced9fd
+  debug entry 0 data type 2 (35 bytes)          16 bytes, 0x1cee6d4..0x1cee6e3
+  UNEXPLAINED 12
+    0xe19743 0xe19749 .text b'\xc7\x0f\x10\x05\xc8\xa0\xdb\x00\x0f\x11@\x10\x0f\x10\x05\xad\xa0\xdb\x00\x0f\x11\x00H\xb83a95a6b)H\x89G H\xc7\x85\xb0\x06\x00\x00\x00\x00\x00\x00H\x8d\x8d\xb0\x06\x00\x00' | b'\xc7\x0f\x10\x05\xc8\xa0\xdb\x00\x0f\x11@\x10\x0f\x10\x05\xad\xa0\xdb\x00\x0f\x11\x00H\xb88ae6eba)H\x89G H\xc7\x85\xb0\x06\x00\x00\x00\x00\x00\x00H\x8d\x8d\xb0\x06\x00\x00'
+    0xe37c11 0xe37c17 .text b'\x00\x0f\x10\x05\xfa\xbb\xd9\x00\x0f\x11@\x10\x0f\x10\x05\xdf\xbb\xd9\x00\x0f\x11\x00H\xb83a95a6b)H\x89G H\xc7\x850\x02\x00\x00\x00\x00\x00\x00H\x8d\x8d0\x02\x00\x00' | b'\x00\x0f\x10\x05\xfa\xbb\xd9\x00\x0f\x11@\x10\x0f\x10\x05\xdf\xbb\xd9\x00\x0f\x11\x00H\xb88ae6eba)H\x89G H\xc7\x850\x02\x00\x00\x00\x00\x00\x00H\x8d\x8d0\x02\x00\x00'
+== other files: only A [] only B []
+  differs desktop-package.json 1781 1781 equal after CRLF to LF: False
+  differs source/crates/strehl-cli/src/highlight-fusion.rs 299752 307207 equal after CRLF to LF: True
+  differs source/crates/strehl-cli/src/merge_cmd/decode-ahead.rs 31249 32043 equal after CRLF to LF: True
+  differs source/desktop-source.json 218450 218450 equal after CRLF to LF: False
+  differs strehl-source.zip 8686644 8687335 equal after CRLF to LF: False
+  zip members 1317 1317 names equal True contents differ: ['source/crates/strehl-cli/src/highlight-fusion.rs', 'source/crates/strehl-cli/src/merge_cmd/decode-ahead.rs', 'source/desktop-source.json']

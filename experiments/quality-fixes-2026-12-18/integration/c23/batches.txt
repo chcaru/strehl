@@ -1,0 +1,22 @@
+# Candidate 23, rule 51 timings for Q63 (and the close-up and ladder masters on both folds): c22b against c23,
+# GPU fold and CPU fold, STREHL_FOLD_TRACE=1, a fresh cache each run. Builds alternate so drift falls on both.
+stack typ-c22-gpu C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 BUILD=c22 FOLD=gpu TRACE=1
+stack typ-c23-gpu C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 BUILD=c23 FOLD=gpu TRACE=1
+stack lad-c22-gpu D:\StrehlCaptures\stack-1796555766941-2293 BUILD=c22 FOLD=gpu TRACE=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt
+stack lad-c23-gpu D:\StrehlCaptures\stack-1796555766941-2293 BUILD=c23 FOLD=gpu TRACE=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt
+stack typ-c22-cpu C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 BUILD=c22 FOLD=cpu TRACE=1
+stack typ-c23-cpu C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 BUILD=c23 FOLD=cpu TRACE=1
+stack lad-c22-cpu D:\StrehlCaptures\stack-1796555766941-2293 BUILD=c22 FOLD=cpu TRACE=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt
+stack lad-c23-cpu D:\StrehlCaptures\stack-1796555766941-2293 BUILD=c23 FOLD=cpu TRACE=1 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt
+# Candidate 23, reference masters: c23 on the GPU and CPU folds, c22b on the CPU fold, in-focus maps pinned.
+stack ggs-c23-gpu D:\StrehlCaptures\stack-1796516720085-650 BUILD=c23 FOLD=gpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack ggs-c23-cpu D:\StrehlCaptures\stack-1796516720085-650 BUILD=c23 FOLD=cpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack dfly-c23-gpu D:\StrehlCaptures\stack-1795713444768-14989 BUILD=c23 FOLD=gpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
+stack dfly-c23-cpu D:\StrehlCaptures\stack-1795713444768-14989 BUILD=c23 FOLD=cpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
+stack gw-c23-gpu D:\StrehlCaptures\stack-1795460665629-8651 BUILD=c23 FOLD=gpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gw\stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt
+stack gw-c23-cpu D:\StrehlCaptures\stack-1795460665629-8651 BUILD=c23 FOLD=cpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gw\stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt
+stack gs-c23-gpu D:\StrehlCaptures\stack-1796268703331-23913 BUILD=c23 FOLD=gpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gs\stack-1796268703331-23913-61270763f2a1c311.warpmap.txt
+stack gs-c23-cpu D:\StrehlCaptures\stack-1796268703331-23913 BUILD=c23 FOLD=cpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gs\stack-1796268703331-23913-61270763f2a1c311.warpmap.txt
+stack new-typ-gpu C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 BUILD=c23 FOLD=gpu
+stack new-ggs-gpu D:\StrehlCaptures\stack-1796516720085-650 BUILD=c23 FOLD=gpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack new-lad-gpu D:\StrehlCaptures\stack-1796555766941-2293 BUILD=c23 FOLD=gpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt
