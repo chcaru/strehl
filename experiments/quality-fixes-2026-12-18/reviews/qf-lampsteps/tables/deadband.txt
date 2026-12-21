@@ -1,0 +1,36 @@
+green-gold-scarab      planes 135 | max|step| 2.14 % (at plane 63) | abrupt max 1.98 % | level range 4.35 % | chain vs direct 0.90 % | chain_n vs chain_1 max: n2 0.31 % n4 0.44 % n8 0.50 % n16 0.52 % | site spread 2.04 % | band admits: False
+    plant D   true range 10.49 %, max|step| read 2.14 %: not admitted: gains 1, the planted change stays in the picture
+    plant S29 true range 2.90 %, max|step| read 3.17 %: admitted: whole-chain gains span 7.37 %; abrupt-only (steps >= 3 %) span 3.17 %; closure rule picks whole chain
+    plant S31 true range 3.10 %, max|step| read 3.37 %: admitted: whole-chain gains span 7.58 %; abrupt-only (steps >= 3 %) span 3.37 %; closure rule picks whole chain
+green-scarab           planes 190 | max|step| 2.14 % (at plane 89) | abrupt max 2.13 % | level range 4.88 % | chain vs direct 1.14 % | chain_n vs chain_1 max: n2 0.26 % n4 0.43 % n8 0.71 % n16 0.97 % | site spread 8.69 % | band admits: False
+    plant D   true range 10.49 %, max|step| read 2.14 %: not admitted: gains 1, the planted change stays in the picture
+    plant S29 true range 2.90 %, max|step| read 2.71 %: not admitted: gains 1, the planted change stays in the picture
+    plant S31 true range 3.10 %, max|step| read 2.91 %: not admitted: gains 1, the planted change stays in the picture
+glitter-weevil         planes 205 | max|step| 0.81 % (at plane 123) | abrupt max 0.81 % | level range 4.25 % | chain vs direct 1.73 % | chain_n vs chain_1 max: n2 0.13 % n4 0.17 % n8 0.22 % n16 0.32 % | site spread 3.68 % | band admits: False
+    plant D   true range 10.49 %, max|step| read 0.89 %: not admitted: gains 1, the planted change stays in the picture
+    plant S29 true range 2.90 %, max|step| read 2.88 %: not admitted: gains 1, the planted change stays in the picture
+    plant S31 true range 3.10 %, max|step| read 3.08 %: admitted: whole-chain gains span 7.36 %; abrupt-only (steps >= 3 %) span 3.08 %; closure rule picks whole chain
+dragonfly              planes 162 | max|step| 1.24 % (at plane 70) | abrupt max 1.14 % | level range 8.78 % | chain vs direct 5.66 % | chain_n vs chain_1 max: n2 0.25 % n4 0.44 % n8 0.63 % n16 0.90 % | site spread 6.63 % | band admits: False
+    plant D   true range 10.49 %, max|step| read 1.24 %: not admitted: gains 1, the planted change stays in the picture
+    plant S29 true range 2.90 %, max|step| read 3.33 %: admitted: whole-chain gains span 11.79 %; abrupt-only (steps >= 3 %) span 3.33 %; closure rule picks abrupt-only
+    plant S31 true range 3.10 %, max|step| read 3.53 %: admitted: whole-chain gains span 12.01 %; abrupt-only (steps >= 3 %) span 3.53 %; closure rule picks abrupt-only
+butterfly              planes  99 | max|step| 0.96 % (at plane 18) | abrupt max 1.00 % | level range 2.09 % | chain vs direct 1.37 % | chain_n vs chain_1 max: n2 0.02 % n4 0.05 % n8 0.15 % n16 0.18 % | site spread 0.34 % | band admits: False
+    plant D   true range 10.49 %, max|step| read 0.96 %: not admitted: gains 1, the planted change stays in the picture
+    plant S29 true range 2.90 %, max|step| read 3.07 %: admitted: whole-chain gains span 5.06 %; abrupt-only (steps >= 3 %) span 3.07 %; closure rule picks whole chain
+    plant S31 true range 3.10 %, max|step| read 3.27 %: admitted: whole-chain gains span 5.26 %; abrupt-only (steps >= 3 %) span 3.27 %; closure rule picks whole chain
+ggs-ladder             planes 135 | max|step| 11.32 % (at plane 7) | abrupt max 11.35 % | level range 14.71 % | chain vs direct 0.58 % | chain_n vs chain_1 max: n2 0.20 % n4 0.41 % n8 0.52 % n16 0.71 % | site spread 2.58 % | band admits: True
+    plant D   true range 10.49 %, max|step| read 11.32 %: admitted: whole-chain gains span 24.96 %; abrupt-only (steps >= 3 %) span 25.48 %; closure rule picks whole chain
+    plant S29 true range 2.90 %, max|step| read 11.32 %: admitted: whole-chain gains span 16.37 %; abrupt-only (steps >= 3 %) span 25.48 %; closure rule picks whole chain
+    plant S31 true range 3.10 %, max|step| read 11.32 %: admitted: whole-chain gains span 16.60 %; abrupt-only (steps >= 3 %) span 25.48 %; closure rule picks whole chain
+night11                planes  64 | max|step| 9.48 % (at plane 27) | abrupt max 14.77 % | level range 30.95 % | chain vs direct 0.18 % | chain_n vs chain_1 max: n2 0.07 % n4 0.12 % n8 0.15 % n16 0.29 % | site spread 4.37 % | band admits: True
+    plant D   true range 10.49 %, max|step| read 9.48 %: admitted: whole-chain gains span 30.95 %; abrupt-only (steps >= 3 %) span 23.87 %; closure rule picks whole chain
+    plant S29 true range 2.90 %, max|step| read 9.48 %: admitted: whole-chain gains span 30.95 %; abrupt-only (steps >= 3 %) span 23.87 %; closure rule picks whole chain
+    plant S31 true range 3.10 %, max|step| read 9.48 %: admitted: whole-chain gains span 30.95 %; abrupt-only (steps >= 3 %) span 23.87 %; closure rule picks whole chain
+night11-eq-copy        planes  64 | max|step| 5.89 % (at plane 32) | abrupt max 6.80 % | level range 8.94 % | chain vs direct 0.54 % | chain_n vs chain_1 max: n2 0.07 % n4 0.09 % n8 0.10 % n16 0.17 % | site spread 1.07 % | band admits: True
+    plant D   true range 10.49 %, max|step| read 5.89 %: admitted: whole-chain gains span 17.33 %; abrupt-only (steps >= 3 %) span 12.76 %; closure rule picks whole chain
+    plant S29 true range 2.90 %, max|step| read 5.89 %: admitted: whole-chain gains span 9.32 %; abrupt-only (steps >= 3 %) span 12.76 %; closure rule picks whole chain
+    plant S31 true range 3.10 %, max|step| read 5.89 %: admitted: whole-chain gains span 9.54 %; abrupt-only (steps >= 3 %) span 12.76 %; closure rule picks whole chain
+session1               planes   8 | max|step| 12.92 % (at plane 2) | abrupt max 11.16 % | level range 18.67 % | chain vs direct 0.06 % | chain_n vs chain_1 max: n2 0.03 % n4 0.03 % n8 0.00 % n16 0.00 % | site spread 3.54 % | band admits: True
+    plant D   true range 2.02 %, max|step| read 12.92 %: admitted: whole-chain gains span 18.08 %; abrupt-only (steps >= 3 %) span 14.84 %; closure rule picks whole chain
+    plant S29 true range 2.90 %, max|step| read 12.92 %: admitted: whole-chain gains span 15.92 %; abrupt-only (steps >= 3 %) span 14.84 %; closure rule picks whole chain
+    plant S31 true range 3.10 %, max|step| read 12.92 %: admitted: whole-chain gains span 15.92 %; abrupt-only (steps >= 3 %) span 14.84 %; closure rule picks whole chain

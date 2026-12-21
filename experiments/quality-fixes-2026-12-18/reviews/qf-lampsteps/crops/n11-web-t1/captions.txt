@@ -1,0 +1,17 @@
+qf-review-lampsteps, question g: night 11's close-up (not published) at the owner's Web size, today against evenly lit.
+
+Panels left to right, as the lane's crops/n11 (same exports, decoded again; sha256 of the AVIF files):
+  1 today                      n11-Web.avif (657a64ae)
+  2 evenly lit, matched        n11-eqx-Web.avif (910b32fa): the lane's evenly lit master with one global +0.32 EV
+  3 evenly lit, as rendered    n11-eq-Web.avif (06630b2c)
+Exports: the qf-clidevelop CLI build (fb8c0703b4bc) with the veil lane's saved GlitterWeevil recipe and the owner's
+Web preset (2546 px long edge). Crops by the lane's crops.py, unchanged: T1 PQ to nits / 203, Rec.2020 to Rec.709,
+knee at 0.8, sRGB (the owner's display); T4 = T1 + 2 stops. Origins in the Web export's own pixels.
+
+n11-Web-0-step-overview-80-991-320-T1z1   the whole step, 320 px at 1:1, the owner's display: the eye (dark, left of
+                                          the pronotum) shows no difference between the panels that I can see.
+n11-Web-0-step-overview-80-991-320-T4z1   the same at +2 stops: still no difference I can see at the eye's edge.
+n11-Web-1-eye-110-1050-128-T1z2           the eye's edge, 128 px at x2, the owner's display.
+
+Send to the owner with the lane's n11-HDR-1 and n11-HDR-2 T2 crops (brightened 4 stops, where the haze is visibly
+weaker in panel 2): those show what changes; these show that at the Web size and display it does not show.

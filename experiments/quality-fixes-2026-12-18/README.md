@@ -480,7 +480,10 @@ Lanes added during the round:
   - The root's earlier idea that the cure would remove the dragonfly's glare is refuted: 0.899 of
     today against the line of 0.60 (MEASURED by the lane).
   - Next only after a gate: an evenly lit capture with a dark near surface in front of a bright far
-    one. **Record only**: the code is kept as
+    one. That gate was run and reviewed later the same day (Q66, below): the light step carries 66 to
+    85 % of the eye's veil, and the residual at 16 to 24 px (0.16 against the 0.10 line) is most likely
+    the fold electing the pronotum's defocus spill (ARGUED), which is what the shelved seam patch
+    removes. **Record only**: the code is kept as
     [qf-veilbuild/veil-seam-code.patch](qf-veilbuild/veil-seam-code.patch) against `9992e4f5f`.
     Records: [qf-veilbuild.md](qf-veilbuild.md), [reviews/qf-veilbuild.md](reviews/qf-veilbuild.md),
     [reviews/qf-depthwin.md](reviews/qf-depthwin.md) section 9b.
@@ -547,6 +550,32 @@ Lanes added during the round:
     in-focus map carries 1.033 of the ordinary map's finest-band power (`reviews/qf-step34.md` section
     1).
   - The root's clock times ran ahead again; the probes' times are authoritative.
+  - Before the light-steps review, the root told the owner that a per-plane correction "looks like the
+    real cure", gave "70 to 90 %" and said "the line passes". The review restates these: the light step
+    carries 66 to 85 % of the veil, the line misses at 24 px by 0.004 when read strictly, and the
+    correction as proposed is not sound (next subsection).
+
+### The light steps and the next two lanes (evening of 2026-12-20)
+
+- **Light steps (Q66): the gate holds; build the warning, not the correction.** Lane `qf-lampsteps`
+  (head `421d79b7f`) re-rendered night 11 from a copy with the light between planes evened out. Its
+  independent review (head `e61f48f46`), whose figures are used where the two differ:
+  - against judges at each arm's own light, the light step carries 66 to 85 % of the eye's veil at 16
+    to 48 px (MEASURED);
+  - a placebo with one uniform gain keeps today's lift, and restoring the noise to the model moves the
+    arm by at most 0.001, so the noise mismatch did not make the fall (MEASURED);
+  - read strictly, the line "under a third" misses at 24 px by 0.004;
+  - the correction as proposed is not sound: one gain per plane leaves a 3.7 % red-to-blue step; the
+    dead band lets a 10.5 % drift through and is discontinuous; the carrier should be the per-frame
+    white-balance gains; the noise scale needs two terms; the gauge must be causal. Its gain is not
+    visible at the owner's display or Web size (ARGUED by eye).
+
+  The review's four conditions stand for a later correction. Records: [qf-lampsteps.md](qf-lampsteps.md),
+  [reviews/qf-lampsteps.md](reviews/qf-lampsteps.md).
+- **Two lanes allocated** by the root at about 17:15: `qf-lightwarn` (the warning in Checks and live
+  during capture, no pixel change) and `qf-plugretry` (Q67, a bounded retry in the host).
+- **Candidate 23 is with the integrator.** The export tooling's record (`qf-clidevelop`) and the small
+  fixes' review come to main with it.
 
 ### The root's decisions
 
@@ -573,19 +602,22 @@ Lanes added during the round:
   it; it was installed and proven on 2026-12-20.
 - `qf-chroma` (Q14) is closed.
 - `strehl develop` (Q53, `fb8c0703b`) goes into the next candidate.
+- Light steps: the warning is built (`qf-lightwarn`), not the correction.
 
 ### Open now
 
 As of the evening of 2026-12-20:
 
 - Candidate 22 is installed on the PC; all five published pictures are replaced.
-- Light steps (Q66): `qf-lampsteps` is running and unreviewed; the evenly lit gate comes next, once the
-  lamp gives steady light again ([qf-rigsessions.md](qf-rigsessions.md) section 11.1). The veil seam's
-  next stage waits on that gate.
-- The next candidate: Q53 (`strehl develop`, `fb8c0703b`) and the small fixes of
-  `quality-fixes-qf-smallfixes-2026-12-20` (among them Q63, Q64 and Q65).
-- The rig's open points: Q67 (no retry before the host cuts the lamp), Q68 (the kept hold's timed
-  release), and the host's marks, left set at 59,495 and 59,551, which wait for a word.
+- Candidate 23 is with the integrator: Q53 (`strehl develop`, `fb8c0703b`), the small fixes of
+  `quality-fixes-qf-smallfixes-2026-12-20` (among them Q63, Q64 and Q65) and its review, and the
+  export tooling's record.
+- Light steps (Q66): the warning is being built as `qf-lightwarn` (Checks and a live line during
+  capture, no pixel change). A correction waits on the review's four conditions.
+- The veil seam stays a patch on record; its residual at 16 to 24 px is argued, not measured.
+- The rig's open points: Q67 (a bounded retry in the host, being built as `qf-plugretry`), Q68 (the
+  kept hold's timed release), and the host's marks, left set at 59,495 and 59,551, which wait for a
+  word.
 - Q69 (the command line's singular solve on a short stack), Q70 (`scripts/check-defaults.py` exits 1
   on main) and Q71 (the two map kinds' placement).
 - A whole-subject close-up at step 34 needs 76 to 80 GB, more than D: holds today, and two heating

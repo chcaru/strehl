@@ -1,0 +1,10 @@
+g335-all110 lit px 24086938; master over identity, median per colour R 1.0000 G 1.0000 B 1.0001; p10..p90 B 0.9974..1.0030
+   parity y0 x0: R 1.0000 G 1.0000 B 1.0001
+   parity y0 x1: R 1.0000 G 1.0000 B 1.0001
+   parity y1 x0: R 1.0000 G 1.0000 B 1.0001
+   parity y1 x1: R 1.0000 G 1.0000 B 1.0001
+g335-b110 lit px 24086938; master over identity, median per colour R 0.9873 G 0.9855 B 1.0314; p10..p90 B 1.0269..1.0373
+   parity y0 x0: R 0.9874 G 0.9856 B 1.0314
+   parity y0 x1: R 0.9872 G 0.9855 B 1.0314
+   parity y1 x0: R 0.9873 G 0.9855 B 1.0313
+   parity y1 x1: R 0.9874 G 0.9856 B 1.0315

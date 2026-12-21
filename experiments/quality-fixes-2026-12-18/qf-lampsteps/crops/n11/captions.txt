@@ -1,0 +1,37 @@
+qf-lampsteps, question 3c: night 11's close-up (stack-1797591159745-115392, not published), today against evenly lit.
+
+Panels left to right:
+  1 today         the capture as shot, rendered by build c22b (master cc01f466, byte-identical to the depth window
+                  review's Coff), exported with the veil lane's saved GlitterWeevil recipe (today-recipe.json:
+                  contrast 20, highlights 30, vibrance 50, saturation 10, adaptive look and ground key as the
+                  scratch desktop of candidate 22 saved them)
+  2 evenly lit,   a scratch copy of the capture with every frame's light over black scaled per CFA site to the
+    matched       dimmest plane's (equalise.py; gains 0.74 to 1.00), rendered with the same build, settings and
+                  map (master 476f49d2), exported with the same recipe and ONE global offset of +0.32 EV
+                  (exposure 0.3201 = log2(1 / 0.801), the bright side's measured ratio), so the pronotum matches
+                  today's within 4 %. The eye then reads about 17 % brighter than today's eye level, because it is
+                  shown under the pronotum's light, not the dimmer light its own planes had.
+  3 evenly lit,   the same master and recipe with no offset: the whole picture about 0.80 of today's.
+    as rendered
+Exports: the qf-clidevelop CLI build (strehl 0.1.0-alpha.6, fb8c0703b4bc), `develop --recipe ... --export-presets
+<scratch copy of the owner's> --preset HDR|Web`. HDR: AVIF Rec.2020 PQ, full size. Web: AVIF, 2546 px long edge.
+Transforms (crops.py, one per file): T1 PQ to nits / 203, Rec.2020 to Rec.709, knee at 0.8, sRGB; T2 = T1 at +4
+stops (white at about 12.7 nits), to see the dark eye. Origins are in each export's own pixels; HDR windows are the
+veil lane's (qf-veilseam rule57 pairs) widened to squares of 320 px starting 60 px higher.
+
+n11-HDR-1-eye-strongest-T2-462-4000-320   the eye beside the step (the veil lane's window 1); the edge with the
+                                          pronotum runs down the right quarter. Look at the grey haze on the eye
+                                          16 to 48 px left of the edge: weaker in panel 2.
+n11-HDR-1-eye-strongest-T1-462-4000-320   the same at T1
+n11-HDR-2-eye-second-T2-463-4132-320      window 2
+n11-HDR-3-bright-side-T2-702-4000-320     the bright side: must not lose light or gain a dark rim (panel 2 matched)
+n11-HDR-5-far-T2-4652-3068-200            far from the step
+n11-Web-0-step-overview-T2-80-991-320     the whole step at Web size, x2
+n11-Web-1-eye-T2-110-1050-128             the eye's edge at Web size, x4
+n11-Web-5-far-T2-1246-822-128             far from the step at Web size, x4
+
+Measured on the same exports (the review's vsexport.py, rows 4100..4250, nits, the far edge by the P10to20 rule):
+the eye's excess over its own level 100..150 px in, at 16 / 24 / 32 px:
+  HDR  today 0.85 / 0.60 / 0.41 nits (0.45 / 0.32 / 0.22 of the eye level); matched 0.31 / 0.19 / 0.17 (0.14 / 0.08 / 0.07)
+  Web  today 0.97 / 0.63 / 0.53 nits (0.51 / 0.33 / 0.28); matched 0.50 / 0.35 / 0.21 (0.23 / 0.16 / 0.10)
+Bright side +4..+40 px: HDR today 20.05, matched 20.82 nits; Web 21.26, 22.18.

@@ -1,0 +1,4 @@
+# qf-review-lampsteps, the noise-matched evenly lit arm: the lane's gains plus model-consistent noise; the lane's maps re-keyed.
+stack n11-n C:\strehl-scratch\impl\qf-review-lampsteps\caps\n11n\stack-1797591159745-115392 MAP_FROM=C:\strehl-scratch\impl\qf-review-lampsteps\maps\n-full.warpmap.txt
+stack n11-n-P41to46 C:\strehl-scratch\impl\qf-review-lampsteps\caps\n11n\stack-1797591159745-115392 MAP_FROM=C:\strehl-scratch\impl\qf-review-lampsteps\maps\n-P41to46.warpmap.txt EXE=C:\strehl-scratch\impl\qf-lampsteps\builds\rv2\strehl-cli.exe STREHL_QF_PLANE_WINDOW=41-46
+stack n11-n-P47to52 C:\strehl-scratch\impl\qf-review-lampsteps\caps\n11n\stack-1797591159745-115392 MAP_FROM=C:\strehl-scratch\impl\qf-review-lampsteps\maps\n-P47to52.warpmap.txt EXE=C:\strehl-scratch\impl\qf-lampsteps\builds\rv2\strehl-cli.exe STREHL_QF_PLANE_WINDOW=47-52

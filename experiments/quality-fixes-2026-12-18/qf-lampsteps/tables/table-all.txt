@@ -1,0 +1,38 @@
+capture | tier | groups | inside med % | p90 | max | >2 % | >5 % | between med % | p90 | max | >2 % | >5 % | abrupt max % | level range % | planted 1.02 read
+s1 | base | 8/8 | 1.38 | 5.76 | 12.90 | 2 | 1 | 1.58 | 5.16 | 9.40 | 3 | 1 | 7.95 | 12.90 | 1.0200
+s1 | highlight@65556 | 0/4 | - | - | - | - | - | - | - | - | - | - | - | 0.00 | -
+s1 | highlight@65736 | 0/4 | - | - | - | - | - | - | - | - | - | - | - | 0.00 | -
+s2-warm | base | 12/12 | 1.46 | 17.71 | 24.06 | 5 | 4 | 5.73 | 16.89 | 19.46 | 8 | 6 | 19.17 | 28.02 | 1.0200
+s2-cold | base | 4/4 | 2.24 | 9.39 | 12.09 | 2 | 1 | 3.82 | 14.55 | 17.24 | 3 | 1 | 12.92 | 18.14 | 1.0200
+ggs | base | 135/135 | 0.33 | 0.62 | 1.71 | 0 | 0 | 0.10 | 0.34 | 1.36 | 0 | 0 | 1.19 | 4.10 | 1.0200
+ggs | highlight@65551 | 68/68 | 0.37 | 0.58 | 1.12 | 0 | 0 | 0.15 | 0.66 | 1.81 | 0 | 0 | 2.02 | 4.82 | 1.0200
+ggs-ladder | base | 135/135 | 0.98 | 2.62 | 11.93 | 21 | 8 | 0.86 | 2.45 | 9.27 | 26 | 2 | 10.05 | 14.22 | 1.0200
+ggs-ladder | highlight@65551 | 68/68 | 0.80 | 2.17 | 5.66 | 8 | 2 | 1.14 | 2.45 | 9.47 | 14 | 1 | 10.43 | 10.74 | 1.0199
+ggs-ladder | highlight@65661 | 68/68 | 0.82 | 1.70 | 6.42 | 6 | 1 | 1.10 | 2.77 | 8.12 | 17 | 1 | 7.56 | 19.65 | 1.0200
+gs | base | 190/190 | 0.28 | 0.56 | 2.51 | 1 | 0 | 0.17 | 0.46 | 0.93 | 0 | 0 | 0.81 | 4.76 | 1.0200
+gs | highlight@65566 | 0/91 | - | - | - | - | - | - | - | - | - | - | - | 0.00 | -
+weevil | base | 205/205 | 0.10 | 0.30 | 0.84 | 0 | 0 | 0.06 | 0.16 | 0.45 | 0 | 0 | 0.48 | 3.65 | 1.0200
+dfly | base | 162/162 | 0.27 | 0.76 | 1.16 | 0 | 0 | 0.17 | 0.45 | 1.70 | 0 | 0 | 1.54 | 8.88 | 1.0200
+dfly | highlight@65576 | 76/76 | 0.45 | 1.06 | 1.73 | 0 | 0 | 0.50 | 1.03 | 1.68 | 0 | 0 | 1.63 | 18.55 | 1.0194
+bfly | base | 99/99 | 0.18 | 0.44 | 0.87 | 0 | 0 | 0.13 | 0.42 | 0.97 | 0 | 0 | 1.09 | 1.91 | 1.0200
+bfly | highlight@65546 | 50/50 | 0.20 | 0.49 | 0.73 | 0 | 0 | 0.21 | 0.63 | 0.98 | 0 | 0 | 0.98 | 1.98 | 1.0200
+bfly | highlight@65636 | 29/50 | 0.42 | 0.66 | 0.90 | 0 | 0 | 0.45 | 1.17 | 1.76 | 0 | 0 | 1.88 | 3.46 | 1.0200
+n11 | base | 64/64 | 0.98 | 3.55 | 9.67 | 13 | 5 | 0.64 | 3.25 | 10.18 | 10 | 2 | 8.68 | 23.78 | 1.0200
+n11 | highlight@65544 | 32/32 | 0.93 | 2.56 | 19.81 | 6 | 1 | 0.89 | 8.01 | 15.23 | 8 | 5 | 15.03 | 28.36 | 1.0200
+n11 | highlight@851978 | 32/32 | 1.01 | 2.79 | 19.33 | 6 | 2 | 0.94 | 6.03 | 18.38 | 10 | 5 | 17.71 | 23.85 | 1.0200
+
+s1 shift control (2 photosites), |read - 1| max: x 0.02 %, y 0.02 %
+s2-warm shift control (2 photosites), |read - 1| max: x 0.02 %, y 0.03 %
+s2-cold shift control (2 photosites), |read - 1| max: x 0.02 %, y 0.02 %
+ggs shift control (2 photosites), |read - 1| max: x 0.09 %, y 0.04 %
+ggs base / companion highlight@65551 ratio over its median: |dev| median 0.08 %, max 0.77 %, >2 % 0
+ggs-ladder shift control (2 photosites), |read - 1| max: x 0.39 %, y 0.78 %
+ggs-ladder base / companion highlight@65551 ratio over its median: |dev| median 0.66 %, max 6.55 %, >2 % 11
+gs shift control (2 photosites), |read - 1| max: x 0.27 %, y 0.12 %
+weevil shift control (2 photosites), |read - 1| max: x 0.03 %, y 0.08 %
+dfly shift control (2 photosites), |read - 1| max: x 0.42 %, y 0.44 %
+bfly shift control (2 photosites), |read - 1| max: x 0.45 %, y 1.30 %
+bfly base / companion highlight@65546 ratio over its median: |dev| median 0.10 %, max 0.70 %, >2 % 0
+n11 shift control (2 photosites), |read - 1| max: x 0.10 %, y 0.19 %
+n11 base / companion highlight@65544 ratio over its median: |dev| median 0.69 %, max 11.87 %, >2 % 7
+n11 base / companion highlight@851978 ratio over its median: |dev| median 0.72 %, max 9.84 %, >2 % 5
