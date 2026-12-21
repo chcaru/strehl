@@ -514,7 +514,11 @@ fn superseded(image_key: u64, key: u64) -> bool {
 }
 
 /// The slot for `key`, made the newest; old ones are forgotten by count and
-/// bytes (never one being built).
+/// bytes, never one being built and never an empty one a caller still holds
+/// (hunt log Q65: between this call and its caller's mark as building, an
+/// empty slot forgotten here would let a second caller build the same field
+/// beside it). An empty slot only the cache holds (its build failed or was
+/// stopped) may go: every new holder is made here, under the cache's lock.
 fn slot(key: u64) -> Arc<Slot> {
     let mut fields = FIELDS.lock().unwrap_or_else(|e| e.into_inner());
     // Tests only: a field a test holds pinned comes back if the tests
@@ -546,12 +550,15 @@ fn slot(key: u64) -> Arc<Slot> {
         if fields.len() <= REMEMBERED && total <= REMEMBERED_BYTES {
             break;
         }
-        // The oldest that is not being built, and not the new one.
+        // The oldest that is ready, or empty and held by nobody else, and
+        // not the new one.
         let Some(i) = (0..fields.len() - 1).find(|&i| {
-            !matches!(
-                *fields[i].1.state.lock().unwrap_or_else(|e| e.into_inner()),
-                SlotState::Building
-            )
+            let held = Arc::strong_count(&fields[i].1) > 1;
+            match *fields[i].1.state.lock().unwrap_or_else(|e| e.into_inner()) {
+                SlotState::Ready(_) => true,
+                SlotState::Empty => !held,
+                SlotState::Building => false,
+            }
         }) else {
             break;
         };

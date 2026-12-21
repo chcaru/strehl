@@ -1,0 +1,17 @@
+# Review qf-smallfixes, batch 1. Head = this review's build of 0e2463b24 (package\strehl.exe); base = candidate 22's package (c22b),
+# whose crates equal the lane base, main of 2026-12-20 (git diff from 0a8c6eb6e -- crates is empty).
+# Q63, planted: one alignment map for both subsets (head, STREHL_ALIGN_TILES=infocus), then five renders on it.
+align q63-map C:\strehl-scratch\impl\qf-review-smallfixes\q63\dfly-p1-6 C:\strehl-scratch\impl\qf-review-smallfixes\package\strehl.exe
+stack q63-head-plant C:\strehl-scratch\impl\qf-review-smallfixes\q63\dfly-p1-6-plant MAP_FROM=C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt KEEP=1
+stack q63-base-plant C:\strehl-scratch\impl\qf-review-smallfixes\q63\dfly-p1-6-plant MAP_FROM=C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt EXE=C:\strehl-scratch\impl\integration\c22b\package\strehl-cli.exe KEEP=1
+stack q63-base-plant-lift C:\strehl-scratch\impl\qf-review-smallfixes\q63\dfly-p1-6-plant MAP_FROM=C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt EXE=C:\strehl-scratch\impl\integration\c22b\package\strehl-cli.exe STREHL_HIGHLIGHT_PINNED_HUE=lift
+stack q63-head-ctl C:\strehl-scratch\impl\qf-review-smallfixes\q63\dfly-p1-6 MAP_FROM=C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt
+stack q63-base-ctl C:\strehl-scratch\impl\qf-review-smallfixes\q63\dfly-p1-6 MAP_FROM=C:\strehl-scratch\impl\qf-review-smallfixes\renders\work\q63-map\map.txt EXE=C:\strehl-scratch\impl\integration\c22b\package\strehl-cli.exe
+# Reference masters with this review's build, alignment pinned to qf-restack's maps (as the lane's batch).
+stack ladder D:\StrehlCaptures\stack-1796555766941-2293 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt
+stack ggs D:\StrehlCaptures\stack-1796516720085-650 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+# Q63 explanation: the ladder with the lift forced on every fused frame.
+stack ladder-lift D:\StrehlCaptures\stack-1796555766941-2293 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt STREHL_HIGHLIGHT_PINNED_HUE=lift
+# Q52: strehl align on the ladder with this review's build, tiles switch set and unset.
+align q52-ladder-set D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\qf-review-smallfixes\package\strehl.exe
+align q52-ladder-unset D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\qf-review-smallfixes\package\strehl.exe STREHL_ALIGN_TILES=-

@@ -1629,14 +1629,43 @@ struct MeasuredMap {
 
 static LAST_MAP: std::sync::Mutex<Option<MeasuredMap>> = std::sync::Mutex::new(None);
 
+/// Hunt log Q19: how the result's plane px map to the reference frame's,
+/// for a consumer lining the depth map up with the RAWs or aligned frames.
+/// `fit` is the render's cover fit and `plane` the plane's width and height;
+/// placements act about the plane centre (`strehl_core::align`), so the
+/// scale path's `k` reads the reference frame at `centre + k (p - centre)`.
+fn cover_json(fit: Option<crate::align_cmd::CoverFit>, plane: [usize; 2]) -> serde_json::Value {
+    use crate::align_cmd::CoverFit;
+    let centre = [plane[0] as f64 * 0.5, plane[1] as f64 * 0.5];
+    match fit {
+        Some(CoverFit::Scaled(k)) => serde_json::json!({
+            "mode": "scaled",
+            "k": k,
+            "centre_plane_px": centre,
+            "reference_plane_px": "centre + k * (result plane px - centre)",
+        }),
+        Some(CoverFit::Cropped { k, rect }) => serde_json::json!({
+            "mode": "cropped",
+            "k": k,
+            "scale": 1.0,
+            "rect_plane_px": [rect.x, rect.y, rect.width, rect.height],
+            "reference_plane_px": "result plane px, already offset by the analysis origin",
+        }),
+        Some(CoverFit::Uncovered) => serde_json::json!({ "mode": "uncovered", "k": 1.0 }),
+        None => serde_json::json!({ "mode": "unaligned" }),
+    }
+}
+
 /// Writes the depth map beside `out` when [`MAP_ENV`] is on and this render
 /// measured one; `frames` are the folded frames in index order, `origin`
-/// and `size` the analysis domain in plane px. Returns what it wrote.
+/// and `size` the analysis domain in plane px, `cover` the render's cover
+/// fit and the plane's size ([`cover_json`]). Returns what it wrote.
 pub(super) fn write_map(
     out: &std::path::Path,
     frames: &[std::path::PathBuf],
     origin: [usize; 2],
     size: [usize; 2],
+    cover: (Option<crate::align_cmd::CoverFit>, [usize; 2]),
 ) -> Result<Option<std::path::PathBuf>> {
     let Some(m) = LAST_MAP.lock().unwrap_or_else(|e| e.into_inner()).take() else {
         return Ok(None);
@@ -1674,6 +1703,7 @@ pub(super) fn write_map(
         "pages": ["focus: fractional index into frames", "contrast: the peak's, 0 where filled from neighbours"],
         "placed_frames": m.placed,
         "frames": names,
+        "cover": cover_json(cover.0, cover.1),
     });
     std::fs::write(&json, serde_json::to_vec_pretty(&sidecar)?)?;
     eprintln!(
@@ -1754,7 +1784,13 @@ mod tests {
         });
         let frames: Vec<std::path::PathBuf> =
             (0..6).map(|i| format!("frame-{i:06}.ARW").into()).collect();
-        let tif = write_map(&out, &frames, [4, 6], [24, 16]).unwrap().unwrap();
+        let cover = (
+            Some(crate::align_cmd::CoverFit::Scaled(0.9872)),
+            [9504, 6336],
+        );
+        let tif = write_map(&out, &frames, [4, 6], [24, 16], cover)
+            .unwrap()
+            .unwrap();
         assert_eq!(tif, dir.join("render.depth.tif"));
         let mut decoder = tiff::decoder::Decoder::new(std::fs::File::open(&tif).unwrap()).unwrap();
         assert_eq!(decoder.dimensions().unwrap(), (3, 2));
@@ -1767,10 +1803,40 @@ mod tests {
             serde_json::from_slice(&std::fs::read(dir.join("render.depth.json")).unwrap()).unwrap();
         assert_eq!(side["cells"], serde_json::json!([3, 2]));
         assert_eq!(side["frames"][5], "frame-000005.ARW");
+        // Hunt log Q19: the cover scale and its centre, so a consumer can
+        // line the map up with the frames (k 0.9872: the review's render).
+        assert_eq!(side["cover"]["mode"], "scaled");
+        assert_eq!(side["cover"]["k"], 0.9872);
+        assert_eq!(
+            side["cover"]["centre_plane_px"],
+            serde_json::json!([4752.0, 3168.0])
+        );
         assert!(
-            write_map(&out, &frames, [0, 0], [1, 1]).unwrap().is_none(),
+            write_map(&out, &frames, [0, 0], [1, 1], cover)
+                .unwrap()
+                .is_none(),
             "once"
         );
+    }
+
+    /// Hunt log Q19: a crop records its window at unity scale; no alignment
+    /// records none.
+    #[test]
+    fn the_cover_record_names_a_crop_and_no_alignment() {
+        let rect = crate::align_cmd::CropRect {
+            x: 3,
+            y: 2,
+            width: 5,
+            height: 4,
+        };
+        let crop = cover_json(
+            Some(crate::align_cmd::CoverFit::Cropped { k: 0.99, rect }),
+            [12, 8],
+        );
+        assert_eq!(crop["mode"], "cropped");
+        assert_eq!(crop["scale"], 1.0);
+        assert_eq!(crop["rect_plane_px"], serde_json::json!([3, 2, 5, 4]));
+        assert_eq!(cover_json(None, [12, 8])["mode"], "unaligned");
     }
 
     /// The fold's record takes each band's cell energy from the two blurs

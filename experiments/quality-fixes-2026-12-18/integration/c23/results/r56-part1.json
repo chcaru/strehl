@@ -1,0 +1,71 @@
+{
+ "1: c23 wrote the Q60 fields": {
+  "restore_from": "stack-1795371396674-6430",
+  "restore_fit": "seed 0.1.0-alpha.6 0"
+ },
+ "2: c22 kept A unchanged but for Q60 (same compute time)": false,
+ "2: Q60 fields of A after c22 rewrote the file": {
+  "restore_from": null,
+  "restore_fit": null
+ },
+ "2: B computed by c22, Q60 fields": {
+  "restore_from": null,
+  "restore_fit": null
+ },
+ "3: c23 kept A (as c22 wrote it)": false,
+ "3: c23 kept B (as c22 wrote it)": false,
+ "3: C computed by c23, Q60 fields": {
+  "restore_from": "stack-1795433406862-8651",
+  "restore_fit": "seed 0.1.0-alpha.6 0"
+ },
+ "compute times": {
+  "A": [
+   1797888192,
+   1797888215,
+   1797888238
+  ],
+  "B": [
+   1797888215,
+   1797888238
+  ],
+  "C": 1797888238
+ },
+ "N: refused file is computed again (time differs)": true,
+ "relief found (set before)": [
+  0.0,
+  [
+   0.800000011920929,
+   0.8
+  ],
+  [
+   0.4000000059604645,
+   0.4
+  ]
+ ],
+ "recipe equal 1=2=3": true,
+ "checks equal 1=3": true,
+ "checks differing c23 against c22": [
+  [
+   {
+    "fact": "Restored with a stored lens cutoff (0.768 cycles/px from stack-1795371396674-6430, focus 16120; this stack 23023): this stack could not measure its own (its own fits reached the limit) · 118 of 200 tiles measured (82 near clipping) · glints carried around the filter",
+    "mark": "look",
+    "title": "Optical restoration"
+   },
+   {
+    "fact": "Restored with a stored lens cutoff (0.768 cycles/px from stack-1795371396674-6430, focus 16120; this stack 23023): this stack could not measure its own · 118 of 200 tiles measured (82 near clipping) · glints carried around the filter",
+    "mark": "look",
+    "title": "Optical restoration"
+   }
+  ]
+ ],
+ "check counts": [
+  13,
+  13,
+  13
+ ],
+ "errors": [
+  null,
+  null,
+  null
+ ]
+}

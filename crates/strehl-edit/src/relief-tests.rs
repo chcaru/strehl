@@ -744,3 +744,32 @@ fn a_buffer_replaced_in_memory_at_a_loaded_masters_address_gets_its_own_field() 
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_dir(&dir);
 }
+
+/// Hunt log Q65: a slot a caller holds, still empty (between [`slot`] and its
+/// mark as building), is never forgotten, so a second caller for the same key
+/// meets the same slot and waits instead of building the field again. Slots
+/// nobody holds are forgotten as before. Keys of this test only.
+#[test]
+fn a_held_empty_slot_is_never_forgotten() {
+    const BASE: u64 = 0x5165_e3b1_0000_0000;
+    let held = slot(BASE);
+    assert!(matches!(
+        *held.state.lock().unwrap_or_else(|e| e.into_inner()),
+        SlotState::Empty
+    ));
+    // More new keys than the cache remembers, none held.
+    for i in 1..=(3 * REMEMBERED as u64) {
+        drop(slot(BASE + i));
+    }
+    let again = slot(BASE);
+    assert!(
+        Arc::ptr_eq(&held, &again),
+        "the held empty slot was forgotten: a second caller would build the same field"
+    );
+    // The control: an empty slot nobody holds is forgotten.
+    let fields = FIELDS.lock().unwrap_or_else(|e| e.into_inner());
+    assert!(
+        !fields.iter().any(|(k, _)| *k == BASE + 1),
+        "an unheld empty slot must still be forgotten"
+    );
+}

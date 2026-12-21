@@ -334,12 +334,28 @@ impl StrehlApp {
     }
 
     /// Queue a catalog stack with its saved recipe (`StackDraft`), without
-    /// opening it. Returns the queue id.
+    /// opening it, carrying the edits of its newest saved photograph as an
+    /// idle Start with that photograph open does (hunt log Q62: a queued
+    /// re-stack used to start with no recipe). Returns the queue id.
     pub(super) fn queue_stack(
         &mut self,
         id: crate::workspace_history::NodeId,
     ) -> anyhow::Result<u64> {
-        self.queue_stack_with(id, None)
+        let photo = self.saved_photograph(id);
+        self.queue_stack_with(id, photo)
+    }
+
+    /// The photograph of `stack`'s newest saved render, when it is on disk.
+    fn saved_photograph(&self, stack: crate::workspace_history::NodeId) -> Option<PathBuf> {
+        let node = self.catalog.node(stack)?;
+        node.revisions.iter().rev().find_map(|directory| {
+            self.catalog
+                .runs
+                .iter()
+                .find(|run| &run.directory == directory && run.status == "Saved")
+                .map(|run| run.output.clone())
+                .filter(|output| output.is_file())
+        })
     }
 
     /// `queue_stack`, carrying the edits of `photo` (a queued Start): frozen

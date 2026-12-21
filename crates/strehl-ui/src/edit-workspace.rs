@@ -8,9 +8,7 @@ use std::{
     sync::Arc,
     time::{Duration, Instant},
 };
-use strehl_edit::{
-    Adjustments, DevelopmentRecipe, ImageOrigin, LinearImage, RegionAdjustment, RegionShape,
-};
+use strehl_edit::{Adjustments, DevelopmentRecipe, LinearImage, RegionAdjustment, RegionShape};
 
 #[path = "edit-magic.rs"]
 mod magic;
@@ -1590,46 +1588,10 @@ impl EditorState {
     }
 }
 
-/// The recipe a photograph opens with: a dark ground is measured from the
-/// master and seeded as the backdrop's ground key (the engine's GT1, which
-/// keys `result.tiff`; owner, 2026-12-05: measured in Develop, not baked into
-/// the master, and offered for photographs already edited too). Runs on the
-/// loader thread; nothing is written until the photograph is edited. A
-/// recipe that has a backdrop keeps it, and one whose seeded key was removed
-/// (`ground_key_seeded`) is not seeded again. `robust` is the region rule
-/// ([`strehl_edit::measure_ground_key_with`]).
-pub(crate) fn seed_ground_key(
-    image: &LinearImage,
-    mut recipe: DevelopmentRecipe,
-    robust: bool,
-) -> DevelopmentRecipe {
-    if recipe.backdrop.is_some()
-        || recipe.ground_key_seeded
-        || image.origin != ImageOrigin::SceneLinear
-    {
-        return recipe;
-    }
-    let started = Instant::now();
-    match strehl_edit::measure_ground_key_with(image, robust) {
-        Ok(key) => {
-            eprintln!(
-                "ground key      : seeded on opening ({:.2} s): background {:.1} % of the frame, \
-                 pedestal {:.6}, threshold {:.6}",
-                started.elapsed().as_secs_f64(),
-                100.0 * key.background_share,
-                key.median,
-                key.backdrop.threshold
-            );
-            recipe.backdrop = Some(key.backdrop);
-            recipe.ground_key_seeded = true;
-        }
-        Err(why) => eprintln!(
-            "ground key      : not seeded ({:.2} s): {why}",
-            started.elapsed().as_secs_f64()
-        ),
-    }
-    recipe
-}
+/// The recipe a photograph opens with ([`strehl_edit::seed_ground_key`], which
+/// the command line's `develop --seed-ground-key` calls too). Runs on the
+/// loader thread; nothing is written until the photograph is edited.
+pub(crate) use strehl_edit::seed_ground_key;
 
 /// The load warning when the photograph's dots file cannot be read.
 pub(crate) const UNREAD_SPOTS_WARNING: &str = "The cleared dust dots could not be read (a damaged file, or \

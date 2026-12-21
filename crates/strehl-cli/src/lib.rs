@@ -198,6 +198,7 @@ enum Command {
     #[cfg(feature = "research-lens-warp")]
     LensResearch(lens_research::Args),
     /// Re-develop a saved scene-linear master without restacking.
+    #[command(after_help = develop_cmd::LIMITS)]
     Develop(develop_cmd::DevelopArgs),
 
     /// Import supported XMP numeric controls into a portable development recipe.

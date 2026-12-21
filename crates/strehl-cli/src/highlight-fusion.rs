@@ -934,7 +934,11 @@ fn decode_companion_traced(r: &CompanionRef) -> Result<Arc<Loaded>> {
     // Lane qf-pinned-auto: the companion's own clipping, counted on the
     // decoded samples before a ladder rewrites them, only for `auto`.
     let auto = matches!(pinned_hue(), Ok(PinnedHue::Auto));
-    let own = if auto { clipped_photosites(&m1) } else { 0 };
+    let own = if auto {
+        group_clipped_photosites(&m1, group.as_ref())
+    } else {
+        0
+    };
     // Survey N13: the plane's shorter highlight groups, fused into this one.
     let (ladder, rung_clipped) = if r.rungs.is_empty() {
         (None, Vec::new())
@@ -1183,7 +1187,7 @@ fn merge_ladder(
     let clipped: Vec<usize> = decoded
         .iter()
         .map(|rung| match (&rung.frames, count) {
-            (Ok((f, _)), true) => clipped_photosites(f),
+            (Ok((f, g)), true) => group_clipped_photosites(f, g.as_ref()),
             _ => 0,
         })
         .collect();
@@ -1984,6 +1988,16 @@ pub(crate) fn clipped_photosites(frame: &strehl_raw::Frame) -> usize {
             row.iter().map(|&v| usize::from(v >= at)).sum::<usize>()
         })
         .sum()
+}
+
+/// [`clipped_photosites`] of a highlight group as the gather assembles it:
+/// member 1 and, unless the group is used as member 1 alone, its other three
+/// members (hunt log Q63: the lift acts on the assembled group, so a glint
+/// pinned only in member 2, 3 or 4 counts). Only `auto`'s choice reads it,
+/// at its threshold of one photosite, so summing over members or counting
+/// their union gives the same choice.
+fn group_clipped_photosites(m1: &strehl_raw::Frame, group: Option<&MeasuredGroup>) -> usize {
+    clipped_photosites(m1) + group.map_or(0, |g| g.members.iter().map(clipped_photosites).sum())
 }
 
 /// [`PinnedHue::Lift`]: a colour counts as clipped from this share of the
@@ -4642,6 +4656,34 @@ fn loader_plan() -> (usize, usize) {
 /// Counts fold passes, so a pass's companion loader stops when it ends.
 static PASS_GEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
+/// For tests elsewhere in the crate (hunt log Q45, the review's change):
+/// open a pass whose companions are only named, as a render with highlight
+/// groups does before its decoders plan.
+#[cfg(test)]
+pub(crate) fn open_named_pass_for_tests() {
+    *pass().write().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(Pass {
+        paths: Vec::new(),
+        placements: Vec::new(),
+        first: HashMap::new(),
+        uses: HashMap::new(),
+        position: HashMap::new(),
+        cap: LOADED_KEPT,
+        full: PlaneGeometry {
+            width: 8,
+            height: 8,
+        },
+        rect: [0, 0, 8, 8],
+        carry: false,
+    }));
+}
+
+/// For tests elsewhere in the crate: wait for companion `key`'s shift as a
+/// decoder does; true when the wait ended without one.
+#[cfg(test)]
+pub(crate) fn await_shift_for_tests(key: &str) -> bool {
+    await_shift(key).is_none()
+}
+
 /// The pass's decoders plan no more.
 pub(crate) fn end_pass() {
     PASS_GEN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -4924,7 +4966,7 @@ pub(crate) fn report_use() {
         s.fused.len(),
         s.refused.values().next().map(String::as_str),
         raised.then(|| if ceiling_guarded() { "held" } else { "raised" }),
-        still_clipped(&s).map(|c| (c, lifted(&s))),
+        still_clipped(&s).map(|c| (c, lifted(&s).is_some())),
     );
 }
 
@@ -4962,13 +5004,18 @@ fn still_clipped(s: &Stats) -> Option<StillClipped> {
     })
 }
 
-/// Whether the clipped colours were lifted: `lift`, or `auto` on at least one
-/// fused frame.
-fn lifted(s: &Stats) -> bool {
+/// Whether the clipped colours were lifted (`lift`, or `auto` on at least
+/// one fused frame), as the value of [`PINNED_HUE_ENV`] in force (hunt log
+/// Q64: the line named `lift` under `auto`).
+fn lifted(s: &Stats) -> Option<&'static str> {
     match pinned_hue() {
-        Ok(PinnedHue::Lift) => true,
-        Ok(PinnedHue::Auto) => s.fused.values().any(|r| r.auto.is_some_and(|(l, _)| l)),
-        _ => false,
+        Ok(PinnedHue::Lift) => Some("lift"),
+        Ok(PinnedHue::Auto) => s
+            .fused
+            .values()
+            .any(|r| r.auto.is_some_and(|(l, _)| l))
+            .then_some("auto"),
+        _ => None,
     }
 }
 
@@ -4994,8 +5041,9 @@ fn auto_note(s: &Stats) -> Option<String> {
 }
 
 /// The plain words for [`still_clipped`], as the render's highlights line
-/// and the desktop's check say them.
-fn still_clipped_words(c: StillClipped, lifted: bool) -> String {
+/// and the desktop's check say them; `lifted` is the setting in force when
+/// the clipped colours were lifted.
+fn still_clipped_words(c: StillClipped, lifted: Option<&str>) -> String {
     let on = if c.planes == 1 {
         format!("plane {}", c.first)
     } else {
@@ -5003,11 +5051,9 @@ fn still_clipped_words(c: StillClipped, lifted: bool) -> String {
     };
     format!(
         "highlights still clipped in the shortest exposure on {on}; colour there is not true{}",
-        if lifted {
-            " (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)"
-        } else {
-            ""
-        }
+        lifted.map_or(String::new(), |setting| format!(
+            " (clipped colours lifted, {PINNED_HUE_ENV}={setting})"
+        ))
     )
 }
 
@@ -6073,6 +6119,64 @@ mod tests {
         assert_eq!(clipped_photosites(&h), 0);
     }
 
+    /// Hunt log Q63: `auto` counts every member of the group the gather
+    /// assembles, so a glint pinned only in member 2, 3 or 4 takes the lift
+    /// path; a group with no member at the pin stays on the off path.
+    #[test]
+    fn the_auto_count_reads_every_member_of_a_four_shot_group() {
+        let dark = |x: f32, y: f32| {
+            let _ = (x, y);
+            100.0
+        };
+        let frame = || scene_frame(1.0, 7, &dark);
+        let group = |members: [strehl_raw::Frame; 3]| MeasuredGroup {
+            members,
+            offsets: [(0, 0); 4],
+            gains: [1.0; 4],
+            residuals: None,
+            keep: true,
+            noise_scales: None,
+        };
+        let m1 = frame();
+        let black = m1.levels.black;
+        let (_, _, pin) = ramp_levels(f32::from(CONTAINER_MAX_DN) - black);
+        let at = (black + pin).ceil() as u16;
+        let plant = |f: &mut strehl_raw::Frame, n: usize| {
+            let (ax, ay, w) = (f.active.x, f.active.y, f.active.width);
+            for i in 0..n {
+                f.data[(ay + i / w) * f.stride + ax + i % w] = at;
+            }
+        };
+        // The control: no member at the pin, the off path.
+        let none = group([frame(), frame(), frame()]);
+        assert_eq!(group_clipped_photosites(&m1, Some(&none)), 0);
+        // Pinned in one member other than member 1 only.
+        for k in 0..3 {
+            let mut members = [frame(), frame(), frame()];
+            plant(&mut members[k], 2);
+            let g = group(members);
+            assert_eq!(clipped_photosites(&m1), 0, "member 1 holds none");
+            assert_eq!(
+                group_clipped_photosites(&m1, Some(&g)),
+                2,
+                "member {} pinned alone",
+                k + 2
+            );
+            assert_eq!(
+                auto_choice(group_clipped_photosites(&m1, Some(&g))),
+                PinnedHue::Lift
+            );
+        }
+        // Every member counts; a demoted group (member 1 alone) counts it.
+        let mut m1p = frame();
+        plant(&mut m1p, 1);
+        let mut members = [frame(), frame(), frame()];
+        plant(&mut members[0], 3);
+        plant(&mut members[2], 5);
+        assert_eq!(group_clipped_photosites(&m1p, Some(&group(members))), 9);
+        assert_eq!(group_clipped_photosites(&m1p, None), 1);
+    }
+
     /// Lane qf-pinned: the switch reads off, lift, or fails.
     #[test]
     fn the_pinned_hue_switch_is_off_unless_lift_and_refuses_anything_else() {
@@ -6147,7 +6251,7 @@ mod tests {
             })
         );
         assert_eq!(
-            still_clipped_words(still_clipped(&s).unwrap(), false),
+            still_clipped_words(still_clipped(&s).unwrap(), None),
             "highlights still clipped in the shortest exposure on plane 40; colour there is not true"
         );
         put(&mut s, 4, 32_903);
@@ -6155,14 +6259,50 @@ mod tests {
         let c = still_clipped(&s).unwrap();
         assert_eq!((c.planes, c.first, c.last), (3, 4, 137));
         assert_eq!(
-            still_clipped_words(c, false),
+            still_clipped_words(c, None),
             "highlights still clipped in the shortest exposure on 3 planes (4 to 137); colour there is \
              not true"
         );
         assert!(
-            still_clipped_words(c, true)
+            still_clipped_words(c, Some("lift"))
                 .ends_with("not true (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=lift)")
         );
+        assert!(
+            still_clipped_words(c, Some("auto"))
+                .ends_with("not true (clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE=auto)")
+        );
+    }
+
+    /// Hunt log Q64: the highlights line names the setting in force. With
+    /// the variable unset (this test binary's case) that is `auto`, and a
+    /// still-clipped plane that took the lift path must not read `=lift`.
+    #[test]
+    fn the_highlights_line_names_the_pinned_hue_setting_in_force() {
+        let setting = pinned_hue().expect("the test binary runs with a valid setting");
+        let mut s = Stats::default();
+        s.fused.insert(
+            40,
+            Record {
+                companion_pinned: 300,
+                auto: Some((true, 300)),
+                ..Default::default()
+            },
+        );
+        let line = summary_of(&s).expect("a fused plane gives a line");
+        let named = match setting {
+            PinnedHue::Auto => "auto",
+            PinnedHue::Lift => "lift",
+            PinnedHue::Off => return,
+        };
+        assert!(
+            line.contains(&format!(
+                "(clipped colours lifted, STREHL_HIGHLIGHT_PINNED_HUE={named})"
+            )),
+            "{line}"
+        );
+        if setting == PinnedHue::Auto {
+            assert!(!line.contains("STREHL_HIGHLIGHT_PINNED_HUE=lift"), "{line}");
+        }
     }
 
     /// `lift` on raw samples of one photosite with the A7CR's balance.

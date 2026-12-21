@@ -245,6 +245,10 @@ impl LinearImage {
                             linear[x * 4 + 3] = 1.0;
                         }
                     }
+                    // Tests only: a test can cancel once some rows are
+                    // developed, so the cancel lands during the development.
+                    #[cfg(test)]
+                    tests::row_developed(cancelled);
                     Ok(())
                 })?;
         }

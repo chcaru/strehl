@@ -1,0 +1,338 @@
+[
+ {
+  "tag": "dfly-c23-cpu",
+  "build": "c23",
+  "fold": "cpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308",
+  "input_unchanged": true,
+  "wall_s": 1039.5,
+  "host_cpu_mean_pct": 25,
+  "lowest_available_gb": 11.5,
+  "peak_private_gb": 31.68,
+  "lift_path_last": [
+   "0",
+   "151"
+  ]
+ },
+ {
+  "tag": "dfly-c23-gpu",
+  "build": "c23",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308",
+  "input_unchanged": true,
+  "wall_s": 77.4,
+  "host_cpu_mean_pct": 42,
+  "lowest_available_gb": 31.7,
+  "peak_private_gb": 31.28,
+  "lift_path_last": [
+   "0",
+   "151"
+  ]
+ },
+ {
+  "tag": "ggs-c23-cpu",
+  "build": "c23",
+  "fold": "cpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f",
+  "input_unchanged": true,
+  "wall_s": 1068.9,
+  "host_cpu_mean_pct": 37,
+  "lowest_available_gb": 12.2,
+  "peak_private_gb": 31.22,
+  "lift_path_last": [
+   "135",
+   "135"
+  ]
+ },
+ {
+  "tag": "ggs-c23-gpu",
+  "build": "c23",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f",
+  "input_unchanged": true,
+  "wall_s": 65.9,
+  "host_cpu_mean_pct": 36,
+  "lowest_available_gb": 33.1,
+  "peak_private_gb": 30.79,
+  "lift_path_last": [
+   "135",
+   "135"
+  ]
+ },
+ {
+  "tag": "gs-c23-cpu",
+  "build": "c23",
+  "fold": "cpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "54092a1e55f2700632fcd156b8daff509f885137f711965aa338b6c92a6af3ec",
+  "master_sha256": "af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74",
+  "input_unchanged": true,
+  "wall_s": 1216.4,
+  "host_cpu_mean_pct": 24,
+  "lowest_available_gb": 13.1,
+  "peak_private_gb": 31.54,
+  "lift_path_last": [
+   "0",
+   "182"
+  ]
+ },
+ {
+  "tag": "gs-c23-gpu",
+  "build": "c23",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74",
+  "input_unchanged": true,
+  "wall_s": 81.0,
+  "host_cpu_mean_pct": 35,
+  "lowest_available_gb": 34.4,
+  "peak_private_gb": 32.03,
+  "lift_path_last": [
+   "0",
+   "182"
+  ]
+ },
+ {
+  "tag": "gw-c23-cpu",
+  "build": "c23",
+  "fold": "cpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506",
+  "input_unchanged": true,
+  "wall_s": 1251.9,
+  "host_cpu_mean_pct": 15,
+  "lowest_available_gb": 21.8,
+  "peak_private_gb": 25.77,
+  "lift_path_last": null
+ },
+ {
+  "tag": "gw-c23-gpu",
+  "build": "c23",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506",
+  "input_unchanged": true,
+  "wall_s": 79.0,
+  "host_cpu_mean_pct": 32,
+  "lowest_available_gb": 36.7,
+  "peak_private_gb": 24.79,
+  "lift_path_last": null
+ },
+ {
+  "tag": "lad-c22-cpu",
+  "build": "c22",
+  "fold": "cpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4",
+  "master_sha256": "6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e",
+  "input_unchanged": true,
+  "wall_s": 1014.3,
+  "host_cpu_mean_pct": 24,
+  "lowest_available_gb": 16.5,
+  "peak_private_gb": 32.01,
+  "lift_path_last": [
+   "8",
+   "135"
+  ]
+ },
+ {
+  "tag": "lad-c22-gpu",
+  "build": "c22",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4",
+  "master_sha256": "6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e",
+  "input_unchanged": true,
+  "wall_s": 68.0,
+  "host_cpu_mean_pct": 42,
+  "lowest_available_gb": 33.4,
+  "peak_private_gb": 32.06,
+  "lift_path_last": [
+   "8",
+   "135"
+  ]
+ },
+ {
+  "tag": "lad-c23-cpu",
+  "build": "c23",
+  "fold": "cpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e",
+  "input_unchanged": true,
+  "wall_s": 1007.6,
+  "host_cpu_mean_pct": 13,
+  "lowest_available_gb": 18.0,
+  "peak_private_gb": 32.05,
+  "lift_path_last": [
+   "12",
+   "135"
+  ]
+ },
+ {
+  "tag": "lad-c23-gpu",
+  "build": "c23",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e",
+  "input_unchanged": true,
+  "wall_s": 69.0,
+  "host_cpu_mean_pct": 43,
+  "lowest_available_gb": 32.9,
+  "peak_private_gb": 32.18,
+  "lift_path_last": [
+   "12",
+   "135"
+  ]
+ },
+ {
+  "tag": "new-ggs-gpu",
+  "build": "c23",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "54092a1e55f2700632fcd156b8daff509f885137f711965aa338b6c92a6af3ec",
+  "master_sha256": "704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f",
+  "input_unchanged": true,
+  "wall_s": 62.2,
+  "host_cpu_mean_pct": 43,
+  "lowest_available_gb": 31.2,
+  "peak_private_gb": 30.98,
+  "lift_path_last": [
+   "135",
+   "135"
+  ]
+ },
+ {
+  "tag": "new-lad-gpu",
+  "build": "c23",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "54092a1e55f2700632fcd156b8daff509f885137f711965aa338b6c92a6af3ec",
+  "master_sha256": "6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e",
+  "input_unchanged": true,
+  "wall_s": 79.8,
+  "host_cpu_mean_pct": 50,
+  "lowest_available_gb": 29.4,
+  "peak_private_gb": 32.2,
+  "lift_path_last": [
+   "12",
+   "135"
+  ]
+ },
+ {
+  "tag": "new-typ-gpu",
+  "build": "c23",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "54092a1e55f2700632fcd156b8daff509f885137f711965aa338b6c92a6af3ec",
+  "master_sha256": "cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678",
+  "input_unchanged": true,
+  "wall_s": 65.7,
+  "host_cpu_mean_pct": 63,
+  "lowest_available_gb": 28.2,
+  "peak_private_gb": 33.62,
+  "lift_path_last": [
+   "0",
+   "62"
+  ]
+ },
+ {
+  "tag": "typ-c22-cpu",
+  "build": "c22",
+  "fold": "cpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4",
+  "master_sha256": "cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678",
+  "input_unchanged": true,
+  "wall_s": 495.5,
+  "host_cpu_mean_pct": 16,
+  "lowest_available_gb": 17.0,
+  "peak_private_gb": 32.54,
+  "lift_path_last": [
+   "0",
+   "62"
+  ]
+ },
+ {
+  "tag": "typ-c22-gpu",
+  "build": "c22",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4",
+  "master_sha256": "cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678",
+  "input_unchanged": true,
+  "wall_s": 70.0,
+  "host_cpu_mean_pct": 59,
+  "lowest_available_gb": 30.3,
+  "peak_private_gb": 34.64,
+  "lift_path_last": [
+   "0",
+   "62"
+  ]
+ },
+ {
+  "tag": "typ-c23-cpu",
+  "build": "c23",
+  "fold": "cpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678",
+  "input_unchanged": true,
+  "wall_s": 493.2,
+  "host_cpu_mean_pct": 16,
+  "lowest_available_gb": 17.0,
+  "peak_private_gb": 32.42,
+  "lift_path_last": [
+   "0",
+   "62"
+  ]
+ },
+ {
+  "tag": "typ-c23-gpu",
+  "build": "c23",
+  "fold": "gpu",
+  "exit": 0,
+  "stopped": "",
+  "exe_sha256": "23857b9cb1d47777254fb77342f212a0c71bd39e98c4d3178cb03c4ceed5aadf",
+  "master_sha256": "cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678",
+  "input_unchanged": true,
+  "wall_s": 66.6,
+  "host_cpu_mean_pct": 58,
+  "lowest_available_gb": 31.8,
+  "peak_private_gb": 32.8,
+  "lift_path_last": [
+   "0",
+   "62"
+  ]
+ }
+]

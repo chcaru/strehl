@@ -1,0 +1,78 @@
+qf-clidevelop pairs, 2026-12-20. Lane impl/qf-clidevelop. Made by ../scripts/pairs.py, except
+where a line says otherwise.
+
+HOW TO READ THEM
+Every pair is the same crop of each side's own export pixels (no resampling). Sides run left to
+right in the order of the file name, with a 4 px grey rule between them.
+Transform (../scripts/pairs_lib.py): PQ codes -> nits / 203 (reference white 1.0) -> Rec.2020 to
+Rec.709 linear -> times the gain -> identity to 0.8, then a soft shoulder -> sRGB, 8 bit.
+  T1 = normal brightness (x1)
+  T2 = +4 stops (x16)
+  T3 = -2 stops (x1/4)
+z1 is native (one export pixel per screen pixel); z3 and z4 enlarge the same crop 3 or 4 times
+with nearest neighbour. Origins are the (x, y) of the crop's top-left pixel in that export; crops
+are square.
+Per side there are also two more files:
+  <stem>-<side>.avif    the crop's own 10-bit PQ codes, written losslessly (BT.2020 / PQ, matrix
+                        identity; checked to decode to the same codes), for an HDR screen;
+  <stem>-<side>-T1.png  the T1 view as a 16-bit PNG.
+
+INPUTS
+All are scratch exports, made by this lane's command line from copies of the run folders'
+master.tiff and result.strehl-edits.json, with the owner's presets copied. The library was not
+written.
+Green-gold scarab, run strehl-1797767951276-29528-0 (master 3f079b9d..., edits 59ce1ab1...):
+  today    acc/ggs-cli-HDR.avif, acc/ggs-cli-Web.avif: the saved edits, presets HDR and Web. Equal
+           byte for byte to the scratch desktop's (candidate 22) exports of the same photograph.
+  healed   p2/ggs-heal-d-HDR.avif, p2/ggs-heal-d-Web.avif: the same plus one Develop heal (centre
+           (4319.5, 4683.5), radius 7 x 8 px, source 20 px straight up). Only `heals` differs.
+  nodisc   p2/ggs-nodisc-HDR.avif: the saved edits with STREHL_GROUND_KEY_DISC=off.
+  unkeyed  p2/ggs-unkeyed-HDR.avif: the saved edits with the backdrop removed (no ground key).
+Butterfly, the published butterfly's run (master 01f22a79..., edits 2528063f...), date
+2026-12-19T14:33:19, preset HDR:
+  today    acc/bfly-cli-HDR.avif: key seeded on opening, as Develop does. Equal byte for byte to the
+           published HDR file.
+  nodisc   p2/bfly-nodisc-HDR.avif: the same with STREHL_GROUND_KEY_DISC=off.
+  unkeyed  p2/bfly-unkeyed-HDR.avif: not seeded (no ground key).
+
+PART 2A: THE SCARAB'S VIOLET PLACE
+Centre about (4318, 4682) in the master and the HDR export; about (1157, 1254) at the Web size.
+Left is today, right is healed. The violet fleck is at about (78, 79) in the HDR crop and (32, 32)
+in the Web crop.
+  violet-hdr-4240-4603-160-z1-T1-today-vs-healed.png   HDR, origin (4240, 4603), 160 px, native, T1
+  violet-hdr-4240-4603-160-z1-T3-today-vs-healed.png   the same, T3
+  violet-hdr-4240-4603-160-z3-T1-today-vs-healed.png   the same crop x3, T1
+  violet-hdr-4240-4603-160-z3-T3-today-vs-healed.png   the same crop x3, T3
+  violet-web-1125-1222-64-z1-T1-today-vs-healed.png    Web (2546 px long edge), origin (1125, 1222),
+                                                       64 px, native, T1
+  violet-web-1125-1222-64-z1-T3-today-vs-healed.png    the same, T3
+  violet-web-1125-1222-64-z4-T1-today-vs-healed.png    the same crop x4, T1
+  violet-web-1125-1222-64-z4-T3-today-vs-healed.png    the same crop x4, T3
+heal-arms/: the four heal arms the choice was made from, rendered fast (HDR at speed 10, not the
+owner's speed). Crop origin (4288, 4650), 64 px; the -z6- files show it enlarged 6 times, at T1 and
+T3, today then arms a to d. Arms: a source 20 px up, radius 8 x 9; b 28 px up, 8 x 9; c 20 px up
+and 5 left, 8 x 9; d 20 px up, 7 x 8 (taken).
+
+PART 2B: THE GROUND KEY'S COLLAR
+Left is today (the key with its disc), middle nodisc, right unkeyed. Every crop is native.
+  collar-ggs-6900-3300-400-z1-T1-today-vs-nodisc-vs-unkeyed.png
+      scarab HDR, origin (6900, 3300), 400 px, T1: the elytron's edge (top right) and a free seta
+      (lower right) on the ground.
+  collar-ggs-6900-3300-400-z1-T2-today-vs-nodisc-vs-unkeyed.png         the same, T2
+  collar-bfly-hair-3200-5200-400-z1-T1-today-vs-nodisc-vs-unkeyed.png
+      butterfly HDR, origin (3200, 5200), 400 px, T1: the abdomen's hair tips on the ground. This
+      400 px tile holds the most thin pixels that lose light without the disc (34 of 100).
+  collar-bfly-hair-3200-5200-400-z1-T2-today-vs-nodisc-vs-unkeyed.png   the same, T2
+  collar-bfly-wing-9150-1400-354-z1-T1-today-vs-nodisc-vs-unkeyed.png
+      butterfly HDR, origin (9150, 1400), 354 px (to the frame's right edge), T1: the wing's outer
+      edge on the ground.
+  collar-bfly-wing-9150-1400-354-z1-T2-today-vs-nodisc-vs-unkeyed.png   the same, T2
+  collar-bfly-setae-9050-3700-400-z1-T1-today-vs-nodisc-vs-unkeyed.png
+      butterfly HDR, origin (9050, 3700), 400 px, T1: leg and antenna setae on the ground.
+  collar-bfly-setae-9050-3700-400-z1-T2-today-vs-nodisc-vs-unkeyed.png  the same, T2
+  losers-bfly-3484-5216-128-z3-T2-today-vs-nodisc-vs-losers.png
+      made by ../scripts/losers.py. Butterfly HDR, origin (3484, 5216), 128 px, enlarged x3, T2
+      only. Left today, middle nodisc, right nodisc with the 26 thin pixels that keep under half
+      their light without the disc painted magenta (the window holding most of the picture's 100).
+      PNG only: it is a marked view. All but its rightmost 12 columns lie inside the hair pair's
+      crop, whose AVIFs hold the codes.

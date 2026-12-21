@@ -1,0 +1,22 @@
+== Strehl.exe 68890624 68890624 same size True
+ build id in B at [('0x36e23bc', 'A holds its own id there'), ('0x36f2e9a', 'A holds its own id there'), ('0x3702b61', 'A holds its own id there'), ('0x37a3bac', 'A holds its own id there'), ('0x37df6e0', 'A holds its own id there')]
+ differing bytes 28
+  COFF link time                                 3 bytes, 0x118..0x11a
+  debug entry 0 time                             3 bytes, 0x3905ec4..0x3905ec6
+  debug entry 1 time                             3 bytes, 0x3905ee0..0x3905ee2
+  debug entry 2 time                             3 bytes, 0x3905efc..0x3905efe
+  debug entry 0 data type 2 (38 bytes)          16 bytes, 0x3906bd4..0x3906be3
+  UNEXPLAINED 0
+== strehl-cli.exe 34846208 34846208 same size True
+ build id in B at [('0x1ba3fe7', 'A holds its own id there'), ('0x1bc2354', 'A holds its own id there'), ('0x1bd29fa', 'A holds its own id there'), ('0x1be2631', 'A holds its own id there')]
+ differing bytes 28
+  COFF link time                                 3 bytes, 0x100..0x102
+  debug entry 0 time                             3 bytes, 0x1ced9c4..0x1ced9c6
+  debug entry 1 time                             3 bytes, 0x1ced9e0..0x1ced9e2
+  debug entry 2 time                             3 bytes, 0x1ced9fc..0x1ced9fe
+  debug entry 0 data type 2 (35 bytes)          16 bytes, 0x1cee6d4..0x1cee6e3
+  UNEXPLAINED 0
+== other files: only A [] only B []
+  differs desktop-package.json 1781 1781 equal after CRLF to LF: False
+  differs strehl-source.zip 8687335 8687335 equal after CRLF to LF: False
+  zip members 1317 1317 names equal True contents differ: []

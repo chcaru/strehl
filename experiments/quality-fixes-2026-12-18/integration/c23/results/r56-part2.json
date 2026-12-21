@@ -1,0 +1,55 @@
+{
+ "verdict": {
+  "2: c22 kept c23 entry A, all but Q60": true,
+  "A Q60 before, after c22 rewrote": [
+   {
+    "restore_from": "stack-1795371396674-6430",
+    "restore_fit": "seed 0.1.0-alpha.6 0"
+   },
+   {
+    "restore_from": null,
+    "restore_fit": null
+   }
+  ],
+  "3: c23 kept c22 entries A and B exactly": true,
+  "3: C has Q60": {
+   "restore_from": "stack-1795433406862-8651",
+   "restore_fit": "seed 0.1.0-alpha.6 0"
+  },
+  "N: A gone when the file is refused": true,
+  "S: c22 recomputes its own A": true,
+  "S: the replay gives the same record": false,
+  "runs in files": [
+   [
+    "strehl-1797767951276-29528-0"
+   ],
+   [
+    "strehl-1797718986535-79188-0",
+    "strehl-1797767951276-29528-0"
+   ],
+   [
+    "strehl-1797683000194-2892-1",
+    "strehl-1797718986535-79188-0",
+    "strehl-1797767951276-29528-0"
+   ],
+   [
+    "strehl-1797718986535-79188-0"
+   ],
+   [
+    "strehl-1797767951276-29528-0"
+   ]
+  ],
+  "exits": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "part one: A replayed by c23 again carries Q60 and equals its first record": true,
+ "part one: A replayed by c22, fields other than Q60 and the restoration row that differ": [
+  "rows",
+  "restore_from",
+  "restore_fit"
+ ]
+}

@@ -1222,3 +1222,124 @@ regression shown (ARGUED).
 Records: `integration/c22/results/session/` (per unit `DONE.json`, the timing cells' `summary.json` and
 `timing.jsonl`, the renders' `stack.json`, the desktop re-stack's `result.json`, the smoothness comparisons;
 `night22.log`, `timing-tables.txt`, `smoothness.txt`, `cpu-fold-walls.txt`).
+
+# Candidate 23 (2026-12-20 and 21): candidate 22 plus lanes qf-smallfixes and qf-clidevelop
+
+Branch `impl/qf-c23`, made from main of 2026-12-20 (`a6fb311d9`). Built and checked, not installed, not pushed.
+**The picture does not change:** every reference master comes out equal.
+
+## 33. What was taken
+
+By cherry-pick, in lane order: `qf-clidevelop` (6 commits, the disc switch and its revert both kept) and
+`qf-smallfixes` (10); the `qf-smallfixes` review by path; and three commits of this lane:
+
+- `313d68278`: a panic in the fold also ends the highlight pass (the review's change to Q45). Its test, run alone
+  three times each way (MEASURED): without the line it fails every time (5.3 s), with it it passes (0.30 s).
+- `cf50f5039`: the 14 undeclared switches declared in `scripts/check-defaults.py`.
+- this record.
+
+The milestone ledger keeps main's rows; only the status cells of the two lanes' rows changed.
+
+## 34. The package, and which build each check ran on
+
+`desktop-86ea3d4578ae6eba`, built from `cf50f5039`. `Strehl.exe` `0594b762...`, `strehl-cli.exe` `54092a1e...`.
+A first build (`desktop-ccd0f0bc73a95a6b`) had two source files with other line endings; it is superseded.
+
+- **First build against the candidate** (MEASURED; `identity23.py`, `results/identity-first-vs-new.txt`): 117 bytes
+  differ in `Strehl.exe` and 92 in `strehl-cli.exe`. Every one is the build id (its text, and its last eight
+  characters where the compiler placed them inside instructions), the link time or the linker's debug GUID.
+- **The candidate against a fresh build of the same commit on 12-21** (MEASURED; `results/identity-new-vs-fresh.txt`):
+  28 bytes in each program, all link time or GUID. Every file inside the source archive is equal.
+
+| Check | Ran on |
+| --- | --- |
+| All timings; the 11 masters of 12-20; the first Q53 pass | the first build |
+| Relief smoothness; rule 56; Relief steps; the Q53 repeat; three GPU masters and the green scarab's CPU master of 12-21; Q58 | the candidate |
+| Tests, clippy, fmt | the tree of `cf50f5039` |
+
+## 35. Tests, clippy and fmt against main of 2026-12-20 (MEASURED; `checks23.sh`, `tests-lock23b.sh`)
+
+| Crate | Tests, candidate | Tests, main | clippy | fmt |
+| --- | --- | --- | --- | --- |
+| strehl-cli | 719 passed, 14 failed | 704 passed, 14 failed | exit 101 both; the same 35 findings | 327 places both |
+| strehl-core | 1,120 | 1,120 | exit 101 both; 26 and 44 errors both | 81 places both |
+| strehl-ui | 2,046 | 2,043 | exit 0 | clean |
+| strehl-edit | 256 | 255 | exit 0 | clean |
+| strehl-raw-codec | 30 | 29 | exit 0 | clean |
+| strehl-raw / plugin / gpu / capture | 57 / 36 / 9 / 309 | the same | not compared | 4 places both / clean / clean / clean |
+
+- The 14 failures are m194 research tests on both sides, 13 of them the same. One differs each way
+  (`independent_actual_writer_layout_and_power` failed on the candidate only,
+  `independent_candidate_layout_and_source_power` on main only). Run alone, each passes 3 of 3 on both sides
+  (`m194-23.sh`), so they depend on what runs beside them. The cause was not found.
+- The strehl-cli tests ran without its examples: `build-demosaic-truth` does not compile, on main either.
+
+## 36. Reference masters (MEASURED; `run23.py`, `results/renders.json`; all switches unset, round's limits)
+
+| Picture | Master | GPU fold | CPU fold |
+| --- | --- | --- | --- |
+| close-up | `cc01f466` | equal | equal |
+| 12-06 ladder | `6816d8d2` | equal | equal |
+| green-gold scarab | `704a43aa` | equal | equal |
+| dragonfly | `75458842` | equal | equal |
+| glitter weevil | `20206763` | equal | equal |
+| green scarab | `af2f8af5` | equal | equal |
+
+The close-up, the ladder and the green-gold scarab were rendered again on the candidate itself (GPU): equal. Two CPU
+renders were stopped by the 10 GB memory line and run again. The green scarab's CPU render was cut off three more
+times, once by a machine stop; its full run is of 12-21 (1,216 s, lowest available memory 13.1 GB).
+
+## 37. Rule 51 timings against candidate 22 (MEASURED; `results/timings.txt`; one run per cell, fresh cache, fold trace on)
+
+| Cell | Wall, 22 / 23 | Main fold, 22 / 23 | Peak private memory | Host CPU |
+| --- | --- | --- | --- | --- |
+| close-up, GPU | 70.0 / 66.6 s | 35.02 / 34.15 s | 34.6 / 32.8 GB | 59 / 58 % |
+| ladder, GPU | 68.0 / 69.0 s | 48.69 / 48.84 s | 32.1 / 32.2 GB | 42 / 43 % |
+| close-up, CPU | 495.5 / 493.2 s | 421.84 / 421.53 s | 32.5 / 32.4 GB | 16 / 16 % |
+| ladder, CPU | 1,014.3 / 1,007.6 s | 887.02 / 883.31 s | 32.0 / 32.1 GB | 24 / 13 % |
+
+No cost is seen, but with one run per cell a difference of a few seconds could not be told from noise. Q63 shows in
+the count of lifted planes: 12 of 135 on the ladder, 8 with candidate 22; its master is the same.
+
+## 38. The desktop
+
+- **Q53** (MEASURED; `desk23.py`, `results/q53.json`): the command line's Web and HDR exports of the green-gold scarab
+  are byte-equal to the candidate desktop's (1,963,193 and 23,211,161 bytes).
+- **Q58** (MEASURED): the test hook's text is in neither release program, and is in the test program.
+- **Q65, zoom, pan and scrub with Relief held at 1.0** (MEASURED; `smooth23.py`, `results/relief-smoothness.txt`):
+  both pairs pass. The widest figure is the scrub's p99 latency: 45.4 to 50.7 ms in one pair (limit 50.9), 51.7 to
+  43.3 ms in the other, so it moves as much between runs as between builds.
+- **Q65, Relief in 51 steps, 0 to 1.25 and back** (MEASURED; `slider23.py`, `results/relief-steps.json`): every picture
+  is equal between the builds and the same on the way back. Median time to a settled picture 2.68 s with candidate
+  22, 2.78 and 2.49 s with 23. The fourth arm was stopped, so this is not a balanced order. The control interface has
+  no slider gesture: `set_relief` takes the slider's path in the program, but **frame times while a pointer drags the
+  slider in a window are not shown**.
+- **Q62** (MEASURED in Python only, on a copy of the catalogue): at most 117 comparisons and one file check per
+  re-stack click, median 0.008 ms, at most 1.1 ms. **Not shown:** the time inside the program, and a click when the
+  photograph's drive has to wake or answers slowly.
+
+## 39. Rule 56: the render record between candidates 22 and 23 (MEASURED; real desktops with a window)
+
+The only new saved fields are Q60's two (`restore_from`, `restore_fit`) in `depth-signatures.json`. The Library writes
+that file when it paints a subject's card, so `--route library` is enough. The runs carried candidate 23's own logs.
+
+- 23 writes the two fields. 22 reads that file, keeps the entry and adds its own. 23 reads 22's file and keeps
+  both entries exactly (`r56c.py`, `results/r56-part2.json`).
+- **The check can fail:** with another format number in the file, 22 refuses it and the entry is gone.
+- Relief set by one build was found by the next, both ways, and the recipe was equal in all three sessions. The 13
+  Checks were equal but for the restoration row, where 23 adds the reason (`r56b.py`, `results/r56-part1.json`).
+- `r56b.py` could not show the file being kept: a card painted in the first frame is replayed whatever the file
+  holds. Candidate 22 does the same with its own file, and that code is unchanged.
+
+## 40. Open points
+
+- **Rolling back from 23 to 22 loses two notes, not a picture.** When 22 rewrites `depth-signatures.json` it drops
+  which stored lens fit each picture was restored with. Nothing needs saving first: the picture's own `render.log`
+  keeps the line, and 23 reads it again when it replays that log. An entry 23 does not replay stays without them.
+- **`check-defaults.py` still exits 1, on main too.** It objects that `STREHL_RESTORE` is declared a quality switch,
+  is off when unset, and sits on the pyramid backend, which is the default: "dark", in its words. Main's crates
+  with the 14 declarations fail the same way; before them, the undeclared switches hid it. In the engine the switch is
+  the gain cap of the older per-band restoration (`restore.rs`); unset, that stage does not run. It is not the lens
+  restoration, `STREHL_OPTICAL_RESTORE`, which is on by default for four-shot stacks. The row's own note says not to
+  flip it to clear the check. Whether to retire the stage or file it as a control is a decision; no code was changed.
+- Not checked: a planted fold panic in a real render (Q45 is shown by its test only).

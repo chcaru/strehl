@@ -11520,6 +11520,9 @@ fn run_pyramid_prepared_with_sensor(
                 ahead.run_prefetcher(decode_ahead::PREFETCH_AHEAD)
             });
         }
+        // Hunt log Q45: should the fold panic, its pass ends on the way out
+        // as below, or the scope would wait on decoders waiting for room.
+        let _end_on_unwind = ahead.end_on_unwind();
         let fold_result = fold_pool.install(|| -> Result<()> {
             #[cfg(feature = "temporal-energy")]
             if temporal_active {
@@ -11819,11 +11822,16 @@ fn run_pyramid_prepared_with_sensor(
         // O1: the measured depth map beside the output, when asked for.
         if let Some(out) = opts.out.as_deref() {
             let g = domain.analysis();
+            let cover = alignment.as_ref().map_or((None, [0, 0]), |(map, _, fit)| {
+                let p = map.geometry();
+                (Some(*fit), [p.width, p.height])
+            });
             depth_guide::write_map(
                 out,
                 paths,
                 [domain.rect.x, domain.rect.y],
                 [g.width, g.height],
+                cover,
             )?;
         }
         // The lateral-colour profile the gather composes each channel with,

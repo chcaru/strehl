@@ -1,0 +1,4 @@
+pixels changed by >= 0.01: 289; bbox x 7557..7591 y 1039..1053
+base mean RGB 42.3875 32.7823 36.0251; green share median 0.886 (p10 0.375, p90 0.994); hue median 274.7 deg
+head mean RGB 43.2707 33.6549 36.6651; green share median 0.883 (p10 0.379, p90 0.995); hue median 274.6 deg
+crop origin x 7510 y 979 size 128 x 128; display / 48.87 (larger 99.5th percentile), clip 1, sRGB
