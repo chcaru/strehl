@@ -20,3 +20,4 @@ stack gs-c23-cpu D:\StrehlCaptures\stack-1796268703331-23913 BUILD=c23 FOLD=cpu 
 stack new-typ-gpu C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 BUILD=c23 FOLD=gpu
 stack new-ggs-gpu D:\StrehlCaptures\stack-1796516720085-650 BUILD=c23 FOLD=gpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
 stack new-lad-gpu D:\StrehlCaptures\stack-1796555766941-2293 BUILD=c23 FOLD=gpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt
+stack gs-c23-cpu D:\StrehlCaptures\stack-1796268703331-23913 BUILD=c23 FOLD=cpu MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gs\stack-1796268703331-23913-61270763f2a1c311.warpmap.txt

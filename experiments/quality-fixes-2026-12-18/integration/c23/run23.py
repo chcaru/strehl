@@ -39,6 +39,8 @@ OWNER_AREAS = [pathlib.Path('D:/StrehlCaptures'), pathlib.Path(os.environ['LOCAL
                pathlib.Path('C:/Users/chris/Pictures/Strehl'), pathlib.Path('D:/edited'),
                pathlib.Path('C:/strehl-scratch/impl/rig/caps')]
 KILL_UNDER = 10.0
+# C23_IN_USE=1 (the root's sheet, 15:20 on 2026-12-21): a render that is no timing may run beside other use of the PC.
+IN_USE = os.environ.get('C23_IN_USE') == '1'
 
 
 def free_gb():
@@ -144,9 +146,9 @@ def run_watched(cmd, env, log_path):
             elif time.time() - last > 10:
                 last = time.time()
                 i, w, _ = idle()
-                if w:
+                if w and not IN_USE:
                     stopped = 'STOPPED: wow running'
-                elif i < 300:
+                elif i < 300 and not IN_USE:
                     stopped = 'STOPPED: the owner is using the machine (idle_s %d)' % i
             if QUIET.exists():
                 stopped = 'STOPPED: quiet.flag appeared'
@@ -181,7 +183,7 @@ def acquire(tag):
             i, w, line = idle()
             fg = free_gb()
             builds = my_builds()
-            if i >= 300 and w == 0 and fg >= 27.0 and not builds:
+            if (IN_USE or (i >= 300 and w == 0)) and fg >= 27.0 and not builds:
                 try:
                     LOCK.mkdir()
                     (LOCK / 'owner.txt').write_text('integration c23 %s %s\n' % (

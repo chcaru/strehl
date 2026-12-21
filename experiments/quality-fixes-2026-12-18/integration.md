@@ -1254,7 +1254,7 @@ A first build (`desktop-ccd0f0bc73a95a6b`) had two source files with other line 
 | Check | Ran on |
 | --- | --- |
 | All timings; the 11 masters of 12-20; the first Q53 pass | the first build |
-| Relief smoothness; rule 56; Relief steps; the Q53 repeat; three GPU masters of 12-21; the hook's absence | the candidate |
+| Relief smoothness; rule 56; Relief steps; the Q53 repeat; three GPU masters and the green scarab's CPU master of 12-21; Q58 | the candidate |
 | Tests, clippy, fmt | the tree of `cf50f5039` |
 
 ## 35. Tests, clippy and fmt against main of 2026-12-20 (MEASURED; `checks23.sh`, `tests-lock23b.sh`)
@@ -1283,10 +1283,11 @@ A first build (`desktop-ccd0f0bc73a95a6b`) had two source files with other line 
 | green-gold scarab | `704a43aa` | equal | equal |
 | dragonfly | `75458842` | equal | equal |
 | glitter weevil | `20206763` | equal | equal |
-| green scarab | `af2f8af5` | equal | owed at this commit |
+| green scarab | `af2f8af5` | equal | equal |
 
 The close-up, the ladder and the green-gold scarab were rendered again on the candidate itself (GPU): equal. Two CPU
-renders were stopped by the 10 GB memory line and run again; one was lost when the machine stopped.
+renders were stopped by the 10 GB memory line and run again. The green scarab's CPU render was cut off three more
+times, once by a machine stop; its full run is of 12-21 (1,216 s, lowest available memory 13.1 GB).
 
 ## 37. Rule 51 timings against candidate 22 (MEASURED; `results/timings.txt`; one run per cell, fresh cache, fold trace on)
 
