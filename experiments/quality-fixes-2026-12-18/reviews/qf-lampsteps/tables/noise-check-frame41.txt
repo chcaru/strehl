@@ -1,0 +1,4 @@
+site 0 (g 0.7249): S 20..100: mean +0.002 var 3.66 pred 3.66; S 100..400: mean -0.048 var 12.21 pred 12.00
+site 1 (g 0.7247): S 20..100: mean +0.000 var 5.14 pred 5.15; S 100..400: mean -0.000 var 11.10 pred 11.12; S 400..1600: mean +0.088 var 49.32 pred 47.91
+site 2 (g 0.7257): S 20..100: mean +0.001 var 5.14 pred 5.14; S 100..400: mean -0.001 var 11.12 pred 11.10; S 400..1600: mean -0.080 var 48.70 pred 47.62
+site 3 (g 0.7249): S 20..100: mean -0.001 var 3.54 pred 3.53; S 100..400: mean -0.002 var 12.70 pred 12.70

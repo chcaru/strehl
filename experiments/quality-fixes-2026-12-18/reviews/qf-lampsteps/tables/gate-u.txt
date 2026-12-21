@@ -1,0 +1,39 @@
+far edge (P10to20 rule) rows 4100..4250: median 738
+
+bright side, arm / today over [edge + 4, edge + 40]: median, min
+  today                        1.000 1.000
+  lane evenly lit              0.801 0.774
+  uniform 0.78                 0.780 0.777
+  plant: today x 0.78          0.780 0.780
+
+lift at d = -8,-16,-24,-32,-48,-64,-96,-128 px, share of the judge level 100..150 px in (judge = mean of its two halves)
+judge today (review)
+  today                        +0.512 +0.534 +0.465 +0.320 +0.251 +0.223 +0.160 +0.103
+  lane evenly lit              +0.020 +0.107 +0.100 +0.028 -0.003 +0.004 -0.019 -0.047
+  uniform 0.78                 +0.152 +0.193 +0.142 +0.011 +0.003 +0.022 -0.059 -0.095
+  plant: today x 0.78          +0.127 +0.166 +0.125 -0.001 -0.008 +0.018 -0.062 -0.095
+judge lane evenly lit
+  today                        +0.575 +0.606 +0.522 +0.380 +0.293 +0.266 +0.204 +0.147
+  lane evenly lit              +0.077 +0.159 +0.157 +0.070 +0.038 +0.031 +0.014 -0.017
+  uniform 0.78                 +0.225 +0.243 +0.191 +0.076 +0.040 +0.055 -0.018 -0.059
+  plant: today x 0.78          +0.200 +0.220 +0.175 +0.060 +0.030 +0.049 -0.024 -0.060
+judge uniform 0.78
+  today                        +0.946 +0.987 +0.878 +0.707 +0.549 +0.512 +0.471 +0.393
+  lane evenly lit              +0.378 +0.412 +0.384 +0.325 +0.224 +0.194 +0.208 +0.171
+  uniform 0.78                 +0.549 +0.564 +0.489 +0.333 +0.256 +0.233 +0.164 +0.108
+  plant: today x 0.78          +0.511 +0.533 +0.466 +0.319 +0.249 +0.225 +0.161 +0.101
+judge plant: today (review) x 0.78
+  today                        +0.944 +0.987 +0.877 +0.707 +0.549 +0.510 +0.470 +0.397
+  lane evenly lit              +0.378 +0.412 +0.384 +0.325 +0.224 +0.194 +0.208 +0.166
+  uniform 0.78                 +0.549 +0.565 +0.489 +0.337 +0.256 +0.232 +0.162 +0.108
+  plant: today x 0.78          +0.512 +0.534 +0.465 +0.320 +0.251 +0.223 +0.160 +0.103
+
+level 100..150 px in (median over rows), each arm and judge, over today's
+  today                                1.0000
+  lane evenly lit                      0.8668
+  uniform 0.78                         0.7824
+  plant: today x 0.78                  0.7800
+  judge today (review)                 0.8781
+  judge lane evenly lit                0.8400
+  judge uniform 0.78                   0.6852
+  judge plant: today (review) x 0.78   0.6849

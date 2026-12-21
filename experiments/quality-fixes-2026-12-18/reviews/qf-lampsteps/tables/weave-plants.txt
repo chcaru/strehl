@@ -1,0 +1,5 @@
+work/g335-id/master.tiff  R n 137 median 0.0021 p90 0.0037 | G n 137 median 0.0018 p90 0.0029 | B n 137 median 0.0021 p90 0.0032
+work/g335-all110/master.tiff  R n 136 median 0.0021 p90 0.0037 | G n 136 median 0.0018 p90 0.0029 | B n 136 median 0.0021 p90 0.0032
+work/g335-b110/master.tiff  R n 131 median 0.0054 p90 0.0123 | G n 131 median 0.0036 p90 0.0064 | B n 131 median 0.0038 p90 0.0074
+C:/strehl-scratch/impl/qf-lampsteps/work/s2-g703/master.tiff  R n 122 median 0.0021 p90 0.0035 | G n 122 median 0.0017 p90 0.0028 | B n 122 median 0.0021 p90 0.0032
+C:/strehl-scratch/impl/qf-lampsteps/work/s2-g580/master.tiff  R n 126 median 0.0022 p90 0.0038 | G n 126 median 0.0016 p90 0.0028 | B n 126 median 0.0021 p90 0.0035

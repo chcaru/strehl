@@ -1,0 +1,39 @@
+2026-12-20 15:59:39 g335-id start (stack)
+2026-12-20 15:59:50 g335-id stack exit 0 master dc1e71d0bc2bf26d279c23980bf770b263ae5e28c00a5cb5c3298c8e1320c165 input-unchanged True lowest-available-gb 40.4 peak-private-gb 11.44 
+2026-12-20 15:59:50 g335-id solved map(s) kept from the private cache: stack-1797802736909-150415-6b12cc4a3ac666c8.warpmap.txt a8f1e00101d0ef80, stack-1797802736909-150415-fdf3e98584c354bb.warpmap.txt 38206a64cf237769
+2026-12-20 15:59:51 g335-all110 start (stack)
+2026-12-20 16:00:01 g335-all110 stack exit 0 master 3397194387700b863e700cbaf3cd6c5734edb2197ed156dcfd090cb120d4cddf input-unchanged True lowest-available-gb 39.1 peak-private-gb 11.99 
+2026-12-20 16:00:01 g335-all110 solved map(s) kept from the private cache: stack-1797802736909-150415-3e56799f5181e180.warpmap.txt a8f1e00101d0ef80, stack-1797802736909-150415-c46f3d9a575a018c.warpmap.txt 38206a64cf237769
+2026-12-20 16:00:03 g335-b110 start (stack)
+2026-12-20 16:00:13 g335-b110 stack exit 0 master 0ecf221b487d5b8d4a2c57194ca7188c102d911f9738f5af6a22d245006f1fe3 input-unchanged True lowest-available-gb 38.7 peak-private-gb 11.00 
+2026-12-20 16:00:13 g335-b110 solved map(s) kept from the private cache: stack-1797802736909-150415-cd7c327f35d99c3a.warpmap.txt 38206a64cf237769, stack-1797802736909-150415-de3c8ad8cc53c5f0.warpmap.txt a8f1e00101d0ef80
+2026-12-20 16:04:28 n11-u waiting for the queue: oldest 20261221T000400Z-integration-c23.txt lock True quiet False
+2026-12-20 16:05:29 n11-u start (stack)
+2026-12-20 16:05:31 n11-u stack exit 1 master None input-unchanged True lowest-available-gb 48.0 peak-private-gb 0.00 
+2026-12-20 16:05:31 n11-u solved map(s) kept from the private cache: NONE
+2026-12-20 16:05:31 batch ended after n11-u (owner back or a failure)
+2026-12-20 16:05:41 n11-u waiting for the queue: oldest 20261221T000510Z-integration-c23.txt lock False quiet False
+2026-12-20 16:07:22 n11-u start (stack)
+2026-12-20 16:07:22 n11-u map copied from C:\strehl-scratch\impl\qf-review-lampsteps\maps\u-full.warpmap.txt (sha256 c88c29ba274ff0fe)
+2026-12-20 16:08:07 n11-u stack exit 0 master 531c87d545c4ec804a706133a3d82105818a0d86c723fbca73273e28a2cad83a input-unchanged True lowest-available-gb 31.9 peak-private-gb 33.87 
+2026-12-20 16:08:07 n11-u-P41to46 waiting for the queue: oldest 20261221T000701Z-integration-c23.txt lock False quiet False
+2026-12-20 16:16:48 n11-u-P41to46 start (stack)
+2026-12-20 16:16:48 n11-u-P41to46 map copied from C:\strehl-scratch\impl\qf-review-lampsteps\maps\u-P41to46.warpmap.txt (sha256 d146fe51c686c724)
+2026-12-20 16:17:02 n11-u-P41to46 stack exit 0 master b27edd8b9ef9782d5ce4592229d01a12ddb6c4f3b3a2b7d47df0dd5bb820f114 input-unchanged True lowest-available-gb 40.4 peak-private-gb 20.93 
+2026-12-20 16:17:02 n11-u-P47to52 waiting for the queue: oldest 20261221T001638Z-integration-c23.txt lock False quiet False
+2026-12-20 16:25:43 n11-u-P47to52 start (stack)
+2026-12-20 16:25:43 n11-u-P47to52 map copied from C:\strehl-scratch\impl\qf-review-lampsteps\maps\u-P47to52.warpmap.txt (sha256 45110183391cec9e)
+2026-12-20 16:25:57 n11-u-P47to52 stack exit 0 master 8fa3f6b15fed6ed9ce9d7e4f8d600d3bb67d097d7b4847acc8ec7cbe05bb3fda input-unchanged True lowest-available-gb 39.8 peak-private-gb 20.80 
+2026-12-20 16:40:20 n11-n waiting for the queue: oldest 20261221T002533Z-integration-c23.txt lock True quiet False
+2026-12-20 16:43:21 n11-n start (stack)
+2026-12-20 16:43:21 n11-n map copied from C:\strehl-scratch\impl\qf-review-lampsteps\maps\n-full.warpmap.txt (sha256 d2fb1f39b2833f41)
+2026-12-20 16:44:07 n11-n stack exit 0 master 89fb8516aa1679b9b66d6b917961dc1bb1e097d160d4da5f5103a2fbf870534d input-unchanged True lowest-available-gb 32.5 peak-private-gb 34.54 
+2026-12-20 16:44:07 n11-n-P41to46 waiting for the queue: oldest 20261221T004310Z-integration-c23.txt lock False quiet False
+2026-12-20 16:54:07 n11-n-P41to46 waiting for the queue: oldest 20261221T004310Z-integration-c23.txt lock True quiet False
+2026-12-20 17:01:08 n11-n-P41to46 start (stack)
+2026-12-20 17:01:08 n11-n-P41to46 map copied from C:\strehl-scratch\impl\qf-review-lampsteps\maps\n-P41to46.warpmap.txt (sha256 c9301525f5d897fe)
+2026-12-20 17:01:21 n11-n-P41to46 stack exit 0 master 7f9fce44f96607cb400baf1fb01a0a7dad9e0464493a16f0a7e67b70b6d6396c input-unchanged True lowest-available-gb 40.5 peak-private-gb 20.91 
+2026-12-20 17:01:21 n11-n-P47to52 waiting for the queue: oldest 20261221T010119Z-integration-c23.txt lock False quiet False
+2026-12-20 17:03:03 n11-n-P47to52 start (stack)
+2026-12-20 17:03:03 n11-n-P47to52 map copied from C:\strehl-scratch\impl\qf-review-lampsteps\maps\n-P47to52.warpmap.txt (sha256 12450f415747447f)
+2026-12-20 17:03:19 n11-n-P47to52 stack exit 0 master a08070d2fe98b04f0f96e9e4ce6ac248fd1d9f319a272960bef31816f7c77e03 input-unchanged True lowest-available-gb 35.5 peak-private-gb 19.09 

@@ -1,0 +1,4 @@
+# qf-review-lampsteps, the placebo: night 11 with one gain (0.78) on every frame, site and tier; the lane's maps re-keyed.
+stack n11-u C:\strehl-scratch\impl\qf-review-lampsteps\caps\n11u\stack-1797591159745-115392 MAP_FROM=C:\strehl-scratch\impl\qf-review-lampsteps\maps\u-full.warpmap.txt
+stack n11-u-P41to46 C:\strehl-scratch\impl\qf-review-lampsteps\caps\n11u\stack-1797591159745-115392 MAP_FROM=C:\strehl-scratch\impl\qf-review-lampsteps\maps\u-P41to46.warpmap.txt EXE=C:\strehl-scratch\impl\qf-lampsteps\builds\rv2\strehl-cli.exe STREHL_QF_PLANE_WINDOW=41-46
+stack n11-u-P47to52 C:\strehl-scratch\impl\qf-review-lampsteps\caps\n11u\stack-1797591159745-115392 MAP_FROM=C:\strehl-scratch\impl\qf-review-lampsteps\maps\u-P47to52.warpmap.txt EXE=C:\strehl-scratch\impl\qf-lampsteps\builds\rv2\strehl-cli.exe STREHL_QF_PLANE_WINDOW=47-52

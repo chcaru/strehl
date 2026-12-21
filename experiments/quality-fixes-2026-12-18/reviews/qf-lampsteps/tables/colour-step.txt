@@ -1,0 +1,2 @@
+night11          front(11-21)/eye(42-53) member 1: joint 1.2469; per site R 1.2355 G1 1.2423 G2 1.2431 B 1.2813; after one joint gain the eye part reads R -0.92 % G -0.34 % B +2.76 % against the front
+night11-eq-copy  front(11-21)/eye(42-53) member 1: joint 1.0039; per site R 1.0038 G1 1.0041 G2 1.0046 B 1.0044; after one joint gain the eye part reads R -0.02 % G +0.04 % B +0.05 % against the front

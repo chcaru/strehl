@@ -1,0 +1,28 @@
+qf-lampsteps, question 3, between planes, controlled: rig session 1 (stack-1797799379786-150415, 8 planes,
+four-shot, read from qf-rigsessions' scratch, read only), rendered by build c22b
+(C:\strehl-scratch\impl\integration\c22b\package\strehl-cli.exe, pyramid, GPU fold, the product's switches),
+exports by the qf-clidevelop CLI build (strehl 0.1.0-alpha.6, fb8c0703b4bc) at the owner's Web and HDR presets
+(scratch copies), `--seed-ground-key`.
+
+Panels left to right:
+  s1-orig   the capture as shot (its real steps: plane 1 at 1/0.906 of plane 2, a 9.4 % step)
+  s1-plant  a scratch copy with planes 5 to 8 (16 frames) scaled UP by 1.10 over black (plant-capture.py),
+            a lasting 10 % step at the middle of the stack
+  s1-fix    a scratch copy with plane 1's four frames scaled by 0.9054 over black, the real 9.4 % step removed
+Each arm solved its own map (placements differ by at most 0.007 px from the original's).
+Transforms (crops.py): T1 PQ to nits / 203, Rec.2020 to Rec.709, knee at 0.8, sRGB.
+
+s1-HDR-seam1-T1-4704-4768-256 (T1z2.png)   HDR, origin (4704, 4768), 256 px native, x2; the tile with the largest
+                                   4 px change of the plant/orig ratio (compare.py)
+s1-HDR-seam2-T1-3456-4160-256   the second such tile
+s1-HDR-seam3-T1-2752-3840-256   the fifth
+s1-HDR-smooth-T1-7000-1400-256  a defocused, smooth part of the antenna club
+s1-Web-seam1-T1-1240-1258-200      Web (2546 px), 200 px, x3, near seam1
+s1-Web-seam2-T1-900-1100-200
+s1-Web-smooth-T1-1850-350-200
+
+Reading: no seam, edge, fringe or texture in any panel; the planted arm is brighter over the subject where the
+late planes win, and the fixed arm darker where plane 1 contributes, both smoothly. One artefact belongs to the
+plant, not to a step: scaling frames UP pushed some sites into clipping, and the planted arm shows a new dark
+pixel inside a saturated blue scale (seam2 crop, near (3637, 4335)); the original carries the same kind of
+pixel in another scale. This is why the night 11 arm scales only down.

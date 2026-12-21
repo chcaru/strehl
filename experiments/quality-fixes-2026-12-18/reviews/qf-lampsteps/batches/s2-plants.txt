@@ -1,0 +1,3 @@
+stack g335-id C:\strehl-scratch\impl\qf-review-lampsteps\caps\g335-id\stack-1797802736909-150415
+stack g335-all110 C:\strehl-scratch\impl\qf-review-lampsteps\caps\g335-all110\stack-1797802736909-150415
+stack g335-b110 C:\strehl-scratch\impl\qf-review-lampsteps\caps\g335-b110\stack-1797802736909-150415

@@ -1,0 +1,16 @@
+qf-lampsteps, question 3, controlled case: session 2's single-group renders, same plane, same settings, build c22b
+(C:\strehl-scratch\impl\integration\c22b\package\strehl-cli.exe), exports by the qf-clidevelop CLI build
+(strehl 0.1.0-alpha.6, fb8c0703b4bc) at the owner's presets (scratch copies), `--seed-ground-key`.
+Panels left to right: g335 (inside light step 0.2 %, assembled from 4), g703 (6.3 %, assembled, gain-corrected),
+g580 (24 %, refused "members differ in light", rebuilt from measured positions). Each file uses one transform
+(crops.py; T1 PQ to nits / 203, Rec.2020 to Rec.709, knee at 0.8, sRGB).
+
+s2-HDR-antenna-T1-2900-1560-256-T1z2.png   HDR export, x 2900 y 1560, 256 px native, x2 nearest
+s2-HDR-pronotum-T1-3300-4400-256-T1z2.png  HDR export, x 3300 y 4400
+s2-HDR-scape-T1-1420-2780-256-T1z2.png     HDR export, x 1420 y 2780
+s2-Web-antenna-T1-776-418-200-T1z3.png     Web export (2546 px long edge), x 776 y 418, 200 px, x3
+s2-Web-pronotum-T1-884-1178-200-T1z3.png
+s2-Web-scape-T1-380-744-200-T1z3.png
+
+Reading (MEASURED by eye, and by weave.py on the linear masters): no colour fringe, no 2 x 2 weave and no checker
+in any panel; the three groups differ by the subject's sway between groups (sub-pixel) and noise only.

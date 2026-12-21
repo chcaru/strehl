@@ -1,0 +1,27 @@
+per-channel gain of the pronotum planes relative to the eye planes (R, G, B): [0.8118 0.8073 0.7828]
+far edge median 738
+eye level (P41to52, 100..150 px in): 0.02052
+
+band: plain
+  render                            16 px     24 px     32 px     48 px     64 px   bright side +4..+40
+  P10to20                           1.587     1.438     1.338     1.263     1.329      6.169
+  P41to52                           0.998     1.005     1.008     0.779     0.710      4.872
+  today                             1.556     1.407     1.308     1.051     0.922      6.210
+  eq                                1.161     1.054     1.000     0.804     0.706      4.946
+  P10to20 evenly lit (derived)      1.278     1.159     1.078     1.017     1.071      4.976
+
+band: Gaussian sigma 8 px (coarse)
+  render                            16 px     24 px     32 px     48 px     64 px   bright side +4..+40
+  P10to20                           1.790     1.494     1.419     1.311     1.372      5.754
+  P41to52                           1.328     1.163     1.127     0.959     0.937      4.706
+  today                             1.847     1.643     1.479     1.236     1.195      5.842
+  eq                                1.413     1.289     1.188     0.995     0.978      4.747
+  P10to20 evenly lit (derived)      1.442     1.203     1.143     1.056     1.105      4.643
+
+band: Gaussian sigma 16 px (coarse)
+  render                            16 px     24 px     32 px     48 px     64 px   bright side +4..+40
+  P10to20                           2.157     1.763     1.544     1.359     1.388      5.078
+  P41to52                           1.661     1.367     1.214     1.051     1.132      4.355
+  today                             2.228     1.838     1.623     1.386     1.372      5.026
+  eq                                1.773     1.481     1.322     1.129     1.164      4.012
+  P10to20 evenly lit (derived)      1.739     1.421     1.244     1.095     1.118      4.095
