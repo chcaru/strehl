@@ -164,6 +164,8 @@ alert.
   exposure. The stack's end releases it (Heat 21). The cap is 90 minutes from hold-on; at the cap the
   host
   releases it even mid-capture, and the stack is marked from that shot with the reason `cap`.
+- **What a hold does not touch:** a hold lowers the Heat target only, and relies on the thermostat's fan
+  being set to Auto.
 - **A standing hold** (a stand) is taken without a capture:
   `DESK_SESSION=<scratch>\desk\S.json python desk.py cmd '{"op":"hold_stand","names":["Heating"]}'`. The
   host shows

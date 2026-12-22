@@ -5,16 +5,17 @@
 **Date:** 2026-12-18, written from 06:40 by lane `qh-log` from the lanes' and the reviews' records; lane
 qh-shadow and its review folded in at 07:30.
 
-**Update 2026-12-21:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and
+**Update 2026-12-22:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and
 Q16 behind a switch that is off. Q17's fix is chosen by the engine per frame and is on by default since
 candidate 22. All five published pictures of Q1 are replaced in the owner's library. On the owner's
 "agree." of 07:20 on 2026-12-20 the depth window (Q59) is stopped and today's HDR curve (Q57) kept.
 Q15's CPU prototype was built and reviewed, and stays a patch on record; Q10's step 34 holds with
 limits; Q21 was a stage zero; Q14 is closed; Q66's light steps were measured and reviewed, and a
-warning is to be built, not a correction. Q20 was built and reviewed, not a gain. Candidate 23, on
-main as `6bd8cc821` and installed on the PC at 15:51 on 2026-12-21, brings Q53 and the small fixes
-Q19, Q25, Q45, Q52, Q58, Q60, Q62, Q63, Q64, Q65 and Q70, in part where the entry says so. Each
-outcome is under its entry, and the round's new findings are Q34 to Q82 in section 11.
+warning, not a correction, is ready for the next candidate; Q67's retry in the host is parked. Q20 was
+built and reviewed, not a gain. Candidate 23, on main as `6bd8cc821` and installed on the PC at 15:51 on
+2026-12-21, brings Q53 and the small fixes Q19, Q25, Q45, Q52, Q58, Q60, Q62, Q63, Q64,
+Q65 and Q70, in part where the entry says so. Each outcome is under its entry, and the round's new
+findings are Q34 to Q85 in section 11.
 
 The owner asked for a hunt for image quality that Strehl loses or could gain, end to end, and for "a log
 of opportunities and proposed solutions/fixes ... you should be confident of the opportunities" (the
@@ -417,6 +418,8 @@ line once the Web file was found to go only to files the owner shares by hand.
   read 3.37 and 3.74 % rms against its 0.5 % (MEASURED). In session 2B the lamp, not the mains, made the
   steps, and it stopped giving light at 14:23:23 (MEASURED). Record:
   [qf-rigsessions.md](../../experiments/quality-fixes-2026-12-18/qf-rigsessions.md) sections 9 to 11.
+- Outcome, 2026-12-22: the owner is to be told when the light moves: Q66's warning is built and closed,
+  ready for the next candidate.
 
 #### Q10: plan the close-up to fit the night
 
@@ -1168,6 +1171,12 @@ Real leads that are not confirmed. Each says what would settle it.
   (single green or red points along the butterfly's dark hairs; red and green dots on the close-up's
   ground at +4 stops); cause not tested. Settle: two single four-shot planes at that depth, same crop;
   real colour is in both, noise is not.
+  Outcome for the hairs, 2026-12-22, not reviewed: **real colour, no fix** (lane `qf-hairspeckle`). It
+  is in single planes decoded without the engine (they agree at 0.88 to 0.94) and in another capture of
+  the same animal (0.71 to 0.78; about 0 for a wrong place). The engine's colour smoothing takes it from
+  1.43 to 0.56, hard to see at 100 %; an open point, not a proposal. The ground's dots were not in that
+  lane: see Q78. Record:
+  [qf-hairspeckle.md](../../experiments/quality-fixes-2026-12-18/qf-hairspeckle.md).
 - **C13. A residual grid on glints and in smooth defocus.** MEASURED (68 to 156 times the box median on
   a green scarab glint; 210 times in the close-up's defocus), not visible at T1. Settle: `period2.py`
   with `STREHL_SITE_LIFT` on against off on those boxes.
@@ -2198,6 +2207,15 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   four conditions stand for a later correction behind a switch that is off. Records:
   [qf-lampsteps.md](../../experiments/quality-fixes-2026-12-18/qf-lampsteps.md),
   [reviews/qf-lampsteps.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-lampsteps.md).
+- Outcome, 2026-12-22: **the warning is built and closed, ready for the next candidate.** Lane
+  `qf-lightwarn` changes no pixel. It warns on a step of 4 % from one plane to the next, 6 % within 16
+  planes (more when the lens moved far), 6 % between the shots of a plane, or 3 % in colour. Of 99
+  captures that could be read, 27 warn (MEASURED). The desktop also shows the host's power messages, a
+  wait for the PC, and a host that does not answer. Reviewed twice, fit with changes both times; the
+  changes are made, and the last round has not been reviewed. Not tried on the rig (UNVERIFIED).
+  Records: [qf-lightwarn.md](../../experiments/quality-fixes-2026-12-18/qf-lightwarn.md) (section 14
+  holds over section 13, and 13 over the rest),
+  [reviews/qf-lightwarn.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-lightwarn.md).
 
 #### Q67: the host cuts the lamp after one failed identity check of its plug, with no retry
 
@@ -2215,6 +2233,14 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
 - Size: small. Needs: Pi payload.
 - Outcome, 2026-12-20: allocated as `quality-fixes-qf-plugretry-2026-12-20` (a bounded retry in the
   host).
+- Outcome, 2026-12-22: **built, parked, not merged.** Lane `qf-plugretry` asks a silent plug six times,
+  1 s apart, starts no try more than 30 s after the first, and tries an owed switch-off again every 15
+  s. It waits for an absent PC for up to 180 s, and switches the camera off 10 minutes after a fault.
+  Reviewed three times, fit with changes each time; the last fixes have not been reviewed. Owed before a
+  merge: that review on a quiet PC with ten full runs of the tests, then seven checks on the rig and the
+  owner's word for the Pi. Until then the Pi behaves as described above. Records:
+  [qf-plugretry.md](../../experiments/quality-fixes-2026-12-18/qf-plugretry.md),
+  [reviews/qf-plugretry.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-plugretry.md).
 
 #### Q68: the host's timed release of a kept heating hold is untested
 
@@ -2384,6 +2410,14 @@ so. Plane px are half-resolution green px, 2 native px each. None of the fixes b
   (`reviews/qf-closeupp0/tables/specks-planted-read.txt`, MEASURED).
 - Proposed fix: none yet. Allocated as ledger row `quality-fixes-qf-specks-2026-12-21`, in progress.
 - Size: not known. Needs: PC only.
+- Outcome, 2026-12-22, **not reviewed**: lane `qf-specks` finds that they are particle strikes: 0.149 a
+  second over 60 DN on the whole sensor, growing with shutter time and not with frames or heat
+  (MEASURED). The published weevil has 3 on its black ground and the green scarab 12, one or two px each
+  and 30 nits at most at full size, 6 at Web size. `STREHL_SITE_HITS=reject`, off by default, takes all
+  15 to black, and took no glint on eight captures by the lane's own judge. Strikes on lit surfaces stay
+  in, and single shots are not covered. Owed: a review on the jewel beetle's capture, timings (rule 51),
+  the CPU fold. Not explained: a third kind of site, lit in several shots of one plane. Record:
+  [qf-specks.md](../../experiments/quality-fixes-2026-12-18/qf-specks.md).
 
 #### Q79: four shots of 1.3 s read 97 % of the detail of four shots of 8 s
 
@@ -2439,6 +2473,14 @@ so. Plane px are half-resolution green px, 2 native px each. None of the fixes b
 - Proposed fix: none. First step: the same edges in single raw frames at, before and behind focus, to tell
   the lens from the fold. ARGUED.
 - Size: not known. Needs: PC only.
+- Outcome, 2026-12-22, **not reviewed: closed, nothing built.** Lane `qf-fringes` finds that the rims
+  are the lens's sideways colour error. They are in the raw frames: red 2.08 px off at the median and
+  2.74 at the 90 % point, blue 0.73 and 1.10 (night 11, MEASURED). The engine's one shift and one scale
+  a colour leave 0.37 and 0.93 in red, 0.26 and 0.49 in blue. The published pictures are clean (medians
+  0.08 to 0.11). A red in two parts (`STREHL_CA_COMPONENTS`, off) is the right model, but its fit today
+  makes the median worse (0.49). Nobody sees the rims at Web size, so they are left until a close-up is
+  to be printed large. Record:
+  [qf-fringes.md](../../experiments/quality-fixes-2026-12-18/qf-fringes.md).
 
 #### Q82: the red plane of the unrestored four-shot arm sits off green in some tiles (a lead, not traced)
 
@@ -2451,4 +2493,61 @@ so. Plane px are half-resolution green px, 2 native px each. None of the fixes b
   UNVERIFIED.
 - Proposed fix: none. First step: the four members one at a time against the group, to see whether the
   offset comes from the assembly or from the subject moving between shots. ARGUED.
+- Size: not known. Needs: PC only.
+- Outcome, 2026-12-22, **not reviewed: the same error as Q81, closed.** It comes neither from the
+  assembly nor from movement between shots. Lane `qf-fringes` says the figures above should not be used:
+  they were read after the camera's colour matrix, which mixes the colours. Its own, read in the
+  camera's colours, are under Q81.
+
+### 11.9 Found by the picture lanes of 2026-12-21
+
+The lanes are [qf-glintsquares.md](../../experiments/quality-fixes-2026-12-18/qf-glintsquares.md)
+(reviewed: [fit with changes](../../experiments/quality-fixes-2026-12-18/reviews/qf-glintsquares.md)),
+[qf-closeupfinish.md](../../experiments/quality-fixes-2026-12-18/qf-closeupfinish.md) and
+[qf-hairspeckle.md](../../experiments/quality-fixes-2026-12-18/qf-hairspeckle.md) (both not reviewed).
+The hair lane's result is under C12.
+
+#### Q83: thin square outlines round bright glints in four-shot pictures
+
+- What was seen: a pale or dark outline 1 to 2 px wide round a glint's core, in the glint's weak colour
+  (red on night 11, blue on the green scarab). One was found by eye in each of the published green
+  scarab and dragonfly, at full size. Hard to find at 100 %, and not seen at Web size.
+- Evidence: MEASURED. The glint layer's split and the colour smoothing draw it together; take either
+  away and it goes. The detector outlines 43 glints on night 11 and 135 on the green scarab. The review
+  confirms the cause.
+- Built: `STREHL_GLINT_LAYER_RIM=measured`, off by default. The counts fall to 3 and 16. The price is
+  4.0 % and 7.9 % of the weak colour's light over 31 px, and a purple or red edge on some glints, seen
+  at 8 times.
+- Status: parked, not for the next candidate unless the owner sees a gain. The code is on branch
+  `impl/qf-glintsquares`. The changes made after the review had no further review; timings (rule 51) are
+  owed. Nobody has looked on an HDR display.
+- Size: small. Needs: PC only.
+
+#### Q84: the highlight colour roll-off turns burnt glints white on single shots
+
+- What was seen: on the single-shot close-up a clipped blue or yellow glint has a white middle and a
+  coloured rim. At full size it is a small white dot in a coloured scale.
+- Evidence: MEASURED by the review of `qf-glintsquares` (its section h): with
+  `STREHL_HIGHLIGHT_KNEE=off` the neutral middles go from 8 of 8 places to 0 of 8. The step is
+  `highlight::desaturate`, not `clip_highlights` as the lane first said. Lane `qf-closeupfinish`
+  (section 7, not reviewed) tried it on the finished picture: 581 of 757 burnt spots change, and the
+  brightest pixel is neutral in 11 spots, not 246. At 21 of the 29 places that could be read the hue
+  stays within 15 degrees of the unburnt shot. The lane calls the picture with the roll-off off the
+  better one.
+- Highlight frames cure it on four-shot stacks: 0 of night 11's 903 glints have a neutral middle, and 37
+  of 207 have one with the fusion off (MEASURED).
+- Limits: one stack only. Yellow-green glints turn about 20 degrees towards yellow, and three places
+  turn by more than 30 degrees. The desktop drops the switch, so the owner cannot use it there.
+- Proposed fix: none yet. The next step is the same test on other single-shot stacks. ARGUED.
+- Size: small to try, not known to ship. Needs: PC only.
+
+#### Q85: highlight frames cannot be used with a single-shot stack
+
+- What was seen: 92 single shots at 1/25 s, on disk beside the close-up's 141 at 1.3 s, hold real values
+  at the eleven burnt glints that were read. The program cannot use them (lane `qf-closeupfinish`,
+  section 4, not reviewed).
+- Evidence: VERIFIED by the lane from the source: `highlight-fusion.rs` and `pixel-shift-cmd.rs` take
+  only complete four-shot groups. MEASURED on 16 planes: the four-shot path refuses such a folder, and
+  the ordinary path ignores the highlight mark.
+- What is missing: highlight fusion for a single-shot base with single-shot highlight frames.
 - Size: not known. Needs: PC only.

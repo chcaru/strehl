@@ -173,7 +173,8 @@ the depth window and the last replacements") and on 2026-12-20 ("Candidate 22, t
 three more lanes", then "The owner's agreement: the depth window, the hue and the veil", then "The veil
 prototype, the rig sessions and the step test", then "The light steps and the next two
 lanes") and on 2026-12-21 ("Candidate 23 and the close-up capture plan", then "The close-up's preflight
-on the PC"); the findings now run to Q82.
+on the PC") and on 2026-12-22 ("The finished close-up, four picture lanes and two host lanes"); the
+findings now run to Q85.
 
 ### The lanes
 
@@ -617,6 +618,24 @@ Lanes added during the round:
   the review's 16 half-size crops). The captions say which are kept.
 - Records: [qf-closeupp0.md](qf-closeupp0.md), [reviews/qf-closeupp0.md](reviews/qf-closeupp0.md).
 
+### The finished close-up, four picture lanes and two host lanes (2026-12-21 and 22)
+
+None of these lanes' code is on main. Where a switch was built it is off by default, on the lane's
+branch.
+
+| Lane | What it found or built | State |
+| --- | --- | --- |
+| [qf-closeupfinish](qf-closeupfinish.md) | The whole-depth weevil close-up, finished from the 141 survey shots: fit to stand beside the published pictures at Web size. 757 small burnt glints hold it back at full size (Q84, Q85) | done, not reviewed; not in the owner's library |
+| [qf-hairspeckle](qf-hairspeckle.md) | The coloured points on fine hairs (C12) are real colour, not drawn by the engine | closed, no fix; not reviewed |
+| [qf-fringes](qf-fringes.md) | The close-ups' red and blue rims (Q81, Q82) are the lens's colour error; the published pictures are clean | closed, nothing built; not reviewed |
+| [qf-specks](qf-specks.md) | One-frame specks (Q78) are particle strikes; `STREHL_SITE_HITS=reject` takes the 15 found on two published grounds to black | done, not reviewed; review, timings and CPU fold owed |
+| [qf-glintsquares](qf-glintsquares.md) | Thin outlines round glints (Q83); `STREHL_GLINT_LAYER_RIM=measured` takes most away for some of the glint's weak colour | parked; [reviewed](reviews/qf-glintsquares.md), fit with changes |
+| [qf-lightwarn](qf-lightwarn.md) | A warning when the light changes (Q66), and the host's power messages on the desktop | closed, ready for the next candidate; [reviewed twice](reviews/qf-lightwarn.md), the last round not |
+| [qf-plugretry](qf-plugretry.md) | The host tries a silent plug and an absent PC again, and switches the camera off 10 minutes after a fault (Q67) | parked, not merged; [reviewed three times](reviews/qf-plugretry.md), the last fixes not |
+
+- **Pictures left out:** 58 are only on the lanes' branches. No record names 50 of them; the other eight
+  are screenshots that the light warning's record cites by pattern (`pw-*.png`).
+
 ### The root's decisions
 
 - The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
@@ -646,18 +665,19 @@ Lanes added during the round:
 
 ### Open now
 
-As of 2026-12-21, after candidate 23's install and the close-up's preflight:
+As of 2026-12-22, after candidate 23's install and the lanes of 2026-12-21:
 
 - Candidate 23 is installed on the PC; all five published pictures are replaced. The installed desktop
   has not been opened since, and no transfer has gone through the new receiver.
 - Q72 (what a roll-back to candidate 22 drops), Q73 (`scripts/check-defaults.py` exits 1 on
   `STREHL_RESTORE`: retire it or file it as a control), Q74 (frame times while dragging Relief) and Q75
   (a strehl-cli test that differs between the two sides).
-- Light steps (Q66): the warning is being built as `qf-lightwarn` (Checks and a live line during
-  capture, no pixel change). A correction waits on the review's four conditions.
+- Light steps (Q66): the warning is ready for the next candidate (`qf-lightwarn`), and not yet tried on
+  the rig. A correction waits on the review's four conditions.
 - The veil seam stays a patch on record; its residual at 16 to 24 px is argued, not measured.
-- The rig's open points: Q67 (a bounded retry in the host, being built as `qf-plugretry`), Q68 (the
-  kept hold's timed release), and the host's marks, left set at 59,495 and 59,551, which wait for a
+- The rig's open points: Q67 (the host's retry, `qf-plugretry`: parked; owed are a last review with ten
+  full runs of the tests, seven rig checks and the owner's word for the Pi), Q68 (the kept hold's timed
+  release), and the host's marks, left set at 59,495 and 59,551, which wait for a
   word.
 - Q69 (the command line's singular solve on a short stack) and Q71 (the two map kinds' placement).
 - **The owner's decision:** whether to run the whole-depth four-shot close-up at step 34. It is planned
@@ -666,8 +686,13 @@ As of 2026-12-21, after candidate 23's install and the close-up's preflight:
   1.3 s a shot may do (Q79; dark parts not read).
 - The alignment's silent failures: a failed solve (Q76) and a knocked subject (Q77) are reported as every
   plane placed. A report of the largest step between the two maps is proposed, not decided.
-- One-frame bright specks (Q78): lane `qf-specks`, in progress. Two leads not traced: rims at full size
-  (Q81) and the red plane's offset in the unrestored four-shot arm (Q82).
+- One-frame bright specks (Q78): the switch is built, off by default. Its review (on the jewel beetle's
+  capture), timings and the CPU fold are owed.
+- **The owner's look:** the glint outlines (Q83), two crops for an HDR screen. No gain seen, no change.
+- Burnt glints on single shots: the colour roll-off whitens them (Q84), and single-shot highlight frames
+  cannot be used (Q85). Neither is started.
+- The finished close-up is not in the owner's library; the steps are in
+  [qf-closeupfinish.md](qf-closeupfinish.md) and were not run end to end.
 - The two-fold blend for the dragonfly's glare: a priced option on record, not built.
 - The lift's 5-plane scratch against a smaller GPU's binding limit is not checked (the auto value's
   review, section 6).
