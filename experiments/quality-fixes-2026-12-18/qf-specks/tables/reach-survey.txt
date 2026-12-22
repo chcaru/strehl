@@ -1,0 +1,34 @@
+survey: 241 specks over 40 DN placed; 143 on the ground, 98 on the animal
+  ground   40 DN and more, red      4: rise in the master, DN of the base exposure: median   146.05, 90 %   202.43 (beside it 8.80, 14.63); in the picture, nits: median 4.234, 90 % 6.606, most 7.545 (beside it 0.000, 0.000); over 0.1 nits 4
+  ground   40 DN and more, green   71: rise in the master, DN of the base exposure: median    15.82, 90 %    54.76 (beside it nan, nan); in the picture, nits: median 0.000, 90 % 0.000, most 125.064 (beside it nan, nan); over 0.1 nits 2
+  ground   40 DN and more, blue    59: rise in the master, DN of the base exposure: median    85.54, 90 %   127.79 (beside it 85.68, 124.17); in the picture, nits: median 0.000, 90 % 0.000, most 0.000 (beside it 0.000, 0.000); over 0.1 nits 0
+  ground  129 DN and more, red      2: rise in the master, DN of the base exposure: median   405.81, 90 %   515.14 (beside it 1.74, 2.22); in the picture, nits: median 11.861, 90 % 15.204, most 16.040 (beside it 0.000, 0.000); over 0.1 nits 2
+  ground  129 DN and more, green    5: rise in the master, DN of the base exposure: median   145.41, 90 %   469.65 (beside it 1.38, 13.57); in the picture, nits: median 3.923, 90 % 14.381, most 18.848 (beside it 0.000, 0.000); over 0.1 nits 5
+  ground  400 DN and more, red      1: rise in the master, DN of the base exposure: median   603.34, 90 %   603.34 (beside it 21.06, 21.06); in the picture, nits: median 18.848, 90 % 18.848, most 18.848 (beside it 0.000, 0.000); over 0.1 nits 1
+  ground  400 DN and more, blue     1: rise in the master, DN of the base exposure: median  1747.69, 90 %  1747.69 (beside it 2.70, 2.70); in the picture, nits: median 125.066, 90 % 125.066, most 125.066 (beside it 0.000, 0.000); over 0.1 nits 1
+  animal   40 DN and more, red      2: rise in the master, DN of the base exposure: median   396.25, 90 %   445.05 (beside it 33.51, 47.08); in the picture, nits: median 22.768, 90 % 26.465, most 27.389 (beside it 1.012, 1.401); over 0.1 nits 2
+  animal   40 DN and more, green    3: rise in the master, DN of the base exposure: median    89.46, 90 %   358.14 (beside it 102.20, 371.35); in the picture, nits: median 3.401, 90 % 21.760, most 26.350 (beside it 3.119, 24.629); over 0.1 nits 3
+  animal   40 DN and more, blue    13: rise in the master, DN of the base exposure: median   721.12, 90 %  2176.62 (beside it 135.74, 373.40); in the picture, nits: median 57.464, 90 % 148.543, most 171.186 (beside it 5.339, 28.566); over 0.1 nits 13
+  animal  129 DN and more, red      2: rise in the master, DN of the base exposure: median  1419.69, 90 %  2198.96 (beside it 739.06, 1292.71); in the picture, nits: median 59.376, 90 % 86.698, most 93.529 (beside it 63.004, 112.249); over 0.1 nits 2
+  animal  129 DN and more, green   35: rise in the master, DN of the base exposure: median  1400.06, 90 %  3199.75 (beside it 272.66, 2702.77); in the picture, nits: median 104.579, 90 % 165.880, most 209.890 (beside it 11.047, 115.348); over 0.1 nits 35
+  animal  129 DN and more, blue    28: rise in the master, DN of the base exposure: median  2064.24, 90 %  7683.35 (beside it nan, nan); in the picture, nits: median 136.402, 90 % 227.818, most 306.515 (beside it nan, nan); over 0.1 nits 28
+  animal  400 DN and more, green   11: rise in the master, DN of the base exposure: median  4412.91, 90 %  5737.08 (beside it 95.67, 266.72); in the picture, nits: median 180.703, 90 % 210.842, most 211.039 (beside it 2.737, 17.344); over 0.1 nits 11
+  animal  400 DN and more, blue     2: rise in the master, DN of the base exposure: median  8330.61, 90 %  8569.94 (beside it 255.30, 469.30); in the picture, nits: median 242.667, 90 % 248.503, most 249.962 (beside it 13.184, 22.509); over 0.1 nits 2
+  animal 1000 DN and more, green    1: rise in the master, DN of the base exposure: median  5216.94, 90 %  5216.94 (beside it 414.98, 414.98); in the picture, nits: median 234.516, 90 % 234.516, most 234.516 (beside it 39.787, 39.787); over 0.1 nits 1
+  animal 1000 DN and more, blue     1: rise in the master, DN of the base exposure: median  3833.64, 90 %  3833.64 (beside it 326.52, 326.52); in the picture, nits: median 192.251, 90 % 192.251, most 192.251 (beside it 27.323, 27.323); over 0.1 nits 1
+  the strongest on the animal, by the shot's own DN: place in the picture, rise, points as bright within 300 px
+    plane 61 shot 1 (4793, 1349) blue  1082 DN -> (4796, 1229): 192.251 nits over 94.530; 38 points as bright, the brightest near 345.7
+    plane 100 shot 1 (186, 3257) green  1036 DN -> (27, 3259): 234.516 nits over 46.321; 6 points as bright, the brightest near 502.0
+    plane 118 shot 1 (2983, 6141) blue   869 DN -> (2948, 6199): 235.372 nits over 158.880; 25 points as bright, the brightest near 490.6
+    plane 102 shot 1 (2400, 4491) green   734 DN -> (2322, 4534): 133.295 nits over 158.131; 129 points as bright, the brightest near 482.2
+    plane 136 shot 1 (80, 5593) green   716 DN -> (54, 5604): 128.360 nits over 225.898; 19 points as bright, the brightest near 252.9
+    plane 102 shot 1 (1549, 4196) green   672 DN -> (1443, 4229): 210.842 nits over 112.604; 51 points as bright, the brightest near 406.7
+    plane 102 shot 1 (1674, 4215) green   629 DN -> (1572, 4249): 165.733 nits over 92.698; 72 points as bright, the brightest near 406.7
+    plane 72 shot 1 (2772, 3869) green   628 DN -> (2659, 3909): 194.633 nits over 26.065; 62 points as bright, the brightest near 424.6
+    plane 115 shot 1 (1333, 4601) blue   539 DN -> (1256, 4632): 249.962 nits over 119.890; 35 points as bright, the brightest near 472.9
+    plane 102 shot 1 (3629, 5020) green   498 DN -> (3592, 5081): 206.506 nits over 54.328; 56 points as bright, the brightest near 577.3
+    plane 115 shot 1 (3073, 5734) green   493 DN -> (3036, 5791): 211.039 nits over 123.399; 52 points as bright, the brightest near 566.6
+    plane 100 shot 1 (2966, 4513) green   458 DN -> (2904, 4559): 180.703 nits over 189.149; 56 points as bright, the brightest near 460.1
+    plane 72 shot 1 (3154, 3935) green   427 DN -> (3062, 3979): 146.045 nits over 56.870; 98 points as bright, the brightest near 553.4
+    plane 115 shot 1 (3119, 5724) green   410 DN -> (3083, 5781): 103.450 nits over 119.313; 218 points as bright, the brightest near 566.6
+    plane 102 shot 1 (2143, 4334) green   402 DN -> (2056, 4372): 203.633 nits over 64.536; 76 points as bright, the brightest near 566.4

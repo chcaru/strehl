@@ -1,0 +1,6 @@
+night11: the engine took 105 sites, 28 of them on the second look, in 64 groups (256 shots)
+  control, points of light the other shots do see: 3 hit, 221 glint, 0 open
+  control, the taken sites read 60 sites aside: 77 hit, 0 glint, 0 open
+  THE SITES TAKEN (first look): 76 hit, 0 glint, 1 open; 43 of them had a shorter group
+  their backgrounds, DN: median 13, 90 % 63, most 327
+    open: plane 26 shot 3 (4753, 5947) +157 DN on 63: neighbour planes 0.20, shorter shot 0.04

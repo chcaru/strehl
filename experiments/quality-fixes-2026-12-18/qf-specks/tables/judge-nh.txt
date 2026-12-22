@@ -1,0 +1,5 @@
+D:/StrehlCaptures/stack-1796590004308-2293: the engine took 0 sites, 0 of them on the second look, in 99 groups (396 shots)
+  control, points of light the other shots do see: 0 hit, 291 glint, 0 open
+  control, the taken sites read 60 sites aside: 0 hit, 0 glint, 0 open
+  THE SITES TAKEN (first look): 0 hit, 0 glint, 0 open; 0 of them had a shorter group
+  their backgrounds, DN: median 0, 90 % 0, most 0

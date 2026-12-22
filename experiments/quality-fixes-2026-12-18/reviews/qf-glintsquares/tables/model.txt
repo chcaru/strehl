@@ -1,0 +1,44 @@
+glint sigma 1.0 px, peaks R 0.6 G 8.0 B 2.5 over body [0.1  0.25 0.22]
+  engine today                 rim  +622  dip -1068  hollow  809  purple    0  noise x1.00
+  lane fix                     rim   +13  dip   -13  hollow   42  purple    0  noise x3.10
+  narrow zone                  rim   +42  dip   -92  hollow  102  purple    0  noise x1.00
+  not smoothed                 rim    +0  dip    +0  hollow   34  purple    0  noise x5.04
+  against full green           rim +2672  dip  -414  hollow  460  purple    0  noise x1.00
+  one mask                     rim  +561  dip -1142  hollow  822  purple    0  noise x1.01
+  soft cap                     rim  +570  dip -1020  hollow  708  purple    0  noise x1.00
+  soft cap + fix               rim    +9  dip   -52  hollow   38  purple    0  noise x3.53
+  guided                       rim  +186  dip  -622  hollow  167  purple    0  noise x1.00
+  fix, not under green's dip   rim   +13  dip  -194  hollow  132  purple    0  noise x2.43
+glint sigma 2.0 px, peaks R 0.6 G 8.0 B 2.5 over body [0.1  0.25 0.22]
+  engine today                 rim  +382  dip  -294  hollow  369  purple    0  noise x1.00
+  lane fix                     rim   +11  dip    -9  hollow   31  purple    0  noise x4.95
+  narrow zone                  rim   +16  dip   -73  hollow   36  purple    0  noise x3.37
+  not smoothed                 rim    +0  dip    +0  hollow   31  purple    0  noise x5.10
+  against full green           rim +1227  dip  -220  hollow  187  purple    0  noise x1.10
+  one mask                     rim  +353  dip  -357  hollow  366  purple    0  noise x0.98
+  soft cap                     rim  +305  dip  -151  hollow  205  purple    0  noise x1.00
+  soft cap + fix               rim   +98  dip   -39  hollow    0  purple    0  noise x5.04
+  guided                       rim  +152  dip  -294  hollow  363  purple    0  noise x2.49
+  fix, not under green's dip   rim   +11  dip  -163  hollow   86  purple    0  noise x2.95
+glint sigma 3.5 px, peaks R 0.6 G 8.0 B 2.5 over body [0.1  0.25 0.22]
+  engine today                 rim  +256  dip  -112  hollow   76  purple    0  noise x1.00
+  lane fix                     rim    +0  dip    -0  hollow    9  purple    0  noise x1.16
+  narrow zone                  rim    +0  dip   -50  hollow    9  purple    0  noise x1.16
+  not smoothed                 rim    +0  dip    +0  hollow    9  purple    0  noise x1.16
+  against full green           rim  +738  dip  -107  hollow    0  purple    0  noise x0.27
+  one mask                     rim  +243  dip  -135  hollow   84  purple    0  noise x0.96
+  soft cap                     rim  +112  dip   -78  hollow   22  purple    0  noise x0.98
+  soft cap + fix               rim   +25  dip   -43  hollow    0  purple    0  noise x1.15
+  guided                       rim  +181  dip   -84  hollow   11  purple    0  noise x0.98
+  fix, not under green's dip   rim    +0  dip   -86  hollow    9  purple    0  noise x1.16
+glint sigma 2.0 px, peaks R 2.0 G 8.0 B 0.8 over body [0.1  0.25 0.22]
+  engine today                 rim  +266  dip  -475  hollow  193  purple    0  noise x1.00
+  lane fix                     rim   +13  dip    -8  hollow   24  purple    0  noise x4.22
+  narrow zone                  rim   +20  dip   -52  hollow   34  purple    0  noise x3.28
+  not smoothed                 rim    +0  dip    +0  hollow   24  purple    0  noise x4.26
+  against full green           rim  +966  dip  -180  hollow   79  purple    0  noise x1.06
+  one mask                     rim  +249  dip  -513  hollow  203  purple    0  noise x1.03
+  soft cap                     rim  +189  dip  -332  hollow   50  purple    0  noise x1.00
+  soft cap + fix               rim   +29  dip   -36  hollow    8  purple    0  noise x4.17
+  guided                       rim  +189  dip  -459  hollow  166  purple    0  noise x1.89
+  fix, not under green's dip   rim   +13  dip  -116  hollow   62  purple    0  noise x2.97

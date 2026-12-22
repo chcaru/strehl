@@ -1,0 +1,28 @@
+C:/strehl-scratch/impl/qf-specks/runs/dfon/master.tiff against C:/strehl-scratch/impl/restack/dragonfly/master.tiff: pixels unchanged 0.4682, changed over 1 DN 7941, over 5 DN 1500, over 50 DN 142; largest fall 1099, largest rise 238 DN
+places changed by over 5 DN: 113; on dark ground (15 x 15 mean under 30 DN) 70
+  (478, 1080) B: 1119 -> 19 DN, surroundings 53
+  (1690, 6306) B: 666 -> 23 DN, surroundings 48
+  (3593, 2674) G: 501 -> 32 DN, surroundings 70
+  (855, 6026) G: 296 -> 15 DN, surroundings 21
+  (6554, 4631) B: 336 -> 59 DN, surroundings 80
+  (3057, 3744) G: 40 -> 278 DN, surroundings 123
+  (6474, 235) G: 275 -> 45 DN, surroundings 61
+  (7540, 4556) R: 235 -> 11 DN, surroundings 64
+  (2550, 3132) G: 280 -> 65 DN, surroundings 84
+  (789, 6246) G: 204 -> 14 DN, surroundings 21
+  (8733, 654) R: 191 -> 10 DN, surroundings 58
+  (2550, 3099) G: 216 -> 50 DN, surroundings 82
+  (4107, 1729) R: 184 -> 43 DN, surroundings 84
+  (8074, 5191) G: 161 -> 21 DN, surroundings 26
+  (6472, 202) G: 182 -> 45 DN, surroundings 60
+  (8391, 88) G: 178 -> 43 DN, surroundings 57
+  (695, 4676) G: 148 -> 15 DN, surroundings 20
+  (8131, 5710) G: 146 -> 16 DN, surroundings 22
+  (3052, 3773) G: 47 -> 175 DN, surroundings 113
+  (4199, 316) G: 157 -> 32 DN, surroundings 46
+  (7655, 5588) G: 121 -> 18 DN, surroundings 23
+  (36, 3094) G: 101 -> 14 DN, surroundings 18
+  (7340, 5961) G: 101 -> 15 DN, surroundings 20
+  (523, 2601) G: 96 -> 13 DN, surroundings 20
+  (8491, 384) G: 110 -> 44 DN, surroundings 58
+the 500 brightest points of light (21476 to 785966 DN): largest change 1.21e-06 of the peak, 99 % 4.51e-07, median 1.31e-07; over 1 %: 0

@@ -1,0 +1,5 @@
+weevil: the engine took 23 sites, 8 of them on the second look, in 199 groups (796 shots)
+  control, points of light the other shots do see: 0 hit, 219 glint, 0 open
+  control, the taken sites read 60 sites aside: 15 hit, 0 glint, 0 open
+  THE SITES TAKEN (first look): 15 hit, 0 glint, 0 open; 0 of them had a shorter group
+  their backgrounds, DN: median 2, 90 % 3, most 5

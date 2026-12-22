@@ -1,0 +1,18 @@
+night11: 512 shots
+sites with an excursion of 60 DN and more: 126; seen in one shot 114, in two 1, three 1, four to ten 1, over ten 9
+  over 100 DN: one shot only 63 sites; more than one 8 sites
+  over 129 DN: one shot only 39 sites; more than one 3 sites
+  over 200 DN: one shot only 18 sites; more than one 2 sites
+  over 400 DN: one shot only 7 sites; more than one 1 sites
+  site (7969, 3722): 3 shots over 3: plane 2 8s shot 2 388; plane 2 8s shot 3 453; plane 2 8s shot 4 516
+  site (9257, 5476): 256 shots over 512: plane 0 8s shot 1 236; plane 0 8s shot 2 235; plane 0 8s shot 3 224; plane 0 8s shot 4 212; plane 1 8s shot 1 229; plane 1 8s shot 2 229; plane 1 8s shot 3 240; plane 1 8s shot 4 221
+  site (7836, 3613): 221 shots over 512: plane 0 8s shot 1 137; plane 0 8s shot 2 115; plane 0 8s shot 3 107; plane 0 8s shot 4 99; plane 1 8s shot 1 108; plane 1 8s shot 2 132; plane 1 8s shot 3 113; plane 1 8s shot 4 107
+  site (9, 1660): 251 shots over 512: plane 0 8s shot 1 119; plane 0 8s shot 2 123; plane 0 8s shot 4 117; plane 1 8s shot 1 110; plane 1 8s shot 2 121; plane 1 8s shot 3 113; plane 1 8s shot 4 113; plane 2 8s shot 1 114
+  site (8336, 2846): 144 shots over 512: plane 0 8s shot 1 112; plane 0 8s shot 2 106; plane 0 8s shot 3 110; plane 0 8s shot 4 108; plane 1 8s shot 1 105; plane 1 8s shot 2 109; plane 1 8s shot 3 102; plane 1 8s shot 4 98
+  site (8662, 2959): 256 shots over 512: plane 0 8s shot 1 101; plane 0 8s shot 2 104; plane 0 8s shot 3 102; plane 0 8s shot 4 109; plane 1 8s shot 1 104; plane 1 8s shot 2 104; plane 1 8s shot 3 110; plane 1 8s shot 4 98
+  site (243, 159): 256 shots over 512: plane 0 8s shot 1 102; plane 0 8s shot 2 104; plane 0 8s shot 3 108; plane 0 8s shot 4 105; plane 1 8s shot 1 98; plane 1 8s shot 2 99; plane 1 8s shot 3 100; plane 1 8s shot 4 100
+  site (5969, 3488): 92 shots over 402: plane 13 8s shot 3 100; plane 20 8s shot 4 87; plane 25 8s shot 1 91; plane 26 8s shot 2 87; plane 26 8s shot 4 71; plane 27 8s shot 2 79; plane 27 8s shot 3 72; plane 27 8s shot 4 82
+  site (7897, 2990): 253 shots over 512: plane 0 8s shot 1 88; plane 0 8s shot 2 88; plane 0 8s shot 3 89; plane 0 8s shot 4 86; plane 1 8s shot 1 85; plane 1 8s shot 2 83; plane 1 8s shot 3 83; plane 1 8s shot 4 83
+  site (9363, 1235): 226 shots over 512: plane 0 8s shot 1 84; plane 0 8s shot 2 87; plane 0 8s shot 3 84; plane 0 8s shot 4 84; plane 1 8s shot 1 85; plane 1 8s shot 2 76; plane 1 8s shot 3 79; plane 1 8s shot 4 83
+  site (1125, 738): 2 shots over 14: plane 0 8s shot 1 69; plane 1 8s shot 2 60
+  site (6658, 2990): 5 shots over 31: plane 0 8s shot 4 67; plane 1 8s shot 1 60; plane 1 8s shot 3 66; plane 2 8s shot 2 67; plane 4 8s shot 2 60

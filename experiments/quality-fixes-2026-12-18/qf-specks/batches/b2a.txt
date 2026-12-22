@@ -1,0 +1,2 @@
+# 32 four-shot planes of night 11 (8 s), as the review's arm e8x4
+arm   e8x4  C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 rungplanes=1 groups=none

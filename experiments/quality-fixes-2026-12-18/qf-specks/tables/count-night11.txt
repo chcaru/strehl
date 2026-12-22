@@ -1,0 +1,21 @@
+scan-night11.npz groups 128 meta columns 10
+  first meta rows [[0.0, 8.0, 100.0, 1797591200996.0, 0.345, 18336.0, 1827.0, 316.0, 1.0, 1035.812], [0.0, 1.3, 100.0, 1797591209428.0, 0.502, 11223.0, 125.0, 4890.0, 0.0, 163.78], [0.0, 0.125, 100.0, 1797591214116.0, 0.701, 21468.0, 0.0, 11789.0, 0.0, 16.349]]
+  0.125 s, 32 groups, over   60 DN:   10 in all,    5 on dark ground [1.6, 11.7], a shot 0.078 in all
+  0.125 s, 32 groups, over  100 DN:    9 in all,    5 on dark ground [1.6, 11.7], a shot 0.070 in all
+  0.125 s, 32 groups, over  129 DN:    7 in all,    3 on dark ground [0.6, 8.8], a shot 0.055 in all
+  0.125 s, 32 groups, over  200 DN:    5 in all,    2 on dark ground [0.2, 7.2], a shot 0.039 in all
+  0.125 s, 32 groups, over  400 DN:    1 in all,    1 on dark ground [0.0, 5.6], a shot 0.008 in all
+  0.125 s, 32 groups, over 1000 DN:    0 in all,    0 on dark ground [0.0, 3.7], a shot 0.000 in all
+  1.3 s, 32 groups, over   60 DN:   28 in all,   12 on dark ground [6.2, 21.0], a shot 0.219 in all
+  1.3 s, 32 groups, over  100 DN:   19 in all,    7 on dark ground [2.8, 14.4], a shot 0.148 in all
+  1.3 s, 32 groups, over  129 DN:    9 in all,    1 on dark ground [0.0, 5.6], a shot 0.070 in all
+  1.3 s, 32 groups, over  200 DN:    4 in all,    1 on dark ground [0.0, 5.6], a shot 0.031 in all
+  1.3 s, 32 groups, over  400 DN:    3 in all,    1 on dark ground [0.0, 5.6], a shot 0.023 in all
+  1.3 s, 32 groups, over 1000 DN:    1 in all,    0 on dark ground [0.0, 3.7], a shot 0.008 in all
+  8 s, 64 groups, over   60 DN:  273 in all,   73 on dark ground [57.2, 91.8], a shot 1.066 in all
+  8 s, 64 groups, over  100 DN:  192 in all,   41 on dark ground [29.4, 55.6], a shot 0.750 in all
+  8 s, 64 groups, over  129 DN:  160 in all,   27 on dark ground [17.8, 39.3], a shot 0.625 in all
+  8 s, 64 groups, over  200 DN:  116 in all,   12 on dark ground [6.2, 21.0], a shot 0.453 in all
+  8 s, 64 groups, over  400 DN:   51 in all,    4 on dark ground [1.1, 10.2], a shot 0.199 in all
+  8 s, 64 groups, over 1000 DN:    9 in all,    1 on dark ground [0.0, 5.6], a shot 0.035 in all
+  over 129 DN: 176 specks at 173 sites, 3 sites seen again in another group

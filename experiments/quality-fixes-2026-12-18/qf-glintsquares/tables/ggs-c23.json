@@ -1,0 +1,35 @@
+{
+"master": "runs/ggs-new-off/master.tiff",
+"glints": 1976,
+"outlined": 2,
+"list": [
+{
+"x": 6007,
+"y": 3083,
+"box": [
+6004,
+3079,
+6,
+8
+],
+"score": 0.131,
+"channel": "B",
+"peak": 1.641,
+"times_body": 26.6
+},
+{
+"x": 4916,
+"y": 2164,
+"box": [
+4914,
+2161,
+6,
+6
+],
+"score": 0.34,
+"channel": "B",
+"peak": 1.456,
+"times_body": 37.2
+}
+]
+}

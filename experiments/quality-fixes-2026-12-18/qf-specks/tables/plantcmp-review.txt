@@ -1,0 +1,50 @@
+e8x4poff, map e8x4p-a766d21398f02e8e.warpmap.txt, untouched pixels 0.0148
+   dark (under 60 DN)   100 DN red    13 planted: left in the master     1.3 DN median,     1.5 at 90 %,     1.6 most (0.013 of the planted, median); chance 0.0, 0.3 at 90 %
+   dark (under 60 DN)   100 DN green  28 planted: left in the master    28.8 DN median,    50.0 at 90 %,    59.5 most (0.288 of the planted, median); chance 0.1, 0.5 at 90 %
+   dark (under 60 DN)   100 DN blue   16 planted: left in the master     1.9 DN median,     2.0 at 90 %,     2.2 most (0.019 of the planted, median); chance 0.0, 0.2 at 90 %
+   dark (under 60 DN)   300 DN red    19 planted: left in the master     4.2 DN median,     4.6 at 90 %,     4.8 most (0.014 of the planted, median); chance 0.1, 0.3 at 90 %
+   dark (under 60 DN)   300 DN green  27 planted: left in the master   121.0 DN median,   156.7 at 90 %,   166.8 most (0.403 of the planted, median); chance 0.1, 0.3 at 90 %
+   dark (under 60 DN)   300 DN blue   17 planted: left in the master     5.4 DN median,     6.1 at 90 %,     6.7 most (0.018 of the planted, median); chance 0.0, 0.3 at 90 %
+   dark (under 60 DN)   630 DN red    23 planted: left in the master     8.4 DN median,     9.4 at 90 %,     9.6 most (0.013 of the planted, median); chance 0.0, 1.0 at 90 %
+   dark (under 60 DN)   630 DN green  26 planted: left in the master   257.8 DN median,   353.8 at 90 %,   367.0 most (0.409 of the planted, median); chance 0.2, 0.5 at 90 %
+   dark (under 60 DN)   630 DN blue   20 planted: left in the master    12.0 DN median,    12.8 at 90 %,    13.1 most (0.019 of the planted, median); chance 0.0, 0.1 at 90 %
+   dark (under 60 DN)  2000 DN red    16 planted: left in the master    26.9 DN median,    29.6 at 90 %,    30.8 most (0.013 of the planted, median); chance 0.0, 1.0 at 90 %
+   dark (under 60 DN)  2000 DN green  25 planted: left in the master   949.6 DN median,  1130.0 at 90 %,  1148.6 most (0.475 of the planted, median); chance 0.6, 1.1 at 90 %
+   dark (under 60 DN)  2000 DN blue   22 planted: left in the master    36.9 DN median,    40.1 at 90 %,    43.3 most (0.018 of the planted, median); chance 0.1, 0.8 at 90 %
+   lit                  100 DN red    19 planted: left in the master     1.3 DN median,     2.0 at 90 %,     3.9 most (0.013 of the planted, median); chance 0.1, 1.3 at 90 %
+   lit                  100 DN green  59 planted: left in the master     1.3 DN median,     2.1 at 90 %,    51.8 most (0.013 of the planted, median); chance 0.2, 1.3 at 90 %
+   lit                  100 DN blue   17 planted: left in the master     1.7 DN median,     2.8 at 90 %,     4.4 most (0.017 of the planted, median); chance 0.1, 1.5 at 90 %
+   lit                  300 DN red    17 planted: left in the master     3.6 DN median,     4.1 at 90 %,     7.6 most (0.012 of the planted, median); chance 0.2, 1.2 at 90 %
+   lit                  300 DN green  50 planted: left in the master     3.5 DN median,   109.4 at 90 %,   158.6 most (0.012 of the planted, median); chance 0.1, 1.5 at 90 %
+   lit                  300 DN blue   22 planted: left in the master     5.1 DN median,     5.9 at 90 %,     6.7 most (0.017 of the planted, median); chance 0.2, 1.2 at 90 %
+   lit                  630 DN red    20 planted: left in the master     4.4 DN median,     8.3 at 90 %,    45.6 most (0.007 of the planted, median); chance 0.2, 1.2 at 90 %
+   lit                  630 DN green  42 planted: left in the master    91.0 DN median,   289.0 at 90 %,   363.9 most (0.144 of the planted, median); chance 0.1, 1.0 at 90 %
+   lit                  630 DN blue   17 planted: left in the master    11.0 DN median,    13.7 at 90 %,    41.7 most (0.017 of the planted, median); chance 0.2, 1.2 at 90 %
+   lit                 2000 DN red    16 planted: left in the master    25.6 DN median,    35.0 at 90 %,    75.8 most (0.013 of the planted, median); chance 0.2, 3.9 at 90 %
+   lit                 2000 DN green  50 planted: left in the master   410.3 DN median,  1000.2 at 90 %,  1122.1 most (0.205 of the planted, median); chance 0.2, 1.2 at 90 %
+   lit                 2000 DN blue   19 planted: left in the master    32.6 DN median,    39.7 at 90 %,   351.1 most (0.016 of the planted, median); chance 0.3, 1.3 at 90 %
+e8x4pon, map e8x4p-a766d21398f02e8e.warpmap.txt, untouched pixels 0.0141
+   dark (under 60 DN)   100 DN red    13 planted: left in the master     1.3 DN median,     1.5 at 90 %,     1.6 most (0.013 of the planted, median); chance 0.0, 0.3 at 90 %
+   dark (under 60 DN)   100 DN green  28 planted: left in the master    28.8 DN median,    50.0 at 90 %,    59.5 most (0.288 of the planted, median); chance 0.1, 0.2 at 90 %
+   dark (under 60 DN)   100 DN blue   16 planted: left in the master     1.9 DN median,     2.0 at 90 %,     2.2 most (0.019 of the planted, median); chance 0.0, 0.1 at 90 %
+   dark (under 60 DN)   300 DN red    19 planted: left in the master     0.0 DN median,     0.2 at 90 %,     0.7 most (0.000 of the planted, median); chance 0.0, 0.1 at 90 %
+   dark (under 60 DN)   300 DN green  27 planted: left in the master     0.0 DN median,     0.1 at 90 %,     0.4 most (0.000 of the planted, median); chance 0.0, 0.1 at 90 %
+   dark (under 60 DN)   300 DN blue   17 planted: left in the master     0.1 DN median,     0.1 at 90 %,     1.2 most (0.000 of the planted, median); chance 0.0, 0.1 at 90 %
+   dark (under 60 DN)   630 DN red    23 planted: left in the master     0.1 DN median,     0.2 at 90 %,     1.2 most (0.000 of the planted, median); chance 0.0, 0.1 at 90 %
+   dark (under 60 DN)   630 DN green  26 planted: left in the master     0.0 DN median,     0.1 at 90 %,     0.2 most (0.000 of the planted, median); chance 0.0, 0.1 at 90 %
+   dark (under 60 DN)   630 DN blue   20 planted: left in the master     0.1 DN median,     0.4 at 90 %,     0.5 most (0.000 of the planted, median); chance 0.0, 0.1 at 90 %
+   dark (under 60 DN)  2000 DN red    16 planted: left in the master     0.1 DN median,     0.6 at 90 %,     6.1 most (0.000 of the planted, median); chance 0.0, 0.6 at 90 %
+   dark (under 60 DN)  2000 DN green  25 planted: left in the master     0.0 DN median,     0.1 at 90 %,     0.3 most (0.000 of the planted, median); chance 0.0, 0.1 at 90 %
+   dark (under 60 DN)  2000 DN blue   22 planted: left in the master     0.0 DN median,     0.8 at 90 %,     1.2 most (0.000 of the planted, median); chance 0.0, 0.4 at 90 %
+   lit                  100 DN red    19 planted: left in the master     1.3 DN median,     2.0 at 90 %,     3.9 most (0.013 of the planted, median); chance 0.1, 1.3 at 90 %
+   lit                  100 DN green  59 planted: left in the master     1.3 DN median,     2.1 at 90 %,    51.8 most (0.013 of the planted, median); chance 0.2, 1.4 at 90 %
+   lit                  100 DN blue   17 planted: left in the master     1.7 DN median,     2.8 at 90 %,     4.2 most (0.017 of the planted, median); chance 0.1, 1.5 at 90 %
+   lit                  300 DN red    17 planted: left in the master     0.8 DN median,     3.6 at 90 %,     4.0 most (0.003 of the planted, median); chance 0.2, 1.2 at 90 %
+   lit                  300 DN green  50 planted: left in the master     0.9 DN median,     4.1 at 90 %,    22.8 most (0.003 of the planted, median); chance 0.1, 1.5 at 90 %
+   lit                  300 DN blue   22 planted: left in the master     0.2 DN median,     1.6 at 90 %,     6.0 most (0.001 of the planted, median); chance 0.1, 1.2 at 90 %
+   lit                  630 DN red    20 planted: left in the master     0.4 DN median,     1.3 at 90 %,    45.7 most (0.001 of the planted, median); chance 0.2, 1.2 at 90 %
+   lit                  630 DN green  42 planted: left in the master     0.6 DN median,     2.8 at 90 %,     9.7 most (0.001 of the planted, median); chance 0.1, 1.0 at 90 %
+   lit                  630 DN blue   17 planted: left in the master     0.3 DN median,     1.5 at 90 %,    41.6 most (0.000 of the planted, median); chance 0.2, 1.2 at 90 %
+   lit                 2000 DN red    16 planted: left in the master     0.3 DN median,     1.2 at 90 %,     1.3 most (0.000 of the planted, median); chance 0.2, 1.2 at 90 %
+   lit                 2000 DN green  50 planted: left in the master     0.2 DN median,     1.7 at 90 %,    11.6 most (0.000 of the planted, median); chance 0.2, 1.3 at 90 %
+   lit                 2000 DN blue   19 planted: left in the master     0.4 DN median,     1.2 at 90 %,     4.2 most (0.000 of the planted, median); chance 0.3, 1.3 at 90 %

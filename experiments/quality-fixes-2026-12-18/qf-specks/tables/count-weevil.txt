@@ -1,0 +1,9 @@
+scan-weevil.npz groups 199 meta columns 10
+  first meta rows [[0.0, 0.25, 100.0, 1795460736579.0, 0.668, 14692.0, 0.0, 8191.0, 0.0, 120.865], [1.0, 0.25, 100.0, 1795460742657.0, 0.668, 15523.0, 0.0, 8625.0, 0.0, 120.772], [2.0, 0.25, 100.0, 1795460748830.0, 0.668, 15161.0, 0.0, 8306.0, 0.0, 120.815]]
+  0.25 s, 199 groups, over   60 DN:  200 in all,   22 on dark ground [13.8, 33.3], a shot 0.251 in all
+  0.25 s, 199 groups, over  100 DN:  175 in all,   13 on dark ground [6.9, 22.2], a shot 0.220 in all
+  0.25 s, 199 groups, over  129 DN:  151 in all,   12 on dark ground [6.2, 21.0], a shot 0.190 in all
+  0.25 s, 199 groups, over  200 DN:   91 in all,    7 on dark ground [2.8, 14.4], a shot 0.114 in all
+  0.25 s, 199 groups, over  400 DN:   24 in all,    3 on dark ground [0.6, 8.8], a shot 0.030 in all
+  0.25 s, 199 groups, over 1000 DN:    3 in all,    1 on dark ground [0.0, 5.6], a shot 0.004 in all
+  over 129 DN: 151 specks at 132 sites, 14 sites seen again in another group

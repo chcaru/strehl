@@ -1,0 +1,11 @@
+== n11, the lane's outlined glints: 43 with a cut and a core, 27 matched at 0.9 or better
+   base     hollow, median +0.1148; pale line (over +0.01) on 21; nearer the witness than base on 0
+   fix      hollow, median +0.0176; pale line (over +0.01) on 14; nearer the witness than base on 25
+   narrow   hollow, median +0.0176; pale line (over +0.01) on 14; nearer the witness than base on 25
+   witness  hollow, median -0.2284; pale line (over +0.01) on 1; nearer the witness than base on 27
+== n11, the reviewer's drawn glints: 32 with a cut and a core, 17 matched at 0.9 or better
+   base     hollow, median +0.0829; pale line (over +0.01) on 11; nearer the witness than base on 0
+   fix      hollow, median +0.0540; pale line (over +0.01) on 11; nearer the witness than base on 13
+   narrow   hollow, median +0.0540; pale line (over +0.01) on 11; nearer the witness than base on 13
+   witness  hollow, median -0.3393; pale line (over +0.01) on 1; nearer the witness than base on 17
+largest shift searched to 19 px, median 12.5

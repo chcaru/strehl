@@ -1,0 +1,4 @@
+# See c2.
+stack ladon D:\StrehlCaptures\stack-1796555766941-2293 C:\strehl-scratch\impl\qf-specks\runs\ladon STREHL_SITE_HITS=reject
+stack nhon D:\StrehlCaptures\stack-1796590004308-2293 C:\strehl-scratch\impl\qf-specks\runs\nhon STREHL_SITE_HITS=reject
+stack mothon D:\StrehlCaptures\stack-1796648455445-2293 C:\strehl-scratch\impl\qf-specks\runs\mothon STREHL_SITE_HITS=reject

@@ -1,0 +1,5 @@
+HEAD 51297513726a41995197af756db5c29c4f826907 cargo build --release --locked --jobs 6 -p strehl-cli
+255
+exit 0
+73705435eca9780129271b3b4775ed6da83b195003a8395273be9ff307b4225b *bin/strehl-head.exe
+strehl 0.1.0-alpha.6 (51297513726a)

@@ -1,0 +1,6 @@
+# strehl-b4.exe, the final rule. Off (night 11) must give cc01f466. The off masters of the weevil and the scarab
+# (20206763fa66fb21, af2f8af5f5405132) were reproduced with the build before; the kept ones stand for them.
+stack n11off C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 C:\strehl-scratch\impl\qf-specks\runs\n11off
+stack n11on C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 C:\strehl-scratch\impl\qf-specks\runs\n11on STREHL_SITE_HITS=reject
+stack gwon D:\StrehlCaptures\stack-1795460665629-8651 C:\strehl-scratch\impl\qf-specks\runs\gwon STREHL_SITE_HITS=reject
+stack gson D:\StrehlCaptures\stack-1796268703331-23913 C:\strehl-scratch\impl\qf-specks\runs\gson STREHL_SITE_HITS=reject

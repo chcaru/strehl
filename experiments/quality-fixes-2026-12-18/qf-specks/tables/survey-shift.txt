@@ -1,0 +1,2 @@
+failing input, witness looked for 40 sites away: under 0.10, background under 1e+09 x excess: 44123 taken
+failing input, witness looked for 40 sites away: under 0.10, background under 0.5 x excess: 106 taken

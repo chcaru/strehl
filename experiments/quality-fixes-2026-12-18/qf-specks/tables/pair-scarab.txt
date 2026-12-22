@@ -1,0 +1,28 @@
+C:/strehl-scratch/impl/qf-specks/runs/gson/master.tiff against C:/strehl-scratch/impl/restack/green-scarab/master.tiff: pixels unchanged 0.4524, changed over 1 DN 23525, over 5 DN 1609, over 50 DN 227; largest fall 2136, largest rise 432 DN
+places changed by over 5 DN: 102; on dark ground (15 x 15 mean under 30 DN) 77
+  (3749, 4704) G: 2142 -> 6 DN, surroundings 36
+  (8744, 5203) B: 2077 -> 33 DN, surroundings 58
+  (1934, 5766) B: 1418 -> 18 DN, surroundings 66
+  (1221, 4370) G: 815 -> 7 DN, surroundings 18
+  (8546, 2128) R: 692 -> 6 DN, surroundings 46
+  (7207, 4897) R: 691 -> 5 DN, surroundings 40
+  (654, 2266) G: 535 -> 7 DN, surroundings 10
+  (1060, 1895) R: 439 -> -0 DN, surroundings 11
+  (7771, 4381) R: 408 -> 1 DN, surroundings 49
+  (7666, 478) R: 357 -> 6 DN, surroundings 29
+  (7792, 4607) B: 382 -> 39 DN, surroundings 105
+  (9380, 4879) G: 339 -> 14 DN, surroundings 35
+  (8484, 3410) G: 279 -> 11 DN, surroundings 27
+  (2728, 5943) G: 254 -> 10 DN, surroundings 23
+  (3750, 5503) G: 246 -> 3 DN, surroundings 21
+  (2068, 2457) R: 239 -> 4 DN, surroundings 17
+  (1851, 5318) G: 207 -> 8 DN, surroundings 19
+  (3740, 5432) R: 193 -> -0 DN, surroundings 18
+  (2149, 3097) G: 189 -> 13 DN, surroundings 18
+  (309, 3259) G: 174 -> 3 DN, surroundings 9
+  (7504, 1072) G: 175 -> 11 DN, surroundings 25
+  (7277, 5820) G: 173 -> 13 DN, surroundings 31
+  (8688, 1199) G: 158 -> 11 DN, surroundings 25
+  (2389, 5804) G: 141 -> 9 DN, surroundings 21
+  (1918, 3309) B: 144 -> 14 DN, surroundings 19
+the 500 brightest points of light (222387 to 855751 DN): largest change 1.80e-07 of the peak, 99 % 1.26e-07, median 0.00e+00; over 1 %: 0

@@ -1,0 +1,19 @@
+weevil ordinal 100; dark ground share 0.66
+N 11.8 white jitter 0.15 px, light down by up to 0.0: 37913 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.28
+N 11.8 white jitter 0.30 px, light down by up to 0.2: 37028 lone sites over 129 DN; taken as parked   3, with both conditions   0; least share seen 0.21
+N 11.8 white jitter 0.60 px, light down by up to 0.5: 35011 lone sites over 129 DN; taken as parked  44, with both conditions   7; least share seen 0.01
+N 11.8 blue  jitter 0.15 px, light down by up to 0.0: 12929 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.29
+N 11.8 blue  jitter 0.30 px, light down by up to 0.2: 12576 lone sites over 129 DN; taken as parked   6, with both conditions   0; least share seen 0.19
+N 11.8 blue  jitter 0.60 px, light down by up to 0.5: 11978 lone sites over 129 DN; taken as parked  31, with both conditions   6; least share seen 0.01
+N 13.1 white jitter 0.15 px, light down by up to 0.0: 37060 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.35
+N 13.1 white jitter 0.30 px, light down by up to 0.2: 36252 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.30
+N 13.1 white jitter 0.60 px, light down by up to 0.5: 34397 lone sites over 129 DN; taken as parked  15, with both conditions   4; least share seen 0.01
+N 13.1 blue  jitter 0.15 px, light down by up to 0.0: 12881 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.34
+N 13.1 blue  jitter 0.30 px, light down by up to 0.2: 12611 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.29
+N 13.1 blue  jitter 0.60 px, light down by up to 0.5: 11990 lone sites over 129 DN; taken as parked   9, with both conditions   0; least share seen 0.07
+N 18.5 white jitter 0.15 px, light down by up to 0.0: 33180 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.57
+N 18.5 white jitter 0.30 px, light down by up to 0.2: 32349 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.48
+N 18.5 white jitter 0.60 px, light down by up to 0.5: 30842 lone sites over 129 DN; taken as parked   1, with both conditions   0; least share seen 0.19
+N 18.5 blue  jitter 0.15 px, light down by up to 0.0: 12196 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.54
+N 18.5 blue  jitter 0.30 px, light down by up to 0.2: 11887 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.53
+N 18.5 blue  jitter 0.60 px, light down by up to 0.5: 11371 lone sites over 129 DN; taken as parked   0, with both conditions   0; least share seen 0.33

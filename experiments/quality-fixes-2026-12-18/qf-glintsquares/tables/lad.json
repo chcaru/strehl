@@ -1,0 +1,63 @@
+{
+"master": "C:/strehl-scratch/impl/restack/green-gold-scarab/ladder/master.tiff",
+"glints": 1906,
+"outlined": 4,
+"list": [
+{
+"x": 2292,
+"y": 4503,
+"box": [
+2287,
+4500,
+10,
+6
+],
+"score": 0.188,
+"channel": "B",
+"peak": 2.342,
+"times_body": 28.8
+},
+{
+"x": 6015,
+"y": 3094,
+"box": [
+6012,
+3092,
+6,
+7
+],
+"score": 0.102,
+"channel": "R",
+"peak": 2.07,
+"times_body": 40.1
+},
+{
+"x": 4922,
+"y": 2175,
+"box": [
+4921,
+2172,
+6,
+6
+],
+"score": 0.265,
+"channel": "B",
+"peak": 1.293,
+"times_body": 31.5
+},
+{
+"x": 6898,
+"y": 2442,
+"box": [
+6894,
+2440,
+6,
+6
+],
+"score": 0.113,
+"channel": "R",
+"peak": 0.18,
+"times_body": 17.8
+}
+]
+}

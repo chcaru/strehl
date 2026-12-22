@@ -1,0 +1,5 @@
+brightest site    40 to    129 DN:  60 events, taken   0; brightest left within 5 sites of the taken: median 0, most 0 DN
+brightest site   129 to    200 DN:  14 events, taken  14; brightest left within 5 sites of the taken: median 6, most 79 DN
+brightest site   200 to    400 DN:  18 events, taken  18; brightest left within 5 sites of the taken: median 6, most 19 DN
+brightest site   400 to   1000 DN:   6 events, taken   6; brightest left within 5 sites of the taken: median 8, most 1760 DN
+brightest site  1000 to 100000 DN:   5 events, taken   5; brightest left within 5 sites of the taken: median 4, most 517 DN

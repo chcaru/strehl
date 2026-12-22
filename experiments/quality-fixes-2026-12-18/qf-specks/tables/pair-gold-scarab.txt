@@ -1,0 +1,15 @@
+C:/strehl-scratch/impl/qf-specks/runs/ggson2/master.tiff against C:/strehl-scratch/impl/qf-specks/runs/ggsoff/master.tiff: pixels unchanged 0.7651, changed over 1 DN 2033, over 5 DN 207, over 50 DN 45; largest fall 803, largest rise 98 DN
+places changed by over 5 DN: 12; on dark ground (15 x 15 mean under 30 DN) 12
+  (557, 124) G: 797 -> -6 DN, surroundings 16
+  (8153, 5152) B: 214 -> 3 DN, surroundings 10
+  (6600, 3077) G: 164 -> 1 DN, surroundings 7
+  (4753, 6132) G: 132 -> 0 DN, surroundings 5
+  (8080, 3382) R: 123 -> 2 DN, surroundings 6
+  (1229, 3274) R: 98 -> 1 DN, surroundings 5
+  (1023, 1601) G: 88 -> 1 DN, surroundings 4
+  (3685, 842) G: 82 -> 1 DN, surroundings 3
+  (530, 3731) G: 51 -> 0 DN, surroundings 3
+  (0, 2756) B: 15 -> 2 DN, surroundings 4
+  (4756, 6134) B: 10 -> 3 DN, surroundings 5
+  (554, 133) B: 9 -> 3 DN, surroundings 3
+the 500 brightest points of light (24945 to 148305 DN): largest change 4.09e-07 of the peak, 99 % 1.92e-07, median 0.00e+00; over 1 %: 0

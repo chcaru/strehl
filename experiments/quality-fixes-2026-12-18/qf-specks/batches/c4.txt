@@ -1,0 +1,6 @@
+# The kept master of the green-gold scarab is candidate 20's and differs from the on render far beyond 30 sites, so an
+# off render with this build, and the on render again (it must give 15a4ac04).
+stack ggsoff D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-specks\runs\ggsoff
+stack ggson2 D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-specks\runs\ggson2 STREHL_SITE_HITS=reject
+# The plant with the final rule. No CPU fold pair (owed at integration).
+stack e8x4pon2 arm:e8x4p C:\strehl-scratch\impl\qf-specks\runs\e8x4pon2 STREHL_OPTICAL_RESTORE=off STREHL_SITE_HITS=reject

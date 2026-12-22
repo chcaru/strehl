@@ -1,0 +1,6 @@
+scarab: the engine took 164 sites, 60 of them on the second look, in 182 groups (728 shots)
+  control, points of light the other shots do see: 0 hit, 300 glint, 0 open
+  control, the taken sites read 60 sites aside: 102 hit, 1 glint, 1 open
+  THE SITES TAKEN (first look): 103 hit, 1 glint, 0 open; 0 of them had a shorter group
+  their backgrounds, DN: median 10, 90 % 66, most 612
+    glint: plane 52 shot 2 (7613, 2419) +144 DN on 67: neighbour planes 1.53, shorter shot nan

@@ -1,0 +1,4 @@
+gw hdr exactly black: off 40754127, on 40754355 of 60217344; black only in off 265 (brightest in on 0.000 nits), black only in on 493 (brightest in off 30.03 nits)
+gw web exactly black: off 2903671, on 2903738 of 4320562; black only in off 206 (brightest in on 0.000 nits), black only in on 273 (brightest in off 5.92 nits)
+gs hdr exactly black: off 41135981, on 41142099 of 60217344; black only in off 1679 (brightest in on 0.000 nits), black only in on 7797 (brightest in off 12.07 nits)
+gs web exactly black: off 2937170, on 2937853 of 4320562; black only in off 787 (brightest in on 0.000 nits), black only in on 1470 (brightest in off 1.71 nits)

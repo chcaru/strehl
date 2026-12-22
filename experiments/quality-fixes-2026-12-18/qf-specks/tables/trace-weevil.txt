@@ -1,0 +1,25 @@
+weevil (7195.0, 5064.0) 820 shots; the ten highest over their own median:
+     562 DN plane 134, 0.25 s, shot 2, site near (7167, 5041)
+      17 DN plane 186, 0.25 s, shot 2, site near (7176, 5041)
+      16 DN plane 51, 0.25 s, shot 2, site near (7151, 5030)
+      16 DN plane 149, 0.25 s, shot 2, site near (7170, 5043)
+      15 DN plane 112, 0.25 s, shot 4, site near (7163, 5038)
+      15 DN plane 121, 0.25 s, shot 2, site near (7164, 5039)
+      15 DN plane 123, 0.25 s, shot 2, site near (7165, 5040)
+      15 DN plane 132, 0.25 s, shot 4, site near (7167, 5041)
+      15 DN plane 138, 0.25 s, shot 1, site near (7168, 5042)
+      15 DN plane 144, 0.25 s, shot 2, site near (7169, 5042)
+[[ -1   6   2   3   3   1   1]
+ [  0   0   2 284   2   0   2]
+ [ -1   6 279 533   2   5   1]
+ [  2  49 461 213   2  -1   1]
+ [564  47   1   4  -1   2  -1]
+ [  3   0   3   0   4   1   2]
+ [  1   2   0   2  -1   2   3]]
+[[ 2 -1  2  0  1  1  1]
+ [ 1  2  2 18  0  4 -1]
+ [ 4  2  3 -1  4  0  5]
+ [-1  1 -2 -1  2  3  1]
+ [ 1  1  5  2  1  0  1]
+ [ 2  1  1 -1  1  2  1]
+ [ 2  0  4  1  4  0  3]]

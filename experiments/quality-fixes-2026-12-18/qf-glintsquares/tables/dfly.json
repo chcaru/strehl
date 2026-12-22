@@ -1,0 +1,77 @@
+{
+"master": "C:/strehl-scratch/impl/restack/dragonfly/master.tiff",
+"glints": 6429,
+"outlined": 5,
+"list": [
+{
+"x": 7108,
+"y": 1147,
+"box": [
+7106,
+1143,
+6,
+9
+],
+"score": 0.375,
+"channel": "R",
+"peak": 7.324,
+"times_body": 9.0
+},
+{
+"x": 6055,
+"y": 1759,
+"box": [
+6053,
+1755,
+8,
+6
+],
+"score": 0.317,
+"channel": "B",
+"peak": 6.602,
+"times_body": 24.8
+},
+{
+"x": 8656,
+"y": 1415,
+"box": [
+8653,
+1414,
+6,
+6
+],
+"score": 0.181,
+"channel": "R",
+"peak": 6.066,
+"times_body": 11.8
+},
+{
+"x": 7872,
+"y": 1168,
+"box": [
+7869,
+1165,
+6,
+7
+],
+"score": 0.296,
+"channel": "R",
+"peak": 1.952,
+"times_body": 17.6
+},
+{
+"x": 6456,
+"y": 1787,
+"box": [
+6454,
+1785,
+6,
+6
+],
+"score": 0.119,
+"channel": "R",
+"peak": 0.425,
+"times_body": 32.4
+}
+]
+}

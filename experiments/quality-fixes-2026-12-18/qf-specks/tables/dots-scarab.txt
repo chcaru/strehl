@@ -1,0 +1,10 @@
+scarab ground share 0.683 exactly black 0.683 ; sets over 0.02 nits 29 ; dots on the ground 23
+dots: {'speck': 12, 'dust': 8, 'both': 0, 'none': 3}
+control places 200 px beside: {'speck': 0, 'dust': 3, 'both': 0, 'none': 20}
+  peak over  0.02 nits: 23 dots: {'speck': 12, 'dust': 8, 'both': 0, 'none': 3}; web peak over the same: 22
+  peak over  0.05 nits: 17 dots: {'speck': 12, 'dust': 3, 'both': 0, 'none': 2}; web peak over the same: 13
+  peak over  0.10 nits: 15 dots: {'speck': 12, 'dust': 3, 'both': 0, 'none': 0}; web peak over the same: 11
+  peak over  0.30 nits: 12 dots: {'speck': 9, 'dust': 3, 'both': 0, 'none': 0}; web peak over the same: 6
+  peak over  1.00 nits: 9 dots: {'speck': 8, 'dust': 1, 'both': 0, 'none': 0}; web peak over the same: 2
+  peak over  3.00 nits: 5 dots: {'speck': 4, 'dust': 1, 'both': 0, 'none': 0}; web peak over the same: 0
+  peak over 10.00 nits: 1 dots: {'speck': 1, 'dust': 0, 'both': 0, 'none': 0}; web peak over the same: 0
