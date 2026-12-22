@@ -1,0 +1,52 @@
+single: background difference of the two masters 4.89e-06 (median); chance reading 24 px off: median 5.15e-05, 99 % 1.26e-03
+   on ground or defocused (site under 60 DN)    100 DN:  57 planted,  55 show (rise over 1.3e-03); median rise 5.98e-03, largest 1.75e-02
+   on ground or defocused (site under 60 DN)    300 DN:  63 planted,  63 show (rise over 1.3e-03); median rise 2.46e-02, largest 5.70e-02
+   on ground or defocused (site under 60 DN)    630 DN:  69 planted,  69 show (rise over 1.3e-03); median rise 5.26e-02, largest 1.21e-01
+   on ground or defocused (site under 60 DN)   2000 DN:  63 planted,  63 show (rise over 1.3e-03); median rise 1.72e-01, largest 4.02e-01
+   on lit parts                                 100 DN:  95 planted,  18 show (rise over 1.3e-03); median rise 3.62e-04, largest 1.59e-02
+   on lit parts                                 300 DN:  89 planted,  58 show (rise over 1.3e-03); median rise 8.30e-03, largest 5.70e-02
+   on lit parts                                 630 DN:  79 planted,  60 show (rise over 1.3e-03); median rise 2.42e-02, largest 1.20e-01
+   on lit parts                                2000 DN:  85 planted,  80 show (rise over 1.3e-03); median rise 1.02e-01, largest 3.39e-01
+four: background difference of the two masters 1.27e-06 (median); chance reading 24 px off: median 9.64e-06, 99 % 4.06e-04
+   on ground or defocused (site under 60 DN)    100 DN:  57 planted,  21 show (rise over 4.1e-04); median rise 1.19e-04, largest 3.75e-03
+   on ground or defocused (site under 60 DN)    300 DN:  63 planted,  28 show (rise over 4.1e-04); median rise 3.50e-04, largest 1.05e-02
+   on ground or defocused (site under 60 DN)    630 DN:  69 planted,  65 show (rise over 4.1e-04); median rise 7.77e-04, largest 2.31e-02
+   on ground or defocused (site under 60 DN)   2000 DN:  63 planted,  61 show (rise over 4.1e-04); median rise 2.45e-03, largest 7.24e-02
+   on lit parts                                 100 DN:  95 planted,   5 show (rise over 4.1e-04); median rise 8.95e-05, largest 3.26e-03
+   on lit parts                                 300 DN:  89 planted,  16 show (rise over 4.1e-04); median rise 2.50e-04, largest 9.99e-03
+   on lit parts                                 630 DN:  79 planted,  52 show (rise over 4.1e-04); median rise 6.02e-04, largest 2.29e-02
+   on lit parts                                2000 DN:  85 planted,  69 show (rise over 4.1e-04); median rise 2.39e-03, largest 7.07e-02
+by plane
+plane  4,  100 DN, ground or defocused, 17 planted: rise single median 1.02e-02, four-shot median 1.13e-04, ratio median 0.0122
+plane  4,  300 DN, ground or defocused, 18 planted: rise single median 3.14e-02, four-shot median 3.42e-04, ratio median 0.0085
+plane  4,  630 DN, ground or defocused, 18 planted: rise single median 5.71e-02, four-shot median 6.41e-04, ratio median 0.0090
+plane  4, 2000 DN, ground or defocused, 20 planted: rise single median 1.66e-01, four-shot median 2.55e-03, ratio median 0.0141
+plane 12,  100 DN, ground or defocused, 12 planted: rise single median 6.77e-03, four-shot median 1.14e-04, ratio median 0.0173
+plane 12,  300 DN, ground or defocused, 15 planted: rise single median 2.06e-02, four-shot median 7.18e-03, ratio median 0.4046
+plane 12,  630 DN, ground or defocused, 17 planted: rise single median 4.88e-02, four-shot median 7.56e-04, ratio median 0.0140
+plane 12, 2000 DN, ground or defocused, 10 planted: rise single median 2.00e-01, four-shot median 2.29e-02, ratio median 0.1968
+plane 20,  100 DN, ground or defocused, 17 planted: rise single median 4.50e-03, four-shot median 1.69e-03, ratio median 0.3562
+plane 20,  300 DN, ground or defocused, 15 planted: rise single median 2.33e-02, four-shot median 3.36e-04, ratio median 0.0130
+plane 20,  630 DN, ground or defocused, 15 planted: rise single median 4.36e-02, four-shot median 8.04e-04, ratio median 0.0160
+plane 20, 2000 DN, ground or defocused, 18 planted: rise single median 1.56e-01, four-shot median 2.41e-03, ratio median 0.0107
+plane 28,  100 DN, ground or defocused, 11 planted: rise single median 5.91e-03, four-shot median 1.54e-04, ratio median 0.0405
+plane 28,  300 DN, ground or defocused, 15 planted: rise single median 2.46e-02, four-shot median 4.02e-04, ratio median 0.0114
+plane 28,  630 DN, ground or defocused, 19 planted: rise single median 5.67e-02, four-shot median 7.77e-04, ratio median 0.0107
+plane 28, 2000 DN, ground or defocused, 15 planted: rise single median 1.87e-01, four-shot median 2.46e-03, ratio median 0.0105
+by colour of the site
+ground or defocused  red       100 and  300 DN: 31 that show single-shot; four-shot keeps a median 0.008 of the rise [10 % 0.006, 90 % 0.016]; over a tenth kept: 0
+ground or defocused  red       630 and 2000 DN: 39 that show single-shot; four-shot keeps a median 0.009 of the rise [10 % 0.005, 90 % 0.012]; over a tenth kept: 0
+ground or defocused  green 1   100 and  300 DN: 33 that show single-shot; four-shot keeps a median 0.404 of the rise [10 % 0.035, 90 % 0.619]; over a tenth kept: 27
+ground or defocused  green 1   630 and 2000 DN: 24 that show single-shot; four-shot keeps a median 0.473 of the rise [10 % 0.389, 90 % 0.749]; over a tenth kept: 24
+ground or defocused  green 2   100 and  300 DN: 22 that show single-shot; four-shot keeps a median 0.425 of the rise [10 % 0.241, 90 % 0.560]; over a tenth kept: 20
+ground or defocused  green 2   630 and 2000 DN: 27 that show single-shot; four-shot keeps a median 0.467 of the rise [10 % 0.376, 90 % 0.950]; over a tenth kept: 27
+ground or defocused  blue      100 and  300 DN: 32 that show single-shot; four-shot keeps a median 0.007 of the rise [10 % 0.006, 90 % 0.010]; over a tenth kept: 0
+ground or defocused  blue      630 and 2000 DN: 42 that show single-shot; four-shot keeps a median 0.007 of the rise [10 % 0.006, 90 % 0.012]; over a tenth kept: 0
+lit                  red       100 and  300 DN:  5 that show single-shot; four-shot keeps a median 0.027 of the rise [10 % 0.012, 90 % 0.049]; over a tenth kept: 0
+lit                  red       630 and 2000 DN: 29 that show single-shot; four-shot keeps a median 0.011 of the rise [10 % 0.002, 90 % 0.261]; over a tenth kept: 5
+lit                  green 1   100 and  300 DN: 26 that show single-shot; four-shot keeps a median 0.024 of the rise [10 % 0.009, 90 % 0.492]; over a tenth kept: 9
+lit                  green 1   630 and 2000 DN: 34 that show single-shot; four-shot keeps a median 0.382 of the rise [10 % 0.023, 90 % 0.544]; over a tenth kept: 25
+lit                  green 2   100 and  300 DN: 22 that show single-shot; four-shot keeps a median 0.023 of the rise [10 % 0.006, 90 % 0.405]; over a tenth kept: 6
+lit                  green 2   630 and 2000 DN: 43 that show single-shot; four-shot keeps a median 0.388 of the rise [10 % 0.033, 90 % 0.782]; over a tenth kept: 32
+lit                  blue      100 and  300 DN: 23 that show single-shot; four-shot keeps a median 0.016 of the rise [10 % 0.006, 90 % 0.198]; over a tenth kept: 4
+lit                  blue      630 and 2000 DN: 34 that show single-shot; four-shot keeps a median 0.009 of the rise [10 % 0.000, 90 % 0.051]; over a tenth kept: 2

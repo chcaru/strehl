@@ -1,0 +1,3 @@
+# The 1.3 s groups as a four-shot stack (the first try kept each file marked as a highlight; the engine refused it).
+stack e13x4 arm:e13x4 C:\strehl-scratch\impl\qf-review-closeupp0\runs\e13x4 STREHL_OPTICAL_RESTORE=off
+drop  e13x4

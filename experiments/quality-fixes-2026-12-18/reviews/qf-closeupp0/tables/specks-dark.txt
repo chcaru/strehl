@@ -1,0 +1,18 @@
+dark share of a raw frame: mean 0.391 (least 0.317, most 0.422); sites over 60 DN there 72, at sites that repeat 0
+events near the same place in other frames, so real light and left out: 9 of 22
+events over 60 DN: 13 in 55.2 whole frames of dark area; a whole frame 0.236 [0.125, 0.403]; over the 141 frames of the stack 33 [18, 57]
+events over 100 DN: 8 in 55.2 whole frames of dark area; a whole frame 0.145 [0.063, 0.286]; over the 141 frames of the stack 20 [9, 40]
+events over 200 DN: 3 in 55.2 whole frames of dark area; a whole frame 0.054 [0.011, 0.159]; over the 141 frames of the stack 8 [2, 22]
+   frame 107, sensor (2749, 217): 632 DN, sites over 60 DN 2
+   frame 10, sensor (5056, 3210): 323 DN, sites over 60 DN 1
+   frame 46, sensor (313, 201): 222 DN, sites over 60 DN 1
+   frame 85, sensor (5301, 5644): 170 DN, sites over 60 DN 13
+   frame 107, sensor (3368, 3601): 147 DN, sites over 60 DN 1
+   frame 31, sensor (8475, 3868): 139 DN, sites over 60 DN 1
+   frame 10, sensor (8754, 5232): 126 DN, sites over 60 DN 2
+   frame 122, sensor (9046, 5421): 107 DN, sites over 60 DN 2
+   frame 58, sensor (4977, 2448): 95 DN, sites over 60 DN 1
+   frame 17, sensor (1335, 916): 71 DN, sites over 60 DN 1
+   frame 30, sensor (5734, 553): 68 DN, sites over 60 DN 1
+   frame 85, sensor (5362, 5729): 66 DN, sites over 60 DN 1
+   frame 131, sensor (9, 1660): 61 DN, sites over 60 DN 1

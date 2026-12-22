@@ -1,0 +1,5 @@
+group 1: 13536 of 21629 matches move together, round (2496, 5119): scale 1.01279, turn +6.01 mrad, shift there (-21.4, +2.2) native px
+group 2: 7966 of 21629 matches move together, round (6838, 2028): scale 1.01276, turn +0.00 mrad, shift there (+26.6, -14.5) native px
+group 3: 16 of 21629 matches move together, round (6440, 2081): scale 1.01261, turn -0.36 mrad, shift there (+18.1, -14.9) native px
+the two groups are apart by 26.1 native px rms over the matches
+places holding both groups (matches of each): (3600, 4400) 58/21, (4200, 4600) 52/19, (3400, 4200) 40/19, (6200, 5800) 16/26, (3400, 1800) 23/14, (3200, 1800) 59/11

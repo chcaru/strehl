@@ -1,0 +1,20 @@
+# Places chosen by the reviewer from the published picture alone (pub-view.py's grid), before any close-up picture
+# was opened by the reviewer. Centres in survey-master pixels (9504 x 6336), chosen 2026-12-21. The lane's own places
+# (3300,1500; 3500,5000 round 2800-4800; 1500,2500; 2449,5340; 1550,3900; 2700,3760) were avoided.
+# name x y why
+back-mid 2850 5650 scales on the back
+back-edge 3950 4550 scales and black at the back's rim
+back-left 1250 5300 rim with orange fringe
+femur-blue 1250 3250 dark blue scales
+femur-mix 2150 3450 blue to green scales
+knee-end 1250 1750 black and orange knee end
+eye 5450 4800 facets of the eye, very dark
+antenna-hairs 4550 3300 hairs
+antenna-base 4100 2300 dark near part that crosses the leg
+pad-ridges 7300 1700 fine ridges of the foot
+pad-lower 8100 2350 fine blue ridges, dark
+claw 8800 2100 thin segment with hairs
+snout-scales 5550 5250 bright scales under the eye
+snout-dark 5400 5850 black between the rows
+tip-hairs 8250 5550 orange hairs at the tip
+wing-dark 350 5000 dark wing case, left edge

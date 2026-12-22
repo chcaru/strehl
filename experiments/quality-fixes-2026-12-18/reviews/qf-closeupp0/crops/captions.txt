@@ -1,0 +1,36 @@
+Crops of the review of qf-closeupp0. Every panel 400 px, one display transform (Rec.2020 to sRGB, white at 203 nits).
+
+blind/: left to right the published weevil on this frame, the single test shots, night 11 (four shots, a slice of the depth).
+The 16 places were chosen from the published picture before either close-up was seen. The close-ups carry the owner's own
+saved develop with Adaptive, matched in brightness. Night 11 is out of focus outside the back and the knee: a soft panel there
+says nothing. web-*: Web size with the preset's sharpening; half-*: half size, not sharpened; native-*: full size, the
+published picture enlarged 2.85 times. Origins are full-size px of the single-shot picture.
+Kept in the repository: web-back-mid, web-eye, half-snout-scales and native-back-mid. The other 44 crops of the 16 places
+were made and are not kept; the table gives every origin.
+
+place: origin (cut size) web; half; native
+  back-mid       2104,4843 (1493); 2450,5250 (800); 2650,5450 (400)
+  back-edge      3204,3804 (1493); 3550,4150 (800); 3750,4350 (400)
+  back-left      504,4554 (1493); 850,4900 (800); 1050,5100 (400)
+  femur-blue     504,2504 (1493); 850,2850 (800); 1050,3050 (400)
+  femur-mix      1404,2704 (1493); 1750,3050 (800); 1950,3250 (400)
+  knee-end       504,1004 (1493); 850,1350 (800); 1050,1550 (400)
+  eye            4704,4054 (1493); 5050,4400 (800); 5250,4600 (400)
+  antenna-hairs  3804,2554 (1493); 4150,2900 (800); 4350,3100 (400)
+  antenna-base   3354,1554 (1493); 3700,1900 (800); 3900,2100 (400)
+  pad-ridges     6554,954 (1493); 6900,1300 (800); 7100,1500 (400)
+  pad-lower      7354,1604 (1493); 7700,1950 (800); 7900,2150 (400)
+  claw           8011,1354 (1493); 8400,1700 (800); 8600,1900 (400)
+  snout-scales   4804,4504 (1493); 5150,4850 (800); 5350,5050 (400)
+  snout-dark     4654,4843 (1493); 5000,5450 (800); 5200,5650 (400)
+  tip-hairs      7504,4804 (1493); 7850,5150 (800); 8050,5350 (400)
+  wing-dark      0,4254 (1493); 0,4600 (800); 150,4800 (400)
+
+arms/ (two crops, not kept): night 11, the same 32 planes, one level: one shot of 1.3 s, of 8 s, four shots of 1.3 s, of 8 s. 256 px shown twice as
+  large (nearest); origins in the names. No restoration, no highlight frames.
+rungs/rungs-worst.png: highlight groups on every plane against every second plane, the 12 tiles of the whole frame that differ
+  most, 200 px each, twice: as displayed and ten times darker. Origins above each.
+edges/crossings.png: the root of the leg, the antenna under the leg, antenna over snout, the foot; close-up and published, then both
+  eight times brighter. 400 px, origins above each.
+knock/knock.png: above, the survey stack; below, the same frames with the animal knocked once between planes 75 and 76 (planted).
+  300 px, origins above each.

@@ -1,0 +1,16 @@
+animal 42.7 % of the frame, open ground 57.3 %
+distance from the animal, px | share exactly 0 | share under 0.05 nits | light of the rest, median and 99 % (nits) | share over 0.5 nits | master green median
+    1 to    10 | 0.0001 | 0.0091 | 0.40 1.07 | 0.30457 | 0.000799
+   10 to    30 | 0.2951 | 0.4165 | 0.29 2.48 | 0.09270 | 0.000475
+   30 to    60 | 0.7072 | 0.7735 | 0.30 3.79 | 0.03648 | 0.000261
+   60 to   100 | 0.8677 | 0.9028 | 0.24 3.96 | 0.01360 | 0.000126
+  100 to   150 | 0.9339 | 0.9672 | 0.21 4.56 | 0.00511 | 0.000055
+  150 to   200 | 0.9789 | 0.9959 | 0.13 1.74 | 0.00011 | 0.000011
+  200 to   300 | 0.9993 | 1.0000 | 0.15 18.81 | 0.00001 | 0.000000
+  300 to   600 | 0.9999 | 1.0000 | 0.11 1.51 | 0.00000 | 0.000000
+  600 to  1200 | 0.9997 | 0.9999 | 0.12 9.55 | 0.00001 | 0.000115
+ 1200 to  9999 | 1.0000 | 1.0000 | 0.00 0.00 | 0.00000 | 0.000102
+all open ground: exactly 0 0.8829, under 0.05 nits 0.8996, over 0.5 nits 0.02456
+largest lit areas over 100 px from the animal: (5335, 4999) 17451 px, brightest 58.63 nits; (5960, 5827) 15480 px, brightest 81.57 nits; (5693, 5915) 14813 px, brightest 7.42 nits; (4836, 5817) 13173 px, brightest 21.11 nits; (5450, 5897) 8021 px, brightest 3.13 nits; (5718, 5701) 6505 px, brightest 8.65 nits; (853, 3940) 5941 px, brightest 0.14 nits; (4986, 5890) 5312 px, brightest 9.33 nits; (4930, 5769) 4384 px, brightest 26.64 nits; (4120, 2180) 3795 px, brightest 1.68 nits; (4176, 2140) 3439 px, brightest 0.38 nits; (1068, 3901) 3363 px, brightest 0.16 nits
+published, same frame: exactly dark (under 0.05 nits) 0.517 of the frame; the close-up 0.516; lit in the close-up where the published is dark: 0.0318; dark where the published is lit: 0.0307
+published light in what is open ground over 60 px from the animal: 0.0409 of it

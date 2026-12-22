@@ -1,0 +1,3 @@
+# The two exports again, with the master's own white in the level match.
+develop svown  C:\strehl-scratch\impl\qf-review-closeupp0\runs\svpf\master.tiff C:\strehl-scratch\impl\wt\qf-review-closeupp0\experiments\quality-fixes-2026-12-18\reviews\qf-closeupp0\tables\recipe-survey-own.json C:\strehl-scratch\impl\qf-review-closeupp0\runs\svpf\own.avif
+develop n11own C:\strehl-scratch\impl\qf-review-step34\runs\s17-s4\master.tiff C:\strehl-scratch\impl\wt\qf-review-closeupp0\experiments\quality-fixes-2026-12-18\reviews\qf-closeupp0\tables\recipe-night11-own.json C:\strehl-scratch\impl\qf-review-closeupp0\runs\n11\own.avif

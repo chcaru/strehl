@@ -1,0 +1,24 @@
+ 8.000 s, 32 dark frames: events over  60 DN: 39; a frame 1.22 [0.87, 1.67]
+ 8.000 s, 32 dark frames: events over 100 DN: 23; a frame 0.72 [0.46, 1.08]
+ 8.000 s, 32 dark frames: events over 200 DN: 9; a frame 0.28 [0.13, 0.53]
+        strongest: 1974, 1604, 954, 710, 597, 370, 338, 322
+ 2.500 s, 16 dark frames: events over  60 DN: 7; a frame 0.44 [0.18, 0.90]
+ 2.500 s, 16 dark frames: events over 100 DN: 3; a frame 0.19 [0.04, 0.55]
+ 2.500 s, 16 dark frames: events over 200 DN: 2; a frame 0.12 [0.02, 0.45]
+        strongest: 1908, 724, 114, 93, 87, 77, 67, 47
+ 1.300 s, 16 dark frames: events over  60 DN: 2; a frame 0.12 [0.02, 0.45]
+ 1.300 s, 16 dark frames: events over 100 DN: 2; a frame 0.12 [0.02, 0.45]
+ 1.300 s, 16 dark frames: events over 200 DN: 1; a frame 0.06 [0.00, 0.35]
+        strongest: 210, 120, 39, 35, 34, 34, 34, 33
+ 0.125 s, 16 dark frames: events over  60 DN: 0; a frame 0.00 [0.00, 0.23]
+ 0.125 s, 16 dark frames: events over 100 DN: 0; a frame 0.00 [0.00, 0.23]
+ 0.125 s, 16 dark frames: events over 200 DN: 0; a frame 0.00 [0.00, 0.23]
+        strongest: 38, 35, 35, 34, 34, 34, 33, 33
+ 1.000 s, 16 dark frames: events over  60 DN: 2; a frame 0.12 [0.02, 0.45]
+ 1.000 s, 16 dark frames: events over 100 DN: 1; a frame 0.06 [0.00, 0.35]
+ 1.000 s, 16 dark frames: events over 200 DN: 0; a frame 0.00 [0.00, 0.23]
+        strongest: 188, 66, 41, 39, 38, 38, 35, 35
+ 0.010 s, 16 dark frames: events over  60 DN: 0; a frame 0.00 [0.00, 0.23]
+ 0.010 s, 16 dark frames: events over 100 DN: 0; a frame 0.00 [0.00, 0.23]
+ 0.010 s, 16 dark frames: events over 200 DN: 0; a frame 0.00 [0.00, 0.23]
+        strongest: 42, 37, 36, 36, 36, 36, 35, 35

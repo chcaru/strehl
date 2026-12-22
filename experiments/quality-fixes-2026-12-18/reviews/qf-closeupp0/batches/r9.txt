@@ -1,0 +1,5 @@
+# Two milder knocks: a pure move of (12, -7) plane px; a turn of 1 mrad with a move of (3, -2).
+align knockt arm:knockt
+align knocks arm:knocks
+drop knockt
+drop knocks

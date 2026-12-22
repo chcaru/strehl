@@ -1,0 +1,22 @@
+control: 27023 lit tiles of 32 px; |change| over light: median 0.0000, 90 % 0.0072, 99 % 0.0685, largest 0.437; tiles over 0.1: 125, over 0.2: 5
+   level of the tile, every second over every: median 1.0000, 1 % 0.9672, 99 % 1.0171
+control, disc of 24 px at (3200, 5000), light x 1.5: found at rank 1
+every second against every: 27023 lit tiles of 32 px; |change| over light: median 0.0000, 90 % 0.0072, 99 % 0.0677, largest 0.225; tiles over 0.1: 122, over 0.2: 4
+   level of the tile, every second over every: median 1.0000, 1 % 0.9672, 99 % 1.0167
+   worst  1: (4848, 5360) change 0.225, level 1.225
+   worst  2: (2288, 1904) change 0.225, level 0.984
+   worst  3: (4592, 5296) change 0.201, level 0.803
+   worst  4: (2096, 5168) change 0.196, level 0.981
+   worst  5: (1168, 4848) change 0.196, level 0.931
+   worst  6: (2608, 1840) change 0.183, level 0.995
+   worst  7: (4048, 4688) change 0.178, level 1.106
+   worst  8: (3792, 4912) change 0.176, level 0.931
+   worst  9: (1904, 1648) change 0.172, level 1.140
+   worst 10: (1808, 4944) change 0.171, level 0.871
+   worst 11: (5072, 5456) change 0.170, level 0.974
+   worst 12: (2768, 5840) change 0.165, level 0.879
+   worst 13: (1424, 4752) change 0.164, level 0.927
+   worst 14: (2480, 5264) change 0.162, level 0.997
+px with R over 1.0: every 25746, every second 24836; ratio there median 0.998, 1 % 0.586, 10 % 0.860, 90 % 1.080
+px with G over 1.0: every 105305, every second 98702; ratio there median 0.997, 1 % 0.621, 10 % 0.847, 90 % 1.124
+px with B over 1.0: every 112117, every second 107821; ratio there median 0.999, 1 % 0.647, 10 % 0.879, 90 % 1.064

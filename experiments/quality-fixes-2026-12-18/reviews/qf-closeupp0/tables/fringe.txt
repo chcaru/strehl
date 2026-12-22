@@ -1,0 +1,11 @@
+single-shots           red  against green: 351 tiles, size median 0.05 px, 90 % 0.07; fitted: shift (-0.03, +0.01), growth -0.02 and -0.01 px per 1000 px from the centre
+single-shots           blue against green: 350 tiles, size median 0.05 px, 90 % 0.14; fitted: shift (+0.00, +0.00), growth -0.00 and +0.01 px per 1000 px from the centre
+night11-single         red  against green: 59 tiles, size median 0.05 px, 90 % 0.07; fitted: shift (-0.00, +0.02), growth -0.01 and -0.01 px per 1000 px from the centre
+night11-single         blue against green: 59 tiles, size median 0.07 px, 90 % 0.20; fitted: shift (+0.02, -0.01), growth +0.00 and +0.01 px per 1000 px from the centre
+night11-four           red  against green: 89 tiles, size median 0.16 px, 90 % 0.79; fitted: shift (+0.10, +0.28), growth +0.02 and -0.02 px per 1000 px from the centre
+night11-four           blue against green: 89 tiles, size median 0.05 px, 90 % 0.11; fitted: shift (+0.00, +0.01), growth +0.00 and -0.00 px per 1000 px from the centre
+night11-finished       red  against green: 97 tiles, size median 0.11 px, 90 % 0.44; fitted: shift (-0.03, +0.14), growth +0.01 and -0.03 px per 1000 px from the centre
+night11-finished       blue against green: 96 tiles, size median 0.13 px, 90 % 0.55; fitted: shift (-0.09, +0.06), growth -0.02 and -0.03 px per 1000 px from the centre
+published              red  against green: 331 tiles, size median 0.00 px, 90 % 0.05; fitted: shift (+0.00, -0.01), growth +0.00 and +0.00 px per 1000 px from the centre
+published              blue against green: 331 tiles, size median 0.00 px, 90 % 0.00; fitted: shift (+0.00, -0.00), growth +0.00 and -0.00 px per 1000 px from the centre
+control, moved by (0.6, -0.4): reads [ 0.6 -0.4]

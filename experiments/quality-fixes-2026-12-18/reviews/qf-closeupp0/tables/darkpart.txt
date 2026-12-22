@@ -1,0 +1,8 @@
+black of the snout     close-up   exactly black 0.259, under 0.05 nits 0.379; brightest channel of the master: 10 % 0.000377, median 0.000607, 90 % 0.002373; finished median 0.18 nits, 90 % 1.03
+black of the snout     published  exactly black 0.222, under 0.05 nits 0.459; brightest channel of the master: 10 % 0.000448, median 0.000712, 90 % 0.002585; finished median 0.08 nits, 90 % 0.80
+eye                    close-up   exactly black 0.034, under 0.05 nits 0.102; brightest channel of the master: 10 % 0.000552, median 0.001023, 90 % 0.002971; finished median 0.45 nits, 90 % 1.34
+eye                    published  exactly black 0.013, under 0.05 nits 0.036; brightest channel of the master: 10 % 0.000817, median 0.001712, 90 % 0.007432; finished median 0.54 nits, 90 % 2.64
+mouth end              close-up   exactly black 0.042, under 0.05 nits 0.162; brightest channel of the master: 10 % 0.000404, median 0.000730, 90 % 0.001843; finished median 0.30 nits, 90 % 0.82
+mouth end              published  exactly black 0.040, under 0.05 nits 0.243; brightest channel of the master: 10 % 0.000530, median 0.000952, 90 % 0.007851; finished median 0.28 nits, 90 % 2.67
+wing case at the left  close-up   exactly black 0.000, under 0.05 nits 0.000; brightest channel of the master: 10 % 0.000982, median 0.001828, 90 % 0.010284; finished median 0.83 nits, 90 % 6.59
+wing case at the left  published  exactly black 0.028, under 0.05 nits 0.111; brightest channel of the master: 10 % 0.000609, median 0.002361, 90 % 0.011778; finished median 0.76 nits, 90 % 4.26
