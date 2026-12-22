@@ -1,0 +1,38 @@
+All pictures: one display transform on both sides, Rec.2020 to sRGB, white at 203 nits, clipped, sRGB coded.
+Close-up side: the exports of the scratch desktop, build desktop-86ea3d4578ae6eba, exposure 0.85.
+Published side: the owner's published full-size HDR file, turned to the same frame.
+
+pair-1-web.png
+  For the owner: "Left: the new close-up at your Web size. Right: your published weevil, cropped to the
+  same part. The foot and the antenna sit differently because the animal was mounted again in between."
+  Left the real Web export, 2,546 x 1,697. Right a crop about 3,333 px wide of the published file, reduced to
+  the same size and sharpened by the Web preset's route. Neither side is enlarged.
+
+pair-2-eye.png
+  For the owner: "The eye and the scales under it, at full size. The published side is enlarged 2.85 times."
+  Close-up origin (5000, 4650), 700 x 700 px, native. The rows of small bright points are light caught in the
+  facets of the eye, not dust. The registration is weak here (correlation 0.40, next best 0.21): same place,
+  not matched point for point.
+
+pair-3-leg.png
+  For the owner: "The top edge of the leg, at full size. The published side is enlarged 2.85 times."
+  Close-up origin (2950, 900), 700 x 700 px, native.
+
+worst-glints.png
+  For the owner: "The worst that is left: the brightest glints on the scales are burnt out. They have a white
+  middle and a blue or yellow rim, some with a fine dot pattern. You see it at full size, not at Web size."
+  Close-up origin (1360, 4790), 400 x 400 px, native; the published side is enlarged 2.85 times.
+
+dots-before.png
+  The nine dots on the ground before clearing. Each is an 80 px square shown 2.25 times larger: left as
+  displayed, right 20 times brighter. After clearing every one of these squares is exactly black, so no
+  "after" sheet is kept (tables/check.txt).
+
+knee-worst-glints.png, knee-blue.png, knee-yellow.png
+  Three panels, native, 400 x 400 px: the finished picture as sent | the same with the colour roll-off for
+  highlights off | the published weevil enlarged 2.85 times. Origins (1360, 4790), (1054, 4612), (1775, 4476).
+  The scale named is in the middle: blue at (1254, 4812), yellow at (1975, 4676).
+
+knee-enlarged.png
+  The same three panels, 80 x 80 px with each pixel shown 5 times larger: (1545, 4987), (1254, 4812) and
+  (1975, 4676). Published side enlarged 14.26 times.

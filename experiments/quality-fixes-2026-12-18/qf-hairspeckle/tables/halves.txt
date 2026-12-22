@@ -1,0 +1,6 @@
+4640,4240,200    as merged      fine colour rms 1.54; halves agree 0.912; not shared, for the whole stack, 0.33 rms: 5 % of its variance
+4640,4240,200    smoothed 1 px  fine colour rms 0.59; halves agree 0.968; not shared, for the whole stack, 0.08 rms: 2 % of its variance
+1060,4500,200    as merged      fine colour rms 1.09; halves agree 0.932; not shared, for the whole stack, 0.20 rms: 4 % of its variance
+1060,4500,200    smoothed 1 px  fine colour rms 0.44; halves agree 0.977; not shared, for the whole stack, 0.05 rms: 1 % of its variance
+2840,4400,200    as merged      fine colour rms 1.10; halves agree 0.878; not shared, for the whole stack, 0.28 rms: 7 % of its variance
+2840,4400,200    smoothed 1 px  fine colour rms 0.39; halves agree 0.957; not shared, for the whole stack, 0.06 rms: 2 % of its variance

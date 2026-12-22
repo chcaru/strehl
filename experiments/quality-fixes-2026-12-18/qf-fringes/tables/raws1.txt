@@ -1,0 +1,80 @@
+n11 plane 21 target 60340 assembled residuals [[-0.16, -0.2], [-0.01, -0.1], [0.33, -0.06]] gains [0.991, 0.985, 1.005]
+  21 group                 red   18 of 154 tiles count; size median 1.85, 90 % 2.73 px; shift (-0.30, -0.11) px, scale  -591 ppm; left after that: median 0.94, 90 % 1.46 px
+  21 group                 blue  35 of 154 tiles count; size median 0.61, 90 % 1.20 px; shift (-0.15, +0.26) px, scale  +134 ppm; left after that: median 0.37, 90 % 0.72 px
+  21 own                   red   15 of 154 tiles count; size median 1.92, 90 % 2.71 px; shift (-0.27, -0.06) px, scale  -664 ppm; left after that: median 0.67, 90 % 1.38 px
+  21 own                   blue  31 of 154 tiles count; size median 0.62, 90 % 1.08 px; shift (-0.15, +0.25) px, scale  +109 ppm; left after that: median 0.31, 90 % 0.72 px
+  21 malvar                red   28 of 154 tiles count; size median 0.65, 90 % 1.98 px; shift (-0.11, +0.03) px, scale  -242 ppm; left after that: median 0.58, 90 % 1.47 px
+  21 malvar                blue  57 of 154 tiles count; size median 0.49, 90 % 0.89 px; shift (-0.15, +0.17) px, scale   +85 ppm; left after that: median 0.29, 90 % 0.58 px
+n11 plane 45 target 60748 assembled residuals [[-0.27, -0.03], [-0.26, 0.15], [-0.23, 0.39]] gains [1.001, 1.003, 0.998]
+  45 group                 red    5 of 156 tiles count: too few
+  45 group                 blue  22 of 156 tiles count; size median 0.75, 90 % 1.36 px; shift (-0.12, +0.06) px, scale  +226 ppm; left after that: median 0.26, 90 % 0.68 px
+  45 own                   red    6 of 156 tiles count: too few
+  45 own                   blue  18 of 156 tiles count; size median 0.80, 90 % 1.40 px; shift (-0.21, +0.05) px, scale  +243 ppm; left after that: median 0.25, 90 % 0.56 px
+  45 malvar                red   15 of 156 tiles count; size median 0.48, 90 % 1.09 px; shift (-0.07, +0.26) px, scale  -145 ppm; left after that: median 0.37, 90 % 1.02 px
+  45 malvar                blue  40 of 156 tiles count; size median 0.50, 90 % 0.77 px; shift (-0.15, +0.17) px, scale   +77 ppm; left after that: median 0.27, 90 % 0.59 px
+n11 plane 5 target 60068 assembled residuals [[-0.07, -0.05], [-0.18, 0.14], [-0.38, 0.07]] gains [1.004, 1.003, 1.002]
+  5 group                  red   18 of 153 tiles count; size median 1.41, 90 % 2.35 px; shift (-0.29, -0.27) px, scale  -494 ppm; left after that: median 0.61, 90 % 1.18 px
+  5 group                  blue  37 of 153 tiles count; size median 0.53, 90 % 0.81 px; shift (-0.05, +0.14) px, scale  +138 ppm; left after that: median 0.24, 90 % 0.42 px
+n11 plane 13 target 60204 assembled residuals [[-0.09, 0.1], [-0.18, 0.35], [-0.03, 0.33]] gains [1.001, 0.998, 0.998]
+  13 group                 red   11 of 153 tiles count; size median 1.47, 90 % 2.38 px; shift (-0.07, -0.13) px, scale  -596 ppm; left after that: median 0.58, 90 % 1.58 px
+  13 group                 blue  42 of 153 tiles count; size median 0.60, 90 % 1.08 px; shift (-0.08, +0.21) px, scale  +125 ppm; left after that: median 0.40, 90 % 0.76 px
+n11 plane 29 target 60476 assembled residuals [[-0.14, -0.25], [-0.15, -0.42], [-0.03, -0.22]] gains [1.013, 1.008, 1.0]
+  29 group                 red    7 of 155 tiles count: too few
+  29 group                 blue  29 of 155 tiles count; size median 0.48, 90 % 0.99 px; shift (-0.00, +0.19) px, scale  +109 ppm; left after that: median 0.30, 90 % 0.66 px
+n11 plane 37 target 60612 assembled residuals [[0.13, 0.21], [0.15, 0.13], [-0.03, -0.12]] gains [0.984, 0.995, 0.994]
+  37 group                 red    6 of 156 tiles count: too few
+  37 group                 blue  28 of 156 tiles count; size median 0.52, 90 % 1.11 px; shift (-0.11, +0.22) px, scale   +70 ppm; left after that: median 0.35, 90 % 0.72 px
+n11 plane 53 target 60884 rebuilt residuals [[0.01, 0.14], [-0.15, -0.1], [0.46, -0.02]] gains [1.007, 1.006, 1.0]
+    offsets do not cover the four parities
+n11 plane 61 target 61020 assembled residuals [[-0.11, 0.07], [-0.26, 0.07], [-0.22, 0.18]] gains [0.992, 0.986, 0.978]
+  61 group                 red    2 of 152 tiles count: too few
+  61 group                 blue  21 of 152 tiles count; size median 0.66, 90 % 1.07 px; shift (+0.00, +0.06) px, scale  +184 ppm; left after that: median 0.38, 90 % 0.73 px
+gw plane 40 target 24755 assembled residuals [[-0.06, -0.03], [-0.06, 0.08], [-0.05, 0.01]] gains [1.003, 1.003, 1.002]
+  40 group                 red   46 of 161 tiles count; size median 0.60, 90 % 0.86 px; shift (+0.03, -0.32) px, scale  -180 ppm; left after that: median 0.21, 90 % 0.50 px
+  40 group                 blue  63 of 161 tiles count; size median 0.32, 90 % 0.63 px; shift (-0.12, -0.22) px, scale   -26 ppm; left after that: median 0.20, 90 % 0.52 px
+  40 own                   red   36 of 162 tiles count; size median 0.64, 90 % 0.88 px; shift (+0.04, -0.30) px, scale  -195 ppm; left after that: median 0.19, 90 % 0.44 px
+  40 own                   blue  59 of 162 tiles count; size median 0.33, 90 % 0.68 px; shift (-0.12, -0.21) px, scale   -24 ppm; left after that: median 0.22, 90 % 0.54 px
+gw plane 20 target 24615 assembled residuals [[-0.04, 0.06], [-0.02, 0.09], [-0.03, 0.03]] gains [1.0, 1.0, 0.999]
+  20 group                 red   13 of 163 tiles count; size median 0.39, 90 % 0.85 px; shift (+0.03, -0.48) px, scale   -89 ppm; left after that: median 0.30, 90 % 0.50 px
+  20 group                 blue  25 of 163 tiles count; size median 0.49, 90 % 0.67 px; shift (+0.04, -0.44) px, scale   -34 ppm; left after that: median 0.19, 90 % 0.38 px
+gw plane 60 target 24895 assembled residuals [[-0.07, 0.01], [-0.09, -0.15], [-0.23, -0.21]] gains [0.998, 0.998, 0.998]
+  60 group                 red   55 of 160 tiles count; size median 0.57, 90 % 0.89 px; shift (+0.07, -0.23) px, scale  -171 ppm; left after that: median 0.25, 90 % 0.48 px
+  60 group                 blue 101 of 160 tiles count; size median 0.37, 90 % 0.72 px; shift (-0.10, -0.15) px, scale   -33 ppm; left after that: median 0.30, 90 % 0.73 px
+gw plane 100 target 25175 assembled residuals [[-0.01, -0.04], [0.02, -0.01], [-0.06, -0.07]] gains [1.0, 1.0, 1.0]
+  100 group                red   62 of 163 tiles count; size median 0.43, 90 % 0.84 px; shift (+0.06, -0.09) px, scale  -185 ppm; left after that: median 0.28, 90 % 0.60 px
+  100 group                blue 116 of 163 tiles count; size median 0.41, 90 % 0.69 px; shift (-0.16, -0.09) px, scale   -40 ppm; left after that: median 0.32, 90 % 0.69 px
+gw plane 120 target 25315 assembled residuals [[-0.01, -0.13], [-0.06, -0.12], [-0.01, -0.18]] gains [1.0, 1.001, 1.0]
+  120 group                red   60 of 166 tiles count; size median 0.44, 90 % 0.79 px; shift (+0.03, -0.23) px, scale  -140 ppm; left after that: median 0.27, 90 % 0.56 px
+  120 group                blue 118 of 166 tiles count; size median 0.46, 90 % 0.85 px; shift (-0.19, -0.05) px, scale   -50 ppm; left after that: median 0.42, 90 % 0.79 px
+gw plane 140 target 25455 assembled residuals [[0.07, 0.14], [0.05, -0.03], [0.05, -0.0]] gains [1.001, 1.001, 1.001]
+  140 group                red   61 of 167 tiles count; size median 0.47, 90 % 0.82 px; shift (+0.10, -0.26) px, scale  -159 ppm; left after that: median 0.31, 90 % 0.57 px
+  140 group                blue 119 of 167 tiles count; size median 0.49, 90 % 0.91 px; shift (-0.17, +0.15) px, scale   -78 ppm; left after that: median 0.50, 90 % 0.85 px
+gs plane 40 target 19748 assembled residuals [[-0.03, -0.06], [-0.03, -0.05], [0.01, 0.01]] gains [1.0, 0.999, 0.999]
+  40 group                 red  147 of 157 tiles count; size median 0.22, 90 % 0.41 px; shift (+0.01, -0.16) px, scale   +59 ppm; left after that: median 0.12, 90 % 0.30 px
+  40 group                 blue  36 of 157 tiles count; size median 0.23, 90 % 0.51 px; shift (+0.04, -0.02) px, scale   -99 ppm; left after that: median 0.18, 90 % 0.39 px
+  40 own                   red  145 of 165 tiles count; size median 0.22, 90 % 0.40 px; shift (+0.01, -0.16) px, scale   +66 ppm; left after that: median 0.14, 90 % 0.30 px
+  40 own                   blue  11 of 165 tiles count; size median 0.50, 90 % 0.61 px; shift (+0.01, -0.14) px, scale  -137 ppm; left after that: median 0.17, 90 % 0.37 px
+  40 malvar                red  155 of 163 tiles count; size median 0.18, 90 % 0.33 px; shift (+0.00, -0.12) px, scale   +52 ppm; left after that: median 0.11, 90 % 0.24 px
+  40 malvar                blue  23 of 163 tiles count; size median 0.15, 90 % 0.37 px; shift (-0.03, -0.05) px, scale   -45 ppm; left after that: median 0.15, 90 % 0.28 px
+gs plane 80 target 20028 assembled residuals [[0.0, 0.18], [-0.03, 0.15], [-0.03, 0.22]] gains [1.0, 1.004, 1.004]
+  80 group                 red  156 of 165 tiles count; size median 0.28, 90 % 0.49 px; shift (-0.00, -0.24) px, scale   +40 ppm; left after that: median 0.15, 90 % 0.31 px
+  80 group                 blue 105 of 165 tiles count; size median 0.18, 90 % 0.39 px; shift (+0.02, -0.01) px, scale   -83 ppm; left after that: median 0.14, 90 % 0.31 px
+  80 own                   red  159 of 170 tiles count; size median 0.29, 90 % 0.51 px; shift (-0.01, -0.25) px, scale   +40 ppm; left after that: median 0.16, 90 % 0.34 px
+  80 own                   blue  88 of 170 tiles count; size median 0.21, 90 % 0.52 px; shift (+0.00, -0.02) px, scale   -88 ppm; left after that: median 0.19, 90 % 0.37 px
+  80 malvar                red  159 of 165 tiles count; size median 0.25, 90 % 0.43 px; shift (-0.01, -0.21) px, scale   +38 ppm; left after that: median 0.14, 90 % 0.28 px
+  80 malvar                blue 126 of 165 tiles count; size median 0.09, 90 % 0.28 px; shift (+0.00, -0.04) px, scale   -40 ppm; left after that: median 0.07, 90 % 0.22 px
+gs plane 20 target 19608 assembled residuals [[0.01, 0.04], [-0.02, 0.02], [-0.1, 0.12]] gains [1.002, 1.005, 1.004]
+  20 group                 red  147 of 162 tiles count; size median 0.19, 90 % 0.36 px; shift (+0.02, -0.10) px, scale   +63 ppm; left after that: median 0.13, 90 % 0.27 px
+  20 group                 blue  11 of 162 tiles count; size median 0.20, 90 % 0.59 px; shift (+0.10, +0.07) px, scale   -84 ppm; left after that: median 0.17, 90 % 0.35 px
+gs plane 60 target 19888 assembled residuals [[0.02, -0.09], [-0.02, 0.01], [0.01, 0.04]] gains [1.002, 1.002, 1.002]
+  60 group                 red  149 of 159 tiles count; size median 0.26, 90 % 0.45 px; shift (+0.01, -0.20) px, scale   +32 ppm; left after that: median 0.14, 90 % 0.36 px
+  60 group                 blue  88 of 159 tiles count; size median 0.23, 90 % 0.49 px; shift (+0.03, -0.04) px, scale  -118 ppm; left after that: median 0.20, 90 % 0.31 px
+gs plane 100 target 20168 assembled residuals [[0.0, -0.01], [0.01, 0.12], [-0.01, 0.11]] gains [1.002, 0.995, 1.002]
+  100 group                red  158 of 166 tiles count; size median 0.33, 90 % 0.53 px; shift (-0.01, -0.30) px, scale    +5 ppm; left after that: median 0.15, 90 % 0.31 px
+  100 group                blue 135 of 166 tiles count; size median 0.16, 90 % 0.34 px; shift (-0.00, -0.03) px, scale   -68 ppm; left after that: median 0.13, 90 % 0.30 px
+gs plane 120 target 20308 assembled residuals [[0.07, 0.06], [0.06, 0.07], [-0.02, -0.04]] gains [0.998, 0.996, 0.993]
+  120 group                red  162 of 166 tiles count; size median 0.37, 90 % 0.47 px; shift (-0.00, -0.32) px, scale   -37 ppm; left after that: median 0.14, 90 % 0.39 px
+  120 group                blue 145 of 166 tiles count; size median 0.16, 90 % 0.34 px; shift (-0.01, -0.06) px, scale   -62 ppm; left after that: median 0.13, 90 % 0.27 px
+gs plane 140 target 20448 assembled residuals [[-0.02, -0.04], [-0.02, -0.01], [0.01, 0.0]] gains [1.0, 1.0, 0.997]
+  140 group                red  154 of 169 tiles count; size median 0.27, 90 % 0.43 px; shift (+0.06, -0.13) px, scale   -42 ppm; left after that: median 0.24, 90 % 0.43 px
+  140 group                blue 139 of 169 tiles count; size median 0.19, 90 % 0.46 px; shift (-0.05, +0.03) px, scale   -80 ppm; left after that: median 0.17, 90 % 0.43 px

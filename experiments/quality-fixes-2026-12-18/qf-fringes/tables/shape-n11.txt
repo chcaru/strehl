@@ -1,0 +1,29 @@
+patches with a clear best plane: 232 of 399
+
+red: 88 patches; the lens moves it -453 ppm about the point (-277, +227) px from the frame centre
+  about the frame centre: radial rms 0.48 px, tangential rms 0.25 px; by radius (px): 1500-2500: +0.11 (middle half -0.10 to +0.26), tangential -0.00, n 25; 2500-3200: +0.10 (middle half -0.05 to +0.23), tangential -0.08, n 31; 3200-4000: -0.32 (middle half -0.68 to -0.10), tangential +0.24, n 23; 4000-6000: -0.10 (middle half -0.44 to +0.10), tangential +0.24, n 9
+  about the fitted centre: radial rms 0.47 px, tangential rms 0.26 px; by radius (px): 1500-2500: +0.12 (middle half -0.05 to +0.21), tangential -0.04, n 38; 2500-3200: -0.04 (middle half -0.30 to +0.15), tangential -0.04, n 26; 3200-4000: -0.55 (middle half -0.84 to +0.08), tangential +0.30, n 18; 4000-6000: -0.04 (middle half -0.15 to +0.11), tangential +0.32, n 5
+  sharpest in planes 0-15: n 22, leftover 0.33 px median, radial +0.05 px median
+  sharpest in planes 15-30: n 13, leftover 0.41 px median, radial -0.24 px median
+  sharpest in planes 30-45: n 17, leftover 0.27 px median, radial -0.02 px median
+  sharpest in planes 45-65: n 28, leftover 0.30 px median, radial +0.10 px median
+  left out: a radius-cubed term                        88 patches, 0.38 / 0.91 px (one shift and scale 0.36 / 0.94; placebo 0.34 to 0.38)
+  left out: a scale that moves with the plane          80 patches, 0.35 / 0.83 px (one shift and scale 0.34 / 0.82; placebo 0.30 to 0.35)
+  left out: shift and scale that move with the plane   80 patches, 0.35 / 0.84 px (one shift and scale 0.34 / 0.82; placebo 0.33 to 0.38)
+  left out: any quadratic warp (6 more numbers)         88 patches, 0.38 / 0.73 px
+  raw frames: 122 readings of 46 patches in 15 planes: scale -575 ppm at plane 32, moving by +24 ppm from plane 4 to 60 (95 % of resamples -326 to +322)
+  raw scale plane by plane (ppm, readings): 4:-534(14) 8:-455(15) 12:-515(14) 16:-561(11) 20:-664(13) 24:-666(10) 28:-590(7) 32:-657(7) 36:-839(6) 56:-594(9)
+
+blue: 134 patches; the lens moves it +178 ppm about the point (+835, -1026) px from the frame centre
+  about the frame centre: radial rms 0.28 px, tangential rms 0.17 px; by radius (px): 1500-2500: -0.01 (middle half -0.14 to +0.16), tangential -0.01, n 39; 2500-3200: -0.08 (middle half -0.12 to +0.03), tangential -0.02, n 36; 3200-4000: +0.04 (middle half -0.16 to +0.24), tangential +0.04, n 35; 4000-6000: +0.12 (middle half -0.20 to +0.29), tangential -0.03, n 22
+  about the fitted centre: radial rms 0.27 px, tangential rms 0.18 px; by radius (px): 1500-2500: -0.08 (middle half -0.13 to -0.06), tangential -0.11, n 6; 2500-3200: -0.03 (middle half -0.23 to +0.09), tangential -0.03, n 9; 3200-4000: -0.01 (middle half -0.09 to +0.07), tangential -0.01, n 45; 4000-6000: +0.00 (middle half -0.16 to +0.22), tangential +0.03, n 70
+  sharpest in planes 0-15: n 42, leftover 0.23 px median, radial -0.09 px median
+  sharpest in planes 15-30: n 14, leftover 0.18 px median, radial +0.01 px median
+  sharpest in planes 30-45: n 22, leftover 0.14 px median, radial +0.02 px median
+  sharpest in planes 45-65: n 41, leftover 0.28 px median, radial -0.06 px median
+  left out: a radius-cubed term                        134 patches, 0.24 / 0.50 px (one shift and scale 0.24 / 0.48; placebo 0.23 to 0.25)
+  left out: a scale that moves with the plane          119 patches, 0.25 / 0.47 px (one shift and scale 0.23 / 0.47; placebo 0.22 to 0.24)
+  left out: shift and scale that move with the plane   119 patches, 0.23 / 0.46 px (one shift and scale 0.23 / 0.47; placebo 0.22 to 0.24)
+  left out: any quadratic warp (6 more numbers)         134 patches, 0.25 / 0.50 px
+  raw frames: 425 readings of 134 patches in 15 planes: scale +147 ppm at plane 32, moving by +48 ppm from plane 4 to 60 (95 % of resamples -24 to +120)
+  raw scale plane by plane (ppm, readings): 4:+131(38) 8:+129(36) 12:+129(39) 16:+196(33) 20:+162(35) 24:+120(38) 28:+96(31) 32:+109(30) 36:+106(23) 40:+90(21) 44:+234(18) 48:+170(19) 52:+223(25) 56:+287(18) 60:+172(21)

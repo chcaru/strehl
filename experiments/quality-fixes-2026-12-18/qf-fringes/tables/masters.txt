@@ -1,0 +1,20 @@
+n11                        red   85 of 210 tiles count; size median 0.43, 90 % 0.97 px; shift (+0.06, -0.17) px, scale    +3 ppm; left after that: median 0.40, 90 % 0.92 px
+n11                        blue 134 of 210 tiles count; size median 0.27, 90 % 0.46 px; shift (-0.05, +0.07) px, scale   +18 ppm; left after that: median 0.23, 90 % 0.43 px
+n11 read in BT.709         red    8 of 213 tiles count; size median 1.93, 90 % 2.67 px; shift (+0.28, -0.99) px, scale  -383 ppm; left after that: median 0.32, 90 % 0.66 px
+n11 read in BT.709         blue  31 of 213 tiles count; size median 0.46, 90 % 0.84 px; shift (-0.12, +0.08) px, scale   +91 ppm; left after that: median 0.22, 90 % 0.57 px
+e8x4off                    red  106 of 205 tiles count; size median 0.25, 90 % 0.80 px; shift (+0.02, -0.14) px, scale    -3 ppm; left after that: median 0.22, 90 % 0.74 px
+e8x4off                    blue 141 of 205 tiles count; size median 0.23, 90 % 0.44 px; shift (-0.03, +0.05) px, scale   +36 ppm; left after that: median 0.18, 90 % 0.44 px
+svpf                       red  191 of 225 tiles count; size median 0.20, 90 % 0.48 px; shift (-0.01, -0.01) px, scale   -37 ppm; left after that: median 0.21, 90 % 0.43 px
+svpf                       blue 207 of 225 tiles count; size median 0.15, 90 % 0.35 px; shift (-0.01, +0.03) px, scale   +35 ppm; left after that: median 0.13, 90 % 0.29 px
+gs                         red  218 of 220 tiles count; size median 0.08, 90 % 0.19 px; shift (-0.02, +0.01) px, scale   +36 ppm; left after that: median 0.06, 90 % 0.17 px
+gs                         blue 210 of 220 tiles count; size median 0.11, 90 % 0.24 px; shift (+0.02, -0.01) px, scale    -2 ppm; left after that: median 0.11, 90 % 0.24 px
+dfly                       red  248 of 257 tiles count; size median 0.08, 90 % 0.22 px; shift (+0.01, -0.00) px, scale    +6 ppm; left after that: median 0.08, 90 % 0.22 px
+dfly                       blue 254 of 257 tiles count; size median 0.08, 90 % 0.22 px; shift (+0.00, +0.04) px, scale   -20 ppm; left after that: median 0.07, 90 % 0.17 px
+gw                         red  201 of 222 tiles count; size median 0.08, 90 % 0.18 px; shift (+0.01, -0.03) px, scale    -6 ppm; left after that: median 0.08, 90 % 0.16 px
+gw                         blue 220 of 222 tiles count; size median 0.08, 90 % 0.18 px; shift (-0.01, +0.02) px, scale   -12 ppm; left after that: median 0.08, 90 % 0.16 px
+n11-group-pooled           red   23 of 200 tiles count; size median 2.08, 90 % 2.74 px; shift (+0.01, -0.24) px, scale  -660 ppm; left after that: median 0.42, 90 % 1.12 px
+n11-group-pooled           blue  73 of 200 tiles count; size median 0.73, 90 % 1.10 px; shift (-0.11, +0.22) px, scale  +192 ppm; left after that: median 0.28, 90 % 0.55 px
+n11-malvar-pooled          red   27 of 198 tiles count; size median 0.61, 90 % 1.87 px; shift (-0.13, +0.09) px, scale  -298 ppm; left after that: median 0.60, 90 % 1.18 px
+n11-malvar-pooled          blue  68 of 198 tiles count; size median 0.53, 90 % 0.92 px; shift (-0.11, +0.20) px, scale  +116 ppm; left after that: median 0.27, 90 % 0.59 px
+gw-group-pooled            red  108 of 211 tiles count; size median 0.48, 90 % 0.83 px; shift (+0.04, -0.21) px, scale  -171 ppm; left after that: median 0.21, 90 % 0.43 px
+gw-group-pooled            blue 202 of 211 tiles count; size median 0.33, 90 % 0.65 px; shift (-0.15, +0.01) px, scale   -29 ppm; left after that: median 0.27, 90 % 0.56 px

@@ -1,0 +1,5 @@
+control, Web: desktop export against the command line: identical as shown 100.000 % of the frame; over 5 of 255 0.0000 %, over 20 0.0000 % (0 px), over 60 0 px; largest 0; mean level per channel [18.73  37.043 34.875] and [18.73  37.043 34.875]
+control, HDR: desktop export against the command line: identical as shown 100.000 % of the frame; over 5 of 255 0.0000 %, over 20 0.0000 % (0 px), over 60 0 px; largest 0; mean level per channel [18.49  36.345 34.226] and [18.49  36.345 34.226]
+Web: as sent against roll-off off: identical as shown 83.895 % of the frame; over 5 of 255 0.4427 %, over 20 0.0458 % (1978 px), over 60 1042 px; largest 255; mean level per channel [18.73  37.043 34.875] and [18.711 37.043 34.85 ]
+HDR: as sent against roll-off off: identical as shown 94.374 % of the frame; over 5 of 255 0.1985 %, over 20 0.0217 % (13068 px), over 60 7589 px; largest 255; mean level per channel [18.49  36.345 34.226] and [18.475 36.345 34.214]
+Web: places that change most (Web px): [(709, 1484), (777, 1299), (529, 1251), (718, 1601), (537, 1471), (992, 1663), (589, 1628), (350, 1377), (1012, 1338), (335, 1410)]

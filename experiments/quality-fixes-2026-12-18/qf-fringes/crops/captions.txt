@@ -1,0 +1,13 @@
+Only the pictures that the record's text names are in this folder; the others below are on branch impl/qf-fringes:
+map-arms.jpg, map-closeups.jpg (map-published.jpg is here).
+
+All crops: native pixels, nearest-neighbour enlargement, origins (x, y) on each crop. The author's eye only.
+
+c-where.png    200 px at 4x. Knee and back edge of night 11: linear master with restoration off, the same with the
+               colour refinement off, the single-shot close-up, and the finished HDR export. Masters: 4 x linear light.
+c-worst.png    200 px at 3x, full-size HDR exports. The patches with the largest offsets, published and close-up.
+c-web2.png     300 px at 2x, Web exports of all five pictures.
+c-parts.png    200 px at 4x, linear masters, restoration off: as it is, and with the engine's two-part colours.
+c-proto.png    200 px at 4x, linear master: as it is, and with the two-part red made outside the engine.
+map-*.jpg      offset of red (left) and blue (right) for each patch, arrows x200; a cross is a refused patch.
+c-weevil.png   200 px at 4x, linear masters: the published weevil, and the engine's two-part colours.

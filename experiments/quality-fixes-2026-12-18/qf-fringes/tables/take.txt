@@ -1,0 +1,15 @@
+red   by green over red  0.8 to 1.6: -617 ppm (middle half -696 to -505, n 29); 1.6 to 2.0: -410 ppm (middle half -457 to -339, n 29); 2.0 to 2.4: -400 ppm (middle half -482 to -360, n 29); first to last third 217 ppm, as large in 0.0 % of deals
+red   by blue over red   0.5 to 1.7: -515 ppm (middle half -696 to -429, n 29); 1.8 to 2.2: -415 ppm (middle half -461 to -339, n 29); 2.2 to 2.7: -457 ppm (middle half -561 to -386, n 29); first to last third 58 ppm, as large in 18.0 % of deals
+      left out: one scale 0.36 / 0.94 px; scale goes with green ratio 0.32 / 0.68; with both ratios 0.29 / 0.71 (placebo 0.34 to 0.39 / 0.91 to 0.98)
+blue  by green over blue 0.6 to 0.9: +160 ppm (middle half +118 to +192, n 44); 0.9 to 1.0: +176 ppm (middle half +153 to +217, n 44); 1.0 to 1.4: +191 ppm (middle half +150 to +225, n 44); first to last third 31 ppm, as large in 2.1 % of deals
+blue  by red over blue   0.4 to 0.5: +154 ppm (middle half +116 to +179, n 44); 0.5 to 0.7: +177 ppm (middle half +149 to +222, n 44); 0.7 to 1.8: +199 ppm (middle half +165 to +238, n 44); first to last third 44 ppm, as large in 0.1 % of deals
+      left out: one scale 0.24 / 0.48 px; scale goes with green ratio 0.23 / 0.46; with both ratios 0.20 / 0.47 (placebo 0.23 to 0.25 / 0.46 to 0.51)
+red   by green over red  1.2 to 1.5: -171 ppm (middle half -185 to -160, n 47); 1.5 to 1.6: -159 ppm (middle half -188 to -136, n 49); 1.6 to 2.1: -170 ppm (middle half -187 to -148, n 47); first to last third 1 ppm, as large in 87.2 % of deals
+      left out: one scale 0.08 / 0.16 px; scale goes with green ratio 0.08 / 0.16; with both ratios 0.08 / 0.16 (placebo 0.08 to 0.08 / 0.16 to 0.17)
+      left out: one scale 0.08 / 0.17 px; scale goes with green ratio 0.08 / 0.17; with both ratios 0.08 / 0.17 (placebo 0.08 to 0.08 / 0.17 to 0.17)
+red   by green over red  0.7 to 1.1: -318 ppm (middle half -335 to -302, n 61); 1.1 to 1.2: -315 ppm (middle half -329 to -300, n 62); 1.2 to 4.6: -302 ppm (middle half -326 to -255, n 61); first to last third 16 ppm, as large in 0.4 % of deals
+      left out: one scale 0.08 / 0.22 px; scale goes with green ratio 0.08 / 0.22; with both ratios 0.08 / 0.22 (placebo 0.08 to 0.09 / 0.21 to 0.23)
+      left out: one scale 0.07 / 0.17 px; scale goes with green ratio 0.07 / 0.18; with both ratios 0.07 / 0.18 (placebo 0.07 to 0.07 / 0.16 to 0.18)
+red   by green over red  0.9 to 1.5: -294 ppm (middle half -364 to -246, n 59); 1.5 to 1.8: -220 ppm (middle half -270 to -179, n 59); 1.8 to 2.4: -212 ppm (middle half -248 to -172, n 59); first to last third 82 ppm, as large in 0.0 % of deals
+      left out: one scale 0.22 / 0.42 px; scale goes with green ratio 0.19 / 0.41; with both ratios 0.18 / 0.42 (placebo 0.21 to 0.23 / 0.42 to 0.44)
+      left out: one scale 0.13 / 0.29 px; scale goes with green ratio 0.13 / 0.29; with both ratios 0.13 / 0.29 (placebo 0.13 to 0.14 / 0.29 to 0.30)

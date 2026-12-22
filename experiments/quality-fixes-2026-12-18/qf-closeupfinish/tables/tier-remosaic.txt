@@ -1,0 +1,4 @@
+build           : strehl 0.1.0-alpha.6 (desktop-86ea3d4578ae6eba)
+merge backend   : pyramid (--merge)
+optical restore : windows-first plans the restoration from member 1 of every group, which the gate cannot move: depth from its green luma, near clipping from its planes
+Error: STREHL_PIXEL_SHIFT=remosaic: no complete four-shot group is recorded in C:\strehl-scratch\impl\qf-closeupfinish\capture-tier

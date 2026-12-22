@@ -1,0 +1,2 @@
+gw-parts D:\StrehlCaptures\stack-1795460665629-8651 STREHL_ALIGN_CHOICE=- STREHL_CA_COMPONENTS=on
+one C:\strehl-scratch\impl\qf-fringes\tmp\one STREHL_OPTICAL_RESTORE=off STREHL_REFINE_CA=off STREHL_FIX_CA=off ARGS=--sensor-master|C:\strehl-scratch\impl\qf-fringes\run-one-sensor.tiff

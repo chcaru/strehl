@@ -1,0 +1,6 @@
+n11 before                 red   88 of 206 tiles count; size median 0.37, 90 % 0.93 px; shift (+0.07, -0.17) px, scale   +18 ppm; left after that: median 0.36, 90 % 0.90 px
+n11 two-part               red   96 of 206 tiles count; size median 0.30, 90 % 0.62 px; shift (+0.06, -0.12) px, scale   -16 ppm; left after that: median 0.27, 90 % 0.50 px
+n11 placebo                red   58 of 206 tiles count; size median 1.16, 90 % 2.32 px; shift (+0.01, -0.07) px, scale  -402 ppm; left after that: median 0.42, 90 % 0.95 px
+gw before                  red  201 of 222 tiles count; size median 0.08, 90 % 0.18 px; shift (+0.01, -0.03) px, scale    -6 ppm; left after that: median 0.08, 90 % 0.16 px
+gw two-part                red  202 of 222 tiles count; size median 0.08, 90 % 0.18 px; shift (+0.01, -0.04) px, scale    +6 ppm; left after that: median 0.08, 90 % 0.15 px
+gw placebo                 red  201 of 222 tiles count; size median 0.31, 90 % 0.55 px; shift (+0.06, -0.11) px, scale  -150 ppm; left after that: median 0.08, 90 % 0.15 px

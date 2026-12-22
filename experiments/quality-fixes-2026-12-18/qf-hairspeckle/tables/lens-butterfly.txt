@@ -1,0 +1,6 @@
+4640,4240,200,49   measured  fine colour rms 1.60; the lens model 0.66, agreeing 0.438; share left over 0.81
+4640,4240,200,49   control   fine colour rms 0.85; the lens model 0.82, agreeing 0.963; share left over 0.07
+1060,4500,200,30   measured  fine colour rms 1.15; the lens model 0.58, agreeing 0.529; share left over 0.72
+1060,4500,200,30   control   fine colour rms 0.56; the lens model 0.53, agreeing 0.944; share left over 0.11
+2840,4400,200,48   measured  fine colour rms 1.12; the lens model 0.75, agreeing 0.630; share left over 0.60
+2840,4400,200,48   control   fine colour rms 0.81; the lens model 0.78, agreeing 0.956; share left over 0.09

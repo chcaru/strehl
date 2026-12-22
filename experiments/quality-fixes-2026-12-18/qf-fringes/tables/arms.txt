@@ -1,0 +1,16 @@
+n11off                     red   88 of 206 tiles count; size median 0.37, 90 % 0.93 px; shift (+0.07, -0.17) px, scale   +18 ppm; left after that: median 0.36, 90 % 0.90 px
+n11off                     blue 134 of 206 tiles count; size median 0.26, 90 % 0.49 px; shift (-0.04, +0.07) px, scale   +21 ppm; left after that: median 0.24, 90 % 0.45 px
+n11off         red  206 tiles: displaced 0.60 px median, 1.27 at 90 %; softness s +0.01 px^2 median (-0.50 to +0.68); share of its power: displacement  1.0 % median,  4.5 at 90; softness  0.2,  1.2; not green at all 19.2, 34.0
+n11off         blue 206 tiles: displaced 0.33 px median, 0.69 at 90 %; softness s +0.30 px^2 median (-0.07 to +0.71); share of its power: displacement  0.3 % median,  1.2 at 90; softness  0.2,  0.8; not green at all 13.7, 27.0
+n11off       red  every tile: t (+0.003, -0.031) px, scale +14 ppm, 231 of 232 tiles, rms 0.57 px; correlation 0.83 median, 0.66 at 10 % | alike ones only: t (+0.004, -0.042) px, scale +3 ppm, 143 tiles, rms 0.61 px
+n11off       blue every tile: t (-0.023, +0.033) px, scale +1 ppm, 232 of 232 tiles, rms 0.30 px; correlation 0.86 median, 0.73 at 10 % | alike ones only: t (-0.028, +0.042) px, scale +4 ppm, 171 tiles, rms 0.29 px
+n11norefine                red   83 of 206 tiles count; size median 0.34, 90 % 0.85 px; shift (-0.06, +0.00) px, scale    -4 ppm; left after that: median 0.32, 90 % 0.87 px
+n11norefine                blue 132 of 206 tiles count; size median 0.27, 90 % 0.51 px; shift (-0.11, +0.15) px, scale    -9 ppm; left after that: median 0.23, 90 % 0.45 px
+n11norefine  red  every tile: t (-0.067, +0.065) px, scale +8 ppm, 231 of 232 tiles, rms 0.57 px; correlation 0.83 median, 0.66 at 10 % | alike ones only: t (-0.079, +0.078) px, scale -17 ppm, 140 tiles, rms 0.59 px
+n11norefine  blue every tile: t (-0.072, +0.091) px, scale -22 ppm, 232 of 232 tiles, rms 0.30 px; correlation 0.86 median, 0.73 at 10 % | alike ones only: t (-0.080, +0.101) px, scale -20 ppm, 169 tiles, rms 0.30 px
+n11parts                   red   95 of 206 tiles count; size median 0.49, 90 % 0.78 px; shift (+0.07, -0.22) px, scale   -86 ppm; left after that: median 0.22, 90 % 0.50 px
+n11parts                   blue 126 of 206 tiles count; size median 0.32, 90 % 0.56 px; shift (-0.03, +0.08) px, scale   +60 ppm; left after that: median 0.22, 90 % 0.42 px
+n11parts       red  206 tiles: displaced 0.71 px median, 1.38 at 90 %; softness s -0.18 px^2 median (-0.71 to +0.50); share of its power: displacement  1.6 % median,  3.8 at 90; softness  0.2,  1.7; not green at all 17.7, 33.9
+n11parts       blue 206 tiles: displaced 0.40 px median, 0.75 at 90 %; softness s +0.25 px^2 median (-0.11 to +0.67); share of its power: displacement  0.5 % median,  1.7 at 90; softness  0.2,  0.6; not green at all 13.5, 26.5
+gwparts                    red  202 of 222 tiles count; size median 0.12, 90 % 0.24 px; shift (+0.03, -0.05) px, scale   -36 ppm; left after that: median 0.09, 90 % 0.17 px
+gwparts                    blue 220 of 222 tiles count; size median 0.08, 90 % 0.18 px; shift (-0.01, +0.02) px, scale   -10 ppm; left after that: median 0.07, 90 % 0.17 px

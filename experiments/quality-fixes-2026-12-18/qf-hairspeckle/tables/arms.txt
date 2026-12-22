@@ -1,0 +1,12 @@
+hair px [3821, 12871, 898]
+bfly-base            over 4:  0.00, lone  0.00, over 2:   0.06 per 1000; fine colour rms 0.555; to the planes: gain 1.01, agreeing 0.905, rest rms 0.236
+bfly-raw             over 4:  0.23, lone  0.00, over 2:  25.81 per 1000; fine colour rms 1.433; to the planes: gain 2.15, agreeing 0.745, rest rms 0.955
+bfly-norestore       over 4:  0.00, lone  0.00, over 2:   0.00 per 1000; fine colour rms 0.475; to the planes: gain 0.88, agreeing 0.919, rest rms 0.187
+bfly-nositelift      over 4:  0.00, lone  0.00, over 2:   0.23 per 1000; fine colour rms 0.556; to the planes: gain 1.01, agreeing 0.903, rest rms 0.239
+bfly-member1         over 4:  0.34, lone  0.17, over 2:   2.16 per 1000; fine colour rms 0.618; to the planes: gain 0.64, agreeing 0.514, rest rms 0.530
+-- the dark and brown places only, where plane 50 is in focus
+hair px [3821, 898]
+bfly-base            over 4:  0.00, lone  0.00, over 2:   0.00 per 1000; fine colour rms 0.650; to the planes: gain 1.04, agreeing 0.936, rest rms 0.229
+    bfly-only50 (4640, 4240) shift fitted (0.03, -0.02) px, green agrees 0.991
+    bfly-only50 (2840, 4400) shift fitted (0.01, 0.01) px, green agrees 0.984
+bfly-only50          over 4:  0.00, lone  0.00, over 2:   0.00 per 1000; fine colour rms 0.592; to the planes: gain 0.99, agreeing 0.977, rest rms 0.126

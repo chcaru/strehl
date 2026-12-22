@@ -1,0 +1,6 @@
+# night 11, restoration off unless said
+n11-off     C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_OPTICAL_RESTORE=off
+n11-norefine C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_OPTICAL_RESTORE=off STREHL_REFINE_CA=off
+n11-parts   C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_OPTICAL_RESTORE=off STREHL_CA_COMPONENTS=on
+n11-member1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_OPTICAL_RESTORE=off STREHL_PIXEL_SHIFT=member1
+n11-parts-fin C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 STREHL_OPTICAL_RESTORE_CUTOFF=0.414,0.464,0.534 STREHL_CA_COMPONENTS=on

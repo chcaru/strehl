@@ -1,0 +1,35 @@
+pixels exactly equal 99.9763 %; differing 14259
+differ by more than 1e-06: 14105
+differ by more than 0.0001: 13992
+differ by more than 0.001: 13676
+differ by more than 0.01: 12729
+differ by more than 0.05: 11314
+differ by more than 0.1: 10236
+sent master brightest channel -9 to 0.01: 42460712 px, largest difference 3.52, share over 0.001: 0.00000
+sent master brightest channel 0.01 to 0.1: 15720334 px, largest difference 0, share over 0.001: 0.00000
+sent master brightest channel 0.1 to 0.3: 1896750 px, largest difference 3.259, share over 0.001: 0.00000
+sent master brightest channel 0.3 to 0.6: 98808 px, largest difference 3.095, share over 0.001: 0.00158
+sent master brightest channel 0.6 to 1: 30000 px, largest difference 2.456, share over 0.001: 0.26403
+sent master brightest channel 1 to 99: 10740 px, largest difference 1.887, share over 0.001: 0.52039
+where they differ: luminance ratio off/sent, 1 %, median, 99 %: [1. 1. 1.]
+burnt spots 757, px 10740
+spots changing by more than 0.001 in some pixel: 593
+spots changing by more than 0.01 in some pixel: 581
+spots changing by more than 0.05 in some pixel: 548
+spots changing by more than 0.1 in some pixel: 516
+neutral at the brightest pixel (min/max over 0.8): sent 246, off 11; over 0.5: sent 256, off 58
+of the pixels differing by over 0.001: 5589 inside burnt spots, 6261 within 20 px of one, 1826 farther
+spot is coloured when sent; brightest pixel with the roll-off off is blue; changes: 189
+spot is coloured when sent; brightest pixel with the roll-off off is blue; unchanged: 116
+spot is coloured when sent; brightest pixel with the roll-off off is cyan; changes: 63
+spot is coloured when sent; brightest pixel with the roll-off off is cyan; unchanged: 32
+spot is coloured when sent; brightest pixel with the roll-off off is green; changes: 8
+spot is coloured when sent; brightest pixel with the roll-off off is red to orange; changes: 50
+spot is coloured when sent; brightest pixel with the roll-off off is red to orange; unchanged: 24
+spot is coloured when sent; brightest pixel with the roll-off off is yellow; changes: 25
+spot is coloured when sent; brightest pixel with the roll-off off is yellow; unchanged: 4
+spot is neutral when sent; brightest pixel with the roll-off off is cyan; changes: 33
+spot is neutral when sent; brightest pixel with the roll-off off is green; changes: 145
+spot is neutral when sent; brightest pixel with the roll-off off is red to orange; changes: 4
+spot is neutral when sent; brightest pixel with the roll-off off is still neutral; changes: 11
+spot is neutral when sent; brightest pixel with the roll-off off is yellow; changes: 53
