@@ -1908,6 +1908,9 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
     // Lane frame-blur: the capture checker's verdict, as the render read it
     // from the capture's check record.
     ("moved", "Moved while shooting"),
+    // Lane qf-lightwarn: the light's steps, as the render read them from the
+    // capture checker's journal (the warning, or what was compared).
+    ("light", "Light"),
     ("folded", "Fold"),
     ("collapse+write", "Collapse and write"),
     ("total", "Total"),

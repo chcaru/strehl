@@ -258,9 +258,16 @@ pub(crate) fn start_blockers(s: &Snapshot, ui: &CaptureWorkspace) -> Vec<Blocker
             out.push(blocker(
                 C::Failure,
                 "Recover",
+                // With the time the camera goes off, where the host says it.
                 failure
                     .message
-                    .clone()
+                    .as_ref()
+                    .and_then(|_| {
+                        super::standing::of(s)
+                            .iter()
+                            .find(|m| m.kind == super::standing::Kind::Camera)
+                            .map(|m| m.line())
+                    })
                     .unwrap_or_else(|| "The camera needs recovery".into()),
                 Some(Fix::RecoverCamera),
             ));

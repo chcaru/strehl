@@ -10269,6 +10269,16 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     {
         eprintln!("moved           : {words}");
     }
+    // Lane qf-lightwarn: the light's steps between planes, as the capture
+    // checker recorded them (read, never measured here): the warning, or
+    // what the checker read when nothing warns; nothing when it read
+    // nothing.
+    if !ca_refine::preview_active()
+        && let Some(line) = crate::light_check::recorded(&crate::align_cmd::cache_root(), &opts.dir)
+            .and_then(|(r, total)| crate::light_check::line(&r, total))
+    {
+        eprintln!("light           : {line}");
+    }
     // Frontier P4 step 1: what was done with each four-shot group, said and
     // kept beside the render's output (not for the lateral-colour preview).
     if let Some(g) = stack_groups.as_ref() {

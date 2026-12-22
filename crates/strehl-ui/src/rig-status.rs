@@ -3,6 +3,7 @@
 //! from the capture client's public state. Its buttons send the host's
 //! existing `Power`, `PowerPlan`, `Connect` and `Disconnect` commands; it adds
 //! no protocol of its own.
+use crate::capture_workspace::standing::{self, Kind, Standing};
 use crate::studio_theme::{self, scale};
 use crate::studio_widgets::{self as w, Mark};
 use eframe::egui::{self, Color32, Ui};
@@ -25,7 +26,8 @@ pub(crate) enum Lamp {
     Ready,
     /// Capturing or paused.
     Busy,
-    /// A slow camera link, a stopped receiver, or a capture fault.
+    /// A slow camera link, a stopped receiver, a capture fault, or anything
+    /// else the host says is wrong (`capture-standing.rs`).
     Warn,
 }
 
@@ -55,6 +57,8 @@ pub(crate) struct RigSummary {
     pub completed: Option<u64>,
     pub planned: Option<u64>,
     pub failure: Option<String>,
+    /// What the host says is wrong now, in its own words.
+    pub standing: Vec<Standing>,
     pub power_available: bool,
     pub light: OutletState,
     pub camera_power: OutletState,
@@ -112,6 +116,7 @@ impl RigSummary {
                         .is_object()
                         .then(|| "Capture needs attention".into())
                 }),
+            standing: standing::read_at(state, snapshot["answer_age_s"].as_f64().unwrap_or(0.0)),
             power_available: power["available"] == true,
             light: outlet(&power["light"]),
             camera_power: outlet(&power["camera"]),
@@ -143,6 +148,7 @@ impl RigSummary {
         } else if !self.online {
             Lamp::Offline
         } else if self.failure.is_some()
+            || !self.standing.is_empty()
             || self.usb_warning().is_some()
             || self.receiver_ok == Some(false)
         {
@@ -521,16 +527,23 @@ pub(crate) fn popover(ui: &mut Ui, rig: &RigSummary) -> Option<RigAction> {
             },
         );
         action = action.or(pick);
-        if let Some(error) = rig.command_error.as_ref().or(rig.failure.as_ref()) {
+        // What stands first, then this desktop's own refused command.
+        let standing = rig.standing.iter().map(|m| (m.kind, m.line()));
+        let refused = rig.command_error.iter().map(|e| (Kind::Camera, e.clone()));
+        for (kind, error) in standing.chain(refused) {
+            let (mark, color) = match kind {
+                Kind::Camera => (Mark::Failed, t.bad),
+                _ => (Mark::Look, t.ink),
+            };
             egui::Frame::NONE
                 .inner_margin(egui::Margin::symmetric(14, 8))
                 .show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
-                        w::mark(ui, Mark::Failed);
+                        w::mark(ui, mark);
                         ui.label(
                             egui::RichText::new(error)
                                 .size(scale::SECONDARY)
-                                .color(t.bad),
+                                .color(color),
                         );
                     });
                 });

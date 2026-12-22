@@ -946,6 +946,21 @@ impl PlanView {
         ui.scope_builder(
             egui::UiBuilder::new().max_rect(body.shrink2(egui::vec2(16.0, 14.0))),
             |ui| {
+                // Lane qf-lightwarn: a run that faulted lands here. Its
+                // failure is in the Rig step while the host answers; what
+                // else the host says is wrong stays above the steps.
+                ui.spacing_mut().item_spacing.y = 0.0;
+                let shown = super::standing::rows(
+                    ui,
+                    super::standing::of(inputs.s)
+                        .iter()
+                        .filter(|m| m.kind != super::standing::Kind::Camera || !inputs.s.fresh()),
+                    body.height() * 0.4,
+                    palette,
+                );
+                if shown {
+                    ui.add_space(10.0);
+                }
                 egui::ScrollArea::vertical()
                     .id_salt("capture-plan-body")
                     .auto_shrink([false, false])

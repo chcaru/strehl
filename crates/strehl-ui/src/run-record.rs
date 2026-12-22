@@ -461,10 +461,27 @@ pub(crate) fn checks_of(p: &PipelineProgress, planes: usize, rail: &DepthRail) -
         fact: "Not measured for this render".into(),
         mark: None,
     });
-    checks.push(StackCheck {
-        title: "Light steady",
-        fact: "Not measured (four-shot gains only)".into(),
-        mark: None,
+    // Lane qf-lightwarn: the light as the render read it from the capture
+    // checker's journal: changed is a look; anything else is a plain fact
+    // (what was read, or not measured with no checker journal).
+    checks.push(match summary(p, "Light") {
+        Some(words) => match words.strip_prefix(strehl_core::light_steps::CHANGED) {
+            Some(rest) => StackCheck {
+                title: "Light",
+                fact: rest[..1].to_uppercase() + &rest[1..],
+                mark: Some(w::Mark::Look),
+            },
+            None => StackCheck {
+                title: "Light",
+                fact: words.to_owned(),
+                mark: None,
+            },
+        },
+        None => StackCheck {
+            title: "Light",
+            fact: "Not measured (four-shot gains only)".into(),
+            mark: None,
+        },
     });
     checks
 }

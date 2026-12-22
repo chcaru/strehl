@@ -295,6 +295,43 @@ fn the_moved_row_comes_from_the_render_log_and_is_absent_without_it() {
     );
 }
 
+/// Lane qf-lightwarn: the "Light" row reads the render's `light`
+/// line (from the capture checker's journal): changed is a look, a quiet
+/// reading is a plain fact with no mark, and a render without the line (a
+/// capture checked before the measure) keeps "Not measured".
+#[test]
+fn the_light_row_comes_from_the_render_log() {
+    let row = |line: &str| {
+        let mut p = PipelineProgress::default();
+        p.ingest(line);
+        checks_of(&p, 96, &DepthRail::default())
+            .into_iter()
+            .find(|c| c.title == "Light")
+            .expect("the row")
+    };
+    let changed = row(
+        "light           : During this capture the light fell 10 % between planes 23 and 24. If the \
+         picture shows it, let the light settle and capture again.\n",
+    );
+    assert_eq!(
+        changed.fact,
+        "Fell 10 % between planes 23 and 24. If the picture shows it, let the light settle and capture \
+         again."
+    );
+    assert_eq!(changed.mark, Some(w::Mark::Look));
+    let steady = row(
+        "light           : No sudden change: 96 planes compared, steps up to 1.0 % between neighbours\n",
+    );
+    assert_eq!(
+        steady.fact,
+        "No sudden change: 96 planes compared, steps up to 1.0 % between neighbours"
+    );
+    assert_eq!(steady.mark, None);
+    let old = row("");
+    assert_eq!(old.fact, "Not measured (four-shot gains only)");
+    assert_eq!(old.mark, None);
+}
+
 /// Candidate 21: the Highlight groups row is marked for a look when its
 /// sentence says highlights stayed clipped in the shortest exposure, and
 /// stays fine without it, as the capture panel's line does.

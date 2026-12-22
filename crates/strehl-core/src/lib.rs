@@ -43,6 +43,8 @@ pub mod focus_evidence;
 pub mod highlight;
 #[path = "hot-sites.rs"]
 pub mod hot_sites;
+#[path = "light-steps.rs"]
+pub mod light_steps;
 pub mod merge;
 pub mod mosaic;
 pub mod noise;

@@ -92,6 +92,12 @@ pub(crate) struct Progress {
     /// (`crate::capture_checks::settle`, the render's rule). `None` with the
     /// switch off, before the end, or when nothing stands or it is silent.
     pub moved: Option<String>,
+    /// Lane qf-lightwarn: the light's line while planes arrive ("The light
+    /// dropped 10 % between planes 23 and 24"), and the Checks sentence; both
+    /// `None` while the light is steady. Computed by the journal reader when
+    /// lines arrive, never per frame drawn.
+    pub light_live: Option<String>,
+    pub light_words: Option<String>,
 }
 
 impl Progress {
@@ -471,6 +477,7 @@ impl JournalReader {
     fn take(&mut self, lines: &[Value]) {
         let p = &mut self.progress;
         let mut retakes_changed = false;
+        let mut base_lines = false;
         for v in lines {
             let Some(plane) = v["plane"].as_u64() else {
                 continue;
@@ -549,6 +556,14 @@ impl JournalReader {
             if p.planes.len() > MAX_PLANE_RECORDS {
                 p.planes.pop_first();
             }
+            base_lines = true;
+        }
+        if base_lines {
+            // Lane qf-lightwarn: once per batch of lines, from each plane's
+            // last line (its links name the groups at their other ends).
+            let r = strehl_cli::light_check::reading_of(p.planes.values(), None);
+            p.light_live = r.live_words();
+            p.light_words = r.words();
         }
         if retakes_changed {
             p.retake = self.counted.values().filter_map(|c| c.retake).collect();

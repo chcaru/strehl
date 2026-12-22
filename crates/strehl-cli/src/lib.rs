@@ -77,6 +77,8 @@ pub mod filled_sites;
 pub mod site_hits;
 #[path = "highlight-fusion.rs"]
 mod highlight_fusion;
+#[path = "light-check.rs"]
+pub mod light_check;
 #[path = "demoted-members.rs"]
 mod demoted_members;
 #[path = "demoted-noise.rs"]

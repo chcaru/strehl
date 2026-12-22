@@ -195,3 +195,42 @@ fn the_popover_sends_the_existing_power_and_connection_commands() {
         Some(RigAction::Connect)
     );
 }
+
+/// Lane qf-lightwarn: a plug that did not answer, or a wait for the PC, turns
+/// the lamp and is said in the popover in the host's words; a refused command
+/// no longer hides the failure.
+#[test]
+fn a_standing_host_message_turns_the_lamp_and_fills_the_popover() {
+    use crate::capture_workspace::fixture::{CAMERA_MAY_BE_ON, PC_WAIT};
+    let mut state = ready_state();
+    state["power"]["error"] = json!(CAMERA_MAY_BE_ON);
+    state["storage"] = json!({"mode":"host-pc","state":"waiting_for_pc","message":PC_WAIT});
+    state["failure"] = json!({"message":"Camera stopped answering"});
+    let mut snapshot = online(state);
+    snapshot["command_error"] = json!("Wait for the previous control request");
+    let rig = RigSummary::from_snapshot(&snapshot);
+    assert_eq!(rig.lamp(), Lamp::Warn);
+    let ctx = egui::Context::default();
+    crate::theme::install(&ctx);
+    let (output, _) = paint(&ctx, &rig, 0.0, vec![]);
+    for words in [
+        CAMERA_MAY_BE_ON,
+        PC_WAIT,
+        "Camera stopped answering",
+        "Wait for the previous control request",
+    ] {
+        text_at(&output, words);
+    }
+    for (key, value) in [
+        ("power", json!({"error":CAMERA_MAY_BE_ON})),
+        (
+            "storage",
+            json!({"state":"waiting_for_pc","message":PC_WAIT}),
+        ),
+    ] {
+        let mut state = ready_state();
+        state[key] = value;
+        let rig = RigSummary::from_snapshot(&online(state));
+        assert_eq!(rig.lamp(), Lamp::Warn, "{key} alone turns the lamp");
+    }
+}
