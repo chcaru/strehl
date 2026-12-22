@@ -172,8 +172,8 @@ later the same day ("Since the first pass", "The replacement and two more lanes"
 the depth window and the last replacements") and on 2026-12-20 ("Candidate 22, the fifth picture and
 three more lanes", then "The owner's agreement: the depth window, the hue and the veil", then "The veil
 prototype, the rig sessions and the step test", then "The light steps and the next two
-lanes") and on 2026-12-21 ("Candidate 23 and the close-up capture plan"); the findings now run to
-Q75.
+lanes") and on 2026-12-21 ("Candidate 23 and the close-up capture plan", then "The close-up's preflight
+on the PC"); the findings now run to Q82.
 
 ### The lanes
 
@@ -593,11 +593,29 @@ Lanes added during the round:
     receiver.
   - Left open: Q72 to Q75 in the hunt log. Record: [integration.md](integration.md) sections 33 to 41.
 - **The plan for one whole-depth close-up capture: reviewed as sound with changes; not scheduled.** The
-  review keeps its corrections. The preflight on the PC (`quality-fixes-qf-closeupp0-2026-12-21`) is
-  running, and its results bear on whether the capture is worth making. Records:
+  review keeps its corrections. The preflight on the PC (`quality-fixes-qf-closeupp0-2026-12-21`) came
+  next and is below. Records:
   [qf-closeupplan.md](qf-closeupplan.md), [reviews/qf-closeupplan.md](reviews/qf-closeupplan.md).
 - **A correction:** the light-steps review said the failed lamp had been replaced. That was not
   evidenced: the bulb was reported failed, and its replacement is not confirmed.
+
+### The close-up's preflight on the PC (2026-12-21)
+
+- **A whole-depth close-up of the weevil already exists.** Lane `qf-closeupp0` stacked it from 141 single
+  test shots of night 11's calibration survey: knee, leg, foot, antenna, eye, back and snout sharp
+  together. Reviewed as sound with changes, and the lane made them. No build, no engine change, no rig.
+  - The alignment holds over the planned range: a scale change of 11.2 % on the real frames, and 12.8 %
+    planted, recovered to 0.63 plane px rms (MEASURED).
+  - At the owner's Web size neither the lane nor the review could tell it from night 11's four-shot
+    close-up where both are sharp. At full size night 11 is a little cleaner and crisper. A night would
+    buy that, and colour in about 750 small burnt-out spots.
+  - Withdrawn after the review: the stop rule for the first minutes, the pass line of 1.6 and "the gain
+    comes from light". The plan's own line of 1.4 needs replacing before it is used.
+  - Found on the way: Q76 to Q82 in the hunt log. The first two: the engine reports a failed solve, and a
+    subject knocked between two planes, as every plane placed and none refused.
+- **Pictures left out:** 61 of the two records' 97 crops were left out for size (uncited ones, and 15 of
+  the review's 16 half-size crops). The captions say which are kept.
+- Records: [qf-closeupp0.md](qf-closeupp0.md), [reviews/qf-closeupp0.md](reviews/qf-closeupp0.md).
 
 ### The root's decisions
 
@@ -628,7 +646,7 @@ Lanes added during the round:
 
 ### Open now
 
-As of 2026-12-21, after candidate 23's install:
+As of 2026-12-21, after candidate 23's install and the close-up's preflight:
 
 - Candidate 23 is installed on the PC; all five published pictures are replaced. The installed desktop
   has not been opened since, and no transfer has gone through the new receiver.
@@ -642,8 +660,14 @@ As of 2026-12-21, after candidate 23's install:
   kept hold's timed release), and the host's marks, left set at 59,495 and 59,551, which wait for a
   word.
 - Q69 (the command line's singular solve on a short stack) and Q71 (the two map kinds' placement).
-- The whole-depth close-up capture at step 34: planned, not scheduled; its preflight on the PC is
-  running ([qf-closeupplan.md](qf-closeupplan.md)).
+- **The owner's decision:** whether to run the whole-depth four-shot close-up at step 34. It is planned
+  ([qf-closeupplan.md](qf-closeupplan.md)) and not scheduled; the preflight is done
+  ([qf-closeupp0.md](qf-closeupp0.md)). If it runs, the plan's picture test needs a new line (Q80), and
+  1.3 s a shot may do (Q79; dark parts not read).
+- The alignment's silent failures: a failed solve (Q76) and a knocked subject (Q77) are reported as every
+  plane placed. A report of the largest step between the two maps is proposed, not decided.
+- One-frame bright specks (Q78): lane `qf-specks`, in progress. Two leads not traced: rims at full size
+  (Q81) and the red plane's offset in the unrestored four-shot arm (Q82).
 - The two-fold blend for the dragonfly's glare: a priced option on record, not built.
 - The lift's 5-plane scratch against a smaller GPU's binding limit is not checked (the auto value's
   review, section 6).

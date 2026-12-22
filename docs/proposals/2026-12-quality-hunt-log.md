@@ -14,7 +14,7 @@ limits; Q21 was a stage zero; Q14 is closed; Q66's light steps were measured and
 warning is to be built, not a correction. Q20 was built and reviewed, not a gain. Candidate 23, on
 main as `6bd8cc821` and installed on the PC at 15:51 on 2026-12-21, brings Q53 and the small fixes
 Q19, Q25, Q45, Q52, Q58, Q60, Q62, Q63, Q64, Q65 and Q70, in part where the entry says so. Each
-outcome is under its entry, and the round's new findings are Q34 to Q75 in section 11.
+outcome is under its entry, and the round's new findings are Q34 to Q82 in section 11.
 
 The owner asked for a hunt for image quality that Strehl loses or could gain, end to end, and for "a log
 of opportunities and proposed solutions/fixes ... you should be confident of the opportunities" (the
@@ -472,6 +472,12 @@ line once the Web file was found to go only to files the owner shares by hand.
   plane, treat a soft patch at one depth as the known cost, and render with both map kinds if a patch
   looks soft. Records: [qf-step34.md](../../experiments/quality-fixes-2026-12-18/qf-step34.md),
   [reviews/qf-step34.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-step34.md).
+- Outcome, 2026-12-21: **a whole-depth close-up already exists on disk.** The preflight on the PC (lane
+  `qf-closeupp0`, reviewed as sound with changes) stacked it from 141 single test shots of night 11's
+  survey, and the alignment holds over that range (scale change 11.2 %, MEASURED). At the owner's Web size
+  neither the lane nor the review could tell it from night 11's four-shot close-up where both are sharp;
+  at full size night 11 is a little cleaner and crisper. The four-shot capture is not scheduled, and
+  whether to make it is the owner's open decision. Findings: Q76 to Q82.
 
 #### Q11: shoot a long close-up in held chunks (lowered)
 
@@ -2309,3 +2315,140 @@ changes a picture.
   runs beside them. The cause was not found.
 - Proposed fix: find what they share with the tests beside them. ARGUED.
 - Size: small. Needs: PC only (tests).
+
+### 11.8 Found by the close-up's preflight on the PC and its review (2026-12-21)
+
+The lane is [qf-closeupp0.md](../../experiments/quality-fixes-2026-12-18/qf-closeupp0.md), its independent
+review [reviews/qf-closeupp0.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-closeupp0.md)
+(sound with changes; the lane made them). Where the two differ the review is followed, and the entry says
+so. Plane px are half-resolution green px, 2 native px each. None of the fixes below is decided.
+
+#### Q76: a failed alignment solve is reported as every plane placed and none refused
+
+- What was seen: on a planted scale change of 234 % over 141 real frames the solve fails, yet the engine
+  reports 141 of 141 frames placed and 0 refused. The map it chose, the ordinary one, is 49.8 plane px
+  off (rms) and up to 160 at the end.
+- Evidence: MEASURED by the lane; the review ran it again and got the same score, the same count on the
+  prior alone and no refusal (section e). Failing input: `qf-closeupp0/tables/plant/target-10.json`, built
+  by `qf-closeupp0/scripts/plant.py`. The log does show signs: an in-focus score of 0.892 and 45 planes
+  on the prior alone. Neither can serve as a limit. Night 11's sound four-shot stack scores 0.899, and
+  the published weevil has 24.1 % of its planes on the prior alone
+  (`reviews/qf-closeupp0/tables/stoprule-scan.txt`). The lane's stop rule on these two numbers is
+  withdrawn.
+- How likely: a change of 234 % is far beyond any capture planned. At the close-up's own range (11.2 % on
+  real frames, 12.8 % planted) the alignment holds (MEASURED). Q77 is the likelier way to meet the same
+  silence.
+- Proposed fix: do not read "placed" as a pass, and print the two figures of Q77. ARGUED.
+- Size: small for the report. Needs: PC only.
+
+#### Q77: after a knock of the subject the engine can choose the map that smoothed it over
+
+- What was seen: the review moved the animal once, between planes 75 and 76 of the 141 survey frames. The
+  ordinary map followed the knock and the in-focus map did not, and the engine chose the in-focus map. It
+  reports 141 placed and 0 refused, with 4 planes on the prior alone, as without a knock. In the picture
+  the near and far parts sit 26 native px apart, and scales are doubled where they meet.
+- Evidence: MEASURED by the review on planted knocks (`reviews/qf-closeupp0/scripts/knock.py`,
+  `tables/knock.txt`, `tables/knock-picture.txt`, picture `crops/knock/knock.png`, all under
+  `reviews/qf-closeupp0/`). Error of the step from plane 75 to 76, in plane px:
+
+  | Knock | In-focus map (chosen) | Ordinary map | Score (0.334 without) |
+  | --- | --- | --- | --- |
+  | Move (12, -7) plane px, turn 6 mrad | 16.0 | under 0.5 | 0.367 |
+  | Move (12, -7) | 11.4 | 0.74 | 0.374 |
+  | Move (3, -2), turn 1 mrad | 2.7 | 0.51 | 0.363 |
+
+- Proposed fix (the review's): report the largest disagreement between the two maps from one plane to the
+  next, and the plane where it is. Over the solves on disk (`reviews/qf-closeupp0/tables/stepgap.txt`,
+  MEASURED), in plane px: sound real captures 0.3 to 1.75; sound plants 2.3 and 2.5; the knocks 15.6,
+  10.8 and 2.3; plants of four and ten times the planned range 2.75 and 6.3. A second figure is the share
+  of in-focus tiles kept: 0.7 % on the ten-times plant, 14 % or more on sound solves.
+- Its limit: a gap over 3 finds the two large knocks and the ten-times plant. It misses the small knock,
+  which reads the same as a sound plant, and the four-times plant. The share of tiles kept does not show a
+  knock (about 70 % with and without one). So these are figures to print and look at, not tested limits.
+- Not known: how often a knock like this happens on the rig, and how the engine behaves with several small
+  ones.
+- Size: small for the report; choosing the right map after a knock is not sized. Needs: PC only.
+
+#### Q78: one-frame bright specks on single sensor sites reach the picture
+
+- What was seen: a dot on the black ground at (2690, 128) of the single-shot close-up is light in one
+  frame of 141 only: 633 DN on one site (632 by the review), 4 DN or less there in the frames before and
+  after. So it is neither dust nor a fixed hot site.
+- Evidence: MEASURED (`qf-closeupp0/scripts/dots.py`, `tables/dots.txt`; review section g). The lane
+  estimated about 16 [3, 48] over the picture, from three dots. The review counted the raw frames instead:
+  33 [18, 57] over 60 DN and 20 [9, 40] over 100 DN over the 141 frames; the lane's figure stands. A
+  particle striking the sensor is the likely cause (ARGUED).
+- The lane's first version blamed the single shot a plane; the review found that four shots do not remove
+  them either. Planted in one of four members, a speck keeps 40 to 47 % of its single-shot rise on green
+  sites and about 1 % on red and blue
+  (`reviews/qf-closeupp0/tables/specks-planted-read.txt`, MEASURED).
+- Proposed fix: none yet. Allocated as ledger row `quality-fixes-qf-specks-2026-12-21`, in progress.
+- Size: not known. Needs: PC only.
+
+#### Q79: four shots of 1.3 s read 97 % of the detail of four shots of 8 s
+
+- What was seen: on night 11's slab of 32 planes, restoration off, signal over noise falls to 10 at 0.291
+  cycles/px with four shots of 1.3 s and at 0.301 with four shots of 8 s, at the same contrast.
+- Evidence: MEASURED by the review (`reviews/qf-closeupp0/scripts/twobytwo.py`, `tables/twobytwo.txt`), on
+  one subject, one slab and 146 bright textured tiles. **Dark parts were not read.** On the same slab,
+  four sensor positions raise the reading by 25 to 36 %, and 6.2 times the light by 3 to 12 %.
+- Expected gain: 84 minutes less exposure over 187 planes (DERIVED by the review: 6.7 s
+  less a shot, four shots).
+- Proposed fix: before any capture relies on it, read the dark parts and the smooth tones at both
+  exposures and look at them in a finished picture; the noise there is what 8 s pays for. ARGUED.
+- Size: small. Needs: PC only for night 11's slab, whose 1.3 s shots are on disk; the rig for a second
+  subject.
+
+#### Q80: the detail measure does not say how much more detail is drawn
+
+- What was seen: the measure behind "about twice the real detail" (the frequency at which signal over
+  noise falls to 10, close-up over published capture) moves with noise, region and render settings. On
+  its own control, the close tile over the published capture:
+
+  | Input | Reading |
+  | --- | --- |
+  | As shot | 1.76 (1.65 to 1.84) |
+  | A copy with 2 % noise added | 1.40 |
+  | A copy with 5 % noise added | 1.07 |
+  | By region of the animal | 1.21 to 1.90, median 1.75 |
+  | The engine's default restoration left on | 1.93 |
+
+- Evidence: MEASURED by the lane (`qf-closeupp0.md` section D, with
+  `experiments/tiled-step0-2026-12-17/scripts/detail.py`).
+  **The 1.96 of 2026-11-23 is not reproduced.** It came from one hand-drawn region in each picture; moving
+  such regions about gives 1.0 to 3.1, median 1.76 (`qf-closeupp0/tables/regions-d.txt`, by the lane; the
+  review did not repeat that).
+- What it means for the close-up: night 11 reads 2.07 and the single-shot survey 1.55, but at equal noise
+  the two differ by 6 % [5, 7] in drawn detail (review, MEASURED). One shot of 8 s a plane would read
+  about 1.76 (DERIVED by the review), so neither the plan's line of 1.4 nor the lane's of 1.6 tests for
+  four shots. The lane withdrew its 1.6, and its first conclusion that the gain comes from light.
+- Use it for: showing that a capture lost signal over noise or sharpness against another read the same
+  way, with the restoration off on both sides.
+- Proposed fix (the review's): read contrast against a single member of the same stack, at 0.24 and 0.29
+  cycles/px. Four shots read 1.11 and 1.27 there and one shot reads 1. It needs its own test on a second
+  subject first.
+- Size: small. Needs: PC only.
+
+#### Q81: orange and blue rims a few pixels wide at full size (a lead, not traced)
+
+- What was seen: rims on edges at full size in both close-ups, the single-shot survey and night 11's
+  four-shot stack.
+- Evidence: seen by the review's eye on crops (section b). Whole tiles of the single-shot picture are in
+  register to 0.05 px at the median (`reviews/qf-closeupp0/tables/fringe.txt`, MEASURED), so it is not a
+  shift of one colour over the picture. The cause is UNVERIFIED.
+- Proposed fix: none. First step: the same edges in single raw frames at, before and behind focus, to tell
+  the lens from the fold. ARGUED.
+- Size: not known. Needs: PC only.
+
+#### Q82: the red plane of the unrestored four-shot arm sits off green in some tiles (a lead, not traced)
+
+- What was seen: on night 11's slab rendered with the restoration off, red against green is 0.16 px at the
+  median tile, and a tenth of the tiles are off by about 0.8 px or more.
+- Evidence: MEASURED by the review on 89 tiles (`reviews/qf-closeupp0/tables/fringe.txt`; a known shift of
+  (0.6, -0.4) reads back exactly). The 90 % figure is 0.79 px there, 0.44 in the finished four-shot
+  picture and 0.07 in single shots; blue against green reads 0.11 in the same arm. The review's text says
+  "up to 0.8 px"; its table gives 0.79 as the 90 % point, so some tiles are further off. The cause is
+  UNVERIFIED.
+- Proposed fix: none. First step: the four members one at a time against the group, to see whether the
+  offset comes from the assembly or from the subject moving between shots. ARGUED.
+- Size: not known. Needs: PC only.
