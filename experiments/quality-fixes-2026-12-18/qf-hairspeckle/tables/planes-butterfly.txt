@@ -1,0 +1,42 @@
+place 4640,4240,200,49 hair px 4752 colour offsets [[-0.02, -0.3], [0.0, 0.0], [-0.03, 0.06]]
+  as measured                              rms 1.74 1.71 1.64; plane to next 0.811 0.859, p to p+2 0.733; to the master 0.708 0.686 0.609; noise alone rms 0.42, it would allow 0.934
+    plane 49                                     px    4752  fine    1.1  lone   0.00 per 1000; median strength  4.2, 99th percentile  2.98
+    plane 50                                     px    4752  fine    1.5  lone   0.00 per 1000; median strength  4.7, 99th percentile  2.96
+    plane 51                                     px    4752  fine    2.5  lone   0.21 per 1000; median strength  4.3, 99th percentile  3.25
+  with the engine's 1 px colour smoothing  rms 0.63 0.62 0.59; plane to next 0.926 0.942, p to p+2 0.833; to the master 0.942 0.914 0.827; noise alone rms 0.08, it would allow 0.983
+    plane 49                                     px    4752  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.71
+    plane 50                                     px    4752  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.69
+    plane 51                                     px    4752  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.67
+  master: rms 0.69
+    master                                       px    4752  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.73
+  greens of plane 49 from two shots: rms difference 30.7 DN, the model's 19.5; relative to green 0.041
+  greens of plane 50 from two shots: rms difference 64.3 DN, the model's 19.3; relative to green 0.087
+  greens of plane 51 from two shots: rms difference 76.2 DN, the model's 18.9; relative to green 0.108
+place 1060,4500,200,30 hair px 16428 colour offsets [[0.85, -0.62], [0.0, 0.0], [0.05, 0.08]]
+  as measured                              rms 1.21 1.25 1.17; plane to next 0.796 0.823, p to p+2 0.785; to the master 0.686 0.671 0.665; noise alone rms 0.33, it would allow 0.920
+    plane 30                                     px   16428  fine    0.4  lone   0.06 per 1000; median strength  4.3, 99th percentile  2.30
+    plane 31                                     px   16428  fine    0.5  lone   0.06 per 1000; median strength  4.7, 99th percentile  2.46
+    plane 32                                     px   16428  fine    0.2  lone   0.00 per 1000; median strength  4.1, 99th percentile  2.15
+  with the engine's 1 px colour smoothing  rms 0.46 0.47 0.46; plane to next 0.914 0.935, p to p+2 0.870; to the master 0.870 0.857 0.820; noise alone rms 0.06, it would allow 0.981
+    plane 30                                     px   16428  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.51
+    plane 31                                     px   16428  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.51
+    plane 32                                     px   16428  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.49
+  master: rms 0.51
+    master                                       px   16428  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.64
+  greens of plane 30 from two shots: rms difference 69.4 DN, the model's 33.6; relative to green 0.031
+  greens of plane 31 from two shots: rms difference 103.1 DN, the model's 33.7; relative to green 0.046
+  greens of plane 32 from two shots: rms difference 45.7 DN, the model's 33.5; relative to green 0.020
+place 2840,4400,200,48 hair px 1009 colour offsets [[0.3, -0.39], [0.0, 0.0], [0.06, 0.03]]
+  as measured                              rms 1.17 1.30 1.33; plane to next 0.690 0.610, p to p+2 0.584; to the master 0.553 0.559 0.610; noise alone rms 0.42, it would allow 0.870
+    plane 48                                     px    1009  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  2.24
+    plane 49                                     px    1009  fine    1.0  lone   0.00 per 1000; median strength  4.2, 99th percentile  2.73
+    plane 50                                     px    1009  fine    1.0  lone   0.99 per 1000; median strength  5.2, 99th percentile  2.58
+  with the engine's 1 px colour smoothing  rms 0.41 0.44 0.44; plane to next 0.907 0.877, p to p+2 0.794; to the master 0.780 0.837 0.859; noise alone rms 0.08, it would allow 0.964
+    plane 48                                     px    1009  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.37
+    plane 49                                     px    1009  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.44
+    plane 50                                     px    1009  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.50
+  master: rms 0.41
+    master                                       px    1009  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.42
+  greens of plane 48 from two shots: rms difference 102.6 DN, the model's 17.3; relative to green 0.174
+  greens of plane 49 from two shots: rms difference 46.1 DN, the model's 17.8; relative to green 0.074
+  greens of plane 50 from two shots: rms difference 86.3 DN, the model's 17.9; relative to green 0.135

@@ -1,0 +1,21 @@
+Only the pictures that the record's text names are in this folder; the others below are on branch impl/qf-glintsquares:
+here is night11-zones-32px-x12.png only.
+
+All crops are native pixels, enlarged by nearest neighbour only. Finished pictures: light over 203 nits, Rec.2020 to sRGB, clipped; the same transform for every panel of a file. Places are full-size x, y at the crop's centre.
+night11-master-15-worst-40px-x6.png: night 11's linear master, the 15 worst outlines.
+green-scarab-master-20-worst-40px-x6.png: the green scarab's linear master, the 20 worst outlines.
+published-green-scarab-x4620-y2179-48px-x8.png: published file (2), HDR full size left, Web right.
+published-dragonfly-x7872-y1168-48px-x8.png: published file (2), HDR full size left, Web right.
+night11-before-after-300px-x1.png: finished HDR, full size, 100 %; left as shipped, right with the fix. Rows (3185,4540), (3117,5757), (2278,4366).
+night11-before-after-40px-x8.png: the same three places and (2307,4104). Row 1 right shows the thin purple line the fix leaves.
+green-scarab-before-after-48px-x8.png: finished HDR; row 1 is the published place (4620,2179), then the three worst.
+green-scarab-before-after-400px-x1.png: the same at 100 %, (4620,2179) and the worst place.
+butterfly-before-after-400px-x1.png: finished HDR, 100 %, (6140,1856) and (5000,2300). No difference seen.
+butterfly-before-after-48px-x8.png: the butterfly's four worst places.
+dragonfly-before-after-48px-x8.png: (7872,1168), the published place, then (6456,1787) and (7108,1147).
+night11-full-web-300px-x1.png, night11-full-web-40px-x8.png: as shipped, HDR full size left, Web right.
+single-shot-full-web-300px-x1.png, single-shot-full-web-40px-x8.png: finding B, the single-shot close-up, full size left, Web right. Places (1898,4376), (2902,4571), (2091,4180); the second file adds (2826,5838).
+single-shot-against-four-shot-40px-x6.png: finding B, linear masters; top the single-shot stack's eight glints, bottom the matched place in night 11's four-shot stack. Columns 2, 5, 7 and 8 match; columns 1, 3, 4 and 6 do not and show another place.
+arms-base-restoreoff-layeroff-48px-x5.png: night 11's linear master: default, restoration off, glint layer off. Eight places.
+arms-base-fix-smoothingoff-48px-x5.png: default, the fix, colour smoothing off everywhere. The same eight places.
+night11-zones-32px-x12.png: finished HDR, full size, 32 px at 12 x: switch unset, the first build (3 and 6 px), the zone now (1 and 3 px). Rows (3435,4678), (3011,4423), (3052,5484), the review's failing places.

@@ -1,0 +1,10 @@
+weevil ground share 0.674 exactly black 0.677 ; sets over 0.02 nits 184 ; dots on the ground 32
+dots: {'speck': 2, 'dust': 28, 'both': 0, 'none': 2}
+control places 200 px beside: {'speck': 0, 'dust': 10, 'both': 0, 'none': 22}
+  peak over  0.02 nits: 32 dots: {'speck': 2, 'dust': 28, 'both': 0, 'none': 2}; web peak over the same: 30
+  peak over  0.05 nits: 29 dots: {'speck': 2, 'dust': 25, 'both': 0, 'none': 2}; web peak over the same: 28
+  peak over  0.10 nits: 28 dots: {'speck': 2, 'dust': 24, 'both': 0, 'none': 2}; web peak over the same: 27
+  peak over  0.30 nits: 21 dots: {'speck': 2, 'dust': 18, 'both': 0, 'none': 1}; web peak over the same: 18
+  peak over  1.00 nits: 14 dots: {'speck': 2, 'dust': 11, 'both': 0, 'none': 1}; web peak over the same: 8
+  peak over  3.00 nits: 7 dots: {'speck': 2, 'dust': 4, 'both': 0, 'none': 1}; web peak over the same: 4
+  peak over 10.00 nits: 2 dots: {'speck': 1, 'dust': 0, 'both': 0, 'none': 1}; web peak over the same: 0

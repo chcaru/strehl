@@ -1,0 +1,1 @@
+one C:\strehl-scratch\impl\qf-fringes\tmp\one STREHL_ALIGN=off STREHL_ALIGN_TILES=- STREHL_ALIGN_CHOICE=- STREHL_PIXEL_SHIFT=- STREHL_PIXEL_SHIFT_ASSEMBLY=- STREHL_OPTICAL_RESTORE=off STREHL_RESTORE_GLINTS=- STREHL_REFINE_CA=off STREHL_FIX_CA=off ARGS=--sensor-master|C:\strehl-scratch\impl\qf-fringes\run-one-sensor.tiff

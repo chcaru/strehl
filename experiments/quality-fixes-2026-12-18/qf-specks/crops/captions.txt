@@ -1,0 +1,33 @@
+Only the pictures that the record's text names are in this folder; the others below are on branch impl/qf-specks:
+here are survey-, weevil- and scarab-ground-full, scarab-animal-off-on-full and scarab-left-in-full.
+
+qf-specks: native crops. Every crop is 200 x 200 px at the origin given, shown at two times by repeating pixels.
+One transform for every panel: PQ to nits, 203 nits = display white, Rec.2020 to BT.709 clipped, sRGB curve, 8 bit,
+no lift. Made by scripts/crop.py. Positions are px of the finished picture at that size.
+
+*-ground-*: the picture as published or exported (switch off), three places side by side, a grey bar between.
+  survey-ground-full.png    unpublished single-shot survey  (2591, 29) (8234, 5122) (5226, 5661)
+  survey-ground-web.png     the same, Web size              (621, 0) (2133, 1299) (1327, 1443)
+  weevil-ground-full.png    published full-size HDR         (1519, 4384) (7095, 4964) (6819, 4194)
+                            two hits (30 and 10 nits), then dust (5 nits)
+  weevil-ground-web.png     published Web                   (334, 1101) (1827, 1257) (1754, 1050)
+  scarab-ground-full.png    published full-size HDR         (3649, 4604) (8644, 5103) (718, 2901)
+                            two hits (12 and 8 nits), then dust (5 nits)
+  scarab-ground-web.png     published Web                   (904, 1160) (2242, 1294) (119, 704)
+  night11-ground-full.png   night 11 close-up, four-shot    (8511, 2630) (7930, 3634) (4259, 817)
+                            two hits, the middle one is the site lit in three shots running (record, section 7)
+
+*-off-on-*: left the switch off, right the switch on (strehl-b4.exe, exports of the owner's saved edits).
+  weevil-hit1-off-on-full.png   origin (1519, 4384)
+  weevil-hit2-off-on-full.png   origin (7095, 4964)
+  weevil-hit1-off-on-web.png   origin (334, 1101)
+  scarab-hit1-off-on-full.png   origin (3649, 4604)
+  scarab-hit2-off-on-full.png   origin (8644, 5103)
+  scarab-hit2-off-on-web.png   origin (2242, 1294)
+  weevil-glint-off-on-full.png   origin (4580, 3860)
+  scarab-glint-off-on-full.png   origin (1363, 1850)
+  scarab-animal-off-on-full.png   origin (7682, 4502)   a hit on the animal, at (7792, 4607), taken
+
+scarab-left-in-full.png: switch on, origin (4577, 3822). The strongest hit the final rule leaves in on an animal: red,
++2623 DN on a lit surface, plane 88 shot 1. Its place is the centre, (4677, 3922). It cannot be seen: the picture
+takes that place from other planes.

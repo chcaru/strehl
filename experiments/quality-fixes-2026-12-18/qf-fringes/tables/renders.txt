@@ -1,0 +1,10 @@
+2026-12-21 20:24:01 n11-off exit 0  start 39.5 GB lowest 23.9 GB, 61 s; master 2b9e210a9d3062cb
+2026-12-21 20:40:42 n11-norefine exit 0  start 45.4 GB lowest 32.1 GB, 45 s; master 31d1ca8ca8d4645f
+2026-12-21 20:55:16 n11-parts exit 0  start 46.5 GB lowest 28.1 GB, 298 s; master c0fb07225019f2ce
+2026-12-21 21:22:17 gw-parts exit 0  start 41.7 GB lowest 20.3 GB, 967 s; master e835d1dbdd498c57
+2026-12-21 21:28:53 one exit 1  start 43.6 GB lowest 43.6 GB, 1 s; master NONE
+2026-12-21 21:28:53 batch done C:/strehl-scratch/impl/qf-fringes/batches/b3.txt
+2026-12-21 21:32:09 one exit 0  start 37.1 GB lowest 34.3 GB, 4 s; master 948ea33e700b9348
+2026-12-21 21:32:09 batch done C:/strehl-scratch/impl/qf-fringes/batches/b4.txt
+2026-12-21 22:00:27 one exit 0  start 45.3 GB lowest 42.7 GB, 3 s; master 28a459853a29c258
+2026-12-21 22:00:27 batch done C:/strehl-scratch/impl/qf-fringes/batches/b4.txt

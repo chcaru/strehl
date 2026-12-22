@@ -1,0 +1,6 @@
+shape (6336, 9504) (6336, 9504) black out -27.0 15871.0 0.0 15871.0
+site (0,0): |difference| median 0.0000, 99.9 % 0.0000, largest 0.0 DN; over 0.5 DN: 0 of 15054336, of which raw above 13,000: 0
+site (1,0): |difference| median 0.0000, 99.9 % 0.0000, largest 0.0 DN; over 0.5 DN: 0 of 15054336, of which raw above 13,000: 0
+site (0,1): |difference| median 0.0000, 99.9 % 0.0000, largest 0.0 DN; over 0.5 DN: 0 of 15054336, of which raw above 13,000: 0
+site (1,1): |difference| median 0.0000, 99.9 % 0.0000, largest 0.0 DN; over 0.5 DN: 0 of 15054336, of which raw above 13,000: 0
+shifted one photosite the median difference is 1471.0 DN (the check can fail)

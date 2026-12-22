@@ -1,0 +1,9 @@
+scan-scarab.npz groups 182 meta columns 10
+  first meta rows [[0.0, 2.5, 100.0, 1796268729860.0, 0.663, 2958.0, 0.0, 1206.0, 1.0, 217.867], [1.0, 2.5, 100.0, 1796268747672.0, 0.664, 3020.0, 0.0, 1179.0, 0.0, 217.476], [2.0, 2.5, 100.0, 1796268760963.0, 0.664, 3118.0, 0.0, 1197.0, 0.0, 217.818]]
+  2.5 s, 182 groups, over   60 DN:  575 in all,  135 on dark ground [113.2, 159.8], a shot 0.790 in all
+  2.5 s, 182 groups, over  100 DN:  391 in all,   71 on dark ground [55.5, 89.6], a shot 0.537 in all
+  2.5 s, 182 groups, over  129 DN:  311 in all,   52 on dark ground [38.8, 68.2], a shot 0.427 in all
+  2.5 s, 182 groups, over  200 DN:  186 in all,   32 on dark ground [21.9, 45.2], a shot 0.255 in all
+  2.5 s, 182 groups, over  400 DN:   78 in all,   16 on dark ground [9.1, 26.0], a shot 0.107 in all
+  2.5 s, 182 groups, over 1000 DN:   19 in all,    7 on dark ground [2.8, 14.4], a shot 0.026 in all
+  over 129 DN: 311 specks at 299 sites, 11 sites seen again in another group

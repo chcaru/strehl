@@ -1,0 +1,144 @@
+ crates/strehl-cli/Cargo.toml                 |   4 +
+ crates/strehl-cli/src/follow-cmd.rs          |  40 ++
+ crates/strehl-cli/src/lib.rs                 |   2 +
+ crates/strehl-cli/src/light-check-tests.rs   | 213 +++++++++++
+ crates/strehl-cli/src/light-check.rs         | 281 ++++++++++++++
+ crates/strehl-cli/src/merge_cmd.rs           |  13 +
+ crates/strehl-core/src/lib.rs                |   2 +
+ crates/strehl-core/src/light-steps-tests.rs  | 299 +++++++++++++++
+ crates/strehl-core/src/light-steps.rs        | 545 +++++++++++++++++++++++++++
+ crates/strehl-ui/src/capture-fixture.rs      |  53 +++
+ crates/strehl-ui/src/capture-flight-tests.rs |  35 ++
+ crates/strehl-ui/src/capture-flight.rs       |  17 +
+ crates/strehl-ui/src/capture-follow.rs       |  15 +
+ crates/strehl-ui/src/capture-station.rs      |   5 +
+ crates/strehl-ui/src/pipeline.rs             |   3 +
+ crates/strehl-ui/src/run-record-tests.rs     |  35 ++
+ crates/strehl-ui/src/run-record.rs           |  25 +-
+ 17 files changed, 1583 insertions(+), 4 deletions(-)
+
+diff --git a/crates/strehl-cli/src/follow-cmd.rs b/crates/strehl-cli/src/follow-cmd.rs
+index f6fc7eb32..576915869 100644
+--- a/crates/strehl-cli/src/follow-cmd.rs
++++ b/crates/strehl-cli/src/follow-cmd.rs
+@@ -124,6 +124,7 @@ type SubjectState = (
+     Option<strehl_core::subject::SubjectRegion>,
+ );
+ 
++#[allow(clippy::too_many_arguments)]
+ fn check_plane(
+     g: &crate::pixel_shift_cmd::RecordedGroup,
+     noise: &mut Option<strehl_core::noise::NoiseModel>,
+@@ -132,6 +133,7 @@ fn check_plane(
+     surveys: Option<&mut crate::align_cmd::infocus::journal::LiveSurveys>,
+     subject: Option<&mut SubjectState>,
+     smear: bool,
++    light: Option<&mut Option<crate::light_check::Held>>,
+ ) -> Value {
+     let started = Instant::now();
+     // Plan X5: the subject's rings for the pinned count.
+@@ -280,6 +282,13 @@ fn check_plane(
+         rings.as_deref()
+     ));
+     out["pinned_scope"] = json!(if rings.is_some() { "subject" } else { "frame" });
++    // Lane qf-lightwarn: member 1's light block by block, one pass over the
++    // frame decoded above (base groups only; the caller links it).
++    if let Some(slot) = light {
++        let t = Instant::now();
++        *slot = Some(crate::light_check::Held::of(g, first));
++        out["light_seconds"] = json!(t.elapsed().as_secs_f64());
++    }
+     out["seconds"] = json!(started.elapsed().as_secs_f64());
+     out
+ }
+@@ -385,6 +394,10 @@ pub fn run(args: &FollowArgs) -> Result<()> {
+         Ok(())
+     };
+     let forced = forced_retakes()?;
++    // Lane qf-lightwarn: member 1 of the planes near the newest, for the
++    // light's steps between planes.
++    let mut light = crate::light_check::Tracker::default();
++    println!("light           : member 1 of each plane against its neighbours (report only)");
+     let (smear_mode, smear_warning) = crate::follow_smear::mode_or_warn();
+     let smear = smear_mode != crate::follow_smear::Mode::Off;
+     if let Some(words) = smear_warning {
+@@ -444,6 +457,7 @@ pub fn run(args: &FollowArgs) -> Result<()> {
+                     None,
+                     subject.as_mut(),
+                     smear,
++                    None,
+                 );
+                 v["group_verdict"] = v["verdict"].clone();
+                 v["verdict"] = json!(g.tier.name());
+@@ -466,6 +480,7 @@ pub fn run(args: &FollowArgs) -> Result<()> {
+                 last_progress = Instant::now();
+                 continue;
+             }
++            let mut held = None;
+             let mut v = check_plane(
+                 g,
+                 &mut noise,
+@@ -474,7 +489,24 @@ pub fn run(args: &FollowArgs) -> Result<()> {
+                 surveys.as_mut(),
+                 subject.as_mut(),
+                 smear,
++                Some(&mut held),
+             );
++            // Lane qf-lightwarn: the plane's light against its neighbours'.
++            // A neighbour one plane away that is checked but not held (a
++            // restarted checker, a late retake) is read again: its member 1,
++            // of the group the stack uses there.
++            if let Some(h) = held {
++                let fetch = |q: u64| {
++                    let n = groups.iter().find(|n| n.plane == q && n.complete)?;
++                    let line = done.get(&n.key())?;
++                    if line["verdict"] == "failed" || line["verdict"] == "incomplete" {
++                        return None;
++                    }
++                    let f = strehl_raw::decode(&n.files[0].path).ok()?;
++                    Some(crate::light_check::Held::of(n, &f))
++                };
++                v[crate::light_check::KEY] = light.push(g.plane, h, fetch);
++            }
+             if forced.contains(&g.plane) && forced_done.insert(g.plane) {
+                 v["verdict"] = json!("demote");
+                 v["reason"] = json!("forced retake (STREHL_FOLLOW_RETAKE_PLANES)");
+@@ -554,6 +586,14 @@ pub fn run(args: &FollowArgs) -> Result<()> {
+         "checked         : {} planes, {passed} four-shot groups pass, {demoted} need attention",
+         used.len()
+     );
++    // Lane qf-lightwarn: what the light did, between the groups the stack uses.
++    let reading = crate::light_check::reading_of(used.iter().copied(), None);
++    if reading.planes > 0 || reading.inside.is_some() {
++        println!(
++            "light           : {}",
++            crate::light_check::summary_line(&reading)
++        );
++    }
+     if smear {
+         // Kept with the capture's checks (this journal), so the desktop and a
+         // later render read the verdict instead of computing it again.
+diff --git a/crates/strehl-cli/src/merge_cmd.rs b/crates/strehl-cli/src/merge_cmd.rs
+index 8f5842fa1..392c8741e 100644
+--- a/crates/strehl-cli/src/merge_cmd.rs
++++ b/crates/strehl-cli/src/merge_cmd.rs
+@@ -10228,6 +10228,19 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
+     {
+         eprintln!("moved           : {words}");
+     }
++    // Lane qf-lightwarn: the light's steps between planes, as the capture
++    // checker recorded them (read, never measured here): the warning, or
++    // what the checker read when nothing warns; nothing when it read
++    // nothing.
++    if !ca_refine::preview_active()
++        && let Some(line) = crate::light_check::recorded(&crate::align_cmd::cache_root(), &opts.dir)
++            .and_then(|(r, total)| {
++                r.words()
++                    .or_else(|| crate::light_check::steady_words(&r, total))
++            })
++    {
++        eprintln!("light           : {line}");
++    }
+     // Frontier P4 step 1: what was done with each four-shot group, said and
+     // kept beside the render's output (not for the lateral-colour preview).
+     if let Some(g) = stack_groups.as_ref() {

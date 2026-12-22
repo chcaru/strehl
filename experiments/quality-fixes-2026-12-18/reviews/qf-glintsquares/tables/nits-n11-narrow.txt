@@ -1,0 +1,7 @@
+== rim of the lane's outlined glints
+glints 43; medians in nits: glint peak 535; rim luminance 266.9 -> 257.0; rim in its weak channel 141.6 -> 115.2; core in that channel 93.0 -> 100.8; largest dE ITP on the rim 57.9; at 100 % 19.8 (over 1: 43, over 3: 43)
+== whole picture, tiles of 1024
+changed px 246097; dE over 3 145913, over 10 67060; at 100 %: over 1 225492, over 3 92796; purple px new 589 (in 301 groups), gone 89
+control, px over 20 nits the fix does not touch (the encoder alone): 4796318; dE over 3 0.033 %, at 100 % over 1 0.029 %, over 3 0.000 %
+new purple px: luminance 60.7 -> 58.4 nits, its largest channel 113.7, the brightest px within 12 px 527; dE 37.4, at 100 % 5.7 (medians); 90th percentile luminance 140.4 nits
+colour speckle, median local rms, dE units: 16.74 -> 16.90

@@ -1,0 +1,158 @@
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\qf-review-plugretry\work\crates\strehl-capture)
+warning: variable does not need to be mutable
+   --> crates\strehl-capture\src\review3-worker-tests.rs:713:9
+    |
+713 |     let mut check = |what: &str| {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `strehl-capture` (lib test) generated 1 warning (run `cargo fix --lib -p strehl-capture --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.41s
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\qf-review-plugretry\target-work\debug\deps\strehl_capture-6e203189727e7d6f.exe)
+
+running 23 tests
+REVIEW3 bridge not opened again: standby "Sony bridge exited; inspect USB connection and the Sony USB driver"; then status Err("Bridge state is uncertain; reconnect after inspecting the camera")
+test worker::review3_worker_tests::review3_a_bridge_that_cannot_be_opened_again_reads_as_silent ... ok
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 gate 2 restart false: Complete in 5.4129081s; absences [3.0441265]; longest in a group 104.0762ms
+test worker::review3_worker_tests::review3_a_pc_that_drops_connections_is_waited_for ... ok
+Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 owed (button true): phase Disconnected failure None
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 owed (button false): phase Disconnected failure Some("Capture saved; studio power needs attention: Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out")
+REVIEW3 woken: phase Disconnected; connected false; engaged false; owed false; timer false; failure Some("Strehl switched the camera off after 2 s without a reconnect. It was not connected, so its power was cut without standby. Reconnect switches it on again. Capture saved; studio power needs attention: Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out"); power Some("The camera was not switched off: Connect the camera first so Strehl can confirm standby before cutting power"); message "Strehl switched the camera off after 2 s without a reconnect. It was not connected, so its power was cut without standby. Reconnect switches it on again. Capture saved; studio power needs attention: Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out"
+test worker::review3_worker_tests::review3_a_camera_that_wakes_after_a_run_is_not_left_on ... ok
+REVIEW3 clean stop: 1.5907ms: the camera could not be powered off (PC transfer stopped; any pending RAW is retained in Pi RAM. Restore the receiver and use Reconnect camera: error sending request for url (http://127.0.0.1:52320/api/runs/stack-1797903769841-29396): operation timed out): the record is left for the watchdog
+REVIEW3 gate 1 restart false: Complete in 5.6915458s; absences [3.0819255]; longest in a group 86.3885ms
+test worker::review3_worker_tests::review3_a_pc_that_refuses_connections_is_waited_for ... ok
+REVIEW3 clean stop after a failed group: the camera could not be powered off (Recover the camera before shutdown): the record is left for the watchdog
+REVIEW3 clean stop after a failed group: camera on true, light on false, engaged true
+test worker::review3_worker_tests::review3_a_clean_stop_while_the_time_runs ... ok
+REVIEW3 woken: phase Disconnected; connected false; engaged true; owed false; timer false; failure None; power Some("The camera was not switched off: Connect the camera first so Strehl can confirm standby before cutting power"); message "Connected · A7CR four-shot pixel shift saves to the PC"
+
+thread 'worker::review3_worker_tests::review3_a_camera_that_wakes_after_the_button_is_not_left_on' (11792) panicked at crates\strehl-capture\src\review3-worker-tests.rs:96:5:
+the camera is on, with no debt and no timer
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test worker::review3_worker_tests::review3_a_camera_that_wakes_after_the_button_is_not_left_on ... FAILED
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 gate 1 restart true: Complete in 5.6611052s; absences [3.0747979]; longest in a group 85.3578ms
+test worker::review3_worker_tests::review3_a_pc_that_restarts_is_waited_for ... ok
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 disconnected after a fault: phase Disconnected; connected false; engaged true; owed false; timer false; failure None; power None; message "Disconnected"
+REVIEW3 disconnected after a fault: 3 RAWs held before, 3 now; storage {"bytes":65536,"captured_frames":8,"compress_raw":false,"folder":"TEMP\\.tmpotroXZ\\pc\\stack-1797903769840-29396","free_bytes":null,"held_raws":3,"message":"The PC receiver has not answered for 9 s: its free space is not known, so no new exposure. RAWs not yet saved stay in Pi RAM. Restore the receiver and use Reconnect camera","mode":"host-pc","pending_bytes":196608,"pending_frames":3,"pipelined":true,"queue_capacity":8,"queue_peak":3,"receipt":{"bytes":65536,"chunks":1,"durable":true,"encoding":"strehl-raw-v1","logical_name":"frame-000005.ARW","ok":true,"path":"TEMP\\.tmpotroXZ\\pc\\stack-1797903769840-29396\\frame-000005.ARW","saved_unix_ms":1797903770769,"sha256":"ac5f57d984b20f78b36a294e26cc99512a1196eb96e4c30d7cec153813e93e1b","storage_bytes":65536,"storage_encoding":"identity","transfer_saved_percent":99.92523193359375,"upload_MB_per_second":7.475390388848967,"upload_seconds":0.0087669,"wire_MB_per_second":0.0055892048500610254,"wire_bytes":49},"saved_frames":5,"state":"transfer_failed","stored_max_bytes":65536,"stored_sizes":{},"stored_sizes_uncompressed":{},"upload_MB_per_second":7.475390388848967}
+
+thread 'worker::review3_worker_tests::review3_a_disconnect_after_a_fault_does_not_leave_the_camera_on' (35264) panicked at crates\strehl-capture\src\review3-worker-tests.rs:171:5:
+the camera is on, with no timer and no words about it
+test worker::review3_worker_tests::review3_a_disconnect_after_a_fault_does_not_leave_the_camera_on ... FAILED
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 owed (button false): phase Disconnected failure Some("Capture saved; studio power needs attention: Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out")
+Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 owed (button true): phase Disconnected failure None
+REVIEW3 refused for good: Fault after 10.2796625s: The PC receiver has not answered for 9 s: its free space is not known, so no new exposure. RAWs not yet saved stay in Pi RAM. Restore the receiver and use Reconnect camera: error sending request for url (http://127.0.0.1:54984/api/runs/stack-1797903780052-29396): operation timed out
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW3 refused once: phase Disconnected; connected false; engaged false; owed false; timer false; failure Some("Strehl switched the camera off after 2 s without a reconnect. It was not connected, so its power was cut without standby. Reconnect switches it on again. Capture saved; studio power needs attention: Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out"); power Some("The camera was not switched off: Camera outlet did not confirm the requested state"); message "Strehl switched the camera off after 2 s without a reconnect. It was not connected, so its power was cut without standby. Reconnect switches it on again. Capture saved; studio power needs attention: Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out"
+test worker::review3_worker_tests::review3_a_plug_that_refuses_an_owed_cut_after_a_run_is_asked_again ... ok
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+test worker::review3_worker_tests::review3_a_pc_that_refuses_for_good_ends_the_run_at_the_limit ... ok
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW3 healthy disconnect: on before true; after an unrelated failure off true
+REVIEW3 unrelated failure: phase Disconnected; connected false; engaged false; owed false; timer false; failure Some("Strehl switched the camera off after 2 s without a reconnect. It was not connected, so its power was cut without standby. Reconnect switches it on again. No run metadata yet"); power None; message "Strehl switched the camera off after 2 s without a reconnect. It was not connected, so its power was cut without standby. Reconnect switches it on again. No run metadata yet"
+test worker::review3_worker_tests::review3_an_unrelated_failure_after_a_healthy_disconnect ... ok
+REVIEW3 refused once: phase Disconnected; connected false; engaged true; owed false; timer false; failure None; power Some("The camera was not switched off: Camera outlet did not confirm the requested state"); message "Connected · A7CR four-shot pixel shift saves to the PC"
+
+thread 'worker::review3_worker_tests::review3_a_plug_that_refuses_an_owed_cut_after_the_button_is_asked_again' (34612) panicked at crates\strehl-capture\src\review3-worker-tests.rs:125:5:
+the camera is on, with no debt and no timer
+test worker::review3_worker_tests::review3_a_plug_that_refuses_an_owed_cut_after_the_button_is_asked_again ... FAILED
+test worker::review3_worker_tests::review3_a_run_that_uses_the_camera_takes_its_debt ... ok
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 words after a disconnect: message "Disconnected"; failure null; power error null; storage state "transfer_failed" message "PC transfer stopped; any pending RAW is retained in Pi RAM. Restore the receiver and use Reconnect camera: error sending request for url (http://127.0.0.1:58689/api/runs/stack-1797903794867-29396): operation timed out"
+
+thread 'worker::review3_worker_tests::review3_held_raws_are_said_after_a_disconnect' (33004) panicked at crates\strehl-capture\src\review3-worker-tests.rs:214:5:
+Disconnected | PC transfer stopped; any pending RAW is retained in Pi RAM. Restore the receiver and use Reconnect camera: error sending request for url (http://127.0.0.1:58689/api/runs/stack-1797903794867-29396): operation timed out
+test worker::review3_worker_tests::review3_held_raws_are_said_after_a_disconnect ... FAILED
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 last checks (gate None): Complete 8.8637099s after the last RAW (177 s at the host's scale); never answered [2, 4, 6]; Complete · 6 planes / 24 RAWs on PC; metadata saved · error correction went off at plane 4: the PC stopped checking: no check came for 60 s; bad groups after it were not retaken · 3 planes were not checked in time (planes 2, 4, 6)
+test worker::review3_worker_tests::review3_last_checks_with_a_pc_that_comes_and_goes ... ok
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 button after a failed group: plug on false after 16.5485ms, ["standby anew"]
+test worker::review3_worker_tests::review3_the_button_does_not_wait_for_the_capture_timeout ... ok
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 a refused run's end: "Capture saved; studio power needs attention: Camera group or download buffer is not idle" / Some("Camera group or download buffer is not idle")
+Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out
+REVIEW3 owed (button false): phase Disconnected failure Some("Capture saved; studio power needs attention: Camera plug did not answer: 6 tries over 7 s: error sending request for url (http://10.42.17.22/rpc/Switch.Set): operation timed out")
+REVIEW3 off, was idle: phase Complete; connected false; engaged false; owed false; timer false; failure None; power Some("Camera group or download buffer is not idle"); message "Switching the camera off…"
+
+thread 'worker::review3_worker_tests::review3_no_stale_power_words_once_the_camera_is_off' (30588) panicked at crates\strehl-capture\src\review3-worker-tests.rs:483:5:
+off, and the page says: Some("The camera was not switched off: Connect the camera first so Strehl can confirm standby before cutting power")
+test worker::review3_worker_tests::review3_no_stale_power_words_once_the_camera_is_off ... FAILED
+REVIEW3 a refused run's end: "Capture saved; studio power needs attention: Camera group or download buffer is not idle" / Some("Camera group or download buffer is not idle")
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW3 desktop reads a fault with the time running: failure Some("The PC receiver has not answered for 9 s: its free space is not known, so no new exposure. RAWs not yet saved stay in Pi RAM. Restore the receiver and use Reconnect camera: error sending request for url (http://127.0.0.1:59035/api/runs/stack-1797903806220-29396): operation timed out. The camera stays on for 10 minutes so that you can reconnect; then Strehl switches it off. 3 RAWs that are not on the PC yet are kept on the Pi: do not switch the Pi off."); power error None; storage Some("transfer_failed") Some(3)
+REVIEW3 desktop reads a refused switch-off without a failure: failure None; power error Some("The camera stays on for 10 minutes so that you can reconnect; then Strehl switches it off."); storage Some("journal_unsent") Some(3)
+test worker::review3_worker_tests::review3_states_for_the_desktop ... ok
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW3 last checks (gate Some(1)): Complete 16.1078196s after the last RAW (322 s at the host's scale); never answered [2, 4, 6]; Complete · 6 planes / 24 RAWs on PC; the PC stopped answering: the journal's end is kept on the host and sent at the next connect or start · error correction went off at plane 4: the PC stopped checking: no check came for 60 s; bad groups after it were not retaken · 3 planes were not checked in time (planes 2, 4, 6)
+test worker::review3_worker_tests::review3_last_checks_with_a_pc_that_refuses ... ok
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW3 given up: "Disconnected · the camera is left on" / Some("The camera is left on: its plug had not answered the switch-off, and disconnecting ended the tries. Connect it and shut it down, or switch it off by hand")
+REVIEW3 connected again: "Connected · A7CR four-shot pixel shift saves to the PC" / Some("The camera is left on: its plug had not answered the switch-off, and disconnecting ended the tries. Connect it and shut it down, or switch it off by hand")
+
+thread 'worker::review3_worker_tests::review3_words_after_a_given_up_cut_and_a_connect' (6280) panicked at crates\strehl-capture\src\review3-worker-tests.rs:240:5:
+assertion `left == right` failed: connected, and the page says the camera is left on
+  left: Some("The camera is left on: its plug had not answered the switch-off, and disconnecting ended the tries. Connect it and shut it down, or switch it off by hand")
+ right: None
+test worker::review3_worker_tests::review3_words_after_a_given_up_cut_and_a_connect ... FAILED
+REVIEW3 off, stayed busy: phase Complete; connected false; engaged false; owed false; timer false; failure None; power Some("Camera group or download buffer is not idle"); message "Switching the camera off…"
+
+thread 'worker::review3_worker_tests::review3_the_message_after_a_switch_off_without_a_failure' (36856) panicked at crates\strehl-capture\src\review3-worker-tests.rs:515:5:
+off, and still "Switching the camera off": busy [false, true]
+test worker::review3_worker_tests::review3_the_message_after_a_switch_off_without_a_failure ... FAILED
+test worker::review3_worker_tests::review3_a_pc_that_comes_and_goes_has_no_bound_in_sum has been running for over 60 seconds
+REVIEW3 comes and goes: Complete after 63.2974596s (1266 s at the host's scale), 16 planes, absences [7.8555516, 7.9533092, 0.0091156, 7.9588997, 7.9668748, 0.0660637, 7.9155192, 0.0966086, 7.9640986], in sum 956 s at the host's scale
+test worker::review3_worker_tests::review3_a_pc_that_comes_and_goes_has_no_bound_in_sum ... ok
+test worker::review3_worker_tests::review3_a_reconnect_at_the_moment_the_time_runs_out has been running for over 60 seconds
+REVIEW3 race: reconnected first 9, switched off first 15
+test worker::review3_worker_tests::review3_a_reconnect_at_the_moment_the_time_runs_out ... ok
+
+failures:
+
+failures:
+    worker::review3_worker_tests::review3_a_camera_that_wakes_after_the_button_is_not_left_on
+    worker::review3_worker_tests::review3_a_disconnect_after_a_fault_does_not_leave_the_camera_on
+    worker::review3_worker_tests::review3_a_plug_that_refuses_an_owed_cut_after_the_button_is_asked_again
+    worker::review3_worker_tests::review3_held_raws_are_said_after_a_disconnect
+    worker::review3_worker_tests::review3_no_stale_power_words_once_the_camera_is_off
+    worker::review3_worker_tests::review3_the_message_after_a_switch_off_without_a_failure
+    worker::review3_worker_tests::review3_words_after_a_given_up_cut_and_a_connect
+
+test result: FAILED. 16 passed; 7 failed; 0 ignored; 0 measured; 395 filtered out; finished in 85.89s
+
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit=101 seconds=102

@@ -1,0 +1,4 @@
+# The green-gold scarab and the ladder of 2026-12-06 were named before the rule was final; the dragonfly shaped it. The
+# last two played no part at all.
+stack dfon D:\StrehlCaptures\stack-1795713444768-14989 C:\strehl-scratch\impl\qf-specks\runs\dfon STREHL_SITE_HITS=reject
+stack ggson D:\StrehlCaptures\stack-1796516720085-650 C:\strehl-scratch\impl\qf-specks\runs\ggson STREHL_SITE_HITS=reject

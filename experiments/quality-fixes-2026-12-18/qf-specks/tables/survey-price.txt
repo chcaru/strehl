@@ -1,0 +1,17 @@
+survey, 141 single shots, dark share 0.48: dark ground holds 7 over 129 DN; expected on whole frames 15 [6, 30]
+two frames either side under 0.25, background under 1e+09 x excess: 98 taken
+two frames either side under 0.25, background under 0.5 x excess: 10 taken
+two frames either side under 0.25, background under 0.1 x excess: 9 taken
+two frames either side under 0.10, background under 1e+09 x excess: 25 taken
+two frames either side under 0.10, background under 0.5 x excess: 10 taken
+two frames either side under 0.10, background under 0.1 x excess: 9 taken
+[[  10.   5056.   3210.    325.    321.      2.5     0.      0.05    0.      1.  ]
+ [  12.   7700.    829.    204.    199.      1.      0.02    0.01    0.      1.  ]
+ [  31.   8475.   3868.    141.    137.      0.5     0.03    0.08    0.      1.  ]
+ [  46.    313.    201.    223.    219.      2.      0.      0.06    0.      1.  ]
+ [ 104.   4228.   4239.    272.    182.      7.5     0.02    0.67    0.      1.  ]
+ [ 104.   4228.   4240.    182.    176.      3.5     0.01    1.49    0.      0.  ]
+ [ 106.   8229.   5164.    474.    351.    109.5     0.06    1.71    0.      0.  ]
+ [ 106.   8230.   5164.    681.    616.     58.      0.02    0.58    0.      0.  ]
+ [ 107.   2749.    217.    633.    631.      0.      0.01    0.11    0.      1.  ]
+ [ 107.   3368.   3601.    153.    143.      7.5     0.02    0.13    0.      1.  ]]

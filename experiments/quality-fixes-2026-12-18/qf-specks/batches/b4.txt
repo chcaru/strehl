@@ -1,0 +1,9 @@
+# The published weevil and scarab at their own saved edits, off (the kept masters) and on, both sizes (strehl-b4.exe).
+develop gwonhdr C:\strehl-scratch\impl\qf-specks\runs\gwon\master.tiff C:\strehl-scratch\impl\qf-specks\local\gw.strehl-edits.json C:\strehl-scratch\impl\qf-specks\out\gwon-hdr.avif HDR
+develop gwonweb C:\strehl-scratch\impl\qf-specks\runs\gwon\master.tiff C:\strehl-scratch\impl\qf-specks\local\gw.strehl-edits.json C:\strehl-scratch\impl\qf-specks\out\gwon-web.avif Web
+develop gwoffhdr C:\strehl-scratch\impl\restack\glitter-weevil\master.tiff C:\strehl-scratch\impl\qf-specks\local\gw.strehl-edits.json C:\strehl-scratch\impl\qf-specks\out\gwoff-hdr.avif HDR
+develop gwoffweb C:\strehl-scratch\impl\restack\glitter-weevil\master.tiff C:\strehl-scratch\impl\qf-specks\local\gw.strehl-edits.json C:\strehl-scratch\impl\qf-specks\out\gwoff-web.avif Web
+develop gsonhdr C:\strehl-scratch\impl\qf-specks\runs\gson\master.tiff C:\strehl-scratch\impl\qf-specks\local\gs.strehl-edits.json C:\strehl-scratch\impl\qf-specks\out\gson-hdr.avif HDR
+develop gsonweb C:\strehl-scratch\impl\qf-specks\runs\gson\master.tiff C:\strehl-scratch\impl\qf-specks\local\gs.strehl-edits.json C:\strehl-scratch\impl\qf-specks\out\gson-web.avif Web
+develop gsoffhdr C:\strehl-scratch\impl\restack\green-scarab\master.tiff C:\strehl-scratch\impl\qf-specks\local\gs.strehl-edits.json C:\strehl-scratch\impl\qf-specks\out\gsoff-hdr.avif HDR
+develop gsoffweb C:\strehl-scratch\impl\restack\green-scarab\master.tiff C:\strehl-scratch\impl\qf-specks\local\gs.strehl-edits.json C:\strehl-scratch\impl\qf-specks\out\gsoff-web.avif Web

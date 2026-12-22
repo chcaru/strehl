@@ -1,0 +1,4 @@
+area, light                        correlation 0.9132; over 8 px squares: coded 0.9959, light 0.9938, light ratio preview/export per channel [1.103 1.003 1.009]
+area, after the display transform  correlation 0.9156; over 8 px squares: coded 0.9963, light 0.9925, light ratio preview/export per channel [1.214 1.082 1.088]
+nearest                            correlation 0.9873; over 8 px squares: coded 0.9980, light 0.9974, light ratio preview/export per channel [1.043 1.006 1.005]
+bilinear                           correlation 0.8931; over 8 px squares: coded 0.9958, light 0.9925, light ratio preview/export per channel [1.107 1.016 1.022]

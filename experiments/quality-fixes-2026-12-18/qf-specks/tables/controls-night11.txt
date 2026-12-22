@@ -1,0 +1,19 @@
+1 noise alone, 0 to 8000 DN, 4 x 60.2 M sites: lone sites over 8 sigma 0, flagged as specks 0
+  the same at 3 sigma (must flag some, or the test sees nothing): 268
+group: night11 ordinal 30, frame-000241.ARW, 8 s; lone sites 13219, clipping guard holds 1366, flagged 574
+2 planted +  30 DN in one shot, found: dark (under 20 DN) red 104/121 green 104/175 blue 104/126; 20 to 300 DN red 0/59 green 7/165 blue 0/62; over 300 DN red 0/136 green 0/261 blue 0/88
+2 planted + 100 DN in one shot, found: dark (under 20 DN) red 119/119 green 168/168 blue 132/132; 20 to 300 DN red 44/61 green 118/141 blue 39/55; over 300 DN red 2/125 green 0/288 blue 1/109
+2 planted + 300 DN in one shot, found: dark (under 20 DN) red 117/117 green 178/178 blue 115/115; 20 to 300 DN red 60/62 green 129/133 blue 60/62; over 300 DN red 67/125 green 65/289 blue 60/114
+2 planted +1000 DN in one shot, found: dark (under 20 DN) red 129/129 green 191/191 blue 125/125; 20 to 300 DN red 58/58 green 152/152 blue 48/48; over 300 DN red 107/109 green 179/273 blue 106/111
+2 planted +3000 DN in one shot, found: dark (under 20 DN) red 115/115 green 192/192 blue 130/130; 20 to 300 DN red 58/58 green 151/151 blue 71/71; over 300 DN red 106/106 green 254/267 blue 104/105
+  flagged beside the plants and the group's own: 0
+3 N 11.8 blue alone  4000 points of light in all four shots: 10320 make a lone site in some shot; flagged as specks 23; least witness share over 100 DN 0.11
+3 N 11.8 green alone 4000 points of light in all four shots: 8817 make a lone site in some shot; flagged as specks 0; least witness share over 100 DN 0.35
+3 N 11.8 red alone   4000 points of light in all four shots: 10060 make a lone site in some shot; flagged as specks 0; least witness share over 100 DN 0.32
+3 N 11.8 white       4000 points of light in all four shots: 28907 make a lone site in some shot; flagged as specks 11; least witness share over 100 DN 0.06
+3 N 18.5 blue alone  4000 points of light in all four shots: 9633 make a lone site in some shot; flagged as specks 0; least witness share over 100 DN 0.33
+3 N 18.5 green alone 4000 points of light in all four shots: 6495 make a lone site in some shot; flagged as specks 0; least witness share over 100 DN 0.39
+3 N 18.5 red alone   4000 points of light in all four shots: 8118 make a lone site in some shot; flagged as specks 0; least witness share over 100 DN 0.31
+3 N 18.5 white       4000 points of light in all four shots: 23924 make a lone site in some shot; flagged as specks 0; least witness share over 100 DN 0.38
+4 500 sites bright by 500 DN in all four frames: flagged 0
+5 the group's own burnt-out glints: 1366 lone sites beside a clipped sample left alone, of them 1 would pass the witness test

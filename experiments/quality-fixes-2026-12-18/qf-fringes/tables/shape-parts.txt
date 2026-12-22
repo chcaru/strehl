@@ -1,0 +1,16 @@
+
+red: 95 patches; the lens moves it -1023 ppm about the point (-283, +57) px from the frame centre
+  about the frame centre: radial rms 0.27 px, tangential rms 0.23 px; by radius (px): 1500-2500: +0.12 (middle half -0.09 to +0.21), tangential +0.01, n 28; 2500-3200: -0.02 (middle half -0.23 to +0.11), tangential -0.11, n 36; 3200-4000: -0.03 (middle half -0.12 to +0.08), tangential +0.07, n 19; 4000-6000: -0.01 (middle half -0.12 to +0.12), tangential +0.16, n 12
+  about the fitted centre: radial rms 0.28 px, tangential rms 0.23 px; by radius (px): 1500-2500: +0.11 (middle half -0.04 to +0.20), tangential -0.01, n 35; 2500-3200: -0.08 (middle half -0.26 to +0.10), tangential -0.06, n 38; 3200-4000: -0.03 (middle half -0.08 to +0.09), tangential +0.17, n 12; 4000-6000: +0.05 (middle half -0.12 to +0.13), tangential +0.16, n 10
+  left out: a radius-cubed term                        95 patches, 0.27 / 0.52 px (one shift and scale 0.24 / 0.51; placebo 0.24 to 0.26)
+  left out: a scale that moves with the plane          88 patches, 0.25 / 0.51 px (one shift and scale 0.25 / 0.50; placebo 0.24 to 0.26)
+  left out: shift and scale that move with the plane   88 patches, 0.25 / 0.50 px (one shift and scale 0.25 / 0.50; placebo 0.24 to 0.26)
+  left out: any quadratic warp (6 more numbers)         95 patches, 0.22 / 0.52 px
+
+blue: 126 patches; the lens moves it +299 ppm about the point (+1057, -1030) px from the frame centre
+  about the frame centre: radial rms 0.30 px, tangential rms 0.16 px; by radius (px): 1500-2500: +0.02 (middle half -0.16 to +0.12), tangential -0.02, n 36; 2500-3200: -0.03 (middle half -0.14 to +0.11), tangential -0.03, n 35; 3200-4000: +0.04 (middle half -0.24 to +0.19), tangential +0.07, n 36; 4000-6000: +0.06 (middle half -0.16 to +0.17), tangential -0.02, n 18
+  about the fitted centre: radial rms 0.29 px, tangential rms 0.18 px; by radius (px): 1500-2500: -0.07 (middle half -0.14 to -0.00), tangential -0.06, n 4; 2500-3200: -0.09 (middle half -0.20 to +0.14), tangential -0.05, n 6; 3200-4000: +0.00 (middle half -0.13 to +0.12), tangential -0.05, n 36; 4000-6000: +0.03 (middle half -0.15 to +0.15), tangential +0.02, n 74
+  left out: a radius-cubed term                        126 patches, 0.24 / 0.45 px (one shift and scale 0.24 / 0.44; placebo 0.23 to 0.24)
+  left out: a scale that moves with the plane          111 patches, 0.25 / 0.43 px (one shift and scale 0.24 / 0.44; placebo 0.22 to 0.25)
+  left out: shift and scale that move with the plane   111 patches, 0.24 / 0.40 px (one shift and scale 0.24 / 0.44; placebo 0.22 to 0.26)
+  left out: any quadratic warp (6 more numbers)         126 patches, 0.24 / 0.45 px

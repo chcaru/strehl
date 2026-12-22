@@ -1,0 +1,5 @@
+gold-scarab: the engine took 30 sites, 11 of them on the second look, in 135 groups (540 shots)
+  control, points of light the other shots do see: 0 hit, 325 glint, 0 open
+  control, the taken sites read 60 sites aside: 19 hit, 0 glint, 0 open
+  THE SITES TAKEN (first look): 19 hit, 0 glint, 0 open; 7 of them had a shorter group
+  their backgrounds, DN: median 2, 90 % 3, most 3

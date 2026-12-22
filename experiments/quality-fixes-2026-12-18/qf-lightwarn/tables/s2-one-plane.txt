@@ -1,0 +1,20 @@
+stack-1797801771338-150415   exit 0 unchanged True  gate 0.67   no neighbouring planes compared, 0.7 % inside a group
+stack-1797801832925-150415   exit 0 unchanged True  gate -      (no gains: nothing said)
+stack-1797801901346-150415   exit 0 unchanged True  gate 1.39   no neighbouring planes compared, 1.4 % inside a group
+stack-1797801961395-150415   exit 0 unchanged True  gate 9.63   The light changed during this capture: by up to 10 % between the shots of plane 1. Check the light.
+stack-1797802023181-150415   exit 0 unchanged True  gate 3.06   no neighbouring planes compared, 3.1 % inside a group
+stack-1797802084955-150415   exit 0 unchanged True  gate -      (no gains: nothing said)
+stack-1797802491622-150415   exit 0 unchanged True  gate 21.07  The light changed during this capture: by up to 21 % between the shots of plane 1. Check the light.
+stack-1797802553473-150415   exit 0 unchanged True  gate 0.81   no neighbouring planes compared, 0.8 % inside a group
+stack-1797802615353-150415   exit 0 unchanged True  gate 0.51   no neighbouring planes compared, 0.5 % inside a group
+stack-1797802676452-150415   exit 0 unchanged True  gate 0.67   no neighbouring planes compared, 0.7 % inside a group
+stack-1797802736909-150415   exit 0 unchanged True  gate 0.26   no neighbouring planes compared, 0.3 % inside a group
+stack-1797802798426-150415   exit 0 unchanged True  gate 1.55   no neighbouring planes compared, 1.5 % inside a group
+stack-1797802859488-150415   exit 0 unchanged True  gate 2.25   no neighbouring planes compared, 2.2 % inside a group
+stack-1797802921199-150415   exit 0 unchanged True  gate 0.99   no neighbouring planes compared, 1.0 % inside a group
+stack-1797802982932-150415   exit 0 unchanged True  gate 20.86  The light changed during this capture: by up to 21 % between the shots of plane 1. Check the light.
+stack-1797803044438-150415   exit 0 unchanged True  gate -      (no gains: nothing said)
+stack-1797803105317-150415   exit 0 unchanged True  gate 6.38   The light changed during this capture: by up to 6 % between the shots of plane 1. Check the light.
+stack-1797803166217-150415   exit 0 unchanged True  gate 1.46   no neighbouring planes compared, 1.5 % inside a group
+stack-1797803226637-150415   exit 0 unchanged True  gate 5.44   no neighbouring planes compared, 5.4 % inside a group
+stack-1797803287276-150415   exit 0 unchanged True  gate -      (no gains: nothing said)

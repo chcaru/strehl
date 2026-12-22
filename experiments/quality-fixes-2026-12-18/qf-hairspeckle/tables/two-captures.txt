@@ -1,0 +1,9 @@
+place 4640,4240,200,49 hair px 3821: other capture plane 49, moved (-10.1, -14.6) px, green agrees 0.934, colour offsets [[-0.06, -0.22], [0.0, 0.0], [0.0, 0.05]]
+  fine colour rms: this 0.63, other 0.54; correlation 0.715; null (9 px off) +0.060 -0.086 -0.011 -0.028
+  what the lens model (lens.py) leaves in each capture on its own: rms 0.58 and 0.46; correlation 0.711; null +0.027 -0.075 +0.007 -0.046
+place 1060,4500,200,30 hair px 12871: other capture plane 30, moved (+22.9, -19.0) px, green agrees 0.950, colour offsets [[1.31, -1.14], [0.0, 0.0], [0.04, 0.15]]
+  fine colour rms: this 0.48, other 0.40; correlation 0.707; null (9 px off) +0.018 -0.122 -0.013 -0.127
+  what the lens model (lens.py) leaves in each capture on its own: rms 0.44 and 0.35; correlation 0.720; null +0.011 -0.152 -0.045 -0.136
+place 2840,4400,200,48 hair px 898: other capture plane 48, moved (+2.9, -14.5) px, green agrees 0.936, colour offsets [[0.11, -0.33], [0.0, 0.0], [0.16, -0.14]]
+  fine colour rms: this 0.44, other 0.38; correlation 0.778; null (9 px off) -0.008 -0.097 -0.098 -0.008
+  what the lens model (lens.py) leaves in each capture on its own: rms 0.34 and 0.28; correlation 0.710; null -0.035 -0.038 -0.093 +0.030

@@ -1,0 +1,20 @@
+Only the pictures that the record's text names are in this folder; the others below are on branch impl/qf-hairspeckle:
+full-size-native.png, single-planes.png, web-native.png.
+
+All crops: no resampling except one cubic placement of the single planes; enlargement by nearest neighbour; one display
+transform per sheet. x, y are full-size pixels of the butterfly (capture stack-1796648455445-2293) unless named.
+
+full-size-native.png   The finished full-size HDR picture (owner's recipe, candidate 23), 256 px at 1:1, 203 nits = white.
+                       Left to right: pale hair (1024, 4352), the audit's place; dark hair (4640, 4240); orange hair
+                       (8500, 4800); the flat control, empty ground (600, 5900).
+single-planes.png      80 px at x5. Rows: (4640, 4240), (1060, 4500), (2840, 4400). Columns: the master; then three
+                       single planes, each from its own four shots, decoded without the engine, no smoothing.
+two-captures.png       80 px at x5. Rows: (4680, 4280), (1100, 4540), (2880, 4440). Columns: the master (f/8 capture); one
+                       plane of that capture; one plane of the f/5.6 capture of 12-06 of the same animal.
+worst-butterfly.png    60 px at x5 round the six strongest departures on hair pixels, master over finished picture.
+worst-weevil.png       The same, glitter weevil.     worst-dragonfly.png   The same, dragonfly.
+web-native.png         The Web export (2546 px), 256 px at 1:1. Left to right: pale hair, dark hair, orange hair.
+arms.png               80 px at x5, masters. Rows: (4680, 4280), (1100, 4540). Columns: default, restoration off, colour
+                       smoothing off, site lift off, shot 1 of each group only.
+smoothing-off.png      128 px at x3, masters. Rows: (1060, 4500), (4640, 4240). Columns: default, colour smoothing off.
+smoothing-off-native.png  300 px at 1:1, masters. Rows: (1060, 4450), (4600, 4150). Columns: default, colour smoothing off.

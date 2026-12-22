@@ -1,0 +1,17 @@
+Glitter weevil close-up-result-Web.avif: ImageSize : 2546x1697; FileSize : 4.0 MB; Software : Strehl; Artist : Chris Caruso; Copyright : (c) 2026 Chris Caruso; ColorPrimaries : BT.2020, BT.2100; TransferCharacteristics : SMPTE ST 2084, ITU BT.2100 PQ; ImagePixelDepth : 10 10 10
+Glitter weevil close-up-result-HDR.avif: ImageSize : 9504x6336; FileSize : 47 MB; Software : Strehl; Artist : Chris Caruso; Copyright : (c) 2026 Chris Caruso; ColorPrimaries : BT.2020, BT.2100; TransferCharacteristics : SMPTE ST 2084, ITU BT.2100 PQ; ImagePixelDepth : 10 10 10
+shapes (1697, 2546, 3) (6336, 9504, 3)
+dot (2691, 129): brightest 123.99 nits before, 0.0000 after
+dot (8334, 5222): brightest 19.50 nits before, 0.0000 after
+dot (5089, 3217): brightest 16.04 nits before, 0.0000 after
+dot (4211, 4272): brightest 7.71 nits before, 0.0000 after
+dot (9183, 5455): brightest 7.32 nits before, 0.0000 after
+dot (3327, 3612): brightest 3.37 nits before, 0.0000 after
+dot (9122, 5457): brightest 3.42 nits before, 0.0000 after
+dot (8011, 584): brightest 0.99 nits before, 0.0000 after
+dot (8811, 3933): brightest 0.16 nits before, 0.0000 after
+HDR export against the recipe developed before clearing, away from the dots: relative difference median 0.0000, 99.9 % 0.0640; pixels lit in one and black in the other (over 0.5 nits) 0
+Web export against the HDR export reduced by the Web route: relative difference median 0.0000, 99 % 0.0451, 99.9 % 0.1490
+Web: exactly black 50.72 % of the frame, brightest 1017 nits
+HDR: exactly black 51.15 % of the frame, brightest 743 nits
+desktop preview 1024x683 against the HDR export by the pairs transform: correlation 0.9132; mean levels 30.6 and 30.9 of 255; median difference 0.0

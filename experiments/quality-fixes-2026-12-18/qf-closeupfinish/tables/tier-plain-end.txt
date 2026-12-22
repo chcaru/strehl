@@ -1,0 +1,7 @@
+ames=24
+STREHL_UI_PROGRESS event=align-phase name=validate total=89 frames=24
+STREHL_UI_PROGRESS event=align-phase name=solve total=24 frames=24
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 2208 DN (0.149 of full scale; the lit samples' median 276 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 0 of 24 planes from the follower's journal, 24 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0518; 20.9 % of cells are content
+Error: the in-focus solve is singular

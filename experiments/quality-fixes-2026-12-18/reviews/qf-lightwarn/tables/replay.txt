@@ -1,0 +1,47 @@
+== stack-1797591159745-115392
+after plane 1: (nothing)
+after plane 23: The light dropped 8 % between planes 22 and 23; changed 9 % between the shots of plane 23
+after plane 26: The light dropped 8 % between planes 22 and 23; changed 10 % between the shots of plane 26
+after plane 27: The light rose 9 % between planes 26 and 27; changed 10 % between the shots of plane 26
+end: The light changed during this capture: by up to 9 % between planes 26 and 27, by up to 10 % between the shots of plane 26, and by 31 % over the stack. Check the light.
+checks: The light changed during this capture: by up to 9 % between planes 26 and 27, by up to 10 % between the shots of plane 26, and by 31 % over the stack. Check the light.
+== stack-1796555766941-2293
+after plane 1: (nothing)
+after plane 6: The light dropped 6 % between planes 5 and 6; changed 11 % between the shots of plane 6
+after plane 7: The light rose 11 % between planes 6 and 7; changed 11 % between the shots of plane 6
+after plane 61: The light rose 11 % between planes 6 and 7; fell 6 % over planes 53 to 61; changed 11 % between the shots of plane 6
+after plane 65: The light rose 11 % between planes 6 and 7; fell 7 % over planes 53 to 65; changed 11 % between the shots of plane 6
+end: The light changed during this capture: by up to 11 % between planes 6 and 7, by 7 % over planes 53 to 65, by up to 11 % between the shots of plane 6, and by 15 % over the stack. Check the light.
+checks: The light changed during this capture: by up to 11 % between planes 6 and 7, by 7 % over planes 53 to 65, by up to 11 % between the shots of plane 6, and by 15 % over the stack. Check the light.
+== stack-1795371396674-6430
+after plane 1: (nothing)
+after plane 8: The light fell 6 % over planes 4 to 8
+after plane 9: The light fell 7 % over planes 1 to 9
+after plane 12: The light fell 8 % over planes 4 to 12
+after plane 70: The light fell 8 % over planes 4 to 12; changed 8 % between the shots of plane 70
+after plane 72: The light rose 8 % between planes 71 and 72; fell 8 % over planes 4 to 12; changed 8 % between the shots of plane 70
+end: The light changed during this capture: by up to 8 % between planes 71 and 72, by 8 % over planes 4 to 12, by up to 8 % between the shots of plane 70, and by 11 % over the stack. Check the light.
+checks: The light changed during this capture: by up to 8 % between planes 71 and 72, by 8 % over planes 4 to 12, by up to 8 % between the shots of plane 70, and by 11 % over the stack. Check the light.
+== stack-1795433406862-8651
+after plane 1: (nothing)
+after plane 41: The light rose 4 % between planes 41 and 42
+after plane 45: The light dropped 5 % between planes 44 and 45
+after plane 57: The light dropped 5 % between planes 44 and 45; rose 6 % over planes 45 to 57
+after plane 57: The light dropped 5 % between planes 44 and 45
+end: The light changed during this capture: by up to 5 % between planes 44 and 45, and by 7 % over the stack. Check the light.
+checks: The light changed during this capture: by up to 5 % between planes 44 and 45, and by 7 % over the stack. Check the light.
+
+neighbour steps of 4 % or more, by the later plane (the live line names one of them at a time)
+stack-1797591159745-115392 64 planes; 8 steps: 23:-8 24:-5 26:-7 27:+9 28:-5 31:-5 32:+9 33:-8 | light pass median 2.9 ms, largest 48.3, sum 0.27 s; the group check median 583 ms
+stack-1796555766941-2293 135 planes; 12 steps: 6:-6 7:+11 19:-5 20:+9 21:-6 22:+8 94:-5 96:+7 104:-4 105:+5 121:-7 122:+6 | light pass median 2.2 ms, largest 44.6, sum 0.36 s; the group check median 433 ms
+stack-1795371396674-6430 162 planes; 4 steps: 72:+8 73:-5 77:+4 83:-5 | light pass median 2.3 ms, largest 80.2, sum 0.50 s; the group check median 476 ms
+stack-1795433406862-8651 136 planes; 3 steps: 42:+4 45:-5 73:+5 | light pass median 1.9 ms, largest 62.6, sum 0.38 s; the group check median 359 ms
+
+the checker on whole captures (follow-all.py): wall, peak memory, input unchanged
+stack-1797591159745-115392 0 65.8 s 6.04 GB True ['light           : The light changed during this capture: by up to 9 % between planes 26 and 27, by up to 10 % between the shots of plane 26, and by 31 % over the stack. Check the light.']
+stack-1796555766941-2293 0 117.5 s 9.44 GB True ['light           : The light changed during this capture: by up to 11 % between planes 6 and 7, by 7 % over planes 53 to 65, by up to 11 % between the shots of plane 6, and by 15 % over the stack. Check the light.']
+stack-1795371396674-6430 0 102.8 s 9.81 GB True ['light           : The light changed during this capture: by up to 8 % between planes 71 and 72, by 8 % over planes 4 to 12, by up to 8 % between the shots of plane 70, and by 11 % over the stack. Check the light.']
+stack-1795433406862-8651 0 72.2 s 9.79 GB True ['light           : The light changed during this capture: by up to 5 % between planes 44 and 45, and by 7 % over the stack. Check the light.']
+stack-1796516720085-650 0 73.3 s 9.74 GB True ['light           : steady over 135 planes, largest step 2.1 % (planes 62 and 63), 4.1 % over 16 planes, 4.3 % over the stack, 1.4 % inside a group']
+stack-1795460665629-8651 0 94.9 s 9.76 GB True ['light           : steady over 199 planes, largest step 0.8 % (planes 122 and 123), 1.4 % over 16 planes, 4.3 % over the stack, 0.9 % inside a group']
+stack-1796268703331-23913 0 117.8 s 11.53 GB True ['light           : steady over 182 planes, largest step 2.1 % (planes 88 and 89), 3.7 % over 16 planes, 4.9 % over the stack, 2.5 % inside a group']

@@ -1,0 +1,61 @@
+2026-12-21 16:12:14 n11-base exit 0  start 40.9 GB lowest 25.3 GB, 80 s; master 80ffc13ca3668992
+2026-12-21 16:32:47 n11-restore-off exit 0  start 44.1 GB lowest 28.9 GB, 52 s; master 2b9e210a9d3062cb
+2026-12-21 16:40:36 n11-glint-off exit 0  start 43.2 GB lowest 24.8 GB, 63 s; master dad9a88d4fcdfb9f
+2026-12-21 16:43:08 n11-chroma-raw exit 0  start 39.8 GB lowest 21.8 GB, 66 s; master dee08229eac7a99b
+2026-12-21 16:47:31 n11-layer-restore-off exit 0  start 36.3 GB lowest 22.2 GB, 72 s; master 3e61fe475422061b
+2026-12-21 16:52:06 n11-new-rim exit 0  start 40.7 GB lowest 26.0 GB, 75 s; master e38a123b944f92d3
+2026-12-21 16:57:41 n11-new-off exit 0  start 40.9 GB lowest 25.3 GB, 69 s; master 80ffc13ca3668992
+2026-12-21 17:01:48 gs-new-rim exit 0  start 41.4 GB lowest 22.1 GB, 101 s; master 24c601b0aa8434c9
+2026-12-21 17:04:00 gs-new-off exit 1 memory start 38.5 GB lowest 8.2 GB, 61 s; master NONE
+2026-12-21 17:07:07 bfly-new-off exit 0  start 35.7 GB lowest 21.5 GB, 117 s; master 542524b15043f69c
+2026-12-21 17:09:30 bfly-new-rim exit 0  start 44.7 GB lowest 28.2 GB, 107 s; master b679146da82b26bb
+2026-12-21 17:10:27 develop C:\strehl-scratch\impl\qf-glintsquares\runs\svpf-web.avif Web exit 0 4446a328f48c050a
+2026-12-21 17:12:42 develop C:\strehl-scratch\impl\qf-glintsquares\runs\svpf-hdr.avif HDR exit 0 98e763c41b66ee6e
+2026-12-21 17:13:46 develop C:\strehl-scratch\impl\qf-glintsquares\runs\n11-base-web.avif Web exit 0 2c49f9a2c6169318
+2026-12-21 17:16:13 develop C:\strehl-scratch\impl\qf-glintsquares\runs\n11-base-hdr.avif HDR exit 0 af12b1e08f76357c
+2026-12-21 17:18:26 develop C:\strehl-scratch\impl\qf-glintsquares\runs\n11-rim-web.avif Web exit 0 c91254adcab45b51
+2026-12-21 17:22:42 develop C:\strehl-scratch\impl\qf-glintsquares\runs\n11-rim-hdr.avif HDR exit 0 9bbaeaf19411e6f7
+2026-12-21 17:27:18 develop C:\strehl-scratch\impl\qf-glintsquares\runs\bfly-off-hdr.avif HDR exit 0 9ed222faa88e5cdc
+2026-12-21 17:32:24 develop C:\strehl-scratch\impl\qf-glintsquares\runs\bfly-rim-hdr.avif HDR exit 0 c9daa3ec3afda5c6
+2026-12-21 17:36:33 n11-ranged exit 0  start 44.1 GB lowest 23.7 GB, 71 s; master d1655f9b75f41890
+2026-12-21 17:39:56 bfly-ranged exit 0  start 43.3 GB lowest 27.9 GB, 112 s; master 05605ffd1ebf4556
+2026-12-21 17:41:26 gs-ranged exit 0  start 45.4 GB lowest 30.3 GB, 90 s; master 2dfb0525dd56e523
+2026-12-21 17:42:46 develop C:\strehl-scratch\impl\qf-glintsquares\runs\n11-ranged-hdr.avif HDR exit 0 933f858830fa0226
+2026-12-21 17:45:38 develop C:\strehl-scratch\impl\qf-glintsquares\runs\bfly-ranged-hdr.avif HDR exit 0 b9f8df57afa7e236
+2026-12-21 17:46:49 develop C:\strehl-scratch\impl\qf-glintsquares\runs\gs-ranged-hdr.avif HDR exit 0 f9fbd7508bd617e7
+2026-12-21 17:46:49 C:\strehl-scratch\impl\qf-glintsquares\runs\n11-rim-web.avif exists, skipped
+2026-12-21 17:46:49 C:\strehl-scratch\impl\qf-glintsquares\runs\n11-rim-hdr.avif exists, skipped
+2026-12-21 17:46:49 C:\strehl-scratch\impl\qf-glintsquares\runs\bfly-off-hdr.avif exists, skipped
+2026-12-21 17:46:49 C:\strehl-scratch\impl\qf-glintsquares\runs\bfly-rim-hdr.avif exists, skipped
+2026-12-21 17:47:49 develop C:\strehl-scratch\impl\qf-glintsquares\runs\gs-rim-hdr.avif HDR exit 0 e9552c249f8c9e5d
+2026-12-21 17:49:06 develop C:\strehl-scratch\impl\qf-glintsquares\runs\gs-off-hdr.avif HDR exit 0 bbdd41f3fa7c1d3a
+2026-12-21 17:50:06 gs-new-off exit 0  start 40.1 GB lowest 23.1 GB, 59 s; master af2f8af5f5405132
+2026-12-21 17:51:18 n11-guard exit 0  start 36.1 GB lowest 20.6 GB, 72 s; master 5a8b90a86f3b9c41
+2026-12-21 17:52:31 n11-hull-off exit 0  start 35.8 GB lowest 23.3 GB, 72 s; master 2d9235a26623e96b
+2026-12-21 17:53:58 dfly-new-rim exit 0  start 39.1 GB lowest 19.4 GB, 87 s; master cc944ac4f8a841bf
+2026-12-21 17:56:47 gw-new-rim exit 0  start 40.0 GB lowest 25.1 GB, 103 s; master c73f272154dfd33b
+2026-12-21 17:59:29 ggs-new-off exit 0  start 38.3 GB lowest 22.2 GB, 106 s; master 704a43aa6ca53337
+2026-12-21 18:01:15 ggs-new-rim exit 0  start 37.9 GB lowest 17.6 GB, 106 s; master d765814bd9ac92bc
+2026-12-21 18:07:03 lad-new-rim exit 0  start 39.2 GB lowest 25.1 GB, 102 s; master 47c7098f3c8502ff
+2026-12-21 18:11:11 develop C:\strehl-scratch\impl\qf-glintsquares\runs\dfly-off-hdr.avif HDR exit 0 659f576c74716a2c
+2026-12-21 18:12:54 n11-splitcap32 exit 0  start 42.2 GB lowest 23.5 GB, 100 s; master b49a0f0acaa3bf8e
+2026-12-21 18:15:07 develop C:\strehl-scratch\impl\qf-glintsquares\runs\dfly-rim-hdr.avif HDR exit 0 8d3e37d13c276278
+2026-12-21 18:15:07 batch done batch8.txt
+2026-12-21 18:16:37 n11-layer-restore-on exit 0  start 42.4 GB lowest 24.9 GB, 87 s; master 32e8f5c23fddc828
+2026-12-21 18:19:06 dfly-new-off exit 0  start 38.8 GB lowest 27.7 GB, 94 s; master 754588422a1482eb
+2026-12-21 18:21:18 gw-new-off exit 0  start 39.6 GB lowest 32.4 GB, 91 s; master 20206763fa66fb21
+2026-12-21 18:23:58 lad-new-off exit 0  start 40.2 GB lowest 27.1 GB, 114 s; master 6816d8d2b1a51015
+2026-12-21 18:26:07 n11-sitelift-off exit 0  start 41.5 GB lowest 28.6 GB, 84 s; master e9f47b79c25f35e7
+2026-12-21 18:28:23 n11-fusion-off exit 0  start 41.4 GB lowest 30.4 GB, 51 s; master 99c9893bd4054082
+2026-12-21 18:31:24 n11-ngate-off exit 0  start 40.9 GB lowest 23.3 GB, 70 s; master 7e91d17594639961
+2026-12-21 18:32:44 n11-member1 exit 0  start 41.5 GB lowest 32.6 GB, 15 s; master dc536b28a49e604c
+2026-12-21 18:35:33 n11-new-cpu exit 1 memory start 38.1 GB lowest 9.5 GB, 83 s; master NONE
+2026-12-21 21:28:50 n11-z13 exit 0  start 45.6 GB lowest 24.8 GB, 73 s; master 6b95bfd7f18e1ed3
+2026-12-21 21:32:02 n11-z13-off exit 0  start 43.4 GB lowest 23.5 GB, 62 s; master 80ffc13ca3668992
+2026-12-21 22:00:17 gs-z13 exit 0  start 45.3 GB lowest 31.8 GB, 84 s; master d6056002b728cc55
+2026-12-21 22:03:25 develop C:\strehl-scratch\impl\qf-glintsquares\runs\n11-z13-hdr.avif HDR exit 0 1d2c8da1476ce17e
+2026-12-21 22:15:14 develop C:\strehl-scratch\impl\qf-glintsquares\runs\n11-crop-off.avif HDR exit 0 89005501ccde7ae0
+2026-12-21 22:16:02 develop C:\strehl-scratch\impl\qf-glintsquares\runs\n11-crop-z13.avif HDR exit 0 2d576abe0dcbbc56
+2026-12-21 22:16:02 batch done batch9.txt
+2026-12-21 22:18:40 develop C:\strehl-scratch\impl\qf-glintsquares\runs\gs-z13-hdr.avif HDR exit 0 a8aacbcd854e1983
+2026-12-21 22:18:40 batch done batch10.txt

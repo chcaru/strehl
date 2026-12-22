@@ -1,0 +1,15 @@
+4677 links of 16 planes on 50 captures
+light did not warn
+   stack-1795860804269-14989-all      red +6.17 % planes 28 to 44
+   stack-1795860804269-14989          red +6.17 % planes 28 to 44
+   stack-1796268703331-23913-all      blue +6.07 % planes 117 to 133
+   stack-1796268703331-23913          blue +6.07 % planes 117 to 133
+   stack-1797626842362-115392         red -5.44 % planes 115 to 131
+   stack-1797627536255-115392         red -4.47 % planes 97 to 113
+light warned
+   stack-1797649662650-115392         red +9.33 % planes 30 to 46
+   stack-1797644771725-115392         red +9.18 % planes 3 to 19
+   stack-1797626167959-115392         red +5.23 % planes 9 to 25
+   stack-1797650557995-115392         red -5.01 % planes 105 to 121
+   stack-1797651230928-115392         red +4.94 % planes 3 to 19
+   stack-1797644122160-115392         red -4.63 % planes 97 to 113

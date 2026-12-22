@@ -1,0 +1,10 @@
+night11 ground share 0.301 exactly black 0.303 ; sets over 0.02 nits 561 ; dots on the ground 8
+dots: {'speck': 6, 'dust': 0, 'both': 0, 'none': 2}
+control places 200 px beside: {'speck': 0, 'dust': 0, 'both': 0, 'none': 8}
+  peak over  0.02 nits: 8 dots: {'speck': 6, 'dust': 0, 'both': 0, 'none': 2}; web peak over the same: 8
+  peak over  0.05 nits: 7 dots: {'speck': 5, 'dust': 0, 'both': 0, 'none': 2}; web peak over the same: 5
+  peak over  0.10 nits: 7 dots: {'speck': 5, 'dust': 0, 'both': 0, 'none': 2}; web peak over the same: 4
+  peak over  0.30 nits: 6 dots: {'speck': 4, 'dust': 0, 'both': 0, 'none': 2}; web peak over the same: 1
+  peak over  1.00 nits: 2 dots: {'speck': 1, 'dust': 0, 'both': 0, 'none': 1}; web peak over the same: 0
+  peak over  3.00 nits: 0 dots: {'speck': 0, 'dust': 0, 'both': 0, 'none': 0}; web peak over the same: 0
+  peak over 10.00 nits: 0 dots: {'speck': 0, 'dust': 0, 'both': 0, 'none': 0}; web peak over the same: 0

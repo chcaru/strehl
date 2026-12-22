@@ -1,0 +1,20 @@
+Only the pictures that the record's text names are in this folder; the others below are on branch impl/qf-review-glintsquares:
+owner-1-night11-outline-8x.png, owner-3-night11-at-100.png and the ten blind-*.png.
+
+Every crop is from the finished files or the masters named in the record. Finished HDR files are shown in SDR with white at the
+nits given, hue kept, the same for all panels. The default is the lane's or the reviewer's render with the switch unset.
+owner-1-night11-outline-8x.png   Night 11, HDR full size, 40 px at 8 x, white 203 nits. Columns: default, fix, narrower zone (prototype).
+                                 Rows: (3117,5757), (3005,5188), (1613,4150), (3960,4876). The pale ring goes in both.
+owner-2-purple-edge-8x.png       The same columns. Rows: (3011,4423), (3435,4678), (3052,5484). What the fix adds: purple arc, purple
+                                 bar, red edge. The narrower zone keeps most of it away; the red edge stays.
+owner-3-night11-at-100.png       Night 11, HDR full size, 400 px at 100 %, white 203 nits. Default, fix. Rows centred on (3117,5757) and (2957,5568).
+n11-1x.png                       As owner-3, white 600 nits.
+web-n11.png                      Night 11, Web size, 200 px at 2 x. Default, fix. Rows centred on (3117,5757), (2957,5568), (3185,4540) of the full size.
+gs-web.png                       Green scarab, Web size, 200 px at 2 x. Default, fix. Rows centred on (5668,2137) and (7430,3300) of the full size.
+blind-<sample>-<arm>-<k>.png     The blind pairs as scored: per glint two sides at 203 nits, then the same two at 1000 nits, 32 px at 5 x.
+                                 n11 and gs: 45 drawn; n11o: 24 of the lane's outlined. Which side is which: tables/keys/key-<sample>-<arm>.json,
+                                 1 = the arm is on the left. Scores: tables/scores-*.json. "narrow" is the zone (1, 3).
+bfly-new.png                     Butterfly, 24 of the 78 places counted only with the fix: default and fix finished (203 nits), then BT.709 blue
+                                 (red at 13) of both masters.
+findb.png                        Finding B, the 8 single-shot places: default, roll-off off; then BT.709 blue of both. 24 px at 5 x.
+findb-1x.png                     Finding B at 100 %, 300 px: HDR full size, Web size. Places (4235,1370) and (2902,4571).

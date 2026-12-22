@@ -1,0 +1,21 @@
+running 1 test
+0ns away: the group's rest took 146.631ms; longest gap in any group 98.7965ms
+5s away: the group's rest took 179.2838ms; longest gap in any group 98.084ms
+test worker::pcread_tests::absences_at_the_hosts_real_limits has been running for over 60 seconds
+60s away: the group's rest took 145.4981ms; longest gap in any group 81.8705ms
+test worker::pcread_tests::absences_at_the_hosts_real_limits ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 394 filtered out; finished in 182.48s
+running 1 test
+0ns away: the group's rest took 147.8457ms; longest gap in any group 84.4491ms
+5s away: the group's rest took 152.1533ms; longest gap in any group 80.1656ms
+test worker::pcread_tests::absences_at_the_hosts_real_limits has been running for over 60 seconds
+60s away: the group's rest took 150.3816ms; longest gap in any group 83.3529ms
+test worker::pcread_tests::absences_at_the_hosts_real_limits ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 394 filtered out; finished in 182.53s
+running 1 test
+0ns away: the group's rest took 155.229ms; longest gap in any group 93.9555ms
+5s away: the group's rest took 155.6954ms; longest gap in any group 94.437ms
+test worker::pcread_tests::absences_at_the_hosts_real_limits has been running for over 60 seconds
+60s away: the group's rest took 157.7211ms; longest gap in any group 94.9595ms
+test worker::pcread_tests::absences_at_the_hosts_real_limits ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 394 filtered out; finished in 182.56s

@@ -1,0 +1,107 @@
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\qf-review-plugretry\base\crates\strehl-capture)
+warning: unused import: `ToSocketAddrs`
+ --> crates\strehl-capture\src\power.rs:9:29
+  |
+9 |     net::{IpAddr, Ipv4Addr, ToSocketAddrs},
+  |                             ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `name`
+   --> crates\strehl-capture\src\power.rs:287:13
+    |
+287 |         let name = format!("{}.local", plug.id);
+    |             ^^^^ help: if this is intentional, prefix it with an underscore: `_name`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `OTHER_IP` is never used
+  --> crates\strehl-capture\src\review-base-power-tests.rs:19:18
+   |
+19 | pub(crate) const OTHER_IP: Ipv4Addr = Ipv4Addr::new(10, 42, 17, 99);
+   |                  ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Fault`, `Refuse`, `Busy`, and `OtherDevice` are never constructed
+  --> crates\strehl-capture\src\review-base-power-tests.rs:31:5
+   |
+23 | pub(crate) enum Act {
+   |                 --- variants in this enum
+...
+31 |     Fault,
+   |     ^^^^^
+32 |     /// Answers with an RPC error object (a refusal).
+33 |     Refuse,
+   |     ^^^^^^
+34 |     /// Answers with HTTP 503.
+35 |     Busy,
+   |     ^^^^
+...
+38 |     OtherDevice,
+   |     ^^^^^^^^^^^
+   |
+   = note: `Act` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `log` and `on` are never read
+  --> crates\strehl-capture\src\review-base-power-tests.rs:44:9
+   |
+42 | pub(crate) struct Stand {
+   |                   ----- fields in this struct
+43 |     pub proxy: String,
+44 |     pub log: Arc<Mutex<Vec<(Instant, String, Ipv4Addr)>>>,
+   |         ^^^
+45 |     pub on: Arc<Mutex<HashMap<Ipv4Addr, bool>>>,
+   |         ^^
+
+warning: methods `requests`, `count`, `is_on`, and `clear` are never used
+   --> crates\strehl-capture\src\review-base-power-tests.rs:178:19
+    |
+154 | impl Stand {
+    | ---------- methods in this implementation
+...
+178 |     pub(crate) fn requests(&self) -> Vec<(String, Ipv4Addr)> {
+    |                   ^^^^^^^^
+...
+186 |     pub(crate) fn count(&self, method: &str, ip: Ipv4Addr) -> usize {
+    |                   ^^^^^
+...
+192 |     pub(crate) fn is_on(&self, ip: Ipv4Addr) -> bool {
+    |                   ^^^^^
+...
+195 |     pub(crate) fn clear(&self) {
+    |                   ^^^^^
+
+warning: `strehl-capture` (lib test) generated 6 warnings (run `cargo fix --lib -p strehl-capture --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.84s
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\wt\qf-plugretry\target\debug\deps\strehl_capture-6e203189727e7d6f.exe)
+
+running 3 tests
+REVIEW base run's end: message "Capture saved; studio power needs attention: Could not verify the configured Camera Shelly on the LAN"; power_error Some("Could not verify the configured Camera Shelly on the LAN")
+REVIEW-TIMING base silent plug, set: 3.01 s
+REVIEW base: camera requests at the end 1; light off true; camera plug on true; switch requests in the 5 s after the plug answered again []
+
+thread 'worker::review_base_worker_tests::review_base_one_miss_at_the_runs_end_leaves_the_camera_on' (12424) panicked at crates\strehl-capture\src\review-base-worker-tests.rs:124:5:
+the base left the camera on with no further try
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test worker::review_base_worker_tests::review_base_one_miss_at_the_runs_end_leaves_the_camera_on ... FAILED
+REVIEW-DROPPING base: failed 19 of 30, wrong state 1
+
+thread 'power::review_base_power_tests::review_base_dropping_stand_in_failed_calls' (25896) panicked at crates\strehl-capture\src\review-base-power-tests.rs:270:5:
+assertion `left == right` failed: the base fails calls the lane's stand-in passes
+  left: (19, 1)
+ right: (0, 0)
+test power::review_base_power_tests::review_base_dropping_stand_in_failed_calls ... FAILED
+REVIEW-TIMING base slow plug, switch lost, read-back lost: 11.62 s
+test power::review_base_power_tests::review_base_timing_one_try ... ok
+
+failures:
+
+failures:
+    power::review_base_power_tests::review_base_dropping_stand_in_failed_calls
+    worker::review_base_worker_tests::review_base_one_miss_at_the_runs_end_leaves_the_camera_on
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 309 filtered out; finished in 14.63s
+
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit=101 seconds=29 free_gb=154

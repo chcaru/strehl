@@ -1,0 +1,8 @@
+# The review's plant (e8x4p), this lane's (e8x4q: another shot, other levels, short tracks), each off and on.
+# Off must give the review's masters of candidate 23: e8x4 1b3ac0f78d69eed0, e8x4p 09674fd6b3bdd9e9.
+stack e8x4off  arm:e8x4  C:\strehl-scratch\impl\qf-specks\runs\e8x4off  STREHL_OPTICAL_RESTORE=off
+stack e8x4on   arm:e8x4  C:\strehl-scratch\impl\qf-specks\runs\e8x4on   STREHL_OPTICAL_RESTORE=off STREHL_SITE_HITS=reject
+stack e8x4poff arm:e8x4p C:\strehl-scratch\impl\qf-specks\runs\e8x4poff STREHL_OPTICAL_RESTORE=off
+stack e8x4pon  arm:e8x4p C:\strehl-scratch\impl\qf-specks\runs\e8x4pon  STREHL_OPTICAL_RESTORE=off STREHL_SITE_HITS=reject
+stack e8x4qoff arm:e8x4q C:\strehl-scratch\impl\qf-specks\runs\e8x4qoff STREHL_OPTICAL_RESTORE=off
+stack e8x4qon  arm:e8x4q C:\strehl-scratch\impl\qf-specks\runs\e8x4qon  STREHL_OPTICAL_RESTORE=off STREHL_SITE_HITS=reject

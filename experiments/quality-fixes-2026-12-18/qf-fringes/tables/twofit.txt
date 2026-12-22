@@ -1,0 +1,5 @@
+n11off      88 patches: share 0.16 (middle 80 % 0.02 to 0.20), own scale -965 ppm; unseen half: one scale 0.38 / 0.91 px, two-part 0.35 / 0.86 px; two-part wins 74 % of deals
+svpf       191 patches: share 0.18 (middle 80 % 0.14 to 0.20), own scale -515 ppm; unseen half: one scale 0.21 / 0.43 px, two-part 0.19 / 0.40 px; two-part wins 99 % of deals
+gw         201 patches: share 0.08 (middle 80 % 0.06 to 0.10), own scale -213 ppm; unseen half: one scale 0.08 / 0.16 px, two-part 0.08 / 0.16 px; two-part wins 69 % of deals
+gs         218 patches: share 0.00 (middle 80 % 0.00 to 0.00), own scale -73 ppm; unseen half: one scale 0.06 / 0.17 px, two-part 0.06 / 0.17 px; two-part wins 0 % of deals
+dfly       248 patches: share 0.04 (middle 80 % 0.02 to 0.06), own scale -346 ppm; unseen half: one scale 0.09 / 0.22 px, two-part 0.08 / 0.21 px; two-part wins 93 % of deals

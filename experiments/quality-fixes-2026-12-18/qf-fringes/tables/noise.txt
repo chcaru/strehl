@@ -1,0 +1,4 @@
+red tiles counting in every repeat: 3 of 193; scatter about the tile's own median 0.014 px median, 0.033 px 90 %; the offset itself 1.04 px median
+red in at least half: 5 of 193; scatter about the tile's own median 0.013 px median, 0.070 px 90 %; the offset itself 1.41 px median
+blue tiles counting in every repeat: 9 of 193; scatter about the tile's own median 0.021 px median, 0.065 px 90 %; the offset itself 0.67 px median
+blue in at least half: 19 of 193; scatter about the tile's own median 0.032 px median, 0.131 px 90 %; the offset itself 0.56 px median

@@ -1,0 +1,37 @@
+all 107 captures
+   neighbour step     red   median 0.21  largest five 1.89 2.07 2.09 2.20 2.73
+   neighbour step     blue  median 0.22  largest five 1.42 1.86 1.87 2.12 2.58
+   within 16 planes   red   median 0.29  largest five 3.32 3.32 4.86 4.86 6.02
+   within 16 planes   blue  median 0.32  largest five 3.13 3.36 3.36 4.04 4.04
+   over the capture   red   median 0.63  largest five 14.61 17.43 17.43 34.49 34.49
+   over the capture   blue  median 0.55  largest five 11.95 11.95 13.34 13.34 26.42
+no luminance warning 76 captures
+   neighbour step     red   median 0.13  largest five 0.55 0.55 0.57 0.68 0.87
+   neighbour step     blue  median 0.13  largest five 0.53 0.53 0.65 0.77 0.77
+   within 16 planes   red   median 0.13  largest five 3.26 3.32 3.32 4.86 4.86
+   within 16 planes   blue  median 0.13  largest five 3.02 3.36 3.36 4.04 4.04
+   over the capture   red   median 0.24  largest five 11.99 17.43 17.43 34.49 34.49
+   over the capture   blue  median 0.24  largest five 11.95 11.95 13.34 13.34 26.42
+no luminance warning, 30 planes or more 29 captures
+   neighbour step     red   median 0.22  largest five 0.55 0.55 0.57 0.68 0.87
+   neighbour step     blue  median 0.22  largest five 0.53 0.53 0.65 0.77 0.77
+   within 16 planes   red   median 0.86  largest five 3.26 3.32 3.32 4.86 4.86
+   within 16 planes   blue  median 1.00  largest five 3.02 3.36 3.36 4.04 4.04
+   over the capture   red   median 1.88  largest five 11.99 17.43 17.43 34.49 34.49
+   over the capture   blue  median 2.14  largest five 11.95 11.95 13.34 13.34 26.42
+
+largest within 16 planes on captures without a luminance warning
+  stack-1795860804269-14989           216 planes  red 0.55 / 4.86 / 34.49  blue 0.77 / 3.36 / 11.95
+  stack-1795860804269-14989-all       216 planes  red 0.55 / 4.86 / 34.49  blue 0.77 / 3.36 / 11.95
+  stack-1796268703331-23913           182 planes  red 0.15 / 0.32 / 0.63  blue 0.53 / 4.04 / 8.30
+  stack-1796268703331-23913-all       182 planes  red 0.15 / 0.32 / 0.63  blue 0.53 / 4.04 / 8.30
+  stack-1795476520452-8651            153 planes  red 0.48 / 3.32 / 17.43  blue 0.33 / 2.23 / 13.34
+  stack-1795476520452-8651-all        153 planes  red 0.48 / 3.32 / 17.43  blue 0.33 / 2.23 / 13.34
+  stack-1797626842362-115392          141 planes  red 0.87 / 3.26 / 8.02  blue 0.34 / 1.05 / 4.71
+  stack-1795713444768-14989           151 planes  red 0.35 / 3.12 / 11.99  blue 0.31 / 2.55 / 9.13
+  stack-1795713444768-14989-all       151 planes  red 0.35 / 3.12 / 11.99  blue 0.31 / 2.55 / 9.13
+  stack-1795300522964-6430            211 planes  red 0.26 / 1.87 / 8.65  blue 0.65 / 3.02 / 26.42
+  r2-f560-stack-1797629565174-115392   33 planes  red 0.57 / 1.77 / 2.49  blue 0.30 / 1.28 / 2.11
+  stack-1797627536255-115392          120 planes  red 0.68 / 1.33 / 6.70  blue 0.43 / 1.07 / 3.30
+  r2-f710-stack-1797629400141-115392   33 planes  red 0.29 / 1.12 / 1.68  blue 0.39 / 1.21 / 1.76
+  stack-1794689213508-11226           107 planes  red 0.22 / 0.96 / 2.21  blue 0.20 / 1.20 / 2.15

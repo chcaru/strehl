@@ -1,0 +1,60 @@
+1. a drift of 8 % over 190 planes
+    during : (nothing)
+    after  : (nothing)
+    checks : Steady: steps up to 0.0 % between neighbouring planes, 8.0 % over the stack
+2. a drift of 0.35 % a plane over 190 planes (the light nearly doubles)
+    during : (nothing)
+    after  : (nothing)
+    checks : Steady: steps up to 0.4 % between neighbouring planes, 93.6 % over the stack
+3. red falls 8 % between planes 95 and 96, green and blue steady
+    during : (nothing)
+    after  : (nothing)
+    checks : Steady: steps up to 0.0 % between neighbouring planes, 0.0 % over the stack
+4. red falls 10 %, blue rises 10 % between planes 95 and 96
+    during : (nothing)
+    after  : (nothing)
+    checks : Steady: steps up to 0.0 % between neighbouring planes, 0.0 % over the stack
+5. a 10 % step spread over three planes (190 planes)
+    during : The light fell 11 % over planes 82 to 98
+    after  : The light changed during this capture: by 11 % over planes 82 to 98, and by 11 % over the stack. Check the light.
+    checks : The light changed during this capture: by 11 % over planes 82 to 98, and by 11 % over the stack. Check the light.
+6. the same step in a capture of four planes
+    during : (nothing)
+    after  : (nothing)
+    checks : Steady: steps up to 3.5 % between neighbouring planes, 11.1 % over the stack
+7. the lamp flickers: every second plane 3.9 % dim
+    during : (nothing)
+    after  : (nothing)
+    checks : Steady: steps up to 3.9 % between neighbouring planes, 4.1 % over the stack
+8. the shutter changes at plane 96 and the light halves with it (the shutter recorded)
+    during : (nothing)
+    after  : (nothing)
+    checks : Steady: steps up to 0.0 % between neighbouring planes, 0.0 % over the stack
+9. planes 90 to 109 missing, the light 30 % down after the gap
+    during : (nothing)
+    after  : (nothing)
+    checks : Only 170 of 190 planes compared: steps up to 0.0 % between neighbouring planes, 0.0 % over the stack
+10. one plane, its shots within 0.4 %
+    during : (nothing)
+    after  : (nothing)
+    checks : Not compared between planes; shots of a plane within 0.4 %
+11. one plane, one shot 7 % off
+    during : The light changed 7 % between the shots of plane 1
+    after  : The light changed during this capture: by up to 7 % between the shots of plane 1. Check the light.
+    checks : The light changed during this capture: by up to 7 % between the shots of plane 1. Check the light.
+12. 190 steady planes, one plane with one shot 7 % off (the gate divides it out)
+    during : The light changed 7 % between the shots of plane 5
+    after  : The light changed during this capture: by up to 7 % between the shots of plane 5. Check the light.
+    checks : The light changed during this capture: by up to 7 % between the shots of plane 5. Check the light.
+13. one plane of 190 5 % dim (one flash weak), the rest steady
+    during : The light dropped 5 % between planes 39 and 40
+    after  : The light changed during this capture: by up to 5 % between planes 39 and 40, and by 5 % over the stack. Check the light.
+    checks : The light changed during this capture: by up to 5 % between planes 39 and 40, and by 5 % over the stack. Check the light.
+14. two steps: 12 % at plane 20, 11 % at plane 170
+    during : The light dropped 12 % between planes 19 and 20
+    after  : The light changed during this capture: by up to 12 % between planes 19 and 20, and by 28 % over the stack. Check the light.
+    checks : The light changed during this capture: by up to 12 % between planes 19 and 20, and by 28 % over the stack. Check the light.
+15. a 60-minute-old step: 5 % at plane 10, steady for 180 planes
+    during : The light dropped 5 % between planes 9 and 10
+    after  : The light changed during this capture: by up to 5 % between planes 9 and 10, and by 5 % over the stack. Check the light.
+    checks : The light changed during this capture: by up to 5 % between planes 9 and 10, and by 5 % over the stack. Check the light.

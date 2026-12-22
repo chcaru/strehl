@@ -1,0 +1,8 @@
+# qf-lightwarn: the six reference masters, GPU fold, this lane's build (run-lw.py BUILD=lw), each against its
+# known hash (candidate 22's masters; the crates of candidate 22's source and of this branch's base are equal).
+stack ggs-lw D:\StrehlCaptures\stack-1796516720085-650 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack dfly-lw D:\StrehlCaptures\stack-1795713444768-14989 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\dfly\stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
+stack gw-lw D:\StrehlCaptures\stack-1795460665629-8651 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gw\stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt
+stack gs-lw D:\StrehlCaptures\stack-1796268703331-23913 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\gs\stack-1796268703331-23913-61270763f2a1c311.warpmap.txt
+stack n11-lw C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392
+stack lad-lw D:\StrehlCaptures\stack-1796555766941-2293 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt

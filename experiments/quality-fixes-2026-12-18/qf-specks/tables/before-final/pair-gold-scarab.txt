@@ -1,0 +1,28 @@
+C:/strehl-scratch/impl/qf-specks/runs/ggson/master.tiff against C:/strehl-scratch/impl/restack/green-gold-scarab/master.tiff: pixels unchanged 0.3494, changed over 1 DN 3820655, over 5 DN 2062443, over 50 DN 466732; largest fall 85369, largest rise 79859 DN
+places changed by over 5 DN: 7235; on dark ground (15 x 15 mean under 30 DN) 46
+  (5387, 4703) R: 103607 -> 18237 DN, surroundings 82201
+  (4882, 4844) B: 111690 -> 29521 DN, surroundings 65492
+  (4662, 2121) B: 35536 -> 115395 DN, surroundings 92782
+  (5145, 2803) B: 101453 -> 39646 DN, surroundings 62402
+  (4913, 4513) R: 99868 -> 45943 DN, surroundings 97086
+  (4902, 4632) R: 106729 -> 54826 DN, surroundings 102760
+  (4214, 2631) B: 103315 -> 54057 DN, surroundings 63116
+  (4919, 4568) R: 42983 -> 91927 DN, surroundings 103194
+  (5382, 4833) R: 106729 -> 62602 DN, surroundings 103235
+  (4884, 4732) G: 40013 -> 75699 DN, surroundings 102646
+  (4875, 4703) R: 91345 -> 57663 DN, surroundings 102123
+  (5382, 4793) G: 56821 -> 90191 DN, surroundings 102097
+  (4867, 4681) R: 106729 -> 74260 DN, surroundings 105906
+  (4898, 4687) G: 74416 -> 106729 DN, surroundings 101804
+  (4882, 4655) R: 93781 -> 62618 DN, surroundings 106370
+  (4925, 4488) G: 73673 -> 104608 DN, surroundings 104009
+  (4934, 4514) R: 106729 -> 77795 DN, surroundings 104851
+  (4881, 4641) R: 88329 -> 59759 DN, surroundings 106577
+  (4895, 4695) G: 79253 -> 106729 DN, surroundings 96021
+  (4911, 4400) R: 106729 -> 82308 DN, surroundings 97913
+  (5380, 4839) R: 106729 -> 83007 DN, surroundings 101277
+  (2171, 3270) B: 92009 -> 115222 DN, surroundings 28416
+  (4896, 4600) R: 83535 -> 106729 DN, surroundings 102981
+  (4886, 4727) G: 60762 -> 83034 DN, surroundings 104458
+  (5387, 4801) R: 101843 -> 80061 DN, surroundings 99133
+the 500 brightest points of light (24482 to 176501 DN): largest change 6.26e-01 of the peak, 99 % 4.96e-01, median 2.23e-03; over 1 %: 202

@@ -1,0 +1,10 @@
+survey ground share 0.503 exactly black 0.506 ; sets over 0.02 nits 449 ; dots on the ground 63
+dots: {'speck': 9, 'dust': 17, 'both': 0, 'none': 37}
+control places 200 px beside: {'speck': 0, 'dust': 5, 'both': 0, 'none': 58}
+  peak over  0.02 nits: 63 dots: {'speck': 9, 'dust': 17, 'both': 0, 'none': 37}; web peak over the same: 56
+  peak over  0.05 nits: 30 dots: {'speck': 9, 'dust': 11, 'both': 0, 'none': 10}; web peak over the same: 25
+  peak over  0.10 nits: 21 dots: {'speck': 9, 'dust': 8, 'both': 0, 'none': 4}; web peak over the same: 20
+  peak over  0.30 nits: 18 dots: {'speck': 9, 'dust': 8, 'both': 0, 'none': 1}; web peak over the same: 16
+  peak over  1.00 nits: 14 dots: {'speck': 8, 'dust': 6, 'both': 0, 'none': 0}; web peak over the same: 9
+  peak over  3.00 nits: 8 dots: {'speck': 7, 'dust': 1, 'both': 0, 'none': 0}; web peak over the same: 4
+  peak over 10.00 nits: 4 dots: {'speck': 3, 'dust': 1, 'both': 0, 'none': 0}; web peak over the same: 1

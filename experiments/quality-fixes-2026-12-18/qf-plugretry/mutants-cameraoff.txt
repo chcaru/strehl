@@ -1,0 +1,86 @@
+no-timer exit=101 compiled=True test result: FAILED. 18 passed; 13 failed; 0 ignored; 0 measured; 364 filtered out; finished in 182.67s
+    FAILED worker::cameraoff_tests::a_camera_left_on_by_an_absent_pc_goes_off_and_its_raws_are_kept
+    FAILED worker::cameraoff_tests::a_camera_that_falls_silent_meanwhile_is_cut
+    FAILED worker::cameraoff_tests::a_camera_that_is_idle_by_the_second_time_goes_to_standby
+    FAILED worker::cameraoff_tests::a_camera_that_refuses_the_runs_own_switch_off_is_not_left_on
+    FAILED worker::cameraoff_tests::a_camera_that_stays_busy_is_cut_after_one_more_timeout
+    FAILED worker::cameraoff_tests::a_cut_without_standby_is_owed_too
+    FAILED worker::cameraoff_tests::a_reconnect_or_managed_power_off_ends_the_time
+    FAILED worker::cameraoff_tests::a_reconnect_without_the_pc_does_not_leave_the_camera_on
+    FAILED worker::cameraoff_tests::a_silent_cut_after_a_failed_group_names_the_loss
+    FAILED worker::cameraoff_tests::after_a_failed_group_the_camera_has_its_capture_timeout
+    FAILED worker::cameraoff_tests::an_owed_cut_remembers_the_standby
+    FAILED worker::cameraoff_tests::the_button_shuts_a_faulted_camera_down
+    FAILED worker::cameraoff_tests::the_state_says_when_the_camera_goes_off_and_what_is_held
+waits-for-pc exit=101 compiled=True test result: FAILED. 27 passed; 4 failed; 0 ignored; 0 measured; 364 filtered out; finished in 112.62s
+    FAILED worker::cameraoff_tests::a_camera_left_on_by_an_absent_pc_goes_off_and_its_raws_are_kept
+    FAILED worker::cameraoff_tests::a_reconnect_without_the_pc_does_not_leave_the_camera_on
+    FAILED worker::cameraoff_tests::an_owed_cut_remembers_the_standby
+    FAILED worker::cameraoff_tests::the_button_shuts_a_faulted_camera_down
+old-session exit=101 compiled=True test result: FAILED. 28 passed; 3 failed; 0 ignored; 0 measured; 364 filtered out; finished in 69.91s
+    FAILED worker::cameraoff_tests::a_camera_that_is_idle_by_the_second_time_goes_to_standby
+    FAILED worker::cameraoff_tests::after_a_failed_group_the_camera_has_its_capture_timeout
+    FAILED worker::cameraoff_tests::the_bridge_is_opened_anew_for_a_standby_after_a_failed_group
+no-floor exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 67.06s
+    FAILED worker::cameraoff_tests::after_a_failed_group_the_camera_has_its_capture_timeout
+no-second-time exit=101 compiled=True test result: FAILED. 27 passed; 4 failed; 0 ignored; 0 measured; 364 filtered out; finished in 99.05s
+    FAILED worker::cameraoff_tests::a_camera_that_is_idle_by_the_second_time_goes_to_standby
+    FAILED worker::cameraoff_tests::a_camera_that_refuses_the_runs_own_switch_off_is_not_left_on
+    FAILED worker::cameraoff_tests::a_camera_that_stays_busy_is_cut_after_one_more_timeout
+    FAILED worker::cameraoff_tests::a_cut_without_standby_is_owed_too
+never-cut exit=101 compiled=True test result: FAILED. 27 passed; 4 failed; 0 ignored; 0 measured; 364 filtered out; finished in 88.31s
+    FAILED worker::cameraoff_tests::a_camera_that_refuses_the_runs_own_switch_off_is_not_left_on
+    FAILED worker::cameraoff_tests::a_camera_that_stays_busy_is_cut_after_one_more_timeout
+    FAILED worker::cameraoff_tests::a_cut_without_standby_is_owed_too
+    FAILED worker::cameraoff_tests::the_button_shuts_a_faulted_camera_down
+ninety-seconds exit=101 compiled=True test result: FAILED. 29 passed; 2 failed; 0 ignored; 0 measured; 364 filtered out; finished in 65.39s
+    FAILED worker::cameraoff_tests::an_owed_cut_remembers_the_standby
+    FAILED worker::review2_worker_tests::review2_a_camera_in_confirmed_standby_is_cut_after_a_long_silence
+memory-for-ever exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 141.68s
+    FAILED worker::cameraoff_tests::an_owed_cut_remembers_the_standby
+let-go-first exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 71.14s
+    FAILED worker::cameraoff_tests::a_reconnect_without_the_pc_does_not_leave_the_camera_on
+time-goes-on exit=0 compiled=True test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 364 filtered out; finished in 70.98s
+no-lens exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 70.39s
+    FAILED worker::cameraoff_tests::a_camera_left_on_by_an_absent_pc_goes_off_and_its_raws_are_kept
+button-refused exit=101 compiled=True test result: FAILED. 25 passed; 6 failed; 0 ignored; 0 measured; 364 filtered out; finished in 112.23s
+    FAILED worker::cameraoff_tests::a_camera_left_on_by_an_absent_pc_goes_off_and_its_raws_are_kept
+    FAILED worker::cameraoff_tests::a_camera_that_is_idle_by_the_second_time_goes_to_standby
+    FAILED worker::cameraoff_tests::a_reconnect_without_the_pc_does_not_leave_the_camera_on
+    FAILED worker::cameraoff_tests::after_a_failed_group_the_camera_has_its_capture_timeout
+    FAILED worker::cameraoff_tests::an_owed_cut_remembers_the_standby
+    FAILED worker::cameraoff_tests::the_button_shuts_a_faulted_camera_down
+refused-end exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 72.41s
+    FAILED worker::cameraoff_tests::a_camera_that_refuses_the_runs_own_switch_off_is_not_left_on
+unmanaged exit=101 compiled=True test result: FAILED. 29 passed; 2 failed; 0 ignored; 0 measured; 364 filtered out; finished in 68.35s
+    FAILED worker::cameraoff_tests::a_reconnect_or_managed_power_off_ends_the_time
+    FAILED worker::cameraoff_tests::without_managed_power_no_plug_is_asked
+cut-forgotten exit=0 compiled=True test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 364 filtered out; finished in 72.33s
+stays-off exit=0 compiled=True test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 364 filtered out; finished in 70.04s
+loss-unsaid exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 70.30s
+    FAILED worker::cameraoff_tests::a_silent_cut_after_a_failed_group_names_the_loss
+other-ends exit=101 compiled=True test result: FAILED. 29 passed; 2 failed; 0 ignored; 0 measured; 364 filtered out; finished in 70.62s
+    FAILED worker::plugretry_tests::an_owed_cut_never_switches_another_device
+    FAILED worker::review2_worker_tests::review2_a_wrong_identity_while_the_plug_is_away_does_not_end_the_debt
+run-drops exit=101 compiled=True test result: FAILED. 26 passed; 5 failed; 0 ignored; 0 measured; 364 filtered out; finished in 70.22s
+    FAILED worker::cameraoff_tests::a_refused_followup_keeps_the_lights_debt
+    FAILED worker::plugretry_tests::a_refused_run_keeps_the_cameras_owed_cut
+    FAILED worker::plugretry_tests::a_refused_scheduled_run_keeps_the_lights_debt
+    FAILED worker::plugretry_tests::each_command_drops_only_the_debts_of_what_it_powers_or_claims
+    FAILED worker::review2_worker_tests::review2_a_run_that_fails_before_the_plugs_keeps_the_light_debt
+run-never-drops exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 70.14s
+    FAILED worker::plugretry_tests::an_owed_switch_off_is_dropped_by_a_new_run_and_never_fires_in_one
+quiet-disconnect exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 70.18s
+    FAILED worker::plugretry_tests::a_disconnect_that_drops_an_owed_cut_says_the_camera_is_left_on
+no-words exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 71.15s
+    FAILED worker::cameraoff_tests::the_state_says_when_the_camera_goes_off_and_what_is_held
+restored byte for byte: True
+
+The three that no test caught, after their tests were sharpened:
+time-goes-on exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 72.64s
+    FAILED worker::cameraoff_tests::a_reconnect_without_the_pc_does_not_leave_the_camera_on
+cut-forgotten exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 72.45s
+    FAILED worker::cameraoff_tests::a_cut_without_standby_is_owed_too
+stays-off exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 71.13s
+    FAILED worker::cameraoff_tests::after_a_failed_group_the_camera_has_its_capture_timeout
+restored byte for byte: True

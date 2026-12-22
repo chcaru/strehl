@@ -1,0 +1,32 @@
+controls: 4000 witnessed lone sites read 0.90 median, 0.51 to 1.25 for 90 %; specks read 40 sites aside 0.00 median, -0.14 to 0.24
+dark ground (median under 10 DN)    13 specks:  13 hits,   0 glints,   0 undecided
+dim, 10 to 300 DN                   30 specks:  29 hits,   1 glints,   0 undecided
+lit, 300 DN and more                41 specks:  14 hits,  18 glints,   9 undecided
+red                                 18 specks:  15 hits,   1 glints,   2 undecided
+green                               34 specks:  25 hits,   6 glints,   3 undecided
+blue                                32 specks:  16 hits,  12 glints,   4 undecided
+the glints: plane, shot, site, DN over its largest neighbour, share the other shots see, over what, reading in the 1.3 s shot
+  plane 20 shot 4 (3771, 5011)  2961 DN, share 0.18, on 2580 DN: 0.91 +- 0.03
+  plane 38 shot 4 (3769, 5641)  1396 DN, share 0.10, on 3653 DN: 1.11 +- 0.05
+  plane 48 shot 4 (3377, 5863)  1046 DN, share 0.23, on 3654 DN: 0.87 +- 0.10
+  plane 50 shot 4 (3437, 5503)   803 DN, share 0.17, on 3001 DN: 1.10 +- 0.10
+  plane 30 shot 4 (4221, 5962)   795 DN, share 0.18, on 8768 DN: 0.82 +- 0.18
+  plane 30 shot 4 (3248, 5261)   611 DN, share 0.24, on 11734 DN: 0.91 +- 0.14
+  plane 30 shot 4 (3160, 4923)   546 DN, share -0.01, on 9931 DN: 0.84 +- 0.23
+  plane 8 shot 2 (2015, 1663)   488 DN, share 0.24, on 1283 DN: 1.60 +- 0.10
+  plane 30 shot 4 (4088, 5755)   455 DN, share 0.18, on 7006 DN: 1.00 +- 0.26
+  plane 2 shot 1 (1411, 4075)   432 DN, share 0.22, on 2450 DN: 1.08 +- 0.17
+  plane 50 shot 2 (3079, 5083)   417 DN, share 0.05, on 3555 DN: 1.55 +- 0.22
+  plane 30 shot 4 (1130, 4289)   391 DN, share 0.06, on 5445 DN: 1.10 +- 0.26
+  plane 30 shot 4 (2871, 4786)   331 DN, share 0.24, on 3141 DN: 0.99 +- 0.25
+  plane 16 shot 2 (1511, 2251)   297 DN, share 0.25, on 2160 DN: 0.74 +- 0.20
+  plane 46 shot 4 (861, 4459)   276 DN, share 0.22, on 782 DN: 0.80 +- 0.14
+  plane 28 shot 4 (1251, 2263)   215 DN, share 0.18, on 416 DN: 1.18 +- 0.10
+  plane 26 shot 1 (4600, 6282)   203 DN, share 0.23, on 328 DN: 0.65 +- 0.12
+  plane 22 shot 4 (1841, 4171)   198 DN, share 0.21, on 1267 DN: 1.05 +- 0.21
+  plane 4 shot 2 (915, 1855)   172 DN, share 0.21, on 292 DN: 0.95 +- 0.16
+witness under 0.05:  37 hits kept as hits,   1 glints taken
+witness under 0.10:  47 hits kept as hits,   3 glints taken
+witness under 0.15:  51 hits kept as hits,   4 glints taken
+witness under 0.20:  54 hits kept as hits,   9 glints taken
+witness under 0.25:  56 hits kept as hits,  19 glints taken

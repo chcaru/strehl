@@ -1,0 +1,54 @@
+reading-one-try exit=101 compiled=True test result: FAILED. 14 passed; 9 failed; 1 ignored; 0 measured; 335 filtered out; finished in 17.21s
+    FAILED worker::pcread_tests::a_lost_free_space_reading_is_asked_again
+    FAILED worker::pcread_tests::a_pc_that_stays_away_ends_the_run_at_the_limit
+    FAILED worker::pcread_tests::a_reading_that_never_comes_ends_the_run_at_the_limit
+    FAILED worker::pcread_tests::a_run_survives_a_pc_that_drops_one_answer_in_four
+    FAILED worker::pcread_tests::a_run_survives_bursts
+    FAILED worker::pcread_tests::a_slow_pc_is_waited_for
+    FAILED worker::pcread_tests::an_absence_of_a_minute_is_waited_out_between_two_groups
+    FAILED worker::pcread_tests::an_absence_of_five_seconds_costs_nothing
+    FAILED worker::pcread_tests::stop_works_while_the_run_waits
+run-ten-seconds exit=101 compiled=True test result: FAILED. 18 passed; 5 failed; 1 ignored; 0 measured; 335 filtered out; finished in 20.70s
+    FAILED worker::pcread_tests::a_pc_that_stays_away_ends_the_run_at_the_limit
+    FAILED worker::pcread_tests::a_run_survives_bursts
+    FAILED worker::pcread_tests::an_absence_does_not_turn_error_correction_off
+    FAILED worker::pcread_tests::an_absence_of_a_minute_is_waited_out_between_two_groups
+    FAILED worker::pcread_tests::stop_works_while_the_run_waits
+one-long-try exit=101 compiled=True test result: FAILED. 20 passed; 3 failed; 1 ignored; 0 measured; 335 filtered out; finished in 44.34s
+    FAILED transfer::repeat_tests::a_registration_whose_answer_was_lost_is_not_made_twice
+    FAILED transfer::repeat_tests::one_hung_request_is_one_try
+    FAILED worker::pcread_tests::a_run_survives_bursts
+room-first exit=101 compiled=True test result: FAILED. 21 passed; 2 failed; 1 ignored; 0 measured; 335 filtered out; finished in 82.02s
+    FAILED worker::pcread_tests::a_lost_free_space_reading_is_asked_again
+    FAILED worker::pcread_tests::a_reading_that_never_comes_ends_the_run_at_the_limit
+own-clock exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 335 filtered out; finished in 30.24s
+    FAILED transfer::repeat_tests::calls_that_wait_in_turn_share_one_deadline
+refusal-waits exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 335 filtered out; finished in 29.86s
+    FAILED worker::pcread_tests::a_full_pc_ends_the_run_at_once
+no-limit exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 335 filtered out; finished in 82.01s
+    FAILED worker::pcread_tests::a_reading_that_never_comes_ends_the_run_at_the_limit
+checks-for-ever exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 335 filtered out; finished in 81.62s
+    FAILED worker::pcread_tests::a_pc_gone_during_the_last_checks_ends_a_completed_run
+journal-is-fault exit=101 compiled=True test result: FAILED. 21 passed; 2 failed; 1 ignored; 0 measured; 335 filtered out; finished in 27.61s
+    FAILED worker::pcread_tests::a_pc_gone_during_the_last_checks_ends_a_completed_run
+    FAILED worker::pcread_tests::the_next_start_sends_the_journal_left_unsent
+absence-counts exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 335 filtered out; finished in 28.47s
+    FAILED worker::pcread_tests::an_absence_does_not_turn_error_correction_off
+no-record exit=101 compiled=True test result: FAILED. 21 passed; 2 failed; 1 ignored; 0 measured; 335 filtered out; finished in 28.51s
+    FAILED worker::pcread_tests::a_run_survives_a_pc_that_drops_one_answer_in_four
+    FAILED worker::pcread_tests::an_absence_of_a_minute_is_waited_out_between_two_groups
+light-stays exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 335 filtered out; finished in 98.19s
+    FAILED worker::pcread_tests::the_light_kept_for_an_uncertain_exposure_goes_off
+light-anyway exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 335 filtered out; finished in 28.72s
+    FAILED worker::pcread_tests::a_reconnect_keeps_the_light
+no-journal-first exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 335 filtered out; finished in 28.95s
+    FAILED worker::pcread_tests::the_next_start_sends_the_journal_left_unsent
+restored byte for byte: True
+
+Run last, after the test of the gap inside a group was changed:
+held-lock exit=101 compiled=True test result: FAILED. 19 passed; 4 failed; 1 ignored; 0 measured; 335 filtered out; finished in 95.68s
+    FAILED worker::pcread_tests::an_absence_does_not_turn_error_correction_off
+    FAILED worker::pcread_tests::an_absence_of_a_minute_is_waited_out_between_two_groups
+    FAILED worker::pcread_tests::an_absence_of_five_seconds_costs_nothing
+    FAILED worker::pcread_tests::stop_works_while_the_run_waits
+restored byte for byte: True

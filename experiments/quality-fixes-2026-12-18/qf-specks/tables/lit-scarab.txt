@@ -1,0 +1,20 @@
+export pixels changed by over 5 codes: 5737
+     0 to    1 nits:  5666; the masters differ by over 5 DN within 4 px of 3779 of them, by under 0.1 DN round 10; most codes 153
+     1 to   10 nits:    48; the masters differ by over 5 DN within 4 px of 31 of them, by under 0.1 DN round 17; most codes 291
+    10 to  100 nits:    19; the masters differ by over 5 DN within 4 px of 1 of them, by under 0.1 DN round 18; most codes 322
+   100 to 2000 nits:     4; the masters differ by over 5 DN within 4 px of 0 of them, by under 0.1 DN round 4; most codes 6
+places over 10 nits: 20; the brightest:
+  (1463, 1950) 265.7 -> 251.4 nits, 6 codes; masters differ within 4 px by 0.004 DN on 33119
+  (1653, 1911) 218.7 -> 231.2 nits, 6 codes; masters differ within 4 px by 0.004 DN on 26622
+  (1584, 1909) 161.9 -> 171.4 nits, 6 codes; masters differ within 4 px by 0.004 DN on 18547
+  (1811, 1889) 121.6 -> 114.8 nits, 6 codes; masters differ within 4 px by 0.001 DN on 11851
+  (5869, 2666) 94.5 -> 89.1 nits, 6 codes; masters differ within 4 px by 0.000 DN on 7194
+  (1127, 2219) 78.4 -> 83.2 nits, 6 codes; masters differ within 4 px by 0.002 DN on 7481
+  (5399, 5838) 70.3 -> 76.1 nits, 8 codes; masters differ within 4 px by 0.002 DN on 7985
+  (4935, 3842) 69.6 -> 73.9 nits, 6 codes; masters differ within 4 px by 0.001 DN on 6069
+  (1533, 1930) 56.9 -> 60.4 nits, 6 codes; masters differ within 4 px by 0.002 DN on 9424
+  (6355, 3566) 50.8 -> 54.0 nits, 6 codes; masters differ within 4 px by 0.001 DN on 4555
+  (5388, 5856) 31.4 -> 33.4 nits, 6 codes; masters differ within 4 px by 0.002 DN on 4283
+  (5880, 2588) 50.3 -> 47.3 nits, 6 codes; masters differ within 4 px by 0.002 DN on 4547
+  (905, 2333) 44.0 -> 46.8 nits, 6 codes; masters differ within 4 px by 0.001 DN on 5636
+  (1469, 1970) 26.1 -> 24.4 nits, 6 codes; masters differ within 4 px by 0.002 DN on 5505

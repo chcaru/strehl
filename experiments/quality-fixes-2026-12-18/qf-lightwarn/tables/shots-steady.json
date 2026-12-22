@@ -1,0 +1,130 @@
+{
+ "ui_sha256": "58405588aa54d2d27afc40c9777cdd373060f5282e9fe873bdbb6010aed59eab",
+ "cli_sha256": "73e5451a7193151a832d5430c0e2151aa55f88051be22cd1b7909e1f3d9a4936",
+ "shots": {
+  "stack-checks-steady.png": {
+   "exit": 0,
+   "out": "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\stack-checks-steady.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\stack-checks-steady.png.log\",\"pid\":9312,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1400],\"byte_length\":908366}}",
+   "err": ""
+  }
+ },
+ "follow_exit": 0,
+ "follow_light": [
+  "light           : member 1 of each plane against its neighbours (report only)",
+  "light           : steady over 20 planes, largest step 1.0 % (planes 57 and 58), 1.5 % over 16 planes, 1.8 % over the stack, 0.4 % inside a group"
+ ],
+ "launch": [
+  0,
+  "on\":\"\\\\\\\\?\\\\C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\shots-steady\\\\agent-sessions\\\\session-a3a8cc9d5b2b67b9eaf467283b1ba58154cf80711af4706a5c4076cf410dfa3d\\\\session.json\",\"build\":\"development\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\shots-steady\\\\session\\\\ready.json.log\"}}",
+  ""
+ ],
+ "start_calls": [
+  [
+   0,
+   "{\"data\":{\"result\":{\"operation\":\"stack\",\"state\":\"queued\"},\"revision\":4}}",
+   ""
+  ]
+ ],
+ "checks": [
+  {
+   "fact": "20 of 20 \u00b7 none refused",
+   "mark": "fine",
+   "title": "Every plane read and placed"
+  },
+  {
+   "fact": "20 of 20 planes assembled from four shots",
+   "mark": "fine",
+   "title": "Four-shot planes"
+  },
+  {
+   "fact": "ON (sidecar), reference frame 10, 20 placed / 0 refused, 0.0 s \u00b7 held-out error not measured",
+   "mark": "fact",
+   "title": "Alignment"
+  },
+  {
+   "fact": "In-focus census 0.35 px (ordinary map 0.41 px) \u00b7 ordinary map chosen",
+   "mark": "fact",
+   "title": "In-focus alignment"
+  },
+  {
+   "fact": "Restored \u00b7 lens cutoff measured on this stack (0.868 cycles/px) \u00b7 8 of 8 tiles measured \u00b7 glints carried around the filter",
+   "mark": "fine",
+   "title": "Optical restoration"
+  },
+  {
+   "fact": "Used on 10 of 10 planes; highlights still clipped in the shortest exposure on 10 planes (41 to 59); colour there is not true (clipped colours lifted)",
+   "mark": "look",
+   "title": "Highlight groups"
+  },
+  {
+   "fact": "base members 0.060 / 0.049 px rms across / down over 20 groups; highlight members 0.068 / 0.054 px rms across / down over 10 groups",
+   "mark": "fact",
+   "title": "Stand stillness"
+  },
+  {
+   "fact": "8.82 % of samples brought into sRGB by the knee (limit 1.21)",
+   "mark": "fact",
+   "title": "Colour outside sRGB"
+  },
+  {
+   "fact": "Measured on this stack and applied",
+   "mark": "fine",
+   "title": "Colour fringe refinement"
+  },
+  {
+   "fact": "Field of view scaled to 0.9966 so every frame covers every pixel (0.3 % of the width dropped)",
+   "mark": "fine",
+   "title": "Field of view"
+  },
+  {
+   "fact": "No run of near-empty planes at either end",
+   "mark": "fact",
+   "title": "Empty planes at the ends"
+  },
+  {
+   "fact": "No recorded detail to place",
+   "mark": "fact",
+   "title": "Range covers the subject"
+  },
+  {
+   "fact": "Not measured for this render",
+   "mark": "fact",
+   "title": "Soft spots"
+  },
+  {
+   "fact": "Steady: steps up to 1.0 % between neighbouring planes, 1.8 % over the stack, shots of a plane within 0.4 %",
+   "mark": "fact",
+   "title": "Light steady"
+  }
+ ],
+ "activities": {
+  "current": [],
+  "history": [
+   {
+    "action": {
+     "action": "reveal",
+     "path": "\\\\?\\C:\\strehl-scratch\\impl\\qf-lightwarn\\shots-steady\\results\\strehl-1797894893300-31140-0\\result.tiff"
+    },
+    "finished": 1797894916,
+    "kind": "stack",
+    "log": "\\\\?\\C:\\strehl-scratch\\impl\\qf-lightwarn\\shots-steady\\results\\strehl-1797894893300-31140-0\\render.log",
+    "outcome": "done",
+    "stack": 2,
+    "summary": "Stack saved",
+    "title": "Stack \u00b7 steady",
+    "took_seconds": 22.8208775
+   }
+  ],
+  "history_total": 1,
+  "queue_paused": false
+ },
+ "result_runs": [
+  "C:\\strehl-scratch\\impl\\qf-lightwarn\\shots-steady\\results\\strehl-1797894893300-31140-0"
+ ],
+ "shutdown": [
+  0,
+  "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":29}}",
+  ""
+ ],
+ "run_unchanged": true
+}

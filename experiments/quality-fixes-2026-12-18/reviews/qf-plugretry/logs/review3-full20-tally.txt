@@ -1,0 +1,24 @@
+head bc05f10e00b4b6a930bd6b18aba2bd07f21917ec changes 0
+build exit=0 compiled=1
+run 1: exit=0 324 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 2: exit=0 338 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 3: exit=0 324 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 4: exit=0 329 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 5: exit=0 315 s; 393 passed 0 failed 2 ignored compiled=0 lock=0 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 6: exit=0 323 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 7: exit=0 331 s; 393 passed 0 failed 2 ignored compiled=0 lock=0 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 8: exit=0 319 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 9: exit=101 319 s; 391 passed 2 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 10: exit=0 325 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 11: exit=101 323 s; 392 passed 1 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 12: exit=0 351 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 13: exit=101 336 s; 392 passed 1 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 14: exit=0 326 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 15: exit=0 326 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 16: exit=0 334 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 17: exit=0 323 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 18: exit=0 318 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 19: exit=0 334 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+run 20: exit=0 329 s; 393 passed 0 failed 2 ignored compiled=0 lock=1 hash 019cf27381b5d9a1 -> 019cf27381b5d9a1
+head bc05f10e00b4b6a930bd6b18aba2bd07f21917ec changes 0
+DONE

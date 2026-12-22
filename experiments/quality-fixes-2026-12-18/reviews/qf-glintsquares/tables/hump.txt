@@ -1,0 +1,4 @@
+green 0.05 x blue: camera blue rises to 1.686 at u 0.62, then falls to -0.574, neutral, at u 0.94 and over
+green 0.10 x blue: camera blue rises to 1.688 at u 0.63, then falls to -0.414, neutral, at u 0.94 and over
+green 0.20 x blue: camera blue rises to 1.692 at u 0.63, then falls to -0.093, neutral, at u 0.94 and over
+green 0.30 x blue: camera blue rises to 1.698 at u 0.64, then falls to 0.227, neutral, at u 0.94 and over

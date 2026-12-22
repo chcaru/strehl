@@ -1,0 +1,62 @@
+no-floor exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 66.31s
+    FAILED worker::cameraoff_tests::after_a_failed_group_the_camera_has_its_capture_timeout
+never-cut exit=101 compiled=True test result: FAILED. 27 passed; 4 failed; 0 ignored; 0 measured; 364 filtered out; finished in 87.05s
+    FAILED worker::cameraoff_tests::a_camera_that_refuses_the_runs_own_switch_off_is_not_left_on
+    FAILED worker::cameraoff_tests::a_camera_that_stays_busy_is_cut_after_one_more_timeout
+    FAILED worker::cameraoff_tests::a_cut_without_standby_is_owed_too
+    FAILED worker::cameraoff_tests::the_button_shuts_a_faulted_camera_down
+memory-for-ever exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 141.33s
+    FAILED worker::cameraoff_tests::an_owed_cut_remembers_the_standby
+refused-end exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 72.45s
+    FAILED worker::cameraoff_tests::a_camera_that_refuses_the_runs_own_switch_off_is_not_left_on
+loss-unsaid exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 71.41s
+    FAILED worker::cameraoff_tests::a_silent_cut_after_a_failed_group_names_the_loss
+other-ends exit=101 compiled=True test result: FAILED. 29 passed; 2 failed; 0 ignored; 0 measured; 364 filtered out; finished in 70.73s
+    FAILED worker::plugretry_tests::an_owed_cut_never_switches_another_device
+    FAILED worker::review2_worker_tests::review2_a_wrong_identity_while_the_plug_is_away_does_not_end_the_debt
+run-never-drops exit=101 compiled=True test result: FAILED. 30 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 71.74s
+    FAILED worker::plugretry_tests::an_owed_switch_off_is_dropped_by_a_new_run_and_never_fires_in_one
+restored byte for byte: True
+own-clock exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 371 filtered out; finished in 32.76s
+    FAILED transfer::repeat_tests::calls_that_wait_in_turn_share_one_deadline
+refusal-waits exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 371 filtered out; finished in 31.68s
+    FAILED worker::pcread_tests::a_full_pc_ends_the_run_at_once
+no-limit exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 371 filtered out; finished in 82.49s
+    FAILED worker::pcread_tests::a_reading_that_never_comes_ends_the_run_at_the_limit
+journal-is-fault exit=101 compiled=True test result: FAILED. 21 passed; 2 failed; 1 ignored; 0 measured; 371 filtered out; finished in 29.23s
+    FAILED worker::pcread_tests::a_pc_gone_during_the_last_checks_ends_a_completed_run
+    FAILED worker::pcread_tests::the_next_start_sends_the_journal_left_unsent
+light-anyway exit=101 compiled=True test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 371 filtered out; finished in 30.01s
+    FAILED worker::pcread_tests::a_reconnect_keeps_the_light
+held-lock exit=101 compiled=True test result: FAILED. 19 passed; 4 failed; 1 ignored; 0 measured; 371 filtered out; finished in 97.40s
+    FAILED worker::pcread_tests::an_absence_does_not_turn_error_correction_off
+    FAILED worker::pcread_tests::an_absence_of_a_minute_is_waited_out_between_two_groups
+    FAILED worker::pcread_tests::an_absence_of_five_seconds_costs_nothing
+    FAILED worker::pcread_tests::stop_works_while_the_run_waits
+restored byte for byte: True
+under-a-command exit=101 compiled=True test result: FAILED. 409 passed; 7 failed; 2 ignored; 0 measured; 0 filtered out; finished in 393.53s
+    FAILED worker::review3_worker_tests::review3_a_camera_that_wakes_after_the_button_is_not_left_on
+    FAILED worker::review3_worker_tests::review3_a_disconnect_after_a_fault_does_not_leave_the_camera_on
+    FAILED worker::review3_worker_tests::review3_a_plug_that_refuses_an_owed_cut_after_the_button_is_asked_again
+    FAILED worker::review3_worker_tests::review3_held_raws_are_said_after_a_disconnect
+    FAILED worker::review3_worker_tests::review3_no_stale_power_words_once_the_camera_is_off
+    FAILED worker::review3_worker_tests::review3_the_message_after_a_switch_off_without_a_failure
+    FAILED worker::review3_worker_tests::review3_words_after_a_given_up_cut_and_a_connect
+usb-not-reread exit=101 compiled=True test result: FAILED. 408 passed; 8 failed; 2 ignored; 0 measured; 0 filtered out; finished in 430.45s
+    FAILED worker::review3_worker_tests::review3_a_camera_that_wakes_after_the_button_is_not_left_on
+    FAILED worker::review3_worker_tests::review3_a_disconnect_after_a_fault_does_not_leave_the_camera_on
+    FAILED worker::review3_worker_tests::review3_a_plug_that_refuses_an_owed_cut_after_the_button_is_asked_again
+    FAILED worker::review3_worker_tests::review3_held_raws_are_said_after_a_disconnect
+    FAILED worker::review3_worker_tests::review3_no_stale_power_words_once_the_camera_is_off
+    FAILED worker::review3_worker_tests::review3_the_message_after_a_switch_off_without_a_failure
+    FAILED worker::review3_worker_tests::review3_words_after_a_given_up_cut_and_a_connect
+    FAILED worker::review_worker_tests::review_an_owed_cut_never_cuts_a_camera_whose_standby_is_unconfirmed
+first-exposure exit=101 compiled=True test result: FAILED. 408 passed; 8 failed; 2 ignored; 0 measured; 0 filtered out; finished in 398.02s
+    FAILED worker::review3_worker_tests::review3_a_camera_that_wakes_after_the_button_is_not_left_on
+    FAILED worker::review3_worker_tests::review3_a_disconnect_after_a_fault_does_not_leave_the_camera_on
+    FAILED worker::review3_worker_tests::review3_a_plug_that_refuses_an_owed_cut_after_the_button_is_asked_again
+    FAILED worker::review3_worker_tests::review3_a_run_that_uses_the_camera_takes_its_debt
+    FAILED worker::review3_worker_tests::review3_held_raws_are_said_after_a_disconnect
+    FAILED worker::review3_worker_tests::review3_no_stale_power_words_once_the_camera_is_off
+    FAILED worker::review3_worker_tests::review3_the_message_after_a_switch_off_without_a_failure
+    FAILED worker::review3_worker_tests::review3_words_after_a_given_up_cut_and_a_connect

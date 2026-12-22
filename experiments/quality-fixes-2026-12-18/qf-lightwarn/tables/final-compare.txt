@@ -1,0 +1,16 @@
+stack-1795460665629-8651 equal to the scan | 0.81 / 1.42 / 4.27 None
+stack-1795713444768-14989 equal to the scan | 2.02 / 4.69 / 8.73 None
+stack-1796268703331-23913 equal to the scan | 2.14 / 3.71 / 4.92 None
+stack-1796516720085-650 equal to the scan | 2.14 / 4.11 / 4.35 None
+stack-1796555766941-2293 equal to the scan | 11.32 / 12.13 / 14.71 The light changed during this capture: by up to 11 % between planes 6 and 7, by 7 % over planes 53 to 65, and by 15 % over the stack. Check the light.
+stack-1796648455445-2293 equal to the scan | 0.96 / 1.30 / 2.09 None
+stack-1797591159745-115392 equal to the scan | 9.48 / 30.46 / 30.95 The light changed during this capture: by up to 9 % between planes 26 and 27, and by 31 % over the stack. Check the light.
+stack-1797799379786-150415 equal to the scan | 12.92 / 18.63 / 18.67 The light changed during this capture: by up to 13 % between planes 1 and 2, and by 19 % over the stack. Check the light.
+drift-1.0025 0.74 / 4.37 / 4.70 None
+drift-1.006 0.93 / 10.35 / 11.24 The light changed during this capture: by 10 % over planes 40 to 56, and by 11 % over the stack. Check the light.
+flash-0.03 7.05 / 6.8 / 11.98 The light changed during this capture: by up to 7 % between planes 57 and 58, by 7 % over planes 40 to 44, and by 12 % over the stack. Check the light.
+steady 0.99 / 1.48 / 1.77 None
+step-0.90-all 10.21 / 12.6 / 12.77 The light changed during this capture: by up to 10 % between planes 49 and 50, and by 13 % over the stack. Check the light.
+step-0.95 5.22 / 6.67 / 6.84 The light changed during this capture: by up to 5 % between planes 49 and 50, and by 7 % over the stack. Check the light.
+step-0.965 3.73 / 5.02 / 5.18 None
+worst 9.82 / 12.75 / 12.78 The light changed during this capture: by up to 10 % between planes 51 and 52, by 8 % over planes 40 to 48, and by 13 % over the stack. Check the light.

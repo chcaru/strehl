@@ -1,0 +1,5 @@
+dragonfly: the engine took 33 sites, 12 of them on the second look, in 151 groups (604 shots)
+  control, points of light the other shots do see: 0 hit, 201 glint, 0 open
+  control, the taken sites read 60 sites aside: 21 hit, 0 glint, 0 open
+  THE SITES TAKEN (first look): 21 hit, 0 glint, 0 open; 0 of them had a shorter group
+  their backgrounds, DN: median 14, 90 % 29, most 56

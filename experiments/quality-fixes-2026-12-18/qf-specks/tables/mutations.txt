@@ -1,0 +1,23 @@
+== no background condition (dim 1000)
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-specks\crates\strehl-core)
+test site_hits::tests::a_blue_site_on_a_green_surface_is_left_alone ... FAILED
+test site_hits::tests::a_site_on_a_lit_background_is_left_alone ... FAILED
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.40s
+error: test failed, to rerun pass `-p strehl-core --lib`
+== background in the own colour only
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-specks\crates\strehl-core)
+test site_hits::tests::a_blue_site_on_a_green_surface_is_left_alone ... FAILED
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 915 filtered out; finished in 0.88s
+error: test failed, to rerun pass `-p strehl-core --lib`
+== a quarter share for the first look, as parked
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-specks\crates\strehl-core)
+test site_hits::tests::a_lone_site_the_other_shots_see_faintly_is_left_alone ... FAILED
+test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.03s
+error: test failed, to rerun pass `-p strehl-core --lib`
+== unchanged
+exit 0
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-specks\crates\strehl-core)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.34s

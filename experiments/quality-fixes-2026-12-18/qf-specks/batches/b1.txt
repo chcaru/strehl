@@ -1,0 +1,2 @@
+develop n11web C:\strehl-scratch\impl\qf-review-step34\runs\s17-s4\master.tiff C:\strehl-scratch\impl\wt\qf-specks\experiments\quality-fixes-2026-12-18\qf-specks\tables\recipe-night11-own.json C:\strehl-scratch\impl\qf-specks\out\night11-web.avif Web
+develop svweb C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\master.tiff C:\strehl-scratch\impl\wt\qf-specks\experiments\quality-fixes-2026-12-18\qf-specks\tables\recipe-survey-own.json C:\strehl-scratch\impl\qf-specks\out\survey-web.avif Web

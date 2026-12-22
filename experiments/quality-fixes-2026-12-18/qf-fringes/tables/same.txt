@@ -1,0 +1,8 @@
+n11off and n11-group-pooled, red: 17 patches; leftovers 0.42 and 0.56 px; correlation +0.94 (placebo at most +0.55); a less b 0.24 px
+n11off and n11-group-pooled, blue: 67 patches; leftovers 0.22 and 0.25 px; correlation +0.73 (placebo at most +0.25); a less b 0.16 px
+n11off and n11norefine, red: 114 patches; leftovers 0.34 and 0.32 px; correlation +0.99 (placebo at most +0.17); a less b 0.05 px
+n11off and n11norefine, blue: 243 patches; leftovers 0.24 and 0.23 px; correlation +0.99 (placebo at most +0.16); a less b 0.03 px
+n11off and svpf, red: 109 patches; leftovers 0.35 and 0.28 px; correlation +0.59 (placebo at most +0.19); a less b 0.31 px
+n11off and svpf, blue: 237 patches; leftovers 0.24 and 0.15 px; correlation +0.34 (placebo at most +0.14); a less b 0.22 px
+gw and gw-group-pooled, red: 188 patches; leftovers 0.06 and 0.23 px; correlation +0.40 (placebo at most +0.12); a less b 0.20 px
+gw and gw-group-pooled, blue: 306 patches; leftovers 0.07 and 0.31 px; correlation +0.24 (placebo at most +0.15); a less b 0.27 px

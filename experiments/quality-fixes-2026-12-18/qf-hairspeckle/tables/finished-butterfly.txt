@@ -1,0 +1,12 @@
+1024,4480,256 master                         px   25896  fine    0.2  lone   0.00 per 1000; median strength  6.0, 99th percentile  0.65  fine colour rms 0.53  green 0.088
+1024,4480,256 full size                      px   20587  fine    0.3  lone   0.00 per 1000; median strength  4.6, 99th percentile  1.19  fine colour rms 0.91  green 0.058
+1024,4480,256 Web                            px    1183  fine    4.2  lone   0.00 per 1000; median strength  5.7, 99th percentile  3.06  fine colour rms 1.64  green 0.069
+4600,4200,400 master                         px   19762  fine    0.8  lone   0.00 per 1000; median strength  4.7, 99th percentile  1.39  fine colour rms 0.77  green 0.030
+4600,4200,400 full size                      px    7000  fine    9.1  lone   0.57 per 1000; median strength  5.2, 99th percentile  3.82  fine colour rms 1.52  green 0.025
+4600,4200,400 Web                            px     490  fine   34.7  lone   0.00 per 1000; median strength  4.8, 99th percentile  5.73  fine colour rms 2.96  green 0.042
+8400,4700,400 master                         px   55326  fine    0.0  lone   0.00 per 1000; median strength  0.0, 99th percentile  0.62  fine colour rms 0.44  green 0.062
+8400,4700,400 full size                      px   43908  fine    0.0  lone   0.00 per 1000; median strength  5.1, 99th percentile  0.86  fine colour rms 0.54  green 0.031
+8400,4700,400 Web                            px    2523  fine    2.0  lone   0.00 per 1000; median strength  4.9, 99th percentile  2.46  fine colour rms 0.93  green 0.029
+1500,1800,400 master                         px   27851  fine    7.2  lone   0.22 per 1000; median strength  5.2, 99th percentile  3.56  fine colour rms 1.37  green 0.067
+1500,1800,400 full size                      px   15263  fine   30.1  lone   1.77 per 1000; median strength  5.5, 99th percentile  6.09  fine colour rms 2.55  green 0.069
+1500,1800,400 Web                            px    2045  fine  162.3  lone   7.33 per 1000; median strength  5.1, 99th percentile  8.08  fine colour rms 5.88  green 0.073

@@ -1,0 +1,66 @@
+A1. planes 40 and 120 of 190 5 % dim, each alone
+    during : The light changed 4 times, last between planes 120 and 121 (rose 5 %). If it goes on, pause until the light settles.
+    checks : During this capture the light rose 5 % between planes 40 and 41 (the largest of 4 steps, the last between planes 120 and 121). If the picture shows it, let the light settle and capture again.
+A2. planes 40 and 50 of 190 5 % dim, each alone (41 to 49 are good)
+    during : The light changed 4 times, last between planes 50 and 51 (rose 5 %). Let the light settle, then take planes 40 to 50 again.
+    checks : During this capture the light rose 5 % between planes 40 and 41 (the largest of 4 steps, the last between planes 50 and 51). Let the light settle, then take planes 40 to 50 again.
+A3. plane 1 of 190 5 % dim, the rest steady
+    during : The light rose 5 % between planes 1 and 2. If it goes on, pause until the light settles.
+    checks : During this capture the light rose 5 % between planes 1 and 2. If the picture shows it, let the light settle and capture again.
+A4. plane 190 of 190 5 % dim, the rest steady
+    during : The light fell 5 % between planes 189 and 190. If it goes on, pause until the light settles.
+    checks : During this capture the light fell 5 % between planes 189 and 190. If the picture shows it, let the light settle and capture again.
+A5. plane 40 5 % dim, and the light 6 % down for good from plane 100
+    during : The light changed 3 times, last between planes 99 and 100 (fell 6 %). If it goes on, pause until the light settles.
+    checks : During this capture the light fell 6 % between planes 99 and 100 (the largest of 3 steps, and the last). If the picture shows it, let the light settle and capture again.
+A6. the light 8 % down from plane 40, back to 3 % down at 46
+    during : The light changed 2 times, last between planes 45 and 46 (rose 5 %). Let the light settle, then take planes 40 to 45 again.
+    checks : During this capture the light fell 8 % between planes 39 and 40 (the largest of 2 steps, the last between planes 45 and 46). Let the light settle, then take planes 40 to 45 again.
+A7. the light 10 % down from plane 40 to 60 (21 planes), then back
+    during : The light changed 2 times, last between planes 60 and 61 (rose 11 %). If it goes on, pause until the light settles.
+    checks : During this capture the light rose 11 % between planes 60 and 61 (the largest of 2 steps, and the last). If the picture shows it, let the light settle and capture again.
+B1. planes 90 to 93 missing (4), the light 30 % down after the gap
+    during : (nothing)
+    checks : Only 186 of 190 planes compared: no sudden change, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+B2. planes 90 to 96 missing (7), the light 30 % down after the gap
+    during : (nothing)
+    checks : Only 183 of 190 planes compared: no sudden change, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+B3. planes 90 to 104 missing (15), the light 30 % down after the gap
+    during : (nothing)
+    checks : Only 175 of 190 planes compared: no sudden change, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+B4. plane 90 missing, the light 30 % down after it
+    during : The light fell 30 % over planes 75 to 91. If it goes on, pause until the light settles.
+    checks : During this capture the light fell 30 % over planes 75 to 91. If the picture shows it, let the light settle and capture again.
+B5. plane 90 missing, the light 5 % down after it
+    during : (nothing)
+    checks : Only 189 of 190 planes compared: no sudden change, steps up to 0.0 % between neighbours, up to 5.0 % within 16 planes
+B6. planes 90 and 91 missing, the light 30 % down after them
+    during : The light fell 30 % over planes 76 to 92. If it goes on, pause until the light settles.
+    checks : During this capture the light fell 30 % over planes 76 to 92. If the picture shows it, let the light settle and capture again.
+C1. red alone falls 0.4 % a plane from plane 60 to 100 (15 % in all)
+    during : (nothing)
+    checks : No sudden change: 190 planes compared, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+C2. red falls 15 % over 190 planes, a lamp that warms
+    during : (nothing)
+    checks : No sudden change: 190 planes compared, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+C3. red falls 2.9 % between 95 and 96, and again between 97 and 98
+    during : (nothing)
+    checks : No sudden change: 190 planes compared, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+D1. the light falls 12 % over planes 80 to 96, lens step 7 (target recorded)
+    during : The light fell 12 % over planes 80 to 96. If it goes on, pause until the light settles.
+    checks : During this capture the light fell 12 % over planes 80 to 96. If the picture shows it, let the light settle and capture again.
+D2. the same light, another unit: 100 lens units a plane
+    during : (nothing)
+    checks : No sudden change: 190 planes compared, steps up to 0.8 % between neighbours
+D3. the same light, a coarse plan of the owner's lens: 40 units a plane
+    during : (nothing)
+    checks : No sudden change: 60 planes compared, steps up to 0.8 % between neighbours, up to 3.1 % within 16 planes
+D4. the light falls 30 % over planes 80 to 96, 100 lens units a plane
+    during : (nothing)
+    checks : No sudden change: 190 planes compared, steps up to 2.2 % between neighbours
+E1. every second plane 3.9 % dim (flicker), 190 planes
+    during : The light changed 94 times, last between planes 188 and 189 (rose 4 %). If it goes on, pause until the light settles.
+    checks : During this capture the light rose 4 % between planes 2 and 3 (the largest of 94 steps, the last between planes 188 and 189). If the picture shows it, let the light settle and capture again.
+E2. every second plane 4.2 % dim (flicker), 190 planes
+    during : The light changed 189 times, last between planes 189 and 190 (fell 4 %). If it goes on, pause until the light settles.
+    checks : During this capture the light rose 4 % between planes 2 and 3 (the largest of 189 steps, the last between planes 189 and 190). If the picture shows it, let the light settle and capture again.

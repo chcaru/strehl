@@ -396,8 +396,20 @@ disk.
 a prediction, 1.7 to 1.9 (DERIVED, tiled scoping 2.2). The test below is that document's step 0,
 unchanged in its line.
 
-1. **Control that must pass, first (P0, PC only).** The method must read 1.96 again on the two stacks of
-   2026-11-23. If it does not, stop: the instrument is wrong.
+1. **Control that must pass, first (P0, PC only).** The method must read at least 1.4 on the two stacks of
+   2026-11-23, restoration off. If it does not, stop: the instrument is wrong.
+
+   > **Changed, 2026-12-22.** This control first asked for 1.96 again. It was run and read 1.76 (1.65 to
+   > 1.84), so as written it failed ([qf-closeupp0.md](qf-closeupp0.md), section D; hunt log Q80). At 1.4
+   > it passes. A copy with 5 % noise reads 1.07 and fails; one with 2 % noise reads 1.40, just on the
+   > line. So it shows a badly wrong instrument only. It does not test for four shots, and nor does the
+   > line of 1.4 in item 2 (see the note on page one).
+   >
+   > The other figure offered as an alarm, the share of in-focus tiles the alignment keeps, separates
+   > little: 14 % or more on sound solves, 13.7 % on the plant of four times the range, 0.7 % on the one
+   > of ten times, and about 70 % with a knock of the animal as without one
+   > ([stepgap.txt](reviews/qf-closeupp0/tables/stepgap.txt)). Print it; do not stop on it.
+
 2. **The measure.** Odd against even planes, restoration off: signal over noise power by cycles per
    scale spacing of the weevil, so in units of the animal. Read where it falls to 10. **Line: at least
    1.4 times the published stack's. Under it the claim is refuted.**

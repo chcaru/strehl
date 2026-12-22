@@ -1,0 +1,6 @@
+lane 2cb552a1aaca0b9c7681fc87efa6422e0020ea87 changes 0 strehl_capture-6e203189727e7d6f.exe f0ab689d1f3d48d6
+base 343247a60be3f14e5141847a7a43a85abdb08a58 changes 0 strehl_capture-6e203189727e7d6f.exe 81eb951fdafc78f8
+base: 72 runs,  72 running 3 tests
+      4 test hold::tests::a_stalled_holder_is_told_truly ... FAILED
+lane: 72 runs,  72 running 3 tests
+      7 test hold::tests::a_stalled_holder_is_told_truly ... FAILED

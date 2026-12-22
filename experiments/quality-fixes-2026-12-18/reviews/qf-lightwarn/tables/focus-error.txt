@@ -1,0 +1,9 @@
+all figures percent; | step |: median / 90th / 99th / largest
+1795460665629-8651           groups 205 | shot to shot, one focus: 0.04 / 0.13 / 0.45 / 0.68 | last shot to next plane: 0.08 / 0.25 / 0.61 / 0.81 | shot 1 to shot 1: 0.11 / 0.31 / 0.67 / 0.80 | block IQR median 0.2
+1795476520452-8651           groups 190 | shot to shot, one focus: 0.13 / 0.49 / 0.84 / 1.08 | last shot to next plane: 0.27 / 0.72 / 1.21 / 1.73 | shot 1 to shot 1: 0.20 / 0.64 / 1.40 / 2.52 | block IQR median 0.3
+1795713444768-14989          groups 162 | shot to shot, one focus: 0.09 / 0.34 / 0.83 / 1.04 | last shot to next plane: 0.15 / 0.52 / 1.21 / 1.36 | shot 1 to shot 1: 0.21 / 0.62 / 1.15 / 1.24 | block IQR median 0.5
+1795860804269-14989          groups 279 | shot to shot, one focus: 0.10 / 0.30 / 0.62 / 1.19 | last shot to next plane: 0.14 / 0.37 / 0.72 / 1.59 | shot 1 to shot 1: 0.17 / 0.36 / 0.83 / 1.02 | block IQR median 1.5
+1795947971615-23060          groups 216 | shot to shot, one focus: 0.14 / 0.81 / 3.50 / 4.65 | last shot to next plane: 0.18 / 1.31 / 4.81 / 5.70 | shot 1 to shot 1: 0.35 / 2.78 / 4.63 / 6.32 | block IQR median 1.1
+1796268703331-23913          groups 190 | shot to shot, one focus: 0.10 / 0.31 / 0.71 / 1.11 | last shot to next plane: 0.14 / 0.44 / 0.83 / 0.87 | shot 1 to shot 1: 0.19 / 0.58 / 1.26 / 2.11 | block IQR median 0.4
+1796516720085-650            groups 135 | shot to shot, one focus: 0.13 / 0.41 / 0.70 / 0.94 | last shot to next plane: 0.17 / 0.47 / 0.88 / 1.10 | shot 1 to shot 1: 0.25 / 0.58 / 1.18 / 2.12 | block IQR median 0.2
+1796648455445-2293           groups  99 | shot to shot, one focus: 0.07 / 0.25 / 0.59 / 0.69 | last shot to next plane: 0.10 / 0.37 / 0.72 / 0.93 | shot 1 to shot 1: 0.14 / 0.52 / 0.92 / 0.96 | block IQR median 0.3

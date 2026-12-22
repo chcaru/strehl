@@ -1,0 +1,3 @@
+place 4640,4240,200,49 hair px 3821: group rms 0.64; shots alone rms 0.56 0.57 0.57 0.55; shot to group 0.860 0.860 0.862 0.853; shot to shot 0.642 0.638 0.857 0.848 0.632 0.637
+place 1060,4500,200,30 hair px 12871: group rms 0.47; shots alone rms 0.40 0.40 0.40 0.40; shot to group 0.897 0.901 0.895 0.896; shot to shot 0.791 0.751 0.825 0.830 0.761 0.784
+place 2840,4400,200,48 hair px 898: group rms 0.42; shots alone rms 0.39 0.37 0.37 0.37; shot to group 0.849 0.863 0.850 0.847; shot to shot 0.613 0.635 0.814 0.788 0.639 0.589

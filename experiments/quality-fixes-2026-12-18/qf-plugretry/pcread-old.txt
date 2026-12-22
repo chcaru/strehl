@@ -1,0 +1,50 @@
+The whole-run tests on 2cb552a1a (pcread-old.py), each in its own process.
+
+a_full_pc_ends_the_run_at_once: exit=0, finished in 12.88s
+
+a_lost_free_space_reading_is_asked_again: exit=101, finished in 15.85s
+assertion `left == right` failed: error sending request for url (http://127.0.0.1:62163/api/runs/stack-1797894263322-35464): operation timed out
+  left: Fault
+ right: Complete
+
+a_pc_gone_during_the_last_checks_ends_a_completed_run: exit=101, finished in 330.02s
+Timeout (the command): Capturing Checking the last planes on the PC… · the PC is checking slowly: 3 checks to come, waiting at most 1 s more
+
+a_pc_that_stays_away_ends_the_run_at_the_limit: exit=101, finished in 17.89s
+8.1497359s for 180s
+
+a_reading_that_never_comes_ends_the_run_at_the_limit: exit=101, finished in 15.90s
+3.0249529s
+
+a_run_survives_a_pc_that_drops_one_answer_in_four: exit=101, finished in 90.48s
+assertion `left == right` failed: PC transfer stopped; any pending RAW is retained in Pi RAM. Restore the receiver and use Reconnect camera: error sending request for url (http://127.0.0.1:62179/api/runs/stack-1797894263342-35952): operation timed out
+  left: Ready
+ right: Complete
+
+a_run_survives_bursts: exit=101, finished in 93.22s
+assertion `left == right` failed: PC transfer stopped; any pending RAW is retained in Pi RAM. Restore the receiver and use Reconnect camera: error sending request for url (http://127.0.0.1:62184/api/runs/stack-1797894263356-32988): operation timed out
+  left: Fault
+ right: Complete
+
+a_slow_pc_is_waited_for: exit=101, finished in 11.87s
+assertion `left == right` failed: error sending request for url (http://127.0.0.1:62188/api/runs/stack-1797894263372-36016): operation timed out
+  left: Fault
+ right: Complete
+
+an_absence_does_not_turn_error_correction_off: exit=101, finished in 22.13s
+assertion `left == right` failed: error sending request for url (http://127.0.0.1:62191/api/runs/stack-1797894263375-37500): operation timed out
+  left: Fault
+ right: Complete
+
+an_absence_of_a_minute_is_waited_out_between_two_groups: exit=101, finished in 17.98s
+assertion `left == right` failed: error sending request for url (http://127.0.0.1:62194/api/runs/stack-1797894263380-33736): operation timed out
+  left: Fault
+ right: Complete
+
+an_absence_of_five_seconds_costs_nothing: exit=101, finished in 16.96s
+assertion `left == right` failed: error sending request for url (http://127.0.0.1:62196/api/runs/stack-1797894263380-35552): operation timed out
+  left: Fault
+ right: Complete
+
+stop_works_while_the_run_waits: exit=101, finished in 330.03s
+Timeout (the wait): Fault error sending request for url (http://127.0.0.1:62201/api/runs/stack-1797894263382-31764): operation timed out

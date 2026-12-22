@@ -1,0 +1,39 @@
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\qf-review-plugretry\lane\crates\strehl-capture)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.55s
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\wt\qf-plugretry\target\debug\deps\strehl_capture-6e203189727e7d6f.exe)
+
+running 2 tests
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer: 6 tries over 7 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer: 6 tries over 7 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW after a move: owed light false
+REVIEW clean stop words: the studio light could not be switched off (Light plug still does not answer (one try: its last call ran out of tries): Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out): the record is left for the watchdog
+
+thread 'worker::review_worker_tests::review_a_clean_stop_cuts_the_camera_even_when_the_owed_light_fails' (10360) panicked at crates\strehl-capture\src\review-worker-tests.rs:189:5:
+the clean stop left the engaged camera on: the studio light could not be switched off (Light plug still does not answer (one try: its last call ran out of tries): Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out): the record is left for the watchdog; camera sets []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test worker::review_worker_tests::review_a_clean_stop_cuts_the_camera_even_when_the_owed_light_fails ... FAILED
+
+thread 'worker::review_worker_tests::review_a_focus_move_does_not_drop_an_owed_light_off' (34164) panicked at crates\strehl-capture\src\review-worker-tests.rs:428:5:
+the move dropped the owed light switch-off
+test worker::review_worker_tests::review_a_focus_move_does_not_drop_an_owed_light_off ... FAILED
+
+failures:
+
+failures:
+    worker::review_worker_tests::review_a_clean_stop_cuts_the_camera_even_when_the_owed_light_fails
+    worker::review_worker_tests::review_a_focus_move_does_not_drop_an_owed_light_off
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 340 filtered out; finished in 9.63s
+
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit=101 seconds=23 free_gb=152

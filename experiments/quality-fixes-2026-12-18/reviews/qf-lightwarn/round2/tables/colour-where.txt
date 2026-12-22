@@ -1,0 +1,34 @@
+lens moving
+  stack-1795860804269-14989-all      red   planes 102 to 118: median +1.12 %, spread between blocks 2.32 %, 782 blocks
+  stack-1795860804269-14989          red   planes 102 to 118: median +1.12 %, spread between blocks 2.32 %, 782 blocks
+  stack-1797626842362-115392         red   planes 112 to 128: median -1.06 %, spread between blocks 9.67 %, 1331 blocks
+  stack-1797627536255-115392         red   planes 76 to 92: median -0.92 %, spread between blocks 8.82 %, 1304 blocks
+  stack-1795860804269-14989-all      blue  planes 102 to 118: median +0.90 %, spread between blocks 1.54 %, 782 blocks
+  stack-1795860804269-14989          blue  planes 102 to 118: median +0.90 %, spread between blocks 1.54 %, 782 blocks
+  stack-1795713444768-14989-all      red   planes 62 to 78: median -0.78 %, spread between blocks 1.01 %, 1381 blocks
+  stack-1795713444768-14989          red   planes 62 to 78: median -0.78 %, spread between blocks 1.01 %, 1381 blocks
+  r2-f710-stack-1797629400141-115392 red   planes 16 to 32: median -0.77 %, spread between blocks 2.03 %, 1357 blocks
+  stack-1796268703331-23913-all      blue  planes 150 to 166: median -0.75 %, spread between blocks 3.33 %, 537 blocks
+  stack-1796268703331-23913          blue  planes 150 to 166: median -0.75 %, spread between blocks 3.33 %, 537 blocks
+  stack-1795476520452-8651-all       blue  planes 18 to 34: median -0.70 %, spread between blocks 1.13 %, 2060 blocks
+  stack-1795476520452-8651           blue  planes 18 to 34: median -0.70 %, spread between blocks 1.13 %, 2060 blocks
+  stack-1796815577662-6379           red   planes 13 to 29: median -0.70 %, spread between blocks 1.27 %, 3347 blocks
+  r1-f1100-stack-1797629057701-115392 red   planes 4 to 20: median -0.68 %, spread between blocks 2.05 %, 1299 blocks
+  stack-1795713444768-14989-all      blue  planes 46 to 62: median +0.64 %, spread between blocks 1.00 %, 1376 blocks
+lens still
+  lit-iso100-0.6s                    red   planes 1 to 5: median +0.62 %, spread between blocks 0.29 %, 1137 blocks
+  bright-iso320-1s                   blue  planes 1 to 5: median -0.58 %, spread between blocks 0.68 %, 2628 blocks
+  lit-iso100-2.5s                    red   planes 2 to 6: median +0.54 %, spread between blocks 0.28 %, 3193 blocks
+  bright-iso100-0.4s                 red   planes 2 to 6: median -0.48 %, spread between blocks 0.46 %, 566 blocks
+  lit-iso100-2.5s                    blue  planes 2 to 6: median +0.47 %, spread between blocks 0.30 %, 3193 blocks
+  bright-iso320-1s                   red   planes 1 to 5: median -0.44 %, spread between blocks 0.61 %, 2628 blocks
+  bright-iso400-1-3s                 red   planes 4 to 8: median +0.41 %, spread between blocks 0.55 %, 2130 blocks
+  bright-iso800-0.4s                 blue  planes 1 to 5: median -0.39 %, spread between blocks 0.63 %, 2623 blocks
+  stack-1794684207243-11226          blue  planes 8 to 12: median -0.34 %, spread between blocks 0.30 %, 3503 blocks
+  bright-iso400-1-3s                 blue  planes 2 to 6: median +0.33 %, spread between blocks 0.59 %, 2095 blocks
+  stack-1794683631859-11226          blue  planes 4 to 8: median -0.31 %, spread between blocks 0.32 %, 3443 blocks
+  bright-iso100-0.4s                 blue  planes 2 to 6: median -0.27 %, spread between blocks 0.46 %, 566 blocks
+  stack-1794684207243-11226          red   planes 1 to 5: median +0.26 %, spread between blocks 0.25 %, 3503 blocks
+  stack-1795481648910-8651           red   planes 18 to 22: median +0.25 %, spread between blocks 0.30 %, 1183 blocks
+  bright-iso200-1.6s                 red   planes 4 to 8: median -0.24 %, spread between blocks 0.30 %, 2634 blocks
+  bright-iso100-1.3s                 blue  planes 4 to 8: median +0.22 %, spread between blocks 0.32 %, 2104 blocks

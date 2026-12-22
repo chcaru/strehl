@@ -1,0 +1,11 @@
+dragonfly: the engine took 100 sites, 39 of them on the second look, in 151 groups (604 shots)
+  control, points of light the other shots do see: 0 hit, 201 glint, 0 open
+  control, the taken sites read 60 sites aside: 59 hit, 0 glint, 2 open
+  THE SITES TAKEN (first look): 55 hit, 2 glint, 4 open; 0 of them had a shorter group
+  their backgrounds, DN: median 36, 90 % 116, most 221
+    glint: plane 64 shot 1 (2581, 3100) +319 DN on 77: neighbour planes 1.25, shorter shot nan
+    open: plane 65 shot 3 (2582, 3131) +294 DN on 131: neighbour planes 0.33, shorter shot nan
+    glint: plane 102 shot 3 (3066, 3759) +233 DN on 116: neighbour planes 0.76, shorter shot nan
+    open: plane 102 shot 3 (3068, 3765) +499 DN on 148: neighbour planes 0.23, shorter shot nan
+    open: plane 102 shot 3 (3072, 3773) +268 DN on 117: neighbour planes 0.23, shorter shot nan
+    open: plane 102 shot 3 (3075, 3735) +316 DN on 140: neighbour planes 0.15, shorter shot nan

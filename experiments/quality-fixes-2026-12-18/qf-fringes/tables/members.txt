@@ -1,0 +1,6 @@
+n11 plane 5 member 2: engine (-0.075, -1.045); read R (-0.073, -1.033) spread 0.027 on 109; G (-0.072, -1.033) spread 0.015 on 109; B (-0.067, -1.011) spread 0.035 on 99
+n11 plane 5 member 3: engine (+0.816, -0.860); read R (+0.809, -0.846) spread 0.017 on 22; G (+0.808, -0.857) spread 0.013 on 15; B (+0.809, -0.846) spread 0.033 on 19
+n11 plane 5 member 4: engine (+0.617, +0.075); read R (+0.604, +0.070) spread 0.032 on 148; G (+0.604, +0.066) spread 0.023 on 170; B (+0.602, +0.066) spread 0.039 on 145
+gw plane 100 member 2: engine (-0.011, -1.043); read R (-0.016, -1.018) spread 0.073 on 117; G (-0.011, -0.993) spread 0.058 on 162; B (-0.011, -0.999) spread 0.089 on 120
+gw plane 100 member 3: engine (+1.018, -1.014); read R (+1.007, -1.021) spread 0.044 on 54; G (+1.012, -1.012) spread 0.016 on 58; B (+1.007, -0.996) spread 0.057 on 45
+gw plane 100 member 4: engine (+0.936, -0.069); read R (+0.921, -0.055) spread 0.047 on 112; G (+0.925, -0.048) spread 0.038 on 145; B (+0.930, -0.063) spread 0.049 on 111

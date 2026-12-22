@@ -1,0 +1,8 @@
+1795476520452-8651           planes  37- 49: +5.63 % in all; inside the groups (lamp alone) +1.42 %, between them +4.15 % (largest one +1.20 %); direct a to b +5.88 %
+1795713444768-14989          planes  54- 70: +4.79 % in all; inside the groups (lamp alone) +1.11 %, between them +3.64 % (largest one +2.10 %); direct a to b +4.43 %
+1796516720085-650            planes  62- 78: +4.02 % in all; inside the groups (lamp alone) +5.08 %, between them -1.01 % (largest one +0.40 %); direct a to b +4.12 %
+1796268703331-23913          planes  88-104: +3.47 % in all; inside the groups (lamp alone) +0.88 %, between them +2.57 % (largest one +0.90 %); direct a to b +3.57 %
+1795860804269-14989          planes 156-172: +2.52 % in all; inside the groups (lamp alone) +1.86 %, between them +0.65 % (largest one +0.22 %); direct a to b +2.13 %
+1795476520452-8651           planes   1-153: +8.13 % in all; inside the groups (lamp alone) +7.98 %, between them +0.14 % (largest one -1.72 %); direct a to b +7.84 %
+1795860804269-14989          planes   1-216: +3.97 % in all; inside the groups (lamp alone) +6.31 %, between them -2.20 % (largest one -0.95 %); direct a to b +25.83 %
+1795713444768-14989          planes   1-151: +0.39 % in all; inside the groups (lamp alone) -10.72 %, between them +12.45 % (largest one +2.10 %); direct a to b -1.51 %

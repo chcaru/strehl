@@ -1,0 +1,6 @@
+# Review of qf-lightwarn: masters by this review's build of 222f5b67b (run-rv.py BUILD=lw), against the references
+# 704a43aa (green-gold scarab), cc01f466 (night 11 close-up), 6816d8d2 (ladder).
+stack rv-ggs-gpu D:\StrehlCaptures\stack-1796516720085-650 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs\stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack rv-n11-gpu C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392
+stack rv-n11-cpu C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 FOLD=cpu
+stack rv-lad-gpu D:\StrehlCaptures\stack-1796555766941-2293 MAP_FROM=C:\strehl-scratch\impl\qf-restack\work\ggs-ladder\stack-1796555766941-2293-d2a3ae7afaa9c2a7.warpmap.txt

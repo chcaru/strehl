@@ -1,0 +1,4 @@
+runs/bfly-raw/master.tiff glints 30852 outlined 101
+runs/bfly-nosplit/master.tiff glints 21172 outlined 27
+counts/bfly-raw.json outlined 101 ; of the 309 places still 13
+counts/bfly-nosplit.json outlined 27 ; of the 309 places still 6

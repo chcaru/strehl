@@ -1,0 +1,22 @@
+n11 changed 421684, cut 113147, d < 6 472426; both 419489 (99.5 % of the changed)
+mid written
+runs/n11-mid/master.tiff glints 889 outlined 2
+gs changed 4577506, cut 1048472, d < 6 4920469; both 4548066 (99.4 % of the changed)
+mid written
+runs/gs-mid/master.tiff glints 12969 outlined 17
+n11-base         where 0.70 %; purple    3069 per million; colour speckle R-G 35.4 B-G 32.1; green fine band 58.7
+n11-new-rim      where 0.70 %; purple    5281 per million; colour speckle R-G 32.5 B-G 37.3; green fine band 64.4
+n11-mid          where 0.70 %; purple    4755 per million; colour speckle R-G 32.3 B-G 35.1; green fine band 62.7
+n11-narrow       where 0.70 %; purple    4077 per million; colour speckle R-G 32.2 B-G 33.5; green fine band 61.6
+n11-base               7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 4.51 px
+n11-new-rim            7 px R x0.869 G x1.006 B x0.960; 15 px R x0.978 G x1.001 B x0.994; 31 px R x0.986 G x1.001 B x0.998 ; size 4.65 px
+n11-mid                7 px R x0.869 G x1.006 B x0.960; 15 px R x0.969 G x1.002 B x0.992; 31 px R x0.980 G x1.001 B x0.997 ; size 4.65 px
+n11-narrow             7 px R x0.867 G x1.006 B x0.959; 15 px R x0.947 G x1.003 B x0.983; 31 px R x0.965 G x1.002 B x0.994 ; size 4.65 px
+green-scarab     where 7.60 %; purple     916 per million; colour speckle R-G 35.3 B-G 53.2; green fine band 87.9
+gs-new-rim       where 7.60 %; purple    1966 per million; colour speckle R-G 42.5 B-G 42.2; green fine band 95.6
+gs-mid           where 7.60 %; purple    1737 per million; colour speckle R-G 39.6 B-G 43.2; green fine band 92.7
+gs-narrow        where 7.60 %; purple    1420 per million; colour speckle R-G 37.4 B-G 44.5; green fine band 90.7
+green-scarab           7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 2.76 px
+gs-new-rim             7 px R x0.997 G x1.004 B x0.781; 15 px R x0.999 G x1.001 B x0.976; 31 px R x1.000 G x1.000 B x0.984 ; size 2.76 px
+gs-mid                 7 px R x0.997 G x1.004 B x0.780; 15 px R x0.999 G x1.001 B x0.957; 31 px R x0.999 G x1.001 B x0.966 ; size 2.76 px
+gs-narrow              7 px R x0.997 G x1.004 B x0.769; 15 px R x0.998 G x1.003 B x0.907; 31 px R x0.999 G x1.002 B x0.925 ; size 2.76 px

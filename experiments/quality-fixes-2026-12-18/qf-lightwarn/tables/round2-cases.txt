@@ -1,0 +1,141 @@
+The review's fifteen made-up captures (cases.rs): what 222f5b67b said and what a3ef83387 says.
+
+1. a drift of 8 % over 190 planes
+  before, during : (nothing)
+  now, during    : (nothing)
+  before, Checks : Steady: steps up to 0.0 % between neighbouring planes, 8.0 % over the stack
+  now, Checks    : No sudden change: 190 planes compared, steps up to 0.0 % between neighbours, up to 0.7 % within 16 planes
+
+2. a drift of 0.35 % a plane over 190 planes (the light nearly doubles)
+  before, during : (nothing)
+  now, during    : (nothing)
+  before, Checks : Steady: steps up to 0.4 % between neighbouring planes, 93.6 % over the stack
+  now, Checks    : No sudden change: 190 planes compared, steps up to 0.4 % between neighbours, up to 5.7 % within 16 planes
+
+3. red falls 8 % between planes 95 and 96, green and blue steady
+  before, during : (nothing)
+  now, during    : The light changed colour between planes 95 and 96 (red down 8 %). If it goes on, pause until the light settles.
+  before, Checks : Steady: steps up to 0.0 % between neighbouring planes, 0.0 % over the stack
+  now, Checks    : During this capture the light changed colour between planes 95 and 96 (red down 8 %). If the picture shows it, let the light settle and capture again.
+
+4. red falls 10 %, blue rises 10 % between planes 95 and 96
+  before, during : (nothing)
+  now, during    : The light changed colour between planes 95 and 96 (red down 10 %, blue up 10 %). If it goes on, pause until the light settles.
+  before, Checks : Steady: steps up to 0.0 % between neighbouring planes, 0.0 % over the stack
+  now, Checks    : During this capture the light changed colour between planes 95 and 96 (red down 10 %, blue up 10 %). If the picture shows it, let the light settle and capture again.
+
+5. a 10 % step spread over three planes (190 planes)
+  before, during : The light fell 11 % over planes 82 to 98
+  now, during    : The light fell 10 % over planes 82 to 98. If it goes on, pause until the light settles.
+  before, Checks : The light changed during this capture: by 11 % over planes 82 to 98, and by 11 % over the stack. Check the light.
+  now, Checks    : During this capture the light fell 10 % over planes 82 to 98. If the picture shows it, let the light settle and capture again.
+
+6. the same step in a capture of four planes
+  before, during : (nothing)
+  now, during    : (nothing)
+  before, Checks : Steady: steps up to 3.5 % between neighbouring planes, 11.1 % over the stack
+  now, Checks    : No sudden change: 4 planes compared, steps up to 3.5 % between neighbours
+
+7. the lamp flickers: every second plane 3.9 % dim
+  before, during : (nothing)
+  now, during    : The light changed 94 times, last between planes 188 and 189 (rose 4 %). If it goes on, pause until the light settles.
+  before, Checks : Steady: steps up to 3.9 % between neighbouring planes, 4.1 % over the stack
+  now, Checks    : During this capture the light rose 4 % between planes 2 and 3 (the largest of 94 steps, the last between planes 188 and 189). If the picture shows it, let the light settle and capture again.
+
+8. the shutter changes at plane 96 and the light halves with it (the shutter recorded)
+  before, during : (nothing)
+  now, during    : (nothing)
+  before, Checks : Steady: steps up to 0.0 % between neighbouring planes, 0.0 % over the stack
+  now, Checks    : No sudden change: 190 planes compared in 2 separate parts, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+
+9. planes 90 to 109 missing, the light 30 % down after the gap
+  before, during : (nothing)
+  now, during    : (nothing)
+  before, Checks : Only 170 of 190 planes compared: steps up to 0.0 % between neighbouring planes, 0.0 % over the stack
+  now, Checks    : Only 170 of 190 planes compared in 2 separate parts: no sudden change, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+
+10. one plane, its shots within 0.4 %
+  before, during : (nothing)
+  now, during    : (nothing)
+  before, Checks : Not compared between planes; shots of a plane within 0.4 %
+  now, Checks    : Not compared between planes; shots of a plane within 0.4 %
+
+11. one plane, one shot 7 % off
+  before, during : The light changed 7 % between the shots of plane 1
+  now, during    : The light changed 7 % between the shots of plane 1, which the stack corrects.
+  before, Checks : The light changed during this capture: by up to 7 % between the shots of plane 1. Check the light.
+  now, Checks    : During this capture the light changed 7 % between the shots of plane 1, which the stack corrects.
+
+12. 190 steady planes, one plane with one shot 7 % off (the gate divides it out)
+  before, during : The light changed 7 % between the shots of plane 5
+  now, during    : The light changed 7 % between the shots of plane 5, which the stack corrects.
+  before, Checks : The light changed during this capture: by up to 7 % between the shots of plane 5. Check the light.
+  now, Checks    : During this capture the light changed 7 % between the shots of plane 5, which the stack corrects.
+
+13. one plane of 190 5 % dim (one flash weak), the rest steady
+  before, during : The light dropped 5 % between planes 39 and 40
+  now, during    : The light changed 2 times, last between planes 40 and 41 (rose 5 %). Let the light settle, then take plane 40 again.
+  before, Checks : The light changed during this capture: by up to 5 % between planes 39 and 40, and by 5 % over the stack. Check the light.
+  now, Checks    : During this capture the light rose 5 % between planes 40 and 41 (the largest of 2 steps, and the last). Let the light settle, then take plane 40 again.
+
+14. two steps: 12 % at plane 20, 11 % at plane 170
+  before, during : The light dropped 12 % between planes 19 and 20
+  now, during    : The light changed 2 times, last between planes 169 and 170 (fell 11 %). If it goes on, pause until the light settles.
+  before, Checks : The light changed during this capture: by up to 12 % between planes 19 and 20, and by 28 % over the stack. Check the light.
+  now, Checks    : During this capture the light fell 12 % between planes 19 and 20 (the largest of 2 steps, the last between planes 169 and 170). If the picture shows it, let the light settle and capture again.
+
+15. a 60-minute-old step: 5 % at plane 10, steady for 180 planes
+  before, during : The light dropped 5 % between planes 9 and 10
+  now, during    : The light fell 5 % between planes 9 and 10. If it goes on, pause until the light settles.
+  before, Checks : The light changed during this capture: by up to 5 % between planes 9 and 10, and by 5 % over the stack. Check the light.
+  now, Checks    : During this capture the light fell 5 % between planes 9 and 10. If the picture shows it, let the light settle and capture again.
+
+The live line, each time it changes, on whole journals (recount.rs replay):
+
+== stack-1795371396674-6430.journal.jsonl
+after plane 8: The light fell 6 % over planes 4 to 8. If it goes on, pause until the light settles.
+after plane 9: The light fell 7 % over planes 1 to 9. If it goes on, pause until the light settles.
+after plane 12: The light fell 7 % over planes 4 to 12. If it goes on, pause until the light settles.
+after plane 72: The light changed 2 times, last between planes 71 and 72 (rose 8 %). If it goes on, pause until the light settles.
+after plane 73: The light changed 3 times, last between planes 72 and 73 (fell 5 %). If it goes on, pause until the light settles.
+after plane 77: The light changed 4 times, last between planes 76 and 77 (rose 4 %). If it goes on, pause until the light settles.
+after plane 83: The light changed 5 times, last between planes 82 and 83 (fell 5 %). If it goes on, pause until the light settles.
+end: During this capture the light rose 8 % between planes 71 and 72 (the largest of 4 steps, the last between planes 82 and 83), fell 7 % over planes 4 to 12, and changed 8 % between the shots of plane 70, which the stack corrects. If the picture shows it, let the light settle and capture again.
+== stack-1795433406862-8651.journal.jsonl
+after plane 41: The light rose 4 % between planes 41 and 42. If it goes on, pause until the light settles.
+after plane 45: The light changed 2 times, last between planes 44 and 45 (fell 5 %). Let the light settle, then take planes 42 to 44 again.
+after plane 57: The light changed 3 times, last over planes 45 to 57 (rose 6 %). If it goes on, pause until the light settles.
+after plane 57: The light changed 2 times, last between planes 44 and 45 (fell 5 %). Let the light settle, then take planes 42 to 44 again.
+after plane 73: The light changed 3 times, last between planes 72 and 73 (rose 5 %). If it goes on, pause until the light settles.
+end: During this capture the light rose 5 % between planes 72 and 73 (the largest of 3 steps, and the last). If the picture shows it, let the light settle and capture again.
+== stack-1795460665629-8651.journal.jsonl
+end: No sudden change: 199 planes compared, steps up to 0.8 % between neighbours, up to 1.4 % within 16 planes, shots of a plane within 0.9 %
+== stack-1796268703331-23913.journal.jsonl
+end: No sudden change: 182 planes compared, steps up to 2.1 % between neighbours, up to 3.7 % within 16 planes, shots of a plane within 2.5 %
+== stack-1796516720085-650.journal.jsonl
+end: No sudden change: 135 planes compared, steps up to 2.1 % between neighbours, up to 4.1 % within 16 planes, shots of a plane within 1.4 %
+== stack-1796555766941-2293.journal.jsonl
+after plane 6: The light fell 6 % between planes 5 and 6. If it goes on, pause until the light settles.
+after plane 7: The light changed 2 times, last between planes 6 and 7 (rose 11 %). If it goes on, pause until the light settles.
+after plane 19: The light changed 3 times, last between planes 18 and 19 (fell 5 %). If it goes on, pause until the light settles.
+after plane 20: The light changed 4 times, last between planes 19 and 20 (rose 9 %). Let the light settle, then take planes 6 to 19 again.
+after plane 21: The light changed 5 times, last between planes 20 and 21 (fell 6 %). Let the light settle, then take planes 6 to 20 again.
+after plane 22: The light changed 6 times, last between planes 21 and 22 (rose 8 %). If it goes on, pause until the light settles.
+after plane 65: The light changed 7 times, last over planes 53 to 65 (fell 6 %). If it goes on, pause until the light settles.
+after plane 94: The light changed 8 times, last between planes 93 and 94 (fell 5 %). If it goes on, pause until the light settles.
+after plane 96: The light changed 9 times, last between planes 95 and 96 (rose 7 %). If it goes on, pause until the light settles.
+after plane 104: The light changed 10 times, last between planes 103 and 104 (fell 4 %). If it goes on, pause until the light settles.
+after plane 105: The light changed 11 times, last between planes 104 and 105 (rose 5 %). If it goes on, pause until the light settles.
+after plane 121: The light changed 12 times, last between planes 120 and 121 (fell 7 %). If it goes on, pause until the light settles.
+after plane 122: The light changed 13 times, last between planes 121 and 122 (rose 6 %). If it goes on, pause until the light settles.
+end: During this capture the light rose 11 % between planes 6 and 7 (the largest of 12 steps, the last between planes 121 and 122), fell 6 % over planes 53 to 65, and changed 11 % between the shots of plane 6, which the stack corrects. If the picture shows it, let the light settle and capture again.
+== stack-1797591159745-115392.journal.jsonl
+after plane 23: The light fell 8 % between planes 22 and 23. If it goes on, pause until the light settles.
+after plane 24: The light changed 2 times, last between planes 23 and 24 (fell 5 %). If it goes on, pause until the light settles.
+after plane 26: The light changed 3 times, last between planes 25 and 26 (fell 7 %). If it goes on, pause until the light settles.
+after plane 27: The light changed 4 times, last between planes 26 and 27 (rose 9 %). If it goes on, pause until the light settles.
+after plane 28: The light changed 5 times, last between planes 27 and 28 (fell 5 %). If it goes on, pause until the light settles.
+after plane 31: The light changed 6 times, last between planes 30 and 31 (fell 5 %). If it goes on, pause until the light settles.
+after plane 32: The light changed 7 times, last between planes 31 and 32 (rose 9 %). If it goes on, pause until the light settles.
+after plane 33: The light changed 8 times, last between planes 32 and 33 (fell 8 %). If it goes on, pause until the light settles.
+end: During this capture the light rose 9 % between planes 26 and 27 (the largest of 8 steps, the last between planes 32 and 33), and changed 10 % between the shots of plane 26, which the stack corrects. If the picture shows it, let the light settle and capture again.

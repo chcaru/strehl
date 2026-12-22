@@ -1,0 +1,21 @@
+no shift, own noise                                                  counts 120 of 120; mean read (+0.000, +0.000); error median 0.001, 90 % 0.004 px
+0.3 px right                                                         counts 120 of 120; mean read (+0.299, -0.000); error median 0.002, 90 % 0.004 px
+(-0.2, +0.3) px, red blurred by 1.2 px                               counts 120 of 120; mean read (-0.199, +0.300); error median 0.009, 90 % 0.019 px
+no shift, red blurred by 2.5 px                                      counts 120 of 120; mean read (+0.003, +0.002); error median 0.041, 90 % 0.084 px
+red is another place altogether (must be refused)                    counts   0 of 120; mean read (+nan, +nan); error median nan, 90 % nan px
+red half this place, half another place                              counts  43 of 120; mean read (+0.001, +0.000); error median 0.016, 90 % 0.045 px
+red hairs over a green scale, red elsewhere faint (0.15)             counts  29 of 120; mean read (+0.001, +0.003); error median 0.023, 90 % 0.076 px
+red hairs, red elsewhere 0.6                                         counts 107 of 120; mean read (-0.002, -0.000); error median 0.014, 90 % 0.049 px
+red hairs over a flat scale, no other red                            counts  17 of 120; mean read (+0.000, +0.003); error median 0.022, 90 % 0.049 px
+BT.709 from camera colour: [[1.5199999809265137, -0.3400000035762787, -0.18000000715255737], [-0.17000000178813934, 1.6299999952316284, -0.46000000834465027], [-0.009999999776482582, -0.41999998688697815, 1.4299999475479126]]
+camera colours in register (red 1.0 px and blue 0.6 px softer than green), read on BT.709 red the way the review read it:
+  red 1.00 of green in camera colour: size median 0.05, 90 % 0.10 px
+  the same pixels, this measure in camera colour                     counts 120 of 120; mean read (+0.001, +0.000); error median 0.006, 90 % 0.014 px
+  red 0.60 of green in camera colour: size median 0.05, 90 % 0.10 px
+  the same pixels, this measure in camera colour                     counts 120 of 120; mean read (+0.001, +0.000); error median 0.007, 90 % 0.014 px
+  red 0.45 of green in camera colour: size median 0.05, 90 % 0.05 px
+  the same pixels, this measure in camera colour                     counts 120 of 120; mean read (+0.001, +0.000); error median 0.007, 90 % 0.014 px
+  red 0.38 of green in camera colour: size median 0.05, 90 % 0.05 px
+  the same pixels, this measure in camera colour                     counts 120 of 120; mean read (+0.000, +0.000); error median 0.007, 90 % 0.013 px
+  red 0.33 of green in camera colour: size median 0.00, 90 % 0.05 px
+  the same pixels, this measure in camera colour                     counts 120 of 120; mean read (+0.001, +0.000); error median 0.007, 90 % 0.013 px

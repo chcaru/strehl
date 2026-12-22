@@ -1,0 +1,5 @@
+stack-1796516720085-650            203 groups, 0 had to wait for the queue (0 %), 0.0 s each
+stack-1796555766941-2293           271 groups, 0 had to wait for the queue (0 %), 0.0 s each
+stack-1795433406862-8651           187 groups, 0 had to wait for the queue (0 %), 0.0 s each
+stack-1796268703331-23913          281 groups, 0 had to wait for the queue (0 %), 0.0 s each
+stack-1797591159745-115392         128 groups, 0 had to wait for the queue (0 %), 0.0 s each

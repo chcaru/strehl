@@ -1,0 +1,112 @@
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\qf-review-plugretry\lane\crates\strehl-capture)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.64s
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\wt\qf-plugretry\target\debug\deps\strehl_capture-6e203189727e7d6f.exe)
+
+running 23 tests
+test hold::tests::a_start_up_alert_is_cleared_by_retry ... ok
+test power::retry_tests::a_lost_reply_and_a_lost_readback_send_the_switch_once ... ok
+test power::retry_tests::a_plug_that_drops_requests_in_bursts_never_fails_a_call ... ok
+test power::retry_tests::a_wrong_identity_is_refused_at_once_and_never_switched ... FAILED
+test power::retry_tests::an_answer_is_final_whatever_it_says ... FAILED
+test hold::tests::a_release_failing_five_times_is_an_alert_until_retry_succeeds ... ok
+test power::retry_tests::the_tries_are_six_a_second_apart ... ok
+test power::review_power_tests::review_a_device_that_replaces_the_plug_between_tries_is_never_switched ... FAILED
+test power::retry_tests::a_silent_plug_ends_the_call_inside_the_bound ... ok
+test power::review_power_tests::review_a_protection_fault_is_final ... FAILED
+test power::review_power_tests::review_a_refusal_is_final_and_a_503_is_retried ... FAILED
+test power::review_power_tests::review_a_switch_made_with_every_reply_lost_is_sent_once ... ok
+test power::review_power_tests::review_a_name_that_resolves_elsewhere_is_never_trusted ... FAILED
+test power::retry_tests::a_slow_plug_is_answered_once_and_a_slower_one_is_a_miss ... ok
+test power::retry_tests::status_reads_are_not_held_for_a_call_and_cannot_fail_one ... ok
+test worker::plugretry_tests::a_clean_stop_tries_an_owed_light_off_and_leaves_the_record_if_it_fails ... ok
+test worker::plugretry_tests::an_owed_cut_never_switches_another_device ... ok
+test worker::plugretry_tests::an_owed_switch_off_is_dropped_by_a_new_run_and_never_fires_in_one ... ok
+test power::retry_tests::a_dead_plug_ends_the_call_inside_the_bound_and_then_gets_one_try ... ok
+test power::review_power_tests::review_dropping_stand_in_failed_calls ... ok
+test worker::plugretry_tests::the_fault_path_tries_both_plugs_whatever_the_other_did ... ok
+test worker::plugretry_tests::the_runs_end_tries_both_plugs_whatever_the_other_did ... ok
+test power::retry_tests::a_plug_that_drops_a_fraction_of_requests_never_fails_a_call ... ok
+
+failures:
+
+---- power::retry_tests::a_wrong_identity_is_refused_at_once_and_never_switched stdout ----
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+Light plug did not answer: 6 tries over 1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+
+thread 'power::retry_tests::a_wrong_identity_is_refused_at_once_and_never_switched' (30748) panicked at crates\strehl-capture\src\power-retry-tests.rs:163:5:
+assertion failed: started.elapsed() < Duration::from_millis(500)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- power::retry_tests::an_answer_is_final_whatever_it_says stdout ----
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Light outlet did not confirm the requested state
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Light outlet did not confirm the requested state
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Light outlet did not confirm the requested state
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Light outlet did not confirm the requested state
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Light outlet did not confirm the requested state
+Light plug did not answer: 6 tries over 1 s: Light outlet did not confirm the requested state
+
+thread 'power::retry_tests::an_answer_is_final_whatever_it_says' (13940) panicked at crates\strehl-capture\src\power-retry-tests.rs:243:5:
+assertion failed: !unanswered(&e)
+
+---- power::review_power_tests::review_a_device_that_replaces_the_plug_between_tries_is_never_switched stdout ----
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+Light plug did not answer: 6 tries over 1 s: Could not verify the configured Light Shelly on the LAN: Outlet identity mismatch
+
+thread 'power::review_power_tests::review_a_device_that_replaces_the_plug_between_tries_is_never_switched' (30052) panicked at crates\strehl-capture\src\review-power-tests.rs:390:5:
+assertion `left == right` failed: [("Shelly.GetDeviceInfo", 10.42.17.23), ("Switch.GetStatus", 10.42.17.23), ("Shelly.GetDeviceInfo", 10.42.17.23), ("Shelly.GetDeviceInfo", 10.42.17.23), ("Shelly.GetDeviceInfo", 10.42.17.23), ("Shelly.GetDeviceInfo", 10.42.17.23), ("Shelly.GetDeviceInfo", 10.42.17.23)]
+  left: 6
+ right: 2
+
+---- power::review_power_tests::review_a_protection_fault_is_final stdout ----
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Light plug reports a protection fault
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Light plug reports a protection fault
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Light plug reports a protection fault
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Light plug reports a protection fault
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Light plug reports a protection fault
+Light plug did not answer: 6 tries over 1 s: Light plug reports a protection fault
+
+thread 'power::review_power_tests::review_a_protection_fault_is_final' (10376) panicked at crates\strehl-capture\src\review-power-tests.rs:415:5:
+assertion failed: !unanswered(&e)
+
+---- power::review_power_tests::review_a_refusal_is_final_and_a_503_is_retried stdout ----
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Outlet refused Switch.Set
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Outlet refused Switch.Set
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Outlet refused Switch.Set
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Outlet refused Switch.Set
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Outlet refused Switch.Set
+Light plug did not answer: 6 tries over 1 s: Outlet refused Switch.Set
+
+thread 'power::review_power_tests::review_a_refusal_is_final_and_a_503_is_retried' (9720) panicked at crates\strehl-capture\src\review-power-tests.rs:436:5:
+Light plug did not answer: 6 tries over 1 s: Outlet refused Switch.Set
+
+---- power::review_power_tests::review_a_name_that_resolves_elsewhere_is_never_trusted stdout ----
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer: 6 tries over 4 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+
+thread 'power::review_power_tests::review_a_name_that_resolves_elsewhere_is_never_trusted' (3292) panicked at crates\strehl-capture\src\review-power-tests.rs:362:5:
+Light plug did not answer: 6 tries over 4 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+
+
+failures:
+    power::retry_tests::a_wrong_identity_is_refused_at_once_and_never_switched
+    power::retry_tests::an_answer_is_final_whatever_it_says
+    power::review_power_tests::review_a_device_that_replaces_the_plug_between_tries_is_never_switched
+    power::review_power_tests::review_a_name_that_resolves_elsewhere_is_never_trusted
+    power::review_power_tests::review_a_protection_fault_is_final
+    power::review_power_tests::review_a_refusal_is_final_and_a_503_is_retried
+
+test result: FAILED. 17 passed; 6 failed; 0 ignored; 0 measured; 318 filtered out; finished in 44.08s
+
+error: test failed, to rerun pass `-p strehl-capture --lib`

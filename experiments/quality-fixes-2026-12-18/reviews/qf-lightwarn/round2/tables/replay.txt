@@ -1,0 +1,47 @@
+== stack-1795371396674-6430.journal.jsonl
+after plane 8: The light fell 6 % over planes 4 to 8. If it goes on, pause until the light settles.
+after plane 9: The light fell 7 % over planes 1 to 9. If it goes on, pause until the light settles.
+after plane 12: The light fell 7 % over planes 4 to 12. If it goes on, pause until the light settles.
+after plane 72: The light changed 2 times, last between planes 71 and 72 (rose 8 %). If it goes on, pause until the light settles.
+after plane 73: The light changed 3 times, last between planes 72 and 73 (fell 5 %). If it goes on, pause until the light settles.
+after plane 77: The light changed 4 times, last between planes 76 and 77 (rose 4 %). If it goes on, pause until the light settles.
+after plane 83: The light changed 5 times, last between planes 82 and 83 (fell 5 %). If it goes on, pause until the light settles.
+end: During this capture the light rose 8 % between planes 71 and 72 (the largest of 4 steps, the last between planes 82 and 83), fell 7 % over planes 4 to 12, and changed 8 % between the shots of plane 70, which the stack corrects. If the picture shows it, let the light settle and capture again.
+== stack-1795433406862-8651.journal.jsonl
+after plane 41: The light rose 4 % between planes 41 and 42. If it goes on, pause until the light settles.
+after plane 45: The light changed 2 times, last between planes 44 and 45 (fell 5 %). Let the light settle, then take planes 42 to 44 again.
+after plane 57: The light changed 3 times, last over planes 45 to 57 (rose 6 %). If it goes on, pause until the light settles.
+after plane 57: The light changed 2 times, last between planes 44 and 45 (fell 5 %). Let the light settle, then take planes 42 to 44 again.
+after plane 73: The light changed 3 times, last between planes 72 and 73 (rose 5 %). If it goes on, pause until the light settles.
+end: During this capture the light rose 5 % between planes 72 and 73 (the largest of 3 steps, and the last). If the picture shows it, let the light settle and capture again.
+== stack-1795460665629-8651.journal.jsonl
+end: No sudden change: 199 planes compared, steps up to 0.8 % between neighbours, up to 1.4 % within 16 planes, shots of a plane within 0.9 %
+== stack-1796268703331-23913.journal.jsonl
+end: No sudden change: 182 planes compared, steps up to 2.1 % between neighbours, up to 3.7 % within 16 planes, shots of a plane within 2.5 %
+== stack-1796516720085-650.journal.jsonl
+end: No sudden change: 135 planes compared, steps up to 2.1 % between neighbours, up to 4.1 % within 16 planes, shots of a plane within 1.4 %
+== stack-1796555766941-2293.journal.jsonl
+after plane 6: The light fell 6 % between planes 5 and 6. If it goes on, pause until the light settles.
+after plane 7: The light changed 2 times, last between planes 6 and 7 (rose 11 %). If it goes on, pause until the light settles.
+after plane 19: The light changed 3 times, last between planes 18 and 19 (fell 5 %). If it goes on, pause until the light settles.
+after plane 20: The light changed 4 times, last between planes 19 and 20 (rose 9 %). Let the light settle, then take planes 6 to 19 again.
+after plane 21: The light changed 5 times, last between planes 20 and 21 (fell 6 %). Let the light settle, then take planes 6 to 20 again.
+after plane 22: The light changed 6 times, last between planes 21 and 22 (rose 8 %). If it goes on, pause until the light settles.
+after plane 65: The light changed 7 times, last over planes 53 to 65 (fell 6 %). If it goes on, pause until the light settles.
+after plane 94: The light changed 8 times, last between planes 93 and 94 (fell 5 %). If it goes on, pause until the light settles.
+after plane 96: The light changed 9 times, last between planes 95 and 96 (rose 7 %). If it goes on, pause until the light settles.
+after plane 104: The light changed 10 times, last between planes 103 and 104 (fell 4 %). If it goes on, pause until the light settles.
+after plane 105: The light changed 11 times, last between planes 104 and 105 (rose 5 %). If it goes on, pause until the light settles.
+after plane 121: The light changed 12 times, last between planes 120 and 121 (fell 7 %). If it goes on, pause until the light settles.
+after plane 122: The light changed 13 times, last between planes 121 and 122 (rose 6 %). If it goes on, pause until the light settles.
+end: During this capture the light rose 11 % between planes 6 and 7 (the largest of 12 steps, the last between planes 121 and 122), fell 6 % over planes 53 to 65, and changed 11 % between the shots of plane 6, which the stack corrects. If the picture shows it, let the light settle and capture again.
+== stack-1797591159745-115392.journal.jsonl
+after plane 23: The light fell 8 % between planes 22 and 23. If it goes on, pause until the light settles.
+after plane 24: The light changed 2 times, last between planes 23 and 24 (fell 5 %). If it goes on, pause until the light settles.
+after plane 26: The light changed 3 times, last between planes 25 and 26 (fell 7 %). If it goes on, pause until the light settles.
+after plane 27: The light changed 4 times, last between planes 26 and 27 (rose 9 %). If it goes on, pause until the light settles.
+after plane 28: The light changed 5 times, last between planes 27 and 28 (fell 5 %). If it goes on, pause until the light settles.
+after plane 31: The light changed 6 times, last between planes 30 and 31 (fell 5 %). If it goes on, pause until the light settles.
+after plane 32: The light changed 7 times, last between planes 31 and 32 (rose 9 %). If it goes on, pause until the light settles.
+after plane 33: The light changed 8 times, last between planes 32 and 33 (fell 8 %). If it goes on, pause until the light settles.
+end: During this capture the light rose 9 % between planes 26 and 27 (the largest of 8 steps, the last between planes 32 and 33), and changed 10 % between the shots of plane 26, which the stack corrects. If the picture shows it, let the light settle and capture again.

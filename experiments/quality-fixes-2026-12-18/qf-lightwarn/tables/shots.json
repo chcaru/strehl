@@ -1,0 +1,148 @@
+{
+ "ui_sha256": "58405588aa54d2d27afc40c9777cdd373060f5282e9fe873bdbb6010aed59eab",
+ "cli_sha256": "73e5451a7193151a832d5430c0e2151aa55f88051be22cd1b7909e1f3d9a4936",
+ "shots": {
+  "capture-steady.png": {
+   "fixture": "flight",
+   "exit": 0,
+   "out": "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\capture-steady.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\capture-steady.png.log\",\"pid\":33228,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":741214}}",
+   "err": ""
+  },
+  "capture-light-in-flight.png": {
+   "fixture": "flight+light",
+   "exit": 0,
+   "out": "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\capture-light-in-flight.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\capture-light-in-flight.png.log\",\"pid\":22196,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":752458}}",
+   "err": ""
+  },
+  "capture-light-ended.png": {
+   "fixture": "flight+light-done",
+   "exit": 0,
+   "out": "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\capture-light-ended.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\capture-light-ended.png.log\",\"pid\":33448,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":751154}}",
+   "err": ""
+  },
+  "stack-checks-light.png": {
+   "exit": 0,
+   "out": "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\stack-checks-light.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\png\\\\stack-checks-light.png.log\",\"pid\":26448,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1400],\"byte_length\":915426}}",
+   "err": ""
+  }
+ },
+ "follow_exit": 0,
+ "follow_light": [
+  "light           : member 1 of each plane against its neighbours (report only)",
+  "light           : The light changed during this capture: by up to 10 % between planes 51 and 52, by 8 % over planes 40 to 48, by up to 20 % between the shots of plane 56, and by 13 % over the stack. Check the light."
+ ],
+ "launch": [
+  0,
+  "y.json\",\"session\":\"\\\\\\\\?\\\\C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\shots\\\\agent-sessions\\\\session-b1a33b8ed5c4aa96cfce3c8f891767e0c29ac043c0a4133e9ae5707a91ee6396\\\\session.json\",\"build\":\"development\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\shots\\\\session\\\\ready.json.log\"}}",
+  ""
+ ],
+ "start_calls": [
+  [
+   0,
+   "{\"data\":{\"result\":{\"operation\":\"stack\",\"state\":\"queued\"},\"revision\":4}}",
+   ""
+  ]
+ ],
+ "checks": [
+  {
+   "fact": "20 of 20 \u00b7 none refused",
+   "mark": "fine",
+   "title": "Every plane read and placed"
+  },
+  {
+   "fact": "19 of 20 planes assembled from four shots \u00b7 1 rebuilt from where their shots landed (1 from 4 shots)",
+   "mark": "fine",
+   "title": "Four-shot planes"
+  },
+  {
+   "fact": "ON (sidecar), reference frame 10, 20 placed / 0 refused, 0.0 s \u00b7 held-out error not measured",
+   "mark": "fact",
+   "title": "Alignment"
+  },
+  {
+   "fact": "In-focus census 0.36 px (ordinary map 0.43 px) \u00b7 ordinary map chosen",
+   "mark": "fact",
+   "title": "In-focus alignment"
+  },
+  {
+   "fact": "Restored \u00b7 lens cutoff measured on this stack (0.856 cycles/px) \u00b7 8 of 8 tiles measured \u00b7 glints carried around the filter",
+   "mark": "fine",
+   "title": "Optical restoration"
+  },
+  {
+   "fact": "Used on 10 of 10 planes; highlights still clipped in the shortest exposure on 6 planes (41 to 51); colour there is not true (clipped colours lifted)",
+   "mark": "look",
+   "title": "Highlight groups"
+  },
+  {
+   "fact": "base members 0.060 / 0.049 px rms across / down over 20 groups; highlight members 0.068 / 0.054 px rms across / down over 10 groups",
+   "mark": "fact",
+   "title": "Stand stillness"
+  },
+  {
+   "fact": "8.74 % of samples brought into sRGB by the knee (limit 1.21)",
+   "mark": "fact",
+   "title": "Colour outside sRGB"
+  },
+  {
+   "fact": "Measured on this stack and applied",
+   "mark": "fine",
+   "title": "Colour fringe refinement"
+  },
+  {
+   "fact": "Field of view scaled to 0.9966 so every frame covers every pixel (0.3 % of the width dropped)",
+   "mark": "fine",
+   "title": "Field of view"
+  },
+  {
+   "fact": "No run of near-empty planes at either end",
+   "mark": "fact",
+   "title": "Empty planes at the ends"
+  },
+  {
+   "fact": "No recorded detail to place",
+   "mark": "fact",
+   "title": "Range covers the subject"
+  },
+  {
+   "fact": "Not measured for this render",
+   "mark": "fact",
+   "title": "Soft spots"
+  },
+  {
+   "fact": "No: changed by up to 10 % between planes 51 and 52, by 8 % over planes 40 to 48, by up to 20 % between the shots of plane 56, and by 13 % over the stack. Check the light.",
+   "mark": "look",
+   "title": "Light steady"
+  }
+ ],
+ "activities": {
+  "current": [],
+  "history": [
+   {
+    "action": {
+     "action": "reveal",
+     "path": "\\\\?\\C:\\strehl-scratch\\impl\\qf-lightwarn\\shots\\results\\strehl-1797894811759-22148-0\\result.tiff"
+    },
+    "finished": 1797894834,
+    "kind": "stack",
+    "log": "\\\\?\\C:\\strehl-scratch\\impl\\qf-lightwarn\\shots\\results\\strehl-1797894811759-22148-0\\render.log",
+    "outcome": "done",
+    "stack": 2,
+    "summary": "Stack saved",
+    "title": "Stack \u00b7 worst",
+    "took_seconds": 23.1725478
+   }
+  ],
+  "history_total": 1,
+  "queue_paused": false
+ },
+ "result_runs": [
+  "C:\\strehl-scratch\\impl\\qf-lightwarn\\shots\\results\\strehl-1797894811759-22148-0"
+ ],
+ "shutdown": [
+  0,
+  "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":28}}",
+  ""
+ ],
+ "run_unchanged": true
+}

@@ -1,0 +1,139 @@
+captures that warn: 30; the frames' mean light shows the change: 29; not shown: 1
+
+D:\StrehlCaptures\stack-1795069686364-20317  (planes 2)
+  step 1-2: median -5.32 %, frame mean -5.38 %, colours -4.7 -5.4 -5.4 -6.1, by links of two -, near-clip blocks 0 / 0 -> agrees
+  verdict: light
+
+D:\StrehlCaptures\stack-1795082306428-20449  (planes 6)
+  step 1-2: median -13.84 %, frame mean -13.87 %, colours -12.4 -13.9 -13.9 -15.5, by links of two -, near-clip blocks 0 / 0 -> agrees
+  window 1-5: warning -11.17 %, frame mean -11.27 % -> agrees
+  verdict: light
+
+D:\StrehlCaptures\stack-1795114440478-21246  (planes 6)
+  step 1-2: median -4.06 %, frame mean -4.09 %, colours -3.4 -4.1 -4.1 -4.6, by links of two -, near-clip blocks 0 / 0 -> agrees
+  window 1-5: warning -10.05 %, frame mean -10.25 % -> agrees
+  verdict: light
+
+D:\StrehlCaptures\stack-1795371396674-6430  (planes 162)
+  step 71-72: median +7.50 %, frame mean +7.52 %, colours 6.8 7.5 7.5 8.4, by links of two +7.47 %, near-clip blocks 0 / 0 -> agrees
+  window 70-78: warning +8.19 %, frame mean +8.10 % -> agrees
+  verdict: light
+
+D:\StrehlCaptures\stack-1795433406862-8651  (planes 136)
+  step 44-45: median -4.82 %, frame mean -4.82 %, colours -4.3 -4.8 -4.8 -5.4, by links of two -4.82 %, near-clip blocks 1 / 1 -> agrees
+  verdict: light
+
+D:\StrehlCaptures\stack-1795947971615-23060  (planes 216)
+  step 13-14: median +6.52 %, frame mean +3.87 %, colours 6.0 6.5 6.5 7.2, by links of two +6.56 %, near-clip blocks 249 / 264 -> DIFFERS
+  window 47-51: warning +7.17 %, frame mean +4.40 % -> DIFFERS
+  verdict: not shown
+
+D:\StrehlCaptures\stack-1796555766941-2293  (planes 135)
+  step 6-7: median +11.32 %, frame mean +9.17 %, colours 10.2 11.4 11.3 12.6, by links of two +11.29 %, near-clip blocks 25 / 27 -> agrees
+  window 19-23: warning +12.13 %, frame mean +9.32 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\ap-pass1\stack-1797643419242-115392  (planes 110)
+  window 121-125: warning -6.66 %, frame mean -5.51 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\ap-pass2\stack-1797644122160-115392  (planes 92)
+  step 61-62: median -14.89 %, frame mean -14.89 %, colours -13.0 -14.9 -14.9 -15.7, by links of two -, near-clip blocks 2 / 1 -> agrees
+  window 8-24: warning -15.43 %, frame mean -15.86 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\ap-pass3\stack-1797644771725-115392  (planes 86)
+  step 18-19: median -11.24 %, frame mean -11.20 %, colours -9.9 -11.3 -11.3 -12.0, by links of two -11.25 %, near-clip blocks 0 / 0 -> agrees
+  window 14-26: warning +16.38 %, frame mean +15.91 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\aperture\r1-f560-stack-1797628723523-115392  (planes 33)
+  step 29-30: median -4.74 %, frame mean -4.73 %, colours -4.3 -4.8 -4.7 -5.1, by links of two -4.73 %, near-clip blocks 5 / 6 -> agrees
+  window 14-30: warning -9.54 %, frame mean -8.94 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\aperture\r1-f630-stack-1797628798835-115392  (planes 33)
+  step 27-28: median -9.62 %, frame mean -9.62 %, colours -9.0 -9.6 -9.6 -10.6, by links of two -9.66 %, near-clip blocks 10 / 8 -> agrees
+  window 16-28: warning -13.77 %, frame mean -13.33 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\aperture\r1-f710-stack-1797628879577-115392  (planes 33)
+  window 1-17: warning -7.90 %, frame mean -7.45 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\aperture\r1-f800-stack-1797628965076-115392  (planes 33)
+  window 20-32: warning -5.73 %, frame mean -5.30 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\aperture\r2-f1100-stack-1797629182266-115392  (planes 33)
+  step 27-28: median +14.61 %, frame mean +14.74 %, colours 12.9 14.6 14.6 16.2, by links of two +14.57 %, near-clip blocks 10 / 14 -> agrees
+  window 11-27: warning -17.11 %, frame mean -16.74 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\aperture\r2-f630-stack-1797629485283-115392  (planes 33)
+  step 32-33: median -6.63 %, frame mean -6.60 %, colours -6.1 -6.6 -6.6 -7.3, by links of two -6.62 %, near-clip blocks 12 / 8 -> agrees
+  window 17-33: warning -9.80 %, frame mean -9.13 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\aperture\r2-f800-stack-1797629307581-115392  (planes 33)
+  step 24-25: median -6.56 %, frame mean -6.43 %, colours -5.7 -6.6 -6.6 -7.1, by links of two -6.45 %, near-clip blocks 12 / 13 -> agrees
+  window 9-25: warning -5.89 %, frame mean -5.42 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\p4-pass1\stack-1797649662650-115392  (planes 142)
+  step 9-10: median -5.06 %, frame mean -5.19 %, colours -4.6 -5.0 -5.1 -5.7, by links of two -, near-clip blocks 0 / 0 -> agrees
+  window 6-10: warning -7.33 %, frame mean -7.74 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\p4-pass2\stack-1797650557995-115392  (planes 98)
+  window 16-24: warning -6.32 %, frame mean -6.44 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\p4-pass3\stack-1797651230928-115392  (planes 96)
+  window 48-64: warning -5.78 %, frame mean -4.69 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\day12\pass1\stack-1797626167959-115392  (planes 110)
+  step 92-93: median +6.43 %, frame mean +6.40 %, colours 5.7 6.4 6.4 7.1, by links of two +6.43 %, near-clip blocks 16 / 19 -> agrees
+  window 49-61: warning -7.51 %, frame mean -7.15 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\night11\C\stack-1797596038605-115392  (planes 16)
+  step 11-12: median +5.70 %, frame mean +5.67 %, colours 5.1 5.7 5.7 6.3, by links of two +5.71 %, near-clip blocks 188 / 198 -> agrees
+  window 4-16: warning +6.40 %, frame mean +6.33 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\night11\C\stack-1797596621248-115392  (planes 8)
+  step 2-3: median -5.14 %, frame mean -5.33 %, colours -4.5 -5.1 -5.1 -5.6, by links of two -5.14 %, near-clip blocks 16 / 14 -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\night11\calibration\A5-survey-stack-1797590217326-115392  (planes 208)
+  step 213-214: median +21.06 %, frame mean +21.29 %, colours 18.6 21.1 21.1 23.3, by links of two -, near-clip blocks 15 / 17 -> agrees
+  window 292-296: warning -28.19 %, frame mean -27.89 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\night11\D-early-LIT-not-dark\stack-1797587073982-115392  (planes 4)
+  step 2-3: median +6.50 %, frame mean +6.45 %, colours 5.9 6.5 6.5 7.2, by links of two +6.52 %, near-clip blocks 124 / 132 -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\night11\D-early-LIT-not-dark\stack-1797587238568-115392  (planes 4)
+  step 2-3: median +29.83 %, frame mean +29.80 %, colours 26.3 29.8 29.8 33.2, by links of two +29.80 %, near-clip blocks 4 / 12 -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\night11\D-early-LIT-not-dark\stack-1797587448849-115392  (planes 2)
+  step 1-2: median -12.76 %, frame mean -12.73 %, colours -11.7 -12.8 -12.8 -14.0, by links of two -, near-clip blocks 96 / 89 -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\night11\E\stack-1797597086061-115392  (planes 2)
+  step 1-2: median +22.19 %, frame mean +22.06 %, colours 19.9 22.2 22.2 24.8, by links of two -, near-clip blocks 169 / 195 -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392  (planes 64)
+  step 26-27: median +9.48 %, frame mean +9.42 %, colours 8.5 9.5 9.5 10.5, by links of two +9.45 %, near-clip blocks 133 / 147 -> agrees
+  window 17-33: warning -23.35 %, frame mean -23.50 % -> agrees
+  verdict: light
+
+C:\strehl-scratch\impl\qf-rigsessions\s1\caps\stack-1797799379786-150415  (planes 8)
+  step 1-2: median -12.92 %, frame mean -12.96 %, colours -11.7 -12.9 -12.9 -14.2, by links of two -, near-clip blocks 8 / 7 -> agrees
+  window 1-5: warning -15.71 %, frame mean -15.76 % -> agrees
+  verdict: light

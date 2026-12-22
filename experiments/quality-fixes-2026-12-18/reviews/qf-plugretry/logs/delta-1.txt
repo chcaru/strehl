@@ -1,0 +1,229 @@
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\qf-review-plugretry\lane\crates\strehl-capture)
+warning: field `standbys` is never read
+  --> crates\strehl-capture\src\review2-worker-tests.rs:73:5
+   |
+70 | struct Rig {
+   |        --- field in this struct
+...
+73 |     standbys: Arc<AtomicUsize>,
+   |     ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `strehl-capture` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.61s
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\wt\qf-plugretry\target\debug\deps\strehl_capture-6e203189727e7d6f.exe)
+
+running 28 tests
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+test power::review2_power_tests::review_a_name_that_resolves_elsewhere_is_never_trusted ... ok
+test power::review2_power_tests::review_a_protection_fault_is_final ... ok
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: HTTP status server error (503 Service Unavailable) for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo)
+test power::review2_power_tests::review_a_device_that_replaces_the_plug_between_tries_is_never_switched ... ok
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: HTTP status server error (503 Service Unavailable) for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo)
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: HTTP status server error (503 Service Unavailable) for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo)
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: HTTP status server error (503 Service Unavailable) for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo)
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: HTTP status server error (503 Service Unavailable) for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo)
+Light plug did not answer: 6 tries over 1 s: Could not verify the configured Light Shelly on the LAN: HTTP status server error (503 Service Unavailable) for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo)
+REVIEW-503 Light plug did not answer: 6 tries over 1 s: Could not verify the configured Light Shelly on the LAN: HTTP status server error (503 Service Unavailable) for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo)
+REVIEW-503 identity requests: 6
+test power::review2_power_tests::review_a_refusal_is_final_and_a_503_is_retried ... ok
+test hold::power_tests::review_a_stale_record_does_not_cut_a_later_session ... ok
+test power::review2_power_tests::review_a_switch_made_with_every_reply_lost_is_sent_once ... ok
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.Set): operation timed out
+test hold::tests::session::review_a_sleep_during_a_close_waits_its_moment ... ok
+test hold::tests::session::review_a_session_end_during_a_close_waits_for_its_release ... ok
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+test hold::tests::session::review_a_close_during_a_session_end_keeps_its_wait ... ok
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 1 s: error sending request for url (http://10.42.17.23/rpc/Switch.Set): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW-DROPPING head: failed 0 of 30, wrong state 0
+test power::review2_power_tests::review_dropping_stand_in_failed_calls ... ok
+Light plug did not answer (try 3 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 1 s: error sending request for url (http://10.42.17.23/rpc/Switch.Set): operation timed out
+Light plug did not answer (try 5 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Camera plug did not answer (try 1 of 6); trying again in 1 s: error sending request for url (http://10.42.17.22/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer: 6 tries over 23 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW-TIMING silent plug, set, no name: 23.04 s
+test power::review2_power_tests::review_timing_silent_plug_no_name ... ok
+Light plug did not answer (try 3 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 5 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 1 s: error sending request for url (http://10.42.17.22/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer: 3 tries over 36 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+REVIEW-TIMING switch made on the last try: 36.44 s
+REVIEW last-try switch: Light plug did not answer: 3 tries over 36 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out; unanswered true; plug on true
+test power::review2_power_tests::review_a_switch_made_on_the_last_try_is_reported_as_unanswered ... ok
+test ptp::tests::properties_and_preview_are_bounded_and_not_assumed_offset_zero ... ok
+Light plug did not answer: 6 tries over 29 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW-TIMING silent plug, set, 1 s lookup: 29.06 s
+test power::review2_power_tests::review_timing_silent_plug_slow_name ... ok
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer: 5 tries over 34 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW-TIMING silent plug, set, name gives a second silent address: 34.07 s
+REVIEW second address tries: 5
+test power::review2_power_tests::review_timing_silent_plug_name_gives_another_silent_address ... ok
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 1 s: error sending request for url (http://10.42.17.22/rpc/Switch.GetStatus): operation timed out
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer: 4 tries over 41 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+REVIEW-TIMING deadline maximiser, set: 40.86 s
+REVIEW deadline maximiser words: Light plug did not answer: 4 tries over 41 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+REVIEW deadline maximiser identity requests: 4
+test power::review2_power_tests::review_timing_deadline_maximiser ... ok
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW2 standby lapse: after the run Some("The camera may still be on: its plug did not answer the switch-off; trying again every 0 s (Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out)"); standby_at true
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW2 mismatch: owed false; words Some("The camera was not switched off: Could not verify the configured Camera Shelly on the LAN: Outlet identity mismatch")
+REVIEW2 standby lapse: camera plug on true; owed false; words Some("The camera was not switched off: Connect the camera first so Strehl can confirm standby before cutting power"); message "Capture saved; studio power needs attention: Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out"; engaged true
+
+thread 'worker::review2_worker_tests::review2_a_camera_in_confirmed_standby_is_cut_after_a_long_silence' (33716) panicked at crates\strehl-capture\src\review2-worker-tests.rs:198:5:
+the camera in standby was left on after its plug answered
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test worker::review2_worker_tests::review2_a_camera_in_confirmed_standby_is_cut_after_a_long_silence ... FAILED
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 4 of 6); trying again in 1 s: error sending request for url (http://10.42.17.22/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW2 disconnect: owed false; camera plug on true; words None
+test worker::review2_worker_tests::review2_disconnect_drops_an_owed_cut ... ok
+Light plug did not answer: 6 tries over 7 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW2 mismatch then the plug: camera plug on true; owed false; words Some("The camera was not switched off: Could not verify the configured Camera Shelly on the LAN: Outlet identity mismatch")
+
+thread 'worker::review2_worker_tests::review2_a_wrong_identity_while_the_plug_is_away_does_not_end_the_debt' (33148) panicked at crates\strehl-capture\src\review2-worker-tests.rs:228:5:
+the debt ended on another device's answer; the camera is on
+test worker::review2_worker_tests::review2_a_wrong_identity_while_the_plug_is_away_does_not_end_the_debt ... FAILED
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW clean stop words: the camera was powered off; the studio light could not be switched off (Light plug still does not answer (one try: its last call ran out of tries): Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out): the record is left for the watchdog
+test worker::review_worker_tests::review_a_clean_stop_cuts_the_camera_even_when_the_owed_light_fails ... ok
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 2 of 6); trying again in 1 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+Light plug did not answer: 6 tries over 7 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW-TIMING a command behind an owed try (fixture: 1 s wait, 0.1 s between tries): 0.77 s
+test worker::review_worker_tests::review_a_command_can_wait_a_whole_call_behind_an_owed_try ... ok
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer: 5 tries over 33 s: error sending request for url (http://10.42.17.22/rpc/Switch.GetStatus): operation timed out
+REVIEW-TIMING slow plug, read lost: 33.06 s
+test power::review2_power_tests::review_timing_slow_plug_read ... ok
+Light plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer: 6 tries over 7 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW after a move: owed light true
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 1 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW restart (camera owed): start words Some("Strehl stopped while it managed the camera's power: at this start it switched the camera and the light off. Connect to switch the camera on.")
+test worker::review_worker_tests::review_a_restart_with_an_owed_camera_cut_cuts_the_camera ... ok
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Light plug did not answer: 6 tries over 7 s: Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW restart (light owed): start words None; records left []
+
+thread 'worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off' (35124) panicked at crates\strehl-capture\src\review-worker-tests.rs:424:5:
+the restart left the light on with nothing owed
+test worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off ... FAILED
+Camera plug did not answer (try 2 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 3 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+test worker::review_worker_tests::review_a_focus_move_does_not_drop_an_owed_light_off ... ok
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 4 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer (try 5 of 6); trying again in 0.1 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+Camera plug did not answer: 6 tries over 7 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://10.42.17.22/rpc/Shelly.GetDeviceInfo): operation timed out
+REVIEW owed-but-off words: None
+test worker::review_worker_tests::review_an_owed_cut_whose_plug_reads_off_is_settled ... ok
+REVIEW unconfirmed standby: standbys 1 camera sets [] owed false words Some("The camera was not switched off: Connect the camera first so Strehl can confirm standby before cutting power")
+test worker::review_worker_tests::review_an_owed_cut_never_cuts_a_camera_whose_standby_is_unconfirmed ... ok
+Light plug did not answer: 3 tries over 37 s: error sending request for url (http://10.42.17.23/rpc/Switch.GetStatus): operation timed out
+REVIEW-TIMING slow plug, switch lost, read-back lost: 36.87 s
+test power::review2_power_tests::review_timing_slow_plug_that_loses_the_switch ... ok
+
+failures:
+
+failures:
+    worker::review2_worker_tests::review2_a_camera_in_confirmed_standby_is_cut_after_a_long_silence
+    worker::review2_worker_tests::review2_a_wrong_identity_while_the_plug_is_away_does_not_end_the_debt
+    worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off
+
+test result: FAILED. 25 passed; 3 failed; 0 ignored; 0 measured; 323 filtered out; finished in 65.44s
+
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit=101 seconds=88 free_gb=143

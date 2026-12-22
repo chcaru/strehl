@@ -1,0 +1,27 @@
+# The review's tests on fedf2683e (before) and on this version (after); command in the record, section 6.
+## before (fedf2683e)
+test worker::review_worker_tests::review_a_clean_stop_cuts_the_camera_even_when_the_owed_light_fails ... FAILED
+test worker::review_worker_tests::review_a_focus_move_does_not_drop_an_owed_light_off ... FAILED
+test worker::review_worker_tests::review_a_restart_with_an_owed_camera_cut_cuts_the_camera ... ok
+test worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off ... FAILED
+test worker::review_worker_tests::review_a_command_can_wait_a_whole_call_behind_an_owed_try ... FAILED
+test worker::review_worker_tests::review_an_owed_cut_never_cuts_a_camera_whose_standby_is_unconfirmed ... FAILED
+test worker::review_worker_tests::review_an_owed_cut_whose_plug_reads_off_is_settled ... FAILED
+REVIEW clean stop words: the studio light could not be switched off (Light plug still does not answer (one try: its last call ran out of tries): Could not verify the configured Light Shelly on the LAN: error sending request for url (http://10.42.17.23/rpc/Shelly.GetDeviceInfo): operation timed out): the record is left for the watchdog
+REVIEW after a move: owed light false
+REVIEW restart (light owed): start words None; records left []
+REVIEW-TIMING a command behind an owed try (fixture: 1 s wait, 0.1 s between tries): 6.32 s
+REVIEW unconfirmed standby: standbys 1 camera sets ["off"] owed false words None
+REVIEW until(settled) timed out: Complete Some("The camera is still on: its plug did not switch off; trying again every 2 s (Camera outlet is already off; check its power source)")
+REVIEW owed-but-off words: Some("The camera is still on: its plug did not switch off; trying again every 2 s (Camera outlet is already off; check its power source)")
+## after (final tree, full run)
+test worker::review_worker_tests::review_a_clean_stop_cuts_the_camera_even_when_the_owed_light_fails ... ok
+test worker::review_worker_tests::review_a_command_can_wait_a_whole_call_behind_an_owed_try ... ok
+test worker::review_worker_tests::review_a_focus_move_does_not_drop_an_owed_light_off ... ok
+test worker::review_worker_tests::review_a_restart_with_an_owed_camera_cut_cuts_the_camera ... ok
+test worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off ... FAILED
+test worker::review_worker_tests::review_an_owed_cut_whose_plug_reads_off_is_settled ... ok
+test worker::review_worker_tests::review_an_owed_cut_never_cuts_a_camera_whose_standby_is_unconfirmed ... ok
+## timings (final tree, --nocapture)
+TIMING slowest set on the fixture: 3 tries, 10.54 s
+REVIEW-TIMING a command behind an owed try (fixture: 1 s wait, 0.1 s between tries): 0.76 s
