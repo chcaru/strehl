@@ -636,6 +636,22 @@ branch.
 - **Pictures left out:** 58 are only on the lanes' branches. No record names 50 of them; the other eight
   are screenshots that the light warning's record cites by pattern (`pw-*.png`).
 
+### The jewel beetle and what it showed (2026-12-21 and 22)
+
+None of these lanes' code is on main. The switches named are off by default, on the lanes' branches.
+
+| Lane | What it found or built | State |
+| --- | --- | --- |
+| [qf-javanica](qf-javanica.md) | A new subject, a jewel beetle, captured whole three times, and ten planes at 6 s and at 25 s. At 25 s eight of ten groups slipped, at 6 s two of ten | done, not reviewed |
+| [qf-javanicafinish](qf-javanicafinish.md) | The beetle's finished picture, from one pass. The three passes joined are no better | done, not reviewed |
+| [qf-unionnoise](qf-unionnoise.md) | Why three passes are no better: the dark body's coloured speckle is the animal's own. Two more stops of light do not make the finished dark body look cleaner | done, nothing to build; not reviewed |
+| [Light source](../../docs/proposals/2026-12-light-source.md) | What a brighter lamp could be. Two diffused LED heads come before flash; no purchase is recommended yet | investigation, not reviewed |
+| [qf-javanicahunt](qf-javanicahunt.md) | The whole finished picture inspected: 196 places listed and ranked. The most visible faults are parts outside the captured depth. The program's worst new one is skin texture lost beside bright things | done, not reviewed |
+| [qf-haze](qf-haze.md) | Why that texture is lost: beside bright things the coarse levels of the fold take planes far out of focus. One remedy (`STREHL_PYRAMID_COARSE_LIMIT`) is not fit; a second passes most conditions in a replay | open; not reviewed |
+| [qf-hotsites](qf-hotsites.md) | Hot sensor sites draw dashed lines at long exposures; `STREHL_HOT_SITES=stack` takes them out | [reviewed](reviews/qf-hotsites.md), fit to merge switched off; timings, a CPU-fold render and a rule for the ground key's threshold owed before it is on by default |
+| [qf-flakeline](qf-flakeline.md) | A dark line round bright flakes, made by the merge where highlight groups are used. `STREHL_HIGHLIGHT_VARIANCE=rank` mends it and harms the brightest places on a stack held out | [reviewed](reviews/qf-flakeline.md), not fit in this form; two revised forms not fit |
+| [Review of qf-specks](reviews/qf-specks.md) | `STREHL_SITE_HITS=reject` on the beetle: 66 repairs, none on a real point of light | fit, off by default; timings and CPU fold owed |
+
 ### The root's decisions
 
 - The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
