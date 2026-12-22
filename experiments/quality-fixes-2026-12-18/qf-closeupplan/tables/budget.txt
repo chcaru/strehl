@@ -1,0 +1,16 @@
+plan                                              n  RAWs  shoot   held  start     GB   need
+shoot, held (with the 900 s settle) and start (from Start) in minutes; need = free GB Start asks for
+LOW    56,152-62,137, both rungs, 0 retakes     178  2136    145    160    173   76.8  116.3
+LIKELY 56,086-62,386, both rungs, 6 retakes     187  2268    156    171    184   81.8  122.1
+HIGH   54,082-62,100, both rungs, 24 retakes    237  2940    209    224    237  106.7  154.5
+likely span, both rungs every 2nd, 6 retakes    187  1524    135    150    163   58.8   82.0
+likely span, 1.3 s rung every plane, 6 ret.     187  1520    141    156    170   62.0   81.7
+likely span, no rungs, 6 retakes                187   772    114    129    142   35.6   41.4
+half of the likely span, both rungs, 3 ret.      94  1140     78     93    107   41.1   61.9
+narrow span, step 17, both rungs every 2nd      354  2856    252    267    280  110.1  153.9
+likely span, both rungs, twice the light        187  2268     97    112    126   81.8  122.1
+
+cap 90 min: about 92 planes with both rungs before the release
+cap 120 min: about 129 planes with both rungs before the release
+cap 200 min: about 227 planes with both rungs before the release
+direct pairs of the alignment at spans 1..32 (6n - 63): {64: 321, 135: 747, 178: 1005, 187: 1059, 237: 1359} (64 and 135: as logged, 321 and 747)

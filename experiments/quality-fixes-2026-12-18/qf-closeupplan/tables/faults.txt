@@ -1,0 +1,4 @@
+stack-1794466222200-2273: 0 groups, uncertain: Focus did not read back the requested position; capture stopped
+stack-1794611465892-9543: 0 groups, uncertain: USB event read failed: -7
+stack-1795583186775-12502: 15 groups, uncertain: Focus did not reach and hold target 61892; no exposure
+161 captures, 4982 groups, 19 captures of 100 groups or more; ends {'uncertain': 3, 'complete': 156, 'stopped': 2}

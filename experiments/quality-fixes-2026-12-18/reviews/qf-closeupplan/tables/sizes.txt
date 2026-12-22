@@ -1,0 +1,10 @@
+as the camera wrote it 125.722624 MB
+512 RAWs, largest stored 46.877449 MB
+  over 40 MB: 256 RAWs, mean 46.15 MB, stored 46.15 MB
+  30 to 40 MB: 128 RAWs, mean 35.28 MB, stored 35.28 MB
+  under 30 MB: 128 RAWs, mean 26.43 MB, stored 26.43 MB
+a plane with every tier: 0.431 GB
+  187 planes: writes 81 GB, Start asks at least 122 GB
+  210 planes: writes 91 GB, Start asks at least 137 GB
+C:/ 180.4 GB free
+D:/ 59.4 GB free

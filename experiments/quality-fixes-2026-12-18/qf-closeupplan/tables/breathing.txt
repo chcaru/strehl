@@ -1,0 +1,6 @@
+S4 64 planes over 1071 units: g -0.00929 to +0.00911; slope 1.726e-05 a unit, largest departure from a line 7.9e-05
+   over 6324 units, reference in the middle: +-5.5 % at the ends; field kept about 0.945; corner of a plane (2,856 plane px out) moves 156 plane px
+   a pair 32 planes apart at step 34 (1,088 units): 1.88 %, 54 plane px at the corner; night 11 at step 17: 27
+S3 64 planes over 1071 units: g -0.01050 to +0.00922; slope 1.864e-05 a unit, largest departure from a line 4.2e-04
+   over 6324 units, reference in the middle: +-5.9 % at the ends; field kept about 0.941; corner of a plane (2,856 plane px out) moves 168 plane px
+   a pair 32 planes apart at step 34 (1,088 units): 2.03 %, 58 plane px at the corner; night 11 at step 17: 29

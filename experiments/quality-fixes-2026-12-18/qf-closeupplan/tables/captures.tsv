@@ -1,0 +1,18 @@
+name	kind	planned	planes	shots	step	rungs	base_s	minutes	s_plane	median_gap	retakes	reactions	marked	outcome	raws	gb	mb_base	mb_max	mb_other	events
+stack-1794689213508-11226	plan	107	107	1	8	-	?	9.4	5.28	5.28	0	0	0	complete	107	6.44	60.2	71.6		
+stack-1794689780304-11226	plan	107	107	4	8	-	?	24.7	13.84	12.78	0	0	0	complete	428	25.82	60.3	71.0		
+stack-1794785495615-11226	plan	196	196	1	8	-	?	21.6	6.61	6.61	0	0	0	complete	196	12.8	65.3	67.5		
+stack-1794786793543-11226	plan	196	196	4	8	-	?	53.6	16.4	16.39	0	0	0	complete	784	51.21	65.3	67.6		
+stack-1795300522964-6430	plan	211	211	4	7	-	?	28.6	8.12	5.75	49	0	0	complete	1040	32.5	31.3	32.9		retake_exhausted=7 retake_focus=49 retake_intent=49
+stack-1795371396674-6430	plan	162	162	4	5	-	?	27.7	10.26	7.06	45	0	0	complete	828	36.86	44.5	48.9		retake_exhausted=9 retake_focus=45 retake_intent=45
+stack-1795433406862-8651	plan	136	136	4	10	-	?	42.8	18.9	12.53	51	0	0	complete	748	30.71	41.1	42.7		retake_exhausted=1 retake_focus=51 retake_intent=51
+stack-1795460665629-8651	plan	199	199	4	7	-	?	21.4	6.47	6.14	6	0	0	complete	820	25.96	31.7	33.0		retake_focus=6 retake_intent=6
+stack-1795476520452-8651	plan	153	153	4	13	-	?	22.1	8.68	6.1	37	0	0	complete	760	29.82	39.2	39.8		retake_exhausted=1 retake_focus=37 retake_intent=37
+stack-1795713444768-14989	plan	151	151	4	8	{"every": 2, "shutter": 65576}	1.3	30.8	12.22	11.33	11	0	0	complete	952	31.63	38.2	40.8	22.6	retake_focus=11 retake_intent=11
+stack-1795860804269-14989	plan	216	216	4	14	{"every": 2, "shutter": 65596}	1	47.5	13.21	12.79	63	0	0	complete	1548	50.26	36.4	37.0	22.2	retake_exhausted=4 retake_focus=63 retake_intent=63
+stack-1795947971615-23060	plan	216	216	4	14	{"every": 2, "shutter": 65596}	2.5	55.6	15.44	17.43	0	0	0	complete	1296	46.15	42.3	43.3	22.2	
+stack-1796268703331-23913	plan	182	182	4	7	{"every": 2, "shutter": 65566}	2.5	49.3	16.26	17.57	8	0	0	complete	1124	35.25	35.6	38.7	22.5	retake_focus=8 retake_intent=8
+stack-1796516720085-650	plan	135	135	4	6	{"every": 2, "shutter": 65551}	0.4	16.6	7.36	7.3	0	0	0	complete	812	22.37	28.9	30.6	24.8	
+stack-1796555766941-2293	plan	135	135	4	6	{"every": 2, "shutter": 65551, "shorter": 65661}	0.4	20.7	9.21	9.2	0	0	0	complete	1084	28.35	28.9	30.6	23.4	
+stack-1796590004308-2293	plan	99	99	4	8	{"every": 2, "shutter": 65556, "shorter": 65736}	0.5	17.1	10.37	13.48	8	0	0	complete	828	38.5	58.6	65.0	33.5	retake_focus=8 retake_intent=8
+stack-1796648455445-2293	plan	99	99	4	8	{"every": 2, "shutter": 65546, "shorter": 65636}	1	19.2	11.65	11.51	0	2	0	complete	796	38.42	61.7	68.2	34.9	highlight_reaction=2
