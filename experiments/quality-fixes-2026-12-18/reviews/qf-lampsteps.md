@@ -46,9 +46,10 @@ change that the weave measure barely sees: 10 % in blue reads 0.38 % weave, whil
 **Recommended scope, in order:**
 1. Build the warning: the Checks sentence and the live line during capture, on member 1, threshold on abrupt steps.
    It is cheap, protects every future capture and would have saved night 11 (ARGUED).
-2. Do not build the correction now. No published capture gains, and the failed lamp is replaced. If a later capture
-   needs it, build it behind a default-off switch with items 1 to 4 above. Then show it on night 11 and the ladder,
-   and show the five published byte-identical by render (ARGUED).
+2. Do not build the correction now. No published capture gains. (The lamp's bulb was reported failed; its
+   replacement is not confirmed.) If a later capture needs it, build it behind a default-off switch with items 1
+   to 4 above. Then show it on night 11 and the ladder, and show the five published byte-identical by render
+   (ARGUED).
 
 ## a. The gate, and a causal placebo
 
@@ -258,7 +259,8 @@ and display, where the change does not show). Captions in `qf-lampsteps/crops/n1
 
 - **Which captures gain (MEASURED by the proposal's own estimator, section d).** Only those with a failing or
   switching lamp: night 11 (largest member-1 step 9.48 %), the 12-06 ladder (11.32 %), rig sessions 1 and 2. None is
-  published. The five published captures stay at gains of 1. The lamp that failed on night 11 has been replaced.
+  published. The five published captures stay at gains of 1. The lamp was unsteady on night 11 and stopped
+  giving light on 2026-12-20; its bulb was reported failed, and its replacement is not confirmed.
 - **What the correction would buy on night 11 (MEASURED, ARGUED for visibility).** The eye's veil at 16 to 48 px
   falls by 66 to 85 % in the lift; in the finished files that is invisible at Web size and faint in HDR (g).
 - **What the warning buys (ARGUED).** Night 11's light fell in ten steps over about ten minutes before the bulb
