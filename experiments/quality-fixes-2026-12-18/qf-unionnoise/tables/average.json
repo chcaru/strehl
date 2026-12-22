@@ -1,0 +1,403 @@
+{
+ "gain to the first": [
+  1.0,
+  0.968116819858551,
+  0.953313946723938
+ ],
+ "pass 2": {
+  "shift, px, median and 90th of textured tiles": [
+   0.532,
+   0.705
+  ],
+  "left at the end, px": [
+   0.008,
+   0.017
+  ]
+ },
+ "pass 3": {
+  "shift, px, median and 90th of textured tiles": [
+   0.609,
+   0.817
+  ],
+  "left at the end, px": [
+   0.009,
+   0.018
+  ]
+ },
+ "fine, under 1 px": {
+  "0.4 to 3 nits": {
+   "flattest tenth": {
+    "noise of one pass, % of light": 8.55,
+    "detail of pass 1, % of light": 26.63,
+    "detail, plain mean over pass 1": 0.943,
+    "detail, laid mean over pass 1": 1.006,
+    "robust: pass 1, plain mean, laid mean": [
+     5.14,
+     4.08,
+     4.06
+    ]
+   },
+   "next to a quarter": {
+    "noise of one pass, % of light": 8.53,
+    "detail of pass 1, % of light": 40.65,
+    "detail, plain mean over pass 1": 0.97,
+    "detail, laid mean over pass 1": 1.001,
+    "robust: pass 1, plain mean, laid mean": [
+     6.97,
+     5.86,
+     5.87
+    ]
+   },
+   "middle fifth": {
+    "noise of one pass, % of light": 9.68,
+    "detail of pass 1, % of light": 49.45,
+    "detail, plain mean over pass 1": 0.963,
+    "detail, laid mean over pass 1": 1.002,
+    "robust: pass 1, plain mean, laid mean": [
+     9.35,
+     8.11,
+     8.17
+    ]
+   },
+   "all but the loudest 2 %": {
+    "noise of one pass, % of light": 12.61,
+    "detail of pass 1, % of light": 46.67,
+    "detail, plain mean over pass 1": 0.981,
+    "detail, laid mean over pass 1": 1.013,
+    "robust: pass 1, plain mean, laid mean": [
+     9.27,
+     8.03,
+     8.08
+    ]
+   }
+  },
+  "3 to 30 nits": {
+   "flattest tenth": {
+    "noise of one pass, % of light": 6.53,
+    "detail of pass 1, % of light": 22.78,
+    "detail, plain mean over pass 1": 0.977,
+    "detail, laid mean over pass 1": 1.014,
+    "robust: pass 1, plain mean, laid mean": [
+     4.68,
+     4.14,
+     4.2
+    ]
+   },
+   "next to a quarter": {
+    "noise of one pass, % of light": 6.49,
+    "detail of pass 1, % of light": 24.67,
+    "detail, plain mean over pass 1": 0.934,
+    "detail, laid mean over pass 1": 0.989,
+    "robust: pass 1, plain mean, laid mean": [
+     6.33,
+     5.92,
+     6.03
+    ]
+   },
+   "middle fifth": {
+    "noise of one pass, % of light": 5.61,
+    "detail of pass 1, % of light": 26.1,
+    "detail, plain mean over pass 1": 0.974,
+    "detail, laid mean over pass 1": 1.008,
+    "robust: pass 1, plain mean, laid mean": [
+     9.15,
+     8.74,
+     8.94
+    ]
+   },
+   "all but the loudest 2 %": {
+    "noise of one pass, % of light": 6.5,
+    "detail of pass 1, % of light": 30.16,
+    "detail, plain mean over pass 1": 0.973,
+    "detail, laid mean over pass 1": 1.006,
+    "robust: pass 1, plain mean, laid mean": [
+     9.06,
+     8.66,
+     8.85
+    ]
+   }
+  }
+ },
+ "1 to 2 px": {
+  "0.4 to 3 nits": {
+   "flattest tenth": {
+    "noise of one pass, % of light": 4.44,
+    "detail of pass 1, % of light": 42.19,
+    "detail, plain mean over pass 1": 0.979,
+    "detail, laid mean over pass 1": 1.002,
+    "robust: pass 1, plain mean, laid mean": [
+     4.83,
+     4.62,
+     4.67
+    ]
+   },
+   "next to a quarter": {
+    "noise of one pass, % of light": 17.23,
+    "detail of pass 1, % of light": 57.56,
+    "detail, plain mean over pass 1": 1.049,
+    "detail, laid mean over pass 1": 1.062,
+    "robust: pass 1, plain mean, laid mean": [
+     7.31,
+     7.1,
+     7.17
+    ]
+   },
+   "middle fifth": {
+    "noise of one pass, % of light": 4.0,
+    "detail of pass 1, % of light": 55.28,
+    "detail, plain mean over pass 1": 0.997,
+    "detail, laid mean over pass 1": 1.008,
+    "robust: pass 1, plain mean, laid mean": [
+     10.26,
+     10.1,
+     10.22
+    ]
+   },
+   "all but the loudest 2 %": {
+    "noise of one pass, % of light": 7.9,
+    "detail of pass 1, % of light": 59.21,
+    "detail, plain mean over pass 1": 0.999,
+    "detail, laid mean over pass 1": 1.013,
+    "robust: pass 1, plain mean, laid mean": [
+     10.18,
+     10.03,
+     10.13
+    ]
+   }
+  },
+  "3 to 30 nits": {
+   "flattest tenth": {
+    "noise of one pass, % of light": 2.85,
+    "detail of pass 1, % of light": 29.51,
+    "detail, plain mean over pass 1": 0.98,
+    "detail, laid mean over pass 1": 1.001,
+    "robust: pass 1, plain mean, laid mean": [
+     5.93,
+     5.86,
+     5.92
+    ]
+   },
+   "next to a quarter": {
+    "noise of one pass, % of light": 2.52,
+    "detail of pass 1, % of light": 28.29,
+    "detail, plain mean over pass 1": 1.004,
+    "detail, laid mean over pass 1": 1.01,
+    "robust: pass 1, plain mean, laid mean": [
+     7.81,
+     7.76,
+     7.84
+    ]
+   },
+   "middle fifth": {
+    "noise of one pass, % of light": 3.09,
+    "detail of pass 1, % of light": 30.23,
+    "detail, plain mean over pass 1": 0.989,
+    "detail, laid mean over pass 1": 1.012,
+    "robust: pass 1, plain mean, laid mean": [
+     10.85,
+     10.81,
+     10.92
+    ]
+   },
+   "all but the loudest 2 %": {
+    "noise of one pass, % of light": 3.29,
+    "detail of pass 1, % of light": 36.87,
+    "detail, plain mean over pass 1": 0.992,
+    "detail, laid mean over pass 1": 1.007,
+    "robust: pass 1, plain mean, laid mean": [
+     10.75,
+     10.72,
+     10.81
+    ]
+   }
+  }
+ },
+ "2 to 4 px": {
+  "0.4 to 3 nits": {
+   "flattest tenth": {
+    "noise of one pass, % of light": 1.82,
+    "detail of pass 1, % of light": 29.33,
+    "detail, plain mean over pass 1": 0.996,
+    "detail, laid mean over pass 1": 1.004,
+    "robust: pass 1, plain mean, laid mean": [
+     7.19,
+     7.12,
+     7.14
+    ]
+   },
+   "next to a quarter": {
+    "noise of one pass, % of light": 2.74,
+    "detail of pass 1, % of light": 31.27,
+    "detail, plain mean over pass 1": 0.996,
+    "detail, laid mean over pass 1": 1.01,
+    "robust: pass 1, plain mean, laid mean": [
+     9.97,
+     9.95,
+     9.98
+    ]
+   },
+   "middle fifth": {
+    "noise of one pass, % of light": 2.13,
+    "detail of pass 1, % of light": 49.15,
+    "detail, plain mean over pass 1": 0.996,
+    "detail, laid mean over pass 1": 1.005,
+    "robust: pass 1, plain mean, laid mean": [
+     14.11,
+     14.12,
+     14.18
+    ]
+   },
+   "all but the loudest 2 %": {
+    "noise of one pass, % of light": 7.17,
+    "detail of pass 1, % of light": 72.98,
+    "detail, plain mean over pass 1": 1.009,
+    "detail, laid mean over pass 1": 1.013,
+    "robust: pass 1, plain mean, laid mean": [
+     13.97,
+     13.97,
+     14.04
+    ]
+   }
+  },
+  "3 to 30 nits": {
+   "flattest tenth": {
+    "noise of one pass, % of light": 0.99,
+    "detail of pass 1, % of light": 13.77,
+    "detail, plain mean over pass 1": 1.008,
+    "detail, laid mean over pass 1": 1.006,
+    "robust: pass 1, plain mean, laid mean": [
+     7.52,
+     7.48,
+     7.55
+    ]
+   },
+   "next to a quarter": {
+    "noise of one pass, % of light": 1.21,
+    "detail of pass 1, % of light": 21.69,
+    "detail, plain mean over pass 1": 1.009,
+    "detail, laid mean over pass 1": 1.007,
+    "robust: pass 1, plain mean, laid mean": [
+     9.65,
+     9.63,
+     9.66
+    ]
+   },
+   "middle fifth": {
+    "noise of one pass, % of light": 1.62,
+    "detail of pass 1, % of light": 35.42,
+    "detail, plain mean over pass 1": 1.003,
+    "detail, laid mean over pass 1": 1.007,
+    "robust: pass 1, plain mean, laid mean": [
+     14.36,
+     14.39,
+     14.44
+    ]
+   },
+   "all but the loudest 2 %": {
+    "noise of one pass, % of light": 2.15,
+    "detail of pass 1, % of light": 46.42,
+    "detail, plain mean over pass 1": 1.002,
+    "detail, laid mean over pass 1": 1.009,
+    "robust: pass 1, plain mean, laid mean": [
+     14.16,
+     14.22,
+     14.26
+    ]
+   }
+  }
+ },
+ "4 to 8 px": {
+  "0.4 to 3 nits": {
+   "flattest tenth": {
+    "noise of one pass, % of light": 0.75,
+    "detail of pass 1, % of light": 14.26,
+    "detail, plain mean over pass 1": 0.999,
+    "detail, laid mean over pass 1": 1.006,
+    "robust: pass 1, plain mean, laid mean": [
+     8.01,
+     8.03,
+     8.02
+    ]
+   },
+   "next to a quarter": {
+    "noise of one pass, % of light": 0.81,
+    "detail of pass 1, % of light": 20.46,
+    "detail, plain mean over pass 1": 1.003,
+    "detail, laid mean over pass 1": 1.008,
+    "robust: pass 1, plain mean, laid mean": [
+     11.24,
+     11.29,
+     11.3
+    ]
+   },
+   "middle fifth": {
+    "noise of one pass, % of light": 0.99,
+    "detail of pass 1, % of light": 35.41,
+    "detail, plain mean over pass 1": 1.007,
+    "detail, laid mean over pass 1": 1.007,
+    "robust: pass 1, plain mean, laid mean": [
+     18.15,
+     18.2,
+     18.26
+    ]
+   },
+   "all but the loudest 2 %": {
+    "noise of one pass, % of light": 1.84,
+    "detail of pass 1, % of light": 64.79,
+    "detail, plain mean over pass 1": 1.003,
+    "detail, laid mean over pass 1": 1.006,
+    "robust: pass 1, plain mean, laid mean": [
+     17.88,
+     17.95,
+     17.99
+    ]
+   }
+  },
+  "3 to 30 nits": {
+   "flattest tenth": {
+    "noise of one pass, % of light": 0.43,
+    "detail of pass 1, % of light": 10.86,
+    "detail, plain mean over pass 1": 1.006,
+    "detail, laid mean over pass 1": 1.006,
+    "robust: pass 1, plain mean, laid mean": [
+     7.42,
+     7.45,
+     7.42
+    ]
+   },
+   "next to a quarter": {
+    "noise of one pass, % of light": 0.53,
+    "detail of pass 1, % of light": 16.1,
+    "detail, plain mean over pass 1": 1.008,
+    "detail, laid mean over pass 1": 1.007,
+    "robust: pass 1, plain mean, laid mean": [
+     10.61,
+     10.65,
+     10.64
+    ]
+   },
+   "middle fifth": {
+    "noise of one pass, % of light": 0.8,
+    "detail of pass 1, % of light": 30.63,
+    "detail, plain mean over pass 1": 1.008,
+    "detail, laid mean over pass 1": 1.008,
+    "robust: pass 1, plain mean, laid mean": [
+     18.47,
+     18.6,
+     18.61
+    ]
+   },
+   "all but the loudest 2 %": {
+    "noise of one pass, % of light": 1.08,
+    "detail of pass 1, % of light": 44.63,
+    "detail, plain mean over pass 1": 1.006,
+    "detail, laid mean over pass 1": 1.007,
+    "robust: pass 1, plain mean, laid mean": [
+     18.21,
+     18.32,
+     18.33
+    ]
+   }
+  }
+ }
+}
