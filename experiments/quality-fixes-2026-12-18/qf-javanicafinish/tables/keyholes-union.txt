@@ -1,0 +1,58 @@
+== p1
+{
+"master": "C:/strehl-scratch/impl/qf-javanicafinish/runs/p1/master.tiff",
+"pedestal": 0.000142,
+"threshold": 0.000392,
+"ground_share": 0.21942799403440977,
+"export_black_ground": 0.99208725767255,
+"export_black_animal": 0.007536958631135287,
+"export_black_animal_over_12px_inside": 0.007508445216603648,
+"key_agrees_with_export": 1.0,
+"export_black_but_key_above": 0
+}
+threshold x1.00 = 0.000392: animal exactly black 0.75 %, black or darkened 5.11 %; ground over 60 px not black 0.060 %, over 12 px 0.071 % (9136 px)
+threshold x0.85 = 0.000333: animal exactly black 0.42 %, black or darkened 3.58 %; ground over 60 px not black 0.093 %, over 12 px 0.122 % (15689 px)
+threshold x0.70 = 0.000274: animal exactly black 0.19 %, black or darkened 2.18 %; ground over 60 px not black 1.516 %, over 12 px 1.651 % (211603 px)
+threshold x0.60 = 0.000235: animal exactly black 0.11 %, black or darkened 1.39 %; ground over 60 px not black 3.791 %, over 12 px 4.081 % (522889 px)
+threshold x0.50 = 0.000196: animal exactly black 0.05 %, black or darkened 0.75 %; ground over 60 px not black 4.979 %, over 12 px 5.872 % (752439 px)
+threshold x0.44 = 0.000172: animal exactly black 0.03 %, black or darkened 0.48 %; ground over 60 px not black 6.186 %, over 12 px 7.521 % (963709 px)
+threshold x0.40 = 0.000157: animal exactly black 0.02 %, black or darkened 0.33 %; ground over 60 px not black 8.065 %, over 12 px 9.580 % (1227568 px)
+threshold x0.30 = 0.000118: animal exactly black 0.01 %, black or darkened 0.11 %; ground over 60 px not black 13.377 %, over 12 px 15.372 % (1969805 px)
+threshold x0.20 = 0.000078: animal exactly black 0.00 %, black or darkened 0.02 %; ground over 60 px not black 19.882 %, over 12 px 22.559 % (2890799 px)
+threshold x0.10 = 0.000039: animal exactly black 0.00 %, black or darkened 0.00 %; ground over 60 px not black 30.410 %, over 12 px 34.173 % (4379005 px)
+window (1745, 3189): 29 % black
+window (657, 3623): 25 % black
+window (356, 3640): 19 % black
+window (0, 3635): 19 % black
+window (1444, 3231): 14 % black
+window (0, 4836): 13 % black
+0
+== u3
+{
+"master": "C:/strehl-scratch/impl/qf-javanicafinish/runs/u3/master.tiff",
+"pedestal": 0.000142,
+"threshold": 0.000892,
+"ground_share": 0.2130007261695235,
+"export_black_ground": 0.999155331786828,
+"export_black_animal": 0.06499963305273579,
+"export_black_animal_over_12px_inside": 0.06326657287785763,
+"key_agrees_with_export": 1.0,
+"export_black_but_key_above": 0
+}
+threshold x1.00 = 0.000892: animal exactly black 6.33 %, black or darkened 16.46 %; ground over 60 px not black 0.015 %, over 12 px 0.022 % (2741 px)
+threshold x0.85 = 0.000758: animal exactly black 4.62 %, black or darkened 13.71 %; ground over 60 px not black 0.030 %, over 12 px 0.041 % (5042 px)
+threshold x0.70 = 0.000624: animal exactly black 2.92 %, black or darkened 10.67 %; ground over 60 px not black 0.052 %, over 12 px 0.063 % (7811 px)
+threshold x0.60 = 0.000535: animal exactly black 1.94 %, black or darkened 8.56 %; ground over 60 px not black 0.073 %, over 12 px 0.089 % (10973 px)
+threshold x0.50 = 0.000446: animal exactly black 1.10 %, black or darkened 6.33 %; ground over 60 px not black 0.112 %, over 12 px 0.136 % (16848 px)
+threshold x0.44 = 0.000392: animal exactly black 0.72 %, black or darkened 4.95 %; ground over 60 px not black 0.175 %, over 12 px 0.207 % (25701 px)
+threshold x0.40 = 0.000357: animal exactly black 0.52 %, black or darkened 4.04 %; ground over 60 px not black 0.268 %, over 12 px 0.343 % (42483 px)
+threshold x0.30 = 0.000268: animal exactly black 0.19 %, black or darkened 1.94 %; ground over 60 px not black 2.334 %, over 12 px 3.906 % (484098 px)
+threshold x0.20 = 0.000178: animal exactly black 0.05 %, black or darkened 0.52 %; ground over 60 px not black 8.095 %, over 12 px 10.125 % (1254755 px)
+threshold x0.10 = 0.000089: animal exactly black 0.01 %, black or darkened 0.05 %; ground over 60 px not black 25.783 %, over 12 px 27.886 % (3455795 px)
+window (618, 3571): 80 % black
+window (56, 5359): 74 % black
+window (1818, 3087): 74 % black
+window (0, 3649): 70 % black
+window (317, 3643): 63 % black
+window (0, 4848): 56 % black
+0

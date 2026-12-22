@@ -1,0 +1,21 @@
+All crops are native pixels of the full-size HDR exports. File names give the top left corner and the size; "x3", "x4", "x8" repeat pixels.
+Plain crops: Rec.2020 to sRGB, white at 203 nits, clipped, sRGB coded (scripts/pairs.py, show).
+"tone" crops: light up to half of 203 nits kept, the rest bent under white, channel ratios kept, colour outside sRGB drawn toward grey
+(scripts/pairsheet.py, tone). The same on both sides of a pair. Names stand in a strip above the picture.
+
+glint-field-pronotum, pits-wing-case-base, eye, eye-brightest-part: the picture of pass 1, places of part 1. The eye has a tone-mapped twin.
+groups-1d-*: with and without the 0.6 s groups at the three places of part 1.
+groups-rim-*: the edge of the wing case, where the brightest glints are. Left keeps the green; right is burnt white.
+groups-flakes-*: the two white flakes on the pronotum. Left has a dark line round them, right has none.
+groups-hair-*: a white hair-like glint and its neighbours.
+outline-candidate-*: two of the 24 glints the counter for square outlines marks. The first has a pale ring, the second fine rings.
+key-wing-*, key-antenna-edge-*: ground key as measured, threshold x 0.85, the same with softness 0, and no key. "0stops" at normal light, "2stops" lifted by two stops.
+rolloff-*: the picture without the 0.6 s groups, roll-off on and off, and the finished picture with the groups. Sizes 400x1 are native, 60x6 is enlarged six times.
+union-*: one pass (left) and the union of three passes (right), each native, the same place of the animal; both origins are in the name. "2stops" is lifted by two stops.
+union-red-line, union-green-line: tracks of hot sensor sites (see the speck review); wider in the union.
+union-head-edge: the lower eye's edge. The union has a faint wider glow outside it at the upper right.
+ground-*_master_*: open ground in the linear masters, light x1267 on both sides, far beyond what a picture shows. Lines of dots are hot sensor sites.
+hotsites-union_master_*: linear masters of the union, plain and with the hot-site program, and their difference times four round grey. The light factor is in the strip.
+ground-crushed-band_*: the band of ground beside the animal that restoration leaves at about zero light, light x1267 on both sides.
+unionh-*: one pass (left) and the union stacked with the hot-site program (right), developed with the key that program seeded itself.
+flakefix-union-*: the plain union (left) and the union stacked with the flake fix (right), one recipe and key; the same pixels of both. "100x4" is enlarged four times.

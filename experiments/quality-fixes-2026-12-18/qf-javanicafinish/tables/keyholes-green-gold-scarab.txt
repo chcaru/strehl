@@ -1,0 +1,26 @@
+{
+"master": "C:/strehl-scratch/impl/restack/green-gold-scarab/master.tiff",
+"pedestal": 6.891875e-05,
+"threshold": 0.0001830497,
+"ground_share": 0.7418972347900299,
+"export_black_ground": 0.9950561253599071,
+"export_black_animal": 0.0006866438947790293,
+"export_black_animal_over_12px_inside": 0.0006636811168576899,
+"key_agrees_with_export": 0.9996847585971245,
+"export_black_but_key_above": 6594
+}
+threshold x1.00 = 0.000183: animal exactly black 0.07 %, black or darkened 0.14 %; ground over 60 px not black 0.002 %, over 12 px 0.007 % (3110 px)
+threshold x0.85 = 0.000156: animal exactly black 0.06 %, black or darkened 0.11 %; ground over 60 px not black 0.004 %, over 12 px 0.015 % (6441 px)
+threshold x0.70 = 0.000128: animal exactly black 0.05 %, black or darkened 0.09 %; ground over 60 px not black 0.013 %, over 12 px 0.031 % (13645 px)
+threshold x0.60 = 0.000110: animal exactly black 0.04 %, black or darkened 0.08 %; ground over 60 px not black 0.080 %, over 12 px 0.108 % (47408 px)
+threshold x0.50 = 0.000092: animal exactly black 0.03 %, black or darkened 0.07 %; ground over 60 px not black 0.537 %, over 12 px 0.576 % (253614 px)
+threshold x0.40 = 0.000073: animal exactly black 0.02 %, black or darkened 0.06 %; ground over 60 px not black 1.597 %, over 12 px 1.638 % (721667 px)
+threshold x0.30 = 0.000055: animal exactly black 0.02 %, black or darkened 0.04 %; ground over 60 px not black 3.700 %, over 12 px 3.757 % (1655755 px)
+threshold x0.20 = 0.000037: animal exactly black 0.01 %, black or darkened 0.02 %; ground over 60 px not black 9.206 %, over 12 px 9.272 % (4085778 px)
+threshold x0.10 = 0.000018: animal exactly black 0.00 %, black or darkened 0.01 %; ground over 60 px not black 24.688 %, over 12 px 24.486 % (10790035 px)
+window (3162, 1812): 3 % black
+window (3154, 2112): 3 % black
+window (3462, 1751): 1 % black
+window (3462, 2051): 1 % black
+window (2816, 3219): 1 % black
+window (3116, 3219): 1 % black

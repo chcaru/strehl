@@ -1,0 +1,54 @@
+> register.py C:/strehl-scratch/impl/qf-javanicafinish/work/p1-HDR.npy
+control, moved by (3, -2): at the middle (3.094, -1.805), 328 of 330 blocks
+first look correlation 0.5549; affine A to B [[1.008781, 0.000449, -46.13508], [0.000549, 1.009589, -28.80158]]
+blocks 309, kept 77; residual of the kept, median 0.557 px, 90 % 0.895, largest 0.979; dropped at
+> groundfit.py C:/strehl-scratch/impl/qf-javanicafinish/runs/p1/master.tiff
+floor at 5 % = 0.000059: largest region dark and flat 0.63 %, dark alone 5.59 %, flat alone 8.07 %
+floor at 10 % = 0.000124: largest region dark and flat 7.17 %, dark alone 14.99 %, flat alone 8.07 %
+  PORT seeds: share 11.6 %, pedestal 0.000142, threshold 0.000392
+floor at 15 % = 0.000162: largest region dark and flat 8.06 %, dark alone 16.14 %, flat alone 8.07 %
+floor at 20 % = 0.000295: largest region dark and flat 8.07 %, dark alone 16.48 %, flat alone 8.07 %
+floor at 25 % = 0.000564: largest region dark and flat 8.07 %, dark alone 16.74 %, flat alone 8.07 %
+same region as on pass 1: pedestal 0.000142, threshold 0.000392; block median 10/50/90 % 0.000079 0.000143 0.000198; p95 over median, median 1.18, share flat (1.5) 100.0 %
+  region not black with it: 0.0072 %; frame at or under it: 22.4 %
+  ground right: median 0.000001, fine noise 0.0000218
+  ground low: median 0.000116, fine noise 0.0000286
+> groundfit.py C:/strehl-scratch/impl/qf-javanicafinish/runs/u3/master.tiff
+floor at 5 % = 0.000035: largest region dark and flat 0.01 %, dark alone 3.82 %, flat alone 1.82 %
+floor at 10 % = 0.000107: largest region dark and flat 1.01 %, dark alone 13.39 %, flat alone 1.82 %
+floor at 15 % = 0.000166: largest region dark and flat 1.82 %, dark alone 14.76 %, flat alone 1.82 %
+floor at 20 % = 0.000315: largest region dark and flat 1.82 %, dark alone 15.08 %, flat alone 1.82 %
+floor at 25 % = 0.000597: largest region dark and flat 1.82 %, dark alone 15.36 %, flat alone 1.82 %
+same region as on pass 1: pedestal 0.000142, threshold 0.000892; block median 10/50/90 % 0.000071 0.000147 0.000202; p95 over median, median 1.35, share flat (1.5) 66.6 %
+  region not black with it: 0.0245 %; frame at or under it: 26.4 %
+  ground right: median -0.000000, fine noise 0.0000028
+  ground low: median 0.000098, fine noise 0.0000369
+> groundlook.py C:\strehl-scratch\impl\wt\qf-javanicafinish\experiments\quality-fixes-2026-12-18\qf-javanicafinish\crops
+== one pass
+  median light x1e6: ground 129.3; by patch: right 0.6 (rgb -16 6 30), right-low 24.7 (rgb -14 28 13), low 116.1 (rgb 22 140 208), top-right 209.2 (rgb 186 202 347), left 218.3 (rgb 219 206 349)
+  by distance from the animal: 15-30 px 211.9, 30-60 px 146.8, 60-120 px 138.6, 120-240 px 93.9, 240-480 px 107.0, 480-960 px 151.6, 960-2000 px 163.1
+  deviation x1e6 by scale: 0-1 px 14.19, 1-2 px 5.06, 2-4 px 3.76, 4-8 px 2.72, 8-16 px 2.04, 16-32 px 2.52
+  32 px blocks: 10515; median light 5/50/95 % x1e6 16.5 122.0 311.7; at or under zero 0.72 %; p95 over median 10/50/90 % 1.05 1.22 2.16; flat (1.5) 70.9 %
+    floor at 5 % of the frame 58.8: of the ground blocks dark enough 48.2 %, flat enough 70.9 %, both 20.0 %
+    floor at 10 % of the frame 124.2: of the ground blocks dark enough 86.7 %, flat enough 70.9 %, both 58.3 %
+    floor at 15 % of the frame 162.0: of the ground blocks dark enough 94.6 %, flat enough 70.9 %, both 66.2 %
+    floor at 20 % of the frame 294.7: of the ground blocks dark enough 99.3 %, flat enough 70.9 %, both 70.9 %
+    floor at 25 % of the frame 564.0: of the ground blocks dark enough 99.3 %, flat enough 70.9 %, both 70.9 %
+  dots over 8 deviations (151.0 x1e6): 1644 a megapixel; over a fixed 50 x1e6: 18712 a megapixel
+  bright dots (over 4 deviations) cover 1.63 % of the ground; flat blocks with them 70.9 %, with them filled in 72.3 %; the same on ground over 60 x1e6: 93.2 % and 93.1 % of 7606
+  depth map float32 range 10.639333 104.75079 different values on the ground 93
+  period 3: light by index modulo 3 [-0.2326, -0.2391, -0.1837], spread 0.0554; shuffled, 95 % under 0.0091; planted 5 %: 0.0489; cells deviate by 0.239
+== three passes
+  median light x1e6: ground 98.7; by patch: right -0.5 (rgb -3 -1 28), right-low 0.4 (rgb -7 4 6), low 89.6 (rgb -6 103 197), top-right 233.0 (rgb 217 224 366), left 271.6 (rgb 287 258 411)
+  by distance from the animal: 15-30 px 159.7, 30-60 px 139.9, 60-120 px 71.9, 120-240 px 69.5, 240-480 px 94.4, 480-960 px 156.1, 960-2000 px 169.9
+  deviation x1e6 by scale: 0-1 px 17.65, 1-2 px 7.51, 2-4 px 5.69, 4-8 px 4.29, 8-16 px 3.52, 16-32 px 3.89
+  32 px blocks: 10118; median light 5/50/95 % x1e6 -2.6 106.7 323.5; at or under zero 7.36 %; p95 over median 10/50/90 % 1.08 1.51 4.53; flat (1.5) 46.0 %
+    floor at 5 % of the frame 35.4: of the ground blocks dark enough 34.6 %, flat enough 46.0 %, both 1.3 %
+    floor at 10 % of the frame 107.4: of the ground blocks dark enough 76.1 %, flat enough 46.0 %, both 30.1 %
+    floor at 15 % of the frame 166.2: of the ground blocks dark enough 87.8 %, flat enough 46.0 %, both 41.2 %
+    floor at 20 % of the frame 315.1: of the ground blocks dark enough 92.6 %, flat enough 46.0 %, both 46.0 %
+    floor at 25 % of the frame 596.5: of the ground blocks dark enough 92.6 %, flat enough 46.0 %, both 46.0 %
+  dots over 8 deviations (192.8 x1e6): 4672 a megapixel; over a fixed 50 x1e6: 27718 a megapixel
+  bright dots (over 4 deviations) cover 2.49 % of the ground; flat blocks with them 46.0 %, with them filled in 57.9 %; the same on ground over 60 x1e6: 75.2 % and 94.1 % of 6084
+  depth map float32 range 17.835897 315.15674 different values on the ground 273
+  period 3: light by index modulo 3 [-0.2774, -0.2486, -0.2581], spread 0.0288; shuffled, 95 % under 0.0147; planted 5 %: 0.0788; cells deviate by 0.371

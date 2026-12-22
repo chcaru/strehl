@@ -1,0 +1,125 @@
+> flcompare.py C:/strehl-scratch/impl/qf-javanicafinish/runs/p1/master.tiff C:/strehl-scratch/impl/qf-javanicafinish/runs/u3/master.tiff C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-fl/master.tiff C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-nohl-kneeoff/master.tiff C:/strehl-scratch/impl/qf-javanicafinish/work/reg-u3.json C:/strehl-scratch/impl/qf-javanicafinish/work/recipe-u3f.json C:/strehl-scratch/impl/qf-javanicafinish/work/recipe-u3k.json
+white levels [0.3074935, 0.30796748] exposure 0.508
+green light: place on pass 1, 6 s raw of pass 1, 0.6 s raw x10, pass 1, plain union, with the fix, without groups
+  (3310, 5075)  0.875  0.875 | 0.587  0.588  0.901  0.907
+  (3265, 5030)  0.738  0.740 | 0.569  0.386  0.517  0.516
+  (3250, 5115)  0.603  0.595 | 0.506  0.544  0.821  0.832
+  (3260, 5170)  0.655  0.649 | 0.590  0.631  0.731  0.756
+  (3245, 5145)  0.538  0.539 | 0.515  0.605  0.732  0.761
+  (3290, 5050)  0.995  1.176 | 0.862  0.818  1.148  1.072  burnt
+  (5648, 4850)  0.257  0.256 | 0.162  0.179  0.180  0.172
+  (2100, 1250)  0.407  0.404 | 0.445  0.478  0.484  0.504
+  (7300, 900)  0.056  0.056 | 0.055  0.057  0.057  0.057
+  (1100, 1720)  0.019  0.019 | 0.013  0.009  0.009  0.009
+median ratio to the plain union on lit places: fix 0.99999, without groups 0.99992
+changed by over 1/5/20 % of the light: 0.149 0.070 0.033 % of the frame; brighter by over 5 %: 35231 px, darker: 10681 px
+  bright, not burnt: light over the 6 s shots alone, 10/50/90 % in stops: plain -0.696 -0.076 0.059   fix -0.185 -0.010 0.103   (13154 px)
+  0.5 to 2 px from light over 0.4: light over the 6 s shots alone, 10/50/90 % in stops: plain -0.622 -0.000 0.053   fix -0.201 -0.000 0.083   (14541 px)
+  2 to 4 px from light over 0.4: light over the 6 s shots alone, 10/50/90 % in stops: plain -0.576 -0.000 0.035   fix -0.207 -0.000 0.054   (22375 px)
+  4 to 8 px from light over 0.4: light over the 6 s shots alone, 10/50/90 % in stops: plain -0.290 -0.000 0.039   fix -0.188 -0.000 0.044   (64553 px)
+  8 to 16 px from light over 0.4: light over the 6 s shots alone, 10/50/90 % in stops: plain -0.068 -0.000 0.030   fix -0.059 -0.000 0.030   (181370 px)
+  16 to 32 px from light over 0.4: light over the 6 s shots alone, 10/50/90 % in stops: plain -0.007 -0.000 0.006   fix -0.006 -0.000 0.006   (547519 px)
+  32 to 60 px from light over 0.4: light over the 6 s shots alone, 10/50/90 % in stops: plain -0.003 -0.000 0.003   fix -0.003 -0.000 0.004   (1404238 px)
+pale patches in dark places beside bright ones: 0
+control, twenty planted: 20
+the other way, the plain union judged as if it were the fix against the 6 s shots alone: 1530 px over 1.5 times; the fix 1513 px
+largest changes, 400 px windows (top left corner):
+  (1857, 1083) 1960.3
+  (2927, 4823) 1397.8
+  (3127, 4823) 1397.8
+  (2927, 5023) 1396.7
+  (3127, 5023) 1396.7
+  (2057, 1178) 1313.5
+  (1856, 1283) 1199.8
+  (1733, 882) 905.6
+exit 0
+> witness.py hue C:/strehl-scratch/impl/qf-javanicafinish/work/witness-u3.json C:/strehl-scratch/impl/qf-javanicafinish/runs/u3/master.tiff C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-fl/master.tiff C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-nohl-kneeoff/master.tiff
+C:\strehl-scratch\impl\wt\qf-javanicafinish\experiments\quality-fixes-2026-12-18\qf-javanicafinish\scripts\witness.py:116: RuntimeWarning: Mean of empty slice
+  h = hue(q[core].mean(0) - np.median(q[ring], 0))
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\_methods.py:134: RuntimeWarning: invalid value encountered in divide
+  ret = um.true_divide(
+white balance [1.784 1.    2.573] ; columns: place, plane, pinned base sites, 0.6 s hue/sat, base raw hue/sat, then each master hue/sat (turn)
+(2211, 1455)  plane 68  pinned 141  short 131/0.95  base 266/0.64  127/0.89 (-4)  126/0.89 (-5)  291/0.36 (+160)
+(2174, 1383)  plane 64  pinned 149  short 125/0.89  base 289/0.98  118/0.82 (-7)  119/0.82 (-6)  305/0.76 (-180)
+(1989, 1097)  plane 64  pinned 171  short 67/0.99  base 31/0.81  68/0.99 (+1)  71/0.99 (+4)  82/0.71 (+14)
+(2003, 1125)  plane 64  pinned 115  short 80/0.96  base 27/0.73  77/0.91 (-4)  76/0.91 (-5)  41/0.40 (-39)
+(2038, 1190)  plane 64  pinned 96  short 120/1.00  base 115/0.62  109/0.93 (-11)  113/0.93 (-7)  93/0.57 (-27)
+(2191, 1426)  plane 66  pinned 109  short 110/0.96  base 56/0.52  109/0.90 (-1)  108/0.96 (-2)  27/0.37 (-83)
+(2233, 1542)  plane 66  pinned 143  short 140/1.00  base 208/1.00  140/1.00 (-0)  140/1.00 (-1)  216/0.88 (+76)
+(2054, 1214)  plane 64  pinned 60  short 123/1.00  base 133/1.00  123/0.93 (-0)  124/0.96 (+2)  121/0.80 (-2)
+(-7, 2309)  plane 92  pinned 40  short 137/1.00  base 145/0.99  nan/nan (+nan)  nan/nan (+nan)  nan/nan (+nan)
+(2140, 1335)  plane 66  pinned 63  short 73/1.00  base 51/1.00  78/1.00 (+5)  77/1.00 (+4)  63/0.92 (-10)
+(5648, 4879)  plane 60  pinned 41  short 219/0.62  base 250/0.65  221/0.52 (+2)  221/0.52 (+2)  246/0.39 (+27)
+(2123, 1307)  plane 66  pinned 49  short 63/0.74  base 27/0.74  60/0.89 (-3)  61/0.93 (-2)  51/0.81 (-12)
+(1888, 6294)  plane 82  pinned 39  short 112/0.90  base 111/0.87  87/0.83 (-25)  87/0.84 (-24)  82/0.79 (-30)
+(1140, 2190)  plane 86  pinned 28  short 128/0.77  base 131/0.74  124/0.73 (-4)  124/0.73 (-3)  128/0.64 (+1)
+(4358, 4113)  plane 74  pinned 28  short 191/0.52  base 226/0.47  157/0.27 (-34)  157/0.27 (-34)  177/0.09 (-15)
+(336, 2269)  plane 90  pinned 43  short 110/0.90  base 110/0.84  103/0.84 (-7)  103/0.84 (-7)  103/0.80 (-7)
+(6840, 1252)  plane 44  pinned 22  short 170/0.30  base 219/0.28  106/0.15 (-63)  106/0.15 (-63)  43/0.15 (-126)
+(6210, 5590)  plane 48  pinned 18  short 74/0.95  base 70/0.94  69/0.92 (-5)  68/0.92 (-5)  63/0.91 (-10)
+(8352, 2076)  plane 8  pinned 15  short 159/0.54  base 160/0.48  44/0.74 (-114)  43/0.73 (-115)  89/0.53 (-70)
+(405, 1746)  plane 82  pinned 26  short 136/1.00  base 139/1.00  122/0.79 (-14)  122/0.79 (-14)  121/0.76 (-15)
+(2093, 1275)  plane 66  pinned 0  short 54/1.00  base 52/1.00  72/1.00 (+19)  75/1.00 (+21)  67/1.00 (+13)
+(1449, 6140)  plane 86  pinned 4  short 147/0.97  base 146/0.96  129/0.77 (-17)  129/0.77 (-17)  131/0.79 (-16)
+(2546, 5986)  plane 76  pinned 5  short 148/1.00  base 148/1.00  147/1.00 (-1)  147/1.00 (-1)  147/1.00 (-1)
+(2033, 1150)  plane 64  pinned 0  short 196/1.00  base 189/0.90  159/0.58 (-36)  174/0.69 (-22)  186/0.66 (-10)
+(7459, 1406)  plane 40  pinned 0  short 37/1.00  base 37/1.00  31/1.00 (-6)  31/1.00 (-6)  30/0.98 (-8)
+(2218, 1621)  plane 70  pinned 1  short 127/1.00  base 129/1.00  130/0.97 (+2)  130/0.97 (+2)  130/0.96 (+3)
+(667, 1726)  plane 82  pinned 4  short 120/0.94  base 121/0.95  105/0.97 (-15)  105/0.97 (-15)  106/0.97 (-15)
+(3242, 5045)  plane 76  pinned 0  short 174/0.37  base 186/0.39  234/0.39 (+61)  203/0.52 (+30)  208/0.54 (+34)
+(7559, 1274)  plane 36  pinned 0  short 31/0.99  base 30/0.99  11/1.00 (-19)  11/1.00 (-19)  6/1.00 (-24)
+(2081, 1244)  plane 66  pinned 0  short 85/0.61  base 85/0.62  73/0.73 (-12)  76/0.73 (-9)  60/0.80 (-25)
+(8707, 4304)  plane 0  pinned 0  short 34/0.36  base 34/0.33  4/0.28 (-30)  4/0.28 (-31)  354/0.26 (-40)
+(2259, 1630)  plane 68  pinned 5  short 125/0.99  base 125/0.99  122/0.95 (-3)  122/0.95 (-3)  123/0.95 (-3)
+(7160, 2691)  plane 52  pinned 0  short 146/0.34  base 148/0.34  193/0.26 (+47)  185/0.27 (+38)  188/0.25 (+41)
+(4825, 4651)  plane 70  pinned 9  short 25/0.70  base 22/0.71  18/0.76 (-7)  18/0.76 (-7)  15/0.75 (-9)
+(7854, 3704)  plane 36  pinned 0  short 30/0.96  base 30/0.96  25/0.97 (-6)  24/0.97 (-6)  21/0.98 (-10)
+(4811, 4629)  plane 70  pinned 13  short 69/0.35  base 56/0.39  31/0.53 (-38)  31/0.53 (-38)  25/0.52 (-45)
+(5887, 3263)  plane 68  pinned 10  short 43/0.39  base 34/0.38  57/0.39 (+14)  57/0.39 (+14)  61/0.38 (+18)
+(6396, 1949)  plane 58  pinned 0  short 47/0.51  base 45/0.48  50/0.51 (+3)  50/0.51 (+3)  52/0.50 (+5)
+(7237, 1985)  plane 52  pinned 13  short 147/0.42  base 147/0.35  154/0.32 (+7)  154/0.32 (+7)  154/0.34 (+7)
+(7524, 1328)  plane 40  pinned 0  short 84/1.00  base 88/1.00  67/0.99 (-18)  67/0.99 (-18)  66/0.99 (-19)
+(3728, 4340)  plane 76  pinned 11  short 202/0.29  base 211/0.31  200/0.34 (-2)  200/0.34 (-2)  204/0.32 (+3)
+(1005, 1743)  plane 80  pinned 0  short 109/1.00  base 110/1.00  109/1.00 (+0)  109/1.00 (+0)  109/1.00 (+0)
+(2118, 1283)  plane 66  pinned 0  short 12/0.68  base 11/0.69  24/0.78 (+11)  24/0.72 (+12)  17/0.65 (+5)
+(3259, 5067)  plane 74  pinned 150  short 171/0.20  base 292/0.95  209/0.38 (+38)  208/0.30 (+37)  9/0.99 (-162)
+(746, 2213)  plane 88  pinned 17  short 131/0.83  base 131/0.82  139/0.86 (+8)  139/0.86 (+8)  140/0.81 (+9)
+(7879, 316)  plane 8  pinned 0  short 183/0.24  base 178/0.18  355/0.42 (+173)  354/0.41 (+172)  350/0.34 (+167)
+(3254, 5160)  plane 74  pinned 158  short 234/0.15  base 303/0.98  213/1.00 (-21)  265/0.10 (+31)  328/1.00 (+94)
+(2222, 1473)  plane 68  pinned 78  short 48/0.61  base 9/0.56  56/0.58 (+8)  62/0.59 (+14)  14/0.53 (-34)
+(8069, 767)  plane 6  pinned 58  short 44/0.43  base 352/0.52  346/0.46 (-58)  208/0.10 (+164)  275/0.46 (-129)
+(2234, 1492)  plane 68  pinned 0  short 93/0.82  base 93/0.79  98/0.84 (+5)  94/0.83 (+1)  95/0.81 (+2)
+(3356, 42)  plane 18  pinned 0  short 97/0.55  base 107/0.52  55/0.44 (-42)  55/0.44 (-42)  55/0.44 (-42)
+(1207, 1291)  plane 72  pinned 0  short 1/0.70  base 358/0.69  356/0.70 (-6)  356/0.70 (-6)  356/0.70 (-6)
+(7382, 3856)  plane 46  pinned 0  short 36/0.66  base 39/0.69  44/0.74 (+8)  44/0.74 (+8)  44/0.74 (+8)
+(8463, 3177)  plane 22  pinned 0  short 171/0.55  base 172/0.55  144/0.30 (-27)  144/0.30 (-27)  144/0.30 (-27)
+(1694, 3530)  plane 90  pinned 0  short 134/0.55  base 133/0.54  89/0.44 (-45)  89/0.44 (-45)  89/0.44 (-45)
+(2389, 4112)  plane 84  pinned 0  short 194/0.68  base 193/0.64  200/0.42 (+6)  200/0.42 (+6)  200/0.42 (+6)
+(7030, 1581)  plane 50  pinned 0  short 91/0.83  base 90/0.82  95/0.83 (+4)  95/0.83 (+4)  95/0.83 (+4)
+(8385, 3465)  plane 22  pinned 0  short 81/0.33  base 86/0.31  52/0.47 (-29)  52/0.47 (-29)  52/0.47 (-30)
+(5324, 5860)  plane 48  pinned 0  short 177/0.72  base 187/0.74  197/0.34 (+20)  197/0.34 (+20)  197/0.34 (+20)
+(5945, 3010)  plane 66  pinned 0  short 67/0.77  base 66/0.78  43/0.74 (-24)  43/0.74 (-24)  43/0.74 (-24)
+(2785, 5841)  plane 78  pinned 0  short 199/0.70  base 200/0.69  213/0.39 (+14)  213/0.39 (+14)  213/0.39 (+14)
+(2989, 1830)  plane 66  pinned 0  short 182/0.55  base 182/0.55  183/0.34 (+1)  183/0.34 (+1)  184/0.34 (+1)
+(8267, 2520)  plane 18  pinned 0  short 168/0.79  base 168/0.79  132/0.46 (-36)  133/0.46 (-35)  132/0.46 (-36)
+(7815, 219)  plane 10  pinned 0  short 153/0.53  base 156/0.49  70/0.21 (-83)  70/0.20 (-83)  69/0.20 (-84)
+(8329, 3192)  plane 26  pinned 0  short 150/0.63  base 150/0.64  161/0.50 (+12)  161/0.50 (+12)  161/0.50 (+12)
+(3608, 1942)  plane 66  pinned 0  short 135/0.62  base 134/0.59  128/0.48 (-7)  127/0.48 (-7)  128/0.48 (-7)
+(5512, 1766)  plane 60  pinned 0  short 219/0.81  base 218/0.84  214/0.82 (-5)  214/0.82 (-5)  214/0.82 (-5)
+(5302, 1458)  plane 60  pinned 0  short 308/0.44  base 322/0.41  330/0.52 (+22)  330/0.52 (+22)  330/0.52 (+22)
+(4819, 467)  plane 50  pinned 0  short 223/0.38  base 220/0.40  209/0.39 (-13)  209/0.39 (-13)  209/0.39 (-13)
+(8199, 2782)  plane 24  pinned 0  short 72/0.73  base 73/0.75  54/0.58 (-18)  54/0.58 (-18)  54/0.58 (-18)
+(777, 1968)  plane 84  pinned 0  short 132/0.95  base 129/0.92  125/0.85 (-7)  125/0.85 (-7)  125/0.85 (-7)
+(7070, 1753)  plane 50  pinned 0  short 27/0.56  base 21/0.46  13/0.31 (-15)  13/0.31 (-15)  13/0.31 (-15)
+(7948, 1649)  plane 30  pinned 0  short 80/0.48  base 83/0.46  71/0.36 (-10)  70/0.36 (-10)  70/0.36 (-10)
+(2959, 4726)  plane 78  pinned 0  short 32/1.00  base 29/0.99  36/0.92 (+4)  36/0.92 (+4)  36/0.92 (+4)
+(6626, 2352)  plane 58  pinned 0  short 76/0.61  base 76/0.60  60/0.59 (-16)  60/0.59 (-16)  60/0.59 (-16)
+base raw, not pinned in the base: hue turn from the 0.6 s shots, median 1.3 degrees, largest 14, n 39 (colours of saturation over 0.25)
+base raw, pinned in the base: hue turn from the 0.6 s shots, median 9.0 degrees, largest 164, n 33 (colours of saturation over 0.25)
+C:/strehl-scratch/impl/qf-javanicafinish/runs/u3/master.tiff, not pinned in the base: hue turn from the 0.6 s shots, median 14.0 degrees, largest 83, n 39 (colours of saturation over 0.25)
+C:/strehl-scratch/impl/qf-javanicafinish/runs/u3/master.tiff, pinned in the base: hue turn from the 0.6 s shots, median nan degrees, largest 114, n 33 (colours of saturation over 0.25)
+C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-fl/master.tiff, not pinned in the base: hue turn from the 0.6 s shots, median 14.1 degrees, largest 83, n 39 (colours of saturation over 0.25)
+C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-fl/master.tiff, pinned in the base: hue turn from the 0.6 s shots, median nan degrees, largest 164, n 33 (colours of saturation over 0.25)
+C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-nohl-kneeoff/master.tiff, not pinned in the base: hue turn from the 0.6 s shots, median 13.4 degrees, largest 84, n 39 (colours of saturation over 0.25)
+C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-nohl-kneeoff/master.tiff, pinned in the base: hue turn from the 0.6 s shots, median nan degrees, largest 180, n 33 (colours of saturation over 0.25)
+exit 0

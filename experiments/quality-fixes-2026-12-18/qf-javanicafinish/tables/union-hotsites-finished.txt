@@ -1,0 +1,99 @@
+> register.py
+control, moved by (3, -2): at the middle (3.094, -1.805), 328 of 330 blocks
+first look correlation 0.5599; affine A to B [[1.008798, 0.000445, -46.173387], [0.000542, 1.009618, -28.861229]]
+blocks 309, kept 79; residual of the kept, median 0.546 px, 90 % 0.923, largest 0.994; dropped at
+> compare5.py
+pair unionh-glints_p1-x5229-y1725_union-x5231-y1718_400x1_0stops.png
+pair unionh-eye_p1-x7480-y880_union-x7502-y866_400x1_0stops.png
+pair unionh-eye_p1-x7480-y880_union-x7502-y866_400x1_tone.png
+pair unionh-eye-middle_p1-x7150-y1150_union-x7169-y1138_400x1_tone.png
+pair unionh-pits_p1-x600-y1650_union-x562-y1639_400x1_0stops.png
+pair unionh-dark-body_p1-x2400-y3500_union-x2378-y3508_400x1_0stops.png
+pair unionh-dark-body_p1-x2400-y3500_union-x2378-y3508_400x1_2stops.png
+pair unionh-dark-pronotum_p1-x4800-y2700_union-x4799-y2702_400x1_0stops.png
+pair unionh-dark-pronotum_p1-x4800-y2700_union-x4799-y2702_400x1_1stops.png
+pair unionh-flakes_p1-x3100-y4900_union-x3085-y4922_400x1_tone.png
+pair unionh-rim_p1-x1950-y1050_union-x1923-y1034_400x1_tone.png
+pair unionh-red-line_p1-x9100-y930_union-x9104-y917_400x1_0stops.png
+pair unionh-green-line_p1-x1158-y4750_union-x1126-y4769_400x1_0stops.png
+pair unionh-antenna-edge_p1-x8560-y5300_union-x8593-y5329_400x1_0stops.png
+pair unionh-head-edge_p1-x7800-y4100_union-x7826-y4117_400x1_0stops.png
+pair unionh-facets_p1-x7200-y1050_union-x7218-y1036_100x4_0stops.png
+one-shot hits: brightest luminance in nits within 6 px, pass 1 and union
+  (9024, 5575): 8.80  9.49
+  (8439, 5021): 4.32  4.18
+  (8329, 5396): 2.68  1.27
+  (9051, 5108): 1.21  2.29
+  (6268, 6058): 0.53  0.01
+  (7214, 4694): 0.17  0.00
+hot-site lines: light over the median of the ground or body beside them, in the masters (luminance x 1e6)
+  red, pass 1: sum along the line 2341270, 95 % of the peaks 25107, separate dots over a third of that 26, share of the line lit 0.29
+  red, union: sum along the line 31339, 95 % of the peaks 246, separate dots over a third of that 44, share of the line lit 0.38
+  green, pass 1: sum along the line 1461536, 95 % of the peaks 20851, separate dots over a third of that 36, share of the line lit 0.33
+  green, union: sum along the line 551252, 95 % of the peaks 12827, separate dots over a third of that 7, share of the line lit 0.15
+flakes: green in the masters (disc of 3 px), pass 1 and union; the 6 s raw of pass 1 for comparison
+  (3310, 5075): raw 0.875  pass 1 0.589  union 0.575
+  (3265, 5030): raw 0.738  pass 1 0.546  union 0.378
+  (3250, 5115): raw 0.603  pass 1 0.480  union 0.547
+  (3260, 5170): raw 0.655  pass 1 0.585  union 0.630
+  (3245, 5145): raw 0.538  pass 1 0.501  union 0.592
+  (7300, 900): raw 0.056  pass 1 0.055  union 0.058
+light of the union over pass 1, blurred by 24 px: median -0.009 stops, 10 to 90 % -0.112 to 0.048
+  after removing changes wider than 200 px: deviation 0.0379 stops (2.66 %)
+> bands.py
+deviation of B over A; bands ((0.05, 0.12), (0.12, 0.25), (0.25, 0.36), (0.5, 0.7))
+  flat-ground-right              12 blocks: 1.445  1.662  1.557  1.202
+  flat-ground-low                36 blocks: 1.370  1.385  1.428  1.525
+  flat-ground-top                36 blocks: 1.559  1.791  1.792  1.836
+  flat-dark-wing                 36 blocks: 1.027  0.998  1.004  1.069
+> bands.py
+C:\strehl-scratch\impl\wt\qf-javanicafinish\experiments\quality-fixes-2026-12-18\qf-javanicafinish\scripts\bands.py:37: RuntimeWarning: divide by zero encountered in divide
+  v = (b - b.mean((1, 2), keepdims=True)) / (m if rel else 1)
+C:\strehl-scratch\impl\wt\qf-javanicafinish\experiments\quality-fixes-2026-12-18\qf-javanicafinish\scripts\bands.py:37: RuntimeWarning: invalid value encountered in divide
+  v = (b - b.mean((1, 2), keepdims=True)) / (m if rel else 1)
+C:\strehl-scratch\impl\wt\qf-javanicafinish\experiments\quality-fixes-2026-12-18\qf-javanicafinish\scripts\bands.py:38: RuntimeWarning: invalid value encountered in multiply
+  s = np.abs(np.fft.rfft2(v * W, axes=(1, 2))) ** 2
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\fft\_pocketfft.py:101: RuntimeWarning: invalid value encountered in rfft_n_even
+  return ufunc(a, fct, axes=[(axis,), (), (axis,)], out=out)
+deviation of B over A; bands ((0.05, 0.12), (0.12, 0.25), (0.25, 0.36), (0.5, 0.7))
+  pits                           36 blocks: 0.948  0.896  0.944  0.833
+  glints                         36 blocks: 0.990  1.006  0.986  0.921
+  eye                            36 blocks: nan  nan  nan  nan
+  eye-middle                     36 blocks: 1.006  0.901  0.895  1.000
+  dark-body                      36 blocks: 0.952  0.918  0.917  0.922
+  dark-pronotum                  36 blocks: 1.012  1.003  0.969  0.962
+  body  0.15 to 0.4 nits         512 blocks: 1.029  1.007  0.970  1.016   | noise band of A over its light 2.0355
+  body  0.40 to   1 nits        2356 blocks: 1.001  0.975  0.945  0.956   | noise band of A over its light 1.8823
+  body  1.00 to   3 nits        3789 blocks: 1.001  0.971  0.954  0.928   | noise band of A over its light 2.1512
+  body  3.00 to  10 nits        1932 blocks: 0.997  0.970  0.969  0.937   | noise band of A over its light 1.8288
+  body 10.00 to  30 nits         460 blocks: 1.003  0.977  0.966  0.934   | noise band of A over its light 0.8249
+  body 30.00 to 200 nits         344 blocks: 1.024  0.968  0.943  0.938   | noise band of A over its light 0.2127
+> darknoise.py
+C:/strehl-scratch/impl/qf-javanicafinish/work/p1-HDR.npy
+   0.05 to  0.15 nits:    182 blocks, noise over light 10 % 0.037, 25 % 0.044, median 0.055
+   0.15 to  0.40 nits:   5818 blocks, noise over light 10 % 0.042, 25 % 0.057, median 0.082
+   0.40 to  1.00 nits:  10475 blocks, noise over light 10 % 0.065, 25 % 0.084, median 0.105
+   1.00 to  3.00 nits:  15227 blocks, noise over light 10 % 0.063, 25 % 0.079, median 0.101
+   3.00 to 10.00 nits:   7969 blocks, noise over light 10 % 0.067, 25 % 0.092, median 0.128
+  10.00 to 30.00 nits:   1960 blocks, noise over light 10 % 0.094, 25 % 0.130, median 0.170
+control: the same with 5 % noise added
+   0.05 to  0.15 nits:    184 blocks, noise over light 10 % 0.054, 25 % 0.061, median 0.072
+   0.15 to  0.40 nits:   5816 blocks, noise over light 10 % 0.067, 25 % 0.081, median 0.100
+   0.40 to  1.00 nits:  10472 blocks, noise over light 10 % 0.085, 25 % 0.099, median 0.117
+   1.00 to  3.00 nits:  15227 blocks, noise over light 10 % 0.080, 25 % 0.094, median 0.113
+   3.00 to 10.00 nits:   7984 blocks, noise over light 10 % 0.086, 25 % 0.107, median 0.139
+  10.00 to 30.00 nits:   1949 blocks, noise over light 10 % 0.104, 25 % 0.138, median 0.175
+C:/strehl-scratch/impl/qf-javanicafinish/runs/u3h-HDR.avif
+   0.05 to  0.15 nits:    118 blocks, noise over light 10 % 0.039, 25 % 0.050, median 0.071
+   0.15 to  0.40 nits:   4219 blocks, noise over light 10 % 0.057, 25 % 0.077, median 0.102
+   0.40 to  1.00 nits:  10489 blocks, noise over light 10 % 0.068, 25 % 0.085, median 0.102
+   1.00 to  3.00 nits:  15156 blocks, noise over light 10 % 0.060, 25 % 0.074, median 0.093
+   3.00 to 10.00 nits:   7861 blocks, noise over light 10 % 0.062, 25 % 0.086, median 0.121
+  10.00 to 30.00 nits:   2021 blocks, noise over light 10 % 0.090, 25 % 0.126, median 0.165
+> period.py
+body, away from bright flakes: 151465 cells, deviation 0.0876 stops
+  by pass: means [-0.0005000000237487257, -0.0006000000284984708, -0.00039999998989515007] stops, spread 0.0002 (0.01 %); null 95 % under 0.0028; planted: spread 0.0801
+  three with, three without a highlight group: means [-0.0012000000569969416, 9.999999747378752e-05] stops, spread 0.0013 (0.09 %); null 95 % under 0.0019; planted: spread 0.0413
+within 16 px of light over 0.25 (flakes and glints): 7690 cells, deviation 0.1785 stops
+  by pass: means [0.012000000104308128, 0.007400000002235174, 0.016499999910593033] stops, spread 0.0091 (0.63 %); null 95 % under 0.0160; planted: spread 0.0845
+  three with, three without a highlight group: means [0.013700000010430813, 0.010200000368058681] stops, spread 0.0035 (0.24 %); null 95 % under 0.0112; planted: spread 0.0461
