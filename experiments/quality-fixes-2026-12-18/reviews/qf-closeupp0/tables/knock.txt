@@ -1,0 +1,27 @@
+== knock
+in-focus map against the truth: placed rms 10.24 (all frames), worst frame 140 15.47, largest at a corner 27.73 | step: rms 1.36 median 0.01, worst 75-76 16.01, 76-77 0.88, 74-75 0.87, 77-78 0.12
+ordinary map against the truth: placed rms 5.61 (all frames), worst frame 140 12.09, largest at a corner 20.02 | step: rms 0.26 median 0.23, worst 2-3 0.53, 118-119 0.53, 1-2 0.51, 72-73 0.50
+chosen in-focus: True | keys: ['chose_infocus', 'kappa', 'model', 'measured_pairs', 'absent_pairs', 'tiles', 'kept', 'seconds_survey', 'seconds_measure', 'seconds_solve', 'line', 'largest_move_px']
+log: score 0.367 against 0.595 px; in-focus map chosen
+log: 4 planes on the prior alone
+log: 14683 tiles, 10309 kept
+log: None
+== knockt
+in-focus map against the truth: placed rms 5.87 (all frames), worst frame 76 9.97, largest at a corner 9.97 | step: rms 0.97 median 0.01, worst 75-76 11.38, 76-77 1.29, 74-75 1.26, 77-78 0.27
+ordinary map against the truth: placed rms 5.84 (all frames), worst frame 140 11.63, largest at a corner 18.79 | step: rms 0.27 median 0.24, worst 75-76 0.74, 88-89 0.51, 122-123 0.48, 93-94 0.47
+chosen in-focus: True | keys: ['chose_infocus', 'kappa', 'model', 'measured_pairs', 'absent_pairs', 'tiles', 'kept', 'seconds_survey', 'seconds_measure', 'seconds_solve', 'line', 'largest_move_px']
+log: score 0.374 against 0.592 px; in-focus map chosen
+log: 4 planes on the prior alone
+log: 14506 tiles, 10312 kept
+log: None
+== knocks
+in-focus map against the truth: placed rms 1.41 (all frames), worst frame 76 2.30, largest at a corner 4.16 | step: rms 0.24 median 0.00, worst 75-76 2.68, 76-77 0.56, 74-75 0.55, 77-78 0.05
+ordinary map against the truth: placed rms 5.33 (all frames), worst frame 139 9.91, largest at a corner 16.56 | step: rms 0.26 median 0.23, worst 0-1 0.56, 34-35 0.55, 75-76 0.51, 123-124 0.50
+chosen in-focus: True | keys: ['chose_infocus', 'kappa', 'model', 'measured_pairs', 'absent_pairs', 'tiles', 'kept', 'seconds_survey', 'seconds_measure', 'seconds_solve', 'line', 'largest_move_px']
+log: score 0.363 against 0.587 px; in-focus map chosen
+log: 4 planes on the prior alone
+log: 14643 tiles, 10350 kept
+log: None
+impl/qf-review-closeupp0/work/knock                                    planes 141  chose in-focus True   step gap median 0.23, largest 15.58 at 75, 0.67 at 74, 0.65 at 76 | tiles kept 10309 of 14683
+impl/qf-review-closeupp0/work/knockt                                   planes 141  chose in-focus True   step gap median 0.24, largest 10.80 at 75, 1.02 at 74, 0.94 at 76 | tiles kept 10312 of 14506
+impl/qf-review-closeupp0/work/knocks                                   planes 141  chose in-focus True   step gap median 0.23, largest 2.28 at 75, 0.58 at 0, 0.56 at 34 | tiles kept 10350 of 14643

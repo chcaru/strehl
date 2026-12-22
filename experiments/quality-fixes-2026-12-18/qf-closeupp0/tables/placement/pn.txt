@@ -1,0 +1,27 @@
+pn: 141 frames, focus 55837 to 62137, reference frame 70; chosen: in-focus map; model poly3; kappa 147.9
+engine census (held-out for the in-focus map): in-focus 0.394, ordinary 0.604 plane px; planes on the prior alone: [0, 1, 2, 3, 4]
+
+RANGE (x in 1000 lens units from the reference)
+  in-focus scale 0.98992 to 1.01145 (2.17 % end to end); slope 3.463e-06 a unit; cubic -1.228e-05 6.322e-05 3.537e-03; largest departure from a line 5.66e-04 (1.62 px at the corner); fixed point (114, 643) plane px from the centre; rotation 0.0e+00 to 0.0e+00
+  ordinary scale 0.98932 to 1.01258 (2.35 % end to end); slope 3.990e-06 a unit; cubic -4.168e-05 7.299e-05 4.241e-03; largest departure from a line 1.37e-03 (3.91 px at the corner); fixed point (293, 666) plane px from the centre; rotation -4.1e-03 to 2.6e-03
+
+GRAPH of the in-focus solve: 441 pairs hold a kept tile; components 6; cycle rank 306; pairs by span {1: 135, 2: 134, 4: 132, 8: 40}; tiles kept 8420 of 14930
+GRAPH of the ordinary ladder: 593 edges; components 1; cycle rank 453; by span {1: 140, 2: 139, 4: 137, 8: 129, 16: 45, 32: 3}; held-out not measured by the engine (too few test edges)
+
+ALONG THE RANGE (plane px; medians / 90th percentiles over odd tiles at spans 1, 2, 4, 8)
+  focus band         tiles  ordinary map     held-out re-solve | per-frame rms: in-focus vs ordinary, even vs odd tiles | step to step: the same two
+  55837-56887    511   0.188 / 0.528    0.227 / 1.581   |  6.11 (max 7.91)   0.64 (max 0.93)   |  0.800   0.092
+  56887-57937    583   0.182 / 0.544    0.160 / 0.565   |  4.99 (max 5.41)   0.28 (max 0.39)   |  0.317   0.028
+  57937-58987    762   0.164 / 0.456    0.150 / 0.492   |  1.99 (max 3.59)   0.08 (max 0.15)   |  0.280   0.027
+  58987-60037   1019   0.197 / 0.561    0.146 / 0.531   |  3.25 (max 5.84)   0.07 (max 0.15)   |  0.336   0.029
+  60037-61087    922   0.197 / 0.537    0.176 / 0.590   |  7.90 (max 9.69)   0.06 (max 0.10)   |  0.287   0.019
+  61087-62137    395   0.308 / 0.995    0.144 / 0.551   |  11.38 (max 13.33)   0.12 (max 0.19)   |  0.329   0.028
+  all               4174   0.195 / 0.569    0.162 / 0.597
+
+WEAKNESS: kept tiles touching a frame, and the formal error of the shift of a corner between neighbours
+  55837-56887: tiles a frame median 93, least 0 (at focus 55837); neighbour error at the side median 0.022, worst 0.085 px
+  56887-57937: tiles a frame median 104, least 53 (at focus 57277); neighbour error at the side median 0.021, worst 0.024 px
+  57937-58987: tiles a frame median 135, least 115 (at focus 58537); neighbour error at the side median 0.018, worst 0.021 px
+  58987-60037: tiles a frame median 168, least 152 (at focus 59437); neighbour error at the side median 0.017, worst 0.020 px
+  60037-61087: tiles a frame median 166, least 118 (at focus 61057); neighbour error at the side median 0.015, worst 0.018 px
+  61087-62137: tiles a frame median 76, least 17 (at focus 62137); neighbour error at the side median 0.019, worst 0.037 px

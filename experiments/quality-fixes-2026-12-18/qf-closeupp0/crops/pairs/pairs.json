@@ -1,0 +1,155 @@
+{
+ "m": 2.786631569069426,
+ "close": "C:/strehl-scratch/impl/qf-closeupp0/runs/n11/hdr.avif",
+ "published": "C:/strehl-scratch/impl/qf-closeupp0/runs/pub/hdr.avif",
+ "crops": [
+  {
+   "n": 0,
+   "centre": [
+    3000.0,
+    5100.0
+   ],
+   "web_origin": [
+    604,
+    1166
+   ],
+   "native_origin": [
+    2800,
+    4900
+   ],
+   "published_origin": [
+    5969,
+    2050
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     1.9,
+     -0.63
+    ],
+    "correlation": 0.703,
+    "next_best": 0.101
+   }
+  },
+  {
+   "n": 1,
+   "centre": [
+    1350.0,
+    2150.0
+   ],
+   "web_origin": [
+    162,
+    376
+   ],
+   "native_origin": [
+    1150,
+    1950
+   ],
+   "published_origin": [
+    5071,
+    1234
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     -0.63,
+     1.27
+    ],
+    "correlation": 0.598,
+    "next_best": 0.129
+   }
+  },
+  {
+   "n": 2,
+   "centre": [
+    4750.0,
+    5500.0
+   ],
+   "web_origin": [
+    1072,
+    1273
+   ],
+   "native_origin": [
+    4550,
+    5300
+   ],
+   "published_origin": [
+    6609,
+    1991
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     0.63,
+     1.9
+    ],
+    "correlation": 0.624,
+    "next_best": 0.163
+   }
+  },
+  {
+   "n": 3,
+   "centre": [
+    2100.0,
+    1750.0
+   ],
+   "web_origin": [
+    363,
+    269
+   ],
+   "native_origin": [
+    1900,
+    1550
+   ],
+   "published_origin": [
+    5282,
+    1012
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     0.32,
+     0.95
+    ],
+    "correlation": 0.596,
+    "next_best": 0.173
+   }
+  },
+  {
+   "n": 4,
+   "centre": [
+    2300.0,
+    4700.0
+   ],
+   "web_origin": [
+    416,
+    1059
+   ],
+   "native_origin": [
+    2100,
+    4500
+   ],
+   "published_origin": [
+    5685,
+    1992
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     1.58,
+     -1.58
+    ],
+    "correlation": 0.639,
+    "next_best": 0.079
+   }
+  }
+ ],
+ "web": {
+  "close_reduced": 3.7329143754909664,
+  "published_reduced": 1.3397486252945798,
+  "published_crop": [
+   3411,
+   2274
+  ]
+ }
+}

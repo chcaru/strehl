@@ -1,0 +1,4 @@
+origin (2500, 3560), 400 px shown at 400; gain 20
+survey, one shot a plane=C:/strehl-scratch/impl/qf-closeupp0/runs/svpf/pub-own.avif
+night 11, four shots a plane=C:/strehl-scratch/impl/qf-closeupp0/runs/n11/hdr.avif@tables/reg-survey-night11.json
+published weevil, same frame=D:/edited/macro/insects/glitter-weevil-result-HDR (4).avif@tables/reg-survey-published.json

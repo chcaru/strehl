@@ -1,0 +1,3 @@
+# The lane's ten-times plant, rebuilt.
+align pz    arm:pz
+drop  pz

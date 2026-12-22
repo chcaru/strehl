@@ -1,0 +1,2 @@
+# The survey 0.9 stops brighter, to match the published picture on the animal (tables/level.txt).
+develop svlift C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\master.tiff C:\strehl-scratch\impl\wt\qf-closeupp0\experiments\quality-fixes-2026-12-18\qf-closeupp0\tables\recipe-survey-lifted.json C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\lifted.avif

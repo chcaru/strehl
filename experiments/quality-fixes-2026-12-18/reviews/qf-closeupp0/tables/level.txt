@@ -1,0 +1,4 @@
+survey over published, lit in both: median -0.52 stops, of the sums -0.53; 83372 cells
+night 11 over survey, the back: median +2.63 stops, of the sums +2.59; 23945 cells
+night 11 over published, the back: median +2.11 stops, of the sums +2.12
+survey over published, the back: median -0.54 stops, of the sums -0.47

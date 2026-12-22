@@ -1,0 +1,10 @@
+# Planted specks (speckplant.py), 600 in member 1 of four planes: the single-shot arm (control) and the four-shot arm.
+stack e8m1p arm:e8m1p C:\strehl-scratch\impl\qf-review-closeupp0\runs\e8m1p STREHL_OPTICAL_RESTORE=off
+stack e8x4p arm:e8x4p C:\strehl-scratch\impl\qf-review-closeupp0\runs\e8x4p STREHL_OPTICAL_RESTORE=off
+drop  e8m1p
+drop  e8x4p
+drop  e8m1
+drop  e8x4
+# The subject knocked between planes 75 and 76 (knock.py: 6 mrad, 12 and -7 plane px): what the solve says, and the picture.
+align knock arm:knock
+stack knockp arm:knock C:\strehl-scratch\impl\qf-review-closeupp0\runs\knock

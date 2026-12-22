@@ -1,0 +1,13 @@
+17 glints, sharpest frame between 56017 and 62137; 69 frames read
+distance  glints read  median disc diameter, native px  [quartiles]   |  null: points 80 px away read
+  -450     8 of  17     44.9  [43.2, 49.1]   |  0 of 17
+  -360    11 of  17     36.7  [33.2, 41.2]   |  0 of 17
+  -270    13 of  17     28.0  [24.7, 32.6]   |  0 of 17
+  -180    10 of  17     21.0  [18.7, 21.9]   |  1 of 17
+   -90    13 of  17     19.8  [17.2, 20.4]   |  4 of 17
+    +0     9 of  17     16.0  [15.5, 16.3]   |  2 of 17
+   +90    15 of  17     16.9  [16.3, 22.7]   |  2 of 17
+  +180    15 of  17     20.1  [19.2, 21.5]   |  0 of 17
+  +270    15 of  17     27.4  [24.8, 28.7]   |  0 of 17
+  +360    10 of  17     35.9  [32.5, 37.8]   |  0 of 17
+growth between 180 and 900 units: 0.0901 native px a unit, offset 3.9 px

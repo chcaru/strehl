@@ -1,0 +1,99 @@
+{
+ "m": 2.8513864982839277,
+ "close": "C:/strehl-scratch/impl/qf-closeupp0/runs/svpf/lifted.avif",
+ "published": "D:/edited/macro/insects/glitter-weevil-result-HDR (4).avif",
+ "crops": [
+  {
+   "n": 0,
+   "centre": [
+    1350.0,
+    3700.0
+   ],
+   "web_origin": [
+    162,
+    791
+   ],
+   "native_origin": [
+    1150,
+    3500
+   ],
+   "published_origin": [
+    5267,
+    1750
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     -0.31,
+     -0.95
+    ],
+    "correlation": 0.394,
+    "next_best": 0.17
+   }
+  },
+  {
+   "n": 1,
+   "centre": [
+    1000.0,
+    5300.0
+   ],
+   "web_origin": [
+    68,
+    1220
+   ],
+   "native_origin": [
+    800,
+    5100
+   ],
+   "published_origin": [
+    5330,
+    2321
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     2.85,
+     -0.94
+    ],
+    "correlation": 0.654,
+    "next_best": 0.102
+   }
+  },
+  {
+   "n": 2,
+   "centre": [
+    4350.0,
+    2350.0
+   ],
+   "web_origin": [
+    965,
+    429
+   ],
+   "native_origin": [
+    4150,
+    2150
+   ],
+   "published_origin": [
+    6117,
+    973
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     -0.01,
+     3.16
+    ],
+    "correlation": 0.602,
+    "next_best": 0.076
+   }
+  }
+ ],
+ "web": {
+  "close_reduced": 3.7329143754909664,
+  "published_reduced": 1.3091123330714847,
+  "published_crop": [
+   3333,
+   2222
+  ]
+ }
+}

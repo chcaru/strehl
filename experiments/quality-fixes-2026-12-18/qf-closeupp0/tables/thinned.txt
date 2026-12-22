@@ -1,0 +1,108 @@
+one shot a plane against the four-shot stack, in-focus maps (must agree)
+153 common planes, focus 60830 to 62800, gauge at 61812; whole scale range A 3.315 %, B 3.315 %
+band            placed rms (max)     step rms (max)     near rms (max), 11 planes    scale A - B, ppm
+60830-61322   0.00 (0.00)        0.00 (0.00)        0.00 (0.00)                +0
+61322-61815   0.00 (0.00)        0.00 (0.00)        0.00 (0.00)                +0
+61815-62308   0.00 (0.00)        0.00 (0.00)        0.00 (0.00)                +0
+62308-62800   0.00 (0.00)        0.00 (0.00)        0.00 (0.00)                +0
+whole: placed 0.00 (max 0.00 at 60830), step 0.000 (max 0.00 at 60830), near 0.000 (max 0.00)
+
+k2a against the whole stack, in-focus maps
+77 common planes, focus 60830 to 62800, gauge at 61812; whole scale range A 3.284 %, B 3.315 %
+band            placed rms (max)     step rms (max)     near rms (max), 5 planes    scale A - B, ppm
+60830-61322   0.31 (0.49)        0.27 (0.75)        0.26 (0.67)                +95
+61322-61815   0.17 (0.42)        0.33 (0.90)        0.24 (0.54)                +11
+61815-62308   0.17 (0.37)        0.24 (0.50)        0.19 (0.53)                -6
+62308-62800   0.33 (0.66)        0.39 (0.78)        0.43 (0.84)                -48
+whole: placed 0.26 (max 0.66 at 62618), step 0.311 (max 0.90 at 61318), near 0.291 (max 0.84)
+
+k2a against the whole stack, ordinary maps
+77 common planes, focus 60830 to 62800, gauge at 61812; whole scale range A 3.660 %, B 3.661 %
+band            placed rms (max)     step rms (max)     near rms (max), 5 planes    scale A - B, ppm
+60830-61322   0.22 (0.34)        0.12 (0.23)        0.17 (0.25)                +60
+61322-61815   0.14 (0.22)        0.17 (0.36)        0.17 (0.26)                -24
+61815-62308   0.14 (0.25)        0.15 (0.24)        0.16 (0.29)                +24
+62308-62800   0.21 (0.49)        0.21 (0.43)        0.25 (0.53)                -6
+whole: placed 0.18 (max 0.49 at 62644), step 0.166 (max 0.43 at 62748), near 0.191 (max 0.53)
+
+k2b against the whole stack, in-focus maps
+76 common planes, focus 60837 to 62787, gauge at 61799; whole scale range A 3.264 %, B 3.281 %
+band            placed rms (max)     step rms (max)     near rms (max), 5 planes    scale A - B, ppm
+60837-61324   0.24 (0.40)        0.14 (0.33)        0.14 (0.32)                +62
+61324-61812   0.23 (0.50)        0.19 (0.68)        0.20 (0.46)                +5
+61812-62300   0.20 (0.68)        0.32 (0.87)        0.25 (0.65)                +0
+62300-62787   0.24 (0.51)        0.35 (0.61)        0.36 (0.60)                -10
+whole: placed 0.23 (max 0.68 at 61903), step 0.269 (max 0.87 at 61903), near 0.248 (max 0.65)
+
+k2b against the whole stack, ordinary maps
+76 common planes, focus 60837 to 62787, gauge at 61799; whole scale range A 3.616 %, B 3.612 %
+band            placed rms (max)     step rms (max)     near rms (max), 5 planes    scale A - B, ppm
+60837-61324   0.28 (0.50)        0.12 (0.25)        0.17 (0.36)                -96
+61324-61812   0.13 (0.22)        0.12 (0.26)        0.17 (0.26)                -16
+61812-62300   0.18 (0.28)        0.17 (0.33)        0.18 (0.37)                -81
+62300-62787   0.21 (0.41)        0.21 (0.40)        0.24 (0.39)                -9
+whole: placed 0.21 (max 0.50 at 60915), step 0.158 (max 0.40 at 62527), near 0.191 (max 0.39)
+
+k3a against the whole stack, in-focus maps
+51 common planes, focus 60850 to 62800, gauge at 61825; whole scale range A 3.228 %, B 3.282 %
+band            placed rms (max)     step rms (max)     near rms (max), 4 planes    scale A - B, ppm
+60850-61338   0.62 (1.31)        0.42 (0.97)        0.34 (0.80)                +129
+61338-61825   0.39 (0.72)        0.38 (0.88)        0.55 (1.00)                +16
+61825-62312   0.34 (0.95)        0.47 (1.12)        0.44 (1.00)                -17
+62312-62800   0.53 (0.79)        0.57 (1.21)        0.44 (0.79)                -138
+whole: placed 0.49 (max 1.31 at 61318), step 0.460 (max 1.21 at 62566), near 0.435 (max 1.00)
+
+k3a against the whole stack, ordinary maps
+51 common planes, focus 60850 to 62800, gauge at 61825; whole scale range A 3.557 %, B 3.628 %
+band            placed rms (max)     step rms (max)     near rms (max), 4 planes    scale A - B, ppm
+60850-61338   1.27 (1.48)        0.27 (0.42)        0.43 (0.53)                +674
+61338-61825   0.62 (1.14)        0.30 (0.50)        0.44 (0.59)                +215
+61825-62312   0.86 (1.21)        0.45 (0.89)        0.67 (1.07)                +149
+62312-62800   0.85 (1.09)        0.48 (1.01)        0.60 (1.08)                +124
+whole: placed 0.94 (max 1.48 at 61123), step 0.389 (max 1.01 at 62605), near 0.553 (max 1.08)
+
+k3b against the whole stack, in-focus maps
+51 common planes, focus 60837 to 62787, gauge at 61812; whole scale range A 3.260 %, B 3.281 %
+band            placed rms (max)     step rms (max)     near rms (max), 4 planes    scale A - B, ppm
+60837-61324   0.28 (0.41)        0.23 (0.38)        0.22 (0.31)                +109
+61324-61812   0.17 (0.39)        0.20 (0.46)        0.21 (0.35)                +6
+61812-62300   0.19 (0.42)        0.30 (0.55)        0.28 (0.47)                +8
+62300-62787   0.33 (0.49)        0.56 (0.90)        0.47 (0.81)                +31
+whole: placed 0.25 (max 0.49 at 62709), step 0.358 (max 0.90 at 62709), near 0.308 (max 0.81)
+
+k3b against the whole stack, ordinary maps
+51 common planes, focus 60837 to 62787, gauge at 61812; whole scale range A 3.575 %, B 3.612 %
+band            placed rms (max)     step rms (max)     near rms (max), 4 planes    scale A - B, ppm
+60837-61324   0.98 (1.19)        0.28 (0.44)        0.38 (0.51)                +278
+61324-61812   0.61 (1.08)        0.35 (0.58)        0.51 (0.80)                +117
+61812-62300   0.77 (1.20)        0.37 (0.85)        0.63 (0.96)                +109
+62300-62787   1.03 (1.35)        0.50 (0.68)        0.62 (1.07)                +217
+whole: placed 0.87 (max 1.35 at 62436), step 0.384 (max 0.85 at 61890), near 0.548 (max 1.07)
+
+k3c against the whole stack, in-focus maps
+51 common planes, focus 60830 to 62774, gauge at 61799; whole scale range A 3.255 %, B 3.269 %
+band            placed rms (max)     step rms (max)     near rms (max), 4 planes    scale A - B, ppm
+60830-61316   0.21 (0.32)        0.16 (0.30)        0.16 (0.25)                +69
+61316-61802   0.20 (0.54)        0.29 (0.61)        0.28 (0.63)                +10
+61802-62288   0.12 (0.23)        0.12 (0.27)        0.11 (0.20)                -4
+62288-62774   0.28 (0.62)        0.48 (1.00)        0.37 (0.83)                -6
+whole: placed 0.21 (max 0.62 at 62657), step 0.295 (max 1.00 at 62618), near 0.250 (max 0.83)
+
+k3c against the whole stack, ordinary maps
+51 common planes, focus 60830 to 62774, gauge at 61799; whole scale range A 3.558 %, B 3.604 %
+band            placed rms (max)     step rms (max)     near rms (max), 4 planes    scale A - B, ppm
+60830-61316   0.86 (1.09)        0.31 (0.45)        0.48 (0.74)                +301
+61316-61802   0.67 (1.06)        0.35 (0.53)        0.62 (0.92)                +184
+61802-62288   0.53 (0.80)        0.32 (0.55)        0.49 (0.76)                +185
+62288-62774   0.55 (0.75)        0.56 (1.09)        0.55 (0.82)                +14
+whole: placed 0.67 (max 1.09 at 61175), step 0.393 (max 1.09 at 62696), near 0.542 (max 0.92)
+
+whole stack, in-focus against ordinary
+153 common planes, focus 60830 to 62800, gauge at 61812; whole scale range A 3.315 %, B 3.661 %
+band            placed rms (max)     step rms (max)     near rms (max), 11 planes    scale A - B, ppm
+60830-61322   6.46 (8.37)        0.19 (0.34)        1.22 (1.53)                +1380
+61322-61815   2.60 (4.33)        0.22 (0.41)        1.31 (1.58)                +416
+61815-62308   2.51 (4.18)        0.21 (0.40)        1.28 (1.60)                -631
+62308-62800   6.48 (8.58)        0.27 (0.57)        1.42 (2.09)                -1310
+whole: placed 4.93 (max 8.58 at 62787), step 0.227 (max 0.57 at 62358), near 1.308 (max 2.09)
+

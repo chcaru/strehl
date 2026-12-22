@@ -1,0 +1,26 @@
+svpo: 71 frames, focus 55837 to 62137, reference frame 35; chosen: in-focus map; model poly3; kappa 97.6
+engine census (held-out for the in-focus map): in-focus 0.386, ordinary 0.642 plane px; planes on the prior alone: [0, 1]
+
+RANGE (x in 1000 lens units from the reference)
+  in-focus scale 0.94921 to 1.05552 (11.20 % end to end); slope 1.687e-05 a unit; cubic -6.544e-06 9.622e-05 1.691e-02; largest departure from a line 7.08e-04 (2.02 px at the corner); fixed point (10, -26) plane px from the centre; rotation 0.0e+00 to 0.0e+00
+  ordinary scale 0.94946 to 1.05689 (11.32 % end to end); slope 1.752e-05 a unit; cubic -1.364e-04 1.989e-04 1.836e-02; largest departure from a line 2.45e-03 (7.00 px at the corner); fixed point (4, 32) plane px from the centre; rotation -2.4e-03 to 6.4e-04
+
+GRAPH of the in-focus solve: 175 pairs hold a kept tile; components 3; cycle rank 107; pairs by span {1: 68, 2: 67, 4: 40}; tiles kept 3046 of 5057
+
+ALONG THE RANGE (plane px; medians / 90th percentiles over odd tiles at spans 1, 2, 4, 8)
+  focus band         tiles  ordinary map     held-out re-solve | per-frame rms: in-focus vs ordinary, even vs odd tiles | step to step: the same two
+  55837-56887    169   0.218 / 0.637    0.168 / 0.474   |  4.10 (max 5.03)   0.57 (max 0.76)   |  0.503   0.044
+  56887-57937    196   0.226 / 0.605    0.129 / 0.410   |  2.75 (max 3.63)   0.31 (max 0.51)   |  0.476   0.071
+  57937-58987    293   0.245 / 0.744    0.171 / 0.489   |  2.17 (max 2.97)   0.12 (max 0.17)   |  0.385   0.044
+  58987-60037    370   0.248 / 0.666    0.135 / 0.461   |  2.68 (max 4.28)   0.10 (max 0.21)   |  0.449   0.053
+  60037-61087    345   0.256 / 0.748    0.132 / 0.538   |  6.62 (max 8.06)   0.16 (max 0.23)   |  0.475   0.041
+  61087-62137    147   0.443 / 1.023    0.150 / 0.483   |  8.73 (max 9.18)   0.33 (max 0.42)   |  0.441   0.037
+  all               1508   0.257 / 0.737    0.145 / 0.482
+
+WEAKNESS: kept tiles touching a frame, and the formal error of the shift of a corner between neighbours
+  55837-56887: tiles a frame median 64, least 0 (at focus 55837); neighbour error at the side median 0.028, worst 0.067 px
+  56887-57937: tiles a frame median 68, least 50 (at focus 57277); neighbour error at the side median 0.025, worst 0.029 px
+  57937-58987: tiles a frame median 98, least 91 (at focus 58447); neighbour error at the side median 0.022, worst 0.024 px
+  58987-60037: tiles a frame median 118, least 108 (at focus 58987); neighbour error at the side median 0.022, worst 0.023 px
+  60037-61087: tiles a frame median 124, least 89 (at focus 61057); neighbour error at the side median 0.020, worst 0.023 px
+  61087-62137: tiles a frame median 53, least 11 (at focus 62137); neighbour error at the side median 0.023, worst 0.044 px

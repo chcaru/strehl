@@ -1,0 +1,6 @@
+the survey (f/8, one shot a plane), halves at step 90, against the published weevil's capture: 74 pairs, m 2.8516
+  region row 1 column 0:  15 pairs, f10 close 0.168 (crossed) wide 0.1311 (crossed), ratio 1.28
+  region row 2 column 0:  19 pairs, f10 close 0.227 (crossed) wide 0.1363 (crossed), ratio 1.67
+  region row 2 column 1:  30 pairs, f10 close 0.213 (crossed) wide 0.1423 (crossed), ratio 1.50
+  over regions: lowest 1.28, median 1.50, highest 1.67
+old way, hand-drawn regions moved about the subject: 9 close, 9 wide centres; ratio from 0.46 to 1.39, median 0.65; 0 % of the choices read 1.9 or more

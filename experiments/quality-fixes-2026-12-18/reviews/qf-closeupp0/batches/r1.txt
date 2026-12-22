@@ -1,0 +1,21 @@
+# The survey stack again with candidate 23 (its own map), then night 11's slab as a 2 x 2: 8 s or 1.3 s a shot, four shots
+# or one, on the same 32 planes (step 34) under the same lamp. Two single-shot members each, so noise is read from
+# independent frames without widening the step. Restoration off everywhere; no highlight groups.
+arm   svp   C:\strehl-scratch\impl\rig\caps\night11\calibration\A5-survey-stack-1797590217326-115392 grid=45:53947 shutter=851978 single=1 lo=55800 hi=62140
+stack svpf  arm:svp C:\strehl-scratch\impl\qf-review-closeupp0\runs\svpf
+arm   e8m1  C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 rungplanes=1 single=1 member=1
+stack e8m1  arm:e8m1 C:\strehl-scratch\impl\qf-review-closeupp0\runs\e8m1 STREHL_OPTICAL_RESTORE=off
+arm   e8m3  C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 rungplanes=1 single=1 member=3
+stack e8m3  arm:e8m3 C:\strehl-scratch\impl\qf-review-closeupp0\runs\e8m3 STREHL_OPTICAL_RESTORE=off
+drop  e8m3
+arm   e13m1 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 asbase=rung single=1 member=1
+stack e13m1 arm:e13m1 C:\strehl-scratch\impl\qf-review-closeupp0\runs\e13m1 STREHL_OPTICAL_RESTORE=off
+drop  e13m1
+arm   e13m3 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 asbase=rung single=1 member=3
+stack e13m3 arm:e13m3 C:\strehl-scratch\impl\qf-review-closeupp0\runs\e13m3 STREHL_OPTICAL_RESTORE=off
+drop  e13m3
+arm   e8x4  C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 rungplanes=1 groups=none
+stack e8x4  arm:e8x4 C:\strehl-scratch\impl\qf-review-closeupp0\runs\e8x4 STREHL_OPTICAL_RESTORE=off
+arm   e13x4 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 asbase=rung
+stack e13x4 arm:e13x4 C:\strehl-scratch\impl\qf-review-closeupp0\runs\e13x4 STREHL_OPTICAL_RESTORE=off
+drop  e13x4

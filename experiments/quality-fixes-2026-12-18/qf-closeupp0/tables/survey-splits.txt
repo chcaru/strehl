@@ -1,0 +1,44 @@
+svpo (step 90) against the whole survey (step 45), map 
+71 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 11.199 %, B 11.190 %
+band            placed rms (max)     step rms (max)     near rms (max), 2 planes    scale A - B, ppm
+55837-56887   0.49 (0.92)        0.11 (0.20)        0.20 (0.41)                -141
+56887-57937   0.25 (0.32)        0.08 (0.16)        0.10 (0.16)                -82
+57937-58987   0.08 (0.12)        0.08 (0.13)        0.08 (0.15)                -21
+58987-60037   0.05 (0.08)        0.06 (0.13)        0.06 (0.09)                +18
+60037-61087   0.06 (0.12)        0.05 (0.11)        0.05 (0.10)                +22
+61087-62137   0.19 (0.35)        0.11 (0.23)        0.10 (0.14)                -38
+whole: placed 0.24 (max 0.92 at 55837), step 0.085 (max 0.23 at 62047), near 0.109 (max 0.41)
+
+svpo (step 90) against the whole survey (step 45), map :ord
+71 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 11.315 %, B 11.299 %
+band            placed rms (max)     step rms (max)     near rms (max), 2 planes    scale A - B, ppm
+55837-56887   0.64 (0.79)        0.14 (0.26)        0.22 (0.34)                -45
+56887-57937   0.56 (0.62)        0.08 (0.13)        0.12 (0.22)                +43
+57937-58987   0.22 (0.33)        0.11 (0.17)        0.15 (0.27)                +22
+58987-60037   0.19 (0.27)        0.10 (0.16)        0.14 (0.27)                +115
+60037-61087   0.80 (1.13)        0.19 (0.34)        0.30 (0.54)                -198
+61087-62137   1.06 (1.42)        0.16 (0.24)        0.23 (0.36)                -278
+whole: placed 0.66 (max 1.42 at 62137), step 0.135 (max 0.34 at 60427), near 0.201 (max 0.54)
+
+svpe2 (step 90) against the whole survey (step 45), map 
+70 common planes, focus 55882 to 62092, gauge at 58942; whole scale range A 11.013 %, B 11.022 %
+band            placed rms (max)     step rms (max)     near rms (max), 2 planes    scale A - B, ppm
+55882-56917   0.34 (0.81)        0.12 (0.22)        0.20 (0.43)                -20
+56917-57952   0.15 (0.20)        0.09 (0.15)        0.11 (0.19)                -70
+57952-58987   0.10 (0.19)        0.10 (0.26)        0.10 (0.21)                -30
+58987-60022   0.11 (0.17)        0.06 (0.10)        0.07 (0.11)                +44
+60022-61057   0.17 (0.19)        0.06 (0.10)        0.06 (0.12)                +86
+61057-62092   0.14 (0.22)        0.10 (0.18)        0.09 (0.13)                +42
+whole: placed 0.19 (max 0.81 at 55882), step 0.091 (max 0.26 at 58582), near 0.113 (max 0.43)
+
+svpe2 (step 90) against the whole survey (step 45), map :ord
+70 common planes, focus 55882 to 62092, gauge at 58942; whole scale range A 11.205 %, B 11.177 %
+band            placed rms (max)     step rms (max)     near rms (max), 2 planes    scale A - B, ppm
+55882-56917   0.60 (0.78)        0.16 (0.24)        0.22 (0.35)                -89
+56917-57952   0.48 (0.62)        0.11 (0.21)        0.14 (0.25)                -68
+57952-58987   0.18 (0.33)        0.10 (0.14)        0.13 (0.19)                -18
+58987-60022   0.20 (0.27)        0.11 (0.17)        0.14 (0.21)                -101
+60022-61057   0.69 (1.09)        0.18 (0.33)        0.29 (0.59)                +169
+61057-62092   0.89 (1.13)        0.15 (0.23)        0.19 (0.28)                +254
+whole: placed 0.57 (max 1.13 at 62092), step 0.139 (max 0.33 at 60292), near 0.195 (max 0.59)
+

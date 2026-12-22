@@ -1,0 +1,5 @@
+# The knocked subject and the ten-times plant (the first try lacked the note that they are single shots).
+align knock arm:knock
+align pz arm:pz
+stack knockp arm:knock C:\strehl-scratch\impl\qf-review-closeupp0\runs\knock
+drop pz

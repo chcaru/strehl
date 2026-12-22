@@ -1,0 +1,3 @@
+whole, 153 planes: C:/strehl-scratch/impl/qf-closeupp0/runs/ct1/master.tiff origin (0, 5936) size 400
+thinned, 51 planes: C:/strehl-scratch/impl/qf-closeupp0/runs/xk3a/master.tiff origin (0, 5936) size 400
+white 0.3 linear, sRGB coded

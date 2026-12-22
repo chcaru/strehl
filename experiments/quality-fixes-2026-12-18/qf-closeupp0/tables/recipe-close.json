@@ -1,0 +1,29 @@
+{
+ "backdrop": {
+  "key": "ground",
+  "pedestal": 0.0007227831520140171,
+  "softness": 1.0,
+  "threshold": 0.0007532449089922011
+ },
+ "global": {
+  "blacks": 0.0,
+  "contrast": 20.0,
+  "exposure": 0.0,
+  "highlights": -30.0,
+  "saturation": 10.0,
+  "shadows": 0.0,
+  "temperature": 0.0,
+  "tint": 0.0,
+  "vibrance": 50.0,
+  "whites": 0.0
+ },
+ "ground_key_seeded": true,
+ "hdr": {
+  "peak_nits": 1000.0,
+  "quality": 100,
+  "reference_white_nits": 203.0,
+  "speed": 6
+ },
+ "regions": [],
+ "version": 1
+}

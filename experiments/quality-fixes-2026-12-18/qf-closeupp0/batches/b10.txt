@@ -1,0 +1,26 @@
+# D again with the engine's default restoration left on (another render setting): xr*, yr*. The survey's own halves
+# (sh*, step 90 each), restoration does not run on them, against the published weevil's: yk2* rendered again.
+arm   xr2a D:\StrehlCaptures\stack-1795476520452-8651 keep=2 first=1
+stack xr2a arm:xr2a C:\strehl-scratch\impl\qf-closeupp0\runs\xr2a
+drop  xr2a
+arm   yr2a D:\StrehlCaptures\stack-1795460665629-8651 keep=2 first=1
+stack yr2a arm:yr2a C:\strehl-scratch\impl\qf-closeupp0\runs\yr2a
+drop  yr2a
+arm   yk2a D:\StrehlCaptures\stack-1795460665629-8651 keep=2 first=1
+stack yk2a arm:yk2a C:\strehl-scratch\impl\qf-closeupp0\runs\yk2a STREHL_OPTICAL_RESTORE=off
+drop  yk2a
+arm   sha C:\strehl-scratch\impl\rig\caps\night11\calibration\A5-survey-stack-1797590217326-115392 grid=45:53947 shutter=851978 single=1 lo=55800 hi=62140 keep=2 first=1
+stack sha arm:sha C:\strehl-scratch\impl\qf-closeupp0\runs\sha STREHL_OPTICAL_RESTORE=off
+drop  sha
+arm   xr2b D:\StrehlCaptures\stack-1795476520452-8651 keep=2 first=2
+stack xr2b arm:xr2b C:\strehl-scratch\impl\qf-closeupp0\runs\xr2b
+drop  xr2b
+arm   yr2b D:\StrehlCaptures\stack-1795460665629-8651 keep=2 first=2
+stack yr2b arm:yr2b C:\strehl-scratch\impl\qf-closeupp0\runs\yr2b
+drop  yr2b
+arm   yk2b D:\StrehlCaptures\stack-1795460665629-8651 keep=2 first=2
+stack yk2b arm:yk2b C:\strehl-scratch\impl\qf-closeupp0\runs\yk2b STREHL_OPTICAL_RESTORE=off
+drop  yk2b
+arm   shb C:\strehl-scratch\impl\rig\caps\night11\calibration\A5-survey-stack-1797590217326-115392 grid=45:53947 shutter=851978 single=1 lo=55800 hi=62140 keep=2 first=2
+stack shb arm:shb C:\strehl-scratch\impl\qf-closeupp0\runs\shb STREHL_OPTICAL_RESTORE=off
+drop  shb

@@ -1,0 +1,6 @@
+owners-saved-edits: PQ difference median 0.00000, 99 % 0.00136, largest 0.007; px over 0.01: 0.0000; lit px in stops: median +0.00, 5 % -0.02, 95 % +0.02, spread 0.01
+   spread of log light within 24 px, published 1.444, owners-saved-edits 1.444
+   by published brightness (nits from): 0.5: +0.00, 1.0: +0.00, 2.0: +0.00, 4.0: +0.00, 8.0: +0.00, 16.0: +0.00, 32.0: +0.00, 64.0: +0.00, 128.0: +0.00, 256.0: +0.00
+lanes-recipe: PQ difference median 0.00000, 99 % 0.04086, largest 0.369; px over 0.01: 0.1573; lit px in stops: median +0.23, 5 % -0.06, 95 % +0.74, spread 0.28
+   spread of log light within 24 px, published 1.444, lanes-recipe 1.455
+   by published brightness (nits from): 0.5: +0.00, 1.0: +0.00, 2.0: +0.24, 4.0: +0.69, 8.0: +0.67, 16.0: +0.41, 32.0: +0.14, 64.0: -0.03, 128.0: -0.12, 256.0: -0.12

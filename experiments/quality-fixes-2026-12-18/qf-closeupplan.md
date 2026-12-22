@@ -1,9 +1,10 @@
 # Lane qf-closeupplan (2026-12-21): the plan for one whole-depth close-up capture
 
 > **Status, 2026-12-21:** reviewed as **sound with changes**; the changes and corrected figures are in
-> [the review](reviews/qf-closeupplan.md). Not scheduled. The preflight on the PC (ledger row
-> `quality-fixes-qf-closeupp0-2026-12-21`) is running, and its results bear on whether the capture is
-> worth making.
+> [the review](reviews/qf-closeupplan.md). The preflight on the PC (P0,
+> [qf-closeupp0.md](qf-closeupp0.md)) is done and [reviewed](reviews/qf-closeupp0.md): the alignment holds
+> over the planned range, and a whole-depth close-up of the subject already stacks from 141 single test
+> shots on disk. The capture is not scheduled, and the owner's decision on it is open.
 
 Paper only: records, code and files on disk. No rig, no capture, no render, no build, no engine change.
 Branch `impl/qf-closeupplan` from main 5bca0a758 of 2026-12-21. Scripts and tables are in
@@ -70,6 +71,10 @@ Add about 15 to 25 minutes before Start for lighting, calibration and marks. The
 **How to know it worked.** At equal signal over noise the stack must resolve at least 1.4 times the
 detail per millimetre of the published weevil (predicted 1.7 to 1.9), and the difference must show in
 native crops and in the owner's Web and HDR exports. Below 1.4 it failed.
+
+> **Note, 2026-12-21:** the line of 1.4 needs replacing before it is used. The preflight's review found
+> that the measure does not test for four shots: one 8 s shot a plane would read about 1.76 and pass
+> ([its section c](reviews/qf-closeupp0.md#c-detail-or-light)).
 
 **Likeliest failures, and how each shows early.**
 

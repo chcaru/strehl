@@ -1,0 +1,155 @@
+{
+ "m": 2.8513864982839277,
+ "close": "C:/strehl-scratch/impl/qf-closeupp0/runs/svpf/pub-own.avif",
+ "published": "D:/edited/macro/insects/glitter-weevil-result-HDR (4).avif",
+ "crops": [
+  {
+   "n": 0,
+   "centre": [
+    3300.0,
+    1500.0
+   ],
+   "web_origin": [
+    684,
+    202
+   ],
+   "native_origin": [
+    3100,
+    1300
+   ],
+   "published_origin": [
+    5673,
+    804
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     -0.64,
+     1.26
+    ],
+    "correlation": 0.72,
+    "next_best": 0.128
+   }
+  },
+  {
+   "n": 1,
+   "centre": [
+    8300.0,
+    1500.0
+   ],
+   "web_origin": [
+    2023,
+    202
+   ],
+   "native_origin": [
+    8100,
+    1300
+   ],
+   "published_origin": [
+    7365,
+    253
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     26.89,
+     1.63
+    ],
+    "correlation": 0.021,
+    "next_best": 0.021
+   }
+  },
+  {
+   "n": 2,
+   "centre": [
+    5300.0,
+    4950.0
+   ],
+   "web_origin": [
+    1220,
+    1126
+   ],
+   "native_origin": [
+    5100,
+    4750
+   ],
+   "published_origin": [
+    6721,
+    1737
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     0.94,
+     6.01
+    ],
+    "correlation": 0.385,
+    "next_best": 0.201
+   }
+  },
+  {
+   "n": 3,
+   "centre": [
+    3000.0,
+    5000.0
+   ],
+   "web_origin": [
+    604,
+    1139
+   ],
+   "native_origin": [
+    2800,
+    4800
+   ],
+   "published_origin": [
+    5963,
+    2001
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     3.16,
+     0.01
+    ],
+    "correlation": 0.663,
+    "next_best": 0.165
+   }
+  },
+  {
+   "n": 4,
+   "centre": [
+    4500.0,
+    3300.0
+   ],
+   "web_origin": [
+    1005,
+    684
+   ],
+   "native_origin": [
+    4300,
+    3100
+   ],
+   "published_origin": [
+    6268,
+    1266
+   ],
+   "size": 400,
+   "local": {
+    "shift_published_px": [
+     -3.47,
+     -4.12
+    ],
+    "correlation": 0.235,
+    "next_best": 0.177
+   }
+  }
+ ],
+ "web": {
+  "close_reduced": 3.7329143754909664,
+  "published_reduced": 1.3091123330714847,
+  "published_crop": [
+   3333,
+   2222
+  ]
+ }
+}

@@ -1,0 +1,4 @@
+# The survey again with its own ground key (the engine's own print for this master: ground 0.000136, threshold
+# 0.000285). b7 and b8 used night 11's key, five times too high here: it cut the eye and the black body.
+develop svpub C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\master.tiff C:\strehl-scratch\impl\wt\qf-closeupp0\experiments\quality-fixes-2026-12-18\qf-closeupp0\tables\recipe-survey.json C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\pub-own.avif
+develop svgwo C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\master.tiff C:\strehl-scratch\impl\wt\qf-closeupp0\experiments\quality-fixes-2026-12-18\qf-closeupp0\tables\recipe-survey-glitterweevil.json C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\gw-own.avif

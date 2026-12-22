@@ -1,0 +1,3 @@
+in-focus map, 0.9444: C:/strehl-scratch/impl/qf-closeupp0/runs/svpr/master.tiff origin (9104, 0) size 400
+ordinary map: C:/strehl-scratch/impl/qf-closeupp0/runs/svpro/master.tiff origin (9104, 0) size 400
+white 0.15 linear, sRGB coded

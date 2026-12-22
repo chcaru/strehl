@@ -1,0 +1,22 @@
+# The plant that must fail outright: ten times the lens.
+align pz    arm:pz
+edges pze   arm:pz
+# Scale curve sources held out of the plant (B): the dragonfly wing (3,010 units, another animal, f/5.6) and a survey of
+# another day (step about 118, whole range, f/8). Single-shot arms, alignment only.
+arm   wing  D:\StrehlCaptures\stack-1795947971615-23060 single=1
+align wing  arm:wing
+edges winge arm:wing
+drop  wing
+arm   d12   C:\strehl-scratch\impl\rig\caps\day12\p4-pass1\stack-1797649662650-115392 shutter=851978 single=1
+align d12   arm:d12
+drop  d12
+# Night 11's survey cut to the planned range (B, C): whole, and its two halves (step 90, no frame in common).
+stack svpr  arm:svp C:\strehl-scratch\impl\qf-closeupp0\runs\svpr STREHL_OPTICAL_RESTORE=off
+# the same planes on the ordinary map: what the fallback costs the picture
+stack svpro arm:svp C:\strehl-scratch\impl\qf-closeupp0\runs\svpro STREHL_OPTICAL_RESTORE=off STREHL_ALIGN_TILES=-
+arm   svpo  C:\strehl-scratch\impl\rig\caps\night11\calibration\A5-survey-stack-1797590217326-115392 grid=45:53947 shutter=851978 single=1 lo=55800 hi=62140 keep=2 first=1
+align svpo  arm:svpo
+drop  svpo
+arm   svpe2 C:\strehl-scratch\impl\rig\caps\night11\calibration\A5-survey-stack-1797590217326-115392 grid=45:53947 shutter=851978 single=1 lo=55800 hi=62140 keep=2 first=2
+align svpe2 arm:svpe2
+drop  svpe2

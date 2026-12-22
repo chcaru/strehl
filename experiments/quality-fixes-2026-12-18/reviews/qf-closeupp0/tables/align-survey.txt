@@ -1,0 +1,37 @@
+1. PAIRS, plane px: my fitted map against the engine's, at the matched features (rms) and over the whole frame (rms)
+in-focus span 1: at features median 0.05, 90th 0.12, worst 0.60 (pair from 55837); whole frame median 0.09 | by sixth of the range: 0.08 0.06 0.05 0.04 0.05 0.07 | mean ln scale off -1.1e-05, rotation off -3.5e-05 a pair
+in-focus span 2: at features median 0.07, 90th 0.15, worst 1.38 (pair from 55927); whole frame median 0.13 | by sixth of the range: 0.10 0.09 0.07 0.06 0.07 0.08 | mean ln scale off -1.2e-05, rotation off -3.4e-05 a pair
+in-focus span 3: at features median 0.10, 90th 0.17, worst 1.88 (pair from 56017); whole frame median 0.16 | by sixth of the range: 0.11 0.10 0.12 0.10 0.11 0.08 | mean ln scale off +4.1e-06, rotation off -1.8e-05 a pair
+in-focus span 5: at features median 0.18, 90th 0.26, worst 0.40 (pair from 56107); whole frame median 0.27 | by sixth of the range: 0.19 0.18 0.20 0.18 0.18 0.13 | mean ln scale off +9.6e-06, rotation off -2.3e-05 a pair
+in-focus span 8: at features median 0.31, 90th 0.51, worst 0.94 (pair from 57007); whole frame median 0.51 | by sixth of the range: 0.43 0.37 0.34 0.28 0.26 0.22 | mean ln scale off +4.6e-05, rotation off +7.7e-05 a pair
+ordinary span 1: at features median 0.17, 90th 0.32, worst 0.49 (pair from 61912); whole frame median 0.25 | by sixth of the range: 0.20 0.18 0.16 0.16 0.15 0.24 | mean ln scale off -1.8e-05, rotation off -3.0e-05 a pair
+ordinary span 2: at features median 0.33, 90th 0.56, worst 1.17 (pair from 55927); whole frame median 0.44 | by sixth of the range: 0.47 0.39 0.25 0.25 0.29 0.49 | mean ln scale off -3.6e-05, rotation off -2.2e-05 a pair
+ordinary span 3: at features median 0.45, 90th 0.80, worst 1.87 (pair from 56017); whole frame median 0.60 | by sixth of the range: 0.66 0.42 0.37 0.40 0.37 0.72 | mean ln scale off -4.1e-05, rotation off -3.2e-07 a pair
+ordinary span 5: at features median 0.72, 90th 1.27, worst 2.12 (pair from 61777); whole frame median 0.96 | by sixth of the range: 0.70 0.64 0.52 0.70 0.67 1.12 | mean ln scale off -7.1e-05, rotation off +5.6e-06 a pair
+ordinary span 8: at features median 1.04, 90th 1.88, worst 3.46 (pair from 61777); whole frame median 1.53 | by sixth of the range: 1.02 0.88 0.88 1.06 0.87 1.74 | mean ln scale off -9.6e-05, rotation off +1.3e-04 a pair
+
+2. WHOLE RANGE, gauge frame 70 (focus 58987), plane px, rms over the frame. My solve: 642 pairs
+   ln scale end to end: mine +0.1028; in-focus +0.1032; ordinary +0.1050 (frames 4 to 140)
+   rotation end to end, mrad: mine -2.62 (spans 1-2 -4.08, spans 3-8 -1.14); in-focus +0.00; ordinary -0.76
+   focus from                               56017       57052       58087       59122       60157       61192   whole
+   in-focus - mine, placed                   1.32        0.85        0.35        0.43        1.07        4.28   1.90
+   in-focus - mine, step                     0.15        0.11        0.07        0.06        0.09        0.51   0.22
+   in-focus - mine, over 3 planes            0.25        0.23        0.12        0.11        0.23        1.30   0.55
+   ordinary - mine, placed                   4.91        3.01        1.94        3.01        6.81        6.58   4.74
+   ordinary - mine, step                     0.25        0.29        0.23        0.26        0.26        0.51   0.31
+   ordinary - mine, over 3 planes            0.52        0.75        0.57        0.69        0.59        1.22   0.76
+   my spans 1-2 against my spans 3-8, placed       18.32        0.63        0.26        0.34        1.02        4.38   7.73
+   my spans 1-2 against my spans 3-8, step       18.64        0.14        0.06        0.05        0.10        0.64   7.64
+   my spans 1-2 against my spans 3-8, over 3 planes       18.46        0.25        0.08        0.08        0.19        1.13   7.58
+   in-focus: placed 1.90; with my rotation 1.59; with my scale 1.80; with both (shift alone) 1.47
+   ordinary: placed 4.74; with my rotation 3.96; with my scale 3.90; with both (shift alone) 2.91
+
+3. COARSE PAIRS (defocused structure, 8 to 32 planes at once): median left-over at their features, plane px
+   span 8, 67 pairs: mine 0.29, in-focus 0.40, ordinary 1.11; coarse rotation less mine +0.07 mrad, less the in-focus map's +0.02 mrad (medians)
+   span 16, 61 pairs: mine 0.57, in-focus 0.77, ordinary 2.00; coarse rotation less mine +0.21 mrad, less the in-focus map's +0.17 mrad (medians)
+   span 24, 43 pairs: mine 1.31, in-focus 1.34, ordinary 3.08; coarse rotation less mine +0.33 mrad, less the in-focus map's +0.14 mrad (medians)
+   span 32, 9 pairs: mine 1.64, in-focus 2.00, ordinary 3.64; coarse rotation less mine +0.54 mrad, less the in-focus map's -0.47 mrad (medians)
+   my ln scale against focus, polynomial of degree 1: rest 393.9 ppm rms, 1.12 plane px at a corner; largest 3.50 px at 56017
+   my ln scale against focus, polynomial of degree 2: rest 163.7 ppm rms, 0.47 plane px at a corner; largest 2.29 px at 62092
+   my ln scale against focus, polynomial of degree 3: rest 134.7 ppm rms, 0.38 plane px at a corner; largest 1.67 px at 62092
+   my ln scale against focus, polynomial of degree 5: rest 74.8 ppm rms, 0.21 plane px at a corner; largest 0.90 px at 61867

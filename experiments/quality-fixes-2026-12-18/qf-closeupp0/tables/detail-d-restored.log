@@ -1,0 +1,12 @@
+D again, halves with the default restoration on: close (6336, 9504), wide (6336, 9504)
+register: SIFT 20000/20000 keypoints, 5515 ratio matches, 4469 RANSAC inliers; scale 0.34477 (m 2.9005), rotation -0.929 deg
+register: 126 patch correspondences
+register: refined on 126 of 126 patches; m 2.9014 +- 0.0003 (1 s.e. from the fit), rotation -0.930 deg; residual rms 3.57 px, p90 4.97 px (wide px)
+depth maps: close C:/strehl-scratch/impl/qf-closeupp0/runs/ct1/result.depth.tif, wide C:/Users/chris/Pictures/Strehl/strehl-1797683000194-2892-1/result.partial.depth.tif
+tiles: 204 pairs kept (close 512 px, wide 176 px); rejected {'edge': 0, 'depth_close': 465, 'depth_wide': 18, 'clipped': 8, 'dark': 74, 'clipped_channel': 59}
+flat control close defocused: 24 tiles; S/N above 0.3 of Nyquist: median 0.012, max 0.075
+flat control close ground   : 59 tiles; S/N above 0.3 of Nyquist: median 0.005, max 0.062
+flat control wide ground   : 40 tiles; S/N above 0.3 of Nyquist: median 0.017, max 0.064
+none                               f10 close 0.2718 (crossed) wide 0.1405 (crossed) cycles/close px; ratio 1.934 [1.861, 2.036]; halves shift close 1.278 px (p90 2.450), wide 0.439 px
+none (no shift correction)         f10 close 0.0888 (crossed) wide 0.0690 (crossed) cycles/close px; ratio 1.288 [1.194, 1.494]; halves shift close 0.000 px (p90 0.000), wide 0.000 px
+noise:0.02                         f10 close 0.2119 (crossed) wide 0.1405 (crossed) cycles/close px; ratio 1.508 [1.371, 1.594]; halves shift close 1.278 px (p90 2.441), wide 0.439 px

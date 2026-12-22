@@ -1,0 +1,5 @@
+F: night 11 (f/8) against the published weevil's capture, halves, restoration off: 56 pairs, m 2.7840
+  region row 2 column 0:  16 pairs, f10 close 0.276 (crossed) wide 0.1451 (crossed), ratio 1.90
+  region row 2 column 1:  22 pairs, f10 close 0.289 (crossed) wide 0.1408 (crossed), ratio 2.05
+  over regions: lowest 1.90, median 1.98, highest 2.05
+old way, hand-drawn regions moved about the subject: 9 close, 9 wide centres; ratio from 1.43 to 3.63, median 2.07; 65 % of the choices read 1.9 or more

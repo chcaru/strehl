@@ -1,0 +1,27 @@
+survey (A) and night 11 (B): 51 tiles
+  0.02-0.05 cycles/px: coherence median 0.989 (10 %: 0.972, 90 %: 0.997); power A / B 0.904
+  0.05-0.10 cycles/px: coherence median 0.946 (10 %: 0.859, 90 %: 0.982); power A / B 0.804
+  0.10-0.15 cycles/px: coherence median 0.859 (10 %: 0.657, 90 %: 0.950); power A / B 0.710
+  0.15-0.20 cycles/px: coherence median 0.762 (10 %: 0.427, 90 %: 0.888); power A / B 0.619
+  0.20-0.25 cycles/px: coherence median 0.612 (10 %: 0.305, 90 %: 0.809); power A / B 0.540
+  0.25-0.30 cycles/px: coherence median 0.421 (10 %: 0.102, 90 %: 0.598); power A / B 0.411
+  0.30-0.40 cycles/px: coherence median 0.068 (10 %: 0.013, 90 %: 0.164); power A / B 0.533
+  0.40-0.50 cycles/px: coherence median 0.003 (10 %: 0.000, 90 %: 0.048); power A / B 4.712
+failing input: 5 % noise added to the survey: 51 tiles
+  0.02-0.05 cycles/px: coherence median 0.989 (10 %: 0.972, 90 %: 0.997); power A / B 0.903
+  0.05-0.10 cycles/px: coherence median 0.945 (10 %: 0.860, 90 %: 0.982); power A / B 0.805
+  0.10-0.15 cycles/px: coherence median 0.857 (10 %: 0.657, 90 %: 0.950); power A / B 0.712
+  0.15-0.20 cycles/px: coherence median 0.745 (10 %: 0.425, 90 %: 0.885); power A / B 0.622
+  0.20-0.25 cycles/px: coherence median 0.578 (10 %: 0.304, 90 %: 0.787); power A / B 0.572
+  0.25-0.30 cycles/px: coherence median 0.340 (10 %: 0.101, 90 %: 0.558); power A / B 0.475
+  0.30-0.40 cycles/px: coherence median 0.043 (10 %: 0.009, 90 %: 0.099); power A / B 0.821
+  0.40-0.50 cycles/px: coherence median 0.002 (10 %: 0.000, 90 %: 0.040); power A / B 6.797
+null: tiles paired wrongly: 51 tiles
+  0.02-0.05 cycles/px: coherence median 0.006 (10 %: 0.000, 90 %: 0.029); power A / B 1.038
+  0.05-0.10 cycles/px: coherence median 0.001 (10 %: 0.000, 90 %: 0.006); power A / B 0.838
+  0.10-0.15 cycles/px: coherence median 0.001 (10 %: 0.000, 90 %: 0.003); power A / B 0.870
+  0.15-0.20 cycles/px: coherence median 0.001 (10 %: 0.000, 90 %: 0.003); power A / B 0.816
+  0.20-0.25 cycles/px: coherence median 0.000 (10 %: 0.000, 90 %: 0.002); power A / B 0.613
+  0.25-0.30 cycles/px: coherence median 0.000 (10 %: 0.000, 90 %: 0.002); power A / B 0.497
+  0.30-0.40 cycles/px: coherence median 0.000 (10 %: 0.000, 90 %: 0.001); power A / B 0.541
+  0.40-0.50 cycles/px: coherence median 0.000 (10 %: 0.000, 90 %: 0.001); power A / B 4.198

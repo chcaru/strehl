@@ -1,0 +1,56 @@
+dot (2691, 128): frames with an excess over 60 DN at the point: 1 of 141; strongest: frame 107 632 DN at sensor (2749, 217); frame 17 17 DN at sensor (2883, 410); frame 73 16 DN at sensor (2796, 293); frame 78 15 DN at sensor (2795, 283); frame 76 14 DN at sensor (2801, 284); frame 15 14 DN at sensor (2884, 407)
+   its sensor site over the whole capture: median excess 0 DN, over 60 DN in 1 of 141 frames, largest 632
+dot (8011, 583): frames with an excess over 60 DN at the point: 1 of 141; strongest: frame 12 202 DN at sensor (7700, 829); frame 126 23 DN at sensor (7964, 627); frame 89 22 DN at sensor (7875, 692); frame 117 22 DN at sensor (7945, 638); frame 132 19 DN at sensor (7978, 615); frame 135 19 DN at sensor (7990, 603)
+   its sensor site over the whole capture: median excess 0 DN, over 60 DN in 1 of 141 frames, largest 202
+dot (9181, 5457): frames with an excess over 60 DN at the point: 1 of 141; strongest: frame 10 126 DN at sensor (8754, 5232); frame 33 21 DN at sensor (8821, 5264); frame 12 20 DN at sensor (8758, 5234); frame 35 19 DN at sensor (8831, 5276); frame 128 17 DN at sensor (9126, 5429); frame 92 15 DN at sensor (9011, 5369)
+fixed bright sites (excess over 40 DN in 12 or more of 14 frames): 3 of 60.2 million sites
+frame 106, sensor (2749, 217), 9 x 9 sites, DN over black
+   2    4    1   -1    0    1    2    0    3
+   1   -1    3    1    0    3    1    2    0
+   1    3    3    3    0    2    3    1    0
+   2    2    1   -1    3    0    3    0    2
+   2    2    2    2    3    5    0    3    2
+   4    0    1    2    0    2    1    0    1
+  -1    4   -1    0   -1    5    0    2    0
+   2    1    2    1    4    0    3   -1    2
+   2    2    2    0    1   -1    2   -1    2
+frame 107, sensor (2749, 217), 9 x 9 sites, DN over black
+   1    4    1    1    0    1    2    2    2
+   3    2    3    2    6    0    2    1    1
+   1    2   -1    2    0    1    0    2   -1
+   3    3    8    1   70   25    2    0    1
+   3    3    2    1  633    4    2    3    1
+   3    0    4    0    0    3    2    1    2
+   2    0    2    2   -1    2    0    1    2
+   0    2    1   -1    2    0    4    0    4
+   0    4    0    4    1    1    2    5    2
+frame 108, sensor (2749, 217), 9 x 9 sites, DN over black
+   2    0    0    0    0    1    1    2    0
+   0    1    0    1    0    1    2    2    2
+   0    0    2    3    1    0    1    3   -1
+   2    0    3    2    0    1    3    1    0
+   2    1   -1    4   -1    1    0    2    0
+   0    2    0    2    1    0    2    2    1
+  -1    2   -1    2   -1    3    0    3    1
+   3    1    4    1    2    2    0    0    3
+   0    4   -1    0   -1   -1    0    2    2
+frame 12, sensor (7700, 829), 9 x 9 sites, DN over black
+   2    0    3    1    3    2    0    1    3
+   1    2    1    1    1   -1    1    3    2
+   1    1    2    2    5    3    4    3    0
+   2    3    2    2   -1   -1    2    0  -12
+   4    2    0    1  204    3    2    1    1
+   2   -1    1    0    1    0   -1    1    1
+  -1    3    3    3    2    2    4    2    2
+   1    4    1    4    3    2    3    4    0
+   2    2    0    0    4    0    3    1    1
+frame 10, sensor (8754, 5232), 9 x 9 sites, DN over black
+  -2    2    0   -2    0    0    1   -1    0
+   0   -2    2    3    2    1    2    0    0
+   0    3    2    3   -1    2    1    4    2
+   2   -1    2    8    1    3    1    2    2
+   1    1    0    2  126    2   -2    4    0
+   4    1    2    8   85    6    0   -1  -18
+  -1    0   -1    2   -2    1    1    0  -19
+   1   -2    1    0    1    0   -1    1    0
+   1    4    0    4    0    3    0    1    1

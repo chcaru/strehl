@@ -1,0 +1,26 @@
+{
+ "label": "the survey (f/8, one shot a plane), halves at step 90, against the published weevil's capture",
+ "close": {
+  "a": "C:/strehl-scratch/impl/qf-closeupp0/runs/sha/master.tiff",
+  "b": "C:/strehl-scratch/impl/qf-closeupp0/runs/shb/master.tiff",
+  "depth": "C:/strehl-scratch/impl/qf-review-step34/runs/s17-s4/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/qf-review-step34/runs/s17-s4/result.depth.json"
+ },
+ "wide": {
+  "a": "C:/strehl-scratch/impl/qf-closeupp0/runs/yk2a/master.tiff",
+  "b": "C:/strehl-scratch/impl/qf-closeupp0/runs/yk2b/master.tiff",
+  "depth": "C:/Users/chris/Pictures/Strehl/strehl-1797683000194-2892-1/result.partial.depth.tif",
+  "depth_json": "C:/Users/chris/Pictures/Strehl/strehl-1797683000194-2892-1/result.partial.depth.json"
+ },
+ "m0": 2.83,
+ "tile": 512,
+ "stride": 256,
+ "boot": 400,
+ "plants": [
+  "none",
+  "lanczos",
+  "sharpen:1",
+  "noise:0.02"
+ ],
+ "clip_channels": true
+}

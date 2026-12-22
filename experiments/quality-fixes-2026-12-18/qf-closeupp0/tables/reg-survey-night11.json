@@ -1,0 +1,28 @@
+{
+ "M_close_to_wide": [
+  [
+   0.9809213282656044,
+   9.450115896925126e-06,
+   85.8513715771257
+  ],
+  [
+   -9.450115896925126e-06,
+   0.9809213282656044,
+   63.5966059050323
+  ]
+ ],
+ "m": 1.0194497470268313,
+ "registration": {
+  "m": 1.0194497470268313,
+  "m_se": 1.7580492294038093e-05,
+  "rotation_deg": -0.0005519828565088923,
+  "patches": 58,
+  "patches_tried": 62,
+  "residual_rms_px": 0.3198387756040315,
+  "residual_p90_px": 0.5055297610883794,
+  "sift_scale": 0.9808920239603869,
+  "sift_inliers": 5667
+ },
+ "close": "C:/strehl-scratch/impl/qf-closeupp0/runs/svpf/master.tiff",
+ "wide": "C:/strehl-scratch/impl/qf-review-step34/runs/s17-s4/master.tiff"
+}

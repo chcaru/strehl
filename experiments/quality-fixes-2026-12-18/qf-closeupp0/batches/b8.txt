@@ -1,0 +1,3 @@
+# The survey and night 11 with the GlitterWeevil recipe the veil lane saved (measured on night 11's master).
+develop svgw C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\master.tiff C:\strehl-scratch\impl\wt\qf-closeupp0\experiments\quality-fixes-2026-12-18\qf-closeupp0\tables\recipe-glitterweevil.json C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\gw.avif
+develop n11gw C:\strehl-scratch\impl\qf-review-step34\runs\s17-s4\master.tiff C:\strehl-scratch\impl\wt\qf-closeupp0\experiments\quality-fixes-2026-12-18\qf-closeupp0\tables\recipe-glitterweevil.json C:\strehl-scratch\impl\qf-closeupp0\runs\n11\gw.avif

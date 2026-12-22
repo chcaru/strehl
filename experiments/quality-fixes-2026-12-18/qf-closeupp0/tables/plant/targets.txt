@@ -1,0 +1,9 @@
+held-in fit: slope 2.057e-05 + 4.92e-07 x + -4.27e-07 x^2 a unit, x in 1000 units from 59,000, 148 pairs
+held out (night 11 survey, 131 pairs): median measured / fitted slope 0.898 0.806 0.966 1.019, by quarter of the range
+planted: 141 planes, focus 55837 to 62137, whole scale change 2.07 %, largest departure from a straight line 1.6 px at the corner; shift range 9.9 x 16.9 px
+held-in fit: slope 2.057e-05 + 4.92e-07 x + -4.27e-07 x^2 a unit, x in 1000 units from 59,000, 148 pairs
+held out (night 11 survey, 131 pairs): median measured / fitted slope 0.898 0.806 0.966 1.019, by quarter of the range
+planted: 141 planes, focus 55837 to 62137, whole scale change 12.82 %, largest departure from a straight line 9.7 px at the corner; shift range 9.9 x 16.9 px
+held-in fit: slope 2.057e-05 + 4.92e-07 x + -4.27e-07 x^2 a unit, x in 1000 units from 59,000, 148 pairs
+held out (night 11 survey, 131 pairs): median measured / fitted slope 0.898 0.806 0.966 1.019, by quarter of the range
+planted: 141 planes, focus 55837 to 62137, whole scale change 62.03 %, largest departure from a straight line 38.8 px at the corner; shift range 9.9 x 16.9 px

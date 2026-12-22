@@ -201,7 +201,9 @@ sway against 2.5 s, glints clipped in the base exposure that the clip mask did n
 - The single-shot comparison rests on 14 pairs and base exposures only; the product could not render the single-shot
   arm as captured. The owner's look and the HDR export were not applied: the crops use the CLI's default finished
   picture and one linear transform.
-- The 2026-11-23 reading of 1.96 is not reproduced (1.75 to 1.80 here).
+- The 2026-11-23 reading of 1.96 is not reproduced (1.75 to 1.80 here). Later (2026-12-21): the measure's limits,
+  and where 1.96 came from, are in the quality hunt's log, Q80
+  ([section 11.8](../../docs/proposals/2026-12-quality-hunt-log.md#118-found-by-the-close-ups-preflight-on-the-pc-and-its-review-2026-12-21)).
 - Not independently reviewed.
 
 ## Isolation, disk and machine

@@ -1,0 +1,17 @@
+D: close tile (f/5.6) against the published weevil's capture (f/5.6), halves, restoration off: close (6336, 9504), wide (6336, 9504)
+register: SIFT 20000/20000 keypoints, 5502 ratio matches, 4368 RANSAC inliers; scale 0.34608 (m 2.8895), rotation -0.986 deg
+register: 135 patch correspondences
+register: refined on 135 of 135 patches; m 2.8949 +- 0.0004 (1 s.e. from the fit), rotation -0.949 deg; residual rms 4.06 px, p90 6.02 px (wide px)
+depth maps: close C:/strehl-scratch/impl/qf-closeupp0/runs/ct1/result.depth.tif, wide C:/Users/chris/Pictures/Strehl/strehl-1797683000194-2892-1/result.partial.depth.tif
+tiles: 240 pairs kept (close 512 px, wide 177 px); rejected {'edge': 0, 'depth_close': 465, 'depth_wide': 17, 'clipped': 8, 'dark': 75, 'clipped_channel': 23}
+flat control close defocused: 24 tiles; S/N above 0.3 of Nyquist: median 0.013, max 0.076
+flat control close ground   : 59 tiles; S/N above 0.3 of Nyquist: median 0.003, max 0.036
+flat control wide ground   : 45 tiles; S/N above 0.3 of Nyquist: median 0.022, max 0.129
+none                               f10 close 0.2503 (crossed) wide 0.1418 (crossed) cycles/close px; ratio 1.764 [1.652, 1.844]; halves shift close 1.152 px (p90 2.379), wide 0.438 px
+none (no shift correction)         f10 close 0.0958 (crossed) wide 0.0698 (crossed) cycles/close px; ratio 1.374 [1.237, 1.502]; halves shift close 0.000 px (p90 0.000), wide 0.000 px
+lanczos                            f10 close 0.1688 (crossed) wide 0.1418 (crossed) cycles/close px; ratio 1.190 [1.173, 1.210]; halves shift close 1.136 px (p90 2.380), wide 0.438 px
+sharpen:1                          f10 close 0.2506 (crossed) wide 0.1418 (crossed) cycles/close px; ratio 1.767 [1.652, 1.847]; halves shift close 1.155 px (p90 2.377), wide 0.438 px
+noise:0.02                         f10 close 0.1982 (crossed) wide 0.1418 (crossed) cycles/close px; ratio 1.397 [1.333, 1.474]; halves shift close 1.146 px (p90 2.370), wide 0.438 px
+noise:0.05                         f10 close 0.1515 (crossed) wide 0.1418 (crossed) cycles/close px; ratio 1.068 [1.028, 1.130]; halves shift close 1.154 px (p90 2.376), wide 0.438 px
+level:0.5                          f10 close 0.2503 (crossed) wide 0.1418 (crossed) cycles/close px; ratio 1.764 [1.652, 1.844]; halves shift close 1.152 px (p90 2.379), wide 0.438 px
+blur-signal:0.8                    f10 close 0.1805 (crossed) wide 0.1418 (crossed) cycles/close px; ratio 1.273 [1.242, 1.311]; halves shift close 1.288 px (p90 2.533), wide 0.438 px

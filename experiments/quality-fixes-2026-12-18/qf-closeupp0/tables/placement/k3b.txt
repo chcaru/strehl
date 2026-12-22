@@ -1,0 +1,22 @@
+k3b: 51 frames, focus 62787 to 60837, reference frame 25; chosen: in-focus map; model poly3; kappa 270.4
+engine census (held-out for the in-focus map): in-focus 0.359, ordinary 0.424 plane px; planes on the prior alone: []
+
+RANGE (x in 1000 lens units from the reference)
+  in-focus scale 1.01652 to 0.98443 (3.16 % end to end); slope 1.650e-05 a unit; cubic -1.248e-04 3.651e-04 1.657e-02; largest departure from a line 2.71e-04 (0.77 px at the corner); fixed point (-2, 205) plane px from the centre; rotation 0.0e+00 to 0.0e+00
+  ordinary scale 1.01801 to 0.98287 (3.45 % end to end); slope 1.840e-05 a unit; cubic -9.398e-04 2.248e-04 1.895e-02; largest departure from a line 3.87e-04 (1.11 px at the corner); fixed point (-30, 182) plane px from the centre; rotation -3.5e-03 to 3.7e-03
+
+GRAPH of the in-focus solve: 132 pairs hold a kept tile; components 1; cycle rank 82; pairs by span {1: 50, 2: 49, 4: 33}; tiles kept 3036 of 14089
+
+ALONG THE RANGE (plane px; medians / 90th percentiles over odd tiles at spans 1, 2, 4, 8)
+  focus band         tiles  ordinary map     held-out re-solve | per-frame rms: in-focus vs ordinary, even vs odd tiles | step to step: the same two
+  60837-61324    320   0.179 / 0.459    0.174 / 0.377   |  6.19 (max 7.91)   0.33 (max 0.37)   |  0.346   0.036
+  61324-61812    437   0.262 / 0.695    0.169 / 0.424   |  2.43 (max 4.10)   0.14 (max 0.27)   |  0.399   0.028
+  61812-62300    461   0.182 / 0.515    0.163 / 0.507   |  2.20 (max 3.71)   0.13 (max 0.17)   |  0.382   0.029
+  62300-62787    366   0.228 / 0.679    0.256 / 0.834   |  5.96 (max 7.68)   0.37 (max 0.59)   |  0.520   0.046
+  all               1533   0.214 / 0.586    0.187 / 0.534
+
+WEAKNESS: kept tiles touching a frame, and the formal error of the shift of a corner between neighbours
+  60837-61324: tiles a frame median 93, least 46 (at focus 60837); neighbour error at the side median 0.030, worst 0.038 px
+  61324-61812: tiles a frame median 127, least 109 (at focus 61344); neighbour error at the side median 0.026, worst 0.028 px
+  61812-62300: tiles a frame median 144, least 120 (at focus 62241); neighbour error at the side median 0.026, worst 0.026 px
+  62300-62787: tiles a frame median 113, least 53 (at focus 62787); neighbour error at the side median 0.028, worst 0.035 px

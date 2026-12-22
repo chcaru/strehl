@@ -1,0 +1,5 @@
+table                                      planes  scale range     k      frame kept   enlarged by   native px kept
+base-svp.csv                                 141    11.19 %   0.9444   89.2 %       x 1.0589      8975 x 5983
+truth-1.csv                                  141    12.82 %   0.9358   87.6 %       x 1.0686      8893 x 5929
+ct1-frames.csv                               153     3.32 %   0.9800   96.0 %       x 1.0205      9313 x 6208
+ct1-frames.csv ordinary                      153     3.66 %   0.9708   94.2 %       x 1.0301      9226 x 6150
