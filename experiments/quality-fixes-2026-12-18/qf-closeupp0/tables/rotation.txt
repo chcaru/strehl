@@ -1,0 +1,4 @@
+close-tile.csv: 50 pairs; own rotation summed -6.40e-03 +- 5.8e-04 rad; ordinary map over the same pairs -7.92e-03; in-focus map +0.00e+00
+   scale the same way: own +0.0354, ordinary +0.0354, in-focus +0.0322
+survey-night11.csv: 131 pairs; own rotation summed -8.01e-03 +- 8.0e-04 rad; ordinary map over the same pairs -9.96e-04; in-focus map +0.00e+00
+   scale the same way: own +0.1048, ordinary +0.1009, in-focus +0.0995

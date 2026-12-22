@@ -1,0 +1,3 @@
+this route                                         PQ luminance difference on lit pixels: median 0.00031, 99th percentile 0.00151
+this route without the sharpening                  PQ luminance difference on lit pixels: median 0.00061, 99th percentile 0.02860
+failing input: this route moved by one pixel       PQ luminance difference on lit pixels: median 0.02809, 99th percentile 0.19239

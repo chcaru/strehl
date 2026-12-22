@@ -1,0 +1,24 @@
+{
+ "label": "F: night 11, planes before the lamp fell",
+ "close": {
+  "a": "C:/strehl-scratch/impl/qf-closeupp0/runs/nka22/master.tiff",
+  "b": "C:/strehl-scratch/impl/qf-closeupp0/runs/nkb22/master.tiff",
+  "depth": "C:/strehl-scratch/impl/qf-closeupp0/runs/depth22/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/qf-closeupp0/runs/depth22/result.depth.json"
+ },
+ "wide": {
+  "a": "C:/strehl-scratch/impl/qf-closeupp0/runs/yk2a/master.tiff",
+  "b": "C:/strehl-scratch/impl/qf-closeupp0/runs/yk2b/master.tiff",
+  "depth": "C:/Users/chris/Pictures/Strehl/strehl-1797683000194-2892-1/result.partial.depth.tif",
+  "depth_json": "C:/Users/chris/Pictures/Strehl/strehl-1797683000194-2892-1/result.partial.depth.json"
+ },
+ "m0": 2.83,
+ "tile": 512,
+ "stride": 256,
+ "boot": 400,
+ "plants": [
+  "none",
+  "lanczos"
+ ],
+ "clip_channels": true
+}

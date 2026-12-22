@@ -1,0 +1,31 @@
+# Thinned close tile (A), and the half-stacks of the three subjects the picture test reads (D, F): the close tile (xk2*),
+# the published life-size weevil (yk2*), night 11's close-up (nk2*). Restoration off on every half. Base groups only on
+# night 11, whose highlight groups sit on every second plane and would go to one half alone.
+arm   xk2a  D:\StrehlCaptures\stack-1795476520452-8651 keep=2 first=1
+stack xk2a  arm:xk2a C:\strehl-scratch\impl\qf-closeupp0\runs\xk2a STREHL_OPTICAL_RESTORE=off
+drop  xk2a
+arm   xk2b  D:\StrehlCaptures\stack-1795476520452-8651 keep=2 first=2
+stack xk2b  arm:xk2b C:\strehl-scratch\impl\qf-closeupp0\runs\xk2b STREHL_OPTICAL_RESTORE=off
+drop  xk2b
+arm   nk2a  C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 keep=2 first=1 groups=none
+stack nk2a  arm:nk2a C:\strehl-scratch\impl\qf-closeupp0\runs\nk2a STREHL_OPTICAL_RESTORE=off
+drop  nk2a
+arm   nk2b  C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 keep=2 first=2 groups=none
+stack nk2b  arm:nk2b C:\strehl-scratch\impl\qf-closeupp0\runs\nk2b STREHL_OPTICAL_RESTORE=off
+drop  nk2b
+arm   yk2a  D:\StrehlCaptures\stack-1795460665629-8651 keep=2 first=1
+stack yk2a  arm:yk2a C:\strehl-scratch\impl\qf-closeupp0\runs\yk2a STREHL_OPTICAL_RESTORE=off
+drop  yk2a
+arm   yk2b  D:\StrehlCaptures\stack-1795460665629-8651 keep=2 first=2
+stack yk2b  arm:yk2b C:\strehl-scratch\impl\qf-closeupp0\runs\yk2b STREHL_OPTICAL_RESTORE=off
+drop  yk2b
+# The planes shot before the lamp fell (0 to 22).
+arm   nka22 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 keep=2 first=1 groups=none hi=60380
+stack nka22 arm:nka22 C:\strehl-scratch\impl\qf-closeupp0\runs\nka22 STREHL_OPTICAL_RESTORE=off
+drop  nka22
+arm   nkb22 C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 keep=2 first=2 groups=none hi=60380
+stack nkb22 arm:nkb22 C:\strehl-scratch\impl\qf-closeupp0\runs\nkb22 STREHL_OPTICAL_RESTORE=off
+drop  nkb22
+arm   xk3a  D:\StrehlCaptures\stack-1795476520452-8651 keep=3 first=1
+stack xk3a  arm:xk3a C:\strehl-scratch\impl\qf-closeupp0\runs\xk3a
+drop  xk3a

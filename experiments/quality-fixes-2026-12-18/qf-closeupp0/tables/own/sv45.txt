@@ -1,0 +1,23 @@
+own estimate, sv45: 183 frames, tiles 256 px, 2144 readings
+control, a plane against itself moved by (0.30, -0.20), so (-0.30, 0.20) is due: read (-0.280, 0.200), spread 0.060 over 65 tiles
+control, flat tiles: left-over shift median 27.04, 90th percentile 43.91 px over 48 (must be useless)
+left-over shift, plane px, median / 90th percentile (tiles) by span 1, 2, 4
+  53947-54971 in-focus  too few   too few   too few
+  53947-54971 ordinary  too few   too few   too few
+  54971-55994 in-focus  too few   too few   too few
+  54971-55994 ordinary  too few   too few   too few
+  55994-57018 in-focus  0.14 / 0.34 (55)   0.34 / 1.25 (49)   0.73 / 4.10 (32)
+  55994-57018 ordinary  0.20 / 0.50 (55)   0.48 / 1.42 (49)   0.92 / 3.91 (32)
+  57018-58042 in-focus  0.16 / 0.54 (64)   0.34 / 0.93 (57)   0.81 / 2.13 (36)
+  57018-58042 ordinary  0.24 / 0.63 (64)   0.48 / 1.06 (57)   1.05 / 2.58 (36)
+  58042-59066 in-focus  0.18 / 0.52 (63)   0.38 / 1.19 (68)   0.85 / 2.47 (50)
+  58042-59066 ordinary  0.23 / 0.67 (63)   0.43 / 1.19 (68)   1.02 / 2.68 (50)
+  59066-60090 in-focus  0.26 / 0.88 (118)   0.50 / 1.93 (112)   0.90 / 4.72 (76)
+  59066-60090 ordinary  0.28 / 0.93 (118)   0.53 / 2.05 (112)   1.08 / 4.56 (76)
+  60090-61113 in-focus  0.14 / 0.40 (75)   0.31 / 0.90 (71)   0.62 / 1.39 (58)
+  60090-61113 ordinary  0.27 / 0.50 (75)   0.44 / 0.99 (71)   0.91 / 1.87 (58)
+  61113-62137 in-focus  0.14 / 0.32 (40)   0.24 / 0.67 (38)   0.35 / 0.89 (21)
+  61113-62137 ordinary  0.28 / 0.57 (40)   0.48 / 0.91 (38)   0.91 / 1.62 (21)
+  plant on frame 120: pair 119-120 median (nan, nan), 0 tiles
+  plant on frame 120: pair 120-121 median (0.52, -0.24), 15 tiles
+  plant on frame 120: pair 121-122 median (nan, nan), 0 tiles

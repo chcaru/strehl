@@ -1,0 +1,22 @@
+Left is always night 11's close-up (f/8, a thin slice of the animal, the lamp already weak for part of it). Right is
+always the published weevil. Same global develop settings and same display transform. Both are without the Adaptive part of
+your published file, so the right side is that picture developed again, not your finished file. The animal was mounted
+afresh between the two, so the glints and some colours differ; that is light, not detail.
+
+(i) At Web size, both cropped to the close-up's frame
+The close-up is sharp on the back and the knee only, because that capture covered a sixth of the depth; the published
+weevil is sharp all over.
+  web-0.png       400 px of those two Web pictures, the back.
+                  You see: the close-up's scales are rounder and cleaner against the black; the published ones are a
+                  little soft. It is a modest difference, plain side by side, easy to miss alone.
+(ii) At the close-up's own pixels
+  native-0.png    The same 0.5 mm of the back. The right side is the published picture ENLARGED 2.79 times to match.
+                  You see: on the left every scale shows its own speckled grain; on the right each is a soft ball.
+(iii) The full-size HDR exports, each at its own pixels, round the same point
+  hdr-1.png       The knee. You see: the close-up goes on where the published picture's zoom ends.
+
+The files here are ordinary (SDR) pictures for looking at side by side; light above the export's reference white is
+clipped the same way in both.
+
+Seven more crops of this set were made and are not kept in the repository: the whole frame, the knee at Web size and at
+full size, a second place on the back, the back's HDR crop, and two copies without words. pairs.json has the origins.

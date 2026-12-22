@@ -1,0 +1,27 @@
+cells sharp in both: 15.7 % of the frame
+R: level night 11 / survey on ordinary cells: 6.417; survey max 1.595 (per px 1.680), night 11 max 25.014
+   night 11 0.2-0.3:  140991 cells, survey median 0.035 (10 %: 0.021, 90 %: 0.051), survey / night 11 0.14
+   night 11 0.3-0.4:   68860 cells, survey median 0.047 (10 %: 0.031, 90 %: 0.064), survey / night 11 0.14
+   night 11 0.4-0.6:   44525 cells, survey median 0.062 (10 %: 0.042, 90 %: 0.088), survey / night 11 0.13
+   night 11 0.6-0.8:    8223 cells, survey median 0.087 (10 %: 0.046, 90 %: 0.138), survey / night 11 0.13
+   night 11 0.8-1.0:    2476 cells, survey median 0.114 (10 %: 0.037, 90 %: 0.208), survey / night 11 0.13
+   night 11 1.0-1.5:    3138 cells, survey median 0.160 (10 %: 0.053, 90 %: 0.318), survey / night 11 0.13
+   night 11 1.5-9.0:    3160 cells, survey median 0.383 (10 %: 0.179, 90 %: 0.971), survey / night 11 0.15
+G: level night 11 / survey on ordinary cells: 6.477; survey max 1.380 (per px 1.443), night 11 max 24.623
+   night 11 0.2-0.3:  318923 cells, survey median 0.037 (10 %: 0.017, 90 %: 0.055), survey / night 11 0.15
+   night 11 0.3-0.4:  222708 cells, survey median 0.051 (10 %: 0.029, 90 %: 0.073), survey / night 11 0.15
+   night 11 0.4-0.6:  249077 cells, survey median 0.070 (10 %: 0.044, 90 %: 0.099), survey / night 11 0.14
+   night 11 0.6-0.8:  103685 cells, survey median 0.095 (10 %: 0.062, 90 %: 0.136), survey / night 11 0.14
+   night 11 0.8-1.0:   31523 cells, survey median 0.122 (10 %: 0.073, 90 %: 0.182), survey / night 11 0.14
+   night 11 1.0-1.5:   14110 cells, survey median 0.168 (10 %: 0.094, 90 %: 0.249), survey / night 11 0.14
+   night 11 1.5-9.0:   11284 cells, survey median 0.353 (10 %: 0.215, 90 %: 0.759), survey / night 11 0.15
+B: level night 11 / survey on ordinary cells: 6.406; survey max 2.135 (per px 2.300), night 11 max 39.141
+   night 11 0.2-0.3:  386177 cells, survey median 0.037 (10 %: 0.017, 90 %: 0.057), survey / night 11 0.15
+   night 11 0.3-0.4:  275735 cells, survey median 0.051 (10 %: 0.033, 90 %: 0.075), survey / night 11 0.15
+   night 11 0.4-0.6:  261037 cells, survey median 0.070 (10 %: 0.048, 90 %: 0.100), survey / night 11 0.15
+   night 11 0.6-0.8:   80561 cells, survey median 0.095 (10 %: 0.067, 90 %: 0.136), survey / night 11 0.14
+   night 11 0.8-1.0:   23353 cells, survey median 0.122 (10 %: 0.081, 90 %: 0.188), survey / night 11 0.14
+   night 11 1.0-1.5:   16024 cells, survey median 0.167 (10 %: 0.089, 90 %: 0.280), survey / night 11 0.14
+   night 11 1.5-9.0:   10165 cells, survey median 0.343 (10 %: 0.157, 90 %: 0.829), survey / night 11 0.15
+survey, largest channel, share of the whole frame: over 0.30 0.2317 %, over 0.50 0.0944 %, over 0.70 0.0504 %, over 0.90 0.0279 %, over 1.00 0.0178 %, over 1.30 0.0052 %
+histogram of the green channel near the top (px): 0.50:5596 0.55:4422 0.60:3448 0.65:2844 0.70:2339 0.75:2015 0.80:1820 0.85:1604 0.90:2072 0.95:1939 1.00:1170 1.05:895 1.10:506 1.15:486 1.20:467 1.25:150 1.30:50 1.35:28 1.40:13 1.45:0

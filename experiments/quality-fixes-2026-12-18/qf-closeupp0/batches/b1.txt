@@ -1,0 +1,7 @@
+# The long range first: night 11's own survey (one 1.3 s shot every 45 units over 8,190 units, f/8, the same animal and
+# framing as night 11's product stack), then the close tile whole.
+# (made already) arm sv45  C:\strehl-scratch\impl\rig\caps\night11\calibration\A5-survey-stack-1797590217326-115392 grid=45:53947 shutter=851978 single=1
+# (done) align sv45  arm:sv45
+# (done) edges sv45e arm:sv45
+stack ct1   D:\StrehlCaptures\stack-1795476520452-8651 C:\strehl-scratch\impl\qf-closeupp0\runs\ct1
+edges ct1e  D:\StrehlCaptures\stack-1795476520452-8651

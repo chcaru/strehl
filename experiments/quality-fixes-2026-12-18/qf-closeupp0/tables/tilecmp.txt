@@ -1,0 +1,18 @@
+failing input: the survey against itself blurred by 0.5 px: 94 tiles read, 47 kept; moved by up to 0 px
+  0.05-0.10 cycles/px: power B / A median 0.959  [10 %: 0.957, 90 %: 0.962]
+  0.10-0.20 cycles/px: power B / A median 0.860  [10 %: 0.854, 90 %: 0.865]
+  0.20-0.30 cycles/px: power B / A median 0.652  [10 %: 0.646, 90 %: 0.656]
+  0.30-0.40 cycles/px: power B / A median 0.427  [10 %: 0.421, 90 %: 0.432]
+  B softest at (3136,4672):0.64 (3648,5696):0.64 (3136,4160):0.64 (2112,5696):0.65; B sharpest at (3648,5184):0.66 (2112,3648):0.66 (3136,1600):0.66
+the survey: B on the ordinary map, A on the in-focus map: 94 tiles read, 47 kept; moved by up to 40 px
+  0.05-0.10 cycles/px: power B / A median 0.990  [10 %: 0.972, 90 %: 1.010]
+  0.10-0.20 cycles/px: power B / A median 0.975  [10 %: 0.943, 90 %: 1.005]
+  0.20-0.30 cycles/px: power B / A median 0.952  [10 %: 0.879, 90 %: 1.056]
+  0.30-0.40 cycles/px: power B / A median 0.975  [10 %: 0.776, 90 %: 1.172]
+  B softest at (1088,4672):0.82 (1600,5184):0.84 (2624,5184):0.85 (3136,4160):0.87; B sharpest at (1600,4672):1.07 (7232,576):1.10 (1600,4160):1.14
+close tile: B thinned to step 39, A whole: 129 tiles read, 65 kept; moved by up to 58 px
+  0.05-0.10 cycles/px: power B / A median 0.972  [10 %: 0.931, 90 %: 1.012]
+  0.10-0.20 cycles/px: power B / A median 0.935  [10 %: 0.860, 90 %: 0.994]
+  0.20-0.30 cycles/px: power B / A median 0.905  [10 %: 0.778, 90 %: 1.001]
+  0.30-0.40 cycles/px: power B / A median 0.933  [10 %: 0.808, 90 %: 1.065]
+  B softest at (2112,2624):0.60 (6720,2112):0.66 (3648,4672):0.72 (5696,1088):0.75; B sharpest at (5184,2112):1.03 (4672,4160):1.04 (3136,4160):1.09

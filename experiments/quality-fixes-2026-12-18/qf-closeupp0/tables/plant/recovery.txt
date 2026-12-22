@@ -1,0 +1,88 @@
+pn (factor 0.17), map in-focus against the planted truth
+141 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 2.175 %, B 2.072 %
+band            placed rms (max)     step rms (max)     near rms (max), 3 planes    scale A - B, ppm
+55837-56887   1.28 (2.61)        0.94 (2.69)        1.23 (3.06)                -178
+56887-57937   0.55 (1.07)        0.33 (1.18)        0.35 (0.98)                -61
+57937-58987   0.15 (0.50)        0.24 (0.60)        0.20 (0.52)                -17
+58987-60037   0.19 (0.52)        0.26 (0.87)        0.21 (0.67)                +30
+60037-61087   0.38 (0.54)        0.28 (0.84)        0.23 (0.64)                +162
+61087-62137   1.11 (1.72)        0.24 (0.59)        0.27 (0.54)                +480
+whole: placed 0.76 (max 2.61 at 55972), step 0.456 (max 2.69 at 56107), near 0.544 (max 3.06)
+
+pn (factor 0.17), map ordinary against the planted truth
+141 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 2.352 %, B 2.072 %
+band            placed rms (max)     step rms (max)     near rms (max), 3 planes    scale A - B, ppm
+55837-56887   5.85 (6.36)        0.41 (0.64)        0.80 (1.35)                -1445
+56887-57937   5.21 (5.70)        0.34 (0.92)        0.72 (1.31)                -434
+57937-58987   2.00 (3.59)        0.32 (0.46)        0.71 (1.01)                -333
+58987-60037   3.32 (5.98)        0.39 (0.69)        0.90 (1.35)                +269
+60037-61087   8.04 (9.94)        0.36 (0.62)        0.71 (1.02)                +1380
+61087-62137   11.77 (13.80)      0.34 (0.57)        0.81 (1.28)                +2268
+whole: placed 6.85 (max 13.80 at 62137), step 0.362 (max 0.92 at 57772), near 0.777 (max 1.35)
+
+pp (factor 1), map in-focus against the planted truth
+141 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 12.799 %, B 12.823 %
+band            placed rms (max)     step rms (max)     near rms (max), 3 planes    scale A - B, ppm
+55837-56887   1.20 (2.59)        0.95 (2.73)        1.26 (3.17)                -41
+56887-57937   0.56 (1.12)        0.33 (1.16)        0.35 (0.93)                -24
+57937-58987   0.20 (0.55)        0.24 (0.61)        0.20 (0.50)                +7
+58987-60037   0.19 (0.51)        0.28 (0.92)        0.23 (0.73)                -29
+60037-61087   0.41 (0.60)        0.29 (0.89)        0.24 (0.72)                -134
+61087-62137   0.62 (0.86)        0.25 (0.62)        0.22 (0.50)                -234
+whole: placed 0.63 (max 2.59 at 55972), step 0.463 (max 2.73 at 56107), near 0.554 (max 3.17)
+
+pp (factor 1), map ordinary against the planted truth
+141 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 13.188 %, B 12.823 %
+band            placed rms (max)     step rms (max)     near rms (max), 3 planes    scale A - B, ppm
+55837-56887   2.31 (3.02)        0.45 (0.75)        0.80 (1.63)                -1155
+56887-57937   2.06 (2.53)        0.30 (0.64)        0.56 (0.80)                -972
+57937-58987   1.91 (2.78)        0.27 (0.50)        0.50 (0.77)                -704
+58987-60037   3.74 (6.30)        0.39 (0.84)        0.87 (1.16)                +1182
+60037-61087   8.14 (10.28)       0.34 (0.64)        0.70 (0.96)                +2525
+61087-62137   12.18 (14.15)      0.35 (0.53)        0.78 (1.40)                +3264
+whole: placed 6.38 (max 14.15 at 62092), step 0.353 (max 0.84 at 59977), near 0.711 (max 1.63)
+
+pa (factor 4), map in-focus against the planted truth
+141 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 61.683 %, B 62.029 %
+band            placed rms (max)     step rms (max)     near rms (max), 3 planes    scale A - B, ppm
+55837-56887   3.50 (6.02)        1.11 (3.37)        1.81 (4.23)                +1250
+56887-57937   1.73 (2.11)        0.52 (1.99)        0.90 (2.57)                +333
+57937-58987   0.59 (1.19)        0.35 (0.83)        0.39 (0.89)                +143
+58987-60037   0.78 (1.70)        0.46 (1.54)        0.67 (1.70)                -265
+60037-61087   2.41 (3.04)        0.52 (1.56)        0.73 (1.73)                -854
+61087-62137   2.19 (3.44)        0.46 (1.03)        0.96 (1.64)                -209
+whole: placed 2.12 (max 6.02 at 55837), step 0.620 (max 3.37 at 56602), near 1.003 (max 4.23)
+
+pa (factor 4), map ordinary against the planted truth
+141 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 62.632 %, B 62.029 %
+band            placed rms (max)     step rms (max)     near rms (max), 3 planes    scale A - B, ppm
+55837-56887   11.38 (11.74)      0.42 (0.70)        0.68 (1.05)                -1437
+56887-57937   8.76 (10.64)       0.39 (0.80)        0.90 (1.32)                -386
+57937-58987   3.83 (6.66)        0.40 (0.60)        1.01 (1.34)                -157
+58987-60037   3.93 (6.08)        0.42 (0.61)        0.98 (1.37)                +1028
+60037-61087   9.27 (12.58)       0.48 (0.77)        1.14 (1.65)                +3618
+61087-62137   16.67 (18.03)      0.67 (1.15)        1.72 (2.41)                +6492
+whole: placed 10.05 (max 18.03 at 61777), step 0.473 (max 1.15 at 61282), near 1.117 (max 2.41)
+
+pz (factor 10), map in-focus against the planted truth
+141 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 237.998 %, B 234.181 %
+band            placed rms (max)     step rms (max)     near rms (max), 3 planes    scale A - B, ppm
+55837-56887   7.33 (10.58)       1.16 (3.56)        1.98 (4.46)                +2581
+56887-57937   3.45 (5.03)        0.61 (2.13)        1.27 (3.07)                +1150
+57937-58987   1.55 (3.11)        0.38 (0.93)        0.57 (1.14)                +351
+58987-60037   0.64 (0.99)        0.49 (1.51)        0.73 (1.42)                -233
+60037-61087   5.76 (11.72)       0.83 (1.59)        2.01 (3.33)                +1935
+61087-62137   37.06 (64.19)      2.40 (3.65)        6.90 (10.46)               +17328
+whole: placed 15.84 (max 64.19 at 62137), step 1.186 (max 3.65 at 62092), near 3.056 (max 10.46)
+
+pz (factor 10), map ordinary against the planted truth
+141 common planes, focus 55837 to 62137, gauge at 58987; whole scale range A 213.803 %, B 234.181 %
+band            placed rms (max)     step rms (max)     near rms (max), 3 planes    scale A - B, ppm
+55837-56887   16.80 (20.05)      0.95 (3.92)        1.40 (4.94)                +6133
+56887-57937   13.30 (17.04)      0.50 (0.82)        1.21 (1.84)                +5026
+57937-58987   5.81 (9.77)        0.52 (0.73)        1.39 (1.80)                +1851
+58987-60037   3.41 (5.47)        0.49 (0.87)        1.08 (1.72)                -1532
+60037-61087   25.44 (57.33)      3.38 (8.27)        9.59 (19.06)               -6029
+61087-62137   116.08 (160.28)    4.62 (7.45)        13.43 (17.56)              -60387
+whole: placed 49.84 (max 160.28 at 62137), step 2.395 (max 8.27 at 60967), near 6.772 (max 19.06)
+

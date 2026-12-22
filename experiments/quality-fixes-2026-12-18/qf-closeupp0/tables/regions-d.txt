@@ -1,0 +1,8 @@
+D: close tile (f/5.6) against the published weevil's capture (f/5.6), halves, restoration off: 240 pairs, m 2.8949
+  region row 0 column 0:  48 pairs, f10 close 0.210 (crossed) wide 0.1410 (crossed), ratio 1.49
+  region row 0 column 1:  41 pairs, f10 close 0.245 (crossed) wide 0.1404 (crossed), ratio 1.75
+  region row 1 column 0:  28 pairs, f10 close 0.173 (crossed) wide 0.1427 (crossed), ratio 1.21
+  region row 1 column 1:  75 pairs, f10 close 0.268 (crossed) wide 0.1405 (crossed), ratio 1.90
+  region row 2 column 1:  38 pairs, f10 close 0.262 (crossed) wide 0.1438 (crossed), ratio 1.82
+  over regions: lowest 1.21, median 1.75, highest 1.90
+old way, hand-drawn regions moved about the subject: 9 close, 9 wide centres; ratio from 1.01 to 3.10, median 1.76; 38 % of the choices read 1.9 or more

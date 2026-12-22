@@ -1,0 +1,27 @@
+survey, published recipe, exposure 0
+  all              70235 cells: published over close-up +0.83 stops at the median [25 %: -0.00, 75 %: +1.60], of the sums +0.92; saturation close 0.56 published 0.56
+  leg              13862 cells: published over close-up +0.88 stops at the median [25 %: +0.29, 75 %: +1.38], of the sums +0.90; saturation close 0.51 published 0.51
+  knee, blue        6761 cells: published over close-up +0.70 stops at the median [25 %: +0.10, 75 %: +1.48], of the sums +1.13; saturation close 0.69 published 0.71
+  foot              8065 cells: published over close-up +0.59 stops at the median [25 %: -0.33, 75 %: +1.48], of the sums +0.71; saturation close 0.57 published 0.59
+  antenna, outer    2478 cells: published over close-up +1.20 stops at the median [25 %: +0.23, 75 %: +2.83], of the sums +1.45; saturation close 0.41 published 0.37
+  antenna, inner    2851 cells: published over close-up +0.94 stops at the median [25 %: +0.25, 75 %: +1.73], of the sums +0.98; saturation close 0.47 published 0.46
+  back             22311 cells: published over close-up +0.87 stops at the median [25 %: -0.17, 75 %: +1.75], of the sums +0.83; saturation close 0.64 published 0.65
+  snout             7578 cells: published over close-up +0.99 stops at the median [25 %: -0.00, 75 %: +1.73], of the sums +1.04; saturation close 0.43 published 0.43
+null: the close-up against itself
+  all              77846 cells: published over close-up +0.00 stops at the median [25 %: +0.00, 75 %: +0.00], of the sums +0.00; saturation close 0.55 published 0.55
+  leg              14146 cells: published over close-up +0.00 stops at the median [25 %: +0.00, 75 %: +0.00], of the sums +0.00; saturation close 0.51 published 0.51
+  knee, blue        6988 cells: published over close-up +0.00 stops at the median [25 %: +0.00, 75 %: +0.00], of the sums +0.00; saturation close 0.68 published 0.68
+  foot             11375 cells: published over close-up +0.00 stops at the median [25 %: +0.00, 75 %: +0.00], of the sums +0.00; saturation close 0.57 published 0.57
+  antenna, outer    2777 cells: published over close-up +0.00 stops at the median [25 %: +0.00, 75 %: +0.00], of the sums +0.00; saturation close 0.41 published 0.41
+  antenna, inner    3198 cells: published over close-up +0.00 stops at the median [25 %: +0.00, 75 %: +0.00], of the sums +0.00; saturation close 0.47 published 0.47
+  back             23443 cells: published over close-up +0.00 stops at the median [25 %: +0.00, 75 %: +0.00], of the sums +0.00; saturation close 0.64 published 0.64
+  snout             8870 cells: published over close-up +0.00 stops at the median [25 %: +0.00, 75 %: +0.00], of the sums +0.00; saturation close 0.43 published 0.43
+survey, published recipe, exposure +0.9
+  all              76992 cells: published over close-up -0.16 stops at the median [25 %: -0.99, 75 %: +0.61], of the sums -0.06; saturation close 0.55 published 0.57
+  leg              14170 cells: published over close-up -0.16 stops at the median [25 %: -0.74, 75 %: +0.32], of the sums -0.11; saturation close 0.50 published 0.51
+  knee, blue        8549 cells: published over close-up -0.22 stops at the median [25 %: -0.89, 75 %: +0.60], of the sums +0.08; saturation close 0.69 published 0.75
+  foot              8576 cells: published over close-up -0.43 stops at the median [25 %: -1.38, 75 %: +0.50], of the sums -0.31; saturation close 0.57 published 0.59
+  antenna, outer    2894 cells: published over close-up +0.37 stops at the median [25 %: -0.70, 75 %: +2.10], of the sums +0.50; saturation close 0.42 published 0.37
+  antenna, inner    3042 cells: published over close-up -0.04 stops at the median [25 %: -0.71, 75 %: +0.81], of the sums -0.01; saturation close 0.47 published 0.46
+  back             24073 cells: published over close-up -0.13 stops at the median [25 %: -1.11, 75 %: +0.78], of the sums -0.11; saturation close 0.64 published 0.65
+  snout             8029 cells: published over close-up +0.02 stops at the median [25 %: -0.95, 75 %: +0.78], of the sums +0.07; saturation close 0.41 published 0.43

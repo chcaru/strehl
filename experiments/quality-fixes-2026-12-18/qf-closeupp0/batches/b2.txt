@@ -1,0 +1,39 @@
+# The owner's pairs (G). Night 11's master is the step-34 review's render of the whole product stack by the same
+# binary on its in-focus map (sha256 80ffc13ca3668992...), read where it lies.
+develop n11d  C:\strehl-scratch\impl\qf-review-step34\runs\s17-s4\master.tiff C:\strehl-scratch\impl\wt\qf-closeupp0\experiments\quality-fixes-2026-12-18\qf-closeupp0\tables\recipe-close.json C:\strehl-scratch\impl\qf-closeupp0\runs\n11\hdr.avif
+develop pubd  C:\Users\chris\Pictures\Strehl\strehl-1797683000194-2892-1\master.tiff C:\strehl-scratch\impl\wt\qf-closeupp0\experiments\quality-fixes-2026-12-18\qf-closeupp0\tables\recipe-published.json C:\strehl-scratch\impl\qf-closeupp0\runs\pub\hdr.avif
+# The plants (B): night 11's scale range (pn, must pass), the planned range (pp), four times the lens (pa, must fail).
+align pn    arm:pn
+edges pne   arm:pn
+align pp    arm:pp
+edges ppe   arm:pp
+align pa    arm:pa
+edges pae   arm:pa
+# Night 11's survey cut to the planned range (its two halves are in b4).
+align svp   arm:svp
+edges svpe  arm:svp
+drop  pn
+drop  pp
+drop  pa
+drop  sv45
+# The close tile thinned, single shot (what the alignment reads), every phase: step 26 and step 39.
+arm   k1    D:\StrehlCaptures\stack-1795476520452-8651 single=1
+arm   k2a   D:\StrehlCaptures\stack-1795476520452-8651 single=1 keep=2 first=1
+arm   k2b   D:\StrehlCaptures\stack-1795476520452-8651 single=1 keep=2 first=2
+arm   k3a   D:\StrehlCaptures\stack-1795476520452-8651 single=1 keep=3 first=1
+arm   k3b   D:\StrehlCaptures\stack-1795476520452-8651 single=1 keep=3 first=2
+arm   k3c   D:\StrehlCaptures\stack-1795476520452-8651 single=1 keep=3 first=3
+align k1    arm:k1
+align k2a   arm:k2a
+edges k2ae  arm:k2a
+align k2b   arm:k2b
+align k3a   arm:k3a
+edges k3ae  arm:k3a
+align k3b   arm:k3b
+align k3c   arm:k3c
+drop  k1
+drop  k2a
+drop  k2b
+drop  k3a
+drop  k3b
+drop  k3c

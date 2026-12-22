@@ -1,0 +1,25 @@
+same-recipe/web-whole-closeup.png and web-whole-published.png
+  Left: a close-up of the weevil, stacked from 141 single test shots already on disk. Right: your published weevil,
+  cropped to the same frame. Both at your Web size. The close-up has the published picture's global settings but not
+  its Adaptive part, so it looks a little lighter in the middle tones.
+same-recipe/native-0.png
+  The knee's leg at full size. The published picture is enlarged 2.85 times to match.
+three-ways/web-2150-4100.png
+  The back at Web size, three ways: the test shots, the four-shot close-up of 2026-12-18, the published weevil.
+three-ways/three-2800-4800.png, three-1300-2300.png
+  The back and the blue knee at full size, the same three. In all the three-way crops the two close-ups lack the
+  Adaptive part that the published picture has.
+highlight-2449-5340.png
+  A scale that burns out to white in the test shots and keeps its yellow with highlight shots. Each picture is shown
+  twice: as displayed, and five times darker.
+ground-worst-2500-3560.png
+  The least black ground found, at the root of the leg. Each picture twice: as displayed, and 20 times brighter.
+matched/web-whole-closeup.png (beside same-recipe/web-whole-published.png)
+  The same close-up, 0.9 stops brighter, so that the animal is as bright as in your published picture. Still without
+  the Adaptive part.
+matched/shadow-native-1350-3700.png
+  A dark part, the root of the leg, at full size at that brightness. Right: the published weevil, enlarged 2.85 times.
+
+Eight more pictures of this set were made and are not kept in the repository: the close-up with the GlitterWeevil
+recipe, a whole-depth overview, a sheet of four full-size crops, a small overview of the pair, the leg and the back at
+Web size, and the back at full size and at the raised brightness. The two pairs.json files have the crops' origins.

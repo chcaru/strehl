@@ -1,0 +1,92 @@
+[
+ {
+  "origin": [
+   2800,
+   4800
+  ],
+  "size": 400,
+  "shown": 400,
+  "label": "survey, one shot a plane",
+  "file": "C:/strehl-scratch/impl/qf-closeupp0/runs/svpf/pub-own.avif",
+  "enlarged": 1.0
+ },
+ {
+  "origin": [
+   2800,
+   4800
+  ],
+  "size": 400,
+  "shown": 400,
+  "label": "night 11, four shots a plane",
+  "file": "C:/strehl-scratch/impl/qf-closeupp0/runs/n11/hdr.avif",
+  "enlarged": 1.0194,
+  "shift_published_px": [
+   0.0,
+   0.0
+  ],
+  "correlation": 0.867,
+  "next_best": 0.455
+ },
+ {
+  "origin": [
+   2800,
+   4800
+  ],
+  "size": 400,
+  "shown": 400,
+  "label": "published weevil, same frame",
+  "file": "D:/edited/macro/insects/glitter-weevil-result-HDR (4).avif",
+  "enlarged": 2.8514,
+  "shift_published_px": [
+   3.16,
+   0.01
+  ],
+  "correlation": 0.663,
+  "next_best": 0.165
+ },
+ {
+  "origin": [
+   1300,
+   2300
+  ],
+  "size": 400,
+  "shown": 400,
+  "label": "survey, one shot a plane",
+  "file": "C:/strehl-scratch/impl/qf-closeupp0/runs/svpf/pub-own.avif",
+  "enlarged": 1.0
+ },
+ {
+  "origin": [
+   1300,
+   2300
+  ],
+  "size": 400,
+  "shown": 400,
+  "label": "night 11, four shots a plane",
+  "file": "C:/strehl-scratch/impl/qf-closeupp0/runs/n11/hdr.avif",
+  "enlarged": 1.0194,
+  "shift_published_px": [
+   0.0,
+   0.0
+  ],
+  "correlation": 0.725,
+  "next_best": 0.314
+ },
+ {
+  "origin": [
+   1300,
+   2300
+  ],
+  "size": 400,
+  "shown": 400,
+  "label": "published weevil, same frame",
+  "file": "D:/edited/macro/insects/glitter-weevil-result-HDR (4).avif",
+  "enlarged": 2.8514,
+  "shift_published_px": [
+   -2.21,
+   -0.32
+  ],
+  "correlation": 0.424,
+  "next_best": 0.224
+ }
+]

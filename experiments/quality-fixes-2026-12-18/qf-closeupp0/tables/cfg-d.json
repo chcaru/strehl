@@ -1,0 +1,29 @@
+{
+ "label": "D: close tile (f/5.6) against the published weevil's capture (f/5.6), halves, restoration off",
+ "close": {
+  "a": "C:/strehl-scratch/impl/qf-closeupp0/runs/xk2a/master.tiff",
+  "b": "C:/strehl-scratch/impl/qf-closeupp0/runs/xk2b/master.tiff",
+  "depth": "C:/strehl-scratch/impl/qf-closeupp0/runs/ct1/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/qf-closeupp0/runs/ct1/result.depth.json"
+ },
+ "wide": {
+  "a": "C:/strehl-scratch/impl/qf-closeupp0/runs/yk2a/master.tiff",
+  "b": "C:/strehl-scratch/impl/qf-closeupp0/runs/yk2b/master.tiff",
+  "depth": "C:/Users/chris/Pictures/Strehl/strehl-1797683000194-2892-1/result.partial.depth.tif",
+  "depth_json": "C:/Users/chris/Pictures/Strehl/strehl-1797683000194-2892-1/result.partial.depth.json"
+ },
+ "m0": 2.83,
+ "tile": 512,
+ "stride": 256,
+ "boot": 400,
+ "plants": [
+  "none",
+  "lanczos",
+  "sharpen:1",
+  "noise:0.02",
+  "noise:0.05",
+  "level:0.5",
+  "blur-signal:0.8"
+ ],
+ "clip_channels": true
+}

@@ -1,0 +1,3 @@
+back, in focus      21.873 (mean level 73 of 255)
+lit, out of focus   0.375 (mean level 92 of 255)
+back, sharpened twice 27.458

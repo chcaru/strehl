@@ -1,0 +1,100 @@
+survey stack, GlitterWeevil recipe: animal 39.7 % of the frame, largest distance from it 1815 px
+     8-  30 px: master median 0.000828 (10 %: 0.000229, 90 %: 0.002585); export black 33.51 %, over 0.05 nits 57.377 %, 99.9th 3.234 nits
+    30-  60 px: master median 0.000280 (10 %: 0.000018, 90 %: 0.001339); export black 81.69 %, over 0.05 nits 14.219 %, 99.9th 6.687 nits
+    60- 100 px: master median 0.000155 (10 %: 0.000000, 90 %: 0.001166); export black 85.55 %, over 0.05 nits 11.445 %, 99.9th 9.951 nits
+   100- 150 px: master median 0.000074 (10 %: 0.000000, 90 %: 0.000849); export black 90.11 %, over 0.05 nits 8.072 %, 99.9th 6.388 nits
+   150- 200 px: master median 0.000036 (10 %: 0.000000, 90 %: 0.000504); export black 92.64 %, over 0.05 nits 6.365 %, 99.9th 9.770 nits
+   200- 300 px: master median 0.000000 (10 %: 0.000000, 90 %: 0.000254); export black 97.60 %, over 0.05 nits 1.974 %, 99.9th 4.015 nits
+   300- 400 px: master median 0.000000 (10 %: -0.000005, 90 %: 0.000182); export black 99.99 %, over 0.05 nits 0.006 %, 99.9th 0.000 nits
+   400- 600 px: master median 0.000006 (10 %: -0.000020, 90 %: 0.000249); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+   600- 800 px: master median 0.000113 (10 %: -0.000001, 90 %: 0.000258); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+   800-1200 px: master median 0.000125 (10 %: 0.000011, 90 %: 0.000189); export black 99.99 %, over 0.05 nits 0.001 %, 99.9th 0.000 nits
+  1200-2000 px: master median 0.000110 (10 %: 0.000003, 90 %: 0.000167); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+  400 px squares with the most light over 60 px from the animal: (6200, 5500) mean 0.600 nits, brightest 204.2; (300, 4800) mean 0.555 nits, brightest 46.7; (4300, 2100) mean 0.397 nits, brightest 43.1; (300, 5700) mean 0.257 nits, brightest 40.5; (6800, 5500) mean 0.218 nits, brightest 174.8
+failing input: the same with 0.1 nits added everywhere: animal 39.7 % of the frame, largest distance from it 1815 px
+     8-  30 px: master median 0.000828 (10 %: 0.000229, 90 %: 0.002585); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 3.334 nits
+    30-  60 px: master median 0.000280 (10 %: 0.000018, 90 %: 0.001339); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 6.787 nits
+    60- 100 px: master median 0.000155 (10 %: 0.000000, 90 %: 0.001166); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 10.051 nits
+   100- 150 px: master median 0.000074 (10 %: 0.000000, 90 %: 0.000849); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 6.488 nits
+   150- 200 px: master median 0.000036 (10 %: 0.000000, 90 %: 0.000504); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 9.870 nits
+   200- 300 px: master median 0.000000 (10 %: 0.000000, 90 %: 0.000254); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 4.115 nits
+   300- 400 px: master median 0.000000 (10 %: -0.000005, 90 %: 0.000182); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 0.100 nits
+   400- 600 px: master median 0.000006 (10 %: -0.000020, 90 %: 0.000249); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 0.100 nits
+   600- 800 px: master median 0.000113 (10 %: -0.000001, 90 %: 0.000258); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 0.100 nits
+   800-1200 px: master median 0.000125 (10 %: 0.000011, 90 %: 0.000189); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 0.100 nits
+  1200-2000 px: master median 0.000110 (10 %: 0.000003, 90 %: 0.000167); export black 0.00 %, over 0.05 nits 100.000 %, 99.9th 0.100 nits
+  400 px squares with the most light over 60 px from the animal: (6200, 5500) mean 0.700 nits, brightest 204.3; (300, 4800) mean 0.636 nits, brightest 46.8; (4300, 2100) mean 0.478 nits, brightest 43.2; (300, 5700) mean 0.339 nits, brightest 40.6; (6800, 5500) mean 0.261 nits, brightest 174.9
+night 11, four-shot, GlitterWeevil recipe: animal 56.2 % of the frame, largest distance from it 1875 px
+     8-  30 px: master median 0.003111 (10 %: 0.002020, 90 %: 0.003886); export black 0.16 %, over 0.05 nits 98.454 %, 99.9th 0.348 nits
+    30-  60 px: master median 0.001937 (10 %: 0.001075, 90 %: 0.003255); export black 19.33 %, over 0.05 nits 64.264 %, 99.9th 0.276 nits
+    60- 100 px: master median 0.001416 (10 %: 0.000637, 90 %: 0.003066); export black 50.73 %, over 0.05 nits 36.213 %, 99.9th 0.276 nits
+   100- 150 px: master median 0.001286 (10 %: 0.000462, 90 %: 0.003088); export black 54.46 %, over 0.05 nits 36.883 %, 99.9th 0.280 nits
+   150- 200 px: master median 0.001491 (10 %: 0.000496, 90 %: 0.002967); export black 50.27 %, over 0.05 nits 35.586 %, 99.9th 0.272 nits
+   200- 300 px: master median 0.001446 (10 %: 0.000565, 90 %: 0.002713); export black 52.78 %, over 0.05 nits 28.255 %, 99.9th 0.244 nits
+   300- 400 px: master median 0.001266 (10 %: 0.000592, 90 %: 0.002473); export black 62.71 %, over 0.05 nits 22.258 %, 99.9th 0.201 nits
+   400- 600 px: master median 0.001010 (10 %: 0.000568, 90 %: 0.002124); export black 77.49 %, over 0.05 nits 15.721 %, 99.9th 0.184 nits
+   600- 800 px: master median 0.000872 (10 %: 0.000532, 90 %: 0.001332); export black 93.48 %, over 0.05 nits 4.672 %, 99.9th 0.155 nits
+   800-1200 px: master median 0.000781 (10 %: 0.000495, 90 %: 0.001003); export black 99.99 %, over 0.05 nits 0.001 %, 99.9th 0.000 nits
+  1200-2000 px: master median 0.000679 (10 %: 0.000502, 90 %: 0.000814); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+  400 px squares with the most light over 60 px from the animal: (3600, 3400) mean 0.205 nits, brightest 0.3; (400, 3000) mean 0.202 nits, brightest 0.3; (3000, 3200) mean 0.198 nits, brightest 1.0; (300, 2400) mean 0.170 nits, brightest 0.3; (2500, 2600) mean 0.153 nits, brightest 1.3
+published weevil, the owner's file: animal 28.9 % of the frame, largest distance from it 3565 px
+     8-  30 px: master median 0.000488 (10 %: 0.000134, 90 %: 0.002300); export black 41.27 %, over 0.05 nits 50.053 %, 99.9th 4.258 nits
+    30-  60 px: master median 0.000139 (10 %: 0.000002, 90 %: 0.000606); export black 84.45 %, over 0.05 nits 11.974 %, 99.9th 2.768 nits
+    60- 100 px: master median 0.000068 (10 %: 0.000000, 90 %: 0.000141); export black 97.47 %, over 0.05 nits 2.028 %, 99.9th 1.334 nits
+   100- 150 px: master median 0.000001 (10 %: -0.000000, 90 %: 0.000071); export black 99.55 %, over 0.05 nits 0.383 %, 99.9th 0.347 nits
+   150- 200 px: master median 0.000001 (10 %: -0.000014, 90 %: 0.000071); export black 99.82 %, over 0.05 nits 0.165 %, 99.9th 0.531 nits
+   200- 300 px: master median 0.000037 (10 %: -0.000010, 90 %: 0.000113); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+   300- 400 px: master median 0.000086 (10 %: -0.000000, 90 %: 0.000138); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+   400- 600 px: master median 0.000114 (10 %: 0.000068, 90 %: 0.000144); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+   600- 800 px: master median 0.000122 (10 %: 0.000092, 90 %: 0.000146); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+   800-1200 px: master median 0.000119 (10 %: 0.000095, 90 %: 0.000142); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+  1200-2000 px: master median 0.000110 (10 %: 0.000095, 90 %: 0.000131); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+  400 px squares with the most light over 60 px from the animal: (5500, 3100) mean 0.039 nits, brightest 20.4; (3300, 5200) mean 0.030 nits, brightest 4.7; (2700, 3800) mean 0.028 nits, brightest 30.0; (1900, 4700) mean 0.027 nits, brightest 1.7; (2000, 4100) mean 0.016 nits, brightest 4.4
+survey stack, the published file's recipe, its own ground key: animal 39.7 % of the frame, largest distance from it 1815 px
+     8-  30 px: master median 0.000828 (10 %: 0.000229, 90 %: 0.002585); export black 8.52 %, over 0.05 nits 81.283 %, 99.9th 3.223 nits
+    30-  60 px: master median 0.000280 (10 %: 0.000018, 90 %: 0.001339); export black 54.47 %, over 0.05 nits 35.831 %, 99.9th 6.447 nits
+    60- 100 px: master median 0.000155 (10 %: 0.000000, 90 %: 0.001166); export black 67.96 %, over 0.05 nits 26.254 %, 99.9th 9.379 nits
+   100- 150 px: master median 0.000074 (10 %: 0.000000, 90 %: 0.000849); export black 77.22 %, over 0.05 nits 17.312 %, 99.9th 6.175 nits
+   150- 200 px: master median 0.000036 (10 %: 0.000000, 90 %: 0.000504); export black 85.88 %, over 0.05 nits 10.779 %, 99.9th 9.186 nits
+   200- 300 px: master median 0.000000 (10 %: 0.000000, 90 %: 0.000254); export black 94.66 %, over 0.05 nits 4.266 %, 99.9th 3.927 nits
+   300- 400 px: master median 0.000000 (10 %: -0.000005, 90 %: 0.000182); export black 99.82 %, over 0.05 nits 0.088 %, 99.9th 0.033 nits
+   400- 600 px: master median 0.000006 (10 %: -0.000020, 90 %: 0.000249); export black 99.98 %, over 0.05 nits 0.002 %, 99.9th 0.000 nits
+   600- 800 px: master median 0.000113 (10 %: -0.000001, 90 %: 0.000258); export black 99.95 %, over 0.05 nits 0.001 %, 99.9th 0.000 nits
+   800-1200 px: master median 0.000125 (10 %: 0.000011, 90 %: 0.000189); export black 99.98 %, over 0.05 nits 0.001 %, 99.9th 0.000 nits
+  1200-2000 px: master median 0.000110 (10 %: 0.000003, 90 %: 0.000167); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+  400 px squares with the most light over 60 px from the animal: (6200, 5500) mean 0.603 nits, brightest 136.5; (300, 4800) mean 0.576 nits, brightest 34.4; (4300, 2100) mean 0.433 nits, brightest 35.1; (300, 5700) mean 0.373 nits, brightest 31.1; (6800, 5500) mean 0.221 nits, brightest 112.4
+survey stack, GlitterWeevil recipe, its own ground key: animal 39.7 % of the frame, largest distance from it 1815 px
+     8-  30 px: master median 0.000828 (10 %: 0.000229, 90 %: 0.002585); export black 8.52 %, over 0.05 nits 81.283 %, 99.9th 3.231 nits
+    30-  60 px: master median 0.000280 (10 %: 0.000018, 90 %: 0.001339); export black 54.47 %, over 0.05 nits 35.830 %, 99.9th 6.685 nits
+    60- 100 px: master median 0.000155 (10 %: 0.000000, 90 %: 0.001166); export black 67.96 %, over 0.05 nits 26.256 %, 99.9th 9.948 nits
+   100- 150 px: master median 0.000074 (10 %: 0.000000, 90 %: 0.000849); export black 77.22 %, over 0.05 nits 17.311 %, 99.9th 6.378 nits
+   150- 200 px: master median 0.000036 (10 %: 0.000000, 90 %: 0.000504); export black 85.88 %, over 0.05 nits 10.779 %, 99.9th 9.766 nits
+   200- 300 px: master median 0.000000 (10 %: 0.000000, 90 %: 0.000254); export black 94.66 %, over 0.05 nits 4.266 %, 99.9th 4.017 nits
+   300- 400 px: master median 0.000000 (10 %: -0.000005, 90 %: 0.000182); export black 99.82 %, over 0.05 nits 0.088 %, 99.9th 0.033 nits
+   400- 600 px: master median 0.000006 (10 %: -0.000020, 90 %: 0.000249); export black 99.98 %, over 0.05 nits 0.002 %, 99.9th 0.000 nits
+   600- 800 px: master median 0.000113 (10 %: -0.000001, 90 %: 0.000258); export black 99.95 %, over 0.05 nits 0.001 %, 99.9th 0.000 nits
+   800-1200 px: master median 0.000125 (10 %: 0.000011, 90 %: 0.000189); export black 99.98 %, over 0.05 nits 0.001 %, 99.9th 0.000 nits
+  1200-2000 px: master median 0.000110 (10 %: 0.000003, 90 %: 0.000167); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+  400 px squares with the most light over 60 px from the animal: (6200, 5500) mean 0.667 nits, brightest 204.2; (300, 4800) mean 0.587 nits, brightest 46.1; (4300, 2100) mean 0.453 nits, brightest 43.1; (300, 5700) mean 0.376 nits, brightest 40.5; (6800, 5500) mean 0.238 nits, brightest 175.1
+open ground by hand-drawn rectangles (survey px): share of px at exactly 0; 99.9th percentile and brightest px in nits
+survey, published recipe, own key, top (0,0)-(9504,650): 99.987 %, 0.000, 23.63; px over 0.05 nits: 61
+survey, published recipe, own key, pocket_leg_antenna (2700,2500)-(3800,3600): 99.900 %, 0.000, 0.02; px over 0.05 nits: 0
+survey, published recipe, own key, pocket_antenna_snout (5600,2700)-(7800,3500): 100.000 %, 0.000, 0.00; px over 0.05 nits: 0
+survey, published recipe, own key, right (9000,2600)-(9504,6336): 99.944 %, 0.000, 2.54; px over 0.05 nits: 59
+survey, GlitterWeevil, own key, top (0,0)-(9504,650): 99.987 %, 0.000, 26.92; px over 0.05 nits: 59
+survey, GlitterWeevil, own key, pocket_leg_antenna (2700,2500)-(3800,3600): 99.900 %, 0.000, 0.02; px over 0.05 nits: 0
+survey, GlitterWeevil, own key, pocket_antenna_snout (5600,2700)-(7800,3500): 100.000 %, 0.000, 0.00; px over 0.05 nits: 0
+survey, GlitterWeevil, own key, right (9000,2600)-(9504,6336): 99.944 %, 0.000, 2.50; px over 0.05 nits: 57
+survey, exposure +0.9: animal 39.7 % of the frame, largest distance from it 1815 px
+     8-  30 px: master median 0.000828 (10 %: 0.000229, 90 %: 0.002585); export black 8.40 %, over 0.05 nits 85.304 %, 99.9th 7.274 nits
+    30-  60 px: master median 0.000280 (10 %: 0.000018, 90 %: 0.001339); export black 54.33 %, over 0.05 nits 38.730 %, 99.9th 14.819 nits
+    60- 100 px: master median 0.000155 (10 %: 0.000000, 90 %: 0.001166); export black 67.90 %, over 0.05 nits 28.226 %, 99.9th 21.397 nits
+   100- 150 px: master median 0.000074 (10 %: 0.000000, 90 %: 0.000849); export black 77.16 %, over 0.05 nits 18.760 %, 99.9th 14.201 nits
+   150- 200 px: master median 0.000036 (10 %: 0.000000, 90 %: 0.000504); export black 85.84 %, over 0.05 nits 11.358 %, 99.9th 21.004 nits
+   200- 300 px: master median 0.000000 (10 %: 0.000000, 90 %: 0.000254); export black 94.64 %, over 0.05 nits 4.565 %, 99.9th 8.984 nits
+   300- 400 px: master median 0.000000 (10 %: -0.000005, 90 %: 0.000182); export black 99.82 %, over 0.05 nits 0.107 %, 99.9th 0.065 nits
+   400- 600 px: master median 0.000006 (10 %: -0.000020, 90 %: 0.000249); export black 99.98 %, over 0.05 nits 0.005 %, 99.9th 0.000 nits
+   600- 800 px: master median 0.000113 (10 %: -0.000001, 90 %: 0.000258); export black 99.95 %, over 0.05 nits 0.003 %, 99.9th 0.000 nits
+   800-1200 px: master median 0.000125 (10 %: 0.000011, 90 %: 0.000189); export black 99.98 %, over 0.05 nits 0.006 %, 99.9th 0.000 nits
+  1200-2000 px: master median 0.000110 (10 %: 0.000003, 90 %: 0.000167); export black 100.00 %, over 0.05 nits 0.000 %, 99.9th 0.000 nits
+  400 px squares with the most light over 60 px from the animal: (6200, 5500) mean 1.282 nits, brightest 206.0; (300, 4800) mean 1.175 nits, brightest 72.4; (4300, 2100) mean 0.939 nits, brightest 73.8; (300, 5700) mean 0.754 nits, brightest 64.6; (6800, 5500) mean 0.476 nits, brightest 184.5

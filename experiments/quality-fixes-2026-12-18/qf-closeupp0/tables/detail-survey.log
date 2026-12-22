@@ -1,0 +1,14 @@
+the survey (f/8, one shot a plane), halves at step 90, against the published weevil's capture: close (6336, 9504), wide (6336, 9504)
+register: SIFT 20002/20000 keypoints, 600 ratio matches, 354 RANSAC inliers; scale 0.35085 (m 2.8502), rotation -18.415 deg
+register: 37 patch correspondences
+register: refined on 36 of 37 patches; m 2.8516 +- 0.0005 (1 s.e. from the fit), rotation -18.349 deg; residual rms 3.13 px, p90 5.05 px (wide px)
+depth maps: close C:/strehl-scratch/impl/qf-review-step34/runs/s17-s4/result.depth.tif, wide C:/Users/chris/Pictures/Strehl/strehl-1797683000194-2892-1/result.partial.depth.tif
+tiles: 74 pairs kept (close 512 px, wide 180 px); rejected {'edge': 9, 'depth_close': 728, 'depth_wide': 0, 'clipped': 1, 'dark': 0, 'clipped_channel': 16}
+flat control close defocused: 64 tiles; S/N above 0.3 of Nyquist: median 0.134, max 17.152
+flat control close ground   : 60 tiles; S/N above 0.3 of Nyquist: median 0.005, max 0.030
+flat control wide ground   : 43 tiles; S/N above 0.3 of Nyquist: median 0.024, max 0.084
+none                               f10 close 0.2156 (crossed) wide 0.1391 (crossed) cycles/close px; ratio 1.550 [1.458, 1.594]; halves shift close 2.383 px (p90 3.665), wide 0.522 px
+none (no shift correction)         f10 close 0.0401 (crossed) wide 0.0662 (crossed) cycles/close px; ratio 0.605 [0.523, 0.690]; halves shift close 0.000 px (p90 0.000), wide 0.000 px
+lanczos                            f10 close 0.1669 (crossed) wide 0.1391 (crossed) cycles/close px; ratio 1.200 [1.158, 1.217]; halves shift close 2.380 px (p90 3.659), wide 0.522 px
+sharpen:1                          f10 close 0.2157 (crossed) wide 0.1391 (crossed) cycles/close px; ratio 1.550 [1.458, 1.595]; halves shift close 2.382 px (p90 3.666), wide 0.522 px
+noise:0.02                         f10 close 0.1813 (crossed) wide 0.1391 (crossed) cycles/close px; ratio 1.303 [1.133, 1.373]; halves shift close 2.383 px (p90 3.690), wide 0.522 px

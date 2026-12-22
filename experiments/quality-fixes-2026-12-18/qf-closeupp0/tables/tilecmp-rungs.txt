@@ -1,0 +1,11 @@
+I, step 34: B rungs on every second plane, A rungs on every plane: 135 tiles read, 68 kept; moved by up to 1 px
+  0.05-0.10 cycles/px: power B / A median 1.000  [10 %: 0.958, 90 %: 1.066]
+  0.10-0.20 cycles/px: power B / A median 1.000  [10 %: 0.963, 90 %: 1.164]
+  0.20-0.30 cycles/px: power B / A median 1.001  [10 %: 0.950, 90 %: 1.139]
+  0.30-0.40 cycles/px: power B / A median 1.000  [10 %: 0.848, 90 %: 1.149]
+  B softest at (1600,4672):0.64 (5184,5184):0.69 (1088,4672):0.73 (2624,5696):0.77; B sharpest at (4672,5184):1.26 (1600,5184):1.35 (1600,1088):1.39
+green 0.1-0.3: 9600717 px, every-2nd / each: median 1.000 (10 %: 0.999, 90 %: 1.001)
+green 0.3-1: 7283645 px, every-2nd / each: median 1.000 (10 %: 0.998, 90 %: 1.000)
+green 1-2: 75829 px, every-2nd / each: median 0.997 (10 %: 0.827, 90 %: 1.156)
+green 2-5: 24267 px, every-2nd / each: median 0.997 (10 %: 0.913, 90 %: 1.066)
+green 5-30: 5209 px, every-2nd / each: median 0.997 (10 %: 0.930, 90 %: 1.039)

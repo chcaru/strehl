@@ -1,0 +1,3 @@
+# The same planes as svpr on the ordinary map: what the fallback costs the picture. (The first try, in b4, only
+# removed STREHL_ALIGN_TILES; in-focus is the default, so it gave the same map and the same bytes.)
+stack svpro arm:svp C:\strehl-scratch\impl\qf-closeupp0\runs\svpro STREHL_OPTICAL_RESTORE=off STREHL_ALIGN_CHOICE=ladder

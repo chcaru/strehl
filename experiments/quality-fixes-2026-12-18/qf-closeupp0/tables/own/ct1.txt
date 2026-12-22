@@ -1,0 +1,12 @@
+own estimate, stack-1795476520452-8651: 153 frames, tiles 256 px, 4234 readings
+control, a plane against itself moved by (0.30, -0.20), so (-0.30, 0.20) is due: read (-0.300, 0.200), spread 0.060 over 60 tiles
+control, flat tiles: left-over shift median 23.69, 90th percentile 47.34 px over 30 (must be useless)
+left-over shift, plane px, median / 90th percentile (tiles) by span 1, 3, 6
+  60830-61322 in-focus  0.12 / 0.32 (176)   0.38 / 0.91 (168)   0.74 / 1.89 (152)
+  60830-61322 ordinary  0.17 / 0.39 (176)   0.42 / 0.95 (168)   0.98 / 1.95 (152)
+  61322-61815 in-focus  0.14 / 0.31 (196)   0.34 / 0.70 (185)   0.71 / 1.42 (151)
+  61322-61815 ordinary  0.21 / 0.46 (196)   0.48 / 0.90 (185)   0.90 / 1.68 (151)
+  61815-62308 in-focus  0.14 / 0.26 (153)   0.36 / 0.68 (143)   0.65 / 1.29 (143)
+  61815-62308 ordinary  0.22 / 0.38 (153)   0.43 / 0.79 (143)   0.71 / 1.36 (143)
+  62308-62800 in-focus  0.18 / 0.38 (247)   0.53 / 1.02 (224)   0.99 / 2.47 (179)
+  62308-62800 ordinary  0.28 / 0.51 (247)   0.55 / 0.92 (224)   1.07 / 2.25 (179)

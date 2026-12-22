@@ -1,0 +1,8 @@
+# I: step 34 with a highlight pair on every plane (r1) and on every second plane (r2); the cutoff pinned as in the
+# step-34 round, so only the pairs differ.
+arm   r1    C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 keep=2 first=1
+stack r1    arm:r1 C:\strehl-scratch\impl\qf-closeupp0\runs\r1 STREHL_OPTICAL_RESTORE_CUTOFF=0.414,0.464,0.534
+drop  r1
+arm   r2    C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392 keep=2 first=1 rungs=2
+stack r2    arm:r2 C:\strehl-scratch\impl\qf-closeupp0\runs\r2 STREHL_OPTICAL_RESTORE_CUTOFF=0.414,0.464,0.534
+drop  r2

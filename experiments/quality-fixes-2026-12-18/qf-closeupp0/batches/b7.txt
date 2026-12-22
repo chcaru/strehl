@@ -1,0 +1,3 @@
+# The survey as a finished picture: the whole depth from 141 single shots, the engine's defaults, the owner's settings.
+stack svpf  arm:svp C:\strehl-scratch\impl\qf-closeupp0\runs\svpf
+develop svpd C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\master.tiff C:\strehl-scratch\impl\wt\qf-closeupp0\experiments\quality-fixes-2026-12-18\qf-closeupp0\tables\recipe-close.json C:\strehl-scratch\impl\qf-closeupp0\runs\svpf\hdr.avif
