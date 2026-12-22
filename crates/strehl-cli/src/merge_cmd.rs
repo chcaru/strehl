@@ -9954,6 +9954,8 @@ struct PreparedPyramid<'a> {
 /// * **No gate ladder.** Its gate is a band-power threshold, not the
 ///   estimator's focus-noise gate, and the two are not the same number.
 fn run_pyramid(opts: &MergeOptions) -> Result<()> {
+    // A mistyped value stops here, not after the alignment.
+    crate::hot_sites::mode()?;
     // Plan X4: highlight companions decoded once for the preview and the
     // render.
     let _highlights = crate::highlight_fusion::Run::begin();
@@ -10159,6 +10161,19 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
             (m, how, fit)
         });
     let align_secs = t_align.elapsed().as_secs_f64();
+    // `STREHL_HOT_SITES`: the stack's hot sensor sites, taken out of every
+    // later decode of its frames while this pass runs. After the alignment
+    // and not in the lateral-colour preview: neither depends on the switch.
+    let hot_sites = if ca_refine::preview_active() {
+        None
+    } else {
+        crate::hot_sites::install_if_requested(
+            stack_groups.as_ref(),
+            &paths,
+            alignment.as_ref().map(|(map, _, _)| map),
+            &noise,
+        )?
+    };
     let domain = pyramid_domain(geom, opts.cover, alignment.as_ref().map(|(_, _, fit)| fit))?;
     #[cfg(feature = "native-direct-planes")]
     align_cmd::local_placement::preflight(&paths, geom, alignment.as_ref().map(|(map, _, _)| map))?;
@@ -10266,6 +10281,15 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
             match g.write_records(&opts.dir, out) {
                 Ok(path) => eprintln!("four-shot record: {}", path.display()),
                 Err(e) => eprintln!("four-shot record: not written ({e:#})"),
+            }
+        }
+    }
+    if let Some(hot) = &hot_sites {
+        eprintln!("{}", hot.summary());
+        if let Some(out) = opts.out.as_ref().or(opts.linear_master.as_ref()) {
+            match hot.write(out) {
+                Ok(path) => eprintln!("hot-site map    : {}", path.display()),
+                Err(e) => eprintln!("hot-site map    : not written ({e:#})"),
             }
         }
     }

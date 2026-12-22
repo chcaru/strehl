@@ -41,6 +41,8 @@ pub mod focus_contrast;
 #[path = "focus-evidence.rs"]
 pub mod focus_evidence;
 pub mod highlight;
+#[path = "hot-sites.rs"]
+pub mod hot_sites;
 pub mod merge;
 pub mod mosaic;
 pub mod noise;

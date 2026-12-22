@@ -759,6 +759,14 @@ fn shift_memo() -> &'static Mutex<HashMap<String, Measured<[f64; 2]>>> {
     MEMO.get_or_init(Default::default)
 }
 
+/// `id`, naming base files whose samples a measurement reads, with the
+/// hot-site map those samples are repaired with (nothing without one):
+/// a render's preview reads them as they are, its fold repaired. The
+/// companions' own files are never repaired and carry no map.
+fn of_base_samples(id: String) -> String {
+    id + &crate::hot_sites::key_suffix()
+}
+
 /// One companion's place in the cache, decoded outside the cache's lock.
 ///
 /// A thread that finds it being decoded waits only if it is not a rayon
@@ -3760,7 +3768,12 @@ fn prepare(
             let scale = start_data.unwrap_or(start);
             // The same frame measuring the same companion at the same scale
             // in an earlier pass of the run measured exactly this.
-            let memo_key = format!("{}|{}|{:x}", r.key, frame.path.display(), scale.to_bits());
+            let memo_key = of_base_samples(format!(
+                "{}|{}|{:x}",
+                r.key,
+                frame.path.display(),
+                scale.to_bits()
+            ));
             let memo = shift_memo()
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
@@ -3784,11 +3797,11 @@ fn prepare(
                             "shift",
                             &[
                                 r.plan_ids()?,
-                                format!(
+                                of_base_samples(format!(
                                     "{} {}",
                                     if own { "own" } else { "anchor" },
                                     plan_journal::file_ids(&against)?.join(",")
-                                ),
+                                )),
                                 plan_journal::fbits(scale),
                             ],
                         );
@@ -3857,14 +3870,14 @@ fn prepare(
     };
     lap(1);
     // The ratio, once per pair and placement.
-    let fit_key = format!(
+    let fit_key = of_base_samples(format!(
         "{}|{}|{}|{}|{}",
         frame.path.display(),
         r.key,
         bits(i.t),
         bits(t_c),
         start.to_bits()
-    );
+    ));
     let mut known = pair_fits()
         .lock()
         .unwrap_or_else(|e| e.into_inner())
@@ -3878,7 +3891,7 @@ fn prepare(
         let key = plan_journal::key(
             "fit",
             &[
-                format!("base {}", plan_journal::file_ids(&base)?.join(",")),
+                of_base_samples(format!("base {}", plan_journal::file_ids(&base)?.join(","))),
                 r.plan_ids()?,
                 format!(
                     "t {} t_c {} start {} commanded {commanded} borrowed {}",
@@ -5497,6 +5510,17 @@ fn clear() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What a preview measured on base samples as they are is another
+    /// record than the fold's on repaired ones; without a map no key changes.
+    #[test]
+    fn base_samples_are_named_with_the_hot_site_map_they_are_repaired_with() {
+        let plain = of_base_samples("base a,b".into());
+        assert_eq!(plain, "base a,b");
+        let one = crate::hot_sites::with_identity("one", || of_base_samples("base a,b".into()));
+        let two = crate::hot_sites::with_identity("two", || of_base_samples("base a,b".into()));
+        assert!(one != plain && two != plain && one != two);
+    }
 
     fn noise() -> NoiseModel {
         crate::pixel_shift_cmd::tests::synthetic_noise()

@@ -1593,7 +1593,7 @@ mod tests {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(&noise),
         };
         measured_groups()
             .lock()

@@ -935,7 +935,14 @@ pub struct GroupJournal {
 /// which prints every float round-trip exactly).
 fn noise_identity(noise: &strehl_core::noise::NoiseModel) -> String {
     use sha2::Digest;
-    hex(&sha2::Sha256::digest(format!("{noise:?}").as_bytes()))
+    hex(&sha2::Sha256::digest(model_key(noise).as_bytes()))
+}
+
+/// The injected model's `Debug`, and the identity of the hot-site map the
+/// samples are repaired with when one is in force (`STREHL_HOT_SITES`):
+/// a measurement of repaired samples is never read for unrepaired ones.
+fn model_key(noise: &strehl_core::noise::NoiseModel) -> String {
+    format!("{noise:?}{}", crate::hot_sites::key_suffix())
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -1385,7 +1392,7 @@ pub(crate) fn measure_cached(
 ) -> std::sync::Arc<GroupMeasurement> {
     let key = MeasurementKey {
         members: paths.map(Path::to_path_buf),
-        noise: format!("{noise:?}"),
+        noise: model_key(noise),
     };
     if let Some(m) = measured_groups().lock().unwrap().get(&key).cloned() {
         return m;
@@ -1646,17 +1653,25 @@ fn extra_groups(groups: &[RecordedGroup]) -> HashMap<PathBuf, Vec<PathBuf>> {
     out
 }
 
-/// Fits of the extra groups measured in this process, by their files.
-fn measured_extras()
--> &'static std::sync::Mutex<HashMap<Vec<PathBuf>, Vec<crate::measured_assembly::MemberFit>>> {
-    static FITS: std::sync::OnceLock<
-        std::sync::Mutex<HashMap<Vec<PathBuf>, Vec<crate::measured_assembly::MemberFit>>>,
-    > = std::sync::OnceLock::new();
+/// A group's decoded samples, for what this process remembers of them: its
+/// files, and the hot-site map they are repaired with (empty without one).
+/// A render's lateral-colour preview reads the files as they are and its
+/// fold reads them repaired, so neither may take what the other measured.
+type SamplesKey = (Vec<PathBuf>, String);
+
+fn samples_key(files: Vec<PathBuf>) -> SamplesKey {
+    (files, crate::hot_sites::key_suffix())
+}
+
+/// Fits of the extra groups measured in this process, by their samples.
+type ExtraFits = HashMap<SamplesKey, Vec<crate::measured_assembly::MemberFit>>;
+fn measured_extras() -> &'static std::sync::Mutex<ExtraFits> {
+    static FITS: std::sync::OnceLock<std::sync::Mutex<ExtraFits>> = std::sync::OnceLock::new();
     FITS.get_or_init(Default::default)
 }
 
-/// N11: each group's measured placement fields, by its files.
-type FieldMap = HashMap<Vec<PathBuf>, Vec<Option<crate::measured_assembly::Field>>>;
+/// N11: each group's measured placement fields, by its samples.
+type FieldMap = HashMap<SamplesKey, Vec<Option<crate::measured_assembly::Field>>>;
 fn measured_fields() -> &'static std::sync::Mutex<FieldMap> {
     static FIELDS: std::sync::OnceLock<std::sync::Mutex<FieldMap>> = std::sync::OnceLock::new();
     FIELDS.get_or_init(Default::default)
@@ -2842,6 +2857,7 @@ impl StackGroups {
         };
         let mut key = vec![path.to_path_buf()];
         key.extend(others.iter().cloned());
+        let key = samples_key(key);
         let known = measured_extras().lock().unwrap().get(&key).cloned();
         let fits = match known {
             Some(f) => f,
@@ -2914,9 +2930,11 @@ impl StackGroups {
         let sign = self.assembly.sign();
         let params = crate::measured_assembly::PARAMS;
         // Each member's placement field over the frame, once per process.
-        let key: Vec<PathBuf> = std::iter::once(frame.path.clone())
-            .chain(members.iter().map(|m| m.path.clone()))
-            .collect();
+        let key = samples_key(
+            std::iter::once(frame.path.clone())
+                .chain(members.iter().map(|m| m.path.clone()))
+                .collect(),
+        );
         let known = measured_fields().lock().unwrap().get(&key).cloned();
         // P4 step 2: a group placed from its windows has other fits than
         // the journal's, so its fields are neither read nor kept there.
@@ -2931,7 +2949,7 @@ impl StackGroups {
                         members[1].path.clone(),
                         members[2].path.clone(),
                     ],
-                    noise: format!("{noise:?}"),
+                    noise: model_key(noise),
                 })
                 .is_some_and(|w| w.used);
         // Then the journal (a four-shot group): measured by an earlier render.
@@ -3058,7 +3076,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let m = self.measurement(&key);
         m.is_some_and(|m| self.assembly.takes_passing() || self.gate(index, &m, false).is_some())
@@ -3093,7 +3111,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let Some(m) = self.measurement(&key) else {
             return Ok(None);
@@ -3102,8 +3120,8 @@ impl StackGroups {
         if reason.is_none() && !self.assembly.takes_passing() {
             return Ok(None);
         }
-        let paths: Vec<PathBuf> = key.members.to_vec();
-        let Some(fields) = measured_fields().lock().unwrap().get(&paths).cloned() else {
+        let samples = samples_key(key.members.to_vec());
+        let Some(fields) = measured_fields().lock().unwrap().get(&samples).cloned() else {
             return Ok(None);
         };
         let Some(scale) = self.n11_scales.lock().unwrap().get(&index).copied() else {
@@ -3246,7 +3264,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let mut known = self.measurement(&key);
         // Then the journal: measured by an earlier render or `strehl follow`.
@@ -3588,7 +3606,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let m = self.measurement(&key);
         m.is_some_and(|m| self.gate(index, &m, false).is_some())
@@ -3634,7 +3652,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let m = self
             .measurement(&key)
@@ -4056,7 +4074,15 @@ pub(crate) mod tests {
         shifts: [(isize, isize); 4],
         gains: [f32; 4],
     ) -> [strehl_raw::Frame; 4] {
-        let (aw, ah) = (320usize, 224usize);
+        synthetic_group_of((320, 224), shifts, gains)
+    }
+
+    /// [`synthetic_group`] with an active area of `size`.
+    fn synthetic_group_of(
+        (aw, ah): (usize, usize),
+        shifts: [(isize, isize); 4],
+        gains: [f32; 4],
+    ) -> [strehl_raw::Frame; 4] {
         let (ox, oy) = (8usize, 6usize);
         let (stride, bh) = (aw + 2 * ox, ah + 2 * oy);
         // Triangle waves: only correctly rounded operations, so the samples
@@ -5459,7 +5485,7 @@ pub(crate) mod tests {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(&noise),
         };
         measured_groups()
             .lock()
@@ -5646,6 +5672,63 @@ pub(crate) mod tests {
         let mut again = frame.clone();
         groups.assemble_measured(0, &mut again, true).unwrap();
         assert!(again.data == frame.data, "a second call assembled again");
+    }
+
+    /// `STREHL_HOT_SITES`: a render whose lateral-colour preview met a
+    /// refused group on samples as they are, and a later render that skips
+    /// the preview, rebuild the group to the same bytes. The placement
+    /// fields the preview measured must not reach the fold, whose samples
+    /// are repaired.
+    #[test]
+    fn n11_fields_of_unrepaired_samples_never_reach_a_fold_with_a_hot_site_map() {
+        let shifts = [(0, 0), (1, 0), (0, 0), (0, 1)];
+        // The fields a pass measures, and the frame and members it rebuilds.
+        let pass = |tag: &str, hot: bool| {
+            // Large enough for a placement field.
+            let mut frames = synthetic_group_of((768, 640), shifts, [1.0; 4]);
+            let m = measure(
+                [&frames[0], &frames[1], &frames[2], &frames[3]],
+                &synthetic_noise(),
+            );
+            for (k, f) in frames.iter_mut().enumerate() {
+                f.path = PathBuf::from(format!("hot-fields-{tag}-member-{}.ARW", k + 1));
+                if hot {
+                    // Hot sites stay on the sensor while the picture moves:
+                    // stronger to the right, they tilt the measured placement.
+                    for y in (3..f.buffer_height).step_by(9) {
+                        for x in (4..f.stride).step_by(11) {
+                            f.data[y * f.stride + x] += (2 * x) as u16;
+                        }
+                    }
+                }
+            }
+            let others = [1, 2, 3].map(|k| frames[k].path.clone());
+            let [mut first, m2, m3, m4] = frames;
+            let fits = crate::measured_assembly::fits_of_check(&m.check);
+            let fields = crate::measured_assembly::measure_fields(
+                &first,
+                &[m2.clone(), m3.clone(), m4.clone()],
+                &fits,
+            );
+            let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+            groups.assembly = crate::measured_assembly::Mode::Refused;
+            let _ = groups.noise.set(synthetic_noise());
+            groups.keep_for_assembly(0, vec![m2, m3, m4], fits, "refused by the gate");
+            groups.assemble_measured(0, &mut first, true).unwrap();
+            let g = groups.take(0).expect("a virtual group is parked");
+            (fields, first.data, g.members.map(|f| f.data))
+        };
+        let (preview, ..) = pass("first", true);
+        let first = crate::hot_sites::with_identity("map", || pass("first", false));
+        let second = crate::hot_sites::with_identity("map", || pass("second", false));
+        assert!(
+            preview != second.0,
+            "the fixture's hot sites must move the fields"
+        );
+        assert!(
+            first.1 == second.1 && first.2 == second.2,
+            "the first render's fold used what the preview measured"
+        );
     }
 
     /// N11 `measured` takes a group the gate passes, `refused` leaves it to

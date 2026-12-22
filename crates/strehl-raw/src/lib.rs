@@ -40,6 +40,8 @@ use strehl_core::noise::Levels;
 use strehl_core::plane::{PlaneGeometry, QuadSource};
 
 pub mod common_tiff;
+#[path = "hot-sites.rs"]
+pub mod hot_sites;
 /// Camera and lens identity, read from the file's own metadata.
 ///
 /// Deliberately **not** part of [`Frame`] and not on the decode path: a gear
@@ -523,7 +525,25 @@ pub fn decode_linked(path: &Path) -> Result<Frame, RawError> {
     decode_with(path, false, None, None, false).map(|(f, _)| f)
 }
 
+/// [`decode_samples`], with the hot sites of the stack being rendered taken
+/// out when a map is installed ([`hot_sites`]).
 fn decode_with(
+    path: &Path,
+    native: bool,
+    buffer: Option<Vec<u16>>,
+    rows: Option<&[bool]>,
+    serial: bool,
+) -> Result<(Frame, Option<Vec<bool>>), RawError> {
+    let Some(sites) = hot_sites::for_file(path) else {
+        return decode_samples(path, native, buffer, rows, serial);
+    };
+    let wide = rows.and_then(|r| sites.rows_needed(path, r));
+    let (mut frame, mut held) = decode_samples(path, native, buffer, wide.as_deref(), serial)?;
+    sites.repair(&mut frame, held.as_mut());
+    Ok((frame, held))
+}
+
+fn decode_samples(
     path: &Path,
     native: bool,
     buffer: Option<Vec<u16>>,

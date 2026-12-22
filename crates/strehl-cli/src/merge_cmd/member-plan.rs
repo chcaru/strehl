@@ -668,12 +668,13 @@ pub(super) fn prepare_store(
         return;
     };
     let head = format!(
-        "{domain:?} {:?} {TILE} {MARGIN} {} {:?} {:?} {}",
+        "{domain:?} {:?} {TILE} {MARGIN} {} {:?} {:?} {}{}",
         map.resampler(),
         super::depth_guide::RECORD_CELL,
         super::depth_guide::record_sigmas(),
         strehl_core::optics::ca_refinement(),
         std::env::var("STREHL_FRAME_PARITY").unwrap_or_default(),
+        crate::hot_sites::key_suffix(),
     );
     let mut frames = Vec::with_capacity(paths.len());
     for (i, p) in paths.iter().enumerate() {

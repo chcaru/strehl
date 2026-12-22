@@ -6019,6 +6019,21 @@ REGISTRY: dict[str, Declared] = {
             "(lost.rs reads it in every build; malformed entries are dropped silently)."
         ),
     ),
+    "STREHL_HOT_SITES": Declared(
+        kind="control",
+        default="off (no site is looked for, no sample changes)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "hot-sites.rs parse(): unset, empty, `0` or `off` -> Mode::Off, and install_if_requested returns before "
+            "it reads a frame; `stack` -> the sites that stand out in all four shots of most of eight sampled "
+            "groups are taken out of the base frames as they are decoded; anything else is refused."
+        ),
+        note=(
+            "Opt-in, lane qf-hotsites (experiments/quality-fixes-2026-12-18/qf-hotsites.md). Not offered: rule 51 "
+            "timings, the CPU fold and an independent review are owed."
+        ),
+    ),
     "STREHL_FILLED_SITES": Declared(
         kind="control",
         default="off (the noise model carries no filled-sites map)",
