@@ -3979,6 +3979,24 @@ REGISTRY: dict[str, Declared] = {
             "measured interventionally on a real subject; `per-level` is the earlier arm."
         ),
     ),
+    "STREHL_SITE_HITS": Declared(
+        kind="control",
+        default="off",
+        verified="measured",
+        backend="pyramid",
+        evidence=(
+            "MEASURED 2026-12-21: with it unset this build gives candidate 23's master of the "
+            "32-plane arm of night 11 byte for byte (experiments/quality-fixes-2026-12-18/"
+            "qf-specks.md). Code: strehl-cli site-hits.rs parse(): unset, empty, `0` or `off` -> "
+            "Mode::Off; `reject` -> Mode::Reject; anything else is refused."
+        ),
+        note=(
+            "`reject` repairs particle strikes: a photosite bright in one shot of a four-shot "
+            "group only, on a background much dimmer than itself. Off because it has had no "
+            "independent review and no rule 51 timing, and does not reach single-shot stacks, "
+            "planes folded as one shot or highlight groups. An arm until then, not a lost default."
+        ),
+    ),
     "STREHL_SITE_LIFT": Declared(
         kind="quality",
         default="on (twelve-plane merges on the default route fold their site planes lifted)",

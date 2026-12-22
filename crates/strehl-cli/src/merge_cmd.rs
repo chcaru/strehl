@@ -6080,6 +6080,14 @@ impl RawPyramidSource<'_> {
         if let Some(groups) = self.groups {
             fold_trace::time(fold_trace::Step::Group, || {
                 groups.prepare_with(index, path, &frame, serial)?;
+                // Plan P2 (`STREHL_SITE_HITS`): single-frame photosite hits
+                // of a parked group repaired, before anything gathers it
+                // (nothing when off).
+                if crate::site_hits::active()? {
+                    fold_trace::time(fold_trace::Step::SiteHits, || {
+                        groups.repair_hits(index, path, &mut frame, serial)
+                    })?;
+                }
                 // Lane gate-windows: member 1 as decoded, for the
                 // restoration's member-1 plan, before a refused group's
                 // rebuild or fold below replaces it.
@@ -6155,7 +6163,12 @@ impl PyramidFrameSource for RawPyramidSource<'_> {
             .get(index)
             .context("Pyramid source index out of bounds")?;
         // Survey Q26: a demoted group whose members are folded into member 1
-        // is decoded whole, as the fold saw it.
+        // is decoded whole, as the fold saw it. Plan P2
+        // (`STREHL_SITE_HITS=reject`): every frame of a four-shot stack is,
+        // so its hits are repaired as the fold's were.
+        if self.groups.is_some() && crate::site_hits::active()? {
+            return Ok((self.decode(index)?, None));
+        }
         if self.groups.is_some_and(|g| g.folds_members_of(index, path)) {
             return Ok((self.decode(index)?, None));
         }
@@ -10111,6 +10124,14 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     // `STREHL_FILLED_SITES=noise` (P6): the body's filled-sites map; off, the
     // model is untouched.
     let noise = crate::filled_sites::attach(noise, &camera, active)?;
+    // `STREHL_SITE_HITS=reject` (P2): the test reads this model; off, nothing.
+    crate::site_hits::install(&noise)?;
+    if stack_groups.is_none() && crate::site_hits::active()? {
+        eprintln!(
+            "site hits       : not tested -- not a four-shot stack (the test's witnesses are a \
+             group's other members)"
+        );
+    }
     // `STREHL_SELF_FLAT`: the response maps, built from every raw frame of
     // the stack before the fold (cached for a second pass over the stack).
     let _self_flat =
@@ -10213,6 +10234,11 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
         sensor_provenance,
     );
     if let Some(line) = stack_groups.as_ref().and_then(|g| g.journal_line()) {
+        eprintln!("{line}");
+    }
+    if stack_groups.is_some()
+        && let Some(line) = crate::site_hits::report_line()
+    {
         eprintln!("{line}");
     }
     if let Some(line) = stack_groups.as_ref().and_then(|g| g.stillness_line()) {

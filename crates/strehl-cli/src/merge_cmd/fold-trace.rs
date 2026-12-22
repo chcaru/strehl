@@ -83,9 +83,12 @@ pub(crate) enum Step {
     /// offsets (`witness_without_ptc` and the measurement's finish).
     WindowsMeasure,
     WitnessRerun,
+    /// Within a plane's decode: plan P2's hit test and repair of its group
+    /// (`STREHL_SITE_HITS=reject`).
+    SiteHits,
 }
 
-const STEPS: usize = 37;
+const STEPS: usize = 38;
 const NAMES: [&str; STEPS] = [
     "fold thread waiting for decodes",
     "upload (stage)",
@@ -124,6 +127,7 @@ const NAMES: [&str; STEPS] = [
     "member-1 plan: CPU gather + energies (prep)",
     "    of which windows estimator",
     "    of which witness at windows' offsets",
+    "  of which site hits (P2)",
 ];
 
 static ON: AtomicBool = AtomicBool::new(false);

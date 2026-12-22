@@ -3461,6 +3461,85 @@ impl StackGroups {
         Ok(())
     }
 
+    /// Plan P2 (`STREHL_SITE_HITS=reject`): test and repair frame `index`'s
+    /// group, parked by [`Self::prepare_with`], in place ([`crate::site_hits`]).
+    /// A plane with no parked group is folded untested, and counted. Nothing
+    /// at all with the switch off.
+    pub fn repair_hits(
+        &self,
+        index: usize,
+        path: &Path,
+        first: &mut strehl_raw::Frame,
+        serial: bool,
+    ) -> Result<()> {
+        if !crate::site_hits::active()? {
+            return Ok(());
+        }
+        let parked = self.parked.lock().unwrap().remove(&index);
+        let Some(mut group) = parked else {
+            // A group refused by the gate and kept for N11's rebuild (the
+            // default `refused` assembly): its members are decoded, and its
+            // fits say where each landed. Tested when every member was
+            // measured, at its measured position rounded to a photosite.
+            // Taken out of the map for the test and put back, so other decoder
+            // threads are not held behind it.
+            let kept = self.measured_members.lock().unwrap().remove(&index);
+            if let Some(mut entry) = kept {
+                let (members, fits, _) = &mut entry;
+                let placed = fits.len() == 3
+                    && fits
+                        .iter()
+                        .all(|f| f.structure > crate::measured_assembly::MEASURED);
+                let mut done = Ok(());
+                if let (true, Ok(members)) = (
+                    placed,
+                    <&mut [strehl_raw::Frame; 3]>::try_from(members.as_mut_slice()),
+                ) {
+                    let at = |k: usize| {
+                        let f = &fits[k];
+                        (
+                            (f.offset.0 as f64 + f.residual[0]).round() as isize,
+                            (f.offset.1 as f64 + f.residual[1]).round() as isize,
+                        )
+                    };
+                    let offsets = [(0, 0), at(0), at(1), at(2)];
+                    let gains = [1.0, fits[0].gain, fits[1].gain, fits[2].gain];
+                    done = crate::site_hits::repair(
+                        index,
+                        first,
+                        members,
+                        &offsets,
+                        &gains,
+                        self.noise.get(),
+                        !serial,
+                    );
+                } else {
+                    crate::site_hits::untested(index, path, "rebuilt with a member not measured");
+                }
+                self.measured_members.lock().unwrap().insert(index, entry);
+                return done;
+            }
+            let why = if self.members.contains_key(path) {
+                "folded as one shot or assembled exactly"
+            } else {
+                "one-shot capture"
+            };
+            crate::site_hits::untested(index, path, why);
+            return Ok(());
+        };
+        let done = crate::site_hits::repair(
+            index,
+            first,
+            &mut group.members,
+            &group.offsets,
+            &group.gains,
+            self.noise.get(),
+            !serial,
+        );
+        self.parked.lock().unwrap().insert(index, group);
+        done
+    }
+
     /// Survey Q26 (`STREHL_DEMOTED_MEMBERS`): fold frame `index`'s demoted
     /// group's members, decoded by [`Self::prepare_with`], into `first`
     /// (its member 1) at their measured offsets plus residuals

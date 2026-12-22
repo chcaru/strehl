@@ -73,6 +73,8 @@ pub mod follow_smear;
 pub mod exposure_ratio;
 #[path = "filled-sites.rs"]
 pub mod filled_sites;
+#[path = "site-hits.rs"]
+pub mod site_hits;
 #[path = "highlight-fusion.rs"]
 mod highlight_fusion;
 #[path = "demoted-members.rs"]
