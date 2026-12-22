@@ -1,0 +1,27 @@
+stack-1794689213508-11226: groups 107, readings 100, 0.93 a group
+stack-1794689780304-11226: groups 107, readings 107, 1.00 a group
+stack-1794785495615-11226: groups 196, readings 196, 1.00 a group
+stack-1794786793543-11226: groups 196, readings 196, 1.00 a group
+stack-1795300522964-6430: groups 260, readings 260, 1.00 a group
+stack-1795371396674-6430: groups 207, readings 207, 1.00 a group
+stack-1795433406862-8651: groups 187, readings 187, 1.00 a group
+stack-1795460665629-8651: groups 205, readings 205, 1.00 a group
+stack-1795476520452-8651: groups 190, readings 190, 1.00 a group
+stack-1795713444768-14989: groups 238, readings 238, 1.00 a group
+stack-1795860804269-14989: groups 387, readings 387, 1.00 a group
+stack-1795947971615-23060: groups 324, readings 216, 0.67 a group
+stack-1796268703331-23913: groups 281, readings 198, 0.70 a group
+stack-1796516720085-650: groups 203, readings 136, 0.67 a group
+stack-1796555766941-2293: groups 271, readings 137, 0.51 a group
+stack-1796590004308-2293: groups 207, readings 157, 0.76 a group
+stack-1796648455445-2293: groups 199, readings 149, 0.75 a group
+stack-1797591159745-115392: groups 128, readings 96, 0.75 a group
+A5-survey-stack-1797590217326-115392: groups 300, readings 127, 0.42 a group
+stack-1797543597643-115392: groups 140, readings 105, 0.75 a group
+stack-1797538211272-115392: groups 225, readings 97, 0.43 a group
+249 captures, 5778 groups, 4645 readings; 95 % upper limit a reading 6.46e-04
+   a run of 374 readings: at most 0.21 (95 %)
+   as the plan counts it, per group: at most 0.18
+   a run of 561 readings: at most 0.30 (95 %)
+   as the plan counts it, per group: at most 0.25
+longest gaps between saved RAWs, s: [10.8, 10.8, 10.9, 10.9, 10.9, 10.9, 10.9, 10.9, 10.9, 12.4, 67.6, 117.5]

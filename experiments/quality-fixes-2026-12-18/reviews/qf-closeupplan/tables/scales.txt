@@ -1,0 +1,14 @@
+stack-1797591159745-115392-da6   S3   planes   64  g -0.0105 to +0.0092  range 1.97 %
+n11-odd-25d38015e96ce4db         S3   planes   32  g -0.0105 to +0.0090  range 1.95 %
+n11-odd-c3d3c28e1e218fbb         S3   planes   32  g -0.0105 to +0.0090  range 1.95 %
+stack-1795460665629-8651-729a1   S3   planes  199  g -0.0084 to +0.0100  range 1.84 %
+stack-1797591159745-115392-907   S4   planes   64  g -0.0093 to +0.0091  range 1.84 %
+stack-1795713444768-14989-6ecc   S4   planes  151  g -0.0095 to +0.0080  range 1.75 %
+stack-1795460665629-8651-9a29f   S4   planes  199  g -0.0086 to +0.0085  range 1.71 %
+stack-1795713444768-14989-5411   S3   planes  151  g -0.0083 to +0.0079  range 1.62 %
+stack-1796268703331-23913-6127   S4   planes  182  g -0.0066 to +0.0069  range 1.35 %
+stack-1796555766941-2293-d2a3a   S4   planes  135  g -0.0073 to +0.0056  range 1.29 %
+stack-1796516720085-650-2983e9   S4   planes  135  g -0.0072 to +0.0056  range 1.28 %
+stack-1796516720085-650-7208a7   S3   planes  135  g -0.0055 to +0.0069  range 1.24 %
+stack-1796555766941-2293-15bfa   S3   planes  135  g -0.0048 to +0.0071  range 1.19 %
+stack-1796268703331-23913-8a5a   S3   planes  182  g -0.0009 to +0.0083  range 0.92 %
