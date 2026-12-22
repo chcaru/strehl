@@ -1,0 +1,11 @@
+
+running 5 tests
+test absorbing_device_chunks_is_the_cpu_absorb ... ok
+test the_device_finish_is_finish_with_report ... ok
+test the_gpu_fold_is_bit_identical_to_the_cpu_fold ... ok
+test twelve_planes_fold_bit_identically ... ok
+test two_accumulators_fold_two_half_stacks ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.33s
+
+exit 0

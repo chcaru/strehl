@@ -1,0 +1,8 @@
+plain: noise of the first arm 5.75 DN
+    default=1                            less the first 0.00 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    STREHL_HULL=per-level HAZE_JOINT=part HAZE_LAMBDA=3 less the first 0.00 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    HAZE_REL=234567,.5,16,.7,1.4,0,4,0   less the first 0.00 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+glossy: noise of the first arm 2.93 DN
+    default=1                            less the first 0.00 DN (0.00 of its noise) | error against the truth 12.55 DN, in 9 to 65 px 2.20 | light over truth 0.808
+    STREHL_HULL=per-level HAZE_JOINT=part HAZE_LAMBDA=3 less the first 7.31 DN (2.49 of its noise) | error against the truth 6.65 DN, in 9 to 65 px 1.59 | light over truth 0.911
+    HAZE_REL=234567,.5,16,.7,1.4,0,4,0   less the first 0.13 DN (0.04 of its noise) | error against the truth 12.60 DN, in 9 to 65 px 2.20 | light over truth 0.808

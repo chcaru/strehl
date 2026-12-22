@@ -1,0 +1,422 @@
+{
+ "lost": [
+  {
+   "level": 7,
+   "planes": [
+    [
+     65,
+     0.07
+    ],
+    [
+     67,
+     0.07
+    ],
+    [
+     66,
+     0.07
+    ]
+   ],
+   "mean_plane": 62.1,
+   "share_within_5_planes_of_sharp": 0.6,
+   "taken": 309.0,
+   "sharp": 309.0,
+   "sum": 309.0,
+   "sum_sharp": 309.0,
+   "least": 293.6,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 6,
+   "planes": [
+    [
+     65,
+     0.08
+    ],
+    [
+     66,
+     0.07
+    ],
+    [
+     63,
+     0.06
+    ]
+   ],
+   "mean_plane": 61.7,
+   "share_within_5_planes_of_sharp": 0.68,
+   "taken": 86.3,
+   "sharp": 86.5,
+   "sum": 395.2,
+   "sum_sharp": 395.5,
+   "least": 355.7,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 5,
+   "planes": [
+    [
+     65,
+     0.09
+    ],
+    [
+     63,
+     0.07
+    ],
+    [
+     64,
+     0.07
+    ]
+   ],
+   "mean_plane": 60.6,
+   "share_within_5_planes_of_sharp": 0.74,
+   "taken": -73.6,
+   "sharp": -74.3,
+   "sum": 321.6,
+   "sum_sharp": 321.2,
+   "least": 259.3,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 4,
+   "planes": [
+    [
+     65,
+     0.07
+    ],
+    [
+     66,
+     0.06
+    ],
+    [
+     63,
+     0.05
+    ]
+   ],
+   "mean_plane": 52.6,
+   "share_within_5_planes_of_sharp": 0.6,
+   "taken": -97.9,
+   "sharp": -67.7,
+   "sum": 223.8,
+   "sum_sharp": 253.5,
+   "least": 165.8,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 3,
+   "planes": [
+    [
+     65,
+     0.04
+    ],
+    [
+     53,
+     0.03
+    ],
+    [
+     52,
+     0.03
+    ]
+   ],
+   "mean_plane": 50.3,
+   "share_within_5_planes_of_sharp": 0.35,
+   "taken": -59.4,
+   "sharp": 3.1,
+   "sum": 164.4,
+   "sum_sharp": 256.6,
+   "least": 142.3,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 2,
+   "planes": [
+    [
+     65,
+     0.05
+    ],
+    [
+     66,
+     0.04
+    ],
+    [
+     53,
+     0.03
+    ]
+   ],
+   "mean_plane": 51.8,
+   "share_within_5_planes_of_sharp": 0.35,
+   "taken": -27.2,
+   "sharp": 3.5,
+   "sum": 137.2,
+   "sum_sharp": 260.1,
+   "least": 134.7,
+   "fine": 1.05,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 1,
+   "planes": [
+    [
+     65,
+     0.15
+    ],
+    [
+     66,
+     0.11
+    ],
+    [
+     63,
+     0.1
+    ]
+   ],
+   "mean_plane": 59.2,
+   "share_within_5_planes_of_sharp": 0.75,
+   "taken": -0.2,
+   "sharp": 0.9,
+   "sum": 137.0,
+   "sum_sharp": 260.9,
+   "least": 128.5,
+   "fine": 0.98,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 0,
+   "planes": [
+    [
+     65,
+     0.15
+    ],
+    [
+     66,
+     0.14
+    ],
+    [
+     62,
+     0.1
+    ]
+   ],
+   "mean_plane": 64.7,
+   "share_within_5_planes_of_sharp": 0.86,
+   "taken": -4.0,
+   "sharp": 0.2,
+   "sum": 133.0,
+   "sum_sharp": 261.1,
+   "least": 120.5,
+   "fine": 0.96,
+   "gate_selects": 0.88
+  }
+ ],
+ "held": [
+  {
+   "level": 7,
+   "planes": [
+    [
+     65,
+     0.07
+    ],
+    [
+     63,
+     0.06
+    ],
+    [
+     62,
+     0.06
+    ]
+   ],
+   "mean_plane": 56.1,
+   "share_within_5_planes_of_sharp": 0.66,
+   "taken": 132.3,
+   "sharp": 132.1,
+   "sum": 132.3,
+   "sum_sharp": 132.1,
+   "least": 128.9,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 6,
+   "planes": [
+    [
+     63,
+     0.08
+    ],
+    [
+     62,
+     0.07
+    ],
+    [
+     65,
+     0.07
+    ]
+   ],
+   "mean_plane": 56.4,
+   "share_within_5_planes_of_sharp": 0.89,
+   "taken": -32.6,
+   "sharp": -32.7,
+   "sum": 99.7,
+   "sum_sharp": 99.5,
+   "least": 96.9,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 5,
+   "planes": [
+    [
+     65,
+     0.08
+    ],
+    [
+     63,
+     0.08
+    ],
+    [
+     62,
+     0.08
+    ]
+   ],
+   "mean_plane": 56.1,
+   "share_within_5_planes_of_sharp": 0.97,
+   "taken": -17.7,
+   "sharp": -17.5,
+   "sum": 82.0,
+   "sum_sharp": 82.0,
+   "least": 77.0,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 4,
+   "planes": [
+    [
+     65,
+     0.1
+    ],
+    [
+     63,
+     0.09
+    ],
+    [
+     62,
+     0.08
+    ]
+   ],
+   "mean_plane": 56.0,
+   "share_within_5_planes_of_sharp": 0.98,
+   "taken": -10.4,
+   "sharp": -9.8,
+   "sum": 71.7,
+   "sum_sharp": 72.2,
+   "least": 63.5,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 3,
+   "planes": [
+    [
+     65,
+     0.09
+    ],
+    [
+     63,
+     0.08
+    ],
+    [
+     62,
+     0.08
+    ]
+   ],
+   "mean_plane": 56.1,
+   "share_within_5_planes_of_sharp": 0.98,
+   "taken": -7.5,
+   "sharp": -7.4,
+   "sum": 64.1,
+   "sum_sharp": 64.8,
+   "least": 52.9,
+   "fine": null,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 2,
+   "planes": [
+    [
+     65,
+     0.09
+    ],
+    [
+     63,
+     0.08
+    ],
+    [
+     62,
+     0.08
+    ]
+   ],
+   "mean_plane": 56.2,
+   "share_within_5_planes_of_sharp": 0.96,
+   "taken": -4.1,
+   "sharp": -3.9,
+   "sum": 60.0,
+   "sum_sharp": 60.9,
+   "least": 45.2,
+   "fine": 1.0,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 1,
+   "planes": [
+    [
+     65,
+     0.12
+    ],
+    [
+     63,
+     0.08
+    ],
+    [
+     62,
+     0.08
+    ]
+   ],
+   "mean_plane": 56.2,
+   "share_within_5_planes_of_sharp": 0.94,
+   "taken": -2.2,
+   "sharp": -1.5,
+   "sum": 57.8,
+   "sum_sharp": 59.4,
+   "least": 39.9,
+   "fine": 0.99,
+   "gate_selects": 1.0
+  },
+  {
+   "level": 0,
+   "planes": [
+    [
+     65,
+     0.13
+    ],
+    [
+     62,
+     0.08
+    ],
+    [
+     63,
+     0.08
+    ]
+   ],
+   "mean_plane": 56.3,
+   "share_within_5_planes_of_sharp": 0.98,
+   "taken": -1.2,
+   "sharp": -0.5,
+   "sum": 56.7,
+   "sum_sharp": 58.9,
+   "least": 35.3,
+   "fine": 0.99,
+   "gate_selects": 0.9
+  }
+ ]
+}

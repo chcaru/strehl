@@ -1,0 +1,52 @@
+2026-12-22 11:57:31 dfly-off exit 0  start 32.6 GB lowest 19.6 GB host cpu 47 %, 94 s; master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308
+2026-12-22 11:58:35 n11-off exit 0  start 34.2 GB lowest 18.0 GB host cpu 58 %, 62 s; master ca9b02613b9803eecc1258c96e27b964217e145fcb214ddb9107575cddd822ec
+2026-12-22 12:03:42 jav-off exit 0  start 36.2 GB lowest 22.7 GB host cpu 59 %, 79 s; master d8cc0d6c4dcadf16882fdef67fd627ff7429d618a27bbdda00788db399a1f56a
+2026-12-22 12:05:27 bf-off exit 0  start 37.2 GB lowest 22.1 GB host cpu 64 %, 103 s; master 542524b15043f69cd9bee6e78c081230ea62ae50258c4d78182fb42f1eb1f22b
+2026-12-22 12:21:03 dfly-rank exit 0  start 39.2 GB lowest 24.5 GB host cpu 44 %, 83 s; master a3e3ae49282504fba333b66815506983cb70b229bac58291fc0dbbcc00a920e8
+2026-12-22 12:21:48 scan ref-n11.log exit 0  44 s
+2026-12-22 12:31:25 scan ref-dfly.log exit 0  85 s
+2026-12-22 12:31:31 scan cmp-n11.log exit 1  4 s
+2026-12-22 12:36:48 scan cmp-dfly.log exit 0  14 s
+2026-12-22 12:38:33 gs-off exit 0  start 39.0 GB lowest 25.7 GB host cpu 46 %, 104 s; master af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74
+2026-12-22 12:40:18 scan test-mixed.log exit 0  9 s
+2026-12-22 12:45:43 dfly-g0 exit 0  start 37.7 GB lowest 22.5 GB host cpu 48 %, 105 s; master 14b88826a03bb45cd09081b13422551295527cf1d3911e375bf443f2cc5a7bb6
+2026-12-22 12:48:56 scan ref2-dfly.log exit 0  103 s
+2026-12-22 12:50:52 dfly-g1 exit 0  start 37.6 GB lowest 24.2 GB host cpu 45 %, 93 s; master b26a8e8abda56c9525837a1a6ee5d98cacff59fb3ae9777849348b1cfcfb2696
+2026-12-22 12:52:03 scan cmp2-dfly.log exit 0  13 s
+2026-12-22 12:54:07 ggl-rank exit 0  start 36.1 GB lowest 22.2 GB host cpu 53 %, 99 s; master 9201681c6af1c957c6674717c17d2471f048609ac92ce0fee159e4a1c061eb7f
+2026-12-22 12:55:40 scan test-flake.log exit 0  1 s
+2026-12-22 12:57:06 jav-rank exit 0  start 35.3 GB lowest 20.3 GB host cpu 55 %, 86 s; master f60ff952f44fa5595c3dd41251beaa4c9b4f6b35b67e16aa5210c9a9b14b094a
+2026-12-22 13:01:19 scan cmp3-dfly.log exit 0  33 s
+2026-12-22 13:02:46 scan ref-jav.log exit 0  84 s
+2026-12-22 13:10:15 develop C:/strehl-scratch/impl/qf-review-flakeline/exports/dfly-off.avif HDR exit 0  659f576c74716a2c
+2026-12-22 13:12:34 scan ref2-n11.log exit 0  138 s
+2026-12-22 13:21:09 develop C:/strehl-scratch/impl/qf-review-flakeline/exports/dfly-rank.avif HDR exit 0  9228f38c47e71cc1
+2026-12-22 13:21:18 scan cmp2-n11.log exit 1  7 s
+2026-12-22 13:27:11 develop C:/strehl-scratch/impl/qf-review-flakeline/exports/dfly-off-web.avif Web exit 0  09b333bcf1fed523
+2026-12-22 13:27:30 scan cmp-jav.log exit 0  18 s
+2026-12-22 13:33:42 n11-rank exit 0  start 39.1 GB lowest 22.8 GB host cpu 66 %, 70 s; master 8131d926cc02477453774965759ca0eb5b7e23e03a4fc62a8e3c0ebf0f4e90c1
+2026-12-22 13:34:36 develop C:/strehl-scratch/impl/qf-review-flakeline/exports/dfly-rank-web.avif Web exit 0  d3a8514efca836b7
+2026-12-22 13:39:49 typo exit 1  start 41.9 GB lowest 31.1 GB host cpu 84 %, 24 s; master NONE
+2026-12-22 13:40:15 scan cmp4-n11.log exit 0  23 s
+2026-12-22 13:47:25 develop C:/strehl-scratch/impl/qf-review-flakeline/exports/n11-off.avif HDR exit 0  fe7f9bce22fc0a47
+2026-12-22 13:49:03 gs-rank exit 0  start 42.7 GB lowest 27.8 GB host cpu 48 %, 96 s; master cff3c324cbd482bab1fc5a31b277a30a7a380391a912e531c8c387a1392e810c
+2026-12-22 13:52:29 develop C:/strehl-scratch/impl/qf-review-flakeline/exports/n11-rank.avif HDR exit 0  fd055ed3eba41758
+2026-12-22 13:57:05 scan both-gs.log exit 0  275 s
+2026-12-22 14:02:01 ggs-off exit 0  start 42.3 GB lowest 29.3 GB host cpu 57 %, 85 s; master 704a43aa6ca5333775b399f5989e60e9fdccb371ff949db455d1c2cc7840c87f
+2026-12-22 14:04:24 bf-rank exit 0  start 42.5 GB lowest 25.0 GB host cpu 81 %, 141 s; master 6e284aa60e4522d5eeda2703ed135ae8cf77a29525fa6f012695b05bf710f637
+2026-12-22 14:09:50 ggs-rank exit 0  start 44.0 GB lowest 30.8 GB host cpu 68 %, 108 s; master 52f9dece16a5deead318a7a7ec2329b0a850747571e69f375e3f84d98545d93f
+2026-12-22 14:11:29 scan both-bf.log exit 0  97 s
+2026-12-22 14:19:14 scan both-ggs.log exit 0  104 s
+2026-12-22 14:20:13 n11-c23 exit 0  start 43.4 GB lowest 28.4 GB host cpu 58 %, 59 s; master ca9b02613b9803eecc1258c96e27b964217e145fcb214ddb9107575cddd822ec
+2026-12-22 14:26:19 develop C:/strehl-scratch/impl/qf-review-flakeline/exports/bf-off.avif HDR exit 0  6df93406397e0ef9
+2026-12-22 14:27:34 jav-rimrank exit 0  start 43.3 GB lowest 27.6 GB host cpu 55 %, 74 s; master b0abac8cbab04c8403d0817871f1c7055f7919a3c95d7fdb7c8182a84c08b422
+2026-12-22 14:27:34 batch done b.txt
+2026-12-22 14:35:38 develop C:/strehl-scratch/impl/qf-review-flakeline/exports/bf-rank.avif HDR exit 0  82825b617c77201a
+2026-12-22 14:36:57 jav-rim exit 0  start 44.7 GB lowest 25.2 GB host cpu 51 %, 75 s; master 1f984bb8bfb21bd49a83927d11faced6695ccc30e326b29e115c1bd8b429ec02
+2026-12-22 14:39:49 scan test-gpufold.log exit 0  14 s
+2026-12-22 14:45:41 ggl-off exit 0  start 43.7 GB lowest 30.0 GB host cpu 69 %, 121 s; master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e
+2026-12-22 14:50:33 gw-rank exit 0  start 40.5 GB lowest 27.4 GB host cpu 56 %, 121 s; master 20206763fa66fb21d84eb06bd781d75e99f85ab6de83ca27a2d3aa8a0341d506
+2026-12-22 14:50:33 batch done a.txt
+2026-12-22 15:00:27 scan both-ggl.log exit 0  301 s
+2026-12-22 15:10:35 scan rimdiff.log exit 0  19 s
+2026-12-22 15:10:35 batch done c.txt

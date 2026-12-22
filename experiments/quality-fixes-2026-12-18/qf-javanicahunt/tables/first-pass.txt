@@ -1,0 +1,7 @@
+ground, seen at x64 | lone dot (1966,370); lone dot (2148,22); red and green dot (6286,373); lone dot (6482,276); lone dot (6664,555); lone dot (9140,3386); lone dot (7377,4506); lone dot (7896,5301); coloured dot group (8340,5388); coloured dot group (8436,5020); lone dot (9050,5107); lone dot (9025,5576); lone dot (6270,6060)
+ground, seen at x64 | known red dashed line (9190..9500,1060..1195); known green dashed line (9300..9500,5500..5600)
+ground, seen at x8 | out-of-focus green blob (4540,122); blob (7915,748); wisp (6615,830); blob (8230,5650); blob (8370,5625); blob (8485,5930); blob (8526,6005)
+body, seen at x1 and x8 | haze right of the rim (2030..2399,950..1650); haze left of the rim (1930..2070,1010..1300); haze below left of the rim (2090..2240,1450..1600)
+body, seen at x1 and x8 | haze right of the flakes (3250..3480,4600..5199); haze right of the orange crumbs (2850..3000,4150..4300), (3000..3150,4550..4800); haze disc round a crumb (3745,4315), (3840,3340), (3700,3980), (1390,3050), (880,2645), (1940,2150), (3096,5140), (3440,4040), (590,5750); haze (370..530,150..265), (4720..4760,2440..2480), (4290,2570)
+body, seen at x1 and x8 | yellow out-of-focus blobs at the head's front (8425,1985), (8440,2090), red blur (8420,2290), known blob (8570,2480)
+body, seen at x1 and x8 | red and blue glint with rings (8045,786); jagged fragments (7960,2465); square grid reflection in the eye (7205,1290)

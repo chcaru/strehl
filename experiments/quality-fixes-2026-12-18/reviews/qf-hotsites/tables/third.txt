@@ -1,0 +1,50 @@
+real light by the author's rule on dark ground 351 lost 119 by a twin 307
+of the 307 by a twin, the twin is a hot site itself (5 DN or more in the 8 s dark frames) in 0
+sites 103 the ten with the most [(np.int64(760), 26), (np.int64(654), 22), (np.int64(570), 18), (np.int64(343), 12), (np.int64(720), 12), (np.int64(1526), 12), (np.int64(1863), 12), (np.int64(44), 11), (np.int64(419), 11), (np.int64(2075), 11)] losses DN 50/100 % [16. 28.]
+planes of the 351 [(np.int64(97), 8), (np.int64(34), 7), (np.int64(16), 7), (np.int64(37), 7), (np.int64(43), 7), (np.int64(84), 7), (np.int64(25), 7), (np.int64(21), 6), (np.int64(98), 6), (np.int64(53), 6), (np.int64(75), 6), (np.int64(94), 6), (np.int64(51), 6), (np.int64(66), 6)]
+pl  48 s0 ( 5725,   32) v    8 new    6/   6 med   6 twin   16 bef    6 aft    4 | p2/p3    7    3 rings   5   4 d 0.38 0.45 c 0.00 0.00
+pl   3 s1 ( 9112,   45) v   15 new    1/   1 med   2 twin   16 bef    3 aft    4 | p2/p3    4    2 rings   2   4 d 0.30 0.64 c 0.00 0.00 LOST
+pl  30 s1 ( 9112,   45) v   12 new    1/   1 med   2 twin   18 bef    4 aft    5 | p2/p3    2    2 rings   4   2 d 0.24 0.31 c 0.00 0.00 LOST
+pl  75 s1 ( 9112,   45) v   17 new    0/   1 med   0 twin   12 bef    2 aft    2 | p2/p3    4   -1 rings   2   2 d 0.49 0.18 c 0.00 0.00 LOST
+pl  84 s1 ( 9112,   45) v   13 new    3/   3 med   3 twin   18 bef    2 aft    2 | p2/p3    3    2 rings   3   4 d 0.51 0.61 c 0.00 0.00 LOST
+pl  99 s1 ( 9112,   45) v   18 new    2/   2 med   2 twin   16 bef    4 aft    2 | p2/p3    2    3 rings   2   4 d 0.58 0.65 c 0.00 0.00 LOST
+pl  99 s3 ( 5621,   56) v   20 new    4/   5 med   4 twin   15 bef    2 aft    6 | p2/p3    2    6 rings   6   6 d 0.33 0.59 c 0.00 0.00
+pl   3 s1 ( 7142,  133) v   13 new    3/   3 med   3 twin   17 bef    5 aft    5 | p2/p3    4    3 rings   2   2 d 0.61 0.37 c 0.00 0.00 LOST
+pl  51 s3 ( 9253,  236) v   14 new    2/   2 med   2 twin   18 bef    2 aft    2 | p2/p3    4    5 rings   3   3 d 0.43 0.44 c 0.00 0.00 LOST
+pl  66 s3 ( 9253,  236) v   14 new    2/   3 med   2 twin   13 bef    2 aft    4 | p2/p3    3    3 rings   4   1 d 0.37 0.15 c 0.00 0.00
+pl  69 s3 ( 9253,  236) v   16 new    2/   2 med   2 twin   15 bef    2 aft    2 | p2/p3    4    4 rings   3   2 d 0.37 0.40 c 0.00 0.00 LOST
+pl   9 s1 ( 6260,  339) v   14 new    4/   4 med   4 twin   15 bef    6 aft    4 | p2/p3    6    6 rings   6   2 d 0.34 0.43 c 0.00 0.00
+pl  66 s1 ( 6260,  339) v   13 new    1/   1 med   4 twin   17 bef    4 aft    4 | p2/p3    2    5 rings   3   4 d 0.15 0.20 c 0.00 0.00 LOST
+pl  33 s2 ( 8851,  377) v   10 new    0/   0 med   1 twin  nan bef   10 aft   14 | p2/p3    0    0 rings   1   3 d 0.53 0.15 c 0.00 0.00 LOST
+pl   9 s1 ( 5925,  380) v   13 new    4/   4 med   4 twin   15 bef    6 aft    4 | p2/p3    3    6 rings   4   4 d 0.24 0.52 c 0.00 0.00
+pl  54 s1 ( 1384,  391) v   24 new    6/   6 med   6 twin   16 bef   10 aft    6 | p2/p3    9    5 rings   6   7 d 0.18 0.33 c 0.00 0.00
+pl  21 s0 ( 7994,  423) v    9 new    2/   2 med   2 twin   14 bef    2 aft    4 | p2/p3    3    3 rings   4   2 d 0.18 0.39 c 0.00 0.00
+pl  60 s0 ( 7994,  423) v   18 new    3/   3 med   3 twin   15 bef    0 aft    2 | p2/p3    4    3 rings   4   4 d 0.57 0.40 c 0.00 0.00
+pl  87 s0 ( 6757,  436) v   12 new    0/   0 med   4 twin   27 bef    5 aft    2 | p2/p3    1    2 rings   3   5 d 0.49 0.44 c 0.00 0.00 LOST
+pl  45 s3 ( 6028,  445) v   13 new    4/   4 med   4 twin   14 bef    6 aft    5 | p2/p3    4    3 rings   2   4 d 0.59 0.47 c 0.00 0.00
+pl  60 s2 ( 8665,  470) v   11 new    2/   2 med   2 twin   13 bef    2 aft    4 | p2/p3    0    4 rings   2   2 d 0.59 0.29 c 0.00 0.00
+pl  48 s3 ( 1693,  534) v   24 new    6/   7 med   6 twin   18 bef    6 aft    8 | p2/p3    5    6 rings   8   7 d 0.32 0.54 c 0.00 0.00
+pl  51 s1 ( 6109,  538) v   19 new    3/   3 med   3 twin   14 bef    4 aft    6 | p2/p3    8    2 rings   4   4 d 0.30 0.44 c 0.00 0.00
+pl  96 s1 ( 8911,  584) v   18 new    2/   2 med   2 twin   12 bef    3 aft    2 | p2/p3    4    3 rings   2   3 d 0.47 0.53 c 0.00 0.00
+pl  66 s0 ( 6320,  611) v   19 new    2/   3 med   2 twin   14 bef    4 aft    3 | p2/p3    5    5 rings   6   5 d 0.08 0.23 c 0.00 0.00
+pl  45 s1 ( 8351,  638) v   18 new    3/   3 med   3 twin   14 bef    4 aft    2 | p2/p3    4    1 rings   4   4 d 0.53 0.50 c 0.00 0.00
+pl  45 s1 ( 6717,  648) v   17 new    4/   4 med   4 twin   16 bef    3 aft    5 | p2/p3    3    7 rings   4   4 d 0.42 0.48 c 0.00 0.00
+pl  66 s1 ( 6717,  648) v    8 new    4/   4 med   4 twin   15 bef    3 aft    5 | p2/p3    6    5 rings   3   4 d 0.10 0.32 c 0.00 0.00
+pl  69 s1 ( 6717,  648) v   16 new    4/   5 med   4 twin   17 bef    2 aft    4 | p2/p3    5    3 rings   4   5 d 0.59 0.29 c 0.00 0.00
+pl  75 s1 ( 6717,  648) v   19 new    5/   5 med   4 twin   17 bef    2 aft    4 | p2/p3    4    2 rings   6   4 d 0.09 0.37 c 0.00 0.00
+pl  87 s1 ( 6717,  648) v   17 new    5/   5 med   5 twin   18 bef    4 aft    5 | p2/p3    4    4 rings   3   4 d 0.53 0.45 c 0.00 0.00
+pl  90 s1 ( 6717,  648) v   18 new    4/   4 med   4 twin   19 bef    2 aft    4 | p2/p3    5    5 rings   4   2 d 0.39 0.57 c 0.00 0.00 LOST
+pl 105 s1 ( 6717,  648) v   19 new    7/   7 med   7 twin   19 bef    7 aft   10 | p2/p3    4   12 rings   6  10 d 0.43 0.32 c 0.00 0.85
+pl  84 s2 ( 9262,  709) v   11 new    1/   1 med   2 twin   13 bef    1 aft    2 | p2/p3    3    2 rings   4   4 d 0.59 0.50 c 0.00 0.00
+pl  51 s3 ( 7547,  725) v   14 new    2/   2 med   2 twin  nan bef   14 aft   13 | p2/p3    5    1 rings   2   2 d 0.56 0.57 c 0.00 0.00
+pl  84 s2 ( 7547,  725) v   12 new    1/   1 med   2 twin  nan bef   13 aft   16 | p2/p3    2    3 rings   3   2 d 0.33 0.43 c 0.94 0.00 LOST
+pl  36 s0 ( 8916,  867) v   17 new    2/   3 med   2 twin   17 bef    5 aft    4 | p2/p3    3    3 rings   2   4 d 0.27 0.51 c 0.00 0.00 LOST
+pl  51 s0 ( 8916,  867) v   12 new    2/   2 med   2 twin   17 bef    2 aft    4 | p2/p3    2   -1 rings   3   3 d 0.24 0.48 c 0.00 0.00 LOST
+pl  69 s0 ( 8916,  867) v   22 new    8/   8 med   2 twin   19 bef    4 aft    2 | p2/p3    5    3 rings   2   3 d 0.62 0.29 c 0.00 0.00
+pl  75 s0 ( 8916,  867) v   19 new    4/   4 med   3 twin   17 bef    3 aft    2 | p2/p3    1    4 rings   2   3 d 0.26 0.11 c 0.00 0.00
+pl  96 s0 ( 8916,  867) v    8 new   -3/  -3 med   3 twin   14 bef    2 aft    3 | p2/p3    2    3 rings   2   3 d 0.37 0.45 c 0.00 0.00 LOST
+pl 102 s0 ( 8916,  867) v   14 new    2/   2 med   2 twin   16 bef    0 aft    4 | p2/p3    1    3 rings   2   3 d 0.23 0.44 c 0.00 0.00 LOST
+pl  39 s3 ( 8897,  955) v   15 new    0/   0 med   0 twin  nan bef    1 aft   21 | p2/p3    2    1 rings   2   2 d 0.60 0.35 c 0.00 0.00
+pl  69 s3 ( 8897,  955) v   14 new   -1/  -1 med  -0 twin  nan bef    3 aft   18 | p2/p3    2    0 rings   2   2 d 0.59 0.28 c 0.00 0.00 LOST
+pl  33 s3 ( 8939, 1014) v   13 new    2/   3 med   2 twin   14 bef   -1 aft    4 | p2/p3    3    3 rings   2   3 d 0.53 0.29 c 0.00 0.00
+115 Counter({'neither': 112, 'kept': 75, 'lost': 40, 'one>=10': 3})

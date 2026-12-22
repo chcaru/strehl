@@ -1,0 +1,385 @@
+tile_row,tile_col,x,y,black_share,median_nits,first_pass,second_pass,seen
+0,0,0,0,0.82,0.00,"native, light x1 and x8, ground x64","native, light x3","olive textureless haze above the white crumb; behind the leg a dark red out-of-focus band, its upper end cut straight at y 240; haze"
+0,1,400,0,0.03,0.60,"native, light x1 and x8, ground x64","native, light x3",olive textureless haze above the white crumb; haze
+0,2,800,0,0.27,1.22,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,3,1200,0,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,4,1600,0,0.99,0.00,"native, light x1 and x8, ground x64","native, light x3","two ringed dots on the ground:, each with the key's grey disc; lone dot"
+0,5,2000,0,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3","two ringed dots on the ground:, each with the key's grey disc; lone dot"
+0,6,2400,0,0.38,0.21,"native, light x1 and x8, ground x64","native, light x3",behind the leg a dark red out-of-focus band
+0,7,2800,0,0.00,0.96,"native, light x1 and x8, ground x64","native, light x3",ringed dot
+0,8,3200,0,0.39,0.75,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,9,3600,0,0.87,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,10,4000,0,0.62,0.00,"native, light x1 and x8, ground x64","native, light x3","smooth veiled bands both sides of the yellow ridge, no texture, greenish"
+0,11,4400,0,0.31,1.03,"native, light x1 and x8, ground x64","native, light x3","out-of-focus green blob on the ground; smooth veiled bands both sides of the yellow ridge, no texture, greenish; out-of-focus green blob"
+0,12,4800,0,0.15,2.31,"native, light x1 and x8, ground x64","native, light x3",ripples along two bright edge fibres
+0,13,5200,0,0.69,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,14,5600,0,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,15,6000,0,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",red and green ground dot; red and green dot
+0,16,6400,0,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",ground: two lone dots; lone dot
+0,17,6800,0,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,18,7200,0,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,19,7600,0,0.57,0.00,"native, light x1 and x8, ground x64","native, light x3",antenna joint: smooth red-brown areas beside sharp hairs; dark hatching at the bristle's end
+0,20,8000,0,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,21,8400,0,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+0,22,8800,0,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+0,23,9200,0,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+1,0,0,400,0.56,0.00,"native, light x1 and x8, ground x64","native, light x3","behind the leg a dark red out-of-focus band, its upper end cut straight at y 240"
+1,1,400,400,0.02,0.82,"native, light x1 and x8, ground x64","native, light x3",planted control
+1,2,800,400,0.03,1.65,"native, light x1 and x8, ground x64","native, light x3",small broken black patch at the hair base; blurred hair-base ghosts
+1,3,1200,400,0.60,0.00,"native, light x1 and x8, ground x64","native, light x3",brown smudge outside the outline
+1,4,1600,400,0.75,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+1,5,2000,400,0.70,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+1,6,2400,400,0.09,0.64,"native, light x1 and x8, ground x64","native, light x3",behind the leg a dark red out-of-focus band
+1,7,2800,400,0.01,1.21,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+1,8,3200,400,0.00,2.39,"native, light x1 and x8, ground x64","native, light x3",greenish veil at the corner of leg and pronotum; hair pink and flat beside sharp ones
+1,9,3600,400,0.00,2.59,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+1,10,4000,400,0.00,2.56,"native, light x1 and x8, ground x64","native, light x3","smooth veiled bands both sides of the yellow ridge, no texture, greenish"
+1,11,4400,400,0.00,3.01,"native, light x1 and x8, ground x64","native, light x3","smooth veiled bands both sides of the yellow ridge, no texture, greenish; flat brown band at the edge of a dent"
+1,12,4800,400,0.00,4.25,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+1,13,5200,400,0.00,4.36,"native, light x1 and x8, ground x64","native, light x3",ringed dot
+1,14,5600,400,0.39,1.14,"native, light x1 and x8, ground x64","native, light x3",ringed glint with a bow above it at the outline; ringed dots
+1,15,6000,400,0.88,0.00,"native, light x1 and x8, ground x64","native, light x3",ringed dots
+1,16,6400,400,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",ground: two lone dots; lone dot
+1,17,6800,400,0.89,0.00,"native, light x1 and x8, ground x64","native, light x3",two green ringed dots off the head's edge
+1,18,7200,400,0.92,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+1,19,7600,400,0.69,0.00,"native, light x1 and x8, ground x64","native, light x3",ringed dot; blob
+1,20,8000,400,0.76,0.00,"native, light x1 and x8, ground x64","native, light x3",red and blue ringed glint; ripples round four bright bristles at the outline; red and blue glint with rings
+1,21,8400,400,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+1,22,8800,400,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+1,23,9200,400,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+2,0,0,800,0.04,1.22,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+2,1,400,800,0.00,1.67,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+2,2,800,800,0.00,1.28,"native, light x1 and x8","native, light x3","dark skin has little texture, black-green"
+2,3,1200,800,0.00,1.78,"native, light x1 and x8","native, light x3","dark skin has little texture, black-green"
+2,4,1600,800,0.00,6.55,"native, light x1 and x8","native, light x3","haze both sides of the rim, right with hard steps, left; violet-blue ringed dots; haze left of the rim"
+2,5,2000,800,0.00,0.99,"native, light x1 and x8","native, light x3","haze both sides of the rim, right with hard steps, left; violet-blue ringed dots; violet patches on the rim; haze right of the rim; haze left of the rim"
+2,6,2400,800,0.00,1.69,"native, light x1 and x8","native, light x3","haze both sides of the rim, right with hard steps, left; known dotted green line"
+2,7,2800,800,0.00,1.87,"native, light x1 and x8","native, light x3",nothing obvious
+2,8,3200,800,0.00,3.10,"native, light x1 and x8","native, light x3",nothing obvious
+2,9,3600,800,0.00,4.81,"native, light x1 and x8","native, light x3",smooth red-brown band without texture
+2,10,4000,800,0.00,2.66,"native, light x1 and x8","native, light x3","many ringed dots, strongest"
+2,11,4400,800,0.00,1.33,"native, light x1 and x8","native, light x3","many ringed dots, strongest"
+2,12,4800,800,0.00,6.18,"native, light x1 and x8","native, light x3",nothing obvious
+2,13,5200,800,0.00,3.98,"native, light x1 and x8","native, light x3",nothing obvious
+2,14,5600,800,0.00,4.69,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+2,15,6000,800,0.17,4.16,"native, light x1 and x8, ground x64","native, light x3","smooth yellow-green parts between the fringe hairs, looks out of focus; dark olive veil outside the outline"
+2,16,6400,800,0.13,1.45,"native, light x1 and x8, ground x64","native, light x3",faint grey wisp on the ground; wisp
+2,17,6800,800,0.00,65.98,"native, light x1 and x8, ground x64","native, light x3","eye border soft, brown-olive and without texture"
+2,18,7200,800,0.01,113.82,"native, light x1 and x8, ground x64","native, light x3",ripples round the fibre
+2,19,7600,800,0.42,0.26,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+2,20,8000,800,0.44,0.68,"native, light x1 and x8, ground x64","native, light x3",ringed dots
+2,21,8400,800,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+2,22,8800,800,1.00,0.00,"native, light x1 and x8, ground x64",no,known red dashed line
+2,23,9200,800,0.96,0.00,"native, light x1 and x8, ground x64",no,known red dashed line
+3,0,0,1200,0.00,1.71,"native, light x1 and x8, ground x64","native, light x3","ringed green dot; red flat patch, under a crumb"
+3,1,400,1200,0.00,2.91,"native, light x1 and x8, ground x64","native, light x3",ringed dark dot
+3,2,800,1200,0.00,6.14,"native, light x1 and x8","native, light x3",nothing obvious
+3,3,1200,1200,0.00,6.71,"native, light x1 and x8","native, light x3",nothing obvious
+3,4,1600,1200,0.00,1.60,"native, light x1 and x8","native, light x3","haze both sides of the rim, right with hard steps, left; haze left of the rim"
+3,5,2000,1200,0.00,2.43,"native, light x1 and x8","native, light x3","haze both sides of the rim, right with hard steps, left; violet patches on the rim; haze below left, blue skin turned olive; haze right of the rim; haze left of the rim; haze below left of the rim"
+3,6,2400,1200,0.00,0.92,"native, light x1 and x8","native, light x3","haze both sides of the rim, right with hard steps, left; known dotted green line; veil in the deep gap, brown, no texture"
+3,7,2800,1200,0.00,1.22,"native, light x1 and x8","native, light x3","veil in the deep gap, brown, no texture"
+3,8,3200,1200,0.00,0.89,"native, light x1 and x8","native, light x3",nothing obvious
+3,9,3600,1200,0.00,2.10,"native, light x1 and x8","native, light x3",nothing obvious
+3,10,4000,1200,0.00,1.47,"native, light x1 and x8","native, light x3",nothing obvious
+3,11,4400,1200,0.00,1.23,"native, light x1 and x8","native, light x3",nothing obvious
+3,12,4800,1200,0.00,5.58,"native, light x1 and x8","native, light x3",ringed dots
+3,13,5200,1200,0.00,17.27,"native, light x1 and x8","native, light x3",ringed dots
+3,14,5600,1200,0.00,13.05,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+3,15,6000,1200,0.00,8.42,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+3,16,6400,1200,0.00,4.18,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+3,17,6800,1200,0.00,5.29,"native, light x1 and x8, ground x64","native, light x3","eye border soft, brown-olive and without texture; ripples along green ridges"
+3,18,7200,1200,0.00,158.74,"native, light x1 and x8, ground x64","native, light x3",square grid reflection in the eye
+3,19,7600,1200,0.00,51.33,"native, light x1 and x8, ground x64","native, light x3",planted control
+3,20,8000,1200,0.43,0.99,"native, light x1 and x8, ground x64","native, light x3",ringed dots; smooth tan film across the antenna's base without texture; veil at
+3,21,8400,1200,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+3,22,8800,1200,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+3,23,9200,1200,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+4,0,0,1600,0.00,3.71,"native, light x1 and x8","native, light x3",nothing obvious
+4,1,400,1600,0.00,3.84,"native, light x1 and x8","native, light x3","square, cut edges on bright yellow-green pit glints:; vertical soft violet band"
+4,2,800,1600,0.00,4.23,"native, light x1 and x8","native, light x3",nothing obvious
+4,3,1200,1600,0.00,3.12,"native, light x1 and x8","native, light x3",nothing obvious
+4,4,1600,1600,0.00,1.42,"native, light x1 and x8","native, light x3",nothing obvious
+4,5,2000,1600,0.00,3.36,"native, light x1 and x8","native, light x3","haze both sides of the rim, right with hard steps, left; haze below left, blue skin turned olive; grey-brown soft spindle on sharp blue skin; soft red band along the rim; haze right of the rim; haze below left of the rim"
+4,6,2400,1600,0.00,2.52,"native, light x1 and x8","native, light x3","haze both sides of the rim, right with hard steps, left; veil in the deep gap, brown, no texture; soft red band along the rim"
+4,7,2800,1600,0.00,3.93,"native, light x1 and x8","native, light x3","veil in the deep gap, brown, no texture; smooth green patch above the turquoise field with cut slivers along its lower edge; orange dot without texture"
+4,8,3200,1600,0.00,2.05,"native, light x1 and x8","native, light x3",nothing obvious
+4,9,3600,1600,0.00,1.63,"native, light x1 and x8","native, light x3",nothing obvious
+4,10,4000,1600,0.00,1.41,"native, light x1 and x8","native, light x3",nothing obvious
+4,11,4400,1600,0.00,1.05,"native, light x1 and x8","native, light x3",nothing obvious
+4,12,4800,1600,0.00,3.16,"native, light x1 and x8","native, light x3",nothing obvious
+4,13,5200,1600,0.00,6.91,"native, light x1 and x8","native, light x3",ringed dots
+4,14,5600,1600,0.00,2.53,"native, light x1 and x8","native, light x3",nothing obvious
+4,15,6000,1600,0.00,7.17,"native, light x1 and x8","native, light x3",nothing obvious
+4,16,6400,1600,0.00,5.05,"native, light x1 and x8","native, light x3",planted control
+4,17,6800,1600,0.00,8.01,"native, light x1 and x8","native, light x3",nothing obvious
+4,18,7200,1600,0.00,3.28,"native, light x1 and x8","native, light x3",nothing obvious
+4,19,7600,1600,0.00,2.80,"native, light x1 and x8","native, light x3","smooth green parts between the hairs below the eye, out of focus"
+4,20,8000,1600,0.11,2.60,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+4,21,8400,1600,0.95,0.00,"native, light x1 and x8, ground x64","native, light x3","two out-of-focus blobs at the head's front, yellow 60 x 90 px and brown; yellow out-of-focus blobs at the head's front, red blur, known blob"
+4,22,8800,1600,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+4,23,9200,1600,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+5,0,0,2000,0.00,4.64,"native, light x1 and x8","native, light x3","square, cut edges on bright yellow-green pit glints:"
+5,1,400,2000,0.00,2.47,"native, light x1 and x8","native, light x3",vertical soft violet band; shadow beside pits without texture
+5,2,800,2000,0.00,2.57,"native, light x1 and x8","native, light x3",soft violet patch
+5,3,1200,2000,0.00,2.71,"native, light x1 and x8","native, light x3",ringed dot; red dots with dark holes
+5,4,1600,2000,0.00,0.88,"native, light x1 and x8","native, light x3","dark smooth patch round, green veil by the crumb; haze disc round a crumb"
+5,5,2000,2000,0.00,1.53,"native, light x1 and x8","native, light x3","dark smooth patch round, green veil by the crumb"
+5,6,2400,2000,0.00,1.93,"native, light x1 and x8","native, light x3",planted control
+5,7,2800,2000,0.00,5.41,"native, light x1 and x8","native, light x3",nothing obvious
+5,8,3200,2000,0.00,2.77,"native, light x1 and x8","native, light x3","ringed glints beside the white flake, also"
+5,9,3600,2000,0.00,1.37,"native, light x1 and x8","native, light x3","ringed glints beside the white flake, also"
+5,10,4000,2000,0.00,1.16,"native, light x1 and x8","native, light x3",lone ringed pixels; olive discs beside flakes
+5,11,4400,2000,0.00,0.78,"native, light x1 and x8","native, light x3",lone ringed pixels; olive discs beside flakes
+5,12,4800,2000,0.00,1.01,"native, light x1 and x8","native, light x3",smear with dark rings at a scratch
+5,13,5200,2000,0.00,2.66,"native, light x1 and x8","native, light x3",planted control
+5,14,5600,2000,0.00,2.73,"native, light x1 and x8","native, light x3",nothing obvious
+5,15,6000,2000,0.00,1.78,"native, light x1 and x8","native, light x3",nothing obvious but ringed dots
+5,16,6400,2000,0.00,2.00,"native, light x1 and x8","native, light x3",planted control
+5,17,6800,2000,0.00,1.71,"native, light x1 and x8","native, light x3",ringed dots; olive discs with steps round hairs
+5,18,7200,2000,0.00,2.31,"native, light x1 and x8","native, light x3",nothing obvious
+5,19,7600,2000,0.00,1.81,"native, light x1 and x8","native, light x3",nothing obvious
+5,20,8000,2000,0.00,4.33,"native, light x1 and x8, ground x64","native, light x3",magenta-red hatching on a hair; green veil
+5,21,8400,2000,0.82,0.00,"native, light x1 and x8, ground x64","native, light x3","yellow out-of-focus blobs at the head's front, red blur, known blob"
+5,22,8800,2000,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+5,23,9200,2000,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+6,0,0,2400,0.00,0.67,"native, light x1 and x8, ground x64","native, light x3",planted control
+6,1,400,2400,0.00,0.66,"native, light x1 and x8, ground x64","native, light x3",vertical soft violet band; smooth grey-blue discs round the flakes
+6,2,800,2400,0.00,0.39,"native, light x1 and x8, ground x64","native, light x3",haze disc round a crumb
+6,3,1200,2400,0.01,0.38,"native, light x1 and x8, ground x64","native, light x3",known key holes
+6,4,1600,2400,0.03,0.32,"native, light x1 and x8, ground x64","native, light x3","known key holes, the largest of the picture"
+6,5,2000,2400,0.04,0.45,"native, light x1 and x8, ground x64","native, light x3","known key holes, the largest of the picture; smooth teal discs round the orange crumb"
+6,6,2400,2400,0.00,0.68,"native, light x1 and x8","native, light x3",dark patches
+6,7,2800,2400,0.00,0.73,"native, light x1 and x8","native, light x3",ringed dots
+6,8,3200,2400,0.00,1.21,"native, light x1 and x8","native, light x3",red dot
+6,9,3600,2400,0.00,0.70,"native, light x1 and x8","native, light x3",olive discs beside crumb and hair
+6,10,4000,2400,0.00,0.55,"native, light x1 and x8","native, light x3",known dotted green line; haze
+6,11,4400,2400,0.00,0.44,"native, light x1 and x8","native, light x3",ringed dots; haze
+6,12,4800,2400,0.00,0.49,"native, light x1 and x8","native, light x3",olive discs without texture round the flakes; ringed dots
+6,13,5200,2400,0.00,0.54,"native, light x1 and x8","native, light x3",nothing obvious
+6,14,5600,2400,0.00,0.68,"native, light x1 and x8","native, light x3",olive-black patches without texture beside glints
+6,15,6000,2400,0.00,0.82,"native, light x1 and x8","native, light x3",olive-black patches without texture beside glints; ringed dots; one lone pixel
+6,16,6400,2400,0.00,1.04,"native, light x1 and x8","native, light x3",dark red place with a blue edge
+6,17,6800,2400,0.00,1.56,"native, light x1 and x8","native, light x3",dark smooth patches
+6,18,7200,2400,0.00,1.24,"native, light x1 and x8","native, light x3","smooth teal bands along the fold, out of focus"
+6,19,7600,2400,0.00,1.43,"native, light x1 and x8","native, light x3","smooth teal bands along the fold, out of focus; brown upright fragments with cut edges in the pit; jagged fragments"
+6,20,8000,2400,0.00,2.66,"native, light x1 and x8, ground x64","native, light x3",black hole with cut edges in the pit
+6,21,8400,2400,0.39,1.39,"native, light x1 and x8, ground x64","native, light x3","known blob, 150 px; soft green-red hairs below it; yellow out-of-focus blobs at the head's front, red blur, known blob"
+6,22,8800,2400,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+6,23,9200,2400,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+7,0,0,2800,0.01,0.27,"native, light x1 and x8, ground x64","native, light x3",two ringed dots; known black key holes with scalloped edges; smooth grey-blue discs round the flakes
+7,1,400,2800,0.03,0.28,"native, light x1 and x8, ground x64","native, light x3",known black key holes with scalloped edges
+7,2,800,2800,0.00,0.40,"native, light x1 and x8, ground x64","native, light x3",known key holes; smooth blue patch
+7,3,1200,2800,0.00,0.34,"native, light x1 and x8, ground x64","native, light x3",known key holes; smooth teal field round the white flake; haze disc round a crumb
+7,4,1600,2800,0.00,0.42,"native, light x1 and x8, ground x64","native, light x3","known key holes, the largest of the picture; smooth violet-grey patch"
+7,5,2000,2800,0.05,0.37,"native, light x1 and x8, ground x64","native, light x3","known key holes, the largest of the picture; smooth violet-grey patch"
+7,6,2400,2800,0.00,0.81,"native, light x1 and x8","native, light x3",smooth dark gap along the rim with a straight cut edge; ringed dots
+7,7,2800,2800,0.00,0.47,"native, light x1 and x8","native, light x3",nothing obvious
+7,8,3200,2800,0.00,0.42,"native, light x1 and x8","native, light x3",nothing obvious
+7,9,3600,2800,0.00,0.41,"native, light x1 and x8","native, light x3",small black key cracks
+7,10,4000,2800,0.00,0.41,"native, light x1 and x8","native, light x3",ringed dots; key cracks
+7,11,4400,2800,0.00,0.47,"native, light x1 and x8","native, light x3",key cracks
+7,12,4800,2800,0.00,0.93,"native, light x1 and x8","native, light x3",olive discs without texture round the flakes; known key cracks
+7,13,5200,2800,0.00,1.79,"native, light x1 and x8","native, light x3",olive discs without texture round the flakes; ringed dots
+7,14,5600,2800,0.00,2.59,"native, light x1 and x8","native, light x3",nothing obvious
+7,15,6000,2800,0.00,2.41,"native, light x1 and x8","native, light x3",ringed dots
+7,16,6400,2800,0.00,1.43,"native, light x1 and x8","native, light x3",nothing obvious
+7,17,6800,2800,0.00,1.04,"native, light x1 and x8","native, light x3",dark smooth patches
+7,18,7200,2800,0.00,1.72,"native, light x1 and x8","native, light x3",small dark red round place
+7,19,7600,2800,0.00,1.88,"native, light x1 and x8","native, light x3",nothing obvious
+7,20,8000,2800,0.00,2.30,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+7,21,8400,2800,0.55,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+7,22,8800,2800,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+7,23,9200,2800,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+8,0,0,3200,0.01,0.32,"native, light x1 and x8, ground x64","native, light x3",known dotted green line
+8,1,400,3200,0.01,0.26,"native, light x1 and x8, ground x64","native, light x3",known black key holes with scalloped edges; known dotted green line; teal smooth patch beside the pit
+8,2,800,3200,0.01,0.33,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+8,3,1200,3200,0.00,0.45,"native, light x1 and x8, ground x64","native, light x3",planted control; black dents beside the crumb
+8,4,1600,3200,0.28,0.14,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+8,5,2000,3200,0.11,0.25,"native, light x1 and x8, ground x64","native, light x3",planted control; soft grey patch on black
+8,6,2400,3200,0.00,0.88,"native, light x1 and x8","native, light x3",dark smooth gap with cut edge along the rim
+8,7,2800,3200,0.00,0.55,"native, light x1 and x8","native, light x3",small key cracks
+8,8,3200,3200,0.00,0.76,"native, light x1 and x8","native, light x3",nothing obvious
+8,9,3600,3200,0.00,1.06,"native, light x1 and x8","native, light x3",smooth olive-black patches beside the glint and the flake; haze disc round a crumb
+8,10,4000,3200,0.00,1.22,"native, light x1 and x8","native, light x3",smooth olive-black patches beside the flakes
+8,11,4400,3200,0.00,1.06,"native, light x1 and x8","native, light x3",nothing obvious
+8,12,4800,3200,0.00,1.30,"native, light x1 and x8","native, light x3",olive-black patches beside glints; ringed dots
+8,13,5200,3200,0.00,1.04,"native, light x1 and x8","native, light x3",ringed dots
+8,14,5600,3200,0.00,0.98,"native, light x1 and x8","native, light x3",planted control
+8,15,6000,3200,0.00,1.19,"native, light x1 and x8","native, light x3",known dotted line
+8,16,6400,3200,0.00,1.33,"native, light x1 and x8","native, light x3",nothing obvious
+8,17,6800,3200,0.00,1.77,"native, light x1 and x8","native, light x3",dark red smooth place
+8,18,7200,3200,0.00,1.54,"native, light x1 and x8","native, light x3",soft green strip
+8,19,7600,3200,0.00,3.30,"native, light x1 and x8","native, light x3",dark veil along the ridge; soft green strip; red dot
+8,20,8000,3200,0.00,9.67,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+8,21,8400,3200,0.41,0.95,"native, light x1 and x8, ground x64","native, light x3",flat grey patch between hair and antenna; soft bristle ends with coloured rims
+8,22,8800,3200,1.00,0.00,"native, light x1 and x8, ground x64",no,lone dot
+8,23,9200,3200,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+9,0,0,3600,0.18,0.11,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+9,1,400,3600,0.20,0.13,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+9,2,800,3600,0.13,0.15,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+9,3,1200,3600,0.02,0.31,"native, light x1 and x8, ground x64","native, light x3",ringed dot
+9,4,1600,3600,0.00,0.60,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+9,5,2000,3600,0.00,0.91,"native, light x1 and x8, ground x64","native, light x3",smooth dark disc round the crumb; violet curve soft
+9,6,2400,3600,0.00,1.82,"native, light x1 and x8","native, light x3",violet curve soft; round dark patch at the crumb
+9,7,2800,3600,0.00,1.29,"native, light x1 and x8","native, light x3",nothing obvious
+9,8,3200,3600,0.00,0.62,"native, light x1 and x8","native, light x3",nothing obvious
+9,9,3600,3600,0.00,0.49,"native, light x1 and x8","native, light x3",smooth olive-black patches beside the glint and the flake; haze disc round a crumb
+9,10,4000,3600,0.00,0.60,"native, light x1 and x8","native, light x3",smooth olive-black patches beside the flakes; ringed dots
+9,11,4400,3600,0.00,0.53,"native, light x1 and x8","native, light x3",smooth olive-black patches beside the flakes; ringed dots
+9,12,4800,3600,0.00,0.38,"native, light x1 and x8","native, light x3",key cracks
+9,13,5200,3600,0.00,0.36,"native, light x1 and x8","native, light x3",key cracks; ringed dots
+9,14,5600,3600,0.00,0.86,"native, light x1 and x8","native, light x3",ringed dots; brown smear
+9,15,6000,3600,0.00,3.79,"native, light x1 and x8","native, light x3",ringed dots; orange veil round the crumb
+9,16,6400,3600,0.00,4.66,"native, light x1 and x8","native, light x3",nothing obvious
+9,17,6800,3600,0.00,4.52,"native, light x1 and x8","native, light x3",orange veil round the crumb in the hair comb
+9,18,7200,3600,0.00,2.96,"native, light x1 and x8","native, light x3",soft green strip
+9,19,7600,3600,0.00,168.16,"native, light x1 and x8","native, light x3",soft green strip
+9,20,8000,3600,0.06,102.96,"native, light x1 and x8, ground x64","native, light x3",soft bristle ends with coloured rims
+9,21,8400,3600,0.32,1.24,"native, light x1 and x8, ground x64","native, light x3",planted control
+9,22,8800,3600,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+9,23,9200,3600,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+10,0,0,4000,0.09,0.24,"native, light x1 and x8, ground x64","native, light x3","soft violet patches; black straight gap under the ridge with blurred orange crumbs, real gap"
+10,1,400,4000,0.02,0.49,"native, light x1 and x8, ground x64","native, light x3","black straight gap under the ridge with blurred orange crumbs, real gap"
+10,2,800,4000,0.01,0.63,"native, light x1 and x8, ground x64","native, light x3",soft violet band
+10,3,1200,4000,0.01,0.69,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+10,4,1600,4000,0.04,0.50,"native, light x1 and x8, ground x64","native, light x3","known dotted green lines, (1805,4330 red); known key holes; soft grey-violet patch"
+10,5,2000,4000,0.02,0.64,"native, light x1 and x8, ground x64","native, light x3","known dotted green lines, (1805,4330 red); known key holes"
+10,6,2400,4000,0.00,1.02,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+10,7,2800,4000,0.01,0.35,"native, light x1 and x8, ground x64","native, light x3",olive-black field without texture beside the orange crumbs; haze right of the orange crumbs
+10,8,3200,4000,0.00,0.33,"native, light x1 and x8","native, light x3",haze disc round a crumb
+10,9,3600,4000,0.00,0.52,"native, light x1 and x8","native, light x3","olive field without texture round the large flake, the most plain of its kind; planted control; two soft grey patches; haze disc round a crumb"
+10,10,4000,4000,0.00,0.76,"native, light x1 and x8","native, light x3",fine ripples beside the bright fibre; smooth dark patches either side of the fibre; ringed dots
+10,11,4400,4000,0.00,1.12,"native, light x1 and x8","native, light x3",nothing obvious
+10,12,4800,4000,0.00,0.76,"native, light x1 and x8","native, light x3",nothing obvious
+10,13,5200,4000,0.00,0.96,"native, light x1 and x8","native, light x3",ringed dot
+10,14,5600,4000,0.00,2.47,"native, light x1 and x8","native, light x3",ringed dots
+10,15,6000,4000,0.00,2.82,"native, light x1 and x8","native, light x3",nothing obvious
+10,16,6400,4000,0.00,6.13,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+10,17,6800,4000,0.00,4.43,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+10,18,7200,4000,0.00,1.26,"native, light x1 and x8, ground x64","native, light x3",small grey-green round patch with square cells
+10,19,7600,4000,0.14,61.27,"native, light x1 and x8, ground x64","native, light x3","soft orange below the eye's tip, out of focus"
+10,20,8000,4000,0.69,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+10,21,8400,4000,0.53,0.00,"native, light x1 and x8, ground x64","native, light x3","antenna: soft from to, flat grey strip, smooth red-brown; hairs with magenta cores and green rims"
+10,22,8800,4000,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+10,23,9200,4000,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+11,0,0,4400,0.04,0.28,"native, light x1 and x8, ground x64","native, light x3",soft violet patches
+11,1,400,4400,0.02,0.25,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+11,2,800,4400,0.03,0.22,"native, light x1 and x8, ground x64","native, light x3",grey patch on black
+11,3,1200,4400,0.05,0.19,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+11,4,1600,4400,0.03,0.36,"native, light x1 and x8, ground x64","native, light x3","known dotted green lines, (1805,4330 red); known key holes"
+11,5,2000,4400,0.06,0.34,"native, light x1 and x8, ground x64","native, light x3","known dotted green lines, (1805,4330 red); known key holes"
+11,6,2400,4400,0.00,0.51,"native, light x1 and x8, ground x64","native, light x3",known dotted line; flat teal patch
+11,7,2800,4400,0.06,0.60,"native, light x1 and x8, ground x64","native, light x3",planted control; olive-black field without texture beside the orange crumbs; blue strokes; haze right of the orange crumbs
+11,8,3200,4400,0.00,0.45,"native, light x1 and x8","native, light x3",haze right of the flakes
+11,9,3600,4400,0.00,0.98,"native, light x1 and x8","native, light x3","olive field without texture round the large flake, the most plain of its kind"
+11,10,4000,4400,0.00,4.05,"native, light x1 and x8","native, light x3",ringed dots
+11,11,4400,4400,0.00,3.79,"native, light x1 and x8","native, light x3",nothing obvious
+11,12,4800,4400,0.00,3.09,"native, light x1 and x8","native, light x3",violet haze round the fibre's end
+11,13,5200,4400,0.00,3.04,"native, light x1 and x8","native, light x3",blue-green soft patch 24 px unlike its red surroundings
+11,14,5600,4400,0.00,2.96,"native, light x1 and x8","native, light x3",ringed dots
+11,15,6000,4400,0.00,2.68,"native, light x1 and x8","native, light x3",ringed dots
+11,16,6400,4400,0.00,2.95,"native, light x1 and x8, ground x64","native, light x3",dark smooth patch
+11,17,6800,4400,0.09,3.13,"native, light x1 and x8, ground x64","native, light x3","cream haze under the hair comb with a soft edge, no hair detail; teal smooth streaks"
+11,18,7200,4400,0.90,0.00,"native, light x1 and x8, ground x64","native, light x3",lone ringed dot on ground; lone dot
+11,19,7600,4400,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+11,20,8000,4400,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+11,21,8400,4400,0.59,0.00,"native, light x1 and x8, ground x64","native, light x3",ringed dots
+11,22,8800,4400,0.95,0.00,"native, light x1 and x8, ground x64",no,ringed dots
+11,23,9200,4400,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+12,0,0,4800,0.12,0.16,"native, light x1 and x8, ground x64","native, light x3",known dotted green line
+12,1,400,4800,0.01,0.26,"native, light x1 and x8, ground x64","native, light x3",known dotted green line
+12,2,800,4800,0.00,0.29,"native, light x1 and x8, ground x64","native, light x3",known dotted green line; faint red patch
+12,3,1200,4800,0.00,0.36,"native, light x1 and x8, ground x64","native, light x3",known dotted green line
+12,4,1600,4800,0.00,0.43,"native, light x1 and x8, ground x64","native, light x3",planted control
+12,5,2000,4800,0.02,0.43,"native, light x1 and x8, ground x64","native, light x3",ringed dots
+12,6,2400,4800,0.05,0.36,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+12,7,2800,4800,0.00,0.88,"native, light x1 and x8, ground x64","native, light x3",olive-black field without texture beside the orange crumbs; smooth teal field without texture against the bright flakes across the seam; brown flat haze; haze right of the orange crumbs; haze disc round a crumb
+12,8,3200,4800,0.00,0.98,"native, light x1 and x8","native, light x3",brown flat haze; WORST haze seen: large olive and brown cloudy field right of the two white flakes without skin texture; lone red dashes; haze right of the flakes
+12,9,3600,4800,0.00,2.66,"native, light x1 and x8","native, light x3",nothing obvious
+12,10,4000,4800,0.00,3.56,"native, light x1 and x8","native, light x3",planted control
+12,11,4400,4800,0.00,2.17,"native, light x1 and x8","native, light x3",ringed dots
+12,12,4800,4800,0.00,1.72,"native, light x1 and x8","native, light x3",ringed dots
+12,13,5200,4800,0.00,2.15,"native, light x1 and x8","native, light x3",nothing obvious
+12,14,5600,4800,0.00,2.80,"native, light x1 and x8","native, light x3",nothing obvious
+12,15,6000,4800,0.00,1.82,"native, light x1 and x8","native, light x3",nothing obvious
+12,16,6400,4800,0.00,2.12,"native, light x1 and x8, ground x64","native, light x3",ringed dots
+12,17,6800,4800,0.59,0.00,"native, light x1 and x8, ground x64","native, light x3","soft teal and pink folds in the pit at the edge, out of focus"
+12,18,7200,4800,0.85,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+12,19,7600,4800,0.99,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+12,20,8000,4800,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+12,21,8400,4800,0.61,0.00,"native, light x1 and x8, ground x64","native, light x3",ground: two groups of coloured dots with rings; antenna edge flat brown-grey strip and; coloured dot group
+12,22,8800,4800,0.83,0.00,"native, light x1 and x8, ground x64","native, light x3",lone dots; soft orange-brown flaps on the antenna; lone dot
+12,23,9200,4800,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+13,0,0,5200,0.06,0.20,"native, light x1 and x8, ground x64","native, light x3",known dotted green line
+13,1,400,5200,0.01,0.28,"native, light x1 and x8, ground x64","native, light x3",known dotted green line
+13,2,800,5200,0.01,0.38,"native, light x1 and x8, ground x64","native, light x3",known key holes
+13,3,1200,5200,0.00,0.36,"native, light x1 and x8, ground x64","native, light x3",known key holes
+13,4,1600,5200,0.01,0.35,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+13,5,2000,5200,0.05,0.29,"native, light x1 and x8, ground x64","native, light x3",one orange soft spot
+13,6,2400,5200,0.00,0.55,"native, light x1 and x8, ground x64","native, light x3",hatching with a cut edge beside a blue-white glint
+13,7,2800,5200,0.00,0.59,"native, light x1 and x8, ground x64","native, light x3",smooth teal field without texture against the bright flakes across the seam; brown flat haze
+13,8,3200,5200,0.00,2.27,"native, light x1 and x8","native, light x3",brown flat haze; WORST haze seen: large olive and brown cloudy field right of the two white flakes without skin texture; ringed dots
+13,9,3600,5200,0.00,3.41,"native, light x1 and x8","native, light x3",nothing obvious
+13,10,4000,5200,0.00,1.52,"native, light x1 and x8","native, light x3",nothing obvious
+13,11,4400,5200,0.00,0.64,"native, light x1 and x8","native, light x3",flat olive field
+13,12,4800,5200,0.00,1.30,"native, light x1 and x8","native, light x3",ringed dots
+13,13,5200,5200,0.00,3.64,"native, light x1 and x8","native, light x3",grey-blue soft smear at the ridge's top; ringed dots
+13,14,5600,5200,0.00,1.71,"native, light x1 and x8","native, light x3",planted control; ringed dots; hatching
+13,15,6000,5200,0.00,1.81,"native, light x1 and x8","native, light x3",ringed dots
+13,16,6400,5200,0.08,2.27,"native, light x1 and x8, ground x64","native, light x3",ringed dots
+13,17,6800,5200,0.98,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+13,18,7200,5200,0.65,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+13,19,7600,5200,0.35,1.77,"native, light x1 and x8, ground x64","native, light x3",ground: one lone green dot with rings; lone dot
+13,20,8000,5200,0.94,0.00,"native, light x1 and x8, ground x64","native, light x3",ground: two groups of coloured dots with rings; coloured dot group
+13,21,8400,5200,0.64,0.00,"native, light x1 and x8, ground x64","native, light x3",antenna edge flat brown-grey strip and
+13,22,8800,5200,0.80,0.00,"native, light x1 and x8, ground x64","native, light x3",lone dots; soft orange-brown flaps on the antenna; lone dot
+13,23,9200,5200,0.97,0.00,"native, light x1 and x8, ground x64","native, light x3",ground: known dotted green line; known green dashed line
+14,0,0,5600,0.01,0.32,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+14,1,400,5600,0.00,0.41,"native, light x1 and x8, ground x64","native, light x3",dark smooth disc 130 px round the white crumb with a grey-violet field above; haze disc round a crumb
+14,2,800,5600,0.00,0.50,"native, light x1 and x8","native, light x3",planted control
+14,3,1200,5600,0.00,0.52,"native, light x1 and x8","native, light x3",nothing obvious
+14,4,1600,5600,0.00,0.75,"native, light x1 and x8","native, light x3",nothing obvious
+14,5,2000,5600,0.00,1.44,"native, light x1 and x8","native, light x3",cut green arc in a pit
+14,6,2400,5600,0.00,1.07,"native, light x1 and x8","native, light x3",smooth green patch
+14,7,2800,5600,0.00,0.79,"native, light x1 and x8","native, light x3",nothing obvious
+14,8,3200,5600,0.00,3.11,"native, light x1 and x8","native, light x3",smooth olive triangle against the crumbs
+14,9,3600,5600,0.00,1.27,"native, light x1 and x8","native, light x3",brown field without texture; known key holes
+14,10,4000,5600,0.00,0.78,"native, light x1 and x8","native, light x3",nothing obvious
+14,11,4400,5600,0.00,1.47,"native, light x1 and x8","native, light x3",planted control; rings near
+14,12,4800,5600,0.00,2.35,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+14,13,5200,5600,0.00,1.77,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+14,14,5600,5600,0.00,1.79,"native, light x1 and x8, ground x64","native, light x3",rippled cut lines on a green glint; ringed dots
+14,15,6000,5600,0.03,1.22,"native, light x1 and x8, ground x64","native, light x3",olive smooth field
+14,16,6400,5600,0.54,0.00,"native, light x1 and x8, ground x64","native, light x3",olive-brown smooth disc round the white crumbs; ringed dot
+14,17,6800,5600,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+14,18,7200,5600,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+14,19,7600,5600,0.68,0.00,"native, light x1 and x8, ground x64","native, light x3",ripples round the white flake
+14,20,8000,5600,0.19,2.31,"native, light x1 and x8, ground x64","native, light x3",pale out-of-focus blobs on the ground:; blob
+14,21,8400,5600,0.36,0.41,"native, light x1 and x8, ground x64","native, light x3",pale out-of-focus blobs on the ground:; red ringed dots; blob
+14,22,8800,5600,0.99,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+14,23,9200,5600,1.00,0.00,"native, light x1 and x8, ground x64",no,ground: known dotted green line; known green dashed line
+15,0,0,6000,0.00,3.38,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+15,1,400,6000,0.00,3.25,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+15,2,800,6000,0.00,2.95,"native, light x1 and x8","native, light x3",yellow-green clumps with ragged cut edges
+15,3,1200,6000,0.00,2.46,"native, light x1 and x8","native, light x3",nothing obvious
+15,4,1600,6000,0.00,2.89,"native, light x1 and x8","native, light x3","yellow-green SQUARE with stepped black edges, 25 x 22 px; smooth olive disc round it"
+15,5,2000,6000,0.00,2.83,"native, light x1 and x8","native, light x3",nothing obvious
+15,6,2400,6000,0.00,1.90,"native, light x1 and x8","native, light x3",two ringed dot groups
+15,7,2800,6000,0.00,1.16,"native, light x1 and x8","native, light x3",soft teal fold
+15,8,3200,6000,0.00,1.52,"native, light x1 and x8","native, light x3",planted control
+15,9,3600,6000,0.00,0.85,"native, light x1 and x8","native, light x3",nothing obvious
+15,10,4000,6000,0.00,1.32,"native, light x1 and x8","native, light x3",nothing obvious
+15,11,4400,6000,0.00,0.99,"native, light x1 and x8","native, light x3",nothing obvious
+15,12,4800,6000,0.04,0.87,"native, light x1 and x8, ground x64","native, light x3",ringed dots
+15,13,5200,6000,0.16,0.70,"native, light x1 and x8, ground x64","native, light x3","leg behind the edge: soft dark red with hairs, out of focus; ringed dots"
+15,14,5600,6000,0.82,0.00,"native, light x1 and x8, ground x64","native, light x3",ringed dots
+15,15,6000,6000,0.98,0.00,"native, light x1 and x8, ground x64","native, light x3",lone dot
+15,16,6400,6000,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+15,17,6800,6000,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+15,18,7200,6000,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+15,19,7600,6000,1.00,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+15,20,8000,6000,0.96,0.00,"native, light x1 and x8, ground x64","native, light x3",nothing obvious
+15,21,8400,6000,0.99,0.00,"native, light x1 and x8, ground x64","native, light x3",pale out-of-focus blobs on the ground:; blob
+15,22,8800,6000,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious
+15,23,9200,6000,1.00,0.00,"native, light x1 and x8, ground x64",no,nothing obvious

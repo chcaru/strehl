@@ -1,0 +1,54 @@
+# pass 1
+open ground in both arms 10526231 px; not black: off 3679, on 3490
+dots 9 | seen with it off 9, on 6
+  over 0.05 nits: off 9, on 6 | gone or under half 3 | new with it on 0 | brighter by over a tenth 4
+  over  0.5 nits: off 7, on 6 | gone or under half 1 | new with it on 0 | brighter by over a tenth 4
+  over    2 nits: off 4, on 6 | gone or under half 1 | new with it on 0 | brighter by over a tenth 4
+  over   10 nits: off 1, on 1 | gone or under half 0 | new with it on 0 | brighter by over a tenth 0
+of the 4 that are over 0.5 nits and brighter with it on, the linear master is the same within 2 % in 4
+  (9051, 5108) off 3.08 on 6.95 nits | master off 27.779 on 27.779 thousandths
+  (6482, 276) off 1.18 on 3.18 nits | master off 11.447 on 11.447 thousandths
+  (6663, 554) off 0.69 on 2.22 nits | master off 10.936 on 10.935 thousandths
+  (6268, 6058) off 0.60 on 2.05 nits | master off 10.475 on 10.476 thousandths
+  (9024, 5575) off 10.43 on 10.43 nits | master off 20.334 on 20.335 thousandths
+  (8439, 5021) off 5.17 on 5.17 nits | master off 12.203 on 12.233 thousandths
+  (8992, 2951) off 0.18 on 0.00 nits | master off 6.862 on 0.092 thousandths
+  (8986, 2950) off 0.26 on 0.00 nits | master off 9.513 on 0.084 thousandths
+  (9308, 5499) off 2.64 on 0.00 nits | master off 10.241 on 1.780 thousandths
+light in the dots, nits x px: off 219, on 200
+# pass 2
+open ground in both arms 10606189 px; not black: off 2150, on 3379
+dots 10 | seen with it off 7, on 7
+  over 0.05 nits: off 7, on 7 | gone or under half 3 | new with it on 3 | brighter by over a tenth 5
+  over  0.5 nits: off 6, on 4 | gone or under half 2 | new with it on 0 | brighter by over a tenth 2
+  over    2 nits: off 4, on 4 | gone or under half 1 | new with it on 0 | brighter by over a tenth 2
+  over   10 nits: off 2, on 2 | gone or under half 0 | new with it on 0 | brighter by over a tenth 0
+of the 2 that are over 0.5 nits and brighter with it on, the linear master is the same within 2 % in 2
+  (8378, 5312) off 3.37 on 9.93 nits | master off 19.247 on 19.272 thousandths
+  (9125, 468) off 1.05 on 3.42 nits | master off 10.655 on 10.614 thousandths
+  (8458, 4900) off 0.00 on 0.37 nits | master off 10.344 on 10.225 thousandths
+  (8892, 408) off 0.00 on 0.16 nits | master off 8.760 on 8.714 thousandths
+  (9328, 2661) off 0.00 on 0.08 nits | master off 8.263 on 8.329 thousandths
+  (8954, 2588) off 11.23 on 11.23 nits | master off 21.747 on 21.746 thousandths
+  (8938, 3358) off 21.11 on 21.11 nits | master off 31.559 on 31.559 thousandths
+  (9464, 5587) off 0.11 on 0.00 nits | master off 0.564 on 0.292 thousandths
+  (9431, 5566) off 0.87 on 0.00 nits | master off 10.563 on 0.296 thousandths
+  (9331, 5513) off 2.44 on 0.00 nits | master off 9.887 on 1.287 thousandths
+light in the dots, nits x px: off 232, on 279
+# pass 2, switch on, key threshold held at the off value
+open ground in both arms 10636693 px; not black: off 2184, on 1466
+dots 8 | seen with it off 8, on 5
+  over 0.05 nits: off 8, on 5 | gone or under half 3 | new with it on 0 | brighter by over a tenth 0
+  over  0.5 nits: off 6, on 4 | gone or under half 2 | new with it on 0 | brighter by over a tenth 0
+  over    2 nits: off 4, on 3 | gone or under half 1 | new with it on 0 | brighter by over a tenth 0
+  over   10 nits: off 2, on 2 | gone or under half 0 | new with it on 0 | brighter by over a tenth 0
+of the 0 that are over 0.5 nits and brighter with it on, the linear master is the same within 2 % in 0
+  (8378, 5312) off 3.37 on 3.52 nits | master off 19.247 on 19.272 thousandths
+  (8460, 4078) off 0.06 on 0.06 nits | master off 0.284 on 0.283 thousandths
+  (8938, 3358) off 21.11 on 21.11 nits | master off 31.559 on 31.559 thousandths
+  (9125, 468) off 1.05 on 1.03 nits | master off 10.655 on 10.614 thousandths
+  (9464, 5587) off 0.11 on 0.00 nits | master off 0.564 on 0.292 thousandths
+  (8954, 2588) off 11.23 on 11.09 nits | master off 21.747 on 21.746 thousandths
+  (9431, 5566) off 0.87 on 0.00 nits | master off 10.563 on 0.296 thousandths
+  (9331, 5513) off 2.44 on 0.00 nits | master off 9.887 on 1.287 thousandths
+light in the dots, nits x px: off 229, on 192

@@ -1,0 +1,15 @@
+(5000, 2600) as it is      median 1.22, 5 % 1.02, 95 % 1.40, share under 0.3: 0 %
+(5000, 2600) blurred 1 px  median 0.87, 5 % 0.77, 95 % 0.98, share under 0.3: 0 %
+(5000, 2600) blurred 3 px  median 0.13, 5 % 0.06, 95 % 0.25, share under 0.3: 97 %
+(5000, 2600) least light   median 0.08, 5 % -0.00, 95 % 0.24, share under 0.3: 100 %
+(5000, 2600) moved 20 px   median -0.00, 5 % -0.47, 95 % 0.50, share under 0.3: 89 %
+(3400, 3700) as it is      median 1.23, 5 % 1.07, 95 % 1.40, share under 0.3: 0 %
+(3400, 3700) blurred 1 px  median 0.87, 5 % 0.73, 95 % 0.96, share under 0.3: 0 %
+(3400, 3700) blurred 3 px  median 0.13, 5 % 0.06, 95 % 0.24, share under 0.3: 98 %
+(3400, 3700) least light   median 0.14, 5 % -0.00, 95 % 0.27, share under 0.3: 97 %
+(3400, 3700) moved 20 px   median 0.03, 5 % -0.54, 95 % 0.46, share under 0.3: 84 %
+(700, 1500) as it is      median 1.32, 5 % 1.10, 95 % 1.54, share under 0.3: 0 %
+(700, 1500) blurred 1 px  median 0.91, 5 % 0.76, 95 % 1.04, share under 0.3: 0 %
+(700, 1500) blurred 3 px  median 0.14, 5 % 0.08, 95 % 0.30, share under 0.3: 95 %
+(700, 1500) least light   median 0.13, 5 % 0.01, 95 % 0.22, share under 0.3: 100 %
+(700, 1500) moved 20 px   median -0.03, 5 % -0.57, 95 % 0.34, share under 0.3: 92 %

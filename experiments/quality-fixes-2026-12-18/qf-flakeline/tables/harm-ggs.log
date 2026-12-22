@@ -1,0 +1,30 @@
+ggs-rank3 over 0.5 in default / here: 121101 / 127217 px; light sum 0.98893
+  within 60 px of light over 0.6   0.00-0.02   1267493 px; changed by over 2 %:  1.808 %; light 1.0028; fine energy 1.0227
+  within 60 px of light over 0.6   0.02-0.10   1312175 px; changed by over 2 %:  4.287 %; light 1.0088; fine energy 1.0432
+  within 60 px of light over 0.6   0.10-0.30    281137 px; changed by over 2 %: 23.990 %; light 1.0609; fine energy 1.1185
+  within 60 px of light over 0.6   0.30-0.75     71908 px; changed by over 2 %: 52.744 %; light 1.0759; fine energy 1.0398
+  within 60 px of light over 0.6   0.75-9.00     94479 px; changed by over 2 %: 50.369 %; light 0.9532; fine energy 0.9119
+  elsewhere                        0.00-0.02  49791678 px; changed by over 2 %:  3.220 %; light 1.0006; fine energy 0.9989
+  elsewhere                        0.02-0.10   5749218 px; changed by over 2 %:  0.475 %; light 1.0006; fine energy 1.0000
+  elsewhere                        0.10-0.30    181068 px; changed by over 2 %:  0.585 %; light 1.0007; fine energy 1.0004
+  elsewhere                        0.30-0.75      3104 px; changed by over 2 %:  2.771 %; light 1.0083; fine energy 1.0679
+ggs-g200 over 0.5 in default / here: 121101 / 125429 px; light sum 0.99132
+  within 60 px of light over 0.6   0.00-0.02   1267493 px; changed by over 2 %:  1.718 %; light 1.0025; fine energy 1.0220
+  within 60 px of light over 0.6   0.02-0.10   1312175 px; changed by over 2 %:  4.076 %; light 1.0075; fine energy 1.0339
+  within 60 px of light over 0.6   0.10-0.30    281137 px; changed by over 2 %: 22.897 %; light 1.0515; fine energy 1.0837
+  within 60 px of light over 0.6   0.30-0.75     71908 px; changed by over 2 %: 52.538 %; light 1.0582; fine energy 1.0089
+  within 60 px of light over 0.6   0.75-9.00     94479 px; changed by over 2 %: 44.560 %; light 0.9627; fine energy 0.9470
+  elsewhere                        0.00-0.02  49791678 px; changed by over 2 %:  3.224 %; light 1.0006; fine energy 0.9991
+  elsewhere                        0.02-0.10   5749218 px; changed by over 2 %:  0.468 %; light 1.0006; fine energy 1.0001
+  elsewhere                        0.10-0.30    181068 px; changed by over 2 %:  0.563 %; light 1.0007; fine energy 1.0006
+  elsewhere                        0.30-0.75      3104 px; changed by over 2 %:  2.771 %; light 1.0084; fine energy 1.0680
+ggs-g400 over 0.5 in default / here: 121101 / 124071 px; light sum 0.99357
+  within 60 px of light over 0.6   0.00-0.02   1267493 px; changed by over 2 %:  1.638 %; light 1.0023; fine energy 1.0216
+  within 60 px of light over 0.6   0.02-0.10   1312175 px; changed by over 2 %:  3.931 %; light 1.0066; fine energy 1.0297
+  within 60 px of light over 0.6   0.10-0.30    281137 px; changed by over 2 %: 22.159 %; light 1.0447; fine energy 1.0697
+  within 60 px of light over 0.6   0.30-0.75     71908 px; changed by over 2 %: 52.367 %; light 1.0437; fine energy 1.0118
+  within 60 px of light over 0.6   0.75-9.00     94479 px; changed by over 2 %: 39.747 %; light 0.9710; fine energy 0.9636
+  elsewhere                        0.00-0.02  49791678 px; changed by over 2 %:  3.235 %; light 1.0006; fine energy 0.9993
+  elsewhere                        0.02-0.10   5749218 px; changed by over 2 %:  0.487 %; light 1.0006; fine energy 1.0003
+  elsewhere                        0.10-0.30    181068 px; changed by over 2 %:  0.576 %; light 1.0008; fine energy 1.0008
+  elsewhere                        0.30-0.75      3104 px; changed by over 2 %:  2.771 %; light 1.0084; fine energy 1.0682

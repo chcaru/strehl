@@ -1,0 +1,50 @@
+{
+ "off": {
+  "largest dark and flat region at 5 %": 0.63,
+  "largest dark and flat region at 10 %": 7.17,
+  "largest dark and flat region at 15 %": 8.06,
+  "largest dark and flat region at 20 %": 8.07,
+  "largest dark and flat region at 25 %": 8.07,
+  "blocks of open ground that are flat, %": 68.3,
+  "dots over 151e-6": {
+   "dots": 16839,
+   "a_megapixel": 1750,
+   "on_mapped_37": 1.1,
+   "on_other_sites": 36.8,
+   "chance_37": 0.27,
+   "chance_other": 15.2
+  },
+  "dots over 50e-6": {
+   "dots": 299906,
+   "a_megapixel": 31174,
+   "on_mapped_37": 0.1,
+   "on_other_sites": 9.8,
+   "chance_37": 0.07,
+   "chance_other": 8.2
+  }
+ },
+ "full": {
+  "largest dark and flat region at 5 %": 1.33,
+  "largest dark and flat region at 10 %": 7.35,
+  "largest dark and flat region at 15 %": 8.24,
+  "largest dark and flat region at 20 %": 8.24,
+  "largest dark and flat region at 25 %": 8.24,
+  "blocks of open ground that are flat, %": 69.6,
+  "dots over 151e-6": {
+   "dots": 11036,
+   "a_megapixel": 1147,
+   "on_mapped_37": 0.6,
+   "on_other_sites": 13.5,
+   "chance_37": 0.07,
+   "chance_other": 13.1
+  },
+  "dots over 50e-6": {
+   "dots": 286788,
+   "a_megapixel": 29810,
+   "on_mapped_37": 0.1,
+   "on_other_sites": 7.7,
+   "chance_37": 0.05,
+   "chance_other": 7.6
+  }
+ }
+}

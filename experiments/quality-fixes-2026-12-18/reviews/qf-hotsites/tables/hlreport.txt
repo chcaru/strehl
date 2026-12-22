@@ -1,0 +1,11 @@
+planes 107 107 same set True
+planes that differ 17 [1, 9, 17, 25, 26, 33, 41, 42, 49, 50, 57, 58, 73, 74, 81, 82, 97]
+  shift_px[1]                  largest difference 1.34e-05 in 12 planes
+  shift_px[0]                  largest difference 1.03e-05 in 12 planes
+  ratio_halves_split           largest difference 2.08e-06 in 7 planes
+  ceiling                      largest difference 1.27e-06 in 6 planes
+  ratio                        largest difference 1.27e-06 in 6 planes
+  ratio_stored                 largest difference 1.27e-06 in 6 planes
+  handover_median_spread_sites[1] largest difference 8.84e-07 in 1 planes
+  correction_ev                largest difference 1.84e-07 in 6 planes
+  handover_median_spread_sites[0] largest difference 1.79e-07 in 1 planes

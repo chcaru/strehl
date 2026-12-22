@@ -1,0 +1,137 @@
+reference refc
+master to camera, fitted on 250851 points; rows R G B
+[[0.3542 0.0841 0.0797]
+ [0.0749 0.6365 0.2188]
+ [0.0097 0.0735 0.2773]] median error 0.0129
+grid check, fine detail correlation by shift of half pixels: {(-1, -1): 0.674, (-1, 0): 0.814, (-1, 1): 0.665, (0, -1): 0.823, (0, 0): 0.984, (0, 1): 0.803, (1, -1): 0.674, (1, 0): 0.807, (1, 1): 0.652}
+replaced area 1.592 % of the picture; light over 0.75 of the pin 0.326 %, over the pin 0.266 %, over 4 x 0.0799 %
+null                   400 patches: light over the raws, median 1.001, 10 to 90 % 0.963 to 1.030; under 0.92: 7 %
+planted loss of 16 %   400 patches: light over the raws, median 0.841, 10 to 90 % 0.809 to 0.865; under 0.92: 99 %
+bright places (light over 0.6 of the pin, 48 px or more): 169; peak over the pin median 1.66, largest 24.8
+
+== dfly-off
+  light  0.30 to  0.50 of the pin,   100624 px: over the raws median 0.831, 10 to 90 % 0.492 to 1.024, sum 0.795; under 0.85 53.9 %, over 1.15  2.2 %; second reference median 0.810, sum 0.775
+  light  0.50 to  0.75 of the pin,    61392 px: over the raws median 0.785, 10 to 90 % 0.442 to 1.003, sum 0.753; under 0.85 63.0 %, over 1.15  1.9 %; second reference median 0.755, sum 0.730
+  light  0.75 to  1.00 of the pin,    36100 px: over the raws median 0.808, 10 to 90 % 0.445 to 1.016, sum 0.769; under 0.85 57.1 %, over 1.15  2.3 %; second reference median 0.777, sum 0.749
+  light  1.00 to  1.50 of the pin,    42232 px: over the raws median 0.876, 10 to 90 % 0.494 to 1.045, sum 0.827; under 0.85 45.1 %, over 1.15  3.4 %; second reference median 0.842, sum 0.808
+  light  1.50 to  2.50 of the pin,    41788 px: over the raws median 0.943, 10 to 90 % 0.707 to 1.078, sum 0.926; under 0.85 25.9 %, over 1.15  5.5 %; second reference median 0.923, sum 0.908
+  light  2.50 to  5.00 of the pin,    39480 px: over the raws median 0.984, 10 to 90 % 0.850 to 1.111, sum 0.990; under 0.85 10.0 %, over 1.15  6.8 %; second reference median 0.963, sum 0.967
+  light  5.00 to 10.00 of the pin,    25796 px: over the raws median 1.001, 10 to 90 % 0.916 to 1.101, sum 1.010; under 0.85  3.3 %, over 1.15  5.7 %; second reference median 0.986, sum 0.998
+  light 10.00 to 999.00 of the pin,    10968 px: over the raws median 1.002, 10 to 90 % 0.942 to 1.076, sum 1.002; under 0.85  1.7 %, over 1.15  2.3 %; second reference median 0.993, sum 0.995
+    0 to    1 px from the replaced area: mean |error| over the raws 0.1043 of the pin, share over 1.25 x 1.96 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0137 of the pin, share over 1.25 x 2.37 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0075 of the pin, share over 1.25 x 0.90 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0017 of the pin, share over 1.25 x 0.14 %
+  bright places: light over the raws median 0.885, 10 to 90 % 0.462 to 1.014; under 0.9: 88, over 1.1: 0 of 169
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 6.28 / 0.57 %
+
+== dfly-rank
+  light  0.30 to  0.50 of the pin,   100624 px: over the raws median 0.944, 10 to 90 % 0.663 to 1.096, sum 0.911; under 0.85 32.5 %, over 1.15  6.0 %; second reference median 0.934, sum 0.893
+  light  0.50 to  0.75 of the pin,    61392 px: over the raws median 0.895, 10 to 90 % 0.621 to 1.054, sum 0.863; under 0.85 41.8 %, over 1.15  2.9 %; second reference median 0.877, sum 0.843
+  light  0.75 to  1.00 of the pin,    36100 px: over the raws median 0.835, 10 to 90 % 0.567 to 1.022, sum 0.813; under 0.85 52.8 %, over 1.15  0.9 %; second reference median 0.810, sum 0.793
+  light  1.00 to  1.50 of the pin,    42232 px: over the raws median 0.799, 10 to 90 % 0.516 to 1.003, sum 0.776; under 0.85 60.9 %, over 1.15  0.8 %; second reference median 0.774, sum 0.755
+  light  1.50 to  2.50 of the pin,    41788 px: over the raws median 0.803, 10 to 90 % 0.492 to 1.006, sum 0.779; under 0.85 59.2 %, over 1.15  1.0 %; second reference median 0.787, sum 0.762
+  light  2.50 to  5.00 of the pin,    39480 px: over the raws median 0.849, 10 to 90 % 0.534 to 1.015, sum 0.814; under 0.85 50.1 %, over 1.15  1.2 %; second reference median 0.834, sum 0.797
+  light  5.00 to 10.00 of the pin,    25796 px: over the raws median 0.906, 10 to 90 % 0.663 to 1.031, sum 0.878; under 0.85 36.4 %, over 1.15  1.4 %; second reference median 0.899, sum 0.867
+  light 10.00 to 999.00 of the pin,    10968 px: over the raws median 0.954, 10 to 90 % 0.775 to 1.027, sum 0.932; under 0.85 18.0 %, over 1.15  0.9 %; second reference median 0.950, sum 0.928
+    0 to    1 px from the replaced area: mean |error| over the raws 0.1448 of the pin, share over 1.25 x 3.67 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0122 of the pin, share over 1.25 x 2.27 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0072 of the pin, share over 1.25 x 0.85 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0017 of the pin, share over 1.25 x 0.14 %
+  bright places: light over the raws median 0.973, 10 to 90 % 0.795 to 1.029; under 0.9: 48, over 1.1: 1 of 169
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 4.45 / 0.34 %
+
+== dfly-f1
+  light  0.30 to  0.50 of the pin,   100624 px: over the raws median 0.922, 10 to 90 % 0.655 to 1.072, sum 0.897; under 0.85 33.8 %, over 1.15  4.9 %; second reference median 0.906, sum 0.873
+  light  0.50 to  0.75 of the pin,    61392 px: over the raws median 0.906, 10 to 90 % 0.644 to 1.066, sum 0.884; under 0.85 36.5 %, over 1.15  4.5 %; second reference median 0.883, sum 0.857
+  light  0.75 to  1.00 of the pin,    36100 px: over the raws median 0.923, 10 to 90 % 0.645 to 1.079, sum 0.898; under 0.85 33.5 %, over 1.15  4.8 %; second reference median 0.900, sum 0.881
+  light  1.00 to  1.50 of the pin,    42232 px: over the raws median 0.956, 10 to 90 % 0.712 to 1.104, sum 0.943; under 0.85 24.1 %, over 1.15  6.7 %; second reference median 0.930, sum 0.921
+  light  1.50 to  2.50 of the pin,    41788 px: over the raws median 0.988, 10 to 90 % 0.822 to 1.126, sum 0.988; under 0.85 13.2 %, over 1.15  8.1 %; second reference median 0.968, sum 0.970
+  light  2.50 to  5.00 of the pin,    39480 px: over the raws median 1.011, 10 to 90 % 0.907 to 1.144, sum 1.026; under 0.85  3.6 %, over 1.15  9.4 %; second reference median 0.991, sum 1.004
+  light  5.00 to 10.00 of the pin,    25796 px: over the raws median 1.020, 10 to 90 % 0.952 to 1.134, sum 1.036; under 0.85  0.8 %, over 1.15  8.2 %; second reference median 1.007, sum 1.025
+  light 10.00 to 999.00 of the pin,    10968 px: over the raws median 1.013, 10 to 90 % 0.955 to 1.099, sum 1.016; under 0.85  1.6 %, over 1.15  3.8 %; second reference median 1.004, sum 1.008
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0830 of the pin, share over 1.25 x 3.02 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0133 of the pin, share over 1.25 x 2.23 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0074 of the pin, share over 1.25 x 0.89 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0017 of the pin, share over 1.25 x 0.14 %
+  bright places: light over the raws median 0.982, 10 to 90 % 0.773 to 1.041; under 0.9: 44, over 1.1: 2 of 169
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 4.69 / 0.33 %
+
+== dfly-f4
+  light  0.30 to  0.50 of the pin,   100624 px: over the raws median 0.974, 10 to 90 % 0.756 to 1.141, sum 0.966; under 0.85 20.3 %, over 1.15  9.4 %; second reference median 0.959, sum 0.938
+  light  0.50 to  0.75 of the pin,    61392 px: over the raws median 0.974, 10 to 90 % 0.762 to 1.145, sum 0.970; under 0.85 19.0 %, over 1.15  9.5 %; second reference median 0.954, sum 0.942
+  light  0.75 to  1.00 of the pin,    36100 px: over the raws median 0.988, 10 to 90 % 0.765 to 1.151, sum 0.985; under 0.85 17.5 %, over 1.15 10.1 %; second reference median 0.971, sum 0.968
+  light  1.00 to  1.50 of the pin,    42232 px: over the raws median 1.009, 10 to 90 % 0.868 to 1.175, sum 1.025; under 0.85  8.1 %, over 1.15 12.2 %; second reference median 0.990, sum 1.003
+  light  1.50 to  2.50 of the pin,    41788 px: over the raws median 1.020, 10 to 90 % 0.922 to 1.177, sum 1.045; under 0.85  3.0 %, over 1.15 12.4 %; second reference median 1.004, sum 1.024
+  light  2.50 to  5.00 of the pin,    39480 px: over the raws median 1.029, 10 to 90 % 0.947 to 1.180, sum 1.057; under 0.85  0.9 %, over 1.15 13.2 %; second reference median 1.010, sum 1.035
+  light  5.00 to 10.00 of the pin,    25796 px: over the raws median 1.033, 10 to 90 % 0.971 to 1.164, sum 1.055; under 0.85  0.4 %, over 1.15 11.4 %; second reference median 1.020, sum 1.044
+  light 10.00 to 999.00 of the pin,    10968 px: over the raws median 1.021, 10 to 90 % 0.958 to 1.117, sum 1.025; under 0.85  1.6 %, over 1.15  5.9 %; second reference median 1.010, sum 1.017
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0803 of the pin, share over 1.25 x 4.56 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0126 of the pin, share over 1.25 x 1.98 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0073 of the pin, share over 1.25 x 0.87 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0017 of the pin, share over 1.25 x 0.14 %
+  bright places: light over the raws median 1.003, 10 to 90 % 0.844 to 1.064; under 0.9: 21, over 1.1: 4 of 169
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 4.28 / 0.28 %
+
+== dfly-f16
+  light  0.30 to  0.50 of the pin,   100624 px: over the raws median 1.005, 10 to 90 % 0.848 to 1.211, sum 1.034; under 0.85 10.2 %, over 1.15 15.0 %; second reference median 0.992, sum 1.006
+  light  0.50 to  0.75 of the pin,    61392 px: over the raws median 1.015, 10 to 90 % 0.888 to 1.201, sum 1.045; under 0.85  6.3 %, over 1.15 14.5 %; second reference median 1.000, sum 1.024
+  light  0.75 to  1.00 of the pin,    36100 px: over the raws median 1.021, 10 to 90 % 0.908 to 1.211, sum 1.053; under 0.85  4.8 %, over 1.15 15.2 %; second reference median 1.005, sum 1.040
+  light  1.00 to  1.50 of the pin,    42232 px: over the raws median 1.030, 10 to 90 % 0.929 to 1.218, sum 1.066; under 0.85  2.4 %, over 1.15 15.9 %; second reference median 1.013, sum 1.046
+  light  1.50 to  2.50 of the pin,    41788 px: over the raws median 1.029, 10 to 90 % 0.935 to 1.201, sum 1.065; under 0.85  1.7 %, over 1.15 14.3 %; second reference median 1.011, sum 1.040
+  light  2.50 to  5.00 of the pin,    39480 px: over the raws median 1.029, 10 to 90 % 0.946 to 1.186, sum 1.061; under 0.85  0.7 %, over 1.15 13.2 %; second reference median 1.009, sum 1.037
+  light  5.00 to 10.00 of the pin,    25796 px: over the raws median 1.027, 10 to 90 % 0.963 to 1.161, sum 1.051; under 0.85  0.4 %, over 1.15 11.0 %; second reference median 1.016, sum 1.040
+  light 10.00 to 999.00 of the pin,    10968 px: over the raws median 1.014, 10 to 90 % 0.952 to 1.112, sum 1.019; under 0.85  1.6 %, over 1.15  5.4 %; second reference median 1.004, sum 1.011
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0807 of the pin, share over 1.25 x 7.84 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0121 of the pin, share over 1.25 x 2.12 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0072 of the pin, share over 1.25 x 0.85 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0017 of the pin, share over 1.25 x 0.14 %
+  bright places: light over the raws median 1.017, 10 to 90 % 0.974 to 1.088; under 0.9: 3, over 1.1: 15 of 169
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 4.09 / 0.29 %
+
+A PLACE BY PLACE (reviewer definition: light over 0.6 of the pin, 48 px, sigma 2 half px), light over the DEFAULT, peak over 10
+  dfly-rank  min 0.685 median 0.879 max 0.982; off the default by over 3 %: 20 of 23 (lower 20, higher 0), by over 5 %: 19, 10 %: 14; under 0.9 of the raws 19; mean |log| over the raws 0.1665, the default 0.0356
+  dfly-f1    min 0.998 median 1.039 max 1.070; off the default by over 3 %: 19 of 23 (lower 0, higher 19), by over 5 %: 5, 10 %: 0; under 0.9 of the raws 0; mean |log| over the raws 0.0243, the default 0.0356
+  dfly-f4    min 1.017 median 1.070 max 1.146; off the default by over 3 %: 21 of 23 (lower 0, higher 21), by over 5 %: 15, 10 %: 3; under 0.9 of the raws 0; mean |log| over the raws 0.0408, the default 0.0356
+  dfly-f16   min 1.016 median 1.063 max 1.219; off the default by over 3 %: 21 of 23 (lower 0, higher 21), by over 5 %: 15, 10 %: 6; under 0.9 of the raws 0; mean |log| over the raws 0.0460, the default 0.0356
+    (7628, 1018) 10256 px peak 20.5: over the raws dfly-off 0.988 dfly-rank 0.833 dfly-f1 1.029 dfly-f4 1.058 dfly-f16 1.060
+    (7894, 1048) 1752 px peak 13.0: over the raws dfly-off 0.999 dfly-rank 0.908 dfly-f1 1.037 dfly-f4 1.043 dfly-f16 1.040
+    (7096, 1098) 2284 px peak 12.6: over the raws dfly-off 0.924 dfly-rank 0.904 dfly-f1 0.987 dfly-f4 1.011 dfly-f16 1.023
+    (8160, 1152) 9992 px peak 19.6: over the raws dfly-off 0.943 dfly-rank 0.801 dfly-f1 1.000 dfly-f4 1.043 dfly-f16 1.046
+    (6390, 1472) 2612 px peak 10.3: over the raws dfly-off 1.001 dfly-rank 0.734 dfly-f1 1.041 dfly-f4 1.071 dfly-f16 1.064
+    (8422, 1558) 4876 px peak 18.4: over the raws dfly-off 0.963 dfly-rank 0.873 dfly-f1 0.993 dfly-f4 1.010 dfly-f16 1.010
+    (7966, 1520) 9720 px peak 19.4: over the raws dfly-off 0.994 dfly-rank 0.824 dfly-f1 1.048 dfly-f4 1.064 dfly-f16 1.056
+    (6808, 1542) 4916 px peak 21.0: over the raws dfly-off 0.997 dfly-rank 0.885 dfly-f1 1.036 dfly-f4 1.048 dfly-f16 1.035
+    (6458, 1546) 5592 px peak 19.0: over the raws dfly-off 1.010 dfly-rank 0.867 dfly-f1 1.043 dfly-f4 1.081 dfly-f16 1.078
+    (8492, 1564) 4064 px peak 14.9: over the raws dfly-off 1.023 dfly-rank 0.845 dfly-f1 1.021 dfly-f4 1.041 dfly-f16 1.039
+    (8936, 1670) 12364 px peak 15.8: over the raws dfly-off 0.991 dfly-rank 0.849 dfly-f1 1.032 dfly-f4 1.064 dfly-f16 1.082
+    (8882, 1572) 2268 px peak 11.4: over the raws dfly-off 0.933 dfly-rank 0.824 dfly-f1 0.972 dfly-f4 1.024 dfly-f16 1.137
+    (6494, 1580) 5204 px peak 15.9: over the raws dfly-off 0.983 dfly-rank 0.907 dfly-f1 1.017 dfly-f4 1.028 dfly-f16 1.022
+    (6854, 1622) 2816 px peak 13.4: over the raws dfly-off 0.964 dfly-rank 0.760 dfly-f1 1.006 dfly-f4 1.042 dfly-f16 1.068
+    (7508, 1640) 2748 px peak 11.7: over the raws dfly-off 0.935 dfly-rank 0.806 dfly-f1 1.000 dfly-f4 1.048 dfly-f16 1.074
+    (7584, 1626) 4336 px peak 24.8: over the raws dfly-off 0.990 dfly-rank 0.973 dfly-f1 0.996 dfly-f4 1.007 dfly-f16 1.008
+    (6908, 1678) 2508 px peak 14.8: over the raws dfly-off 0.923 dfly-rank 0.882 dfly-f1 0.949 dfly-f4 0.966 dfly-f16 0.981
+    (9304, 1872) 12220 px peak 17.7: over the raws dfly-off 0.949 dfly-rank 0.650 dfly-f1 1.001 dfly-f4 1.088 dfly-f16 1.115
+    (6674, 2706) 8096 px peak 16.7: over the raws dfly-off 1.037 dfly-rank 0.891 dfly-f1 1.062 dfly-f4 1.073 dfly-f16 1.076
+    (6536, 2706) 4048 px peak 18.8: over the raws dfly-off 0.968 dfly-rank 0.885 dfly-f1 0.998 dfly-f4 1.011 dfly-f16 1.006
+    (6374, 2740) 3700 px peak 11.3: over the raws dfly-off 0.908 dfly-rank 0.886 dfly-f1 0.943 dfly-f4 0.975 dfly-f16 0.997
+    (6214, 2744) 4220 px peak 14.6: over the raws dfly-off 0.942 dfly-rank 0.887 dfly-f1 0.984 dfly-f4 1.010 dfly-f16 1.002
+    (5950, 2788) 28208 px peak 18.5: over the raws dfly-off 0.979 dfly-rank 0.861 dfly-f1 1.013 dfly-f4 1.037 dfly-f16 1.031
+B median light over the raws, peak under 2: dfly-off 0.724; dfly-rank 0.992; dfly-f1 0.973; dfly-f4 0.983; dfly-f16 1.002
+OWN READING (reference ref, places cut at half their peak, sigma 1 half px): 297 places
+  peak  0.6 to  1.0,  67 places: dfly-off 0.089, under 0.9: 60, off the default over 3 %: 0; dfly-rank 0.123, under 0.9: 46, off the default over 3 %: 39; dfly-f1 0.094, under 0.9: 51, off the default over 3 %: 27; dfly-f4 0.107, under 0.9: 47, off the default over 3 %: 36; dfly-f16 0.122, under 0.9: 43, off the default over 3 %: 42
+  peak  1.0 to  2.0, 118 places: dfly-off 0.588, under 0.9: 82, off the default over 3 %: 0; dfly-rank 0.934, under 0.9: 45, off the default over 3 %: 71; dfly-f1 0.903, under 0.9: 57, off the default over 3 %: 64; dfly-f4 0.924, under 0.9: 51, off the default over 3 %: 68; dfly-f16 0.955, under 0.9: 36, off the default over 3 %: 72
+  peak  2.0 to  5.0,  65 places: dfly-off 0.740, under 0.9: 42, off the default over 3 %: 0; dfly-rank 0.898, under 0.9: 33, off the default over 3 %: 39; dfly-f1 0.934, under 0.9: 23, off the default over 3 %: 34; dfly-f4 0.958, under 0.9: 18, off the default over 3 %: 37; dfly-f16 0.968, under 0.9: 15, off the default over 3 %: 40
+  peak  5.0 to 10.0,  17 places: dfly-off 0.961, under 0.9: 5, off the default over 3 %: 0; dfly-rank 0.953, under 0.9: 6, off the default over 3 %: 3; dfly-f1 0.962, under 0.9: 3, off the default over 3 %: 2; dfly-f4 0.965, under 0.9: 2, off the default over 3 %: 2; dfly-f16 0.980, under 0.9: 2, off the default over 3 %: 4
+  peak 10.0 to 999.0,  30 places: dfly-off 0.957, under 0.9: 3, off the default over 3 %: 0; dfly-rank 0.926, under 0.9: 10, off the default over 3 %: 13; dfly-f1 0.963, under 0.9: 3, off the default over 3 %: 3; dfly-f4 0.966, under 0.9: 3, off the default over 3 %: 5; dfly-f16 0.966, under 0.9: 3, off the default over 3 %: 6
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: dfly-off        0 px; largest excess 0.020
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: dfly-rank       0 px; largest excess 0.018
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: dfly-f1         0 px; largest excess 0.019
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: dfly-f4         0 px; largest excess 0.019
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: dfly-f16        0 px; largest excess 0.019
+SMOOTH replaced surface (4 to 9 px structure under 3 % of the light, over 0.75 of the pin): 0 px
+GROUND beside a bright thing (raws under 0.03 of the pin everywhere within 6 px)
+    2 to  12 px: 0 px, too few
+   12 to  30 px,   49224 px: dfly-off mean 0.01198 99 % 0.03679; dfly-rank mean 0.01270 99 % 0.04208; dfly-f1 mean 0.01195 99 % 0.03552; dfly-f4 mean 0.01198 99 % 0.03153; dfly-f16 mean 0.01236 99 % 0.03562
+   30 to  60 px,  366756 px: dfly-off mean 0.01065 99 % 0.03407; dfly-rank mean 0.01053 99 % 0.03027; dfly-f1 mean 0.01059 99 % 0.03252; dfly-f4 mean 0.01051 99 % 0.02996; dfly-f16 mean 0.01051 99 % 0.02967
+   60 to 120 px, 1470844 px: dfly-off mean 0.00874 99 % 0.02329; dfly-rank mean 0.00871 99 % 0.02288; dfly-f1 mean 0.00874 99 % 0.02316; dfly-f4 mean 0.00873 99 % 0.02300; dfly-f16 mean 0.00872 99 % 0.02292

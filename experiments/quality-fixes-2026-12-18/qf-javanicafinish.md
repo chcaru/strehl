@@ -2,7 +2,7 @@
 
 > **Later findings, 2026-12-22:** the dark body's coloured speckle is the animal's own, not noise
 > ([qf-unionnoise.md](qf-unionnoise.md), not reviewed). The defect hunt on this picture and its haze finding
-> are in `qf-javanicahunt.md` (to come).
+> are in [qf-javanicahunt.md](qf-javanicahunt.md).
 
 > **Status, 2026-12-22: finished, not reviewed.** Pass 1's picture is the finished one. Three passes are no
 > better. The two repair programs were tried on the three passes, and both do what they should.

@@ -1,0 +1,45 @@
+p1 planes [0, 15, 30, 45, 61, 76, 91, 106] : 2108 sites, 0 left as still; with the travel set to nothing 15 and 2093
+   dark excess at 8 s of its sites: 1/10/50 %: [12.9 14.8 17.8]; under 3 DN: 2
+p2 planes [0, 15, 30, 45, 61, 76, 91, 106] : 3782 sites, 0 left as still; with the travel set to nothing 18 and 3764
+   dark excess at 8 s of its sites: 1/10/50 %: [11.1 13.2 16.6]; under 3 DN: 2
+p3 planes [0, 15, 30, 45, 61, 76, 91, 106] : 4079 sites, 0 left as still; with the travel set to nothing 19 and 4060
+   dark excess at 8 s of its sites: 1/10/50 %: [10.8 13.  16.4]; under 3 DN: 2
+dark planes [0, 1, 2, 3, 4, 5, 6, 7] : 36683 sites, 0 left as still; with the travel set to nothing 36 and 36647
+   dark excess at 8 s of its sites: 1/10/50 %: [ 8.   9.3 12.8]; under 3 DN: 0
+near20 planes [20, 21, 22, 23, 24, 25, 26, 27] : 2158 sites, 3 left as still; with the travel set to nothing 11 and 2150
+   dark excess at 8 s of its sites: 1/10/50 %: [13.3 15.1 18. ]; under 3 DN: 2
+near50 planes [50, 51, 52, 53, 54, 55, 56, 57] : 2194 sites, 4 left as still; with the travel set to nothing 20 and 2178
+   dark excess at 8 s of its sites: 1/10/50 %: [12.9 15.  17.9]; under 3 DN: 2
+near80 planes [80, 81, 82, 83, 84, 85, 86, 87] : 2184 sites, 11 left as still; with the travel set to nothing 19 and 2176
+   dark excess at 8 s of its sites: 1/10/50 %: [12.7 14.7 17.8]; under 3 DN: 2
+
+a. plane 0 eight times (5337 candidates): 0 mapped, 5337 left as still
+a. plane 30 eight times (3426 candidates): 0 mapped, 3426 left as still
+a. plane 52 eight times (6855 candidates): 0 mapped, 6855 left as still
+a. plane 76 eight times (5028 candidates): 0 mapped, 5028 left as still
+a. plane 106 eight times (2705 candidates): 0 mapped, 2705 left as still
+b. planes 20-27, light held in place: places lit in 5 or more of 8: 3
+   the program with no movement maps 0 of them (0 on places that are hot sites anyway), leaves 3 
+c. planes 20-27 as they are: 2158 sites; hot by the dark frames or a whole pass 2158; NEITHER 0
+   left as still 3
+b. planes 50-57, light held in place: places lit in 5 or more of 8: 3
+   the program with no movement maps 0 of them (0 on places that are hot sites anyway), leaves 3 
+c. planes 50-57 as they are: 2194 sites; hot by the dark frames or a whole pass 2194; NEITHER 0
+   left as still 4
+b. planes 80-87, light held in place: places lit in 5 or more of 8: 6
+   the program with no movement maps 0 of them (0 on places that are hot sites anyway), leaves 6 
+c. planes 80-87 as they are: 2184 sites; hot by the dark frames or a whole pass 2184; NEITHER 0
+   left as still 11
+whole p1: 2108 sites; hot by the dark frames or a whole pass 2108; NEITHER 0
+whole p2: 3782 sites; hot by the dark frames or a whole pass 3782; NEITHER 0
+whole p3: 4079 sites; hot by the dark frames or a whole pass 4079; NEITHER 0
+p1 & p2 1999, p1 & p3 2025, p2 & p3 3183, all 1949
+d. dark excess at 8 s (DN) | sites | in p1 map | in any map
+       5 to 8        28973      0      0
+       8 to 11       15932      0     68
+      11 to 15       14150    249   1591
+      15 to 20        9669   1370   2377
+      20 to 30        1746    454    628
+      30 to 60          16      7      9
+      60 to 100000      32     24     26
+   control: places with a dark excess of -5 or less (noise alone would be symmetric): 99

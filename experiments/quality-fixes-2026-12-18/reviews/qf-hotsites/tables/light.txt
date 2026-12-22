@@ -1,0 +1,23 @@
+samples 842594, with two witnesses within 0.75 px 834955
+dark surroundings, mapped, repaired: n 274892; real light on the site 1; of those LOST 0 (0.0 %); lost of all 0.0004 %; mark left 0 (0.0000 %); error over the witnesses 50/90/99/99.9 %: [1.  2.2 4.2 7.5]
+dark surroundings, decoys, null: n 544428; real light on the site 0; of those LOST 0 (0.0 %); lost of all 0.0531 %; mark left 322 (0.0591 %); error over the witnesses 50/90/99/99.9 %: [ 1.5  3.5  6.5 12. ]
+lit, mapped, repaired: n 4975; real light on the site 6; of those LOST 0 (0.0 %); lost of all 0.0000 %; mark left 1 (0.0201 %); error over the witnesses 50/90/99/99.9 %: [ 2.5  7.2 17.2 38.9]
+lit, decoys, null: n 10660; real light on the site 8; of those LOST 0 (0.0 %); lost of all 0.0563 %; mark left 0 (0.0000 %); error over the witnesses 50/90/99/99.9 %: [ 4.2 11.5 25.  47.8]
+the repairs that lost light: plane shot x y | before after ring | pass a, pass b over their rings | lost
+B
+plants' own factor over the frame's: 0.93 to 1.24
+usual   any place, dark        n  76715; excess median   13; error rms   2.4, unrepaired  18.3; 1/50/99 %: [-6.  0.  6.]; LOST 0.001 %; LEFT 0.056 %; light on the spot 0 DN median, share kept 0.00 median, 0.00 at the 5th percentile
+usual   any place, lit         n  91215; excess median   13; error rms   6.7, unrepaired  18.6; 1/50/99 %: [-21.   0.  14.]; LOST 0.000 %; LEFT 0.001 %; light on the spot 0 DN median, share kept 0.00 median, -0.60 at the 5th percentile
+usual   spot of light on dark  n  20273; excess median   13; error rms  12.3, unrepaired  18.9; 1/50/99 %: [-19. -12.  -4.]; LOST 39.817 %; LEFT 0.000 %; light on the spot 13 DN median, share kept 0.04 median, 0.00 at the 5th percentile
+usual   spot of light on lit   n  10902; excess median   13; error rms  14.9, unrepaired  19.3; 1/50/99 %: [-42.  -4.   4.]; LOST 2.513 %; LEFT 0.000 %; light on the spot 56 DN median, share kept 0.94 median, 0.00 at the 5th percentile
+strong  any place, dark        n  76715; excess median   64; error rms   2.5, unrepaired 105.0; 1/50/99 %: [-7.  0.  6.]; LOST 0.014 %; LEFT 0.077 %; light on the spot 0 DN median, share kept 0.00 median, 0.00 at the 5th percentile
+strong  any place, lit         n  91215; excess median   64; error rms   7.9, unrepaired 104.8; 1/50/99 %: [-22.   0.  21.]; LOST 0.022 %; LEFT 0.014 %; light on the spot 0 DN median, share kept 0.00 median, -0.10 at the 5th percentile
+strong  spot of light on dark  n  20273; excess median   65; error rms  14.0, unrepaired 104.6; 1/50/99 %: [-25. -13. -10.]; LOST 60.183 %; LEFT 0.000 %; light on the spot 13 DN median, share kept 0.00 median, 0.00 at the 5th percentile
+strong  spot of light on lit   n  10902; excess median   64; error rms  25.2, unrepaired 105.4; 1/50/99 %: [-77. -18.  12.]; LOST 21.794 %; LEFT 0.000 %; light on the spot 56 DN median, share kept 0.54 median, 0.00 at the 5th percentile
+
+# the 16 planes of the lane's 23 cases
+samples 385150, with two witnesses within 0.75 px 380511
+dark surroundings, mapped, repaired: n 124385; real light on the site 3; of those LOST 0 (0.0 %); lost of all 0.0000 %; mark left 0 (0.0000 %); error over the witnesses 50/90/99/99.9 %: [1.  2.2 4.5 7.5]
+dark surroundings, decoys, null: n 246320; real light on the site 0; of those LOST 0 (0.0 %); lost of all 0.0536 %; mark left 132 (0.0536 %); error over the witnesses 50/90/99/99.9 %: [ 1.5  3.5  6.8 12.2]
+lit, mapped, repaired: n 3099; real light on the site 12; of those LOST 0 (0.0 %); lost of all 0.0000 %; mark left 0 (0.0000 %); error over the witnesses 50/90/99/99.9 %: [ 2.5  7.2 15.8 33.4]
+lit, decoys, null: n 6707; real light on the site 6; of those LOST 0 (0.0 %); lost of all 0.0000 %; mark left 0 (0.0000 %); error over the witnesses 50/90/99/99.9 %: [ 4.2 11.2 23.5 37.1]

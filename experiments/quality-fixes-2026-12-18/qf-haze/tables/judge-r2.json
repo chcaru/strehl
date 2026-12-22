@@ -1,0 +1,230 @@
+{
+ "default": {
+  "kept": {
+   "lost by default (master)": {
+    "light": 1.149566650390625,
+    "light10": 1.0076409578323364,
+    "blocks": 3,
+    "median": 0.09377078711986542,
+    "u3": 1.0,
+    "u6": 1.0
+   },
+   "held, dark": {
+    "light": 0.983160138130188,
+    "light10": 0.9343645572662354,
+    "blocks": 237,
+    "median": 1.0557037591934204,
+    "u3": 0.0,
+    "u6": 0.0
+   },
+   "all textured": {
+    "light": 0.9926367402076721,
+    "light10": 0.9442457556724548,
+    "blocks": 616,
+    "median": 1.0717265605926514,
+    "u3": 0.00487012987012987,
+    "u6": 0.022727272727272728
+   }
+  },
+  "black_px_on_animal": 148,
+  "px_under_a_quarter": 0,
+  "ground_blocks": 1499,
+  "ground_median_ratio": 1.0,
+  "ground_999_ratio": 1.0,
+  "bright_px": 915,
+  "bright_ratio": 1.0,
+  "ring_ratio": 1.0,
+  "body_light_ratio_median": 1.0,
+  "dark_spots_per_1000": 59.22609334203655
+ },
+ "perlevel": {
+  "kept": {
+   "lost by default (master)": {
+    "light": 1.149688959121704,
+    "light10": 1.0127431154251099,
+    "blocks": 3,
+    "median": 0.09293495118618011,
+    "u3": 1.0,
+    "u6": 1.0
+   },
+   "held, dark": {
+    "light": 0.9842594861984253,
+    "light10": 0.9431459307670593,
+    "blocks": 237,
+    "median": 1.059187650680542,
+    "u3": 0.0,
+    "u6": 0.0
+   },
+   "all textured": {
+    "light": 0.9927451610565186,
+    "light10": 0.9486101865768433,
+    "blocks": 616,
+    "median": 1.0734007358551025,
+    "u3": 0.00487012987012987,
+    "u6": 0.017857142857142856
+   }
+  },
+  "black_px_on_animal": 61,
+  "px_under_a_quarter": 0,
+  "ground_blocks": 1499,
+  "ground_median_ratio": 3.035383520214339,
+  "ground_999_ratio": 1.5437928348721166,
+  "bright_px": 915,
+  "bright_ratio": 1.0000402927398682,
+  "ring_ratio": 1.0000118017196655,
+  "body_light_ratio_median": 1.0000000885671847,
+  "dark_spots_per_1000": 59.124102480417754
+ },
+ "own1": {
+  "kept": {
+   "lost by default (master)": {
+    "light": 1.1708142757415771,
+    "light10": 0.9822513461112976,
+    "blocks": 3,
+    "median": 0.0010804354678839445,
+    "u3": 1.0,
+    "u6": 1.0
+   },
+   "held, dark": {
+    "light": 0.982670783996582,
+    "light10": 0.9322857856750488,
+    "blocks": 237,
+    "median": 1.0780813694000244,
+    "u3": 0.0,
+    "u6": 0.0
+   },
+   "all textured": {
+    "light": 0.9939014911651611,
+    "light10": 0.9486565589904785,
+    "blocks": 616,
+    "median": 1.085856556892395,
+    "u3": 0.006493506493506494,
+    "u6": 0.037337662337662336
+   }
+  },
+  "black_px_on_animal": 112,
+  "px_under_a_quarter": 0,
+  "ground_blocks": 1499,
+  "ground_median_ratio": 1.3194358640819408,
+  "ground_999_ratio": 4.430617064186695,
+  "bright_px": 915,
+  "bright_ratio": 1.008492350578308,
+  "ring_ratio": 1.0039420127868652,
+  "body_light_ratio_median": 1.0,
+  "dark_spots_per_1000": 62.44390502610966
+ },
+ "own1s0.5": {
+  "kept": {
+   "lost by default (master)": {
+    "light": 1.1380376815795898,
+    "light10": 0.9734253883361816,
+    "blocks": 3,
+    "median": 0.13146427273750305,
+    "u3": 1.0,
+    "u6": 1.0
+   },
+   "held, dark": {
+    "light": 0.9838287234306335,
+    "light10": 0.923977255821228,
+    "blocks": 237,
+    "median": 1.076694369316101,
+    "u3": 0.0,
+    "u6": 0.0
+   },
+   "all textured": {
+    "light": 0.9931735992431641,
+    "light10": 0.9425635933876038,
+    "blocks": 616,
+    "median": 1.0907007455825806,
+    "u3": 0.00487012987012987,
+    "u6": 0.01461038961038961
+   }
+  },
+  "black_px_on_animal": 162,
+  "px_under_a_quarter": 4,
+  "ground_blocks": 1499,
+  "ground_median_ratio": 1.1063675743916896,
+  "ground_999_ratio": 1.0096360652885445,
+  "bright_px": 915,
+  "bright_ratio": 1.0063973665237427,
+  "ring_ratio": 1.0034593343734741,
+  "body_light_ratio_median": 0.9996158820234234,
+  "dark_spots_per_1000": 62.20932604438642
+ },
+ "own1s0.5-gate": {
+  "kept": {
+   "lost by default (master)": {
+    "light": 1.1374239921569824,
+    "light10": 0.973298966884613,
+    "blocks": 3,
+    "median": 0.14200857281684875,
+    "u3": 1.0,
+    "u6": 1.0
+   },
+   "held, dark": {
+    "light": 0.983758270740509,
+    "light10": 0.9242967963218689,
+    "blocks": 237,
+    "median": 1.0778071880340576,
+    "u3": 0.0,
+    "u6": 0.0
+   },
+   "all textured": {
+    "light": 0.9931172728538513,
+    "light10": 0.9426456689834595,
+    "blocks": 616,
+    "median": 1.092390537261963,
+    "u3": 0.00487012987012987,
+    "u6": 0.01461038961038961
+   }
+  },
+  "black_px_on_animal": 164,
+  "px_under_a_quarter": 4,
+  "ground_blocks": 1499,
+  "ground_median_ratio": 1.1238283673047849,
+  "ground_999_ratio": 1.1333039760269765,
+  "bright_px": 915,
+  "bright_ratio": 1.0063973665237427,
+  "ring_ratio": 1.0034373998641968,
+  "body_light_ratio_median": 0.9995881349448104,
+  "dark_spots_per_1000": 62.20932604438642
+ },
+ "ratio4": {
+  "kept": {
+   "lost by default (master)": {
+    "light": 1.1241199970245361,
+    "light10": 0.9673455953598022,
+    "blocks": 3,
+    "median": 0.13667671382427216,
+    "u3": 1.0,
+    "u6": 1.0
+   },
+   "held, dark": {
+    "light": 0.9782491326332092,
+    "light10": 0.9170202016830444,
+    "blocks": 237,
+    "median": 1.0607948303222656,
+    "u3": 0.0,
+    "u6": 0.0
+   },
+   "all textured": {
+    "light": 0.9900335073471069,
+    "light10": 0.9306999444961548,
+    "blocks": 616,
+    "median": 1.076411485671997,
+    "u3": 0.00487012987012987,
+    "u6": 0.017857142857142856
+   }
+  },
+  "black_px_on_animal": 170,
+  "px_under_a_quarter": 0,
+  "ground_blocks": 1499,
+  "ground_median_ratio": 1.1547023687358047,
+  "ground_999_ratio": 1.0727304439155365,
+  "bright_px": 915,
+  "bright_ratio": 1.0028393268585205,
+  "ring_ratio": 1.0017516613006592,
+  "body_light_ratio_median": 0.9994301470221263,
+  "dark_spots_per_1000": 60.85794712793734
+ }
+}
