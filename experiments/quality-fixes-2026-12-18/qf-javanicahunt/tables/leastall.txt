@@ -1,0 +1,2 @@
+lost 266 blocks; share of pixels on the least light, quartiles [0.56 0.74 0.93] ; offset in stops [-0.63 -0.25 -0.1 ]
+held 266 blocks; share of pixels on the least light, quartiles [0.52 0.62 0.71] ; offset in stops [-0.17 -0.06  0.06]

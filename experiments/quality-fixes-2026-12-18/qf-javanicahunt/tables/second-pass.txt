@@ -1,0 +1,89 @@
+r00 c00 | smooth round patch with a hard edge at (418,735); olive textureless haze above the white crumb, (370..530,150..265); behind the leg a dark red out-of-focus band (320..360,240..700), its upper end cut straight at y 240
+r00 c02 | small broken black patch at the hair base (1180,655); blurred hair-base ghosts (1045,655), (1125,665); brown smudge outside the outline (1250,630)
+r02 c00 | ringed dark dot (441,1475); ringed green dot (166,1494); red flat patch (188,1470), under a crumb
+r02 c02 | dark skin (1040..1260,820..1060) has little texture, black-green; nothing else obvious
+r00 c04 | two ringed dots on the ground: (1966,370), (2146,22), each with the key's grey disc
+r00 c06 | behind the leg a dark red out-of-focus band (2550..2700,0..620); grey collars round the hairs over the ground (known, key); ringed dot (2901,46)
+r02 c04 | haze both sides of the rim, right (2030..2400,1000..1600) with hard steps, left (1930..2070,1010..1300); violet-blue ringed dots (2120..2210,1076..1118), (2142,1118), (1978,1182), (2300,1050); violet patches on the rim (2045,1145), (2090,1475); haze below left (2090..2240,1450..1600), blue skin turned olive
+r02 c06 | known dotted green line (2445..2620,1140..1275); veil in the deep gap (2520..2800,1500..1600), brown, no texture; red ridge with fine dots
+r00 c08 | greenish veil at the corner of leg and pronotum (3480,410); hair (3440,450) pink and flat beside sharp ones
+r00 c10 | out-of-focus green blob on the ground (4538,120); smooth veiled bands both sides of the yellow ridge (4200..4650,260..400), no texture, greenish; flat brown band at the edge of a dent (4430,560)
+r00 c12 | ringed dot (5373,537); ripples along two bright edge fibres (4960,115), (4900,195); otherwise nothing obvious
+r00 c14 | ringed glint with a bow above it at the outline (5875,622); red and green ground dot (6286,373); ringed dots (5940,747), (6343,775)
+r02 c08 | smooth red-brown band without texture (3650..3680,840..950); otherwise nothing obvious
+r02 c10 | many ringed dots, strongest (4070,1008), (4736,909); fine ripples in the dark cells; nothing else obvious
+r02 c12 | ringed dots (4893,1312), (5243,1461), (5264,1354), (5286,1356); scratches with orange and blue sides (real)
+r02 c14 | smooth yellow-green parts between the fringe hairs (6140..6190,1110..1180), looks out of focus; dark olive veil outside the outline (6170..6230,850..930); nothing else obvious
+r02 c16 | faint grey wisp on the ground (6615,830); eye border soft, brown-olive and without texture (6850..7050,850..1200); ripples along green ridges (6960,1530)
+r02 c18 | round blue patch with a hard edge in the eye (7887,1302); eye facets uneven: sharp in patches, smooth between; ripples round the fibre (7545,980)
+r02 c20 | ringed dots (8066,1254), (8088,820); smooth tan film across the antenna's base (8000..8120,1330..1420) without texture; veil at (8040,1310)
+r00 c18 | antenna joint: smooth red-brown areas beside sharp hairs (7650..7750,0..200); dark hatching at the bristle's end (7860,335); ringed dot (7922,667)
+r00 c20 | red and blue ringed glint (8046,785); ripples round four bright bristles at the outline (8050..8065,530..620)
+r04 c00 | square, cut edges on bright yellow-green pit glints: (385,2280), (40,2320), (450,1760); vertical soft violet band (595,1600..2400); shadow beside pits without texture (400..480,2170..2260)
+r04 c02 | ringed dot (1208,2135); red dots with dark holes (1345,2278); smooth olive in the pits; soft violet patch (1080,2230)
+r04 c04 | grey-brown soft spindle (2057,1800) on sharp blue skin; dark smooth patch round (1930..2000,2070..2200), green veil by the crumb; soft red band along the rim (2360..2400,1700..1850)
+r04 c06 | one lone white pixel (2465,2259); smooth green patch above the turquoise field (2850..2950,1690..1750) with cut slivers along its lower edge; orange dot without texture (2929,1796)
+r04 c08 | ringed glints beside the white flake (3362,2340), (3306,2338), also (3508,2100), (3988,2162); nothing else obvious
+r04 c10 | lone ringed pixels (4460,2094), (4287,2258), (4545,2048); olive discs beside flakes (4730,2060), (4290,2160)
+r04 c12 | smooth round patch with a hard edge (5352,2088); smear with dark rings at a scratch (5026,2045); ringed dots (5405,1941), (5460,1642)
+r04 c14 | nothing obvious but ringed dots (6202,2030), (6377,2000), (6098,2249)
+r04 c16 | smooth round patch with a hard edge (6661,2142); one yellow pixel (6606,1736); ringed dots (6858,2056), (6933,2036); olive discs with steps round hairs (7060,2290), (7085,2360)
+r04 c18 | smooth green parts between the hairs below the eye (7600..7680,1690..1790), out of focus
+r04 c20 | two out-of-focus blobs at the head's front, yellow (8420,1985) 60 x 90 px and brown (8440,1955); magenta-red hatching on a hair (8322,2090); green veil (8160,2320)
+r06 c20 | known blob (8560,2490), 150 px; soft green-red hairs below it (8580,2632), (8560,2690); black hole with cut edges in the pit (8110,2420)
+r06 c00 | smooth round patch with a hard edge (144,2684); two ringed dots (313,2910), (318,2920); known black key holes with scalloped edges (100..160,2870), (450..620,3040..3200); smooth grey-blue discs round the flakes (470,2640), (210,2920)
+r06 c02 | known key holes (1290..1330,2570..2700), (1260..1400,2930..3040), (1000,3170); smooth teal field round the white flake (1390,3040); smooth blue patch (905,3140)
+r06 c04 | known key holes, the largest of the picture (1830..2130,2600..2900); smooth teal discs round the orange crumb (2020,2770); smooth violet-grey patch (1940..2000,2950..2980)
+r06 c06 | smooth dark gap along the rim (2500,3000..3190) with a straight cut edge; dark patches (2750,2660); ringed dots (2634,2842), (2717,3140), (2875,2442); nothing else obvious
+r06 c08 | red dot (3596,2410); olive discs beside crumb and hair (3620,2540); small black key cracks (3850,2980), (3700,3140)
+r06 c10 | known dotted green line (4290..4330,2520..2560); ringed dots (4205,3061), (4502,2710), (4581,2768); key cracks (4290,2820), (4480,2850)
+r06 c12 | olive discs without texture round the flakes (5150,2780), (5270,2900), (4830,2840); ringed dots (5280,2867), (5191,2621), (4948,2459); known key cracks (4835,2845)
+r06 c14 | olive-black patches without texture beside glints (6170,2660), (6180,2560), (5770,2760); ringed dots (6022,2880), (6238,2702), (6193,3117); one lone pixel (6175,2651)
+r06 c16 | dark smooth patches (6980,2900), (6880,2650); dark red place with a blue edge (6490,2415); nothing else obvious
+r06 c18 | smooth teal bands along the fold (7300..7700,2470..2620), out of focus; brown upright fragments with cut edges in the pit (7960,2465); small dark red round place (7329,2879)
+r08 c18 | dark veil along the ridge (7600,3580); soft green strip (7540..7760,3500..3750); red dot (7727,3498)
+r08 c20 | flat grey patch between hair and antenna (8480,3460); one white pixel (8695,3776); soft bristle ends with coloured rims (8265,3870), (8675,3547); known scalloped rim of the ground key
+r00 c16 | ground: two lone dots (6482,276), (6664,555); two green ringed dots off the head's edge (7048,762); brown veil 25 px wide outside the orange edge
+r08 c00 | known dotted green line (40..420,3205..3222); known key holes and scalloped discs over most of the sheet; teal smooth patch beside the pit (440,3350)
+r08 c02 | dark red round patch 24 px (1555,3524) unlike its surroundings; known key holes; ringed dot (1288,3648); black dents beside the crumb (1210,3370)
+r08 c04 | dark red round patch 24 px (2080,3502); smooth dark disc round the crumb (2010,3620); known key holes; soft grey patch on black (2020,3310); violet curve soft (2300..2400,3890..3980)
+r08 c06 | dark smooth gap with cut edge along the rim (2510,3200..3530); round dark patch at the crumb (2530,3630); small key cracks (3000,3300), (3150,3240)
+r08 c08 | smooth olive-black patches beside the glint (3830,3340) and the flake (3700,3950); nothing else obvious
+r08 c10 | smooth olive-black patches beside the flakes (4320,3430), (4500,3690), (4370,3870); ringed dots (4594,3697), (4235,3725), (4499,3901); nothing else obvious
+r08 c12 | olive-black patches beside glints (4950,3520); key cracks (5250,3760), (4970,3820); ringed dots (5381,3585), (5374,3963), (4872,3257)
+r08 c14 | smooth round patch with a hard edge (5794,3452); known dotted line (6055,3515); ringed dots (5797,3777), (6277,3766); brown smear (5838,3860); orange veil round the crumb (6345,3780)
+r08 c16 | orange veil round the crumb in the hair comb (6850,3950); dark red smooth place (6830,3565); nothing else obvious
+r10 c00 | soft violet patches (320,4395), (40,4440), (330..370,4380); black straight gap under the ridge with blurred orange crumbs (365,4320), (630,4265), real gap; known key holes
+r10 c02 | known key holes and discs (most of the lower half); soft violet band (1050..1180,4220); grey patch on black (1160,4600); black line under the ridge
+r10 c04 | known dotted green lines (1980..2045,4390..4420), (2100..2160,4340..4362), (1805,4330 red); known key holes (1950..2100,4320..4600); soft grey-violet patch (1780..1820,4270..4300)
+r10 c06 | smooth round patch with a hard edge (2930,4528); olive-black field without texture beside the orange crumbs (2850..3000,4180..4400), (3000..3150,4600..4800); known dotted line (2400..2570,4600..4720); blue strokes (3130,4655); flat teal patch (2670,4635)
+r10 c08 | olive field without texture round the large flake (3650..3850,4180..4420), the most plain of its kind; dark teal round patch 24 px (3697,4237); two soft grey patches (3825,4255), (3610,4265); key holes at the left edge
+r10 c10 | fine ripples beside the bright fibre (4350,4110); smooth dark patches either side of the fibre (4390,4150); ringed dots (4122,4031), (4188,4725), (4213,4795)
+r10 c12 | blue-green soft patch 24 px (5530,4472) unlike its red surroundings; violet haze round the fibre's end (4800..4830,4600..4680); ringed dot (5452,4172)
+r10 c14 | smooth green in the pits, out of focus; ringed dots (6283,4533), (5891,4326), (5870,4735)
+r10 c16 | cream haze under the hair comb (6950..7150,4480..4640) with a soft edge, no hair detail; dark smooth patch (6780,4640); teal smooth streaks (6850,4700)
+r10 c18 | small grey-green round patch with square cells (7348,4383); lone ringed dot on ground (7377,4506); soft orange below the eye's tip (7620,4320), out of focus
+r10 c20 | antenna: soft from (8620,4000) to (8650,4250), flat grey strip (8635,4245), smooth red-brown (8600,4200); hairs with magenta cores and green rims (8660,4050), (8705,4230); ringed dots (8652,4470), (8902,4681)
+r12 c00 | known dotted green line (40..420,5093..5263); known key holes and discs over most of the sheet
+r12 c02 | known dotted green line (1170..1460,4900..5052); known key holes (880,5210), (1410,5420); faint red patch (820,5020)
+r12 c04 | smooth round patch with a hard edge (1992,4852); one orange soft spot (2248,5375); known key holes; ringed dots (2368,4823), (2278,5043)
+r12 c06 | smooth teal field without texture against the bright flakes across the seam (3000..3150,5080..5200); brown flat haze (3150..3200,5000..5230); hatching with a cut edge (2660,5475) beside a blue-white glint; known key holes
+r12 c08 | WORST haze seen: large olive and brown cloudy field right of the two white flakes (3200..3500,4800..5230) without skin texture; lone red dashes (3338,4868); red outline of the flakes; known dark line round them
+r12 c10 | round blue patch 24 px (4350,5137) on red ridge; flat olive field (4750,5200); ringed dots (3525,5221), (4675,5003)
+r12 c12 | grey-blue soft smear at the ridge's top (5205,5260); ringed dots (5179,4819), (5502,5487), (5090,5283); nothing else obvious
+r12 c14 | one white pixel (5790,5340); ringed dots (6205,5501), (6263,5518), (5780,5543); hatching (5900,5240)
+r12 c16 | soft teal and pink folds in the pit at the edge (6850,4850), out of focus; ringed dots (6590,5437), (6786,5082), (6730,5403)
+r12 c18 | antenna tip sharp; ground: one lone green dot (7896,5301) with rings; nothing else obvious
+r12 c20 | ground: two groups of coloured dots with rings (8440,5021), (8340,5388); antenna edge flat brown-grey strip (8680,4800..5050) and (8690,5230..5500)
+r12 c22 | ground: known dotted green line (9300..9500,5497..5600); lone dots (9050,5107), (9025,5576); soft orange-brown flaps on the antenna (8850,5040), (8855,5390)
+r14 c00 | dark smooth disc 130 px round the white crumb (710,5760) with a grey-violet field above (700,5650); shadow blobs of the key; pits' far walls sharp
+r14 c02 | dark red round patch 24 px (1103,5878); yellow-green clumps with ragged cut edges (850..950,6200..6330)
+r14 c04 | yellow-green SQUARE with stepped black edges (1912,6262), 25 x 22 px; smooth olive disc round it (1950,6290); cut green arc in a pit (2070,5855)
+r14 c06 | smooth green patch (2560..2700,5950..5960); two ringed dot groups (2543,6218), (2472,6310); soft teal fold (2900..3000,6100..6330)
+r14 c08 | dark blue-green round patch 24 px (3272,6156) on brown; smooth olive triangle against the crumbs (3580,5690); brown field without texture (3700..3800,5620); known key holes (3805,5985)
+r14 c10 | dark blue round place 20 px (4433,5897) beside white crumbs; olive-black patches beside the glints; rings near (4438,5858)
+r14 c12 | leg behind the edge: soft dark red with hairs, out of focus (5250..5500,6170..6330); soft green ridge; ringed dots (5015,6233), (5255,6303), (4835,6170)
+r14 c14 | rippled cut lines on a green glint (5915,5690); olive smooth field (6200,5640); soft ridge; ringed dots (5730,6054), (5880,5996)
+r14 c16 | olive-brown smooth disc round the white crumbs (6440,5660..5740); ringed dot (6635,5727); soft rim
+r14 c18 | ripples round the white flake (7985,5697); nothing else obvious
+r14 c20 | pale out-of-focus blobs on the ground: (8230,5650), (8370,5625), (8485,5930), (8526,6005); red ringed dots (8568,5877), (8548,5960)
