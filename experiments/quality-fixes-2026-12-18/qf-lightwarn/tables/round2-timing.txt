@@ -1,0 +1,45 @@
+pw-timing.py; ui-tests.exe sha256: before a290351cf521ba2e082a4860053a3e68c6d724fdf5ac49ca3dca1a7f65bcba9c  after a492d4a31994f1a44564300db04d764ef9887fd70fae36fae0051a521e953841  
+idle_s=970 wow=0 cpu_load=67 time=18:46
+== 0 before exit 0 idle_s=1,116 wow=0 cpu_load=62 time=18:48
+test app::station_capture::tests::capture_flight_feed_sweeps ... capture_flight_feed_cpu_ms_per_frame [0.47291875, 0.33190875, 0.32346875, 0.72428, 0.7859162499999999, 0.372645] min=0.323 final_vertices=11262
+capture_flight+long_feed_cpu_ms_per_frame [0.33232375, 0.3353125, 0.51595875, 0.471455, 0.7041775, 0.8845600000000001] min=0.332 final_vertices=11286
+capture_flight+retakes_feed_cpu_ms_per_frame [4.245970000000001, 0.41422875000000003, 0.38311375, 0.37746375000000004, 0.40187, 0.3709325] min=0.371 final_vertices=12080
+test app::station_capture::tests::capture_station_pointer_sweeps ... capture_plan_cpu_ms_per_frame [0.557875, 0.608625, 1.11302125, 0.6073887499999999, 1.785775, 0.4852087500000001] min=0.485 final_vertices=12728
+capture_flight_cpu_ms_per_frame [0.380195, 2.6934575, 0.5195175, 0.551625, 0.37085500000000005, 0.3570075] min=0.357 final_vertices=11620
+capture_flight+long_cpu_ms_per_frame [1.0634225000000002, 0.3246175, 0.36774, 0.368035, 0.39766375, 0.61421375] min=0.325 final_vertices=15074
+== 1 after exit 0 idle_s=1,125 wow=0 cpu_load=100 time=18:48
+test app::station_capture::tests::capture_flight_feed_sweeps ... capture_flight_feed_cpu_ms_per_frame [0.46278250000000004, 0.45842499999999997, 0.9402275, 0.42517625, 0.40040624999999996, 0.38212625] min=0.382 final_vertices=11262
+capture_flight+long_feed_cpu_ms_per_frame [0.44585875, 0.98884875, 0.34019875, 0.41135874999999994, 0.67478625, 0.43724374999999993] min=0.340 final_vertices=15286
+capture_flight+retakes_feed_cpu_ms_per_frame [0.30843125, 1.360605, 0.3114575, 0.30904000000000004, 0.38534625, 0.28017375] min=0.280 final_vertices=12080
+test app::station_capture::tests::capture_station_pointer_sweeps ... capture_plan_cpu_ms_per_frame [1.3863024999999998, 0.54496125, 4.75507875, 0.67972125, 0.5746, 0.58702] min=0.545 final_vertices=12728
+capture_flight_cpu_ms_per_frame [1.08317125, 0.9838437499999999, 4.80791625, 0.39477124999999996, 0.52946375, 0.329395] min=0.329 final_vertices=11620
+capture_flight+long_cpu_ms_per_frame [0.340235, 0.26573875, 0.25703624999999997, 0.28874625000000004, 0.33017375000000004, 0.29505875] min=0.257 final_vertices=11326
+== 2 after exit 0 idle_s=1,131 wow=0 cpu_load=76 time=18:49
+test app::station_capture::tests::capture_flight_feed_sweeps ... capture_flight_feed_cpu_ms_per_frame [0.31194625, 0.32326375, 0.30752250000000003, 0.28713625, 0.27705124999999997, 0.29010125] min=0.277 final_vertices=11262
+capture_flight+long_feed_cpu_ms_per_frame [0.35376625, 0.33901875000000004, 0.3568075, 0.33279625, 0.27469, 0.56915875] min=0.275 final_vertices=15286
+capture_flight+retakes_feed_cpu_ms_per_frame [0.3335675, 0.36635875, 0.72674875, 1.113345, 0.39763625, 0.325895] min=0.326 final_vertices=12080
+test app::station_capture::tests::capture_station_pointer_sweeps ... capture_plan_cpu_ms_per_frame [1.249085, 0.6127325, 0.5058725, 0.46036, 0.49436, 0.49790999999999996] min=0.460 final_vertices=12728
+capture_flight_cpu_ms_per_frame [0.8276012500000001, 0.34700875, 0.34129375, 0.49414875, 0.4077125, 0.337135] min=0.337 final_vertices=11620
+capture_flight+long_cpu_ms_per_frame [0.33431875, 0.34287875, 0.37153, 0.555995, 0.40066750000000007, 0.3564675] min=0.334 final_vertices=11326
+== 3 before exit 0 idle_s=1,136 wow=0 cpu_load=91 time=18:49
+test app::station_capture::tests::capture_flight_feed_sweeps ... capture_flight_feed_cpu_ms_per_frame [0.73766625, 0.52314375, 0.6775800000000001, 0.5336825000000001, 0.32720625, 0.40575625000000004] min=0.327 final_vertices=11262
+capture_flight+long_feed_cpu_ms_per_frame [0.43312, 0.33942, 0.33974374999999996, 0.386235, 0.3237175, 0.88177] min=0.324 final_vertices=15034
+capture_flight+retakes_feed_cpu_ms_per_frame [1.7244775, 0.40225125000000006, 0.39889375000000005, 0.33155375, 0.35327875, 0.31239374999999997] min=0.312 final_vertices=12080
+test app::station_capture::tests::capture_station_pointer_sweeps ... capture_plan_cpu_ms_per_frame [1.7735675, 0.6709075, 0.66165875, 0.52693, 0.47786, 0.48715] min=0.478 final_vertices=12728
+capture_flight_cpu_ms_per_frame [0.72524375, 0.46613999999999994, 0.53834625, 0.32583875, 0.30688375, 0.358155] min=0.307 final_vertices=11620
+capture_flight+long_cpu_ms_per_frame [0.33194875, 0.33987875, 0.4105487500000001, 0.544045, 0.3791725, 0.562495] min=0.332 final_vertices=15074
+== 4 before exit 0 idle_s=1,141 wow=0 cpu_load=93 time=18:49
+test app::station_capture::tests::capture_flight_feed_sweeps ... capture_flight_feed_cpu_ms_per_frame [0.34878625, 0.31256249999999997, 0.311365, 0.40055125, 0.4159475, 0.3217625] min=0.311 final_vertices=11262
+capture_flight+long_feed_cpu_ms_per_frame [0.41956125, 0.36663, 0.3698875, 0.8593999999999999, 0.43486625000000007, 0.49921249999999995] min=0.367 final_vertices=15286
+capture_flight+retakes_feed_cpu_ms_per_frame [1.0986075, 0.44722875, 0.54676125, 0.35429, 0.31954875, 0.62429125] min=0.320 final_vertices=12080
+test app::station_capture::tests::capture_station_pointer_sweeps ... capture_plan_cpu_ms_per_frame [1.10001125, 0.81319125, 0.64688375, 0.6372437499999999, 0.6090375, 0.549645] min=0.550 final_vertices=12728
+capture_flight_cpu_ms_per_frame [0.8753, 0.367505, 0.3772525, 0.3432425, 0.45176249999999996, 0.5783499999999999] min=0.343 final_vertices=11620
+capture_flight+long_cpu_ms_per_frame [0.3881925, 0.72645625, 0.38535, 0.37743249999999995, 0.31762875, 0.35824874999999995] min=0.318 final_vertices=11326
+== 5 after exit 0 idle_s=1,146 wow=0 cpu_load=100 time=18:49
+test app::station_capture::tests::capture_flight_feed_sweeps ... capture_flight_feed_cpu_ms_per_frame [0.37055000000000005, 0.35803875, 0.34489125, 0.34280125, 0.30748375, 0.34595125] min=0.307 final_vertices=11262
+capture_flight+long_feed_cpu_ms_per_frame [0.3792725, 0.281045, 0.31189375, 0.6167962499999999, 0.38476750000000004, 0.36393375] min=0.281 final_vertices=15286
+capture_flight+retakes_feed_cpu_ms_per_frame [1.0851, 0.35248125, 0.31134125, 0.3161375, 0.323685, 0.33935] min=0.311 final_vertices=12080
+test app::station_capture::tests::capture_station_pointer_sweeps ... capture_plan_cpu_ms_per_frame [0.50041625, 0.53897, 0.5004375000000001, 0.5431575000000001, 0.5989787499999999, 0.5148225] min=0.500 final_vertices=12728
+capture_flight_cpu_ms_per_frame [0.30818124999999996, 0.31586499999999995, 0.42083624999999997, 0.38385874999999997, 0.41044625, 0.49291875] min=0.308 final_vertices=11620
+capture_flight+long_cpu_ms_per_frame [0.46837375000000003, 0.5096725, 0.38581125000000005, 4.5768562500000005, 0.42024875, 0.3950325] min=0.386 final_vertices=15326
+COMPLETE

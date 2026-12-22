@@ -1,0 +1,43 @@
+single-try exit=101 compiled=True test result: FAILED. 17 passed; 11 failed; 0 ignored; 0 measured; 307 filtered out; finished in 13.32s
+    FAILED power::retry_tests::a_dead_plug_ends_the_call_inside_the_bound_and_then_gets_one_try
+    FAILED power::retry_tests::a_lost_reply_and_a_lost_readback_send_the_switch_once
+    FAILED power::retry_tests::a_plug_that_drops_a_fraction_of_requests_never_fails_a_call
+    FAILED power::retry_tests::a_plug_that_drops_requests_in_bursts_never_fails_a_call
+    FAILED power::retry_tests::a_silent_plug_ends_the_call_inside_the_bound
+    FAILED power::retry_tests::a_slow_plug_is_answered_once_and_a_slower_one_is_a_miss
+    FAILED power::retry_tests::a_wrong_identity_is_refused_at_once_and_never_switched
+    FAILED power::retry_tests::no_try_starts_after_the_calls_deadline
+    FAILED power::retry_tests::status_reads_are_not_held_for_a_call_and_cannot_fail_one
+    FAILED power::retry_tests::the_tries_are_six_a_second_apart
+    FAILED worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off
+no-owed-pay exit=101 compiled=True test result: FAILED. 20 passed; 8 failed; 0 ignored; 0 measured; 307 filtered out; finished in 83.52s
+    FAILED worker::plugretry_tests::a_move_drops_the_cameras_debt_and_keeps_the_lights
+    FAILED worker::plugretry_tests::an_owed_cut_never_switches_another_device
+    FAILED worker::plugretry_tests::an_owed_cut_whose_plug_reads_off_is_settled_and_its_words_go
+    FAILED worker::plugretry_tests::the_fault_path_tries_both_plugs_whatever_the_other_did
+    FAILED worker::plugretry_tests::the_runs_end_tries_both_plugs_whatever_the_other_did
+    FAILED worker::review_worker_tests::review_a_focus_move_does_not_drop_an_owed_light_off
+    FAILED worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off
+    FAILED worker::review_worker_tests::review_an_owed_cut_whose_plug_reads_off_is_settled
+no-deadline exit=101 compiled=True test result: FAILED. 26 passed; 2 failed; 0 ignored; 0 measured; 307 filtered out; finished in 48.29s
+    FAILED power::retry_tests::no_try_starts_after_the_calls_deadline
+    FAILED worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off
+clean-stop-early exit=101 compiled=True test result: FAILED. 25 passed; 3 failed; 0 ignored; 0 measured; 307 filtered out; finished in 47.43s
+    FAILED worker::plugretry_tests::a_clean_stop_tries_an_owed_light_off_and_leaves_the_record_if_it_fails
+    FAILED worker::review_worker_tests::review_a_clean_stop_cuts_the_camera_even_when_the_owed_light_fails
+    FAILED worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off
+re-owe-any exit=101 compiled=True test result: FAILED. 26 passed; 2 failed; 0 ignored; 0 measured; 307 filtered out; finished in 61.16s
+    FAILED worker::plugretry_tests::an_owed_cut_never_switches_another_device
+    FAILED worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off
+no-settle exit=101 compiled=True test result: FAILED. 26 passed; 2 failed; 0 ignored; 0 measured; 307 filtered out; finished in 47.22s
+    FAILED worker::plugretry_tests::an_owed_cut_whose_plug_reads_off_is_settled_and_its_words_go
+    FAILED worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off
+move-drops-light exit=101 compiled=True test result: FAILED. 24 passed; 4 failed; 0 ignored; 0 measured; 307 filtered out; finished in 47.05s
+    FAILED worker::plugretry_tests::a_move_drops_the_cameras_debt_and_keeps_the_lights
+    FAILED worker::plugretry_tests::each_command_drops_only_the_debts_of_what_it_powers_or_claims
+    FAILED worker::review_worker_tests::review_a_focus_move_does_not_drop_an_owed_light_off
+    FAILED worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off
+owed-full-call exit=101 compiled=True test result: FAILED. 26 passed; 2 failed; 0 ignored; 0 measured; 307 filtered out; finished in 47.34s
+    FAILED worker::review_worker_tests::review_a_command_can_wait_a_whole_call_behind_an_owed_try
+    FAILED worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off
+restored byte for byte: True

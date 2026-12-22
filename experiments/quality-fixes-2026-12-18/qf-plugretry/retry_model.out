@@ -1,0 +1,6 @@
+today (1 try) {"shared": {"set_lit": 0.10657, "set_cam": 0.06106, "capture_upper": 0.37127999991615845}, "fresh": {"set_lit": 0.215815, "set_cam": 0.12346, "capture_upper": 0.6294907359816315}}
+2 tries, wait 1 {"shared": {"set_lit": 0.012275, "set_cam": 0.00465, "capture_upper": 0.045315700832085026}, "fresh": {"set_lit": 0.05887, "set_cam": 0.02801, "capture_upper": 0.2124603177452974}}
+3 tries, waits 1 2 {"shared": {"set_lit": 0.001205, "set_cam": 0.00032, "capture_upper": 0.004248232831188359}, "fresh": {"set_lit": 0.01084, "set_cam": 0.0032, "capture_upper": 0.03835296632422658}}
+4 tries, waits 1 2 2 {"shared": {"set_lit": 0.00012, "set_cam": 1.5e-05, "capture_upper": 0.0003899457781049165}, "fresh": {"set_lit": 0.001865, "set_cam": 0.000375, "capture_upper": 0.0063302435433612025}}
+5 tries, waits 1 2 2 2 {"shared": {"set_lit": 2e-05, "set_cam": 0.0, "capture_upper": 5.9998800008065345e-05}, "fresh": {"set_lit": 0.00033, "set_cam": 3.5e-05, "capture_upper": 0.001059602835015938}}
+exit=0

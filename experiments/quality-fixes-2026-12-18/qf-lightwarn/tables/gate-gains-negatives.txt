@@ -1,0 +1,4 @@
+green-gold-scarab      groups 135 | largest |gain - 1|  1.86 % (plane 62) | groups at 2 / 4 / 6 / 10 %: 0 / 0 / 0 / 0
+green-scarab           groups 182 | largest |gain - 1|  2.36 % (plane 89) | groups at 2 / 4 / 6 / 10 %: 1 / 0 / 0 / 0
+glitter-weevil         groups 199 | largest |gain - 1|  0.90 % (plane 123) | groups at 2 / 4 / 6 / 10 %: 0 / 0 / 0 / 0
+dragonfly              groups 151 | largest |gain - 1|  1.18 % (plane 102) | groups at 2 / 4 / 6 / 10 %: 0 / 0 / 0 / 0

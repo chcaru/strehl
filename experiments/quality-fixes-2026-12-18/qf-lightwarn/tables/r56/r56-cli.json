@@ -1,0 +1,453 @@
+{
+ "run": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+ "cut_plane": 52,
+ "started": "2026-12-21 14:10:00",
+ "1-lw-fresh": {
+  "build": "lw",
+  "exe_sha256": "73e5451a7193151a832d5430c0e2151aa55f88051be22cd1b7909e1f3d9a4936",
+  "exit": 0,
+  "wall_s": 9.9,
+  "journal_before": {
+   "lines": 0,
+   "with_light": 0,
+   "without_light": 0,
+   "planes": []
+  },
+  "journal_after": {
+   "lines": 31,
+   "with_light": 20,
+   "without_light": 11,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "light_lines": [
+   "light           : member 1 of each plane against its neighbours (report only)",
+   "light           : The light changed during this capture: by up to 10 % between planes 49 and 50, and by 13 % over the stack. Check the light."
+  ],
+  "journal_line": [
+   "journal         : C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\cache-lw\\follow\\step-0.90-all-7769c73ca78d2a1b.jsonl (0 planes already checked)"
+  ],
+  "last_lines": [
+   "checked         : 20 planes, 20 four-shot groups pass, 0 need attention",
+   "light           : The light changed during this capture: by up to 10 % between planes 49 and 50, and by 13 % over the stack. Check the light.",
+   "moved           : nothing to report (fewer than 16 judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not seen; STREHL_FOLLOW_SMEAR=on also judges stacks from 8 planes)",
+   "alignment pairs : 69 measured this session, window 128 planes"
+  ]
+ },
+ "2-c22-fresh": {
+  "build": "c22",
+  "exe_sha256": "e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4",
+  "exit": 0,
+  "wall_s": 9.6,
+  "journal_before": {
+   "lines": 0,
+   "with_light": 0,
+   "without_light": 0,
+   "planes": []
+  },
+  "journal_after": {
+   "lines": 31,
+   "with_light": 0,
+   "without_light": 31,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "light_lines": [],
+  "journal_line": [
+   "journal         : C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\cache-c22\\follow\\step-0.90-all-7769c73ca78d2a1b.jsonl (0 planes already checked)"
+  ],
+  "last_lines": [
+   "plane   59      : highlight group pass (0.22 s)",
+   "checked         : 20 planes, 20 four-shot groups pass, 0 need attention",
+   "moved           : nothing to report (fewer than 16 judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not seen; STREHL_FOLLOW_SMEAR=on also judges stacks from 8 planes)",
+   "alignment pairs : 69 measured this session, window 128 planes"
+  ]
+ },
+ "3-c22-resumes-lw": {
+  "build": "c22",
+  "exe_sha256": "e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4",
+  "exit": 0,
+  "wall_s": 0.1,
+  "journal_before": {
+   "lines": 31,
+   "with_light": 20,
+   "without_light": 11,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "journal_after": {
+   "lines": 32,
+   "with_light": 20,
+   "without_light": 12,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "light_lines": [],
+  "journal_line": [
+   "journal         : C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\cache-c22-on-lw\\follow\\step-0.90-all-7769c73ca78d2a1b.jsonl (30 planes already checked)"
+  ],
+  "last_lines": [
+   "moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=auto)",
+   "checked         : 20 planes, 20 four-shot groups pass, 0 need attention",
+   "moved           : nothing to report (fewer than 16 judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not seen; STREHL_FOLLOW_SMEAR=on also judges stacks from 8 planes)",
+   "alignment pairs : 69 measured this session, window 0 planes"
+  ]
+ },
+ "4-c22-resumes-lw-cut": {
+  "build": "c22",
+  "exe_sha256": "e7049bc23f28778958391f7c37179673f7b90bb9f51cc0dbf15e436c0103fae4",
+  "exit": 0,
+  "wall_s": 3.4,
+  "journal_before": {
+   "lines": 20,
+   "with_light": 13,
+   "without_light": 7,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+   ]
+  },
+  "journal_after": {
+   "lines": 32,
+   "with_light": 13,
+   "without_light": 19,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "light_lines": [],
+  "journal_line": [
+   "journal         : C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\cache-mixed-lw-c22\\follow\\step-0.90-all-7769c73ca78d2a1b.jsonl (19 planes already checked)"
+  ],
+  "last_lines": [
+   "plane   59      : highlight group pass (0.23 s)",
+   "checked         : 20 planes, 20 four-shot groups pass, 0 need attention",
+   "moved           : nothing to report (fewer than 16 judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not seen; STREHL_FOLLOW_SMEAR=on also judges stacks from 8 planes)",
+   "alignment pairs : 51 measured this session, window 128 planes"
+  ]
+ },
+ "5-lw-resumes-c22": {
+  "build": "lw",
+  "exe_sha256": "73e5451a7193151a832d5430c0e2151aa55f88051be22cd1b7909e1f3d9a4936",
+  "exit": 0,
+  "wall_s": 0.1,
+  "journal_before": {
+   "lines": 31,
+   "with_light": 0,
+   "without_light": 31,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "journal_after": {
+   "lines": 32,
+   "with_light": 0,
+   "without_light": 32,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "light_lines": [
+   "light           : member 1 of each plane against its neighbours (report only)",
+   "light           : no neighbouring planes compared, 0.4 % inside a group"
+  ],
+  "journal_line": [
+   "journal         : C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\cache-lw-on-c22\\follow\\step-0.90-all-7769c73ca78d2a1b.jsonl (30 planes already checked)"
+  ],
+  "last_lines": [
+   "checked         : 20 planes, 20 four-shot groups pass, 0 need attention",
+   "light           : no neighbouring planes compared, 0.4 % inside a group",
+   "moved           : nothing to report (fewer than 16 judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not seen; STREHL_FOLLOW_SMEAR=on also judges stacks from 8 planes)",
+   "alignment pairs : 69 measured this session, window 0 planes"
+  ]
+ },
+ "6-lw-resumes-c22-cut": {
+  "build": "lw",
+  "exe_sha256": "73e5451a7193151a832d5430c0e2151aa55f88051be22cd1b7909e1f3d9a4936",
+  "exit": 0,
+  "wall_s": 3.5,
+  "journal_before": {
+   "lines": 20,
+   "with_light": 0,
+   "without_light": 20,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+   ]
+  },
+  "journal_after": {
+   "lines": 32,
+   "with_light": 7,
+   "without_light": 25,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "light_lines": [
+   "light           : member 1 of each plane against its neighbours (report only)",
+   "light           : steady over 8 planes, largest step 1.0 % (planes 57 and 58), 1.4 % over 16 planes, 1.8 % over the stack, 0.4 % inside a group"
+  ],
+  "journal_line": [
+   "journal         : C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\cache-mixed-c22-lw\\follow\\step-0.90-all-7769c73ca78d2a1b.jsonl (19 planes already checked)"
+  ],
+  "last_lines": [
+   "checked         : 20 planes, 20 four-shot groups pass, 0 need attention",
+   "light           : steady over 8 planes, largest step 1.0 % (planes 57 and 58), 1.4 % over 16 planes, 1.8 % over the stack, 0.4 % inside a group",
+   "moved           : nothing to report (fewer than 16 judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not seen; STREHL_FOLLOW_SMEAR=on also judges stacks from 8 planes)",
+   "alignment pairs : 51 measured this session, window 128 planes"
+  ]
+ },
+ "7-lw-resumes-mixed": {
+  "build": "lw",
+  "exe_sha256": "73e5451a7193151a832d5430c0e2151aa55f88051be22cd1b7909e1f3d9a4936",
+  "exit": 0,
+  "wall_s": 0.1,
+  "journal_before": {
+   "lines": 32,
+   "with_light": 13,
+   "without_light": 19,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "journal_after": {
+   "lines": 33,
+   "with_light": 13,
+   "without_light": 20,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "light_lines": [
+   "light           : member 1 of each plane against its neighbours (report only)",
+   "light           : The light changed during this capture: by up to 10 % between planes 49 and 50, and by 11 % over the stack. Check the light."
+  ],
+  "journal_line": [
+   "journal         : C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\cache-lw-on-mixed\\follow\\step-0.90-all-7769c73ca78d2a1b.jsonl (30 planes already checked)"
+  ],
+  "last_lines": [
+   "checked         : 20 planes, 20 four-shot groups pass, 0 need attention",
+   "light           : The light changed during this capture: by up to 10 % between planes 49 and 50, and by 11 % over the stack. Check the light.",
+   "moved           : nothing to report (fewer than 16 judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not seen; STREHL_FOLLOW_SMEAR=on also judges stacks from 8 planes)",
+   "alignment pairs : 51 measured this session, window 0 planes"
+  ]
+ },
+ "run_unchanged": true,
+ "ended": "2026-12-21 14:17:50"
+}

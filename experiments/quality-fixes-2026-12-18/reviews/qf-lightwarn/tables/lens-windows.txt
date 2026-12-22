@@ -1,0 +1,19 @@
+r1-f1100-stack-1797629057701-11539 silent planes   2- 10, lens  +120: read  +4.67 %, whole frame  +4.99 %, lens part (median of 9 others) -0.50 %, left for the lamp  +5.51 %
+r1-f560-stack-1797628723523-115392 warns  planes  14- 30, lens  +240: read  -9.54 %, whole frame  -8.94 %, lens part (median of 9 others) -0.20 %, left for the lamp  -8.76 %
+r1-f630-stack-1797628798835-115392 warns  planes  16- 28, lens  +180: read -13.77 %, whole frame -13.33 %, lens part (median of 9 others) +0.14 %, left for the lamp -13.45 %
+r1-f710-stack-1797628879577-115392 warns  planes   1- 17, lens  +240: read  -7.90 %, whole frame  -7.45 %, lens part (median of 9 others) -1.04 %, left for the lamp  -6.48 %
+r1-f800-stack-1797628965076-115392 warns  planes  20- 32, lens  +180: read  -5.73 %, whole frame  -5.30 %, lens part (median of 9 others) -1.74 %, left for the lamp  -3.62 %
+r2-f1100-stack-1797629182266-11539 warns  planes  11- 27, lens  +240: read -17.11 %, whole frame -16.74 %, lens part (median of 9 others) -0.79 %, left for the lamp -16.07 %
+r2-f560-stack-1797629565174-115392 silent planes   8- 24, lens  +240: read  -3.35 %, whole frame  -2.40 %, lens part (median of 9 others) -0.23 %, left for the lamp  -2.17 %
+r2-f630-stack-1797629485283-115392 warns  planes  17- 33, lens  +240: read  -9.80 %, whole frame  -9.13 %, lens part (median of 9 others) -1.40 %, left for the lamp  -7.84 %
+r2-f710-stack-1797629400141-115392 silent planes   9- 21, lens  +180: read  -4.30 %, whole frame  -3.89 %, lens part (median of 9 others) +0.58 %, left for the lamp  -4.44 %
+r2-f800-stack-1797629307581-115392 warns  planes   9- 25, lens  +240: read  -5.89 %, whole frame  -5.42 %, lens part (median of 9 others) -0.61 %, left for the lamp  -4.84 %
+stack-1797626167959-115392         warns  planes  49- 61, lens  +238: read  -7.51 %, whole frame  -7.15 %, lens part (median of 8 others) -1.38 %, left for the lamp  -5.85 %
+stack-1797626842362-115392         silent planes  37- 49, lens  +275: read  -4.06 %, whole frame  -4.26 %, lens part (median of 8 others) -0.41 %, left for the lamp  -3.86 %
+stack-1797627536255-115392         silent planes  20- 32, lens  +319: read  -4.10 %, whole frame  -4.31 %, lens part (median of 8 others) +0.31 %, left for the lamp  -4.61 %
+stack-1797643419242-115392         warns  planes 121-125, lens  +356: read  -6.66 %, whole frame  -5.51 %, lens part (median of 8 others) -1.30 %, left for the lamp  -4.27 %
+stack-1797644122160-115392         warns  planes   8- 24, lens  +399: read -15.43 %, whole frame -15.86 %, lens part (median of 8 others) -0.22 %, left for the lamp -15.68 %
+stack-1797644771725-115392         warns  planes  14- 26, lens  +402: read +16.38 %, whole frame +15.91 %, lens part (median of 8 others) -1.04 %, left for the lamp +17.13 %
+stack-1797649662650-115392         warns  planes   6- 10, lens  +354: read  -7.33 %, whole frame  -7.74 %, lens part (median of 0 others)  +nan %, left for the lamp   +nan %
+stack-1797650557995-115392         warns  planes  16- 24, lens  +194: read  -6.32 %, whole frame  -6.44 %, lens part (median of 8 others) -0.05 %, left for the lamp  -6.39 %
+stack-1797651230928-115392         warns  planes  48- 64, lens  +678: read  -5.78 %, whole frame  -4.69 %, lens part (median of 8 others) -2.68 %, left for the lamp  -2.07 %

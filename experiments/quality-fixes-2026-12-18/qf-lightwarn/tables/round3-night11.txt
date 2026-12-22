@@ -1,0 +1,5 @@
+strehl.exe sha256 016b92a78c15cc4efd383c39b2377390047df62995b208b387b04af3aab9e41a
+n11                                exit 0, 129 lines, 64 with the light
+    light           : During this capture the light rose 9 % between planes 26 and 27 (the largest of 8 steps, the last between planes 32 and 33), and changed 10 % between the shots of plane 26, which the stack corrects. If the picture shows it, let the light settle and capture again.
+night 11, the light field: 64 lines here, 64 by 222f5b67b, equal: True
+capture unchanged: True

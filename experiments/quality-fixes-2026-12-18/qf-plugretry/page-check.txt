@@ -1,0 +1,39 @@
+New page:
+ok     no box without power.error
+ok     the failure with its time The PC receiver has not answered for 9 s: its free space
+ok     the box says power.error, unchanged
+ok     it stands above the page body
+ok     it stands while reported
+ok     it goes when cleared
+ok     without a failure and without a time: power.error alone
+ok     without a failure the time stands with power.error The camera may still be on: its
+ok     control: another state does not say it
+ok     journal_unsent says why
+ok     no script error []
+exit 0
+
+Page of bc05f10e0 (no clock time without a failure):
+ok     no box without power.error
+ok     the failure with its time The PC receiver has not answered for 9 s: its free space
+ok     the box says power.error, unchanged
+ok     it stands above the page body
+ok     it stands while reported
+ok     it goes when cleared
+ok     without a failure and without a time: power.error alone
+FAILED without a failure the time stands with power.error The camera may still be on: its
+ok     control: another state does not say it
+ok     journal_unsent says why
+ok     no script error []
+exit 1
+
+Page of b4eecbb42 (it had neither):
+ok     no box without power.error 
+FAILED the failure with its time The PC receiver has not answered for 9 s: its free space 
+FAILED the box says power.error, unchanged 
+FAILED it stands above the page body 
+FAILED it stands while reported 
+ok     it goes when cleared 
+ok     control: another state does not say it 
+FAILED journal_unsent says why 
+ok     no script error []
+exit 1

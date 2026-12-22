@@ -1,0 +1,28 @@
+1794684263347-11226          planes  32  lens step     0  steps 90th 0.37 99th 0.60 largest 0.62 %                                                           colour largest 0.13 %
+1794689213508-11226          planes 107  lens step     8  steps 90th 0.55 99th 0.87 largest 0.91 %                                                           colour largest 0.22 %
+1794689780304-11226          planes 107  lens step     8  steps 90th 0.69 99th 1.34 largest 1.63 %                                                           colour largest 0.23 %
+1794785495615-11226          planes 196  lens step     8  steps 90th 0.19 99th 0.46 largest 0.60 %                                                           colour largest 0.06 %
+1794786793543-11226          planes 196  lens step     8  steps 90th 0.21 99th 0.41 largest 0.81 %                                                           colour largest 0.10 %
+1795300522964-6430           planes 211  lens step     7  steps 90th 0.31 99th 0.51 largest 0.72 %                                                           colour largest 0.65 %
+1795371396674-6430           planes 162  lens step     5  steps 90th 1.25 99th 5.12 largest 7.23 %                                                           colour largest 0.82 %  WARNS
+1795433406862-8651           planes 136  lens step    10  steps 90th 1.54 99th 4.65 largest 4.94 %                                                           colour largest 0.64 %  WARNS
+1795460665629-8651           planes 199  lens step     7  steps 90th 0.31 99th 0.67 largest 0.80 %  quiet shots both sides: 188 steps, 99th 0.46 largest 0.53 %  colour largest 0.19 %
+1795476520452-8651           planes 153  lens step    13  steps 90th 0.82 99th 1.53 largest 2.52 %  quiet shots both sides:  79 steps, 99th 1.27 largest 1.59 %  colour largest 0.48 %
+1795478933629-8651           planes  24  lens step    13  steps 90th 1.18 99th 2.14 largest 2.31 %                                                           colour largest 0.28 %
+1795481648910-8651           planes  30  lens step     0  steps 90th 0.43 99th 0.91 largest 1.02 %                                                           colour largest nan %
+1795713444768-14989          planes 151  lens step     8  steps 90th 0.62 99th 1.15 largest 2.00 %  quiet shots both sides: 103 steps, 99th 0.91 largest 2.00 %  colour largest 0.35 %
+1795860804269-14989          planes 216  lens step    14  steps 90th 0.35 99th 0.64 largest 0.89 %  quiet shots both sides: 204 steps, 99th 0.65 largest 0.89 %  colour largest 0.77 %
+1795947971615-23060          planes 216  lens step    14  steps 90th 2.78 99th 4.63 largest 6.32 %  quiet shots both sides: 104 steps, 99th 0.89 largest 0.96 %  colour largest 1.63 %  WARNS
+1796268703331-23913          planes 182  lens step     7  steps 90th 0.58 99th 1.19 largest 2.11 %  quiet shots both sides: 142 steps, 99th 1.04 largest 1.09 %  colour largest 0.52 %
+1796516720085-650            planes 135  lens step     6  steps 90th 0.58 99th 1.18 largest 2.12 %  quiet shots both sides:  90 steps, 99th 0.71 largest 1.00 %  colour largest 0.22 %
+1796555766941-2293           planes 135  lens step     6  steps 90th 3.47 99th 8.47 largest 10.72 %                                                           colour largest 1.12 %  WARNS
+1796590004308-2293           planes  99  lens step     8  steps 90th 0.58 99th 0.90 largest 0.90 %                                                           colour largest 0.13 %
+1796648455445-2293           planes  99  lens step     8  steps 90th 0.52 99th 0.92 largest 0.96 %  quiet shots both sides:  86 steps, 99th 0.93 largest 0.96 %  colour largest 0.12 %
+1796815577662-6379           planes  31  lens step    13  steps 90th 0.54 99th 1.34 largest 1.62 %                                                           colour largest nan %
+
+17 stacks that do not warn, 2151 neighbour steps: 99th 1.08, 99.9th 2.12, largest 2.52 %; over 3 %: 0
+links of  1 planes:  2151, lens moved    0 to   14 (median    8); 90th 0.50 99th 1.08 largest 2.52 %
+links of  2 planes:  2134, lens moved    0 to   28 (median   16); 90th 0.56 99th 1.32 largest 3.05 %
+links of  4 planes:  2100, lens moved    0 to   56 (median   32); 90th 0.76 99th 1.76 largest 3.25 %
+links of  8 planes:  2032, lens moved    0 to  112 (median   64); 90th 1.05 99th 2.45 largest 5.09 %
+links of 16 planes:  1896, lens moved    0 to  224 (median  128); 90th 1.72 99th 3.62 largest 4.87 %

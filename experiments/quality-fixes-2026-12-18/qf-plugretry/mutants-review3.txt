@@ -1,0 +1,37 @@
+Variants of mutants-cameraoff.py run on the change of section 14. A run was cut short at disconnect-ends
+(its new test had failed by then); the variants not listed were not run.
+button-forgotten: FAILED. 51 passed
+    FAILED a_button_that_did_not_switch_the_camera_off_is_carried_on
+managed-only: FAILED. 51 passed
+    FAILED a_button_that_did_not_switch_the_camera_off_is_carried_on
+never-cut: FAILED. 47 passed
+    FAILED a_camera_that_refuses_the_runs_own_switch_off_is_not_left_on
+    FAILED a_camera_that_stays_busy_is_cut_after_one_more_timeout
+    FAILED a_cut_without_standby_is_owed_too
+    FAILED review3_the_message_after_a_switch_off_without_a_failure
+    FAILED the_button_shuts_a_faulted_camera_down
+ninety-seconds: FAILED. 50 passed
+    FAILED an_owed_cut_remembers_the_standby
+    FAILED review2_a_camera_in_confirmed_standby_is_cut_after_a_long_silence
+plan-off-ignored: FAILED. 51 passed
+    FAILED managed_power_off_takes_back_a_carried_on_switch_off
+refusal-forgotten: ok. 52 passed
+refused-end: FAILED. 50 passed
+    FAILED a_camera_that_refuses_the_runs_own_switch_off_is_not_left_on
+    FAILED review3_the_message_after_a_switch_off_without_a_failure
+time-goes-on: FAILED. 51 passed
+    FAILED a_reconnect_without_the_pc_does_not_leave_the_camera_on
+unmanaged: FAILED. 49 passed
+    FAILED a_reconnect_or_managed_power_off_ends_the_time
+    FAILED managed_power_off_takes_back_a_carried_on_switch_off
+    FAILED without_managed_power_no_plug_is_asked
+by-hand-unseen: FAILED. 51 passed
+    FAILED words_about_a_camera_that_is_on_end_when_it_is_off_by_hand
+debt-forgotten: FAILED. 51 passed
+    FAILED a_disconnect_with_an_owed_cut_does_not_leave_the_camera_on
+first-exposure: FAILED. 51 passed
+    FAILED review3_a_run_that_uses_the_camera_takes_its_debt
+hand-asked: FAILED. 51 passed
+    FAILED the_fault_path_tries_both_plugs_whatever_the_other_did
+raws-unsaid-bare: FAILED. 51 passed
+    FAILED held_raws_are_said_on_a_rig_without_plugs

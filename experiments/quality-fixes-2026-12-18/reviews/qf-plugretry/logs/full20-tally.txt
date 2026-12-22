@@ -1,0 +1,27 @@
+head 2cb552a1aaca0b9c7681fc87efa6422e0020ea87 changes 0
+run 1: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 188.04s exit=101 seconds=201 free_gb=137 compiled=1 exe none -> f0ab689d1f3d48d6
+run 2: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 189.09s exit=101 seconds=190 free_gb=137 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 3: test result: FAILED. 333 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 194.83s exit=101 seconds=196 free_gb=137 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 4: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 188.92s exit=101 seconds=189 free_gb=136 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 5: test result: FAILED. 333 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 202.64s exit=101 seconds=203 free_gb=136 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 6: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 186.40s exit=101 seconds=186 free_gb=136 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 7: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 189.90s exit=101 seconds=191 free_gb=136 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 8: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 196.23s exit=101 seconds=198 free_gb=136 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 9: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 197.13s exit=101 seconds=201 free_gb=135 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 10: test result: FAILED. 333 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 191.89s exit=101 seconds=193 free_gb=150 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 11: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 191.29s exit=101 seconds=192 free_gb=150 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 12: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 191.23s exit=101 seconds=191 free_gb=150 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 13: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 190.92s exit=101 seconds=192 free_gb=150 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 14: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 193.90s exit=101 seconds=194 free_gb=150 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 15: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 194.19s exit=101 seconds=198 free_gb=150 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 16: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 196.61s exit=101 seconds=199 free_gb=162 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 17: test result: FAILED. 333 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 198.11s exit=101 seconds=205 free_gb=165 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 18: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 205.93s exit=101 seconds=207 free_gb=163 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 19: test result: FAILED. 334 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 201.91s exit=101 seconds=203 free_gb=152 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+run 20: test result: FAILED. 333 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 193.66s exit=101 seconds=196 free_gb=167 compiled=0 exe f0ab689d1f3d48d6 -> f0ab689d1f3d48d6
+head 2cb552a1aaca0b9c7681fc87efa6422e0020ea87 changes 0
+FULL20-DONE
+      3 test hold::tests::a_stalled_holder_is_told_truly ... FAILED
+      1 test hold::tests::session::a_close_whose_host_refused_and_is_not_read_again_is_not_confirmed ... FAILED
+      1 test worker::checker_tests::a_prompt_checker_is_asked_as_before ... FAILED
+     20 test worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off ... FAILED

@@ -1,0 +1,30 @@
+test transfer::repeat_tests::a_late_older_journal_does_not_roll_a_newer_one_back ... ok
+test transfer::repeat_tests::a_journal_whose_answer_was_lost_is_not_written_twice ... ok
+test transfer::repeat_tests::a_raw_sent_again_while_the_first_is_still_stored_ends_whole ... ok
+test transfer::repeat_tests::a_registration_whose_answer_was_lost_is_not_made_twice ... ok
+test transfer::repeat_tests::calls_that_wait_in_turn_share_one_deadline ... ok
+test transfer::repeat_tests::a_start_without_the_pc_is_refused_soon ... ok
+test transfer::repeat_tests::a_raw_whose_answer_was_lost_is_stored_once_and_whole ... ok
+test transfer::repeat_tests::one_hung_request_is_one_try ... ok
+test worker::pcread_tests::a_full_pc_ends_the_run_at_once ... ok
+test worker::pcread_tests::a_lost_free_space_reading_is_asked_again ... ok
+test worker::pcread_tests::a_pc_that_stays_away_ends_the_run_at_the_limit ... ok
+test worker::pcread_tests::a_pc_gone_during_the_last_checks_ends_a_completed_run ... ok
+test worker::pcread_tests::absences_at_the_hosts_real_limits ... ignored, about three minutes
+test worker::pcread_tests::a_reconnect_keeps_the_light ... ok
+test worker::pcread_tests::a_reading_that_never_comes_ends_the_run_at_the_limit ... ok
+test worker::pcread_tests::an_absence_of_five_seconds_costs_nothing ... ok
+test worker::pcread_tests::a_run_survives_bursts ... ok
+test worker::pcread_tests::an_absence_of_a_minute_is_waited_out_between_two_groups ... ok
+test worker::pcread_tests::an_absence_does_not_turn_error_correction_off ... ok
+test worker::pcread_tests::a_slow_pc_is_waited_for ... ok
+test worker::pcread_tests::stop_works_while_the_run_waits ... ok
+test worker::pcread_tests::the_light_kept_for_an_uncertain_exposure_goes_off ... ok
+test worker::pcread_tests::the_next_start_sends_the_journal_left_unsent ... ok
+test worker::pcread_tests::a_run_survives_a_pc_that_drops_one_answer_in_four ... ok
+test worker::review_worker_tests::review_a_restart_with_an_owed_light_off_switches_the_light_off ... FAILED
+test result: FAILED. 357 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 217.14s
+test backend::tests::disconnect_waits_for_owned_bridge_exit_and_can_be_retried ... ok
+test_exit=101
+clippy_exit=0
+fmt_exit=0

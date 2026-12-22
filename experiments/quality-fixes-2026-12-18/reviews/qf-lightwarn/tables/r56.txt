@@ -1,0 +1,28 @@
+== r56-c22/r56-cli.json old build c22 cut after plane 43 run unchanged True
+1-lw-fresh               exit 0 before 0(0) after 17(8) ['light           : steady over 8 planes, largest step 0.8 % (planes 41 and 42), 0.6 % over 16 planes, 1.2 % over the stack, 0.7 % inside a group']
+2-c22-fresh              exit 0 before 0(0) after 17(0) []
+3-c22-resumes-lw         exit 0 before 17(8) after 18(8) []
+4-c22-resumes-lw-cut     exit 0 before 9(4) after 18(4) []
+5-lw-resumes-c22         exit 0 before 17(0) after 18(0) ['light           : no neighbouring planes compared, 0.7 % inside a group']
+6-lw-resumes-c22-cut     exit 0 before 9(0) after 18(4) ['light           : steady over 5 planes, largest step 0.6 % (planes 44 and 45), 0.4 % over 16 planes, 0.6 % over the stack, 0.7 % inside a group']
+7-lw-resumes-mixed       exit 0 before 18(4) after 19(4) ['light           : steady over 4 planes, largest step 0.8 % (planes 41 and 42), 1.2 % over the stack, 0.7 % inside a group']
+== r56-c22/r56-desk.json old build c22 cut after plane 43 run unchanged True
+c22-desktop-resumes-lw-cut   launch 0 before 9(4) after 17(4) last {'t': 62, 'in_progress': {'folder': 'red85', 'idle_seconds': 60.9274156}, 'state': 'running', 'checked': 8, 'observing': False, 'journal': 17} shutdown 0
+lw-desktop-resumes-c22-cut   launch 0 before 9(0) after 17(4) last {'t': 63, 'in_progress': {'folder': 'red85', 'idle_seconds': 60.6382564}, 'state': 'running', 'checked': 8, 'observing': False, 'journal': 17} shutdown 0
+== r56-c23/r56-cli.json old build c23 cut after plane 43 run unchanged True
+1-lw-fresh               exit 0 before 0(0) after 17(8) ['light           : steady over 8 planes, largest step 0.8 % (planes 41 and 42), 0.6 % over 16 planes, 1.2 % over the stack, 0.7 % inside a group']
+2-c22-fresh              exit 0 before 0(0) after 17(0) []
+3-c22-resumes-lw         exit 0 before 17(8) after 18(8) []
+4-c22-resumes-lw-cut     exit 0 before 9(4) after 18(4) []
+5-lw-resumes-c22         exit 0 before 17(0) after 18(0) ['light           : no neighbouring planes compared, 0.7 % inside a group']
+6-lw-resumes-c22-cut     exit 0 before 9(0) after 18(4) ['light           : steady over 5 planes, largest step 0.6 % (planes 44 and 45), 0.4 % over 16 planes, 0.6 % over the stack, 0.7 % inside a group']
+7-lw-resumes-mixed       exit 0 before 18(4) after 19(4) ['light           : steady over 4 planes, largest step 0.8 % (planes 41 and 42), 1.2 % over the stack, 0.7 % inside a group']
+== r56-c23/r56-render.json old build c23 cut after plane 43 run unchanged True
+c22-on-lw          exit 0 master ea363dc8d443acc1 []
+c22-on-mixed       exit 0 master ea363dc8d443acc1 []
+lw-on-c22          exit 0 master ea363dc8d443acc1 ['light           : Not compared between planes; shots of a plane within 0.7 %', 'light           : Not compared between planes; shots of a plane within 0.7 %']
+lw-on-lw           exit 0 master ea363dc8d443acc1 ['light           : Steady: steps up to 0.8 % between neighbouring planes, 1.2 % over the stack, shots of a plane within 0.7 %', 'light           : Steady: steps up to 0.8 % between neighbouring planes, 1.2 % over the stack, shots of a plane within 0.7 %']
+lw-on-mixed        exit 0 master ea363dc8d443acc1 ['light           : Only 4 of 8 planes compared: steps up to 0.8 % between neighbouring planes, 1.2 % over the stack, shots of a plane within 0.7 %', 'light           : Only 4 of 8 planes compared: steps up to 0.8 % between neighbouring planes, 1.2 % over the stack, shots of a plane within 0.7 %']
+== r56-c23/r56-desk.json old build c23 cut after plane 43 run unchanged True
+c22-desktop-resumes-lw-cut   launch 0 before 9(4) after 17(4) last {'t': 62, 'in_progress': {'folder': 'red85', 'idle_seconds': 62.8458367}, 'state': 'running', 'checked': 8, 'observing': False, 'journal': 17} shutdown 0
+lw-desktop-resumes-c22-cut   launch 0 before 9(0) after 17(4) last {'t': 63, 'in_progress': {'folder': 'red85', 'idle_seconds': 60.8795668}, 'state': 'running', 'checked': 8, 'observing': False, 'journal': 17} shutdown 0

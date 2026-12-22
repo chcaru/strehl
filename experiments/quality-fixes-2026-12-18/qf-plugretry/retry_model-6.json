@@ -1,0 +1,36 @@
+{
+ "p_lit": 0.0888,
+ "p_cam": 0.05128205128205128,
+ "q_2s": 0.1667,
+ "calls_per_cell": 1000000,
+ "chain_1s_lit": [
+  0.06283580638056928,
+  0.3552253741669513
+ ],
+ "schedules": {
+  "5 tries, waits 1 1 1 1": {
+   "shared": {
+    "set_lit": 1.6e-05,
+    "set_cam": 0.0,
+    "capture_upper": 4.79992320041589e-05
+   },
+   "fresh": {
+    "set_lit": 0.000458,
+    "set_cam": 6.3e-05,
+    "capture_upper": 0.0014991937958015455
+   }
+  },
+  "6 tries, waits 1 1 1 1 1": {
+   "shared": {
+    "set_lit": 1e-06,
+    "set_cam": 0.0,
+    "capture_upper": 2.999997000152632e-06
+   },
+   "fresh": {
+    "set_lit": 9.8e-05,
+    "set_cam": 4e-06,
+    "capture_upper": 0.0003019688211765015
+   }
+  }
+ }
+}

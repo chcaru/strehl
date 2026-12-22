@@ -1,0 +1,25 @@
+run 3
+thread 'hold::tests::session::a_close_whose_host_refused_and_is_not_read_again_is_not_confirmed' (15860) panicked at crates\strehl-capture\src\hold-session-tests.rs:1562:5:
+assertion `left == right` failed
+  left: Confirmed
+ right: Unconfirmed
+
+run 5
+thread 'hold::tests::a_stalled_holder_is_told_truly' (24784) panicked at crates\strehl-capture\src\hold-tests.rs:4559:9:
+Fan: its earlier release has not succeeded yet; Retry it, or release it by hand and Retry; the capture did not start
+
+run 10
+thread 'hold::tests::a_stalled_holder_is_told_truly' (21620) panicked at crates\strehl-capture\src\hold-tests.rs:4565:9:
+assertion `left != right` failed: released at the end
+  left: Array []
+ right: Array []
+
+run 17
+thread 'hold::tests::a_stalled_holder_is_told_truly' (37688) panicked at crates\strehl-capture\src\hold-tests.rs:4565:9:
+assertion `left != right` failed: released at the end
+  left: Array []
+ right: Array []
+
+run 20
+thread 'worker::checker_tests::a_prompt_checker_is_asked_as_before' (34072) panicked at crates\strehl-capture\src\worker-checker-tests.rs:321:5:
+["ptp-sim-1", "ptp-sim-3", "ptp-sim-4", "ptp-sim-3", "ptp-sim-4", "ptp-sim-5", "ptp-sim-7", "ptp-sim-8", "ptp-sim-7", "ptp-sim-12", "ptp-sim-9", "ptp-sim-10", "ptp-sim-12", "ptp-sim-12"]

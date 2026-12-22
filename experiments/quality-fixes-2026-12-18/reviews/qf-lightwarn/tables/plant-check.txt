@@ -1,0 +1,52 @@
+stack-1796516720085-650 planes 62 and 63, size (6336, 9504)
+  nothing planted                                                      +2.14 %  silent      colours +1.9 +2.2 +2.1 +2.4  pairs 1237, blocks clear 3442
+  every colour x 0.90                                                  -8.08 %  STEP WARNS  colours -8.3 -8.1 -8.1 -7.9  pairs 1144, blocks clear 3443
+  every colour x 1.10 (clips more)                                    +12.35 %  STEP WARNS  colours +12.1 +12.4 +12.4 +12.6  pairs 1231, blocks clear 3438
+  every colour x 1.50 (clips much more)                               +53.21 %  STEP WARNS  colours +52.9 +53.2 +53.2 +53.6  pairs 1220, blocks clear 3432
+  red only x 0.85                                                      +2.14 %  silent      colours -13.3 +2.2 +2.1 +2.4  pairs 1182, blocks clear 3442
+  blue only x 0.85                                                     +2.13 %  silent      colours +1.9 +2.2 +2.1 -13.0  pairs 1219, blocks clear 3442
+  red x 0.90 and blue x 1.10                                           +2.14 %  silent      colours -8.3 +2.2 +2.1 +12.6  pairs 1207, blocks clear 3442
+  one of two lamps: the left 45 % of the lit blocks x 0.70             +2.03 %  silent      colours +1.9 +2.1 +2.1 +2.3  pairs 1077, blocks clear 3442
+  one of two lamps fades across the frame: x 0.70 left to x 1 right   -13.21 %  STEP WARNS  colours -13.4 -13.2 -13.2 -12.1  pairs 1070, blocks clear 3442
+  a focus jump (plane 78 instead), nothing planted                     +4.12 %  STEP WARNS  colours +3.7 +4.2 +4.1 +4.8  pairs 1212, blocks clear 3431
+  the same focus jump and x 0.90                                       -6.25 %  STEP WARNS  colours -6.6 -6.2 -6.2 -5.4  pairs 1145, blocks clear 3434
+  the same focus jump and x 0.95                                       -1.06 %  silent      colours -1.5 -1.0 -1.0 -0.3  pairs 1187, blocks clear 3431
+stack-1796648455445-2293 planes 40 and 41, size (6336, 9504)
+  nothing planted                                                      -0.35 %  silent      colours -0.3 -0.4 -0.4 -0.4  pairs 5507, blocks clear 2427
+  every colour x 0.90                                                 -10.32 %  STEP WARNS  colours -10.3 -10.3 -10.3 -10.3  pairs 5271, blocks clear 2436
+  every colour x 1.10 (clips more)                                     +9.61 %  STEP WARNS  colours +9.7 +9.6 +9.6 +9.6  pairs 5438, blocks clear 2407
+  every colour x 1.50 (clips much more)                               +49.48 %  STEP WARNS  colours +49.6 +49.5 +49.5 +49.5  pairs 4730, blocks clear 2209
+  red only x 0.85                                                      -0.47 %  silent      colours -15.3 -0.4 -0.4 -0.4  pairs 5443, blocks clear 2427
+  blue only x 0.85                                                     -0.42 %  silent      colours -0.3 -0.4 -0.4 -15.3  pairs 5386, blocks clear 2427
+  red x 0.90 and blue x 1.10                                           -0.40 %  silent      colours -10.3 -0.4 -0.4 +9.6  pairs 5460, blocks clear 2426
+  one of two lamps: the left 45 % of the lit blocks x 0.70             -0.73 %  silent      colours -0.7 -0.8 -0.8 -0.6  pairs 5077, blocks clear 2427
+  one of two lamps fades across the frame: x 0.70 left to x 1 right   -14.35 %  STEP WARNS  colours -14.5 -14.3 -14.3 -14.1  pairs 5079, blocks clear 2433
+  a focus jump (plane 57 instead), nothing planted                     -0.64 %  silent      colours -0.5 -0.7 -0.6 -0.8  pairs 4859, blocks clear 2257
+  the same focus jump and x 0.90                                      -10.55 %  STEP WARNS  colours -10.5 -10.6 -10.6 -10.7  pairs 4684, blocks clear 2270
+  the same focus jump and x 0.95                                       -5.59 %  STEP WARNS  colours -5.5 -5.6 -5.6 -5.6  pairs 4787, blocks clear 2263
+stack-1796817766087-6379 planes 8 and 9, size (6336, 9504)
+  nothing planted                                                      -0.41 %  silent      colours -0.4 -0.4 -0.5 -0.4  pairs 344, blocks clear 86
+  every colour x 0.90                                                 -10.37 %  STEP WARNS  colours -10.3 -10.4 -10.4 -10.3  pairs 560, blocks clear 140
+  every colour x 1.10 (clips more)                                     +9.54 %  STEP WARNS  colours +9.5 +9.5 +9.5 +9.7  pairs 204, blocks clear 51
+  every colour x 1.50 (clips much more)                               +49.29 %  STEP WARNS  colours +nan +nan +nan +nan  pairs 8, blocks clear 2
+  red only x 0.85                                                      -0.54 %  silent      colours -15.3 -0.4 -0.5 -0.4  pairs 344, blocks clear 86
+  blue only x 0.85                                                     -0.54 %  silent      colours -0.4 -0.4 -0.5 -15.3  pairs 344, blocks clear 86
+  red x 0.90 and blue x 1.10                                           -0.45 %  silent      colours -10.3 -0.4 -0.5 +9.6  pairs 344, blocks clear 86
+  one of two lamps: the left 45 % of the lit blocks x 0.70            -30.16 %  STEP WARNS  colours -30.1 -30.2 -30.2 -30.1  pairs 464, blocks clear 116
+  one of two lamps fades across the frame: x 0.70 left to x 1 right    -9.36 %  STEP WARNS  colours -9.3 -9.4 -9.4 -9.4  pairs 500, blocks clear 125
+  a focus jump (plane 15 instead), nothing planted                     -1.37 %  silent      colours -1.6 -1.0 -1.3 -1.3  pairs 84, blocks clear 21
+  the same focus jump and x 0.90                                      -10.69 %  STEP WARNS  colours -10.8 -10.7 -10.6 -10.8  pairs 132, blocks clear 33
+  the same focus jump and x 0.95                                       -6.09 %  STEP WARNS  colours -6.5 -5.9 -6.1 -6.0  pairs 88, blocks clear 22
+stack-1795460665629-8651 planes 122 and 123, size (6336, 9504)
+  nothing planted                                                      +0.81 %  silent      colours +0.7 +0.8 +0.8 +0.9  pairs 2021, blocks clear 3470
+  every colour x 0.90                                                  -9.28 %  STEP WARNS  colours -9.3 -9.3 -9.3 -9.2  pairs 1864, blocks clear 3472
+  every colour x 1.10 (clips more)                                    +10.89 %  STEP WARNS  colours +10.8 +10.9 +10.9 +11.0  pairs 2004, blocks clear 3464
+  every colour x 1.50 (clips much more)                               +51.21 %  STEP WARNS  colours +51.1 +51.2 +51.2 +51.4  pairs 1948, blocks clear 3441
+  red only x 0.85                                                      +0.80 %  silent      colours -14.4 +0.8 +0.8 +0.9  pairs 1960, blocks clear 3470
+  blue only x 0.85                                                     +0.74 %  silent      colours +0.7 +0.8 +0.8 -14.2  pairs 1923, blocks clear 3470
+  red x 0.90 and blue x 1.10                                           +0.83 %  silent      colours -9.3 +0.8 +0.8 +11.0  pairs 1980, blocks clear 3470
+  one of two lamps: the left 45 % of the lit blocks x 0.70             +0.63 %  silent      colours +0.7 +0.6 +0.5 +0.8  pairs 1738, blocks clear 3471
+  one of two lamps fades across the frame: x 0.70 left to x 1 right   -12.83 %  STEP WARNS  colours -11.9 -13.2 -13.3 -12.3  pairs 1765, blocks clear 3476
+  a focus jump (plane 139 instead), nothing planted                    +0.05 %  silent      colours +0.1 +0.0 +0.0 +0.0  pairs 1948, blocks clear 3456
+  the same focus jump and x 0.90                                       -9.96 %  STEP WARNS  colours -10.0 -10.0 -9.9 -9.9  pairs 1792, blocks clear 3457
+  the same focus jump and x 0.95                                       -4.94 %  STEP WARNS  colours -4.8 -5.0 -4.9 -4.9  pairs 1882, blocks clear 3457

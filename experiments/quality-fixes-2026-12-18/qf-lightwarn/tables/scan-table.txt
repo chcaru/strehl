@@ -1,0 +1,305 @@
+captures scanned 297; with a reading (two neighbouring planes or more) 99; without 198 (errors 0); inputs unchanged: True
+step   n  99 | median  1.50 | 90 %  9.62 | 99 % 22.19 | max  29.83 %
+window n  75 | median  2.55 | 90 % 12.58 | 99 % 30.46 | max  39.26 %
+range  n  99 | median  2.77 | 90 % 27.94 | 99 % 44.68 | max  52.55 %
+
+capture                                                        planes   step at        window  range warns
+rig\night11\D-early-LIT-not-dark\stack-1797587238568-115392         4  29.83 2-3            -  29.83 S
+rig\night11\E\stack-1797597086061-115392                            2  22.19 1-2            -  22.19 S
+rig\night11\calibration\A5-survey-stack-1797590217326-115392      208  21.06 213-214    39.26  52.55 SW
+rig\day12\ap-pass2\stack-1797644122160-115392                      92  14.89 61-62      18.24  44.68 SW
+rig\day12\aperture\r2-f1100-stack-1797629182266-115392             33  14.61 27-28      20.64  21.45 SW
+D:\stack-1795082306428-20449                                        6  13.84 1-2        12.58  19.46 SW
+rigsessions\s1\caps\stack-1797799379786-150415                          8  12.92 1-2        18.63  18.67 SW
+rig\night11\D-early-LIT-not-dark\stack-1797587448849-115392         2  12.76 1-2            -  14.62 S
+D:\stack-1796555766941-2293                                       135  11.32 6-7        12.13  14.71 SW
+rig\day12\ap-pass3\stack-1797644771725-115392                      86  11.24 18-19      16.38  34.98 SW
+rig\day12\aperture\r1-f630-stack-1797628798835-115392              33   9.62 27-28      15.98  16.02 SW
+rig\night11\product\stack-1797591159745-115392                     64   9.48 26-27      30.46  30.95 SW
+D:\stack-1795371396674-6430                                       162   7.50 71-72       8.19  10.76 SW
+rig\day12\aperture\r2-f630-stack-1797629485283-115392              33   6.63 32-33      10.86  13.17 SW
+rig\day12\aperture\r2-f800-stack-1797629307581-115392              33   6.56 24-25       6.26   8.39 SW
+D:\stack-1795947971615-23060                                      216   6.52 13-14       7.17   7.86 SW
+rig\night11\D-early-LIT-not-dark\stack-1797587073982-115392         4   6.50 2-3            -   6.79 S
+rig\day12\pass1\stack-1797626167959-115392                        110   6.43 92-93       8.12  28.65 SW
+rig\night11\C\stack-1797596038605-115392                           16   5.70 11-12       6.40   7.19 SW
+D:\stack-1795069686364-20317                                        2   5.32 1-2            -   5.62 S
+rig\night11\C\stack-1797596621248-115392                            8   5.14 2-3         5.52   5.75 S
+rig\day12\p4-pass1\stack-1797649662650-115392                     142   5.06 9-10        7.91  35.98 SW
+D:\stack-1795433406862-8651                                       136   4.82 44-45       5.68   7.34 S
+rig\day12\aperture\r1-f560-stack-1797628723523-115392              33   4.74 29-30      10.54  12.75 SW
+D:\stack-1795114440478-21246                                        6   4.06 1-2        11.18  11.32 SW
+rig\day12\ap-pass1\stack-1797643419242-115392                     110   3.71 124-125     7.13  27.46 W
+rig\day12\p4-pass2\stack-1797650557995-115392                      98   3.54 40-41       6.74  27.94 W
+rig\day12\pass3\stack-1797627536255-115392                         90   3.10 103-104     4.27  31.37 
+rig\day12\aperture\r2-f710-stack-1797629400141-115392              33   3.07 20-21       4.49   5.15 
+rig\day12\aperture\r1-f710-stack-1797628879577-115392              33   2.91 1-2         8.58   9.13 W
+rig\night11\E\stack-1797597326239-115392                            2   2.77 1-2            -   2.85 
+rig\day12\p4-pass3\stack-1797651230928-115392                      96   2.72 99-100      6.14  35.75 W
+D:\stack-1795066704327-19315                                        2   2.70 1-2            -   2.77 
+D:\stack-1795638138175-14989                                        6   2.65 2-3         0.23   2.97 
+D:\stack-1795476520452-8651                                       153   2.55 44-45       5.83  11.32 
+rig\day12\aperture\r1-f1100-stack-1797629057701-115392             33   2.41 6-7         4.67   4.91 
+rig\night11\E\stack-1797597368760-115392                            2   2.30 1-2            -   2.30 
+D:\stack-1795478933629-8651                                        24   2.28 3-4         2.10   2.59 
+rig\day12\aperture\r1-f800-stack-1797628965076-115392              33   2.27 29-30       6.08   6.85 W
+D:\stack-1796516720085-650                                        135   2.14 62-63       4.11   4.35 
+D:\stack-1796268703331-23913                                      182   2.14 88-89       3.71   4.92 
+rig\day12\aperture\r2-f560-stack-1797629565174-115392              33   2.05 16-17       3.47   4.79 
+D:\stack-1795713444768-14989                                      151   2.02 69-70       4.69   8.73 
+rig\night11\E\stack-1797597624729-115392                            2   2.00 1-2            -   2.00 
+rig\night11\E\stack-1797597131153-115392                            2   1.93 1-2            -   1.93 
+rig\day12\pass2\stack-1797626842362-115392                        112   1.92 78-79       4.23  32.52 
+D:\stack-1796815577662-6379                                        31   1.63 27-28       2.92   3.23 
+D:\stack-1794689780304-11226                                      107   1.61 103-104     2.26   4.68 
+rig\night11\E\stack-1797597277798-115392                            2   1.58 1-2            -   1.58 
+D:\stack-1795583186775-12502                                        8   1.50 5-6         2.36   2.36 
+rig\night11\E\stack-1797597714529-115392                            2   1.39 1-2            -   1.39 
+D:\stack-1795649995211-14989                                       11   1.34 2-3         2.36   2.47 
+D:\stack-1794686724346-11226                                        6   1.21 4-5         0.69   1.22 
+rig\night11\E\stack-1797597041919-115392                            2   1.16 1-2            -   1.18 
+rig\night11\D-early-LIT-not-dark\stack-1797587386918-115392         2   1.15 1-2            -   1.16 
+rig\night11\E\stack-1797597172449-115392                            2   1.11 1-2            -   1.12 
+D:\stack-1794688969510-11226                                       21   1.09 20-21       1.04   1.57 
+D:\setup-page-2026-11-27\lit-iso100-0.6s                            8   1.06 1-2         2.41   3.51 
+D:\stack-1795481648910-8651                                        30   1.02 26-27       1.66   1.81 
+D:\stack-1796854665711-8919                                        16   0.99 10-11       2.42   2.51 
+D:\setup-page-2026-11-27\bright-iso400-1-3s                         8   0.97 1-2         0.76   1.36 
+D:\stack-1796648455445-2293                                        99   0.96 17-18       1.30   2.09 
+D:\setup-page-2026-11-27\bright-iso100-3.2s                         8   0.93 1-2         1.26   1.70 
+D:\setup-page-2026-11-27\bright-iso400-0.8s                         8   0.92 4-5         0.91   0.93 
+D:\stack-1794689213508-11226                                      107   0.92 67-68       1.77   1.80 
+D:\setup-page-2026-11-27\lit-iso100-2.5s                            8   0.91 3-4         2.57   2.84 
+D:\stack-1796590004308-2293                                        99   0.90 12-13       1.60   1.97 
+D:\stack-1795860804269-14989                                      216   0.89 87-88       2.55  10.25 
+D:\stack-1794684207243-11226                                       16   0.86 10-11       1.96   2.05 
+rig\night11\D-early-LIT-not-dark\stack-1797587337233-115392         2   0.83 1-2            -   0.83 
+D:\stack-1794786793543-11226                                      196   0.82 95-96       1.09   1.82 
+D:\stack-1795460665629-8651                                       199   0.81 122-123     1.42   4.27 
+D:\setup-page-2026-11-27\bright-iso400-2s                           8   0.80 3-4         0.96   1.22 
+D:\stack-1795300522964-6430                                       211   0.72 122-123     1.36   4.46 
+D:\setup-page-2026-11-27\bright-iso320-1s                           8   0.66 6-7         0.83   0.85 
+D:\setup-page-2026-11-27\bright-iso400-1.3s                         8   0.65 6-7         0.50   0.78 
+D:\stack-1794684263347-11226                                       32   0.62 9-10        2.90   3.30 
+D:\setup-page-2026-11-27\bright-iso100-5s                           8   0.62 5-6         0.63   0.84 
+rig\night11\E\stack-1797597563429-115392                            2   0.61 1-2            -   0.61 
+D:\stack-1794785495615-11226                                      196   0.60 149-150     1.12   1.88 
+D:\stack-1794683752817-11226                                        8   0.58 1-2         0.41   0.80 
+D:\setup-page-2026-11-27\bright-iso100-1.3s                         8   0.52 3-4         0.55   0.69 
+frontier\stack-1796903300319-8919                                  52   0.52 25-26       1.24   1.62 
+D:\stack-1794684439651-11226                                       16   0.48 3-4         0.97   1.02 
+D:\setup-page-2026-11-27\bright-iso100-8s                           8   0.46 3-4         0.86   0.93 
+D:\setup-page-2026-11-27\bright-iso200-1.6s                         8   0.45 5-6         0.46   0.54 
+D:\stack-1796817766087-6379                                        16   0.45 12-13       1.11   1.21 
+D:\stack-1795640925619-14989                                        5   0.40 2-3         1.00   1.03 
+rig\night11\E\stack-1797597757787-115392                            2   0.40 1-2            -   0.40 
+D:\setup-page-2026-11-27\bright-iso100-0.4s                         8   0.34 4-5         0.34   0.45 
+D:\setup-page-2026-11-27\bright-iso800-0.4s                         8   0.34 3-4         0.81   1.01 
+rig\night11\E\stack-1797597522959-115392                            2   0.33 1-2            -   0.33 
+rig\night11\E\stack-1797597669428-115392                            2   0.30 1-2            -   0.30 
+D:\stack-1794683631859-11226                                        8   0.26 5-6         0.10   0.29 
+rig\night11\E\stack-1797597233834-115392                            2   0.26 1-2            -   0.26 
+rig\night11\E\stack-1797597433659-115392                            2   0.18 1-2            -   0.18 
+D:\stack-1794687527310-11226                                        4   0.18 2-3            -   0.20 
+D:\stack-1794687317465-11226                                        6   0.13 5-6         0.14   0.14 
+rig\night11\E\stack-1797597478213-115392                            2   0.05 1-2            -   0.05 
+
+without a reading:
+  D:\setup-page-2026-11-27\dark-capped-iso100-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso100-1-8000 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso100-2.5s planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso100-8s planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso1600-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso200-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso250-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso320-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso3200-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso400-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-iso800-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-lit-iso100-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-capped-lit-iso100-2.5s planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-off-iso100-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\dark-off-iso100-2.5s planes 0 exit 0 
+  D:\setup-page-2026-11-27\lit-iso100-1-100 planes 0 exit 0 
+  D:\setup-page-2026-11-27\lit-iso100-1-8000 planes 0 exit 0 
+  D:\stack-1794546666339-2273 planes 0 exit 0 
+  D:\stack-1794549760762-7547 planes 0 exit 0 
+  D:\stack-1794611465892-9543 planes 0 exit 0 
+  D:\stack-1794611692641-9758 planes 0 exit 0 
+  D:\stack-1794611747115-9758 planes 0 exit 0 
+  D:\stack-1794611876360-9758 planes 0 exit 0 
+  D:\stack-1794612335049-9932 planes 0 exit 0 
+  D:\stack-1794614074886-9932 planes 0 exit 0 
+  D:\stack-1794617090499-9932 planes 0 exit 0 
+  D:\stack-1794618614613-9932 planes 0 exit 0 
+  D:\stack-1794622810272-10510 planes 0 exit 0 
+  D:\stack-1794622816581-10510 planes 0 exit 0 
+  D:\stack-1794623743175-10639 planes 0 exit 0 
+  D:\stack-1794623749395-10639 planes 0 exit 0 
+  D:\stack-1794645991941-10639 planes 0 exit 0 
+  D:\stack-1794646224061-11226 planes 0 exit 0 
+  D:\stack-1794646279022-11226 planes 0 exit 0 
+  D:\stack-1794646334587-11226 planes 0 exit 0 
+  D:\stack-1794646390130-11226 planes 0 exit 0 
+  D:\stack-1794646445728-11226 planes 0 exit 0 
+  D:\stack-1794646504038-11226 planes 0 exit 0 
+  D:\stack-1794646559590-11226 planes 0 exit 0 
+  D:\stack-1794646615055-11226 planes 0 exit 0 
+  D:\stack-1794646669791-11226 planes 0 exit 0 
+  D:\stack-1794646725108-11226 planes 0 exit 0 
+  D:\stack-1794646781346-11226 planes 0 exit 0 
+  D:\stack-1794646838907-11226 planes 0 exit 0 
+  D:\stack-1794646897331-11226 planes 0 exit 0 
+  D:\stack-1794646957742-11226 planes 0 exit 0 
+  D:\stack-1794647005639-11226 planes 0 exit 0 
+  D:\stack-1794647092116-11226 planes 0 exit 0 
+  D:\stack-1794683497219-11226 planes 0 exit 0 
+  D:\stack-1794684170599-11226 planes 0 exit 0 
+  D:\stack-1794784320932-11226 planes 0 exit 0 
+  D:\stack-1794784427766-11226 planes 0 exit 0 
+  D:\stack-1795291999414-6430 planes 0 exit 0 
+  D:\stack-1795300357869-6430 planes 0 exit 0 
+  D:\stack-1795371027593-6430 planes 0 exit 0 
+  D:\stack-1795409616958-8651 planes 0 exit 0 
+  D:\stack-1795459150189-8651 planes 0 exit 0 
+  D:\stack-1795466878560-8651 planes 0 exit 0 
+  D:\stack-1795466949363-8651 planes 0 exit 0 
+  D:\stack-1795467019483-8651 planes 0 exit 0 
+  D:\stack-1795467101186-8651 planes 0 exit 0 
+  D:\stack-1795467115184-8651 planes 0 exit 0 
+  D:\stack-1795467129181-8651 planes 0 exit 0 
+  D:\stack-1795467143585-8651 planes 0 exit 0 
+  D:\stack-1795467152931-8651 planes 0 exit 0 
+  D:\stack-1795467162403-8651 planes 0 exit 0 
+  D:\stack-1795467172097-8651 planes 0 exit 0 
+  D:\stack-1795467181410-8651 planes 0 exit 0 
+  D:\stack-1795467190744-8651 planes 0 exit 0 
+  D:\stack-1795467200392-8651 planes 0 exit 0 
+  D:\stack-1795467209523-8651 planes 0 exit 0 
+  D:\stack-1795467218666-8651 planes 0 exit 0 
+  D:\stack-1795467228019-8651 planes 0 exit 0 
+  D:\stack-1795467237157-8651 planes 0 exit 0 
+  D:\stack-1795467246250-8651 planes 0 exit 0 
+  D:\stack-1795467255357-8651 planes 0 exit 0 
+  D:\stack-1795467265207-8651 planes 0 exit 0 
+  D:\stack-1795467275207-8651 planes 0 exit 0 
+  D:\stack-1795467285149-8651 planes 0 exit 0 
+  D:\stack-1795467295858-8651 planes 0 exit 0 
+  D:\stack-1795467305886-8651 planes 0 exit 0 
+  D:\stack-1795467315889-8651 planes 0 exit 0 
+  D:\stack-1795467325932-8651 planes 0 exit 0 
+  D:\stack-1795467335962-8651 planes 0 exit 0 
+  D:\stack-1795467346041-8651 planes 0 exit 0 
+  D:\stack-1795467356012-8651 planes 0 exit 0 
+  D:\stack-1795467366066-8651 planes 0 exit 0 
+  D:\stack-1795467376134-8651 planes 0 exit 0 
+  D:\stack-1795467386150-8651 planes 0 exit 0 
+  D:\stack-1795467396211-8651 planes 0 exit 0 
+  D:\stack-1795467406223-8651 planes 0 exit 0 
+  D:\stack-1795467416053-8651 planes 0 exit 0 
+  D:\stack-1795467426082-8651 planes 0 exit 0 
+  D:\stack-1795467436090-8651 planes 0 exit 0 
+  D:\stack-1795467446083-8651 planes 0 exit 0 
+  D:\stack-1795467456091-8651 planes 0 exit 0 
+  D:\stack-1795467465890-8651 planes 0 exit 0 
+  D:\stack-1795467475886-8651 planes 0 exit 0 
+  D:\stack-1795467485888-8651 planes 0 exit 0 
+  D:\stack-1795467495685-8651 planes 0 exit 0 
+  D:\stack-1795467505728-8651 planes 0 exit 0 
+  D:\stack-1795467515750-8651 planes 0 exit 0 
+  D:\stack-1795467525526-8651 planes 0 exit 0 
+  D:\stack-1795467535799-8651 planes 0 exit 0 
+  D:\stack-1795467545783-8651 planes 0 exit 0 
+  D:\stack-1795467555774-8651 planes 0 exit 0 
+  D:\stack-1795467565787-8651 planes 0 exit 0 
+  D:\stack-1795467575847-8651 planes 0 exit 0 
+  D:\stack-1795467585928-8651 planes 0 exit 0 
+  D:\stack-1795467595929-8651 planes 0 exit 0 
+  D:\stack-1795467606459-8651 planes 0 exit 0 
+  D:\stack-1795467615919-8651 planes 0 exit 0 
+  D:\stack-1795476012059-8651 planes 0 exit 0 
+  D:\stack-1795478739914-8651 planes 0 exit 0 
+  D:\stack-1795478818731-8651 planes 0 exit 0 
+  D:\stack-1795545993462-11344 planes 0 exit 0 
+  D:\stack-1795546206433-11344 planes 0 exit 0 
+  D:\stack-1795582878247-12502 planes 0 exit 0 
+  D:\stack-1795641999314-14989 planes 0 exit 0 
+  D:\stack-1795642010633-14989 planes 0 exit 0 
+  D:\stack-1795642021537-14989 planes 0 exit 0 
+  D:\stack-1795642032250-14989 planes 0 exit 0 
+  D:\stack-1795642042983-14989 planes 0 exit 0 
+  D:\stack-1795642053811-14989 planes 0 exit 0 
+  D:\stack-1795642064505-14989 planes 0 exit 0 
+  D:\stack-1795642075118-14989 planes 0 exit 0 
+  D:\stack-1795642085613-14989 planes 0 exit 0 
+  D:\stack-1795642096289-14989 planes 0 exit 0 
+  D:\stack-1795642106916-14989 planes 0 exit 0 
+  D:\stack-1795642117786-14989 planes 0 exit 0 
+  D:\stack-1795713134478-14989 planes 0 exit 0 
+  rig\night11\C2\stack-1797596728526-115392 planes 0 exit 0 
+  rig\night11\C2\stack-1797596779884-115392 planes 0 exit 0 
+  rig\night11\C2\stack-1797596831223-115392 planes 0 exit 0 
+  rig\night11\C2\stack-1797596882586-115392 planes 0 exit 0 
+  rig\night11\C2\stack-1797596933851-115392 planes 0 exit 0 
+  rig\night11\C2\stack-1797596984987-115392 planes 0 exit 0 
+  rig\night11\D\stack-1797593953729-115392 planes 0 exit 0 
+  rig\night11\D\stack-1797594247842-115392 planes 0 exit 0 
+  rig\night11\D\stack-1797594313363-115392 planes 0 exit 0 
+  rig\night11\D\stack-1797594358787-115392 planes 0 exit 0 
+  rig\night11\D\stack-1797594388579-115392 planes 0 exit 0 
+  rig\night11\D\stack-1797594454489-115392 planes 0 exit 0 
+  rig\night11\D\stack-1797594495724-115392 planes 0 exit 0 
+  rig\night11\D-early\stack-1797587555892-115392 planes 0 exit 0 
+  rig\night11\D-early\stack-1797587709986-115392 planes 0 exit 0 
+  rig\night11\D-early\stack-1797587751980-115392 planes 0 exit 0 
+  rig\night11\D-early\stack-1797587779396-115392 planes 0 exit 0 
+  rig\night11\D-early\stack-1797587818636-115392 planes 0 exit 0 
+  rig\night11\D-early\stack-1797587869801-115392 planes 0 exit 0 
+  rig\night11\D-early-LIT-not-dark\stack-1797587294299-115392 planes 0 exit 0 
+  rig\night11\E\stack-1797597204921-115392 planes 0 exit 0 
+  rig\night11\E\stack-1797597403862-115392 planes 0 exit 0 
+  rig\night11\E\stack-1797597596083-115392 planes 0 exit 0 
+  rig\night11\E\stack-1797597791705-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598138023-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598191793-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598221585-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598250688-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598304227-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598333474-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598362912-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598418202-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598447871-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598483732-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598539138-115392 planes 0 exit 0 
+  rig\night11\E-R4\stack-1797598568907-115392 planes 0 exit 0 
+  rig\night11\F\stack-1797597825205-115392 planes 0 exit 0 
+  rig\night11\F\stack-1797597860427-115392 planes 0 exit 0 
+  rig\night11\F\stack-1797597895153-115392 planes 0 exit 0 
+  rig\night11\F\stack-1797597928963-115392 planes 0 exit 0 
+  rig\night11\F\stack-1797597961553-115392 planes 0 exit 0 
+  rig\night11\F\stack-1797597993778-115392 planes 0 exit 0 
+  rig\night11\F\stack-1797598027199-115392 planes 0 exit 0 
+  rig\night11\F\stack-1797598058769-115392 planes 0 exit 0 
+  rig\night11\G-R5-furnace\stack-1797598659047-115392 planes 0 exit 0 
+  rig\night11\G-R5-furnace\stack-1797598713886-115392 planes 0 exit 0 
+  rig\night11\G-R5-furnace\stack-1797598769218-115392 planes 0 exit 0 
+  rig\night11\G-R5-furnace\stack-1797598823234-115392 planes 0 exit 0 
+  rig\night11\G-R5-furnace\stack-1797598876501-115392 planes 0 exit 0 
+  rig\night11\G-R5-furnace\stack-1797598930355-115392 planes 0 exit 0 
+  frontier\stack-1796895967525-8919 planes 12 exit 0 
+  rigsessions\s2\caps\stack-1797801771338-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797801901346-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797801961395-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802023181-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802491622-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802553473-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802615353-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802676452-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802736909-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802798426-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802859488-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802921199-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797802982932-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797803105317-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797803166217-150415 planes 0 exit 0 
+  rigsessions\s2\caps\stack-1797803226637-150415 planes 0 exit 0 

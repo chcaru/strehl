@@ -1,0 +1,49 @@
+The closing review's made-up captures (its cases2.rs): 09f8c8986, then this round. Only the cases that changed.
+
+A2. planes 40 and 50 of 190 5 % dim, each alone (41 to 49 are good)
+  before, during : The light changed 4 times, last between planes 50 and 51 (rose 5 %). Let the light settle, then take planes 40 to 50 again.
+  before, checks : During this capture the light rose 5 % between planes 40 and 41 (the largest of 4 steps, the last between planes 50 and 51). Let the light settle, then take planes 40 to 50 again.
+  now,    during : The light changed 4 times, last between planes 50 and 51 (rose 5 %). If it goes on, pause until the light settles.
+  now,    checks : During this capture the light rose 5 % between planes 40 and 41 (the largest of 4 steps, the last between planes 50 and 51). If the picture shows it, let the light settle and capture again.
+
+A6. the light 8 % down from plane 40, back to 3 % down at 46
+  before, during : The light changed 2 times, last between planes 45 and 46 (rose 5 %). Let the light settle, then take planes 40 to 45 again.
+  before, checks : During this capture the light fell 8 % between planes 39 and 40 (the largest of 2 steps, the last between planes 45 and 46). Let the light settle, then take planes 40 to 45 again.
+  now,    during : The light changed 2 times, last between planes 45 and 46 (rose 5 %). If it goes on, pause until the light settles.
+  now,    checks : During this capture the light fell 8 % between planes 39 and 40 (the largest of 2 steps, the last between planes 45 and 46). If the picture shows it, let the light settle and capture again.
+
+B1. planes 90 to 93 missing (4), the light 30 % down after the gap
+  before, during : (nothing)
+  before, checks : Only 186 of 190 planes compared: no sudden change, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+  now,    during : The light fell 30 % over planes 89 to 94. If it goes on, pause until the light settles.
+  now,    checks : During this capture the light fell 30 % over planes 89 to 94. If the picture shows it, let the light settle and capture again.
+
+B2. planes 90 to 96 missing (7), the light 30 % down after the gap
+  before, during : (nothing)
+  before, checks : Only 183 of 190 planes compared: no sudden change, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+  now,    during : The light fell 30 % over planes 89 to 97. If it goes on, pause until the light settles.
+  now,    checks : During this capture the light fell 30 % over planes 89 to 97. If the picture shows it, let the light settle and capture again.
+
+B3. planes 90 to 104 missing (15), the light 30 % down after the gap
+  before, during : (nothing)
+  before, checks : Only 175 of 190 planes compared: no sudden change, steps up to 0.0 % between neighbours, up to 0.0 % within 16 planes
+  now,    during : The light fell 30 % over planes 89 to 105. If it goes on, pause until the light settles.
+  now,    checks : During this capture the light fell 30 % over planes 89 to 105. If the picture shows it, let the light settle and capture again.
+
+D2. the same light, another unit: 100 lens units a plane
+  before, during : (nothing)
+  before, checks : No sudden change: 190 planes compared, steps up to 0.8 % between neighbours
+  now,    during : (nothing)
+  now,    checks : No sudden change: 190 planes compared, steps up to 0.8 % between neighbours, up to 12.0 % within 16 planes
+
+D3. the same light, a coarse plan of the owner's lens: 40 units a plane
+  before, during : (nothing)
+  before, checks : No sudden change: 60 planes compared, steps up to 0.8 % between neighbours, up to 3.1 % within 16 planes
+  now,    during : The light fell 12 % over planes 20 to 36. If it goes on, pause until the light settles.
+  now,    checks : During this capture the light fell 12 % over planes 20 to 36. If the picture shows it, let the light settle and capture again.
+
+D4. the light falls 30 % over planes 80 to 96, 100 lens units a plane
+  before, during : (nothing)
+  before, checks : No sudden change: 190 planes compared, steps up to 2.2 % between neighbours
+  now,    during : The light fell 30 % over planes 80 to 96. If it goes on, pause until the light settles.
+  now,    checks : During this capture the light fell 30 % over planes 80 to 96. If the picture shows it, let the light settle and capture again.

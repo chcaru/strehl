@@ -1,0 +1,21 @@
+strehl.exe sha256 f8eeb8f1565c60d54591df4425e70f0bb2fe450e9077de3d420848146b492e4b
+new                                exit 0, 17 lines, 8 with the light
+    light           : During this capture the light changed colour between planes 43 and 44 (red down 15 %). If the picture shows it, let the light settle and capture again.
+c22b                               exit 0, 17 lines, 0 with the light
+c22b-on-new                        exit 0, 18 lines, 8 with the light
+new-on-c22b                        exit 0, 18 lines, 0 with the light
+    light           : Not compared between planes; shots of a plane within 0.7 %
+c22b-on-new-cut                    exit 0, 18 lines, 4 with the light
+new-on-c22b-cut                    exit 0, 18 lines, 4 with the light
+    light           : During this capture the light changed colour between planes 43 and 44 (red down 15 %). If the picture shows it, let the light settle and capture again.
+c23                                exit 0, 17 lines, 0 with the light
+c23-on-new                         exit 0, 18 lines, 8 with the light
+new-on-c23                         exit 0, 18 lines, 0 with the light
+    light           : Not compared between planes; shots of a plane within 0.7 %
+c23-on-new-cut                     exit 0, 18 lines, 4 with the light
+new-on-c23-cut                     exit 0, 18 lines, 4 with the light
+    light           : During this capture the light changed colour between planes 43 and 44 (red down 15 %). If the picture shows it, let the light settle and capture again.
+n11                                exit 0, 129 lines, 64 with the light
+    light           : During this capture the light rose 9 % between planes 26 and 27 (the largest of 8 steps, the last between planes 32 and 33), and changed 10 % between the shots of plane 26, which the stack corrects. If the picture shows it, let the light settle and capture again.
+night 11, the light field: 64 lines here, 64 by 222f5b67b, equal: True
+captures unchanged: True

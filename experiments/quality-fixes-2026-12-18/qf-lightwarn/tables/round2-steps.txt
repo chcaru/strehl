@@ -1,0 +1,89 @@
+pw-shots.py, strehl-ui.exe sha256 1ee0de89cb7b819061e1b60237af15a31ed89b714f902aee8c7b0d007b15ed2a
+
+shot pw-flight.png exit 0
+shot pw-flight-power.png exit 0
+shot pw-flight-power-light.png exit 0
+shot pw-flight-power-done.png exit 0
+shot pw-flight-pc-wait.png exit 0
+shot pw-plan-power.png exit 0
+shot pw-plan-fault.png exit 0
+shot pw-glance-power.png exit 0
+shot pw-glance-pc-wait.png exit 0
+shot pw-glance-fault.png exit 0
+shot pw-flight-silent.png exit 0
+shot pw-glance-silent.png exit 0
+shot pw-flight-light.png exit 0
+shot pw-flight-light-done.png exit 0
+shot pw-glance-light.png exit 0
+shot pw-wire-power.png exit 0
+shot pw-wire-older-host-pc-wait.png exit 0
+shot pw-wire-fault.png exit 0
+
+headless desktop, stand-in host on 127.0.0.1: launch exit 0, shutdown exit 0
+
+nothing stands: as expected
+  rows: []
+  top bar: []
+
+camera plug: as expected
+  rows: ['The camera may still be on: its plug did not answer the switch-off; trying again every 15 s (Camera plug did not answer: 6 tries over 23 s: Could not verify the configured Camera Shelly on the LAN: operation timed out)']
+  top bar: ['The camera may still be on: its plug did not answer the swit']
+
+cleared: as expected
+  rows: []
+  top bar: []
+
+light plug: as expected
+  rows: ['The studio light may still be on: its plug did not answer the switch-off; trying again every 15 s (Light plug did not answer: 6 tries over 23 s: Could not verify the configured Light Shelly on the LAN: operation timed out)']
+  top bar: ['The studio light may still be on: its plug did not answer th']
+
+camera and light plug: as expected
+  rows: ['The camera may still be on: its plug did not answer the switch-off; trying again every 15 s (Camera plug did not answer: 6 tries over 23 s: Could not verify the configured Camera Shelly on the LAN: operation timed out). The studio light may still be on: its plug did not answer the switch-off; trying again every 15 s (Light plug did not answer: 6 tries over 23 s: Could not verify the configured Light Shelly on the LAN: operation timed out)']
+  top bar: ['The camera may still be on: its plug did not answer the swit']
+
+waiting for the PC: as expected
+  rows: ['Waiting for PC receiver: it did not say how much space is free (operation timed out). No new exposure until it answers. Keep the Pi powered; pending RAWs stay in RAM.']
+  top bar: []
+
+ended, camera plug: as expected
+  rows: ['The camera may still be on: its plug did not answer the switch-off; trying again every 15 s (Camera plug did not answer: 6 tries over 23 s: Could not verify the configured Camera Shelly on the LAN: operation timed out)']
+  top bar: ['The camera may still be on: its plug did not answer the swit']
+
+fault, every new field: as expected
+  rows: ['The PC receiver has not answered for 180 s: its free space is not known, so no new exposure. RAWs not yet saved stay in Pi RAM. Restore the receiver and use Reconnect camera. The camera stays on for 10 minutes so that you can reconnect; then Strehl switches it off. 7 RAWs that are not on the PC yet are kept on the Pi: do not switch the Pi off. The camera goes off at 18:38.']
+  top bar: ['The PC receiver has not answered for 180 s: its free space i']
+
+cleared again: as expected
+  rows: []
+  top bar: []
+
+older host: nothing: as expected
+  rows: []
+  top bar: []
+
+older host: camera plug: as expected
+  rows: ['The camera may still be on: its plug did not answer the switch-off; trying again every 15 s (Camera plug did not answer: 6 tries over 23 s: Could not verify the configured Camera Shelly on the LAN: operation timed out)']
+  top bar: ['The camera may still be on: its plug did not answer the swit']
+
+older host: fault: as expected
+  rows: ['The PC receiver has not answered for 180 s: its free space is not known, so no new exposure. RAWs not yet saved stay in Pi RAM. Restore the receiver and use Reconnect camera']
+  top bar: ['The PC receiver has not answered for 180 s: its free space i']
+
+older host: cleared: as expected
+  rows: []
+  top bar: []
+
+one late reply: as expected
+  rows: []
+  top bar: []
+
+silent for 16 s: as expected
+  rows: ['No answer since 18:29. The capture may still be running there: check the network, then the Pi.']
+  top bar: []
+
+answers again: as expected
+  rows: []
+  top bar: []
+
+the Checks of a real render of the red copy (shots.py):
+  Light: Changed colour between planes 43 and 44 (red down 15 %). If the picture shows it, let the light settle and capture again.

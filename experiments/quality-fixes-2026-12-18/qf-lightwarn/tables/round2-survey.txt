@@ -1,0 +1,102 @@
+recount.rs survey, a3ef83387: the review's kept lines of the 99 readable captures, read by the new rules.
+99 captures; 30 warned before, 27 warn now.
+
+11-14 stack-1794683631859-11226             8 planes, colour 0.12 % | No sudden change: 8 planes compared, steps up to 0.3 % between neighbours, up to 0.1 % within 16 planes
+11-14 stack-1794683752817-11226             8 planes, colour 0.10 % | No sudden change: 8 planes compared, steps up to 0.6 % between neighbours, up to 0.4 % within 16 planes
+11-14 stack-1794684207243-11226            16 planes, colour 0.19 % | No sudden change: 16 planes compared, steps up to 0.9 % between neighbours, up to 1.9 % within 16 planes
+11-14 stack-1794684263347-11226            32 planes, colour 0.13 % | No sudden change: 32 planes compared, steps up to 0.6 % between neighbours, up to 2.9 % within 16 planes
+11-14 stack-1794684439651-11226            16 planes, colour 0.07 % | No sudden change: 16 planes compared, steps up to 0.5 % between neighbours, up to 1.0 % within 16 planes
+11-14 stack-1794686724346-11226             6 planes, colour 0.16 % | No sudden change: 6 planes compared, steps up to 1.2 % between neighbours, up to 0.7 % within 16 planes
+11-14 stack-1794687317465-11226             6 planes, colour 0.06 % | No sudden change: 6 planes compared, steps up to 0.1 % between neighbours, up to 0.1 % within 16 planes
+11-14 stack-1794687527310-11226             4 planes, colour 0.10 % | No sudden change: 4 planes compared, steps up to 0.2 % between neighbours
+11-14 stack-1794688969510-11226            21 planes, colour 0.18 % | No sudden change: 21 planes compared, steps up to 1.1 % between neighbours, up to 1.0 % within 16 planes
+11-14 stack-1794689213508-11226           107 planes, colour 0.22 % | No sudden change: 107 planes compared, steps up to 0.9 % between neighbours, up to 1.8 % within 16 planes
+11-14 stack-1794689780304-11226           107 planes, colour 0.23 % | No sudden change: 107 planes compared, steps up to 1.6 % between neighbours, up to 2.2 % within 16 planes
+11-15 stack-1794785495615-11226           196 planes, colour 0.06 % | No sudden change: 196 planes compared, steps up to 0.6 % between neighbours, up to 1.1 % within 16 planes
+11-15 stack-1794786793543-11226           196 planes, colour 0.10 % | No sudden change: 196 planes compared, steps up to 0.8 % between neighbours, up to 1.1 % within 16 planes
+11-18 stack-1795066704327-19315             2 planes, colour 0.50 % | No sudden change: 2 planes compared, steps up to 2.7 % between neighbours
+11-18 stack-1795069686364-20317             2 planes, colour 0.74 % | During this capture the light fell 5 % between planes 1 and 2. If the picture shows it, let the light settle and capture again.
+11-19 stack-1795082306428-20449             6 planes, colour 1.86 % | During this capture the light fell 14 % between planes 1 and 2 (the largest of 2 steps, the last between planes 3 and 4). If the picture shows it, let the light settle and capture again.
+11-19 stack-1795114440478-21246             6 planes, colour 0.73 % | During this capture the light fell 4 % between planes 1 and 2, and fell 6 % over planes 2 to 6. If the picture shows it, let the light settle and capture again.
+11-21 stack-1795300522964-6430            211 planes, colour 0.65 % | No sudden change: 211 planes compared, steps up to 0.7 % between neighbours, up to 1.4 % within 16 planes
+11-22 stack-1795371396674-6430            162 planes, colour 0.83 % | During this capture the light rose 8 % between planes 71 and 72 (the largest of 4 steps, the last between planes 82 and 83), and fell 7 % over planes 4 to 12. If the picture shows it, let the light settle and capture again.
+11-23 stack-1795433406862-8651            136 planes, colour 0.64 % | During this capture the light rose 5 % between planes 72 and 73 (the largest of 3 steps, and the last). If the picture shows it, let the light settle and capture again.
+11-23 stack-1795460665629-8651            199 planes, colour 0.19 % | No sudden change: 199 planes compared, steps up to 0.8 % between neighbours, up to 1.4 % within 16 planes
+11-23 stack-1795476520452-8651            153 planes, colour 0.48 % | No sudden change: 153 planes compared, steps up to 2.6 % between neighbours, up to 5.8 % within 16 planes
+11-23 stack-1795478933629-8651             24 planes, colour 0.28 % | No sudden change: 24 planes compared, steps up to 2.3 % between neighbours, up to 2.1 % within 16 planes
+11-23 stack-1795481648910-8651             30 planes, colour 0.00 % | No sudden change: 30 planes compared, steps up to 1.0 % between neighbours, up to 1.6 % within 16 planes
+11-24 stack-1795583186775-12502             8 planes, colour 0.24 % | No sudden change: 8 planes compared, steps up to 1.5 % between neighbours, up to 2.3 % within 16 planes
+11-25 stack-1795638138175-14989             6 planes, colour 0.42 % | No sudden change: 6 planes compared, steps up to 2.6 % between neighbours, up to 0.2 % within 16 planes
+11-25 stack-1795640925619-14989             5 planes, colour 0.17 % | No sudden change: 5 planes compared, steps up to 0.4 % between neighbours, up to 1.0 % within 16 planes
+11-25 stack-1795649995211-14989            11 planes, colour 0.13 % | No sudden change: 11 planes compared, steps up to 1.3 % between neighbours, up to 2.3 % within 16 planes
+11-26 stack-1795713444768-14989           151 planes, colour 0.35 % | No sudden change: 151 planes compared, steps up to 2.0 % between neighbours, up to 4.7 % within 16 planes
+11-27 bright-iso100-0.4s                    8 planes, colour 0.10 % | No sudden change: 8 planes compared, steps up to 0.3 % between neighbours, up to 0.3 % within 16 planes
+11-27 bright-iso100-1.3s                    8 planes, colour 0.12 % | No sudden change: 8 planes compared, steps up to 0.5 % between neighbours, up to 0.5 % within 16 planes
+11-27 bright-iso100-3.2s                    8 planes, colour 0.11 % | No sudden change: 8 planes compared, steps up to 0.9 % between neighbours, up to 1.3 % within 16 planes
+11-27 bright-iso100-5s                      8 planes, colour 0.11 % | No sudden change: 8 planes compared, steps up to 0.6 % between neighbours, up to 0.6 % within 16 planes
+11-27 bright-iso100-8s                      8 planes, colour 0.07 % | No sudden change: 8 planes compared, steps up to 0.5 % between neighbours, up to 0.9 % within 16 planes
+11-27 bright-iso200-1.6s                    8 planes, colour 0.12 % | No sudden change: 8 planes compared, steps up to 0.5 % between neighbours, up to 0.5 % within 16 planes
+11-27 bright-iso320-1s                      8 planes, colour 0.26 % | No sudden change: 8 planes compared, steps up to 0.7 % between neighbours, up to 0.8 % within 16 planes
+11-27 bright-iso400-0.8s                    8 planes, colour 0.09 % | No sudden change: 8 planes compared, steps up to 0.9 % between neighbours, up to 0.9 % within 16 planes
+11-27 bright-iso400-1-3s                    8 planes, colour 0.17 % | No sudden change: 8 planes compared, steps up to 1.0 % between neighbours, up to 0.8 % within 16 planes
+11-27 bright-iso400-1.3s                    8 planes, colour 0.10 % | No sudden change: 8 planes compared, steps up to 0.6 % between neighbours, up to 0.5 % within 16 planes
+11-27 bright-iso400-2s                      8 planes, colour 0.13 % | No sudden change: 8 planes compared, steps up to 0.8 % between neighbours, up to 1.0 % within 16 planes
+11-27 bright-iso800-0.4s                    8 planes, colour 0.13 % | No sudden change: 8 planes compared, steps up to 0.3 % between neighbours, up to 0.8 % within 16 planes
+11-27 lit-iso100-0.6s                       8 planes, colour 0.00 % | No sudden change: 8 planes compared, steps up to 1.1 % between neighbours, up to 2.4 % within 16 planes
+11-27 lit-iso100-2.5s                       8 planes, colour 0.19 % | No sudden change: 8 planes compared, steps up to 0.9 % between neighbours, up to 2.5 % within 16 planes
+11-28 stack-1795860804269-14989           216 planes, colour 0.77 % | No sudden change: 216 planes compared, steps up to 0.9 % between neighbours, up to 2.6 % within 16 planes
+11-29 stack-1795947971615-23060           216 planes, colour 1.62 % | During this capture the light rose 7 % between planes 13 and 14 (the largest of 11 steps, the last between planes 98 and 99), and rose 7 % over planes 47 to 51. If the picture shows it, let the light settle and capture again.
+12-02 stack-1796268703331-23913           182 planes, colour 0.53 % | No sudden change: 182 planes compared, steps up to 2.1 % between neighbours, up to 3.7 % within 16 planes
+12-05 stack-1796516720085-650             135 planes, colour 0.22 % | No sudden change: 135 planes compared, steps up to 2.1 % between neighbours, up to 4.1 % within 16 planes
+12-06 stack-1796555766941-2293            135 planes, colour 1.12 % | During this capture the light rose 11 % between planes 6 and 7 (the largest of 12 steps, the last between planes 121 and 122), and fell 6 % over planes 53 to 65. If the picture shows it, let the light settle and capture again.
+12-06 stack-1796590004308-2293             99 planes, colour 0.13 % | No sudden change: 99 planes compared, steps up to 0.9 % between neighbours, up to 1.6 % within 16 planes
+12-07 stack-1796648455445-2293             99 planes, colour 0.12 % | No sudden change: 99 planes compared, steps up to 1.0 % between neighbours, up to 1.3 % within 16 planes
+12-09 stack-1796815577662-6379             31 planes, colour 0.24 % | No sudden change: 31 planes compared, steps up to 1.6 % between neighbours, up to 2.9 % within 16 planes
+12-09 stack-1796817766087-6379             16 planes, colour 0.41 % | No sudden change: 16 planes compared, steps up to 0.4 % between neighbours, up to 1.1 % within 16 planes
+12-09 stack-1796854665711-8919             16 planes, colour 0.27 % | No sudden change: 16 planes compared, steps up to 1.0 % between neighbours, up to 2.4 % within 16 planes
+12-10 stack-1796903300319-8919             52 planes, colour 0.11 % | No sudden change: 52 planes compared, steps up to 0.5 % between neighbours, up to 1.2 % within 16 planes
+12-18 stack-1797587073982-115392            4 planes, colour 0.69 % | During this capture the light rose 7 % between planes 2 and 3. If the picture shows it, let the light settle and capture again.
+12-18 stack-1797587238568-115392            4 planes, colour 2.73 % | During this capture the light rose 30 % between planes 2 and 3 (red 26 %; the largest of 2 steps, and the last). Let the light settle, then take plane 2 again.
+12-18 stack-1797587337233-115392            2 planes, colour 0.17 % | No sudden change: 2 planes compared, steps up to 0.8 % between neighbours
+12-18 stack-1797587386918-115392            2 planes, colour 0.10 % | No sudden change: 2 planes compared, steps up to 1.1 % between neighbours
+12-18 stack-1797587448849-115392            2 planes, colour 1.41 % | During this capture the light fell 13 % between planes 1 and 2. If the picture shows it, let the light settle and capture again.
+12-18 A5-survey-stack-1797590217326-1153  208 planes, colour 2.07 % | During this capture the light rose 21 % between planes 213 and 214 (red 19 %; the largest of 15 steps, the last between planes 298 and 299), and fell 18 % over planes 216 to 220. If the picture shows it, let the light settle and capture again.
+12-18 stack-1797591159745-115392           64 planes, colour 0.92 % | During this capture the light rose 9 % between planes 26 and 27 (the largest of 8 steps, the last between planes 32 and 33). If the picture shows it, let the light settle and capture again.
+12-18 stack-1797596038605-115392           16 planes, colour 0.59 % | During this capture the light rose 6 % between planes 11 and 12 (the largest of 2 steps, and the last). Let the light settle, then take plane 11 again.
+12-18 stack-1797596621248-115392            8 planes, colour 0.66 % | During this capture the light fell 5 % between planes 2 and 3. If the picture shows it, let the light settle and capture again.
+12-18 stack-1797597041919-115392            2 planes, colour 0.12 % | No sudden change: 2 planes compared, steps up to 1.2 % between neighbours
+12-18 stack-1797597086061-115392            2 planes, colour 2.12 % | During this capture the light rose 22 % between planes 1 and 2 (blue 25 %). If the picture shows it, let the light settle and capture again.
+12-18 stack-1797597131153-115392            2 planes, colour 0.21 % | No sudden change: 2 planes compared, steps up to 1.9 % between neighbours
+12-18 stack-1797597172449-115392            2 planes, colour 0.13 % | No sudden change: 2 planes compared, steps up to 1.1 % between neighbours
+12-18 stack-1797597233834-115392            2 planes, colour 0.04 % | No sudden change: 2 planes compared, steps up to 0.3 % between neighbours
+12-18 stack-1797597277798-115392            2 planes, colour 0.18 % | No sudden change: 2 planes compared, steps up to 1.6 % between neighbours
+12-18 stack-1797597326239-115392            2 planes, colour 0.29 % | No sudden change: 2 planes compared, steps up to 2.8 % between neighbours
+12-18 stack-1797597368760-115392            2 planes, colour 0.24 % | No sudden change: 2 planes compared, steps up to 2.3 % between neighbours
+12-18 stack-1797597433659-115392            2 planes, colour 0.04 % | No sudden change: 2 planes compared, steps up to 0.2 % between neighbours
+12-18 stack-1797597478213-115392            2 planes, colour 0.05 % | No sudden change: 2 planes compared, steps up to 0.1 % between neighbours
+12-18 stack-1797597522959-115392            2 planes, colour 0.05 % | No sudden change: 2 planes compared, steps up to 0.3 % between neighbours
+12-18 stack-1797597563429-115392            2 planes, colour 0.11 % | No sudden change: 2 planes compared, steps up to 0.6 % between neighbours
+12-18 stack-1797597624729-115392            2 planes, colour 0.30 % | No sudden change: 2 planes compared, steps up to 2.0 % between neighbours
+12-18 stack-1797597669428-115392            2 planes, colour 0.05 % | No sudden change: 2 planes compared, steps up to 0.3 % between neighbours
+12-18 stack-1797597714529-115392            2 planes, colour 0.16 % | No sudden change: 2 planes compared, steps up to 1.4 % between neighbours
+12-18 stack-1797597757787-115392            2 planes, colour 0.04 % | No sudden change: 2 planes compared, steps up to 0.4 % between neighbours
+12-18 stack-1797626167959-115392          110 planes, colour 0.79 % | During this capture the light rose 6 % between planes 92 and 93, and rose 8 % over planes 82 to 90. If the picture shows it, let the light settle and capture again.
+12-18 stack-1797626842362-115392          112 planes, colour 0.87 % | Only 112 of 141 planes compared: no sudden change, steps up to 1.9 % between neighbours, up to 4.1 % within 16 planes
+12-18 stack-1797627536255-115392           90 planes, colour 0.68 % | Only 90 of 120 planes compared: no sudden change, steps up to 3.1 % between neighbours, up to 3.0 % within 16 planes
+12-18 r1-f560-stack-1797628723523-115392   33 planes, colour 0.49 % | During this capture the light fell 5 % between planes 29 and 30, and fell 7 % over planes 12 to 28. If the picture shows it, let the light settle and capture again.
+12-18 r1-f630-stack-1797628798835-115392   33 planes, colour 1.02 % | During this capture the light fell 10 % between planes 27 and 28 (the largest of 2 steps, the last between planes 28 and 29), and rose 9 % over planes 9 to 17. If the picture shows it, let the light settle and capture again.
+12-18 r1-f710-stack-1797628879577-115392   33 planes, colour 0.38 % | During this capture the light fell 8 % over planes 1 to 17. If the picture shows it, let the light settle and capture again.
+12-18 r1-f800-stack-1797628965076-115392   33 planes, colour 0.25 % CHANGED | No sudden change: 33 planes compared, steps up to 2.3 % between neighbours, up to 5.7 % within 16 planes
+12-18 r1-f1100-stack-1797629057701-11539   33 planes, colour 0.31 % | No sudden change: 33 planes compared, steps up to 2.4 % between neighbours, up to 4.7 % within 16 planes
+12-18 r2-f1100-stack-1797629182266-11539   33 planes, colour 1.46 % | During this capture the light rose 15 % between planes 27 and 28 (the largest of 5 steps, and the last). If the picture shows it, let the light settle and capture again.
+12-18 r2-f800-stack-1797629307581-115392   33 planes, colour 0.97 % | During this capture the light fell 7 % between planes 24 and 25 (the largest of 2 steps, the last between planes 25 and 26). Let the light settle, then take plane 25 again.
+12-18 r2-f710-stack-1797629400141-115392   33 planes, colour 0.39 % | No sudden change: 33 planes compared, steps up to 3.1 % between neighbours, up to 4.3 % within 16 planes
+12-18 r2-f630-stack-1797629485283-115392   33 planes, colour 0.75 % | During this capture the light fell 7 % between planes 32 and 33. If the picture shows it, let the light settle and capture again.
+12-18 r2-f560-stack-1797629565174-115392   33 planes, colour 0.57 % | No sudden change: 33 planes compared, steps up to 2.0 % between neighbours, up to 3.4 % within 16 planes
+12-18 stack-1797643419242-115392          110 planes, colour 0.53 % CHANGED | Only 110 of 138 planes compared: no sudden change, steps up to 3.7 % between neighbours, up to 4.2 % within 16 planes
+12-18 stack-1797644122160-115392           92 planes, colour 2.20 % | During this capture the light fell 15 % between planes 61 and 62 (the largest of 7 steps, the last between planes 85 and 86), and fell 9 % over planes 8 to 16. If the picture shows it, let the light settle and capture again.
+12-18 stack-1797644771725-115392           86 planes, colour 2.09 % | During this capture the light fell 11 % between planes 18 and 19 (the largest of 9 steps, the last between planes 47 and 48). If the picture shows it, let the light settle and capture again.
+12-18 stack-1797649662650-115392          142 planes, colour 1.18 % | During this capture the light fell 5 % between planes 9 and 10. If the picture shows it, let the light settle and capture again.
+12-18 stack-1797650557995-115392           98 planes, colour 0.76 % | During this capture the light fell 6 % over planes 16 to 24. If the picture shows it, let the light settle and capture again.
+12-18 stack-1797651230928-115392           96 planes, colour 0.97 % CHANGED | Only 96 of 129 planes compared: no sudden change, steps up to 2.7 % between neighbours, up to 5.6 % within 16 planes
+12-20 stack-1797799379786-150415            8 planes, colour 1.42 % | During this capture the light fell 13 % between planes 1 and 2. If the picture shows it, let the light settle and capture again.

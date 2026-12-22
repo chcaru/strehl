@@ -1,0 +1,108 @@
+11-14 11:13  stack-1794683631859-11226           8  small test (under 24 planes)        Steady: steps up to 0.3 % between neighbouring planes, 0.3 % over the stack
+11-14 11:15  stack-1794683752817-11226           8  small test (under 24 planes)        Steady: steps up to 0.6 % between neighbouring planes, 0.8 % over the stack
+11-14 11:23  stack-1794684207243-11226          16  small test (under 24 planes)        Steady: steps up to 0.9 % between neighbouring planes, 2.0 % over the stack
+11-14 11:24  stack-1794684263347-11226          32  owner's stack                       Steady: steps up to 0.6 % between neighbouring planes, 3.3 % over the stack
+11-14 11:27  stack-1794684439651-11226          16  small test (under 24 planes)        Steady: steps up to 0.5 % between neighbouring planes, 1.0 % over the stack
+11-14 12:05  stack-1794686724346-11226           6  small test (under 24 planes)        Steady: steps up to 1.2 % between neighbouring planes, 1.2 % over the stack
+11-14 12:15  stack-1794687317465-11226           6  small test (under 24 planes)        Steady: steps up to 0.1 % between neighbouring planes, 0.1 % over the stack
+11-14 12:18  stack-1794687527310-11226           4  small test (under 24 planes)        Steady: steps up to 0.2 % between neighbouring planes, 0.2 % over the stack
+11-14 12:42  stack-1794688969510-11226          21  small test (under 24 planes)        Steady: steps up to 1.1 % between neighbouring planes, 1.6 % over the stack
+11-14 12:46  stack-1794689213508-11226         107  owner's stack                       Steady: steps up to 0.9 % between neighbouring planes, 1.8 % over the stack
+11-14 12:56  stack-1794689780304-11226         107  owner's stack                       Steady: steps up to 1.6 % between neighbouring planes, 4.7 % over the stack
+11-15 15:31  stack-1794785495615-11226         196  owner's stack                       Steady: steps up to 0.6 % between neighbouring planes, 1.9 % over the stack
+11-15 15:53  stack-1794786793543-11226         196  owner's stack                       Steady: steps up to 0.8 % between neighbouring planes, 1.8 % over the stack
+11-18 21:38  stack-1795066704327-19315           2  small test (under 24 planes)        Steady: steps up to 2.7 % between neighbouring planes, 2.8 % over the stack
+11-18 22:28  stack-1795069686364-20317           2  small test (under 24 planes) WARNS  by up to 5 % between planes 1 and 2, and by 6 % over the stack.
+11-19 01:58  stack-1795082306428-20449           6  small test (under 24 planes) WARNS  by up to 14 % between planes 1 and 2, and by 19 % over the stack.
+11-19 10:54  stack-1795114440478-21246           6  small test (under 24 planes) WARNS  by up to 4 % between planes 1 and 2, by 7 % over planes 2 to 6, and by 11 % over the stack.
+11-21 14:35  stack-1795300522964-6430          211  owner's stack                       Steady: steps up to 0.7 % between neighbouring planes, 4.5 % over the stack
+11-22 10:16  stack-1795371396674-6430          162  owner's stack                WARNS  by up to 8 % between planes 71 and 72, by 8 % over planes 4 to 12, and by 11 % over the stack.
+11-23 03:30  stack-1795433406862-8651          136  owner's stack                WARNS  by up to 5 % between planes 44 and 45, and by 7 % over the stack.
+11-23 11:04  stack-1795460665629-8651          199  owner's stack                       Steady: steps up to 0.8 % between neighbouring planes, 4.3 % over the stack
+11-23 15:28  stack-1795476520452-8651          153  owner's stack                       Steady: steps up to 2.6 % between neighbouring planes, 11.3 % over the stack
+11-23 16:08  stack-1795478933629-8651           24  owner's stack                       Steady: steps up to 2.3 % between neighbouring planes, 2.6 % over the stack
+11-23 16:54  stack-1795481648910-8651           30  owner's stack                       Steady: steps up to 1.0 % between neighbouring planes, 1.8 % over the stack
+11-24 21:06  stack-1795583186775-12502           8  small test (under 24 planes)        Steady: steps up to 1.5 % between neighbouring planes, 2.4 % over the stack
+11-25 12:22  stack-1795638138175-14989           6  small test (under 24 planes)        Steady: steps up to 2.6 % between neighbouring planes, 3.0 % over the stack
+11-25 13:08  stack-1795640925619-14989           5  small test (under 24 planes)        Steady: steps up to 0.4 % between neighbouring planes, 1.0 % over the stack
+11-25 15:39  stack-1795649995211-14989          11  small test (under 24 planes)        Steady: steps up to 1.3 % between neighbouring planes, 2.5 % over the stack
+11-26 09:17  stack-1795713444768-14989         151  owner's stack                       Steady: steps up to 2.0 % between neighbouring planes, 8.7 % over the stack
+11-27 19:20  bright-iso100-0.4s                  8  small test (under 24 planes)        Steady: steps up to 0.3 % between neighbouring planes, 0.4 % over the stack
+11-27 19:20  bright-iso100-1.3s                  8  small test (under 24 planes)        Steady: steps up to 0.5 % between neighbouring planes, 0.7 % over the stack
+11-27 19:20  bright-iso100-3.2s                  8  small test (under 24 planes)        Steady: steps up to 0.9 % between neighbouring planes, 1.7 % over the stack
+11-27 19:20  bright-iso100-5s                    8  small test (under 24 planes)        Steady: steps up to 0.6 % between neighbouring planes, 0.8 % over the stack
+11-27 19:20  bright-iso100-8s                    8  small test (under 24 planes)        Steady: steps up to 0.5 % between neighbouring planes, 0.9 % over the stack
+11-27 19:20  bright-iso200-1.6s                  8  small test (under 24 planes)        Steady: steps up to 0.5 % between neighbouring planes, 0.5 % over the stack
+11-27 19:20  bright-iso320-1s                    8  small test (under 24 planes)        Steady: steps up to 0.7 % between neighbouring planes, 0.8 % over the stack
+11-27 19:20  bright-iso400-0.8s                  8  small test (under 24 planes)        Steady: steps up to 0.9 % between neighbouring planes, 0.9 % over the stack
+11-27 19:20  bright-iso400-1-3s                  8  small test (under 24 planes)        Steady: steps up to 1.0 % between neighbouring planes, 1.4 % over the stack
+11-27 19:20  bright-iso400-1.3s                  8  small test (under 24 planes)        Steady: steps up to 0.6 % between neighbouring planes, 0.8 % over the stack
+11-27 19:20  bright-iso400-2s                    8  small test (under 24 planes)        Steady: steps up to 0.8 % between neighbouring planes, 1.2 % over the stack
+11-27 19:20  bright-iso800-0.4s                  8  small test (under 24 planes)        Steady: steps up to 0.3 % between neighbouring planes, 1.0 % over the stack
+11-27 19:20  lit-iso100-0.6s                     8  small test (under 24 planes)        Steady: steps up to 1.1 % between neighbouring planes, 3.5 % over the stack
+11-27 19:20  lit-iso100-2.5s                     8  small test (under 24 planes)        Steady: steps up to 0.9 % between neighbouring planes, 2.8 % over the stack
+11-28 02:13  stack-1795860804269-14989         216  owner's stack                       Steady: steps up to 0.9 % between neighbouring planes, 10.2 % over the stack
+11-29 02:26  stack-1795947971615-23060         216  owner's stack                WARNS  by up to 7 % between planes 13 and 14, by 7 % over planes 47 to 51, and by 8 % over the stack.
+12-02 19:31  stack-1796268703331-23913         182  owner's stack                       Steady: steps up to 2.1 % between neighbouring planes, 4.9 % over the stack
+12-05 16:25  stack-1796516720085-650           135  owner's stack                       Steady: steps up to 2.1 % between neighbouring planes, 4.3 % over the stack
+12-06 03:16  stack-1796555766941-2293          135  owner's stack                WARNS  by up to 11 % between planes 6 and 7, by 7 % over planes 53 to 65, and by 15 % over the stack.
+12-06 12:46  stack-1796590004308-2293           99  owner's stack                       Steady: steps up to 0.9 % between neighbouring planes, 2.0 % over the stack
+12-07 05:00  stack-1796648455445-2293           99  owner's stack                       Steady: steps up to 1.0 % between neighbouring planes, 2.1 % over the stack
+12-09 03:26  stack-1796815577662-6379           31  owner's stack                       Steady: steps up to 1.6 % between neighbouring planes, 3.2 % over the stack
+12-09 04:02  stack-1796817766087-6379           16  small test (under 24 planes)        Steady: steps up to 0.4 % between neighbouring planes, 1.2 % over the stack
+12-09 14:17  stack-1796854665711-8919           16  small test (under 24 planes)        Steady: steps up to 1.0 % between neighbouring planes, 2.5 % over the stack
+12-10 03:48  stack-1796903300319-8919           52  rig, frontier                       Steady: steps up to 0.5 % between neighbouring planes, 1.6 % over the stack
+12-18 01:44  stack-1797587073982-115392          4  rig, night 11 and day 12     WARNS  by up to 7 % between planes 2 and 3, and by 7 % over the stack.
+12-18 01:47  stack-1797587238568-115392          4  rig, night 11 and day 12     WARNS  by up to 30 % between planes 2 and 3 (red 26 %), and by 30 % over the stack.
+12-18 01:48  stack-1797587337233-115392          2  rig, night 11 and day 12            Steady: steps up to 0.8 % between neighbouring planes, 0.8 % over the stack
+12-18 01:49  stack-1797587386918-115392          2  rig, night 11 and day 12            Steady: steps up to 1.1 % between neighbouring planes, 1.2 % over the stack
+12-18 01:50  stack-1797587448849-115392          2  rig, night 11 and day 12     WARNS  by up to 13 % between planes 1 and 2, and by 15 % over the stack.
+12-18 02:36  urvey-stack-1797590217326-115392  208  rig, night 11 and day 12     WARNS  by up to 21 % between planes 213 and 214 (red 19 %), by 23 % over planes 216 to 220, and by 53 % over the stack.
+12-18 02:52  stack-1797591159745-115392         64  rig, night 11 and day 12     WARNS  by up to 9 % between planes 26 and 27, and by 31 % over the stack.
+12-18 04:13  stack-1797596038605-115392         16  rig, night 11 and day 12     WARNS  by up to 6 % between planes 11 and 12, and by 7 % over the stack.
+12-18 04:23  stack-1797596621248-115392          8  rig, night 11 and day 12     WARNS  by up to 5 % between planes 2 and 3, and by 6 % over the stack.
+12-18 04:30  stack-1797597041919-115392          2  rig, night 11 and day 12            Steady: steps up to 1.2 % between neighbouring planes, 1.2 % over the stack
+12-18 04:31  stack-1797597086061-115392          2  rig, night 11 and day 12     WARNS  by up to 22 % between planes 1 and 2 (blue 25 %), and by 22 % over the stack.
+12-18 04:32  stack-1797597131153-115392          2  rig, night 11 and day 12            Steady: steps up to 1.9 % between neighbouring planes, 1.9 % over the stack
+12-18 04:32  stack-1797597172449-115392          2  rig, night 11 and day 12            Steady: steps up to 1.1 % between neighbouring planes, 1.1 % over the stack
+12-18 04:33  stack-1797597233834-115392          2  rig, night 11 and day 12            Steady: steps up to 0.3 % between neighbouring planes, 0.3 % over the stack
+12-18 04:34  stack-1797597277798-115392          2  rig, night 11 and day 12            Steady: steps up to 1.6 % between neighbouring planes, 1.6 % over the stack
+12-18 04:35  stack-1797597326239-115392          2  rig, night 11 and day 12            Steady: steps up to 2.8 % between neighbouring planes, 2.8 % over the stack
+12-18 04:36  stack-1797597368760-115392          2  rig, night 11 and day 12            Steady: steps up to 2.3 % between neighbouring planes, 2.3 % over the stack
+12-18 04:37  stack-1797597433659-115392          2  rig, night 11 and day 12            Steady: steps up to 0.2 % between neighbouring planes, 0.2 % over the stack
+12-18 04:37  stack-1797597478213-115392          2  rig, night 11 and day 12            Steady: steps up to 0.1 % between neighbouring planes, 0.1 % over the stack
+12-18 04:38  stack-1797597522959-115392          2  rig, night 11 and day 12            Steady: steps up to 0.3 % between neighbouring planes, 0.3 % over the stack
+12-18 04:39  stack-1797597563429-115392          2  rig, night 11 and day 12            Steady: steps up to 0.6 % between neighbouring planes, 0.6 % over the stack
+12-18 04:40  stack-1797597624729-115392          2  rig, night 11 and day 12            Steady: steps up to 2.0 % between neighbouring planes, 2.0 % over the stack
+12-18 04:41  stack-1797597669428-115392          2  rig, night 11 and day 12            Steady: steps up to 0.3 % between neighbouring planes, 0.3 % over the stack
+12-18 04:41  stack-1797597714529-115392          2  rig, night 11 and day 12            Steady: steps up to 1.4 % between neighbouring planes, 1.4 % over the stack
+12-18 04:42  stack-1797597757787-115392          2  rig, night 11 and day 12            Steady: steps up to 0.4 % between neighbouring planes, 0.4 % over the stack
+12-18 12:36  stack-1797626167959-115392        110  rig, night 11 and day 12     WARNS  by up to 6 % between planes 92 and 93, by 8 % over planes 49 to 61, and by 29 % over the stack.
+12-18 12:47  stack-1797626842362-115392        112  rig, night 11 and day 12            Only 112 of 141 planes compared: steps up to 1.9 % between neighbouring planes, 32.5 % over the stack
+12-18 12:58  stack-1797627536255-115392         90  rig, night 11 and day 12            Only 90 of 120 planes compared: steps up to 3.1 % between neighbouring planes, 31.4 % over the stack
+12-18 13:18  -f560-stack-1797628723523-115392   33  rig, night 11 and day 12     WARNS  by up to 5 % between planes 29 and 30, by 7 % over planes 12 to 28, and by 13 % over the stack.
+12-18 13:19  -f630-stack-1797628798835-115392   33  rig, night 11 and day 12     WARNS  by up to 10 % between planes 27 and 28, by 9 % over planes 9 to 17, and by 16 % over the stack.
+12-18 13:21  -f710-stack-1797628879577-115392   33  rig, night 11 and day 12     WARNS  by 9 % over planes 1 to 17, and by 9 % over the stack.
+12-18 13:22  -f800-stack-1797628965076-115392   33  rig, night 11 and day 12     WARNS  by 6 % over planes 20 to 32, and by 7 % over the stack.
+12-18 13:24  f1100-stack-1797629057701-115392   33  rig, night 11 and day 12            Steady: steps up to 2.4 % between neighbouring planes, 4.9 % over the stack
+12-18 13:26  f1100-stack-1797629182266-115392   33  rig, night 11 and day 12     WARNS  by up to 15 % between planes 27 and 28, and by 21 % over the stack.
+12-18 13:28  -f800-stack-1797629307581-115392   33  rig, night 11 and day 12     WARNS  by up to 7 % between planes 24 and 25, and by 8 % over the stack.
+12-18 13:30  -f710-stack-1797629400141-115392   33  rig, night 11 and day 12            Steady: steps up to 3.1 % between neighbouring planes, 5.2 % over the stack
+12-18 13:31  -f630-stack-1797629485283-115392   33  rig, night 11 and day 12     WARNS  by up to 7 % between planes 32 and 33, and by 13 % over the stack.
+12-18 13:32  -f560-stack-1797629565174-115392   33  rig, night 11 and day 12            Steady: steps up to 2.0 % between neighbouring planes, 4.8 % over the stack
+12-18 17:23  stack-1797643419242-115392        110  rig, night 11 and day 12     WARNS  by 7 % over planes 121 to 125, and by 27 % over the stack.
+12-18 17:35  stack-1797644122160-115392         92  rig, night 11 and day 12     WARNS  by up to 15 % between planes 61 and 62, by 10 % over planes 73 to 77, and by 45 % over the stack.
+12-18 17:46  stack-1797644771725-115392         86  rig, night 11 and day 12     WARNS  by up to 11 % between planes 18 and 19, by 11 % over planes 48 to 64, and by 35 % over the stack.
+12-18 19:07  stack-1797649662650-115392        142  rig, night 11 and day 12     WARNS  by up to 5 % between planes 9 and 10, by 8 % over planes 71 to 87, and by 36 % over the stack.
+12-18 19:22  stack-1797650557995-115392         98  rig, night 11 and day 12     WARNS  by 7 % over planes 16 to 24, and by 28 % over the stack.
+12-18 19:33  stack-1797651230928-115392         96  rig, night 11 and day 12     WARNS  by 6 % over planes 48 to 64, and by 36 % over the stack.
+12-20 12:42  stack-1797799379786-150415          8  rig session                  WARNS  by up to 13 % between planes 1 and 2, and by 19 % over the stack.
+
+99 captures, 30 warn, 99 agree with the lane's table
+  owner's stack                  12-06 on       4 captures,  1 warn
+  owner's stack                  before 12-06  17 captures,  3 warn
+  rig session                    12-06 on       1 captures,  1 warn
+  rig, frontier                  12-06 on       1 captures,  0 warn
+  rig, night 11 and day 12       12-06 on      44 captures, 22 warn
+  small test (under 24 planes)   12-06 on       2 captures,  0 warn
+  small test (under 24 planes)   before 12-06  30 captures,  3 warn

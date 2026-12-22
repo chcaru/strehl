@@ -1,0 +1,450 @@
+{
+ "run": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+ "cut_plane": 52,
+ "started": "2026-12-21 14:48:37",
+ "c22-desktop-resumes-lw-cut": {
+  "build": "c22",
+  "exe_sha256": "79af90e00f27bec3c842e1a0fef31b1c975d1f1217a5a56a47c7c86fa9c34593",
+  "journal_before": {
+   "lines": 20,
+   "with_light": 13,
+   "without_light": 7,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+   ]
+  },
+  "polls": [
+   {
+    "t": 5,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 4.841638
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 10,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 9.0089783
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 16,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 15.1849788
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 21,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 19.3044612
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 26,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 25.4525088
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 31,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 31.6467567
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 36,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 35.7613267
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 42,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 42.0533049
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 47,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 46.1987262
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 52,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 52.3827074
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 57,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 56.5313109
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 62,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 62.7310054
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   }
+  ],
+  "launch": [
+   0,
+   "-c22-desktop-resumes-lw-cut\\\\agent-sessions\\\\session-8a0011b5f363337bdb8a128549ac45fb0cae0830254b0e3852dc5cb411314468\\\\session.json\",\"build\":\"desktop-524da95a7efa3939\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\r56\\\\desk-c22-desktop-resumes-lw-cut\\\\session\\\\ready.json.log\"}}",
+   ""
+  ],
+  "follow_public": {
+   "checker": {
+    "align_pairs": 51,
+    "attention": 0,
+    "checked": 20,
+    "log": "C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\desk-c22-desktop-resumes-lw-cut\\local\\strehl\\warpmaps\\follow\\step-0.90-all-7769c73ca78d2a1b.log",
+    "message": null,
+    "observing": false,
+    "passed": 20,
+    "planes_kept": 20,
+    "relaying_verdicts": true,
+    "retake_positions": [],
+    "retaken": 0,
+    "run": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+    "seconds": 62.1941646,
+    "state": "running"
+   },
+   "enabled": true,
+   "note": null,
+   "refused": null,
+   "stack_when_done": true
+  },
+  "shutdown": [
+   0,
+   "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":2}}",
+   ""
+  ],
+  "journal_after": {
+   "lines": 31,
+   "with_light": 13,
+   "without_light": 18,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "checker_log": [
+   "Program: \"\\\\\\\\?\\\\C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c22b\\\\package\\\\Strehl.exe\"",
+   "journal         : C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\desk-c22-desktop-resumes-lw-cut\\local\\strehl\\warpmaps\\follow\\step-0.90-all-7769c73ca78d2a1b.jsonl (19 planes already checked)"
+  ]
+ },
+ "lw-desktop-resumes-c22-cut": {
+  "build": "lw",
+  "exe_sha256": "58405588aa54d2d27afc40c9777cdd373060f5282e9fe873bdbb6010aed59eab",
+  "journal_before": {
+   "lines": 20,
+   "with_light": 0,
+   "without_light": 20,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+   ]
+  },
+  "polls": [
+   {
+    "t": 5,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 4.851256
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 10,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 8.9957521
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 16,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 15.1988678
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 21,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 19.3417784
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 26,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 25.5467971
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 31,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 29.6779927
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 36,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 35.8466477
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 42,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 42.0593669
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 47,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 46.2108615
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 52,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 52.4378145
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 57,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 56.5736246
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   },
+   {
+    "t": 62,
+    "in_progress": {
+     "folder": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+     "idle_seconds": 62.7865278
+    },
+    "state": "running",
+    "checked": 20,
+    "observing": false,
+    "journal": 31
+   }
+  ],
+  "launch": [
+   0,
+   "rn\\\\r56\\\\desk-lw-desktop-resumes-c22-cut\\\\agent-sessions\\\\session-4808b53c02b1ff568b2ae4942a16bd1c478888cadd8be7bc9a9cc237c07830c2\\\\session.json\",\"build\":\"development\",\"headless\":true,\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\r56\\\\desk-lw-desktop-resumes-c22-cut\\\\session\\\\ready.json.log\"}}",
+   ""
+  ],
+  "follow_public": {
+   "checker": {
+    "align_pairs": 51,
+    "attention": 0,
+    "checked": 20,
+    "log": "C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\desk-lw-desktop-resumes-c22-cut\\local\\strehl\\warpmaps\\follow\\step-0.90-all-7769c73ca78d2a1b.log",
+    "message": null,
+    "observing": false,
+    "passed": 20,
+    "planes_kept": 20,
+    "relaying_verdicts": true,
+    "retake_positions": [],
+    "retaken": 0,
+    "run": "C:\\strehl-scratch\\impl\\qf-lightwarn\\plants\\step-0.90-all",
+    "seconds": 62.153022,
+    "state": "running"
+   },
+   "enabled": true,
+   "note": null,
+   "refused": null,
+   "stack_when_done": true
+  },
+  "shutdown": [
+   0,
+   "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":2}}",
+   ""
+  ],
+  "journal_after": {
+   "lines": 31,
+   "with_light": 7,
+   "without_light": 24,
+   "planes": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ]
+  },
+  "checker_log": [
+   "Program: \"\\\\\\\\?\\\\C:\\\\strehl-scratch\\\\impl\\\\qf-lightwarn\\\\builds\\\\lw\\\\strehl-ui.exe\"",
+   "journal         : C:\\strehl-scratch\\impl\\qf-lightwarn\\r56\\desk-lw-desktop-resumes-c22-cut\\local\\strehl\\warpmaps\\follow\\step-0.90-all-7769c73ca78d2a1b.jsonl (19 planes already checked)",
+   "light           : member 1 of each plane against its neighbours (report only)"
+  ]
+ },
+ "run_unchanged": true,
+ "ended": "2026-12-21 14:50:47"
+}
