@@ -5,15 +5,16 @@
 **Date:** 2026-12-18, written from 06:40 by lane `qh-log` from the lanes' and the reviews' records; lane
 qh-shadow and its review folded in at 07:30.
 
-**Update 2026-12-20:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and
-Q16 behind a switch that is off. Q17's fix is chosen by the engine per frame and is on by default in
-candidate 22, installed on the PC at 03:49 on 2026-12-20. All five published pictures of Q1 are
-replaced in the owner's library. On the owner's "agree." of 07:20 on 2026-12-20 the depth window
-(Q59) is stopped and today's HDR curve (Q57) kept. Later that day: Q15's CPU prototype was built and
-reviewed, and stays a patch on record; Q10's step 34 holds with limits; Q53 is built and fit for the
-next candidate; Q21 was a stage zero; Q14 is closed; Q66's light steps were measured and reviewed,
-and a warning is to be built, not a correction. Q20 was built and reviewed, not a gain; Q58 is fixed in
-test code. Each outcome is under its entry, and the round's new findings are Q34 to Q71 in section 11.
+**Update 2026-12-21:** the quality fixes of 2026-12-18 built Q7, Q12 and Q13 into candidate 20 and
+Q16 behind a switch that is off. Q17's fix is chosen by the engine per frame and is on by default since
+candidate 22. All five published pictures of Q1 are replaced in the owner's library. On the owner's
+"agree." of 07:20 on 2026-12-20 the depth window (Q59) is stopped and today's HDR curve (Q57) kept.
+Q15's CPU prototype was built and reviewed, and stays a patch on record; Q10's step 34 holds with
+limits; Q21 was a stage zero; Q14 is closed; Q66's light steps were measured and reviewed, and a
+warning is to be built, not a correction. Q20 was built and reviewed, not a gain. Candidate 23, on
+main as `6bd8cc821` and installed on the PC at 15:51 on 2026-12-21, brings Q53 and the small fixes
+Q19, Q25, Q45, Q52, Q58, Q60, Q62, Q63, Q64, Q65 and Q70, in part where the entry says so. Each
+outcome is under its entry, and the round's new findings are Q34 to Q75 in section 11.
 
 The owner asked for a hunt for image quality that Strehl loses or could gain, end to end, and for "a log
 of opportunities and proposed solutions/fixes ... you should be confident of the opportunities" (the
@@ -866,6 +867,8 @@ line once the Web file was found to go only to files the owner shares by hand.
   `result.depth.json`. No switch: an added field.
 - Expected gain: depth products (stereo, measurement) line up. Cost: none. Confidence: high.
 - Sources: qh-depth-03; `reviews/qh-depth.md` verdicts and "What the engine would need to write".
+- Outcome, 2026-12-21: **the cover scale and its centre are recorded** (candidate 23, on main as
+  `6bd8cc821`, installed). The disparity scale and the sign are left open.
 
 ### 2.4 Develop and export
 
@@ -995,6 +998,8 @@ line once the Web file was found to go only to files the owner shares by hand.
   say "its own fits reached the limit" when that is why a stored fit was used.
 - Confidence: high on the facts; the instability behind them is Q16.
 - Sources: `reviews/qh-ux.md` "The two notes without entries", qh-ux section 9.3.
+- Outcome, 2026-12-21: **fixed** in candidate 23 (`6bd8cc821`, installed): the restoration row says when
+  the rise is over the budget and why a fit was borrowed.
 
 #### Q26: compute "Range covers the subject" from the depth map, and mark it
 
@@ -1761,6 +1766,9 @@ programs change. Nothing here is built unless the entry says so.
   when it panics. ARGUED.
 - Size: small. Needs: PC only (the host's programs did not change when `preload.rs` did:
   `integration.md` section 1).
+- Outcome, 2026-12-21: **both hangs fixed** in candidate 23 (`6bd8cc821`, installed), with the review's
+  change: the unwind guard also ends the highlight pass. Shown by tests that fail without the fix
+  (MEASURED); a planted panic in a real render was not tried.
 
 #### Q46: a gain term for the highlight companion groups
 
@@ -1898,6 +1906,9 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   Check with `grep ^strategy <map>` (`S4-infocus-information-v1` wanted), or take the map from a first
   render's private `STREHL_CACHE_DIR`.
 - Size: small. Needs: PC only.
+- Outcome, 2026-12-21: **fixed when asked by name** in candidate 23 (`6bd8cc821`, installed):
+  `strehl align` makes the in-focus map when `STREHL_ALIGN_TILES` is set to an on value. Unset, it makes
+  the ordinary map as before.
 
 #### Q53: no Web size or artist tags from the command line; only the desktop seeds the ground key
 
@@ -1921,6 +1932,10 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   reviewer's eye). The lane's record and code come to main with the next candidate
   (`experiments/quality-fixes-2026-12-18/qf-clidevelop.md`). Review:
   [reviews/qf-clidevelop.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-clidevelop.md).
+- Outcome, 2026-12-21: **on main and installed** with candidate 23 (`6bd8cc821`,
+  `desktop-86ea3d4578ae6eba`). The command line's Web and HDR exports of the green-gold scarab are
+  byte-equal to the candidate desktop's (MEASURED). Record:
+  [qf-clidevelop.md](../../experiments/quality-fixes-2026-12-18/qf-clidevelop.md).
 
 #### Q54: a receiver started from an agent's tool sits inside that tool's job object
 
@@ -2007,6 +2022,9 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   re-ran the lane's binaries: base 7 of 100, fixed 0 of 250 (the root's account). The other test named
   above did not fail in those runs and was not investigated. Found and not fixed: Q65. Record:
   [qf-reliefrace.md](../../experiments/quality-fixes-2026-12-18/qf-reliefrace.md).
+- Outcome, 2026-12-21: the other timing-dependent test named above
+  (`cancellation_during_development_publishes_no_partial_pixels`) was a race in the test and is
+  **fixed in test code** in candidate 23 (`6bd8cc821`).
 
 #### Q59: the fold's per-band consistency beside large edges, the common ground of Q49 and Q50 (argued)
 
@@ -2056,6 +2074,9 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
 - Proposed fix: Q47's rule (lane `qf-cutoff`'s switch with the review's changes), or record in the
   picture which stored fit it used and refuse a fit no current build could make. ARGUED.
 - Size: medium. Needs: PC only.
+- Outcome, 2026-12-21: **the record half is fixed** in candidate 23 (`6bd8cc821`, installed): a picture
+  records which stored fit it used. Refusing a fit no current build could make is left open. See Q72 for
+  what a roll-back loses.
 
 #### Q61: a desktop re-stack runs with the stack's recorded 32 workers, near this PC's memory floor
 
@@ -2080,6 +2101,8 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
 - Proposed fix: a queued re-stack carries the photograph's saved recipe as the idle Start does; the
   traps go into `docs/desktop-control.md`. ARGUED.
 - Size: small. Needs: PC only.
+- Outcome, 2026-12-21: **fixed** in candidate 23 (`6bd8cc821`, installed): a queued re-stack carries the
+  photograph's saved recipe. The click's time inside the program is not shown.
 
 ### 11.5 Found by the auto value's review and the relief lane (2026-12-20)
 
@@ -2095,6 +2118,8 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   members 2 to 4 could be missed; a matter of one or two photosites.
 - Proposed fix: count over the assembled group's members. ARGUED.
 - Size: small. Needs: PC only.
+- Outcome, 2026-12-21: **fixed** in candidate 23 (`6bd8cc821`, installed): the count reads every member.
+  On the ladder 12 of 135 planes take the lift path instead of 8, and the master is the same (MEASURED).
 
 #### Q64: under `auto` the highlights line still names `lift`
 
@@ -2105,6 +2130,8 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   setting.
 - Proposed fix: name the setting in force. A wording fix and its test.
 - Size: small. Needs: PC only.
+- Outcome, 2026-12-21: **fixed** in candidate 23 (`6bd8cc821`, installed): the line names the setting in
+  force.
 
 #### Q65: an empty slot in the relief field cache can be evicted before it is built
 
@@ -2117,6 +2144,8 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
   verified.
 - Proposed fix: do not evict a slot that is empty or building. ARGUED.
 - Size: small. Needs: PC only.
+- Outcome, 2026-12-21: **fixed** in candidate 23 (`6bd8cc821`, installed): a held empty slot is never
+  forgotten. Relief pictures are equal between candidates 22 and 23 over 51 steps (MEASURED).
 
 ### 11.6 Found by the rig sessions and the lanes of 2026-12-20
 
@@ -2220,6 +2249,8 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
 - Proposed fix: declare each switch with its default and evidence, and mend the partition. A records
   task with a code read per switch. ARGUED.
 - Size: small. Needs: PC only.
+- Outcome, 2026-12-21: **the 14 switches are declared** in candidate 23 (`6bd8cc821`). The check still
+  exits 1, now on `STREHL_RESTORE` alone: Q73.
 
 #### Q71: the two alignment map kinds place the same frames 1 to 4 px apart
 
@@ -2234,3 +2265,47 @@ Paths in code spans are relative to `experiments/quality-fixes-2026-12-18/`, as 
 - Proposed fix: none for now. When a close-up looks soft in one patch, render it with both map kinds
   (the review's advice); a measure of which kind places a given stack better would need a known plant.
 - Size: not known. Needs: PC only.
+
+### 11.7 Left open by candidate 23 (2026-12-21)
+
+Section numbers are those of `integration.md` in `experiments/quality-fixes-2026-12-18/`. None of these
+changes a picture.
+
+#### Q72: a roll-back from candidate 23 to 22 drops Q60's two fields
+
+- What was seen: when candidate 22 rewrites `depth-signatures.json` it drops `restore_from` and
+  `restore_fit`, which say which stored fit a picture was restored with.
+- Evidence: MEASURED between the real desktops (section 39). The picture's own `render.log` keeps the
+  line, and candidate 23 reads it again when it replays that log; an entry it does not replay stays
+  without them (section 40).
+- Proposed fix: none needed; nothing has to be saved before a roll-back.
+- Size: none. Needs: nothing.
+
+#### Q73: `scripts/check-defaults.py` still exits 1, on `STREHL_RESTORE`
+
+- What was seen: the check objects that `STREHL_RESTORE` is declared a quality switch and is off when
+  unset. Main fails the same way; before candidate 23 the undeclared switches (Q70) hid it.
+- Evidence: MEASURED on main at `58c083483` (exit 1, one switch, none undeclared) and section 40. The
+  switch is the gain cap of the older per-band restoration, not the lens restoration
+  (`STREHL_OPTICAL_RESTORE`).
+- Proposed fix: a decision: retire the stage, or file the switch as a control. The row's own note says
+  not to flip it to clear the check.
+- Size: small. Needs: a decision, then PC only.
+
+#### Q74: frame times while a pointer drags the Relief slider were not shown
+
+- What was seen: the control interface has no slider gesture. Zoom, pan and scrub with Relief held, and
+  Relief in 51 steps, were measured on candidates 22 and 23; a drag in a window was not.
+- Evidence: section 38 (what was measured, MEASURED; the drag, not shown).
+- Proposed fix: a slider gesture in the control interface, then the drag measured on both builds. ARGUED.
+- Size: small. Needs: PC only.
+
+#### Q75: a strehl-cli test fails on one side only, and passes alone
+
+- What was seen: 14 research tests of `m194` fail on candidate 23 and on main, 13 of them the same. The
+  fourteenth differs: `independent_actual_writer_layout_and_power` on the candidate,
+  `independent_candidate_layout_and_source_power` on main.
+- Evidence: MEASURED (section 35): run alone, each passes 3 of 3 on both sides, so they depend on what
+  runs beside them. The cause was not found.
+- Proposed fix: find what they share with the tests beside them. ARGUED.
+- Size: small. Needs: PC only (tests).

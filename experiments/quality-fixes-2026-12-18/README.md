@@ -171,7 +171,9 @@ Q62 (`docs/proposals/2026-12-quality-hunt-log.md`, section 11). The section was 
 later the same day ("Since the first pass", "The replacement and two more lanes", then "Candidate 21,
 the depth window and the last replacements") and on 2026-12-20 ("Candidate 22, the fifth picture and
 three more lanes", then "The owner's agreement: the depth window, the hue and the veil", then "The veil
-prototype, the rig sessions and the step test"); the findings now run to Q71.
+prototype, the rig sessions and the step test", then "The light steps and the next two
+lanes") and on 2026-12-21 ("Candidate 23 and the close-up capture plan"); the findings now run to
+Q75.
 
 ### The lanes
 
@@ -577,6 +579,26 @@ Lanes added during the round:
 - **Candidate 23 is with the integrator.** The export tooling's record (`qf-clidevelop`) and the small
   fixes' review come to main with it.
 
+### Candidate 23 and the close-up capture plan (2026-12-21)
+
+- **Candidate 23: on main and installed on the PC; no picture changes.** It is candidate 22 plus the
+  command line's export steps (Q53, `qf-clidevelop`) and the small fixes (`qf-smallfixes`: Q19, Q25, Q45,
+  Q52, Q58, Q60, Q62, Q63, Q64 and Q65, in part where the hunt log says so).
+  - Merged as `6bd8cc821`; its crates equal the package's build commit `cf50f5039` (VERIFIED). Identity
+    `desktop-86ea3d4578ae6eba`. All six reference masters are equal on both folds (MEASURED).
+  - Installed at 15:51; the receiver was off for about 7 seconds. All 9 files equal the package's
+    receipt, checked again by the root with its own script (the root's account). The Pi's host is
+    unchanged (candidate 16's programs). Roll-back copies of candidates 22 and 21 are kept.
+  - Not exercised after the install: the installed desktop opened, and a transfer through the new
+    receiver.
+  - Left open: Q72 to Q75 in the hunt log. Record: [integration.md](integration.md) sections 33 to 41.
+- **The plan for one whole-depth close-up capture: reviewed as sound with changes; not scheduled.** The
+  review keeps its corrections. The preflight on the PC (`quality-fixes-qf-closeupp0-2026-12-21`) is
+  running, and its results bear on whether the capture is worth making. Records:
+  [qf-closeupplan.md](qf-closeupplan.md), [reviews/qf-closeupplan.md](reviews/qf-closeupplan.md).
+- **A correction:** the light-steps review said the failed lamp had been replaced. That was not
+  evidenced: the bulb was reported failed, and its replacement is not confirmed.
+
 ### The root's decisions
 
 - The gain term (`STREHL_GROUP_CHECK_GAIN`) is on by default, with the bound 1.15; `off` or `0` gives
@@ -606,22 +628,22 @@ Lanes added during the round:
 
 ### Open now
 
-As of the evening of 2026-12-20:
+As of 2026-12-21, after candidate 23's install:
 
-- Candidate 22 is installed on the PC; all five published pictures are replaced.
-- Candidate 23 is with the integrator: Q53 (`strehl develop`, `fb8c0703b`), the small fixes of
-  `quality-fixes-qf-smallfixes-2026-12-20` (among them Q63, Q64 and Q65) and its review, and the
-  export tooling's record.
+- Candidate 23 is installed on the PC; all five published pictures are replaced. The installed desktop
+  has not been opened since, and no transfer has gone through the new receiver.
+- Q72 (what a roll-back to candidate 22 drops), Q73 (`scripts/check-defaults.py` exits 1 on
+  `STREHL_RESTORE`: retire it or file it as a control), Q74 (frame times while dragging Relief) and Q75
+  (a strehl-cli test that differs between the two sides).
 - Light steps (Q66): the warning is being built as `qf-lightwarn` (Checks and a live line during
   capture, no pixel change). A correction waits on the review's four conditions.
 - The veil seam stays a patch on record; its residual at 16 to 24 px is argued, not measured.
 - The rig's open points: Q67 (a bounded retry in the host, being built as `qf-plugretry`), Q68 (the
   kept hold's timed release), and the host's marks, left set at 59,495 and 59,551, which wait for a
   word.
-- Q69 (the command line's singular solve on a short stack), Q70 (`scripts/check-defaults.py` exits 1
-  on main) and Q71 (the two map kinds' placement).
-- A whole-subject close-up at step 34 needs 76 to 80 GB, more than D: holds today, and two heating
-  holds.
+- Q69 (the command line's singular solve on a short stack) and Q71 (the two map kinds' placement).
+- The whole-depth close-up capture at step 34: planned, not scheduled; its preflight on the PC is
+  running ([qf-closeupplan.md](qf-closeupplan.md)).
 - The two-fold blend for the dragonfly's glare: a priced option on record, not built.
 - The lift's 5-plane scratch against a smaller GPU's binding limit is not checked (the auto value's
   review, section 6).

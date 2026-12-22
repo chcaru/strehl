@@ -1225,7 +1225,8 @@ Records: `integration/c22/results/session/` (per unit `DONE.json`, the timing ce
 
 # Candidate 23 (2026-12-20 and 21): candidate 22 plus lanes qf-smallfixes and qf-clidevelop
 
-Branch `impl/qf-c23`, made from main of 2026-12-20 (`a6fb311d9`). Built and checked, not installed, not pushed.
+Branch `impl/qf-c23`, made from main of 2026-12-20 (`a6fb311d9`). Built, checked, merged to main as `6bd8cc821`
+and installed on the PC on 2026-12-21 at 15:51 (section 41).
 **The picture does not change:** every reference master comes out equal.
 
 ## 33. What was taken
@@ -1343,3 +1344,22 @@ that file when it paints a subject's card, so `--route library` is enough. The r
   restoration, `STREHL_OPTICAL_RESTORE`, which is on by default for four-shot stacks. The row's own note says not to
   flip it to clear the check. Whether to retire the stage or file it as a control is a decision; no code was changed.
 - Not checked: a planted fold panic in a real render (Q45 is shown by its test only).
+
+The points above and in sections 35 and 38 are hunt log entries Q72 to Q75.
+
+## 41. Merged and installed (2026-12-21)
+
+- **Merged to main as `6bd8cc821`.** Its crates equal those of the package's build commit `cf50f5039` (VERIFIED: the
+  diff of `crates`, `scripts`, `third-party` and the two Cargo files is empty). Identity `desktop-86ea3d4578ae6eba`.
+- **Installed on the PC at 15:51** (MEASURED; `install23.py`, on the owner's standing word; log in
+  `results/install.json`). Before: the install folder equal to candidate 22's receipt and the package to its own,
+  9 of 9 files each; one receiver, no Strehl desktop open, no transfer.
+  - The receiver was off for about 7 seconds (stopped 15:51:45, back by 15:51:52), on the same port and with the
+    same command line.
+  - After: `%LOCALAPPDATA%\Programs\Strehl` equal to candidate 23's receipt, 9 of 9; `strehl-cli --version` prints
+    `desktop-86ea3d4578ae6eba`. The root checked the files again with its own script (the root's account).
+- **Roll-back copies kept:** candidate 22 as `Strehl-backup-20261221-c22-desktop-524da95a7efa3939` (9 of 9 against its
+  receipt) and candidate 21's of section 32, both beside the install. What a roll-back loses is in section 40.
+- **The Pi is unchanged:** its host still runs candidate 16's programs.
+- **Not exercised after the install:** the installed desktop was not opened, and no transfer went through the new
+  receiver.

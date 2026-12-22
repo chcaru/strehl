@@ -1,0 +1,49 @@
+{
+ "mode": "install",
+ "asked": "2026-12-21 15:15:58",
+ "install_is_c22": {
+  "files": 9,
+  "differing": []
+ },
+ "package_ok": {
+  "files": 9,
+  "differing": []
+ },
+ "state": {
+  "idle": 300,
+  "wow": 0,
+  "receivers": 1,
+  "desktops": [],
+  "owner_desktops": []
+ },
+ "transfer": {
+  "read_bytes": 0,
+  "write_bytes": 0,
+  "established_from_elsewhere": 0
+ },
+ "receiver_before": {},
+ "backup": {
+  "folder": "Strehl-backup-20261221-c22-desktop-524da95a7efa3939",
+  "files": 9,
+  "differing": []
+ },
+ "state_just_before_the_stop": {
+  "idle": 312,
+  "wow": 0,
+  "receivers": 1,
+  "desktops": [],
+  "owner_desktops": []
+ },
+ "stopped_at": "15:51:45",
+ "install_is_c23": {
+  "files": 9,
+  "differing": []
+ },
+ "receiver_after_script": "0",
+ "receiver_after": {
+  "same_command_line": true
+ },
+ "started_by": "15:51:52",
+ "version": "strehl 0.1.0-alpha.6 (desktop-86ea3d4578ae6eba)",
+ "note": "process ids, port and the raw probe lines left out; install folder: %LOCALAPPDATA%\\Programs\\Strehl"
+}
