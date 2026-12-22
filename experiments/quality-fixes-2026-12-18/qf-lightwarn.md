@@ -5,6 +5,8 @@
 > and the last round has not been reviewed. The code is on branch `impl/qf-lightwarn`, not on main. Not
 > tried on the rig. In this folder are 11 of the 19 screenshots: of the `pw-*.png` that section 12 cites
 > by pattern, the six named in section 13. The other eight are on the lane's branch.
+> **Later findings, 2026-12-22:** the review corrects two counts of section 4: the early captures are six,
+> of 11-18 to 11-29, and "each is a real change" holds for 27 of the 30.
 
 Branch `impl/qf-lightwarn` from main of 2026-12-20 (343247a60), worktree
 `C:\strehl-scratch\impl\wt\qf-lightwarn`. Code commits 01db3e577 (the measure, the checker, the words),

@@ -376,7 +376,7 @@ Lanes added during the round:
   - smoothness: 5 of 5 capture pairs, 4 of 5 develop pairs (one p99 zoom frame), no regression shown
     (ARGUED for that pair); peak memory equal;
   - **installed on the PC** at 03:49 on 2026-12-20 under the owner's standing word, with no Strehl
-    window open and the owner away; candidate 21 kept as the roll-back
+    window open and the machine not in use; candidate 21 kept as the roll-back
     `Strehl-backup-20261220-c21-desktop-b03534778d92b0f1`. The root verified the installed programs
     against the package by SHA-256 (the root's account). No Pi payload.
 - **The fifth picture: the green-gold scarab replaced** through candidate 22's installed desktop, 03:51
@@ -628,7 +628,7 @@ branch.
 | [qf-closeupfinish](qf-closeupfinish.md) | The whole-depth weevil close-up, finished from the 141 survey shots: fit to stand beside the published pictures at Web size. 757 small burnt glints hold it back at full size (Q84, Q85) | done, not reviewed; not in the owner's library |
 | [qf-hairspeckle](qf-hairspeckle.md) | The coloured points on fine hairs (C12) are real colour, not drawn by the engine | closed, no fix; not reviewed |
 | [qf-fringes](qf-fringes.md) | The close-ups' red and blue rims (Q81, Q82) are the lens's colour error; the published pictures are clean | closed, nothing built; not reviewed |
-| [qf-specks](qf-specks.md) | One-frame specks (Q78) are particle strikes; `STREHL_SITE_HITS=reject` takes the 15 found on two published grounds to black | done, not reviewed; review, timings and CPU fold owed |
+| [qf-specks](qf-specks.md) | One-frame specks (Q78) are particle strikes; `STREHL_SITE_HITS=reject` takes the 15 found on two published grounds to black | done; [reviewed](reviews/qf-specks.md), fit, off by default; timings and CPU fold owed |
 | [qf-glintsquares](qf-glintsquares.md) | Thin outlines round glints (Q83); `STREHL_GLINT_LAYER_RIM=measured` takes most away for some of the glint's weak colour | parked; [reviewed](reviews/qf-glintsquares.md), fit with changes |
 | [qf-lightwarn](qf-lightwarn.md) | A warning when the light changes (Q66), and the host's power messages on the desktop | closed, ready for the next candidate; [reviewed twice](reviews/qf-lightwarn.md), the last round not |
 | [qf-plugretry](qf-plugretry.md) | The host tries a silent plug and an absent PC again, and switches the camera off 10 minutes after a fault (Q67) | parked, not merged; [reviewed three times](reviews/qf-plugretry.md), the last fixes not |
@@ -686,8 +686,8 @@ As of 2026-12-22, after candidate 23's install and the lanes of 2026-12-21:
   1.3 s a shot may do (Q79; dark parts not read).
 - The alignment's silent failures: a failed solve (Q76) and a knocked subject (Q77) are reported as every
   plane placed. A report of the largest step between the two maps is proposed, not decided.
-- One-frame bright specks (Q78): the switch is built, off by default. Its review (on the jewel beetle's
-  capture), timings and the CPU fold are owed.
+- One-frame bright specks (Q78): the switch is built, off by default, and reviewed on the jewel beetle's
+  capture (fit). Timings and the CPU fold are owed before it is on by default.
 - **The owner's look:** the glint outlines (Q83), two crops for an HDR screen. No gain seen, no change.
 - Burnt glints on single shots: the colour roll-off whitens them (Q84), and single-shot highlight frames
   cannot be used (Q85). Neither is started.

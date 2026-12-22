@@ -2418,6 +2418,9 @@ so. Plane px are half-resolution green px, 2 native px each. None of the fixes b
   in, and single shots are not covered. Owed: a review on the jewel beetle's capture, timings (rule 51),
   the CPU fold. Not explained: a third kind of site, lit in several shots of one plane. Record:
   [qf-specks.md](../../experiments/quality-fixes-2026-12-18/qf-specks.md).
+- Reviewed later on 2026-12-22 on the jewel beetle's capture, **fit**, off by default: 66 repairs, none on a
+  real point of light (95 % interval 0 to 5.4 %). Timings and the CPU fold are still owed. Review:
+  [reviews/qf-specks.md](../../experiments/quality-fixes-2026-12-18/reviews/qf-specks.md).
 
 #### Q79: four shots of 1.3 s read 97 % of the detail of four shots of 8 s
 
