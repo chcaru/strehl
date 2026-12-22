@@ -1,0 +1,8 @@
+limit 0.2 :  24 more sites in 11 events; witnesses of pass 1: strike 24 real 0 open 0 unread 0; pass 3: strike 24 real 0 open 0 unread 0
+limit 0.4 :  34 more sites in 17 events; witnesses of pass 1: strike 34 real 0 open 0 unread 0; pass 3: strike 33 real 0 open 1 unread 0
+limit none:  52 more sites in 30 events; witnesses of pass 1: strike 48 real 2 open 2 unread 0; pass 3: strike 51 real 0 open 1 unread 0
+   [75, 0, 4342, 1938, 14] rise 252 on 100 strike [0.06, nan, 0.0, 0.19, 0.06] pass 3 open [0.2, 0.09]
+   [11, 2, 5372, 4775, 19] rise 88 on 123 open [0.19, nan, 0.0, 0.15, 0.22] pass 3 strike [0.18, 0.32]
+   [37, 1, 2579, 2709, 19] rise 48 on 33 open [0.15, nan, 0.0, 0.27, 0.08] pass 3 strike [0.18, 0.31]
+   [97, 3, 2547, 6206, 19] rise 198 on 194 real [0.07, nan, 0.0, 0.07, 1.06] pass 3 strike [-0.02, 0.17]
+   [101, 0, 2547, 6206, 19] rise 230 on 166 real [0.05, nan, 0.0, 0.84, 0.09] pass 3 strike [0.09, 0.14]

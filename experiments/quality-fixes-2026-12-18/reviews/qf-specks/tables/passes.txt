@@ -1,0 +1,28 @@
+overlay: 210 plane pairs, 0 without a fit; tiles 8 to 109, median distance from the fit 0.70 px (worst pair 1.54); shift at most 10.0 px
+overlay: 210 plane pairs, 0 without a fit; tiles 9 to 107, median distance from the fit 0.45 px (worst pair 1.68); shift at most 14.5 px
+pass 2 alone
+   repaired by the switch           142: strike 140  real 1  open 1  unread 0
+   taken only by looser settings    151: strike 96  real 54  open 1  unread 0
+   real points                      200: strike 2  real 198  open 0  unread 0
+   places 60 aside                   94: strike 93  real 0  open 1  unread 0
+pass 3 alone
+   repaired by the switch           142: strike 141  real 0  open 1  unread 0
+   taken only by looser settings    151: strike 146  real 0  open 5  unread 0
+   real points                      200: strike 2  real 198  open 0  unread 0
+   places 60 aside                   94: strike 93  real 0  open 1  unread 0
+the passes together
+   repaired by the switch           142: strike 139  real 1  open 2  unread 0
+   taken only by looser settings    151: strike 95  real 54  open 2  unread 0
+   real points                      200: strike 2  real 198  open 0  unread 0
+   places 60 aside                   94: strike 93  real 0  open 1  unread 0
+all witnesses, repaired sites: strike 139  real 1  open 2  unread 0; events 66, with a real site 1, 95 % interval 0.0 to 8.2 %
+   [100, 3, 1646, 2212] rise 56 on 66 before open | passes [[0.27, 0.38], [0.25, 0.37]] strike
+   [23, 2, 7699, 5164] rise 43 on 21 before open | passes [[0.2, 0.3], [0.2, 0.31]] strike
+   [80, 0, 303, 3310] rise 43 on 20 before open | passes [[0.29, 0.28], [0.2, 0.28]] open
+   [62, 3, 9194, 5099] rise 33 on 3 before strike | passes [[0.12, 0.2], [0.29, 0.2]] open
+   [23, 2, 7699, 5165] rise 42 on 8 before strike | passes [[0.46, 0.21], [0.14, 0.22]] real
+the reviewer's own list of strikes over 129 DN, by the light round them
+    -999 to     10 DN: repaired  35 (strike 35  real 0  open 0  unread 0); left in   0 (strike 0  real 0  open 0  unread 0)
+      10 to     60 DN: repaired  23 (strike 23  real 0  open 0  unread 0); left in  24 (strike 24  real 0  open 0  unread 0)
+      60 to    300 DN: repaired   8 (strike 8  real 0  open 0  unread 0); left in  40 (strike 38  real 2  open 0  unread 0)
+     300 to  99999 DN: repaired   0 (strike 0  real 0  open 0  unread 0); left in  48 (strike 3  real 45  open 0  unread 0)

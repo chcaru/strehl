@@ -1,0 +1,45 @@
+place (9024, 5575): long shots over 40 DN 1 of 428, median 3; the highest:
+      402 DN plane 40 shot 4 site (8809, 5452) G on 3
+       20 DN plane 30 shot 1 site (8778, 5434) R on 1
+       15 DN plane 58 shot 3 site (8865, 5482) G on 3
+       14 DN plane 106 shot 3 site (9008, 5567) G on 16
+place (8439, 5021): long shots over 40 DN 1 of 428, median 3; the highest:
+      234 DN plane 31 shot 2 site (8229, 4912) G on 4
+       21 DN plane 24 shot 4 site (8211, 4902) G on 3
+       17 DN plane 25 shot 2 site (8211, 4902) G on 3
+       17 DN plane 25 shot 1 site (8211, 4902) G on 3
+place (8329, 5396): long shots over 40 DN 1 of 428, median 3; the highest:
+      127 DN plane 37 shot 3 site (8141, 5276) G on 3
+       18 DN plane 35 shot 2 site (8134, 5271) G on 3
+       17 DN plane 34 shot 1 site (8134, 5271) G on 4
+       16 DN plane 98 shot 2 site (8294, 5374) R on 2
+place (9051, 5108): long shots over 40 DN 1 of 428, median 4; the highest:
+      580 DN plane 53 shot 1 site (8870, 5026) R on 2
+       18 DN plane 74 shot 3 site (8938, 5053) G on 4
+       16 DN plane 80 shot 2 site (8957, 5067) B on 2
+       16 DN plane 59 shot 2 site (8893, 5033) B on 2
+place (6268, 6058): long shots over 40 DN 1 of 428, median 4; the highest:
+      213 DN plane 70 shot 2 site (6222, 5973) G on 5
+       20 DN plane 89 shot 1 site (6238, 6015) G on 12
+       15 DN plane 40 shot 3 site (6190, 5908) R on 3
+       14 DN plane 65 shot 3 site (6215, 5961) B on 2
+place (7214, 4694): long shots over 40 DN 1 of 428, median 7; the highest:
+      377 DN plane 21 shot 2 site (7056, 4590) R on 2
+       24 DN plane 65 shot 4 site (7129, 4642) G on 40
+       22 DN plane 95 shot 1 site (7181, 4676) G on 68
+       20 DN plane 81 shot 4 site (7158, 4663) G on 55
+place (9308, 5499): long shots over 40 DN 8 of 428, median 3; the highest:
+      120 DN plane 97 shot 2 site (9257, 5476) G on 2
+      118 DN plane 96 shot 2 site (9257, 5476) G on 3
+      115 DN plane 96 shot 4 site (9257, 5476) G on 3
+      114 DN plane 96 shot 1 site (9257, 5476) G on 3
+place (9411, 5555): long shots over 40 DN 10 of 428, median 3; the highest:
+      125 DN plane 65 shot 1 site (9257, 5476) G on 3
+      120 DN plane 66 shot 1 site (9257, 5476) G on 3
+      117 DN plane 64 shot 1 site (9257, 5476) G on 2
+      108 DN plane 65 shot 2 site (9257, 5476) G on 3
+place (9448, 5575): long shots over 40 DN 8 of 428, median 3; the highest:
+      120 DN plane 54 shot 1 site (9257, 5476) G on 3
+      111 DN plane 54 shot 3 site (9257, 5476) G on 3
+      107 DN plane 53 shot 3 site (9257, 5476) G on 3
+      103 DN plane 54 shot 2 site (9257, 5476) G on 3

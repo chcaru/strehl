@@ -1,0 +1,26 @@
+Written before any strike on the jewel beetle was counted (2026-12-22, build still compiling).
+
+Pass 1: 107 planes x 4 shots x 6 s = 2568 s of shutter; 54 highlight planes x 4 x 0.6 s = 130 s more.
+
+Rates taken from the lane's own tables:
+  over 60 DN   0.10 [0.08, 0.13] a second (night 11, dark ground, four-shot detector)
+               0.149 [0.119, 0.184] a second (dark frames, clusters)
+  over 129 DN  0.30 a shot of 8 s = 0.038 a second (night 11, dark ground, whole sensor)
+Expected over the whole sensor in pass 1's 6 s shots:
+  over 60 DN   257 [205, 334] with the first rate, 383 [306, 473] with the second
+  over 129 DN  96 (sites, range about 60 to 140); that is 0.22 a shot, one shot in four or five
+In the 0.6 s shots, over 129 DN: about 5.
+The engine should therefore repair about 96 x (share of the sensor that is dark enough for its background test) sites
+on the first look. If it takes far more, the surplus is something other than strikes.
+
+Classification rule, fixed before the engine's sites were seen (all numbers are shares of the site's own rise over the
+median of its 5 x 5, in the base shot; a witness window is the largest same-colour sample within 2 sites of the scene
+point, less that window's own surround):
+  A  the 0.6 s group on the same plane, the same shot, the same site, times ten: weakest direct witness of light
+  B  the planes one step before and after, all four shots
+  C  passes 2 and 3 (later): the nearest planes in focus, all four shots
+  real    any of A, B, C reads 0.35 or more (and stands 4 sigma over its own noise)
+  strike  every witness present reads under 0.20
+  open    anything else
+The planted controls that go through the same reading, unlabelled: real points of light of the same strength (lone sites
+the other shots see), which must come out real, and the taken places read 60 sites aside, which must come out strike.
