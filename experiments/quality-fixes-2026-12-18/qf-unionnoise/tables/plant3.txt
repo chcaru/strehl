@@ -1,0 +1,283 @@
+
+n0.1-s1-flat-slip0: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 7.17e-05 / 5.25e-04 / 8.32e-03
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.92 / 0.76
+  pass p1                          error 32.83 / 17.81 / 3.42   detail 0.78 / 0.62 / 0.47
+  average                          error 0.97 / 1.04 / 0.67   detail 0.97 / 0.92 / 0.78
+  union                            error 0.99 / 1.06 / 0.67   detail 0.97 / 0.92 / 0.78
+  union p2                         error 8.73 / 6.32 / 1.50   detail 0.89 / 0.78 / 0.62
+  union p1                         error 32.80 / 17.83 / 3.13   detail 0.78 / 0.62 / 0.48
+  union fine1                      error 13.85 / 9.17 / 1.93   detail 0.87 / 0.73 / 0.58
+  group                            error 1.00 / 1.13 / 0.73   detail 0.97 / 0.91 / 0.77
+  group p1                         error 32.81 / 17.70 / 3.11   detail 0.78 / 0.62 / 0.48
+  pass blurred 0.5 px (must fail)  error 3.16 / 2.30 / 1.25   detail 0.93 / 0.75 / 0.43
+  oracle                           error 0.22 / 0.45 / 0.34   detail 1.00 / 0.98 / 0.86
+
+n0.1-s1-flat-slip0-seed1: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 1.23e-04 / 8.40e-04 / 1.70e-02
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.92 / 0.78
+  pass p1                          error 18.87 / 11.49 / 2.20   detail 0.78 / 0.62 / 0.47
+  average                          error 1.65 / 0.99 / 0.30   detail 0.97 / 0.92 / 0.80
+  union                            error 1.65 / 1.00 / 0.30   detail 0.97 / 0.92 / 0.80
+  union p2                         error 5.47 / 4.24 / 0.77   detail 0.89 / 0.78 / 0.63
+  union p1                         error 18.72 / 11.22 / 1.60   detail 0.78 / 0.63 / 0.49
+  union fine1                      error 8.31 / 6.04 / 0.99   detail 0.87 / 0.73 / 0.59
+  group                            error 1.60 / 0.94 / 0.29   detail 0.97 / 0.92 / 0.78
+  group p1                         error 18.72 / 11.13 / 1.59   detail 0.78 / 0.62 / 0.48
+  union-told-third                 error 1.65 / 1.00 / 0.30   detail 0.97 / 0.92 / 0.80
+  group-told-whole                 error 1.60 / 0.94 / 0.29   detail 0.97 / 0.92 / 0.78
+  pass blurred 0.5 px (must fail)  error 2.19 / 1.78 / 1.11   detail 0.93 / 0.76 / 0.44
+  oracle                           error 0.36 / 0.33 / 0.14   detail 1.00 / 0.98 / 0.87
+
+n0.1-s1-flat-slip0-seed2: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 7.85e-05 / 8.53e-04 / 9.22e-03
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.92 / 0.80
+  pass p1                          error 27.98 / 11.67 / 3.22   detail 0.78 / 0.62 / 0.49
+  average                          error 0.55 / 0.66 / 0.68   detail 0.97 / 0.93 / 0.82
+  union                            error 0.55 / 0.66 / 0.68   detail 0.97 / 0.93 / 0.82
+  union p2                         error 7.53 / 4.37 / 1.68   detail 0.89 / 0.78 / 0.64
+  union p1                         error 28.03 / 11.71 / 3.16   detail 0.78 / 0.62 / 0.49
+  union fine1                      error 11.99 / 6.28 / 2.09   detail 0.87 / 0.73 / 0.59
+  group                            error 0.53 / 0.64 / 0.69   detail 0.97 / 0.92 / 0.82
+  group p1                         error 28.05 / 11.63 / 3.13   detail 0.78 / 0.62 / 0.49
+  union-told-third                 error 0.55 / 0.66 / 0.68   detail 0.97 / 0.93 / 0.82
+  group-told-whole                 error 0.53 / 0.64 / 0.69   detail 0.97 / 0.92 / 0.82
+  pass blurred 0.5 px (must fail)  error 2.86 / 1.74 / 1.20   detail 0.93 / 0.76 / 0.46
+  oracle                           error 0.10 / 0.29 / 0.49   detail 1.00 / 0.98 / 0.87
+
+n0.1-s1-flat-slip0.5: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 7.17e-05 / 5.25e-04 / 8.32e-03
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.92 / 0.76
+  pass p1                          error 32.83 / 17.81 / 3.42   detail 0.78 / 0.62 / 0.47
+  average                          error 132.46 / 84.92 / 18.45   detail 0.96 / 0.86 / 0.63
+  union                            error 159.29 / 113.39 / 26.55   detail 0.98 / 0.86 / 0.63
+  union p2                         error 140.99 / 89.69 / 18.18   detail 0.88 / 0.73 / 0.51
+  union p1                         error 163.96 / 98.00 / 18.56   detail 0.77 / 0.58 / 0.39
+  union fine1                      error 145.53 / 91.12 / 18.07   detail 0.86 / 0.69 / 0.47
+  group                            error 136.57 / 88.20 / 19.42   detail 0.95 / 0.85 / 0.62
+  group p1                         error 163.94 / 98.15 / 18.59   detail 0.77 / 0.58 / 0.39
+  pass blurred 0.5 px (must fail)  error 3.16 / 2.30 / 1.25   detail 0.93 / 0.75 / 0.43
+
+n0.1-s1-rough-slip0: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 5.40e-04 / 2.99e-03 / 3.38e-02
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.96 / 0.89 / 0.74
+  pass p1                          error 6.19 / 4.03 / 1.26   detail 0.76 / 0.59 / 0.45
+  average                          error 0.85 / 0.68 / 0.64   detail 0.96 / 0.90 / 0.76
+  union                            error 0.86 / 0.68 / 0.64   detail 0.96 / 0.90 / 0.76
+  union p2                         error 2.39 / 1.82 / 0.80   detail 0.87 / 0.74 / 0.59
+  union p1                         error 6.17 / 3.94 / 1.10   detail 0.76 / 0.59 / 0.45
+  union fine1                      error 3.27 / 2.38 / 0.88   detail 0.85 / 0.70 / 0.55
+  group                            error 0.84 / 0.67 / 0.64   detail 0.96 / 0.89 / 0.75
+  group p1                         error 6.18 / 3.92 / 1.09   detail 0.75 / 0.59 / 0.45
+  pass blurred 0.5 px (must fail)  error 1.33 / 1.23 / 1.05   detail 0.92 / 0.74 / 0.42
+
+n1-s1-flat-slip0: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 3.38e-04 / 4.17e-03 / 8.20e-02
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.92 / 0.76
+  pass p1                          error 6.43 / 2.81 / 1.00   detail 0.78 / 0.64 / 0.49
+  average                          error 0.48 / 0.43 / 0.44   detail 0.97 / 0.92 / 0.78
+  union                            error 0.50 / 0.45 / 0.46   detail 0.97 / 0.93 / 0.79
+  union p2                         error 1.92 / 0.97 / 0.41   detail 0.88 / 0.78 / 0.63
+  union p1                         error 6.20 / 2.46 / 0.58   detail 0.78 / 0.64 / 0.50
+  union fine1                      error 2.86 / 1.31 / 0.45   detail 0.86 / 0.74 / 0.59
+  group                            error 0.47 / 0.41 / 0.42   detail 0.97 / 0.91 / 0.77
+  group p1                         error 6.78 / 2.45 / 0.57   detail 0.78 / 0.63 / 0.48
+  pass blurred 0.5 px (must fail)  error 1.41 / 1.15 / 1.01   detail 0.93 / 0.76 / 0.43
+  oracle                           error 0.16 / 0.23 / 0.29   detail 1.00 / 0.98 / 0.86
+
+n1-s1-flat-slip0-seed1: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 4.05e-04 / 4.58e-03 / 9.48e-02
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.93 / 0.78
+  pass p1                          error 5.29 / 2.65 / 0.96   detail 0.78 / 0.64 / 0.49
+  average                          error 0.71 / 0.46 / 0.39   detail 0.97 / 0.93 / 0.80
+  union                            error 0.73 / 0.48 / 0.41   detail 0.97 / 0.93 / 0.80
+  union p2                         error 1.69 / 0.94 / 0.37   detail 0.88 / 0.78 / 0.64
+  union p1                         error 5.05 / 2.29 / 0.53   detail 0.78 / 0.65 / 0.50
+  union fine1                      error 2.43 / 1.27 / 0.41   detail 0.86 / 0.74 / 0.59
+  group                            error 0.70 / 0.43 / 0.37   detail 0.97 / 0.92 / 0.78
+  group p1                         error 5.53 / 2.26 / 0.52   detail 0.78 / 0.63 / 0.49
+  union-told-third                 error 0.74 / 0.47 / 0.41   detail 0.97 / 0.93 / 0.80
+  group-told-whole                 error 0.69 / 0.43 / 0.37   detail 0.97 / 0.92 / 0.78
+  pass blurred 0.5 px (must fail)  error 1.32 / 1.14 / 1.01   detail 0.93 / 0.76 / 0.45
+  oracle                           error 0.19 / 0.22 / 0.25   detail 1.00 / 0.98 / 0.87
+
+n1-s1-flat-slip0-seed2: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 3.23e-04 / 4.64e-03 / 8.80e-02
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.92 / 0.80
+  pass p1                          error 6.37 / 2.69 / 0.97   detail 0.78 / 0.64 / 0.50
+  average                          error 0.41 / 0.40 / 0.44   detail 0.97 / 0.93 / 0.82
+  union                            error 0.44 / 0.43 / 0.47   detail 0.97 / 0.93 / 0.82
+  union p2                         error 1.89 / 0.97 / 0.42   detail 0.88 / 0.78 / 0.64
+  union p1                         error 6.16 / 2.38 / 0.59   detail 0.78 / 0.64 / 0.51
+  union fine1                      error 2.84 / 1.31 / 0.46   detail 0.86 / 0.74 / 0.60
+  group                            error 0.39 / 0.39 / 0.43   detail 0.97 / 0.93 / 0.82
+  group p1                         error 6.70 / 2.36 / 0.58   detail 0.78 / 0.63 / 0.49
+  union-told-third                 error 0.44 / 0.43 / 0.46   detail 0.97 / 0.93 / 0.82
+  group-told-whole                 error 0.39 / 0.39 / 0.44   detail 0.97 / 0.93 / 0.82
+  pass blurred 0.5 px (must fail)  error 1.41 / 1.12 / 1.01   detail 0.93 / 0.76 / 0.46
+  oracle                           error 0.13 / 0.21 / 0.29   detail 1.00 / 0.98 / 0.87
+
+n1-s1-flat-slip0.5: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 3.38e-04 / 4.17e-03 / 8.20e-02
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.92 / 0.76
+  pass p1                          error 6.43 / 2.81 / 1.00   detail 0.78 / 0.64 / 0.49
+  average                          error 28.28 / 11.05 / 2.24   detail 0.96 / 0.86 / 0.63
+  union                            error 34.14 / 15.03 / 3.08   detail 0.98 / 0.86 / 0.64
+  union p2                         error 29.87 / 11.56 / 2.12   detail 0.87 / 0.73 / 0.51
+  union p1                         error 33.94 / 12.63 / 2.17   detail 0.77 / 0.60 / 0.41
+  union fine1                      error 30.66 / 11.71 / 2.11   detail 0.85 / 0.69 / 0.48
+  group                            error 29.16 / 11.41 / 2.30   detail 0.95 / 0.85 / 0.62
+  group p1                         error 34.51 / 12.61 / 2.16   detail 0.76 / 0.59 / 0.39
+  pass blurred 0.5 px (must fail)  error 1.41 / 1.15 / 1.01   detail 0.93 / 0.76 / 0.43
+
+n1-s1-rough-slip0: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 8.10e-04 / 6.86e-03 / 1.02e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.95 / 0.90 / 0.74
+  pass p1                          error 3.88 / 2.11 / 0.93   detail 0.75 / 0.61 / 0.46
+  average                          error 0.69 / 0.48 / 0.49   detail 0.96 / 0.90 / 0.76
+  union                            error 0.70 / 0.50 / 0.51   detail 0.96 / 0.90 / 0.76
+  union p2                         error 1.57 / 0.89 / 0.46   detail 0.86 / 0.75 / 0.59
+  union p1                         error 3.75 / 1.84 / 0.57   detail 0.75 / 0.61 / 0.47
+  union fine1                      error 2.09 / 1.12 / 0.48   detail 0.84 / 0.71 / 0.55
+  group                            error 0.67 / 0.47 / 0.48   detail 0.95 / 0.89 / 0.75
+  group p1                         error 4.02 / 1.84 / 0.56   detail 0.75 / 0.60 / 0.46
+  pass blurred 0.5 px (must fail)  error 1.20 / 1.09 / 1.00   detail 0.91 / 0.74 / 0.42
+
+n1-s1.5-flat-slip0: 28 planes a pass; the pass's error over the scene, B1 / B2 / B3: 7.53e-04 / 7.17e-03 / 1.06e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.93 / 0.81
+  pass p1                          error 3.04 / 1.83 / 0.95   detail 0.78 / 0.64 / 0.50
+  average                          error 0.38 / 0.37 / 0.43   detail 0.97 / 0.93 / 0.80
+  union                            error 0.39 / 0.39 / 0.45   detail 0.97 / 0.93 / 0.80
+  union p2                         error 0.91 / 0.62 / 0.39   detail 0.88 / 0.79 / 0.64
+  union p1                         error 2.84 / 1.48 / 0.52   detail 0.78 / 0.65 / 0.51
+  union fine1                      error 1.33 / 0.81 / 0.42   detail 0.86 / 0.74 / 0.60
+  group                            error 0.36 / 0.35 / 0.42   detail 0.97 / 0.92 / 0.79
+  group p1                         error 3.10 / 1.47 / 0.52   detail 0.77 / 0.63 / 0.49
+  pass blurred 0.5 px (must fail)  error 1.17 / 1.08 / 1.00   detail 0.93 / 0.76 / 0.46
+  oracle                           error 0.08 / 0.17 / 0.30   detail 1.00 / 0.98 / 0.88
+
+n1-s2-flat-slip0: 21 planes a pass; the pass's error over the scene, B1 / B2 / B3: 9.40e-04 / 9.77e-03 / 1.38e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.97 / 0.93 / 0.83
+  pass p1                          error 2.51 / 1.54 / 0.91   detail 0.78 / 0.65 / 0.52
+  average                          error 0.31 / 0.31 / 0.42   detail 0.97 / 0.92 / 0.82
+  union                            error 0.36 / 0.36 / 0.46   detail 0.97 / 0.93 / 0.83
+  union p2                         error 0.76 / 0.50 / 0.37   detail 0.88 / 0.78 / 0.65
+  union p1                         error 2.30 / 1.14 / 0.46   detail 0.77 / 0.64 / 0.51
+  union fine1                      error 1.09 / 0.65 / 0.39   detail 0.86 / 0.74 / 0.60
+  group                            error 0.35 / 0.34 / 0.43   detail 0.96 / 0.91 / 0.79
+  group p1                         error 2.52 / 1.12 / 0.46   detail 0.77 / 0.62 / 0.49
+  pass blurred 0.5 px (must fail)  error 1.13 / 1.05 / 1.00   detail 0.93 / 0.76 / 0.47
+  oracle                           error 0.10 / 0.17 / 0.29   detail 1.00 / 0.98 / 0.88
+
+n10-s1-flat-slip0: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 7.19e-02 / 5.00e-01 / 9.58e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 1.04 / 0.83 / 0.52
+  pass p1                          error 0.89 / 0.93 / 0.99   detail 0.94 / 0.79 / 0.50
+  average                          error 0.43 / 0.60 / 0.92   detail 1.04 / 0.85 / 0.57
+  union                            error 0.82 / 0.86 / 0.97   detail 1.15 / 1.04 / 0.72
+  union p2                         error 0.68 / 0.76 / 0.96   detail 1.06 / 0.99 / 0.69
+  union p1                         error 0.63 / 0.71 / 0.95   detail 1.01 / 0.94 / 0.66
+  union fine1                      error 0.65 / 0.74 / 0.95   detail 1.05 / 0.97 / 0.68
+  group                            error 0.22 / 0.36 / 0.81   detail 1.04 / 0.98 / 0.77
+  group p1                         error 0.14 / 0.23 / 0.69   detail 0.88 / 0.82 / 0.65
+  pass blurred 0.5 px (must fail)  error 1.00 / 1.00 / 1.00   detail 0.99 / 0.69 / 0.30
+  oracle                           error 0.05 / 0.13 / 0.56   detail 1.00 / 0.98 / 0.85
+
+n10-s1-flat-slip0-seed1: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 6.81e-02 / 4.76e-01 / 9.48e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 1.05 / 0.85 / 0.58
+  pass p1                          error 0.93 / 0.93 / 0.99   detail 0.95 / 0.81 / 0.55
+  average                          error 0.42 / 0.59 / 0.93   detail 1.05 / 0.87 / 0.60
+  union                            error 0.85 / 0.87 / 0.99   detail 1.16 / 1.06 / 0.75
+  union p2                         error 0.71 / 0.77 / 0.97   detail 1.07 / 1.00 / 0.72
+  union p1                         error 0.66 / 0.72 / 0.95   detail 1.01 / 0.96 / 0.69
+  union fine1                      error 0.68 / 0.75 / 0.96   detail 1.05 / 0.99 / 0.71
+  group                            error 0.24 / 0.36 / 0.84   detail 1.03 / 0.99 / 0.78
+  group p1                         error 0.15 / 0.23 / 0.70   detail 0.88 / 0.83 / 0.66
+  union-told-third                 error 0.54 / 0.69 / 0.96   detail 1.13 / 1.05 / 0.75
+  group-told-whole                 error 1.28 / 1.06 / 0.96   detail 0.82 / 0.51 / 0.33
+  pass blurred 0.5 px (must fail)  error 1.00 / 1.00 / 1.00   detail 1.00 / 0.71 / 0.33
+  oracle                           error 0.05 / 0.13 / 0.58   detail 1.00 / 0.98 / 0.87
+
+n10-s1-flat-slip0-seed2: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 6.60e-02 / 4.95e-01 / 9.49e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 1.04 / 0.87 / 0.61
+  pass p1                          error 0.87 / 0.92 / 0.99   detail 0.94 / 0.82 / 0.57
+  average                          error 0.40 / 0.57 / 0.91   detail 1.04 / 0.88 / 0.66
+  union                            error 0.80 / 0.85 / 0.99   detail 1.15 / 1.07 / 0.82
+  union p2                         error 0.65 / 0.74 / 0.96   detail 1.06 / 1.01 / 0.78
+  union p1                         error 0.60 / 0.69 / 0.95   detail 1.01 / 0.96 / 0.74
+  union fine1                      error 0.62 / 0.72 / 0.96   detail 1.05 / 1.00 / 0.76
+  group                            error 0.22 / 0.37 / 0.82   detail 1.03 / 1.00 / 0.83
+  group p1                         error 0.14 / 0.23 / 0.70   detail 0.88 / 0.84 / 0.68
+  union-told-third                 error 0.52 / 0.68 / 0.96   detail 1.13 / 1.05 / 0.81
+  group-told-whole                 error 1.21 / 0.99 / 0.96   detail 0.82 / 0.52 / 0.36
+  pass blurred 0.5 px (must fail)  error 1.00 / 1.00 / 1.00   detail 0.99 / 0.72 / 0.35
+  oracle                           error 0.05 / 0.13 / 0.58   detail 1.00 / 0.98 / 0.87
+
+n3.16-s1-flat-slip0: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 3.42e-03 / 4.67e-02 / 4.37e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.99 / 0.94 / 0.77
+  pass p1                          error 0.85 / 0.67 / 0.73   detail 0.82 / 0.72 / 0.56
+  average                          error 0.38 / 0.38 / 0.56   detail 0.99 / 0.95 / 0.79
+  union                            error 0.58 / 0.57 / 0.72   detail 1.00 / 0.97 / 0.81
+  union p2                         error 0.35 / 0.28 / 0.39   detail 0.90 / 0.82 / 0.67
+  union p1                         error 0.61 / 0.36 / 0.39   detail 0.82 / 0.72 / 0.57
+  union fine1                      error 0.40 / 0.29 / 0.38   detail 0.89 / 0.79 / 0.64
+  group                            error 0.30 / 0.29 / 0.46   detail 0.97 / 0.93 / 0.77
+  group p1                         error 0.64 / 0.35 / 0.38   detail 0.79 / 0.67 / 0.52
+  pass blurred 0.5 px (must fail)  error 1.02 / 1.01 / 0.99   detail 0.95 / 0.78 / 0.44
+  oracle                           error 0.12 / 0.16 / 0.33   detail 1.00 / 0.98 / 0.86
+
+n3.16-s1-flat-slip0-seed1: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 3.57e-03 / 4.68e-02 / 4.50e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.99 / 0.96 / 0.79
+  pass p1                          error 0.85 / 0.67 / 0.73   detail 0.82 / 0.73 / 0.57
+  average                          error 0.41 / 0.38 / 0.57   detail 0.99 / 0.96 / 0.81
+  union                            error 0.60 / 0.57 / 0.73   detail 1.00 / 0.98 / 0.83
+  union p2                         error 0.35 / 0.28 / 0.40   detail 0.90 / 0.83 / 0.68
+  union p1                         error 0.59 / 0.37 / 0.39   detail 0.82 / 0.73 / 0.58
+  union fine1                      error 0.39 / 0.29 / 0.39   detail 0.89 / 0.80 / 0.64
+  group                            error 0.33 / 0.30 / 0.47   detail 0.97 / 0.93 / 0.79
+  group p1                         error 0.61 / 0.36 / 0.38   detail 0.79 / 0.67 / 0.53
+  union-told-third                 error 0.52 / 0.49 / 0.66   detail 1.00 / 0.97 / 0.81
+  group-told-whole                 error 0.36 / 0.33 / 0.50   detail 0.98 / 0.94 / 0.80
+  pass blurred 0.5 px (must fail)  error 1.02 / 1.00 / 0.99   detail 0.95 / 0.79 / 0.45
+  oracle                           error 0.11 / 0.16 / 0.33   detail 1.00 / 0.98 / 0.87
+
+n3.16-s1-flat-slip0-seed2: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 3.29e-03 / 4.90e-02 / 4.62e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.99 / 0.95 / 0.81
+  pass p1                          error 0.85 / 0.67 / 0.72   detail 0.82 / 0.72 / 0.58
+  average                          error 0.37 / 0.38 / 0.55   detail 0.99 / 0.96 / 0.83
+  union                            error 0.60 / 0.59 / 0.72   detail 1.00 / 0.98 / 0.86
+  union p2                         error 0.34 / 0.28 / 0.39   detail 0.90 / 0.83 / 0.69
+  union p1                         error 0.60 / 0.37 / 0.38   detail 0.82 / 0.73 / 0.58
+  union fine1                      error 0.39 / 0.29 / 0.38   detail 0.89 / 0.80 / 0.65
+  group                            error 0.29 / 0.30 / 0.47   detail 0.97 / 0.94 / 0.83
+  group p1                         error 0.63 / 0.36 / 0.37   detail 0.79 / 0.67 / 0.53
+  union-told-third                 error 0.51 / 0.51 / 0.66   detail 1.00 / 0.97 / 0.85
+  group-told-whole                 error 0.32 / 0.33 / 0.50   detail 0.98 / 0.94 / 0.84
+  pass blurred 0.5 px (must fail)  error 1.02 / 1.00 / 0.99   detail 0.95 / 0.78 / 0.46
+  oracle                           error 0.10 / 0.15 / 0.32   detail 1.00 / 0.98 / 0.87
+
+n3.16-s1-flat-slip0.5: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 3.42e-03 / 4.67e-02 / 4.37e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.99 / 0.94 / 0.77
+  pass p1                          error 0.85 / 0.67 / 0.73   detail 0.82 / 0.72 / 0.56
+  average                          error 3.10 / 1.36 / 0.88   detail 0.98 / 0.89 / 0.64
+  union                            error 4.28 / 2.16 / 1.17   detail 1.01 / 0.90 / 0.65
+  union p2                         error 3.11 / 1.29 / 0.73   detail 0.89 / 0.77 / 0.54
+  union p1                         error 3.31 / 1.30 / 0.69   detail 0.81 / 0.68 / 0.47
+  union fine1                      error 3.12 / 1.27 / 0.70   detail 0.88 / 0.74 / 0.52
+  group                            error 3.13 / 1.29 / 0.80   detail 0.96 / 0.86 / 0.62
+  group p1                         error 3.35 / 1.27 / 0.68   detail 0.78 / 0.62 / 0.42
+  pass blurred 0.5 px (must fail)  error 1.02 / 1.01 / 0.99   detail 0.95 / 0.78 / 0.44
+
+n3.16-s1-rough-slip0: 41 planes a pass; the pass's error over the scene, B1 / B2 / B3: 4.11e-03 / 5.34e-02 / 4.66e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.98 / 0.93 / 0.76
+  pass p1                          error 0.91 / 0.65 / 0.71   detail 0.80 / 0.69 / 0.53
+  average                          error 0.41 / 0.39 / 0.57   detail 0.98 / 0.93 / 0.77
+  union                            error 0.60 / 0.58 / 0.73   detail 0.99 / 0.95 / 0.79
+  union p2                         error 0.42 / 0.28 / 0.40   detail 0.88 / 0.80 / 0.64
+  union p1                         error 0.68 / 0.35 / 0.39   detail 0.80 / 0.69 / 0.54
+  union fine1                      error 0.47 / 0.29 / 0.39   detail 0.86 / 0.77 / 0.60
+  group                            error 0.34 / 0.30 / 0.47   detail 0.96 / 0.90 / 0.75
+  group p1                         error 0.74 / 0.35 / 0.38   detail 0.76 / 0.64 / 0.49
+  pass blurred 0.5 px (must fail)  error 1.02 / 1.00 / 0.99   detail 0.93 / 0.77 / 0.43
+
+n3.16-s1.5-flat-slip0: 28 planes a pass; the pass's error over the scene, B1 / B2 / B3: 4.99e-03 / 6.22e-02 / 4.97e-01
+  pass                             error 1.00 / 1.00 / 1.00   detail 0.99 / 0.95 / 0.81
+  pass p1                          error 0.72 / 0.69 / 0.79   detail 0.82 / 0.72 / 0.57
+  average                          error 0.34 / 0.36 / 0.56   detail 0.99 / 0.94 / 0.80
+  union                            error 0.51 / 0.53 / 0.70   detail 1.00 / 0.97 / 0.82
+  union p2                         error 0.30 / 0.28 / 0.44   detail 0.90 / 0.83 / 0.68
+  union p1                         error 0.47 / 0.33 / 0.43   detail 0.82 / 0.72 / 0.58
+  union fine1                      error 0.33 / 0.28 / 0.43   detail 0.89 / 0.80 / 0.65
+  group                            error 0.30 / 0.31 / 0.51   detail 0.97 / 0.92 / 0.80
+  group p1                         error 0.49 / 0.33 / 0.42   detail 0.79 / 0.67 / 0.53
+  pass blurred 0.5 px (must fail)  error 1.01 / 1.00 / 0.99   detail 0.94 / 0.78 / 0.46
+  oracle                           error 0.11 / 0.18 / 0.38   detail 1.00 / 0.98 / 0.88

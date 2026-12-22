@@ -1,0 +1,36 @@
+{
+ "groups": 8,
+ "windows": 105,
+ "held within 3 sigma": {
+  "real": {
+   "pattern, DN": 0.28,
+   "pattern variance": 0.0759,
+   "its error": 0.0003,
+   "one group noise, DN": 1.07,
+   "null variance": -2e-05
+  },
+  "0.3 DN of dots planted": {
+   "pattern, DN": 0.33,
+   "pattern variance": 0.1112,
+   "its error": 0.0003,
+   "one group noise, DN": 1.07,
+   "null variance": 5e-05
+  }
+ },
+ "as it is": {
+  "real": {
+   "pattern, DN": 0.35,
+   "pattern variance": 0.1207,
+   "its error": 0.0031,
+   "one group noise, DN": 1.13,
+   "null variance": 8e-05
+  },
+  "0.3 DN of dots planted": {
+   "pattern, DN": 0.4,
+   "pattern variance": 0.1564,
+   "its error": 0.0031,
+   "one group noise, DN": 1.13,
+   "null variance": 0.00016
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+"master": "C:/strehl-scratch/impl/qf-javanicafinish/runs/p1/master.tiff",
+"pedestal": 0.000142,
+"threshold": 0.000393,
+"ground_share": 0.21942799403440977,
+"export_black_ground": 0.991958448756188,
+"export_black_animal": 0.00756914739951876,
+"export_black_animal_over_12px_inside": 0.007531210718626069,
+"key_agrees_with_export": 0.9996418639785907,
+"export_black_but_key_above": 8789
+}
+threshold x1.00 = 0.000393: animal exactly black 0.76 %, black or darkened 5.14 %; ground over 60 px not black 0.059 %, over 12 px 0.071 % (9083 px)
+threshold x0.85 = 0.000334: animal exactly black 0.42 %, black or darkened 3.60 %; ground over 60 px not black 0.092 %, over 12 px 0.121 % (15558 px)
+threshold x0.70 = 0.000275: animal exactly black 0.20 %, black or darkened 2.19 %; ground over 60 px not black 1.371 %, over 12 px 1.514 % (193984 px)
+threshold x0.60 = 0.000236: animal exactly black 0.11 %, black or darkened 1.40 %; ground over 60 px not black 3.770 %, over 12 px 4.054 % (519491 px)
+threshold x0.50 = 0.000197: animal exactly black 0.05 %, black or darkened 0.76 %; ground over 60 px not black 4.964 %, over 12 px 5.846 % (749120 px)
+threshold x0.40 = 0.000157: animal exactly black 0.03 %, black or darkened 0.33 %; ground over 60 px not black 8.022 %, over 12 px 9.529 % (1221061 px)
+threshold x0.30 = 0.000118: animal exactly black 0.01 %, black or darkened 0.11 %; ground over 60 px not black 13.334 %, over 12 px 15.326 % (1963881 px)
+threshold x0.20 = 0.000079: animal exactly black 0.00 %, black or darkened 0.03 %; ground over 60 px not black 19.853 %, over 12 px 22.524 % (2886349 px)
+threshold x0.10 = 0.000039: animal exactly black 0.00 %, black or darkened 0.00 %; ground over 60 px not black 30.370 %, over 12 px 34.132 % (4373774 px)
+window (1745, 3189): 29 % black
+window (602, 3622): 25 % black
+window (0, 3635): 19 % black
+window (301, 3665): 16 % black
+window (1444, 3231): 14 % black
+window (0, 4836): 13 % black

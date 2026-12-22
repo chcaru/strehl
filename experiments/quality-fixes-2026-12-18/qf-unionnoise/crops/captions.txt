@@ -1,0 +1,12 @@
+dark_p1-avgr-u_x1000_y808_400_2ev.png: p1, avgr, u, left to right; origin (1000, 808) on the common grid, 400 px a panel, not resampled, two stops up.
+dark-2_p1-avgr-u_x7272_y2536_400_2ev.png: p1, avgr, u, left to right; origin (7272, 2536) on the common grid, 400 px a panel, not resampled, two stops up.
+glints_p1-avgr-u_x7688_y2536_400.png: p1, avgr, u, left to right; origin (7688, 2536) on the common grid, 400 px a panel, not resampled.
+detail_p1-avgr-u_x6312_y1544_400.png: p1, avgr, u, left to right; origin (6312, 1544) on the common grid, 400 px a panel, not resampled.
+eye_p1-avgr-u_x7304_y936_400.png: p1, avgr, u, left to right; origin (7304, 936) on the common grid, 400 px a panel, not resampled.
+raw-group_p1-6s-25s_plane6_x3101_y2237_320.png: one raw four-shot group each of pass 1 (6 s), arm A (6 s), arm B (25 s); no demosaic, fold or sharpening; sensor origins p1 (3101, 2237), a6 (3109, 2241), b25 (3101, 2245); 320 px a panel, not resampled; every colour scaled to one middle value.
+raw-group_p1-6s-25s_plane7_x3750_y2757_320.png: one raw four-shot group each of pass 1 (6 s), arm A (6 s), arm B (25 s); no demosaic, fold or sharpening; sensor origins p1 (3750, 2757), a6 (3758, 2761), b25 (3750, 2765); 320 px a panel, not resampled; every colour scaled to one middle value.
+dark-mid_a6-b25_x2985_y2190_400.png: left 6 s, right 25 s; origins a6 (2985, 2190), b25 (2978, 2194); 400 px a panel, not resampled.
+dark-mid_a6-b25_x2985_y2190_400_2ev.png: left 6 s, right 25 s; origins a6 (2985, 2190), b25 (2978, 2194); 400 px a panel, not resampled, two stops up.
+dark-mid-2_a6-b25_x3086_y3207_400_2ev.png: left 6 s, right 25 s; origins a6 (3086, 3207), b25 (3080, 3211); 400 px a panel, not resampled, two stops up.
+plane9_6s-25s_x3118_y3470_400.png: plane 9 alone as the program builds it, no fold, restoration off; left 6 s (group passes), right 25 s (group slipped, rebuilt); origins A (3118, 3470), B (3112, 3474); 400 px a panel, not resampled; one linear scale, sRGB coded.
+plane7_6s-25s_x3790_y2498_400.png: plane 7 alone as the program builds it, no fold, restoration off; left 6 s (group passes), right 25 s (group passes); origins A (3790, 2498), B (3784, 2502); 400 px a panel, not resampled; one linear scale, sRGB coded.

@@ -1,0 +1,1503 @@
+{
+ "gain to a": [
+  0.968116819858551,
+  0.953313946723938
+ ],
+ "shift of b left in 128 px tiles, px, median and 90th": [
+  0.087,
+  0.366
+ ],
+ "laid on a by, px: median, 90th": {
+  "b": [
+   0.525,
+   0.728
+  ],
+  "c": [
+   0.576,
+   0.801
+  ],
+  "u": [
+   0.394,
+   0.542
+  ]
+ },
+ "gain to a, others": {
+  "u": 0.9833104610443115
+ },
+ "fine, under 1 px": {
+  "open ground": {
+   "flattest tenth": {
+    "blocks": 760,
+    "spatial a": 31.65,
+    "spatial b": 33.39,
+    "temporal": 32.57,
+    "temporal, shift out": 32.61,
+    "common a b": -1.58,
+    "spatial, mean of a b c": 17.89,
+    "spatial u": 46.39,
+    "common of a and u": 25.78,
+    "robust": {
+     "spatial a": 7.38,
+     "temporal": 10.12,
+     "spatial, mean of a b c": 6.14,
+     "spatial u": 7.69
+    }
+   },
+   "next to a quarter": {
+    "blocks": 1139,
+    "spatial a": 39.52,
+    "spatial b": 43.77,
+    "temporal": 41.66,
+    "temporal, shift out": 41.69,
+    "common a b": 1.78,
+    "spatial, mean of a b c": 24.22,
+    "spatial u": 67.02,
+    "common of a and u": 35.12,
+    "robust": {
+     "spatial a": 7.81,
+     "temporal": 11.61,
+     "spatial, mean of a b c": 7.67,
+     "spatial u": 10.4
+    }
+   },
+   "middle fifth": {
+    "blocks": 1519,
+    "spatial a": 50.6,
+    "spatial b": 52.63,
+    "temporal": 51.58,
+    "temporal, shift out": 51.7,
+    "common a b": 2.2,
+    "spatial, mean of a b c": 31.25,
+    "spatial u": 80.54,
+    "common of a and u": 42.09,
+    "robust": {
+     "spatial a": 14.93,
+     "temporal": 26.1,
+     "spatial, mean of a b c": 16.81,
+     "spatial u": 15.66
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 7441,
+    "spatial a": 47.32,
+    "spatial b": 50.29,
+    "temporal": 48.79,
+    "temporal, shift out": 48.86,
+    "common a b": 1.89,
+    "spatial, mean of a b c": 28.35,
+    "spatial u": 73.12,
+    "common of a and u": 38.64,
+    "robust": {
+     "spatial a": 14.42,
+     "temporal": 25.18,
+     "spatial, mean of a b c": 16.5,
+     "spatial u": 14.65
+    }
+   }
+  },
+  "0.05 to 0.15 nits": {
+   "flattest tenth": {
+    "blocks": 276,
+    "spatial a": 8.88,
+    "spatial b": 9.02,
+    "temporal": 8.95,
+    "temporal, shift out": 8.95,
+    "common a b": 0.11,
+    "spatial, mean of a b c": 4.98,
+    "spatial u": 13.86,
+    "common of a and u": 8.32,
+    "robust": {
+     "spatial a": 2.08,
+     "temporal": 2.56,
+     "spatial, mean of a b c": 1.65,
+     "spatial u": 2.18
+    }
+   },
+   "next to a quarter": {
+    "blocks": 412,
+    "spatial a": 10.62,
+    "spatial b": 12.04,
+    "temporal": 11.27,
+    "temporal, shift out": 11.28,
+    "common a b": 1.36,
+    "spatial, mean of a b c": 6.77,
+    "spatial u": 19.0,
+    "common of a and u": 9.75,
+    "robust": {
+     "spatial a": 2.52,
+     "temporal": 3.2,
+     "spatial, mean of a b c": 2.16,
+     "spatial u": 3.12
+    }
+   },
+   "middle fifth": {
+    "blocks": 550,
+    "spatial a": 28.54,
+    "spatial b": 28.99,
+    "temporal": 12.9,
+    "temporal, shift out": 12.83,
+    "common a b": 25.71,
+    "spatial, mean of a b c": 26.97,
+    "spatial u": 30.98,
+    "common of a and u": 26.65,
+    "robust": {
+     "spatial a": 4.64,
+     "temporal": 5.36,
+     "spatial, mean of a b c": 3.92,
+     "spatial u": 6.6
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 2696,
+    "spatial a": 75.07,
+    "spatial b": 77.15,
+    "temporal": 20.74,
+    "temporal, shift out": 20.36,
+    "common a b": 73.23,
+    "spatial, mean of a b c": 75.51,
+    "spatial u": 76.69,
+    "common of a and u": 71.37,
+    "robust": {
+     "spatial a": 4.56,
+     "temporal": 5.41,
+     "spatial, mean of a b c": 3.89,
+     "spatial u": 6.6
+    }
+   }
+  },
+  "0.15 to 0.4 nits": {
+   "flattest tenth": {
+    "blocks": 604,
+    "spatial a": 14.42,
+    "spatial b": 12.36,
+    "temporal": 9.13,
+    "temporal, shift out": 9.14,
+    "common a b": 9.85,
+    "spatial, mean of a b c": 11.2,
+    "spatial u": 15.34,
+    "common of a and u": 13.03,
+    "robust": {
+     "spatial a": 3.01,
+     "temporal": 3.33,
+     "spatial, mean of a b c": 2.37,
+     "spatial u": 3.84
+    }
+   },
+   "next to a quarter": {
+    "blocks": 906,
+    "spatial a": 20.17,
+    "spatial b": 21.1,
+    "temporal": 11.03,
+    "temporal, shift out": 11.0,
+    "common a b": 17.45,
+    "spatial, mean of a b c": 18.76,
+    "spatial u": 23.3,
+    "common of a and u": 18.38,
+    "robust": {
+     "spatial a": 4.15,
+     "temporal": 4.57,
+     "spatial, mean of a b c": 3.56,
+     "spatial u": 5.83
+    }
+   },
+   "middle fifth": {
+    "blocks": 1208,
+    "spatial a": 41.19,
+    "spatial b": 40.8,
+    "temporal": 13.37,
+    "temporal, shift out": 13.29,
+    "common a b": 38.75,
+    "spatial, mean of a b c": 40.0,
+    "spatial u": 42.06,
+    "common of a and u": 39.88,
+    "robust": {
+     "spatial a": 7.62,
+     "temporal": 6.96,
+     "spatial, mean of a b c": 6.14,
+     "spatial u": 9.13
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 5917,
+    "spatial a": 55.67,
+    "spatial b": 55.49,
+    "temporal": 14.97,
+    "temporal, shift out": 14.74,
+    "common a b": 53.52,
+    "spatial, mean of a b c": 54.57,
+    "spatial u": 55.84,
+    "common of a and u": 53.55,
+    "robust": {
+     "spatial a": 7.33,
+     "temporal": 6.82,
+     "spatial, mean of a b c": 6.05,
+     "spatial u": 9.03
+    }
+   }
+  },
+  "0.4 to 1 nits": {
+   "flattest tenth": {
+    "blocks": 947,
+    "spatial a": 25.73,
+    "spatial b": 25.26,
+    "temporal": 7.89,
+    "temporal, shift out": 7.7,
+    "common a b": 24.24,
+    "spatial, mean of a b c": 24.93,
+    "spatial u": 25.05,
+    "common of a and u": 24.07,
+    "robust": {
+     "spatial a": 5.38,
+     "temporal": 4.59,
+     "spatial, mean of a b c": 4.39,
+     "spatial u": 6.0
+    }
+   },
+   "next to a quarter": {
+    "blocks": 1420,
+    "spatial a": 44.46,
+    "spatial b": 43.69,
+    "temporal": 10.18,
+    "temporal, shift out": 9.9,
+    "common a b": 42.89,
+    "spatial, mean of a b c": 43.35,
+    "spatial u": 44.4,
+    "common of a and u": 43.27,
+    "robust": {
+     "spatial a": 7.59,
+     "temporal": 5.59,
+     "spatial, mean of a b c": 6.28,
+     "spatial u": 7.91
+    }
+   },
+   "middle fifth": {
+    "blocks": 1893,
+    "spatial a": 51.14,
+    "spatial b": 50.47,
+    "temporal": 11.09,
+    "temporal, shift out": 10.98,
+    "common a b": 49.58,
+    "spatial, mean of a b c": 50.65,
+    "spatial u": 51.48,
+    "common of a and u": 50.23,
+    "robust": {
+     "spatial a": 9.94,
+     "temporal": 6.52,
+     "spatial, mean of a b c": 8.48,
+     "spatial u": 9.99
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 9275,
+    "spatial a": 52.47,
+    "spatial b": 52.01,
+    "temporal": 11.51,
+    "temporal, shift out": 11.27,
+    "common a b": 50.96,
+    "spatial, mean of a b c": 51.93,
+    "spatial u": 52.63,
+    "common of a and u": 51.4,
+    "robust": {
+     "spatial a": 9.75,
+     "temporal": 6.32,
+     "spatial, mean of a b c": 8.35,
+     "spatial u": 9.94
+    }
+   }
+  },
+  "1 to 3 nits": {
+   "flattest tenth": {
+    "blocks": 1377,
+    "spatial a": 29.25,
+    "spatial b": 28.94,
+    "temporal": 7.24,
+    "temporal, shift out": 7.05,
+    "common a b": 28.18,
+    "spatial, mean of a b c": 29.01,
+    "spatial u": 29.32,
+    "common of a and u": 28.23,
+    "robust": {
+     "spatial a": 5.23,
+     "temporal": 3.37,
+     "spatial, mean of a b c": 4.52,
+     "spatial u": 5.3
+    }
+   },
+   "next to a quarter": {
+    "blocks": 2064,
+    "spatial a": 31.55,
+    "spatial b": 31.55,
+    "temporal": 7.34,
+    "temporal, shift out": 7.16,
+    "common a b": 30.68,
+    "spatial, mean of a b c": 31.5,
+    "spatial u": 31.91,
+    "common of a and u": 30.93,
+    "robust": {
+     "spatial a": 6.85,
+     "temporal": 3.84,
+     "spatial, mean of a b c": 6.17,
+     "spatial u": 6.77
+    }
+   },
+   "middle fifth": {
+    "blocks": 2752,
+    "spatial a": 40.7,
+    "spatial b": 40.37,
+    "temporal": 8.21,
+    "temporal, shift out": 8.02,
+    "common a b": 39.7,
+    "spatial, mean of a b c": 40.75,
+    "spatial u": 41.66,
+    "common of a and u": 40.35,
+    "robust": {
+     "spatial a": 8.98,
+     "temporal": 4.33,
+     "spatial, mean of a b c": 8.46,
+     "spatial u": 8.82
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 13485,
+    "spatial a": 43.68,
+    "spatial b": 44.76,
+    "temporal": 13.64,
+    "temporal, shift out": 13.48,
+    "common a b": 42.07,
+    "spatial, mean of a b c": 43.42,
+    "spatial u": 44.5,
+    "common of a and u": 42.54,
+    "robust": {
+     "spatial a": 8.89,
+     "temporal": 4.32,
+     "spatial, mean of a b c": 8.37,
+     "spatial u": 8.77
+    }
+   }
+  },
+  "3 to 10 nits": {
+   "flattest tenth": {
+    "blocks": 701,
+    "spatial a": 18.64,
+    "spatial b": 18.41,
+    "temporal": 5.21,
+    "temporal, shift out": 5.12,
+    "common a b": 17.77,
+    "spatial, mean of a b c": 18.44,
+    "spatial u": 19.31,
+    "common of a and u": 17.89,
+    "robust": {
+     "spatial a": 4.76,
+     "temporal": 2.41,
+     "spatial, mean of a b c": 4.35,
+     "spatial u": 4.71
+    }
+   },
+   "next to a quarter": {
+    "blocks": 1051,
+    "spatial a": 25.79,
+    "spatial b": 25.42,
+    "temporal": 6.4,
+    "temporal, shift out": 6.29,
+    "common a b": 24.79,
+    "spatial, mean of a b c": 25.43,
+    "spatial u": 26.35,
+    "common of a and u": 25.17,
+    "robust": {
+     "spatial a": 6.37,
+     "temporal": 2.71,
+     "spatial, mean of a b c": 6.13,
+     "spatial u": 6.32
+    }
+   },
+   "middle fifth": {
+    "blocks": 1401,
+    "spatial a": 28.99,
+    "spatial b": 28.3,
+    "temporal": 6.23,
+    "temporal, shift out": 6.07,
+    "common a b": 27.96,
+    "spatial, mean of a b c": 28.7,
+    "spatial u": 29.59,
+    "common of a and u": 28.61,
+    "robust": {
+     "spatial a": 9.21,
+     "temporal": 3.26,
+     "spatial, mean of a b c": 9.01,
+     "spatial u": 9.15
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 6865,
+    "spatial a": 32.18,
+    "spatial b": 31.75,
+    "temporal": 7.02,
+    "temporal, shift out": 6.85,
+    "common a b": 31.19,
+    "spatial, mean of a b c": 32.04,
+    "spatial u": 33.05,
+    "common of a and u": 31.86,
+    "robust": {
+     "spatial a": 9.07,
+     "temporal": 3.2,
+     "spatial, mean of a b c": 8.91,
+     "spatial u": 9.04
+    }
+   }
+  },
+  "10 to 30 nits": {
+   "flattest tenth": {
+    "blocks": 179,
+    "spatial a": 11.89,
+    "spatial b": 11.79,
+    "temporal": 3.33,
+    "temporal, shift out": 3.29,
+    "common a b": 11.36,
+    "spatial, mean of a b c": 11.75,
+    "spatial u": 12.23,
+    "common of a and u": 11.67,
+    "robust": {
+     "spatial a": 4.48,
+     "temporal": 1.67,
+     "spatial, mean of a b c": 4.29,
+     "spatial u": 4.35
+    }
+   },
+   "next to a quarter": {
+    "blocks": 267,
+    "spatial a": 16.02,
+    "spatial b": 15.59,
+    "temporal": 3.85,
+    "temporal, shift out": 3.76,
+    "common a b": 15.33,
+    "spatial, mean of a b c": 15.7,
+    "spatial u": 16.37,
+    "common of a and u": 15.76,
+    "robust": {
+     "spatial a": 6.34,
+     "temporal": 2.12,
+     "spatial, mean of a b c": 6.19,
+     "spatial u": 6.29
+    }
+   },
+   "middle fifth": {
+    "blocks": 356,
+    "spatial a": 20.91,
+    "spatial b": 20.64,
+    "temporal": 5.97,
+    "temporal, shift out": 5.92,
+    "common a b": 19.9,
+    "spatial, mean of a b c": 20.67,
+    "spatial u": 21.63,
+    "common of a and u": 20.59,
+    "robust": {
+     "spatial a": 8.99,
+     "temporal": 2.65,
+     "spatial, mean of a b c": 8.91,
+     "spatial u": 9.16
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 1748,
+    "spatial a": 22.16,
+    "spatial b": 21.77,
+    "temporal": 5.79,
+    "temporal, shift out": 5.71,
+    "common a b": 21.19,
+    "spatial, mean of a b c": 21.92,
+    "spatial u": 23.03,
+    "common of a and u": 21.88,
+    "robust": {
+     "spatial a": 8.89,
+     "temporal": 2.55,
+     "spatial, mean of a b c": 8.8,
+     "spatial u": 9.09
+    }
+   }
+  }
+ },
+ "1 to 2 px": {
+  "open ground": {
+   "flattest tenth": {
+    "blocks": 760,
+    "spatial a": 11.5,
+    "spatial b": 11.59,
+    "temporal": 11.53,
+    "temporal, shift out": 11.54,
+    "common a b": 0.62,
+    "spatial, mean of a b c": 6.3,
+    "spatial u": 15.66,
+    "common of a and u": 9.32,
+    "robust": {
+     "spatial a": 2.88,
+     "temporal": 3.51,
+     "spatial, mean of a b c": 2.2,
+     "spatial u": 3.7
+    }
+   },
+   "next to a quarter": {
+    "blocks": 1139,
+    "spatial a": 11.15,
+    "spatial b": 15.04,
+    "temporal": 13.21,
+    "temporal, shift out": 13.24,
+    "common a b": 0.83,
+    "spatial, mean of a b c": 7.83,
+    "spatial u": 20.75,
+    "common of a and u": 9.08,
+    "robust": {
+     "spatial a": 3.15,
+     "temporal": 4.09,
+     "spatial, mean of a b c": 2.75,
+     "spatial u": 5.19
+    }
+   },
+   "middle fifth": {
+    "blocks": 1519,
+    "spatial a": 14.12,
+    "spatial b": 19.05,
+    "temporal": 16.84,
+    "temporal, shift out": 16.82,
+    "common a b": -1.6,
+    "spatial, mean of a b c": 10.12,
+    "spatial u": 25.58,
+    "common of a and u": 11.0,
+    "robust": {
+     "spatial a": 7.09,
+     "temporal": 7.4,
+     "spatial, mean of a b c": 4.46,
+     "spatial u": 5.75
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 7441,
+    "spatial a": 15.92,
+    "spatial b": 17.68,
+    "temporal": 16.85,
+    "temporal, shift out": 16.86,
+    "common a b": -0.89,
+    "spatial, mean of a b c": 9.76,
+    "spatial u": 25.57,
+    "common of a and u": 13.67,
+    "robust": {
+     "spatial a": 6.38,
+     "temporal": 7.3,
+     "spatial, mean of a b c": 4.48,
+     "spatial u": 7.18
+    }
+   }
+  },
+  "0.05 to 0.15 nits": {
+   "flattest tenth": {
+    "blocks": 276,
+    "spatial a": 3.02,
+    "spatial b": 3.12,
+    "temporal": 3.07,
+    "temporal, shift out": 3.06,
+    "common a b": 0.19,
+    "spatial, mean of a b c": 1.71,
+    "spatial u": 4.81,
+    "common of a and u": 2.84,
+    "robust": {
+     "spatial a": 0.82,
+     "temporal": 1.04,
+     "spatial, mean of a b c": 0.65,
+     "spatial u": 1.26
+    }
+   },
+   "next to a quarter": {
+    "blocks": 412,
+    "spatial a": 3.75,
+    "spatial b": 4.53,
+    "temporal": 3.98,
+    "temporal, shift out": 3.99,
+    "common a b": 1.21,
+    "spatial, mean of a b c": 2.62,
+    "spatial u": 6.66,
+    "common of a and u": 3.44,
+    "robust": {
+     "spatial a": 1.05,
+     "temporal": 1.31,
+     "spatial, mean of a b c": 0.89,
+     "spatial u": 1.86
+    }
+   },
+   "middle fifth": {
+    "blocks": 550,
+    "spatial a": 21.61,
+    "spatial b": 21.63,
+    "temporal": 4.56,
+    "temporal, shift out": 4.51,
+    "common a b": 21.13,
+    "spatial, mean of a b c": 21.42,
+    "spatial u": 22.03,
+    "common of a and u": 21.36,
+    "robust": {
+     "spatial a": 2.56,
+     "temporal": 1.89,
+     "spatial, mean of a b c": 2.07,
+     "spatial u": 2.94
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 2696,
+    "spatial a": 70.13,
+    "spatial b": 70.47,
+    "temporal": 8.83,
+    "temporal, shift out": 7.55,
+    "common a b": 69.74,
+    "spatial, mean of a b c": 70.4,
+    "spatial u": 69.63,
+    "common of a and u": 68.76,
+    "robust": {
+     "spatial a": 2.49,
+     "temporal": 1.94,
+     "spatial, mean of a b c": 1.99,
+     "spatial u": 3.06
+    }
+   }
+  },
+  "0.15 to 0.4 nits": {
+   "flattest tenth": {
+    "blocks": 604,
+    "spatial a": 13.63,
+    "spatial b": 13.34,
+    "temporal": 3.56,
+    "temporal, shift out": 3.55,
+    "common a b": 13.01,
+    "spatial, mean of a b c": 13.25,
+    "spatial u": 13.67,
+    "common of a and u": 13.32,
+    "robust": {
+     "spatial a": 1.88,
+     "temporal": 1.12,
+     "spatial, mean of a b c": 1.67,
+     "spatial u": 2.07
+    }
+   },
+   "next to a quarter": {
+    "blocks": 906,
+    "spatial a": 20.8,
+    "spatial b": 20.76,
+    "temporal": 4.43,
+    "temporal, shift out": 4.37,
+    "common a b": 20.3,
+    "spatial, mean of a b c": 20.63,
+    "spatial u": 21.06,
+    "common of a and u": 20.55,
+    "robust": {
+     "spatial a": 2.86,
+     "temporal": 1.69,
+     "spatial, mean of a b c": 2.62,
+     "spatial u": 3.42
+    }
+   },
+   "middle fifth": {
+    "blocks": 1208,
+    "spatial a": 82.48,
+    "spatial b": 82.12,
+    "temporal": 8.18,
+    "temporal, shift out": 7.19,
+    "common a b": 81.89,
+    "spatial, mean of a b c": 82.41,
+    "spatial u": 82.49,
+    "common of a and u": 82.14,
+    "robust": {
+     "spatial a": 5.55,
+     "temporal": 2.49,
+     "spatial, mean of a b c": 5.21,
+     "spatial u": 6.6
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 5917,
+    "spatial a": 77.21,
+    "spatial b": 76.95,
+    "temporal": 7.68,
+    "temporal, shift out": 6.61,
+    "common a b": 76.7,
+    "spatial, mean of a b c": 76.86,
+    "spatial u": 76.37,
+    "common of a and u": 76.21,
+    "robust": {
+     "spatial a": 5.43,
+     "temporal": 2.44,
+     "spatial, mean of a b c": 5.15,
+     "spatial u": 6.51
+    }
+   }
+  },
+  "0.4 to 1 nits": {
+   "flattest tenth": {
+    "blocks": 947,
+    "spatial a": 40.0,
+    "spatial b": 40.01,
+    "temporal": 4.94,
+    "temporal, shift out": 4.47,
+    "common a b": 39.7,
+    "spatial, mean of a b c": 40.05,
+    "spatial u": 39.93,
+    "common of a and u": 39.67,
+    "robust": {
+     "spatial a": 4.17,
+     "temporal": 1.6,
+     "spatial, mean of a b c": 3.98,
+     "spatial u": 4.52
+    }
+   },
+   "next to a quarter": {
+    "blocks": 1420,
+    "spatial a": 59.9,
+    "spatial b": 59.41,
+    "temporal": 5.53,
+    "temporal, shift out": 5.25,
+    "common a b": 59.4,
+    "spatial, mean of a b c": 59.98,
+    "spatial u": 60.16,
+    "common of a and u": 59.79,
+    "robust": {
+     "spatial a": 6.76,
+     "temporal": 2.09,
+     "spatial, mean of a b c": 6.52,
+     "spatial u": 7.22
+    }
+   },
+   "middle fifth": {
+    "blocks": 1893,
+    "spatial a": 66.61,
+    "spatial b": 66.7,
+    "temporal": 6.08,
+    "temporal, shift out": 5.3,
+    "common a b": 66.38,
+    "spatial, mean of a b c": 66.8,
+    "spatial u": 66.38,
+    "common of a and u": 66.32,
+    "robust": {
+     "spatial a": 9.79,
+     "temporal": 2.29,
+     "spatial, mean of a b c": 9.65,
+     "spatial u": 10.1
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 9275,
+    "spatial a": 66.74,
+    "spatial b": 66.6,
+    "temporal": 5.53,
+    "temporal, shift out": 4.98,
+    "common a b": 66.44,
+    "spatial, mean of a b c": 66.87,
+    "spatial u": 66.81,
+    "common of a and u": 66.59,
+    "robust": {
+     "spatial a": 9.72,
+     "temporal": 2.25,
+     "spatial, mean of a b c": 9.56,
+     "spatial u": 10.04
+    }
+   }
+  },
+  "1 to 3 nits": {
+   "flattest tenth": {
+    "blocks": 1377,
+    "spatial a": 50.3,
+    "spatial b": 51.26,
+    "temporal": 4.95,
+    "temporal, shift out": 4.56,
+    "common a b": 50.54,
+    "spatial, mean of a b c": 50.68,
+    "spatial u": 50.42,
+    "common of a and u": 50.12,
+    "robust": {
+     "spatial a": 5.45,
+     "temporal": 1.24,
+     "spatial, mean of a b c": 5.39,
+     "spatial u": 5.6
+    }
+   },
+   "next to a quarter": {
+    "blocks": 2064,
+    "spatial a": 46.14,
+    "spatial b": 60.41,
+    "temporal": 21.4,
+    "temporal, shift out": 21.24,
+    "common a b": 49.31,
+    "spatial, mean of a b c": 49.94,
+    "spatial u": 47.09,
+    "common of a and u": 45.93,
+    "robust": {
+     "spatial a": 7.67,
+     "temporal": 1.47,
+     "spatial, mean of a b c": 7.65,
+     "spatial u": 7.81
+    }
+   },
+   "middle fifth": {
+    "blocks": 2752,
+    "spatial a": 50.18,
+    "spatial b": 50.18,
+    "temporal": 4.17,
+    "temporal, shift out": 3.67,
+    "common a b": 50.01,
+    "spatial, mean of a b c": 50.75,
+    "spatial u": 50.98,
+    "common of a and u": 50.43,
+    "robust": {
+     "spatial a": 10.59,
+     "temporal": 1.64,
+     "spatial, mean of a b c": 10.64,
+     "spatial u": 10.68
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 13485,
+    "spatial a": 53.99,
+    "spatial b": 56.07,
+    "temporal": 9.43,
+    "temporal, shift out": 9.17,
+    "common a b": 54.23,
+    "spatial, mean of a b c": 54.77,
+    "spatial u": 54.52,
+    "common of a and u": 54.02,
+    "robust": {
+     "spatial a": 10.49,
+     "temporal": 1.62,
+     "spatial, mean of a b c": 10.55,
+     "spatial u": 10.6
+    }
+   }
+  },
+  "3 to 10 nits": {
+   "flattest tenth": {
+    "blocks": 701,
+    "spatial a": 32.5,
+    "spatial b": 32.09,
+    "temporal": 3.34,
+    "temporal, shift out": 3.12,
+    "common a b": 32.12,
+    "spatial, mean of a b c": 32.45,
+    "spatial u": 33.0,
+    "common of a and u": 32.53,
+    "robust": {
+     "spatial a": 5.92,
+     "temporal": 0.96,
+     "spatial, mean of a b c": 5.93,
+     "spatial u": 6.05
+    }
+   },
+   "next to a quarter": {
+    "blocks": 1051,
+    "spatial a": 31.1,
+    "spatial b": 30.95,
+    "temporal": 2.88,
+    "temporal, shift out": 2.77,
+    "common a b": 30.89,
+    "spatial, mean of a b c": 31.42,
+    "spatial u": 31.81,
+    "common of a and u": 31.32,
+    "robust": {
+     "spatial a": 7.88,
+     "temporal": 1.09,
+     "spatial, mean of a b c": 7.92,
+     "spatial u": 7.99
+    }
+   },
+   "middle fifth": {
+    "blocks": 1401,
+    "spatial a": 31.95,
+    "spatial b": 31.88,
+    "temporal": 3.58,
+    "temporal, shift out": 3.3,
+    "common a b": 31.71,
+    "spatial, mean of a b c": 32.31,
+    "spatial u": 32.56,
+    "common of a and u": 32.08,
+    "robust": {
+     "spatial a": 11.03,
+     "temporal": 1.32,
+     "spatial, mean of a b c": 11.16,
+     "spatial u": 11.18
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 6865,
+    "spatial a": 38.82,
+    "spatial b": 38.68,
+    "temporal": 3.65,
+    "temporal, shift out": 3.32,
+    "common a b": 38.58,
+    "spatial, mean of a b c": 39.11,
+    "spatial u": 39.41,
+    "common of a and u": 38.96,
+    "robust": {
+     "spatial a": 10.93,
+     "temporal": 1.29,
+     "spatial, mean of a b c": 11.04,
+     "spatial u": 11.09
+    }
+   }
+  },
+  "10 to 30 nits": {
+   "flattest tenth": {
+    "blocks": 179,
+    "spatial a": 13.01,
+    "spatial b": 13.09,
+    "temporal": 1.73,
+    "temporal, shift out": 1.54,
+    "common a b": 12.93,
+    "spatial, mean of a b c": 13.09,
+    "spatial u": 13.3,
+    "common of a and u": 13.08,
+    "robust": {
+     "spatial a": 5.81,
+     "temporal": 0.75,
+     "spatial, mean of a b c": 5.77,
+     "spatial u": 5.88
+    }
+   },
+   "next to a quarter": {
+    "blocks": 267,
+    "spatial a": 16.57,
+    "spatial b": 16.31,
+    "temporal": 1.79,
+    "temporal, shift out": 1.71,
+    "common a b": 16.34,
+    "spatial, mean of a b c": 16.64,
+    "spatial u": 16.86,
+    "common of a and u": 16.64,
+    "robust": {
+     "spatial a": 7.7,
+     "temporal": 0.92,
+     "spatial, mean of a b c": 7.7,
+     "spatial u": 7.76
+    }
+   },
+   "middle fifth": {
+    "blocks": 356,
+    "spatial a": 21.41,
+    "spatial b": 21.23,
+    "temporal": 2.27,
+    "temporal, shift out": 2.13,
+    "common a b": 21.2,
+    "spatial, mean of a b c": 21.52,
+    "spatial u": 21.91,
+    "common of a and u": 21.57,
+    "robust": {
+     "spatial a": 10.22,
+     "temporal": 1.09,
+     "spatial, mean of a b c": 10.29,
+     "spatial u": 10.47
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 1748,
+    "spatial a": 24.75,
+    "spatial b": 24.66,
+    "temporal": 3.05,
+    "temporal, shift out": 2.89,
+    "common a b": 24.52,
+    "spatial, mean of a b c": 24.94,
+    "spatial u": 25.39,
+    "common of a and u": 24.91,
+    "robust": {
+     "spatial a": 10.14,
+     "temporal": 1.08,
+     "spatial, mean of a b c": 10.23,
+     "spatial u": 10.37
+    }
+   }
+  }
+ },
+ "2 to 4 px": {
+  "open ground": {
+   "flattest tenth": {
+    "blocks": 760,
+    "spatial a": 5.81,
+    "spatial b": 6.25,
+    "temporal": 6.06,
+    "temporal, shift out": 6.02,
+    "common a b": -0.5,
+    "spatial, mean of a b c": 3.19,
+    "spatial u": 7.67,
+    "common of a and u": 4.54,
+    "robust": {
+     "spatial a": 2.28,
+     "temporal": 2.83,
+     "spatial, mean of a b c": 1.78,
+     "spatial u": 3.45
+    }
+   },
+   "next to a quarter": {
+    "blocks": 1139,
+    "spatial a": 10.84,
+    "spatial b": 7.73,
+    "temporal": 9.39,
+    "temporal, shift out": 9.39,
+    "common a b": 0.58,
+    "spatial, mean of a b c": 4.95,
+    "spatial u": 13.38,
+    "common of a and u": 10.27,
+    "robust": {
+     "spatial a": 2.67,
+     "temporal": 3.46,
+     "spatial, mean of a b c": 2.22,
+     "spatial u": 4.43
+    }
+   },
+   "middle fifth": {
+    "blocks": 1519,
+    "spatial a": 11.58,
+    "spatial b": 8.07,
+    "temporal": 10.0,
+    "temporal, shift out": 10.0,
+    "common a b": -0.65,
+    "spatial, mean of a b c": 5.35,
+    "spatial u": 14.25,
+    "common of a and u": 10.9,
+    "robust": {
+     "spatial a": 4.35,
+     "temporal": 4.74,
+     "spatial, mean of a b c": 2.82,
+     "spatial u": 4.44
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 7441,
+    "spatial a": 9.48,
+    "spatial b": 9.86,
+    "temporal": 9.61,
+    "temporal, shift out": 9.57,
+    "common a b": 1.1,
+    "spatial, mean of a b c": 5.4,
+    "spatial u": 14.03,
+    "common of a and u": 8.39,
+    "robust": {
+     "spatial a": 4.13,
+     "temporal": 4.71,
+     "spatial, mean of a b c": 2.87,
+     "spatial u": 4.93
+    }
+   }
+  },
+  "0.05 to 0.15 nits": {
+   "flattest tenth": {
+    "blocks": 276,
+    "spatial a": 1.72,
+    "spatial b": 1.76,
+    "temporal": 1.74,
+    "temporal, shift out": 1.73,
+    "common a b": 0.14,
+    "spatial, mean of a b c": 0.96,
+    "spatial u": 2.6,
+    "common of a and u": 1.6,
+    "robust": {
+     "spatial a": 0.68,
+     "temporal": 0.87,
+     "spatial, mean of a b c": 0.55,
+     "spatial u": 1.26
+    }
+   },
+   "next to a quarter": {
+    "blocks": 412,
+    "spatial a": 1.97,
+    "spatial b": 2.39,
+    "temporal": 2.19,
+    "temporal, shift out": 2.19,
+    "common a b": 0.04,
+    "spatial, mean of a b c": 1.29,
+    "spatial u": 3.48,
+    "common of a and u": 1.71,
+    "robust": {
+     "spatial a": 0.85,
+     "temporal": 1.14,
+     "spatial, mean of a b c": 0.77,
+     "spatial u": 1.83
+    }
+   },
+   "middle fifth": {
+    "blocks": 550,
+    "spatial a": 15.09,
+    "spatial b": 15.18,
+    "temporal": 3.28,
+    "temporal, shift out": 3.23,
+    "common a b": 14.78,
+    "spatial, mean of a b c": 15.0,
+    "spatial u": 15.5,
+    "common of a and u": 14.97,
+    "robust": {
+     "spatial a": 3.11,
+     "temporal": 2.23,
+     "spatial, mean of a b c": 2.22,
+     "spatial u": 3.43
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 2696,
+    "spatial a": 110.33,
+    "spatial b": 110.57,
+    "temporal": 6.9,
+    "temporal, shift out": 5.5,
+    "common a b": 110.24,
+    "spatial, mean of a b c": 111.29,
+    "spatial u": 111.74,
+    "common of a and u": 110.63,
+    "robust": {
+     "spatial a": 3.07,
+     "temporal": 1.77,
+     "spatial, mean of a b c": 2.14,
+     "spatial u": 3.44
+    }
+   }
+  },
+  "0.15 to 0.4 nits": {
+   "flattest tenth": {
+    "blocks": 604,
+    "spatial a": 14.16,
+    "spatial b": 14.07,
+    "temporal": 2.12,
+    "temporal, shift out": 2.09,
+    "common a b": 13.96,
+    "spatial, mean of a b c": 14.05,
+    "spatial u": 14.41,
+    "common of a and u": 14.18,
+    "robust": {
+     "spatial a": 3.61,
+     "temporal": 1.22,
+     "spatial, mean of a b c": 3.44,
+     "spatial u": 3.84
+    }
+   },
+   "next to a quarter": {
+    "blocks": 906,
+    "spatial a": 30.34,
+    "spatial b": 30.58,
+    "temporal": 2.77,
+    "temporal, shift out": 2.76,
+    "common a b": 30.33,
+    "spatial, mean of a b c": 30.4,
+    "spatial u": 30.49,
+    "common of a and u": 30.32,
+    "robust": {
+     "spatial a": 5.23,
+     "temporal": 1.47,
+     "spatial, mean of a b c": 5.05,
+     "spatial u": 5.63
+    }
+   },
+   "middle fifth": {
+    "blocks": 1208,
+    "spatial a": 81.01,
+    "spatial b": 80.93,
+    "temporal": 4.37,
+    "temporal, shift out": 3.74,
+    "common a b": 80.85,
+    "spatial, mean of a b c": 81.7,
+    "spatial u": 82.17,
+    "common of a and u": 81.49,
+    "robust": {
+     "spatial a": 9.03,
+     "temporal": 1.84,
+     "spatial, mean of a b c": 8.9,
+     "spatial u": 9.81
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 5917,
+    "spatial a": 92.26,
+    "spatial b": 92.12,
+    "temporal": 4.66,
+    "temporal, shift out": 4.0,
+    "common a b": 92.07,
+    "spatial, mean of a b c": 92.39,
+    "spatial u": 92.89,
+    "common of a and u": 92.48,
+    "robust": {
+     "spatial a": 8.9,
+     "temporal": 1.78,
+     "spatial, mean of a b c": 8.79,
+     "spatial u": 9.67
+    }
+   }
+  },
+  "0.4 to 1 nits": {
+   "flattest tenth": {
+    "blocks": 947,
+    "spatial a": 30.89,
+    "spatial b": 30.75,
+    "temporal": 2.05,
+    "temporal, shift out": 1.87,
+    "common a b": 30.75,
+    "spatial, mean of a b c": 30.89,
+    "spatial u": 30.97,
+    "common of a and u": 30.87,
+    "robust": {
+     "spatial a": 6.42,
+     "temporal": 1.16,
+     "spatial, mean of a b c": 6.33,
+     "spatial u": 6.77
+    }
+   },
+   "next to a quarter": {
+    "blocks": 1420,
+    "spatial a": 33.24,
+    "spatial b": 33.15,
+    "temporal": 2.13,
+    "temporal, shift out": 2.02,
+    "common a b": 33.12,
+    "spatial, mean of a b c": 33.39,
+    "spatial u": 33.64,
+    "common of a and u": 33.39,
+    "robust": {
+     "spatial a": 9.4,
+     "temporal": 1.42,
+     "spatial, mean of a b c": 9.39,
+     "spatial u": 9.88
+    }
+   },
+   "middle fifth": {
+    "blocks": 1893,
+    "spatial a": 55.61,
+    "spatial b": 55.33,
+    "temporal": 2.45,
+    "temporal, shift out": 2.29,
+    "common a b": 55.41,
+    "spatial, mean of a b c": 55.69,
+    "spatial u": 56.07,
+    "common of a and u": 55.79,
+    "robust": {
+     "spatial a": 13.53,
+     "temporal": 1.42,
+     "spatial, mean of a b c": 13.55,
+     "spatial u": 13.91
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 9275,
+    "spatial a": 78.48,
+    "spatial b": 78.41,
+    "temporal": 3.42,
+    "temporal, shift out": 2.89,
+    "common a b": 78.37,
+    "spatial, mean of a b c": 78.81,
+    "spatial u": 79.51,
+    "common of a and u": 78.93,
+    "robust": {
+     "spatial a": 13.41,
+     "temporal": 1.44,
+     "spatial, mean of a b c": 13.42,
+     "spatial u": 13.78
+    }
+   }
+  },
+  "1 to 3 nits": {
+   "flattest tenth": {
+    "blocks": 1377,
+    "spatial a": 25.75,
+    "spatial b": 25.57,
+    "temporal": 1.71,
+    "temporal, shift out": 1.59,
+    "common a b": 25.6,
+    "spatial, mean of a b c": 25.86,
+    "spatial u": 26.07,
+    "common of a and u": 25.87,
+    "robust": {
+     "spatial a": 7.79,
+     "temporal": 0.83,
+     "spatial, mean of a b c": 7.83,
+     "spatial u": 8.04
+    }
+   },
+   "next to a quarter": {
+    "blocks": 2064,
+    "spatial a": 29.96,
+    "spatial b": 30.46,
+    "temporal": 3.31,
+    "temporal, shift out": 3.13,
+    "common a b": 30.03,
+    "spatial, mean of a b c": 30.3,
+    "spatial u": 30.72,
+    "common of a and u": 30.26,
+    "robust": {
+     "spatial a": 10.35,
+     "temporal": 0.94,
+     "spatial, mean of a b c": 10.38,
+     "spatial u": 10.58
+    }
+   },
+   "middle fifth": {
+    "blocks": 2752,
+    "spatial a": 44.4,
+    "spatial b": 44.38,
+    "temporal": 2.37,
+    "temporal, shift out": 2.05,
+    "common a b": 44.33,
+    "spatial, mean of a b c": 44.77,
+    "spatial u": 45.25,
+    "common of a and u": 44.78,
+    "robust": {
+     "spatial a": 14.5,
+     "temporal": 1.03,
+     "spatial, mean of a b c": 14.59,
+     "spatial u": 14.71
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 13485,
+    "spatial a": 67.48,
+    "spatial b": 69.73,
+    "temporal": 8.9,
+    "temporal, shift out": 8.66,
+    "common a b": 68.03,
+    "spatial, mean of a b c": 68.5,
+    "spatial u": 68.67,
+    "common of a and u": 68.0,
+    "robust": {
+     "spatial a": 14.35,
+     "temporal": 1.04,
+     "spatial, mean of a b c": 14.46,
+     "spatial u": 14.56
+    }
+   }
+  },
+  "3 to 10 nits": {
+   "flattest tenth": {
+    "blocks": 701,
+    "spatial a": 15.17,
+    "spatial b": 15.03,
+    "temporal": 1.18,
+    "temporal, shift out": 1.12,
+    "common a b": 15.06,
+    "spatial, mean of a b c": 15.25,
+    "spatial u": 15.5,
+    "common of a and u": 15.3,
+    "robust": {
+     "spatial a": 7.78,
+     "temporal": 0.64,
+     "spatial, mean of a b c": 7.82,
+     "spatial u": 7.99
+    }
+   },
+   "next to a quarter": {
+    "blocks": 1051,
+    "spatial a": 24.29,
+    "spatial b": 24.17,
+    "temporal": 1.3,
+    "temporal, shift out": 1.23,
+    "common a b": 24.2,
+    "spatial, mean of a b c": 24.43,
+    "spatial u": 24.79,
+    "common of a and u": 24.51,
+    "robust": {
+     "spatial a": 9.92,
+     "temporal": 0.7,
+     "spatial, mean of a b c": 10.01,
+     "spatial u": 10.13
+    }
+   },
+   "middle fifth": {
+    "blocks": 1401,
+    "spatial a": 38.15,
+    "spatial b": 37.98,
+    "temporal": 1.92,
+    "temporal, shift out": 1.71,
+    "common a b": 38.02,
+    "spatial, mean of a b c": 38.41,
+    "spatial u": 38.92,
+    "common of a and u": 38.49,
+    "robust": {
+     "spatial a": 14.82,
+     "temporal": 0.83,
+     "spatial, mean of a b c": 14.92,
+     "spatial u": 15.11
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 6865,
+    "spatial a": 49.57,
+    "spatial b": 49.56,
+    "temporal": 2.57,
+    "temporal, shift out": 2.29,
+    "common a b": 49.5,
+    "spatial, mean of a b c": 50.01,
+    "spatial u": 50.65,
+    "common of a and u": 50.05,
+    "robust": {
+     "spatial a": 14.65,
+     "temporal": 0.83,
+     "spatial, mean of a b c": 14.76,
+     "spatial u": 14.93
+    }
+   }
+  },
+  "10 to 30 nits": {
+   "flattest tenth": {
+    "blocks": 179,
+    "spatial a": 10.08,
+    "spatial b": 9.97,
+    "temporal": 0.72,
+    "temporal, shift out": 0.7,
+    "common a b": 10.0,
+    "spatial, mean of a b c": 10.12,
+    "spatial u": 10.32,
+    "common of a and u": 10.18,
+    "robust": {
+     "spatial a": 6.85,
+     "temporal": 0.51,
+     "spatial, mean of a b c": 6.82,
+     "spatial u": 6.97
+    }
+   },
+   "next to a quarter": {
+    "blocks": 267,
+    "spatial a": 13.3,
+    "spatial b": 13.21,
+    "temporal": 0.92,
+    "temporal, shift out": 0.86,
+    "common a b": 13.22,
+    "spatial, mean of a b c": 13.4,
+    "spatial u": 13.68,
+    "common of a and u": 13.47,
+    "robust": {
+     "spatial a": 8.68,
+     "temporal": 0.59,
+     "spatial, mean of a b c": 8.73,
+     "spatial u": 8.91
+    }
+   },
+   "middle fifth": {
+    "blocks": 356,
+    "spatial a": 20.79,
+    "spatial b": 20.73,
+    "temporal": 1.16,
+    "temporal, shift out": 1.11,
+    "common a b": 20.73,
+    "spatial, mean of a b c": 21.0,
+    "spatial u": 21.33,
+    "common of a and u": 21.04,
+    "robust": {
+     "spatial a": 12.46,
+     "temporal": 0.67,
+     "spatial, mean of a b c": 12.49,
+     "spatial u": 12.72
+    }
+   },
+   "all but the loudest 2 %": {
+    "blocks": 1748,
+    "spatial a": 30.51,
+    "spatial b": 30.37,
+    "temporal": 1.68,
+    "temporal, shift out": 1.6,
+    "common a b": 30.39,
+    "spatial, mean of a b c": 30.74,
+    "spatial u": 31.21,
+    "common of a and u": 30.83,
+    "robust": {
+     "spatial a": 12.32,
+     "temporal": 0.68,
+     "spatial, mean of a b c": 12.35,
+     "spatial u": 12.61
+    }
+   }
+  }
+ }
+}

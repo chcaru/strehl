@@ -1,8 +1,8 @@
 # qf-specks: bright specks on single sensor sites, in one frame only
 
-> **Status, 2026-12-22: done, not independently reviewed.** The switch `STREHL_SITE_HITS=reject` is off
-> by default and its code is on branch `impl/qf-specks`, not on main. Owed: a review on the jewel
-> beetle's capture, timings (rule 51) and the CPU fold.
+> **Status, 2026-12-22: done; [reviewed](reviews/qf-specks.md) on the jewel beetle's capture, verdict FIT**
+> for the next candidate, off by default. The switch is `STREHL_SITE_HITS=reject`; its code is on branch
+> `impl/qf-specks`, not on main. Owed before it is on by default: timings (rule 51) and the CPU fold.
 
 **The specks are particle strikes on the sensor, and in the two published pictures nobody will see them
 without zooming in: 3 on the weevil's black ground and 12 on the green scarab's, one or two pixels

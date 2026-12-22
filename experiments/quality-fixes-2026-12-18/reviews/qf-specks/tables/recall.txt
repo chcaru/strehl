@@ -1,0 +1,9 @@
+planted sites 6000; share called a strike, by strength planted and the light at the place
+              DN    100    150    200    300    630   1500   4000
+ -1000 to     10   1.00   1.00   1.00   1.00   1.00   1.00   1.00  n 1202
+    10 to     60   0.82   0.94   0.98   0.98   1.00   1.00   0.99  n 1149
+    60 to    300   0.32   0.59   0.70   0.88   0.95   1.00   0.99  n 1376
+   300 to   1500   0.02   0.13   0.20   0.34   0.62   0.93   1.00  n 1172
+  1500 to  20000   0.00   0.00   0.00   0.00   0.38   0.82   1.00  n 1101
+real points in the list of strikes: 0 of 200
+empty places in the list of strikes: 0 of 94

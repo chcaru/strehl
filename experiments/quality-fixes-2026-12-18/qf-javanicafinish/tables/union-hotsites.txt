@@ -1,0 +1,67 @@
+> match.py C:/strehl-scratch/impl/qf-javanicafinish/runs/p1/master.tiff C:/strehl-scratch/impl/wt/qf-javanicafinish/experiments/quality-fixes-2026-12-18/qf-javanicafinish/scripts/../recipe/recipe.json C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-hs/master.tiff C:/strehl-scratch/impl/qf-javanicafinish/work/recipe-u3h.json
+light of the second over the first by quantile [1.038 1.035 1.033 1.031 1.029 1.029 1.028 1.029 1.029 1.029 1.031 1.032]
+white levels [0.29733548, 0.30749202] exposure 0.506
+{"structure": true, "p10": 0.00013982552627567202, "p90": 0.06122960150241852, "p99": 0.7015976905822754, "disagreement": 0.060551803559064865, "coloured": 0.29965245723724365, "presence": [-3.4167933464050293, 0.5199999809265137], "centering": -0.381683349609375, "white": 0.30749202, "samples": 16328, "exposure": 0.506} tone -0.612..0.405 colour to 1.104
+exit 0
+> hscompare.py C:/strehl-scratch/impl/qf-javanicafinish/runs/u3/master.tiff C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-hs/master.tiff C:/strehl-scratch/impl/wt/qf-javanicafinish/experiments/quality-fixes-2026-12-18/qf-javanicafinish/scripts/../crops 2450,1100 1230,4720 9000,4300
+sizes (6336, 9504, 3) (6336, 9504, 3)
+shift [[-0.0, 0.0], [0.001, -0.001], [-0.001, 0.001], [-0.0, -0.0], [0.0, 0.0], [-0.0, 0.0]]
+control, planted 1 px [[0.998, 0.001], [1.001, -0.001], [0.999, 0.001], [0.999, -0.0], [0.999, -0.0], [1.0, -0.0]]
+white: corrected over plain, median ratio 1.00000
+animal: changed pixels 0.2918 %; relative change, all pixels, 50/90/99/99.9 % 0.00002 0.00026 0.01148 0.51829; over 4 px from a changed place 50/99/99.9 % 0.00002 0.00425 0.02181 (98.9 % of it)
+ground: changed pixels 9.7752 %; relative change, all pixels, 50/90/99/99.9 % 0.00365 0.22945 1.20448 2.66338; over 4 px from a changed place 50/99/99.9 % 0.00086 0.05966 0.12627 (69.6 % of it)
+light taken out, animal: 5522 spots, 83828 px, sum of light x1e6 -52400452, strongest x1e6 55119
+light taken out, ground: 56463 spots, 646999 px, sum of light x1e6 -136154064, strongest x1e6 21695
+light added, animal: 4933 spots, 55751 px, sum of light x1e6 29012264, strongest x1e6 21896
+light added, ground: 48429 spots, 520532 px, sum of light x1e6 84718872, strongest x1e6 3401
+strongest changes on the animal: place, colour, plain and corrected x1e6, change over light
+  (1136, 5061) g 55753 -> 635  -99 %
+  (2594, 1245) g 50638 -> 540  -99 %
+  (2499, 1171) g 49783 -> 1434  -97 %
+  (1315, 4966) g 41893 -> 807  -98 %
+  (1196, 5027) g 40240 -> 806  -98 %
+  (1250, 5006) g 38023 -> 617  -98 %
+  (2415, 1129) g 35199 -> 1573  -96 %
+  (  24, 3212) g 32813 -> 175  -99 %
+  (  66, 3216) g 30230 -> 673  -98 %
+  (   9, 5272) g 24676 -> 516  -98 %
+  (  88, 5231) g 22332 -> 582  -97 %
+  ( 242, 3209) g 22079 -> 601  -97 %
+  ( 165, 3208) g 21792 -> 581  -97 %
+  (1435, 4905) g 20375 -> 759  -96 %
+  ( 356, 3202) g 19797 -> 572  -97 %
+  ( 135, 5214) g 18482 -> 427  -98 %
+window with most change on the animal: (0, 2939)
+window with most change on the animal: (1047, 4689)
+window with most change on the animal: (0, 5071)
+window with most change on the animal: (2239, 921)
+window with most change on the animal: (2174, 4367)
+window with most change on the animal: (1330, 0)
+pair 2450,1100
+pair 1230,4720
+pair 9000,4300
+exit 0
+> groundfit.py C:/strehl-scratch/impl/qf-javanicafinish/runs/p1/master.tiff
+floor at 5 % = 0.000059: largest region dark and flat 0.63 %, dark alone 5.59 %, flat alone 8.07 %
+floor at 10 % = 0.000124: largest region dark and flat 7.17 %, dark alone 14.99 %, flat alone 8.07 %
+  PORT seeds: share 11.6 %, pedestal 0.000142, threshold 0.000392
+floor at 15 % = 0.000162: largest region dark and flat 8.06 %, dark alone 16.14 %, flat alone 8.07 %
+floor at 20 % = 0.000295: largest region dark and flat 8.07 %, dark alone 16.48 %, flat alone 8.07 %
+floor at 25 % = 0.000564: largest region dark and flat 8.07 %, dark alone 16.74 %, flat alone 8.07 %
+same region as on pass 1: pedestal 0.000142, threshold 0.000392; block median 10/50/90 % 0.000079 0.000143 0.000198; p95 over median, median 1.18, share flat (1.5) 100.0 %
+  region not black with it: 0.0072 %; frame at or under it: 22.4 %
+  ground right: median 0.000001, fine noise 0.0000218
+  ground low: median 0.000116, fine noise 0.0000286
+exit 0
+> groundfit.py C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-hs/master.tiff
+floor at 5 % = 0.000035: largest region dark and flat 0.03 %, dark alone 3.90 %, flat alone 4.58 %
+floor at 10 % = 0.000107: largest region dark and flat 4.58 %, dark alone 13.45 %, flat alone 4.58 %
+  PORT seeds: share 6.7 %, pedestal 0.000147, threshold 0.000534
+floor at 15 % = 0.000165: largest region dark and flat 4.58 %, dark alone 14.82 %, flat alone 4.58 %
+floor at 20 % = 0.000315: largest region dark and flat 4.58 %, dark alone 15.14 %, flat alone 4.58 %
+floor at 25 % = 0.000596: largest region dark and flat 4.58 %, dark alone 15.42 %, flat alone 4.58 %
+same region as on pass 1: pedestal 0.000147, threshold 0.000534; block median 10/50/90 % 0.000087 0.000151 0.000174; p95 over median, median 1.14, share flat (1.5) 100.0 %
+  region not black with it: 0.0000 %; frame at or under it: 22.8 %
+  ground right: median -0.000000, fine noise 0.0000021
+  ground low: median 0.000097, fine noise 0.0000367
+exit 0

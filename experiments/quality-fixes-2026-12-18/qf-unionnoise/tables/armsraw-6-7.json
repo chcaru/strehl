@@ -1,0 +1,202 @@
+{
+ "filter": 0.4701,
+ "held within 3 sigma": {
+  "p1": {
+   "level": 26.5,
+   "all": 30.52,
+   "model_noise": 9.59
+  },
+  "a6": {
+   "level": 27.0,
+   "all": 28.76,
+   "model_noise": 9.21
+  },
+  "b25": {
+   "level": 105.5,
+   "all": 25.33,
+   "model_noise": 4.32
+  },
+  "p1 a6": {
+   "places": 17,
+   "lost": 0,
+   "offset": 8.7,
+   "repeats": 27.72,
+   "repeats_var_error": 54.961,
+   "differs": {
+    "p1": 12.78,
+    "a6": 7.66
+   },
+   "sensor": 4.8,
+   "sensor_var": [
+    22.999,
+    4.604
+   ]
+  },
+  "p1 b25": {
+   "places": 17,
+   "lost": 0,
+   "offset": 9.0,
+   "repeats": 26.09,
+   "repeats_var_error": 51.685,
+   "differs": {
+    "p1": 15.84,
+    "b25": -6.27
+   },
+   "sensor": 3.88,
+   "sensor_var": [
+    15.068,
+    3.774
+   ]
+  },
+  "a6 b25": {
+   "places": 17,
+   "lost": 0,
+   "offset": 8.7,
+   "repeats": 25.57,
+   "repeats_var_error": 52.641,
+   "differs": {
+    "a6": 13.16,
+    "b25": -3.52
+   },
+   "sensor": 6.09,
+   "sensor_var": [
+    37.12,
+    6.582
+   ]
+  },
+  "solved": {
+   "p1": {
+    "animal": 28.28,
+    "the rest": 11.47,
+    "noise by the model": 9.59
+   },
+   "a6": {
+    "animal": 27.17,
+    "the rest": 9.44,
+    "noise by the model": 9.21
+   },
+   "b25": {
+    "animal": 24.07,
+    "the rest": 7.9,
+    "noise by the model": 4.32
+   }
+  }
+ },
+ "as it is": {
+  "p1": {
+   "level": 26.5,
+   "all": 159.57,
+   "model_noise": 9.59
+  },
+  "a6": {
+   "level": 27.0,
+   "all": 147.57,
+   "model_noise": 9.21
+  },
+  "b25": {
+   "level": 105.5,
+   "all": 135.8,
+   "model_noise": 4.32
+  },
+  "p1 a6": {
+   "places": 17,
+   "lost": 0,
+   "offset": 8.7,
+   "repeats": 154.54,
+   "repeats_var_error": 4987.776,
+   "differs": {
+    "p1": 39.74,
+    "a6": -45.89
+   },
+   "sensor": -11.87,
+   "sensor_var": [
+    -140.909,
+    282.898
+   ]
+  },
+  "p1 b25": {
+   "places": 17,
+   "lost": 0,
+   "offset": 9.0,
+   "repeats": 142.14,
+   "repeats_var_error": 4344.031,
+   "differs": {
+    "p1": 72.51,
+    "b25": -41.98
+   },
+   "sensor": -9.25,
+   "sensor_var": [
+    -85.576,
+    180.78
+   ]
+  },
+  "a6 b25": {
+   "places": 17,
+   "lost": 0,
+   "offset": 8.7,
+   "repeats": 138.12,
+   "repeats_var_error": 4124.282,
+   "differs": {
+    "a6": 51.95,
+    "b25": -25.22
+   },
+   "sensor": 8.04,
+   "sensor_var": [
+    64.663,
+    243.681
+   ]
+  },
+  "solved": {
+   "p1": {
+    "animal": 159.04,
+    "the rest": 13.02,
+    "noise by the model": 9.59
+   },
+   "a6": {
+    "animal": 150.17,
+    "the rest": -27.82,
+    "noise by the model": 9.21
+   },
+   "b25": {
+    "animal": 127.04,
+    "the rest": 47.99,
+    "noise by the model": 4.32
+   }
+  }
+ },
+ "hot sites": {
+  "5 to 20 DN in pass 1": {
+   "p1": 12.2,
+   "a6": 10.0,
+   "b25": 38.0,
+   "sites": 2070,
+   "b25_over_a6": [
+    3.37,
+    3.71,
+    4.11
+   ]
+  },
+  "20 to 80 DN in pass 1": {
+   "p1": 38.8,
+   "a6": 32.8,
+   "b25": 81.0,
+   "sites": 24,
+   "b25_over_a6": [
+    1.4,
+    2.82,
+    3.71
+   ]
+  },
+  "80 to 10000 DN in pass 1": {
+   "p1": 107.4,
+   "a6": 91.5,
+   "b25": 298.0,
+   "sites": 12,
+   "b25_over_a6": [
+    1.4,
+    3.27,
+    3.69
+   ]
+  }
+ }
+}

@@ -1,0 +1,213 @@
+2026-12-22 04:37:35 p1 start (stack)
+2026-12-22 04:39:03 p1 stack exit 0 master d8cc0d6c4dcadf16882fdef67fd627ff7429d618a27bbdda00788db399a1f56a input-unchanged True lowest-available-gb 27.0 peak-private-gb 30.91 
+2026-12-22 04:39:03 p1   group journal   : 0 measurements reused, 42 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 28 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:39:03 p1   four-shot groups: 14 groups: 10 assembled from four shots (10 with residuals compensated to first order), 4 rebuilt from measured positions (4 from 4 shots), 0 folded as one shot; refused: 4 offsets do not cover the four CFA parities; 14 of 14 the witness could not place placed from their own window
+2026-12-22 04:39:03 p1   R: cutoff 0.360 cycles/px (fitted 0.400, cube-root 0.373, fit rms 0.0017); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.32->0.65 (0.68) 0.07->0.33 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.010 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:39:03 p1   G: cutoff 0.404 cycles/px (fitted 0.412, cube-root 0.404, fit rms 0.0003); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.66 (0.68) 0.13->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:39:03 p1   B: cutoff 0.465 cycles/px (fitted 0.484, cube-root 0.475, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.45->0.64 (0.68) 0.21->0.35 (0.42) 0.05->0.05 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:39:03 p1   cutoffs R/G/B 0.360/0.404/0.465: one aperture fitted to all three reference channels (relative residual 0.0036; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (the joint fit (0.404) sits at its grid's end; 58.8 effective tiles, red 0.97 x green, green si
+2026-12-22 04:39:03 p1   STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.404 tiles=178 planned=200 hot=22 glints=carried rise=7.88 budget=1.70 rise_within=no
+2026-12-22 04:39:03 p1   group journal   : 0 measurements reused, 226 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 161 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:39:03 p1   four-shot groups: 107 groups: 94 assembled from four shots (94 with residuals compensated to first order), 13 rebuilt from measured positions (13 from 4 shots), 0 folded as one shot; refused: 13 offsets do not cover the four CFA parities; 106 of 107 the witness could not place placed from their own 
+2026-12-22 04:39:03 p1 solved map(s) kept from the private cache: stack-1797937805213-651-c73505082bffc02a.warpmap.txt cd6ecfb95424d803, stack-1797937805213-651-d61011efcd683697.warpmap.txt fb6a48bcbc9b8411
+2026-12-22 04:39:03 batch done: C:/strehl-scratch/impl/qf-javanicafinish/work/b1.txt
+2026-12-22 04:43:19 ev0 develop fast exit 0  62806646 bytes sha256 adef0128e78b49bce21826fdc096c29bc67f68270263930603d902de8d4a1f47 recipe sha256 a4db95ee5ad5569d {} | ground key      : seeded on opening (0.37 s): background 11.7 % of the frame, pedestal 0.000142, threshold 0.000393
+2026-12-22 04:43:40 ev1 develop fast exit 0  67255659 bytes sha256 3e0b2e9cea3cc411105e93ef9b2e9330784addb3250591db8f1b7b83ad44dbb9 recipe sha256 1860c3e00d03d859 {} | ground key      : seeded on opening (0.25 s): background 11.7 % of the frame, pedestal 0.000142, threshold 0.000393
+2026-12-22 04:45:10 p1-web waiting for the queue: oldest 20261222T124412Z-qf-review-specks.txt lock True quiet False
+2026-12-22 04:46:11 p1-web develop Web exit 0  6447324 bytes sha256 cd278fb893185896a61c50d2d810601850dc9c2fdcc0a9848c32c4535ecf4d18 recipe sha256 87b1c8f60ff98e37 {} | ground key      : seeded on opening (0.41 s): background 11.7 % of the frame, pedestal 0.000142, threshold 0.000393
+2026-12-22 04:46:11 p1-hdr waiting for the queue: oldest 20261222T124526Z-qf-review-specks.txt lock False quiet False
+2026-12-22 04:49:15 p1-hdr develop HDR exit 0  67131058 bytes sha256 b131eeaf96f87504516094a573e1b0a1f5b94c9c513bb78de2aab696404f6bf6 recipe sha256 87b1c8f60ff98e37 {} | ground key      : seeded on opening (0.28 s): background 11.7 % of the frame, pedestal 0.000142, threshold 0.000393
+2026-12-22 04:49:18 p1-map waiting for the queue: oldest 20261222T124912Z-qf-review-specks.txt lock True quiet False
+2026-12-22 04:51:00 p1-map start (stack)
+2026-12-22 04:51:00 p1-map map copied from C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt (sha256 cd6ecfb95424d803)
+2026-12-22 04:52:47 p1-map stack exit 0 master d8cc0d6c4dcadf16882fdef67fd627ff7429d618a27bbdda00788db399a1f56a input-unchanged True lowest-available-gb 16.4 peak-private-gb 30.49 
+2026-12-22 04:52:47 p1-map   group journal   : 0 measurements reused, 42 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1-map\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 28 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:52:47 p1-map   four-shot groups: 14 groups: 10 assembled from four shots (10 with residuals compensated to first order), 4 rebuilt from measured positions (4 from 4 shots), 0 folded as one shot; refused: 4 offsets do not cover the four CFA parities; 14 of 14 the witness could not place placed from their own window
+2026-12-22 04:52:47 p1-map   R: cutoff 0.360 cycles/px (fitted 0.400, cube-root 0.373, fit rms 0.0017); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.32->0.65 (0.68) 0.07->0.33 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.010 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:52:47 p1-map   G: cutoff 0.404 cycles/px (fitted 0.412, cube-root 0.404, fit rms 0.0003); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.66 (0.68) 0.13->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:52:47 p1-map   B: cutoff 0.465 cycles/px (fitted 0.484, cube-root 0.475, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.45->0.64 (0.68) 0.21->0.35 (0.42) 0.05->0.05 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:52:47 p1-map   cutoffs R/G/B 0.360/0.404/0.465: one aperture fitted to all three reference channels (relative residual 0.0036; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (the joint fit (0.404) sits at its grid's end; 58.8 effective tiles, red 0.97 x green, green si
+2026-12-22 04:52:47 p1-map   STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.404 tiles=178 planned=200 hot=22 glints=carried rise=7.88 budget=1.70 rise_within=no
+2026-12-22 04:52:47 p1-map   group journal   : 0 measurements reused, 226 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1-map\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 161 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:52:47 p1-map   four-shot groups: 107 groups: 94 assembled from four shots (94 with residuals compensated to first order), 13 rebuilt from measured positions (13 from 4 shots), 0 folded as one shot; refused: 13 offsets do not cover the four CFA parities; 106 of 107 the witness could not place placed from their own 
+2026-12-22 04:52:47 p1-nohl waiting for the queue: oldest 20261222T125245Z-qf-review-specks.txt lock False quiet False
+2026-12-22 04:53:09 p1-nohl start (stack)
+2026-12-22 04:53:09 p1-nohl map copied from C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt (sha256 cd6ecfb95424d803)
+2026-12-22 04:54:19 p1-nohl stack exit 0 master 7f7ebc09f9ff335793fa08f81392c054b997c9083519a62080295c8b3c030740 input-unchanged True lowest-available-gb 21.2 peak-private-gb 25.53 
+2026-12-22 04:54:19 p1-nohl   group journal   : 0 measurements reused, 28 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1-nohl\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 14 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:54:19 p1-nohl   four-shot groups: 14 groups: 10 assembled from four shots (10 with residuals compensated to first order), 4 rebuilt from measured positions (4 from 4 shots), 0 folded as one shot; refused: 4 offsets do not cover the four CFA parities; 14 of 14 the witness could not place placed from their own window
+2026-12-22 04:54:19 p1-nohl   R: cutoff 0.360 cycles/px (fitted 0.400, cube-root 0.373, fit rms 0.0017); blend transfer at 0.2/0.3/0.4 1.04/1.04/1.04; system -> restored (target) MTF at 0.2/0.3/0.4 0.32->0.65 (0.68) 0.07->0.33 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.010 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:54:19 p1-nohl   G: cutoff 0.404 cycles/px (fitted 0.412, cube-root 0.404, fit rms 0.0003); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.66 (0.68) 0.13->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:54:19 p1-nohl   B: cutoff 0.465 cycles/px (fitted 0.484, cube-root 0.475, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.45->0.64 (0.68) 0.21->0.35 (0.42) 0.05->0.05 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:54:19 p1-nohl   cutoffs R/G/B 0.360/0.404/0.465: one aperture fitted to all three reference channels (relative residual 0.0036; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (the joint fit (0.404) sits at its grid's end; 58.8 effective tiles, red 0.97 x green, green si
+2026-12-22 04:54:19 p1-nohl   STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.404 tiles=178 planned=200 hot=22 glints=carried rise=7.89 budget=1.70 rise_within=no
+2026-12-22 04:54:19 p1-nohl   group journal   : 0 measurements reused, 186 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1-nohl\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 107 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:54:19 p1-nohl   four-shot groups: 107 groups: 94 assembled from four shots (94 with residuals compensated to first order), 13 rebuilt from measured positions (13 from 4 shots), 0 folded as one shot; refused: 13 offsets do not cover the four CFA parities; 106 of 107 the witness could not place placed from their own 
+2026-12-22 04:54:19 p1-kneeoff waiting for the queue: oldest 20261222T125415Z-qf-review-specks.txt lock False quiet False
+2026-12-22 04:54:41 p1-kneeoff start (stack)
+2026-12-22 04:54:41 p1-kneeoff map copied from C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt (sha256 cd6ecfb95424d803)
+2026-12-22 04:56:12 p1-kneeoff stack exit 0 master d8cc0d6c4dcadf16882fdef67fd627ff7429d618a27bbdda00788db399a1f56a input-unchanged True lowest-available-gb 15.6 peak-private-gb 30.56 
+2026-12-22 04:56:12 p1-kneeoff   group journal   : 0 measurements reused, 42 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1-kneeoff\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 28 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:56:12 p1-kneeoff   four-shot groups: 14 groups: 10 assembled from four shots (10 with residuals compensated to first order), 4 rebuilt from measured positions (4 from 4 shots), 0 folded as one shot; refused: 4 offsets do not cover the four CFA parities; 14 of 14 the witness could not place placed from their own window
+2026-12-22 04:56:12 p1-kneeoff   R: cutoff 0.360 cycles/px (fitted 0.400, cube-root 0.373, fit rms 0.0017); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.32->0.65 (0.68) 0.07->0.33 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.010 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:56:12 p1-kneeoff   G: cutoff 0.404 cycles/px (fitted 0.412, cube-root 0.404, fit rms 0.0003); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.66 (0.68) 0.13->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:56:12 p1-kneeoff   B: cutoff 0.465 cycles/px (fitted 0.484, cube-root 0.475, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.45->0.64 (0.68) 0.21->0.35 (0.42) 0.05->0.05 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:56:12 p1-kneeoff   cutoffs R/G/B 0.360/0.404/0.465: one aperture fitted to all three reference channels (relative residual 0.0036; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (the joint fit (0.404) sits at its grid's end; 58.8 effective tiles, red 0.97 x green, green si
+2026-12-22 04:56:12 p1-kneeoff   STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.404 tiles=178 planned=200 hot=22 glints=carried rise=7.88 budget=1.70 rise_within=no
+2026-12-22 04:56:12 p1-kneeoff   group journal   : 0 measurements reused, 226 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1-kneeoff\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 161 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:56:12 p1-kneeoff   four-shot groups: 107 groups: 94 assembled from four shots (94 with residuals compensated to first order), 13 rebuilt from measured positions (13 from 4 shots), 0 folded as one shot; refused: 13 offsets do not cover the four CFA parities; 106 of 107 the witness could not place placed from their own 
+2026-12-22 04:56:12 p1-nohl-kneeoff waiting for the queue: oldest 20261222T125610Z-qf-review-specks.txt lock False quiet False
+2026-12-22 04:56:33 p1-nohl-kneeoff start (stack)
+2026-12-22 04:56:33 p1-nohl-kneeoff map copied from C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt (sha256 cd6ecfb95424d803)
+2026-12-22 04:58:01 p1-nohl-kneeoff stack exit 0 master b233c42ed6b9bf7e8f7255df0ee982e735a5c7de82d8ca9263a8c157dcc6a93a input-unchanged True lowest-available-gb 19.4 peak-private-gb 25.39 
+2026-12-22 04:58:01 p1-nohl-kneeoff   group journal   : 0 measurements reused, 28 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1-nohl-kneeoff\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 14 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:58:01 p1-nohl-kneeoff   four-shot groups: 14 groups: 10 assembled from four shots (10 with residuals compensated to first order), 4 rebuilt from measured positions (4 from 4 shots), 0 folded as one shot; refused: 4 offsets do not cover the four CFA parities; 14 of 14 the witness could not place placed from their own window
+2026-12-22 04:58:01 p1-nohl-kneeoff   R: cutoff 0.360 cycles/px (fitted 0.400, cube-root 0.373, fit rms 0.0017); blend transfer at 0.2/0.3/0.4 1.04/1.04/1.04; system -> restored (target) MTF at 0.2/0.3/0.4 0.32->0.65 (0.68) 0.07->0.33 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.010 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:58:01 p1-nohl-kneeoff   G: cutoff 0.404 cycles/px (fitted 0.412, cube-root 0.404, fit rms 0.0003); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.66 (0.68) 0.13->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:58:01 p1-nohl-kneeoff   B: cutoff 0.465 cycles/px (fitted 0.484, cube-root 0.475, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.45->0.64 (0.68) 0.21->0.35 (0.42) 0.05->0.05 (0.21); kernel radius 32 delivers 1.003 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 04:58:01 p1-nohl-kneeoff   cutoffs R/G/B 0.360/0.404/0.465: one aperture fitted to all three reference channels (relative residual 0.0036; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (the joint fit (0.404) sits at its grid's end; 58.8 effective tiles, red 0.97 x green, green si
+2026-12-22 04:58:01 p1-nohl-kneeoff   STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.404 tiles=178 planned=200 hot=22 glints=carried rise=7.89 budget=1.70 rise_within=no
+2026-12-22 04:58:01 p1-nohl-kneeoff   group journal   : 0 measurements reused, 186 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\p1-nohl-kneeoff\cache\groups\stack-1797937805213-651-e1435ad0fb63a351.jsonl); 107 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 04:58:01 p1-nohl-kneeoff   four-shot groups: 107 groups: 94 assembled from four shots (94 with residuals compensated to first order), 13 rebuilt from measured positions (13 from 4 shots), 0 folded as one shot; refused: 13 offsets do not cover the four CFA parities; 106 of 107 the witness could not place placed from their own 
+2026-12-22 04:58:01 batch done: C:/strehl-scratch/impl/qf-javanicafinish/work/b4.txt
+2026-12-22 04:58:19 nohl-hdr waiting for the queue: oldest 20261222T125800Z-qf-review-specks.txt lock True quiet False
+2026-12-22 05:04:15 nohl-hdr develop HDR exit 0  67117201 bytes sha256 3109a68f28c329f1392a037baf99a040db4c849fc3a2673e0a4b6df4d0cec97f recipe sha256 5c0cb7eb401bff10 {} | ground key      : seeded on opening (0.94 s): background 11.7 % of the frame, pedestal 0.000142, threshold 0.000393
+2026-12-22 05:04:15 nohl-web waiting for the queue: oldest 20261222T130411Z-qf-review-specks.txt lock False quiet False
+2026-12-22 05:05:47 nohl-web develop Web exit 0  6446406 bytes sha256 945a9bdd612d10cb424360544219f2d095c4f87b25abe94b29d3ca007b9db3a9 recipe sha256 5c0cb7eb401bff10 {} | ground key      : seeded on opening (0.39 s): background 11.7 % of the frame, pedestal 0.000142, threshold 0.000393
+2026-12-22 05:05:47 kneeoff-hdr waiting for the queue: oldest 20261222T130546Z-qf-review-specks.txt lock False quiet False
+2026-12-22 05:07:40 kneeoff-hdr STOPPED by the lane at the root's order (quiet for the capture): counts as not run, to be redone
+2026-12-22 07:28:09 keyoff-hdr develop HDR exit 0  81843446 bytes sha256 0e3b7fe2f4d23ad0955e06931cb36b0dbacd208e6d29951d6c6c02cc3b71670e recipe sha256 f6c1b4ab9e18a8af {} | 
+2026-12-22 07:28:09 key85-hdr waiting for the queue: oldest 20261222T152621Z-qf-glintsquares.txt lock False quiet False
+2026-12-22 07:35:39 key85-hdr develop HDR exit 0  67293101 bytes sha256 6701e7b007a8eda73f2f886aeb516507993f6280a0449816fc01d86affbebaab recipe sha256 8e93d9f446f7fbbc {} | 
+2026-12-22 07:35:39 key85hard-hdr waiting for the queue: oldest 20261222T152925Z-qf-glintsquares.txt lock False quiet False
+2026-12-22 07:39:02 key85hard-hdr develop HDR exit 0  67432608 bytes sha256 8d949a7504d2157cc882f6ef057ba51577bc1b9a35c28b2881ab6b12bed74b70 recipe sha256 eee450e769ebf178 {} | 
+2026-12-22 07:39:02 nohl-kneeoff-hdr waiting for the queue: oldest 20261222T153539Z-qf-review-specks.txt lock False quiet False
+2026-12-22 07:43:55 nohl-kneeoff-hdr develop HDR exit 0  67120862 bytes sha256 19cc9dd09481246f05a52cd8eaedbcbd250d88610a77104a0bbc4d7d190ed079 recipe sha256 5c0cb7eb401bff10 {} | ground key      : seeded on opening (0.26 s): background 11.7 % of the frame, pedestal 0.000142, threshold 0.000393
+2026-12-22 07:43:55 nohl-kneeoff-web waiting for the queue: oldest 20261222T153902Z-qf-review-specks.txt lock False quiet False
+2026-12-22 07:49:10 nohl-kneeoff-web develop Web exit 0  6446257 bytes sha256 cb571e15a0bd55c8574972e643580d22a633272398ca6ce04173750fc7819dbd recipe sha256 5c0cb7eb401bff10 {} | ground key      : seeded on opening (0.24 s): background 11.7 % of the frame, pedestal 0.000142, threshold 0.000393
+2026-12-22 07:49:10 kneeoff-hdr waiting for the queue: oldest 20261222T154509Z-qf-glintsquares.txt lock False quiet False
+2026-12-22 07:55:40 kneeoff-hdr develop HDR exit 0  67131058 bytes sha256 b131eeaf96f87504516094a573e1b0a1f5b94c9c513bb78de2aab696404f6bf6 recipe sha256 87b1c8f60ff98e37 {} | ground key      : seeded on opening (0.23 s): background 11.7 % of the frame, pedestal 0.000142, threshold 0.000393
+2026-12-22 07:55:40 flakelight waiting for the queue: oldest 20261222T154910Z-qf-review-specks-29780.txt lock False quiet False
+2026-12-22 08:08:10 flakelight locked run exit 0: flakelight.py
+2026-12-22 08:08:10 seen waiting for the queue: oldest 20261222T155657Z-qf-review-specks-29780.txt lock False quiet False
+2026-12-22 08:14:13 seen locked run exit 0: close24.py
+2026-12-22 08:14:14 u3 waiting for the queue: oldest 20261222T160810Z-qf-review-specks-29780.txt lock False quiet False
+2026-12-22 08:24:16 u3 start (stack)
+2026-12-22 08:27:43 u3 stack exit 0 master 8770b257f62362b742c6ca647289553c2fc3c0f795037458efbaa12f29e2bea1 input-unchanged True lowest-available-gb 28.0 peak-private-gb 33.56 
+2026-12-22 08:27:43 u3   group journal   : 0 measurements reused, 123 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\u3\cache\groups\passes-1-2-3-66300a18ccecedfc.jsonl); 82 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 08:27:43 u3   four-shot groups: 41 groups: 32 assembled from four shots (32 with residuals compensated to first order), 9 rebuilt from measured positions (9 from 4 shots), 0 folded as one shot; refused: 9 offsets do not cover the four CFA parities; 40 of 41 the witness could not place placed from their own window
+2026-12-22 08:27:43 u3   R: cutoff 0.357 cycles/px (fitted 0.400, cube-root 0.364, fit rms 0.0018); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.30->0.66 (0.68) 0.06->0.34 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.010 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 08:27:43 u3   G: cutoff 0.400 cycles/px (fitted 0.404, cube-root 0.396, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.04/1.04/1.04; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.67 (0.68) 0.13->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.008 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 08:27:43 u3   B: cutoff 0.460 cycles/px (fitted 0.416, cube-root 0.410, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.43->0.65 (0.68) 0.20->0.36 (0.42) 0.04->0.05 (0.21); kernel radius 32 delivers 0.973 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 08:27:43 u3   cutoffs R/G/B 0.357/0.400/0.460: one aperture fitted to all three reference channels (relative residual 0.0066; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (the joint fit (0.400) sits at its grid's end; 52.6 effective tiles, red 0.99 x green, green si
+2026-12-22 08:27:43 u3   STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.400 tiles=180 planned=200 hot=20 glints=carried rise=10.35 budget=1.70 rise_within=no
+2026-12-22 08:27:43 u3   group journal   : 0 measurements reused, 681 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\u3\cache\groups\passes-1-2-3-66300a18ccecedfc.jsonl); 483 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 08:27:43 u3   four-shot groups: 321 groups: 264 assembled from four shots (264 with residuals compensated to first order), 57 rebuilt from measured positions (57 from 4 shots), 0 folded as one shot; refused: 57 offsets do not cover the four CFA parities; 317 of 321 the witness could not place placed from their ow
+2026-12-22 08:27:43 u3 solved map(s) kept from the private cache: passes-1-2-3-17b4c8ffc1fdc3a5.warpmap.txt 32447bcdda282c36, passes-1-2-3-b0a44189ec1a148e.warpmap.txt d6de98ec4c996775
+2026-12-22 08:27:43 batch done: C:/strehl-scratch/impl/qf-javanicafinish/work/b9.txt
+2026-12-22 08:27:47 match waiting for the queue: oldest 20261222T161457Z-qf-glintsquares.txt lock False quiet False
+2026-12-22 08:32:29 match locked run exit 0: match.py
+2026-12-22 08:32:29 u3-hdr waiting for the queue: oldest 20261222T162747Z-qf-review-specks-26556.txt lock False quiet False
+2026-12-22 08:44:18 u3-hdr develop HDR exit 0  82488791 bytes sha256 7f3ec696e758bae3ccfd7e4bde578977d9a9e5240c0d125eeddd89e414e459ed recipe sha256 9554b934efa15a82 {} | ground key      : not seeded (0.02 s): no background region: the largest dark flat region at any floor is 1.82 % of the frame (needs 4 %)
+2026-12-22 08:44:18 u3-web waiting for the queue: oldest 20261222T163330Z-qf-review-specks-26556.txt lock False quiet False
+2026-12-22 08:44:23 part5-u3 waiting for the queue: oldest 20261222T163831Z-qf-glintsquares.txt lock False quiet False
+2026-12-22 08:48:35 u3-web develop Web exit 0  7511060 bytes sha256 b66e94380e30262f0466924002898f6f882181a20eb521c8d90a54ccc3d784f7 recipe sha256 9554b934efa15a82 {} | ground key      : not seeded (0.02 s): no background region: the largest dark flat region at any floor is 1.82 % of the frame (needs 4 %)
+2026-12-22 08:48:40 u3-nohl-kneeoff waiting for the queue: oldest 20261222T164418Z-qf-review-specks-24232.txt lock True quiet False
+2026-12-22 08:49:21 ground-u3 waiting for the queue: oldest 20261222T164418Z-qf-review-specks-26556.txt lock True quiet False
+2026-12-22 08:50:15 groundlook waiting for the queue: oldest 20261222T164538Z-qf-glintsquares.txt lock True quiet False
+2026-12-22 08:52:01 u3-nohl-kneeoff start (stack)
+2026-12-22 08:54:55 u3-nohl-kneeoff stack exit 0 master fd1e0a929b29243861d5f08c0448026c12b74e7e6d46894ba064b1539f99b77a input-unchanged True lowest-available-gb 31.7 peak-private-gb 27.38 
+2026-12-22 08:54:55 u3-nohl-kneeoff   group journal   : 0 measurements reused, 82 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\u3-nohl-kneeoff\cache\groups\passes-1-2-3-66300a18ccecedfc.jsonl); 41 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 08:54:55 u3-nohl-kneeoff   four-shot groups: 41 groups: 32 assembled from four shots (32 with residuals compensated to first order), 9 rebuilt from measured positions (9 from 4 shots), 0 folded as one shot; refused: 9 offsets do not cover the four CFA parities; 40 of 41 the witness could not place placed from their own window
+2026-12-22 08:54:55 u3-nohl-kneeoff   R: cutoff 0.357 cycles/px (fitted 0.400, cube-root 0.364, fit rms 0.0018); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.30->0.66 (0.68) 0.06->0.34 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.010 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 08:54:55 u3-nohl-kneeoff   G: cutoff 0.400 cycles/px (fitted 0.404, cube-root 0.396, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.04/1.04/1.04; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.67 (0.68) 0.13->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.008 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 08:54:55 u3-nohl-kneeoff   B: cutoff 0.460 cycles/px (fitted 0.416, cube-root 0.410, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.43->0.65 (0.68) 0.20->0.36 (0.42) 0.04->0.05 (0.21); kernel radius 32 delivers 0.973 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 08:54:55 u3-nohl-kneeoff   cutoffs R/G/B 0.357/0.400/0.460: one aperture fitted to all three reference channels (relative residual 0.0067; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (the joint fit (0.400) sits at its grid's end; 52.6 effective tiles, red 0.99 x green, green si
+2026-12-22 08:54:55 u3-nohl-kneeoff   STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.400 tiles=180 planned=200 hot=20 glints=carried rise=10.33 budget=1.70 rise_within=no
+2026-12-22 08:54:55 u3-nohl-kneeoff   group journal   : 0 measurements reused, 560 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\u3-nohl-kneeoff\cache\groups\passes-1-2-3-66300a18ccecedfc.jsonl); 321 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 08:54:55 u3-nohl-kneeoff   four-shot groups: 321 groups: 264 assembled from four shots (264 with residuals compensated to first order), 57 rebuilt from measured positions (57 from 4 shots), 0 folded as one shot; refused: 57 offsets do not cover the four CFA parities; 317 of 321 the witness could not place placed from their ow
+2026-12-22 08:54:55 u3-nohl-kneeoff solved map(s) kept from the private cache: passes-1-2-3-17b4c8ffc1fdc3a5.warpmap.txt 32447bcdda282c36, passes-1-2-3-b0a44189ec1a148e.warpmap.txt d6de98ec4c996775
+2026-12-22 08:54:55 batch done: C:/strehl-scratch/impl/qf-javanicafinish/work/b11.txt
+2026-12-22 08:54:55 match2 waiting for the queue: oldest 20261222T164921Z-qf-javanicafinish.txt lock False quiet False
+2026-12-22 08:55:07 ground-u3 locked run exit 0: ground2.py
+2026-12-22 08:55:24 groundlook locked run exit 1: groundlook.py
+2026-12-22 08:55:28 ground2-u3 waiting for the queue: oldest 20261222T165015Z-qf-review-specks-41488.txt lock True quiet False
+2026-12-22 08:55:39 groundlook2 waiting for the queue: oldest 20261222T165129Z-qf-hotsites.txt lock False quiet False
+2026-12-22 08:58:37 match2 locked run exit 0: match.py
+2026-12-22 08:58:53 ground2-u3 locked run exit 0: ground2.py
+2026-12-22 08:59:19 ground3 waiting for the queue: oldest 20261222T165707Z-qf-hotsites.txt lock True quiet False
+2026-12-22 09:09:19 ground3 waiting for the queue: oldest 20261222T165707Z-qf-hotsites.txt lock True quiet False
+2026-12-22 09:17:27 t1 locked run exit 0: -c
+2026-12-22 09:17:28 t2 locked run exit 3: -c
+2026-12-22 09:17:58 ground3 waiting for the queue: oldest 20261222T165707Z-qf-hotsites.txt lock True quiet False
+2026-12-22 09:20:29 ground3 locked run exit 1: ground3.py
+2026-12-22 09:21:18 ground3 waiting for the queue: oldest 20261222T171853Z-qf-hotsites.txt lock True quiet False
+2026-12-22 09:25:28 ground3 locked run exit 0: ground3.py
+2026-12-22 09:27:44 prep5 waiting for the queue: oldest 20261222T172434Z-qf-glintsquares.txt lock True quiet False
+2026-12-22 09:30:27 u3-hs waiting for the queue: oldest 20261222T172440Z-qf-glintsquares.txt lock True quiet False
+2026-12-22 09:32:53 prep5 locked run exit 0: -B
+2026-12-22 09:32:54 u3k-hdr waiting for the queue: oldest 20261222T172856Z-qf-glintsquares.txt lock False quiet False
+2026-12-22 09:33:09 ks2 waiting for the queue: oldest 20261222T172856Z-qf-glintsquares.txt lock True quiet False
+2026-12-22 09:35:48 u3-hs start (stack) with C:\strehl-scratch\impl\qf-hotsites\bin\strehl-cli.exe
+2026-12-22 09:39:18 u3-hs stack exit 0 master 2bdc6d11a6f9cd11036314ff4832e370be4be1b58ec164bcfa34e1e1f81c48f0 input-unchanged True lowest-available-gb 27.6 peak-private-gb 33.70 
+2026-12-22 09:39:18 u3-hs   group journal   : 0 measurements reused, 123 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\u3-hs\cache\groups\passes-1-2-3-66300a18ccecedfc.jsonl); 82 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 09:39:18 u3-hs   four-shot groups: 41 groups: 32 assembled from four shots (32 with residuals compensated to first order), 9 rebuilt from measured positions (9 from 4 shots), 0 folded as one shot; refused: 9 offsets do not cover the four CFA parities; 40 of 41 the witness could not place placed from their own window
+2026-12-22 09:39:18 u3-hs   R: cutoff 0.357 cycles/px (fitted 0.400, cube-root 0.364, fit rms 0.0018); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.30->0.66 (0.68) 0.06->0.34 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.010 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 09:39:18 u3-hs   G: cutoff 0.400 cycles/px (fitted 0.404, cube-root 0.396, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.04/1.04/1.04; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.67 (0.68) 0.13->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.008 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 09:39:18 u3-hs   B: cutoff 0.460 cycles/px (fitted 0.416, cube-root 0.410, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.43->0.65 (0.68) 0.20->0.36 (0.42) 0.04->0.05 (0.21); kernel radius 32 delivers 0.973 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 09:39:18 u3-hs   cutoffs R/G/B 0.357/0.400/0.460: one aperture fitted to all three reference channels (relative residual 0.0066; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (the joint fit (0.400) sits at its grid's end; 52.6 effective tiles, red 0.99 x green, green si
+2026-12-22 09:39:18 u3-hs   STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.400 tiles=180 planned=200 hot=20 glints=carried rise=10.35 budget=1.70 rise_within=no
+2026-12-22 09:39:18 u3-hs   group journal   : 0 measurements reused, 681 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\u3-hs\cache\groups\passes-1-2-3-66300a18ccecedfc.jsonl); 483 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 09:39:18 u3-hs   four-shot groups: 321 groups: 264 assembled from four shots (264 with residuals compensated to first order), 57 rebuilt from measured positions (57 from 4 shots), 0 folded as one shot; refused: 57 offsets do not cover the four CFA parities; 317 of 321 the witness could not place placed from their ow
+2026-12-22 09:39:18 u3-hs solved map(s) kept from the private cache: passes-1-2-3-17b4c8ffc1fdc3a5.warpmap.txt 32447bcdda282c36, passes-1-2-3-b0a44189ec1a148e.warpmap.txt d6de98ec4c996775
+2026-12-22 09:39:18 batch done: C:/strehl-scratch/impl/qf-javanicafinish/work/b15.txt
+2026-12-22 09:42:26 u3-fl waiting for the queue: oldest 20261222T173253Z-qf-javanicafinish.txt lock True quiet False
+2026-12-22 09:42:28 hs1 waiting for the queue: oldest 20261222T173253Z-qf-javanicafinish.txt lock True quiet False
+2026-12-22 09:42:41 u3-fl waiting for the queue: oldest 20261222T173253Z-qf-javanicafinish.txt lock True quiet False
+2026-12-22 09:43:09 ks2 waiting for the queue: oldest 20261222T173253Z-qf-javanicafinish.txt lock True quiet False
+2026-12-22 09:43:29 u3k-hdr develop HDR exit 0  66755074 bytes sha256 9429ed1c307623e8d8477fac7f2b28c9331b9a9ecaed839ebd60f3b1616ad094 recipe sha256 a189cea868d24703 {} | 
+2026-12-22 09:43:29 u3k-web waiting for the queue: oldest 20261222T173309Z-qf-javanicafinish.txt lock False quiet False
+2026-12-22 09:43:58 ks2 locked run exit 0: -B
+2026-12-22 09:50:02 hs1 locked run exit 0: -B
+2026-12-22 09:50:02 u3h-hdr waiting for the queue: oldest 20261222T174241Z-qf-javanicafinish.txt lock False quiet False
+2026-12-22 09:50:23 u3-fl start (stack) with C:\strehl-scratch\impl\qf-glintsquares\flakes\bin\strehl-cli-flakeline-30e79ee7c.exe
+2026-12-22 09:53:29 u3k-web waiting for the queue: oldest 20261222T174241Z-qf-javanicafinish.txt lock True quiet False
+2026-12-22 09:53:49 u3-fl stack exit 0 master 2bde824ed89d638128d442747c9c44bbf1986db7b74d419debba1909e5d2eeb8 input-unchanged True lowest-available-gb 29.2 peak-private-gb 33.78 
+2026-12-22 09:53:49 u3-fl   group journal   : 0 measurements reused, 123 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\u3-fl\cache\groups\passes-1-2-3-66300a18ccecedfc.jsonl); 82 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 09:53:49 u3-fl   four-shot groups: 41 groups: 32 assembled from four shots (32 with residuals compensated to first order), 9 rebuilt from measured positions (9 from 4 shots), 0 folded as one shot; refused: 9 offsets do not cover the four CFA parities; 40 of 41 the witness could not place placed from their own window
+2026-12-22 09:53:49 u3-fl   R: cutoff 0.357 cycles/px (fitted 0.400, cube-root 0.364, fit rms 0.0018); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.30->0.66 (0.68) 0.06->0.34 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.010 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 09:53:49 u3-fl   G: cutoff 0.400 cycles/px (fitted 0.404, cube-root 0.396, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.04/1.04/1.04; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.67 (0.68) 0.13->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 1.008 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 09:53:49 u3-fl   B: cutoff 0.460 cycles/px (fitted 0.416, cube-root 0.410, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.43->0.65 (0.68) 0.20->0.36 (0.42) 0.04->0.05 (0.21); kernel radius 32 delivers 0.973 of the designed gain in 0.25-0.40 cycles/px (
+2026-12-22 09:53:49 u3-fl   cutoffs R/G/B 0.357/0.400/0.460: one aperture fitted to all three reference channels (relative residual 0.0066; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (the joint fit (0.400) sits at its grid's end; 52.6 effective tiles, red 0.99 x green, green si
+2026-12-22 09:53:49 u3-fl   STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.400 tiles=180 planned=200 hot=20 glints=carried rise=10.34 budget=1.70 rise_within=no
+2026-12-22 09:53:49 u3-fl   group journal   : 0 measurements reused, 681 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\qf-javanicafinish\work\u3-fl\cache\groups\passes-1-2-3-66300a18ccecedfc.jsonl); 483 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+2026-12-22 09:53:49 u3-fl   four-shot groups: 321 groups: 264 assembled from four shots (264 with residuals compensated to first order), 57 rebuilt from measured positions (57 from 4 shots), 0 folded as one shot; refused: 57 offsets do not cover the four CFA parities; 317 of 321 the witness could not place placed from their ow
+2026-12-22 09:53:49 u3-fl solved map(s) kept from the private cache: passes-1-2-3-17b4c8ffc1fdc3a5.warpmap.txt 32447bcdda282c36, passes-1-2-3-b0a44189ec1a148e.warpmap.txt d6de98ec4c996775
+2026-12-22 09:53:49 batch done: C:/strehl-scratch/impl/qf-javanicafinish/work/b17.txt
+2026-12-22 09:53:52 fl1 waiting for the queue: oldest 20261222T174329Z-qf-javanicafinish.txt lock True quiet False
+2026-12-22 09:54:25 u3k-web develop Web exit 0  6508949 bytes sha256 5f77586853a5b6d0f969ae2ddd9a08fe39ee190a0a07631fb68bc1d641e1b4ef recipe sha256 a189cea868d24703 {} | 
+2026-12-22 09:54:26 part5-u3 waiting for the queue: oldest 20261222T174343Z-qf-hotsites.txt lock False quiet False
+2026-12-22 10:00:02 u3h-hdr waiting for the queue: oldest 20261222T174931Z-qf-hotsites.txt lock True quiet False
+2026-12-22 10:02:28 u3h-hdr develop HDR exit 0  66066532 bytes sha256 40b08c6ab4d15843ffeda85cb5c7d1bba7cc625309225195b8e8f41d20e66dc3 recipe sha256 24da00ca0417abca {} | ground key      : seeded on opening (0.22 s): background 6.8 % of the frame, pedestal 0.000147, threshold 0.000533
+2026-12-22 10:02:28 u3h-web waiting for the queue: oldest 20261222T175352Z-qf-javanicafinish.txt lock False quiet False
+2026-12-22 10:02:38 fl1 locked run exit 0: -B
+2026-12-22 10:02:38 u3f-hdr waiting for the queue: oldest 20261222T175426Z-qf-javanicafinish.txt lock False quiet False
+2026-12-22 10:03:13 part5-u3 locked run exit 0: -B
+2026-12-22 10:03:13 dotlines waiting for the queue: oldest 20261222T175546Z-qf-hotsites.txt lock False quiet False
+2026-12-22 10:12:38 u3f-hdr waiting for the queue: oldest 20261222T180228Z-qf-javanicafinish.txt lock True quiet False
+2026-12-22 10:12:54 u3h-web develop Web exit 0  6522644 bytes sha256 ef7514c51538502b793ff8041ce87b7915b27ca71a519aa27c0079c29e90c891 recipe sha256 24da00ca0417abca {} | ground key      : seeded on opening (0.27 s): background 6.8 % of the frame, pedestal 0.000147, threshold 0.000533
+2026-12-22 10:12:54 part5-u3h waiting for the queue: oldest 20261222T180238Z-qf-javanicafinish.txt lock False quiet False
+2026-12-22 10:13:13 dotlines waiting for the queue: oldest 20261222T180238Z-qf-javanicafinish.txt lock True quiet False
+2026-12-22 10:14:58 u3f-hdr develop HDR exit 0  66743770 bytes sha256 439c327f0df53f06d4f78bfa2ae4f16b0c1b6fd58b676fe8319078e31ffd54d8 recipe sha256 5ac5cb05a844e012 {} | 
+2026-12-22 10:14:58 u3f-web waiting for the queue: oldest 20261222T180313Z-qf-javanicafinish.txt lock False quiet False
+2026-12-22 10:14:58 fl2 waiting for the queue: oldest 20261222T180313Z-qf-javanicafinish.txt lock False quiet False
+2026-12-22 10:15:49 dotlines locked run exit 0: -B
+2026-12-22 10:22:54 part5-u3h waiting for the queue: oldest 20261222T181220Z-qf-unionnoise.txt lock True quiet False
+2026-12-22 10:24:58 u3f-web waiting for the queue: oldest 20261222T181220Z-qf-unionnoise.txt lock True quiet False
+2026-12-22 10:24:58 fl2 waiting for the queue: oldest 20261222T181220Z-qf-unionnoise.txt lock True quiet False
+2026-12-22 10:26:01 part5-u3h locked run exit 0: -B
+2026-12-22 10:26:01 hs2 waiting for the queue: oldest 20261222T181352Z-qf-glintsquares.txt lock False quiet False
+2026-12-22 10:29:33 u3f-web develop Web exit 0  6507492 bytes sha256 cef4910f5308e4d27c3d936f75fe2c0bf9af7b0fc8a03edd8286b5dccd82c830 recipe sha256 5ac5cb05a844e012 {} | 
+2026-12-22 10:34:58 fl2 waiting for the queue: oldest 20261222T181552Z-qf-unionnoise.txt lock True quiet False
+2026-12-22 10:36:01 hs2 waiting for the queue: oldest 20261222T181552Z-qf-unionnoise.txt lock True quiet False
+2026-12-22 10:43:14 hs2 locked run exit 0: -B

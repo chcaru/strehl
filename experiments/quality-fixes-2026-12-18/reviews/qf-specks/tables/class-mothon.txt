@@ -1,0 +1,8 @@
+patch-mothon.npz: 5 sites
+{'strike': 5, 'real': 0, 'open': 0}
+ plane shot     x     y | rise surround | own  A(0.6 s) (its 4 sigma) before after | two before, after | verdict
+    60    3  4163  6027 |    27     4 |  0.11  0.00 (19.76)  0.15  0.11 |  0.19  0.11 | strike
+    60    3  4164  6027 |   324     9 |  0.01  0.62 (1.65)  0.01  0.01 |  0.01  0.02 | strike
+    60    3  4164  6028 |    66     4 |  0.05  0.00 (8.08)  0.05  0.14 |  0.06  0.06 | strike
+    60    3  4165  6028 |   227     9 |  0.02  0.00 (2.35)  0.02  0.02 |  0.03  0.02 | strike
+    69    0  9493  5771 |   170     4 |  0.02   nan (0.00)  0.02  0.02 |  0.06  0.02 | strike

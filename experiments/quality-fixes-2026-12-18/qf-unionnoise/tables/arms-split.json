@@ -1,0 +1,302 @@
+{
+ "finished": {
+  "25 s brought to 6 s by": 0.9985,
+  "left between the arms, px, median": 0.33,
+  "all": {
+   "blocks": 4244,
+   "A, all of it": 39.07,
+   "B, all of it": 43.0,
+   "repeats": 39.96,
+   "A differs": -8.42,
+   "B differs": 15.87,
+   "finish lane measure, 10th percentile, A B": [
+    10.1,
+    10.79
+   ],
+   "finish lane measure, median, A B": [
+    13.07,
+    14.39
+   ]
+  },
+  "flattest quarter": {
+   "blocks": 1061,
+   "A, all of it": 27.61,
+   "B, all of it": 30.96,
+   "repeats": 28.1,
+   "A differs": -5.19,
+   "B differs": 13.0,
+   "finish lane measure, 10th percentile, A B": [
+    8.36,
+    9.2
+   ],
+   "finish lane measure, median, A B": [
+    10.61,
+    11.42
+   ]
+  },
+  "planes 6 and 7": {
+   "blocks": 1008,
+   "A, all of it": 38.82,
+   "B, all of it": 41.99,
+   "repeats": 39.2,
+   "A differs": -5.48,
+   "B differs": 15.05,
+   "finish lane measure, 10th percentile, A B": [
+    10.77,
+    11.2
+   ],
+   "finish lane measure, median, A B": [
+    13.91,
+    14.55
+   ]
+  },
+  "planes 6 and 7, flattest quarter": {
+   "blocks": 210,
+   "A, all of it": 29.27,
+   "B, all of it": 32.13,
+   "repeats": 29.5,
+   "A differs": -3.66,
+   "B differs": 12.74,
+   "finish lane measure, 10th percentile, A B": [
+    8.76,
+    9.8
+   ],
+   "finish lane measure, median, A B": [
+    11.25,
+    11.69
+   ]
+  },
+  "0.3 to 1 nits": {
+   "blocks": 2428,
+   "A, all of it": 34.14,
+   "B, all of it": 38.76,
+   "repeats": 35.05,
+   "A differs": -7.9,
+   "B differs": 16.56,
+   "finish lane measure, 10th percentile, A B": [
+    10.2,
+    10.58
+   ],
+   "finish lane measure, median, A B": [
+    12.84,
+    13.79
+   ]
+  },
+  "1 to 3 nits": {
+   "blocks": 1518,
+   "A, all of it": 42.28,
+   "B, all of it": 45.98,
+   "repeats": 43.37,
+   "A differs": -9.7,
+   "B differs": 15.26,
+   "finish lane measure, 10th percentile, A B": [
+    10.13,
+    11.5
+   ],
+   "finish lane measure, median, A B": [
+    13.45,
+    15.37
+   ]
+  },
+  "plane 1": {
+   "blocks": 306,
+   "detail of B over A": 1.045,
+   "error": 0.007
+  },
+  "plane 2": {
+   "blocks": 448,
+   "detail of B over A": 1.095,
+   "error": 0.005
+  },
+  "plane 3": {
+   "blocks": 511,
+   "detail of B over A": 1.131,
+   "error": 0.006
+  },
+  "plane 4": {
+   "blocks": 553,
+   "detail of B over A": 1.159,
+   "error": 0.004
+  },
+  "plane 5": {
+   "blocks": 561,
+   "detail of B over A": 1.126,
+   "error": 0.005
+  },
+  "plane 6": {
+   "blocks": 532,
+   "detail of B over A": 1.08,
+   "error": 0.004
+  },
+  "plane 7": {
+   "blocks": 476,
+   "detail of B over A": 1.097,
+   "error": 0.004
+  },
+  "plane 8": {
+   "blocks": 365,
+   "detail of B over A": 1.083,
+   "error": 0.005
+  },
+  "plane 9": {
+   "blocks": 289,
+   "detail of B over A": 1.135,
+   "error": 0.007
+  },
+  "plane 10": {
+   "blocks": 203,
+   "detail of B over A": 1.086,
+   "error": 0.009
+  }
+ },
+ "master": {
+  "25 s brought to 6 s by": 0.9987,
+  "left between the arms, px, median": 0.34,
+  "all": {
+   "blocks": 4244,
+   "A, all of it": 33.58,
+   "B, all of it": 36.66,
+   "repeats": 34.28,
+   "A differs": -6.85,
+   "B differs": 13.01,
+   "finish lane measure, 10th percentile, A B": [
+    9.47,
+    9.87
+   ],
+   "finish lane measure, median, A B": [
+    12.14,
+    12.91
+   ]
+  },
+  "flattest quarter": {
+   "blocks": 1061,
+   "A, all of it": 25.27,
+   "B, all of it": 28.03,
+   "repeats": 25.63,
+   "A differs": -4.3,
+   "B differs": 11.34,
+   "finish lane measure, 10th percentile, A B": [
+    7.88,
+    8.42
+   ],
+   "finish lane measure, median, A B": [
+    9.84,
+    10.43
+   ]
+  },
+  "planes 6 and 7": {
+   "blocks": 1008,
+   "A, all of it": 34.21,
+   "B, all of it": 36.55,
+   "repeats": 34.45,
+   "A differs": -4.05,
+   "B differs": 12.2,
+   "finish lane measure, 10th percentile, A B": [
+    10.1,
+    10.18
+   ],
+   "finish lane measure, median, A B": [
+    12.91,
+    12.89
+   ]
+  },
+  "planes 6 and 7, flattest quarter": {
+   "blocks": 216,
+   "A, all of it": 26.53,
+   "B, all of it": 28.79,
+   "repeats": 26.69,
+   "A differs": -2.92,
+   "B differs": 10.8,
+   "finish lane measure, 10th percentile, A B": [
+    8.29,
+    9.08
+   ],
+   "finish lane measure, median, A B": [
+    10.35,
+    10.56
+   ]
+  },
+  "0.3 to 1 nits": {
+   "blocks": 2428,
+   "A, all of it": 31.02,
+   "B, all of it": 34.65,
+   "repeats": 31.7,
+   "A differs": -6.56,
+   "B differs": 13.98,
+   "finish lane measure, 10th percentile, A B": [
+    9.42,
+    9.52
+   ],
+   "finish lane measure, median, A B": [
+    11.88,
+    12.29
+   ]
+  },
+  "1 to 3 nits": {
+   "blocks": 1518,
+   "A, all of it": 36.72,
+   "B, all of it": 39.49,
+   "repeats": 37.56,
+   "A differs": -7.86,
+   "B differs": 12.22,
+   "finish lane measure, 10th percentile, A B": [
+    9.65,
+    10.61
+   ],
+   "finish lane measure, median, A B": [
+    12.8,
+    13.99
+   ]
+  },
+  "plane 1": {
+   "blocks": 306,
+   "detail of B over A": 1.051,
+   "error": 0.004
+  },
+  "plane 2": {
+   "blocks": 448,
+   "detail of B over A": 1.093,
+   "error": 0.004
+  },
+  "plane 3": {
+   "blocks": 511,
+   "detail of B over A": 1.123,
+   "error": 0.004
+  },
+  "plane 4": {
+   "blocks": 553,
+   "detail of B over A": 1.153,
+   "error": 0.003
+  },
+  "plane 5": {
+   "blocks": 561,
+   "detail of B over A": 1.114,
+   "error": 0.003
+  },
+  "plane 6": {
+   "blocks": 532,
+   "detail of B over A": 1.076,
+   "error": 0.003
+  },
+  "plane 7": {
+   "blocks": 476,
+   "detail of B over A": 1.097,
+   "error": 0.003
+  },
+  "plane 8": {
+   "blocks": 365,
+   "detail of B over A": 1.091,
+   "error": 0.004
+  },
+  "plane 9": {
+   "blocks": 289,
+   "detail of B over A": 1.139,
+   "error": 0.006
+  },
+  "plane 10": {
+   "blocks": 203,
+   "detail of B over A": 1.085,
+   "error": 0.009
+  }
+ }
+}

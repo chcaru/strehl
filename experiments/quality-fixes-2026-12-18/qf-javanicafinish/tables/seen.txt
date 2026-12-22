@@ -1,0 +1,46 @@
+Order: roll-off on/off (HDR), groups with/without (HDR), roll-off (Web), groups (Web)
+control: same picture 0.000; 2 % more light, share over 0.1: 1.00, median 0.74
+
+size (9504, 6336) pixels over 1: 955745, over 3: 27278, over 10: 6957
+  spots over 3: 17425, of 4 px or more: 110
+  spots over 10: 153, of 4 px or more: 85
+  A: pixels with a channel at 999 nits or more 0; hard edges 140 (median step 17.4)
+  B: pixels with a channel at 999 nits or more 1; hard edges 128 (median step 17.5)
+  places seen: 134 of 148
+  of the 75 places with no burnt site: 61 seen, median largest difference 22.8; the others: 73 of 73, 70.2
+control: same picture 0.000; 2 % more light, share over 0.1: 1.00, median 0.74
+
+size (9504, 6336) pixels over 1: 14763785, over 3: 623902, over 10: 68626
+  spots over 3: 311691, of 4 px or more: 3587
+  spots over 10: 1514, of 4 px or more: 437
+  A: pixels with a channel at 999 nits or more 38; hard edges 126 (median step 14.0)
+  B: pixels with a channel at 999 nits or more 0; hard edges 125 (median step 14.0)
+  places seen: 122 of 127
+control: same picture 0.000; 2 % more light, share over 0.1: 1.00, median 0.76
+
+size (2546, 1697) pixels over 1: 341279, over 3: 7159, over 10: 733
+  spots over 3: 5769, of 4 px or more: 55
+  spots over 10: 57, of 4 px or more: 30
+  A: pixels with a channel at 999 nits or more 0; hard edges 246 (median step 24.7)
+  B: pixels with a channel at 999 nits or more 0; hard edges 247 (median step 24.7)
+  places seen: 134 of 148
+  of the 75 places with no burnt site: 62 seen, median largest difference 6.6; the others: 72 of 73, 38.3
+control: same picture 0.000; 2 % more light, share over 0.1: 1.00, median 0.76
+
+size (2546, 1697) pixels over 1: 1095128, over 3: 44371, over 10: 4259
+  spots over 3: 24488, of 4 px or more: 390
+  spots over 10: 212, of 4 px or more: 87
+  A: pixels with a channel at 999 nits or more 3; hard edges 248 (median step 22.4)
+  B: pixels with a channel at 999 nits or more 0; hard edges 247 (median step 22.4)
+  places seen: 125 of 127
+key-wing-0stops_x1745_y3189_400x1.png origin (1745, 3189) size 400 scale 1 stops 0; differs from the first by up to 7.9, 8.5, 10.9 nits; peak 244, 244, 244, 244 nits
+key-wing-2stops_x1745_y3189_400x1.png origin (1745, 3189) size 400 scale 1 stops 2; differs from the first by up to 7.9, 8.5, 10.9 nits; peak 244, 244, 244, 244 nits
+key-antenna-edge-2stops_x8560_y5300_400x1.png origin (8560, 5300) size 400 scale 1 stops 2; differs from the first by up to 6.6, 8.7, 6.6 nits; peak 266, 263, 263, 263 nits
+rolloff-rim-tone_x1950_y1050_400x1.png origin (1950, 1050) size 400 scale 1 stops tone; differs from the first by up to 561.7, 566.8 nits; peak 604, 842, 1017 nits
+rolloff-rim-tone_x2190_y1380_60x6.png origin (2190, 1380) size 60 scale 6 stops tone; differs from the first by up to 461.0, 541.7 nits; peak 542, 842, 1017 nits
+rolloff-rimtop-tone_x2070_y1230_60x6.png origin (2070, 1230) size 60 scale 6 stops tone; differs from the first by up to 499.3, 527.2 nits; peak 604, 604, 913 nits
+rolloff-eye-tone_x7409_y1387_60x6.png origin (7409, 1387) size 60 scale 6 stops tone; differs from the first by up to 489.4, 488.0 nits; peak 577, 626, 632 nits
+rolloff-wing-tone_x1011_y1724_60x6.png origin (1011, 1724) size 60 scale 6 stops tone; differs from the first by up to 416.4, 416.4 nits; peak 522, 562, 552 nits
+rolloff-flake-tone_x3210_y5090_60x6.png origin (3210, 5090) size 60 scale 6 stops tone; differs from the first by up to 158.2, 174.0 nits; peak 537, 667, 567 nits
+rolloff-hair-tone_x5602_y4818_60x6.png origin (5602, 4818) size 60 scale 6 stops tone; differs from the first by up to 534.0, 570.1 nits; peak 577, 990, 1026 nits
+rolloff-eyeedge-tone_x7801_y3661_60x6.png origin (7801, 3661) size 60 scale 6 stops tone; differs from the first by up to 415.9, 426.7 nits; peak 604, 667, 620 nits

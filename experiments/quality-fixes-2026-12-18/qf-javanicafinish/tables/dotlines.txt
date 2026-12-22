@@ -1,0 +1,28 @@
+== one pass: 7157 dots in 20 tiles, 1312 a megapixel
+  on a line, best direction 39.4 %, other directions 13.4 %, over chance 30.3 %
+  scattered at random:       13.0 %, 8.7 %, 4.7 %;  with a third planted in lines: 38.2 %, 8.9 %, 32.2 %
+    tile (8320,    0):  923 dots, best direction 145 degrees (away from the middle of the frame: 144), 46 % against 20 %
+    tile (8320,  640):  729 dots, best direction 150 degrees (away from the middle of the frame: 150), 55 % against 21 %
+    tile (6400,    0):  708 dots, best direction 125 degrees (away from the middle of the frame: 125), 47 % against 18 %
+    tile (7680, 4480):  674 dots, best direction  30 degrees (away from the middle of the frame:  27), 44 % against 13 %
+    tile (5760,    0):  539 dots, best direction 115 degrees (away from the middle of the frame: 115), 37 % against 11 %
+    tile (7040,    0):  471 dots, best direction 130 degrees (away from the middle of the frame: 132), 41 % against 15 %
+    tile (1280,    0):  435 dots, best direction  40 degrees (away from the middle of the frame:  42), 29 % against 8 %
+    tile (7040, 5120):  366 dots, best direction  45 degrees (away from the middle of the frame:  41), 39 % against 13 %
+    tile (8320, 1280):  328 dots, best direction 160 degrees (away from the middle of the frame: 158), 31 % against 14 %
+    tile (1920,    0):  306 dots, best direction  45 degrees (away from the middle of the frame:  49), 21 % against 7 %
+  band beside the animal, 400 px at (8850, 3700): light x1e6 5/50/95 % -12.1 37.0 72.9, at or under zero 13.0 %
+== three passes: 22043 dots in 19 tiles, 4124 a megapixel
+  on a line, best direction 70.7 %, other directions 57.5 %, over chance 31.1 %
+  scattered at random:       53.9 %, 45.3 %, 16.7 %;  with a third planted in lines: 59.3 %, 44.7 %, 25.9 %
+    tile (8320,    0): 2809 dots, best direction 135 degrees (away from the middle of the frame: 144), 80 % against 70 %
+    tile (6400,    0): 2330 dots, best direction 135 degrees (away from the middle of the frame: 125), 73 % against 64 %
+    tile (7680, 4480): 1999 dots, best direction  45 degrees (away from the middle of the frame:  27), 71 % against 61 %
+    tile (8320,  640): 1907 dots, best direction 135 degrees (away from the middle of the frame: 150), 76 % against 65 %
+    tile (5760,    0): 1727 dots, best direction 110 degrees (away from the middle of the frame: 115), 70 % against 53 %
+    tile (1280,    0): 1722 dots, best direction  45 degrees (away from the middle of the frame:  42), 66 % against 49 %
+    tile (7040,    0): 1649 dots, best direction 135 degrees (away from the middle of the frame: 132), 74 % against 62 %
+    tile (7040, 5120): 1286 dots, best direction  45 degrees (away from the middle of the frame:  41), 73 % against 58 %
+    tile (1920,    0): 1189 dots, best direction  45 degrees (away from the middle of the frame:  49), 60 % against 44 %
+    tile (8320, 4480):  977 dots, best direction  45 degrees (away from the middle of the frame:  23), 74 % against 58 %
+  band beside the animal, 400 px at (8884, 3711): light x1e6 5/50/95 % -18.4 0.6 70.7, at or under zero 25.7 %

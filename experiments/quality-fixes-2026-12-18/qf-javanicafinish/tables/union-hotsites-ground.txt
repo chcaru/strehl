@@ -1,0 +1,60 @@
+> groundlook.py C:/strehl-scratch/impl/qf-javanicafinish/work one pass=C:/strehl-scratch/impl/qf-javanicafinish/runs/p1 hot sites corrected=C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-hs=C:/strehl-scratch/impl/qf-javanicafinish/work/reg-u3h.json
+== one pass
+  median light x1e6: ground 129.3; by patch: right 0.6 (rgb -16 6 30), right-low 24.7 (rgb -14 28 13), low 116.1 (rgb 22 140 208), top-right 209.2 (rgb 186 202 347), left 218.3 (rgb 219 206 349)
+  by distance from the animal: 15-30 px 211.9, 30-60 px 146.8, 60-120 px 138.6, 120-240 px 93.9, 240-480 px 107.0, 480-960 px 151.6, 960-2000 px 163.1
+  deviation x1e6 by scale: 0-1 px 14.19, 1-2 px 5.06, 2-4 px 3.76, 4-8 px 2.72, 8-16 px 2.04, 16-32 px 2.52
+  32 px blocks: 10515; median light 5/50/95 % x1e6 16.5 122.0 311.7; at or under zero 0.72 %; p95 over median 10/50/90 % 1.05 1.22 2.16; flat (1.5) 70.9 %
+    floor at 5 % of the frame 58.8: of the ground blocks dark enough 48.2 %, flat enough 70.9 %, both 20.0 %
+    floor at 10 % of the frame 124.2: of the ground blocks dark enough 86.7 %, flat enough 70.9 %, both 58.3 %
+    floor at 15 % of the frame 162.0: of the ground blocks dark enough 94.6 %, flat enough 70.9 %, both 66.2 %
+    floor at 20 % of the frame 294.7: of the ground blocks dark enough 99.3 %, flat enough 70.9 %, both 70.9 %
+    floor at 25 % of the frame 564.0: of the ground blocks dark enough 99.3 %, flat enough 70.9 %, both 70.9 %
+  dots over 8 deviations (151.0 x1e6): 1644 a megapixel; over a fixed 50 x1e6: 18712 a megapixel
+  bright dots (over 4 deviations) cover 1.63 % of the ground; flat blocks with them 70.9 %, with them filled in 72.3 %; the same on ground over 60 x1e6: 93.2 % and 93.1 % of 7606
+  depth map float32 range 10.639333 104.75079 different values on the ground 93
+  period 3: light by index modulo 3 [-0.2326, -0.2391, -0.1837], spread 0.0554; shuffled, 95 % under 0.0091; planted 5 %: 0.0489; cells deviate by 0.239
+== hot sites corrected
+  median light x1e6: ground 101.8; by patch: right -0.2 (rgb -3 -0 22), right-low 0.4 (rgb -7 4 2), low 89.0 (rgb -6 103 197), top-right 233.1 (rgb 218 224 366), left 270.9 (rgb 284 258 413)
+  by distance from the animal: 15-30 px 158.0, 30-60 px 139.9, 60-120 px 71.9, 120-240 px 69.5, 240-480 px 97.0, 480-960 px 155.4, 960-2000 px 168.6
+  deviation x1e6 by scale: 0-1 px 12.79, 1-2 px 5.89, 2-4 px 4.50, 4-8 px 3.21, 8-16 px 2.43, 16-32 px 2.79
+  32 px blocks: 10118; median light 5/50/95 % x1e6 -2.9 106.0 322.8; at or under zero 7.02 %; p95 over median 10/50/90 % 1.05 1.25 3.95; flat (1.5) 56.8 %
+    floor at 5 % of the frame 35.4: of the ground blocks dark enough 35.1 %, flat enough 56.8 %, both 2.3 %
+    floor at 10 % of the frame 107.1: of the ground blocks dark enough 76.5 %, flat enough 56.8 %, both 40.4 %
+    floor at 15 % of the frame 164.7: of the ground blocks dark enough 88.1 %, flat enough 56.8 %, both 51.9 %
+    floor at 20 % of the frame 314.6: of the ground blocks dark enough 93.0 %, flat enough 56.8 %, both 56.8 %
+    floor at 25 % of the frame 596.1: of the ground blocks dark enough 93.0 %, flat enough 56.8 %, both 56.8 %
+  dots over 8 deviations (146.0 x1e6): 3344 a megapixel; over a fixed 50 x1e6: 23780 a megapixel
+  bright dots (over 4 deviations) cover 2.62 % of the ground; flat blocks with them 56.8 %, with them filled in 60.1 %; the same on ground over 60 x1e6: 92.4 % and 95.1 % of 6061
+  depth map float32 range 16.159834 315.1445 different values on the ground 258
+  period 3: light by index modulo 3 [-0.2919, -0.252, -0.273], spread 0.0400; shuffled, 95 % under 0.0145; planted 5 %: 0.0900; cells deviate by 0.343
+exit 0
+> dotlines.py C:/strehl-scratch/impl/qf-javanicafinish/work one pass=C:/strehl-scratch/impl/qf-javanicafinish/runs/p1 hot sites corrected=C:/strehl-scratch/impl/qf-javanicafinish/runs/u3-hs=C:/strehl-scratch/impl/qf-javanicafinish/work/reg-u3h.json
+== one pass: 7157 dots in 20 tiles, 1312 a megapixel
+  on a line, best direction 39.4 %, other directions 13.4 %, over chance 30.3 %
+  scattered at random:       13.0 %, 8.7 %, 4.7 %;  with a third planted in lines: 38.2 %, 8.9 %, 32.2 %
+    tile (8320,    0):  923 dots, best direction 145 degrees (away from the middle of the frame: 144), 46 % against 20 %
+    tile (8320,  640):  729 dots, best direction 150 degrees (away from the middle of the frame: 150), 55 % against 21 %
+    tile (6400,    0):  708 dots, best direction 125 degrees (away from the middle of the frame: 125), 47 % against 18 %
+    tile (7680, 4480):  674 dots, best direction  30 degrees (away from the middle of the frame:  27), 44 % against 13 %
+    tile (5760,    0):  539 dots, best direction 115 degrees (away from the middle of the frame: 115), 37 % against 11 %
+    tile (7040,    0):  471 dots, best direction 130 degrees (away from the middle of the frame: 132), 41 % against 15 %
+    tile (1280,    0):  435 dots, best direction  40 degrees (away from the middle of the frame:  42), 29 % against 8 %
+    tile (7040, 5120):  366 dots, best direction  45 degrees (away from the middle of the frame:  41), 39 % against 13 %
+    tile (8320, 1280):  328 dots, best direction 160 degrees (away from the middle of the frame: 158), 31 % against 14 %
+    tile (1920,    0):  306 dots, best direction  45 degrees (away from the middle of the frame:  49), 21 % against 7 %
+  band beside the animal, 400 px at (8850, 3700): light x1e6 5/50/95 % -12.1 37.0 72.9, at or under zero 13.0 %
+== hot sites corrected: 13210 dots in 19 tiles, 2471 a megapixel
+  on a line, best direction 47.4 %, other directions 32.5 %, over chance 22.3 %
+  scattered at random:       31.3 %, 24.4 %, 9.5 %;  with a third planted in lines: 47.1 %, 24.3 %, 29.9 %
+    tile (8320,    0): 1639 dots, best direction 135 degrees (away from the middle of the frame: 144), 60 % against 41 %
+    tile (6400,    0): 1504 dots, best direction 120 degrees (away from the middle of the frame: 125), 53 % against 41 %
+    tile (5760,    0): 1105 dots, best direction 110 degrees (away from the middle of the frame: 115), 49 % against 32 %
+    tile (1280,    0): 1094 dots, best direction  45 degrees (away from the middle of the frame:  42), 44 % against 28 %
+    tile (7680, 4480): 1008 dots, best direction  30 degrees (away from the middle of the frame:  27), 38 % against 30 %
+    tile (7040,    0):  974 dots, best direction 135 degrees (away from the middle of the frame: 132), 47 % against 33 %
+    tile (8320,  640):  955 dots, best direction 135 degrees (away from the middle of the frame: 150), 46 % against 32 %
+    tile (1920,    0):  906 dots, best direction  45 degrees (away from the middle of the frame:  49), 46 % against 32 %
+    tile (7040, 5120):  737 dots, best direction  45 degrees (away from the middle of the frame:  41), 47 % against 31 %
+    tile (7040, 4480):  656 dots, best direction  45 degrees (away from the middle of the frame:  32), 40 % against 24 %
+  band beside the animal, 400 px at (8883, 3712): light x1e6 5/50/95 % -16.5 0.6 70.4, at or under zero 24.3 %
+exit 0

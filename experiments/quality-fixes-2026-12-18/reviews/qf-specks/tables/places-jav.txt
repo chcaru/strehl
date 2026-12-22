@@ -1,0 +1,20 @@
+black ground and shade, under 10 DN    over 60 DN  83, over 129 DN  35, repaired  35 (100 %, 90 to 100) | in the master over 20 DN: off  42 on  22; over 60: off  27 on   8; over 200: off 10 on  1
+dim body, 10 to 60                     over 60 DN 100, over 129 DN  47, repaired  23 (49 %, 34 to 64) | in the master over 20 DN: off  43 on  30; over 60: off  30 on  17; over 200: off 17 on  4
+lit, 60 to 300                         over 60 DN  79, over 129 DN  48, repaired   8 (17 %,  7 to 30) | in the master over 20 DN: off  47 on  45; over 60: off  40 on  38; over 200: off 30 on 28
+bright, over 300                       over 60 DN  77, over 129 DN  48, repaired   0 ( 0 %,  0 to  7) | in the master over 20 DN: off  73 on  73; over 60: off  73 on  73; over 200: off 72 on 72
+all                                    over 60 DN 339, over 129 DN 178, repaired  66 (37 %, 30 to 45) | in the master over 20 DN: off 205 on 170; over 60: off 170 on 136; over 200: off 129 on 105
+the strongest left in the finished picture with the switch on: X Y, off, on, plane shot x y rise light
+   7162  1483  15235 15235  [47, 2, 7053, 1559, 254, 1883] 
+   2851  6321  15104 15104  [67, 2, 2911, 6221, 402, 1705] 
+   5821   603  12293 12293  [33, 2, 5763, 743, 391, 2786] 
+   6179  1528  11512 11512  [53, 2, 6121, 1595, 164, 2413] 
+   7530  3029   9149  9149  [47, 0, 7403, 3035, 99, 1670] 
+   7530  3027   8961  8961  [51, 0, 7411, 3033, 86, 1143] 
+   6819  3622   7651  7651  [55, 2, 6737, 3603, 141, 1168] 
+   6731  2985   7169  7169  [59, 1, 6657, 2991, 121, 1130] 
+   5816   964   6038  6038  [47, 3, 5769, 1065, 160, 561] 
+   8861  4992   5976  5976  [7, 2, 8561, 4851, 225, 1446] 
+   3394   112   5960  5960  [15, 1, 3489, 317, 91, 2445] 
+   6162  1267   5141  5141  [47, 2, 6099, 1353, 140, 2145] 
+   2961  4739   4998  4998  [77, 1, 3003, 4701, 192, 1796] 
+   4414   865   4563  4563  [51, 1, 4429, 963, 185, 1644] 

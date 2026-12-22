@@ -1,0 +1,81 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-unionnoise/experiments/quality-fixes-2026-12-18/qf-unionnoise/scripts/steps.py C:/strehl-scratch/impl/qf-unionnoise/batches/s-q1.txt
+env: 
+start 2026-12-22 10:29:57 available_gb 44.4
+
+$ noise.py lum C:/strehl-scratch/impl/qf-unionnoise/lum/p1.npy C:/strehl-scratch/impl/qf-unionnoise/runs/p1/master.tiff   (10:29:57)
+
+$ noise.py lum C:/strehl-scratch/impl/qf-unionnoise/lum/p2.npy C:/strehl-scratch/impl/qf-unionnoise/runs/p2/master.tiff   (10:29:57)
+
+$ noise.py lum C:/strehl-scratch/impl/qf-unionnoise/lum/p3.npy C:/strehl-scratch/impl/qf-unionnoise/runs/p3/master.tiff   (10:29:58)
+
+$ noise.py lum C:/strehl-scratch/impl/qf-unionnoise/lum/u.npy C:/strehl-scratch/impl/qf-unionnoise/runs/u/master.tiff   (10:29:58)
+
+$ noise.py split C:/strehl-scratch/impl/qf-unionnoise/tables/split-masters.json C:/strehl-scratch/impl/qf-unionnoise/tables/nits.json C:/strehl-scratch/impl/qf-unionnoise/lum/p1.npy C:/strehl-scratch/impl/qf-unionnoise/lum/p2.npy C:/strehl-scratch/impl/qf-unionnoise/lum/p3.npy u=C:/strehl-scratch/impl/qf-unionnoise/lum/u.npy   (10:29:59)
+{'gain to a': [0.968116819858551, 0.953313946723938], 'shift of b left in 128 px tiles, px, median and 90th': [0.572, 0.84], 'gain to a, others': {'u': 0.9833104610443115}}
+
+fine, under 1 px, flattest tenth: % of the light
+                    blocks              spatial a               temporal    temporal, shift out             common a b spatial, mean of a b c              spatial u
+  open ground          758                  29.47                  30.04                  30.05                   1.64                  16.41                  42.84
+  0.05 to 0.15 nits     275                   8.53                   8.69                   8.69                   0.59                   4.86                  13.79
+  0.15 to 0.4 nits     603                  14.61                  10.24                   9.97                   9.12                  10.95                  15.84
+  0.4 to 1 nits        947                  28.49                  14.09                  10.86                  24.25                  25.76                  27.82
+  1 to 3 nits         1374                  29.57                  13.83                  10.82                  25.63                  27.16                  29.99
+  3 to 10 nits         704                  26.09                  11.73                   9.31                   22.4                   23.8                  26.02
+  10 to 30 nits        180                  11.93                   4.81                   3.75                   10.9                   11.5                  12.37
+
+fine, under 1 px, middle fifth: % of the light
+                    blocks              spatial a               temporal    temporal, shift out             common a b spatial, mean of a b c              spatial u
+  open ground         1516                  49.91                  51.32                  51.42                   3.63                  31.38                  81.06
+  0.05 to 0.15 nits     549                   28.6                  15.21                  14.08                  24.59                  26.39                  31.89
+  0.15 to 0.4 nits    1206                  43.23                  18.39                  15.22                  38.49                  40.42                   43.3
+  0.4 to 1 nits       1893                  56.72                  21.24                  15.43                  52.26                  54.25                  56.45
+  1 to 3 nits         2746                  47.75                   30.3                  27.67                  40.88                  46.02                  48.95
+  3 to 10 nits        1408                   30.4                  11.61                   8.48                  27.95                  29.46                  31.48
+  10 to 30 nits        358                  20.29                   7.61                   5.66                  18.65                  19.62                  21.18
+
+fine, under 1 px, all but the loudest 2 %: % of the light
+                    blocks              spatial a               temporal    temporal, shift out             common a b spatial, mean of a b c              spatial u
+  open ground         7426                  46.91                  48.24                   48.3                   2.28                  27.98                  72.26
+  0.05 to 0.15 nits    2694                  55.18                  28.26                  23.14                  47.69                  50.82                  58.26
+  0.15 to 0.4 nits    5907                  58.99                  25.76                  20.31                  51.51                  53.66                  57.64
+  0.4 to 1 nits       9273                  52.53                  20.59                  15.28                  48.09                  50.14                  52.76
+  1 to 3 nits        13457                  44.81                  20.45                  16.65                  40.52                  43.13                  45.62
+  3 to 10 nits        6897                   32.5                  12.72                   9.43                  29.64                  31.19                  33.25
+  10 to 30 nits       1755                  21.64                   8.18                   6.25                   19.8                  20.79                  22.48
+
+1 to 2 px, flattest tenth: % of the light
+                    blocks              spatial a               temporal    temporal, shift out             common a b spatial, mean of a b c              spatial u
+  open ground          758                  11.42                  11.39                   11.4                   0.26                    6.2                  15.45
+  0.05 to 0.15 nits     275                   3.03                   3.06                   3.06                   0.23                   1.71                   4.81
+  0.15 to 0.4 nits     603                  13.99                   4.92                   3.87                  13.02                  13.53                  14.23
+  0.4 to 1 nits        947                  40.39                  11.86                   6.14                  38.81                  39.66                  40.87
+  1 to 3 nits         1374                  55.36                  31.18                  27.47                  57.63                  59.28                  56.53
+  3 to 10 nits         704                   33.8                   8.26                   4.05                   32.3                  32.94                   33.9
+  10 to 30 nits        180                  15.58                   3.47                    2.0                  15.21                  15.65                  16.28
+
+1 to 2 px, middle fifth: % of the light
+                    blocks              spatial a               temporal    temporal, shift out             common a b spatial, mean of a b c              spatial u
+  open ground         1516                  13.76                  16.71                  16.72                  -2.17                   9.93                  25.21
+  0.05 to 0.15 nits     549                  23.11                   7.45                   5.06                  21.75                  22.07                  22.69
+  0.15 to 0.4 nits    1206                  89.81                  22.54                  10.56                  85.87                  86.97                  88.31
+  0.4 to 1 nits       1893                  67.32                  16.88                   7.44                  65.27                  66.26                  67.32
+  1 to 3 nits         2746                  47.59                  11.11                   5.15                  46.18                  47.28                  48.35
+  3 to 10 nits        1408                  30.78                   7.43                   3.58                  29.82                  30.59                   31.3
+  10 to 30 nits        358                  22.54                   5.54                   2.86                  21.78                  22.33                  23.06
+
+1 to 2 px, all but the loudest 2 %: % of the light
+                    blocks              spatial a               temporal    temporal, shift out             common a b spatial, mean of a b c              spatial u
+  open ground         7426                  15.78                  16.72                  16.75                  -1.22                   9.59                  25.17
+  0.05 to 0.15 nits    2694                  68.49                  20.99                  11.47                  65.49                  67.16                  69.21
+  0.15 to 0.4 nits    5907                  79.44                  21.95                  10.98                  74.72                  75.27                  76.39
+  0.4 to 1 nits       9273                  65.85                   15.6                   6.95                  63.98                  64.98                  66.05
+  1 to 3 nits        13457                  53.82                  15.44                  10.22                  52.68                  53.82                  54.41
+  3 to 10 nits        6897                  38.83                   9.36                   4.46                  37.59                  38.45                  39.36
+  10 to 30 nits       1755                  24.36                   5.71                   3.02                  23.58                  24.13                  24.86
+
+$ focus.py choose C:/strehl-scratch/impl/qf-unionnoise/lum/u.npy C:/strehl-scratch/impl/qf-unionnoise/tables/nits.json C:/strehl-scratch/impl/qf-unionnoise/runs/u/result.depth.tif   (10:30:24)
+0.4 to 1 nits blocks 9411 {0: 2, 15: 19, 30: 26, 45: 25, 60: 42, 75: 141, 90: 141, 105: 123, 120: 142, 135: 296, 150: 291, 165: 667, 180: 770, 195: 816, 210: 2055, 225: 1518, 240: 623, 255: 626, 270: 667, 285: 342, 300: 79}
+1 to 3 nits blocks 13658 {0: 30, 15: 108, 30: 60, 45: 86, 60: 162, 75: 238, 90: 267, 105: 385, 120: 622, 135: 1063, 150: 1224, 165: 1444, 180: 1931, 195: 1865, 210: 1640, 225: 981, 240: 609, 255: 396, 270: 333, 285: 188, 300: 26}
+3 to 10 nits blocks 7117 {0: 31, 15: 118, 30: 50, 45: 80, 60: 117, 75: 126, 90: 126, 105: 257, 120: 369, 135: 672, 150: 996, 165: 758, 180: 859, 195: 971, 210: 467, 225: 367, 240: 347, 255: 234, 270: 101, 285: 66, 300: 5}
+
+exit 0 stopped '' lowest_available_gb 40.7 peak_private_gb 4.58 end 2026-12-22 10:30:25

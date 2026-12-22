@@ -41,7 +41,8 @@ addresses. Never commit them. Read them only through the scripts named below.
   `%LOCALAPPDATA%\Strehl\holds.json`
   names the hold program `%LOCALAPPDATA%\Strehl\hold-programs\heating-hold.py`, which the desktop runs
   with the
-  word hold (Heat 15 C), release (Heat 21 C) or check. Never print either file's commands.
+  word hold (Heat 15 C), release (the setting found at the hold, never a fixed value) or check. Never
+  print either file's commands.
 - **The product path:** a stack started with Start, through the host, with the owner's error correction,
   the
   holds and managed power. The desktop runs the hold program and the checker (error correction's
@@ -88,7 +89,7 @@ Write scripts with the Write tool, not shell heredocs: apostrophes break them he
 ## 2. The safety order (a checklist)
 
 The camera is never left on: not idle, not faulted, not between parts of a session. Every exit and every
-failure path ends with camera plug off, lamp plug off, the heater as found (Heat 21 C), no hold held, no
+failure path ends with camera plug off, lamp plug off, the heater at the setting found, no hold held, no
 alert.
 
 1. **Scratch and capture folders.** For session `nightN`: `mkdir C:\strehl-scratch\impl\rig-nightN\s`,
@@ -153,7 +154,7 @@ alert.
    1. Release the stand. Close the test desktop with `desk.py helper shutdown`.
    2. Put the camera's exposure back as found. Run `day2.settings()` (camera connected).
    3. `rigx.cmd('disconnect')`, then cut and read both plugs.
-   4. Read the thermostat (Heat 21) and the holds (nothing held, no alert).
+   4. Read the thermostat (the setting found) and the holds (nothing held, no alert).
    5. Touch `STOP-THERMO` and `STOP-D3LOG`, then stop the dead-man by pid.
    6. Compare the owner's files (section 5). Delete the scratch copies of the owner's settings.
 
@@ -161,7 +162,8 @@ alert.
 
 - **How the owner uses it:** a Start applies it (Heat 15). The host waits the settle (900 s) before the
   first
-  exposure. The stack's end releases it (Heat 21). The cap is 90 minutes from hold-on; at the cap the
+  exposure. The stack's end releases it (back to the setting found at the
+  hold). The cap is 90 minutes from hold-on; at the cap the
   host
   releases it even mid-capture, and the stack is marked from that shot with the reason `cap`.
 - **What a hold does not touch:** a hold lowers the Heat target only, and relies on the thermostat's fan
@@ -176,13 +178,14 @@ alert.
 - **A Start takes a stand over** (`adopt`: it stops being standing and belongs to the run). The stack's
   end
   releases it. So a second Start pays the full settle again.
-- **Release a stand:** `desk.py helper hold release-standing`. Then read the thermostat for Heat 21.
+- **Release a stand:** `desk.py helper hold release-standing`. Then read the thermostat for the setting
+  found at the hold.
 - **Forcing the furnace** (probes only, at most 6 minutes, never above 23 C): run
   `%LOCALAPPDATA%\Strehl\hold-programs\t6-heat-target.py 23` with the T6 folder's `homekit-venv` python
   and `-I -B`.
   Watch `state` go to 1. It prints one line of mode, target, state and indoor only.
-  - Stop the furnace by standing the hold (Heat 15). Setting Heat 21 does not stop it when the house
-    reads below 21.
+  - Stop the furnace by standing the hold (Heat 15). Giving back the setting found does not stop it
+    when the house reads below that setting.
   - Read the stop time from the thermostat (`state` 0) at a few seconds' interval, as `n6probe.py` does.
 - **Settle facts (unreviewed):** frames smear while the furnace runs and for about 8 to 9 minutes after
   it stops.
@@ -275,7 +278,8 @@ hold the pairing key.
 - The lamp was first lit about 7 minutes after the furnace stop on night 6. The lamp's warm-up and the
   furnace's
   aftermath overlapped. Light the lamp before the furnace runs.
-- The house heats at Heat 21 whenever it reads below 21. A release can start the furnace. Read `state`
+- The furnace runs whenever the house reads below the thermostat's setting. A release can
+  start the furnace. Read `state`
   after
   every release.
 - A deadline already past today fired the dead-man at once (night 3). `deadman2.py` now takes it as
@@ -404,7 +408,7 @@ with
 
 **Hand-back to the root** (SendMessage to main as well if asked), restore evidence first:
 
-1. Camera plug off, lamp plug off, thermostat Heat 21 read from the thermostat, no hold, no alert, with
+1. Camera plug off, lamp plug off, the setting found read from the thermostat, no hold, no alert, with
    times.
 2. What was shot: folders, plane counts, sizes, times after the furnace stop.
 3. A first look, marked unreviewed.
