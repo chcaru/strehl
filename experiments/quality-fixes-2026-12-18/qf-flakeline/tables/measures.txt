@@ -1,0 +1,252 @@
+$ python -B line.py runs/base/master.tiff runs/layeroff/master.tiff runs/nosplit/master.tiff runs/rim/master.tiff runs/restoreoff/master.tiff runs/nohl/master.tiff runs/varbase/master.tiff runs/rank/master.tiff runs/rank2/master.tiff runs/rank3/master.tiff runs/jav-g400/master.tiff
+flakes px [3201. 3992.], outline 696 px
+0.6 s raws     dark line on   0.9 % of the outline; median light 0..6 px out x1000 [102  83  64  53  44  37  32  28  25  22  20  18  17]; inside 6 to 12 px: 0.749 (x1.000 of the 0.6 s)
+6 s raws       dark line on   0.9 % of the outline; median light 0..6 px out x1000 [101  82  65  53  44  37  32  28  25  22  20  18  17]; inside 6 to 12 px: 0.760 (x1.012 of the 0.6 s)
+base           dark line on  20.8 % of the outline; median light 0..6 px out x1000 [43 42 41 41 40 33 27 23 21 20 19 17 15]; inside 6 to 12 px: 0.629 (x0.843 of the 0.6 s)
+layeroff       dark line on  20.8 % of the outline; median light 0..6 px out x1000 [43 42 41 41 40 33 27 23 21 20 19 17 15]; inside 6 to 12 px: 0.629 (x0.843 of the 0.6 s)
+nosplit        dark line on  20.8 % of the outline; median light 0..6 px out x1000 [43 42 41 41 40 33 27 23 21 20 19 17 15]; inside 6 to 12 px: 0.629 (x0.843 of the 0.6 s)
+rim            dark line on  20.8 % of the outline; median light 0..6 px out x1000 [43 42 41 41 40 33 27 23 21 20 19 17 15]; inside 6 to 12 px: 0.629 (x0.843 of the 0.6 s)
+restoreoff     dark line on   0.6 % of the outline; median light 0..6 px out x1000 [62 55 50 47 42 37 32 28 25 22 20 19 17]; inside 6 to 12 px: 0.613 (x0.824 of the 0.6 s)
+nohl           dark line on   0.6 % of the outline; median light 0..6 px out x1000 [87 71 55 45 38 32 28 26 23 21 19 17 16]; inside 6 to 12 px: 0.795 (x1.055 of the 0.6 s)
+varbase        dark line on   1.3 % of the outline; median light 0..6 px out x1000 [85 68 52 43 36 31 27 24 21 20 18 17 15]; inside 6 to 12 px: 0.821 (x1.087 of the 0.6 s)
+rank           dark line on   0.9 % of the outline; median light 0..6 px out x1000 [94 75 58 50 42 38 33 30 27 25 23 21 20]; inside 6 to 12 px: 0.822 (x1.096 of the 0.6 s)
+rank2          dark line on   1.9 % of the outline; median light 0..6 px out x1000 [86 69 52 44 38 33 29 26 23 21 19 18 16]; inside 6 to 12 px: 0.810 (x1.078 of the 0.6 s)
+rank3          dark line on   1.9 % of the outline; median light 0..6 px out x1000 [86 69 52 44 38 33 29 26 23 21 19 18 16]; inside 6 to 12 px: 0.810 (x1.077 of the 0.6 s)
+jav-g400       dark line on   1.9 % of the outline; median light 0..6 px out x1000 [86 68 52 44 38 33 29 26 23 21 19 18 16]; inside 6 to 12 px: 0.810 (x1.075 of the 0.6 s)
+
+$ python -B halo.py runs/base/master.tiff runs/layeroff/master.tiff runs/nosplit/master.tiff runs/rim/master.tiff runs/restoreoff/master.tiff runs/nohl/master.tiff runs/varbase/master.tiff runs/rank/master.tiff runs/rank2/master.tiff runs/rank3/master.tiff runs/jav-g400/master.tiff
+px out          <1     <2     <3     <4     <6     <8    <11    <15    <20    <30    <45    <70
+0.6 s raws   102.0   61.1   42.7   30.0   20.1   14.0   10.3    8.0    6.6    5.0    4.4    3.3  mean  104.3   60.8   42.6   30.5   20.6   14.7   11.4    9.2   10.0   13.5   10.4    4.2
+6 s raws     100.9   60.7   42.4   29.6   20.0   14.1   10.4    7.8    6.4    4.9    4.3    3.2  mean  104.7   60.7   42.4   30.4   20.5   14.7   11.4    9.1    9.8   13.4   10.4    4.2
+base          43.2   40.8   41.1   23.6   18.6   13.0    9.9    7.8    6.4    4.8    4.1    3.0  mean   51.7   41.4   39.6   24.9   18.8   13.5   11.2    8.9   10.0   14.2   10.6    3.7
+layeroff      43.2   40.8   41.1   23.6   18.6   13.0    9.9    7.8    6.4    4.8    4.1    3.0  mean   51.7   41.4   39.6   24.9   18.8   13.5   11.2    8.9   10.0   14.2   10.6    3.7
+nosplit       43.2   40.8   41.1   23.6   18.6   13.0    9.9    7.8    6.4    4.8    4.1    3.0  mean   51.7   41.4   39.6   24.9   18.8   13.5   11.2    8.9   10.0   14.2   10.6    3.7
+rim           43.2   40.8   41.1   23.6   18.6   13.0    9.9    7.8    6.4    4.8    4.1    3.0  mean   51.7   41.4   39.6   24.9   18.8   13.5   11.2    8.9   10.0   14.2   10.6    3.7
+restoreoff    61.7   49.4   41.6   29.6   20.1   14.5   10.6    8.0    6.5    4.8    4.2    3.0  mean   69.1   48.6   40.5   29.9   20.7   15.0   11.7    9.1    9.8   13.6   10.1    3.6
+nohl          87.2   50.7   36.7   27.0   19.2   13.4    9.9    7.8    6.4    4.8    4.1    3.0  mean   91.6   50.3   36.8   27.6   19.9   14.0   11.2    9.1   10.2   14.4   10.7    3.7
+varbase       85.1   47.9   34.8   25.2   17.8   13.1    9.9    7.8    6.4    4.8    4.1    3.0  mean   89.2   47.6   34.6   25.7   18.4   13.6   11.2    9.0   10.1   14.3   10.7    3.7
+rank          94.3   54.7   41.2   31.3   22.8   16.4   11.3    8.6    6.6    4.8    4.1    3.0  mean   97.4   54.1   41.0   32.1   24.2   17.7   13.6   10.6   10.8   14.5   10.7    3.7
+rank2         86.4   48.0   37.3   27.2   19.5   13.9   10.4    8.2    6.5    4.8    4.1    3.0  mean   90.5   48.6   36.6   27.9   20.3   15.0   12.0    9.6   10.3   14.4   10.7    3.7
+rank3         86.3   48.0   37.2   27.2   19.5   13.8   10.4    8.2    6.5    4.8    4.1    3.0  mean   90.5   48.5   36.6   27.8   20.2   15.0   12.0    9.6   10.3   14.4   10.7    3.7
+jav-g400      86.3   48.0   37.2   27.2   19.5   13.8   10.4    8.2    6.5    4.8    4.1    3.0  mean   90.4   48.5   36.6   27.8   20.2   14.9   12.0    9.6   10.3   14.4   10.7    3.7
+
+$ python -B places.py runs/base/master.tiff runs/layeroff/master.tiff runs/nosplit/master.tiff runs/rim/master.tiff runs/restoreoff/master.tiff runs/nohl/master.tiff runs/varbase/master.tiff runs/rank/master.tiff runs/rank2/master.tiff runs/rank3/master.tiff runs/jav-g400/master.tiff
+raw 0.6 s x10         0.875         0.740         0.576         0.649         0.525         1.176         0.056         0.256         0.404         0.009 
+base            0.589/0.616   0.546/0.573   0.480/0.499   0.585/0.608   0.501/0.520   0.850/0.883   0.055/0.051   0.180/0.170   0.426/0.345   0.008/0.007 
+layeroff        0.589/0.616   0.546/0.573   0.480/0.499   0.585/0.608   0.501/0.520   0.850/0.883   0.055/0.051   0.108/0.107   0.426/0.345   0.008/0.007 
+nosplit         0.589/0.616   0.546/0.573   0.480/0.499   0.585/0.608   0.501/0.520   0.850/0.883   0.055/0.051   0.180/0.171   0.426/0.345   0.008/0.007 
+rim             0.589/0.616   0.546/0.573   0.480/0.499   0.585/0.608   0.501/0.520   0.850/0.883   0.055/0.051   0.181/0.170   0.426/0.345   0.008/0.007 
+restoreoff      0.568/0.597   0.514/0.543   0.449/0.472   0.577/0.602   0.487/0.507   0.804/0.840   0.055/0.051   0.098/0.099   0.418/0.338   0.007/0.007 
+nohl            0.894/0.897   0.712/0.721   0.651/0.666   0.676/0.705   0.590/0.610   1.048/1.048   0.055/0.051   0.174/0.168   0.450/0.362   0.008/0.007 
+varbase         0.907/0.942   0.715/0.734   0.656/0.676   0.681/0.713   0.590/0.614   1.180/1.219   0.055/0.051   0.181/0.172   0.441/0.356   0.008/0.007 
+rank            0.918/0.954   0.719/0.737   0.664/0.684   0.684/0.714   0.595/0.619   1.195/1.234   0.055/0.051   0.180/0.170   0.427/0.345   0.008/0.007 
+rank2           0.912/0.948   0.707/0.726   0.654/0.673   0.668/0.695   0.580/0.603   1.184/1.223   0.055/0.051   0.179/0.169   0.424/0.342   0.008/0.007 
+rank3           0.912/0.948   0.707/0.725   0.654/0.673   0.668/0.695   0.580/0.603   1.179/1.219   0.055/0.051   0.179/0.169   0.424/0.342   0.008/0.007 
+jav-g400        0.912/0.947   0.707/0.725   0.654/0.673   0.668/0.695   0.580/0.603   1.170/1.210   0.055/0.051   0.179/0.169   0.424/0.342   0.008/0.007 
+
+$ python -B violet.py runs/base/master.tiff runs/layeroff/master.tiff runs/nosplit/master.tiff runs/rim/master.tiff runs/restoreoff/master.tiff runs/nohl/master.tiff runs/varbase/master.tiff runs/rank/master.tiff runs/rank2/master.tiff runs/rank3/master.tiff runs/jav-g400/master.tiff
+base         violet px  137, excess 21.945, lowest green -0.0230, px under 0 green 15
+layeroff     violet px  141, excess 24.927, lowest green -0.0280, px under 0 green 16
+nosplit      violet px  137, excess 21.938, lowest green -0.0230, px under 0 green 15
+rim          violet px  137, excess 21.968, lowest green -0.0230, px under 0 green 15
+restoreoff   violet px   82, excess 12.874, lowest green 0.0033, px under 0 green 0
+nohl         violet px   48, excess 1.028, lowest green 0.0021, px under 0 green 0
+varbase      violet px   37, excess 2.845, lowest green 0.0033, px under 0 green 0
+rank         violet px    9, excess 0.636, lowest green 0.0026, px under 0 green 0
+rank2        violet px   29, excess 1.964, lowest green 0.0033, px under 0 green 0
+rank3        violet px   30, excess 2.000, lowest green 0.0033, px under 0 green 0
+jav-g400     violet px   31, excess 2.044, lowest green 0.0033, px under 0 green 0
+
+$ python -B truth2.py raws-ggs.npz A:4544:2464 runs/ggs-unset/master.tiff runs/ggs-nohl/master.tiff runs/ggs-varbase/master.tiff runs/ggs-rank2/master.tiff runs/ggs-g00/master.tiff runs/ggs-g25/master.tiff runs/ggs-g50/master.tiff runs/ggs-rank3/master.tiff runs/ggs-g200/master.tiff runs/ggs-g400/master.tiff
+A (4544, 2464) main plane 106 shift (np.float64(0.0), np.float64(0.0)) correlation 0.952
+  patches 102, planes 102 to 108; outline 947 px, inside over 4 px 4403 px; short exposure fine grain 0.2125
+  raws         dark line  68.1 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.997), error 0.006 (90 % 0.021), fine grain 0.2104
+  ggs-unset    dark line  59.3 %; light inside over the raws: median 0.776, 10 % 0.554, sum 0.842; patches: light 0.859 (10 % 0.707), error 0.132 (90 % 0.234), fine grain 0.2864
+  ggs-nohl     dark line  64.9 %; light inside over the raws: median 1.093, 10 % 0.622, sum 0.906; patches: light 1.032 (10 % 0.774), error 0.137 (90 % 0.319), fine grain 0.1843
+  ggs-varbase  dark line  68.0 %; light inside over the raws: median 1.016, 10 % 0.841, sum 1.043; patches: light 1.049 (10 % 0.949), error 0.078 (90 % 0.124), fine grain 0.2820
+  ggs-rank2    dark line  63.5 %; light inside over the raws: median 1.069, 10 % 0.897, sum 1.119; patches: light 1.100 (10 % 0.960), error 0.096 (90 % 0.158), fine grain 0.2632
+  ggs-g00      dark line  63.3 %; light inside over the raws: median 1.046, 10 % 0.870, sum 1.074; patches: light 1.073 (10 % 0.960), error 0.091 (90 % 0.151), fine grain 0.2640
+  ggs-g25      dark line  63.3 %; light inside over the raws: median 1.038, 10 % 0.863, sum 1.057; patches: light 1.054 (10 % 0.956), error 0.090 (90 % 0.151), fine grain 0.2603
+  ggs-g50      dark line  63.3 %; light inside over the raws: median 1.031, 10 % 0.854, sum 1.043; patches: light 1.040 (10 % 0.950), error 0.091 (90 % 0.152), fine grain 0.2579
+  ggs-rank3    dark line  63.3 %; light inside over the raws: median 1.020, 10 % 0.836, sum 1.020; patches: light 1.022 (10 % 0.947), error 0.092 (90 % 0.167), fine grain 0.2516
+  ggs-g200     dark line  63.4 %; light inside over the raws: median 1.001, 10 % 0.802, sum 0.990; patches: light 1.002 (10 % 0.923), error 0.100 (90 % 0.184), fine grain 0.2503
+  ggs-g400     dark line  63.5 %; light inside over the raws: median 0.976, 10 % 0.754, sum 0.962; patches: light 0.988 (10 % 0.892), error 0.113 (90 % 0.204), fine grain 0.2493
+
+$ python -B truth2.py raws-ggs.npz B:4848:4552 runs/ggs-unset/master.tiff runs/ggs-nohl/master.tiff runs/ggs-varbase/master.tiff runs/ggs-rank2/master.tiff runs/ggs-g00/master.tiff runs/ggs-g25/master.tiff runs/ggs-g50/master.tiff runs/ggs-rank3/master.tiff runs/ggs-g200/master.tiff runs/ggs-g400/master.tiff
+B (4848, 4552) main plane 112 shift (np.float64(0.0), np.float64(0.0)) correlation 0.897
+  patches 162, planes 78 to 114; outline 435 px, inside over 4 px 18218 px; short exposure fine grain 0.0835
+  raws         dark line  65.7 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.978), error 0.014 (90 % 0.138), fine grain 0.0977
+  ggs-unset    dark line  19.5 %; light inside over the raws: median 1.059, 10 % 0.662, sum 1.004; patches: light 0.992 (10 % 0.253), error 0.111 (90 % 0.445), fine grain 0.1009
+  ggs-nohl     dark line  17.0 %; light inside over the raws: median 0.207, 10 % 0.168, sum 0.239; patches: light 0.210 (10 % 0.170), error 0.313 (90 % 0.563), fine grain 0.0164
+  ggs-varbase  dark line  22.1 %; light inside over the raws: median 1.059, 10 % 0.725, sum 1.014; patches: light 1.010 (10 % 0.371), error 0.103 (90 % 0.394), fine grain 0.1012
+  ggs-rank2    dark line  18.9 %; light inside over the raws: median 1.059, 10 % 0.878, sum 1.103; patches: light 1.072 (10 % 0.736), error 0.126 (90 % 0.467), fine grain 0.0876
+  ggs-g00      dark line  22.1 %; light inside over the raws: median 1.059, 10 % 0.729, sum 1.014; patches: light 1.015 (10 % 0.409), error 0.103 (90 % 0.411), fine grain 0.1044
+  ggs-g25      dark line  18.9 %; light inside over the raws: median 1.002, 10 % 0.634, sum 0.967; patches: light 0.941 (10 % 0.347), error 0.128 (90 % 0.398), fine grain 0.1066
+  ggs-g50      dark line  16.1 %; light inside over the raws: median 0.988, 10 % 0.605, sum 0.958; patches: light 0.919 (10 % 0.326), error 0.135 (90 % 0.406), fine grain 0.1099
+  ggs-rank3    dark line  16.3 %; light inside over the raws: median 1.021, 10 % 0.594, sum 0.972; patches: light 0.924 (10 % 0.306), error 0.138 (90 % 0.395), fine grain 0.1071
+  ggs-g200     dark line  18.6 %; light inside over the raws: median 1.045, 10 % 0.603, sum 0.986; patches: light 0.954 (10 % 0.288), error 0.139 (90 % 0.439), fine grain 0.1032
+  ggs-g400     dark line  18.4 %; light inside over the raws: median 1.054, 10 % 0.620, sum 0.993; patches: light 0.967 (10 % 0.269), error 0.122 (90 % 0.458), fine grain 0.1012
+
+$ python -B truth2.py raws-ggs.npz C:4912:4760 runs/ggs-unset/master.tiff runs/ggs-nohl/master.tiff runs/ggs-varbase/master.tiff runs/ggs-rank2/master.tiff runs/ggs-g00/master.tiff runs/ggs-g25/master.tiff runs/ggs-g50/master.tiff runs/ggs-rank3/master.tiff runs/ggs-g200/master.tiff runs/ggs-g400/master.tiff
+C (4912, 4760) main plane 106 shift (np.float64(0.0), np.float64(0.0)) correlation 0.905
+  patches 179, planes 82 to 112; outline 1012 px, inside over 4 px 16494 px; short exposure fine grain 0.0860
+  raws         dark line  46.3 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 0.999 (10 % 0.873), error 0.031 (90 % 0.217), fine grain 0.1249
+  ggs-unset    dark line  19.0 %; light inside over the raws: median 1.010, 10 % 0.491, sum 0.954; patches: light 0.903 (10 % 0.137), error 0.169 (90 % 0.512), fine grain 0.1135
+  ggs-nohl     dark line  20.2 %; light inside over the raws: median 0.226, 10 % 0.168, sum 0.249; patches: light 0.232 (10 % 0.169), error 0.348 (90 % 0.520), fine grain 0.0404
+  ggs-varbase  dark line  18.5 %; light inside over the raws: median 1.047, 10 % 0.584, sum 0.973; patches: light 0.957 (10 % 0.179), error 0.152 (90 % 0.491), fine grain 0.1095
+  ggs-rank2    dark line  14.6 %; light inside over the raws: median 1.059, 10 % 0.815, sum 1.091; patches: light 1.057 (10 % 0.461), error 0.207 (90 % 0.495), fine grain 0.0860
+  ggs-g00      dark line  21.0 %; light inside over the raws: median 1.044, 10 % 0.582, sum 0.973; patches: light 0.967 (10 % 0.193), error 0.144 (90 % 0.484), fine grain 0.1130
+  ggs-g25      dark line  21.7 %; light inside over the raws: median 0.959, 10 % 0.490, sum 0.922; patches: light 0.863 (10 % 0.160), error 0.176 (90 % 0.481), fine grain 0.1199
+  ggs-g50      dark line  20.4 %; light inside over the raws: median 0.944, 10 % 0.437, sum 0.907; patches: light 0.822 (10 % 0.155), error 0.201 (90 % 0.483), fine grain 0.1199
+  ggs-rank3    dark line  20.6 %; light inside over the raws: median 0.959, 10 % 0.414, sum 0.912; patches: light 0.814 (10 % 0.155), error 0.194 (90 % 0.486), fine grain 0.1180
+  ggs-g200     dark line  21.0 %; light inside over the raws: median 0.979, 10 % 0.413, sum 0.928; patches: light 0.826 (10 % 0.157), error 0.190 (90 % 0.500), fine grain 0.1169
+  ggs-g400     dark line  20.1 %; light inside over the raws: median 0.997, 10 % 0.421, sum 0.939; patches: light 0.873 (10 % 0.158), error 0.185 (90 % 0.503), fine grain 0.1138
+
+$ python -B truth2.py raws-ggs.npz D:5360:4832 runs/ggs-unset/master.tiff runs/ggs-nohl/master.tiff runs/ggs-varbase/master.tiff runs/ggs-rank2/master.tiff runs/ggs-g00/master.tiff runs/ggs-g25/master.tiff runs/ggs-g50/master.tiff runs/ggs-rank3/master.tiff runs/ggs-g200/master.tiff runs/ggs-g400/master.tiff
+D (5360, 4832) main plane 98 shift (np.float64(0.0), np.float64(0.5)) correlation 0.875
+  patches 88, planes 80 to 100; outline 554 px, inside over 4 px 7715 px; short exposure fine grain 0.1008
+  raws         dark line  29.6 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.894), error 0.024 (90 % 0.205), fine grain 0.1343
+  ggs-unset    dark line  12.3 %; light inside over the raws: median 0.926, 10 % 0.475, sum 0.928; patches: light 0.876 (10 % 0.249), error 0.147 (90 % 0.332), fine grain 0.1225
+  ggs-nohl     dark line  16.1 %; light inside over the raws: median 0.284, 10 % 0.168, sum 0.269; patches: light 0.336 (10 % 0.180), error 0.341 (90 % 0.528), fine grain 0.0443
+  ggs-varbase  dark line  13.9 %; light inside over the raws: median 1.013, 10 % 0.589, sum 0.959; patches: light 1.006 (10 % 0.409), error 0.148 (90 % 0.399), fine grain 0.1088
+  ggs-rank2    dark line  11.6 %; light inside over the raws: median 1.059, 10 % 0.812, sum 1.099; patches: light 1.076 (10 % 0.800), error 0.204 (90 % 0.533), fine grain 0.0817
+  ggs-g00      dark line  14.3 %; light inside over the raws: median 0.995, 10 % 0.546, sum 0.954; patches: light 0.989 (10 % 0.375), error 0.153 (90 % 0.539), fine grain 0.1116
+  ggs-g25      dark line  19.7 %; light inside over the raws: median 0.889, 10 % 0.447, sum 0.895; patches: light 0.881 (10 % 0.236), error 0.163 (90 % 0.448), fine grain 0.1109
+  ggs-g50      dark line  17.7 %; light inside over the raws: median 0.868, 10 % 0.433, sum 0.883; patches: light 0.855 (10 % 0.234), error 0.165 (90 % 0.388), fine grain 0.1098
+  ggs-rank3    dark line  13.9 %; light inside over the raws: median 0.883, 10 % 0.434, sum 0.898; patches: light 0.837 (10 % 0.215), error 0.162 (90 % 0.373), fine grain 0.1065
+  ggs-g200     dark line  12.1 %; light inside over the raws: median 0.902, 10 % 0.437, sum 0.913; patches: light 0.864 (10 % 0.205), error 0.169 (90 % 0.377), fine grain 0.1090
+  ggs-g400     dark line  11.4 %; light inside over the raws: median 0.905, 10 % 0.446, sum 0.919; patches: light 0.851 (10 % 0.202), error 0.160 (90 % 0.377), fine grain 0.1107
+
+$ python -B blotch.py raws-ggs.npz D:5360:4832:98 runs/ggs-unset/master.tiff runs/ggs-nohl/master.tiff runs/ggs-varbase/master.tiff runs/ggs-rank2/master.tiff runs/ggs-g00/master.tiff runs/ggs-g25/master.tiff runs/ggs-g50/master.tiff runs/ggs-rank3/master.tiff runs/ggs-g200/master.tiff runs/ggs-g400/master.tiff
+D plane 98 dark px 27943
+  ggs-unset    false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.937
+  ggs-nohl     false light on  1079 px, sum   215.2, largest patch   738 px; light on all dark px over the raws 1.593
+  ggs-varbase  false light on   764 px, sum   243.2, largest patch   598 px; light on all dark px over the raws 1.272
+  ggs-rank2    false light on  5033 px, sum  4300.4, largest patch  4698 px; light on all dark px over the raws 3.848
+  ggs-g00      false light on  1340 px, sum   411.2, largest patch   858 px; light on all dark px over the raws 1.416
+  ggs-g25      false light on   307 px, sum    84.7, largest patch   221 px; light on all dark px over the raws 1.077
+  ggs-g50      false light on   130 px, sum    32.4, largest patch   100 px; light on all dark px over the raws 0.996
+  ggs-rank3    false light on    22 px, sum     5.4, largest patch    22 px; light on all dark px over the raws 0.952
+  ggs-g200     false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.926
+  ggs-g400     false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.914
+
+$ python -B knob.py runs/ggs-unset/master.tiff runs/ggs-nohl/master.tiff runs/ggs-varbase/master.tiff runs/ggs-rank2/master.tiff runs/ggs-g00/master.tiff runs/ggs-g25/master.tiff runs/ggs-g50/master.tiff runs/ggs-rank3/master.tiff runs/ggs-g200/master.tiff runs/ggs-g400/master.tiff
+dark px 17873
+  ggs-unset    false light    0 px, sum   0.00, brightest 0.000, patches over 30 px: []
+  ggs-nohl     false light 2729 px, sum 278.98, brightest 0.445, patches over 30 px: [1664, 611, 447]
+  ggs-varbase  false light 1620 px, sum 217.24, brightest 0.754, patches over 30 px: [884, 465, 265]
+  ggs-rank2    false light 5309 px, sum 3314.84, brightest 3.061, patches over 30 px: [5309]
+  ggs-g00      false light 2477 px, sum 397.87, brightest 0.866, patches over 30 px: [2477]
+  ggs-g25      false light  704 px, sum  82.05, brightest 0.587, patches over 30 px: [372, 304]
+  ggs-g50      false light  363 px, sum  34.75, brightest 0.475, patches over 30 px: [183, 178]
+  ggs-rank3    false light  134 px, sum   9.38, brightest 0.343, patches over 30 px: [101, 33]
+  ggs-g200     false light   45 px, sum   2.29, brightest 0.184, patches over 30 px: [45]
+  ggs-g400     false light    1 px, sum   0.04, brightest 0.106, patches over 30 px: []
+
+$ python -B edge.py runs/ggs-unset/master.tiff runs/ggs-nohl/master.tiff runs/ggs-varbase/master.tiff runs/ggs-rank2/master.tiff runs/ggs-g00/master.tiff runs/ggs-g25/master.tiff runs/ggs-g50/master.tiff runs/ggs-rank3/master.tiff runs/ggs-g200/master.tiff runs/ggs-g400/master.tiff
+  ggs-unset    0.0-0.1:    0 of 11309 px, sum    0.0; 0.1-0.3:    9 of  1556 px, sum    0.7; 0.3-0.6:    0 of   741 px, sum    0.0
+  ggs-nohl     0.0-0.1: 1854 of 11309 px, sum  213.4; 0.1-0.3:  735 of  1556 px, sum   71.3; 0.3-0.6:   69 of   741 px, sum    6.4
+  ggs-varbase  0.0-0.1:  973 of 11309 px, sum  120.5; 0.1-0.3:  529 of  1556 px, sum   98.6; 0.3-0.6:  110 of   741 px, sum   22.5
+  ggs-rank2    0.0-0.1: 3926 of 11309 px, sum 2054.0; 0.1-0.3: 1176 of  1556 px, sum 1224.8; 0.3-0.6:  544 of   741 px, sum  515.1
+  ggs-g00      0.0-0.1: 1476 of 11309 px, sum  229.6; 0.1-0.3:  753 of  1556 px, sum  168.9; 0.3-0.6:  153 of   741 px, sum   26.7
+  ggs-g25      0.0-0.1:  404 of 11309 px, sum   42.6; 0.1-0.3:  268 of  1556 px, sum   44.7; 0.3-0.6:   42 of   741 px, sum    6.5
+  ggs-g50      0.0-0.1:  160 of 11309 px, sum   14.3; 0.1-0.3:  194 of  1556 px, sum   24.3; 0.3-0.6:   27 of   741 px, sum    2.8
+  ggs-rank3    0.0-0.1:   58 of 11309 px, sum    4.4; 0.1-0.3:  104 of  1556 px, sum    9.8; 0.3-0.6:   11 of   741 px, sum    0.8
+  ggs-g200     0.0-0.1:   25 of 11309 px, sum    1.5; 0.1-0.3:   35 of  1556 px, sum    3.2; 0.3-0.6:    3 of   741 px, sum    0.2
+  ggs-g400     0.0-0.1:    0 of 11309 px, sum    0.0; 0.1-0.3:   15 of  1556 px, sum    1.9; 0.3-0.6:    3 of   741 px, sum    0.2
+
+$ python -B planes.py raws-ggs.npz D 5354 4773 10 runs/ggs-unset/master.tiff runs/ggs-g400/master.tiff
+D 5354 4773 size 10 ratio 6.4
+  master ggs-unset    light 0.041
+  master ggs-g400     light 0.084
+  plane  80  6 s 0.178  short 0.180  window peak 0.19..1.00  replaced  16 %  detail 6 s 0.048 short 0.051
+  plane  82  6 s 0.157  short 0.156  window peak 0.15..1.00  replaced   8 %  detail 6 s 0.053 short 0.054
+  plane  84  6 s 0.132  short 0.132  window peak 0.12..0.78  replaced   1 %  detail 6 s 0.079 short 0.080
+  plane  86  6 s 0.106  short 0.108  window peak 0.09..0.61  replaced   0 %  detail 6 s 0.073 short 0.079
+  plane  88  6 s 0.084  short 0.085  window peak 0.07..0.50  replaced   0 %  detail 6 s 0.072 short 0.073
+  plane  90  6 s 0.067  short 0.065  window peak 0.06..0.54  replaced   0 %  detail 6 s 0.105 short 0.105
+  plane  92  6 s 0.054  short 0.055  window peak 0.04..0.61  replaced   0 %  detail 6 s 0.114 short 0.116
+  plane  94  6 s 0.044  short 0.045  window peak 0.04..0.71  replaced   0 %  detail 6 s 0.096 short 0.098
+  plane  96  6 s 0.039  short 0.038  window peak 0.03..0.54  replaced   0 %  detail 6 s 0.101 short 0.106
+  plane  98  6 s 0.035  short 0.034  window peak 0.03..0.48  replaced   0 %  detail 6 s 0.123 short 0.123
+  plane 100  6 s 0.033  short 0.033  window peak 0.03..0.30  replaced   0 %  detail 6 s 0.123 short 0.122
+
+$ python -B planes.py raws-ggs.npz D 5354 4843 10 runs/ggs-unset/master.tiff runs/ggs-g400/master.tiff
+D 5354 4843 size 10 ratio 6.4
+  master ggs-unset    light 0.255
+  master ggs-g400     light 0.236
+  plane  80  6 s 0.699  short 1.014  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.066 short 0.053
+  plane  82  6 s 0.609  short 0.779  window peak 0.75..1.00  replaced  99 %  detail 6 s 0.080 short 0.054
+  plane  84  6 s 0.512  short 0.587  window peak 0.49..1.00  replaced  87 %  detail 6 s 0.098 short 0.058
+  plane  86  6 s 0.418  short 0.449  window peak 0.37..1.00  replaced  76 %  detail 6 s 0.114 short 0.075
+  plane  88  6 s 0.337  short 0.345  window peak 0.30..1.00  replaced  66 %  detail 6 s 0.130 short 0.092
+  plane  90  6 s 0.268  short 0.263  window peak 0.24..1.00  replaced  60 %  detail 6 s 0.106 short 0.118
+  plane  92  6 s 0.217  short 0.220  window peak 0.21..1.00  replaced  50 %  detail 6 s 0.128 short 0.149
+  plane  94  6 s 0.180  short 0.182  window peak 0.21..1.00  replaced  39 %  detail 6 s 0.144 short 0.150
+  plane  96  6 s 0.162  short 0.161  window peak 0.19..1.00  replaced  32 %  detail 6 s 0.152 short 0.151
+  plane  98  6 s 0.149  short 0.148  window peak 0.20..1.00  replaced  25 %  detail 6 s 0.165 short 0.162
+  plane 100  6 s 0.141  short 0.141  window peak 0.19..1.00  replaced  19 %  detail 6 s 0.163 short 0.163
+
+$ python -B planes.py raws-ggs.npz A 4544 2464 10 runs/ggs-unset/master.tiff runs/ggs-g400/master.tiff
+A 4544 2464 size 10 ratio 6.4
+  master ggs-unset    light 1.352
+  master ggs-g400     light 1.524
+  plane  96  6 s 1.000  short 1.604  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.005 short 0.103
+  plane  98  6 s 0.997  short 1.632  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.016 short 0.128
+  plane 100  6 s 0.989  short 1.631  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.031 short 0.156
+  plane 102  6 s 0.968  short 1.618  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.046 short 0.176
+  plane 104  6 s 0.941  short 1.566  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.059 short 0.203
+  plane 106  6 s 0.940  short 1.497  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.057 short 0.204
+  plane 108  6 s 0.963  short 1.439  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.037 short 0.151
+  plane 110  6 s 0.982  short 1.383  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.022 short 0.094
+  plane 112  6 s 0.991  short 1.319  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.013 short 0.055
+  plane 114  6 s 0.997  short 1.246  window peak 1.00..1.00  replaced 100 %  detail 6 s 0.006 short 0.033
+
+$ python -B truth2.py raws-gs.npz E:3888:5136 C:/strehl-scratch/impl/restack/green-scarab/master.tiff runs/gs-varbase/master.tiff runs/gs-rank3/master.tiff runs/gs-g400/master.tiff
+E (3888, 5136) main plane 134 shift (np.float64(0.0), np.float64(0.0)) correlation 0.943
+  patches 72, planes 132 to 138; outline 658 px, inside over 4 px 5064 px; short exposure fine grain 0.1552
+  raws         dark line  39.2 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.996), error 0.009 (90 % 0.023), fine grain 0.1524
+  green-scarab dark line  20.8 %; light inside over the raws: median 0.703, 10 % 0.348, sum 0.802; patches: light 0.685 (10 % 0.541), error 0.215 (90 % 0.334), fine grain 0.2377
+  gs-varbase   dark line  34.2 %; light inside over the raws: median 1.031, 10 % 0.882, sum 1.048; patches: light 1.034 (10 % 0.880), error 0.054 (90 % 0.102), fine grain 0.2125
+  gs-rank3     dark line  35.7 %; light inside over the raws: median 1.006, 10 % 0.846, sum 1.012; patches: light 1.012 (10 % 0.899), error 0.062 (90 % 0.115), fine grain 0.2043
+  gs-g400      dark line  35.4 %; light inside over the raws: median 0.971, 10 % 0.783, sum 0.974; patches: light 0.969 (10 % 0.861), error 0.070 (90 % 0.130), fine grain 0.2066
+
+$ python -B truth2.py raws-gs.npz F:4590:3750 C:/strehl-scratch/impl/restack/green-scarab/master.tiff runs/gs-varbase/master.tiff runs/gs-rank3/master.tiff runs/gs-g400/master.tiff
+F (4590, 3750) main plane 148 shift (np.float64(0.0), np.float64(0.0)) correlation 0.920
+  patches 90, planes 124 to 150; outline 1182 px, inside over 4 px 180 px; short exposure fine grain 0.3661
+  raws         dark line  66.2 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.001 (10 % 0.913), error 0.090 (90 % 0.235), fine grain 0.4168
+  green-scarab dark line  30.7 %; light inside over the raws: median 0.936, 10 % 0.295, sum 0.884; patches: light 0.988 (10 % 0.135), error 0.173 (90 % 0.748), fine grain 0.4113
+  gs-varbase   dark line  27.7 %; light inside over the raws: median 1.070, 10 % 0.946, sum 1.085; patches: light 1.036 (10 % 0.164), error 0.097 (90 % 0.734), fine grain 0.4061
+  gs-rank3     dark line  31.6 %; light inside over the raws: median 1.070, 10 % 0.946, sum 1.085; patches: light 1.040 (10 % 0.170), error 0.100 (90 % 0.738), fine grain 0.4129
+  gs-g400      dark line  32.3 %; light inside over the raws: median 1.070, 10 % 0.946, sum 1.085; patches: light 1.040 (10 % 0.169), error 0.100 (90 % 0.737), fine grain 0.4126
+
+$ python -B truth2.py raws-gs.npz G:2740:4512 C:/strehl-scratch/impl/restack/green-scarab/master.tiff runs/gs-varbase/master.tiff runs/gs-rank3/master.tiff runs/gs-g400/master.tiff
+G (2740, 4512) main plane 144 shift (np.float64(0.0), np.float64(0.0)) correlation 0.942
+  patches 89, planes 126 to 148; outline 778 px, inside over 4 px 4982 px; short exposure fine grain 0.1614
+  raws         dark line  65.4 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.994), error 0.010 (90 % 0.040), fine grain 0.1696
+  green-scarab dark line  40.9 %; light inside over the raws: median 0.576, 10 % 0.275, sum 0.653; patches: light 0.668 (10 % 0.511), error 0.202 (90 % 0.298), fine grain 0.2895
+  gs-varbase   dark line  51.9 %; light inside over the raws: median 1.032, 10 % 0.875, sum 1.056; patches: light 1.051 (10 % 0.947), error 0.069 (90 % 0.116), fine grain 0.2338
+  gs-rank3     dark line  50.6 %; light inside over the raws: median 1.009, 10 % 0.849, sum 1.019; patches: light 1.030 (10 % 0.931), error 0.071 (90 % 0.128), fine grain 0.2240
+  gs-g400      dark line  49.2 %; light inside over the raws: median 0.973, 10 % 0.786, sum 0.982; patches: light 1.002 (10 % 0.855), error 0.075 (90 % 0.134), fine grain 0.2189
+
+$ python -B blotch.py raws-gs.npz E:3888:5136:134 C:/strehl-scratch/impl/restack/green-scarab/master.tiff runs/gs-varbase/master.tiff runs/gs-rank3/master.tiff runs/gs-g400/master.tiff
+E plane 134 dark px 29585
+  green-scarab false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.837
+  gs-varbase   false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.896
+  gs-rank3     false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.914
+  gs-g400      false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.903
+
+$ python -B blotch.py raws-gs.npz F:4590:3750:148 C:/strehl-scratch/impl/restack/green-scarab/master.tiff runs/gs-varbase/master.tiff runs/gs-rank3/master.tiff runs/gs-g400/master.tiff
+F plane 148 dark px 32744
+  green-scarab false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.962
+  gs-varbase   false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.940
+  gs-rank3     false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.992
+  gs-g400      false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.991
+
+$ python -B blotch.py raws-gs.npz G:2740:4512:144 C:/strehl-scratch/impl/restack/green-scarab/master.tiff runs/gs-varbase/master.tiff runs/gs-rank3/master.tiff runs/gs-g400/master.tiff
+G plane 144 dark px 28967
+  green-scarab false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.860
+  gs-varbase   false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.975
+  gs-rank3     false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.998
+  gs-g400      false light on     0 px, sum     0.0, largest patch     0 px; light on all dark px over the raws 0.988
+

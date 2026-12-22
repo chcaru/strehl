@@ -1,0 +1,513 @@
+diff --git a/crates/strehl-cli/src/bin/common-stack/manifest.rs b/crates/strehl-cli/src/bin/common-stack/manifest.rs
+index 341a77d76..70d7806ae 100644
+--- a/crates/strehl-cli/src/bin/common-stack/manifest.rs
++++ b/crates/strehl-cli/src/bin/common-stack/manifest.rs
+@@ -139,6 +139,7 @@ impl Merge {
+             pooled_evidence_ratio: 1.0,
+             rank_variance_cap: f32::MAX,
+             rank_ratio: 1.0,
++            rank_support: 0.0,
+         })
+     }
+ }
+diff --git a/crates/strehl-cli/src/highlight-fusion.rs b/crates/strehl-cli/src/highlight-fusion.rs
+index 36b8da21d..f1e78836b 100644
+--- a/crates/strehl-cli/src/highlight-fusion.rs
++++ b/crates/strehl-cli/src/highlight-fusion.rs
+@@ -123,6 +123,11 @@ fn shift_fallback() -> bool {
+ /// down where it is brightest, and planes out of focus take its place there.
+ pub const VARIANCE_ENV: &str = "STREHL_HIGHLIGHT_VARIANCE";
+ 
++/// `focus`: how many times what a plane's finer levels hold above the gate a
++/// coarser level may rise by. Chosen by a sweep on four stacks, not derived
++/// (experiments/quality-fixes-2026-12-18/qf-flakeline.md).
++const FOCUS_SUPPORT: f32 = 16.0;
++
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub(crate) enum VarianceUse {
+     /// `model` (unset): the site's own noise, everywhere.
+@@ -132,6 +137,10 @@ pub(crate) enum VarianceUse {
+     /// the pin and never more than its own
+     /// ([`strehl_core::pyramid::MergeConfig::rank_variance_cap`]).
+     Rank,
++    /// `focus`: as `rank`, without the growth; a coarser level gets that rank
++    /// only as far as the same plane's finer levels hold detail
++    /// ([`strehl_core::pyramid::MergeConfig::rank_support`]).
++    Focus,
+     /// `base`: the noise a base sample at that level would have, everywhere.
+     /// Not the sample's own; the arm that shows the cause.
+     Base,
+@@ -144,21 +153,34 @@ pub(crate) fn variance_use() -> Result<VarianceUse> {
+         Ok(v) => match v.trim() {
+             "" | "model" => Ok(VarianceUse::Model),
+             "rank" => Ok(VarianceUse::Rank),
++            "focus" => Ok(VarianceUse::Focus),
+             "base" => Ok(VarianceUse::Base),
+-            other => anyhow::bail!("{VARIANCE_ENV}={other:?} is not model, rank or base"),
++            other => anyhow::bail!("{VARIANCE_ENV}={other:?} is not model, rank, focus or base"),
+         },
+     }
+ }
+ 
+-/// The fold's [`strehl_core::pyramid::MergeConfig::rank_variance_cap`] and
+-/// `rank_ratio` for this render: under `rank`, where some plane has a
++/// The fold's [`strehl_core::pyramid::MergeConfig::rank_variance_cap`],
++/// `rank_ratio` and `rank_support` for this render: under `rank` or `focus`,
++/// where some plane has a
+ /// companion, the injected model's luma variance of a base sample at the raw
+ /// container's maximum and the largest commanded base / highlight exposure;
+-/// `f32::MAX` (no cap) and 1 otherwise.
+-pub(crate) fn rank_variance(noise: &NoiseModel, black: f32) -> Result<[f32; 2]> {
+-    if variance_use()? != VarianceUse::Rank {
+-        return Ok([f32::MAX, 1.0]);
+-    }
++/// `f32::MAX` (no cap), 1 and 0 otherwise.
++pub(crate) fn rank_variance(noise: &NoiseModel, black: f32) -> Result<[f32; 3]> {
++    const OFF: [f32; 3] = [f32::MAX, 1.0, 0.0];
++    let (support, how) = match variance_use()? {
++        VarianceUse::Rank => (0.0, "growing with the light over the pin (rank)".to_owned()),
++        VarianceUse::Focus => {
++            // SWEEP ONLY, not to be committed.
++            let s = std::env::var("STREHL_HIGHLIGHT_VARIANCE_SUPPORT")
++                .map_or(FOCUS_SUPPORT, |v| v.parse().expect("a number"));
++            (
++                s,
++                format!("as far as finer detail bears it out, {s} x (focus)"),
++            )
++        }
++        _ => return Ok(OFF),
++    };
+     let ratio = table()
+         .lock()
+         .unwrap_or_else(|e| e.into_inner())
+@@ -166,15 +188,15 @@ pub(crate) fn rank_variance(noise: &NoiseModel, black: f32) -> Result<[f32; 2]>
+         .filter_map(|c| c.nominal)
+         .fold(0.0f64, f64::max) as f32;
+     if ratio <= 1.0 {
+-        return Ok([f32::MAX, 1.0]);
++        return Ok(OFF);
+     }
+     let full = f32::from(CONTAINER_MAX_DN) - black;
+     let [a, b] = [CfaPlane::G1, CfaPlane::G2].map(|p| noise.variance(p, full));
+     let cap = 0.25 * (a + b);
+     eprintln!(
+-        "highlights      : replaced samples rank by a base sample's noise, growing with the light over the pin ({VARIANCE_ENV}=rank): {cap:.1} DN^2 at the pin, exposure ratio {ratio:.2}"
++        "highlights      : replaced samples rank by a base sample's noise, {how}: {VARIANCE_ENV}: {cap:.1} DN^2 at the pin, exposure ratio {ratio:.2}"
+     );
+-    Ok([cap, ratio])
++    Ok([cap, ratio, support])
+ }
+ 
+ /// Shifts taken by `STREHL_HIGHLIGHT_SHIFT=fallback`: by their standard
+@@ -5670,7 +5692,7 @@ mod tests {
+     /// planes where they are brightest; judged by a base sample's it holds
+     /// them. Returns the merged green over the sharp plane's, 6 px and more
+     /// inside the flake, and the darkest fall below it within 5 px outside.
+-    fn merged_flake(k: f32, cap: f32) -> (f32, f32) {
++    fn merged_flake(k: f32, cap: f32, support: f32) -> (f32, f32) {
+         use strehl_core::pyramid::{
+             BandMerge, FrameWorkspace, MergeConfig, Workspace, level_sizes,
+         };
+@@ -5716,6 +5738,7 @@ mod tests {
+         let cfg = MergeConfig {
+             rank_variance_cap: cap,
+             rank_ratio: 10.0,
++            rank_support: support,
+             ..MergeConfig::default()
+         };
+         let sizes = level_sizes(N, N, cfg.bands);
+@@ -5788,9 +5811,13 @@ mod tests {
+     fn a_bright_flake_keeps_its_light_when_judged_by_a_base_samples_noise() {
+         let n = noise();
+         let cap = 0.5 * n.variance(CfaPlane::G1, 15872.0);
+-        let (own, own_dip) = merged_flake(10.0, f32::MAX);
+-        let (base, base_dip) = merged_flake(1.0, f32::MAX);
+-        let (rank, rank_dip) = merged_flake(10.0, cap);
++        let (own, own_dip) = merged_flake(10.0, f32::MAX, 0.0);
++        let (base, base_dip) = merged_flake(1.0, f32::MAX, 0.0);
++        let (rank, rank_dip) = merged_flake(10.0, cap, 0.0);
++        let (focus, focus_dip) = merged_flake(10.0, cap, FOCUS_SUPPORT);
++        println!("focus: {focus}, {focus_dip}");
++        assert!((focus - 1.0).abs() < 0.02, "{focus}");
++        assert!(focus_dip < 0.005 * 15872.0, "{focus_dip}");
+         println!(
+             "own noise: light {own}, rise outside {own_dip} DN; base: {base}, {base_dip}; \
+              rank: {rank}, {rank_dip}"
+@@ -5809,7 +5836,7 @@ mod tests {
+     /// A flat bright area at `level` of the pin, every sample of 13 planes from a
+     /// short exposure 50 times shorter: the merged noise over one plane's.
+     /// Averaging gives 0.28; planes elected on their noise give about 1.
+-    fn merged_flat_noise(level: f32, told: f32, cap: f32) -> f32 {
++    fn merged_flat_noise(level: f32, told: f32, cap: f32, support: f32) -> f32 {
+         use strehl_core::pyramid::{
+             BandMerge, FrameWorkspace, MergeConfig, Workspace, level_sizes,
+         };
+@@ -5820,6 +5847,7 @@ mod tests {
+         let cfg = MergeConfig {
+             rank_variance_cap: cap,
+             rank_ratio: 50.0,
++            rank_support: support,
+             ..MergeConfig::default()
+         };
+         let sizes = level_sizes(N, N, cfg.bands);
+@@ -5855,15 +5883,17 @@ mod tests {
+         // Above the pin, and under it but replaced (a brighter sample in the
+         // window).
+         for level in [2.0, 0.9, 0.6] {
+-            let own = merged_flat_noise(level, 50.0, f32::MAX);
+-            let rank = merged_flat_noise(level, 50.0, cap);
+-            let base = merged_flat_noise(level, 1.0, f32::MAX);
++            let own = merged_flat_noise(level, 50.0, f32::MAX, 0.0);
++            let rank = merged_flat_noise(level, 50.0, cap, 0.0);
++            let focus = merged_flat_noise(level, 50.0, cap, FOCUS_SUPPORT);
++            let base = merged_flat_noise(level, 1.0, f32::MAX, 0.0);
+             println!(
+                 "flat area at {level} of the pin, noise over one plane's: model {own}, \
+-                 rank {rank}, base {base}"
++                 rank {rank}, focus {focus}, base {base}"
+             );
+             assert!(own < 0.45, "{level}: {own}");
+             assert!(rank < 1.1 * own, "{level}: {rank} {own}");
++            assert!(focus < 1.1 * own, "{level}: {focus} {own}");
+             // The failing input: told a base sample's noise, the fold elects
+             // the short exposure's noise as detail.
+             assert!(base > 1.5 * own, "{level}: {base} {own}");
+diff --git a/crates/strehl-cli/src/merge_cmd.rs b/crates/strehl-cli/src/merge_cmd.rs
+index 9d47afb1f..e6befe8d4 100644
+--- a/crates/strehl-cli/src/merge_cmd.rs
++++ b/crates/strehl-cli/src/merge_cmd.rs
+@@ -10923,7 +10923,7 @@ fn run_pyramid_prepared_with_sensor(
+     // Lane qf-pinned: a misspelt value fails here, also on a capture
+     // without highlight groups (where no frame would read it).
+     crate::highlight_fusion::pinned_hue()?;
+-    [cfg.rank_variance_cap, cfg.rank_ratio] =
++    [cfg.rank_variance_cap, cfg.rank_ratio, cfg.rank_support] =
+         crate::highlight_fusion::rank_variance(&noise, levels.black)?;
+     // Plan S4/X6: the capture's subject (or `--subject`) places the write's
+     // white on its diffuse level; none, and the tone is the frame rule's.
+diff --git a/crates/strehl-core/src/pyramid.rs b/crates/strehl-core/src/pyramid.rs
+index eaad9d898..d494667c3 100644
+--- a/crates/strehl-core/src/pyramid.rs
++++ b/crates/strehl-core/src/pyramid.rs
+@@ -2000,6 +2000,13 @@ pub struct MergeConfig {
+     /// sample `r` times over that level ranks by `r (1 + g (r - 1))` times
+     /// the cap, `g` [`RANK_GROWTH`], and never more than its own.
+     pub rank_ratio: f32,
++    /// 0 (the default): the growth above. Over 0: no growth, so replaced
++    /// planes keep their order among themselves at any light; instead a level's
++    /// evidence rises over what the sample's own noise gives it only as far
++    /// as this many times what the same plane's finer levels hold above the
++    /// gate. A sharp plane earns the rank of a longer exposure; glow, which
++    /// has light in the coarse levels alone, does not.
++    pub rank_support: f32,
+ }
+ 
+ /// Judge each coefficient against its own measurement noise before selecting.
+@@ -2199,6 +2206,7 @@ impl Default for MergeConfig {
+             pooled_evidence_ratio: pooled_evidence_ratio_default(),
+             rank_variance_cap: f32::MAX,
+             rank_ratio: 1.0,
++            rank_support: 0.0,
+         }
+     }
+ }
+@@ -3116,20 +3124,27 @@ impl BandMerge {
+                 p: self.cfg.exponent_at(k, nb),
+                 ratio: self.cfg.pooled_evidence_ratio,
+                 levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
+-                rank_unit: self.rank_unit(Self::beta_for(&self.gain, frame_beta, k)),
++                rank: self.rank(Self::beta_for(&self.gain, frame_beta, k), k),
+             })
+             .collect()
+     }
+ 
+-    /// The noise unit a level's evidence above the gate divides by at most,
+-    /// `beta` its band gain, and the sample's own unit from which on it
+-    /// grows. See [`MergeConfig::rank_variance_cap`].
+-    fn rank_unit(&self, beta: f32) -> [f32; 2] {
+-        if self.cfg.rank_variance_cap == f32::MAX {
+-            return [f32::MAX; 2];
++    /// Level `k`'s [`Rank`], `beta` its band gain.
++    fn rank(&self, beta: f32, k: usize) -> Rank {
++        let c = &self.cfg;
++        if c.rank_variance_cap == f32::MAX {
++            return Rank::NONE;
++        }
++        let unit = (beta * c.rank_variance_cap).max(noise_unit_min());
++        let finer_gate = k.checked_sub(1).map_or(0.0, |k| {
++            c.gate * pooled_levels(c.pooled_evidence_ratio, k)
++        });
++        Rank {
++            unit,
++            knee: unit * c.rank_ratio,
++            support: c.rank_support,
++            finer_gate,
+         }
+-        let unit = (beta * self.cfg.rank_variance_cap).max(noise_unit_min());
+-        [unit, unit * self.cfg.rank_ratio]
+     }
+ 
+     pub fn config(&self) -> MergeConfig {
+@@ -3900,7 +3915,7 @@ impl BandMerge {
+             } else {
+                 let beta = Self::beta_for(&self.gain, frame_beta, k);
+                 let gate = self.cfg.gate;
+-                let rank_unit = self.rank_unit(beta);
++                let rank = self.rank(beta, k);
+                 // Sharper toward the fine bands: see `MergeConfig::sharpen_per_octave`.
+                 let p = self.cfg.exponent_at(k, nb);
+                 // Zero disables the significance test and restores the shipping
+@@ -3942,7 +3957,7 @@ impl BandMerge {
+                             gate,
+                             p,
+                             r_floor,
+-                            rank_unit,
++                            rank,
+                             ratio: self.cfg.pooled_evidence_ratio,
+                             levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
+                             admission: self.cfg.admission,
+@@ -3973,7 +3988,7 @@ impl BandMerge {
+                                 .zip(sq.par_iter())
+                                 .zip(vv.par_iter())
+                                 .for_each(|((ev, e), v)| {
+-                                    *ev = evidence(*e, unit(*v), gate, rank_unit)
++                                    *ev = rank.evidence(*e, unit(*v), gate, None)
+                                 });
+                         } else {
+                             let prev = self.sizes[k - 1];
+@@ -3988,7 +4003,7 @@ impl BandMerge {
+                                 .zip(ws.ev_next[..px].par_iter())
+                                 .zip(sq.par_iter().zip(vv.par_iter()))
+                                 .for_each(|((ev, n), (e, v))| {
+-                                    *ev = ratio * *n + evidence(*e, unit(*v), gate, rank_unit)
++                                    *ev = ratio * *n + rank.evidence(*e, unit(*v), gate, Some(*n))
+                                 });
+                         }
+                         // The mean over the pooled levels, back in this band's
+@@ -5887,9 +5902,21 @@ pub struct LevelScalars {
+     pub p: f32,
+     pub ratio: f32,
+     pub levels: f32,
+-    /// See [`MergeConfig::rank_variance_cap`] (the unit, and the own unit
+-    /// it grows from); `f32::MAX` for none.
+-    pub rank_unit: [f32; 2],
++    pub rank: Rank,
++}
++
++/// How a level's evidence above the gate counts where its sample is noisier
++/// than a longer exposure's; see [`MergeConfig::rank_variance_cap`].
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub struct Rank {
++    /// The largest noise unit it counts in; `f32::MAX` for no change.
++    pub unit: f32,
++    /// The sample's own unit from which on that grows.
++    pub knee: f32,
++    /// [`MergeConfig::rank_support`].
++    pub support: f32,
++    /// The finer levels' pooled evidence at the gate.
++    pub finer_gate: f32,
+ }
+ 
+ /// See [`BandMerge::totals_mut`].
+@@ -5953,7 +5980,7 @@ struct FusedLevel {
+     gate: f32,
+     p: f32,
+     r_floor: f32,
+-    rank_unit: [f32; 2],
++    rank: Rank,
+     ratio: f32,
+     levels: f32,
+     admission: AdmissionMode,
+@@ -6008,9 +6035,9 @@ fn fused_pooled_level(
+     let one = |i: usize, ev: &mut f32, w: &mut f32| {
+         let (v, e) = (vv[i], sq[i]);
+         *ev = if s.first {
+-            evidence(e, unit(v), s.gate, s.rank_unit)
++            s.rank.evidence(e, unit(v), s.gate, None)
+         } else {
+-            s.ratio * ev_next[i] + evidence(e, unit(v), s.gate, s.rank_unit)
++            s.ratio * ev_next[i] + s.rank.evidence(e, unit(v), s.gate, Some(ev_next[i]))
+         };
+         let eff = unit(v) * *ev / s.levels;
+         let floor = band_floor(s.gate, s.beta, v);
+@@ -6105,18 +6132,42 @@ pub fn box_smooth(data: &mut [f32], size: LevelSize, r: usize) {
+ /// carries the same number.
+ const RANK_GROWTH: f32 = 4.0;
+ 
+-/// One level's energy `e` in units `unit` of its own noise; above the gate
+-/// in units of at most `cap`, growing with `unit / knee` above the knee
+-/// ([`MergeConfig::rank_variance_cap`], [`RANK_GROWTH`]).
+-#[inline]
+-fn evidence(e: f32, unit: f32, gate: f32, [cap, knee]: [f32; 2]) -> f32 {
+-    let z = e / unit;
+-    if unit <= cap || z <= gate {
+-        return z;
++impl Rank {
++    const NONE: Self = Self {
++        unit: f32::MAX,
++        knee: f32::MAX,
++        support: 0.0,
++        finer_gate: 0.0,
++    };
++
++    /// One level's energy `e` in units `unit` of its own noise; above the
++    /// gate in units of at most [`Self::unit`], growing with the light over
++    /// the pin ([`RANK_GROWTH`]), or, with [`Self::support`], as far as the
++    /// plane's finer levels' pooled evidence `finer` bears it out (`None` at
++    /// the finest level: in full).
++    #[inline]
++    fn evidence(self, e: f32, unit: f32, gate: f32, finer: Option<f32>) -> f32 {
++        let z = e / unit;
++        if unit <= self.unit || z <= gate {
++            return z;
++        }
++        let over = (unit / self.knee).max(1.0);
++        let rank = (self.unit * over * (1.0 + RANK_GROWTH * (over - 1.0))).min(unit);
++        let ranked = gate + (z - gate) * (unit / rank);
++        if self.support != 0.0 {
++            let full = gate + (z - gate) * (unit / (self.unit * over).min(unit));
++            return match finer {
++                None => full,
++                Some(n) => {
++                    let borne = gate + self.support.abs() * (n - self.finer_gate).max(0.0);
++                    // SWEEP ONLY: a negative support takes the rank's relief too.
++                    let least = if self.support < 0.0 { ranked } else { z };
++                    full.min(least.max(borne))
++                }
++            };
++        }
++        ranked
+     }
+-    let over = (unit / knee).max(1.0);
+-    let rank = (cap * over * (1.0 + RANK_GROWTH * (over - 1.0))).min(unit);
+-    gate + (z - gate) * (unit / rank)
+ }
+ 
+ #[inline]
+@@ -8832,6 +8883,19 @@ mod tests {
+                 .map(|v| v.to_bits())
+                 .collect()
+         };
++        // Samples noisier than a longer exposure's: both forms of the rank.
++        let off = run(MergeConfig::default(), false);
++        for rank_support in [0.0, 4.0] {
++            let cfg = MergeConfig {
++                rank_variance_cap: 5.0,
++                rank_ratio: 2.0,
++                rank_support,
++                ..MergeConfig::default()
++            };
++            let fused = run(cfg, false);
++            assert_eq!(fused, run(cfg, true), "rank_support {rank_support}");
++            assert_ne!(fused, off, "rank_support {rank_support}: no effect");
++        }
+         for ensemble in [true, false] {
+             for significance_scale in [0.0, 1.0] {
+                 for admission in [AdmissionMode::HardFloor, AdmissionMode::FloorPedestalV1] {
+diff --git a/crates/strehl-core/src/session-fusion.rs b/crates/strehl-core/src/session-fusion.rs
+index 6e87349cf..1bb9b04e6 100644
+--- a/crates/strehl-core/src/session-fusion.rs
++++ b/crates/strehl-core/src/session-fusion.rs
+@@ -3073,6 +3073,7 @@ mod tests {
+             pooled_evidence_ratio: 1.0,
+             rank_variance_cap: f32::MAX,
+             rank_ratio: 1.0,
++            rank_support: 0.0,
+         }
+     }
+ 
+diff --git a/crates/strehl-gpu/src/fold.wgsl b/crates/strehl-gpu/src/fold.wgsl
+index c3a3facf4..241ff3501 100644
+--- a/crates/strehl-gpu/src/fold.wgsl
++++ b/crates/strehl-gpu/src/fold.wgsl
+@@ -467,7 +467,8 @@ fn smooth_v(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
+ // g.x = levels, g.y = the noise unit's floor (noise_unit_min), g.z = the
+ // largest unit the evidence above the gate divides by, g.w = the own unit from
+ // which on that grows (MergeConfig::rank_variance_cap, `evidence`; the 4.0
+-// is its RANK_GROWTH).
++// is its RANK_GROWTH). e.x, e.y = the bits of Rank::support and finer_gate:
++// with a support the finer levels' evidence bounds it instead.
+ @compute @workgroup_size(256)
+ fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+     let i = gid(id, nwg);
+@@ -484,8 +485,20 @@ fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups)
+     var z0 = div(e, u);
+     if (u > p.g.z && z0 > gate) {
+         let over = max(div(u, p.g.w), 1.0);
++        let support = bitcast<f32>(p.e.x);
+         let rank = min(p.g.z * over * (1.0 + 4.0 * (over - 1.0)), u);
+-        z0 = gate + (z0 - gate) * div(u, rank);
++        let ranked = gate + (z0 - gate) * div(u, rank);
++        if (support != 0.0) {
++            let full = gate + (z0 - gate) * div(u, min(p.g.z * over, u));
++            if ((flags & 1u) != 0u) {
++                z0 = full;
++            } else {
++                let borne = gate + abs(support) * max(work[p.b.x + i] - bitcast<f32>(p.e.y), 0.0);
++                z0 = min(full, max(select(z0, ranked, support < 0.0), borne));
++            }
++        } else {
++            z0 = ranked;
++        }
+     }
+     var ev: f32;
+     if ((flags & 1u) != 0u) {
+diff --git a/crates/strehl-gpu/src/lib.rs b/crates/strehl-gpu/src/lib.rs
+index 449d23a9e..ad7b4978d 100644
+--- a/crates/strehl-gpu/src/lib.rs
++++ b/crates/strehl-gpu/src/lib.rs
+@@ -2421,8 +2421,14 @@ impl GpuFold {
+                     g: [
+                         sc.levels,
+                         strehl_core::pyramid::noise_unit_min(),
+-                        sc.rank_unit[0],
+-                        sc.rank_unit[1],
++                        sc.rank.unit,
++                        sc.rank.knee,
++                    ],
++                    e: [
++                        sc.rank.support.to_bits(),
++                        sc.rank.finer_gate.to_bits(),
++                        0,
++                        0,
+                     ],
+                     ..Default::default()
+                 },
+diff --git a/crates/strehl-gpu/tests/fold.rs b/crates/strehl-gpu/tests/fold.rs
+index af705035d..93b6a8fe0 100644
+--- a/crates/strehl-gpu/tests/fold.rs
++++ b/crates/strehl-gpu/tests/fold.rs
+@@ -71,20 +71,29 @@ fn snapshot(m: &mut BandMerge) -> Vec<Vec<Vec<u32>>> {
+ #[test]
+ #[ignore = "needs a Vulkan GPU with f64"]
+ fn the_gpu_fold_is_bit_identical_to_the_cpu_fold() {
+-    let plain = cpu_and_gpu(f32::MAX);
++    let plain = cpu_and_gpu(f32::MAX, 0.0);
+     // A rank cap under the frames' variances (97 to about 500), its knee at
+     // 160 among them: the capped branch runs, and changes the weights.
+-    assert_ne!(plain, cpu_and_gpu(40.0), "the cap did nothing");
++    let grown = cpu_and_gpu(40.0, 0.0);
++    assert_ne!(plain, grown, "the cap did nothing");
++    // The same with the finer levels bearing the coarser out: weak enough
++    // to bind somewhere, so it differs from no bound at all.
++    let borne = cpu_and_gpu(40.0, 0.5);
++    assert_ne!(plain, borne, "the support did nothing");
++    assert_ne!(borne, cpu_and_gpu(40.0, 1e30), "the support never bound");
++    // SWEEP ONLY: a negative support takes the larger of the two reliefs.
++    assert_ne!(borne, cpu_and_gpu(40.0, -0.5), "the rank's relief did nothing");
+ }
+ 
+-/// The two folds with one `rank_variance_cap`; returns the last chunk's `den`.
+-fn cpu_and_gpu(cap: f32) -> Vec<Vec<u32>> {
++/// The two folds with one `rank_variance_cap` and `rank_support`; returns the last chunk's `den`.
++fn cpu_and_gpu(cap: f32, support: f32) -> Vec<Vec<u32>> {
+     let mut den = Vec::new();
+     for (w, h, bands, frames) in [(193usize, 131usize, 5usize, 5usize), (640, 427, 7, 6)] {
+         let cfg = MergeConfig {
+             bands,
+             rank_variance_cap: cap,
+             rank_ratio: 4.0,
++            rank_support: support,
+             ..Default::default()
+         };
+         let sizes = level_sizes(w, h, cfg.bands);

@@ -1,0 +1,138 @@
+2026-12-22 07:29:25 base exit 0  start 45.2 GB lowest 27.2 GB, 73 s; master d8cc0d6c4dcadf16
+2026-12-22 07:30:22 scan rawcut.log exit 0, 55 s
+2026-12-22 07:30:22 batch done b2.txt
+2026-12-22 07:36:55 layeroff exit 0  start 43.5 GB lowest 26.9 GB, 74 s; master 3ecaf3044adea01c
+2026-12-22 07:40:23 nosplit exit 0  start 43.4 GB lowest 27.2 GB, 73 s; master 733fb11fa56f2a09
+2026-12-22 07:45:09 rim exit 0  start 45.1 GB lowest 30.0 GB, 70 s; master 1f984bb8bfb21bd4
+2026-12-22 07:47:52 varbase exit 0  start 44.3 GB lowest 30.0 GB, 72 s; master 1c39c9097a5cf211
+2026-12-22 07:47:52 batch done b3.txt
+2026-12-22 07:50:09 restoreoff exit 0  start 44.9 GB lowest 32.4 GB, 55 s; master 075d7cfbb44ef611
+2026-12-22 07:53:33 ggs-varbase exit 0  start 44.1 GB lowest 31.7 GB, 72 s; master 10e48652a5ba8f83
+2026-12-22 08:02:54 nohl exit 0  start 45.3 GB lowest 34.6 GB, 59 s; master 7f7ebc09f9ff3357
+2026-12-22 08:02:54 batch done b1.txt
+2026-12-22 08:05:09 gs-varbase exit 0  start 45.1 GB lowest 24.8 GB, 91 s; master e677b3ad28598e74
+2026-12-22 08:09:30 rank exit 0  start 44.6 GB lowest 29.9 GB, 73 s; master 5762313009f69ca2
+2026-12-22 08:10:38 ggs-unset exit 0  start 44.7 GB lowest 31.8 GB, 67 s; master 704a43aa6ca53337
+2026-12-22 08:12:38 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\flakes-default.avif HDR exit 0 cf1da9fa87218434
+2026-12-22 08:23:10 scan cmp-ggs.log exit 0, 2 s
+2026-12-22 08:24:00 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\rim-default.avif HDR exit 0 93922ed3a1b999de
+2026-12-22 08:29:06 rank2 exit 0  start 43.9 GB lowest 25.6 GB, 78 s; master e259520f6348bcbb
+2026-12-22 08:30:19 ggs-rank2 exit 0  start 39.4 GB lowest 29.2 GB, 70 s; master 48bf992a5d8ad7f2
+2026-12-22 08:31:42 scan cmp-gs.log exit 0, 2 s
+2026-12-22 08:31:42 batch done b5.txt
+2026-12-22 08:32:03 scan raws-ggs.log exit 0, 20 s
+2026-12-22 08:32:03 batch done b10.txt
+2026-12-22 08:32:13 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\flakes-varbase.avif HDR exit 0 abc543057f052a9c
+2026-12-22 08:41:56 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\rim-varbase.avif HDR exit 0 905dfbacb2427638
+2026-12-22 08:45:38 rank3 exit 0  start 45.4 GB lowest 30.6 GB, 72 s; master 26450f89983aa485
+2026-12-22 08:47:43 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\flakes-nohl.avif HDR exit 0 f509d73f8187388a
+2026-12-22 08:50:52 ggs-rank3 exit 0  start 45.2 GB lowest 30.6 GB, 68 s; master 04491e950dd299c0
+2026-12-22 08:50:52 batch done b12.txt
+2026-12-22 08:51:42 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\rim-nohl.avif HDR exit 0 694f53b0edd40a16
+2026-12-22 08:51:42 batch done b4.txt
+2026-12-22 08:58:34 gs-rank3 exit 0  start 45.3 GB lowest 31.5 GB, 84 s; master a7c6dffb97ffb223
+2026-12-22 09:20:08 ggs-g50 exit 0  start 45.4 GB lowest 30.6 GB, 73 s; master 9488001b6ed66131
+2026-12-22 09:20:12 scan cmp-ggs3.log exit 0, 3 s
+2026-12-22 09:20:51 scan raws-gs.log exit 0, 20 s
+2026-12-22 09:20:51 batch done b16.txt
+2026-12-22 09:24:34 ggs-g25 exit 0  start 45.5 GB lowest 31.2 GB, 70 s; master 257a262dedf7ab42
+2026-12-22 09:24:39 scan cmp-gs3.log exit 0, 3 s
+2026-12-22 09:24:39 batch done b14.txt
+2026-12-22 09:28:07 ggs-g00 exit 0  start 43.6 GB lowest 29.7 GB, 73 s; master f282518df4213632
+2026-12-22 09:28:07 batch done b15.txt
+2026-12-22 09:28:17 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\flakes-rank.avif HDR exit 0 085b8136e3c73ae6
+2026-12-22 09:28:25 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\rim-rank.avif HDR exit 0 1e9f24a22e59fb74
+2026-12-22 09:28:35 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\ggsA-default.avif HDR exit 0 6932abc4511339ff
+2026-12-22 09:28:46 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\ggsA-rank.avif HDR exit 0 f0c90c0dfdab9fc9
+2026-12-22 09:28:54 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\ggsD-default.avif HDR exit 0 ab39a37b0d599862
+2026-12-22 09:29:03 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\ggsD-rank.avif HDR exit 0 c91fc208735911ec
+2026-12-22 09:29:11 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\gsE-default.avif HDR exit 0 b7c3035fc480b3c4
+2026-12-22 09:29:18 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\gsE-rank.avif HDR exit 0 43a01c57bfcb941b
+2026-12-22 09:29:24 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\gsG-default.avif HDR exit 0 3816c092921b830d
+2026-12-22 09:29:30 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\gsG-rank.avif HDR exit 0 887f706bd1fd234a
+2026-12-22 09:30:05 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\jav-web-default.avif Web exit 0 936e296095ea59c5
+2026-12-22 09:30:41 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\jav-web-rank.avif Web exit 0 1c3182d74b8f3a79
+2026-12-22 09:30:41 batch done b21.txt
+2026-12-22 09:34:11 final-unset exit 0  start 44.7 GB lowest 29.7 GB, 74 s; master d8cc0d6c4dcadf16
+2026-12-22 09:40:26 ggs-g200 exit 0  start 42.7 GB lowest 29.9 GB, 66 s; master 00cbd49cf86cd131
+2026-12-22 09:41:23 ggs-nohl exit 0  start 42.8 GB lowest 34.5 GB, 56 s; master 1f5130106cf399ab
+2026-12-22 09:41:23 batch done b23.txt
+2026-12-22 09:41:25 misspelt-final exit 1  start 43.2 GB lowest 43.2 GB, 1 s; master NONE
+2026-12-22 09:41:25 batch done b24.txt
+2026-12-22 09:45:13 final-rank exit 0  start 44.7 GB lowest 30.1 GB, 72 s; master 26450f89983aa485
+2026-12-22 09:46:22 ggs-g400 exit 0  start 44.5 GB lowest 31.2 GB, 65 s; master 52f9dece16a5deea
+2026-12-22 09:48:09 gs-final-unset exit 0  start 44.9 GB lowest 31.3 GB, 84 s; master af2f8af5f5405132
+2026-12-22 09:48:09 batch done b25.txt
+2026-12-22 09:56:09 ggs-final-unset exit 0  start 45.2 GB lowest 31.8 GB, 65 s; master 704a43aa6ca53337
+2026-12-22 09:57:22 jav-g400 exit 0  start 44.7 GB lowest 30.4 GB, 70 s; master f60ff952f44fa559
+2026-12-22 09:57:28 scan harm-jav.log exit 0, 4 s
+2026-12-22 10:07:51 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\ggsD-g200.avif HDR exit 0 8433805744a6261e
+2026-12-22 10:08:00 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\ggsA-g200.avif HDR exit 0 36d8b4d776b71680
+2026-12-22 10:08:07 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\ggsD-g400.avif HDR exit 0 636b2b92c1ac3921
+2026-12-22 10:08:16 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\ggsA-g400.avif HDR exit 0 46259fafedc75226
+2026-12-22 10:08:16 batch done b27.txt
+2026-12-22 10:09:49 gs-g400 exit 0  start 44.7 GB lowest 28.9 GB, 91 s; master cff3c324cbd482ba
+2026-12-22 10:09:49 batch done b22.txt
+2026-12-22 10:10:05 scan harm-ggs.log exit 0, 12 s
+2026-12-22 10:10:05 batch done b26.txt
+2026-12-22 10:26:03 g4-misspelt exit 1  start 44.6 GB lowest 44.6 GB, 1 s; master NONE
+2026-12-22 10:44:24 g4-unset exit 0  start 44.0 GB lowest 28.8 GB, 66 s; master d8cc0d6c4dcadf16
+2026-12-22 10:44:24 batch done b30-1.txt
+2026-12-22 10:44:33 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\flakes-g400.avif HDR exit 0 ad9c331afd986ed0
+2026-12-22 10:44:40 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\rim-g400.avif HDR exit 0 c160ce6dfcc258c8
+2026-12-22 10:44:46 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\gsE-g400.avif HDR exit 0 37aa36aea9fa1c5d
+2026-12-22 10:44:50 develop C:\strehl-scratch\impl\qf-glintsquares\flakes\runs\gsG-g400.avif HDR exit 0 de790ea40361f1d5
+2026-12-22 10:44:50 batch done b31.txt
+2026-12-22 10:46:00 g4-rank exit 0  start 43.3 GB lowest 28.3 GB, 64 s; master f60ff952f44fa559
+2026-12-22 10:46:00 batch done b30-2.txt
+2026-12-22 10:47:02 ggs-g4-unset exit 0  start 42.8 GB lowest 29.4 GB, 58 s; master 704a43aa6ca53337
+2026-12-22 10:47:02 batch done b30-3.txt
+2026-12-22 10:48:09 ggs-g4-rank exit 0  start 43.0 GB lowest 27.6 GB, 62 s; master 52f9dece16a5deea
+2026-12-22 10:48:09 batch done b30-4.txt
+2026-12-22 10:49:43 gs-g4-unset exit 0  start 41.1 GB lowest 27.1 GB, 93 s; master af2f8af5f5405132
+2026-12-22 10:49:43 batch done b30-5.txt
+2026-12-22 10:54:34 gs-g4-rank exit 0  start 42.3 GB lowest 28.7 GB, 88 s; master cff3c324cbd482ba
+2026-12-22 10:54:34 batch done b30-6.txt
+2026-12-22 11:02:28 ggs-c23 exit 0  start 43.2 GB lowest 29.3 GB, 62 s; master 704a43aa6ca53337
+2026-12-22 11:02:28 batch done b32.txt
+2026-12-22 13:14:20 dfly-f16 exit 0  start 35.6 GB lowest 23.9 GB, 100 s; master 64f74e9886d3e0dd
+2026-12-22 13:16:40 scan ref-jav.log exit 0, 139 s
+2026-12-22 13:23:08 gs-f16 exit 0  start 32.2 GB lowest 24.8 GB, 108 s; master 25cbccf5957f2c4c
+2026-12-22 13:25:16 scan ref-ggs.log exit 0, 127 s
+2026-12-22 13:28:58 ggs-f16 exit 0  start 37.6 GB lowest 24.4 GB, 85 s; master 0c468c16b764e1a9
+2026-12-22 13:29:38 scan cmp-dfly.log exit 0, 39 s
+2026-12-22 13:29:38 batch done b42.txt
+2026-12-22 13:36:43 jav-f16 exit 0  start 39.6 GB lowest 24.1 GB, 122 s; master d7080438bd887789
+2026-12-22 13:39:24 ggs-f1 exit 0  start 41.7 GB lowest 28.6 GB, 98 s; master d24853a384d1e0ea
+2026-12-22 13:42:02 dfly-f4 exit 0  start 40.6 GB lowest 28.3 GB, 104 s; master 951909184e7e30c4
+2026-12-22 13:42:02 batch done b44.txt
+2026-12-22 13:46:08 dfly-f1 exit 0  start 41.9 GB lowest 27.6 GB, 83 s; master b1531496838b4f93
+2026-12-22 13:49:23 scan cmp-dfly2.log exit 0, 20 s
+2026-12-22 13:51:20 ggs-f4 exit 0  start 42.7 GB lowest 27.7 GB, 61 s; master 2fba64c74c94d575
+2026-12-22 13:51:20 batch done b43.txt
+2026-12-22 13:58:16 jav-f4 exit 0  start 41.1 GB lowest 27.7 GB, 67 s; master e3d9a9b087500980
+2026-12-22 14:00:35 scan conds-dfly.log exit 0, 20 s
+2026-12-22 14:00:35 batch done b46.txt
+2026-12-22 14:06:44 gs-f4 exit 0  start 42.0 GB lowest 30.2 GB, 137 s; master a3905d7da1299c46
+2026-12-22 14:06:44 batch done b45.txt
+2026-12-22 14:15:30 dfly-b1 exit 0  start 45.0 GB lowest 29.6 GB, 236 s; master feb3997f6b6ced80
+2026-12-22 14:16:34 ggs-b1 exit 0  start 44.3 GB lowest 30.5 GB, 63 s; master 433b67898486a57a
+2026-12-22 14:21:23 jav-b1 exit 0  start 43.0 GB lowest 27.5 GB, 67 s; master a1834ed1364dc835
+2026-12-22 14:21:23 batch done b48.txt
+2026-12-22 14:22:04 scan two-dfly.log exit 0, 40 s
+2026-12-22 14:22:04 batch done b50.txt
+2026-12-22 14:30:03 develop C:/strehl-scratch/impl/qf-glintsquares/flakes/exports/dfly-b1.avif HDR exit 0 74bd0a0cb987ed7b
+2026-12-22 14:31:04 develop C:/strehl-scratch/impl/qf-glintsquares/flakes/exports/dfly-f1.avif HDR exit 0 8e0d5730a017bb32
+2026-12-22 14:32:06 develop C:/strehl-scratch/impl/qf-glintsquares/flakes/exports/dfly-f16.avif HDR exit 0 f51c788587a08212
+2026-12-22 14:32:06 batch done b51.txt
+2026-12-22 14:32:47 scan two-jav.log exit 1, 38 s
+2026-12-22 14:38:37 scan two-ggs.log exit 0, 74 s
+2026-12-22 14:47:29 gs-b1 exit 0  start 43.2 GB lowest 28.2 GB, 106 s; master 13946ffd607f75f5
+2026-12-22 15:05:38 scan ref-gs.log exit 0, 310 s
+2026-12-22 15:07:38 jav-f1 exit 0  start 41.0 GB lowest 25.8 GB, 119 s; master 77ac532e1874e9fb
+2026-12-22 15:11:20 scan two-gs.log exit 0, 42 s
+2026-12-22 15:19:19 gs-f1 exit 0  start 39.7 GB lowest 26.1 GB, 155 s; master 4a9995a765ef5ab9
+2026-12-22 15:19:39 scan conds-jav.log exit 0, 18 s
+2026-12-22 15:19:39 batch done b52.txt
+2026-12-22 15:22:36 scan conds-jav.log exit 0, 17 s
+2026-12-22 15:22:36 batch done b53.txt

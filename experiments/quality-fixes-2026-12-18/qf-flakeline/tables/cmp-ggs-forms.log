@@ -1,0 +1,401 @@
+#### compare.py
+reference refc
+master to camera, fitted on 328899 points; rows R G B
+[[0.3515 0.0937 0.077 ]
+ [0.0716 0.6466 0.2185]
+ [0.01   0.0742 0.2802]] median error 0.0057
+grid check, fine detail correlation by shift of half pixels: {(-1, -1): 0.691, (-1, 0): 0.795, (-1, 1): 0.682, (0, -1): 0.856, (0, 0): 0.979, (0, 1): 0.84, (1, -1): 0.695, (1, 0): 0.795, (1, 1): 0.677}
+replaced area 0.814 % of the picture; light over 0.75 of the pin 0.186 %, over the pin 0.155 %, over 4 x 0.0482 %
+null                   231 patches: light over the raws, median 0.999, 10 to 90 % 0.900 to 1.007; under 0.92: 11 %
+planted loss of 16 %   231 patches: light over the raws, median 0.839, 10 to 90 % 0.756 to 0.846; under 0.92: 100 %
+bright places (light over 0.6 of the pin, 48 px or more): 64; peak over the pin median 1.33, largest 6.4
+
+== ggs-unset
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.912, 10 to 90 % 0.729 to 1.023, sum 0.896; under 0.85 32.8 %, over 1.15  1.3 %; second reference median 0.899, sum 0.884
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.904, 10 to 90 % 0.739 to 1.027, sum 0.897; under 0.85 33.6 %, over 1.15  1.9 %; second reference median 0.885, sum 0.879
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.907, 10 to 90 % 0.740 to 1.031, sum 0.900; under 0.85 30.5 %, over 1.15  2.2 %; second reference median 0.881, sum 0.875
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.931, 10 to 90 % 0.774 to 1.044, sum 0.921; under 0.85 22.4 %, over 1.15  2.6 %; second reference median 0.906, sum 0.891
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.960, 10 to 90 % 0.861 to 1.068, sum 0.964; under 0.85  8.6 %, over 1.15  3.6 %; second reference median 0.940, sum 0.930
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.982, 10 to 90 % 0.893 to 1.070, sum 0.984; under 0.85  4.6 %, over 1.15  2.5 %; second reference median 0.960, sum 0.952
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.987, 10 to 90 % 0.953 to 1.029, sum 0.990; under 0.85  0.0 %, over 1.15  0.9 %; second reference median 0.983, sum 0.979
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0600 of the pin, share over 1.25 x 0.37 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0103 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0045 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 0.998, 10 to 90 % 0.929 to 1.050; under 0.9: 6, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.58 / 2.94 %
+
+== ggs-g400
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.962, 10 to 90 % 0.780 to 1.045, sum 0.937; under 0.85 19.4 %, over 1.15  2.6 %; second reference median 0.956, sum 0.926
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.917, 10 to 90 % 0.726 to 1.030, sum 0.896; under 0.85 32.0 %, over 1.15  1.4 %; second reference median 0.905, sum 0.879
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.871, 10 to 90 % 0.699 to 1.018, sum 0.862; under 0.85 43.6 %, over 1.15  1.2 %; second reference median 0.847, sum 0.840
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.867, 10 to 90 % 0.670 to 1.019, sum 0.855; under 0.85 43.7 %, over 1.15  1.5 %; second reference median 0.844, sum 0.826
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.907, 10 to 90 % 0.716 to 1.039, sum 0.896; under 0.85 31.3 %, over 1.15  2.2 %; second reference median 0.876, sum 0.862
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.971, 10 to 90 % 0.857 to 1.056, sum 0.966; under 0.85  9.0 %, over 1.15  1.9 %; second reference median 0.947, sum 0.933
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.987, 10 to 90 % 0.953 to 1.027, sum 0.990; under 0.85  0.0 %, over 1.15  0.9 %; second reference median 0.982, sum 0.978
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0688 of the pin, share over 1.25 x 0.62 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0094 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0044 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 0.997, 10 to 90 % 0.918 to 1.044; under 0.9: 4, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.74 / 2.99 %
+
+== ggs-g00
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 1.001, 10 to 90 % 0.909 to 1.228, sum 1.040; under 0.85  4.3 %, over 1.15 13.9 %; second reference median 0.996, sum 1.027
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 1.004, 10 to 90 % 0.895 to 1.192, sum 1.028; under 0.85  5.3 %, over 1.15 13.0 %; second reference median 0.997, sum 1.008
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.996, 10 to 90 % 0.889 to 1.129, sum 1.006; under 0.85  5.2 %, over 1.15  8.2 %; second reference median 0.985, sum 0.982
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.989, 10 to 90 % 0.889 to 1.103, sum 0.992; under 0.85  5.7 %, over 1.15  6.2 %; second reference median 0.975, sum 0.963
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.990, 10 to 90 % 0.896 to 1.098, sum 0.996; under 0.85  4.1 %, over 1.15  5.3 %; second reference median 0.970, sum 0.962
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.993, 10 to 90 % 0.904 to 1.077, sum 0.994; under 0.85  3.6 %, over 1.15  2.6 %; second reference median 0.971, sum 0.962
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.988, 10 to 90 % 0.954 to 1.031, sum 0.992; under 0.85  0.0 %, over 1.15  1.0 %; second reference median 0.984, sum 0.981
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0523 of the pin, share over 1.25 x 4.76 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0093 of the pin, share over 1.25 x 0.09 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0044 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.011, 10 to 90 % 0.981 to 1.058; under 0.9: 1, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 9.18 / 2.97 %
+
+== ggs-f1
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.947, 10 to 90 % 0.784 to 1.029, sum 0.926; under 0.85 21.8 %, over 1.15  1.4 %; second reference median 0.937, sum 0.914
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.940, 10 to 90 % 0.787 to 1.032, sum 0.926; under 0.85 21.2 %, over 1.15  2.0 %; second reference median 0.923, sum 0.907
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.939, 10 to 90 % 0.770 to 1.036, sum 0.925; under 0.85 22.2 %, over 1.15  2.3 %; second reference median 0.912, sum 0.899
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.956, 10 to 90 % 0.798 to 1.051, sum 0.942; under 0.85 17.3 %, over 1.15  2.7 %; second reference median 0.930, sum 0.913
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.976, 10 to 90 % 0.885 to 1.070, sum 0.978; under 0.85  6.1 %, over 1.15  3.4 %; second reference median 0.954, sum 0.943
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.988, 10 to 90 % 0.909 to 1.068, sum 0.990; under 0.85  3.6 %, over 1.15  2.4 %; second reference median 0.966, sum 0.957
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.986, 10 to 90 % 0.956 to 1.027, sum 0.989; under 0.85  0.0 %, over 1.15  0.9 %; second reference median 0.981, sum 0.978
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0526 of the pin, share over 1.25 x 0.39 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0101 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0045 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0012 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.004, 10 to 90 % 0.939 to 1.054; under 0.9: 6, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.46 / 2.93 %
+
+== ggs-f4
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.974, 10 to 90 % 0.847 to 1.055, sum 0.965; under 0.85 10.6 %, over 1.15  3.2 %; second reference median 0.967, sum 0.953
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.978, 10 to 90 % 0.854 to 1.067, sum 0.970; under 0.85  9.4 %, over 1.15  3.6 %; second reference median 0.968, sum 0.950
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.980, 10 to 90 % 0.870 to 1.073, sum 0.976; under 0.85  7.0 %, over 1.15  3.7 %; second reference median 0.963, sum 0.948
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.989, 10 to 90 % 0.891 to 1.078, sum 0.986; under 0.85  5.2 %, over 1.15  4.0 %; second reference median 0.969, sum 0.956
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 1.000, 10 to 90 % 0.926 to 1.088, sum 1.005; under 0.85  2.5 %, over 1.15  4.6 %; second reference median 0.980, sum 0.969
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.995, 10 to 90 % 0.924 to 1.074, sum 0.998; under 0.85  1.3 %, over 1.15  2.7 %; second reference median 0.973, sum 0.967
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.983, 10 to 90 % 0.954 to 1.014, sum 0.984; under 0.85  0.0 %, over 1.15  0.3 %; second reference median 0.976, sum 0.973
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0456 of the pin, share over 1.25 x 1.02 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0096 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0045 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0012 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.008, 10 to 90 % 0.941 to 1.057; under 0.9: 5, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.57 / 2.93 %
+
+== ggs-f16
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 1.000, 10 to 90 % 0.916 to 1.159, sum 1.022; under 0.85  4.1 %, over 1.15 10.5 %; second reference median 0.994, sum 1.008
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 1.008, 10 to 90 % 0.934 to 1.164, sum 1.031; under 0.85  3.0 %, over 1.15 11.3 %; second reference median 0.999, sum 1.009
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 1.011, 10 to 90 % 0.937 to 1.140, sum 1.028; under 0.85  1.9 %, over 1.15  9.0 %; second reference median 0.996, sum 1.000
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 1.009, 10 to 90 % 0.939 to 1.126, sum 1.025; under 0.85  1.2 %, over 1.15  7.8 %; second reference median 0.995, sum 0.994
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 1.016, 10 to 90 % 0.947 to 1.123, sum 1.029; under 0.85  0.9 %, over 1.15  7.4 %; second reference median 0.996, sum 0.994
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 1.011, 10 to 90 % 0.945 to 1.091, sum 1.016; under 0.85  0.6 %, over 1.15  3.8 %; second reference median 0.990, sum 0.984
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.988, 10 to 90 % 0.966 to 1.029, sum 0.994; under 0.85  0.0 %, over 1.15  0.8 %; second reference median 0.985, sum 0.984
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0453 of the pin, share over 1.25 x 3.09 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0093 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0044 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.011, 10 to 90 % 0.980 to 1.061; under 0.9: 1, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 9.02 / 2.95 %
+
+== ggs-b1
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.977, 10 to 90 % 0.824 to 1.062, sum 0.962; under 0.85 13.2 %, over 1.15  3.8 %; second reference median 0.972, sum 0.951
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.962, 10 to 90 % 0.781 to 1.046, sum 0.937; under 0.85 21.5 %, over 1.15  2.5 %; second reference median 0.951, sum 0.918
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.929, 10 to 90 % 0.766 to 1.037, sum 0.915; under 0.85 26.0 %, over 1.15  1.6 %; second reference median 0.905, sum 0.890
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.923, 10 to 90 % 0.752 to 1.033, sum 0.907; under 0.85 26.0 %, over 1.15  1.9 %; second reference median 0.898, sum 0.878
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.939, 10 to 90 % 0.777 to 1.048, sum 0.932; under 0.85 19.3 %, over 1.15  2.7 %; second reference median 0.916, sum 0.898
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.979, 10 to 90 % 0.882 to 1.059, sum 0.977; under 0.85  6.3 %, over 1.15  2.1 %; second reference median 0.957, sum 0.944
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.986, 10 to 90 % 0.956 to 1.025, sum 0.988; under 0.85  0.0 %, over 1.15  0.9 %; second reference median 0.980, sum 0.977
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0579 of the pin, share over 1.25 x 0.91 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0094 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0044 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.004, 10 to 90 % 0.951 to 1.046; under 0.9: 4, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.60 / 2.95 %
+
+== ggs-g400 against ggs-unset
+  from   0 px on: largest change 1.14248 of the pin, 99.9 % 0.063763
+  from   1 px on: largest change 0.05961 of the pin, 99.9 % 0.001565
+  from  12 px on: largest change 0.03753 of the pin, 99.9 % 0.000806
+  from  30 px on: largest change 0.03753 of the pin, 99.9 % 0.000622
+  from  60 px on: largest change 0.00363 of the pin, 99.9 % 0.000541
+  from 120 px on: largest change 0.00193 of the pin, 99.9 % 0.000382
+  bright places nearer the raws by over 3 %: 4; further by over 3 %: 9; median change x 1.001
+  by the peak of the place, parts of the pin:
+     0.6 to  1.0:   22 places; nearer by over 3 %    2, further    0; light over the raws, median 1.002 -> 1.008, summed 0.989 -> 1.003; under 0.9 2 -> 0, over 1.1 0 -> 0
+     1.0 to  2.0:   22 places; nearer by over 3 %    2, further    1; light over the raws, median 1.000 -> 1.000, summed 0.873 -> 0.936; under 0.9 3 -> 2, over 1.1 0 -> 0
+     2.0 to  5.0:   13 places; nearer by over 3 %    0, further    5; light over the raws, median 0.998 -> 0.948, summed 0.986 -> 0.936; under 0.9 1 -> 2, over 1.1 0 -> 0
+     5.0 to 10.0:    7 places; nearer by over 3 %    0, further    3; light over the raws, median 0.974 -> 0.941, summed 0.973 -> 0.947; under 0.9 0 -> 0, over 1.1 0 -> 0
+  most gained: (4570, 2456) 4684 px peak 1.8: 0.78 -> 0.91; (4320, 4574) 5708 px peak 5.8: 1.06 -> 1.04; (2208, 4580) 96 px peak 0.7: 0.84 -> 0.95; (4934, 4872) 280 px peak 1.2: 0.65 -> 0.68; (2226, 4552) 52 px peak 0.7: 0.86 -> 0.95; (4270, 2828) 560 px peak 3.0: 1.05 -> 1.03; (2188, 3238) 140 px peak 0.7: 0.93 -> 0.95; (5026, 2982) 292 px peak 2.3: 1.03 -> 1.01; (2164, 4884) 420 px peak 1.9: 0.95 -> 0.97; (4900, 4120) 180 px peak 1.5: 0.98 -> 1.00; (5264, 5206) 60 px peak 0.8: 0.96 -> 0.99; (4844, 4284) 148 px peak 1.1: 0.96 -> 0.97; (2266, 4502) 176 px peak 0.8: 0.98 -> 0.99; (4632, 2538) 48 px peak 0.7: 0.97 -> 0.99
+  most harmed: (5170, 2632) 1360 px peak 2.4: 0.93 -> 0.69; (4874, 4654) 60144 px peak 6.4: 0.96 -> 0.94; (5132, 2806) 4732 px peak 5.9: 0.97 -> 0.90; (4192, 2552) 6676 px peak 5.2: 0.98 -> 0.94; (5366, 5024) 3484 px peak 5.0: 0.98 -> 0.92; (4660, 2118) 6812 px peak 5.5: 1.00 -> 0.96; (4318, 4702) 984 px peak 4.0: 1.00 -> 0.92; (5084, 2878) 260 px peak 2.0: 0.77 -> 0.67; (5396, 4706) 12972 px peak 6.3: 0.97 -> 0.96; (4310, 2930) 2648 px peak 3.0: 0.97 -> 0.93; (5074, 2924) 2424 px peak 5.5: 0.96 -> 0.94; (2172, 4654) 2036 px peak 2.6: 0.95 -> 0.93; (4934, 4842) 176 px peak 1.1: 0.58 -> 0.55; (4938, 4788) 960 px peak 3.9: 0.96 -> 0.95
+  false light (over the brightest raws within 6 px by 0.03 of the pin and 0.03 over the default): 44 px in all, 0 places of 24 px or more: 
+  false light of the default, gone with the arm: 120 px in all, 1 places of 24 px or more: (4673, 2115) 60 px
+  light lost (under the darkest raws within 6 px by 10 % and 3 % under the default): 2468 px in all, 25 places of 24 px or more: (4855, 4910) 172 px; (5124, 2777) 348 px; (5165, 2641) 64 px; (4871, 4898) 80 px; (4849, 4628) 108 px; (4870, 4315) 124 px; (4843, 4887) 72 px; (4861, 4521) 152 px; (4921, 4441) 92 px; (5400, 4613) 28 px
+  light lost by the default, back with the arm: 5496 px in all, 41 places of 24 px or more: (4567, 2474) 328 px; (4543, 2481) 196 px; (4863, 4942) 212 px; (4306, 4739) 768 px; (4528, 2446) 176 px; (4552, 2446) 132 px; (4584, 2438) 164 px; (5407, 4595) 552 px; (4311, 4675) 128 px; (4908, 4266) 164 px
+  false colour (0.12 off the raws, 0.05 worse than the default): 136 px in all, 1 places of 24 px or more: (4322, 4679) 120 px
+  false colour of the default, gone with the arm: 0 px in all, 0 places of 24 px or more: 
+
+== ggs-g00 against ggs-unset
+  from   0 px on: largest change 1.21239 of the pin, 99.9 % 0.087355
+  from   1 px on: largest change 0.06857 of the pin, 99.9 % 0.001902
+  from  12 px on: largest change 0.03752 of the pin, 99.9 % 0.000871
+  from  30 px on: largest change 0.03752 of the pin, 99.9 % 0.000654
+  from  60 px on: largest change 0.00364 of the pin, 99.9 % 0.000562
+  from 120 px on: largest change 0.00162 of the pin, 99.9 % 0.000383
+  bright places nearer the raws by over 3 %: 9; further by over 3 %: 1; median change x 1.009
+  by the peak of the place, parts of the pin:
+     0.6 to  1.0:   22 places; nearer by over 3 %    3, further    0; light over the raws, median 1.002 -> 1.010, summed 0.989 -> 1.009; under 0.9 2 -> 0, over 1.1 0 -> 0
+     1.0 to  2.0:   22 places; nearer by over 3 %    4, further    0; light over the raws, median 1.000 -> 1.007, summed 0.873 -> 1.003; under 0.9 3 -> 1, over 1.1 0 -> 0
+     2.0 to  5.0:   13 places; nearer by over 3 %    2, further    1; light over the raws, median 0.998 -> 1.043, summed 0.986 -> 1.031; under 0.9 1 -> 0, over 1.1 0 -> 0
+     5.0 to 10.0:    7 places; nearer by over 3 %    0, further    0; light over the raws, median 0.974 -> 0.999, summed 0.973 -> 0.992; under 0.9 0 -> 0, over 1.1 0 -> 0
+  most gained: (4570, 2456) 4684 px peak 1.8: 0.78 -> 1.01; (4934, 4872) 280 px peak 1.2: 0.65 -> 0.92; (4934, 4842) 176 px peak 1.1: 0.58 -> 0.85; (5084, 2878) 260 px peak 2.0: 0.77 -> 1.00; (4874, 4654) 60144 px peak 6.4: 0.96 -> 0.98; (5396, 4706) 12972 px peak 6.3: 0.97 -> 1.00; (2208, 4580) 96 px peak 0.7: 0.84 -> 1.00; (2172, 4654) 2036 px peak 2.6: 0.95 -> 0.99; (5074, 2924) 2424 px peak 5.5: 0.96 -> 0.99; (5132, 2806) 4732 px peak 5.9: 0.97 -> 0.98; (4192, 2552) 6676 px peak 5.2: 0.98 -> 1.00; (2226, 4552) 52 px peak 0.7: 0.86 -> 0.99; (5170, 2632) 1360 px peak 2.4: 0.93 -> 1.05; (2164, 4884) 420 px peak 1.9: 0.95 -> 0.99
+  most harmed: (4660, 2118) 6812 px peak 5.5: 1.00 -> 1.03; (4320, 4574) 5708 px peak 5.8: 1.06 -> 1.08; (4318, 4702) 984 px peak 4.0: 1.00 -> 1.04; (4270, 2828) 560 px peak 3.0: 1.05 -> 1.07; (5026, 2982) 292 px peak 2.3: 1.03 -> 1.05; (4848, 4114) 228 px peak 0.8: 1.00 -> 1.02; (4848, 4250) 876 px peak 3.8: 1.01 -> 1.01; (2220, 3216) 132 px peak 1.0: 1.00 -> 1.01; (5072, 2848) 240 px peak 2.3: 1.07 -> 1.08; (5174, 2566) 1056 px peak 4.9: 1.08 -> 1.09; (4322, 4356) 76 px peak 0.9: 1.01 -> 1.02; (4632, 2538) 48 px peak 0.7: 0.97 -> 1.04; (2424, 2638) 308 px peak 1.0: 1.01 -> 1.01; (5994, 3094) 88 px peak 0.7: 1.00 -> 1.01
+  false light (over the brightest raws within 6 px by 0.03 of the pin and 0.03 over the default): 4016 px in all, 14 places of 24 px or more: (5346, 4817) 1548 px; (4320, 4671) 268 px; (4962, 4599) 668 px; (4966, 4546) 540 px; (5376, 4965) 196 px; (4851, 4942) 144 px; (4915, 4755) 200 px; (4256, 2707) 40 px; (4816, 4783) 100 px; (4321, 4726) 24 px
+  false light of the default, gone with the arm: 0 px in all, 0 places of 24 px or more: 
+  light lost (under the darkest raws within 6 px by 10 % and 3 % under the default): 52 px in all, 1 places of 24 px or more: (4288, 4614) 44 px
+  light lost by the default, back with the arm: 9712 px in all, 60 places of 24 px or more: (4848, 4543) 180 px; (4567, 2474) 328 px; (4543, 2481) 196 px; (4305, 4739) 852 px; (4528, 2446) 176 px; (5429, 4740) 1568 px; (4311, 4676) 144 px; (4863, 4942) 212 px; (4552, 2446) 132 px; (5407, 4597) 604 px
+  false colour (0.12 off the raws, 0.05 worse than the default): 60 px in all, 0 places of 24 px or more: 
+  false colour of the default, gone with the arm: 0 px in all, 0 places of 24 px or more: 
+
+== ggs-f1 against ggs-unset
+  from   0 px on: largest change 0.34292 of the pin, 99.9 % 0.029128
+  from   1 px on: largest change 0.04952 of the pin, 99.9 % 0.000817
+  from  12 px on: largest change 0.03688 of the pin, 99.9 % 0.000638
+  from  30 px on: largest change 0.03688 of the pin, 99.9 % 0.000597
+  from  60 px on: largest change 0.00362 of the pin, 99.9 % 0.000572
+  from 120 px on: largest change 0.00213 of the pin, 99.9 % 0.000397
+  bright places nearer the raws by over 3 %: 5; further by over 3 %: 0; median change x 1.002
+  by the peak of the place, parts of the pin:
+     0.6 to  1.0:   22 places; nearer by over 3 %    2, further    0; light over the raws, median 1.002 -> 1.006, summed 0.989 -> 0.996; under 0.9 2 -> 2, over 1.1 0 -> 0
+     1.0 to  2.0:   22 places; nearer by over 3 %    2, further    0; light over the raws, median 1.000 -> 1.001, summed 0.873 -> 0.886; under 0.9 3 -> 3, over 1.1 0 -> 0
+     2.0 to  5.0:   13 places; nearer by over 3 %    1, further    0; light over the raws, median 0.998 -> 1.006, summed 0.986 -> 0.999; under 0.9 1 -> 1, over 1.1 0 -> 0
+     5.0 to 10.0:    7 places; nearer by over 3 %    0, further    0; light over the raws, median 0.974 -> 0.978, summed 0.973 -> 0.980; under 0.9 0 -> 0, over 1.1 0 -> 0
+  most gained: (4874, 4654) 60144 px peak 6.4: 0.96 -> 0.97; (4570, 2456) 4684 px peak 1.8: 0.78 -> 0.80; (4310, 2930) 2648 px peak 3.0: 0.97 -> 0.99; (5366, 5024) 3484 px peak 5.0: 0.98 -> 0.99; (4192, 2552) 6676 px peak 5.2: 0.98 -> 0.99; (5170, 2632) 1360 px peak 2.4: 0.93 -> 0.96; (5084, 2878) 260 px peak 2.0: 0.77 -> 0.81; (4934, 4842) 176 px peak 1.1: 0.58 -> 0.62; (4934, 4872) 280 px peak 1.2: 0.65 -> 0.67; (5132, 2806) 4732 px peak 5.9: 0.97 -> 0.98; (5396, 4706) 12972 px peak 6.3: 0.97 -> 0.98; (2188, 3238) 140 px peak 0.7: 0.93 -> 0.96; (2172, 4654) 2036 px peak 2.6: 0.95 -> 0.96; (2226, 4552) 52 px peak 0.7: 0.86 -> 0.90
+  most harmed: (4660, 2118) 6812 px peak 5.5: 1.00 -> 1.01; (4320, 4574) 5708 px peak 5.8: 1.06 -> 1.07; (4318, 4702) 984 px peak 4.0: 1.00 -> 1.01; (4270, 2828) 560 px peak 3.0: 1.05 -> 1.06; (2220, 3216) 132 px peak 1.0: 1.00 -> 1.01; (4848, 4114) 228 px peak 0.8: 1.00 -> 1.01; (5026, 2982) 292 px peak 2.3: 1.03 -> 1.03; (4322, 4356) 76 px peak 0.9: 1.01 -> 1.02; (4848, 4250) 876 px peak 3.8: 1.01 -> 1.01; (4182, 3390) 192 px peak 1.7: 1.01 -> 1.02; (4844, 3668) 60 px peak 0.9: 1.00 -> 1.01; (7216, 3278) 368 px peak 1.2: 0.98 -> 0.98; (5190, 3208) 96 px peak 1.1: 1.00 -> 1.01; (2134, 3290) 352 px peak 1.6: 1.00 -> 1.00
+  false light (over the brightest raws within 6 px by 0.03 of the pin and 0.03 over the default): 8 px in all, 0 places of 24 px or more: 
+  false light of the default, gone with the arm: 200 px in all, 2 places of 24 px or more: (4912, 4559) 108 px; (4671, 2115) 44 px
+  light lost (under the darkest raws within 6 px by 10 % and 3 % under the default): 12 px in all, 0 places of 24 px or more: 
+  light lost by the default, back with the arm: 2912 px in all, 33 places of 24 px or more: (5122, 2779) 168 px; (4849, 4544) 160 px; (4908, 4266) 168 px; (4311, 4676) 136 px; (4573, 2475) 184 px; (4863, 4942) 200 px; (4498, 2422) 88 px; (5164, 2612) 36 px; (4545, 2483) 136 px; (4302, 4727) 136 px
+  false colour (0.12 off the raws, 0.05 worse than the default): 0 px in all, 0 places of 24 px or more: 
+  false colour of the default, gone with the arm: 0 px in all, 0 places of 24 px or more: 
+
+== ggs-f4 against ggs-unset
+  from   0 px on: largest change 0.86692 of the pin, 99.9 % 0.074774
+  from   1 px on: largest change 0.05046 of the pin, 99.9 % 0.001825
+  from  12 px on: largest change 0.03735 of the pin, 99.9 % 0.001214
+  from  30 px on: largest change 0.03735 of the pin, 99.9 % 0.001024
+  from  60 px on: largest change 0.00415 of the pin, 99.9 % 0.000930
+  from 120 px on: largest change 0.00412 of the pin, 99.9 % 0.000643
+  bright places nearer the raws by over 3 %: 10; further by over 3 %: 1; median change x 1.006
+  by the peak of the place, parts of the pin:
+     0.6 to  1.0:   22 places; nearer by over 3 %    3, further    0; light over the raws, median 1.002 -> 1.009, summed 0.989 -> 1.001; under 0.9 2 -> 2, over 1.1 0 -> 0
+     1.0 to  2.0:   22 places; nearer by over 3 %    3, further    0; light over the raws, median 1.000 -> 1.004, summed 0.873 -> 0.957; under 0.9 3 -> 2, over 1.1 0 -> 0
+     2.0 to  5.0:   13 places; nearer by over 3 %    4, further    0; light over the raws, median 0.998 -> 1.017, summed 0.986 -> 1.018; under 0.9 1 -> 1, over 1.1 0 -> 0
+     5.0 to 10.0:    7 places; nearer by over 3 %    0, further    1; light over the raws, median 0.974 -> 0.993, summed 0.973 -> 0.990; under 0.9 0 -> 0, over 1.1 0 -> 0
+  most gained: (4570, 2456) 4684 px peak 1.8: 0.78 -> 0.93; (4874, 4654) 60144 px peak 6.4: 0.96 -> 0.98; (4934, 4872) 280 px peak 1.2: 0.65 -> 0.78; (4934, 4842) 176 px peak 1.1: 0.58 -> 0.73; (5084, 2878) 260 px peak 2.0: 0.77 -> 0.89; (5170, 2632) 1360 px peak 2.4: 0.93 -> 1.00; (5396, 4706) 12972 px peak 6.3: 0.97 -> 0.99; (2172, 4654) 2036 px peak 2.6: 0.95 -> 0.98; (5132, 2806) 4732 px peak 5.9: 0.97 -> 0.98; (4192, 2552) 6676 px peak 5.2: 0.98 -> 1.00; (5074, 2924) 2424 px peak 5.5: 0.96 -> 0.98; (4938, 4788) 960 px peak 3.9: 0.96 -> 0.99; (4310, 2930) 2648 px peak 3.0: 0.97 -> 1.02; (2188, 3238) 140 px peak 0.7: 0.93 -> 0.98
+  most harmed: (4660, 2118) 6812 px peak 5.5: 1.00 -> 1.03; (4320, 4574) 5708 px peak 5.8: 1.06 -> 1.08; (4318, 4702) 984 px peak 4.0: 1.00 -> 1.02; (4848, 4114) 228 px peak 0.8: 1.00 -> 1.02; (4270, 2828) 560 px peak 3.0: 1.05 -> 1.06; (5026, 2982) 292 px peak 2.3: 1.03 -> 1.04; (2220, 3216) 132 px peak 1.0: 1.00 -> 1.01; (4848, 4250) 876 px peak 3.8: 1.01 -> 1.01; (4322, 4356) 76 px peak 0.9: 1.01 -> 1.02; (5072, 2848) 240 px peak 2.3: 1.07 -> 1.07; (2424, 2638) 308 px peak 1.0: 1.01 -> 1.01; (4632, 2538) 48 px peak 0.7: 0.97 -> 1.03; (5994, 3094) 88 px peak 0.7: 1.00 -> 1.01; (2134, 3290) 352 px peak 1.6: 1.00 -> 1.00
+  false light (over the brightest raws within 6 px by 0.03 of the pin and 0.03 over the default): 228 px in all, 2 places of 24 px or more: (5348, 4839) 116 px; (5372, 4965) 24 px
+  false light of the default, gone with the arm: 508 px in all, 4 places of 24 px or more: (4905, 4567) 364 px; (4649, 2119) 40 px; (4671, 2115) 44 px; (4657, 2080) 28 px
+  light lost (under the darkest raws within 6 px by 10 % and 3 % under the default): 20 px in all, 0 places of 24 px or more: 
+  light lost by the default, back with the arm: 6372 px in all, 57 places of 24 px or more: (4567, 2474) 328 px; (4528, 2446) 176 px; (4543, 2481) 196 px; (5123, 2779) 200 px; (4849, 4628) 68 px; (5407, 4597) 604 px; (4552, 2446) 132 px; (4848, 4543) 180 px; (4863, 4942) 212 px; (4908, 4266) 168 px
+  false colour (0.12 off the raws, 0.05 worse than the default): 0 px in all, 0 places of 24 px or more: 
+  false colour of the default, gone with the arm: 0 px in all, 0 places of 24 px or more: 
+
+== ggs-f16 against ggs-unset
+  from   0 px on: largest change 1.44942 of the pin, 99.9 % 0.114362
+  from   1 px on: largest change 0.06851 of the pin, 99.9 % 0.001721
+  from  12 px on: largest change 0.03748 of the pin, 99.9 % 0.000672
+  from  30 px on: largest change 0.03748 of the pin, 99.9 % 0.000463
+  from  60 px on: largest change 0.00362 of the pin, 99.9 % 0.000334
+  from 120 px on: largest change 0.00099 of the pin, 99.9 % 0.000178
+  bright places nearer the raws by over 3 %: 12; further by over 3 %: 2; median change x 1.009
+  by the peak of the place, parts of the pin:
+     0.6 to  1.0:   22 places; nearer by over 3 %    3, further    0; light over the raws, median 1.002 -> 1.010, summed 0.989 -> 1.009; under 0.9 2 -> 0, over 1.1 0 -> 0
+     1.0 to  2.0:   22 places; nearer by over 3 %    3, further    0; light over the raws, median 1.000 -> 1.005, summed 0.873 -> 0.997; under 0.9 3 -> 1, over 1.1 0 -> 0
+     2.0 to  5.0:   13 places; nearer by over 3 %    4, further    1; light over the raws, median 0.998 -> 1.034, summed 0.986 -> 1.033; under 0.9 1 -> 0, over 1.1 0 -> 0
+     5.0 to 10.0:    7 places; nearer by over 3 %    2, further    1; light over the raws, median 0.974 -> 1.016, summed 0.973 -> 1.011; under 0.9 0 -> 0, over 1.1 0 -> 0
+  most gained: (4570, 2456) 4684 px peak 1.8: 0.78 -> 1.00; (4874, 4654) 60144 px peak 6.4: 0.96 -> 1.00; (4934, 4872) 280 px peak 1.2: 0.65 -> 0.90; (4934, 4842) 176 px peak 1.1: 0.58 -> 0.84; (5084, 2878) 260 px peak 2.0: 0.77 -> 0.99; (5074, 2924) 2424 px peak 5.5: 0.96 -> 1.00; (2172, 4654) 2036 px peak 2.6: 0.95 -> 0.99; (2208, 4580) 96 px peak 0.7: 0.84 -> 0.98; (5170, 2632) 1360 px peak 2.4: 0.93 -> 1.03; (5132, 2806) 4732 px peak 5.9: 0.97 -> 1.02; (4938, 4788) 960 px peak 3.9: 0.96 -> 1.01; (2226, 4552) 52 px peak 0.7: 0.86 -> 0.99; (5396, 4706) 12972 px peak 6.3: 0.97 -> 1.02; (2188, 3238) 140 px peak 0.7: 0.93 -> 0.99
+  most harmed: (4660, 2118) 6812 px peak 5.5: 1.00 -> 1.06; (4320, 4574) 5708 px peak 5.8: 1.06 -> 1.09; (4318, 4702) 984 px peak 4.0: 1.00 -> 1.04; (5366, 5024) 3484 px peak 5.0: 0.98 -> 1.03; (4270, 2828) 560 px peak 3.0: 1.05 -> 1.07; (4848, 4114) 228 px peak 0.8: 1.00 -> 1.02; (5026, 2982) 292 px peak 2.3: 1.03 -> 1.04; (4848, 4250) 876 px peak 3.8: 1.01 -> 1.01; (2220, 3216) 132 px peak 1.0: 1.00 -> 1.01; (5072, 2848) 240 px peak 2.3: 1.07 -> 1.07; (4322, 4356) 76 px peak 0.9: 1.01 -> 1.02; (5174, 2566) 1056 px peak 4.9: 1.08 -> 1.09; (4632, 2538) 48 px peak 0.7: 0.97 -> 1.04; (2424, 2638) 308 px peak 1.0: 1.01 -> 1.01
+  false light (over the brightest raws within 6 px by 0.03 of the pin and 0.03 over the default): 1348 px in all, 5 places of 24 px or more: (5347, 4831) 684 px; (5349, 4781) 360 px; (4324, 4672) 56 px; (5373, 4966) 56 px; (4862, 4527) 40 px
+  false light of the default, gone with the arm: 552 px in all, 4 places of 24 px or more: (4905, 4566) 352 px; (4657, 2079) 64 px; (4672, 2115) 52 px; (4649, 2119) 40 px
+  light lost (under the darkest raws within 6 px by 10 % and 3 % under the default): 0 px in all, 0 places of 24 px or more: 
+  light lost by the default, back with the arm: 8416 px in all, 67 places of 24 px or more: (5123, 2779) 212 px; (4567, 2474) 328 px; (4848, 4543) 180 px; (4543, 2481) 196 px; (4528, 2446) 176 px; (4552, 2446) 132 px; (5407, 4597) 604 px; (4306, 4738) 716 px; (4849, 4628) 68 px; (4311, 4676) 144 px
+  false colour (0.12 off the raws, 0.05 worse than the default): 16 px in all, 0 places of 24 px or more: 
+  false colour of the default, gone with the arm: 0 px in all, 0 places of 24 px or more: 
+
+== ggs-b1 against ggs-unset
+  from   0 px on: largest change 1.07191 of the pin, 99.9 % 0.055577
+  from   1 px on: largest change 0.06018 of the pin, 99.9 % 0.001506
+  from  12 px on: largest change 0.03749 of the pin, 99.9 % 0.000566
+  from  30 px on: largest change 0.03749 of the pin, 99.9 % 0.000391
+  from  60 px on: largest change 0.00362 of the pin, 99.9 % 0.000313
+  from 120 px on: largest change 0.00123 of the pin, 99.9 % 0.000223
+  bright places nearer the raws by over 3 %: 8; further by over 3 %: 3; median change x 1.001
+  by the peak of the place, parts of the pin:
+     0.6 to  1.0:   22 places; nearer by over 3 %    3, further    0; light over the raws, median 1.002 -> 1.010, summed 0.989 -> 1.009; under 0.9 2 -> 0, over 1.1 0 -> 0
+     1.0 to  2.0:   22 places; nearer by over 3 %    4, further    0; light over the raws, median 1.000 -> 1.005, summed 0.873 -> 0.975; under 0.9 3 -> 2, over 1.1 0 -> 0
+     2.0 to  5.0:   13 places; nearer by over 3 %    1, further    2; light over the raws, median 0.998 -> 0.966, summed 0.986 -> 0.963; under 0.9 1 -> 2, over 1.1 0 -> 0
+     5.0 to 10.0:    7 places; nearer by over 3 %    0, further    1; light over the raws, median 0.974 -> 0.964, summed 0.973 -> 0.963; under 0.9 0 -> 0, over 1.1 0 -> 0
+  most gained: (4570, 2456) 4684 px peak 1.8: 0.78 -> 0.97; (4934, 4872) 280 px peak 1.2: 0.65 -> 0.79; (4934, 4842) 176 px peak 1.1: 0.58 -> 0.70; (2208, 4580) 96 px peak 0.7: 0.84 -> 1.00; (2226, 4552) 52 px peak 0.7: 0.86 -> 0.99; (2188, 3238) 140 px peak 0.7: 0.93 -> 0.99; (2172, 4654) 2036 px peak 2.6: 0.95 -> 0.97; (5084, 2878) 260 px peak 2.0: 0.77 -> 0.79; (4270, 2828) 560 px peak 3.0: 1.05 -> 1.03; (4844, 4284) 148 px peak 1.1: 0.96 -> 1.01; (2164, 4884) 420 px peak 1.9: 0.95 -> 0.97; (4900, 4120) 180 px peak 1.5: 0.98 -> 1.00; (4938, 4788) 960 px peak 3.9: 0.96 -> 0.96; (5264, 5206) 60 px peak 0.8: 0.96 -> 0.99
+  most harmed: (5170, 2632) 1360 px peak 2.4: 0.93 -> 0.74; (5132, 2806) 4732 px peak 5.9: 0.97 -> 0.93; (4874, 4654) 60144 px peak 6.4: 0.96 -> 0.96; (4192, 2552) 6676 px peak 5.2: 0.98 -> 0.96; (5366, 5024) 3484 px peak 5.0: 0.98 -> 0.95; (4660, 2118) 6812 px peak 5.5: 1.00 -> 0.98; (4318, 4702) 984 px peak 4.0: 1.00 -> 0.96; (5396, 4706) 12972 px peak 6.3: 0.97 -> 0.97; (4310, 2930) 2648 px peak 3.0: 0.97 -> 0.96; (4848, 4114) 228 px peak 0.8: 1.00 -> 1.02; (2220, 3216) 132 px peak 1.0: 1.00 -> 1.01; (4322, 4356) 76 px peak 0.9: 1.01 -> 1.02; (2424, 2638) 308 px peak 1.0: 1.01 -> 1.01; (5994, 3094) 88 px peak 0.7: 1.00 -> 1.01
+  false light (over the brightest raws within 6 px by 0.03 of the pin and 0.03 over the default): 124 px in all, 3 places of 24 px or more: (5373, 4967) 48 px; (4323, 4671) 24 px; (4849, 4947) 24 px
+  false light of the default, gone with the arm: 292 px in all, 3 places of 24 px or more: (4910, 4559) 124 px; (4673, 2115) 60 px; (4899, 4577) 28 px
+  light lost (under the darkest raws within 6 px by 10 % and 3 % under the default): 836 px in all, 9 places of 24 px or more: (4856, 4909) 84 px; (5124, 2778) 260 px; (5166, 2641) 24 px; (4870, 4317) 60 px; (5415, 4618) 76 px; (4923, 4441) 40 px; (4859, 4891) 24 px; (4848, 4534) 28 px; (4288, 4614) 44 px
+  light lost by the default, back with the arm: 5844 px in all, 46 places of 24 px or more: (4567, 2474) 328 px; (4543, 2481) 196 px; (4528, 2446) 176 px; (4863, 4942) 212 px; (4306, 4739) 768 px; (4552, 2446) 132 px; (4311, 4676) 140 px; (4848, 4546) 132 px; (4584, 2438) 164 px; (5407, 4595) 552 px
+  false colour (0.12 off the raws, 0.05 worse than the default): 52 px in all, 1 places of 24 px or more: (4318, 4681) 40 px
+  false colour of the default, gone with the arm: 0 px in all, 0 places of 24 px or more: 
+
+fine grain over root light where the raws are smooth, ggs-unset    inside, 1 to 12, 12 to 60, over 60 px: 0.00628 (3238), 0.00875 (1974), 0.02710 (53271), 0.02738 (245484)
+fine grain over root light where the raws are smooth, ggs-g400     inside, 1 to 12, 12 to 60, over 60 px: 0.00631 (3238), 0.00875 (1974), 0.02711 (53271), 0.02739 (245484)
+fine grain over root light where the raws are smooth, ggs-g00      inside, 1 to 12, 12 to 60, over 60 px: 0.00648 (3238), 0.00878 (1974), 0.02713 (53271), 0.02738 (245484)
+fine grain over root light where the raws are smooth, ggs-f1       inside, 1 to 12, 12 to 60, over 60 px: 0.00629 (3238), 0.00874 (1974), 0.02705 (53271), 0.02732 (245484)
+fine grain over root light where the raws are smooth, ggs-f4       inside, 1 to 12, 12 to 60, over 60 px: 0.00627 (3238), 0.00877 (1974), 0.02707 (53271), 0.02730 (245484)
+fine grain over root light where the raws are smooth, ggs-f16      inside, 1 to 12, 12 to 60, over 60 px: 0.00637 (3238), 0.00877 (1974), 0.02711 (53271), 0.02736 (245484)
+fine grain over root light where the raws are smooth, ggs-b1       inside, 1 to 12, 12 to 60, over 60 px: 0.00633 (3238), 0.00875 (1974), 0.02709 (53271), 0.02737 (245484)
+#### conds.py
+reference refc
+master to camera, fitted on 328899 points; rows R G B
+[[0.3515 0.0937 0.077 ]
+ [0.0716 0.6466 0.2185]
+ [0.01   0.0742 0.2802]] median error 0.0057
+grid check, fine detail correlation by shift of half pixels: {(-1, -1): 0.691, (-1, 0): 0.795, (-1, 1): 0.682, (0, -1): 0.856, (0, 0): 0.979, (0, 1): 0.84, (1, -1): 0.695, (1, 0): 0.795, (1, 1): 0.677}
+replaced area 0.814 % of the picture; light over 0.75 of the pin 0.186 %, over the pin 0.155 %, over 4 x 0.0482 %
+null                   231 patches: light over the raws, median 0.999, 10 to 90 % 0.900 to 1.007; under 0.92: 11 %
+planted loss of 16 %   231 patches: light over the raws, median 0.839, 10 to 90 % 0.756 to 0.846; under 0.92: 100 %
+bright places (light over 0.6 of the pin, 48 px or more): 64; peak over the pin median 1.33, largest 6.4
+
+== ggs-unset
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.912, 10 to 90 % 0.729 to 1.023, sum 0.896; under 0.85 32.8 %, over 1.15  1.3 %; second reference median 0.899, sum 0.884
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.904, 10 to 90 % 0.739 to 1.027, sum 0.897; under 0.85 33.6 %, over 1.15  1.9 %; second reference median 0.885, sum 0.879
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.907, 10 to 90 % 0.740 to 1.031, sum 0.900; under 0.85 30.5 %, over 1.15  2.2 %; second reference median 0.881, sum 0.875
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.931, 10 to 90 % 0.774 to 1.044, sum 0.921; under 0.85 22.4 %, over 1.15  2.6 %; second reference median 0.906, sum 0.891
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.960, 10 to 90 % 0.861 to 1.068, sum 0.964; under 0.85  8.6 %, over 1.15  3.6 %; second reference median 0.940, sum 0.930
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.982, 10 to 90 % 0.893 to 1.070, sum 0.984; under 0.85  4.6 %, over 1.15  2.5 %; second reference median 0.960, sum 0.952
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.987, 10 to 90 % 0.953 to 1.029, sum 0.990; under 0.85  0.0 %, over 1.15  0.9 %; second reference median 0.983, sum 0.979
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0600 of the pin, share over 1.25 x 0.37 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0103 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0045 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 0.998, 10 to 90 % 0.929 to 1.050; under 0.9: 6, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.58 / 2.94 %
+
+== ggs-g400
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.962, 10 to 90 % 0.780 to 1.045, sum 0.937; under 0.85 19.4 %, over 1.15  2.6 %; second reference median 0.956, sum 0.926
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.917, 10 to 90 % 0.726 to 1.030, sum 0.896; under 0.85 32.0 %, over 1.15  1.4 %; second reference median 0.905, sum 0.879
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.871, 10 to 90 % 0.699 to 1.018, sum 0.862; under 0.85 43.6 %, over 1.15  1.2 %; second reference median 0.847, sum 0.840
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.867, 10 to 90 % 0.670 to 1.019, sum 0.855; under 0.85 43.7 %, over 1.15  1.5 %; second reference median 0.844, sum 0.826
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.907, 10 to 90 % 0.716 to 1.039, sum 0.896; under 0.85 31.3 %, over 1.15  2.2 %; second reference median 0.876, sum 0.862
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.971, 10 to 90 % 0.857 to 1.056, sum 0.966; under 0.85  9.0 %, over 1.15  1.9 %; second reference median 0.947, sum 0.933
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.987, 10 to 90 % 0.953 to 1.027, sum 0.990; under 0.85  0.0 %, over 1.15  0.9 %; second reference median 0.982, sum 0.978
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0688 of the pin, share over 1.25 x 0.62 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0094 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0044 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 0.997, 10 to 90 % 0.918 to 1.044; under 0.9: 4, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.74 / 2.99 %
+
+== ggs-g00
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 1.001, 10 to 90 % 0.909 to 1.228, sum 1.040; under 0.85  4.3 %, over 1.15 13.9 %; second reference median 0.996, sum 1.027
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 1.004, 10 to 90 % 0.895 to 1.192, sum 1.028; under 0.85  5.3 %, over 1.15 13.0 %; second reference median 0.997, sum 1.008
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.996, 10 to 90 % 0.889 to 1.129, sum 1.006; under 0.85  5.2 %, over 1.15  8.2 %; second reference median 0.985, sum 0.982
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.989, 10 to 90 % 0.889 to 1.103, sum 0.992; under 0.85  5.7 %, over 1.15  6.2 %; second reference median 0.975, sum 0.963
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.990, 10 to 90 % 0.896 to 1.098, sum 0.996; under 0.85  4.1 %, over 1.15  5.3 %; second reference median 0.970, sum 0.962
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.993, 10 to 90 % 0.904 to 1.077, sum 0.994; under 0.85  3.6 %, over 1.15  2.6 %; second reference median 0.971, sum 0.962
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.988, 10 to 90 % 0.954 to 1.031, sum 0.992; under 0.85  0.0 %, over 1.15  1.0 %; second reference median 0.984, sum 0.981
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0523 of the pin, share over 1.25 x 4.76 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0093 of the pin, share over 1.25 x 0.09 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0044 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.011, 10 to 90 % 0.981 to 1.058; under 0.9: 1, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 9.18 / 2.97 %
+
+== ggs-f1
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.947, 10 to 90 % 0.784 to 1.029, sum 0.926; under 0.85 21.8 %, over 1.15  1.4 %; second reference median 0.937, sum 0.914
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.940, 10 to 90 % 0.787 to 1.032, sum 0.926; under 0.85 21.2 %, over 1.15  2.0 %; second reference median 0.923, sum 0.907
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.939, 10 to 90 % 0.770 to 1.036, sum 0.925; under 0.85 22.2 %, over 1.15  2.3 %; second reference median 0.912, sum 0.899
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.956, 10 to 90 % 0.798 to 1.051, sum 0.942; under 0.85 17.3 %, over 1.15  2.7 %; second reference median 0.930, sum 0.913
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.976, 10 to 90 % 0.885 to 1.070, sum 0.978; under 0.85  6.1 %, over 1.15  3.4 %; second reference median 0.954, sum 0.943
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.988, 10 to 90 % 0.909 to 1.068, sum 0.990; under 0.85  3.6 %, over 1.15  2.4 %; second reference median 0.966, sum 0.957
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.986, 10 to 90 % 0.956 to 1.027, sum 0.989; under 0.85  0.0 %, over 1.15  0.9 %; second reference median 0.981, sum 0.978
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0526 of the pin, share over 1.25 x 0.39 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0101 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0045 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0012 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.004, 10 to 90 % 0.939 to 1.054; under 0.9: 6, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.46 / 2.93 %
+
+== ggs-f4
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.974, 10 to 90 % 0.847 to 1.055, sum 0.965; under 0.85 10.6 %, over 1.15  3.2 %; second reference median 0.967, sum 0.953
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.978, 10 to 90 % 0.854 to 1.067, sum 0.970; under 0.85  9.4 %, over 1.15  3.6 %; second reference median 0.968, sum 0.950
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.980, 10 to 90 % 0.870 to 1.073, sum 0.976; under 0.85  7.0 %, over 1.15  3.7 %; second reference median 0.963, sum 0.948
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.989, 10 to 90 % 0.891 to 1.078, sum 0.986; under 0.85  5.2 %, over 1.15  4.0 %; second reference median 0.969, sum 0.956
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 1.000, 10 to 90 % 0.926 to 1.088, sum 1.005; under 0.85  2.5 %, over 1.15  4.6 %; second reference median 0.980, sum 0.969
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.995, 10 to 90 % 0.924 to 1.074, sum 0.998; under 0.85  1.3 %, over 1.15  2.7 %; second reference median 0.973, sum 0.967
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.983, 10 to 90 % 0.954 to 1.014, sum 0.984; under 0.85  0.0 %, over 1.15  0.3 %; second reference median 0.976, sum 0.973
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0456 of the pin, share over 1.25 x 1.02 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0096 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0045 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0012 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.008, 10 to 90 % 0.941 to 1.057; under 0.9: 5, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.57 / 2.93 %
+
+== ggs-f16
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 1.000, 10 to 90 % 0.916 to 1.159, sum 1.022; under 0.85  4.1 %, over 1.15 10.5 %; second reference median 0.994, sum 1.008
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 1.008, 10 to 90 % 0.934 to 1.164, sum 1.031; under 0.85  3.0 %, over 1.15 11.3 %; second reference median 0.999, sum 1.009
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 1.011, 10 to 90 % 0.937 to 1.140, sum 1.028; under 0.85  1.9 %, over 1.15  9.0 %; second reference median 0.996, sum 1.000
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 1.009, 10 to 90 % 0.939 to 1.126, sum 1.025; under 0.85  1.2 %, over 1.15  7.8 %; second reference median 0.995, sum 0.994
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 1.016, 10 to 90 % 0.947 to 1.123, sum 1.029; under 0.85  0.9 %, over 1.15  7.4 %; second reference median 0.996, sum 0.994
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 1.011, 10 to 90 % 0.945 to 1.091, sum 1.016; under 0.85  0.6 %, over 1.15  3.8 %; second reference median 0.990, sum 0.984
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.988, 10 to 90 % 0.966 to 1.029, sum 0.994; under 0.85  0.0 %, over 1.15  0.8 %; second reference median 0.985, sum 0.984
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0453 of the pin, share over 1.25 x 3.09 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0093 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0044 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.011, 10 to 90 % 0.980 to 1.061; under 0.9: 1, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 9.02 / 2.95 %
+
+== ggs-b1
+  light  0.30 to  0.50 of the pin,    49032 px: over the raws median 0.977, 10 to 90 % 0.824 to 1.062, sum 0.962; under 0.85 13.2 %, over 1.15  3.8 %; second reference median 0.972, sum 0.951
+  light  0.50 to  0.75 of the pin,    29020 px: over the raws median 0.962, 10 to 90 % 0.781 to 1.046, sum 0.937; under 0.85 21.5 %, over 1.15  2.5 %; second reference median 0.951, sum 0.918
+  light  0.75 to  1.00 of the pin,    18444 px: over the raws median 0.929, 10 to 90 % 0.766 to 1.037, sum 0.915; under 0.85 26.0 %, over 1.15  1.6 %; second reference median 0.905, sum 0.890
+  light  1.00 to  1.50 of the pin,    22016 px: over the raws median 0.923, 10 to 90 % 0.752 to 1.033, sum 0.907; under 0.85 26.0 %, over 1.15  1.9 %; second reference median 0.898, sum 0.878
+  light  1.50 to  2.50 of the pin,    22804 px: over the raws median 0.939, 10 to 90 % 0.777 to 1.048, sum 0.932; under 0.85 19.3 %, over 1.15  2.7 %; second reference median 0.916, sum 0.898
+  light  2.50 to  5.00 of the pin,    30384 px: over the raws median 0.979, 10 to 90 % 0.882 to 1.059, sum 0.977; under 0.85  6.3 %, over 1.15  2.1 %; second reference median 0.957, sum 0.944
+  light  5.00 to 10.00 of the pin,    18288 px: over the raws median 0.986, 10 to 90 % 0.956 to 1.025, sum 0.988; under 0.85  0.0 %, over 1.15  0.9 %; second reference median 0.980, sum 0.977
+    0 to    1 px from the replaced area: mean |error| over the raws 0.0579 of the pin, share over 1.25 x 0.91 %
+    1 to   12 px from the replaced area: mean |error| over the raws 0.0094 of the pin, share over 1.25 x 0.07 %
+   12 to   60 px from the replaced area: mean |error| over the raws 0.0044 of the pin, share over 1.25 x 0.02 %
+   60 to 9999 px from the replaced area: mean |error| over the raws 0.0011 of the pin, share over 1.25 x 0.00 %
+  bright places: light over the raws median 1.004, 10 to 90 % 0.951 to 1.046; under 0.9: 4, over 1.1: 0 of 64
+  colour, inside the replaced area over 0.2 of the pin: share more than 0.06 / 0.12 off the raws 8.60 / 2.95 %
+
+A PLACE BY PLACE (reviewer definition: light over 0.6 of the pin, 48 px, sigma 2 half px), light over the DEFAULT, peak over 10
+  no place peaks over 10 x the pin: condition a cannot be tested on this stack
+B median light over the raws, peak under 2: ggs-unset 1.002; ggs-g400 1.006; ggs-g00 1.008; ggs-f1 1.004; ggs-f4 1.007; ggs-f16 1.007; ggs-b1 1.007
+OWN READING (reference ref, places cut at half their peak, sigma 1 half px): 121 places
+  peak  0.6 to  1.0,  28 places: ggs-unset 0.823, under 0.9: 16, off the default over 3 %: 0; ggs-g400 0.946, under 0.9: 12, off the default over 3 %: 8; ggs-g00 0.986, under 0.9: 11, off the default over 3 %: 11; ggs-f1 0.928, under 0.9: 13, off the default over 3 %: 6; ggs-f4 0.929, under 0.9: 12, off the default over 3 %: 7; ggs-f16 0.985, under 0.9: 12, off the default over 3 %: 9; ggs-b1 0.986, under 0.9: 11, off the default over 3 %: 8
+  peak  1.0 to  2.0,  48 places: ggs-unset 0.981, under 0.9: 15, off the default over 3 %: 0; ggs-g400 0.981, under 0.9: 15, off the default over 3 %: 8; ggs-g00 0.986, under 0.9: 12, off the default over 3 %: 13; ggs-f1 0.981, under 0.9: 14, off the default over 3 %: 5; ggs-f4 0.983, under 0.9: 13, off the default over 3 %: 10; ggs-f16 0.986, under 0.9: 12, off the default over 3 %: 12; ggs-b1 0.983, under 0.9: 12, off the default over 3 %: 9
+  peak  2.0 to  5.0,  33 places: ggs-unset 0.985, under 0.9: 7, off the default over 3 %: 0; ggs-g400 0.976, under 0.9: 6, off the default over 3 %: 5; ggs-g00 0.991, under 0.9: 4, off the default over 3 %: 5; ggs-f1 0.985, under 0.9: 6, off the default over 3 %: 3; ggs-f4 0.985, under 0.9: 4, off the default over 3 %: 5; ggs-f16 0.991, under 0.9: 4, off the default over 3 %: 5; ggs-b1 0.983, under 0.9: 6, off the default over 3 %: 4
+  peak  5.0 to 10.0,  12 places: ggs-unset 0.908, under 0.9: 5, off the default over 3 %: 0; ggs-g400 0.895, under 0.9: 7, off the default over 3 %: 1; ggs-g00 0.911, under 0.9: 5, off the default over 3 %: 0; ggs-f1 0.910, under 0.9: 5, off the default over 3 %: 0; ggs-f4 0.910, under 0.9: 5, off the default over 3 %: 0; ggs-f16 0.916, under 0.9: 5, off the default over 3 %: 1; ggs-b1 0.898, under 0.9: 6, off the default over 3 %: 0
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: ggs-unset       0 px; largest excess 0.000
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: ggs-g400        0 px; largest excess 0.000
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: ggs-g00         0 px; largest excess 0.000
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: ggs-f1          0 px; largest excess 0.000
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: ggs-f4          0 px; largest excess 0.000
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: ggs-f16         0 px; largest excess 0.000
+  own false light, over the brightest raws within 12 px by 10 % and 0.02 of the pin: ggs-b1          0 px; largest excess 0.000
+SMOOTH replaced surface (4 to 9 px structure under 3 % of the light, over 0.75 of the pin): 692 px
+  ggs-unset  light over the raws median 0.987, 10 to 90 % 0.974 to 0.990
+  ggs-g400   light over the raws median 0.987, 10 to 90 % 0.975 to 0.990
+  ggs-g00    light over the raws median 0.986, 10 to 90 % 0.974 to 0.990
+  ggs-f1     light over the raws median 0.987, 10 to 90 % 0.974 to 0.989
+  ggs-f4     light over the raws median 0.986, 10 to 90 % 0.977 to 0.990
+  ggs-f16    light over the raws median 0.987, 10 to 90 % 0.976 to 0.989
+  ggs-b1     light over the raws median 0.987, 10 to 90 % 0.974 to 0.989
+GROUND beside a bright thing (raws under 0.03 of the pin everywhere within 6 px)
+    2 to  12 px: 0 px, too few
+   12 to  30 px,   15952 px: ggs-unset mean 0.00830 99 % 0.01692; ggs-g400 mean 0.00831 99 % 0.01702; ggs-g00 mean 0.00833 99 % 0.01735; ggs-f1 mean 0.00830 99 % 0.01693; ggs-f4 mean 0.00831 99 % 0.01721; ggs-f16 mean 0.00833 99 % 0.01727; ggs-b1 mean 0.00831 99 % 0.01702
+   30 to  60 px,   94680 px: ggs-unset mean 0.00583 99 % 0.01834; ggs-g400 mean 0.00584 99 % 0.01840; ggs-g00 mean 0.00584 99 % 0.01842; ggs-f1 mean 0.00583 99 % 0.01834; ggs-f4 mean 0.00583 99 % 0.01838; ggs-f16 mean 0.00584 99 % 0.01842; ggs-b1 mean 0.00584 99 % 0.01840
+   60 to 120 px,  333964 px: ggs-unset mean 0.00421 99 % 0.02093; ggs-g400 mean 0.00421 99 % 0.02095; ggs-g00 mean 0.00422 99 % 0.02096; ggs-f1 mean 0.00420 99 % 0.02086; ggs-f4 mean 0.00420 99 % 0.02088; ggs-f16 mean 0.00421 99 % 0.02094; ggs-b1 mean 0.00421 99 % 0.02094

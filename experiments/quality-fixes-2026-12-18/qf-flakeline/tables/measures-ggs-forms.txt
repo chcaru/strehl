@@ -1,0 +1,61 @@
+$ truth2.py raws-ggs.npz A:4544:2464
+A (4544, 2464) main plane 106 shift (np.float64(0.0), np.float64(0.0)) correlation 0.952
+  patches 102, planes 102 to 108; outline 947 px, inside over 4 px 4403 px; short exposure fine grain 0.2125
+  raws         dark line  68.1 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.997), error 0.006 (90 % 0.021), fine grain 0.2104
+  ggs-unset    dark line  59.3 %; light inside over the raws: median 0.776, 10 % 0.554, sum 0.842; patches: light 0.859 (10 % 0.707), error 0.132 (90 % 0.234), fine grain 0.2864
+  ggs-g400     dark line  63.5 %; light inside over the raws: median 0.976, 10 % 0.754, sum 0.962; patches: light 0.988 (10 % 0.892), error 0.113 (90 % 0.204), fine grain 0.2493
+  ggs-g00      dark line  63.3 %; light inside over the raws: median 1.046, 10 % 0.870, sum 1.074; patches: light 1.073 (10 % 0.960), error 0.091 (90 % 0.151), fine grain 0.2640
+  ggs-f1       dark line  59.8 %; light inside over the raws: median 0.803, 10 % 0.577, sum 0.864; patches: light 0.902 (10 % 0.776), error 0.120 (90 % 0.205), fine grain 0.2978
+  ggs-f4       dark line  61.9 %; light inside over the raws: median 0.950, 10 % 0.765, sum 0.998; patches: light 1.000 (10 % 0.865), error 0.094 (90 % 0.172), fine grain 0.2901
+  ggs-f16      dark line  64.8 %; light inside over the raws: median 1.038, 10 % 0.867, sum 1.068; patches: light 1.069 (10 % 0.950), error 0.091 (90 % 0.151), fine grain 0.2693
+  ggs-b1       dark line  63.4 %; light inside over the raws: median 1.004, 10 % 0.820, sum 1.031; patches: light 1.043 (10 % 0.950), error 0.095 (90 % 0.149), fine grain 0.2719
+$ truth2.py raws-ggs.npz B:4848:4552
+B (4848, 4552) main plane 112 shift (np.float64(0.0), np.float64(0.0)) correlation 0.897
+  patches 162, planes 78 to 114; outline 435 px, inside over 4 px 18218 px; short exposure fine grain 0.0835
+  raws         dark line  65.7 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.978), error 0.014 (90 % 0.138), fine grain 0.0977
+  ggs-unset    dark line  19.5 %; light inside over the raws: median 1.059, 10 % 0.662, sum 1.004; patches: light 0.992 (10 % 0.253), error 0.111 (90 % 0.445), fine grain 0.1009
+  ggs-g400     dark line  18.4 %; light inside over the raws: median 1.054, 10 % 0.620, sum 0.993; patches: light 0.967 (10 % 0.269), error 0.122 (90 % 0.458), fine grain 0.1012
+  ggs-g00      dark line  22.1 %; light inside over the raws: median 1.059, 10 % 0.729, sum 1.014; patches: light 1.015 (10 % 0.409), error 0.103 (90 % 0.411), fine grain 0.1044
+  ggs-f1       dark line  19.3 %; light inside over the raws: median 1.059, 10 % 0.683, sum 1.008; patches: light 1.005 (10 % 0.261), error 0.103 (90 % 0.442), fine grain 0.1008
+  ggs-f4       dark line  18.6 %; light inside over the raws: median 1.053, 10 % 0.729, sum 1.006; patches: light 1.013 (10 % 0.365), error 0.097 (90 % 0.444), fine grain 0.1043
+  ggs-f16      dark line  18.9 %; light inside over the raws: median 1.059, 10 % 0.791, sum 1.030; patches: light 1.033 (10 % 0.358), error 0.079 (90 % 0.415), fine grain 0.0986
+  ggs-b1       dark line  18.4 %; light inside over the raws: median 1.055, 10 % 0.654, sum 1.002; patches: light 0.986 (10 % 0.274), error 0.106 (90 % 0.441), fine grain 0.1022
+$ truth2.py raws-ggs.npz C:4912:4760
+C (4912, 4760) main plane 106 shift (np.float64(0.0), np.float64(0.0)) correlation 0.905
+  patches 179, planes 82 to 112; outline 1012 px, inside over 4 px 16494 px; short exposure fine grain 0.0860
+  raws         dark line  46.3 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 0.999 (10 % 0.873), error 0.031 (90 % 0.217), fine grain 0.1249
+  ggs-unset    dark line  19.0 %; light inside over the raws: median 1.010, 10 % 0.491, sum 0.954; patches: light 0.903 (10 % 0.137), error 0.169 (90 % 0.512), fine grain 0.1135
+  ggs-g400     dark line  20.1 %; light inside over the raws: median 0.997, 10 % 0.421, sum 0.939; patches: light 0.873 (10 % 0.158), error 0.185 (90 % 0.503), fine grain 0.1138
+  ggs-g00      dark line  21.0 %; light inside over the raws: median 1.044, 10 % 0.582, sum 0.973; patches: light 0.967 (10 % 0.193), error 0.144 (90 % 0.484), fine grain 0.1130
+  ggs-f1       dark line  19.7 %; light inside over the raws: median 1.015, 10 % 0.514, sum 0.960; patches: light 0.912 (10 % 0.138), error 0.164 (90 % 0.526), fine grain 0.1148
+  ggs-f4       dark line  20.9 %; light inside over the raws: median 1.030, 10 % 0.571, sum 0.970; patches: light 0.951 (10 % 0.166), error 0.142 (90 % 0.508), fine grain 0.1154
+  ggs-f16      dark line  19.5 %; light inside over the raws: median 1.059, 10 % 0.665, sum 0.994; patches: light 0.997 (10 % 0.185), error 0.134 (90 % 0.474), fine grain 0.1124
+  ggs-b1       dark line  20.8 %; light inside over the raws: median 1.006, 10 % 0.457, sum 0.948; patches: light 0.904 (10 % 0.161), error 0.171 (90 % 0.511), fine grain 0.1184
+$ truth2.py raws-ggs.npz D:5360:4832
+D (5360, 4832) main plane 98 shift (np.float64(0.0), np.float64(0.5)) correlation 0.875
+  patches 88, planes 80 to 100; outline 554 px, inside over 4 px 7715 px; short exposure fine grain 0.1008
+  raws         dark line  29.6 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.894), error 0.024 (90 % 0.205), fine grain 0.1343
+  ggs-unset    dark line  12.3 %; light inside over the raws: median 0.926, 10 % 0.475, sum 0.928; patches: light 0.876 (10 % 0.249), error 0.147 (90 % 0.332), fine grain 0.1225
+  ggs-g400     dark line  11.4 %; light inside over the raws: median 0.905, 10 % 0.446, sum 0.919; patches: light 0.851 (10 % 0.202), error 0.160 (90 % 0.377), fine grain 0.1107
+  ggs-g00      dark line  14.3 %; light inside over the raws: median 0.995, 10 % 0.546, sum 0.954; patches: light 0.989 (10 % 0.375), error 0.153 (90 % 0.539), fine grain 0.1116
+  ggs-f1       dark line  10.1 %; light inside over the raws: median 0.931, 10 % 0.478, sum 0.931; patches: light 0.902 (10 % 0.199), error 0.137 (90 % 0.370), fine grain 0.1199
+  ggs-f4       dark line  14.3 %; light inside over the raws: median 0.963, 10 % 0.532, sum 0.948; patches: light 0.940 (10 % 0.305), error 0.143 (90 % 0.394), fine grain 0.1217
+  ggs-f16      dark line  15.0 %; light inside over the raws: median 1.027, 10 % 0.619, sum 0.975; patches: light 1.015 (10 % 0.431), error 0.131 (90 % 0.444), fine grain 0.1155
+  ggs-b1       dark line  13.0 %; light inside over the raws: median 0.922, 10 % 0.459, sum 0.927; patches: light 0.887 (10 % 0.201), error 0.142 (90 % 0.369), fine grain 0.1105
+$ edge.py
+  ggs-unset    0.0-0.1:    0 of 11309 px, sum    0.0; 0.1-0.3:    9 of  1556 px, sum    0.7; 0.3-0.6:    0 of   741 px, sum    0.0
+  ggs-g400     0.0-0.1:    0 of 11309 px, sum    0.0; 0.1-0.3:   15 of  1556 px, sum    1.9; 0.3-0.6:    3 of   741 px, sum    0.2
+  ggs-g00      0.0-0.1: 1476 of 11309 px, sum  229.6; 0.1-0.3:  753 of  1556 px, sum  168.9; 0.3-0.6:  153 of   741 px, sum   26.7
+  ggs-f1       0.0-0.1:    0 of 11309 px, sum    0.0; 0.1-0.3:    8 of  1556 px, sum    0.8; 0.3-0.6:    0 of   741 px, sum    0.0
+  ggs-f4       0.0-0.1:  188 of 11309 px, sum   17.8; 0.1-0.3:  255 of  1556 px, sum   35.8; 0.3-0.6:   46 of   741 px, sum    6.2
+  ggs-f16      0.0-0.1:  912 of 11309 px, sum  126.5; 0.1-0.3:  711 of  1556 px, sum  146.7; 0.3-0.6:  171 of   741 px, sum   34.2
+  ggs-b1       0.0-0.1:    1 of 11309 px, sum    0.1; 0.1-0.3:   15 of  1556 px, sum    1.9; 0.3-0.6:    3 of   741 px, sum    0.2
+$ knob.py
+dark px 17873
+  ggs-unset    false light    0 px, sum   0.00, brightest 0.000, patches over 30 px: []
+  ggs-g400     false light    1 px, sum   0.04, brightest 0.106, patches over 30 px: []
+  ggs-g00      false light 2477 px, sum 397.87, brightest 0.866, patches over 30 px: [2477]
+  ggs-f1       false light    0 px, sum   0.00, brightest 0.000, patches over 30 px: []
+  ggs-f4       false light  472 px, sum  51.77, brightest 0.522, patches over 30 px: [309, 163]
+  ggs-f16      false light 1807 px, sum 275.10, brightest 0.787, patches over 30 px: [1630, 114]
+  ggs-b1       false light   15 px, sum   0.60, brightest 0.140, patches over 30 px: []

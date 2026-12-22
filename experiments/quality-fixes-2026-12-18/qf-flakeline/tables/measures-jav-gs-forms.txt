@@ -1,0 +1,40 @@
+$ line.py
+flakes px [3201. 3992.], outline 696 px
+0.6 s raws     dark line on   0.9 % of the outline; median light 0..6 px out x1000 [102  83  64  53  44  37  32  28  25  22  20  18  17]; inside 6 to 12 px: 0.749 (x1.000 of the 0.6 s)
+6 s raws       dark line on   0.9 % of the outline; median light 0..6 px out x1000 [101  82  65  53  44  37  32  28  25  22  20  18  17]; inside 6 to 12 px: 0.760 (x1.012 of the 0.6 s)
+base           dark line on  20.8 % of the outline; median light 0..6 px out x1000 [43 42 41 41 40 33 27 23 21 20 19 17 15]; inside 6 to 12 px: 0.629 (x0.843 of the 0.6 s)
+jav-g400       dark line on   1.9 % of the outline; median light 0..6 px out x1000 [86 68 52 44 38 33 29 26 23 21 19 18 16]; inside 6 to 12 px: 0.810 (x1.075 of the 0.6 s)
+jav-f1         dark line on  20.3 % of the outline; median light 0..6 px out x1000 [44 42 41 41 40 33 27 23 21 20 19 17 15]; inside 6 to 12 px: 0.634 (x0.847 of the 0.6 s)
+jav-f4         dark line on  16.1 % of the outline; median light 0..6 px out x1000 [58 48 41 40 38 33 27 23 21 20 19 17 15]; inside 6 to 12 px: 0.659 (x0.882 of the 0.6 s)
+jav-f16        dark line on   3.0 % of the outline; median light 0..6 px out x1000 [79 61 46 41 37 33 28 24 22 20 19 17 16]; inside 6 to 12 px: 0.727 (x0.981 of the 0.6 s)
+jav-b1         dark line on   1.9 % of the outline; median light 0..6 px out x1000 [86 68 52 44 38 33 29 26 23 21 19 18 16]; inside 6 to 12 px: 0.810 (x1.076 of the 0.6 s)
+$ truth2.py raws-gs.npz E:3888:5136
+E (3888, 5136) main plane 134 shift (np.float64(0.0), np.float64(0.0)) correlation 0.943
+  patches 72, planes 132 to 138; outline 658 px, inside over 4 px 5064 px; short exposure fine grain 0.1552
+  raws         dark line  39.2 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.996), error 0.009 (90 % 0.023), fine grain 0.1524
+  green-scarab dark line  20.8 %; light inside over the raws: median 0.703, 10 % 0.348, sum 0.802; patches: light 0.685 (10 % 0.541), error 0.215 (90 % 0.334), fine grain 0.2377
+  gs-g400      dark line  35.4 %; light inside over the raws: median 0.971, 10 % 0.783, sum 0.974; patches: light 0.969 (10 % 0.861), error 0.070 (90 % 0.130), fine grain 0.2066
+  gs-f1        dark line  19.9 %; light inside over the raws: median 0.692, 10 % 0.382, sum 0.779; patches: light 0.750 (10 % 0.597), error 0.175 (90 % 0.252), fine grain 0.2638
+  gs-f4        dark line  31.3 %; light inside over the raws: median 1.010, 10 % 0.877, sum 1.033; patches: light 1.025 (10 % 0.937), error 0.057 (90 % 0.115), fine grain 0.2143
+  gs-f16       dark line  35.3 %; light inside over the raws: median 1.038, 10 % 0.910, sum 1.053; patches: light 1.046 (10 % 0.964), error 0.050 (90 % 0.107), fine grain 0.2072
+  gs-b1        dark line  35.3 %; light inside over the raws: median 0.991, 10 % 0.838, sum 1.013; patches: light 1.009 (10 % 0.869), error 0.061 (90 % 0.114), fine grain 0.2152
+$ truth2.py raws-gs.npz F:4590:3750
+F (4590, 3750) main plane 148 shift (np.float64(0.0), np.float64(0.0)) correlation 0.920
+  patches 90, planes 124 to 150; outline 1182 px, inside over 4 px 180 px; short exposure fine grain 0.3661
+  raws         dark line  66.2 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.001 (10 % 0.913), error 0.090 (90 % 0.235), fine grain 0.4168
+  green-scarab dark line  30.7 %; light inside over the raws: median 0.936, 10 % 0.295, sum 0.884; patches: light 0.988 (10 % 0.135), error 0.173 (90 % 0.748), fine grain 0.4113
+  gs-g400      dark line  32.3 %; light inside over the raws: median 1.070, 10 % 0.946, sum 1.085; patches: light 1.040 (10 % 0.169), error 0.100 (90 % 0.737), fine grain 0.4126
+  gs-f1        dark line  31.0 %; light inside over the raws: median 1.070, 10 % 0.946, sum 1.085; patches: light 1.039 (10 % 0.163), error 0.104 (90 % 0.740), fine grain 0.4085
+  gs-f4        dark line  30.8 %; light inside over the raws: median 1.070, 10 % 0.946, sum 1.085; patches: light 1.039 (10 % 0.166), error 0.104 (90 % 0.738), fine grain 0.4083
+  gs-f16       dark line  31.4 %; light inside over the raws: median 1.070, 10 % 0.946, sum 1.085; patches: light 1.040 (10 % 0.166), error 0.100 (90 % 0.738), fine grain 0.4130
+  gs-b1        dark line  31.6 %; light inside over the raws: median 1.070, 10 % 0.946, sum 1.085; patches: light 1.040 (10 % 0.171), error 0.100 (90 % 0.738), fine grain 0.4125
+$ truth2.py raws-gs.npz G:2740:4512
+G (2740, 4512) main plane 144 shift (np.float64(0.0), np.float64(0.0)) correlation 0.942
+  patches 89, planes 126 to 148; outline 778 px, inside over 4 px 4982 px; short exposure fine grain 0.1614
+  raws         dark line  65.4 %; light inside over the raws: median 1.000, 10 % 1.000, sum 1.000; patches: light 1.000 (10 % 0.994), error 0.010 (90 % 0.040), fine grain 0.1696
+  green-scarab dark line  40.9 %; light inside over the raws: median 0.576, 10 % 0.275, sum 0.653; patches: light 0.668 (10 % 0.511), error 0.202 (90 % 0.298), fine grain 0.2895
+  gs-g400      dark line  49.2 %; light inside over the raws: median 0.973, 10 % 0.786, sum 0.982; patches: light 1.002 (10 % 0.855), error 0.075 (90 % 0.134), fine grain 0.2189
+  gs-f1        dark line  42.7 %; light inside over the raws: median 0.727, 10 % 0.427, sum 0.789; patches: light 0.839 (10 % 0.659), error 0.126 (90 % 0.209), fine grain 0.3010
+  gs-f4        dark line  49.6 %; light inside over the raws: median 1.008, 10 % 0.837, sum 1.041; patches: light 1.022 (10 % 0.931), error 0.075 (90 % 0.123), fine grain 0.2332
+  gs-f16       dark line  50.5 %; light inside over the raws: median 1.043, 10 % 0.896, sum 1.061; patches: light 1.060 (10 % 1.005), error 0.067 (90 % 0.117), fine grain 0.2279
+  gs-b1        dark line  49.1 %; light inside over the raws: median 1.003, 10 % 0.832, sum 1.027; patches: light 1.042 (10 % 0.918), error 0.074 (90 % 0.124), fine grain 0.2365

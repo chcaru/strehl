@@ -1,0 +1,66 @@
+px over 0.3 in either: 804462; px changed by over 0.02: 807595 (up 486937, down 320658)
+default 0.02 to 0.10:   4068810 px, light other/default: whole 1.0241, median 0.9995, 1 and 99 % 0.532 1.820
+default 0.10 to 0.30:   1229716 px, light other/default: whole 1.0963, median 0.9995, 1 and 99 % 0.311 3.694
+default 0.30 to 0.60:    390982 px, light other/default: whole 1.1875, median 1.0000, 1 and 99 % 0.208 4.583
+default 0.60 to 1.00:    144766 px, light other/default: whole 1.1883, median 1.0001, 1 and 99 % 0.445 3.713
+default 1.00 to 9.00:    183063 px, light other/default: whole 1.0541, median 1.0000, 1 and 99 % 0.875 2.322
+tile x  2688 y  4480 lit 1024 changed 1024 light 1.734 depth 143.1
+tile x  2656 y  4448 lit  900 changed  921 light 1.374 depth 140.5
+tile x  2688 y  4448 lit  874 changed  905 light 2.056 depth 141.6
+tile x  2656 y  4480 lit  425 changed  441 light 1.426 depth 137.8
+tile x  3936 y  5120 lit  767 changed  880 light 1.555 depth 133.0
+tile x  3808 y  5088 lit  709 changed  772 light 1.360 depth 133.2
+tile x  3616 y  5088 lit  835 changed  857 light 1.174 depth 133.6
+tile x  2656 y  4416 lit  790 changed  860 light 1.459 depth 142.5
+tile x  5504 y  2592 lit  560 changed  698 light 1.403 depth 135.6
+tile x  3904 y  5120 lit  780 changed  854 light 1.297 depth 130.4
+tile x  3584 y  5088 lit  636 changed  792 light 1.505 depth 135.1
+tile x  2976 y  4832 lit  531 changed  607 light 1.539 depth 126.7
+tile x  2720 y  4512 lit  934 changed  951 light 1.565 depth 141.4
+tile x  4928 y  3872 lit  291 changed  405 light 2.830 depth 139.5
+tile x  2688 y  4512 lit  714 changed  858 light 1.669 depth 142.2
+tile x  6048 y  3584 lit  267 changed  430 light 2.292 depth 134.9
+tile x  4576 y  3744 lit  255 changed  441 light 2.562 depth 142.5
+tile x  4704 y  3712 lit  354 changed  453 light 1.865 depth 144.2
+tile x  5408 y  3072 lit  331 changed  417 light 1.866 depth 144.4
+tile x  3872 y  5120 lit  592 changed  682 light 1.513 depth 129.4
+tile x  3744 y  5088 lit  688 changed  787 light 1.593 depth 133.7
+tile x  6560 y  2752 lit  389 changed  597 light 2.398 depth 128.8
+tile x  5984 y  2944 lit  322 changed  429 light 2.348 depth 137.6
+tile x  5120 y  2880 lit  294 changed  393 light 1.918 depth 145.0
+tile x  3872 y  3456 lit  191 changed  315 light 2.723 depth 134.8
+tile x  5792 y  3936 lit  324 changed  480 light 1.977 depth 129.3
+tile x  3648 y  5088 lit  570 changed  590 light 1.233 depth 133.2
+tile x  2720 y  4480 lit  597 changed  856 light 1.713 depth 137.0
+tile x  4608 y  4352 lit  319 changed  486 light 1.844 depth 123.3
+tile x  3936 y  5088 lit  698 changed  812 light 1.527 depth 133.9
+tile x  5088 y  4096 lit  335 changed  566 light 1.702 depth 133.3
+tile x  6400 y  3232 lit  360 changed  431 light 1.598 depth 131.9
+tile x  3904 y  5088 lit  580 changed  699 light 1.307 depth 134.1
+tile x  5824 y  2400 lit  255 changed  387 light 2.051 depth 132.1
+tile x  6240 y  4000 lit  290 changed  412 light 2.459 depth 121.6
+tile x  6688 y  2016 lit  197 changed  325 light 3.641 depth 110.6
+tile x  6688 y  2528 lit  182 changed  268 light 2.766 depth 125.1
+tile x  4896 y  2272 lit  266 changed  409 light 2.552 depth 123.1
+tile x  6304 y  4128 lit  357 changed  498 light 1.780 depth 122.1
+tile x  6336 y  4128 lit  458 changed  668 light 1.569 depth 121.9
+tile x  4256 y  4192 lit  255 changed  259 light 1.762 depth 122.7
+tile x  6912 y  2784 lit  268 changed  471 light 1.911 depth 120.0
+tile x  4736 y  4544 lit  239 changed  429 light 2.315 depth 116.8
+tile x  5568 y  3520 lit  349 changed  390 light 1.798 depth 143.2
+tile x  4960 y  3776 lit  244 changed  313 light 1.925 depth 135.7
+tile x  6240 y  2656 lit  254 changed  454 light 2.262 depth 132.0
+tile x  4384 y  3328 lit  465 changed  618 light 1.597 depth 145.7
+tile x  3712 y  3840 lit  342 changed  445 light 1.652 depth 135.5
+tile x  4480 y  3008 lit  521 changed  892 light 1.720 depth 147.5
+tile x  5728 y  4352 lit  334 changed  691 light 2.046 depth 117.2
+tile x  4480 y  4128 lit  246 changed  330 light 1.591 depth 125.4
+tile x  5696 y  4352 lit  269 changed  568 light 2.247 depth 112.8
+tile x  3808 y  5120 lit  401 changed  493 light 1.798 depth 130.9
+tile x  6688 y  3424 lit  243 changed  508 light 1.835 depth 124.9
+tile x  5504 y  3584 lit  259 changed  341 light 1.530 depth 140.1
+tile x  4608 y  3264 lit  638 changed  874 light 1.544 depth 146.0
+tile x  4640 y  2144 lit  221 changed  306 light 1.752 depth 121.8
+tile x  6240 y  4032 lit  191 changed  426 light 2.662 depth 121.7
+tile x  6176 y  3712 lit  266 changed  454 light 1.744 depth 135.6
+tile x  3872 y  5088 lit  530 changed  666 light 1.233 depth 134.4

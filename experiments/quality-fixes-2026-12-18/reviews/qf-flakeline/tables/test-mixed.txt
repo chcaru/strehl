@@ -1,0 +1,55 @@
+
+running 1 test
+test highlight_fusion::tests::review_mixed_flat_area ... REVIEW k 10 ensemble true replaced 24/24 level 0.7: noise over a base plane's: default 1.036, rank 1.063, x 1.026
+REVIEW k 10 ensemble true replaced 24/24 level 0.9: noise over a base plane's: default 1.034, rank 1.061, x 1.026
+REVIEW k 10 ensemble true replaced 24/24 level 1.5: noise over a base plane's: default 1.032, rank 1.054, x 1.021
+REVIEW k 10 ensemble true replaced 12/24 level 0.7: noise over a base plane's: default 0.767, rank 0.797, x 1.040
+REVIEW k 10 ensemble true replaced 12/24 level 0.9: noise over a base plane's: default 0.766, rank 0.799, x 1.043
+REVIEW k 10 ensemble true replaced 12/24 level 1.5: noise over a base plane's: default 0.765, rank 0.783, x 1.024
+REVIEW k 10 ensemble true replaced 4/24 level 0.7: noise over a base plane's: default 0.508, rank 0.530, x 1.043
+REVIEW k 10 ensemble true replaced 4/24 level 0.9: noise over a base plane's: default 0.508, rank 0.532, x 1.048
+REVIEW k 10 ensemble true replaced 4/24 level 1.5: noise over a base plane's: default 0.507, rank 0.521, x 1.028
+REVIEW k 10 ensemble true replaced 1/24 level 0.7: noise over a base plane's: default 0.372, rank 0.382, x 1.027
+REVIEW k 10 ensemble true replaced 1/24 level 0.9: noise over a base plane's: default 0.372, rank 0.383, x 1.030
+REVIEW k 10 ensemble true replaced 1/24 level 1.5: noise over a base plane's: default 0.372, rank 0.380, x 1.024
+REVIEW k 10 ensemble false replaced 24/24 level 0.7: noise over a base plane's: default 3.772, rank 3.823, x 1.014
+REVIEW k 10 ensemble false replaced 24/24 level 0.9: noise over a base plane's: default 3.766, rank 3.822, x 1.015
+REVIEW k 10 ensemble false replaced 24/24 level 1.5: noise over a base plane's: default 3.759, rank 3.790, x 1.008
+REVIEW k 10 ensemble false replaced 12/24 level 0.7: noise over a base plane's: default 2.792, rank 2.933, x 1.050
+REVIEW k 10 ensemble false replaced 12/24 level 0.9: noise over a base plane's: default 2.789, rank 2.943, x 1.055
+REVIEW k 10 ensemble false replaced 12/24 level 1.5: noise over a base plane's: default 2.784, rank 2.859, x 1.027
+REVIEW k 10 ensemble false replaced 4/24 level 0.7: noise over a base plane's: default 1.883, rank 1.992, x 1.058
+REVIEW k 10 ensemble false replaced 4/24 level 0.9: noise over a base plane's: default 1.881, rank 2.000, x 1.063
+REVIEW k 10 ensemble false replaced 4/24 level 1.5: noise over a base plane's: default 1.879, rank 1.936, x 1.031
+REVIEW k 10 ensemble false replaced 1/24 level 0.7: noise over a base plane's: default 1.385, rank 1.431, x 1.033
+REVIEW k 10 ensemble false replaced 1/24 level 0.9: noise over a base plane's: default 1.384, rank 1.434, x 1.036
+REVIEW k 10 ensemble false replaced 1/24 level 1.5: noise over a base plane's: default 1.383, rank 1.411, x 1.020
+REVIEW k 50 ensemble true replaced 24/24 level 0.7: noise over a base plane's: default 2.380, rank 2.446, x 1.028
+REVIEW k 50 ensemble true replaced 24/24 level 0.9: noise over a base plane's: default 2.363, rank 2.428, x 1.028
+REVIEW k 50 ensemble true replaced 24/24 level 1.5: noise over a base plane's: default 2.338, rank 2.402, x 1.027
+REVIEW k 50 ensemble true replaced 12/24 level 0.7: noise over a base plane's: default 1.694, rank 1.793, x 1.058
+REVIEW k 50 ensemble true replaced 12/24 level 0.9: noise over a base plane's: default 1.682, rank 1.781, x 1.059
+REVIEW k 50 ensemble true replaced 12/24 level 1.5: noise over a base plane's: default 1.665, rank 1.750, x 1.051
+REVIEW k 50 ensemble true replaced 4/24 level 0.7: noise over a base plane's: default 0.987, rank 1.070, x 1.084
+REVIEW k 50 ensemble true replaced 4/24 level 0.9: noise over a base plane's: default 0.980, rank 1.064, x 1.085
+REVIEW k 50 ensemble true replaced 4/24 level 1.5: noise over a base plane's: default 0.971, rank 1.043, x 1.074
+REVIEW k 50 ensemble true replaced 1/24 level 0.7: noise over a base plane's: default 0.539, rank 0.592, x 1.098
+REVIEW k 50 ensemble true replaced 1/24 level 0.9: noise over a base plane's: default 0.536, rank 0.589, x 1.098
+REVIEW k 50 ensemble true replaced 1/24 level 1.5: noise over a base plane's: default 0.533, rank 0.579, x 1.087
+REVIEW k 50 ensemble false replaced 24/24 level 0.7: noise over a base plane's: default 8.670, rank 8.843, x 1.020
+REVIEW k 50 ensemble false replaced 24/24 level 0.9: noise over a base plane's: default 8.606, rank 8.782, x 1.020
+REVIEW k 50 ensemble false replaced 24/24 level 1.5: noise over a base plane's: default 8.516, rank 8.665, x 1.017
+REVIEW k 50 ensemble false replaced 12/24 level 0.7: noise over a base plane's: default 6.174, rank 6.682, x 1.082
+REVIEW k 50 ensemble false replaced 12/24 level 0.9: noise over a base plane's: default 6.130, rank 6.644, x 1.084
+REVIEW k 50 ensemble false replaced 12/24 level 1.5: noise over a base plane's: default 6.067, rank 6.495, x 1.071
+REVIEW k 50 ensemble false replaced 4/24 level 0.7: noise over a base plane's: default 3.696, rank 4.158, x 1.125
+REVIEW k 50 ensemble false replaced 4/24 level 0.9: noise over a base plane's: default 3.671, rank 4.143, x 1.129
+REVIEW k 50 ensemble false replaced 4/24 level 1.5: noise over a base plane's: default 3.636, rank 4.017, x 1.105
+REVIEW k 50 ensemble false replaced 1/24 level 0.7: noise over a base plane's: default 2.080, rank 2.336, x 1.123
+REVIEW k 50 ensemble false replaced 1/24 level 0.9: noise over a base plane's: default 2.069, rank 2.333, x 1.127
+REVIEW k 50 ensemble false replaced 1/24 level 1.5: noise over a base plane's: default 2.055, rank 2.261, x 1.101
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 775 filtered out; finished in 7.82s
+
+exit 0

@@ -1,0 +1,52 @@
+exposure ratio 6.2
+  against a plane not replaced, light 0.5  default   r  1.0:  1.76 r  1.5:  1.44 r  2.0:  1.24 r  4.0:  0.88 r  8.0:  0.62 r 13.0:  0.49 r 20.0:  0.39 r 30.0:  0.32
+  against a plane not replaced, light 0.5  growth 0  r  1.0:  0.71 r  1.5:  0.58 r  2.0:  0.50 r  4.0:  0.35 r  8.0:  0.25 r 13.0:  0.20 r 20.0:  0.16 r 30.0:  0.13
+  against a plane not replaced, light 0.5  growth 1  r  1.0:  0.71 r  1.5:  0.71 r  2.0:  0.71 r  4.0:  0.71 r  8.0:  0.62 r 13.0:  0.49 r 20.0:  0.39 r 30.0:  0.32
+  against a plane not replaced, light 0.5  growth 4  r  1.0:  0.71 r  1.5:  1.00 r  2.0:  1.12 r  4.0:  0.88 r  8.0:  0.62 r 13.0:  0.49 r 20.0:  0.39 r 30.0:  0.32
+  against a plane replaced, light 0.9      default   r  1.0:  0.95 r  1.5:  0.77 r  2.0:  0.67 r  4.0:  0.47 r  8.0:  0.34 r 13.0:  0.26 r 20.0:  0.21 r 30.0:  0.17
+  against a plane replaced, light 0.9      growth 0  r  1.0:  0.90 r  1.5:  0.73 r  2.0:  0.64 r  4.0:  0.45 r  8.0:  0.32 r 13.0:  0.25 r 20.0:  0.20 r 30.0:  0.16
+  against a plane replaced, light 0.9      growth 1  r  1.0:  0.90 r  1.5:  0.90 r  2.0:  0.90 r  4.0:  0.90 r  8.0:  0.79 r 13.0:  0.62 r 20.0:  0.50 r 30.0:  0.41
+  against a plane replaced, light 0.9      growth 4  r  1.0:  0.90 r  1.5:  1.27 r  2.0:  1.42 r  4.0:  1.12 r  8.0:  0.79 r 13.0:  0.62 r 20.0:  0.50 r 30.0:  0.41
+  against a plane replaced, light 2        default   r  1.0:  1.41 r  1.5:  1.15 r  2.0:  1.00 r  4.0:  0.71 r  8.0:  0.50 r 13.0:  0.39 r 20.0:  0.32 r 30.0:  0.26
+  against a plane replaced, light 2        growth 0  r  1.0:  1.41 r  1.5:  1.15 r  2.0:  1.00 r  4.0:  0.71 r  8.0:  0.50 r 13.0:  0.39 r 20.0:  0.32 r 30.0:  0.26
+  against a plane replaced, light 2        growth 1  r  1.0:  1.00 r  1.5:  1.00 r  2.0:  1.00 r  4.0:  1.00 r  8.0:  0.88 r 13.0:  0.69 r 20.0:  0.56 r 30.0:  0.45
+  against a plane replaced, light 2        growth 4  r  1.0:  0.63 r  1.5:  0.89 r  2.0:  1.00 r  4.0:  0.79 r  8.0:  0.56 r 13.0:  0.44 r 20.0:  0.35 r 30.0:  0.29
+exposure ratio 10
+  against a plane not replaced, light 0.5  default   r  1.0:  2.24 r  1.5:  1.83 r  2.0:  1.58 r  4.0:  1.12 r  8.0:  0.79 r 13.0:  0.62 r 20.0:  0.50 r 30.0:  0.41
+  against a plane not replaced, light 0.5  growth 0  r  1.0:  0.71 r  1.5:  0.58 r  2.0:  0.50 r  4.0:  0.35 r  8.0:  0.25 r 13.0:  0.20 r 20.0:  0.16 r 30.0:  0.13
+  against a plane not replaced, light 0.5  growth 1  r  1.0:  0.71 r  1.5:  0.71 r  2.0:  0.71 r  4.0:  0.71 r  8.0:  0.71 r 13.0:  0.62 r 20.0:  0.50 r 30.0:  0.41
+  against a plane not replaced, light 0.5  growth 4  r  1.0:  0.71 r  1.5:  1.00 r  2.0:  1.12 r  4.0:  1.12 r  8.0:  0.79 r 13.0:  0.62 r 20.0:  0.50 r 30.0:  0.41
+  against a plane replaced, light 0.9      default   r  1.0:  0.95 r  1.5:  0.77 r  2.0:  0.67 r  4.0:  0.47 r  8.0:  0.34 r 13.0:  0.26 r 20.0:  0.21 r 30.0:  0.17
+  against a plane replaced, light 0.9      growth 0  r  1.0:  0.90 r  1.5:  0.73 r  2.0:  0.64 r  4.0:  0.45 r  8.0:  0.32 r 13.0:  0.25 r 20.0:  0.20 r 30.0:  0.16
+  against a plane replaced, light 0.9      growth 1  r  1.0:  0.90 r  1.5:  0.90 r  2.0:  0.90 r  4.0:  0.90 r  8.0:  0.90 r 13.0:  0.79 r 20.0:  0.64 r 30.0:  0.52
+  against a plane replaced, light 0.9      growth 4  r  1.0:  0.90 r  1.5:  1.27 r  2.0:  1.42 r  4.0:  1.42 r  8.0:  1.01 r 13.0:  0.79 r 20.0:  0.64 r 30.0:  0.52
+  against a plane replaced, light 2        default   r  1.0:  1.41 r  1.5:  1.15 r  2.0:  1.00 r  4.0:  0.71 r  8.0:  0.50 r 13.0:  0.39 r 20.0:  0.32 r 30.0:  0.26
+  against a plane replaced, light 2        growth 0  r  1.0:  1.41 r  1.5:  1.15 r  2.0:  1.00 r  4.0:  0.71 r  8.0:  0.50 r 13.0:  0.39 r 20.0:  0.32 r 30.0:  0.26
+  against a plane replaced, light 2        growth 1  r  1.0:  1.00 r  1.5:  1.00 r  2.0:  1.00 r  4.0:  1.00 r  8.0:  1.00 r 13.0:  0.88 r 20.0:  0.71 r 30.0:  0.58
+  against a plane replaced, light 2        growth 4  r  1.0:  0.63 r  1.5:  0.89 r  2.0:  1.00 r  4.0:  1.00 r  8.0:  0.71 r 13.0:  0.55 r 20.0:  0.45 r 30.0:  0.37
+exposure ratio 50
+  against a plane not replaced, light 0.5  default   r  1.0:  5.00 r  1.5:  4.08 r  2.0:  3.54 r  4.0:  2.50 r  8.0:  1.77 r 13.0:  1.39 r 20.0:  1.12 r 30.0:  0.91
+  against a plane not replaced, light 0.5  growth 0  r  1.0:  0.71 r  1.5:  0.58 r  2.0:  0.50 r  4.0:  0.35 r  8.0:  0.25 r 13.0:  0.20 r 20.0:  0.16 r 30.0:  0.13
+  against a plane not replaced, light 0.5  growth 1  r  1.0:  0.71 r  1.5:  0.71 r  2.0:  0.71 r  4.0:  0.71 r  8.0:  0.71 r 13.0:  0.71 r 20.0:  0.71 r 30.0:  0.71
+  against a plane not replaced, light 0.5  growth 4  r  1.0:  0.71 r  1.5:  1.00 r  2.0:  1.12 r  4.0:  1.27 r  8.0:  1.35 r 13.0:  1.37 r 20.0:  1.12 r 30.0:  0.91
+  against a plane replaced, light 0.9      default   r  1.0:  0.95 r  1.5:  0.77 r  2.0:  0.67 r  4.0:  0.47 r  8.0:  0.34 r 13.0:  0.26 r 20.0:  0.21 r 30.0:  0.17
+  against a plane replaced, light 0.9      growth 0  r  1.0:  0.90 r  1.5:  0.73 r  2.0:  0.64 r  4.0:  0.45 r  8.0:  0.32 r 13.0:  0.25 r 20.0:  0.20 r 30.0:  0.16
+  against a plane replaced, light 0.9      growth 1  r  1.0:  0.90 r  1.5:  0.90 r  2.0:  0.90 r  4.0:  0.90 r  8.0:  0.90 r 13.0:  0.90 r 20.0:  0.90 r 30.0:  0.90
+  against a plane replaced, light 0.9      growth 4  r  1.0:  0.90 r  1.5:  1.27 r  2.0:  1.42 r  4.0:  1.62 r  8.0:  1.71 r 13.0:  1.75 r 20.0:  1.42 r 30.0:  1.16
+  against a plane replaced, light 2        default   r  1.0:  1.41 r  1.5:  1.15 r  2.0:  1.00 r  4.0:  0.71 r  8.0:  0.50 r 13.0:  0.39 r 20.0:  0.32 r 30.0:  0.26
+  against a plane replaced, light 2        growth 0  r  1.0:  1.41 r  1.5:  1.15 r  2.0:  1.00 r  4.0:  0.71 r  8.0:  0.50 r 13.0:  0.39 r 20.0:  0.32 r 30.0:  0.26
+  against a plane replaced, light 2        growth 1  r  1.0:  1.00 r  1.5:  1.00 r  2.0:  1.00 r  4.0:  1.00 r  8.0:  1.00 r 13.0:  1.00 r 20.0:  1.00 r 30.0:  1.00
+  against a plane replaced, light 2        growth 4  r  1.0:  0.63 r  1.5:  0.89 r  2.0:  1.00 r  4.0:  1.14 r  8.0:  1.20 r 13.0:  1.23 r 20.0:  1.00 r 30.0:  0.82
+exposure ratio 80
+  against a plane not replaced, light 0.5  default   r  1.0:  6.32 r  1.5:  5.16 r  2.0:  4.47 r  4.0:  3.16 r  8.0:  2.24 r 13.0:  1.75 r 20.0:  1.41 r 30.0:  1.15
+  against a plane not replaced, light 0.5  growth 0  r  1.0:  0.71 r  1.5:  0.58 r  2.0:  0.50 r  4.0:  0.35 r  8.0:  0.25 r 13.0:  0.20 r 20.0:  0.16 r 30.0:  0.13
+  against a plane not replaced, light 0.5  growth 1  r  1.0:  0.71 r  1.5:  0.71 r  2.0:  0.71 r  4.0:  0.71 r  8.0:  0.71 r 13.0:  0.71 r 20.0:  0.71 r 30.0:  0.71
+  against a plane not replaced, light 0.5  growth 4  r  1.0:  0.71 r  1.5:  1.00 r  2.0:  1.12 r  4.0:  1.27 r  8.0:  1.35 r 13.0:  1.37 r 20.0:  1.39 r 30.0:  1.15
+  against a plane replaced, light 0.9      default   r  1.0:  0.95 r  1.5:  0.77 r  2.0:  0.67 r  4.0:  0.47 r  8.0:  0.34 r 13.0:  0.26 r 20.0:  0.21 r 30.0:  0.17
+  against a plane replaced, light 0.9      growth 0  r  1.0:  0.90 r  1.5:  0.73 r  2.0:  0.64 r  4.0:  0.45 r  8.0:  0.32 r 13.0:  0.25 r 20.0:  0.20 r 30.0:  0.16
+  against a plane replaced, light 0.9      growth 1  r  1.0:  0.90 r  1.5:  0.90 r  2.0:  0.90 r  4.0:  0.90 r  8.0:  0.90 r 13.0:  0.90 r 20.0:  0.90 r 30.0:  0.90
+  against a plane replaced, light 0.9      growth 4  r  1.0:  0.90 r  1.5:  1.27 r  2.0:  1.42 r  4.0:  1.62 r  8.0:  1.71 r 13.0:  1.75 r 20.0:  1.77 r 30.0:  1.47
+  against a plane replaced, light 2        default   r  1.0:  1.41 r  1.5:  1.15 r  2.0:  1.00 r  4.0:  0.71 r  8.0:  0.50 r 13.0:  0.39 r 20.0:  0.32 r 30.0:  0.26
+  against a plane replaced, light 2        growth 0  r  1.0:  1.41 r  1.5:  1.15 r  2.0:  1.00 r  4.0:  0.71 r  8.0:  0.50 r 13.0:  0.39 r 20.0:  0.32 r 30.0:  0.26
+  against a plane replaced, light 2        growth 1  r  1.0:  1.00 r  1.5:  1.00 r  2.0:  1.00 r  4.0:  1.00 r  8.0:  1.00 r 13.0:  1.00 r 20.0:  1.00 r 30.0:  1.00
+  against a plane replaced, light 2        growth 4  r  1.0:  0.63 r  1.5:  0.89 r  2.0:  1.00 r  4.0:  1.14 r  8.0:  1.20 r 13.0:  1.23 r 20.0:  1.24 r 30.0:  1.03

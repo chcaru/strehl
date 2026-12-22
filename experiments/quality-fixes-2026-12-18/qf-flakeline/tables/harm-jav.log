@@ -1,0 +1,10 @@
+rank3 over 0.5 in default / here: 13428 / 14904 px; light sum 1.00606
+  within 60 px of light over 0.6   0.00-0.02    782504 px; changed by over 2 %:  2.061 %; light 1.0065; fine energy 1.0478
+  within 60 px of light over 0.6   0.02-0.10    229944 px; changed by over 2 %:  6.827 %; light 1.0256; fine energy 0.9124
+  within 60 px of light over 0.6   0.10-0.30     86407 px; changed by over 2 %:  8.966 %; light 1.0325; fine energy 0.8885
+  within 60 px of light over 0.6   0.30-0.75     17404 px; changed by over 2 %: 53.873 %; light 1.1472; fine energy 1.1186
+  within 60 px of light over 0.6   0.75-9.00      5223 px; changed by over 2 %: 80.241 %; light 1.1424; fine energy 1.1773
+  elsewhere                        0.00-0.02  53569474 px; changed by over 2 %:  0.621 %; light 1.0000; fine energy 1.0000
+  elsewhere                        0.02-0.10   4201833 px; changed by over 2 %:  0.002 %; light 1.0000; fine energy 1.0000
+  elsewhere                        0.10-0.30    558470 px; changed by over 2 %:  0.004 %; light 1.0000; fine energy 1.0000
+  elsewhere                        0.30-0.75      9373 px; changed by over 2 %:  0.000 %; light 1.0000; fine energy 1.0000
