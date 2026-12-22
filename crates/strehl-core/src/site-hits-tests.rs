@@ -444,3 +444,110 @@ fn a_lone_site_the_other_shots_see_faintly_is_left_alone() {
         assert_eq!(at(&g[0], 30, 30) == v, taken == 0);
     }
 }
+
+/// Candidate 24: with `STREHL_HOT_SITES` and `STREHL_SITE_HITS` both on, the
+/// hot sites are repaired first (at the decode) and the specks after (on the
+/// decoded group). The other order fails twice, and both places are here:
+///
+/// - a strike on a hot site is taken for one speck and set to its
+///   neighbours' median; the hot-site repair then takes the site's excess out
+///   of that repaired sample as if it had been measured, and leaves a hole
+///   far below its surroundings;
+/// - a hot site of the strike's colour lies in the other shots' windows and
+///   passes for light, so a strike beside it stays in the picture.
+///
+/// The flat scene shows both: every sample must end within its noise.
+#[test]
+fn hot_sites_are_repaired_before_the_speck_test_reads_the_samples() {
+    use crate::hot_sites::{HotSites, Samples, Site};
+
+    #[derive(Clone, Copy)]
+    enum Step {
+        HotSites,
+        Specks,
+    }
+    /// The order the program runs them in.
+    const ORDER: [Step; 2] = [Step::HotSites, Step::Specks];
+
+    const FLAT: f64 = 10.0;
+    const HOT: u16 = 277;
+    let hot = [(20, 20), (42, 40)];
+    let sites = hot
+        .iter()
+        .map(|&(x, y)| Site {
+            x,
+            y,
+            low: 0.85 * f32::from(HOT),
+            high: 1.15 * f32::from(HOT),
+            seen: 8,
+        })
+        .collect();
+    let map = HotSites::new(W, H, sites, noise());
+
+    let mut decoded = group(|_, _| FLAT, 53);
+    for d in &mut decoded {
+        for (x, y) in hot {
+            let (x, y) = (x as usize, y as usize);
+            let v = at(d, x, y) + HOT;
+            put(d, x, y, v);
+        }
+    }
+    // One strike on the first hot site, one two sites from the second.
+    for (x, y, strike) in [(20, 20, 3000), (40, 40, 1000)] {
+        let v = at(&decoded[2], x, y) + strike;
+        put(&mut decoded[2], x, y, v);
+    }
+
+    // The samples after both steps: the lowest and the highest over the scene.
+    let after = |order: [Step; 2]| {
+        let mut g = decoded.clone();
+        for step in order {
+            match step {
+                Step::HotSites => {
+                    for d in &mut g {
+                        map.repair(
+                            d,
+                            |data| Samples {
+                                data,
+                                stride: LAYOUT.stride,
+                                x: LAYOUT.active[0],
+                                y: LAYOUT.active[1],
+                                width: W,
+                                height: H,
+                                black: BLACK,
+                            },
+                            LAYOUT.white,
+                            1.0,
+                            None,
+                        );
+                    }
+                }
+                Step::Specks => {
+                    run(&mut g, false);
+                }
+            }
+        }
+        let (mut low, mut high) = (f64::MAX, f64::MIN);
+        for d in &g {
+            for y in 0..H {
+                for x in 0..W {
+                    let over = f64::from(at(d, x, y)) - f64::from(BLACK) - FLAT;
+                    low = low.min(over);
+                    high = high.max(over);
+                }
+            }
+        }
+        (low, high)
+    };
+
+    let (low, high) = after(ORDER);
+    assert!(low > -20.0 && high < 20.0, "left {low} to {high} DN");
+    // The failing input: reversed, a hole at the first place and the strike
+    // still there at the second.
+    let [first, second] = ORDER;
+    let (low, high) = after([second, first]);
+    assert!(
+        low < -150.0 && high > 900.0,
+        "reversed, left {low} to {high} DN"
+    );
+}
