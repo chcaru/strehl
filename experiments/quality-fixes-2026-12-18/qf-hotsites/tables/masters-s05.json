@@ -1,0 +1,52 @@
+{
+ "pixels": 60217344,
+ "same": 7408824,
+ "sites": 4,
+ "within 3 px of a path": {
+  "pixels": 1684,
+  "differ": 1576,
+  "over_01_percent": 1268,
+  "over_1_percent": 899,
+  "over_5_percent": 398,
+  "over_20_percent": 150,
+  "median_of_differing": 0.013037428259849548,
+  "largest": 0.3778
+ },
+ "3 to 40 px": {
+  "pixels": 41815,
+  "differ": 30164,
+  "over_01_percent": 3943,
+  "over_1_percent": 156,
+  "over_5_percent": 0,
+  "over_20_percent": 0,
+  "median_of_differing": 0.00019244244322180748,
+  "largest": 0.0324
+ },
+ "beyond 40 px": {
+  "pixels": 60173845,
+  "differ": 52776780,
+  "over_01_percent": 321,
+  "over_1_percent": 1,
+  "over_5_percent": 0,
+  "over_20_percent": 0,
+  "median_of_differing": 2.40254053096578e-07,
+  "largest": 0.0127
+ },
+ "largest beyond 40 px": [
+  [
+   5896,
+   4818,
+   0.013,
+   [
+    0.072304,
+    0.123794,
+    0.084799
+   ],
+   [
+    0.073445,
+    0.125393,
+    0.085922
+   ]
+  ]
+ ]
+}

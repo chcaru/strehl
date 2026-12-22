@@ -1,0 +1,42 @@
+both planes cases 23 sites 10 lit 13 dark 10 lost against the smaller plane 2 against the lane's witness 4
+and the twin where there is one cases 23 sites 10 lit 13 dark 10 lost against the smaller plane 2 against the lane's witness 4
+plane shot x y | raw repaired ring | twin before after | passes 2 and 3: light over the ring, ring, distance
+ 51 4  7547   725 |   14    2    2 |  nan   14   13 | p2/p3 over ring 2 -1, rings 2 2, dist 0.56 0.57
+ 56 1  7547   725 |   10    2    2 |  nan   15   15 | p2/p3 over ring 4 4, rings 0 1, dist 0.42 0.14 LOST(min plane) LOST(witness)
+ 83 4  7547   725 |   12    1    2 |  nan   13   13 | p2/p3 over ring 0 2, rings 2 0, dist 0.53 0.33
+ 84 3  7547   725 |   12    1    2 |  nan   13   16 | p2/p3 over ring -1 2, rings 3 2, dist 0.33 0.43 LOST(witness)
+ 64 1  3056  1168 |  214   87   71 |  nan  106   96 | p2/p3 over ring 22 36, rings 64 61, dist 0.63 0.14
+ 64 2  3056  1168 |  213   89   68 |  nan  107  111 | p2/p3 over ring 34 46, rings 70 74, dist 0.66 0.26
+ 64 3  3056  1168 |  153   51   56 |  nan   83   89 | p2/p3 over ring 13 10, rings 61 60, dist 0.32 0.43 LOST(min plane) LOST(witness)
+ 76 2  1398  1486 |  759  477  406 |  nan  502  495 | p2/p3 over ring 65 114, rings 423 428, dist 0.11 0.18
+ 77 3  1398  1486 |  620  359  340 |  nan  430  404 | p2/p3 over ring 8 -27, rings 366 343, dist 0.14 0.36
+ 77 4  1398  1486 |  627  362  332 |  nan  423  401 | p2/p3 over ring 38 85, rings 365 358, dist 0.25 0.48
+ 93 4   990  3034 |  360  345  246 |  nan  293  372 | p2/p3 over ring 88 106, rings 222 238, dist 0.30 0.22
+ 95 1   880  3048 |   43   25   14 |  nan   25   34 | p2/p3 over ring 15 14, rings 12 14, dist 0.50 0.47
+ 96 2   700  3114 |   55   38   18 |  nan   31   47 | p2/p3 over ring 8 12, rings 18 20, dist 0.45 0.48
+ 97 3   700  3114 |   47   32   16 |  nan   35   40 | p2/p3 over ring 16 29, rings 21 14, dist 0.68 0.45
+ 85 3  2199  3349 |   93   78   28 |  nan   53  117 | p2/p3 over ring 41 36, rings 29 28, dist 0.69 0.50
+ 85 4  2199  3349 |   80   66   26 |  nan   57   60 | p2/p3 over ring 27 34, rings 29 31, dist 0.33 0.36
+ 89 1  2106  4348 |   80   64   34 |  nan   61   77 | p2/p3 over ring 69 20, rings 70 26, dist 0.80 0.29
+ 90 2  2106  4348 |  223  207  115 |  nan  164  199 | p2/p3 over ring 182 58, rings 113 120, dist 0.37 0.16
+ 90 3  2106  4348 |  149  134   58 |  nan  127  147 | p2/p3 over ring 113 66, rings 66 74, dist 0.30 0.32
+  1 1  8350  4396 |  148  135   52 |  nan  225   98 | p2/p3 over ring 87 102, rings 73 58, dist 0.44 0.21
+  1 2  8350  4396 |   95   82   45 |  nan  182   67 | p2/p3 over ring 21 8, rings 38 48, dist 0.43 0.37 LOST(witness)
+  1 4  8350  4396 |  147  134   58 |  nan  173  108 | p2/p3 over ring 86 134, rings 47 57, dist 0.53 0.36
+ 22 3  5611  6297 |   41   26   17 |  nan   33   37 | p2/p3 over ring 21 15, rings 21 19, dist 0.13 0.34
+mine: real light by both passes
+  1 1  8350  4396 | raw  148 repaired  135 ring   52 | p2   87 p3  102 over ring
+  1 4  8350  4396 | raw  147 repaired  134 ring   58 | p2   86 p3  134 over ring
+ 64 2  3056  1168 | raw  213 repaired   89 ring   68 | p2   34 p3   46 over ring
+ 76 2  1398  1486 | raw  759 repaired  477 ring  406 | p2   65 p3  114 over ring
+ 76 3  1398  1486 | raw  821 repaired  554 ring  462 | p2  114 p3  166 over ring
+ 85 2  2199  3349 | raw   66 repaired   52 ring   28 | p2   26 p3   36 over ring
+ 85 3  2199  3349 | raw   93 repaired   78 ring   28 | p2   41 p3   36 over ring
+ 85 4  2199  3349 | raw   80 repaired   66 ring   26 | p2   27 p3   34 over ring
+ 89 2  2106  4348 | raw  140 repaired  124 ring   59 | p2   69 p3   41 over ring
+ 90 2  2106  4348 | raw  223 repaired  207 ring  115 | p2  182 p3   58 over ring
+ 90 3  2106  4348 | raw  149 repaired  134 ring   58 | p2  113 p3   66 over ring
+ 93 1   990  3034 | raw  362 repaired  346 ring  254 | p2   74 p3   76 over ring
+ 93 2   990  3034 | raw  358 repaired  342 ring  256 | p2   76 p3  144 over ring
+ 93 3   990  3034 | raw  363 repaired  347 ring  228 | p2   88 p3  144 over ring
+ 93 4   990  3034 | raw  360 repaired  345 ring  246 | p2   88 p3  106 over ring

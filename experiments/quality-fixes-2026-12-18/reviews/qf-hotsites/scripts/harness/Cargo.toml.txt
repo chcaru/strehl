@@ -1,0 +1,12 @@
+[package]
+name = "hs-harness"
+version = "0.0.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+strehl-core = { path = "../../wt/qf-review-hotsites/crates/strehl-core" }
+
+[workspace]

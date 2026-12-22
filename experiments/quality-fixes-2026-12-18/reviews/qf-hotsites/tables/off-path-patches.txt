@@ -1,0 +1,25 @@
+distance to the nearest strong path, places at random on the animal, 10/50/90 %: [132. 473. 997.]
+changed patches: [  7.  20. 390.]
+( 2476, 1167)  1651 px, path    8 px away | light off   4.70 on   4.49 | p1on r 0.99 light 4.50, off by 1.266, on by 0.587; p3on r 0.99 light 4.62, off by 1.146, on by 0.410 | on
+( 1299, 4986)  1890 px, path    8 px away | light off   3.09 on   2.62 | p1on r 0.98 light 2.52, off by 1.050, on by 0.286; p3on r 0.98 light 2.58, off by 1.036, on by 0.268 | on
+( 2599, 1249)  1395 px, path    8 px away | light off   2.29 on   1.74 | p1on r 0.99 light 1.75, off by 1.090, on by 0.270; p3on r 1.00 light 1.75, off by 0.997, on by 0.173 | on
+( 2595, 1266)  1404 px, path    7 px away | light off   2.29 on   1.72 | p1on r 0.99 light 1.73, off by 1.095, on by 0.268; p3on r 1.00 light 1.73, off by 1.002, on by 0.173 | on
+( 2445, 1143)  1069 px, path    7 px away | light off   5.79 on   5.75 | p1on r 0.98 light 5.72, off by 1.328, on by 0.736; p3on r 0.99 light 5.87, off by 1.181, on by 0.490 | on
+(  132, 3219)  1337 px, path    7 px away | light off   4.69 on   4.46 | p1on r 0.98 light 4.37, off by 1.382, on by 0.614; p3on r 0.98 light 4.42, off by 1.427, on by 0.563 | on
+( 2519, 1203)  1703 px, path    9 px away | light off   3.21 on   2.82 | p1on r 0.99 light 2.83, off by 1.187, on by 0.356; p3on r 1.00 light 2.93, off by 1.110, on by 0.263 | on
+( 1394, 4922)  1623 px, path    7 px away | light off   2.69 on   2.54 | p1on r 0.98 light 2.41, off by 0.865, on by 0.261; p3on r 0.97 light 2.52, off by 0.868, on by 0.241 | on
+(  185, 3204)  1331 px, path    8 px away | light off   4.42 on   4.10 | p1on r 0.96 light 4.00, off by 1.255, on by 0.599; p3on r 0.96 light 4.13, off by 1.304, on by 0.618 | on
+(  386, 3218)  1104 px, path    8 px away | light off   2.31 on   2.32 | p1on r 0.95 light 2.32, off by 0.831, on by 0.262; p3on r 0.95 light 2.45, off by 0.869, on by 0.304 | on
+(  193, 3222)  1353 px, path   11 px away | light off   4.35 on   4.05 | p1on r 0.96 light 3.93, off by 1.220, on by 0.595; p3on r 0.95 light 4.07, off by 1.271, on by 0.611 | on
+( 2533, 4651)   960 px, path   11 px away | light off   3.06 on   2.89 | p1on r 0.98 light 2.81, off by 0.705, on by 0.253; p3on r 0.98 light 2.96, off by 0.805, on by 0.391 | on
+( 1442, 4899)  1083 px, path    7 px away | light off   2.26 on   2.13 | p1on r 0.99 light 2.06, off by 0.800, on by 0.217; p3on r 0.98 light 2.14, off by 0.801, on by 0.211 | on
+(  351, 3238)  1129 px, path   27 px away | light off   2.42 on   2.42 | p1on r 0.99 light 2.47, off by 0.862, on by 0.316; p3on r 0.99 light 2.57, off by 0.877, on by 0.321 | on
+(  425, 5122)    23 px, path   29 px away | light off   1.63 on   1.77 | p1on r 0.88 light 1.74, off by 0.179, on by 0.038; p3on r 0.86 light 1.90, off by 0.310, on by 0.130 | on
+( 6967, 2047)   764 px, path    8 px away | light off   6.18 on   5.96 | p1on r 0.98 light 5.93, off by 1.157, on by 0.652; p3on r 0.99 light 6.08, off by 1.082, on by 0.521 | on
+(  411, 3202)   787 px, path    8 px away | light off   2.38 on   2.39 | p1on r 0.94 light 2.39, off by 0.825, on by 0.305; p3on r 0.94 light 2.51, off by 0.848, on by 0.351 | on
+( 2435, 4687)  1192 px, path   11 px away | light off   3.89 on   3.60 | p1on r 0.98 light 3.49, off by 0.992, on by 0.309; p3on r 0.98 light 3.58, off by 1.076, on by 0.411 | on
+( 1345, 4946)  1639 px, path    8 px away | light off   3.54 on   3.28 | p1on r 0.98 light 3.16, off by 1.032, on by 0.346; p3on r 0.98 light 3.27, off by 1.040, on by 0.333 | on
+(  197, 5195)  1435 px, path    7 px away | light off   1.70 on   1.29 | p1on r 0.99 light 1.29, off by 0.820, on by 0.139; p3on r 0.99 light 1.34, off by 0.805, on by 0.138 | on
+( 2470, 4697)  1076 px, path   16 px away | light off   3.97 on   3.74 | p1on r 0.98 light 3.60, off by 0.857, on by 0.323; p3on r 0.98 light 3.73, off by 0.943, on by 0.439 | on
+(  289, 5155)  1416 px, path    7 px away | light off   1.69 on   1.41 | p1on r 0.73 light 1.40, off by 0.707, on by 0.104; p3on r 0.73 light 1.43, off by 0.712, on by 0.091 | on
+both passes side with {'off': 0, 'on': 22, 'undecided': 0}

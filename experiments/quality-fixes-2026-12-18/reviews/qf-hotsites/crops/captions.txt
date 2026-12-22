@@ -1,0 +1,16 @@
+Pass 2 of the jewel beetle, finished with the finish lane's recipe. Left: STREHL_HOT_SITES unset. Right: stack.
+Same program, map, recipe and display transform on both sides. Native pixels, 400 px a side, origin in the
+picture. "x4" means that the light is multiplied by four on both sides, to show dark places. Made by finish.py.
+
+p2-hdr-green-1299-4986.png      Full-size HDR. The line of green (1459, 4894), a site that is new since the
+                                dark frames of four days before. Gone. Every point of the animal is unchanged.
+p2-hdr-green-1299-4986-x4.png   The same place, light x4. The small black pockets are filled: the key's work.
+p2-hdr-red-9202-1189.png        Full-size HDR, open ground. The red pair (9166, 1202) and (9168, 1202). Gone.
+p2-hdr-g2632-2500-1200-x4.png   Full-size HDR, light x4. The line of the strongest site, green (2632, 1291).
+p2-hdr-body-3263-4472-x4.png    Full-size HDR, light x4. No hot site here. Less of the dark body is held to
+                                black with the switch on, because the key's threshold is 22 % lower.
+p2-web-red.png                  Web size. The red pair's line, faint on the left, gone on the right.
+p2-hdr-dot-8378-5312.png        The key's side effect at its worst (dot3.py). Three files: switch off, switch on,
+                                switch on with the key's threshold held at the off value. Top row native, bottom
+                                row the middle 50 px drawn eight times larger, light unchanged. The dot's
+                                brightest pixel: 3.37, 9.93 and 3.52 nits.

@@ -1,0 +1,21 @@
+depth file (2, 396, 594) ['1.61 104.86', '0.00 50.00']
+depth map (396, 594) values 1.61 to 104.86
+pixels that differ 30750992 of 60217344 (51.07 %)
+  over 1e-07 of white: 146262; of them by over 1 % of their own light 0, over 5 % 0
+  over 1e-06 of white: 975; of them by over 1 % of their own light 0, over 5 % 0
+  over 1e-05 of white: 56; of them by over 1 % of their own light 0, over 5 % 0
+  over 0.0001 of white: 1; of them by over 1 % of their own light 0, over 5 % 0
+  over 0.001 of white: 0; of them by over 1 % of their own light 0, over 5 % 0
+largest 0.000163 of white at x 7433 y 1421, light there 0.502099
+cells over 1e-07: 8847; planes with the largest share of their cells changed: 9 (52 of 193), 8 (66 of 258), 7 (89 of 356), 6 (79 of 374), 4 (12 of 66), 11 (28 of 171), 13 (23 of 154), 36 (272 of 1979), 2 (6 of 48), 35 (277 of 2229), 10 (22 of 183), 12 (21 of 182)
+  within 1 plane of 0, 56, 88 or 96 (refused groups of the preview): 3.7 % of the changed cells, 6.3 % of all cells
+  within 1 plane of the 17 whose highlight shift or ratio changed in the fix: 26.4 % of the changed cells, 27.3 % of all cells
+cells over 1e-06: 75; planes with the largest share of their cells changed: 40 (6 of 2246), 64 (9 of 3773), 63 (7 of 4279), 74 (7 of 4525), 73 (7 of 5085), 68 (5 of 4123), 65 (4 of 3597), 72 (5 of 5207), 69 (4 of 4474), 47 (3 of 3460), 67 (3 of 3892), 61 (3 of 4165)
+  within 1 plane of 0, 56, 88 or 96 (refused groups of the preview): 0.0 % of the changed cells, 6.3 % of all cells
+  within 1 plane of the 17 whose highlight shift or ratio changed in the fix: 29.3 % of the changed cells, 27.3 % of all cells
+cells over 1e-05: 3; planes with the largest share of their cells changed: 40 (2 of 2246), 39 (1 of 2421)
+  within 1 plane of 0, 56, 88 or 96 (refused groups of the preview): 0.0 % of the changed cells, 6.3 % of all cells
+  within 1 plane of the 17 whose highlight shift or ratio changed in the fix: 0.0 % of the changed cells, 27.3 % of all cells
+cells over 0.0001: 1; planes with the largest share of their cells changed: 40 (1 of 2246)
+  within 1 plane of 0, 56, 88 or 96 (refused groups of the preview): 0.0 % of the changed cells, 6.3 % of all cells
+  within 1 plane of the 17 whose highlight shift or ratio changed in the fix: 0.0 % of the changed cells, 27.3 % of all cells

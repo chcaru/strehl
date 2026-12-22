@@ -1,0 +1,57 @@
+dark real 351 by twin 307 by planes beside 44 | lost 119 by twin 112 planes 7 | real cases on sites 103
+  twins, most often: [(26, (8747, 1192, 'for site 8746,1193 shot 0'), 16), (22, (8917, 866, 'for site 8916,867 shot 0'), 17), (18, (6718, 649, 'for site 6717,648 shot 1'), 7), (12, (6261, 340, 'for site 6260,339 shot 1'), 1), (12, (9178, 4833, 'for site 9177,4832 shot 1'), 3), (12, (9402, 5931, 'for site 9401,5932 shot 0'), 8)] distinct 91
+  twin cases with planes beside 301 either neighbour plane also bright 0 median neighbour over ring 0.2 median twin over ring 12.0 lost and confirmed 0
+  planes-beside cases: both planes over 10 lost 2
+     8851 377 plane 33 shot 2 was 10.0 now 0.0 ring 1.0 beside 10.0 14.0 range 7.0 15.0
+     7547 725 plane 56 shot 0 was 10.0 now 2.0 ring 2.0 beside 15.0 15.0 range 9.0 14.0
+     7547 725 plane 84 shot 2 was 12.0 now 1.0 ring 2.0 beside 13.0 16.0 range 9.0 14.0
+     8897 955 plane 69 shot 3 was 14.0 now -1.0 ring -0.5 beside 3.0 18.0 range 11.0 19.0
+     8897 955 plane 97 shot 3 was 13.0 now -1.0 ring 0.5 beside 2.0 20.0 range 11.0 19.0
+     9356 3840 plane 67 shot 0 was 16.0 now 0.0 ring 0.0 beside 1.0 22.0 range 11.0 18.0
+     7220 6290 plane 13 shot 3 was 8.0 now -2.0 ring 1.0 beside 1.0 22.0 range 8.0 13.0
+  all lost 131 by twin 118 confirmed by a neighbour plane 0
+lit real 38 by twin 6 by planes beside 32 | lost 4 by twin 0 planes 4 | real cases on sites 13
+  twins, most often: [(1, (8167, 830, 'for site 8166,831 shot 0'), 0), (1, (6873, 940, 'for site 6874,941 shot 3'), 0), (1, (6808, 2135, 'for site 6809,2136 shot 3'), 0), (1, (8644, 2553, 'for site 8645,2552 shot 2'), 0), (1, (7898, 2991, 'for site 7897,2990 shot 1'), 0), (1, (7896, 2991, 'for site 7897,2990 shot 2'), 0)] distinct 6
+  twin cases with planes beside 6 either neighbour plane also bright 3 median neighbour over ring 9.9 median twin over ring 26.5 lost and confirmed 0
+  planes-beside cases: both planes over 13 lost 2
+     3056 1168 plane 64 shot 2 was 153.0 now 51.0 ring 56.5 beside 83.0 89.0 range 83.0 128.0
+     2199 3349 plane 84 shot 2 was 47.0 now 32.0 ring 33.5 beside 17.0 104.0 range 11.0 18.0
+     2106 4348 plane 90 shot 0 was 66.0 now 50.0 ring 51.0 beside 53.0 120.0 range 12.0 18.0
+     8350 4396 plane 1 shot 1 was 95.0 now 82.0 ring 45.0 beside 182.0 67.0 range 9.0 14.0
+  all lost 5 by twin 0 confirmed by a neighbour plane 0
+site 8746 1193 shot 0 cases 26 twin over ring, planes 0..: [4, -2, -20, 0, -2, 2, 16, 3, -2, -4, 12, -1, 15, 3, 2, 13, 16, -2, 1, -20, -17, -15, 14, 23, -14, 28, -4, 4, 0, 2, 0, 4, 0, 9, -6, -7, 21, 0, 1, 14, -25, -18, 5, -1, 7, 10, 4, -2, 16, -8, -12, -18, -2, -16, -19, 0, 15, 2, 1, 2]
+   planes beside over ring [0, -1, -1, 0, -1, 0, -1, 2, 1, -1, 0, 0, 0, -2, -1, -1, 1, -2, -1, -2, 0, 0, -3, 0, 0, 1, 0, -1, 0, -1, -2, -2, -2, 0, 1, -2, -2, 2, 0, 1, 2, 0, 1, 0, 0, -1, 2, 0, 0, 0, 0, 0, 1, -2, 0, 2, 2, -2, 0, -2]
+site 8916 867 shot 0 cases 22 twin over ring, planes 0..: [9, -2, 0, -16, 16, 1, 2, -16, -2, 0, -13, 0, -14, 12, 14, 0, 16, 0, 0, -15, -1, 3, 4, 3, 2, 14, -2, -13, 0, -12, 2, 18, -14, -14, 0, -12, 14, 4, 4, 4, 1, 14, -4, -2, 1, 2, 16, -2, 1, 20, -14, 15, 3, 16, -2, 10, -16, 0, 17, 1]
+   planes beside over ring [0, -1, -2, 2, 2, 2, 0, 1, 0, 2, 0, 1, 0, 0, 0, 0, 2, 1, 1, 1, 1, 0, -2, 0, 0, 0, -1, 0, 0, 1, 1, 0, 1, -1, 1, 1, 2, 1, -2, 2, 3, -1, 0, 0, -2, 1, 0, 0, 0, 1, -1, 1, 4, 0, 0, 0, 0, 2, 1, 1]
+site 6717 648 shot 1 cases 18 twin over ring, planes 0..: [2, -2, 2, 0, 1, 2, -16, -9, 2, -1, 14, 2, -16, 12, -12, 0, 21, 1, -2, 3, 1, -2, 2, 2, -2, 15, 0, -12, 1, 0, -1, -2, 7, 0, 10, -11, 0, 0, 3, 1, 2, -6, 0, 2, 2, 12, -1, -1, -16, 17, -12, -8, 2, 18, 0, 0, -14, 2, 2, 0]
+   planes beside over ring [0, -2, 0, 0, 0, 0, 0, -2, 0, 0, 1, 0, -2, 2, 1, 0, 1, -1, -2, -1, -1, 2, 0, 0, -1, -1, -2, 0, 1, 0, -1, 2, 2, 1, 0, 1, 0, 2, 0, 0, 1, 4, 0, 0, 0, 0, -1, -1, 0, 2, 0, -1, 1, 2, 1, 2, 3, -1, -3, 0]
+=== both neighbour planes agree
+dark cases 10 lost 2 sites 5
+   7547 725 plane 51 shot 3 was 14.0 now 2.0 ring 2.0 beside 14.0 13.0 twin nan map 8.5 14.4 
+   7547 725 plane 56 shot 0 was 10.0 now 2.0 ring 2.0 beside 15.0 15.0 twin nan map 8.5 14.4 LOST
+   7547 725 plane 83 shot 3 was 12.0 now 1.0 ring 1.5 beside 13.0 13.0 twin nan map 8.5 14.4 
+   7547 725 plane 84 shot 2 was 12.0 now 1.0 ring 2.0 beside 13.0 16.0 twin nan map 8.5 14.4 LOST
+   880 3048 plane 95 shot 0 was 43.0 now 25.0 ring 13.5 beside 25.0 34.0 twin nan map 10.3 17.5 
+   700 3114 plane 96 shot 1 was 55.0 now 38.0 ring 18.5 beside 31.0 47.0 twin nan map 11.3 17.2 
+   700 3114 plane 97 shot 2 was 47.0 now 32.0 ring 16.0 beside 35.0 40.0 twin nan map 11.3 17.2 
+   2199 3349 plane 85 shot 2 was 93.0 now 78.0 ring 28.0 beside 53.0 117.0 twin nan map 10.7 17.5 
+   2199 3349 plane 85 shot 3 was 80.0 now 66.0 ring 26.0 beside 57.0 60.0 twin nan map 10.7 17.5 
+   5611 6297 plane 22 shot 2 was 41.0 now 26.0 ring 17.0 beside 33.0 37.0 twin nan map 10.8 18.5 
+lit cases 13 lost 2 sites 5
+   3056 1168 plane 64 shot 0 was 214.0 now 87.0 ring 71.0 beside 106.0 96.0 twin nan map 82.6 128.3 
+   3056 1168 plane 64 shot 1 was 213.0 now 89.0 ring 67.5 beside 107.0 111.0 twin nan map 82.6 128.3 
+   3056 1168 plane 64 shot 2 was 153.0 now 51.0 ring 56.5 beside 83.0 89.0 twin nan map 82.6 128.3 LOST
+   1398 1486 plane 76 shot 1 was 759.0 now 477.0 ring 406.0 beside 502.0 495.0 twin nan map 204.8 310.0 
+   1398 1486 plane 77 shot 2 was 620.0 now 359.0 ring 339.5 beside 430.0 404.0 twin nan map 204.8 310.0 
+   1398 1486 plane 77 shot 3 was 627.0 now 362.0 ring 332.5 beside 423.0 401.0 twin nan map 204.8 310.0 
+   990 3034 plane 93 shot 3 was 360.0 now 345.0 ring 245.5 beside 293.0 372.0 twin nan map 11.8 18.8 
+   2106 4348 plane 89 shot 0 was 80.0 now 64.0 ring 33.5 beside 61.0 77.0 twin nan map 12.4 18.1 
+   2106 4348 plane 90 shot 1 was 223.0 now 207.0 ring 115.0 beside 164.0 199.0 twin nan map 12.4 18.1 
+   2106 4348 plane 90 shot 2 was 149.0 now 134.0 ring 58.0 beside 127.0 147.0 twin nan map 12.4 18.1 
+   8350 4396 plane 1 shot 0 was 148.0 now 135.0 ring 52.5 beside 225.0 98.0 twin nan map 9.5 14.4 
+   8350 4396 plane 1 shot 1 was 95.0 now 82.0 ring 45.0 beside 182.0 67.0 twin nan map 9.5 14.4 LOST
+   8350 4396 plane 1 shot 3 was 147.0 now 134.0 ring 57.5 beside 173.0 108.0 twin nan map 9.5 14.4 
+twin alarms: site-shot pairs 91 with as large a swing below the ring 43 | cases 307 on those pairs 239
+dark repairs whose witness is both planes beside 518734 and green with both kinds 335268
+7547,725 shot 0 beside over ring by plane [0, -2, 0, -2, -2, 1, 0, 5, 6, -1, -4, 0, 0, 3, 2, -1, -2, 6, 0, -1, 0, -2, 6, 1, 10, 5, 1, -1, 1, -1, -2, 4, 0, -2, -2, -4, 1, 4, 10, -2, 5, 0, 0, 3, -2, -2, 1, 0, 0, 0, -1, 5, 4, -2, 8, 2, 13, 0, 1, -2, 0, 0, 6, 0, 4, -2, 0, 2, -8, 2, 6, -2, 1, 0, -4, 5, 4, -1, -2, 0, 3, 0, 4, -1, 2, -2, 0, -2, 6, -2, 2, -2, 0, 0, 2, 6, 3, -3, 5, -1, 2, 1, -1, -3, 0, 0, 0]
+7547,725 shot 2 beside over ring by plane [0, 6, 0, 2, 6, 4, -3, 0, -1, 0, -2, 8, -2, 1, -2, 4, -3, 6, 6, 1, -2, 0, 0, 1, 0, 2, 1, 2, 1, -2, 3, 5, 1, -4, 2, 2, 7, 0, 2, 0, -7, 2, -2, 0, -1, 0, 5, 6, 7, -1, 4, 0, 2, 0, -4, 4, 1, 6, -2, 2, -2, 4, 0, -1, 4, 5, 0, 6, 2, 0, 2, -2, 0, 0, 1, 6, 9, -2, 0, 6, 4, 6, -1, 2, 12, -2, 5, 6, -2, 5, 6, 4, -2, 7, -2, 0, 6, 0, -2, 2, 0, 0, 3, -4, -3, 7, 0]

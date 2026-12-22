@@ -1,0 +1,13 @@
+depth file (2, 396, 594) ['1.61 104.86', '0.00 50.00']
+depth map (396, 594) values 1.61 to 104.86
+pixels that differ 45406410 of 60217344 (75.40 %)
+  over 1e-06 of white: 13230; of them by over 1 % of their own light 248, over 5 % 79
+  over 1e-05 of white: 818; of them by over 1 % of their own light 73, over 5 % 28
+  over 0.0001 of white: 9; of them by over 1 % of their own light 0, over 5 % 0
+  over 0.001 of white: 0; of them by over 1 % of their own light 0, over 5 % 0
+  over 0.01 of white: 0; of them by over 1 % of their own light 0, over 5 % 0
+largest 0.000149 of white at x 492 y 6049, light there 0.094390
+cells over 1e-05: 176; planes with the largest share of their cells changed: 96 (54 of 1707), 95 (43 of 2011), 97 (19 of 1558), 94 (18 of 1928), 92 (12 of 2117), 93 (8 of 2221), 90 (3 of 2112), 86 (2 of 2289), 89 (2 of 2352), 58 (3 of 3747), 30 (2 of 2624), 46 (2 of 3310)
+  within 2 planes of 0, 56, 88 or 96: 75.0 % of the changed cells, 12.6 % of all cells
+cells over 0.0001: 7; planes with the largest share of their cells changed: 96 (4 of 1707), 95 (3 of 2011)
+  within 2 planes of 0, 56, 88 or 96: 100.0 % of the changed cells, 12.6 % of all cells
