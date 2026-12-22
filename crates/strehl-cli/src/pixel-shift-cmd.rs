@@ -945,6 +945,14 @@ fn model_key(noise: &strehl_core::noise::NoiseModel) -> String {
     format!("{noise:?}{}", crate::hot_sites::key_suffix())
 }
 
+/// `key` for what is measured from a group after [`StackGroups::repair_hits`]
+/// (`STREHL_SITE_HITS`): unchanged with the switch off. The group check and
+/// the windows read the members before that repair, and keep the plain key.
+fn repaired_key(mut key: JournalKey) -> JournalKey {
+    key.1 += &crate::site_hits::key_suffix();
+    key
+}
+
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -2963,7 +2971,8 @@ impl StackGroups {
                     members[2].path.as_path(),
                 ],
                 noise,
-            ),
+            )
+            .map(repaired_key),
             _ => None,
         };
         let known = known.or_else(|| {
@@ -5729,6 +5738,94 @@ pub(crate) mod tests {
             first.1 == second.1 && first.2 == second.2,
             "the first render's fold used what the preview measured"
         );
+    }
+
+    /// `STREHL_SITE_HITS`: on one kept journal, a render with the speck
+    /// switch and one without rebuild a refused group as each does on an
+    /// empty journal, in either order. The placement fields are measured
+    /// after the speck repair, so neither may read the other's. Without the
+    /// switch the record's key is what it was before the switch existed.
+    #[test]
+    fn n11_fields_are_journaled_apart_with_and_without_the_speck_switch() {
+        let root = std::env::temp_dir().join(format!(
+            "c24-speck-fields-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        // The journal keys a group by its archives' declared hashes.
+        let files = [1, 2, 3, 4].map(|k| {
+            let path = root.join(format!("member-{k}.ARW.straw"));
+            let file = std::fs::File::create(&path).unwrap();
+            strehl_raw::codec::archive::write_header(file, 1, &format!("{k:064x}")).unwrap();
+            path
+        });
+        // One render: a journal read from disk, nothing remembered in this
+        // process, and samples that differ as a repair makes them differ.
+        let pass = |journal: &Path, specks: bool| {
+            let shifts = [(0, 0), (1, 0), (0, 0), (0, 1)];
+            let mut frames = synthetic_group_of((768, 640), shifts, [1.0; 4]);
+            let m = measure(
+                [&frames[0], &frames[1], &frames[2], &frames[3]],
+                &synthetic_noise(),
+            );
+            for (f, path) in frames.iter_mut().zip(&files) {
+                f.path = path.clone();
+                if !specks {
+                    for y in (3..f.buffer_height).step_by(9) {
+                        for x in (4..f.stride).step_by(11) {
+                            f.data[y * f.stride + x] += (2 * x) as u16;
+                        }
+                    }
+                }
+            }
+            let others = [1, 2, 3].map(|k| files[k].clone());
+            let [mut first, m2, m3, m4] = frames;
+            let fits = crate::measured_assembly::fits_of_check(&m.check);
+            let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+            groups.assembly = crate::measured_assembly::Mode::Refused;
+            groups.journal = Some(std::sync::Arc::new(GroupJournal::at_path(
+                journal.to_path_buf(),
+                version_of(false),
+            )));
+            let _ = groups.noise.set(synthetic_noise());
+            measured_fields()
+                .lock()
+                .unwrap()
+                .remove(&samples_key(files.to_vec()));
+            let run = || {
+                groups.keep_for_assembly(0, vec![m2, m3, m4], fits, "refused by the gate");
+                groups.assemble_measured(0, &mut first, true).unwrap();
+            };
+            if specks {
+                crate::site_hits::with_reject_keys(run);
+            } else {
+                run();
+            }
+            let g = groups.take(0).expect("a virtual group is parked");
+            (first.data, g.members.map(|f| f.data))
+        };
+        let at = |name: &str| root.join(format!("{name}.jsonl"));
+        let (off, on) = (pass(&at("off"), false), pass(&at("on"), true));
+        // The unset record's key, byte for byte.
+        let kept = std::fs::read_to_string(at("off").with_extension("fields.jsonl")).unwrap();
+        let record: Value = serde_json::from_str(kept.trim()).unwrap();
+        assert_eq!(
+            record["noise"].as_str().unwrap(),
+            noise_identity(&synthetic_noise())
+        );
+        pass(&at("on-off"), true);
+        assert!(
+            pass(&at("on-off"), false) == off,
+            "a render without the switch used fields measured after the speck repair"
+        );
+        pass(&at("off-on"), false);
+        assert!(
+            pass(&at("off-on"), true) == on,
+            "a render with the switch used fields measured without the speck repair"
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     /// N11 `measured` takes a group the gate passes, `refused` leaves it to

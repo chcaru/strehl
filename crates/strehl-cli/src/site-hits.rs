@@ -67,6 +67,39 @@ pub fn active() -> Result<bool> {
     Ok(mode()? == Mode::Reject)
 }
 
+/// What a kept key of anything measured from a group after its repair must
+/// also carry: empty unless the switch is on, so that no other key changes.
+/// Carries the test's constants: other constants repair other samples.
+pub(crate) fn key_suffix() -> String {
+    let on = matches!(mode(), Ok(Mode::Reject));
+    #[cfg(test)]
+    let on = on || TEST_KEYS.with(|t| t.get());
+    if on {
+        format!(" site hits {:?}", Params::default())
+    } else {
+        String::new()
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// The switch is read once a process, and a test sets it for its own keys.
+    static TEST_KEYS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Run `f` with this thread's keys as under `reject`.
+#[cfg(test)]
+pub(crate) fn with_reject_keys<R>(f: impl FnOnce() -> R) -> R {
+    struct Restore(bool);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            TEST_KEYS.with(|t| t.set(self.0));
+        }
+    }
+    let _restore = Restore(TEST_KEYS.with(|t| t.replace(true)));
+    f()
+}
+
 /// What one plane's test did, kept for the closing line.
 #[derive(Clone, Debug, Default)]
 struct Plane {

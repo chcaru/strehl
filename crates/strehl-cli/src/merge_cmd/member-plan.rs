@@ -647,6 +647,13 @@ fn store_path(key: &str) -> std::path::PathBuf {
         .join(format!("{key}.bin"))
 }
 
+/// The repairs of the samples member 1 is measured from: the hot-site map
+/// and the speck test (`STREHL_HOT_SITES`, `STREHL_SITE_HITS`). Empty with
+/// both off.
+fn samples_suffix() -> String {
+    crate::hot_sites::key_suffix() + &crate::site_hits::key_suffix()
+}
+
 /// Before the render's fold (once the alignment and the refinement are
 /// set): this render's key, and the stored plan when one is kept. No key
 /// (nothing kept or read) when a frame is not an archive or
@@ -674,7 +681,7 @@ pub(super) fn prepare_store(
         super::depth_guide::record_sigmas(),
         strehl_core::optics::ca_refinement(),
         std::env::var("STREHL_FRAME_PARITY").unwrap_or_default(),
-        crate::hot_sites::key_suffix(),
+        samples_suffix(),
     );
     let mut frames = Vec::with_capacity(paths.len());
     for (i, p) in paths.iter().enumerate() {
@@ -890,6 +897,21 @@ mod tests {
             .collect();
         assert_eq!(left, vec![std::ffi::OsString::from("k.bin")]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Member 1 is measured after the hot-site and the speck repair: a plan
+    /// kept under either is not another render's, and with both off the key
+    /// carries nothing more.
+    #[test]
+    fn the_member_plan_key_names_the_repairs_of_its_samples() {
+        assert_eq!(samples_suffix(), "");
+        let hot = crate::hot_sites::with_identity("map", samples_suffix);
+        let specks = crate::site_hits::with_reject_keys(samples_suffix);
+        let both = crate::hot_sites::with_identity("map", || {
+            crate::site_hits::with_reject_keys(samples_suffix)
+        });
+        assert!(!hot.is_empty() && !specks.is_empty());
+        assert!(hot != specks && both != hot && both != specks);
     }
 
     /// Lane gate-windows, rule 51: the kept member-1 plan's key moves with
