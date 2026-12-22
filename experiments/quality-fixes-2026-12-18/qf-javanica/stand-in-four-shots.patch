@@ -1,0 +1,19 @@
+diff --git a/crates/strehl-capture/src/demo-rig.rs b/crates/strehl-capture/src/demo-rig.rs
+index 38d2f77fa..c8cbd8366 100644
+--- a/crates/strehl-capture/src/demo-rig.rs
++++ b/crates/strehl-capture/src/demo-rig.rs
+@@ -102,6 +102,14 @@ impl Camera for DemoRig {
+         self.answer()?;
+         self.demo.set_exposure(iso, shutter)
+     }
++    fn set_pixel_shift(&mut self, shots: usize) -> Result<()> {
++        self.answer()?;
++        self.demo.set_pixel_shift(shots)
++    }
++    fn set_aperture(&mut self, f_number: u64) -> Result<()> {
++        self.answer()?;
++        self.demo.set_aperture(f_number)
++    }
+     fn focus(&mut self, target: u16, settle_ms: u32) -> Result<Value> {
+         self.answer()?;
+         self.demo.focus(target, settle_ms)
