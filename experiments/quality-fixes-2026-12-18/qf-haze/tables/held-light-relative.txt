@@ -1,0 +1,30 @@
+r0 u-k16-07 held 2320; light moved over 5 %: 113 blocks, nearer captured 0.95; median error of light, those: default 10.2 %, arm 1.5 %
+    worse at 3744,6304: sharp 112.3 default 110.7 arm 104.1
+    worse at 2688,5536: sharp 21.1 default 21.7 arm 26.4
+    worse at 2560,5408: sharp 67.8 default 69.5 arm 72.8
+    worse at 3040,6080: sharp 55.1 default 54.9 arm 51.8
+r0 s-k24 held 2320; light moved over 5 %: 119 blocks, nearer captured 0.94; median error of light, those: default 9.8 %, arm 1.6 %
+    worse at 3744,6304: sharp 112.3 default 110.7 arm 104.5
+    worse at 3872,4640: sharp 86.9 default 86.0 arm 81.5
+    worse at 3040,6080: sharp 55.1 default 54.9 arm 50.3
+    worse at 3936,6304: sharp 95.4 default 96.7 arm 100.2
+r0 pt3 held 2320; light moved over 5 %: 66 blocks, nearer captured 0.82; median error of light, those: default 10.4 %, arm 3.3 %
+    worse at 3552,5536: sharp 55.9 default 56.0 arm 62.6
+    worse at 3840,4352: sharp 25.0 default 27.8 arm 30.3
+    worse at 3840,4288: sharp 16.8 default 16.5 arm 19.5
+    worse at 2688,5536: sharp 21.1 default 21.7 arm 23.7
+r1 u-k16-07 held 1282; light moved over 5 %: 52 blocks, nearer captured 0.92; median error of light, those: default 10.4 %, arm 1.6 %
+    worse at 2624,640: sharp 148.3 default 163.9 arm 176.5
+    worse at 2656,640: sharp 46.1 default 60.3 arm 67.7
+    worse at 2720,608: sharp 71.7 default 83.9 arm 87.8
+    worse at 1664,1856: sharp 70.2 default 69.2 arm 66.9
+r1 s-k24 held 1282; light moved over 5 %: 58 blocks, nearer captured 0.86; median error of light, those: default 9.0 %, arm 1.7 %
+    worse at 2624,640: sharp 148.3 default 163.9 arm 188.2
+    worse at 2656,640: sharp 46.1 default 60.3 arm 76.3
+    worse at 2720,608: sharp 71.7 default 83.9 arm 87.6
+    worse at 1664,1856: sharp 70.2 default 69.2 arm 65.7
+r1 pt3 held 1282; light moved over 5 %: 40 blocks, nearer captured 1.00; median error of light, those: default 12.6 %, arm 2.3 %
+    worse at 2432,1120: sharp 36.9 default 37.1 arm 38.0
+    worse at 3168,1344: sharp 46.0 default 48.0 arm 48.7
+    worse at 1696,1856: sharp 56.8 default 58.7 arm 59.2
+    worse at 2208,928: sharp 23.9 default 24.2 arm 24.8

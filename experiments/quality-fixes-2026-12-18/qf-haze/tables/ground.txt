@@ -1,0 +1,12 @@
+default        RGB median 0.000 1.142 0.526 | green 99 % 2.92, 99.9 % 6.03, most 208.8 DN | at or under zero 1.3 % | blocks lifted most over the first arm: 6912,3584 +0.0 6944,3584 +0.0 6976,3584 +0.0
+nolift         RGB median 0.000 1.137 0.526 | green 99 % 2.92, 99.9 % 6.03, most 208.8 DN | at or under zero 1.3 % | blocks lifted most over the first arm: 7520,4608 +0.0 7712,4640 +0.0 8064,5280 +0.0
+perlevel       RGB median 1.493 3.049 1.360 | green 99 % 4.84, 99.9 % 9.09, most 209.4 DN | at or under zero 0.0 % | blocks lifted most over the first arm: 8480,4256 +5.5 8928,4256 +4.0 8832,4256 +3.8
+own1           RGB median 0.124 1.633 1.135 | green 99 % 17.22, 99.9 % 25.53, most 209.3 DN | at or under zero 0.8 % | blocks lifted most over the first arm: 8480,4192 +28.4 8480,4224 +22.2 8832,4064 +21.7
+own1s0.5       RGB median 0.000 1.250 0.606 | green 99 % 3.00, 99.9 % 6.13, most 209.1 DN | at or under zero 1.3 % | blocks lifted most over the first arm: 8576,4864 +1.2 8576,4832 +1.2 8576,4800 +1.1
+own1s0.5-gate  RGB median 0.000 1.250 0.609 | green 99 % 3.12, 99.9 % 6.80, most 209.1 DN | at or under zero 1.3 % | blocks lifted most over the first arm: 8576,4864 +1.3 8576,4832 +1.2 8576,4800 +1.1
+s0.5pl         RGB median 1.495 3.051 1.368 | green 99 % 4.00, 99.9 % 8.92, most 209.4 DN | at or under zero 0.0 % | blocks lifted most over the first arm: 8928,4256 +3.3 8960,4256 +3.0 8896,4288 +2.8
+ratio4         RGB median 0.000 1.250 0.823 | green 99 % 3.00, 99.9 % 6.50, most 209.1 DN | at or under zero 1.1 % | blocks lifted most over the first arm: 8224,5344 +0.9 8224,5376 +0.9 8192,5344 +0.9
+ratio4pl       RGB median 1.518 3.070 1.386 | green 99 % 4.37, 99.9 % 8.96, most 209.4 DN | at or under zero 0.0 % | blocks lifted most over the first arm: 8480,4256 +4.2 8832,4256 +3.5 8896,4288 +3.4
+q4s0.5         RGB median 0.000 1.477 1.008 | green 99 % 5.35, 99.9 % 9.70, most 209.2 DN | at or under zero 0.9 % | blocks lifted most over the first arm: 8480,4192 +11.5 8832,4064 +6.9 8480,4224 +6.5
+s0.35          RGB median 0.000 1.250 0.767 | green 99 % 4.07, 99.9 % 8.40, most 209.2 DN | at or under zero 1.2 % | blocks lifted most over the first arm: 8480,4192 +7.6 8896,4288 +5.3 8928,4256 +5.2
+c0.3s0.5       RGB median 0.000 1.250 0.754 | green 99 % 3.02, 99.9 % 6.35, most 209.2 DN | at or under zero 1.2 % | blocks lifted most over the first arm: 8576,4800 +1.3 8576,4768 +1.2 8576,4832 +1.2

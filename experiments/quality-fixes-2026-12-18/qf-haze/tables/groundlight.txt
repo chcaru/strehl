@@ -1,0 +1,6 @@
+mean ground of the planes, one green site: least 3.52 (plane 28), median 4.74, most 14.83 DN
+default    mean ground 1.28 DN; on the floor 67.4 % of the px
+perlevel   mean ground 2.91 DN; on the floor 2.5 % of the px
+u-k16-07   mean ground 1.28 DN; on the floor 67.5 % of the px
+sh3        mean ground 2.60 DN; on the floor 10.8 % of the px
+pt3        mean ground 2.84 DN; on the floor 3.6 % of the px

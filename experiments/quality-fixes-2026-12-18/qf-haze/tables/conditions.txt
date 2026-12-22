@@ -1,0 +1,113 @@
+smooth blocks: [6, 56, 15]; outline ring 17251 level-0 px; ground 383744
+== default  P1 FAIL P2 pass P4 pass P5 pass
+    P1                                     0.267 0.231
+    P2                                     1.000 1.000 1.000
+    P4 bright                              1.000 1.000 1.000
+    P4 rings (arm, default over captured)  (1.017, 1.017) (0.845, 0.845) (0.834, 0.834) (0.922, 0.922) (0.862, 0.862) (0.9, 0.9) (0.935, 0.935) (0.949, 0.949)
+    P4 black                               9638 15153 6221
+    P4 black, default                      9638 15153 6221
+    black, captured                        8506 23929
+    nearer captured, held                  0 0.000
+    nearer captured, smooth                0 0.000
+    nearer captured, lost                  0 0.000
+    P5 clean three                         0.000 0.000 0.000
+    P5 held                                3839 0.000 0.000 1.000
+    P5 smooth                              77 0.000 0.000 1.000
+== basevar  P1 FAIL P2 pass P4 FAIL P5 pass
+    P1                                     0.265 0.230
+    P2                                     1.000 1.000 1.000
+    P4 bright                              1.230 1.196 1.010
+    P4 rings (arm, default over captured)  (1.026, 1.017) (0.845, 0.845) (0.834, 0.834) (0.922, 0.922) (0.909, 0.862) (0.905, 0.9) (0.935, 0.935) (0.949, 0.949)
+    P4 black                               9683 15323 6221
+    P4 black, default                      9638 15153 6221
+    black, captured                        8506 23929
+    nearer captured, held                  17 0.647
+    nearer captured, smooth                0 0.000
+    nearer captured, lost                  0 0.000
+    P5 clean three                         0.012 0.019 0.026
+    P5 held                                3839 0.004 0.112 0.996
+    P5 smooth                              77 0.001 0.029 1.000
+== basevar-c1  P1 FAIL P2 FAIL P4 FAIL P5 FAIL
+    P1                                     0.826 0.649
+    P2                                     1.095 1.017 0.946
+    P4 bright                              1.244 1.209 1.013
+    P4 rings (arm, default over captured)  (1.029, 1.017) (0.843, 0.845) (0.841, 0.834) (0.935, 0.922) (0.915, 0.862) (0.914, 0.9) (0.955, 0.935) (0.968, 0.949)
+    P4 black                               4102 20647 8584
+    P4 black, default                      9638 15153 6221
+    black, captured                        8506 23929
+    nearer captured, held                  830 0.900
+    nearer captured, smooth                1 1.000
+    nearer captured, lost                  88 0.909
+    P5 clean three                         0.170 0.255 12.839
+    P5 held                                3839 0.418 2.525 0.769
+    P5 smooth                              77 0.404 7.712 0.818
+== c0.1  P1 pass P2 FAIL P4 FAIL P5 FAIL
+    P1                                     1.010 1.033
+    P2                                     1.095 1.088 0.954
+    P4 bright                              1.198 1.197 1.007
+    P4 rings (arm, default over captured)  (1.025, 1.017) (0.84, 0.845) (0.84, 0.834) (0.935, 0.922) (0.918, 0.862) (0.913, 0.9) (0.956, 0.935) (0.971, 0.949)
+    P4 black                               2156 10895 7871
+    P4 black, default                      9638 15153 6221
+    black, captured                        8506 23929
+    nearer captured, held                  928 0.897
+    nearer captured, smooth                25 0.880
+    nearer captured, lost                  94 0.915
+    P5 clean three                         0.177 0.251 13.344
+    P5 held                                3839 0.471 2.657 0.740
+    P5 smooth                              77 0.975 7.712 0.506
+== c0.3  P1 pass P2 FAIL P4 FAIL P5 FAIL
+    P1                                     0.953 0.847
+    P2                                     1.095 1.054 0.949
+    P4 bright                              1.184 1.192 1.007
+    P4 rings (arm, default over captured)  (1.025, 1.017) (0.841, 0.845) (0.841, 0.834) (0.935, 0.922) (0.917, 0.862) (0.913, 0.9) (0.956, 0.935) (0.97, 0.949)
+    P4 black                               3288 16252 8258
+    P4 black, default                      9638 15153 6221
+    black, captured                        8506 23929
+    nearer captured, held                  881 0.896
+    nearer captured, smooth                16 1.000
+    nearer captured, lost                  89 0.910
+    P5 clean three                         0.174 0.254 13.310
+    P5 held                                3839 0.446 2.609 0.754
+    P5 smooth                              77 0.735 7.712 0.623
+== c1  P1 FAIL P2 FAIL P4 FAIL P5 FAIL
+    P1                                     0.826 0.649
+    P2                                     1.095 1.017 0.946
+    P4 bright                              1.169 1.186 1.006
+    P4 rings (arm, default over captured)  (1.026, 1.017) (0.843, 0.845) (0.841, 0.834) (0.934, 0.922) (0.915, 0.862) (0.913, 0.9) (0.955, 0.935) (0.969, 0.949)
+    P4 black                               4097 20639 8583
+    P4 black, default                      9638 15153 6221
+    black, captured                        8506 23929
+    nearer captured, held                  834 0.897
+    nearer captured, smooth                1 1.000
+    nearer captured, lost                  88 0.909
+    P5 clean three                         0.170 0.257 12.821
+    P5 held                                3839 0.418 2.493 0.768
+    P5 smooth                              77 0.404 7.712 0.818
+== c3  P1 FAIL P2 pass P4 FAIL P5 FAIL
+    P1                                     0.640 0.542
+    P2                                     1.005 1.037 0.945
+    P4 bright                              1.158 1.179 1.006
+    P4 rings (arm, default over captured)  (1.026, 1.017) (0.843, 0.845) (0.842, 0.834) (0.934, 0.922) (0.912, 0.862) (0.913, 0.9) (0.955, 0.935) (0.968, 0.949)
+    P4 black                               5268 23379 8759
+    P4 black, default                      9638 15153 6221
+    black, captured                        8506 23929
+    nearer captured, held                  773 0.897
+    nearer captured, smooth                2 0.500
+    nearer captured, lost                  77 0.896
+    P5 clean three                         0.163 0.254 11.371
+    P5 held                                3839 0.389 2.390 0.785
+    P5 smooth                              77 0.188 7.712 0.805
+== c10  P1 FAIL P2 FAIL P4 FAIL P5 FAIL
+    P1                                     0.379 0.342
+    P2                                     0.876 0.950 0.943
+    P4 bright                              1.148 1.170 1.005
+    P4 rings (arm, default over captured)  (1.026, 1.017) (0.845, 0.845) (0.842, 0.834) (0.934, 0.922) (0.908, 0.862) (0.912, 0.9) (0.954, 0.935) (0.966, 0.949)
+    P4 black                               7224 25398 8901
+    P4 black, default                      9638 15153 6221
+    black, captured                        8506 23929
+    nearer captured, held                  628 0.884
+    nearer captured, smooth                2 0.000
+    nearer captured, lost                  62 0.871
+    P5 clean three                         0.129 0.735 3.364
+    P5 held                                3839 0.316 2.172 0.825
+    P5 smooth                              77 0.127 7.712 0.831

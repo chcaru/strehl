@@ -1,0 +1,41 @@
+plain: noise of the first arm 5.75 DN
+    default=1                            less the first 0.00 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    HAZE_REL=234567,.5,16,.7,1.4,0,1,0   less the first 0.01 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    HAZE_REL=234567,.7,16,.7,1.4,0,1,0   less the first 0.04 DN (0.01 of its noise) | error against the truth 6.09 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    HAZE_REL=234567,.5,16,.7,1.4,0,8,0   less the first 0.00 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    STREHL_HULL=per-level HAZE_JOINT=shift HAZE_LAMBDA=3 less the first 0.00 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+glossy: noise of the first arm 2.93 DN
+    default=1                            less the first 0.00 DN (0.00 of its noise) | error against the truth 12.55 DN, in 9 to 65 px 2.20 | light over truth 0.808
+    HAZE_REL=234567,.5,16,.7,1.4,0,1,0   less the first 0.14 DN (0.05 of its noise) | error against the truth 12.60 DN, in 9 to 65 px 2.23 | light over truth 0.807
+    HAZE_REL=234567,.7,16,.7,1.4,0,1,0   less the first 0.14 DN (0.05 of its noise) | error against the truth 12.60 DN, in 9 to 65 px 2.24 | light over truth 0.807
+    HAZE_REL=234567,.5,16,.7,1.4,0,8,0   less the first 0.10 DN (0.04 of its noise) | error against the truth 12.58 DN, in 9 to 65 px 2.18 | light over truth 0.808
+    STREHL_HULL=per-level HAZE_JOINT=shift HAZE_LAMBDA=3 less the first 7.31 DN (2.49 of its noise) | error against the truth 6.65 DN, in 9 to 65 px 1.59 | light over truth 0.911
+default=1
+    dark, 4 to 12 px from a flake  light over truth 0.82 | texture kept 0.99, error over truth's texture 0.07 | at or under zero 0.1 %
+    12 to 40 px                    light over truth 0.71 | texture kept 0.28, error over truth's texture 0.83 | at or under zero 0.2 %
+    over 40 px                     light over truth 0.80 | texture kept 0.56, error over truth's texture 0.63 | at or under zero 0.2 %
+    flakes: light over truth 0.993
+HAZE_REL=234567,.5,16,.7,1.4,0,1,0
+    dark, 4 to 12 px from a flake  light over truth 0.82 | texture kept 1.02, error over truth's texture 0.08 | at or under zero 0.1 %
+    12 to 40 px                    light over truth 0.72 | texture kept 0.32, error over truth's texture 0.79 | at or under zero 0.2 %
+    over 40 px                     light over truth 0.80 | texture kept 0.58, error over truth's texture 0.62 | at or under zero 0.2 %
+    flakes: light over truth 1.005
+STREHL_HULL=per-level HAZE_JOINT=shift HAZE_LAMBDA=3
+    dark, 4 to 12 px from a flake  light over truth 0.82 | texture kept 0.99, error over truth's texture 0.07 | at or under zero 0.1 %
+    12 to 40 px                    light over truth 0.79 | texture kept 0.54, error over truth's texture 0.67 | at or under zero 0.1 %
+    over 40 px                     light over truth 0.93 | texture kept 0.74, error over truth's texture 0.48 | at or under zero 0.0 %
+    flakes: light over truth 0.993
+plain: noise of the first arm 5.75 DN
+    default=1                            less the first 0.00 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    HAZE_REL=234567,1,2,.7,0,0,1,0       less the first 0.01 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    HAZE_REL=234567,1,4,.7,0,0,1,0       less the first 0.02 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    HAZE_REL=234567,1,8,.7,0,0,1,0       less the first 0.03 DN (0.01 of its noise) | error against the truth 6.09 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    HAZE_REL=234567,1,8,1,0,0,1,0        less the first 0.00 DN (0.00 of its noise) | error against the truth 6.08 DN, in 9 to 65 px 2.26 | light over truth 1.000
+    HAZE_REL=234567,1,16,.7,0,0,1,0      less the first 0.07 DN (0.01 of its noise) | error against the truth 6.09 DN, in 9 to 65 px 2.27 | light over truth 1.000
+glossy: noise of the first arm 2.93 DN
+    default=1                            less the first 0.00 DN (0.00 of its noise) | error against the truth 12.55 DN, in 9 to 65 px 2.20 | light over truth 0.808
+    HAZE_REL=234567,1,2,.7,0,0,1,0       less the first 0.14 DN (0.05 of its noise) | error against the truth 12.60 DN, in 9 to 65 px 2.23 | light over truth 0.807
+    HAZE_REL=234567,1,4,.7,0,0,1,0       less the first 0.15 DN (0.05 of its noise) | error against the truth 12.60 DN, in 9 to 65 px 2.23 | light over truth 0.807
+    HAZE_REL=234567,1,8,.7,0,0,1,0       less the first 0.15 DN (0.05 of its noise) | error against the truth 12.60 DN, in 9 to 65 px 2.23 | light over truth 0.807
+    HAZE_REL=234567,1,8,1,0,0,1,0        less the first 0.15 DN (0.05 of its noise) | error against the truth 12.60 DN, in 9 to 65 px 2.23 | light over truth 0.807
+    HAZE_REL=234567,1,16,.7,0,0,1,0      less the first 0.16 DN (0.05 of its noise) | error against the truth 12.61 DN, in 9 to 65 px 2.23 | light over truth 0.807

@@ -1,0 +1,170 @@
+diff --git a/crates/strehl-core/Cargo.toml b/crates/strehl-core/Cargo.toml
+index e6d996a7a..12805e196 100644
+--- a/crates/strehl-core/Cargo.toml
++++ b/crates/strehl-core/Cargo.toml
+@@ -90,3 +90,8 @@ test = true
+ name = "session-reconstruction-global-controls"
+ path = "../../experiments/multi-stack-2026-10-28/completion/sr/guarded-global-chart-controls.rs"
+ test = true
++
++# Diagnostic of lane qf-haze.
++[[example]]
++name = "haze-replay"
++path = "../../experiments/quality-fixes-2026-12-18/qf-haze/scripts/haze-replay.rs"
+diff --git a/crates/strehl-core/src/pyramid.rs b/crates/strehl-core/src/pyramid.rs
+index 603566334..ddf9c35c5 100644
+--- a/crates/strehl-core/src/pyramid.rs
++++ b/crates/strehl-core/src/pyramid.rs
+@@ -1603,6 +1603,27 @@ fn hull_from(var: Result<String, std::env::VarError>) -> Result<Hull, String> {
+     }
+ }
+ 
++/// Diagnostic (lane qf-haze): the ensemble maps to use in place of the computed ones.
++pub static HAZE_OWN: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
++/// Diagnostic only (lane qf-haze): `STREHL_HAZE_OWN`, no limit when unset.
++fn haze_own() -> f32 {
++    *HAZE_OWN.get_or_init(|| {
++        std::env::var("STREHL_HAZE_OWN").map_or(f32::INFINITY, |v| v.parse().expect("STREHL_HAZE_OWN"))
++    })
++}
++pub static HAZE_SOFT: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
++/// Diagnostic only (lane qf-haze): `STREHL_HAZE_SOFT`, 0 when unset.
++fn haze_soft() -> f32 {
++    *HAZE_SOFT.get_or_init(|| std::env::var("STREHL_HAZE_SOFT").map_or(0.0, |v| v.parse().expect("STREHL_HAZE_SOFT")))
++}
++pub static HAZE_KEEP: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
++/// Diagnostic only (lane qf-haze): `STREHL_HAZE_KEEP`, evidence never limited below this; 0 when unset.
++fn haze_keep() -> f32 {
++    *HAZE_KEEP.get_or_init(|| std::env::var("STREHL_HAZE_KEEP").map_or(0.0, |v| v.parse().expect("STREHL_HAZE_KEEP")))
++}
++/// Diagnostic only (lane qf-haze).
++pub static HAZE_BLEND: std::sync::OnceLock<Vec<Option<Vec<f32>>>> = std::sync::OnceLock::new();
++
+ /// Whether the reconstruction is confined to the range of values the input
+ /// frames actually support at each pixel.
+ ///
+@@ -5048,6 +5069,9 @@ impl BandMerge {
+             reduce(&coarsest, from, &mut base, &mut scratch);
+             blends[nb] = Some(base);
+         }
++        if let Some(b) = HAZE_BLEND.get() {
++            blends.clone_from(b);
++        }
+         let report = (!self.zmax.is_empty()).then(|| {
+             blends
+                 .iter()
+@@ -5965,12 +5989,20 @@ fn fused_pooled_level(
+     assert!(s.first || ev_next.len() >= px);
+     let unit_min = noise_unit_min();
+     let unit = |v: f32| (s.beta * v.max(0.0)).max(unit_min);
++    let (own, soft, keep) = (haze_own(), haze_soft(), haze_keep());
+     let one = |i: usize, ev: &mut f32, w: &mut f32| {
+         let (v, e) = (vv[i], sq[i]);
+         *ev = if s.first {
+             e / unit(v)
+         } else {
+-            s.ratio * ev_next[i] + e / unit(v)
++            // Diagnostic arm: a level's own energy counts for no more than `own` times
++            // the mean of the same frame's finer evidence there.
++            let mean = ev_next[i] / ((s.levels - 1.0) / s.ratio);
++            let (z, cap) = (e / unit(v), (own * mean).max(keep));
++            // `soft` 0 cuts at the limit; 0.5 keeps the square root of what is over it, so
++            // planes whose finer levels say nothing are still ranked by their own energy.
++            let z = if own.is_finite() && z > cap { cap * (z / cap.max(1e-12)).powf(soft) } else { z };
++            s.ratio * ev_next[i] + z
+         };
+         let eff = unit(v) * *ev / s.levels;
+         let floor = band_floor(s.gate, s.beta, v);
+diff --git a/crates/strehl-gpu/src/lib.rs b/crates/strehl-gpu/src/lib.rs
+index eef103e0d..3747d7604 100644
+--- a/crates/strehl-gpu/src/lib.rs
++++ b/crates/strehl-gpu/src/lib.rs
+@@ -40,6 +40,8 @@ mod context;
+ mod convolve;
+ #[path = "group-check.rs"]
+ pub mod group_check;
++#[path = "haze-dump.rs"]
++mod haze_dump;
+ mod lost;
+ mod room;
+ mod selftest;
+@@ -3723,6 +3725,26 @@ impl GpuFold {
+         {
+             g.frames += 1;
+         }
++        let haze = haze_dump::on().map(|d| (d, haze_dump::pass(self.folded_frames as usize)));
++        if let Some((d, pass)) = haze {
++            let first = std::mem::replace(&mut rec, Recorder { calls: Vec::new() });
++            let s0 = self.layout.sizes[0];
++            self.submit(first);
++            let regions: Vec<(u32, usize)> = dst.iter().map(|&p| (p, s0.pixels())).collect();
++            let got = self.read_work(&regions)?;
++            let refs: Vec<&[f32]> = got.iter().map(Vec::as_slice).collect();
++            let name = format!("p{pass}-f{:03}", self.folded_frames);
++            d.crop(&name, &refs, s0.width, s0.height, 0);
++            d.note(&format!(
++                "frame pass {pass} n {} acc {} beta {:?} p {:?} gate {} ratio {}",
++                self.folded_frames,
++                self.target,
++                scalars.iter().map(|s| s.beta).collect::<Vec<_>>(),
++                scalars.iter().map(|s| s.p).collect::<Vec<_>>(),
++                scalars[0].gate,
++                scalars[0].ratio
++            ));
++        }
+         self.record_fold(
+             &mut rec,
+             &scalars,
+@@ -3730,6 +3752,7 @@ impl GpuFold {
+             keep_luma,
+             glint,
+         );
++        let l = &self.layout;
+         for (region, unit) in l.null.iter().zip(null_units.unwrap_or(&[])) {
+             let (Some(region), Some(unit)) = (region, unit) else {
+                 continue;
+@@ -3831,6 +3854,13 @@ impl GpuFold {
+             self.submit(rec);
+             None
+         };
++        if let Some((d, pass)) = haze {
++            // Level 0 of the variance pyramid is still the frame's own.
++            let s0 = self.layout.sizes[0];
++            let got = self.read_work(&[(self.layout.var_lv[0], s0.pixels())])?;
++            let name = format!("p{pass}-f{:03}", self.folded_frames);
++            d.crop(&name, &[&got[0]], s0.width, s0.height, 0);
++        }
+         assert_eq!(
+             merge.site_lift(),
+             self.site_lift,
+@@ -4343,7 +4373,29 @@ impl GpuFold {
+             .map(|c| (l.plane_lv[c][0], l.sizes[0].pixels()))
+             .collect();
+         self.submit(rec);
+-        self.read_work(&regions)
++        let out = self.read_work(&regions)?;
++        if let Some(d) = haze_dump::on()
++            && self.layout.sizes[0].width > 4000
++        {
++            let n = haze_dump::next_finish();
++            let s0 = self.layout.sizes[0];
++            let refs: Vec<&[f32]> = out.iter().map(Vec::as_slice).collect();
++            d.crop(&format!("finish{n}"), &refs, s0.width, s0.height, 0);
++            for (k, b) in plan.blends.iter().enumerate() {
++                if let Some(b) = b {
++                    let s = self.layout.sizes[k];
++                    d.crop(&format!("finish{n}-blend{k}"), &[b], s.width, s.height, k);
++                }
++            }
++            d.note(&format!(
++                "finish {n} pass {} acc {} inv_n {} frames {}",
++                haze_dump::pass(1),
++                self.target,
++                plan.inv_n,
++                self.folded_frames
++            ));
++        }
++        Ok(out)
+     }
+ 
+     /// `merge.absorb(&other)` for the totals the device holds: the second

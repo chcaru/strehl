@@ -1,0 +1,14 @@
+(3085,4922): raws {'0.6 s': 0.0, '6 s': 0.0} (windows of 280 px round the flakes: a value from outside them is not valid)
+0.6 s raws       dark line on   0.9 % of the outline; light inside over the 0.6 s raws 1.000; green at (3085,4922) nan
+6 s raws         dark line on   0.9 % of the outline; light inside over the 0.6 s raws 1.012; green at (3085,4922) nan
+captured         dark line on   0.9 % of the outline; light inside over the 0.6 s raws 1.010; green at (3085,4922) 0.0021
+default          dark line on   0.6 % of the outline; light inside over the 0.6 s raws 0.771; green at (3085,4922) 0.0017
+basevar          dark line on   0.6 % of the outline; light inside over the 0.6 s raws 0.996; green at (3085,4922) 0.0017
+basevar-c1       dark line on   0.7 % of the outline; light inside over the 0.6 s raws 1.009; green at (3085,4922) 0.0021
+c0.3             dark line on   0.7 % of the outline; light inside over the 0.6 s raws 0.973; green at (3085,4922) 0.0021
+c1               dark line on   0.7 % of the outline; light inside over the 0.6 s raws 0.961; green at (3085,4922) 0.0021
+c3               dark line on   0.7 % of the outline; light inside over the 0.6 s raws 0.952; green at (3085,4922) 0.0021
+off-default      dark line on   0.7 % of the outline; light inside over the 0.6 s raws 0.998; green at (3085,4922) 0.0017
+off-c0.3         dark line on   0.7 % of the outline; light inside over the 0.6 s raws 1.011; green at (3085,4922) 0.0021
+off-c1           dark line on   0.7 % of the outline; light inside over the 0.6 s raws 1.011; green at (3085,4922) 0.0021
+off-c3           dark line on   0.7 % of the outline; light inside over the 0.6 s raws 1.011; green at (3085,4922) 0.0021

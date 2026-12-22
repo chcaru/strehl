@@ -1,0 +1,24 @@
+Full size, one matrix and one light raise (4) for every panel of a picture. Made by scripts/show.py.
+"Limit" is c 0.3 with the root, by the program's CPU fold on the crop. "Captured" is each block's own sharp
+plane with no fold, so seams between blocks are to be expected.
+
+flakes-default-and-limit.png         default, limit                 picture px 3190,4750, 400 x 400
+flakes-default-limit-captured.png    default, limit, captured       3190,4750, 260 x 400
+rim-default-and-limit.png            default, limit                 2030,1050, 400 x 400
+rim-default-limit-captured.png       default, limit, captured       2030,1050, 260 x 400
+ground-default-hard-limit.png        default, c 1 cut hard, limit   8380,4100, 260 x 400
+
+Stage 2. Light raise 4 unless said. "c" is STREHL_PYRAMID_COARSE_LIMIT. "Long variance" is HAZE_VAR=base.
+
+flakes-default-c3-c1-captured.png             default, c 3, c 1, captured               3190,4750, 260 x 400
+rim-default-c3-c1-captured.png                default, c 3, c 1, captured               2030,1050, 260 x 400
+outline-default-c3-c1.png                     default, c 3, c 1; raise 10               7960,3950, 340 x 340
+dark-hairs-default-c3-c1-captured.png         default, c 3, c 1, captured; raise 10     2380,180, 260 x 340
+flakes-bright-default-basevar-c1-both.png     default, long variance, c 1, both; raise 1    3170,4990, 220 x 220
+
+Stage 3, replay only. "iii" is HAZE_REL=234567,.5,16,.7,1.4,0,1,0. "iv" is the common part at 3 sigma; "shift" the common shift.
+
+flakes-default-iii-iv-captured.png            default, iii, iv, captured                3190,4750, 260 x 400
+rim-default-iii-iv-captured.png               default, iii, iv, captured                2030,1050, 260 x 400
+outline-default-iii-iv.png                    default, iii, iv; raise 10                7960,3950, 340 x 340
+rim-iv-shift.png                              default, shift                            2030,1050, 260 x 400
