@@ -237,14 +237,23 @@ Not made yet. They wait for the root's word and the quiet flag.
 
 ## 10. Owed
 
-- The independent reading of `c6943fc54`.
-- Timings; a real window; smoothness.
-- The self-test's made frames get a blend map and a plane where the least evidence decides (section 6).
-- The room check with the rule off still asks for one half-stack where two are held, as on main.
-- The memory plan stops no render. With the rule its slots change the number of threads and the printed line only.
-- An original render that kept neither its record nor its log cannot be told apart by a repair. Repairs across the two
-  switches of candidate 24 are not refused.
-- The three switches together on the CPU fold.
+**For this candidate, with the rule off:** the independent reading of the join, the additions and `c6943fc54`; the
+timings; then the install.
 
-**Before the rule could be a default:** the bright discs on the dragonfly (`dfly-disc-1`, `dfly-disc-2` in
-[qf-hazerule.md](qf-hazerule.md)) need a cure or the owner's word, and rule 51 needs its timings.
+### Owed before any default
+
+| What | The input that would show it |
+| --- | --- |
+| **The self-test catches the review's two broken shaders** (blend map ignored; least evidence not applied to a plane) | `mutants25.py gpu` with those two: today the self-test passes both. Its made frames need a blend map, and a plane where the least evidence decides, as in the fuzz test's seed 1 |
+| **The room check counts both half-stacks with the rule off.** It asks for 5,121 MB where 8,734 MB are taken | `roomtest.py` without the rule, with 6,200 to 8,700 MB left free: today the fold would start (DERIVED) |
+| **The three switches together on the CPU fold** | Jewel beetle, pass 2, the three switches and `STREHL_GPU_FOLD=off`: the master must be `e3b8fffc57b26915` |
+| **A real window** | The installed desktop opened by hand on the close-up: Checks, zoom, one export, a normal close |
+| **Smoothness** of zoom, pan and scrub | The same window on the jewel beetle's pass 2, this candidate against candidate 24, frame times recorded |
+| **The two bright discs on the dragonfly** | The dragonfly with the rule, 200 px round `dfly-disc-1` (6772,1247) and `dfly-disc-2` ([qf-hazerule.md](qf-hazerule.md)), unset beside it: a cure, or the owner's word |
+| **The cost** (rule 51) | `timing-1.txt` and `timing-2.txt` |
+
+### Known limits, no change planned
+
+- The memory plan stops no render. With the rule its slots change the number of threads and the printed line only.
+- A repair cannot tell an original render that kept neither its record nor its log. Repairs across the two switches of
+  candidate 24 are not refused.

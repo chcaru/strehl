@@ -6,8 +6,10 @@ for this lane alone. A copy of candidate 24's time24.py; changed: the arms, the 
 Batch lines:   <cell> <arm: unset|rule|c24 (candidate 24's package, unset)> <pass: first|second|after-off|follow|after-follow> <stack> <cache> <gpu|cpu> [expected master, 8]
 A first render and a follow run empty the cache folder before they start. `cache=a<b` copies folder b to a first.
 The program, the desktop's settings and the round's limits are those of the proof renders (lane25.py), with STREHL_FOLD_TRACE=1.
-Before each run: idle.ps1 must give idle_s >= 300 and wow=0 (else it waits up to 10 minutes, then the batch ends).
-In a run: input younger than 60 s marks the run "owner present"; it finishes and the batch ends (rule 54).
+Before each run: idle.ps1 must give idle_s >= 300 and wow=0 and 27 GB must be available; else it waits, up to WAIT_S, then the batch ends.
+In a run: input younger than 60 s, or a game, marks the run "disturbed"; it finishes, does not count, and is made again at the end,
+up to twice. A run stopped under 10 GB is incomplete (rule 54): it is not made again, and a later render over its cache is left out.
+Started again with the same batch it goes on with what has no clean line yet. The last line says what is left.
 A line of time25.jsonl a run. Wall is the process's own life; the hash is taken after it.
 """
 import ctypes, json, pathlib, re, shutil, subprocess, sys, time      # noqa: E401
@@ -25,6 +27,7 @@ CAPS = {'p1': 'C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651'
         'typ': 'C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392'}
 MAPS = {'p1': 'C:/strehl-scratch/impl/qf-c25/maps/p1.warpmap.txt',
         'dfly': 'C:/strehl-scratch/impl/qf-c25/maps/dfly.warpmap.txt'}
+WAIT_S = 5400
 SW = {'unset': {}, 'c24': {}, 'rule': {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative'}}
 
 
@@ -66,9 +69,9 @@ def one(cell, arm, case, stack, cache, fold, want=None):
         free = L.gb()
         if idle >= 300 and not wow and free >= 27 and L.QUIET.exists():
             break
-        if time.time() - t0 > 600 or not L.QUIET.exists():
+        if time.time() - t0 > WAIT_S or not L.QUIET.exists():
             return 'not started: %s, %.1f GB, flag %s' % (line, free, L.QUIET.exists())
-        time.sleep(5)
+        time.sleep(20)
     src = None
     if '<' in cache:
         cache, src = cache.split('<')
@@ -123,6 +126,8 @@ def one(cell, arm, case, stack, cache, fold, want=None):
                 p.kill()
                 why = 'STOPPED: under 10 GB available'
         wall = time.perf_counter() - t0
+    after, _, wow = probe()
+    present = present or bool(wow)
     h = L.sha(out / 'master.tiff') if (out / 'master.tiff').exists() and p.returncode == 0 else None
     for x in ('master.tiff', 'result.tiff'):
         (out / x).unlink(missing_ok=True)
@@ -131,19 +136,56 @@ def one(cell, arm, case, stack, cache, fold, want=None):
              if re.match(r'(coarse|relative|memory|band|group journal|member|gpu|device)', x, re.I)]
     r = dict(tag=tag, cell=cell, arm=arm, case=case, stack=stack, fold=fold, start=began, wall_s=round(wall, 2), exit=p.returncode, stopped=why,
              master=h, expected=want, equal=None if want is None else bool(h and h.startswith(want)), peak_ws_gb=round(ws / 2 ** 30, 2),
-             peak_private_gb=round(priv / 2 ** 30, 2), free_before_gb=round(free, 1), lowest_free_gb=round(low, 1), probe=line,
-             owner_window_pids=window, owner_present=present, others_cpu_pct_of_a_core=round(others[len(others) // 2]) if others else None,
+             peak_private_gb=round(priv / 2 ** 30, 2), free_before_gb=round(free, 1), lowest_free_gb=round(low, 1), probe=line, probe_after=after,
+             owner_window_pids=window, disturbed=present, others_cpu_pct_of_a_core=round(others[len(others) // 2]) if others else None,
              render_cpu_pct_of_a_core=round(sum(b for _, b in load[1:]) / max(1, len(load) - 1)), input_unchanged=before == L.listing(CAPS[stack]),
              trace=trace(out / 'render.log'), lines=lines)
     with open(OUT / 'time25.jsonl', 'a', encoding='utf-8') as f:
         f.write(json.dumps(r) + '\n')
     L.note('%s %.1f s exit %d %s master %s %s ws %.1f private %.1f low %.1f GB others %s%% | %s%s' % (
         tag, wall, p.returncode, why, (h or '-')[:16], {None: 'no expected value', True: 'EQUAL', False: 'NOT EQUAL'}[r['equal']], r['peak_ws_gb'],
-        r['peak_private_gb'], low, r['others_cpu_pct_of_a_core'], line, ' OWNER PRESENT' if present else ''))
-    if present:
-        return 'the owner is back'
+        r['peak_private_gb'], low, r['others_cpu_pct_of_a_core'], line, ' DISTURBED' if present else ''))
+    if why:
+        return 'incomplete'
     if p.returncode or r['equal'] is False:
-        return 'exit %d, master %s' % (p.returncode, r['equal'])
+        return 'WRONG: exit %d, master %s' % (p.returncode, r['equal'])
+    return 'disturbed' if present else 'clean'
+
+
+def tag_of(j):
+    return '-'.join(j[:3])
+
+
+def clean_before():
+    """Runs that need not be made again: clean, or incomplete."""
+    f = OUT / 'time25.jsonl'
+    rows = [json.loads(x) for x in open(f, encoding='utf-8')] if f.exists() else []
+    return {r['tag'] for r in rows if (r['exit'] == 0 and r['equal'] is not False and not r['disturbed']) or r['stopped']}
+
+
+def batch(jobs, done, run):
+    """Every job once, in order; the disturbed ones again at the end, twice at most. Returns (what is left, why it ended early)."""
+    todo, broken = [j for j in jobs if tag_of(j) not in done], set()
+    for turn in range(3):
+        again = []
+        for i, j in enumerate(todo):
+            cache = j[4].split('<')
+            if j[2] == 'first':
+                broken.discard(cache[0])
+            elif broken & set(cache):
+                again.append(j)
+                continue
+            why = run(*j)
+            if why == 'incomplete':
+                broken.add(cache[0])
+            elif why == 'disturbed':
+                again.append(j)
+            elif why != 'clean':
+                return [tag_of(x) for x in again + todo[i:]], why
+        todo = again
+        if not todo:
+            break
+    return [tag_of(x) for x in todo], ''
 
 
 if __name__ == '__main__':
@@ -156,12 +198,9 @@ if __name__ == '__main__':
     L.LOCK.mkdir()      # fails if another lane holds it
     (L.LOCK / 'owner.txt').write_text('%s timings pid %d %s\n' % (L.LANE, psutil.Process().pid, time.strftime('%Y-%m-%d %H:%M:%S')))
     try:
-        for i, j in enumerate(jobs):
-            why = one(*j)
-            if why:
-                L.note('timing batch ends at %s: %s; not run: %s' % ('-'.join(j[:3]), why, [' '.join(x[:3]) for x in jobs[i + 1:]]))
-                sys.exit(1)
-        L.note('timing batch done ' + sys.argv[1])
+        left, why = batch(jobs, clean_before(), one)
+        L.note('timing batch %s ends%s; left: %s' % (sys.argv[1], ' early: ' + why if why else '', left or 'nothing'))
+        sys.exit(1 if left else 0)
     finally:
         (L.LOCK / 'owner.txt').unlink(missing_ok=True)
         L.LOCK.rmdir()
