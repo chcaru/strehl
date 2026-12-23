@@ -1,0 +1,19 @@
+# seed 25122301: later device renders in a shuffled order. The copy has candidate 24's bytes, so it uses the same cache.
+dfly-b3 unset second dfly t-dfly-unset gpu 75458842
+typ-b2 unset second typ t-typ-unset gpu cc01f466
+typ-b3 unset second typ t-typ-unset gpu cc01f466
+typ-b2 c24 second typ t-typ-c24 gpu cc01f466
+typ-b2 copy second typ t-typ-c24 gpu cc01f466
+typ-b1 c24 second typ t-typ-c24 gpu cc01f466
+dfly-b3 c24 second dfly t-dfly-c24 gpu 75458842
+dfly-b2 unset second dfly t-dfly-unset gpu 75458842
+dfly-b3 copy second dfly t-dfly-c24 gpu 75458842
+typ-b1 copy second typ t-typ-c24 gpu cc01f466
+dfly-b1 copy second dfly t-dfly-c24 gpu 75458842
+typ-b3 c24 second typ t-typ-c24 gpu cc01f466
+typ-b3 copy second typ t-typ-c24 gpu cc01f466
+typ-b1 unset second typ t-typ-unset gpu cc01f466
+dfly-b2 copy second dfly t-dfly-c24 gpu 75458842
+dfly-b2 c24 second dfly t-dfly-c24 gpu 75458842
+dfly-b1 unset second dfly t-dfly-unset gpu 75458842
+dfly-b1 c24 second dfly t-dfly-c24 gpu 75458842

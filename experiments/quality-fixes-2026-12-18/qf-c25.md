@@ -1,6 +1,7 @@
 # Candidate 25: the rule of relative evidence joined to main, off by default
 
-> **Status: joined, proved and packaged as `desktop-525a1b1d3f5a7df5`. Not timed, not merged, not installed. One
+> **Status: joined, proved, packaged as `desktop-525a1b1d3f5a7df5` and timed. With the switch off it is about 3 % slower than
+> candidate 24 on later renders (section 9), so rule 51 is not met for an install. The cause is unexplained. Not merged, not installed. One
 > commit has not been read by an independent reviewer (section 2).**
 
 Lane `impl/qf-c25`, from main `2115915b5`, row `quality-fixes-qf-c25-2026-12-22`. Main's code there is candidate
@@ -231,14 +232,59 @@ Built from the clean commit `c6943fc54` with `scripts/package-desktop.ps1`. **Id
   keeps it. As in candidate 24's round, that desktop then did not close and was stopped by its process id.
 - **Not run:** a real window; smoothness of zoom, pan and scrub.
 
-## 9. Timings (rule 51)
+## 9. Timings (rule 51; MEASURED; `time25.py`, `timing-1.txt`, `timing-2.txt`, `results/timing-table.txt`)
 
-Not made yet. They wait for the root's word and the quiet flag.
+57 renders, one at a time, on a quiet PC with nobody at it. All ran to the end, none was disturbed, every master has its
+known value, no input changed. Fold trace on. Median wall seconds, lowest to highest in brackets.
+
+| Fold | Stack | Pass | Runs an arm | Candidate 24 | This package, off | This package, on |
+| --- | --- | --- | --- | --- | --- | --- |
+| device | Close-up | first | 3 | 55.7 (55.4 to 59.3) | 56.1 (55.3 to 56.8) | 56.4 (55.8 to 56.8) |
+| device | Close-up | later | 3 | 20.4 (20.3 to 20.7) | 20.9 (20.6 to 21.1) | 21.2 (20.7 to 21.2) |
+| device | Dragonfly | first | 3 | 72.7 (72.2 to 75.8) | 72.4 (72.3 to 72.7) | 72.8 (72.6 to 73.0) |
+| device | Dragonfly | later | 3 | 25.7 (25.6 to 25.8) | **26.7 (26.6 to 26.8)** | 26.6 (26.2 to 26.8) |
+| device | Jewel beetle, pass 1 | first | 1 | 71.5 | 68.6 | 69.2 |
+| device | Jewel beetle, pass 1 | later | 3 | 25.5 (25.2 to 25.5) | **26.2 (26.1 to 26.3)** | 26.2 (26.0 to 26.6) |
+| CPU | Close-up | first | 1 | 512.4 | 515.6 | 513.9 |
+| CPU | Close-up | later | 1 | 389.9 | 388.8 | 391.0 |
+| CPU | Dragonfly | later | 1 | 924.3 | **953.5** | 952.3 |
+
+- **Order:** batch 1 turned the arms round in each run (candidate 24 first, then last, then second).
+- **On against off: no cost above the spread**, on either fold.
+- **Off against candidate 24: it costs.** 0.4 to 1.0 s on a later device render (2 to 4 %), and 29 s of 924 (3 %) on the
+  dragonfly's one CPU-fold run. The close-up's CPU folds show nothing. A first device render shows nothing either, but
+  its spread would hide a second.
+- **Memory:** peak working set 12 to 17 GB on the device, 26 to 33 GB on the CPU fold, alike in all arms. The rule adds
+  about 1 GB of private memory on the device. The lowest free memory was 32.5 GB on the device and 17.1 GB on the CPU fold.
+- **Host:** other programs took 39 to 150 % of one core on the device runs and 18 to 21 % on the CPU folds.
+- **Not timed:** the jewel beetle on the CPU fold. The CPU fold has one run a cell.
+
+### 9.1 Why "off" costs (MEASURED; `time25b.py`, `timing-3.txt`, `timing-4.txt`, `sumb.py`)
+
+18 later device renders in a shuffled order (seed 25122301), then 6 of a new build of candidate 24's source.
+
+| Program | Close-up, later | Dragonfly, later | CPU seconds in user code, dragonfly |
+| --- | --- | --- | --- |
+| Candidate 24's package | 19.6 (19.6 to 19.8) | 24.4 (24.3 to 24.7) | 233 to 242 |
+| a byte copy of it at a new path | 20.0 (19.6 to 20.6) | 24.2 (24.1 to 24.4) | 233 to 235 |
+| its source built again here | 19.8 (1 run) | 24.5 (24.2 to 24.9) | 231 to 237 |
+| This package, off | 20.3 (20.2 to 20.6) | 25.0 (24.7 to 25.5) | **248 to 252** |
+
+- **Not the order:** the difference stays in a shuffled order.
+- **Not the file:** the copy is as fast on the dragonfly. On the close-up its runs spread as far as the effect.
+- **Not how it was built:** toolchain, profile, features and scripts are the same (VERIFIED), and candidate 24's source
+  built in this lane's folders is as fast. That build differs from the package in 130 bytes, so it has the same layout and
+  cannot speak for or against the layout.
+- **Not memory:** the peaks are alike. With the switch off the rule allocates two stand-in buffers of one word on the
+  device and nothing else (VERIFIED by reading).
+- **So it is this candidate's program.** The dragonfly takes about 6 % more CPU time for the same picture. Of about
+  70,000 functions some 600 differ; the rest are the same code at other addresses (`fncmp.py`).
+- **Open:** whether changed code is slower, or unchanged code that only moved. The next step is a profile of both programs.
 
 ## 10. Owed
 
-**For this candidate, with the rule off:** the independent reading of the join, the additions and `c6943fc54`; the
-timings; then the install.
+**For this candidate, with the rule off:** the 3 % on later renders explained and removed, or
+accepted by the owner (section 9.1); the independent reading of the join, the additions and `c6943fc54`; then the install.
 
 ### Owed before any default
 
@@ -250,7 +296,7 @@ timings; then the install.
 | **A real window** | The installed desktop opened by hand on the close-up: Checks, zoom, one export, a normal close |
 | **Smoothness** of zoom, pan and scrub | The same window on the jewel beetle's pass 2, this candidate against candidate 24, frame times recorded |
 | **The two bright discs on the dragonfly** | The dragonfly with the rule, 200 px round 6772,1247 and 7819,1412 (section "Harms" of [qf-hazerule.md](qf-hazerule.md)), unset beside it: a cure, or the owner's word |
-| **The cost** (rule 51) | `timing-1.txt` and `timing-2.txt` |
+| **The cost of the rule on the jewel beetle, CPU fold**, and more than one run on the CPU fold | `time25.py` with that stack added to `timing-2.txt` |
 
 ### Known limits, no change planned
 
