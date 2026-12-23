@@ -94,3 +94,23 @@ Three single frames, 1.6, 6 and 25 s, f/8, ISO 100, `peek.py`; read by `peek-loo
 - The discs of out-of-focus glints are up to about 280 px wide. On the first beetle such discs of about 210 px stood
   2,400 focus units from their focus. By that rule the wing cases lie near 62,500 to 63,000 (DERIVED, rough), if they are
   the nearer part. The lens ends at 63,487.
+
+## The second and third look (2026-12-22)
+
+The owner brought the view out and turned the lens polariser about 10 degrees from crossed, by hand. The second look
+(`stack-1798007563820-651`) was shot at the remembered focus, 59523, and shows nothing but blur. The third searched the lens's
+travel first (`find-focus.py`, 21 single frames, `stack-1798007903701-651` and `stack-1798007988175-651`) and found the
+subject sharp at 36231. Its 1.6, 6 and 25 s frames are in `stack-1798008032790-651`. All restored in full.
+
+| At 6 s, green | Third look | First look | First beetle |
+| --- | --- | --- | --- |
+| Body, electrons, 10th, 50th, 90th percentile | 103, 317, 1,494 | 27, 62, 312 | 43, 168, 710 |
+| Signal over noise, median (DERIVED) | 17 | 7 | 13 |
+| Sites at the clip | 229,693 (0.38 %) | 6 | 3 |
+| Ground, darkest 2 %, DN | 10.8 | 2.4 in the free corner | 2.6 |
+
+- At 1.6 s 57,707 sites clip, at 25 s 622,637 (1.0 %); 95 % of those at 1.6 s are green (MEASURED).
+- The body gained 2.3 stops on the first look. The turn, the framing and the smaller magnification all have a part in it.
+- Red over green in the body's middle tones went from 0.37 to 0.47; the white paper reads 0.49. The dark parts are greyer,
+  the bright ones still green (MEASURED ratios; the framing differs).
+- Sharp tiles lie at 33,600 to 36,200 on the body, most at 34,900 and 36,200. The head, the legs and the antennae are lower.

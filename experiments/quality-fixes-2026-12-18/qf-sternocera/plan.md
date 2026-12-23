@@ -104,3 +104,15 @@ The driver starts no pass under 150 GB free on C: and stops one at 101 GB.
   set is not called dark.
 - Dark current warms with the camera. The two sets differ in it, so sites are compared with the frame's own factor.
 - How long this subject is in depth, and what exposure it asks.
+
+## 9. Added after the third look: where the subject is
+
+- **The trap.** On connecting, the host puts the lens to the place it remembers. The calibration's sweep covers 3,000 units
+  either side of the lens, or of the marks if they are set (VERIFIED, `capture-measure.rs` `seed`, `capture-sweep.rs`
+  `window`). From 59523 it would not have seen a subject at 36231.
+- **The route.** The driver moves the lens to 36,000 before it calibrates, so the sweep covers 33,000 to 39,000. If nothing is
+  found, or the range found does not hold 34,900 to 36,200, `search_whole_travel` once. If that fails: restore and report.
+- **Many more planes than planned.** Near this focus a plane was sharp over about 52 units on earlier subjects, against 137 at
+  60,000 (MEASURED, the lens memory). The step will then be nearer 7 than 19. A depth of 32,000 to 37,000 is about 700
+  planes at that step, or 240 at three times it (DERIVED). At 6 s that is over two hours for one grid. The body is brighter now, so a
+  base of about 2.5 s gives nearly the first beetle's signal; 240 planes then take about 70 minutes. The calibration decides.
