@@ -1,7 +1,8 @@
 //! `STREHL_PYRAMID_COARSE_EVIDENCE` through the whole render, on made frames.
 use super::*;
 use coarse_evidence::{
-    banner, for_pass, memory_line, name_in_record, preflight, room_accumulators, with_rule,
+    banner, for_pass, memory_line, name_in_record, original_without_rule, preflight,
+    room_accumulators, with_rule,
 };
 use strehl_core::pyramid::RelativeEvidence;
 
@@ -107,6 +108,54 @@ fn refused_backend(dir: &Path, on: MergeConfig) -> String {
     opts.pyramid = on;
     opts.backend = MergeBackend::Estimator;
     preflight(&opts, 3).unwrap_err().to_string()
+}
+
+/// A repair without the rule on a render that was made with it.
+#[test]
+fn a_repair_across_the_setting_is_refused() {
+    let dir = work_dir("coarse-evidence-repair");
+    let on = config(Some(RelativeEvidence::reviewed()));
+    let (photo, log) = (dir.join("result.tiff"), dir.join("render.log"));
+    let record = crate::stillness_trace::record_path(&photo);
+    let write_log = |cfg: MergeConfig| {
+        // The preview's line, then the render's.
+        let lines = [true, false].map(|p| banner(cfg, for_pass(cfg, p)).unwrap_or_default());
+        fs::write(&log, lines.join("\n")).unwrap();
+    };
+    let write_record = || {
+        let mut doc = serde_json::json!({"version": 2});
+        name_in_record(&mut doc);
+        fs::write(&record, serde_json::to_string_pretty(&doc).unwrap()).unwrap();
+    };
+    let mut opts = fixture_options(dir.join("repaired.tiff"));
+    opts.pyramid = config(None);
+    opts.region_only = Some(RegionOnly {
+        master: dir.join("master.tiff"),
+        photo: photo.clone(),
+    });
+    // Neither file, and both from a render without the rule: as before.
+    preflight(&opts, 3).unwrap();
+    write_log(config(None));
+    write_record();
+    preflight(&opts, 3).unwrap();
+    original_without_rule(&photo, Some(&log)).unwrap();
+    // The record says it, to the whole check; then the log alone.
+    with_rule(write_record);
+    let said = preflight(&opts, 3).unwrap_err().to_string();
+    assert!(
+        said.contains("merged with STREHL_PYRAMID_COARSE_EVIDENCE=relative"),
+        "{said}"
+    );
+    fs::remove_file(&record).unwrap();
+    write_log(on);
+    preflight(&opts, 3).unwrap();
+    let said = original_without_rule(&photo, Some(&log))
+        .unwrap_err()
+        .to_string();
+    assert!(said.contains("render.log"), "{said}");
+    // A log of the preview alone does not say that the render had it.
+    fs::write(&log, banner(on, for_pass(on, true)).unwrap()).unwrap();
+    original_without_rule(&photo, Some(&log)).unwrap();
 }
 
 #[test]

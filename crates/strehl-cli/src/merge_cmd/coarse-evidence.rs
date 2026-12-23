@@ -42,6 +42,10 @@ pub(crate) fn with_rule<R>(f: impl FnOnce() -> R) -> R {
 /// under the base. Nothing is ignored in silence.
 pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {
     if opts.pyramid.relative_evidence.is_none() {
+        if let Some(plan) = &opts.region_only {
+            let log = std::env::var_os(REUSE_CA_ENV).filter(|v| !v.is_empty());
+            original_without_rule(&plan.photo, log.as_ref().map(Path::new))?;
+        }
         return Ok(());
     }
     let planes = colour_carry::band_planes();
@@ -61,6 +65,32 @@ pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {
     }
 }
 
+/// Refuse to repair a render that was merged with the rule: the repair folds
+/// without it, and its patch would sit in a picture of another merge. What the
+/// original was merged with is in the record beside its photograph and in its
+/// log, when the repair is given it (`--reuse-ca-from`). A render that kept
+/// neither cannot be told apart.
+pub(super) fn original_without_rule(photo: &Path, log: Option<&Path>) -> Result<()> {
+    let record = crate::stillness_trace::record_path(photo);
+    for (path, says) in [
+        (Some(record.as_path()), "\"coarse_evidence\""),
+        (log, SAYS_ON),
+    ] {
+        // A file that is not there, or cannot be read, says nothing here.
+        let Some((path, text)) = path.and_then(|p| Some((p, std::fs::read(p).ok()?))) else {
+            continue;
+        };
+        if String::from_utf8_lossy(&text).contains(says) {
+            anyhow::bail!(
+                "the original was merged with {ENV}=relative ({} says so); a repair folds \
+                 without that rule and would not match it",
+                path.display()
+            );
+        }
+    }
+    Ok(())
+}
+
 /// This pass's configuration: the lateral-colour preview folds without the
 /// rule, so that what it measures, and what is kept of it, stays today's.
 pub(super) fn for_pass(cfg: MergeConfig, preview: bool) -> MergeConfig {
@@ -69,6 +99,9 @@ pub(super) fn for_pass(cfg: MergeConfig, preview: bool) -> MergeConfig {
         ..cfg
     }
 }
+
+/// How the log's line begins in the pass that folds with the rule.
+const SAYS_ON: &str = "coarse evidence : relative,";
 
 /// The log's line, `None` when the render does not ask for the rule.
 pub(super) fn banner(asked: MergeConfig, pass: MergeConfig) -> Option<String> {
