@@ -81,7 +81,9 @@ mod observer;
 mod relative_evidence;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
-pub use relative_evidence::RelativeEvidence;
+pub use relative_evidence::{
+    COARSE_EVIDENCE_ENV, COARSE_EVIDENCE_SWEEP_ENV, RelativeEvidence, coarse_evidence_default,
+};
 
 #[cfg(feature = "temporal-energy")]
 #[path = "temporal-energy.rs"]
@@ -1558,6 +1560,7 @@ pub fn check_environment() -> Result<(), String> {
     pooled_evidence_from(var(POOLED_EVIDENCE_ENV))?;
     ensemble_gate_from(var(ENSEMBLE_ENV))?;
     platform_weight_math_from(var(WEIGHT_MATH_ENV))?;
+    relative_evidence::coarse_evidence_check()?;
     Ok(())
 }
 
@@ -1987,6 +1990,12 @@ pub struct MergeConfig {
     /// finer-only evidence) made coarse texture up to 1.48x worse. Ignored when
     /// `pooled_evidence` is off. See [`pooled_evidence_ratio_default`].
     pub pooled_evidence_ratio: f32,
+
+    /// At the coarse levels, take weight from a plane where another plane shows
+    /// fine detail that it lacks ([`crate::evidence_slots`]). `None`, the
+    /// default whatever the environment says: only the stack command turns it
+    /// on ([`COARSE_EVIDENCE_ENV`]).
+    pub relative_evidence: Option<RelativeEvidence>,
 }
 
 /// Judge each coefficient against its own measurement noise before selecting.
@@ -2184,6 +2193,7 @@ impl Default for MergeConfig {
             ensemble: ensemble_gate_default(),
             pooled_evidence: pooled_evidence_default(),
             pooled_evidence_ratio: pooled_evidence_ratio_default(),
+            relative_evidence: None,
         }
     }
 }
@@ -2341,7 +2351,7 @@ pub struct BandMerge {
     /// Whether the site planes are folded lifted ([`SITE_LIFT_ENV`]): decided
     /// at construction ([`Self::site_lift`]), read by every executor.
     site_lift: Lift,
-    /// Relative evidence across planes ([`Self::with_relative_evidence`]):
+    /// Relative evidence across planes ([`MergeConfig::relative_evidence`]):
     /// what it keeps at the coarse levels. `None`, and nothing allocated, when
     /// it is off.
     relative: Option<Box<relative_evidence::Kept>>,
@@ -2500,7 +2510,7 @@ impl BandMerge {
             |n: usize, v: f32| -> Vec<f32> { if released { Vec::new() } else { filled(n, v) } };
         let per_level =
             || -> Vec<Vec<f32>> { sizes.iter().map(|s| total(s.pixels(), 0.0)).collect() };
-        Self {
+        let merge = Self {
             cfg,
             planes,
             num: (0..nl * planes)
@@ -2660,6 +2670,10 @@ impl BandMerge {
             site_lift: Self::site_lift_for(planes, cfg),
             relative: None,
             sizes,
+        };
+        match cfg.relative_evidence {
+            Some(on) if !released => merge.with_relative_evidence(on),
+            _ => merge,
         }
     }
 
@@ -3047,7 +3061,7 @@ impl BandMerge {
         if !self.dmax.is_empty() {
             return Some("weight diagnostics are on");
         }
-        if self.relative.is_some() {
+        if self.cfg.relative_evidence.is_some() {
             return Some("relative evidence is on");
         }
         Self::config_refusal(self.cfg)
@@ -3059,6 +3073,9 @@ impl BandMerge {
     pub fn new_released_refusal(cfg: MergeConfig) -> Option<&'static str> {
         if weight_dump_prefix().is_some() {
             return Some("weight diagnostics are on");
+        }
+        if cfg.relative_evidence.is_some() {
+            return Some("relative evidence is on");
         }
         Self::config_refusal(cfg)
     }
@@ -6503,8 +6520,47 @@ mod environment_tests {
         assert_eq!(ensemble_gate_from(set("0")), Ok(false));
         assert_eq!(platform_weight_math_from(set("platform")), Ok(true));
         assert_eq!(platform_weight_math_from(set("portable")), Ok(false));
+        let coarse = |v: &str, s: Option<&str>| {
+            relative_evidence::coarse_evidence_from(set(v), s.map_or(unset(), set))
+        };
+        let reviewed = RelativeEvidence::reviewed();
+        assert_eq!(
+            relative_evidence::coarse_evidence_from(unset(), unset()),
+            Ok(None)
+        );
+        assert_eq!(coarse("off", None), Ok(None));
+        assert_eq!(coarse(" relative ", None), Ok(Some(reviewed)));
+        let same = "r0=0.5, k=16, ramp=0.7:1.4, coarsest=base";
+        assert_eq!(coarse("relative", Some(same)), Ok(Some(reviewed)));
+        assert_eq!(
+            coarse("relative", Some("coarsest=4")),
+            Ok(Some(RelativeEvidence {
+                coarsest: Some(4),
+                ..reviewed
+            }))
+        );
+        for bad in [
+            "",
+            "r0",
+            "r0=0",
+            "k=x",
+            "ramp=1.4:0.7",
+            "coarsest=1",
+            "levels=3",
+        ] {
+            let err = coarse("relative", Some(bad)).expect_err(bad);
+            assert!(err.starts_with(COARSE_EVIDENCE_SWEEP_ENV), "{err}");
+        }
+        // Numbers for a rule that is off are a mistake, not nothing.
+        for off in [unset(), set("off")] {
+            let err = relative_evidence::coarse_evidence_from(off, set("k=16")).unwrap_err();
+            assert!(err.starts_with(COARSE_EVIDENCE_SWEEP_ENV), "{err}");
+        }
         // A typo is an error naming the switch, not a default.
         for (err, name) in [
+            (coarse("relativ", None).err(), COARSE_EVIDENCE_ENV),
+            (coarse("", None).err(), COARSE_EVIDENCE_ENV),
+            (coarse("on", None).err(), COARSE_EVIDENCE_ENV),
             (weight_dump_from(set("  ")).err(), WEIGHT_DUMP_ENV),
             (mean_coarse_from(set("two")).err(), MEAN_COARSE_ENV),
             (mean_coarse_from(set("17")).err(), MEAN_COARSE_ENV),

@@ -108,6 +108,7 @@ fn validate_config(width: usize, height: usize, cfg: MergeConfig) -> Result<Vec<
         || cfg.admission != AdmissionMode::HardFloor
         || !matches!(cfg.base, BaseBand::Mean | BaseBand::WeightedFromCoarsest)
         || cfg.fallback != Fallback::Mean
+        || cfg.relative_evidence.is_some()
         || cfg.hull == Hull::PerLevel
     {
         return Err(FusionError::UnsupportedRecipe(
@@ -3071,6 +3072,7 @@ mod tests {
             ensemble: false,
             pooled_evidence: false,
             pooled_evidence_ratio: 1.0,
+            relative_evidence: None,
         }
     }
 

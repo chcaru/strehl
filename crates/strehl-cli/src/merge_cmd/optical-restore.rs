@@ -3665,6 +3665,9 @@ fn store_fit(
     path: &Path,
     screen: Option<cutoffs::Screen>,
 ) -> String {
+    if let Some(why) = coarse_evidence::trial_setting() {
+        return format!("not stored ({why})");
+    }
     let Some(source) = source else {
         return "not stored (no capture recorded)".into();
     };
@@ -3728,6 +3731,9 @@ fn pin_choice(
     fit: &cutoffs::Fit,
     focus: f64,
 ) -> String {
+    if let Some(why) = coarse_evidence::trial_setting() {
+        return format!("not recorded ({why})");
+    }
     let Some(source) = source else {
         return "not recorded (no capture recorded)".into();
     };

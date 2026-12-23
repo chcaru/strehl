@@ -72,6 +72,8 @@ use crate::image_out;
 
 #[path = "merge_cmd/axial-colour.rs"]
 mod axial_colour;
+#[path = "merge_cmd/coarse-evidence.rs"]
+pub(crate) mod coarse_evidence;
 #[path = "merge_cmd/colour-carry.rs"]
 mod colour_carry;
 #[path = "merge_cmd/colour-components.rs"]
@@ -3199,6 +3201,7 @@ pub fn run(opts: &MergeOptions) -> Result<()> {
             "focus evidence requires --merge pyramid"
         );
     }
+    coarse_evidence::preflight(opts, opts.pyramid.bands)?;
     match opts.backend {
         MergeBackend::Pyramid => run_pyramid(opts),
         MergeBackend::Estimator => run_estimator(opts),
@@ -10869,8 +10872,9 @@ fn run_pyramid_prepared_with_sensor(
     if align_cmd::direct_cfa::enabled()? {
         align_cmd::direct_cfa::validate_domain(paths, alignment.as_ref().map(|(map, _, _)| map), domain.rect)?;
     }
+    coarse_evidence::preflight(opts, sizes.len() - 1)?;
     #[cfg_attr(not(feature = "temporal-energy"), allow(unused_mut))]
-    let mut cfg = opts.pyramid;
+    let mut cfg = coarse_evidence::for_pass(opts.pyramid, ca_refine::preview_active());
     #[cfg(feature = "temporal-energy")]
     let temporal_mode = temporal_cpu::environment_mode()?;
     // A lateral-CA preview skips frames, and the temporal guide pairs each
@@ -11020,6 +11024,9 @@ fn run_pyramid_prepared_with_sensor(
              coarser one (STREHL_PYRAMID_POOLED_RATIO).",
             cfg.pooled_evidence_ratio
         );
+    }
+    if let Some(line) = coarse_evidence::banner(opts.pyramid, cfg) {
+        eprintln!("{line}");
     }
     eprintln!("exponent        : {:.2}", cfg.exponent);
     eprintln!(
@@ -11894,7 +11901,7 @@ fn run_pyramid_prepared_with_sensor(
     // The reference tiles are gathered after the collapse (below), once the
     // planes the restoration measures are known.
     let halves = merged_alt.take();
-    if let Some(odd) = halves {
+    if let Some(mut odd) = halves {
         // `STREHL_OPTICAL_RESTORE`: `merge` holds every second folded
         // frame and `odd` the others. Finish each half, then fold them into
         // the full stack.
@@ -11925,6 +11932,7 @@ fn run_pyramid_prepared_with_sensor(
                 (even_planes, odd_planes)
             }
             None => {
+                merge.share_relative_evidence(&mut odd);
                 let even_planes = merge.finish(&mut ws);
                 let odd_planes = odd.finish(&mut ws);
                 merge.absorb(&odd);

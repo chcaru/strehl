@@ -137,6 +137,7 @@ impl Merge {
             ensemble: false,
             pooled_evidence: false,
             pooled_evidence_ratio: 1.0,
+            relative_evidence: None,
         })
     }
 }

@@ -33,7 +33,7 @@
 //! reference is `qf-hazerule/scripts/slots.py` of that experiment; the vectors
 //! in `evidence-slots-golden.txt` come from it.
 //!
-//! Nothing in the fold calls this module yet.
+//! Its caller is `pyramid-relative-evidence.rs`.
 
 use crate::portable_math;
 use crate::pyramid::WEIGHT_LN_MIN;
@@ -235,6 +235,19 @@ impl Rule {
     fn gain(&self, ratio: f32, power: f32) -> f32 {
         let ln = portable_math::ln((ratio / self.r0).min(1.0));
         portable_math::exp((power * ln).max(WEIGHT_LN_MIN))
+    }
+}
+
+impl std::fmt::Display for Rule {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "min(1, e / M / {})^{}, ramped in from {} to {} noise floors, {NODES_PER_OCTAVE} nodes an octave",
+            self.r0,
+            self.k,
+            self.start,
+            self.start + self.width
+        )
     }
 }
 

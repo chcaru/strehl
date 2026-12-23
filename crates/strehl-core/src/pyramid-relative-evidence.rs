@@ -3,8 +3,9 @@
 //! why sums are kept apart by evidence, is in [`crate::evidence_slots`]; the
 //! record is `experiments/quality-fixes-2026-12-18/qf-hazerule.md`.
 //!
-//! Off unless [`BandMerge::with_relative_evidence`] turns it on. Off, nothing is
-//! allocated or computed and every byte is what it was.
+//! Off unless [`MergeConfig::relative_evidence`] turns it on, which only the
+//! program's stack command does, when [`COARSE_EVIDENCE_ENV`] asks for it. Off,
+//! nothing is allocated or computed and every byte is what it was.
 
 use super::*;
 use crate::evidence_slots::{self as slots, Rule, SLOTS};
@@ -25,6 +26,111 @@ pub struct RelativeEvidence {
 
 /// The finest level the rule acts on.
 pub(super) const FINEST: usize = 2;
+
+/// `STREHL_PYRAMID_COARSE_EVIDENCE=relative`: fold the coarse levels with the
+/// rule of relative evidence. Unset or `off`, the fold is today's; anything else
+/// is refused ([`check_environment`]). An experiment, never a default.
+///
+/// [`MergeConfig::default`] does not read it. The stack command puts it into the
+/// configuration, so that a route which cannot honour it says so instead of
+/// folding with a rule it does not know.
+pub const COARSE_EVIDENCE_ENV: &str = "STREHL_PYRAMID_COARSE_EVIDENCE";
+
+/// Experiment only, never for a default or a setting: other numbers for the
+/// rule, as `r0=0.5,k=16,ramp=0.7:1.4,coarsest=4`, each part optional.
+/// `coarsest` is a level, or `base`. Refused unless [`COARSE_EVIDENCE_ENV`] is on.
+pub const COARSE_EVIDENCE_SWEEP_ENV: &str = "STREHL_PYRAMID_COARSE_EVIDENCE_SWEEP";
+
+/// What [`COARSE_EVIDENCE_ENV`] asks for. Panics on a value it refuses, which
+/// the program has reported before ([`check_environment`]).
+#[must_use]
+pub fn coarse_evidence_default() -> Option<RelativeEvidence> {
+    static CACHED: std::sync::OnceLock<Option<RelativeEvidence>> = std::sync::OnceLock::new();
+    *CACHED.get_or_init(|| coarse_evidence_check().unwrap_or_else(|e| panic!("{e}")))
+}
+
+pub(super) fn coarse_evidence_check() -> Result<Option<RelativeEvidence>, String> {
+    coarse_evidence_from(
+        std::env::var(COARSE_EVIDENCE_ENV),
+        std::env::var(COARSE_EVIDENCE_SWEEP_ENV),
+    )
+}
+
+pub(super) fn coarse_evidence_from(
+    var: Result<String, std::env::VarError>,
+    sweep: Result<String, std::env::VarError>,
+) -> Result<Option<RelativeEvidence>, String> {
+    let on = match &var {
+        Err(std::env::VarError::NotPresent) => false,
+        Ok(raw) if raw.trim() == "off" => false,
+        Ok(raw) if raw.trim() == "relative" => true,
+        _ => {
+            return Err(format!(
+                "{COARSE_EVIDENCE_ENV}={:?} is not relative or off",
+                var.as_deref().unwrap_or("(not Unicode)")
+            ));
+        }
+    };
+    match sweep {
+        Err(std::env::VarError::NotPresent) => Ok(on.then(RelativeEvidence::reviewed)),
+        _ if !on => Err(format!(
+            "{COARSE_EVIDENCE_SWEEP_ENV} is set without {COARSE_EVIDENCE_ENV}=relative"
+        )),
+        Err(e) => Err(format!("{COARSE_EVIDENCE_SWEEP_ENV}: {e}")),
+        Ok(raw) => swept(&raw)
+            .map(Some)
+            .ok_or_else(|| {
+                format!(
+                    "{COARSE_EVIDENCE_SWEEP_ENV}={raw:?} is not like \
+                     r0=0.5,k=16,ramp=0.7:1.4,coarsest=4 (coarsest: 2 or more, or base)"
+                )
+            }),
+    }
+}
+
+fn swept(raw: &str) -> Option<RelativeEvidence> {
+    let (mut r0, mut k, mut ramp, mut coarsest) = (0.5, 16.0, (0.7, 1.4), None);
+    let number = |v: &str| v.parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0);
+    for part in raw.split(',') {
+        match part.trim().split_once('=')? {
+            ("r0", v) => r0 = number(v)?,
+            ("k", v) => k = number(v)?,
+            ("ramp", v) => {
+                let (from, to) = v.split_once(':')?;
+                ramp = (number(from)?, number(to)?);
+            }
+            ("coarsest", "base") => coarsest = None,
+            ("coarsest", v) => coarsest = Some(v.parse().ok().filter(|k| *k >= FINEST)?),
+            _ => return None,
+        }
+    }
+    (ramp.0 < ramp.1).then(|| RelativeEvidence {
+        rule: Rule::new(r0, k, ramp),
+        coarsest,
+    })
+}
+
+impl RelativeEvidence {
+    /// The rule as the review of `qf-haze` judged it, from level 2 to the base.
+    pub fn reviewed() -> Self {
+        Self {
+            rule: Rule::reviewed(),
+            coarsest: None,
+        }
+    }
+}
+
+/// For the render's log and record.
+impl std::fmt::Display for RelativeEvidence {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "relative, levels {FINEST} to ")?;
+        match self.coarsest {
+            Some(k) => write!(f, "{k}")?,
+            None => write!(f, "the base")?,
+        }
+        write!(f, ", {}", self.rule)
+    }
+}
 
 /// The slots of every place of the chosen levels.
 #[derive(Clone, Debug)]
@@ -224,7 +330,8 @@ impl Chain {
 }
 
 impl BandMerge {
-    /// This merge with the rule of relative evidence at its coarse levels.
+    /// This merge with the rule of relative evidence at its coarse levels,
+    /// as [`MergeConfig::relative_evidence`] gives it from the start.
     ///
     /// Panics once a frame is folded, on a merge whose totals an external
     /// executor holds, and where [`Self::relative_evidence_refusal`] has a
@@ -233,43 +340,46 @@ impl BandMerge {
     pub fn with_relative_evidence(mut self, on: RelativeEvidence) -> Self {
         assert_eq!(self.frames, 0, "the rule is set before the first frame");
         assert!(!self.released, "an external executor does not run the rule");
-        if let Some(why) = self.relative_evidence_refusal() {
+        if let Some(why) =
+            Self::relative_evidence_refusal(self.cfg, self.planes, self.sizes.len() - 1)
+        {
             panic!("relative evidence: {why}");
         }
         assert!(
             on.coarsest.is_none_or(|k| k >= FINEST),
             "the rule acts from level {FINEST} on"
         );
+        self.cfg.relative_evidence = Some(on);
         self.relative = Some(Box::new(Kept::new(on, &self.sizes, self.planes)));
         self
     }
 
-    /// Why this merge cannot fold with the rule, or `None`.
-    pub fn relative_evidence_refusal(&self) -> Option<&'static str> {
-        if let Some(why) = Self::config_refusal(self.cfg) {
+    /// Why a merge of this configuration, with `planes` planes and `bands` bands
+    /// under its base, cannot fold with the rule, or `None`.
+    pub fn relative_evidence_refusal(
+        cfg: MergeConfig,
+        planes: usize,
+        bands: usize,
+    ) -> Option<&'static str> {
+        if let Some(why) = Self::config_refusal(cfg) {
             return Some(why);
         }
         if cfg!(feature = "temporal-energy") {
             return Some("a research feature is compiled into the fold");
         }
-        if self.cfg.mean_coarse != 0 {
+        if cfg.mean_coarse != 0 {
             return Some("coarse bands are averaged (STREHL_PYRAMID_MEAN_COARSE)");
         }
-        if self.cfg.base != BaseBand::WeightedFromCoarsest {
+        if cfg.base != BaseBand::WeightedFromCoarsest {
             return Some("the base is not weighted");
         }
-        if self.planes >= MOST_TERMS {
+        if planes >= MOST_TERMS {
             return Some("too many planes");
         }
-        if self.sizes.len() <= FINEST {
+        if bands < FINEST {
             return Some("the picture is too small for a level it acts on");
         }
         None
-    }
-
-    /// The rule this merge folds with.
-    pub fn relative_evidence(&self) -> Option<RelativeEvidence> {
-        self.relative.as_ref().map(|r| r.on)
     }
 
     /// f32 the rule keeps, 0 when it is off. Not part of
