@@ -592,7 +592,9 @@ fn a_change_across_a_gap_is_told() {
     fn light(p: u64) -> [f64; 4] {
         grey(if p < 90 { 1.0 } else { 0.7 })
     }
-    let cases: [(fn(u64) -> bool, u64); 3] = [
+    // which planes are kept, and the first plane read after the gap
+    type Gap = (fn(u64) -> bool, u64);
+    let cases: [Gap; 3] = [
         (|p| !(90..=93).contains(&p), 94),
         (|p| !(90..=96).contains(&p), 97),
         (|p| !(90..=104).contains(&p), 105),
