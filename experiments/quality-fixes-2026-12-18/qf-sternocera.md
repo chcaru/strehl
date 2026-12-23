@@ -123,3 +123,59 @@ searches only about 3,000 focus units either side of it, or of the marks if they
 about 59,500 to 36,231 (MEASURED), 23,000 units away. The calibration would have searched where nothing is sharp
 (DERIVED; it was not run). A search of the whole travel exists in the product as a separate command. Using it as the
 fallback when the near search finds nothing would cure this.
+
+## The capture (2026-12-23, at night)
+
+The rig ran for 3 h 35 min. Everything planned was captured. The settings and the reasons for them are in
+[settings.md](qf-sternocera/settings.md), written before each pass.
+
+### The state left behind
+
+- **Camera and lamp off,** by the host itself; both plugs read off at 0 W twice, no timer on them, their saved settings as found.
+- **The heating** given back by the hold program's own release; the setting equals the one found, read twice. The Heating tick as found.
+- **The lens rests at 35,788,** where the calibration found the most of the subject sharp. It was found at 59,523. This is the
+  root's decision, so that the next calibration starts at the subject.
+- **The host's Start and End marks are set,** at 34,830 and 36,174. They were unset, and the driver cannot unset them.
+- **The product's note of the kept survey points to a folder that has moved.** The survey's frames went from `caps/javanica` to
+  `caps/sternocera` with the rest. The file is the product's own and was not edited.
+- Camera settings, the rest of the host's plan and managed power as found. The guard was disarmed, the test desktop closed, the background
+  receiver was not touched.
+
+### What was captured
+
+All in `caps/sternocera`; [complete.json](qf-sternocera/night/complete.json) (MEASURED: `complete.py` on the runs' own files, no missing group, frame
+or receipt; one frame planted as missing is reported).
+
+| | Folder | Planes, focus | Groups, frames | Size | First to last frame |
+| --- | --- | --- | --- | --- | --- |
+| First dark set | `stack-1798023666379-651` | 8 groups, 6 and 25 s in turn | 8, 32 | 0.7 GB | 8.5 min |
+| **Pass A** | `stack-1798026419110-651` | 131, 33,390 to 36,510, step 24 | 264, 1,056 | 30.6 GB | 46.2 min |
+| Exposure test, 2.5 s | `stack-1798029270938-651` | 10, 35,550 to 35,766 | 10, 40 | 1.5 GB | 2.0 min |
+| Exposure test, 10 s | `stack-1798029426875-651` | the same | 10, 40 | 1.9 GB | 6.6 min |
+| Exposure test, 2.5 s again | `stack-1798029890702-651` | the same | 10, 40 | 1.5 GB | 2.0 min |
+| **Pass B** | `stack-1798032169768-651` | 169, 34,830 to 36,174, step 8 | 339, 1,356 | 40.3 GB | 61.0 min |
+| Last dark set | `stack-1798035902616-651` | 8 groups, 6 and 25 s in turn | 8, 32 | 0.8 GB | 8.5 min |
+
+Also there: six steadiness groups, the calibration's survey (99 frames), 15 single frames beyond the ends, 20 headroom groups.
+
+- **Both passes:** 2.5 s, highlight groups of 1/3 and 1/30 s on every second plane, four shots, f/8, ISO 100, the heating held and settled.
+- **One group was taken again,** in pass A at focus 35,070: tiles disagreed by 0.53 px against a limit of 0.51. The second try passed. Pass B
+  needed none. Every plane of both passed the checker while it ran. Slips of a whole photosite are not counted yet; that is stage C's check.
+- **The host's reaction to pinned glints never fired,** so 1/30 s held them by the host's own count.
+- **The lamp** drew 202.6 to 204.1 W through both passes.
+
+### What went differently from the plan
+
+- **The subject is shallower than thought.** Parts peak from 33,700 to 36,130, not from 32,000 to 37,000. Pass A needed 131 planes, not 240.
+  That is why the root chose 2.5 s over 1.6 s with two rungs, and why the test fitted into pass A's hold.
+- **Pass B has 169 planes, not 230:** what one hold allows with the last dark set in it.
+- **The test desktop was not ended after pass A.** The heating hold belongs to the desktop that took it. The automatic stack it began was
+  cancelled through the control interface about 3 s after the pass, and its cache folder was then blocked (`nostack.py`).
+- **The first call for the calibration was refused,** because the lens was still moving. The second one ran.
+
+### A first reading of the dark sets
+
+Mean over black in smoothed patches, two frames of each time read from each set: 0.15 to 0.38 DN in the first, 0.07 to 0.53 DN in the last. No gradient
+that would point to stray light. In the last set, with the camera on for over three hours, the first frame at 25 s has 12,117 sites over
+60 DN and one taken four minutes later 3,694; in the first set it was 23 and 24 (MEASURED). So the warm camera makes far more hot sites, and they
+fade within minutes of the shooting's end. The full analysis is stage C's.
