@@ -1,0 +1,10 @@
+All crops are native scale. Origins are in the upright picture (one quarter turn left of the frame as shot) unless said; "lifted" is value over a white, power 1/2.2, the same for the arms of a column.
+whole-small.jpg    pass A, upright, Exposure +3, Highlights -100, Whites -100, reduced to 800 x 1200.
+step-rule.jpg      above pass B (step 8), below the same thinned to step 24. 300 px at (2858,6985) (3498,7625) (2602,5833) (3882,5065) (1962,2377) (3626,4169). Lifted.
+arms.jpg           columns 2.5 s, 10 s, 2.5 s again, ten planes, no restoration. 300 px, as shot, at (1668,4396) (1068,4656) (2268,4136). Lifted.
+single-frames.jpg  the mottled patch, 400 px at (1950,5400): the finished picture, then frames 869, 873, 877 (plane 108: 2.5, 1/3, 1/30 s), 881 (109), 889, 893, 885 (110). Each to its own white.
+mirrors.jpg        above Exposure +3 with Whites -50, below with Highlights -100 and Whites -100. 400 px at (1750,5200) (4650,4900) (2600,3850).
+square-glints.jpg  rows (4784,5264) (1795,5326) (2722,5136), the middle of each cell; columns default, glint layer off, one plane (108, 108, 112). 200 px, and the middle 50 px at 4 x.
+haze-rule.jpg      rows default, switch on, one plane (104, 108, 98). 300 px round (1760,5183) (4640,5247) (4192,3647).
+haze-rule-patches.jpg  the same rows. Round (3232,5056) (3552,2944) (3040,3200) (2080,3328); planes 112, 98, 98, 98. The fourth plane is out of focus there.
+hot-sites.jpg      pass B, as shot, 120 px at 3 x, above default, below the switch, round (7816,2323) (9216,1180) (2084,5589) (3037,1147). Lifted.

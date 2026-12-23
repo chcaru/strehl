@@ -1,0 +1,66 @@
+{
+ "px that differ": 0.9098529486787063,
+ "body blocks": 9850,
+ "changed": 0,
+ "light up over 3 %": 0,
+ "light down over 3 %": 0,
+ "detail up over 10 %": 0,
+ "detail down over 10 %": 0,
+ "changed in the ground": 13,
+ "places": [
+  {
+   "upright origin": [
+    2940,
+    1820
+   ],
+   "light": 0.042,
+   "detail": 0.0,
+   "white": 0.0266
+  },
+  {
+   "upright origin": [
+    3004,
+    7708
+   ],
+   "light": 0.002,
+   "detail": -0.0,
+   "white": 0.0617
+  },
+  {
+   "upright origin": [
+    5500,
+    7324
+   ],
+   "light": 0.001,
+   "detail": -0.0,
+   "white": 0.0348
+  },
+  {
+   "upright origin": [
+    4220,
+    7260
+   ],
+   "light": -0.012,
+   "detail": -0.009,
+   "white": 0.022
+  },
+  {
+   "upright origin": [
+    5052,
+    9052
+   ],
+   "light": -0.004,
+   "detail": -0.001,
+   "white": 0.0235
+  },
+  {
+   "upright origin": [
+    2876,
+    1500
+   ],
+   "light": -0.005,
+   "detail": -0.01,
+   "white": 0.0461
+  }
+ ]
+}

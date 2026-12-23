@@ -1,0 +1,42 @@
+2026-12-23 09:16:30 A stack exit 0 master c4ca359d1c438c9fc61dd0a3d98a637a663d66bb1a7ab8eac8a5eda0ad42e236 input-unchanged True lowest-available-gb 31.7 peak-private-gb 31.95 
+2026-12-23 09:18:00 A-default tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/A.tif sha256 c6a260de5169aee3 | ground key      : seeded on opening (0.32 s): background 27.0 % of the frame, pedestal 0.000292, threshold 0.000252
+2026-12-23 09:18:03 A-default phone exit 0  2 s peak 0.7 GB qf-sternocera/stage-c/pic/A-phone.jpg sha256 daa3fbafc308b092 | ground key      : seeded on opening (0.32 s): background 27.0 % of the frame, pedestal 0.000292, threshold 0.000252
+2026-12-23 09:18:40 A-default Web exit 0  37 s peak 2.2 GB qf-sternocera/stage-c/pic/A-Web.avif sha256 753547a41c9c0153 | ground key      : seeded on opening (0.31 s): background 27.0 % of the frame, pedestal 0.000292, threshold 0.000252
+2026-12-23 09:22:39 plate-e1 tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P1.tif sha256 b81fe42c98d6a2b7 | 
+2026-12-23 09:22:41 plate-e1 phone exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P1-phone.jpg sha256 ccb713c974d1a59a | 
+2026-12-23 09:23:16 plate-e1 Web exit 0  35 s peak 1.5 GB qf-sternocera/stage-c/pic/P1-Web.avif sha256 b9a00fe27aa85b91 | 
+2026-12-23 09:28:10 B stack exit 0 master 166ad79d59dcb3c43369e4989e33ac74844f0b64f7877ae2ec6b9dbad5823b31 input-unchanged True lowest-available-gb 32.8 peak-private-gb 32.66 
+2026-12-23 09:28:20 plate-e3 tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P3.tif sha256 6d41f4efb3faccc0 | 
+2026-12-23 09:28:22 plate-e3 phone exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P3-phone.jpg sha256 a85f9bb431449eda | 
+2026-12-23 09:28:56 plate-e3 Web exit 0  34 s peak 1.6 GB qf-sternocera/stage-c/pic/P3-Web.avif sha256 cc37f7ce62e94d27 | 
+2026-12-23 09:34:37 B3 stack exit 0 master 2cbfeee3c9f384ece22d876614e390b7278578f8b50a867856da581d59575ffc input-unchanged True lowest-available-gb 33.7 peak-private-gb 31.44 
+2026-12-23 09:36:24 Actl stack exit 0 master c4ca359d1c438c9fc61dd0a3d98a637a663d66bb1a7ab8eac8a5eda0ad42e236 input-unchanged True lowest-available-gb 32.0 peak-private-gb 32.09 
+2026-12-23 09:38:55 T1 stack exit 0 master d1c71d839451472175b883f226107a4e4ee5231bae40d7f75c04c4347c5fac22 input-unchanged True lowest-available-gb 39.6 peak-private-gb 22.73 
+2026-12-23 09:39:58 Anofuse stack exit 0 master 1e958c607d6d72800a79d23b83efd93c6ca280a9f92c229514d709b756599f2a input-unchanged True lowest-available-gb 38.4 peak-private-gb 24.72 
+2026-12-23 09:42:52 T2 stack exit 0 master e593f5253c72847b88a76408d12df5a05d201fdfa860b526bd9ce13ea6f66528 input-unchanged True lowest-available-gb 40.3 peak-private-gb 22.42 
+2026-12-23 09:44:10 T3 stack exit 0 master b261a20f8abb627493e17079c5a55d9ac4867e511a5d0934ef8df7ddf275c0ee input-unchanged True lowest-available-gb 40.0 peak-private-gb 22.43 
+2026-12-23 09:45:33 Agated stack exit 0 master aed401ea36a4d75c497ee2012e56cbf6a22ecc771b38e3c3d80f916b82f58dba input-unchanged True lowest-available-gb 32.9 peak-private-gb 31.53 
+2026-12-23 09:48:21 plate-e3h tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P4.tif sha256 afa08b6052eb0bed | 
+2026-12-23 09:48:23 plate-e3h phone exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P4-phone.jpg sha256 5cb130fb84d6002d | 
+2026-12-23 09:48:57 plate-e3h Web exit 0  34 s peak 1.5 GB qf-sternocera/stage-c/pic/P4-Web.avif sha256 b62d3d82c84e2f1a | 
+2026-12-23 09:50:51 Bhot stack exit 0 master 3b3f24c41cdb2822f09cf5259303af7f7a03cb60fbc83e351215ddc67abfc734 input-unchanged True lowest-available-gb 33.9 peak-private-gb 32.36 
+2026-12-23 10:00:30 T1u stack exit 0 master 3d8369a0ce43afb8910fbe790b418393624d6c01037c149b61eeadfc2efb237f input-unchanged True lowest-available-gb 41.1 peak-private-gb 20.67 
+2026-12-23 10:01:52 Anolayer stack exit 0 master 3ea04b54e93bcde850d4a7b9bdda09281bf660eeae91df660bf1e06acd7153e6 input-unchanged True lowest-available-gb 32.3 peak-private-gb 31.72 
+2026-12-23 10:02:25 T3u stack exit 0 master 6d77bf0c653372dd4b4e08c2fdd5198e9bacab6cf3a4f3fa8b1cb66aa9c8ec54 input-unchanged True lowest-available-gb 41.5 peak-private-gb 19.33 
+2026-12-23 10:04:02 Brel stack exit 0 master bc4654f060f12dfaed9c6dacba7acb0db94c987f66fb915a09b5b486a0ea1917 input-unchanged True lowest-available-gb 32.8 peak-private-gb 32.72 
+2026-12-23 10:07:56 hotscan exit 0  lowest-available-gb 43.96468734741211 peak-private-gb 3.4
+2026-12-23 10:09:42 Bspeck stack exit 0 master f32c63e5a8f1b53281834413d7550a0eea5c3ea6222c8153082a831a1f654b9e input-unchanged True lowest-available-gb 31.0 peak-private-gb 31.76 
+2026-12-23 10:14:28 Ahot stack exit 0 master deb5913ff468d0ec3c04550f3525d1a7673dfedb98795677787445f0c08d802e input-unchanged True lowest-available-gb 30.4 peak-private-gb 31.52 
+2026-12-23 10:16:07 Arel stack exit 0 master 4364303233b2f6bfc9ae27676366e3613a5045fd917cdffb5c4766b3796c9457 input-unchanged True lowest-available-gb 30.3 peak-private-gb 32.62 
+2026-12-23 10:19:20 plate-Arel tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P4-haze.tif sha256 685c64490f84ea9d | 
+2026-12-23 10:19:22 plate-Arel phone exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P4-haze-phone.jpg sha256 4c89ddd44dde27a4 | 
+2026-12-23 10:19:57 plate-Arel Web exit 0  35 s peak 1.5 GB qf-sternocera/stage-c/pic/P4-haze-Web.avif sha256 ce365d7910b32450 | 
+2026-12-23 10:20:01 plate-Anolayer tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P4-nolayer.tif sha256 85034c8a68c32503 | 
+2026-12-23 10:20:03 plate-Anolayer phone exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/pic/P4-nolayer-phone.jpg sha256 6ecb1e046b50db94 | 
+2026-12-23 10:20:07 one102 tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/one/p102.tif sha256 3bef3644f59e4be6 | 
+2026-12-23 10:20:11 one106 tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/one/p106.tif sha256 c8043a2ad43a0943 | 
+2026-12-23 10:20:15 one112 tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/one/p112.tif sha256 19c302f6c020d383 | 
+2026-12-23 10:28:22 one98 tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/one/p98.tif sha256 f558f8ac632fea52 | 
+2026-12-23 10:28:26 one104 tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/one/p104.tif sha256 39641fd2f147ecde | 
+2026-12-23 10:28:30 one108 tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/one/p108.tif sha256 6ae5af2acd80f58a | 
+2026-12-23 10:28:34 one110 tif exit 0  2 s peak 0.0 GB qf-sternocera/stage-c/one/p110.tif sha256 7e510b85e03ea5aa | 

@@ -1,0 +1,174 @@
+{
+ "blocks judged": 16916,
+ "too bright, default": 15,
+ "too dark, default": 88,
+ "too bright, switch on": 2,
+ "too dark, switch on": 10,
+ "too bright in both": 0,
+ "torn blocks judged": 2129,
+ "too bright where depth is torn, blocks, pieces of 4 or more, default": [
+  14,
+  0
+ ],
+ "worst there: upright x, y, picture, greatest plane, default": [
+  [
+   3536,
+   3888,
+   0.0078,
+   0.0015
+  ],
+  [
+   3536,
+   3856,
+   0.0066,
+   0.0017
+  ],
+  [
+   3472,
+   4496,
+   0.006,
+   0.0027
+  ]
+ ],
+ "too bright where depth is torn, blocks, pieces of 4 or more, switch on": [
+  23,
+  1
+ ],
+ "worst there: upright x, y, picture, greatest plane, switch on": [
+  [
+   3248,
+   5072,
+   0.0211,
+   0.003
+  ],
+  [
+   3248,
+   5104,
+   0.0189,
+   0.0026
+  ],
+  [
+   2576,
+   3728,
+   0.0115,
+   0.003
+  ]
+ ],
+ "largest false light of the switch: upright x, y, default, on, greatest plane": [
+  [
+   3088,
+   5264,
+   0.0013,
+   0.003,
+   0.0018
+  ],
+  [
+   1776,
+   4848,
+   0.0013,
+   0.0028,
+   0.0016
+  ],
+  [
+   6128,
+   9488,
+   0.0022,
+   0.0022,
+   0.0008
+  ],
+  [
+   6096,
+   9488,
+   0.0014,
+   0.0014,
+   0.0009
+  ],
+  [
+   6064,
+   9488,
+   0.0006,
+   0.0006,
+   0.001
+  ]
+ ],
+ "discs": [
+  {
+   "upright": [
+    2716,
+    3976
+   ],
+   "plane": 104,
+   "peak": 25.21,
+   "ring over the plane, default and on": [
+    1.007,
+    1.018
+   ]
+  },
+  {
+   "upright": [
+    1880,
+    6102
+   ],
+   "plane": 104,
+   "peak": 20.75,
+   "ring over the plane, default and on": [
+    0.912,
+    0.965
+   ]
+  },
+  {
+   "upright": [
+    2872,
+    4034
+   ],
+   "plane": 108,
+   "peak": 16.46,
+   "ring over the plane, default and on": [
+    0.957,
+    0.985
+   ]
+  }
+ ],
+ "ground 32 to 100 px, default: median, 99 %, in 1e-5": [
+  27.9,
+  45.6
+ ],
+ "ground 32 to 100 px, switch on: median, 99 %, in 1e-5": [
+  28.0,
+  45.6
+ ],
+ "ground 100 to 300 px, default: median, 99 %, in 1e-5": [
+  26.4,
+  45.7
+ ],
+ "ground 100 to 300 px, switch on: median, 99 %, in 1e-5": [
+  26.4,
+  45.7
+ ],
+ "redder, yellower than the plane, default": [
+  61,
+  132
+ ],
+ "redder, yellower than the plane, switch on": [
+  38,
+  86
+ ],
+ "yellowest: upright x, y": [
+  [
+   1872,
+   4912
+  ],
+  [
+   2320,
+   8464
+  ],
+  [
+   2192,
+   6704
+  ],
+  [
+   3600,
+   3824
+  ]
+ ]
+}

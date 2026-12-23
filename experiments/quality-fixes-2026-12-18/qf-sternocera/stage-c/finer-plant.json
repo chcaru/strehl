@@ -1,0 +1,66 @@
+{
+ "cells of 128 px": 2283,
+ "gain all": [
+  0.8922,
+  [
+   0.8904,
+   0.8942
+  ]
+ ],
+ "share of cells with gain over 1.05, under 0.95": [
+  0.0088,
+  0.9269
+ ],
+ "by distance": {
+  "0.00 to 0.50 planes of 8 units": [
+   23,
+   0.891,
+   [
+    0.8831,
+    0.8989
+   ]
+  ],
+  "0.50 to 0.65 planes of 8 units": [
+   176,
+   0.8922,
+   [
+    0.8857,
+    0.8986
+   ]
+  ],
+  "0.65 to 0.80 planes of 8 units": [
+   1625,
+   0.8924,
+   [
+    0.89,
+    0.8949
+   ]
+  ],
+  "0.80 to 0.95 planes of 8 units": [
+   424,
+   0.8923,
+   [
+    0.8885,
+    0.8963
+   ]
+  ],
+  "0.95 to 1.50 planes of 8 units": [
+   35,
+   0.8838,
+   [
+    0.8741,
+    0.893
+   ]
+  ]
+ },
+ "noise, ground: band rms, full, thin, ratio": [
+  5.53e-06,
+  4.45e-06,
+  1.2189
+ ],
+ "dark quarter of the body: band rms ratio; rms the witness does not share, ratio; shared ratio": [
+  0.8928,
+  0.9434,
+  0.8907
+ ]
+}
