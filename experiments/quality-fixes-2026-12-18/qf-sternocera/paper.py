@@ -126,7 +126,10 @@ def shoot():
     if kinds != ['receiver'] or (f['lens_memory'] or {}).get('kept_survey'):
         raise SystemExit('NOT STARTED: Strehl programs %s, kept survey %s' % (
             f['processes'], (f['lens_memory'] or {}).get('kept_survey')))
-    if any(p['output'] for p in f['plugs'].values()) or f['check'] != 1:
+    on = [r for r, p in f['plugs'].items() if p['output']]
+    if on:
+        jav.say('found switched on already:', on, '| taken over on the root\'s word:', 'plugs-on' in sys.argv)
+    if (on and 'plugs-on' not in sys.argv) or f['check'] != 1:
         raise SystemExit('NOT STARTED: a plug is on or a hold is standing')
     jav.launch()
     try:

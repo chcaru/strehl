@@ -716,11 +716,13 @@ def end():
     def by_host(role):
         if power(state(), role):
             cmd('power', device=role, on=False)
-            wait(lambda a: not a['busy'] and not power(a, role), 150, role + ' off')
+            # The lamp: 30 s, then the direct cut below. The camera shuts itself down first and may need longer.
+            wait(lambda a: not a['busy'] and not power(a, role), 30 if role == 'light' else 150, role + ' off')
         return 'off'
 
     def cut(role):
-        r = {'off at 0 W': dm.off(role)}
+        before = dm.tried(role + ' plug before the cut', lambda: dm.plug(role)['output'])
+        r = {'on before the direct cut': before, 'off at 0 W': dm.off(role)}
         p = dm.plug(role)
         return {**r, 'watts': p['watts'], 'timer left': p['timer_duration'],
                 'saved settings as found': dm.plug_settings(role) == kept('found')['plug_settings'][role]}

@@ -24,14 +24,21 @@ What changes:
   neighbour inside, at least eight a side, inside the lens's travel. Single frames, read tile by tile with the measure
   that found the last subject's ends.
 
-## 2. Step and planes: one point for the root
+## 2. Step and planes (the root's decision of 2026-12-22, after the paper)
 
-The calibration's own step was 19 for the last subject. At that step about 270 planes are needed, 146 minutes and
-two or three holds (DERIVED). The heating's cap allows 70 minutes of shooting in one hold.
+| Window | Pass 1 | Pass 2 |
+| --- | --- | --- |
+| Under 5 h | three times the calibration's step, 45 at most | none |
+| 5 h or more | the calibration's own step | none |
+| About 7 h or more | the calibration's own step | three times the step, on every third plane of pass 1 |
 
-**Proposed: three times the calibration's step, at most 45, as in the last session.** That was a third of the depth over
-which a plane is sharp there (width 137, MEASURED). About 107 + 16 = 123 planes, 67 minutes, 24 GB (DERIVED). If the
-subject is deeper than 129 planes at 45, the base goes down by what is missing, and the record says by how much.
+**How the calibration's step fits the heating.** At the last subject's step of 19 the depth and its margins need about
+268 planes, 145 minutes (DERIVED). One hold allows 70 to 75 minutes of shooting. So pass 1 is shot as three grids, each
+over the whole depth at three times the step, the second and third one and two steps later. That is the last session's
+method. Each grid is about 90 planes and 49 minutes, and the first is a complete picture by itself. The grids are joined
+by focus afterwards with `join.py`.
+
+If a grid would take more than 70 minutes, the base goes down by what is missing, and the record says by how much.
 
 ## 3. Exposure
 
@@ -53,17 +60,10 @@ subject is deeper than 129 planes at 45, the base goes down by what is missing, 
 ## 5. Heating
 
 900 s of settle before frames of the subject, none before dark frames; cap 90 minutes; at least 20 minutes given back
-between long holds; a read-back after every release. The calibration runs with the Heating tick off, as last time.
+between long holds; a read-back after every release. The calibration runs with the Heating tick off, as last time (accepted
+by the root).
 
-| Hold | For | Length |
-| --- | --- | --- |
-| 1 | dark frames, first set | 11 min |
-| 2 | settle with the headroom reading in it, pass 1 | 15 + 67 min |
-| 3 | settle, exposure test (A, B, A) | 15 + 30 min |
-| 4 | settle, pass 2 | 15 + 67 min |
-| 5 | dark frames, second set, straight after | 11 min |
-
-## 6. Timeline
+## 6. Timeline (DERIVED, for the last subject's depth, step 19 and a 6 s base)
 
 | Time | Step |
 | --- | --- |
@@ -72,22 +72,29 @@ between long holds; a read-back after every release. The calibration runs with t
 | T+7 | B2: hold 1, dark frames, their level read; release |
 | T+20 | B3: lamp lit; six groups a minute apart from the third minute |
 | T+30 | B4: calibration, the two ends with their margin, an early frame for the framing |
-| T+45 | B5: hold 2, headroom reading, settings written down and committed |
-| T+60 | B6: pass 1 to T+127; release |
-| T+150 | B7: hold 3; exposure test from T+165 to T+195; release |
-| T+217 | B8: hold 4; pass 2 from T+232 to T+299; release |
+| T+45 | B5: hold 2, headroom reading in its settle, settings written down and committed |
+| T+60 | B6: grid 1, to T+109; release |
+| T+129 | hold 3: grid 2 from T+144 to T+193, then the exposure test's arms A and B to T+216; release |
+| T+236 | hold 4: grid 3 from T+251 to T+300; release |
 | T+301 | B9: hold 5, lamp off, dark frames |
 | T+312 | B10: the restore, done by T+318 |
 
-**Whole programme: 5 h 20 min.** Without pass 2: 3 h 35 min, with the dark frames at the end of hold 3. Without the
-repeat of arm A as well: 3 h 30 min. Without the last dark frames: 3 h 20 min. Dropped in that order. Never dropped: the
-first dark frames, pass 1, the restore.
+- **5 h 20 min as it stands.** Dropped first: grid 3 with the joined picture, then arm B's repeat of A (not in the table),
+  then the last dark frames. Never dropped: the first dark frames, grid 1, the restore.
+- **At 7 h or more** a hold with pass 2 (settle, 49 minutes, 20 minutes given back) comes before the last dark frames, and
+  arm A is shot again in it: about 6 h 50 min.
+- **Under 5 h:** one pass at three times the step, 45 at most: about 123 planes, 67 minutes, to T+127; then the exposure
+  test in a hold of its own (T+147 to T+195, the repeat of A included), the last dark frames, the restore by T+215.
+
+**The lamp at the end:** the host gets 30 s to switch it off, then its plug is cut directly. The host's own "off" timed out
+after 150 s on 2026-12-22.
 
 At most two attempts for each arm. If an arm fails twice: restore, record, stop.
 
 ## 7. Disk
 
-Pass 24 GB, exposure test 5 GB, dark frames 2 x 1 GB, test groups and survey 4 GB: 35 GB, 59 GB with pass 2 (DERIVED).
+Three grids 54 GB, exposure test 5 GB, dark frames 2 x 1 GB, test groups and survey 4 GB: 65 GB; 83 GB with pass 2; 35 GB
+for the short programme (DERIVED).
 The driver starts no pass under 150 GB free on C: and stops one at 101 GB.
 
 ## 8. Not settled

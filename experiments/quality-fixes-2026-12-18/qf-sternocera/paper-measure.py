@@ -22,7 +22,7 @@ import paper  # noqa: E402
 
 WHITE = 16383
 GAIN, SAT_E, HSAT = 0.400, 37120.0, 0.78        # the proposal's constants (calc.py): DN per electron, saturation, lx s
-F_WORK, T_LENS, T_POL, HALF = 15.1, 0.9, 0.47, 0.5
+F_WORK, T_LENS, T_POL, HALF = 15.1, 0.9, 0.47, 0.5       # HALF: the proposal's own further factor, not explained there
 
 
 def load(path):
@@ -102,12 +102,14 @@ def main(out, bracket, main_):
         bands['1/%d' % round(1 / {65596: 1 / 60, 65786: 1 / 250, 66536: 1 / 1000}[c])] = {
             'amplitude_percent': round(100 * amp, 3), 'cycles': round(cyc, 2), 'floor_percent': round(100 * floor, 3),
             'level_dn': round(float(v.mean()), 2)}
-        n = np.arange(h)
-        plant = v.mean(axis=1) * (1 + 0.01 * np.sin(2 * np.pi * 13.3 * n / h))
-        bands['1/%d' % round(1 / {65596: 1 / 60, 65786: 1 / 250, 66536: 1 / 1000}[c])]['with_1_percent_planted_at_13.3'] = \
-            [round(100 * q, 3) if i != 1 else round(q, 2) for i, q in enumerate(line(plant, rr))]
     one = line(green(P[0]).mean(axis=1), green(P[1]).mean(axis=1))
     bands['null, repeat 1 over repeat 2'] = {'amplitude_percent': round(100 * one[0], 3), 'floor_percent': round(100 * one[2], 3)}
+    n = np.arange(h)
+    planted = line(green(P[0]).mean(axis=1) * (1 + 0.01 * np.sin(2 * np.pi * 12.5 * n / h)), green(P[1]).mean(axis=1))
+    bands['1 percent planted on repeat 1 at 12.5 cycles'] = {'amplitude_percent': round(100 * planted[0], 3), 'cycles': round(planted[1], 2)}
+    # one ripple seen through each opening time: |sin(pi f t) / (pi f t)| at 120 Hz, the time a power of two
+    bands['ripple_of_the_light_percent'] = {k: round(bands[k]['amplitude_percent'] / abs(float(np.sinc(120 * t_))), 2)
+                                            for k, t_ in (('1/60', 1 / 64), ('1/250', 1 / 256), ('1/1000', 1 / 1024))}
     res['bands'] = bands
 
     # the bracket: is the camera linear in time here?

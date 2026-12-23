@@ -1,0 +1,74 @@
+# qf-sternocera: white paper for the light, then the second jewel beetle
+
+Lane `impl/qf-sternocera`, ledger row `quality-fixes-qf-sternocera-2026-12-22`, base main f3b9660e6. Not reviewed. The
+plan for the beetle is [plan.md](qf-sternocera/plan.md); so far only the paper has been shot.
+
+## The white paper (2026-12-22)
+
+It serves [2026-12-light-source.md](../../docs/proposals/2026-12-light-source.md), section 8, step 0, item 1.
+
+**The target:** a sheet of white printer paper on a PTFE block at the subject's place. The block is slightly bent and
+scuffed; the white backing keeps light from being lost through the sheet. **The lamp:** Schott KL 1500 LCD at its highest
+level, 6, aperture E, both by the owner's words. So this is the most it gives with the guides where they stood. It drew
+202 to 203 W and had been lit by the owner for an unknown time. **The camera:** single frames, f/8, ISO 100, focus 59523 as found.
+Whether the polarisers were still crossed was not asked.
+
+**Eleven frames**, in `C:\strehl-scratch\impl\rig\caps\sternocera\`: `stack-1798003947104-651` (1/30, 1/8, 1/2, 2 s) and
+`stack-1798003982809-651` (1.6 s three times, 1/60, 1/250, 1/1000 s, 1.6 s). All eleven match the size and SHA-256 the
+host wrote down (MEASURED, `whole.py`). Measured by `paper-measure.py`; figures in [paper.json](qf-sternocera/paper/paper.json).
+
+### Light
+
+- **Signal:** 8,790 electrons a second in green (MEASURED, with the proposal's 0.400 DN per electron; two repeats give
+  0.402). Every colour lay under 0.4 of full scale at 1.6 s. The rate agrees within 0.4 % from 1/30 to 2 s.
+- **By the proposal's own sum: about 890 lux** (DERIVED; 600 to 1,380). This is the figure to put beside its 1,400.
+- **Probably nearer 440 lux in truth** (DERIVED; 300 to 690). The proposal takes 0.47 for the polariser on the lens and
+  then a further 0.5 that it does not explain. Paper scatters light in every polarisation, and 0.47 already counts that
+  loss. With the further half left out the light is half as strong.
+- **Assumed:** paper reflects 0.90 (0.80 to 0.95) and equally to all sides; working f-number 15.1 (5 % either way),
+  measured on an earlier close-up near this focus; saturation at 0.78 lx s for ISO 100 (25 % either way), a figure for
+  daylight, used here for halogen light; lens 0.9; polariser on the lens and crossed.
+- **What would make it wrong unseen:** a polariser that was not there, or not crossed. The electrons a second would not
+  show it. If none was on the lens, the light is about 210 lux.
+- **For the decision:** every reading is far below the 5,000 lux at which the proposal calls new heads a weak buy. On its
+  own sum the two heads gain about 0.7 of a stop more than it says. How much of their light arrives is still not measured.
+- **The weevil's body** gave 770 electrons a second. Against this paper that is a reflectance near 8 % (DERIVED), if the old
+  bulb was as bright as this one. The proposal assumed 5 to 10 %.
+
+### Evenness
+
+[Map](qf-sternocera/paper/paper-evenness.png). Smoothed, the brightest place is 1.27 times the darkest. The brightest lies
+up and right, at (7970, 1658); the darkest is the bottom left corner. Left edge 0.91 of the middle, right edge 1.03; the middle
+is 1.05 times the mean of the corners (MEASURED). **The lamp's unevenness and the lens's fall-off cannot be told apart from
+this frame alone.** A lens darkens evenly round its middle, so the slope from left to right is not the lens's: it is the
+lamp's, or the sheet's tilt on the bent block (ARGUED). No hot patch shows.
+
+### Bands across the read-out
+
+| Time | Wave in the row means, amplitude | Floor |
+| --- | --- | --- |
+| 1/60 s | 0.30 % | 0.05 % |
+| 1/250 s | 3.1 % | 0.11 % |
+| 1/1000 s | 4.2 % | 0.85 % |
+| One 1.6 s frame over another | 0.007 % | 0.001 % |
+| The same with 1 % planted | 1.00 % | |
+
+All MEASURED; from crest to trough it is twice the amplitude. Each has the same 12.1 waves over the frame, which is 120 Hz in a read-out of
+0.10 s. All three fit one ripple of the light of 4.3 to 4.7 % (DERIVED). The hunt log had 3.1 % at 1/250 s too. **So highlight
+groups at 1/250 s and shorter carry bands.** 1/60 s is nearly clean.
+
+### Steadiness
+
+The repeats read +0.24 and +0.29 % over the first in green, the last frame +0.25 % (MEASURED). That covers about half a
+minute, not the few minutes that were asked for.
+
+### The session
+
+- The driver refused to start at first, because the camera and the lamp were on already. The owner had switched them on and
+  gave them over.
+- Restored in full: both plugs off at 0 W twice, no timer left, the heating at the setting found, camera, lens and plan as
+  found.
+- **The host's own "lamp off" did not come through in 150 s.** The host accepted the command (its request log); its state never
+  showed the lamp off. The direct cut then read it off at 0 W. Whether the host had switched it late or the cut did is
+  not known, because the driver did not read the plug in between. The cause is not known either: plug reads have failed
+  before. The driver now waits 30 s, reads the plug, then cuts it.
