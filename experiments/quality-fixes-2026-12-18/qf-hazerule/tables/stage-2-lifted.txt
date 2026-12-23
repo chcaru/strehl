@@ -1,0 +1,16 @@
+brighter by over a half: 95 blocks of 209924, 6 clusters of 4 or more
+      9 blocks at 2023,1127: green 2506.5 -> 5011.5 DN
+      5 blocks at 2131,1078: green 79.7 -> 165.5 DN
+      4 blocks at 3428,5048: green 49.9 -> 82.7 DN
+      4 blocks at 3328,4856: green 20.7 -> 41.4 DN
+      4 blocks at 2128,1036: green 31.2 -> 91.0 DN
+      4 blocks at 1000,2224: green 71.6 -> 111.2 DN
+darker by over a half: 169 blocks of 209924, 8 clusters of 4 or more
+     46 blocks at 8168,4125: green 8.9 -> 4.9 DN
+     22 blocks at 315,4387: green 55.4 -> 19.4 DN
+     17 blocks at 3817,4246: green 36.6 -> 16.9 DN
+      4 blocks at 5648,4708: green 568.7 -> 282.1 DN
+      4 blocks at 5192,5256: green 112.6 -> 54.9 DN
+      4 blocks at 3448,888: green 143.2 -> 84.8 DN
+      4 blocks at 2792,1980: green 350.8 -> 205.4 DN
+      4 blocks at 2076,5760: green 14.1 -> 8.7 DN

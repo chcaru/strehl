@@ -1,0 +1,48 @@
+--- a/crates/strehl-gpu/src/lib.rs
++++ b/crates/strehl-gpu/src/lib.rs
+@@ -4383,7 +4383,9 @@
+             .map(|c| (l.plane_lv[c][0], l.sizes[0].pixels()))
+             .collect();
+         self.submit(rec);
+-        self.read_work(&regions)
++        let out = self.read_work(&regions)?;
++        self.dump_finish(&out)?;
++        Ok(out)
+     }
+ 
+     /// `merge.absorb(&other)` for the totals the device holds: the second
+--- a/crates/strehl-gpu/src/relative-evidence.rs
++++ b/crates/strehl-gpu/src/relative-evidence.rs
+@@ -301,6 +301,32 @@
+         Ok(())
+     }
+ 
++    /// Diagnostic: this finish into `STREHL_FINISH_DUMP`.
++    pub(super) fn dump_finish(&self, planes: &[Vec<f32>]) -> Result<(), String> {
++        static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++        let Some(dir) = std::env::var_os("STREHL_FINISH_DUMP") else {
++            return Ok(());
++        };
++        let s = self.layout.sizes[0];
++        if s.width < 1000 {
++            return Ok(()); // the device's self-test
++        }
++        let n = N.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
++        let write = |name: String, parts: &[Vec<f32>]| {
++            let bytes: Vec<u8> = parts.iter().flat_map(|p| bytemuck::cast_slice(p).to_vec()).collect();
++            std::fs::write(std::path::Path::new(&dir).join(name), bytes).map_err(|e| e.to_string())
++        };
++        write(format!("finish{n}-{}x{}.f32", s.width, s.height), planes)?;
++        if let Some(r) = &self.layout.relative {
++            for (k, &at) in r.levels().zip(&r.at) {
++                let s = self.layout.sizes[k];
++                let m = self.read_buffer(&self.relative[self.target], &[(at, s.pixels())])?;
++                write(format!("finish{n}-m{k}-{}x{}.f32", s.width, s.height), &m)?;
++            }
++        }
++        Ok(())
++    }
++
+     /// The selected accumulator's slots into `merge`: copied, or joined to the
+     /// ones it holds.
+     pub(super) fn read_relative(&self, merge: &mut BandMerge, join: bool) -> Result<(), String> {

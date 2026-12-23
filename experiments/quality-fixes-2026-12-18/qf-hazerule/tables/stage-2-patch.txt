@@ -1,0 +1,57 @@
+default  green there 26.1 DN; clamp 26.1 to 932.2
+rule     green there 73.6 DN; clamp 26.1 to 932.2
+level 2 adds   -54.4 in the default,    -2.3 under the rule | greatest evidence 2.7 floors at plane 62 | blend 1.00
+      default  18: 0.28 of -55 DN  17: 0.23 of -59 DN  19: 0.19 of -47 DN  20: 0.11 of -41 DN  16: 0.10 of -59 DN
+      rule     62: 0.50 of -9 DN  61: 0.29 of -9 DN  63: 0.20 of -9 DN  16: 0.00 of -59 DN  18: 0.00 of -55 DN
+level 3 adds   -91.7 in the default,   -29.8 under the rule | greatest evidence 4.2 floors at plane 62 | blend 1.00
+      default  17: 0.07 of -121 DN  20: 0.07 of -126 DN  19: 0.07 of -128 DN  18: 0.07 of -126 DN  21: 0.06 of -121 DN
+      rule     62: 0.41 of -29 DN  61: 0.32 of -28 DN  63: 0.27 of -28 DN  60: 0.00 of -28 DN  5: 0.00 of 130 DN
+level 4 adds  -174.3 in the default,  -113.0 under the rule | greatest evidence 20.4 floors at plane 62 | blend 1.00
+      default  62: 0.15 of -160 DN  61: 0.14 of -160 DN  60: 0.11 of -162 DN  63: 0.11 of -159 DN  64: 0.07 of -158 DN
+      rule     62: 0.38 of -160 DN  61: 0.36 of -160 DN  63: 0.26 of -159 DN  60: 0.00 of -162 DN  64: 0.00 of -158 DN
+level 5 adds  -259.2 in the default,  -261.2 under the rule | greatest evidence 41.4 floors at plane 62 | blend 1.00
+      default  62: 0.15 of -287 DN  61: 0.13 of -281 DN  63: 0.12 of -285 DN  60: 0.11 of -287 DN  64: 0.08 of -287 DN
+      rule     62: 0.37 of -287 DN  61: 0.32 of -281 DN  63: 0.29 of -285 DN  60: 0.02 of -287 DN  64: 0.00 of -287 DN
+level 6 adds    67.7 in the default,    67.5 under the rule | greatest evidence 71.4 floors at plane 62 | blend 1.00
+      default  62: 0.09 of 154 DN  63: 0.09 of 155 DN  65: 0.09 of 157 DN  64: 0.07 of 154 DN  60: 0.07 of 155 DN
+      rule     62: 0.27 of 154 DN  63: 0.25 of 155 DN  64: 0.19 of 154 DN  61: 0.19 of 152 DN  65: 0.08 of 157 DN
+level 7 adds   383.0 in the default,   382.4 under the rule | greatest evidence 42.4 floors at plane 63 | blend 1.00
+      default  65: 0.08 of 486 DN  62: 0.07 of 483 DN  63: 0.07 of 481 DN  67: 0.06 of 489 DN  66: 0.06 of 483 DN
+      rule     65: 0.21 of 486 DN  62: 0.18 of 483 DN  63: 0.18 of 481 DN  66: 0.15 of 483 DN  64: 0.15 of 484 DN
+plane 62 alone: green 63.1 DN
+level 2: default -43.9, rule +8.2, over the one plane (-10.5)
+level 3: default -61.9, rule +0.1, over the one plane (-29.8)
+level 4: default -61.2, rule +0.0, over the one plane (-113.1)
+level 5: default +4.0, rule +2.0, over the one plane (-263.2)
+level 6: default +1.1, rule +0.9, over the one plane (66.7)
+level 7: default -0.1, rule -0.7, over the one plane (383.1)
+level 5, places round it: sharpest plane (its floors) > planes with most weight, default / rule, band default / rule / plane 62
+    61 ( 82.7) >  61 /  61,  -122 /  -122 /  -124 |  62 (140.0) >  62 /  62,   223 /   223 /   222 |  62 ( 64.9) >  62 /  62,    37 /    38 /    37 |  62 ( 16.7) >  62 /  62,   -63 /   -63 /   -63
+    62 ( 58.2) >  62 /  62,  -255 /  -256 /  -259 |  62 ( 41.4) >  62 /  62,  -284 /  -285 /  -287 |  62 ( 22.7) >  62 /  62,  -175 /  -175 /  -176 |  63 ( 21.0) >  63 /  63,  -108 /   -96 /   -96
+    63 (151.7) >  65 /  65,   606 /   606 /   610 |  63 ( 35.7) >  62 /  62,  -449 /  -461 /  -464 |  63 ( 23.9) >  62 /  62,  -325 /  -321 /  -323 |  63 ( 23.8) >  63 /  63,  -184 /  -151 /  -152
+    63 (224.3) >  55 /  65,  2021 /  2101 /  2094 |  63 (109.6) >  65 /  65,    62 /    37 /    46 |  63 ( 35.6) >  62 /  62,  -495 /  -500 /  -502 |  63 ( 41.8) >  63 /  63,  -266 /  -248 /  -250
+level 2, places round it: sharpest plane (its floors) > planes with most weight, default / rule, band default / rule / plane 62
+    62 (  3.2) >  20 /  62,   -42 /    -5 /    -5 |  62 (  6.4) >  17 /  62,   -41 /     4 /     4 |  62 (  7.0) >  14 /  62,   -39 /     6 /     6 |  62 (  3.3) >  11 /  62,   -39 /   -10 /   -10
+    62 (  3.2) >  21 /  62,   -47 /    -7 /    -7 |  62 (  2.7) >  18 /  62,   -51 /    -9 /    -9 |  62 (  2.7) >  16 /  62,   -54 /    -7 /    -8 |  62 (  2.0) >  14 /   0,   -49 /    81 /    -9
+    62 (  3.6) >  24 /  62,   -52 /    -4 /    -4 |  62 (  3.1) >  20 /  62,   -52 /   -10 /   -11 |  62 (  2.5) >  17 /  62,   -60 /   -11 /   -11 |  62 (  1.8) >  14 /   0,   -61 /    54 /    -9
+    62 (  5.9) >  24 /  62,   -76 /   -17 /   -17 |  62 (  5.0) >  22 /  62,   -64 /   -26 /   -26 |  62 (  3.2) >  20 /  62,   -61 /   -24 /   -24 |  62 (  2.5) >  17 /  62,   -59 /   -21 /   -21
+the two places at level 2 to the right: planes with over 0.4 of the greatest evidence, or most weight under the rule
+  place 2144,1040: plane 0: 0.49 floors, factor 1.7e-05, share 0.003 before, 0.98 after, band 84 | plane 61: 1.30 floors, factor 1, share 0.000 before, 0.00 after, band -9 | plane 62: 1.96 floors, factor 1, share 0.000 before, 0.00 after, band -9 | plane 63: 1.53 floors, factor 1, share 0.000 before, 0.00 after, band -9
+  place 2144,1048: plane 0: 0.61 floors, factor 0.0015, share 0.000 before, 0.81 after, band 78 | plane 12: 0.37 floors, factor 6.2e-07, share 0.070 before, 0.06 after, band -73 | plane 13: 0.35 floors, factor 2.6e-07, share 0.172 before, 0.06 after, band -70 | plane 61: 0.98 floors, factor 1, share 0.000 before, 0.01 after, band -9 | plane 62: 1.82 floors, factor 1, share 0.000 before, 0.01 after, band -9 | plane 63: 1.35 floors, factor 1, share 0.000 before, 0.01 after, band -9
+green at the patch under other settings (formed after the cause was seen; a diagnosis, not a tuning):
+  as built           73.6 DN
+  r0 0.35            91.3 DN
+  r0 0.65            69.7 DN
+  r0 0.8             65.6 DN
+  ramp 0.35 to 0.7   73.6 DN
+  ramp 1.4 to 2.8    59.6 DN
+  ramp 2 to 4        47.7 DN
+captured light there, green, planes 0 14 58 60 62 64 66: 808.0 391.1 33.6 32.1 31.3 30.2 31.5
+levels 1 and 0, which the rule leaves alone, add there: +29.4 and +0.5 DN
+   plane  0 alone at levels 1 and 0: +1.2 and -1.0 DN
+   plane 14 alone at levels 1 and 0: -20.0 and -5.3 DN
+   plane 17 alone at levels 1 and 0: -16.8 and -4.4 DN
+   plane 60 alone at levels 1 and 0: -2.3 and -0.1 DN
+   plane 61 alone at levels 1 and 0: -2.5 and +0.3 DN
+   plane 62 alone at levels 1 and 0: -2.5 and +0.6 DN
+   plane 63 alone at levels 1 and 0: -2.5 and +0.3 DN

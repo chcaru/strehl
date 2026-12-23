@@ -1,11 +1,10 @@
 # Relative evidence across planes, built into the fold
 
-> **Status, 2026-12-22: built behind a switch that is off by default, on the CPU fold and the device fold.**
-> Unset, three renders have their old bytes. With the switch on, the device gives the CPU's bits on made
-> stacks. Whole renders with the rule are the next section to be written. In the replay the form a fold can compute held
-> every pass line, with 2 nodes an octave and levels 2 to the base. One control that was meant to be worse held
-> them too, so the test does not show that the finer details of the form matter. Nothing is timed. Author-run, not
-> reviewed.
+> **Status, 2026-12-22: built behind a switch that is off by default, and run on the whole jewel beetle.** The
+> skin's grain comes back beside flakes and rim, and the program's output has the replay's figures. The ground
+> stays black. One new blemish is visible, a yellow patch; most of it is an older fault that the rule uncovers.
+> Unset, three renders have their old bytes. One capture, the one the rule was tuned on. Nothing is timed.
+> Author-run, not reviewed.
 
 Lane `impl/qf-hazerule`, from main `f3b9660e6`, row `quality-fixes-qf-hazerule-2026-12-22`.
 
@@ -236,9 +235,97 @@ only a host merge that keeps sums reads the slots back.
   rule. This is owed before any default. So is a whole render on the CPU fold with the rule: a four-shot
   stack does not fit this PC's memory that way.
 
+## Stage 2: the jewel beetle with the rule on
+
+Pass 1 of the jewel beetle, 107 planes, the desktop's settings, device fold,
+`STREHL_PYRAMID_COARSE_EVIDENCE=relative` (`scripts/lane.py`, `scripts/stage2.py`). All figures are MEASURED
+unless marked. This is the capture on which the rule was tuned.
+
+**The skin's grain comes back beside the flakes and the rim. The built rule does what the replay said, to
+three figures. One new blemish is visible, a yellow patch. The ground stays black.**
+
+### The device against the replay
+
+Judged by error and light against the captured sharp plane, on the review's three crops. "Device" is the
+program's own finished planes (`scripts/finish-dump.patch`, a build that writes them out; its masters have
+the same hashes).
+
+| | Default, device | Rule, device | Rule, replay | Rule at levels 2 to 4, device |
+| --- | --- | --- | --- | --- |
+| E, 103 lost blocks | 0.682 | **0.181** | 0.181 | 0.206 |
+| Light off, the same | 0.274 | **0.063** | 0.063 | 0.077 |
+| E, 406 unjudged blocks | 0.203 | **0.103** | 0.103 | 0.117 |
+| Light off, the same | 0.145 | **0.046** | 0.046 | 0.061 |
+| Held dark blocks further off | | **0.48 %** | 0.50 % | 0.36 % |
+| Px with a colour at or under 0, r0 / r1 / r2 | 9639 / 15355 / 6241 | 4739 / 15338 / 6756 | 4684 / 15335 / 6754 | 5261 / 14849 / 6297 |
+| Ground of r2, median and 99.9 %, DN | 1.142, 6.02 | 1.147, 6.05 | 1.145, 6.05 | 1.142, 6.02 |
+
+The device is 0.07 to 0.14 DN from the replay in the median, 5.9 to 8.1 DN at 99 %. The default is as far
+from its own replay (0.06 to 0.15 and 5.9 to 8.2), so this is the replay's margin and not the rule's. The
+replay leaves out the site lift and starts at the crop's edge; that these are the reason is ARGUED.
+
+### The whole picture
+
+| Finished master, rule over default | Levels 2 to the base | Levels 2 to 4 |
+| --- | --- | --- |
+| Ground: median, 99.9 % | 1.001, 0.998 | 1.000, 0.999 |
+| Light to 12 px outside the outline at ten times the ground | 1.006 | 1.008 |
+| Light outside the bright outline: to 12, 30, 60 px | 0.997, 0.995, 0.993 | 0.997, 1.000, 1.001 |
+| Px of the animal with a colour at or under 0 (default 960868) | 940759 | 937812 |
+| Px of the animal black in all three (default 442) | 422 | 421 |
+| Light of bright places | 1.026 | 1.023 |
+| Deep blue parts (default 7346), magenta parts (7393) | 7378, 7292 | 7376, 7298 |
+
+- **By eye** (`crops/stage-2/`, native pixels, default left, rule right, one transform): grain and small
+  lights return beside flakes and rim. The coloured outline round the flakes goes. The brown glow outside
+  the lower edge gets narrower. A grey and a violet haze go elsewhere. Four other places without the fault
+  look unchanged.
+- **New blue and magenta parts**: 97 and 91 that the default does not have within 2 px. The largest three
+  blue ones and one magenta one lie in skin of that colour by eye. There is no captured plane to hold them
+  against outside the crops.
+- **Where it changes most** (`tables/stage-2-lifted.txt`): of 209924 blocks of 16 px, 95 get brighter and
+  169 darker by over a half. One of the clusters lies at the yellow patch. A dark violet spot at 302,4415 was
+  not checked against a captured plane.
+- **Where the haze stays**: flat dark patches round 3000,4500, where the finest level is under the floor.
+- **Texture near its noise**: the made fault had failed with such texture. In the crops looked at, no place
+  of this kind got worse but the patch below. That is no proof: the eye finds only what it is shown.
+
+### The yellow patch at 2134,1046
+
+It is in the finished picture: 83 DN of green against 30 in the default. The captured planes from 58 to 66
+show 30 to 34. The replay was taken apart level by level there (`scripts/patch-cause.py`,
+`tables/stage-2-patch.txt`; the replay has 74 against 26).
+
+- **Most of it is a fault of today's fold that the rule uncovers.** Level 1, which the rule leaves alone,
+  adds 29 DN there. The sharp plane alone would add -2.5. The default has the same 29 DN, but its levels 2
+  to 4 are 167 DN too low, so its sum falls under the least captured value and the clamp holds it at 26 DN.
+  With those levels put right the 29 DN show.
+- **About 10 DN are the rule's own.** At two places to the right, plane 62 is the sharpest with 1.8 and 2.0
+  floors. Plane 0 is bright and far out of focus and has 0.6 and 0.5 floors. The rule cuts its weight by
+  0.0015 and 0.00002, which is not enough: before the cut its weight was still further above the sharp
+  planes'. That plane 0's evidence there is noise is ARGUED.
+- No other setting tried removes it: `r0` 0.35 to 0.8 gives 91 to 66 DN, a ramp from 2 to 4 floors 48 DN,
+  and that ramp had failed the review. These were tried after the cause was seen.
+- A next step would be to let the rule act at level 1 too. That is not tried.
+
+### Cost, not a timing
+
+One render each, with other lanes at work: the fold's trace reads 34.3 s with the rule and 34.4 s without,
+and handing the planes to the device 0.22 s against 0.17 s. Both half-stacks take 9619 MB on the device
+against 8734 MB (+10 %). The card had 28.0 GB free, so about 18 GB stay free. The preview folded without the
+rule, and its measured lateral colour is the same in every digit the log prints (red t +0.103, -0.298 px,
+scale -165.0 ppm).
+
+The render's log calls the fold "bit-identical to the CPU fold" with the rule on as well. That line comes
+from the self-test, which does not try the rule. The tests above show it on made stacks only.
+
 ## Not done
 
-This judged the approximation, not the rule, on one capture on which the rule was tuned. The replay leaves out
-the site lift and is not the device.
+One capture only, the one on which the rule was tuned. Owed before any default:
 
-Still owed: renders with the rule on. Before any default: other subjects, an independent review and timings.
+- other subjects, and an independent review of this stage,
+- timings by rule 51,
+- the yellow patch: level 1's own fault, and the far plane that keeps its weight,
+- the self-test of a device, and a whole render on the CPU fold with the rule,
+- region repair, session fusion, depth-guided fusion and a hull per level, which are refused with the rule on,
+- the sweep variable taken out.

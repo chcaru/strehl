@@ -1,0 +1,9 @@
+Jewel beetle, pass 1, HDR export at the owner's preset and recipe. Native pixels, 400 x 400, default left, rule right (levels 2 to the
+base). Both sides share one display transform. x and y are the crop's first picture pixel. "light-x4": the light of both sides times 4.
+flakes-dark: the skin's grain comes back beside the flakes; the coloured outline of the flakes goes.
+rim-dark, rim: grain and small lights come back beside the rim. Upper middle of rim: the new yellow patch.
+patch-zoom: that patch at six times the light. Default 30 DN of green there, rule 83, the captured sharp planes 35 to 37 (the review's figure).
+haze-stays: the flat dark patches stay; a hair is longer than before.
+lower-outline: the brown glow outside the edge gets narrower.
+violet-haze: a violet haze goes. The dark violet spot to the right of the bright grain is not checked against a captured plane.
+grey-patch: a grey patch goes. skin: a place without the fault, unchanged by eye.
