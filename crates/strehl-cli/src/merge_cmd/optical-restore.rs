@@ -3654,6 +3654,28 @@ fn steady_cutoffs(
     }
 }
 
+/// Why this render keeps no cutoff for other renders: a trial setting that
+/// changes the samples is on (`STREHL_SITE_HITS`, `STREHL_HOT_SITES`), and
+/// neither file could say so. `None` with both off.
+fn trial_setting() -> Option<String> {
+    let on: Vec<&str> = [
+        (
+            matches!(crate::site_hits::active(), Ok(true)),
+            crate::site_hits::ENV,
+        ),
+        (crate::hot_sites::requested(), crate::hot_sites::ENV),
+    ]
+    .into_iter()
+    .filter_map(|(on, name)| on.then_some(name))
+    .collect();
+    (!on.is_empty()).then(|| {
+        format!(
+            "skipped: a trial render with {} on, whose cutoff no other render may take",
+            on.join(" and ")
+        )
+    })
+}
+
 /// Keep a measured joint fit in the store ([`cutoffs`]), and say so for the
 /// log. A fit that cannot be keyed or written is not kept; the render goes on.
 fn store_fit(
@@ -3665,6 +3687,9 @@ fn store_fit(
     path: &Path,
     screen: Option<cutoffs::Screen>,
 ) -> String {
+    if let Some(why) = trial_setting() {
+        return format!("not stored ({why})");
+    }
     let Some(source) = source else {
         return "not stored (no capture recorded)".into();
     };
@@ -3728,6 +3753,9 @@ fn pin_choice(
     fit: &cutoffs::Fit,
     focus: f64,
 ) -> String {
+    if let Some(why) = trial_setting() {
+        return format!("not recorded ({why})");
+    }
     let Some(source) = source else {
         return "not recorded (no capture recorded)".into();
     };
@@ -5257,6 +5285,67 @@ mod tests {
             fresh.event
         );
         assert!(fresh.source.contains("taken afresh"), "{}", fresh.source);
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    /// `STREHL_SITE_HITS`, `STREHL_HOT_SITES`: a render with either on keeps
+    /// no cutoff for other renders, in neither file, and says why. With both
+    /// off the same calls write both.
+    #[test]
+    fn a_trial_setting_keeps_no_cutoff_for_other_renders() {
+        let path = store("trial");
+        let choices = cutoffs::choices_path(&path);
+        let mut other = weevil();
+        other.name = "stack-other".into();
+        let pass = || gear_rules::screen(0.452, [0.42, 0.452, 0.5], 20.0, Some(0.05));
+        let keep = || {
+            store_fit(
+                Some(&other),
+                "diffraction",
+                0.452,
+                0.004,
+                30,
+                &path,
+                Some(pass()),
+            )
+        };
+        let fit = cutoffs::Fit {
+            gear: weevil().gear("diffraction").unwrap(),
+            focus: 25_000.0,
+            green: 0.452,
+            residual: 0.004,
+            tiles: 30,
+            capture: "stack-other".into(),
+            origin: "measured".into(),
+            build: "test".into(),
+            recorded_unix_ms: 1,
+            screen: Some(pass()),
+        };
+        let pin = || pin_choice(Some(&weevil()), "diffraction", &choices, &fit, 25_100.0);
+        let both = || (keep(), pin());
+        for (names, (kept, pinned)) in [
+            (
+                "with STREHL_SITE_HITS on,",
+                crate::site_hits::with_reject_keys(both),
+            ),
+            (
+                "with STREHL_HOT_SITES on,",
+                crate::hot_sites::with_identity("map", both),
+            ),
+            (
+                "with STREHL_SITE_HITS and STREHL_HOT_SITES on,",
+                crate::hot_sites::with_identity("map", || crate::site_hits::with_reject_keys(both)),
+            ),
+        ] {
+            assert!(kept.starts_with("not stored (skipped: "), "{kept}");
+            assert!(pinned.starts_with("not recorded (skipped: "), "{pinned}");
+            assert!(kept.contains(names) && pinned.contains(names), "{kept}");
+            assert!(!path.exists() && !choices.exists(), "{names}");
+        }
+        let (kept, pinned) = both();
+        assert!(kept.starts_with("stored for"), "{kept}");
+        assert!(pinned.starts_with("recorded for"), "{pinned}");
+        assert!(path.exists() && choices.exists());
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
     }
 }

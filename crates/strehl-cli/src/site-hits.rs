@@ -64,40 +64,77 @@ pub fn mode() -> Result<Mode> {
 
 /// Whether the switch asks for the test.
 pub fn active() -> Result<bool> {
+    #[cfg(test)]
+    if TEST_NOISE.with(|t| t.borrow().is_some()) {
+        return Ok(true);
+    }
     Ok(mode()? == Mode::Reject)
 }
 
 /// What a kept key of anything measured from a group after its repair must
 /// also carry: empty unless the switch is on, so that no other key changes.
-/// Carries the test's constants: other constants repair other samples.
-pub(crate) fn key_suffix() -> String {
-    let on = matches!(mode(), Ok(Mode::Reject));
-    #[cfg(test)]
-    let on = on || TEST_KEYS.with(|t| t.get());
-    if on {
-        format!(" site hits {:?}", Params::default())
-    } else {
-        String::new()
+/// `None` with the switch on and the program or the noise model not known:
+/// what was measured is then not kept.
+pub(crate) fn key_suffix() -> Option<String> {
+    if !matches!(active(), Ok(true)) {
+        return Some(String::new());
     }
+    let noise = state().noise.clone();
+    #[cfg(test)]
+    let noise = TEST_NOISE.with(|t| t.borrow().clone()).or(noise);
+    suffix_of(crate::pixel_shift_cmd::build_identity(), noise.as_ref())
+}
+
+/// The test's constants, the running program and the noise model of the
+/// test: each decides which samples are repaired, and to what.
+fn suffix_of(build: Option<&str>, noise: Option<&NoiseModel>) -> Option<String> {
+    use sha2::Digest;
+    let noise: String = sha2::Sha256::digest(format!("{:?}", noise?).as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    Some(format!(
+        " site hits {:?} noise {noise} build {}",
+        Params::default(),
+        build?
+    ))
 }
 
 #[cfg(test)]
 thread_local! {
-    /// The switch is read once a process, and a test sets it for its own keys.
-    static TEST_KEYS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// The switch is read once a process: a test turns it on for its own
+    /// thread, with the noise model a render would have installed.
+    static TEST_NOISE: std::cell::RefCell<Option<NoiseModel>> =
+        const { std::cell::RefCell::new(None) };
 }
 
-/// Run `f` with this thread's keys as under `reject`.
+/// Run `f` on this thread as under `reject` with `noise` installed.
 #[cfg(test)]
-pub(crate) fn with_reject_keys<R>(f: impl FnOnce() -> R) -> R {
-    struct Restore(bool);
+pub(crate) fn with_reject<R>(noise: NoiseModel, f: impl FnOnce() -> R) -> R {
+    struct Restore(Option<NoiseModel>);
     impl Drop for Restore {
         fn drop(&mut self) {
-            TEST_KEYS.with(|t| t.set(self.0));
+            TEST_NOISE.with(|t| *t.borrow_mut() = self.0.take());
         }
     }
-    let _restore = Restore(TEST_KEYS.with(|t| t.replace(true)));
+    let _restore = Restore(TEST_NOISE.with(|t| t.borrow_mut().replace(noise)));
     f()
+}
+
+/// [`with_reject`] with the synthetic groups' noise model.
+#[cfg(test)]
+pub(crate) fn with_reject_keys<R>(f: impl FnOnce() -> R) -> R {
+    with_reject(crate::pixel_shift_cmd::tests::synthetic_noise(), f)
+}
+
+/// The largest repairs of the plane folded as `path`, as the test saw them.
+#[cfg(test)]
+pub(crate) fn largest_of(path: &Path) -> Vec<Hit> {
+    let s = state();
+    let plane = s.planes.get(path);
+    plane.map_or_else(Vec::new, |(_, p)| {
+        p.largest.iter().map(|(_, h)| *h).collect()
+    })
 }
 
 /// What one plane's test did, kept for the closing line.
@@ -344,6 +381,31 @@ mod tests {
         assert_eq!(parse("reject").unwrap(), Mode::Reject);
         assert!(parse("on").is_err());
         assert!(parse("1").is_err());
+    }
+
+    /// A kept key names the program and the noise model of the test, and
+    /// there is none when either is not known. Off, it adds nothing.
+    #[test]
+    fn a_kept_key_names_the_program_and_the_noise_model() {
+        assert_eq!(key_suffix().as_deref(), Some(""));
+        let noise = crate::pixel_shift_cmd::tests::synthetic_noise();
+        let other = NoiseModel::new(
+            [strehl_core::noise::PlaneNoise {
+                gain_dn_per_e: 0.5,
+                ..*noise.plane(strehl_core::CfaPlane::ALL[0])
+            }; 4],
+            100.0,
+            strehl_core::noise::Provenance::Fallback,
+        );
+        let key = suffix_of(Some("one"), Some(&noise)).unwrap();
+        assert_eq!(suffix_of(Some("one"), Some(&noise)).unwrap(), key);
+        assert_ne!(suffix_of(Some("two"), Some(&noise)).unwrap(), key);
+        assert_ne!(suffix_of(Some("one"), Some(&other)).unwrap(), key);
+        assert_eq!(suffix_of(None, Some(&noise)), None);
+        assert_eq!(suffix_of(Some("one"), None), None);
+        let build = crate::pixel_shift_cmd::build_identity().unwrap();
+        let on = with_reject(noise.clone(), key_suffix).unwrap();
+        assert_eq!(Some(on), suffix_of(Some(build), Some(&noise)));
     }
 
     #[test]

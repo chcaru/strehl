@@ -767,6 +767,12 @@ fn of_base_samples(id: String) -> String {
     id + &crate::hot_sites::key_suffix()
 }
 
+/// [`of_base_samples`] for a key of the plan journal, which outlives this
+/// process. `None`: nothing may be kept.
+fn of_kept_base_samples(id: String) -> Option<String> {
+    Some(id + &crate::hot_sites::kept_key_suffix()?)
+}
+
 /// One companion's place in the cache, decoded outside the cache's lock.
 ///
 /// A thread that finds it being decoded waits only if it is not a rayon
@@ -3797,11 +3803,11 @@ fn prepare(
                             "shift",
                             &[
                                 r.plan_ids()?,
-                                of_base_samples(format!(
+                                of_kept_base_samples(format!(
                                     "{} {}",
                                     if own { "own" } else { "anchor" },
                                     plan_journal::file_ids(&against)?.join(",")
-                                )),
+                                ))?,
                                 plan_journal::fbits(scale),
                             ],
                         );
@@ -3891,7 +3897,7 @@ fn prepare(
         let key = plan_journal::key(
             "fit",
             &[
-                of_base_samples(format!("base {}", plan_journal::file_ids(&base)?.join(","))),
+                of_kept_base_samples(format!("base {}", plan_journal::file_ids(&base)?.join(",")))?,
                 r.plan_ids()?,
                 format!(
                     "t {} t_c {} start {} commanded {commanded} borrowed {}",

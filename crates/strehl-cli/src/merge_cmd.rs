@@ -11231,7 +11231,7 @@ fn run_pyramid_prepared_with_sensor(
     }
     // Lane gate-windows: the member-1 plan kept from an earlier render of
     // this capture, if any (rule 51).
-    member_plan::prepare_store(paths, domain, warps);
+    member_plan::prepare_store(paths, domain, warps, &|i| source.files_of(i));
     // The optical restoration's depth map, measured during the fold where
     // nothing else needs it first (`STREHL_DEPTH_PASS`).
     let tap = match depth_guide::begin_tap(
@@ -14456,6 +14456,10 @@ fn write_merged_observed_with_reconstruction(
     );
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "merge_cmd/repair-order-tests.rs"]
+mod repair_order_tests;
 
 #[cfg(test)]
 mod tests {

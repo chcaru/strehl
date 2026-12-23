@@ -648,10 +648,34 @@ fn store_path(key: &str) -> std::path::PathBuf {
 }
 
 /// The repairs of the samples member 1 is measured from: the hot-site map
-/// and the speck test (`STREHL_HOT_SITES`, `STREHL_SITE_HITS`). Empty with
-/// both off.
-fn samples_suffix() -> String {
-    crate::hot_sites::key_suffix() + &crate::site_hits::key_suffix()
+/// and the speck test (`STREHL_HOT_SITES`, `STREHL_SITE_HITS`), and with the
+/// latter the assembly, which decides whether a group is tested. Empty with
+/// both off; `None` when the plan may not be kept.
+fn samples_suffix(assembly: &str) -> Option<String> {
+    let specks = crate::site_hits::key_suffix()?;
+    let assembly = if specks.is_empty() {
+        String::new()
+    } else {
+        format!(" assembly {assembly}")
+    };
+    Some(crate::hot_sites::kept_key_suffix()? + &specks + &assembly)
+}
+
+/// With the speck test on, every file of a plane's group: members 2 to 4
+/// are what a hit in member 1 is judged by. Empty with it off; `None` when
+/// a file is not known or not an archive.
+fn witnesses(
+    files: &[std::path::PathBuf],
+    sha: impl Fn(&std::path::Path) -> Option<String>,
+) -> Option<String> {
+    if !matches!(crate::site_hits::active(), Ok(true)) {
+        return Some(String::new());
+    }
+    if files.is_empty() {
+        return None;
+    }
+    let all: Option<Vec<String>> = files.iter().map(|p| sha(p)).collect();
+    Some(format!(" group {}", all?.join(",")))
 }
 
 /// Before the render's fold (once the alignment and the refinement are
@@ -662,6 +686,7 @@ pub(super) fn prepare_store(
     paths: &[std::path::PathBuf],
     domain: PyramidDomain,
     warps: Option<&strehl_core::warpmap::WarpMap>,
+    files_of: &dyn Fn(usize) -> Vec<std::path::PathBuf>,
 ) {
     *store_lock() = None;
     if !enabled()
@@ -674,6 +699,10 @@ pub(super) fn prepare_store(
     let Some(build) = crate::pixel_shift_cmd::build_identity() else {
         return;
     };
+    let assembly = crate::measured_assembly::Mode::from_env();
+    let Some(repairs) = samples_suffix(assembly.map_or("unreadable", |m| m.name())) else {
+        return;
+    };
     let head = format!(
         "{domain:?} {:?} {TILE} {MARGIN} {} {:?} {:?} {}{}",
         map.resampler(),
@@ -681,7 +710,7 @@ pub(super) fn prepare_store(
         super::depth_guide::record_sigmas(),
         strehl_core::optics::ca_refinement(),
         std::env::var("STREHL_FRAME_PARITY").unwrap_or_default(),
-        samples_suffix(),
+        repairs,
     );
     let mut frames = Vec::with_capacity(paths.len());
     for (i, p) in paths.iter().enumerate() {
@@ -700,7 +729,10 @@ pub(super) fn prepare_store(
             Ok(_) => "refused".to_string(),
             Err(_) => return,
         };
-        frames.push(format!("{sha} {placed} {profile:?}"));
+        let Some(group) = witnesses(&files_of(i), strehl_raw::archive_sha256) else {
+            return;
+        };
+        frames.push(format!("{sha} {placed} {profile:?}{group}"));
     }
     let key = plan_key(build, &head, &frames);
     let stored = read_store(&store_path(&key));
@@ -904,14 +936,39 @@ mod tests {
     /// carries nothing more.
     #[test]
     fn the_member_plan_key_names_the_repairs_of_its_samples() {
-        assert_eq!(samples_suffix(), "");
-        let hot = crate::hot_sites::with_identity("map", samples_suffix);
-        let specks = crate::site_hits::with_reject_keys(samples_suffix);
-        let both = crate::hot_sites::with_identity("map", || {
-            crate::site_hits::with_reject_keys(samples_suffix)
-        });
+        let suffix = || samples_suffix("refused").unwrap();
+        assert_eq!(suffix(), "");
+        let hot = crate::hot_sites::with_identity("map", suffix);
+        let specks = crate::site_hits::with_reject_keys(suffix);
+        let both =
+            crate::hot_sites::with_identity("map", || crate::site_hits::with_reject_keys(suffix));
         assert!(!hot.is_empty() && !specks.is_empty());
         assert!(hot != specks && both != hot && both != specks);
+    }
+
+    /// With the speck test on the plan's key also names the assembly and
+    /// every file of a group; with it off, neither, whatever they are.
+    #[test]
+    fn the_member_plan_key_names_the_assembly_and_the_witnesses_under_the_speck_test() {
+        let files = |last: &str| ["a", "b", "c", last].map(std::path::PathBuf::from).to_vec();
+        let sha = |p: &std::path::Path| Some(format!("sha-{}", p.display()));
+        let part = |assembly: &str, last: &str| {
+            samples_suffix(assembly).unwrap() + &witnesses(&files(last), sha).unwrap()
+        };
+        assert_eq!(part("refused", "d"), "");
+        assert_eq!(part("exact", "e"), "");
+        assert_eq!(witnesses(&[], |_| None).as_deref(), Some(""));
+        crate::site_hits::with_reject_keys(|| {
+            let key = part("refused", "d");
+            assert!(
+                key.ends_with(" assembly refused group sha-a,sha-b,sha-c,sha-d"),
+                "{key}"
+            );
+            assert_ne!(part("exact", "d"), key);
+            assert_ne!(part("refused", "e"), key);
+            assert_eq!(witnesses(&[], sha), None);
+            assert_eq!(witnesses(&files("d"), |_| None), None);
+        });
     }
 
     /// Lane gate-windows, rule 51: the kept member-1 plan's key moves with

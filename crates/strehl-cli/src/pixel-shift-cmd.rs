@@ -932,10 +932,14 @@ pub struct GroupJournal {
 }
 
 /// A stable identity of the injected noise model (SHA-256 of its `Debug`,
-/// which prints every float round-trip exactly).
-fn noise_identity(noise: &strehl_core::noise::NoiseModel) -> String {
+/// which prints every float round-trip exactly), with the hot-site map in
+/// force and the program that applies it. `None`: nothing may be kept.
+fn noise_identity(noise: &strehl_core::noise::NoiseModel) -> Option<String> {
     use sha2::Digest;
-    hex(&sha2::Sha256::digest(model_key(noise).as_bytes()))
+    let map = crate::hot_sites::kept_key_suffix()?;
+    Some(hex(&sha2::Sha256::digest(
+        format!("{noise:?}{map}").as_bytes(),
+    )))
 }
 
 /// The injected model's `Debug`, and the identity of the hot-site map the
@@ -948,9 +952,10 @@ fn model_key(noise: &strehl_core::noise::NoiseModel) -> String {
 /// `key` for what is measured from a group after [`StackGroups::repair_hits`]
 /// (`STREHL_SITE_HITS`): unchanged with the switch off. The group check and
 /// the windows read the members before that repair, and keep the plain key.
-fn repaired_key(mut key: JournalKey) -> JournalKey {
-    key.1 += &crate::site_hits::key_suffix();
-    key
+/// `None`: what is measured may not be kept.
+fn repaired_key(mut key: JournalKey) -> Option<JournalKey> {
+    key.1 += &crate::site_hits::key_suffix()?;
+    Some(key)
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -1199,7 +1204,7 @@ impl GroupJournal {
             .iter()
             .map(|p| strehl_raw::archive_sha256(p))
             .collect::<Option<_>>()?;
-        Some((shas.try_into().ok()?, noise_identity(noise)))
+        Some((shas.try_into().ok()?, noise_identity(noise)?))
     }
 
     fn get(&self, key: &JournalKey) -> Option<GroupMeasurement> {
@@ -2919,10 +2924,13 @@ impl StackGroups {
         else {
             return Ok(());
         };
-        self.assemble_n11(index, frame, members, fits, why)
+        self.assemble_n11(index, frame, members, fits, why, true)
     }
 
     /// N11's rebuild of frame `index` from `members` placed by `fits`.
+    /// `tested`: the samples went through [`Self::repair_hits`]. Those the
+    /// exact assembly hands back did not, and their fields keep the plain
+    /// key: they are what a render without the speck switch measures.
     fn assemble_n11(
         &self,
         index: usize,
@@ -2930,6 +2938,7 @@ impl StackGroups {
         members: Vec<strehl_raw::Frame>,
         fits: Vec<crate::measured_assembly::MemberFit>,
         why: &'static str,
+        tested: bool,
     ) -> Result<()> {
         let noise = self
             .noise
@@ -2972,7 +2981,7 @@ impl StackGroups {
                 ],
                 noise,
             )
-            .map(repaired_key),
+            .and_then(|k| if tested { repaired_key(k) } else { Some(k) }),
             _ => None,
         };
         let known = known.or_else(|| {
@@ -5526,6 +5535,24 @@ pub(crate) mod tests {
         }
     }
 
+    /// A one-plane stack of the four-shot group in `files`, measured as a
+    /// passing one.
+    pub(crate) fn passing_stack_of(files: &[PathBuf; 4]) -> StackGroups {
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0; 4]);
+        let m = measure(
+            [&frames[0], &frames[1], &frames[2], &frames[3]],
+            &synthetic_noise(),
+        );
+        assert!(judge(&m, ResidualMode::Compensate).is_none(), "must pass");
+        let [mut first, ..] = frames;
+        first.path = files[0].clone();
+        let others = [1, 2, 3].map(|k| files[k].clone());
+        let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+        groups.assembly = crate::measured_assembly::Mode::Refused;
+        let _ = groups.noise.set(synthetic_noise());
+        groups
+    }
+
     fn demoted_fixture(tag: &str) -> (strehl_raw::Frame, [PathBuf; 3], GroupMeasurement) {
         // Offsets that do not cover the four parities: demoted.
         let frames = synthetic_group([(0, 0), (1, 0), (0, 0), (0, 1)], [1.0; 4]);
@@ -5813,7 +5840,7 @@ pub(crate) mod tests {
         let record: Value = serde_json::from_str(kept.trim()).unwrap();
         assert_eq!(
             record["noise"].as_str().unwrap(),
-            noise_identity(&synthetic_noise())
+            noise_identity(&synthetic_noise()).unwrap()
         );
         pass(&at("on-off"), true);
         assert!(
@@ -5825,6 +5852,58 @@ pub(crate) mod tests {
             pass(&at("off-on"), true) == on,
             "a render with the switch used fields measured without the speck repair"
         );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// The samples the exact assembly hands back were not tested for
+    /// specks: with the switch on, the fields measured from them are kept
+    /// under the plain key, and those of tested samples under their own.
+    #[test]
+    fn fields_of_untested_samples_keep_the_plain_key_under_the_speck_switch() {
+        let root = std::env::temp_dir().join(format!("c24-untested-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let kept_as = |tag: &str, tested: bool| {
+            let files = [1, 2, 3, 4].map(|k| {
+                let path = root.join(format!("{tag}-{k}.ARW.straw"));
+                let file = std::fs::File::create(&path).unwrap();
+                strehl_raw::codec::archive::write_header(file, 1, &format!("{k:064x}")).unwrap();
+                path
+            });
+            let shifts = [(0, 0), (1, 0), (0, 0), (0, 1)];
+            let mut frames = synthetic_group(shifts, [1.0; 4]);
+            let m = measure(
+                [&frames[0], &frames[1], &frames[2], &frames[3]],
+                &synthetic_noise(),
+            );
+            for (f, path) in frames.iter_mut().zip(&files) {
+                f.path = path.clone();
+            }
+            let others = [1, 2, 3].map(|k| files[k].clone());
+            let [mut first, m2, m3, m4] = frames;
+            let fits = crate::measured_assembly::fits_of_check(&m.check);
+            let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+            groups.assembly = crate::measured_assembly::Mode::Exact;
+            let journal = root.join(format!("{tag}.jsonl"));
+            groups.journal = Some(std::sync::Arc::new(GroupJournal::at_path(
+                journal.clone(),
+                version_of(false),
+            )));
+            let _ = groups.noise.set(synthetic_noise());
+            crate::site_hits::with_reject_keys(|| {
+                let members = vec![m2, m3, m4];
+                groups
+                    .assemble_n11(0, &mut first, members, fits, "refused by the gate", tested)
+                    .unwrap();
+            });
+            let kept = std::fs::read_to_string(journal.with_extension("fields.jsonl")).unwrap();
+            let record: Value = serde_json::from_str(kept.trim()).unwrap();
+            record["noise"].as_str().unwrap().to_string()
+        };
+        let plain = noise_identity(&synthetic_noise()).unwrap();
+        assert_eq!(kept_as("untested", false), plain);
+        let tested = kept_as("tested", true);
+        assert!(tested != plain && tested.starts_with(&plain), "{tested}");
         let _ = std::fs::remove_dir_all(&root);
     }
 

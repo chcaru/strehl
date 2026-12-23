@@ -941,6 +941,7 @@ impl StackGroups {
                     members.into(),
                     crate::measured_assembly::fits_of_check(c),
                     "refused by the gate",
+                    false,
                 )
             }
         }

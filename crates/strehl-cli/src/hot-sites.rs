@@ -71,8 +71,33 @@ static FOUND: Mutex<Option<Arc<Found>>> = Mutex::new(None);
 /// repaired samples.
 static IDENTITY: Mutex<Option<String>> = Mutex::new(None);
 
-/// What a key of anything measured from decoded samples must also carry:
-/// empty unless a map is installed.
+/// Whether the switch is on, with a map or without one.
+pub(crate) fn requested() -> bool {
+    #[cfg(test)]
+    if TEST_IDENTITY.with(|t| t.borrow().is_some()) {
+        return true;
+    }
+    matches!(mode(), Ok(Mode::Stack))
+}
+
+/// [`key_suffix`] for a key that outlives this process: also the running
+/// program, whose code applies the map. `None` when that is not known:
+/// what was measured is then not kept. Empty unless a map is installed.
+pub(crate) fn kept_key_suffix() -> Option<String> {
+    let map = key_suffix();
+    if map.is_empty() {
+        return Some(map);
+    }
+    kept_of(map, crate::pixel_shift_cmd::build_identity())
+}
+
+fn kept_of(map: String, build: Option<&str>) -> Option<String> {
+    Some(format!("{map} build {}", build?))
+}
+
+/// What a key of anything measured from decoded samples must also carry
+/// within this process: empty unless a map is installed. A key on disk
+/// takes [`kept_key_suffix`].
 pub(crate) fn key_suffix() -> String {
     #[cfg(test)]
     if let Some(id) = TEST_IDENTITY.with(|t| t.borrow().clone()) {
@@ -414,5 +439,21 @@ mod tests {
     #[test]
     fn nothing_is_added_to_a_key_without_a_map() {
         assert_eq!(key_suffix(), "");
+        assert_eq!(kept_key_suffix().as_deref(), Some(""));
+        assert!(!requested());
+    }
+
+    /// With a map, a kept key names the map and the program that applies it,
+    /// and there is none when the program is not known.
+    #[test]
+    fn a_kept_key_names_the_map_and_the_program() {
+        let build = crate::pixel_shift_cmd::build_identity().unwrap();
+        let kept = with_identity("one", kept_key_suffix).unwrap();
+        assert_eq!(kept, format!(" hot sites one build {build}"));
+        assert_ne!(
+            kept_of(" m".into(), Some("a")),
+            kept_of(" m".into(), Some("b"))
+        );
+        assert_eq!(kept_of(" m".into(), None), None);
     }
 }
