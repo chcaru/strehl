@@ -579,10 +579,9 @@ mod tests {
     fn the_written_record_names_all_three_trial_settings() {
         let dir = std::env::temp_dir().join(format!("strehl-record-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let groups =
-            crate::pixel_shift_cmd::tests::passing_stack_of(&std::array::from_fn(|k| {
-                dir.join(format!("f{k}.ARW"))
-            }));
+        let groups = crate::pixel_shift_cmd::tests::passing_stack_of(&std::array::from_fn(|k| {
+            dir.join(format!("f{k}.ARW"))
+        }));
         let written = || -> Value {
             let path = groups.write_records(&dir, &dir.join("out.tiff")).unwrap();
             serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()

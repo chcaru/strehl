@@ -11249,7 +11249,11 @@ fn run_pyramid_prepared_with_sensor(
          arithmetic.\n                  {lookahead} frame(s) prepared ahead in parallel and folded in \
          index order ({LOOKAHEAD_ENV}=1 is serial).",
     );
-    let accumulators = if halves_wanted() { 2 } else { canonical_chunks.min(2) };
+    let accumulators = if halves_wanted() {
+        2
+    } else {
+        canonical_chunks.min(2)
+    };
     if let Some(line) = coarse_evidence::memory_line(slot_bytes, accumulators) {
         eprintln!("{line}");
     }

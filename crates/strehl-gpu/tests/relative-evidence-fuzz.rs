@@ -145,8 +145,7 @@ fn the_rule_is_bit_identical_on_many_made_stacks() {
         uneven += usize::from(dealt[0].abs_diff(dealt[1]) > 1);
         let mut partial: Vec<BandMerge> = Vec::new();
         for (half, counter) in counter.iter().enumerate() {
-            let mut m =
-                BandMerge::new_device_finish(w, h, planes, cfg, true).with_site_lift(lift);
+            let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true).with_site_lift(lift);
             gpu.select_accumulator(half);
             gpu.finish_chunk_partial(&mut m).expect("partial read");
             m.absorb_external_remainder(counter, &gpu.null_levels(), true);
@@ -193,6 +192,8 @@ fn the_rule_is_bit_identical_on_many_made_stacks() {
             }
         }
     }
-    println!("places under the rule {ruled}, of these without any weight {no_weight}; uneven halves {uneven}");
+    println!(
+        "places under the rule {ruled}, of these without any weight {no_weight}; uneven halves {uneven}"
+    );
     assert!(ruled > 10_000 && uneven > 4, "{ruled} {uneven}");
 }
