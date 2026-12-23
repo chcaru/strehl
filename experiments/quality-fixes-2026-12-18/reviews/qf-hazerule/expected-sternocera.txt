@@ -1,0 +1,26 @@
+Written on 2026-12-23 before any master, crop or figure file of the second jewel beetle was opened by this review, except the lane's record and its table of harms
+(places and values of the false patches; they are given, not chosen). The reference scans run while this is written.
+
+1. THE GAIN. whole.py on pass A and pass B (default master against the switch), reference `refc` from the raws: for each point the plane with the most contrast.
+   Places: every textured block of the picture, picked by the reference alone. Pictures: eight blocks drawn at random, seed 20261223, from the textured blocks of pass A, four of
+   them where the light is under 60 DN. They are shown whatever they show.
+   The gain is REAL if, on pass A, for blocks chosen by neither arm: E and light are both no worse in the median, and among the blocks where light moves by over 5 % at least
+   3 in 4 move nearer. Chosen by the default failing: E falls by at least a fifth. Pass B may show less.
+   It is NOT real if better and worse are within 60 to 40.
+   Can the reference carry it? `refc` takes the plane with the most detail for its light, so it leans to dark planes; `ref` takes the most detail and leans to bright ones. The gain
+   must keep its sign with both. And in the replay (no restoration on either side, the sharp plane from the four assembled shots) it must keep its sign too. The size may change.
+
+2. THE FALSE PATCHES are confirmed if the finished light there is over 1.5 times the greatest light of ANY plane of the pass, not only of the lane's 98 to 112.
+   If some plane does hold that light, the patch is light from another depth, and the word "false" stays, but "brighter than any plane" does not.
+
+3. THE CAUSE. Guesses, so that they can be wrong:
+   a. The greatest fine evidence M there lies inside or little over the ramp (1.4 to 2.8 noise units). Then the rule acts on noise. Wrong if M is over 3 times the floor.
+   b. The planes that win at levels 4 to 6 are not the planes the default lets win; their coarse bands are bright.
+   c. The two half-stacks choose different planes there. Wrong if their finished light agrees within a fifth.
+   d. The slots play no part: the exact rule gives the same patches within a tenth.
+
+4. THE GUARDS, in the replay, tried in this order: fall back to the default's weight under a floor of M (2, 4, 8 floors); a wider ramp; a cap on the finished coarse bands by the brightest
+   light any plane has at that place. The first two are one number each; the third needs one more map in the fold.
+   A guard PASSES if: no patch is over 1.5 times the brightest plane; on this beetle, the dragonfly, the green-gold scarab and the green scarab at least 80 % of the rule's drop in E on the
+   blocks where the default fails stays; and held blocks that end further off are not more than with the plain rule.
+   The dragonfly's glint discs: no guard is expected to change them, because M is far over any floor there.
