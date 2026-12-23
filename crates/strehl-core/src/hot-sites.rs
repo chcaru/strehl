@@ -205,9 +205,27 @@ fn stands_out(f: &Samples<'_>, noise: &NoiseModel, x: usize, y: usize) -> Option
     Some((f32::from(v) - median, f32::from(r[6] - r[1])))
 }
 
+/// The lamp's colour as the sensor reads it, from a frame's as-shot white
+/// balance (gains for red, green and blue).
+///
+/// Unknown, it is taken for one that all three answer to alike. A balance that
+/// is wrong counts by its error in the ratio of two colours: up to a factor of
+/// two, light still shows over [`MAX_LIGHT`]. Either way an error can only
+/// leave a hot site in the picture as it is, or light at rest mapped as it was
+/// before there was a floor.
+pub fn lamp_colour(white_balance: Option<[f32; 3]>) -> [f32; 3] {
+    white_balance.map_or([1.0; 3], |g| g.map(|g| 1.0 / g))
+}
+
 /// [`StandOut::light`] of a site that stands out, from the means of the
 /// group's four shots, which do not depend on the order of the shots.
-fn light_beside(frames: &[Samples<'_>; 4], noise: &NoiseModel, x: usize, y: usize) -> Option<f32> {
+fn light_beside(
+    frames: &[Samples<'_>; 4],
+    noise: &NoiseModel,
+    lamp: [f32; 3],
+    x: usize,
+    y: usize,
+) -> Option<f32> {
     let (w, h) = (frames[0].width, frames[0].height);
     let green = (x + y) % 2 == 1;
     // A photosite's mean over black: nothing outside the active area, an
@@ -237,6 +255,11 @@ fn light_beside(frames: &[Samples<'_>; 4], noise: &NoiseModel, x: usize, y: usiz
         let plane = CfaPlane::rggb_at(x.wrapping_add_signed(dx), y.wrapping_add_signed(dy));
         level.max(0.0) + noise.sigma(plane, 0.0)
     };
+    let of_lamp = |plane: CfaPlane| match plane {
+        CfaPlane::R => lamp[0],
+        CfaPlane::B => lamp[2],
+        _ => lamp[1],
+    };
     let ring = level(ring_at(x, y))?;
     let own = level(&[(0, 0)])? - ring;
     let mut beside = [0.0f32; 4];
@@ -249,9 +272,13 @@ fn light_beside(frames: &[Samples<'_>; 4], noise: &NoiseModel, x: usize, y: usiz
             .filter(|a| !green || (a.1 - at.1) % 2 == 0)
             .collect();
         let around = level(&colour)?;
-        let ratio = floored(ring, (0, 0)) / floored(around, at);
-        *b = (level(&[at])? - around) * ratio;
+        // What light of the ground's own colour gives the site for what it
+        // gives here. The lamp's reflection keeps the lamp's colour, though,
+        // and on ground that is dark in the site's colour it gives more.
         let plane = CfaPlane::rggb_at(x.wrapping_add_signed(at.0), y.wrapping_add_signed(at.1));
+        let ground = floored(ring, (0, 0)) / floored(around, at);
+        let ratio = ground.max(of_lamp(CfaPlane::rggb_at(x, y)) / of_lamp(plane));
+        *b = (level(&[at])? - around) * ratio;
         sigma += ratio * noise.sigma(plane, around.max(0.0)) / 8.0;
     }
     // The middle two: one of the four may be a hot site itself. `sigma` is that
@@ -261,7 +288,10 @@ fn light_beside(frames: &[Samples<'_>; 4], noise: &NoiseModel, x: usize, y: usiz
 
 /// The sites that stand out in every one of a group's four shots, in row
 /// order. The frames must share one geometry.
-pub fn stand_outs(frames: &[Samples<'_>; 4], noise: &NoiseModel) -> Vec<StandOut> {
+///
+/// `lamp` is what the lamp's white gives red, green and blue photosites
+/// ([`lamp_colour`]).
+pub fn stand_outs(frames: &[Samples<'_>; 4], noise: &NoiseModel, lamp: [f32; 3]) -> Vec<StandOut> {
     let (w, h) = (frames[0].width, frames[0].height);
     assert!(frames.iter().all(|f| (f.width, f.height) == (w, h)));
     if w <= 2 * EDGE || h <= 2 * EDGE {
@@ -281,7 +311,7 @@ pub fn stand_outs(frames: &[Samples<'_>; 4], noise: &NoiseModel) -> Vec<StandOut
                     y: y as u32,
                     excess: sum.0 / 4.0,
                     spread: sum.1 / 4.0,
-                    light: light_beside(frames, noise, x, y),
+                    light: light_beside(frames, noise, lamp, x, y),
                 })
             })
         })
@@ -629,11 +659,12 @@ impl HotSites {
         let (low, high) = (s.low * factor, s.high * factor);
         let mid = (low + high) / 2.0;
         let plane = CfaPlane::rggb_at(x, y);
+        let Some(ring) = ring_of(f, x, y, hot) else {
+            // Too few plain neighbours to tell the excess from light.
+            return v as u16;
+        };
         // No sample holds more excess than it reads.
         let holds = v - f.black >= low - STAND_OUT_SIGMA * self.noise.sigma(plane, high);
-        let Some(ring) = ring_of(f, x, y, hot) else {
-            return if holds { (v - mid).round().max(0.0) } else { v } as u16;
-        };
         let level = ring.median - f.black;
         let sigma = self.noise.sigma(plane, level.max(0.0) + high);
         // The noise is the injected model's alone. `structure` is no estimate of

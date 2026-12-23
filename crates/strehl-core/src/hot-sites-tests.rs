@@ -87,7 +87,7 @@ fn sampled(
                 let at = (g as f32 * step + dx as f32, dy as f32);
                 shot(&mut rng, at, scene, hot)
             });
-            stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise())
+            stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise(), LAMP)
         })
         .collect()
 }
@@ -361,13 +361,16 @@ fn mirror(level: f32, share: f32, sigma: f32) -> impl Fn(f32, f32) -> f32 + Copy
     }
 }
 
+/// What the lamp's white gives red, green and blue photosites.
+const LAMP: [f32; 3] = [0.49, 1.0, 0.35];
+
 /// `scene` in the lamp's light, as red, green and blue photosites answer to it.
 fn lamp(scene: impl Fn(f32, f32) -> f32 + Copy) -> impl Fn(f32, f32, CfaPlane) -> f32 + Copy {
     move |x, y, plane| {
         scene(x, y)
             * match plane {
-                CfaPlane::R => 0.49,
-                CfaPlane::B => 0.35,
+                CfaPlane::R => LAMP[0],
+                CfaPlane::B => LAMP[2],
                 _ => 1.0,
             }
     }
@@ -376,6 +379,17 @@ fn lamp(scene: impl Fn(f32, f32) -> f32 + Copy) -> impl Fn(f32, f32, CfaPlane) -
 /// `n` sampled groups of a scene that rests on the sensor, while the sensor's
 /// own steps inside a group move over it. `slipped` groups took none of them.
 fn resting(
+    n: usize,
+    slipped: usize,
+    scene: impl Fn(f32, f32, CfaPlane) -> f32 + Copy,
+    hot: &[(usize, usize, f32)],
+) -> Vec<Vec<StandOut>> {
+    resting_under(LAMP, n, slipped, scene, hot)
+}
+
+/// [`resting`], the finder told that the lamp's colour is `white`.
+fn resting_under(
+    white: [f32; 3],
     n: usize,
     slipped: usize,
     scene: impl Fn(f32, f32, CfaPlane) -> f32 + Copy,
@@ -396,7 +410,7 @@ fn resting(
                 };
                 shot(&mut rng, (dx, dy), seen, hot)
             });
-            stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise())
+            stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise(), white)
         })
         .collect()
 }
@@ -498,7 +512,7 @@ fn a_site_that_switches_on_part_way_is_left_alone_before() {
         .map(|g| {
             let on = if g < 2 { &[][..] } else { &hot[..] };
             let shots = SHOTS.map(|_| shot(&mut rng, (0.0, 0.0), ground, on));
-            stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise())
+            stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise(), LAMP)
         })
         .collect();
     let (sites, _) = recurring(&groups, travel(1.5));
@@ -570,4 +584,224 @@ fn structure_in_the_ring_is_allowed_for_at_a_price() {
     let flat = shot(&mut Rng(3), (0.0, 0.0), |_, _| 40.0, &[(20, 18, 90.0)]);
     let left = f32::from(repaired(&m, &flat).0[i]) - BLACK - 40.0;
     assert!(left.abs() < 20.0, "{left} DN are left");
+}
+
+/// The lamp's white on ground of another colour: `skin` DN in red, green and
+/// blue, and a glint of `peak` DN at the middle of what `site` reads.
+fn glint_on(
+    skin: [f32; 3],
+    peak: f32,
+    sigma: f32,
+    site: (f32, f32),
+) -> impl Fn(f32, f32, CfaPlane) -> f32 + Copy {
+    let white = lamp(move |x, y| {
+        let r = (x - site.0 + 0.5).powi(2) + (y - site.1 - 0.5).powi(2);
+        peak * (-r / (2.0 * sigma * sigma)).exp()
+    });
+    move |x, y, plane| {
+        let ground = match plane {
+            CfaPlane::R => skin[0],
+            CfaPlane::B => skin[2],
+            _ => skin[1],
+        };
+        ground + white(x, y, plane)
+    }
+}
+
+/// Grey, red, and the greens and blues of a beetle's shell.
+const SKINS: [[f32; 3]; 7] = [
+    [490.0, 1000.0, 350.0],
+    [98.0, 1000.0, 200.0],
+    [49.0, 1000.0, 100.0],
+    [30.0, 700.0, 700.0],
+    [5.0, 100.0, 20.0],
+    [1000.0, 200.0, 70.0],
+    [0.0, 0.0, 0.0],
+];
+
+/// How many of the white glints that rest on the seven skins are mapped, the
+/// lamp's colour given as `lamp`: three heights and three widths at a red, a
+/// green and a blue site; and how many places stood out in most groups.
+fn glints_mapped(lamp: [f32; 3]) -> (usize, usize) {
+    let (mut mapped, mut stood) = (0, 0);
+    for skin in SKINS {
+        for site in [(20.0, 18.0), (21.0, 18.0), (21.0, 19.0)] {
+            for peak in [300.0, 1000.0, 4000.0] {
+                for sigma in [0.9, 1.2, 1.6] {
+                    let scene = glint_on(skin, peak, sigma, site);
+                    let groups = resting_under(lamp, 8, 0, scene, &[]);
+                    let (sites, left) = recurring(&groups, travel(1.5));
+                    mapped += sites.len();
+                    stood += sites.len() + left.light + left.unread;
+                }
+            }
+        }
+    }
+    (mapped, stood)
+}
+
+/// Review of qf-hotguard: a white glint that rests on green or blue-green skin
+/// is far redder than its ground, and passed for a hot site at a red photosite.
+#[test]
+fn a_white_glint_that_rests_on_coloured_skin_is_not_a_hot_site() {
+    let (mapped, stood) = glints_mapped(LAMP);
+    assert!(stood >= 100, "only {stood} stood out");
+    assert_eq!(mapped, 0, "of {stood}");
+}
+
+/// The frame's white balance is the camera's guess or a hand's setting.
+#[test]
+fn the_lamp_s_colour_may_be_wrong_by_a_factor_of_two() {
+    for k in [0.5, 2.0] {
+        let (mapped, stood) = glints_mapped([LAMP[0] * k, 1.0, LAMP[2] * k]);
+        assert_eq!(mapped, 0, "red and blue times {k}: of {stood}");
+    }
+}
+
+/// With no white balance the lamp is taken for one that all photosites answer
+/// to alike, and the same glints are refused.
+#[test]
+fn without_a_white_balance_the_places_are_still_judged() {
+    let (mapped, stood) = glints_mapped(lamp_colour(None));
+    assert_eq!(mapped, 0, "of {stood}");
+    let white = lamp_colour(Some([2.0, 1.0, 4.0]));
+    assert_eq!(white, [0.5, 1.0, 0.25]);
+}
+
+/// A hot site stays one on every skin.
+#[test]
+fn a_hot_site_on_coloured_skin_is_mapped() {
+    for skin in SKINS {
+        for site in [(20, 18), (21, 18), (21, 19)] {
+            let scene = glint_on(skin, 0.0, 1.0, (0.0, 0.0));
+            let groups = resting(8, 0, scene, &[(site.0, site.1, 300.0)]);
+            let (sites, left) = recurring(&groups, travel(1.5));
+            let site = (site.0 as u32, site.1 as u32);
+            assert_eq!(places(&sites), [site], "on {skin:?}: {left:?}");
+        }
+    }
+}
+
+/// Eight groups that each show one site of 100 DN, its neighbours the share of
+/// it that is given for the group.
+fn with_shares(shares: [f32; 8]) -> Vec<Site> {
+    let groups: Vec<_> = shares
+        .iter()
+        .map(|share| {
+            vec![StandOut {
+                x: 20,
+                y: 10,
+                excess: 100.0,
+                spread: 3.0,
+                light: Some(*share),
+            }]
+        })
+        .collect();
+    recurring(&groups, travel(1.5)).0
+}
+
+/// The quarter from both sides. Hot sites of eight captures show 0.19 beside
+/// them at the most, but for five weak ones of 6,214 in one; light shows 0.41
+/// at the least by geometry, and noise widens both.
+#[test]
+fn the_limit_lies_between_hot_sites_and_light() {
+    assert_eq!(with_shares([0.22; 8]).len(), 1);
+    assert_eq!(with_shares([0.30; 8]).len(), 0);
+}
+
+/// The groups vote by their median: a glint that lies on the site in three of
+/// them does not hide it, and three quiet readings do not clear light.
+#[test]
+fn the_median_of_the_groups_decides() {
+    assert_eq!(
+        with_shares([0.0, 0.7, 0.0, 0.7, 0.0, 0.7, 0.0, 0.0]).len(),
+        1
+    );
+    assert_eq!(
+        with_shares([0.6, 0.0, 0.6, 0.0, 0.6, 0.0, 0.6, 0.6]).len(),
+        0
+    );
+}
+
+/// Of the four photosites that touch a site the middle two speak. One that is
+/// hot itself does not make its neighbour light, and a dead one does not make
+/// light a hot site.
+#[test]
+fn one_odd_photosite_beside_does_not_decide() {
+    let hot = [(20, 18, 200.0), (20, 19, 2000.0)];
+    let groups = resting(8, 0, lamp(|_, _| 20.0), &hot);
+    let (sites, _) = recurring(&groups, travel(1.5));
+    assert!(places(&sites).contains(&(20, 18)), "{sites:?}");
+
+    let dead = [(20, 19, -1e5)];
+    let groups = resting(8, 0, lamp(mirror(3000.0, 0.5, 1.2)), &dead);
+    let (sites, left) = recurring(&groups, travel(1.5));
+    assert!(!places(&sites).contains(&(20, 18)), "{sites:?}");
+    assert!(left.light >= 1, "{left:?}");
+}
+
+/// Red touches a green site on one axis and blue on the other, and each is read
+/// against its own colour: on red skin the two lie far apart.
+#[test]
+fn a_green_site_is_judged_by_red_and_blue_apart() {
+    let skin = [4000.0, 1000.0, 100.0];
+    let scene = glint_on(skin, 1500.0, 1.2, (21.0, 18.0));
+    let groups = resting(8, 0, scene, &[]);
+    let shares: Vec<f32> = groups
+        .iter()
+        .flatten()
+        .filter(|s| (s.x, s.y) == (21, 18))
+        .filter_map(|s| s.light)
+        .collect();
+    assert_eq!(shares.len(), 8);
+    // White light: about as much beside the site as on it, or more.
+    assert!(shares.iter().all(|s| *s > 0.5), "{shares:?}");
+}
+
+/// Six mapped sites, five of them round one: too few plain neighbours are
+/// left to tell its excess from light. Such a sample keeps what it reads.
+#[test]
+fn without_plain_neighbours_no_hole_is_made() {
+    let near = RING.iter().take(5);
+    let near: Vec<_> = near.map(|(dx, dy)| (20 + dx, 18 + dy)).collect();
+    let mut sites: Vec<_> = near
+        .iter()
+        .map(|(x, y)| (*x as u32, *y as u32, 350.0, 450.0))
+        .collect();
+    sites.push((20, 18, 350.0, 450.0));
+    let m = map(&sites);
+    let i = 18 * W + 20;
+    for ground in [20.0, 600.0, 3000.0] {
+        for excess in [0.0, 400.0] {
+            let mut hot: Vec<_> = near
+                .iter()
+                .map(|(x, y)| (*x as usize, *y as usize, 400.0))
+                .collect();
+            hot.push((20, 18, excess));
+            let d = shot(&mut Rng(5), (0.0, 0.0), |_, _| ground, &hot);
+            let after = repaired(&m, &d).0[i];
+            assert_eq!(after, d[i], "{excess} DN on {ground}");
+        }
+    }
+}
+
+/// A sample that reads less than the mapped excess cannot hold it, whatever its
+/// neighbours do: a quiet site in a dark gap between bright sides.
+#[test]
+fn a_quiet_site_in_a_dark_gap_is_left_alone() {
+    let gap = |x: f32, _: f32| if (x - 20.0).abs() < 1.0 { 40.0 } else { 1240.0 };
+    let m = map(&[(20, 18, 340.0, 460.0)]);
+    let i = 18 * W + 20;
+    let d = shot(&mut Rng(3), (0.0, 0.0), gap, &[]);
+    // The ring alone does not rule the excess out.
+    let sigma = noise().sigma(CfaPlane::R, 1240.0 + 460.0);
+    let ring: Vec<f32> = RING
+        .iter()
+        .map(|(dx, dy)| f32::from(d[(18 + dy) as usize * W + (20 + dx) as usize]))
+        .collect();
+    let mean = ring.iter().sum::<f32>() / 8.0;
+    let scatter = ring.iter().map(|v| (v - mean).powi(2)).sum::<f32>() / 7.0;
+    let over = 40.0 - 1240.0;
+    assert!(over > 340.0 - STAND_OUT_SIGMA * (sigma * sigma + scatter).sqrt());
+    assert_eq!(repaired(&m, &d).0[i], d[i]);
 }

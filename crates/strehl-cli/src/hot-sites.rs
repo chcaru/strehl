@@ -26,7 +26,9 @@ use anyhow::{Context, Result, bail};
 use rayon::prelude::*;
 use sha2::Digest;
 use strehl_core::align::Cx;
-use strehl_core::hot_sites::{HotSites, MIN_GROUPS, SAMPLED_GROUPS, recurring, stand_outs};
+use strehl_core::hot_sites::{
+    HotSites, MIN_GROUPS, SAMPLED_GROUPS, lamp_colour, recurring, stand_outs,
+};
 use strehl_core::noise::NoiseModel;
 use strehl_core::warpmap::WarpMap;
 
@@ -362,6 +364,7 @@ fn find(
     let t = std::time::Instant::now();
     let mut lists = Vec::with_capacity(sampled.len());
     let mut shape = None;
+    let mut no_white = false;
     for i in sampled {
         let files = four(groups, &paths[*i]).context("a sampled group lost its members")?;
         let frames: Vec<strehl_raw::Frame> = files
@@ -377,7 +380,15 @@ fn find(
         }
         shape = Some(a);
         let views = [0, 1, 2, 3].map(|k| frames[k].hot_site_samples());
-        lists.push(stand_outs(&views, noise));
+        let white = frames[0].wb_gains();
+        no_white |= white.is_none();
+        lists.push(stand_outs(&views, noise, lamp_colour(white)));
+    }
+    if no_white {
+        eprintln!(
+            "hot sites       : no white balance in the frames; the lamp is taken for one that red, \
+             green and blue photosites answer to alike"
+        );
     }
     let a = shape.context("no group was sampled")?;
     // Where the picture lies on a site, from the placement of each sampled
