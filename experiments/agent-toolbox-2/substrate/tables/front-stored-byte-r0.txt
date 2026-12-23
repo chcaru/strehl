@@ -1,0 +1,25 @@
+rule 'the haze rule of another lane' moves the picture by: 99 % 1618.719 DN, 99.9 % 10122.87 DN, most 106828 DN, over 1 DN and 1 %: 39.8250 %
+t 3 (as computed) 'today': 99 % 0.304 DN, 99.9 % 2.71 DN, most 132 DN, over 1 DN and 1 %: 0.0036 %
+t 3 (as computed) 'exponent halved': 99 % 31.532 DN, 99.9 % 272.80 DN, most 2527 DN, over 1 DN and 1 %: 1.6550 %
+t 3 (as computed) 'contrast floor 4-8 %': 99 % 0.182 DN, 99.9 % 1.89 DN, most 64 DN, over 1 DN and 1 %: 0.0021 %
+t 3 (as computed) 'planes 0-62 at nothing': 99 % 0.723 DN, 99.9 % 5.09 DN, most 582 DN, over 1 DN and 1 %: 0.3726 %
+t 3 (as computed) 'prefer dark (a bad rule)': 99 % 33.799 DN, 99.9 % 1489.59 DN, most 83506 DN, over 1 DN and 1 %: 1.8011 %
+t 3 (as computed) 'the haze rule of another lane': 99 % 0.230 DN, 99.9 % 3.13 DN, most 208 DN, over 1 DN and 1 %: 0.0730 %
+t 4 (as computed) 'today': 99 % 0.035 DN, 99.9 % 0.33 DN, most 64 DN, over 1 DN and 1 %: 0.0013 %
+t 4 (as computed) 'exponent halved': 99 % 11.370 DN, 99.9 % 97.36 DN, most 1078 DN, over 1 DN and 1 %: 0.1863 %
+t 4 (as computed) 'contrast floor 4-8 %': 99 % 0.020 DN, 99.9 % 0.20 DN, most 53 DN, over 1 DN and 1 %: 0.0010 %
+t 4 (as computed) 'planes 0-62 at nothing': 99 % 0.156 DN, 99.9 % 2.58 DN, most 578 DN, over 1 DN and 1 %: 0.2210 %
+t 4 (as computed) 'prefer dark (a bad rule)': 99 % 11.801 DN, 99.9 % 722.91 DN, most 82118 DN, over 1 DN and 1 %: 0.9707 %
+t 4 (as computed) 'the haze rule of another lane': 99 % 0.026 DN, 99.9 % 0.29 DN, most 58 DN, over 1 DN and 1 %: 0.0244 %
+t 3 (stored, evidence in a byte) 'today': 99 % 73.884 DN, 99.9 % 850.69 DN, most 18230 DN, over 1 DN and 1 %: 11.1101 %
+t 3 (stored, evidence in a byte) 'exponent halved': 99 % 66.578 DN, 99.9 % 733.50 DN, most 8583 DN, over 1 DN and 1 %: 9.5554 %
+t 3 (stored, evidence in a byte) 'contrast floor 4-8 %': 99 % 79.203 DN, 99.9 % 906.83 DN, most 18398 DN, over 1 DN and 1 %: 12.8125 %
+t 3 (stored, evidence in a byte) 'planes 0-62 at nothing': 99 % 74.920 DN, 99.9 % 850.69 DN, most 18230 DN, over 1 DN and 1 %: 11.6086 %
+t 3 (stored, evidence in a byte) 'prefer dark (a bad rule)': 99 % 114.640 DN, 99.9 % 2377.95 DN, most 83318 DN, over 1 DN and 1 %: 11.9689 %
+t 3 (stored, evidence in a byte) 'the haze rule of another lane': 99 % 81.100 DN, 99.9 % 904.86 DN, most 18581 DN, over 1 DN and 1 %: 13.9052 %
+t 3 (stored, evidence in two bytes) 'today': 99 % 20.512 DN, 99.9 % 138.14 DN, most 567 DN, over 1 DN and 1 %: 6.8175 %
+t 3 (stored, evidence in two bytes) 'exponent halved': 99 % 38.226 DN, 99.9 % 301.61 DN, most 2589 DN, over 1 DN and 1 %: 7.3402 %
+t 3 (stored, evidence in two bytes) 'contrast floor 4-8 %': 99 % 27.863 DN, 99.9 % 184.83 DN, most 6682 DN, over 1 DN and 1 %: 8.7778 %
+t 3 (stored, evidence in two bytes) 'planes 0-62 at nothing': 99 % 21.292 DN, 99.9 % 140.35 DN, most 616 DN, over 1 DN and 1 %: 7.6473 %
+t 3 (stored, evidence in two bytes) 'prefer dark (a bad rule)': 99 % 89.834 DN, 99.9 % 1919.97 DN, most 83709 DN, over 1 DN and 1 %: 10.5598 %
+t 3 (stored, evidence in two bytes) 'the haze rule of another lane': 99 % 30.387 DN, 99.9 % 184.09 DN, most 1353 DN, over 1 DN and 1 %: 9.4263 %

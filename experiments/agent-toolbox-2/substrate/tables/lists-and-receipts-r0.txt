@@ -1,0 +1,88 @@
+rect 0 of 1792 x 1408, 131 planes, 8 levels
+seconds over 131 planes: read and analyse 34.5, seven folds 16.1, both lists 5.0
+level 0: planes over the gate at a place, mean 17.0, median 11, 99 % 65; runs kept 2.24; list writes a plane and place 0.1022
+level 1: planes over the gate at a place, mean 69.5, median 67, 99 % 131; runs kept 4.93; list writes a plane and place 0.3113
+level 2: planes over the gate at a place, mean 126.0, median 131, 99 % 131; runs kept 4.77; list writes a plane and place 0.4569
+level 3: planes over the gate at a place, mean 131.0, median 131, 99 % 131; runs kept 2.15; list writes a plane and place 0.5116
+level 4: planes over the gate at a place, mean 131.0, median 131, 99 % 131; runs kept 1.32; list writes a plane and place 0.6149
+level 5: planes over the gate at a place, mean 131.0, median 131, 99 % 131; runs kept 1.10; list writes a plane and place 0.6875
+level 6: planes over the gate at a place, mean 131.0, median 131, 99 % 131; runs kept 1.01; list writes a plane and place 0.7257
+the default here against the device's own planes: 99 % 0.313 DN, 99.9 % 0.82 DN, most 1 DN, over 1 DN and 1 %: 0.0246 %
+the same with the device's planes moved by one (must fail): 99 % 4933.826 DN, 99.9 % 58324.11 DN, most 305010 DN, over 1 DN and 1 %: 78.7070 %
+rule 'exponent halved' moves the picture by: 99 % 462.601 DN, 99.9 % 5137.52 DN, most 47155 DN, over 1 DN and 1 %: 39.1291 %
+rule 'exponent 10' moves the picture by: 99 % 1581.000 DN, 99.9 % 4738.79 DN, most 15954 DN, over 1 DN and 1 %: 28.4645 %
+rule 'contrast floor 4-8 %' moves the picture by: 99 % 741.603 DN, 99.9 % 5068.21 DN, most 79388 DN, over 1 DN and 1 %: 34.1750 %
+rule 'planes 0-62 at nothing' moves the picture by: 99 % 86.055 DN, 99.9 % 851.45 DN, most 3004 DN, over 1 DN and 1 %: 17.2604 %
+rule 'prefer dark (a bad rule)' moves the picture by: 99 % 2524.948 DN, 99.9 % 24603.90 DN, most 251772 DN, over 1 DN and 1 %: 33.6889 %
+rule 'planes 0-62 left out' moves the picture by: 99 % 146.764 DN, 99.9 % 1339.76 DN, most 33277 DN, over 1 DN and 1 %: 18.8994 %
+lists: planes 2, every plane from level 4, 'today': 99 % 0.000 DN, 99.9 % 0.01 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+lists: planes 2, every plane from level 4, 'exponent halved': 99 % 382.973 DN, 99.9 % 4964.80 DN, most 45794 DN, over 1 DN and 1 %: 30.1496 %
+lists: planes 2, every plane from level 4, 'exponent 10': 99 % 236.812 DN, 99.9 % 1651.52 DN, most 13086 DN, over 1 DN and 1 %: 9.0127 %
+lists: planes 2, every plane from level 4, 'contrast floor 4-8 %': 99 % 366.125 DN, 99.9 % 5459.50 DN, most 75571 DN, over 1 DN and 1 %: 23.8605 %
+lists: planes 2, every plane from level 4, 'planes 0-62 at nothing': 99 % 16.819 DN, 99.9 % 145.32 DN, most 2279 DN, over 1 DN and 1 %: 8.6443 %
+lists: planes 2, every plane from level 4, 'prefer dark (a bad rule)': 99 % 1750.266 DN, 99.9 % 23290.94 DN, most 251012 DN, over 1 DN and 1 %: 27.0052 %
+lists: planes 2, every plane from level 4, 'planes 0-62 left out': 99 % 11.877 DN, 99.9 % 86.12 DN, most 2038 DN, over 1 DN and 1 %: 7.4610 %
+lists: planes 4, every plane from level 4, 'today': 99 % 0.000 DN, 99.9 % 0.01 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+lists: planes 4, every plane from level 4, 'exponent halved': 99 % 238.592 DN, 99.9 % 3082.21 DN, most 25132 DN, over 1 DN and 1 %: 22.0554 %
+lists: planes 4, every plane from level 4, 'exponent 10': 99 % 178.500 DN, 99.9 % 1187.91 DN, most 5928 DN, over 1 DN and 1 %: 5.8605 %
+lists: planes 4, every plane from level 4, 'contrast floor 4-8 %' [4430,3248: 24.5 for 23.8] [4430,3280: 26.3 for 26.3] [5774,2576: 80.5 for 62.0] [4238,3088: 25.3 for 24.1] [4654,1776: 23.9 for 20.0] [6350,3750: 56.4 for 46.8] [6558,3552: 11.1 for 12.4]: 99 % 299.034 DN, 99.9 % 4589.98 DN, most 59002 DN, over 1 DN and 1 %: 21.5934 %
+lists: planes 4, every plane from level 4, 'planes 0-62 at nothing': 99 % 13.942 DN, 99.9 % 124.61 DN, most 866 DN, over 1 DN and 1 %: 7.6844 %
+lists: planes 4, every plane from level 4, 'prefer dark (a bad rule)': 99 % 1004.325 DN, 99.9 % 15809.84 DN, most 226745 DN, over 1 DN and 1 %: 19.2556 %
+lists: planes 4, every plane from level 4, 'planes 0-62 left out': 99 % 9.596 DN, 99.9 % 71.76 DN, most 867 DN, over 1 DN and 1 %: 6.6101 %
+lists: planes 8, every plane from level 4, 'today': 99 % 0.001 DN, 99.9 % 0.02 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+lists: planes 8, every plane from level 4, 'exponent halved': 99 % 123.785 DN, 99.9 % 1668.70 DN, most 12708 DN, over 1 DN and 1 %: 14.3027 %
+lists: planes 8, every plane from level 4, 'exponent 10': 99 % 125.856 DN, 99.9 % 913.81 DN, most 4647 DN, over 1 DN and 1 %: 2.5209 %
+lists: planes 8, every plane from level 4, 'contrast floor 4-8 %': 99 % 215.826 DN, 99.9 % 3425.91 DN, most 39881 DN, over 1 DN and 1 %: 18.2102 %
+lists: planes 8, every plane from level 4, 'planes 0-62 at nothing': 99 % 10.719 DN, 99.9 % 113.00 DN, most 709 DN, over 1 DN and 1 %: 6.2950 %
+lists: planes 8, every plane from level 4, 'prefer dark (a bad rule)': 99 % 256.023 DN, 99.9 % 6630.62 DN, most 120701 DN, over 1 DN and 1 %: 10.8206 %
+lists: planes 8, every plane from level 4, 'planes 0-62 left out': 99 % 7.280 DN, 99.9 % 62.74 DN, most 460 DN, over 1 DN and 1 %: 5.4131 %
+lists: runs 2, every plane from level 4, 'today': 99 % 0.000 DN, 99.9 % 0.00 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+lists: runs 2, every plane from level 4, 'exponent halved': 99 % 358.036 DN, 99.9 % 4882.11 DN, most 45821 DN, over 1 DN and 1 %: 32.0318 %
+lists: runs 2, every plane from level 4, 'exponent 10': 99 % 224.813 DN, 99.9 % 1632.61 DN, most 13115 DN, over 1 DN and 1 %: 10.0129 %
+lists: runs 2, every plane from level 4, 'contrast floor 4-8 %': 99 % 310.018 DN, 99.9 % 5296.38 DN, most 50866 DN, over 1 DN and 1 %: 17.0158 %
+lists: runs 2, every plane from level 4, 'planes 0-62 at nothing': 99 % 5.823 DN, 99.9 % 48.72 DN, most 2588 DN, over 1 DN and 1 %: 3.3783 %
+lists: runs 2, every plane from level 4, 'prefer dark (a bad rule)': 99 % 1163.223 DN, 99.9 % 19776.66 DN, most 249563 DN, over 1 DN and 1 %: 24.6940 %
+lists: runs 2, every plane from level 4, 'planes 0-62 left out': 99 % 4.413 DN, 99.9 % 47.58 DN, most 2588 DN, over 1 DN and 1 %: 2.8198 %
+lists: runs 4, every plane from level 4, 'today': 99 % 0.000 DN, 99.9 % 0.00 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+lists: runs 4, every plane from level 4, 'exponent halved': 99 % 345.273 DN, 99.9 % 4876.00 DN, most 45821 DN, over 1 DN and 1 %: 31.7456 %
+lists: runs 4, every plane from level 4, 'exponent 10': 99 % 224.165 DN, 99.9 % 1632.61 DN, most 13115 DN, over 1 DN and 1 %: 9.9105 %
+lists: runs 4, every plane from level 4, 'contrast floor 4-8 %' [4430,3248: 23.9 for 23.8] [4430,3280: 26.3 for 26.3] [5774,2576: 62.6 for 62.0] [4238,3088: 33.7 for 24.1] [4654,1776: 20.3 for 20.0] [6350,3750: 46.9 for 46.8] [6558,3552: 12.4 for 12.4]: 99 % 276.270 DN, 99.9 % 5288.46 DN, most 50866 DN, over 1 DN and 1 %: 13.5928 %
+lists: runs 4, every plane from level 4, 'planes 0-62 at nothing': 99 % 4.417 DN, 99.9 % 39.68 DN, most 2595 DN, over 1 DN and 1 %: 2.2919 %
+lists: runs 4, every plane from level 4, 'prefer dark (a bad rule)': 99 % 1048.312 DN, 99.9 % 19624.73 DN, most 249558 DN, over 1 DN and 1 %: 23.7900 %
+lists: runs 4, every plane from level 4, 'planes 0-62 left out': 99 % 3.344 DN, 99.9 % 38.18 DN, most 2595 DN, over 1 DN and 1 %: 1.8968 %
+level 0: places where what the list misses is certainly under 1 % of the weight; 'today' 2 planes 48.2 %; 'today' 4 planes 88.3 %; 'today' 8 planes 98.1 %; 'contrast floor 4-8 %' 2 planes 47.8 %; 'contrast floor 4-8 %' 4 planes 87.7 %; 'contrast floor 4-8 %' 8 planes 97.6 %
+level 1: places where what the list misses is certainly under 1 % of the weight; 'today' 2 planes 1.4 %; 'today' 4 planes 40.9 %; 'today' 8 planes 74.6 %; 'contrast floor 4-8 %' 2 planes 1.2 %; 'contrast floor 4-8 %' 4 planes 39.7 %; 'contrast floor 4-8 %' 8 planes 68.0 %
+level 2: places where what the list misses is certainly under 1 % of the weight; 'today' 2 planes 0.1 %; 'today' 4 planes 15.1 %; 'today' 8 planes 51.4 %; 'contrast floor 4-8 %' 2 planes 0.0 %; 'contrast floor 4-8 %' 4 planes 14.8 %; 'contrast floor 4-8 %' 8 planes 50.0 %
+level 3: places where what the list misses is certainly under 1 % of the weight; 'today' 2 planes 0.0 %; 'today' 4 planes 6.3 %; 'today' 8 planes 42.6 %; 'contrast floor 4-8 %' 2 planes 0.0 %; 'contrast floor 4-8 %' 4 planes 6.2 %; 'contrast floor 4-8 %' 8 planes 42.1 %
+level 4: places where what the list misses is certainly under 1 % of the weight; 'today' 2 planes 0.0 %; 'today' 4 planes 1.1 %; 'today' 8 planes 36.9 %; 'contrast floor 4-8 %' 2 planes 0.0 %; 'contrast floor 4-8 %' 4 planes 1.1 %; 'contrast floor 4-8 %' 8 planes 36.9 %
+level 5: places where what the list misses is certainly under 1 % of the weight; 'today' 2 planes 0.0 %; 'today' 4 planes 0.0 %; 'today' 8 planes 13.9 %; 'contrast floor 4-8 %' 2 planes 0.0 %; 'contrast floor 4-8 %' 4 planes 0.0 %; 'contrast floor 4-8 %' 8 planes 13.9 %
+level 6: places where what the list misses is certainly under 1 % of the weight; 'today' 2 planes 0.0 %; 'today' 4 planes 0.0 %; 'today' 8 planes 0.2 %; 'contrast floor 4-8 %' 2 planes 0.0 %; 'contrast floor 4-8 %' 4 planes 0.0 %; 'contrast floor 4-8 %' 8 planes 0.2 %
+adjoints of 7 places in 0.043 s
+receipt 4430,3248: the planes' shares add to -105.825 DN; the fold before its clamp -105.825; after it 23.947; least and greatest captured 23.8, 1288.8
+   by level [22.3, 76.3, -129.3, -100.1, -182.0, -194.1, 142.8, 258.3]
+   by plane 114: +49.1, 113: +44.3, 112: +35.0, 56: -33.5, 115: +31.5, 59: -28.8, 57: -28.1, 58: -25.8, 60: -25.7, 55: -23.4
+   by ten planes 0: -0.0, 10: +0.2, 20: +0.7, 30: +19.6, 40: +106.2, 50: -203.3, 60: -108.8, 70: -67.6, 80: -28.3, 90: -14.5, 100: -10.3, 110: +192.8, 120: +7.3, 130: +0.1
+receipt 4430,3280: the planes' shares add to -592.806 DN; the fold before its clamp -592.806; after it 26.293; least and greatest captured 26.3, 1967.3
+   by level [3.4, -108.6, -253.7, -297.8, -435.4, 15.2, 219.0, 265.3]
+   by plane 114: +82.5, 73: -77.0, 74: -67.5, 113: +65.9, 72: -64.8, 75: -59.8, 76: -58.0, 77: -53.1, 112: +51.4, 115: +49.7
+   by ten planes 0: +0.0, 10: +0.0, 20: +0.0, 30: +0.3, 40: +0.2, 50: +9.3, 60: -135.9, 70: -511.2, 80: -116.2, 90: -37.8, 100: -83.4, 110: +272.2, 120: +9.5, 130: +0.1
+receipt 5774,2576: the planes' shares add to 27.259 DN; the fold before its clamp 27.259; after it 67.238; least and greatest captured 24.5, 866.4
+   by level [67.4, 20.7, -112.9, -211.2, 0.4, -258.0, -493.8, 1014.6]
+   by plane 101: +21.2, 100: +21.0, 99: +20.3, 98: +15.3, 87: -14.9, 97: +14.8, 88: -13.6, 86: -12.7, 73: +12.4, 69: +12.3
+   by ten planes 0: -0.0, 10: -0.0, 20: -0.1, 30: -0.1, 40: -0.2, 50: -0.6, 60: +40.5, 70: +40.1, 80: -105.9, 90: +24.7, 100: +62.3, 110: -14.8, 120: -18.2, 130: -0.4
+receipt 4238,3088: the planes' shares add to 15.092 DN; the fold before its clamp 15.092; after it 21.577; least and greatest captured 18.0, 332.1
+   by level [0.6, 15.5, -4.3, -47.0, -116.6, -14.3, -31.6, 212.8]
+   by plane 112: +9.2, 113: +7.0, 110: +5.8, 117: +4.7, 111: +3.8, 119: +3.5, 64: +3.1, 63: +2.9, 118: +2.8, 65: +2.7
+   by ten planes 0: +0.1, 10: +0.1, 20: +0.1, 30: +0.2, 40: +0.3, 50: +4.6, 60: +17.5, 70: -15.3, 80: -17.1, 90: -14.2, 100: -6.0, 110: +36.7, 120: +7.8, 130: +0.2
+receipt 4654,1776: the planes' shares add to -23.678 DN; the fold before its clamp -23.678; after it 14.765; least and greatest captured 14.8, 119.7
+   by level [-0.0, 5.6, 6.4, -18.0, -29.2, -34.8, -629.9, 676.2]
+   by plane 96: +14.3, 95: +14.2, 94: +14.1, 97: +13.9, 93: +13.6, 98: +13.4, 92: +13.4, 91: +12.2, 99: +12.0, 90: +11.9
+   by ten planes 0: -55.8, 10: -50.6, 20: -45.2, 30: -41.7, 40: -37.8, 50: -33.9, 60: -14.3, 70: -4.0, 80: +59.4, 90: +133.0, 100: +26.9, 110: +36.2, 120: +4.0, 130: -0.0
+receipt 6350,3750: the planes' shares add to 131.333 DN; the fold before its clamp 131.333; after it 131.333; least and greatest captured 26.7, 513.4
+   by level [-4.5, -1.5, 21.4, 44.9, -95.8, -77.8, 44.5, 200.0]
+   by plane 98: +20.5, 97: +12.7, 99: +12.4, 96: +12.3, 101: +7.1, 130: -5.9, 19: +5.5, 100: +5.2, 21: +4.9, 20: +4.8
+   by ten planes 0: +1.2, 10: +26.0, 20: +31.5, 30: +3.8, 40: -0.2, 50: -0.2, 60: -0.5, 70: -1.4, 80: -0.9, 90: +66.9, 100: +28.2, 110: -1.0, 120: -16.2, 130: -5.9
+receipt 6558,3552: the planes' shares add to -27.161 DN; the fold before its clamp -27.161; after it 8.454; least and greatest captured 8.5, 243.9
+   by level [0.5, -2.1, 11.5, -22.4, -50.0, -114.6, -8.3, 158.3]
+   by plane 98: +19.9, 99: +16.6, 97: +8.3, 100: +7.7, 96: +7.2, 101: +6.0, 23: -4.4, 25: -4.3, 24: -4.2, 26: -3.9
+   by ten planes 0: +8.2, 10: +3.2, 20: -36.8, 30: -18.3, 40: -4.9, 50: -2.4, 60: -2.5, 70: -4.5, 80: -8.6, 90: +47.2, 100: +6.3, 110: -11.8, 120: -2.3, 130: -0.0
