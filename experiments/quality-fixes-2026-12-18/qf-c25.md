@@ -1,7 +1,8 @@
 # Candidate 25: the rule of relative evidence joined to main, off by default
 
 > **Status: joined, proved, packaged as `desktop-525a1b1d3f5a7df5` and timed. With the switch off it is about 3 % slower than
-> candidate 24 on later renders (section 9), so rule 51 is not met for an install. The cause is unexplained. Not merged, not installed. One
+> candidate 24 on later renders (section 9), so rule 51 is not met for an install. The cause
+> is the graphics driver, not the code (section 9.2); the times without it are owed. Not merged, not installed. One
 > commit has not been read by an independent reviewer (section 2).**
 
 Lane `impl/qf-c25`, from main `2115915b5`, row `quality-fixes-qf-c25-2026-12-22`. Main's code there is candidate
@@ -277,14 +278,45 @@ known value, no input changed. Fold trace on. Median wall seconds, lowest to hig
   cannot speak for or against the layout.
 - **Not memory:** the peaks are alike. With the switch off the rule allocates two stand-in buffers of one word on the
   device and nothing else (VERIFIED by reading).
-- **So it is this candidate's program.** The dragonfly takes about 6 % more CPU time for the same picture. Of about
-  70,000 functions some 600 differ; the rest are the same code at other addresses (`fncmp.py`).
-- **Open:** whether changed code is slower, or unchanged code that only moved. The next step is a profile of both programs.
+- **So it comes with this candidate's program.** The dragonfly took about 6 % more CPU time for the same picture.
+
+### 9.2 The cause: the graphics driver compiles the new shader again in the background (MEASURED)
+
+Four later dragonfly renders, two of each program, with a sampler beside them (`sample.py`, `prof25.py`,
+`results/profile.txt`). Thousand million processor cycles:
+
+| Where | Candidate 24 | This package, off |
+| --- | --- | --- |
+| Strehl's own code | 669, 681 | 668, 676 |
+| of it, functions that differ between the two programs | 1.3, 2.5 | 1.4, 2.5 |
+| NVIDIA's shader compiler (`nvgpucomp64.dll`) | 1.9, 2.0 | **50.7, 46.5** |
+| NVIDIA's driver (`nvoglv64.dll`) | 6.8, 9.5 | 21.1, 20.8 |
+| `ntdll.dll` | 248, 249 | 271, 260 |
+
+- **The code of the rule costs nothing with the switch off.** Strehl's own code takes the same time. The functions that
+  differ are 0.2 % of it, alike in both. `Cargo.lock` is the same in both sources (VERIFIED). So no build with symbols
+  was made.
+- **What takes the time:** some seconds into a render the driver starts to compile the fold's shader once more, on about
+  one thread, though the render has loaded its kept shader file. A later render ended before the driver was done, and the
+  next one began again.
+- **It comes from the shader being new to this PC, not from what is in it.** A small program that only works the shader
+  shows the same work for this shader, for candidate 24's, and for candidate 24's with one line added that does nothing
+  (`loop.py`, `results/loop.txt`).
+- **It has since stopped by itself** (`prof2.py`, `results/profile-later.txt`). Later dragonfly renders of this package, in
+  order: 42 in the compiler; then, after a sampled first render in which the driver ran for 46 s and finished, and the small
+  program's runs, **1.3 and 1.2**, as candidate 24 has it. Which of those runs settled it was not found out. The morning's
+  48 device renders and the first of the extra ones had not.
+- **What a PC would see:** after any change of the fold's shader, later renders are 0.4 to 1.0 s slower until the driver has
+  finished. How many renders that takes was not measured. Candidates that leave the shader alone do not show it.
+
+**Not explained by this:** the dragonfly's one CPU fold, 953 s against 924. The device does not fold there. One run each.
+
+**Not yet shown:** wall times of this package after the driver settled, on a quiet PC.
 
 ## 10. Owed
 
-**For this candidate, with the rule off:** the 3 % on later renders explained and removed, or
-accepted by the owner (section 9.1); the independent reading of the join, the additions and `c6943fc54`; then the install.
+**For this candidate, with the rule off:** the times once the driver has settled, and the
+dragonfly on the CPU fold again (section 9.2); the independent reading of the join, the additions and `c6943fc54`; then the install.
 
 ### Owed before any default
 
