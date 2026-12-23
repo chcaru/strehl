@@ -361,11 +361,23 @@ device in a shuffled order (seed 25122302), on a quiet PC, all undisturbed, mast
 
 - The arms overlap on every stack. The dragonfly's processor time is alike as well: 250 to 252 s against 247 to 256. In the
   morning it was 246 to 254 against 262 to 267.
-- With three runs an arm, a cost under about 1 % could not be seen.
+- **What this rules out** (the independent reading's figures, DERIVED): over the three stacks together a cost over about 1 %.
+  On one stack alone only a cost over 2 to 4 %.
 - So on the device fold the switch at "off" shows no cost for later renders. First renders and the switch at "on" were not
   timed again.
 
-**Not yet shown:** whether the dragonfly's 29 s on the CPU fold repeat (`timing-6.txt`).
+**The rows** of the last two sessions, with processor seconds and the processor's clock, are in `results/timing-b.jsonl`. **The
+pictures and masters of all timed renders were deleted** after their hashes were taken. The commands, hashes and logs' figures
+are kept, and the three captures are still there.
+
+**Not yet shown:** whether the dragonfly's 29 s on the CPU fold repeat. Candidate 25 is not installed: candidate 26 is this
+candidate with the Plate tool, and the four renders run on its package. **How they are read was fixed before they run**, by the
+independent reading. The means of the two runs of each program are compared:
+
+- within 1 %: closed;
+- off slower by more than 1 % in both halves of the order: a real cost, and one render of each program is sampled before an
+  install;
+- anything else: drift, and two more pairs.
 
 ### 9.3 For later candidates
 
