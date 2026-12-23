@@ -1,0 +1,11 @@
+master 4752 x 3168, heals in the recipe 2
+control: same recipe twice                     inside         0  outside         0 (  0.00 %)  max outside      0 of 65535  farthest     0 px
+one heal on/off, Relief 0                      inside       765  outside        11 (  0.00 %)  max outside     21 of 65535  farthest     2 px
+one heal on/off, Relief 1                      inside      1092  outside   7495543 ( 49.79 %)  max outside    783 of 65535  farthest  2514 px
+one region +0.5 stop, Relief 0                 inside     64825  outside         0 (  0.00 %)  max outside      0 of 65535  farthest     0 px
+one region +0.5 stop, Relief 1                 inside     66425  outside   6848134 ( 45.49 %)  max outside     42 of 65535  farthest  2986 px
+dye, the recipe as it is                       inside      3955  outside         0 (  0.00 %)  max outside      0 of 65535  farthest     0 px
+dye, glints 0.8                                inside      3955  outside        24 (  0.00 %)  max outside   2352 of 65535  farthest    32 px
+dye, Relief 1                                  inside      3987  outside   5805849 ( 38.57 %)  max outside   9415 of 65535  farthest  3180 px
+11.7 s
+exit 0  11.8 s  peak 1.28 GB

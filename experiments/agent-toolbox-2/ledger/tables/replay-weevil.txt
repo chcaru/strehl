@@ -1,0 +1,11 @@
+512 px region,   0 region entries:   28.54 ms
+512 px region,   1 region entries:   22.75 ms
+512 px region,  10 region entries:   22.84 ms
+512 px region,  32 region entries:   27.42 ms
+512 px region,  64 region entries:   35.34 ms
+512 px region, 125 region entries:   46.86 ms
+whole picture, 16 bit: 1.34 s
+SHA-256 of 14751 tiles of 64 px: 13 ms
+ground contract over the whole picture: 9337 tiles all black, 7 ms
+4.4 s
+exit 0  4.5 s  peak 1.84 GB

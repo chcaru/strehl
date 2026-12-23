@@ -1,0 +1,14 @@
+classes, share of the picture %: {0: 31.394, 1: 0.266, 2: 68.34}
+class map 2 bits, deflate: 145.0 kB, 0.21 s
+class map as an AV1 picture: 352.4 kB, 2.18 s, equal True
+Web size share map: 10.2 kB; pixels with a share between 0 and 1: 2058, wholly healed 10471
+underlay: 160274 healed px (0.266 %), 16 bit exact 733 kB (36.6 bits a px)
+  finished and captured differ at 160727 px, 1121 of them outside the marked pixels
+  as an 8-bit picture of 149 tiles of 64 px at quality 90: 150 kB
+  the real export is 26.1 MB
+top boxes of the export: [('ftyp', 24), ('meta', 304), ('mdat', 26119257)]
+  the export                                   Pillow/libavif a44230fbb4bfd543                   ffmpeg f6d4449d663bd055
+  channel at the end                           Pillow/libavif a44230fbb4bfd543                   ffmpeg f6d4449d663bd055
+  before mdat, offsets not moved (must fail)   Pillow/libavif refused (ValueError)               ffmpeg refused
+  channel read back from the file equals the map: True
+TIFF: first page unchanged True ; pages 2 ; Pillow opens (2376, 1584)
