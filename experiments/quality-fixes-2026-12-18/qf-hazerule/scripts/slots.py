@@ -80,16 +80,24 @@ class Slots:
         s.S += o.S
         s.plain += o.plain
 
-    def finish(s, r0, k, lo, hi):
-        """(den > 0, the bands' weighted mean)"""
-        t = ((s.M / Q.GATE - lo) / (hi - lo)).clamp(0, 1).double()
+    def gains(s, r0, k, lo, hi):
+        """(ramp, what each slot is multiplied by)"""
+        t = ((s.M / Q.GATE - lo) / (hi - lo)).clamp(0, 1)
         r = torch.cat([node(s.held(), s.npo) / s.M, torch.full((1, *s.M.shape), s.tail)])
-        g = torch.exp((r / r0).clamp(1e-4, 1).double().log() * k * t).float()
+        return t, torch.exp((r / r0).clamp(1e-4, 1).double().log() * k * t.double()).float()
+
+    def weighed(s, r0, k, lo, hi):
+        """den and the num, scaled by the greatest slot's den; today's plain sums where the ramp is 0"""
+        t, g = s.gains(r0, k, lo, hi)
         big = s.S[:, 0].amax(0).clamp(min=1e-38)
         v = torch.zeros_like(s.plain)
         for i in range(s.live + 1):
             v += g[i] * (s.S[i] / big)
-        v = torch.where(t > 0, v, s.plain)
+        return torch.where(t > 0, v, s.plain)
+
+    def finish(s, r0, k, lo, hi):
+        """(den > 0, the bands' weighted mean)"""
+        v = s.weighed(r0, k, lo, hi)
         ok = v[0] > 0
         return ok, torch.where(ok, v[1:] / torch.where(ok, v[0], torch.ones(())), torch.zeros(())) * 65536
 

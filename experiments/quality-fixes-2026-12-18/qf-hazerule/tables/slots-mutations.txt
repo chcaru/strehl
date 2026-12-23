@@ -1,0 +1,58 @@
+== n + LIVE as u32 <= top -> n + (LIVE as u32) < top
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6
+test evidence_slots::tests::evidence_slots_window ... FAILED
+test evidence_slots::tests::evidence_slots_do_not_depend_on_order_or_halves ... FAILED
+test evidence_slots::tests::evidence_slots_weigh_as_the_reference ... FAILED
+test evidence_slots::tests::evidence_slots_hold_the_reference_sums_bit_for_bit ... FAILED
+test evidence_slots::tests::evidence_slots_act_as_the_exact_rule_at_a_near_r0 ... FAILED
+test result: FAILED. 1 passed; 5 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.22s
+error: test failed, to rerun pass `-p strehl-core --lib`
+== TAIL_RATIO: f32 = 1.0 / 16.0 -> TAIL_RATIO: f32 = 1.0 / 4.0
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6
+test evidence_slots::tests::evidence_slots_window ... FAILED
+test evidence_slots::tests::evidence_slots_weigh_as_the_reference ... FAILED
+test evidence_slots::tests::evidence_slots_act_as_the_exact_rule_at_a_near_r0 ... FAILED
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.23s
+error: test failed, to rerun pass `-p strehl-core --lib`
+== [(n, 1.0 - share), (n + 1, share)] -> [(n, share), (n + 1, 1.0 - share)]
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6
+test evidence_slots::tests::evidence_slots_do_not_depend_on_order_or_halves ... FAILED
+test evidence_slots::tests::evidence_slots_hold_the_reference_sums_bit_for_bit ... FAILED
+test evidence_slots::tests::evidence_slots_weigh_as_the_reference ... FAILED
+test evidence_slots::tests::evidence_slots_act_as_the_exact_rule_at_a_near_r0 ... FAILED
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.20s
+error: test failed, to rerun pass `-p strehl-core --lib`
+==                 *h = 0.0; ->                 let _ = &h;
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6
+test evidence_slots::tests::evidence_slots_do_not_depend_on_order_or_halves ... FAILED
+test evidence_slots::tests::evidence_slots_hold_the_reference_sums_bit_for_bit ... FAILED
+test evidence_slots::tests::evidence_slots_weigh_as_the_reference ... FAILED
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.40s
+error: test failed, to rerun pass `-p strehl-core --lib`
+==     rise(other, others, both); ->     let _ = &mut *other;
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6
+test evidence_slots::tests::evidence_slots_do_not_depend_on_order_or_halves ... FAILED
+test evidence_slots::tests::evidence_slots_hold_the_reference_sums_bit_for_bit ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.20s
+error: test failed, to rerun pass `-p strehl-core --lib`
+== NODES_PER_OCTAVE: u32 = 2 -> NODES_PER_OCTAVE: u32 = 4
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6
+test evidence_slots::tests::evidence_slots_window ... FAILED
+test evidence_slots::tests::evidence_slots_hold_the_reference_sums_bit_for_bit ... FAILED
+test evidence_slots::tests::evidence_slots_weigh_as_the_reference ... FAILED
+test evidence_slots::tests::evidence_slots_act_as_the_exact_rule_at_a_near_r0 ... FAILED
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.69s
+error: test failed, to rerun pass `-p strehl-core --lib`
+== if power.is_nan() || power <= 0.0 -> if power < -1.0
+exit 101
+   Compiling strehl-core v0.1.0-alpha.6
+test evidence_slots::tests::evidence_slots_under_the_ramp_leave_todays_sums ... FAILED
+test evidence_slots::tests::evidence_slots_weigh_as_the_reference ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.67s
+error: test failed, to rerun pass `-p strehl-core --lib`

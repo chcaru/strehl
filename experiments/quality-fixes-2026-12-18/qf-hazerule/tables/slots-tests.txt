@@ -1,0 +1,11 @@
+   Compiling strehl-core v0.1.0-alpha.6
+test evidence_slots::tests::evidence_slots_window ... ok
+ramp 0, on it, 1: [9, 12, 59]; gains at most 13 last places apart
+test evidence_slots::tests::evidence_slots_weigh_as_the_reference ... ok
+test evidence_slots::tests::evidence_slots_hold_the_reference_sums_bit_for_bit ... ok
+test evidence_slots::tests::evidence_slots_under_the_ramp_leave_todays_sums ... ok
+at most 0.000233 DN apart, bound 0.010490, bands up to 1000 DN
+test evidence_slots::tests::evidence_slots_do_not_depend_on_order_or_halves ... ok
+acts as r0 0.4030 to 0.5325; far planes at most 2^-48.0
+test evidence_slots::tests::evidence_slots_act_as_the_exact_rule_at_a_near_r0 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 915 filtered out; finished in 1.54s

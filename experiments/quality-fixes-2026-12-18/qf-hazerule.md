@@ -1,6 +1,7 @@
 # Relative evidence across planes, built into the fold
 
-> **Status, 2026-12-22: design decided, stage 0b run, nothing built.** In the replay the form a fold can
+> **Status, 2026-12-22: design decided, stage 0b run, the slots' arithmetic written in Rust but called by
+> nothing.** In the replay the form a fold can
 > compute holds every pass line, with 2 nodes an octave and levels 2 to the base. One control that was meant
 > to be worse held them too, so the test does not show that the finer details of the form matter. No switch
 > exists. The default picture does not change. Author-run, not reviewed.
@@ -119,11 +120,59 @@ r0 0.4 instead of 0.5 crosses the same line, 5643 against 5520.
   four nodes an octave. The order of the planes and the split into halves change the result by at most
   0.0004 DN on bands of 400 DN. Under the ramp the result is today's, to the bit.
 
+## Stage 1, first piece: the slots in Rust
+
+`crates/strehl-core/src/evidence-slots.rs`, a module of pure functions. Nothing calls it, so no picture changes.
+Settled: 2 nodes an octave with the split, the tail at r = 1/16. The node count is one constant.
+
+- `add` puts a plane into a place, `rise` moves nodes that leave the window into the tail, `join` adds a half-stack,
+  `Rule::gains` gives what each slot is multiplied by at the end, `weigh` makes the sums. Where the ramp is 0,
+  `gains` gives nothing and the caller uses today's sums.
+- **Golden vectors.** `evidence-slots-golden.txt` holds 40 made places of 10 planes, written by
+  `qf-hazerule/scripts/golden.py` from `slots.py`. Greatest evidence, slots, plain sums, joined halves, ramp, and the
+  weighed sums under the reference's gains are the same bits. The gains themselves are up to 13 last places
+  apart. The reference takes the power in f64, the module in f32, as a device will; the bound tested is
+  1 + 4 |ln g| last places. `slots.py` was split into smaller functions for this; its self-check prints the same.
+- **Order and halves**: 400 made places of 40 planes, five ways to deal them, at most 0.0002 DN from one f64 sum
+  that knows the greatest evidence beforehand. The bound tested is 0.0105 DN, for bands up to 1000 DN.
+- **Under the ramp** the result is today's, to the bit.
+- **The rule acts** as the exact one with r0 0.4030 to 0.5325; planes far below keep at most 2^-48.
+- Seven broken versions each fail at least one test (`qf-hazerule/tables/slots-mutations.txt`): window off by
+  one, tail at 1/4, shares swapped, a slot not cleared, the other half not raised, four nodes, no test of the ramp.
+- One addition to the reference: ln g is not let under -60, as for the fold's own weight. It is only reached over
+  k 28 at r0 0.5.
+
+`weigh` divides a place's sums by their greatest weight to stay in range. So only the quotient means anything:
+two half-stacks must be joined as slots and then weighed, never added after weighing.
+
+MEASURED with `cargo test --locked --jobs 6 -p strehl-core --lib evidence_slots -- --nocapture`, debug and release.
+
+### Next: the CPU fold calls it (not started)
+
+Line numbers are of `crates/strehl-core/src/pyramid.rs` at main `f3b9660e6`.
+
+1. **State.** `BandMerge` (2195) gets, for each chosen level, the greatest evidence and the slots (`SLOTS` x 13
+   floats a place, a place's floats side by side), empty when the switch is off. Also in `reset_for_reuse` (3492)
+   and `accumulator_floats` (3459). Not in `planning_accumulator_floats` (3438): that would move the chunks and with
+   them today's bytes.
+2. **Each plane.** In `add_frame_with_gain_impl`: at k = 1, before `fused_pooled_level` (3907), `ws.ev_next` is e on
+   level 1. Reduce it once more there into a buffer of its own, and again at each coarser level down to the
+   base. In `accumulate_level` (4247), after today's sums, which stay, call `evidence_slots::add` for each place
+   with that e and the terms w and w (L / 65536) of all planes. The base goes through the same function (4165)
+   with today's base weight.
+3. **The finish.** `absorb` (4416) calls `evidence_slots::join`. In `finish_with_report` (4813), before num / den, take
+   `Rule::gains` and `weigh` at each place, today's sums where there are none. The two half-stacks need one
+   greatest evidence before either is finished: raise both with `evidence_slots::rise`, at `merge_cmd.rs` 11907
+   for the device and in its `None` arm for the CPU. The full stack is weighed from the joined slots.
+
+First test of the wiring: a small stack through `BandMerge` against `slots.py`'s `bands`, and the switch unset
+against today's bits.
+
 ## Not done
 
 This judged the approximation, not the rule, on one capture on which the rule was tuned. The replay leaves out
 the site lift and is not the device.
 
-Everything after that: the switch in the CPU fold and the device fold, unset renders
+Everything after that: the slots' wiring into the fold, the switch in the CPU fold and the device fold, unset renders
 with unchanged bytes, the whole jewel beetle. Before any default: other subjects, an independent review and
 timings.
