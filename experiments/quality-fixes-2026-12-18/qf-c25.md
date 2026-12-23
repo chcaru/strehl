@@ -309,9 +309,33 @@ Four later dragonfly renders, two of each program, with a sampler beside them (`
 - **What a PC would see:** after any change of the fold's shader, later renders are 0.4 to 1.0 s slower until the driver has
   finished. How many renders that takes was not measured. Candidates that leave the shader alone do not show it.
 
-**Not explained by this:** the dragonfly's one CPU fold, 953 s against 924. The device does not fold there. One run each.
+**Not explained by this: the dragonfly on the CPU fold.** 924 s for candidate 24, 953 with the rule off, 952 with it on.
+That is one run an arm, but the two runs of this package agree. By the renders' own traces (MEASURED):
+
+| Stage | Candidate 24 | Off | On |
+| --- | --- | --- | --- |
+| Preview pass, fold | 100.5 s | 100.3 s | 99.2 s |
+| Final pass, fold | **796.0 s** | **825.2 s** | **825.5 s** |
+
+- All of the difference is in the fold of the final pass. The close-up's CPU fold does not show it (section 9).
+- **With `STREHL_GPU_FOLD=off` nothing of the device runs** (VERIFIED by reading; not by looking at a running process). The
+  fold is not attached to the device, and its shader is not loaded. The group check and the restoration's convolution test
+  the same switch. The gather, the finish and the highlight fusion on the device belong to the device fold. Both
+  renders' logs say "gpu fold : off" and "convolved (CPU, its tiles)".
+- So the driver's compile is not a likely cause here. If it were, samples of such a render would show `nvgpucomp64.dll` and
+  `nvoglv64.dll` loaded and taking cycles. If the code is the cause, the extra cycles would be in `strehl-cli.exe`.
 
 **Not yet shown:** wall times of this package after the driver settled, on a quiet PC.
+
+### 9.3 For later candidates
+
+- **What an install can bring.** After an install that changes a shader, the driver may compile in the background for some
+  renders. On this PC later renders were 0.4 to 1.0 s slower until it settled. Nothing in Strehl's code needs mending for
+  it. Whether the install's own check run could settle the driver is an open question, not a task.
+- **A rule for the timing plan.** When a candidate changes a shader, settle the driver before timing: some renders, or the
+  small program (`warm.rs`). Then sample one later render and see that the driver's compiler is as quiet as with the old
+  program (about 1 to 2 thousand million cycles here). Only then time. How many renders it takes is not known, so the
+  sample decides and not a count.
 
 ## 10. Owed
 
