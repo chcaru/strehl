@@ -425,9 +425,8 @@ and "The author's own points" (the hair).** No new measurement is needed.
 4. **"Nothing in speed when unused."** That is a pass line, not a result. No whole render has been
    timed, and each render will write one small file. "It must cost nothing" would be true.
 
-Smaller: 1,526 DN is the replay's figure; the author's box in the picture has 1,145. Decision 2 costs
-the owner an evening or more of marking faults by eye, which only section 12 says; the length is not
-known.
+Smaller: 1,526 DN is the replay's figure; the author's box in the picture has 1,145. Decision 2 also
+asks the owner to mark every fault on one stack by eye, which only section 12 says.
 
 **The eight decisions** can each be answered in a word. Eight is right. Two notes: in 5, "if no" should
 say that heals stay in Develop as they are today; 7 asks two things at once, as I had advised, and the
