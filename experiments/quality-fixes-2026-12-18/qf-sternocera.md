@@ -11,7 +11,9 @@ It serves [2026-12-light-source.md](../../docs/proposals/2026-12-light-source.md
 scuffed; the white backing keeps light from being lost through the sheet. **The lamp:** Schott KL 1500 LCD at its highest
 level, 6, aperture E, both by the owner's words. So this is the most it gives with the guides where they stood. It drew
 202 to 203 W and had been lit by the owner for an unknown time. **The camera:** single frames, f/8, ISO 100, focus 59523 as found.
-Whether the polarisers were still crossed was not asked.
+The polarisers were
+on the lens and on the light guides, crossed by hand as for the first beetle (the owner's word, asked afterwards). The
+crossing changes a little each time it is set.
 
 **Eleven frames**, in `C:\strehl-scratch\impl\rig\caps\sternocera\`: `stack-1798003947104-651` (1/30, 1/8, 1/2, 2 s) and
 `stack-1798003982809-651` (1.6 s three times, 1/60, 1/250, 1/1000 s, 1.6 s). All eleven match the size and SHA-256 the
@@ -72,3 +74,23 @@ minute, not the few minutes that were asked for.
   showed the lamp off. The direct cut then read it off at 0 W. Whether the host had switched it late or the cut did is
   not known, because the driver did not read the plug in between. The cause is not known either: plug reads have failed
   before. The driver now waits 30 s, reads the plug, then cuts it.
+
+## A first look at the beetle (2026-12-22)
+
+Three single frames, 1.6, 6 and 25 s, f/8, ISO 100, `peek.py`; read by `peek-look.py`. Folder
+`caps/sternocera/stack-1798006279660-651`. Restored in full; the host's own "lamp off" took 7 s this time.
+
+| Body, green, one site | 6 s | 25 s | First beetle, 6 s, plane 54 |
+| --- | --- | --- | --- |
+| Electrons, 10th, 50th, 90th percentile | 27, 62, 312 | 105, 244, 1,235 | 43, 168, 710 |
+| Share of clipping, median | 0.16 % | 0.62 % | 0.43 % |
+| Signal over noise, median (DERIVED, injected model) | 7 | 15 | 13 |
+| Sites at the clip | 6 | 2,788 | 3 |
+
+- **1.45 stops darker than the first beetle in the median** (MEASURED), 0.7 to 1.45 over the three percentiles. Smoothed
+  light, so blur moves the median less than it moves the glints. At 1.6 s no site clips.
+- **The focus was far off on the wing cases.** The clip counts are therefore lower bounds. The host puts the lens back to 59523,
+  the place it remembers, whatever was set by hand.
+- The discs of out-of-focus glints are up to about 280 px wide. On the first beetle such discs of about 210 px stood
+  2,400 focus units from their focus. By that rule the wing cases lie near 62,500 to 63,000 (DERIVED, rough), if they are
+  the nearer part. The lens ends at 63,487.
