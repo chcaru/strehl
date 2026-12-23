@@ -1,0 +1,12 @@
+== weevil
+pivot with the heal -5.228243, without -5.228333; hold 1.48091817, without 1.48099756
+Relief as it is                    gain moved at 63.06 % of pixels, farthest 2514 px; most, in % of light, to 64 / 256 / 1024 / 2048 px and beyond: 1.178 0.549 0.103 0.0072 0.0054
+the filter alone, pivot pinned     gain moved at 99.91 % of pixels, farthest 2514 px; most, in % of light, to 64 / 256 / 1024 / 2048 px and beyond: 18.417 4.961 0.874 0.7355 0.7394
+6.5 s
+exit 0  6.6 s  peak 1.18 GB
+== scarab
+pivot with the heal -5.654007, without -5.653912; hold 1.77610004, without 1.77642417
+Relief as it is                    gain moved at 75.57 % of pixels, farthest 3164 px; most, in % of light, to 64 / 256 / 1024 / 2048 px and beyond: 3.618 0.075 0.021 0.0209 0.0210
+the filter alone, pivot pinned     gain moved at 47.72 % of pixels, farthest 1703 px; most, in % of light, to 64 / 256 / 1024 / 2048 px and beyond: 3.918 0.098 0.040 0.0019 0.0000
+7.6 s
+exit 0  7.6 s  peak 1.18 GB

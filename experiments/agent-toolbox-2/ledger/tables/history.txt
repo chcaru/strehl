@@ -1,0 +1,19 @@
+threads 32
+
+100 entries: 0.06 MB as text (574 bytes each), 0.01 MB packed; made 0.3 ms; 10.2 us a signature
+  read 0.1 ms on 1 thread, 0.2 on all; hashes and chain 0.05 ms
+  signatures: only the last 0.025 ms; each one 2 ms on 1 thread, 0.2 on all; batch 1 on 1
+  state 0.00 ms; with one entry off 0.00 ms; index of tiles 0.4 ms, deepest 5; who moved this place 0.0001 ms
+  one changed byte in the middle: refused
+
+1000 entries: 0.58 MB as text (576 bytes each), 0.15 MB packed; made 2.2 ms; 10.1 us a signature
+  read 1.4 ms on 1 thread, 1.1 on all; hashes and chain 0.17 ms
+  signatures: only the last 0.025 ms; each one 25 ms on 1 thread, 1.4 on all; batch 7 on 1
+  state 0.05 ms; with one entry off 0.05 ms; index of tiles 2.9 ms, deepest 26; who moved this place 0.0000 ms
+  one changed byte in the middle: refused
+
+10000 entries: 5.78 MB as text (578 bytes each), 1.49 MB packed; made 26.0 ms; 10.1 us a signature
+  read 19.8 ms on 1 thread, 14.4 on all; hashes and chain 1.34 ms
+  signatures: only the last 0.031 ms; each one NaN ms on 1 thread, 16.1 on all; batch 72 on 1
+  state 0.92 ms; with one entry off 0.92 ms; index of tiles 15.2 ms, deepest 223; who moved this place 0.0001 ms
+  one changed byte in the middle: refused
