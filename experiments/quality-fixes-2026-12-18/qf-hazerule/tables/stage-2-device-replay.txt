@@ -1,0 +1,21 @@
+dfly r0 finish3, rule on the device against the replay: median 0.0001 DN, 99 % 0.278, most 3.8 DN at picture 7804,1030 (device 943, replay 939, default 773); over 1 DN and 1 %: 0.0053 % of the px [slots]
+dfly r0 finish3, rule on the device against the replay: median 0.0517 DN, 99 % 94.053, most 1610.4 DN at picture 6118,2808 (device 24839, replay 26450, default 21773); over 1 DN and 1 %: 5.8919 % of the px [exact]
+     the rule against the default there: median 1.978 DN, 99 % 3022.7, most 28254 DN
+dfly r1 finish3, rule on the device against the replay: median 0.0000 DN, 99 % 0.318, most 0.9 DN at picture 7808,1306 (device 729, replay 730, default 460); over 1 DN and 1 %: 0.0000 % of the px [slots]
+dfly r1 finish3, rule on the device against the replay: median 0.0759 DN, 99 % 106.670, most 1553.0 DN at picture 8342,1528 (device 13396, replay 14949, default 4710); over 1 DN and 1 %: 4.5520 % of the px [exact]
+     the rule against the default there: median 2.334 DN, 99 % 3846.5, most 29863 DN
+dfly r2 finish3, rule on the device against the replay: median 0.0001 DN, 99 % 0.035, most 0.1 DN at picture 3198,3198 (device 234, replay 234, default 235); over 1 DN and 1 %: 0.0000 % of the px [slots]
+dfly r2 finish3, rule on the device against the replay: median 0.0211 DN, 99 % 41.528, most 7007.9 DN at picture 2728,2520 (device 58389, replay 65397, default 44637); over 1 DN and 1 %: 4.3995 % of the px [exact]
+     the rule against the default there: median 1.188 DN, 99 % 623.1, most 20344 DN
+ggs r0 finish3, rule on the device against the replay: median 0.0004 DN, 99 % 0.040, most 0.1 DN at picture 4224,2662 (device 54350, replay 54350, default 54077); over 1 DN and 1 %: 0.0000 % of the px [slots]
+ggs r0 finish3, rule on the device against the replay: median 0.1784 DN, 99 % 35.319, most 682.4 DN at picture 5112,2880 (device 7541, replay 8224, default 4088); over 1 DN and 1 %: 1.8173 % of the px [exact]
+     the rule against the default there: median 6.054 DN, 99 % 1421.1, most 15029 DN
+ggs r1 finish3, rule on the device against the replay: median 0.0011 DN, 99 % 0.108, most 0.2 DN at picture 4736,4372 (device 1164, replay 1164, default 929); over 1 DN and 1 %: 0.0000 % of the px [slots]
+ggs r1 finish3, rule on the device against the replay: median 0.3449 DN, 99 % 182.228, most 3237.4 DN at picture 4904,4656 (device 128425, replay 125188, default 135953); over 1 DN and 1 %: 6.1497 % of the px [exact]
+     the rule against the default there: median 17.745 DN, 99 % 5041.8, most 62527 DN
+gs r0 finish3, rule on the device against the replay: median 0.0000 DN, 99 % 0.093, most 0.2 DN at picture 4426,3456 (device 3324, replay 3324, default 2216); over 1 DN and 1 %: 0.0000 % of the px [slots]
+gs r0 finish3, rule on the device against the replay: median 0.0000 DN, 99 % 114.721, most 2875.5 DN at picture 4312,3728 (device 18120, replay 20996, default 14790); over 1 DN and 1 %: 10.4863 % of the px [exact]
+     the rule against the default there: median 0.460 DN, 99 % 2897.2, most 18907 DN
+gs r1 finish3, rule on the device against the replay: median 0.0000 DN, 99 % 0.086, most 0.2 DN at picture 3198,4224 (device 9, replay 9, default 9); over 1 DN and 1 %: 0.0000 % of the px [slots]
+gs r1 finish3, rule on the device against the replay: median 0.0000 DN, 99 % 24.386, most 777.8 DN at picture 2952,4824 (device 15785, replay 16563, default 12028); over 1 DN and 1 %: 2.2481 % of the px [exact]
+     the rule against the default there: median 0.000 DN, 99 % 6133.5, most 24162 DN

@@ -306,7 +306,7 @@ show 30 to 34. The replay was taken apart level by level there (`scripts/patch-c
   planes'. That plane 0's evidence there is noise is ARGUED.
 - No other setting tried removes it: `r0` 0.35 to 0.8 gives 91 to 66 DN, a ramp from 2 to 4 floors 48 DN,
   and that ramp had failed the review. These were tried after the cause was seen.
-- A next step would be to let the rule act at level 1 too. That is not tried.
+- The rule at level 1 too is not a cure: the review tried it and the patch still reads 61 DN.
 
 ### Cost, not a timing
 
@@ -319,11 +319,90 @@ scale -165.0 ppm).
 The render's log calls the fold "bit-identical to the CPU fold" with the rule on as well. That line comes
 from the self-test, which does not try the rule. The tests above show it on made stacks only.
 
+### The dark line and the ground of the beetle
+
+- **The dark line round the two flakes goes: 20.8 % of the outline to 1.1 %**; the raws read 0.9 % (MEASURED on
+  the restored masters with the glint lane's `line.py`). Levels 2 to 4 give 1.3 %.
+- **The ground stays black.** In the finished export 99.783 % of the bare ground is exactly black without the rule
+  and 99.787 % with it, and no new shape shows at 100 times the light (`scripts/ground-export.py`).
+
+## Stage 2: three more subjects
+
+Device fold, levels 2 to the base, ramp 0.7 to 1.4, each beside its unset render, then the restoration and an HDR
+export with the subject's own edits. The unset masters have the hashes they had to have.
+
+| Subject | Unset master | Master with the rule |
+| --- | --- | --- |
+| dragonfly's wings, 151 planes | `754588422a1482eb` | `7604644d4cfde9a6` |
+| green-gold scarab | `704a43aa6ca53337` | `f701f9b6987ff075` |
+| green scarab | `af2f8af5f5405132` | `a56a529ffdb90b84` |
+
+**The device does what the review's replay did.** Over the review's seven rectangles 99 % of the px lie within 0.32 DN,
+and the worst is 3.8 DN on 939 (dragonfly, picture 7804,1030). Its default differs from the replay by as much. The
+figures are for the replay with the same slots (`tables/stage-2-device-replay.txt`).
+
+### Gains
+
+| MEASURED | dragonfly | green-gold | green |
+| --- | --- | --- | --- |
+| At-risk skin, error E | 0.516 to 0.123 | 0.545 to 0.087 | 0.540 to 0.418 |
+| At-risk skin, light off | 20.0 to 7.5 % | 16.6 to 1.7 % | 22.3 to 14.4 % |
+| Skin the default holds, error E | 0.071 to 0.065 | 0.077 to 0.065 | 0.092 to 0.084 |
+| Light back / lost, picture px | 37052 / 796 | 17804 / 324 | 35320 / 2128 |
+| False light gone / new, picture px | 6656 / 3220 | 36 / 0 | 116 / 104 |
+
+The first three rows are read before the restoration, against captured sharp planes; the last two after it, against the
+glint review's reference scans.
+
+| Light over the raws after the restoration, sum | default | rule |
+| --- | --- | --- |
+| dragonfly, tail plate 9304,1872 | 0.908 | 0.998 |
+| green-gold, band 4544,2464 | 0.764 | 0.945 |
+| green, 3888,5136 | 0.602 | 0.796 |
+| green, 4590,3750 | 0.596 | 0.794 |
+| green, 2740,4512 | 0.583 | 0.944 |
+
+The green scarab's column is weak in absolute terms: the fit of its colours to camera green is 9 % low in the median
+and spreads from 0.81 to 1.14. The two arms can be compared with each other.
+
+By eye, at native scale:
+
+- Green-gold skin at 4960,4608: a flat green strip along both edges has its grain again. The clearest gain of all.
+- Dragonfly: the wing's speckle and its thin cross veins come back; red veins turn white; a coloured blur at 5415,1602
+  goes; the square steps at the edges of glints go.
+- Green scarab: the holes in the glint at 2712,4502 fill, and hairs on the edge show whole.
+
+### Harms
+
+- **The two discs on the dragonfly show after the restoration.** At 6772,1247 the light goes from 1597 to 3489 DN, at
+  7819,1412 from 2163 to 3968. Both are in the default, smaller and fainter. In the picture each is one more pale blob
+  among many. They are 2392 of the 3220 px of new false light.
+- **One new faint patch lies on the green scarab's ground**, below the edge at 3620,5340: about 0.03 nits where the
+  default is black. The ground key does not take it away. It shows only in a raised crop. Whether a
+  captured plane has it was not checked.
+- **Else the ground is as black as before.** Exactly black: dragonfly 99.991 to 99.993 %, green-gold 99.302 to 99.292 %,
+  green 99.279 to 99.261 %. Other new light looked at there is the tips of hairs and veins.
+- **The dark line on these three is not judged.** The count over every bright thing gives 27.3 and 28.3 %, 35.1 and
+  36.5 %, 41.4 and 41.5 %, and 33 and 31 % on the whole beetle. On grain it counts the grain. By eye no line
+  appears at the two places where the count rises most, 4612,2475 (green-gold) and 2712,4502 (green).
+- **Px with a colour at or under 0** go from 495651 to 528715 on the dragonfly and from 5277414 to 5472342 on the
+  green-gold scarab. On the green scarab they fall, 7069302 to 6963855. Where they lie was not looked at.
+- **Weak texture:** of the texture the default holds, only 6 blocks on all three lie between 1.4 and 2 floors, too few for
+  a figure. The place with the most loss under 0.35 floors on the green-gold scarab (4600,4200, 13
+  blocks, E +0.093) shows no loss by eye at ten times the light; the dragonfly's (8600,1800) shows more
+  grain with the rule. The review's rise at known truth still stands.
+
+Device memory: the fold needs 5566 MB against 5121 MB. Tables: `tables/stage-2-after.txt`, `stage-2-ground.txt`,
+`stage-2-outline-beetle.txt`. Scripts: `after.py`, `against-review.py`, `ground-export.py`. Crops: `crops/stage-2/dfly`,
+`ggs`, `gs`, with the same captions file.
+
 ## Not done
 
-One capture only, the one on which the rule was tuned. Owed before any default:
+Not cleared for default: the review found no setting that passes all its lines. Owed before one:
 
-- other subjects, and an independent review of this stage,
+- an independent review of this stage, and the subjects kept unseen,
+- the rule and the glint fix in one render,
+- the discs: a glint out of focus wins the finest levels, which this rule takes as truth,
 - timings by rule 51,
 - the yellow patch: level 1's own fault, and the far plane that keeps its weight,
 - the self-test of a device, and a whole render on the CPU fold with the rule,
