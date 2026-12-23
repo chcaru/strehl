@@ -1,11 +1,11 @@
 # Relative evidence across planes, built into the fold
 
-> **Status, 2026-12-22: design decided, stage 0b run, the rule built into the CPU fold, with no switch yet.**
-> Only tests turn it on. The default picture does not change. On a made stack the fold gives the bands of the
-> replay, and on a made fault it brings the lost texture back. In the replay the form a fold can compute held
+> **Status, 2026-12-22: built behind a switch that is off by default, on the CPU fold and the device fold.**
+> Unset, three renders have their old bytes. With the switch on, the device gives the CPU's bits on made
+> stacks. Whole renders with the rule are the next section to be written. In the replay the form a fold can compute held
 > every pass line, with 2 nodes an octave and levels 2 to the base. One control that was meant to be worse held
-> them too, so the test does not show that the finer details of the form matter. No capture has been rendered
-> with the rule in the fold, and nothing is timed. Author-run, not reviewed.
+> them too, so the test does not show that the finer details of the form matter. Nothing is timed. Author-run, not
+> reviewed.
 
 Lane `impl/qf-hazerule`, from main `f3b9660e6`, row `quality-fixes-qf-hazerule-2026-12-22`.
 
@@ -188,19 +188,57 @@ What the tests show (MEASURED, debug build):
 - `cargo test --locked --jobs 6 -p strehl-core --lib`: 915 passed, 0 failed, 13 ignored. Before the
   change 908 and 13; the seven more are the new tests. In a release build the evidence tests give the same figures.
 
-### Next
+## Stage 1, third piece: the switch
 
-1. **The switch**, `STREHL_PYRAMID_COARSE_EVIDENCE=relative`, with a stop on a misspelt value, the refusals, the preview
-   of lateral colour left off, and the setting in the stack's record. Every merge of a render has to be built
-   with the rule, the scratch merges of the chunks too: `absorb` stops at a mixed pair.
-2. **`merge_cmd.rs`.** Where the CPU finishes the halves one by one (11928 at `f3b9660e6`),
-   `merge.share_relative_evidence(&mut odd)` before `merge.finish`. The full stack is then finished from the absorbed slots.
-3. **The device fold**, then its bits against the CPU, then renders with the switch unset, timings and memory.
+`STREHL_PYRAMID_COARSE_EVIDENCE=relative` asks for the rule. Unset or `off` is today's fold. Any other
+value stops the program with a reason. The stack command puts the rule into its merge configuration, so
+every chunk and half-stack has it. Both halves are finished under one greatest evidence.
+
+- **The lateral-colour preview folds without the rule**, and the log says so.
+- **Refused for now**, each with its reason in words: source-region repair, session fusion, depth-guided
+  fusion, coarse bands that are averaged, a hull per level, and whatever the outside fold refuses. The
+  render of the jewel beetle at the desktop's settings meets none of them.
+- **The record** of a render names the rule only when it is on. No restoration cutoff of such a render
+  is kept for another one.
+- **The desktop cannot turn it on.** It strips every `STREHL_` name it does not set itself.
+- The preview's store keys hold every `STREHL_` name, so the first render with the switch runs the
+  preview once more.
+- **For the experiment only:** `STREHL_PYRAMID_COARSE_EVIDENCE_SWEEP` takes other numbers for the rule
+  (`r0=0.5,k=16,ramp=0.7:1.4,coarsest=4`). It must be taken out before any merge to main.
+
+## Stage 1, fourth piece: the device fold
+
+The design note let the host compute what each slot is multiplied by. This was not needed: the shader
+has the fold's own logarithm and power, which give the CPU's bits. So everything runs on the device, and
+only a host merge that keeps sums reads the slots back.
+
+- Three kernels in `fold.wgsl`: `rel_add` (one plane into the slots), `rel_join` (the other half),
+  `rel_resolve` (the finish). `crates/strehl-gpu/src/relative-evidence.rs` holds the layout and the
+  calls.
+- Each accumulator has a buffer of its own, at binding 12. With the rule off it is a stand-in of 16
+  bytes and no new kernel runs. The memory estimate and the binding limit count the slots.
+- **GPU against CPU** (`cargo test -p strehl-gpu --test fold relative_evidence -- --ignored`), MEASURED:
+  12 planes with and without the site lift and 4 planes, levels 2 to the base, 2 only, and 2 to 3. Two
+  halves, two chunks. Every slot, every greatest evidence, both halves' pictures and the full stack are
+  the same bits. The input has places under, on and past the ramp, and sums that moved into the tail.
+- **Broken on purpose**, MEASURED (`qf-hazerule/tables/device-mutations.txt`): eleven broken versions of
+  the device path each fail that test. One passed at first, a join that leaves out what the other half
+  moves into its tail. The test always shared the greatest evidence before it joined, so nothing was
+  left to move. A case that joins without sharing was added.
+- **Unset, the renders have their old bytes**, MEASURED on the device fold at the desktop's settings
+  (`qf-hazerule/scripts/lane.py`): jewel beetle pass 1 `d8cc0d6c4dcadf16`, pass 2 `66d7ee0917e0b69e`,
+  green-gold scarab of 15 November `704a43aa6ca53337`. `byte-freeze` holds its five frozen renders.
+- **Other checks**, MEASURED: `strehl-core` 917 passed, 0 failed, 13 ignored; all `strehl-gpu` tests,
+  the ignored ones too; the switch's four tests in `strehl-cli`; clippy names no place in the new files;
+  `--features multi-stack` compiles; `scripts/check-defaults.py` differs from main by the switch's two
+  rows. The whole `strehl-cli` suite was not run.
+- **Not covered:** the program's self-test, which decides whether a device may fold, does not try the
+  rule. This is owed before any default. So is a whole render on the CPU fold with the rule: a four-shot
+  stack does not fit this PC's memory that way.
 
 ## Not done
 
 This judged the approximation, not the rule, on one capture on which the rule was tuned. The replay leaves out
 the site lift and is not the device.
 
-Everything after that: the switch, the device fold, unset renders with unchanged bytes, the whole jewel beetle. Before any default: other subjects, an independent review and
-timings.
+Still owed: renders with the rule on. Before any default: other subjects, an independent review and timings.
