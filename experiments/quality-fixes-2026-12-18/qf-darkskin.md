@@ -163,17 +163,17 @@ the edits. A switch per photograph would have to be a file of its own.
 
 ## 6. Plan for stage 2, if the root says so
 
-1. **Try to break the rule first** (half a day). New subjects: the butterfly, the razor, a close tile,
+1. **Try to break the rule first**. New subjects: the butterfly, the razor, a close tile,
    and a hairy leg over open ground. The butterfly's master is no longer kept and needs a render. Stop
    if a true gap over 5000 px and a skin piece cross.
-2. **Build** in `strehl-edit` beside `ground-key.rs`, default off (one day): the pass on 4 px cells, the
+2. **Build** in `strehl-edit` beside `ground-key.rs`, default off: the pass on 4 px cells, the
    mask, its use in the key's stage, tests that a tile equals the whole and that off is identical.
-3. **Desktop and `develop`** (half a day): the same switch in both, worked out once on opening and again
+3. **Desktop and `develop`**: the same switch in both, worked out once on opening and again
    when the key's slider comes to rest. Not on every step of a drag.
-4. **Proof** (half a day): the eight pictures through the program, export against view, off against today.
+4. **Proof**: the eight pictures through the program, export against view, off against today.
 5. **To be timed, nothing has been:** opening, the key's slider, export, and peak memory.
 
-About two and a half days, then a review. The engine's own `result.tiff` keys its ground separately and
+For an agent about half a day, most of it builds, renders and waiting for the lock (ARGUED), then a review. The engine's own `result.tiff` keys its ground separately and
 would keep its loss until the same rule is added there.
 
 **Not done.** No replay through the program itself; the arms are the port's. No subject with a hand
