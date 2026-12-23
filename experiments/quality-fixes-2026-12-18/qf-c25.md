@@ -325,6 +325,31 @@ That is one run an arm, but the two runs of this package agree. By the renders' 
 - So the driver's compile is not a likely cause here. If it were, samples of such a render would show `nvgpucomp64.dll` and
   `nvoglv64.dll` loaded and taking cycles. If the code is the cause, the extra cycles would be in `strehl-cli.exe`.
 
+**What of this candidate runs in that fold with the rule off** (read from the change; nothing was built or run for it):
+
+| Where | What is new | How often |
+| --- | --- | --- |
+| `BandMerge::add_frame…` | two asserts on "is the rule on" | once a frame |
+| the same | one test at level 1 | once a frame |
+| `accumulate_relative` | a call that returns at once | once a level, 8 a frame |
+| `BandMerge`, `FrameWorkspace`, `MergeConfig` | one pointer; two empty lists; one optional setting | once a merge or thread |
+| `absorb`, `reset`, `release…` | one test each | a few times a render |
+| `finish` | the resolve of a coefficient became a closure that takes `num` and `den` | once a coefficient, at the end |
+
+- No test was added inside a loop over pixels or planes while frames are folded, and no buffer is allocated or cleared.
+  The two loops that do the work, `fused_pooled_level` and `accumulate_level`, have the same source.
+- The one changed loop over coefficients is in `finish`. It belongs to "collapse+write": 21.2 s in both programs.
+- **The size does not fit a cost of the change (DERIVED).** 29 s over 151 frames is 0.19 s a frame. Both stacks fold planes of
+  4752 x 3168 at 8 levels. The same cost would add 12 s to the close-up's 64 frames, and the close-up's fold was 1.5 s
+  faster. It would add 3.7 s to the dragonfly's preview of 19 frames, which was 0.2 s faster.
+- **A step whose source did not change was slower as well (MEASURED):** adding the glint layer, 20.2 s against 21.2 and 21.2.
+  That is 5 %, more than the fold's 3.7 %. On the close-up the same step was within 1.3 %.
+- **The order was not balanced.** The three dragonfly folds ran one after the other: off, on, candidate 24 last. A slow
+  change of the PC over that hour would look the same. The host's readings (load, other programs, free memory) show none.
+- Still possible: the compiler laid out or inlined unchanged source in another way. The source cannot show that.
+
+So no mend is proposed. `timing-6.txt` runs the two programs in the order 24, off, off, 24.
+
 **Not yet shown:** wall times of this package after the driver settled, on a quiet PC.
 
 ### 9.3 For later candidates
