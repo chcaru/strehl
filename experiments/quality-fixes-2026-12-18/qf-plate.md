@@ -22,7 +22,9 @@ an insect upright, centred, on black, could not be made in Strehl without a step
   (MEASURED).
 - **The added black does not change the animal** where the photograph's edge is upright in the frame: 0
   pixels differ. A tilted edge is an exception of one pixel, with its number below; it is not mended.
-- **Not measured yet:** how smooth the turning is. That needs an idle PC and is owed.
+- **Turning is about as smooth as before**, with the photograph now moving instead of the frame. One pause
+  of about 50 ms in the first gesture after opening comes in both builds; on one photograph it came more
+  often with the new one. See [Smoothness](#smoothness).
 
 ## What the tool does
 
@@ -157,6 +159,44 @@ not separated).
 | Glitter weevil | -60.6, -61.7 | 7314 x 10971 | 7302 x 10953 |
 | Green scarab | -88.8, -89.0 | 7010 x 10515 | 7020 x 10530 |
 
+## Smoothness
+
+Same input script, main's code (tool open at the start) against this build, two photographs, four counted
+launches of each build on each, order today, new, new, today, twice. Idle PC, checked before and after;
+processor load before each launch 0.2 to 4.8 %, graphics device 0 to 1 %. Offscreen at 1680 x 1050, paced
+at 60 frames a second. All sixteen counted launches are valid (MEASURED).
+
+Time from the pointer's movement to the finished frame, ms; median of four launches:
+
+| | Weevil, today | Weevil, new | Green-gold, today | Green-gold, new |
+| --- | --- | --- | --- | --- |
+| Slider turn, median | 13.6 | 13.8 | 13.6 | 13.7 |
+| Slider turn, 99 % | 19.3 | 18.0 | 21.7 | 18.3 |
+| Slider turn, worst of all four | 45.4 | 22.8 | 50.9 | **59.5** |
+| Turn by hand, median | 13.6 | 13.8 | 13.6 | 14.0 |
+| Turn by hand, worst | 18.4 | 18.4 | 18.1 | 18.4 |
+| Moving the frame, median | 13.8 | 13.7 | 13.7 | 13.6 |
+| Moving the frame, worst | 18.3 | 18.7 | 18.0 | 18.1 |
+| Zoom, median | 9.0 | 9.0 | 8.9 | 8.5 |
+| Zoom, worst | 16.4 | 16.6 | 16.6 | 17.0 |
+
+`check-smoothness.py compare` finds no regression in any of the eight pairs (its limit is 10 % and 1 ms at
+95 and 99 %; it does not look at the single worst frame).
+
+**Worse than today, said plainly:**
+
+- **One late frame in the slider turn on the green-gold scarab: 51 to 60 ms in all four launches**, against
+  two of four before (51 ms each; the other two 22 ms). On the weevil it is the other way round: 44 to 45
+  ms in all four before, none now. It comes once in a launch, 0.2 or 1.3 s into the first gesture, never
+  later. The time does not go into drawing: in every one of the new build's cases that frame's own work is
+  1.2 ms and the pause lies between two frames, with no large upload. What holds the loop there is not
+  separated (UNVERIFIED). It is not mended.
+- **A frame costs about 0.1 ms more** (median 1.2 against 1.1 ms while turning), and the slowest 1 % of the
+  zoom's frames 2.0 against 1.3 ms, spread over layout, painting and the device. A frame has 16.7 ms.
+
+**Not covered:** a real window with its display, and full-resolution detail that arrives after a gesture.
+Numbers of every launch: [qf-plate/smoothness.json](qf-plate/smoothness.json).
+
 ## Tests
 
 On 156285ce5 (MEASURED):
@@ -195,6 +235,5 @@ render would remove the loss; what it would take and what it is worth is in the 
 Scripts in [qf-plate/scripts/](qf-plate/scripts/), run on scratch copies with a dead-end capture
 setting: `run.py same`, `place`, `plates`, `edge` and `old`; `against.py` for the trial; `tilt.py` for
 the lit and the tilted edge; `shots.py` for the pictures. They import the lane's lock helper, which is
-not kept here, and the paths of the library and the published files are blanked. Smoothness, owed:
-`scripts/check-smoothness.py run --route develop --crop-tool open --script
-qf-plate/scripts/turn-script.json`, against main's code with the tool open at the start.
+not kept here, and the paths of the library and the published files are blanked.
+Smoothness: `smooth.py` and `smooth-sum.py`, with `turn-script.json`; only on an idle PC.
