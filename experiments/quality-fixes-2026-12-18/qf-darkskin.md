@@ -4,7 +4,9 @@
 > Nothing is built, no product code changed, nothing reviewed.** The key does take skin. It shows on the
 > Cyphogastra and on the dragonfly's wing, and it cannot be seen on the Sternocera. An outline from focus is
 > worse than today's key. The rule on the shape of the black pieces helps those two subjects, but thickness
-> does not tell skin from ground in general.
+> does not tell skin from ground in general. **Read section 9 first if you come to this problem again.**
+> Section 10: Develop cannot keep the key off an area today, and the smallest by-hand cure, proposed only.
+> The lane is closed.
 
 Branch `impl/qf-darkskin`, based on main bdac2c724. Scripts and crops are under [qf-darkskin/](qf-darkskin/).
 Scratch is `C:\strehl-scratch\impl\qf-darkskin\`. "Looks" means my eye on native crops.
@@ -123,9 +125,10 @@ sets it. The Sternocera still loses 1.5 %. It would also need a change in the fo
 
 **(f) The piece rule.** A piece of exact black that holds no disc of 80 px radius is given back, and the
 ramp round it with it, out to 64 px. All other pieces stay as they are.
-- **Why it seemed to separate** (`thick.py`; refuted in section 8): skin goes black as thin nets between specks, true gaps are solid. Over
-  the eight pictures the thickest skin piece holds a disc of 55 px radius and the thinnest true gap over
-  5000 px one of 117 px. Every piece that joins the measured ground holds one of 80 px or more.
+- **Why it seemed to separate** (`thick.py`; refuted in section 8): skin goes black as thin nets between
+  specks, true gaps are solid. Over the eight pictures the thickest skin piece holds a disc of 55 px radius
+  and the thinnest true gap over 5000 px one of 117 px. Every piece that joins the measured ground holds
+  one of 80 px or more.
 - **How it was found.** My first rule used size and focus evidence. It failed on u3hs, a picture kept back:
   three skin patches of 64,000 to 109,000 px stayed black, while the dragonfly's true gap is 90,000 px. So
   the thickness rule was set with all eight pictures in view. **It has had no picture of its own to fail
@@ -174,8 +177,9 @@ the edits. A switch per photograph would have to be a file of its own.
 4. **Proof**: the eight pictures through the program, export against view, off against today.
 5. **To be timed, nothing has been:** opening, the key's slider, export, and peak memory.
 
-For an agent about half a day, most of it builds, renders and waiting for the lock (ARGUED), then a review. The engine's own `result.tiff` keys its ground separately and
-would keep its loss until the same rule is added there.
+For an agent about half a day, most of it builds, renders and waiting for the lock (ARGUED), then a review.
+The engine's own `result.tiff` keys its ground separately and would keep its loss until the same rule is
+added there.
 
 **Not done.** No replay through the program itself; the arms are the port's. No subject with a hand
 outline outside the two jewel beetles. No timing.
@@ -252,4 +256,100 @@ joined skin stays black with it, 0.6 % of the animal, which cannot be seen (sect
 
 **Not done, because of the stop:** the razor, the harlequin, one axis for all pictures, the count of small gaps
 per picture, dots inside given-back gaps, the function in `strehl-edit`, and the proposal for wiring. A draft of
-the function and its tests exists in scratch. It has never been compiled or run.
+the function was never compiled or run, and is deleted: the rule it held is refused.
+
+## 9. The negative result, for whoever comes next
+
+**Nothing in the finished master tells dark skin from empty ground on every subject.** Four signs were tried.
+Each one fails on its own, on pictures that exist (MEASURED, sections 3, 4 and 8):
+
+| Sign | The idea | The pair that breaks it |
+| --- | --- | --- |
+| Brightness | skin is lighter than ground | The Sternocera's lost net has a median of 0.00019, under its ground's 0.00029. At the close-ups skin stands at 1.7 codes and ground at 1.5. At half the threshold the green scarab's ground falls to 71 % black. |
+| Focus evidence | skin has detail, ground has none | In the Cyphogastra's lost skin 0 to 4 % of the depth map's cells hold a peak, in its open ground 8 %. The evidence in units of noise sees 2 % of that skin at a cut that leaves 1 % of the ground. |
+| Thickness of the black piece | skin is a thin net, gaps are solid | Skin holds discs of up to 137 px radius, ground between leg and hairs discs of 21 to 63 px. |
+| Reaching the photograph's border | only ground does | Right on 3 gaps of the butterfly, wrong on 9 pieces of skin of the weevil and the Cyphogastra, up to 109,000 px. |
+
+The area of the piece fails as well: skin patches of 64,000 to 109,000 px against a true gap of 90,000 px.
+A mix of these signs was not tried, apart from size with focus evidence, which failed on the first picture
+kept back. A new rule should be tried first on the two weevil close-ups. They show the same animal at the
+same magnification and hold both kinds of piece.
+
+**Two things change the problem itself. Neither was tried here on a new stack.**
+1. **More light on the dark skin.** The planned even light would lift the skin away from the ground's level
+   (ARGUED). The ground must not be lit with it, or nothing is gained.
+2. **A cleaner empty ground in the master,** so that the key can sit lower. My stand-in lowers the threshold to
+   0.54 of today's on the Sternocera and 0.62 on the Cyphogastra, but only to 0.93 on the green scarab and
+   not at all on the dragonfly (MEASURED, a stand-in that flatters). It would help the Cyphogastra. The
+   Sternocera would still lose 1.5 %.
+
+## 10. By hand: what Develop can do today, and the smallest cure
+
+Read in the source at bdac2c724 and, for Plate, on `impl/qf-plate`. Nothing was built or run for this section.
+
+**No. Develop cannot keep the key off an area today, and cannot lift the skin back afterwards.** VERIFIED:
+- The key is one setting for the whole photograph. `Backdrop` holds a level, a soft edge, the kind of key and
+  the eye. It holds no area (`recipe-finishing.rs`).
+- It acts before everything else in Develop but the heals. `ground_band` in `neighbourhood.rs` multiplies by
+  one minus the key's share, so keyed skin is exactly zero. Regions, looks, exposure and Relief come later and
+  multiply. Zero stays zero. Only skin in the soft edge, partly darkened, can be lifted by a region.
+
+| Existing tool | Why it does not do it |
+| --- | --- |
+| Region, any shape, "Adjusting: region" | acts after the key, on zeros |
+| "Subject" region | the same. Its hint says "the backdrop's opposite", but the key never reads it |
+| Depth brush | takes other planes for the area; the new pixels go through the same key |
+| Heal | acts before the key, but puts other skin there, matched to the dark surroundings, so it is keyed again |
+| "Clear dots" | only ever adds black, on dots of up to 48 px |
+| "Find the ground in every pocket" | changes how the level is measured, not where the key acts |
+| Plate (`impl/qf-plate`) | reads what the key keeps; does not change it |
+
+**What can be done instead, and why I do not advise any of it** (DERIVED, not tried):
+- **Lower "Level" in Backdrop.** It saves the Cyphogastra's skin at half the measured level, but over the whole
+  picture: ground at exact black falls from 99.8 to 93.6 % and 4.9 % of it reaches 5 codes at +3. At half the
+  level most of its 46 dots per megapixel are over the key, far more than the 256 the dots tool may clear.
+- **Hide "Ground key" in Layers and blacken the ground by regions.** Lasso the ground, then Exposure -4,
+  Contrast +100, Shadows -100, Blacks -100. Ground of up to 30 codes becomes exactly 0 in 8 and 10 bit SDR
+  files. In a 16 bit file it is 1 to 5 codes of 65535, and in an HDR file about 1 to 7 of 1023. The whole animal
+  must be traced, at most 256 points to a shape, and there is no "everything but this region". The hairs
+  need the key.
+- **Export twice,** with and without the key, and paint one into the other in another program. It works for a
+  still picture, but the result leaves Strehl's edits behind and must be painted again after every change.
+
+So the owner's rule against a new setting for what settings already allow does not stand in the way here.
+
+### The smallest cure (PROPOSED, not built; only after Plate has joined main)
+
+**An area is an ordinary region with one more choice.** The Region tool already draws, feathers, moves, names,
+hides and undoes areas. No new brush is needed.
+
+- **In Develop.** In the Backdrop tool, beside "Measure again", one control that shows when a region is
+  selected: "In <region>: **Key** / **Keep** / **Black**". Key is today. Keep: the key does not act there.
+  Black: the area is ground. The region's row in Layers says which. The owner lassos inside the animal round
+  the dark skin, opens Backdrop and picks Keep. The region's own sliders then work on that skin too.
+- **In the stage.** In `ground_band` the key's share m becomes m (1 - w) for Keep and at least w for Black, with
+  w the region's own feathered weight. Black wins where two overlap, and a cleared dot stays black. View,
+  tiles, preview and export all go through this one place. Outside the areas no pixel changes. Without an
+  area the code path is today's.
+- **The opposite is nearly free:** the same mask, one more line and one more choice. Today a region with the
+  strong settings above comes close, but not to exact black in an HDR file.
+- **Saved** in its own file, `<name>.strehl-key-areas.json`: a format number and a list of region id and
+  choice, with unknown fields kept. The region itself stays in the recipe as an ordinary one, so the
+  installed build opens the photograph, shows the region and keys it as today. An id whose region is gone is
+  ignored and kept. Opening, saving, recovery, saved versions and queued exports follow Plate's file
+  (`edit-plate.rs`), which already does all of this.
+- **`strehl develop`** reads it through `--side-files` and stops without that choice, as for the dots, Relief
+  and the plate.
+- **Two traps.** Relief keeps a field keyed on the heals, the backdrop, the glints and the dots (`field_key` in
+  `relief.rs`); the areas' shapes must join that key. And measuring the key must not see the areas, or the level
+  would move.
+- **Size.** For an agent about half a day (ARGUED), most of it saving, tests, builds and trying it in a scratch
+  desktop, then a review and timings under rule 51. The stage itself is small.
+
+**What it would give.** On the Cyphogastra, the key off inside my hand outline drawn in by 48 px takes skin at
+exact black from 0.76 to 0.001 % and leaves the ground at 99.84 % (MEASURED by replay, cure (e)). A hand-drawn
+area would do the same where it lies on the body. It must stay off the gaps between legs: ground inside it
+turns grey and shows its dots. It does nothing for the Sternocera, where nothing is there to see.
+
+**It needs a finished picture first** (rule 57): one export of the Cyphogastra and one of the dragonfly at the
+owner's settings, with an area drawn as he would draw it. The replays above are not that.
