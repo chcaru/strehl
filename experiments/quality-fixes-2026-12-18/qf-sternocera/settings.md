@@ -21,3 +21,13 @@ frame read, the patches of a frame within 0.06 DN of one another, 25 s no bright
 **The exposure test**, chosen before pass A from the survey's frames: ten of pass A's planes, 35,550 to 35,766, step 24. The part is the
 lower wing case on the left, about (1800, 4600) in the frame, sharp near 35,700: dark, with small pits and a few fibres, more than
 1,500 px from the large glints. Arm A 2.5 s, arm B 10 s, arm A again.
+
+## Pass B, written before it was shot
+
+**34,830 to 36,174, step 8, 169 planes**; every third is a plane of pass A, 57 in all. Chosen from pass A's focus map (`ends.py`, the first
+frame of every plane, 271 tiles that read over 1.0 somewhere). 237 of them are sharpest between 34,830 and 36,126. That holds the
+pronotum's pits and the wing cases from their edges to their top. What lies lower is legs and the antennae (34 tiles). The highest part peaks at
+36,126, so six planes stand above it. The number of planes is what one hold allows with the last dark set in it.
+
+The ends of pass A: no tile is sharper in the first plane than in the second; one tile reads 0.1 or more higher in the last plane than in the one
+inside it, and that tile's peak lies elsewhere.
