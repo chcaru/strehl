@@ -160,7 +160,7 @@ Also there: six steadiness groups, the calibration's survey (99 frames), 15 sing
 
 - **Both passes:** 2.5 s, highlight groups of 1/3 and 1/30 s on every second plane, four shots, f/8, ISO 100, the heating held and settled.
 - **One group was taken again,** in pass A at focus 35,070: tiles disagreed by 0.53 px against a limit of 0.51. The second try passed. Pass B
-  needed none. Every plane of both passed the checker while it ran. Slips of a whole photosite are not counted yet; that is stage C's check.
+  needed none. Every plane of both passed the checker while it ran.
 - **The host's reaction to pinned glints never fired,** so 1/30 s held them by the host's own count.
 - **The lamp** drew 202.6 to 204.1 W through both passes.
 
@@ -179,3 +179,24 @@ Mean over black in smoothed patches, two frames of each time read from each set:
 that would point to stray light. In the last set, with the camera on for over three hours, the first frame at 25 s has 12,117 sites over
 60 DN and one taken about seven minutes later 3,694; in the first set it was 23 and 24 (MEASURED). So the camera after the passes makes far more hot sites,
 and they fade within minutes in the dark set; that warmth is the cause is ARGUED. The full analysis is stage C's.
+
+### What the checker saw while it shot
+
+Counted by `checker.py` from the checker's own journal; no capture file was opened ([checker.json](qf-sternocera/night/checker.json), MEASURED).
+
+| | Pass A | Pass B |
+| --- | --- | --- |
+| Base groups | 132, one of them the retake | 169 |
+| Base groups slipped by a whole photosite | **0** | **0** |
+| 1/3 s groups rated `demote` | 2 of 66 | 0 of 85 |
+| 1/30 s groups rated `demote` | 35 of 66 | 34 of 85 |
+| of these, too dark to measure their offsets | 17 | 1 |
+| of these, offsets that do not cover the four sites | 8 | 1 |
+| Light, first frame of a plane against the plane before, median and largest | 0.12 %, 1.3 % | 0.09 %, 0.9 % |
+
+- **No base group slipped.** On the first beetle, at 6 s, 16 to 26 of 107 did. The subject, its framing and the exposure all differ, so the shorter
+  time is a likely cause, not a shown one. The count can fail: ten highlight groups show offsets that are not the nominal ones.
+- **About half of the 1/30 s groups are rated `demote`**, as on the first beetle's highlight groups. Most of that frame is dark, so the measure
+  has little to hold on to. What the stack does with them is stage C's to read.
+- **The light** added up over a pass drifts by 5 to 6 %. That sum also holds the change of the scene with focus, so it is not the lamp's own drift.
+- **The exposure test has no reading yet.** The checker was off for it by plan, so the host gives nothing without opening frames.
