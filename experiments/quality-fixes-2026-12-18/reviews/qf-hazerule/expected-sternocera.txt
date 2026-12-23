@@ -24,3 +24,9 @@ Written on 2026-12-23 before any master, crop or figure file of the second jewel
    A guard PASSES if: no patch is over 1.5 times the brightest plane; on this beetle, the dragonfly, the green-gold scarab and the green scarab at least 80 % of the rule's drop in E on the
    blocks where the default fails stays; and held blocks that end further off are not more than with the plain rule.
    The dragonfly's glint discs: no guard is expected to change them, because M is far over any floor there.
+
+Added the same day, after the cause was read (mech.py) and before the result of any guard was read:
+   Guess 3a is wrong (M is 3 to 12 floors at the patches, the ramp is full), 3c is wrong (the halves agree), 3b is wrong in the levels (it is levels 2 and 3, once level 6).
+   The rule only takes weight away. Where today's weight gives the sharp plane next to nothing, the strongest of the wrong planes is left, and the brightest discs are strong.
+   So four more guards are tried (guards2.py): `agree` (the result must rest on planes near the greatest evidence, else today's weight stands), `best` (else the planes are weighed by
+   their evidence alone), `by contrast` (evidence over light squared), and that with the first two. The pass lines of point 4 hold for them unchanged.
