@@ -368,9 +368,6 @@ impl BandMerge {
         if let Some(why) = Self::config_refusal(cfg) {
             return Some(why);
         }
-        if cfg!(feature = "temporal-energy") {
-            return Some("a research feature is compiled into the fold");
-        }
         if cfg.mean_coarse != 0 {
             return Some("coarse bands are averaged (STREHL_PYRAMID_MEAN_COARSE)");
         }

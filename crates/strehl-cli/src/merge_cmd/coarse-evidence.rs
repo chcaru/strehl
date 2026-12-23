@@ -56,6 +56,8 @@ pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {
         Some("source-region repair does not fold with it")
     } else if depth_guide::requested()? || fusion_calibrated::requested() {
         Some("depth-guided fusion (STREHL_FUSION) makes its own selection")
+    } else if temporal_guide(std::env::var("STREHL_TEMPORAL_ENERGY").ok().as_deref()) {
+        Some("temporal energy (STREHL_TEMPORAL_ENERGY) puts its own evidence in the fold")
     } else {
         BandMerge::relative_evidence_refusal(opts.pyramid, planes, bands)
     };
@@ -63,6 +65,12 @@ pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {
         Some(why) => anyhow::bail!("{ENV}=relative is not possible here: {why}"),
         None => Ok(()),
     }
+}
+
+/// Whether the render asks for the temporal experiment. Asked of the request,
+/// not of the build: every desktop package is compiled with the experiment.
+pub(super) fn temporal_guide(asked: Option<&str>) -> bool {
+    !matches!(asked, None | Some("off"))
 }
 
 /// Refuse to repair a render that was merged with the rule: the repair folds

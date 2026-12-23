@@ -3815,6 +3815,13 @@ impl BandMerge {
             self.relative.is_none() || self.guide.is_none(),
             "relative evidence needs the fold's own selection, not a depth guide"
         );
+        // Compiled into every desktop package, and `None` there unless
+        // `STREHL_TEMPORAL_ENERGY` asks for it.
+        #[cfg(feature = "temporal-energy")]
+        assert!(
+            self.relative.is_none() || temporal.is_none(),
+            "relative evidence needs the frame's own evidence, not a temporal guide's"
+        );
 
         #[cfg(feature = "native-correction-variance")]
         fine_support_candidate::validate_config(fine_mode, self.cfg);

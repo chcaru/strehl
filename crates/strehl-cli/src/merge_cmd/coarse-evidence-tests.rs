@@ -2,7 +2,7 @@
 use super::*;
 use coarse_evidence::{
     banner, for_pass, memory_line, name_in_record, original_without_rule, preflight,
-    room_accumulators, with_rule,
+    room_accumulators, temporal_guide, with_rule,
 };
 use strehl_core::pyramid::RelativeEvidence;
 
@@ -94,6 +94,8 @@ fn renders_the_rule_does_not_fold_are_refused() {
     assert!(region.contains("source-region repair"));
     let estimator = refused_backend(&dir, on);
     assert!(estimator.ends_with("it belongs to --merge pyramid"));
+    let asked = [None, Some("off"), Some("on"), Some("shift")];
+    assert_eq!(asked.map(temporal_guide), [false, false, true, true]);
     // Without the rule the same check stops nothing.
     let mut opts = fixture_options(dir.join("off.tiff"));
     opts.pyramid = MergeConfig {
