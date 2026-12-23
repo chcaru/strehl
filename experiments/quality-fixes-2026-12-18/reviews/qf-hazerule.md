@@ -309,3 +309,72 @@ Before a default:
 - No CPU-fold render, no timings, no desktop run. The join with main was not compiled.
 - Night 11 and the beetle's pass 2 were not rendered with the rule.
 - The dark line is judged by eye and by the lane's own count only.
+
+## 8. Addendum: candidate 25, the rule joined to main
+
+**Verdict: FIT TO MERGE WITH THE SWITCH OFF as it stands.** Read: `impl/qf-c25` at fba84cc44 (code at
+c6943fc54) against main 2115915b5 and against 6b3e00869. Reading only: nothing was built or run for this
+section. Findings are VERIFIED by reading unless marked; figures from the lane's files are named as the
+lane's.
+
+**The join.** The lane's patch before and after the merge was compared line by line. In the code it
+differs only at the places resolved by hand and in the tests that go with them. Main has only ledger
+commits since, and `git merge-tree` joins the branch to main without a conflict.
+
+- One `trial_setting()` guard names all three switches, and both the store and the pin ask it.
+- Each name has its own test. Take a name out and the guard answers "none" for that render, the cutoff
+  file is written, and the test stops at `not stored (skipped: `. So each would fail. The lane's
+  `mutants-cpu.txt` shows that each did, and the test of all three with it.
+- `name_repairs` and `name_in_record` are both called, and a test reads the file that a render writes.
+
+**The three changes asked for.** The sweep variable is gone from code, tests and both registries. The
+reviewer's device test is there; only rustfmt's line breaks differ. Nothing was lost in the
+bringing-over.
+
+**The four extras.**
+
+| Extra | Right | With the rule off |
+| --- | --- | --- |
+| Self-test tries the rule | yes: both halves and the two joined, with a verdict file of its own | not called; the old verdict's name is kept |
+| Room check and memory plan count the slots | yes: the estimate equals what the fold holds, by a test | one accumulator and 0 bytes, as on main |
+| A repair across the setting is refused | yes. It reads the file that the render writes: two functions name that path, and they agree | acts on repairs only: it reads the original's record and log, and stops only if one names the rule |
+| Kept keys name the switch | yes; the filter was moved into a function, not changed | the same key text |
+
+No test covers the step from `--reuse-ca-from` to the log that the repair reads; by reading it is right.
+
+**The mend, c6943fc54, is sound.**
+
+- In the fold the feature acts only through one argument, the temporal guide. The plain fold and the
+  observed fold always pass `None`. Only `add_frame_with_temporal_guide` passes one, only
+  `temporal_cpu::fold` calls it, and only when `STREHL_TEMPORAL_ENERGY` is `on` or `shift`. With `None`
+  every changed line falls back to the plain one. The device fold has no code for the feature.
+- So a build with the feature and without the request gives the same pixels as a build without it
+  (ARGUED from the code). It is also MEASURED: the masters of section 1, six without the rule and four
+  with it, came from this review's build, which lacks the feature (it would have refused the rule). The
+  lane's packaged program, which has it, gives the same ten.
+- `on` and `shift` are refused before any frame is read, and the new assertion stops any other way in. A
+  misspelt value is stopped earlier, by main's own check.
+- The desktop can ask for temporal smoothing but not for the rule: it clears every `STREHL_*` setting
+  first.
+
+**Other refusals that test a compiled feature.** None names `gpu` or `temporal-energy`, so none acts in
+a package today. If a later package compiled one of the others in, the rule would stop loudly, but the
+device's fold or gather would move to the CPU with only a line in the log. The new test in `strehl-ui`
+also guards the device's fold. It does not guard the gather or the frames prepared ahead.
+
+**The self-test's gap.** The ruling is right: owed before any default, no reason to hold this merge. The
+new self-test runs only for a render with the rule, so its gap cannot touch a render without it. On this
+PC the fuzz test catches both faults, and one whole CPU fold with the rule equals the device's (the
+lane's figure). Another PC would have only the self-test, which is why it must be closed before a
+default.
+
+**Nothing else holds the merge.** Two things to know:
+
+- Taking this review's branch in after candidate 25 gives one conflict, in `relative-evidence-fuzz.rs`:
+  line breaks only. Keep candidate 25's.
+- With the switch off the room check still asks for one half-stack where two are held. Main has the same
+  shortfall.
+
+Of section 6, the three points before a merge are done. Of the points before a default, the CPU fold and
+the refused repair are done; the discs and the self-test's two faults are open. The timings are owed
+before an install.
