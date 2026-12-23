@@ -552,8 +552,16 @@ fn structure_in_the_ring_is_allowed_for_at_a_price() {
     let left = f32::from(repaired(&m, &d).0[i]) - BLACK - 40.0;
     assert!(left.abs() < 70.0, "{left} of 400 DN are left");
 
-    // The price: a weak lower state is hidden by the same kind of structure.
+    // Structure alone, the site quiet: it lies in the corner of a bright shape,
+    // 300 DN over most of its ring. By the noise alone that would be a lower
+    // state of the site and would be taken; it is the picture's own light.
     let m = map(&[(20, 18, 850.0, 1150.0)]);
+    let corner = |x: f32, y: f32| if x >= 20.0 && y >= 18.0 { 340.0 } else { 40.0 };
+    let quiet = shot(&mut Rng(3), (0.0, 0.0), corner, &[]);
+    assert!(300.0 > STAND_OUT_SIGMA * noise().sigma(CfaPlane::R, 340.0));
+    assert_eq!(repaired(&m, &quiet).0[i], quiet[i], "the corner is kept");
+
+    // The price: a weak lower state is hidden by the same kind of structure.
     let scene = edge(300.0);
     let low = shot(&mut Rng(3), (0.0, 0.0), scene, &[(20, 18, 90.0)]);
     assert!(90.0 > STAND_OUT_SIGMA * noise().sigma(CfaPlane::R, 40.0));

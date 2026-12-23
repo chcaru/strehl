@@ -4,7 +4,7 @@ import sys
 import numpy as np
 
 z = np.load(sys.argv[1])
-for name in ('B', 'A', 'P1', 'N11'):
+for name in dict.fromkeys(k.rsplit('_', 1)[0] for k in z.files):
     n, own, b, clip, x, y, green, lv = (z[name + '_' + k] for k in ('n', 'own', 'beside', 'clip', 'x', 'y', 'green', 'level'))
     k = np.flatnonzero(n >= 5)
     key = y[k].astype(np.int64) * 9504 + x[k]
@@ -25,4 +25,7 @@ for name in ('B', 'A', 'P1', 'N11'):
     # still light in small: the places of one group, as if they rested (their one reading is every reading)
     w = (n == 1) & (own >= 60)
     s = b[w & ~clip] / own[w & ~clip]
+    for t in np.flatnonzero(f & (med > .25))[:12]:
+        g = np.split(k, cut)[t]
+        print('     refused as light: (%d, %d) %s, excess %.0f DN at level %.0f, share %.2f in %d groups' % (x[g[0]], y[g[0]], 'green' if green[g[0]] else 'red or blue', e[t], lev[t], med[t], wit[t]))
     print('     light over 60 DN in one group: %d; cannot be read %.1f %%; read as light (over 0.25) %.1f %% of the rest; strong light under 0.25 is red or blue in %.0f %%' % (w.sum(), 100 * (w & clip).sum() / w.sum(), 100 * (s > .25).mean(), 100 * (~green[w & ~clip])[s <= .25].mean()))

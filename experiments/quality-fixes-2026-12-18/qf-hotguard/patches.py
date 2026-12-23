@@ -5,7 +5,8 @@
     python -X faulthandler patches.py dark CAPTURE SCAN.npz OUT.npz   the same for a dark set
     python -X faulthandler patches.py glints CAPTURE SCAN.npz OUT.npz the scan's own groups: samples round every place that stands out in
                                                                       them, one row for each row of the scan (light, nearly all)
-    python -X faulthandler patches.py short CAPTURE SCAN.npz OUT.npz  every 8th highlight group, the same sites as `cut`
+    python -X faulthandler patches.py short CAPTURE SCAN.npz OUT.npz  every 7th highlight group (both exposure times), the same sites as `cut`
+    python -X faulthandler patches.py darkscan DARKSET OUT.npz        the sites that stand out in a dark set's groups of the shortest time
 
 Sites cut: every one that stands out in three or more of the scan's eight groups (`n` says in how many), then 3,000 places drawn
 with seed 20261223 whatever lies there (`n` = 0): the null, and the ground for plants. DN over black, int16. Reads only."""
@@ -36,8 +37,12 @@ def base(cap, every=False):
     return [g for g in hs.groups(cap) if every or g['tier'] == 'base']
 
 
-def scan(cap, out):
-    gs, rows = base(cap), []
+def scan(cap, out, dark=False):
+    gs, rows = base(cap, dark), []
+    short = min(g['shutter'] for g in gs)
+    if dark:
+        gs = [g for g in gs if g['shutter'] == short]
+    print(len(gs), 'groups of', short, 's')
     pick = spread(len(gs))
     for i in pick:
         x, y, lo, mean, md, hi, nb2 = rule.lists(hs.frames(cap, gs[i]['files']), gs[i]['iso'])
@@ -46,7 +51,7 @@ def scan(cap, out):
     r = np.concatenate(rows)
     u, c = np.unique(r[:, 2].astype(np.int64) * hs.W + r[:, 1].astype(np.int64), return_counts=True)
     print('sites by number of groups', {int(k): int((c == k).sum()) for k in np.unique(c)})
-    np.savez_compressed(out, rows=r, groups=pick, key=u, count=c)
+    np.savez_compressed(out, rows=r, groups=pick, key=u, count=c, shutter=short)
 
 
 def cut(cap, scanned, out, every, short=False):
@@ -61,7 +66,7 @@ def cut(cap, scanned, out, every, short=False):
     x, y, n = x[ok], y[ok], n[ok]
     d = np.arange(-R, R + 1)
     yy, xx = y[:, None, None] + d[None, :, None], x[:, None, None] + d[None, None, :]
-    gs = [g for g in hs.groups(cap) if g['tier'] == 'highlight'][::8] if short else base(cap, every)
+    gs = [g for g in hs.groups(cap) if g['tier'] == 'highlight'][::7] if short else base(cap, every)
     p = np.empty((len(gs), 4, len(x), 2 * R + 1, 2 * R + 1), np.int16)
     names = [f for g in gs for f in g['files']]
     for i, a in enumerate(hs.frames(cap, names)):
@@ -88,8 +93,8 @@ def glints(cap, scanned, out):
 
 if __name__ == '__main__':
     a = sys.argv
-    if a[1] == 'scan':
-        scan(a[2], a[3])
+    if a[1] in ('scan', 'darkscan'):
+        scan(a[2], a[3], a[1] == 'darkscan')
     elif a[1] == 'glints':
         glints(a[2], a[3], a[4])
     else:

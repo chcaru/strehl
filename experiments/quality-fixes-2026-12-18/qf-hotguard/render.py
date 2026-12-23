@@ -5,7 +5,7 @@ run while the PC is in use (always below normal priority), so it neither waits f
     python -I render.py <batch file>
 
 Batch lines (`#` starts a comment):
-    stack   <tag> <capture> <out dir> [KEY=VALUE ...] [MAP_FROM=<map file>]
+    stack   <tag> <capture> <out dir> [KEY=VALUE ...] [MAP_FROM=<map file>] [EXE=<command line>] [CACHE=<name>]
 
 The environment is the desktop's for a four-shot capture with every setting at its default (jobs.rs
 `render_command`), plus the round's memory limits. With no MAP_FROM the render solves its own alignment into a
@@ -211,9 +211,12 @@ def job_stack(tag, capture, outdir, kv):
     work.mkdir(parents=True)
     outdir.mkdir(parents=True, exist_ok=True)
     LOCAL.mkdir(parents=True, exist_ok=True)
-    cache = work / 'cache'
-    cache.mkdir()
+    # CACHE: a cache that outlives the render, for runs that must not take each other's kept results (rule 52).
+    shared = kv.pop('CACHE', None)
+    cache = WORK.parent / 'cache' / shared if shared else work / 'cache'
+    cache.mkdir(parents=True, exist_ok=True)
     env = base_env(work, cache)
+    exe = kv.pop('EXE', EXE)        # this lane's own build, or candidate 25's
     map_from = kv.pop('MAP_FROM', None)
     # STORE_FROM: a hand-written restoration cutoff store put in the private cache before the render (the
     # review's test of a desktop master: its stored fit, written by hand from the desktop's log).
@@ -239,7 +242,7 @@ def job_stack(tag, capture, outdir, kv):
     master, result = outdir / 'master.tiff', outdir / 'result.tiff'
     for x in (master, result):
         x.unlink(missing_ok=True)
-    cmd = [EXE, 'stack', capture, '--merge', 'pyramid', '--srgb', '--out', str(result), '--linear-master', str(master)]
+    cmd = [exe, 'stack', capture, '--merge', 'pyramid', '--srgb', '--out', str(result), '--linear-master', str(master)]
     rc, stopped, lowest, peak = run_watched(cmd, env, work / 'stack.log')
     same = before == listing(capture)
     digest = sha(master) if master.exists() and rc == 0 and not stopped else None
@@ -248,7 +251,7 @@ def job_stack(tag, capture, outdir, kv):
         for extra in ('result.four-shot-groups.json',):
             if (work / extra).exists():
                 shutil.copyfile(work / extra, outdir / extra)
-    info = {'tag': tag, 'capture': capture, 'exe': EXE, 'exe_sha256': sha(EXE), 'exit': rc, 'stopped': stopped,
+    info = {'tag': tag, 'capture': capture, 'exe': exe, 'exe_sha256': sha(exe), 'exit': rc, 'stopped': stopped,
             'master': str(master), 'master_sha256': digest, 'input_unchanged': same,
             'lowest_available_gb': None if lowest is None else round(lowest, 1), 'peak_private_gb': round(peak, 2),
             'set': kv, 'map_from': map_from, 'map_sha256': sha(wmap) if wmap.exists() else None, 'warpmap_env': env.get('STREHL_WARPMAP'),
@@ -265,7 +268,8 @@ def job_stack(tag, capture, outdir, kv):
             shutil.copyfile(m, work / m.name)
         note('%s solved map(s) kept from the private cache: %s' % (
             tag, ', '.join('%s %s' % (m.name, sha(m)[:16]) for m in maps) or 'NONE'))
-    shutil.rmtree(cache, ignore_errors=True)
+    if not shared:
+        shutil.rmtree(cache, ignore_errors=True)
     return rc == 0 and not stopped and same, bool(stopped and 'owner' in stopped)
 
 

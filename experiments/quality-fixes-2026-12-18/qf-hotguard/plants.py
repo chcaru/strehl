@@ -2,7 +2,7 @@
 
 A known excess is put on 3,000 places drawn at random (patches.py), in every shot of the pass's eight sampled groups, with its own shot noise.
 The finder's rule then runs on them (3 sigma over the second largest neighbour in all four shots, in five of the eight groups), without the
-guard and with it (light.py's share, its median over the groups whose neighbours can be read, at most LIMIT; five such groups). By the level
+guard and with it (light.py's share, its median over the groups whose neighbours can be read, at most LIMIT; two such groups). By the level
 of the surroundings, in the median group: how many plants are found, and how many of those the guard then refuses."""
 import sys
 
@@ -42,6 +42,6 @@ for a in sys.argv[1:]:
                 share[j], clip[j] = b / np.where(own == 0, 1, own), cl
             good = up & ~clip
             med = np.nanmedian(np.where(good, share, np.nan), 0)
-            keep = found & (good.sum(0) >= 5) & (med <= LIMIT)
+            keep = found & (good.sum(0) >= 2) & (med <= LIMIT)
             print('level %5d to %5d  plant %4d DN: of %4d found %4d, with the guard %4d; refused as clipped %d, as light %d' % (
-                max(lo, 0), hi, e, n, found.sum(), keep.sum(), (found & (good.sum(0) < 5)).sum(), (found & (good.sum(0) >= 5) & (med > LIMIT)).sum()))
+                max(lo, 0), hi, e, n, found.sum(), keep.sum(), (found & (good.sum(0) < 2)).sum(), (found & (good.sum(0) >= 2) & (med > LIMIT)).sum()))
