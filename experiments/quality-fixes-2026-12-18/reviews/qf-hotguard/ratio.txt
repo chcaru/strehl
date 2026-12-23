@@ -1,0 +1,56 @@
+== B: light over 60 DN in one group, readable: 24695
+   red     7921  under a quarter: by the surroundings 15.5 %, with the lamp as the least 10.7 %
+   blue    8449  under a quarter: by the surroundings 2.4 %, with the lamp as the least 2.1 %
+   green   8325  under a quarter: by the surroundings 2.5 %, with the lamp as the least 2.3 %
+   places in five or more groups 104: unread 19; over a quarter by the surroundings 0, with the lamp as the least 0, and unread for noise with it 0 []
+   their median shares: least -0.050, 1 % -0.047, half 0.000, 99 % 0.072, 99.9 % 0.179, most 0.191
+   the light: 2 % 0.12, 5 % 0.22, 10 % 0.30, 25 % 0.46, half 0.68, 75 % 0.96; under 0.15 2.7 %, under 0.10 1.5 %
+== A: light over 60 DN in one group, readable: 15565
+   red     4966  under a quarter: by the surroundings 14.0 %, with the lamp as the least 9.3 %
+   blue    5280  under a quarter: by the surroundings 2.9 %, with the lamp as the least 2.6 %
+   green   5319  under a quarter: by the surroundings 2.4 %, with the lamp as the least 2.2 %
+   places in five or more groups 45: unread 3; over a quarter by the surroundings 0, with the lamp as the least 0, and unread for noise with it 0 []
+   their median shares: least -0.026, 1 % -0.026, half 0.006, 99 % 0.061, 99.9 % 0.064, most 0.064
+   the light: 2 % 0.13, 5 % 0.22, 10 % 0.31, 25 % 0.47, half 0.70, 75 % 0.96; under 0.15 2.5 %, under 0.10 1.4 %
+== P1: light over 60 DN in one group, readable: 6982
+   red     3506  under a quarter: by the surroundings 25.6 %, with the lamp as the least 25.3 %
+   blue    2476  under a quarter: by the surroundings 7.7 %, with the lamp as the least 6.7 %
+   green   1000  under a quarter: by the surroundings 2.2 %, with the lamp as the least 2.0 %
+   places in five or more groups 2104: unread 0; over a quarter by the surroundings 0, with the lamp as the least 0, and unread for noise with it 0 []
+   their median shares: least -0.114, 1 % -0.057, half 0.002, 99 % 0.120, 99.9 % 0.165, most 0.194
+   the light: 2 % 0.00, 5 % 0.10, 10 % 0.18, 25 % 0.33, half 0.52, 75 % 0.76; under 0.15 7.9 %, under 0.10 4.9 %
+== N11: light over 60 DN in one group, readable: 11481
+   red     4628  under a quarter: by the surroundings 40.2 %, with the lamp as the least 34.2 %
+   blue    4770  under a quarter: by the surroundings 17.9 %, with the lamp as the least 17.5 %
+   green   2083  under a quarter: by the surroundings 8.0 %, with the lamp as the least 7.5 %
+   places in five or more groups 6214: unread 0; over a quarter by the surroundings 5, with the lamp as the least 11, and unread for noise with it 0 [(7098, 145, 18, 0.27), (5763, 524, 19, 0.27), (1064, 529, 15, 0.36), (9480, 601, 16, 0.27), (2976, 769, 17, 0.26), (5705, 1016, 19, 0.33), (1142, 1051, 17, 0.26), (140, 1261, 19, 0.3)]
+   their median shares: least -0.143, 1 % -0.081, half 0.002, 99 % 0.154, 99.9 % 0.243, most 0.314
+   the light: 2 % -0.07, 5 % 0.03, 10 % 0.11, 25 % 0.25, half 0.45, 75 % 0.73; under 0.15 13.7 %, under 0.10 9.3 %
+== DFLY: light over 60 DN in one group, readable: 28684
+   red    12180  under a quarter: by the surroundings 13.9 %, with the lamp as the least 12.5 %
+   blue    9643  under a quarter: by the surroundings 2.6 %, with the lamp as the least 2.6 %
+   green   6861  under a quarter: by the surroundings 2.5 %, with the lamp as the least 1.7 %
+   places in five or more groups 25: unread 2; over a quarter by the surroundings 0, with the lamp as the least 0, and unread for noise with it 0 []
+   their median shares: least -0.027, 1 % -0.024, half 0.002, 99 % 0.033, 99.9 % 0.034, most 0.034
+   the light: 2 % 0.13, 5 % 0.21, 10 % 0.29, 25 % 0.44, half 0.64, 75 % 0.89; under 0.15 2.6 %, under 0.10 1.3 %
+== GGS: light over 60 DN in one group, readable: 11796
+   red     4680  under a quarter: by the surroundings 18.3 %, with the lamp as the least 16.1 %
+   blue    3034  under a quarter: by the surroundings 10.9 %, with the lamp as the least 8.7 %
+   green   4082  under a quarter: by the surroundings 13.8 %, with the lamp as the least 13.5 %
+   places in five or more groups 51: unread 0; over a quarter by the surroundings 0, with the lamp as the least 0, and unread for noise with it 0 []
+   their median shares: least -0.043, 1 % -0.036, half 0.004, 99 % 0.125, 99.9 % 0.135, most 0.137
+   the light: 2 % 0.03, 5 % 0.12, 10 % 0.20, 25 % 0.34, half 0.52, 75 % 0.77; under 0.15 6.4 %, under 0.10 4.0 %
+== GS: light over 60 DN in one group, readable: 16372
+   red     7181  under a quarter: by the surroundings 2.1 %, with the lamp as the least 1.9 %
+   blue    6292  under a quarter: by the surroundings 12.7 %, with the lamp as the least 1.4 %
+   green   2899  under a quarter: by the surroundings 2.7 %, with the lamp as the least 2.2 %
+   places in five or more groups 44: unread 0; over a quarter by the surroundings 0, with the lamp as the least 0, and unread for noise with it 0 []
+   their median shares: least -0.022, 1 % -0.018, half 0.005, 99 % 0.036, 99.9 % 0.040, most 0.041
+   the light: 2 % 0.18, 5 % 0.23, 10 % 0.29, 25 % 0.44, half 0.64, 75 % 0.89; under 0.15 1.2 %, under 0.10 0.6 %
+== BFLY: light over 60 DN in one group, readable: 124417
+   red    60972  under a quarter: by the surroundings 14.9 %, with the lamp as the least 14.2 %
+   blue   40699  under a quarter: by the surroundings 10.8 %, with the lamp as the least 9.6 %
+   green  22746  under a quarter: by the surroundings 5.1 %, with the lamp as the least 4.5 %
+   places in five or more groups 11: unread 0; over a quarter by the surroundings 0, with the lamp as the least 0, and unread for noise with it 0 []
+   their median shares: least -0.008, 1 % -0.007, half 0.006, 99 % 0.039, 99.9 % 0.041, most 0.041
+   the light: 2 % 0.07, 5 % 0.16, 10 % 0.23, 25 % 0.37, half 0.56, 75 % 0.81; under 0.15 4.7 %, under 0.10 2.7 %

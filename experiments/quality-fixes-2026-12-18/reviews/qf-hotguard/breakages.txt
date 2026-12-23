@@ -1,0 +1,19 @@
+limit 0.25 -> 0.45                       compiled True; test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured;; NOTHING FAILS
+limit 0.25 -> 0.05                       compiled True; test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured;; NOTHING FAILS
+light test off                           compiled True; test result: FAILED. 81 passed; 2 failed; 0 ignored; 0 measu; a_hot_site_under_bright_light_is_mapped, light_that_rests_on_the_sensor_is_not_a_hot_site
+one witness is enough                    compiled True; test result: FAILED. 82 passed; 1 failed; 0 ignored; 0 measu; a_site_that_is_clipped_round_in_most_groups_is_mapped_by_the_others
+unread places are mapped                 compiled True; test result: FAILED. 81 passed; 2 failed; 0 ignored; 0 measu; a_place_among_clipped_photosites_is_left_alone, where_the_photosites_beside_are_dark_they_are_no_witness
+clipped photosites testify               compiled True; test result: FAILED. 81 passed; 2 failed; 0 ignored; 0 measu; a_place_among_clipped_photosites_is_left_alone, a_site_that_is_clipped_round_in_most_groups_is_mapped_by_the_others
+no colour ratio                          compiled True; test result: FAILED. 82 passed; 1 failed; 0 ignored; 0 measu; where_the_photosites_beside_are_dark_they_are_no_witness
+mean of four, not the middle two         compiled True; test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured;; NOTHING FAILS
+least of four                            compiled True; test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured;; NOTHING FAILS
+green sites compare red with blue        compiled True; test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured;; NOTHING FAILS
+noise check of the witness off           compiled True; test result: FAILED. 82 passed; 1 failed; 0 ignored; 0 measu; where_the_photosites_beside_are_dark_they_are_no_witness
+largest share, not the median            compiled True; test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured;; NOTHING FAILS
+design 2 off                             compiled True; test result: FAILED. 80 passed; 3 failed; 0 ignored; 0 measu; a_lower_state_loses_what_it_shows_and_no_more, a_site_that_switches_on_part_way_is_left_alone_before, structure_in_the_ring_is_allowed_for_at_a_price
+holds off                                compiled True; test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured;; NOTHING FAILS
+holds ignored without a ring             compiled True; test result: ok. 83 passed; 0 failed; 0 ignored; 0 measured;; NOTHING FAILS
+no allowance in ruling out               compiled True; test result: FAILED. 82 passed; 1 failed; 0 ignored; 0 measu; structure_in_the_ring_is_allowed_for_at_a_price
+no allowance in quiet                    compiled True; test result: FAILED. 82 passed; 1 failed; 0 ignored; 0 measu; structure_in_the_ring_is_allowed_for_at_a_price
+a lower state is left whole              compiled True; test result: FAILED. 81 passed; 2 failed; 0 ignored; 0 measu; a_lower_state_loses_what_it_shows_and_no_more, structure_in_the_ring_is_allowed_for_at_a_price
+quiet samples set to the ring            compiled True; test result: FAILED. 81 passed; 2 failed; 0 ignored; 0 measu; a_site_that_switches_on_part_way_is_left_alone_before, structure_in_the_ring_is_allowed_for_at_a_price

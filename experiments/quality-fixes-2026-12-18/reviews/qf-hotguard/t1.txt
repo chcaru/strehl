@@ -1,0 +1,13 @@
+sites 54 real 54 false 0 placebo 0
+  left out (3876, 1880) R excess 803 to 1143 groups 6 dark D1 6 s, 25 s, D2 6 s, 25 s [-0.2, -0.1, -0.1, 0.6] false
+  left out (3998, 1984) R excess 529 to 1686 groups 7 dark D1 6 s, 25 s, D2 6 s, 25 s [0.1, -0.8, -0.7, 0.1] false
+  left out (3862, 2008) R excess 798 to 2224 groups 8 dark D1 6 s, 25 s, D2 6 s, 25 s [0.1, -0.1, -0.9, 0.4] false
+  left out (4154, 2026) R excess 1034 to 2157 groups 7 dark D1 6 s, 25 s, D2 6 s, 25 s [-0.3, -0.3, 0.2, 0.0] false
+  left out (7021, 2921) B excess 98 to 323 groups 5 dark D1 6 s, 25 s, D2 6 s, 25 s [-0.1, 0.1, 0.2, 0.4] false
+  left out (5836, 4534) R excess 26 to 79 groups 5 dark D1 6 s, 25 s, D2 6 s, 25 s [0.0, -0.7, 0.5, 0.2] false
+  left out (4554, 4666) R excess 1198 to 2436 groups 5 dark D1 6 s, 25 s, D2 6 s, 25 s [-0.9, -1.3, -1.0, -1.1] false
+  left out (4556, 4666) R excess 1287 to 1994 groups 5 dark D1 6 s, 25 s, D2 6 s, 25 s [0.5, 0.2, 0.2, -0.8] false
+  left out (4496, 4780) R excess 1437 to 2123 groups 8 dark D1 6 s, 25 s, D2 6 s, 25 s [-0.3, 0.2, 0.1, -0.4] false
+  left out (4496, 4782) R excess 1456 to 2247 groups 8 dark D1 6 s, 25 s, D2 6 s, 25 s [-0.4, 0.1, -0.3, -0.7] false
+  left out (4462, 4794) R excess 1363 to 2082 groups 6 dark D1 6 s, 25 s, D2 6 s, 25 s [0.1, 0.0, -0.2, -0.1] false
+  left out (4436, 4812) R excess 1651 to 2364 groups 7 dark D1 6 s, 25 s, D2 6 s, 25 s [-0.4, 0.5, 0.2, -0.2] false

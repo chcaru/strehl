@@ -1,0 +1,134 @@
+
+// ---- review of qf-hotguard: attacks on both designs ----
+
+/// A lamp's white glint resting on coloured skin. `skin` and `white` are what R, G, B photosites read of each.
+fn white_on(skin: [f32; 3], peak: f32, sigma: f32) -> impl Fn(f32, f32, CfaPlane) -> f32 + Copy {
+    move |x, y, plane| {
+        let i = match plane {
+            CfaPlane::R => 0,
+            CfaPlane::B => 2,
+            _ => 1,
+        };
+        let r = (x - 19.5).powi(2) + (y - 18.5).powi(2);
+        skin[i] + peak * [0.49, 1.0, 0.35][i] * (-r / (2.0 * sigma * sigma)).exp()
+    }
+}
+
+#[test]
+fn review_white_glint_on_coloured_skin() {
+    for (name, skin) in [
+        ("grey", [490.0, 1000.0, 350.0]),
+        ("green, red a fifth", [98.0, 1000.0, 200.0]),
+        ("green, red a tenth", [49.0, 1000.0, 100.0]),
+        ("blue-green", [30.0, 700.0, 700.0]),
+        ("dark green", [5.0, 100.0, 20.0]),
+    ] {
+        for peak in [300.0, 1000.0, 4000.0] {
+            for sigma in [0.9, 1.2, 1.6] {
+                let groups = resting(8, 0, white_on(skin, peak, sigma), &[]);
+                let (sites, left) = recurring(&groups, travel(1.5));
+                let l: Vec<_> = groups
+                    .iter()
+                    .flatten()
+                    .filter(|s| (s.x, s.y) == (20, 18))
+                    .map(|s| s.light)
+                    .take(2)
+                    .collect();
+                eprintln!("REVIEW white on {name}: peak {peak} sigma {sigma}: mapped {:?} {left:?} share {l:?}", places(&sites));
+            }
+        }
+    }
+}
+
+#[test]
+fn review_clusters_and_edges() {
+    // Hot sites that touch each other: two, three and a plus.
+    for (n, hot) in [
+        ("pair", vec![(20, 18, 300.0), (20, 19, 300.0)]),
+        ("three in an L", vec![(20, 18, 300.0), (20, 19, 300.0), (21, 18, 300.0)]),
+        ("three in a row", vec![(20, 18, 300.0), (19, 18, 300.0), (21, 18, 300.0)]),
+        ("strong with weak neighbours", vec![(20, 18, 300.0), (19, 18, 80.0), (21, 18, 80.0)]),
+    ] {
+        let (sites, left) = recurring(&resting(8, 0, lamp(|_, _| 20.0), &hot), travel(1.5));
+        eprintln!("REVIEW cluster {n}: mapped {:?} of {:?} {left:?}", places(&sites), hot);
+    }
+    // A hot site beside an edge or a line that rests (a bench where little moves).
+    let line = |x: f32, _: f32| if (x - 21.5).abs() < 1.0 { 600.0 } else { 40.0 };
+    let edge = |x: f32, _: f32| if x >= 21.0 { 600.0 } else { 40.0 };
+    for (n, e) in [("60", 60.0), ("130", 130.0), ("300", 300.0), ("1000", 1000.0)] {
+        let hot = [(20, 18, e)];
+        let (a, la) = recurring(&resting(8, 0, lamp(line), &hot), travel(1.5));
+        let (b, lb) = recurring(&resting(8, 0, lamp(edge), &hot), travel(1.5));
+        eprintln!("REVIEW hot {n} DN beside a resting line: {:?} {la:?}; edge: {:?} {lb:?}", places(&a), places(&b));
+    }
+}
+
+#[test]
+fn review_line_along_the_grid_and_moire() {
+    for (n, w) in [("row 1 px", 0.4f32), ("row 1.5 px", 0.7), ("row 2.4 px", 1.0)] {
+        for (d, dir) in [("vertical", 0), ("horizontal", 1), ("diagonal", 2)] {
+            for end in [false, true] {
+                let scene = move |x: f32, y: f32| {
+                    let t = match dir {
+                        0 => x - 19.5,
+                        1 => y - 18.5,
+                        _ => (x - 19.5 - (y - 18.5)) / 2f32.sqrt(),
+                    };
+                    let along = match dir {
+                        0 => y - 18.5,
+                        1 => x - 19.5,
+                        _ => (x - 19.5 + y - 18.5) / 2f32.sqrt(),
+                    };
+                    let on = !end || along < 1.0;
+                    100.0 + if on { 3000.0 * (-t * t / (2.0 * w * w)).exp() } else { 0.0 }
+                };
+                let g = resting(8, 0, lamp(scene), &[]);
+                let (sites, left) = recurring(&g, travel(1.5));
+                eprintln!("REVIEW line {n} {d} end {end}: stand out {}, mapped {:?} {left:?}", g[0].len(), places(&sites));
+            }
+        }
+    }
+    // A chequer of the sensor's own period in a mirror: the beat of a fine grating.
+    for p in [2.0f32, 2.2, 2.6, 3.0, 4.0] {
+        let scene = move |x: f32, y: f32| {
+            let k = std::f32::consts::TAU / p;
+            2000.0 * (1.0 + 0.4 * (k * x).cos() * (k * y).cos())
+        };
+        let g = resting(8, 0, lamp(scene), &[]);
+        let (sites, left) = recurring(&g, travel(1.5));
+        eprintln!("REVIEW grating period {p}: stand out {}, mapped {} {left:?}", g[0].len(), sites.len());
+    }
+}
+
+#[test]
+fn review_repair_holes() {
+    // A quiet site whose ring is mostly hot: no plain neighbours to speak.
+    let near: Vec<_> = RING.iter().take(5).map(|(dx, dy)| ((20 + dx) as u32, (18 + dy) as u32, 350.0, 450.0)).collect();
+    let mut all = near.clone();
+    all.push((20, 18, 350.0, 450.0));
+    let m = map(&all);
+    let i = 18 * W + 20;
+    for (ground, e) in [(20.0, 0.0), (20.0, 400.0), (600.0, 0.0), (600.0, 400.0), (3000.0, 0.0)] {
+        let mut hot: Vec<_> = near.iter().map(|s| (s.0 as usize, s.1 as usize, 400.0)).collect();
+        hot.push((20, 18, e));
+        let d = shot(&mut Rng(5), (0.0, 0.0), |_, _| ground, &hot);
+        let left = f32::from(repaired(&m, &d).0[i]) - BLACK - ground;
+        eprintln!("REVIEW no plain ring, ground {ground}, excess {e}: left {left}");
+    }
+    // The frame's factor far from one, the excess just under and over the limit, on flat ground.
+    let m = map(&[(20, 18, 85.0, 115.0)]);
+    for ground in [5.0, 100.0, 1000.0, 5000.0] {
+        let mut worst = (0.0f32, 0.0f32);
+        let mut kept = 0;
+        for seed in 1..400u64 {
+            for e in [0.0, 30.0, 60.0, 80.0, 100.0] {
+                let d = shot(&mut Rng(seed * 7919), (0.0, 0.0), |_, _| ground, &[(20, 18, e)]);
+                let left = f32::from(repaired(&m, &d).0[i]) - BLACK - ground;
+                worst = (worst.0.min(left), worst.1.max(left));
+                kept += u32::from(repaired(&m, &d).0[i] == d[i] && e > 50.0);
+            }
+        }
+        let s = noise().sigma(CfaPlane::R, ground);
+        eprintln!("REVIEW ground {ground}: left {} to {} DN, sigma {s:.1}; left as it was with over 50 DN: {kept} of 1197", worst.0, worst.1);
+    }
+}
