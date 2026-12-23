@@ -390,3 +390,61 @@ to give one back.
 - Python's speed on the same kernel. Anything on Linux or macOS.
 - The formula of section 4 was repeated on the beetle and the dragonfly at seven levels: 0 of 12,582,912
   values differ in each of six runs ([formula-equality.txt](qf-agenttools/tables/formula-equality.txt)).
+
+## 11. Second look: the revised proposal at bf82caa25
+
+Desk work only, 2026-12-23. No build, render or replay. Section numbers are the revised document's.
+
+**Still between it and the owner: five corrections of wording, listed under "The first page" (1 to 4)
+and "The author's own points" (the hair).** No new measurement is needed.
+
+**The 24 changes: all made.** None is made only in part.
+
+| Change | Where |
+| --- | --- |
+| 1 trying a rule comes first, 4 phase 1 split, "days" dropped | First page, 12 |
+| 2 yellow patch withdrawn, 16 discs and not the wing, 23 measured minutes | 1 |
+| 3 what the hunt misses | First page, 3 |
+| 5 map trial reported, 11 SYNTHESIS quoted fairly, 19 maths library and which build | 5 |
+| 6 folding twice, band join struck, outline check; 7 leaving planes out; 8 both halves; 9 disk; 15 reach; 22 example | 4 |
+| 10 rule with a test, foreign text; 20 container; 21 Rattle | 9 |
+| 12 grid and coarsest level, 13 noise and gate kept, 14 the clamp in `why` | 2 (12 also 6) |
+| 17 classes | 8 |
+| 18 cases 5 to 8, and what nothing covers | 4, 1 |
+| 24 upkeep, trigger of phase 5 | 10, 12 |
+
+**The first page.** Sentences that are not true as they stand:
+
+1. **"Then it tries a changed rule there and shows the result in seconds."** Only once the region is
+   filled. The first look has never been timed (section 13). And what it shows is the merge's result,
+   before restoration, glint layer and colour, not the finished picture. Both belong on this page.
+2. **"Each time an agent first had to build a private copy of the program."** Not each time. The lane of
+   case 1 found its cause on dumps already on disk. "Often" would be true.
+3. **"You can make every one of them by hand too."** Not a map worked out by a tool. True of the rules,
+   the planes left out and Develop's operations.
+4. **"Nothing in speed when unused."** That is a pass line, not a result. No whole render has been
+   timed, and each render will write one small file. "It must cost nothing" would be true.
+
+Smaller: 1,526 DN is the replay's figure; the author's box in the picture has 1,145. Decision 2 costs
+the owner an evening or more of marking faults by eye, which only section 12 says; the length is not
+known.
+
+**The eight decisions** can each be answered in a word. Eight is right. Two notes: in 5, "if no" should
+say that heals stay in Develop as they are today; 7 asks two things at once, as I had advised, and the
+second half matters only from phase 2.
+
+**The author's own points:**
+
+| Point | My view |
+| --- | --- |
+| 28 bytes, 4.4 and 8.8 GB | The sums are right. The short list for values that are not whole numbers is not counted; at up to 4 % of places it could add about a tenth (DERIVED) |
+| One byte a place | Fine near 1. **Risky near 0:** where every plane's number is under 1/510, all become nothing and the place falls back to the plain mean. Even steps suit a map badly when its numbers are raised to the eighth power. Try steps in the logarithm (ARGUED) |
+| 400 MB and 1 GB | Reasonable. 1 GB holds five changes of 151 planes, or two of 300. Say so |
+| Phase sizes | Honest as ARGUED |
+| Outline limit left open | Right to leave open, but **not as an average.** By that measure the floor on the wing changes the outline by 4 % and the bad rule on the dark body by 5 %, so no limit parts them there. The text quotes only the bad rule on the wing, 39 %. Use the worst short arc as well |
+| Opening tests nothing | Agreed. An old render should show which engine made it |
+| Off when light takes a new path | Right, but nothing says how the program would know. It needs a number that each engine change of that kind must raise |
+| The hair as second example | A good choice. **Its figures are not labelled:** the text above says `#=` lines come from the author's probe. These come from the hair lane's record, which is not reviewed. Say so beside them |
+| My seam table in place of the author's | Fine; it is copied correctly |
+
+None of the points in this table but the hair's label stands in the way.
