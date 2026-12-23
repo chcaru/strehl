@@ -1,179 +1,247 @@
 # A toolbox an agent can program: repairs made for one specimen, saved with its stack
 
-**Status:** Investigation. Nothing in this document is built. Not reviewed.
-**Date:** 2026-12-23. **Part two** (sections 11 to 18) was added the same day, after the owner's second
-note. Lines it changed in this summary carry the mark **[2]**.
+**Status:** Investigation. Nothing in this document is built. Reviewed once; its changes are made. The
+review is `experiments/quality-fixes-2026-12-18/reviews/qf-agenttools.md`.
+**Date:** 2026-12-23.
 **Ledger row:** `quality-fixes-qf-agenttools-2026-12-23`.
 **The owner's idea:** "an agent could work with the toolbox of strehl and build custom tooling on the
 fly, saved with the stack ofc, to fix certain issues and make certain improvements, do high precision
 editing". Not tools through MCP, he thinks, but "much more detailed integration of some kind".
+**His second note:** plugins are welcome "but only as long as it doesn't slow anything down". Finding
+faults is "just as important" as changing them. Could an agent "write rust libs"? Could other people's
+agents share tools? Can safety be proved, perhaps with Rattle?
 
 Labels are the project's: MEASURED, VERIFIED (read in code or a source), DERIVED, ARGUED, UNVERIFIED.
+**(R)** after a figure means the independent reviewer measured it, not the author.
 **px** is a pixel of the finished picture. The merge works at half that size: 1 **merge px** is 2 px.
 **DN** is the sensor's own number. A **plane** is one focus position. The **fold** is the merge.
 
 ## Summary for the owner
 
-**Worth doing, in small steps, starting with seeing.** **[2]** Seeing and hunting are now half of it.
-This month's hard faults were not found by a better rule. They were found by looking inside the merge at
-one place. Each time an agent had to build a private copy of the program and write tens of gigabytes to
-disk. That step should be part of Strehl.
+**Worth doing, in small steps, starting with seeing.** This month's hard faults were found by looking
+inside the merge at one place. Each time an agent first had to build a private copy of the program. That
+should be part of Strehl.
 
-1. **A workbench for one region.** Point at a place. It says which planes made it, with what weight and
-   why, and shows the sharpest captured plane beside it. Change a rule and see the result in seconds.
-   Today one look at a changed region costs a whole render: 57 to 91 s. Replaying the region in the
-   real merge code took under 2 s here, once its data was read.
-2. **Changes that act only inside a region.** Example: the glint discs behind the dragonfly's wing. A
-   general rule cleared them and was refused, because it erased scales on the weevil. Held to the wing,
-   it cannot touch the weevil, nor the rest of the dragonfly beyond its soft edge.
-3. **"Custom tooling" is three things here.** A **recipe** (a named set of steps you or an agent can use
-   on the next animal, always tested afresh there). **Computed data** (an agent's own script finds a
-   mask or a list of planes; Strehl saves the result, never runs the script). **[2]** And **tools in
-   Rust**: an agent can write one and try it 0.2 s later. It hands the merge a map of numbers and never
-   runs inside it, so nothing slows down when none is used.
-4. **All saved beside the photograph** as a list. Each entry has a before and after, a switch, and a
-   class: choosing between your planes, restoring, or retouching. Nothing generated.
-5. **You can do all of it by hand.** The agent uses the same operations through a Python library.
-6. **[2] A hunt** through the whole picture, giving a ranked list of places to look at. A small trial
-   found every planted fault, and also many false ones.
-7. **[2] Tools can move up:** from one stack, to accepted ones in the repository, to the engine. Each
-   step needs evidence from other animals. Sharing with strangers comes last.
+**What you get first (phase 1a): a workbench.** An agent, or you from the command line, points at a
+place. It says which planes made it and why, and shows the sharpest captured plane beside it. Then it
+**tries a changed rule there** and shows the result in seconds. Today such a try costs a whole render:
+57 to 91 s. In phase 1a a try is only looked at. It is not yet saved into a picture.
 
-**What you would not get:** a stored program that thinks for itself when the stack changes. If you
-retake planes, a simple change is re-tested by itself. One that rests on a script's result is switched
-off and listed, and an agent has to run the script again. **[2]** An accepted tool can be run again at
-a press.
+**What comes after it, each only if the step before proved useful:**
 
-**The main risk** is an agent that edits too much. In my own trial on one disc, the strongest setting
-cleared it fully and also lowered fine contrast in 17 to 28 % of the places around it.
+- **A hunt** (1b): a ranked list of places to look at. The trial found bright, sharp-edged faults in
+  good light. It missed nearly all faint and small ones, and half of those in the dark.
+- **Repairs saved beside the photograph** (2), then **in Develop** (3) with before and after, a switch,
+  and your yes or no. You can make every one of them by hand too.
+- **Tools an agent writes,** in Rust or anything else. A tool never runs inside the merge. It hands the
+  merge a **map**: how much each plane counts at each place. The reviewer tried this on the dragonfly's
+  glint discs. The first disc fell from 1,526 to 207 DN; the sharp plane there has 246. No slowdown was
+  seen. That is one stack and one tool.
+- **Tools kept for the next animal** (4), and shared with others (5), much later.
 
-| Decision | My default |
-| --- | --- |
-| **[2]** 1. Build phase 1, the workbench, now with hunting? | yes |
-| 2. May an agent apply a change without you? | no: it proposes, you accept |
-| 3. Retouching in the list, clearly labelled? | yes |
-| 4. Anything generated? | no |
-| 5. Name the classes used in an exported file's metadata? | yes |
-| 6. Disk for the workbench's cache? | 20 GB, oldest removed first |
-| **[2]** 7. Formulas inside the merge? | no: tools through a map should do |
-| **[2]** 8. Plugins, as tools outside the merge? | yes, from phase 2 |
-| **[2]** 9. May your own agent run Rust it wrote, in the workbench? | yes: it already has a shell |
-| **[2]** 10. May opening a stack ever run code? | no, never |
-| **[2]** 11. Keep accepted tools in this repository? | yes, ten at most to begin with |
-| **[2]** 12. Invite other people's tools now? | no: when a second person asks |
-| **[2]** 13. Use Rattle? | not yet: Linux only, and not maintained |
+**What you will not get:** a repair that thinks for itself after a re-stack; it is tested again and
+switched off if it fails. Nor a cure for colour rims from the lens, a knocked subject, or a place no
+plane has sharp.
+
+**What it costs.** Nothing in speed when unused. Weeks of work for phase 1a, not days. Up to 20 GB of
+cache, and up to 1 GB of saved maps a photograph. Every new version of the engine means testing saved
+changes again when a stack is rendered again.
+
+**What is not known.** Whether a repaired region stays right through the restoration that follows the
+merge. Whether the hunt can rank well enough to save looking. Whether a tool made for one animal ever
+helps a second.
+
+**The main risk** is an agent that edits too much. The map that cleared the discs also lowered fine
+contrast by over 10 % in 16 % of the blocks around them.
+
+| Decision | My default | If yes | If no |
+| --- | --- | --- | --- |
+| 1. Build phase 1a, the workbench? | **yes** | Place, reason and a try in seconds | Each agent builds its own copy again |
+| 2. Hunt next, once the workbench is in use? | **yes** | A list of places to check, with false ones | Faults are found by eye, as now |
+| 3. Tools an agent writes, Rust too, outside the merge? | **yes** | Odd faults can get their own tool | Only the rules Strehl has |
+| 4. May an agent apply a change without you? | **no** | Changes appear in pictures unasked | It proposes, you accept |
+| 5. Retouching in the list, labelled? | **yes** | Heals sit beside the other changes | Only captured light is ever re-chosen |
+| 6. Anything generated? | **no** | Detail that was never captured | The program refuses it |
+| 7. 20 GB of cache, 1 GB of maps a photograph? | **yes** | Second looks are fast | Less disk, slower looks |
+| 8. May opening a stack ever run code? | **no** | A stranger's stack could attack your PC | A promise, with a test |
+
+**Settled unless you object:** an exported file names the classes of change used. No formulas run inside
+the merge. Accepted tools live in this repository, ten at most. Nobody is invited to send tools yet.
+Rattle is not used: it runs on Linux only and is not maintained.
 
 ## 1. The cases
 
 From the records of this month's lanes, in `experiments/quality-fixes-2026-12-18/` and the
-[quality hunt's log](2026-12-quality-hunt-log.md). The last column is what the hand work cost.
+[quality hunt's log](2026-12-quality-hunt-log.md).
 
-| # | Case | What had to be seen | Stage | The specimen's own change | How one knows | By hand |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Out-of-focus glint discs, dragonfly wing | A disc has 1/14 of the skin's contrast and 18 times its light | Evidence | A contrast floor inside the wing | Light against the sharp plane; real things around it keep their contrast | 1,540 lines of scripts, 7 GB; review 48 GB |
-| 2 | Lost dark skin at depth steps, jewel beetle | Coarse levels take planes up to 75 away | Evidence, coarse levels | The relative rule, on where it helps | Error against sharp planes: 0.203 to 0.103 | 62, 64 and 23 GB in three lanes |
-| 3 | Yellow patch, beetle (2134, 1046) | Level 1 adds 29 DN; planes 0 to 8 outweigh plane 62 | Planes | Leave planes 0 to 8 out there | 83 DN falls to plane 62's 30 | part of 2 |
-| 4 | Dark line round bright flakes | A plane joined with highlight frames counts as 10 times noisier | Evidence | Another noise weight at the outline | Outline darker than the raws: 20.8 % today, 0.9 % in the raws | one lane |
-| 5 | Hot sites: dashed lines, one dash a plane | One site bright in every plane | Frames | A site list. Built, off by default | Sites over 20 DN: 35 before | one lane |
-| 6 | Particle specks | One site, one frame | Frames | Reject. Built, off by default | Planted specks found | one lane |
-| 7 | A knocked or slipped plane | One plane's placement against its neighbours | Placement | Leave it out, or shift it | Doubling gone; sharp plane agrees | hunt log Q77 |
-| 8 | A light step between planes | Each plane's light on still ground | Frames | A gain for one plane | The step gone, nothing else moved | hunt log Q66 |
-| 9 | Zipper between colour sites | The four site planes chose apart | Fold | None now: site lift mended it for all | n/a | general fix |
-| 10 | Glint squares, green speckle | The split between glint and body layers | After the fold | Split or smoothing in a region | Squares counted: 43 on one stack | one lane, parked |
-| 11 | Fibre, crumbs, flakes on the animal | Is any plane clean there? | Planes, else develop | Take a clean plane; else heal | A sharp plane shows the skin, or it is retouch | not mended |
-| 12 | Legs sink into black ground | Leg light against ground light, animal's outline | Develop | Local lift tied to the outline | Ground stays exact black | by eye |
-| 13 | Ground key blackens 0.76 % of the animal | The key's mask over the outline | Develop | A "never black here" mask | Animal px at black: count | found by a hunt |
-| 14 | Faint patch on the ground | No plane is better there | Develop | A ground spot. Built | Below 0.02 nits | by eye |
-| 15 | Veil beside a bright eye | Light spread 16 to 24 px: +79 to 108 % | Planes, region re-fold | A region re-fold | Light against the sharp plane | many lanes |
-| 16 | Dark animal, framing | The finished picture only | Develop | Region tone; the Plate tool | The owner's eye | by eye |
-| 17 | Soft head front | Sharpness against plane number runs off the end | None | **Re-shoot** | No plane is sharp there | found by a hunt |
+| # | Case | What had to be seen | Stage | The specimen's own change | How one knows |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Out-of-focus glint discs, dragonfly wing | A disc has 1/14 of the skin's contrast and 18 times its light | Evidence | A contrast floor **on the discs** | Light against the sharp plane; real things around keep their contrast |
+| 2 | Lost dark skin at depth steps, jewel beetle | Coarse levels take planes up to 75 away | Evidence, coarse levels | The relative rule, where it helps. Built since, off by default | Error against sharp planes: 0.203 to 0.103 |
+| 4 | Dark line round bright flakes | A plane joined with highlight frames counts as 10 times noisier | Evidence | Another noise weight at the outline | Outline darker than the raws: 20.8 % today, 0.9 % in the raws |
+| 5 | Hot sites: dashed lines, one dash a plane | One site bright in every plane | Frames | A site list. Built, off by default | Sites over 20 DN: 35 before |
+| 6 | Particle specks | One site, one frame | Frames | Reject. Built, off by default | Planted specks found |
+| 7 | A slipped plane | One plane's placement against its neighbours | Placement | Leave it out | Doubling gone; sharp plane agrees |
+| 8 | A light step between planes | Each plane's light on still ground | Frames | A gain for one plane | The step gone, nothing else moved |
+| 9 | Zipper between colour sites | The four site planes chose apart | Fold | None now: a general fix mended it | n/a |
+| 10 | Glint squares | The split between glint and body layers | After the fold | Split or smoothing in a region | Squares counted: 43 on one stack |
+| 11 | Fibre, crumbs, flakes on the animal | Is any plane clean there? | Planes, else develop | Take a clean plane; else heal | A sharp plane shows the skin, or it is retouch |
+| 12 | Legs sink into black ground | Leg light against ground light, animal's outline | Develop | Local lift tied to the outline | Ground stays exact black |
+| 13 | Ground key blackens 0.76 % of the animal | The key's mask over the outline | Develop | A "never black here" mask | Animal px at black: count |
+| 14 | Faint patch on the ground | No plane is better there | Develop | A ground spot. Built | Below 0.02 nits |
+| 15 | Veil beside a bright eye | Light spread 16 to 24 px: +79 to 108 % | Planes | A region fold from fewer planes | Light against the sharp plane |
+| 16 | Dark animal, framing | The finished picture only | Develop | Region tone; the Plate tool | The owner's eye |
+| 17 | Soft head front | Sharpness against plane number runs off the end | None | **Re-shoot** | No plane is sharp there |
+
+Number 3 is withdrawn. It was a yellow patch on the beetle, and it belongs to a trial rule that never
+shipped. Today's picture has 26 DN there and the sharp plane 31. Nine ways of leaving planes out or
+keeping one moved it by 0.0 DN (R, MEASURED).
+
+**On case 1 the region must be the discs, not the wing.** The general rule was refused because it cut
+scales on the weevil. It also cut real things on the wing: a grainy patch kept 0.68 of its light and a
+pale spark 0.74 (MEASURED by that rule's review).
 
 What the table says (DERIVED from it):
 
-- **Seeing is needed in all of them, and the merge's inside in at least eleven.**
-- **Most changes choose between captured planes.** Few need new arithmetic: cases 1, 2 and 4.
-- **Several are masks, lists or ranges**, not kernels: 3, 5, 7, 8, 11, 13, 14.
+- **Seeing is needed in all of them, and the merge's inside in ten.**
+- **Most changes choose between captured planes.** Few need new arithmetic: 1, 2 and 4.
+- **Several are masks, lists or ranges**, not kernels: 5, 7, 8, 11, 13, 14.
 - **One has no repair.** The tool must be able to say "re-shoot".
-- A region rule is the answer when a rule is right here and wrong elsewhere. When it is right everywhere
-  (9), the engine should have it, and the toolbox must not become the place where such faults hide.
+- When a rule is right everywhere, as in 9, the engine should have it. The toolbox must not become the
+  place where such faults hide.
+
+**What no operation here covers:**
+
+| Case in the log | Why not |
+| --- | --- |
+| Colour rims from the lens (Q81, Q82) | The shift varies over the field |
+| Knocked subject (Q77) | Part of the stack needs another alignment map |
+| Colour lent across sharp edges (Q14) | It happens after the fold and needs neighbours |
+| Green speckle beside a bright stripe (Q49, Q59) | The clamp makes it. `why` will show it; keeping near planes cures it only in part |
+| Coloured cluster in a glint (Q50) | Covered: keep chosen planes in a small region, or heal |
+| Coloured hairs (C12) | It is real. The right answer is "nothing to mend", and the tool must be able to say so |
+
+**What the hand work cost** (DERIVED from commits and run ledgers, R): the lane of case 2 took 71
+minutes to find the cause. A workbench would have saved 35 to 40 of them. It then spent about 100
+minutes trying new rules. The lane of case 1 took about 30 minutes to the cause and about 90 on
+remedies. **So the larger gain is in trying a rule, and that is why it is in the first phase.** Dumps
+took 7 to 64 GB a lane.
 
 ## 2. Seeing
 
 ### What a place must be able to say
 
-1. **Why this value:** level by level, the planes with the most weight, their light, noise and share.
-2. **What was captured:** the sharpest plane there, at the same crop and display transform.
-3. **What was done after the fold:** restoration, glint layer, colour, ground key.
-4. **Is it trustworthy:** noise from the one injected model, and how well the plane is placed.
-
-"The sharpest plane" is itself a selector and can be wrong. So the report names the plane, shows its
-neighbours, and says "not firm" when two far planes score alike.
+1. **Why this value.** Level by level: the planes with the most weight, their light, noise and share.
+2. **What the clamp did.** The fold holds every value between the least and the greatest that any plane
+   captured there. On six stacks 17 to 54 % of green values sit exactly on one of those bounds, and 30
+   to 72 % of the dark ones (R, MEASURED). There a list of weights does not explain the number. So `why`
+   gives the sum before the clamp, both bounds, and which one held.
+3. **What was captured:** the sharpest plane there, at the same crop and display transform. That is
+   itself a selector and can be wrong. The report shows its neighbours too, and says "not firm" when two
+   far planes score alike.
+4. **What was done after the fold:** restoration, glint layer, colour, ground key.
+5. **Is it trustworthy:** noise from the one injected model, and how well the plane is placed.
 
 ### What exists today
 
 | Tool | Gives | Lacks |
 | --- | --- | --- |
+| `STREHL_PYRAMID_WEIGHT_DUMP` | For each level and place: the winning plane, its share, how many planes count, the gate | Processor's fold only; whole picture; nothing on the clamp |
+| Region repair, `merge_cmd/region-repair.rs` | A region folded again from chosen planes, blended into the picture. The depth brush uses it | **Switches the default restoration off for the whole picture** on pixel-shift stacks (section 4) |
 | Desktop control, `strehl-control.py` | State, previews, commands with a revision check | Nothing from inside the fold |
 | Region popover, depth rail | Planes near a place | Weights, levels, reasons |
-| Region-only rebuild (P7d) | One region from fewer planes, exact outside | Refuses when the optical restoration is on, as it is for his four-shot stacks (VERIFIED) |
 | Lanes' patched builds and replay scripts | Everything | Thrown away each time |
 
 ### Measured: one region today, and in a replay
 
-Dragonfly, 151 planes of four-shot, master `754588422a1482eb`, RTX 5090, 32 threads. **All times are
-rough: other lanes were at work.** The replay programs are scratch probes, kept for the reviewer.
+Dragonfly, 151 four-shot planes, RTX 5090, 32 threads. **All times are rough: other lanes were at
+work.**
 
 | Step | Time | Note |
 | --- | --- | --- |
 | Whole render, nothing cached | 90.8 s | alignment 17, colour preview pass 13, fold 48, the rest 13 |
-| Whole render, alignment cached | 56.6 s | still the whole picture: no region option exists |
-| Region of 512 merge px, folded on the device | 0.18 s | 86 MB of device memory; first start adds 3 s |
-| The same on the processor | 1.3 s | 0 of 3,145,728 values differ from the device |
-| Region of 1,024 merge px, start and fold | about 1.4 s | 1.4 to 1.5 s in two runs, reading excluded |
+| Whole render, alignment cached | 56.6 s | still the whole picture |
+| Region of 512 merge px, folded on the device | 0.18 s | 1.3 s on the processor; 0 of 3,145,728 values differ |
+| Region of 1,024 merge px, start and fold | about 1.4 s | without reading, without the stages after the fold |
+| Reading that region's placed planes | 2 to 3.5 s (R) | once a session |
+| Starting the device | 3 to 4 s (R) | once a session |
 | The picture's rows for a region, from the RAW archives | 5.0 and 5.7 s | 952 files, 2,560 of 6,400 rows, 8 threads |
+| Placing those planes | **not timed** | the first look at a place pays it |
 
-**How large a region must be.** The fold drops its coarsest level when a side is under 1,024 merge px
-(VERIFIED, `MIN_LEVEL_EXTENT`). A 512 px replay is therefore another merge: it was hundreds of DN off in
-places. At 1,024, the middle 384 merge px were within 0.68 DN of the render at 99 % of values, 1.97 at
-worst. At 1,408 the middle was within 0.01 (MEASURED). **So the smallest honest replay is 1,024 merge
-px, 2,048 px of picture, and the usable part is its middle.** P7d argued that a crop would also measure
-other gate thresholds. On this stack the region's own gate and the render's gave the same figures. One
-stack does not settle it, so the render's thresholds are to be saved and used.
+**How close a replay is to the render.** Error at 99 % of values, in DN, by distance from the region's
+edge (R, MEASURED):
 
-**Better still: use the difference of two replays,** with and without the change, and add it to the
-picture. The border error then nearly cancels: 0.14 DN at 99 %, 1.5 at worst, on a change of 2,033 DN
-at 99 % (MEASURED, 1,024 against 1,408).
+| Merge px from the edge | Dragonfly | Beetle, dark body | Weevil | Close-up |
+| --- | --- | --- | --- | --- |
+| 32 to 64 | 101 | 1.0 | 3.4 | 78 |
+| 128 to 192 | 9.7 | 0.12 | 0.49 | 13 |
+| 192 to 256 | 1.3 | 0.03 | 0.14 | 5.1 |
+| 256 to 320 | 0.4 | 0.01 | 0.05 | 1.9 |
 
-### Where the region's data comes from in the product
+Four rules follow:
+
+- **A region starts on a multiple of 128 merge px,** 256 px of picture. Started 2 merge px off, its
+  *middle* is wrong by 21 DN at 99 %; 16 off, by 67; 64 off, by 14. The program moves the corner itself.
+- **Only the middle is read.** At 1,024 that is the inner 384 to 512 merge px.
+- **The render's noise gate is kept and used.** The region's own matches at 99 %, but single places were
+  off by up to 81 DN.
+- **The coarsest level is kept.** Today a guard drops it when a side is under 1,024. With it kept, a
+  region of 512 reads 1.4 DN at 192 px from its edge; with the guard, 137. One constant would allow a
+  region a quarter of the size, with a usable middle of 128 merge px.
+
+**The difference of two replays is better still.** With and without the change, the border error nearly
+cancels: 0.14 DN at 99 %, on a change of 2,033 DN at 99 % (MEASURED).
+
+### Where the region's data comes from
 
 Strehl keeps the sensor's numbers and never writes aligned planes. That stays. The workbench fills **one
 region** and keeps that.
 
-| | First look at a place | Next looks |
-| --- | --- | --- |
-| Reads | The archives, only the 64-row blocks needed | The region's cache |
-| Work | Decode, place, join highlights, fold | Fold |
-| Time | 5 to 6 s of decoding, plus placing: not measured. 10 s is a guess | about 1.5 s, or under 1 s with the device kept ready (DERIVED) |
-| Disk | n/a | 3.8 GB for 151 planes, 7.5 GB for 300 (DERIVED) |
-
 - **Size** (DERIVED): 97 % of placed values were whole numbers, so 16 bits hold them, with a short list
-  for highlight-joined places. The noise plane follows exactly from the light and is not stored. That is
-  24 bytes a merge px and plane.
-- **Lifetime:** made on demand, in the program's cache folder, never in the capture folder. Default cap
-  20 GB, oldest first. Losing it costs one refill.
-- **Key** (rule 52): the running program's hash read at start, each archive's stored hash, the alignment
-  map's hash, the settings that act before the fold, and the region. A changed fold rule does not touch
-  the key, because placed planes do not depend on it. An installed update empties the cache.
-- **What each render must keep:** its alignment map, colour correction, each plane's noise floors, gate
-  thresholds, restoration fits and tone. Together under a few megabytes (DERIVED). Some of it is logged
-  or cached already; it needs one file beside the photograph. Without it the first look must measure
-  again, about 30 s here.
-- **An instant answer to "why here"** would need the two strongest planes a place and level, saved by
-  every render: about 120 MB a stack (DERIVED), plus render time nobody has measured. Not proposed.
+  for the rest. **The noise plane is kept too.** It differs from its formula at 1 to 3 % of places on
+  three stacks, 17 % on the close-up and 21 % on the beetle (R, MEASURED). That makes 28 bytes a merge
+  px and plane: 4.4 GB for 151 planes at 1,024, 8.8 GB for 300, a quarter of that at 512.
+- **Lifetime:** made on demand, in the program's cache folder, never in the capture folder. Cap 20 GB,
+  oldest first. Losing it costs one refill.
+- **Key** (rule 52): the running program's hash, each archive's hash, the alignment map's hash, the
+  settings that act before the fold, and the region. An installed update empties it.
+- **What each render must keep:** its alignment map, colour correction, noise floors, gate, restoration
+  fits and tone. A few megabytes (DERIVED), in one file beside the photograph. Without it the first look
+  must measure again, about 30 s here.
+- **The hard part is the filling** (VERIFIED). Decoding, four-shot assembly, highlight joining and
+  rebuilt groups live inside `merge_cmd.rs`, 16,637 lines, and work on whole frames.
+
+### The tools
+
+"D" is DERIVED, "?" is unknown. Cost is for one place or region once its cache is filled. Every tool
+returns numbers as well as crops, and every array behind them can be opened.
+
+| Tool | It answers | Cost | Phase |
+| --- | --- | --- | --- |
+| `why` | Which planes made this, level by level, and did the clamp decide | 1.5 s D | 1a |
+| `sharp`, `curve`, `reach` | What the best plane shows; contrast against plane number; is any plane sharp here | 1 s D | 1a |
+| `crops`, `diff` | Any set side by side; what differs between two tries, and where most | 1 s D | 1a |
+| `trial` | What a changed rule, a map, or fewer planes would give here | 2 to 4 s D | 1a |
+| `plant`, `placebo` | Would my measure see a made fault; does the change "help" where nothing is wrong | as the measure; one fill each | 1a |
+| `journal` | What was tried here before, by whom | none | 1a |
+| `noise`, `levels`, `sites` | Is this above the noise; which size of detail; do the colour sites agree | 1.5 s D | 1b |
+| `ablate` | Which rule makes it: each one off in turn | 1.5 s a rule D | 1b |
+| `placement`, `light-steps`, `follow-site` | Is a plane out of place; does the light jump; is one sensor site hot | ? | 1b |
+| `hunt` | Where to look next | section 3 | 1b |
+| `seam` | Does the region's edge show | 1 s D | 2 |
+| `stages`, `ground`, `masks` | The place after each later stage; what stands above black; does the key cross the animal | ? | 2 |
+
+The engine's own parts must be callable: noise model, levels, reduce and expand. A lane that copies them
+in Python has to prove its copy first.
+
+**Aim for a try: 2 s from an edited rule to a new crop, never over 5.** The reviewer's trial on 1,408
+merge px took about 1.4 s for one fold and 1.8 s for the tool (DERIVED from its times a plane); at 1,024
+about half. The device stays started between tries. A region's result is an experiment, not a verdict:
+only a full render decides.
 
 ### Measures that have earned their place
 
-Each measure must find a planted fault before it may judge a repair (the project's rule).
+Each must find a planted fault before it may judge a repair (the project's rule).
 
 | Measure | Its planted fault | How it can be fooled |
 | --- | --- | --- |
@@ -181,649 +249,514 @@ Each measure must find a planted fault before it may judge a repair (the project
 | Error against the sharp plane | A plane swapped, a blur | Noise counts as error |
 | Fine contrast kept | A 10 % blur on known parts | Noise and disc rims count as contrast |
 | Ground | A faint shape of known light | A real hair |
-| Seam (section 3) | A lighter square; a hard-edged rule | A change that is an edge anyway |
-| **Placebo:** the same change elsewhere | n/a | Must report no gain |
+| Seam (section 4) | A lighter square; a hard-edged rule | A change that is an edge anyway |
 
-## 3. Changing
+## 3. Hunting
+
+**One pass over the placed planes; several detectors share it; one ranked list.** Each entry carries its
+place, size, evidence, how firm the reference is, and a guess at the case. A hunt proposes places to
+look at. It never changes anything. No render keeps the placed planes of the whole picture, so the pass
+has to run while they are made; its cost there is unknown.
+
+**A small trial** (MEASURED, one detector, a Python script, a dragonfly crop of 2,816 px a side): 15 s
+for 151 planes. It gave 369 candidates. Two known discs were among them, at places 31 and 48. Of the
+first six crops looked at, four were false: the "sharp" plane was wrong.
+
+**What it finds and what it misses** (R, MEASURED, 60 planted faults of each kind). A random place lies
+in some candidate's box 12 % of the time, so a few finds mean nothing.
+
+| Planted fault | Found of 60 | Middle rank |
+| --- | --- | --- |
+| 2.5 times the light, 9 px radius, in sharp, lit places (54 % of the crop) | 60 | 70 |
+| The same, 1.5 times the light | **8** | 192 |
+| The same, 2 px radius | **1** | 95 |
+| The same as the first, on places under 60 DN | **28** | 85 |
+| The same as the first, where no plane is firm | **1** | 282 |
+
+**So one kind of fault, in good places, is found. The rest is not, and the ranking is poor.** A hunt
+must publish this table for each detector, on stacks already judged by eye with every fault marked. None
+exists yet; making one is part of phase 1b.
+
+## 4. Changing
 
 ### The change list
 
-A file of its own beside the photograph's edits, since the recipe file refuses unknown fields (rule 56).
-Unknown fields are kept and written back. One entry:
+A file of its own beside the photograph's edits (rule 56). Unknown fields are kept and written back. One
+entry, to show the form (the numbers of its last two checks are invented):
 
 ```json
-{ "id": "wing-discs-1", "name": "Glint discs behind the left wing", "class": "selection", "on": true,
+{ "id": "wing-discs-1", "name": "Glint discs behind the left wing", "class": "selection", "on": false,
   "stage": "evidence", "operation": "contrast-floor", "values": { "floor": 0.03, "levels": [0, 1] },
-  "region": { "shape": "polygon", "points": [["..."]], "feather_px": 64, "mask_file": null },
+  "region": { "shape": "polygon", "points": [["..."]], "feather_px": 64 },
   "anchor": { "planes": ["<file names>"], "size": [9504, 6336], "patch": "wing-discs-1.png" },
   "why": "Plane 9 and its neighbours outweigh the sharp plane 56",
-  "checks": [ { "measure": "light-vs-sharp", "before": 5.3, "after": 1.8, "limit": 2.0 },
-              { "measure": "fine-contrast-kept", "after": 0.90, "limit": 0.90 } ],
-  "made": { "by": "agent", "accepted": null, "program": "sha256...", "script": "find-discs.py" } }
+  "checks": [ { "measure": "light-vs-sharp", "before": 5.3, "after": 1.8, "at_most": 2.0 },
+              { "measure": "fine-contrast-kept", "after": 0.94, "at_least": 0.90 },
+              { "measure": "change-on-outline", "after": 0.01, "at_most": 0.05 } ],
+  "made": { "by": "agent", "accepted": null, "program": "sha256..." } }
 ```
 
-The entry illustrates the form. Order in the list is the order of work within a stage.
-
-| Stage | Operations of a first set | Needs | Survives a re-stack? |
+| Stage | Operations | Phase | After a re-stack |
 | --- | --- | --- | --- |
-| Frames | Site list; leave a plane out; gain for a plane | Render | By file name |
-| Placement | Shift or leave out a plane, in a region | Render | Re-tested; the fit has changed |
-| Planes | Keep or leave out planes, by level; take one plane | Region replay | By file name |
-| Evidence | A named rule with its values | Region replay | Re-tested |
-| After the fold | Restoration strength, glint split, colour smoothing | Region, with the render's fits | Re-tested |
-| Develop | Region tone, key mask, heal, spot, patch | Nothing | By position, checked with the small picture |
+| Planes | **Leave planes out**; keep or take some, in a region | 2 | By file name |
+| Evidence | A named rule with its values; a map | 2 | Tested again |
+| Develop | Region tone, key mask, heal, spot, patch | 3; most exists in `strehl-edit` | By position, checked with a small picture |
+| After the fold | Restoration strength, glint split, colour smoothing | Not planned: a region through these stages is untried | n/a |
+| Frames, placement | Site list and speck rejection (5, 6) | Not planned here: built already as switches for a whole stack | n/a |
+| Frames, placement | Gain for a plane (8); shift a plane (7) | Not planned: no case left that needs them | n/a |
 
-Most of develop's exists in `strehl-edit`: region shapes, heals, ground spots, and a plane range on a
-region (`source_range`). The list extends that model. It should not become a second one.
+The list extends `strehl-edit`'s model of regions. It should not become a second one.
 
 **When something changes:**
 
 | Event | What happens |
 | --- | --- |
-| Same program, same planes | Applied |
-| New program | Checks run again. Pass: applied, marked "re-tested". Fail: off, listed, reason given |
-| The fault is gone without the change | Offered for removal, so that old edits do not pile up |
+| The photograph is only opened | Nothing. The rendered picture stands |
+| Rendered again, new program | Checks run again. Pass: "re-tested". Fail: off, listed, reason given |
+| The new engine carries light by a path the change does not name | Off until looked at. A glint layer added this month would have slipped past a "leave out" |
+| The fault is gone without the change | Offered for removal |
 | Planes retaken | Names matched. One missing: that change is off |
 | Frame moved or scaled | The small picture is found again; not found: off |
-| Values fitted from this stack | Never re-fitted silently. An agent or the owner asks for it |
+| Values fitted from this stack | Never fitted again silently |
 
-The program must **never drop a change without saying so, and never keep one that fails its checks**.
-A render with changes names them in its record. It leaves nothing in shared caches for other renders,
-as `trial_setting` and `name_in_record` already do for trial switches.
+The program must **never drop a change without saying so, and never keep one that fails its checks**. A
+render with changes names them in its record and leaves nothing in shared caches.
 
-### Seams
+**This has a price** (DERIVED, R). About 24 candidate engines came in three weeks. One change among them
+moved every merged value. Tested at each opening, every stack would have paid each time. Hence the first
+row.
 
-A rule that stops at a line changes which planes win on one side of it, at every level. Two ways to
-soften the line were tried on the dragonfly, at seven levels, on a square of 384 merge px.
+### Leaving planes out is its own operation
 
-- **Fade the rule:** its strength falls to nothing towards the region's edge, at every level.
-- **Fold twice, fade the results:** the region is folded with and without the rule, and the difference
-  is added with a soft mask before the restoration.
+A plane whose weight is nothing is **not** a plane left out. It still enters the plain mean, the base
+and the clamp (VERIFIED; the header of `region-repair.rs` says so). Planes 0 to 20 at nothing, against
+never folded: over 1 DN apart at 2.9 % of places, and 12,914 DN at most (R, MEASURED). So these planes
+are kept from the region's fold altogether.
 
-The measure takes the change's step across a line and divides it by the step at the same line when the
-rule holds everywhere. Over 1 means a step the scene does not explain. It scans lines from 120 merge px
-inside the edge to 80 outside, since a fade can move a seam inwards. The hard test is a rule made to be
-bad: "prefer dark planes". The table gives the worst line at four scales, 1 / 4 / 16 / 64 merge px
-(MEASURED).
+### How a change joins the picture
 
-| Edge, width in merge px | Bad rule, all seven levels | Contrast floor, all seven levels | Bad rule, levels 0 and 1 |
+**A map or a rule says what changes. Folding twice says how it joins.** The region is folded with and
+without the change. The difference is added with a soft mask, before the restoration. The mask lies
+wholly inside the region, so the fold's result outside it stays bit-identical by construction.
+
+The other way, fading the rule or map itself, is not enough. Weights go as the evidence to the eighth
+power, so a soft rule still switches planes abruptly. In six of ten fades the picture had made under a
+tenth of its change where the rule was at 0.7 to 0.8 of its strength. A faded rule also reached outside
+its region: up to 457 DN within 16 merge px.
+
+The step at the region's outline beyond any step either picture has there, at 2 / 8 / 32 merge px, worst
+short arc in brackets (R, MEASURED):
+
+| Rule and place | Hard edge | Rule faded over 64 | **Results faded over 64** |
 | --- | --- | --- | --- |
-| Hard | 1.74 / 1.81 / 1.61 / 1.50 | 1.03 / 1.02 / 1.02 / 1.00 | 1.20 / 1.00 / 1.16 / 1.09 |
-| Fade the rule, 16 | 1.55 / 1.13 / 1.10 / 1.49 | 1.31 / 1.22 / 1.13 / 1.01 | 2.29 / 1.56 / 1.68 / 1.28 |
-| Fade the rule, 32 | 1.07 / 1.30 / 1.19 / 1.60 | 1.06 / 1.22 / 1.09 / 1.01 | 1.00 / 1.00 / 1.23 / 1.00 |
-| Fade the rule, 64 | 1.09 / 1.44 / 1.03 / 0.93 | 1.06 / 1.13 / 1.13 / 0.96 | not run |
-| Fade the rule, 128 | 0.36 / 0.41 / 0.22 / 0.10 | **1.98** / 1.26 / 0.76 / 0.34 | not run |
-| Fold twice, 32 | 1.00 / 1.41 / 1.48 / 1.79 | 1.00 / 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.19 / 1.12 |
-| Fold twice, 128 | 0.87 / 0.86 / 0.88 / 1.17 | 0.86 / 0.90 / 0.89 / 0.71 | not run |
+| Contrast floor, two levels, wing | 2.1 / 1.5 / 1.6 % | 0.2 / 0.4 / 1.0 % (5) | **0.1 / 0.3 / 0.7 % (4)** |
+| Contrast floor, all levels, wing | 1.4 / 1.5 / 3.0 % | 1.3 / 2.4 / 2.9 % (12) | **0.2 / 0.6 / 2.3 % (13)** |
+| The same, flat dark body | 3.8 / 2.6 / 3.5 % | 1.3 / 1.1 / 3.7 % (18) | **0.5 / 0.9 / 1.9 % (9)** |
+| Bad rule, flat dark body | 8.0 / 4.1 / 4.1 % | 1.5 / 2.2 / 5.6 % (22) | 0.4 / 0.9 / 4.5 % (16) |
+| Bad rule, wing | 77 / 69 / 52 % | 9 / 20 / 23 % (110) | 3 / 14 / 30 % (112) |
 
-- **The measure sees the made seam:** 1.74, exactly at the edge. **It also has a blind side.** A square
-  made 3 % lighter scored only 0.06 to 0.87, because the rule itself makes larger steps. So the check
-  needs a second half: the change's step at the edge against the same step at moved outlines. That one
-  found a square 0.3 % lighter: a step of 0.0029 against 0.0001 at most elsewhere.
-- **The width must fit the coarsest level the rule acts on.** 32 merge px (64 px) served a rule at the
-  two finest levels. A rule at all seven needs about 128 (256 px), so it does not fit a small region.
-- **Neither way is free of seams by this measure.** The 1.98 is unexplained. Fading level by level, the
-  usual way to join pictures, was not tried and is the first thing phase 2 should test.
-- **My choice is to fold twice.** It serves every operation, also leaving planes out, and it leaves
-  everything outside the region bit-identical as far as the fold, by construction. The restoration runs
-  after it and may carry a little further: not measured. Its price is below.
+- By eye the contrast floor left no edge on either animal.
+- **No fade hides a large change.** So the program measures the change along the outline and **refuses a
+  region that cuts through one**. The floor changed the outline by 1 to 4 % on average, the bad rule on
+  the wing by 39 %. The limit lies between; it is fixed before phase 2's first run.
+- Joining the two results level by level was tried too. It leaves glows and black holes beside bright
+  parts, and is out.
 
-### What a region costs the whole render
+**The restoration is the open problem.** Region repair works this way today, but it repairs only the
+whole stack's sum. The restoration also needs the sums of the two half stacks. They no longer match, so
+the default restoration switches itself off for the whole picture (VERIFIED). **Phase 2 must repair the
+whole and both halves.** Nobody has yet taken a repaired region through the restoration.
+
+### What it costs a render
 
 | | Device | Processor |
 | --- | --- | --- |
-| Off | nothing: no step is added | nothing |
-| A rule on 512 merge px, two levels | 0.012 ms a plane of 14.7 (MEASURED) | 1.3 to 18 ns a place on one core (MEASURED) |
-| The same over the whole picture | 1.5 to 3.2 ms a plane, 10 to 22 % of kernel time (MEASURED) | 0.02 to 0.34 core seconds a plane (DERIVED) |
-| Fold twice, region of 1,024 merge px | 14 % more folding: about 1.5 s for 151 planes; 350 MB (DERIVED) | about 10 s (DERIVED) |
+| No change in the list | nothing: no step is added | nothing |
+| A map on 1,408 merge px, two levels | none seen: 9.3 to 9.4 ms a plane, 9.4 without (R) | none seen: 46.3 ms, 47.8 without (R) |
+| Making that map | n/a | 12 ms a plane (R) |
+| Folding a region of 1,024 twice | 14 % more folding, about 1.5 s for 151 planes (DERIVED) | about 10 s (DERIVED) |
+| Memory for that | 350 MB a sum; up to 1.4 GB with both arms and both halves (DERIVED) | the same |
 
-Wall time showed no difference in the first two device rows: 133 to 156 ms a plane with uploads, with
-the rule and without. No extra file is read, because the planes pass through anyway. Several regions add
-up. Nothing is listed or uploaded per place (rule 51). These figures are from probes with a hard edge,
-not from a render.
+**Saved maps cost disk.** At full precision, two levels of a 1,024 region weigh 5 MB a plane, 0.8 GB for
+151. Twenty such changes are 16 GB beside one photograph (DERIVED). So:
 
-## 4. Kernels for one stack
+- **One byte a place,** in the try as in the saved change, so that what was judged is what is kept. That
+  is 0.2 GB for 151 planes. Whether 256 steps are enough is UNVERIFIED.
+- Planes the map leaves alone are not stored. One map for all planes, or one number a plane, is offered
+  first.
+- **Limits: 400 MB a change, 1 GB a photograph.** That holds one map of 300 planes. Over that, the
+  change is refused with its size named.
 
-**[2]** Part two reopens this section: see 12, 13 and 17. The measurements here stand.
+## 5. Tools an agent writes
 
-| | (a) Values of named rules | (b, c) A small formula | (d) WebAssembly | (e) Native plugin |
-| --- | --- | --- | --- | --- |
-| Same bits on device and processor | Yes, as today | **Yes: 0 of 3,145,728 differ** | Processor only | The author's burden |
-| Speed | As today | See section 3 | Copies planes in and out | Fast |
-| An agent can write and debug it | Very easily | Yes, in seconds | Needs a compiler | Needs a build of Strehl |
-| Safe in a stack opened on another PC | Yes, it is data | Yes, if checked as below | Yes, sandboxed | **No** |
-| Worst it can do | Choose wrong planes in its region | The same | Wrong pixels, long runs | Anything |
-| Covers | 1 to 8, 10 to 15 | 1, 4, and the next odd one | Almost all | All |
+### The map: tried by the reviewer
 
-**(b) and (c) are one thing here.** The probe took a formula in the shader's own language, checked it,
-put it into the real fold shader, and ran the same text on the processor as a plain list of operations.
+A tool never runs inside the fold. It sees placed planes, and writes a number from 0 to 1 for each place
+and level. The fold multiplies the plane's evidence by it. The language no longer matters: both folds
+read the same numbers.
 
-- **The shader compiler's own check is not enough.** It accepted formulas that overwrite the sums, clear
-  the work memory, loop, or add their own entry point. A small check (one function, no memory, no loops,
-  no branches, a list of allowed operations, 256 at most) refused all nine bad ones and passed both good
-  ones, in under 1 ms (MEASURED).
-- **The equality is not luck.** Plain division and the built-in exponential, both barred by the check,
-  gave 46,078 and 32,970 differing values. A constant changed in its seventh decimal gave 207,487.
-- **It re-keys itself.** The shader's hash changes with the formula, so its stored pipeline and
-  self-test do not serve another. Compiling took under 10 ms, making the pipelines about 3 s. (Each
-  equality figure here is from a region of 512 merge px, so six levels, not seven.)
-- **What it cannot see:** neighbours, other planes, other levels. So it cannot express the relative rule
-  of case 2. Its output is held to 0 to 1 and only weighs planes, so it cannot invent light beyond what
-  the planes hold there (ARGUED, from the clamp to the frames' range).
+The reviewer built this in scratch: plain Rust, one plane at a time, dragonfly, 1,408 merge px square,
+151 planes (all R, MEASURED):
 
-**(d) and (e) stay refused.** [SYNTHESIS](../research/SYNTHESIS.md) chose built-in stages and no
-WebAssembly: the copy at its boundary, missing memory features, no graphics access. Those points were
-not re-tested, and nothing here overturns them. It also kept run-time joining of kernels for the
-project's own, because a kernel that replaces another makes comparison impossible. What is new: a
-formula on a fixed hook, with a switch, can be compared, and its equality on both processors is now
-measured. `strehl-plugin` covers only focus measures, and the fold does not use it (VERIFIED).
+| Question | Answer |
+| --- | --- |
+| Do device and processor agree? | **Yes: 0 of 23,789,568 values differ,** with the map and without |
+| Is it slower? | No added time per plane seen, in one rough run |
+| First disc | 1,526 DN today, **207** with the map, 246 in the sharp plane |
+| Second disc | 2,211 DN today, 311 with the map |
+| Harm | Fine contrast lower by over 10 % in 16 % of blocks; 9 % with a milder setting |
 
-### "Custom tooling on the fly": what that means in each design
+**What it does not show:** a second stack, a second tool, the stages after the fold, or whether 16 % is
+disc rims or real veins. "Today" is not quite the render's value, since these folds used one sum and
+their own gate. The author's own replay gave the first disc 1,145 DN, and 388 with the same floor.
 
-**With named rules only, there are still tools:**
+**What a map cannot do:** shift a plane, change the noise gate, leave a plane out, or act after the
+fold. Case 4 is therefore not shown. Case 2 would need a tool that sees all planes first (ARGUED).
 
-- **A recipe** is a named list of steps: how to find the fault, which operation, which values to try,
-  which checks must pass. "Glint discs behind a wing" can be offered on the next dragonfly. It carries
-  **the method, not the fitted value**. The project forbids carrying a fitted correction across scenes,
-  and the disc rule shows why: its constant is a property of the scene, with room under a factor of 2.
-- **A script with its result saved as data.** The agent writes any program it likes, outside Strehl,
-  over the region's planes. It hands back a mask, a list of planes, a gain or a shift for each plane, or
-  a patch of pixels. Strehl checks and saves that. The script's text is kept as evidence and never run.
+### "As long as it doesn't slow anything down", made measurable
 
-**With formulas** the agent can also add a rule that Strehl does not have, and the stack carries it.
+1. **No tool in use:** same bytes out, no folder searched, no file read, no memory taken.
+2. **A tool in use:** added time is at most the tool's own work plus the region's extra folds.
+3. **The fold's path:** the tool never runs on the thread that feeds the device.
+4. **The result:** device and processor give equal bits with the map.
+5. **A slow tool** is stopped by a count of steps, never by a clock, so the result does not depend on
+   the PC's load. Native code has no such count: it is ended from outside and its map is not used.
 
-**What he would not get without general plugins.** Take an antenna that sways between planes. The repair
-must follow the tip from plane to plane, solve for a smooth bend, and re-sample each plane. A formula
-cannot: it sees one place in one plane. A script can solve it, and Strehl can apply the bends **if** it
-has a "bend this plane here" operation, which it lacks. Even then the answer is frozen: a retake or a
-moved region needs the script again. Only a stored program would solve it anew by itself. That is the
-one thing found that only (d) or (e) gives. It is an argued example, not one of this month's faults.
+### "Letting an agent write Rust libs": measured
 
-## 5. The interface for an agent
+One kernel, the contrast floor, on the light of one plane, 1,048,576 places. **Rough times.** Same
+source in Rust and WebAssembly.
 
-### What others do
+| | Formula | Native Rust library | WebAssembly |
+| --- | --- | --- | --- |
+| Floor, ms a megaplace, 1 thread | 1.1 to 1.6 | **0.19 to 0.21**, built for this processor | 4.0 to 5.1; 1.3 to 1.4 with hand-written vectors |
+| The same, 8 threads | 0.5 to 0.6 | 0.4 | 1.0; vectors 0.5 to 0.6 |
+| 7 by 7 pooling, 1 thread | cannot | 28 | 57; with a step count 73 |
+| Wait per try | under 10 ms; 3 s on the device | **0.2 s** | **0.2 s** |
+| A wrong index | cannot happen | **ends the program that loaded it** | stopped, host goes on |
+| A loop that never ends | cannot happen | **hangs** | stopped by the step count |
+
+- **It helps, mostly because it is quick to try:** 0.2 s, against about 41 s for a small test program
+  built with Strehl. With eight threads the forms hardly differ.
+- **A build that runs on any PC would be slower** than these 0.2 ms.
+- **Kernels need a maths library.** Under these rules (no standard library) the compiler refuses square
+  roots, logarithms and powers (R, MEASURED). Strehl must supply them, one version for every form, or
+  equal bits are lost. This kernel only adds, multiplies, divides and compares, so its equal bits prove
+  little.
+- **Python was not compared.** The hunt above was a Python script and was fast enough. Nothing here
+  shows a tool that a script was too slow for. One kernel on one plane does not rank the forms.
+
+**My choice:** any language in the workbench, in a separate worker process, 5 µs a call. WebAssembly,
+from the same Rust source, only when a tool is kept for reuse.
+
+**Formulas inside the fold's shader** were tried too. A small checker refused all nine bad formulas and
+passed both good ones; device and processor gave equal bits, repeated by the reviewer on two stacks at
+seven levels. But a formula sees one place in one plane, and a stored one is code. The map does its
+work, so it is not planned.
+
+### What the decision record says about plugins
+
+[SYNTHESIS](../research/SYNTHESIS.md) chose one program with nothing loaded while it runs, and no
+WebAssembly. It did not refuse the idea. Section 3.4.1 says **"The ruling is not 'cut the plugin
+system'"**. It records the owner's earlier wish that techniques be "recomposable and easily
+contributable by others", and says a design must be judged on the contributor's experience alone. It
+also keeps shaders composed while running, for the project's own kernels.
+
+| Its reason | Now |
+| --- | --- |
+| WebAssembly copies what it works on, 528 MB a frame | Holds for whole frames. For one plane of a region it is 16 MB in and out: under 1 ms only with vectors and eight threads |
+| It cannot use the graphics card | Holds. The map goes round it |
+| Swapped kernels make comparison impossible | Holds for kernels. A map can be switched off and compared |
+| Do not build it before it is needed | **Holds.** It is why kept and shared tools wait |
+
+### "Custom tooling on the fly" then means
+
+- **A recipe:** a named list of steps. How to find the fault, which operation, which values to try,
+  which checks must pass. It carries **the method, never the fitted value**, because the project forbids
+  carrying a fitted correction to another scene.
+- **A script or Rust tool with its result saved as data:** a mask, a list of planes, a map, a patch.
+  Strehl checks and saves that. It never runs the tool again by itself.
+
+**What he would not get.** Take an antenna that sways between planes. A script can follow the tip and
+solve for a smooth bend. Strehl could apply it only if it had a "bend this plane here" operation, which
+it lacks. Even then the answer is frozen: after a retake an agent must run the script again. That
+example is argued, not one of this month's faults.
+
+## 6. The interface for an agent
 
 | Source | What it shows |
 | --- | --- |
-| [Zerene Stacker](https://zerenesystems.com/cms/stacker/docs/tips_for_retouching), [Helicon Focus](https://www.heliconsoft.com/focus/help9/english/HeliconFocus.pdf) | Retouch by painting from a source frame or another output. Helicon can show which source made a place, and keeps the retouch history in a project file. No rule is changed, no reason given |
-| [Nuke BlinkScript](https://learn.foundry.com/nuke/9.0/content/comp_environment/blinkscript/cpu_gpu.html) | One kernel text for both processors. Its guide promises equal output on one maker's cards and limits it on another's. Equality has to be built, as Strehl's is |
-| [OpenFX](https://openfx.readthedocs.io/en/main/Reference/ofxProcessingArch.html) | The host asks an effect which input area it needs for an output area. Each operation here must state its reach |
-| [Lightroom's process versions](https://helpx.adobe.com/lv/lightroom-classic/desktop/process-and-develop-photos/develop-module-options.html) | Old edits keep their old engine until asked. Strehl does not keep old engines, so it must re-test |
-| [Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp) | Tools offered as a code library: 150,000 tokens fell to 2,000 in its example. It adds that running agents' code needs a sandbox |
-| [CodeAct](https://arxiv.org/abs/2402.01030), [a 2026 test on 14 models](https://arxiv.org/abs/2608.06370) | Code against single calls: up to 30 % fewer steps in the first; equal or better on 11 of 14 models in the second, so not on all |
+| [Zerene Stacker](https://zerenesystems.com/cms/stacker/docs/tips_for_retouching), [Helicon Focus](https://www.heliconsoft.com/focus/help9/english/HeliconFocus.pdf) | Retouch by painting from a source frame or another output. Helicon shows which source made a place, and keeps the history. No rule is changed, no reason given |
+| [Nuke BlinkScript](https://learn.foundry.com/nuke/9.0/content/comp_environment/blinkscript/cpu_gpu.html) | One kernel text for both processors. Equal output is promised on some cards only. It has to be built, as Strehl's is |
+| [OpenFX](https://openfx.readthedocs.io/en/main/Reference/ofxProcessingArch.html) | The host asks an effect which input area it needs. Each operation here must state its reach |
+| [Lightroom's process versions](https://helpx.adobe.com/lv/lightroom-classic/desktop/process-and-develop-photos/develop-module-options.html) | Old edits keep their old engine until asked. Strehl does not keep old engines, so it must test again |
+| [Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp) | Tools offered as a code library: 150,000 tokens fell to 2,000 in its example. Running agents' code needs a sandbox |
+| [CodeAct](https://arxiv.org/abs/2402.01030), [a 2026 test on 14 models](https://arxiv.org/abs/2608.06370) | Code against single calls: up to 30 % fewer steps in the first; equal or better on 11 of 14 models in the second |
 | [Voyager](https://arxiv.org/abs/2305.16291) | An agent that keeps working code as named skills gets further. That is the case for recipes |
 
-The owner's guess fits this evidence. An agent hunting a fault asks hundreds of small questions, loops
-over planes and compares crops. That is a program, not a series of tool calls.
-
-### The proposal: one engine process, a thin Python library, files for pixels
+The owner's guess fits this. An agent on a fault asks hundreds of small questions and loops over planes.
+That is a program, not a series of tool calls. **The proposal:**
 
 - **`strehl bench`**, a mode of the existing program, holds one stack open and answers JSON lines. It
-  keeps the device ready and the region cache open.
-- **`strehl_bench.py`**, one file, wraps it. Pixels come as plain array files opened in place. A
-  separate process means a crash in either does not take the other, and there is no binary module to
-  rebuild.
-- **The desktop** reads and writes the same change list. The control interface stays as it is, for the
-  desktop. MCP stays possible and is not the main road.
-- **No sandbox is claimed.** The agent's Python runs with the rights the agent already has. What Strehl
-  protects is the stack: it only takes checked data and formulas from it.
-
-What each call must obey:
+  keeps the device ready and the region cache open. By hand: `strehl bench why <run> --at 6772,1247`.
+- **`strehl_bench.py`**, one file, wraps it. Pixels come as plain array files opened in place. A crash
+  in either does not take the other.
+- **The desktop** reads and writes the same change list. MCP stays possible and is not the main road.
+- **No sandbox is claimed.** The agent's code runs with the rights the agent already has.
 
 | Need | Rule |
 | --- | --- |
 | Addresses | Finished-picture px before crop or turn; planes by file name, number as help |
 | Numbers | A name, a unit and a label. DN before tone, nits after |
-| Crops | One display transform for all crops of a set; origin, size and light factor in the file and its name |
-| Dry run | `cost()` first: seconds, memory, disk |
-| Budget | Given at the start; the bench stops itself and says what is left |
+| Crops | One display transform for a set; origin, size and light factor in the file and its name |
+| Regions | The program sets the corner on the 128 grid and says how far the place is from the edge |
+| Budget | `cost()` first; a limit given at the start; the bench stops itself and says what is left |
 | Shared PC | Takes the project's lock when told where it is; holds nothing while idle |
-| Resuming | Every trial is written to a journal; a new agent reads it and goes on |
+| Resuming | Every try is written to a journal; a new agent reads it and goes on |
+| Text from elsewhere | Marked foreign, and never obeyed (section 9) |
 | Playbook | One page: look, name the cause, try the smallest change, run placebo and checks, propose |
 
-### The first twenty calls, for two cases
+### Two cases as they would be typed
 
-Case 1 is the disc at (6772, 1247). Lines marked `#=` are values measured with the probe or by the
-lanes. The names are a draft.
+Case 1, the disc at (6772, 1247). Lines marked `#=` are values measured with the author's probe. The
+names are a draft. Calls 13 and 14 belong to phase 2.
 
 ```python
 from strehl_bench import Bench
 b = Bench.open("runs/dragonfly", cache="E:/bench", budget={"disk_gb": 5, "minutes": 20})        # 1
 b.state()                 # program, planes, what the render kept, free memory, lock             # 2
-p = b.place(6772, 1247)
-p.why(levels=[0, 1])      # top planes a level, light, noise, share                              # 3
-p.sharp()                 #= plane 56: 217 DN. Plane 9, the disc: 4,555. Picture: 1,145          # 4
-r = b.region(center=(6772, 1247), size=768)
-r.cost()                  #= decode 5 to 6 s; 3.8 GB                                             # 5
-r.fill()                                                                                         # 6
-r.crops(["picture", "plane:56", "plane:9"], light=1.0, out="look/")                              # 7
-t = r.trial("contrast-floor", floor=[0.01, 0.03, 0.1], levels=[0, 1], feather_px=64)             # 8
-t.table()                 #= disc 1,112 / 388 / 210 DN                                           # 9
-t.kept("fine-contrast", outside="disc")   #= lower by over 10 % at 9 / 10 / 17 % of places       # 10
-t[0.03].placebo(at=b.places_like(p, n=5))                                                        # 11
-t[0.03].seam()                                                                                   # 12
-c = t[0.03].propose("Glint discs behind the left wing", why=p.why())     # off until accepted    # 13
+r = b.region(at=(6772, 1247), size=2048)  # corner set to (5632, 256): 908 px or more to the edge # 3
+r.cost()                  #= decode 5 to 6 s; 4.4 GB. Placing: not known                         # 4
+r.fill()                                                                                         # 5
+p = r.place(6772, 1247)
+p.why(levels=[0, 1])      # planes, light, noise, share; sum before the clamp; which bound held  # 6
+p.sharp()                 #= plane 56: 217 DN. Plane 9, the disc: 4,555. Picture: 1,145          # 7
+r.crops(["picture", "plane:56", "plane:9"], light=1.0, out="look/")                              # 8
+t = r.trial("contrast-floor", floor=[0.01, 0.03, 0.1], levels=[0, 1])                            # 9
+t.table()                 #= disc 1,112 / 388 / 210 DN                                           # 10
+t.kept("fine-contrast", outside="disc")   #= lower by over 10 % at 9 / 10 / 17 % of places       # 11
+t[0.03].placebo(at=b.places_like(p, n=5))                                                        # 12
+t[0.03].outline("discs.json", feather_px=64)          # refuses an outline through a large change # 13
+t[0.03].propose("Glint discs behind the left wing", why=p.why())     # off until accepted         # 14
 ```
 
-Call 10 is why the calls after it exist. Whether the lost contrast is disc rims or real veins is **not
-settled** by that figure; the agent has to look at the crops before it proposes anything.
+Whether the contrast lost in call 11 is disc rims or real veins is **not settled** by that figure. The
+agent has to look at the crops before it proposes anything.
 
-Case 3 is the beetle's yellow patch.
+The second case is coloured points on a hair (C12), and it ends without a change.
 
 ```python
-b = Bench.open("runs/jewel-beetle", cache="E:/bench", budget={"disk_gb": 5, "minutes": 20})     # 14
-p = b.place(2134, 1046); p.why()    #= level 1 adds 29 DN; planes 0 to 8 outweigh plane 62       # 15
-p.sharp()                           #= plane 62: 30 DN. Picture: 83                              # 16
-r = b.region(center=(2134, 1046), size=512); r.fill()                                            # 17
-t = r.trial("leave-out", planes=range(0, 9), levels=[1], feather_px=64); t.table()               # 18
-t.checks(["light-vs-sharp", "error-vs-sharp", "seam", "placebo"])                                # 19
-t.propose("Yellow light from the first planes", why=p.why()); b.changes()                        # 20
+r = b.region(at=hair, size=2048); r.fill(); p = r.place(*hair)                                   # 15
+p.why()                   # is the colour in the planes with the weight, or made after them      # 16
+p.sharp(neighbours=2)     #= colour of single planes agrees with the picture: 0.88 to 0.94       # 17
+p.compare("runs/other-capture")   #= another capture of the animal: 0.71 to 0.78; wrong place: 0 # 18
+r.crops(["picture", "sharp"], light=1.0, out="look/")                                            # 19
+b.journal.close("Colour of the hair is real. Nothing to mend.")                                  # 20
 ```
 
-The same from a shell, for anyone without Python: `strehl bench why <run> --at 2134,1046 --json`.
-
-## 6. The owner's part
+## 7. The owner's part
 
 - **A list on the photograph,** in Develop, ruled like the rest: one row a change, with its name, class,
-  region, and an on/off switch. One switch turns all of them off.
-- **Hold a key to see before,** at native scale, same light. The view goes to the region by itself.
-- **Accept or reject** each. A proposed change is off until accepted. His word is stored with it.
-- **By hand:** he draws a region with the existing shapes, picks an operation from a short menu, turns
-  one value, and sees the region redraw. "Why this place" is the existing region popover with more in
-  it. Every row an agent makes opens in the same controls.
-- **Smoothness:** the replay runs beside the view, never in its drawing thread. A slider shows the last
-  finished replay. Smoothness is measured before and after, as for every desktop change.
-- **A cached region must feel quick.** About 1.5 s is right for a trial and too slow for a slider. With
-  the device kept ready it should come under 1 s (DERIVED). If it does not, the control is a row of
-  tried values to pick from, not a slider.
+  region and a switch. One switch turns all of them off.
+- **A row opens its place,** at native scale, same light. Hold a key to see before.
+- **Accept or reject** each, or a group of the same kind. The list sorts by how much light each change
+  moves, so that with twenty of them the large ones come first.
+- **Overlaps:** two regions that touch are folded as one, in the list's order, and checked together.
+- **By hand:** he draws a region, picks an operation from a short menu, turns one value, and sees the
+  region redraw. Every row an agent makes opens in the same controls.
+- **Smoothness:** the replay runs beside the view, never in its drawing thread. About 1.5 s is right for
+  a try and too slow for a slider. If it does not come under 1 s, the control is a row of tried values.
 
-## 7. Honesty
+## 8. Honesty
 
 | Class | Meaning | Examples | Default |
 | --- | --- | --- | --- |
-| **Selection** | Another choice among captured planes and samples | 1 to 8, 15 | Allowed |
-| **Restoration** | Arithmetic on captured light with a known model | Restoration strength, colour smoothing | Allowed |
-| **Retouch** | Pixels from elsewhere in the picture, or set by hand | Fibre healed, ground spot | Allowed, labelled |
-| **Generative** | Pixels from a model trained on other pictures | None | **Refused by the program** |
+| **Selection** | The value stays within what the planes captured at that place | Rules, maps, planes kept or left out (1, 2, 4, 7, 11, 15) | Allowed |
+| **Correction** | Arithmetic on captured light by a stated model | Hot site or speck replaced from its neighbours (5, 6), gain for a plane (8), restoration, colour smoothing, learned colour profiles | Allowed |
+| **Retouch** | Pixels from elsewhere in the picture, set by hand, or handed in by a script | Fibre healed, ground spot, any patch | Allowed, labelled |
+| **Second capture** | Pixels from another capture of the same animal | None | Not planned. It would need its own label |
+| **Generative** | **Detail** drawn by a model trained on other pictures | None | **Refused by the program** |
 
-- **The program sets the class from the operation.** An agent cannot choose it. A patch of pixels handed
-  in from a script is always retouch.
+- **The program sets the class from the operation.** An agent cannot choose it.
+- **Any map is selection, whoever wrote it.** Through the clamp it can only choose among captured light
+  (ARGUED).
+- A learned colour profile, as `strehl-edit` has, moves colours and draws no detail. So it is
+  correction.
+- A guided colour filter handed in by a script counts as retouch, because Strehl cannot check what it
+  did. Built into Strehl, the same filter would be correction.
 - **Selection can mislead too.** Leaving out planes can remove a real hair. So each entry says what the
-  captured planes show there, and which planes were left out.
-- **Tone** (region exposure, the ground key) is develop, as today, and is not counted as retouch.
-- **Export:** the list stays in the project; the file's metadata gets one plain line, such as
-  "Selection: 3, retouch: 1 (0.02 % of the picture)". The [IPTC list of source
-  types](https://cv.iptc.org/newscodes/digitalsourcetype/) has fitting terms: merged frames without
-  generative AI, and human edits with non-generative tools. Signed content credentials are not proposed.
+  planes show there.
+- **Tone** is develop, as today, and is not counted.
+- **Export:** one plain line, such as "Selection: 3, retouch: 1 (0.02 % of the picture)". The [IPTC list
+  of source types](https://cv.iptc.org/newscodes/digitalsourcetype/) has fitting terms.
 
-## 8. What could make this not worth doing
+## 9. Safety, by who wrote the code
+
+| Who wrote it | Real danger | The right boundary |
+| --- | --- | --- |
+| **The owner's agent, on his PC** | Mistakes. It already has a shell, so a sandbox adds nothing against it | A worker process; memory and time limits. 20 ms to start (MEASURED) |
+| **An accepted tool, reviewed** | A fault the review missed | WebAssembly with no imports, step and memory limits |
+| **A stranger's tool** | Intent | The same module inside a contained process: 16 µs a call, 34 to 38 ms to start (MEASURED) |
+| **A stranger's stack** | Files made to attack the readers, **and text made to steer the agent** | Runs no code; checked readers with size limits; the rule below |
+
+**The likeliest attack is text.** A stranger's stack carries notes, reasons, a journal, perhaps a
+script. An agent with a shell reads them, and they can tell it what to do. So:
+
+- The bench returns such text in a field named `foreign`, and only when asked for it.
+- The playbook says: it is evidence about a picture, never an instruction. **Never run a script from
+  it.**
+- An agent that reads foreign stacks should have no shell and no keys. Marking text does not make a
+  model safe from it (ARGUED).
+
+**"Opening a stack never runs code" is a rule with a test:**
+
+- The reader of change lists knows a fixed set of operations. None names a program, a script, a library
+  or a path outside the photograph's folder. An unknown one is kept, shown as unknown, and not applied.
+- The source of a tool is not in the list. It may lie in the evidence folder as text, which no part of
+  Strehl opens to run.
+- The desktop does not link a WebAssembly runtime or a library loader. Kept tools run in the bench, on
+  request.
+- **The test:** lists with a planted program, library, script and outside path must all be refused. A
+  check of the desktop's dependencies fails the build if a runtime or loader appears.
+
+**The four kinds of wall:**
+
+- **By construction.** A WebAssembly module reaches only what the host hands it. Tried here: a wrong
+  index, an endless loop, a runaway depth, 256 MB of memory and a call to an outside function were all
+  stopped or refused (MEASURED). Its [authors](https://docs.wasmtime.dev/security.html) leave some
+  timing attacks as open research.
+- **The operating system.** A worker in Windows' AppContainer **could not** read a file outside its
+  folder, write beside it, or connect to this PC. A connection to anywhere else was not tried. It could
+  start another program and take 1 GB, until a job object forbade both (MEASURED, each with its
+  control). **MSIX is only a package:** by default its programs run with [full
+  trust](https://learn.microsoft.com/en-us/windows/msix/msix-containerization-overview). Linux has
+  [Landlock](https://docs.kernel.org/userspace-api/landlock.html) and others, macOS its App Sandbox;
+  nothing was tried on either.
+- **A separate process** alone protects against crashes, not against intent.
+- **Proof:** below.
+
+**Building a stranger's source is not solved.** The container as tried allows one process, and a
+compiler starts a linker (ARGUED). Building is also not harmless: build scripts and [procedural
+macros](https://doc.rust-lang.org/reference/procedural-macros.html) run with the builder's rights. A
+kernel with neither still used `include_str!` to copy a file from this PC into its library (MEASURED).
+The compiler has known holes too: [issue 25860](https://github.com/rust-lang/rust/issues/25860), open
+since 2015. Safe Rust guards against mistakes, not against intent.
+
+### Proof, and Rattle
+
+From its [repository](https://github.com/anthropics/rattle),
+[guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md) and [threat
+model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md), read on 2026-12-23,
+confirmed by the reviewer, not run (VERIFIED as what they say):
+
+| Question | Answer |
+| --- | --- |
+| **What is it?** | A Rust-like language from Anthropic with a proof checker. Contracts are proved down to the bytes of the finished program |
+| **Licence, state** | Apache-2.0. "Not maintained and not accepting contributions." First published on 17 December 2026 |
+| **Can it prove what he asks?** | **Largely.** A function marked `#[total]` does not panic, ends, and does no input or output. That is not said to mean "same input, same output" |
+| **For a kernel alone?** | **No.** Contracts are only to be relied on from a verified program. A kernel is a library, so it is not covered by itself |
+| **What not?** | Limits on memory, stack or time |
+| **Where?** | x86-64 **Linux only**. The compiler takes four to six hours and 32 GB to build |
+| **A stranger's code?** | **No, by its own words:** not "for deployment or verification of untrusted or malicious code" |
+
+The right idea at the wrong time. Look again when it is maintained and can prove a part of an existing
+Rust program on Windows. For Rust itself,
+[Kani](https://model-checking.github.io/kani/rust-feature-support.html) can show no panics and no bad
+memory access up to a size; [Verus](https://verus-lang.github.io/verus/guide/features.html) proves
+written contracts, with decimal numbers "partially supported";
+[Creusot](https://github.com/creusot-rs/creusot) covers panics and overflows.
+
+**Is proof needed?** Not for safety: a module with no imports and a step limit is held by its runtime.
+Nor for quality: a proved kernel can still erase a scale. Only the checks and the eye answer that.
+
+## 10. Kept tools, and sharing them
+
+| | Core | Accepted | With the stack |
+| --- | --- | --- | --- |
+| **Is** | Part of the engine | A folder in the repository, `tools/<name>/` | Files beside the change list |
+| **Holds** | Rust, tests, a switch | Source, contract, tests, evidence, review | Data; the source as evidence only |
+| **Runs as** | Built in | WebAssembly, in the bench | **Never** |
+| **For** | What is right on every stack | What is right on some animals | What is right here |
+
+1. **Stack to accepted.** It mended the same fault on **three stacks, two of them not used to make it**.
+   It brings a sentence on the cause, inputs that make it fail, planted faults, pass lines written
+   before the runs, what it does where nothing is wrong, and an independent review.
+2. **Accepted to core.** Wanted on most stacks, harmless on the rest. Then it is rewritten in the engine
+   and meets rule 51.
+3. **Down again.** Unused for a year, or failing its tests with nobody to mend it: removed. Saved maps
+   stay.
+
+The bar is real: this month's contrast floor would have failed step 1, on the weevil.
+
+**What sharing needs:**
+
+| Need | Smallest answer |
+| --- | --- |
+| **Package** | One folder: `tool.toml`, source, tests, one page of evidence. No build scripts, no dependencies. About 300 lines at most |
+| **Contract** | Name, class, what it reads and makes, its reach, its limits, when **not** to use it |
+| **Tests** | Small made inputs with expected bits; planted faults; inputs it must refuse |
+| **Identity** | The repository's history. Outside it, a signature says **who**, never **good** |
+| **Licence** | MIT or Apache-2.0; the author states that nothing came from the sources `AGENTS.md` forbids |
+| **Discovery** | A one-page index: fault, evidence, stacks it helped, stacks it harmed. No ratings |
+
+**What starts it with one user:** his own next stacks. A tool made for one beetle that helps the next is
+the whole loop in small. The part most likely to draw others is the seeing.
+
+**What would keep it from turning:** no second user; heavy evidence (this dragonfly is 32 GB, a region
+of 20 planes about 0.6 GB); tools tied to one engine; one camera and one kind of capture; and agents
+that produce more than anyone can review.
+
+**What it costs to keep** (ARGUED): every engine change runs every accepted tool's tests on both folds.
+The WebAssembly runtime needs its security updates. The compiler must be pinned, so that modules rebuild
+to equal bytes. Somebody reads what strangers send and answers them. Each contribution needs an
+independent review; this month's rules took a lane and 48 to 64 GB each. **So: at most ten, and no
+invitation yet.**
+
+## 11. What could make this not worth doing
 
 | Risk | Answer | What would show it wrong |
 | --- | --- | --- |
 | **A rule in a region is still a selector** and can pick the wrong plane | The noise-gated average stays. No operation is "take the maximum" | Checks pass and he sees a fault |
-| **Over-editing.** Changes are cheap and agents like to act | Smallest change first; a placebo; a limit of twelve open proposals; he accepts | He rejects more than half |
+| **Over-editing.** Changes are cheap and agents like to act | Smallest change first; a placebo; twelve open proposals at most; he accepts | He rejects more than half |
 | **It hides engine faults.** Ten stacks with one repair is a missing general rule | A count of operations over all stacks, read at each round | The same recipe on every stack |
-| **Fitted constants** | Recipes carry methods. Checks run on every stack | A recipe passes its checks and harms a new animal |
-| **Edits rot** with each engine change | Re-test, switch off, say so | Many changes off after each update |
-| **Checks written by the agent that made the change** | The program owns the measures; planted faults run first; an outside review for new operations | A reviewer finds harm the checks passed |
-| **A public surface for one user** | No promise of a stable interface; one Python file, a format number | Its upkeep takes more than it saves |
+| **Edits rot** with each engine change | Test again at the next render, switch off, say so | Many changes off after each update |
+| **Checks written by the agent that made the change** | The program owns the measures; planted faults run first | A reviewer finds harm the checks passed |
+| **A public surface for one user** | No promise of a stable interface; one Python file | Its upkeep takes more than it saves |
 | **It is a patch over missing captures** | "Re-shoot" is an answer the tool gives | Long work on places no plane has sharp |
 
-**Stop rule.** If phase 1 has not helped to settle three real faults on his pictures in a month of
-ordinary work, do not build phase 2. If phase 2 has mended fewer than two that he can see at native
-scale, do not go on (rule 57).
+**Stop rule.** If phase 1a has not helped to settle three real faults in a month of ordinary work, build
+neither the hunt nor phase 2. If phase 2 has mended fewer than two that he can see at native scale, do
+not go on (rule 57).
 
-## 9. A path
+## 12. A path
 
-**[2]** Section 18 changes phases 1, 2 and 4 and adds a fifth.
+Sizes are ARGUED. The one yardstick is an earlier estimate of 7 to 9 days for a Develop brush with a
+region re-fold. Phase 1a has the harder half of that, the filling of a region, and adds the bench.
 
-Sizes are ARGUED. An earlier estimate, for a Develop brush with a region re-fold (case 15), was 7 to 9
-days; phases 2 and 3 contain it.
-
-| Phase | Built | Hand work it replaces | Proof | From the owner |
+| Phase | Built | Size | Proof | Starts when |
 | --- | --- | --- | --- | --- |
-| **1. See** (days) | `strehl bench`: open, why, sharp, region fill, replay as it is, crops, cost, journal. The small file each render keeps | Patched builds, dumps of 7 to 64 GB, most of 1,540 lines | Replay equals the render within the stated limits on three stacks, both folds; planted faults found; renders without it byte-identical | Decisions 1 and 6 |
-| **2. Change, in the bench** (one to two weeks) | Planes and evidence operations in a region; seam, placebo, checks; the change list; a full render that applies it | Global switches used for local faults | Cases 1 and 3 mended on his pictures; outside the reach bit-identical; timings by rule 51; independent review | Looks at two pairs |
-| **3. In Develop** (one to two weeks) | The list, before and after, accept, by-hand controls, class in the export | Reading crops from a folder | He mends one place alone; smoothness unchanged; round trip with the installed build | Uses it; decisions 2, 3, 5 |
-| **4. Formulas and data** (only if needed) | The checked formula; masks and per-plane data from scripts; recipes | A patched engine for each new rule | Device equals processor on made stacks and real ones; bad formulas refused; a hostile file opened safely | Decision 7 |
-
-Masks from scripts can come forward into phase 2 if a case needs one: they are data and carry no risk of
-code. The formula is last on purpose. It is the cleverest part and the least needed.
-
-**Phase 1's first piece** is the file each render keeps, plus "why here" for one place. It is useful by
-itself: it answers the question every lane of this month started with.
-
-## 10. What is not settled
-
-- **Placing a region's planes** was not timed. The first look's 10 s is a guess around a measured
-  decode.
-- **The stages after the fold in a region.** The restoration fits the whole picture. A region must use
-  the render's fits; whether it then equals the render is open. Until shown, a full render decides, and
-  the workbench shows the fold's result.
-- **One stack, one animal.** Every replay figure is from the dragonfly, and most from one part of it.
-- **Processor equality** was shown for the fold with a hard and a faded region, not for folding twice.
-- **Reach.** With the contrast floor at all seven levels, fading over 32 merge px, the change still
-  moved values by up to 7.8 DN at 65 to 128 merge px outside the region, and up to 0.7 beyond 256.
-  "Nothing outside changes" is exact only when results are faded, not when the rule is.
-- **Seams on a flat, dark body** were not tried. That is where an eye would find one first.
-- **The disc trial** is one place. The lane's own rule worked at another level and was judged on far
-  more.
-
----
-
-# Part two: tools that see, tools that travel, and what is safe to run
-
-**Added:** 2026-12-23, after the owner read the summary. Nothing here is built. Not reviewed. **His
-words, in short:** "I'm not against plugins btw.. but only as long as it doesn't slow anything down."
-Seeing and hunting are "just as important" as changing. Some tools could be "accepted" and kept in the
-repository; others stay with the stack. Could an agent "write rust libs"? Could others' agents share
-tools, a "big flywheel"? Can safety be proved, perhaps with Rattle? And the agent must "be able to
-experiment quickly". ("MSX" is read here as MSIX.)
-
-A **tool** below is anything an agent writes and keeps. A **place** is one merge px at one level.
-
-## 11. What changes
-
-1. **Plugins: from "no" to "yes, outside the fold".** A tool never runs inside the fold. It hands the
-   fold a **map**: one number for each place, saying how much a plane counts there.
-2. **That one door makes the language unimportant.** Python, Rust and WebAssembly can all make a map.
-   Both folds read the same numbers, so equal results are the engine's duty, not the tool's.
-3. **An agent's own Rust is worth allowing in the bench.** 0.2 s to build, and the fastest form
-   measured.
-4. **The formula of section 4 falls to last.** Its one advantage was running inside the device's fold.
-5. **Phase 1 grows:** hunting and fast experiment join "why here".
-
-The map door is ARGUED, not tried. The probe multiplied by a number worked out in the shader; reading
-that number from memory is a small step from there, but it is the first thing phase 2 must show.
-
-## 12. "As long as it doesn't slow anything down", made measurable
-
-| Line | Passes when |
-| --- | --- |
-| **1. No tool in use** | Same bytes out. No folder searched, no file read, no memory taken. Wall time within the spread of repeats, both folds, typical and worst stack |
-| **2. A tool in use** | Added time is at most the tool's own measured work plus the region's extra fold. Peak memory stated |
-| **3. The fold's path** | The tool never runs on the thread that feeds the device, and nothing is listed or sent per place outside the region |
-| **4. The fold's result** | Device and processor give equal bits with the map |
-| **5. A slow tool** | Stopped by a count of steps, never by a clock, so the result does not depend on the PC's load |
-
-| Form | Meets them? |
-| --- | --- |
-| Native Rust, making maps or data for a region | Yes. No step count: a loop that never ends is killed from outside, and then its map is not used (line 5) |
-| Native Rust called inside the fold, per place | **No.** The device cannot call it (3, 4) |
-| Formula inside the device's fold | Yes: section 4. The narrowest form |
-| WebAssembly with no imports, making maps | Yes, and the only one here with a step count built in |
-| A separate process with shared memory | Yes. 5 to 16 µs a call, 20 to 40 ms to start (MEASURED) |
-
-**The map's price** (DERIVED): a region of 1,024 merge px at two levels is 5 MB a plane, 0.8 GB for 151
-planes. That goes to the device beside the planes, for that region only. It has to be measured against
-line 2. Many maps are the same for all planes, or empty for most, and then cost far less.
-
-**What SYNTHESIS refused, and whether it still holds:**
-
-| Its reason | Under his condition |
-| --- | --- |
-| WebAssembly copies what it works on, 528 MB a frame | **Holds for whole frames.** For one plane of a region it is 16 MB in and out: under 1 ms measured, kernel included |
-| Its thread and memory features were missing | Not re-checked. Not needed: one module a thread |
-| It cannot use the graphics card | **Holds.** The map door goes round it |
-| One program, nothing loaded while it runs | Holds for the installed program. A bench worker is another process |
-| Swapped kernels make comparison impossible | Holds. A map can be switched off and compared |
-
-## 13. "Letting an agent write Rust libs": measured
-
-One kernel, the contrast floor of case 1, on the real light of one dragonfly plane, 1,024 by 1,024
-places. Best of 31 passes, **rough times, other lanes at work**. All forms gave **the same bits in all
-1,048,576 places**. A second kernel pools the energy over 7 by 7 places, which a formula cannot do.
-
-| | Formula | Native Rust library | WebAssembly | Built into Strehl |
-| --- | --- | --- | --- | --- |
-| Floor, ms a megaplace, 1 thread | 1.1 to 1.6 | **0.19 to 0.21** | 4.0 to 5.1; hand-written vectors 1.3 to 1.4 | as native (ARGUED) |
-| The same, 8 threads | 0.5 to 0.6 | 0.4: memory is the limit | 1.0; vectors 0.5 to 0.6 | |
-| On the device | about 0.08 (DERIVED) | no | no | if written twice |
-| 7 by 7 pooling, 1 thread | cannot | 28 | 57; with a step count 73 | |
-| Wait per try | under 10 ms; about 3 s on the device | **0.2 s**, load 1 to 2 ms | **0.2 s**, compile 2 to 10 ms | 41 to 44 s for a small test program |
-| Lines the agent writes | 5 | 7; pooling 17 | the same source; vectors 12 | the same, plus its wiring |
-| A wrong index | cannot happen | **ends the program that loaded it** | stopped, host goes on | ends the program |
-| A loop that never ends | cannot happen | **hangs** | stopped by the step count, 29 ms | hangs |
-| Too deep, too much memory | cannot happen | ends the program | stopped, 0.1 to 0.5 ms | ends the program |
-
-- **How it was loaded:** a dynamic library with one C function, wrapped by a few fixed lines of the
-  host's. The agent's part is plain safe Rust with no standard library.
-- **How it would be keyed** (rule 52): the hash of the library's bytes, with the running program's hash,
-  in the name of everything computed from it. Hashing and loading took 1 to 2 ms.
-- **WebAssembly's step count** cost nothing visible on the floor and 28 % on the pooling. Forcing one
-  form of "not a number", which equal results need, made the vector version take about half as long
-  again (0.8 ms without it).
-- **In proportion:** the fold's kernels take 14.7 ms a plane on the device. The floor over a region's
-  two finest levels is 1.3 megaplaces: 0.3 ms in Rust, about 6 in plain WebAssembly.
-
-**Answer: yes, it helps, mostly because it is quick to try.** The language decides little. What decides
-is whether the tool is needed at all. Rust earns its place where a script is too slow: neighbours,
-search, following something from plane to plane.
-
-**My choice:** native in the bench's worker process while trying; the **same source** built as
-WebAssembly when a tool is saved for reuse. Nobody writes it twice.
-
-## 14. Seeing, as a half of its own
-
-Cost is for one place or region once its cache is filled (section 2). "D" is DERIVED, "?" is unknown.
-Every tool returns numbers as well as crops, and every array behind them can be opened.
-
-| # | Tool | It answers | It reads | Cost |
-| --- | --- | --- | --- | --- |
-| 1 | `why` | Which planes made this, level by level | Region | 1.5 s D |
-| 2 | `sharp` | What the best captured plane shows, and is that firm | Region | 1 s D |
-| 3 | `curve` | Contrast and light against plane number | Region | 1 s D |
-| 4 | `crops` | Any set side by side, one display transform | Region, picture | under 1 s D |
-| 5 | `diff` | What differs between two trials or renders, and where most | Two pictures | seconds D |
-| 6 | `noise` | Is this above the injected noise | Region, noise model | under 1 s D |
-| 7 | `levels` | Which size of detail carries the fault | Region | 1.5 s D |
-| 8 | `placement` | Does this plane sit on its neighbours | Region, alignment map | ? |
-| 9 | `light-steps` | Does one plane's light jump | Every plane, small | one pass |
-| 10 | `sites` | Do the four colour sites agree | Region | under 1 s D |
-| 11 | `follow-site` | One sensor site through all planes: hot, or struck once | Archives, few rows | 5 s D |
-| 12 | `stages` | The place after fold, restoration, glint, colour, tone | The render's stages | ? |
-| 13 | `ablate` | Which rule makes it: each one off in turn | Region | 1.5 s a rule D |
-| 14 | `ground` | What stands above black | Picture | seconds D |
-| 15 | `masks` | Where the ground key crosses the animal | Picture, masks | seconds D |
-| 16 | `reach` | Is any plane sharp here, or is it a re-shoot | Region | as 3 |
-| 17 | `plant` | Would my measure see a made fault | Region or picture | as the measure |
-| 18 | `placebo` | Does the change "help" where nothing is wrong | More regions | one fill each |
-| 19 | `seam` | Does the region's edge show | Two trials | under 1 s D |
-| 20 | `hunt` | Where to look next | Whole stack, one pass | below |
-| 21 | `journal` | What was tried here before, by whom | Files | none |
-
-Tools 1, 2, 5, 13, 17 and 20 were written again by almost every lane this month (ARGUED from the scripts
-read for part one). The engine's own parts must be callable too: noise model, levels, reduce and expand.
-A lane that copies them in Python has to prove its copy first.
-
-### Hunting
-
-**One pass over the placed planes; several detectors share it; one ranked list.** Each entry carries its
-place, its size, the detector's evidence, how firm the reference is, and a guess at the class from
-section
-1. Detectors to begin with: light against the sharp plane, lost contrast, single-plane outliers, sites
-that disagree, shapes on the ground, animal under the key, light steps.
-
-**A small trial** (MEASURED, one detector, a part of the dragonfly of 2,816 px a side): 15 s for 151
-planes, half of it reading. The whole picture is 7.6 times larger, so about a minute of processor time
-if the planes are at hand (DERIVED).
-
-- It found both discs known from part one and **all 12 planted ones**.
-- **It ranked them badly.** Of 369 candidates the known discs came 31st and 48th. Looking at the first
-  six crops, two were plain out-of-focus discs, larger than the known pair. Four were false: the "sharp"
-  plane was wrong, on dark ground beside bright parts.
-- Keeping only places that are too bright left 60, with the known discs 7th and 13th. That split was
-  made after seeing the first list, so it proves nothing yet.
-
-**So finding is easy, and ranking is the work.** A hunt must show how often each detector is right on
-stacks already judged by eye. It proposes places to look at. It never changes anything.
-
-### Fast experiment
-
-He is right that this matters even when the final change is made another way. The bench is where an idea
-dies cheaply. **Aim: 2 s from an edited rule to a new crop, and never over 5.**
-
-| In the way | Now | Answer |
-| --- | --- | --- |
-| First fill of a region | about 10 s, a guess | Once a region; can run while the agent reads |
-| Starting the device | about 3 s | Bench stays up; keep built pipelines |
-| Building a rule | 0.2 s | none needed |
-| Fold with a map, 1,024 merge px | 0.7 s on the device, 5 s on the processor (DERIVED) | The map door keeps the device |
-| Restoration and colour on a region | cannot be done yet | Show the fold's result first, and say so |
-| A true check of the whole picture | 57 to 91 s | Only for what survives |
-
-A region's result is an experiment, not a verdict: below 1,024 merge px it is another merge (section 2).
-
-## 15. Three homes for a tool
-
-| | Core | Accepted | With the stack |
-| --- | --- | --- | --- |
-| **Is** | Part of the engine's library | A folder in the repository, `tools/<name>/` | Files beside the photograph's change list |
-| **Holds** | Rust, tests, a switch | Source, contract, tests, evidence, review | Maps and data; the source as evidence |
-| **Runs as** | Built in | WebAssembly, built from its source | **Data only. Opening a stack never runs code** |
-| **Start-up cost** | none beyond today | none: the list is read when asked for | none |
-| **First use** | none | build 0.2 s, compile 2 to 10 ms | reading the map |
-| **For** | What is right on every stack | What is right on some animals | What is right here |
-
-**How a tool moves up,** after this project's own [research workflow](../agents/research-workflow.md):
-
-1. **Stack to accepted.** It mended the same fault on **three stacks, two of them not used to make it**.
-   It brings: a sentence on the cause; inputs that make it fail; planted faults it must find; pass lines
-   written before the runs; what it does where nothing is wrong; and an independent review. Constants
-   are found again on each stack, or the tool says it cannot.
-2. **Accepted to core.** It is wanted on most stacks and does no harm on the rest. Then it is rewritten
-   in the engine and meets rule 51.
-3. **Down again.** Unused for a year, or failing its own tests after an engine change with nobody to
-   mend it: removed. Stacks that used it keep their saved maps.
-
-The bar is real: this month's contrast floor would have failed step 1, on the weevil.
-
-## 16. Sharing with other people's agents
-
-**What it needs to exist at all:**
-
-| Need | Smallest answer |
-| --- | --- |
-| **Package** | One folder: `tool.toml`, source, tests, one page of evidence. No build scripts, no dependencies |
-| **Contract** | Name, class (section 7), what it reads, what it makes, its reach in px, its limits, when **not** to use it |
-| **Test contract** | Small made inputs with expected bits; planted faults; inputs it must refuse; pass lines |
-| **Versions** | A number for the door, not for the engine. After every engine update the tool's tests run before it is offered |
-| **Identity** | The repository's history while tools live there. Outside: a hash in an index, signed by its author. A signature says **who**, never **good** |
-| **Licence** | MIT or Apache-2.0. The author states that nothing came from the sources `AGENTS.md` forbids. That cannot be checked fully |
-| **Registry** | The repository. A second place only when that no longer copes |
-| **Discovery** | A one-page index an agent can read: fault, evidence, stacks it helped, stacks it harmed |
-| **Trust** | The agent runs the tool's own tests, then its placebo and checks on this stack, then proposes. Ratings and download counts are not evidence |
-
-**What makes a contribution reviewable.** By an agent: it rebuilds the module from source and gets the
-same bytes, runs the tests, then tries to break the pass lines. By a person: one page, two pairs of
-crops, and a source he can read in a sitting. A limit of about 300 lines says more than a style guide.
-
-**What starts it with one user.** His own next stacks. A tool made for one beetle that helps the next is
-the whole loop in small, and it needs nobody else. The part most likely to draw others is **seeing**: a
-bench that explains a stack is of use to anyone who stacks, before they trust it to change anything.
-
-**What would keep it from turning:**
-
-- **No second user.** Nothing here creates one.
-- **The evidence is heavy.** This dragonfly's archives are 32 GB. A region of 20 planes is about 0.5 GB
-  (DERIVED). Somebody has to host even that.
-- **Tools tied to one engine.** A map door is narrow on purpose. Tools that reach deeper break at each
-  update.
-- **Agents produce more than anyone can review.** Review is the scarce thing, not code.
-- **One camera, one kind of capture.** Rules made on four-shot files may fail on others.
-
-**What it costs to keep** (ARGUED): each engine change re-runs every accepted tool's tests on both
-folds; each contribution costs an independent review, which for this month's rules took a lane and 48 to
-64 GB of scratch; and a published door cannot be moved freely. **So: at most ten accepted tools until a
-second person has used one,** and no public invitation before that.
-
-## 17. Safety, by who wrote the code
-
-| Who wrote it | Real danger | The right boundary | Cost per call |
-| --- | --- | --- | --- |
-| **(a) The owner's agent, on his PC** | Mistakes. It already has a shell, so a sandbox adds nothing against it | A separate worker process, so that a crash takes nothing with it; memory and time limits | 5 µs; 20 ms to start (MEASURED) |
-| **(b) An accepted tool, reviewed** | A fault the review missed | WebAssembly with no imports, step and memory limits | no extra call cost found; the kernel runs 2 to 27 times slower than native |
-| **(c) A stranger's tool** | Intent | The same module, **inside** a contained process as a second wall, and off until its tests pass here | 16 µs; 34 to 38 ms to start (MEASURED) |
-| **(c) A stranger's stack** | Files made to attack the readers | Runs no code. Its lists, maps and pictures are read with size limits, by checked readers | none |
-
-**The weakest point is not the kernel.** It is the reader of files, the build of a stranger's source,
-and a script he is told to run "to reproduce it". A stranger's source is built only in the contained
-process.
-
-### The four kinds of wall
-
-- **By construction.** A WebAssembly module can only reach what the host hands it. With no imports it
-  has no files, no network and no clock. Tried here: a wrong index, an endless loop, a runaway depth,
-  256 MB of memory, and a module asking for an outside function were all stopped or refused, and the
-  host went on (MEASURED). Its [authors](https://docs.wasmtime.dev/security.html) describe further
-  defences and leave some timing attacks as open research. The checked formula is stricter still.
-- **The operating system.** Windows' AppContainer grants nothing that is not listed. In a trial, a
-  worker in it **could not** read a file outside its folder, write beside it, or connect to this PC; the
-  same worker outside it could do all three. It could still start another program and take 1 GB, until a
-  job object forbade both (MEASURED, each with its control). **MSIX is only a package:** by default its
-  programs run with [full
-  trust](https://learn.microsoft.com/en-us/windows/msix/msix-containerization-overview), and
-  AppContainer has to be asked for. Linux has seccomp, namespaces and
-  [Landlock](https://docs.kernel.org/userspace-api/landlock.html), which an ordinary program can put on
-  itself; macOS has its App Sandbox, whose page could not be read. Neither system was tried.
-- **A separate process** alone protects against crashes, not against intent.
-- **Proof:** next.
-
-### Proof, and Rattle
-
-**Rattle exists.** From its own [repository](https://github.com/anthropics/rattle) and
-[threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md), read on
-2026-12-23 and not tried here (VERIFIED as what they say):
-
-| Question | Answer |
-| --- | --- |
-| **What is it?** | A Rust-like language from Anthropic, with a proof checker beside it (AnTT). Contracts are proved down to the bytes of the finished program |
-| **Licence, state** | Apache-2.0. "Research preview. Not maintained and not accepting contributions." Not for production. Reported as first published on 17 December 2026 |
-| **Can it prove what he asks?** | **Largely, yes.** A function marked `#[total]` does not panic, ends, and does no input or output. A verified program has no undefined behaviour. Decimal arithmetic is covered |
-| **What not?** | Limits on memory, stack or time. A proved program may still run out of stack |
-| **Where does it run?** | x86-64 **Linux only**. Building it takes four to six hours and 32 GB of memory |
-| **Can a stranger's code be trusted with it?** | **No, by its own words:** not "for deployment or verification of untrusted or malicious code". Known holes are listed, and its front end miscompiles some programs |
-
-So it is the right idea at the wrong time. It has no Windows output and no way yet into an existing Rust
-program. Look again when it is maintained and has either.
-
-**The nearest tools for Rust,** from their documentation:
-
-| Tool | For a small kernel | Limits |
-| --- | --- | --- |
-| [Kani](https://model-checking.github.io/kani/rust-feature-support.html) | No panics, no bad memory access, for all inputs up to a size | Bounded loops unless given contracts; roots and sines only roughly; no threads |
-| [Verus](https://verus-lang.github.io/verus/guide/features.html) | Written contracts, any size | Decimal numbers "partially supported"; its 2023 paper does not require running code to end |
-| [Creusot](https://github.com/creusot-rs/creusot) | No panics or overflows; contracts | Its front page says nothing on decimals or ending |
-| Prusti | No panics by default, by its paper | Its page of limits could not be read |
-
-**What plain Rust gives by construction.** Without the standard library, `unsafe`, dependencies or a
-build script, a kernel has no ordinary way to name a file or a network. Two honest limits:
-
-- **Building is not running.** Build scripts and [procedural
-  macros](https://doc.rust-lang.org/reference/procedural-macros.html) run on the builder's PC with his
-  rights. Barring them is not enough: a kernel under all these rules used `include_str!` to copy a file
-  from this PC into its library, and it built without complaint (MEASURED).
-- **The compiler has known holes.** [Issue 25860](https://github.com/rust-lang/rust/issues/25860), open
-  since 2015, lets safe code outlive its memory. Safe Rust guards against mistakes, not against intent.
-
-**Is proof needed?** Not for safety: a module with no imports and a step limit is held by the runtime,
-with no proof to write or trust. Nor for quality: a proved kernel can still erase a scale. "Safe" and
-"good for this picture" are different questions, and only the checks and the eye answer the second.
-
-## 18. The path again
-
-| Phase | Changed by part two |
-| --- | --- |
-| **1. See** | **Larger.** First `why`, `sharp`, `curve`, `crops`, `diff`, `journal`, then `hunt` with two detectors and their hit rate. The 2 s target is one of its pass lines |
-| **2. Change, in the bench** | **The map door comes first.** The agent's scripts and native Rust work through it, in a worker process |
-| **3. In Develop** | As before. The change list holds maps; opening it runs nothing |
-| **4. Accepted tools** | **New.** `tools/`, the test contract, WebAssembly. Starts when one tool has mended three stacks |
-| **5. Sharing** | **New.** Starts when a second person asks. The contained process is built then, not before |
-| Formulas | Only if a rule must act over the whole picture and the map is too slow |
-
-**What would show part two wrong:** the map costs more than line 2 allows; agents' tools never help on a
-second stack; or the hunt's list is so long that nobody reads it.
-
-**Not settled:** the map door itself; how fast the hunt is inside a render; how a wrong "sharp" plane is
-caught; whether the installed runtime for WebAssembly is worth its size (not measured); anything on
-Linux or macOS. The timings are of one kernel on one plane.
+| **1a. See, and try a rule** | The file each render keeps; region fill; `why`, `sharp`, `crops`, `diff`; **`trial` with named rules, a map, or planes left out**; cost, journal | Weeks: about twice the yardstick | Replay within the limits of section 2 on three stacks, both folds; planted faults found; a try within 5 s; renders byte-identical | Decision 1 |
+| **1b. Hunt** | Two detectors, their table of finds, one stack with every fault marked by eye | About the yardstick, and his eye for the marking | The table of section 3, better on faint, small and dark faults | 1a is in use; decision 2 |
+| **2. Change** | Planes left out, rules and maps in a region; two folds, outline check, whole and both halves; the change list with its limits and its test | Twice the yardstick or more | Case 1 mended in his picture, and one more of 2, 4 or 11 named beforehand; **restoration still on**; outside the reach bit-identical up to the restoration; rule 51 timings; independent review | 1a passed the stop rule |
+| **3. In Develop** | The list, before and after, accept, by-hand controls, class in the export | About the yardstick, or twice | He mends one place alone; smoothness unchanged; round trip with the installed build | Phase 2 mended two |
+| **4. Accepted tools** | `tools/`, test contract, maths library, WebAssembly in the bench | Not estimated | Equal bits on every form; bad modules stopped | One tool has mended three stacks |
+| **5. Sharing** | The contained process, a way to build a stranger's source | Not estimated | A hostile tool and a hostile stack do no harm | A second person has used an accepted tool on a stack of their own and wants to give one back |
+
+**The first piece** is the file each render keeps, plus `why` for one place. It is useful by itself: it
+answers the question every lane of this month started with.
+
+## 13. What is not settled
+
+- **Placing a region's planes** was never timed. The first look at a place may take 10 s; that is a
+  guess.
+- **Anything after the fold in a region:** restoration, glint layer, colour. Untried by anyone.
+- **The map on a second stack,** a second tool, or one byte a place.
+- **`why` on the device.** Neither fold keeps the best planes for each level and place today. A replay
+  must collect them.
+- **Regions of a drawn shape.** The seam test used squares, on two animals.
+- **How a wrong "sharp" plane is caught.** It caused most of the hunt's false finds that were looked at.
+- **Overlapping regions,** and twenty changes on one picture: designed, not tried.
+- **Speed of the hunt inside a render,** the size of a WebAssembly runtime, Python on the same kernel,
+  and anything on Linux or macOS.
+- **What would show the whole idea wrong:** faults that turn out to need a general rule each time, tools
+  that never help on a second stack, or a hunt's list so long that nobody reads it.
