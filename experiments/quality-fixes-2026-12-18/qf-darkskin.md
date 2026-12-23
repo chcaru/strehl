@@ -178,3 +178,22 @@ would keep its loss until the same rule is added there.
 
 **Not done.** No replay through the program itself; the arms are the port's. No subject with a hand
 outline outside the two jewel beetles. No timing.
+
+## 7. Stage 2a: what will count as a failure, written before the runs
+
+The rule: a piece of exact black that holds no disc of 80 px radius is given back. The subjects below were
+not looked at when this was written. Each piece over 5000 px that is not part of the open ground is called
+skin or true gap by eye, on a lifted overview and on native crops, before its thickness is read.
+
+| Subject | Master | Failure |
+| --- | --- | --- |
+| butterfly | kept by another lane | a true gap between wing and body, or between wing scales' cells, under 80 px that shows; a black wing patch over 80 px |
+| night 11's close-up of the weevil, 2.83x | kept by another lane | skin between scales over 80 px; everything is larger here, so this is the likeliest break |
+| survey tile of the weevil, near 2.8x | kept by another lane | the same |
+| razor on black plastic | render | plastic or steel over 80 px at exact black; or no key at all, which is no verdict |
+| harlequin beetle, long hairy legs | render | a gap between leg hairs that the eye takes for ground and that turns grey at the owner's develop |
+| Sternocera's thorax front | already here | true ground joined to dark skin is given back; or a visible skin area stays black because it is joined |
+
+**The rule is broken on a subject** if its thickest skin piece holds a larger disc than its thinnest true gap
+over 5000 px. **It is broken as a whole** if any subject's skin piece is thicker than any other subject's
+true gap, in the unit chosen, since one number must serve all.
