@@ -1,0 +1,39 @@
+Probes of docs/proposals/agent-toolbox-2/director.md. Captures were read only. Python 3.12, rawpy 0.27.0, scipy, OpenCV not used.
+RAWS = G:\strehl-work\tb2-director   OUT = RAWS\out   CAPS = C:\strehl-scratch\impl\rig\caps
+Other lanes were at work on the PC while these ran, so times are rough. 4 worker processes.
+
+Inputs (cells.py OUT.npz FOLDER --tier all, or base for the long captures; first file of each exposure)
+  survey    CAPS\sternocera\stack-1798024846518-651   the second beetle's calibration survey, 99 frames, 84 of them at 1.3 s
+  coarse    CAPS\sternocera\stack-1798007903701-651   14 frames over the lens's travel
+  fine      CAPS\sternocera\stack-1798007988175-651   7 frames round the best of them
+  look1     CAPS\sternocera\stack-1798006279660-651   3 frames out of focus: must fail
+  look3     CAPS\sternocera\stack-1798008032790-651   3 frames at one focus
+  passA     CAPS\sternocera\stack-1798026419110-651   the long capture, 131 planes, first shot of each base group, 2.5 s
+  jsurvey   CAPS\javanica\survey-kept                  the first beetle's calibration survey, 105 frames, 88 long
+  jpass1    CAPS\javanica\stack-1797937805213-651      its long capture, 107 planes, first shot of each base group, 6 s
+
+Commands, in this order
+  python -B verdict.py RAWS OUT                                                         tables/verdict.txt, verdict.json
+  python -B draft.py RAWS OUT <the session's calibration.json>                          tables/draft.json, draft-plate, product-outline
+  python -B rehearse.py RAWS OUT survey passA "second beetle"                           tables/rehearse-survey.json
+  python -B rehearse.py RAWS OUT jsurvey jpass1 "first beetle"                          tables/rehearse-jsurvey.json
+  python -B ghost.py RAWS OUT jsurvey OUT/rehearse-jsurvey.json                         tables/ghost-jsurvey.json, rehearsal-first-beetle
+  python -B byhand.py RAWS OUT survey passA "second beetle" 24                          tables/byhand-passA.json
+  python -B byhand.py RAWS OUT jsurvey jpass1 "first beetle" 45                         tables/byhand-jpass1.json
+  python -B mockups.py OUT <html folder>, then a headless browser                       stage-ask, phone-ask, last-call
+
+Pictures
+  draft-plate.jpg             second beetle, 16 sensor px a dot, whole frame turned upright. Left to right: 7, 17 and 84 survey frames,
+                              131 planes of the long capture. One transform: white at 375 DN of green at 2.5 s, sRGB curve, white balance
+                              of the lamp's white paper. Not aligned for the change of scale with focus; edges show it as a faint rim.
+  product-outline.png         the product's outline on that survey against the long capture's: green found, red missed, blue false.
+  rehearsal-first-beetle.jpg  first beetle, the same transform. Left as it stood, amber: outline after the turn. Right: after a turn of
+                              3.8 and 11.8 degrees, from survey frames only, grey: outline before. The dark notches at the lower edge are
+                              parts the camera never saw. The antenna in front lay outside the survey's depth and is lost.
+  stage-ask.jpg, phone-ask.jpg, last-call.jpg   mock-ups, not a program. Pictures, cut sides, planes and stops are the probes'; the needle's
+                              reading, minutes, limits and words are drawn.
+
+Known limits
+  The long capture's outline is found by the same rule as the few frames'. It was judged by eye on both beetles.
+  live_view_stand_in in draft.json: the limit was chosen on the second beetle and fails on the first (share 0.99 to 1.00).
+  NA 0.054 in rehearse.py is an assumption. It scales the degrees and nothing else.

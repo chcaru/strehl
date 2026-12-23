@@ -1,0 +1,37 @@
+{
+ "subject": "first beetle",
+ "step": 45.0,
+ "peek of 9 frames": {
+  "planes_placed": 77,
+  "error_median_abs_units": 47.1,
+  "error_p90_units": 136.2,
+  "error_p90_steps": 3.03,
+  "control_shuffled_median_abs": 1001.7,
+  "order_kept": 1.0,
+  "gaps_real": 8,
+  "gaps_found": 4,
+  "gaps_false": 5
+ },
+ "peek of 17 frames": {
+  "planes_placed": 77,
+  "error_median_abs_units": 64.8,
+  "error_p90_units": 126.5,
+  "error_p90_steps": 2.81,
+  "control_shuffled_median_abs": 1010.7,
+  "order_kept": 1.0,
+  "gaps_real": 8,
+  "gaps_found": 7,
+  "gaps_false": 6
+ },
+ "peek of 31 frames": {
+  "planes_placed": 77,
+  "error_median_abs_units": 72.9,
+  "error_p90_units": 130.9,
+  "error_p90_steps": 2.91,
+  "control_shuffled_median_abs": 988.7,
+  "order_kept": 1.0,
+  "gaps_real": 8,
+  "gaps_found": 4,
+  "gaps_false": 10
+ }
+}

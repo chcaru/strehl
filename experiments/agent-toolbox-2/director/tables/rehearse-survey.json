@@ -1,0 +1,48 @@
+{
+ "subject": "second beetle",
+ "tiles": 2433,
+ "relief_error_median_abs": 19.0,
+ "relief_error_p90": 51.0,
+ "control_shuffled_median_abs": 380.0,
+ "glint_discs": 13,
+ "disc_radius_px_a_unit": 0.050790984148755186,
+ "depth_px_a_unit": 0.9405737805325035,
+ "body": {
+  "tiles": 2361,
+  "depth_now": 1771.199999999997,
+  "depth_after_best_turn": 1748.9216676723008,
+  "depth_after_the_surveys_turn": 1755.5626632849962
+ },
+ "all": {
+  "tiles": 2457,
+  "depth_now": 2160.0,
+  "depth_after_best_turn": 2143.0186405028144,
+  "depth_after_the_surveys_turn": 2146.4214251818557
+ },
+ "turn_degrees_long_capture": [
+  0.02,
+  -0.38
+ ],
+ "turn_degrees_survey": [
+  -0.02,
+  -0.27
+ ],
+ "planted_5_degrees_along_rows": [
+  5.0,
+  0.0
+ ],
+ "planted_5_degrees_along_columns": [
+  0.0,
+  5.01
+ ],
+ "outline_and_marks_move_px_at_5_degrees_along_rows": {
+  "median_abs_after_shift": 22.1,
+  "p95": 102.0
+ },
+ "depth_moves_units_at_5_degrees_along_rows": 571.0,
+ "outline_and_marks_move_px_at_5_degrees_along_columns": {
+  "median_abs_after_shift": 23.0,
+  "p95": 122.6
+ },
+ "depth_moves_units_at_5_degrees_along_columns": 869.0
+}

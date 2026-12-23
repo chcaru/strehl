@@ -1,0 +1,45 @@
+{
+ "depth_now_units": 3164.8304657004815,
+ "depth_turned_units": 2235.9934152544356,
+ "cuts_now": 6,
+ "cuts_turned": [
+  {
+   "side": "top",
+   "from": 992,
+   "to": 1440,
+   "share_of_side": 0.047
+  },
+  {
+   "side": "top",
+   "from": 3008,
+   "to": 3744,
+   "share_of_side": 0.077
+  },
+  {
+   "side": "bottom",
+   "from": 32,
+   "to": 4848,
+   "share_of_side": 0.504
+  },
+  {
+   "side": "left",
+   "from": 1200,
+   "to": 3776,
+   "share_of_side": 0.405
+  },
+  {
+   "side": "left",
+   "from": 4032,
+   "to": 5216,
+   "share_of_side": 0.186
+  },
+  {
+   "side": "left",
+   "from": 5536,
+   "to": 6336,
+   "share_of_side": 0.126
+  }
+ ],
+ "share_now": 0.7210466065671742,
+ "share_turned": 0.7316145215188169
+}
