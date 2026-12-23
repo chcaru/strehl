@@ -1550,13 +1550,15 @@ impl StrehlApp {
                     .unwrap_or_else(strehl_edit::Plate::whole);
                 let (center, size) = outline.bounds(&at);
                 json!({"axis_deg":outline.axis_deg,"ends":outline.ends,
-                    "elongation":outline.elongation,"center":center,"size":size})
+                    "elongation":outline.elongation,"center":center,"size":size,
+                    "doubt":crate::develop_station::plate::doubt(outline)})
             }
             crate::develop_station::plate::OutlineState::Absent(why) => json!({"absent":why}),
             _ => Value::Null,
         };
         json!({"frame":frame,"outline":outline,"fill":tool.settings.fill,
-            "aspect":tool.settings.aspect,"held":self.editor.plate_held})
+            "aspect":tool.settings.aspect,"held":self.editor.plate_held,
+            "note":self.editor.plate_note()})
     }
 
     fn agent_photo_is_current(&self) -> bool {

@@ -452,6 +452,8 @@ pub(crate) struct DevelopView<'a> {
     pub relief_held: Option<String>,
     /// The plate's file is held: the tool's words (lane qf-plate).
     pub plate_held: Option<String>,
+    /// What the last change of the frame did besides, in the tool's words.
+    pub plate_note: Option<&'static str>,
     /// Crop and straighten, while it is out.
     pub plate: Option<&'a plate::PlateTool>,
 }

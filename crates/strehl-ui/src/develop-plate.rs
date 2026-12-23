@@ -788,6 +788,33 @@ pub(crate) fn keyed(recipe: &strehl_edit::DevelopmentRecipe) -> bool {
     recipe.backdrop.is_some_and(|b| b.enabled)
 }
 
+/// An outline under this share of the photograph is rarely the subject.
+const LEAST_SHARE: f64 = 0.02;
+
+/// Why a suggestion from this outline should be looked at first: it comes to
+/// the photograph's edge, or is a small part of it. None for a good one.
+pub(crate) fn doubt(outline: &SubjectOutline) -> Option<String> {
+    let why = if outline.reaches_edge() {
+        "reaches the photograph's edge, so it may hold ground or miss a part of the subject".into()
+    } else if outline.share < LEAST_SHARE {
+        format!(
+            "is only {:.1} % of the photograph, so it may miss most of the subject",
+            outline.share * 100.0
+        )
+    } else {
+        return None;
+    };
+    Some(format!(
+        "Do not trust this suggestion yet: the outline {why}. Check the turn and the frame, or set \
+         them by hand."
+    ))
+}
+
+/// The words when a new frame took the crop an older build left beside the
+/// plate.
+pub(crate) const CROP_DROPPED: &str = "The crop that an older build left beside this plate was \
+     removed when the frame changed. Undo brings it back.";
+
 const NOT_KEYED: &str = "The added area is pure black. This photograph's ground is not keyed, so its \
      edge may show against it.";
 
@@ -1556,6 +1583,9 @@ pub(super) fn section(
     if let Some(held) = &view.plate_held {
         style::text(ui, held, style::SMALL, pal.warn);
     }
+    if let Some(note) = view.plate_note {
+        style::text(ui, note, style::SMALL, pal.ink_2);
+    }
     suggestions(ui, view, tool, &plate, intents);
     ui.add_space(6.0);
 }
@@ -1596,6 +1626,9 @@ fn suggestions(
             return;
         }
     };
+    if let Some(words) = doubt(outline) {
+        style::text(ui, &words, style::SMALL, pal.warn);
+    }
     // The two ends, named by where they lie on screen now.
     let head = tool.head(plate);
     let middle: [f64; 2] = std::array::from_fn(|i| (outline.ends[0][i] + outline.ends[1][i]) * 0.5);

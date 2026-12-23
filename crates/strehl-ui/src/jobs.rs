@@ -660,6 +660,37 @@ fn deliver_terminal(
     }
 }
 
+/// The run's edit recipe in its new folder: what the engine is sent, and the
+/// photograph's own edits with their side files.
+fn save_run_recipe(directory: &Path, recipe: &strehl_edit::DevelopmentRecipe) -> Result<()> {
+    let bytes = serde_json::to_vec_pretty(recipe)?;
+    for name in ["region-recipe.json", "result.strehl-edits.json"] {
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(directory.join(name))
+            .context("Saving the run's edit recipe")?;
+        file.write_all(&bytes)?;
+        file.sync_all()?;
+    }
+    // The new run's photograph keeps its cleared dust dots.
+    crate::edit_workspace::write_new_ground_spots(
+        &directory.join("result.strehl-edits.json"),
+        &recipe.ground_spots,
+    )?;
+    // And its Relief (lane relief).
+    crate::edit_workspace::write_new_relief(
+        &directory.join("result.strehl-edits.json"),
+        recipe.relief,
+    )?;
+    // And its plate (lane qf-plate): the render itself never turns.
+    crate::edit_workspace::plate::write_new_plate(
+        &directory.join("result.strehl-edits.json"),
+        recipe.plate,
+    )?;
+    Ok(())
+}
+
 fn run_render(
     request: &RenderRequest,
     region_only: Option<&RegionOnlySource>,
@@ -711,31 +742,7 @@ fn run_render(
         let cache = strehl_cli::default_cache_root();
         fs::create_dir_all(&cache).context("Creating the engine cache")?;
         if let Some(recipe) = &request.recipe {
-            let bytes = serde_json::to_vec_pretty(recipe)?;
-            for name in ["region-recipe.json", "result.strehl-edits.json"] {
-                let mut file = OpenOptions::new()
-                    .write(true)
-                    .create_new(true)
-                    .open(directory.join(name))
-                    .context("Saving the run's edit recipe")?;
-                file.write_all(&bytes)?;
-                file.sync_all()?;
-            }
-            // The new run's photograph keeps its cleared dust dots.
-            crate::edit_workspace::write_new_ground_spots(
-                &directory.join("result.strehl-edits.json"),
-                &recipe.ground_spots,
-            )?;
-            // And its Relief (lane relief).
-            crate::edit_workspace::write_new_relief(
-                &directory.join("result.strehl-edits.json"),
-                recipe.relief,
-            )?;
-            // And its plate (lane qf-plate): the render itself never turns.
-            crate::edit_workspace::plate::write_new_plate(
-                &directory.join("result.strehl-edits.json"),
-                recipe.plate,
-            )?;
+            save_run_recipe(&directory, recipe)?;
         }
         let mut command = render_command(request, &source, &partial)?;
         command.env("STREHL_CACHE_DIR", &cache);
@@ -2496,6 +2503,32 @@ pub(crate) mod tests {
             output.display(),
             log.display()
         );
+    }
+
+    #[test]
+    fn a_new_stacks_photograph_keeps_the_plate() {
+        let directory = TestDirectory::new("run-recipe");
+        let plate = strehl_edit::Plate {
+            min: [-0.1, 0.0],
+            max: [1.1, 1.0],
+            angle_deg: 0.0,
+            turns: 1,
+        };
+        let recipe = strehl_edit::DevelopmentRecipe {
+            plate: Some(plate),
+            ..Default::default()
+        };
+        super::save_run_recipe(directory.path(), &recipe).unwrap();
+        let edits = directory.path().join("result.strehl-edits.json");
+        assert!(edits.is_file());
+        assert_eq!(
+            crate::edit_workspace::plate::load_plate(&edits).unwrap(),
+            Some(plate)
+        );
+        // The engine's copy is without it: a render never turns.
+        let sent = directory.path().join("region-recipe.json");
+        assert!(!strehl_edit::plate_path(&sent).exists());
+        assert!(!fs::read_to_string(&sent).unwrap().contains("turns"));
     }
 
     #[test]

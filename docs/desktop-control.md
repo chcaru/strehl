@@ -746,8 +746,10 @@ call on a photograph may be refused while the outline is read; send it again.
 
 Both are one undo step and need `expected_revision`. A snapshot's `plate` reports the
 frame in effect (`own_file` when the plate's file holds it), the outline once read (its
-axis, clockwise from up, both ends, and its box at the present turn), the margin, the
-shape, and `held` when the plate's file could not be used.
+axis, clockwise from up, both ends, and its box at the present turn; `doubt` says why it
+should not be trusted when it reaches the photograph's edge or is under 2 % of it), the
+margin, the shape, `held` when the plate's file could not be used, and `note` when a
+change of the frame removed a crop that an older build had left beside the plate.
 
 ```json
 {"expected_revision":12,"command":{"operation":"set_plate","frame":{"center":[4616.1,3220.5],"size":[6762,10143],"turn_deg":-0.7}}}

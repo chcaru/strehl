@@ -75,6 +75,26 @@ fn a_frame_a_crop_can_express_is_saved_as_that_crop() {
     assert_eq!(recipe, DevelopmentRecipe::default());
 }
 
+/// The everyday straighten: the file's angle is the frame's, so a picture
+/// turned clockwise is saved with a negative one, as every build before wrote
+/// and reads it.
+#[test]
+fn a_straightened_frame_is_saved_with_the_angle_an_older_build_reads() {
+    for (turn, saved) in [(7.3, -7.3), (-12.6, 12.6)] {
+        let mut recipe = DevelopmentRecipe::default();
+        let plate = Plate::from_view([600, 400], [300.0, 200.0], [300.0, 200.0], turn);
+        recipe.set_frame(Some(plate), 600, 400);
+        assert_eq!(recipe.plate, None);
+        let crop = recipe.crop.expect("it fits a crop");
+        assert_eq!(crop.angle_deg, saved);
+        // And it opens as the same picture.
+        assert!((recipe.frame().unwrap().picture_turn_deg() - turn).abs() < 1e-5);
+        let again = recipe.clone();
+        recipe.set_frame(recipe.frame(), 600, 400);
+        assert_eq!(recipe, again);
+    }
+}
+
 #[test]
 fn a_frame_is_bounded_and_must_show_the_photograph() {
     let at = |centre, size| Plate::from_view(PHOTO, centre, size, 0.0).check(600, 400);

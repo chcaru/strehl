@@ -70,6 +70,16 @@ impl SubjectOutline {
         )
     }
 
+    /// The outline comes to the photograph's edge (within a cell and a half):
+    /// it may hold ground, or lack a part of the subject.
+    pub fn reaches_edge(&self) -> bool {
+        self.hull.iter().any(|p| {
+            (0..2).any(|i| {
+                p[i] < 1.5 * self.cell || p[i] > f64::from(self.photo[i]) - 1.5 * self.cell
+            })
+        })
+    }
+
     /// The clockwise turn of the picture that puts one end of the axis up:
     /// the end at `axis_deg`, or with `other` the opposite one.
     pub fn turn_for(&self, other: bool) -> f64 {

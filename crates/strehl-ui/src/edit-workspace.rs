@@ -216,6 +216,9 @@ pub(crate) struct EditorState {
     /// The plate's file is held, as Relief's is; the tool's words (lane
     /// qf-plate).
     pub(crate) plate_held: Option<String>,
+    /// The crop an older build left beside the plate, once a new frame took
+    /// it: the tool says so until it is put away.
+    dropped_crop: Option<strehl_edit::Crop>,
     /// The ground key's region rule is the first one (the largest region
     /// alone, not every pocket); the app sets it from the render settings'
     /// "Find the ground in every pocket" each frame.
@@ -723,7 +726,26 @@ impl EditorState {
         if self.develop.compare == crate::develop_station::Compare::Before {
             self.develop.compare = crate::develop_station::Compare::After;
         }
-        self.replace(next)
+        let beside = self.recipe.plate.and(self.recipe.crop);
+        self.replace(next)?;
+        if beside.is_some() && self.recipe.crop != beside {
+            self.dropped_crop = beside;
+            // It says that Reset brings the crop back, which is over.
+            self.warnings
+                .retain(|w| w != plate::CROP_BESIDE_PLATE_WARNING);
+        }
+        Ok(())
+    }
+
+    /// The tool's words about a crop an older build left beside the plate and
+    /// a new frame took: that it went, or, after an undo, that it is there.
+    pub(crate) fn plate_note(&self) -> Option<&'static str> {
+        let dropped = self.dropped_crop?;
+        if self.recipe.crop != Some(dropped) {
+            Some(crate::develop_station::plate::CROP_DROPPED)
+        } else {
+            self.recipe.plate.map(|_| plate::CROP_BESIDE_PLATE_WARNING)
+        }
     }
 
     /// The outline is being read: a screenshot waits for it.
@@ -1521,6 +1543,9 @@ impl EditorState {
         match intent {
             I::SelectTool(tool) => {
                 self.develop.tool = *tool;
+                if *tool != crate::develop_station::DevelopTool::Crop {
+                    self.dropped_crop = None;
+                }
                 self.set_tool(match tool {
                     crate::develop_station::DevelopTool::Region => [
                         DrawingTool::Select,

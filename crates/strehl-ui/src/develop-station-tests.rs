@@ -197,7 +197,7 @@ fn the_histogram_counts_luminance_and_names_the_clipping() {
     assert_eq!(dark.caption(), "shadows 50 % below 1 %");
 }
 
-fn view<'a>(
+pub(super) fn view<'a>(
     recipe: &'a DevelopmentRecipe,
     versions: &'a [VersionRow],
     palette: &'a StudioPalette,
@@ -226,6 +226,7 @@ fn view<'a>(
         spot_status: None,
         relief_held: None,
         plate_held: None,
+        plate_note: None,
         plate: None,
     }
 }

@@ -117,3 +117,19 @@ fn distances_are_exact() {
         assert_eq!(*d, want);
     }
 }
+
+#[test]
+fn an_outline_says_when_it_comes_to_the_photographs_edge() {
+    let whole = beetle(61.7);
+    assert!(!outline(&whole, BackdropKey::Ground).reaches_edge());
+    // The same photograph with the head end cut away.
+    let keep = 600usize;
+    let mut cut = beetle(61.7);
+    cut.pixels = whole
+        .pixels
+        .chunks_exact(whole.width as usize * 3)
+        .flat_map(|row| row[..keep * 3].to_vec())
+        .collect();
+    cut.width = keep as u32;
+    assert!(outline(&cut, BackdropKey::Ground).reaches_edge());
+}

@@ -111,6 +111,28 @@ fn immutable_version_roundtrip_rejects_wrong_owner_pixels_master_and_file() {
 }
 
 #[test]
+fn a_saved_version_keeps_the_plate() {
+    let f = Fixture::new();
+    let recipe = DevelopmentRecipe {
+        plate: Some(strehl_edit::Plate {
+            turns: 3,
+            ..strehl_edit::Plate::whole()
+        }),
+        ..Default::default()
+    };
+    let record = f.save("Upright", recipe.clone());
+    let read = read_version(
+        &f.root,
+        &record,
+        &f.owner,
+        &f.image,
+        &f.owner.output,
+        &AtomicBool::new(false),
+    );
+    assert_eq!(read.unwrap(), recipe);
+}
+
+#[test]
 fn cancelled_invalid_and_oversized_versions_never_publish() {
     let f = Fixture::new();
     for name in ["", "\n", "bad\0name", &"x".repeat(121)] {

@@ -622,3 +622,255 @@ fn a_click_on_the_heads_end_is_the_one_action() {
         [DevelopIntent::Plate(PlateAction::HeadUp { other: true })]
     );
 }
+
+/// One frame of a panel at this width: its words and its shapes.
+fn painted(
+    ctx: &egui::Context,
+    size: Vec2,
+    events: Vec<egui::Event>,
+    mut show: impl FnMut(&mut Ui),
+) -> egui::FullOutput {
+    ctx.run(
+        egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)),
+            events,
+            ..Default::default()
+        },
+        |ctx| {
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE)
+                .show(ctx, |ui| show(ui));
+        },
+    )
+}
+
+fn words(output: &egui::FullOutput) -> Vec<(String, Rect)> {
+    output
+        .shapes
+        .iter()
+        .filter_map(|s| match &s.shape {
+            egui::Shape::Text(t) => Some((
+                t.galley.text().to_owned(),
+                Rect::from_min_size(t.pos, t.galley.size()),
+            )),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn the_straighten_slider_goes_the_way_the_picture_turns() {
+    let palette = StudioPalette::GRAPHITE;
+    let ctx = egui::Context::default();
+    let run = |deg: f64, events: Vec<egui::Event>| {
+        let recipe = DevelopmentRecipe {
+            crop: Plate::from_view(PHOTO, [1500.0, 1000.0], [900.0, 600.0], deg)
+                .to_crop(PHOTO[0], PHOTO[1]),
+            ..Default::default()
+        };
+        let mut view = crate::develop_station::tests::view(&recipe, &[], &palette);
+        view.image_size = PHOTO;
+        let tool = PlateTool::default();
+        let mut intents = Vec::new();
+        let output = painted(&ctx, egui::vec2(1400.0, 60.0), events, |ui| {
+            ui.horizontal(|ui| strip(ui, &view, &tool, &mut intents));
+        });
+        // The slider's mark: two points wide, thirteen tall.
+        let mark = output
+            .shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Rect(r)
+                    if (r.rect.width() - 2.0).abs() < 0.1
+                        && (r.rect.height() - 13.0).abs() < 0.1 =>
+                {
+                    Some(r.rect.center())
+                }
+                _ => None,
+            })
+            .expect("the slider's mark");
+        (mark, intents)
+    };
+    let (middle, _) = run(0.0, vec![]);
+    let (right, _) = run(20.0, vec![]);
+    let (left, _) = run(-20.0, vec![]);
+    assert!(
+        right.x > middle.x + 20.0 && left.x < middle.x - 20.0,
+        "clockwise lies to the right: {left:?} {middle:?} {right:?}"
+    );
+    // A click where 20 degrees lies asks for 20 degrees.
+    let press = |pressed| Stage::button(right, pressed);
+    let (_, intents) = run(
+        0.0,
+        vec![egui::Event::PointerMoved(right), press(true), press(false)],
+    );
+    let [DevelopIntent::Plate(PlateAction::Turn { deg, done: true })] = intents[..] else {
+        panic!("{intents:?}");
+    };
+    assert!((deg - 20.0).abs() < 0.7, "{deg}");
+}
+
+/// The tool's panel for an outline: its words, top to bottom.
+fn panel(outline: SubjectOutline) -> Vec<(String, Rect)> {
+    let palette = StudioPalette::GRAPHITE;
+    let recipe = DevelopmentRecipe::default();
+    let mut view = crate::develop_station::tests::view(&recipe, &[], &palette);
+    view.image_size = outline.photo;
+    let tool = PlateTool {
+        outline: OutlineState::Ready(Arc::new(outline)),
+        ..Default::default()
+    };
+    let output = painted(
+        &egui::Context::default(),
+        egui::vec2(320.0, 700.0),
+        vec![],
+        |ui| section(ui, &view, &tool, &mut Vec::new()),
+    );
+    words(&output)
+}
+
+fn doubts(shown: &[(String, Rect)]) -> Vec<&(String, Rect)> {
+    shown
+        .iter()
+        .filter(|(text, _)| text.starts_with("Do not trust"))
+        .collect()
+}
+
+const MASTER: [u32; 2] = [9504, 6336];
+
+fn polygon(points: &[[f64; 2]]) -> SubjectOutline {
+    let points: Vec<[f32; 2]> = points
+        .iter()
+        .map(|p| std::array::from_fn(|i| (p[i] / f64::from(MASTER[i])) as f32))
+        .collect();
+    strehl_edit::outline_from_polygon(&points, MASTER, &AtomicBool::new(false)).unwrap()
+}
+
+/// The jewel beetle of the review: the key took ground for subject. Its hull
+/// as measured, every corner on the photograph's edge.
+#[test]
+fn an_outline_on_the_photographs_edge_is_doubted_before_the_head_is_asked_for() {
+    let outline = polygon(&[
+        [2.0, 534.0],
+        [34.0, 2.0],
+        [6814.0, 2.0],
+        [9502.0, 1814.0],
+        [9502.0, 4690.0],
+        [6734.0, 6334.0],
+        [834.0, 6334.0],
+        [2.0, 6146.0],
+    ]);
+    assert!(outline.share > 0.5 && outline.elongation > 1.15);
+    let shown = panel(outline.clone());
+    let [(text, at)] = doubts(&shown)[..] else {
+        panic!("one line of doubt: {shown:?}");
+    };
+    assert!(text.contains("reaches the photograph's edge"), "{text}");
+    let head = shown.iter().find(|(text, _)| text == "Head").unwrap().1;
+    assert!(at.bottom() <= head.top(), "said before the choice");
+    assert!(at.right() <= 320.0, "it wraps in the panel: {at:?}");
+    // Nothing is taken away: the end can still be chosen, the rest still set.
+    let mut tool = PlateTool {
+        outline: OutlineState::Ready(Arc::new(outline)),
+        ..Default::default()
+    };
+    for action in [
+        PlateAction::HeadUp { other: false },
+        PlateAction::Quarter(1),
+        PlateAction::Turn {
+            deg: 30.0,
+            done: true,
+        },
+    ] {
+        assert!(tool.act(action, None, MASTER, true).is_some());
+    }
+}
+
+/// The dragonfly's wings of the review: two bright bands in 0.36 % of the
+/// picture.
+#[test]
+fn a_tiny_outline_is_doubted() {
+    let outline = polygon(&[
+        [5700.0, 2720.0],
+        [8180.0, 1050.0],
+        [8224.0, 1108.0],
+        [5744.0, 2778.0],
+    ]);
+    assert!(outline.share < 0.005, "{}", outline.share);
+    let shown = panel(outline);
+    let [(text, _)] = doubts(&shown)[..] else {
+        panic!("one line of doubt: {shown:?}");
+    };
+    assert!(text.contains("is only 0.4 % of the photograph"), "{text}");
+}
+
+#[test]
+fn a_good_outline_is_not_doubted() {
+    let outline = beetle();
+    assert!(!outline.reaches_edge() && outline.share > LEAST_SHARE);
+    let shown = panel(outline);
+    assert!(doubts(&shown).is_empty(), "{shown:?}");
+    assert!(shown.iter().any(|(text, _)| text == "Head"));
+}
+
+#[test]
+fn a_crop_dropped_with_the_plates_move_is_said_and_undo_brings_it_back() {
+    use crate::edit_workspace::plate::CROP_BESIDE_PLATE_WARNING;
+    let mut editor = editor();
+    let photo = [300, 200];
+    let plate = |x| Plate::from_view(photo, [x, 100.0], [120.0, 260.0], 0.0);
+    let set = |x| DevelopIntent::Plate(PlateAction::Set(plate(x)));
+    let crop = strehl_edit::Crop {
+        min: [0.1, 0.1],
+        max: [0.5, 0.5],
+        angle_deg: 0.0,
+    };
+    editor
+        .apply_develop(&DevelopIntent::SelectTool(DevelopTool::Crop), 0.5)
+        .unwrap();
+    editor.recipe.plate = Some(plate(150.0));
+    editor.recipe.crop = Some(crop);
+    editor.warnings = vec![CROP_BESIDE_PLATE_WARNING.into(), "another".into()];
+    assert_eq!(editor.plate_note(), None);
+    editor.apply_develop(&set(160.0), 1.0).unwrap();
+    assert_eq!(
+        (editor.recipe.crop, editor.recipe.plate),
+        (None, Some(plate(160.0)))
+    );
+    let note = editor.plate_note().unwrap();
+    assert!(note.contains("removed") && note.contains("Undo brings it back"));
+    assert_eq!(
+        editor.warnings,
+        ["another"],
+        "Reset no longer brings it back"
+    );
+    // The panel shows the words.
+    let palette = StudioPalette::GRAPHITE;
+    let recipe = editor.recipe.clone();
+    let mut view = crate::develop_station::tests::view(&recipe, &[], &palette);
+    view.image_size = photo;
+    view.plate_note = editor.plate_note();
+    let output = painted(
+        &egui::Context::default(),
+        egui::vec2(320.0, 700.0),
+        vec![],
+        |ui| section(ui, &view, &editor.develop.plate, &mut Vec::new()),
+    );
+    assert!(words(&output).iter().any(|(text, _)| text == note));
+    // Undo: the crop is there again, and the words say that.
+    assert!(editor.undo());
+    assert_eq!(
+        (editor.recipe.crop, editor.recipe.plate),
+        (Some(crop), Some(plate(150.0)))
+    );
+    assert_eq!(editor.plate_note(), Some(CROP_BESIDE_PLATE_WARNING));
+    assert!(editor.redo());
+    assert_eq!(editor.plate_note(), Some(note));
+    // Put away, the tool is quiet; a plate without a crop never speaks.
+    editor
+        .apply_develop(&DevelopIntent::SelectTool(DevelopTool::Move), 2.0)
+        .unwrap();
+    assert_eq!(editor.plate_note(), None);
+    editor.apply_develop(&set(170.0), 3.0).unwrap();
+    assert_eq!(editor.plate_note(), None);
+}

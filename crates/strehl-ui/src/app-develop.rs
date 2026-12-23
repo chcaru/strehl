@@ -388,6 +388,7 @@ impl StrehlApp {
             spot_status: self.editor.spot_status.clone(),
             relief_held: self.editor.relief_held.clone(),
             plate_held: self.editor.plate_held.clone(),
+            plate_note: self.editor.plate_note(),
             plate: (self.editor.develop.tool == station::DevelopTool::Crop)
                 .then_some(&self.editor.develop.plate),
         };

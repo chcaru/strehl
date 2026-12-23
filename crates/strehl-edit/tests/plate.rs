@@ -298,3 +298,50 @@ fn a_plate_equals_the_crop_of_the_same_frame() {
         assert_eq!((a.size, a.rgb == b.rgb), (b.size, true), "{angle_deg}");
     }
 }
+
+/// A tilted edge is not a staircase: across its last pixel the photograph
+/// fades into the added black by the share of the pixel it covers.
+#[test]
+fn a_tilted_edge_fades_into_the_added_black_across_one_pixel() {
+    let dir = tempfile::tempdir().unwrap();
+    let photo = [240, 160];
+    let mut image = textured(240, 160);
+    image.pixels.fill(0.25);
+    let plate = Plate::from_view(photo, [120.0, 80.0], [300.0, 240.0], 10.0);
+    let recipe = DevelopmentRecipe {
+        plate: Some(plate),
+        ..Default::default()
+    };
+    let (_, out) = export(dir.path(), &image, &recipe, &tiff_settings()).unwrap();
+    let linear = |code: u16| {
+        let v = f64::from(code) / 65535.0;
+        if v <= 0.04045 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let full = linear(out.at(150, 120)[1]);
+    assert!(full > 0.05);
+    let mut seen = 0;
+    for y in 0..out.size[1] {
+        for x in 0..out.size[0] {
+            let d = [
+                f64::from(x) + 0.5 - f64::from(out.size[0]) * 0.5,
+                f64::from(y) + 0.5 - f64::from(out.size[1]) * 0.5,
+            ];
+            let d = plate.to_photo(d);
+            let p = [120.0 + d[0], 80.0 + d[1]];
+            let covered = (0..2)
+                .map(|i| p[i].min(f64::from(photo[i]) - p[i]) + 0.5)
+                .fold(1.0f64, f64::min);
+            let share = linear(out.at(x, y)[1]) / full;
+            assert!(
+                (share - covered.max(0.0)).abs() < 0.01,
+                "at ({x},{y}): {share:.3}, covered {covered:.3}"
+            );
+            seen += usize::from(covered > 0.1 && covered < 0.9);
+        }
+    }
+    assert!(seen > 300, "{seen} pixels lie on the edge");
+}
