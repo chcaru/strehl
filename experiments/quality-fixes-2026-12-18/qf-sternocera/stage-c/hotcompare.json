@@ -1,0 +1,250 @@
+{
+ "B against dark2": {
+  "map sites": 104,
+  "of them over 20 DN, over 60 DN": [
+   52,
+   32
+  ],
+  "map sites there in the dark set": 85,
+  "placebo": 0,
+  "false (not in the dark set), and of them over 20 DN": [
+   19,
+   19
+  ],
+  "dark sites over 60 DN at 6 s": {
+   "number": 29,
+   "found": 26,
+   "missed": 3
+  },
+  "dark sites over 60 DN scaled to 2.5 s": {
+   "number": 7,
+   "found": 7,
+   "missed": 0
+  },
+  "dark sites over 20 DN scaled to 2.5 s": {
+   "number": 30,
+   "found": 27,
+   "missed": 3
+  },
+  "dark sites over 60 DN in the first 25 s group": {
+   "number": 9994,
+   "found": 68,
+   "missed": 9926
+  },
+  "excess in the pass over the dark set at 6 s, median (2.5 / 6 = 0.42)": 0.544,
+  "missed, strongest: dark DN at 6 s, x, y": [
+   [
+    108,
+    6809,
+    2136
+   ],
+   [
+    98,
+    4327,
+    2562
+   ],
+   [
+    62,
+    4463,
+    1102
+   ]
+  ],
+  "false, strongest: DN, x, y": [
+   [
+    1775,
+    4154,
+    2026
+   ],
+   [
+    1619,
+    4272,
+    2194
+   ],
+   [
+    1617,
+    4236,
+    2020
+   ],
+   [
+    1454,
+    4292,
+    2226
+   ],
+   [
+    1440,
+    4482,
+    4764
+   ],
+   [
+    1395,
+    4428,
+    4774
+   ],
+   [
+    1354,
+    4436,
+    4812
+   ],
+   [
+    1333,
+    4496,
+    4782
+   ],
+   [
+    1307,
+    4320,
+    2182
+   ],
+   [
+    1263,
+    4294,
+    2168
+   ]
+  ]
+ },
+ "A against dark1": {
+  "map sites": 45,
+  "of them over 20 DN, over 60 DN": [
+   32,
+   12
+  ],
+  "map sites there in the dark set": 42,
+  "placebo": 0,
+  "false (not in the dark set), and of them over 20 DN": [
+   3,
+   3
+  ],
+  "dark sites over 60 DN at 6 s": {
+   "number": 0,
+   "found": 0,
+   "missed": 0
+  },
+  "dark sites over 60 DN scaled to 2.5 s": {
+   "number": 0,
+   "found": 0,
+   "missed": 0
+  },
+  "dark sites over 20 DN scaled to 2.5 s": {
+   "number": 2,
+   "found": 2,
+   "missed": 0
+  },
+  "dark sites over 60 DN in the first 25 s group": {
+   "number": 15,
+   "found": 13,
+   "missed": 2
+  },
+  "excess in the pass over the dark set at 6 s, median (2.5 / 6 = 0.42)": 1.62,
+  "missed, strongest: dark DN at 6 s, x, y": [],
+  "false, strongest: DN, x, y": [
+   [
+    1962,
+    4130,
+    1960
+   ],
+   [
+    1698,
+    4154,
+    2026
+   ],
+   [
+    983,
+    4208,
+    1988
+   ]
+  ]
+ },
+ "A against dark2": {
+  "map sites": 45,
+  "of them over 20 DN, over 60 DN": [
+   32,
+   12
+  ],
+  "map sites there in the dark set": 41,
+  "placebo": 0,
+  "false (not in the dark set), and of them over 20 DN": [
+   4,
+   4
+  ],
+  "dark sites over 60 DN at 6 s": {
+   "number": 29,
+   "found": 22,
+   "missed": 7
+  },
+  "dark sites over 60 DN scaled to 2.5 s": {
+   "number": 7,
+   "found": 6,
+   "missed": 1
+  },
+  "dark sites over 20 DN scaled to 2.5 s": {
+   "number": 30,
+   "found": 23,
+   "missed": 7
+  },
+  "dark sites over 60 DN in the first 25 s group": {
+   "number": 9994,
+   "found": 33,
+   "missed": 9961
+  },
+  "excess in the pass over the dark set at 6 s, median (2.5 / 6 = 0.42)": 0.484,
+  "missed, strongest: dark DN at 6 s, x, y": [
+   [
+    500,
+    7777,
+    2328
+   ],
+   [
+    108,
+    6809,
+    2136
+   ],
+   [
+    98,
+    4327,
+    2562
+   ],
+   [
+    88,
+    5969,
+    3488
+   ],
+   [
+    65,
+    2731,
+    3430
+   ],
+   [
+    64,
+    4982,
+    1513
+   ],
+   [
+    62,
+    4463,
+    1102
+   ]
+  ],
+  "false, strongest: DN, x, y": [
+   [
+    1962,
+    4130,
+    1960
+   ],
+   [
+    1698,
+    4154,
+    2026
+   ],
+   [
+    983,
+    4208,
+    1988
+   ],
+   [
+    21,
+    8016,
+    1162
+   ]
+  ]
+ }
+}

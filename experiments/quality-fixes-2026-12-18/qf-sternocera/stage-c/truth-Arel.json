@@ -1,0 +1,70 @@
+{
+ "sharp, changed": {
+  "blocks": 815,
+  "light off, median, base and arm": [
+   0.1155,
+   0.0273
+  ],
+  "light, signed median": [
+   -0.1081,
+   -0.0108
+  ],
+  "arm nearer in light": 0.937,
+  "detail shared, median": [
+   0.8605,
+   0.9099
+  ],
+  "arm shares more": 0.852
+ },
+ "sharp, left alone": {
+  "blocks": 5263,
+  "light off, median, base and arm": [
+   0.0154,
+   0.0145
+  ],
+  "light, signed median": [
+   -0.0014,
+   -0.0008
+  ],
+  "arm nearer in light": 0.59,
+  "detail shared, median": [
+   0.921,
+   0.9216
+  ],
+  "arm shares more": 0.677
+ },
+ "wrong plane, changed": {
+  "blocks": 5,
+  "light off, median, base and arm": [
+   0.5243,
+   0.4617
+  ],
+  "light, signed median": [
+   -0.5243,
+   -0.4617
+  ],
+  "arm nearer in light": 0.6,
+  "detail shared, median": [
+   0.0747,
+   0.088
+  ],
+  "arm shares more": 0.4
+ },
+ "wrong plane, left alone": {
+  "blocks": 468,
+  "light off, median, base and arm": [
+   0.2021,
+   0.2025
+  ],
+  "light, signed median": [
+   -0.0059,
+   -0.0063
+  ],
+  "arm nearer in light": 0.438,
+  "detail shared, median": [
+   0.0774,
+   0.0774
+  ],
+  "arm shares more": 0.489
+ }
+}

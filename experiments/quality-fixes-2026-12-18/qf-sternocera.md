@@ -1,7 +1,7 @@
 # qf-sternocera: white paper for the light, then the second jewel beetle
 
 Lane `impl/qf-sternocera`, ledger row `quality-fixes-qf-sternocera-2026-12-22`, base main f3b9660e6. Not reviewed. The
-plan for the beetle is [plan.md](qf-sternocera/plan.md); so far only the paper has been shot.
+plan for the beetle is [plan.md](qf-sternocera/plan.md); the paper, the two passes and what the pictures show follow in this order.
 
 ## The white paper (2026-12-22)
 
@@ -178,7 +178,7 @@ Also there: six steadiness groups, the calibration's survey (99 frames), 15 sing
 Mean over black in smoothed patches, two frames of each time read from each set: 0.15 to 0.38 DN in the first, 0.07 to 0.53 DN in the last. No gradient
 that would point to stray light. In the last set, with the camera on for over three hours, the first frame at 25 s has 12,117 sites over
 60 DN and one taken about seven minutes later 3,694; in the first set it was 23 and 24 (MEASURED). So the camera after the passes makes far more hot sites,
-and they fade within minutes in the dark set; that warmth is the cause is ARGUED. The full analysis is stage C's.
+and they fade within minutes in the dark set; that warmth is the cause is ARGUED. The full analysis is item 4 below.
 
 ### What the checker saw while it shot
 
@@ -197,6 +197,149 @@ Counted by `checker.py` from the checker's own journal; no capture file was open
 - **No base group slipped.** On the first beetle, at 6 s, 16 to 26 of 107 did. The subject, its framing and the exposure all differ, so the shorter
   time is a likely cause, not a shown one. The count can fail: eleven highlight groups show offsets that are not the nominal ones.
 - **About half of the 1/30 s groups are rated `demote`**, as on the first beetle's highlight groups. Most of that frame is dark, so the measure
-  has little to hold on to. What the stack does with them is stage C's to read.
+  has little to hold on to. What the stack does with them is in item 6 below.
 - **The light** added up over a pass drifts by 5 to 6 %. That sum also holds the change of the scene with focus, so it is not the lamp's own drift.
 - **The exposure test has no reading yet.** The checker was off for it by plan, so the host gives nothing without opening frames.
+
+## The pictures (2026-12-23, stage C)
+
+> Status: author-run, one subject, not reviewed. Program: candidate 25 (`desktop-525a1b1d3f5a7df5`), GPU fold, the desktop's default environment, every
+> experimental switch unset unless named. Its wall times are not the product's.
+
+### 1. The whole animal
+
+Pass A, 131 planes, rendered in 91 s, peak 32.0 GB private, least free memory 31.7 GB. All 131 groups were assembled from four shots. A second render with the
+kept alignment gave the same bytes, so an arm that takes that alignment differs by its switch only (MEASURED).
+
+| Develop | What it looks like | Median body pixel, of 255 |
+| --- | --- | --- |
+| The usual one (contrast 20, vibrance 50, saturation 10, Adaptive), as shot | two mirror patches and green points on black, hardly a body | 0.8 |
+| Upright, Exposure +1, Whites -50 | little better | 1.8 |
+| Upright, Exposure +3, Whites -50 | outline, blue-green skin, orange legs; the mirrors are white | 8.5 |
+| **Upright, Exposure +3, Highlights -100, Whites -100** | the same, and the mirrors keep colour and scratches ([whole-small.jpg](qf-sternocera/crops/whole-small.jpg)) | 8.5 |
+
+- **The ground is black:** 99.98 % of the ground's pixels are at exact 0 in all four; 2.4 % of the body's are (the control).
+- **The ground key also takes dark skin** at the front of the thorax: 32.7 % of the frame is keyed, the ground outside the outline is 29.7 % without its 32 px margin.
+- The rear of the body is cut by the frame, so the plates' framing rule cannot be met. The upright picture is the full frame, turned.
+- At exposure 0 Adaptive finds too little lit structure and leaves the tones alone.
+
+### 2. A step of 8 against a step of 24: no gain
+
+Pass B against itself with every third plane kept (`join.py thin`, the same reference plane). `finer.py`, with pass A as a witness whose noise is its own (MEASURED):
+
+| | Full pass over thinned |
+| --- | --- |
+| Fine detail, 0.12 to 0.4 cycles a px, 2,283 blocks | 1.005 (1.003 to 1.008) |
+| Places nearest to a plane the thinned pass has, and furthest | 1.006, 0.998 |
+| The full pass blurred by 0.5 px (the measure must fail) | 0.892 |
+| Fine noise on the black ground | 1.46 |
+
+- A real gain would grow with the distance from the thinned pass's planes. It does not, so the half per cent is not the step's.
+- Nothing is seen in six places chosen by rule, nor at the three largest gains and losses ([step-rule.png](qf-sternocera/crops/step-rule.jpg)).
+- The full pass costs 61 min and 40.3 GB, a third of it about 21 min and 13.4 GB (DERIVED).
+- **A first version of the measure said 13 %.** It placed the witness on the full arm only and charged the thinned one for a small shift. The gain did not grow with the distance
+  either, which is what gave it away.
+- Why the full pass has more noise on the ground is not known. Both levels are far under the key.
+
+### 3. 10 s against 2.5 s: cleaner, not visibly
+
+| | Relative noise, 2.5 s over 10 s |
+| --- | --- |
+| One frame, 5 DN at 2.5 s (`light.py`) | 2.7; the injected model says 2.5, shot noise alone 2.0 |
+| One frame, 14 to 160 DN | 1.5 to 1.9 (surface texture leaks into the difference and lowers it) |
+| Ten-plane stack, ground (`armsflat.py`) | 2.3 |
+| Ten-plane stack, flattest tenth of the skin | 1.9 |
+| Ten-plane stack, busier 70 % of the skin | 1.1 or less |
+
+- So read noise matters in the darkest skin, as the model says. In the finished picture the skin's own texture is above the noise already at 2.5 s.
+- No difference is seen in three lifted crops ([arms.png](qf-sternocera/crops/arms.jpg)).
+- No group slipped by a whole photosite in the 10 s arm. The largest leftover shift was 0.40 px, against 0.23 and 0.29.
+- Cost: about 28 s more a plane, about an hour more for pass A (DERIVED).
+- **At 10 s the restoration did not run.** 63 of 67 sharp areas were too bright to measure the lens in. The arms are therefore compared without it.
+- `arms.py`, a difference of placed arms, could not measure this: resampling and texture outweigh the noise. It is kept because its control says so.
+
+### 6. The mirrors and the mottled patch
+
+- **The mottled patch with straight edges belongs to the beetle.** The author first reported it as a likely fault of the fold. Seven single frames, developed without any fold, show it
+  with the same edges ([single-frames.png](qf-sternocera/crops/single-frames.jpg)). Its bounds, columns about 3,750 to 4,033 and rows 2,145 to 2,350, are on no tile grid.
+- **The mirrors are not clipped in the master.** Its highest value there is 58.6 times the sensor's white in green. Without highlight fusion the same places are a plateau at 1.07.
+- **The groups the checker marked down did no harm here.** All 1/30 s groups on the mirrors' sharpest planes passed it. The render judges again by itself; it used every group and
+  rebuilt one. Handled the other way (`STREHL_PIXEL_SHIFT_ASSEMBLY=gated`), 3,828 px change by more than 1 %.
+- **Rungs on every second plane:** at a step of 24 the borrowed groups miss the light by 3 to 7 % on 15 planes; at a step of 8 on none. Not seen in the picture.
+
+**Square glints, a fault of the fold.** Small bright glints come out as filled squares or square outlines of about 10 to 20 px. In single planes they are not square
+([square-glints.jpg](qf-sternocera/crops/square-glints.jpg): default, glint layer off, one plane alone; each with its middle four times as large).
+
+| | Default | `STREHL_GLINT_LAYER=off` |
+| --- | --- | --- |
+| Square outlines by the detector of `qf-glintsquares`; it does not count filled squares | 92 | 12 |
+| Light in 15 px over the glint's own plane, 479 glints that clip in the base frame, median | 1.03 | **0.75** |
+| The same, 1,125 dimmer glints | 1.04 | 1.00 |
+| Clipping glints whose peak is under 0.7 of the plane's | 9 % | **44 %** |
+| The three on the sheet, light | 1.01, 1.04, 1.04 | 0.74, 0.70, 0.48 |
+
+So switching the layer off trades squares for dull glints (`glintlight.py`, MEASURED). A single first frame is not restored, which lifts the finished peaks a little; the light in 15 px does not
+depend on that. The switch that lane built for the squares is not in candidate 25 and was not tried.
+
+### 4. Hot sites against the dark sets
+
+Pass A ran on a cooler camera and is held against the first dark set; pass B, on a warm one, against the last (`hot.py`, `hotcompare.py`, MEASURED). The script finds as many sites as the program: 104 and 45.
+
+| | Pass B, last dark set | Pass A, first dark set |
+| --- | --- | --- |
+| Sites the stack finds in itself | 104 | 45 |
+| of them hot in the dark set too (the map moved by (10, 6): 0 and 0) | 85 | 42 |
+| **False: not in the dark set** | **19**, all over 20 DN | 3 |
+| Dark sites over 60 DN at 6 s | 29: 26 found, 3 missed | none |
+| Dark sites over 60 DN when scaled to 2.5 s | 7: all found | none |
+| Dark sites over 20 DN when scaled to 2.5 s | 30: 27 found, 3 missed | 2: both found |
+
+- **The strongest false ones lie on the mirror patches**, at 1,000 to 2,000 DN: real light that stays on one place of the sensor. In the finished picture no pixel of the two mirrors
+  changes by more than 5 %. The program left 1,750 clipped samples alone, which is probably why (ARGUED).
+- The three missed sites (62 to 108 DN at 6 s) are not seen in the finished picture at their places.
+- **The strongest warm site draws a visible dashed line** about 50 px long, over a leg that is out of focus. The switch takes it away and leaves a new magenta mark of about 7 x 3 px at its end,
+  where green falls to a tenth ([hot-sites.jpg](qf-sternocera/crops/hot-sites.jpg), first pair). The second pair is a red line in the ground that goes too; the ground key hides it anyway.
+- The thousands of sites over 60 DN in the last dark set are at 25 s and fade within minutes. At 2.5 s seven remain.
+
+### 5. The three switches, each alone on pass B
+
+`switches.py`, 9,850 body blocks of 64 px; `truth.py` against single frames of the sharp plane (MEASURED). The baseline against itself changes no block.
+
+| Switch | Body blocks changed | What is seen |
+| --- | --- | --- |
+| `STREHL_SITE_HITS=reject` | 0 | 103 specks repaired in 676 frames, 0.15 a frame; a few green dots go |
+| `STREHL_HOT_SITES=stack` | 1 | item 4 |
+| `STREHL_PYRAMID_COARSE_EVIDENCE=relative` | 1,428 (light up in 1,326, down in 32) | **texture comes back beside the mirrors, over large areas** |
+
+The haze rule against single frames:
+
+| | Pass B, changed blocks | Pass A, changed blocks | Pass B, wrong plane (control) |
+| --- | --- | --- | --- |
+| Blocks | 213 | 815 | 213 |
+| Light off, default and switch on | 9.6 %, 2.8 % | 11.6 %, 2.7 % | 19.4 %, 11.7 % |
+| Switch on is nearer in light | 96 % | 94 % | 85 % |
+| Detail shared with the frame, default and switch on | 0.959, 0.971 | 0.861, 0.910 | 0.084, 0.085 |
+| Switch on shares more detail | 92 % | 85 % | 49 % |
+
+The light alone proves little: the control passes it too. The detail does not pass the control. In pass A 6 % of the changed blocks are further off in light with the switch.
+
+**The whole picture:** at phone size the two look nearly alike. At native scale the switch shows scratches and grain that single frames have and the default has turned into flat green
+([haze-rule.jpg](qf-sternocera/crops/haze-rule.jpg): default, switch on, one plane).
+
+**The harms known from other subjects**, on pass A (`harms.py`):
+
+- **False patches: yes.** Smooth green patches appear on the dark thorax, up to seven times brighter than any single plane shows there
+  ([haze-rule-patches.jpg](qf-sternocera/crops/haze-rule-patches.jpg), first two columns). They lie where the skin has no texture to choose by. The default has its own in other places (last two columns), and
+  the switch weakens those. Blocks of 32 px that are too bright, where the depth map is torn: 14 by default, 23 with the switch. Elsewhere: 15 and 2, and too dark 88 and 10.
+- **Glint discs brighter: hardly.** Round the three brightest glints the light is 1.01, 0.91 and 0.96 of the plane's by default, 1.02, 0.97 and 0.99 with the switch.
+- **Ground glow: no.** Median and 99th percentile are the same within 0.1e-5 at 32 to 300 px from the outline, without the key.
+- **Yellow patches: fewer.** Blocks yellower than the sharp plane: 132 by default, 86 with the switch. None was seen.
+
+### What this says
+
+- For this beetle a step of 24 and 2.5 s are enough.
+- The haze rule is the largest gain seen here, with one harm that can be seen. It was held against first frames of single planes, on one subject.
+- The hot-site rule needs a guard for light that stays in place.
+
+Scripts are in [qf-sternocera/](qf-sternocera/), figures in [qf-sternocera/stage-c/](qf-sternocera/stage-c/). `render.py` and `join.py` are copies from `qf-javanica`, `adaptive.py` from
+`qf-javanicafinish`, `locked.py` from `qf-hotsites`. All masters are kept in scratch, under `qf-sternocera/stage-c/out`.
