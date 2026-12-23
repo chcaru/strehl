@@ -1,0 +1,3 @@
+speck-x7727-y2946-200.png: unset, hot sites, specks, both; linear x 11.63, sRGB curve; origin (7727, 2946), 200 px each
+hot-site-x2502-y1163-200.png: unset, hot sites, specks, both; linear x 4.34, sRGB curve; origin (2502, 1163), 200 px each
+speck-by-hot-path-x7538-y4521-200.png: unset, hot sites, specks, both; linear x 25.00, sRGB curve; origin (7538, 4521), 200 px each

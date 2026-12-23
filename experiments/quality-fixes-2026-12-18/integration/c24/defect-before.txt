@@ -1,0 +1,7 @@
+# The cache defect before the mend, on the specks lane's reviewed program (cef8a211c, already built). NOT YET RUN.
+# Only on the root's word. Pass 1. It is shown when the second line is not d8cc0d6c4dcadf16 or the fourth is not
+# 904da938c2817263. Equal hashes would mean this stack does not show it, not that the keys were right.
+stack x-on1 specks C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=x1 STREHL_SITE_HITS=reject
+stack x-off-after specks C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=x1
+stack x-off1 specks C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=x2
+stack x-on-after specks C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=x2 STREHL_SITE_HITS=reject

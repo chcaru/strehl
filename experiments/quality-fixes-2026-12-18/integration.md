@@ -1363,3 +1363,148 @@ The points above and in sections 35 and 38 are hunt log entries Q72 to Q75.
 - **The Pi is unchanged:** its host still runs candidate 16's programs.
 - **Not exercised after the install:** the installed desktop was not opened, and no transfer went through the new
   receiver.
+
+# Candidate 24 (2026-12-22, in progress): candidate 23 plus lanes qf-specks, qf-hotsites and qf-lightwarn
+
+Branch `impl/qf-c24`, made from main of 2026-12-22 (`24641cb80`). All three lanes are off when their switches are
+unset. Not part of it: `STREHL_HIGHLIGHT_VARIANCE` and `STREHL_PYRAMID_COARSE_LIMIT`.
+**Not a candidate yet:** no test suite, clippy, CPU-fold render, timing or package has been made (section 46).
+
+## 42. What was taken, and what was added
+
+| Commit | What |
+| --- | --- |
+| `50ae2accc` | specks, `STREHL_SITE_HITS=reject`: the lane's `cef8a211c` against `5c2d1c9d2`, unchanged |
+| `06280614c` | hot sites, `STREHL_HOT_SITES=stack`: `970a6e4e9` against `7707a158f`, unchanged |
+| `4e30f2617` | the light warning: `a1475015a` against `343247a60`, unchanged |
+| `7351f6aaa` | a test: hot sites are repaired before the speck test reads the samples |
+| `0f474f2cd` | the speck switch named in the keys of two kept measurements |
+
+- One file conflicted: the module list of `strehl-core/src/lib.rs`. Both lanes' lines are kept.
+- **Order test** (MEASURED): it passes as written. With the two repairs swapped it fails (a sample is left between
+  202 DN too low and 1,001 DN too high). It proves the order of two core functions, not of the program (2b, e).
+- **Compile check** (MEASURED; `cargo check --locked`, core, raw, cli and ui, with `--lib --bins` and with
+  `--tests`): exit 0. `cargo fmt --check` counts the same places as main: 81, 4, 327 and 0.
+- `check-defaults.py` exits 1, as on main (section 40). The only new rows are the two switches.
+- **Examples, listed and not mended:** `lightwarn-read` does not compile (4 errors; its `read-light.rs` is stale, and
+  the same on main). `build-demosaic-truth` does not compile on main either. `build-gatefloor` was not checked.
+
+## 43. The two kept measurements that did not name the speck switch
+
+Both are written after the speck repair, and their keys did not say whether it had run: the member-1 plan
+(`member-plans/`) and the placement fields of rebuilt groups (`groups/*.fields.jsonl`). A render without the switch
+could read what a render with it had measured, and the other way round. `0f474f2cd` adds the switch and its limits to
+both keys. With the switch unset the keys are the same bytes as before.
+
+- **Tests** (MEASURED): without the change both new tests fail, with it both pass.
+- **Finished pictures do not show the defect on pass 1 of the jewel beetle** (MEASURED; `defect-before.txt`, the lane's
+  program `cef8a211c`, before the mend). The tests carry the proof.
+
+| Render, two to a cache | Specks | Master | Expected |
+| --- | --- | --- | --- |
+| cache 1, first | on | `904da938c2817263` | `904da938c2817263` |
+| cache 1, second | unset | `d8cc0d6c4dcadf16` | `d8cc0d6c4dcadf16` |
+| cache 2, first | unset | `d8cc0d6c4dcadf16` | `d8cc0d6c4dcadf16` |
+| cache 2, second | on | `904da938c2817263` | `904da938c2817263` |
+
+- **Why it stays hidden there** (VERIFIED in the kept files):
+  - The fields were reused. One plane's record is kept (103), no speck is repaired in that plane, and the two
+    caches' files are byte equal.
+  - The plan was not reused. Its key holds this render's colour refinement. Specks move that by less than one
+    part in 10,000, so the two keys differed by luck. Where the refinement
+    comes out equal, or there is none, they would not.
+- **An independent read** of both commits is the addendum of 2026-12-22 to `reviews/qf-specks.md` (`1eb44faaa`, on the
+  review's branch). Its verdict: fit for candidate 24 with the switch off by default; the defect is real for both stores
+  on the default four-shot path; unset keys unchanged; both directions safe. What it still asks for is section 45.
+- **What the group journal's own key holds** (VERIFIED by reading): hand-kept version numbers, the four archives'
+  SHA-256 and the noise model's hash; neither the program's hash nor the `STREHL_*` settings. The windows record,
+  the member-1 plan and the kept refinement do hold the program's hash.
+- **Known point, left as it is: `optical-cutoffs.json`.** It is a calibration store that never feeds the capture that
+  made it, and it does not say that a switch was on. The reader found a second file, `optical-restore-choices.json`: a
+  short stack copies another capture's stored cutoff into it and uses it in every later render. **Rule until 2b is
+  built: every test render uses a scratch `STREHL_CACHE_DIR`.**
+
+## 44. Check renders (MEASURED; `lane24.py`, `stage2-gpu.txt`, `results/ledger.txt`)
+
+Program: a release build of `0f474f2cd` (`strehl.exe` `2022f8d9...`), GPU fold, the desktop's settings, the round's memory
+limits, alignment solved in the run but for the two D: stacks, which had their maps given. One render at a time. Every
+input was unchanged afterwards. The lowest available memory was 25.0 GB, over these and the four renders of section 43.
+
+| Check | Render | Switches | Cache | Master | Expected |
+| --- | --- | --- | --- | --- | --- |
+| a | jewel beetle, pass 1 | unset | u1, empty | `d8cc0d6c4dcadf16` | equal |
+| a | jewel beetle, pass 2 | unset | empty | `66d7ee0917e0b69e` | equal |
+| a | green-gold scarab | unset | empty | `704a43aa6ca53337` | equal |
+| a | dragonfly | unset | empty | `754588422a1482eb` | equal |
+| b | pass 2, first and second | hot sites | h2 | `b3b9a48303f172d9` twice | equal |
+| c | pass 1, first and second | specks | s1 | `904da938c2817263` twice | equal |
+| i | pass 1 | unset, after specks | s1 | `d8cc0d6c4dcadf16` | equal |
+| j | pass 1 | specks, after unset | u1 | `904da938c2817263` | equal |
+| d | pass 2, first and second | both | b2 | `295402f0af107697` twice | none yet |
+| e | pass 2 | unset, after both | b2 | `66d7ee0917e0b69e` | equal |
+| for d | pass 2 | specks | empty | `eb2a8066e3ad527e` | none yet |
+| f | pass 2 | `STREHL_HOT_SITES=stak` | empty | stops, exit 1, at once | stops |
+| f | pass 2 | `STREHL_SITE_HITS=rejct` | empty | stops, exit 1, after about 11 s | stops |
+
+- The references are the two reviews' values and candidate 23's (section 36).
+- The messages of f are `STREHL_SITE_HITS="rejct" is not off or reject` and its like for hot sites. The speck switch is
+  read only after the alignment, in the colour preview.
+- **Checks i and j could not have failed on this pair before the mend either** (section 43). What they add is that the
+  program now keeps two placement-field records for plane 103, one for each setting, where it kept one.
+- With specks on, a frame that is needed again for a few rows is decoded whole (VERIFIED by reading,
+  `RawPyramidSource::decode_rows`). That is a cost to measure in the timings.
+
+**Check d, both switches together** (MEASURED on pass 2; `compare24.py`, `near24.py`, `results/compare-d.json`):
+
+| Pixels of 60.2 million that differ by more than | 0.000001 | 0.0001 | 0.001 | 0.01 of white | Largest |
+| --- | --- | --- | --- | --- | --- |
+| both against hot sites alone | 766,699 | 15,040 | 1,459 | 157 | 0.120 |
+| specks alone against unset | 763,168 | 15,224 | 1,470 | 156 | 0.120 |
+| both against specks alone | 21,701,948 | 496,739 | 24,262 | 683 | 0.050 |
+| hot sites alone against unset | 21,715,030 | 496,911 | 24,261 | 683 | 0.050 |
+
+- Each repair does nearly the same with the other on. The ten largest changes of each are at the same places.
+- **The same 125 specks are repaired with hot sites off and on**, with the same value before the repair. None is on one
+  of the 3,782 mapped hot sites; the nearest is 4 photosites away. So the value test of 2b (e) finds no case here.
+- With hot sites on, the speck scan has 1,796 fewer candidates (647,089 against 648,885). It therefore reads samples
+  whose hot sites are already out (ARGUED: the count is the same in repeated renders with equal settings).
+- The ten largest changes from hot sites all lie on the paths where the alignment draws a mapped site. The change on
+  those paths is 2.9 times that on the same paths moved aside (0.000333 against 0.000116 of white, rms).
+- **Crops** (`results/crops`, 200 px, unresampled; left to right unset, hot sites, specks, both): the dotted trail goes
+  with hot sites, the ringed dot goes with specks, and both go with both. One crop holds a trail and a dot together.
+  No new mark was seen in the three.
+
+## 45. Stage 2b, key hardening, on-path only (owed; tomorrow, by a successor, before the package)
+
+Each point acts **only when a switch is on**, so that unset keys and unset pictures cannot move.
+
+- **(a)** `site_hits::key_suffix()` also carries `build_identity()` and a hash of the installed noise model, and nothing
+  is kept when there is no identity. The hot-site suffix gets the program's identity the same way: it names the map,
+  not the code that applies it. This closes the gap against rule 52.
+- **(b)** The exact assembly's fallback (`STREHL_PIXEL_SHIFT_ASSEMBLY=exact`, a refused group that falls back to
+  `assemble_n11`) does not use the speck key for samples that were not repaired.
+- **(c)** With the speck switch on, the member-1 plan's key names the assembly and all four files of the group. Members
+  2 to 4 are the witnesses for member 1.
+- **(d)** A render with a trial switch on, specks or hot sites, writes neither `optical-cutoffs.json` nor
+  `optical-restore-choices.json`.
+- **(e)** A test that decodes four small archives through `RawPyramidSource` with a map installed and the speck switch
+  on, to prove the program's order. In check d, look for a strike on or near a hot site: the value printed for that
+  hit must be the file's sample less the hot site's excess. Pass 2 has no such strike (section 44).
+
+After 2b: checks b, c, d, i and j again, and an independent read of the new commit.
+
+**Seen by the reader, not this candidate's:** with `exact`, or with `measured` for groups that pass, the member-1
+plan is measured on the rebuilt frame under a key that does not name the assembly, with specks unset too. Both settings are
+off by default.
+
+## 46. Owed
+
+- Stage 2b (section 45), then its renders and its independent read.
+- Check h: two CPU-fold renders of the green-gold scarab at the round's limits, `704a43aa` expected (`stage2-cpu.txt`).
+  `79f7d1b2`, seen in the reviews, belongs to other memory limits.
+- Tests, clippy and fmt against main; timings (rule 51); the desktop checks; the package.
+- **Before either switch is on by default:** decide whether a fit made with a switch on must say so
+  (`optical-cutoffs.json`, `optical-restore-choices.json`).
+- **No file beside the picture says that the speck switch was on** (check g; VERIFIED by searching a finished run's
+  files). The log does. Hot sites also write `<output>.hot-sites.txt`. The smallest addition is one field for each switch
+  in `<output>.four-shot-groups.json` (`StackGroups::write_records`), written only when the switch is on. Not built.

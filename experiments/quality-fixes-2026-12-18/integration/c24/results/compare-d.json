@@ -1,0 +1,743 @@
+{
+ "mapped_sites": 3782,
+ "installs": [
+  2,
+  2
+ ],
+ "closing_specks": [
+  "site hits       : 14 planes tested (56 frames): 12 repaired, 0.21 a frame (by excess 0-32: 0, 32-128: 3, 128-512: 7, 512-2048: 2, >=2048: 0; second look 3); 78039 candidates, 77580 seen by a witness, 8 with a witness off the sensor, 433 beside a clipped sample, 6 on a lit background; untested planes: none; largest plane 24 frame-000147.ARW.straw (7901, 317) +1622 DN",
+  "site hits       : 107 planes tested (428 frames): 125 repaired, 0.29 a frame (by excess 0-32: 5, 32-128: 34, 128-512: 57, 512-2048: 25, >=2048: 4; second look 45); 648885 candidates, 645519 seen by a witness, 55 with a witness off the sensor, 3096 beside a clipped sample, 90 on a lit background; untested planes: none; largest plane 1 frame-000012.ARW.straw (8806, 31) +2544 DN"
+ ],
+ "closing_both": [
+  "site hits       : 14 planes tested (56 frames): 12 repaired, 0.21 a frame (by excess 0-32: 0, 32-128: 3, 128-512: 7, 512-2048: 2, >=2048: 0; second look 3); 78039 candidates, 77580 seen by a witness, 8 with a witness off the sensor, 433 beside a clipped sample, 6 on a lit background; untested planes: none; largest plane 24 frame-000147.ARW.straw (7901, 317) +1622 DN",
+  "site hits       : 107 planes tested (428 frames): 125 repaired, 0.29 a frame (by excess 0-32: 5, 32-128: 34, 128-512: 57, 512-2048: 25, >=2048: 4; second look 45); 647089 candidates, 643723 seen by a witness, 55 with a witness off the sensor, 3096 beside a clipped sample, 90 on a lit background; untested planes: none; largest plane 1 frame-000012.ARW.straw (8806, 31) +2544 DN"
+ ],
+ "repaired_specks": 125,
+ "repaired_both": 125,
+ "same": 125,
+ "only_specks": {},
+ "only_both": {},
+ "on_mapped_site_specks": [],
+ "on_mapped_site_both": [],
+ "preview_too_on_mapped_both": [],
+ "cover": 0.9585431705486768,
+ "map": "solved-stack-1797942814101-651-6acdc9557c04e7b5.warpmap.txt",
+ "shape": [
+  6336,
+  9504,
+  3
+ ],
+ "both_against_hot": {
+  "over": {
+   "1e-06": 766699,
+   "1e-05": 113871,
+   "0.0001": 15040,
+   "0.001": 1459,
+   "0.01": 157
+  },
+  "largest": 0.12027078121900558,
+  "places": 410,
+  "over_1e4_on_paths": 2435,
+  "over_1e4_on_moved_paths": 2027,
+  "path_px": 2994383,
+  "rms_on_paths": 7.223805005196482e-05,
+  "rms_on_moved_paths": 3.930324237444438e-05,
+  "top": [
+   {
+    "x": 7827,
+    "y": 3046,
+    "change": 0.120271,
+    "on_path": false,
+    "before": [
+     0.06863,
+     0.12477,
+     0.06473
+    ],
+    "after": [
+     0.00327,
+     0.0045,
+     0.00151
+    ]
+   },
+   {
+    "x": 8341,
+    "y": 5109,
+    "change": 0.099852,
+    "on_path": false,
+    "before": [
+     0.09993,
+     -0.01036,
+     0.0
+    ],
+    "after": [
+     8e-05,
+     0.00013,
+     0.00026
+    ]
+   },
+   {
+    "x": 619,
+    "y": 3837,
+    "change": 0.091955,
+    "on_path": false,
+    "before": [
+     -0.0054,
+     0.09237,
+     -0.00614
+    ],
+    "after": [
+     0.00035,
+     0.00041,
+     0.00079
+    ]
+   },
+   {
+    "x": 7510,
+    "y": 3678,
+    "change": 0.087731,
+    "on_path": false,
+    "before": [
+     0.05664,
+     0.09249,
+     0.04609
+    ],
+    "after": [
+     0.0108,
+     0.00476,
+     0.00127
+    ]
+   },
+   {
+    "x": 7638,
+    "y": 4621,
+    "change": 0.06073,
+    "on_path": true,
+    "before": [
+     0.03086,
+     0.06079,
+     0.03011
+    ],
+    "after": [
+     -5e-05,
+     6e-05,
+     0.00013
+    ]
+   },
+   {
+    "x": 7477,
+    "y": 2448,
+    "change": 0.045913,
+    "on_path": false,
+    "before": [
+     0.02343,
+     0.04875,
+     0.02389
+    ],
+    "after": [
+     0.00157,
+     0.00283,
+     0.00181
+    ]
+   },
+   {
+    "x": 3116,
+    "y": 2703,
+    "change": 0.040146,
+    "on_path": false,
+    "before": [
+     0.04289,
+     0.03937,
+     0.0265
+    ],
+    "after": [
+     0.00274,
+     0.001,
+     0.00134
+    ]
+   },
+   {
+    "x": 37,
+    "y": 3115,
+    "change": 0.038933,
+    "on_path": false,
+    "before": [
+     0.01251,
+     0.03953,
+     0.01301
+    ],
+    "after": [
+     0.00041,
+     0.0006,
+     0.00184
+    ]
+   },
+   {
+    "x": 8469,
+    "y": 4077,
+    "change": 0.03219,
+    "on_path": false,
+    "before": [
+     0.01799,
+     0.03241,
+     0.02304
+    ],
+    "after": [
+     -2e-05,
+     0.00022,
+     -6e-05
+    ]
+   },
+   {
+    "x": 8938,
+    "y": 3358,
+    "change": 0.031552,
+    "on_path": false,
+    "before": [
+     0.01957,
+     0.03156,
+     0.01741
+    ],
+    "after": [
+     -2e-05,
+     1e-05,
+     -2e-05
+    ]
+   }
+  ]
+ },
+ "both_against_specks": {
+  "over": {
+   "1e-06": 21701948,
+   "1e-05": 4414680,
+   "0.0001": 496739,
+   "0.001": 24262,
+   "0.01": 683
+  },
+  "largest": 0.050431881099939346,
+  "places": 31092,
+  "over_1e4_on_paths": 323092,
+  "over_1e4_on_moved_paths": 141688,
+  "path_px": 2994383,
+  "rms_on_paths": 0.0003331196785438806,
+  "rms_on_moved_paths": 0.0001157195438281633,
+  "top": [
+   {
+    "x": 2602,
+    "y": 1263,
+    "change": 0.050432,
+    "on_path": true,
+    "before": [
+     0.02834,
+     0.05129,
+     0.03042
+    ],
+    "after": [
+     0.00074,
+     0.00086,
+     0.00039
+    ]
+   },
+   {
+    "x": 9479,
+    "y": 1063,
+    "change": 0.043185,
+    "on_path": true,
+    "before": [
+     0.04311,
+     -0.00439,
+     -0.00056
+    ],
+    "after": [
+     -7e-05,
+     0.0004,
+     -0.0002
+    ]
+   },
+   {
+    "x": 1225,
+    "y": 5017,
+    "change": 0.042455,
+    "on_path": true,
+    "before": [
+     0.02188,
+     0.04334,
+     0.02194
+    ],
+    "after": [
+     0.00061,
+     0.00089,
+     0.00171
+    ]
+   },
+   {
+    "x": 45,
+    "y": 3216,
+    "change": 0.030119,
+    "on_path": true,
+    "before": [
+     0.01612,
+     0.03057,
+     0.01807
+    ],
+    "after": [
+     0.00032,
+     0.00045,
+     0.00162
+    ]
+   },
+   {
+    "x": 42,
+    "y": 5257,
+    "change": 0.02868,
+    "on_path": true,
+    "before": [
+     0.01656,
+     0.02915,
+     0.01688
+    ],
+    "after": [
+     0.00024,
+     0.00047,
+     0.00132
+    ]
+   },
+   {
+    "x": 1309,
+    "y": 1442,
+    "change": 0.026898,
+    "on_path": true,
+    "before": [
+     0.09215,
+     0.03197,
+     0.01159
+    ],
+    "after": [
+     0.06525,
+     0.03495,
+     0.01182
+    ]
+   },
+   {
+    "x": 335,
+    "y": 3210,
+    "change": 0.019084,
+    "on_path": true,
+    "before": [
+     0.01001,
+     0.01977,
+     0.01039
+    ],
+    "after": [
+     0.00026,
+     0.00068,
+     0.00151
+    ]
+   },
+   {
+    "x": 7047,
+    "y": 756,
+    "change": 0.01837,
+    "on_path": true,
+    "before": [
+     0.01039,
+     0.01893,
+     0.01225
+    ],
+    "after": [
+     0.00057,
+     0.00056,
+     -0.00012
+    ]
+   },
+   {
+    "x": 2404,
+    "y": 4721,
+    "change": 0.016309,
+    "on_path": true,
+    "before": [
+     0.00932,
+     0.01676,
+     0.00983
+    ],
+    "after": [
+     0.00074,
+     0.00045,
+     0.00133
+    ]
+   },
+   {
+    "x": 2995,
+    "y": 1097,
+    "change": 0.016223,
+    "on_path": true,
+    "before": [
+     0.02902,
+     0.00252,
+     0.00687
+    ],
+    "after": [
+     0.01279,
+     0.00432,
+     0.007
+    ]
+   }
+  ]
+ },
+ "specks_against_unset": {
+  "over": {
+   "1e-06": 763168,
+   "1e-05": 106011,
+   "0.0001": 15224,
+   "0.001": 1470,
+   "0.01": 156
+  },
+  "largest": 0.12027181684970856,
+  "places": 457,
+  "over_1e4_on_paths": 2590,
+  "over_1e4_on_moved_paths": 2044,
+  "path_px": 2994383,
+  "rms_on_paths": 7.226844900287688e-05,
+  "rms_on_moved_paths": 3.936493521905504e-05,
+  "top": [
+   {
+    "x": 7827,
+    "y": 3046,
+    "change": 0.120272,
+    "on_path": false,
+    "before": [
+     0.06863,
+     0.12478,
+     0.06473
+    ],
+    "after": [
+     0.00327,
+     0.0045,
+     0.00151
+    ]
+   },
+   {
+    "x": 8341,
+    "y": 5109,
+    "change": 0.099745,
+    "on_path": false,
+    "before": [
+     0.09983,
+     -0.01039,
+     -4e-05
+    ],
+    "after": [
+     8e-05,
+     0.00014,
+     0.00025
+    ]
+   },
+   {
+    "x": 619,
+    "y": 3837,
+    "change": 0.091953,
+    "on_path": false,
+    "before": [
+     -0.00539,
+     0.09236,
+     -0.00613
+    ],
+    "after": [
+     0.00035,
+     0.00041,
+     0.00079
+    ]
+   },
+   {
+    "x": 7510,
+    "y": 3678,
+    "change": 0.087733,
+    "on_path": false,
+    "before": [
+     0.05664,
+     0.09249,
+     0.04609
+    ],
+    "after": [
+     0.0108,
+     0.00476,
+     0.00127
+    ]
+   },
+   {
+    "x": 7638,
+    "y": 4621,
+    "change": 0.060732,
+    "on_path": true,
+    "before": [
+     0.03086,
+     0.06079,
+     0.03011
+    ],
+    "after": [
+     -5e-05,
+     6e-05,
+     0.00013
+    ]
+   },
+   {
+    "x": 7477,
+    "y": 2448,
+    "change": 0.045914,
+    "on_path": false,
+    "before": [
+     0.02343,
+     0.04875,
+     0.02389
+    ],
+    "after": [
+     0.00157,
+     0.00283,
+     0.00181
+    ]
+   },
+   {
+    "x": 3116,
+    "y": 2703,
+    "change": 0.040124,
+    "on_path": false,
+    "before": [
+     0.04287,
+     0.03937,
+     0.0265
+    ],
+    "after": [
+     0.00274,
+     0.001,
+     0.00134
+    ]
+   },
+   {
+    "x": 37,
+    "y": 3115,
+    "change": 0.038933,
+    "on_path": false,
+    "before": [
+     0.01251,
+     0.03953,
+     0.01301
+    ],
+    "after": [
+     0.00041,
+     0.0006,
+     0.00184
+    ]
+   },
+   {
+    "x": 8469,
+    "y": 4077,
+    "change": 0.032191,
+    "on_path": false,
+    "before": [
+     0.01799,
+     0.03241,
+     0.02304
+    ],
+    "after": [
+     -2e-05,
+     0.00022,
+     -6e-05
+    ]
+   },
+   {
+    "x": 8938,
+    "y": 3358,
+    "change": 0.031552,
+    "on_path": false,
+    "before": [
+     0.01957,
+     0.03156,
+     0.01741
+    ],
+    "after": [
+     -2e-05,
+     1e-05,
+     -2e-05
+    ]
+   }
+  ]
+ },
+ "hot_against_unset": {
+  "over": {
+   "1e-06": 21715030,
+   "1e-05": 4415343,
+   "0.0001": 496911,
+   "0.001": 24261,
+   "0.01": 683
+  },
+  "largest": 0.05043169483542442,
+  "places": 31093,
+  "over_1e4_on_paths": 323191,
+  "over_1e4_on_moved_paths": 141714,
+  "path_px": 2994383,
+  "rms_on_paths": 0.0003331268089823425,
+  "rms_on_moved_paths": 0.00011572007497306913,
+  "top": [
+   {
+    "x": 2602,
+    "y": 1263,
+    "change": 0.050432,
+    "on_path": true,
+    "before": [
+     0.02834,
+     0.05129,
+     0.03042
+    ],
+    "after": [
+     0.00074,
+     0.00086,
+     0.00039
+    ]
+   },
+   {
+    "x": 9479,
+    "y": 1063,
+    "change": 0.043185,
+    "on_path": true,
+    "before": [
+     0.04311,
+     -0.00439,
+     -0.00056
+    ],
+    "after": [
+     -7e-05,
+     0.0004,
+     -0.0002
+    ]
+   },
+   {
+    "x": 1225,
+    "y": 5017,
+    "change": 0.042455,
+    "on_path": true,
+    "before": [
+     0.02188,
+     0.04334,
+     0.02194
+    ],
+    "after": [
+     0.00061,
+     0.00089,
+     0.00171
+    ]
+   },
+   {
+    "x": 45,
+    "y": 3216,
+    "change": 0.030119,
+    "on_path": true,
+    "before": [
+     0.01612,
+     0.03057,
+     0.01807
+    ],
+    "after": [
+     0.00032,
+     0.00045,
+     0.00162
+    ]
+   },
+   {
+    "x": 42,
+    "y": 5257,
+    "change": 0.02868,
+    "on_path": true,
+    "before": [
+     0.01656,
+     0.02915,
+     0.01688
+    ],
+    "after": [
+     0.00024,
+     0.00047,
+     0.00132
+    ]
+   },
+   {
+    "x": 1309,
+    "y": 1442,
+    "change": 0.026898,
+    "on_path": true,
+    "before": [
+     0.09215,
+     0.03197,
+     0.01159
+    ],
+    "after": [
+     0.06525,
+     0.03495,
+     0.01182
+    ]
+   },
+   {
+    "x": 335,
+    "y": 3210,
+    "change": 0.019084,
+    "on_path": true,
+    "before": [
+     0.01001,
+     0.01977,
+     0.01039
+    ],
+    "after": [
+     0.00026,
+     0.00068,
+     0.00151
+    ]
+   },
+   {
+    "x": 7047,
+    "y": 756,
+    "change": 0.01837,
+    "on_path": true,
+    "before": [
+     0.01039,
+     0.01893,
+     0.01225
+    ],
+    "after": [
+     0.00057,
+     0.00056,
+     -0.00012
+    ]
+   },
+   {
+    "x": 2404,
+    "y": 4721,
+    "change": 0.016309,
+    "on_path": true,
+    "before": [
+     0.00932,
+     0.01676,
+     0.00983
+    ],
+    "after": [
+     0.00074,
+     0.00045,
+     0.00133
+    ]
+   },
+   {
+    "x": 2995,
+    "y": 1097,
+    "change": 0.016223,
+    "on_path": true,
+    "before": [
+     0.02902,
+     0.00252,
+     0.00687
+    ],
+    "after": [
+     0.01279,
+     0.00432,
+     0.007
+    ]
+   }
+  ]
+ },
+ "third_place_distance_to_a_path_px": 0.0
+}

@@ -1,0 +1,34 @@
+# Candidate 24, Stage 2, GPU fold. python -B lane24.py stage2-gpu.txt.
+# First copy the build under check to bin\strehl.exe and write down its commit and sha256.
+# Pass 1 = stack-1797937805213-651, pass 2 = stack-1797942814101-651. A `cache=` folder is kept between lines:
+# keep the order, and empty cache\ before the batch is run again.
+
+# a. unset. Expected d8cc0d6c4dcadf16, 66d7ee0917e0b69e, 704a43aa6ca53337, 754588422a1482eb.
+stack a-p1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=u1
+stack a-p2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651
+stack a-ggs mine D:/StrehlCaptures/stack-1796516720085-650 map=C:/strehl-scratch/impl/qf-restack/work/ggs/stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack a-dfly mine D:/StrehlCaptures/stack-1795713444768-14989 map=C:/strehl-scratch/impl/qf-restack/work/dfly/stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt
+
+# b. hot sites alone, first and second render. Expected b3b9a48303f172d9 twice.
+stack b-p2-1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=h2 STREHL_HOT_SITES=stack
+stack b-p2-2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=h2 STREHL_HOT_SITES=stack
+
+# c. specks alone, first and second render. Expected 904da938c2817263 (the review's javon) twice.
+stack c-p1-1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=s1 STREHL_SITE_HITS=reject
+stack c-p1-2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=s1 STREHL_SITE_HITS=reject
+# i. unset after c on c's cache. Expected d8cc0d6c4dcadf16.
+stack i-p1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=s1
+# j. specks after unset, on a-p1's cache. Expected 904da938c2817263.
+stack j-p1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=u1 STREHL_SITE_HITS=reject
+
+# d. both, first and second render: one value, twice. No reference yet.
+stack d-p2-1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=b2 STREHL_HOT_SITES=stack STREHL_SITE_HITS=reject
+stack d-p2-2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=b2 STREHL_HOT_SITES=stack STREHL_SITE_HITS=reject
+# e. unset after d on d's cache. Expected 66d7ee0917e0b69e.
+stack e-p2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=b2
+# d compares with c on pass 2, which has no specks-only master yet.
+stack c-p2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 STREHL_SITE_HITS=reject
+
+# f. a misspelt value of each: must stop with a plain message.
+stack may-f-hot mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 STREHL_HOT_SITES=stak
+stack may-f-site mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 STREHL_SITE_HITS=rejct

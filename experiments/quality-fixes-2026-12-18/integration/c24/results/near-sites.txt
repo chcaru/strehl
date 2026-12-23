@@ -1,0 +1,19 @@
+strehl hot sites v1 9504 6336
+x y low_dn high_dn groups
+printed repairs: specks only 125, both 125, same samples 125; value before the repair differs in 0 of them
+('frame-000012.ARW.straw', 8806, 30) specks only (533, 514) both (533, 514) nearest hot site [8801.0, 22.0, 9.35, 18.62623, 8.0] at 8
+('frame-000059.ARW.straw', 9000, 2694) specks only (680, 513) both (680, 513) nearest hot site [9008.0, 2694.0, 9.1375, 15.763604, 6.0] at 8
+('frame-000059.ARW.straw', 9000, 2695) specks only (604, 515) both (604, 515) nearest hot site [9008.0, 2694.0, 9.1375, 15.763604, 6.0] at 8
+('frame-000063.ARW.straw', 6245, 806) specks only (605, 516) both (605, 516) nearest hot site [6241.0, 810.0, 10.454662, 17.072975, 5.0] at 4
+('frame-000063.ARW.straw', 6246, 806) specks only (695, 515) both (695, 515) nearest hot site [6241.0, 810.0, 10.454662, 17.072975, 5.0] at 5
+('frame-000094.ARW.straw', 9431, 1089) specks only (548, 514) both (548, 514) nearest hot site [9439.0, 1089.0, 9.658727, 16.399523, 7.0] at 8
+('frame-000094.ARW.straw', 9431, 1090) specks only (907, 515) both (907, 515) nearest hot site [9439.0, 1089.0, 9.658727, 16.399523, 7.0] at 8
+('frame-000094.ARW.straw', 9432, 1089) specks only (561, 517) both (561, 517) nearest hot site [9439.0, 1089.0, 9.658727, 16.399523, 7.0] at 7
+('frame-000094.ARW.straw', 9432, 1090) specks only (2627, 514) both (2627, 514) nearest hot site [9439.0, 1089.0, 9.658727, 16.399523, 7.0] at 7
+('frame-000274.ARW.straw', 4666, 2806) specks only (748, 522) both (748, 522) nearest hot site [4674.0, 2812.0, 12.75922, 20.789503, 6.0] at 8
+('frame-000470.ARW.straw', 1927, 3174) specks only (858, 524) both (858, 524) nearest hot site [1925.0, 3181.0, 12.292925, 18.18584, 5.0] at 7
+('frame-000470.ARW.straw', 1928, 3174) specks only (557, 518) both (557, 518) nearest hot site [1925.0, 3181.0, 12.292925, 18.18584, 5.0] at 7
+('frame-000538.ARW.straw', 680, 3825) specks only (2268, 521) both (2268, 521) nearest hot site [687.0, 3831.0, 11.414859, 17.608513, 6.0] at 7
+('frame-000538.ARW.straw', 681, 3825) specks only (626, 518) both (626, 518) nearest hot site [687.0, 3831.0, 11.414859, 17.608513, 6.0] at 6
+('frame-000623.ARW.straw', 4714, 216) specks only (1440, 567) both (1440, 567) nearest hot site [4707.0, 221.0, 11.270545, 21.818497, 5.0] at 7
+15 repairs listed
