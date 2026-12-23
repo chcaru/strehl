@@ -1,0 +1,119 @@
+
+== B-d cf2 (512, 512, 384, 384): light at the median 126 DN; change of B against A inside 1 % at the mean; on the outline 1 %
+MADE 2 % square on A        2px  1.29% at   +0 (worst arc   2.0%) |  8px  1.17% at   +0 (worst arc   2.0%) | 32px  1.05% at   +0 (worst arc   2.0%) | outside A..B: >1% 16.54% of px, >5% 0.00%, worst 2%
+MADE 2 % square on B        2px  1.15% at   +0 (worst arc   2.0%) |  8px  1.22% at   +0 (worst arc   2.0%) | 32px  1.30% at   +0 (worst arc   2.0%) | outside A..B: >1% 16.34% of px, >5% 0.00%, worst 2%
+MADE soft ring 10 %         2px  6.20% at   +0 (worst arc   8.9%) |  8px  4.71% at   +0 (worst arc   7.1%) | 32px  1.82% at   +0 (worst arc   2.8%) | outside A..B: >1% 3.77% of px, >5% 1.03%, worst 7%
+  today and B themselves:   2px  0.00% at   +0 (worst arc   0 outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 0            2px  2.11% at   +0 (worst arc  10.8%) |  8px  1.48% at   +0 (worst arc   7.6%) | 32px  1.55% at   -8 (worst arc   9.6%) | outside A..B: >1% 0.02% of px, >5% 0.00%, worst 15%
+results faded, 32           2px  0.06% at  -24 (worst arc   0.4%) |  8px  0.50% at   -4 (worst arc   3.0%) | 32px  1.13% at   -4 (worst arc   6.2%) | outside A..B: >1% 0.02% of px, >5% 0.00%, worst 6%
+results faded, 64           2px  0.10% at  -20 (worst arc   0.6%) |  8px  0.29% at  -32 (worst arc   1.7%) | 32px  0.68% at  -32 (worst arc   4.1%) | outside A..B: >1% 0.02% of px, >5% 0.00%, worst 10%
+results faded, 128          2px  0.09% at  -76 (worst arc   0.3%) |  8px  0.20% at  -80 (worst arc   1.0%) | 32px  0.47% at  -52 (worst arc   2.3%) | outside A..B: >1% 0.02% of px, >5% 0.00%, worst 9%
+results joined by band      2px 25.43% at   +0 (worst arc 117.3%) |  8px 66.93% at   +4 (worst arc 237.5%) | 32px 113.00% at   +4 (worst arc 342.7%) | outside A..B: >1% 60.76% of px, >5% 37.52%, worst 491%
+rule faded, in0             2px  1.82% at   +0 (worst arc   8.6%) |  8px  1.50% at   +0 (worst arc   8.0%) | 32px  1.55% at   -8 (worst arc   9.6%) | outside A..B: >1% 0.03% of px, >5% 0.01%, worst 20%
+rule faded, in128           2px  0.23% at  -96 (worst arc   1.0%) |  8px  0.23% at  -76 (worst arc   0.8%) | 32px  0.23% at  -72 (worst arc   1.1%) | outside A..B: >1% 0.08% of px, >5% 0.00%, worst 15%
+rule faded, in16            2px  0.31% at  -16 (worst arc   1.9%) |  8px  0.50% at  -12 (worst arc   2.5%) | 32px  1.14% at   -8 (worst arc   7.1%) | outside A..B: >1% 0.07% of px, >5% 0.01%, worst 24%
+rule faded, in32            2px  0.82% at  -32 (worst arc   4.9%) |  8px  0.76% at  -32 (worst arc   4.5%) | 32px  1.03% at  -32 (worst arc   6.2%) | outside A..B: >1% 0.08% of px, >5% 0.01%, worst 14%
+rule faded, in64            2px  0.22% at  -44 (worst arc   0.9%) |  8px  0.44% at  -56 (worst arc   2.3%) | 32px  0.99% at  -56 (worst arc   5.2%) | outside A..B: >1% 0.09% of px, >5% 0.00%, worst 15%
+rule faded, lv2             2px  0.13% at   -4 (worst arc   0.6%) |  8px  1.96% at   -4 (worst arc  10.0%) | 32px  1.73% at   -8 (worst arc  10.7%) | outside A..B: >1% 0.04% of px, >5% 0.01%, worst 13%
+rule faded, lv4             2px  0.69% at   -4 (worst arc   3.2%) |  8px  2.13% at   -4 (worst arc  10.1%) | 32px  1.78% at   -8 (worst arc  10.9%) | outside A..B: >1% 0.04% of px, >5% 0.01%, worst 10%
+
+== B-d cf7 (512, 512, 384, 384): light at the median 126 DN; change of B against A inside 3 % at the mean; on the outline 4 %
+MADE 2 % square on A        2px  1.25% at   +0 (worst arc   2.0%) |  8px  1.15% at   +0 (worst arc   2.0%) | 32px  1.09% at   +0 (worst arc   2.0%) | outside A..B: >1% 12.82% of px, >5% 0.00%, worst 2%
+MADE 2 % square on B        2px  1.09% at   +0 (worst arc   1.9%) |  8px  1.18% at   +0 (worst arc   1.9%) | 32px  1.10% at   +0 (worst arc   2.0%) | outside A..B: >1% 14.52% of px, >5% 0.00%, worst 2%
+MADE soft ring 10 %         2px  6.15% at   +0 (worst arc   8.9%) |  8px  4.60% at   +0 (worst arc   7.1%) | 32px  1.90% at   +0 (worst arc   2.9%) | outside A..B: >1% 4.00% of px, >5% 1.06%, worst 7%
+  today and B themselves:   2px  0.00% at   +0 (worst arc   0 outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 0            2px  1.43% at   +0 (worst arc   5.4%) |  8px  1.53% at   +4 (worst arc   9.6%) | 32px  3.00% at  -16 (worst arc  18.9%) | outside A..B: >1% 0.01% of px, >5% 0.00%, worst 13%
+results faded, 32           2px  0.39% at  -24 (worst arc   2.3%) |  8px  1.11% at   -8 (worst arc   7.0%) | 32px  3.08% at  -16 (worst arc  18.2%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 2%
+results faded, 64           2px  0.19% at  -24 (worst arc   1.2%) |  8px  0.59% at  -44 (worst arc   3.3%) | 32px  2.31% at  -28 (worst arc  12.7%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 4%
+results faded, 128          2px  0.35% at  -76 (worst arc   1.7%) |  8px  1.00% at  -72 (worst arc   4.9%) | 32px  0.87% at  -52 (worst arc   4.6%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 4%
+results joined by band      2px 66.19% at   +0 (worst arc 216.0%) |  8px 136.22% at   +0 (worst arc 415.8%) | 32px 187.95% at   +0 (worst arc 463.8%) | outside A..B: >1% 67.68% of px, >5% 52.69%, worst 574%
+rule faded, in0             2px  1.36% at  +16 (worst arc   9.3%) |  8px  1.20% at   +4 (worst arc   7.8%) | 32px  2.81% at  -16 (worst arc  17.7%) | outside A..B: >1% 4.77% of px, >5% 0.10%, worst 44%
+rule faded, in128           2px  2.73% at  -84 (worst arc  10.6%) |  8px  2.81% at  -92 (worst arc  12.2%) | 32px  0.67% at  -84 (worst arc   2.8%) | outside A..B: >1% 2.48% of px, >5% 0.07%, worst 42%
+rule faded, in64            2px  1.32% at  -72 (worst arc   6.4%) |  8px  2.38% at  -72 (worst arc  11.6%) | 32px  2.89% at  -68 (worst arc  11.7%) | outside A..B: >1% 3.14% of px, >5% 0.23%, worst 21%
+rule faded, lv2             2px  1.36% at  -72 (worst arc   6.5%) |  8px  2.61% at  -12 (worst arc  16.5%) | 32px  3.44% at  -28 (worst arc  14.2%) | outside A..B: >1% 6.10% of px, >5% 0.34%, worst 45%
+
+== B-d2 dk7 (512, 512, 384, 384): light at the median 126 DN; change of B against A inside 32 % at the mean; on the outline 39 %
+MADE 2 % square on A        2px  1.14% at   +0 (worst arc   2.0%) |  8px  1.13% at   +0 (worst arc   2.0%) | 32px  1.12% at   +0 (worst arc   2.0%) | outside A..B: >1% 11.20% of px, >5% 0.00%, worst 2%
+MADE 2 % square on B        2px  1.05% at   +0 (worst arc   2.0%) |  8px  0.91% at   +0 (worst arc   2.0%) | 32px  0.96% at   +0 (worst arc   2.0%) | outside A..B: >1% 10.56% of px, >5% 0.00%, worst 2%
+MADE soft ring 10 %         2px  5.97% at   +0 (worst arc   8.8%) |  8px  4.27% at   +0 (worst arc   7.0%) | 32px  1.61% at   -4 (worst arc   2.9%) | outside A..B: >1% 2.96% of px, >5% 0.82%, worst 7%
+  today and B themselves:   2px  0.00% at   +0 (worst arc   0 outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 0            2px 76.53% at   +0 (worst arc 259.8%) |  8px 68.60% at   +0 (worst arc 243.7%) | 32px 51.63% at   +0 (worst arc 178.2%) | outside A..B: >1% 0.05% of px, >5% 0.01%, worst 21%
+results faded, 32           2px  8.76% at   -4 (worst arc  29.3%) |  8px 23.35% at   -8 (worst arc 102.2%) | 32px 39.85% at   -8 (worst arc 138.9%) | outside A..B: >1% 0.03% of px, >5% 0.01%, worst 17%
+results faded, 64           2px  3.43% at  -16 (worst arc  13.9%) |  8px 13.50% at  -12 (worst arc  55.3%) | 32px 30.11% at  -24 (worst arc 111.8%) | outside A..B: >1% 0.03% of px, >5% 0.01%, worst 13%
+results faded, 128          2px  1.74% at  -16 (worst arc   7.5%) |  8px  6.08% at  -16 (worst arc  26.2%) | 32px 16.52% at  -28 (worst arc  77.2%) | outside A..B: >1% 0.04% of px, >5% 0.01%, worst 14%
+results joined by band      2px 21.77% at   +4 (worst arc 124.6%) |  8px 40.32% at   +4 (worst arc 220.9%) | 32px 56.44% at   +4 (worst arc 264.7%) | outside A..B: >1% 33.39% of px, >5% 19.98%, worst 523%
+rule faded, in0             2px 14.93% at   +0 (worst arc  55.0%) |  8px 36.42% at   +4 (worst arc 151.9%) | 32px 43.27% at   +0 (worst arc 146.0%) | outside A..B: >1% 8.40% of px, >5% 1.05%, worst 61%
+rule faded, in128           2px  3.27% at  -64 (worst arc  17.2%) |  8px 10.68% at  -92 (worst arc  47.4%) | 32px  3.02% at  -88 (worst arc  13.0%) | outside A..B: >1% 2.23% of px, >5% 0.37%, worst 40%
+rule faded, in64            2px  8.84% at  -64 (worst arc  30.7%) |  8px 20.04% at  -60 (worst arc  97.3%) | 32px 22.73% at  -72 (worst arc 110.0%) | outside A..B: >1% 4.44% of px, >5% 0.89%, worst 31%
+rule faded, lv2             2px 12.86% at   -4 (worst arc  64.2%) |  8px 20.92% at   -4 (worst arc  86.5%) | 32px 33.33% at   -4 (worst arc 117.1%) | outside A..B: >1% 9.05% of px, >5% 1.65%, worst 42%
+
+== B-d2 out7 (512, 512, 384, 384): light at the median 126 DN; change of B against A inside 1 % at the mean; on the outline 0 %
+MADE 2 % square on A        2px  1.37% at   +0 (worst arc   2.0%) |  8px  1.34% at   +0 (worst arc   2.0%) | 32px  1.36% at   +0 (worst arc   2.0%) | outside A..B: >1% 15.09% of px, >5% 0.00%, worst 2%
+MADE 2 % square on B        2px  1.38% at   +0 (worst arc   2.0%) |  8px  1.31% at   +0 (worst arc   1.9%) | 32px  1.23% at   +0 (worst arc   1.9%) | outside A..B: >1% 18.15% of px, >5% 0.00%, worst 2%
+MADE soft ring 10 %         2px  6.30% at   +0 (worst arc   8.9%) |  8px  4.81% at   +0 (worst arc   7.1%) | 32px  1.89% at  +28 (worst arc   2.8%) | outside A..B: >1% 3.96% of px, >5% 1.10%, worst 7%
+  today and B themselves:   2px  0.00% at   +0 (worst arc   0 outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 0            2px  0.36% at   +0 (worst arc   1.9%) |  8px  0.21% at   +0 (worst arc   0.8%) | 32px  0.13% at   +0 (worst arc   0.5%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 32           2px  0.05% at  -12 (worst arc   0.3%) |  8px  0.03% at  -24 (worst arc   0.1%) | 32px  0.40% at  -40 (worst arc   2.2%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 64           2px  0.02% at  -12 (worst arc   0.1%) |  8px  0.03% at  -52 (worst arc   0.1%) | 32px  0.74% at  -40 (worst arc   4.2%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 128          2px  0.01% at  -12 (worst arc   0.0%) |  8px  0.41% at  -84 (worst arc   1.8%) | 32px  0.12% at  -40 (worst arc   0.6%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 1%
+results joined by band      2px  0.37% at  -36 (worst arc   2.1%) |  8px  1.15% at   -4 (worst arc   5.1%) | 32px  2.78% at   -4 (worst arc  13.7%) | outside A..B: >1% 11.53% of px, >5% 2.30%, worst 24%
+rule faded, in0             2px  0.03% at  -52 (worst arc   0.1%) |  8px  0.04% at  -36 (worst arc   0.2%) | 32px  0.13% at  -84 (worst arc   0.4%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 1%
+rule faded, in128           2px  0.05% at  -84 (worst arc   0.2%) |  8px  0.40% at  -84 (worst arc   1.8%) | 32px  0.09% at  -40 (worst arc   0.4%) | outside A..B: >1% 0.01% of px, >5% 0.00%, worst 5%
+rule faded, in64            2px  0.04% at  -72 (worst arc   0.2%) |  8px  0.59% at  -64 (worst arc   3.1%) | 32px  0.66% at  -40 (worst arc   3.7%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 1%
+rule faded, lv2             2px  0.04% at   +0 (worst arc   0.2%) |  8px  0.05% at  -36 (worst arc   0.2%) | 32px  0.12% at  -84 (worst arc   0.3%) | outside A..B: >1% 0.37% of px, >5% 0.00%, worst 3%
+
+== B-j0 dk7 (704, 128, 256, 256): light at the median 16 DN; change of B against A inside 9 % at the mean; on the outline 5 %
+MADE 2 % square on A        2px  0.77% at   +0 (worst arc   1.6%) |  8px  0.87% at   +0 (worst arc   1.6%) | 32px  0.90% at   -4 (worst arc   1.5%) | outside A..B: >1% 11.12% of px, >5% 0.00%, worst 2%
+MADE 2 % square on B        2px  0.57% at   +0 (worst arc   1.5%) |  8px  0.41% at   +0 (worst arc   1.4%) | 32px  0.51% at   +4 (worst arc   1.3%) | outside A..B: >1% 2.60% of px, >5% 0.00%, worst 2%
+MADE soft ring 10 %         2px  4.83% at   +0 (worst arc   7.5%) |  8px  3.53% at   +0 (worst arc   6.1%) | 32px  1.35% at   +0 (worst arc   2.4%) | outside A..B: >1% 3.62% of px, >5% 0.25%, worst 7%
+  today and B themselves:   2px  0.00% at   +0 (worst arc   0 outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 0            2px  8.01% at   +0 (worst arc  31.7%) |  8px  4.07% at   +0 (worst arc  15.9%) | 32px  4.13% at   -8 (worst arc  19.0%) | outside A..B: >1% 0.05% of px, >5% 0.00%, worst 3%
+results faded, 32           2px  1.39% at  -20 (worst arc   6.1%) |  8px  7.06% at  -20 (worst arc  30.8%) | 32px  6.20% at  -20 (worst arc  25.4%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 1%
+results faded, 64           2px  0.43% at  -20 (worst arc   1.9%) |  8px  0.92% at  -44 (worst arc   3.6%) | 32px  4.49% at  -36 (worst arc  16.0%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 128          2px  0.60% at  -88 (worst arc   1.2%) |  8px  0.67% at  -72 (worst arc   1.9%) | 32px  1.45% at  -32 (worst arc   6.4%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results joined by band      2px 11.18% at   +0 (worst arc  48.7%) |  8px 31.36% at   +0 (worst arc 119.2%) | 32px 38.60% at   -4 (worst arc 115.4%) | outside A..B: >1% 32.05% of px, >5% 19.75%, worst 166%
+rule faded, in0             2px  2.63% at   +0 (worst arc   9.1%) |  8px  2.99% at   +0 (worst arc  10.7%) | 32px  4.11% at   -8 (worst arc  18.7%) | outside A..B: >1% 0.17% of px, >5% 0.00%, worst 3%
+rule faded, in64            2px  1.49% at  -44 (worst arc   5.2%) |  8px  2.20% at  -32 (worst arc   6.9%) | 32px  5.61% at  -32 (worst arc  21.8%) | outside A..B: >1% 0.15% of px, >5% 0.00%, worst 4%
+rule faded, lv2             2px  1.35% at  -20 (worst arc   6.0%) |  8px  5.41% at  -24 (worst arc  24.0%) | 32px  4.66% at  -20 (worst arc  19.9%) | outside A..B: >1% 0.25% of px, >5% 0.02%, worst 16%
+
+== B-j0 cf7 (704, 128, 256, 256): light at the median 16 DN; change of B against A inside 5 % at the mean; on the outline 2 %
+MADE 2 % square on A        2px  0.64% at   +0 (worst arc   1.5%) |  8px  0.76% at   +0 (worst arc   1.6%) | 32px  0.86% at   -4 (worst arc   1.5%) | outside A..B: >1% 9.88% of px, >5% 0.00%, worst 2%
+MADE 2 % square on B        2px  0.66% at   +0 (worst arc   1.6%) |  8px  0.82% at   +0 (worst arc   1.5%) | 32px  0.75% at   +0 (worst arc   1.7%) | outside A..B: >1% 6.46% of px, >5% 0.00%, worst 2%
+MADE soft ring 10 %         2px  4.65% at   +0 (worst arc   6.8%) |  8px  3.32% at   +0 (worst arc   5.6%) | 32px  1.32% at  +28 (worst arc   2.3%) | outside A..B: >1% 3.40% of px, >5% 0.24%, worst 7%
+  today and B themselves:   2px  0.00% at   +0 (worst arc   0 outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 0            2px  3.83% at   +0 (worst arc  13.9%) |  8px  2.59% at   +0 (worst arc  13.3%) | 32px  3.51% at  -12 (worst arc  17.0%) | outside A..B: >1% 0.03% of px, >5% 0.00%, worst 3%
+results faded, 32           2px  0.16% at  -12 (worst arc   0.8%) |  8px  1.03% at  -16 (worst arc   4.9%) | 32px  4.35% at  -16 (worst arc  20.9%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 64           2px  0.48% at  -44 (worst arc   1.9%) |  8px  0.92% at  -44 (worst arc   3.7%) | 32px  1.88% at  -16 (worst arc   9.2%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 1%
+results faded, 128          2px  0.20% at  -44 (worst arc   0.8%) |  8px  0.50% at  -44 (worst arc   2.0%) | 32px  0.49% at   -8 (worst arc   2.4%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results joined by band      2px  0.17% at   +0 (worst arc   0.8%) |  8px  0.61% at   +8 (worst arc   3.1%) | 32px  2.10% at  -12 (worst arc  10.1%) | outside A..B: >1% 3.86% of px, >5% 0.06%, worst 8%
+rule faded, in0             2px  0.89% at   +0 (worst arc   3.0%) |  8px  1.46% at   +0 (worst arc   7.6%) | 32px  3.27% at  -12 (worst arc  15.8%) | outside A..B: >1% 0.06% of px, >5% 0.00%, worst 3%
+rule faded, in64            2px  1.27% at  -28 (worst arc   5.7%) |  8px  1.14% at  -16 (worst arc   5.6%) | 32px  3.66% at  -12 (worst arc  17.8%) | outside A..B: >1% 0.22% of px, >5% 0.00%, worst 5%
+rule faded, lv2             2px  0.56% at   +0 (worst arc   2.1%) |  8px  1.56% at   +8 (worst arc   8.2%) | 32px  2.65% at  -12 (worst arc  12.9%) | outside A..B: >1% 0.09% of px, >5% 0.00%, worst 4%
+
+== B-j0b out7 (704, 128, 256, 256): light at the median 16 DN; change of B against A inside 1 % at the mean; on the outline 0 %
+MADE 2 % square on A        2px  0.87% at   +0 (worst arc   1.6%) |  8px  0.89% at   +0 (worst arc   1.6%) | 32px  0.96% at   -4 (worst arc   1.5%) | outside A..B: >1% 12.77% of px, >5% 0.00%, worst 2%
+MADE 2 % square on B        2px  0.88% at   +0 (worst arc   1.6%) |  8px  0.90% at   +0 (worst arc   1.6%) | 32px  0.96% at   -4 (worst arc   1.5%) | outside A..B: >1% 11.12% of px, >5% 0.00%, worst 2%
+MADE soft ring 10 %         2px  4.87% at   +0 (worst arc   7.5%) |  8px  3.73% at   +0 (worst arc   6.1%) | 32px  1.41% at  +24 (worst arc   2.3%) | outside A..B: >1% 4.05% of px, >5% 0.25%, worst 7%
+  today and B themselves:   2px  0.00% at   +0 (worst arc   0 outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 0            2px  1.41% at   +0 (worst arc   7.3%) |  8px  0.94% at   +0 (worst arc   4.9%) | 32px  0.38% at  -16 (worst arc   1.8%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 32           2px  0.27% at  -16 (worst arc   1.3%) |  8px  1.02% at  -16 (worst arc   4.8%) | 32px  1.37% at  -16 (worst arc   6.7%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 64           2px  0.42% at  -44 (worst arc   1.7%) |  8px  1.19% at  -44 (worst arc   4.8%) | 32px  0.74% at  -44 (worst arc   3.0%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 128          2px  0.14% at  -44 (worst arc   0.6%) |  8px  0.55% at  -44 (worst arc   2.2%) | 32px  0.36% at  -44 (worst arc   1.5%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results joined by band      2px  0.03% at  -16 (worst arc   0.2%) |  8px  0.10% at  +16 (worst arc   0.5%) | 32px  0.22% at  -16 (worst arc   0.8%) | outside A..B: >1% 0.14% of px, >5% 0.00%, worst 2%
+rule faded, in0             2px  0.12% at   +0 (worst arc   0.6%) |  8px  0.34% at   +0 (worst arc   1.7%) | 32px  0.42% at  -16 (worst arc   2.1%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+rule faded, in64            2px  0.32% at  -44 (worst arc   1.3%) |  8px  1.22% at  -44 (worst arc   4.9%) | 32px  0.78% at  -44 (worst arc   3.1%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+rule faded, lv2             2px  0.17% at   -8 (worst arc   0.8%) |  8px  0.37% at   -8 (worst arc   1.8%) | 32px  0.75% at  -16 (worst arc   3.7%) | outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+
+== B-j0b far7 (704, 128, 256, 256): light at the median 16 DN; change of B against A inside 37 % at the mean; on the outline 33 %
+MADE 2 % square on A        2px  0.69% at   +0 (worst arc   1.6%) |  8px  0.68% at   +0 (worst arc   1.6%) | 32px  0.73% at   +0 (worst arc   1.5%) | outside A..B: >1% 3.33% of px, >5% 0.00%, worst 2%
+MADE 2 % square on B        2px  0.73% at   +0 (worst arc   1.9%) |  8px  0.69% at   +0 (worst arc   1.9%) | 32px  0.86% at   +0 (worst arc   1.9%) | outside A..B: >1% 9.90% of px, >5% 0.00%, worst 2%
+MADE soft ring 10 %         2px  4.73% at   +0 (worst arc   7.5%) |  8px  3.60% at   +0 (worst arc   6.1%) | 32px  1.12% at   +0 (worst arc   2.2%) | outside A..B: >1% 1.19% of px, >5% 0.17%, worst 7%
+  today and B themselves:   2px  0.00% at   +0 (worst arc   0 outside A..B: >1% 0.00% of px, >5% 0.00%, worst 0%
+results faded, 0            2px 42.22% at   +0 (worst arc 155.0%) |  8px 37.54% at   +0 (worst arc 131.1%) | 32px 17.74% at   -4 (worst arc  54.3%) | outside A..B: >1% 0.15% of px, >5% 0.02%, worst 17%
+results faded, 32           2px  3.49% at   -8 (worst arc  14.9%) |  8px 11.57% at   -8 (worst arc  41.5%) | 32px 25.15% at  -16 (worst arc 101.0%) | outside A..B: >1% 0.09% of px, >5% 0.01%, worst 11%
+results faded, 64           2px  1.78% at  -16 (worst arc   6.6%) |  8px  6.02% at  -12 (worst arc  26.2%) | 32px 20.42% at  -16 (worst arc  86.8%) | outside A..B: >1% 0.09% of px, >5% 0.01%, worst 13%
+results faded, 128          2px  1.07% at  -52 (worst arc   3.7%) |  8px  3.40% at  -56 (worst arc  11.5%) | 32px 11.82% at  -68 (worst arc  32.5%) | outside A..B: >1% 0.10% of px, >5% 0.01%, worst 17%
+results joined by band      2px  5.25% at   +0 (worst arc  15.7%) |  8px  9.94% at   +0 (worst arc  30.9%) | 32px  9.35% at   -4 (worst arc  27.1%) | outside A..B: >1% 7.29% of px, >5% 2.00%, worst 97%
+rule faded, in0             2px 11.90% at   +0 (worst arc  45.2%) |  8px 23.68% at   +0 (worst arc  83.9%) | 32px 18.83% at   -8 (worst arc  71.4%) | outside A..B: >1% 4.43% of px, >5% 0.57%, worst 59%
+rule faded, in64            2px  8.09% at  -64 (worst arc  22.9%) |  8px 12.95% at  -60 (worst arc  33.0%) | 32px 36.64% at  -68 (worst arc  93.2%) | outside A..B: >1% 1.41% of px, >5% 0.39%, worst 81%
+rule faded, lv2             2px 14.34% at   -4 (worst arc  56.5%) |  8px 16.66% at   -4 (worst arc  66.7%) | 32px 23.93% at   -8 (worst arc  97.0%) | outside A..B: >1% 3.56% of px, >5% 1.58%, worst 94%

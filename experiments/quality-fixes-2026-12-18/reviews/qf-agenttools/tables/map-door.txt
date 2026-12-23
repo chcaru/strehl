@@ -1,0 +1,10 @@
+dfly
+=none: 151 planes, a plane: device 32.01 ms, tool 0.00 ms, CPU 47.8 ms; 0 of 23789568 values differ in bits
+=tool:0.03:32:512,64,768,512: 151 planes, a plane: device 31.58 ms, tool 12.31 ms, CPU 46.3 ms; 0 of 23789568 values differ in bits
+none: 151 planes, a plane: device 9.44 ms, tool 0.00 ms
+tool:0.03:0:512,64,768,512: 151 planes, a plane: device 9.37 ms, tool 12.25 ms
+tool:0.01:32:512,64,768,512: 151 planes, a plane: device 9.32 ms, tool 12.02 ms
+zero:0-20: 151 planes, a plane: device 9.19 ms, tool 0.01 ms
+absent:0-20: 130 planes, a plane: device 8.89 ms, tool 0.00 ms
+zero:30-30: 151 planes, a plane: device 8.94 ms, tool 0.00 ms
+absent:30-30: 150 planes, a plane: device 8.92 ms, tool 0.00 ms

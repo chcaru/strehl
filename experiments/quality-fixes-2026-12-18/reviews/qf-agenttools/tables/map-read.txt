@@ -1,0 +1,12 @@
+D1 today 1526 0.03_32 207 0.03_0_ 207 0.01_32 290 plane 56 246
+D2 today 2211 0.03_32 311 0.03_0_ 311 0.01_32 311 
+tool_0.03_32_512_64_768_512 outside the region, DN at 99 % / greatest: 0-16: 0.3/48 16-64: 0.0/0 64-128: 0.0/0 128-256: 0.0/0
+   fine contrast in the region: lower by over 10 % at 16 % of blocks, by over half at 2.0 %
+tool_0.03_0_512_64_768_512 outside the region, DN at 99 % / greatest: 0-16: 9.9/12092 16-64: 0.0/2 64-128: 0.0/0 128-256: 0.0/0
+   fine contrast in the region: lower by over 10 % at 16 % of blocks, by over half at 2.0 %
+tool_0.01_32_512_64_768_512 outside the region, DN at 99 % / greatest: 0-16: 0.2/31 16-64: 0.0/0 64-128: 0.0/0 128-256: 0.0/0
+   fine contrast in the region: lower by over 10 % at 9 % of blocks, by over half at 0.9 %
+planes 0-20 at nothing against never folded: over 1 DN at 2.92 %, over 5 % of light at 1.24 %, 99 % 21.8 DN, greatest 12914 | taking them out changes the picture over 1 DN at 28.51 %, 99 % 314.8, greatest 35076
+   where they mattered (over 5 DN, 14.06 %): share of the effect the map gives, median 1.00; left over 5 DN at 12.9 % of those
+planes 30-30 at nothing against never folded: over 1 DN at 0.04 %, over 5 % of light at 0.00 %, 99 % 0.0 DN, greatest 65 | taking them out changes the picture over 1 DN at 2.82 %, 99 % 3.5, greatest 3682
+   where they mattered (over 5 DN, 0.74 %): share of the effect the map gives, median 1.00; left over 5 DN at 0.4 % of those
