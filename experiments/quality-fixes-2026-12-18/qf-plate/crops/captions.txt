@@ -1,0 +1,3 @@
+Native crops, 384 x 384, 16-bit codes / 257, no resampling; both the same frame (turn 20 degrees, sharpened at full size).
+tilted-edge-cut.png  origin (1008, 1008) of the 2400 x 2400 plate: the cut photograph, added black beside it
+tilted-edge-uncut.png  origin (1008, 1008) of the 2400 x 2400 plate: the uncut photograph, the truth
