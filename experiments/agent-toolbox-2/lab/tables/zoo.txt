@@ -1,0 +1,11 @@
+light, DN            st-4239-3088   st-4431-3248   st-4655-1776   st-6559-3552
+default                        29             35             18             12  faults left (over 1.5 x default): 0
+rule                           50            310             28             53  faults left (over 1.5 x default): 4
+softer, k 8                    51            400             30             47  faults left (over 1.5 x default): 4
+gentler, k 4                   49            375             30             26  faults left (over 1.5 x default): 4
+later, 1.4 to 2.8              49            310             28             31  faults left (over 1.5 x default): 4
+later, 6 to 12                 29            310             30             12  faults left (over 1.5 x default): 2
+floor 2 %                      35            255             27             25  faults left (over 1.5 x default): 2
+floor 4 %                      35            118             22             25  faults left (over 1.5 x default): 2
+floor 8 %                      34            119             30             26  faults left (over 1.5 x default): 3
+4 capsules x 9 rules in 1.0 s; 26.4 MB on the disk

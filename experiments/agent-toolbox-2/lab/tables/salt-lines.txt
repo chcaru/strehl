@@ -1,0 +1,6 @@
+native | fault named where none was: 0 of 6
+   height  60 | R found 0 of 3 | G found 1 of 3 | B found 0 of 3 | wrong quarter 1
+   height 120 | R found 1 of 3 | G found 2 of 3 | B found 0 of 3 | wrong quarter 1
+large | fault named where none was: 0 of 6
+   height  60 | R found 2 of 3 | G found 3 of 3 | B found 3 of 3 | wrong quarter 0
+   height 120 | R found 3 of 3 | G found 3 of 3 | B found 2 of 3 | wrong quarter 1

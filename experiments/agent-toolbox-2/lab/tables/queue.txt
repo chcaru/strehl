@@ -1,0 +1,23 @@
+qf-hazerule                        span   86 min | runs   0, something running    0 | waiting and nothing running    0 | the rest   86
+qf-sternocera/stage-c              span   77 min | runs  18, something running   19 | waiting and nothing running   39 | the rest   19
+qf-review-sternocera               span   61 min | runs  12, something running   19 | waiting and nothing running   41 | the rest    1
+qf-hotsites                        span  452 min | runs  29, something running   49 | waiting and nothing running  161 | the rest  242
+qf-specks                          span  264 min | runs  39, something running   51 | waiting and nothing running  199 | the rest   13
+qf-review-specks                   span  252 min | runs  17, something running   26 | waiting and nothing running  226 | the rest    0
+ledger                      runs    waited  ran, min
+qf-specks                     39       449        51
+qf-review-specks              17       397        26
+qf-hotsites                   29       321        49
+qf-smallfixes                 10       238        21
+qf-hotguard                   20       213        42
+qf-lightwarn                  12       198        17
+qf-closeupp0                  59       154        26
+qf-unionnoise                 16       116        45
+stage-c                       18        69        19
+qf-review-sternocera          12        66        19
+qf-review-closeupp0           26        62        10
+qf-restack                    26        30        41
+qf-javanicafinish              9        29        21
+qf-haze                        5        26         6
+qf-review-smallfixes          11        20         6
+all: 309 runs, 39.8 h waited, 6.6 h ran; waits that were logged: 261, median 4.4 min, a tenth over 19.0 min
