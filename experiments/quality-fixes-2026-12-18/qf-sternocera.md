@@ -177,5 +177,5 @@ Also there: six steadiness groups, the calibration's survey (99 frames), 15 sing
 
 Mean over black in smoothed patches, two frames of each time read from each set: 0.15 to 0.38 DN in the first, 0.07 to 0.53 DN in the last. No gradient
 that would point to stray light. In the last set, with the camera on for over three hours, the first frame at 25 s has 12,117 sites over
-60 DN and one taken four minutes later 3,694; in the first set it was 23 and 24 (MEASURED). So the warm camera makes far more hot sites, and they
-fade within minutes of the shooting's end. The full analysis is stage C's.
+60 DN and one taken about seven minutes later 3,694; in the first set it was 23 and 24 (MEASURED). So the camera after the passes makes far more hot sites,
+and they fade within minutes in the dark set; that warmth is the cause is ARGUED. The full analysis is stage C's.
