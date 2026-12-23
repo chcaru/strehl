@@ -1,0 +1,6 @@
+control, random bytes stay at 1.0
+127.6 bytes a merge px plain, 52.4 packed (0.41); a whole picture 1.92 GB plain, 0.79 GB packed, four sites
+control, random bytes stay at 1.0
+127.6 bytes a merge px plain, 60.5 packed (0.47); a whole picture 1.92 GB plain, 0.91 GB packed, four sites
+control, random bytes stay at 1.0
+127.6 bytes a merge px plain, 67.3 packed (0.53); a whole picture 1.92 GB plain, 1.01 GB packed, four sites

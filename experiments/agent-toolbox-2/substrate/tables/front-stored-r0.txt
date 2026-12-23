@@ -1,0 +1,46 @@
+entries a merge px, by level 0 to 3, then all levels with every plane from level 4
+  t 3 : 4.3 (99 % 18) 12.6 (99 % 39) 23.1 (99 % 113) 31.9 (99 % 131); all 10.06
+  t 4 : 5.0 (99 % 22) 15.3 (99 % 46) 27.8 (99 % 128) 37.7 (99 % 131); all 11.87
+files: 23658488 entries at levels 0 to 3 for 2523136 merge px
+rule 'exponent halved' moves the picture by: 99 % 462.601 DN, 99.9 % 5137.52 DN, most 47155 DN, over 1 DN and 1 %: 39.1291 %
+rule 'contrast floor 4-8 %' moves the picture by: 99 % 741.603 DN, 99.9 % 5068.21 DN, most 79388 DN, over 1 DN and 1 %: 34.1750 %
+rule 'planes 0-62 at nothing' moves the picture by: 99 % 86.055 DN, 99.9 % 851.45 DN, most 3004 DN, over 1 DN and 1 %: 17.2604 %
+rule 'prefer dark (a bad rule)' moves the picture by: 99 % 2524.948 DN, 99.9 % 24603.90 DN, most 251772 DN, over 1 DN and 1 %: 33.6889 %
+rule 'the haze rule of another lane' moves the picture by: 99 % 1618.719 DN, 99.9 % 10122.87 DN, most 106828 DN, over 1 DN and 1 %: 39.8250 %
+t 3 (as computed) 'today': 99 % 0.304 DN, 99.9 % 2.71 DN, most 132 DN, over 1 DN and 1 %: 0.0036 %
+t 3 (as computed) 'exponent halved': 99 % 31.532 DN, 99.9 % 272.80 DN, most 2527 DN, over 1 DN and 1 %: 1.6550 %
+t 3 (as computed) 'contrast floor 4-8 %': 99 % 0.182 DN, 99.9 % 1.89 DN, most 64 DN, over 1 DN and 1 %: 0.0021 %
+t 3 (as computed) 'planes 0-62 at nothing': 99 % 0.723 DN, 99.9 % 5.09 DN, most 582 DN, over 1 DN and 1 %: 0.3726 %
+t 3 (as computed) 'prefer dark (a bad rule)': 99 % 33.799 DN, 99.9 % 1489.59 DN, most 83506 DN, over 1 DN and 1 %: 1.8011 %
+t 3 (as computed) 'the haze rule of another lane': 99 % 0.230 DN, 99.9 % 3.13 DN, most 208 DN, over 1 DN and 1 %: 0.0730 %
+   4431,3248: 410.94 for 422.95
+   4431,3280: 26.29 for 26.29
+   5775,2576: 161.92 for 162.28
+   4239,3088: 54.63 for 54.63
+   4655,1776: 42.46 for 42.46
+   6350,3750: 49.89 for 49.90
+   6559,3552: 47.46 for 47.46
+t 4 (as computed) 'today': 99 % 0.035 DN, 99.9 % 0.33 DN, most 64 DN, over 1 DN and 1 %: 0.0013 %
+t 4 (as computed) 'exponent halved': 99 % 11.370 DN, 99.9 % 97.36 DN, most 1078 DN, over 1 DN and 1 %: 0.1863 %
+t 4 (as computed) 'contrast floor 4-8 %': 99 % 0.020 DN, 99.9 % 0.20 DN, most 53 DN, over 1 DN and 1 %: 0.0010 %
+t 4 (as computed) 'planes 0-62 at nothing': 99 % 0.156 DN, 99.9 % 2.58 DN, most 578 DN, over 1 DN and 1 %: 0.2210 %
+t 4 (as computed) 'prefer dark (a bad rule)': 99 % 11.801 DN, 99.9 % 722.91 DN, most 82118 DN, over 1 DN and 1 %: 0.9707 %
+t 4 (as computed) 'the haze rule of another lane': 99 % 0.026 DN, 99.9 % 0.29 DN, most 58 DN, over 1 DN and 1 %: 0.0244 %
+t 3 (stored, steps of 1/2 noise) 'today': 99 % 20.512 DN, 99.9 % 138.14 DN, most 567 DN, over 1 DN and 1 %: 6.8175 %
+t 3 (stored, steps of 1/2 noise) 'exponent halved': 99 % 38.226 DN, 99.9 % 301.61 DN, most 2589 DN, over 1 DN and 1 %: 7.3402 %
+t 3 (stored, steps of 1/2 noise) 'contrast floor 4-8 %': 99 % 27.863 DN, 99.9 % 184.83 DN, most 6682 DN, over 1 DN and 1 %: 8.7778 %
+t 3 (stored, steps of 1/2 noise) 'planes 0-62 at nothing': 99 % 21.292 DN, 99.9 % 140.35 DN, most 616 DN, over 1 DN and 1 %: 7.6473 %
+t 3 (stored, steps of 1/2 noise) 'prefer dark (a bad rule)': 99 % 89.834 DN, 99.9 % 1919.97 DN, most 83709 DN, over 1 DN and 1 %: 10.5598 %
+t 3 (stored, steps of 1/2 noise) 'the haze rule of another lane': 99 % 30.387 DN, 99.9 % 184.09 DN, most 1353 DN, over 1 DN and 1 %: 9.4263 %
+t 3 (stored, steps of 1/8) 'today': 99 % 5.021 DN, 99.9 % 34.23 DN, most 177 DN, over 1 DN and 1 %: 0.0259 %
+t 3 (stored, steps of 1/8) 'exponent halved': 99 % 31.923 DN, 99.9 % 274.84 DN, most 2551 DN, over 1 DN and 1 %: 1.7974 %
+t 3 (stored, steps of 1/8) 'contrast floor 4-8 %': 99 % 10.539 DN, 99.9 % 111.17 DN, most 6455 DN, over 1 DN and 1 %: 0.4820 %
+t 3 (stored, steps of 1/8) 'planes 0-62 at nothing': 99 % 5.598 DN, 99.9 % 36.09 DN, most 586 DN, over 1 DN and 1 %: 0.3979 %
+t 3 (stored, steps of 1/8) 'prefer dark (a bad rule)': 99 % 85.431 DN, 99.9 % 1914.59 DN, most 83858 DN, over 1 DN and 1 %: 4.7127 %
+t 3 (stored, steps of 1/8) 'the haze rule of another lane': 99 % 12.600 DN, 99.9 % 118.65 DN, most 1230 DN, over 1 DN and 1 %: 0.6863 %
+t 3 (stored, steps of 1/32) 'today': 99 % 1.429 DN, 99.9 % 10.38 DN, most 148 DN, over 1 DN and 1 %: 0.0039 %
+t 3 (stored, steps of 1/32) 'exponent halved': 99 % 31.524 DN, 99.9 % 272.84 DN, most 2534 DN, over 1 DN and 1 %: 1.6604 %
+t 3 (stored, steps of 1/32) 'contrast floor 4-8 %': 99 % 6.224 DN, 99.9 % 107.40 DN, most 6459 DN, over 1 DN and 1 %: 0.4500 %
+t 3 (stored, steps of 1/32) 'planes 0-62 at nothing': 99 % 2.028 DN, 99.9 % 12.09 DN, most 585 DN, over 1 DN and 1 %: 0.3736 %
+t 3 (stored, steps of 1/32) 'prefer dark (a bad rule)': 99 % 84.992 DN, 99.9 % 1913.88 DN, most 83864 DN, over 1 DN and 1 %: 4.5198 %
+t 3 (stored, steps of 1/32) 'the haze rule of another lane': 99 % 8.691 DN, 99.9 % 116.27 DN, most 1245 DN, over 1 DN and 1 %: 0.6353 %
