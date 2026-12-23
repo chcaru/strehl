@@ -300,14 +300,14 @@ Read in the source at bdac2c724 and, for Plate, on `impl/qf-plate`. Nothing was 
 | "Subject" region | the same. Its hint says "the backdrop's opposite", but the key never reads it |
 | Depth brush | takes other planes for the area; the new pixels go through the same key |
 | Heal | acts before the key, but puts other skin there, matched to the dark surroundings, so it is keyed again |
-| "Clear dots" | only ever adds black, on dots of up to 48 px |
+| Heal, "Clear to ground" | only ever adds black, on dots of up to 48 px |
 | "Find the ground in every pocket" | changes how the level is measured, not where the key acts |
 | Plate (`impl/qf-plate`) | reads what the key keeps; does not change it |
 
 **What can be done instead, and why I do not advise any of it** (DERIVED, not tried):
 - **Lower "Level" in Backdrop.** It saves the Cyphogastra's skin at half the measured level, but over the whole
   picture: ground at exact black falls from 99.8 to 93.6 % and 4.9 % of it reaches 5 codes at +3. At half the
-  level most of its 46 dots per megapixel are over the key, far more than the 256 the dots tool may clear.
+  level most of its 46 dots per megapixel are over the key, far more than the 256 that "Clear to ground" may clear.
 - **Hide "Ground key" in Layers and blacken the ground by regions.** Lasso the ground, then Exposure -4,
   Contrast +100, Shadows -100, Blacks -100. Ground of up to 30 codes becomes exactly 0 in 8 and 10 bit SDR
   files. In a 16 bit file it is 1 to 5 codes of 65535, and in an HDR file about 1 to 7 of 1023. The whole animal
