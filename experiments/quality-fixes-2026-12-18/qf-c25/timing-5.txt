@@ -1,0 +1,19 @@
+# seed 25122302: once the driver has settled, later device renders in a shuffled order
+typ-s1 c24 second typ t-typ-c24 gpu cc01f466
+p1-s3 c24 second p1 t-p1-c24 gpu d8cc0d6c
+typ-s2 unset second typ t-typ-unset gpu cc01f466
+dfly-s1 c24 second dfly t-dfly-c24 gpu 75458842
+p1-s1 c24 second p1 t-p1-c24 gpu d8cc0d6c
+typ-s1 unset second typ t-typ-unset gpu cc01f466
+dfly-s3 c24 second dfly t-dfly-c24 gpu 75458842
+typ-s2 c24 second typ t-typ-c24 gpu cc01f466
+typ-s3 c24 second typ t-typ-c24 gpu cc01f466
+p1-s2 unset second p1 t-p1-unset gpu d8cc0d6c
+dfly-s3 unset second dfly t-dfly-unset gpu 75458842
+dfly-s1 unset second dfly t-dfly-unset gpu 75458842
+dfly-s2 unset second dfly t-dfly-unset gpu 75458842
+p1-s3 unset second p1 t-p1-unset gpu d8cc0d6c
+p1-s2 c24 second p1 t-p1-c24 gpu d8cc0d6c
+dfly-s2 c24 second dfly t-dfly-c24 gpu 75458842
+p1-s1 unset second p1 t-p1-unset gpu d8cc0d6c
+typ-s3 unset second typ t-typ-unset gpu cc01f466

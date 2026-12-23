@@ -1,0 +1,5 @@
+# the dragonfly on the CPU fold again, twice an arm, turned round
+dfly-cpu2 c24 second dfly t-dflycpu-c24 cpu 75458842
+dfly-cpu2 unset second dfly t-dflycpu-unset cpu 75458842
+dfly-cpu3 unset second dfly t-dflycpu-unset cpu 75458842
+dfly-cpu3 c24 second dfly t-dflycpu-c24 cpu 75458842

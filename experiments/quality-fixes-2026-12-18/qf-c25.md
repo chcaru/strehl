@@ -1,9 +1,9 @@
 # Candidate 25: the rule of relative evidence joined to main, off by default
 
-> **Status: joined, proved, packaged as `desktop-525a1b1d3f5a7df5` and timed. With the switch off it is about 3 % slower than
-> candidate 24 on later renders (section 9), so rule 51 is not met for an install. The cause
-> is the graphics driver, not the code (section 9.2); the times without it are owed. Not merged, not installed. One
-> commit has not been read by an independent reviewer (section 2).**
+> **Status: joined, proved, packaged as `desktop-525a1b1d3f5a7df5` and timed. With the switch off, later renders on the
+> device are as fast as candidate 24's once the graphics driver has settled (section 9.2). On the CPU fold one stack was
+> 3 % slower, unexplained, and is to be run again before any install. Not merged, not installed. One commit has not
+> been read by an independent reviewer (section 2).**
 
 Lane `impl/qf-c25`, from main `2115915b5`, row `quality-fixes-qf-c25-2026-12-22`. Main's code there is candidate
 24's: no file under `crates` or `scripts` differs from `7c0ec48d5` (VERIFIED). So candidate 24's test, clippy and
@@ -350,7 +350,22 @@ That is one run an arm, but the two runs of this package agree. By the renders' 
 
 So no mend is proposed. `timing-6.txt` runs the two programs in the order 24, off, off, 24.
 
-**Not yet shown:** wall times of this package after the driver settled, on a quiet PC.
+**With the driver settled the cost is gone (MEASURED; `timing-5.txt`, `results/timing-5-out.txt`).** 18 later renders on the
+device in a shuffled order (seed 25122302), on a quiet PC, all undisturbed, masters equal. Median and range of 3, seconds:
+
+| Stack | Candidate 24 | This package, off |
+| --- | --- | --- |
+| Close-up | 20.4 (20.1 to 21.0) | 20.3 (20.1 to 20.4) |
+| Dragonfly | 24.7 (24.5 to 24.8) | 24.9 (24.7 to 25.1) |
+| Jewel beetle, pass 1 | 24.9 (24.8 to 27.3) | 24.7 (24.7 to 24.8) |
+
+- The arms overlap on every stack. The dragonfly's processor time is alike as well: 250 to 252 s against 247 to 256. In the
+  morning it was 246 to 254 against 262 to 267.
+- With three runs an arm, a cost under about 1 % could not be seen.
+- So on the device fold the switch at "off" shows no cost for later renders. First renders and the switch at "on" were not
+  timed again.
+
+**Not yet shown:** whether the dragonfly's 29 s on the CPU fold repeat (`timing-6.txt`).
 
 ### 9.3 For later candidates
 
@@ -364,8 +379,8 @@ So no mend is proposed. `timing-6.txt` runs the two programs in the order 24, of
 
 ## 10. Owed
 
-**For this candidate, with the rule off:** the times once the driver has settled, and the
-dragonfly on the CPU fold again (section 9.2); the independent reading of the join, the additions and `c6943fc54`; then the install.
+**For this candidate, with the rule off:** the dragonfly on the CPU fold again
+(section 9.2); the independent reading of the join, the additions and `c6943fc54`; then the install.
 
 ### Owed before any default
 
