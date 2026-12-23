@@ -1,0 +1,6 @@
+# Candidate 25, the package's own strehl-cli.exe. Rule 52: one cache and ONE map path, so that only the switch tells the settings apart
+# (a run's own map path is a STREHL_ setting too, and moved the keys by itself in p1 and p2).
+stack k-1-unset pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c25/maps/p1.warpmap.txt cache=pk      # d8cc0d6c4dcadf16
+stack k-2-rule pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c25/maps/p1.warpmap.txt cache=pk STREHL_PYRAMID_COARSE_EVIDENCE=relative      # 63b6f844a6dc0083
+stack k-3-unset-again pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c25/maps/p1.warpmap.txt cache=pk      # d8cc0d6c4dcadf16
+stack k-4-rule-again pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c25/maps/p1.warpmap.txt cache=pk STREHL_PYRAMID_COARSE_EVIDENCE=relative      # 63b6f844a6dc0083

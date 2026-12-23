@@ -1,0 +1,2 @@
+gpu memory      : NO ROOM -- 8653 MB free (31216 MB left of this process's budget; 8653 MB free on the 32187 MB card over every process), the fold needs about 9619 MB (+1024 MB margin); waiting up to 3 s (STREHL_GPU_ROOM_WAIT) before refusing the GPU for this fold
+Error: STREHL_GPU_FOLD=on: no room on the device: 8653 MB free (8653 MB free on the 32187 MB card over every process), the fold needs 10643 MB (waited 3 s)

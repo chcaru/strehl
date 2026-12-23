@@ -1,0 +1,16 @@
+unbroken | fold relative_evidence | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | failed: none |
+unbroken | relative-evidence-fuzz the_rule | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | failed: none |
+unbroken | self-test | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | failed: none |
+blend map ignored under the rule | fold relative_evidence | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | failed: none |
+blend map ignored under the rule | relative-evidence-fuzz the_rule | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: the_rule_is_bit_identical_on_many_made_stacks | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+blend map ignored under the rule | self-test | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | failed: none |
+least evidence not applied to a plane | fold relative_evidence | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | failed: none |
+least evidence not applied to a plane | relative-evidence-fuzz the_rule | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: the_rule_is_bit_identical_on_many_made_stacks | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+least evidence not applied to a plane | self-test | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | failed: none |
+scale leaves the tail out | self-test | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: the_self_test_passes_and_is_recorded | the device folds the rule as the CPU does: "12 planes 161x122: the first half under the rule of relative evidence differs from the CPU's"
+only the first half shares | self-test | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: the_self_test_passes_and_is_recorded | the device folds the rule as the CPU does: "12 planes 161x122: the second half under the rule of relative evidence differs from the CPU's"
+the join skips the last level | self-test | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: the_self_test_passes_and_is_recorded | the device folds the rule as the CPU does: "12 planes 161x122: the whole under the rule of relative evidence differs from the CPU's"
+the estimate counts one half | fold relative_evidence | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: relative_evidence_folds_and_finishes_bit_identically | assertion `left == right` failed: 12 planes, lift true, coarsest None, share true
+worktree changed by the runs: False
+
+exit 0  lowest-available-gb 38.5

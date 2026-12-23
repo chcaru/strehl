@@ -1,0 +1,76 @@
+{
+ "pixels": 60217344,
+ "the rule alone (rule less unset)": {
+  "over": {
+   "1e-06": 49426453,
+   "0.0001": 11968680,
+   "0.001": 2067617,
+   "0.01": 118425
+  },
+  "largest": 1.1923294067382812,
+  "rms": 0.003041057964410554
+ },
+ "the rule beside the two repairs (three less both)": {
+  "over": {
+   "1e-06": 49348421,
+   "0.0001": 11963628,
+   "0.001": 2067612,
+   "0.01": 118413
+  },
+  "largest": 1.192342758178711,
+  "rms": 0.0030410278241505134
+ },
+ "the two repairs alone (both less unset)": {
+  "over": {
+   "1e-06": 21967395,
+   "0.0001": 512197,
+   "0.001": 25738,
+   "0.01": 839
+  },
+  "largest": 0.1202717199921608,
+  "rms": 6.152763758002115e-05
+ },
+ "the two repairs beside the rule (three less rule)": {
+  "over": {
+   "1e-06": 21783789,
+   "0.0001": 521380,
+   "0.001": 26011,
+   "0.01": 836
+  },
+  "largest": 0.11961044371128082,
+  "rms": 6.165965785218039e-05
+ },
+ "what differs between the two: neither effect cancelled if small": {
+  "over": {
+   "1e-06": 2667630,
+   "0.0001": 14312,
+   "0.001": 81,
+   "0.01": 0
+  },
+  "largest": 0.0035089426673948765,
+  "rms": 3.364353403123725e-06
+ },
+ "correlation of the rule's effect alone and beside": 0.9999994019785711,
+ "the 1,000 pixels the repairs change most": {
+  "alone, mean": 0.016132144257426262,
+  "beside the rule, mean": 0.016124727204442024
+ },
+ "specks": {
+  "both": 125,
+  "three": 125,
+  "the same list": true
+ },
+ "hot sites, both": [
+  "hot sites       : 2389022 samples repaired in 632 decodes, 0 clipped samples left as they were; the frames' excess 0.90 to 1.45 of the map's",
+  "hot sites       : 3782 found in 8 four-shot groups in 1.1 s (91 at 20 DN or more, 15 at 80 or more); 0 that recur where the picture does not move and are not is"
+ ],
+ "hot sites, three": [
+  "hot sites       : 2389022 samples repaired in 632 decodes, 0 clipped samples left as they were; the frames' excess 0.90 to 1.45 of the map's",
+  "hot sites       : 3782 found in 8 four-shot groups in 1.2 s (91 at 20 DN or more, 15 at 80 or more); 0 that recur where the picture does not move and are not is"
+ ],
+ "record of three": {
+  "coarse_evidence": "relative, levels 2 to the base, min(1, e / M / 0.5)^16, ramped in from 0.7 to 1.4 noise floors, 2 nodes an octave",
+  "hot_sites": "stack",
+  "site_hits": "reject"
+ }
+}
