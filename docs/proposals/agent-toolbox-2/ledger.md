@@ -124,10 +124,10 @@ mask". The probe took one heal of 40 to 49 px radius off and on (MEASURED, two m
 | A patch of new pixels, 64 px, with Glints at 0.8 | 24 and 217, within 32 px | 39 % and 63 % (Glints at 1) |
 
 Most of that movement is invisible: beyond 1,024 px, under 0.03 % of the light. Within 64 px of the heal
-it was up to 3.6 %. But it is not zero, so "independent" and "unchanged" were both false. Relief reads the
-whole picture: its middle tone, its hold, and the coarse levels of its filter. The filter alone, with the
-middle tone pinned, still reached far (MEASURED, `tables/pin.txt`; that control used a simpler input than the product's, so it shows
-the filter reaches, not how far).
+it was up to 3.6 %. But it is not zero, so "independent" and "unchanged" were both false. Relief reads
+the whole picture: its middle tone, its hold, and the coarse levels of its filter. The filter alone,
+with the middle tone pinned, still reached far (MEASURED, `tables/pin.txt`; that control used a simpler
+input than the product's, so it shows the filter reaches, not how far).
 
 **So: a measurement is an entry.** Everything fitted from the picture (Relief's field, the Adaptive field,
 the ground key's level, a tone placement) is written down as "measured at entry 4f2c". It is computed
@@ -245,9 +245,9 @@ at every such place, over the whole library. The answer reads: "Candidate 26 goe
 turned down at 3 of 412 places." Those three come to the walk. Nothing else does.
 
 **The simple version fails, and the probe shows how** (MEASURED). The simple version is "must look as it
-did". The library's older masters, two to four weeks old, were set against candidate 20's, same captures and
-recipes, at the 60 to 88 places with light on each picture. The measure is the 99th percentile of the
-difference of means of 4 x 4 px.
+did". The library's older masters, two to four weeks old, were set against candidate 20's, same captures
+and recipes, at the 60 to 88 places with light on each picture. The measure is the 99th percentile of
+the difference of means of 4 x 4 px.
 
 | Capture | Places that moved by more than 4 codes | Shift between the two, middle 80 % of places |
 | --- | --- | --- |
@@ -256,11 +256,12 @@ difference of means of 4 x 4 px.
 | Dragonfly | 100 % | **up to 2.9 px, different across the frame** |
 | Green-gold scarab | 40 % | under 0.1 px |
 
-A test that fails at 40 to 100 % of places is no test. But later default builds gave **the same bytes** as
-candidate 20 on the dragonfly and the green scarab (MEASURED, SHA-256). On the green-gold scarab a later
-development build moved 17 % of places by more than 4 codes. Taking out shift and light does not rescue
-likeness: the dragonfly's middle place still differs by 18 % of the range, from 34 %. And a lost feature is seen: with the glint
-layer switched off, 9, 30, 64 and 85 % of places moved that much. So the test has three steps:
+A test that fails at 40 to 100 % of places is no test. But later default builds gave **the same bytes**
+as candidate 20 on the dragonfly and the green scarab (MEASURED, SHA-256). On the green-gold scarab a
+later development build moved 17 % of places by more than 4 codes. Taking out shift and light does not
+rescue likeness: the dragonfly's middle place still differs by 18 % of the range, from 34 %. And a lost
+feature is seen: with the glint layer switched off, 9, 30, 64 and 85 % of places moved that much. So the
+test has three steps:
 
 1. **Equal hash: done, at no cost.** The month spent on "off gives yesterday's bytes" pays here.
 2. **Find the place again.** Any edit that is tied to a position needs this too: 2 px is nothing for a
@@ -336,9 +337,9 @@ program need be called. Hardware keys through Windows Hello are awkward today, b
 
 *Mock-ups. Every number and name is invented.*
 
-**Opening a stranger's stack asks nothing and runs nothing.** Entries that only use Strehl's own operations
-are data: the receiver's own engine makes them. Entries that need the author's code show their kept
-pixels. So the picture is complete before any question.
+**Opening a stranger's stack asks nothing and runs nothing.** Entries that only use Strehl's own
+operations are data: the receiver's own engine makes them. Entries that need the author's code show
+their kept pixels. So the picture is complete before any question.
 
 **The question comes when code must run**, for example after a change of light beneath it. Then once: the
 fingerprint, what the code is for, whose other code comes along, and a field for **the name he gives**.
@@ -360,12 +361,14 @@ trust in someone is taken back, everything made in his shadow can be listed. NEW
 tracking of tainted input inside agents is KNOWN. It sees only what passes through Strehl. An agent that
 reads a file by itself leaves no mark.
 
-**Taking trust back** stops the author's code. His finished pixels stay, marked. A stolen key can sign with
-an old date, so the date is not believed: each Strehl notes the head of every history **when it first saw
-it**. After a revocation, what was seen before stays, and anything new under that key is refused.
+**Taking trust back** stops the author's code. His finished pixels stay, marked. A stolen key can sign
+with an old date, so the date is not believed: each Strehl notes the head of every history **when it
+first saw it**. After a revocation, what was seen before stays, and anything new under that key is
+refused.
 
-**A lost key** loses nothing in the past. A new PC makes a new key and adds "I continue this history". With
-a person's key, his other PCs and his friends know it at once. Without one, friends are asked once more.
+**A lost key** loses nothing in the past. A new PC makes a new key and adds "I continue this history".
+With a person's key, his other PCs and his friends know it at once. Without one, friends are asked once
+more.
 
 ## 9. Honest pixels, all the way out
 
@@ -380,10 +383,10 @@ size of each weight. They round up: a share never becomes nothing by rounding.
 generated tip moves the tone of the whole animal by a hair, and then every pixel is partly generated.
 Section 3's table shows the case: 39 to 63 % of all pixels moved.
 
-**The dye test keeps the shares true.** Change the pixels under a patch, run the real Develop, and see what
-moves. Whatever moves must carry a share. It is a failing input for any new operation, and it caught
-Relief and the halo of Glints here. ADAPTED (tests that change an input and watch the output); NEW as the
-check of an honesty map.
+**The dye test keeps the shares true.** Change the pixels under a patch, run the real Develop, and see
+what moves. Whatever moves must carry a share. It is a failing input for any new operation, and it
+caught Relief and the halo of Glints here. ADAPTED (tests that change an input and watch the output);
+NEW as the check of an honesty map.
 
 ### What it costs
 
@@ -404,11 +407,11 @@ The probe marked a real picture with 40 planted heals, 0.27 % of its area (MEASU
   through the ground key. A file that gives back only what is marked would not give back the captured
   picture.
 
-**The underlay** is the strongest form of "marked as such". The published file itself holds what the camera
-saw under each edit. One key in any viewer that knows the box takes the edit off. In twenty years nobody
-needs the stack. NEW: the search found no picture format or product that does this in the exported file.
-It has a risk: a heal can hide something on purpose, a pin or a label. So it is on for generated pixels
-and a choice for the rest, and cropped-away parts never go in.
+**The underlay** is the strongest form of "marked as such". The published file itself holds what the
+camera saw under each edit. One key in any viewer that knows the box takes the edit off. In twenty years
+nobody needs the stack. NEW: the search found no picture format or product that does this in the
+exported file. It has a risk: a heal can hide something on purpose, a pin or a label. So it is on for
+generated pixels and a choice for the rest, and cropped-away parts never go in.
 
 **On the plate:** a small hatched square beside the scale bar with "part generated", always there while
 anything is. Metadata is lost at the first upload; a mark in the picture is not.
@@ -460,24 +463,24 @@ agent can wipe out the human's undo. And it makes the experiment above possible.
 view: smoothness before and after. The order after it: measurements as entries, rules and hold, verdicts,
 the underlay, and signing last, when a first stack is really shared.
 
-**What could show this wrong:** kinds that mix good and bad so that "oddest" misses it; pinned measurements
-that go stale faster than they are renewed; verdicts whose order flips with each change of light; an owner
-who never presses X, so that no rule can be learned.
+**What could show this wrong:** kinds that mix good and bad so that "oddest" misses it; pinned
+measurements that go stale faster than they are renewed; verdicts whose order flips with each change of
+light; an owner who never presses X, so that no rule can be learned.
 
 ## 12. Disagreements, and the search
 
-**With the seeds.** *"Bisect when a place got worse"*: rarely needed, the index names the entry. *"Sorted by
-how much changed"*: finds what is large, not what is wrong; the oddest matters more, and the unseen most.
-*"Whether it was measured, interpolated, relit or generated"*, as one class a pixel: false after any
-resize; shares instead. *"Contracts that every edit must pass"*: not the human's own.
+**With the seeds.** *"Bisect when a place got worse"*: rarely needed, the index names the entry.
+*"Sorted by how much changed"*: finds what is large, not what is wrong; the oddest matters more, and the
+unseen most. *"Whether it was measured, interpolated, relit or generated"*, as one class a pixel: false
+after any resize; shares instead. *"Contracts that every edit must pass"*: not the human's own.
 
-**With the first proposal.** The owner has dropped "it proposes, you accept", and this note agrees: accepting
-twenty rows was never review. Its "tested again after each engine, switched off if it fails" would have
-fired nearly everywhere (section 6); order replaces likeness. Its class per change is kept as the row's
-label. "Opening never runs code" stays, as the reason that nothing needs asking.
+**With the first proposal.** The owner has dropped "it proposes, you accept", and this note agrees:
+accepting twenty rows was never review. Its "tested again after each engine, switched off if it fails"
+would have fired nearly everywhere (section 6); order replaces likeness. Its class per change is kept as
+the row's label. "Opening never runs code" stays, as the reason that nothing needs asking.
 
-**With the project's rules.** Rule 57 asks its author for pictures. A second look by the person who will hang
-the picture is stronger, and cheap once it is one key.
+**With the project's rules.** Rule 57 asks its author for pictures. A second look by the person who will
+hang the picture is stronger, and cheap once it is one key.
 
 **Prior art read** (search results and abstracts unless said; full texts mostly not):
 
