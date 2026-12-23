@@ -79,6 +79,29 @@ pub(super) fn banner(asked: MergeConfig, pass: MergeConfig) -> Option<String> {
     })
 }
 
+/// How many accumulators the device's room check asks room for. With the rule
+/// each half-stack has its slots beside its totals, so both are counted.
+/// Without it the check asks for one, as before the rule: the second
+/// half-stack's totals are missing from it.
+#[cfg_attr(not(feature = "gpu"), allow(dead_code))]
+pub(super) fn room_accumulators(cfg: MergeConfig, halves: bool) -> u64 {
+    1 + u64::from(halves && cfg.relative_evidence.is_some())
+}
+
+/// The memory plan's line for the rule, `None` when this pass folds without it:
+/// `slot_bytes` for each of `accumulators`, on the device or in this process,
+/// wherever the fold's totals are.
+pub(super) fn memory_line(slot_bytes: usize, accumulators: usize) -> Option<String> {
+    let mb = slot_bytes.div_ceil(1 << 20);
+    (slot_bytes > 0).then(|| {
+        format!(
+            "                  relative evidence keeps {mb} MB more in each of {accumulators} \
+             accumulator(s), {} MB in all, beside their totals",
+            mb * accumulators
+        )
+    })
+}
+
 /// The render's record names the rule only when it is on, so that every other
 /// record is unchanged.
 pub(crate) fn name_in_record(doc: &mut serde_json::Value) {

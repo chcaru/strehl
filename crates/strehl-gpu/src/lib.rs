@@ -1504,12 +1504,23 @@ impl GpuFold {
     /// computed without allocating: X1's room check before a fold starts.
     /// `full` as [`Self::with_preparation`]'s, or `None`.
     pub fn estimate_bytes(merge: &BandMerge, full: Option<(usize, usize)>) -> Result<u64, String> {
+        Self::estimate_bytes_of(merge, full, 1)
+    }
+
+    /// [`Self::estimate_bytes`] of a fold that keeps `accumulators` of them:
+    /// 2 once [`Self::add_second_accumulator`] has run.
+    pub fn estimate_bytes_of(
+        merge: &BandMerge,
+        full: Option<(usize, usize)>,
+        accumulators: u64,
+    ) -> Result<u64, String> {
         if let Some(why) = merge.external_fold_refusal() {
             return Err(format!("GPU fold unavailable: {why}"));
         }
         let ctx = context::shared()?;
         let (layout, _) = Self::layout_for(merge, full, None, &ctx.limits);
-        Ok((layout.work_len + layout.acc_len.iter().sum::<u64>() + layout.relative_len()) * 4)
+        let each = layout.acc_len.iter().sum::<u64>() + layout.relative_len();
+        Ok((layout.work_len + each * accumulators) * 4)
     }
 
     /// The fold's arena layout on a device with `limits`, and that device's

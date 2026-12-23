@@ -7105,9 +7105,10 @@ impl BandWorker {
         let full = self.domain.full;
         let r = self.domain.rect;
         // X1 step 4: room on the device for this fold, before it allocates.
-        let estimate = strehl_gpu::GpuFold::estimate_bytes(
+        let estimate = strehl_gpu::GpuFold::estimate_bytes_of(
             &self.merge,
             prep_refusal.is_none().then_some((full.width, full.height)),
+            coarse_evidence::room_accumulators(self.merge.config(), self.alt.is_some()),
         )?;
         gpu_lost::room_refusal(estimate)?;
         let gpu = match prep_refusal {
@@ -11208,7 +11209,16 @@ fn run_pyramid_prepared_with_sensor(
     } else {
         canonical_band_chunks(planning_bytes, paths.len())
     };
-    let workers = band_workers(planning_bytes, paths.len())?;
+    // The rule's slots count for the threads and in the plan's line. Not for
+    // the chunks: a chunk's bounds are arithmetic, and the levels the rule
+    // leaves alone would get other bytes.
+    let slot_bytes = 4 * BandMerge::planning_relative_floats(
+        domain.analysis().width,
+        domain.analysis().height,
+        colour_carry::band_planes(),
+        cfg,
+    );
+    let workers = band_workers(planning_bytes + slot_bytes, paths.len())?;
     let per_chunk = paths.len().div_ceil(canonical_chunks);
     let lookahead = prepare_lookahead(workers, domain, temporal_active)?.min(per_chunk.max(1));
     #[cfg(feature = "temporal-energy")]
@@ -11234,6 +11244,10 @@ fn run_pyramid_prepared_with_sensor(
          arithmetic.\n                  {lookahead} frame(s) prepared ahead in parallel and folded in \
          index order ({LOOKAHEAD_ENV}=1 is serial).",
     );
+    let accumulators = if halves_wanted() { 2 } else { canonical_chunks.min(2) };
+    if let Some(line) = coarse_evidence::memory_line(slot_bytes, accumulators) {
+        eprintln!("{line}");
+    }
 
     let warps = alignment.as_ref().map(|(m, _, _)| m);
     // STREHL_REFINE_FRAMES: one gather of every frame to measure what the

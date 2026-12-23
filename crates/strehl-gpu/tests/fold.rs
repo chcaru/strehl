@@ -597,6 +597,9 @@ fn relative_evidence(planes: usize, lift: bool, coarsest: Option<usize>, share: 
         GpuFold::estimate_bytes(&new(), None).unwrap(),
         "{what}"
     );
+    // Both half-stacks, the slots of each among them.
+    let both = GpuFold::estimate_bytes_of(&new(), None, 2).unwrap();
+    assert_eq!(gpu.device_bytes(), both, "{what}");
     drop(plain);
     for c in &mut counter {
         c.release_external_totals();

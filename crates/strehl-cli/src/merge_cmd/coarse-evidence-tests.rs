@@ -1,6 +1,8 @@
 //! `STREHL_PYRAMID_COARSE_EVIDENCE` through the whole render, on made frames.
 use super::*;
-use coarse_evidence::{banner, for_pass, name_in_record, preflight, with_rule};
+use coarse_evidence::{
+    banner, for_pass, memory_line, name_in_record, preflight, room_accumulators, with_rule,
+};
 use strehl_core::pyramid::RelativeEvidence;
 
 /// Two frames keep the fixture's fine texture; the rest show a coarse pattern
@@ -131,6 +133,38 @@ fn the_record_names_the_rule_only_when_it_is_on() {
         doc
     };
     assert_eq!(named(), serde_json::json!({"version": 2}));
-    let said = with_rule(named)["coarse_evidence"].as_str().unwrap().to_string();
+    let said = with_rule(named)["coarse_evidence"]
+        .as_str()
+        .unwrap()
+        .to_string();
     assert!(said.starts_with("relative, levels 2 to the base"));
+}
+
+#[test]
+fn the_memory_plan_and_the_room_check_count_the_slots() {
+    let (off, on) = (config(None), config(Some(RelativeEvidence::reviewed())));
+    // The plan's number is what a merge keeps, at the product's planes too.
+    for (planes, bands) in [(4, 3), (12, 7), (12, 1)] {
+        let cfg = MergeConfig { bands, ..on };
+        let planned = BandMerge::planning_relative_floats(640, 427, planes, cfg);
+        if bands > 1 {
+            let kept = BandMerge::new(640, 427, planes, cfg).relative_evidence_floats();
+            assert!(kept > 0);
+            assert_eq!(planned, kept, "{planes} planes, {bands} bands");
+        } else {
+            assert_eq!(planned, 0);
+        }
+    }
+    assert_eq!(BandMerge::planning_relative_floats(640, 427, 12, off), 0);
+    assert_eq!(memory_line(0, 2), None);
+    let line = memory_line(400 << 20, 2).unwrap();
+    assert!(
+        line.contains("400 MB more in each of 2 accumulator(s), 800 MB in all"),
+        "{line}"
+    );
+    let asked = [(off, false), (off, true), (on, false), (on, true)];
+    assert_eq!(
+        asked.map(|(cfg, halves)| room_accumulators(cfg, halves)),
+        [1, 1, 1, 2]
+    );
 }

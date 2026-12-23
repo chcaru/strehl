@@ -408,6 +408,22 @@ impl BandMerge {
         self.relative.as_ref().map_or(0, |r| r.floats())
     }
 
+    /// [`Self::relative_evidence_floats`] of a merge of this geometry and
+    /// configuration, without building one: for a memory plan.
+    pub fn planning_relative_floats(
+        width: usize,
+        height: usize,
+        planes: usize,
+        cfg: MergeConfig,
+    ) -> usize {
+        let Some(on) = cfg.relative_evidence else {
+            return 0;
+        };
+        let sizes = level_sizes(width, height, cfg.bands);
+        let places: usize = on.levels(sizes.len() - 1).map(|k| sizes[k].pixels()).sum();
+        places * (1 + SLOTS * (1 + planes))
+    }
+
     /// Each kept level's greatest evidences, then its sums, a place's side by
     /// side: for a check of an external executor against the CPU's fold.
     #[doc(hidden)]
