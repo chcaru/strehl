@@ -1,7 +1,8 @@
 # A toolbox an agent can program: repairs made for one specimen, saved with its stack
 
 **Status:** Investigation. Nothing in this document is built. Not reviewed.
-**Date:** 2026-12-23.
+**Date:** 2026-12-23. **Part two** (sections 11 to 18) was added the same day, after the owner's second
+note. Lines it changed in this summary carry the mark **[2]**.
 **Ledger row:** `quality-fixes-qf-agenttools-2026-12-23`.
 **The owner's idea:** "an agent could work with the toolbox of strehl and build custom tooling on the
 fly, saved with the stack ofc, to fix certain issues and make certain improvements, do high precision
@@ -13,9 +14,10 @@ Labels are the project's: MEASURED, VERIFIED (read in code or a source), DERIVED
 
 ## Summary for the owner
 
-**Worth doing, in small steps, starting with seeing.** This month's hard faults were not found by a
-better rule. They were found by looking inside the merge at one place. Each time an agent had to build a
-private copy of the program and write tens of gigabytes to disk. That step should be part of Strehl.
+**Worth doing, in small steps, starting with seeing.** **[2]** Seeing and hunting are now half of it.
+This month's hard faults were not found by a better rule. They were found by looking inside the merge at
+one place. Each time an agent had to build a private copy of the program and write tens of gigabytes to
+disk. That step should be part of Strehl.
 
 1. **A workbench for one region.** Point at a place. It says which planes made it, with what weight and
    why, and shows the sharpest captured plane beside it. Change a rule and see the result in seconds.
@@ -26,28 +28,40 @@ private copy of the program and write tens of gigabytes to disk. That step shoul
    it cannot touch the weevil, nor the rest of the dragonfly beyond its soft edge.
 3. **"Custom tooling" is three things here.** A **recipe** (a named set of steps you or an agent can use
    on the next animal, always tested afresh there). **Computed data** (an agent's own script finds a
-   mask or a list of planes; Strehl saves the result, never runs the script). Later, perhaps, a **small
-   formula** that both the graphics card and the processor run with the same bits.
+   mask or a list of planes; Strehl saves the result, never runs the script). **[2]** And **tools in
+   Rust**: an agent can write one and try it 0.2 s later. It hands the merge a map of numbers and never
+   runs inside it, so nothing slows down when none is used.
 4. **All saved beside the photograph** as a list. Each entry has a before and after, a switch, and a
    class: choosing between your planes, restoring, or retouching. Nothing generated.
 5. **You can do all of it by hand.** The agent uses the same operations through a Python library.
+6. **[2] A hunt** through the whole picture, giving a ranked list of places to look at. A small trial
+   found every planted fault, and also many false ones.
+7. **[2] Tools can move up:** from one stack, to accepted ones in the repository, to the engine. Each
+   step needs evidence from other animals. Sharing with strangers comes last.
 
 **What you would not get:** a stored program that thinks for itself when the stack changes. If you
 retake planes, a simple change is re-tested by itself. One that rests on a script's result is switched
-off and listed, and an agent has to run the script again.
+off and listed, and an agent has to run the script again. **[2]** An accepted tool can be run again at
+a press.
 
 **The main risk** is an agent that edits too much. In my own trial on one disc, the strongest setting
 cleared it fully and also lowered fine contrast in 17 to 28 % of the places around it.
 
 | Decision | My default |
 | --- | --- |
-| 1. Build phase 1, the workbench? | yes |
+| **[2]** 1. Build phase 1, the workbench, now with hunting? | yes |
 | 2. May an agent apply a change without you? | no: it proposes, you accept |
 | 3. Retouching in the list, clearly labelled? | yes |
 | 4. Anything generated? | no |
 | 5. Name the classes used in an exported file's metadata? | yes |
 | 6. Disk for the workbench's cache? | 20 GB, oldest removed first |
-| 7. Formulas (phase 4) now? | no: only if two real pictures need one |
+| **[2]** 7. Formulas inside the merge? | no: tools through a map should do |
+| **[2]** 8. Plugins, as tools outside the merge? | yes, from phase 2 |
+| **[2]** 9. May your own agent run Rust it wrote, in the workbench? | yes: it already has a shell |
+| **[2]** 10. May opening a stack ever run code? | no, never |
+| **[2]** 11. Keep accepted tools in this repository? | yes, ten at most to begin with |
+| **[2]** 12. Invite other people's tools now? | no: when a second person asks |
+| **[2]** 13. Use Rattle? | not yet: Linux only, and not maintained |
 
 ## 1. The cases
 
@@ -270,6 +284,8 @@ not from a render.
 
 ## 4. Kernels for one stack
 
+**[2]** Part two reopens this section: see 12, 13 and 17. The measurements here stand.
+
 | | (a) Values of named rules | (b, c) A small formula | (d) WebAssembly | (e) Native plugin |
 | --- | --- | --- | --- | --- |
 | Same bits on device and processor | Yes, as today | **Yes: 0 of 3,145,728 differ** | Processor only | The author's burden |
@@ -459,6 +475,8 @@ scale, do not go on (rule 57).
 
 ## 9. A path
 
+**[2]** Section 18 changes phases 1, 2 and 4 and adds a fifth.
+
 Sizes are ARGUED. An earlier estimate, for a Develop brush with a region re-fold (case 15), was 7 to 9
 days; phases 2 and 3 contain it.
 
@@ -490,3 +508,322 @@ itself: it answers the question every lane of this month started with.
 - **Seams on a flat, dark body** were not tried. That is where an eye would find one first.
 - **The disc trial** is one place. The lane's own rule worked at another level and was judged on far
   more.
+
+---
+
+# Part two: tools that see, tools that travel, and what is safe to run
+
+**Added:** 2026-12-23, after the owner read the summary. Nothing here is built. Not reviewed. **His
+words, in short:** "I'm not against plugins btw.. but only as long as it doesn't slow anything down."
+Seeing and hunting are "just as important" as changing. Some tools could be "accepted" and kept in the
+repository; others stay with the stack. Could an agent "write rust libs"? Could others' agents share
+tools, a "big flywheel"? Can safety be proved, perhaps with Rattle? And the agent must "be able to
+experiment quickly". ("MSX" is read here as MSIX.)
+
+A **tool** below is anything an agent writes and keeps. A **place** is one merge px at one level.
+
+## 11. What changes
+
+1. **Plugins: from "no" to "yes, outside the fold".** A tool never runs inside the fold. It hands the
+   fold a **map**: one number for each place, saying how much a plane counts there.
+2. **That one door makes the language unimportant.** Python, Rust and WebAssembly can all make a map.
+   Both folds read the same numbers, so equal results are the engine's duty, not the tool's.
+3. **An agent's own Rust is worth allowing in the bench.** 0.2 s to build, and the fastest form
+   measured.
+4. **The formula of section 4 falls to last.** Its one advantage was running inside the device's fold.
+5. **Phase 1 grows:** hunting and fast experiment join "why here".
+
+The map door is ARGUED, not tried. The probe multiplied by a number worked out in the shader; reading
+that number from memory is a small step from there, but it is the first thing phase 2 must show.
+
+## 12. "As long as it doesn't slow anything down", made measurable
+
+| Line | Passes when |
+| --- | --- |
+| **1. No tool in use** | Same bytes out. No folder searched, no file read, no memory taken. Wall time within the spread of repeats, both folds, typical and worst stack |
+| **2. A tool in use** | Added time is at most the tool's own measured work plus the region's extra fold. Peak memory stated |
+| **3. The fold's path** | The tool never runs on the thread that feeds the device, and nothing is listed or sent per place outside the region |
+| **4. The fold's result** | Device and processor give equal bits with the map |
+| **5. A slow tool** | Stopped by a count of steps, never by a clock, so the result does not depend on the PC's load |
+
+| Form | Meets them? |
+| --- | --- |
+| Native Rust, making maps or data for a region | Yes. No step count: a loop that never ends is killed from outside, and then its map is not used (line 5) |
+| Native Rust called inside the fold, per place | **No.** The device cannot call it (3, 4) |
+| Formula inside the device's fold | Yes: section 4. The narrowest form |
+| WebAssembly with no imports, making maps | Yes, and the only one here with a step count built in |
+| A separate process with shared memory | Yes. 5 to 16 µs a call, 20 to 40 ms to start (MEASURED) |
+
+**The map's price** (DERIVED): a region of 1,024 merge px at two levels is 5 MB a plane, 0.8 GB for 151
+planes. That goes to the device beside the planes, for that region only. It has to be measured against
+line 2. Many maps are the same for all planes, or empty for most, and then cost far less.
+
+**What SYNTHESIS refused, and whether it still holds:**
+
+| Its reason | Under his condition |
+| --- | --- |
+| WebAssembly copies what it works on, 528 MB a frame | **Holds for whole frames.** For one plane of a region it is 16 MB in and out: under 1 ms measured, kernel included |
+| Its thread and memory features were missing | Not re-checked. Not needed: one module a thread |
+| It cannot use the graphics card | **Holds.** The map door goes round it |
+| One program, nothing loaded while it runs | Holds for the installed program. A bench worker is another process |
+| Swapped kernels make comparison impossible | Holds. A map can be switched off and compared |
+
+## 13. "Letting an agent write Rust libs": measured
+
+One kernel, the contrast floor of case 1, on the real light of one dragonfly plane, 1,024 by 1,024
+places. Best of 31 passes, **rough times, other lanes at work**. All forms gave **the same bits in all
+1,048,576 places**. A second kernel pools the energy over 7 by 7 places, which a formula cannot do.
+
+| | Formula | Native Rust library | WebAssembly | Built into Strehl |
+| --- | --- | --- | --- | --- |
+| Floor, ms a megaplace, 1 thread | 1.1 to 1.6 | **0.19 to 0.21** | 4.0 to 5.1; hand-written vectors 1.3 to 1.4 | as native (ARGUED) |
+| The same, 8 threads | 0.5 to 0.6 | 0.4: memory is the limit | 1.0; vectors 0.5 to 0.6 | |
+| On the device | about 0.08 (DERIVED) | no | no | if written twice |
+| 7 by 7 pooling, 1 thread | cannot | 28 | 57; with a step count 73 | |
+| Wait per try | under 10 ms; about 3 s on the device | **0.2 s**, load 1 to 2 ms | **0.2 s**, compile 2 to 10 ms | 41 to 44 s for a small test program |
+| Lines the agent writes | 5 | 7; pooling 17 | the same source; vectors 12 | the same, plus its wiring |
+| A wrong index | cannot happen | **ends the program that loaded it** | stopped, host goes on | ends the program |
+| A loop that never ends | cannot happen | **hangs** | stopped by the step count, 29 ms | hangs |
+| Too deep, too much memory | cannot happen | ends the program | stopped, 0.1 to 0.5 ms | ends the program |
+
+- **How it was loaded:** a dynamic library with one C function, wrapped by a few fixed lines of the
+  host's. The agent's part is plain safe Rust with no standard library.
+- **How it would be keyed** (rule 52): the hash of the library's bytes, with the running program's hash,
+  in the name of everything computed from it. Hashing and loading took 1 to 2 ms.
+- **WebAssembly's step count** cost nothing visible on the floor and 28 % on the pooling. Forcing one
+  form of "not a number", which equal results need, made the vector version take about half as long
+  again (0.8 ms without it).
+- **In proportion:** the fold's kernels take 14.7 ms a plane on the device. The floor over a region's
+  two finest levels is 1.3 megaplaces: 0.3 ms in Rust, about 6 in plain WebAssembly.
+
+**Answer: yes, it helps, mostly because it is quick to try.** The language decides little. What decides
+is whether the tool is needed at all. Rust earns its place where a script is too slow: neighbours,
+search, following something from plane to plane.
+
+**My choice:** native in the bench's worker process while trying; the **same source** built as
+WebAssembly when a tool is saved for reuse. Nobody writes it twice.
+
+## 14. Seeing, as a half of its own
+
+Cost is for one place or region once its cache is filled (section 2). "D" is DERIVED, "?" is unknown.
+Every tool returns numbers as well as crops, and every array behind them can be opened.
+
+| # | Tool | It answers | It reads | Cost |
+| --- | --- | --- | --- | --- |
+| 1 | `why` | Which planes made this, level by level | Region | 1.5 s D |
+| 2 | `sharp` | What the best captured plane shows, and is that firm | Region | 1 s D |
+| 3 | `curve` | Contrast and light against plane number | Region | 1 s D |
+| 4 | `crops` | Any set side by side, one display transform | Region, picture | under 1 s D |
+| 5 | `diff` | What differs between two trials or renders, and where most | Two pictures | seconds D |
+| 6 | `noise` | Is this above the injected noise | Region, noise model | under 1 s D |
+| 7 | `levels` | Which size of detail carries the fault | Region | 1.5 s D |
+| 8 | `placement` | Does this plane sit on its neighbours | Region, alignment map | ? |
+| 9 | `light-steps` | Does one plane's light jump | Every plane, small | one pass |
+| 10 | `sites` | Do the four colour sites agree | Region | under 1 s D |
+| 11 | `follow-site` | One sensor site through all planes: hot, or struck once | Archives, few rows | 5 s D |
+| 12 | `stages` | The place after fold, restoration, glint, colour, tone | The render's stages | ? |
+| 13 | `ablate` | Which rule makes it: each one off in turn | Region | 1.5 s a rule D |
+| 14 | `ground` | What stands above black | Picture | seconds D |
+| 15 | `masks` | Where the ground key crosses the animal | Picture, masks | seconds D |
+| 16 | `reach` | Is any plane sharp here, or is it a re-shoot | Region | as 3 |
+| 17 | `plant` | Would my measure see a made fault | Region or picture | as the measure |
+| 18 | `placebo` | Does the change "help" where nothing is wrong | More regions | one fill each |
+| 19 | `seam` | Does the region's edge show | Two trials | under 1 s D |
+| 20 | `hunt` | Where to look next | Whole stack, one pass | below |
+| 21 | `journal` | What was tried here before, by whom | Files | none |
+
+Tools 1, 2, 5, 13, 17 and 20 were written again by almost every lane this month (ARGUED from the scripts
+read for part one). The engine's own parts must be callable too: noise model, levels, reduce and expand.
+A lane that copies them in Python has to prove its copy first.
+
+### Hunting
+
+**One pass over the placed planes; several detectors share it; one ranked list.** Each entry carries its
+place, its size, the detector's evidence, how firm the reference is, and a guess at the class from
+section
+1. Detectors to begin with: light against the sharp plane, lost contrast, single-plane outliers, sites
+that disagree, shapes on the ground, animal under the key, light steps.
+
+**A small trial** (MEASURED, one detector, a part of the dragonfly of 2,816 px a side): 15 s for 151
+planes, half of it reading. The whole picture is 7.6 times larger, so about a minute of processor time
+if the planes are at hand (DERIVED).
+
+- It found both discs known from part one and **all 12 planted ones**.
+- **It ranked them badly.** Of 369 candidates the known discs came 31st and 48th. Looking at the first
+  six crops, two were plain out-of-focus discs, larger than the known pair. Four were false: the "sharp"
+  plane was wrong, on dark ground beside bright parts.
+- Keeping only places that are too bright left 60, with the known discs 7th and 13th. That split was
+  made after seeing the first list, so it proves nothing yet.
+
+**So finding is easy, and ranking is the work.** A hunt must show how often each detector is right on
+stacks already judged by eye. It proposes places to look at. It never changes anything.
+
+### Fast experiment
+
+He is right that this matters even when the final change is made another way. The bench is where an idea
+dies cheaply. **Aim: 2 s from an edited rule to a new crop, and never over 5.**
+
+| In the way | Now | Answer |
+| --- | --- | --- |
+| First fill of a region | about 10 s, a guess | Once a region; can run while the agent reads |
+| Starting the device | about 3 s | Bench stays up; keep built pipelines |
+| Building a rule | 0.2 s | none needed |
+| Fold with a map, 1,024 merge px | 0.7 s on the device, 5 s on the processor (DERIVED) | The map door keeps the device |
+| Restoration and colour on a region | cannot be done yet | Show the fold's result first, and say so |
+| A true check of the whole picture | 57 to 91 s | Only for what survives |
+
+A region's result is an experiment, not a verdict: below 1,024 merge px it is another merge (section 2).
+
+## 15. Three homes for a tool
+
+| | Core | Accepted | With the stack |
+| --- | --- | --- | --- |
+| **Is** | Part of the engine's library | A folder in the repository, `tools/<name>/` | Files beside the photograph's change list |
+| **Holds** | Rust, tests, a switch | Source, contract, tests, evidence, review | Maps and data; the source as evidence |
+| **Runs as** | Built in | WebAssembly, built from its source | **Data only. Opening a stack never runs code** |
+| **Start-up cost** | none beyond today | none: the list is read when asked for | none |
+| **First use** | none | build 0.2 s, compile 2 to 10 ms | reading the map |
+| **For** | What is right on every stack | What is right on some animals | What is right here |
+
+**How a tool moves up,** after this project's own [research workflow](../agents/research-workflow.md):
+
+1. **Stack to accepted.** It mended the same fault on **three stacks, two of them not used to make it**.
+   It brings: a sentence on the cause; inputs that make it fail; planted faults it must find; pass lines
+   written before the runs; what it does where nothing is wrong; and an independent review. Constants
+   are found again on each stack, or the tool says it cannot.
+2. **Accepted to core.** It is wanted on most stacks and does no harm on the rest. Then it is rewritten
+   in the engine and meets rule 51.
+3. **Down again.** Unused for a year, or failing its own tests after an engine change with nobody to
+   mend it: removed. Stacks that used it keep their saved maps.
+
+The bar is real: this month's contrast floor would have failed step 1, on the weevil.
+
+## 16. Sharing with other people's agents
+
+**What it needs to exist at all:**
+
+| Need | Smallest answer |
+| --- | --- |
+| **Package** | One folder: `tool.toml`, source, tests, one page of evidence. No build scripts, no dependencies |
+| **Contract** | Name, class (section 7), what it reads, what it makes, its reach in px, its limits, when **not** to use it |
+| **Test contract** | Small made inputs with expected bits; planted faults; inputs it must refuse; pass lines |
+| **Versions** | A number for the door, not for the engine. After every engine update the tool's tests run before it is offered |
+| **Identity** | The repository's history while tools live there. Outside: a hash in an index, signed by its author. A signature says **who**, never **good** |
+| **Licence** | MIT or Apache-2.0. The author states that nothing came from the sources `AGENTS.md` forbids. That cannot be checked fully |
+| **Registry** | The repository. A second place only when that no longer copes |
+| **Discovery** | A one-page index an agent can read: fault, evidence, stacks it helped, stacks it harmed |
+| **Trust** | The agent runs the tool's own tests, then its placebo and checks on this stack, then proposes. Ratings and download counts are not evidence |
+
+**What makes a contribution reviewable.** By an agent: it rebuilds the module from source and gets the
+same bytes, runs the tests, then tries to break the pass lines. By a person: one page, two pairs of
+crops, and a source he can read in a sitting. A limit of about 300 lines says more than a style guide.
+
+**What starts it with one user.** His own next stacks. A tool made for one beetle that helps the next is
+the whole loop in small, and it needs nobody else. The part most likely to draw others is **seeing**: a
+bench that explains a stack is of use to anyone who stacks, before they trust it to change anything.
+
+**What would keep it from turning:**
+
+- **No second user.** Nothing here creates one.
+- **The evidence is heavy.** This dragonfly's archives are 32 GB. A region of 20 planes is about 0.5 GB
+  (DERIVED). Somebody has to host even that.
+- **Tools tied to one engine.** A map door is narrow on purpose. Tools that reach deeper break at each
+  update.
+- **Agents produce more than anyone can review.** Review is the scarce thing, not code.
+- **One camera, one kind of capture.** Rules made on four-shot files may fail on others.
+
+**What it costs to keep** (ARGUED): each engine change re-runs every accepted tool's tests on both
+folds; each contribution costs an independent review, which for this month's rules took a lane and 48 to
+64 GB of scratch; and a published door cannot be moved freely. **So: at most ten accepted tools until a
+second person has used one,** and no public invitation before that.
+
+## 17. Safety, by who wrote the code
+
+| Who wrote it | Real danger | The right boundary | Cost per call |
+| --- | --- | --- | --- |
+| **(a) The owner's agent, on his PC** | Mistakes. It already has a shell, so a sandbox adds nothing against it | A separate worker process, so that a crash takes nothing with it; memory and time limits | 5 µs; 20 ms to start (MEASURED) |
+| **(b) An accepted tool, reviewed** | A fault the review missed | WebAssembly with no imports, step and memory limits | no extra call cost found; the kernel runs 2 to 27 times slower than native |
+| **(c) A stranger's tool** | Intent | The same module, **inside** a contained process as a second wall, and off until its tests pass here | 16 µs; 34 to 38 ms to start (MEASURED) |
+| **(c) A stranger's stack** | Files made to attack the readers | Runs no code. Its lists, maps and pictures are read with size limits, by checked readers | none |
+
+**The weakest point is not the kernel.** It is the reader of files, the build of a stranger's source,
+and a script he is told to run "to reproduce it". A stranger's source is built only in the contained
+process.
+
+### The four kinds of wall
+
+- **By construction.** A WebAssembly module can only reach what the host hands it. With no imports it
+  has no files, no network and no clock. Tried here: a wrong index, an endless loop, a runaway depth,
+  256 MB of memory, and a module asking for an outside function were all stopped or refused, and the
+  host went on (MEASURED). Its [authors](https://docs.wasmtime.dev/security.html) describe further
+  defences and leave some timing attacks as open research. The checked formula is stricter still.
+- **The operating system.** Windows' AppContainer grants nothing that is not listed. In a trial, a
+  worker in it **could not** read a file outside its folder, write beside it, or connect to this PC; the
+  same worker outside it could do all three. It could still start another program and take 1 GB, until a
+  job object forbade both (MEASURED, each with its control). **MSIX is only a package:** by default its
+  programs run with [full
+  trust](https://learn.microsoft.com/en-us/windows/msix/msix-containerization-overview), and
+  AppContainer has to be asked for. Linux has seccomp, namespaces and
+  [Landlock](https://docs.kernel.org/userspace-api/landlock.html), which an ordinary program can put on
+  itself; macOS has its App Sandbox, whose page could not be read. Neither system was tried.
+- **A separate process** alone protects against crashes, not against intent.
+- **Proof:** next.
+
+### Proof, and Rattle
+
+**Rattle exists.** From its own [repository](https://github.com/anthropics/rattle) and
+[threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md), read on
+2026-12-23 and not tried here (VERIFIED as what they say):
+
+| Question | Answer |
+| --- | --- |
+| **What is it?** | A Rust-like language from Anthropic, with a proof checker beside it (AnTT). Contracts are proved down to the bytes of the finished program |
+| **Licence, state** | Apache-2.0. "Research preview. Not maintained and not accepting contributions." Not for production. Reported as first published on 17 December 2026 |
+| **Can it prove what he asks?** | **Largely, yes.** A function marked `#[total]` does not panic, ends, and does no input or output. A verified program has no undefined behaviour. Decimal arithmetic is covered |
+| **What not?** | Limits on memory, stack or time. A proved program may still run out of stack |
+| **Where does it run?** | x86-64 **Linux only**. Building it takes four to six hours and 32 GB of memory |
+| **Can a stranger's code be trusted with it?** | **No, by its own words:** not "for deployment or verification of untrusted or malicious code". Known holes are listed, and its front end miscompiles some programs |
+
+So it is the right idea at the wrong time. It has no Windows output and no way yet into an existing Rust
+program. Look again when it is maintained and has either.
+
+**The nearest tools for Rust,** from their documentation:
+
+| Tool | For a small kernel | Limits |
+| --- | --- | --- |
+| [Kani](https://model-checking.github.io/kani/rust-feature-support.html) | No panics, no bad memory access, for all inputs up to a size | Bounded loops unless given contracts; roots and sines only roughly; no threads |
+| [Verus](https://verus-lang.github.io/verus/guide/features.html) | Written contracts, any size | Decimal numbers "partially supported"; its 2023 paper does not require running code to end |
+| [Creusot](https://github.com/creusot-rs/creusot) | No panics or overflows; contracts | Its front page says nothing on decimals or ending |
+| Prusti | No panics by default, by its paper | Its page of limits could not be read |
+
+**What plain Rust gives by construction.** Without the standard library, `unsafe`, dependencies or a
+build script, a kernel has no ordinary way to name a file or a network. Two honest limits:
+
+- **Building is not running.** Build scripts and [procedural
+  macros](https://doc.rust-lang.org/reference/procedural-macros.html) run on the builder's PC with his
+  rights. Barring them is not enough: a kernel under all these rules used `include_str!` to copy a file
+  from this PC into its library, and it built without complaint (MEASURED).
+- **The compiler has known holes.** [Issue 25860](https://github.com/rust-lang/rust/issues/25860), open
+  since 2015, lets safe code outlive its memory. Safe Rust guards against mistakes, not against intent.
+
+**Is proof needed?** Not for safety: a module with no imports and a step limit is held by the runtime,
+with no proof to write or trust. Nor for quality: a proved kernel can still erase a scale. "Safe" and
+"good for this picture" are different questions, and only the checks and the eye answer the second.
+
+## 18. The path again
+
+| Phase | Changed by part two |
+| --- | --- |
+| **1. See** | **Larger.** First `why`, `sharp`, `curve`, `crops`, `diff`, `journal`, then `hunt` with two detectors and their hit rate. The 2 s target is one of its pass lines |
+| **2. Change, in the bench** | **The map door comes first.** The agent's scripts and native Rust work through it, in a worker process |
+| **3. In Develop** | As before. The change list holds maps; opening it runs nothing |
+| **4. Accepted tools** | **New.** `tools/`, the test contract, WebAssembly. Starts when one tool has mended three stacks |
+| **5. Sharing** | **New.** Starts when a second person asks. The contained process is built then, not before |
+| Formulas | Only if a rule must act over the whole picture and the map is too slow |
+
+**What would show part two wrong:** the map costs more than line 2 allows; agents' tools never help on a
+second stack; or the hunt's list is so long that nobody reads it.
+
+**Not settled:** the map door itself; how fast the hunt is inside a render; how a wrong "sharp" plane is
+caught; whether the installed runtime for WebAssembly is worth its size (not measured); anything on
+Linux or macOS. The timings are of one kernel on one plane.
