@@ -1,0 +1,45 @@
+{
+ "desktop": "C:\\strehl-scratch\\impl\\qf-c25\\package\\c25\\Strehl.exe",
+ "desktop_sha256": "251d4e6f1fd2dc0c574a02b12ed815eee8db59f6664bc088e7c1bef75e5d1615",
+ "cli": {
+  "Web": {
+   "exit": 0,
+   "stopped": "",
+   "wall_s": 24.1,
+   "bytes": 1963193,
+   "sha256": "a04e87b8cfdbc4a2d3a2dc45f08367f6d822a7bc60a37f75cea5deb6da637b3e",
+   "equal_to_desktop": true
+  },
+  "HDR": {
+   "exit": 0,
+   "stopped": "",
+   "wall_s": 40.9,
+   "bytes": 23211161,
+   "sha256": "c54c332d2d4a6293173c720218e5dc3642af2b3e42c698887747598b60a8ce27",
+   "equal_to_desktop": true
+  }
+ },
+ "cli_sha256": "af3018f914275439274b28804ae2f4086526b4610974f23bb12ada5d7bb2f991",
+ "backdrop": {
+  "key": "ground",
+  "pedestal": 6.891875091241673e-05,
+  "softness": 1.0,
+  "threshold": 0.0001830497058108449
+ },
+ "export_wall_s": 70.2,
+ "station_after": {
+  "result": "Wrote 2 files to C:\\strehl-scratch\\impl\\qf-c25\\desk\\q53\\exports",
+  "error": null
+ },
+ "desktop_files": {
+  "green-gold-scarab-result-HDR.avif": {
+   "bytes": 23211161,
+   "sha256": "c54c332d2d4a6293173c720218e5dc3642af2b3e42c698887747598b60a8ce27"
+  },
+  "green-gold-scarab-result-Web.avif": {
+   "bytes": 1963193,
+   "sha256": "a04e87b8cfdbc4a2d3a2dc45f08367f6d822a7bc60a37f75cea5deb6da637b3e"
+  }
+ },
+ "library_run_unchanged": true
+}

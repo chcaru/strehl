@@ -1,0 +1,16 @@
+# Candidate 25, the package's own strehl-cli.exe. The switch unset, and candidate 24's switches.
+stack u-p1 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt cache=pu1      # d8cc0d6c4dcadf16
+stack u-p1-then-rule pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt cache=pu1 STREHL_PYRAMID_COARSE_EVIDENCE=relative      # 63b6f844a6dc0083
+stack u-p1-then-rule-then-unset pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt cache=pu1      # d8cc0d6c4dcadf16
+stack u-n11 pkg C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392      # cc01f466981193a7
+stack u-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651      # 66d7ee0917e0b69e
+stack u-ggs pkg D:/StrehlCaptures/stack-1796516720085-650 map=C:/strehl-scratch/impl/qf-restack/work/ggs/stack-1796516720085-650-2983e982cdb80a04.warpmap.txt      # 704a43aa6ca53337
+stack u-dfly pkg D:/StrehlCaptures/stack-1795713444768-14989 map=C:/strehl-scratch/impl/qf-restack/work/dfly/stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt      # 754588422a1482eb
+stack u-gs pkg D:/StrehlCaptures/stack-1796268703331-23913 map=C:/strehl-scratch/impl/qf-restack/work/gs/stack-1796268703331-23913-61270763f2a1c311.warpmap.txt      # af2f8af5f5405132
+stack u-gw pkg D:/StrehlCaptures/stack-1795460665629-8651 map=C:/strehl-scratch/impl/qf-restack/work/gw/stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt      # 20206763fa66fb21
+stack u-bfly pkg D:/StrehlCaptures/stack-1796648455445-2293 STREHL_ALIGN_CHOICE=infocus      # 542524b15043f69c
+stack s-hot-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 STREHL_HOT_SITES=stack      # b3b9a48303f172d9
+stack s-specks-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 STREHL_SITE_HITS=reject      # eb2a8066e3ad527e
+stack s-both-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 STREHL_HOT_SITES=stack STREHL_SITE_HITS=reject      # 295402f0af107697
+stack s-specks-p1 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 STREHL_SITE_HITS=reject      # 904da938c2817263
+stack r-p1-temporal-unset pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relative STREHL_TEMPORAL_ENERGY=-      # 63b6f844a6dc0083

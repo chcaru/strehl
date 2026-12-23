@@ -1,0 +1,18 @@
+unbroken | strehl-cli | exit 0 | compiled True | test result: ok. 11 passed; 0 failed; 0 ignored | failed: | |
+guard without STREHL_SITE_HITS | strehl-cli | exit 101 | compiled True | test result: FAILED. 9 passed; 2 failed; 0 ignored | failed: a_render_that_rejects_site_hits_keeps_no_cutoff, a_render_under_all_three_trial_settings_names_them_all, | | stored for stacks that cannot measure it (C:\Users\chris\AppData\Local\Temp\strehl-optical-choice-trial-specks-31960\optical-cutoffs.json)
+guard without STREHL_HOT_SITES | strehl-cli | exit 101 | compiled True | test result: FAILED. 9 passed; 2 failed; 0 ignored | failed: a_render_that_repairs_hot_sites_keeps_no_cutoff, a_render_under_all_three_trial_settings_names_them_all, | | stored for stacks that cannot measure it (C:\Users\chris\AppData\Local\Temp\strehl-optical-choice-trial-hot-34392\optical-cutoffs.json)
+guard without the rule | strehl-cli | exit 101 | compiled True | test result: FAILED. 9 passed; 2 failed; 0 ignored | failed: a_render_under_all_three_trial_settings_names_them_all, a_render_with_relative_evidence_keeps_no_cutoff, | | not stored (skipped: a trial render with STREHL_SITE_HITS and STREHL_HOT_SITES on, whose cutoff no other render may take)
+record without name_repairs | strehl-cli | exit 101 | compiled True | test result: FAILED. 10 passed; 1 failed; 0 ignored | failed: the_written_record_names_all_three_trial_settings, | | assertion `left == right` failed
+record without name_in_record | strehl-cli | exit 101 | compiled True | test result: FAILED. 10 passed; 1 failed; 0 ignored | failed: the_written_record_names_all_three_trial_settings, | | assertion `left == right` failed
+a repair is not asked what its original was | strehl-cli | exit 101 | compiled True | test result: FAILED. 10 passed; 1 failed; 0 ignored | failed: a_repair_across_the_setting_is_refused, | | called `Result::unwrap_err()` on an `Ok` value: ()
+a repair does not read the log | NOT APPLIED, found 0
+the plan forgets the tail slot | strehl-cli | exit 101 | compiled True | test result: FAILED. 10 passed; 1 failed; 0 ignored | failed: the_memory_plan_and_the_room_check_count_the_slots, | | assertion `left == right` failed: 4 planes, 3 bands
+the room check counts one half | strehl-cli | exit 101 | compiled True | test result: FAILED. 10 passed; 1 failed; 0 ignored | failed: the_memory_plan_and_the_room_check_count_the_slots, | | assertion `left == right` failed
+worktree changed by the runs: False
+key: the refinement leaves the rule out | strehl-cli | exit 101 | compiled True | test result: FAILED. 11 passed; 1 failed; 0 ignored | failed: the_kept_keys_name_relative_evidence, | | assertion `left != right` failed
+key: the highlight plan leaves the rule out | strehl-cli | exit 101 | compiled True | test result: FAILED. 11 passed; 1 failed; 0 ignored | failed: the_kept_keys_name_relative_evidence, | | assertion failed: crate::highlight_fusion::plan_journal::in_fingerprint(ENV)
+worktree changed by the runs: False
+a repair does not read the log | strehl-cli | exit 101 | compiled True | test result: FAILED. 11 passed; 1 failed; 0 ignored | failed: a_repair_across_the_setting_is_refused, | | called `Result::unwrap_err()` on an `Ok` value: ()
+worktree changed by the runs: False
+the desktop build refuses the rule | packaged-features | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: a_package_can_fold_with_relative_evidence | assertion `left == right` failed
+worktree changed by the runs: False

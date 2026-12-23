@@ -3655,8 +3655,9 @@ fn steady_cutoffs(
 }
 
 /// Why this render keeps no cutoff for other renders: a trial setting that
-/// changes the samples is on (`STREHL_SITE_HITS`, `STREHL_HOT_SITES`), and
-/// neither file could say so. `None` with both off.
+/// changes the samples or their merge is on (`STREHL_SITE_HITS`,
+/// `STREHL_HOT_SITES`, `STREHL_PYRAMID_COARSE_EVIDENCE`), and neither file
+/// could say so. `None` with all three off.
 fn trial_setting() -> Option<String> {
     let on: Vec<&str> = [
         (
@@ -3664,6 +3665,7 @@ fn trial_setting() -> Option<String> {
             crate::site_hits::ENV,
         ),
         (crate::hot_sites::requested(), crate::hot_sites::ENV),
+        (coarse_evidence::asked().is_some(), coarse_evidence::ENV),
     ]
     .into_iter()
     .filter_map(|(on, name)| on.then_some(name))
@@ -5288,12 +5290,11 @@ mod tests {
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
     }
 
-    /// `STREHL_SITE_HITS`, `STREHL_HOT_SITES`: a render with either on keeps
-    /// no cutoff for other renders, in neither file, and says why. With both
-    /// off the same calls write both.
-    #[test]
-    fn a_trial_setting_keeps_no_cutoff_for_other_renders() {
-        let path = store("trial");
+    /// A render under trial settings (`under`) keeps no cutoff for other
+    /// renders, in neither file, and names `on`. With them off again the same
+    /// calls write both.
+    fn keeps_no_cutoff(dir: &str, on: &str, under: impl Fn(&Keep) -> [String; 2]) {
+        let path = store(dir);
         let choices = cutoffs::choices_path(&path);
         let mut other = weevil();
         other.name = "stack-other".into();
@@ -5322,30 +5323,52 @@ mod tests {
             screen: Some(pass()),
         };
         let pin = || pin_choice(Some(&weevil()), "diffraction", &choices, &fit, 25_100.0);
-        let both = || (keep(), pin());
-        for (names, (kept, pinned)) in [
-            (
-                "with STREHL_SITE_HITS on,",
-                crate::site_hits::with_reject_keys(both),
-            ),
-            (
-                "with STREHL_HOT_SITES on,",
-                crate::hot_sites::with_identity("map", both),
-            ),
-            (
-                "with STREHL_SITE_HITS and STREHL_HOT_SITES on,",
-                crate::hot_sites::with_identity("map", || crate::site_hits::with_reject_keys(both)),
-            ),
-        ] {
-            assert!(kept.starts_with("not stored (skipped: "), "{kept}");
-            assert!(pinned.starts_with("not recorded (skipped: "), "{pinned}");
-            assert!(kept.contains(names) && pinned.contains(names), "{kept}");
-            assert!(!path.exists() && !choices.exists(), "{names}");
-        }
-        let (kept, pinned) = both();
+        let both = || [keep(), pin()];
+        let names = format!("a trial render with {on} on,");
+        let [kept, pinned] = under(&both);
+        assert!(kept.starts_with("not stored (skipped: "), "{kept}");
+        assert!(pinned.starts_with("not recorded (skipped: "), "{pinned}");
+        assert!(kept.contains(&names) && pinned.contains(&names), "{kept}");
+        assert!(!path.exists() && !choices.exists(), "{names}");
+        let [kept, pinned] = both();
         assert!(kept.starts_with("stored for"), "{kept}");
         assert!(pinned.starts_with("recorded for"), "{pinned}");
         assert!(path.exists() && choices.exists());
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    /// Both calls that keep a cutoff, and what each said.
+    type Keep<'a> = dyn Fn() -> [String; 2] + 'a;
+
+    // One test for each name the guard holds: taken out of it, that test fails.
+    #[test]
+    fn a_render_that_rejects_site_hits_keeps_no_cutoff() {
+        keeps_no_cutoff("trial-specks", "STREHL_SITE_HITS", |keep| {
+            crate::site_hits::with_reject_keys(keep)
+        });
+    }
+
+    #[test]
+    fn a_render_that_repairs_hot_sites_keeps_no_cutoff() {
+        keeps_no_cutoff("trial-hot", "STREHL_HOT_SITES", |keep| {
+            crate::hot_sites::with_identity("map", keep)
+        });
+    }
+
+    #[test]
+    fn a_render_with_relative_evidence_keeps_no_cutoff() {
+        keeps_no_cutoff("trial-coarse", "STREHL_PYRAMID_COARSE_EVIDENCE", |keep| {
+            coarse_evidence::with_rule(keep)
+        });
+    }
+
+    #[test]
+    fn a_render_under_all_three_trial_settings_names_them_all() {
+        let all = "STREHL_SITE_HITS and STREHL_HOT_SITES and STREHL_PYRAMID_COARSE_EVIDENCE";
+        keeps_no_cutoff("trial-all", all, |keep| {
+            crate::hot_sites::with_identity("map", || {
+                crate::site_hits::with_reject_keys(|| coarse_evidence::with_rule(keep))
+            })
+        });
     }
 }

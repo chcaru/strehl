@@ -1,0 +1,18 @@
+off    finish 3, planes (12, 3168, 4752)
+on     finish 3, planes (12, 3168, 4752)
+on24   finish 3, planes (12, 3168, 4752)
+r0 off   from its replay, DN: median 0.0969, 90 % 0.754, 99 % 6.625, 99.9 % 37.57, most 1256; over the light 99 % 0.0623
+r0 on    from its replay, DN: median 0.1054, 90 % 0.755, 99 % 6.494, 99.9 % 36.93, most 1245; over the light 99 % 0.0628
+r0 on24  from its replay, DN: median 0.1054, 90 % 0.755, 99 % 6.475, 99.9 % 37.03, most 1245; over the light 99 % 0.0627
+r1 off   from its replay, DN: median 0.0613, 90 % 0.709, 99 % 8.214, 99.9 % 90.30, most 2458; over the light 99 % 0.0614
+r1 on    from its replay, DN: median 0.0680, 90 % 0.720, 99 % 8.068, 99.9 % 81.86, most 2497; over the light 99 % 0.0620
+r1 on24  from its replay, DN: median 0.0691, 90 % 0.724, 99 % 8.044, 99.9 % 81.86, most 2497; over the light 99 % 0.0618
+r2 off   from its replay, DN: median 0.1525, 90 % 1.230, 99 % 5.906, 99.9 % 14.77, most 609; over the light 99 % 0.0581
+r2 on    from its replay, DN: median 0.1395, 90 % 1.217, 99 % 5.877, 99.9 % 14.69, most 602; over the light 99 % 0.0559
+r2 on24  from its replay, DN: median 0.1519, 90 % 1.226, 99 % 5.904, 99.9 % 14.73, most 602; over the light 99 % 0.0576
+off          lost: E 0.682 light 0.274 (103) | unjudged: E 0.203 light 0.145 (406) | held: E 0.051 light 0.013, further off 0.00 % | black [9639, 15355, 6241] | ground r2 1.142, 99.9 % 6.024
+replay off   lost: E 0.682 light 0.274 (103) | unjudged: E 0.203 light 0.145 (406) | held: E 0.050 light 0.013, further off 0.02 % | black [9559, 15116, 6213] | ground r2 1.137, 99.9 % 6.028
+on           lost: E 0.181 light 0.063 (103) | unjudged: E 0.103 light 0.046 (406) | held: E 0.048 light 0.012, further off 0.48 % | black [4739, 15338, 6756] | ground r2 1.147, 99.9 % 6.049
+replay on    lost: E 0.181 light 0.063 (103) | unjudged: E 0.103 light 0.046 (406) | held: E 0.048 light 0.012, further off 0.50 % | black [4684, 15335, 6754] | ground r2 1.145, 99.9 % 6.052
+on24         lost: E 0.206 light 0.077 (103) | unjudged: E 0.117 light 0.061 (406) | held: E 0.048 light 0.012, further off 0.36 % | black [5261, 14849, 6297] | ground r2 1.142, 99.9 % 6.016
+replay on24  lost: E 0.207 light 0.077 (103) | unjudged: E 0.117 light 0.061 (406) | held: E 0.048 light 0.012, further off 0.38 % | black [5196, 14619, 6262] | ground r2 1.138, 99.9 % 6.025

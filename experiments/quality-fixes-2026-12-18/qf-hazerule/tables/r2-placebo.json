@@ -1,0 +1,106 @@
+{
+ "default": {
+  "black": 6213,
+  "seconds": 0.0,
+  "of": null,
+  "ground": 1.1374938488006592,
+  "ground999": 6.028007507324219,
+  "ring": 152761.125
+ },
+ "nodes2 2-base, planes off +10": {
+  "black": 1563,
+  "seconds": 0.9,
+  "of": null,
+  "ground": 1.1698566675186157,
+  "ground999": 6.964717864990234,
+  "ring": 490386.9375
+ },
+ "nodes2 2-base, planes off -10": {
+  "black": 4237,
+  "seconds": 0.8,
+  "of": null,
+  "ground": 1.3830063343048096,
+  "ground999": 18.671205520629883,
+  "ring": 433051.4375
+ },
+ "nodes2 2-base, planes off +20": {
+  "black": 861,
+  "seconds": 0.9,
+  "of": null,
+  "ground": 1.25,
+  "ground999": 9.705615043640137,
+  "ring": 542123.3125
+ },
+ "nodes2 2-base, planes off -20": {
+  "black": 4654,
+  "seconds": 0.9,
+  "of": null,
+  "ground": 1.6788194179534912,
+  "ground999": 18.780162811279297,
+  "ring": 469061.5
+ },
+ "nodes2 2-4, planes off +10": {
+  "black": 1653,
+  "seconds": 0.8,
+  "of": null,
+  "ground": 1.141366958618164,
+  "ground999": 6.858475685119629,
+  "ring": 504768.375
+ },
+ "nodes2 2-4, planes off -10": {
+  "black": 3227,
+  "seconds": 0.8,
+  "of": null,
+  "ground": 1.139838695526123,
+  "ground999": 7.136014461517334,
+  "ring": 392713.0625
+ },
+ "nodes2 2-4, planes off +20": {
+  "black": 979,
+  "seconds": 0.8,
+  "of": null,
+  "ground": 1.152355670928955,
+  "ground999": 8.898529052734375,
+  "ring": 558148.3125
+ },
+ "nodes2 2-4, planes off -20": {
+  "black": 3186,
+  "seconds": 0.8,
+  "of": null,
+  "ground": 1.1437621116638184,
+  "ground999": 9.677428245544434,
+  "ring": 386431.75
+ },
+ "exact 2-4, planes off +10": {
+  "black": 1685,
+  "seconds": 1.3,
+  "of": null,
+  "ground": 1.1402924060821533,
+  "ground999": 6.883307456970215,
+  "ring": 522151.875
+ },
+ "exact 2-4, planes off -10": {
+  "black": 3043,
+  "seconds": 1.3,
+  "of": null,
+  "ground": 1.1390091180801392,
+  "ground999": 7.2408342361450195,
+  "ring": 437961.6875
+ },
+ "exact 2-4, planes off +20": {
+  "black": 1417,
+  "seconds": 1.3,
+  "of": null,
+  "ground": 1.151036024093628,
+  "ground999": 8.092266082763672,
+  "ring": 736425.5
+ },
+ "exact 2-4, planes off -20": {
+  "black": 3300,
+  "seconds": 1.3,
+  "of": null,
+  "ground": 1.144204020500183,
+  "ground999": 8.151153564453125,
+  "ring": 536077.5625
+ }
+}

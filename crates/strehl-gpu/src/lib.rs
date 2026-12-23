@@ -41,6 +41,8 @@ mod convolve;
 #[path = "group-check.rs"]
 pub mod group_check;
 mod lost;
+#[path = "relative-evidence.rs"]
+mod relative_evidence;
 mod room;
 mod selftest;
 pub mod strict;
@@ -51,7 +53,7 @@ pub use lost::{
     provoke_validation_error_for_test,
 };
 pub use room::{CardMatch, Room, memory_room};
-pub use selftest::self_test;
+pub use selftest::{self_test, self_test_relative};
 
 const SHADER: &str = include_str!("fold.wgsl");
 const WG: u32 = 256;
@@ -115,6 +117,9 @@ enum Kernel {
     GlVar,
     TileMax,
     HlPinMax,
+    RelAdd,
+    RelJoin,
+    RelResolve,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -171,6 +176,8 @@ struct Layout {
     support: u32,
     /// Elements per accumulator bank (one storage binding each).
     acc_len: Vec<u64>,
+    /// The rule of relative evidence, when the merge folds with it.
+    relative: Option<relative_evidence::Relative>,
 }
 
 /// One level's ensemble-null window on the device: its rectangle within the
@@ -324,6 +331,7 @@ impl Layout {
             null,
             support,
             acc_len,
+            relative: None,
         }
     }
 }
@@ -686,6 +694,9 @@ pub struct GpuFold {
     /// off): each plane's `sum w x` at level 0, then `sum w`.
     glint: wgpu::Buffer,
     glint_plan: Option<GlintPlan>,
+    /// Per accumulator, the sums the rule of relative evidence keeps apart
+    /// (`fold.wgsl`'s `rel`; a stand-in without the rule).
+    relative: Vec<wgpu::Buffer>,
     pub adapter: String,
     pub decorated_results: usize,
 }
@@ -971,13 +982,14 @@ fn make_binds(
         comp,
         stats,
         glint,
-    ]: [&wgpu::Buffer; 11],
+        relative,
+    ]: [&wgpu::Buffer; 12],
 ) -> Vec<wgpu::BindGroup> {
     params
         .iter()
         .map(|pb| {
             let storage = [
-                work, acc, consts, raw, xf, red, acc_hi, rgb, comp, stats, glint,
+                work, acc, consts, raw, xf, red, acc_hi, rgb, comp, stats, glint, relative,
             ];
             let mut entries = vec![wgpu::BindGroupEntry {
                 binding: 0,
@@ -1492,12 +1504,23 @@ impl GpuFold {
     /// computed without allocating: X1's room check before a fold starts.
     /// `full` as [`Self::with_preparation`]'s, or `None`.
     pub fn estimate_bytes(merge: &BandMerge, full: Option<(usize, usize)>) -> Result<u64, String> {
+        Self::estimate_bytes_of(merge, full, 1)
+    }
+
+    /// [`Self::estimate_bytes`] of a fold that keeps `accumulators` of them:
+    /// 2 once [`Self::add_second_accumulator`] has run.
+    pub fn estimate_bytes_of(
+        merge: &BandMerge,
+        full: Option<(usize, usize)>,
+        accumulators: u64,
+    ) -> Result<u64, String> {
         if let Some(why) = merge.external_fold_refusal() {
             return Err(format!("GPU fold unavailable: {why}"));
         }
         let ctx = context::shared()?;
         let (layout, _) = Self::layout_for(merge, full, None, &ctx.limits);
-        Ok((layout.work_len + layout.acc_len.iter().sum::<u64>()) * 4)
+        let each = layout.acc_len.iter().sum::<u64>() + layout.relative_len();
+        Ok((layout.work_len + each * accumulators) * 4)
     }
 
     /// The fold's arena layout on a device with `limits`, and that device's
@@ -1524,7 +1547,7 @@ impl GpuFold {
         let bank_elems = (binding / 4)
             .min(u64::from(ACC_BANK) / 2)
             .min(bank_limit.unwrap_or(u64::MAX));
-        let layout = Layout::new(
+        let mut layout = Layout::new(
             merge.sizes(),
             merge.planes(),
             cfg.ensemble,
@@ -1533,6 +1556,9 @@ impl GpuFold {
             &null_rects,
             bank_elems,
         );
+        if let Some(on) = cfg.relative_evidence {
+            layout.add_relative(on, cfg.gate);
+        }
         (layout, binding)
     }
 
@@ -1594,6 +1620,12 @@ impl GpuFold {
             return Err(format!(
                 "GPU fold accumulators need {} bytes, above two of this device's {binding} byte bindings",
                 layout.acc_len.iter().sum::<u64>() * 4
+            ));
+        }
+        if layout.relative_len() * 4 > binding {
+            return Err(format!(
+                "GPU fold: relative evidence needs {} bytes, above this device's {binding} byte binding limit",
+                layout.relative_len() * 4
             ));
         }
         let storage = |label, size| {
@@ -1733,12 +1765,14 @@ impl GpuFold {
             16,
             wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
         );
+        let relative = relative_evidence::relative_buffer(&device, &layout);
         let bind = vec![make_binds(
             &device,
             &bgl,
             &params,
             [
                 &work, &acc[0], &consts, &raw, &xf, &red, &acc[1], &rgbw, &comp, &stats, &glint,
+                &relative,
             ],
         )];
         let profile = profiling.then(|| Profile::new(&device, &queue));
@@ -1790,6 +1824,7 @@ impl GpuFold {
             support: None,
             glint,
             glint_plan: None,
+            relative: vec![relative],
             adapter: adapter_name,
             decorated_results,
         };
@@ -1837,7 +1872,8 @@ impl GpuFold {
 
     /// Bytes of device memory the fold holds.
     pub fn device_bytes(&self) -> u64 {
-        (self.layout.work_len + self.layout.acc_len.iter().sum::<u64>() * self.acc.len() as u64) * 4
+        let each = self.layout.acc_len.iter().sum::<u64>() + self.layout.relative_len();
+        (self.layout.work_len + each * self.acc.len() as u64) * 4
     }
 
     /// A second accumulator arena, for a fold that keeps two half-stacks
@@ -1848,15 +1884,17 @@ impl GpuFold {
         if self.acc.len() > 1 {
             return Ok(());
         }
-        let bytes = self.layout.acc_len.iter().sum::<u64>() * 4;
+        let bytes = (self.layout.acc_len.iter().sum::<u64>() + self.layout.relative_len()) * 4;
         let scope = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
         let acc = accumulator_banks(&self.device, &self.layout.acc_len, "fold-acc-alt");
+        let relative = relative_evidence::relative_buffer(&self.device, &self.layout);
         if let Some(e) = pollster::block_on(scope.pop()) {
             return Err(format!(
                 "GPU fold: a second {bytes}-byte accumulator does not fit this device: {e}"
             ));
         }
         self.acc.push(acc);
+        self.relative.push(relative);
         self.pending_reset.push(true);
         self.rebind();
         let target = self.target;
@@ -1888,7 +1926,8 @@ impl GpuFold {
         self.bind = self
             .acc
             .iter()
-            .map(|acc| {
+            .zip(&self.relative)
+            .map(|(acc, relative)| {
                 make_binds(
                     &self.device,
                     &self.bgl,
@@ -1905,6 +1944,7 @@ impl GpuFold {
                         &self.comp,
                         &self.stats,
                         &self.glint,
+                        relative,
                     ],
                 )
             })
@@ -2200,6 +2240,7 @@ impl GpuFold {
                 true,
             );
         }
+        self.reset_relative();
         self.submit(rec);
         self.pending_reset[self.target] = false;
     }
@@ -2402,6 +2443,10 @@ impl GpuFold {
                 if k > 0 {
                     rec.reduce(l.scratch, l.ev_a, sizes[k - 1], l.ev_b);
                 }
+                if k == 1 {
+                    // Level 0's evidence alone, before level 1 adds its own.
+                    rec.relative_start(l, l.ev_b);
+                }
             }
             let flags = u32::from(k == 0)
                 | if self.ensemble { 2 } else { 0 }
@@ -2424,6 +2469,7 @@ impl GpuFold {
                 px,
             );
             rec.accum(l, l.weight, k, self.support_target(k));
+            rec.relative_add(l, l.weight, k);
         }
         // The base band: the coarsest band's weight reduced once, or zero.
         let base = sizes[nb];
@@ -2433,6 +2479,7 @@ impl GpuFold {
             rec.fill(l.coarse, base.pixels(), 0.0, false);
         }
         rec.accum(l, l.coarse, nb, self.support_target(nb));
+        rec.relative_add(l, l.coarse, nb);
     }
 
     /// Where level `k`'s admission map goes and its lattice, when enabled
@@ -4292,6 +4339,10 @@ impl GpuFold {
             let lv = &l.plane_lv[c];
             for (k, size) in l.sizes.iter().enumerate() {
                 let i = k * l.planes + c;
+                let to = [lv[k], l.var_lv[k], plan.blends[k].is_some() as u32];
+                if rec.relative_resolve(l, k, c, to, plan.inv_n) {
+                    continue;
+                }
                 rec.push(
                     Kernel::Resolve,
                     Params {
@@ -4378,9 +4429,7 @@ impl GpuFold {
             regions.push((hi, n0, code(ops.hi)));
         }
         // The planes' pyramids are contiguous in the work arena.
-        let last = l.sizes.len() - 1;
-        let staging = l.plane_lv[0][0];
-        let room = (l.plane_lv[l.planes - 1][last] - staging) as usize + l.sizes[last].pixels();
+        let (staging, room) = self.planes_room();
         self.select_accumulator(0);
         for (offset, len, op) in regions {
             let (bank, start) = acc_bank(offset);
@@ -4413,12 +4462,21 @@ impl GpuFold {
                 done += n;
             }
         }
-        Ok(())
+        self.join_relative()
     }
 
     /// Read `regions` of the work arena (offset, length in floats) back to
     /// the host, pieces in flight as `read_chunk` reads totals.
     fn read_work(&self, regions: &[(u32, usize)]) -> Result<Vec<Vec<f32>>, String> {
+        self.read_buffer(&self.work, regions)
+    }
+
+    /// [`Self::read_work`] from any of the fold's buffers.
+    fn read_buffer(
+        &self,
+        source: &wgpu::Buffer,
+        regions: &[(u32, usize)],
+    ) -> Result<Vec<Vec<f32>>, String> {
         const PIECE: usize = 16 << 20;
         const IN_FLIGHT: usize = 4;
         let mut out: Vec<Vec<f32>> = regions
@@ -4458,7 +4516,7 @@ impl GpuFold {
                     label: Some("fold-finish-readback"),
                 });
             encoder.copy_buffer_to_buffer(
-                &self.work,
+                source,
                 (u64::from(regions[r].0) + start as u64) * 4,
                 readback,
                 0,
@@ -4673,6 +4731,9 @@ impl GpuFold {
             if k + buffers.len() < pieces.len() {
                 queued.push_back(submit(k + buffers.len()));
             }
+        }
+        if !partial {
+            self.read_relative(merge, ops.is_some())?;
         }
         self.pending_reset[self.target] = true;
         Ok(())

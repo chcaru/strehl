@@ -1,0 +1,87 @@
+unjudged blocks: 406 (the review had 406), held dark: 5217 (5217)
+default                              E 0.203 light 0.1445 | lost: kept 0.27 0.23, E 0.68 0.71 | under 0.6: E 0.36 0.37 | held: further 0.00 %, light off 0.012 0.015 | black [9559, 15116, 6213] | ground 1.000, 99.9 % 1.000, ring 1.000
+exact 2-base                         E 0.105 light 0.0466 | lost: kept 0.91 0.99, E 0.18 0.16 | under 0.6: E 0.13 0.09 | held: further 0.46 %, light off 0.011 0.014 | black [4889, 15343, 6748] | ground 1.007, 99.9 % 1.004, ring 0.960
+nodes1 2-base, no split              E 0.104 light 0.0464 | lost: kept 0.95 1.00, E 0.17 0.16 | under 0.6: E 0.12 0.09 | held: further 0.44 %, light off 0.011 0.014 | black [4655, 15281, 6769] | ground 1.006, 99.9 % 1.004, ring 0.959
+nodes2 2-base, tail 0.25             E 0.127 light 0.0713 | lost: kept 0.44 0.46, E 0.48 0.50 | under 0.6: E 0.18 0.14 | held: further 0.44 %, light off 0.011 0.014 | black [6420, 15471, 6722] | ground 1.006, 99.9 % 1.004, ring 0.960
+nodes2 2-base, tail 0.4              E 0.168 light 0.1294 | lost: kept 0.32 0.25, E 0.62 0.66 | under 0.6: E 0.27 0.29 | held: further 0.29 %, light off 0.011 0.014 | black [8175, 15662, 6558] | ground 1.001, 99.9 % 1.003, ring 0.964
+exact 2-4                            E 0.119 light 0.0603 | lost: kept 0.90 0.97, E 0.20 0.19 | under 0.6: E 0.14 0.13 | held: further 0.35 %, light off 0.011 0.014 | black [5412, 14604, 6264] | ground 1.000, 99.9 % 1.000, ring 0.994
+exact 2-base, ramp 0.35              E 0.102 light 0.0430 | lost: kept 0.96 0.99, E 0.14 0.16 | under 0.6: E 0.11 0.09 | held: further 0.54 %, light off 0.011 0.014 | black [3624, 15342, 7111] | ground 1.003, 99.9 % 1.000, ring 0.952
+exact 2-4, ramp 0.35                 E 0.117 light 0.0568 | lost: kept 0.93 0.97, E 0.17 0.19 | under 0.6: E 0.13 0.13 | held: further 0.33 %, light off 0.011 0.013 | black [4221, 14561, 6285] | ground 1.000, 99.9 % 1.000, ring 0.993
+nodes4 2-base, planes off +10        E 0.363 light 0.1296 | lost: kept 0.72 0.47, E 0.44 0.68 | under 0.6: E 0.38 0.37 | held: further 96.30 %, light off 0.089 0.119 | black [4047, 8368, 1518] | ground 1.029, 99.9 % 1.168, ring 3.301
+nodes4 2-base, planes off -10        E 0.361 light 0.1053 | lost: kept 0.68 0.46, E 0.44 0.69 | under 0.6: E 0.37 0.38 | held: further 96.57 %, light off 0.093 0.110 | black [3656, 9167, 4190] | ground 1.253, 99.9 % 3.116, ring 2.893
+nodes4 2-base, planes off +20        E 0.363 light 0.2366 | lost: kept 0.77 0.36, E 0.54 0.78 | under 0.6: E 0.42 0.42 | held: further 88.10 %, light off 0.199 0.226 | black [3282, 4367, 631] | ground 1.099, 99.9 % 1.592, ring 3.703
+nodes4 2-base, planes off -20        E 0.376 light 0.2414 | lost: kept 0.76 0.35, E 0.55 0.71 | under 0.6: E 0.42 0.42 | held: further 90.26 %, light off 0.223 0.239 | black [2950, 4835, 4671] | ground 1.471, 99.9 % 3.195, ring 3.125
+nodes4 2-4, planes off +10           E 0.364 light 0.1380 | lost: kept 0.58 0.43, E 0.47 0.69 | under 0.6: E 0.39 0.37 | held: further 95.94 %, light off 0.083 0.112 | black [4945, 10727, 1616] | ground 1.004, 99.9 % 1.152, ring 3.391
+nodes4 2-4, planes off -10           E 0.365 light 0.1127 | lost: kept 0.58 0.41, E 0.47 0.70 | under 0.6: E 0.38 0.38 | held: further 95.67 %, light off 0.081 0.105 | black [5198, 11306, 3173] | ground 1.002, 99.9 % 1.200, ring 2.626
+nodes4 2-4, planes off +20           E 0.364 light 0.2159 | lost: kept 0.44 0.33, E 0.58 0.80 | under 0.6: E 0.46 0.42 | held: further 87.71 %, light off 0.155 0.189 | black [5288, 9308, 913] | ground 1.013, 99.9 % 1.470, ring 3.763
+nodes4 2-4, planes off -20           E 0.379 light 0.2117 | lost: kept 0.40 0.31, E 0.62 0.78 | under 0.6: E 0.48 0.41 | held: further 87.52 %, light off 0.167 0.199 | black [5988, 9710, 3193] | ground 1.008, 99.9 % 1.709, ring 2.574
+nodes2 2-base, ramp 0.35             E 0.103 light 0.0434 | lost: kept 0.98 0.99, E 0.15 0.16 | under 0.6: E 0.11 0.09 | held: further 0.48 %, light off 0.011 0.014 | black [3771, 15343, 7104] | ground 0.999, 99.9 % 1.000, ring 0.952
+nodes2 2-4, ramp 0.35                E 0.116 light 0.0590 | lost: kept 0.93 0.97, E 0.17 0.19 | under 0.6: E 0.13 0.12 | held: further 0.35 %, light off 0.011 0.014 | black [4308, 14603, 6287] | ground 1.000, 99.9 % 1.000, ring 0.992
+exact 2-4, r0 0.4 (yardstick)        E 0.121 light 0.0631 | lost: kept 0.88 0.96, E 0.22 0.19 | under 0.6: E 0.14 0.13 | held: further 0.33 %, light off 0.011 0.014 | black [5643, 14607, 6255] | ground 1.000, 99.9 % 1.000, ring 0.995
+exact 2-base, as reviewed            E 0.105 light 0.0474 | lost: kept 0.92 0.99, E 0.18 0.16 | under 0.6: E 0.13 0.09 | held: further 0.50 %, light off 0.011 0.014 | black [4860, 15634, 6857] | ground 0.997, 99.9 % 0.996, ring 0.957
+exact 2-base, base once              E 0.105 light 0.0469 | lost: kept 0.92 0.99, E 0.18 0.16 | under 0.6: E 0.13 0.10 | held: further 0.52 %, light off 0.011 0.014 | black [4858, 15200, 6850] | ground 1.000, 99.9 % 0.997, ring 0.957
+nodes2 2-base                        E 0.103 light 0.0461 | lost: kept 0.95 0.99, E 0.18 0.16 | under 0.6: E 0.12 0.09 | held: further 0.44 %, light off 0.011 0.014 | black [4684, 15335, 6754] | ground 1.006, 99.9 % 1.004, ring 0.960
+nodes2 2-4                           E 0.117 light 0.0607 | lost: kept 0.90 0.97, E 0.20 0.19 | under 0.6: E 0.13 0.12 | held: further 0.36 %, light off 0.011 0.014 | black [5196, 14619, 6262] | ground 1.000, 99.9 % 1.000, ring 0.993
+nodes4 2-base                        E 0.103 light 0.0459 | lost: kept 0.95 0.99, E 0.17 0.16 | under 0.6: E 0.12 0.09 | held: further 0.46 %, light off 0.011 0.014 | black [4311, 15317, 6773] | ground 1.006, 99.9 % 1.004, ring 0.959
+nodes4 2-4                           E 0.117 light 0.0590 | lost: kept 0.91 0.97, E 0.19 0.18 | under 0.6: E 0.13 0.12 | held: further 0.35 %, light off 0.011 0.014 | black [4815, 14559, 6263] | ground 1.000, 99.9 % 1.000, ring 0.994
+nodes2 2-base, no split              E 0.104 light 0.0461 | lost: kept 0.95 0.99, E 0.17 0.16 | under 0.6: E 0.12 0.09 | held: further 0.46 %, light off 0.011 0.013 | black [4481, 15268, 6765] | ground 1.006, 99.9 % 1.004, ring 0.959
+nodes2 2-4, no split                 E 0.117 light 0.0588 | lost: kept 0.91 0.97, E 0.18 0.18 | under 0.6: E 0.13 0.12 | held: further 0.36 %, light off 0.011 0.013 | black [4990, 14580, 6260] | ground 1.000, 99.9 % 1.000, ring 0.993
+nodes2 2-base, planes off +10        E 0.360 light 0.1240 | lost: kept 0.71 0.49, E 0.44 0.64 | under 0.6: E 0.37 0.37 | held: further 95.96 %, light off 0.087 0.117 | black [4344, 8443, 1563] | ground 1.028, 99.9 % 1.155, ring 3.210
+nodes2 2-base, planes off -10        E 0.359 light 0.1018 | lost: kept 0.68 0.47, E 0.44 0.69 | under 0.6: E 0.37 0.37 | held: further 96.30 %, light off 0.090 0.108 | black [3865, 9181, 4237] | ground 1.216, 99.9 % 3.097, ring 2.835
+nodes2 2-base, planes off +20        E 0.349 light 0.2290 | lost: kept 0.77 0.36, E 0.54 0.78 | under 0.6: E 0.42 0.43 | held: further 88.02 %, light off 0.197 0.224 | black [3435, 4323, 861] | ground 1.099, 99.9 % 1.610, ring 3.549
+nodes2 2-base, planes off -20        E 0.373 light 0.2346 | lost: kept 0.75 0.36, E 0.52 0.70 | under 0.6: E 0.42 0.41 | held: further 90.30 %, light off 0.221 0.237 | black [3004, 5038, 4654] | ground 1.476, 99.9 % 3.115, ring 3.071
+nodes2 2-4, planes off +10           E 0.359 light 0.1349 | lost: kept 0.58 0.44, E 0.49 0.67 | under 0.6: E 0.38 0.36 | held: further 95.51 %, light off 0.083 0.110 | black [5310, 10844, 1653] | ground 1.003, 99.9 % 1.138, ring 3.304
+nodes2 2-4, planes off -10           E 0.361 light 0.1092 | lost: kept 0.56 0.43, E 0.47 0.70 | under 0.6: E 0.39 0.38 | held: further 95.30 %, light off 0.078 0.103 | black [5445, 11314, 3227] | ground 1.002, 99.9 % 1.184, ring 2.571
+nodes2 2-4, planes off +20           E 0.358 light 0.2115 | lost: kept 0.44 0.33, E 0.59 0.78 | under 0.6: E 0.45 0.43 | held: further 87.39 %, light off 0.153 0.186 | black [5537, 9351, 979] | ground 1.013, 99.9 % 1.476, ring 3.654
+nodes2 2-4, planes off -20           E 0.375 light 0.2104 | lost: kept 0.39 0.31, E 0.61 0.77 | under 0.6: E 0.48 0.41 | held: further 87.52 %, light off 0.165 0.198 | black [6123, 9782, 3186] | ground 1.006, 99.9 % 1.605, ring 2.530
+exact 2-4, planes off +10            E 0.385 light 0.1352 | lost: kept 0.53 0.70, E 0.50 0.49 | under 0.6: E 0.41 0.38 | held: further 97.26 %, light off 0.082 0.113 | black [5983, 11345, 1685] | ground 1.002, 99.9 % 1.142, ring 3.418
+exact 2-4, planes off -10            E 0.385 light 0.1111 | lost: kept 0.55 0.74, E 0.47 0.48 | under 0.6: E 0.39 0.40 | held: further 97.28 %, light off 0.082 0.105 | black [5897, 11799, 3043] | ground 1.001, 99.9 % 1.201, ring 2.867
+exact 2-4, planes off +20            E 0.503 light 0.2223 | lost: kept 0.42 0.50, E 0.62 0.81 | under 0.6: E 0.55 0.50 | held: further 98.73 %, light off 0.187 0.245 | black [7373, 11035, 1417] | ground 1.012, 99.9 % 1.342, ring 4.821
+exact 2-4, planes off -20            E 0.509 light 0.2262 | lost: kept 0.39 0.44, E 0.62 0.72 | under 0.6: E 0.56 0.48 | held: further 98.73 %, light off 0.187 0.240 | black [8019, 11562, 3300] | ground 1.006, 99.9 % 1.352, ring 3.509
+
+nodes1 2-base, no split              all lines hold
+      1 E 0.1041 (<= 0.11); 1 light 0.04644 (<= 0.052); 2 held further off 0.004409 (<= 0.02); 2 black r0 4655 (<= 4987); 2 black r1 1.528e+04 (<= 1.565e+04); 2 black r2 6769 (<= 6883); 2 ground 0.001104 (<= 0.02); 2 ground 99.9 % 0.0001728 (<= 0.02); 2 ring 0.9992 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.004409 (<= 0.05); 3 lines, widest of nine 0.0009849 (<= 0.005)
+nodes2 2-base, tail 0.25             NOT: 1 E 0.1265 (line <= 0.11); 1 light 0.07129 (line <= 0.052); 2 black r0 6420 (line <= 4987)
+      1 E 0.1265 (<= 0.11); 1 light 0.07129 (<= 0.052); 2 held further off 0.004409 (<= 0.02); 2 black r0 6420 (<= 4987); 2 black r1 1.547e+04 (<= 1.565e+04); 2 black r2 6722 (<= 6883); 2 ground 0.0002589 (<= 0.02); 2 ground 99.9 % 5.908e-05 (<= 0.02); 2 ring 1.001 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.007859 (<= 0.05); 3 lines, widest of nine 0.0005756 (<= 0.005)
+nodes2 2-base, tail 0.4              NOT: 1 E 0.1684 (line <= 0.11); 1 light 0.1294 (line <= 0.052); 2 black r0 8175 (line <= 4987); 2 black r1 1.566e+04 (line <= 1.565e+04); 3 held blocks over half the noise from the exact rule 0.0529 (line <= 0.05)
+      1 E 0.1684 (<= 0.11); 1 light 0.1294 (<= 0.052); 2 held further off 0.002875 (<= 0.02); 2 black r0 8175 (<= 4987); 2 black r1 1.566e+04 (<= 1.565e+04); 2 black r2 6558 (<= 6883); 2 ground 0.005659 (<= 0.02); 2 ground 99.9 % 0.00154 (<= 0.02); 2 ring 1.004 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.0529 (<= 0.05); 3 lines, widest of nine 0.002545 (<= 0.005)
+nodes4 2-base, planes off +10        fails, as it must
+nodes4 2-base, planes off -10        fails, as it must
+nodes4 2-base, planes off +20        fails, as it must
+nodes4 2-base, planes off -20        fails, as it must
+nodes4 2-4, planes off +10           fails, as it must
+nodes4 2-4, planes off -10           fails, as it must
+nodes4 2-4, planes off +20           fails, as it must
+nodes4 2-4, planes off -20           fails, as it must
+nodes2 2-base, ramp 0.35             NOT: 2 black r0 3771 (line <= 3696)
+      1 E 0.1027 (<= 0.11); 1 light 0.04345 (<= 0.052); 2 held further off 0.004792 (<= 0.02); 2 black r0 3771 (<= 3696); 2 black r1 1.534e+04 (<= 1.565e+04); 2 black r2 7104 (<= 7253); 2 ground 0.003121 (<= 0.02); 2 ground 99.9 % 2.136e-05 (<= 0.02); 2 ring 1 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.0023 (<= 0.05); 3 lines, widest of nine 0.0003167 (<= 0.005)
+nodes2 2-4, ramp 0.35                NOT: 2 black r0 4308 (line <= 4305)
+      1 E 0.116 (<= 0.1267); 1 light 0.05903 (<= 0.06182); 2 held further off 0.00345 (<= 0.02); 2 black r0 4308 (<= 4305); 2 black r1 1.46e+04 (<= 1.485e+04); 2 black r2 6287 (<= 6411); 2 ground 2.221e-05 (<= 0.02); 2 ground 99.9 % 7.914e-07 (<= 0.02); 2 ring 0.9998 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.0023 (<= 0.05); 3 lines, widest of nine 0.0003322 (<= 0.005)
+exact 2-4, r0 0.4 (yardstick)        NOT: 2 black r0 5643 (line <= 5520)
+      1 E 0.1206 (<= 0.1294); 1 light 0.06315 (<= 0.0653); 2 held further off 0.003259 (<= 0.02); 2 black r0 5643 (<= 5520); 2 black r1 1.461e+04 (<= 1.49e+04); 2 black r2 6255 (<= 6389); 2 ground 5.658e-06 (<= 0.02); 2 ground 99.9 % 0 (<= 0.02); 2 ring 1.001 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.004984 (<= 0.05); 3 lines, widest of nine 0.001239 (<= 0.005)
+nodes2 2-base                        all lines hold
+      1 E 0.1035 (<= 0.11); 1 light 0.04611 (<= 0.052); 2 held further off 0.004409 (<= 0.02); 2 black r0 4684 (<= 4987); 2 black r1 1.534e+04 (<= 1.565e+04); 2 black r2 6754 (<= 6883); 2 ground 0.0002256 (<= 0.02); 2 ground 99.9 % 5.916e-05 (<= 0.02); 2 ring 1 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.001725 (<= 0.05); 3 lines, widest of nine 0.0003186 (<= 0.005)
+nodes2 2-4                           all lines hold
+      1 E 0.1167 (<= 0.1294); 1 light 0.06074 (<= 0.0653); 2 held further off 0.003642 (<= 0.02); 2 black r0 5196 (<= 5520); 2 black r1 1.462e+04 (<= 1.49e+04); 2 black r2 6262 (<= 6389); 2 ground 5.658e-06 (<= 0.02); 2 ground 99.9 % 0 (<= 0.02); 2 ring 0.9999 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.001725 (<= 0.05); 3 lines, widest of nine 0.0003324 (<= 0.005)
+nodes4 2-base                        all lines hold
+      1 E 0.103 (<= 0.11); 1 light 0.04585 (<= 0.052); 2 held further off 0.0046 (<= 0.02); 2 black r0 4311 (<= 4987); 2 black r1 1.532e+04 (<= 1.565e+04); 2 black r2 6773 (<= 6883); 2 ground 0.0001473 (<= 0.02); 2 ground 99.9 % 3.529e-05 (<= 0.02); 2 ring 0.9994 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.001342 (<= 0.05); 3 lines, widest of nine 0.0002463 (<= 0.005)
+nodes4 2-4                           all lines hold
+      1 E 0.1167 (<= 0.1294); 1 light 0.05898 (<= 0.0653); 2 held further off 0.00345 (<= 0.02); 2 black r0 4815 (<= 5520); 2 black r1 1.456e+04 (<= 1.49e+04); 2 black r2 6263 (<= 6389); 2 ground 3.154e-05 (<= 0.02); 2 ground 99.9 % 0 (<= 0.02); 2 ring 1 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.001342 (<= 0.05); 3 lines, widest of nine 0.000205 (<= 0.005)
+nodes2 2-base, no split              all lines hold
+      1 E 0.1036 (<= 0.11); 1 light 0.04613 (<= 0.052); 2 held further off 0.0046 (<= 0.02); 2 black r0 4481 (<= 4987); 2 black r1 1.527e+04 (<= 1.565e+04); 2 black r2 6765 (<= 6883); 2 ground 0.0005411 (<= 0.02); 2 ground 99.9 % 1.599e-05 (<= 0.02); 2 ring 0.9997 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.0023 (<= 0.05); 3 lines, widest of nine 0.000298 (<= 0.005)
+nodes2 2-4, no split                 all lines hold
+      1 E 0.1168 (<= 0.1294); 1 light 0.05882 (<= 0.0653); 2 held further off 0.003642 (<= 0.02); 2 black r0 4990 (<= 5520); 2 black r1 1.458e+04 (<= 1.49e+04); 2 black r2 6260 (<= 6389); 2 ground 5.658e-06 (<= 0.02); 2 ground 99.9 % 0 (<= 0.02); 2 ring 0.9999 (<= 1.02); 3 held blocks over half the noise from the exact rule 0.0023 (<= 0.05); 3 lines, widest of nine 0.0002236 (<= 0.005)
+nodes2 2-base, planes off +10        fails, as it must
+nodes2 2-base, planes off -10        fails, as it must
+nodes2 2-base, planes off +20        fails, as it must
+nodes2 2-base, planes off -20        fails, as it must
+nodes2 2-4, planes off +10           fails, as it must
+nodes2 2-4, planes off -10           fails, as it must
+nodes2 2-4, planes off +20           fails, as it must
+nodes2 2-4, planes off -20           fails, as it must
+exact 2-4, planes off +10            fails, as it must
+exact 2-4, planes off -10            fails, as it must
+exact 2-4, planes off +20            fails, as it must
+exact 2-4, planes off -20            fails, as it must
+
+levels: E 0.103 (to the base) and 0.117 (2 to 4), light 0.0461 and 0.0607: not equal by the line written beforehand

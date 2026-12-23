@@ -1,0 +1,29 @@
+     2 nodes an octave, k 16, r0 0.50: acts as r0 0.403 to 0.533; g at r 0.05 to 0.12 at most 2^-48 (exact rule at 0.12: 2^-33)
+     2 nodes an octave, k 16, r0 0.35: acts as r0 0.282 to 0.373; g at r 0.05 to 0.12 at most 2^-40 (exact rule at 0.12: 2^-25)
+     2 nodes an octave, k 32, r0 0.50: acts as r0 0.375 to 0.523; g at r 0.05 to 0.12 at most 2^-96 (exact rule at 0.12: 2^-66)
+     4 nodes an octave, k 16, r0 0.50: acts as r0 0.461 to 0.521; g at r 0.05 to 0.12 at most 2^-48 (exact rule at 0.12: 2^-33)
+     4 nodes an octave, k 16, r0 0.35: acts as r0 0.323 to 0.365; g at r 0.05 to 0.12 at most 2^-40 (exact rule at 0.12: 2^-25)
+     4 nodes an octave, k 32, r0 0.50: acts as r0 0.440 to 0.516; g at r 0.05 to 0.12 at most 2^-96 (exact rule at 0.12: 2^-66)
+     2 nodes an octave, no split (control), k 16, r0 0.50: acts as r0 0.417 to 0.625; g at r 0.05 to 0.12 at most 2^-48 (exact rule at 0.12: 2^-33)
+     2 nodes an octave, no split (control), k 16, r0 0.35: acts as r0 0.292 to 0.437; g at r 0.05 to 0.12 at most 2^-40 (exact rule at 0.12: 2^-25)
+     2 nodes an octave, no split (control), k 32, r0 0.50: acts as r0 0.417 to 0.625; g at r 0.05 to 0.12 at most 2^-96 (exact rule at 0.12: 2^-66)
+ok   two an octave: 0.40 to 0.53, as the design note derived
+ok   four an octave: 0.46 to 0.52, as the design note derived
+ok   without the split the range is wider: 1.50 against 1.32
+ok   2 an octave, in plane order, one stack: at most 0.00023 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 19 nodes)
+ok   2 an octave, in plane order, two halves: at most 0.00031 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 19 nodes)
+ok   2 an octave, reversed, one stack: at most 0.00026 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 19 nodes)
+ok   2 an octave, reversed, two halves: at most 0.00031 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 19 nodes)
+ok   2 an octave, dealt anew, one stack: at most 0.00026 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 19 nodes)
+ok   2 an octave, dealt anew, two halves: at most 0.00025 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 19 nodes)
+ok   4 an octave, in plane order, one stack: at most 0.00030 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 38 nodes)
+ok   4 an octave, in plane order, two halves: at most 0.00024 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 38 nodes)
+ok   4 an octave, reversed, one stack: at most 0.00024 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 38 nodes)
+ok   4 an octave, reversed, two halves: at most 0.00024 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 38 nodes)
+ok   4 an octave, dealt anew, one stack: at most 0.00022 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 38 nodes)
+ok   4 an octave, dealt anew, two halves: at most 0.00022 DN from the sum that knows M (bands of 400 DN rms; M climbs up to 38 nodes)
+ok   under the ramp the result is today's, to the bit
+ok   measure of lines: no lines reads 0.0002 (limit 0.005)
+ok   measure of lines: lines of 1 % beside each node reads 0.0100 (limit 0.005)
+ok   measure of lines: a waving of 1 % between nodes reads 0.0075 (limit 0.005)
+self-check: all ok

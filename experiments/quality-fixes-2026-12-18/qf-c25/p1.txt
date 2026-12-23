@@ -1,0 +1,16 @@
+# Candidate 25, the package's own strehl-cli.exe. The rule on the device fold and the CPU fold, then the switches together.
+stack may-temporal-on pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relative STREHL_TEMPORAL_ENERGY=on      # stops
+stack may-temporal-typo pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relative STREHL_TEMPORAL_ENERGY=onn      # stops
+stack may-typo pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relativ      # stops
+stack may-empty pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=      # stops or as unset
+stack r-p1 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt cache=pr1 STREHL_PYRAMID_COARSE_EVIDENCE=relative      # 63b6f844a6dc0083
+stack r-p1-then-unset pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt cache=pr1      # d8cc0d6c4dcadf16
+stack c-n11-device pkg C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392 cache=pc1 STREHL_PYRAMID_COARSE_EVIDENCE=relative      # no value yet
+stack c-n11-cpu pkg C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392 cache=pc2 STREHL_PYRAMID_COARSE_EVIDENCE=relative STREHL_GPU_FOLD=off      # as the line above
+stack r-ggs pkg D:/StrehlCaptures/stack-1796516720085-650 map=C:/strehl-scratch/impl/qf-restack/work/ggs/stack-1796516720085-650-2983e982cdb80a04.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relative      # f701f9b6987ff075
+stack r-dfly pkg D:/StrehlCaptures/stack-1795713444768-14989 map=C:/strehl-scratch/impl/qf-restack/work/dfly/stack-1795713444768-14989-6ecc1f665f527de2.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relative      # 7604644d4cfde9a6
+stack r-gs pkg D:/StrehlCaptures/stack-1796268703331-23913 map=C:/strehl-scratch/impl/qf-restack/work/gs/stack-1796268703331-23913-61270763f2a1c311.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relative      # a56a529ffdb90b84
+stack s-three-1 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=pt3 STREHL_PYRAMID_COARSE_EVIDENCE=relative STREHL_HOT_SITES=stack STREHL_SITE_HITS=reject      # no value yet
+stack s-three-2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=pt3 STREHL_PYRAMID_COARSE_EVIDENCE=relative STREHL_HOT_SITES=stack STREHL_SITE_HITS=reject      # the same
+stack s-three-then-unset pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=pt3      # 66d7ee0917e0b69e
+stack s-rule-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 STREHL_PYRAMID_COARSE_EVIDENCE=relative      # no value yet

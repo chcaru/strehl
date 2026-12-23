@@ -1,0 +1,92 @@
+{
+ "default": {
+  "black": 15116,
+  "seconds": 0.0,
+  "of": null
+ },
+ "exact 2-4": {
+  "black": 14604,
+  "seconds": 1.3,
+  "of": null
+ },
+ "exact 2-base, ramp 0.35": {
+  "black": 15342,
+  "seconds": 1.3,
+  "of": null
+ },
+ "exact 2-4, ramp 0.35": {
+  "black": 14561,
+  "seconds": 1.3,
+  "of": null
+ },
+ "nodes4 2-base, planes off +10": {
+  "black": 8368,
+  "seconds": 1.2,
+  "of": null
+ },
+ "nodes4 2-base, planes off -10": {
+  "black": 9167,
+  "seconds": 1.1,
+  "of": null
+ },
+ "nodes4 2-base, planes off +20": {
+  "black": 4367,
+  "seconds": 1.2,
+  "of": null
+ },
+ "nodes4 2-base, planes off -20": {
+  "black": 4835,
+  "seconds": 1.1,
+  "of": null
+ },
+ "nodes4 2-4, planes off +10": {
+  "black": 10727,
+  "seconds": 1.1,
+  "of": null
+ },
+ "nodes4 2-4, planes off -10": {
+  "black": 11306,
+  "seconds": 1.1,
+  "of": null
+ },
+ "nodes4 2-4, planes off +20": {
+  "black": 9308,
+  "seconds": 1.1,
+  "of": null
+ },
+ "nodes4 2-4, planes off -20": {
+  "black": 9710,
+  "seconds": 1.0,
+  "of": null
+ },
+ "nodes2 2-base, ramp 0.35": {
+  "black": 15343,
+  "seconds": 0.8,
+  "of": "exact 2-base, ramp 0.35",
+  "lines": {
+   "2": 0.00022673705566211844,
+   "3": 0.00029055239086173135,
+   "4": 0.00031671062209781553
+  }
+ },
+ "nodes2 2-4, ramp 0.35": {
+  "black": 14603,
+  "seconds": 0.7,
+  "of": "exact 2-4, ramp 0.35",
+  "lines": {
+   "2": 0.000220368547586558,
+   "3": 0.0002795680220357699,
+   "4": 0.0003321761101302556
+  }
+ },
+ "exact 2-4, r0 0.4 (yardstick)": {
+  "black": 14607,
+  "seconds": 1.3,
+  "of": "exact 2-4",
+  "lines": {
+   "2": 0.0002742191420406215,
+   "3": 0.00045523027949190276,
+   "4": 0.000426461430977243
+  }
+ }
+}

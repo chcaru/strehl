@@ -528,6 +528,7 @@ impl StackGroups {
             "groups": self.records().iter().map(GroupRecord::json).collect::<Vec<_>>(),
         });
         name_repairs(&mut doc);
+        crate::merge_cmd::coarse_evidence::name_in_record(&mut doc);
         std::fs::write(&path, serde_json::to_string_pretty(&doc)? + "\n")
             .with_context(|| path.display().to_string())?;
         Ok(path)
@@ -570,6 +571,32 @@ mod tests {
             hot(&|| crate::site_hits::with_reject_keys(named)),
             json!({"version": 2, "site_hits": "reject", "hot_sites": "stack"})
         );
+    }
+
+    /// The file a render writes names all three trial settings, those of the
+    /// samples and that of the merge.
+    #[test]
+    fn the_written_record_names_all_three_trial_settings() {
+        let dir = std::env::temp_dir().join(format!("strehl-record-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let groups = crate::pixel_shift_cmd::tests::passing_stack_of(&std::array::from_fn(|k| {
+            dir.join(format!("f{k}.ARW"))
+        }));
+        let written = || -> Value {
+            let path = groups.write_records(&dir, &dir.join("out.tiff")).unwrap();
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+        };
+        let named = |doc: &Value| {
+            ["site_hits", "hot_sites", "coarse_evidence"].map(|k| doc.get(k).is_some())
+        };
+        assert_eq!(named(&written()), [false; 3]);
+        let all = crate::hot_sites::with_identity("map", || {
+            crate::site_hits::with_reject_keys(|| {
+                crate::merge_cmd::coarse_evidence::with_rule(written)
+            })
+        });
+        assert_eq!(named(&all), [true; 3]);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// Per-member capture times from the journal's shape (as the frontier

@@ -1,6 +1,9 @@
 //! The GPU fold against the CPU fold, bit for bit. Needs a Vulkan GPU with f64,
 //! so it is ignored by default: `cargo test -p strehl-gpu -- --ignored`.
-use strehl_core::pyramid::{BandMerge, FrameWorkspace, MergeConfig, Workspace, level_sizes};
+use strehl_core::evidence_slots::{NODES_PER_OCTAVE, SLOTS, node_under};
+use strehl_core::pyramid::{
+    BandMerge, FrameWorkspace, MergeConfig, RelativeEvidence, Workspace, level_sizes,
+};
 use strehl_gpu::GpuFold;
 
 struct Rng(u64);
@@ -495,4 +498,277 @@ fn device_finish(planes: usize, lift: bool, hull: bool) {
     assert_eq!(report, plan.report, "absorbed: ensemble report differs");
     assert_eq!(a.averaged_fraction(), even.averaged_fraction());
     assert_eq!(a.frames(), even.frames());
+}
+
+/// Frames whose fine detail grows, so that the greatest evidence passes several
+/// nodes after sums stand in them, and one last frame without any. A third of
+/// the picture is flat: there the rule has not come in, and between the two it
+/// is on its ramp.
+fn growing_frame(
+    planes: usize,
+    w: usize,
+    h: usize,
+    f: usize,
+    half: usize,
+    rng: &mut Rng,
+) -> Vec<Vec<f32>> {
+    let height = [2.0f32, 40.0, 7.0, 90.0, 300.0, 20.0, 1500.0, 700.0, 0.0][f % 9];
+    // Each half-stack is the stronger one in its own half of the picture.
+    let weak = |y: usize| if (y < h / 2) == (half == 0) { 1.0 } else { 0.1 };
+    (0..planes)
+        .map(|c| {
+            (0..w * h)
+                .map(|i| {
+                    let (x, y) = ((i % w) as f32, (i / w) as f32);
+                    let into = (x / w as f32 - 0.3).max(0.0);
+                    let fine = (x * 2.1 + c as f32).sin() * (y * 1.7).cos();
+                    let coarse = ((x + 9.0 * f as f32) * 0.11).sin() * (y * 0.13).cos();
+                    let noise = (rng.next() - 0.5) * 30.0 * (0.3 + into);
+                    let v = 900.0 + 120.0 * coarse + weak(i / w) * height * into * fine + noise;
+                    v.round().max(0.0)
+                })
+                .collect()
+        })
+        .collect()
+}
+
+fn kept_bits(m: &BandMerge) -> Vec<Vec<Vec<u32>>> {
+    m.relative_evidence_kept()
+        .iter()
+        .map(|l| {
+            l.iter()
+                .map(|v| v.iter().map(|x| x.to_bits()).collect())
+                .collect()
+        })
+        .collect()
+}
+
+/// The rule of relative evidence (`strehl_core::evidence_slots`): two half-stacks
+/// folded on the device and on the CPU. Every slot and every greatest evidence
+/// read back, for a first chunk and a second one joined to it; each half
+/// finished under one greatest evidence; the two joined; all bit for bit.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn relative_evidence_folds_and_finishes_bit_identically() {
+    for (planes, lift) in [(12, true), (12, false), (4, true)] {
+        for coarsest in [None, Some(2), Some(3)] {
+            relative_evidence(planes, lift, coarsest, true);
+        }
+    }
+    // Joined without the halves' own finishes, so not shared before: only then
+    // does the join have to move the second half's nodes into its tail.
+    relative_evidence(12, true, None, false);
+}
+
+fn relative_evidence(planes: usize, lift: bool, coarsest: Option<usize>, share: bool) {
+    let (w, h, frames) = (321usize, 214usize, 18usize);
+    let what = format!("{planes} planes, lift {lift}, coarsest {coarsest:?}, share {share}");
+    let cfg = MergeConfig {
+        bands: 6,
+        relative_evidence: Some(RelativeEvidence {
+            coarsest,
+            ..RelativeEvidence::reviewed()
+        }),
+        ..Default::default()
+    };
+    let sizes = level_sizes(w, h, cfg.bands);
+    let mut rng = Rng(0x5EED_2026_1222_0C0A);
+    let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
+    let new = || BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let mut cpu = [new(), new()];
+    let mut counter = [new(), new()];
+    let mut gpu = GpuFold::new(&counter[0]).expect("GPU fold");
+    let one = gpu.device_bytes();
+    gpu.add_second_accumulator().expect("second accumulator");
+    let without = MergeConfig {
+        relative_evidence: None,
+        ..cfg
+    };
+    let plain = GpuFold::new(&BandMerge::new(w, h, planes, without)).expect("GPU fold");
+    let floats = 4 * counter[0].relative_evidence_floats() as u64;
+    let levels = counter[0].relative_evidence_levels();
+    let chain: u64 = (levels.start..levels.start + 2)
+        .filter_map(|k| sizes.get(k))
+        .map(|s| 4 * s.pixels() as u64)
+        .sum();
+    assert_eq!(one, plain.device_bytes() + floats + chain, "{what}");
+    assert_eq!(
+        one,
+        GpuFold::estimate_bytes(&new(), None).unwrap(),
+        "{what}"
+    );
+    // Both half-stacks, the slots of each among them.
+    let both = GpuFold::estimate_bytes_of(&new(), None, 2).unwrap();
+    assert_eq!(gpu.device_bytes(), both, "{what}");
+    drop(plain);
+    for c in &mut counter {
+        c.release_external_totals();
+    }
+    let mut fws = FrameWorkspace::new(&sizes, planes);
+    let mut ws = Workspace::new(&sizes);
+    let mut read: Vec<BandMerge> = Vec::new();
+    // Two chunks: the second is folded after a lazy reset, then joined on the
+    // host to the first (`absorb_chunk`); the CPU folds both in one merge each.
+    let mut chunk_cpu = [new(), new()];
+    for chunk in 0..2 {
+        for m in chunk_cpu.iter_mut().chain(counter.iter_mut()) {
+            m.reset_for_reuse();
+        }
+        for f in chunk * frames / 2..(chunk + 1) * frames / 2 {
+            let data = growing_frame(planes, w, h, f / 2 + 4 * chunk, f % 2, &mut rng);
+            let luma: Vec<f32> = data[1]
+                .iter()
+                .zip(&data[2])
+                .map(|(a, b)| 0.5 * (a + b))
+                .collect();
+            let var: Vec<f32> = luma.iter().map(|l| 0.05 * l.max(0.0) + 7.0).collect();
+            let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
+            let half = f % 2;
+            fws.next_frame();
+            chunk_cpu[half].add_frame_with_gain(&refs, &luma, &var, Some(&beta), &mut fws);
+            gpu.select_accumulator(half);
+            gpu.add_frame(&mut counter[half], &refs, &var, Some(&beta));
+        }
+        for half in 0..2 {
+            gpu.select_accumulator(half);
+            if chunk == 0 {
+                cpu[half].absorb(&chunk_cpu[half]);
+                let mut total = new();
+                gpu.finish_chunk(&mut total).expect("read the chunk back");
+                total.absorb_external_remainder(&counter[half], &gpu.null_levels(), true);
+                // A copy, so the CPU's is the chunk's own.
+                assert!(
+                    kept_bits(&chunk_cpu[half]) == kept_bits(&total),
+                    "{what}, half {half}: the slots differ"
+                );
+                read.push(total);
+            } else {
+                cpu[half].absorb(&chunk_cpu[half]);
+                gpu.absorb_chunk(&mut read[half])
+                    .expect("read the chunk back");
+                read[half].absorb_external_remainder(&counter[half], &gpu.null_levels(), false);
+            }
+        }
+    }
+    for half in 0..2 {
+        assert_same(
+            &mut cpu[half],
+            &mut read[half],
+            &format!("{what}, half {half}"),
+        );
+        assert!(
+            kept_bits(&cpu[half]) == kept_bits(&read[half]),
+            "{what}, half {half}: the joined slots differ"
+        );
+        assert_eq!(
+            bits(&cpu[half].finish(&mut ws)),
+            bits(&read[half].finish(&mut ws)),
+            "{what}, half {half}: finished on the host"
+        );
+    }
+    // The input reaches what it is made for: places before, on and past the
+    // ramp, and sums that were moved into the tail.
+    let kept = chunk_cpu[1].relative_evidence_kept();
+    let floor = cfg.gate;
+    let mut ramp = [0usize; 3];
+    let mut in_tail = 0usize;
+    for [greatest, sums] in &kept {
+        let each = sums.len() / greatest.len();
+        for (j, g) in greatest.iter().enumerate() {
+            let at = g / floor;
+            ramp[if at <= 0.7 {
+                0
+            } else {
+                1 + usize::from(at >= 1.4)
+            }] += 1;
+            let tail = j * each + (SLOTS - 1) * (1 + planes);
+            in_tail += usize::from(sums[tail] > 0.0 && node_under(*g) > node_under(2.0));
+        }
+    }
+    println!("{what}: under, on and past the ramp {ramp:?}; tail in use {in_tail}");
+    assert!(
+        ramp.iter().all(|n| *n > 20) && in_tail > 100,
+        "{ramp:?} {in_tail}"
+    );
+    const { assert!(NODES_PER_OCTAVE == 2) };
+
+    // The second chunk alone, still on the device, finished there.
+    let mut cpu = chunk_cpu;
+    let mut partial: Vec<BandMerge> = Vec::new();
+    for (half, counter) in counter.iter().enumerate() {
+        let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true).with_site_lift(lift);
+        gpu.select_accumulator(half);
+        gpu.finish_chunk_partial(&mut m)
+            .expect("read the chunk back");
+        m.absorb_external_remainder(counter, &gpu.null_levels(), true);
+        partial.push(m);
+    }
+    let alone = bits(&cpu[0].finish(&mut ws));
+    let finish = |gpu: &mut GpuFold, half: usize, m: &BandMerge| {
+        gpu.select_accumulator(half);
+        bits(&gpu.finish_planes(&m.finish_plan()).expect("device finish"))
+    };
+    assert_eq!(
+        alone,
+        finish(&mut gpu, 0, &partial[0]),
+        "{what}: a half alone"
+    );
+    if share {
+        let [a, b] = &mut cpu;
+        a.share_relative_evidence(b);
+        gpu.share_relative_evidence()
+            .expect("one greatest evidence");
+        for half in 0..2 {
+            let host = bits(&cpu[half].finish(&mut ws));
+            assert_eq!(
+                host,
+                finish(&mut gpu, half, &partial[half]),
+                "{what}, half {half}: finished planes differ"
+            );
+            // Sharing is seen by this comparison, or it could not fail without it.
+            assert!(
+                half == 1 || host != alone,
+                "{what}: sharing changed nothing"
+            );
+        }
+    }
+    let odd = partial.pop().expect("odd half");
+    let mut even = partial.pop().expect("even half");
+    gpu.absorb_second_accumulator().expect("device absorb");
+    even.absorb_device_finish(&odd);
+    let [mut a, b] = cpu;
+    a.absorb(&b);
+    let host = bits(&a.finish(&mut ws));
+    assert_eq!(host, finish(&mut gpu, 0, &even), "{what}: the whole");
+    let mut joined = new();
+    gpu.select_accumulator(0);
+    gpu.finish_chunk(&mut joined).expect("read the chunk back");
+    assert!(
+        kept_bits(&a) == kept_bits(&joined),
+        "{what}: the whole's slots"
+    );
+    // And the rule is in the picture at all.
+    let mut off = BandMerge::new(w, h, planes, without).with_site_lift(lift);
+    let (from, to) = (a.totals_mut(), off.totals_mut());
+    for (d, s) in [
+        (to.num, &*from.num),
+        (to.usum, &*from.usum),
+        (to.den, &*from.den),
+        (to.zmax, &*from.zmax),
+        (to.zsum, &*from.zsum),
+        (to.lsum, &*from.lsum),
+        (to.esum, &*from.esum),
+        (to.lo, &*from.lo),
+        (to.hi, &*from.hi),
+    ] {
+        d.clone_from_slice(s);
+    }
+    for _ in 0..a.frames() {
+        off.note_external_frame();
+    }
+    assert_ne!(
+        host,
+        bits(&off.finish(&mut ws)),
+        "{what}: the rule changed nothing"
+    );
 }

@@ -72,6 +72,8 @@ use crate::image_out;
 
 #[path = "merge_cmd/axial-colour.rs"]
 mod axial_colour;
+#[path = "merge_cmd/coarse-evidence.rs"]
+pub(crate) mod coarse_evidence;
 #[path = "merge_cmd/colour-carry.rs"]
 mod colour_carry;
 #[path = "merge_cmd/colour-components.rs"]
@@ -3199,6 +3201,7 @@ pub fn run(opts: &MergeOptions) -> Result<()> {
             "focus evidence requires --merge pyramid"
         );
     }
+    coarse_evidence::preflight(opts, opts.pyramid.bands)?;
     match opts.backend {
         MergeBackend::Pyramid => run_pyramid(opts),
         MergeBackend::Estimator => run_estimator(opts),
@@ -5656,6 +5659,19 @@ fn device_finish(
     }
 }
 
+/// [`BandMerge::share_relative_evidence`] of the device's two half-stacks,
+/// before either is finished; nothing without the rule.
+fn device_share_evidence(device: &mut FinishDevice) -> Result<()> {
+    #[cfg(feature = "gpu")]
+    {
+        device
+            .share_relative_evidence()
+            .map_err(|e| anyhow::anyhow!(e))
+    }
+    #[cfg(not(feature = "gpu"))]
+    match *device {}
+}
+
 /// The second half-stack's device totals absorbed into the first's.
 fn device_absorb(device: &mut FinishDevice) -> Result<()> {
     #[cfg(feature = "gpu")]
@@ -5847,16 +5863,21 @@ enum GpuFoldRequest {
 
 /// Whether the device folds bit for bit as the CPU does
 /// (`strehl_gpu::self_test`), recorded in `cache_root()/gpu/` per adapter,
-/// driver and shader.
+/// driver and shader; and, for a fold with the rule of relative evidence, that
+/// it folds the rule so too, recorded apart.
 #[cfg(feature = "gpu")]
-fn gpu_self_test() -> std::result::Result<(), String> {
+fn gpu_self_test(relative: bool) -> std::result::Result<(), String> {
     let dir = align_cmd::cache_root().join("gpu");
     strehl_gpu::set_pipeline_cache_dir(dir.clone());
-    strehl_gpu::self_test(Some(&dir))
+    strehl_gpu::self_test(Some(&dir))?;
+    if relative {
+        strehl_gpu::self_test_relative(Some(&dir))?;
+    }
+    Ok(())
 }
 
 #[cfg(not(feature = "gpu"))]
-fn gpu_self_test() -> std::result::Result<(), String> {
+fn gpu_self_test(_relative: bool) -> std::result::Result<(), String> {
     Err("this engine was built without the `gpu` feature".into())
 }
 
@@ -7057,7 +7078,7 @@ impl BandWorker {
                 depth_guide::ENV
             ))
         } else if request == GpuFoldRequest::Auto
-            && let Err(why) = gpu_self_test()
+            && let Err(why) = gpu_self_test(self.merge.config().relative_evidence.is_some())
         {
             Err(format!("the device's self-test: {why}"))
         } else {
@@ -7089,9 +7110,10 @@ impl BandWorker {
         let full = self.domain.full;
         let r = self.domain.rect;
         // X1 step 4: room on the device for this fold, before it allocates.
-        let estimate = strehl_gpu::GpuFold::estimate_bytes(
+        let estimate = strehl_gpu::GpuFold::estimate_bytes_of(
             &self.merge,
             prep_refusal.is_none().then_some((full.width, full.height)),
+            coarse_evidence::room_accumulators(self.merge.config(), self.alt.is_some()),
         )?;
         gpu_lost::room_refusal(estimate)?;
         let gpu = match prep_refusal {
@@ -10929,8 +10951,9 @@ fn run_pyramid_prepared_with_sensor(
     if align_cmd::direct_cfa::enabled()? {
         align_cmd::direct_cfa::validate_domain(paths, alignment.as_ref().map(|(map, _, _)| map), domain.rect)?;
     }
+    coarse_evidence::preflight(opts, sizes.len() - 1)?;
     #[cfg_attr(not(feature = "temporal-energy"), allow(unused_mut))]
-    let mut cfg = opts.pyramid;
+    let mut cfg = coarse_evidence::for_pass(opts.pyramid, ca_refine::preview_active());
     #[cfg(feature = "temporal-energy")]
     let temporal_mode = temporal_cpu::environment_mode()?;
     // A lateral-CA preview skips frames, and the temporal guide pairs each
@@ -11081,6 +11104,9 @@ fn run_pyramid_prepared_with_sensor(
             cfg.pooled_evidence_ratio
         );
     }
+    if let Some(line) = coarse_evidence::banner(opts.pyramid, cfg) {
+        eprintln!("{line}");
+    }
     eprintln!("exponent        : {:.2}", cfg.exponent);
     eprintln!(
         "per-band exp    : {}   (coarsest -> finest)",
@@ -11188,7 +11214,16 @@ fn run_pyramid_prepared_with_sensor(
     } else {
         canonical_band_chunks(planning_bytes, paths.len())
     };
-    let workers = band_workers(planning_bytes, paths.len())?;
+    // The rule's slots count for the threads and in the plan's line. Not for
+    // the chunks: a chunk's bounds are arithmetic, and the levels the rule
+    // leaves alone would get other bytes.
+    let slot_bytes = 4 * BandMerge::planning_relative_floats(
+        domain.analysis().width,
+        domain.analysis().height,
+        colour_carry::band_planes(),
+        cfg,
+    );
+    let workers = band_workers(planning_bytes + slot_bytes, paths.len())?;
     let per_chunk = paths.len().div_ceil(canonical_chunks);
     let lookahead = prepare_lookahead(workers, domain, temporal_active)?.min(per_chunk.max(1));
     #[cfg(feature = "temporal-energy")]
@@ -11214,6 +11249,14 @@ fn run_pyramid_prepared_with_sensor(
          arithmetic.\n                  {lookahead} frame(s) prepared ahead in parallel and folded in \
          index order ({LOOKAHEAD_ENV}=1 is serial).",
     );
+    let accumulators = if halves_wanted() {
+        2
+    } else {
+        canonical_chunks.min(2)
+    };
+    if let Some(line) = coarse_evidence::memory_line(slot_bytes, accumulators) {
+        eprintln!("{line}");
+    }
 
     let warps = alignment.as_ref().map(|(m, _, _)| m);
     // STREHL_REFINE_FRAMES: one gather of every frame to measure what the
@@ -11954,7 +11997,7 @@ fn run_pyramid_prepared_with_sensor(
     // The reference tiles are gathered after the collapse (below), once the
     // planes the restoration measures are known.
     let halves = merged_alt.take();
-    if let Some(odd) = halves {
+    if let Some(mut odd) = halves {
         // `STREHL_OPTICAL_RESTORE`: `merge` holds every second folded
         // frame and `odd` the others. Finish each half, then fold them into
         // the full stack.
@@ -11966,6 +12009,7 @@ fn run_pyramid_prepared_with_sensor(
                 // maps), side by side; the device resolves and collapses.
                 let (even_plan, odd_plan) =
                     rayon::join(|| merge.finish_plan(), || odd.finish_plan());
+                device_share_evidence(dev)?;
                 let even_planes = device_finish(dev, 0, &even_plan)?;
                 let odd_planes = device_finish(dev, 1, &odd_plan)?;
                 if finish_checked {
@@ -11985,6 +12029,7 @@ fn run_pyramid_prepared_with_sensor(
                 (even_planes, odd_planes)
             }
             None => {
+                merge.share_relative_evidence(&mut odd);
                 let even_planes = merge.finish(&mut ws);
                 let odd_planes = odd.finish(&mut ws);
                 merge.absorb(&odd);

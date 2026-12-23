@@ -5137,6 +5137,28 @@ REGISTRY: dict[str, Declared] = {
             "made coarse texture up to 1.48x worse."
         ),
     ),
+    "STREHL_PYRAMID_COARSE_EVIDENCE": Declared(
+        kind="control",
+        default="off (the fold's own coarse weights)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid-relative-evidence.rs coarse_evidence_default() / "
+            "coarse_evidence_from() (COARSE_EVIDENCE_ENV), OnceLock: unset or `off` -> off; "
+            "`relative` -> on; anything else, the empty string too, is refused (error exit via "
+            "pyramid::check_environment()). strehl-cli lib.rs puts it into the stack command's "
+            "MergeConfig::relative_evidence; MergeConfig::default() is None whatever the "
+            "environment says. The lateral-colour preview folds without it "
+            "(merge_cmd/coarse-evidence.rs for_pass()); renders it cannot fold are refused "
+            "(preflight())."
+        ),
+        note=(
+            "An experiment (experiments/quality-fixes-2026-12-18/qf-hazerule.md): at the coarse "
+            "levels a plane loses weight where another plane shows fine detail that it lacks. A "
+            "render with it on says so in its log and in <output>.four-shot-groups.json, and "
+            "keeps no restoration cutoff for other renders."
+        ),
+    ),
     "STREHL_PYRAMID_SIGNIFICANCE": Declared(
         kind="control",
         default="off (0.0: the shipping merge, byte for byte)",

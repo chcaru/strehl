@@ -1,0 +1,21 @@
+Jewel beetle, pass 1, HDR export at the owner's preset and recipe. Native pixels, 400 x 400, default left, rule right (levels 2 to the
+base). Both sides share one display transform. x and y are the crop's first picture pixel. "light-x4": the light of both sides times 4.
+flakes-dark: the skin's grain comes back beside the flakes; the coloured outline of the flakes goes.
+rim-dark, rim: grain and small lights come back beside the rim. Upper middle of rim: the new yellow patch.
+patch-zoom: that patch at six times the light. Default 30 DN of green there, rule 83, the captured sharp planes 35 to 37 (the review's figure).
+haze-stays: the flat dark patches stay; a hair is longer than before.
+lower-outline: the brown glow outside the edge gets narrower.
+violet-haze: a violet haze goes. The dark violet spot to the right of the bright grain is not checked against a captured plane.
+grey-patch: a grey patch goes. skin: a place without the fault, unchanged by eye.
+flakes-outline: the dark line round the two flakes goes. ground-raised: the ground at a hundred times the light, black in both.
+
+dfly/ (dragonfly), ggs/ (green-gold scarab), gs/ (green scarab): the same layout.
+dfly/skin: speckle and cross veins come back. dfly/tail, outline-3: the tail plate, normal and at 0.3 of the light. dfly/gone: a coloured blur goes.
+dfly/disc-1, disc-2: HARM, the pale green disc and the blue disc left of the middle get larger and brighter.
+dfly/ground: thin veins return, the ground beside them stays black. dfly/outline-1, outline-2: bright plates with dark beside them.
+dfly/light-back: light and a crossing vein come back. dfly/weak: weak texture, ten times the light.
+ggs/skin: THE CLEAREST GAIN, the flat green strips have grain again. ggs/glint, band-outline: the band, normal and at a quarter of the light.
+ggs/weak: the place with the most loss by the figures; none by eye. ggs/ground-shapes: the tip of a hair comes back; 400 times the light.
+gs/skin: little is lost there today, so little changes. gs/glint, band-ground: the band, normal and at 40 times the light; hairs come back whole.
+gs/near-4590: the square steps in the glints go. gs/flake-outline: the dark holes in the glint fill.
+gs/ground-shapes: HARM, a faint blue patch on black ground below the edge, seen only at 400 times the light.

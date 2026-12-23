@@ -1,0 +1,10 @@
+# CPU fold: the close-up first and later, then the dragonfly later on a copy of the device renders' caches. One run a cell.
+typ-cpu unset first typ t-typcpu-unset cpu cc01f466
+typ-cpu unset second typ t-typcpu-unset cpu cc01f466
+typ-cpu rule first typ t-typcpu-rule cpu 044e8a2f
+typ-cpu rule second typ t-typcpu-rule cpu 044e8a2f
+typ-cpu c24 first typ t-typcpu-c24 cpu cc01f466
+typ-cpu c24 second typ t-typcpu-c24 cpu cc01f466
+dfly-cpu unset second dfly t-dflycpu-unset<t-dfly-unset cpu 75458842
+dfly-cpu rule second dfly t-dflycpu-rule<t-dfly-rule cpu 7604644d
+dfly-cpu c24 second dfly t-dflycpu-c24<t-dfly-c24 cpu 75458842

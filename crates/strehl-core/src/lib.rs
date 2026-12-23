@@ -30,6 +30,10 @@ pub mod edgeaware;
 #[path = "exact-assembly.rs"]
 pub mod exact_assembly;
 pub mod election_coherence;
+// Quality fixes of 2026-12-18, `qf-hazerule`: the sums of relative evidence.
+// Pure functions, called by the fold's `pyramid-relative-evidence.rs`.
+#[path = "evidence-slots.rs"]
+pub mod evidence_slots;
 #[path = "filled-sites.rs"]
 pub mod filled_sites;
 pub mod flat_ratio;

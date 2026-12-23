@@ -15,5 +15,10 @@ fn the_self_test_passes_and_is_recorded() {
         .collect();
     assert_eq!(recorded.len(), 1, "one verdict for this adapter and shader");
     strehl_gpu::self_test(Some(&dir)).expect("the recorded verdict");
+    // The rule of relative evidence has a verdict of its own beside it.
+    strehl_gpu::self_test_relative(Some(&dir)).expect("the device folds the rule as the CPU does");
+    let recorded = std::fs::read_dir(&dir).expect("verdict directory").count();
+    assert_eq!(recorded, 2, "one verdict more, and the first one kept");
+    strehl_gpu::self_test_relative(Some(&dir)).expect("the recorded verdict");
     let _ = std::fs::remove_dir_all(&dir);
 }
