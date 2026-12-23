@@ -1,0 +1,9 @@
+dfly 6772,1246 window 80: peak default 16615, rule 16068, raws sharp plane there 16805, over all planes 1395 to 34922 DN | px over half the peak: default 60, rule 72, raws 72 | mean light default 637.5, rule 1010.6, raws 736.1 DN
+dfly 7818,1412 window 80: peak default 25999, rule 44618, raws sharp plane there 42704, over all planes 1135 to 20778 DN | px over half the peak: default 16, rule 88, raws 76 | mean light default 1154.3, rule 1986.4, raws 1448.4 DN
+dfly 2450,2034 window 60: peak default 391, rule 749, raws sharp plane there 245, over all planes 105 to 1473 DN | px over half the peak: default 0, rule 576, raws 8 | mean light default 119.5, rule 202.0, raws 147.5 DN
+gs 3620,5340 window 80: peak default 21, rule 25, raws sharp plane there 38, over all planes 24 to 116 DN | px over half the peak: default 0, rule 0, raws 5176 | mean light default 11.2, rule 15.0, raws 33.0 DN
+jav 2134,1046 window 80: peak default 652, rule 723, raws sharp plane there 696, over all planes 80 to 1315 DN | px over half the peak: default 32, rule 116, raws 100 | mean light default 46.0, rule 76.8, raws 81.3 DN
+The rule alone (first) against the rule with rank (second):
+dfly 6772,1246 window 80: peak default 16068, rule 14394, raws sharp plane there 16805, over all planes 1395 to 34922 DN | px over half the peak: default 92, rule 184, raws 88 | mean light default 1010.6, rule 1246.6, raws 736.1 DN
+dfly 7818,1412 window 80: peak default 44618, rule 45035, raws sharp plane there 42704, over all planes 1135 to 20778 DN | px over half the peak: default 88, rule 88, raws 76 | mean light default 1986.4, rule 2201.6, raws 1448.4 DN
+dfly 2450,2034 window 60: peak default 749, rule 750, raws sharp plane there 245, over all planes 105 to 1473 DN | px over half the peak: default 576, rule 580, raws 4 | mean light default 202.0, rule 202.9, raws 147.5 DN

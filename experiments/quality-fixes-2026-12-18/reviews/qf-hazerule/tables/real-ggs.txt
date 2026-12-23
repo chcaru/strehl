@@ -1,0 +1,6 @@
+ggs: 7 new shapes on black over 0.02 nits, over 12 px from lit parts
+   detail     4 shapes,   3638 px; largest: 2687,2194 (1806 px, most 0.61 nits, like the raws 0.63, raws 7 default 2 rule 3 DN); 2314,2661 (1041 px, most 0.89 nits, like the raws 0.82, raws 6 default 1 rule 3 DN); 2371,4645 (465 px, most 0.05 nits, like the raws 0.62, raws 5 default 1 rule 2 DN); 2334,4666 (326 px, most 0.17 nits, like the raws 0.73, raws 20 default 0 rule 2 DN)
+   smooth     1 shapes,    537 px; largest: 6854,2574 (537 px, most 0.31 nits, like the raws 0.56, raws 10 default 0 rule 1 DN)
+   FALSE      2 shapes,    671 px; largest: 7419,3512 (357 px, most 0.16 nits, like the raws 0.57, raws 36 default 1 rule 2 DN); 4158,616 (314 px, most 0.43 nits, like the raws -0.04, raws 26 default 2 rule 2 DN)
+   small      0 shapes,      0 px; largest: 
+exit 0  lowest-available-gb 43.5

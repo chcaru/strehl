@@ -1,0 +1,16 @@
+Native pixels, 400 x 400, finished HDR exports at the owner's recipe. x and y are the crop's first picture pixel. Four panels from the left:
+default, rule, captured sharp plane, number of the plane it came from (grey, over the crop's own range). Panels 1 and 2 share one display transform; panel 3 is
+half size shown as 2 x 2, its colours fitted to panel 1 in this crop, without restoration, ground key or look: a guide to shape, not to light.
+"light-x100": the light of the first three panels times 100. A smooth patch in panel 4 is a thing that is there; a speckle is noise.
+
+dfly-disc-1, dfly-disc-2: HARM. The pale green disc (crop 160,155) and the blue disc (crop 195,195) get larger and brighter; no captured sharp plane has them.
+dfly-disc-3: HARM, faint. The dim green disc at crop 195,215 gets brighter.
+dfly-tail: the veins and both pale blobs (crop 105,365 and 330,270) are in the captured plane.
+dfly-tail-planes: seven places round the tail plate in single captured planes, green only, from two planes before the sharpest to two after; 40 px windows
+    (60 half width for the second), 6 times enlarged. Picture x,y from the top: 9209,2037; 9434,1942; 9140,1905; 9160,1830; 9420,1880; 9390,1990; 9300,1790.
+gs-glint: the streaks along the top are hairs. gs-ground-new: the end of a claw comes back whole.
+gs-ground-blob: HARM at 400 times the light only. The blue patch below the edge; the captured planes have a soft glow there.
+ggs-ground-2: a spine gets its tip back. ggs-gain: the clearest gain, grain on the green strip.
+jav-patch: HARM at 6 times the light. The yellow patch at crop 205,200; the captured plane has plain grain there. The grain beside the rim is real.
+rank-...: panel 1 is the RULE, panel 2 the rule with STREHL_HIGHLIGHT_VARIANCE=rank.
+rank-gs-scales: black pits and notches in the yellow scales go. rank-dfly-disc-1: HARM, the disc grows a bridge to the glint above it.

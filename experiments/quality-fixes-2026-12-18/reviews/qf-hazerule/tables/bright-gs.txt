@@ -1,0 +1,9 @@
+raws  0.02 to   0.1 times the pin, 1092814 px: default median 1.009 sum 0.991 under half 0.9 % | rule median 0.997 sum 0.977 under half 0.8 % | both median 0.999 sum 0.980 under half 0.7 %
+raws   0.1 to   0.5 times the pin,  558474 px: default median 0.986 sum 0.925 under half 2.1 % | rule median 1.001 sum 0.964 under half 0.6 % | both median 1.018 sum 1.013 under half 0.0 %
+raws   0.5 to     1 times the pin,   91318 px: default median 0.970 sum 0.888 under half 6.7 % | rule median 1.009 sum 0.970 under half 1.2 % | both median 1.023 sum 1.015 under half 0.0 %
+raws     1 to     2 times the pin,   29313 px: default median 1.002 sum 0.935 under half 4.8 % | rule median 1.023 sum 1.018 under half 0.2 % | both median 1.022 sum 1.013 under half 0.0 %
+raws     2 to     5 times the pin,    4849 px: default median 1.015 sum 0.968 under half 1.3 % | rule median 1.025 sum 1.024 under half 0.0 % | both median 1.016 sum 1.010 under half 0.0 %
+place 3888,5136, 1611 px over half the pin: default median 0.697 sum 0.761 | rule median 1.008 sum 1.005 | both median 0.973 sum 0.972
+place 4590,3750, 502 px over half the pin: default median 0.917 sum 0.769 | rule median 1.033 sum 1.026 | both median 1.035 sum 1.026
+place 2740,4512, 1685 px over half the pin: default median 0.599 sum 0.625 | rule median 1.004 sum 1.004 | both median 0.972 sum 0.970
+exit 0  lowest-available-gb 43.9

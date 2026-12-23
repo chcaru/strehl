@@ -1,0 +1,20 @@
+jav: firm reference in 31465 of 39584 textured blocks
+   firm, all                                     31465 blocks | E 0.231 to 0.230 | after one gain 0.148 to 0.146 | light off 1.3 to 1.3 % | better 117, worse 1
+   firm, the default fails                         161 blocks | E 0.542 to 0.513 | after one gain 0.315 to 0.262 | light off 3.3 to 1.7 % | better 50, worse 0
+   firm, the rule fails                            106 blocks | E 0.532 to 0.530 | after one gain 0.279 to 0.279 | light off 1.8 to 1.6 % | better 1, worse 0
+   not firm, the default fails                    2682 blocks | E 0.839 to 0.835 | after one gain 0.825 to 0.821 | light off 32.8 to 30.5 % | better 82, worse 1
+   not firm, the rule fails                       2606 blocks | E 0.849 to 0.844 | after one gain 0.833 to 0.832 | light off 33.6 to 31.8 % | better 34, worse 1
+   firm, light near it 0 to 3 times                575 blocks | E 0.279 to 0.276 | after one gain 0.173 to 0.171 | light off 1.5 to 1.2 % | better 3, worse 0
+      of these the default fails                     6 blocks | E 0.526 to 0.506 | after one gain 0.313 to 0.303 | light off 3.7 to 1.4 % | better 1, worse 0
+      of these the rule fails                        5 blocks | E 0.519 to 0.512 | after one gain 0.309 to 0.297 | light off 4.7 to 1.1 % | better 0, worse 0
+   firm, light near it 3 to 10 times              6122 blocks | E 0.221 to 0.220 | after one gain 0.133 to 0.132 | light off 1.2 to 1.1 % | better 8, worse 0
+      of these the default fails                    29 blocks | E 0.544 to 0.535 | after one gain 0.323 to 0.314 | light off 2.2 to 2.2 % | better 3, worse 0
+      of these the rule fails                       25 blocks | E 0.544 to 0.543 | after one gain 0.321 to 0.315 | light off 2.0 to 1.7 % | better 0, worse 0
+   firm, light near it 10 to 30 times            14892 blocks | E 0.232 to 0.231 | after one gain 0.145 to 0.143 | light off 1.3 to 1.2 % | better 29, worse 0
+      of these the default fails                    67 blocks | E 0.542 to 0.516 | after one gain 0.287 to 0.262 | light off 2.3 to 1.5 % | better 17, worse 0
+      of these the rule fails                       47 blocks | E 0.535 to 0.533 | after one gain 0.272 to 0.272 | light off 1.6 to 1.5 % | better 1, worse 0
+   firm, light near it 30 to 1e+09 times          9876 blocks | E 0.232 to 0.230 | after one gain 0.158 to 0.156 | light off 1.6 to 1.4 % | better 77, worse 1
+      of these the default fails                    59 blocks | E 0.543 to 0.486 | after one gain 0.383 to 0.218 | light off 17.3 to 2.3 % | better 29, worse 0
+      of these the rule fails                       29 blocks | E 0.528 to 0.526 | after one gain 0.258 to 0.252 | light off 2.3 to 2.1 % | better 0, worse 0
+   where firm blocks still fail with the rule, 384 px windows, middle x,y (blocks): 4704,1728 (15); 4832,4288 (9); 4736,5024 (7); 4512,3200 (6); 4224,2080 (5); 5024,3328 (5); 2016,1184 (4); 4128,4416 (4); 4672,608 (3); 4640,1216 (3)
+exit 0  lowest-available-gb 46.2

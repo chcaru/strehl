@@ -1,0 +1,42 @@
+## whole.py
+gs: green = master x [0.0798, 0.6627, 0.2203]; over the raws median 0.9900, 5 to 95 % 0.346 to 1.055, kept 0.74
+   textured blocks 16937 of 58806
+   all textured                    16937 blocks | E 0.168 to 0.156 | after one gain 0.139 to 0.126 | light off 3.1 to 3.0 % | E better 1570, worse 20 | light better 974, worse 151
+   chosen by the default failing    1401 blocks | E 0.676 to 0.543 | after one gain 0.638 to 0.534 | light off 21.6 to 11.1 % | E better 610, worse 0 | light better 455, worse 13
+   chosen by the rule failing        791 blocks | E 0.789 to 0.790 | after one gain 0.775 to 0.775 | light off 33.8 to 33.8 % | E better 1, worse 3 | light better 3, worse 4
+   both hold                       13904 blocks | E 0.152 to 0.146 | after one gain 0.124 to 0.117 | light off 2.6 to 2.7 % | E better 276, worse 17 | light better 186, worse 95
+   dim, under 60 DN                 2168 blocks | E 0.221 to 0.221 | after one gain 0.191 to 0.191 | light off 4.0 to 4.2 % | E better 0, worse 0 | light better 2, worse 1
+   bright, over 1500 DN             3627 blocks | E 0.187 to 0.155 | after one gain 0.158 to 0.124 | light off 3.5 to 3.1 % | E better 972, worse 5 | light better 622, worse 60
+   E worse with the rule, sum over 384 px windows, at the middle x,y: 4256,1856 (0.1); 5632,4576 (0.1); 7456,2688 (0.1); 4000,4448 (0.1); 6752,1728 (0.1); 4224,5472 (0.0); 928,3008 (0.0); 4736,4256 (0.0)
+   E better with the rule, sum over 384 px windows, at the middle x,y: 4480,3168 (25.1); 4960,3072 (24.9); 6304,2784 (24.1); 5568,3104 (23.7); 4544,2752 (20.5); 6432,3424 (18.2); 3936,2720 (18.0); 6016,3264 (17.5)
+   light worse with the rule, sum over 384 px windows, at the middle x,y: 3456,3904 (0.7); 4448,2176 (0.7); 4064,4384 (0.5); 3520,2656 (0.5); 4672,4256 (0.5); 6016,4160 (0.5); 3392,3488 (0.5); 2880,4928 (0.4)
+   light better with the rule, sum over 384 px windows, at the middle x,y: 5568,3168 (8.3); 4928,3136 (7.9); 6336,3072 (6.8); 4480,3168 (6.0); 6144,2624 (4.8); 6112,3456 (4.3); 6560,3488 (4.1); 3904,2688 (3.7)
+   made faults on the default master, all textured blocks:
+      as it is                         E 0.168, after one gain 0.139, light off 3.1 %
+      shifted by 1                     E 0.633, after one gain 0.578, light off 6.5 %
+      blurred by 1.5                   E 0.519, after one gain 0.437, light off 4.4 %
+      light x 1.1                      E 0.237, after one gain 0.139, light off 10.9 %
+      light x 0.8                      E 0.203, after one gain 0.139, light off 20.0 %
+      the least light of all planes    E 0.973, after one gain 0.947, light off 39.2 %
+exit 0  lowest-available-gb 43.1
+## why.py
+gs: firm reference in 14261 of 16937 textured blocks
+   firm, all                                     14261 blocks | E 0.155 to 0.145 | after one gain 0.127 to 0.117 | light off 2.7 to 2.7 % | better 1523, worse 16
+   firm, the default fails                         599 blocks | E 0.625 to 0.173 | after one gain 0.567 to 0.145 | light off 15.3 to 3.3 % | better 589, worse 0
+   firm, the rule fails                             14 blocks | E 0.553 to 0.552 | after one gain 0.455 to 0.457 | light off 15.3 to 20.2 % | better 1, worse 3
+   not firm, the default fails                     802 blocks | E 0.782 to 0.782 | after one gain 0.770 to 0.770 | light off 33.0 to 33.0 % | better 21, worse 0
+   not firm, the rule fails                        777 blocks | E 0.794 to 0.795 | after one gain 0.783 to 0.784 | light off 34.1 to 34.0 % | better 0, worse 0
+   firm, light near it 0 to 3 times                 15 blocks | E 0.127 to 0.126 | after one gain 0.106 to 0.106 | light off 1.7 to 1.8 % | better 0, worse 0
+      of these the default fails                0 blocks
+      of these the rule fails                   0 blocks
+   firm, light near it 3 to 10 times              1097 blocks | E 0.145 to 0.137 | after one gain 0.113 to 0.108 | light off 2.3 to 2.3 % | better 105, worse 0
+      of these the default fails                    42 blocks | E 0.611 to 0.165 | after one gain 0.579 to 0.148 | light off 10.0 to 2.5 % | better 42, worse 0
+      of these the rule fails                   0 blocks
+   firm, light near it 10 to 30 times             4612 blocks | E 0.157 to 0.147 | after one gain 0.123 to 0.115 | light off 2.5 to 2.4 % | better 479, worse 5
+      of these the default fails                   213 blocks | E 0.644 to 0.179 | after one gain 0.573 to 0.145 | light off 16.6 to 3.1 % | better 212, worse 0
+      of these the rule fails                   4 blocks
+   firm, light near it 30 to 1e+09 times          8537 blocks | E 0.156 to 0.144 | after one gain 0.130 to 0.119 | light off 3.0 to 2.9 % | better 939, worse 11
+      of these the default fails                   344 blocks | E 0.617 to 0.171 | after one gain 0.558 to 0.143 | light off 15.2 to 3.5 % | better 335, worse 0
+      of these the rule fails                       10 blocks | E 0.553 to 0.583 | after one gain 0.455 to 0.457 | light off 15.3 to 17.0 % | better 0, worse 1
+   where firm blocks still fail with the rule, 384 px windows, middle x,y (blocks): 6432,2400 (3); 7552,3872 (3); 3648,4064 (2); 4704,4704 (2); 6464,1696 (1); 5920,1760 (1); 4448,2016 (1); 5312,3840 (1); 0,0 (0); 384,0 (0)
+exit 0  lowest-available-gb 44.2

@@ -1,0 +1,20 @@
+dfly: green = master x [0.048, 0.6604, 0.236]; over the raws median 0.9972, 5 to 95 % 0.668 to 1.049, kept 0.78
+   textured blocks 28164 of 58806
+   all textured                    28164 blocks | E 0.198 to 0.190 | after one gain 0.143 to 0.137 | light off 2.4 to 1.9 % | E better 2077, worse 80 | light better 3631, worse 217
+   chosen by the default failing    2632 blocks | E 0.720 to 0.539 | after one gain 0.628 to 0.509 | light off 22.6 to 10.8 % | E better 1328, worse 51 | light better 1402, worse 94
+   chosen by the rule failing       1537 blocks | E 0.759 to 0.701 | after one gain 0.713 to 0.668 | light off 22.7 to 17.7 % | E better 233, worse 66 | light better 452, worse 79
+   both hold                       22509 blocks | E 0.180 to 0.176 | after one gain 0.128 to 0.125 | light off 1.9 to 1.7 % | E better 98, worse 7 | light better 1247, worse 66
+   dim, under 60 DN                 3135 blocks | E 0.238 to 0.235 | after one gain 0.189 to 0.186 | light off 2.8 to 2.2 % | E better 22, worse 2 | light better 156, worse 11
+   bright, over 1500 DN              598 blocks | E 0.288 to 0.239 | after one gain 0.262 to 0.210 | light off 9.0 to 5.3 % | E better 123, worse 9 | light better 245, worse 34
+   E worse with the rule, sum over 384 px windows, at the middle x,y: 7904,2112 (1.2); 2592,2016 (1.1); 8864,2528 (0.9); 7488,2208 (0.7); 6752,3168 (0.6); 3168,2208 (0.5); 4928,4096 (0.4); 8288,2176 (0.4)
+   E better with the rule, sum over 384 px windows, at the middle x,y: 9408,1888 (41.2); 8992,1952 (37.3); 6688,1760 (37.3); 6048,3136 (35.5); 8480,1664 (33.1); 6240,1632 (31.5); 7968,1728 (29.5); 9344,2336 (29.1)
+   light worse with the rule, sum over 384 px windows, at the middle x,y: 7040,2400 (1.6); 8864,2432 (0.9); 7840,2336 (0.9); 7424,2368 (0.8); 8448,2240 (0.8); 4032,3520 (0.8); 2368,3072 (0.7); 3840,2912 (0.5)
+   light better with the rule, sum over 384 px windows, at the middle x,y: 5376,1568 (22.0); 9024,1952 (18.8); 7840,1056 (17.6); 5920,3136 (16.6); 6176,1568 (16.5); 9440,1856 (16.2); 6816,1568 (15.1); 5856,2560 (15.0)
+   made faults on the default master, all textured blocks:
+      as it is                         E 0.198, after one gain 0.143, light off 2.4 %
+      shifted by 1                     E 0.653, after one gain 0.580, light off 4.3 %
+      blurred by 1.5                   E 0.485, after one gain 0.409, light off 2.9 %
+      light x 1.1                      E 0.282, after one gain 0.143, light off 10.5 %
+      light x 0.8                      E 0.180, after one gain 0.143, light off 20.1 %
+      the least light of all planes    E 0.954, after one gain 0.922, light off 23.6 %
+exit 0  lowest-available-gb 39.8

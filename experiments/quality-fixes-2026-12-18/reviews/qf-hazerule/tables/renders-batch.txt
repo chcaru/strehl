@@ -1,0 +1,19 @@
+# Unset, my build of 6b3e00869. Expected: cc01f466981193a7 (night 11, both programs), d8cc0d6c4dcadf16, 66d7ee0917e0b69e, 704a43aa6ca53337, 754588422a1482eb, af2f8af5f5405132.
+stack may-u-n11 mine C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392
+stack may-lane-u-n11 lane C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392
+stack may-u-p1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt
+stack may-u-p2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651
+stack may-u-ggs mine D:/StrehlCaptures/stack-1796516720085-650 map=C:/strehl-scratch/impl/qf-restack/work/ggs/stack-1796516720085-650-2983e982cdb80a04.warpmap.txt
+stack may-u-dfly mine D:/StrehlCaptures/stack-1795713444768-14989 STREHL_ALIGN_CHOICE=infocus
+stack may-u-gs mine D:/StrehlCaptures/stack-1796268703331-23913 STREHL_ALIGN_CHOICE=infocus
+# The rule, my build. Expected (the lane's masters): 63b6f844a6dc0083, f701f9b6987ff075, 7604644d4cfde9a6, a56a529ffdb90b84. p1 also with the finish checked on the CPU.
+stack may-on-p1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relative
+stack may-on-p1-check mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 map=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relative STREHL_FINISH_CHECK=1
+stack may-on-ggs mine D:/StrehlCaptures/stack-1796516720085-650 map=C:/strehl-scratch/impl/qf-restack/work/ggs/stack-1796516720085-650-2983e982cdb80a04.warpmap.txt STREHL_PYRAMID_COARSE_EVIDENCE=relative
+stack may-on-dfly mine D:/StrehlCaptures/stack-1795713444768-14989 STREHL_ALIGN_CHOICE=infocus STREHL_PYRAMID_COARSE_EVIDENCE=relative
+stack may-on-gs mine D:/StrehlCaptures/stack-1796268703331-23913 STREHL_ALIGN_CHOICE=infocus STREHL_PYRAMID_COARSE_EVIDENCE=relative
+# The joined branch ("dump" is its program here). The rule alone must give the rule's masters; then rank with it.
+stack may-j-on-dfly dump D:/StrehlCaptures/stack-1795713444768-14989 STREHL_ALIGN_CHOICE=infocus STREHL_PYRAMID_COARSE_EVIDENCE=relative
+stack may-j-both-dfly dump D:/StrehlCaptures/stack-1795713444768-14989 STREHL_ALIGN_CHOICE=infocus STREHL_PYRAMID_COARSE_EVIDENCE=relative STREHL_HIGHLIGHT_VARIANCE=rank
+stack may-j-both-gs dump D:/StrehlCaptures/stack-1796268703331-23913 STREHL_ALIGN_CHOICE=infocus STREHL_PYRAMID_COARSE_EVIDENCE=relative STREHL_HIGHLIGHT_VARIANCE=rank
+stack may-j-rank-dfly dump D:/StrehlCaptures/stack-1795713444768-14989 STREHL_ALIGN_CHOICE=infocus STREHL_HIGHLIGHT_VARIANCE=rank
