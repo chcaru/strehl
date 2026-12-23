@@ -1,10 +1,11 @@
 # Relative evidence across planes, built into the fold
 
-> **Status, 2026-12-22: design decided, stage 0b run, the slots' arithmetic written in Rust but called by
-> nothing.** In the replay the form a fold can
-> compute holds every pass line, with 2 nodes an octave and levels 2 to the base. One control that was meant
-> to be worse held them too, so the test does not show that the finer details of the form matter. No switch
-> exists. The default picture does not change. Author-run, not reviewed.
+> **Status, 2026-12-22: design decided, stage 0b run, the rule built into the CPU fold, with no switch yet.**
+> Only tests turn it on. The default picture does not change. On a made stack the fold gives the bands of the
+> replay, and on a made fault it brings the lost texture back. In the replay the form a fold can compute held
+> every pass line, with 2 nodes an octave and levels 2 to the base. One control that was meant to be worse held
+> them too, so the test does not show that the finer details of the form matter. No capture has been rendered
+> with the rule in the fold, and nothing is timed. Author-run, not reviewed.
 
 Lane `impl/qf-hazerule`, from main `f3b9660e6`, row `quality-fixes-qf-hazerule-2026-12-22`.
 
@@ -122,7 +123,7 @@ r0 0.4 instead of 0.5 crosses the same line, 5643 against 5520.
 
 ## Stage 1, first piece: the slots in Rust
 
-`crates/strehl-core/src/evidence-slots.rs`, a module of pure functions. Nothing calls it, so no picture changes.
+`crates/strehl-core/src/evidence-slots.rs`, a module of pure functions, called by the second piece.
 Settled: 2 nodes an octave with the split, the tail at r = 1/16. The node count is one constant.
 
 - `add` puts a plane into a place, `rise` moves nodes that leave the window into the tail, `join` adds a half-stack,
@@ -147,32 +148,59 @@ two half-stacks must be joined as slots and then weighed, never added after weig
 
 MEASURED with `cargo test --locked --jobs 6 -p strehl-core --lib evidence_slots -- --nocapture`, debug and release.
 
-### Next: the CPU fold calls it (not started)
+## Stage 1, second piece: the CPU fold
 
-Line numbers are of `crates/strehl-core/src/pyramid.rs` at main `f3b9660e6`.
+`crates/strehl-core/src/pyramid-relative-evidence.rs` holds what the fold keeps. `BandMerge::with_relative_evidence`
+turns the rule on before the first plane, from level 2 to the base or to a chosen level. Only tests call it.
 
-1. **State.** `BandMerge` (2195) gets, for each chosen level, the greatest evidence and the slots (`SLOTS` x 13
-   floats a place, a place's floats side by side), empty when the switch is off. Also in `reset_for_reuse` (3492)
-   and `accumulator_floats` (3459). Not in `planning_accumulator_floats` (3438): that would move the chunks and with
-   them today's bytes.
-2. **Each plane.** In `add_frame_with_gain_impl`: at k = 1, before `fused_pooled_level` (3907), `ws.ev_next` is e on
-   level 1. Reduce it once more there into a buffer of its own, and again at each coarser level down to the
-   base. In `accumulate_level` (4247), after today's sums, which stay, call `evidence_slots::add` for each place
-   with that e and the terms w and w (L / 65536) of all planes. The base goes through the same function (4165)
-   with today's base weight.
-3. **The finish.** `absorb` (4416) calls `evidence_slots::join`. In `finish_with_report` (4813), before num / den, take
-   `Rule::gains` and `weigh` at each place, today's sums where there are none. The two half-stacks need one
-   greatest evidence before either is finished: raise both with `evidence_slots::rise`, at `merge_cmd.rs` 11907
-   for the device and in its `None` arm for the CPU. The full stack is weighed from the joined slots.
+- **Each plane.** At level 1 the finest level's evidence is brought down on a chain of its own. After today's sums,
+  which stay, the same weights and bands go into the slots, the base with today's base weight.
+- **The finish.** Each place's sums are weighed under the rule. Where the ramp is 0 it takes today's sums. The gate
+  of the ensemble and the clamp follow as before.
+- **Halves.** `absorb` joins the slots. `share_relative_evidence` gives two halves one greatest evidence, for when
+  each is finished by itself. Call it before either finish.
+- **Memory.** `relative_evidence_floats` gives the size: 1 + 7 x (1 + planes) floats a place. It is not in
+  `accumulator_floats`, because a test holds that equal to the estimate that plans the chunks.
+- **Refusals.** `relative_evidence_refusal` names the settings the rule does not run with. A merge with the rule
+  refuses an outside executor, so the device cannot fold it by mistake and drop the rule. A depth guide stops it.
 
-First test of the wiring: a small stack through `BandMerge` against `slots.py`'s `bands`, and the switch unset
-against today's bits.
+What the tests show (MEASURED, debug build):
+
+| Test | Result |
+| --- | --- |
+| A made stack of 12 planes against the replay (`qf-hazerule/scripts/golden-stack.py`) | at most 0.0005 DN apart (bound 0.01); the rule itself moves these levels by up to 8.5 to 30.9 DN |
+| The picture against the collapse of those bands | same bits |
+| Two halves absorbed against the whole | at most 0.00001 DN apart |
+| Two halves that share | both have the whole's greatest evidence, same bits |
+| Coarse contrast without fine evidence | today's picture, same bits |
+| Texture left beside a bright thing | today 0.48, with the rule 0.91, evidence from planes 6 away 0.47 |
+
+- **The made fault.** The limits were set before the first run: today under 0.8, the rule over 0.9, the wrong depth at
+  most 0.05 above today. The first run failed them: today 0.23, the rule 0.41, the wrong depth 0.53, so there
+  the placebo did better than the rule. The fine texture of that scene lay under the noise the fold was told of,
+  which leaves the rule little evidence (ARGUED). The scene was then given stronger texture and a brighter ground, with
+  the limits unchanged, and passed. So this shows that the wiring acts, on one scene made for it. It does not show how
+  much a real picture gains, and texture near its noise stays an open question for the renders.
+- **Rule off.** Five made stacks (3, 4 and 12 planes, lift on, gate on and off, halves and the joined whole) through the
+  source before and after this change: pictures and sums the same 25 MB, bit for bit. No render was made.
+- Nine broken versions each fail at least one test (`qf-hazerule/tables/fold-mutations.txt`). One of them passed at
+  first, so the test without fine evidence was made stricter.
+- `cargo test --locked --jobs 6 -p strehl-core --lib`: 915 passed, 0 failed, 13 ignored. Before the
+  change 908 and 13; the seven more are the new tests. In a release build the evidence tests give the same figures.
+
+### Next
+
+1. **The switch**, `STREHL_PYRAMID_COARSE_EVIDENCE=relative`, with a stop on a misspelt value, the refusals, the preview
+   of lateral colour left off, and the setting in the stack's record. Every merge of a render has to be built
+   with the rule, the scratch merges of the chunks too: `absorb` stops at a mixed pair.
+2. **`merge_cmd.rs`.** Where the CPU finishes the halves one by one (11928 at `f3b9660e6`),
+   `merge.share_relative_evidence(&mut odd)` before `merge.finish`. The full stack is then finished from the absorbed slots.
+3. **The device fold**, then its bits against the CPU, then renders with the switch unset, timings and memory.
 
 ## Not done
 
 This judged the approximation, not the rule, on one capture on which the rule was tuned. The replay leaves out
 the site lift and is not the device.
 
-Everything after that: the slots' wiring into the fold, the switch in the CPU fold and the device fold, unset renders
-with unchanged bytes, the whole jewel beetle. Before any default: other subjects, an independent review and
+Everything after that: the switch, the device fold, unset renders with unchanged bytes, the whole jewel beetle. Before any default: other subjects, an independent review and
 timings.
