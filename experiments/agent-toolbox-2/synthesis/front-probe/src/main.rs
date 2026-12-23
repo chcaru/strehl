@@ -86,7 +86,11 @@ fn main() {
         })
         .collect();
     let cfg = MergeConfig::default();
-    let sizes = level_sizes(w, h, cfg.bands);
+    // Not `level_sizes`: it stops at 8 places, so a crop of 896 would lose the level that the whole picture has.
+    let mut sizes = level_sizes(w, h, 0);
+    for _ in 0..cfg.bands {
+        sizes.push(sizes[sizes.len() - 1].reduced());
+    }
     let ctx = Ctx {
         sizes: sizes.clone(),
         cfg,
@@ -224,6 +228,11 @@ fn main() {
     let truth: Vec<Vec<Vec<f32>>> = (0..TRIED.len()).map(|q| picture(0, q)).collect();
     let mut dev = planes_of(&dir.join(format!("finish3-r{}.f32", a[1])), n, &SITE_LIFT_SLOTS[1]);
     println!("  default against the device's planes:      {}", off(&truth[0], &dev, sizes[0]));
+    if let Some(to) = a.get(4) {
+        write(Path::new(to), &truth[0].concat());
+        write(Path::new(&format!("{to}.dev")), &dev.concat());
+        return;
+    }
     dev.iter_mut().for_each(|p| p.rotate_right(1));
     println!("  the same, moved by one place (must fail): {}", off(&truth[0], &dev, sizes[0]));
     for (qi, q) in TRIED.iter().enumerate().skip(1) {

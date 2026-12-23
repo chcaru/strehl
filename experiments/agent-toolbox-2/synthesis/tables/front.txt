@@ -1,0 +1,190 @@
+front-probe <dump> 0 <w> <h>, four green sites, inner part (192 px border left out), author-run, one run each.
+First run: today's fold differed from the device's planes on the three crops of 896 px (6, 12 and 42 % of values), although the dragonfly's and the beetle's larger crops agreed.
+Cause: `level_sizes` stops at 8 places, so a crop of 896 lost its coarsest level. The probe now keeps the level the whole picture has; the three were run again and agree.
+(The close-up keeps 0.37 %, at most 7 DN, unexplained.) The first run gave nearly the same figures for the ways of keeping planes. Crops of 1,024 and more are not touched.
+
+dfly rect 0 of 1408 x 1408, 151 planes
+  default against the device's planes:      over 1 DN and 1 %   0.0407 %, over 1 DN   0.3471 %, 99 % within     0.695 DN, most       4
+  the same, moved by one place (must fail): over 1 DN and 1 %  90.3244 %, over 1 DN  91.8831 %, 99 % within 13593.721 DN, most  357156
+  rule 'contrast floor 4-8 %' moves the picture:  over 1 DN and 1 %  40.1922 %, over 1 DN  47.5582 %, 99 % within  1368.049 DN, most   52260
+  rule 'exponent halved' moves the picture:  over 1 DN and 1 %  37.0666 %, over 1 DN  42.6464 %, 99 % within  1261.408 DN, most   52419
+  rule 'the haze rule of another lane' moves the picture:  over 1 DN and 1 %  49.5093 %, over 1 DN  56.0879 %, 99 % within  3074.976 DN, most   28387
+  rule 'prefer dark (a bad rule)' moves the picture:  over 1 DN and 1 %  35.1293 %, over 1 DN  38.0716 %, 99 % within  9450.152 DN, most  350698
+  all planes: 72.48 entries a merge px at levels 0 to 3, 73.26 with every plane above
+     today                          over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     exponent halved                over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     the haze rule of another lane  over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     prefer dark (a bad rule)       over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+  8 strongest: 9.58 entries a merge px at levels 0 to 3, 10.36 with every plane above
+     today                          over 1 DN and 1 %  10.3278 %, over 1 DN  18.8270 %, 99 % within   553.979 DN, most   25993
+     contrast floor 4-8 %           over 1 DN and 1 %  17.9045 %, over 1 DN  26.5632 %, 99 % within  1352.285 DN, most   29001
+     exponent halved                over 1 DN and 1 %  27.2674 %, over 1 DN  34.5914 %, 99 % within  1520.400 DN, most   61724
+     the haze rule of another lane  over 1 DN and 1 %  19.8872 %, over 1 DN  26.8582 %, 99 % within  2200.057 DN, most   27927
+     prefer dark (a bad rule)       over 1 DN and 1 %  12.4092 %, over 1 DN  17.9500 %, 99 % within  5461.410 DN, most  317477
+  16 strongest: 18.54 entries a merge px at levels 0 to 3, 19.32 with every plane above
+     today                          over 1 DN and 1 %   4.8635 %, over 1 DN  11.2415 %, 99 % within   191.215 DN, most    9760
+     contrast floor 4-8 %           over 1 DN and 1 %  11.9595 %, over 1 DN  17.2625 %, 99 % within   709.427 DN, most   19957
+     exponent halved                over 1 DN and 1 %  16.2357 %, over 1 DN  24.4532 %, 99 % within   820.340 DN, most   26313
+     the haze rule of another lane  over 1 DN and 1 %  15.3058 %, over 1 DN  18.9787 %, 99 % within  1270.734 DN, most   22305
+     prefer dark (a bad rule)       over 1 DN and 1 %   6.1415 %, over 1 DN  10.1320 %, 99 % within  2944.174 DN, most  268795
+  front, ratio 3: 18.78 entries a merge px at levels 0 to 3, 19.56 with every plane above
+     today                          over 1 DN and 1 %   0.0417 %, over 1 DN   1.0592 %, 99 % within     1.088 DN, most     257
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0710 %, over 1 DN   0.8234 %, 99 % within     0.773 DN, most     106
+     exponent halved                over 1 DN and 1 %   1.5333 %, over 1 DN  10.1889 %, 99 % within    97.296 DN, most    3147
+     the haze rule of another lane  over 1 DN and 1 %   0.1240 %, over 1 DN   1.0589 %, 99 % within     1.078 DN, most     502
+     prefer dark (a bad rule)       over 1 DN and 1 %   2.2355 %, over 1 DN   4.3302 %, 99 % within  1251.520 DN, most  280132
+  front, ratio 4: 22.14 entries a merge px at levels 0 to 3, 22.93 with every plane above
+     today                          over 1 DN and 1 %   0.0266 %, over 1 DN   0.1084 %, 99 % within     0.131 DN, most     158
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0337 %, over 1 DN   0.0913 %, 99 % within     0.098 DN, most      71
+     exponent halved                over 1 DN and 1 %   0.2071 %, over 1 DN   5.9789 %, 99 % within    36.924 DN, most    1388
+     the haze rule of another lane  over 1 DN and 1 %   0.0324 %, over 1 DN   0.1698 %, 99 % within     0.130 DN, most      50
+     prefer dark (a bad rule)       over 1 DN and 1 %   1.6613 %, over 1 DN   3.0783 %, 99 % within   821.502 DN, most  239482
+beetle (Cyphogastra) rect 0 of 1280 x 1376, 107 planes
+  default against the device's planes:      over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.021 DN, most       0
+  the same, moved by one place (must fail): over 1 DN and 1 %  79.3768 %, over 1 DN  79.6344 %, 99 % within   433.308 DN, most    7808
+  rule 'contrast floor 4-8 %' moves the picture:  over 1 DN and 1 %  18.6231 %, over 1 DN  20.3201 %, 99 % within    33.860 DN, most    6773
+  rule 'exponent halved' moves the picture:  over 1 DN and 1 %  32.1994 %, over 1 DN  35.4359 %, 99 % within    32.875 DN, most    1308
+  rule 'the haze rule of another lane' moves the picture:  over 1 DN and 1 %  14.0628 %, over 1 DN  16.8920 %, 99 % within    44.926 DN, most    6125
+  rule 'prefer dark (a bad rule)' moves the picture:  over 1 DN and 1 %  27.1550 %, over 1 DN  29.6917 %, 99 % within    93.051 DN, most    6403
+  all planes: 22.68 entries a merge px at levels 0 to 3, 23.24 with every plane above
+     today                          over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     exponent halved                over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     the haze rule of another lane  over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     prefer dark (a bad rule)       over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+  8 strongest: 7.59 entries a merge px at levels 0 to 3, 8.14 with every plane above
+     today                          over 1 DN and 1 %   1.7532 %, over 1 DN   3.3997 %, 99 % within     3.404 DN, most     165
+     contrast floor 4-8 %           over 1 DN and 1 %   7.5110 %, over 1 DN   8.5667 %, 99 % within    12.492 DN, most    6454
+     exponent halved                over 1 DN and 1 %   7.2459 %, over 1 DN  10.4320 %, 99 % within    12.271 DN, most     339
+     the haze rule of another lane  over 1 DN and 1 %   6.4067 %, over 1 DN   7.2779 %, 99 % within    25.479 DN, most    3688
+     prefer dark (a bad rule)       over 1 DN and 1 %   3.7753 %, over 1 DN   5.7849 %, 99 % within    11.655 DN, most    1209
+  16 strongest: 11.63 entries a merge px at levels 0 to 3, 12.19 with every plane above
+     today                          over 1 DN and 1 %   0.3580 %, over 1 DN   0.6825 %, 99 % within     0.724 DN, most      19
+     contrast floor 4-8 %           over 1 DN and 1 %   4.8624 %, over 1 DN   5.1988 %, 99 % within     6.476 DN, most    4427
+     exponent halved                over 1 DN and 1 %   2.3440 %, over 1 DN   4.0973 %, 99 % within     3.939 DN, most     101
+     the haze rule of another lane  over 1 DN and 1 %   4.1839 %, over 1 DN   4.5752 %, 99 % within    12.873 DN, most    2187
+     prefer dark (a bad rule)       over 1 DN and 1 %   1.0734 %, over 1 DN   1.8171 %, 99 % within     2.152 DN, most     380
+  front, ratio 3: 6.00 entries a merge px at levels 0 to 3, 6.55 with every plane above
+     today                          over 1 DN and 1 %   0.0014 %, over 1 DN   0.0014 %, 99 % within     0.021 DN, most       3
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0029 %, over 1 DN   0.0030 %, 99 % within     0.015 DN, most       6
+     exponent halved                over 1 DN and 1 %   0.2081 %, over 1 DN   2.6054 %, 99 % within     2.172 DN, most      57
+     the haze rule of another lane  over 1 DN and 1 %   0.0015 %, over 1 DN   0.0015 %, 99 % within     0.016 DN, most       3
+     prefer dark (a bad rule)       over 1 DN and 1 %   0.3563 %, over 1 DN   1.2638 %, 99 % within     1.411 DN, most    1875
+  front, ratio 4: 6.99 entries a merge px at levels 0 to 3, 7.55 with every plane above
+     today                          over 1 DN and 1 %   0.0012 %, over 1 DN   0.0012 %, 99 % within     0.002 DN, most       3
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0018 %, over 1 DN   0.0019 %, 99 % within     0.002 DN, most       4
+     exponent halved                over 1 DN and 1 %   0.0098 %, over 1 DN   0.6992 %, 99 % within     0.775 DN, most      27
+     the haze rule of another lane  over 1 DN and 1 %   0.0012 %, over 1 DN   0.0012 %, 99 % within     0.002 DN, most       3
+     prefer dark (a bad rule)       over 1 DN and 1 %   0.1859 %, over 1 DN   0.6324 %, 99 % within     0.460 DN, most    1642
+weevil rect 0 of 896 x 896, 199 planes
+  default against the device's planes:      over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.105 DN, most       0
+  the same, moved by one place (must fail): over 1 DN and 1 %  90.5450 %, over 1 DN  91.7576 %, 99 % within  1704.172 DN, most   14564
+  rule 'contrast floor 4-8 %' moves the picture:  over 1 DN and 1 %  16.1663 %, over 1 DN  24.0157 %, 99 % within    14.409 DN, most     257
+  rule 'exponent halved' moves the picture:  over 1 DN and 1 %  64.2899 %, over 1 DN  83.0671 %, 99 % within    87.058 DN, most    1428
+  rule 'the haze rule of another lane' moves the picture:  over 1 DN and 1 %  16.9980 %, over 1 DN  32.3616 %, 99 % within    13.172 DN, most      69
+  rule 'prefer dark (a bad rule)' moves the picture:  over 1 DN and 1 %  49.5390 %, over 1 DN  74.1703 %, 99 % within   266.365 DN, most   10540
+  all planes: 94.32 entries a merge px at levels 0 to 3, 95.35 with every plane above
+     today                          over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     exponent halved                over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     the haze rule of another lane  over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     prefer dark (a bad rule)       over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+  8 strongest: 10.35 entries a merge px at levels 0 to 3, 11.38 with every plane above
+     today                          over 1 DN and 1 %   7.3714 %, over 1 DN  34.4438 %, 99 % within    16.374 DN, most    1053
+     contrast floor 4-8 %           over 1 DN and 1 %   9.3424 %, over 1 DN  34.7182 %, 99 % within    16.667 DN, most    1053
+     exponent halved                over 1 DN and 1 %  43.3002 %, over 1 DN  71.2175 %, 99 % within    62.212 DN, most    1900
+     the haze rule of another lane  over 1 DN and 1 %   6.9531 %, over 1 DN  29.5053 %, 99 % within    17.968 DN, most    1052
+     prefer dark (a bad rule)       over 1 DN and 1 %  16.2026 %, over 1 DN  43.2075 %, 99 % within   134.456 DN, most    9934
+  16 strongest: 20.49 entries a merge px at levels 0 to 3, 21.52 with every plane above
+     today                          over 1 DN and 1 %   1.9923 %, over 1 DN   5.8605 %, 99 % within     3.317 DN, most      75
+     contrast floor 4-8 %           over 1 DN and 1 %   4.3092 %, over 1 DN   5.7758 %, 99 % within     5.109 DN, most      75
+     exponent halved                over 1 DN and 1 %  12.3578 %, over 1 DN  36.8492 %, 99 % within    15.314 DN, most     280
+     the haze rule of another lane  over 1 DN and 1 %   3.5007 %, over 1 DN   4.6927 %, 99 % within     5.924 DN, most      75
+     prefer dark (a bad rule)       over 1 DN and 1 %   4.1796 %, over 1 DN  13.4821 %, 99 % within    16.234 DN, most    3379
+  front, ratio 3: 17.67 entries a merge px at levels 0 to 3, 18.70 with every plane above
+     today                          over 1 DN and 1 %   0.0005 %, over 1 DN   0.0005 %, 99 % within     0.051 DN, most       1
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0012 %, over 1 DN   0.0012 %, 99 % within     0.048 DN, most       8
+     exponent halved                over 1 DN and 1 %   0.4132 %, over 1 DN  19.8228 %, 99 % within     5.196 DN, most      69
+     the haze rule of another lane  over 1 DN and 1 %   0.0010 %, over 1 DN   0.0010 %, 99 % within     0.049 DN, most       8
+     prefer dark (a bad rule)       over 1 DN and 1 %   1.1291 %, over 1 DN   5.3075 %, 99 % within    11.943 DN, most    2200
+  front, ratio 4: 20.68 entries a merge px at levels 0 to 3, 21.71 with every plane above
+     today                          over 1 DN and 1 %   0.0003 %, over 1 DN   0.0003 %, 99 % within     0.006 DN, most       1
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0007 %, over 1 DN   0.0007 %, 99 % within     0.005 DN, most       2
+     exponent halved                over 1 DN and 1 %   0.0079 %, over 1 DN   4.1692 %, 99 % within     1.872 DN, most      22
+     the haze rule of another lane  over 1 DN and 1 %   0.0004 %, over 1 DN   0.0004 %, 99 % within     0.006 DN, most       1
+     prefer dark (a bad rule)       over 1 DN and 1 %   0.3776 %, over 1 DN   2.5133 %, 99 % within     3.884 DN, most    1005
+ggs rect 0 of 896 x 896, 135 planes
+  default against the device's planes:      over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.030 DN, most       0
+  the same, moved by one place (must fail): over 1 DN and 1 %  92.9330 %, over 1 DN  96.7534 %, 99 % within  6848.295 DN, most  143667
+  rule 'contrast floor 4-8 %' moves the picture:  over 1 DN and 1 %  44.8945 %, over 1 DN  68.3923 %, 99 % within   752.379 DN, most    4959
+  rule 'exponent halved' moves the picture:  over 1 DN and 1 %  39.5211 %, over 1 DN  61.6189 %, 99 % within   722.029 DN, most   17734
+  rule 'the haze rule of another lane' moves the picture:  over 1 DN and 1 %  50.0621 %, over 1 DN  74.0723 %, 99 % within  1433.323 DN, most   15320
+  rule 'prefer dark (a bad rule)' moves the picture:  over 1 DN and 1 %  33.0878 %, over 1 DN  55.8704 %, 99 % within  4224.152 DN, most  107974
+  all planes: 74.10 entries a merge px at levels 0 to 3, 74.80 with every plane above
+     today                          over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     exponent halved                over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     the haze rule of another lane  over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     prefer dark (a bad rule)       over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+  8 strongest: 10.41 entries a merge px at levels 0 to 3, 11.11 with every plane above
+     today                          over 1 DN and 1 %  12.1188 %, over 1 DN  39.8964 %, 99 % within   306.566 DN, most   10755
+     contrast floor 4-8 %           over 1 DN and 1 %  22.2471 %, over 1 DN  43.6466 %, 99 % within   453.724 DN, most   10742
+     exponent halved                over 1 DN and 1 %  30.4959 %, over 1 DN  58.5969 %, 99 % within   746.321 DN, most   25774
+     the haze rule of another lane  over 1 DN and 1 %  23.5923 %, over 1 DN  42.2055 %, 99 % within   735.096 DN, most   13101
+     prefer dark (a bad rule)       over 1 DN and 1 %  14.7569 %, over 1 DN  37.7280 %, 99 % within  2259.406 DN, most  104602
+  16 strongest: 20.55 entries a merge px at levels 0 to 3, 21.25 with every plane above
+     today                          over 1 DN and 1 %   5.6282 %, over 1 DN  24.3391 %, 99 % within   124.978 DN, most    4385
+     contrast floor 4-8 %           over 1 DN and 1 %  15.6038 %, over 1 DN  26.8627 %, 99 % within   322.395 DN, most    4105
+     exponent halved                over 1 DN and 1 %  19.6479 %, over 1 DN  51.0143 %, 99 % within   431.589 DN, most    9749
+     the haze rule of another lane  over 1 DN and 1 %  17.7056 %, over 1 DN  26.6281 %, 99 % within   529.218 DN, most   13284
+     prefer dark (a bad rule)       over 1 DN and 1 %   7.4405 %, over 1 DN  24.8182 %, 99 % within  1060.084 DN, most   89490
+  front, ratio 3: 19.88 entries a merge px at levels 0 to 3, 20.58 with every plane above
+     today                          over 1 DN and 1 %   0.0006 %, over 1 DN   0.4973 %, 99 % within     0.503 DN, most      21
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0009 %, over 1 DN   0.3874 %, 99 % within     0.434 DN, most      21
+     exponent halved                over 1 DN and 1 %   1.0257 %, over 1 DN  20.1445 %, 99 % within    49.249 DN, most    1497
+     the haze rule of another lane  over 1 DN and 1 %   0.0067 %, over 1 DN   0.4404 %, 99 % within     0.439 DN, most     163
+     prefer dark (a bad rule)       over 1 DN and 1 %   1.4773 %, over 1 DN   4.7194 %, 99 % within    77.275 DN, most   48871
+  front, ratio 4: 23.52 entries a merge px at levels 0 to 3, 24.22 with every plane above
+     today                          over 1 DN and 1 %   0.0003 %, over 1 DN   0.0093 %, 99 % within     0.055 DN, most      15
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0006 %, over 1 DN   0.0093 %, 99 % within     0.045 DN, most      15
+     exponent halved                over 1 DN and 1 %   0.1193 %, over 1 DN   7.8801 %, 99 % within    17.133 DN, most     749
+     the haze rule of another lane  over 1 DN and 1 %   0.0014 %, over 1 DN   0.0283 %, 99 % within     0.049 DN, most      23
+     prefer dark (a bad rule)       over 1 DN and 1 %   0.7061 %, over 1 DN   3.0881 %, 99 % within    24.342 DN, most   36641
+close rect 0 of 896 x 896, 64 planes
+  default against the device's planes:      over 1 DN and 1 %   0.3708 %, over 1 DN  13.7609 %, 99 % within     4.162 DN, most       7
+  the same, moved by one place (must fail): over 1 DN and 1 %  95.9129 %, over 1 DN  98.9463 %, 99 % within  4943.754 DN, most  134352
+  rule 'contrast floor 4-8 %' moves the picture:  over 1 DN and 1 %  15.8432 %, over 1 DN  64.1931 %, 99 % within   334.921 DN, most    5455
+  rule 'exponent halved' moves the picture:  over 1 DN and 1 %  66.3721 %, over 1 DN  83.9471 %, 99 % within   500.983 DN, most   11477
+  rule 'the haze rule of another lane' moves the picture:  over 1 DN and 1 %  39.3605 %, over 1 DN  75.1422 %, 99 % within   973.817 DN, most    6691
+  rule 'prefer dark (a bad rule)' moves the picture:  over 1 DN and 1 %  69.7668 %, over 1 DN  77.6933 %, 99 % within  3186.000 DN, most   97702
+  all planes: 63.59 entries a merge px at levels 0 to 3, 63.93 with every plane above
+     today                          over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     exponent halved                over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     the haze rule of another lane  over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+     prefer dark (a bad rule)       over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.000 DN, most       0
+  8 strongest: 10.47 entries a merge px at levels 0 to 3, 10.80 with every plane above
+     today                          over 1 DN and 1 %  17.6204 %, over 1 DN  62.5090 %, 99 % within   107.791 DN, most    2030
+     contrast floor 4-8 %           over 1 DN and 1 %  18.1144 %, over 1 DN  60.6211 %, 99 % within   138.476 DN, most    2030
+     exponent halved                over 1 DN and 1 %  53.1227 %, over 1 DN  81.1157 %, 99 % within   350.726 DN, most    8891
+     the haze rule of another lane  over 1 DN and 1 %  14.6809 %, over 1 DN  57.7289 %, 99 % within   294.449 DN, most    2680
+     prefer dark (a bad rule)       over 1 DN and 1 %  28.9136 %, over 1 DN  62.6506 %, 99 % within  1196.472 DN, most   82132
+  16 strongest: 20.68 entries a merge px at levels 0 to 3, 21.02 with every plane above
+     today                          over 1 DN and 1 %   3.3859 %, over 1 DN  37.8324 %, 99 % within    25.255 DN, most     290
+     contrast floor 4-8 %           over 1 DN and 1 %   3.7789 %, over 1 DN  29.3711 %, 99 % within    31.302 DN, most    1239
+     exponent halved                over 1 DN and 1 %  25.0452 %, over 1 DN  67.6970 %, 99 % within   150.325 DN, most    1287
+     the haze rule of another lane  over 1 DN and 1 %   2.9169 %, over 1 DN  21.4983 %, 99 % within    41.168 DN, most    1134
+     prefer dark (a bad rule)       over 1 DN and 1 %   8.8776 %, over 1 DN  47.9791 %, 99 % within   340.896 DN, most   15203
+  front, ratio 3: 17.61 entries a merge px at levels 0 to 3, 17.94 with every plane above
+     today                          over 1 DN and 1 %   0.0000 %, over 1 DN   0.2577 %, 99 % within     0.426 DN, most      14
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0000 %, over 1 DN   0.1231 %, 99 % within     0.239 DN, most      13
+     exponent halved                over 1 DN and 1 %   1.2012 %, over 1 DN  66.6550 %, 99 % within    40.436 DN, most    1060
+     the haze rule of another lane  over 1 DN and 1 %   0.0000 %, over 1 DN   0.0967 %, 99 % within     0.287 DN, most      13
+     prefer dark (a bad rule)       over 1 DN and 1 %   2.2940 %, over 1 DN  16.4065 %, 99 % within   113.312 DN, most   33182
+  front, ratio 4: 20.53 entries a merge px at levels 0 to 3, 20.87 with every plane above
+     today                          over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.050 DN, most       1
+     contrast floor 4-8 %           over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.026 DN, most       1
+     exponent halved                over 1 DN and 1 %   0.0895 %, over 1 DN  35.7204 %, 99 % within    14.998 DN, most     252
+     the haze rule of another lane  over 1 DN and 1 %   0.0000 %, over 1 DN   0.0000 %, 99 % within     0.034 DN, most       1
+     prefer dark (a bad rule)       over 1 DN and 1 %   1.4324 %, over 1 DN   8.3536 %, 99 % within    67.073 DN, most   20943

@@ -37,14 +37,14 @@ again, even from the exported file.
 **What changes in the work.** Today an idea about the merge costs a build, a place in the queue and a
 render. Here most ideas are answered from a file in seconds, and only the good ones reach the device.
 
-**What is honest to say now.** The parts were tried alone, on one to five subjects, by the people who
+**What is honest to say now.** The parts were tried alone, on one to six subjects, by the people who
 designed them. No part has been joined to another. No person has used any of it.
 
 ### The decisions only you can make
 
 | | Question | My answer |
 | --- | --- | --- |
-| 1 | May Strehl keep a second file beside a picture, about 2 GB, so that other rules can be asked later? It is never used to make a picture. | **Yes** |
+| 1 | May Strehl keep a second file beside a picture, 2 to 4 GB, so that other rules can be asked later? It is never used to make a picture. | **Yes** |
 | 2 | Before every long capture, must a draft of the plate have been looked at, by you or by the agent? | **Yes** |
 | 3 | May the agent draw fine texture where no plane is sharp, only when you ask for it, in a version of its own name, visibly hatched at full size? | **Yes** |
 | 4 | Should an exported picture carry the captured pixels beneath: *Drawn* places only, *All* edits, or *None*? | **Drawn** |
@@ -145,7 +145,7 @@ without raws or engine. Section 3.1 gives the figures and the limits. From the s
   a clamp catches a sum below zero;
 - **the rule from one click, with its bill**: "a floor of 1.5 % gives this place to plane 99, and would
   move 22 % of the picture. Here are ten places it helps and ten it might harm";
-- **every past stack as a witness**: 50 stacks are about 100 GB (DERIVED, S), asked in about a minute of
+- **every past stack as a witness**: 50 stacks are 100 to 200 GB (DERIVED), asked in about a minute of
   computing, with the raws on a cold disk.
 
 **The doubt map** (note: lab). A true place has an alibi: one captured plane shows both its light and
@@ -200,12 +200,52 @@ The notes disagree in six places. For each: what decides, and whether that was a
 
 ### 3.1 Can another rule be answered after the fold? (probe)
 
-@@FRONT@@
+Substrate kept planes by a ratio and measured it on one beetle. Kernels kept the strongest 8 or 16,
+found that wrong on the dragonfly, and concluded that nothing kept from a fold can answer. Both were
+right about what they tried. This probe ran both ways of keeping in one fold, on crops of five other
+stacks (`front-probe`; MEASURED). *Off*: over 1 DN and over 1 % from the same rule decided with every
+plane.
+
+| Animal, planes | The contrast floor moves | Off, 16 strongest | **Off, ratio 3** | The haze rule moves | Off, 16 strongest | **Off, ratio 3** | Entries a merge px: 16 strongest, ratio 3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Dragonfly, 151 | 40 % | 12.0 % | **0.071 %** | 50 % | 15.3 % | **0.124 %** | 19.3, 19.6 |
+| Beetle, 107 | 19 % | 4.9 % | **0.003 %** | 14 % | 4.2 % | **0.002 %** | 12.2, 6.6 |
+| Weevil, 199 | 16 % | 4.3 % | **0.001 %** | 17 % | 3.5 % | **0.001 %** | 21.5, 18.7 |
+| Scarab, 135 | 45 % | 15.6 % | **0.001 %** | 50 % | 17.7 % | **0.007 %** | 21.3, 20.6 |
+| Close-up, 64 | 16 % | 3.8 % | **0.000 %** | 39 % | 2.9 % | **0.000 %** | 21.0, 17.9 |
+
+The line written before the run was 0.5 % on every animal for today's rule, the floor and the haze rule.
+The ratio passes. The strongest 16 fail everywhere, in about the same room or more. By a stricter count,
+over 1 DN alone, the ratio is off at up to 1.1 % for these three rules. **It matters which planes are
+kept, not how many.** A strong plane's near twin adds little. A weak plane that wins on contrast may be
+the next rule's choice.
+
+Its limits are as clear:
+
+- A gentler exponent (halved) is off at 0.2 to 1.5 % (by the stricter count far more), and a rule that
+  prefers *dark* planes at 0.4 to 2.3 %. The second breaks the promise that more evidence is never
+  worse. The bench must know a rule's family and say when a rule is outside it.
+- Single places stay far off: 502 DN at the worst place of the dragonfly.
+- **The file is larger than the first note thought.** Its beetle needed 10 entries. Four of these five
+  need 18 to 21, so a whole picture is 2 to 4 GB and not 2 (DERIVED).
+- It speaks of the merge only, before restoration.
+- In the first run today's rule disagreed with the device's own planes on three crops: small crops lose
+  a level that the whole picture has. The control found it. The table is from the repaired run. The
+  close-up keeps 0.37 %, at most 7 DN, unexplained.
+
+So each has one job:
+
+| | For | Never for |
+| --- | --- | --- |
+| **Kept planes** | Finding a rule: over a whole picture, over all past stacks, with no device and no raws | Making a pixel that ships |
+| **Refold of a region** | The exact answer; the slider in your hand, about five pictures a second (DERIVED, K) | Searching a picture or a library |
+| **The strongest few** | Explaining one place in words | Deciding anything |
+| **A render** | The picture | Asking questions |
 
 ### 3.2 What is the truth? (probe)
 
-The first notes call a single sharp plane the truth of its place. It is the best witness and not the
-truth. On a third and a quarter of the textured blocks of two passes it does not agree with itself
+The round began by calling a single sharp plane the truth of its place. It is the best witness and not
+the truth. On a third and a quarter of the textured blocks of two passes it does not agree with itself
 (MEASURED, B). Worse, any judge built on closeness to it crowns the **copy**: each block cut from its
 sharpest plane, an arg-max that this project refuses as a merge. Two ideas lean on that plane: the rule
 from one click with its bill, and kernels' "election", where a stack's own firm places vote on whether a
@@ -292,8 +332,9 @@ part.
 - **Parts** are ledger's shares. They pass through a resize with the size of each weight.
 - **The operation** is kernels' class: only sums with factors of 0 or more (*chosen*), something
   subtracted (*mixed*), a number of light from nowhere (*added*). The total of the factors goes with it.
-- **The vote** is this proposal's addition. It closes the gap between the two. Relief is "chosen" by its text and no drawn
-  light shows outside the patch, yet a drawn patch moves its neighbours through the measurement.
+- **The vote** is this proposal's addition. It closes the gap between the two. Relief is "chosen" by its
+  text and no drawn light shows outside the patch, yet a drawn patch moves its neighbours through the
+  measurement.
 - **The dye** checks it. Change the light of one source, run again. Every pixel that moves must carry a
   part or a vote of that source.
 
@@ -514,7 +555,8 @@ I am not a lawyer, and this is not advice. For the project's owner to pass on:
 **What people can share, by what it costs them.** A **judgement** (two crops and which was chosen, about
 0.6 MB, no code), a **case** (a few planes of 256 px), a **patch**, a whole stack. The first two help
 everyone's engine and need no trust. That is the wheel to start first, since a stranger with a moth can
-turn it on his first evening.
+turn it on his first evening. Each is still a piece of somebody's picture. It leaves only when he
+presses *Send*, with the exact pixels before him.
 
 **Another rig.** The draft reads a folder of seven frames from any camera. An ask is a condition with a
 meter, and it is offered to whatever can meet it: a motor, a plug or a hand. A rig that gains a motor
@@ -562,7 +604,7 @@ left out.
 | Build | A writer that turns a dump of placed planes into kept planes (all twelve sites), and a reader of about 200 lines of Python: `why`, `decide`, `bill`. On it the doubt map, admission, cases and `look` with salt |
 | You can | See the layer "no photograph agrees". Click a wrong place and get two planes to choose from |
 | The agent can | Try a merge rule on several animals in seconds, with no build, lock or queue |
-| Cost, risk | Scripts and one small program outside the product. Disk: about 2 GB a picture. It ends at the fold; restoration follows and can change the verdict |
+| Cost, risk | Scripts and one small program outside the product. Disk: 2 to 4 GB for a whole picture (DERIVED); the dumps at hand cover rectangles. It ends at the fold; restoration follows and can change the verdict |
 | Stops it | It must find the haze review's result again, with its 4 % guard, *without being told*. And a rule that wins on kept planes must win in the finished, restored picture, on masters that exist. If the second fails, the bench searches and never judges |
 
 | | 4. `strehl light-plan`, after four frames |
@@ -578,7 +620,7 @@ left out.
 | | 5. The outline of a dark animal |
 | --- | --- |
 | Build | Find why the product's outline failed; an outline from depth and capture, with cut sides and margin |
-| It gives | A right exposure advice, masks for Develop, plates judged honestly. The light's outline took glints for the animal |
+| It gives | Exposure advice about the whole animal, masks for Develop, plates judged honestly. The light's outline took glints for the animal |
 | Stops it | Five subjects of five kinds against outlines drawn by eye. If the stack cannot give it, the person draws it once on the draft and everything downstream uses that |
 
 | | 6. Patches: the kernel crate and the evidence socket |
@@ -593,7 +635,7 @@ left out.
 | --- | --- |
 | Build | The fold writes them itself, behind a switch |
 | It gives | Every new stack can be asked. Past stacks one by one, while the PC is idle |
-| Cost, risk | Perhaps 5 GB of device memory for twelve sites (DERIVED, S). Unknown time |
+| Cost, risk | 5 GB of device memory for twelve sites by the first note, perhaps twice that on a dragonfly (DERIVED). Unknown time |
 | Stops it | Over 2 ms a plane, or over 5 % of places marked as overflowed: then a second pass while idle. That costs another read of the raws and nothing in the render. Needs decision 1 |
 
 **Third group: Develop, honesty, people.** These need steps 1 and 5; the account also uses 6.
@@ -632,7 +674,7 @@ three things that went wrong this month: a lost undo, a cut animal, and lanes th
 
 | Rule | Today | Proposed | Why |
 | --- | --- | --- | --- |
-| Aligned volume (AGENTS, engineering) | "Never materialize an aligned-frame volume" | Add: "A file of kept planes is allowed. No stage of the merge and no export may read it." | It holds about 6 % of a volume's entries on the hardest rectangle. The rule guards the render, which never sees it |
+| Aligned volume (AGENTS, engineering) | "Never materialize an aligned-frame volume" | Add: "A file of kept planes is allowed. No stage of the merge and no export may read it." | It holds 4 to 11 % of a volume's entries on stacks of over 100 planes, and 21 % on one of 64 (MEASURED on crops). The rule guards the render, which never sees it |
 | Rule 52, cache keys | The running binary's hash | Add: "Questions may be answered from a file made by an older build, keyed by its inputs, after 300 tiles drawn by lot were folded again and all agreed. The answer says so." | Else each build empties 50 stacks. 300 equal tiles mean at most about 1 % differ, at 95 % (DERIVED). Renders keep the rule |
 | Native crops | Judge native crops | Add: "Search at four times, whole pixels repeated. Judge whether it *matters* at native size and at the export's size." | 6 of 18 against 17 of 18. One judge, so repeat it with three agents first |
 | Rules 50, 51: "off" | Shown by renders | Add: "For kernels, by an equal hash of kernel, printer and compiler. For everything else by a render." | The hash covers all inputs; a render covers one |
@@ -657,7 +699,7 @@ still averages. The copy is in the list of impostors so that it can never be pro
 - **The rare thing is new animals, not computing.** Scores need subjects nobody has used. Five beetles
   from one desk are not five independent draws. Wider scopes will be slow, and should be.
 - **One rig, one person, dark shiny beetles.** The light plans help smooth shells. Drafts were tried on
-  two beetles. The kept planes of @@HAIRY@@
+  two beetles. The kept planes were tried on crops of six stacks.
 - **The code gets a second shape.** During step 6 the engine lives half in kernels and half by hand. If
   the printing test fails, that is where it stays.
 
@@ -703,6 +745,6 @@ one run. They are not rule 51 timings.
 | none | this note | Named at the figure; dumps and tables of the above, read only |
 
 Two of the notes' failures should be kept in view, since they are cheap to repeat: made animals (glints
-moved onto dark skin) warned that the haze rule was risky and did not show its real fault, and leaving
-every third plane out made a map of doubt that pointed the wrong way, since restoration depends on the
+moved onto dark skin) warned that the haze rule was risky and did not show its real fault, and keeping
+only every third plane made a map of doubt that pointed the wrong way, since restoration depends on the
 number of planes (both MEASURED, B).
