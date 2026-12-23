@@ -1386,6 +1386,20 @@ fn number(
     }
 }
 
+/// The height of a row of typed numbers.
+const ROW: f32 = 24.0;
+
+/// A row whose words and numbers share one middle line.
+fn row(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+    let size = egui::vec2(ui.available_width(), ROW);
+    let layout = egui::Layout::left_to_right(egui::Align::Center);
+    ui.allocate_ui_with_layout(size, layout, |ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        ui.set_min_height(ROW);
+        add(ui);
+    });
+}
+
 fn turn_button(ui: &mut Ui, pal: &StudioPalette, icon: style::Icon, hint: &str) -> bool {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(24.0, 22.0), Sense::click());
     let ink = if response.hovered() {
@@ -1482,9 +1496,12 @@ pub(super) fn section(
     });
     let label = |ui: &mut Ui, text: &str| {
         ui.allocate_ui_with_layout(
-            egui::vec2(46.0, 20.0),
+            egui::vec2(46.0, ROW),
             egui::Layout::left_to_right(egui::Align::Center),
-            |ui| style::text(ui, text, style::SMALL, pal.ink_2),
+            |ui| {
+                ui.set_min_width(46.0);
+                style::text(ui, text, style::SMALL, pal.ink_2);
+            },
         );
     };
     ui.horizontal(|ui| {
@@ -1496,8 +1513,7 @@ pub(super) fn section(
         }
     });
     let most = f64::from(photo[0].max(photo[1])) * 4.0;
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 8.0;
+    row(ui, |ui| {
         label(ui, "Size");
         for (axis, value) in size.into_iter().enumerate() {
             if axis == 1 {
@@ -1510,8 +1526,7 @@ pub(super) fn section(
             }
         }
     });
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 8.0;
+    row(ui, |ui| {
         label(ui, "Centre");
         for axis in 0..2 {
             if axis == 1 {

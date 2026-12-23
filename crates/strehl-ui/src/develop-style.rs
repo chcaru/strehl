@@ -395,6 +395,7 @@ pub(crate) fn inline_slider(
 ) -> SliderOutput {
     let (lo, hi) = (*range.start(), *range.end());
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 13.0), Sense::click_and_drag());
+    crate::frame_trace::mark_target(ui.ctx(), crate::frame_trace::Target::Scrub, rect);
     let painter = ui.painter();
     let mid = rect.center().y;
     hairline(
