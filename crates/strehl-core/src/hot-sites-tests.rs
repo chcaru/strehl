@@ -347,3 +347,89 @@ fn a_partial_decode_repairs_like_a_whole_one_or_gives_the_row_up() {
     assert!(held[10] && !held[20]);
     assert_eq!(part[10 * W..11 * W], whole[10 * W..11 * W]);
 }
+
+/// Light on a mirror: `level` DN of green with a spot `sigma` px wide that is
+/// `share` brighter at (19.5, 18.5), the middle of what red site (20, 18) reads in a
+/// group's four shots.
+fn mirror(level: f32, share: f32, sigma: f32) -> impl Fn(f32, f32) -> f32 + Copy {
+    move |x, y| {
+        let r = (x - 19.5).powi(2) + (y - 18.5).powi(2);
+        level * (1.0 + share * (-r / (2.0 * sigma * sigma)).exp())
+    }
+}
+
+/// [`shot`] with each photosite reading its own share of white light.
+fn coloured_shot(
+    rng: &mut Rng,
+    shift: (f32, f32),
+    scene: impl Fn(f32, f32) -> f32,
+    hot: &[(usize, usize, f32)],
+) -> Vec<u16> {
+    let share = |x: f32, y: f32| {
+        match (
+            (x - shift.0).round() as i32 % 2,
+            (y - shift.1).round() as i32 % 2,
+        ) {
+            (0, 0) => 0.49,
+            (1, 1) => 0.35,
+            _ => 1.0,
+        }
+    };
+    shot(rng, shift, |x, y| scene(x, y) * share(x, y), hot)
+}
+
+/// `n` sampled groups of a scene that rests on the sensor. The sensor's own
+/// steps inside a group still move it.
+fn resting(
+    n: usize,
+    scene: impl Fn(f32, f32) -> f32 + Copy,
+    hot: &[(usize, usize, f32)],
+) -> Vec<Vec<StandOut>> {
+    let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+    (0..n)
+        .map(|_| {
+            let shots = SHOTS.map(|(dx, dy)| {
+                coloured_shot(&mut rng, (dx as f32, dy as f32), scene, hot)
+            });
+            stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise())
+        })
+        .collect()
+}
+
+/// Lane qf-hotguard, fault 1. A reflection of the lamp rests on the sensor
+/// while the alignment says that the picture moved: 19 of 104 sites of the
+/// Sternocera's pass B were such places.
+#[test]
+fn light_that_rests_on_the_sensor_is_not_a_hot_site() {
+    let groups = resting(8, mirror(9000.0, 0.25, 1.2), &[]);
+    // The control: the place does stand out in every group.
+    assert!(groups.iter().all(|g| !g.is_empty()));
+    assert_eq!(recurring(&groups, travel(1.5)).0, []);
+}
+
+/// Lane qf-hotguard, fault 2. A site that is quiet for the first part of a
+/// stack is in the map, and its frames from before keep what they show.
+#[test]
+fn a_site_that_switches_on_part_way_is_left_alone_before() {
+    let ground = |_: f32, _: f32| 150.0;
+    let hot = [(20, 10, 450.0)];
+    let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+    let groups: Vec<_> = (0..8)
+        .map(|g| {
+            let on = if g < 2 { &[][..] } else { &hot[..] };
+            let shots = SHOTS.map(|_| shot(&mut rng, (0.0, 0.0), ground, on));
+            stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise())
+        })
+        .collect();
+    let (sites, _) = recurring(&groups, travel(1.5));
+    assert_eq!(places(&sites), [(20, 10)]);
+    let m = HotSites::new(W, H, sites, noise());
+    let i = 10 * W + 20;
+    // On: the excess goes.
+    let on = shot(&mut Rng(7), (0.0, 0.0), ground, &hot);
+    let left = f32::from(repaired(&m, &on).0[i]) - BLACK - 150.0;
+    assert!(left.abs() < 40.0, "on, {left} DN are left");
+    // Quiet: the sample stays as it is.
+    let off = shot(&mut Rng(7), (0.0, 0.0), ground, &[]);
+    assert_eq!(repaired(&m, &off).0[i], off[i], "quiet, and changed");
+}

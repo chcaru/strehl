@@ -1,0 +1,50 @@
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\qf-hotguard\crates\strehl-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.90s
+     Running unittests src\lib.rs (G:/strehl-work/qf-hotguard/target\debug\deps\strehl_core-fe5c5da1086ab652.exe)
+
+running 19 tests
+test hot_sites::tests::a_map_reads_back_from_its_text ... ok
+test hot_sites::tests::a_clipped_sample_is_left_alone ... ok
+test hot_sites::tests::a_pair_of_hot_sites_is_repaired_from_the_plain_neighbours ... ok
+test hot_sites::tests::a_partial_decode_repairs_like_a_whole_one_or_gives_the_row_up ... ok
+test hot_sites::tests::a_site_needs_most_of_the_groups ... ok
+test hot_sites::tests::a_frame_that_is_warmer_as_a_whole_is_followed_where_there_is_detail ... ok
+test hot_sites::tests::light_on_a_hot_site_is_kept ... ok
+test hot_sites::tests::a_site_too_weak_to_show_as_a_line_is_mapped_too ... ok
+test hot_sites::tests::a_moving_glint_is_not_a_hot_site ... ok
+test hot_sites::tests::a_site_that_switches_on_part_way_is_left_alone_before ... FAILED
+test hot_sites::tests::on_dark_ground_the_site_reads_as_its_surroundings_through_the_drift ... ok
+test hot_sites::tests::a_glint_that_never_moves_is_left_alone_and_counted ... ok
+test hot_sites::tests::light_that_rests_on_the_sensor_is_not_a_hot_site ... FAILED
+test hot_sites::tests::planted_hot_sites_are_found_and_nothing_else ... ok
+test site_hits::tests::hot_sites_are_repaired_before_the_speck_test_reads_the_samples ... ok
+test hot_sites::tests::where_the_lens_is_too_sharp_to_tell_nothing_still_is_mapped ... ok
+test hot_sites::tests::where_nothing_moves_only_an_isolated_site_is_mapped ... ok
+test hot_sites::tests::noise_alone_gives_no_site ... ok
+test defect_map::tests::a_clean_sensor_yields_no_hot_sites ... ok
+
+failures:
+
+---- hot_sites::tests::a_site_that_switches_on_part_way_is_left_alone_before stdout ----
+
+thread 'hot_sites::tests::a_site_that_switches_on_part_way_is_left_alone_before' (47760) panicked at crates\strehl-core\src\hot-sites-tests.rs:434:5:
+assertion `left == right` failed: quiet, and changed
+  left: 329
+ right: 662
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- hot_sites::tests::light_that_rests_on_the_sensor_is_not_a_hot_site stdout ----
+
+thread 'hot_sites::tests::light_that_rests_on_the_sensor_is_not_a_hot_site' (40868) panicked at crates\strehl-core\src\hot-sites-tests.rs:407:5:
+assertion `left == right` failed
+  left: [Site { x: 20, y: 18, low: 649.29376, high: 956.8, seen: 8 }]
+ right: []
+
+
+failures:
+    hot_sites::tests::a_site_that_switches_on_part_way_is_left_alone_before
+    hot_sites::tests::light_that_rests_on_the_sensor_is_not_a_hot_site
+
+test result: FAILED. 17 passed; 2 failed; 0 ignored; 0 measured; 959 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p strehl-core --lib`
