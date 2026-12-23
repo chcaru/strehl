@@ -1,0 +1,17 @@
+Every tile is 384 x 384 px at native scale from a finished master, developed by the numpy port with the subject's own recipe.
+Tiles of one row have the same develop; only the key differs. Upper row: the recipe as saved. Lower row: exposure +3 stops,
+highlights and whites at -100. today = the key as seeded; pieces = the proposed rule; outline = black outside the focus outline,
+nothing keyed inside; guard = today's key switched off inside that outline drawn in by 48 px; no key = nothing taken to black.
+Origins are the upper left corner in the master (9504 x 6336).
+
+1-cyphogastra-skin.png            jav   600,3650   dark underside, bare skin with specks
+2-dragonfly-wing.png              dfly  5400,5050  wing cells
+3-scarab-claw.png                 gs    8640,2180  front claw, out of focus
+4-cyphogastra-head-edge.png       jav   8600,3200  edge of the head against the ground
+5-cyphogastra-three-passes.png    u3hs  1720,3180  the same animal from three passes, not used to find the outline's constants
+6-sternocera-thorax.png           stern 7340,2900  thorax under the head
+7-weevil-small-gap.png            gw    7140,2280  a small true gap beside the eye, which the rule gives back
+8-weevil-tile-snout.png           svp   4960,5680  black skin of the snout, 137 px thick: the rule leaves it black
+9-weevil-close-up-sliver.png      n11   860,1400   ground beside the leg: the rule turns black to grey at +3
+10-butterfly-gaps.png             bfly  9120,3270  ground right of the antenna: black to very dark green at +3
+11-weevil-tile-pieces.png         the whole survey tile at 1/8, lifted; yellow: black pieces not joined to measured ground, numbered
