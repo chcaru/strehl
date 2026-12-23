@@ -1,0 +1,119 @@
+{
+ "scale": 2.13,
+ "lobe": 7.0,
+ "coverage": {
+  "today: two spots": {
+   "elytra": 0.01,
+   "body": 0.009
+  },
+  "plan: two panels 300 x 200 mm at 200 mm, 35 up": {
+   "elytra": 0.563,
+   "body": 0.504
+  },
+  "the same panels, 55 up": {
+   "elytra": 0.658,
+   "body": 0.563
+  },
+  "plan plus a panel behind the tail, 40 up": {
+   "elytra": 0.692,
+   "body": 0.605
+  },
+  "plan plus one before the head, 40 up": {
+   "elytra": 0.586,
+   "body": 0.571
+  },
+  "drum: all sky from 14 to 60 off the axis": {
+   "elytra": 0.615,
+   "body": 0.539
+  },
+  "drum to the bench: 14 to 90": {
+   "elytra": 0.854,
+   "body": 0.816
+  },
+  "drum and a light bench: 14 to 125": {
+   "elytra": 0.978,
+   "body": 0.977
+  }
+ },
+ "prescription": [
+  [
+   15,
+   -83,
+   0.19
+  ],
+  [
+   42,
+   -153,
+   0.327
+  ],
+  [
+   51,
+   -23,
+   0.455
+  ],
+  [
+   90,
+   -13,
+   0.542
+  ],
+  [
+   81,
+   -164,
+   0.627
+  ],
+  [
+   109,
+   -170,
+   0.68
+  ],
+  [
+   67,
+   28,
+   0.732
+  ],
+  [
+   66,
+   158,
+   0.78
+  ],
+  [
+   19,
+   142,
+   0.826
+  ],
+  [
+   109,
+   -8,
+   0.861
+  ]
+ ],
+ "schedule": {
+  "wing cases": {
+   "planes": 61,
+   "patches": 117,
+   "patches_a_plane": 14.918032786885245,
+   "states": 910,
+   "all_states": 7137,
+   "kept_in_focus": 0.9556356911696717,
+   "stray": 0.12905047706612582
+  },
+  "control, slopes dealt out at random": {
+   "planes": 68,
+   "patches": 117,
+   "patches_a_plane": 36.14705882352941,
+   "states": 2458,
+   "all_states": 7956,
+   "kept_in_focus": 0.759782709200185,
+   "stray": 0.709495201845738
+  },
+  "whole body": {
+   "planes": 61,
+   "patches": 135,
+   "patches_a_plane": 21.475409836065573,
+   "states": 1310,
+   "all_states": 8235,
+   "kept_in_focus": 0.8759147693000879,
+   "stray": 0.1377491250751136
+  }
+ }
+}

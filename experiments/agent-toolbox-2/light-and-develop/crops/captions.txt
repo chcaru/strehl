@@ -1,0 +1,5 @@
+All three are overviews for orientation, reduced, upright (head up). Beetle: pass A of lane qf-sternocera, master c4ca359d1c438c9f.
+depth.jpg   The stack's depth map. Dark red is nearest. Darkened cells have no sharp plane. Input of every light probe.
+relight.jpg From left: (1) the photograph; (2) to (5) PREDICTED pictures of the shell from the depth map and the shell's measured lobe, in one flat colour, not photographs:
+            today's two spots; the planned panels at 35 degrees; the same panels at 55 degrees; a drum down to the bench. Each scaled to its own 98 % level.
+census.jpg  Thorax, master rows 1,600 to 4,120, columns 960 to 5,720, drawn at 0.175 of native. From left: as it is; the parts found; after the query. The query dulls the glints.
