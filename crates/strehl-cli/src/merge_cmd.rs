@@ -5659,6 +5659,19 @@ fn device_finish(
     }
 }
 
+/// [`BandMerge::share_relative_evidence`] of the device's two half-stacks,
+/// before either is finished; nothing without the rule.
+fn device_share_evidence(device: &mut FinishDevice) -> Result<()> {
+    #[cfg(feature = "gpu")]
+    {
+        device
+            .share_relative_evidence()
+            .map_err(|e| anyhow::anyhow!(e))
+    }
+    #[cfg(not(feature = "gpu"))]
+    match *device {}
+}
+
 /// The second half-stack's device totals absorbed into the first's.
 fn device_absorb(device: &mut FinishDevice) -> Result<()> {
     #[cfg(feature = "gpu")]
@@ -11913,6 +11926,7 @@ fn run_pyramid_prepared_with_sensor(
                 // maps), side by side; the device resolves and collapses.
                 let (even_plan, odd_plan) =
                     rayon::join(|| merge.finish_plan(), || odd.finish_plan());
+                device_share_evidence(dev)?;
                 let even_planes = device_finish(dev, 0, &even_plan)?;
                 let odd_planes = device_finish(dev, 1, &odd_plan)?;
                 if finish_checked {

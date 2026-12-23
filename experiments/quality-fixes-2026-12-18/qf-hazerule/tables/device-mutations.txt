@@ -1,0 +1,14 @@
+# each: one edit of the device path, then cargo test --locked --jobs 6 -p strehl-gpu --test fold relative_evidence -- --ignored (or --include-ignored)
+window off by one | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | 12 planes, lift true, coarsest None, half 0: the slots differ
+shares swapped | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | 12 planes, lift true, coarsest None, half 0: the slots differ
+a slot not cleared | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | 12 planes, lift true, coarsest None, half 0: the slots differ
+tail not weighed | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None: a half alone
+no ramp | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None: a half alone
+join leaves the tail out | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | 
+level 1 evidence mixed in | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | 12 planes, lift true, coarsest None, half 0: the slots differ
+no reset | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | 12 planes, lift true, coarsest None, half 0: the joined slots differ
+halves do not share | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, half 0: finished planes differ
+slots not joined on the device | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None: the whole
+rule left out at the finish | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None: a half alone
+# the sixth passed: the test always shared the greatest evidence before it joined. With a case that joins without sharing, and halves of unequal strength:
+join leaves the tail out | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share false: the whole

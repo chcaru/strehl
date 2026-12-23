@@ -7,9 +7,7 @@
 //! holds what surrounds the fold: which renders are refused, what the log says,
 //! and what the render's record says.
 use super::*;
-use strehl_core::pyramid::{
-    COARSE_EVIDENCE_ENV as ENV, RelativeEvidence, coarse_evidence_default,
-};
+use strehl_core::pyramid::{COARSE_EVIDENCE_ENV as ENV, RelativeEvidence, coarse_evidence_default};
 
 /// Stop a render the rule cannot fold, or does not yet: `bands` are the bands
 /// under the base. Nothing is ignored in silence.

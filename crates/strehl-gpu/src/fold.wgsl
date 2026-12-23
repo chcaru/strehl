@@ -2001,3 +2001,176 @@ fn tile_max(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
     }
     rgbw[p.c.z + t] = best;
 }
+
+// ---------------------------------------------------------------------------
+// Relative evidence across planes (evidence-slots.rs, operand for operand):
+// at the coarse levels a plane's weight and its weighted coefficients are kept
+// once more, apart by its evidence at the finest level, and weighed when the
+// greatest evidence of all planes is known. Off, the binding is a stand-in
+// and none of these kernels runs.
+//
+// One level's region holds, for its n places: n greatest evidences (0 before
+// the first plane, read as the least), then for each of 7 slots the sums of
+// the weight and of each plane's coefficients, n of each. A node is the top
+// bits of an evidence: two in each octave. The first six slots stand for the
+// nodes from the one above the greatest evidence downwards; the last, the
+// tail, for everything below.
+// ---------------------------------------------------------------------------
+@group(0) @binding(12) var<storage, read_write> rel: array<f32>;
+const REL_SHIFT: u32 = 22u;
+const REL_LIVE: u32 = 6u;
+const REL_TAIL: u32 = 6u;
+const REL_SLOTS: u32 = 7u;
+const REL_LEAST: f32 = 0.0625;
+const REL_TAIL_RATIO: f32 = 0.0625;
+
+fn rel_node(n: u32) -> f32 { return bitcast<f32>(n << REL_SHIFT); }
+
+fn rel_top(greatest: f32) -> u32 { return (bitcast<u32>(greatest) >> REL_SHIFT) + 1u; }
+
+fn rel_in_tail(n: u32, top: u32) -> bool { return n + REL_LIVE <= top; }
+
+fn rel_node_in(slot: u32, top: u32) -> u32 {
+    return top - (top + REL_LIVE - slot) % REL_LIVE;
+}
+
+fn rel_sum(at: u32, n: u32, terms: u32, slot: u32, term: u32, i: u32) -> u32 {
+    return at + (1u + slot * terms + term) * n + i;
+}
+
+// Raise place i's greatest evidence from `had` to `to`: the nodes that leave
+// the window go into the tail.
+fn rel_rise(at: u32, n: u32, terms: u32, i: u32, had: f32, to: f32) {
+    let before = rel_top(had);
+    let after = rel_top(to);
+    rel[at + i] = to;
+    if (before == after) { return; }
+    for (var slot = 0u; slot < REL_LIVE; slot = slot + 1u) {
+        if (!rel_in_tail(rel_node_in(slot, before), after)) { continue; }
+        for (var term = 0u; term < terms; term = term + 1u) {
+            let held = rel_sum(at, n, terms, slot, term, i);
+            let tail = rel_sum(at, n, terms, REL_TAIL, term, i);
+            rel[tail] = rel[tail] + rel[held];
+            rel[held] = 0.0;
+        }
+    }
+}
+
+// One plane of the stack at one level:
+// a = (weight, evidence, n, colour planes), b = (region, first colour plane at
+// this level in work, colour plane stride, only raise).
+@compute @workgroup_size(256)
+fn rel_add(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let n = p.a.z;
+    if (i >= n) { return; }
+    let at = p.b.x;
+    let terms = p.a.w + 1u;
+    let had = max(rel[at + i], REL_LEAST);
+    let e = max(work[p.a.y + i], REL_LEAST);
+    let greatest = max(had, e);
+    rel_rise(at, n, terms, i, had, greatest);
+    if (p.b.w != 0u) { return; }
+    let top = rel_top(greatest);
+    let node = bitcast<u32>(e) >> REL_SHIFT;
+    let share = div(e - rel_node(node), rel_node(node + 1u) - rel_node(node));
+    let w = work[p.a.x + i];
+    for (var above = 0u; above < 2u; above = above + 1u) {
+        var part = share;
+        if (above == 0u) { part = 1.0 - share; }
+        var slot = REL_TAIL;
+        if (!rel_in_tail(node + above, top)) { slot = (node + above) % REL_LIVE; }
+        let o = rel_sum(at, n, terms, slot, 0u, i);
+        rel[o] = rel[o] + w * part;
+        for (var c = 0u; c < p.a.w; c = c + 1u) {
+            let x = w * div(work[p.b.y + c * p.b.z + i], 65536.0);
+            let oc = o + (c + 1u) * n;
+            rel[oc] = rel[oc] + x * part;
+        }
+    }
+}
+
+// The other half-stack's level, a copy of its region in work, joined to this
+// one's: a = (region, copy, n, terms). What would leave the other's window
+// goes through its tail, as raising it first would put it there.
+@compute @workgroup_size(256)
+fn rel_join(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let n = p.a.z;
+    if (i >= n) { return; }
+    let at = p.a.x;
+    let src = p.a.y;
+    let terms = p.a.w;
+    let had = max(rel[at + i], REL_LEAST);
+    let other = max(work[src + i], REL_LEAST);
+    let greatest = max(had, other);
+    rel_rise(at, n, terms, i, had, greatest);
+    let theirs = rel_top(other);
+    let top = rel_top(greatest);
+    for (var term = 0u; term < terms; term = term + 1u) {
+        var tail = work[rel_sum(src, n, terms, REL_TAIL, term, i)];
+        for (var slot = 0u; slot < REL_LIVE; slot = slot + 1u) {
+            let o = work[rel_sum(src, n, terms, slot, term, i)];
+            if (rel_in_tail(rel_node_in(slot, theirs), top)) {
+                tail = tail + o;
+            } else {
+                let mine = rel_sum(at, n, terms, slot, term, i);
+                rel[mine] = rel[mine] + o;
+            }
+        }
+        let mine = rel_sum(at, n, terms, REL_TAIL, term, i);
+        rel[mine] = rel[mine] + tail;
+    }
+}
+
+// Rule::gain: g = (r0, k, 0, 0), least the logarithm's lower bound.
+fn rel_gain(ratio: f32, power: f32, r0: f32, least: f32) -> f32 {
+    let l = pln(min(div(ratio, r0), 1.0));
+    return pexp(max(power * l, least));
+}
+
+// `resolve` for a level under the rule:
+// a = (num, den, usum, n) accumulator offsets and count,
+// b = (out, blend, has blend, the plane's term), c = (region, terms, 0, 0),
+// f = (1 / frames, noise floor, ramp start, ramp width),
+// g = (r0, k, the logarithm's lower bound, the least scale).
+@compute @workgroup_size(256)
+fn rel_resolve(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let n = p.a.w;
+    if (i >= n) { return; }
+    let at = p.c.x;
+    let terms = p.c.y;
+    var den = acc_ld(p.a.y + i);
+    var num = acc_ld(p.a.x + i);
+    let greatest = max(rel[at + i], REL_LEAST);
+    let ramp = clamp(div(div(greatest, p.f.y) - p.f.z, p.f.w), 0.0, 1.0);
+    let power = p.g.y * ramp;
+    if (power > 0.0) {
+        var scale = p.g.w;
+        for (var slot = 0u; slot < REL_SLOTS; slot = slot + 1u) {
+            scale = max(scale, rel[rel_sum(at, n, terms, slot, 0u, i)]);
+        }
+        let top = rel_top(greatest);
+        den = 0.0;
+        num = 0.0;
+        for (var slot = 0u; slot < REL_SLOTS; slot = slot + 1u) {
+            var ratio = REL_TAIL_RATIO;
+            if (slot < REL_LIVE) { ratio = div(rel_node(rel_node_in(slot, top)), greatest); }
+            let gain = rel_gain(ratio, power, p.g.x, p.g.z);
+            den = den + gain * div(rel[rel_sum(at, n, terms, slot, 0u, i)], scale);
+            num = num + gain * div(rel[rel_sum(at, n, terms, slot, p.b.w, i)], scale);
+        }
+    }
+    let mean = acc_ld(p.a.z + i) * p.f.x;
+    var o = mean;
+    if (den > 0.0) {
+        let sel = div(num, den) * 65536.0;
+        o = sel;
+        if (p.b.z != 0u) {
+            let b = work[p.b.y + i];
+            if (b < 1.0) { o = mean + b * (sel - mean); }
+        }
+    }
+    work[p.b.x + i] = o;
+}

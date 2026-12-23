@@ -3056,26 +3056,28 @@ impl BandMerge {
     /// The external fold implements exactly the default route: soft-power
     /// selection, hard-floor admission, pooled evidence, no significance floor,
     /// mean fallback, an input-range hull or none, either base band, portable
-    /// weight math, and no diagnostics or research hooks.
+    /// weight math, and no diagnostics or research hooks; and with it the rule
+    /// of relative evidence ([`MergeConfig::relative_evidence`]).
     pub fn external_fold_refusal(&self) -> Option<&'static str> {
         if !self.dmax.is_empty() {
             return Some("weight diagnostics are on");
         }
         if self.cfg.relative_evidence.is_some() {
-            return Some("relative evidence is on");
+            return Self::relative_evidence_refusal(self.cfg, self.planes, self.sizes.len() - 1);
         }
         Self::config_refusal(self.cfg)
     }
 
     /// Why [`Self::new_released`] would refuse a merge of this configuration
     /// now, or `None`: [`Self::external_fold_refusal`] of the merge
-    /// [`Self::new`] would build.
+    /// [`Self::new`] would build, but for what the rule of relative evidence
+    /// asks of its size ([`Self::relative_evidence_refusal`]).
     pub fn new_released_refusal(cfg: MergeConfig) -> Option<&'static str> {
         if weight_dump_prefix().is_some() {
             return Some("weight diagnostics are on");
         }
         if cfg.relative_evidence.is_some() {
-            return Some("relative evidence is on");
+            return Self::relative_evidence_config_refusal(cfg);
         }
         Self::config_refusal(cfg)
     }
@@ -3309,6 +3311,7 @@ impl BandMerge {
                 *values = Vec::new();
             }
         }
+        self.relative = None;
         self.released = true;
     }
 
@@ -3399,6 +3402,10 @@ impl BandMerge {
             self.cfg.select,
             SelectMode::SoftPower,
             "a device finish is soft-power"
+        );
+        assert_eq!(
+            self.cfg.relative_evidence, other.cfg.relative_evidence,
+            "cannot absorb a merge with a different rule of evidence"
         );
         assert_eq!(
             self.site_lift, other.site_lift,

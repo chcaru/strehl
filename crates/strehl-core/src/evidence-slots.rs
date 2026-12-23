@@ -54,6 +54,9 @@ pub const TAIL_RATIO: f32 = 1.0 / 16.0;
 /// six times as much, and no ramp in use starts that low. `M` starts here.
 pub const LEAST_EVIDENCE: f32 = 1.0 / 16.0;
 
+/// The least scale [`weigh`] divides by, where every slot is empty.
+pub const LEAST_SCALE: f32 = 1e-38;
+
 /// A node's number is the top bits of its value: the exponent and as many bits
 /// of the fraction as there are nodes in an octave.
 const SHIFT: u32 = 23 - NODES_PER_OCTAVE.trailing_zeros();
@@ -200,6 +203,12 @@ impl Rule {
         }
     }
 
+    /// `r0`, `k`, and the ramp's start and width in noise floors, for a device
+    /// that computes [`Self::gains`] itself.
+    pub fn numbers(&self) -> [f32; 4] {
+        [self.r0, self.k, self.start, self.width]
+    }
+
     /// The setting the review of `qf-haze` judged.
     pub fn reviewed() -> Self {
         Self::new(0.5, 16.0, (0.7, 1.4))
@@ -262,7 +271,7 @@ pub fn weigh(sums: &[f32], gains: &[f32; SLOTS], out: &mut [f32]) {
     debug_assert_eq!(sums.len(), SLOTS * out.len());
     let scale = sums
         .chunks_exact(out.len())
-        .fold(1e-38_f32, |a, slot| a.max(slot[0]));
+        .fold(LEAST_SCALE, |a, slot| a.max(slot[0]));
     out.fill(0.0);
     for (slot, g) in sums.chunks_exact(out.len()).zip(gains) {
         for (o, s) in out.iter_mut().zip(slot) {

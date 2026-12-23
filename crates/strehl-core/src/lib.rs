@@ -26,7 +26,7 @@ pub mod demosaic;
 pub mod portable_math;
 pub mod edgeaware;
 // Quality fixes of 2026-12-18, `qf-hazerule`: the sums of relative evidence.
-// Pure functions; the fold does not call them yet.
+// Pure functions, called by the fold's `pyramid-relative-evidence.rs`.
 #[path = "evidence-slots.rs"]
 pub mod evidence_slots;
 // Frontier plan P4 steps 3-5 (`STREHL_PIXEL_SHIFT_ASSEMBLY=exact`): a

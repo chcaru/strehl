@@ -215,4 +215,7 @@ pub const ENTRY_POINTS: &[&str] = &[
     "gl_var",
     "tile_max",
     "hl_pin_max",
+    "rel_add",
+    "rel_join",
+    "rel_resolve",
 ];

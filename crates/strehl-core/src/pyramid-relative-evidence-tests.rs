@@ -238,12 +238,79 @@ fn without_fine_evidence_the_picture_is_todays() {
     for (a, b) in finish(&ruled).iter().zip(&finish(&plain)) {
         assert_eq!(bits(a), bits(b));
     }
-    // Neither executor outside this module knows the rule yet.
-    assert_eq!(
-        ruled.external_fold_refusal(),
-        Some("relative evidence is on")
+}
+
+/// An executor may fold with the rule where this module would, and is refused
+/// where it is; a merge whose totals it holds keeps the rule and no slots.
+#[test]
+fn an_executor_folds_with_the_rule_where_the_cpu_does() {
+    let cfg = MergeConfig {
+        relative_evidence: Some(on(None)),
+        ..config(true)
+    };
+    assert_eq!(BandMerge::new_released_refusal(cfg), None);
+    let released = BandMerge::new_released(W, H, 2, cfg);
+    let mut let_go = BandMerge::new(W, H, 2, cfg);
+    assert_eq!(let_go.relative_evidence_levels(), 2..5);
+    let_go.release_external_totals();
+    for m in [&released, &let_go] {
+        assert_eq!(m.external_fold_refusal(), None);
+        assert_eq!(m.config().relative_evidence, Some(on(None)));
+        assert!(m.relative_evidence_levels().is_empty());
+        assert_eq!(m.relative_evidence_floats(), 0);
+    }
+    let averaged = MergeConfig {
+        mean_coarse: 1,
+        ..cfg
+    };
+    let why = "coarse bands are averaged (STREHL_PYRAMID_MEAN_COARSE)";
+    assert_eq!(BandMerge::new_released_refusal(averaged), Some(why));
+    let without = MergeConfig {
+        relative_evidence: None,
+        ..averaged
+    };
+    assert_eq!(BandMerge::new_released_refusal(without), None);
+}
+
+/// Slots held term by term, as a device holds them, come back as they were,
+/// and are joined as `absorb` joins them.
+#[test]
+fn slots_from_a_device_are_the_ones_it_was_given() {
+    let rule = Some(on(None));
+    let (a, b) = (
+        golden_fold(rule, false, 0..6),
+        golden_fold(rule, false, 6..FRAMES),
     );
-    assert_eq!(plain.external_fold_refusal(), None);
+    let held: Vec<Vec<f32>> = b
+        .relative_evidence_kept()
+        .iter()
+        .map(|[greatest, sums]| {
+            let (n, each) = (greatest.len(), sums.len() / greatest.len());
+            let by_term = (0..each * n).map(|i| sums[(i % n) * each + i / n]);
+            greatest.iter().copied().chain(by_term).collect()
+        })
+        .collect();
+    let kept = |m: &BandMerge| -> Vec<[Vec<u32>; 2]> {
+        let levels = m.relative_evidence_kept();
+        levels.iter().map(|l| l.map(bits)).collect()
+    };
+    let (mut copied, _) = new_merge(rule, false);
+    let mut joined = a.clone();
+    let mut absorbed = a;
+    absorbed.absorb(&b);
+    for (k, held) in copied.relative_evidence_levels().zip(&held) {
+        copied.put_relative_evidence(k, held, false);
+        joined.put_relative_evidence(k, held, true);
+    }
+    assert_eq!(held.len(), 3);
+    assert!(kept(&copied) == kept(&b));
+    assert!(kept(&joined) == kept(&absorbed));
+    assert!(kept(&joined) != kept(&b));
+    // Nothing folded yet: a device's zero is the least evidence.
+    let (mut none, _) = new_merge(rule, false);
+    let fresh = kept(&none);
+    none.put_relative_evidence(2, &vec![0.0; held[0].len()], false);
+    assert!(kept(&none) == fresh);
 }
 
 /// Two halves absorbed, and two halves given one greatest evidence, against the

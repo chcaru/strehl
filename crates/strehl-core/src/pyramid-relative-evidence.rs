@@ -77,14 +77,12 @@ pub(super) fn coarse_evidence_from(
             "{COARSE_EVIDENCE_SWEEP_ENV} is set without {COARSE_EVIDENCE_ENV}=relative"
         )),
         Err(e) => Err(format!("{COARSE_EVIDENCE_SWEEP_ENV}: {e}")),
-        Ok(raw) => swept(&raw)
-            .map(Some)
-            .ok_or_else(|| {
-                format!(
-                    "{COARSE_EVIDENCE_SWEEP_ENV}={raw:?} is not like \
+        Ok(raw) => swept(&raw).map(Some).ok_or_else(|| {
+            format!(
+                "{COARSE_EVIDENCE_SWEEP_ENV}={raw:?} is not like \
                      r0=0.5,k=16,ramp=0.7:1.4,coarsest=4 (coarsest: 2 or more, or base)"
-                )
-            }),
+            )
+        }),
     }
 }
 
@@ -118,6 +116,11 @@ impl RelativeEvidence {
             coarsest: None,
         }
     }
+
+    /// The levels it acts on in a pyramid whose base is level `base`.
+    pub fn levels(&self, base: usize) -> std::ops::RangeInclusive<usize> {
+        FINEST..=self.coarsest.unwrap_or(base).min(base)
+    }
 }
 
 /// For the render's log and record.
@@ -144,9 +147,7 @@ pub(super) struct Kept {
 
 impl Kept {
     fn new(on: RelativeEvidence, sizes: &[LevelSize], planes: usize) -> Self {
-        let base = sizes.len() - 1;
-        let last = on.coarsest.unwrap_or(base).min(base);
-        let levels = || sizes[..=last].iter().skip(FINEST).map(LevelSize::pixels);
+        let levels = || on.levels(sizes.len() - 1).map(|k| sizes[k].pixels());
         Self {
             on,
             greatest: levels().map(|n| filled(n, slots::LEAST_EVIDENCE)).collect(),
@@ -208,6 +209,36 @@ impl Kept {
                 .with_min_len(PLACES_PER_TASK)
                 .for_each(|((g, s), (t, o))| slots::join(g, s, *t, o));
         }
+    }
+
+    /// Level `k` from an executor's device, which holds it term by term: the
+    /// greatest evidence of all places (0 before the first plane), then for each
+    /// slot and in it for each term the sums of all places. It takes the place
+    /// of what is kept here, or is joined to it ([`Self::join`]).
+    fn put(&mut self, k: usize, held: &[f32], join: bool) {
+        let (greatest, sums) = (&mut self.greatest[k - FINEST], &mut self.sums[k - FINEST]);
+        let places = greatest.len();
+        let each = sums.len() / places;
+        assert_eq!(held.len(), places * (1 + each), "level {k}'s slots");
+        let (theirs, others) = held.split_at(places);
+        greatest
+            .par_iter_mut()
+            .zip(sums.par_chunks_exact_mut(each))
+            .enumerate()
+            .with_min_len(PLACES_PER_TASK)
+            .for_each(|(j, (greatest, sums))| {
+                let mut o = [0.0_f32; SLOTS * MOST_TERMS];
+                for (i, o) in o[..each].iter_mut().enumerate() {
+                    *o = others[i * places + j];
+                }
+                let their = theirs[j].max(slots::LEAST_EVIDENCE);
+                if join {
+                    slots::join(greatest, sums, their, &o[..each]);
+                } else {
+                    *greatest = their;
+                    sums.copy_from_slice(&o[..each]);
+                }
+            });
     }
 
     /// Give both the greater of their greatest evidences at every place.
@@ -339,7 +370,10 @@ impl BandMerge {
     #[must_use]
     pub fn with_relative_evidence(mut self, on: RelativeEvidence) -> Self {
         assert_eq!(self.frames, 0, "the rule is set before the first frame");
-        assert!(!self.released, "an external executor does not run the rule");
+        assert!(
+            !self.released,
+            "a merge whose totals an executor holds has the rule in its configuration"
+        );
         if let Some(why) =
             Self::relative_evidence_refusal(self.cfg, self.planes, self.sizes.len() - 1)
         {
@@ -361,6 +395,21 @@ impl BandMerge {
         planes: usize,
         bands: usize,
     ) -> Option<&'static str> {
+        if let Some(why) = Self::relative_evidence_config_refusal(cfg) {
+            return Some(why);
+        }
+        if planes >= MOST_TERMS {
+            return Some("too many planes");
+        }
+        if bands < FINEST {
+            return Some("the picture is too small for a level it acts on");
+        }
+        None
+    }
+
+    /// The part of [`Self::relative_evidence_refusal`] a configuration alone
+    /// decides.
+    pub(super) fn relative_evidence_config_refusal(cfg: MergeConfig) -> Option<&'static str> {
         if let Some(why) = Self::config_refusal(cfg) {
             return Some(why);
         }
@@ -373,13 +422,27 @@ impl BandMerge {
         if cfg.base != BaseBand::WeightedFromCoarsest {
             return Some("the base is not weighted");
         }
-        if planes >= MOST_TERMS {
-            return Some("too many planes");
-        }
-        if bands < FINEST {
-            return Some("the picture is too small for a level it acts on");
-        }
         None
+    }
+
+    /// The levels whose slots this merge keeps on the host; empty without the
+    /// rule, and in a merge whose totals an external executor holds.
+    pub fn relative_evidence_levels(&self) -> std::ops::Range<usize> {
+        let kept = self.relative.as_ref().map_or(0, |r| r.greatest.len());
+        FINEST..FINEST + kept
+    }
+
+    /// Take level `k`'s slots from an external executor that holds them term by
+    /// term: the greatest evidence of all places (0 before the first plane),
+    /// then for each of [`SLOTS`] slots the weight's sums of all places and
+    /// those of each plane. With `join` they are joined to this merge's, as
+    /// [`Self::absorb`] joins them; without it they take their place.
+    ///
+    /// Panics on a level outside [`Self::relative_evidence_levels`] and on
+    /// another length.
+    pub fn put_relative_evidence(&mut self, k: usize, held: &[f32], join: bool) {
+        let kept = self.relative.as_mut().expect("a merge that keeps slots");
+        kept.put(k, held, join);
     }
 
     /// f32 the rule keeps, 0 when it is off. Not part of
@@ -388,6 +451,16 @@ impl BandMerge {
     /// chunks, and with them the bytes of the levels the rule leaves alone.
     pub fn relative_evidence_floats(&self) -> usize {
         self.relative.as_ref().map_or(0, |r| r.floats())
+    }
+
+    /// Each kept level's greatest evidences, then its sums, a place's side by
+    /// side: for a check of an external executor against the CPU's fold.
+    #[doc(hidden)]
+    pub fn relative_evidence_kept(&self) -> Vec<[&[f32]; 2]> {
+        self.relative.as_ref().map_or(Vec::new(), |r| {
+            let levels = r.greatest.iter().zip(&r.sums);
+            levels.map(|(g, s)| [&g[..], &s[..]]).collect()
+        })
     }
 
     /// Let two half-stacks that are finished one by one use the same greatest
