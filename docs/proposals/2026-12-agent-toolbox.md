@@ -19,33 +19,38 @@ Labels are the project's: MEASURED, VERIFIED (read in code or a source), DERIVED
 ## Summary for the owner
 
 **Worth doing, in small steps, starting with seeing.** This month's hard faults were found by looking
-inside the merge at one place. Each time an agent first had to build a private copy of the program. That
+inside the merge at one place. Often an agent first had to build a private copy of the program. That
 should be part of Strehl.
 
 **What you get first (phase 1a): a workbench.** An agent, or you from the command line, points at a
 place. It says which planes made it and why, and shows the sharpest captured plane beside it. Then it
-**tries a changed rule there** and shows the result in seconds. Today such a try costs a whole render:
-57 to 91 s. In phase 1a a try is only looked at. It is not yet saved into a picture.
+**tries a changed rule there**. Once the place is loaded, a try should take seconds; today it costs a
+whole render, 57 to 91 s. The first look at a place has to load it, and that has never been timed. What
+a try shows is **the merge's result**, before restoration, glint layer and colour, so not yet the
+finished picture. In phase 1a it is only looked at, not saved.
 
 **What comes after it, each only if the step before proved useful:**
 
 - **A hunt** (1b): a ranked list of places to look at. The trial found bright, sharp-edged faults in
   good light. It missed nearly all faint and small ones, and half of those in the dark.
 - **Repairs saved beside the photograph** (2), then **in Develop** (3) with before and after, a switch,
-  and your yes or no. You can make every one of them by hand too.
+  and your yes or no. By hand you can set a rule's value in a region, leave planes out, and use
+  everything Develop has. A map worked out by a tool you can only switch off, or hold to a smaller
+  region.
 - **Tools an agent writes,** in Rust or anything else. A tool never runs inside the merge. It hands the
   merge a **map**: how much each plane counts at each place. The reviewer tried this on the dragonfly's
-  glint discs. The first disc fell from 1,526 to 207 DN; the sharp plane there has 246. No slowdown was
-  seen. That is one stack and one tool.
+  glint discs. In his replay the first disc fell from 1,526 to 207 DN; the sharp plane there has 246. No
+  slowdown of the merge was seen. That is one stack and one tool.
 - **Tools kept for the next animal** (4), and shared with others (5), much later.
 
 **What you will not get:** a repair that thinks for itself after a re-stack; it is tested again and
 switched off if it fails. Nor a cure for colour rims from the lens, a knocked subject, or a place no
 plane has sharp.
 
-**What it costs.** Nothing in speed when unused. Weeks of work for phase 1a, not days. Up to 20 GB of
-cache, and up to 1 GB of saved maps a photograph. Every new version of the engine means testing saved
-changes again when a stack is rendered again.
+**What it costs.** Unused, it must cost nothing in speed. That is a condition, not yet a result: no
+whole render has been timed with it, and each render will write one small file. Weeks of work for phase
+1a, not days. Up to 20 GB of cache, and up to 1 GB of saved maps a photograph. Every new version of the
+engine means testing saved changes again when a stack is rendered again.
 
 **What is not known.** Whether a repaired region stays right through the restoration that follows the
 merge. Whether the hunt can rank well enough to save looking. Whether a tool made for one animal ever
@@ -57,12 +62,12 @@ contrast by over 10 % in 16 % of the blocks around them.
 | Decision | My default | If yes | If no |
 | --- | --- | --- | --- |
 | 1. Build phase 1a, the workbench? | **yes** | Place, reason and a try in seconds | Each agent builds its own copy again |
-| 2. Hunt next, once the workbench is in use? | **yes** | A list of places to check, with false ones | Faults are found by eye, as now |
+| 2. Hunt next, once the workbench is in use? | **yes** | A list of places to check, with false ones. **You mark every fault on one stack by eye first** | Faults are found by eye, as now |
 | 3. Tools an agent writes, Rust too, outside the merge? | **yes** | Odd faults can get their own tool | Only the rules Strehl has |
 | 4. May an agent apply a change without you? | **no** | Changes appear in pictures unasked | It proposes, you accept |
-| 5. Retouching in the list, labelled? | **yes** | Heals sit beside the other changes | Only captured light is ever re-chosen |
+| 5. Retouching in the list, labelled? | **yes** | Heals sit beside the other changes | Heals stay in Develop as they are today |
 | 6. Anything generated? | **no** | Detail that was never captured | The program refuses it |
-| 7. 20 GB of cache, 1 GB of maps a photograph? | **yes** | Second looks are fast | Less disk, slower looks |
+| 7. 20 GB of cache, 1 GB of maps a photograph? | **yes** | Second looks are fast. The maps matter only from phase 2 | Less disk, slower looks |
 | 8. May opening a stack ever run code? | **no** | A stranger's stack could attack your PC | A promise, with a test |
 
 **Settled unless you object:** an exported file names the classes of change used. No formulas run inside
@@ -292,7 +297,7 @@ entry, to show the form (the numbers of its last two checks are invented):
   "why": "Plane 9 and its neighbours outweigh the sharp plane 56",
   "checks": [ { "measure": "light-vs-sharp", "before": 5.3, "after": 1.8, "at_most": 2.0 },
               { "measure": "fine-contrast-kept", "after": 0.94, "at_least": 0.90 },
-              { "measure": "change-on-outline", "after": 0.01, "at_most": 0.05 } ],
+              { "measure": "change-on-outline-worst-arc", "after": 0.04, "at_most": 0.10 } ],
   "made": { "by": "agent", "accepted": null, "program": "sha256..." } }
 ```
 
@@ -313,7 +318,7 @@ The list extends `strehl-edit`'s model of regions. It should not become a second
 | --- | --- |
 | The photograph is only opened | Nothing. The rendered picture stands |
 | Rendered again, new program | Checks run again. Pass: "re-tested". Fail: off, listed, reason given |
-| The new engine carries light by a path the change does not name | Off until looked at. A glint layer added this month would have slipped past a "leave out" |
+| The engine carries light by a new path | Off until looked at. **How it knows:** the engine has a number that each such change must raise, and each entry stores the number it was made under. A glint layer added this month would have slipped past a "leave out" |
 | The fault is gone without the change | Offered for removal |
 | Planes retaken | Names matched. One missing: that change is off |
 | Frame moved or scaled | The small picture is found again; not found: off |
@@ -357,8 +362,9 @@ short arc in brackets (R, MEASURED):
 
 - By eye the contrast floor left no edge on either animal.
 - **No fade hides a large change.** So the program measures the change along the outline and **refuses a
-  region that cuts through one**. The floor changed the outline by 1 to 4 % on average, the bad rule on
-  the wing by 39 %. The limit lies between; it is fixed before phase 2's first run.
+  region that cuts through one**. **An average along the outline is not enough:** by it the floor on the
+  wing reads 4 % and the bad rule on the dark body 5 % (R), so no limit parts them. The worst short arc
+  counts as well. Both limits are fixed before phase 2's first run.
 - Joining the two results level by level was tried too. It leaves glows and black holes beside bright
   parts, and is out.
 
@@ -371,7 +377,7 @@ whole and both halves.** Nobody has yet taken a repaired region through the rest
 
 | | Device | Processor |
 | --- | --- | --- |
-| No change in the list | nothing: no step is added | nothing |
+| No change in the list | must be nothing: no step is added. Not yet timed on a whole render | the same |
 | A map on 1,408 merge px, two levels | none seen: 9.3 to 9.4 ms a plane, 9.4 without (R) | none seen: 46.3 ms, 47.8 without (R) |
 | Making that map | n/a | 12 ms a plane (R) |
 | Folding a region of 1,024 twice | 14 % more folding, about 1.5 s for 151 planes (DERIVED) | about 10 s (DERIVED) |
@@ -381,11 +387,13 @@ whole and both halves.** Nobody has yet taken a repaired region through the rest
 151. Twenty such changes are 16 GB beside one photograph (DERIVED). So:
 
 - **One byte a place,** in the try as in the saved change, so that what was judged is what is kept. That
-  is 0.2 GB for 151 planes. Whether 256 steps are enough is UNVERIFIED.
+  is 0.2 GB for 151 planes. Even steps are fine near 1 and risky near 0: where every plane's number
+  rounds to nothing, the place falls back to the plain mean. Steps in the logarithm are the thing to try
+  (ARGUED). Whether 256 are enough is UNVERIFIED.
 - Planes the map leaves alone are not stored. One map for all planes, or one number a plane, is offered
   first.
-- **Limits: 400 MB a change, 1 GB a photograph.** That holds one map of 300 planes. Over that, the
-  change is refused with its size named.
+- **Limits: 400 MB a change, 1 GB a photograph.** That holds five maps of 151 planes, or two of 300.
+  Over that, the change is refused with its size named.
 
 ## 5. Tools an agent writes
 
@@ -543,13 +551,15 @@ t[0.03].propose("Glint discs behind the left wing", why=p.why())     # off until
 Whether the contrast lost in call 11 is disc rims or real veins is **not settled** by that figure. The
 agent has to look at the crops before it proposes anything.
 
-The second case is coloured points on a hair (C12), and it ends without a change.
+The second case is coloured points on a hair (C12), and it ends without a change. Its
+figures are **not** the author's probe's. They come from the hair lane's record,
+`experiments/quality-fixes-2026-12-18/qf-hairspeckle.md`, which is **not reviewed**.
 
 ```python
 r = b.region(at=hair, size=2048); r.fill(); p = r.place(*hair)                                   # 15
 p.why()                   # is the colour in the planes with the weight, or made after them      # 16
-p.sharp(neighbours=2)     #= colour of single planes agrees with the picture: 0.88 to 0.94       # 17
-p.compare("runs/other-capture")   #= another capture of the animal: 0.71 to 0.78; wrong place: 0 # 18
+p.sharp(neighbours=2)     #= colour of single planes agrees (hair lane, not reviewed): 0.88 to 0.94 # 17
+p.compare("runs/other-capture")   #= the same record: 0.71 to 0.78; about 0 for a wrong place    # 18
 r.crops(["picture", "sharp"], light=1.0, out="look/")                                            # 19
 b.journal.close("Colour of the hair is real. Nothing to mend.")                                  # 20
 ```
@@ -563,7 +573,8 @@ b.journal.close("Colour of the hair is real. Nothing to mend.")                 
   moves, so that with twenty of them the large ones come first.
 - **Overlaps:** two regions that touch are folded as one, in the list's order, and checked together.
 - **By hand:** he draws a region, picks an operation from a short menu, turns one value, and sees the
-  region redraw. Every row an agent makes opens in the same controls.
+  region redraw. An agent's row opens in the same controls. **A map from a tool cannot be made or edited
+  by hand,** only switched off or held to a smaller region.
 - **Smoothness:** the replay runs beside the view, never in its drawing thread. About 1.5 s is right for
   a try and too slow for a slider. If it does not come under 1 s, the control is a row of tried values.
 
