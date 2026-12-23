@@ -171,9 +171,19 @@ pub(crate) fn install_if_requested(
     warps: Option<&WarpMap>,
     noise: &NoiseModel,
 ) -> Result<Option<Active>> {
-    if mode()? == Mode::Off {
-        return Ok(None);
+    match mode()? {
+        Mode::Off => Ok(None),
+        Mode::Stack => install(groups, paths, warps, noise),
     }
+}
+
+/// [`install_if_requested`] with the switch on.
+fn install(
+    groups: Option<&StackGroups>,
+    paths: &[PathBuf],
+    warps: Option<&WarpMap>,
+    noise: &NoiseModel,
+) -> Result<Option<Active>> {
     let not = |why: &str| {
         eprintln!("hot sites       : NOT APPLIED -- {why}");
         Ok(None)
@@ -389,7 +399,7 @@ fn find(
         };
         (2.0 * span(|c| c.re).hypot(span(|c| c.im))) as f32
     };
-    let (sites, still) = recurring(&lists, travel);
+    let (sites, left) = recurring(&lists, travel);
     let over = |dn: f32| {
         sites
             .iter()
@@ -398,12 +408,16 @@ fn find(
     };
     eprintln!(
         "hot sites       : {} found in {} four-shot groups in {:.1} s ({} at 20 DN or more, {} at \
-         80 or more); {still} that recur where the picture does not move and are not isolated are left alone",
+         80 or more); left alone: {} that recur where the picture does not move and are not isolated, \
+         {} that the photosites beside them see too, {} whose neighbours are clipped",
         sites.len(),
         sampled.len(),
         t.elapsed().as_secs_f64(),
         over(20.0),
         over(80.0),
+        left.still,
+        left.light,
+        left.unread,
     );
     Ok(Found {
         key,
@@ -425,6 +439,24 @@ mod tests {
         for v in ["on", "1", "Stack", "stak"] {
             assert!(parse(v).is_err(), "{v}");
         }
+    }
+
+    /// The search and both of its tests need groups of four shots: without
+    /// them nothing is mapped and no decode changes.
+    #[test]
+    fn a_stack_of_single_shots_gets_no_map() {
+        let plane = strehl_core::noise::PlaneNoise {
+            gain_dn_per_e: 0.404,
+            read_noise_e: 3.3,
+            levels: strehl_core::noise::Levels {
+                black: 512.0,
+                white: 15360.0,
+            },
+        };
+        let noise = NoiseModel::new([plane; 4], 100.0, strehl_core::noise::Provenance::Fallback);
+        let paths: Vec<PathBuf> = (0..9).map(|i| format!("{i}.ARW").into()).collect();
+        assert!(install(None, &paths, None, &noise).unwrap().is_none());
+        assert_eq!(key_suffix(), "");
     }
 
     #[test]

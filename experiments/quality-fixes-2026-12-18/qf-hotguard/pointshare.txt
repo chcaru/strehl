@@ -1,0 +1,36 @@
+as the camera moves it   cutoffs x1.0 red   places  181 share least 0.54 median 0.55
+as the camera moves it   cutoffs x1.0 green places   81 share least 0.6 median 0.73
+as the camera moves it   cutoffs x1.0 blue  places  181 share least 0.64 median 0.7
+as the camera moves it   cutoffs x1.5 red   places  181 share least 0.43 median 0.45
+as the camera moves it   cutoffs x1.5 green places   81 share least 0.46 median 0.56
+as the camera moves it   cutoffs x1.5 blue  places  181 share least 0.64 median 0.65
+as the camera moves it   cutoffs x2.0 red   places  181 share least 0.41 median 0.43
+as the camera moves it   cutoffs x2.0 green places   81 share least 0.42 median 0.52
+as the camera moves it   cutoffs x2.0 blue  places  181 share least 0.64 median 0.65
+two shots at one place   cutoffs x1.0 red   places  244 share least 0.48 median 0.52
+two shots at one place   cutoffs x1.0 green places   81 share least 0.43 median 0.68
+two shots at one place   cutoffs x1.0 blue  places  244 share least 0.6 median 0.65
+two shots at one place   cutoffs x1.5 red   places  244 share least 0.24 median 0.38
+two shots at one place   cutoffs x1.5 green places   81 share least 0.23 median 0.47
+two shots at one place   cutoffs x1.5 blue  places  244 share least 0.35 median 0.53
+two shots at one place   cutoffs x2.0 red   places  240 share least 0.14 median 0.31
+two shots at one place   cutoffs x2.0 green places   81 share least 0.15 median 0.39
+two shots at one place   cutoffs x2.0 blue  places  244 share least 0.2 median 0.47
+three shots at one place cutoffs x1.0 red   places  308 share least 0.35 median 0.49
+three shots at one place cutoffs x1.0 green places  135 share least 0.35 median 0.7
+three shots at one place cutoffs x1.0 blue  places  308 share least 0.51 median 0.62
+three shots at one place cutoffs x1.5 red   places  308 share least 0.17 median 0.32
+three shots at one place cutoffs x1.5 green places  135 share least 0.17 median 0.43
+three shots at one place cutoffs x1.5 blue  places  308 share least 0.24 median 0.45
+three shots at one place cutoffs x2.0 red   places  304 share least 0.09 median 0.23
+three shots at one place cutoffs x2.0 green places  135 share least 0.12 median 0.36
+three shots at one place cutoffs x2.0 blue  places  308 share least 0.12 median 0.37
+no step at all           cutoffs x1.0 red   places  373 share least 0.22 median 0.45
+no step at all           cutoffs x1.0 green places  225 share least 0.28 median 0.6
+no step at all           cutoffs x1.0 blue  places  373 share least 0.5 median 0.61
+no step at all           cutoffs x1.5 red   places  373 share least 0.13 median 0.24
+no step at all           cutoffs x1.5 green places  225 share least 0.11 median 0.31
+no step at all           cutoffs x1.5 blue  places  373 share least 0.24 median 0.44
+no step at all           cutoffs x2.0 red   places  369 share least 0.09 median 0.19
+no step at all           cutoffs x2.0 green places  225 share least 0.06 median 0.18
+no step at all           cutoffs x2.0 blue  places  373 share least 0.12 median 0.45

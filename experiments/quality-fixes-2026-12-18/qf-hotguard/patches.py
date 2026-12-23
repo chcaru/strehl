@@ -3,6 +3,9 @@
     python -X faulthandler patches.py scan CAPTURE OUT.npz            eight groups: the sites that stand out in each (rule.py)
     python -X faulthandler patches.py cut CAPTURE SCAN.npz OUT.npz    every base group: 9 x 9 samples round the sites, all four shots
     python -X faulthandler patches.py dark CAPTURE SCAN.npz OUT.npz   the same for a dark set
+    python -X faulthandler patches.py glints CAPTURE SCAN.npz OUT.npz the scan's own groups: samples round every place that stands out in
+                                                                      them, one row for each row of the scan (light, nearly all)
+    python -X faulthandler patches.py short CAPTURE SCAN.npz OUT.npz  every 8th highlight group, the same sites as `cut`
 
 Sites cut: every one that stands out in three or more of the scan's eight groups (`n` says in how many), then 3,000 places drawn
 with seed 20261223 whatever lies there (`n` = 0): the null, and the ground for plants. DN over black, int16. Reads only."""
@@ -46,7 +49,7 @@ def scan(cap, out):
     np.savez_compressed(out, rows=r, groups=pick, key=u, count=c)
 
 
-def cut(cap, scanned, out, every):
+def cut(cap, scanned, out, every, short=False):
     z = np.load(scanned)
     k = z['count'] >= 3
     x, y, n = z['key'][k] % hs.W, z['key'][k] // hs.W, z['count'][k]
@@ -58,7 +61,7 @@ def cut(cap, scanned, out, every):
     x, y, n = x[ok], y[ok], n[ok]
     d = np.arange(-R, R + 1)
     yy, xx = y[:, None, None] + d[None, :, None], x[:, None, None] + d[None, None, :]
-    gs = base(cap, every)
+    gs = [g for g in hs.groups(cap) if g['tier'] == 'highlight'][::8] if short else base(cap, every)
     p = np.empty((len(gs), 4, len(x), 2 * R + 1, 2 * R + 1), np.int16)
     names = [f for g in gs for f in g['files']]
     for i, a in enumerate(hs.frames(cap, names)):
@@ -69,9 +72,25 @@ def cut(cap, scanned, out, every):
     print('cut', p.shape)
 
 
+def glints(cap, scanned, out):
+    z = np.load(scanned)
+    r, gs = z['rows'], base(cap)
+    d = np.arange(-R, R + 1)
+    x, y = (np.clip(r[:, k].astype(int), R, m - R - 1) for k, m in ((1, hs.W), (2, hs.H)))
+    p = np.empty((len(r), 4, 2 * R + 1, 2 * R + 1), np.int16)
+    for i in z['groups']:
+        k = np.flatnonzero(r[:, 0] == i)
+        for m, a in enumerate(hs.frames(cap, gs[i]['files'])):
+            p[k, m] = a[y[k][:, None, None] + d[None, :, None], x[k][:, None, None] + d[None, None, :]]
+    np.savez_compressed(out, p=p)
+    print('glints', p.shape)
+
+
 if __name__ == '__main__':
     a = sys.argv
     if a[1] == 'scan':
         scan(a[2], a[3])
+    elif a[1] == 'glints':
+        glints(a[2], a[3], a[4])
     else:
-        cut(a[2], a[3], a[4], a[1] == 'dark')
+        cut(a[2], a[3], a[4], a[1] == 'dark', a[1] == 'short')

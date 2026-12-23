@@ -119,7 +119,7 @@ fn planted_hot_sites_are_found_and_nothing_else() {
     ];
     let (sites, still) = recurring(&sampled(8, 1.5, |_, _| 5.0, &hot), travel(1.5));
     assert_eq!(places(&sites), [(30, 5), (20, 10), (22, 10), (31, 25)]);
-    assert_eq!(still, 0);
+    assert_eq!(still, LeftAlone::default());
     for s in &sites {
         let e = if s.y == 10 { 130.0 } else { 60.0 };
         assert!(s.low < e && e < s.high, "{s:?} does not hold {e}");
@@ -139,7 +139,7 @@ fn a_moving_glint_is_not_a_hot_site() {
 fn a_glint_that_never_moves_is_left_alone_and_counted() {
     let (sites, still) = recurring(&sampled(8, 0.0, glint(900.0, 0.8), &[]), travel(0.0));
     assert_eq!(sites, []);
-    assert!(still >= 1);
+    assert!(still.still >= 1);
 }
 
 #[test]
@@ -153,7 +153,7 @@ fn a_site_too_weak_to_show_as_a_line_is_mapped_too() {
 /// [`sampled`] on a still picture, with 300 of the stack's glints added to
 /// one group's list (the frames here are too small to hold them): `share`
 /// is what the lens puts on the ring.
-fn still_with_glints(share: f32, hot: &[(usize, usize, f32)]) -> (Vec<Site>, usize) {
+fn still_with_glints(share: f32, hot: &[(usize, usize, f32)]) -> (Vec<Site>, LeftAlone) {
     // As wide as green light at the beetle's f/8 (cutoff 0.404 cycles a px).
     let mut groups = sampled(8, 0.0, glint(900.0, 1.08), hot);
     groups[3].extend((0..300).map(|i| StandOut {
@@ -161,6 +161,7 @@ fn still_with_glints(share: f32, hot: &[(usize, usize, f32)]) -> (Vec<Site>, usi
         y: 1000,
         excess: 100.0,
         spread: 100.0 * share,
+        light: Some(0.7),
     }));
     recurring(&groups, travel(0.0))
 }
@@ -170,7 +171,7 @@ fn where_nothing_moves_only_an_isolated_site_is_mapped() {
     let (sites, still) = still_with_glints(0.3, &[(28, 18, 130.0)]);
     assert_eq!(places(&sites), [(28, 18)]);
     // The glint itself recurs in every group and is refused.
-    assert!(still >= 1);
+    assert!(still.still >= 1);
     // The limit of it: within some six px of a bright glint its skirt lights the
     // site's ring as much as the site, and the site is missed.
     assert_eq!(still_with_glints(0.3, &[(24, 18, 130.0)]).0, []);
@@ -180,10 +181,11 @@ fn where_nothing_moves_only_an_isolated_site_is_mapped() {
 fn where_the_lens_is_too_sharp_to_tell_nothing_still_is_mapped() {
     let (sites, still) = still_with_glints(0.02, &[(28, 18, 130.0)]);
     assert_eq!(sites, []);
-    assert!(still >= 2);
+    assert!(still.still >= 2);
     // Nor with no glints to judge the lens by.
     let groups = sampled(8, 0.0, |_, _| 3.0, &[(28, 18, 130.0)]);
-    assert_eq!(recurring(&groups, travel(0.0)), (vec![], 1));
+    let (sites, left) = recurring(&groups, travel(0.0));
+    assert_eq!((sites, left.still), (vec![], 1));
 }
 
 #[test]
@@ -236,6 +238,7 @@ fn a_site_needs_most_of_the_groups() {
         y: 9,
         excess: 50.0,
         spread: 3.0,
+        light: Some(0.0),
     };
     let of = |seen: usize, n: usize| {
         let g: Vec<_> = (0..n)
@@ -348,8 +351,8 @@ fn a_partial_decode_repairs_like_a_whole_one_or_gives_the_row_up() {
     assert_eq!(part[10 * W..11 * W], whole[10 * W..11 * W]);
 }
 
-/// Light on a mirror: `level` DN of green with a spot `sigma` px wide that is
-/// `share` brighter at (19.5, 18.5), the middle of what red site (20, 18) reads in a
+/// Light on a mirror: `level` DN with a spot `sigma` px wide that is `share`
+/// brighter at (19.5, 18.5), the middle of what red site (20, 18) reads in a
 /// group's four shots.
 fn mirror(level: f32, share: f32, sigma: f32) -> impl Fn(f32, f32) -> f32 + Copy {
     move |x, y| {
@@ -358,38 +361,40 @@ fn mirror(level: f32, share: f32, sigma: f32) -> impl Fn(f32, f32) -> f32 + Copy
     }
 }
 
-/// [`shot`] with each photosite reading its own share of white light.
-fn coloured_shot(
-    rng: &mut Rng,
-    shift: (f32, f32),
-    scene: impl Fn(f32, f32) -> f32,
-    hot: &[(usize, usize, f32)],
-) -> Vec<u16> {
-    let share = |x: f32, y: f32| {
-        match (
-            (x - shift.0).round() as i32 % 2,
-            (y - shift.1).round() as i32 % 2,
-        ) {
-            (0, 0) => 0.49,
-            (1, 1) => 0.35,
-            _ => 1.0,
-        }
-    };
-    shot(rng, shift, |x, y| scene(x, y) * share(x, y), hot)
+/// `scene` in the lamp's light, as red, green and blue photosites answer to it.
+fn lamp(scene: impl Fn(f32, f32) -> f32 + Copy) -> impl Fn(f32, f32, CfaPlane) -> f32 + Copy {
+    move |x, y, plane| {
+        scene(x, y)
+            * match plane {
+                CfaPlane::R => 0.49,
+                CfaPlane::B => 0.35,
+                _ => 1.0,
+            }
+    }
 }
 
-/// `n` sampled groups of a scene that rests on the sensor. The sensor's own
-/// steps inside a group still move it.
+/// `n` sampled groups of a scene that rests on the sensor, while the sensor's
+/// own steps inside a group move over it. `slipped` groups took none of them.
 fn resting(
     n: usize,
-    scene: impl Fn(f32, f32) -> f32 + Copy,
+    slipped: usize,
+    scene: impl Fn(f32, f32, CfaPlane) -> f32 + Copy,
     hot: &[(usize, usize, f32)],
 ) -> Vec<Vec<StandOut>> {
     let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
     (0..n)
-        .map(|_| {
+        .map(|g| {
             let shots = SHOTS.map(|(dx, dy)| {
-                coloured_shot(&mut rng, (dx as f32, dy as f32), scene, hot)
+                let (dx, dy) = if g < slipped {
+                    (0.0, 0.0)
+                } else {
+                    (dx as f32, dy as f32)
+                };
+                let seen = |x: f32, y: f32| {
+                    let plane = CfaPlane::rggb_at((x - dx) as usize, (y - dy) as usize);
+                    scene(x, y, plane)
+                };
+                shot(&mut rng, (dx, dy), seen, hot)
             });
             stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise())
         })
@@ -401,10 +406,85 @@ fn resting(
 /// Sternocera's pass B were such places.
 #[test]
 fn light_that_rests_on_the_sensor_is_not_a_hot_site() {
-    let groups = resting(8, mirror(9000.0, 0.25, 1.2), &[]);
-    // The control: the place does stand out in every group.
+    for slipped in [0, 3] {
+        let groups = resting(8, slipped, lamp(mirror(9000.0, 0.25, 1.2)), &[]);
+        // The control: the place does stand out in every group.
+        assert!(groups.iter().all(|g| !g.is_empty()));
+        let (sites, left) = recurring(&groups, travel(1.5));
+        assert_eq!(sites, [], "{slipped} groups slipped");
+        assert!(left.light >= 1 && left.unread == 0, "{left:?}");
+    }
+}
+
+/// The opposite error: a hot site under the same resting light is found.
+#[test]
+fn a_hot_site_under_bright_light_is_mapped() {
+    for level in [300.0, 3000.0, 9000.0] {
+        let hot = [(34, 10, 0.2 * level), (31, 25, 0.2 * level)];
+        let groups = resting(8, 0, lamp(mirror(level, 0.25, 1.2)), &hot);
+        let (sites, _) = recurring(&groups, travel(1.5));
+        assert_eq!(places(&sites), [(34, 10), (31, 25)], "at {level} DN");
+    }
+}
+
+/// Where every photosite beside it is clipped nothing tells a hot site from
+/// light: neither is mapped, and no sample there changes.
+#[test]
+fn a_place_among_clipped_photosites_is_left_alone() {
+    let hot = [(20, 18, 900.0)];
+    let groups = resting(8, 0, lamp(|_, _| 20000.0), &hot);
     assert!(groups.iter().all(|g| !g.is_empty()));
-    assert_eq!(recurring(&groups, travel(1.5)).0, []);
+    let (sites, left) = recurring(&groups, travel(1.5));
+    assert_eq!((sites, left.unread), (vec![], 1));
+}
+
+/// Two groups that can be read are enough: a site that lies under a clipped
+/// reflection for most of a stack would still draw its line in the rest.
+#[test]
+fn a_site_that_is_clipped_round_in_most_groups_is_mapped_by_the_others() {
+    let hot = [(20, 18, 900.0)];
+    let bright = resting(8, 0, lamp(|_, _| 20000.0), &hot);
+    let dark = resting(8, 0, lamp(|_, _| 20.0), &hot);
+    let of = |n: usize| {
+        let groups: Vec<_> = (0..8)
+            .map(|g| if g < n { &dark[g] } else { &bright[g] }.clone())
+            .collect();
+        places(&recurring(&groups, travel(1.5)).0)
+    };
+    assert_eq!(of(2), [(20, 18)]);
+    assert_eq!(of(1), []);
+}
+
+/// Where all the light is of one colour the photosites beside have none of
+/// their own to compare, and nothing is mapped.
+#[test]
+fn where_the_photosites_beside_are_dark_they_are_no_witness() {
+    let spot = mirror(4000.0, 0.5, 1.2);
+    let red = move |x, y, plane| {
+        if plane == CfaPlane::R {
+            spot(x, y)
+        } else {
+            0.0
+        }
+    };
+    let (sites, left) = recurring(&resting(8, 0, red, &[]), travel(1.5));
+    assert_eq!((sites, left.unread), (vec![], 1));
+}
+
+/// The limit of the test, in the open: a spot of one colour that rests on
+/// ground of every colour. The greens beside a red site cannot see it.
+#[test]
+fn a_spot_of_one_colour_that_rests_is_still_taken_for_a_hot_site() {
+    let spot = mirror(3000.0, 0.5, 1.2);
+    let scene = move |x, y, plane| {
+        if plane == CfaPlane::R {
+            spot(x, y)
+        } else {
+            3000.0
+        }
+    };
+    let (sites, _) = recurring(&resting(8, 0, scene, &[]), travel(1.5));
+    assert_eq!(places(&sites), [(20, 18)]);
 }
 
 /// Lane qf-hotguard, fault 2. A site that is quiet for the first part of a
@@ -432,4 +512,54 @@ fn a_site_that_switches_on_part_way_is_left_alone_before() {
     // Quiet: the sample stays as it is.
     let off = shot(&mut Rng(7), (0.0, 0.0), ground, &[]);
     assert_eq!(repaired(&m, &off).0[i], off[i], "quiet, and changed");
+}
+
+/// Sites with two levels change from shot to shot: in the lower one what the
+/// site shows is taken, and no hole is left.
+#[test]
+fn a_lower_state_loses_what_it_shows_and_no_more() {
+    let m = map(&[(20, 10, 170.0, 230.0)]);
+    let i = 10 * W + 20;
+    for state in [0.0, 60.0, 110.0, 200.0] {
+        let d = shot(&mut Rng(9), (0.0, 0.0), |_, _| 5.0, &[(20, 10, state)]);
+        let left = f32::from(repaired(&m, &d).0[i]) - BLACK - 5.0;
+        assert!(left.abs() < 7.0, "of {state} DN {left} are left");
+    }
+}
+
+/// An edge of `step` DN through the ring of site (20, 18): the site and five of
+/// its neighbours lie on the dark side, at 40 DN, and three on the bright one.
+fn edge(step: f32) -> impl Fn(f32, f32) -> f32 + Copy {
+    move |x, _| if x < 21.0 { 40.0 } else { 40.0 + step }
+}
+
+/// The allowance for structure in the ring, both ways: what it saves and what
+/// it hides.
+#[test]
+fn structure_in_the_ring_is_allowed_for_at_a_price() {
+    let i = 18 * W + 20;
+    // A hot site in a dark gap one photosite wide: six of its neighbours lie on
+    // the bright sides.
+    let bright_ring = |x: f32, _: f32| if (x - 20.0).abs() < 1.0 { 40.0 } else { 700.0 };
+    let m = map(&[(20, 18, 340.0, 460.0)]);
+    let d = shot(&mut Rng(3), (0.0, 0.0), bright_ring, &[(20, 18, 400.0)]);
+    // By the noise alone the excess would be ruled out: the hot site reads less
+    // than its ring does.
+    let sigma = noise().sigma(CfaPlane::R, 700.0 + 460.0);
+    let over = f32::from(d[i]) - BLACK - 700.0;
+    assert!(over < 340.0 - STAND_OUT_SIGMA * sigma);
+    // With the allowance the map is trusted and the excess goes.
+    let left = f32::from(repaired(&m, &d).0[i]) - BLACK - 40.0;
+    assert!(left.abs() < 70.0, "{left} of 400 DN are left");
+
+    // The price: a weak lower state is hidden by the same kind of structure.
+    let m = map(&[(20, 18, 850.0, 1150.0)]);
+    let scene = edge(300.0);
+    let low = shot(&mut Rng(3), (0.0, 0.0), scene, &[(20, 18, 90.0)]);
+    assert!(90.0 > STAND_OUT_SIGMA * noise().sigma(CfaPlane::R, 40.0));
+    assert_eq!(repaired(&m, &low).0[i], low[i], "90 DN stay in the sample");
+    // On quiet ground they go.
+    let flat = shot(&mut Rng(3), (0.0, 0.0), |_, _| 40.0, &[(20, 18, 90.0)]);
+    let left = f32::from(repaired(&m, &flat).0[i]) - BLACK - 40.0;
+    assert!(left.abs() < 20.0, "{left} DN are left");
 }
