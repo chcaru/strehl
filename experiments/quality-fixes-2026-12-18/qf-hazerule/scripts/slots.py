@@ -19,7 +19,7 @@ import torch
 
 import prep as Q
 
-SHIFT = {2: 22, 4: 21}
+SHIFT = {1: 23, 2: 22, 4: 21}
 EMIN = 2. ** -4         # evidence under this counts as this; it lies in the tail wherever the rule acts
 TAIL = 1 / 16
 III = dict(r0=.5, k=16, lo=.7, hi=1.4)         # rule.III
@@ -34,8 +34,8 @@ def node(n, npo):
 
 
 class Slots:
-    def __init__(s, shape, planes=12, npo=2, hard=False):
-        s.npo, s.live, s.hard = npo, 2 * npo + 2, hard
+    def __init__(s, shape, planes=12, npo=2, hard=False, tail=TAIL):
+        s.npo, s.live, s.hard, s.tail = npo, 2 * npo + 2, hard, tail
         s.M = torch.full(shape, EMIN)
         s.top = number(s.M, npo) + 1
         s.S = torch.zeros((s.live + 1, 1 + planes, *shape))
@@ -83,7 +83,7 @@ class Slots:
     def finish(s, r0, k, lo, hi):
         """(den > 0, the bands' weighted mean)"""
         t = ((s.M / Q.GATE - lo) / (hi - lo)).clamp(0, 1).double()
-        r = torch.cat([node(s.held(), s.npo) / s.M, torch.full((1, *s.M.shape), TAIL)])
+        r = torch.cat([node(s.held(), s.npo) / s.M, torch.full((1, *s.M.shape), s.tail)])
         g = torch.exp((r / r0).clamp(1e-4, 1).double().log() * k * t).float()
         big = s.S[:, 0].amax(0).clamp(min=1e-38)
         v = torch.zeros_like(s.plain)
@@ -94,7 +94,7 @@ class Slots:
         return ok, torch.where(ok, v[1:] / torch.where(ok, v[0], torch.ones(())), torch.zeros(())) * 65536
 
 
-def bands(P, spec, levels='234567', npo=2, hard=False, halves=True):
+def bands(P, spec, levels='234567', npo=2, hard=False, halves=True, tail=TAIL):
     """rule.bands with the node form. The base's weight is reduce(w6) as today, then the rule once: the changed w6 is not known in the fold."""
     spec = {**III, **spec}
     deep = spec.pop('deep', 0)
@@ -106,7 +106,7 @@ def bands(P, spec, levels='234567', npo=2, hard=False, halves=True):
             e = P['e0_%d' % q]
             if deep:
                 e = e.roll(deep, 0)
-            two = [Slots(w.shape[1:], L.shape[1], npo, hard) for _ in range(2 if halves else 1)]
+            two = [Slots(w.shape[1:], L.shape[1], npo, hard, tail) for _ in range(2 if halves else 1)]
             for j in range(len(w)):
                 two[j % len(two)].add(e[j], w[j], L[j])
             if halves:

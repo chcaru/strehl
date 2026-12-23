@@ -1,6 +1,6 @@
 """Stage 0b: the node form against the exact rule on the three crops, and the pass lines of expected-before-stage-0b.txt.
 
-    python -B run0b.py run <rect 0|1|2|all> <group> <out folder>      about 5 GB; under locked.py. Groups: main, placebo, extra, all
+    python -B run0b.py run <rect 0|1|2|all> <group> <out folder>      about 5 GB; under locked.py. Groups: main, placebo, extra, all; and `after` (controls added after main was seen)
     python -B run0b.py lines <out folder>                             light; reads every json there and prints the lines
 
 Reads the review's prep and arms and the lane's noise runs in place; writes <out>/<rect>-<group>.json (figures, and each block's own values as npz beside
@@ -27,6 +27,7 @@ PLACEBO = {'%s, planes off %+d' % (n, d): ((MAIN[n][0][0], {**MAIN[n][0][1], 'sp
 EXTRA = {'exact 2-base, ramp 0.35': (E(plain=True, spec=LOW), None), 'exact 2-4, ramp 0.35': (E(levels=PART, spec=LOW), None), 'nodes2 2-base, ramp 0.35': (N(npo=2, spec=LOW), 'exact 2-base, ramp 0.35'),
          'nodes2 2-4, ramp 0.35': (N(npo=2, levels=PART, spec=LOW), 'exact 2-4, ramp 0.35'), 'exact 2-4, r0 0.4 (yardstick)': (E(levels=PART, spec=dict(r0=.4)), 'exact 2-4'),
          **{'nodes4 %s, planes off %+d' % (n, d): (N(npo=4, spec=dict(deep=d), **({'levels': PART} if n == '2-4' else {})), None) for n in ('2-base', '2-4') for d in (10, -10, 20, -20)}}
+AFTER = {'nodes1 2-base, no split': (N(npo=1, hard=True), 'exact 2-base'), 'nodes2 2-base, tail 0.25': (N(npo=2, tail=.25), 'exact 2-base'), 'nodes2 2-base, tail 0.4': (N(npo=2, tail=.4), 'exact 2-base')}
 SHOW = {'default', 'exact 2-base', 'exact 2-4', 'nodes2 2-base', 'nodes2 2-4', 'nodes4 2-base', 'nodes4 2-4', 'nodes2 2-4, no split'}
 
 
@@ -34,7 +35,7 @@ def run(r, group, out):
     import measures as X
     import rule as U
     import slots as S
-    arms = {**(MAIN if group in ('main', 'all') else {}), **(PLACEBO if group in ('placebo', 'all') else {}), **(EXTRA if group in ('extra', 'all') else {})}
+    arms = {**(MAIN if group in ('main', 'all') else {}), **(PLACEBO if group in ('placebo', 'all') else {}), **(EXTRA if group in ('extra', 'all') else {}), **(AFTER if group == 'after' else {})}
     need = {of for _, of in arms.values() if of and of not in arms}
     arms = {**{n: MAIN[n] for n in need}, **arms}
     P = U.load(r)

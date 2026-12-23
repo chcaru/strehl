@@ -12,7 +12,7 @@ BINS = 8
 
 def phase(m, npo):
     x = np.maximum(np.asarray(m, np.float32), 2. ** -4)
-    sh = {2: 22, 4: 21}[npo]
+    sh = {1: 23, 2: 22, 4: 21}[npo]
     i = np.ascontiguousarray(x).view(np.int32) >> sh
     a, b = ((i + j) << sh for j in (0, 1))
     a, b = (np.ascontiguousarray(v.astype(np.int32)).view(np.float32) for v in (a, b))
