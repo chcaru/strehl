@@ -1,0 +1,12 @@
+st0: 4455 textured blocks, 1918 wrong
+   family: rules before the haze lane     AUC 0.576 | of the most doubted tenth, wrong:  60 % | wrong blocks it is calm about (under the middle): 43.8 %
+   family: default and haze rule          AUC 0.880 | of the most doubted tenth, wrong: 100 % | wrong blocks it is calm about (under the middle): 17.8 %
+   question: bright within 6 blocks       AUC 0.710 | of the most doubted tenth, wrong:  78 % | wrong blocks it is calm about (under the middle): 31.5 %
+   alibi                                  AUC 0.985 | of the most doubted tenth, wrong: 100 % | wrong blocks it is calm about (under the middle):  3.2 %
+   alibi, strict                          AUC 0.881 | of the most doubted tenth, wrong:  95 % | wrong blocks it is calm about (under the middle): 14.3 %
+st1: 1997 textured blocks, 240 wrong
+   family: rules before the haze lane     AUC 0.645 | of the most doubted tenth, wrong:  44 % | wrong blocks it is calm about (under the middle): 37.9 %
+   family: default and haze rule          AUC 0.770 | of the most doubted tenth, wrong:  44 % | wrong blocks it is calm about (under the middle): 19.2 %
+   question: bright within 6 blocks       AUC 0.576 | of the most doubted tenth, wrong:  16 % | wrong blocks it is calm about (under the middle): 33.8 %
+   alibi                                  AUC 0.966 | of the most doubted tenth, wrong:  92 % | wrong blocks it is calm about (under the middle):  2.1 %
+   alibi, strict                          AUC 0.783 | of the most doubted tenth, wrong:  48 % | wrong blocks it is calm about (under the middle): 18.3 %

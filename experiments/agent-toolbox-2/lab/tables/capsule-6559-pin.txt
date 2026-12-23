@@ -1,0 +1,13 @@
+crop 512 x 512 half-size px at 1280,896 of the rectangle, 131 planes, 893 MB as 16 bit, read in 35 s
+receipt of the full stack: at levels 2 and 3 the light comes from planes [12, 15]; the shrinking must keep that
+full stack: default 8, rule 54, rule with the floor 20 DN
+frame 128 does not hold the fault
+frame needed: 256, 4 folds, 4.3 s each
+planes needed: [12, 15, 31, 99] (4 of 131) after 66 folds
+receipt of the capsule: planes [12, 15]
+capsule: 4 planes, 256 x 256, default 12, rule 53, rule with the floor 25 DN; 6.82 MB, 3.00 MB packed; 67 folds in 29 s in all
+one replay of the capsule, both arms, on the processor: 0.07 s
+grafts (63): smallest set of levels whose rule makes the fault: 3+4; smallest set that cures it when set back: 3 or 4
+   the rule at one level only: 2 13; 3 26; 4 27; 5 12; 6 12; 7 12 DN
+the same grafts in the uncut crop: makes it: 3+4 or 4+5; cures it: 3 or 4 or 5
+   the rule at one level only: 2 8; 3 11; 4 11; 5 9; 6 8; 7 8 DN

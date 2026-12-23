@@ -1,0 +1,21 @@
+Prior art searched
+
+All queries were general and named nothing of this project.
+
+- **Fusion quality without a reference**: entropy, gradient and structural scores (arXiv 2012.14678); a
+  warning that agreement with blurred sources misleads (1908.10945). Nothing on a single plane as alibi.
+- **Planted faults**: blind injections (1111.7314); threat image projection (PMC3848386 and FHNW
+  studies). Nothing for agents that judge pictures.
+- **How small a model can see**: 2611.22709, 2611.26904, 2511.19820. Zooming helps; they differ on why.
+  None measures an inspector's sight on its own material.
+- **Testing the measure**: a survey for text metrics (2008.12009); nothing for image measures.
+- **Registered agent work**: 2612.15554 made reports checkable and **did not prevent wrong headlines**
+  (5 of 64 against 4 of 64). Registration alone is not enough.
+- **Shrinking failures**: ddmin; DD-CAM (2602.19274) inside networks; slippage (Holmes, Groce and
+  Alipour, 2016). None on stacks. **Grafts**: activation patching (2309.16042). **Betting scores**:
+  2402.09698. **Reusable holdout**: 1506.02629. **Disagreement and error**: 2503.10527, against.
+- **Independent halves**: half maps in cryo-microscopy, blind to errors that both halves share.
+  **Retraction**: nanopublications publish it; no tool found carries it to dependents. **Made focus
+  stacks**: from depth maps and lens models; none moves real light between real stacks.
+
+Most entries were read as search summaries and abstracts, not in full. So "nothing" means: not among the first results of general queries.

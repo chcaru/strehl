@@ -1,0 +1,84 @@
+solo 1 0
+solo 2 0
+solo 3 3 loss
+solo 4 4 disc
+solo 5 4 line
+solo 6 0
+solo 7 0
+solo 8 2 loss
+solo 9 2 loss
+solo 10 4 loss
+solo 11 0
+solo 12 0
+solo 13 0
+solo 14 0
+solo 15 0
+solo 16 0
+solo 17 0
+solo 18 0
+solo 19 0
+solo 20 0
+solo 21 0
+solo 22 0
+solo 23 0
+solo 24 0
+solo 25 0
+solo 26 0
+solo 27 0
+solo 28 0
+solo 29 1 line
+solo 30 2 disc
+solo 31 0
+solo 32 0
+solo 33 0
+solo 34 0
+solo 35 3 disc
+solo 36 0
+pair 1 0
+pair 2 R disc
+pair 3 0
+pair 4 0
+pair 5 0
+pair 6 R loss
+pair 7 0
+pair 8 0
+pair 9 0
+pair 10 0
+pair 11 0
+pair 12 0
+pair 13 0
+pair 14 R disc
+pair 15 R loss
+pair 16 R loss
+pair 17 R disc
+pair 18 0
+pair 19 L loss
+pair 20 0
+pair 21 0
+pair 22 R loss
+pair 23 0
+pair 24 0
+pair 25 0
+pair 26 0
+pair 27 0
+pair 28 0
+pair 29 0
+pair 30 0
+pair 31 L loss
+pair 32 0
+pair 33 0
+pair 34 0
+pair 35 0
+pair 36 0
+pair 37 0
+pair 38 0
+pair 39 0
+pair 40 R loss
+pair 41 0
+pair 42 0
+pair 43 0
+pair 44 0
+pair 45 0
+pair 46 L loss
+pair 47 L disc
+pair 48 L loss

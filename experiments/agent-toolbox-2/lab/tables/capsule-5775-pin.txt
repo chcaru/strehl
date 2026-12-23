@@ -1,0 +1,4 @@
+crop 512 x 512 half-size px at 896,384 of the rectangle, 131 planes, 893 MB as 16 bit, read in 18 s
+receipt of the full stack: at levels 2 and 3 the light comes from planes [76, 103]; the shrinking must keep that
+full stack: default 155, rule 163, rule with the floor 120 DN
+the crop does not show the fault: the rule is not over 1.5 times the default here
