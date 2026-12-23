@@ -1,0 +1,252 @@
+{
+ "glints that stand alone": 691,
+ "clipped in the base (over 1.07)": {
+  "number": 294,
+  "red and blue over green in the plane itself, 8 px, median": [
+   0.1289999932050705,
+   0.4620000123977661
+  ],
+  "default": {
+   "light in 4, 8, 12 px radius, green, median": [
+    1.0499999523162842,
+    1.0479999780654907,
+    1.0399999618530273
+   ],
+   "8 px, red and blue": [
+    0.10999999940395355,
+    0.9789999723434448
+   ],
+   "8 px, green, the two halves": [
+    1.05,
+    1.047
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.054,
+    0.0
+   ]
+  },
+  "off": {
+   "light in 4, 8, 12 px radius, green, median": [
+    0.6620000004768372,
+    0.6800000071525574,
+    0.6919999718666077
+   ],
+   "8 px, red and blue": [
+    0.257999986410141,
+    0.675000011920929
+   ],
+   "8 px, green, the two halves": [
+    0.695,
+    0.654
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.537,
+    0.0
+   ]
+  },
+  "ring": {
+   "light in 4, 8, 12 px radius, green, median": [
+    1.0509999990463257,
+    1.0540000200271606,
+    1.0570000410079956
+   ],
+   "8 px, red and blue": [
+    0.10899999737739563,
+    0.9909999966621399
+   ],
+   "8 px, green, the two halves": [
+    1.055,
+    1.053
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.041,
+    0.0
+   ]
+  },
+  "null: the next plane read": {
+   "light in 4, 8, 12 px radius, green, median": [
+    0.8659999966621399,
+    0.9779999852180481,
+    0.9950000047683716
+   ],
+   "8 px, red and blue": [
+    0.8100000023841858,
+    0.9120000004768372
+   ],
+   "8 px, green, the two halves": [
+    0.979,
+    0.972
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "over 5": {
+  "number": 70,
+  "red and blue over green in the plane itself, 8 px, median": [
+   0.08399999886751175,
+   0.40400001406669617
+  ],
+  "default": {
+   "light in 4, 8, 12 px radius, green, median": [
+    1.0360000133514404,
+    1.034999966621399,
+    1.0269999504089355
+   ],
+   "8 px, red and blue": [
+    -0.5199999809265137,
+    1.0
+   ],
+   "8 px, green, the two halves": [
+    1.033,
+    1.037
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.014,
+    0.0
+   ]
+  },
+  "off": {
+   "light in 4, 8, 12 px radius, green, median": [
+    0.9639999866485596,
+    0.949999988079071,
+    0.9369999766349792
+   ],
+   "8 px, red and blue": [
+    -0.25,
+    0.9110000133514404
+   ],
+   "8 px, green, the two halves": [
+    0.954,
+    0.946
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.071,
+    0.0
+   ]
+  },
+  "ring": {
+   "light in 4, 8, 12 px radius, green, median": [
+    1.0360000133514404,
+    1.0379999876022339,
+    1.0369999408721924
+   ],
+   "8 px, red and blue": [
+    -0.5199999809265137,
+    1.0069999694824219
+   ],
+   "8 px, green, the two halves": [
+    1.038,
+    1.039
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.014,
+    0.0
+   ]
+  },
+  "null: the next plane read": {
+   "light in 4, 8, 12 px radius, green, median": [
+    0.8669999837875366,
+    0.972000002861023,
+    0.9919999837875366
+   ],
+   "8 px, red and blue": [
+    0.800000011920929,
+    0.8880000114440918
+   ],
+   "8 px, green, the two halves": [
+    0.972,
+    0.973
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "0.15 to 1.07": {
+  "number": 397,
+  "red and blue over green in the plane itself, 8 px, median": [
+   0.2619999945163727,
+   0.6169999837875366
+  ],
+  "default": {
+   "light in 4, 8, 12 px radius, green, median": [
+    1.059999942779541,
+    1.0460000038146973,
+    1.0390000343322754
+   ],
+   "8 px, red and blue": [
+    0.8360000252723694,
+    1.0369999408721924
+   ],
+   "8 px, green, the two halves": [
+    1.048,
+    1.043
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.005,
+    0.0
+   ]
+  },
+  "off": {
+   "light in 4, 8, 12 px radius, green, median": [
+    0.996999979019165,
+    0.9940000176429749,
+    0.9950000047683716
+   ],
+   "8 px, red and blue": [
+    0.8429999947547913,
+    0.9950000047683716
+   ],
+   "8 px, green, the two halves": [
+    0.994,
+    0.994
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.048,
+    0.003
+   ]
+  },
+  "ring": {
+   "light in 4, 8, 12 px radius, green, median": [
+    1.0609999895095825,
+    1.0540000200271606,
+    1.0520000457763672
+   ],
+   "8 px, red and blue": [
+    0.8410000205039978,
+    1.0479999780654907
+   ],
+   "8 px, green, the two halves": [
+    1.057,
+    1.051
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.005,
+    0.003
+   ]
+  },
+  "null: the next plane read": {
+   "light in 4, 8, 12 px radius, green, median": [
+    0.8169999718666077,
+    0.9509999752044678,
+    0.972000002861023
+   ],
+   "8 px, red and blue": [
+    0.9020000100135803,
+    0.9290000200271606
+   ],
+   "8 px, green, the two halves": [
+    0.957,
+    0.948
+   ],
+   "8 px, share under 0.7, over 1.3": [
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

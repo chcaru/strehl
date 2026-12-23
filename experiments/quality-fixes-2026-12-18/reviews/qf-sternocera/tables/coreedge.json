@@ -1,0 +1,32 @@
+{
+ "the three of the author's sheet": {
+  "sites": 3,
+  "hard edges, px": 285,
+  "on the edge of kcore": 0.579,
+  "null, kcore moved by (3,3) (0,5) (5,0) px": [
+   0.035,
+   0.182,
+   0.165
+  ]
+ },
+ "squares found by filled.py in the default and not with the layer off": {
+  "sites": 108,
+  "hard edges, px": 8029,
+  "on the edge of kcore": 0.574,
+  "null, kcore moved by (3,3) (0,5) (5,0) px": [
+   0.058,
+   0.164,
+   0.155
+  ]
+ },
+ "2,000 core samples drawn at random": {
+  "sites": 2000,
+  "hard edges, px": 46288,
+  "on the edge of kcore": 0.417,
+  "null, kcore moved by (3,3) (0,5) (5,0) px": [
+   0.068,
+   0.129,
+   0.141
+  ]
+ }
+}
