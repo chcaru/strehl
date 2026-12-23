@@ -1,0 +1,11 @@
+Controls added on 2026-12-22 AFTER group main was seen and BEFORE they ran. They decide nothing about the form.
+
+Why. In main the node form without the split, which was meant to be worse, crossed no line. By the rule written
+beforehand the result then reads "not told apart". So it has to be shown that a worse form can cross a line
+on these crops at all, and how coarse a form has to be for that.
+
+1. one node an octave and no split: r0 then acts as something between about 0.35 and 0.7. Still inside or near
+   the range the review passed, so it may hold too. If it holds, the nodes' spacing hardly matters here.
+2. two nodes, the tail counted as r = 0.4: planes far below the greatest keep 2^-5 of their weight. This is a
+   broken form. It must cross line 1 or 2. If it does not, the lines are blind and the result is worth nothing.
+3. two nodes, the tail as r = 0.25: far planes keep 2^-16. Somewhere between; no expectation.

@@ -1,0 +1,20 @@
+beetle: bare ground 13031463 px (21.6 % of the picture); ground in one arm only: default 1779, rule 19272 px
+   default  exactly black 99.783 %; over 0.02 nits 5607 px, 0.1 533, 0.5 36; most 2.233 nits
+   rule     exactly black 99.787 %; over 0.02 nits 5753 px, 0.1 522, 0.5 35; most 2.194 nits
+   brighter with the rule: 1 blocks of 201587; 8464,6008 (1 blocks) 0.023 to 0.037 nits
+   darker with the rule: 1 blocks of 201587; 6616,792 (1 blocks) 0.043 to 0.030 nits
+dfly: bare ground 29052506 px (48.2 % of the picture); ground in one arm only: default 278041, rule 1504637 px
+   default  exactly black 99.991 %; over 0.02 nits 616 px, 0.1 164, 0.5 26; most 1.146 nits
+   rule     exactly black 99.993 %; over 0.02 nits 573 px, 0.1 125, 0.5 12; most 0.729 nits
+   brighter with the rule: 5 blocks of 452393; 1712,4796 (4 blocks) 0.012 to 0.044 nits; 9496,1936 (1 blocks) 0.000 to 0.014 nits
+   darker with the rule: 5 blocks of 452393; 2554,3074 (3 blocks) 0.134 to 0.069 nits; 9492,3520 (2 blocks) 0.124 to 0.085 nits
+gs: bare ground 35213091 px (58.5 % of the picture); ground in one arm only: default 23288, rule 107153 px
+   default  exactly black 99.279 %; over 0.02 nits 184219 px, 0.1 30422, 0.5 270; most 4.269 nits
+   rule     exactly black 99.261 %; over 0.02 nits 186806 px, 0.1 26557, 0.5 256; most 4.045 nits
+   brighter with the rule: 178 blocks of 547529; 3613,5334 (29 blocks) 0.000 to 0.030 nits; 2896,5149 (25 blocks) 0.035 to 0.068 nits; 3259,5240 (9 blocks) 0.040 to 0.078 nits; 8230,1861 (9 blocks) 0.026 to 0.064 nits
+   darker with the rule: 168 blocks of 547529; 3492,5268 (34 blocks) 0.111 to 0.089 nits; 3306,5225 (34 blocks) 0.123 to 0.110 nits; 3722,5307 (20 blocks) 0.060 to 0.042 nits; 3887,5314 (11 blocks) 0.065 to 0.047 nits
+ggs: bare ground 44440687 px (73.8 % of the picture); ground in one arm only: default 19235, rule 312258 px
+   default  exactly black 99.302 %; over 0.02 nits 143578 px, 0.1 11364, 0.5 349; most 2.197 nits
+   rule     exactly black 99.292 %; over 0.02 nits 138878 px, 0.1 10592, 0.5 390; most 2.093 nits
+   brighter with the rule: 100 blocks of 691722; 2318,2652 (12 blocks) 0.012 to 0.087 nits; 6892,2361 (5 blocks) 0.113 to 0.160 nits; 7413,3741 (14 blocks) 0.017 to 0.033 nits; 7122,4402 (3 blocks) 0.044 to 0.091 nits
+   darker with the rule: 58 blocks of 691722; 3669,5392 (10 blocks) 0.128 to 0.114 nits; 4750,6056 (8 blocks) 0.063 to 0.049 nits; 5616,5462 (8 blocks) 0.030 to 0.017 nits; 4760,6104 (3 blocks) 0.163 to 0.147 nits

@@ -1,0 +1,73 @@
+Stage 0b of qf-hazerule: the node form in the replay. Written on 2026-12-22, before any run on the crops.
+Until now only made arrays went through the scripts (selfcheck.py, dryrun.py).
+
+What is tested: an approximation. The rule of relative evidence was reviewed with g taken exactly. A fold
+learns the greatest evidence M only at the end, so it would keep sums at fixed nodes of evidence and apply
+g at the nodes ("sliding slots", design-note.md). The question is whether that loses what the exact rule
+gives. Settings as reviewed: k 16, r0 0.5, ramp 0.7 to 1.4 floors. Crops r0, r1, r2 of the jewel beetle.
+
+What the self-check says already (MEASURED on made arrays): with 2 nodes an octave g acts as the exact g
+with r0 between 0.40 and 0.53, with 4 nodes between 0.46 and 0.52. The review passed r0 0.35, 0.5 and 0.8.
+
+ORDER OF THE RUNS (scripts/run0b.py; each group is one turn under the lock)
+
+1. main:    default; exact rule as reviewed; exact, base once; exact, base = reduce(w6) times g ("exact
+            2-base"); exact at levels 2 to 4; 2 nodes to the base; 2 nodes at 2 to 4; 4 nodes to the base;
+            4 nodes at 2 to 4; and a control that must be worse: 2 nodes WITHOUT the split between them.
+2. placebo: evidence 10 and 20 planes off, both ways: 2 nodes to the base and at 2 to 4, exact at 2 to 4.
+3. extra:   ramp 0.35 to 0.7 for the exact rule and 2 nodes; exact with r0 0.4 as a yardstick; the
+            placebos for 4 nodes. These inform; the group decides nothing unless 4 nodes is taken.
+
+FIRST, THE REPLAY ITSELF. Nothing below counts unless the copied replay gives the review's figures again:
+406 unjudged blocks and 5217 held dark ones; black px of the default 9559, 15116, 6213; of the exact rule
+as reviewed 4860, 15634, 6857; of "base once" 4858, 15200, 6850; of levels 2 to 4 5412, 14604, 6264. These to
+the pixel. For the exact rule as reviewed E 0.10 and light off 0.047 on the 406 blocks, within 0.005 and
+0.002 (the review took these two from the lane's own replay program, not from this one).
+
+THE LINES. Each node arm is held against the exact rule at the same levels, with the same base.
+
+1. The 406 blocks the lane did not judge, median. To the base: E at most 0.11, light off at most 0.052
+   (the exact rule as reviewed has 0.10 and 0.047; the default 0.20 and 0.145).
+   At levels 2 to 4: E at most 0.01 and light off at most 0.005 above the exact rule at levels 2 to 4,
+   since that arm's own figures on these blocks are not known yet.
+2. Held dark blocks that move by over the noise and end further from the sharp plane than the default (light
+   by 0.02 or detail by 0.05): at most 2 % of them (the exact rule: 0.5 %).
+   Black px on the animal at most 2 % above the exact rule in each crop. Ground of r2: median and 99.9 %
+   within 2 % of the exact rule, light within 12 px outside the outline at most 2 % above it.
+3. Held dark blocks against the exact rule: the rms difference is over half the default's own noise in at
+   most 5 % of them.
+   Lines along the contours of M: the light over the exact rule's, in eight bins of where M stands between
+   its two nodes, differs by at most 0.5 % between bins, at each of levels 2, 3 and 4 and in each crop.
+   And by eye (diff.py, native size): no line in the difference that follows a contour of M in smooth skin.
+4. The placebos must FAIL: evidence 10 and 20 planes off must leave E of the blocks kept under 0.6, in r0
+   and in r1, at 0.95 of the default's or more, AND put over 2 % of the held dark blocks further off.
+
+Inputs that must cross a line. The control without the split should cross one of the two lines of 3, or
+line 1. If it crosses none, the measures cannot tell a rough form from a good one on these crops. Then the
+result reads "not told apart", not "passed". The measure of lines itself was tried on made pictures: 1 %
+lines and a 1 % waving cross it, noise does not. It is blind to lines that go up at one node and down at
+the next. That is why the eye looks too.
+
+WHAT DECIDES
+
+- 2 nodes hold lines 1 to 3 and their placebos fail: the form stands, with 2 nodes an octave.
+- 2 nodes cross a line and 4 nodes hold them all, their own placebos included: 4 nodes an octave.
+- WHAT KILLS THE FORM: neither 2 nor 4 nodes holds lines 1 to 3, at levels 2 to 4 and to the base alike.
+  Then option A is built: a reference pass over every 2nd plane, its map kept under a key.
+- A placebo that does not fail for the node form while it fails for the exact rule counts against the form
+  like a crossed line. If it does not fail for the exact rule either, that is a fault of the rule or of the
+  line, not of the form. Work stops there and the root decides.
+- Levels: if E is within 0.01 and light off within 0.005 between 2 to 4 and 2 to the base (the node arms, the
+  406 blocks), take 2 to 4. If not, take the one with the lower E, unless its light is worse by over 0.005.
+  Then both go to the root.
+- No line is moved after a run. A line that turns out to be badly chosen is reported as crossed, with the
+  reason beside it.
+
+What I expect: 2 nodes hold lines 1 and 2 at both level choices. The likeliest line to be crossed is the first
+of 3 (5 % of held blocks), beside bright things. Levels 2 to 4 will be worse than to the base on r1's
+unjudged blocks, since the review found 0.77 against 0.93 of the texture there.
+
+Fooled by: E and light off trust the hunt's sharp plane; in a block with two depths one plane is not the
+truth (r2's outline). All three crops are one capture and the rule was tuned on two of them. This stage
+judges the approximation, not the rule. A replay is not the device: level 0 and 1 and the ensemble's blend
+maps are the default's, and the site lift is left out, as in the review.

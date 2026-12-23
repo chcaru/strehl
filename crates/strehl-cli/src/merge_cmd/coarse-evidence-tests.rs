@@ -1,0 +1,136 @@
+//! `STREHL_PYRAMID_COARSE_EVIDENCE` through the whole render, on made frames.
+use super::*;
+use coarse_evidence::{banner, for_pass, name_in_record, preflight, with_rule};
+use strehl_core::pyramid::RelativeEvidence;
+
+/// Two frames keep the fixture's fine texture; the rest show a coarse pattern
+/// of their own and no fine detail, as planes out of focus do.
+fn frames() -> Vec<Frame> {
+    (0..6)
+        .map(|k| {
+            let mut f = fixture_frame(96, 72, k * 7);
+            if k >= 2 {
+                for y in 0..72 {
+                    for x in 0..96 {
+                        let site = [1400, 2300, 3100, 4200][(y % 2) * 2 + x % 2];
+                        let phase = (x + 16 * k) as f64 / 24.0 + (y as f64 / 24.0).sin();
+                        let coarse = 2500.0 * (1.0 + phase.sin());
+                        f.data[(f.active.y + y) * f.stride + f.active.x + x] =
+                            512 + site + coarse as u16;
+                    }
+                }
+            }
+            f
+        })
+        .collect()
+}
+
+fn render(dir: &Path, name: &str, pyramid: MergeConfig) -> Result<Vec<u8>> {
+    let mut opts = fixture_options(dir.join(format!("{name}.tiff")));
+    opts.pyramid = pyramid;
+    run_fixture(&opts, &FixtureSource::new(frames()), None, None)?;
+    Ok(fs::read(opts.out.unwrap())?)
+}
+
+fn config(on: Option<RelativeEvidence>) -> MergeConfig {
+    MergeConfig {
+        bands: 3,
+        relative_evidence: on,
+        ..Default::default()
+    }
+}
+
+/// The rule reaches the picture through every merge of a render: a pair of
+/// chunks of which one has it and one has not would stop in `absorb`.
+#[test]
+fn the_rule_reaches_the_picture_and_only_when_asked_for() {
+    let dir = work_dir("coarse-evidence");
+    let off = render(&dir, "off", config(None)).unwrap();
+    assert_eq!(off, render(&dir, "again", config(None)).unwrap());
+    let on = config(Some(RelativeEvidence::reviewed()));
+    assert_ne!(off, render(&dir, "on", on).unwrap());
+}
+
+#[test]
+fn renders_the_rule_does_not_fold_are_refused() {
+    let dir = work_dir("coarse-evidence-refused");
+    let on = config(Some(RelativeEvidence::reviewed()));
+    let refused = |name: &str, pyramid, change: &dyn Fn(&mut MergeOptions)| {
+        let mut opts = fixture_options(dir.join(format!("{name}.tiff")));
+        opts.pyramid = pyramid;
+        change(&mut opts);
+        // The whole render stops as the check does, and writes nothing.
+        let said = preflight(&opts, 3).expect_err(name).to_string();
+        let source = FixtureSource::new(frames());
+        let render = run_fixture(&opts, &source, None, None).unwrap_err();
+        assert_eq!(render.to_string(), said);
+        assert!(!opts.out.unwrap().exists());
+        assert!(said.starts_with("STREHL_PYRAMID_COARSE_EVIDENCE=relative is not possible here: "));
+        said
+    };
+    let mean = MergeConfig {
+        base: BaseBand::Mean,
+        ..on
+    };
+    assert!(refused("mean", mean, &|_| ()).ends_with("the base is not weighted"));
+    let hull = MergeConfig {
+        hull: strehl_core::pyramid::Hull::PerLevel,
+        ..on
+    };
+    assert!(refused("hull", hull, &|_| ()).ends_with("the per-level hull is on"));
+    let shallow = MergeConfig { bands: 1, ..on };
+    let mut opts = fixture_options(dir.join("shallow.tiff"));
+    opts.pyramid = shallow;
+    assert!(preflight(&opts, 1).is_err());
+    let region = refused("region", on, &|opts| {
+        opts.region_only = Some(RegionOnly {
+            master: "none".into(),
+            photo: "none".into(),
+        });
+    });
+    assert!(region.contains("source-region repair"));
+    let estimator = refused_backend(&dir, on);
+    assert!(estimator.ends_with("it belongs to --merge pyramid"));
+    // Without the rule the same check stops nothing.
+    let mut opts = fixture_options(dir.join("off.tiff"));
+    opts.pyramid = MergeConfig {
+        relative_evidence: None,
+        ..mean
+    };
+    preflight(&opts, 3).unwrap();
+}
+
+fn refused_backend(dir: &Path, on: MergeConfig) -> String {
+    let mut opts = fixture_options(dir.join("estimator.tiff"));
+    opts.pyramid = on;
+    opts.backend = MergeBackend::Estimator;
+    preflight(&opts, 3).unwrap_err().to_string()
+}
+
+#[test]
+fn the_preview_folds_without_the_rule_and_the_log_says_so() {
+    let on = config(Some(RelativeEvidence::reviewed()));
+    let line = |preview| banner(on, for_pass(on, preview)).unwrap();
+    assert_eq!(for_pass(on, true).relative_evidence, None);
+    assert_eq!(for_pass(on, false).relative_evidence, on.relative_evidence);
+    assert_eq!(
+        line(false),
+        "coarse evidence : relative, levels 2 to the base, min(1, e / M / 0.5)^16, ramped in from \
+         0.7 to 1.4 noise floors, 2 nodes an octave (STREHL_PYRAMID_COARSE_EVIDENCE, an experiment)"
+    );
+    assert!(line(true).starts_with("coarse evidence : off in this preview pass"));
+    let off = config(None);
+    assert_eq!(banner(off, for_pass(off, false)), None);
+}
+
+#[test]
+fn the_record_names_the_rule_only_when_it_is_on() {
+    let named = || {
+        let mut doc = serde_json::json!({"version": 2});
+        name_in_record(&mut doc);
+        doc
+    };
+    assert_eq!(named(), serde_json::json!({"version": 2}));
+    let said = with_rule(named)["coarse_evidence"].as_str().unwrap().to_string();
+    assert!(said.starts_with("relative, levels 2 to the base"));
+}

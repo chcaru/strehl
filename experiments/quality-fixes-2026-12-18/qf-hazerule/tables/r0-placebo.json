@@ -1,0 +1,67 @@
+{
+ "default": {
+  "black": 9559,
+  "seconds": 0.1,
+  "of": null
+ },
+ "nodes2 2-base, planes off +10": {
+  "black": 4344,
+  "seconds": 1.0,
+  "of": null
+ },
+ "nodes2 2-base, planes off -10": {
+  "black": 3865,
+  "seconds": 0.9,
+  "of": null
+ },
+ "nodes2 2-base, planes off +20": {
+  "black": 3435,
+  "seconds": 1.0,
+  "of": null
+ },
+ "nodes2 2-base, planes off -20": {
+  "black": 3004,
+  "seconds": 0.9,
+  "of": null
+ },
+ "nodes2 2-4, planes off +10": {
+  "black": 5310,
+  "seconds": 0.9,
+  "of": null
+ },
+ "nodes2 2-4, planes off -10": {
+  "black": 5445,
+  "seconds": 0.8,
+  "of": null
+ },
+ "nodes2 2-4, planes off +20": {
+  "black": 5537,
+  "seconds": 0.9,
+  "of": null
+ },
+ "nodes2 2-4, planes off -20": {
+  "black": 6123,
+  "seconds": 0.8,
+  "of": null
+ },
+ "exact 2-4, planes off +10": {
+  "black": 5983,
+  "seconds": 1.5,
+  "of": null
+ },
+ "exact 2-4, planes off -10": {
+  "black": 5897,
+  "seconds": 1.5,
+  "of": null
+ },
+ "exact 2-4, planes off +20": {
+  "black": 7373,
+  "seconds": 1.5,
+  "of": null
+ },
+ "exact 2-4, planes off -20": {
+  "black": 8019,
+  "seconds": 1.5,
+  "of": null
+ }
+}

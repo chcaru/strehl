@@ -1630,6 +1630,9 @@ where
             if let Some(v) = &pyramid_base {
                 pyramid.base = merge_cmd::parse_base_band(v)?;
             }
+            // Not read by `MergeConfig::default()`: a route that cannot fold
+            // with it has to refuse it.
+            pyramid.relative_evidence = strehl_core::pyramid::coarse_evidence_default();
 
             // Resolved here, alongside `resampler`, so that an unrecognised
             // spelling is one error in one place. `--photometric` wins over

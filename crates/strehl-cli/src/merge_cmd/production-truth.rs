@@ -380,6 +380,9 @@ mod independent;
 #[path = "region-repair-tests.rs"]
 mod region_repair_tests;
 
+#[path = "coarse-evidence-tests.rs"]
+mod coarse_evidence_tests;
+
 #[path = "region-only-tests.rs"]
 mod region_only_tests;
 

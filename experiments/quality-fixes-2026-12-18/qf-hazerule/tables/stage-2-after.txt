@@ -1,0 +1,87 @@
+jav: camera green in parts of the pin = master x [0.08799999952316284, 0.6055999994277954, 0.2061000019311905]; the fit over the device: median 0.9958, 5 to 95 % 0.961 to 1.037
+no reference scan for jav
+   dark line round 158 bright things with dark beside them: outline 18907 px, default 33.1 %, rule 30.9 %
+      the longest outlines x,y (outline px: default, rule): 2138,1307 (1494: 33 %, 29 %); 4799,4588 (381: 8 %, 7 %); 3277,5057 (374: 30 %, 2 %); 3260,5146 (321: 29 %, 0 %); 4369,4101 (283: 41 %, 29 %); 7841,3794 (271: 42 %, 41 %)
+      worse with the rule by most: 1053,2173 (104: 73 %, 79 %); 6821,1726 (83: 73 %, 80 %); 298,2285 (226: 60 %, 61 %); 782,1914 (147: 50 %, 52 %)
+   px of the master with a colour at or under 0, all three: default 6385092, 5161; rule 6375010, 5087
+
+exit 0  lowest-available-gb 48.6 end 2026-12-22 20:50:43
+dfly: camera green in parts of the pin = master x [0.0868000015616417, 0.590499997138977, 0.22349999845027924]; the fit over the device: median 0.9764, 5 to 95 % 0.963 to 0.996
+   at risk, no bright px         1288 blocks | E default 0.516, replay 0.120, DEVICE 0.123 | light off 20.0, 7.4, 7.5 %
+   lost                           562 blocks | E default 0.681, replay 0.167, DEVICE 0.168 | light off 25.7, 9.7, 9.8 %
+   held                          3022 blocks | E default 0.071, replay 0.061, DEVICE 0.065 | light off 3.6, 2.3, 2.4 %
+   weak, 1.4 to 2 floors, held      4 blocks | E default 0.205, replay 0.259, DEVICE 0.258 | light off 8.6, 2.2, 2.4 %
+   weak, under 1.4 floors          40 blocks | E default 0.996, replay 0.995, DEVICE 1.027 | light off 15.1, 21.0, 19.6 %
+   weak texture that the default holds, windows of 400 px, change of E in the median (blocks) at x,y:  | best +0.000 (0) 0,0
+   place 9304,1872:  3218 px over half the pin, light over the raws median and sum: default 0.801 0.908, rule 0.916 0.998 | middle 32 px in DN: raws 139178, default 129008, rule 133368
+   place 6390,1472:  1919 px over half the pin, light over the raws median and sum: default 0.928 0.944, rule 0.955 0.974 | middle 32 px in DN: raws 80246, default 79744, rule 80370
+   place 2678,2856:   544 px over half the pin, light over the raws median and sum: default 0.452 0.459, rule 0.600 0.574 | middle 32 px in DN: raws 11705, default 4750, rule 6223
+   place 7976,1062:  1351 px over half the pin, light over the raws median and sum: default 0.957 0.969, rule 0.980 0.988 | middle 32 px in DN: raws 62678, default 61841, rule 63047
+   place 5950,2788:  3810 px over half the pin, light over the raws median and sum: default 0.906 0.937, rule 0.931 0.955 | middle 32 px in DN: raws 129347, default 122302, rule 122324
+   place 6772,1247:   316 px over half the pin, light over the raws median and sum: default 0.946 0.932, rule 0.939 0.922 | middle 32 px in DN: raws 476, default 942, rule 2201
+   place 7819,1412:   522 px over half the pin, light over the raws median and sum: default 0.872 0.819, rule 0.964 0.923 | middle 32 px in DN: raws 525, default 1429, rule 2917
+   raws 0.3 to 0.75 times the pin: 40504 px, light over the raws, median: default 0.782, rule 0.875
+   raws 0.75 to 1.5 times the pin: 19583 px, light over the raws, median: default 0.812, rule 0.893
+   raws 1.5 to 2.5 times the pin: 10447 px, light over the raws, median: default 0.903, rule 0.946
+   raws 2.5 to 5 times the pin: 9870 px, light over the raws, median: default 0.941, rule 0.962
+   raws 5 to 10 times the pin: 6449 px, light over the raws, median: default 0.956, rule 0.971
+   raws 10 to 99 times the pin: 2742 px, light over the raws, median: default 0.955, rule 0.967
+   false light new with the rule: 3220 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 7813,1412 (1332; 488, 2163, 3968); 6772,1247 (1060; 833, 1597, 3489); 7546,1297 (196; 882, 946, 1799); 9250,1845 (104; 35971, 40109, 47118); 7692,1219 (80; 455, 447, 1119); 6396,2805 (68; 1090, 1631, 2255); 9260,1863 (64; 191181, 188214, 199559); 2752,2907 (60; 2552, 2730, 3560)
+   false light of the default gone: 6656 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 5415,1602 (2076; 742, 2200, 373); 6269,762 (1276; 1464, 2394, 875); 3082,5709 (512; 3350, 4259, 2242); 7679,974 (404; 1092, 2864, 437); 6522,2628 (376; 354, 1363, 183); 4602,1607 (364; 3794, 5412, 2561); 2654,2878 (264; 1095, 2123, 664); 3233,5696 (256; 1725, 2573, 1152)
+   light lost with the rule: 796 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 6677,2736 (204; 6856, 3506, 2840); 7545,1601 (132; 8180, 3778, 3195); 6347,1482 (132; 5107, 1137, 1002); 8996,1583 (96; 10882, 2378, 2102); 6753,2735 (76; 2852, 1617, 1567); 3123,5673 (76; 6333, 3663, 2494); 2700,2876 (48; 14615, 4587, 4085); 2715,2873 (32; 7860, 1318, 1257)
+   light back: 37052 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 2681,2847 (1988; 19936, 2565, 6436); 7004,1748 (1376; 3977, 2468, 2583); 7452,1024 (1128; 12095, 3304, 6132); 8950,1568 (948; 19887, 6502, 8301); 6766,2712 (932; 6323, 1835, 2582); 6383,2830 (848; 12422, 1583, 4582); 6334,1415 (816; 7430, 1389, 4054); 6871,1511 (736; 3512, 1202, 1410)
+   dark line round 421 bright things with dark beside them: outline 68905 px, default 27.3 %, rule 28.3 %
+      the longest outlines x,y (outline px: default, rule): 6030,2771 (1962: 18 %, 19 %); 7532,1606 (1167: 25 %, 26 %); 8679,1443 (935: 35 %, 33 %); 8196,1121 (859: 26 %, 26 %); 8978,1636 (783: 20 %, 20 %); 7982,1556 (755: 10 %, 11 %)
+      worse with the rule by most: 6030,2771 (1962: 18 %, 19 %); 9284,1864 (568: 12 %, 18 %); 6678,1558 (228: 7 %, 21 %); 6301,2811 (172: 7 %, 24 %)
+   px of the master with a colour at or under 0, all three: default 495651, 2; rule 528715, 2
+
+exit 0  lowest-available-gb 48.1 end 2026-12-22 20:54:50
+gs: camera green in parts of the pin = master x [0.05490000173449516, 0.5336999893188477, 0.3100000023841858]; the fit over the device: median 0.9110, 5 to 95 % 0.809 to 1.143
+   at risk, no bright px          171 blocks | E default 0.540, replay 0.415, DEVICE 0.418 | light off 22.3, 14.5, 14.4 %
+   lost                           127 blocks | E default 0.722, replay 0.643, DEVICE 0.648 | light off 41.6, 32.8, 32.9 %
+   held                           515 blocks | E default 0.092, replay 0.080, DEVICE 0.084 | light off 2.7, 2.3, 2.5 %
+   weak, 1.4 to 2 floors, held      1 blocks | E default 0.093, replay 0.082, DEVICE 0.087 | light off 1.0, 1.4, 1.3 %
+   weak, under 1.4 floors          53 blocks | E default 0.979, replay 0.978, DEVICE 0.977 | light off 54.6, 54.6, 54.8 %
+   weak texture that the default holds, windows of 400 px, change of E in the median (blocks) at x,y:  | best +0.000 (0) 0,0
+   place 3888,5136:  1611 px over half the pin, light over the raws median and sum: default 0.550 0.602, rule 0.798 0.796 | middle 32 px in DN: raws 11362, default 6210, rule 8857
+   place 4590,3750:   502 px over half the pin, light over the raws median and sum: default 0.711 0.596, rule 0.799 0.794 | middle 32 px in DN: raws 5168, default 1580, rule 3972
+   place 2740,4512:  1685 px over half the pin, light over the raws median and sum: default 0.553 0.583, rule 0.944 0.944 | middle 32 px in DN: raws 8476, default 4803, rule 7706
+   raws 0.3 to 0.75 times the pin: 175784 px, light over the raws, median: default 0.757, rule 0.785
+   raws 0.75 to 1.5 times the pin: 51124 px, light over the raws, median: default 0.767, rule 0.791
+   raws 1.5 to 2.5 times the pin: 9767 px, light over the raws, median: default 0.782, rule 0.796
+   raws 2.5 to 5 times the pin: 2181 px, light over the raws, median: default 0.783, rule 0.798
+   false light new with the rule: 104 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 8151,4675 (40; 15561, 14544, 18317); 1666,1906 (32; 13994, 14759, 15659); 5381,5852 (32; 9074, 9302, 9869)
+   false light of the default gone: 116 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 1135,2249 (116; 13145, 14408, 12311)
+   light lost with the rule: 2128 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 5343,4150 (108; 8793, 5297, 3300); 5113,3259 (104; 10715, 4829, 4018); 4465,3287 (92; 11343, 4126, 3209); 4135,3123 (88; 5525, 1773, 1608); 6824,3195 (88; 7394, 3129, 2431); 4908,3168 (84; 3747, 1774, 1579); 4381,4081 (84; 14240, 5831, 5563); 6059,2621 (84; 6338, 1433, 1301)
+   light back: 35320 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 2711,4500 (4048; 35391, 11802, 25553); 3931,5123 (1772; 34128, 16092, 21733); 3616,5070 (1176; 11542, 3257, 4493); 4118,5116 (784; 20826, 8801, 11071); 3577,5090 (624; 14645, 5382, 7454); 706,2856 (452; 22195, 10998, 14516); 5907,3181 (380; 5441, 1248, 1336); 5622,3261 (360; 8769, 1528, 1848)
+   dark line round 2081 bright things with dark beside them: outline 300558 px, default 41.4 %, rule 41.5 %
+      the longest outlines x,y (outline px: default, rule): 3301,4974 (3241: 36 %, 36 %); 4000,5114 (2031: 38 %, 40 %); 1652,1911 (1570: 29 %, 30 %); 5149,3009 (1491: 44 %, 46 %); 5367,3132 (1222: 48 %, 49 %); 5714,3298 (1097: 43 %, 44 %)
+      worse with the rule by most: 2712,4502 (831: 27 %, 36 %); 6006,3288 (1068: 37 %, 42 %); 4000,5114 (2031: 38 %, 40 %); 6245,3320 (282: 42 %, 57 %)
+   px of the master with a colour at or under 0, all three: default 7069302, 38; rule 6963855, 31
+
+exit 0  lowest-available-gb 44.4 end 2026-12-22 21:03:16
+ggs: camera green in parts of the pin = master x [0.03519999980926514, 0.6503999829292297, 0.22169999778270721]; the fit over the device: median 0.9896, 5 to 95 % 0.963 to 1.008
+   at risk, no bright px          265 blocks | E default 0.545, replay 0.077, DEVICE 0.087 | light off 16.6, 1.7, 1.7 %
+   lost                            88 blocks | E default 0.693, replay 0.143, DEVICE 0.148 | light off 19.8, 4.5, 4.6 %
+   held                          1041 blocks | E default 0.077, replay 0.050, DEVICE 0.065 | light off 3.3, 0.9, 1.0 %
+   weak, 1.4 to 2 floors, held      1 blocks | E default 0.033, replay 0.038, DEVICE 0.039 | light off 5.5, 3.1, 3.5 %
+   weak, under 1.4 floors           6 blocks | E default 0.494, replay 0.199, DEVICE 0.196 | light off 17.4, 10.2, 10.3 %
+   weak texture that the default holds, windows of 400 px, change of E in the median (blocks) at x,y:  | best +0.000 (0) 0,0
+   place 4544,2464:  1481 px over half the pin, light over the raws median and sum: default 0.763 0.764, rule 0.946 0.945 | middle 32 px in DN: raws 17912, default 13034, rule 17071
+   place 4848,4552:  5006 px over half the pin, light over the raws median and sum: default 0.943 0.941, rule 0.930 0.934 | middle 32 px in DN: raws 12990, default 7021, rule 10446
+   place 5354,4773:  2093 px over half the pin, light over the raws median and sum: default 0.939 0.940, rule 0.955 0.956 | middle 32 px in DN: raws 2463, default 2450, rule 2240
+   raws 0.3 to 0.75 times the pin: 19513 px, light over the raws, median: default 0.884, rule 0.929
+   raws 0.75 to 1.5 times the pin: 10115 px, light over the raws, median: default 0.894, rule 0.938
+   raws 1.5 to 2.5 times the pin: 5701 px, light over the raws, median: default 0.934, rule 0.953
+   raws 2.5 to 5 times the pin: 7596 px, light over the raws, median: default 0.953, rule 0.952
+   raws 5 to 10 times the pin: 4572 px, light over the raws, median: default 0.957, rule 0.952
+   false light new with the rule: 0 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 
+   false light of the default gone: 36 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 4900,4572 (36; 94745, 96100, 88585)
+   light lost with the rule: 324 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 5404,4931 (80; 3462, 2069, 1982); 4914,4741 (64; 6021, 3788, 3161); 4289,4612 (60; 4143, 1899, 1794); 4862,4733 (36; 44350, 20852, 19166); 4633,2100 (32; 14789, 4765, 4440); 4859,4618 (28; 65989, 36291, 34778); 4866,4547 (24; 11131, 4338, 4054)
+   light back: 17804 picture px in parts of 6 or more; largest x,y (px; raws, default, rule in DN): 5040,4432 (4372; 2261, 1466, 2172); 5028,4721 (1504; 4348, 2306, 2592); 4303,4744 (1324; 3694, 1949, 2181); 5409,4586 (1168; 3897, 2129, 3164); 5013,4816 (932; 2152, 1306, 1917); 4559,2477 (636; 16519, 8066, 11256); 4966,2906 (632; 1815, 1056, 1712); 5046,4315 (620; 1966, 1405, 1813)
+   dark line round 141 bright things with dark beside them: outline 21837 px, default 35.1 %, rule 36.5 %
+      the longest outlines x,y (outline px: default, rule): 4309,4591 (1225: 43 %, 44 %); 2190,4635 (1137: 35 %, 37 %); 4612,2475 (821: 57 %, 66 %); 5385,4845 (759: 8 %, 9 %); 5960,2733 (659: 24 %, 24 %); 4213,2639 (628: 14 %, 16 %)
+      worse with the rule by most: 4612,2475 (821: 57 %, 66 %); 4934,4880 (302: 13 %, 28 %); 4671,2101 (429: 20 %, 28 %); 2190,4635 (1137: 35 %, 37 %)
+   px of the master with a colour at or under 0, all three: default 5277414, 1563; rule 5472342, 1517
+
+exit 0  lowest-available-gb 45.2 end 2026-12-22 21:03:46

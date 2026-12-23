@@ -1,0 +1,9 @@
+Native size: one pixel is one level-0 px (2 x 2 picture px), panels of 384 x 384, nothing resampled.
+Panels: exact rule | node form, 2 nodes an octave, levels 2 to the base | their difference. The first two
+share one transform (square root, white at the 99.5 % point of the exact rule in the window). In the
+difference grey is none, black and white are 2 sigma of the default's own noise in that 16 px block. The
+windows are where the two differ most in held dark blocks; the numbers in the name are picture px.
+
+diff_nodes2_2-base_r0_x3232_y4032.png: 2 of 480 held blocks are over half the noise apart. The marks sit by
+  the bright flake; the skin is even.
+diff_nodes2_2-base_r1_x2624_y576.png: 2 of 416. The black spot top left lies by a bright thing on the rim.

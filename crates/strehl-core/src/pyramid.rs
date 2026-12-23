@@ -77,8 +77,13 @@ use rayon::prelude::*;
 mod depth_guide;
 #[path = "pyramid-observer.rs"]
 mod observer;
+#[path = "pyramid-relative-evidence.rs"]
+mod relative_evidence;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
+pub use relative_evidence::{
+    COARSE_EVIDENCE_ENV, COARSE_EVIDENCE_SWEEP_ENV, RelativeEvidence, coarse_evidence_default,
+};
 
 #[cfg(feature = "temporal-energy")]
 #[path = "temporal-energy.rs"]
@@ -1555,6 +1560,7 @@ pub fn check_environment() -> Result<(), String> {
     pooled_evidence_from(var(POOLED_EVIDENCE_ENV))?;
     ensemble_gate_from(var(ENSEMBLE_ENV))?;
     platform_weight_math_from(var(WEIGHT_MATH_ENV))?;
+    relative_evidence::coarse_evidence_check()?;
     Ok(())
 }
 
@@ -1984,6 +1990,12 @@ pub struct MergeConfig {
     /// finer-only evidence) made coarse texture up to 1.48x worse. Ignored when
     /// `pooled_evidence` is off. See [`pooled_evidence_ratio_default`].
     pub pooled_evidence_ratio: f32,
+
+    /// At the coarse levels, take weight from a plane where another plane shows
+    /// fine detail that it lacks ([`crate::evidence_slots`]). `None`, the
+    /// default whatever the environment says: only the stack command turns it
+    /// on ([`COARSE_EVIDENCE_ENV`]).
+    pub relative_evidence: Option<RelativeEvidence>,
 }
 
 /// Judge each coefficient against its own measurement noise before selecting.
@@ -2181,6 +2193,7 @@ impl Default for MergeConfig {
             ensemble: ensemble_gate_default(),
             pooled_evidence: pooled_evidence_default(),
             pooled_evidence_ratio: pooled_evidence_ratio_default(),
+            relative_evidence: None,
         }
     }
 }
@@ -2338,6 +2351,10 @@ pub struct BandMerge {
     /// Whether the site planes are folded lifted ([`SITE_LIFT_ENV`]): decided
     /// at construction ([`Self::site_lift`]), read by every executor.
     site_lift: Lift,
+    /// Relative evidence across planes ([`MergeConfig::relative_evidence`]):
+    /// what it keeps at the coarse levels. `None`, and nothing allocated, when
+    /// it is off.
+    relative: Option<Box<relative_evidence::Kept>>,
 }
 
 /// One level's window of the ensemble gate's null accumulators.
@@ -2493,7 +2510,7 @@ impl BandMerge {
             |n: usize, v: f32| -> Vec<f32> { if released { Vec::new() } else { filled(n, v) } };
         let per_level =
             || -> Vec<Vec<f32>> { sizes.iter().map(|s| total(s.pixels(), 0.0)).collect() };
-        Self {
+        let merge = Self {
             cfg,
             planes,
             num: (0..nl * planes)
@@ -2651,7 +2668,12 @@ impl BandMerge {
             device_finish: false,
             guide: None,
             site_lift: Self::site_lift_for(planes, cfg),
+            relative: None,
             sizes,
+        };
+        match cfg.relative_evidence {
+            Some(on) if !released => merge.with_relative_evidence(on),
+            _ => merge,
         }
     }
 
@@ -3034,20 +3056,28 @@ impl BandMerge {
     /// The external fold implements exactly the default route: soft-power
     /// selection, hard-floor admission, pooled evidence, no significance floor,
     /// mean fallback, an input-range hull or none, either base band, portable
-    /// weight math, and no diagnostics or research hooks.
+    /// weight math, and no diagnostics or research hooks; and with it the rule
+    /// of relative evidence ([`MergeConfig::relative_evidence`]).
     pub fn external_fold_refusal(&self) -> Option<&'static str> {
         if !self.dmax.is_empty() {
             return Some("weight diagnostics are on");
+        }
+        if self.cfg.relative_evidence.is_some() {
+            return Self::relative_evidence_refusal(self.cfg, self.planes, self.sizes.len() - 1);
         }
         Self::config_refusal(self.cfg)
     }
 
     /// Why [`Self::new_released`] would refuse a merge of this configuration
     /// now, or `None`: [`Self::external_fold_refusal`] of the merge
-    /// [`Self::new`] would build.
+    /// [`Self::new`] would build, but for what the rule of relative evidence
+    /// asks of its size ([`Self::relative_evidence_refusal`]).
     pub fn new_released_refusal(cfg: MergeConfig) -> Option<&'static str> {
         if weight_dump_prefix().is_some() {
             return Some("weight diagnostics are on");
+        }
+        if cfg.relative_evidence.is_some() {
+            return Self::relative_evidence_config_refusal(cfg);
         }
         Self::config_refusal(cfg)
     }
@@ -3281,6 +3311,7 @@ impl BandMerge {
                 *values = Vec::new();
             }
         }
+        self.relative = None;
         self.released = true;
     }
 
@@ -3371,6 +3402,10 @@ impl BandMerge {
             self.cfg.select,
             SelectMode::SoftPower,
             "a device finish is soft-power"
+        );
+        assert_eq!(
+            self.cfg.relative_evidence, other.cfg.relative_evidence,
+            "cannot absorb a merge with a different rule of evidence"
         );
         assert_eq!(
             self.site_lift, other.site_lift,
@@ -3520,6 +3555,9 @@ impl BandMerge {
         }
         for values in &mut self.dsq {
             values.fill(0.0);
+        }
+        if let Some(relative) = &mut self.relative {
+            relative.reset();
         }
         self.dlabel.clear();
         for rows in &mut self.dztile {
@@ -3775,6 +3813,10 @@ impl BandMerge {
         let n0 = self.sizes[0].pixels();
         assert_eq!(luma.len(), n0);
         assert_eq!(variance.len(), n0);
+        assert!(
+            self.relative.is_none() || self.guide.is_none(),
+            "relative evidence needs the fold's own selection, not a depth guide"
+        );
 
         #[cfg(feature = "native-correction-variance")]
         fine_support_candidate::validate_config(fine_mode, self.cfg);
@@ -3903,6 +3945,12 @@ impl BandMerge {
                             &mut ws.ev_next[..px],
                             &mut ws.smooth_scratch,
                         );
+                    }
+                    // Level 1 is the only one whose reduced evidence is the
+                    // finest level's alone: from there it goes on by itself.
+                    if k == 1 && self.relative.is_some() {
+                        ws.chain
+                            .start(&ws.ev_next[..px], &self.sizes, &mut ws.smooth_scratch);
                     }
                     fused_pooled_level(
                         FusedLevel {
@@ -4108,6 +4156,7 @@ impl BandMerge {
                 observer.phase(FoldPhase::FoldStarted(k));
             }
             self.accumulate_level(k, planes, &mut ws.plane, w);
+            self.accumulate_relative(k, ws);
             if let Some(observer) = observer {
                 observer.phase(FoldPhase::FoldFinished(k));
             }
@@ -4163,6 +4212,7 @@ impl BandMerge {
             observer.phase(FoldPhase::FoldStarted(kb));
         }
         Self::accumulate_level(self, kb, planes, &mut ws.plane, &ws.coarse[..szb.pixels()]);
+        self.accumulate_relative(kb, ws);
         if let Some(observer) = observer {
             observer.phase(FoldPhase::FoldFinished(kb));
         }
@@ -4236,6 +4286,25 @@ impl BandMerge {
 
         self.assert_pedestal_accumulators_finite();
         self.frames += 1;
+    }
+
+    /// Relative evidence at level `k`, after [`Self::accumulate_level`]: the
+    /// same weight and coefficients once more, kept apart by evidence.
+    fn accumulate_relative(&mut self, k: usize, ws: &mut FrameWorkspace) {
+        let Some(relative) = &mut self.relative else {
+            return;
+        };
+        if k < relative_evidence::FINEST {
+            return;
+        }
+        let base = self.sizes.len() - 1;
+        let px = self.sizes[k].pixels();
+        let w = if k == base { &ws.coarse } else { &ws.weight };
+        let bands: Vec<&[f32]> = ws.plane.pyramids.iter().map(|p| p.level(k)).collect();
+        relative.add(k, ws.chain.at(self.sizes[k]), &w[..px], &bands);
+        if k < base {
+            ws.chain.step(k, &self.sizes, &mut ws.smooth_scratch);
+        }
     }
 
     /// Decompose each colour plane and fold level `k` of it into the
@@ -4547,6 +4616,11 @@ impl BandMerge {
                 }
             }
         }
+        match (&mut self.relative, &other.relative) {
+            (Some(a), Some(b)) => a.join(b),
+            (None, None) => {}
+            _ => panic!("cannot absorb a merge with a different rule of evidence"),
+        }
         match self.cfg.select {
             SelectMode::SoftPower => {
                 // One addition per element, elements side by side.
@@ -4826,6 +4900,9 @@ impl BandMerge {
         #[cfg(feature = "native-correction-variance")]
         let mut census = garnet_spatial_trace::start(self);
         let lift = self.site_lift != Lift::Off;
+        let weighed: Vec<Option<Vec<f32>>> = (0..self.sizes.len())
+            .map(|k| self.relative_level(k))
+            .collect();
         let planes: Vec<Vec<f32>> = (0..self.planes)
             .map(|c| {
                 let mut pyr = Pyramid::zeros(&self.sizes);
@@ -4867,9 +4944,9 @@ impl BandMerge {
                         SelectMode::SoftPower => {
                             // Each coefficient resolved on its own: in parallel.
                             let blend = blends[k].as_deref();
-                            out.par_iter_mut().enumerate().for_each(|(j, o)| {
-                                *o = if den[j] > 0.0 {
-                                    let sel = resolve_soft_numerator(num[j], den[j]);
+                            let resolve = |j: usize, num: f32, den: f32| {
+                                if den > 0.0 {
+                                    let sel = resolve_soft_numerator(num, den);
                                     match blend {
                                         Some(b) if b[j] < 1.0 => {
                                             let mean = usum[j] * inv_n;
@@ -4879,8 +4956,17 @@ impl BandMerge {
                                     }
                                 } else {
                                     subgate(j)
-                                };
-                            });
+                                }
+                            };
+                            let out = out.par_iter_mut().enumerate();
+                            if let Some(v) = &weighed[k] {
+                                let at = |j: usize| j * (1 + self.planes);
+                                out.for_each(|(j, o)| {
+                                    *o = resolve(j, v[at(j) + 1 + c], v[at(j)]);
+                                });
+                            } else {
+                                out.for_each(|(j, o)| *o = resolve(j, num[j], den[j]));
+                            }
                         }
                         SelectMode::HardMax => {
                             for j in 0..out.len() {
@@ -4955,6 +5041,18 @@ impl BandMerge {
             }
         }
         (planes, report)
+    }
+
+    /// Level `k`'s `den` and `num` under the rule of relative evidence, side by
+    /// side for each place; `None` where the level keeps today's.
+    fn relative_level(&self, k: usize) -> Option<Vec<f32>> {
+        let first = k * self.planes;
+        self.relative
+            .as_ref()?
+            .weighed(k, self.cfg.gate, self.planes, |j, term| match term {
+                0 => self.den[k][j],
+                _ => self.num[first + term - 1][j],
+            })
     }
 
     /// Confine plane `c`'s reconstruction to its input range.
@@ -5193,6 +5291,10 @@ pub struct FrameWorkspace {
     ev: Vec<f32>,
     ev_next: Vec<f32>,
     eff: Vec<f32>,
+    /// Relative evidence only: the finest level's evidence, brought down. Empty
+    /// until a merge folds with the rule; not in [`Self::floats`], as its
+    /// merge's own sums are not in the merge's.
+    chain: relative_evidence::Chain,
     /// Diagnostic storage is empty when disabled. Excluded from the legacy
     /// planning formula so the experiment cannot change arithmetic chunks.
     #[cfg(feature = "native-correction-variance")]
@@ -5225,6 +5327,7 @@ impl FrameWorkspace {
             ev: vec![0.0; n0],
             ev_next: vec![0.0; n0],
             eff: vec![0.0; n0],
+            chain: relative_evidence::Chain::default(),
             #[cfg(feature = "native-correction-variance")]
             fine_support: fine_support_candidate::Scratch::default(),
             #[cfg(feature = "spatial-noise-floor")]
@@ -6377,6 +6480,10 @@ mod accumulator_range_bounds {
 mod site_lift_tests;
 
 #[cfg(test)]
+#[path = "pyramid-relative-evidence-tests.rs"]
+mod relative_evidence_tests;
+
+#[cfg(test)]
 mod environment_tests {
     use super::*;
     use std::env::VarError;
@@ -6420,8 +6527,47 @@ mod environment_tests {
         assert_eq!(ensemble_gate_from(set("0")), Ok(false));
         assert_eq!(platform_weight_math_from(set("platform")), Ok(true));
         assert_eq!(platform_weight_math_from(set("portable")), Ok(false));
+        let coarse = |v: &str, s: Option<&str>| {
+            relative_evidence::coarse_evidence_from(set(v), s.map_or(unset(), set))
+        };
+        let reviewed = RelativeEvidence::reviewed();
+        assert_eq!(
+            relative_evidence::coarse_evidence_from(unset(), unset()),
+            Ok(None)
+        );
+        assert_eq!(coarse("off", None), Ok(None));
+        assert_eq!(coarse(" relative ", None), Ok(Some(reviewed)));
+        let same = "r0=0.5, k=16, ramp=0.7:1.4, coarsest=base";
+        assert_eq!(coarse("relative", Some(same)), Ok(Some(reviewed)));
+        assert_eq!(
+            coarse("relative", Some("coarsest=4")),
+            Ok(Some(RelativeEvidence {
+                coarsest: Some(4),
+                ..reviewed
+            }))
+        );
+        for bad in [
+            "",
+            "r0",
+            "r0=0",
+            "k=x",
+            "ramp=1.4:0.7",
+            "coarsest=1",
+            "levels=3",
+        ] {
+            let err = coarse("relative", Some(bad)).expect_err(bad);
+            assert!(err.starts_with(COARSE_EVIDENCE_SWEEP_ENV), "{err}");
+        }
+        // Numbers for a rule that is off are a mistake, not nothing.
+        for off in [unset(), set("off")] {
+            let err = relative_evidence::coarse_evidence_from(off, set("k=16")).unwrap_err();
+            assert!(err.starts_with(COARSE_EVIDENCE_SWEEP_ENV), "{err}");
+        }
         // A typo is an error naming the switch, not a default.
         for (err, name) in [
+            (coarse("relativ", None).err(), COARSE_EVIDENCE_ENV),
+            (coarse("", None).err(), COARSE_EVIDENCE_ENV),
+            (coarse("on", None).err(), COARSE_EVIDENCE_ENV),
             (weight_dump_from(set("  ")).err(), WEIGHT_DUMP_ENV),
             (mean_coarse_from(set("two")).err(), MEAN_COARSE_ENV),
             (mean_coarse_from(set("17")).err(), MEAN_COARSE_ENV),
