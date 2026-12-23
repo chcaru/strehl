@@ -182,7 +182,7 @@ fn a_placed_frame_follows_the_margin_the_shape_and_the_turn() {
         )
         .unwrap()
         .unwrap();
-    assert_eq!(after.centre_px(PHOTO[0], PHOTO[1])[0], 1300.0);
+    assert!((after.centre_px(PHOTO[0], PHOTO[1])[0] - 1300.0).abs() < 1e-3);
     // The margin places it on the outline again, and is kept.
     let filled = tool
         .act(

@@ -1541,7 +1541,7 @@ pub(super) fn section(
     if let Some(held) = &view.plate_held {
         style::text(ui, held, style::SMALL, pal.warn);
     }
-    suggestions(ui, view, tool, (&plate, photo), intents);
+    suggestions(ui, view, tool, &plate, intents);
     ui.add_space(6.0);
 }
 
@@ -1549,7 +1549,7 @@ fn suggestions(
     ui: &mut Ui,
     view: &DevelopView<'_>,
     tool: &PlateTool,
-    (plate, photo): (&Plate, [u32; 2]),
+    plate: &Plate,
     intents: &mut Vec<DevelopIntent>,
 ) {
     let pal = view.palette;
@@ -1675,7 +1675,6 @@ fn suggestions(
             pal.ink_3,
         );
     }
-    let _ = photo;
 }
 
 /// The frame in a line, for the inspector's folded group.

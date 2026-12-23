@@ -1,5 +1,10 @@
 use super::*;
-use crate::edit_workspace::recipe_path;
+use crate::develop_station::{
+    AdjustmentField, DevelopIntent, DevelopTool,
+    plate::{OutlineState, PlateAction},
+};
+use crate::edit_workspace::{EditorState, recipe_path};
+use std::time::{Duration, Instant};
 
 const PHOTO: Option<[u32; 2]> = Some([600, 400]);
 
@@ -172,4 +177,129 @@ fn copies_carry_the_plate_and_never_replace_one() {
     assert_eq!(load_plate(&copy).unwrap(), Some(Plate::whole()));
     save_plate(&copy, None).unwrap();
     assert_eq!(load_plate(&copy).unwrap(), None);
+}
+
+/// A dark ground with a long, tilted lit body: 600 by 400.
+fn photograph() -> strehl_edit::LinearImage {
+    let mut pixels = Vec::with_capacity(600 * 400 * 3);
+    let (sin, cos) = 30.0f32.to_radians().sin_cos();
+    for y in 0..400 {
+        for x in 0..600 {
+            let (dx, dy) = (x as f32 + 0.5 - 330.0, y as f32 + 0.5 - 190.0);
+            let (u, v) = (dx * cos + dy * sin, dy * cos - dx * sin);
+            let lit = (u / 150.0).powi(2) + (v / 45.0).powi(2) < 1.0;
+            let value = if lit {
+                0.1 + 0.2 * (((x / 4 + y / 4) % 2) as f32)
+            } else {
+                0.0002
+            };
+            pixels.extend([value, value * 0.8, value * 0.6]);
+        }
+    }
+    strehl_edit::LinearImage {
+        width: 600,
+        height: 400,
+        pixels,
+        origin: strehl_edit::ImageOrigin::SceneLinear,
+        baseline: None,
+        baked_recipe: None,
+    }
+}
+
+fn poll_until(editor: &mut EditorState, done: impl Fn(&EditorState) -> bool) {
+    let context = eframe::egui::Context::default();
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !done(editor) {
+        assert!(Instant::now() < deadline, "{:?}", editor.error);
+        editor.poll(&context, 2048);
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+fn opened(path: &Path) -> EditorState {
+    let mut editor = EditorState::default();
+    editor.open(path.to_path_buf());
+    poll_until(&mut editor, |e| e.loaded.is_some() || e.error.is_some());
+    assert!(editor.loaded.is_some(), "{:?}", editor.error);
+    editor
+}
+
+fn keyed() -> DevelopmentRecipe {
+    DevelopmentRecipe {
+        backdrop: Some(strehl_edit::Backdrop {
+            threshold: 0.002,
+            softness: 1.0,
+            key: strehl_edit::BackdropKey::Dark,
+            enabled: true,
+            pedestal: 0.0,
+        }),
+        ..Default::default()
+    }
+}
+
+/// The whole path: the outline read on its worker, the one choice, the save,
+/// a later session, a refused save's recovery record, and the way back.
+#[test]
+fn the_heads_choice_is_saved_and_a_later_session_opens_it() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("result.tiff");
+    strehl_edit::save_linear_tiff(&path, &photograph()).unwrap();
+    let edits = recipe_path(&path);
+    std::fs::write(&edits, serde_json::to_vec_pretty(&keyed()).unwrap()).unwrap();
+    let mut editor = opened(&path);
+    editor
+        .apply_develop(&DevelopIntent::SelectTool(DevelopTool::Crop), 0.0)
+        .unwrap();
+    poll_until(&mut editor, |e| {
+        !matches!(
+            e.develop.plate.outline,
+            OutlineState::Unknown | OutlineState::Reading
+        )
+    });
+    let OutlineState::Ready(outline) = editor.develop.plate.outline.clone() else {
+        panic!("{:?}", editor.develop.plate.outline);
+    };
+    // The body lies 30 degrees below level: 120 clockwise from up, or its
+    // other end at -60.
+    let axis = outline.axis_deg.rem_euclid(180.0);
+    assert!((axis - 120.0).abs() < 1.0, "{axis}");
+    editor
+        .apply_develop(
+            &DevelopIntent::Plate(PlateAction::HeadUp { other: false }),
+            1.0,
+        )
+        .unwrap();
+    let plate = editor.recipe.plate.expect("it passes the photograph");
+    editor.flush().unwrap();
+    assert_eq!(load_plate(&edits).unwrap(), Some(plate));
+    assert_eq!(read_edits(&edits).crop, None);
+    editor.reset_document();
+    let mut editor = opened(&path);
+    assert_eq!(editor.recipe.plate, Some(plate));
+    // Another program writes the plate's file: nothing at all is written, and
+    // the recovery record has the whole edit.
+    let recovered = root.path().join("recovered");
+    editor.recovery_root = Some(recovered.clone());
+    let theirs = serde_json::to_vec(&PlateFile::new(Plate::whole())).unwrap();
+    std::fs::write(plate_path(&edits), &theirs).unwrap();
+    let before = std::fs::read(&edits).unwrap();
+    editor
+        .apply_develop(&DevelopIntent::Adjust(AdjustmentField::Exposure, 0.25), 2.0)
+        .unwrap();
+    editor.commit_edit();
+    let other = Plate { turns: 2, ..plate };
+    editor.set_frame(Some(other)).unwrap();
+    poll_until(&mut editor, |e| {
+        e.error
+            .as_deref()
+            .is_some_and(|w| w.starts_with("Saving edits"))
+    });
+    assert_eq!(std::fs::read(plate_path(&edits)).unwrap(), theirs);
+    assert_eq!(std::fs::read(&edits).unwrap(), before);
+    let record = std::fs::read_dir(&recovered)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .find(|p| p.extension().is_some_and(|x| x == "json"))
+        .expect("a recovery record");
+    assert_eq!(load_plate(&record).unwrap(), Some(other));
 }
