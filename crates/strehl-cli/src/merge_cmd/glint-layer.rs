@@ -2424,7 +2424,7 @@ mod tests {
             device: false,
         });
         // Five frames of round glints, each glint sharp in its own frame and
-        // a wide disc in the others, on a textured body.
+        // a wide disc in the others, on a body with grain on one side only.
         let glints = [(70.0, 80.0), (110.0, 120.0), (160.0, 90.0), (180.0, 140.0)];
         let ident = SitePull {
             a: [1.0, 0.0],
@@ -2437,7 +2437,8 @@ mod tests {
             let data: Vec<u16> = (0..4 * fw * fh)
                 .map(|i| {
                     let (x, y) = (i % (2 * fw), i / (2 * fw));
-                    let mut v = 90.0 + 40.0 * ((x * 5 + y * 3 + f) % 11) as f64 / 11.0;
+                    let grain = if x > 150 { 40.0 } else { 0.0 };
+                    let mut v = 90.0 + grain * ((x * 5 + y * 3 + f) % 11) as f64 / 11.0;
                     for (k, (gx, gy)) in glints.iter().enumerate() {
                         let s = 1.6 + 2.2 * k.abs_diff(f) as f64;
                         let d2 = (x as f64 - gx).powi(2) + (y as f64 - gy).powi(2);
@@ -2450,7 +2451,7 @@ mod tests {
                     state = state
                         .wrapping_mul(6_364_136_223_846_793_005)
                         .wrapping_add(1_442_695_040_888_963_407);
-                    (512.0 + v + (state >> 60) as f64).min(15_872.0) as u16
+                    (512.0 + v + (state >> 62) as f64).min(15_872.0) as u16
                 })
                 .collect();
             let staged = gpu
