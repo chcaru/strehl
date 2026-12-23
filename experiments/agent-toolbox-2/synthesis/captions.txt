@@ -1,0 +1,18 @@
+Probes of the synthesis (docs/proposals/2026-12-agent-toolbox-2.md). Author-run, not reviewed. Nothing here is a product crate.
+Each program states its question, its expectation and its line for failing in its first comment, written before the first run.
+Inputs are dumps and tables of earlier lanes and of the six design notes, read only.
+
+front-probe/            Conflict 1. Which planes must be kept so that another rule can be answered after the fold: the ratio front
+                        against the 8 and 16 strongest planes, in one fold, on five animals. src/shared.rs is cut from the
+                        substrate note's probe by make-main.py.
+                        cargo build --release --locked --jobs 6   then   front-probe <dump> 0 <w> <h>
+                        tables/front.txt
+ballot.py               Conflict 2. Does an arg-max copy win an election by closeness to the sharp plane, and what stops it.
+                        python -B ballot.py <folder of tb2-lab> st0 st1 jav0 jav1          tables/ballot.txt
+floor-admission.py      Would the admission line have refused the contrast floor on the animals it harms.
+                        python -B floor-admission.py <g-*.txt of the kernels note>         tables/floor-admission.txt
+alibi-from-front.py     Can the doubt map be asked of the kept planes only. Stand-in by block, not by level and place.
+                        python -B alibi-from-front.py <folder of tb2-lab> st0 st1 jav0 jav1   tables/alibi-from-front.txt
+shares.py               Conflict 5. One type for shares, operation and votes, checked by a dye. Made picture.
+                        python -B shares.py                                                tables/shares.txt
+locked.py               The lane's runner: ticket, lock, lower priority (from the kernels note).
