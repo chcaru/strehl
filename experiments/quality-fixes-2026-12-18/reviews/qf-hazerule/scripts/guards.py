@@ -11,7 +11,7 @@ from scipy.ndimage import distance_transform_edt
 
 import st as T
 from st import S
-from stageb import Q, SL, U
+from stageb import Q
 
 tag, r, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 P = T.load(tag, r)
@@ -29,9 +29,9 @@ CON, _ = T.contrast(P, tag, r)
 ramp = lambda lo, hi: dict(lo=lo, hi=hi)  # noqa: E731
 
 
-def capped(least, room=1.1, at=2):
-    """The finished green at level `at` held under `room` times the brightest plane whose evidence there is `least` of the greatest or more; all twelve planes scaled alike."""
-    b = S.bands(P, {})
+def capped(least, room=1.1):
+    """The finished green at level 2 held under `room` times the brightest plane whose evidence there is `least` of the greatest or more; all twelve planes scaled alike."""
+    b, at = S.bands(P, {}), 2
     a = b[-1]
     for v in b[-2::-1]:
         a = Q.up(a, *v.shape[1:]) + v
@@ -67,7 +67,7 @@ def back(c0):
 
 ARMS = {'default': lambda: S.arm(P, 'default'), 'rule': lambda: S.arm(P, 'exact'), 'slots': lambda: S.arm(P, 'slots'), 'rule 2-4': lambda: S.arm(P, 'exact', {}, '234'),
         **{'floor %g' % f: (lambda f=f: S.arm(P, 'exact', ramp(f, 2 * f))) for f in (1.4, 2, 4, 8, 16)}, 'slots, floor 4': lambda: S.arm(P, 'slots', ramp(4, 8)),
-        'wide 0.7-8': lambda: S.arm(P, 'exact', ramp(.7, 8)), **{'cap r%g' % c: (lambda c=c: capped(c)) for c in (.5, .25)}, 'cap r0.5 at 4': lambda: capped(.5, 1.1, 4),
+        'wide 0.7-8': lambda: S.arm(P, 'exact', ramp(.7, 8)), **{'cap r%g' % c: (lambda c=c: capped(c)) for c in (.5, .25)},
         **{'contrast %g' % c: (lambda c=c: gated(c)) for c in (.005, .01, .02, .04)}, **{'back %g' % c: (lambda c=c: back(c)) for c in (.01, .02)}, 'slots, contrast 0.02': lambda: gated(.02, 'slots')}
 
 

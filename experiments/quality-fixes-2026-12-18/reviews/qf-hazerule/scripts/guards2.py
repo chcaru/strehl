@@ -6,13 +6,11 @@ R is what the rule's own result rests on: the mean of r over the planes, weighed
   best a-b    the same, but where R is low the planes are weighed by r^16 alone (today's weight left out). The fold would need one more slot, with L not weighed by w.
   by contrast r from the fine contrast (evidence over light squared) and not from the evidence in noise units, where a brighter plane counts for more.
 """
-import sys
-
 import torch
 
 import guards as K
 from guards import CON, P, S
-from stageb import Q, U
+from stageb import Q
 
 n = K.n
 

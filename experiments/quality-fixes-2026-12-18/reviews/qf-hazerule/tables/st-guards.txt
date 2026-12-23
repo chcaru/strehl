@@ -1,0 +1,217 @@
+=== guard
+
+st: 7712 blocks, textured 6452, the default fails 866, holds 4737; M at the failing blocks, floors, 10, 50, 90 %: [  6.8 211.  871.7]
+   default                  fails: E 0.442, light off 28.4 %, stays    0 % | holds: further 0.00 % | false light  170, new   0, without texture   98, worst 7.0 times | lost  134
+   rule                     fails: E 0.172, light off 9.1 %, stays  100 % | holds: further 1.96 % | false light  168, new  80, without texture  141, worst 8.6 times | lost   13
+   slots                    fails: E 0.173, light off 9.2 %, stays  100 % | holds: further 2.05 % | false light  177, new  82, without texture  149, worst 7.1 times | lost   15
+   rule 2-4                 fails: E 0.256, light off 17.5 %, stays   69 % | holds: further 1.90 % | false light  167, new  76, without texture  140, worst 8.6 times | lost   21
+   floor 1.4                fails: E 0.173, light off 9.8 %, stays  100 % | holds: further 2.07 % | false light  150, new  53, without texture  120, worst 8.1 times | lost   13
+   floor 2                  fails: E 0.175, light off 9.9 %, stays   99 % | holds: further 2.20 % | false light  152, new  44, without texture  117, worst 7.5 times | lost   13
+   floor 4                  fails: E 0.179, light off 11.5 %, stays   97 % | holds: further 2.43 % | false light  152, new  26, without texture  105, worst 7.5 times | lost   13
+   floor 8                  fails: E 0.199, light off 13.1 %, stays   90 % | holds: further 1.98 % | false light  157, new  12, without texture   99, worst 6.8 times | lost   13
+   floor 16                 fails: E 0.213, light off 15.2 %, stays   85 % | holds: further 1.18 % | false light  162, new   3, without texture   97, worst 6.9 times | lost   18
+   slots, floor 4           fails: E 0.182, light off 11.5 %, stays   96 % | holds: further 2.32 % | false light  147, new  22, without texture  103, worst 6.7 times | lost   15
+   wide 0.7-8               fails: E 0.175, light off 10.0 %, stays   99 % | holds: further 2.51 % | false light  181, new  63, without texture  139, worst 7.5 times | lost   13
+   cap r0.5                 fails: E 0.167, light off 8.9 %, stays  102 % | holds: further 1.52 % | false light   86, new  29, without texture   82, worst 5.7 times | lost   13
+   cap r0.25                fails: E 0.168, light off 9.0 %, stays  102 % | holds: further 1.84 % | false light  137, new  60, without texture  118, worst 7.3 times | lost   13
+   contrast 0.005           fails: E 0.167, light off 8.6 %, stays  102 % | holds: further 1.65 % | false light  106, new  44, without texture   96, worst 8.6 times | lost   13
+   contrast 0.01            fails: E 0.166, light off 8.7 %, stays  102 % | holds: further 1.56 % | false light   98, new  39, without texture   91, worst 7.5 times | lost   13
+   contrast 0.02            fails: E 0.165, light off 8.6 %, stays  103 % | holds: further 1.54 % | false light   72, new  23, without texture   68, worst 6.4 times | lost   13
+   contrast 0.04            fails: E 0.164, light off 8.6 %, stays  103 % | holds: further 1.50 % | false light   57, new  12, without texture   54, worst 4.5 times | lost   13
+   back 0.01                fails: E 0.172, light off 9.1 %, stays  100 % | holds: further 1.96 % | false light  168, new  80, without texture  141, worst 8.6 times | lost   13
+   back 0.02                fails: E 0.172, light off 9.1 %, stays  100 % | holds: further 1.96 % | false light  168, new  80, without texture  141, worst 8.6 times | lost   13
+   slots, contrast 0.02     fails: E 0.166, light off 8.8 %, stays  102 % | holds: further 1.67 % | false light   83, new  23, without texture   75, worst 4.6 times | lost   15
+
+dfly: 7240 blocks, textured 5129, the default fails 1503, holds 3022; M at the failing blocks, floors, 10, 50, 90 %: [ 13.1  56.  453.6]
+   default                  fails: E 0.517, light off 21.1 %, stays    0 % | holds: further 0.00 % | false light   11, new   0, without texture    6, worst 2.6 times | lost  345
+   rule                     fails: E 0.137, light off 8.2 %, stays  100 % | holds: further 4.14 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   slots                    fails: E 0.140, light off 8.2 %, stays   99 % | holds: further 4.14 % | false light    9, new   3, without texture    5, worst 5.2 times | lost   62
+   rule 2-4                 fails: E 0.317, light off 14.6 %, stays   53 % | holds: further 3.34 % | false light   17, new  11, without texture    8, worst 5.2 times | lost   80
+   floor 1.4                fails: E 0.137, light off 8.2 %, stays  100 % | holds: further 4.07 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   floor 2                  fails: E 0.138, light off 8.2 %, stays  100 % | holds: further 4.07 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   floor 4                  fails: E 0.141, light off 8.4 %, stays   99 % | holds: further 4.10 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   floor 8                  fails: E 0.148, light off 8.7 %, stays   97 % | holds: further 4.14 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   58
+   floor 16                 fails: E 0.184, light off 10.4 %, stays   88 % | holds: further 4.24 % | false light   11, new   6, without texture    7, worst 5.0 times | lost   59
+   slots, floor 4           fails: E 0.144, light off 8.4 %, stays   98 % | holds: further 4.00 % | false light    9, new   3, without texture    5, worst 5.2 times | lost   62
+   wide 0.7-8               fails: E 0.139, light off 8.3 %, stays  100 % | holds: further 4.07 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   cap r0.5                 fails: E 0.137, light off 8.0 %, stays  100 % | holds: further 4.14 % | false light   11, new   5, without texture    7, worst 5.4 times | lost   57
+   cap r0.25                fails: E 0.137, light off 8.1 %, stays  100 % | holds: further 4.14 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   contrast 0.005           fails: E 0.136, light off 8.2 %, stays  100 % | holds: further 4.17 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   contrast 0.01            fails: E 0.136, light off 8.2 %, stays  100 % | holds: further 4.07 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   contrast 0.02            fails: E 0.135, light off 8.1 %, stays  101 % | holds: further 4.10 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   contrast 0.04            fails: E 0.132, light off 8.0 %, stays  101 % | holds: further 4.00 % | false light    6, new   1, without texture    4, worst 4.6 times | lost   51
+   back 0.01                fails: E 0.137, light off 8.2 %, stays  100 % | holds: further 4.14 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   back 0.02                fails: E 0.137, light off 8.2 %, stays  100 % | holds: further 4.10 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   slots, contrast 0.02     fails: E 0.139, light off 8.1 %, stays  100 % | holds: further 4.07 % | false light    9, new   3, without texture    5, worst 5.2 times | lost   62
+
+ggs: 2048 blocks, textured 1573, the default fails 287, holds 1041; M at the failing blocks, floors, 10, 50, 90 %: [  6.9  51.1 353.5]
+   default                  fails: E 0.531, light off 17.0 %, stays    0 % | holds: further 0.00 % | false light    0, new   0, without texture    0, worst 0.0 times | lost   39
+   rule                     fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   slots                    fails: E 0.085, light off 2.2 %, stays   99 % | holds: further 2.88 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   rule 2-4                 fails: E 0.303, light off 11.4 %, stays   51 % | holds: further 1.44 % | false light    1, new   1, without texture    0, worst 1.5 times | lost   13
+   floor 1.4                fails: E 0.082, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   floor 2                  fails: E 0.082, light off 2.0 %, stays  100 % | holds: further 2.79 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   floor 4                  fails: E 0.084, light off 2.1 %, stays   99 % | holds: further 2.88 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   floor 8                  fails: E 0.094, light off 2.1 %, stays   97 % | holds: further 3.36 % | false light    1, new   1, without texture    1, worst 1.6 times | lost    3
+   floor 16                 fails: E 0.121, light off 2.4 %, stays   91 % | holds: further 5.86 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   slots, floor 4           fails: E 0.088, light off 2.2 %, stays   98 % | holds: further 2.98 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   wide 0.7-8               fails: E 0.082, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   cap r0.5                 fails: E 0.082, light off 2.0 %, stays  100 % | holds: further 2.59 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   cap r0.25                fails: E 0.082, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   contrast 0.005           fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   contrast 0.01            fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   contrast 0.02            fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   contrast 0.04            fails: E 0.074, light off 2.0 %, stays  102 % | holds: further 2.79 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   back 0.01                fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   back 0.02                fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   slots, contrast 0.02     fails: E 0.085, light off 2.2 %, stays   99 % | holds: further 2.88 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+
+gs: 2368 blocks, textured 1287, the default fails 491, holds 515; M at the failing blocks, floors, 10, 50, 90 %: [   7.6  720.7 1593.1]
+   default                  fails: E 0.584, light off 31.1 %, stays    0 % | holds: further 0.00 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  273
+   rule                     fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   slots                    fails: E 0.505, light off 21.8 %, stays   99 % | holds: further 6.60 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  140
+   rule 2-4                 fails: E 0.505, light off 22.0 %, stays  100 % | holds: further 5.44 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  140
+   floor 1.4                fails: E 0.507, light off 21.4 %, stays   97 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   floor 2                  fails: E 0.508, light off 21.4 %, stays   96 % | holds: further 7.18 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   floor 4                  fails: E 0.508, light off 21.4 %, stays   95 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   floor 8                  fails: E 0.518, light off 21.7 %, stays   83 % | holds: further 6.80 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   floor 16                 fails: E 0.521, light off 22.5 %, stays   80 % | holds: further 6.60 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  141
+   slots, floor 4           fails: E 0.512, light off 21.8 %, stays   91 % | holds: further 6.41 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  140
+   wide 0.7-8               fails: E 0.508, light off 21.4 %, stays   96 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   cap r0.5                 fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 7.18 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   cap r0.25                fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   contrast 0.005           fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   contrast 0.01            fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   contrast 0.02            fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   contrast 0.04            fails: E 0.498, light off 21.8 %, stays  108 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   back 0.01                fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   back 0.02                fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   slots, contrast 0.02     fails: E 0.505, light off 21.8 %, stays   99 % | holds: further 6.60 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  140
+=== guardx
+
+st: 7712 blocks, textured 6452, the default fails 866, holds 4737; M at the failing blocks, floors, 10, 50, 90 %: [  6.8 211.  871.7]
+   default                  fails: E 0.442, light off 28.4 %, stays    0 % | holds: further 0.00 % | false light  170, new   0, without texture   98, worst 7.0 times | lost  134
+   rule                     fails: E 0.172, light off 9.1 %, stays  100 % | holds: further 1.96 % | false light  168, new  80, without texture  141, worst 8.6 times | lost   13
+   rule, here               fails: E 0.172, light off 9.1 %, stays  100 % | holds: further 1.96 % | false light  168, new  80, without texture  141, worst 8.6 times | lost   13
+   agree 0.3-0.5            fails: E 0.168, light off 9.2 %, stays  102 % | holds: further 1.77 % | false light  106, new  27, without texture   90, worst 6.0 times | lost   13
+   agree 0.45-0.6           fails: E 0.169, light off 9.3 %, stays  101 % | holds: further 1.71 % | false light   97, new  19, without texture   82, worst 5.9 times | lost   13
+   best 0.3-0.5             fails: E 0.167, light off 8.8 %, stays  102 % | holds: further 1.67 % | false light   94, new  28, without texture   85, worst 5.0 times | lost   13
+   best 0.45-0.6            fails: E 0.165, light off 9.0 %, stays  103 % | holds: further 1.58 % | false light   78, new  18, without texture   70, worst 4.7 times | lost   11
+   best always              fails: E 0.162, light off 8.9 %, stays  104 % | holds: further 2.22 % | false light   86, new  31, without texture   80, worst 6.3 times | lost    8
+   by contrast              fails: E 0.167, light off 8.7 %, stays  102 % | holds: further 1.54 % | false light   60, new  12, without texture   57, worst 4.5 times | lost   12
+   contrast, best           fails: E 0.166, light off 8.7 %, stays  102 % | holds: further 1.58 % | false light   56, new  11, without texture   53, worst 4.5 times | lost   11
+   contrast, agree          fails: E 0.170, light off 8.8 %, stays  101 % | holds: further 1.60 % | false light   57, new  11, without texture   54, worst 4.5 times | lost   12
+
+dfly: 7240 blocks, textured 5129, the default fails 1503, holds 3022; M at the failing blocks, floors, 10, 50, 90 %: [ 13.1  56.  453.6]
+   default                  fails: E 0.517, light off 21.1 %, stays    0 % | holds: further 0.00 % | false light   11, new   0, without texture    6, worst 2.6 times | lost  345
+   rule                     fails: E 0.137, light off 8.2 %, stays  100 % | holds: further 4.14 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   rule, here               fails: E 0.137, light off 8.2 %, stays  100 % | holds: further 4.14 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   agree 0.3-0.5            fails: E 0.138, light off 8.3 %, stays  100 % | holds: further 4.10 % | false light   11, new   5, without texture    7, worst 5.4 times | lost   61
+   agree 0.45-0.6           fails: E 0.139, light off 8.5 %, stays  100 % | holds: further 4.04 % | false light    9, new   3, without texture    5, worst 5.2 times | lost   66
+   best 0.3-0.5             fails: E 0.134, light off 8.1 %, stays  101 % | holds: further 4.07 % | false light   11, new   5, without texture    7, worst 5.4 times | lost   49
+   best 0.45-0.6            fails: E 0.132, light off 8.0 %, stays  101 % | holds: further 4.50 % | false light   13, new   7, without texture    8, worst 5.5 times | lost   48
+   best always              fails: E 0.117, light off 6.8 %, stays  105 % | holds: further 6.42 % | false light   30, new  24, without texture   26, worst 5.5 times | lost   45
+   by contrast              fails: E 0.134, light off 8.3 %, stays  101 % | holds: further 4.10 % | false light    4, new   0, without texture    2, worst 3.1 times | lost   77
+   contrast, best           fails: E 0.132, light off 8.3 %, stays  101 % | holds: further 4.07 % | false light    5, new   0, without texture    3, worst 3.1 times | lost   63
+   contrast, agree          fails: E 0.137, light off 8.5 %, stays  100 % | holds: further 4.04 % | false light    5, new   0, without texture    3, worst 3.1 times | lost   82
+
+ggs: 2048 blocks, textured 1573, the default fails 287, holds 1041; M at the failing blocks, floors, 10, 50, 90 %: [  6.9  51.1 353.5]
+   default                  fails: E 0.531, light off 17.0 %, stays    0 % | holds: further 0.00 % | false light    0, new   0, without texture    0, worst 0.0 times | lost   39
+   rule                     fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   rule, here               fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   agree 0.3-0.5            fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.59 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   agree 0.45-0.6           fails: E 0.082, light off 2.0 %, stays  100 % | holds: further 2.59 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   best 0.3-0.5             fails: E 0.076, light off 2.0 %, stays  101 % | holds: further 2.59 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    2
+   best 0.45-0.6            fails: E 0.074, light off 2.0 %, stays  102 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    2
+   best always              fails: E 0.075, light off 2.5 %, stays  101 % | holds: further 3.46 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    2
+   by contrast              fails: E 0.079, light off 1.9 %, stays  101 % | holds: further 3.17 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   contrast, best           fails: E 0.075, light off 1.9 %, stays  101 % | holds: further 3.17 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    2
+   contrast, agree          fails: E 0.081, light off 1.9 %, stays  100 % | holds: further 3.07 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    2
+
+gs: 2368 blocks, textured 1287, the default fails 491, holds 515; M at the failing blocks, floors, 10, 50, 90 %: [   7.6  720.7 1593.1]
+   default                  fails: E 0.584, light off 31.1 %, stays    0 % | holds: further 0.00 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  273
+   rule                     fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   rule, here               fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   agree 0.3-0.5            fails: E 0.505, light off 22.0 %, stays   99 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  139
+   agree 0.45-0.6           fails: E 0.507, light off 22.6 %, stays   97 % | holds: further 7.96 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  143
+   best 0.3-0.5             fails: E 0.492, light off 19.9 %, stays  115 % | holds: further 6.60 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  126
+   best 0.45-0.6            fails: E 0.485, light off 18.7 %, stays  125 % | holds: further 7.18 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  123
+   best always              fails: E 0.472, light off 17.0 %, stays  141 % | holds: further 7.18 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  121
+   by contrast              fails: E 0.526, light off 24.5 %, stays   73 % | holds: further 10.10 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  177
+   contrast, best           fails: E 0.494, light off 21.3 %, stays  114 % | holds: further 8.93 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  134
+   contrast, agree          fails: E 0.527, light off 24.6 %, stays   72 % | holds: further 10.68 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  179
+=== guardf
+
+st: 7712 blocks, textured 6452, the default fails 866, holds 4737; M at the failing blocks, floors, 10, 50, 90 %: [  6.8 211.  871.7]
+   default                  fails: E 0.442, light off 28.4 %, stays    0 % | holds: further 0.00 % | false light  170, new   0, without texture   98, worst 7.0 times | lost  134
+   rule                     fails: E 0.172, light off 9.1 %, stays  100 % | holds: further 1.96 % | false light  168, new  80, without texture  141, worst 8.6 times | lost   13
+   slots                    fails: E 0.173, light off 9.2 %, stays  100 % | holds: further 2.05 % | false light  177, new  82, without texture  149, worst 7.1 times | lost   15
+   floor 0.04               fails: E 0.164, light off 8.6 %, stays  103 % | holds: further 1.50 % | false light   57, new  12, without texture   54, worst 4.5 times | lost   13
+   floor 0.06               fails: E 0.166, light off 8.8 %, stays  102 % | holds: further 1.54 % | false light   58, new  12, without texture   54, worst 4.5 times | lost   13
+   floor 0.08               fails: E 0.167, light off 9.0 %, stays  102 % | holds: further 1.71 % | false light   65, new  13, without texture   58, worst 4.5 times | lost   12
+   floor 0.16               fails: E 0.180, light off 11.5 %, stays   97 % | holds: further 1.82 % | false light   89, new  17, without texture   74, worst 5.0 times | lost   11
+   slots, floor 0.04        fails: E 0.165, light off 8.9 %, stays  103 % | holds: further 1.60 % | false light   67, new  11, without texture   60, worst 4.6 times | lost   15
+   slots, floor 0.08        fails: E 0.169, light off 9.1 %, stays  101 % | holds: further 1.77 % | false light   72, new  12, without texture   63, worst 4.6 times | lost   14
+   slots, floor 0.04, agree fails: E 0.166, light off 8.9 %, stays  102 % | holds: further 1.63 % | false light   68, new  11, without texture   60, worst 4.6 times | lost   15
+
+dfly: 7240 blocks, textured 5129, the default fails 1503, holds 3022; M at the failing blocks, floors, 10, 50, 90 %: [ 13.1  56.  453.6]
+   default                  fails: E 0.517, light off 21.1 %, stays    0 % | holds: further 0.00 % | false light   11, new   0, without texture    6, worst 2.6 times | lost  345
+   rule                     fails: E 0.137, light off 8.2 %, stays  100 % | holds: further 4.14 % | false light   12, new   6, without texture    7, worst 5.4 times | lost   57
+   slots                    fails: E 0.140, light off 8.2 %, stays   99 % | holds: further 4.14 % | false light    9, new   3, without texture    5, worst 5.2 times | lost   62
+   floor 0.04               fails: E 0.132, light off 8.0 %, stays  101 % | holds: further 4.00 % | false light    6, new   1, without texture    4, worst 4.6 times | lost   51
+   floor 0.06               fails: E 0.126, light off 7.7 %, stays  103 % | holds: further 3.97 % | false light    6, new   1, without texture    4, worst 3.8 times | lost   56
+   floor 0.08               fails: E 0.128, light off 7.9 %, stays  103 % | holds: further 4.14 % | false light    6, new   1, without texture    4, worst 3.1 times | lost   67
+   floor 0.16               fails: E 0.169, light off 10.2 %, stays   92 % | holds: further 7.61 % | false light    6, new   1, without texture    4, worst 2.9 times | lost  120
+   slots, floor 0.04        fails: E 0.135, light off 8.1 %, stays  101 % | holds: further 4.04 % | false light    5, new   0, without texture    3, worst 4.6 times | lost   56
+   slots, floor 0.08        fails: E 0.132, light off 8.0 %, stays  102 % | holds: further 4.00 % | false light    5, new   0, without texture    3, worst 3.1 times | lost   70
+   slots, floor 0.04, agree fails: E 0.139, light off 8.3 %, stays  100 % | holds: further 3.84 % | false light    5, new   0, without texture    3, worst 3.8 times | lost   62
+
+ggs: 2048 blocks, textured 1573, the default fails 287, holds 1041; M at the failing blocks, floors, 10, 50, 90 %: [  6.9  51.1 353.5]
+   default                  fails: E 0.531, light off 17.0 %, stays    0 % | holds: further 0.00 % | false light    0, new   0, without texture    0, worst 0.0 times | lost   39
+   rule                     fails: E 0.081, light off 2.0 %, stays  100 % | holds: further 2.69 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   slots                    fails: E 0.085, light off 2.2 %, stays   99 % | holds: further 2.88 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   floor 0.04               fails: E 0.074, light off 2.0 %, stays  102 % | holds: further 2.79 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   floor 0.06               fails: E 0.076, light off 1.9 %, stays  101 % | holds: further 2.98 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   floor 0.08               fails: E 0.078, light off 2.4 %, stays  101 % | holds: further 2.31 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    2
+   floor 0.16               fails: E 0.380, light off 12.6 %, stays   33 % | holds: further 6.34 % | false light   30, new  30, without texture   21, worst 3.4 times | lost    3
+   slots, floor 0.04        fails: E 0.083, light off 2.2 %, stays  100 % | holds: further 2.98 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    3
+   slots, floor 0.08        fails: E 0.087, light off 2.8 %, stays   99 % | holds: further 2.59 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    2
+   slots, floor 0.04, agree fails: E 0.085, light off 2.2 %, stays   99 % | holds: further 2.98 % | false light    0, new   0, without texture    0, worst 0.0 times | lost    4
+
+gs: 2368 blocks, textured 1287, the default fails 491, holds 515; M at the failing blocks, floors, 10, 50, 90 %: [   7.6  720.7 1593.1]
+   default                  fails: E 0.584, light off 31.1 %, stays    0 % | holds: further 0.00 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  273
+   rule                     fails: E 0.504, light off 21.4 %, stays  100 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   slots                    fails: E 0.505, light off 21.8 %, stays   99 % | holds: further 6.60 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  140
+   floor 0.04               fails: E 0.498, light off 21.8 %, stays  108 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  138
+   floor 0.06               fails: E 0.498, light off 22.5 %, stays  108 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  142
+   floor 0.08               fails: E 0.501, light off 22.5 %, stays  105 % | holds: further 6.99 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  147
+   floor 0.16               fails: E 0.528, light off 23.3 %, stays   70 % | holds: further 7.77 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  164
+   slots, floor 0.04        fails: E 0.500, light off 21.9 %, stays  105 % | holds: further 6.41 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  140
+   slots, floor 0.08        fails: E 0.501, light off 22.6 %, stays  105 % | holds: further 6.21 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  149
+   slots, floor 0.04, agree fails: E 0.503, light off 22.6 %, stays  102 % | holds: further 7.96 % | false light    0, new   0, without texture    0, worst 0.0 times | lost  144
+
+jav: 3360 blocks, textured 2535, the default fails 187, holds 2183; M at the failing blocks, floors, 10, 50, 90 %: [ 0.4 15.2 58.8]
+   default                  fails: E 0.389, light off 19.3 %, stays    0 % | holds: further 0.00 % | false light    1, new   0, without texture    0, worst 1.9 times | lost   26
+   rule                     fails: E 0.117, light off 5.5 %, stays  100 % | holds: further 0.69 % | false light    2, new   1, without texture    0, worst 1.9 times | lost   19
+   slots                    fails: E 0.105, light off 5.5 %, stays  104 % | holds: further 0.69 % | false light    2, new   1, without texture    0, worst 1.9 times | lost   19
+   floor 0.04               fails: E 0.110, light off 5.1 %, stays  103 % | holds: further 0.73 % | false light    1, new   0, without texture    0, worst 1.9 times | lost   19
+   floor 0.06               fails: E 0.111, light off 5.2 %, stays  102 % | holds: further 0.73 % | false light    1, new   0, without texture    0, worst 1.9 times | lost   19
+   floor 0.08               fails: E 0.119, light off 5.1 %, stays   99 % | holds: further 0.87 % | false light    1, new   0, without texture    0, worst 1.9 times | lost   19
+   floor 0.16               fails: E 0.150, light off 7.4 %, stays   88 % | holds: further 0.78 % | false light    1, new   0, without texture    0, worst 1.8 times | lost   20
+   slots, floor 0.04        fails: E 0.109, light off 5.1 %, stays  103 % | holds: further 0.73 % | false light    1, new   0, without texture    0, worst 1.9 times | lost   19
+   slots, floor 0.08        fails: E 0.119, light off 5.2 %, stays   99 % | holds: further 0.92 % | false light    1, new   0, without texture    0, worst 1.9 times | lost   19
+   slots, floor 0.04, agree fails: E 0.109, light off 5.2 %, stays  103 % | holds: further 0.73 % | false light    1, new   0, without texture    0, worst 1.9 times | lost   19
+=== guardz (one rectangle)
+
+st: 5632 blocks, textured 4455, the default fails 805, holds 3015; M at the failing blocks, floors, 10, 50, 90 %: [  6.8 218.2 886. ]
+   default                  fails: E 0.452, light off 29.1 %, stays    0 % | holds: further 0.00 % | false light  169, new   0, without texture   98, worst 7.0 times | lost  133
+   rule                     fails: E 0.170, light off 8.6 %, stays  100 % | holds: further 2.89 % | false light  168, new  80, without texture  141, worst 8.6 times | lost   12
+   by contrast              fails: E 0.165, light off 8.3 %, stays  102 % | holds: further 2.29 % | false light   60, new  12, without texture   57, worst 4.5 times | lost   11
+   slots by contrast        fails: E 0.167, light off 8.4 %, stays  101 % | holds: further 2.35 % | false light   68, new  12, without texture   61, worst 4.6 times | lost   13
+   slots, agree             fails: E 0.169, light off 8.6 %, stays  100 % | holds: further 2.59 % | false light  106, new  23, without texture   88, worst 5.9 times | lost   14
+   slots by contrast, agree fails: E 0.171, light off 8.5 %, stays  100 % | holds: further 2.45 % | false light   68, new  11, without texture   60, worst 4.6 times | lost   13
+   oracle                   fails: E 0.188, light off 11.2 %, stays   93 % | holds: further 1.49 % | false light   13, new   3, without texture   12, worst 2.8 times | lost   20
+
+6772,1247: the plane's own ring 677 DN; over it: cap_r0.5 0.90; contrast_0.02 0.92; default 0.59; floor_4 0.92; rule 0.92; slots 0.91; default 0.59; rule 0.92; slots,_floor_0.04,_agree 0.88; slots,_floor_0.04 0.92; slots,_floor_0.08 0.89; slots 0.91; agree_0.45-0.6 0.86; best_0.45-0.6 0.90; contrast,_best 0.86; default 0.59; rule 0.92; default 0.59; rule 0.92; slots,_agree 0.87; slots_by_contrast 0.85
+7819,1412: the plane's own ring 898 DN; over it: cap_r0.5 1.03; contrast_0.02 1.04; default 0.60; floor_4 1.04; rule 1.04; slots 1.04; default 0.60; rule 1.04; slots,_floor_0.04,_agree 0.94; slots,_floor_0.04 0.96; slots,_floor_0.08 0.88; slots 1.04; agree_0.45-0.6 1.01; best_0.45-0.6 1.03; contrast,_best 0.94; default 0.60; rule 1.04; default 0.60; rule 1.04; slots,_agree 1.01; slots_by_contrast 0.94
+2451,2035: the plane's own ring 119 DN; over it: cap_r0.5 1.23; contrast_0.02 1.35; default 1.19; floor_4 1.35; rule 1.35; slots 1.35; default 1.19; rule 1.35; slots,_floor_0.04,_agree 1.09; slots,_floor_0.04 1.29; slots,_floor_0.08 1.11; slots 1.35; agree_0.45-0.6 1.17; best_0.45-0.6 1.36; contrast,_best 1.13; default 1.19; rule 1.35; default 1.19; rule 1.35; slots,_agree 1.17; slots_by_contrast 1.10

@@ -451,3 +451,167 @@ clock and the processor seconds. Compare the mean of the two runs of each progra
 
 After the install, sample one later render of the installed command line to see whether the driver
 compiles again.
+
+## 10. A new subject: the dark jewel beetle
+
+Read: the record of lane `qf-sternocera` and its masters (candidate 25, pass A with 131 planes and pass
+B with 169, default and switch on). The pass lines and guesses were committed before a master was opened
+(`expected-sternocera.txt`, 44ed6c66c); four guards were added after the cause was read and before any
+guard's result (d34116a51). The higher contrast floors, the slots forms of the guards and the arm that
+is told the depth were added after the first results, so the choice of 4 % is made on the places it is
+judged on. One render was made: pass A with the haze review's dump program, whole pass, by the root's
+word. Its master equals the lane's (c4ca359d1c438c9f). The replay gives the device's default back within
+0.29 DN on 99 % of the pixels. All figures MEASURED unless marked.
+
+### Is the gain real? Yes
+
+`whole.py` and `firm.py` against the raws of the captured sharp plane, every textured block of 32 px,
+chosen by the raws alone. *Firm* are the blocks where the reference finds the same detail and light over
+a small and a large patch.
+
+| Blocks | | E, default to switch | Light off | Better / worse in E by 0.1 | In light by 5 points |
+| --- | --- | --- | --- | --- | --- |
+| Pass A, all textured | 33,113 | 0.213 to 0.211 | 2.8 to 2.3 % | 1,088 / 32 | 4,137 / 418 |
+| **Pass A, firm, the default fails (E over 0.5)** | 317 | **0.64 to 0.27** | **31 to 3 %** | 301 / 2 | 302 / 3 |
+| Pass A, firm, under 60 DN | 8,790 | 0.190 to 0.189 | 1.6 to 1.3 % | 135 / 2 | 461 / 18 |
+| Pass B, all textured | 29,618 | 0.180 to 0.179 | 2.3 to 1.9 % | 518 / 15 | 3,022 / 88 |
+| **Pass B, firm, the default fails** | 110 | **0.59 to 0.28** | **31 to 6 %** | 90 / 0 | 103 / 1 |
+
+- Of the blocks whose light moves by over 5 %, 91 % move nearer on pass A and 97 % on pass B. The line
+  was 3 in 4.
+- **One of the lines, as it was written, is missed.** "Where the default fails, E falls by a fifth" was
+  meant for all textured blocks. There it goes from 0.81 to 0.79 only. The cause is the reference: 4,404
+  of those 5,091 blocks are loose, and only 317 are firm. In a loose block the captured "sharp" plane is
+  itself out-of-focus light, for the reason given below. The firm row was added after that was seen.
+- **Does the reference carry the gain? No.** With the plane of most detail in place of most contrast the
+  firm blocks say the same (0.60 to 0.26, light 30 to 2 %). A blurred or shifted default scores worse,
+  as it must. Blocks that the switch darkens gain as well on firm ground (light 11.9 to 2.2 %), so a
+  reference that likes bright planes is not the reason.
+- **The lane's reference** (first frames, not restored) does not bias light. It holds the restoration
+  against both arms alike. Its share of "nearer in light" stands. Its detail figure is a correlation and
+  does not see the restoration's gain.
+- Eight blocks drawn by lot ([st-random.png](qf-hazerule/crops/st-random.png)): in one the switch brings
+  scratches back, in seven nothing is seen. The gain is large where the default fails, and most of the
+  animal does not fail.
+
+### The false patches: real, but not "brighter than any plane"
+
+[st-patches.png](qf-hazerule/crops/st-patches.png), four places, one fixed white. The smooth patches are
+there at native size.
+
+| Place, picture px | Default | Switch on | Planes 98 to 112, greatest | Any plane, greatest |
+| --- | --- | --- | --- | --- |
+| 4431, 3248 | 28 | 310 | 43 | **992**, plane 38 |
+| 5775, 2576 | 81 | 166 | 43 | **554**, plane 71 |
+| 4239, 3088 | 17 | 40 | 28 | **271**, plane 58 |
+| 4655, 1776 | 18 | 40 | 23 | **105**, plane 1 |
+
+Green, DN, mean of 32 px. **So it is light the camera saw, from a plane that is out of focus there:**
+the blurred disc of a glint at another depth. It is false in the picture all the same.
+
+### The cause
+
+`mech.py` prints every level's planes at a place. At all places but one the wrong light comes in at
+levels 2 and 3 (cells of 8 and 16 px).
+
+- **The rule only takes weight away.** Today's weight is a high power of the evidence *pooled over all
+  finer levels*, less a hard floor. On bare skin the sharp plane's weight is next to nothing there. A
+  disc's rim is strong at these levels.
+- At 4431, 3248 the rule finds the right plane: 115 has the greatest fine evidence, 12 floors, contrast
+  0.57. Today plane 56 leads (r 0.08, 226 DN). The rule removes it. What is left is not 115 but planes
+  41 to 44: r 0.39, 1,185 DN, contrast 0.04. The factor at r 0.39 is 1/50, and today's weight had them
+  ahead by more than that.
+- So **middling planes go and the strongest wrong ones stay**, and those are often the brightest. The
+  evidence is counted in noise units, where a bright disc with a faint structure weighs more than dark
+  skin with a clear one.
+- At 6559, 3552 and 4655, 1776 the greatest evidence is only 1.2 floors. There nothing has fine
+  evidence, and the ramp still lets three quarters of the rule through.
+
+| Guess written before | Result |
+| --- | --- |
+| The rule acts on noise; the evidence lies in the ramp | wrong at three places (3 to 12 floors), right at two (1.2 floors) |
+| Other planes win at levels 4 to 6 | wrong: levels 2 and 3, once level 6 |
+| The half-stacks choose different planes | wrong: they agree within a tenth |
+| The slots play no part | right in kind: the exact rule makes the same patches, 423 against 327 DN at the worst. The tail holds none of it |
+
+The default has the same fault in other places: at 6350, 3750 it shows 131 DN where the sharp plane has
+43, and the rule gives 50.
+
+### Guards, in the replay only
+
+Measured against the captured sharp plane of each block, before the restoration, so no arm is helped by
+it. *Gain kept*: the share of the rule's fall in E on the blocks where the default fails. *False*:
+blocks of 32 px, of 7,712 on the new beetle, over 1.5 times the brightest of the planes near the skin's
+own depth and by over 10 DN. *New*: not false in the default.
+
+| Arm | Gain kept: new beetle, dragonfly, green-gold, green scarab | False, new | Held blocks that end further off, same order |
+| --- | --- | --- | --- |
+| Default | 0 | 170, 0 | 0 |
+| **The rule** | 100 | **168, 80** | 2.0, 4.1, 2.7, 7.0 % |
+| No rule under 4 floors of evidence | 97, 99, 99, 95 | 152, 26 | 2.4, 4.1, 2.9, 7.0 % |
+| The same, 16 floors | 85, 88, 91, 80 | 162, 3 | 1.2, 4.2, 5.9, 6.6 % |
+| A ramp up to 8 floors | 99, 100, 100, 96 | 181, 63 | 2.5, 4.1, 2.7, 7.0 % |
+| Cap at the brightest plane with half the evidence | 102, 100, 100, 100 | 86, 29 | 1.5, 4.1, 2.6, 7.2 % |
+| Today's result where the rule's rests on planes far under the greatest evidence | 101, 100, 100, 97 | 97, 19 | 1.7, 4.0, 2.6, 8.0 % |
+| Evidence as contrast, not in noise units | 102, 101, 101, **73** | 60, 12 | 1.5, 4.1, 3.2, 10.1 % |
+| **A contrast floor of 4 %** | **103, 101, 102, 108** | **57, 12** | **1.5, 4.0, 2.8, 7.0 %** |
+| **The same in the fold's slots** | 103, 101, 100, 105 | 67, 11 | 1.6, 4.0, 3.0, 6.4 % |
+| A floor of 8 %, slots | 101, 102, 99, 105 | 72, 12 | 1.8, 4.0, 2.6, 6.2 % |
+| A floor of 16 % | 97, 92, **33**, 70 | 89, 17 | 1.8, 7.6, 6.3, 7.8 % |
+| *Told the depth (no real fold is)* | 93, not run on the others | 13, 3 | not comparable, one rectangle |
+
+- **The contrast floor is the best.** A plane whose finest detail is under 4 % of its own light gives no
+  evidence; over 8 % it gives all of it. The disc planes have 1 to 4 % at the worst patch, the sharp
+  plane 57 %. The scratches that the rule brought back stay
+  ([st-guards.png](qf-hazerule/crops/st-guards.png)).
+- **It does not take the patches away. It brings them to about what the default has.** 4431, 3248: 322
+  to 101 DN, the default 28, the skin 43. 6559, 3552: 54 to 15. 5775, 2576: 144 to 115, the default 71.
+  45 of the 57 false blocks that are left are false in the default too.
+- **My line for a pass, "no patch over 1.5 times", is missed by every arm.** It was too strict: a fold
+  told the right depth misses it as well at these places (103, 91 and 30 DN). The other two lines hold,
+  but for the green-gold scarab, where 2.8 % against 2.7 % of the held blocks end further off. That is
+  one block of 1,041.
+- **The dragonfly's discs.** Light in the ring round the glint, over the same ring in the glint's own
+  plane:
+
+| Disc | Default | Rule, slots | Floor of 4 %, slots |
+| --- | --- | --- | --- |
+| 6772, 1247 | 0.59 | 0.91 | 0.92 |
+| 7819, 1412 | 0.60 | 1.04 | 0.96 |
+| 2451, 2035 | 1.19 | 1.35 | 1.29 |
+
+Two of the three discs are truer with the rule. The third is too bright by default and brighter with the
+rule; the floor takes back a third of what the rule adds.
+- **The first jewel beetle's yellow patch is not cured.** At 2134, 1046 the default has 32 DN, the rule
+  67, the floor 63, the skin about 42. The gain on that rectangle is kept (103 %). The floor helps
+  against wide discs on bare skin, not against every wrong light.
+- **The danger of the floor:** it is a fixed number, and it is steep. At 16 % the green-gold scarab
+  loses two thirds of the gain and gets 30 false blocks where it had none. The usable span seen here is
+  4 to 8 %. A subject whose real texture is fainter than that was not among the four.
+- What was not tried: the restoration after these arms, the ground, the outline, and the noise of the
+  finished picture.
+
+### How far from a default
+
+**With the contrast floor the rule is close, but it is not a default yet.** The gain is now shown on
+five subjects, and on this one the new false blocks fall from 82 to 11 in the slots. As it stands in
+candidate 25, without a guard, it should stay a switch that is off: the patch at 4431, 3248 can be seen
+in the lifted picture.
+
+Owed, in this order:
+
+1. **The floor in both folds.** The plane's own light at each level is in the luma pyramid that the fold
+   already has (ARGUED, from the design note), so it is a factor on the evidence before the slots, with
+   no new buffer. The tests that the device equals the CPU bit for bit, again.
+2. **Full renders with the floor**, the five subjects and both passes of this one, each against the
+   plain rule and the default, after the restoration, at native size and developed with the owner's
+   settings. The replay covers ten rectangles only.
+3. **A subject of faint texture**: a smooth shell or a wing. This is where a fixed 4 % could do harm. It
+   should fail nowhere the plain rule does not.
+4. **The number.** 4 % was picked on the same rectangles it is judged on. 5 and 6 % must do as well on a
+   subject that was not used here.
+5. The items of section 8 that are still open for the rule itself, and rule 51's timings with the switch
+   on, both folds.
+6. The owner's look at the same places with and without.
+
+The dump on G: (27 GB) is kept until the root says that this section was read.
