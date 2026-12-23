@@ -46,8 +46,8 @@ def gb():
 
 
 def late():
-    """The root's limit of 2026-12-22: no start from 17:05 (the PC restarts at 18:30)."""
-    return time.strftime('%Y-%m-%d') == '2026-12-22' and time.strftime('%H%M') >= '1705'
+    """The root's limit of 2026-12-22: no start from 17:20 (the PC restarts at 18:30)."""
+    return time.strftime('%Y-%m-%d') == '2026-12-22' and time.strftime('%H%M') >= '1720'
 
 
 def acquire(tag, need):
@@ -56,7 +56,7 @@ def acquire(tag, need):
     try:
         while True:
             if late():
-                raise SystemExit('no start after 17:05')
+                raise SystemExit('no start after 17:20')
             names = sorted(t.name for t in QUEUE.iterdir())
             if names and names[0] == ticket.name and not QUIET.exists() and not LOCK.exists() and gb() >= need:
                 tmp = LOCKS / ('.%s-%d' % (LANE, os.getpid()))

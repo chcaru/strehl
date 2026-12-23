@@ -1,0 +1,17 @@
+# Candidate 24, the renders of Stage 2 again on the build of Stage 2b. python -B lane24.py stage2b-gpu.txt
+# bin\strehl.exe must be that build, and cache\ must be empty. All values are those of stage2-gpu.txt.
+# c, i: 904da938c2817263 twice, then d8cc0d6c4dcadf16.
+stack 2b-c-p1-1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=s1 STREHL_SITE_HITS=reject
+stack 2b-c-p1-2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=s1 STREHL_SITE_HITS=reject
+stack 2b-i-p1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=s1
+# d: 295402f0af107697 twice.
+stack 2b-d-p2-1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=b2 STREHL_HOT_SITES=stack STREHL_SITE_HITS=reject
+stack 2b-d-p2-2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=b2 STREHL_HOT_SITES=stack STREHL_SITE_HITS=reject
+# b: b3b9a48303f172d9 twice.
+stack 2b-b-p2-1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=h2 STREHL_HOT_SITES=stack
+stack 2b-b-p2-2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=h2 STREHL_HOT_SITES=stack
+# a, j: d8cc0d6c4dcadf16, then 904da938c2817263.
+stack 2b-a-p1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=u1
+stack 2b-j-p1 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=u1 STREHL_SITE_HITS=reject
+# e: 66d7ee0917e0b69e.
+stack 2b-e-p2 mine C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 cache=b2
