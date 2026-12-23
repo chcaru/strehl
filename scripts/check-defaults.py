@@ -5159,18 +5159,6 @@ REGISTRY: dict[str, Declared] = {
             "keeps no restoration cutoff for other renders."
         ),
     ),
-    "STREHL_PYRAMID_COARSE_EVIDENCE_SWEEP": Declared(
-        kind="control",
-        default="unset (r0 0.5, k 16, ramp 0.7 to 1.4 noise floors, levels 2 to the base)",
-        verified="code",
-        backend="pyramid",
-        evidence=(
-            "strehl-core pyramid-relative-evidence.rs coarse_evidence_from() "
-            "(COARSE_EVIDENCE_SWEEP_ENV): read only with STREHL_PYRAMID_COARSE_EVIDENCE="
-            "relative, refused without it and on any part it does not know."
-        ),
-        note="The experiment's numbers, for sweeps only. Not to be kept once they are settled.",
-    ),
     "STREHL_PYRAMID_SIGNIFICANCE": Declared(
         kind="control",
         default="off (0.0: the shipping merge, byte for byte)",

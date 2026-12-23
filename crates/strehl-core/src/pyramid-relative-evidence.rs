@@ -20,7 +20,8 @@ const PLACES_PER_TASK: usize = 512;
 pub struct RelativeEvidence {
     pub rule: Rule,
     /// The coarsest level it acts on: a band, or the base (`None`). The finest
-    /// is always 2, since levels 0 and 1 choose well by themselves.
+    /// is always 2, since levels 0 and 1 choose well by themselves. The program
+    /// always takes the base; a band is for tests.
     pub coarsest: Option<usize>,
 }
 
@@ -36,11 +37,6 @@ pub(super) const FINEST: usize = 2;
 /// folding with a rule it does not know.
 pub const COARSE_EVIDENCE_ENV: &str = "STREHL_PYRAMID_COARSE_EVIDENCE";
 
-/// Experiment only, never for a default or a setting: other numbers for the
-/// rule, as `r0=0.5,k=16,ramp=0.7:1.4,coarsest=4`, each part optional.
-/// `coarsest` is a level, or `base`. Refused unless [`COARSE_EVIDENCE_ENV`] is on.
-pub const COARSE_EVIDENCE_SWEEP_ENV: &str = "STREHL_PYRAMID_COARSE_EVIDENCE_SWEEP";
-
 /// What [`COARSE_EVIDENCE_ENV`] asks for. Panics on a value it refuses, which
 /// the program has reported before ([`check_environment`]).
 #[must_use]
@@ -50,62 +46,21 @@ pub fn coarse_evidence_default() -> Option<RelativeEvidence> {
 }
 
 pub(super) fn coarse_evidence_check() -> Result<Option<RelativeEvidence>, String> {
-    coarse_evidence_from(
-        std::env::var(COARSE_EVIDENCE_ENV),
-        std::env::var(COARSE_EVIDENCE_SWEEP_ENV),
-    )
+    coarse_evidence_from(std::env::var(COARSE_EVIDENCE_ENV))
 }
 
 pub(super) fn coarse_evidence_from(
     var: Result<String, std::env::VarError>,
-    sweep: Result<String, std::env::VarError>,
 ) -> Result<Option<RelativeEvidence>, String> {
-    let on = match &var {
-        Err(std::env::VarError::NotPresent) => false,
-        Ok(raw) if raw.trim() == "off" => false,
-        Ok(raw) if raw.trim() == "relative" => true,
-        _ => {
-            return Err(format!(
-                "{COARSE_EVIDENCE_ENV}={:?} is not relative or off",
-                var.as_deref().unwrap_or("(not Unicode)")
-            ));
-        }
-    };
-    match sweep {
-        Err(std::env::VarError::NotPresent) => Ok(on.then(RelativeEvidence::reviewed)),
-        _ if !on => Err(format!(
-            "{COARSE_EVIDENCE_SWEEP_ENV} is set without {COARSE_EVIDENCE_ENV}=relative"
+    match &var {
+        Err(std::env::VarError::NotPresent) => Ok(None),
+        Ok(raw) if raw.trim() == "off" => Ok(None),
+        Ok(raw) if raw.trim() == "relative" => Ok(Some(RelativeEvidence::reviewed())),
+        _ => Err(format!(
+            "{COARSE_EVIDENCE_ENV}={:?} is not relative or off",
+            var.as_deref().unwrap_or("(not Unicode)")
         )),
-        Err(e) => Err(format!("{COARSE_EVIDENCE_SWEEP_ENV}: {e}")),
-        Ok(raw) => swept(&raw).map(Some).ok_or_else(|| {
-            format!(
-                "{COARSE_EVIDENCE_SWEEP_ENV}={raw:?} is not like \
-                     r0=0.5,k=16,ramp=0.7:1.4,coarsest=4 (coarsest: 2 or more, or base)"
-            )
-        }),
     }
-}
-
-fn swept(raw: &str) -> Option<RelativeEvidence> {
-    let (mut r0, mut k, mut ramp, mut coarsest) = (0.5, 16.0, (0.7, 1.4), None);
-    let number = |v: &str| v.parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0);
-    for part in raw.split(',') {
-        match part.trim().split_once('=')? {
-            ("r0", v) => r0 = number(v)?,
-            ("k", v) => k = number(v)?,
-            ("ramp", v) => {
-                let (from, to) = v.split_once(':')?;
-                ramp = (number(from)?, number(to)?);
-            }
-            ("coarsest", "base") => coarsest = None,
-            ("coarsest", v) => coarsest = Some(v.parse().ok().filter(|k| *k >= FINEST)?),
-            _ => return None,
-        }
-    }
-    (ramp.0 < ramp.1).then(|| RelativeEvidence {
-        rule: Rule::new(r0, k, ramp),
-        coarsest,
-    })
 }
 
 impl RelativeEvidence {

@@ -202,8 +202,9 @@ every chunk and half-stack has it. Both halves are finished under one greatest e
 - **The desktop cannot turn it on.** It strips every `STREHL_` name it does not set itself.
 - The preview's store keys hold every `STREHL_` name, so the first render with the switch runs the
   preview once more.
-- **For the experiment only:** `STREHL_PYRAMID_COARSE_EVIDENCE_SWEEP` takes other numbers for the rule
-  (`r0=0.5,k=16,ramp=0.7:1.4,coarsest=4`). It must be taken out before any merge to main.
+- **For the experiment only, and gone since candidate 25:** a second variable took other numbers for the
+  rule. The renders below at levels 2 to 4 and at other numbers were made with it, by the build of
+  `6b3e00869`; no later program reads it.
 
 ## Stage 1, fourth piece: the device fold
 
@@ -407,4 +408,4 @@ Not cleared for default: the review found no setting that passes all its lines. 
 - the yellow patch: level 1's own fault, and the far plane that keeps its weight,
 - the self-test of a device, and a whole render on the CPU fold with the rule,
 - region repair, session fusion, depth-guided fusion and a hull per level, which are refused with the rule on,
-- the sweep variable taken out.
+- the sweep variable taken out (done in candidate 25, [`qf-c25.md`](qf-c25.md)).

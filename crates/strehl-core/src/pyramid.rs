@@ -81,9 +81,7 @@ mod observer;
 mod relative_evidence;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
-pub use relative_evidence::{
-    COARSE_EVIDENCE_ENV, COARSE_EVIDENCE_SWEEP_ENV, RelativeEvidence, coarse_evidence_default,
-};
+pub use relative_evidence::{COARSE_EVIDENCE_ENV, RelativeEvidence, coarse_evidence_default};
 
 #[cfg(feature = "temporal-energy")]
 #[path = "temporal-energy.rs"]
@@ -6527,47 +6525,16 @@ mod environment_tests {
         assert_eq!(ensemble_gate_from(set("0")), Ok(false));
         assert_eq!(platform_weight_math_from(set("platform")), Ok(true));
         assert_eq!(platform_weight_math_from(set("portable")), Ok(false));
-        let coarse = |v: &str, s: Option<&str>| {
-            relative_evidence::coarse_evidence_from(set(v), s.map_or(unset(), set))
-        };
+        let coarse = relative_evidence::coarse_evidence_from;
+        assert_eq!(coarse(unset()), Ok(None));
+        assert_eq!(coarse(set("off")), Ok(None));
         let reviewed = RelativeEvidence::reviewed();
-        assert_eq!(
-            relative_evidence::coarse_evidence_from(unset(), unset()),
-            Ok(None)
-        );
-        assert_eq!(coarse("off", None), Ok(None));
-        assert_eq!(coarse(" relative ", None), Ok(Some(reviewed)));
-        let same = "r0=0.5, k=16, ramp=0.7:1.4, coarsest=base";
-        assert_eq!(coarse("relative", Some(same)), Ok(Some(reviewed)));
-        assert_eq!(
-            coarse("relative", Some("coarsest=4")),
-            Ok(Some(RelativeEvidence {
-                coarsest: Some(4),
-                ..reviewed
-            }))
-        );
-        for bad in [
-            "",
-            "r0",
-            "r0=0",
-            "k=x",
-            "ramp=1.4:0.7",
-            "coarsest=1",
-            "levels=3",
-        ] {
-            let err = coarse("relative", Some(bad)).expect_err(bad);
-            assert!(err.starts_with(COARSE_EVIDENCE_SWEEP_ENV), "{err}");
-        }
-        // Numbers for a rule that is off are a mistake, not nothing.
-        for off in [unset(), set("off")] {
-            let err = relative_evidence::coarse_evidence_from(off, set("k=16")).unwrap_err();
-            assert!(err.starts_with(COARSE_EVIDENCE_SWEEP_ENV), "{err}");
-        }
+        assert_eq!(coarse(set(" relative ")), Ok(Some(reviewed)));
         // A typo is an error naming the switch, not a default.
         for (err, name) in [
-            (coarse("relativ", None).err(), COARSE_EVIDENCE_ENV),
-            (coarse("", None).err(), COARSE_EVIDENCE_ENV),
-            (coarse("on", None).err(), COARSE_EVIDENCE_ENV),
+            (coarse(set("relativ")).err(), COARSE_EVIDENCE_ENV),
+            (coarse(set("")).err(), COARSE_EVIDENCE_ENV),
+            (coarse(set("on")).err(), COARSE_EVIDENCE_ENV),
             (weight_dump_from(set("  ")).err(), WEIGHT_DUMP_ENV),
             (mean_coarse_from(set("two")).err(), MEAN_COARSE_ENV),
             (mean_coarse_from(set("17")).err(), MEAN_COARSE_ENV),

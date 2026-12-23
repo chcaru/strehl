@@ -631,9 +631,8 @@ const RENDER_ENV: &[&str] = &[
     "STREHL_PYRAMID_POOLED_EVIDENCE",
     "STREHL_PYRAMID_POOLED_RATIO",
     // Relative evidence at the coarse levels (2026-12-22), off by default: a
-    // different selection there. `_SWEEP` holds the experiment's numbers.
+    // different selection there.
     "STREHL_PYRAMID_COARSE_EVIDENCE",
-    "STREHL_PYRAMID_COARSE_EVIDENCE_SWEEP",
     // Per-capture lateral-CA refinement (2026-11-03), OFF by default: a
     // preview pass plus a refined render, so a different image.
     "STREHL_REFINE_CA",
