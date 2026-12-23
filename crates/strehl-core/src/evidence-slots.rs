@@ -151,15 +151,27 @@ pub fn add(greatest: &mut f32, sums: &mut [f32], e: f32, terms: &[f32]) {
     }
 }
 
-/// Add another half-stack's place to this one. Both are raised to the greater
-/// `M` first, so `other` changes too: its window moves, its sums stay.
+/// Add another half-stack's place to this one, both under the greater `M`. The
+/// other place is only read: what would leave its window is added to its tail on
+/// the way, in the order [`rise`] adds it, so the bits are those of raising it
+/// first.
 #[inline]
-pub fn join(greatest: &mut f32, sums: &mut [f32], other: &mut f32, others: &mut [f32]) {
-    let both = greatest.max(*other);
-    rise(greatest, sums, both);
-    rise(other, others, both);
-    for (s, o) in sums.iter_mut().zip(others) {
-        *s += *o;
+pub fn join(greatest: &mut f32, sums: &mut [f32], other: f32, others: &[f32]) {
+    debug_assert_eq!(sums.len(), others.len());
+    rise(greatest, sums, greatest.max(other));
+    let (theirs, top) = (top_node(other), top_node(*greatest));
+    let each = sums.len() / SLOTS;
+    for term in 0..each {
+        let mut tail = others[TAIL * each + term];
+        for slot in 0..LIVE {
+            let o = others[slot * each + term];
+            if in_tail(node_in(slot, theirs), top) {
+                tail += o;
+            } else {
+                sums[slot * each + term] += o;
+            }
+        }
+        sums[TAIL * each + term] += tail;
     }
 }
 
@@ -280,12 +292,12 @@ mod tests {
             add(&mut self.greatest, &mut self.sums, e, &terms);
         }
 
-        fn join(&mut self, mut other: Self) {
+        fn join(&mut self, other: Self) {
             join(
                 &mut self.greatest,
                 &mut self.sums,
-                &mut other.greatest,
-                &mut other.sums,
+                other.greatest,
+                &other.sums,
             );
             for (p, o) in self.plain.iter_mut().zip(&other.plain) {
                 *p += o;
