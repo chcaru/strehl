@@ -1,0 +1,7 @@
+g-dfly0.txt: net 41678 DN x blocks; left/right halves 20533 / 21145; top/bottom halves 26360 / 15318; neighbours vote: keeps 100 % of the help, takes away 5 % of the harm, net 41751
+g-dfly1.txt: net 29412 DN x blocks; left/right halves 10578 / 18835; top/bottom halves 21059 / 8353; neighbours vote: keeps 84 % of the help, takes away 6 % of the harm, net 24655
+g-dfly2.txt: net 410 DN x blocks; left/right halves 268 / 142; top/bottom halves 570 / -160; neighbours vote: keeps 100 % of the help, takes away 0 % of the harm, net 408
+g-beetle.txt: net 5324 DN x blocks; left/right halves 5420 / -97; top/bottom halves 10 / 5314; neighbours vote: keeps 95 % of the help, takes away 59 % of the harm, net 5480
+g-weevil.txt: net -1611 DN x blocks; left/right halves -1612 / 1; top/bottom halves -232 / -1379; neighbours vote: keeps 19 % of the help, takes away 100 % of the harm, net 15
+g-close.txt: net 1065 DN x blocks; left/right halves 511 / 554; top/bottom halves 835 / 230; neighbours vote: keeps 67 % of the help, takes away 31 % of the harm, net 661
+g-ggs.txt: net -4625 DN x blocks; left/right halves -816 / -3808; top/bottom halves 816 / -5441; neighbours vote: keeps 10 % of the help, takes away 84 % of the harm, net -920

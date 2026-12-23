@@ -1,0 +1,36 @@
+data C:/strehl-scratch/impl/qf-review-finewinners/dump/weevil region 0 of 896 x 896; 199 planes of 199; powers [8.0, 8.0, 8.0, 7.8399997, 5.6, 4.0]
+the copied level kernel in the engine's totals against the engine's own merge: 0 of 802816 values differ in bits
+engine, planes in the other order: bits differ at 72.03 %, DN apart: median 0.0001, 99 % 0.001, 99.9 % 0.00, most 0.0; over 1 DN at 0.000 %
+engine, two halves joined: bits differ at 35.40 %, DN apart: median 0.0000, 99 % 0.000, 99.9 % 0.00, most 0.0; over 1 DN at 0.000 %
+exact sums against the engine: bits differ at 80.73 %, DN apart: median 0.0004, 99 % 0.002, 99.9 % 0.00, most 0.0; over 1 DN at 0.000 %
+exact sums, the other order: bits differ at 0.00 %, DN apart: median 0.0000, 99 % 0.000, 99.9 % 0.00, most 0.0; over 1 DN at 0.000 %
+sums of one plane, 32 threads: f32 0.70, exact 2.65 ms a megaplace (weight, coefficient, plain sum; exact also the gate's two sums)
+taking plane 99 out of the exact sums: 4 ms for the region
+exact, plane taken out, against never folded: bits differ at 0.00 %, DN apart: median 0.0000, 99 % 0.000, 99.9 % 0.00, most 0.0; over 1 DN at 0.000 %
+  (what the plane had done): bits differ at 73.64 %, DN apart: median 0.0011, 99 % 1.132, 99.9 % 9.20, most 240.3; over 1 DN at 1.089 %
+f32, plane taken out by subtraction, against never folded: bits differ at 32.59 %, DN apart: median 0.0000, 99 % 0.000, 99.9 % 0.00, most 0.0; over 1 DN at 0.000 %
+rule 'today', all planes, against today: bits differ at 83.62 %, DN apart: median 0.0057, 99 % 0.157, 99.9 % 0.28, most 0.9; over 1 DN at 0.000 %
+   from the 8 strongest planes a place (24 ms): bits differ at 84.40 %, DN apart: median 0.5398, 99 % 16.649, 99.9 % 57.85, most 896.3; over 1 DN at 37.130 %
+   from the 16 strongest planes a place (44 ms): bits differ at 83.95 %, DN apart: median 0.0203, 99 % 3.609, 99.9 % 9.61, most 71.2; over 1 DN at 6.971 %
+   from the 4 strongest planes a place and the rest by octave (31 ms): bits differ at 84.42 %, DN apart: median 1.5744, 99 % 31.935, 99.9 % 174.38, most 1904.5; over 1 DN at 59.105 %
+   from the 8 strongest planes a place and the rest by octave (40 ms): bits differ at 84.31 %, DN apart: median 0.4631, 99 % 12.703, 99.9 % 47.60, most 859.6; over 1 DN at 33.914 %
+rule 'power 4', all planes, against today: bits differ at 86.62 %, DN apart: median 5.7891, 99 % 83.982, 99.9 % 334.00, most 1976.1; over 1 DN at 77.958 %
+   from the 8 strongest planes a place (25 ms): bits differ at 87.16 %, DN apart: median 3.0955, 99 % 61.549, 99.9 % 201.38, most 1586.0; over 1 DN at 72.151 %
+   from the 16 strongest planes a place (46 ms): bits differ at 86.83 %, DN apart: median 0.5746, 99 % 16.563, 99.9 % 35.66, most 306.4; over 1 DN at 38.779 %
+   from the 4 strongest planes a place and the rest by octave (33 ms): bits differ at 88.14 %, DN apart: median 2.9187, 99 % 48.401, 99.9 % 182.26, most 2006.9; over 1 DN at 72.241 %
+   from the 8 strongest planes a place and the rest by octave (43 ms): bits differ at 87.35 %, DN apart: median 1.6135, 99 % 30.368, 99.9 % 112.76, most 1024.9; over 1 DN at 60.233 %
+rule 'power 2', all planes, against today: bits differ at 89.76 %, DN apart: median 18.7259, 99 % 229.392, 99.9 % 859.79, most 3403.2; over 1 DN at 86.398 %
+   from the 8 strongest planes a place (21 ms): bits differ at 90.23 %, DN apart: median 12.8715, 99 % 178.939, 99.9 % 606.90, most 2656.7; over 1 DN at 85.759 %
+   from the 16 strongest planes a place (44 ms): bits differ at 89.99 %, DN apart: median 5.1243, 99 % 68.145, 99.9 % 153.91, most 805.7; over 1 DN at 79.640 %
+   from the 4 strongest planes a place and the rest by octave (32 ms): bits differ at 92.76 %, DN apart: median 26.2460, 99 % 274.341, 99.9 % 904.66, most 3674.2; over 1 DN at 88.289 %
+   from the 8 strongest planes a place and the rest by octave (42 ms): bits differ at 92.09 %, DN apart: median 9.7809, 99 % 133.557, 99.9 % 282.83, most 2148.9; over 1 DN at 84.200 %
+rule 'gate 4', all planes, against today: bits differ at 84.11 %, DN apart: median 0.0758, 99 % 1.954, 99.9 % 8.33, most 71.7; over 1 DN at 2.717 %
+   from the 8 strongest planes a place (23 ms): bits differ at 84.35 %, DN apart: median 0.5169, 99 % 16.690, 99.9 % 58.02, most 896.1; over 1 DN at 36.557 %
+   from the 16 strongest planes a place (43 ms): bits differ at 83.87 %, DN apart: median 0.0198, 99 % 3.493, 99.9 % 9.90, most 71.2; over 1 DN at 6.897 %
+   from the 4 strongest planes a place and the rest by octave (30 ms): bits differ at 84.34 %, DN apart: median 1.5312, 99 % 32.338, 99.9 % 174.55, most 1904.2; over 1 DN at 58.606 %
+   from the 8 strongest planes a place and the rest by octave (39 ms): bits differ at 84.23 %, DN apart: median 0.4445, 99 % 12.882, 99.9 % 48.13, most 859.5; over 1 DN at 33.443 %
+rule 'contrast floor 0.04 to 0.08', all planes, against today: bits differ at 83.81 %, DN apart: median 0.0120, 99 % 56.059, 99.9 % 147.97, most 329.4; over 1 DN at 15.962 %
+   from the 8 strongest planes a place (30 ms): bits differ at 83.85 %, DN apart: median 0.3936, 99 % 15.740, 99.9 % 57.22, most 895.9; over 1 DN at 30.966 %
+   from the 16 strongest planes a place (60 ms): bits differ at 81.10 %, DN apart: median 0.0081, 99 % 2.794, 99.9 % 8.11, most 71.2; over 1 DN at 3.886 %
+   from the 4 strongest planes a place and the rest by octave (34 ms): bits differ at 83.92 %, DN apart: median 1.4036, 99 % 31.877, 99.9 % 174.02, most 1904.5; over 1 DN at 56.755 %
+   from the 8 strongest planes a place and the rest by octave (50 ms): bits differ at 83.76 %, DN apart: median 0.3365, 99 % 11.797, 99.9 % 47.21, most 859.2; over 1 DN at 28.012 %
