@@ -209,7 +209,7 @@ pub struct StrehlApp {
     /// Plan R: the re-shoot panel, while open.
     reshoot: Option<reshoot::Reshoot>,
     /// Plan S4: the open capture and whether it has a subject outline.
-    develop_subject: Option<(PathBuf, bool)>,
+    develop_subject: Option<(PathBuf, Option<crate::edit_workspace::CaptureOutline>)>,
     pending_stack: Option<crate::workspace_history::NodeId>,
     capture_parent: Option<crate::workspace_history::NodeId>,
     catalog: crate::workspace_history::Catalog,
@@ -312,6 +312,7 @@ impl StrehlApp {
         let launch_depth_brush = launch.depth_brush;
         let launch_clear_to_ground = launch.clear_to_ground;
         let launch_develop_split = launch.develop_split;
+        let launch_crop_tool = launch.crop_tool;
         let launch_subject = launch.route_subject.clone();
         let launch_overlay = launch.overlay.clone();
         let restore_station = launch_route.is_none()
@@ -598,6 +599,10 @@ impl StrehlApp {
         if launch_clear_to_ground {
             app.editor.develop.tool = crate::develop_station::DevelopTool::Heal;
             app.editor.develop.heal_mode = crate::develop_station::HealMode::Ground;
+        }
+        if let Some(crop) = launch_crop_tool {
+            app.editor.develop.tool = crate::develop_station::DevelopTool::Crop;
+            app.editor.develop.plate.launch = Some(crop);
         }
         if let Some(split) = launch_develop_split {
             app.editor.develop.compare = crate::develop_station::Compare::Split;
@@ -2718,6 +2723,7 @@ impl StrehlApp {
                         .then_some(self.result_viewer.source_size),
                 };
                 let response = self.process_space.show(ui, input);
+                self.editor.develop.plate.canvas = self.process_space.photo_canvas();
                 if let Some(mapping) = self.process_space.edit_mapping() {
                     if self.result.is_some()
                         && self.image_path == self.result
@@ -2865,6 +2871,7 @@ impl StrehlApp {
             && self.editor.loading.is_none()
             && self.editor.developing.is_none()
             && self.editor.viewport.settled()
+            && !self.editor.outline_reading()
             && !self.process_space.diagnostics_loading()
             && self.agent.starting.is_none()
             && !self.metadata_requested

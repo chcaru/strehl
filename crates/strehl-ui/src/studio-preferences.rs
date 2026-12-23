@@ -5,6 +5,7 @@
 //! catalog itself: the catalog's format is being migrated (plan 6.7) and
 //! these are display choices, not project data. A missing or unreadable
 //! file means the defaults.
+use crate::develop_station::plate::PlateSettings;
 use crate::studio_theme::{Surround, ThemeName};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -41,6 +42,9 @@ pub(crate) struct StudioPrefs {
     /// opened at 1440 x 940 wherever the system put it).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window: Option<WindowPlace>,
+    /// Crop and straighten's choices, offered for the next photograph.
+    #[serde(skip_serializing_if = "PlateSettings::is_default")]
+    pub plate: PlateSettings,
 }
 
 /// The smallest window the shell lays out.
@@ -134,6 +138,7 @@ impl Default for StudioPrefs {
             artist: String::new(),
             copyright: String::new(),
             window: None,
+            plate: PlateSettings::default(),
         }
     }
 }
@@ -150,6 +155,7 @@ impl StudioPrefs {
         self.artist = export_line(&self.artist, MAX_ARTIST_BYTES);
         self.copyright = export_line(&self.copyright, MAX_COPYRIGHT_BYTES);
         self.window = self.window.and_then(WindowPlace::sanitized);
+        self.plate = self.plate.sanitized();
         self
     }
 }
@@ -219,6 +225,11 @@ mod tests {
                 maximized: true,
                 scale: 1.5,
             }),
+            plate: PlateSettings {
+                fill: 0.9,
+                aspect: crate::develop_station::plate::AspectLock::FourFive,
+                suggestions: false,
+            },
         };
         save(&path, &prefs).unwrap();
         assert_eq!(load(Some(&path)), prefs);

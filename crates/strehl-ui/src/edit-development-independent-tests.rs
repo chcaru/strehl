@@ -29,6 +29,7 @@ fn photo(bright: bool) -> LoadedPhoto {
         warnings: vec![],
         spots: Default::default(),
         relief: Default::default(),
+        plate: Default::default(),
     }
 }
 

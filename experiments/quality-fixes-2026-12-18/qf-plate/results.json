@@ -1,0 +1,905 @@
+{
+ "programs": {
+  "ui": "347843bb1f11bf387ed647a3c1923ae64b80df169962221b8ef24e22f4673b54",
+  "cli": "10f103e14943c1a999f99a167c303340f94553b8e27b627d9403596fbd699e49",
+  "c24-ui": "9fc02e2ab66bd0044ac96a2279e99c2ca6e5d35f2534bd8cd70bd1e91557ea49",
+  "c24-cli": "e5fea0399c65025fd9d51fc73b31140f007ab4512b8af25ec7f4938dabf84c64"
+ },
+ "same green-gold-scarab": {
+  "HDR": {
+   "equal": true,
+   "bytes": 23211125,
+   "sha256": "de7f311f34936d587b8e2d78106cbcb0063f5b154c92c04cd2a62dc74b8c55fe"
+  },
+  "Web": {
+   "equal": true,
+   "bytes": 1963157,
+   "sha256": "1d8ba855c5f42e329f2abbc5d4e754d6c98ae2f5f35e894561aaca4a024b0f66"
+  }
+ },
+ "same glitter-weevil": {
+  "HDR": {
+   "equal": true,
+   "bytes": 28250097,
+   "sha256": "0bed4f0645e9c3cad02167f8f05141d7865022206fcb062c89cdd1a925ad4ad3"
+  },
+  "Web": {
+   "equal": true,
+   "bytes": 2900068,
+   "sha256": "46ce0a9578cecf67cbafe539c0b8663b30fefbdbf286829fa22ed1d199cd483f"
+  }
+ },
+ "same green-scarab": {
+  "HDR": {
+   "equal": true,
+   "bytes": 26250728,
+   "sha256": "0f50cf15d7f68bc2a03a49937b17bde2dc94e7e43c57a6e1ccc0dc718b2ed910"
+  },
+  "Web": {
+   "equal": true,
+   "bytes": 2558041,
+   "sha256": "d234d4bc3bf582835b22c202871d557b9227fc0f1b14953691a2a925ce1f48d7"
+  }
+ },
+ "place green-gold-scarab": {
+  "trial": {
+   "center": [
+    4616.123457733222,
+    3220.5071853744075
+   ],
+   "size": [
+    6762,
+    10143
+   ],
+   "turn_deg": -0.7
+  },
+  "first": {
+   "aspect": "2:3",
+   "fill": 0.84,
+   "frame": {
+    "center": [
+     4622.325195312001,
+     3221.5593136320003
+    ],
+    "inside": false,
+    "own_file": true,
+    "size": [
+     6734,
+     10101
+    ],
+    "turn_deg": -0.5
+   },
+   "held": null,
+   "outline": {
+    "axis_deg": 0.5025198970093783,
+    "center": [
+     4622.325192632671,
+     3221.5593149316996
+    ],
+    "elongation": 1.8977076811351616,
+    "ends": [
+     [
+      4648.177456469651,
+      275.24786612096386
+     ],
+     [
+      4596.496394155382,
+      6167.846561469589
+     ]
+    ],
+    "size": [
+     5656.098944436639,
+     5892.802439756647
+    ]
+   }
+  },
+  "other": {
+   "aspect": "2:3",
+   "fill": 0.84,
+   "frame": {
+    "center": [
+     4622.325195312001,
+     3221.5593136320003
+    ],
+    "inside": false,
+    "own_file": true,
+    "size": [
+     6734,
+     10101
+    ],
+    "turn_deg": 179.5
+   },
+   "held": null,
+   "outline": {
+    "axis_deg": 0.5025198970093783,
+    "center": [
+     4622.325192632671,
+     3221.5593149316996
+    ],
+    "elongation": 1.8977076811351616,
+    "ends": [
+     [
+      4648.177456469651,
+      275.24786612096386
+     ],
+     [
+      4596.496394155382,
+      6167.846561469589
+     ]
+    ],
+    "size": [
+     5656.098944436639,
+     5892.802439756647
+    ]
+   }
+  }
+ },
+ "place glitter-weevil": {
+  "trial": {
+   "center": [
+    4490.123659083785,
+    3592.237875905176
+   ],
+   "size": [
+    7302,
+    10953
+   ],
+   "turn_deg": -61.7
+  },
+  "first": {
+   "aspect": "2:3",
+   "fill": 0.84,
+   "frame": {
+    "center": [
+     4506.046121808,
+     3599.838396
+    ],
+    "inside": false,
+    "own_file": true,
+    "size": [
+     7314,
+     10971
+    ],
+    "turn_deg": -60.60000038146973
+   },
+   "held": null,
+   "outline": {
+    "axis_deg": 60.55427295075263,
+    "center": [
+     4506.046119664939,
+     3599.838395950236
+    ],
+    "elongation": 1.5207424273203227,
+    "ends": [
+     [
+      8519.668237102669,
+      1336.0774546123512
+     ],
+     [
+      494.58249086152955,
+      5866.417841911422
+     ]
+    ],
+    "size": [
+     3939.8529362447584,
+     9214.479152535045
+    ]
+   }
+  },
+  "other": {
+   "aspect": "2:3",
+   "fill": 0.84,
+   "frame": {
+    "center": [
+     4506.046121808,
+     3599.838396
+    ],
+    "inside": false,
+    "own_file": true,
+    "size": [
+     7314,
+     10971
+    ],
+    "turn_deg": 119.39999961853027
+   },
+   "held": null,
+   "outline": {
+    "axis_deg": 60.55427295075263,
+    "center": [
+     4506.046119664939,
+     3599.838395950236
+    ],
+    "elongation": 1.5207424273203227,
+    "ends": [
+     [
+      8519.668237102669,
+      1336.0774546123512
+     ],
+     [
+      494.58249086152955,
+      5866.417841911422
+     ]
+    ],
+    "size": [
+     3939.8529362447584,
+     9214.479152535045
+    ]
+   }
+  }
+ },
+ "place green-scarab": {
+  "trial": {
+   "center": [
+    4764.756551170632,
+    3311.6624805833044
+   ],
+   "size": [
+    7020,
+    10530
+   ],
+   "turn_deg": -89.0
+  },
+  "first": {
+   "aspect": "2:3",
+   "fill": 0.84,
+   "frame": {
+    "center": [
+     4768.361934336,
+     3308.673636576
+    ],
+    "inside": false,
+    "own_file": true,
+    "size": [
+     7010,
+     10515
+    ],
+    "turn_deg": -88.79999995231628
+   },
+   "held": null,
+   "outline": {
+    "axis_deg": 88.806283553714,
+    "center": [
+     4768.361935954475,
+     3308.6736364092358
+    ],
+    "elongation": 1.6666158904149715,
+    "ends": [
+     [
+      8952.326484371624,
+      3221.4782868982747
+     ],
+     [
+      584.288016403656,
+      3395.8431831507905
+     ]
+    ],
+    "size": [
+     5887.6091859313865,
+     8369.96061270139
+    ]
+   }
+  },
+  "other": {
+   "aspect": "2:3",
+   "fill": 0.84,
+   "frame": {
+    "center": [
+     4768.361934336,
+     3308.673636576
+    ],
+    "inside": false,
+    "own_file": true,
+    "size": [
+     7010,
+     10515
+    ],
+    "turn_deg": 91.20000004768372
+   },
+   "held": null,
+   "outline": {
+    "axis_deg": 88.806283553714,
+    "center": [
+     4768.361935954475,
+     3308.6736364092358
+    ],
+    "elongation": 1.6666158904149715,
+    "ends": [
+     [
+      8952.326484371624,
+      3221.4782868982747
+     ],
+     [
+      584.288016403656,
+      3395.8431831507905
+     ]
+    ],
+    "size": [
+     5887.6091859313865,
+     8369.96061270139
+    ]
+   }
+  }
+ },
+ "plates green-gold-scarab": {
+  "station": {
+   "result": "Wrote 2 files to C:\\strehl-scratch\\impl\\qf-plate\\proof\\exports\\green-gold-scarab",
+   "error": null
+  },
+  "HDR": {
+   "desktop": "green-gold-scarab-result-HDR.avif",
+   "bytes": 22018010,
+   "equal": true
+  },
+  "Web": {
+   "desktop": "green-gold-scarab-result-Web.avif",
+   "bytes": 1736736,
+   "equal": true
+  },
+  "16bit": "green-gold-scarab-16bit.tif"
+ },
+ "plates glitter-weevil": {
+  "station": {
+   "result": "Wrote 2 files to C:\\strehl-scratch\\impl\\qf-plate\\proof\\exports\\glitter-weevil",
+   "error": null
+  },
+  "HDR": {
+   "desktop": "glitter-weevil-result-HDR.avif",
+   "bytes": 27470488,
+   "equal": true
+  },
+  "Web": {
+   "desktop": "glitter-weevil-result-Web.avif",
+   "bytes": 2227249,
+   "equal": true
+  },
+  "16bit": "glitter-weevil-16bit.tif"
+ },
+ "plates green-scarab": {
+  "station": {
+   "result": "Wrote 2 files to C:\\strehl-scratch\\impl\\qf-plate\\proof\\exports\\green-scarab",
+   "error": null
+  },
+  "HDR": {
+   "desktop": "green-scarab-result-HDR.avif",
+   "bytes": 25099173,
+   "equal": true
+  },
+  "Web": {
+   "desktop": "green-scarab-result-Web.avif",
+   "bytes": 2140612,
+   "equal": true
+  },
+  "16bit": "green-scarab-16bit.tif"
+ },
+ "against green-gold-scarab": {
+  "sizes": [
+   [
+    10143,
+    6762,
+    3
+   ],
+   [
+    10143,
+    6762,
+    3
+   ]
+  ],
+  "shift px, median (down, across)": [
+   -0.0,
+   0.0
+  ],
+  "shift px, largest": 0.0001,
+  "pixels equal, %": 91.041,
+  "of the lit pixels, %": 60.988,
+  "difference in 16-bit codes, lit: median, 99 %, largest": [
+   0.0,
+   47.0,
+   1256
+  ],
+  "lit in one only": 15,
+  "largest at (x, y)": [
+   959,
+   6541,
+   [
+    65330,
+    65525,
+    1763
+   ],
+   [
+    65329,
+    65525,
+    507
+   ]
+  ]
+ },
+ "against glitter-weevil": {
+  "sizes": [
+   [
+    10953,
+    7302,
+    3
+   ],
+   [
+    10953,
+    7302,
+    3
+   ]
+  ],
+  "shift px, median (down, across)": [
+   0.0,
+   -0.0
+  ],
+  "shift px, largest": 0.0,
+  "pixels equal, %": 93.415,
+  "of the lit pixels, %": 72.92,
+  "difference in 16-bit codes, lit: median, 99 %, largest": [
+   0.0,
+   129.0,
+   1606
+  ],
+  "lit in one only": 6,
+  "largest at (x, y)": [
+   2942,
+   4658,
+   [
+    2512,
+    48992,
+    65535
+   ],
+   [
+    4118,
+    49128,
+    65535
+   ]
+  ]
+ },
+ "against green-scarab": {
+  "sizes": [
+   [
+    10530,
+    7020,
+    3
+   ],
+   [
+    10530,
+    7020,
+    3
+   ]
+  ],
+  "shift px, median (down, across)": [
+   -0.0,
+   0.0
+  ],
+  "shift px, largest": 0.0,
+  "pixels equal, %": 90.939,
+  "of the lit pixels, %": 64.889,
+  "difference in 16-bit codes, lit: median, 99 %, largest": [
+   0.0,
+   151.0,
+   1077
+  ],
+  "lit in one only": 8,
+  "largest at (x, y)": [
+   3761,
+   4771,
+   [
+    61502,
+    64817,
+    710
+   ],
+   [
+    61512,
+    64817,
+    1787
+   ]
+  ]
+ },
+ "edge -90 plain": {
+  "size": [
+   6336,
+   9504
+  ],
+  "wide": [
+   7536,
+   11304
+  ],
+  "pixels differing": 0,
+  "largest, 16-bit codes": 0,
+  "deepest inside the frame edge, px": null,
+  "lit pixels added outside": 0
+ },
+ "edge -90 full": {
+  "size": [
+   6336,
+   9504
+  ],
+  "wide": [
+   7536,
+   11304
+  ],
+  "pixels differing": 0,
+  "largest, 16-bit codes": 0,
+  "deepest inside the frame edge, px": null,
+  "lit pixels added outside": 0
+ },
+ "edge -90 third": {
+  "size": [
+   2112,
+   3168
+  ],
+  "wide": [
+   2512,
+   3768
+  ],
+  "pixels differing": 0,
+  "largest, 16-bit codes": 0,
+  "deepest inside the frame edge, px": null,
+  "lit pixels added outside": 0
+ },
+ "edge -89 plain": {
+  "size": [
+   5700,
+   8550
+  ],
+  "wide": [
+   6900,
+   10350
+  ],
+  "pixels differing": 0,
+  "largest, 16-bit codes": 0,
+  "deepest inside the frame edge, px": null,
+  "lit pixels added outside": 102919
+ },
+ "edge -89 full": {
+  "size": [
+   5700,
+   8550
+  ],
+  "wide": [
+   6900,
+   10350
+  ],
+  "pixels differing": 4,
+  "largest, 16-bit codes": 247,
+  "deepest inside the frame edge, px": 1,
+  "lit pixels added outside": 102919
+ },
+ "edge -89 third": {
+  "size": [
+   1900,
+   2850
+  ],
+  "wide": [
+   2300,
+   3450
+  ],
+  "pixels differing": 273,
+  "largest, 16-bit codes": 464,
+  "deepest inside the frame edge, px": 3,
+  "lit pixels added outside": 11710
+ },
+ "old": {
+  "1 this build": {
+   "plate": "8c26fee255ba4a37686c9754318d80fc42b889a08c0c665707ecce1d66ee56e3",
+   "edits": "59ce1ab1b75787f3a3a01d133b2a94230809af3b198978bf2f72f3b1a21e0ed8",
+   "edits as published": true
+  },
+  "2 candidate 24 opens": {
+   "error": null,
+   "crop": null,
+   "notices": []
+  },
+  "2 candidate 24 saved": {
+   "plate": "8c26fee255ba4a37686c9754318d80fc42b889a08c0c665707ecce1d66ee56e3",
+   "exposure": 0.25,
+   "files": [
+    "evidence.strehl",
+    "highlight-report.jsonl",
+    "live.strehl",
+    "master.tiff",
+    "region-recipe.json",
+    "render.log",
+    "result.four-shot-groups.json",
+    "result.partial.depth.json",
+    "result.partial.depth.tif",
+    "result.strehl-edits.json",
+    "result.strehl-plate.json",
+    "result.tiff"
+   ]
+  },
+  "3 this build again": {
+   "plate": {
+    "aspect": "2:3",
+    "fill": 0.84,
+    "frame": {
+     "center": [
+      4616.123455152,
+      3220.507185984
+     ],
+     "inside": false,
+     "own_file": true,
+     "size": [
+      6762,
+      10143
+     ],
+     "turn_deg": -0.699999988079071
+    },
+    "held": null,
+    "outline": null
+   },
+   "exposure": 0.25,
+   "error": null
+  },
+  "plate untouched": true
+ },
+ "tilt": {
+  "cut at x": 4752,
+  "frame": [
+   2400,
+   2400
+  ],
+  "centre": [
+   4752.0,
+   3500.0
+  ],
+  "ends at the lit edge against extended, plain": {
+   "size": [
+    1200,
+    2400
+   ],
+   "pixels differing": 0,
+   "largest": 0,
+   "lit pixels in the edge column": 2400,
+   "their median code": 30090.0
+  },
+  "ends at the lit edge against extended, full": {
+   "size": [
+    1200,
+    2400
+   ],
+   "pixels differing": 0,
+   "largest": 0,
+   "lit pixels in the edge column": 2400,
+   "their median code": 30084.0
+  },
+  "ends at the lit edge against extended, third": {
+   "size": [
+    400,
+    800
+   ],
+   "pixels differing": 0,
+   "largest": 0,
+   "lit pixels in the edge column": 800,
+   "their median code": 29918.0
+  },
+  "turn 0 plain": {
+   "codes of 65535, by distance from the edge": {
+    "0.5 to 1.5 px": {
+     "median": 0.0,
+     "99 %": 485.34000000000015,
+     "largest": 987,
+     "differing, %": 21.351
+    },
+    "1.5 to 2.5 px": {
+     "median": 0.0,
+     "99 %": 549.1700000000001,
+     "largest": 1184,
+     "differing, %": 21.141
+    },
+    "2.5 to 4 px": {
+     "median": 0.0,
+     "99 %": 552.3199999999997,
+     "largest": 1584,
+     "differing, %": 21.938
+    },
+    "4 to 8 px": {
+     "median": 0.0,
+     "99 %": 591.2499999999982,
+     "largest": 1603,
+     "differing, %": 22.693
+    },
+    "over 8 px": {
+     "median": 0.0,
+     "99 %": 398.0,
+     "largest": 3520,
+     "differing, %": 21.74
+    }
+   },
+   "black outside": true
+  },
+  "turn 0 full": {
+   "codes of 65535, by distance from the edge": {
+    "0.5 to 1.5 px": {
+     "median": 0.0,
+     "99 %": 1070.8700000000008,
+     "largest": 2156,
+     "differing, %": 47.777
+    },
+    "1.5 to 2.5 px": {
+     "median": 0.0,
+     "99 %": 552.3400000000001,
+     "largest": 1190,
+     "differing, %": 40.017
+    },
+    "2.5 to 4 px": {
+     "median": 0.0,
+     "99 %": 551.6599999999999,
+     "largest": 1558,
+     "differing, %": 28.523
+    },
+    "4 to 8 px": {
+     "median": 0.0,
+     "99 %": 577.5999999999985,
+     "largest": 1480,
+     "differing, %": 24.759
+    },
+    "over 8 px": {
+     "median": 0.0,
+     "99 %": 396.0,
+     "largest": 3520,
+     "differing, %": 23.314
+    }
+   },
+   "black outside": true
+  },
+  "turn 0 third": {
+   "codes of 65535, by distance from the edge": {
+    "0.5 to 1.5 px": {
+     "median": 405.5,
+     "99 %": 2582.399999999999,
+     "largest": 6960,
+     "differing, %": 100.0
+    },
+    "1.5 to 2.5 px": {
+     "median": 96.5,
+     "99 %": 926.0399999999995,
+     "largest": 1977,
+     "differing, %": 100.0
+    },
+    "2.5 to 4 px": {
+     "median": 1.0,
+     "99 %": 431.0,
+     "largest": 821,
+     "differing, %": 65.625
+    },
+    "4 to 8 px": {
+     "median": 0.0,
+     "99 %": 266.2000000000007,
+     "largest": 711,
+     "differing, %": 44.196
+    },
+    "over 8 px": {
+     "median": 0.0,
+     "99 %": 272.0,
+     "largest": 1518,
+     "differing, %": 37.05
+    }
+   },
+   "black outside": true
+  },
+  "turn 20 plain": {
+   "codes of 65535, by distance from the edge": {
+    "0.5 to 1.5 px": {
+     "median": 83.0,
+     "99 %": 822.3999999999978,
+     "largest": 3312,
+     "differing, %": 98.38
+    },
+    "1.5 to 2.5 px": {
+     "median": 0.0,
+     "99 %": 519.4900000000011,
+     "largest": 1449,
+     "differing, %": 20.945
+    },
+    "2.5 to 4 px": {
+     "median": 0.0,
+     "99 %": 529.5099999999989,
+     "largest": 1256,
+     "differing, %": 20.851
+    },
+    "4 to 8 px": {
+     "median": 0.0,
+     "99 %": 585.5300000000007,
+     "largest": 1618,
+     "differing, %": 21.315
+    },
+    "over 8 px": {
+     "median": 0.0,
+     "99 %": 337.0,
+     "largest": 3387,
+     "differing, %": 16.494
+    }
+   },
+   "black outside": true
+  },
+  "turn 20 full": {
+   "codes of 65535, by distance from the edge": {
+    "0.5 to 1.5 px": {
+     "median": 632.0,
+     "99 %": 4931.699999999989,
+     "largest": 8539,
+     "differing, %": 98.933
+    },
+    "1.5 to 2.5 px": {
+     "median": 0.0,
+     "99 %": 573.0500000000006,
+     "largest": 1452,
+     "differing, %": 41.024
+    },
+    "2.5 to 4 px": {
+     "median": 0.0,
+     "99 %": 529.5099999999989,
+     "largest": 1246,
+     "differing, %": 31.801
+    },
+    "4 to 8 px": {
+     "median": 0.0,
+     "99 %": 583.1200000000026,
+     "largest": 1618,
+     "differing, %": 23.276
+    },
+    "over 8 px": {
+     "median": 0.0,
+     "99 %": 336.0,
+     "largest": 3298,
+     "differing, %": 17.706
+    }
+   },
+   "black outside": true
+  },
+  "turn 20 third": {
+   "codes of 65535, by distance from the edge": {
+    "0.5 to 1.5 px": {
+     "median": 782.5,
+     "99 %": 2838.5599999999986,
+     "largest": 3874,
+     "differing, %": 100.0
+    },
+    "1.5 to 2.5 px": {
+     "median": 48.0,
+     "99 %": 803.5999999999997,
+     "largest": 1892,
+     "differing, %": 88.383
+    },
+    "2.5 to 4 px": {
+     "median": 1.0,
+     "99 %": 421.6400000000003,
+     "largest": 808,
+     "differing, %": 61.453
+    },
+    "4 to 8 px": {
+     "median": 0.0,
+     "99 %": 292.6399999999999,
+     "largest": 641,
+     "differing, %": 42.613
+    },
+    "over 8 px": {
+     "median": 0.0,
+     "99 %": 224.0,
+     "largest": 1310,
+     "differing, %": 30.622
+    }
+   },
+   "black outside": false
+  },
+  "lit within 8 px of the edge, green-gold-scarab": 0,
+  "lit beyond the edge, green-gold-scarab": 0,
+  "lit within 8 px of the edge, glitter-weevil": 0,
+  "lit beyond the edge, glitter-weevil": 0,
+  "lit within 8 px of the edge, green-scarab": 149,
+  "lit beyond the edge, green-scarab": 0
+ },
+ "after the review: same green-gold-scarab": {
+  "cli": "ae432e0c7060a6bb2dda13c989d35e49d4862bd9881c9dd842a0d9e28cad7bc1",
+  "HDR": {
+   "equal": true,
+   "bytes": 23211125,
+   "sha256": "de7f311f34936d587b8e2d78106cbcb0063f5b154c92c04cd2a62dc74b8c55fe"
+  },
+  "Web": {
+   "equal": true,
+   "bytes": 1963157,
+   "sha256": "1d8ba855c5f42e329f2abbc5d4e754d6c98ae2f5f35e894561aaca4a024b0f66"
+  }
+ }
+}

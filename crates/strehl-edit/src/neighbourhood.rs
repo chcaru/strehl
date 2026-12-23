@@ -450,6 +450,59 @@ impl<'a> Neighbourhood<'a> {
         key
     }
 
+    /// Where the backdrop's key keeps full light, over the rectangle at
+    /// `origin` of `size`, row major: the subject as the photograph's own key
+    /// draws it. Everywhere without a backdrop.
+    pub(crate) fn kept(&self, origin: [i64; 2], size: [usize; 2]) -> Vec<bool> {
+        let (backdrop, key) = match &self.backdrop {
+            None => return vec![true; size[0] * size[1]],
+            Some(PreparedBackdrop::Ground(backdrop, kernel)) => (
+                *backdrop,
+                self.ground_key(origin, size, backdrop.pedestal, kernel),
+            ),
+            Some(PreparedBackdrop::Local(backdrop, reach, _)) => {
+                (*backdrop, self.placed_mean(origin, size, *reach))
+            }
+        };
+        key.par_iter()
+            .map(|k| backdrop.membership(*k) <= 0.0)
+            .collect()
+    }
+
+    /// The light or dark key's own measure: the placed light's mean over
+    /// `2 reach + 1` pixels each way, as `backdrop_band` takes it.
+    fn placed_mean(&self, origin: [i64; 2], size: [usize; 2], reach: usize) -> Vec<f32> {
+        let side = 2 * reach + 1;
+        let (ew, eh) = (size[0] + 2 * reach, size[1] + 2 * reach);
+        let mut across = vec![0.0f32; size[0] * eh];
+        across
+            .par_chunks_mut(size[0])
+            .enumerate()
+            .for_each(|(row, line)| {
+                let y = origin[1] - reach as i64 + row as i64;
+                let light: Vec<f32> = (0..ew)
+                    .map(|col| {
+                        let v = self.healed(origin[0] - reach as i64 + col as i64, y);
+                        luma(self.image.baseline.map_or(v, |b| b.place(v)))
+                    })
+                    .collect();
+                for (col, o) in line.iter_mut().enumerate() {
+                    *o = light[col..col + side].iter().sum();
+                }
+            });
+        let area = (side * side) as f32;
+        let mut mean = vec![0.0f32; size[0] * size[1]];
+        mean.par_chunks_mut(size[0])
+            .enumerate()
+            .for_each(|(row, line)| {
+                for (col, o) in line.iter_mut().enumerate() {
+                    let sum: f32 = (0..side).map(|k| across[(row + k) * size[0] + col]).sum();
+                    *o = sum / area;
+                }
+            });
+        mean
+    }
+
     /// The ground key's blurred light over the rectangle at `origin` of
     /// `size`, row major: the healed luminance over `pedestal` (never below
     /// zero, and zero on a ground spot), blurred. Positions outside the

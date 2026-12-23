@@ -47,6 +47,7 @@ fn fixture() -> StrehlApp {
         warnings: Vec::new(),
         spots: Default::default(),
         relief: Default::default(),
+        plate: Default::default(),
     });
     app.editor.recipe.regions.push(RegionAdjustment {
         id: "reflection".into(),
@@ -264,4 +265,58 @@ fn set_relief_is_one_undo_step_and_set_develop_keeps_it() {
     assert_eq!(app.editor.recipe.global.exposure, 0.0);
     assert!(app.editor.undo());
     assert_eq!(app.editor.recipe.relief, 0.0, "the set was one step");
+}
+
+/// Crop and straighten through the agent (lane qf-plate): one undo step, kept
+/// by a whole-recipe replacement (the wire never carries a plate), replaced by
+/// a crop the caller gives, and reported by the snapshot.
+#[test]
+fn set_plate_is_one_undo_step_and_set_develop_keeps_it() {
+    let mut app = fixture();
+    let size = |app: &StrehlApp| {
+        let image = &app.editor.loaded.as_ref().unwrap().image;
+        [f64::from(image.width), f64::from(image.height)]
+    };
+    let [w, h] = size(&app);
+    let frame = |turn_deg| {
+        Some(crate::agent_interface::PlateFrame {
+            center: [w * 0.5, h * 0.5],
+            size: [h, w + 4.0],
+            turn_deg,
+        })
+    };
+    app.apply_agent_command(AgentCommand::SetPlate { frame: frame(92.0) })
+        .unwrap();
+    let plate = app.editor.recipe.plate.expect("it passes the photograph");
+    assert!((plate.picture_turn_deg() - 92.0).abs() < 1e-4);
+    assert_eq!(app.plate_snapshot()["frame"]["own_file"], true);
+    let mut replacement = app.editor.recipe.clone();
+    replacement.plate = None;
+    replacement.global.exposure = 0.3;
+    app.apply_agent_command(AgentCommand::SetDevelop {
+        recipe: replacement.clone(),
+    })
+    .unwrap();
+    assert_eq!(app.editor.recipe.plate, Some(plate));
+    replacement.crop = Some(strehl_edit::Crop {
+        min: [0.0, 0.0],
+        max: [0.5, 0.5],
+        angle_deg: 0.0,
+    });
+    app.apply_agent_command(AgentCommand::SetDevelop {
+        recipe: replacement,
+    })
+    .unwrap();
+    assert_eq!(app.editor.recipe.plate, None, "one frame is in effect");
+    assert!(app.editor.undo() && app.editor.undo() && app.editor.undo());
+    assert_eq!(app.editor.recipe.frame(), None);
+    // The one action needs the outline, and says so.
+    let refused = app
+        .apply_agent_command(AgentCommand::PlacePlate {
+            other_end: false,
+            fill: None,
+            aspect: None,
+        })
+        .unwrap_err();
+    assert!(refused.to_string().contains("outline"), "{refused}");
 }

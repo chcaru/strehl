@@ -301,6 +301,7 @@ fn sdr_presenter(
         },
         pipeline,
         bindings,
+        turned: Default::default(),
         status: RwLock::new(DisplayStatus {
             active: white > 1.0,
             sdr_white_nits: white * 80.0,
@@ -699,24 +700,31 @@ fn draw_regions(
     layer: &PhotoLayer,
     nearest: bool,
 ) -> Vec<[f32; 4]> {
+    let screen_rect = Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(8.0, 2.0));
+    let full = Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
+    draw_with(presenter, |painter| {
+        assert!(presenter.paint_regions(
+            painter,
+            screen_rect,
+            full,
+            hdr,
+            &[(layer, full, 1.0, nearest)],
+        ));
+    })
+}
+
+/// What `paint` draws into an 8 x 2 target.
+fn draw_with(presenter: &PhotoPresenter, paint: impl Fn(&egui::Painter)) -> Vec<[f32; 4]> {
     let render = &presenter.0.render;
     let ctx = &presenter.0.context;
     let screen_rect = Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(8.0, 2.0));
-    let full = Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
     let output = ctx.run(
         egui::RawInput {
             screen_rect: Some(screen_rect),
             ..Default::default()
         },
         |ctx| {
-            let painter = ctx.layer_painter(egui::LayerId::background());
-            assert!(presenter.paint_regions(
-                &painter,
-                screen_rect,
-                full,
-                hdr,
-                &[(layer, full, 1.0, nearest)],
-            ));
+            paint(&ctx.layer_painter(egui::LayerId::background()));
         },
     );
     let jobs = ctx.tessellate(output.shapes, output.pixels_per_point);
@@ -846,6 +854,104 @@ fn magnified_native_texels_stay_square_and_bilinear_remains_the_default() {
                 &format!("SDR {format:?}"),
             );
         }
+    }
+}
+
+/// Crop and straighten turns the photograph on the device: upright it paints
+/// what the ordinary path paints, and turned the same pixels lie elsewhere.
+#[test]
+#[ignore = "real GPU: run explicitly with normal desktop permissions"]
+fn a_turned_photograph_paints_the_same_pixels_in_their_new_places() {
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: if cfg!(windows) {
+            wgpu::Backends::DX12
+        } else {
+            wgpu::Backends::PRIMARY
+        },
+        ..Default::default()
+    });
+    let adapter = block_on(instance.request_adapter(&Default::default())).unwrap();
+    let (device, queue) = block_on(adapter.request_device(&Default::default())).unwrap();
+    let full = Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
+    let screen = Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(8.0, 2.0));
+    for (format, hdr) in [
+        (wgpu::TextureFormat::Rgba16Float, true),
+        (wgpu::TextureFormat::Rgba8Unorm, false),
+    ] {
+        let presenter = sdr_presenter(
+            &adapter,
+            &device,
+            &queue,
+            format,
+            if hdr { 2.5 } else { 1.0 },
+            egui_wgpu::RendererOptions::PREDICTABLE,
+        );
+        // Sixteen texels, all different, drawn one to a pixel in two halves.
+        let value = |i: usize, c: usize| 0.05 + 0.055 * i as f32 + 0.01 * c as f32;
+        let layer = |x0: usize| {
+            let texels: Vec<usize> = (0..2)
+                .flat_map(|y| (0..4).map(move |x| y * 8 + x0 + x))
+                .collect();
+            let uv = [[x0 as f32 / 8.0, 0.0], [(x0 + 4) as f32 / 8.0, 1.0]];
+            if hdr {
+                presenter
+                    .upload(Arc::new(FloatPhoto {
+                        size: [4, 2],
+                        rgba: texels
+                            .iter()
+                            .flat_map(|i| [value(*i, 0), value(*i, 1), value(*i, 2), 1.0])
+                            .collect(),
+                        uv,
+                        reference_white_nits: 203.0,
+                        peak_nits: 1000.0,
+                        origin: ImageOrigin::SceneLinear,
+                    }))
+                    .unwrap()
+            } else {
+                presenter
+                    .upload_sdr_sampled(
+                        [4, 2],
+                        texels
+                            .iter()
+                            .flat_map(|i| {
+                                [0, 1, 2]
+                                    .map(|c| (value(*i, c) * 255.0) as u8)
+                                    .into_iter()
+                                    .chain([255])
+                            })
+                            .collect(),
+                        uv,
+                        true,
+                    )
+                    .unwrap()
+            }
+        };
+        let halves = [layer(0), layer(4)];
+        let cores =
+            [0.0f32, 0.5].map(|x| Rect::from_min_max(egui::pos2(x, 0.0), egui::pos2(x + 0.5, 1.0)));
+        let layers: Vec<_> = halves
+            .iter()
+            .zip(cores)
+            .map(|(layer, core)| (layer, core, 1.0, true))
+            .collect();
+        let plain = draw_with(&presenter, |painter| {
+            assert!(presenter.paint_regions(painter, screen, full, hdr, &layers));
+        });
+        let upright = draw_with(&presenter, |painter| {
+            assert!(presenter.paint_turned(painter, &Turned::upright(screen), hdr, &layers));
+        });
+        assert_eq!(plain, upright, "{format:?}");
+        let half_turn = Turned {
+            origin: screen.max,
+            across: egui::vec2(-8.0, 0.0),
+            down: egui::vec2(0.0, -2.0),
+        };
+        let mut turned = draw_with(&presenter, |painter| {
+            assert!(presenter.paint_turned(painter, &half_turn, hdr, &layers));
+        });
+        assert_ne!(plain, turned, "{format:?}");
+        turned.reverse();
+        assert_eq!(plain, turned, "{format:?}");
     }
 }
 

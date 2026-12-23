@@ -1,7 +1,7 @@
 use super::*;
 
 fn resize(pixels: &[f32], from: [u32; 2], to: [u32; 2], filter: ResizeFilter) -> Vec<f32> {
-    resize_rgb(pixels, from, to, filter, &AtomicBool::new(false)).unwrap()
+    resize_rgb(pixels, from, to, filter, None, &AtomicBool::new(false)).unwrap()
 }
 
 fn grey(width: u32, height: u32, f: impl Fn(u32, u32) -> f32) -> Vec<f32> {
@@ -59,7 +59,7 @@ fn mitchell_overshoots_a_step_less_than_lanczos() {
     let src = grey(400, 4, |x, _| if x < 200 { 0.1 } else { 0.9 });
     let overshoot = |filter| {
         let cancel = AtomicBool::new(false);
-        let out = resize_rgb_with(&src, [400, 4], [100, 4], filter, false, &cancel).unwrap();
+        let out = resize_rgb_with(&src, [400, 4], [100, 4], filter, false, None, &cancel).unwrap();
         let hi = out.iter().copied().fold(f32::MIN, f32::max) - 0.9;
         let lo = 0.1 - out.iter().copied().fold(f32::MAX, f32::min);
         hi.max(lo) / 0.8
@@ -131,8 +131,26 @@ fn a_clamped_lanczos_does_not_ring_under_the_samples_beside_a_glint() {
     });
     let to = [30, 10];
     let cancel = AtomicBool::new(false);
-    let plain = resize_rgb_with(&src, [w, h], to, ResizeFilter::Lanczos3, false, &cancel).unwrap();
-    let clamped = resize_rgb_with(&src, [w, h], to, ResizeFilter::Lanczos3, true, &cancel).unwrap();
+    let plain = resize_rgb_with(
+        &src,
+        [w, h],
+        to,
+        ResizeFilter::Lanczos3,
+        false,
+        None,
+        &cancel,
+    )
+    .unwrap();
+    let clamped = resize_rgb_with(
+        &src,
+        [w, h],
+        to,
+        ResizeFilter::Lanczos3,
+        true,
+        None,
+        &cancel,
+    )
+    .unwrap();
     let min = |v: &[f32]| v.iter().copied().fold(f32::INFINITY, f32::min);
     assert!(
         min(&plain) < 0.0,
@@ -145,13 +163,40 @@ fn a_clamped_lanczos_does_not_ring_under_the_samples_beside_a_glint() {
     assert!(max(&clamped) > 0.5 * max(&plain));
     // A smooth ramp has no ringing to clamp.
     let ramp = grey(w, h, |x, y| 0.1 + 0.01 * x as f32 + 0.003 * y as f32);
-    let a = resize_rgb_with(&ramp, [w, h], to, ResizeFilter::Lanczos3, false, &cancel).unwrap();
-    let b = resize_rgb_with(&ramp, [w, h], to, ResizeFilter::Lanczos3, true, &cancel).unwrap();
+    let a = resize_rgb_with(
+        &ramp,
+        [w, h],
+        to,
+        ResizeFilter::Lanczos3,
+        false,
+        None,
+        &cancel,
+    )
+    .unwrap();
+    let b = resize_rgb_with(
+        &ramp,
+        [w, h],
+        to,
+        ResizeFilter::Lanczos3,
+        true,
+        None,
+        &cancel,
+    )
+    .unwrap();
     for (x, y) in a.iter().zip(&b).skip(3 * 31).take(3 * 28) {
         assert!((x - y).abs() < 1e-6);
     }
     // Mitchell never takes the clamp.
     let m = resize(&src, [w, h], to, ResizeFilter::Mitchell);
-    let m2 = resize_rgb_with(&src, [w, h], to, ResizeFilter::Mitchell, false, &cancel).unwrap();
+    let m2 = resize_rgb_with(
+        &src,
+        [w, h],
+        to,
+        ResizeFilter::Mitchell,
+        false,
+        None,
+        &cancel,
+    )
+    .unwrap();
     assert_eq!(m, m2);
 }

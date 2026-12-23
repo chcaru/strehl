@@ -155,6 +155,8 @@ pub(crate) struct ProcessTheater {
     wheel_edit: Option<f64>,
     primary_destination: Option<Rect>,
     pub(crate) edit_mapping: Option<(Rect, Rect)>,
+    /// Develop and Export: the whole canvas the photograph is fitted into.
+    pub(crate) photo_canvas: Option<Rect>,
     pub(crate) saved_overlay_exclusion: Option<Rect>,
     pub(crate) annotation_mode: bool,
     pub(crate) edit_navigation: bool,
@@ -254,6 +256,7 @@ impl Default for ProcessTheater {
             wheel_edit: None,
             primary_destination: None,
             edit_mapping: None,
+            photo_canvas: None,
             saved_overlay_exclusion: None,
             annotation_mode: false,
             edit_navigation: false,
@@ -2078,6 +2081,7 @@ impl ProcessTheater {
         );
         self.primary_destination = None;
         self.edit_mapping = None;
+        self.photo_canvas = None;
         self.saved_overlay_exclusion = None;
         let p = ui.painter_at(rect);
         p.rect_filled(rect, 0.0, crate::theme::BG);
@@ -2178,6 +2182,7 @@ impl ProcessTheater {
                 rect.max - egui::vec2(10.0, footer),
             )
         };
+        self.photo_canvas = self.photograph_only.then_some(rect);
         let navigable = self.output_space(input).is_some() || input.standalone_photo();
         if final_owned && navigable {
             self.requested_view = None;

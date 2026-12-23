@@ -64,6 +64,7 @@ fn fixture() -> StrehlApp {
         warnings: Vec::new(),
         spots: Default::default(),
         relief: Default::default(),
+        plate: Default::default(),
     });
     app
 }

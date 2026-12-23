@@ -125,6 +125,7 @@ fn bounded_photo_paint_attachment_and_detachment_preserve_zoomed_panned_bounds()
         warnings: Vec::new(),
         spots: Default::default(),
         relief: Default::default(),
+        plate: Default::default(),
     });
     let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
     while editor.photo_paint().is_none() {

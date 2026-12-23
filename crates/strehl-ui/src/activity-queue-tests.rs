@@ -294,6 +294,8 @@ fn a_queued_requests_dust_dots_survive_a_restart() {
     };
     let mut with_dots = request("captures/dusty");
     with_dots.recipe.as_mut().unwrap().ground_spots = vec![spot.clone()];
+    let plate = strehl_edit::Plate::from_view([600, 400], [300.0, 200.0], [500.0, 750.0], -61.7);
+    with_dots.recipe.as_mut().unwrap().plate = Some(plate);
     let mut queue = StackQueue::default();
     queue
         .enqueue(
@@ -319,6 +321,12 @@ fn a_queued_requests_dust_dots_survive_a_restart() {
         .map(|item| item.request.recipe.as_ref().unwrap().ground_spots.clone())
         .collect();
     assert_eq!(spots, vec![Vec::new(), vec![spot]]);
+    // And its plate (lane qf-plate).
+    let plates: Vec<_> = loaded
+        .items()
+        .map(|item| item.request.recipe.as_ref().unwrap().plate)
+        .collect();
+    assert_eq!(plates, [None, Some(plate)]);
 }
 
 /// Lane spot-tool, round 5: a queue without dots never removes a queue dots
