@@ -249,7 +249,7 @@ timings; then the install.
 | **The three switches together on the CPU fold** | Jewel beetle, pass 2, the three switches and `STREHL_GPU_FOLD=off`: the master must be `e3b8fffc57b26915` |
 | **A real window** | The installed desktop opened by hand on the close-up: Checks, zoom, one export, a normal close |
 | **Smoothness** of zoom, pan and scrub | The same window on the jewel beetle's pass 2, this candidate against candidate 24, frame times recorded |
-| **The two bright discs on the dragonfly** | The dragonfly with the rule, 200 px round `dfly-disc-1` (6772,1247) and `dfly-disc-2` ([qf-hazerule.md](qf-hazerule.md)), unset beside it: a cure, or the owner's word |
+| **The two bright discs on the dragonfly** | The dragonfly with the rule, 200 px round 6772,1247 and 7819,1412 (section "Harms" of [qf-hazerule.md](qf-hazerule.md)), unset beside it: a cure, or the owner's word |
 | **The cost** (rule 51) | `timing-1.txt` and `timing-2.txt` |
 
 ### Known limits, no change planned
