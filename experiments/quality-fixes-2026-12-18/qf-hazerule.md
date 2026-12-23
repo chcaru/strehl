@@ -1,7 +1,9 @@
 # Relative evidence across planes, built into the fold
 
-> **Status, 2026-12-22: design decided, nothing built, nothing run on a picture.** The pass lines and
-> the scripts of the first test are committed. No switch exists. The default picture does not change.
+> **Status, 2026-12-22: design decided, stage 0b run, nothing built.** In the replay the form a fold can
+> compute holds every pass line, with 2 nodes an octave and levels 2 to the base. One control that was meant
+> to be worse held them too, so the test does not show that the finer details of the form matter. No switch
+> exists. The default picture does not change. Author-run, not reviewed.
 
 Lane `impl/qf-hazerule`, from main `f3b9660e6`, row `quality-fixes-qf-hazerule-2026-12-22`.
 
@@ -43,28 +45,85 @@ device (+10 %), about 0.2 s a render, no extra file read.
 
 Also decided: one M for both half-stacks and the full stack; the rule stays off in the lateral-colour
 preview; region repair, session fusion and the hull per level are refused at first with the switch on. The
-levels (2 to 4, or 2 to the base) are chosen by the replay.
+levels (2 to 4, or 2 to the base) were left to the replay below.
 
-## Stage 0b: is the approximation good enough? Not run yet
+## Stage 0b: is the approximation good enough?
 
-C keeps M exact but applies the power only at the nodes. The first test holds that form against the exact
-rule in the review's replay, before any Rust.
+C keeps M exact but applies the power only at the nodes. This test holds that form against the exact rule in
+the review's replay, before any Rust. The three crops are the jewel beetle's: r0 flakes, r1 rim, r2 ground.
+`expected-before-stage-0b.txt` was committed first (`e54e89039`). All figures are MEASURED unless marked.
 
-- `qf-hazerule/expected-before-stage-0b.txt`: the pass lines, the order of the runs and what kills the form.
-  Committed before any run on the crops.
+**Result: the form is not killed. 2 nodes an octave suffice, and levels 2 to the base are taken.**
+
+| Line (limit, for 2 nodes to the base) | Exact, to base | 2 nodes, to base | Exact, 2 to 4 | 2 nodes, 2 to 4 |
+| --- | --- | --- | --- | --- |
+| 1. E on the 406 unjudged blocks (0.11) | 0.105 | **0.103** | 0.119 | 0.117 (limit 0.129) |
+| 1. Light off there (0.052) | 0.047 | **0.046** | 0.060 | 0.061 (limit 0.065) |
+| 2. Held blocks further off (2 %) | 0.46 % | **0.44 %** | 0.35 % | 0.36 % |
+| 2. Black px, r0 / r1 / r2 (2 % over exact) | 4889 / 15343 / 6748 | **4684 / 15335 / 6754** | 5412 / 14604 / 6264 | 5196 / 14619 / 6262 |
+| 2. Ground, median and 99.9 %, against exact (2 %) | | **0.02 %, 0.01 %** | | under 0.01 % |
+| 2. Light within 12 px outside the outline (1.02) | | **1.000** | | 1.000 |
+| 3. Held blocks over half the noise from exact (5 %) | | **0.17 %** | | 0.17 % |
+| 3. Lines along M, widest of nine (0.5 %) | | **0.03 %** | | 0.03 % |
+| 4. Placebos, 10 and 20 planes off | | **fail** | fail | fail |
+
+The default: E 0.203, light off 0.145, black 9559 / 15116 / 6213. Four nodes an octave hold every line too
+(E 0.103 and 0.117) and give nothing more that these measures see.
+
+- **The replay gives the review's figures again**: 406 and 5217 blocks, all black counts to the pixel, light
+  0.0474. E is 0.1051. The line said 0.10 within 0.005, so by the letter it is missed by 0.0001. The review had
+  printed a rounded number; its own unrounded one, worked out again from its files, is 0.1050.
+- **Levels.** To the base and 2 to 4 differ by 0.013 in E and 0.015 in light off, both over the limits for
+  "equal". To the base is better in both. Its price: 1.4 % more black px than the default in r1 and 8.7 % more
+  in r2, where levels 2 to 4 have 3.3 % fewer and 0.8 % more. A whole picture has to show whether that is seen.
+- **The base weighed once** as a fold can do it (`reduce(w6)` times g) equals the review's two forms: E 0.105 and
+  light 0.047 in all three.
+- **Placebos.** 87 to 96 % of the held blocks end further off, and E of the blocks under 0.6 is 0.36 to 0.48
+  against 0.36 and 0.37 in the default.
+- **By eye**, four of the six windows where 2 nodes to the base differ most from the exact rule: marks beside bright things, no line that follows a
+  contour of M in the skin (`crops/`, with captions).
+
+### The control that did not fail
+
+Two nodes WITHOUT the split between them were meant to be worse. They crossed no line (E 0.104; 0.23 % of held
+blocks over half the noise). By the rule written beforehand that reads "**not told apart**": these measures
+cannot show that the split is needed. Three controls were then added, written down before they ran
+(`expected-before-after.txt`, `1cc5c4602`), but after main was seen:
+
+| Control, levels 2 to the base | E | Light off | Lines |
+| --- | --- | --- | --- |
+| one node an octave, no split | 0.104 | 0.046 | holds all |
+| tail counted as r = 0.25 | 0.127 | 0.071 | crosses 1 and 2 |
+| tail counted as r = 0.4, broken on purpose | 0.168 | 0.129 | crosses 1, 2 and 3 |
+
+So the lines can be crossed, and what matters is how far down the tail is put, not how fine the nodes are. The
+tail at r = 1/16 must stay. A coarser form might save memory; that is ARGUED, and this is one capture. The line
+for lines along M was crossed by made pictures only, by no arm on the crops.
+
+### The lower ramp (0.35 to 0.7), for information
+
+2 nodes to the base: E 0.103, light off 0.043. Each arm is held against the exact rule at the same ramp. Black
+px in r0 cross their line: 3771 against at most 3696, and at levels 2 to 4 by 3 px, 4308 against 4305. That is
+still under the count at the ramp taken here (4684 and 5196). A yardstick: the exact rule at levels 2 to 4 with
+r0 0.4 instead of 0.5 crosses the same line, 5643 against 5520.
+
+### Files
+
 - `qf-hazerule/scripts/slots.py`: the node form as the fold would compute it, planes in order, single
-  precision, two half-stacks that are joined.
-- `run0b.py` runs the arms and prints the lines; `diff.py` makes the difference pictures.
+  precision, two half-stacks that are joined. `run0b.py` runs the arms and prints the lines; `diff.py` makes
+  the difference pictures; `selfcheck.py` tries both on made arrays (`selfcheck.txt`).
 - `rule.py`, `prep.py`, `locked.py` and `guard.py` are copies from the review of `qf-haze` (`408b8cc7f`). The
   first lines of `rule.py` say what was changed.
-
-MEASURED on made arrays only (`qf-hazerule/selfcheck.txt`): at power 16 and r0 0.5 the node form acts like
-the exact rule with r0 between 0.40 and 0.53, or 0.46 and 0.52 with four nodes an octave. The review passed
-0.35, 0.5 and 0.8. The order of the planes and the split into halves change the result by at most 0.0004 DN
-on bands of 400 DN. Under the ramp the result is today's, to the bit.
+- `qf-hazerule/tables/`: what the runs printed and their figures. `lines.txt` has every arm and every line.
+- On made arrays the node form acts like the exact rule with r0 between 0.40 and 0.53, or 0.46 and 0.52 with
+  four nodes an octave. The order of the planes and the split into halves change the result by at most
+  0.0004 DN on bands of 400 DN. Under the ramp the result is today's, to the bit.
 
 ## Not done
 
-Everything after that: the runs on the crops, the switch in the CPU fold and the device fold, unset renders
+This judged the approximation, not the rule, on one capture on which the rule was tuned. The replay leaves out
+the site lift and is not the device.
+
+Everything after that: the switch in the CPU fold and the device fold, unset renders
 with unchanged bytes, the whole jewel beetle. Before any default: other subjects, an independent review and
 timings.
