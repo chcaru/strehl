@@ -1,0 +1,37 @@
+{
+ "subject": "second beetle",
+ "step": 24.0,
+ "peek of 9 frames": {
+  "planes_placed": 115,
+  "error_median_abs_units": 21.9,
+  "error_p90_units": 50.3,
+  "error_p90_steps": 2.09,
+  "control_shuffled_median_abs": 621.5,
+  "order_kept": 1.0,
+  "gaps_real": 16,
+  "gaps_found": 9,
+  "gaps_false": 15
+ },
+ "peek of 17 frames": {
+  "planes_placed": 115,
+  "error_median_abs_units": 14.3,
+  "error_p90_units": 35.7,
+  "error_p90_steps": 1.49,
+  "control_shuffled_median_abs": 595.3,
+  "order_kept": 1.0,
+  "gaps_real": 16,
+  "gaps_found": 11,
+  "gaps_false": 6
+ },
+ "peek of 30 frames": {
+  "planes_placed": 115,
+  "error_median_abs_units": 16.4,
+  "error_p90_units": 41.6,
+  "error_p90_steps": 1.73,
+  "control_shuffled_median_abs": 599.5,
+  "order_kept": 1.0,
+  "gaps_real": 16,
+  "gaps_found": 12,
+  "gaps_false": 8
+ }
+}

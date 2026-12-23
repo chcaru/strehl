@@ -1,0 +1,30 @@
+second beetle | long capture | n 131 | share 0.669 | iou None | missed None | cuts None false None | depth (33966.0, 36126.0)
+second beetle | survey | n 1 | share 0.502 | iou 0.751 | missed 0.249 | cuts [1, 8] false 0 | depth None
+second beetle | survey | n 2 | share 0.292 | iou 0.437 | missed 0.563 | cuts [2, 8] false 0 | depth (33628.0, 36373.0)
+second beetle | survey | n 3 | share 0.502 | iou 0.75 | missed 0.25 | cuts [4, 8] false 0 | depth (33628.0, 36373.0)
+second beetle | survey | n 5 | share 0.652 | iou 0.975 | missed 0.025 | cuts [6, 8] false 0 | depth (34310.0, 36373.0)
+second beetle | survey | n 7 | share 0.663 | iou 0.99 | missed 0.009 | cuts [8, 8] false 0 | depth (34115.0, 35918.0)
+second beetle | survey | n 9 | share 0.665 | iou 0.993 | missed 0.006 | cuts [8, 8] false 0 | depth (34018.0, 36026.0)
+second beetle | survey | n 13 | share 0.665 | iou 0.994 | missed 0.005 | cuts [8, 8] false 0 | depth (34115.0, 36135.0)
+second beetle | survey | n 17 | share 0.666 | iou 0.995 | missed 0.004 | cuts [8, 8] false 0 | depth (34018.0, 36026.0)
+second beetle | survey | n 31 | share 0.667 | iou 0.995 | missed 0.003 | cuts [8, 8] false 0 | depth (33920.0, 36113.0)
+second beetle | survey | n 84 | share 0.667 | iou 0.995 | missed 0.004 | cuts [8, 8] false 0 | depth (33920.0, 36113.0)
+second beetle | look3, 1.6 s, focus 36231 | n 1 | share 0.252 | iou 0.377 | missed 0.623 | cuts [0, 8] false 0 | depth None
+second beetle | look3, 6 s, focus 36231 | n 1 | share 0.09 | iou 0.135 | missed 0.865 | cuts [0, 8] false 0 | depth None
+second beetle | look3, 25 s, focus 36231 | n 1 | share 0.0 | iou 0.0 | missed 1.0 | cuts [0, 8] false 0 | depth None
+second beetle | coarse | n 14 | share 0.427 | iou 0.638 | missed 0.362 | cuts [1, 8] false 0 | depth (36231.0, 36231.0)
+second beetle | fine | n 7 | share 0.617 | iou 0.92 | missed 0.079 | cuts [4, 8] false 0 | depth (33631.0, 36231.0)
+second beetle | look1, 1.6 s, focus 59523 | n 1 | share 0.054 | iou 0.026 | missed 0.973 | cuts [3, 8] false 3 | depth None
+second beetle | look1, 6 s, focus 59523 | n 1 | share 0.173 | iou 0.097 | missed 0.888 | cuts [4, 8] false 3 | depth None
+second beetle | look1, 25 s, focus 59523 | n 1 | share 0.391 | iou 0.209 | missed 0.726 | cuts [5, 8] false 2 | depth None
+first beetle | long capture | n 107 | share 0.764 | iou None | missed None | cuts None false None | depth (57395.0, 61445.0)
+first beetle | jsurvey | n 1 | share 0.349 | iou 0.456 | missed 0.544 | cuts [2, 5] false 0 | depth None
+first beetle | jsurvey | n 2 | share 0.155 | iou 0.204 | missed 0.796 | cuts [4, 5] false 0 | depth (57974.0, 61429.0)
+first beetle | jsurvey | n 3 | share 0.643 | iou 0.842 | missed 0.158 | cuts [3, 5] false 0 | depth (57974.0, 61429.0)
+first beetle | jsurvey | n 5 | share 0.715 | iou 0.936 | missed 0.064 | cuts [4, 5] false 0 | depth (57974.0, 61429.0)
+first beetle | jsurvey | n 7 | share 0.718 | iou 0.94 | missed 0.06 | cuts [4, 5] false 0 | depth (57974.0, 61429.0)
+first beetle | jsurvey | n 9 | share 0.721 | iou 0.943 | missed 0.057 | cuts [4, 5] false 0 | depth (57974.0, 61429.0)
+first beetle | jsurvey | n 13 | share 0.723 | iou 0.947 | missed 0.053 | cuts [4, 5] false 0 | depth (57974.0, 61138.0)
+first beetle | jsurvey | n 17 | share 0.724 | iou 0.948 | missed 0.052 | cuts [4, 5] false 0 | depth (57974.0, 61213.0)
+first beetle | jsurvey | n 33 | share 0.722 | iou 0.945 | missed 0.055 | cuts [4, 5] false 0 | depth (57974.0, 61321.0)
+first beetle | jsurvey | n 88 | share 0.721 | iou 0.944 | missed 0.056 | cuts [4, 5] false 0 | depth (57974.0, 61306.0)
