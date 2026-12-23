@@ -79,10 +79,7 @@ fn fingerprint() -> &'static str {
     FP.get_or_init(|| {
         let mut vars: Vec<(String, String)> = std::env::vars_os()
             .filter_map(|(k, v)| Some((k.into_string().ok()?, v.to_string_lossy().into_owned())))
-            .filter(|(k, _)| {
-                k.to_ascii_uppercase().starts_with("STREHL_")
-                    && !IGNORED.iter().any(|i| i.eq_ignore_ascii_case(k))
-            })
+            .filter(|(k, _)| in_fingerprint(k))
             .collect();
         vars.sort();
         let mut text = format!(
@@ -95,6 +92,12 @@ fn fingerprint() -> &'static str {
         }
         sha256_hex(text.as_bytes())
     })
+}
+
+/// Whether the fingerprint names this variable.
+pub(crate) fn in_fingerprint(k: &str) -> bool {
+    k.to_ascii_uppercase().starts_with("STREHL_")
+        && !IGNORED.iter().any(|i| i.eq_ignore_ascii_case(k))
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {

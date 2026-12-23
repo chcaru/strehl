@@ -1060,6 +1060,17 @@ mod tests {
         }
     }
 
+    /// Rule 52: what is kept under the settings' key keeps a render with the
+    /// rule of relative evidence apart from one without it.
+    #[test]
+    fn the_kept_keys_name_relative_evidence() {
+        use strehl_core::pyramid::COARSE_EVIDENCE_ENV as ENV;
+        let key = |env: &[(String, String)]| refinement_key_of("b1", &[], env, &[], None);
+        let on = (ENV.to_string(), "relative".to_string());
+        assert_ne!(key(&[on]), key(&[]));
+        assert!(crate::highlight_fusion::plan_journal::in_fingerprint(ENV));
+    }
+
     /// A kept refinement reads back to the bit, and "none applied" reads
     /// back as none, not as nothing kept.
     #[test]
