@@ -211,8 +211,40 @@ On 156285ce5 (MEASURED):
   strehl-ui; for strehl-cli it stops only in files that this lane did not change.
 - **Not run:** `byte-freeze`. It pins stacking renders, and no stacking code was changed.
 
+## After the review
+
+The independent review found the tool fit to join, and fit to install after one change. Made on
+0416ea375:
+
+- **A word of doubt.** When the outline reaches the photograph's edge (within 6 px on a full-size
+  photograph), or is under 2 % of the picture, the panel says so in orange above the choice of the head:
+  "Do not trust this suggestion yet: ...", with the reason. Nothing is taken away; every control still
+  works. Seen on the review's two photographs, [the jewel beetle](qf-plate/shots/doubt-beetle.png) and
+  [the dragonfly's wings](qf-plate/shots/doubt-wings.png). The good
+  [green-gold scarab](qf-plate/shots/doubt-none-green-gold.png) shows no such line (VERIFIED, one
+  screenshot each). The path at the top of the beetle's screenshot says "dragonfly" because the
+  check borrows that stack's record.
+- **A word when a crop goes.** If a new frame removes the crop that an older build left beside the plate,
+  the tool says that it was removed and that undo brings it back. After the undo it says that the crop is
+  there again.
+- **Six tests, one for each break the review asked about.** Each fails on the review's own break and
+  passes on the head (MEASURED): the angle of a straightened crop as saved, the direction of the slider,
+  the fade across a tilted edge, and the plate in a saved version, in an archive and in a new stack. The
+  tests of the new words also fail when the words are taken out.
+
+On the head (MEASURED): strehl-edit, every test passed; strehl-ui, 2,086 passed,
+0 failed, 66 ignored. Without a plate the green-gold scarab,
+HDR and Web, is again the same whole files as candidate 24's (command line `ae432e0c7060a6bb`).
+The example `lightwarn-read` of strehl-cli does not compile on this base. That is not from this lane, and
+it was left alone.
+
+Not done: the review notes that the capture's own outline would be a better source where the key's is
+doubtful. Today the key's still wins.
+
 ## Limits
 
+- **The word of doubt is a rule of two numbers.** An outline that is wrong but clear of the edge and large
+  enough still gets no such word.
 - **The suggested axis is a start, not a verdict.** On the weevil it is 1.1 degrees from the trial's
   angle, and the seam between the wing cases asks for a little more still. Type the angle over it.
 - In all three photographs the first end happened to be the head. That is chance; the tool says nothing.
@@ -232,7 +264,8 @@ render would remove the loss; what it would take and what it is worth is in the 
 
 ## To repeat
 
-Scripts in [qf-plate/scripts/](qf-plate/scripts/), run on scratch copies with a dead-end capture
+The breaks: `breaks.py`; the words on real photographs: `after.py`. Scripts in
+[qf-plate/scripts/](qf-plate/scripts/), run on scratch copies with a dead-end capture
 setting: `run.py same`, `place`, `plates`, `edge` and `old`; `against.py` for the trial; `tilt.py` for
 the lit and the tilted edge; `shots.py` for the pictures. They import the lane's lock helper, which is
 not kept here, and the paths of the library and the published files are blanked.

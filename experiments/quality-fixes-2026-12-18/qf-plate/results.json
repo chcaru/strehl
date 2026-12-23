@@ -888,5 +888,18 @@
   "lit beyond the edge, glitter-weevil": 0,
   "lit within 8 px of the edge, green-scarab": 149,
   "lit beyond the edge, green-scarab": 0
+ },
+ "after the review: same green-gold-scarab": {
+  "cli": "ae432e0c7060a6bb2dda13c989d35e49d4862bd9881c9dd842a0d9e28cad7bc1",
+  "HDR": {
+   "equal": true,
+   "bytes": 23211125,
+   "sha256": "de7f311f34936d587b8e2d78106cbcb0063f5b154c92c04cd2a62dc74b8c55fe"
+  },
+  "Web": {
+   "equal": true,
+   "bytes": 1963157,
+   "sha256": "1d8ba855c5f42e329f2abbc5d4e754d6c98ae2f5f35e894561aaca4a024b0f66"
+  }
  }
 }
