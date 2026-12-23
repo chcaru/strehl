@@ -1364,11 +1364,11 @@ The points above and in sections 35 and 38 are hunt log entries Q72 to Q75.
 - **Not exercised after the install:** the installed desktop was not opened, and no transfer went through the new
   receiver.
 
-# Candidate 24 (2026-12-22, in progress): candidate 23 plus lanes qf-specks, qf-hotsites and qf-lightwarn
+# Candidate 24 (2026-12-22): candidate 23 plus lanes qf-specks, qf-hotsites and qf-lightwarn
 
 Branch `impl/qf-c24`, made from main of 2026-12-22 (`24641cb80`). All three lanes are off when their switches are
 unset. Not part of it: `STREHL_HIGHLIGHT_VARIANCE` and `STREHL_PYRAMID_COARSE_LIMIT`.
-**Not a candidate yet:** the whole test suites, clippy, the desktop checks and the package are still to come (section 48).
+**Installed on the PC on 2026-12-22** (section 51). What is owed before either switch is a default: section 52.
 
 ## 42. What was taken, and what was added
 
@@ -1480,7 +1480,7 @@ input was unchanged afterwards. The lowest available memory was 25.0 GB, over th
 
 **Independently read: fit for the package as it is, with both switches off by default** (the addendum "Stage 2b" to
 `reviews/qf-specks.md`, `2dd8daa42`, on the review's branch). With both unset no key, file or picture can move. What the
-reader wants before a default is in section 48.
+reader wants before a default is in section 52.
 
 Asked for by the reader of section 43 and by the root. Every point acts **only when a switch is on**. With both unset
 the kept keys are the same text as before: the added part is empty (tests; the plain key of the fields is checked).
@@ -1622,9 +1622,108 @@ runs of candidate 23 first, and run again.
   minute on the root's word. Neither wrote a master. Its 135 planes on the CPU fold are at the edge of this PC's memory
   beside any other work, and a second stack would add little.
 
-## 48. Owed
+## 48. Tests, clippy and fmt against main (MEASURED; `chain24.sh`, `clippy24.sh`, `tests24.sh`, `stage2-tests.txt`)
 
-- Tests, clippy and fmt against main; the desktop checks; the package.
+Main is `24641cb80`, unpacked into a tree and a target folder of its own. The candidate is the tree of `7c0ec48d5`.
+
+| Crate | Tests, candidate | Tests, main | clippy, both sides | fmt, both sides |
+| --- | --- | --- | --- | --- |
+| strehl-cli | 760 passed, 13 failed | 726 passed, 14 failed | the same 32 places | 327 places |
+| strehl-core | 1,166 passed | not run | the same 44 places | 81 places |
+| strehl-raw | 58 passed | not run | clean | 4 places |
+| strehl-ui | 2,060 passed | 2,046 passed | clean | clean |
+| strehl-gpu / edit / plugin / raw-codec | 9 / 256 / 36 / 30 passed | not run | not run | not run |
+| strehl-capture | 308 passed, 1 failed | see below | not run | not run |
+
+- **The candidate adds no failure and no finding.** The 13 failures of `strehl-cli` are main's: 2 gatefloor, 5 m194f and
+  6 m194g research tests, which need private files.
+- **Unsteady on main, for a later hygiene pass:**
+  - `independent_candidate_layout_and_source_power` (`strehl-cli`, m194d) failed on main and passed on the candidate.
+    Section 35 saw the same.
+  - `hold::tests::a_stalled_holder_is_told_truly` (`strehl-capture`) failed in the candidate's suite. The candidate does
+    not touch that crate. Run alone it failed 1 of 3 times on the candidate and 1 of 8 on main.
+- The three lanes had brought one clippy finding, a very complex type in a test of the light warning. `7c0ec48d5` names
+  the type; it is test code only.
+- `strehl-cli` and `strehl-raw` ran without their examples (section 42).
+- **The older clippy findings are left as they are** (`results/clippy-older.txt` lists the 76 places). Many are
+  mechanical, but not all: the negated comparisons decide what happens to a sample that is not a number, one asks for a
+  smaller enum in the merge, and others are research code that is not called. The rule for this pass was to leave all if any needs
+  thought.
+
+## 49. The package (MEASURED; `package-gpu.txt`, `results/ledger.txt`)
+
+Built from the clean commit `7c0ec48d5` with `scripts/package-desktop.ps1`. **Identity `desktop-f39d9882a937b313`.**
+
+| File | SHA-256 | Bytes |
+| --- | --- | --- |
+| `Strehl.exe` | `9fc02e2ab66bd0044ac96a2279e99c2ca6e5d35f2534bd8cd70bd1e91557ea49` | 69,387,776 |
+| `strehl-cli.exe` | `e5fea0399c65025fd9d51fc73b31140f007ab4512b8af25ec7f4938dabf84c64` | 35,249,664 |
+| `strehl-source.zip` | `99adf66d3266846f4fff3abacd55cff8a81a8e23425bb0ce0c5d705d72f5192f` | not noted |
+
+- The package equals its own receipt, 9 of 9 files. Its 1,319 source files equal the worktree's. Against candidate 23's
+  package only the candidate's own source files differ (14 new, 31 changed).
+- The identity is a hash of the source files as they lie on the disk, so line endings count. Six files of the worktree
+  had LF endings and were written again with CRLF, as a checkout on this PC gives them. Their content did not change.
+- Q58: the test hook's text is in neither release program, and is in the test program.
+
+**The package's own pictures.** The packaged `strehl-cli.exe`, device fold, a fresh cache each, settings of section 44:
+
+| Stack | Switches | `master.tiff` | Equal to |
+| --- | --- | --- | --- |
+| Beetle, pass 2 | unset | `66d7ee0917e0b69e` | candidate 23 |
+| Close-up | unset | `cc01f466981193a7` | candidate 23 |
+| Beetle, pass 2 | both | `295402f0af107697` | section 46's builds |
+| Beetle, pass 2 | hot sites | `b3b9a48303f172d9` | section 46's builds |
+| Beetle, pass 1 | specks | `904da938c2817263` | the earlier build's |
+
+All five are equal and no input changed.
+
+## 50. The desktop (MEASURED; `desk24.py`, `shots24.py`, `results/q53.json`, `results/shots.json`)
+
+Every run had a scratch library, cache, settings and `LOCALAPPDATA`. The owner was using the PC, so these are checks of
+results, not timings.
+
+- **Q53:** the command line's Web and HDR exports of the green-gold scarab are byte-equal to the candidate desktop's
+  (1,963,193 and 23,211,161 bytes).
+- **A stack through the desktop:** the close-up, imported and stacked by the candidate desktop without a window, gives
+  `cc01f466981193a7`, the command line's master. All 14 Checks rows are there. The Light row reads "Not measured
+  (four-shot gains only)" on this stack.
+- **The light warning:** the drawn capture fixture shows the header "Light changed" and the sentence with the planes and
+  the amounts (`results/crops/light-warning-done.png`). It is a fixture; no real capture has raised it in the desktop.
+- **Rule 56** (`round24.py`, `results/round.json`): headless desktops that save on closing, on scratch catalogues. In the
+  order 24, 23, 24 on a catalogue candidate 24 wrote, and 23, 24, 23 on one candidate 23 wrote, every step wrote the file
+  again byte for byte the same.
+  - The check can fail: with another format number candidate 24 refuses the file, says so and keeps it. That desktop
+    then did not close by itself and was stopped by its process id. Whether candidate 23 does the same was not tried.
+  - Not in these catalogues: the kept restoration notes of section 39.
+  - The `r56` block of `results/shots.json` compared nothing (an offscreen picture saves no file) and is not a result.
+- **Not run:** smoothness of zoom, pan and scrub, before and after; a real window.
+
+## 51. Installed (2026-12-22; MEASURED; `install24.py`, `results/install.json`)
+
+**Installed on the PC at 21:16**, on the owner's word, which covers stopping his capture receiver for it. Before: the
+install folder equal to candidate 23's receipt and the package to its own, 9 of 9 each.
+
+- The receiver was off for about 6 seconds (stopped 21:16:21, back by 21:16:27), on the same port, with the same command
+  line and no window.
+- After: the install folder equals candidate 24's receipt, 9 of 9, checked twice; `strehl-cli --version` prints
+  `desktop-f39d9882a937b313`. Neither switch is set for the user or the machine.
+- **What holds an install** (new in `install24.py`; `split-test.py` tries it on planted lists): the quiet flag; a
+  transfer; a game; not exactly one receiver of the install folder; any other Strehl program that runs from the install
+  folder; a `Strehl.exe` from any folder that has a titled window. A lane's own `strehl.exe` from scratch, without a
+  window, does not hold it. The script waits until all hold at once, and only then stops the receiver.
+- **Roll-back copies kept:** candidate 23 as `Strehl-backup-20261222-c23-desktop-86ea3d4578ae6eba` (9 of 9 against its
+  receipt) and candidate 22's of section 41. Candidate 21's is deleted.
+- **To roll back:** with no desktop open, stop the receiver, copy the files of candidate 23's folder over the install
+  folder, and start the receiver with its start script.
+- **Not exercised after the install:** the installed desktop was not opened, and no transfer went through the new
+  receiver.
+
+The Pi is not part of this candidate: its host still runs candidate 16's programs.
+
+## 52. Owed
+
+- Smoothness of the desktop before and after; the installed desktop opened once (sections 50 and 51).
 - Timings not made: section 46, "Not timed".
 
 **Before either switch is on by default:**

@@ -1,0 +1,5 @@
+# Candidate 24: the test suites, each a job of its own under the lock (6 threads). head = 0ef198b79's code, base = 24641cb80.
+run t-head-cli 20 C:/PROGRA~1/Git/bin/bash.exe C:/strehl-scratch/impl/qf-c24/tests24.sh run head strehl-cli
+run t-head-ui 20 C:/PROGRA~1/Git/bin/bash.exe C:/strehl-scratch/impl/qf-c24/tests24.sh run head strehl-ui
+run t-base-cli 20 C:/PROGRA~1/Git/bin/bash.exe C:/strehl-scratch/impl/qf-c24/tests24.sh run base strehl-cli
+run t-base-ui 20 C:/PROGRA~1/Git/bin/bash.exe C:/strehl-scratch/impl/qf-c24/tests24.sh run base strehl-ui

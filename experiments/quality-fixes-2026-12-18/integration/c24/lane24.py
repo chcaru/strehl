@@ -19,6 +19,7 @@ LOCKS = pathlib.Path('C:/strehl-scratch/impl/locks')
 FLAG_MINE = os.environ.get('C24_FLAG_IS_MINE') == '1'      # the root raised the quiet flag for this lane (its word, 2026-12-22)
 LOCK, QUEUE, QUIET = LOCKS / 'gpu.lock', LOCKS / 'queue', LOCKS / 'quiet.flag'
 EXE = {'mine': 'C:/strehl-scratch/impl/qf-c24/bin/strehl.exe',                 # the build under check: copy it here, record its commit
+       'pkg': 'C:/strehl-scratch/impl/qf-c24/package/c24/strehl-cli.exe',      # the package's own command line, the file that would be installed
        'specks': 'C:/strehl-scratch/impl/qf-review-specks/bin/strehl-review.exe',  # cef8a211c, before the keys were mended
        'c23': 'C:/strehl-scratch/impl/integration/c23/package/strehl-cli.exe'}
 ENV = dict(STREHL_UI_PROGRESS='1', STREHL_GPU_FOLD='auto', STREHL_TEMPORAL_ENERGY='off', STREHL_DEPTH_MAP='on',
