@@ -493,15 +493,17 @@ feather, or leave a note. **Before** temporarily shows the original rendering; U
 these edits. Recipes save beside the result, preserving the original image.
 
 **A photograph's saved files.** Beside a photograph `<name>.tiff` (a result's is
-`result`) Develop keeps up to three files: `<name>.strehl-edits.json`, the edits;
-`<name>.strehl-ground-spots.json`, the dust dots cleared to the ground; and
-`<name>.strehl-relief.json`, the Relief strength. A version or a recovery record
-keeps its own copies. The dots' and Relief's files are replaced or removed only
+`result`) Develop keeps up to four files: `<name>.strehl-edits.json`, the edits;
+`<name>.strehl-ground-spots.json`, the dust dots cleared to the ground;
+`<name>.strehl-relief.json`, the Relief strength; and `<name>.strehl-plate.json`, a
+crop and straighten frame that an older build's crop cannot hold (a quarter turn, or
+a frame past the photograph's edge). A version or a recovery record keeps its own
+copies. The dots', Relief's and the plate's files are replaced or removed only
 when this session read or wrote them; one changed by another program while the
 photograph was open is kept as it is and the save is refused, with the edits kept
 for recovery. A file a later build wrote keeps the fields this build does not
-know. Older builds open the photograph without a warning: they leave Relief's file
-alone, and those with the dust tool (from 2026-12-14) may rewrite the dots' file
+know. Older builds open the photograph without a warning: they leave Relief's and
+the plate's files alone and show the photograph without them, and those with the dust tool (from 2026-12-14) may rewrite the dots' file
 without a later build's fields.
 
 **Dust on the black ground.** With the measured ground key on (Backdrop,
@@ -516,6 +518,22 @@ in its own file, `<name>.strehl-ground-spots.json`, and listed in **Layers** as
 **Ground spots**. The master is never changed. A dots file that another program
 changed after the photograph opened is kept as it is: the save is refused and the
 edits are kept for recovery.
+
+**Crop and straighten: a plate.** The frame stands upright and the photograph turns
+beneath it. Drag outside the frame to turn, its sides and corners to size it (Alt
+sizes about the centre), inside it to move it; the wheel looks closer, a double click
+fits. The strip above the canvas has quarter turns, a half turn and a typed angle;
+the inspector has the shape (**2:3**, **4:5**, **1:1**, the photograph's own, or
+free), upright or wide, and typed sides and centre. The frame may pass the
+photograph: what is added is pure black, the ground key's black, and where the ground
+is not keyed the tool says that the edge may show. **Suggest from the subject's
+outline** reads the outline from the ground key, or from the capture, and draws its
+long axis. Which end is the head is never guessed: click that end on the photograph
+(or its name under **Head**), and it is turned up, with the frame placed on the
+outline by one margin, **Outline fills**. The margin and the shape are kept for the
+next photograph. Every suggestion can be dragged or typed over, and the switch turns
+them off. A drag moves a preview; the photograph is developed again once, on release.
+**Reset** goes back to the whole photograph.
 
 **Relief** (Light, under **Glints**) opens the darks of the subject's body while
 the brightest quarter keeps its light: pits, hair roots and the cuticle between

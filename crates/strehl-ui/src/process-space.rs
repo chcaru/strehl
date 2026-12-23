@@ -159,6 +159,9 @@ impl ProcessSpace {
     pub(crate) fn set_photo_paint(&mut self, paint: Option<crate::photo_viewport::PhotoPaint>) {
         self.theater.set_photo_paint(paint);
     }
+    pub(crate) fn photo_canvas(&self) -> Option<Rect> {
+        self.theater.photo_canvas
+    }
     pub(crate) fn edit_mapping(&self) -> Option<(Rect, Rect)> {
         self.theater.edit_mapping
     }

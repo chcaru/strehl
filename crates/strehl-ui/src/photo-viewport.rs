@@ -10,7 +10,7 @@
 //! is sharp at every zoom up to native, and shows true pixels beyond it.
 use crate::{
     development_job::{DevelopmentJob, DevelopmentToken},
-    hdr_display::{FloatPhoto, PhotoLayer, PhotoPresenter},
+    hdr_display::{FloatPhoto, PhotoLayer, PhotoPresenter, Turned},
 };
 use eframe::egui::{self, Color32, Pos2, Rect, TextureHandle, Vec2};
 use std::{
@@ -368,6 +368,81 @@ impl PhotoPaint {
             }
             shapes
         })
+    }
+
+    /// [`Self::paint`] with the photograph turned on screen (crop and
+    /// straighten): the same tiles, each a quad the device turns. `canvas` is
+    /// the part of the screen to fill.
+    pub(crate) fn paint_turned(&self, painter: &egui::Painter, turned: &Turned, canvas: Rect) {
+        let aperture = turned.aperture(canvas);
+        if !aperture.is_positive() {
+            return;
+        }
+        let ppp = painter.ctx().pixels_per_point();
+        let square = turned.square();
+        let side = turned.across.length();
+        let (shown, covered) = self.shown_tiles(painter.ctx(), aperture);
+        let nearest = |tile: &TilePaint| {
+            square
+                && tile.stride == 1
+                && side * tile.uv.width() * ppp / tile.size[0].max(1) as f32 >= 0.999
+        };
+        let everything = Rect::from_min_max(Pos2::ZERO, egui::pos2(1.0, 1.0));
+        let mut painted = false;
+        if let (Some(presenter), Some(overview)) = (&self.presenter, &self.layer) {
+            let base = if covered { Rect::NOTHING } else { everything };
+            let mut layers = vec![(overview, base, 1.0, false)];
+            layers.extend(shown.iter().filter_map(|(tile, alpha)| {
+                tile.layer
+                    .as_ref()
+                    .map(|layer| (layer, tile.core, *alpha, nearest(tile)))
+            }));
+            painted = presenter.paint_turned(painter, turned, self.hdr, &layers);
+        }
+        if !painted {
+            if !covered || shown.iter().any(|(tile, _)| tile.texture.is_none()) {
+                turned.quad(painter, self.overview.id(), everything, everything, 1.0);
+            }
+            for (tile, alpha) in &shown {
+                if let Some(texture) = &tile.texture {
+                    turned.quad(painter, texture.id(), tile.uv, tile.core, *alpha);
+                }
+            }
+        }
+        if let Some(export) = &self.export {
+            export.paint_turned(painter, turned);
+        }
+        if let Some(done) = self.progress {
+            paint_progress(painter, canvas, done);
+        }
+    }
+
+    /// The tiles `aperture` shows with their opacity, and whether one level
+    /// covers it alone.
+    fn shown_tiles(&self, ctx: &egui::Context, aperture: Rect) -> (Vec<(&TilePaint, f32)>, bool) {
+        let now = Instant::now();
+        let visible: Vec<(&TilePaint, f32)> = self
+            .tiles
+            .iter()
+            .filter(|tile| tile.core.intersect(aperture).is_positive())
+            .map(|tile| {
+                let age = now.saturating_duration_since(tile.published);
+                (
+                    tile,
+                    (age.as_secs_f32() / REVEAL.as_secs_f32()).clamp(0.0, 1.0),
+                )
+            })
+            .filter(|(_, alpha)| *alpha > 0.0)
+            .collect();
+        if visible.iter().any(|(_, alpha)| *alpha < 1.0) {
+            request_paced_repaint(ctx, FRAME_DELAY);
+        }
+        let base = covering_stride(&visible, aperture);
+        let shown = visible
+            .into_iter()
+            .filter(|(tile, _)| base.is_none_or(|stride| tile.stride <= stride))
+            .collect();
+        (shown, base.is_some())
     }
 
     fn paint_development(&self, painter: &egui::Painter, destination: Rect, aperture: Rect) {

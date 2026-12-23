@@ -395,6 +395,7 @@ pub(crate) fn inline_slider(
 ) -> SliderOutput {
     let (lo, hi) = (*range.start(), *range.end());
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 13.0), Sense::click_and_drag());
+    crate::frame_trace::mark_target(ui.ctx(), crate::frame_trace::Target::Scrub, rect);
     let painter = ui.painter();
     let mid = rect.center().y;
     hairline(
@@ -787,6 +788,8 @@ pub(crate) enum Icon {
     Eye,
     Chevron,
     Export,
+    TurnLeft,
+    TurnRight,
 }
 
 pub(crate) fn icon(painter: &egui::Painter, rect: Rect, kind: Icon, color: Color32) {
@@ -808,6 +811,24 @@ pub(crate) fn icon(painter: &egui::Painter, rect: Rect, kind: Icon, color: Color
             line(&[(6.0, 12.0), (8.0, 14.0), (10.0, 12.0)]);
             line(&[(4.0, 6.0), (2.0, 8.0), (4.0, 10.0)]);
             line(&[(12.0, 6.0), (14.0, 8.0), (12.0, 10.0)]);
+        }
+        Icon::TurnLeft | Icon::TurnRight => {
+            // Three quarters of a ring with its arrow, mirrored for left.
+            let side = if kind == Icon::TurnRight { 1.0 } else { -1.0 };
+            let at = |deg: f32, r: f32| {
+                let (sin, cos) = deg.to_radians().sin_cos();
+                (8.0 + side * r * sin, 8.5 - r * cos)
+            };
+            let arc: Vec<(f32, f32)> = (0..=18)
+                .map(|i| at(-200.0 + 15.0 * i as f32, 5.0))
+                .collect();
+            line(&arc);
+            let tip = at(70.0, 5.0);
+            line(&[
+                (tip.0 - side * 3.4, tip.1 - 1.2),
+                tip,
+                (tip.0 + side * 1.4, tip.1 - 3.4),
+            ]);
         }
         Icon::Crop => {
             line(&[(4.0, 1.5), (4.0, 12.0), (14.5, 12.0)]);

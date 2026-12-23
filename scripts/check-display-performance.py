@@ -303,7 +303,9 @@ def prepare_fixture(run, catalog_path, output):
     optional = [photo.with_suffix(".strehl-edits.json"), run / "master.tiff",
                 run / "confidence.tiff",
                 # Relief's own file beside the edits (lane relief).
-                photo.with_suffix(".strehl-relief.json")]
+                photo.with_suffix(".strehl-relief.json"),
+                # The plate's own file (lane qf-plate).
+                photo.with_suffix(".strehl-plate.json")]
     paths = sorted(required | {path for path in optional if path.is_file()})
     protected = {str(path): digest(path) for path in paths}
     fixture = output / "fixture"

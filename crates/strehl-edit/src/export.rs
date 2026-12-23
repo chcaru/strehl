@@ -159,6 +159,9 @@ pub struct ExportReport {
     pub resized_from: Option<[u32; 2]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub crop: Option<crate::Crop>,
+    /// The frame when it is a plate; it is in effect before `crop`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plate: Option<crate::Plate>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub sharpened: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -290,7 +293,7 @@ fn export_image_inner(
         "destination already exists: {}",
         path.display()
     );
-    let layout = Layout::new(image, recipe.crop.as_ref(), settings.resize.as_ref())?;
+    let layout = Layout::for_recipe(image, recipe, settings.resize.as_ref())?;
     ensure!(
         extras.coverage.is_none() || !layout.resized(),
         "transparent coverage cannot be resized yet; export it at full size"
@@ -348,6 +351,7 @@ fn export_image_inner(
         hdr_metadata,
         resized_from: layout.resized().then_some(layout.developed),
         crop: recipe.crop,
+        plate: recipe.plate,
         sharpened: staged.as_ref().is_some_and(|s| s.sharpened),
         scale_bar: staged.and_then(|s| s.scale_bar),
         metadata: written,
@@ -378,7 +382,7 @@ pub fn gain_map_renditions(
     image.validate_source_repairs(recipe)?;
     let cancel = AtomicBool::new(false);
     let extras = ExportExtras::default();
-    let layout = Layout::new(image, recipe.crop.as_ref(), settings.resize.as_ref())?;
+    let layout = Layout::for_recipe(image, recipe, settings.resize.as_ref())?;
     let stages = Stages::new(recipe, &settings, &layout, None)?;
     let knee = GamutKnee::for_picture(image, settings.color_space);
     let sdr_knee = GamutKnee::for_picture(image, OutputColorSpace::Srgb);
@@ -456,6 +460,20 @@ fn tiff_description(settings: &ExportSettings, recipe: &DevelopmentRecipe) -> Re
         )?;
         return Ok(format!("{text}\nStrehl Relief: {:.2}", recipe.relief));
     }
+    // A plate is not in the recipe's JSON either.
+    if let Some(plate) = recipe.plate.filter(|_| settings.embed_recipe) {
+        let text = tiff_description(
+            settings,
+            &DevelopmentRecipe {
+                plate: None,
+                ..recipe.clone()
+            },
+        )?;
+        return Ok(format!(
+            "{text}\nStrehl Plate: {}",
+            serde_json::to_string(&plate)?
+        ));
+    }
     Ok(match (described.is_empty(), settings.embed_recipe) {
         (true, false) => colour,
         (true, true) => format!(
@@ -528,7 +546,7 @@ fn save_sdr(path: &Path, job: &Job<'_>) -> Result<(Option<StageReport>, Vec<Stri
             let alpha = job.extras.coverage.map(|mask| {
                 (0..height)
                     .flat_map(|y| (0..width).map(move |x| (x, y)))
-                    .map(|(x, y)| mask[layout.nearest(image, x, y)])
+                    .map(|(x, y)| layout.covered(image, mask, x, y))
                     .collect::<Vec<u8>>()
             });
             (pixels, alpha, None)

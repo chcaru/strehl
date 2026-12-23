@@ -33,6 +33,7 @@ fn fixture() -> StrehlApp {
         warnings: Vec::new(),
         spots: Default::default(),
         relief: Default::default(),
+        plate: Default::default(),
     });
     app.editor.recipe.regions.push(RegionAdjustment {
         id: "reflection".into(),

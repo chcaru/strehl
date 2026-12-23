@@ -729,6 +729,38 @@ that file could not be read. `set_develop` keeps the current Relief.
 {"expected_revision":12,"command":{"operation":"set_relief","strength":1.0}}
 ```
 
+### Crop and straighten: `set_plate` and `place_plate`
+
+`set_plate` sets Develop's crop and straighten frame: `center` and `size` in the
+photograph's pixels (`size` is the finished picture's) and `turn_deg`, how far the
+picture is turned clockwise (0 when omitted). The frame may pass the photograph, where
+it is pure black. Without `frame` it is the whole photograph, unturned. A frame no
+older crop can hold lives in `<name>.strehl-plate.json` beside the edits, never in
+`development`; `set_develop` keeps it unless it brings another `crop`.
+
+`place_plate` places the frame on the subject's outline with one end of its long axis
+up. `other_end` says which end is the head: look first, it is never guessed. `fill`
+(the share of the frame the outline fills, 0.2 to 1) and `aspect` (`2:3`, `4:5`, `1:1`,
+`photo`, `free`) are kept for the next photograph, as the tool keeps them. The first
+call on a photograph may be refused while the outline is read; send it again.
+
+Both are one undo step and need `expected_revision`. A snapshot's `plate` reports the
+frame in effect (`own_file` when the plate's file holds it), the outline once read (its
+axis, clockwise from up, both ends, and its box at the present turn; `doubt` says why it
+should not be trusted when it reaches the photograph's edge or is under 2 % of it), the
+margin, the shape, `held` when the plate's file could not be used, and `note` when a
+change of the frame removed a crop that an older build had left beside the plate.
+
+```json
+{"expected_revision":12,"command":{"operation":"set_plate","frame":{"center":[4616.1,3220.5],"size":[6762,10143],"turn_deg":-0.7}}}
+{"expected_revision":12,"command":{"operation":"place_plate","other_end":false,"fill":0.84,"aspect":"2:3"}}
+```
+
+For a screenshot of the tool, `screenshot --route develop --crop-tool STATE` opens it:
+`open`, `head` or `other-head` (that end of the outline turned up), or `turning=DEG` (as
+it looks while the photograph is being turned; nothing is saved). `head` and `other-head`
+save the frame as any edit is saved: use a copy of the run.
+
 ## Measure smoothness: input-to-frame-out traces (U63)
 
 `--input-script SCRIPT.json --frame-trace OUT.json`, beside `--screenshot` or

@@ -39,6 +39,9 @@ pub mod learned_scene_asset;
 pub mod learned_store;
 mod metadata;
 mod neighbourhood;
+mod plate;
+#[path = "plate-outline.rs"]
+mod plate_outline;
 mod publish;
 mod recipe;
 mod relief;
@@ -90,6 +93,11 @@ pub use image::{
 };
 pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;
+pub use plate::{
+    PLATE_FILL, PLATE_FILL_RANGE, PLATE_FORMAT, PLATE_MAX_AREA, PLATE_MAX_SIDE, Plate, PlateFile,
+    lowest_terms, plate_path, plate_size,
+};
+pub use plate_outline::{OutlineSource, SubjectOutline, outline_from_polygon, subject_outline};
 pub use recipe::{
     AdaptiveParameters, AdaptiveToneRange, Adjustments, Backdrop, BackdropKey, Crop,
     DevelopmentRecipe, GLINT_BODY_CAP, GLINTS_RANGE, HdrSettings, Heal, MAX_HEALS,

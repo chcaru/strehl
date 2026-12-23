@@ -136,6 +136,7 @@ fn app() -> StrehlApp {
         warnings: Vec::new(),
         spots: Default::default(),
         relief: Default::default(),
+        plate: Default::default(),
     });
     let path = PathBuf::from("unopened-test-result.tiff");
     app.result = Some(path.clone());

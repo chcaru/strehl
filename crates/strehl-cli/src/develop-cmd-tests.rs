@@ -415,6 +415,68 @@ fn side_files_apply_relief_beside_the_recipe() {
     );
 }
 
+/// A plate beside the recipe (lane qf-plate): refused without a choice, applied
+/// with `--side-files` as the library applies it, left out on purpose.
+#[test]
+fn side_files_apply_the_plate_beside_the_recipe() {
+    let (dir, image) = setup("plate");
+    let recipe = dir.path("result.strehl-edits.json");
+    std::fs::write(
+        &recipe,
+        serde_json::to_vec(&DevelopmentRecipe::default()).unwrap(),
+    )
+    .unwrap();
+    let photo = [image.width, image.height];
+    let plate = strehl_edit::Plate::from_view(
+        photo,
+        photo.map(|n| f64::from(n) * 0.5),
+        [f64::from(photo[1]), f64::from(photo[0]) + 10.0],
+        91.0,
+    );
+    let file = strehl_edit::plate_path(&recipe);
+    std::fs::write(
+        &file,
+        serde_json::to_vec(&strehl_edit::PlateFile::new(plate)).unwrap(),
+    )
+    .unwrap();
+    let recipe = recipe.to_string_lossy().into_owned();
+    let (input, out) = (dir.text("master.tiff"), dir.text("silent.png"));
+    let refused = run(&parse(&[&input, "--out", &out, "--recipe", &recipe]).unwrap())
+        .expect_err("a plate left out without a word");
+    assert!(format!("{refused:#}").contains("the plate"), "{refused:#}");
+    let with = develop(&dir, "with.png", &["--recipe", &recipe, "--side-files"]);
+    let direct = dir.path("direct.png");
+    strehl_edit::export_image(
+        &direct,
+        &image,
+        &DevelopmentRecipe {
+            plate: Some(plate),
+            ..Default::default()
+        },
+        &ExportSettings {
+            format: ExportFormat::Png,
+            hdr: false,
+            color_space: OutputColorSpace::Srgb,
+            ..Default::default()
+        },
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(with, std::fs::read(&direct).unwrap());
+    let without = develop(
+        &dir,
+        "without.png",
+        &["--recipe", &recipe, "--without-side-files"],
+    );
+    assert_eq!(without, before(&dir, "then.png", &image, ExportFormat::Png));
+    std::fs::write(&file, b"{\"format\":2}").unwrap();
+    let out = dir.text("newer.png");
+    assert!(
+        run(&parse(&[&input, "--out", &out, "--recipe", &recipe, "--side-files"]).unwrap())
+            .is_err()
+    );
+}
+
 /// The review of 2026-12-20: a dots' or Relief's file beside `--recipe` that
 /// the options would leave out stops the command, unless it is left out on
 /// purpose; nothing is written.

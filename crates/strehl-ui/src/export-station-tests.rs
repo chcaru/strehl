@@ -150,11 +150,16 @@ fn a_batch_writes_every_file_through_one_job_with_a_phase_per_file() {
         (0, 3, BatchPhase::Preparing)
     );
     assert_eq!(start.caption(), "File 1 of 3 · Web · preparing");
+    let plate = strehl_edit::Plate {
+        turns: 1,
+        ..strehl_edit::Plate::whole()
+    };
     let context = BatchContext {
         job: job(),
         recipe_json: b"{\"version\":1}".to_vec(),
         ground_spots: Vec::new(),
         relief: 0.0,
+        plate: Some(plate),
         um_per_px: None,
         date: None,
         version: None,
@@ -169,6 +174,14 @@ fn a_batch_writes_every_file_through_one_job_with_a_phase_per_file() {
     assert_eq!(
         std::fs::read(&archive.path).unwrap(),
         std::fs::read(&master).unwrap()
+    );
+    let BatchOutput::Archive { recipe, .. } = &archive.output else {
+        panic!("the archive's output");
+    };
+    assert_eq!(
+        crate::edit_workspace::plate::load_plate(recipe).unwrap(),
+        Some(plate),
+        "the archive keeps the plate"
     );
     // Every file of the batch names Strehl (h-develop): the Web JPEG in its
     // Exif and XMP, the Print TIFF in its Software tag, and the Archive, a

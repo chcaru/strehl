@@ -13,6 +13,7 @@ use crate::{
     export::check_cancel,
     gamut::GamutKnee,
     image::srgb_encode,
+    plate::PlateMap,
     resample::{Resize, catmull_rom, resize_rgb},
     scale_bar::{Burn, ScaleBarReport, burn_scale_bar, scale_bar_font},
     sharpen::{Coding, sharpen},
@@ -37,6 +38,9 @@ pub(crate) enum Geometry {
         sin: f64,
         half: [f64; 2],
     },
+    /// A plate: a frame a crop cannot express. What lies past the photograph
+    /// is the sample 0, 0, 0, the ground key's own black.
+    Plate(PlateMap),
 }
 
 pub(crate) struct Layout {
@@ -45,9 +49,36 @@ pub(crate) struct Layout {
     pub developed: [u32; 2],
     /// Final size.
     pub output: [u32; 2],
+    /// The developed pixels the photograph fills, `[x0, y0, x1, y1)`, when a
+    /// frame passes its edge squarely. The resize and the sharpening then end
+    /// at that edge, as they do for a frame that stops there, so black beside
+    /// the photograph never changes a pixel of it. `None` everywhere else.
+    pub photo: Option<[u32; 4]>,
 }
 
 impl Layout {
+    /// The recipe's frame: its plate, else its crop, else the photograph.
+    pub fn for_recipe(
+        image: &LinearImage,
+        recipe: &DevelopmentRecipe,
+        resize: Option<&Resize>,
+    ) -> Result<Self> {
+        let Some(plate) = &recipe.plate else {
+            return Self::new(image, recipe.crop.as_ref(), resize);
+        };
+        plate.check(image.width, image.height)?;
+        let developed = plate.output_size(image.width, image.height);
+        let map = plate.map(image.width, image.height);
+        Ok(Self {
+            geometry: Geometry::Plate(map),
+            developed,
+            output: resize
+                .and_then(|r| r.target(developed))
+                .unwrap_or(developed),
+            photo: map.photo_area(image.width, image.height, developed),
+        })
+    }
+
     pub fn new(image: &LinearImage, crop: Option<&Crop>, resize: Option<&Resize>) -> Result<Self> {
         let (geometry, developed) = match crop {
             None => (Geometry::Full, [image.width, image.height]),
@@ -90,6 +121,7 @@ impl Layout {
             geometry,
             developed,
             output,
+            photo: None,
         })
     }
 
@@ -127,15 +159,23 @@ impl Layout {
                     ],
                 )
             }
+            Geometry::Plate(map) => plate_sample(image, map, x, y),
         }
     }
 
-    /// Source pixel index for a developed pixel, for masks (nearest).
-    pub fn nearest(&self, image: &LinearImage, x: u32, y: u32) -> usize {
+    /// The mask's value for a developed pixel (nearest). What a plate adds
+    /// past the photograph is opaque.
+    pub fn covered(&self, image: &LinearImage, mask: &[u8], x: u32, y: u32) -> u8 {
+        self.nearest(image, x, y).map_or(255, |i| mask[i])
+    }
+
+    /// Source pixel index for a developed pixel, for masks (nearest); `None`
+    /// past the photograph.
+    fn nearest(&self, image: &LinearImage, x: u32, y: u32) -> Option<usize> {
         let (w, h) = (image.width as usize, image.height as usize);
         match self.geometry {
-            Geometry::Full => y as usize * w + x as usize,
-            Geometry::Window { x0, y0 } => (y0 + y) as usize * w + (x0 + x) as usize,
+            Geometry::Full => Some(y as usize * w + x as usize),
+            Geometry::Window { x0, y0 } => Some((y0 + y) as usize * w + (x0 + x) as usize),
             Geometry::Turned {
                 centre,
                 cos,
@@ -145,13 +185,110 @@ impl Layout {
                 let d = [f64::from(x) + 0.5 - half[0], f64::from(y) + 0.5 - half[1]];
                 let px = (centre[0] + cos * d[0] - sin * d[1]).floor() as i64;
                 let py = (centre[1] + sin * d[0] + cos * d[1]).floor() as i64;
-                py.clamp(0, h as i64 - 1) as usize * w + px.clamp(0, w as i64 - 1) as usize
+                Some(py.clamp(0, h as i64 - 1) as usize * w + px.clamp(0, w as i64 - 1) as usize)
+            }
+            Geometry::Plate(map) => {
+                let [px, py] = match map {
+                    PlateMap::Placed {
+                        x0,
+                        y0,
+                        frame,
+                        turns,
+                    } => PlateMap::placed(x0, y0, frame, turns, i64::from(x), i64::from(y)),
+                    PlateMap::Tilted { .. } => tilted(map, x, y).map(|v| v.floor() as i64),
+                };
+                ((0..w as i64).contains(&px) && (0..h as i64).contains(&py))
+                    .then(|| py as usize * w + px as usize)
             }
         }
     }
 
+    /// [`Self::photo`] on the final picture's pixels.
+    fn photo_output(&self) -> Option<[u32; 4]> {
+        let area = self.photo?;
+        let [x0, x1] =
+            crate::resample::resized_span([area[0], area[2]], self.developed[0], self.output[0]);
+        let [y0, y1] =
+            crate::resample::resized_span([area[1], area[3]], self.developed[1], self.output[1]);
+        Some([x0, y0, x1, y1])
+    }
+
     pub fn resized(&self) -> bool {
         self.output != self.developed
+    }
+}
+
+/// The photograph position under the centre of a tilted plate's pixel.
+#[inline]
+fn tilted(map: PlateMap, x: u32, y: u32) -> [f64; 2] {
+    let PlateMap::Tilted {
+        centre,
+        cos,
+        sin,
+        half,
+        turns,
+    } = map
+    else {
+        return [f64::NAN; 2];
+    };
+    let d = crate::plate::unturn(
+        [f64::from(x) + 0.5 - half[0], f64::from(y) + 0.5 - half[1]],
+        turns,
+    );
+    [
+        centre[0] + cos * d[0] - sin * d[1],
+        centre[1] + sin * d[0] + cos * d[1],
+    ]
+}
+
+/// A plate's sample. The kernel repeats the photograph's edge pixels, as a
+/// crop's does, so a pixel of the photograph is the same whether the frame
+/// stops at the edge or goes past it; the edge itself is one pixel of ramp
+/// into black. The coordinate stays on the photograph, so the look at the
+/// edge carries on into the added black.
+#[inline]
+fn plate_sample(image: &LinearImage, map: PlateMap, x: u32, y: u32) -> ([f32; 3], [f32; 2]) {
+    let size = [f64::from(image.width), f64::from(image.height)];
+    let uv = |p: [f64; 2]| -> [f32; 2] {
+        std::array::from_fn(|i| (p[i].clamp(0.5, size[i] - 0.5) / size[i]) as f32)
+    };
+    match map {
+        PlateMap::Placed {
+            x0,
+            y0,
+            frame,
+            turns,
+        } => {
+            let [px, py] = PlateMap::placed(x0, y0, frame, turns, i64::from(x), i64::from(y));
+            if (0..i64::from(image.width)).contains(&px)
+                && (0..i64::from(image.height)).contains(&py)
+            {
+                image.raw_uv(py as usize * image.width as usize + px as usize)
+            } else {
+                ([0.0; 3], uv([px as f64 + 0.5, py as f64 + 0.5]))
+            }
+        }
+        PlateMap::Tilted { .. } => {
+            let p = tilted(map, x, y);
+            let inside = (0..2)
+                .map(|i| p[i].min(size[i] - p[i]) + 0.5)
+                .fold(1.0f64, f64::min);
+            if inside <= 0.0 {
+                return ([0.0; 3], uv(p));
+            }
+            let mut raw = catmull_rom(
+                &image.pixels,
+                image.width,
+                image.height,
+                p[0] - 0.5,
+                p[1] - 0.5,
+            );
+            if inside < 1.0 {
+                raw = raw.map(|v| v * inside as f32);
+                return (raw, uv(p));
+            }
+            (raw, [(p[0] / size[0]) as f32, (p[1] / size[1]) as f32])
+        }
     }
 }
 
@@ -297,7 +434,7 @@ pub(crate) fn develop_buffer(
     let alpha = coverage.map(|mask| {
         (0..h)
             .flat_map(|y| (0..w).map(move |x| (x, y)))
-            .map(|(x, y)| mask[layout.nearest(image, x, y)])
+            .map(|(x, y)| layout.covered(image, mask, x, y))
             .collect()
     });
     Ok(Buffer {
@@ -348,6 +485,7 @@ pub(crate) fn run_stages(
             buffer.size,
             layout.output,
             stages.filter,
+            layout.photo,
             cancel,
         )?;
         buffer.size = layout.output;
@@ -365,6 +503,7 @@ pub(crate) fn run_stages(
             buffer.size,
             settings,
             coding,
+            layout.photo_output(),
             |p| space.luminance(p),
             cancel,
         )?;

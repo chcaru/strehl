@@ -1,0 +1,16 @@
+stern today      lost 2.062 dimmed 1.969 seen0 0.000 seen3 0.002 black 99.979 dots0 0.000 lit0 0.000 dots3 0.396 lit3 0.000
+stern pieces     lost 0.615 dimmed 0.726 seen0 0.000 seen3 0.000 black 99.979 dots0 0.000 lit0 0.000 dots3 0.396 lit3 0.000
+jav   today      lost 0.759 dimmed 4.436 seen0 0.513 seen3 0.759 black 99.838 dots0 1.574 lit0 0.021 dots3 1.799 lit3 0.114
+jav   pieces     lost 0.008 dimmed 1.217 seen0 0.000 seen3 0.008 black 99.838 dots0 1.574 lit0 0.021 dots3 1.799 lit3 0.114
+gs    today      lost 2.369 dimmed 0.640 seen0 0.000 seen3 2.224 black 98.872 dots0 0.484 lit0 0.176 dots3 0.627 lit3 0.266
+gs    pieces     lost 2.339 dimmed 0.555 seen0 0.000 seen3 2.196 black 98.871 dots0 0.484 lit0 0.176 dots3 0.627 lit3 0.355
+gw    today      lost 1.641 dimmed 0.712 seen0 0.000 seen3 0.918 black 99.967 dots0 0.151 lit0 0.011 dots3 0.182 lit3 0.022
+gw    pieces     lost 1.600 dimmed 0.527 seen0 0.000 seen3 0.879 black 99.967 dots0 0.151 lit0 0.011 dots3 0.182 lit3 0.022
+dfly  today      lost 1.972 dimmed 8.325 seen0 1.904 seen3 1.972 black 87.439 dots0 0.038 lit0 6.124 dots3 0.038 lit3 10.960
+dfly  pieces     lost 0.316 dimmed 2.539 seen0 0.271 seen3 0.316 black 87.439 dots0 0.038 lit0 6.198 dots3 0.038 lit3 11.062
+ggs   today      lost 2.176 dimmed 0.281 seen0 0.001 seen3 0.142 black 99.981 dots0 0.098 lit0 0.000 dots3 0.221 lit3 0.006
+ggs   pieces     lost 2.116 dimmed 0.245 seen0 0.001 seen3 0.133 black 99.981 dots0 0.098 lit0 0.000 dots3 0.221 lit3 0.006
+sternB today      lost 2.485 dimmed 2.430 seen0 0.000 seen3 0.004 black 99.815 dots0 0.373 lit0 0.001 dots3 0.621 lit3 0.056
+sternB pieces     lost 1.017 dimmed 0.848 seen0 0.000 seen3 0.001 black 99.815 dots0 0.373 lit0 0.001 dots3 0.621 lit3 0.056
+u3hs  today      lost 2.008 dimmed 6.737 seen0 1.566 seen3 2.007 black 99.885 dots0 2.408 lit0 0.010 dots3 2.661 lit3 0.076
+u3hs  pieces     lost 0.020 dimmed 1.137 seen0 0.004 seen3 0.020 black 99.885 dots0 2.408 lit0 0.010 dots3 2.661 lit3 0.076

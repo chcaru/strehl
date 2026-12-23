@@ -1,0 +1,85 @@
+{
+ "A": {
+  "base groups": 132,
+  "base verdicts": {
+   "pass": 131,
+   "demote": 1
+  },
+  "base slipped": [],
+  "retake asked": [
+   [
+    71,
+    "witness tiles disagree locally by 0.53 px at p99 (limit 0.51): motion, a focus slip or a wrong member"
+   ]
+  ],
+  "member light, largest step from the first": 0.006905663657489569,
+  "smear flagged": 1,
+  "1/3 s": {
+   "groups": 66,
+   "verdicts": {
+    "demote": 2,
+    "pass": 64
+   },
+   "reasons": {
+    "witness pairs misregistered": 1,
+    "none": 64,
+    "offsets": 1
+   },
+   "offsets not nominal": 1,
+   "pinned most": 4581
+  },
+  "1/30 s": {
+   "groups": 66,
+   "verdicts": {
+    "demote": 35,
+    "pass": 31
+   },
+   "reasons": {
+    "offsets": 8,
+    "offsets unmeasurable (too little scene structure)": 17,
+    "witness pairs misregistered": 8,
+    "none": 31,
+    "witness tiles disagree locally": 2
+   },
+   "offsets not nominal": 9,
+   "pinned most": 0
+  }
+ },
+ "B": {
+  "base groups": 169,
+  "base verdicts": {
+   "pass": 169
+  },
+  "base slipped": [],
+  "retake asked": [],
+  "member light, largest step from the first": 0.007555499880409822,
+  "smear flagged": 0,
+  "1/3 s": {
+   "groups": 85,
+   "verdicts": {
+    "pass": 85
+   },
+   "reasons": {
+    "none": 85
+   },
+   "offsets not nominal": 0,
+   "pinned most": 4514
+  },
+  "1/30 s": {
+   "groups": 85,
+   "verdicts": {
+    "pass": 51,
+    "demote": 34
+   },
+   "reasons": {
+    "none": 51,
+    "offsets unmeasurable (too little scene structure)": 1,
+    "witness pairs misregistered": 10,
+    "witness tiles disagree locally": 22,
+    "offsets": 1
+   },
+   "offsets not nominal": 1,
+   "pinned most": 0
+  }
+ }
+}

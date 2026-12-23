@@ -111,13 +111,13 @@ pub struct DevelopArgs {
     /// desktop's "ground pockets" switch off); the default is robust.
     #[arg(long, requires = "seed_ground_key")]
     pub ground_largest_only: bool,
-    /// Read the dust dots' file and Relief's file beside `--recipe`, as the
+    /// Read the dust dots', Relief's and the plate's files beside `--recipe`, as the
     /// desktop does on opening; any such file that cannot be read stops.
     /// Without this option or `--without-side-files`, the command stops when
     /// such a file exists (`--relief` counts as a choice about Relief's).
     #[arg(long, requires = "recipe")]
     pub side_files: bool,
-    /// Leave out the dots' and Relief's files beside `--recipe` on purpose:
+    /// Leave out the dots', Relief's and the plate's files beside `--recipe` on purpose:
     /// the picture is then not the one Develop shows.
     #[arg(long, requires = "recipe", conflicts_with = "side_files")]
     pub without_side_files: bool,
@@ -138,17 +138,19 @@ Not followed from the desktop:
     XMP CreateDate, where the desktop writes its local zone; give
     --utc-offset-minutes (AVIF carries no zone).";
 
-/// The dots' or Relief's file beside `edits` that these options would leave
-/// out without a word, as an error naming the way out.
+/// The dots', Relief's or plate's file beside `edits` that these options would
+/// leave out without a word, as an error naming the way out.
 fn refuse_silent_drop(args: &DevelopArgs, edits: &Path) -> Result<()> {
     if args.side_files || args.without_side_files {
         return Ok(());
     }
     let spots = strehl_edit::ground_spots_path(edits);
     let relief = strehl_edit::relief_path(edits);
+    let plate = strehl_edit::plate_path(edits);
     let left_out: Vec<String> = [
         (spots.exists(), "the dust dots", &spots),
         (relief.exists() && args.relief.is_none(), "Relief", &relief),
+        (plate.exists(), "the plate", &plate),
     ]
     .into_iter()
     .filter(|(found, ..)| *found)
@@ -228,7 +230,7 @@ fn read_preset(path: &Path, name: &str) -> Result<ImagePreset> {
     Ok(preset)
 }
 
-/// The dots' and Relief's files beside `edits`, applied as the desktop's
+/// The dots', Relief's and plate's files beside `edits`, applied as the desktop's
 /// Develop applies readable ones on opening.
 fn apply_side_files(edits: &Path, frame: [u32; 2], recipe: &mut DevelopmentRecipe) -> Result<()> {
     let spots = strehl_edit::ground_spots_path(edits);
@@ -249,6 +251,16 @@ fn apply_side_files(edits: &Path, frame: [u32; 2], recipe: &mut DevelopmentRecip
             serde_json::from_slice(&std::fs::read(&relief)?).context("reading Relief's file")?;
         file.validate()?;
         recipe.relief = file.relief;
+    }
+    let plate = strehl_edit::plate_path(edits);
+    if plate.exists() {
+        let file: strehl_edit::PlateFile =
+            serde_json::from_slice(&std::fs::read(&plate)?).context("reading the plate's file")?;
+        file.validate()?;
+        if let Some(plate) = &file.plate {
+            plate.check(frame[0], frame[1])?;
+        }
+        recipe.plate = file.plate;
     }
     Ok(())
 }

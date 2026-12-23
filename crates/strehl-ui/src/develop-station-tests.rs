@@ -108,13 +108,7 @@ fn painting_a_stroke_makes_a_depth_repair_from_the_chosen_planes() {
 #[test]
 fn finishing_intents_edit_the_recipe_and_view_intents_do_not() {
     let mut editor = editor();
-    let crop = Crop {
-        min: [0.1, 0.1],
-        max: [0.9, 0.8],
-        angle_deg: 2.0,
-    };
     for intent in [
-        DevelopIntent::SetCrop(Some(crop)),
         DevelopIntent::AddHeal(auto_heal([0.5, 0.5], [0.01, 0.015])),
         DevelopIntent::SetBackdrop(Some(Backdrop {
             threshold: 0.012,
@@ -129,7 +123,6 @@ fn finishing_intents_edit_the_recipe_and_view_intents_do_not() {
         assert!(editor.apply_develop(&intent, 1.0).unwrap(), "{intent:?}");
         assert_ne!(editor.revision, revision, "{intent:?} changed nothing");
     }
-    assert_eq!(editor.recipe.crop, Some(crop));
     assert_eq!(editor.recipe.heals.len(), 1);
     let note = editor.recipe.regions.last().unwrap();
     assert_eq!(layers::region_kind(note), layers::LayerKind::Note);
@@ -188,27 +181,6 @@ fn geometry_helpers_stay_inside_the_photograph() {
         let heal = auto_heal(center, [0.02, 0.03]);
         heal.validate().unwrap();
     }
-    let drag = CropDrag {
-        grip: CropGrip::Sides(1, 1),
-        start: Crop {
-            min: [0.2, 0.2],
-            max: [0.6, 0.6],
-            angle_deg: 5.0,
-        },
-        origin: [0.0, 0.0],
-    };
-    let crop = drag_crop(drag, [5000.0, 5000.0], [1000, 800]);
-    assert!(crop.fits(1000, 800), "{crop:?}");
-    crop.validate().unwrap();
-    let moved = drag_crop(
-        CropDrag {
-            grip: CropGrip::Body,
-            ..drag
-        },
-        [-900.0, 0.0],
-        [1000, 800],
-    );
-    assert!(moved.fits(1000, 800) && moved.min[0] >= 0.0, "{moved:?}");
 }
 
 #[test]
@@ -225,7 +197,7 @@ fn the_histogram_counts_luminance_and_names_the_clipping() {
     assert_eq!(dark.caption(), "shadows 50 % below 1 %");
 }
 
-fn view<'a>(
+pub(super) fn view<'a>(
     recipe: &'a DevelopmentRecipe,
     versions: &'a [VersionRow],
     palette: &'a StudioPalette,
@@ -253,6 +225,9 @@ fn view<'a>(
         ground_robust: true,
         spot_status: None,
         relief_held: None,
+        plate_held: None,
+        plate_note: None,
+        plate: None,
     }
 }
 
@@ -548,6 +523,7 @@ fn dusty_editor() -> EditorState {
         warnings: vec![],
         spots: Default::default(),
         relief: Default::default(),
+        plate: Default::default(),
     });
     editor.recipe = recipe;
     editor
@@ -677,6 +653,8 @@ fn the_heal_tool_in_clear_to_ground_mode_raises_a_click_with_its_reach_and_rules
                     before: None,
                     before_paint: None,
                     clipping: None,
+                    paint: None,
+                    surround: Color32::BLACK,
                 },
             )
         })
@@ -696,6 +674,8 @@ fn the_heal_tool_in_clear_to_ground_mode_raises_a_click_with_its_reach_and_rules
                 before: None,
                 before_paint: None,
                 clipping: None,
+                paint: None,
+                surround: Color32::BLACK,
             },
         )
     });

@@ -347,11 +347,15 @@ impl StrehlApp {
         let capture = self.stack.as_ref().map(|s| s.directory.clone());
         if self.develop_subject.as_ref().map(|c| &c.0) != capture.as_ref() {
             self.develop_subject = capture.map(|c| {
-                let has = subject_polygon(&c).is_some();
-                (c, has)
+                let points = match subject_polygon(&c) {
+                    Some(strehl_edit::RegionShape::Polygon { points }) => Some(Arc::new(points)),
+                    _ => None,
+                };
+                (c, points)
             });
+            self.editor.capture_outline = self.develop_subject.as_ref().and_then(|c| c.1.clone());
         }
-        let subject_outline = self.develop_subject.as_ref().is_some_and(|c| c.1);
+        let subject_outline = self.develop_subject.as_ref().is_some_and(|c| c.1.is_some());
         let view = DevelopView {
             subject_outline,
             palette: &palette,
@@ -383,6 +387,10 @@ impl StrehlApp {
             ground_robust: self.controls.settings.ground_robust,
             spot_status: self.editor.spot_status.clone(),
             relief_held: self.editor.relief_held.clone(),
+            plate_held: self.editor.plate_held.clone(),
+            plate_note: self.editor.plate_note(),
+            plate: (self.editor.develop.tool == station::DevelopTool::Crop)
+                .then_some(&self.editor.develop.plate),
         };
         let canvas = &self.editor.develop;
         let panel = &mut self.edit_pane.develop.panel;
@@ -692,7 +700,22 @@ impl StrehlApp {
         }
         let (_, _, um_per_px) = self.develop_subject();
         self.editor.um_per_px = um_per_px;
+        // Crop and straighten's choices are kept with the preferences.
+        let plate = &mut self.editor.develop.plate;
+        if !plate.settings_known {
+            plate.settings = self.shell.prefs.plate;
+            plate.settings_known = true;
+        } else if plate.settings != self.shell.prefs.plate {
+            self.shell.prefs.plate = plate.settings;
+            self.shell.prefs_dirty = true;
+        }
         self.apply_develop_launch(ctx);
+        if self.editor.loaded.is_some()
+            && self.editor.develop.plate.launch.is_some()
+            && let Some(action) = self.editor.develop.plate.launch_action()
+        {
+            self.handle_develop_intents(vec![DevelopIntent::Plate(action)], 0.0);
+        }
         let intents = self.editor.develop.take_intents();
         if !intents.is_empty() {
             let time = ctx.input(|i| i.time);
@@ -1143,6 +1166,7 @@ impl StrehlApp {
                     file.sync_all()?;
                     crate::edit_workspace::write_new_ground_spots(&sidecar, &recipe.ground_spots)?;
                     crate::edit_workspace::write_new_relief(&sidecar, recipe.relief)?;
+                    crate::edit_workspace::plate::write_new_plate(&sidecar, recipe.plate)?;
                 }
                 Ok(output)
             }));
@@ -1290,10 +1314,7 @@ impl StrehlApp {
         let size = self
             .editor
             .recipe
-            .crop
-            .map_or([loaded.image.width, loaded.image.height], |c| {
-                c.output_size(loaded.image.width, loaded.image.height)
-            });
+            .frame_size(loaded.image.width, loaded.image.height);
         let view_name = self
             .editor
             .path
@@ -1997,6 +2018,7 @@ impl StrehlApp {
         let recipe_json = serde_json::to_vec_pretty(&recipe)?;
         let ground_spots = recipe.ground_spots.clone();
         let relief = recipe.relief;
+        let plate = recipe.plate;
         let root = self.catalog.history_root();
         let owner = self.catalog.photo_owner(&guard_path);
         let view = guard_path
@@ -2052,6 +2074,7 @@ impl StrehlApp {
                 recipe_json,
                 ground_spots,
                 relief,
+                plate,
                 um_per_px,
                 date: Some(now),
                 version: version.clone(),

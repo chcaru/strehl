@@ -1,0 +1,11 @@
+Crops of the review of qf-sternocera. x, y: the crop's corner in the frame as shot. Native pixels, one transform for every arm of a sheet (lift.py).
+Sources: C:/strehl-scratch/impl/qf-review-sternocera/out (mine) and C:/strehl-scratch/impl/qf-sternocera/stage-c/out (the author's).
+
+steep.jpg   160 px at 1x, linear master + 2 stops, sRGB curve. Columns: B (step 8), B3 (24), B6 (48), B12 (96), as the program makes them. Places drawn by steep.py before an arm was read.
+            Rows: steepest 5648,1104  5264,1040  6288,2640; outline 5456,848  4368,528  5072,784; depth spans over 48 units 7504,3088  5200,912.
+            In B12 the restoration did not run.
+hot.jpg     100 px at 3x, linear + 5 stops. Columns of each half: B, Bhot (hot-site correction on). Left half, second row: the magenta mark, corner 7758,2276. Right half, third row: a green dotted line taken
+            off dark skin, corner 2128,4280.
+expo.jpg    160 px at 2x, developed (Exposure +3, contrast 20, Highlights -100, Whites -100, vibrance 50, saturation 10, no ground key). Columns: 2.5 s, 10 s (light divided by 3.985). Rows 1760,5920  160,2720  6560,1600:
+            the dark tiles at 2, 25 and 50 % in order of texture.
+square.jpg  60 px at 4x, linear + 2 stops. Columns: default, STREHL_GLINT_LAYER_RING=layer, layer off. Rows 4147,1765  4209,4754  4337,2692 (the author's three glints)  4002,1686 (a hit of filled.py).

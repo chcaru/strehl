@@ -63,6 +63,10 @@ impl EditorState {
     }
 
     pub fn owns_canvas(&self, ctx: &egui::Context) -> bool {
+        if self.develop.tool == crate::develop_station::DevelopTool::Crop {
+            // It pans and zooms by itself, Space included.
+            return true;
+        }
         (self.tool != DrawingTool::Navigate || self.develop.owns_pointer())
             && !ctx.input(|i| i.key_down(Key::Space) || i.modifiers.alt)
     }
@@ -121,7 +125,8 @@ impl EditorState {
         let Some(loaded) = self.loaded.as_ref() else {
             return false;
         };
-        if self.develop.surround_chosen {
+        let crop = self.develop.tool == crate::develop_station::DevelopTool::Crop;
+        if self.develop.surround_chosen && !crop {
             let colour = self.develop.surround.colour();
             let painter = ui.painter().with_clip_rect(clip);
             for band in [
@@ -158,7 +163,14 @@ impl EditorState {
                 .clip_overlay
                 .as_ref()
                 .filter(|o| std::sync::Arc::ptr_eq(&o.image, &loaded.image))
-                .map(|o| &o.texture),
+                .map(|o| &o.texture)
+                .filter(|_| !crop || self.develop.clipping),
+            paint: self.photo_paint().filter(|_| crop),
+            surround: if self.develop.surround_chosen {
+                self.develop.surround.colour()
+            } else {
+                palette.surround
+            },
         };
         self.develop.overlay(ui, image, clip, &view);
         self.develop.owns_pointer()
@@ -208,6 +220,10 @@ impl EditorState {
             self.region_interaction.tool = self.tool;
         }
         if self.develop_overlay(ui, image, clip) {
+            if self.develop.tool == crate::develop_station::DevelopTool::Crop {
+                // The photograph is laid out turned; regions are not.
+                return;
+            }
             self.paint_regions(ui, image, image.intersect(clip));
             return;
         }

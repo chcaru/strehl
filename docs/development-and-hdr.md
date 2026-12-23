@@ -30,6 +30,11 @@ another recipe does not restack or alter the master.
 `--relief S` applies Develop's **Relief** at strength S (0, off, the default, to 1.25; 1 is
 the look it was tuned to). The desktop keeps Relief beside the edits in
 `<name>.strehl-relief.json`, never in the recipe, so a recipe file alone does not carry it.
+A crop and straighten frame with a quarter turn, or past the photograph's edge, is kept the
+same way in `<name>.strehl-plate.json`: `--side-files` reads it, and the added area is
+exact black. The output's resize and sharpening end at the photograph's edge, so the black
+beside it never changes a pixel of the photograph. A frame a crop can hold stays in the
+recipe's `crop`.
 TIFF, PNG, JPEG and AVIF exports are fully written, flushed, and then published without
 replacement, including when another application creates the destination during
 encoding. Interrupted work does not leave a partially written final filename.

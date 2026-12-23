@@ -1,0 +1,9 @@
+{
+ "level, master units": 0.001099203247576952,
+ "noise 2.5 s": 3.4213622711831704e-05,
+ "noise 10 s, same scale": 3.722060500876978e-05,
+ "gain": 0.9192118644714355,
+ "gain if the 10 s arm had no noise at all, floor": 1.4776674509048462,
+ "slip control over noise 2.5 s": 1.3766812086105347,
+ "whole band 2.5 s over its noise": 2.3009276390075684
+}

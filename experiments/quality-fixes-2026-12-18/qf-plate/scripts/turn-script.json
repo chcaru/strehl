@@ -1,0 +1,6 @@
+{"schema": 1, "settle_ms": 1500, "phases": [
+ {"name": "turn-slider", "kind": "scrub", "target": "scrub", "press": true, "passes": 4, "steps": 240, "interval_ms": 8},
+ {"name": "turn-photograph", "kind": "scrub", "target": "photo", "press": true, "passes": 4, "steps": 240, "interval_ms": 8},
+ {"name": "move-frame", "kind": "pan", "target": "photo", "radius": 0.15, "steps": 240, "interval_ms": 8},
+ {"name": "zoom", "kind": "zoom", "target": "photo", "steps": 24, "out_steps": 12, "interval_ms": 40}
+]}

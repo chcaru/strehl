@@ -1,0 +1,132 @@
+[
+ {
+  "folder": "stack-1798023666379-651",
+  "outcome": "complete",
+  "planes": 8,
+  "first": 59523,
+  "last": 59523,
+  "groups": 8,
+  "raws": 32,
+  "gb": 0.69,
+  "minutes": 8.5,
+  "watts": null,
+  "retake_events": [],
+  "reactions": 0,
+  "faults": [],
+  "n_faults": 0
+ },
+ {
+  "folder": "stack-1798026419110-651",
+  "outcome": "complete",
+  "planes": 131,
+  "first": 33390,
+  "last": 36510,
+  "groups": 264,
+  "raws": 1056,
+  "gb": 30.62,
+  "minutes": 46.2,
+  "watts": [
+   203.0,
+   204.1
+  ],
+  "retake_events": [
+   "retake_focus",
+   "retake_intent"
+  ],
+  "reactions": 0,
+  "faults": [],
+  "n_faults": 0
+ },
+ {
+  "folder": "stack-1798029270938-651",
+  "outcome": "complete",
+  "planes": 10,
+  "first": 35550,
+  "last": 35766,
+  "groups": 10,
+  "raws": 40,
+  "gb": 1.46,
+  "minutes": 2.0,
+  "watts": [
+   203.4,
+   203.8
+  ],
+  "retake_events": [],
+  "reactions": 0,
+  "faults": [],
+  "n_faults": 0
+ },
+ {
+  "folder": "stack-1798029426875-651",
+  "outcome": "complete",
+  "planes": 10,
+  "first": 35550,
+  "last": 35766,
+  "groups": 10,
+  "raws": 40,
+  "gb": 1.9,
+  "minutes": 6.6,
+  "watts": [
+   203.5,
+   203.8
+  ],
+  "retake_events": [],
+  "reactions": 0,
+  "faults": [],
+  "n_faults": 0
+ },
+ {
+  "folder": "stack-1798029890702-651",
+  "outcome": "complete",
+  "planes": 10,
+  "first": 35550,
+  "last": 35766,
+  "groups": 10,
+  "raws": 40,
+  "gb": 1.46,
+  "minutes": 2.0,
+  "watts": [
+   203.4,
+   203.7
+  ],
+  "retake_events": [],
+  "reactions": 0,
+  "faults": [],
+  "n_faults": 0
+ },
+ {
+  "folder": "stack-1798032169768-651",
+  "outcome": "complete",
+  "planes": 169,
+  "first": 34830,
+  "last": 36174,
+  "groups": 339,
+  "raws": 1356,
+  "gb": 40.26,
+  "minutes": 61.0,
+  "watts": [
+   202.6,
+   203.9
+  ],
+  "retake_events": [],
+  "reactions": 0,
+  "faults": [],
+  "n_faults": 0
+ },
+ {
+  "folder": "stack-1798035902616-651",
+  "outcome": "complete",
+  "planes": 8,
+  "first": 36174,
+  "last": 36174,
+  "groups": 8,
+  "raws": 32,
+  "gb": 0.76,
+  "minutes": 8.5,
+  "watts": null,
+  "retake_events": [],
+  "reactions": 0,
+  "faults": [],
+  "n_faults": 0
+ }
+]

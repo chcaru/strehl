@@ -166,6 +166,11 @@ pub struct DevelopmentRecipe {
     /// its own beside the edits ([`crate::ReliefFile`]).
     #[serde(skip)]
     pub relief: f32,
+    /// A frame [`Crop`] cannot express: past the photograph's edge or turned
+    /// by quarter turns. In effect before `crop` when both are there. Never in
+    /// a recipe file, for Relief's reason: its file is [`crate::PlateFile`].
+    #[serde(skip)]
+    pub plate: Option<crate::Plate>,
 }
 
 impl Default for DevelopmentRecipe {
@@ -185,6 +190,7 @@ impl Default for DevelopmentRecipe {
             layers_order: Vec::new(),
             ground_spots: Vec::new(),
             relief: 0.0,
+            plate: None,
         }
     }
 }
@@ -498,6 +504,9 @@ impl DevelopmentRecipe {
         }
         if let Some(crop) = &self.crop {
             crop.validate()?;
+        }
+        if let Some(plate) = &self.plate {
+            plate.validate()?;
         }
         if let Some(bar) = &self.scale_bar {
             bar.validate()?;
