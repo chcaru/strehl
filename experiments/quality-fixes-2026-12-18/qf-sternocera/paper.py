@@ -29,7 +29,7 @@ BANDS = [65596, 65786, 66536]               # 1/60, 1/250, 1/1000 s
 KEEP = pathlib.Path('C:/strehl-scratch/impl/rig/caps/sternocera')
 ARCHIVE = 'C:/strehl-scratch/impl/qf-sternocera/bin/strehl-raw-archive.exe'
 INSTALLED = pathlib.Path(os.environ['LOCALAPPDATA']) / 'Programs' / 'Strehl' / 'Strehl.exe'
-PACKAGES = {'candidate 23': jav.PACKAGE, 'candidate 24': pathlib.Path('C:/strehl-scratch/impl/qf-c24/package/c24/Strehl.exe')}
+PACKAGES = {'candidate 23': pathlib.Path('C:/strehl-scratch/impl/integration/c23/package/Strehl.exe'), 'candidate 24': jav.PACKAGE}
 AIM = 0.45
 
 

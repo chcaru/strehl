@@ -1,7 +1,12 @@
 """The jewel beetle's rig night: the session driver. Everything goes through the test desktop's control interface.
 
     python jav.py found                 reads only: plugs, setting, hold check, listings, disk, processes, lens memory
-    python jav.py launch | shut         the headless test desktop (candidate 23's package, scratch folders)
+    python jav.py launch [works|blocked]   the headless test desktop (the installed candidate's package, scratch folders);
+                                        blocked: its cache folder is a file, so neither its checker nor a stack starts
+    python jav.py shut | kill           ask it to close | end it by its pid (before it can stack a finished pass)
+    python jav.py up-dark               camera on and connected, managed power off, the lamp's plug read off
+    python jav.py dark NAME             eight four-shot groups, 6 and 25 s in turn, the lamp off before and after
+    python jav.py leave-lens POSITION   the restore leaves the lens there, not where it was found (the root's word)
     python jav.py host                  the host's state as found, read through the desktop (kept once)
     python jav.py arm YYYY-mm-ddTHH:MM  start deadman.py detached (heartbeat limit 360 s; it rolls the plugs' timers)
     python jav.py prove-timer           the lamp's plug alone: setting a timer again does not interrupt it, and it is a one-off
@@ -42,8 +47,8 @@ import deadman as dm  # noqa: E402
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 BASE, WORLD, OWNER = dm.BASE, dm.WORLD, dm.OWNER
-EXE = pathlib.Path(os.environ.get('JAV_EXE', 'C:/strehl-scratch/impl/qf-sternocera/bin/Strehl.exe'))
-PACKAGE = pathlib.Path('C:/strehl-scratch/impl/integration/c23/package/Strehl.exe')
+EXE = pathlib.Path(os.environ.get('JAV_EXE', 'C:/strehl-scratch/impl/qf-sternocera/bin24/Strehl.exe'))
+PACKAGE = pathlib.Path('C:/strehl-scratch/impl/qf-c24/package/c24/Strehl.exe')
 SETTINGS = pathlib.Path(WORLD['settings']) if WORLD else OWNER / 'Strehl' / 'capture.json'
 CAPS = SETTINGS.parents[1] / 'journal' if WORLD else pathlib.Path('C:/strehl-scratch/impl/rig/caps/javanica')
 MEMORY = SETTINGS.with_name('capture-lens-memory.json')
@@ -328,13 +333,17 @@ def found():
         '| free C/D', f['free_c'], f['free_d'], '| lens memory', json.dumps(memory), '|', f['processes'])
 
 
-def launch():
-    assert sha(EXE) == sha(PACKAGE), 'the scratch copy is not candidate 23'
-    for d in ('desk', 'local', 'out', 'cache'):
+def launch(cache='blocked'):
+    assert sha(EXE) == sha(PACKAGE), 'the scratch copy is not the packaged candidate'
+    local = BASE / ('local-' + {'works': 'works', 'blocked': 'blocked'}[cache])
+    for d in ('desk', 'out', 'cache'):
         (BASE / d).mkdir(exist_ok=True)
+    (local / 'strehl').mkdir(parents=True, exist_ok=True)
+    if cache == 'blocked':
+        (local / 'strehl' / 'warpmaps').write_text('a file on purpose: keeps the test desktop from stacking')
     SESSION.unlink(missing_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('STREHL_', 'JAV_'))}
-    env.update(LOCALAPPDATA=str(BASE / 'local'), STREHL_CACHE_DIR=str(BASE / 'cache'), STREHL_DECODE_THREADS='4',
+    env.update(LOCALAPPDATA=str(local), STREHL_CACHE_DIR=str(BASE / 'cache'), STREHL_DECODE_THREADS='4',
                STREHL_READ_AHEAD_MB='2048', STREHL_PYRAMID_WORKERS='2')
     r = subprocess.run(CTL + ['launch', '--capture', '--capture-settings', str(SETTINGS), '--output-dir', str(BASE / 'out'),
                               '--catalog', str(BASE / 'desk' / 'projects.json')], capture_output=True, text=True, env=env)
@@ -350,6 +359,14 @@ def shut():
         time.sleep(1)
     subprocess.run(['taskkill', '/PID', str(pid), '/F'], capture_output=True)
     return 'not closed in 45 s: stopped by its pid; alive: %s' % alive(pid)
+
+
+def kill():
+    pid = json.loads(SESSION.read_text())['pid']
+    ok = dm.close_desktop()
+    say('desktop', pid, 'ended by its pid:', ok)
+    beat()
+    time.sleep(16)                              # no new desktop within 15 s of another's last call
 
 
 def host():
@@ -430,6 +447,40 @@ def up():
         s = wait(lambda a: (a.get('power') or {}).get('manage_stack'), 30, 'managed power')
     busy_plugs(False)
     say('up', json.dumps(brief(s)), 'lens_restored', json.dumps(s.get('lens_restored')))
+
+
+def up_dark():
+    guarded()
+    assert not dm.plug('light')['output'], 'the lamp is on'
+    busy_plugs(True)
+    if not power(state(), 'camera'):
+        cmd('power', device='camera', on=True)
+    s = still(200)
+    if not s['connected']:
+        cmd('connect')
+    s = wait(lambda a: a['connected'] and not a['busy'] and (a.get('exposure') or {}).get('iso'), 200, 'connect')
+    if not (BASE / 'camera-found.json').exists():
+        keep('camera-found', brief(s))
+    if (s.get('power') or {}).get('manage_stack'):          # with it on, a run lights the lamp by itself
+        cmd('power_plan', enabled=False)
+        s = wait(lambda a: not (a.get('power') or {}).get('manage_stack'), 30, 'managed power off')
+    busy_plugs(False)
+    say('up, dark', json.dumps(brief(s)), '| lamp plug on:', dm.plug('light')['output'])
+
+
+def dark(name):
+    guarded()
+    s0 = still()
+    assert not (s0.get('power') or {}).get('manage_stack') and not dm.plug('light')['output'], 'not dark'
+    before, t0 = names_now(), time.time()
+    cmd('capture_positions', positions=[s0['position']] * 8, kind='survey', keep_power_on=True,
+        shutters=[3932170, 16384010] * 4)
+    s = wait(lambda a: started(a, s0, t0) and not a['busy'] and a['phase'] in DONE
+             and not (a.get('storage') or {}).get('pending_frames'), 960, name)
+    new = newest(before)
+    say('dark', name, 'took %.0f s' % (time.time() - t0), new, s['phase'], '| lamp plug on:', dm.plug('light')['output'])
+    with (BASE / 'shots.jsonl').open('a') as f:
+        f.write(json.dumps({'name': name, 'folders': new, 'started': t0, 'ended': time.time()}) + '\n')
 
 
 def expose(iso, shutter, f, shots_):
@@ -556,7 +607,7 @@ def go(target):
     return wait(lambda s: not s['busy'] and s.get('position') == target, 120, 'focus %d' % target)
 
 
-def plan(a, b, step_, highlight):
+def plan(a, b, step_, highlight, correction='on'):
     guarded()
     a, b, step_ = int(a), int(b), int(step_)
     assert 1509 < a < 63487 and 1509 < b < 63487
@@ -570,7 +621,7 @@ def plan(a, b, step_, highlight):
         n = (abs(b - a) + step_ - 1) // step_ + 1
         h = {'first_plane': 1, 'last_plane': n, 'shots': 4, 'react': True, **h}
     cmd('highlight', highlight=h)
-    cmd('error_correction', enabled=True)
+    cmd('error_correction', enabled={'on': True, 'off': False}[correction])
     s = still()
     (BASE / 'want.json').write_text(json.dumps(wanted(s)))
     say('plan', json.dumps({k: v for k, v in plan_of(s).items() if k != 'subject'}), 'plan_error', s.get('plan_error'),
@@ -701,7 +752,8 @@ def end():
         cmd('highlight', highlight=f['highlight'])
         extra = {'max_retakes': f['max_retakes']} if f['max_retakes'] is not None else {}
         cmd('error_correction', enabled=bool(f['error_correction']), **extra)
-        s = go(c['position'])
+        p = BASE / 'leave-lens'
+        s = go(int(p.read_text()) if p.exists() else c['position'])
         now, b = plan_of(s), brief(s)
         return {'plan differs': {k: [f[k], now[k]] for k in f if f[k] != now[k] and k != 'managed'},
                 'camera differs': {k: [c[k], b[k]] for k in ('iso', 'shutter', 'f', 'shots', 'position') if c[k] != b[k]}}
@@ -782,7 +834,8 @@ if __name__ == '__main__':
          'prove-timer': prove_timer, 'up': up, 'expose': expose, 'shots': shots, 'hold-switch': hold_switch,
          'calibrate': calibrate, 'whole-travel': lambda: calibrate('search_whole_travel'),
          'accept': lambda: call('accept_calibration'), 'stand': stand, 'release': release, 'plan': plan, 'pass': run_pass,
-         'recover': recover, 'end': end, 'after': after, 'snap': snap, 'beat': beat,
+         'recover': recover, 'end': end, 'after': after, 'snap': snap, 'beat': beat, 'kill': kill, 'up-dark': up_dark, 'dark': dark,
+         'leave-lens': lambda p: (BASE / 'leave-lens').write_text(str(int(p))),
          'cmd': lambda o, j='{}': say(o, json.dumps(brief(cmd(o, **json.loads(j)))))}[op_](*args_)
     finally:
         if op_ not in ('snap', 'found', 'after', 'beat'):

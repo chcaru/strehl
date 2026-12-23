@@ -1,5 +1,7 @@
 # Lane qf-sternocera: the plan for the second jewel beetle (stage A)
 
+**Revised on 2026-12-22 after the third look, to the root's decisions for the night.** The staging stays as the third look saw it.
+
 Ledger row `quality-fixes-qf-sternocera-2026-12-22`, branch `impl/qf-sternocera`, base main f3b9660e6. Written before
 the session. The subject is a *Sternocera aequisignata*, staged by the owner's hand. Times are minutes from the start
 of the session (T). Labels: MEASURED (in the record named), VERIFIED (read in the code), DERIVED, ARGUED, UNVERIFIED.
@@ -24,29 +26,42 @@ What changes:
   neighbour inside, at least eight a side, inside the lens's travel. Single frames, read tile by tile with the measure
   that found the last subject's ends.
 
-## 2. Step and planes (the root's decision of 2026-12-22, after the paper)
+## 2. The passes
 
-| Window | Pass 1 | Pass 2 |
-| --- | --- | --- |
-| Under 5 h | three times the calibration's step, 45 at most | none |
-| 5 h or more | the calibration's own step | none |
-| About 7 h or more | the calibration's own step | three times the step, on every third plane of pass 1 |
+**Pass A, the picture.** The whole range, the calibration's ends widened by their margin, legs and antennae inside, at
+**three times the calibration's step**. Expected: step about 7, so 21; 32,000 to 37,000; about 240 planes (DERIVED from the
+lens memory's widths; the calibration decides).
 
-**How the calibration's step fits the heating.** At the last subject's step of 19 the depth and its margins need about
-268 planes, 145 minutes (DERIVED). One hold allows 70 to 75 minutes of shooting. So pass 1 is shot as three grids, each
-over the whole depth at three times the step, the second and third one and two steps later. That is the last session's
-method. Each grid is about 90 planes and 49 minutes, and the first is a complete picture by itself. The grids are joined
-by focus afterwards with `join.py`.
+**Pass B, the fine slab.** About 230 planes in a row at the **calibration's own step**, about 1,600 units, over the slab that
+holds the most sharp surface: the pits of the pronotum and the upper side of the wing cases. It is chosen from pass A's
+frames, and the reason is written down before it is shot. Its first plane is a plane of pass A and it runs the same way,
+so every third plane of B is a plane of A.
 
-If a grid would take more than 70 minutes, the base goes down by what is missing, and the record says by how much.
+- B answers whether three times the step is enough, by its own every second and every third plane.
+- A's planes inside the slab, about 77, are the witness for strikes and hot sites. There is no separate second pass.
+
+Both: four shots, f/8, ISO 100, error correction on, the same base and rungs, far to near.
 
 ## 3. Exposure
 
-- What the calibration asks is recorded. Base 6 s if it asks 6 s or longer, otherwise what it asks.
-- Highlight groups on every second plane, reaction on. The rungs are fixed from the headroom reading at three planes by
-  the last plan's rule: the brightest glint, in the worst colour, at or under half of full scale in the shortest rung.
-- The exposure test: ten neighbouring planes on a smooth dark part of a wing case, chosen from pass 1's frames; arm A
-  6 s, arm B 25 s, arm A again; no highlight groups; error correction off by plan.
+- **Base:** what the calibration asks if that is shorter than 6 s, otherwise 6 s. About 2.5 s is expected.
+- **Highlight groups** on every second plane by the product's rule, reaction on. The rungs are fixed from the headroom reading
+  at three planes: the brightest glint, in the worst colour, at or under half of full scale in the shortest rung. If
+  neighbouring exposures are then more than ten times apart, one more goes between (last plan's rule, the base counted).
+- **The lamp's bands** (MEASURED on the paper, amplitude): 0.3 % at 1/60 s, 3 % at 1/250 s, 4 % at 1/1000 s. 1/60 s is preferred
+  to anything shorter where the headroom allows. If the glints need a shorter rung, it is used and its band written down.
+- **What fits a hold:** 72 minutes of shooting. A plane takes 4 T + 3.2 s, and one short rung on every second plane adds about
+  4.2 s to the average (DERIVED; the last session's 107 planes at 6 s with a 0.6 s rung took 31.9 s each, MEASURED).
+
+| Pass A, 240 planes | One rung | Two rungs |
+| --- | --- | --- |
+| 2.5 s | 17.4 s a plane, 70 min | 21.6 s, 86 min: does not fit |
+| 1.6 s | 13.8 s, 55 min | 18.0 s, 72 min |
+
+- **Two rungs are likely** (ARGUED): the glints clip at 1.6 s, so the shortest rung may lie well over ten times under the
+  base. The base then goes down to what fits, 1.6 s for 240 planes, 0.6 stop less light. Pass B takes the same base.
+- **The exposure test:** ten neighbouring planes on a smooth dark part of a wing case, away from pits and large glints. Arm A
+  at the passes' base, arm B at four times it, arm A once more. No highlight groups, error correction off by plan.
 
 ## 4. Guard
 
@@ -63,39 +78,53 @@ If a grid would take more than 70 minutes, the base goes down by what is missing
 between long holds; a read-back after every release. The calibration runs with the Heating tick off, as last time (accepted
 by the root).
 
-## 6. Timeline (DERIVED, for the last subject's depth, step 19 and a 6 s base)
+## 6. Timeline (DERIVED: step 7, base 2.5 s with one rung, or 1.6 s with two)
 
 | Time | Step |
 | --- | --- |
-| T+0 | B0: state as found, the owner test; desktop; host |
-| T+5 | B1: guard armed, then the camera on, the lamp off |
-| T+7 | B2: hold 1, dark frames, their level read; release |
-| T+20 | B3: lamp lit; six groups a minute apart from the third minute |
-| T+30 | B4: calibration, the two ends with their margin, an early frame for the framing |
-| T+45 | B5: hold 2, headroom reading in its settle, settings written down and committed |
-| T+60 | B6: grid 1, to T+109; release |
-| T+129 | hold 3: grid 2 from T+144 to T+193, then the exposure test's arms A and B to T+216; release |
-| T+236 | hold 4: grid 3 from T+251 to T+300; release |
-| T+301 | B9: hold 5, lamp off, dark frames |
-| T+312 | B10: the restore, done by T+318 |
+| T+0 | B0: state as found, the owner test; desktop with a working cache; host |
+| T+5 | B1: guard armed, then the camera on, the lamp off, managed power off |
+| T+7 | B2: hold 1, dark frames to T+16, release; their level read |
+| T+20 | B3: lamp lit, managed power on; six groups a minute apart from the third minute |
+| T+30 | B4: lens to 36,000, calibration, the ends with their margin, an early frame for the framing |
+| T+45 | B5: hold 2; headroom reading in its settle; settings written down and committed |
+| T+60 | **Pass A**, to T+132; release; the slab for B and the planes for the test chosen from its frames |
+| T+152 | hold 3; **pass B** from T+167 to T+236; release; the desktop changed for the one that cannot stack |
+| T+256 | hold 4; the exposure test from T+271 to T+285; lamp off, dark frames to T+296; release |
+| T+296 | B10: the restore, done by T+303 |
 
-- **5 h 20 min as it stands.** Dropped first: grid 3 with the joined picture, then arm B's repeat of A (not in the table),
-  then the last dark frames. Never dropped: the first dark frames, grid 1, the restore.
-- **At 7 h or more** a hold with pass 2 (settle, 49 minutes, 20 minutes given back) comes before the last dark frames, and
-  arm A is shot again in it: about 6 h 50 min.
-- **Under 5 h:** one pass at three times the step, 45 at most: about 123 planes, 67 minutes, to T+127; then the exposure
-  test in a hold of its own (T+147 to T+195, the repeat of A included), the last dark frames, the restore by T+215.
+**5 h 5 min.** Order of worth: first dark frames, pass A, pass B, the exposure test, the last dark frames. The restore is never
+dropped.
+
+| Window | What is shot | Restore done by |
+| --- | --- | --- |
+| 5 h 15 min | everything | T+303 |
+| 4 h 15 min | everything, pass B cut to about 165 planes so that the test and the last dark frames share its hold | T+249 |
+| 4 h 15 min, the other way | pass B whole, no test, no last dark frames | T+243 |
+| 2 h 30 min | first dark frames and pass A | T+139 |
+
+If the whole-travel search is needed, everything after it moves by about 5 minutes.
 
 **The lamp at the end:** the host gets 30 s to switch it off, then its plug is cut directly. The host's own "off" timed out
-after 150 s on 2026-12-22.
+after 150 s once on 2026-12-22 and took 7 to 8 s the three times after.
 
 At most two attempts for each arm. If an arm fails twice: restore, record, stop.
 
 ## 7. Disk
 
-Three grids 54 GB, exposure test 5 GB, dark frames 2 x 1 GB, test groups and survey 4 GB: 65 GB; 83 GB with pass 2; 35 GB
-for the short programme (DERIVED).
-The driver starts no pass under 150 GB free on C: and stops one at 101 GB.
+0.129 GB a four-shot group (MEASURED, last session's pass 1: 161 groups, 20.7 GB).
+
+| | One rung | Two rungs |
+| --- | --- | --- |
+| Pass A, 240 planes | 46 GB | 62 GB |
+| Pass B, 230 planes | 45 GB | 59 GB |
+| Exposure test, 30 groups | 5 GB | 5 GB |
+| Dark frames, 16 groups | 2 GB | 2 GB |
+| Survey, ends, headroom, steadiness | 5 GB | 5 GB |
+| **Together** | **103 GB** | **133 GB** |
+
+C: has 441 GB free (MEASURED, 2026-12-22). It would end at about 308 to 338 GB, over the 150 GB mark, if no other lane fills it.
+The driver starts no pass under 150 GB free and stops one at 101 GB.
 
 ## 8. Not settled
 
@@ -105,14 +134,19 @@ The driver starts no pass under 150 GB free on C: and stops one at 101 GB.
 - Dark current warms with the camera. The two sets differ in it, so sites are compared with the frame's own factor.
 - How long this subject is in depth, and what exposure it asks.
 
-## 9. Added after the third look: where the subject is
+## 9. Where the subject is, and where the lens is left
 
-- **The trap.** On connecting, the host puts the lens to the place it remembers. The calibration's sweep covers 3,000 units
-  either side of the lens, or of the marks if they are set (VERIFIED, `capture-measure.rs` `seed`, `capture-sweep.rs`
-  `window`). From 59523 it would not have seen a subject at 36231.
+- **The trap.** On connecting, the host puts the lens to the place it remembers, 59523 now. The calibration's sweep covers
+  3,000 units either side of the lens, or of the marks if they are set (VERIFIED, `capture-measure.rs` `seed`,
+  `capture-sweep.rs` `window`). From there it would not see a subject at 36231.
 - **The route.** The driver moves the lens to 36,000 before it calibrates, so the sweep covers 33,000 to 39,000. If nothing is
   found, or the range found does not hold 34,900 to 36,200, `search_whole_travel` once. If that fails: restore and report.
-- **Many more planes than planned.** Near this focus a plane was sharp over about 52 units on earlier subjects, against 137 at
-  60,000 (MEASURED, the lens memory). The step will then be nearer 7 than 19. A depth of 32,000 to 37,000 is about 700
-  planes at that step, or 240 at three times it (DERIVED). At 6 s that is over two hours for one grid. The body is brighter now, so a
-  base of about 2.5 s gives nearly the first beetle's signal; 240 planes then take about 70 minutes. The calibration decides.
+- **The restore leaves the lens at the subject**, at 36231 or where the calibration finds it sharpest, not at 59523. This is the
+  root's decision. The record's restore state says so. Everything else goes back as found.
+
+## 10. The driver, before the go
+
+Written, checked for syntax and import only, not run against a host: the desktop as a copy of the installed candidate
+24, with a working or a blocked cache; its end by process id; power-up with the lamp off; the dark set; a plan with error
+correction off; the lens left at the subject. The dark set and that power-up have never run. Dark frames come first in the
+night, so a fault there shows before anything else depends on it.

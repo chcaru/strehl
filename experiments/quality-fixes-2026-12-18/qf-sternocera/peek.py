@@ -18,8 +18,6 @@ WAKES_AT = 55306
 
 def main():
     base = jav.BASE
-    (base / 'local' / 'strehl').mkdir(parents=True, exist_ok=True)
-    (base / 'local' / 'strehl' / 'warpmaps').write_text('a file on purpose: keeps the test desktop from stacking')
     jav.found()
     f = jav.kept('found')
     mine = [x.split()[-1] for x in f['processes'] if ' Strehl.exe ' in x or 'headless' in x]

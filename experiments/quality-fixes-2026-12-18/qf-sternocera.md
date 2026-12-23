@@ -114,3 +114,12 @@ subject sharp at 36231. Its 1.6, 6 and 25 s frames are in `stack-1798008032790-6
 - Red over green in the body's middle tones went from 0.37 to 0.47; the white paper reads 0.49. The dark parts are greyer,
   the bright ones still green (MEASURED ratios; the framing differs).
 - Sharp tiles lie at 33,600 to 36,200 on the body, most at 34,900 and 36,200. The head, the legs and the antennae are lower.
+
+## A finding about the product: the calibration can miss the subject after a change of framing
+
+Not mended here. On connecting, the host puts the lens back to the place it remembers. The one-button calibration then
+searches only about 3,000 focus units either side of it, or of the marks if they are set (VERIFIED in the code,
+`capture-measure.rs` `seed`, `capture-sweep.rs` `window`). When the owner changed the framing, the subject's focus moved from
+about 59,500 to 36,231 (MEASURED), 23,000 units away. The calibration would have searched where nothing is sharp
+(DERIVED; it was not run). A search of the whole travel exists in the product as a separate command. Using it as the
+fallback when the near search finds nothing would cure this.
