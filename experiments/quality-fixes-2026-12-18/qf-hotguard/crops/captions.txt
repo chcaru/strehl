@@ -1,0 +1,7 @@
+mark.png: corner (7758, 2276), 100 x 100 px of the master, linear +5.0 stops then sRGB, each pixel 4 px; left to right B, Bhot, Bnew
+line.png: corner (2128, 4280), 100 x 100 px of the master, linear +5.0 stops then sRGB, each pixel 4 px; left to right B, Bhot, Bnew
+dragonfly.png: corner (2996, 5179), 100 x 100 px of the master, linear +5.0 stops then sRGB, each pixel 4 px; left to right DFLYoff, DFLYtoday, DFLYnew
+
+Arms: off, the switch on with candidate 25, the switch on with cab03f4d2.
+B, Bhot, Bnew: the Sternocera's pass B. mark: the hot pair's dotted line, the mark today's correction leaves, neither.
+line: a dotted green line of one hot site, taken in both arms. dragonfly: a dotted green line on the dragonfly, the same.

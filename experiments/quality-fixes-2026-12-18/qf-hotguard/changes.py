@@ -22,6 +22,9 @@ s = np.maximum(nd.uniform_filter(a.max(-1), 9), 1e-5)
 r = dict(pixels=d.size, differ=int((d > 0).sum()))
 for t in (.01, .05, .2):
     r['over %g %%' % (100 * t)] = int(((d > t * s) & (d > 5e-4)).sum())
+faint = (d > .2 * s) & (d > 5e-5) & (d <= 5e-4)      # on black ground: under the count above, for the eye that lifts it
+r['faint, over 20 % and over 0.00005'] = int(faint.sum())
+r['faint examples'] = [[int(x), int(y), float(d[y, x].round(6)), float(s[y, x].round(6)), [float(v.round(6)) for v in a[y, x]], [float(v.round(6)) for v in b[y, x]]] for y, x in np.argwhere(faint)[:: max(1, int(faint.sum()) // 8)][:8]]
 lab, n = nd.label(nd.binary_dilation((d > .05 * s) & (d > 5e-4), iterations=6))
 r['places over 5 %'] = n
 box = nd.find_objects(lab)

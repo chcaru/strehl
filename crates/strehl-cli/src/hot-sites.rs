@@ -16,7 +16,7 @@
 //! cannot tell a hot site from a glint), with fewer than [`MIN_GROUPS`],
 //! with no alignment, or whose frames differ in exposure time. Highlight
 //! groups are never repaired: they are used where the base frames are near
-//! clipping, and there a hot site's excess is a few hundredths of the level at most.
+//! clipping, and there a hot site's excess is under 2 % of the level (8 % at one site).
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
