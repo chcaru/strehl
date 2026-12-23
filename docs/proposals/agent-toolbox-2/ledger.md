@@ -77,7 +77,8 @@ Aquamarine).
 
 **An agent nudges; it does not set.** "0.15 stop more here" and "0.10 less there" can be taken out in any
 order. "Set to 1.02" cannot. So numbers are written as nudges, in whole steps of a fixed size. Whole
-numbers add up to the same bits in any order; floats do not (DERIVED). NEW as a rule for an editor.
+numbers add up to the same bits in any order; floats do not (DERIVED). ADAPTED (counters in replicated
+data, which can be undone in any order for the same reason).
 
 ```json
 { "n": 412, "before": "sha256 of entry 411", "at": 1798000000,
@@ -98,7 +99,7 @@ numbers add up to the same bits in any order; floats do not (DERIVED). NEW as a 
 - **Undo is rehearsed.** Before an entry lands, the program takes it off again and compares tile hashes
   with the state before. If they differ, it does not land. For a place this costs about one replay,
   30 to 50 ms (DERIVED). An entry that needs a render keeps the finished tiles from before, so that
-  going back never waits for one. NEW.
+  going back never waits for one. ADAPTED (GoEX tests an agent's reversal before it commits).
 
 ### The old file stays, as a shadow
 
@@ -123,10 +124,9 @@ mask". The probe took one heal of 40 to 49 px radius off and on (MEASURED, two m
 | A patch of new pixels, 64 px, with Glints at 0.8 | 24 and 217, within 32 px | 39 % and 63 % (Glints at 1) |
 
 Most of that movement is invisible: beyond 1,024 px, under 0.03 % of the light. Within 64 px of the heal
-it was up to 3.6 %.
-But it is not zero, so "independent" and "unchanged" were both false. Relief reads the whole picture: its
-middle tone, its hold, and the coarse levels of its filter. Pinning the two numbers alone did not make
-it local (MEASURED, `tables/pin.txt`; that control used a simpler input than the product's, so it shows
+it was up to 3.6 %. But it is not zero, so "independent" and "unchanged" were both false. Relief reads the
+whole picture: its middle tone, its hold, and the coarse levels of its filter. The filter alone, with the
+middle tone pinned, still reached far (MEASURED, `tables/pin.txt`; that control used a simpler input than the product's, so it shows
 the filter reaches, not how far).
 
 **So: a measurement is an entry.** Everything fitted from the picture (Relief's field, the Adaptive field,
@@ -231,7 +231,8 @@ an agent may argue against it once, with a picture.
 
 **Hold here.** He presses H on a place he likes. The *finished pixels* there are kept, not the recipe. A
 new engine, a re-stack or a later edit may change anything else. If what lies beneath has moved, the row
-says so and shows both. It is a promise about the result. NEW.
+says so and shows both. It is a promise about the result. NEW as a promise; pixels flattened into a layer
+are KNOWN.
 
 ## 6. A yes is a test
 
@@ -244,7 +245,7 @@ at every such place, over the whole library. The answer reads: "Candidate 26 goe
 turned down at 3 of 412 places." Those three come to the walk. Nothing else does.
 
 **The simple version fails, and the probe shows how** (MEASURED). The simple version is "must look as it
-did". The library's masters of 11-26 and 12-05 were set against candidate 20's, same captures and
+did". The library's older masters, two to four weeks old, were set against candidate 20's, same captures and
 recipes, at the 60 to 88 places with light on each picture. The measure is the 99th percentile of the
 difference of means of 4 x 4 px.
 
@@ -257,7 +258,8 @@ difference of means of 4 x 4 px.
 
 A test that fails at 40 to 100 % of places is no test. But later default builds gave **the same bytes** as
 candidate 20 on the dragonfly and the green scarab (MEASURED, SHA-256). On the green-gold scarab a later
-development build moved 17 % of places by more than 4 codes. And a lost feature is seen: with the glint
+development build moved 17 % of places by more than 4 codes. Taking out shift and light does not rescue
+likeness: the dragonfly's middle place still differs by 18 % of the range, from 34 %. And a lost feature is seen: with the glint
 layer switched off, 9, 30, 64 and 85 % of places moved that much. So the test has three steps:
 
 1. **Equal hash: done, at no cost.** The month spent on "off gives yesterday's bytes" pays here.
@@ -276,8 +278,9 @@ their kind of animal, and needs no trust.
 ## 7. Two cases, replayed on paper
 
 **Heals lost by an older build (2026-12-13, rule 56; found by a review).** An installed build could not
-read a new field, fell back, and one slider move saved over the file. With the shadow file the history is untouched. The next
-start of the new build shows "changed by an older Strehl: exposure". The heals are one switch away.
+read a new field, fell back, and one slider move saved over the file. With the shadow file the history is
+untouched. The next start of the new build shows "changed by an older Strehl: exposure". The heals are
+one switch away.
 
 **The green-gold scarab's re-stack (`qf-restack.md`).** One arm removed a pink patch inside a white
 highlight and added green speckle along a stripe. A person found the second by looking at chosen crops.
@@ -303,7 +306,7 @@ schemes for "signed by an agent" leave it out.
 
 **The method exists: OpenSSH signatures.** The person's key signs a certificate for each PC. An "allowed
 signers" file names whom to believe, for which purpose and until when. A revocation list takes one PC
-out. Tried with the tools of OpenSSH 10.3 and throwaway keys (MEASURED, `tables/signing.txt`), all ten
+out. Tried with the tools of OpenSSH 10.3 and throwaway keys (MEASURED, `tables/signing.txt`), all nine
 cases came out right:
 
 | Case | Result |
@@ -379,7 +382,8 @@ Section 3's table shows the case: 39 to 63 % of all pixels moved.
 
 **The dye test keeps the shares true.** Change the pixels under a patch, run the real Develop, and see what
 moves. Whatever moves must carry a share. It is a failing input for any new operation, and it caught
-Relief and the halo of Glints here. NEW in this use (the idea of dye in water is old).
+Relief and the halo of Glints here. ADAPTED (tests that change an input and watch the output); NEW as the
+check of an honesty map.
 
 ### What it costs
 
@@ -493,8 +497,12 @@ the picture is stronger, and cheap once it is one key.
   [`ssh-key`](https://docs.rs/crate/ssh-key/latest).
 - [Content Credentials 2.2](https://spec.c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification.html)
   (sections 18.2 and A.5 read, in part, through a summary).
+- [GoEX](https://arxiv.org/pdf/2404.06921), [undoable counters](https://arxiv.org/abs/2006.10494), and
+  [masks against pixels](https://arxiv.org/pdf/2603.20193.pdf): real changes often reach outside a mask.
 - Searched and not found: original pixels carried under edits in an exported picture; a rule written from
-  refusals; an engine tested on a person's choices. One or two searches each, so "NEW" means not found.
+  refusals; an engine tested on a person's choices; a place held through an engine update; the dye test.
+  One or two searches each, so "NEW" is weak evidence. **No search of their own:** measurements as entries,
+  the seen map's tie to changes, blind pairs in an editor. Their NEW is provisional.
 
 **Not checked:** Windows, macOS and Linux key stores; any phone; a desktop with a real history; whether
 viewers for the public keep a `uuid` box; the whole frame with Relief on (it went over the probe's 4 GB
