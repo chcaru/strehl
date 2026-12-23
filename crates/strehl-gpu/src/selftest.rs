@@ -5,14 +5,19 @@
 //! driver or device whose arithmetic differs from the CPU's (flushed
 //! subnormals, a fused multiply-add, an inexact division). Since survey 2's
 //! E11 it also runs the device finish (the collapse the default four-shot
-//! render does on the device) against `finish_with_report`. The fold's other
-//! kernels are covered by the device tests of this crate.
+//! render does on the device) against `finish_with_report`. A fold with the
+//! rule of relative evidence asks a second test ([`self_test_relative`]), with
+//! a verdict of its own: without the rule nothing of it runs, and a device that
+//! only fails the rule still folds. The fold's other kernels are covered by the
+//! device tests of this crate.
 //!
 //! The verdict is kept beside the pipeline cache, keyed by adapter, driver
 //! and the shader's words: a new driver or a changed shader is tested again.
 use std::path::{Path, PathBuf};
 
-use strehl_core::pyramid::{BandMerge, FrameWorkspace, MergeConfig, Workspace, level_sizes};
+use strehl_core::pyramid::{
+    BandMerge, FrameWorkspace, MergeConfig, RelativeEvidence, Workspace, level_sizes,
+};
 
 use crate::GpuFold;
 
@@ -201,12 +206,149 @@ fn compare_finish(
     Ok(())
 }
 
-/// The verdict file for this adapter, driver and shader under `dir`. The
-/// `2` is the test's scope: a device that passed the fold alone is tested
-/// again for the device finish.
-fn verdict_file(dir: &Path) -> Option<PathBuf> {
+/// A frame for the rule of relative evidence: [`frame_of`]'s, but every third
+/// one is out of focus. It has a broad bright wave of its own and no fine
+/// detail, so the coarse levels choose it where another frame is sharp.
+fn frame_or_haze(planes: usize, w: usize, h: usize, f: usize, rng: &mut Rng) -> Vec<Vec<f32>> {
+    let mut data = frame_of(planes, w, h, f, rng);
+    if f % 3 == 2 {
+        for (c, plane) in data.iter_mut().enumerate() {
+            for (i, v) in plane.iter_mut().enumerate() {
+                let (x, y) = ((i % w) as f32, (i / w) as f32);
+                let wave = ((x + 5.0 * f as f32) * 0.21).sin() * (y * 0.17).cos();
+                *v = (2200.0 + 60.0 * c as f32 + 1700.0 * wave).round();
+            }
+        }
+    }
+    data
+}
+
+/// Finished planes as bits: of each half, then of the two joined.
+type Finished = Vec<Vec<Vec<u32>>>;
+
+fn relative_config(bands: usize, on: bool) -> MergeConfig {
+    MergeConfig {
+        bands,
+        relative_evidence: on.then(RelativeEvidence::reviewed),
+        ..Default::default()
+    }
+}
+
+/// One frame's `(planes, luma, variance)` for the folds below.
+fn relative_input(
+    planes: usize,
+    [w, h]: [usize; 2],
+    f: usize,
+    rng: &mut Rng,
+) -> (Vec<Vec<f32>>, Vec<f32>, Vec<f32>) {
+    let data = frame_or_haze(planes, w, h, f, rng);
+    let luma: Vec<f32> = data[1]
+        .iter()
+        .zip(&data[2])
+        .map(|(a, b)| 0.5 * (a + b))
+        .collect();
+    let var = luma.iter().map(|l| 0.05 * l.max(0.0) + 7.0).collect();
+    (data, luma, var)
+}
+
+const RELATIVE_BETA: [f32; 4] = [0.41, 0.093, 0.021, 0.006];
+
+fn relative_rng(planes: usize, w: usize) -> Rng {
+    Rng(0x5EED_2026_1222_C025 ^ (w * 31 + planes) as u64)
+}
+
+/// The CPU's half-stacks of the made frames, nothing finished yet.
+fn relative_halves(
+    planes: usize,
+    size: [usize; 2],
+    cfg: MergeConfig,
+    frames: usize,
+) -> [BandMerge; 2] {
+    let [w, h] = size;
+    let mut rng = relative_rng(planes, w);
+    let mut halves = [0, 1].map(|_| BandMerge::new(w, h, planes, cfg));
+    let mut fws = FrameWorkspace::new(&level_sizes(w, h, cfg.bands), planes);
+    for f in 0..frames {
+        let (data, luma, var) = relative_input(planes, size, f, &mut rng);
+        let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
+        fws.next_frame();
+        halves[f % 2].add_frame_with_gain(&refs, &luma, &var, Some(&RELATIVE_BETA), &mut fws);
+    }
+    halves
+}
+
+/// Each half's planes under one greatest evidence, then those of both joined.
+fn relative_finished([mut a, mut b]: [BandMerge; 2]) -> Finished {
+    let mut ws = Workspace::new(a.sizes());
+    a.share_relative_evidence(&mut b);
+    let mut out = vec![bits(&a.finish(&mut ws)), bits(&b.finish(&mut ws))];
+    a.absorb(&b);
+    out.push(bits(&a.finish(&mut ws)));
+    out
+}
+
+/// The rule of relative evidence (`strehl_core::evidence_slots`) as a render
+/// with it folds and finishes: two half-stacks on the device, one greatest
+/// evidence for both, each half's device finish, the two joined and finished;
+/// every finished plane against the CPU's, bit for bit.
+fn compare_relative(
+    planes: usize,
+    size: [usize; 2],
+    bands: usize,
+    frames: usize,
+) -> Result<(), String> {
+    let [w, h] = size;
+    let cfg = relative_config(bands, true);
+    let host = relative_finished(relative_halves(planes, size, cfg, frames));
+    let mut counter = [0, 1].map(|_| BandMerge::new(w, h, planes, cfg));
+    let mut gpu = GpuFold::new(&counter[0])?;
+    gpu.add_second_accumulator()?;
+    for c in &mut counter {
+        c.release_external_totals();
+    }
+    let mut rng = relative_rng(planes, w);
+    for f in 0..frames {
+        let (data, _, var) = relative_input(planes, size, f, &mut rng);
+        let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
+        gpu.select_accumulator(f % 2);
+        gpu.add_frame(&mut counter[f % 2], &refs, &var, Some(&RELATIVE_BETA));
+    }
+    let mut merges = Vec::new();
+    for (half, counter) in counter.iter().enumerate() {
+        let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true);
+        gpu.select_accumulator(half);
+        gpu.finish_chunk_partial(&mut m)?;
+        m.absorb_external_remainder(counter, &gpu.null_levels(), true);
+        merges.push(m);
+    }
+    gpu.share_relative_evidence()?;
+    let check = |gpu: &mut GpuFold, at: usize, m: &BandMerge, what: &str| {
+        gpu.select_accumulator(at % 2);
+        let device = gpu
+            .finish_planes(&m.finish_plan())
+            .map_err(|e| format!("the device finish failed: {e}"))?;
+        if bits(&device) != host[at] {
+            return Err(format!(
+                "{planes} planes {w}x{h}: {what} under the rule of relative evidence differs from the CPU's"
+            ));
+        }
+        Ok(())
+    };
+    check(&mut gpu, 0, &merges[0], "the first half")?;
+    check(&mut gpu, 1, &merges[1], "the second half")?;
+    let odd = merges.pop().ok_or("no second half")?;
+    let mut even = merges.pop().ok_or("no first half")?;
+    gpu.absorb_second_accumulator()?;
+    even.absorb_device_finish(&odd);
+    check(&mut gpu, 2, &even, "the whole")
+}
+
+/// The verdict file of the test `scope` for this adapter, driver and shader
+/// under `dir`. The `2` in [`FOLD`] is that test's scope: a device that passed
+/// the fold alone is tested again for the device finish.
+fn verdict_file(dir: &Path, scope: &str) -> Option<PathBuf> {
     let key = crate::context::self_test_key()?;
-    Some(dir.join(format!("selftest2-{key}.ok")))
+    Some(dir.join(format!("{scope}-{key}.ok")))
 }
 
 /// Whether the device folds exactly as the CPU does, tested now or recorded
@@ -214,13 +356,36 @@ fn verdict_file(dir: &Path) -> Option<PathBuf> {
 /// device, or the first difference found). About a tenth of a second when it
 /// runs.
 pub fn self_test(dir: Option<&Path>) -> Result<(), String> {
-    let file = dir.and_then(verdict_file);
+    once(dir, FOLD, || {
+        compare(4, 193, 131, 5, 4)?;
+        compare(12, 97, 71, 4, 3)?;
+        compare_finish(12, 257, 190, 6, 7)
+    })
+}
+
+/// [`self_test`]'s counterpart for a fold with the rule of relative evidence:
+/// two half-stacks folded and finished with it on the device and on the CPU.
+/// To be asked beside [`self_test`], and only for such a fold.
+pub fn self_test_relative(dir: Option<&Path>) -> Result<(), String> {
+    once(dir, RELATIVE, || {
+        compare_relative(12, [161, 122], 5, 8)?;
+        compare_relative(4, [97, 74], 4, 6)
+    })
+}
+
+const FOLD: &str = "selftest2";
+const RELATIVE: &str = "selftest-relative1";
+
+fn once(
+    dir: Option<&Path>,
+    scope: &str,
+    test: impl FnOnce() -> Result<(), String>,
+) -> Result<(), String> {
+    let file = dir.and_then(|d| verdict_file(d, scope));
     if file.as_ref().is_some_and(|f| f.exists()) {
         return Ok(());
     }
-    compare(4, 193, 131, 5, 4)?;
-    compare(12, 97, 71, 4, 3)?;
-    compare_finish(12, 257, 190, 6, 7)?;
+    test()?;
     if let Some(f) = file {
         if let Some(parent) = f.parent() {
             let _ = std::fs::create_dir_all(parent);
@@ -229,4 +394,38 @@ pub fn self_test(dir: Option<&Path>) -> Result<(), String> {
         crate::context::remove_siblings(&f);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use strehl_core::evidence_slots::SLOTS;
+
+    /// The made frames reach what they are made for, or a device that got the
+    /// rule wrong would pass: places where the rule acts, sums in its tail, and
+    /// another picture without it, for each half and for the whole.
+    #[test]
+    fn the_rule_acts_on_the_self_tests_frames() {
+        for (planes, size, bands, frames) in [(12, [161, 122], 5, 8), (4, [97, 74], 4, 6)] {
+            let of = |on| relative_halves(planes, size, relative_config(bands, on), frames);
+            let halves = of(true);
+            let gate = halves[0].config().gate;
+            let (mut acts, mut tail) = (0, 0);
+            for m in &halves {
+                for [greatest, sums] in m.relative_evidence_kept() {
+                    let each = sums.len() / greatest.len();
+                    for (g, sums) in greatest.iter().zip(sums.chunks_exact(each)) {
+                        let on = *g > 1.4 * gate;
+                        acts += usize::from(on);
+                        tail += usize::from(on && sums[(SLOTS - 1) * (1 + planes)] > 0.0);
+                    }
+                }
+            }
+            assert!(acts > 100 && tail > 50, "{planes} planes: {acts} {tail}");
+            let (with, without) = (relative_finished(halves), relative_finished(of(false)));
+            for (a, b) in with.iter().zip(&without) {
+                assert_ne!(a, b, "{planes} planes: the rule changed nothing");
+            }
+        }
+    }
 }

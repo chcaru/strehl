@@ -5863,16 +5863,21 @@ enum GpuFoldRequest {
 
 /// Whether the device folds bit for bit as the CPU does
 /// (`strehl_gpu::self_test`), recorded in `cache_root()/gpu/` per adapter,
-/// driver and shader.
+/// driver and shader; and, for a fold with the rule of relative evidence, that
+/// it folds the rule so too, recorded apart.
 #[cfg(feature = "gpu")]
-fn gpu_self_test() -> std::result::Result<(), String> {
+fn gpu_self_test(relative: bool) -> std::result::Result<(), String> {
     let dir = align_cmd::cache_root().join("gpu");
     strehl_gpu::set_pipeline_cache_dir(dir.clone());
-    strehl_gpu::self_test(Some(&dir))
+    strehl_gpu::self_test(Some(&dir))?;
+    if relative {
+        strehl_gpu::self_test_relative(Some(&dir))?;
+    }
+    Ok(())
 }
 
 #[cfg(not(feature = "gpu"))]
-fn gpu_self_test() -> std::result::Result<(), String> {
+fn gpu_self_test(_relative: bool) -> std::result::Result<(), String> {
     Err("this engine was built without the `gpu` feature".into())
 }
 
@@ -7073,7 +7078,7 @@ impl BandWorker {
                 depth_guide::ENV
             ))
         } else if request == GpuFoldRequest::Auto
-            && let Err(why) = gpu_self_test()
+            && let Err(why) = gpu_self_test(self.merge.config().relative_evidence.is_some())
         {
             Err(format!("the device's self-test: {why}"))
         } else {

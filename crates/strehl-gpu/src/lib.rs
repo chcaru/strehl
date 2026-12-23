@@ -53,7 +53,7 @@ pub use lost::{
     provoke_validation_error_for_test,
 };
 pub use room::{CardMatch, Room, memory_room};
-pub use selftest::self_test;
+pub use selftest::{self_test, self_test_relative};
 
 const SHADER: &str = include_str!("fold.wgsl");
 const WG: u32 = 256;
