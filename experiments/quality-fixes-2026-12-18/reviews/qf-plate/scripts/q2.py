@@ -83,14 +83,14 @@ def main(phase):
         gate = held('q2 file kinds')
         gate.__enter__()
         nokey = {'backdrop': None, 'ground_key_seeded': True}
-        for look, extra in (('lifted', lifted), ('no key', nokey), ('no key, lifted', {**lifted, **nokey})):
+        for look, extra in (('usual', None), ('lifted', lifted), ('no key', nokey), ('no key, lifted', {**lifted, **nokey})):
             d = side('kinds-' + re.sub(r'\W+', '-', look), base, plate_of(size, c, frame, turn), extra)
             a = [run, '--recipe', d / 'result.strehl-edits.json', '--side-files']
             for name, args, ext in (('tif-sharp', [*PRE, 'Print', *SH], 'tif'), ('HDR', [*PRE, 'HDR'], 'avif'), ('Web', [*PRE, 'Web'], 'avif'), ('jpg', ['--quality', '95', *SH], 'jpg'),
                                     ('jpg-2000', ['--quality', '95', '--long-edge', '2000', *SH], 'jpg'), ('png', ['--long-edge', '4000', *SH], 'png'),
                                     ('gainmap', ['--gain-map', '--quality', '95', '--speed', '6', '--long-edge', '2546'], 'avif')):
                 f = d / ('%s.%s' % (name, ext))
-                if name not in (('tif-sharp', 'Web') if look == 'lifted' else ('tif-sharp', 'jpg')):
+                if look != 'usual' and name not in (('tif-sharp', 'Web') if look == 'lifted' else ('tif-sharp', 'jpg')):
                     continue
                 if True:
                     develop(NCLI, a + args, f)

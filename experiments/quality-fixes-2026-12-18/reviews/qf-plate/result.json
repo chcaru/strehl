@@ -2931,5 +2931,90 @@
   "failed": [],
   "s": 50
  },
- "added area, usual develop (first part of the same check)": {}
+ "added area, usual develop (first part of the same check)": {
+  "tif-sharp": {
+   "size": [
+    6762,
+    10143
+   ],
+   "dtype": "uint16",
+   "added pixels": 25719432,
+   "not 0": 0,
+   "largest there": 0,
+   "not 0, over 16 px out": 0,
+   "photograph, share at exactly 0": 0.6322
+  },
+  "HDR": {
+   "size": [
+    6762,
+    10143
+   ],
+   "dtype": "uint16",
+   "added pixels": 25719432,
+   "not 0": 0,
+   "largest there": 0,
+   "not 0, over 16 px out": 0,
+   "photograph, share at exactly 0": 0.6318
+  },
+  "Web": {
+   "size": [
+    1697,
+    2546
+   ],
+   "dtype": "uint16",
+   "added pixels": 1616881,
+   "not 0": 0,
+   "largest there": 0,
+   "not 0, over 16 px out": 0,
+   "photograph, share at exactly 0": 0.6265
+  },
+  "jpg": {
+   "size": [
+    6762,
+    10143
+   ],
+   "dtype": "uint8",
+   "added pixels": 25719432,
+   "not 0": 0,
+   "largest there": 0,
+   "not 0, over 16 px out": 0,
+   "photograph, share at exactly 0": 0.6436
+  },
+  "jpg-2000": {
+   "size": [
+    1333,
+    2000
+   ],
+   "dtype": "uint8",
+   "added pixels": 996929,
+   "not 0": 0,
+   "largest there": 0,
+   "not 0, over 16 px out": 0,
+   "photograph, share at exactly 0": 0.6355
+  },
+  "png": {
+   "size": [
+    2667,
+    4000
+   ],
+   "dtype": "uint16",
+   "added pixels": 3994712,
+   "not 0": 0,
+   "largest there": 0,
+   "not 0, over 16 px out": 0,
+   "photograph, share at exactly 0": 0.6305
+  },
+  "gainmap": {
+   "size": [
+    1697,
+    2546
+   ],
+   "dtype": "uint16",
+   "added pixels": 1616881,
+   "not 0": 0,
+   "largest there": 0,
+   "not 0, over 16 px out": 0,
+   "photograph, share at exactly 0": 0.6306
+  }
+ }
 }
