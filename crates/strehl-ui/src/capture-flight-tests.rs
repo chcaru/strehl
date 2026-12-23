@@ -333,6 +333,32 @@ fn feed_rows_fit_their_lines_at_the_narrowest() {
     assert!(checked > 300, "{checked}");
 }
 
+/// Lane qf-lightwarn: the light has a line of its own while it changed
+/// (`capture-standing.rs`), so it changes neither the Checks line nor its
+/// mark; once the capture ended its sentence heads the feed.
+#[test]
+fn the_light_is_not_mixed_into_the_checks_line() {
+    let s = snapshot(capturing());
+    let p = fixture::light_progress(false);
+    let quiet = Progress {
+        light_live: None,
+        ..p.clone()
+    };
+    assert!(p.light_live.is_some());
+    assert_eq!(health(&s, Some(&p), true), health(&s, Some(&quiet), true));
+    let steady = journal();
+    assert!(steady.light_live.is_none() && steady.light_words.is_none());
+    let done = fixture::light_progress(true);
+    assert_eq!(
+        done.light_words.as_deref(),
+        Some(
+            "During this capture the light fell 10 % between planes 23 and 24 (blue 13 %), rose 10 % \
+             over planes 60 to 76, and changed 21 % between the shots of plane 30, which the stack \
+             corrects. If the picture shows it, let the light settle and capture again."
+        )
+    );
+}
+
 #[test]
 fn the_health_column_reads_transfer_checks_disk_and_rig() {
     let s = snapshot(capturing());
@@ -358,7 +384,7 @@ fn the_health_column_reads_transfer_checks_disk_and_rig() {
     assert_eq!(lines[3].title, "Rig");
     let off = health(&s, None, false);
     assert!(off[1].text.starts_with("Off"));
-    let (mark, word) = needs_you(&s, &lines);
+    let (mark, word) = needs_you(&s, Some(&p), &lines);
     assert_eq!((mark, word), (Mark::Warn, "Worth a look"));
 }
 

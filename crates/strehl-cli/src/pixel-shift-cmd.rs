@@ -932,10 +932,30 @@ pub struct GroupJournal {
 }
 
 /// A stable identity of the injected noise model (SHA-256 of its `Debug`,
-/// which prints every float round-trip exactly).
-fn noise_identity(noise: &strehl_core::noise::NoiseModel) -> String {
+/// which prints every float round-trip exactly), with the hot-site map in
+/// force and the program that applies it. `None`: nothing may be kept.
+fn noise_identity(noise: &strehl_core::noise::NoiseModel) -> Option<String> {
     use sha2::Digest;
-    hex(&sha2::Sha256::digest(format!("{noise:?}").as_bytes()))
+    let map = crate::hot_sites::kept_key_suffix()?;
+    Some(hex(&sha2::Sha256::digest(
+        format!("{noise:?}{map}").as_bytes(),
+    )))
+}
+
+/// The injected model's `Debug`, and the identity of the hot-site map the
+/// samples are repaired with when one is in force (`STREHL_HOT_SITES`):
+/// a measurement of repaired samples is never read for unrepaired ones.
+fn model_key(noise: &strehl_core::noise::NoiseModel) -> String {
+    format!("{noise:?}{}", crate::hot_sites::key_suffix())
+}
+
+/// `key` for what is measured from a group after [`StackGroups::repair_hits`]
+/// (`STREHL_SITE_HITS`): unchanged with the switch off. The group check and
+/// the windows read the members before that repair, and keep the plain key.
+/// `None`: what is measured may not be kept.
+fn repaired_key(mut key: JournalKey) -> Option<JournalKey> {
+    key.1 += &crate::site_hits::key_suffix()?;
+    Some(key)
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -1184,7 +1204,7 @@ impl GroupJournal {
             .iter()
             .map(|p| strehl_raw::archive_sha256(p))
             .collect::<Option<_>>()?;
-        Some((shas.try_into().ok()?, noise_identity(noise)))
+        Some((shas.try_into().ok()?, noise_identity(noise)?))
     }
 
     fn get(&self, key: &JournalKey) -> Option<GroupMeasurement> {
@@ -1385,7 +1405,7 @@ pub(crate) fn measure_cached(
 ) -> std::sync::Arc<GroupMeasurement> {
     let key = MeasurementKey {
         members: paths.map(Path::to_path_buf),
-        noise: format!("{noise:?}"),
+        noise: model_key(noise),
     };
     if let Some(m) = measured_groups().lock().unwrap().get(&key).cloned() {
         return m;
@@ -1646,17 +1666,25 @@ fn extra_groups(groups: &[RecordedGroup]) -> HashMap<PathBuf, Vec<PathBuf>> {
     out
 }
 
-/// Fits of the extra groups measured in this process, by their files.
-fn measured_extras()
--> &'static std::sync::Mutex<HashMap<Vec<PathBuf>, Vec<crate::measured_assembly::MemberFit>>> {
-    static FITS: std::sync::OnceLock<
-        std::sync::Mutex<HashMap<Vec<PathBuf>, Vec<crate::measured_assembly::MemberFit>>>,
-    > = std::sync::OnceLock::new();
+/// A group's decoded samples, for what this process remembers of them: its
+/// files, and the hot-site map they are repaired with (empty without one).
+/// A render's lateral-colour preview reads the files as they are and its
+/// fold reads them repaired, so neither may take what the other measured.
+type SamplesKey = (Vec<PathBuf>, String);
+
+fn samples_key(files: Vec<PathBuf>) -> SamplesKey {
+    (files, crate::hot_sites::key_suffix())
+}
+
+/// Fits of the extra groups measured in this process, by their samples.
+type ExtraFits = HashMap<SamplesKey, Vec<crate::measured_assembly::MemberFit>>;
+fn measured_extras() -> &'static std::sync::Mutex<ExtraFits> {
+    static FITS: std::sync::OnceLock<std::sync::Mutex<ExtraFits>> = std::sync::OnceLock::new();
     FITS.get_or_init(Default::default)
 }
 
-/// N11: each group's measured placement fields, by its files.
-type FieldMap = HashMap<Vec<PathBuf>, Vec<Option<crate::measured_assembly::Field>>>;
+/// N11: each group's measured placement fields, by its samples.
+type FieldMap = HashMap<SamplesKey, Vec<Option<crate::measured_assembly::Field>>>;
 fn measured_fields() -> &'static std::sync::Mutex<FieldMap> {
     static FIELDS: std::sync::OnceLock<std::sync::Mutex<FieldMap>> = std::sync::OnceLock::new();
     FIELDS.get_or_init(Default::default)
@@ -2842,6 +2870,7 @@ impl StackGroups {
         };
         let mut key = vec![path.to_path_buf()];
         key.extend(others.iter().cloned());
+        let key = samples_key(key);
         let known = measured_extras().lock().unwrap().get(&key).cloned();
         let fits = match known {
             Some(f) => f,
@@ -2895,10 +2924,13 @@ impl StackGroups {
         else {
             return Ok(());
         };
-        self.assemble_n11(index, frame, members, fits, why)
+        self.assemble_n11(index, frame, members, fits, why, true)
     }
 
     /// N11's rebuild of frame `index` from `members` placed by `fits`.
+    /// `tested`: the samples went through [`Self::repair_hits`]. Those the
+    /// exact assembly hands back did not, and their fields keep the plain
+    /// key: they are what a render without the speck switch measures.
     fn assemble_n11(
         &self,
         index: usize,
@@ -2906,6 +2938,7 @@ impl StackGroups {
         members: Vec<strehl_raw::Frame>,
         fits: Vec<crate::measured_assembly::MemberFit>,
         why: &'static str,
+        tested: bool,
     ) -> Result<()> {
         let noise = self
             .noise
@@ -2914,9 +2947,11 @@ impl StackGroups {
         let sign = self.assembly.sign();
         let params = crate::measured_assembly::PARAMS;
         // Each member's placement field over the frame, once per process.
-        let key: Vec<PathBuf> = std::iter::once(frame.path.clone())
-            .chain(members.iter().map(|m| m.path.clone()))
-            .collect();
+        let key = samples_key(
+            std::iter::once(frame.path.clone())
+                .chain(members.iter().map(|m| m.path.clone()))
+                .collect(),
+        );
         let known = measured_fields().lock().unwrap().get(&key).cloned();
         // P4 step 2: a group placed from its windows has other fits than
         // the journal's, so its fields are neither read nor kept there.
@@ -2931,7 +2966,7 @@ impl StackGroups {
                         members[1].path.clone(),
                         members[2].path.clone(),
                     ],
-                    noise: format!("{noise:?}"),
+                    noise: model_key(noise),
                 })
                 .is_some_and(|w| w.used);
         // Then the journal (a four-shot group): measured by an earlier render.
@@ -2945,7 +2980,8 @@ impl StackGroups {
                     members[2].path.as_path(),
                 ],
                 noise,
-            ),
+            )
+            .and_then(|k| if tested { repaired_key(k) } else { Some(k) }),
             _ => None,
         };
         let known = known.or_else(|| {
@@ -3058,7 +3094,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let m = self.measurement(&key);
         m.is_some_and(|m| self.assembly.takes_passing() || self.gate(index, &m, false).is_some())
@@ -3093,7 +3129,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let Some(m) = self.measurement(&key) else {
             return Ok(None);
@@ -3102,8 +3138,8 @@ impl StackGroups {
         if reason.is_none() && !self.assembly.takes_passing() {
             return Ok(None);
         }
-        let paths: Vec<PathBuf> = key.members.to_vec();
-        let Some(fields) = measured_fields().lock().unwrap().get(&paths).cloned() else {
+        let samples = samples_key(key.members.to_vec());
+        let Some(fields) = measured_fields().lock().unwrap().get(&samples).cloned() else {
             return Ok(None);
         };
         let Some(scale) = self.n11_scales.lock().unwrap().get(&index).copied() else {
@@ -3246,7 +3282,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let mut known = self.measurement(&key);
         // Then the journal: measured by an earlier render or `strehl follow`.
@@ -3461,6 +3497,85 @@ impl StackGroups {
         Ok(())
     }
 
+    /// Plan P2 (`STREHL_SITE_HITS=reject`): test and repair frame `index`'s
+    /// group, parked by [`Self::prepare_with`], in place ([`crate::site_hits`]).
+    /// A plane with no parked group is folded untested, and counted. Nothing
+    /// at all with the switch off.
+    pub fn repair_hits(
+        &self,
+        index: usize,
+        path: &Path,
+        first: &mut strehl_raw::Frame,
+        serial: bool,
+    ) -> Result<()> {
+        if !crate::site_hits::active()? {
+            return Ok(());
+        }
+        let parked = self.parked.lock().unwrap().remove(&index);
+        let Some(mut group) = parked else {
+            // A group refused by the gate and kept for N11's rebuild (the
+            // default `refused` assembly): its members are decoded, and its
+            // fits say where each landed. Tested when every member was
+            // measured, at its measured position rounded to a photosite.
+            // Taken out of the map for the test and put back, so other decoder
+            // threads are not held behind it.
+            let kept = self.measured_members.lock().unwrap().remove(&index);
+            if let Some(mut entry) = kept {
+                let (members, fits, _) = &mut entry;
+                let placed = fits.len() == 3
+                    && fits
+                        .iter()
+                        .all(|f| f.structure > crate::measured_assembly::MEASURED);
+                let mut done = Ok(());
+                if let (true, Ok(members)) = (
+                    placed,
+                    <&mut [strehl_raw::Frame; 3]>::try_from(members.as_mut_slice()),
+                ) {
+                    let at = |k: usize| {
+                        let f = &fits[k];
+                        (
+                            (f.offset.0 as f64 + f.residual[0]).round() as isize,
+                            (f.offset.1 as f64 + f.residual[1]).round() as isize,
+                        )
+                    };
+                    let offsets = [(0, 0), at(0), at(1), at(2)];
+                    let gains = [1.0, fits[0].gain, fits[1].gain, fits[2].gain];
+                    done = crate::site_hits::repair(
+                        index,
+                        first,
+                        members,
+                        &offsets,
+                        &gains,
+                        self.noise.get(),
+                        !serial,
+                    );
+                } else {
+                    crate::site_hits::untested(index, path, "rebuilt with a member not measured");
+                }
+                self.measured_members.lock().unwrap().insert(index, entry);
+                return done;
+            }
+            let why = if self.members.contains_key(path) {
+                "folded as one shot or assembled exactly"
+            } else {
+                "one-shot capture"
+            };
+            crate::site_hits::untested(index, path, why);
+            return Ok(());
+        };
+        let done = crate::site_hits::repair(
+            index,
+            first,
+            &mut group.members,
+            &group.offsets,
+            &group.gains,
+            self.noise.get(),
+            !serial,
+        );
+        self.parked.lock().unwrap().insert(index, group);
+        done
+    }
+
     /// Survey Q26 (`STREHL_DEMOTED_MEMBERS`): fold frame `index`'s demoted
     /// group's members, decoded by [`Self::prepare_with`], into `first`
     /// (its member 1) at their measured offsets plus residuals
@@ -3509,7 +3624,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let m = self.measurement(&key);
         m.is_some_and(|m| self.gate(index, &m, false).is_some())
@@ -3555,7 +3670,7 @@ impl StackGroups {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(noise),
         };
         let m = self
             .measurement(&key)
@@ -3977,7 +4092,15 @@ pub(crate) mod tests {
         shifts: [(isize, isize); 4],
         gains: [f32; 4],
     ) -> [strehl_raw::Frame; 4] {
-        let (aw, ah) = (320usize, 224usize);
+        synthetic_group_of((320, 224), shifts, gains)
+    }
+
+    /// [`synthetic_group`] with an active area of `size`.
+    fn synthetic_group_of(
+        (aw, ah): (usize, usize),
+        shifts: [(isize, isize); 4],
+        gains: [f32; 4],
+    ) -> [strehl_raw::Frame; 4] {
         let (ox, oy) = (8usize, 6usize);
         let (stride, bh) = (aw + 2 * ox, ah + 2 * oy);
         // Triangle waves: only correctly rounded operations, so the samples
@@ -5380,7 +5503,7 @@ pub(crate) mod tests {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(&noise),
         };
         measured_groups()
             .lock()
@@ -5410,6 +5533,24 @@ pub(crate) mod tests {
             records: Default::default(),
             info: HashMap::new(),
         }
+    }
+
+    /// A one-plane stack of the four-shot group in `files`, measured as a
+    /// passing one.
+    pub(crate) fn passing_stack_of(files: &[PathBuf; 4]) -> StackGroups {
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0; 4]);
+        let m = measure(
+            [&frames[0], &frames[1], &frames[2], &frames[3]],
+            &synthetic_noise(),
+        );
+        assert!(judge(&m, ResidualMode::Compensate).is_none(), "must pass");
+        let [mut first, ..] = frames;
+        first.path = files[0].clone();
+        let others = [1, 2, 3].map(|k| files[k].clone());
+        let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+        groups.assembly = crate::measured_assembly::Mode::Refused;
+        let _ = groups.noise.set(synthetic_noise());
+        groups
     }
 
     fn demoted_fixture(tag: &str) -> (strehl_raw::Frame, [PathBuf; 3], GroupMeasurement) {
@@ -5567,6 +5708,203 @@ pub(crate) mod tests {
         let mut again = frame.clone();
         groups.assemble_measured(0, &mut again, true).unwrap();
         assert!(again.data == frame.data, "a second call assembled again");
+    }
+
+    /// `STREHL_HOT_SITES`: a render whose lateral-colour preview met a
+    /// refused group on samples as they are, and a later render that skips
+    /// the preview, rebuild the group to the same bytes. The placement
+    /// fields the preview measured must not reach the fold, whose samples
+    /// are repaired.
+    #[test]
+    fn n11_fields_of_unrepaired_samples_never_reach_a_fold_with_a_hot_site_map() {
+        let shifts = [(0, 0), (1, 0), (0, 0), (0, 1)];
+        // The fields a pass measures, and the frame and members it rebuilds.
+        let pass = |tag: &str, hot: bool| {
+            // Large enough for a placement field.
+            let mut frames = synthetic_group_of((768, 640), shifts, [1.0; 4]);
+            let m = measure(
+                [&frames[0], &frames[1], &frames[2], &frames[3]],
+                &synthetic_noise(),
+            );
+            for (k, f) in frames.iter_mut().enumerate() {
+                f.path = PathBuf::from(format!("hot-fields-{tag}-member-{}.ARW", k + 1));
+                if hot {
+                    // Hot sites stay on the sensor while the picture moves:
+                    // stronger to the right, they tilt the measured placement.
+                    for y in (3..f.buffer_height).step_by(9) {
+                        for x in (4..f.stride).step_by(11) {
+                            f.data[y * f.stride + x] += (2 * x) as u16;
+                        }
+                    }
+                }
+            }
+            let others = [1, 2, 3].map(|k| frames[k].path.clone());
+            let [mut first, m2, m3, m4] = frames;
+            let fits = crate::measured_assembly::fits_of_check(&m.check);
+            let fields = crate::measured_assembly::measure_fields(
+                &first,
+                &[m2.clone(), m3.clone(), m4.clone()],
+                &fits,
+            );
+            let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+            groups.assembly = crate::measured_assembly::Mode::Refused;
+            let _ = groups.noise.set(synthetic_noise());
+            groups.keep_for_assembly(0, vec![m2, m3, m4], fits, "refused by the gate");
+            groups.assemble_measured(0, &mut first, true).unwrap();
+            let g = groups.take(0).expect("a virtual group is parked");
+            (fields, first.data, g.members.map(|f| f.data))
+        };
+        let (preview, ..) = pass("first", true);
+        let first = crate::hot_sites::with_identity("map", || pass("first", false));
+        let second = crate::hot_sites::with_identity("map", || pass("second", false));
+        assert!(
+            preview != second.0,
+            "the fixture's hot sites must move the fields"
+        );
+        assert!(
+            first.1 == second.1 && first.2 == second.2,
+            "the first render's fold used what the preview measured"
+        );
+    }
+
+    /// `STREHL_SITE_HITS`: on one kept journal, a render with the speck
+    /// switch and one without rebuild a refused group as each does on an
+    /// empty journal, in either order. The placement fields are measured
+    /// after the speck repair, so neither may read the other's. Without the
+    /// switch the record's key is what it was before the switch existed.
+    #[test]
+    fn n11_fields_are_journaled_apart_with_and_without_the_speck_switch() {
+        let root = std::env::temp_dir().join(format!(
+            "c24-speck-fields-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        // The journal keys a group by its archives' declared hashes.
+        let files = [1, 2, 3, 4].map(|k| {
+            let path = root.join(format!("member-{k}.ARW.straw"));
+            let file = std::fs::File::create(&path).unwrap();
+            strehl_raw::codec::archive::write_header(file, 1, &format!("{k:064x}")).unwrap();
+            path
+        });
+        // One render: a journal read from disk, nothing remembered in this
+        // process, and samples that differ as a repair makes them differ.
+        let pass = |journal: &Path, specks: bool| {
+            let shifts = [(0, 0), (1, 0), (0, 0), (0, 1)];
+            let mut frames = synthetic_group_of((768, 640), shifts, [1.0; 4]);
+            let m = measure(
+                [&frames[0], &frames[1], &frames[2], &frames[3]],
+                &synthetic_noise(),
+            );
+            for (f, path) in frames.iter_mut().zip(&files) {
+                f.path = path.clone();
+                if !specks {
+                    for y in (3..f.buffer_height).step_by(9) {
+                        for x in (4..f.stride).step_by(11) {
+                            f.data[y * f.stride + x] += (2 * x) as u16;
+                        }
+                    }
+                }
+            }
+            let others = [1, 2, 3].map(|k| files[k].clone());
+            let [mut first, m2, m3, m4] = frames;
+            let fits = crate::measured_assembly::fits_of_check(&m.check);
+            let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+            groups.assembly = crate::measured_assembly::Mode::Refused;
+            groups.journal = Some(std::sync::Arc::new(GroupJournal::at_path(
+                journal.to_path_buf(),
+                version_of(false),
+            )));
+            let _ = groups.noise.set(synthetic_noise());
+            measured_fields()
+                .lock()
+                .unwrap()
+                .remove(&samples_key(files.to_vec()));
+            let run = || {
+                groups.keep_for_assembly(0, vec![m2, m3, m4], fits, "refused by the gate");
+                groups.assemble_measured(0, &mut first, true).unwrap();
+            };
+            if specks {
+                crate::site_hits::with_reject_keys(run);
+            } else {
+                run();
+            }
+            let g = groups.take(0).expect("a virtual group is parked");
+            (first.data, g.members.map(|f| f.data))
+        };
+        let at = |name: &str| root.join(format!("{name}.jsonl"));
+        let (off, on) = (pass(&at("off"), false), pass(&at("on"), true));
+        // The unset record's key, byte for byte.
+        let kept = std::fs::read_to_string(at("off").with_extension("fields.jsonl")).unwrap();
+        let record: Value = serde_json::from_str(kept.trim()).unwrap();
+        assert_eq!(
+            record["noise"].as_str().unwrap(),
+            noise_identity(&synthetic_noise()).unwrap()
+        );
+        pass(&at("on-off"), true);
+        assert!(
+            pass(&at("on-off"), false) == off,
+            "a render without the switch used fields measured after the speck repair"
+        );
+        pass(&at("off-on"), false);
+        assert!(
+            pass(&at("off-on"), true) == on,
+            "a render with the switch used fields measured without the speck repair"
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// The samples the exact assembly hands back were not tested for
+    /// specks: with the switch on, the fields measured from them are kept
+    /// under the plain key, and those of tested samples under their own.
+    #[test]
+    fn fields_of_untested_samples_keep_the_plain_key_under_the_speck_switch() {
+        let root = std::env::temp_dir().join(format!("c24-untested-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let kept_as = |tag: &str, tested: bool| {
+            let files = [1, 2, 3, 4].map(|k| {
+                let path = root.join(format!("{tag}-{k}.ARW.straw"));
+                let file = std::fs::File::create(&path).unwrap();
+                strehl_raw::codec::archive::write_header(file, 1, &format!("{k:064x}")).unwrap();
+                path
+            });
+            let shifts = [(0, 0), (1, 0), (0, 0), (0, 1)];
+            let mut frames = synthetic_group(shifts, [1.0; 4]);
+            let m = measure(
+                [&frames[0], &frames[1], &frames[2], &frames[3]],
+                &synthetic_noise(),
+            );
+            for (f, path) in frames.iter_mut().zip(&files) {
+                f.path = path.clone();
+            }
+            let others = [1, 2, 3].map(|k| files[k].clone());
+            let [mut first, m2, m3, m4] = frames;
+            let fits = crate::measured_assembly::fits_of_check(&m.check);
+            let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+            groups.assembly = crate::measured_assembly::Mode::Exact;
+            let journal = root.join(format!("{tag}.jsonl"));
+            groups.journal = Some(std::sync::Arc::new(GroupJournal::at_path(
+                journal.clone(),
+                version_of(false),
+            )));
+            let _ = groups.noise.set(synthetic_noise());
+            crate::site_hits::with_reject_keys(|| {
+                let members = vec![m2, m3, m4];
+                groups
+                    .assemble_n11(0, &mut first, members, fits, "refused by the gate", tested)
+                    .unwrap();
+            });
+            let kept = std::fs::read_to_string(journal.with_extension("fields.jsonl")).unwrap();
+            let record: Value = serde_json::from_str(kept.trim()).unwrap();
+            record["noise"].as_str().unwrap().to_string()
+        };
+        let plain = noise_identity(&synthetic_noise()).unwrap();
+        assert_eq!(kept_as("untested", false), plain);
+        let tested = kept_as("tested", true);
+        assert!(tested != plain && tested.starts_with(&plain), "{tested}");
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     /// N11 `measured` takes a group the gate passes, `refused` leaves it to

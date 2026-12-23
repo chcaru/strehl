@@ -941,6 +941,7 @@ impl StackGroups {
                     members.into(),
                     crate::measured_assembly::fits_of_check(c),
                     "refused by the gate",
+                    false,
                 )
             }
         }
@@ -1593,7 +1594,7 @@ mod tests {
                 others[1].clone(),
                 others[2].clone(),
             ],
-            noise: format!("{noise:?}"),
+            noise: model_key(&noise),
         };
         measured_groups()
             .lock()

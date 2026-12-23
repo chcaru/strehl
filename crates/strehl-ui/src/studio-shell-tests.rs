@@ -705,3 +705,51 @@ fn launch_overlays_open_the_shells_own_surfaces() {
     app.apply_launch_overlay("preferences");
     assert!(app.shell.preferences_open);
 }
+
+/// Lane qf-lightwarn: a camera that may still be on is said in the top bar of
+/// every station, once: a new reason in brackets does not raise it again
+/// after the owner read it. It goes when the host clears it. A wait for the
+/// PC stays with the rig's lamp.
+#[test]
+fn a_camera_that_may_be_on_is_told_once_on_every_station() {
+    use crate::capture_workspace::fixture::{CAMERA_MAY_BE_ON, PC_WAIT};
+    use crate::rig_status::RigSummary;
+    let rig = |state: serde_json::Value| {
+        RigSummary::from_snapshot(&serde_json::json!({"online":true,"state":state}))
+    };
+    let power = |words: &str| rig(serde_json::json!({"power":{"error":words}}));
+    let ctx = context();
+    let mut app = app();
+    for station in [Station::Library, Station::Stack, Station::Develop] {
+        app.go_station(station);
+        app.shell.stand_in_rig(power(CAMERA_MAY_BE_ON), 0.0);
+        app.observe_notices();
+        bar_frame(&mut app, &ctx, 1680.0, 0.0);
+        let out = bar_frame(&mut app, &ctx, 1680.0, 0.05);
+        assert!(
+            texts(&out).iter().any(|(text, rect)| rect.bottom() <= 44.0
+                && text.starts_with("The camera may still be on")),
+            "{station:?}"
+        );
+    }
+    assert_eq!(app.shell.notices.len(), 1);
+    app.shell.notices.mark_all_read();
+    let again = CAMERA_MAY_BE_ON.replace("operation timed out", "connection refused");
+    app.shell.stand_in_rig(power(&again), 0.1);
+    app.observe_notices();
+    assert!(app.shell.notices.newest_unread_failure().is_none());
+    assert_eq!(app.shell.notices.len(), 1);
+    // Another message is news.
+    app.shell
+        .stand_in_rig(power("The camera was not switched off"), 0.2);
+    app.observe_notices();
+    assert!(app.shell.notices.newest_unread_failure().is_some());
+    // Cleared by the host, and a wait for the PC: nothing in the bar.
+    app.shell.stand_in_rig(
+        rig(serde_json::json!({"storage":{"state":"waiting_for_pc","message":PC_WAIT}})),
+        0.3,
+    );
+    app.observe_notices();
+    assert!(app.shell.notices.newest_unread_failure().is_none());
+    assert!(app.shell.notices.iter().all(|n| n.resolved));
+}

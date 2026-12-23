@@ -84,6 +84,8 @@ pub(crate) mod rig_settings;
 mod schedule_ui;
 #[path = "capture-stand.rs"]
 pub(crate) mod stand;
+#[path = "capture-standing.rs"]
+pub(crate) mod standing;
 #[path = "capture-station.rs"]
 pub(crate) mod station;
 #[path = "capture-step-offer.rs"]

@@ -1,0 +1,51 @@
+{
+ "mode": "install",
+ "asked": "2026-12-22 21:15:54",
+ "install_is_c23_before": {
+  "files": 9,
+  "differing": []
+ },
+ "package_ok": {
+  "files": 9,
+  "differing": []
+ },
+ "state": {
+  "wow": 0,
+  "cpu_and_time": "cpu_load=7 time=21:16",
+  "receivers": 1,
+  "holding": [],
+  "other_strehl": [],
+  "quiet_flag": false
+ },
+ "transfer": {
+  "read_bytes": 0,
+  "write_bytes": 0,
+  "established_from_elsewhere": 0
+ },
+ "receiver_before": {
+  "pid": 7748,
+  "ports": [
+   8789
+  ]
+ },
+ "backup": {
+  "folder": "Strehl-backup-20261222-c23-desktop-86ea3d4578ae6eba",
+  "files": 9,
+  "differing": []
+ },
+ "stopped_at": "21:16:21",
+ "install_is_c24": {
+  "files": 9,
+  "differing": []
+ },
+ "receiver_after_script": "0",
+ "receiver_after": {
+  "pid": 26740,
+  "ports": [
+   8789
+  ],
+  "same_command_line": true
+ },
+ "started_by": "21:16:27",
+ "version": "strehl 0.1.0-alpha.6 (desktop-f39d9882a937b313)"
+}

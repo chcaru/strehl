@@ -19,6 +19,7 @@ use super::studio_route::{Drawer, LaunchRoute, Navigator, Room, Route, StackTab,
 use super::*;
 use crate::{
     activity::ActivityStatus,
+    capture_workspace::standing::{Kind, gist},
     command_palette::CommandPalette,
     notices::{self, Notices, Severity, Source},
     rig_status::RigSummary,
@@ -82,6 +83,8 @@ pub(super) struct Shell {
     focus_motion: f64,
     pub rig: RigSummary,
     rig_read: Option<f64>,
+    /// The host's standing message as the top bar told it.
+    rig_told: Option<String>,
     /// The version last saved or restored and the editor's history revision
     /// then: while the recipe is unchanged the breadcrumb names it.
     version_seen: Option<(String, u64)>,
@@ -131,6 +134,7 @@ impl Shell {
                 &serde_json::json!({"online":false,"initialized":false}),
             ),
             rig_read: None,
+            rig_told: None,
             version_seen: None,
             recipe_changed: false,
             catalog_revision: 0,
@@ -490,7 +494,27 @@ impl StrehlApp {
         let notices = &mut self.shell.notices;
         notices.observe(Source::Stack, self.error.as_deref());
         notices.observe(Source::Develop, self.editor.error.as_deref());
-        notices.observe(Source::Capture, self.capture.error.as_deref());
+        // Lane qf-lightwarn: what the host says is wrong with the rig (a
+        // camera that may still be on, a fault) is told on every page, once:
+        // not again when only the reason in brackets or a count changed. A
+        // wait for the PC stays on the Capture page and the rig's lamp.
+        let told = self
+            .shell
+            .rig
+            .standing
+            .iter()
+            .filter(|m| !matches!(m.kind, Kind::Pc { .. }))
+            .map(|m| m.told())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let kept = &mut self.shell.rig_told;
+        if kept.as_deref().map(gist) != (!told.is_empty()).then(|| gist(&told)) {
+            *kept = (!told.is_empty()).then_some(told);
+        }
+        notices.observe(
+            Source::Capture,
+            self.capture.error.as_deref().or(kept.as_deref()),
+        );
         let running = self.job.is_some();
         // X1: the graphics card lost, a graphics error, or no room for a
         // fold: told at once, while the render runs (a reopened render's

@@ -1,0 +1,13 @@
+# Candidate 24, stage 4: the cost of off (candidate 23's program against candidate 24's unset pairs), then item 4.
+p2-off c23 first p2 t-p2-c23 gpu 66d7ee09
+p2-off c23 second p2 t-p2-c23 gpu 66d7ee09
+typ-off c23 first typ t-ty-c23 gpu cc01f466
+typ-off c23 second typ t-ty-c23 gpu cc01f466
+# one more unset first render beside each, because the first renders drift most
+p2-off unset first p2 t-p2-u3 gpu 66d7ee09
+typ-off unset first typ t-ty-u3 gpu cc01f466
+# 4. CPU fold, night 11's close-up, later renders on a copy of the device renders' caches. About 8 minutes each.
+typ-cpu unset second typ t-ty-cu<t-ty-u cpu cc01f466
+typ-cpu both second typ t-ty-cb<t-ty-b cpu
+typ-cpu specks second typ t-ty-cs<t-ty-s cpu
+typ-cpu hot second typ t-ty-ch<t-ty-h cpu

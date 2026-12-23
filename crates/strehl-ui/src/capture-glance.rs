@@ -7,6 +7,7 @@ use eframe::egui::{self, Align2, Color32, Rect, Stroke, TextureId, Ui};
 
 use super::flight::{self, Headline};
 use super::follow::Progress;
+use super::standing::{self, Kind, sentence};
 use super::style::{self, CapturePalette, Mark};
 use crate::capture_client::{Snapshot, host::HostPhase};
 
@@ -41,13 +42,44 @@ pub(crate) struct Next {
     pub power_down: bool,
 }
 
-/// The state from the host's phase, its failure and the transfer.
-pub(crate) fn glance_state(s: &Snapshot, h: &Headline) -> GlanceState {
+/// The state from the host's phase, its failure and the transfer, and what
+/// else is wrong (`capture-standing.rs`), in the host's or the checker's
+/// words: never [`GlanceState::Fine`] while something stands.
+pub(crate) fn glance_state(s: &Snapshot, h: &Headline, progress: Option<&Progress>) -> GlanceState {
+    let base = phase_state(s, h);
+    let words = standing::all(s, progress)
+        .iter()
+        .filter(|m| m.kind != Kind::Camera)
+        .map(|m| match m.kind {
+            Kind::Silent => format!("{}: {}", m.title(), sentence(&m.line())),
+            _ => sentence(&m.line()),
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    if words.is_empty() {
+        return base;
+    }
+    match base {
+        GlanceState::Fine => GlanceState::NeedsYou(words),
+        GlanceState::NeedsYou(t) | GlanceState::Done(t) => {
+            GlanceState::NeedsYou(format!("{words} {t}"))
+        }
+        GlanceState::Stopped(t) => GlanceState::Stopped(format!("{words} {t}")),
+    }
+}
+
+fn phase_state(s: &Snapshot, h: &Headline) -> GlanceState {
     let host = &s.host;
-    if let Some(failure) = &host.failure {
+    if host.failure.is_some() {
+        // The host's words may be several sentences (how long the camera
+        // stays on, what it still holds): after the plane, never inside a
+        // sentence of ours, so they read the same from any host.
+        let words = standing::of(s)
+            .iter()
+            .find(|m| m.kind == Kind::Camera)
+            .map_or("The camera stopped.".into(), |m| sentence(&m.line()));
         return GlanceState::Stopped(format!(
-            "{} at plane {}. The {} planes taken are kept.",
-            failure.message.as_deref().unwrap_or("The camera stopped"),
+            "Stopped at plane {}. {words} The {} planes taken are kept.",
             h.plane + 1,
             h.plane
         ));
@@ -70,10 +102,6 @@ pub(crate) fn glance_state(s: &Snapshot, h: &Headline) -> GlanceState {
             "Paused at plane {}. The camera is holding focus.",
             h.plane
         )),
-        _ if !s.fresh() => GlanceState::NeedsYou(
-            "The camera host stopped answering. The capture goes on on the Pi; check the network."
-                .into(),
-        ),
         _ if host.storage.mode.as_deref() == Some("host-pc")
             && s.receiver["ok"] != true
             && s.receiver_error.is_some() =>
@@ -111,9 +139,20 @@ pub(crate) fn glance_lines(
 ) -> [(Mark, String, String); 4] {
     let lines = flight::health(s, progress, progress.is_some());
     let behind = s.host.storage.pending_frames.unwrap_or(0);
+    let standing = standing::all(s, progress);
+    let words = standing::headline(&standing);
     let pace = (
-        if h.paused { Mark::Warn } else { Mark::Ok },
-        if h.paused { "Paused" } else { "On track" }.to_owned(),
+        if h.paused || words.is_some() {
+            Mark::Warn
+        } else {
+            Mark::Ok
+        },
+        if h.paused {
+            "Paused"
+        } else {
+            words.unwrap_or("On track")
+        }
+        .to_owned(),
         h.per_plane
             .map(|p| format!("{p:.1} s per plane"))
             .unwrap_or_default(),
@@ -121,7 +160,12 @@ pub(crate) fn glance_lines(
     let files = if s.host.storage.mode.as_deref() == Some("host-pc") {
         (
             lines[0].mark,
-            "Files arriving".to_owned(),
+            if standing::waits_for_pc(&standing) {
+                "Files waiting"
+            } else {
+                "Files arriving"
+            }
+            .to_owned(),
             format!("{behind} RAWs behind"),
         )
     } else {
@@ -188,7 +232,7 @@ pub(crate) fn show(ui: &mut Ui, inputs: &GlanceInputs<'_>, palette: &CapturePale
     p.rect_filled(r, 0.0, bg);
     let mut h = flight::headline(inputs.s, inputs.progress);
     h.left = inputs.left.or(h.left);
-    let state = glance_state(inputs.s, &h);
+    let state = glance_state(inputs.s, &h, inputs.progress);
     let color = state.color(palette);
     p.rect_filled(
         Rect::from_min_size(r.min, egui::vec2(r.width(), 6.0)),
@@ -340,16 +384,19 @@ pub(crate) fn show(ui: &mut Ui, inputs: &GlanceInputs<'_>, palette: &CapturePale
     );
     // The sentence and the way back.
     let foot_y = r.bottom() - 150.0;
+    // Within the width "Esc to return" leaves: the host's words can be long.
+    let mut words = style::job(
+        &next_sentence(&state, inputs.next),
+        20.0,
+        Color32::from_rgb(189, 187, 179),
+        0.0,
+    );
+    words.wrap.max_width = (r.width() - 140.0 - 190.0).max(200.0);
     style::paint_job(
         &p,
         egui::pos2(r.left() + 70.0, foot_y),
         Align2::LEFT_TOP,
-        style::job(
-            &next_sentence(&state, inputs.next),
-            20.0,
-            Color32::from_rgb(189, 187, 179),
-            0.0,
-        ),
+        words,
     );
     style::paint_job(
         &p,
@@ -396,7 +443,7 @@ mod tests {
             (61, 96, 244, 0)
         );
         assert!((h.per_plane.unwrap() - 5.6).abs() < 0.01);
-        let fine = glance_state(&s, &h);
+        let fine = glance_state(&s, &h, None);
         assert_eq!(fine, GlanceState::Fine);
         assert_eq!(fine.color(&palette), palette.ok);
         assert_eq!(
@@ -412,30 +459,30 @@ mod tests {
         let mut paused = capturing();
         paused["phase"] = json!("paused");
         let s = snapshot(paused);
-        let state = glance_state(&s, &flight::headline(&s, None));
+        let state = glance_state(&s, &flight::headline(&s, None), None);
         assert!(matches!(&state, GlanceState::NeedsYou(m) if m.contains("Paused at plane 61")));
         assert_eq!(state.color(&palette), palette.warn);
         let mut stopped = capturing();
         stopped["phase"] = json!("fault");
         stopped["failure"] = json!({"message":"Camera disconnected","exposure_uncertain":false});
         let s = snapshot(stopped);
-        let state = glance_state(&s, &flight::headline(&s, None));
+        let state = glance_state(&s, &flight::headline(&s, None), None);
         assert!(
-            matches!(&state, GlanceState::Stopped(m) if m.starts_with("Camera disconnected at plane 62"))
+            matches!(&state, GlanceState::Stopped(m) if m == "Stopped at plane 62. Camera disconnected. The 61 planes taken are kept.")
         );
         assert_eq!(state.color(&palette), palette.bad);
         let mut done = capturing();
         done["phase"] = json!("complete");
         done["completed"] = json!(96);
         let s = snapshot(done);
-        let state = glance_state(&s, &flight::headline(&s, None));
+        let state = glance_state(&s, &flight::headline(&s, None), None);
         assert!(matches!(&state, GlanceState::Done(_)));
         assert_eq!(state.color(&palette), palette.info);
         let mut lost = snapshot(capturing());
         lost.receiver = json!(null);
         lost.receiver_error = Some("refused".into());
         assert!(
-            matches!(glance_state(&lost, &flight::headline(&lost, None)), GlanceState::NeedsYou(m) if m.contains("receiver"))
+            matches!(glance_state(&lost, &flight::headline(&lost, None), None), GlanceState::NeedsYou(m) if m.contains("receiver"))
         );
     }
 

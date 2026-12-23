@@ -4,7 +4,7 @@
 //! camera, light or Pi is reached. For checking the screens against the
 //! mockups and for tests.
 use std::sync::Arc;
-use std::time::{Instant, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use eframe::egui::{Color32, ColorImage};
 use serde_json::{Value, json};
@@ -726,6 +726,59 @@ pub(crate) fn finished_progress() -> (Progress, u64) {
     (progress_of(&lines), groups)
 }
 
+/// The light fixture (`--capture-fixture flight+light`, `flight+light-done`;
+/// lane qf-lightwarn): the flight fixture's checks, with the light measured
+/// as the checker writes it: a 10 % drop between planes 23 and 24 (blue
+/// 13 %), a drift up of 0.6 % a plane over planes 60 to 80, and a member of
+/// plane 30 at 0.79 of member 1's light. In flight: planes 1 to 61 (the step
+/// and the member, not yet the drift); `done`: all 96 planes.
+pub(crate) fn light_progress(done: bool) -> Progress {
+    let planes = if done { 96 } else { 61 };
+    let (mut lines, _) = journal(37_100, planes, flight_checks);
+    if !done {
+        lines.retain(|l| !(l["plane"] == 60 && l["verdict"] == "pass"));
+    }
+    light_lines(&mut lines);
+    progress_of(&lines)
+}
+
+/// Adds the checker's light links to fabricated journal lines (see
+/// [`light_progress`]): each line links to the last group of the planes 1,
+/// 2, 4, 8 and 16 below it.
+pub(crate) fn light_lines(lines: &mut [Value]) {
+    let level = |p: u64, site: usize| -> f64 {
+        let step = if p >= 24 {
+            if site == 3 { 0.87f64.ln() } else { 0.9f64.ln() }
+        } else {
+            0.0
+        };
+        step + 1.006f64.ln() * (p as f64 - 60.0).clamp(0.0, 20.0)
+    };
+    let mut last: std::collections::BTreeMap<u64, String> = Default::default();
+    for l in lines.iter_mut() {
+        let plane = l["plane"].as_u64().unwrap_or(0);
+        let mut links = Vec::new();
+        for d in [1u64, 2, 4, 8, 16] {
+            let Some(q) = plane.checked_sub(d) else {
+                continue;
+            };
+            let Some(g) = last.get(&q) else { continue };
+            let sites: Vec<f64> = (0..4).map(|s| level(plane, s) - level(q, s)).collect();
+            let mut v = sites.clone();
+            v.sort_by(f64::total_cmp);
+            let joint = 0.5 * (v[1] + v[2]);
+            links.push(json!([q, g, joint, sites, 9000]));
+        }
+        l["light"] = json!({"v": 1, "links": links});
+        l["gains"] = if plane == 30 {
+            json!([1.0, 0.79, 1.0, 1.0])
+        } else {
+            json!([1.0, 1.003, 0.998, 1.001])
+        };
+        last.insert(plane, l["group_id"].as_str().unwrap_or("").to_owned());
+    }
+}
+
 /// The flight fixture's host state once the capture completed.
 pub(crate) fn finish(s: &mut Snapshot) {
     let mut state = s.state.clone();
@@ -738,6 +791,63 @@ pub(crate) fn finish(s: &mut Snapshot) {
     state["storage"]["captured_frames"] = json!(groups * 4);
     state["storage"]["saved_frames"] = json!(groups * 4);
     state["storage"]["pending_frames"] = json!(0);
+    s.set_state(state);
+}
+
+/// What stands in the host's state (`+power`, `+pc-wait`, `+fault`,
+/// `+silent`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Stands {
+    Power,
+    PcWait,
+    Fault,
+    /// The host stopped answering 45 seconds ago.
+    Silent,
+}
+impl Stands {
+    pub fn parse(open: &str) -> Option<Self> {
+        match open {
+            "power" | "power-done" | "power-light" => Some(Self::Power),
+            "pc-wait" => Some(Self::PcWait),
+            "fault" => Some(Self::Fault),
+            "silent" => Some(Self::Silent),
+            _ => None,
+        }
+    }
+}
+
+/// The host's words for a camera whose plug did not answer its switch-off
+/// (`worker.rs` `owed_words`; the address is one kept for examples).
+pub(crate) const CAMERA_MAY_BE_ON: &str = "The camera may still be on: its plug did not answer the switch-off; trying again every 15 s (Camera plug did not answer: 6 tries over 23 s: Could not verify the configured Camera Shelly on the LAN: error sending request for url (http://192.0.2.7/rpc/Shelly.GetDeviceInfo): operation timed out)";
+/// The host's words while the PC does not answer (`transfer.rs`).
+pub(crate) const PC_WAIT: &str = "Waiting for PC receiver: it did not say how much space is free (operation timed out). No new exposure until it answers. Keep the Pi powered; pending RAWs stay in RAM.";
+/// A failure's reason, and what the host adds while it stands.
+pub(crate) const FAULT_REASON: &str = "The PC receiver has not answered for 180 s: its free space is not known, so no new exposure. RAWs not yet saved stay in Pi RAM. Restore the receiver and use Reconnect camera";
+pub(crate) const FAULT_ADDED: &str = "The camera stays on for 10 minutes so that you can reconnect; then Strehl switches it off. 7 RAWs that are not on the PC yet are kept on the Pi: do not switch the Pi off.";
+
+/// Sets one of the host's messages standing.
+pub(crate) fn add_standing(s: &mut Snapshot, what: Stands) {
+    let mut state = s.state.clone();
+    match what {
+        Stands::Silent => {
+            s.online = false;
+            s.observed = Instant::now().checked_sub(Duration::from_secs(45));
+        }
+        Stands::Power => state["power"]["error"] = json!(CAMERA_MAY_BE_ON),
+        Stands::PcWait => {
+            state["storage"]["state"] = json!("waiting_for_pc");
+            state["storage"]["message"] = json!(PC_WAIT);
+        }
+        Stands::Fault => {
+            state["phase"] = json!("fault");
+            state["editable"] = json!(false);
+            state["message"] = json!(FAULT_REASON);
+            state["failure"] = json!({"message":format!("{FAULT_REASON}. {FAULT_ADDED}"),
+                "reason":FAULT_REASON,"exposure_uncertain":false,"can_reconnect":true});
+            state["power"]["camera_off_in_s"] = json!(540);
+            state["storage"]["held_raws"] = json!(7);
+        }
+    }
     s.set_state(state);
 }
 

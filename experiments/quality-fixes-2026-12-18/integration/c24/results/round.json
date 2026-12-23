@@ -1,0 +1,145 @@
+[
+ {
+  "step": "a1-c24",
+  "exe": "c24",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 14,
+  "notices": [
+   "[]"
+  ],
+  "closed": true,
+  "written": true,
+  "bytes": 33369,
+  "sha": "f3ff703582c7a0f4",
+  "content_equal": true,
+  "beside": [
+   "agent-sessions",
+   "c.projects.lock"
+  ]
+ },
+ {
+  "step": "a2-c23",
+  "exe": "c23",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 14,
+  "notices": [
+   "[]"
+  ],
+  "closed": true,
+  "written": true,
+  "bytes": 33369,
+  "sha": "f3ff703582c7a0f4",
+  "content_equal": true,
+  "beside": [
+   "agent-sessions",
+   "c.projects.lock"
+  ]
+ },
+ {
+  "step": "a3-c24",
+  "exe": "c24",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 14,
+  "notices": [
+   "[]"
+  ],
+  "closed": true,
+  "written": true,
+  "bytes": 33369,
+  "sha": "f3ff703582c7a0f4",
+  "content_equal": true,
+  "beside": [
+   "agent-sessions",
+   "c.projects.lock"
+  ]
+ },
+ {
+  "step": "b1-c23",
+  "exe": "c23",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 6,
+  "notices": [
+   "[]"
+  ],
+  "closed": true,
+  "written": true,
+  "bytes": 17191,
+  "sha": "c96e7db0f691f8ea",
+  "content_equal": false,
+  "beside": [
+   "agent-sessions",
+   "c.projects.lock"
+  ]
+ },
+ {
+  "step": "b2-c24",
+  "exe": "c24",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 6,
+  "notices": [
+   "[]"
+  ],
+  "closed": true,
+  "written": true,
+  "bytes": 17191,
+  "sha": "c96e7db0f691f8ea",
+  "content_equal": true,
+  "beside": [
+   "agent-sessions",
+   "c.projects.lock"
+  ]
+ },
+ {
+  "step": "b3-c23",
+  "exe": "c23",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 6,
+  "notices": [
+   "[]"
+  ],
+  "closed": true,
+  "written": true,
+  "bytes": 17191,
+  "sha": "c96e7db0f691f8ea",
+  "content_equal": true,
+  "beside": [
+   "agent-sessions",
+   "c.projects.lock"
+  ]
+ },
+ {
+  "step": "c-control-c24",
+  "exe": "c24",
+  "launch": 0,
+  "launch_error": "",
+  "error": "The system cannot find the file specified. (os error 2)",
+  "checks": 6,
+  "notices": [
+   "[{'id': 1, 'read': False, 'resolved': False, 'severity': 'failure', 'source': 'Stack', 'text': 'The system cannot find the file specified. (os error 2)', 'time_unix': 1798002837}]"
+  ],
+  "closed": false,
+  "written": false,
+  "bytes": 25767,
+  "sha": "57d34d350e562ce2",
+  "content_equal": true,
+  "beside": [
+   "agent-sessions",
+   "c.projects.json.headless-lock"
+  ]
+ },
+ {
+  "run_unchanged": true
+ }
+]

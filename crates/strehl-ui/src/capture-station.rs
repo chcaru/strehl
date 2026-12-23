@@ -575,6 +575,15 @@ impl CaptureWorkspace {
         // to be retaken by hand and a run of one-shot planes.
         let retakes = which != Fixture::Plan && open.starts_with("retakes");
         let open = if open == "retakes-done" { "done" } else { open };
+        // `flight+light`, `flight+light-done` (lane qf-lightwarn): the light
+        // stepped, drifted and changed between the shots of one plane.
+        let light = which != Fixture::Plan && (open.starts_with("light") || open == "power-light");
+        let open = if open == "light-done" { "done" } else { open };
+        // `+power`, `+power-done`, `+power-light`, `+pc-wait`, `+fault`,
+        // `+silent`
+        // (lane qf-lightwarn): a message of the host's stands.
+        let stands = fixture::Stands::parse(open);
+        let open = if open == "power-done" { "done" } else { open };
         // `plan+survey`: per-position shutters, an outline with the
         // automatic selection's panel, and a two-shutter survey's result.
         let survey = which == Fixture::Plan && open == "survey";
@@ -662,6 +671,9 @@ impl CaptureWorkspace {
             fixture::finish(&mut snapshot);
             self.station.review = true;
             self.station.ended_at = Some(SystemTime::now());
+        }
+        if let Some(stands) = stands {
+            fixture::add_standing(&mut snapshot, stands);
         }
         self.connection = Some(Connection::fixture(snapshot));
         if which == Fixture::Plan {
@@ -832,6 +844,7 @@ impl CaptureWorkspace {
             self.station.fixture_progress = Some(Arc::new(match long {
                 Some((progress, _)) => progress,
                 None if retakes => fixture::retake_progress(open == "done").0,
+                None if light => fixture::light_progress(open == "done"),
                 None if open == "done" => fixture::finished_progress().0,
                 None if warming => Default::default(),
                 None => fixture::progress(),
@@ -1307,6 +1320,10 @@ impl CaptureWorkspace {
             "lamp": {"running": lamp.running, "line": lamp.line, "history": lamp.history,
                 "measure_again": lamp.again},
             "holds": super::holds::public(&s, &local),
+            // Lane qf-lightwarn: the host's standing messages, as the rows
+            // above the health column and the plan show them.
+            "standing": super::standing::all(&s, self.station_progress().as_deref()).iter()
+                .map(|m| json!({"title": m.title(), "text": m.line()})).collect::<Vec<_>>(),
             // Lane step-offer: the measured step's line (null when none).
             "step_offer": pass.step_offer.view,
         })

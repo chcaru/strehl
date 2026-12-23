@@ -1,0 +1,6 @@
+# Candidate 24, check h, CPU fold. NOT YET RUN. Exactly these two renders, on the root's written word, not before 2026-12-23.
+# Limits: the ROUND's (STREHL_DECODE_THREADS=4, STREHL_READ_AHEAD_MB=2048, STREHL_PYRAMID_WORKERS=2, set by lane24.py).
+# Under them the green-gold scarab of 15 Nov must give 704a43aa6ca53337 (candidate 23, integration.md section 36).
+# 79f7d1b2 belongs to the LEAN limits of candidates 21 and 22 and must not be compared with these two.
+stack h-ggs-unset-cpu mine D:/StrehlCaptures/stack-1796516720085-650 map=C:/strehl-scratch/impl/qf-restack/work/ggs/stack-1796516720085-650-2983e982cdb80a04.warpmap.txt STREHL_GPU_FOLD=off
+stack h-ggs-both-cpu mine D:/StrehlCaptures/stack-1796516720085-650 map=C:/strehl-scratch/impl/qf-restack/work/ggs/stack-1796516720085-650-2983e982cdb80a04.warpmap.txt STREHL_GPU_FOLD=off STREHL_HOT_SITES=stack STREHL_SITE_HITS=reject

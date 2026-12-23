@@ -1,0 +1,23 @@
+# Candidate 24, stage 4, items 1 and 2 of the root's order (device fold). <cell> <arm> <pass> <stack> <cache> <fold> [expected master]
+# 1. the jewel beetle, pass 2 (107 planes)
+p2 unset first p2 t-p2-u gpu 66d7ee09
+p2 unset second p2 t-p2-u gpu 66d7ee09
+p2 both first p2 t-p2-b gpu 295402f0
+p2 both second p2 t-p2-b gpu 295402f0
+p2 hot first p2 t-p2-h gpu b3b9a483
+p2 hot second p2 t-p2-h gpu b3b9a483
+p2 specks first p2 t-p2-s gpu eb2a8066
+p2 specks second p2 t-p2-s gpu eb2a8066
+p2-drift unset first p2 t-p2-u2 gpu 66d7ee09
+p2-drift unset second p2 t-p2-u2 gpu 66d7ee09
+# 2. night 11's close-up
+typ unset first typ t-ty-u gpu cc01f466
+typ unset second typ t-ty-u gpu cc01f466
+typ both first typ t-ty-b gpu
+typ both second typ t-ty-b gpu
+typ hot first typ t-ty-h gpu
+typ hot second typ t-ty-h gpu
+typ specks first typ t-ty-s gpu
+typ specks second typ t-ty-s gpu
+typ-drift unset first typ t-ty-u2 gpu cc01f466
+typ-drift unset second typ t-ty-u2 gpu cc01f466

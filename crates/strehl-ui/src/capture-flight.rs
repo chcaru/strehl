@@ -29,6 +29,7 @@ use eframe::egui::{self, Align2, Rect, Sense, Ui};
 
 use super::follow::{FeedItem, Progress, Tally, Verdict};
 use super::rail::{FlightTicks, TickState};
+use super::standing;
 use super::style::{self, ButtonKind, CapturePalette, Mark};
 use crate::capture_client::{Snapshot, host::HostPhase};
 
@@ -338,7 +339,9 @@ pub(crate) fn health(s: &Snapshot, progress: Option<&Progress>, checking: bool) 
     let transfer = if on_pc {
         HealthLine {
             title: "Transfer",
-            mark: if behind > 2 * shots.max(1) * 2 {
+            mark: if behind > 2 * shots.max(1) * 2
+                || standing::waits_for_pc(&standing::read(&s.state))
+            {
                 Mark::Warn
             } else {
                 Mark::Ok
@@ -469,7 +472,7 @@ pub(crate) fn health(s: &Snapshot, progress: Option<&Progress>, checking: bool) 
         title: "Rig",
         mark: if host.failure.is_some() {
             Mark::Bad
-        } else if host.connected {
+        } else if host.connected && s.silent_for().is_none() {
             Mark::Ok
         } else {
             Mark::Warn
@@ -1428,10 +1431,18 @@ pub(crate) fn flight_ticks(
 }
 
 /// The overall state in one word, for the inspector's chip.
-pub(crate) fn needs_you(s: &Snapshot, health: &[HealthLine; 4]) -> (Mark, &'static str) {
+pub(crate) fn needs_you(
+    s: &Snapshot,
+    progress: Option<&Progress>,
+    health: &[HealthLine; 4],
+) -> (Mark, &'static str) {
     let host = &s.host;
     if host.failure.is_some() || host.phase == HostPhase::Fault {
         (Mark::Bad, "Needs you")
+    } else if let Some(words) = standing::headline(&standing::all(s, progress)) {
+        // Lane qf-lightwarn: something stands (a camera that may still be
+        // on, a PC that does not answer, light that changed), ended or not.
+        (Mark::Warn, words)
     } else if host.phase == HostPhase::Paused {
         (Mark::Warn, "Paused")
     } else if host.phase == HostPhase::Complete {
@@ -1766,6 +1777,7 @@ fn head_ui(
     );
     // Before the first plane the bar shows the warm-up, in the quiet ink.
     let start = h.starting.as_ref().filter(|_| !inputs.ended);
+    let standing = standing::headline(&standing::all(inputs.s, inputs.progress));
     let (fill, fill_colour) = match start {
         Some((_, Some(f))) => (*f, palette.ink3),
         _ => (h.fraction, palette.ok),
@@ -1786,6 +1798,8 @@ fn head_ui(
         }
     } else if h.paused {
         (Mark::Warn, "Paused")
+    } else if let Some(words) = standing {
+        (Mark::Warn, words)
     } else if let Some((text, _)) = start {
         (Mark::Info, text.as_str())
     } else {
@@ -2016,6 +2030,12 @@ fn feed_ui(
         let mut job = style::job(&summary_sentence(t, true), 12.5, palette.ink, 0.0);
         job.wrap.max_width = wrap;
         header.push((None, p.layout_job(job)));
+        // Lane qf-lightwarn: the light changed during the capture.
+        if let Some(words) = &progress.light_words {
+            let mut job = style::job(words, 12.5, palette.ink, 0.0);
+            job.wrap.max_width = wrap - 14.0;
+            header.push((Some(Mark::Warn), p.layout_job(job)));
+        }
         let len = progress.feed.len();
         if view.kinds.as_ref().is_none_or(|(n, _)| *n != len) {
             view.kinds = Some((len, failure_kinds(&progress.feed)));
@@ -2333,17 +2353,24 @@ pub(crate) fn inspector(
     let foot = Rect::from_min_max(egui::pos2(full.left(), full.bottom() - 53.0), full.max);
     let body = Rect::from_min_max(full.min, egui::pos2(full.right(), foot.top()));
     let lines = health(inputs.s, inputs.progress, inputs.checking);
-    let (state_mark, state) = needs_you(inputs.s, &lines);
+    let (state_mark, state) = needs_you(inputs.s, inputs.progress, &lines);
     // Integration (round 2): the rows scroll, so holds, alerts and
     // reminders never draw over Pause and Stop, which stay pinned in
     // the foot.
     ui.scope_builder(egui::UiBuilder::new().max_rect(body.shrink2(egui::vec2(16.0, 14.0))), |ui| {
+        ui.spacing_mut().item_spacing.y = 0.0;
+        section(ui, if inputs.ended { "Captured" } else { "In flight" }, Some((state_mark, state)), palette);
+        // Lane qf-lightwarn: what the host or the checker says is wrong stays in sight
+        // however far the rest is scrolled.
+        standing::rows(ui, standing::all(inputs.s, inputs.progress).iter().filter(|m| {
+            // Once it ended, the light's sentence heads the planes' list.
+            !(inputs.ended && m.kind == standing::Kind::Light)
+        }), body.height() * 0.4, palette);
         egui::ScrollArea::vertical()
             .id_salt("capture-flight-body")
             .auto_shrink([false, false])
             .show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
-        section(ui, if inputs.ended { "Captured" } else { "In flight" }, Some((state_mark, state)), palette);
         for line in &lines {
             health_row(ui, line, palette);
         }
@@ -2634,7 +2661,7 @@ fn section(ui: &mut Ui, title: &str, state: Option<(Mark, &str)>, palette: &Capt
     style::hairline(p, r.left_bottom(), r.right_bottom(), palette.line);
 }
 
-fn health_row(ui: &mut Ui, line: &HealthLine, palette: &CapturePalette) {
+pub(super) fn health_row(ui: &mut Ui, line: &HealthLine, palette: &CapturePalette) {
     let w = ui.available_width();
     let mut job = style::job(&line.text, 12.5, palette.ink2, 0.0);
     job.wrap.max_width = w - 28.0;

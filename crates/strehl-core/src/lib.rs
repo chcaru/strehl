@@ -41,6 +41,10 @@ pub mod focus_contrast;
 #[path = "focus-evidence.rs"]
 pub mod focus_evidence;
 pub mod highlight;
+#[path = "hot-sites.rs"]
+pub mod hot_sites;
+#[path = "light-steps.rs"]
+pub mod light_steps;
 pub mod merge;
 pub mod mosaic;
 pub mod noise;
@@ -64,6 +68,8 @@ pub mod repeat_evidence;
 pub mod reproducibility;
 pub mod restore;
 pub mod robust;
+#[path = "site-hits.rs"]
+pub mod site_hits;
 pub mod softgate;
 #[cfg(feature = "spatial-noise-floor")]
 #[path = "spatial-noise-floor.rs"]

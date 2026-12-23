@@ -6080,6 +6080,14 @@ impl RawPyramidSource<'_> {
         if let Some(groups) = self.groups {
             fold_trace::time(fold_trace::Step::Group, || {
                 groups.prepare_with(index, path, &frame, serial)?;
+                // Plan P2 (`STREHL_SITE_HITS`): single-frame photosite hits
+                // of a parked group repaired, before anything gathers it
+                // (nothing when off).
+                if crate::site_hits::active()? {
+                    fold_trace::time(fold_trace::Step::SiteHits, || {
+                        groups.repair_hits(index, path, &mut frame, serial)
+                    })?;
+                }
                 // Lane gate-windows: member 1 as decoded, for the
                 // restoration's member-1 plan, before a refused group's
                 // rebuild or fold below replaces it.
@@ -6155,7 +6163,12 @@ impl PyramidFrameSource for RawPyramidSource<'_> {
             .get(index)
             .context("Pyramid source index out of bounds")?;
         // Survey Q26: a demoted group whose members are folded into member 1
-        // is decoded whole, as the fold saw it.
+        // is decoded whole, as the fold saw it. Plan P2
+        // (`STREHL_SITE_HITS=reject`): every frame of a four-shot stack is,
+        // so its hits are repaired as the fold's were.
+        if self.groups.is_some() && crate::site_hits::active()? {
+            return Ok((self.decode(index)?, None));
+        }
         if self.groups.is_some_and(|g| g.folds_members_of(index, path)) {
             return Ok((self.decode(index)?, None));
         }
@@ -9941,6 +9954,8 @@ struct PreparedPyramid<'a> {
 /// * **No gate ladder.** Its gate is a band-power threshold, not the
 ///   estimator's focus-noise gate, and the two are not the same number.
 fn run_pyramid(opts: &MergeOptions) -> Result<()> {
+    // A mistyped value stops here, not after the alignment.
+    crate::hot_sites::mode()?;
     // Plan X4: highlight companions decoded once for the preview and the
     // render.
     let _highlights = crate::highlight_fusion::Run::begin();
@@ -10111,6 +10126,14 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     // `STREHL_FILLED_SITES=noise` (P6): the body's filled-sites map; off, the
     // model is untouched.
     let noise = crate::filled_sites::attach(noise, &camera, active)?;
+    // `STREHL_SITE_HITS=reject` (P2): the test reads this model; off, nothing.
+    crate::site_hits::install(&noise)?;
+    if stack_groups.is_none() && crate::site_hits::active()? {
+        eprintln!(
+            "site hits       : not tested -- not a four-shot stack (the test's witnesses are a \
+             group's other members)"
+        );
+    }
     // `STREHL_SELF_FLAT`: the response maps, built from every raw frame of
     // the stack before the fold (cached for a second pass over the stack).
     let _self_flat =
@@ -10138,6 +10161,19 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
             (m, how, fit)
         });
     let align_secs = t_align.elapsed().as_secs_f64();
+    // `STREHL_HOT_SITES`: the stack's hot sensor sites, taken out of every
+    // later decode of its frames while this pass runs. After the alignment
+    // and not in the lateral-colour preview: neither depends on the switch.
+    let hot_sites = if ca_refine::preview_active() {
+        None
+    } else {
+        crate::hot_sites::install_if_requested(
+            stack_groups.as_ref(),
+            &paths,
+            alignment.as_ref().map(|(map, _, _)| map),
+            &noise,
+        )?
+    };
     let domain = pyramid_domain(geom, opts.cover, alignment.as_ref().map(|(_, _, fit)| fit))?;
     #[cfg(feature = "native-direct-planes")]
     align_cmd::local_placement::preflight(&paths, geom, alignment.as_ref().map(|(map, _, _)| map))?;
@@ -10215,6 +10251,11 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     if let Some(line) = stack_groups.as_ref().and_then(|g| g.journal_line()) {
         eprintln!("{line}");
     }
+    if stack_groups.is_some()
+        && let Some(line) = crate::site_hits::report_line()
+    {
+        eprintln!("{line}");
+    }
     if let Some(line) = stack_groups.as_ref().and_then(|g| g.stillness_line()) {
         eprintln!("{line}");
     }
@@ -10228,6 +10269,16 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     {
         eprintln!("moved           : {words}");
     }
+    // Lane qf-lightwarn: the light's steps between planes, as the capture
+    // checker recorded them (read, never measured here): the warning, or
+    // what the checker read when nothing warns; nothing when it read
+    // nothing.
+    if !ca_refine::preview_active()
+        && let Some(line) = crate::light_check::recorded(&crate::align_cmd::cache_root(), &opts.dir)
+            .and_then(|(r, total)| crate::light_check::line(&r, total))
+    {
+        eprintln!("light           : {line}");
+    }
     // Frontier P4 step 1: what was done with each four-shot group, said and
     // kept beside the render's output (not for the lateral-colour preview).
     if let Some(g) = stack_groups.as_ref() {
@@ -10240,6 +10291,15 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
             match g.write_records(&opts.dir, out) {
                 Ok(path) => eprintln!("four-shot record: {}", path.display()),
                 Err(e) => eprintln!("four-shot record: not written ({e:#})"),
+            }
+        }
+    }
+    if let Some(hot) = &hot_sites {
+        eprintln!("{}", hot.summary());
+        if let Some(out) = opts.out.as_ref().or(opts.linear_master.as_ref()) {
+            match hot.write(out) {
+                Ok(path) => eprintln!("hot-site map    : {}", path.display()),
+                Err(e) => eprintln!("hot-site map    : not written ({e:#})"),
             }
         }
     }
@@ -11171,7 +11231,7 @@ fn run_pyramid_prepared_with_sensor(
     }
     // Lane gate-windows: the member-1 plan kept from an earlier render of
     // this capture, if any (rule 51).
-    member_plan::prepare_store(paths, domain, warps);
+    member_plan::prepare_store(paths, domain, warps, &|i| source.files_of(i));
     // The optical restoration's depth map, measured during the fold where
     // nothing else needs it first (`STREHL_DEPTH_PASS`).
     let tap = match depth_guide::begin_tap(
@@ -14396,6 +14456,10 @@ fn write_merged_observed_with_reconstruction(
     );
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "merge_cmd/repair-order-tests.rs"]
+mod repair_order_tests;
 
 #[cfg(test)]
 mod tests {

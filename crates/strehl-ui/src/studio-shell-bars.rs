@@ -428,7 +428,12 @@ impl StrehlApp {
             right = response.rect.left();
         }
         let rig_response = self.stat(ui, &t, right, height, rig_stat);
-        let rig_response = rig_response.on_hover_text(format!("{rig_name}  {rig_dim}"));
+        let mut hover = format!("{rig_name}  {rig_dim}");
+        for message in &self.shell.rig.standing {
+            hover.push('\n');
+            hover.push_str(&message.line());
+        }
+        let rig_response = rig_response.on_hover_text(hover);
         let right_edge = rig_response.rect.left();
         self.shell.rig_popup = Some(egui::Popup::default_response_id(&rig_response));
         self.shell.tray_popup = Some(egui::Popup::default_response_id(&activity));

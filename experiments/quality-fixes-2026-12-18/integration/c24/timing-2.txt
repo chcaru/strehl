@@ -1,0 +1,15 @@
+# Candidate 24, stage 4, after items 1 and 2: the second renders of item 1 once more, then items 3 and 4.
+p2-rep unset second p2 t-p2-u gpu 66d7ee09
+p2-rep both second p2 t-p2-b gpu 295402f0
+p2-rep hot second p2 t-p2-h gpu b3b9a483
+p2-rep specks second p2 t-p2-s gpu eb2a8066
+# 3. after an off render (the cache of the unset renders, copied), and after strehl follow
+p2 hot after-off p2 t-p2-ho<t-p2-u gpu b3b9a483
+p2 unset follow p2 t-p2-f gpu
+p2 unset after-follow p2 t-p2-fu<t-p2-f gpu 66d7ee09
+p2 hot after-follow p2 t-p2-fh<t-p2-f gpu b3b9a483
+# 4. CPU fold, night 11's close-up, later renders on a copy of the device renders' caches. About 8 minutes each.
+typ-cpu unset second typ t-ty-cu<t-ty-u cpu cc01f466
+typ-cpu both second typ t-ty-cb<t-ty-b cpu
+typ-cpu specks second typ t-ty-cs<t-ty-s cpu
+typ-cpu hot second typ t-ty-ch<t-ty-h cpu

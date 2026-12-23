@@ -1,0 +1,6 @@
+# Candidate 24, the package's own pictures: the packaged strehl-cli.exe, device fold, a fresh cache each, the settings of section 44.
+stack pkg-unset-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651      # 66d7ee0917e0b69e
+stack pkg-unset-typ pkg C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392      # cc01f466981193a7
+stack pkg-both-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 STREHL_HOT_SITES=stack STREHL_SITE_HITS=reject      # 295402f0af107697
+stack pkg-hot-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651 STREHL_HOT_SITES=stack      # b3b9a48303f172d9
+stack pkg-specks-p1 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 STREHL_SITE_HITS=reject      # 904da938c2817263

@@ -73,8 +73,12 @@ pub mod follow_smear;
 pub mod exposure_ratio;
 #[path = "filled-sites.rs"]
 pub mod filled_sites;
+#[path = "site-hits.rs"]
+pub mod site_hits;
 #[path = "highlight-fusion.rs"]
 mod highlight_fusion;
+#[path = "light-check.rs"]
+pub mod light_check;
 #[path = "demoted-members.rs"]
 mod demoted_members;
 #[path = "demoted-noise.rs"]
@@ -83,6 +87,8 @@ mod demoted_noise;
 mod guide_tone;
 #[path = "measured-assembly.rs"]
 pub mod measured_assembly;
+#[path = "hot-sites.rs"]
+pub mod hot_sites;
 #[path = "pixel-shift-cmd.rs"]
 pub mod pixel_shift_cmd;
 #[path = "sony-focus-cmd.rs"]

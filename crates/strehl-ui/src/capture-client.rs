@@ -721,6 +721,10 @@ pub(crate) fn read_cap_marks(folders: Vec<PathBuf>, cache: &mut CapMarkCache) ->
     }
     marks
 }
+/// A host is silent once its last answer is this old, longer than one late
+/// reply can make it: a poll waits three seconds ([`client`]) and the next
+/// follows within one, so after ten at least two polls in a row went unanswered.
+pub(crate) const SILENT_AFTER: Duration = Duration::from_secs(10);
 impl Snapshot {
     /// C6 step 4: why the host refused the run a flow asked for, when it
     /// did. `sequence` is the sequence the run would have been; the answer
@@ -742,6 +746,13 @@ impl Snapshot {
             && self
                 .observed
                 .is_some_and(|t| t.elapsed() < Duration::from_secs(5))
+    }
+    /// Lane qf-lightwarn: how long the host has been silent, once that is
+    /// [`SILENT_AFTER`] or more. `None` before the first answer.
+    pub(crate) fn silent_for(&self) -> Option<Duration> {
+        self.observed
+            .map(|t| t.elapsed())
+            .filter(|d| *d >= SILENT_AFTER)
     }
     pub fn public(&self) -> Value {
         let mut v = self.public_before();
@@ -778,7 +789,7 @@ impl Snapshot {
         self.outbox.outcome(id)
     }
     fn public_before(&self) -> Value {
-        json!({"online":self.fresh(),"state":self.state,"pending":self.pending,
+        json!({"online":self.fresh(),"answer_age_s":self.observed.map(|t| t.elapsed().as_secs_f64()),"state":self.state,"pending":self.pending,
             "connection_error":self.connection_error,"command_error":self.command_error,"notice":self.notice,
             "receiver":self.receiver,"receiver_error":self.receiver_error,"completed":self.completed,
             "stopped":self.stopped,"host_state_error":self.host_error,
@@ -1017,7 +1028,8 @@ impl Connection {
     }
     pub fn snapshot(&self) -> Snapshot {
         let mut s = self.shared.lock().unwrap().clone();
-        if self.fixture {
+        // A fixture's host always answers, but for the one that is silent.
+        if self.fixture && s.silent_for().is_none() {
             s.observed = Some(Instant::now());
         }
         s

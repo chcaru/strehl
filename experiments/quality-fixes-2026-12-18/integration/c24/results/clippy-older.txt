@@ -1,0 +1,82 @@
+Clippy on main of 2026-12-22 (24641cb80) and on candidate 24, all targets, --keep-going, -D warnings, Rust 1.98.0.
+Older findings, left as they are (section 48). Findings of one place reported by two targets are listed once.
+
+strehl-core: 44 places on main, 44 on the candidate, the same ones: True (line numbers of main)
+  crates/strehl-core/src/align.rs:4305  this `if` has identical blocks
+  crates/strehl-core/src/align.rs:5524  digits of hex, binary or octal literal not in groups of equal size
+  crates/strehl-core/src/defect_map.rs:1729  the variable `k` is used as a loop counter
+  crates/strehl-core/src/edgeaware.rs:175  this function has too many arguments (8/7)
+  crates/strehl-core/src/edgeaware.rs:762  the loop variable `x` is used to index `out`
+  crates/strehl-core/src/edgeaware.rs:1015  the loop variable `i` is used to index `response`
+  crates/strehl-core/src/edgeaware.rs:1071  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/edgeaware.rs:1091  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/edgeaware.rs:1203  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/edgeaware.rs:1344  the loop variable `l` is used to index `per_layer`
+  crates/strehl-core/src/edgeaware.rs:2150  empty line after doc comment
+  crates/strehl-core/src/merge.rs:2486  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/merge.rs:2516  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/merge.rs:2526  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/merge.rs:2538  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/merge.rs:3268  manual implementation of `.is_multiple_of()`
+  crates/strehl-core/src/merge.rs:3288  manual implementation of `.is_multiple_of()`
+  crates/strehl-core/src/pyramid-observer-tests.rs:243  the loop variable `index` is used to index `actual`
+  crates/strehl-core/src/pyramid-observer-tests.rs:350  the loop variable `index` is used to index `expected`
+  crates/strehl-core/src/pyramid-observer-tests.rs:405  the loop variable `index` is used to index `expected`
+  crates/strehl-core/src/pyramid.rs:512  manual implementation of `.is_multiple_of()`
+  crates/strehl-core/src/pyramid.rs:1160  this `if` statement can be collapsed
+  crates/strehl-core/src/pyramid.rs:2546  the loop variable `k` is only used to index `sizes`
+  crates/strehl-core/src/pyramid.rs:2557  the loop variable `k` is only used to index `sizes`
+  crates/strehl-core/src/pyramid.rs:2568  the loop variable `k` is only used to index `sizes`
+  crates/strehl-core/src/pyramid.rs:4198  the loop variable `c` is used to index `planes`
+  crates/strehl-core/src/pyramid.rs:4832  the loop variable `k` is used to index `blends`
+  crates/strehl-core/src/pyramid.rs:6171  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/pyramid.rs:6673  the loop variable `x` is used to index `out`
+  crates/strehl-core/src/restore.rs:282  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/restore.rs:299  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/restore.rs:315  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/restore.rs:490  the loop variable `k` is only used to index `a`
+  crates/strehl-core/src/restore.rs:604  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-core/src/restore.rs:736  items after a test module
+  crates/strehl-core/src/softgate.rs:478  float has excessive precision
+  crates/strehl-core/src/softgate.rs:479  float has excessive precision
+  crates/strehl-core/src/softgate.rs:480  float has excessive precision
+  crates/strehl-core/src/softgate.rs:481  float has excessive precision
+  experiments/alignment-quadratic-peak/consumer-tests.rs:151  the loop variable `case` is used to index `DELTAS`
+  experiments/pyramid-accumulator-range/independent-controls.rs:22  manual implementation of `.is_multiple_of()`
+  experiments/pyramid-accumulator-range/independent-controls.rs:75  the loop variable `c` is used to index `decomposed`
+  experiments/pyramid-accumulator-range/range-bound-controls.rs:67  manual implementation of `.is_multiple_of()`
+  experiments/pyramid-accumulator-range/range-bound-controls.rs:96  the loop variable `c` is used to index `pyramids`
+
+strehl-cli: 32 places on main, 32 on the candidate, the same ones: True (line numbers of main)
+  crates/strehl-cli/src/focus-step-cmd.rs:195  the use of negated comparison operators on partially ordered types produces code that is hard to read and refa
+  crates/strehl-cli/src/image_out.rs:405  the loop variable `r` is only used to index `m`
+  crates/strehl-cli/src/image_out.rs:1461  the loop variable `c` is only used to index `v`
+  crates/strehl-cli/src/image_out.rs:1970  using `chunks_exact_mut` with a constant chunk size
+  crates/strehl-cli/src/image_out.rs:1970  using `chunks_exact` with a constant chunk size
+  crates/strehl-cli/src/image_out.rs:3672  manual implementation of `.is_multiple_of()`
+  crates/strehl-cli/src/image_out.rs:3919  the loop variable `r` is used to index `want_m`
+  crates/strehl-cli/src/measured-assembly.rs:3877  the loop variable `b` is used to index `valid`
+  crates/strehl-cli/src/measured-assembly.rs:3879  manual `!RangeInclusive::contains` implementation
+  crates/strehl-cli/src/merge_cmd.rs:2367  very complex type used. Consider factoring parts into `type` definitions
+  crates/strehl-cli/src/merge_cmd.rs:3839  this `if` statement can be collapsed
+  crates/strehl-cli/src/merge_cmd.rs:5140  large size difference between variants
+  crates/strehl-cli/src/merge_cmd/fold-trace.rs:160  items after a test module
+  crates/strehl-cli/src/merge_cmd/gatefloor.rs:993  function `variance_warp` is never used
+  crates/strehl-cli/src/merge_cmd/gatefloor.rs:996  function `variance_crop` is never used
+  crates/strehl-cli/src/merge_cmd/known-scene-benchmark.rs:907  variable does not need to be mutable
+  crates/strehl-cli/src/merge_cmd/sensor-master-tests.rs:24  using `chunks_exact` with a constant chunk size
+  crates/strehl-cli/src/merge_cmd/sensor-master-tests.rs:49  using `chunks_exact` with a constant chunk size
+  experiments/m193c-output-grid/registration-derivative.rs:701  very complex type used. Consider factoring parts into `type` definitions
+  experiments/native-probe-fill/independent-tests.rs:99  manual implementation of `.is_multiple_of()`
+  experiments/native-sensor-transfer/source/native-adapter.rs:15  constant `MAX_TRACE` is never used
+  experiments/native-sensor-transfer/source/native-adapter.rs:24  fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+  experiments/native-sensor-transfer/source/native-adapter.rs:54  function `f32_hash` is never used
+  experiments/native-sensor-transfer/source/native-adapter.rs:72  function `prepared` is never used
+  experiments/native-sensor-transfer/source/native-adapter.rs:81  function `inputs` is never used
+  experiments/native-sensor-transfer/source/native-adapter.rs:98  function `after` is never used
+  experiments/native-sensor-transfer/source/native-adapter.rs:107  function `gather_site` is never used
+  experiments/native-sensor-transfer/source/native-adapter.rs:198  function `field` is never used
+  experiments/native-sensor-transfer/source/native-adapter.rs:272  using `chunks_exact` with a constant chunk size
+  experiments/native-sensor-transfer/source/native-adapter.rs:301  variable does not need to be mutable
+  experiments/native-sensor-transfer/source/native-adapter.rs:336  the loop variable `route` is used to index `merged`
+  experiments/raw-quality-2026-10-27/insect-blur-phase/full/graph.rs:525  the loop variable `arm` is used to index `edges`

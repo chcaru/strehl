@@ -1,0 +1,129 @@
+{
+ "ui_sha256": "9fc02e2ab66bd0044ac96a2279e99c2ca6e5d35f2534bd8cd70bd1e91557ea49",
+ "old_sha256": "0594b762b13c072cd31de163a6f1d1aa5bf714f804b1c19c874843db65c4d89f",
+ "shots": {
+  "capture-flight": {
+   "exit": 0,
+   "err": ""
+  },
+  "capture-flight-light": {
+   "exit": 0,
+   "err": ""
+  },
+  "capture-flight-light-done": {
+   "exit": 0,
+   "err": ""
+  },
+  "stack-checks": {
+   "exit": 0,
+   "err": ""
+  },
+  "library-1-c24": {
+   "exit": 0,
+   "err": ""
+  },
+  "library-2-c23": {
+   "exit": 0,
+   "err": ""
+  },
+  "library-3-c24": {
+   "exit": 0,
+   "err": ""
+  }
+ },
+ "launch": [
+  0,
+  ""
+ ],
+ "checks": [
+  {
+   "fact": "64 of 64 \u00b7 none refused",
+   "mark": "fine",
+   "title": "Every plane read and placed"
+  },
+  {
+   "fact": "53 of 64 planes assembled from four shots \u00b7 11 rebuilt from where their shots landed (11 from 4 shots)",
+   "mark": "fine",
+   "title": "Four-shot planes"
+  },
+  {
+   "fact": "ON (sidecar), reference frame 32, 64 placed / 0 refused, 0.0 s \u00b7 held-out error not measured",
+   "mark": "fact",
+   "title": "Alignment"
+  },
+  {
+   "fact": "In-focus census 0.24 px (ordinary map 0.28 px) \u00b7 ordinary map chosen",
+   "mark": "fact",
+   "title": "In-focus alignment"
+  },
+  {
+   "fact": "Restored \u00b7 lens cutoff measured on this stack (0.464 cycles/px) \u00b7 9 of 75 tiles measured (66 near clipping) \u00b7 glints carried around the filter \u00b7 designed rise x4.24 exceeds its noise budget x1.70, so the picture carries more noise than the budget allows",
+   "mark": "look",
+   "title": "Optical restoration"
+  },
+  {
+   "fact": "Used on 62 of 64 planes; plane not fused: its exposure ratio was refused: the measured ratio is 7.814 against a start of 6.154: a correction of +0.345 EV, beyond the 0.25 EV bound; the fused planes raised the white ceiling, so an unfused plane's clipped glints may render coloured",
+   "mark": "look",
+   "title": "Highlight groups"
+  },
+  {
+   "fact": "base members 0.218 / 0.213 px rms across / down over 55 groups; highlight members 0.133 / 0.119 px rms across / down over 57 groups",
+   "mark": "fact",
+   "title": "Stand stillness"
+  },
+  {
+   "fact": "12.94 % of samples brought into sRGB by the knee (limit 1.22)",
+   "mark": "fact",
+   "title": "Colour outside sRGB"
+  },
+  {
+   "fact": "Measured on this stack and applied",
+   "mark": "fine",
+   "title": "Colour fringe refinement"
+  },
+  {
+   "fact": "Field of view scaled to 0.9872 so every frame covers every pixel (1.3 % of the width dropped)",
+   "mark": "fine",
+   "title": "Field of view"
+  },
+  {
+   "fact": "No run of near-empty planes at either end",
+   "mark": "fact",
+   "title": "Empty planes at the ends"
+  },
+  {
+   "fact": "No recorded detail to place",
+   "mark": "fact",
+   "title": "Range covers the subject"
+  },
+  {
+   "fact": "Not measured for this render",
+   "mark": "fact",
+   "title": "Soft spots"
+  },
+  {
+   "fact": "Not measured (four-shot gains only)",
+   "mark": "fact",
+   "title": "Light"
+  }
+ ],
+ "error": null,
+ "masters": {
+  "strehl-1798002465690-27900-0": "cc01f466981193a7"
+ },
+ "r56": {
+  "runs": [
+   null,
+   null,
+   null
+  ],
+  "1 = 2": true,
+  "2 = 3": true,
+  "computed": [
+   null,
+   null,
+   null
+  ]
+ },
+ "run_unchanged": true
+}

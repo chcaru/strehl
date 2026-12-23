@@ -519,7 +519,7 @@ impl StackGroups {
     /// output is `out`; returns its path.
     pub fn write_records(&self, dir: &Path, out: &Path) -> Result<PathBuf> {
         let path = record_path(out);
-        let doc = json!({
+        let mut doc = json!({
             "version": RECORD_VERSION,
             "capture": dir,
             "offsets_mode": self.offsets.name(),
@@ -527,15 +527,50 @@ impl StackGroups {
             "assembly_mode": self.assembly.name(),
             "groups": self.records().iter().map(GroupRecord::json).collect::<Vec<_>>(),
         });
+        name_repairs(&mut doc);
         std::fs::write(&path, serde_json::to_string_pretty(&doc)? + "\n")
             .with_context(|| path.display().to_string())?;
         Ok(path)
     }
 }
 
+/// Which repairs of the frames' own samples this render was asked for: one
+/// field for each of `STREHL_SITE_HITS` and `STREHL_HOT_SITES`, only when it
+/// is on, so that every other record is unchanged. The setting, not what
+/// came of it: the log says that.
+fn name_repairs(doc: &mut Value) {
+    if matches!(crate::site_hits::active(), Ok(true)) {
+        doc["site_hits"] = json!("reject");
+    }
+    if crate::hot_sites::requested() {
+        doc["hot_sites"] = json!("stack");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The record names each repair of the samples only when it is on.
+    #[test]
+    fn the_record_names_the_repairs_that_are_on_and_no_others() {
+        let named = || {
+            let mut doc = json!({"version": RECORD_VERSION});
+            name_repairs(&mut doc);
+            doc
+        };
+        let hot = |f: &dyn Fn() -> Value| crate::hot_sites::with_identity("map", f);
+        assert_eq!(named(), json!({"version": 2}));
+        assert_eq!(
+            crate::site_hits::with_reject_keys(named),
+            json!({"version": 2, "site_hits": "reject"})
+        );
+        assert_eq!(hot(&named), json!({"version": 2, "hot_sites": "stack"}));
+        assert_eq!(
+            hot(&|| crate::site_hits::with_reject_keys(named)),
+            json!({"version": 2, "site_hits": "reject", "hot_sites": "stack"})
+        );
+    }
 
     /// Per-member capture times from the journal's shape (as the frontier
     /// round's product stack records it): the event's time less the
