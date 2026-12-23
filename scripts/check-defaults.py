@@ -4168,6 +4168,21 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="gs3b arm: 2 leaves dark rims around compacted glints on the scarab pronotum.",
     ),
+    "STREHL_GLINT_LAYER_RIM": Declared(
+        kind="control",
+        default="off (red and blue smoothed against the cut green)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): word_env(RIM_ENV), off or measured. `measured` -> "
+            "smooth_chroma keeps the layer's red and blue as measured to 1 px of a sample "
+            "RESTORE=split cut, back to the smoothed values by 3 px. Read only with RESTORE=split."
+        ),
+        note=(
+            "Candidate, off until reviewed and timed (rule 51). Lanes qf-glintsquares, qf-glintring: removes the pale outline round bright glints of four-shot stacks; "
+            "experiments/quality-fixes-2026-12-18/qf-glintsquares.md."
+        ),
+    ),
     "STREHL_GLINT_LAYER_SPLIT_CAP": Declared(
         kind="control",
         default="4 (optical_restore::BODY_CAP, GR1's cap; read only with RESTORE=split)",

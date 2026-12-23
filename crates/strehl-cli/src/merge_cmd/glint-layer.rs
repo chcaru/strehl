@@ -128,6 +128,20 @@ pub(super) const SPLIT_CAP_ENV: &str = "STREHL_GLINT_LAYER_SPLIT_CAP";
 /// fold the layer's rows are restored and smoothed on the tiles its mask
 /// reads, not across the whole rows window.
 pub(super) const CUT_ENV: &str = "STREHL_GLINT_LAYER_CUT";
+/// Candidate, off by default (lanes qf-glintsquares, qf-glintring): `measured` keeps the
+/// layer's red and blue as measured within the chroma smoothing's reach of a
+/// sample `RESTORE=split` cut, in place of green plus their smoothed
+/// difference from it. The split cuts green flat at its cap; the smoothed
+/// difference rounds that plateau's edge while green keeps it, so red and
+/// blue rise just inside the edge: the pale outline round a glint's core.
+pub(super) const RIM_ENV: &str = "STREHL_GLINT_LAYER_RIM";
+/// [`RIM_ENV`]: how far from a cut sample red and blue are kept whole, and
+/// where the smoothing has taken over again, master px. Short of the
+/// smoothing's own reach (3 px) on purpose: outside the cut the restored
+/// green dips, and red and blue left standing there draw a purple edge
+/// (`experiments/quality-fixes-2026-12-18/qf-glintsquares.md`, the closing round).
+const RIM_KEEP: usize = 1;
+const RIM_END: usize = 3;
 
 /// Cell side of the energies, plane px (`depth_guide::RECORD_CELL`).
 const CELL: usize = 8;
@@ -201,6 +215,8 @@ pub(super) struct Settings {
     pub split: f32,
     /// The work where it is read ([`CUT_ENV`]; the same bits either way).
     pub cut: bool,
+    /// Red and blue as measured near a cut sample ([`RIM_ENV`]).
+    pub rim: bool,
     /// [`ENV`] was set (not the default): a render that cannot carry the
     /// layer says so.
     pub asked: bool,
@@ -299,6 +315,11 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         Some("off") => false,
         Some(other) => anyhow::bail!("{CUT_ENV}={other:?} is not on or off"),
     };
+    let rim = match word_env(RIM_ENV)?.as_deref() {
+        None | Some("off") => false,
+        Some("measured") => true,
+        Some(other) => anyhow::bail!("{RIM_ENV}={other:?} is not off or measured"),
+    };
     let split = if split {
         let k = parse_env::<f32>(SPLIT_CAP_ENV)?.unwrap_or(optical_restore::BODY_CAP);
         ensure!(
@@ -323,6 +344,7 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         carry_cores,
         split,
         cut,
+        rim,
         asked,
     }))
 }
@@ -1043,6 +1065,8 @@ pub(super) struct Layered {
     /// of [`Self::img`] before the development (`(index into img, excess)`),
     /// added back unfiltered by [`blend`]; empty unless asked.
     excess: Vec<(usize, f32)>,
+    /// [`RIM_ENV`]: [`smooth_chroma`] keeps red and blue near [`Self::excess`].
+    rim: bool,
     /// With the work cut ([`CUT_ENV`]): the [`optical_restore::EXTRA_TILE`]
     /// tiles of [`Self::img`] that hold a masked sample (`read`: all that
     /// [`blend`] and [`Layered::unlayered`] read), and those within the
@@ -1410,9 +1434,14 @@ pub(super) fn layered(
         );
         eprintln!(
             "glint layer     : split at {} x the local body level (RESTORE=split): {} samples \
-             carried around the development; {:.1} s",
+             carried around the development{}; {:.1} s",
             s.split,
             e.len(),
+            if s.rim {
+                ", red and blue as measured near them (STREHL_GLINT_LAYER_RIM)"
+            } else {
+                ""
+            },
             t1.elapsed().as_secs_f64()
         );
         e
@@ -1428,6 +1457,7 @@ pub(super) fn layered(
         blended: false,
         cores,
         excess,
+        rim: s.rim,
         tiles,
     }))
 }
@@ -1553,7 +1583,17 @@ pub(super) fn carry_cores(l: &mut Layered) {
 /// the picture's: on the tiles read when the work is cut (the same bits
 /// there), else on every sample.
 pub(super) fn smooth_chroma(l: &mut Layered, mw: usize) {
+    smooth_chroma_but(l, mw, RIM_KEEP, RIM_END);
+}
+
+/// [`smooth_chroma`] with [`RIM_ENV`]'s zone given.
+fn smooth_chroma_but(l: &mut Layered, mw: usize, keep: usize, end: usize) {
     let rows = l.rows(mw);
+    let kept = if l.rim {
+        near_cut(&l.img, mw, &l.excess, keep, end)
+    } else {
+        Vec::new()
+    };
     match &l.tiles {
         Some(t) => colour_carry::smooth_chroma_where(
             &mut l.img,
@@ -1564,6 +1604,76 @@ pub(super) fn smooth_chroma(l: &mut Layered, mw: usize) {
         ),
         None => colour_carry::smooth_chroma(&mut l.img, mw, rows),
     }
+    for (i, k, red, blue) in kept {
+        let p = &mut l.img[3 * i..3 * i + 3];
+        p[0] += k * (red - p[0]);
+        p[2] += k * (blue - p[2]);
+    }
+}
+
+/// The pixels of the interleaved rows `img` (`mw` wide) nearer than `end`
+/// px to a sample in `excess` (indices into `img`), in order: `(pixel, how
+/// much of the measured colour it keeps, its red, its blue)`. The share is 1
+/// to `keep` px and falls linearly to 0 at `end`, so no edge is drawn where
+/// the smoothing takes over.
+fn near_cut(
+    img: &[f32],
+    mw: usize,
+    excess: &[(usize, f32)],
+    keep: usize,
+    end: usize,
+) -> Vec<(usize, f32, f32, f32)> {
+    let rows = img.len() / (3 * mw);
+    let mut cut = vec![false; rows * mw];
+    let mut touched = vec![false; rows];
+    for &(j, _) in excess {
+        cut[j / 3] = true;
+        touched[j / 3 / mw] = true;
+    }
+    let r = end;
+    let far = r * r;
+    // The squared distance along the row to its nearest cut sample, a byte
+    // each: the layer can span the whole picture.
+    let far8 = u8::try_from(far).expect("a zone under 16 px");
+    let mut along = vec![far8; rows * mw];
+    along
+        .par_chunks_mut(mw)
+        .zip(cut.par_chunks(mw))
+        .zip(touched.par_iter())
+        .filter(|(_, t)| **t)
+        .for_each(|((a, c), _)| {
+            for x in (0..mw).filter(|x| c[*x]) {
+                for (xx, v) in a
+                    .iter_mut()
+                    .enumerate()
+                    .take((x + r).min(mw))
+                    .skip((x + 1).saturating_sub(r))
+                {
+                    *v = (*v).min(xx.abs_diff(x).pow(2) as u8);
+                }
+            }
+        });
+    (0..rows)
+        .into_par_iter()
+        .flat_map_iter(|y| {
+            let near: Vec<usize> = ((y + 1).saturating_sub(r)..(y + r).min(rows))
+                .filter(|yy| touched[*yy])
+                .collect();
+            let along = &along;
+            (0..if near.is_empty() { 0 } else { mw }).filter_map(move |x| {
+                let d2 = near
+                    .iter()
+                    .map(|yy| usize::from(along[yy * mw + x]) + yy.abs_diff(y).pow(2))
+                    .min()?;
+                (d2 < far).then(|| {
+                    let d = (d2 as f32).sqrt();
+                    let k = ((r as f32 - d) / (r - keep) as f32).min(1.0);
+                    let i = y * mw + x;
+                    (i, k, img[3 * i], img[3 * i + 2])
+                })
+            })
+        })
+        .collect()
 }
 
 /// Whether any quad within `r` master px of `(x, y)` is under the mask
@@ -1644,6 +1754,7 @@ mod tests {
             carry_cores: false,
             split: 0.0,
             cut: true,
+            rim: false,
             asked: true,
         }
     }
@@ -1940,6 +2051,169 @@ mod tests {
         }
     }
 
+    const RIM_SIDE: usize = 64;
+
+    /// The layer's rows before their smoothing: a round green glint (red weak
+    /// under it) on a flat body, split at 4 x the body in green only, so cut
+    /// to 4.35 px from the centre. `dip`: green sinks to nothing in a ring
+    /// so far outside the cut, px, as the restoration rings. `noise`: one
+    /// frame's, from the A7CR's injected model at ISO 100.
+    fn planted_rim(dip: Option<f32>, noise: bool) -> Layered {
+        let n = RIM_SIDE;
+        let levels = strehl_core::noise::Levels {
+            black: 512.0,
+            white: 15360.0,
+        };
+        let model = strehl_core::profile::noise_model_for("ILCE-7CR", Some(100.0), levels);
+        let mut state = 1u64;
+        let mut uniform = || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 40) as f32 / (1u64 << 24) as f32
+        };
+        let mut img = vec![0f32; n * n * 3];
+        let mut excess = Vec::new();
+        for y in 0..n {
+            for x in 0..n {
+                let d = (x as f32 - 32.0).hypot(y as f32 - 32.0);
+                let g = (-d * d / 8.0).exp();
+                let i = 3 * (y * n + x);
+                img[i] = 0.10 + 0.6 * g;
+                img[i + 1] = 0.25 + 8.0 * g;
+                img[i + 2] = 0.22 + 0.5 * g;
+                if let Some(out) = dip {
+                    img[i + 1] -= 0.25 * (-(d - 4.35 - out).powi(2)).exp();
+                }
+                if noise {
+                    use strehl_core::CfaPlane;
+                    for (c, p) in [CfaPlane::R, CfaPlane::G1, CfaPlane::B]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        let v = &mut img[i + c];
+                        let sigma = model.plane(p).sigma(*v * levels.range()) / levels.range();
+                        *v += sigma * ((0..12).map(|_| uniform()).sum::<f32>() - 6.0);
+                    }
+                }
+                if img[i + 1] > 1.0 {
+                    excess.push((i + 1, img[i + 1] - 1.0));
+                    img[i + 1] = 1.0;
+                }
+            }
+        }
+        Layered {
+            y0: 0,
+            img,
+            mask: vec![1.0; n * n / 4],
+            gw: n / 2,
+            restored: true,
+            blended: false,
+            cores: Vec::new(),
+            excess,
+            rim: false,
+            tiles: None,
+        }
+    }
+
+    /// [`planted_rim`] smoothed: everywhere (`None`), or but for a zone.
+    fn smoothed_rim(dip: Option<f32>, noise: bool, zone: Option<(usize, usize)>) -> Vec<f32> {
+        let mut l = planted_rim(dip, noise);
+        l.rim = zone.is_some();
+        let (keep, end) = zone.unwrap_or((RIM_KEEP, RIM_END));
+        smooth_chroma_but(&mut l, RIM_SIDE, keep, end);
+        l.img
+    }
+
+    /// The distance of each pixel of [`planted_rim`] from the glint's centre.
+    fn from_centre() -> impl Iterator<Item = (usize, f32)> {
+        (0..RIM_SIDE * RIM_SIDE).map(|i| {
+            let (x, y) = ((i % RIM_SIDE) as f32, (i / RIM_SIDE) as f32);
+            (3 * i, (x - 32.0).hypot(y - 32.0))
+        })
+    }
+
+    #[test]
+    fn red_and_blue_as_measured_near_the_cut_draw_no_outline() {
+        // The defect: red smoothed against the cut green stands up in a ring
+        // just inside the plateau's edge, higher than nearer the centre.
+        let red = |v: &[f32], d: usize| v[3 * (32 * RIM_SIDE + 32 + d)];
+        let measured = planted_rim(None, false).img;
+        let was = smoothed_rim(None, false, None);
+        assert!(
+            red(&was, 4) > 1.5 * red(&measured, 4) && red(&was, 4) > red(&was, 3),
+            "the outline: {} {} {}",
+            red(&was, 3),
+            red(&was, 4),
+            red(&measured, 4)
+        );
+        let now = smoothed_rim(None, false, Some((RIM_KEEP, RIM_END)));
+        for d in 0..5 {
+            assert_eq!(red(&now, d).to_bits(), red(&measured, d).to_bits(), "{d}");
+        }
+        for d in 5..12 {
+            // Outside the kept pixel the smoothing still takes some red away.
+            let off = red(&now, d) - red(&measured, d);
+            assert!((-0.08..0.02).contains(&off), "{d}: {off}");
+        }
+        // Green, and every sample out of the zone's reach, keep their bits.
+        for (i, d) in from_centre() {
+            for c in 0..3 {
+                if c == 1 || d > 4.35 + RIM_END as f32 {
+                    assert_eq!(now[i + c].to_bits(), was[i + c].to_bits(), "{d} {c}");
+                }
+            }
+        }
+    }
+
+    /// The review's failing input: the first build's zone (3 and 6 px) left
+    /// red and blue standing where the restored green dips outside the cut.
+    #[test]
+    fn the_kept_zone_draws_no_purple_edge_in_the_dip_outside_the_cut() {
+        for out in [2.0, 2.5, 3.0, 3.5, 4.0] {
+            let purple = |zone| {
+                let v = smoothed_rim(Some(out), true, zone);
+                from_centre()
+                    .filter(|(i, _)| v[*i].min(v[i + 2]) > 1.2 * v[i + 1].max(0.0) + 0.01)
+                    .count()
+            };
+            let (smoothed, wide, now) = (
+                purple(None),
+                purple(Some((3, 6))),
+                purple(Some((RIM_KEEP, RIM_END))),
+            );
+            assert!(
+                wide >= smoothed + 15,
+                "{out}: {smoothed} {wide}: the defect"
+            );
+            assert!(now <= smoothed + 2, "{out}: {smoothed} {wide} {now}");
+        }
+    }
+
+    /// The other half: what is kept is unsmoothed, so its noise is kept too.
+    /// The noise the injected model puts in red less green, over the skirt
+    /// 1 to 6 px outside the cut, against the noise after the smoothing.
+    #[test]
+    fn the_kept_zone_leaves_most_of_the_skirt_as_quiet_as_the_smoothing() {
+        let noise = |zone| {
+            let (a, b) = (
+                smoothed_rim(None, true, zone),
+                smoothed_rim(None, false, zone),
+            );
+            let of = |v: &[f32], i: usize| v[i] - v[i + 1];
+            let e: Vec<f32> = from_centre()
+                .filter(|(_, d)| (5.35..10.35).contains(d))
+                .map(|(i, _)| (of(&a, i) - of(&b, i)).powi(2))
+                .collect();
+            (e.iter().sum::<f32>() / e.len() as f32).sqrt()
+        };
+        let smoothed = noise(None);
+        let wide = noise(Some((3, 6))) / smoothed;
+        let now = noise(Some((RIM_KEEP, RIM_END))) / smoothed;
+        assert!(wide > 2.0, "{wide} {now}: the defect");
+        assert!(now < 1.6, "{wide} {now}");
+    }
+
     #[test]
     fn the_split_cuts_the_peaks_under_the_mask_and_adds_the_excess_back() {
         let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
@@ -2081,6 +2355,222 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    /// Ledger rule 50 for the layer and [`RIM_ENV`]: the same raw frames
+    /// through the device's accumulation (`GpuFold::enable_glint`) and the
+    /// host's ([`add_cells`]) give the same totals, and the picture made from
+    /// each, split, smoothed with the measured rim and blended, the same bits.
+    #[cfg(feature = "gpu")]
+    #[test]
+    #[ignore = "needs a Vulkan GPU with f64"]
+    fn the_measured_rim_is_the_same_on_either_fold() {
+        use strehl_core::pyramid::{BandMerge, MergeConfig, luma_variance};
+        use strehl_gpu::{GpuFold, GreenNoise, RawFrame, SitePull};
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        const P: usize = colour_carry::PLANES;
+        let (fw, fh) = (128usize, 112usize);
+        let (w, h, side) = (88usize, 64usize, 64usize);
+        let levels = strehl_core::noise::Levels {
+            black: 512.0,
+            white: 15360.0,
+        };
+        let noise = strehl_core::profile::noise_model_for("ILCE-7CR", Some(100.0), levels);
+        let (g1, g2) = (noise.plane(CfaPlane::G1), noise.plane(CfaPlane::G2));
+        let green = GreenNoise {
+            gain: [g1.gain_dn_per_e, g2.gain_dn_per_e],
+            read_dn: [
+                g1.read_noise_e * g1.gain_dn_per_e,
+                g2.read_noise_e * g2.gain_dn_per_e,
+            ],
+        };
+        let mut merge = BandMerge::new(
+            w,
+            h,
+            P,
+            MergeConfig {
+                bands: 4,
+                ..Default::default()
+            },
+        );
+        let mut gpu = GpuFold::with_preparation(&merge, (fw, fh), [20, 24, w, h]).expect("GPU");
+        let [s1, s2] = depth_guide::record_sigmas();
+        let (t1, t2) = (
+            axial_colour::gaussian_taps(s1),
+            axial_colour::gaussian_taps(s2),
+        );
+        gpu.enable_depth([(t1.0, &t1.1), (t2.0, &t2.1)], CELL, true)
+            .expect("the depth energies");
+        let (power, mode, kv) = (POWER, WEIGHT_EXCESS, noise_factor());
+        gpu.enable_glint(power, SCALE, W_MAX, mode, kv)
+            .expect("the glint layer");
+
+        let settings = |ring, rim| Settings {
+            radius: RADIUS,
+            split: optical_restore::BODY_CAP,
+            rim,
+            ..settings_for(ring, true)
+        };
+        *layer() = Some(Layer {
+            w,
+            h,
+            settings: settings(Ring::Layer, true),
+            num: Vec::new(),
+            den: Vec::new(),
+            planes: P,
+            frames: 0,
+            weights: Vec::new(),
+            device: false,
+        });
+        // Five frames of round glints, each glint sharp in its own frame and
+        // a wide disc in the others, on a textured body.
+        let glints = [(70.0, 80.0), (110.0, 120.0), (160.0, 90.0), (180.0, 140.0)];
+        let ident = SitePull {
+            a: [1.0, 0.0],
+            b: [0.0, 0.0],
+        };
+        let mut election = vec![vec![0f32; w * h]; P];
+        let mut state = 7u64;
+        let frames = 5usize;
+        for f in 0..frames {
+            let data: Vec<u16> = (0..4 * fw * fh)
+                .map(|i| {
+                    let (x, y) = (i % (2 * fw), i / (2 * fw));
+                    let mut v = 90.0 + 40.0 * ((x * 5 + y * 3 + f) % 11) as f64 / 11.0;
+                    for (k, (gx, gy)) in glints.iter().enumerate() {
+                        let s = 1.6 + 2.2 * k.abs_diff(f) as f64;
+                        let d2 = (x as f64 - gx).powi(2) + (y as f64 - gy).powi(2);
+                        v += 36_000.0 / (s * s) * (-d2 / (2.0 * s * s)).exp();
+                    }
+                    // Red is weak under the glints, as on a green beetle.
+                    if x % 2 == 0 && y % 2 == 0 {
+                        v *= 0.3;
+                    }
+                    state = state
+                        .wrapping_mul(6_364_136_223_846_793_005)
+                        .wrapping_add(1_442_695_040_888_963_407);
+                    (512.0 + v + (state >> 60) as f64).min(15_872.0) as u16
+                })
+                .collect();
+            let staged = gpu
+                .stage(&RawFrame {
+                    data: &data,
+                    stride: 2 * fw,
+                    active: [0, 0],
+                    black: levels.black,
+                    gain: [2.1, 1.0, 1.6],
+                    pulls: Some([ident; 4]),
+                    carried: Some([ident; 8]),
+                    group: None,
+                })
+                .expect("staged");
+            let windows = [(0u32, 0u32), ((w - side) as u32, 0)];
+            let pending = gpu
+                .add_staged_keeping_luma_cropped(
+                    &mut merge,
+                    &staged,
+                    green,
+                    None,
+                    None,
+                    &windows,
+                    side as u32,
+                )
+                .expect("folded");
+            let back = gpu.luma_collect(pending).expect("read back");
+            // The host's turn: from the frame's gathered planes alone, its
+            // own luma, energies, variance, weights and sums.
+            let crops = &back[2 * (w / CELL) * (h / CELL) + w * h..];
+            let planes: Vec<Vec<f32>> = (0..P)
+                .map(|p| {
+                    let mut v = vec![f32::NAN; w * h];
+                    for (k, (x0, _)) in windows.iter().enumerate() {
+                        for y in 0..side {
+                            let at = ((k * P + p) * side + y) * side;
+                            let to = y * w + *x0 as usize;
+                            v[to..to + side].copy_from_slice(&crops[at..at + side]);
+                        }
+                    }
+                    v
+                })
+                .collect();
+            let luma: Vec<f32> = planes[1]
+                .iter()
+                .zip(&planes[2])
+                .map(|(a, b)| 0.5 * (a + b))
+                .collect();
+            let mut var = vec![0f32; w * h];
+            luma_variance(&luma, &noise, &mut var);
+            let [e0, _] = depth_guide::energies(&luma, w, h);
+            let (cw, ch) = (w / CELL, h / CELL);
+            let vc = var_cells(&var, w, cw, ch);
+            let cells = cell_weights(&e0, Some(&vc), cw, ch, power, mode, kv);
+            let skip = skip_cells(&cells, &planes, w, cw, ch);
+            let refs: Vec<&[f32]> = planes.iter().map(Vec::as_slice).collect();
+            add_cells(&refs, &FrameCells { cells, skip });
+            for (e, p) in election.iter_mut().zip(&planes) {
+                for (a, b) in e.iter_mut().zip(p) {
+                    *a += *b / frames as f32;
+                }
+            }
+        }
+        let host = layer().take().expect("the layer");
+        let (num, den, n) = gpu.glint_totals().expect("the device's totals");
+        assert_eq!((host.frames, n), (frames, frames));
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        assert!(
+            den.iter().any(|v| *v > 0.0) && den.contains(&0.0),
+            "some samples are weighed and some are not"
+        );
+
+        // The picture from either fold's totals, as the write makes it.
+        let range = levels.range();
+        let gains = [2.1f32, 1.0, 1.6];
+        let norm = |p: usize, v: f32| v.max(0.0) * gains[colour_carry::plane_channel(p)] / range;
+        let scaled: Vec<Vec<f32>> = election
+            .iter()
+            .enumerate()
+            .map(|(p, v)| v.iter().map(|x| norm(p, *x)).collect())
+            .collect();
+        let base = colour_carry::interleave(&scaled, w, h);
+        let picture = |num: &[Vec<f32>], den: &[f32], ring, rim| {
+            *layer() = Some(Layer {
+                w,
+                h,
+                settings: settings(ring, rim),
+                num: num.to_vec(),
+                den: den.to_vec(),
+                planes: P,
+                frames,
+                weights: Vec::new(),
+                device: true,
+            });
+            prepare(&election, w, h).unwrap();
+            let mut rgb = base.clone();
+            let mut l = layered(&rgb, w, h, &election, range, norm, true)
+                .unwrap()
+                .expect("a mask");
+            assert!(!l.excess.is_empty(), "the split cuts a peak");
+            smooth_chroma(&mut l, 2 * w);
+            blend(&mut rgb, 2 * w, &mut l);
+            rgb
+        };
+        for ring in [Ring::LowPass, Ring::Layer] {
+            let on_host = picture(&host.num, &host.den, ring, true);
+            let on_device = picture(&num, &den, ring, true);
+            let off = picture(&num, &den, ring, false);
+            let differ = |a: &[f32], b: &[f32]| {
+                a.iter()
+                    .zip(b)
+                    .filter(|(x, y)| x.to_bits() != y.to_bits())
+                    .count()
+            };
+            assert_eq!(differ(&on_host, &on_device), 0, "the picture, {ring:?}");
+            assert!(differ(&on_device, &off) > 100, "the rim is reached");
+        }
+        assert_eq!(bits(&host.den), bits(&den), "the weights' sum");
+        for (p, (a, b)) in host.num.iter().zip(&num).enumerate() {
+            assert_eq!(bits(a), bits(b), "plane {p}");
         }
     }
 }
