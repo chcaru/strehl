@@ -678,7 +678,7 @@ def run_pass(name, stop_at):
         busy_plugs(time.time() - t0 < 60 or (done > 0 and total - done <= 2))
         if started(s, s0, t0) and not s['busy'] and s['phase'] in DONE and time.time() - t0 > 5:
             break
-        if not stopped and (time.time() > due or (free() < 101 and not WORLD)):
+        if not stopped and (time.time() > due or (free() < 112 and not WORLD)):
             say(name, 'STOPPED by the driver: time or disk')
             cmd('stop')
             stopped = True
