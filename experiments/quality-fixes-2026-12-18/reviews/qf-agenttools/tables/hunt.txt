@@ -1,0 +1,11 @@
+places the author could plant on (firm, agreeing, lit): 54.2 % of the crop
+author    light x 2.5 radius  9: found 60 of 60, median rank 70.5
+author    light x 1.5 radius  9: found 8 of 60, median rank 192.5
+author    light x 0.5 radius  9: found 60 of 60, median rank 100.0
+author    light x 2.5 radius  2: found 1 of 60, median rank 95.0
+author    light x 2.5 radius 30: found 60 of 60, median rank 7.0
+anywhere  light x 2.5 radius  9: found 56 of 60, median rank 75.5
+dark      light x 2.5 radius  9: found 28 of 60, median rank 85.5
+weak      light x 2.5 radius  9: found 1 of 60, median rank 282.0
+no plant: 369 candidates
+a random place already lies in some candidate box: 12.3 %

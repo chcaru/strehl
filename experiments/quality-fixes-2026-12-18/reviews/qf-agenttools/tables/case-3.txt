@@ -1,0 +1,12 @@
+render: 26.1 by plane [12.6 25.8 26.3  6.1 26.3  6.  12.1  6.  12.8  6.  12.4 25.8]
+plane 0 814.8 | plane 4 881.1 | plane 8 731.0 | plane 16 297.9 | plane 39 100.9 | plane 58 33.5 | plane 60 32.0 | plane 62 31.0 | plane 64 30.5 | plane 66 31.7 | 
+l02-p0-40      26.1 DN | picture changed over 5 % at 8.4 % of px
+l02-p0-8       26.1 DN | picture changed over 5 % at 0.0 % of px
+l07-p0-40      26.1 DN | picture changed over 5 % at 15.3 % of px
+l07-p0-8       26.1 DN | picture changed over 5 % at 0.4 % of px
+l12-p0-40      26.1 DN | picture changed over 5 % at 7.9 % of px
+l12-p0-8       26.1 DN | picture changed over 5 % at 0.0 % of px
+l13-p0-40      26.1 DN | picture changed over 5 % at 9.6 % of px
+l13-p0-8       26.1 DN | picture changed over 5 % at 0.0 % of px
+none           26.1 DN | picture changed over 5 % at 0.0 % of px
+only62-13      26.1 DN | picture changed over 5 % at 18.0 % of px

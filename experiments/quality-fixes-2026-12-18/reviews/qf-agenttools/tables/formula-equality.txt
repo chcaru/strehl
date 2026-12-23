@@ -1,0 +1,6 @@
+jav h-c0.03.wgsl fade 0 exit 0 | the hook on one core: 1.73 ns a place / device round 2: fold 0.32 s, finish on the CPU 0.07 s / CPU fold and finish 2.90 s / values 12582912 of which the device's bits differ from the CPU's: 0
+jav h-c0.03.wgsl fade 64 exit 0 | the hook on one core: 1.45 ns a place / device round 2: fold 0.31 s, finish on the CPU 0.07 s / CPU fold and finish 2.82 s / values 12582912 of which the device's bits differ from the CPU's: 0
+jav power fade 0 exit 0 | the hook on one core: 13.52 ns a place / device round 2: fold 0.32 s, finish on the CPU 0.07 s / CPU fold and finish 2.86 s / values 12582912 of which the device's bits differ from the CPU's: 0
+dfly h-c0.03.wgsl fade 0 exit 0 | the hook on one core: 1.58 ns a place / device round 2: fold 0.43 s, finish on the CPU 0.07 s / CPU fold and finish 4.11 s / values 12582912 of which the device's bits differ from the CPU's: 0
+dfly h-c0.03.wgsl fade 64 exit 0 | the hook on one core: 2.02 ns a place / device round 2: fold 0.43 s, finish on the CPU 0.07 s / CPU fold and finish 4.02 s / values 12582912 of which the device's bits differ from the CPU's: 0
+dfly power fade 0 exit 0 | the hook on one core: 15.28 ns a place / device round 2: fold 0.43 s, finish on the CPU 0.07 s / CPU fold and finish 4.25 s / values 12582912 of which the device's bits differ from the CPU's: 0

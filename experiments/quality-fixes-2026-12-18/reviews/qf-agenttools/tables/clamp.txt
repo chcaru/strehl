@@ -1,0 +1,6 @@
+jav 1 greens on the clamp: all 27.1 % light under 60 DN 37.2 % 60 to 600 15.5 % over 600 9.4 % | at 555,523: value 22.00 least 22.00
+jav 0 greens on the clamp: all 23.0 % light under 60 DN 29.6 % 60 to 600 11.3 % over 600 4.9 % 
+dfly 0 greens on the clamp: all 54.4 % light under 60 DN 72.0 % 60 to 600 54.7 % over 600 31.2 % 
+ggs 0 greens on the clamp: all 35.0 % light under 60 DN 69.4 % 60 to 600 36.6 % over 600 24.3 % 
+gs 0 greens on the clamp: all 53.7 % light under 60 DN 67.4 % 60 to 600 54.0 % over 600 21.1 % 
+weevil 0 greens on the clamp: all 17.3 % light under 60 DN 64.3 % 60 to 600 12.2 % over 600 1.4 % 
