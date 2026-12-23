@@ -564,9 +564,10 @@ own depth and by over 10 DN. *New*: not false in the default.
   evidence; over 8 % it gives all of it. The disc planes have 1 to 4 % at the worst patch, the sharp
   plane 57 %. The scratches that the rule brought back stay
   ([st-guards.png](qf-hazerule/crops/st-guards.png)).
-- **It does not take the patches away. It brings them to about what the default has.** 4431, 3248: 322
-  to 101 DN, the default 28, the skin 43. 6559, 3552: 54 to 15. 5775, 2576: 144 to 115, the default 71.
-  45 of the 57 false blocks that are left are false in the default too.
+- **It does not take the patches away. By number it leaves 12 new ones of 80. At the worst place the
+  patch is a third as bright, yet still well over the default.** 4431, 3248: 322 to 101 DN, the default
+  28, the skin 43. 6559, 3552: 54 to 15. 5775, 2576: 144 to 115, the default 71. 45 of the 57 false
+  blocks that are left are false in the default too.
 - **My line for a pass, "no patch over 1.5 times", is missed by every arm.** It was too strict: a fold
   told the right depth misses it as well at these places (103, 91 and 30 DN). The other two lines hold,
   but for the green-gold scarab, where 2.8 % against 2.7 % of the held blocks end further off. That is
@@ -610,8 +611,8 @@ Owed, in this order:
    should fail nowhere the plain rule does not.
 4. **The number.** 4 % was picked on the same rectangles it is judged on. 5 and 6 % must do as well on a
    subject that was not used here.
-5. The items of section 8 that are still open for the rule itself, and rule 51's timings with the switch
-   on, both folds.
+5. The items of section 8 that are still open for the rule itself, and rule 51's timings with the floor
+   in and the switch on, both folds.
 6. The owner's look at the same places with and without.
 
 The dump on G: (27 GB) is kept until the root says that this section was read.
