@@ -378,3 +378,76 @@ default.
 Of section 6, the three points before a merge are done. Of the points before a default, the CPU fold and
 the refused repair are done; the discs and the self-test's two faults are open. The timings are owed
 before an install.
+
+## 9. The timings of candidate 25
+
+**Verdict: FIT TO INSTALL AFTER the four renders of `timing-6.txt`.** Read: `impl/qf-c25` at d24bbb3db,
+sections 9 to 9.3, the files beside them and the lane's raw rows. No render was made for this. No code
+changed since the reading of section 8 (VERIFIED). Figures are this review's own sums of the lane's rows
+(DERIVED) unless marked.
+
+**Is it "not our code" on the device? Yes, for the processor's work.**
+
+- The same program file lost the cost without a change. Dragonfly, later, processor seconds in user
+  code: this package 248 to 252 before the driver settled and 234 to 242 after; candidate 24's 233 to
+  242 and 237 to 240.
+- The samples agree: Strehl's own code takes 668 and 676 thousand million cycles against 669 and 681.
+  The driver's compiler takes 51 and 47 against 2, and later 1.3 and 1.2.
+- "Not our code" is not "not our change". The candidate's new shader sets the driver off, so an install
+  brings it.
+- **Settled here may not mean settled after an install.** The runs that settled the driver used the
+  package's command line, not the installed programs. Whether the driver keeps its result for each
+  program apart was not looked at (UNVERIFIED). The cost would be at most about 1 s a render for some
+  renders.
+
+**Are three runs an arm enough for "off costs nothing"?** On the device yes, if it is said as a bound:
+
+| Later render, off less candidate 24 | Mean | Standard error |
+| --- | --- | --- |
+| Close-up | -1.1 % | 1.4 % |
+| Dragonfly | +1.0 % | 0.6 % |
+| Jewel beetle, without the one run of 27.3 s | -0.4 % | 0.4 % |
+| Mean of the three | **-0.2 %** | **0.5 %** |
+
+So a cost over about 1 % on average is ruled out, but on one stack only one over 2 to 4 %. The record's
+"under about 1 % could not be seen" is too hopeful for a single stack. First renders and the rule at
+"on" were not timed again after the driver settled. Both arms of "on against off" have the same shader,
+so that comparison stands.
+
+**The CPU fold is not shown either way.** One run a cell, in the order off, on, candidate 24.
+
+- For a slow PC: steps with unchanged source were slower as well in both runs of this package, by 3 to 5
+  % (reading the companion files, judging them, adding the glint layer), and the close-up shows nothing.
+- For the code: the two runs agree within 0.1 %, and the processor seconds rose too (2,431 and 2,428
+  against 2,375). A lower clock would do the same, and the clock was not recorded.
+- The reading of the change in section 9.2 is right: no new work for each pixel while frames are folded.
+
+**The ledger's rules.**
+
+| Rule | Met |
+| --- | --- |
+| 51 | device: yes. CPU fold: one run a cell, no first render of the dragonfly, the jewel beetle not at all. Not met for "off costs nothing" |
+| 53, peak memory | yes: working set and private bytes, both folds, candidate 24 beside them |
+| 54, incomplete cells | yes: all 57 runs ended, none disturbed, nothing pooled between sessions |
+| 55 and 58, captures and renders | the three captures are there. The renders were deleted; their hashes and commands are kept, but the record does not say that they were deleted |
+
+The rows of `timing-5.txt` are in the lane's scratch only. The processor seconds that the record quotes
+from them cannot be checked from the repository. Commit them.
+
+**Is the open cell a blocker?** It is not a danger. The desktop asks for the device's fold; the CPU fold
+runs after a device failure, by the owner's own choice, or on a PC without a usable device. The pixels
+are the same, and the most at stake is about half a minute in sixteen. Two things still speak for
+waiting: rule 51 names both folds, and with its switches off this candidate shows the owner nothing new,
+so an hour's wait costs nothing. If an install is needed sooner for another reason, the root can take it
+with this cell written down as open.
+
+**How to read the four renders, fixed before they run.** Run them with `time25b.py`, which records the
+clock and the processor seconds. Compare the mean of the two runs of each program:
+
+- within 1 %: closed;
+- off slower by more than 1 % in both halves of the order: a real cost; sample one render of each
+  program before an install;
+- anything else: the PC's drift is larger than the effect; two more pairs.
+
+After the install, sample one later render of the installed command line to see whether the driver
+compiles again.
