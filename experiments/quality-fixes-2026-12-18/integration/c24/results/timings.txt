@@ -1,0 +1,2445 @@
+Not a result: typ-cpu-unset-second, 2026-12-22 18:51:42, exit 15 after 0.2 s
+
+| Cell | Arm | Pass | Wall | Against unset | Working set / private | Lowest free | Others | Render CPU | Master | Mark |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| p2 gpu | unset | first | 73.6 s |  | 15.1 / 32.4 GB | 34.7 GB | 81 % | 1379 % | `66d7ee09` equal |  |
+| p2 gpu | unset | second | 29.0 s |  | 12.6 / 28.0 GB | 36.5 GB | 223 % | 1675 % | `66d7ee09` equal |  |
+| p2 gpu | both | first | 96.6 s | +24.9 s, +35 % | 15.3 / 32.9 GB | 34.2 GB | 84 % | 1134 % | `295402f0` equal |  |
+| p2 gpu | both | second | 30.3 s | +1.7 s, +6 % | 12.9 / 29.4 GB | 36.5 GB | 103 % | 1670 % | `295402f0` equal |  |
+| p2 gpu | hot | first | 75.5 s | +3.8 s, +5 % | 15.6 / 32.0 GB | 34.4 GB | 80 % | 1418 % | `b3b9a483` equal |  |
+| p2 gpu | hot | second | 28.2 s | -0.4 s, -1 % | 12.7 / 29.3 GB | 36.8 GB | 48 % | 1777 % | `b3b9a483` equal |  |
+| p2 gpu | specks | first | 91.3 s | +19.6 s, +27 % | 15.0 / 31.9 GB | 34.8 GB | 34 % | 1128 % | `eb2a8066` equal |  |
+| p2 gpu | specks | second | 29.4 s | +0.7 s, +3 % | 12.7 / 28.1 GB | 36.7 GB | 46 % | 1751 % | `eb2a8066` equal |  |
+| p2-drift gpu | unset | first | 70.0 s |  | 15.2 / 32.8 GB | 34.3 GB | 42 % | 1418 % | `66d7ee09` equal |  |
+| p2-drift gpu | unset | second | 28.3 s |  | 12.9 / 28.2 GB | 36.5 GB | 50 % | 1783 % | `66d7ee09` equal |  |
+| typ gpu | unset | first | 51.8 s |  | 16.0 / 33.9 GB | 33.6 GB | 68 % | 1567 % | `cc01f466` equal |  |
+| typ gpu | unset | second | 19.1 s |  | 13.3 / 28.9 GB | 36.2 GB | 56 % | 1777 % | `cc01f466` equal |  |
+| typ gpu | both | first | 57.3 s | +6.9 s, +14 % | 15.3 / 33.2 GB | 34.2 GB | 50 % | 1558 % | `6f61e53f`  |  |
+| typ gpu | both | second | 20.4 s | +1.4 s, +8 % | 12.8 / 30.9 GB | 36.8 GB | 44 % | 1639 % | `6f61e53f`  |  |
+| typ gpu | hot | first | 54.0 s | +3.6 s, +7 % | 16.3 / 34.2 GB | 33.3 GB | 58 % | 1626 % | `b4032149`  |  |
+| typ gpu | hot | second | 19.1 s | +0.0 s, +0 % | 12.2 / 30.6 GB | 37.3 GB | 51 % | 1737 % | `b4032149`  |  |
+| typ gpu | specks | first | 53.0 s | +2.6 s, +5 % | 16.2 / 34.1 GB | 33.4 GB | 60 % | 1550 % | `1143ce81`  |  |
+| typ gpu | specks | second | 20.3 s | +1.2 s, +7 % | 12.6 / 28.0 GB | 36.9 GB | 58 % | 1678 % | `1143ce81`  |  |
+| typ-drift gpu | unset | first | 50.1 s |  | 15.5 / 33.2 GB | 34.1 GB | 53 % | 1624 % | `cc01f466` equal |  |
+| typ-drift gpu | unset | second | 19.0 s |  | 12.3 / 27.9 GB | 37.4 GB | 54 % | 1774 % | `cc01f466` equal |  |
+| p2-rep gpu | unset | second | 28.6 s |  | 13.0 / 28.5 GB | 36.5 GB | 98 % | 1731 % | `66d7ee09` equal |  |
+| p2-rep gpu | both | second | 30.3 s | +1.7 s, +6 % | 12.6 / 27.9 GB | 36.8 GB | 87 % | 1712 % | `295402f0` equal |  |
+| p2-rep gpu | hot | second | 29.0 s | +0.3 s, +1 % | 12.3 / 27.7 GB | 37.2 GB | 113 % | 1760 % | `b3b9a483` equal |  |
+| p2-rep gpu | specks | second | 30.3 s | +1.7 s, +6 % | 12.8 / 28.1 GB | 36.6 GB | 50 % | 1711 % | `eb2a8066` equal |  |
+| p2 gpu | hot | after-off | 64.2 s | +35.6 s, +124 % | 15.5 / 32.5 GB | 34.1 GB | 56 % | 1329 % | `b3b9a483` equal |  |
+| p2 gpu | unset | follow | 40.0 s |  | 8.4 / 8.7 GB | 41.0 GB | 45 % | 1940 % | `-`  |  |
+| p2 gpu | unset | after-follow | 63.1 s |  | 14.5 / 32.0 GB | 35.0 GB | 65 % | 1388 % | `66d7ee09` equal |  |
+| p2 gpu | hot | after-follow | 71.6 s | +8.5 s, +13 % | 15.2 / 33.0 GB | 34.3 GB | 52 % | 1356 % | `b3b9a483` equal |  |
+| p2-off gpu | c23 | first | 70.8 s | -0.9 s, -1 % | 15.1 / 32.2 GB | 34.9 GB | 46 % | 1415 % | `66d7ee09` equal |  |
+| p2-off gpu | c23 | second | 28.2 s | -0.4 s, -1 % | 12.6 / 28.0 GB | 36.9 GB | 50 % | 1781 % | `66d7ee09` equal |  |
+| typ-off gpu | c23 | first | 50.3 s | -0.1 s, -0 % | 16.0 / 34.1 GB | 33.5 GB | 69 % | 1642 % | `cc01f466` equal |  |
+| typ-off gpu | c23 | second | 18.9 s | -0.1 s, -1 % | 13.2 / 28.2 GB | 36.3 GB | 72 % | 1740 % | `cc01f466` equal |  |
+| p2-off gpu | unset | first | 71.5 s |  | 15.0 / 32.5 GB | 34.7 GB | 45 % | 1412 % | `66d7ee09` equal |  |
+| typ-off gpu | unset | first | 49.4 s |  | 15.8 / 33.5 GB | 34.0 GB | 47 % | 1655 % | `cc01f466` equal |  |
+| typ-cpu cpu | unset | second | 292.2 s |  | 30.8 / 31.8 GB | 19.0 GB | 16 % | 413 % | `cc01f466` equal |  |
+| typ-cpu cpu | both | second | 291.6 s | -0.6 s, -0 % | 30.8 / 31.8 GB | 21.9 GB | 14 % | 425 % | `6f61e53f`  |  |
+| typ-cpu cpu | specks | second | 291.4 s | -0.8 s, -0 % | 30.9 / 31.7 GB | 21.8 GB | 11 % | 411 % | `1143ce81`  |  |
+| typ-cpu cpu | hot | second | 283.4 s | -8.8 s, -3 % | 30.8 / 31.7 GB | 22.0 GB | 12 % | 422 % | `b4032149`  |  |
+
+p2-unset-first cpu_load=0 2026-12-22 18:29:29
+    fold trace      : 6.92 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      4.93 s over    14 (352.3 ms each)
+                      upload (stage)                       1.12 s over    14 (80.2 ms each)
+                      probe submit                         0.01 s over    14 (0.4 ms each)
+                      probe collect                        0.22 s over    14 (15.6 ms each)
+                      fold submit                          0.03 s over    14 (2.3 ms each)
+                      luma hand-off                        0.00 s over    14 (0.0 ms each)
+                      decoder threads decoding            24.05 s over    14 (1718.2 ms each)
+                      decoder threads idle                 0.00 s over    18 (0.0 ms each)
+                        of which member 1's decode         2.26 s over    14 (161.8 ms each)
+                        of which identity                  0.02 s over    14 (1.1 ms each)
+                        of which members 2-4              19.79 s over    14 (1413.4 ms each)
+                        of which highlight planning        1.99 s over    14 (141.9 ms each)
+                      device draining queued fold work     0.00 s over     2 (0.1 ms each)
+                      totals read back                     0.46 s over     2 (229.8 ms each)
+                      highlight planning (fold thread)     0.05 s over    14 (3.4 ms each)
+                          of which group checks           14.40 s over    42 (343.0 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           5.44 s over    14 (388.3 ms each)
+                      hl:   RAW files (comp+rungs)         2.19 s over    14 (156.5 ms each)
+                      hl:   group measurements             2.82 s over    14 (201.7 ms each)
+                      hl:   rebuild (N11)                  0.31 s over     9 (34.1 ms each)
+                      hl: data ratio                       0.12 s over    28 (4.4 ms each)
+                      hl: shift measured                   1.47 s over    14 (105.3 ms each)
+                      hl: brightness map                   0.26 s over    14 (18.4 ms each)
+                      hl: ratio fit                        0.15 s over    14 (11.0 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.04 s over     4 (8.8 ms each)
+                          of which windows estimator       8.27 s over    14 (590.6 ms each)
+                          of which witness at windows' offsets     0.71 s over    14 (51.0 ms each)
+    fold trace      : 38.43 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     32.29 s over   107 (301.7 ms each)
+                      upload (stage)                       4.61 s over   107 (43.1 ms each)
+                      probe submit                         0.04 s over   107 (0.4 ms each)
+                      probe collect                        0.15 s over   107 (1.4 ms each)
+                      fold submit                          0.16 s over   107 (1.5 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           147.81 s over   107 (1381.4 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        12.75 s over   107 (119.2 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4             127.64 s over   107 (1192.9 ms each)
+                        of which highlight planning        7.40 s over   107 (69.1 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.41 s over     1 (405.2 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.40 s over   107 (3.7 ms each)
+                          of which group checks           76.45 s over   226 (338.3 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          13.19 s over    51 (258.6 ms each)
+                      hl:   RAW files (comp+rungs)         6.88 s over    51 (134.9 ms each)
+                      hl:   group measurements             5.05 s over    51 (99.1 ms each)
+                      hl:   rebuild (N11)                  0.72 s over    30 (23.9 ms each)
+                      hl: data ratio                       0.77 s over   214 (3.6 ms each)
+                      hl: shift measured                   3.08 s over    40 (77.1 ms each)
+                      hl: shift awaited                    0.70 s over     7 (100.0 ms each)
+                      hl: brightness map                   1.93 s over    93 (20.8 ms each)
+                      hl: ratio fit                        1.21 s over    93 (13.0 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.51 s over    26 (19.7 ms each)
+                      member-1 plan: submit (fold thread)     0.22 s over   107 (2.0 ms each)
+                      member-1 plan: read + record (pool)     0.11 s over   107 (1.0 ms each)
+                          of which windows estimator      54.57 s over    93 (586.8 ms each)
+                          of which witness at windows' offsets     5.05 s over    92 (54.8 ms each)
+    restore trace   : tile spectra 472 ms
+    restore trace   : fits and kernel design 73 ms
+    restore trace   : highlight guard 69 ms
+    restore trace   :   body blocks 14 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 349 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 913 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 345 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 920 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 101 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 553 ms
+
+p2-unset-second cpu_load=2 2026-12-22 18:30:44
+    fold trace      : 21.93 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     16.19 s over   107 (151.4 ms each)
+                      upload (stage)                       4.43 s over   107 (41.4 ms each)
+                      probe submit                         0.04 s over   107 (0.3 ms each)
+                      probe collect                        0.04 s over   107 (0.4 ms each)
+                      fold submit                          0.15 s over   107 (1.4 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            83.55 s over   107 (780.9 ms each)
+                      decoder threads idle                 0.16 s over   111 (1.4 ms each)
+                        of which member 1's decode        16.34 s over   107 (152.7 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              64.37 s over   107 (601.6 ms each)
+                        of which highlight planning        2.81 s over   107 (26.3 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.32 s over     1 (323.5 ms each)
+                      admission maps (collect, write)      0.18 s over   216 (0.8 ms each)
+                      highlight planning (fold thread)     0.42 s over   107 (3.9 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge           9.55 s over    54 (176.9 ms each)
+                      hl:   RAW files (comp+rungs)         7.70 s over    54 (142.7 ms each)
+                      hl:   group measurements             0.12 s over    54 (2.2 ms each)
+                      hl:   rebuild (N11)                  1.03 s over    31 (33.2 ms each)
+                      hl: data ratio                       0.85 s over   214 (4.0 ms each)
+                      hl: shift awaited                    2.27 s over    25 (90.7 ms each)
+    restore trace   : tile spectra 333 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 62 ms
+    restore trace   :   body blocks 38 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 351 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 993 ms
+    restore trace   :   body blocks 18 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 338 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 876 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 102 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 538 ms
+
+p2-both-first cpu_load=0 2026-12-22 18:31:15
+    fold trace      : 7.13 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      5.25 s over    14 (374.7 ms each)
+                      upload (stage)                       1.03 s over    14 (73.5 ms each)
+                      probe submit                         0.00 s over    14 (0.3 ms each)
+                      probe collect                        0.15 s over    14 (11.0 ms each)
+                      fold submit                          0.02 s over    14 (1.8 ms each)
+                      luma hand-off                        0.00 s over    14 (0.0 ms each)
+                      decoder threads decoding            24.80 s over    14 (1771.6 ms each)
+                      decoder threads idle                 0.00 s over    18 (0.0 ms each)
+                        of which member 1's decode         2.14 s over    14 (152.9 ms each)
+                        of which identity                  0.00 s over    14 (0.2 ms each)
+                        of which members 2-4              21.22 s over    14 (1515.7 ms each)
+                        of which highlight planning        1.44 s over    14 (102.7 ms each)
+                      device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                      totals read back                     0.53 s over     2 (265.2 ms each)
+                      highlight planning (fold thread)     0.04 s over    14 (2.7 ms each)
+                          of which group checks           14.27 s over    42 (339.8 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           4.80 s over    14 (342.9 ms each)
+                      hl:   RAW files (comp+rungs)         2.23 s over    14 (159.4 ms each)
+                      hl:   group measurements             2.16 s over    14 (154.6 ms each)
+                      hl:   rebuild (N11)                  0.30 s over     9 (33.5 ms each)
+                      hl: data ratio                       0.08 s over    28 (2.9 ms each)
+                      hl: shift measured                   0.96 s over    14 (68.5 ms each)
+                      hl: brightness map                   0.28 s over    14 (20.3 ms each)
+                      hl: ratio fit                        0.13 s over    14 (9.5 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.06 s over     4 (13.9 ms each)
+                          of which windows estimator       9.04 s over    14 (646.0 ms each)
+                          of which witness at windows' offsets     0.65 s over    14 (46.3 ms each)
+                        of which site hits (P2)            1.11 s over    14 (79.3 ms each)
+    fold trace      : 43.53 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     37.36 s over   107 (349.1 ms each)
+                      upload (stage)                       4.80 s over   107 (44.8 ms each)
+                      probe submit                         0.03 s over   107 (0.3 ms each)
+                      probe collect                        0.09 s over   107 (0.8 ms each)
+                      fold submit                          0.17 s over   107 (1.6 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           168.70 s over   107 (1576.6 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        13.77 s over   107 (128.7 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4             143.72 s over   107 (1343.2 ms each)
+                        of which highlight planning       11.18 s over   107 (104.5 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.28 s over     1 (281.0 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.41 s over   107 (3.8 ms each)
+                          of which group checks           84.11 s over   265 (317.4 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          14.69 s over    51 (288.1 ms each)
+                      hl:   RAW files (comp+rungs)         7.40 s over    51 (145.1 ms each)
+                      hl:   group measurements             5.96 s over    51 (116.9 ms each)
+                      hl:   rebuild (N11)                  0.93 s over    30 (30.9 ms each)
+                      hl: data ratio                       0.86 s over   214 (4.0 ms each)
+                      hl: shift measured                   4.91 s over    54 (90.9 ms each)
+                      hl: shift awaited                    1.93 s over    16 (120.6 ms each)
+                      hl: brightness map                   2.45 s over   107 (22.9 ms each)
+                      hl: ratio fit                        1.30 s over   107 (12.1 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.61 s over    26 (23.6 ms each)
+                      member-1 plan: submit (fold thread)     0.24 s over   107 (2.2 ms each)
+                      member-1 plan: read + record (pool)     0.10 s over   107 (0.9 ms each)
+                          of which windows estimator      59.26 s over   107 (553.8 ms each)
+                          of which witness at windows' offsets     5.49 s over   106 (51.8 ms each)
+                        of which site hits (P2)           10.42 s over   107 (97.4 ms each)
+    restore trace   : tile spectra 461 ms
+    restore trace   : fits and kernel design 71 ms
+    restore trace   : highlight guard 76 ms
+    restore trace   :   body blocks 14 ms
+    restore trace   :   split 31 ms
+    restore trace   :   convolved (CPU, its tiles) 327 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 952 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 378 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 871 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 101 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 616 ms
+
+p2-both-second cpu_load=2 2026-12-22 18:32:53
+    fold trace      : 23.00 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     16.90 s over   107 (158.0 ms each)
+                      upload (stage)                       4.88 s over   107 (45.6 ms each)
+                      probe submit                         0.04 s over   107 (0.3 ms each)
+                      probe collect                        0.09 s over   107 (0.8 ms each)
+                      fold submit                          0.23 s over   107 (2.1 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            88.13 s over   107 (823.6 ms each)
+                      decoder threads idle                 0.16 s over   111 (1.5 ms each)
+                        of which member 1's decode        15.40 s over   107 (143.9 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              69.99 s over   107 (654.1 ms each)
+                        of which highlight planning        2.72 s over   107 (25.4 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.26 s over     1 (264.6 ms each)
+                      admission maps (collect, write)      0.01 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.39 s over   107 (3.6 ms each)
+                          of which group checks            0.41 s over     1 (409.1 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          10.16 s over    54 (188.2 ms each)
+                      hl:   RAW files (comp+rungs)         7.93 s over    54 (146.9 ms each)
+                      hl:   group measurements             0.52 s over    54 (9.6 ms each)
+                      hl:   rebuild (N11)                  1.04 s over    31 (33.7 ms each)
+                      hl: data ratio                       0.83 s over   214 (3.9 ms each)
+                      hl: shift awaited                    2.19 s over    16 (136.7 ms each)
+                        of which site hits (P2)           11.16 s over   107 (104.3 ms each)
+    restore trace   : tile spectra 406 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 51 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 33 ms
+    restore trace   :   convolved (CPU, its tiles) 355 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 969 ms
+    restore trace   :   body blocks 14 ms
+    restore trace   :   split 33 ms
+    restore trace   :   convolved (CPU, its tiles) 365 ms
+    restore trace   :   written 22 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 866 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 101 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 574 ms
+
+p2-hot-first cpu_load=7 2026-12-22 18:33:25
+    fold trace      : 7.09 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      5.33 s over    14 (380.4 ms each)
+                      upload (stage)                       0.95 s over    14 (68.1 ms each)
+                      probe submit                         0.01 s over    14 (0.4 ms each)
+                      probe collect                        0.23 s over    14 (16.2 ms each)
+                      fold submit                          0.05 s over    14 (3.5 ms each)
+                      luma hand-off                        0.00 s over    14 (0.0 ms each)
+                      decoder threads decoding            24.30 s over    14 (1736.0 ms each)
+                      decoder threads idle                 0.00 s over    18 (0.0 ms each)
+                        of which member 1's decode         2.36 s over    14 (168.5 ms each)
+                        of which identity                  0.00 s over    14 (0.2 ms each)
+                        of which members 2-4              19.47 s over    14 (1390.5 ms each)
+                        of which highlight planning        2.48 s over    14 (176.8 ms each)
+                      device draining queued fold work     0.01 s over     2 (6.0 ms each)
+                      totals read back                     0.39 s over     2 (193.1 ms each)
+                      highlight planning (fold thread)     0.04 s over    14 (3.2 ms each)
+                          of which group checks           13.91 s over    42 (331.2 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           5.45 s over    14 (389.2 ms each)
+                      hl:   RAW files (comp+rungs)         2.22 s over    14 (158.2 ms each)
+                      hl:   group measurements             2.95 s over    14 (210.5 ms each)
+                      hl:   rebuild (N11)                  0.16 s over     9 (18.3 ms each)
+                      hl: data ratio                       0.13 s over    28 (4.7 ms each)
+                      hl: shift measured                   1.89 s over    14 (135.0 ms each)
+                      hl: brightness map                   0.33 s over    14 (23.6 ms each)
+                      hl: ratio fit                        0.14 s over    14 (9.9 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.06 s over     4 (14.6 ms each)
+                          of which windows estimator       7.60 s over    14 (542.6 ms each)
+                          of which witness at windows' offsets     0.81 s over    14 (58.1 ms each)
+    fold trace      : 40.82 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     35.01 s over   107 (327.2 ms each)
+                      upload (stage)                       4.47 s over   107 (41.8 ms each)
+                      probe submit                         0.03 s over   107 (0.3 ms each)
+                      probe collect                        0.07 s over   107 (0.6 ms each)
+                      fold submit                          0.15 s over   107 (1.4 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           158.33 s over   107 (1479.7 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        13.27 s over   107 (124.0 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4             136.05 s over   107 (1271.5 ms each)
+                        of which highlight planning        8.99 s over   107 (84.0 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.36 s over     1 (359.0 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.40 s over   107 (3.7 ms each)
+                          of which group checks           86.29 s over   265 (325.6 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          12.72 s over    51 (249.5 ms each)
+                      hl:   RAW files (comp+rungs)         6.37 s over    51 (124.9 ms each)
+                      hl:   group measurements             4.78 s over    51 (93.7 ms each)
+                      hl:   rebuild (N11)                  0.97 s over    30 (32.4 ms each)
+                      hl: data ratio                       0.70 s over   214 (3.3 ms each)
+                      hl: shift measured                   4.11 s over    54 (76.1 ms each)
+                      hl: shift awaited                    1.07 s over     5 (213.5 ms each)
+                      hl: brightness map                   2.19 s over   107 (20.5 ms each)
+                      hl: ratio fit                        1.21 s over   107 (11.3 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.34 s over    26 (13.2 ms each)
+                      member-1 plan: submit (fold thread)     0.18 s over   107 (1.7 ms each)
+                      member-1 plan: read + record (pool)     0.06 s over   107 (0.6 ms each)
+                          of which windows estimator      64.18 s over   107 (599.8 ms each)
+                          of which witness at windows' offsets     5.21 s over   106 (49.2 ms each)
+    restore trace   : tile spectra 545 ms
+    restore trace   : fits and kernel design 71 ms
+    restore trace   : highlight guard 73 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 332 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 894 ms
+    restore trace   :   body blocks 17 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 347 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 905 ms
+    restore trace   :   body blocks 12 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 100 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 552 ms
+
+p2-hot-second cpu_load=2 2026-12-22 18:34:43
+    fold trace      : 20.99 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     14.42 s over   107 (134.8 ms each)
+                      upload (stage)                       5.30 s over   107 (49.6 ms each)
+                      probe submit                         0.04 s over   107 (0.4 ms each)
+                      probe collect                        0.04 s over   107 (0.4 ms each)
+                      fold submit                          0.19 s over   107 (1.8 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            79.93 s over   107 (747.0 ms each)
+                      decoder threads idle                 0.34 s over   111 (3.0 ms each)
+                        of which member 1's decode        15.77 s over   107 (147.3 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              60.81 s over   107 (568.3 ms each)
+                        of which highlight planning        3.33 s over   107 (31.1 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.32 s over     1 (324.8 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.46 s over   107 (4.3 ms each)
+                          of which group checks            0.43 s over     1 (433.0 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          10.94 s over    54 (202.7 ms each)
+                      hl:   RAW files (comp+rungs)         8.64 s over    54 (159.9 ms each)
+                      hl:   group measurements             0.57 s over    54 (10.5 ms each)
+                      hl:   rebuild (N11)                  0.83 s over    31 (26.7 ms each)
+                      hl: data ratio                       0.89 s over   214 (4.2 ms each)
+                      hl: shift awaited                    2.81 s over    24 (117.0 ms each)
+    restore trace   : tile spectra 399 ms
+    restore trace   : fits and kernel design 73 ms
+    restore trace   : highlight guard 52 ms
+    restore trace   :   body blocks 39 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 330 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 897 ms
+    restore trace   :   body blocks 12 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 358 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 943 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 34 ms
+    restore trace   :   convolved (CPU, its tiles) 102 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 562 ms
+
+p2-specks-first cpu_load=5 2026-12-22 18:35:13
+    fold trace      : 6.95 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      5.19 s over    14 (371.0 ms each)
+                      upload (stage)                       1.02 s over    14 (72.7 ms each)
+                      probe submit                         0.00 s over    14 (0.3 ms each)
+                      probe collect                        0.15 s over    14 (10.5 ms each)
+                      fold submit                          0.03 s over    14 (2.0 ms each)
+                      luma hand-off                        0.00 s over    14 (0.3 ms each)
+                      decoder threads decoding            24.38 s over    14 (1741.4 ms each)
+                      decoder threads idle                 0.00 s over    18 (0.0 ms each)
+                        of which member 1's decode         2.13 s over    14 (152.4 ms each)
+                        of which identity                  0.00 s over    14 (0.3 ms each)
+                        of which members 2-4              20.52 s over    14 (1465.8 ms each)
+                        of which highlight planning        1.72 s over    14 (122.9 ms each)
+                      device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                      totals read back                     0.42 s over     2 (212.1 ms each)
+                      highlight planning (fold thread)     0.03 s over    14 (2.4 ms each)
+                          of which group checks           14.23 s over    42 (338.7 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           4.93 s over    14 (351.9 ms each)
+                      hl:   RAW files (comp+rungs)         2.22 s over    14 (158.9 ms each)
+                      hl:   group measurements             2.39 s over    14 (171.0 ms each)
+                      hl:   rebuild (N11)                  0.18 s over     9 (20.4 ms each)
+                      hl: data ratio                       0.07 s over    28 (2.6 ms each)
+                      hl: shift measured                   1.31 s over    14 (93.3 ms each)
+                      hl: brightness map                   0.22 s over    14 (15.6 ms each)
+                      hl: ratio fit                        0.14 s over    14 (10.0 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.07 s over     4 (17.3 ms each)
+                          of which windows estimator       9.02 s over    14 (644.4 ms each)
+                          of which witness at windows' offsets     0.66 s over    14 (47.3 ms each)
+                        of which site hits (P2)            0.99 s over    14 (71.0 ms each)
+    fold trace      : 39.42 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     33.66 s over   107 (314.6 ms each)
+                      upload (stage)                       4.42 s over   107 (41.3 ms each)
+                      probe submit                         0.03 s over   107 (0.3 ms each)
+                      probe collect                        0.09 s over   107 (0.9 ms each)
+                      fold submit                          0.15 s over   107 (1.4 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           151.95 s over   107 (1420.1 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        13.11 s over   107 (122.5 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4             130.57 s over   107 (1220.2 ms each)
+                        of which highlight planning        8.26 s over   107 (77.2 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.29 s over     1 (290.2 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.38 s over   107 (3.6 ms each)
+                          of which group checks           72.79 s over   226 (322.1 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          12.32 s over    51 (241.6 ms each)
+                      hl:   RAW files (comp+rungs)         6.69 s over    51 (131.2 ms each)
+                      hl:   group measurements             4.56 s over    51 (89.4 ms each)
+                      hl:   rebuild (N11)                  0.52 s over    30 (17.4 ms each)
+                      hl: data ratio                       0.70 s over   214 (3.3 ms each)
+                      hl: shift measured                   3.02 s over    40 (75.6 ms each)
+                      hl: shift awaited                    1.33 s over     8 (166.0 ms each)
+                      hl: brightness map                   2.30 s over    93 (24.7 ms each)
+                      hl: ratio fit                        1.19 s over    93 (12.8 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.46 s over    26 (17.6 ms each)
+                      member-1 plan: submit (fold thread)     0.22 s over   107 (2.1 ms each)
+                      member-1 plan: read + record (pool)     0.14 s over   107 (1.3 ms each)
+                          of which windows estimator      51.99 s over    93 (559.0 ms each)
+                          of which witness at windows' offsets     4.62 s over    92 (50.2 ms each)
+                        of which site hits (P2)            9.08 s over   107 (84.9 ms each)
+    restore trace   : tile spectra 493 ms
+    restore trace   : fits and kernel design 91 ms
+    restore trace   : highlight guard 174 ms
+    restore trace   :   body blocks 15 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 364 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 968 ms
+    restore trace   :   body blocks 20 ms
+    restore trace   :   split 35 ms
+    restore trace   :   convolved (CPU, its tiles) 350 ms
+    restore trace   :   written 22 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 996 ms
+    restore trace   :   body blocks 15 ms
+    restore trace   :   split 31 ms
+    restore trace   :   convolved (CPU, its tiles) 106 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 577 ms
+
+p2-specks-second cpu_load=7 2026-12-22 18:36:46
+    fold trace      : 22.32 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     16.21 s over   107 (151.5 ms each)
+                      upload (stage)                       4.96 s over   107 (46.3 ms each)
+                      probe submit                         0.04 s over   107 (0.4 ms each)
+                      probe collect                        0.03 s over   107 (0.3 ms each)
+                      fold submit                          0.19 s over   107 (1.8 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            85.44 s over   107 (798.5 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        14.82 s over   107 (138.5 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              68.86 s over   107 (643.5 ms each)
+                        of which highlight planning        1.74 s over   107 (16.2 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.30 s over     1 (297.8 ms each)
+                      admission maps (collect, write)      0.01 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.42 s over   107 (3.9 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge           9.60 s over    54 (177.8 ms each)
+                      hl:   RAW files (comp+rungs)         8.00 s over    54 (148.2 ms each)
+                      hl:   group measurements             0.10 s over    54 (1.9 ms each)
+                      hl:   rebuild (N11)                  1.11 s over    31 (35.7 ms each)
+                      hl: data ratio                       0.90 s over   214 (4.2 ms each)
+                      hl: shift awaited                    1.14 s over    12 (95.0 ms each)
+                        of which site hits (P2)           10.35 s over   107 (96.7 ms each)
+    restore trace   : tile spectra 288 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 53 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 361 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 934 ms
+    restore trace   :   body blocks 12 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 326 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 857 ms
+    restore trace   :   body blocks 12 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 100 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 570 ms
+
+p2-drift-unset-first cpu_load=2 2026-12-22 18:37:17
+    fold trace      : 6.72 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      4.94 s over    14 (353.1 ms each)
+                      upload (stage)                       0.99 s over    14 (71.0 ms each)
+                      probe submit                         0.01 s over    14 (0.4 ms each)
+                      probe collect                        0.17 s over    14 (12.5 ms each)
+                      fold submit                          0.04 s over    14 (2.5 ms each)
+                      luma hand-off                        0.00 s over    14 (0.0 ms each)
+                      decoder threads decoding            23.49 s over    14 (1678.1 ms each)
+                      decoder threads idle                 0.00 s over    18 (0.0 ms each)
+                        of which member 1's decode         2.21 s over    14 (158.0 ms each)
+                        of which identity                  0.00 s over    14 (0.2 ms each)
+                        of which members 2-4              19.65 s over    14 (1403.7 ms each)
+                        of which highlight planning        1.63 s over    14 (116.3 ms each)
+                      device draining queued fold work     0.00 s over     2 (0.1 ms each)
+                      totals read back                     0.42 s over     2 (211.2 ms each)
+                      highlight planning (fold thread)     0.04 s over    14 (3.0 ms each)
+                          of which group checks           14.07 s over    42 (335.0 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           5.06 s over    14 (361.4 ms each)
+                      hl:   RAW files (comp+rungs)         2.29 s over    14 (163.8 ms each)
+                      hl:   group measurements             2.35 s over    14 (167.7 ms each)
+                      hl:   rebuild (N11)                  0.28 s over     9 (31.4 ms each)
+                      hl: data ratio                       0.09 s over    28 (3.4 ms each)
+                      hl: shift measured                   0.96 s over    14 (68.8 ms each)
+                      hl: brightness map                   0.21 s over    14 (15.0 ms each)
+                      hl: ratio fit                        0.38 s over    14 (27.1 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.04 s over     4 (10.4 ms each)
+                          of which windows estimator       8.74 s over    14 (624.3 ms each)
+                          of which witness at windows' offsets     0.60 s over    14 (42.7 ms each)
+    fold trace      : 37.19 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     30.70 s over   107 (286.9 ms each)
+                      upload (stage)                       5.04 s over   107 (47.1 ms each)
+                      probe submit                         0.04 s over   107 (0.4 ms each)
+                      probe collect                        0.08 s over   107 (0.8 ms each)
+                      fold submit                          0.17 s over   107 (1.6 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           143.09 s over   107 (1337.3 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        13.11 s over   107 (122.5 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4             122.57 s over   107 (1145.5 ms each)
+                        of which highlight planning        7.40 s over   107 (69.1 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.33 s over     1 (331.4 ms each)
+                      admission maps (collect, write)      0.01 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.40 s over   107 (3.7 ms each)
+                          of which group checks           74.12 s over   226 (327.9 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          12.81 s over    51 (251.1 ms each)
+                      hl:   RAW files (comp+rungs)         6.71 s over    51 (131.6 ms each)
+                      hl:   group measurements             5.09 s over    51 (99.9 ms each)
+                      hl:   rebuild (N11)                  0.51 s over    30 (16.9 ms each)
+                      hl: data ratio                       0.79 s over   214 (3.7 ms each)
+                      hl: shift measured                   3.35 s over    40 (83.8 ms each)
+                      hl: shift awaited                    0.45 s over     6 (75.4 ms each)
+                      hl: brightness map                   2.08 s over    93 (22.4 ms each)
+                      hl: ratio fit                        1.01 s over    93 (10.8 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.30 s over    26 (11.7 ms each)
+                      member-1 plan: submit (fold thread)     0.26 s over   107 (2.4 ms each)
+                      member-1 plan: read + record (pool)     0.13 s over   107 (1.2 ms each)
+                          of which windows estimator      52.75 s over    93 (567.2 ms each)
+                          of which witness at windows' offsets     4.98 s over    92 (54.1 ms each)
+    restore trace   : tile spectra 526 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 75 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 333 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 879 ms
+    restore trace   :   body blocks 36 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 323 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 907 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 101 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 560 ms
+
+p2-drift-unset-second cpu_load=1 2026-12-22 18:38:29
+    fold trace      : 21.24 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     15.29 s over   107 (142.9 ms each)
+                      upload (stage)                       4.69 s over   107 (43.9 ms each)
+                      probe submit                         0.03 s over   107 (0.3 ms each)
+                      probe collect                        0.07 s over   107 (0.6 ms each)
+                      fold submit                          0.22 s over   107 (2.1 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            80.97 s over   107 (756.7 ms each)
+                      decoder threads idle                 0.23 s over   111 (2.1 ms each)
+                        of which member 1's decode        14.76 s over   107 (137.9 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              62.20 s over   107 (581.3 ms each)
+                        of which highlight planning        3.99 s over   107 (37.3 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.31 s over     1 (307.8 ms each)
+                      admission maps (collect, write)      0.01 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.46 s over   107 (4.3 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge           9.54 s over    54 (176.6 ms each)
+                      hl:   RAW files (comp+rungs)         7.69 s over    54 (142.4 ms each)
+                      hl:   group measurements             0.21 s over    54 (3.8 ms each)
+                      hl:   rebuild (N11)                  0.71 s over    31 (23.0 ms each)
+                      hl: data ratio                       0.89 s over   214 (4.1 ms each)
+                      hl: shift awaited                    3.48 s over    23 (151.3 ms each)
+    restore trace   : tile spectra 369 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 47 ms
+    restore trace   :   body blocks 33 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 335 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 917 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 329 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 839 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 100 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 622 ms
+
+typ-unset-first cpu_load=1 2026-12-22 18:38:59
+    fold trace      : 5.22 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      3.73 s over     8 (466.4 ms each)
+                      upload (stage)                       0.73 s over     8 (91.1 ms each)
+                      probe submit                         0.00 s over     8 (0.3 ms each)
+                      probe collect                        0.17 s over     8 (21.4 ms each)
+                      fold submit                          0.02 s over     8 (2.3 ms each)
+                      luma hand-off                        0.00 s over     8 (0.0 ms each)
+                      decoder threads decoding            18.64 s over     8 (2330.6 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         1.55 s over     8 (193.6 ms each)
+                        of which identity                  0.00 s over     8 (0.1 ms each)
+                        of which members 2-4              13.62 s over     8 (1702.6 ms each)
+                        of which highlight planning        3.47 s over     8 (434.2 ms each)
+                      device draining queued fold work     0.03 s over     2 (15.1 ms each)
+                      totals read back                     0.34 s over     2 (169.0 ms each)
+                      highlight planning (fold thread)     0.03 s over     8 (4.3 ms each)
+                          of which group checks           11.54 s over    32 (360.7 ms each)
+                      hl: companion get (load/wait)        0.34 s over    16 (21.2 ms each)
+                      hl: companion decode+judge           8.67 s over     8 (1084.2 ms each)
+                      hl:   RAW files (comp+rungs)         3.61 s over    16 (225.7 ms each)
+                      hl:   group measurements             3.15 s over    16 (196.9 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              1.68 s over     8 (209.7 ms each)
+                      hl:     of which rung measure        1.12 s over     8 (139.7 ms each)
+                      hl: data ratio                       0.06 s over    16 (3.8 ms each)
+                      hl: shift measured                   0.88 s over     8 (110.5 ms each)
+                      hl: brightness map                   0.83 s over     8 (103.5 ms each)
+                      hl: ratio fit                        1.37 s over     8 (171.6 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.04 s over     1 (44.4 ms each)
+                          of which windows estimator       5.63 s over     8 (703.8 ms each)
+                          of which witness at windows' offsets     0.56 s over     8 (69.8 ms each)
+    fold trace      : 27.21 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     22.27 s over    64 (348.0 ms each)
+                      upload (stage)                       3.71 s over    64 (58.0 ms each)
+                      probe submit                         0.03 s over    64 (0.4 ms each)
+                      probe collect                        0.08 s over    64 (1.3 ms each)
+                      fold submit                          0.13 s over    64 (2.0 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding           104.68 s over    64 (1635.6 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.64 s over    64 (150.7 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              81.15 s over    64 (1267.9 ms each)
+                        of which highlight planning       13.88 s over    64 (216.9 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.36 s over     1 (362.9 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.29 s over    64 (4.6 ms each)
+                          of which group checks           55.76 s over   160 (348.5 ms each)
+                      hl: companion get (load/wait)        0.00 s over   128 (0.0 ms each)
+                      hl: companion decode+judge          22.01 s over    27 (815.1 ms each)
+                      hl:   RAW files (comp+rungs)         7.92 s over    54 (146.7 ms each)
+                      hl:   group measurements             7.19 s over    54 (133.1 ms each)
+                      hl:   rebuild (N11)                  1.28 s over     8 (159.6 ms each)
+                      hl:   ladder fuse (N13)              4.79 s over    27 (177.5 ms each)
+                      hl:     of which rung measure        3.40 s over    27 (126.1 ms each)
+                      hl: data ratio                       0.54 s over   128 (4.3 ms each)
+                      hl: shift measured                   1.97 s over    24 (82.2 ms each)
+                      hl: shift awaited                    1.15 s over     5 (229.3 ms each)
+                      hl: brightness map                   1.75 s over    56 (31.2 ms each)
+                      hl: ratio fit                        8.69 s over    56 (155.1 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.22 s over    11 (19.9 ms each)
+                      member-1 plan: submit (fold thread)     0.18 s over    64 (2.8 ms each)
+                      member-1 plan: read + record (pool)     0.03 s over    64 (0.4 ms each)
+                          of which windows estimator      36.71 s over    56 (655.5 ms each)
+                          of which witness at windows' offsets     3.95 s over    56 (70.6 ms each)
+    restore trace   : tile spectra 25 ms
+    restore trace   : fits and kernel design 197 ms
+    restore trace   : highlight guard 56 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 21 ms
+    restore trace   :   convolved (CPU, its tiles) 81 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 780 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 66 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 510 ms
+    restore trace   :   body blocks 27 ms
+    restore trace   :   split 45 ms
+    restore trace   :   convolved (CPU, its tiles) 38 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 485 ms
+
+typ-unset-second cpu_load=7 2026-12-22 18:39:53
+    fold trace      : 13.30 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      8.78 s over    64 (137.2 ms each)
+                      upload (stage)                       3.48 s over    64 (54.4 ms each)
+                      probe submit                         0.03 s over    64 (0.5 ms each)
+                      probe collect                        0.01 s over    64 (0.1 ms each)
+                      fold submit                          0.12 s over    64 (1.9 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding            49.95 s over    64 (780.5 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.56 s over    64 (149.3 ms each)
+                        of which identity                  0.02 s over    64 (0.2 ms each)
+                        of which members 2-4              38.14 s over    64 (595.9 ms each)
+                        of which highlight planning        2.24 s over    64 (35.0 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.39 s over     1 (389.9 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.30 s over    64 (4.7 ms each)
+                      hl: companion get (load/wait)        0.00 s over   128 (0.0 ms each)
+                      hl: companion decode+judge          14.95 s over    32 (467.2 ms each)
+                      hl:   RAW files (comp+rungs)        10.27 s over    64 (160.5 ms each)
+                      hl:   group measurements             0.17 s over    64 (2.6 ms each)
+                      hl:   rebuild (N11)                  1.18 s over     8 (147.6 ms each)
+                      hl:   ladder fuse (N13)              2.41 s over    32 (75.4 ms each)
+                      hl:     of which rung measure        0.00 s over    32 (0.1 ms each)
+                      hl: data ratio                       0.60 s over   128 (4.7 ms each)
+                      hl: shift awaited                    1.87 s over    14 (133.4 ms each)
+    restore trace   : tile spectra 24 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 52 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 10 ms
+    restore trace   :   convolved (CPU, its tiles) 66 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 549 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 65 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 671 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 31 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 428 ms
+
+typ-both-first cpu_load=2 2026-12-22 18:40:13
+    fold trace      : 5.16 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      3.68 s over     8 (460.6 ms each)
+                      upload (stage)                       0.85 s over     8 (105.8 ms each)
+                      probe submit                         0.00 s over     8 (0.3 ms each)
+                      probe collect                        0.14 s over     8 (16.9 ms each)
+                      fold submit                          0.02 s over     8 (2.3 ms each)
+                      luma hand-off                        0.00 s over     8 (0.0 ms each)
+                      decoder threads decoding            18.25 s over     8 (2281.8 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         1.47 s over     8 (184.3 ms each)
+                        of which identity                  0.00 s over     8 (0.2 ms each)
+                        of which members 2-4              13.18 s over     8 (1647.0 ms each)
+                        of which highlight planning        3.60 s over     8 (450.3 ms each)
+                      device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                      totals read back                     0.33 s over     2 (164.5 ms each)
+                      highlight planning (fold thread)     0.05 s over     8 (5.9 ms each)
+                          of which group checks           10.46 s over    32 (326.8 ms each)
+                      hl: companion get (load/wait)        1.14 s over    16 (71.6 ms each)
+                      hl: companion decode+judge           9.78 s over     8 (1222.6 ms each)
+                      hl:   RAW files (comp+rungs)         3.55 s over    16 (221.6 ms each)
+                      hl:   group measurements             3.20 s over    16 (200.1 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              2.73 s over     8 (341.0 ms each)
+                      hl:     of which rung measure        1.63 s over     8 (204.3 ms each)
+                      hl: data ratio                       0.09 s over    16 (5.5 ms each)
+                      hl: shift measured                   0.96 s over     8 (119.7 ms each)
+                      hl: brightness map                   0.14 s over     8 (17.1 ms each)
+                      hl: ratio fit                        1.30 s over     8 (163.1 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.07 s over     1 (67.1 ms each)
+                          of which windows estimator       4.94 s over     8 (617.6 ms each)
+                          of which witness at windows' offsets     0.68 s over     8 (85.3 ms each)
+                        of which site hits (P2)            1.24 s over     8 (154.6 ms each)
+    fold trace      : 30.79 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     26.41 s over    64 (412.7 ms each)
+                      upload (stage)                       3.34 s over    64 (52.2 ms each)
+                      probe submit                         0.02 s over    64 (0.3 ms each)
+                      probe collect                        0.13 s over    64 (2.0 ms each)
+                      fold submit                          0.08 s over    64 (1.2 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding           118.76 s over    64 (1855.7 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         8.86 s over    64 (138.5 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              95.08 s over    64 (1485.6 ms each)
+                        of which highlight planning       14.81 s over    64 (231.4 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.32 s over     1 (315.2 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.25 s over    64 (3.9 ms each)
+                          of which group checks           59.60 s over   182 (327.5 ms each)
+                      hl: companion get (load/wait)        0.00 s over   128 (0.0 ms each)
+                      hl: companion decode+judge          21.44 s over    27 (794.0 ms each)
+                      hl:   RAW files (comp+rungs)         8.36 s over    54 (154.8 ms each)
+                      hl:   group measurements             6.53 s over    54 (120.9 ms each)
+                      hl:   rebuild (N11)                  0.86 s over     8 (108.0 ms each)
+                      hl:   ladder fuse (N13)              4.77 s over    27 (176.6 ms each)
+                      hl:     of which rung measure        3.10 s over    27 (114.9 ms each)
+                      hl: data ratio                       0.44 s over   128 (3.4 ms each)
+                      hl: shift measured                   2.68 s over    32 (83.8 ms each)
+                      hl: shift awaited                    1.68 s over     6 (280.3 ms each)
+                      hl: brightness map                   1.64 s over    64 (25.6 ms each)
+                      hl: ratio fit                        8.54 s over    64 (133.5 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.24 s over    11 (22.0 ms each)
+                      member-1 plan: submit (fold thread)     0.12 s over    64 (1.8 ms each)
+                      member-1 plan: read + record (pool)     0.05 s over    64 (0.8 ms each)
+                          of which windows estimator      39.48 s over    64 (616.9 ms each)
+                          of which witness at windows' offsets     3.88 s over    64 (60.6 ms each)
+                        of which site hits (P2)            7.16 s over    64 (111.8 ms each)
+    restore trace   : tile spectra 59 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 50 ms
+    restore trace   :   body blocks 35 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 74 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 724 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 76 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 583 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 28 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 505 ms
+
+typ-both-second cpu_load=3 2026-12-22 18:41:12
+    fold trace      : 14.68 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     10.20 s over    64 (159.4 ms each)
+                      upload (stage)                       3.57 s over    64 (55.7 ms each)
+                      probe submit                         0.02 s over    64 (0.3 ms each)
+                      probe collect                        0.01 s over    64 (0.1 ms each)
+                      fold submit                          0.12 s over    64 (1.8 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding            55.69 s over    64 (870.1 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.55 s over    64 (149.2 ms each)
+                        of which identity                  0.02 s over    64 (0.2 ms each)
+                        of which members 2-4              43.13 s over    64 (674.0 ms each)
+                        of which highlight planning        2.99 s over    64 (46.7 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.32 s over     1 (318.3 ms each)
+                      admission maps (collect, write)      0.01 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.29 s over    64 (4.5 ms each)
+                          of which group checks            1.56 s over    10 (156.1 ms each)
+                      hl: companion get (load/wait)        0.27 s over   128 (2.1 ms each)
+                      hl: companion decode+judge          17.02 s over    32 (531.8 ms each)
+                      hl:   RAW files (comp+rungs)        10.26 s over    64 (160.3 ms each)
+                      hl:   group measurements             1.69 s over    64 (26.4 ms each)
+                      hl:   rebuild (N11)                  1.09 s over     8 (136.1 ms each)
+                      hl:   ladder fuse (N13)              2.67 s over    32 (83.6 ms each)
+                      hl:     of which rung measure        0.00 s over    32 (0.1 ms each)
+                      hl: data ratio                       0.63 s over   128 (4.9 ms each)
+                      hl: shift awaited                    2.32 s over    18 (128.7 ms each)
+                        of which site hits (P2)            7.77 s over    64 (121.5 ms each)
+    restore trace   : tile spectra 25 ms
+    restore trace   : fits and kernel design 92 ms
+    restore trace   : highlight guard 48 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 17 ms
+    restore trace   :   convolved (CPU, its tiles) 100 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 618 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 18 ms
+    restore trace   :   convolved (CPU, its tiles) 67 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 619 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 28 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 478 ms
+
+typ-hot-first cpu_load=3 2026-12-22 18:41:35
+    fold trace      : 5.05 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      3.50 s over     8 (437.7 ms each)
+                      upload (stage)                       0.86 s over     8 (107.9 ms each)
+                      probe submit                         0.00 s over     8 (0.3 ms each)
+                      probe collect                        0.14 s over     8 (17.2 ms each)
+                      fold submit                          0.02 s over     8 (2.3 ms each)
+                      luma hand-off                        0.00 s over     8 (0.0 ms each)
+                      decoder threads decoding            18.28 s over     8 (2284.8 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         1.77 s over     8 (221.4 ms each)
+                        of which identity                  0.00 s over     8 (0.1 ms each)
+                        of which members 2-4              13.70 s over     8 (1712.3 ms each)
+                        of which highlight planning        2.81 s over     8 (350.9 ms each)
+                      device draining queued fold work     0.04 s over     2 (21.1 ms each)
+                      totals read back                     0.34 s over     2 (172.4 ms each)
+                      highlight planning (fold thread)     0.04 s over     8 (5.5 ms each)
+                          of which group checks           13.10 s over    32 (409.3 ms each)
+                      hl: companion get (load/wait)        0.00 s over    16 (0.0 ms each)
+                      hl: companion decode+judge          10.21 s over     8 (1276.6 ms each)
+                      hl:   RAW files (comp+rungs)         3.15 s over    16 (197.0 ms each)
+                      hl:   group measurements             3.99 s over    16 (249.4 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              2.72 s over     8 (339.8 ms each)
+                      hl:     of which rung measure        1.89 s over     8 (235.6 ms each)
+                      hl: data ratio                       0.09 s over    16 (5.4 ms each)
+                      hl: shift measured                   0.82 s over     8 (102.1 ms each)
+                      hl: brightness map                   0.27 s over     8 (33.6 ms each)
+                      hl: ratio fit                        1.67 s over     8 (208.3 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.01 s over     1 (8.6 ms each)
+                          of which windows estimator       5.87 s over     8 (733.5 ms each)
+                          of which witness at windows' offsets     0.51 s over     8 (63.5 ms each)
+    fold trace      : 29.97 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     24.97 s over    64 (390.1 ms each)
+                      upload (stage)                       3.53 s over    64 (55.1 ms each)
+                      probe submit                         0.03 s over    64 (0.4 ms each)
+                      probe collect                        0.25 s over    64 (3.9 ms each)
+                      fold submit                          0.34 s over    64 (5.2 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding           115.59 s over    64 (1806.1 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         8.87 s over    64 (138.6 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              86.15 s over    64 (1346.0 ms each)
+                        of which highlight planning       20.56 s over    64 (321.3 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.33 s over     1 (325.5 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.31 s over    64 (4.9 ms each)
+                          of which group checks           62.12 s over   182 (341.3 ms each)
+                      hl: companion get (load/wait)        0.00 s over   128 (0.0 ms each)
+                      hl: companion decode+judge          23.64 s over    27 (875.7 ms each)
+                      hl:   RAW files (comp+rungs)         8.40 s over    54 (155.6 ms each)
+                      hl:   group measurements             9.37 s over    54 (173.5 ms each)
+                      hl:   rebuild (N11)                  0.98 s over     8 (122.4 ms each)
+                      hl:   ladder fuse (N13)              3.79 s over    27 (140.4 ms each)
+                      hl:     of which rung measure        2.45 s over    27 (90.7 ms each)
+                      hl: data ratio                       0.78 s over   128 (6.1 ms each)
+                      hl: shift measured                   3.91 s over    32 (122.0 ms each)
+                      hl: shift awaited                    2.58 s over    12 (215.0 ms each)
+                      hl: brightness map                   1.96 s over    64 (30.6 ms each)
+                      hl: ratio fit                       11.57 s over    64 (180.7 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.35 s over    11 (31.5 ms each)
+                      member-1 plan: submit (fold thread)     0.09 s over    64 (1.4 ms each)
+                      member-1 plan: read + record (pool)     0.06 s over    64 (1.0 ms each)
+                          of which windows estimator      38.37 s over    64 (599.5 ms each)
+                          of which witness at windows' offsets     4.39 s over    64 (68.6 ms each)
+    restore trace   : tile spectra 25 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 53 ms
+    restore trace   :   body blocks 20 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 72 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 772 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 65 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 506 ms
+    restore trace   :   body blocks 28 ms
+    restore trace   :   split 49 ms
+    restore trace   :   convolved (CPU, its tiles) 41 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 498 ms
+
+typ-hot-second cpu_load=0 2026-12-22 18:42:30
+    fold trace      : 13.30 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      8.72 s over    64 (136.3 ms each)
+                      upload (stage)                       3.57 s over    64 (55.8 ms each)
+                      probe submit                         0.08 s over    64 (1.3 ms each)
+                      probe collect                        0.01 s over    64 (0.1 ms each)
+                      fold submit                          0.09 s over    64 (1.4 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding            50.28 s over    64 (785.7 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.55 s over    64 (149.2 ms each)
+                        of which identity                  0.02 s over    64 (0.3 ms each)
+                        of which members 2-4              38.93 s over    64 (608.4 ms each)
+                        of which highlight planning        1.78 s over    64 (27.9 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.40 s over     1 (402.0 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.27 s over    64 (4.3 ms each)
+                          of which group checks            1.82 s over    10 (182.0 ms each)
+                      hl: companion get (load/wait)        0.36 s over   128 (2.8 ms each)
+                      hl: companion decode+judge          15.59 s over    32 (487.2 ms each)
+                      hl:   RAW files (comp+rungs)         9.62 s over    64 (150.3 ms each)
+                      hl:   group measurements             1.97 s over    64 (30.8 ms each)
+                      hl:   rebuild (N11)                  1.38 s over     8 (172.1 ms each)
+                      hl:   ladder fuse (N13)              1.88 s over    32 (58.7 ms each)
+                      hl:     of which rung measure        0.00 s over    32 (0.0 ms each)
+                      hl: data ratio                       0.59 s over   128 (4.6 ms each)
+                      hl: shift awaited                    1.04 s over    10 (104.4 ms each)
+    restore trace   : tile spectra 26 ms
+    restore trace   : fits and kernel design 85 ms
+    restore trace   : highlight guard 50 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 63 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 548 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 10 ms
+    restore trace   :   convolved (CPU, its tiles) 65 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 660 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 28 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 389 ms
+
+typ-specks-first cpu_load=0 2026-12-22 18:42:51
+    fold trace      : 5.16 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      3.51 s over     8 (439.2 ms each)
+                      upload (stage)                       0.80 s over     8 (100.3 ms each)
+                      probe submit                         0.00 s over     8 (0.3 ms each)
+                      probe collect                        0.15 s over     8 (18.3 ms each)
+                      fold submit                          0.01 s over     8 (1.5 ms each)
+                      luma hand-off                        0.00 s over     8 (0.0 ms each)
+                      decoder threads decoding            18.29 s over     8 (2286.3 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         1.46 s over     8 (183.0 ms each)
+                        of which identity                  0.00 s over     8 (0.1 ms each)
+                        of which members 2-4              13.77 s over     8 (1720.7 ms each)
+                        of which highlight planning        3.06 s over     8 (382.4 ms each)
+                      device draining queued fold work     0.02 s over     2 (7.6 ms each)
+                      totals read back                     0.48 s over     2 (238.1 ms each)
+                      highlight planning (fold thread)     0.02 s over     8 (3.0 ms each)
+                          of which group checks           12.67 s over    32 (396.0 ms each)
+                      hl: companion get (load/wait)        0.43 s over    16 (27.1 ms each)
+                      hl: companion decode+judge          10.26 s over     8 (1282.2 ms each)
+                      hl:   RAW files (comp+rungs)         2.75 s over    16 (172.1 ms each)
+                      hl:   group measurements             4.40 s over    16 (274.8 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              2.83 s over     8 (353.5 ms each)
+                      hl:     of which rung measure        1.85 s over     8 (230.9 ms each)
+                      hl: data ratio                       0.07 s over    16 (4.2 ms each)
+                      hl: shift measured                   1.01 s over     8 (125.8 ms each)
+                      hl: brightness map                   0.18 s over     8 (21.9 ms each)
+                      hl: ratio fit                        1.38 s over     8 (172.4 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.01 s over     1 (10.8 ms each)
+                          of which windows estimator       5.62 s over     8 (702.8 ms each)
+                          of which witness at windows' offsets     0.67 s over     8 (83.3 ms each)
+                        of which site hits (P2)            1.28 s over     8 (159.7 ms each)
+    fold trace      : 28.11 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     23.65 s over    64 (369.6 ms each)
+                      upload (stage)                       3.38 s over    64 (52.9 ms each)
+                      probe submit                         0.02 s over    64 (0.3 ms each)
+                      probe collect                        0.08 s over    64 (1.2 ms each)
+                      fold submit                          0.15 s over    64 (2.4 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding           108.28 s over    64 (1691.8 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.01 s over    64 (140.7 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              87.35 s over    64 (1364.9 ms each)
+                        of which highlight planning       11.91 s over    64 (186.0 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.33 s over     1 (327.4 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.25 s over    64 (3.9 ms each)
+                          of which group checks           53.49 s over   160 (334.3 ms each)
+                      hl: companion get (load/wait)        0.00 s over   128 (0.0 ms each)
+                      hl: companion decode+judge          20.36 s over    27 (753.9 ms each)
+                      hl:   RAW files (comp+rungs)         7.85 s over    54 (145.4 ms each)
+                      hl:   group measurements             6.43 s over    54 (119.1 ms each)
+                      hl:   rebuild (N11)                  0.79 s over     8 (98.7 ms each)
+                      hl:   ladder fuse (N13)              4.64 s over    27 (171.8 ms each)
+                      hl:     of which rung measure        3.19 s over    27 (118.0 ms each)
+                      hl: data ratio                       0.52 s over   128 (4.1 ms each)
+                      hl: shift measured                   2.41 s over    24 (100.3 ms each)
+                      hl: shift awaited                    0.01 s over     1 (12.3 ms each)
+                      hl: brightness map                   1.45 s over    56 (26.0 ms each)
+                      hl: ratio fit                        7.67 s over    56 (137.0 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.19 s over    11 (17.5 ms each)
+                      member-1 plan: submit (fold thread)     0.10 s over    64 (1.6 ms each)
+                      member-1 plan: read + record (pool)     0.02 s over    64 (0.4 ms each)
+                          of which windows estimator      34.83 s over    56 (622.0 ms each)
+                          of which witness at windows' offsets     3.62 s over    56 (64.7 ms each)
+                        of which site hits (P2)            8.16 s over    64 (127.4 ms each)
+    restore trace   : tile spectra 23 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 47 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 70 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 672 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 10 ms
+    restore trace   :   convolved (CPU, its tiles) 66 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 573 ms
+    restore trace   :   body blocks 29 ms
+    restore trace   :   split 19 ms
+    restore trace   :   convolved (CPU, its tiles) 39 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 438 ms
+
+typ-specks-second cpu_load=2 2026-12-22 18:43:46
+    fold trace      : 14.58 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      9.95 s over    64 (155.4 ms each)
+                      upload (stage)                       3.74 s over    64 (58.4 ms each)
+                      probe submit                         0.02 s over    64 (0.3 ms each)
+                      probe collect                        0.01 s over    64 (0.1 ms each)
+                      fold submit                          0.10 s over    64 (1.5 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding            55.08 s over    64 (860.7 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.60 s over    64 (149.9 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              43.89 s over    64 (685.8 ms each)
+                        of which highlight planning        1.59 s over    64 (24.8 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.33 s over     1 (327.8 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.30 s over    64 (4.6 ms each)
+                      hl: companion get (load/wait)        0.00 s over   128 (0.0 ms each)
+                      hl: companion decode+judge          15.19 s over    32 (474.6 ms each)
+                      hl:   RAW files (comp+rungs)        10.40 s over    64 (162.4 ms each)
+                      hl:   group measurements             0.18 s over    64 (2.8 ms each)
+                      hl:   rebuild (N11)                  1.07 s over     8 (133.2 ms each)
+                      hl:   ladder fuse (N13)              1.82 s over    32 (57.0 ms each)
+                      hl:     of which rung measure        0.00 s over    32 (0.1 ms each)
+                      hl: data ratio                       0.72 s over   128 (5.6 ms each)
+                      hl: shift awaited                    1.11 s over     9 (123.3 ms each)
+                        of which site hits (P2)            8.34 s over    64 (130.3 ms each)
+    restore trace   : tile spectra 22 ms
+    restore trace   : fits and kernel design 120 ms
+    restore trace   : highlight guard 51 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 12 ms
+    restore trace   :   convolved (CPU, its tiles) 74 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 558 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 19 ms
+    restore trace   :   convolved (CPU, its tiles) 75 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 605 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 28 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 488 ms
+
+typ-drift-unset-first cpu_load=14 2026-12-22 18:44:08
+    fold trace      : 5.19 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      3.26 s over     8 (407.4 ms each)
+                      upload (stage)                       0.91 s over     8 (113.3 ms each)
+                      probe submit                         0.00 s over     8 (0.3 ms each)
+                      probe collect                        0.15 s over     8 (18.9 ms each)
+                      fold submit                          0.02 s over     8 (2.9 ms each)
+                      luma hand-off                        0.00 s over     8 (0.0 ms each)
+                      decoder threads decoding            18.61 s over     8 (2326.0 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         1.56 s over     8 (195.3 ms each)
+                        of which identity                  0.00 s over     8 (0.1 ms each)
+                        of which members 2-4              13.98 s over     8 (1747.7 ms each)
+                        of which highlight planning        3.06 s over     8 (382.8 ms each)
+                      device draining queued fold work     0.04 s over     2 (21.2 ms each)
+                      totals read back                     0.60 s over     2 (299.3 ms each)
+                      highlight planning (fold thread)     0.04 s over     8 (4.4 ms each)
+                          of which group checks           14.48 s over    32 (452.6 ms each)
+                      hl: companion get (load/wait)        0.46 s over    16 (28.5 ms each)
+                      hl: companion decode+judge          10.76 s over     8 (1345.0 ms each)
+                      hl:   RAW files (comp+rungs)         3.53 s over    16 (220.4 ms each)
+                      hl:   group measurements             4.60 s over    16 (287.2 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              2.18 s over     8 (272.6 ms each)
+                      hl:     of which rung measure        1.29 s over     8 (161.5 ms each)
+                      hl: data ratio                       0.09 s over    16 (5.5 ms each)
+                      hl: shift measured                   0.87 s over     8 (109.3 ms each)
+                      hl: brightness map                   0.23 s over     8 (28.6 ms each)
+                      hl: ratio fit                        1.43 s over     8 (178.7 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.01 s over     1 (13.4 ms each)
+                          of which windows estimator       6.66 s over     8 (832.7 ms each)
+                          of which witness at windows' offsets     0.53 s over     8 (66.8 ms each)
+    fold trace      : 27.30 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     22.27 s over    64 (347.9 ms each)
+                      upload (stage)                       3.80 s over    64 (59.4 ms each)
+                      probe submit                         0.02 s over    64 (0.3 ms each)
+                      probe collect                        0.07 s over    64 (1.1 ms each)
+                      fold submit                          0.19 s over    64 (2.9 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding           105.28 s over    64 (1645.1 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.55 s over    64 (149.2 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              82.56 s over    64 (1290.1 ms each)
+                        of which highlight planning       13.16 s over    64 (205.6 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.37 s over     1 (371.3 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.29 s over    64 (4.6 ms each)
+                          of which group checks           55.25 s over   160 (345.3 ms each)
+                      hl: companion get (load/wait)        0.00 s over   128 (0.0 ms each)
+                      hl: companion decode+judge          21.68 s over    27 (803.0 ms each)
+                      hl:   RAW files (comp+rungs)         8.45 s over    54 (156.4 ms each)
+                      hl:   group measurements             7.08 s over    54 (131.1 ms each)
+                      hl:   rebuild (N11)                  0.85 s over     8 (106.3 ms each)
+                      hl:   ladder fuse (N13)              4.59 s over    27 (169.9 ms each)
+                      hl:     of which rung measure        3.16 s over    27 (117.0 ms each)
+                      hl: data ratio                       0.55 s over   128 (4.3 ms each)
+                      hl: shift measured                   2.03 s over    24 (84.8 ms each)
+                      hl: shift awaited                    0.38 s over     5 (76.6 ms each)
+                      hl: brightness map                   1.67 s over    56 (29.8 ms each)
+                      hl: ratio fit                        8.75 s over    56 (156.2 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.25 s over    11 (22.3 ms each)
+                      member-1 plan: submit (fold thread)     0.15 s over    64 (2.3 ms each)
+                      member-1 plan: read + record (pool)     0.04 s over    64 (0.7 ms each)
+                          of which windows estimator      34.63 s over    56 (618.4 ms each)
+                          of which witness at windows' offsets     4.15 s over    56 (74.2 ms each)
+    restore trace   : tile spectra 31 ms
+    restore trace   : fits and kernel design 74 ms
+    restore trace   : highlight guard 49 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 21 ms
+    restore trace   :   convolved (CPU, its tiles) 67 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 782 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 66 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 533 ms
+    restore trace   :   body blocks 16 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 37 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 412 ms
+
+typ-drift-unset-second cpu_load=1 2026-12-22 18:45:00
+    fold trace      : 13.33 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      8.28 s over    64 (129.3 ms each)
+                      upload (stage)                       4.00 s over    64 (62.5 ms each)
+                      probe submit                         0.04 s over    64 (0.6 ms each)
+                      probe collect                        0.01 s over    64 (0.1 ms each)
+                      fold submit                          0.13 s over    64 (2.1 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding            50.14 s over    64 (783.5 ms each)
+                      decoder threads idle                 0.03 s over    68 (0.4 ms each)
+                        of which member 1's decode         9.77 s over    64 (152.6 ms each)
+                        of which identity                  0.02 s over    64 (0.3 ms each)
+                        of which members 2-4              37.91 s over    64 (592.3 ms each)
+                        of which highlight planning        2.45 s over    64 (38.3 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.32 s over     1 (319.9 ms each)
+                      admission maps (collect, write)      0.01 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.33 s over    64 (5.1 ms each)
+                      hl: companion get (load/wait)        0.52 s over   128 (4.1 ms each)
+                      hl: companion decode+judge          15.83 s over    32 (494.7 ms each)
+                      hl:   RAW files (comp+rungs)        10.56 s over    64 (165.0 ms each)
+                      hl:   group measurements             0.16 s over    64 (2.5 ms each)
+                      hl:   rebuild (N11)                  1.63 s over     8 (203.2 ms each)
+                      hl:   ladder fuse (N13)              2.45 s over    32 (76.7 ms each)
+                      hl:     of which rung measure        0.00 s over    32 (0.1 ms each)
+                      hl: data ratio                       0.63 s over   128 (4.9 ms each)
+                      hl: shift awaited                    1.57 s over     9 (174.0 ms each)
+    restore trace   : tile spectra 25 ms
+    restore trace   : fits and kernel design 131 ms
+    restore trace   : highlight guard 50 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 90 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 600 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 74 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 627 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 28 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 478 ms
+
+p2-rep-unset-second cpu_load=5 2026-12-22 18:45:31
+    fold trace      : 21.26 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     15.62 s over   107 (146.0 ms each)
+                      upload (stage)                       4.51 s over   107 (42.2 ms each)
+                      probe submit                         0.03 s over   107 (0.3 ms each)
+                      probe collect                        0.08 s over   107 (0.8 ms each)
+                      fold submit                          0.16 s over   107 (1.5 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            81.11 s over   107 (758.0 ms each)
+                      decoder threads idle                 0.20 s over   111 (1.8 ms each)
+                        of which member 1's decode        14.74 s over   107 (137.7 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              63.04 s over   107 (589.2 ms each)
+                        of which highlight planning        3.31 s over   107 (30.9 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.28 s over     1 (275.2 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.37 s over   107 (3.5 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge           9.70 s over    54 (179.6 ms each)
+                      hl:   RAW files (comp+rungs)         8.00 s over    54 (148.2 ms each)
+                      hl:   group measurements             0.14 s over    54 (2.5 ms each)
+                      hl:   rebuild (N11)                  0.85 s over    31 (27.5 ms each)
+                      hl: data ratio                       0.89 s over   214 (4.2 ms each)
+                      hl: shift awaited                    2.70 s over    14 (192.8 ms each)
+    restore trace   : tile spectra 298 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 49 ms
+    restore trace   :   body blocks 14 ms
+    restore trace   :   split 31 ms
+    restore trace   :   convolved (CPU, its tiles) 347 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 988 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 34 ms
+    restore trace   :   convolved (CPU, its tiles) 364 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 861 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 33 ms
+    restore trace   :   convolved (CPU, its tiles) 100 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 648 ms
+
+p2-rep-both-second cpu_load=2 2026-12-22 18:46:01
+    fold trace      : 23.10 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     17.47 s over   107 (163.2 ms each)
+                      upload (stage)                       4.52 s over   107 (42.2 ms each)
+                      probe submit                         0.04 s over   107 (0.3 ms each)
+                      probe collect                        0.06 s over   107 (0.6 ms each)
+                      fold submit                          0.16 s over   107 (1.5 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            88.41 s over   107 (826.2 ms each)
+                      decoder threads idle                 0.01 s over   111 (0.1 ms each)
+                        of which member 1's decode        14.54 s over   107 (135.9 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              70.67 s over   107 (660.5 ms each)
+                        of which highlight planning        3.17 s over   107 (29.6 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.29 s over     1 (289.6 ms each)
+                      admission maps (collect, write)      0.01 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.38 s over   107 (3.5 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge           9.94 s over    54 (184.0 ms each)
+                      hl:   RAW files (comp+rungs)         7.98 s over    54 (147.7 ms each)
+                      hl:   group measurements             0.13 s over    54 (2.5 ms each)
+                      hl:   rebuild (N11)                  1.27 s over    31 (40.9 ms each)
+                      hl: data ratio                       0.83 s over   214 (3.9 ms each)
+                      hl: shift awaited                    2.57 s over    12 (213.9 ms each)
+                        of which site hits (P2)           10.81 s over   107 (101.0 ms each)
+    restore trace   : tile spectra 396 ms
+    restore trace   : fits and kernel design 103 ms
+    restore trace   : highlight guard 61 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 332 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 886 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 346 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 887 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 108 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 553 ms
+
+p2-rep-hot-second cpu_load=5 2026-12-22 18:46:33
+    fold trace      : 21.61 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     15.34 s over   107 (143.4 ms each)
+                      upload (stage)                       5.11 s over   107 (47.8 ms each)
+                      probe submit                         0.04 s over   107 (0.4 ms each)
+                      probe collect                        0.04 s over   107 (0.4 ms each)
+                      fold submit                          0.18 s over   107 (1.7 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            82.47 s over   107 (770.7 ms each)
+                      decoder threads idle                 0.24 s over   111 (2.1 ms each)
+                        of which member 1's decode        15.34 s over   107 (143.4 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              63.59 s over   107 (594.3 ms each)
+                        of which highlight planning        3.52 s over   107 (32.9 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.30 s over     1 (297.6 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.41 s over   107 (3.8 ms each)
+                      hl: companion get (load/wait)        0.01 s over   214 (0.1 ms each)
+                      hl: companion decode+judge           9.32 s over    54 (172.6 ms each)
+                      hl:   RAW files (comp+rungs)         8.05 s over    54 (149.1 ms each)
+                      hl:   group measurements             0.12 s over    54 (2.3 ms each)
+                      hl:   rebuild (N11)                  0.75 s over    31 (24.1 ms each)
+                      hl: data ratio                       0.89 s over   214 (4.2 ms each)
+                      hl: shift awaited                    2.94 s over    20 (147.0 ms each)
+    restore trace   : tile spectra 423 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 144 ms
+    restore trace   :   body blocks 31 ms
+    restore trace   :   split 42 ms
+    restore trace   :   convolved (CPU, its tiles) 325 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 955 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 404 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 894 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 101 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 555 ms
+
+p2-rep-specks-second cpu_load=7 2026-12-22 18:47:04
+    fold trace      : 23.03 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     17.18 s over   107 (160.6 ms each)
+                      upload (stage)                       4.79 s over   107 (44.7 ms each)
+                      probe submit                         0.04 s over   107 (0.3 ms each)
+                      probe collect                        0.02 s over   107 (0.1 ms each)
+                      fold submit                          0.15 s over   107 (1.4 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            88.26 s over   107 (824.9 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        14.49 s over   107 (135.4 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              70.46 s over   107 (658.6 ms each)
+                        of which highlight planning        3.30 s over   107 (30.8 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.29 s over     1 (292.1 ms each)
+                      admission maps (collect, write)      0.01 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.41 s over   107 (3.8 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge           9.06 s over    54 (167.9 ms each)
+                      hl:   RAW files (comp+rungs)         7.15 s over    54 (132.4 ms each)
+                      hl:   group measurements             0.08 s over    54 (1.5 ms each)
+                      hl:   rebuild (N11)                  1.17 s over    31 (37.8 ms each)
+                      hl: data ratio                       0.86 s over   214 (4.0 ms each)
+                      hl: shift awaited                    2.72 s over    15 (181.4 ms each)
+                        of which site hits (P2)            9.87 s over   107 (92.3 ms each)
+    restore trace   : tile spectra 364 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 49 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 327 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 939 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 331 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 812 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 101 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 666 ms
+
+p2-hot-after-off cpu_load=2 2026-12-22 18:47:36
+    fold trace      : 4.58 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      2.28 s over    14 (162.7 ms each)
+                      upload (stage)                       1.48 s over    14 (105.9 ms each)
+                      probe submit                         0.01 s over    14 (0.6 ms each)
+                      probe collect                        0.08 s over    14 (5.8 ms each)
+                      fold submit                          0.04 s over    14 (3.2 ms each)
+                      luma hand-off                        0.00 s over    14 (0.0 ms each)
+                      decoder threads decoding            14.72 s over    14 (1051.1 ms each)
+                      decoder threads idle                 0.23 s over    18 (12.7 ms each)
+                        of which member 1's decode         2.67 s over    14 (190.5 ms each)
+                        of which identity                  0.00 s over    14 (0.3 ms each)
+                        of which members 2-4              10.00 s over    14 (714.1 ms each)
+                        of which highlight planning        2.05 s over    14 (146.2 ms each)
+                      device draining queued fold work     0.00 s over     2 (0.1 ms each)
+                      totals read back                     0.52 s over     2 (260.6 ms each)
+                      highlight planning (fold thread)     0.07 s over    14 (4.8 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           3.19 s over    14 (227.8 ms each)
+                      hl:   RAW files (comp+rungs)         2.84 s over    14 (203.0 ms each)
+                      hl:   group measurements             0.05 s over    14 (3.5 ms each)
+                      hl:   rebuild (N11)                  0.18 s over     9 (20.2 ms each)
+                      hl: data ratio                       0.14 s over    28 (4.9 ms each)
+                      hl: shift measured                   1.42 s over    14 (101.2 ms each)
+                      hl: brightness map                   0.27 s over    14 (19.5 ms each)
+                      hl: ratio fit                        0.25 s over    14 (18.1 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.06 s over     4 (15.4 ms each)
+    fold trace      : 41.52 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     34.31 s over   107 (320.7 ms each)
+                      upload (stage)                       5.55 s over   107 (51.8 ms each)
+                      probe submit                         0.03 s over   107 (0.3 ms each)
+                      probe collect                        0.08 s over   107 (0.7 ms each)
+                      fold submit                          0.21 s over   107 (2.0 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           161.23 s over   107 (1506.9 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        14.48 s over   107 (135.3 ms each)
+                        of which identity                  0.03 s over   107 (0.3 ms each)
+                        of which members 2-4             136.15 s over   107 (1272.4 ms each)
+                        of which highlight planning       10.57 s over   107 (98.8 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.38 s over     1 (376.0 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.49 s over   107 (4.6 ms each)
+                          of which group checks           88.11 s over   265 (332.5 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          16.24 s over    51 (318.4 ms each)
+                      hl:   RAW files (comp+rungs)         7.55 s over    51 (148.0 ms each)
+                      hl:   group measurements             7.21 s over    51 (141.4 ms each)
+                      hl:   rebuild (N11)                  0.93 s over    30 (30.9 ms each)
+                      hl: data ratio                       0.94 s over   214 (4.4 ms each)
+                      hl: shift measured                   4.29 s over    54 (79.4 ms each)
+                      hl: shift awaited                    1.83 s over    12 (152.8 ms each)
+                      hl: brightness map                   2.30 s over   107 (21.5 ms each)
+                      hl: ratio fit                        1.46 s over   107 (13.6 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.35 s over    26 (13.3 ms each)
+                      member-1 plan: submit (fold thread)     0.31 s over   107 (2.9 ms each)
+                      member-1 plan: read + record (pool)     0.17 s over   107 (1.6 ms each)
+                          of which windows estimator      62.18 s over   107 (581.1 ms each)
+                          of which witness at windows' offsets     6.02 s over   106 (56.8 ms each)
+    restore trace   : tile spectra 545 ms
+    restore trace   : fits and kernel design 96 ms
+    restore trace   : highlight guard 58 ms
+    restore trace   :   body blocks 12 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 333 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 890 ms
+    restore trace   :   body blocks 12 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 347 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 927 ms
+    restore trace   :   body blocks 12 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 101 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 545 ms
+
+p2-unset-follow cpu_load=4 2026-12-22 18:48:42
+
+p2-unset-after-follow cpu_load=3 2026-12-22 18:49:24
+    fold trace      : 6.39 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      4.25 s over    14 (303.5 ms each)
+                      upload (stage)                       1.40 s over    14 (100.3 ms each)
+                      probe submit                         0.00 s over    14 (0.3 ms each)
+                      probe collect                        0.08 s over    14 (5.7 ms each)
+                      fold submit                          0.03 s over    14 (2.2 ms each)
+                      luma hand-off                        0.00 s over    14 (0.0 ms each)
+                      decoder threads decoding            21.93 s over    14 (1566.6 ms each)
+                      decoder threads idle                 0.00 s over    18 (0.0 ms each)
+                        of which member 1's decode         2.41 s over    14 (171.9 ms each)
+                        of which identity                  0.00 s over    14 (0.2 ms each)
+                        of which members 2-4              17.61 s over    14 (1257.6 ms each)
+                        of which highlight planning        1.92 s over    14 (136.8 ms each)
+                      device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                      totals read back                     0.47 s over     2 (233.6 ms each)
+                      highlight planning (fold thread)     0.05 s over    14 (3.7 ms each)
+                          of which group checks            9.47 s over    14 (676.1 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           2.95 s over    14 (210.9 ms each)
+                      hl:   RAW files (comp+rungs)         2.44 s over    14 (174.2 ms each)
+                      hl:   group measurements             0.04 s over    14 (2.5 ms each)
+                      hl:   rebuild (N11)                  0.17 s over     9 (19.0 ms each)
+                      hl: data ratio                       0.11 s over    28 (4.0 ms each)
+                      hl: shift measured                   1.37 s over    14 (97.8 ms each)
+                      hl: brightness map                   0.25 s over    14 (17.7 ms each)
+                      hl: ratio fit                        0.21 s over    14 (15.3 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.05 s over     4 (11.3 ms each)
+                          of which windows estimator       8.02 s over    14 (573.0 ms each)
+                          of which witness at windows' offsets     1.43 s over    14 (102.2 ms each)
+    fold trace      : 34.44 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     28.14 s over   107 (263.0 ms each)
+                      upload (stage)                       4.80 s over   107 (44.8 ms each)
+                      probe submit                         0.06 s over   107 (0.5 ms each)
+                      probe collect                        0.09 s over   107 (0.8 ms each)
+                      fold submit                          0.18 s over   107 (1.6 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           132.54 s over   107 (1238.7 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        13.56 s over   107 (126.7 ms each)
+                        of which identity                  0.03 s over   107 (0.3 ms each)
+                        of which members 2-4             111.44 s over   107 (1041.5 ms each)
+                        of which highlight planning        7.51 s over   107 (70.2 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.35 s over     1 (352.5 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.40 s over   107 (3.7 ms each)
+                          of which group checks           58.19 s over    93 (625.7 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge           7.68 s over    51 (150.5 ms each)
+                      hl:   RAW files (comp+rungs)         6.50 s over    51 (127.4 ms each)
+                      hl:   group measurements             0.06 s over    51 (1.1 ms each)
+                      hl:   rebuild (N11)                  0.60 s over    30 (20.1 ms each)
+                      hl: data ratio                       0.72 s over   214 (3.4 ms each)
+                      hl: shift measured                   3.23 s over    40 (80.8 ms each)
+                      hl: shift awaited                    0.62 s over     4 (154.6 ms each)
+                      hl: brightness map                   1.87 s over    93 (20.1 ms each)
+                      hl: ratio fit                        1.36 s over    93 (14.6 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.33 s over    26 (12.6 ms each)
+                      member-1 plan: submit (fold thread)     0.25 s over   107 (2.3 ms each)
+                      member-1 plan: read + record (pool)     0.09 s over   107 (0.9 ms each)
+                          of which windows estimator      53.01 s over    93 (570.0 ms each)
+                          of which witness at windows' offsets     5.15 s over    92 (56.0 ms each)
+    restore trace   : tile spectra 467 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 96 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 35 ms
+    restore trace   :   convolved (CPU, its tiles) 334 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 895 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 363 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 857 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 34 ms
+    restore trace   :   convolved (CPU, its tiles) 102 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 574 ms
+
+p2-hot-after-follow cpu_load=3 2026-12-22 18:50:29
+    fold trace      : 6.30 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      4.28 s over    14 (305.9 ms each)
+                      upload (stage)                       1.22 s over    14 (86.8 ms each)
+                      probe submit                         0.00 s over    14 (0.3 ms each)
+                      probe collect                        0.12 s over    14 (8.6 ms each)
+                      fold submit                          0.03 s over    14 (2.2 ms each)
+                      luma hand-off                        0.00 s over    14 (0.0 ms each)
+                      decoder threads decoding            21.63 s over    14 (1544.8 ms each)
+                      decoder threads idle                 0.00 s over    18 (0.0 ms each)
+                        of which member 1's decode         2.22 s over    14 (158.5 ms each)
+                        of which identity                  0.00 s over    14 (0.2 ms each)
+                        of which members 2-4              17.03 s over    14 (1216.3 ms each)
+                        of which highlight planning        2.38 s over    14 (169.7 ms each)
+                      device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                      totals read back                     0.47 s over     2 (237.3 ms each)
+                      highlight planning (fold thread)     0.06 s over    14 (4.6 ms each)
+                          of which group checks            9.24 s over    14 (659.8 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           3.02 s over    14 (216.0 ms each)
+                      hl:   RAW files (comp+rungs)         2.57 s over    14 (183.3 ms each)
+                      hl:   group measurements             0.03 s over    14 (1.8 ms each)
+                      hl:   rebuild (N11)                  0.19 s over     9 (20.6 ms each)
+                      hl: data ratio                       0.14 s over    28 (5.0 ms each)
+                      hl: shift measured                   1.73 s over    14 (123.8 ms each)
+                      hl: brightness map                   0.29 s over    14 (20.6 ms each)
+                      hl: ratio fit                        0.23 s over    14 (16.7 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.04 s over     4 (11.0 ms each)
+                          of which windows estimator       7.69 s over    14 (549.1 ms each)
+                          of which witness at windows' offsets     1.54 s over    14 (109.9 ms each)
+    fold trace      : 41.80 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     34.84 s over   107 (325.6 ms each)
+                      upload (stage)                       5.23 s over   107 (48.9 ms each)
+                      probe submit                         0.04 s over   107 (0.4 ms each)
+                      probe collect                        0.13 s over   107 (1.2 ms each)
+                      fold submit                          0.34 s over   107 (3.1 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           162.39 s over   107 (1517.7 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        14.80 s over   107 (138.3 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4             134.81 s over   107 (1259.9 ms each)
+                        of which highlight planning       12.77 s over   107 (119.4 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.38 s over     1 (375.0 ms each)
+                      admission maps (collect, write)      0.01 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.45 s over   107 (4.2 ms each)
+                          of which group checks           85.85 s over   265 (324.0 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          15.50 s over    51 (303.8 ms each)
+                      hl:   RAW files (comp+rungs)         7.34 s over    51 (143.9 ms each)
+                      hl:   group measurements             7.09 s over    51 (139.1 ms each)
+                      hl:   rebuild (N11)                  0.65 s over    30 (21.6 ms each)
+                      hl: data ratio                       0.87 s over   214 (4.1 ms each)
+                      hl: shift measured                   4.82 s over    54 (89.2 ms each)
+                      hl: shift awaited                    2.93 s over    26 (112.8 ms each)
+                      hl: brightness map                   2.87 s over   107 (26.8 ms each)
+                      hl: ratio fit                        1.59 s over   107 (14.9 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.64 s over    26 (24.7 ms each)
+                      member-1 plan: submit (fold thread)     0.22 s over   107 (2.0 ms each)
+                      member-1 plan: read + record (pool)     0.07 s over   107 (0.6 ms each)
+                          of which windows estimator      59.65 s over   107 (557.5 ms each)
+                          of which witness at windows' offsets     5.84 s over   106 (55.1 ms each)
+    restore trace   : tile spectra 581 ms
+    restore trace   : fits and kernel design 75 ms
+    restore trace   : highlight guard 66 ms
+    restore trace   :   body blocks 24 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 357 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 984 ms
+    restore trace   :   body blocks 33 ms
+    restore trace   :   split 29 ms
+    restore trace   :   convolved (CPU, its tiles) 357 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 897 ms
+    restore trace   :   body blocks 14 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 105 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 588 ms
+
+p2-off-c23-first cpu_load=3 2026-12-22 18:51:45
+    fold trace      : 6.83 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      5.06 s over    14 (361.3 ms each)
+                      upload (stage)                       1.01 s over    14 (71.8 ms each)
+                      probe submit                         0.00 s over    14 (0.3 ms each)
+                      probe collect                        0.20 s over    14 (14.4 ms each)
+                      fold submit                          0.02 s over    14 (1.4 ms each)
+                      luma hand-off                        0.00 s over    14 (0.0 ms each)
+                      decoder threads decoding            23.75 s over    14 (1696.8 ms each)
+                      decoder threads idle                 0.00 s over    18 (0.0 ms each)
+                        of which member 1's decode         2.04 s over    14 (145.6 ms each)
+                        of which identity                  0.00 s over    14 (0.1 ms each)
+                        of which members 2-4              19.81 s over    14 (1414.7 ms each)
+                        of which highlight planning        1.91 s over    14 (136.3 ms each)
+                      device draining queued fold work     0.01 s over     2 (5.9 ms each)
+                      totals read back                     0.39 s over     2 (193.9 ms each)
+                      highlight planning (fold thread)     0.05 s over    14 (3.6 ms each)
+                          of which group checks           14.37 s over    42 (342.2 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           5.19 s over    14 (370.8 ms each)
+                      hl:   RAW files (comp+rungs)         2.01 s over    14 (143.6 ms each)
+                      hl:   group measurements             2.76 s over    14 (197.0 ms each)
+                      hl:   rebuild (N11)                  0.27 s over     9 (29.9 ms each)
+                      hl: data ratio                       0.13 s over    28 (4.5 ms each)
+                      hl: shift measured                   1.27 s over    14 (90.7 ms each)
+                      hl: brightness map                   0.24 s over    14 (17.2 ms each)
+                      hl: ratio fit                        0.30 s over    14 (21.1 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.04 s over     4 (10.0 ms each)
+                          of which windows estimator       8.38 s over    14 (598.8 ms each)
+                          of which witness at windows' offsets     0.75 s over    14 (53.6 ms each)
+    fold trace      : 37.44 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     31.20 s over   107 (291.6 ms each)
+                      upload (stage)                       4.66 s over   107 (43.5 ms each)
+                      probe submit                         0.03 s over   107 (0.3 ms each)
+                      probe collect                        0.19 s over   107 (1.8 ms each)
+                      fold submit                          0.18 s over   107 (1.6 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           144.94 s over   107 (1354.6 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        12.68 s over   107 (118.5 ms each)
+                        of which identity                  0.03 s over   107 (0.2 ms each)
+                        of which members 2-4             124.05 s over   107 (1159.3 ms each)
+                        of which highlight planning        8.19 s over   107 (76.5 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.32 s over     1 (318.7 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.38 s over   107 (3.5 ms each)
+                          of which group checks           75.20 s over   226 (332.7 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          12.45 s over    51 (244.1 ms each)
+                      hl:   RAW files (comp+rungs)         6.24 s over    51 (122.4 ms each)
+                      hl:   group measurements             5.22 s over    51 (102.3 ms each)
+                      hl:   rebuild (N11)                  0.65 s over    30 (21.6 ms each)
+                      hl: data ratio                       0.75 s over   214 (3.5 ms each)
+                      hl: shift measured                   3.58 s over    40 (89.5 ms each)
+                      hl: shift awaited                    1.06 s over     9 (118.2 ms each)
+                      hl: brightness map                   1.98 s over    93 (21.3 ms each)
+                      hl: ratio fit                        1.07 s over    93 (11.6 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.44 s over    26 (16.9 ms each)
+                      member-1 plan: submit (fold thread)     0.26 s over   107 (2.4 ms each)
+                      member-1 plan: read + record (pool)     0.06 s over   107 (0.5 ms each)
+                          of which windows estimator      53.48 s over    93 (575.0 ms each)
+                          of which witness at windows' offsets     5.18 s over    92 (56.3 ms each)
+    restore trace   : tile spectra 486 ms
+    restore trace   : fits and kernel design 76 ms
+    restore trace   : highlight guard 96 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 44 ms
+    restore trace   :   convolved (CPU, its tiles) 342 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 916 ms
+    restore trace   :   body blocks 17 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 324 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 928 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 100 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 530 ms
+
+p2-off-c23-second cpu_load=7 2026-12-22 18:52:58
+    fold trace      : 20.99 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     15.06 s over   107 (140.8 ms each)
+                      upload (stage)                       4.80 s over   107 (44.9 ms each)
+                      probe submit                         0.04 s over   107 (0.4 ms each)
+                      probe collect                        0.04 s over   107 (0.4 ms each)
+                      fold submit                          0.17 s over   107 (1.6 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding            79.85 s over   107 (746.2 ms each)
+                      decoder threads idle                 0.21 s over   111 (1.9 ms each)
+                        of which member 1's decode        14.94 s over   107 (139.7 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4              62.22 s over   107 (581.5 ms each)
+                        of which highlight planning        2.66 s over   107 (24.9 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.32 s over     1 (321.8 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.38 s over   107 (3.6 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge           9.27 s over    54 (171.7 ms each)
+                      hl:   RAW files (comp+rungs)         7.65 s over    54 (141.7 ms each)
+                      hl:   group measurements             0.10 s over    54 (1.9 ms each)
+                      hl:   rebuild (N11)                  0.96 s over    31 (30.9 ms each)
+                      hl: data ratio                       0.79 s over   214 (3.7 ms each)
+                      hl: shift awaited                    2.17 s over    23 (94.5 ms each)
+    restore trace   : tile spectra 335 ms
+    restore trace   : fits and kernel design 87 ms
+    restore trace   : highlight guard 59 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 336 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 950 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 31 ms
+    restore trace   :   convolved (CPU, its tiles) 324 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 814 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 33 ms
+    restore trace   :   convolved (CPU, its tiles) 104 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 657 ms
+
+typ-off-c23-first cpu_load=1 2026-12-22 18:53:28
+    fold trace      : 5.26 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      3.53 s over     8 (441.4 ms each)
+                      upload (stage)                       0.71 s over     8 (88.8 ms each)
+                      probe submit                         0.00 s over     8 (0.3 ms each)
+                      probe collect                        0.17 s over     8 (21.6 ms each)
+                      fold submit                          0.02 s over     8 (1.9 ms each)
+                      luma hand-off                        0.00 s over     8 (0.0 ms each)
+                      decoder threads decoding            18.84 s over     8 (2355.1 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         1.60 s over     8 (200.4 ms each)
+                        of which identity                  0.00 s over     8 (0.1 ms each)
+                        of which members 2-4              13.10 s over     8 (1637.5 ms each)
+                        of which highlight planning        4.14 s over     8 (517.0 ms each)
+                      device draining queued fold work     0.03 s over     2 (14.7 ms each)
+                      totals read back                     0.67 s over     2 (334.0 ms each)
+                      highlight planning (fold thread)     0.03 s over     8 (3.9 ms each)
+                          of which group checks           13.57 s over    32 (424.1 ms each)
+                      hl: companion get (load/wait)        1.11 s over    16 (69.2 ms each)
+                      hl: companion decode+judge          11.09 s over     8 (1386.1 ms each)
+                      hl:   RAW files (comp+rungs)         3.24 s over    16 (202.3 ms each)
+                      hl:   group measurements             4.65 s over    16 (290.4 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              2.70 s over     8 (336.9 ms each)
+                      hl:     of which rung measure        1.71 s over     8 (214.2 ms each)
+                      hl: data ratio                       0.07 s over    16 (4.4 ms each)
+                      hl: shift measured                   0.90 s over     8 (113.1 ms each)
+                      hl: brightness map                   0.15 s over     8 (18.4 ms each)
+                      hl: ratio fit                        1.90 s over     8 (237.2 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.05 s over     1 (52.5 ms each)
+                          of which windows estimator       5.75 s over     8 (719.3 ms each)
+                          of which witness at windows' offsets     0.61 s over     8 (76.2 ms each)
+    fold trace      : 27.03 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     22.39 s over    64 (349.8 ms each)
+                      upload (stage)                       3.53 s over    64 (55.2 ms each)
+                      probe submit                         0.02 s over    64 (0.3 ms each)
+                      probe collect                        0.09 s over    64 (1.4 ms each)
+                      fold submit                          0.11 s over    64 (1.8 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding           103.93 s over    64 (1623.9 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.71 s over    64 (151.6 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              81.59 s over    64 (1274.8 ms each)
+                        of which highlight planning       12.62 s over    64 (197.2 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.38 s over     1 (376.7 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.26 s over    64 (4.1 ms each)
+                          of which group checks           53.81 s over   160 (336.3 ms each)
+                      hl: companion get (load/wait)        0.00 s over   128 (0.0 ms each)
+                      hl: companion decode+judge          21.63 s over    27 (801.3 ms each)
+                      hl:   RAW files (comp+rungs)         8.35 s over    54 (154.7 ms each)
+                      hl:   group measurements             6.79 s over    54 (125.8 ms each)
+                      hl:   rebuild (N11)                  0.79 s over     8 (99.0 ms each)
+                      hl:   ladder fuse (N13)              4.91 s over    27 (182.0 ms each)
+                      hl:     of which rung measure        3.11 s over    27 (115.0 ms each)
+                      hl: data ratio                       0.57 s over   128 (4.4 ms each)
+                      hl: shift measured                   1.95 s over    24 (81.2 ms each)
+                      hl: shift awaited                    0.57 s over     5 (114.4 ms each)
+                      hl: brightness map                   1.38 s over    56 (24.7 ms each)
+                      hl: ratio fit                        8.33 s over    56 (148.8 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.23 s over    11 (20.8 ms each)
+                      member-1 plan: submit (fold thread)     0.09 s over    64 (1.3 ms each)
+                      member-1 plan: read + record (pool)     0.10 s over    64 (1.6 ms each)
+                          of which windows estimator      35.08 s over    56 (626.4 ms each)
+                          of which witness at windows' offsets     3.66 s over    56 (65.4 ms each)
+    restore trace   : tile spectra 24 ms
+    restore trace   : fits and kernel design 111 ms
+    restore trace   : highlight guard 48 ms
+    restore trace   :   body blocks 15 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 76 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 765 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 65 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 498 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 29 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 397 ms
+
+typ-off-c23-second cpu_load=1 2026-12-22 18:54:20
+    fold trace      : 13.16 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      8.34 s over    64 (130.4 ms each)
+                      upload (stage)                       3.86 s over    64 (60.3 ms each)
+                      probe submit                         0.03 s over    64 (0.4 ms each)
+                      probe collect                        0.01 s over    64 (0.1 ms each)
+                      fold submit                          0.09 s over    64 (1.4 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding            49.60 s over    64 (775.0 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.89 s over    64 (154.6 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              37.72 s over    64 (589.3 ms each)
+                        of which highlight planning        1.98 s over    64 (31.0 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.32 s over     1 (319.3 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.30 s over    64 (4.6 ms each)
+                      hl: companion get (load/wait)        0.13 s over   128 (1.0 ms each)
+                      hl: companion decode+judge          15.07 s over    32 (470.9 ms each)
+                      hl:   RAW files (comp+rungs)        10.15 s over    64 (158.6 ms each)
+                      hl:   group measurements             0.13 s over    64 (2.1 ms each)
+                      hl:   rebuild (N11)                  1.19 s over     8 (148.2 ms each)
+                      hl:   ladder fuse (N13)              1.97 s over    32 (61.4 ms each)
+                      hl:     of which rung measure        0.00 s over    32 (0.1 ms each)
+                      hl: data ratio                       0.72 s over   128 (5.6 ms each)
+                      hl: shift awaited                    1.38 s over     7 (197.4 ms each)
+    restore trace   : tile spectra 60 ms
+    restore trace   : fits and kernel design 76 ms
+    restore trace   : highlight guard 48 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 22 ms
+    restore trace   :   convolved (CPU, its tiles) 82 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 568 ms
+    restore trace   :   body blocks 63 ms
+    restore trace   :   split 30 ms
+    restore trace   :   convolved (CPU, its tiles) 76 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 679 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 63 ms
+    restore trace   :   convolved (CPU, its tiles) 42 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 526 ms
+
+p2-off-unset-first cpu_load=16 2026-12-22 18:54:41
+    fold trace      : 6.91 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      5.09 s over    14 (363.8 ms each)
+                      upload (stage)                       0.95 s over    14 (67.9 ms each)
+                      probe submit                         0.01 s over    14 (0.5 ms each)
+                      probe collect                        0.20 s over    14 (14.1 ms each)
+                      fold submit                          0.02 s over    14 (1.4 ms each)
+                      luma hand-off                        0.00 s over    14 (0.0 ms each)
+                      decoder threads decoding            24.11 s over    14 (1721.8 ms each)
+                      decoder threads idle                 0.00 s over    18 (0.0 ms each)
+                        of which member 1's decode         2.35 s over    14 (167.9 ms each)
+                        of which identity                  0.00 s over    14 (0.2 ms each)
+                        of which members 2-4              20.15 s over    14 (1439.3 ms each)
+                        of which highlight planning        1.60 s over    14 (114.4 ms each)
+                      device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                      totals read back                     0.50 s over     2 (250.2 ms each)
+                      highlight planning (fold thread)     0.05 s over    14 (3.5 ms each)
+                          of which group checks           14.72 s over    42 (350.4 ms each)
+                      hl: companion get (load/wait)        0.00 s over    28 (0.0 ms each)
+                      hl: companion decode+judge           5.35 s over    14 (381.8 ms each)
+                      hl:   RAW files (comp+rungs)         2.13 s over    14 (152.2 ms each)
+                      hl:   group measurements             2.77 s over    14 (198.1 ms each)
+                      hl:   rebuild (N11)                  0.28 s over     9 (31.1 ms each)
+                      hl: data ratio                       0.11 s over    28 (3.8 ms each)
+                      hl: shift measured                   1.15 s over    14 (82.0 ms each)
+                      hl: brightness map                   0.22 s over    14 (15.9 ms each)
+                      hl: ratio fit                        0.15 s over    14 (10.8 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.04 s over     4 (9.7 ms each)
+                          of which windows estimator       8.31 s over    14 (593.5 ms each)
+                          of which witness at windows' offsets     0.77 s over    14 (55.2 ms each)
+    fold trace      : 37.62 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     31.17 s over   107 (291.3 ms each)
+                      upload (stage)                       4.88 s over   107 (45.6 ms each)
+                      probe submit                         0.04 s over   107 (0.3 ms each)
+                      probe collect                        0.17 s over   107 (1.5 ms each)
+                      fold submit                          0.16 s over   107 (1.5 ms each)
+                      luma hand-off                        0.00 s over   107 (0.0 ms each)
+                      decoder threads decoding           145.53 s over   107 (1360.1 ms each)
+                      decoder threads idle                 0.00 s over   111 (0.0 ms each)
+                        of which member 1's decode        12.80 s over   107 (119.6 ms each)
+                        of which identity                  0.02 s over   107 (0.2 ms each)
+                        of which members 2-4             124.71 s over   107 (1165.5 ms each)
+                        of which highlight planning        8.00 s over   107 (74.7 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.41 s over     1 (412.1 ms each)
+                      admission maps (collect, write)      0.00 s over   216 (0.0 ms each)
+                      highlight planning (fold thread)     0.39 s over   107 (3.7 ms each)
+                          of which group checks           74.00 s over   226 (327.4 ms each)
+                      hl: companion get (load/wait)        0.00 s over   214 (0.0 ms each)
+                      hl: companion decode+judge          13.31 s over    51 (261.0 ms each)
+                      hl:   RAW files (comp+rungs)         7.10 s over    51 (139.2 ms each)
+                      hl:   group measurements             5.14 s over    51 (100.9 ms each)
+                      hl:   rebuild (N11)                  0.65 s over    30 (21.7 ms each)
+                      hl: data ratio                       0.77 s over   214 (3.6 ms each)
+                      hl: shift measured                   3.35 s over    40 (83.8 ms each)
+                      hl: shift awaited                    0.89 s over     6 (148.4 ms each)
+                      hl: brightness map                   1.93 s over    93 (20.8 ms each)
+                      hl: ratio fit                        1.34 s over    93 (14.4 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.38 s over    26 (14.7 ms each)
+                      member-1 plan: submit (fold thread)     0.24 s over   107 (2.3 ms each)
+                      member-1 plan: read + record (pool)     0.12 s over   107 (1.1 ms each)
+                          of which windows estimator      52.85 s over    93 (568.2 ms each)
+                          of which witness at windows' offsets     4.80 s over    92 (52.2 ms each)
+    restore trace   : tile spectra 453 ms
+    restore trace   : fits and kernel design 75 ms
+    restore trace   : highlight guard 132 ms
+    restore trace   :   body blocks 14 ms
+    restore trace   :   split 31 ms
+    restore trace   :   convolved (CPU, its tiles) 343 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 953 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 34 ms
+    restore trace   :   convolved (CPU, its tiles) 332 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 891 ms
+    restore trace   :   body blocks 13 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 100 ms
+    restore trace   :   written 21 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 575 ms
+
+typ-off-unset-first cpu_load=8 2026-12-22 18:55:54
+    fold trace      : 5.05 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes      3.18 s over     8 (397.7 ms each)
+                      upload (stage)                       0.83 s over     8 (103.8 ms each)
+                      probe submit                         0.00 s over     8 (0.3 ms each)
+                      probe collect                        0.12 s over     8 (14.9 ms each)
+                      fold submit                          0.01 s over     8 (1.7 ms each)
+                      luma hand-off                        0.00 s over     8 (0.0 ms each)
+                      decoder threads decoding            17.86 s over     8 (2232.3 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         1.59 s over     8 (199.0 ms each)
+                        of which identity                  0.00 s over     8 (0.2 ms each)
+                        of which members 2-4              13.05 s over     8 (1631.4 ms each)
+                        of which highlight planning        3.21 s over     8 (401.8 ms each)
+                      device draining queued fold work     0.06 s over     2 (31.3 ms each)
+                      totals read back                     0.71 s over     2 (353.9 ms each)
+                      highlight planning (fold thread)     0.03 s over     8 (4.2 ms each)
+                          of which group checks           13.45 s over    32 (420.3 ms each)
+                      hl: companion get (load/wait)        0.75 s over    16 (46.7 ms each)
+                      hl: companion decode+judge          10.44 s over     8 (1304.6 ms each)
+                      hl:   RAW files (comp+rungs)         3.26 s over    16 (204.0 ms each)
+                      hl:   group measurements             4.44 s over    16 (277.4 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              2.14 s over     8 (267.7 ms each)
+                      hl:     of which rung measure        1.49 s over     8 (186.7 ms each)
+                      hl: data ratio                       0.08 s over    16 (5.2 ms each)
+                      hl: shift measured                   0.70 s over     8 (87.0 ms each)
+                      hl: brightness map                   0.14 s over     8 (17.3 ms each)
+                      hl: ratio fit                        1.57 s over     8 (196.0 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.01 s over     1 (7.7 ms each)
+                          of which windows estimator       5.98 s over     8 (747.5 ms each)
+                          of which witness at windows' offsets     0.59 s over     8 (73.7 ms each)
+    fold trace      : 26.55 s of fold (STREHL_FOLD_TRACE)
+                      fold thread waiting for decodes     21.90 s over    64 (342.3 ms each)
+                      upload (stage)                       3.40 s over    64 (53.2 ms each)
+                      probe submit                         0.03 s over    64 (0.4 ms each)
+                      probe collect                        0.06 s over    64 (0.9 ms each)
+                      fold submit                          0.24 s over    64 (3.7 ms each)
+                      luma hand-off                        0.00 s over    64 (0.0 ms each)
+                      decoder threads decoding           101.98 s over    64 (1593.5 ms each)
+                      decoder threads idle                 0.00 s over    68 (0.0 ms each)
+                        of which member 1's decode         9.12 s over    64 (142.6 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              80.32 s over    64 (1255.0 ms each)
+                        of which highlight planning       12.53 s over    64 (195.7 ms each)
+                      device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                      totals read back                     0.38 s over     1 (379.6 ms each)
+                      admission maps (collect, write)      0.00 s over   130 (0.0 ms each)
+                      highlight planning (fold thread)     0.27 s over    64 (4.2 ms each)
+                          of which group checks           53.36 s over   160 (333.5 ms each)
+                      hl: companion get (load/wait)        0.00 s over   128 (0.0 ms each)
+                      hl: companion decode+judge          21.37 s over    27 (791.4 ms each)
+                      hl:   RAW files (comp+rungs)         7.68 s over    54 (142.3 ms each)
+                      hl:   group measurements             6.97 s over    54 (129.1 ms each)
+                      hl:   rebuild (N11)                  1.02 s over     8 (128.1 ms each)
+                      hl:   ladder fuse (N13)              4.70 s over    27 (173.9 ms each)
+                      hl:     of which rung measure        2.94 s over    27 (109.0 ms each)
+                      hl: data ratio                       0.54 s over   128 (4.3 ms each)
+                      hl: shift measured                   2.13 s over    24 (88.6 ms each)
+                      hl: shift awaited                    0.16 s over     3 (54.9 ms each)
+                      hl: brightness map                   1.29 s over    56 (23.1 ms each)
+                      hl: ratio fit                        8.59 s over    56 (153.4 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.23 s over    11 (21.3 ms each)
+                      member-1 plan: submit (fold thread)     0.09 s over    64 (1.4 ms each)
+                      member-1 plan: read + record (pool)     0.04 s over    64 (0.7 ms each)
+                          of which windows estimator      35.35 s over    56 (631.3 ms each)
+                          of which witness at windows' offsets     3.24 s over    56 (57.9 ms each)
+    restore trace   : tile spectra 26 ms
+    restore trace   : fits and kernel design 72 ms
+    restore trace   : highlight guard 48 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 28 ms
+    restore trace   :   convolved (CPU, its tiles) 64 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 846 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 11 ms
+    restore trace   :   convolved (CPU, its tiles) 68 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 510 ms
+    restore trace   :   body blocks 23 ms
+    restore trace   :   split 63 ms
+    restore trace   :   convolved (CPU, its tiles) 43 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 497 ms
+
+typ-cpu-unset-second cpu_load=3 2026-12-22 18:56:45
+    fold trace      : 31.15 s of fold (STREHL_FOLD_TRACE)
+                      decoder threads decoding            12.98 s over     8 (1622.2 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         2.29 s over     8 (286.6 ms each)
+                        of which identity                  0.00 s over     8 (0.3 ms each)
+                        of which members 2-4               3.44 s over     8 (429.6 ms each)
+                        of which highlight planning        7.25 s over     8 (905.7 ms each)
+                      totals read back                     0.49 s over     2 (242.5 ms each)
+                      hl: companion get (load/wait)        3.20 s over    16 (199.9 ms each)
+                      hl: companion decode+judge           8.83 s over     8 (1103.6 ms each)
+                      hl:   RAW files (comp+rungs)         2.96 s over    16 (184.9 ms each)
+                      hl:   group measurements             0.06 s over    16 (4.1 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.1 ms each)
+                      hl:   ladder fuse (N13)              4.19 s over     8 (523.8 ms each)
+                      hl:     of which rung measure        3.06 s over     8 (382.8 ms each)
+                      hl: data ratio                       0.15 s over    16 (9.3 ms each)
+                      hl: shift measured                   1.91 s over     8 (239.0 ms each)
+                      hl: brightness map                   0.42 s over    16 (26.5 ms each)
+                      hl: ratio fit                        1.79 s over     8 (224.1 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.02 s over     1 (21.6 ms each)
+    fold trace      : 244.69 s of fold (STREHL_FOLD_TRACE)
+                      decoder threads decoding            41.26 s over    64 (644.7 ms each)
+                      decoder threads idle               809.91 s over    68 (11910.4 ms each)
+                        of which member 1's decode         3.22 s over    64 (50.3 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              16.58 s over    64 (259.1 ms each)
+                        of which highlight planning       21.45 s over    64 (335.1 ms each)
+                      hl: companion get (load/wait)       10.42 s over   128 (81.4 ms each)
+                      hl: companion decode+judge          58.30 s over    58 (1005.1 ms each)
+                      hl:   RAW files (comp+rungs)        37.00 s over   116 (319.0 ms each)
+                      hl:   group measurements             0.13 s over   116 (1.1 ms each)
+                      hl:   rebuild (N11)                  3.60 s over    15 (239.7 ms each)
+                      hl:   ladder fuse (N13)             12.66 s over    58 (218.2 ms each)
+                      hl:     of which rung measure        3.74 s over    58 (64.5 ms each)
+                      hl: data ratio                       0.34 s over   128 (2.7 ms each)
+                      hl: shift measured                   1.79 s over    24 (74.7 ms each)
+                      hl: shift awaited                    1.20 s over     3 (400.8 ms each)
+                      hl: brightness map                   3.73 s over   120 (31.1 ms each)
+                      hl: ratio fit                        6.32 s over    56 (112.9 ms each)
+                      glint layer: frame weights (prep)     2.03 s over    64 (31.8 ms each)
+                      glint layer: add (fold thread)       5.00 s over    64 (78.1 ms each)
+    restore trace   : tile spectra 23 ms
+    restore trace   : fits and kernel design 71 ms
+    restore trace   : highlight guard 48 ms
+    restore trace   :   body blocks 7 ms
+    restore trace   :   split 10 ms
+    restore trace   :   convolved (CPU, its tiles) 72 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 1008 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 10 ms
+    restore trace   :   convolved (CPU, its tiles) 64 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 793 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 13 ms
+    restore trace   :   convolved (CPU, its tiles) 36 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 500 ms
+
+typ-cpu-both-second cpu_load=17 2026-12-22 19:01:39
+    fold trace      : 29.75 s of fold (STREHL_FOLD_TRACE)
+                      decoder threads decoding            12.67 s over     8 (1583.2 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         0.72 s over     8 (90.5 ms each)
+                        of which identity                  0.00 s over     8 (0.2 ms each)
+                        of which members 2-4               3.72 s over     8 (464.6 ms each)
+                        of which highlight planning        8.22 s over     8 (1027.9 ms each)
+                      totals read back                     0.40 s over     2 (199.7 ms each)
+                      hl: companion get (load/wait)        3.99 s over    16 (249.4 ms each)
+                      hl: companion decode+judge           8.69 s over     8 (1086.2 ms each)
+                      hl:   RAW files (comp+rungs)         3.61 s over    16 (225.8 ms each)
+                      hl:   group measurements             0.05 s over    16 (3.3 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              3.69 s over     8 (461.5 ms each)
+                      hl:     of which rung measure        2.38 s over     8 (297.3 ms each)
+                      hl: data ratio                       0.09 s over    16 (5.7 ms each)
+                      hl: shift measured                   1.67 s over     8 (209.3 ms each)
+                      hl: brightness map                   0.44 s over    16 (27.7 ms each)
+                      hl: ratio fit                        1.62 s over     8 (202.4 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.03 s over     1 (32.2 ms each)
+                        of which site hits (P2)            0.51 s over     8 (63.5 ms each)
+    fold trace      : 241.57 s of fold (STREHL_FOLD_TRACE)
+                      decoder threads decoding            40.31 s over    64 (629.8 ms each)
+                      decoder threads idle               797.94 s over    68 (11734.4 ms each)
+                        of which member 1's decode         3.65 s over    64 (57.0 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              17.96 s over    64 (280.7 ms each)
+                        of which highlight planning       18.68 s over    64 (291.9 ms each)
+                      hl: companion get (load/wait)        5.16 s over   128 (40.3 ms each)
+                      hl: companion decode+judge          53.05 s over    58 (914.7 ms each)
+                      hl:   RAW files (comp+rungs)        34.92 s over   116 (301.1 ms each)
+                      hl:   group measurements             0.09 s over   116 (0.8 ms each)
+                      hl:   rebuild (N11)                  3.25 s over    15 (216.6 ms each)
+                      hl:   ladder fuse (N13)             11.70 s over    58 (201.7 ms each)
+                      hl:     of which rung measure        3.84 s over    58 (66.2 ms each)
+                      hl: data ratio                       0.39 s over   128 (3.0 ms each)
+                      hl: shift measured                   3.00 s over    32 (93.8 ms each)
+                      hl: shift awaited                    0.59 s over     2 (293.0 ms each)
+                      hl: brightness map                   3.84 s over   128 (30.0 ms each)
+                      hl: ratio fit                        7.90 s over    64 (123.5 ms each)
+                      glint layer: frame weights (prep)     2.52 s over    64 (39.3 ms each)
+                      glint layer: add (fold thread)       5.03 s over    64 (78.6 ms each)
+                        of which site hits (P2)            2.38 s over    64 (37.2 ms each)
+    restore trace   : tile spectra 23 ms
+    restore trace   : fits and kernel design 71 ms
+    restore trace   : highlight guard 48 ms
+    restore trace   :   body blocks 10 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 69 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 975 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 10 ms
+    restore trace   :   convolved (CPU, its tiles) 65 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 797 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 27 ms
+    restore trace   :   convolved (CPU, its tiles) 33 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 519 ms
+
+typ-cpu-specks-second cpu_load=3 2026-12-22 19:06:33
+    fold trace      : 29.52 s of fold (STREHL_FOLD_TRACE)
+                      decoder threads decoding            11.49 s over     8 (1436.2 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         0.66 s over     8 (83.0 ms each)
+                        of which identity                  0.00 s over     8 (0.2 ms each)
+                        of which members 2-4               4.25 s over     8 (530.6 ms each)
+                        of which highlight planning        6.58 s over     8 (822.4 ms each)
+                      totals read back                     0.40 s over     2 (199.7 ms each)
+                      hl: companion get (load/wait)        2.36 s over    16 (147.2 ms each)
+                      hl: companion decode+judge           7.72 s over     8 (964.5 ms each)
+                      hl:   RAW files (comp+rungs)         3.91 s over    16 (244.3 ms each)
+                      hl:   group measurements             0.07 s over    16 (4.4 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              3.48 s over     8 (435.3 ms each)
+                      hl:     of which rung measure        2.11 s over     8 (263.4 ms each)
+                      hl: data ratio                       0.13 s over    16 (8.3 ms each)
+                      hl: shift measured                   2.21 s over     8 (276.2 ms each)
+                      hl: brightness map                   0.40 s over    16 (25.2 ms each)
+                      hl: ratio fit                        1.73 s over     8 (216.5 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.02 s over     1 (16.5 ms each)
+                        of which site hits (P2)            1.74 s over     8 (217.3 ms each)
+    fold trace      : 241.99 s of fold (STREHL_FOLD_TRACE)
+                      decoder threads decoding            35.84 s over    64 (559.9 ms each)
+                      decoder threads idle               803.00 s over    68 (11808.8 ms each)
+                        of which member 1's decode         3.04 s over    64 (47.5 ms each)
+                        of which identity                  0.01 s over    64 (0.2 ms each)
+                        of which members 2-4              16.15 s over    64 (252.3 ms each)
+                        of which highlight planning       16.63 s over    64 (259.9 ms each)
+                      hl: companion get (load/wait)        7.32 s over   128 (57.2 ms each)
+                      hl: companion decode+judge          53.40 s over    58 (920.6 ms each)
+                      hl:   RAW files (comp+rungs)        35.04 s over   116 (302.1 ms each)
+                      hl:   group measurements             0.08 s over   116 (0.7 ms each)
+                      hl:   rebuild (N11)                  3.17 s over    15 (211.3 ms each)
+                      hl:   ladder fuse (N13)             11.24 s over    58 (193.8 ms each)
+                      hl:     of which rung measure        3.75 s over    58 (64.7 ms each)
+                      hl: data ratio                       0.36 s over   127 (2.8 ms each)
+                      hl: shift measured                   1.76 s over    24 (73.2 ms each)
+                      hl: shift awaited                    0.44 s over     2 (221.8 ms each)
+                      hl: brightness map                   3.24 s over   119 (27.2 ms each)
+                      hl: ratio fit                        6.41 s over    56 (114.5 ms each)
+                      glint layer: frame weights (prep)     2.81 s over    64 (44.0 ms each)
+                      glint layer: add (fold thread)       5.04 s over    64 (78.8 ms each)
+                        of which site hits (P2)            1.46 s over    64 (22.7 ms each)
+    restore trace   : tile spectra 32 ms
+    restore trace   : fits and kernel design 115 ms
+    restore trace   : highlight guard 47 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 67 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 981 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 10 ms
+    restore trace   :   convolved (CPU, its tiles) 65 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 802 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 20 ms
+    restore trace   :   convolved (CPU, its tiles) 30 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 508 ms
+
+typ-cpu-hot-second cpu_load=0 2026-12-22 19:11:26
+    fold trace      : 29.66 s of fold (STREHL_FOLD_TRACE)
+                      decoder threads decoding            12.02 s over     8 (1503.0 ms each)
+                      decoder threads idle                 0.00 s over    12 (0.0 ms each)
+                        of which member 1's decode         0.76 s over     8 (94.5 ms each)
+                        of which identity                  0.00 s over     8 (0.3 ms each)
+                        of which members 2-4               3.31 s over     8 (414.2 ms each)
+                        of which highlight planning        7.95 s over     8 (993.9 ms each)
+                      totals read back                     0.40 s over     2 (199.8 ms each)
+                      hl: companion get (load/wait)        4.79 s over    16 (299.2 ms each)
+                      hl: companion decode+judge           8.66 s over     8 (1082.5 ms each)
+                      hl:   RAW files (comp+rungs)         4.14 s over    16 (258.9 ms each)
+                      hl:   group measurements             0.04 s over    16 (2.4 ms each)
+                      hl:   rebuild (N11)                  0.00 s over     1 (0.0 ms each)
+                      hl:   ladder fuse (N13)              3.09 s over     8 (385.8 ms each)
+                      hl:     of which rung measure        2.17 s over     8 (271.8 ms each)
+                      hl: data ratio                       0.08 s over    16 (5.2 ms each)
+                      hl: shift measured                   1.36 s over     8 (170.2 ms each)
+                      hl: brightness map                   0.35 s over    16 (21.7 ms each)
+                      hl: ratio fit                        1.56 s over     8 (195.0 ms each)
+                      member-1 plan: member 1 kept (decoder)     0.01 s over     1 (15.0 ms each)
+    fold trace      : 237.68 s of fold (STREHL_FOLD_TRACE)
+                      decoder threads decoding            37.70 s over    64 (589.1 ms each)
+                      decoder threads idle               785.42 s over    68 (11550.2 ms each)
+                        of which member 1's decode         2.87 s over    64 (44.8 ms each)
+                        of which identity                  0.02 s over    64 (0.2 ms each)
+                        of which members 2-4              16.64 s over    64 (259.9 ms each)
+                        of which highlight planning       18.18 s over    64 (284.1 ms each)
+                      hl: companion get (load/wait)        5.36 s over   128 (41.8 ms each)
+                      hl: companion decode+judge          51.26 s over    58 (883.9 ms each)
+                      hl:   RAW files (comp+rungs)        34.96 s over   116 (301.3 ms each)
+                      hl:   group measurements             0.08 s over   116 (0.7 ms each)
+                      hl:   rebuild (N11)                  3.01 s over    15 (200.9 ms each)
+                      hl:   ladder fuse (N13)             10.16 s over    58 (175.2 ms each)
+                      hl:     of which rung measure        2.39 s over    58 (41.3 ms each)
+                      hl: data ratio                       0.35 s over   128 (2.8 ms each)
+                      hl: shift measured                   1.89 s over    32 (59.0 ms each)
+                      hl: shift awaited                    1.10 s over     2 (548.4 ms each)
+                      hl: brightness map                   3.28 s over   128 (25.6 ms each)
+                      hl: ratio fit                        8.43 s over    64 (131.7 ms each)
+                      glint layer: frame weights (prep)     2.80 s over    64 (43.8 ms each)
+                      glint layer: add (fold thread)       4.97 s over    64 (77.7 ms each)
+    restore trace   : tile spectra 28 ms
+    restore trace   : fits and kernel design 71 ms
+    restore trace   : highlight guard 48 ms
+    restore trace   :   body blocks 4 ms
+    restore trace   :   split 23 ms
+    restore trace   :   convolved (CPU, its tiles) 71 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 928 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 9 ms
+    restore trace   :   convolved (CPU, its tiles) 66 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 795 ms
+    restore trace   :   body blocks 3 ms
+    restore trace   :   split 21 ms
+    restore trace   :   convolved (CPU, its tiles) 29 ms
+    restore trace   :   written 3 ms
+    restore trace   : a channel's restoration, noise-gated, then the glint layer's tiles 527 ms

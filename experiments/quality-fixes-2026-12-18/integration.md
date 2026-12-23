@@ -1368,7 +1368,7 @@ The points above and in sections 35 and 38 are hunt log entries Q72 to Q75.
 
 Branch `impl/qf-c24`, made from main of 2026-12-22 (`24641cb80`). All three lanes are off when their switches are
 unset. Not part of it: `STREHL_HIGHLIGHT_VARIANCE` and `STREHL_PYRAMID_COARSE_LIMIT`.
-**Not a candidate yet:** no whole test suite, clippy, CPU-fold render, timing or package has been made (section 46).
+**Not a candidate yet:** the whole test suites, clippy, the desktop checks and the package are still to come (section 48).
 
 ## 42. What was taken, and what was added
 
@@ -1379,7 +1379,7 @@ unset. Not part of it: `STREHL_HIGHLIGHT_VARIANCE` and `STREHL_PYRAMID_COARSE_LI
 | `4e30f2617` | the light warning: `a1475015a` against `343247a60`, unchanged |
 | `7351f6aaa` | a test: hot sites are repaired before the speck test reads the samples |
 | `0f474f2cd` | the speck switch named in the keys of two kept measurements |
-| `0ef198b79` | stage 2b: harder keys and two unkept files under a trial switch (section 45), **not yet reviewed** |
+| `0ef198b79` | stage 2b: harder keys and two unkept files under a trial switch (section 45), reviewed fit |
 
 - One file conflicted: the module list of `strehl-core/src/lib.rs`. Both lanes' lines are kept.
 - **Order test** (MEASURED): it passes as written. With the two repairs swapped it fails (a sample is left between
@@ -1476,7 +1476,11 @@ input was unchanged afterwards. The lowest available memory was 25.0 GB, over th
   with hot sites, the ringed dot goes with specks, and both go with both. One crop holds a trail and a dot together.
   No new mark was seen in the three.
 
-## 45. Stage 2b, harder keys, on-path only (`0ef198b79`; it changes reviewed lane code and is NOT YET REVIEWED)
+## 45. Stage 2b, harder keys, on-path only (`0ef198b79`)
+
+**Independently read: fit for the package as it is, with both switches off by default** (the addendum "Stage 2b" to
+`reviews/qf-specks.md`, `2dd8daa42`, on the review's branch). With both unset no key, file or picture can move. What the
+reader wants before a default is in section 48.
 
 Asked for by the reader of section 43 and by the root. Every point acts **only when a switch is on**. With both unset
 the kept keys are the same text as before: the added part is empty (tests; the plain key of the fields is checked).
@@ -1531,11 +1535,110 @@ the kept keys are the same text as before: the added part is empty (tests; the p
 plan is measured on the rebuilt frame under a key that does not name the assembly, with specks unset too. Both
 settings are off by default.
 
-## 46. Owed
+## 46. Stage 4, timings (rule 51; MEASURED; `time24.py`, `timing-1.txt` to `timing-3.txt`, `results/timings.txt`)
 
-- **First: an independent read of `0ef198b79`.**
-- Check h: two CPU-fold renders of the green-gold scarab at the round's limits, `704a43aa` expected (`stage2-cpu.txt`).
-  `79f7d1b2`, seen in the reviews, belongs to other memory limits.
-- Tests, clippy and fmt against main; timings (rule 51); the desktop checks; the package.
-- **Before either switch is on by default:** decide whether a fit made with a switch on may be kept again, and must
-  then say so (`optical-cutoffs.json`, `optical-restore-choices.json`).
+Run on 2026-12-22 from 18:29 to 19:16 on the root's word, under its quiet flag. 33 device-fold renders, one `strehl
+follow` and 4 CPU-fold renders, one at a time, with nothing else of the round running and no input at the PC.
+
+- **Program:** the build of `0ef198b79` for every arm (`strehl.exe` `b6617acf...`). For the cost of off, candidate 23's
+  package (`strehl-cli.exe` `54092a1e...`).
+- **Settings:** those of section 44 with `STREHL_FOLD_TRACE=1`. A first render starts on an empty cache of its own, the
+  second uses the same cache.
+- **Stacks:** the jewel beetle's pass 2 (107 planes; 648,885 speck candidates; 3,782 hot sites) and night 11's close-up
+  (64 planes; 955,507; 6,225).
+- **The right thing was timed:** every master with a known value is equal. "Against unset" is against the mean of all
+  unset runs of that stack and pass.
+
+| Device fold | Beetle, first | Beetle, second | Close-up, first | Close-up, second |
+| --- | --- | --- | --- | --- |
+| candidate 23 | 70.8 s | 28.2 s | 50.3 s | 18.9 s |
+| unset | 73.6, 70.0, 71.5 s | 29.0, 28.3, 28.6 s | 51.8, 50.1, 49.4 s | 19.1, 19.0 s |
+| hot sites | 75.5 s (+3.8, +5 %) | 28.2, 29.0 s (0.0) | 54.0 s (+3.6, +7 %) | 19.1 s (0.0) |
+| specks | 91.3 s (+19.6, +27 %) | 29.4, 30.3 s (+1.2, +4 %) | 53.0 s (+2.6, +5 %) | 20.3 s (+1.2, +7 %) |
+| both | 96.6 s (+24.9, +35 %) | 30.3, 30.3 s (+1.7, +6 %) | 57.3 s (+6.9, +14 %) | 20.4 s (+1.4, +8 %) |
+
+- **The spread:** the three unset first renders lie within 3.6 s (beetle) and 2.5 s (close-up), the second renders
+  within 0.7 and 0.1 s. With one run per arm, the first-render cost of hot sites is only just outside that.
+- **Off costs nothing that shows.** Candidate 24 unset less candidate 23: +0.9, +0.4, 0.0 and +0.1 s (first and second
+  render of the beetle, then of the close-up). There is one run of candidate 23 a cell, so on a first render a cost under
+  about 1 s could not be seen.
+- **Memory:** peak working set 12.2 to 16.3 GB, private 27.7 to 34.2 GB, with no order between the arms. Lowest free
+  memory 33.3 GB. The fold's device memory is 5,121 MB, as before.
+- **Load of other processes:** median 34 to 223 % of one core.
+
+**Specks, first render: not in proportion to the work.** 18 of the beetle's 20 s are in one stage, "reference tiles": the
+lens restoration gathers frames again over the rows of its in-focus tiles.
+
+| Reference tiles | Frames | Unset | Specks | Decoding, unset | Decoding, specks |
+| --- | --- | --- | --- | --- | --- |
+| beetle | 51 | 7.3 s | 25.2 s | 7.3 thread-seconds | 43.1 thread-seconds |
+| close-up | 6 | 3.1 s | 5.2 s | 0.5 thread-seconds | 4.8 thread-seconds |
+
+The cause (VERIFIED by reading): with the switch on, `RawPyramidSource::decode_rows` decodes and tests the whole group,
+where an unset render decodes only the rows it needs. Two mends are open: test only the rows needed there, or keep the
+repairs already found in the fold and apply them. No code was changed. A second render skips the stage (0 frames).
+The test itself is about 10 s of decoder-thread work spread over the threads, on either render; that part is in proportion.
+
+**Hot sites after another render** (beetle, one run each):
+
+| Render | Wall | Group measurements in the main pass, reused / made |
+| --- | --- | --- |
+| hot sites, after an unset render, cache kept | 64.2 s | 0 / 267 |
+| `strehl follow` on the whole capture | 40.0 s | |
+| unset, after `follow` | 63.1 s | 133 / 93 |
+| hot sites, after `follow` | 71.6 s (+8.5, +13 %) | 0 / 267 |
+
+- Turning the switch on over an old cache costs one full measurement of the groups: 64 s where an unset second render
+  takes 29 s.
+- After `follow`, the usual path of a new capture, the switch costs more than on an empty cache, because the checker
+  measures before a map exists and the main pass cannot take those records. `qf-hotsites.md`, section 9, says how
+  the records could be shared.
+
+**CPU fold, close-up, second renders** (on copies of the device renders' caches; one run each):
+
+| Arm | Wall | Master | Device fold's master |
+| --- | --- | --- | --- |
+| unset | 292.2 s | `cc01f466981193a7` | equal |
+| both | 291.6 s | `6f61e53f76266555` | equal |
+| specks | 291.4 s | `1143ce81ee43486a` | equal |
+| hot sites | 283.4 s | `b4032149b7172445` | equal |
+
+- No cost shows. Hot sites cannot make a render faster, so the 9 s are spread, and a smaller cost would not be seen.
+- Each switch, and both together, give the device fold's exact picture on the CPU fold.
+- Peak working set 30.9 GB, private 31.8 GB, lowest free memory 19.0 GB.
+- **Not timed:** a first render on the CPU fold, a single-shot stack, `follow` followed by specks, and the desktop's
+  smoothness.
+
+One entry of the log is not a result: `typ-cpu-unset-second` of 18:51, 0.2 s, exit 15. It was stopped by hand to put the
+runs of candidate 23 first, and run again.
+
+## 47. Check h, the CPU fold: met on the close-up, not run on the green-gold scarab
+
+- **What it was for is shown by the CPU-fold renders of section 46.** With the switches unset the CPU fold gives `cc01f466`
+  on night 11's close-up. That is the device fold's value, and the value candidate 23's own program gave on that stack
+  the same day (on the device fold). Each switch, and both together, give the device fold's exact picture.
+- **The green-gold scarab was not finished.** A first try (18:21, before the timings, with other work on the PC) was
+  stopped by the 10 GB memory watchdog at plane 25 of 135, with 7.7 GB free. A second (19:16) was stopped in its first
+  minute on the root's word. Neither wrote a master. Its 135 planes on the CPU fold are at the edge of this PC's memory
+  beside any other work, and a second stack would add little.
+
+## 48. Owed
+
+- Tests, clippy and fmt against main; the desktop checks; the package.
+- Timings not made: section 46, "Not timed".
+
+**Before either switch is on by default:**
+
+1. **Specks: the stage "reference tiles"** decodes and tests whole groups on a first render (section 46: 7.3 s against
+   25.2 s on the beetle, 7.3 against 43.1 thread-seconds of decoding). Test only the rows needed there, or keep the
+   repairs already found in the fold.
+2. **Hot sites: share the group measurements made before the repair**, so that a render after `strehl follow` or after an
+   unset render can use them (section 46: +8.5 s after `follow`, and a full measurement when the switch is turned on).
+3. The member-1 plan's key takes the settings that move the group check (every `STREHL_*` setting, as the kept
+   refinement does) and the other files of incomplete or other-sized groups (the reader).
+4. The highlight plan journal's key takes the program's hash. It changes every unset key once, so it is a change of its
+   own, after the package (the reader).
+5. Decide whether a fit made with a switch on may be kept; the files must then say so (`optical-cutoffs.json`,
+   `optical-restore-choices.json`).
+6. Until then every render with a switch on has a `STREHL_CACHE_DIR` of its own.
+7. What the two lanes' own records and reviews ask for, the ground key's side effect of hot sites among it.

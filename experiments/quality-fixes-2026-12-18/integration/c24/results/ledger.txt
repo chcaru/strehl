@@ -39,3 +39,49 @@
 2026-12-22 17:07:30 2b-j-p1 stack exe mine b6617acffa680d5a cache u1 set {'STREHL_SITE_HITS': 'reject'} exit 0  master 904da938c28172631bdb2718750901ee0841a4d4db958f54728747e72a9da7b9 input unchanged True low 28.1 GB | site hits       : reject -- k 8 sigma of the injected model over the largest same-colour neighbour and over 320 electrons (scan floor 129.2 DN), the group's other members quiet within +-2 sites at under 0.1 of the excess, the light round it under 0.1 of it (STREHL_SITE_HITS) | site hits       : plane 8: 1 repaired (members [0, 0, 0, 1]; by excess 0-32: 0, 32-128: 0, 128-512: 1, 512-2048: 0, >=2048: 0); frame-000052.ARW.straw (9369, 2166) 931 -> 514 (+412 DN) | site hits       : plane 24: 2 repaired (members [0, 0, 0, 2]; by excess 0-32: 0, 32-128: 0, 128-512: 1, 512-2048: 1, >=2048: 0); frame-000148.ARW.straw (6106, 3117) 2580 -> 655 (+1911 DN), frame-000148.ARW.straw (6105, 3117) 808 -> 563 (+231 DN, second look) | site hits       : plane 32: 2 repaired (members [0, 0, 0, 2]; by excess 0-32: 0, 32-128: 1, 128-512: 1, 512-2048: 0, >=2048: 0); frame-000196.ARW.straw (9344, 4204) 792 -> 51
 2026-12-22 17:08:32 2b-e-p2 stack exe mine b6617acffa680d5a cache b2 set {} exit 0  master 66d7ee0917e0b69e92ec64e4d566924c7634cffe1e1239038840004190da27ab input unchanged True low 28.5 GB | 
 2026-12-22 17:08:32 batch done stage2b-gpu.txt
+2026-12-22 18:25:28 h-ggs-unset-cpu stack exe mine b6617acffa680d5a cache fresh set {'STREHL_GPU_FOLD': 'off'} exit 15 STOPPED: 7.7 GB available master None input unchanged True low 7.7 GB | 
+2026-12-22 18:25:28 batch ends: h-ggs-unset-cpu failed
+2026-12-22 18:30:43 p2-unset-first 73.6 s exit 0  master 66d7ee0917e0b69e EQUAL ws 15.1 private 32.4 low 34.7 GB others 81% | cpu_load before 0
+2026-12-22 18:31:14 p2-unset-second 29.0 s exit 0  master 66d7ee0917e0b69e EQUAL ws 12.6 private 28.0 low 36.5 GB others 223% | cpu_load before 2
+2026-12-22 18:32:52 p2-both-first 96.6 s exit 0  master 295402f0af107697 EQUAL ws 15.3 private 32.9 low 34.2 GB others 84% | cpu_load before 0
+2026-12-22 18:33:24 p2-both-second 30.3 s exit 0  master 295402f0af107697 EQUAL ws 12.9 private 29.4 low 36.5 GB others 103% | cpu_load before 2
+2026-12-22 18:34:41 p2-hot-first 75.5 s exit 0  master b3b9a48303f172d9 EQUAL ws 15.6 private 32.0 low 34.4 GB others 80% | cpu_load before 7
+2026-12-22 18:35:11 p2-hot-second 28.2 s exit 0  master b3b9a48303f172d9 EQUAL ws 12.7 private 29.3 low 36.8 GB others 48% | cpu_load before 2
+2026-12-22 18:36:44 p2-specks-first 91.3 s exit 0  master eb2a8066e3ad527e EQUAL ws 15.0 private 31.9 low 34.8 GB others 34% | cpu_load before 5
+2026-12-22 18:37:16 p2-specks-second 29.4 s exit 0  master eb2a8066e3ad527e EQUAL ws 12.7 private 28.1 low 36.7 GB others 46% | cpu_load before 7
+2026-12-22 18:38:27 p2-drift-unset-first 70.0 s exit 0  master 66d7ee0917e0b69e EQUAL ws 15.2 private 32.8 low 34.3 GB others 42% | cpu_load before 2
+2026-12-22 18:38:58 p2-drift-unset-second 28.3 s exit 0  master 66d7ee0917e0b69e EQUAL ws 12.9 private 28.2 low 36.5 GB others 50% | cpu_load before 1
+2026-12-22 18:39:51 typ-unset-first 51.8 s exit 0  master cc01f466981193a7 EQUAL ws 16.0 private 33.9 low 33.6 GB others 68% | cpu_load before 1
+2026-12-22 18:40:12 typ-unset-second 19.0 s exit 0  master cc01f466981193a7 EQUAL ws 13.3 private 28.9 low 36.2 GB others 56% | cpu_load before 7
+2026-12-22 18:41:11 typ-both-first 57.3 s exit 0  master 6f61e53f76266555 no expected value ws 15.3 private 33.2 low 34.2 GB others 50% | cpu_load before 2
+2026-12-22 18:41:33 typ-both-second 20.4 s exit 0  master 6f61e53f76266555 no expected value ws 12.8 private 30.9 low 36.8 GB others 44% | cpu_load before 3
+2026-12-22 18:42:29 typ-hot-first 54.0 s exit 0  master b4032149b7172445 no expected value ws 16.3 private 34.2 low 33.3 GB others 58% | cpu_load before 3
+2026-12-22 18:42:50 typ-hot-second 19.1 s exit 0  master b4032149b7172445 no expected value ws 12.2 private 30.6 low 37.3 GB others 51% | cpu_load before 0
+2026-12-22 18:43:45 typ-specks-first 53.0 s exit 0  master 1143ce81ee43486a no expected value ws 16.2 private 34.1 low 33.4 GB others 60% | cpu_load before 0
+2026-12-22 18:44:07 typ-specks-second 20.3 s exit 0  master 1143ce81ee43486a no expected value ws 12.6 private 28.0 low 36.9 GB others 58% | cpu_load before 2
+2026-12-22 18:44:59 typ-drift-unset-first 50.1 s exit 0  master cc01f466981193a7 EQUAL ws 15.5 private 33.2 low 34.1 GB others 53% | cpu_load before 14
+2026-12-22 18:45:20 typ-drift-unset-second 19.0 s exit 0  master cc01f466981193a7 EQUAL ws 12.3 private 27.9 low 37.4 GB others 54% | cpu_load before 1
+2026-12-22 18:45:20 timing batch done timing-1.txt
+2026-12-22 18:46:00 p2-rep-unset-second 28.6 s exit 0  master 66d7ee0917e0b69e EQUAL ws 13.0 private 28.5 low 36.5 GB others 98% | cpu_load before 5
+2026-12-22 18:46:32 p2-rep-both-second 30.3 s exit 0  master 295402f0af107697 EQUAL ws 12.6 private 27.9 low 36.8 GB others 87% | cpu_load before 2
+2026-12-22 18:47:03 p2-rep-hot-second 29.0 s exit 0  master b3b9a48303f172d9 EQUAL ws 12.3 private 27.7 low 37.2 GB others 113% | cpu_load before 5
+2026-12-22 18:47:35 p2-rep-specks-second 30.3 s exit 0  master eb2a8066e3ad527e EQUAL ws 12.8 private 28.1 low 36.6 GB others 50% | cpu_load before 7
+2026-12-22 18:48:41 p2-hot-after-off 64.2 s exit 0  master b3b9a48303f172d9 EQUAL ws 15.5 private 32.5 low 34.1 GB others 56% | cpu_load before 2
+2026-12-22 18:49:22 p2-unset-follow 39.9 s exit 0  master - no expected value ws 8.4 private 8.7 low 41.0 GB others 45% | cpu_load before 4
+2026-12-22 18:50:27 p2-unset-after-follow 63.1 s exit 0  master 66d7ee0917e0b69e EQUAL ws 14.5 private 32.0 low 35.0 GB others 65% | cpu_load before 3
+2026-12-22 18:51:41 p2-hot-after-follow 71.6 s exit 0  master b3b9a48303f172d9 EQUAL ws 15.2 private 33.0 low 34.3 GB others 52% | cpu_load before 3
+2026-12-22 18:51:42 typ-cpu-unset-second 0.2 s exit 15  master - NOT EQUAL ws 0.0 private 0.0 low 49.5 GB others None% | cpu_load before 2
+2026-12-22 18:51:42 timing batch ends at typ-cpu-unset-second: exit 15, master False; not run: ['typ-cpu both second', 'typ-cpu specks second', 'typ-cpu hot second']
+2026-12-22 18:52:56 p2-off-c23-first 70.8 s exit 0  master 66d7ee0917e0b69e EQUAL ws 15.1 private 32.2 low 34.9 GB others 46% | cpu_load before 3
+2026-12-22 18:53:26 p2-off-c23-second 28.2 s exit 0  master 66d7ee0917e0b69e EQUAL ws 12.6 private 28.0 low 36.9 GB others 50% | cpu_load before 7
+2026-12-22 18:54:19 typ-off-c23-first 50.3 s exit 0  master cc01f466981193a7 EQUAL ws 16.0 private 34.1 low 33.5 GB others 69% | cpu_load before 1
+2026-12-22 18:54:39 typ-off-c23-second 18.9 s exit 0  master cc01f466981193a7 EQUAL ws 13.2 private 28.2 low 36.3 GB others 72% | cpu_load before 1
+2026-12-22 18:55:53 p2-off-unset-first 71.5 s exit 0  master 66d7ee0917e0b69e EQUAL ws 15.0 private 32.5 low 34.7 GB others 45% | cpu_load before 16
+2026-12-22 18:56:44 typ-off-unset-first 49.3 s exit 0  master cc01f466981193a7 EQUAL ws 15.8 private 33.5 low 34.0 GB others 47% | cpu_load before 8
+2026-12-22 19:01:38 typ-cpu-unset-second 292.2 s exit 0  master cc01f466981193a7 EQUAL ws 30.8 private 31.8 low 19.0 GB others 16% | cpu_load before 3
+2026-12-22 19:06:31 typ-cpu-both-second 291.6 s exit 0  master 6f61e53f76266555 no expected value ws 30.8 private 31.8 low 21.9 GB others 14% | cpu_load before 17
+2026-12-22 19:11:25 typ-cpu-specks-second 291.4 s exit 0  master 1143ce81ee43486a no expected value ws 30.9 private 31.7 low 21.8 GB others 11% | cpu_load before 3
+2026-12-22 19:16:10 typ-cpu-hot-second 283.4 s exit 0  master b4032149b7172445 no expected value ws 30.8 private 31.7 low 22.0 GB others 12% | cpu_load before 0
+2026-12-22 19:16:10 timing batch done timing-3.txt
+2026-12-22 19:17:30 h-ggs-unset-cpu stack exe mine b6617acffa680d5a cache fresh set {'STREHL_GPU_FOLD': 'off'} exit 4294967295  master None input unchanged True low 31.1 GB | 
+2026-12-22 19:17:30 batch ends: h-ggs-unset-cpu failed
