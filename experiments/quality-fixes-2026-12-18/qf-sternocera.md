@@ -195,7 +195,7 @@ Counted by `checker.py` from the checker's own journal; no capture file was open
 | Light, first frame of a plane against the plane before, median and largest | 0.12 %, 1.3 % | 0.09 %, 0.9 % |
 
 - **No base group slipped.** On the first beetle, at 6 s, 16 to 26 of 107 did. The subject, its framing and the exposure all differ, so the shorter
-  time is a likely cause, not a shown one. The count can fail: ten highlight groups show offsets that are not the nominal ones.
+  time is a likely cause, not a shown one. The count can fail: eleven highlight groups show offsets that are not the nominal ones.
 - **About half of the 1/30 s groups are rated `demote`**, as on the first beetle's highlight groups. Most of that frame is dark, so the measure
   has little to hold on to. What the stack does with them is stage C's to read.
 - **The light** added up over a pass drifts by 5 to 6 %. That sum also holds the change of the scene with focus, so it is not the lamp's own drift.
