@@ -84,6 +84,30 @@ impl StrehlApp {
         }
         let size = [loaded.image.width as f32, loaded.image.height as f32];
         let ppp = ui.ctx().pixels_per_point();
+        if let Some(plate) = self.editor.recipe.plate {
+            // The finished frame has its own view.
+            let photo = [loaded.image.width, loaded.image.height];
+            let native = f64::from(self.editor.viewport.export_scale().unwrap_or(1.0) / ppp);
+            let view = &mut self.editor.develop.plate.export_view;
+            let current = if view
+                .scale()
+                .is_some_and(|scale| (scale / native - 1.0).abs() < 0.02)
+            {
+                Some(1)
+            } else {
+                view.fitted().then_some(0)
+            };
+            let pal = style::StudioPalette::of(ui.ctx());
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                match style::seg(ui, &pal, &["Fit", "Actual pixels"], current) {
+                    Some(0) => view.fit_again(),
+                    Some(_) => view.hold(&plate, photo, None, native),
+                    None => return,
+                }
+                ui.ctx().request_repaint();
+            });
+            return;
+        }
         // Points per photograph pixel now, at 1:1 and when fitted. While the
         // view shows the export's own pixels, 1:1 is one output pixel.
         let scale = image.width() / size[0];
@@ -161,6 +185,9 @@ impl StrehlApp {
                 um_per_px: self.editor.um_per_px,
             });
         self.editor.viewport.want_export(request);
+        if station == Station::Export && self.finished_plate(ui) {
+            return;
+        }
         self.apply_photo_scale_request(ui.ctx());
         if station != Station::Export {
             // The smoothness harness zooms and pans the photograph here.
@@ -213,6 +240,55 @@ impl StrehlApp {
                 .map_or(size, |c| c.output_size(size[0], size[1]));
             station::paint_scale_bar(&painter, frame, &bar, um, out, &palette);
         }
+    }
+
+    /// Export, for a photograph with a plate: the finished frame alone,
+    /// upright, as the file will hold it. False without a plate.
+    fn finished_plate(&mut self, ui: &mut egui::Ui) -> bool {
+        let (Some(plate), Some(loaded), Some((_, clip))) = (
+            self.editor.recipe.plate,
+            self.editor.loaded.as_ref(),
+            self.process_space.edit_mapping(),
+        ) else {
+            return false;
+        };
+        let photo = [loaded.image.width, loaded.image.height];
+        let palette = style::StudioPalette::of(ui.ctx());
+        let canvas = self.process_space.photo_canvas().unwrap_or(clip);
+        let paint = self.editor.photo_paint();
+        let develop = &mut self.editor.develop;
+        let surround = if develop.surround_chosen {
+            develop.surround.colour()
+        } else {
+            palette.surround
+        };
+        if let Some((center, scale, false)) = self.photo_scale_request {
+            let at = [0, 1].map(|i| f64::from(center[i]) * f64::from(photo[i]));
+            let scale = f64::from(scale / ui.ctx().pixels_per_point());
+            develop
+                .plate
+                .export_view
+                .hold(&plate, photo, Some(at), scale);
+            self.photo_scale_request = Some((center, scale as f32, true));
+        }
+        let frame = develop
+            .plate
+            .finished(ui, canvas, &plate, photo, surround, paint.as_ref());
+        let burns = !self.editor.viewport.export_burns_scale_bar()
+            && self
+                .export_preview_settings()
+                .is_some_and(|settings| settings.scale_bar);
+        if burns
+            && let (Some(bar), Some(um)) = (
+                self.editor.recipe.scale_bar.filter(|b| b.enabled),
+                self.editor.um_per_px,
+            )
+        {
+            let size = plate.output_size(photo[0], photo[1]);
+            let painter = ui.painter().with_clip_rect(canvas);
+            station::paint_scale_bar(&painter, frame, &bar, um, size, &palette);
+        }
+        true
     }
 
     /// Develop: Adjust, Layers · n, Versions · n. Export has one tab.

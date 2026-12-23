@@ -233,6 +233,7 @@ fn editor_fixture() -> EditorState {
             warnings: vec![],
             spots: Default::default(),
             relief: Default::default(),
+            plate: Default::default(),
         }),
         ..Default::default()
     }

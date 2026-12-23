@@ -231,6 +231,8 @@ def screenshot(args):
         command.append("--metadata")
     if args.clear_to_ground:
         command.append("--clear-to-ground")
+    if args.crop_tool is not None:
+        command += ["--crop-tool", args.crop_tool]
     for flag, enabled in (("--edit", args.edit), ("--export", args.export), ("--projects", args.projects)):
         if enabled:
             command.append(flag)
@@ -438,6 +440,9 @@ def parser():
                          help="Develop/Export: screen pixels per photograph pixel, 0.01 to 64 (1 is 100 %%)")
     capture.add_argument("--clear-to-ground", action="store_true",
                          help="Develop: the Heal tool in its Clear to ground mode, cleared dust dots ruled")
+    capture.add_argument("--crop-tool", metavar="STATE",
+                         help="Develop: crop and straighten out: open, head, other-head (that end of the "
+                              "outline turned up) or turning=DEG (as while the photograph is turned)")
     capture.add_argument("--png", required=True, type=Path, help="fresh PNG output path")
     capture.add_argument("--metadata", action="store_true", help="open the native camera metadata panel")
     capture.add_argument("--output-dir", type=Path, help="generated results and metadata reports")

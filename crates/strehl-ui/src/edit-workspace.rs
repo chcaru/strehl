@@ -12,6 +12,8 @@ use strehl_edit::{Adjustments, DevelopmentRecipe, LinearImage, RegionAdjustment,
 
 #[path = "edit-magic.rs"]
 mod magic;
+#[path = "edit-plate.rs"]
+pub(crate) mod plate;
 #[path = "edit-recovery.rs"]
 mod recovery;
 #[path = "edit-regions.rs"]
@@ -28,6 +30,8 @@ pub(crate) struct LoadedPhoto {
     pub spots: SpotsLoad,
     /// What the opening found of Relief's file (lane relief).
     pub relief: SpotsLoad,
+    /// What the opening found of the plate's file (lane qf-plate).
+    pub plate: SpotsLoad,
 }
 
 /// What this session knows of a photograph's dots file (lane spot-tool). A
@@ -111,6 +115,16 @@ pub(crate) enum DrawingTool {
     MagicLasso,
 }
 
+/// A capture's own subject outline, in the photograph's 0 to 1.
+pub(crate) type CaptureOutline = Arc<Vec<[f32; 2]>>;
+
+/// What an outline was read from: read again when any of it changes.
+struct OutlineOf {
+    image: std::sync::Weak<LinearImage>,
+    backdrop: Option<strehl_edit::Backdrop>,
+    capture: Option<CaptureOutline>,
+}
+
 #[derive(Default)]
 pub(crate) struct EditorState {
     pub path: Option<PathBuf>,
@@ -176,6 +190,12 @@ pub(crate) struct EditorState {
     pub(crate) um_per_px: Option<f64>,
     /// "Measure the ground": the photograph it runs for and its worker.
     ground: Option<(PathBuf, Task<strehl_edit::GroundKey>)>,
+    /// The outline's worker, and what the outline shown was read from.
+    outline_task: Option<Task<Option<strehl_edit::SubjectOutline>>>,
+    outline_of: Option<OutlineOf>,
+    /// The capture's own outline of its subject, photograph fractions; the
+    /// app sets it for the open photograph.
+    pub(crate) capture_outline: Option<CaptureOutline>,
     /// Why the last measurement found no ground key.
     ground_refused: Option<String>,
     /// What the last click of the ground-spot tool did (lane spot-tool).
@@ -193,6 +213,9 @@ pub(crate) struct EditorState {
     /// Relief's file is held (unreadable, or its edits file is missing):
     /// kept as it was, and Relief stays off here; its words (lane relief).
     pub(crate) relief_held: Option<String>,
+    /// The plate's file is held, as Relief's is; the tool's words (lane
+    /// qf-plate).
+    pub(crate) plate_held: Option<String>,
     /// The ground key's region rule is the first one (the largest region
     /// alone, not every pocket); the app sets it from the render settings'
     /// "Find the ground in every pocket" each frame.
@@ -272,8 +295,24 @@ impl EditorState {
     ) {
         if let Some(loaded) = &self.loaded {
             let size = [loaded.image.width, loaded.image.height];
-            self.viewport
-                .demand(size, mapping, ctx.pixels_per_point(), max_side);
+            // Crop and straighten, and Export with a plate, lay the
+            // photograph out themselves: the detail they last painted.
+            let laid_out = self.develop.plate.take_demand();
+            self.viewport.demand(
+                size,
+                laid_out.unwrap_or(mapping),
+                ctx.pixels_per_point(),
+                max_side,
+            );
+            if laid_out.is_some() {
+                self.before_view.demand(
+                    size,
+                    (egui::Rect::NOTHING, egui::Rect::NOTHING),
+                    ctx.pixels_per_point(),
+                    max_side,
+                );
+                return;
+            }
             // Split: the "before" detail left of the line (none otherwise).
             let (full, clip) = mapping;
             let left = self
@@ -344,8 +383,10 @@ impl EditorState {
         develop.reset_document();
         let um_per_px = self.um_per_px;
         let ground_largest_only = self.ground_largest_only;
+        let capture_outline = self.capture_outline.take();
         let spot_bases = Arc::clone(&self.spot_bases);
         *self = Self {
+            capture_outline,
             ground_largest_only,
             spot_bases,
             show_regions: true,
@@ -533,6 +574,13 @@ impl EditorState {
                 &mut warnings,
             );
             let relief = open_relief(&sidecar, edits_read, &mut recipe, &mut warnings);
+            let plate = plate::open_plate(
+                &sidecar,
+                edits_read,
+                Some([image.width, image.height]),
+                &mut recipe,
+                &mut warnings,
+            );
             Ok(LoadedPhoto {
                 coverage,
                 image,
@@ -542,6 +590,7 @@ impl EditorState {
                 warnings,
                 spots,
                 relief,
+                plate,
             })
         }));
     }
@@ -645,6 +694,107 @@ impl EditorState {
         }
     }
 
+    /// Set the crop and straighten frame, one undo step. A frame a crop can
+    /// express is kept as one; any other is a plate. Removing a plate brings
+    /// back a crop an older build made beside it.
+    pub(crate) fn set_frame(&mut self, frame: Option<strehl_edit::Plate>) -> anyhow::Result<()> {
+        let Some(loaded) = &self.loaded else {
+            anyhow::bail!("Open a completed photograph first");
+        };
+        let (width, height) = (loaded.image.width, loaded.image.height);
+        if let Some(frame) = &frame {
+            frame.check(width, height)?;
+        }
+        let mut next = self.recipe.clone();
+        if frame.is_none() && next.plate.is_some() && next.crop.is_some() {
+            next.plate = None;
+        } else {
+            next.set_frame(frame, width, height);
+        }
+        if next.plate.is_some()
+            && let Some(held) = &self.plate_held
+        {
+            anyhow::bail!("{held}");
+        }
+        if next.crop == self.recipe.crop && next.plate == self.recipe.plate {
+            return Ok(());
+        }
+        self.before = false;
+        if self.develop.compare == crate::develop_station::Compare::Before {
+            self.develop.compare = crate::develop_station::Compare::After;
+        }
+        self.replace(next)
+    }
+
+    /// The outline is being read: a screenshot waits for it.
+    pub(crate) fn outline_reading(&self) -> bool {
+        self.outline_task.is_some() || self.develop.plate.launch.is_some()
+    }
+
+    /// Read the subject's outline on a worker while crop and straighten is
+    /// out and suggestions are on: once for a photograph and its key.
+    fn poll_outline(&mut self) {
+        use crate::develop_station::{DevelopTool, plate::OutlineState};
+        if let Some(result) = self
+            .outline_task
+            .as_ref()
+            .and_then(|task| task.receiver.try_recv().ok())
+        {
+            self.outline_task = None;
+            self.develop.plate.outline = match result {
+                Ok(Some(outline)) => OutlineState::Ready(Arc::new(outline)),
+                Ok(None) => OutlineState::Absent(
+                    "Suggestions need the subject's outline: measure the ground first (the \
+                     Backdrop tool). Everything else here works without it."
+                        .into(),
+                ),
+                Err(why) => OutlineState::Absent(format!("No outline to suggest from: {why}")),
+            };
+        }
+        let Some(loaded) = self.loaded.as_ref().filter(|_| {
+            self.develop.tool == DevelopTool::Crop && self.develop.plate.settings.suggestions
+        }) else {
+            return;
+        };
+        let backdrop = self.recipe.backdrop.filter(|b| b.enabled);
+        let current = self.outline_of.as_ref().is_some_and(|of| {
+            of.image.as_ptr() == Arc::as_ptr(&loaded.image)
+                && of.backdrop == backdrop
+                && of.capture == self.capture_outline
+        });
+        if current {
+            return;
+        }
+        if let Some(task) = self.outline_task.take() {
+            task.cancel();
+        }
+        self.outline_of = Some(OutlineOf {
+            image: Arc::downgrade(&loaded.image),
+            backdrop,
+            capture: self.capture_outline.clone(),
+        });
+        self.develop.plate.outline = OutlineState::Reading;
+        let image = Arc::clone(&loaded.image);
+        let capture = self.capture_outline.clone();
+        let recipe = DevelopmentRecipe {
+            backdrop,
+            ..Default::default()
+        };
+        self.outline_task = Some(spawn_task("strehl-plate-outline", move |cancelled| {
+            let keyed = strehl_edit::subject_outline(&image, &recipe, &cancelled);
+            match (keyed, capture) {
+                (Ok(Some(outline)), _) => Ok(Some(outline)),
+                (_, Some(points)) => strehl_edit::outline_from_polygon(
+                    &points,
+                    [image.width, image.height],
+                    &cancelled,
+                )
+                .map(Some),
+                (other, None) => other,
+            }
+        }));
+    }
+
     /// The ground-spot tool's click (lane spot-tool): restore the cleared dot
     /// under `at`, or clear the dust dot there to the ground key's black. A
     /// change is one undo step. Returns what happened, in the tool's words.
@@ -704,6 +854,7 @@ impl EditorState {
     pub fn poll(&mut self, ctx: &egui::Context, max_texture_side: u32) {
         self.poll_magic(ctx);
         self.poll_ground();
+        self.poll_outline();
         if let Some(result) = self
             .preset
             .as_ref()
@@ -743,6 +894,7 @@ impl EditorState {
                     self.spots_held = loaded.spots.held.clone();
                     self.held_count = loaded.spots.held_count;
                     self.relief_held = loaded.relief.held.clone();
+                    self.plate_held = loaded.plate.held.clone();
                     if let Some(path) = &self.path {
                         let mut bases = self
                             .spot_bases
@@ -752,6 +904,10 @@ impl EditorState {
                         bases.insert(
                             strehl_edit::relief_path(&recipe_path(path)),
                             loaded.relief.basis.clone(),
+                        );
+                        bases.insert(
+                            strehl_edit::plate_path(&recipe_path(path)),
+                            loaded.plate.basis.clone(),
                         );
                     }
                     self.loaded = Some(loaded);
@@ -958,6 +1114,7 @@ impl EditorState {
         if self.loading.is_some()
             || self.developing.is_some()
             || self.ground.is_some()
+            || self.outline_task.is_some()
             || self.before_task.is_some()
             || self.clip_task.is_some()
             || self.exporting.is_some()
@@ -1472,10 +1629,16 @@ impl EditorState {
                     self.begin_edit(before, time);
                 }
             }
-            I::SetCrop(crop) => {
-                let mut next = self.recipe.clone();
-                next.crop = *crop;
-                self.replace(next)?;
+            I::Plate(action) => {
+                let Some(loaded) = &self.loaded else {
+                    anyhow::bail!("Open a completed photograph first");
+                };
+                let photo = [loaded.image.width, loaded.image.height];
+                let keyed = crate::develop_station::plate::keyed(&self.recipe);
+                let frame = self.recipe.frame();
+                if let Some(frame) = self.develop.plate.act(*action, frame, photo, keyed) {
+                    self.set_frame(frame)?;
+                }
             }
             I::SetScaleBar(bar) => {
                 let mut next = self.recipe.clone();
@@ -1642,6 +1805,7 @@ pub(crate) fn read_saved_edits(photo: &Path) -> Option<DevelopmentRecipe> {
         .unwrap_or_default();
     open_ground_spots(&edits, true, frame, &mut recipe, &mut warnings);
     open_relief(&edits, true, &mut recipe, &mut warnings);
+    plate::open_plate(&edits, true, None, &mut recipe, &mut warnings);
     Some(recipe)
 }
 
@@ -1905,11 +2069,12 @@ fn save_recipe(path: &Path, recipe: &DevelopmentRecipe) -> anyhow::Result<()> {
         recipe,
         &mut SpotsBasis::Unknown,
         &mut SpotsBasis::Unknown,
+        &mut SpotsBasis::Unknown,
     )
 }
 
-/// `save_recipe` against the edits file's basis in `bases`, and Relief's
-/// file's basis under its own path in the same map.
+/// `save_recipe` against the edits file's basis in `bases`, and Relief's and
+/// the plate's file's basis under their own paths in the same map.
 fn save_recipe_for(
     bases: &SpotBases,
     path: &Path,
@@ -1920,13 +2085,17 @@ fn save_recipe_for(
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let relief_key = strehl_edit::relief_path(path);
     let mut relief_basis = bases.remove(&relief_key).unwrap_or_default();
+    let plate_key = strehl_edit::plate_path(path);
+    let mut plate_basis = bases.remove(&plate_key).unwrap_or_default();
     let result = save_recipe_checked(
         path,
         recipe,
         bases.entry(path.to_path_buf()).or_default(),
         &mut relief_basis,
+        &mut plate_basis,
     );
     bases.insert(relief_key, relief_basis);
+    bases.insert(plate_key, plate_basis);
     result
 }
 
@@ -1935,13 +2104,16 @@ fn save_recipe_checked(
     recipe: &DevelopmentRecipe,
     basis: &mut SpotsBasis,
     relief_basis: &mut SpotsBasis,
+    plate_basis: &mut SpotsBasis,
 ) -> anyhow::Result<()> {
     let bytes = recipe_bytes(recipe)?;
-    // Both side files are checked before either is written: a save one of
+    // Every side file is checked before any is written: a save one of
     // them refuses (changed by another program) writes nothing at all.
     let relief = plan_relief(path, recipe.relief, relief_basis)?;
     let spots = plan_ground_spots(path, &recipe.ground_spots, basis)?;
+    let plate = plate::plan_plate(path, recipe.plate, plate_basis)?;
     relief.apply(relief_basis)?;
+    plate.apply(plate_basis)?;
     spots.apply(basis)?;
     write_json_atomic(path, &bytes)
 }

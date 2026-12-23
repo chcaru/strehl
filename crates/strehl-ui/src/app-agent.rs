@@ -405,6 +405,7 @@ impl StrehlApp {
         for (key, value) in self.studio_snapshot() {
             snapshot[key] = value;
         }
+        snapshot["plate"] = self.plate_snapshot();
         snapshot["view_progress"] =
             serde_json::to_value(self.progress.view.as_ref()).expect("Serializable view progress");
         snapshot["view_progress_observations_missing"] =
@@ -632,6 +633,47 @@ impl StrehlApp {
                 return Ok(json!({"state":"applied","operation":"set_relief",
                     "relief":self.editor.recipe.relief}));
             }
+            SetPlate { frame } => {
+                let photo = self.agent_photo_size()?;
+                let plate = frame
+                    .map(|f| strehl_edit::Plate::from_view(photo, f.center, f.size, f.turn_deg));
+                self.editor.set_frame(plate)?;
+                return Ok(json!({"state":"applied","operation":"set_plate",
+                    "plate":self.plate_snapshot()}));
+            }
+            PlacePlate {
+                other_end,
+                fill,
+                aspect,
+            } => {
+                use crate::develop_station::{DevelopIntent as I, DevelopTool, plate::PlateAction};
+                self.agent_photo_size()?;
+                if self.editor.develop.tool != DevelopTool::Crop {
+                    self.editor
+                        .apply_develop(&I::SelectTool(DevelopTool::Crop), 0.0)?;
+                }
+                let tool = &mut self.editor.develop.plate;
+                tool.settings.suggestions = true;
+                match &tool.outline {
+                    crate::develop_station::plate::OutlineState::Ready(_) => {}
+                    crate::develop_station::plate::OutlineState::Absent(why) => {
+                        anyhow::bail!("{why}")
+                    }
+                    _ => anyhow::bail!(
+                        "The outline is being read; send this again when the snapshot's plate.outline is there"
+                    ),
+                }
+                if let Some(fill) = fill {
+                    tool.settings.fill = fill;
+                }
+                if let Some(aspect) = aspect {
+                    tool.choose(aspect);
+                }
+                self.editor
+                    .apply_develop(&I::Plate(PlateAction::HeadUp { other: other_end }), 0.0)?;
+                return Ok(json!({"state":"applied","operation":"place_plate",
+                    "plate":self.plate_snapshot()}));
+            }
             RestoreGroundSpots {} => {
                 anyhow::ensure!(
                     self.agent_photo_is_current(),
@@ -669,6 +711,11 @@ impl StrehlApp {
                 }
                 // Nor Relief (its own file holds it); `set_relief` sets it.
                 recipe.relief = self.editor.recipe.relief;
+                // Nor a plate; `set_plate` sets it. Another crop given here is
+                // the caller's frame, and one frame is in effect.
+                if recipe.crop == self.editor.recipe.crop {
+                    recipe.plate = self.editor.recipe.plate;
+                }
                 self.editor.replace(recipe)?;
             }
             SetAdjustments {
@@ -1468,6 +1515,50 @@ impl StrehlApp {
 
     // Geometry alone cannot bind diagnostics to pixels: two different stacks
     // may have identical dimensions while an asynchronous document load changes.
+    /// The current photograph's size, or why there is none.
+    fn agent_photo_size(&self) -> anyhow::Result<[u32; 2]> {
+        anyhow::ensure!(
+            self.agent_photo_is_current(),
+            "The current photograph is still loading"
+        );
+        self.editor
+            .loaded
+            .as_ref()
+            .map(|p| [p.image.width, p.image.height])
+            .ok_or_else(|| anyhow::anyhow!("Open a completed photograph first"))
+    }
+
+    /// Crop and straighten: the frame in effect, and the outline once the
+    /// tool has read it.
+    fn plate_snapshot(&self) -> Value {
+        let Some(loaded) = &self.editor.loaded else {
+            return Value::Null;
+        };
+        let (w, h) = (loaded.image.width, loaded.image.height);
+        let tool = &self.editor.develop.plate;
+        let frame = self.editor.recipe.frame().map(|plate| {
+            json!({"center":plate.centre_px(w,h),"size":plate.output_size(w,h),
+                "turn_deg":plate.picture_turn_deg(),"inside":plate.inside(w,h),
+                "own_file":self.editor.recipe.plate.is_some()})
+        });
+        let outline = match &tool.outline {
+            crate::develop_station::plate::OutlineState::Ready(outline) => {
+                let at = self
+                    .editor
+                    .recipe
+                    .frame()
+                    .unwrap_or_else(strehl_edit::Plate::whole);
+                let (center, size) = outline.bounds(&at);
+                json!({"axis_deg":outline.axis_deg,"ends":outline.ends,
+                    "elongation":outline.elongation,"center":center,"size":size})
+            }
+            crate::develop_station::plate::OutlineState::Absent(why) => json!({"absent":why}),
+            _ => Value::Null,
+        };
+        json!({"frame":frame,"outline":outline,"fill":tool.settings.fill,
+            "aspect":tool.settings.aspect,"held":self.editor.plate_held})
+    }
+
     fn agent_photo_is_current(&self) -> bool {
         self.editor.loaded.as_ref().is_some_and(|loaded| {
             [loaded.image.width, loaded.image.height] == self.result_viewer.source_size

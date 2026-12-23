@@ -49,6 +49,19 @@ pub(crate) struct Annotation {
     pub note: String,
 }
 
+/// A crop and straighten frame as a client gives it.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct PlateFrame {
+    /// Its centre in the photograph's pixels.
+    pub center: [f64; 2],
+    /// The finished picture's width and height in pixels.
+    pub size: [f64; 2],
+    /// How far the picture is turned clockwise.
+    #[serde(default)]
+    pub turn_deg: f64,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum PreviewTarget {
@@ -328,6 +341,22 @@ pub(crate) enum AgentCommand {
     /// photograph; 1 is the look the owner was shown. One undo step.
     SetRelief {
         strength: f32,
+    },
+    /// Develop's crop and straighten frame (lane qf-plate); without `frame`
+    /// the whole photograph, unturned. One undo step.
+    SetPlate {
+        #[serde(default)]
+        frame: Option<PlateFrame>,
+    },
+    /// Place the frame on the subject's outline with one end of its long axis
+    /// up: the head's, which only a person can name. One undo step.
+    PlacePlate {
+        #[serde(default)]
+        other_end: bool,
+        #[serde(default)]
+        fill: Option<f64>,
+        #[serde(default)]
+        aspect: Option<crate::develop_station::plate::AspectLock>,
     },
     StartStack {},
     /// Put a catalog stack, with its saved recipe, on the serial stack queue
@@ -671,6 +700,19 @@ impl AgentCommand {
             Self::SetRelief { strength } => ensure(
                 strength.is_finite() && strehl_edit::RELIEF_RANGE.contains(strength),
                 "Relief must be 0..1.25",
+            ),
+            Self::SetPlate { frame } => ensure(
+                frame.as_ref().is_none_or(|f| {
+                    f.center.iter().chain(&f.size).all(|v| v.is_finite())
+                        && f.size.iter().all(|v| (1.0..=65_535.0).contains(v))
+                        && f.turn_deg.is_finite()
+                        && f.turn_deg.abs() <= 360.0
+                }),
+                "center and size are photograph pixels and turn_deg is -360..360",
+            ),
+            Self::PlacePlate { fill, .. } => ensure(
+                fill.is_none_or(|v| strehl_edit::PLATE_FILL_RANGE.contains(&v)),
+                "fill must be 0.2..1",
             ),
             Self::ClearGroundSpot { at, reach_px } => ensure(
                 at.iter().all(|v| v.is_finite() && (0.0..=1.0).contains(v))

@@ -731,6 +731,11 @@ fn run_render(
                 &directory.join("result.strehl-edits.json"),
                 recipe.relief,
             )?;
+            // And its plate (lane qf-plate): the render itself never turns.
+            crate::edit_workspace::plate::write_new_plate(
+                &directory.join("result.strehl-edits.json"),
+                recipe.plate,
+            )?;
         }
         let mut command = render_command(request, &source, &partial)?;
         command.env("STREHL_CACHE_DIR", &cache);

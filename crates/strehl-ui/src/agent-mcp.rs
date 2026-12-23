@@ -557,6 +557,28 @@ pub(crate) fn tool_definitions() -> Value {
             &["strength"],
         ),
         command(
+            "set_plate",
+            json!({"frame":{"anyOf":[{"type":"null"},{"type":"object","additionalProperties":false,
+                "required":["center","size"],
+                "properties":{
+                    "center":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"},
+                        "description":"The frame's centre in the photograph's pixels."},
+                    "size":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":1},
+                        "description":"The finished picture's width and height in pixels; it may pass the photograph, where it is black."},
+                    "turn_deg":{"type":"number","minimum":-360,"maximum":360,
+                        "description":"How far the picture is turned clockwise; 0 when omitted."}}}],
+                "description":"Null or omitted: the whole photograph, unturned."}}),
+            &[],
+        ),
+        command(
+            "place_plate",
+            json!({
+                "other_end":{"type":"boolean","description":"Which end of the outline's long axis is the head; look first, it is never guessed."},
+                "fill":{"type":"number","minimum":0.2,"maximum":1,"description":"The share of the frame the outline fills; the kept margin when omitted."},
+                "aspect":{"type":"string","enum":["2:3","4:5","1:1","photo","free"]}}),
+            &[],
+        ),
+        command(
             "inspect_session_diagnostic",
             json!({
                 "map":{"anyOf":[{"type":"null"},{"type":"string","maxLength":256}],"description":"Exact saved_diagnostics.available name; null returns to photograph only."},

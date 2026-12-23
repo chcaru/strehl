@@ -1684,6 +1684,8 @@ pub(crate) struct BatchContext {
     pub ground_spots: Vec<strehl_edit::GroundSpot>,
     /// Relief, written beside an archive's recipe in its own file (lane relief).
     pub relief: f32,
+    /// The plate, the same way (lane qf-plate).
+    pub plate: Option<strehl_edit::Plate>,
     pub um_per_px: Option<f64>,
     pub date: Option<ExportDateTime>,
     /// The version every image file is recorded against.
@@ -1742,6 +1744,7 @@ pub(crate) fn run_batch(
                     out.sync_all()?;
                     crate::edit_workspace::write_new_ground_spots(recipe, &context.ground_spots)?;
                     crate::edit_workspace::write_new_relief(recipe, context.relief)?;
+                    crate::edit_workspace::plate::write_new_plate(recipe, context.plate)?;
                     Ok(None)
                 }
             }

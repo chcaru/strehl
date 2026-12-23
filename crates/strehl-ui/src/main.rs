@@ -247,6 +247,11 @@ pub struct LaunchOptions {
     /// `--clear-to-ground`: Develop opens with the Heal tool in its "Clear to
     /// ground" mode, its cleared dust dots ruled (offscreen checks).
     pub(crate) clear_to_ground: bool,
+    /// `--crop-tool open|head|other-head|turning=DEG`: Develop opens with crop
+    /// and straighten out; with an end of the subject turned up; or as it
+    /// looks while the photograph is being turned (offscreen checks: the
+    /// screenshot path cannot click or drag).
+    pub(crate) crop_tool: Option<develop_station::plate::CropLaunch>,
     /// `--develop-split F`: Develop opens in the before/after split view with
     /// the line at F (0 to 1) of the visible photograph (offscreen checks;
     /// the screenshot path cannot drag).
@@ -608,6 +613,17 @@ fn main() -> eframe::Result {
         }
         if arg == "--clear-to-ground" {
             launch.clear_to_ground = true;
+            continue;
+        }
+        if arg == "--crop-tool" {
+            launch.crop_tool = args.next().and_then(|v| {
+                v.to_str()
+                    .and_then(develop_station::plate::CropLaunch::parse)
+            });
+            if launch.crop_tool.is_none() {
+                eprintln!("Use --crop-tool open|head|other-head|turning=DEG");
+                std::process::exit(2);
+            }
             continue;
         }
         if arg == "--develop-split" {

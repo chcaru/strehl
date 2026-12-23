@@ -424,6 +424,9 @@ struct QueuedExtra {
     recipe: Option<serde_json::Value>,
     #[serde(default)]
     ground_spots: Vec<strehl_edit::GroundSpot>,
+    /// The request's plate (lane qf-plate); absent without one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    plate: Option<strehl_edit::Plate>,
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -500,6 +503,7 @@ pub(crate) fn load(path: &Path) -> (StackQueue, VecDeque<HistoryEntry>, Option<S
                     }
                     if let Some(recipe) = item.request.recipe.as_mut() {
                         recipe.ground_spots = extra.ground_spots;
+                        recipe.plate = extra.plate.filter(|p| p.validate().is_ok());
                     }
                 }
             }
@@ -582,6 +586,7 @@ fn save_extras(path: &Path, queue: &StackQueue) -> Result<()> {
                 photo: item.photo.clone(),
                 recipe: serde_json::to_value(recipe).ok(),
                 ground_spots: recipe.ground_spots.clone(),
+                plate: recipe.plate,
             })
         })
         .collect();

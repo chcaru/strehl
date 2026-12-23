@@ -15,6 +15,8 @@
 )]
 #[path = "develop-layers.rs"]
 pub(crate) mod layers;
+#[path = "develop-plate.rs"]
+pub(crate) mod plate;
 #[path = "develop-style.rs"]
 pub(crate) mod style;
 
@@ -448,6 +450,10 @@ pub(crate) struct DevelopView<'a> {
     /// Relief's file is held (unreadable, or without its edits): the
     /// control's words, and the control does nothing (lane relief).
     pub relief_held: Option<String>,
+    /// The plate's file is held: the tool's words (lane qf-plate).
+    pub plate_held: Option<String>,
+    /// Crop and straighten, while it is out.
+    pub plate: Option<&'a plate::PlateTool>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -484,7 +490,8 @@ pub(crate) enum DevelopIntent {
     PickNeutral,
     /// The picker clicked here (normalized photograph coordinates).
     SampleNeutral([f32; 2]),
-    SetCrop(Option<Crop>),
+    /// Crop and straighten (lane qf-plate).
+    Plate(plate::PlateAction),
     SetScaleBar(Option<ScaleBar>),
     PaintStroke {
         points: Vec<[f32; 2]>,
@@ -783,40 +790,7 @@ pub(crate) fn control_strip(
                 intents.push(DevelopIntent::StartRepair);
             }
         }
-        DevelopTool::Crop => {
-            let angle = view.recipe.crop.map_or(0.0, |c| c.angle_deg);
-            style::text(ui, "Straighten", 12.5, pal.ink_2);
-            let out = style::inline_slider(ui, pal, angle, -45.0..=45.0, 160.0);
-            style::text(ui, &format!("{angle:+.1}°"), 12.5, pal.ink);
-            if let Some(value) = out.value {
-                let crop = view.recipe.crop.unwrap_or(Crop {
-                    min: [0.0, 0.0],
-                    max: [1.0, 1.0],
-                    angle_deg: 0.0,
-                });
-                let turned = Crop {
-                    angle_deg: (value * 10.0).round() / 10.0,
-                    ..crop
-                };
-                intents.push(DevelopIntent::SetCrop(Some(
-                    turned.fit_inside(view.image_size[0].max(1), view.image_size[1].max(1)),
-                )));
-            }
-            if let Some(crop) = view.recipe.crop {
-                let [w, h] = crop.output_size(view.image_size[0].max(1), view.image_size[1].max(1));
-                style::text(ui, &format!("{w} × {h}"), 12.5, pal.ink_3);
-                if style::link(ui, pal, "Reset", false).clicked() {
-                    intents.push(DevelopIntent::SetCrop(None));
-                }
-            } else {
-                style::text(
-                    ui,
-                    "drag the frame's edges on the photograph",
-                    12.5,
-                    pal.ink_3,
-                );
-            }
-        }
+        DevelopTool::Crop => plate::strip(ui, view, &canvas.plate, &mut intents),
         DevelopTool::WhiteBalance => {
             style::text(
                 ui,
@@ -1570,6 +1544,9 @@ fn adjust_tab(
     intents: &mut Vec<DevelopIntent>,
 ) {
     let pal = view.palette;
+    if let Some(tool) = view.plate {
+        plate::section(ui, view, tool, intents);
+    }
     // Scope: Whole photograph or a named layer.
     ui.horizontal(|ui| {
         style::caps(ui, "Adjusting", style::CAPS, pal.ink_3);
@@ -1672,16 +1649,10 @@ fn adjust_tab(
         pal.line,
     );
     two_columns(ui, pal, &AdjustmentField::COLOUR, &adjustments, intents);
-    let crop = view.recipe.crop;
+    let photo = view.image_size.map(|v| v.max(1));
     let groups = [
         ("Detail", "sharpening on export".to_owned()),
-        (
-            "Crop and straighten",
-            crop.map_or("whole photograph · 0.0°".into(), |c| {
-                let [w, h] = c.output_size(view.image_size[0].max(1), view.image_size[1].max(1));
-                format!("{w} × {h} · {:.1}°", c.angle_deg)
-            }),
-        ),
+        ("Crop and straighten", plate::summary(view.recipe, photo)),
         (
             "Display",
             if view.hdr_photo {
@@ -1702,8 +1673,9 @@ fn adjust_tab(
             if style::link(ui, pal, "Choose the crop tool", false).clicked() {
                 intents.push(DevelopIntent::SelectTool(DevelopTool::Crop));
             }
-            if crop.is_some() && style::link(ui, pal, "Reset crop", false).clicked() {
-                intents.push(DevelopIntent::SetCrop(None));
+            if view.recipe.frame().is_some() && style::link(ui, pal, "Reset crop", false).clicked()
+            {
+                intents.push(DevelopIntent::Plate(plate::PlateAction::Reset));
             }
         }
         if panel.groups[i] && i == 0 {
@@ -2070,20 +2042,6 @@ fn versions_tab(ui: &mut Ui, view: &DevelopView<'_>, intents: &mut Vec<DevelopIn
 
 // --------------------------------------------------------------------- canvas
 
-/// A crop handle: sides of the crop frame it moves, or the whole frame.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum CropGrip {
-    Sides(i8, i8),
-    Body,
-}
-
-#[derive(Clone, Copy, Debug)]
-struct CropDrag {
-    grip: CropGrip,
-    start: Crop,
-    origin: [f64; 2],
-}
-
 /// Canvas state of the Develop tools. Kept by the editor across documents;
 /// the per-photograph parts reset with `reset_document`.
 #[derive(Debug)]
@@ -2110,8 +2068,8 @@ pub(crate) struct DevelopCanvas {
     /// The Region tool's current shape (see `DevelopIntent::RegionDrawing`).
     pub region_drawing: usize,
     stroke: Vec<[f32; 2]>,
-    crop_drag: Option<CropDrag>,
-    crop_draft: Option<Crop>,
+    /// Crop and straighten.
+    pub plate: plate::PlateTool,
     /// While the split line is dragged: the pointer's offset from the line
     /// at the press, so the line does not jump to the pointer.
     split_drag: Option<f32>,
@@ -2135,8 +2093,7 @@ impl Default for DevelopCanvas {
             repair_range: None,
             region_drawing: 1,
             stroke: Vec::new(),
-            crop_drag: None,
-            crop_draft: None,
+            plate: plate::PlateTool::default(),
             split_drag: None,
             outbox: Vec::new(),
         }
@@ -2156,6 +2113,10 @@ pub(crate) struct CanvasView<'a> {
     pub before_paint: Option<crate::photo_viewport::PhotoPaint>,
     /// Pure black and pure white of the development, when Clipping is on.
     pub clipping: Option<&'a egui::TextureHandle>,
+    /// The photograph itself, for a tool that lays it out afresh.
+    pub paint: Option<crate::photo_viewport::PhotoPaint>,
+    /// What lies around the photograph.
+    pub surround: Color32,
 }
 
 fn uv_of(image: Rect, at: Pos2) -> [f32; 2] {
@@ -2176,8 +2137,7 @@ impl DevelopCanvas {
     /// Per-photograph state goes; the tool and view choices stay.
     pub(crate) fn reset_document(&mut self) {
         self.stroke.clear();
-        self.crop_drag = None;
-        self.crop_draft = None;
+        self.plate.reset_document();
         self.split_drag = None;
         self.outbox.clear();
         self.repair_range = None;
@@ -2203,6 +2163,15 @@ impl DevelopCanvas {
     /// Paint and handle the overlays on the photograph at `image` (screen
     /// rectangle of the whole photograph), clipped to `clip`.
     pub(crate) fn overlay(&mut self, ui: &mut Ui, image: Rect, clip: Rect, view: &CanvasView<'_>) {
+        if self.tool == DevelopTool::Crop {
+            // Crop and straighten lays the photograph out itself.
+            self.split_drag = None;
+            let canvas = self.plate.canvas.unwrap_or(clip);
+            let mut intents = std::mem::take(&mut self.outbox);
+            self.plate.canvas(ui, canvas, view, &mut intents);
+            self.outbox = intents;
+            return;
+        }
         let visible = image.intersect(clip);
         if !visible.is_positive() {
             return;
@@ -2223,11 +2192,6 @@ impl DevelopCanvas {
         let split_slot = (self.compare == Compare::Split).then(|| painter.add(egui::Shape::Noop));
         if self.compare != Compare::Split {
             self.split_drag = None;
-        }
-        if let Some(crop) = self.crop_draft.or(view.recipe.crop)
-            && (self.tool == DevelopTool::Crop || self.crop_draft.is_some())
-        {
-            paint_crop(&painter, image, crop, view.image_size, view.palette);
         }
         if let Some(bar) = view.recipe.scale_bar.filter(|b| b.enabled)
             && let Some(um) = view.um_per_px
@@ -2257,7 +2221,6 @@ impl DevelopCanvas {
             Sense::click_and_drag(),
         );
         match self.tool {
-            DevelopTool::Crop => self.crop_gesture(&response, image, view),
             DevelopTool::WhiteBalance => {
                 if response.clicked()
                     && let Some(at) = response.interact_pointer_pos()
@@ -2450,42 +2413,6 @@ impl DevelopCanvas {
         }
     }
 
-    fn crop_gesture(&mut self, response: &Response, image: Rect, view: &CanvasView<'_>) {
-        let size = view.image_size.map(|v| v.max(1));
-        let current = self.crop_draft.or(view.recipe.crop).unwrap_or(Crop {
-            min: [0.0, 0.0],
-            max: [1.0, 1.0],
-            angle_deg: 0.0,
-        });
-        let to_px = |at: Pos2| {
-            [
-                f64::from((at.x - image.left()) / image.width()) * f64::from(size[0]),
-                f64::from((at.y - image.top()) / image.height()) * f64::from(size[1]),
-            ]
-        };
-        if response.drag_started()
-            && let Some(at) = response.interact_pointer_pos()
-        {
-            let grip = crop_grip(current, size, image, at);
-            self.crop_drag = Some(CropDrag {
-                grip,
-                start: current,
-                origin: to_px(at),
-            });
-        }
-        if let Some(drag) = self.crop_drag
-            && let Some(at) = response.interact_pointer_pos()
-        {
-            self.crop_draft = Some(drag_crop(drag, to_px(at), size));
-        }
-        if response.drag_stopped() {
-            self.crop_drag = None;
-            if let Some(crop) = self.crop_draft.take() {
-                self.outbox.push(DevelopIntent::SetCrop(Some(crop)));
-            }
-        }
-    }
-
     /// The split line: its drag first (anywhere along the line, within
     /// `SPLIT_REACH` of it), then the shapes for this frame's position: the
     /// before half, the line, its grip and the two captions.
@@ -2647,161 +2574,6 @@ pub(crate) fn auto_heal(center: [f32; 2], radius: [f32; 2]) -> Heal {
         radius: r,
         source_offset: offset,
         enabled: true,
-    }
-}
-
-fn crop_grip(crop: Crop, size: [u32; 2], image: Rect, at: Pos2) -> CropGrip {
-    let corners = crop
-        .corners_px(size[0], size[1])
-        .map(|c| screen_of(image, c, size));
-    // Corners clockwise from top left; edge midpoints between them.
-    let grips = [
-        (corners[0], (-1, -1)),
-        (corners[1], (1, -1)),
-        (corners[2], (1, 1)),
-        (corners[3], (-1, 1)),
-        (corners[0].lerp(corners[1], 0.5), (0, -1)),
-        (corners[1].lerp(corners[2], 0.5), (1, 0)),
-        (corners[2].lerp(corners[3], 0.5), (0, 1)),
-        (corners[3].lerp(corners[0], 0.5), (-1, 0)),
-    ];
-    grips
-        .iter()
-        .filter(|(p, _)| p.distance(at) <= 12.0)
-        .min_by(|a, b| a.0.distance(at).total_cmp(&b.0.distance(at)))
-        .map_or(CropGrip::Body, |(_, (x, y))| CropGrip::Sides(*x, *y))
-}
-
-/// Move a crop edge or the whole crop. Edges move in the crop's own turned
-/// frame, so straightening and cropping compose.
-fn drag_crop(drag: CropDrag, at: [f64; 2], size: [u32; 2]) -> Crop {
-    let start = drag.start;
-    let w = f64::from(size[0]);
-    let h = f64::from(size[1]);
-    let centre = [
-        (f64::from(start.min[0]) + f64::from(start.max[0])) * 0.5 * w,
-        (f64::from(start.min[1]) + f64::from(start.max[1])) * 0.5 * h,
-    ];
-    let half = [
-        (f64::from(start.max[0]) - f64::from(start.min[0])) * 0.5 * w,
-        (f64::from(start.max[1]) - f64::from(start.min[1])) * 0.5 * h,
-    ];
-    let (sin, cos) = f64::from(start.angle_deg).to_radians().sin_cos();
-    let crop = match drag.grip {
-        CropGrip::Body => {
-            let d = [at[0] - drag.origin[0], at[1] - drag.origin[1]];
-            let c = [
-                (centre[0] + d[0]).clamp(half[0].min(w * 0.5), (w - half[0]).max(w * 0.5)),
-                (centre[1] + d[1]).clamp(half[1].min(h * 0.5), (h - half[1]).max(h * 0.5)),
-            ];
-            Crop {
-                min: [((c[0] - half[0]) / w) as f32, ((c[1] - half[1]) / h) as f32],
-                max: [((c[0] + half[0]) / w) as f32, ((c[1] + half[1]) / h) as f32],
-                angle_deg: start.angle_deg,
-            }
-        }
-        CropGrip::Sides(sx, sy) => {
-            let p = [at[0] - centre[0], at[1] - centre[1]];
-            let local = [cos * p[0] + sin * p[1], -sin * p[0] + cos * p[1]];
-            let minimum = 8.0;
-            let (mut left, mut right) = (-half[0], half[0]);
-            let (mut top, mut bottom) = (-half[1], half[1]);
-            match sx {
-                -1 => left = local[0].min(right - minimum),
-                1 => right = local[0].max(left + minimum),
-                _ => {}
-            }
-            match sy {
-                -1 => top = local[1].min(bottom - minimum),
-                1 => bottom = local[1].max(top + minimum),
-                _ => {}
-            }
-            let mid = [(left + right) * 0.5, (top + bottom) * 0.5];
-            let c = [
-                centre[0] + cos * mid[0] - sin * mid[1],
-                centre[1] + sin * mid[0] + cos * mid[1],
-            ];
-            let hh = [(right - left) * 0.5, (bottom - top) * 0.5];
-            Crop {
-                min: [((c[0] - hh[0]) / w) as f32, ((c[1] - hh[1]) / h) as f32],
-                max: [((c[0] + hh[0]) / w) as f32, ((c[1] + hh[1]) / h) as f32],
-                angle_deg: start.angle_deg,
-            }
-        }
-    };
-    let clamped = Crop {
-        min: crop.min.map(|v| v.clamp(0.0, 1.0)),
-        max: crop.max.map(|v| v.clamp(0.0, 1.0)),
-        ..crop
-    };
-    clamped.fit_inside(size[0], size[1])
-}
-
-/// The crop frame: the outside dimmed, a hairline frame, thirds and grips.
-pub(crate) fn paint_crop(
-    painter: &egui::Painter,
-    image: Rect,
-    crop: Crop,
-    size: [u32; 2],
-    pal: &StudioPalette,
-) {
-    let size = size.map(|v| v.max(1));
-    let corners = crop
-        .corners_px(size[0], size[1])
-        .map(|c| screen_of(image, c, size));
-    // Dim outside: the photograph minus the frame, as a mesh with a hole.
-    let outer = [
-        image.left_top(),
-        image.right_top(),
-        image.right_bottom(),
-        image.left_bottom(),
-    ];
-    let mut mesh = egui::Mesh::default();
-    let shade = Color32::from_black_alpha(140);
-    for p in outer.iter().chain(corners.iter()) {
-        mesh.colored_vertex(*p, shade);
-    }
-    for i in 0..4u32 {
-        let j = (i + 1) % 4;
-        mesh.add_triangle(i, j, 4 + i);
-        mesh.add_triangle(j, 4 + j, 4 + i);
-    }
-    painter.add(egui::Shape::mesh(mesh));
-    let frame: Vec<Pos2> = corners
-        .iter()
-        .copied()
-        .chain(std::iter::once(corners[0]))
-        .collect();
-    painter.add(egui::Shape::line(
-        frame,
-        Stroke::new(1.0_f32, Color32::WHITE.gamma_multiply(0.7)),
-    ));
-    for t in [1.0 / 3.0, 2.0 / 3.0] {
-        let a = corners[0].lerp(corners[1], t);
-        let b = corners[3].lerp(corners[2], t);
-        let c = corners[0].lerp(corners[3], t);
-        let d = corners[1].lerp(corners[2], t);
-        painter.line_segment(
-            [a, b],
-            Stroke::new(1.0_f32, Color32::WHITE.gamma_multiply(0.2)),
-        );
-        painter.line_segment(
-            [c, d],
-            Stroke::new(1.0_f32, Color32::WHITE.gamma_multiply(0.2)),
-        );
-    }
-    for (i, corner) in corners.iter().enumerate() {
-        painter.rect_filled(
-            Rect::from_center_size(*corner, egui::vec2(7.0, 7.0)),
-            CornerRadius::ZERO,
-            pal.accent,
-        );
-        let mid = corner.lerp(corners[(i + 1) % 4], 0.5);
-        painter.rect_filled(
-            Rect::from_center_size(mid, egui::vec2(5.0, 5.0)),
-            CornerRadius::ZERO,
-            pal.accent,
-        );
     }
 }
 

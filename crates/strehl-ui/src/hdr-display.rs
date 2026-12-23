@@ -57,6 +57,90 @@ pub(crate) struct FloatPhoto {
     pub origin: ImageOrigin,
 }
 
+/// A photograph turned on screen: where its top left corner lies, and the
+/// screen vectors along its top and down its left edge.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Turned {
+    pub origin: egui::Pos2,
+    pub across: egui::Vec2,
+    pub down: egui::Vec2,
+}
+
+impl Turned {
+    /// The photograph upright in `rect`.
+    #[cfg(test)]
+    pub fn upright(rect: Rect) -> Self {
+        Self {
+            origin: rect.min,
+            across: egui::vec2(rect.width(), 0.0),
+            down: egui::vec2(0.0, rect.height()),
+        }
+    }
+    pub fn at(&self, uv: egui::Pos2) -> egui::Pos2 {
+        self.origin + self.across * uv.x + self.down * uv.y
+    }
+    /// The photograph fraction under a screen point; past 0 and 1 outside.
+    pub fn uv(&self, at: egui::Pos2) -> egui::Pos2 {
+        let d = at - self.origin;
+        let (a, b) = (self.across, self.down);
+        let det = a.x * b.y - a.y * b.x;
+        egui::pos2((d.x * b.y - d.y * b.x) / det, (a.x * d.y - a.y * d.x) / det)
+    }
+    pub fn corners(&self, uv: Rect) -> [egui::Pos2; 4] {
+        [
+            uv.left_top(),
+            uv.right_top(),
+            uv.right_bottom(),
+            uv.left_bottom(),
+        ]
+        .map(|p| self.at(p))
+    }
+    /// The part of the photograph a screen rectangle can show.
+    pub fn aperture(&self, screen: Rect) -> Rect {
+        let all = Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
+        Rect::from_points(
+            &[
+                screen.left_top(),
+                screen.right_top(),
+                screen.right_bottom(),
+                screen.left_bottom(),
+            ]
+            .map(|p| self.uv(p)),
+        )
+        .intersect(all)
+    }
+    /// True when the photograph's sides run along the screen's.
+    pub fn square(&self) -> bool {
+        let along = |v: egui::Vec2| v.x.abs().min(v.y.abs()) < 1e-3;
+        along(self.across) && along(self.down)
+    }
+    /// `core` of a texture that covers `uv`, as one textured quad.
+    pub fn quad(
+        &self,
+        painter: &egui::Painter,
+        texture: egui::TextureId,
+        uv: Rect,
+        core: Rect,
+        alpha: f32,
+    ) {
+        let mut mesh = egui::Mesh::with_texture(texture);
+        for p in [
+            core.left_top(),
+            core.right_top(),
+            core.right_bottom(),
+            core.left_bottom(),
+        ] {
+            mesh.vertices.push(egui::epaint::Vertex {
+                pos: self.at(p),
+                uv: egui::Pos2::ZERO + (p - uv.min) / uv.size(),
+                color: egui::Color32::WHITE.gamma_multiply(alpha),
+            });
+        }
+        mesh.indices.extend([0, 1, 2, 0, 2, 3]);
+        painter.add(egui::Shape::mesh(mesh));
+    }
+}
+
 #[derive(Clone)]
 pub(crate) struct PhotoLayer(Arc<Layer>);
 impl PhotoLayer {
@@ -105,6 +189,9 @@ struct Presenter {
     render: egui_wgpu::RenderState,
     pipeline: wgpu::RenderPipeline,
     bindings: wgpu::BindGroupLayout,
+    /// The turned photograph's pipeline, made when crop and straighten first
+    /// shows a float photograph.
+    turned: std::sync::OnceLock<(wgpu::RenderPipeline, wgpu::BindGroupLayout)>,
     status: RwLock<DisplayStatus>,
     refresh: Mutex<Refresh>,
     #[cfg(any(windows, target_os = "macos"))]
@@ -188,6 +275,7 @@ impl PhotoPresenter {
             render,
             pipeline,
             bindings,
+            turned: Default::default(),
             #[cfg(any(windows, target_os = "macos"))]
             window,
             #[cfg(target_os = "macos")]
@@ -218,6 +306,7 @@ impl PhotoPresenter {
             render,
             pipeline,
             bindings,
+            turned: Default::default(),
             #[cfg(any(windows, target_os = "macos"))]
             window: 0,
             #[cfg(target_os = "macos")]
@@ -715,6 +804,195 @@ impl PhotoPresenter {
         );
     }
 
+    /// Native units per developed white, the peak in them, and the shader's
+    /// mode, for `layer` on this display.
+    fn light(&self, layer: &PhotoLayer, fit: bool, status: &DisplayStatus) -> [f32; 3] {
+        let unit = if cfg!(windows) {
+            80.0
+        } else {
+            layer.0.reference_white_nits
+        };
+        let peak = if cfg!(windows) {
+            status.peak_nits
+        } else {
+            status.headroom * unit
+        };
+        let float_surface = self.0.render.target_format == wgpu::TextureFormat::Rgba16Float;
+        // Mode 0: scene-linear HDR. 1: gamma SDR target. 2: gamma SDR image
+        // decoded into an extended-linear target. 3: sRGB attachment encoding.
+        let white = if cfg!(windows) && status.active {
+            status.sdr_white_nits / 80.0
+        } else {
+            1.0
+        };
+        if layer.0.sdr {
+            [
+                if float_surface { white } else { 1.0 },
+                1.0,
+                if float_surface {
+                    2.0
+                } else if self.0.render.target_format.is_srgb() {
+                    3.0
+                } else {
+                    1.0
+                },
+            ]
+        } else if fit {
+            // Shown as SDR: the photograph's reference white at SDR white,
+            // brighter light clipped there with its hue kept.
+            let white = if float_surface { white } else { 1.0 };
+            [white, white, 0.0]
+        } else {
+            [
+                layer.0.reference_white_nits / unit,
+                layer.0.peak_nits.min(peak) / unit,
+                0.0,
+            ]
+        }
+    }
+
+    /// [`Self::paint_regions`] for a photograph turned on screen: each layer
+    /// is one quad, turned by the device. The same refusals, so the caller's
+    /// fallback paints in the same cases.
+    pub fn paint_turned(
+        &self,
+        painter: &egui::Painter,
+        turned: &Turned,
+        hdr: bool,
+        layers: &[(&PhotoLayer, Rect, f32, bool)],
+    ) -> bool {
+        let Some((base, ..)) = layers.first() else {
+            return false;
+        };
+        let status = self.status();
+        if hdr {
+            if base.0.origin != ImageOrigin::SceneLinear
+                || (!status.active && !self.fits_float_to_sdr())
+            {
+                return false;
+            }
+        } else if !base.0.sdr {
+            return false;
+        }
+        for (layer, clip, alpha, nearest) in layers {
+            let alpha = alpha.clamp(0.0, 1.0);
+            let clip = layer.0.uv.intersect(*clip);
+            if !clip.is_positive() || alpha <= 0.0 {
+                continue;
+            }
+            let fade = self.0.render.target_format.is_srgb() && alpha < 1.0;
+            if let (false, false, Some(registered)) = (hdr, fade, &layer.0.registered) {
+                turned.quad(painter, registered.id, layer.0.uv, clip, alpha);
+            } else if hdr || layer.0.sdr || self.fits_float_to_sdr() {
+                let fit = if hdr { !status.active } else { !layer.0.sdr };
+                self.paint_layer_turned(
+                    painter,
+                    turned,
+                    layer,
+                    (clip, *nearest, fit),
+                    alpha,
+                    &status,
+                );
+            }
+        }
+        true
+    }
+
+    fn paint_layer_turned(
+        &self,
+        painter: &egui::Painter,
+        turned: &Turned,
+        layer: &PhotoLayer,
+        (clip, nearest, fit): (Rect, bool, bool),
+        alpha: f32,
+        status: &DisplayStatus,
+    ) {
+        let corners = turned.corners(clip);
+        // Whole device pixels: the viewport egui sets is rounded to them, and
+        // the coordinates below must describe that viewport exactly.
+        let ppp = painter.ctx().pixels_per_point();
+        let bounds = Rect::from_points(&corners).intersect(painter.clip_rect());
+        let rect = Rect::from_min_max(
+            egui::pos2(
+                (bounds.min.x * ppp).floor() / ppp,
+                (bounds.min.y * ppp).floor() / ppp,
+            ),
+            egui::pos2(
+                (bounds.max.x * ppp).ceil() / ppp,
+                (bounds.max.y * ppp).ceil() / ppp,
+            ),
+        )
+        .intersect(painter.ctx().viewport_rect());
+        if !rect.is_positive() {
+            return;
+        }
+        let uv = layer.0.uv;
+        let local = |p: egui::Pos2| (p - uv.min) / uv.size();
+        let at = local(turned.uv(rect.min));
+        let across = local(turned.uv(rect.right_top())) - at;
+        let down = local(turned.uv(rect.left_bottom())) - at;
+        // A quarter texel over the shared edge: neighbours never leave a gap.
+        let size = layer.0._texture.size();
+        let hair = egui::vec2(0.25 / size.width as f32, 0.25 / size.height as f32);
+        let (lo, hi) = (local(clip.min) - hair, local(clip.max) + hair);
+        let [scale, limit, mode] = self.light(layer, fit, status);
+        let params = [
+            at.x,
+            at.y,
+            across.x,
+            across.y,
+            down.x,
+            down.y,
+            0.0,
+            0.0,
+            lo.x,
+            lo.y,
+            hi.x,
+            hi.y,
+            scale,
+            limit,
+            alpha,
+            mode,
+            if nearest { 1.0 } else { 0.0 },
+            0.0,
+            0.0,
+            0.0,
+        ];
+        let device = &self.0.render.device;
+        let (pipeline, layout) = self
+            .0
+            .turned
+            .get_or_init(|| turned_pipeline(device, self.0.render.target_format));
+        let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("Strehl turned photo coordinates"),
+            contents: bytemuck::cast_slice(&params),
+            usage: wgpu::BufferUsages::UNIFORM,
+        });
+        let bindings = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("Strehl turned photo presentation"),
+            layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::TextureView(&layer.0.view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: buffer.as_entire_binding(),
+                },
+            ],
+        });
+        painter.add(egui_wgpu::Callback::new_paint_callback(
+            rect,
+            PhotoCallback {
+                pipeline: pipeline.clone(),
+                bindings,
+                _layer: layer.clone(),
+                _parameters: buffer,
+            },
+        ));
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn paint_layer_clipped(
         &self,
@@ -738,48 +1016,7 @@ impl PhotoPresenter {
         );
         let lo = (visible.min - layer.0.uv.min) / layer.0.uv.size();
         let hi = (visible.max - layer.0.uv.min) / layer.0.uv.size();
-        let unit = if cfg!(windows) {
-            80.0
-        } else {
-            layer.0.reference_white_nits
-        };
-        let peak = if cfg!(windows) {
-            status.peak_nits
-        } else {
-            status.headroom * unit
-        };
-        let float_surface = self.0.render.target_format == wgpu::TextureFormat::Rgba16Float;
-        // Mode 0: scene-linear HDR. 1: gamma SDR target. 2: gamma SDR image
-        // decoded into an extended-linear target. 3: sRGB attachment encoding.
-        let white = if cfg!(windows) && status.active {
-            status.sdr_white_nits / 80.0
-        } else {
-            1.0
-        };
-        let (scale, limit, mode) = if layer.0.sdr {
-            (
-                if float_surface { white } else { 1.0 },
-                1.0,
-                if float_surface {
-                    2.0
-                } else if self.0.render.target_format.is_srgb() {
-                    3.0
-                } else {
-                    1.0
-                },
-            )
-        } else if fit {
-            // Shown as SDR: the photograph's reference white at SDR white,
-            // brighter light clipped there with its hue kept.
-            let white = if float_surface { white } else { 1.0 };
-            (white, white, 0.0)
-        } else {
-            (
-                layer.0.reference_white_nits / unit,
-                layer.0.peak_nits.min(peak) / unit,
-                0.0,
-            )
-        };
+        let [scale, limit, mode] = self.light(layer, fit, status);
         let params = [
             lo.x,
             lo.y,
@@ -856,6 +1093,22 @@ fn photo_pipeline(
     device: &wgpu::Device,
     format: wgpu::TextureFormat,
 ) -> (wgpu::RenderPipeline, wgpu::BindGroupLayout) {
+    pipeline_of(device, format, ["vertex", "fragment"], 48)
+}
+
+fn turned_pipeline(
+    device: &wgpu::Device,
+    format: wgpu::TextureFormat,
+) -> (wgpu::RenderPipeline, wgpu::BindGroupLayout) {
+    pipeline_of(device, format, ["vertex_turned", "fragment_turned"], 80)
+}
+
+fn pipeline_of(
+    device: &wgpu::Device,
+    format: wgpu::TextureFormat,
+    [vertex, fragment]: [&str; 2],
+    parameters: u64,
+) -> (wgpu::RenderPipeline, wgpu::BindGroupLayout) {
     let bindings = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("Strehl f32 photograph layout"),
         entries: &[
@@ -875,7 +1128,7 @@ fn photo_pipeline(
                 ty: wgpu::BindingType::Buffer {
                     ty: wgpu::BufferBindingType::Uniform,
                     has_dynamic_offset: false,
-                    min_binding_size: std::num::NonZeroU64::new(48),
+                    min_binding_size: std::num::NonZeroU64::new(parameters),
                 },
                 count: None,
             },
@@ -892,13 +1145,13 @@ fn photo_pipeline(
         layout: Some(&layout),
         vertex: wgpu::VertexState {
             module: &shader,
-            entry_point: Some("vertex"),
+            entry_point: Some(vertex),
             buffers: &[],
             compilation_options: Default::default(),
         },
         fragment: Some(wgpu::FragmentState {
             module: &shader,
-            entry_point: Some("fragment"),
+            entry_point: Some(fragment),
             targets: &[Some(wgpu::ColorTargetState {
                 format,
                 blend: Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING),

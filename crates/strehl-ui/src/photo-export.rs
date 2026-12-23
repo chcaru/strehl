@@ -9,7 +9,7 @@
 use super::{Identity, QUIET, REVEAL, SETTLE, request_paced_repaint};
 use crate::{
     development_job::DevelopmentJob,
-    hdr_display::{PhotoLayer, PhotoPresenter},
+    hdr_display::{PhotoLayer, PhotoPresenter, Turned},
     jobs::{Task, spawn_notifying_task},
 };
 use eframe::egui::{self, Color32, Pos2, Rect, TextureHandle};
@@ -277,9 +277,7 @@ fn unsupported(
         return Some("transparent coverage shows the development");
     }
     let image = job.image(false);
-    let developed = job.recipe().crop.map_or([image.width, image.height], |c| {
-        c.output_size(image.width, image.height)
-    });
+    let developed = job.recipe().frame_size(image.width, image.height);
     let output = settings
         .resize
         .and_then(|r| r.target(developed))
@@ -291,13 +289,17 @@ fn unsupported(
 
 /// Photograph-UV corners of the output frame, and whether it is turned.
 fn corners(job: Option<&DevelopmentJob>, source: [u32; 2]) -> ([Pos2; 4], bool) {
-    let crop: Option<Crop> = job.and_then(|job| job.recipe().crop);
+    let recipe = job.map(DevelopmentJob::recipe);
     let uv = |p: [f64; 2]| {
         egui::pos2(
             (p[0] / f64::from(source[0])) as f32,
             (p[1] / f64::from(source[1])) as f32,
         )
     };
+    if let Some(plate) = recipe.and_then(|recipe| recipe.plate) {
+        return (plate.output_corners(source[0], source[1]).map(uv), true);
+    }
+    let crop: Option<Crop> = recipe.and_then(|recipe| recipe.crop);
     match crop {
         None => (
             [
@@ -390,6 +392,16 @@ impl ExportPaint {
 
     /// The output as a textured quad: square texels when magnified.
     pub(super) fn paint(&self, painter: &egui::Painter, destination: Rect, aperture: Rect) {
+        self.quad(painter, |p: Pos2| {
+            destination.min + (p - aperture.min) / aperture.size() * destination.size()
+        });
+    }
+
+    pub(super) fn paint_turned(&self, painter: &egui::Painter, turned: &Turned) {
+        self.quad(painter, |p| turned.at(p));
+    }
+
+    fn quad(&self, painter: &egui::Painter, project: impl Fn(Pos2) -> Pos2) {
         let alpha = self.opacity();
         if alpha < 1.0 {
             request_paced_repaint(painter.ctx(), super::FRAME_DELAY);
@@ -402,8 +414,6 @@ impl ExportPaint {
         else {
             return;
         };
-        let project =
-            |p: Pos2| destination.min + (p - aperture.min) / aperture.size() * destination.size();
         let tint = Color32::WHITE.gamma_multiply(alpha);
         let mut mesh = egui::Mesh::with_texture(id);
         for (corner, uv) in self.corners.iter().zip([
