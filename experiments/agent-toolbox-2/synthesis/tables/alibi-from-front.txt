@@ -1,0 +1,20 @@
+st0: 4455 textured blocks, 1918 wrong today; planes kept a block: mean 23.3 of 131, 99 % 75; the sharp plane is among them at 96.4 %
+   all planes   score 0.985 | median alibi: default 0.28  rule 0.14  told 0.14  plane+20 0.00  copy 0.00  blur 0.26  deep10 0.39
+   kept planes  score 0.985 | median alibi: default 0.28  rule 0.14  told 0.14  plane+20 1.01  copy 0.00  blur 0.26  deep10 0.39
+   all, strict  score 0.881 | median alibi: default 0.56  rule 0.49  told 0.49  plane+20 0.00  copy 0.47  blur 0.48  deep10 0.56
+   kept, strict score 0.859 | median alibi: default 0.57  rule 0.50  told 0.50  plane+20 1.03  copy 0.47  blur 0.50  deep10 0.57
+st1: 1997 textured blocks, 240 wrong today; planes kept a block: mean 20.0 of 131, 99 % 63; the sharp plane is among them at 98.7 %
+   all planes   score 0.966 | median alibi: default 0.09  rule 0.09  told 0.09  plane+20 0.00  copy 0.00  blur 0.11  deep10 0.33
+   kept planes  score 0.964 | median alibi: default 0.09  rule 0.09  told 0.09  plane+20 1.02  copy 0.00  blur 0.11  deep10 0.34
+   all, strict  score 0.783 | median alibi: default 0.47  rule 0.47  told 0.47  plane+20 0.00  copy 0.45  blur 0.38  deep10 0.52
+   kept, strict score 0.788 | median alibi: default 0.48  rule 0.47  told 0.47  plane+20 1.03  copy 0.45  blur 0.38  deep10 0.53
+jav0: 4019 textured blocks, 465 wrong today; planes kept a block: mean 15.7 of 107, 99 % 54; the sharp plane is among them at 98.2 %
+   all planes   score 0.987 | median alibi: default 0.07  rule 0.06  told 0.05  plane+20 0.00  copy 0.00  blur 0.10  deep10 0.42
+   kept planes  score 0.987 | median alibi: default 0.07  rule 0.06  told 0.05  plane+20 1.04  copy 0.00  blur 0.10  deep10 0.42
+   all, strict  score 0.781 | median alibi: default 0.58  rule 0.56  told 0.56  plane+20 0.00  copy 0.56  blur 0.51  deep10 0.67
+   kept, strict score 0.631 | median alibi: default 0.60  rule 0.58  told 0.58  plane+20 1.20  copy 0.58  blur 0.53  deep10 0.74
+jav1: 2535 textured blocks, 360 wrong today; planes kept a block: mean 14.5 of 107, 99 % 49; the sharp plane is among them at 98.1 %
+   all planes   score 0.963 | median alibi: default 0.08  rule 0.07  told 0.07  plane+20 0.00  copy 0.00  blur 0.11  deep10 0.46
+   kept planes  score 0.976 | median alibi: default 0.08  rule 0.07  told 0.07  plane+20 1.07  copy 0.00  blur 0.11  deep10 0.46
+   all, strict  score 0.770 | median alibi: default 0.58  rule 0.56  told 0.56  plane+20 0.00  copy 0.56  blur 0.51  deep10 0.67
+   kept, strict score 0.676 | median alibi: default 0.59  rule 0.58  told 0.57  plane+20 1.25  copy 0.57  blur 0.53  deep10 0.72
