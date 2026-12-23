@@ -1064,11 +1064,23 @@ mod tests {
     /// rule of relative evidence apart from one without it.
     #[test]
     fn the_kept_keys_name_relative_evidence() {
-        use strehl_core::pyramid::COARSE_EVIDENCE_ENV as ENV;
+        use strehl_core::pyramid::{COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV as ENV};
         let key = |env: &[(String, String)]| refinement_key_of("b1", &[], env, &[], None);
         let on = (ENV.to_string(), "relative".to_string());
-        assert_ne!(key(&[on]), key(&[]));
-        assert!(crate::highlight_fusion::plan_journal::in_fingerprint(ENV));
+        let floor = (ENV.to_string(), "relative-contrast".to_string());
+        let numbers = (COARSE_EVIDENCE_CONTRAST_ENV.to_string(), "0.03,0.06".into());
+        let keys = [
+            key(&[]),
+            key(&[on]),
+            key(std::slice::from_ref(&floor)),
+            key(&[floor, numbers]),
+        ];
+        for (i, a) in keys.iter().enumerate() {
+            assert!(!keys[..i].contains(a));
+        }
+        for name in [ENV, COARSE_EVIDENCE_CONTRAST_ENV] {
+            assert!(crate::highlight_fusion::plan_journal::in_fingerprint(name));
+        }
     }
 
     /// A kept refinement reads back to the bit, and "none applied" reads

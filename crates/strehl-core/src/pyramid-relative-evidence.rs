@@ -8,7 +8,7 @@
 //! nothing is allocated or computed and every byte is what it was.
 
 use super::*;
-use crate::evidence_slots::{self as slots, Rule, SLOTS};
+use crate::evidence_slots::{self as slots, ContrastFloor, Rule, SLOTS};
 
 /// Most sums a slot can hold: the weight and one for each plane.
 const MOST_TERMS: usize = 16;
@@ -23,19 +23,28 @@ pub struct RelativeEvidence {
     /// is always 2, since levels 0 and 1 choose well by themselves. The program
     /// always takes the base; a band is for tests.
     pub coarsest: Option<usize>,
+    /// Planes of too little contrast give no evidence; `None` is the rule alone.
+    pub contrast: Option<ContrastFloor>,
 }
 
 /// The finest level the rule acts on.
 pub(super) const FINEST: usize = 2;
 
 /// `STREHL_PYRAMID_COARSE_EVIDENCE=relative`: fold the coarse levels with the
-/// rule of relative evidence. Unset or `off`, the fold is today's; anything else
-/// is refused ([`check_environment`]). An experiment, never a default.
+/// rule of relative evidence. `relative-contrast`: the same, and a plane whose
+/// finest detail is faint beside its own light gives the rule no evidence
+/// ([`ContrastFloor`]). Unset or `off`, the fold is today's; anything else is
+/// refused ([`check_environment`]). An experiment, never a default.
 ///
 /// [`MergeConfig::default`] does not read it. The stack command puts it into the
 /// configuration, so that a route which cannot honour it says so instead of
 /// folding with a rule it does not know.
 pub const COARSE_EVIDENCE_ENV: &str = "STREHL_PYRAMID_COARSE_EVIDENCE";
+
+/// Other numbers for the contrast floor, for experiments: `0.04,0.08` is the
+/// contrast at which a plane begins to give evidence and the one from which it
+/// gives all of it. Refused without `relative-contrast`.
+pub const COARSE_EVIDENCE_CONTRAST_ENV: &str = "STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST";
 
 /// What [`COARSE_EVIDENCE_ENV`] asks for. Panics on a value it refuses, which
 /// the program has reported before ([`check_environment`]).
@@ -46,19 +55,49 @@ pub fn coarse_evidence_default() -> Option<RelativeEvidence> {
 }
 
 pub(super) fn coarse_evidence_check() -> Result<Option<RelativeEvidence>, String> {
-    coarse_evidence_from(std::env::var(COARSE_EVIDENCE_ENV))
+    coarse_evidence_from(
+        std::env::var(COARSE_EVIDENCE_ENV),
+        std::env::var(COARSE_EVIDENCE_CONTRAST_ENV),
+    )
 }
 
 pub(super) fn coarse_evidence_from(
     var: Result<String, std::env::VarError>,
+    contrast: Result<String, std::env::VarError>,
 ) -> Result<Option<RelativeEvidence>, String> {
-    match &var {
-        Err(std::env::VarError::NotPresent) => Ok(None),
-        Ok(raw) if raw.trim() == "off" => Ok(None),
-        Ok(raw) if raw.trim() == "relative" => Ok(Some(RelativeEvidence::reviewed())),
+    let asked = match &var {
+        Err(std::env::VarError::NotPresent) => None,
+        Ok(raw) if raw.trim() == "off" => None,
+        Ok(raw) if raw.trim() == "relative" => Some(RelativeEvidence::reviewed()),
+        Ok(raw) if raw.trim() == "relative-contrast" => Some(RelativeEvidence::with_floor()),
+        _ => {
+            return Err(format!(
+                "{COARSE_EVIDENCE_ENV}={:?} is not relative, relative-contrast or off",
+                var.as_deref().unwrap_or("(not Unicode)")
+            ));
+        }
+    };
+    if contrast == Err(std::env::VarError::NotPresent) {
+        return Ok(asked);
+    }
+    let raw = contrast.as_deref().unwrap_or("(not Unicode)");
+    let Some(on) = asked.filter(|on| on.contrast.is_some()) else {
+        return Err(format!(
+            "{COARSE_EVIDENCE_CONTRAST_ENV}={raw:?} needs {COARSE_EVIDENCE_ENV}=relative-contrast"
+        ));
+    };
+    let numbers: Option<Vec<f64>> = raw.split(',').map(|n| n.trim().parse().ok()).collect();
+    match numbers.as_deref() {
+        // Not wider apart than f32 can tell would be a step, not a ramp.
+        Some(&[least, full]) if least >= 0.0 && full >= least + 1e-6 && full <= 10.0 => {
+            Ok(Some(RelativeEvidence {
+                contrast: Some(ContrastFloor::new(least, full)),
+                ..on
+            }))
+        }
         _ => Err(format!(
-            "{COARSE_EVIDENCE_ENV}={:?} is not relative or off",
-            var.as_deref().unwrap_or("(not Unicode)")
+            "{COARSE_EVIDENCE_CONTRAST_ENV}={raw:?} is not two contrasts, the lower first, as in \
+             0.04,0.08"
         )),
     }
 }
@@ -69,6 +108,23 @@ impl RelativeEvidence {
         Self {
             rule: Rule::reviewed(),
             coarsest: None,
+            contrast: None,
+        }
+    }
+
+    /// [`Self::reviewed`] with the contrast floor.
+    pub fn with_floor() -> Self {
+        Self {
+            contrast: Some(ContrastFloor::reviewed()),
+            ..Self::reviewed()
+        }
+    }
+
+    /// The value of [`COARSE_EVIDENCE_ENV`] that asks for it.
+    pub fn asked_as(&self) -> &'static str {
+        match self.contrast {
+            Some(_) => "relative-contrast",
+            None => "relative",
         }
     }
 
@@ -86,7 +142,11 @@ impl std::fmt::Display for RelativeEvidence {
             Some(k) => write!(f, "{k}")?,
             None => write!(f, "the base")?,
         }
-        write!(f, ", {}", self.rule)
+        write!(f, ", {}", self.rule)?;
+        match self.contrast {
+            Some(floor) => write!(f, ", {floor}"),
+            None => Ok(()),
+        }
     }
 }
 
@@ -126,12 +186,21 @@ impl Kept {
     }
 
     /// One plane at level `k`: its evidence there, its weight and its
-    /// coefficients, one slice for each of the merge's planes.
-    pub(super) fn add(&mut self, k: usize, evidence: &[f32], w: &[f32], bands: &[&[f32]]) {
+    /// coefficients, one slice for each of the merge's planes. `own` is what the
+    /// contrast floor holds the evidence against, and only read with one.
+    pub(super) fn add(
+        &mut self,
+        k: usize,
+        evidence: &[f32],
+        own: Own,
+        w: &[f32],
+        bands: &[&[f32]],
+    ) {
         if !self.holds(k) {
             return;
         }
         let terms = 1 + bands.len();
+        let floor = self.on.contrast;
         self.greatest[k - FINEST]
             .par_iter_mut()
             .zip(self.sums[k - FINEST].par_chunks_exact_mut(SLOTS * terms))
@@ -143,7 +212,11 @@ impl Kept {
                 for (x, band) in x[1..].iter_mut().zip(bands) {
                     *x = w[j] * (band[j] / SOFT_NUMERATOR_SCALE);
                 }
-                slots::add(greatest, sums, evidence[j], &x[..terms]);
+                let e = match floor {
+                    Some(floor) => floor.evidence(evidence[j], own.unit(j), own.light[j]),
+                    None => evidence[j],
+                };
+                slots::add(greatest, sums, e, &x[..terms]);
             });
     }
 
@@ -267,6 +340,26 @@ impl Kept {
     }
 }
 
+/// A plane at one level, as the contrast floor asks for it.
+#[derive(Clone, Copy)]
+pub(super) struct Own<'a> {
+    /// Its light there: the luma's Gaussian level, not the band.
+    pub(super) light: &'a [f32],
+    /// Its luma noise variance there, the band gain of the finest level, where
+    /// the evidence comes from, and the least noise unit.
+    pub(super) variance: &'a [f32],
+    pub(super) beta: f32,
+    pub(super) unit_min: f32,
+}
+
+impl Own<'_> {
+    /// The energy one unit of the finest level's evidence stands for, as
+    /// `fused_pooled_level` divided by it there.
+    fn unit(&self, j: usize) -> f32 {
+        (self.beta * self.variance[j].max(0.0)).max(self.unit_min)
+    }
+}
+
 /// The finest level's evidence of the plane being folded, brought down level by
 /// level. Its own chain, because the pooled evidence of the selection mixes in
 /// each coarser band's energy.
@@ -274,6 +367,9 @@ impl Kept {
 pub(super) struct Chain {
     here: Vec<f32>,
     next: Vec<f32>,
+    /// By level from [`FINEST`] to the base: the plane's light, kept before the
+    /// luma pyramid takes its differences. Empty without a contrast floor.
+    light: Vec<Vec<f32>>,
     /// Tests only: level 1's evidence of the last plane, and evidence to use in
     /// place of the next plane's own (a placebo).
     #[cfg(test)]
@@ -295,6 +391,21 @@ impl Chain {
         self.here.resize(sizes[FINEST].pixels(), 0.0);
         self.next.resize(sizes[FINEST].pixels(), 0.0);
         reduce(level1, sizes[1], &mut self.here, scratch);
+    }
+
+    /// Keep the plane's light from a luma pyramid that still holds Gaussian
+    /// levels, or let go of it where no floor asks for it.
+    pub(super) fn keep_light(&mut self, gaussian: &[Vec<f32>], asked: bool) {
+        let levels = if asked { &gaussian[FINEST..] } else { &[] };
+        self.light.resize_with(levels.len(), Vec::new);
+        for (kept, level) in self.light.iter_mut().zip(levels) {
+            kept.clone_from(level);
+        }
+    }
+
+    /// The plane's light at level `k`; nothing where it was not kept.
+    pub(super) fn light(&self, k: usize) -> &[f32] {
+        self.light.get(k - FINEST).map_or(&[], Vec::as_slice)
     }
 
     /// The evidence at the level the chain has reached.

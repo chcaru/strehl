@@ -5145,7 +5145,9 @@ REGISTRY: dict[str, Declared] = {
         evidence=(
             "strehl-core pyramid-relative-evidence.rs coarse_evidence_default() / "
             "coarse_evidence_from() (COARSE_EVIDENCE_ENV), OnceLock: unset or `off` -> off; "
-            "`relative` -> on; anything else, the empty string too, is refused (error exit via "
+            "`relative` -> on; `relative-contrast` -> on with the contrast floor "
+            "(evidence-slots.rs ContrastFloor::reviewed()); anything else, the empty string too, "
+            "is refused (error exit via "
             "pyramid::check_environment()). strehl-cli lib.rs puts it into the stack command's "
             "MergeConfig::relative_evidence; MergeConfig::default() is None whatever the "
             "environment says. The lateral-colour preview folds without it "
@@ -5157,6 +5159,23 @@ REGISTRY: dict[str, Declared] = {
             "levels a plane loses weight where another plane shows fine detail that it lacks. A "
             "render with it on says so in its log and in <output>.four-shot-groups.json, and "
             "keeps no restoration cutoff for other renders."
+        ),
+    ),
+    "STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST": Declared(
+        kind="control",
+        default="0.04,0.08 with STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast, else nothing",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid-relative-evidence.rs coarse_evidence_from() "
+            "(COARSE_EVIDENCE_CONTRAST_ENV): two contrasts, the lower first; refused where the "
+            "switch is not `relative-contrast`, and for anything that is not two such numbers "
+            "(error exit via pyramid::check_environment())."
+        ),
+        note=(
+            "For experiments with the contrast floor "
+            "(experiments/quality-fixes-2026-12-18/qf-hazefloor.md): under the first contrast a "
+            "plane gives the rule no evidence, over the second all of it."
         ),
     ),
     "STREHL_PYRAMID_SIGNIFICANCE": Declared(

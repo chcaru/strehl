@@ -496,9 +496,22 @@ impl Recorder {
     /// `Pyramid::build` (Laplacian) in place over `lv`, whose level 0 holds
     /// the source.
     fn laplacian(&mut self, scratch: u32, sizes: &[LevelSize], lv: &[u32]) {
+        self.laplacian_shown(scratch, sizes, lv, |_| ());
+    }
+
+    /// [`Self::laplacian`], with `shown` recorded where the levels are still
+    /// Gaussian.
+    fn laplacian_shown(
+        &mut self,
+        scratch: u32,
+        sizes: &[LevelSize],
+        lv: &[u32],
+        shown: impl FnOnce(&mut Self),
+    ) {
         for k in 1..sizes.len() {
             self.reduce(scratch, lv[k - 1], sizes[k - 1], lv[k]);
         }
+        shown(self);
         for k in 0..sizes.len() - 1 {
             self.expand_sub(scratch, lv[k + 1], sizes[k + 1], lv[k], sizes[k]);
         }
@@ -2414,7 +2427,7 @@ impl GpuFold {
         if self.site_lift {
             rec.site_lift(l, false);
         }
-        rec.laplacian(l.scratch, sizes, &l.luma_lv);
+        rec.laplacian_shown(l.scratch, sizes, &l.luma_lv, |rec| rec.relative_light(l));
         rec.gaussian(l.scratch, sizes, &l.var_lv);
         for c in 0..l.planes {
             rec.laplacian(l.scratch, sizes, &l.plane_lv[c]);
@@ -2469,7 +2482,7 @@ impl GpuFold {
                 px,
             );
             rec.accum(l, l.weight, k, self.support_target(k));
-            rec.relative_add(l, l.weight, k);
+            rec.relative_add(l, l.weight, k, scalars[0].beta);
         }
         // The base band: the coarsest band's weight reduced once, or zero.
         let base = sizes[nb];
@@ -2479,7 +2492,7 @@ impl GpuFold {
             rec.fill(l.coarse, base.pixels(), 0.0, false);
         }
         rec.accum(l, l.coarse, nb, self.support_target(nb));
-        rec.relative_add(l, l.coarse, nb);
+        rec.relative_add(l, l.coarse, nb, scalars[0].beta);
     }
 
     /// Where level `k`'s admission map goes and its lattice, when enabled

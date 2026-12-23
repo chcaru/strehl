@@ -3,7 +3,7 @@
 //! on a made fault.
 
 use super::*;
-use crate::evidence_slots::Rule;
+use crate::evidence_slots::{ContrastFloor, LEAST_EVIDENCE, Rule};
 
 const FRAMES: usize = 12;
 const W: usize = 160;
@@ -14,6 +14,14 @@ fn on(coarsest: Option<usize>) -> RelativeEvidence {
     RelativeEvidence {
         rule: Rule::reviewed(),
         coarsest,
+        contrast: None,
+    }
+}
+
+fn with_floor() -> RelativeEvidence {
+    RelativeEvidence {
+        contrast: Some(ContrastFloor::new(0.04, 0.08)),
+        ..on(None)
     }
 }
 
@@ -238,6 +246,100 @@ fn without_fine_evidence_the_picture_is_todays() {
     for (a, b) in finish(&ruled).iter().zip(&finish(&plain)) {
         assert_eq!(bits(a), bits(b));
     }
+}
+
+/// Planes of a light of 4000 DN whose fine detail is `contrast(j)` of it, each
+/// with a coarse wave of its own for the coarse levels to choose by.
+fn lit_fold(
+    rule: Option<RelativeEvidence>,
+    contrast: impl Fn(usize) -> f32,
+) -> (BandMerge, FrameWorkspace) {
+    let (mut m, mut ws) = new_merge(rule, true);
+    for j in 0..6 {
+        let lit = |c: usize| -> Vec<f32> {
+            (0..W * H)
+                .map(|i| {
+                    let (x, y) = (i % W, i / W);
+                    let across = ((x + 17 * j) as f32 / 9.0).sin() * (y as f32 / 11.0).cos();
+                    let fine = (draw(x, y, 100 + 2 * j + c) - 511) as f32 / 300.0;
+                    4000.0 * (1.0 + 0.1 * across + contrast(j) * fine)
+                })
+                .collect()
+        };
+        add(&mut m, &mut ws, &[lit(0), lit(1)]);
+    }
+    (m, ws)
+}
+
+/// The two ends of the contrast floor. Detail of one to two hundredths of its
+/// light stands over its noise here, so the rule acts; under the floor it is no
+/// evidence, and the picture is the one without the rule, to the bit. Detail of a
+/// sixth and more is all let in, and the picture is the rule's.
+#[test]
+fn the_contrast_floor_has_two_ends() {
+    let picture = |rule, contrast: fn(usize) -> f32| finish(&lit_fold(rule, contrast).0);
+    let faint = |j: usize| 0.012 + 0.002 * j as f32;
+    let strong = |j: usize| [0.16, 0.25, 0.33, 0.40, 0.28, 0.20][j];
+    let same = |a: &[Vec<f32>], b: &[Vec<f32>]| a.iter().zip(b).all(|(a, b)| bits(a) == bits(b));
+
+    let (none, rule) = (picture(None, faint), picture(Some(on(None)), faint));
+    assert!(!same(&none, &rule), "the rule does not act on faint detail");
+    assert!(same(&none, &picture(Some(with_floor()), faint)));
+
+    let (none, rule) = (picture(None, strong), picture(Some(on(None)), strong));
+    assert!(
+        !same(&none, &rule),
+        "the rule does not act on strong detail"
+    );
+    assert!(same(&rule, &picture(Some(with_floor()), strong)));
+}
+
+/// What one plane is let in with, at every level, against the floor's sum in f64
+/// from Gaussian pyramids of its own: its light and not its bands, the finest
+/// level's gain at every level, on black and on light.
+#[test]
+fn the_contrast_floor_takes_the_planes_own_light() {
+    // Light from 0 to 4000 DN, detail from 0 to a fifth of it.
+    let plane: Vec<f32> = (0..W * H)
+        .map(|i| {
+            let (x, y) = (i % W, i / W);
+            let light = 4000.0 * ((x as f32 - 20.0).max(0.0) / 140.0).powi(2);
+            let fine = (draw(x, y, 7) - 511) as f32 / 300.0;
+            light * (1.0 + 0.2 * (y as f32 / 128.0) * fine)
+        })
+        .collect();
+    let fold = |rule| {
+        let (mut m, mut ws) = new_merge(Some(rule), true);
+        add(&mut m, &mut ws, &[plane.clone(), plane.clone()]);
+        m
+    };
+    let (open, held) = (fold(on(None)), fold(with_floor()));
+    let sizes = level_sizes(W, H, 4);
+    let mut ws = Workspace::new(&sizes);
+    let var: Vec<f32> = plane.iter().map(|v| 1.0 + v.max(0.0) / 2.0).collect();
+    let (mut light, mut noise) = (Pyramid::zeros(&sizes), Pyramid::zeros(&sizes));
+    light.build_gaussian(&plane, &mut ws);
+    noise.build_gaussian(&var, &mut ws);
+    let mut seen = [0usize; 3];
+    let kept = (open.relative_evidence_kept(), held.relative_evidence_kept());
+    for (at, ([open, _], [held, _])) in kept.0.iter().zip(&kept.1).enumerate() {
+        let k = at + 2;
+        for (j, (e, got)) in open.iter().zip(*held).enumerate() {
+            let unit = (f64::from(BETA[0]) * f64::from(noise.level(k)[j])).max(1.0);
+            let detail = ((f64::from(*e) - 1.0).max(0.0) * unit).sqrt();
+            let contrast = detail / f64::from(light.level(k)[j]).max(1.0);
+            let share = (contrast / 0.04 - 1.0).clamp(0.0, 1.0);
+            let want = (f64::from(*e) * share).max(f64::from(LEAST_EVIDENCE));
+            assert!(
+                (f64::from(*got) - want).abs() <= 1e-4 * want.max(f64::from(*e)),
+                "level {k}, place {j}: {got}, not {want}"
+            );
+            let on = f64::from(*e) > 1.4 * f64::from(config(true).gate);
+            seen[usize::from(share > 0.0) + usize::from(share == 1.0)] += usize::from(on);
+        }
+    }
+    println!("places over the rule's ramp, by the floor's share: none, some, all {seen:?}");
+    assert!(seen.iter().all(|n| *n > 20), "{seen:?}");
 }
 
 /// An executor may fold with the rule where this module would, and is refused

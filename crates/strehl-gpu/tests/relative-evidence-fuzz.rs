@@ -4,6 +4,7 @@
 //! planes with no detail at all, lights far over the rest, places where every
 //! coarse weight is 0. Needs a Vulkan GPU with f64:
 //! `cargo test -p strehl-gpu --test relative-evidence-fuzz -- --ignored`.
+use strehl_core::evidence_slots::ContrastFloor;
 use strehl_core::pyramid::{
     BandMerge, FrameWorkspace, MergeConfig, RelativeEvidence, Workspace, level_sizes,
 };
@@ -39,7 +40,8 @@ fn kept(m: &BandMerge) -> Vec<Vec<u32>> {
 
 /// One frame: tiles of 32 px, each flat, noisy, finely textured by an amount of
 /// its own over five decades, or with a coarse wave only; and a few lights.
-fn frame(planes: usize, w: usize, h: usize, rng: &mut Rng) -> Vec<Vec<f32>> {
+/// `ground` is the light under all of it.
+fn frame(planes: usize, w: usize, h: usize, ground: f32, rng: &mut Rng) -> Vec<Vec<f32>> {
     let (tw, th) = (w.div_ceil(32), h.div_ceil(32));
     let tiles: Vec<(usize, f32, f32)> = (0..tw * th)
         .map(|_| {
@@ -60,7 +62,7 @@ fn frame(planes: usize, w: usize, h: usize, rng: &mut Rng) -> Vec<Vec<f32>> {
                 .map(|i| {
                     let (x, y) = (i % w, i / w);
                     if empty {
-                        return 300.0;
+                        return ground;
                     }
                     let (kind, amount, phase) = tiles[y / 32 * tw + x / 32];
                     let (fx, fy) = (x as f32, y as f32);
@@ -77,7 +79,7 @@ fn frame(planes: usize, w: usize, h: usize, rng: &mut Rng) -> Vec<Vec<f32>> {
                             a * (-0.5 * d).exp()
                         })
                         .sum();
-                    (300.0 + detail + glow).max(0.0)
+                    (ground + detail + glow).max(0.0)
                 })
                 .collect()
         })
@@ -87,6 +89,19 @@ fn frame(planes: usize, w: usize, h: usize, rng: &mut Rng) -> Vec<Vec<f32>> {
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn the_rule_is_bit_identical_on_many_made_stacks() {
+    many_made_stacks(false);
+}
+
+/// With the contrast floor, its numbers drawn for each stack; on a ground of 0
+/// DN, with values under 0 as black taken off can leave them, with frames that
+/// are 0 but for one photosite, and with a noise under the least noise unit.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn the_rule_with_a_contrast_floor_is_bit_identical_on_many_made_stacks() {
+    many_made_stacks(true);
+}
+
+fn many_made_stacks(floor: bool) {
     // Counted over all stacks, so that the inputs reach what they are for.
     let mut ruled = 0usize;
     let mut no_weight = 0usize;
@@ -96,10 +111,21 @@ fn the_rule_is_bit_identical_on_many_made_stacks() {
         let planes = if seed % 3 == 0 { 4 } else { 12 };
         let (w, h) = (70 + rng.upto(330), 70 + rng.upto(260));
         let coarsest = [None, None, Some(2), Some(4)][rng.upto(4)];
+        let mut own = Rng(0xF100_0A5E_2026_1223u64.wrapping_mul(seed) | 1);
+        let contrast = floor.then(|| {
+            let least = 0.1 * f64::from(own.next());
+            ContrastFloor::new(least, least + 0.002 + 0.2 * f64::from(own.next()))
+        });
+        let (ground, read) = if floor {
+            ([300.0, 0.0, 2.0][own.upto(3)], [7.0, 0.5][own.upto(2)])
+        } else {
+            (300.0, 7.0)
+        };
         let cfg = MergeConfig {
             bands: 4 + rng.upto(3),
             relative_evidence: Some(RelativeEvidence {
                 coarsest,
+                contrast,
                 ..RelativeEvidence::reviewed()
             }),
             ..Default::default()
@@ -107,7 +133,10 @@ fn the_rule_is_bit_identical_on_many_made_stacks() {
         let lift = seed % 2 == 0;
         let sizes = level_sizes(w, h, cfg.bands);
         let frames = 3 + rng.upto(12);
-        let what = format!("seed {seed}: {planes} planes, {w}x{h}, {frames} frames, {coarsest:?}");
+        let what = format!(
+            "seed {seed}: {planes} planes, {w}x{h}, {frames} frames, {coarsest:?}, {contrast:?}, \
+             ground {ground}, read noise {read}"
+        );
         let new = || BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
         let mut cpu = [new(), new()];
         let mut counter = [new(), new()];
@@ -129,13 +158,29 @@ fn the_rule_is_bit_identical_on_many_made_stacks() {
             // The first two frames one to each half, the rest by chance.
             let half = if f < 2 { f } else { rng.upto(2) };
             dealt[half] += 1;
-            let data = frame(planes, w, h, &mut rng);
+            let mut data = frame(planes, w, h, ground, &mut rng);
+            if floor {
+                // No subnormal light: the lights' far tails on black are some,
+                // no photosite gives it, and a device may take it for 0.
+                for v in data.iter_mut().flatten() {
+                    *v = (*v * 256.0).round() / 256.0;
+                }
+            }
+            if floor && seed % 4 == 1 {
+                for v in data.iter_mut().flatten() {
+                    *v -= 40.0;
+                }
+            }
+            if floor && seed % 4 == 2 && f % 3 == 1 {
+                data.iter_mut().for_each(|p| p.fill(0.0));
+                data[own.upto(planes)][own.upto(w * h)] = 9000.0;
+            }
             let luma: Vec<f32> = data[1]
                 .iter()
                 .zip(&data[2])
                 .map(|(a, b)| 0.5 * (a + b))
                 .collect();
-            let var: Vec<f32> = luma.iter().map(|l| 0.05 * l.max(0.0) + 7.0).collect();
+            let var: Vec<f32> = luma.iter().map(|l| 0.05 * l.max(0.0) + read).collect();
             let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
             fws.next_frame();
             cpu[half].add_frame_with_gain(&refs, &luma, &var, Some(&beta), &mut fws);

@@ -2056,9 +2056,25 @@ fn rel_rise(at: u32, n: u32, terms: u32, i: u32, had: f32, to: f32) {
     }
 }
 
+// ContrastFloor::evidence, operand for operand: a plane whose finest detail is
+// faint beside its own light gives no evidence, nor does one without light.
+fn rel_floor(e: f32, unit: f32, light: f32, least: f32, full: f32) -> f32 {
+    if (light <= 0.0 || e <= 1.0) { return 0.0; }
+    let l = max(light, 1.0);
+    let none = least * l;
+    let all = full * l;
+    let detail = sqrt32((e - 1.0) * unit);
+    if (detail <= none) { return 0.0; }
+    if (detail >= all) { return e; }
+    return e * div(detail - none, all - none);
+}
+
 // One plane of the stack at one level:
 // a = (weight, evidence, n, colour planes), b = (region, first colour plane at
-// this level in work, colour plane stride, only raise).
+// this level in work, colour plane stride, only raise),
+// c = (the plane's light, its luma noise variance), f = (the finest level's band
+// gain, least noise unit, the contrast floor's two numbers); a second one of
+// 0 is no contrast floor, and c is not read.
 @compute @workgroup_size(256)
 fn rel_add(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
     let i = gid(id, nwg);
@@ -2067,7 +2083,12 @@ fn rel_add(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups
     let at = p.b.x;
     let terms = p.a.w + 1u;
     let had = max(rel[at + i], REL_LEAST);
-    let e = max(work[p.a.y + i], REL_LEAST);
+    var e = work[p.a.y + i];
+    if (p.f.w > 0.0) {
+        let unit = max(p.f.x * max(work[p.c.y + i], 0.0), p.f.y);
+        e = rel_floor(e, unit, work[p.c.x + i], p.f.z, p.f.w);
+    }
+    e = max(e, REL_LEAST);
     let greatest = max(had, e);
     rel_rise(at, n, terms, i, had, greatest);
     if (p.b.w != 0u) { return; }

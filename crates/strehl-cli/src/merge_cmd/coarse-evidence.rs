@@ -1,6 +1,7 @@
 //! `STREHL_PYRAMID_COARSE_EVIDENCE=relative`: the fold's rule of relative
 //! evidence across planes (`strehl_core::evidence_slots`), as a render asks for
-//! it. An experiment, off by default.
+//! it; `relative-contrast` is the same rule with its contrast floor. An
+//! experiment, off by default.
 //!
 //! The stack command puts the rule into its merge configuration, so every merge
 //! of the render has it, those of later chunks and half-stacks too. This module
@@ -41,13 +42,13 @@ pub(crate) fn with_rule<R>(f: impl FnOnce() -> R) -> R {
 /// Stop a render the rule cannot fold, or does not yet: `bands` are the bands
 /// under the base. Nothing is ignored in silence.
 pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {
-    if opts.pyramid.relative_evidence.is_none() {
+    let Some(on) = opts.pyramid.relative_evidence else {
         if let Some(plan) = &opts.region_only {
             let log = std::env::var_os(REUSE_CA_ENV).filter(|v| !v.is_empty());
             original_without_rule(&plan.photo, log.as_ref().map(Path::new))?;
         }
         return Ok(());
-    }
+    };
     let planes = colour_carry::band_planes();
     let repairs = region_repair::Repairs::load(opts.region_recipe.as_deref())?;
     let why = if opts.backend != MergeBackend::Pyramid {
@@ -62,7 +63,7 @@ pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {
         BandMerge::relative_evidence_refusal(opts.pyramid, planes, bands)
     };
     match why {
-        Some(why) => anyhow::bail!("{ENV}=relative is not possible here: {why}"),
+        Some(why) => anyhow::bail!("{ENV}={} is not possible here: {why}", on.asked_as()),
         None => Ok(()),
     }
 }
@@ -90,8 +91,8 @@ pub(super) fn original_without_rule(photo: &Path, log: Option<&Path>) -> Result<
         };
         if String::from_utf8_lossy(&text).contains(says) {
             anyhow::bail!(
-                "the original was merged with {ENV}=relative ({} says so); a repair folds \
-                 without that rule and would not match it",
+                "the original was merged with {ENV}=relative or its like ({} says so); a repair \
+                 folds without that rule and would not match it",
                 path.display()
             );
         }
@@ -116,7 +117,10 @@ pub(super) fn banner(asked: MergeConfig, pass: MergeConfig) -> Option<String> {
     let on = asked.relative_evidence?;
     Some(match pass.relative_evidence {
         Some(_) => format!("coarse evidence : {on} ({ENV}, an experiment)"),
-        None => format!("coarse evidence : off in this preview pass ({ENV}=relative after it)"),
+        None => format!(
+            "coarse evidence : off in this preview pass ({ENV}={} after it)",
+            on.asked_as()
+        ),
     })
 }
 

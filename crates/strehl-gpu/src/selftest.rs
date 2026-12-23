@@ -223,59 +223,184 @@ fn frame_or_haze(planes: usize, w: usize, h: usize, f: usize, rng: &mut Rng) -> 
     data
 }
 
+/// Another frame for the rule: tiles of 32 px over a ground of `ground` DN, each
+/// flat, noisy, finely textured by an amount of its own over five decades, or
+/// with a coarse wave only, and a light far over the rest. The first column of
+/// tiles is as rough in every frame, so that none of them stands out there.
+/// Together they have what [`frame_or_haze`] has not: places where the ensemble's gate holds
+/// the selection back while the rule acts, and frames without any fine evidence
+/// that decide where the rule is half ramped in.
+fn frame_of_tiles(planes: usize, w: usize, h: usize, ground: f32, rng: &mut Rng) -> Vec<Vec<f32>> {
+    let across = w.div_ceil(32);
+    let tiles: Vec<(u32, f32, f32)> = (0..across * h.div_ceil(32))
+        .map(|_| {
+            let amount = 10f32.powf(5.0 * rng.next() - 1.0);
+            let kind = (rng.next() * 4.0) as u32;
+            (
+                kind,
+                if kind == 1 { 20.0 } else { amount },
+                rng.next() * 6.0,
+            )
+        })
+        .collect();
+    let (lx, ly) = (rng.next() * w as f32, rng.next() * h as f32);
+    let (wide, bright) = (1.0 + 12.0 * rng.next(), 60_000.0 * rng.next());
+    (0..planes)
+        .map(|c| {
+            (0..w * h)
+                .map(|i| {
+                    let (x, y) = ((i % w) as f32, (i / w) as f32);
+                    let (kind, amount, phase) = match i % w / 32 {
+                        0 => (1, 60.0, 0.0),
+                        column => tiles[i / w / 32 * across + column],
+                    };
+                    let detail = match kind {
+                        0 => 0.0,
+                        1 => amount * (rng.next() - 0.5),
+                        2 => amount * (x * 2.3 + phase + c as f32).sin() * (y * 1.9).cos(),
+                        _ => 0.2 * amount * ((x + 3.0 * phase) * 0.09).sin() * (y * 0.11).cos(),
+                    };
+                    let far = ((x - lx).powi(2) + (y - ly).powi(2)) / (wide * wide);
+                    let v = (ground + detail + bright * (-0.5 * far).exp()).max(0.0);
+                    // In steps of 1/256 DN: the light's far tail would else be
+                    // subnormal, which no photosite gives and a device may take
+                    // for 0, with the rule or without.
+                    (v * 256.0).round() / 256.0
+                })
+                .collect()
+        })
+        .collect()
+}
+
+/// One made stack for the rule.
+#[derive(Clone, Copy)]
+struct Made {
+    planes: usize,
+    size: [usize; 2],
+    bands: usize,
+    frames: usize,
+    /// Frames of [`frame_of_tiles`] over this ground, or of [`frame_or_haze`]. A
+    /// ground under 0 is black taken off too far: some light is negative there.
+    tiles: Option<f32>,
+    /// With the rule's contrast floor.
+    floor: bool,
+}
+
+/// The stacks [`self_test_relative`] folds.
+const MADE: [Made; 6] = [
+    Made {
+        planes: 12,
+        size: [161, 122],
+        bands: 5,
+        frames: 8,
+        tiles: None,
+        floor: false,
+    },
+    Made {
+        planes: 4,
+        size: [97, 74],
+        bands: 4,
+        frames: 6,
+        tiles: None,
+        floor: false,
+    },
+    Made {
+        planes: 12,
+        size: [193, 161],
+        bands: 5,
+        frames: 9,
+        tiles: Some(100.0),
+        floor: false,
+    },
+    Made {
+        planes: 12,
+        size: [193, 161],
+        bands: 5,
+        frames: 9,
+        tiles: Some(100.0),
+        floor: true,
+    },
+    // On black, where the floor's least light and least noise unit count.
+    Made {
+        planes: 4,
+        size: [161, 129],
+        bands: 4,
+        frames: 8,
+        tiles: Some(0.0),
+        floor: true,
+    },
+    Made {
+        planes: 4,
+        size: [129, 97],
+        bands: 4,
+        frames: 6,
+        tiles: Some(-40.0),
+        floor: true,
+    },
+];
+
 /// Finished planes as bits: of each half, then of the two joined.
 type Finished = Vec<Vec<Vec<u32>>>;
 
-fn relative_config(bands: usize, on: bool) -> MergeConfig {
-    MergeConfig {
-        bands,
-        relative_evidence: on.then(RelativeEvidence::reviewed),
-        ..Default::default()
+impl Made {
+    /// The merge of this stack, with the rule or without it.
+    fn config(&self, on: bool) -> MergeConfig {
+        let rule = if self.floor {
+            RelativeEvidence::with_floor()
+        } else {
+            RelativeEvidence::reviewed()
+        };
+        MergeConfig {
+            bands: self.bands,
+            relative_evidence: on.then_some(rule),
+            ..Default::default()
+        }
     }
-}
 
-/// One frame's `(planes, luma, variance)` for the folds below.
-fn relative_input(
-    planes: usize,
-    [w, h]: [usize; 2],
-    f: usize,
-    rng: &mut Rng,
-) -> (Vec<Vec<f32>>, Vec<f32>, Vec<f32>) {
-    let data = frame_or_haze(planes, w, h, f, rng);
-    let luma: Vec<f32> = data[1]
-        .iter()
-        .zip(&data[2])
-        .map(|(a, b)| 0.5 * (a + b))
-        .collect();
-    let var = luma.iter().map(|l| 0.05 * l.max(0.0) + 7.0).collect();
-    (data, luma, var)
+    fn rng(&self) -> Rng {
+        Rng(0x5EED_2026_1222_C025 ^ (self.size[0] * 31 + self.planes) as u64)
+    }
+
+    /// Frame `f`'s `(planes, luma, variance)`.
+    fn frame(&self, f: usize, rng: &mut Rng) -> (Vec<Vec<f32>>, Vec<f32>, Vec<f32>) {
+        let [w, h] = self.size;
+        let (data, read) = match self.tiles {
+            None => (frame_or_haze(self.planes, w, h, f, rng), 7.0),
+            // A noise under the least unit where the ground is black.
+            Some(ground) => {
+                let mut data = frame_of_tiles(self.planes, w, h, ground.max(0.0), rng);
+                for v in data.iter_mut().flatten() {
+                    *v += ground.min(0.0);
+                }
+                (data, if ground > 0.0 { 7.0 } else { 0.5 })
+            }
+        };
+        let luma: Vec<f32> = data[1]
+            .iter()
+            .zip(&data[2])
+            .map(|(a, b)| 0.5 * (a + b))
+            .collect();
+        let var = luma.iter().map(|l| 0.05 * l.max(0.0) + read).collect();
+        (data, luma, var)
+    }
+
+    /// The CPU's half-stacks, nothing finished yet.
+    fn halves(&self, cfg: MergeConfig) -> [BandMerge; 2] {
+        let [w, h] = self.size;
+        let mut rng = self.rng();
+        let mut halves = [0, 1].map(|_| BandMerge::new(w, h, self.planes, cfg));
+        let mut fws = FrameWorkspace::new(&level_sizes(w, h, cfg.bands), self.planes);
+        for f in 0..self.frames {
+            let (data, luma, var) = self.frame(f, &mut rng);
+            let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
+            fws.next_frame();
+            halves[f % 2].add_frame_with_gain(&refs, &luma, &var, Some(&RELATIVE_BETA), &mut fws);
+        }
+        halves
+    }
 }
 
 const RELATIVE_BETA: [f32; 4] = [0.41, 0.093, 0.021, 0.006];
-
-fn relative_rng(planes: usize, w: usize) -> Rng {
-    Rng(0x5EED_2026_1222_C025 ^ (w * 31 + planes) as u64)
-}
-
-/// The CPU's half-stacks of the made frames, nothing finished yet.
-fn relative_halves(
-    planes: usize,
-    size: [usize; 2],
-    cfg: MergeConfig,
-    frames: usize,
-) -> [BandMerge; 2] {
-    let [w, h] = size;
-    let mut rng = relative_rng(planes, w);
-    let mut halves = [0, 1].map(|_| BandMerge::new(w, h, planes, cfg));
-    let mut fws = FrameWorkspace::new(&level_sizes(w, h, cfg.bands), planes);
-    for f in 0..frames {
-        let (data, luma, var) = relative_input(planes, size, f, &mut rng);
-        let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
-        fws.next_frame();
-        halves[f % 2].add_frame_with_gain(&refs, &luma, &var, Some(&RELATIVE_BETA), &mut fws);
-    }
-    halves
-}
 
 /// Each half's planes under one greatest evidence, then those of both joined.
 fn relative_finished([mut a, mut b]: [BandMerge; 2]) -> Finished {
@@ -291,24 +416,19 @@ fn relative_finished([mut a, mut b]: [BandMerge; 2]) -> Finished {
 /// with it folds and finishes: two half-stacks on the device, one greatest
 /// evidence for both, each half's device finish, the two joined and finished;
 /// every finished plane against the CPU's, bit for bit.
-fn compare_relative(
-    planes: usize,
-    size: [usize; 2],
-    bands: usize,
-    frames: usize,
-) -> Result<(), String> {
-    let [w, h] = size;
-    let cfg = relative_config(bands, true);
-    let host = relative_finished(relative_halves(planes, size, cfg, frames));
+fn compare_relative(made: &Made) -> Result<(), String> {
+    let (planes, [w, h]) = (made.planes, made.size);
+    let cfg = made.config(true);
+    let host = relative_finished(made.halves(cfg));
     let mut counter = [0, 1].map(|_| BandMerge::new(w, h, planes, cfg));
     let mut gpu = GpuFold::new(&counter[0])?;
     gpu.add_second_accumulator()?;
     for c in &mut counter {
         c.release_external_totals();
     }
-    let mut rng = relative_rng(planes, w);
-    for f in 0..frames {
-        let (data, _, var) = relative_input(planes, size, f, &mut rng);
+    let mut rng = made.rng();
+    for f in 0..made.frames {
+        let (data, _, var) = made.frame(f, &mut rng);
         let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
         gpu.select_accumulator(f % 2);
         gpu.add_frame(&mut counter[f % 2], &refs, &var, Some(&RELATIVE_BETA));
@@ -329,7 +449,9 @@ fn compare_relative(
             .map_err(|e| format!("the device finish failed: {e}"))?;
         if bits(&device) != host[at] {
             return Err(format!(
-                "{planes} planes {w}x{h}: {what} under the rule of relative evidence differs from the CPU's"
+                "{planes} planes {w}x{h}{}: {what} under the rule of relative evidence differs from \
+                 the CPU's",
+                if made.floor { ", contrast floor" } else { "" }
             ));
         }
         Ok(())
@@ -364,17 +486,15 @@ pub fn self_test(dir: Option<&Path>) -> Result<(), String> {
 }
 
 /// [`self_test`]'s counterpart for a fold with the rule of relative evidence:
-/// two half-stacks folded and finished with it on the device and on the CPU.
+/// two half-stacks folded and finished with it on the device and on the CPU, with
+/// its contrast floor and without, whichever of them the render asks for.
 /// To be asked beside [`self_test`], and only for such a fold.
 pub fn self_test_relative(dir: Option<&Path>) -> Result<(), String> {
-    once(dir, RELATIVE, || {
-        compare_relative(12, [161, 122], 5, 8)?;
-        compare_relative(4, [97, 74], 4, 6)
-    })
+    once(dir, RELATIVE, || MADE.iter().try_for_each(compare_relative))
 }
 
 const FOLD: &str = "selftest2";
-const RELATIVE: &str = "selftest-relative1";
+const RELATIVE: &str = "selftest-relative2";
 
 fn once(
     dir: Option<&Path>,
@@ -399,16 +519,15 @@ fn once(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use strehl_core::evidence_slots::SLOTS;
+    use strehl_core::evidence_slots::{LEAST_EVIDENCE, SLOTS};
 
     /// The made frames reach what they are made for, or a device that got the
     /// rule wrong would pass: places where the rule acts, sums in its tail, and
     /// another picture without it, for each half and for the whole.
     #[test]
     fn the_rule_acts_on_the_self_tests_frames() {
-        for (planes, size, bands, frames) in [(12, [161, 122], 5, 8), (4, [97, 74], 4, 6)] {
-            let of = |on| relative_halves(planes, size, relative_config(bands, on), frames);
-            let halves = of(true);
+        for made in &MADE {
+            let (planes, halves) = (made.planes, made.halves(made.config(true)));
             let gate = halves[0].config().gate;
             let (mut acts, mut tail) = (0, 0);
             for m in &halves {
@@ -422,9 +541,85 @@ mod tests {
                 }
             }
             assert!(acts > 100 && tail > 50, "{planes} planes: {acts} {tail}");
-            let (with, without) = (relative_finished(halves), relative_finished(of(false)));
+            let plain = made.halves(made.config(false));
+            let (with, without) = (relative_finished(halves), relative_finished(plain));
             for (a, b) in with.iter().zip(&without) {
                 assert_ne!(a, b, "{planes} planes: the rule changed nothing");
+            }
+        }
+    }
+
+    /// The tiles reach what the review of candidate 25 found the first frames did
+    /// not: a selection the ensemble holds back where the rule acts, and frames of
+    /// no more than the least evidence with weight where the rule is half ramped
+    /// in. With the floor also evidence it lets in in part, and none. The stacks on
+    /// black are there for the floor alone.
+    #[test]
+    fn the_tiles_reach_the_blend_the_least_evidence_and_the_floor() {
+        for made in MADE.iter().filter(|m| m.tiles.is_some()) {
+            let (planes, [w, h]) = (made.planes, made.size);
+            let on = made.config(true);
+            let halves = made.halves(on);
+            let ramped = |g: f32| ((g / on.gate - 0.7) / 0.7).clamp(0.0, 1.0);
+            let mut held_back = 0;
+            for m in &halves {
+                let plan = m.finish_plan();
+                let kept = m.relative_evidence_kept();
+                for (k, [greatest, _]) in m.relative_evidence_levels().zip(kept) {
+                    let blend = plan.blends[k].as_deref().expect("a blend map");
+                    let both = greatest.iter().zip(blend);
+                    held_back += both.filter(|(g, b)| ramped(**g) > 0.0 && **b < 1.0).count();
+                }
+            }
+            // Each frame alone gives its own evidence and weight at every place.
+            let alone = |cfg: MergeConfig| -> Vec<BandMerge> {
+                let (mut rng, sizes) = (made.rng(), level_sizes(w, h, cfg.bands));
+                let mut fws = FrameWorkspace::new(&sizes, planes);
+                let one = |f: usize| {
+                    let (data, luma, var) = made.frame(f, &mut rng);
+                    let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
+                    let mut m = BandMerge::new(w, h, planes, cfg);
+                    fws.next_frame();
+                    m.add_frame_with_gain(&refs, &luma, &var, Some(&RELATIVE_BETA), &mut fws);
+                    m
+                };
+                (0..made.frames).map(one).collect()
+            };
+            let frames = alone(on);
+            let mut least = 0;
+            for (f, m) in frames.iter().enumerate() {
+                let theirs = halves[f % 2].relative_evidence_kept();
+                for ([own, sums], [greatest, _]) in m.relative_evidence_kept().iter().zip(theirs) {
+                    let each = sums.len() / own.len();
+                    for ((e, g), sums) in own.iter().zip(greatest).zip(sums.chunks_exact(each)) {
+                        let weighs = sums.iter().step_by(1 + planes).any(|w| *w > 0.0);
+                        let half = ramped(*g) > 0.0 && ramped(*g) < 1.0;
+                        least += usize::from(half && weighs && *e == LEAST_EVIDENCE);
+                    }
+                }
+            }
+            println!("{planes} planes: {held_back} held back, {least} of the least evidence");
+            assert!(
+                made.tiles <= Some(0.0) || held_back > 50 && least > 50,
+                "{planes} planes: {held_back} held back, {least} of the least evidence"
+            );
+            if made.floor {
+                let open = alone(MergeConfig {
+                    relative_evidence: Some(RelativeEvidence::reviewed()),
+                    ..on
+                });
+                let (mut part, mut none) = (0, 0);
+                for (a, b) in open.iter().zip(&frames) {
+                    let (a, b) = (a.relative_evidence_kept(), b.relative_evidence_kept());
+                    for ([open, _], [held, _]) in a.iter().zip(&b) {
+                        for (e, held) in open.iter().zip(*held).filter(|(e, _)| **e > on.gate) {
+                            part += usize::from(held < e && *held > LEAST_EVIDENCE);
+                            none += usize::from(*held == LEAST_EVIDENCE);
+                        }
+                    }
+                }
+                println!("{planes} planes: let in in part {part}, not at all {none}");
+                assert!(part > 50 && none > 50, "{planes} planes: {part} {none}");
             }
         }
     }

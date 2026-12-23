@@ -260,6 +260,81 @@ impl std::fmt::Display for Rule {
     }
 }
 
+/// The contrast floor: a plane whose finest detail is faint beside its own light
+/// gives no evidence.
+///
+/// Evidence counts in noise units, where the blurred disc of a glint at another
+/// depth, smooth but bright, weighs as much as dark skin in focus. Its detail is
+/// a few hundredths of its light and the skin's a few tenths, so the contrast
+/// tells them apart where the evidence cannot. The record is
+/// `experiments/quality-fixes-2026-12-18/qf-hazefloor.md`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ContrastFloor {
+    /// At or under this contrast a plane gives no evidence.
+    least: f32,
+    /// At or over this one it gives all of it.
+    full: f32,
+}
+
+/// Light under this many DN counts as this, so that black gives no contrast.
+pub const LEAST_LIGHT: f32 = 1.0;
+
+impl ContrastFloor {
+    /// No evidence at or under a contrast of `least`, all of it from `full` on, a
+    /// straight line between. Both are shares of the plane's own light.
+    pub fn new(least: f64, full: f64) -> Self {
+        assert!(least >= 0.0 && full > least && full.is_finite());
+        Self {
+            least: least as f32,
+            full: full as f32,
+        }
+    }
+
+    /// The setting the review of `qf-hazerule` tried in its replay.
+    pub fn reviewed() -> Self {
+        Self::new(0.04, 0.08)
+    }
+
+    /// The two numbers for a device that computes [`Self::evidence`] itself:
+    /// the least contrast and the full one, which is over 0.
+    pub fn numbers(&self) -> [f32; 2] {
+        [self.least, self.full]
+    }
+
+    /// The evidence a plane is let in with at a place. `e` is its evidence at the
+    /// finest level, brought down to this place; `unit` the energy one unit of it
+    /// stands for, the noise's own; `light` the plane's light there, DN. Noise
+    /// alone gives an evidence of 1, so that much is taken off before the energy
+    /// is held against the light. Light of 0 or less gives no evidence: nothing
+    /// can be a share of it.
+    #[inline]
+    pub fn evidence(&self, e: f32, unit: f32, light: f32) -> f32 {
+        if light <= 0.0 || e <= 1.0 {
+            return 0.0;
+        }
+        let light = light.max(LEAST_LIGHT);
+        let (least, full) = (self.least * light, self.full * light);
+        let detail = portable_math::sqrt_f32((e - 1.0) * unit);
+        if detail <= least {
+            0.0
+        } else if detail >= full {
+            e
+        } else {
+            e * ((detail - least) / (full - least))
+        }
+    }
+}
+
+impl std::fmt::Display for ContrastFloor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "no evidence under a contrast of {}, all of it over {}",
+            self.least, self.full
+        )
+    }
+}
+
 /// The place's weighed sums into `out`: `sum g w`, then `sum g w L`.
 ///
 /// Both are divided by the greatest slot's `w`, a scale of this place alone, so
@@ -633,6 +708,48 @@ mod tests {
         assert!((least - 0.403).abs() < 0.001, "{least}");
         assert!((most - 0.533).abs() < 0.001, "{most}");
         assert!((far.log2() + 48.0).abs() < 0.1, "{}", far.log2());
+    }
+
+    /// The floor against the same sum in f64, over eight decades of evidence and
+    /// five of light, and its two ends.
+    #[test]
+    fn evidence_slots_contrast_floor() {
+        let floor = ContrastFloor::reviewed();
+        let mut draw = Draw(0x0C0A_57F1_0042);
+        let mut seen = [0usize; 3];
+        for _ in 0..20_000 {
+            let e = 10f32.powf(8.0 * draw.next() - 2.0);
+            let unit = 10f32.powf(4.0 * draw.next());
+            let light = 10f32.powf(5.0 * draw.next() - 1.0);
+            let got = floor.evidence(e, unit, light);
+            let c = ((f64::from(e) - 1.0).max(0.0) * f64::from(unit)).sqrt()
+                / f64::from(light).max(1.0);
+            let share = (c / 0.04 - 1.0).clamp(0.0, 1.0);
+            let off = (f64::from(got) - f64::from(e) * share).abs() / f64::from(e);
+            assert!(off < 3e-5, "{e} {unit} {light}: {got}, share {share}");
+            if c <= 0.0399 {
+                assert_eq!(got, 0.0);
+            }
+            if c >= 0.0801 {
+                assert_eq!(got.to_bits(), e.to_bits());
+            }
+            seen[if share == 0.0 {
+                0
+            } else {
+                1 + usize::from(share == 1.0)
+            }] += 1;
+        }
+        assert!(seen.iter().all(|n| *n > 500), "{seen:?}");
+        // Evidence at the noise's own level has no detail, on black too.
+        for light in [0.0, -3.0, 0.5, 100.0] {
+            assert_eq!(floor.evidence(1.0, 50.0, light), 0.0);
+            assert_eq!(floor.evidence(0.2, 50.0, light), 0.0);
+        }
+        // Without light there is no share of it, whatever the detail.
+        for light in [0.0, -0.0, -3.0] {
+            assert_eq!(floor.evidence(1e6, 50.0, light).to_bits(), 0);
+        }
+        assert_eq!(floor.evidence(1e6, 50.0, 1e-30), 1e6);
     }
 
     #[test]
