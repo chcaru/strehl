@@ -1,0 +1,20 @@
+hashes: socket empty ad03c89d84ac5096, no socket in the text ad03c89d84ac5096; with the floor d77e13c97a7abfb7; its number moved by 0.001 0e99bb46e5e91eed (154 us)
+level: 55 steps, 47 of them needed; reads 7 arrays, writes 6: 52 bytes a place; 2 quotients, 1 ln, 1 exp
+level with the floor: 110 steps, 96 of them needed; reads 8 arrays, writes 6: 56 bytes a place; 3 quotients, 1 ln, 1 exp
+ranges, level: every value stays in f32 and no divisor reaches 0
+ranges, level with the floor as this month wrote it: t45: can leave f32 (-2.2e43 to 9.6e52), Mul(44, 40); t47: can leave f32 (-6.3e57 to 6.3e57), Mul(40, 46); t51: can leave f32 (-9.6e52 to 9.6e52), Mul(50, 47); t52: can leave f32 (-1.2e77 to 1.2e77), Mul(51, 47); t65: the divisor can be 0 (from -2.621e3 to 5.243e3)
+ranges, level with the floor, its width taken once: t43: can leave f32 (0.0e0 to 9.6e52), Mul(42, 38); t45: can leave f32 (-6.3e57 to 2.8e19), Mul(38, 44); t49: can leave f32 (-9.6e52 to 7.8e33), Mul(48, 45); t50: can leave f32 (-2.7e72 to 1.2e77), Mul(49, 45)
+  class of the fold's own sum: [Chosen, Chosen]
+  class of a gain for one plane: [Chosen]
+  class of two folds joined by a soft mask: [Chosen]
+  class of sharpening: [Mixed]
+  class of a veil taken away: [Mixed]
+  class of a level lifted by 12 DN: [Added]
+  class of a hole filled with 37 DN: [Added]
+level: 56 broken copies in 0.06 s; 48 caught by one real plane (47616 places), 8 more by the made edges, 0 by neither
+level with the floor: 129 broken copies in 0.19 s; 116 caught by one real plane (47616 places), 8 more by the made edges, 5 by neither
+    not caught: t27 K(1.0): 5 % up
+    not caught: t27 K(1.0): doubled
+    not caught: t27 K(1.0): 0
+    not caught: t67 Ge(62, 32): not equal
+    not caught: t69 Ge(30, 62): not equal

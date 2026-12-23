@@ -1,0 +1,19 @@
+whole module through naga and the strict pass: 15 ms
+device: NVIDIA GeForce RTX 5090
+try 0: a changed kernel to words 2.0 ms, to a pipeline 79.5 ms
+try 1: a changed kernel to words 2.2 ms, to a pipeline 68.4 ms
+try 2: a changed kernel to words 1.7 ms, to a pipeline 67.8 ms
+10 pipelines from the whole module: 1296 ms
+level            1.044 ms, 0.0694 ms a megaplace; 0 of 90326016 values differ from the CPU's in bits
+one_level_f64    1.044 ms, 0.0694 ms a megaplace; 0 of 90326016 values differ from the CPU's in bits
+one_level        1.051 ms, 0.0698 ms a megaplace; 0 of 90326016 values differ from the CPU's in bits
+one_level_floor  1.115 ms, 0.0741 ms a megaplace; 0 of 90326016 values differ from the CPU's in bits
+accum            1.810 ms, 0.1202 ms a megaplace (weight and four planes)
+one_accum        1.803 ms, 0.1198 ms a megaplace (weight and four planes)
+  the two differ in 0 of 135489024 values
+exact_accum      0.537 ms, 0.0356 ms a megaplace (weight and one plane)
+  exact words against the CPU's: 0 differ at every seventh place of 15054336
+engine_weigh     0.911 ms, 0.9684 ms a megaplace
+one_weigh        0.521 ms, 0.5532 ms a megaplace
+  against the CPU's own `gains` and `weigh`: engine's kernel 0 and the one source 0 of 1881792 values differ; the rule acts at 66 % of places
+quotients of 1024 million made pairs: the f32 road differs from f64 at 0; the driver's own quotient at 304789220
