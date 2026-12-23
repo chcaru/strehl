@@ -1,0 +1,35 @@
+{
+ "ring (mask over a half, no core)": {
+  "px": 4590192,
+  "ring=layer": {
+   "fine part over default": 1.068,
+   "light over default": 1.04
+  },
+  "layer off": {
+   "fine part over default": 0.991,
+   "light over default": 1.003
+  }
+ },
+ "outer ring (mask under a half)": {
+  "px": 10358208,
+  "ring=layer": {
+   "fine part over default": 1.008,
+   "light over default": 1.003
+  },
+  "layer off": {
+   "fine part over default": 1.002,
+   "light over default": 1.0
+  }
+ },
+ "outside the mask, within 24 px of it": {
+  "px": 19738072,
+  "ring=layer": {
+   "fine part over default": 1.0,
+   "light over default": 1.0
+  },
+  "layer off": {
+   "fine part over default": 1.0,
+   "light over default": 1.0
+  }
+ }
+}
