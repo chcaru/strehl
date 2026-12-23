@@ -103,15 +103,43 @@ struct Taps {
     lobe: (usize, usize),
 }
 
-fn taps(source: usize, target: usize, filter: ResizeFilter) -> Vec<Taps> {
+/// The output samples whose centres lie on source samples `span` (end
+/// excluded) of a `from` to `to` resize.
+pub(crate) fn resized_span(span: [u32; 2], from: u32, to: u32) -> [u32; 2] {
+    let ratio = f64::from(from) / f64::from(to);
+    // The first output whose centre is at or past `edge`.
+    let first = |edge: u32| {
+        let mut o = (f64::from(edge) / ratio - 0.5).ceil().max(0.0) as u32;
+        while o > 0 && (f64::from(o - 1) + 0.5) * ratio >= f64::from(edge) {
+            o -= 1;
+        }
+        while o < to && (f64::from(o) + 0.5) * ratio < f64::from(edge) {
+            o += 1;
+        }
+        o.min(to)
+    };
+    [first(span[0]), first(span[1])]
+}
+
+/// `span` (end excluded) parts the source into what lies before, in and after
+/// it, and no output reads across a border: the photograph in a frame that
+/// passes its edge. `[0, source]` parts nothing.
+fn taps(source: usize, target: usize, filter: ResizeFilter, span: [usize; 2]) -> Vec<Taps> {
     let ratio = source as f64 / target as f64;
     let scale = ratio.max(1.0);
     let support = filter.support() * scale;
     (0..target)
         .map(|o| {
             let centre = (o as f64 + 0.5) * ratio;
-            let left = ((centre - support).floor().max(0.0) as usize).min(source - 1);
-            let right = ((centre + support).ceil() as usize).clamp(left + 1, source);
+            let (first, end) = if centre < span[0] as f64 {
+                (0, span[0])
+            } else if centre < span[1] as f64 {
+                (span[0], span[1])
+            } else {
+                (span[1].min(source - 1), source)
+            };
+            let left = ((centre - support).floor().max(first as f64) as usize).min(end - 1);
+            let right = ((centre + support).ceil() as usize).clamp(left + 1, end);
             let raw: Vec<f64> = (left..right)
                 .map(|i| filter.weight((i as f64 + 0.5 - centre) / scale))
                 .collect();
@@ -154,10 +182,11 @@ pub(crate) fn resize_rgb(
     from: [u32; 2],
     to: [u32; 2],
     filter: ResizeFilter,
+    photo: Option<[u32; 4]>,
     cancel: &AtomicBool,
 ) -> Result<Vec<f32>> {
     let clamp = filter == ResizeFilter::Lanczos3 && crate::finish_switches::lanczos_clamp();
-    resize_rgb_with(pixels, from, to, filter, clamp, cancel)
+    resize_rgb_with(pixels, from, to, filter, clamp, photo, cancel)
 }
 
 /// [`resize_rgb`] with the clamp explicit. `clamp`: every output channel is
@@ -174,6 +203,7 @@ pub(crate) fn resize_rgb_with(
     to: [u32; 2],
     filter: ResizeFilter,
     clamp: bool,
+    photo: Option<[u32; 4]>,
     cancel: &AtomicBool,
 ) -> Result<Vec<f32>> {
     let [sw, sh] = from.map(|v| v as usize);
@@ -182,8 +212,9 @@ pub(crate) fn resize_rgb_with(
         pixels.len() == sw * sh * 3 && dw > 0 && dh > 0,
         "resize extent mismatch"
     );
-    let horizontal = taps(sw, dw, filter);
-    let vertical = taps(sh, dh, filter);
+    let area = photo.map_or([0, 0, sw, sh], |a| a.map(|v| v as usize));
+    let horizontal = taps(sw, dw, filter, [area[0], area[2]]);
+    let vertical = taps(sh, dh, filter, [area[1], area[3]]);
     if clamp {
         return resize_clamped(pixels, [sw, sh], [dw, dh], &horizontal, &vertical, cancel);
     }

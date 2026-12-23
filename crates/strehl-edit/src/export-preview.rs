@@ -40,7 +40,7 @@ pub fn render_export_preview(
     settings.validate()?;
     image.validate()?;
     recipe.validate()?;
-    let layout = Layout::new(image, recipe.crop.as_ref(), settings.resize.as_ref())?;
+    let layout = Layout::for_recipe(image, recipe, settings.resize.as_ref())?;
     let stages = Stages::new(recipe, settings, &layout, extras.um_per_px)?;
     if !stages.any(&layout) {
         return Ok(None);
