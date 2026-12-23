@@ -31,7 +31,7 @@ def one(name):
             arms[a] = str(o / ('%s-%s' % (a, name)) / 'master.tiff')
     if not mp:
         mp = [str(p) for p in ring.glob('*.warpmap.txt')]
-        pick = [p for p in mp if 'in-focus map chosen' in open(p, encoding='utf-8').read()] or [p for p in mp if 'strategy S4' not in open(p, encoding='utf-8').read()]
+        pick = [p for p in mp if ' map chosen' in open(p, encoding='utf-8').read()] or [p for p in mp if 'strategy S4' not in open(p, encoding='utf-8').read()]
         assert len(pick) == 1, mp
         mp = pick[0]
     depth = [p for p in (ring / 'result.depth.json', pathlib.Path(DEFAULT[name]) / 'result.depth.json') if p.exists()][0]
