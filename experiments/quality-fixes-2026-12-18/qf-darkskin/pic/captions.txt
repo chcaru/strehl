@@ -11,3 +11,7 @@ Origins are the upper left corner in the master (9504 x 6336).
 5-cyphogastra-three-passes.png    u3hs  1720,3180  the same animal from three passes, not used to find the outline's constants
 6-sternocera-thorax.png           stern 7340,2900  thorax under the head
 7-weevil-small-gap.png            gw    7140,2280  a small true gap beside the eye, which the rule gives back
+8-weevil-tile-snout.png           svp   4960,5680  black skin of the snout, 137 px thick: the rule leaves it black
+9-weevil-close-up-sliver.png      n11   860,1400   ground beside the leg: the rule turns black to grey at +3
+10-butterfly-gaps.png             bfly  9120,3270  ground right of the antenna: black to very dark green at +3
+11-weevil-tile-pieces.png         the whole survey tile at 1/8, lifted; yellow: black pieces not joined to measured ground, numbered

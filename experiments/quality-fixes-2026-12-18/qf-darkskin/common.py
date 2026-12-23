@@ -29,11 +29,19 @@ HELD = {   # looked at only after the rule was fixed
     'sternB': (I / 'qf-sternocera/stage-c/out/B/master.tiff', I / 'qf-sternocera/stage-c/out/B', 'A'),
     'u3hs': (I / 'qf-javanicafinish/runs/u3-hs/master.tiff', I / 'qf-javanicafinish/runs/u3-hs', 'jav'),
 }
+G = pathlib.Path('G:/strehl-work/qf-darkskin/masters')
+NEW = {    # stage 2a: not seen when the rule was set
+    'bfly': (I / 'qf-glintsquares/runs/bfly-new-rim/master.tiff', I / 'qf-glintsquares/runs/bfly-new-rim', 'bfly'),
+    'n11': (I / 'qf-glintsquares/runs/n11-new-rim/master.tiff', I / 'qf-glintsquares/runs/n11-new-rim', 'gw'),
+    'svp': (I / 'qf-closeupp0/runs/svpf/master.tiff', None, 'gw'),
+    'razor': (G / 'razor/master.tiff', G / 'razor', 'plain'),
+    'harl': (G / 'harl/master.tiff', G / 'harl', 'hq'),
+}
 NAME = {'stern': 'Sternocera', 'jav': 'Cyphogastra', 'gs': 'green scarab', 'gw': 'weevil', 'dfly': 'dragonfly'}
 
 
 def files(s):
-    return SUBJ.get(s) or HELD[s]
+    return SUBJ.get(s) or HELD.get(s) or NEW[s]
 
 
 def master(s):

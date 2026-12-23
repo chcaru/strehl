@@ -65,9 +65,13 @@ def release(ticket):
 
 
 def run(cmd, log):
+    cmd = list(cmd)
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('STREHL_', 'RAYON_'))}
     (S / 'local').mkdir(exist_ok=True)
     (S / 'cache').mkdir(exist_ok=True)
+    while '=' in cmd[0]:                # NAME=value before the program, as in a shell
+        k, v = cmd.pop(0).split('=', 1)
+        env[k] = v
     env.update(MEM, LOCALAPPDATA=str(S / 'local'), STREHL_CACHE_DIR=str(S / 'cache'), PYTHONDONTWRITEBYTECODE='1')
     with open(log, 'a', encoding='utf-8') as f:
         f.write('\ncmd: %s\n' % ' '.join(cmd))

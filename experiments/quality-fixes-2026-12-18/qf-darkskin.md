@@ -1,9 +1,10 @@
 # Lane qf-darkskin: dark skin lost to the ground key
 
-> **Status, 2026-12-23: stage 1 finished, not reviewed. Nothing built, no product code changed.**
-> The key does take skin. It shows on the Cyphogastra and on the dragonfly's wing, and it cannot be seen on
-> the Sternocera. The best cure found is a rule on the shape of the black pieces. An outline from focus is
-> worse than today's key.
+> **Status, 2026-12-23: the piece rule BROKE on unseen subjects in stage 2a (section 8). Work stopped there.
+> Nothing is built, no product code changed, nothing reviewed.** The key does take skin. It shows on the
+> Cyphogastra and on the dragonfly's wing, and it cannot be seen on the Sternocera. An outline from focus is
+> worse than today's key. The rule on the shape of the black pieces helps those two subjects, but thickness
+> does not tell skin from ground in general.
 
 Branch `impl/qf-darkskin`, based on main bdac2c724. Scripts and crops are under [qf-darkskin/](qf-darkskin/).
 Scratch is `C:\strehl-scratch\impl\qf-darkskin\`. "Looks" means my eye on native crops.
@@ -122,7 +123,7 @@ sets it. The Sternocera still loses 1.5 %. It would also need a change in the fo
 
 **(f) The piece rule.** A piece of exact black that holds no disc of 80 px radius is given back, and the
 ramp round it with it, out to 64 px. All other pieces stay as they are.
-- **Why it separates** (`thick.py`): skin goes black as thin nets between specks, true gaps are solid. Over
+- **Why it seemed to separate** (`thick.py`; refuted in section 8): skin goes black as thin nets between specks, true gaps are solid. Over
   the eight pictures the thickest skin piece holds a disc of 55 px radius and the thinnest true gap over
   5000 px one of 117 px. Every piece that joins the measured ground holds one of 80 px or more.
 - **How it was found.** My first rule used size and focus evidence. It failed on u3hs, a picture kept back:
@@ -161,7 +162,7 @@ the running program's hash. A new field in the recipe is not possible: `Backdrop
 unknown fields (VERIFIED in `recipe.rs` and `recipe-finishing.rs`), so the installed build could not open
 the edits. A switch per photograph would have to be a file of its own.
 
-## 6. Plan for stage 2, if the root says so
+## 6. Plan for stage 2, as proposed after stage 1 (overtaken by section 8)
 
 1. **Try to break the rule first**. New subjects: the butterfly, the razor, a close tile,
    and a hairy leg over open ground. The butterfly's master is no longer kept and needs a render. Stop
@@ -190,10 +191,65 @@ skin or true gap by eye, on a lifted overview and on native crops, before its th
 | butterfly | kept by another lane | a true gap between wing and body, or between wing scales' cells, under 80 px that shows; a black wing patch over 80 px |
 | night 11's close-up of the weevil, 2.83x | kept by another lane | skin between scales over 80 px; everything is larger here, so this is the likeliest break |
 | survey tile of the weevil, near 2.8x | kept by another lane | the same |
-| razor on black plastic | render | plastic or steel over 80 px at exact black; or no key at all, which is no verdict |
-| harlequin beetle, long hairy legs | render | a gap between leg hairs that the eye takes for ground and that turns grey at the owner's develop |
+| razor on black plastic | render, cancelled at the stop | plastic or steel over 80 px at exact black; or no key at all, which is no verdict |
+| harlequin beetle, long hairy legs | render, cancelled at the stop | a gap between leg hairs that the eye takes for ground and that turns grey at the owner's develop |
 | Sternocera's thorax front | already here | true ground joined to dark skin is given back; or a visible skin area stays black because it is joined |
 
 **The rule is broken on a subject** if its thickest skin piece holds a larger disc than its thinnest true gap
 over 5000 px. **It is broken as a whole** if any subject's skin piece is thicker than any other subject's
 true gap, in the unit chosen, since one number must serve all.
+
+## 8. Stage 2a: the rule breaks
+
+Masters, first 16 digits of the sha256: butterfly b679146da82b26bb, night 11's close-up e38a123b944f92d3,
+survey tile 8bfc410b934c3deb. All three were kept by other lanes. No render was made: the razor and the
+harlequin waited for the lock when the rule broke, and I cancelled them.
+
+`survey.py` numbers the pieces on a lifted picture without their thickness. I called each one skin or gap,
+wrote the calls down for the two close-ups (`calls.json`), and read the thickness after that. The butterfly's
+calls were not written down first. They are plain on native crops: hairs over empty ground.
+
+**MEASURED** (`survey.py`, `cost.py`). Codes are the median of the piece without the key, of 255:
+
+| Picture | Piece | Largest disc, radius | At the owner's develop | At +3 |
+| --- | --- | --- | --- | --- |
+| survey tile, 2.8x | **skin** of the snout, 286,000 px (picture 8) | **137 px** | 1.7 | 15 |
+| survey tile | next thickest skin | 67, 60, 48 px | 1.0 | 10 |
+| night 11's close-up, 2.8x | **ground** along the leg, 29,000 px (picture 9) | **24 px** | 1.5 | 14 |
+| night 11's close-up | ground beside the inner leg, two pieces | 27, 21 px | 1.8 (the 21 px one) | 16 |
+| butterfly | ground between leg, antenna and hairs, five pieces (picture 10) | 63, 48, 43, 34, 32 px | 0.4 to 0.6 | 4 to 6 |
+| butterfly | gap beside the wing | 93 px | 0.5 | 5 |
+| for comparison: the dragonfly's gap | ground | 117 px | | |
+| for comparison: Sternocera's net | skin | 55 px | | |
+
+Both tests of section 7 fail: skin is thicker than another subject's gap (137 against 117 px), and gaps are
+thinner than skin (21 to 63 against 55 and 137 px).
+
+**What the two errors do.**
+- Skin thicker than the limit stays black, as today. Nothing gets worse.
+- Ground thinner than the limit is given back, and that is worse than today. On the butterfly it is under
+  one code at the owner's develop and a very dark green at +3. **Beside the close-up's leg a band of ground
+  that today is exact black turns grey at +3** (picture 9), at 14 to 16 codes. No limit cures it: at 20 px,
+  low enough to spare all of these gaps, most of the skin the rule was made for would stay black as well.
+- The stage 1 check of the ground could not see this. It read the ground only 96 px clear of the animal, and
+  these pieces lie closer. "Ground unchanged to 0.001" holds for the open ground only.
+
+**No other unit helps.**
+- The two close-ups show the same animal in nearly the same framing at the same magnification. One has skin
+  at 137 px, the other ground at 21 to 27 px. Pixels, magnification and the subject's size are the same for
+  both, so no unit built from them can part the two (DERIVED). The key's own disc is a fixed share of the
+  long edge, so it is the same unit as pixels.
+- In life-size pixels the snout's skin is 48 and the close-up's gaps are 7 to 10 (DERIVED from 2.83x).
+- The level does not part them either: 1.7 codes for that skin, 1.5 for that ground.
+
+**The border guard** (a black piece that reaches the photograph's border is ground): right on three pieces of
+the butterfly, wrong on two of the survey tile, one of the Cyphogastra's single pass and six of its three
+passes (109,000 px of skin). It fails wherever the animal runs out of the frame, and it does nothing for the
+close-up's gaps, which do not touch the border.
+
+**Sternocera's thorax front.** Ground joined to dark skin stays ground, because the joined piece is thick. The
+joined skin stays black with it, 0.6 % of the animal, which cannot be seen (section 4).
+
+**Not done, because of the stop:** the razor, the harlequin, one axis for all pictures, the count of small gaps
+per picture, dots inside given-back gaps, the function in `strehl-edit`, and the proposal for wiring. A draft of
+the function and its tests exists in scratch. It has never been compiled or run.
