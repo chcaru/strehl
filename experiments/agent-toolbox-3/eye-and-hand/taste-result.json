@@ -1,0 +1,149 @@
+{
+ "key": [
+  [
+   "equal",
+   0
+  ],
+  [
+   "exposure .25",
+   1
+  ],
+  [
+   "contrast .4",
+   1
+  ],
+  [
+   "equal",
+   0
+  ],
+  [
+   "lamp 1.2",
+   1
+  ],
+  [
+   "equal",
+   0
+  ],
+  [
+   "colour x1.08",
+   0
+  ],
+  [
+   "contrast .1",
+   0
+  ],
+  [
+   "exposure 1",
+   1
+  ],
+  [
+   "detail60 x1.15",
+   1
+  ],
+  [
+   "colour x1.08",
+   1
+  ],
+  [
+   "contrast .1",
+   1
+  ],
+  [
+   "exposure .25",
+   0
+  ],
+  [
+   "exposure 1",
+   0
+  ],
+  [
+   "colour x1.35",
+   1
+  ],
+  [
+   "detail60 x1.8",
+   1
+  ],
+  [
+   "colour x1.35",
+   0
+  ],
+  [
+   "lamp .3",
+   1
+  ],
+  [
+   "contrast .4",
+   0
+  ],
+  [
+   "equal",
+   0
+  ],
+  [
+   "lamp .3",
+   0
+  ],
+  [
+   "detail60 x1.8",
+   0
+  ],
+  [
+   "detail60 x1.15",
+   0
+  ],
+  [
+   "lamp 1.2",
+   0
+  ]
+ ],
+ "answers": "SLLSLSSSRSSSSLLLRLRSSRSR",
+ "result": {
+  "equal": [
+   "same",
+   "same",
+   "same",
+   "same"
+  ],
+  "exposure .25": [
+   "changed",
+   "same"
+  ],
+  "contrast .4": [
+   "changed",
+   "changed"
+  ],
+  "lamp 1.2": [
+   "changed",
+   "changed"
+  ],
+  "colour x1.08": [
+   "same",
+   "same"
+  ],
+  "contrast .1": [
+   "same",
+   "same"
+  ],
+  "exposure 1": [
+   "base",
+   "base"
+  ],
+  "detail60 x1.15": [
+   "same",
+   "same"
+  ],
+  "colour x1.35": [
+   "changed",
+   "changed"
+  ],
+  "detail60 x1.8": [
+   "changed",
+   "changed"
+  ],
+  "lamp .3": [
+   "changed",
+   "same"
+  ]
+ }
+}
