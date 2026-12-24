@@ -26,3 +26,12 @@ mark = "e4e6"
 result = "changed"
 helped = "dark skin got its grain back"
 harmed = "false green patches with hard edges"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+helped = "veins and scales came out from under the film"
+harmed = "the film stayed right beside the brightest cell"
+did = "on 5,100,000 pixels: 54.2 % moved, in the middle by +0.04 stops, from -3.3 to +3.3; 0.0 % went to black"
+text = "68fad55372366e0e"
