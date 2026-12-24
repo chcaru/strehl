@@ -11,7 +11,7 @@ from see import dec, enc
 from where import W
 cv2.setNumThreads(4); G = lambda m, s: cv2.GaussianBlur(m, (0, 0), s); st = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); Y = np.array([.2126, .7152, .0722], np.float32)
 A = dec(tifffile.imread(sys.argv[1]).astype(np.float32) / 65535).astype(np.float32); B = np.clip(warp(dec(tifffile.imread(sys.argv[2]).astype(np.float32) / 65535).astype(np.float32)), 0, 1); h, w = A.shape[:2]
-B *= (1 - np.load(W + 'm/floor/cut2.npy').astype(np.float32) / 255)[..., None]; al = np.load(W + 'm/floor/alpha.npy').astype(np.float32) / 255
+B *= (1 - np.load(W + 'm/floor/cut2.npy').astype(np.float32) / 255)[..., None]; al = np.load(W + (sys.argv[4] if len(sys.argv) > 4 else 'm/floor/alpha.npy')).astype(np.float32) / 255
 wide = lambda k: cv2.resize(k.astype(np.float32), (w, h)); K = wide(np.load(W + 'm/crossed/mix-map.npy'))
 z = np.zeros((h // 4, w // 4), np.uint8); cv2.fillPoly(z, [np.array(TRUNK, np.int32) // 4], 1); e = np.zeros_like(z, np.float32)
 for x, y, a, b in EYES: cv2.ellipse(e, (x, y), (a + 6, b + 6), 0, 0, 360, 1., -1)

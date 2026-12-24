@@ -272,3 +272,23 @@ the white rim turns bluer, a little more dust shows, and the hairs' dust with it
 Files: `crossed-mix-mended-2400.jpg`; `crops/mended-seven-places.jpg` (harsh, crossed, mix, mended: the five places, then the
 worst place on the head and one of the worst on the shield); full size in the lane's `out/`, SHA-256 of the JPEG
 `54815a15c425f271...`, of the TIFF `824e4a4768b859d8...`. For looking: the masters' switches are not cleared.
+
+## Addendum: five faults found at full size
+
+Another agent walked "C finished" at full size and found five faults that this record did not name. All five were looked for
+again in the mended mix, in both masters and at full size, before anything was changed (`crops/five-faults.jpg`).
+
+| Fault, framed px | In the mended mix | Now |
+| --- | --- | --- |
+| 1 The seam at (3160, 3610) | Yes, and worse than in C: my cover over a crumb hid the seam under a violet blot | Covered again from 90 px straight above, moved by the seam's lean. The slot and beads there are DRAWN |
+| 2 The right front knee, (4480, 1815) | Yes. My outline cut a bite of about 25 px out of skin that both masters hold | The skin is back, by a hand polygon |
+| 3 The torn hem, x 1900 to 2100, y 4940 to 6000 | Yes, and on the right rim too, y 4910 to 5800 | The outline follows the skin's edge, read row by row in the crossed master, whose rim throws no haze |
+| 4 The smooth strip, x 3067, y 5800 to 6250 | No. The grain of the crossed capture lies there | Untouched. The smooth strip is the harsh merge's |
+| 5 The flat square, (3485, 3300) | No. Light and detail there are the crossed capture's | Untouched. The same kind |
+
+The hem was not only haze: under it the old outline had also cut into true dark skin. MEASURED: 6,826 px taken off, 10,579 px
+given back. Outside the four mended places one pixel differs, by one step of 255 (`masks/mended-2-changes.png`: red off, green
+back, violet drawn). A search for other bites (`bites.py`, 68 notches, the 22 likeliest looked at) found none like the knee.
+Left: the dark underside of the right hind thigh by the rim is still cut short, and one loose fibre off the left rim is gone.
+C finished keeps all five faults: its file is as it was chosen. Files: `crossed-mix-mended-2-2400.jpg`, full size in the lane's
+`out/`, SHA-256 of the JPEG `1793fe874b3cef25...`, of the TIFF `5b5cf1891c082ae9...`. For looking, not for the library.
