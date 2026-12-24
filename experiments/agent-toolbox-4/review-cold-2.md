@@ -58,3 +58,43 @@ is named how? (`source='record: slide 3'`). 598: say that `story` writes that se
 ## Doubts
 - `lost(at='grid')` on two lights may list every glint that was dropped on purpose. Call it a list to look at, not a debt.
 - *Layer*, `draw` and *pane* stayed apart for me, by 486. *Pass* and *stack* did too, by 184. *Part* and the tool `parts` (387) did not.
+
+## Last look (22fcce914)
+**Fit once six sentences change.** Sessions 1 to 3 can now be finished; session 4 cannot, for want of its way back. All
+ten changes above are in, and none of the three old sentences sends me wrong any more. On paper only; nothing was run.
+
+1. **520 to 523, the way back.** `offer` returns at once, he answers hours later, and nothing says what I type then. Put:
+   `answer = offer(S, ['plain', crossed], ask='Where do you want the second light?', paint=True, out='page.html')`, then
+   "The first side lies below, the finger lays the second. The page gives back a short text. `answer.read(text)` puts it
+   into the history; `S.answers` finds it tomorrow, for another agent too."
+2. **522, who makes the step.** "The answer is a mask, a step with you as its author" reads as if the step were there
+   already; `words.md` 27 has me call `layer`. I would have laid it twice. Put: "The answer is a mask. The agent lays it,
+   `layer(S, crossed, after='curve', inside=answer.mask)`, and the step names you as its author."
+3. **535 to 538, a crumb comes back.** I cover a crumb on `S`, then lay the crossed picture over it: it has the same crumb,
+   and `detail='finer'` takes whatever shows more. Add: "Covers are made on each pass, `retouch(S.passes[1], crumb)`, at
+   the same address; where one was made on either, `detail='finer'` keeps out." The author should check this one.
+4. **333, 531, 532, `calm`.** It is a mask in sections 7 and 9 and a function in section 8 (390), where a reader meets its
+   only definition. Call the mask `dull`, and say once: `dull = field(S, 'dull', points)`, "where the crossed light goes".
+5. **433 and `parts.md` 51, the twin's half.** Add: "Mark the same stretch on the twin, from the joint that answers to the
+   break." I had a whole antenna to lend and half a one to fill. And `mirror(right_foot)` stands beside `field(S,
+   'mirror')`, the shine, and the mask `mirrors`: write `joints=flipped(right_foot)`, and say over which line it flips.
+6. **492, a word he retypes.** Add: "A word that your hand retypes becomes *given*, by you." Otherwise his correction
+   keeps my mark, *seen, unchecked*.
+
+**1. The plate: finished.** `S = stack('beetle')`; `S.scale = 4.1` when he has told me; `c = compose(S, 'plate', page=(418,
+356))`; `c.pane('beetle', S, box=...)`; `pointers`, `detail`, `legend`, `story`; `look(c)`; `develop(c, out='plate.pdf')`. He
+drags, retypes and removes; the same code again; all three stand, and the run lists them (481). *Guessed:* the colour of
+the page itself. *Sent wrong:* nothing.
+**2. The moth: finished.** `tip = field(S, 'right antenna end', ...)`; `gap = field(S, 'left antenna end', ...)`; `retouch(S,
+gap, by=twin(tip), name='antenna')`; `with step('legs'):` six calls; `use('story')(c)`; then `undo(S, step='legs')`. The
+antenna stays, the plate follows, its sentence goes (483). *Guessed:* the twin's half, and that `even` (423) is my own
+table, made from `leg.joints`. *Sent wrong:* nothing; but `legs` is a mask at 199 and a list at 423.
+**3. Two lights: finished.** The three lines at 529 to 531; `lost(S, at='grid')`; `d = compose(S, 'how it was made',
+S.steps(show='did'))`; `d.pane('dust', None)`: the page only (487). Tomorrow `stack('two lights', author='second')` prints
+steps, parts and pages. *Guessed:* the other values of `detail=`. *Sent wrong:* `calm` (4), and 535 for a covered crumb (3).
+**4. The painted answer: begun, not finished.** Before: `crossed = develop(S.passes[1])`, and the `offer` of change 1; he says
+*Send* (guard 2). After: the text is in my hand and I have no call for it. With 1 and 2: `answer.read(text)`, `layer(...)`,
+`look(S, beside='plain')`, `keep(S, 'as you painted it')`, one more `offer`. *Guessed:* which side is painted, `answer`.
+
+**Smaller.** 113: `leading` is nowhere on the first page; the comment should name `words.md`, "The pit, whole". The gallery
+helped: its line on the finger (45) told me of the short text, which the main text does not.
