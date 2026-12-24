@@ -36,10 +36,10 @@ index 45d5cbb01..4509e3389 100644
      // Under GPU preparation the fold's own CPU work is staging and the depth
 diff --git a/crates/strehl-gpu/examples/hand-replay.rs b/crates/strehl-gpu/examples/hand-replay.rs
 new file mode 100644
-index 000000000..65ed30ece
+index 000000000..54b00dc3b
 --- /dev/null
 +++ b/crates/strehl-gpu/examples/hand-replay.rs
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,95 @@
 +//! Plays a window of placed planes (`STREHL_HAND_TAP`) through the fold again,
 +//! with whatever program `STREHL_HAND` names: no RAW is read, so a program is
 +//! seen on its window seconds after it was written (prototype).
@@ -124,6 +124,10 @@ index 000000000..65ed30ece
 +            t.elapsed().as_secs_f64(),
 +            said.unwrap_or_default()
 +        );
++        // With STREHL_GPU_PROFILE set: the card's own time, kernel by kernel.
++        if let Some(report) = gpu.profile_report() {
++            println!("{report}");
++        }
 +        if round + 1 == repeat {
 +            let flat: Vec<u8> = out.iter().flatten().flat_map(|v| v.to_le_bytes()).collect();
 +            std::fs::write(&a[5], flat).map_err(|e| e.to_string())?;
@@ -133,7 +137,7 @@ index 000000000..65ed30ece
 +}
 diff --git a/crates/strehl-gpu/src/hand.rs b/crates/strehl-gpu/src/hand.rs
 new file mode 100644
-index 000000000..be8e3be57
+index 000000000..4729d9549
 --- /dev/null
 +++ b/crates/strehl-gpu/src/hand.rs
 @@ -0,0 +1,582 @@
@@ -713,7 +717,7 @@ index 000000000..be8e3be57
 +                body.push('\n');
 +            }
 +        }
-+        for field in ["SHEET", "SURFACE", "FOCUS"] {
++        for field in ["SHEET", "SURFACE", "FOCUS", "DEPTH"] {
 +            body.push_str(&format!("const {field} = FieldAt(0u, 1u, 3u, 4u, 4u);\n"));
 +        }
 +        compiles(&(body + &text)).unwrap();
@@ -721,10 +725,10 @@ index 000000000..be8e3be57
 +}
 diff --git a/crates/strehl-gpu/src/hand.wgsl b/crates/strehl-gpu/src/hand.wgsl
 new file mode 100644
-index 000000000..2dce20fc6
+index 000000000..fea4a08bb
 --- /dev/null
 +++ b/crates/strehl-gpu/src/hand.wgsl
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,195 @@
 +// The hand (prototype, lane tb3-engine-ports): the fixed half of the shader
 +// module an agent's fold program is compiled in. `hand.rs` puts the program's
 +// functions, or the neutral ones for those it leaves out, and one constant
@@ -806,7 +810,8 @@ index 000000000..2dce20fc6
 +    return max(p.f.z * work[p.e.x + h.q.y * p.a.y + h.q.x] - p.f.w, 0.0);
 +}
 +
-+fn sound(v: f32) -> bool { return v > -1e30 && v < 1e30; }
++// A number, and a finite one. (The engine's own weights pass 1e30 at the brightest edges.)
++fn sound(v: f32) -> bool { return v >= -3.4e38 && v <= 3.4e38; }
 +
 +// Red, green and blue of a quad's four photosites among the twelve planes.
 +const HAND_SITES: array<vec3<u32>, 4> = array<vec3<u32>, 4>(

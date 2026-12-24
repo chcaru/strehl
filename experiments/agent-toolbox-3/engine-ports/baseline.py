@@ -14,7 +14,7 @@ import tifffile
 from scipy.ndimage import map_coordinates
 from scipy.signal import fftconvolve
 
-PX_PER_PLANE = 1.7       # disc radius in finished pixels for a plane out of focus, read off discs of the sheet picture
+PX_PER_PLANE = 1.65      # disc radius in finished pixels for a plane out of focus, read off discs of the sheet picture
 GRID = [0, 2, 4, 7, 11, 16, 23, 32, 44, 60, 80, 105]
 
 

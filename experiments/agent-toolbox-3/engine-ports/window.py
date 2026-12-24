@@ -8,6 +8,7 @@ import sys
 import numpy as np
 import tifffile
 from PIL import Image
+from scipy.ndimage import uniform_filter
 
 WIN = 'G:/strehl-work/tb3-engine-ports/win/'
 X, Y, W, H = 2700, 1000, 768, 768
@@ -15,6 +16,11 @@ SITES = [(0, 4, 5), (6, 1, 7), (8, 2, 9), (10, 11, 3)]
 
 
 def rgb(arm):
+    if arm == 'even-after':             # programs/even.wgsl's sum, done once to the finished window instead
+        o = rgb('none')
+        g = 0.5 * (o[0::2, 1::2, 1] + o[1::2, 0::2, 1])
+        mean = np.maximum(uniform_filter(g, 41, mode='nearest'), 0)
+        return o * (700 / (np.repeat(np.repeat(mean, 2, 0), 2, 1) + 200))[..., None]
     p = np.fromfile(WIN + arm + '.f32', '<f4').reshape(12, H, W)
     o = np.empty((2 * H, 2 * W, 3), 'f4')
     for s, c in enumerate(SITES):
@@ -58,4 +64,5 @@ def main(master, out, ev, arms, crop=None):
     Image.fromarray(np.hstack(row[:-1])).save(out, **({'quality': 94} if out.endswith('jpg') else {}))
 
 
-main(*sys.argv[1:])
+if __name__ == "__main__":
+    main(*sys.argv[1:])
