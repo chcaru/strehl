@@ -3,7 +3,7 @@ also = ["clipped", "burnt out", "hard highlights"]
 kind = "tool"
 form = "python"
 station = "picture"
-unsure = "One place on rose mirrors with and without it looked the same: the paling may come from the lightness itself."
+unsure = "The look that held it turned rose mirrors pale like plaster. The fade alone did not, in two runs."
 licence = "MIT OR Apache-2.0"
 
 [from]
@@ -20,7 +20,6 @@ helped = "highlights look like light"
 [[ran]]
 subject = "Cyphogastra"
 mark = "55e4"
-result = "taken out"
-harmed = "rose mirrors turned pale like plaster"
-why = "pure does it there"
+result = "changed"
+what = "kept, below pure"
 by = "another own agent"

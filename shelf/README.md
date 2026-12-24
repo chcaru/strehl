@@ -5,7 +5,8 @@ Tools that were made for one animal and may serve another. **Made from the cards
 `from bench.shelf import shelf, use, put`, then: `shelf('what is wrong, in your own words')` for the nearest,
 `use(name)` to load one, `use(name, mine=True)` for a copy to change, `put(it, 'one sentence')` for what the next
 animal may need. Without Strehl search `index.txt`, which also holds each switch of the engine that changes pixels.
-What is *loose* runs now. Of the others the code can be read: `use(name).text`.
+What is *loose* runs, once somebody has read that text of it (`read.txt`). Of the others the code can be read:
+`use(name).text`.
 
 **Loose: for a picture**
 
@@ -35,7 +36,7 @@ What is *loose* runs now. Of the others the code can be read: `use(name).text`.
 - `outline` (helps some): The subject's edge, where dark skin or a leg lies on a black ground.
 - `peel-glow` (new): Bright rims or pads that throw a glow on the black ground beside them.
 - `pointers` (new): Hairlines from a part to its name, that never cross and never cover the animal.
-- `roll-off` (helps some): The brightest light ends hard, dead or in one colour: it fades to white and looks like ...
+- `roll-off` (carried): The brightest light ends hard, dead or in one colour: it fades to white and looks like light.
 - `spotlight` (new): One part shown and the rest dimmed, or two versions in one picture.
 - `square-count` (carried): How many glints of a picture are square?
 - `things-tree` (helps some): Every bright scale, flake or glint as a thing with size, light and colour: to count, ...

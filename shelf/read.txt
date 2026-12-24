@@ -1,0 +1,3 @@
+# Who has read which text of a tool: name | fingerprint of the text | who read all of it, and is not its author.
+# A program of this shelf runs only while its present text stands here. One changed letter, and it is read again.
+# Nothing makes these rows but: python scripts/shelf.py --read NAME "WHO". No row is copied, and none is typed by an author.

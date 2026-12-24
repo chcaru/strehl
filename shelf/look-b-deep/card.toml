@@ -9,7 +9,7 @@ licence = "MIT OR Apache-2.0"
 file = "experiments/agent-develop-2026-12-24/sternocera/look-b-deep.md"
 author = "own agent"
 first = "black jewel beetle"
-hash = "1e4257881c81abba"
+hash = "e11d8796e4db6aeb"
 
 [cost]
 word = "advice"
@@ -25,8 +25,8 @@ subject = "Cyphogastra"
 mark = "55e4"
 result = "changed"
 helped = "most of the depth"
-harmed = "its fade to white made plaster of rose mirrors"
-what = "darker skin, lower mirrors, no fade to white"
+harmed = "rose mirrors turned pale like plaster, until pure was added"
+what = "darker skin, lower mirrors, pure added below the fade to white"
 by = "another own agent"
 
 [[ran]]

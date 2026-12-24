@@ -6,6 +6,8 @@
     python scripts/shelf.py --check                     on main: are the cards sound, and are the index and page theirs?
     python scripts/shelf.py --check-cards               on a contribution, which carries cards and no index
     python scripts/shelf.py --switches FILE             a fresh copy of the engine's register, then --write
+    python scripts/shelf.py --read soft-floor "a name"  signs one tool: this person or agent, not its author, has read all of its
+                                                        present text. It runs from then on, until its text changes
 """
 import importlib
 import pathlib
@@ -22,6 +24,8 @@ def main(words):
     elif words[:1] == ['--switches'] and len(words) == 2:
         S._save(S.ROOT / 'shelf/switches.toml', S._text(words[1]))
         S.write()
+    elif words[:1] == ['--read'] and len(words) == 3:
+        print(S.sign(*words[1:]))
     elif words[:1] in (['--check'], ['--check-cards']):
         wrong = S.check(cards_only=words[0] == '--check-cards')
         print('\n'.join(wrong) or 'the shelf is sound')
