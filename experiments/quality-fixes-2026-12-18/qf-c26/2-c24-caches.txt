@@ -1,0 +1,4 @@
+# Candidate 24's own first renders, to fill its kept folders for tonight's later renders.
+stack o-typ c24 C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392 cache=t-typ-c24      # cc01f466981193a7
+stack o-dfly c24 D:/StrehlCaptures/stack-1795713444768-14989 cache=t-dfly-c24 STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c26/maps/dfly.warpmap.txt      # 754588422a1482eb
+stack o-p1 c24 C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=t-p1-c24 STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c26/maps/p1.warpmap.txt      # d8cc0d6c4dcadf16

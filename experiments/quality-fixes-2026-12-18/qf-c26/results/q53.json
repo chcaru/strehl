@@ -1,0 +1,32 @@
+{
+ "desktop_sha256": "6a674cd2ca852d65f64b2a9f16467ba8a3a522a2c0c8b17135c481bcbf253c50",
+ "cli_sha256": "fc01530b56dd074d021beb2871703dac295d09fcce94bcf841df5d491cb467a8",
+ "desktop_files": {
+  "green-gold-scarab-result-HDR.avif": {
+   "bytes": 23211161,
+   "sha256": "c6c3912a524eae9dc343c428417471e13d6f09634e677227e141683bbf147d22"
+  },
+  "green-gold-scarab-result-Web.avif": {
+   "bytes": 1963193,
+   "sha256": "d60aeeb440eda5dab484723e6b7dec151c7e3cdc8f21b3e176cc6565f452ed7c"
+  }
+ },
+ "cli": {
+  "Web": {
+   "exit": 0,
+   "stopped": "",
+   "wall_s": 27.3,
+   "bytes": 1963193,
+   "sha256": "d60aeeb440eda5dab484723e6b7dec151c7e3cdc8f21b3e176cc6565f452ed7c",
+   "equal_to_desktop": true
+  },
+  "HDR": {
+   "exit": 0,
+   "stopped": "",
+   "wall_s": 45.3,
+   "bytes": 23211161,
+   "sha256": "c6c3912a524eae9dc343c428417471e13d6f09634e677227e141683bbf147d22",
+   "equal_to_desktop": true
+  }
+ }
+}

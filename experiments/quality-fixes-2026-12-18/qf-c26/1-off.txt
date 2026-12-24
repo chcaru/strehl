@@ -1,0 +1,9 @@
+# Candidate 26's package, every switch off, device fold: candidate 24's masters. The kept folders t-* serve the timings later.
+stack u-typ pkg C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392 cache=t-typ-unset      # cc01f466981193a7
+stack u-dfly pkg D:/StrehlCaptures/stack-1795713444768-14989 cache=t-dfly-unset STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c26/maps/dfly.warpmap.txt      # 754588422a1482eb
+stack u-ggs pkg D:/StrehlCaptures/stack-1796516720085-650 map=C:/strehl-scratch/impl/qf-restack/work/ggs/stack-1796516720085-650-2983e982cdb80a04.warpmap.txt      # 704a43aa6ca53337
+stack u-p1 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=t-p1-unset STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c26/maps/p1.warpmap.txt      # d8cc0d6c4dcadf16
+stack u-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651      # 66d7ee0917e0b69e
+stack u-gs pkg D:/StrehlCaptures/stack-1796268703331-23913 map=C:/strehl-scratch/impl/qf-restack/work/gs/stack-1796268703331-23913-61270763f2a1c311.warpmap.txt      # af2f8af5f5405132
+stack u-gw pkg D:/StrehlCaptures/stack-1795460665629-8651 map=C:/strehl-scratch/impl/qf-restack/work/gw/stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt      # 20206763fa66fb21
+stack u-bfly pkg D:/StrehlCaptures/stack-1796648455445-2293 STREHL_ALIGN_CHOICE=infocus      # 542524b15043f69c

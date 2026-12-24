@@ -1,0 +1,3 @@
+stack u-gs pkg D:/StrehlCaptures/stack-1796268703331-23913 map=C:/strehl-scratch/impl/qf-restack/work/gs/stack-1796268703331-23913-61270763f2a1c311.warpmap.txt      # af2f8af5f5405132
+stack u-gw pkg D:/StrehlCaptures/stack-1795460665629-8651 map=C:/strehl-scratch/impl/qf-restack/work/gw/stack-1795460665629-8651-9a29f3e201abfb2b.warpmap.txt      # 20206763fa66fb21
+stack u-bfly pkg D:/StrehlCaptures/stack-1796648455445-2293 STREHL_ALIGN_CHOICE=infocus      # 542524b15043f69c

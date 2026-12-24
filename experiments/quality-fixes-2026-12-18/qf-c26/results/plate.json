@@ -1,0 +1,37 @@
+{
+ "programs": {
+  "ui": "6a674cd2ca852d65f64b2a9f16467ba8a3a522a2c0c8b17135c481bcbf253c50",
+  "cli": "fc01530b56dd074d021beb2871703dac295d09fcce94bcf841df5d491cb467a8",
+  "c24-ui": "9fc02e2ab66bd0044ac96a2279e99c2ca6e5d35f2534bd8cd70bd1e91557ea49",
+  "c24-cli": "e5fea0399c65025fd9d51fc73b31140f007ab4512b8af25ec7f4938dabf84c64"
+ },
+ "same green-gold-scarab": {
+  "HDR": {
+   "equal": true,
+   "bytes": 23211125,
+   "sha256": "de7f311f34936d587b8e2d78106cbcb0063f5b154c92c04cd2a62dc74b8c55fe"
+  },
+  "Web": {
+   "equal": true,
+   "bytes": 1963157,
+   "sha256": "1d8ba855c5f42e329f2abbc5d4e754d6c98ae2f5f35e894561aaca4a024b0f66"
+  }
+ },
+ "plates green-gold-scarab": {
+  "station": {
+   "result": "Wrote 2 files to G:\\strehl-work\\qf-c26\\plate\\exports\\green-gold-scarab",
+   "error": null
+  },
+  "HDR": {
+   "desktop": "green-gold-scarab-result-HDR.avif",
+   "bytes": 22018010,
+   "equal": true
+  },
+  "Web": {
+   "desktop": "green-gold-scarab-result-Web.avif",
+   "bytes": 1736736,
+   "equal": true
+  },
+  "16bit": "green-gold-scarab-16bit.tif"
+ }
+}

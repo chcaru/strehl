@@ -1,0 +1,17 @@
+export-Web-c24-1 26.4 s exit 0  sha 1d8ba855c5f42e32  ws 2.3 private 2.6 low 36.8
+export-Web-c26-1 37.1 s exit 0  sha 1d8ba855c5f42e32  ws 2.3 private 2.6 low 35.9
+export-Web-c26-plate-1 59.9 s exit 0  sha b50afe04da3edc7a  ws 2.4 private 2.5 low 42.9
+night ends: complete
+three exports -> exit 0 lock left False rows [('export-Web-c24-1', '', 0, None, '1d8ba855', 2.56, None, [123.3, 123.3]), ('export-Web-c26-1', '', 0, None, '1d8ba855', 2.56, None, [121.5, 122.5]), ('export-Web-c26-plate-1', '', 0, None, 'b50afe04', 2.52, None, [107.8, 110.6])]
+settle-dfly-c26-1 27.2 s exit 0  sha 754588422a1482eb EQUAL ws 11.7 private 26.7 low 34.8 compiler 1.1 own 512.8
+later-typ-c24-1 20.8 s exit 0  sha cc01f466981193a7 EQUAL ws 13.4 private 29.0 low 33.5
+night ends: complete
+a sampled render, a later render -> exit 0 lock left False rows [('export-Web-c24-1', '', 0, None, '1d8ba855', 2.56, None, [123.3, 123.3]), ('export-Web-c26-1', '', 0, None, '1d8ba855', 2.56, None, [121.5, 122.5]), ('export-Web-c26-plate-1', '', 0, None, 'b50afe04', 2.52, None, [107.8, 110.6]), ('settle-dfly-c26-1', '', 0, True, '75458842', 26.7, 1.1, []), ('later-typ-c24-1', '', 0, True, 'cc01f466', 28.97, None, [122.0, 124.9])]
+later-typ-c26-1 12.7 s exit 1 STOPPED: the owner is back sha - NOT EQUAL ws 13.0 private 28.6 low 32.7
+night ends: STOPPED: the owner is back
+the owner comes back 12 s into a render -> exit 3 lock left False rows [('export-Web-c24-1', '', 0, None, '1d8ba855', 2.56, None, [123.3, 123.3]), ('export-Web-c26-1', '', 0, None, '1d8ba855', 2.56, None, [121.5, 122.5]), ('export-Web-c26-plate-1', '', 0, None, 'b50afe04', 2.52, None, [107.8, 110.6]), ('settle-dfly-c26-1', '', 0, True, '75458842', 26.7, 1.1, []), ('later-typ-c24-1', '', 0, True, 'cc01f466', 28.97, None, [122.0, 124.9]), ('later-typ-c26-1', 'STOPPED: the owner is back', 1, False, '', 28.6, None, [123.1, 123.1])]
+night ends: the owner is at the PC: idle 100 s, game 0
+the owner is there at the start -> exit 3 lock left False rows [('export-Web-c24-1', '', 0, None, '1d8ba855', 2.56, None, [123.3, 123.3]), ('export-Web-c26-1', '', 0, None, '1d8ba855', 2.56, None, [121.5, 122.5]), ('export-Web-c26-plate-1', '', 0, None, 'b50afe04', 2.52, None, [107.8, 110.6]), ('settle-dfly-c26-1', '', 0, True, '75458842', 26.7, 1.1, []), ('later-typ-c24-1', '', 0, True, 'cc01f466', 28.97, None, [122.0, 124.9]), ('later-typ-c26-1', 'STOPPED: the owner is back', 1, False, '', 28.6, None, [123.1, 123.1])]
+night ends: the owner is at the PC: idle 999 s, game 1
+a game runs at the start -> exit 3 lock left False rows [('export-Web-c24-1', '', 0, None, '1d8ba855', 2.56, None, [123.3, 123.3]), ('export-Web-c26-1', '', 0, None, '1d8ba855', 2.56, None, [121.5, 122.5]), ('export-Web-c26-plate-1', '', 0, None, 'b50afe04', 2.52, None, [107.8, 110.6]), ('settle-dfly-c26-1', '', 0, True, '75458842', 26.7, 1.1, []), ('later-typ-c24-1', '', 0, True, 'cc01f466', 28.97, None, [122.0, 124.9]), ('later-typ-c26-1', 'STOPPED: the owner is back', 1, False, '', 28.6, None, [123.1, 123.1])]
+no flag -> refused: refused: only on the root's written word and under its quiet flag

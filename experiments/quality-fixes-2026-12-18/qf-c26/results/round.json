@@ -1,0 +1,96 @@
+[
+ {
+  "step": "a1-c26",
+  "exe": "c26",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 14,
+  "closed": true,
+  "written": true,
+  "bytes": 33365,
+  "sha": "8d11997bf717aefa",
+  "content_equal": true
+ },
+ {
+  "step": "a2-c24",
+  "exe": "c24",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 14,
+  "closed": true,
+  "written": true,
+  "bytes": 33365,
+  "sha": "8d11997bf717aefa",
+  "content_equal": true
+ },
+ {
+  "step": "a3-c26",
+  "exe": "c26",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 14,
+  "closed": true,
+  "written": true,
+  "bytes": 33365,
+  "sha": "8d11997bf717aefa",
+  "content_equal": true
+ },
+ {
+  "step": "b1-c24",
+  "exe": "c24",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 6,
+  "closed": true,
+  "written": true,
+  "bytes": 17191,
+  "sha": "c7185c7f7a3bfc2a",
+  "content_equal": false
+ },
+ {
+  "step": "b2-c26",
+  "exe": "c26",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 6,
+  "closed": true,
+  "written": true,
+  "bytes": 17191,
+  "sha": "c7185c7f7a3bfc2a",
+  "content_equal": true
+ },
+ {
+  "step": "b3-c24",
+  "exe": "c24",
+  "launch": 0,
+  "launch_error": "",
+  "error": null,
+  "checks": 6,
+  "closed": true,
+  "written": true,
+  "bytes": 17191,
+  "sha": "c7185c7f7a3bfc2a",
+  "content_equal": true
+ },
+ {
+  "step": "c-control-c26",
+  "exe": "c26",
+  "launch": 0,
+  "launch_error": "",
+  "error": "The system cannot find the file specified. (os error 2)",
+  "checks": 6,
+  "closed": false,
+  "written": false,
+  "bytes": 25763,
+  "sha": "6361aa852c5888ec",
+  "content_equal": true
+ },
+ {
+  "run_unchanged": true
+ }
+]
