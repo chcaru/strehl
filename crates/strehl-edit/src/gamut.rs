@@ -256,6 +256,9 @@ pub(crate) fn picture_limit(image: &LinearImage, space: OutputColorSpace) -> f32
     if image.pixels.is_empty() {
         return 1.0;
     }
+    if let Some(limit) = crate::gamut_limit::named(space) {
+        return limit;
+    }
     let k = key(image, space);
     if let Some(&(_, limit)) = LIMITS
         .lock()
@@ -266,6 +269,7 @@ pub(crate) fn picture_limit(image: &LinearImage, space: OutputColorSpace) -> f32
         return limit;
     }
     let limit = measure_limit(image, space);
+    crate::gamut_limit::say(space, limit);
     let mut cache = LIMITS.lock().unwrap_or_else(|e| e.into_inner());
     if cache.len() >= CACHED {
         cache.remove(0);

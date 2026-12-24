@@ -19,6 +19,8 @@ mod export_preview;
 #[path = "finish-switches.rs"]
 pub mod finish_switches;
 mod gamut;
+#[path = "gamut-limit.rs"]
+mod gamut_limit;
 #[path = "ground-key.rs"]
 mod ground_key;
 #[path = "ground-spots.rs"]
