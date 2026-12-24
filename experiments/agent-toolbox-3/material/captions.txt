@@ -1,0 +1,38 @@
+Pictures of the material designer, round 3. Every picture is an author-run prototype in numpy; none comes from the product.
+Sources: finished scene-linear masters (read only), averaged 2 x 2 ("half size"), except where a line says otherwise. One display transform for
+all arms of a picture: kit.show (division by a white level W, the product's ground key, a shoulder, sRGB). No other tone. Commands are run in
+this folder with OUT an existing folder. Sizes of crops: 400 x 400 px at half size, no resampling; the origin stands over each crop
+(in turned-crops.jpg over the first of each row; it holds for the whole row).
+
+crops/pearls-row.jpg, pearls-crops.jpg, pearls-pearls.jpg
+    python planes.py stern 2 ; python pearls.py OUT            W 0.20
+    The newest beetle, head up. capture = the finished master. pearls = one shot of every second plane, placed by the capture's own warp map,
+    clipped places from the short exposures of the same plane, read 12 planes in front of the surface of the depth map. All of its light is
+    captured; the choice of plane at each place is computed. both = capture + 1.5 x the light of 6,120 discs picked from "pearls".
+crops/wing.jpg, wing-crops.jpg
+    python wing.py OUT                                         W 0.10, box (700,200) to (4752,3060)
+    The dragonfly. Top or left: capture. Bottom or right: 17,641 pieces taken off. What stands in the holes (6.7 % of the box) is computed
+    from the membrane next to them, with grain moved from 61 to 97 px away. It is not what lay under the dust.
+crops/wing-failed.jpg
+    python wing-failed.py                                      W as in the script, box (1500,500) to (3300,2000)
+    FAILED: the same wish with height and size alone. The membrane goes flat, veins break.
+crops/drawer.jpg
+    python scales.py OUT                                       W 0.30, cut from the full-size master, 54 px a place, not resampled
+    800 of the weevil's scales in order of dominant wavelength (down, then right). Light and colour untouched; places moved; outlines computed.
+crops/opal-crops.jpg
+    python scales.py OUT                                       W 0.30
+    capture; every scale's colour pushed 1.8 times as far from its neighbours', light kept (computed colour); the outlines picked.
+crops/turned-row.jpg, turned-crops.jpg, turned-selection.jpg
+    python turned.py OUT                                       W 0.20
+    The green scarab. The FIRST panel is the capture. The other three are computed colour on the captured light: every shell colour slid by
+    0.950, 0.897 and 0.841, the thin-layer law's factors from square on to 30, 45 and 60 degrees at an ASSUMED index of 1.6. The angle at
+    which the capture's own light met the shell is not known. selection: green rings = touched as shell, magenta = touched as not shell;
+    right, the mask (off the animal it is meaningless: the ground key covers it).
+crops/form-row.jpg, form-crops.jpg
+    python form.py OUT                                         W 0.30
+    The newest beetle: capture; form (body light, smoothed colour, lifted by the power 0.62); things x 4; form + things x 3.
+crops/dust-failed.jpg
+    python dust.py                                             W 0.12, reduced to 0.7
+    FAILED: dust on the scarab picked thing by thing from touches (magenta). It takes hairs, the eye and pale pits as well.
+checks.txt
+    python checks.py

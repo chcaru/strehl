@@ -1,0 +1,17 @@
+1 gain one gives the picture back:
+   largest difference 5.960464477539063e-08 of 11.584192276000977
+2 things found in a flat field of noise alone, 800 x 1000 px, by height in sigmas over 3, 6, 10:
+   level 0.001: [107, 0, 0]
+   level 0.01: [0, 0, 0]
+   level 0.1: [0, 0, 0]
+   the beetle, same size: [7643, 7161, 6247]
+3 a plant: 200 discs of 4 px radius, 30 % and 100 % over a flat field at 1e-2, same noise:
+   +30%: [200, 200, 200]
+   +100%: [200, 200, 200]
+4 tilt by one gives the colour back; grey does not move:
+   relative difference, median and 99 %: [0.005  0.0616]
+   grey at 45 degrees: [0.1999 0.2    0.2   ]
+5 the law against the one animal with two known mirrors:
+   incidence 18.5: 14760 px, dominant wavelength 25/50/75 % [504.4 517.1 529.9]
+   incidence 29.2: 9950 px, dominant wavelength 25/50/75 % [485.5 488.5 491.7]
+   the law says a ratio of 0.962 (n 1.4) 0.972 (n 1.6) 0.978 (n 1.8)
