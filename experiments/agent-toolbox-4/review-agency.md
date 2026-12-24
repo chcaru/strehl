@@ -187,3 +187,60 @@ it. M4 waits as a whole for S4 (L692), though only its brush needs it.
 7. **L662**, "46 are served and 14 by half" → "53 are served and 7 by half" (52 and 8 if change 6 is not made).
 
 **Verdict: FIT FOR THE OWNER once these stand.** Only 1 and 2 touch his own words; none needs another review.
+
+## Third look: pass A, at 5a20b403d
+
+**Verdict: fit once nine sentences change:** the seven listed below, and 77 and 89 of the table. The table's other words
+are offers. Nothing structural is wrong. Read only; verdicts ARGUED, none tried. `c`, `p`, `a`, `w` are the lines of
+`compositions`, `parts`, `assumptions`, `words`; `L` those of the main text. A star: named by nobody in the notes I read.
+
+**Thirty new wishes: 13 served, 14 by half, 3 not at all.** With the sixty: 66, 21 and 3 of ninety.
+
+**Served.** *Composition:* 61 words that pass behind the beetle's legs (`inside=outline`, `z=`); 62* the beetle as an
+old ink engraving, half and half with the photograph (a pane with a pen); 63 a detail taken from the sharpest shot and
+not from the merge (a pane of `develop(plane, like=S)`); 64* one page as poster, journal column and phone (a loop over
+`page=`). *Synthetic:* 71 the animal set walking (`joints=`, six times); 72 the pin and its shadow gone; 73* the scarab as
+its copper form, and the plate says so; 74 the scarab's head on the Cyphogastra (`other`); 75 a leg taken away, and what
+another plane saw behind it (`plane(n)`). *Others:* 81* a hundred-year-old label in the frame as the *record* of a name;
+82* a reviewer follows one hair from the page to the raw shot (`c.where`, `w.why`); 83 one person wants nothing drawn, the
+other a whole animal (`only=`, two versions); 84 the glow under ultraviolet laid over white light (two passes).
+
+| # | Wish | | Fewest words that would serve it, and where |
+| --- | --- | --- | --- |
+| 65* | My page, as he arranged it by hand, for the next seventy animals | half | c48: "`put(c, 'my plate')` makes the page a tool, the hand's places too; names meet parts" |
+| 66* | Names in three languages, one key each; a name, its line and its detail dragged as one | half | c43: "Panes can share a group, `group='Latin'`, with one switch and one handle" |
+| 67 | He draws a loose ring and an arrow himself, and I make them fine | half | L479: "By hand: *draw a line, a ring or a stroke*, drag a pane ..." |
+| 68* | A line from the claw of one beetle to the claw of another | half | c45: "`c.at(pane, x, y)` gives the millimetres, so a line can join two panes" |
+| 69 | Send a friend the pile, to turn at home | half | w19: "`out=` ends in `.pdf`, `.html`, `.psd` or `.tiff`" |
+| 70 | A film that flies to the claw while its name appears | half, admitted | c46 stays a guess; w19 needs `.mp4` |
+| 76 | Open the wing cases and show the folded wings | half, admitted | p107: "`tilt=` turns a part out of the page by its depth; what comes into view is a hole for `draw`" |
+| 77* | Only half as even: a slider from *as it lay* to *posed* | half | L436: "**The strength of a move is how far the joints go**, never two legs shown at once" |
+| 78* | The straightened antenna passes over the eye and under the leg | half | L437: "Its depth says what it passes over; `over=` and `under=` overrule it" |
+| 79 | Scale rows back on a bald patch of a butterfly | half, admitted | a65 stays open |
+| 80 | Push the shell with a finger; the head three in a hundred wider | half | L436: "`joints=` also takes a field of shifts, two numbers a pixel, and everything follows it in the same way" |
+| 85 | Forty beetles in one drawer, each with its own light | half | L399: "With `inside=` it measures that part" |
+| 86* | A flower opening, thirty stacks in thirty days | half | L515: "`S.passes[2]` opens as a stack of its own, on the shared canvas". `how=` (w18) is explained nowhere |
+| 87* | Stop the capture when the claw is sharp in three planes | half | L506: "`peek` also reads a capture that is still running" |
+| 88* | Answer an `offer` from my phone | no | w27: "`out='page.html'` makes a page to open and answer anywhere; sending it is guard 2" |
+| 89 | Planes from a microscope, a phone, a scanner, or drawn by a program | no | L514: "**`stack('moss', planes=mine)` takes any arrays**, with their noise if you know it. No RAW file is needed" |
+| 90* | Take one try, or one name, off the disk for good | no | L533: "never cut *by a program*. You can cut a line for good, and are told what goes with it" |
+
+**89 is the floor at the front door.** Every step is open both ways, but only behind a stack that Strehl itself decoded
+(a41, a42). One argument opens the merge to every camera there is. It needs a step: S4, or a line in S3 for a window.
+
+**What gets in the way that did not before.** The marks and the limit are sound: a limit is a person's own word, tries
+stay free, and *undeclared* is mended by declaring. These sentences are taste, a source or a check that reads as law:
+
+1. **L442**, "A cover adds or removes no vein, joint or hair." → "Unless you mean it to, a cover adds or removes no vein,
+   joint or hair."
+2. **L448**, "*Even the pose, never the pattern:*" → "*Advice: even the pose before the pattern.*" He wrote "make it more
+   symetrical", and may want the pattern too.
+3. **L488**, after "until you fill it", add: "A title, a poem or an ornament states nothing and needs no source."
+4. **L706**, "A drawn part needs a blind eye." → "For a drawn part a blind eye is the best judge. Nothing waits for it."
+5. **c105**, "and a person overrules any" → "and a person or an agent may break any".
+6. **L533**, "on disk, never cut" → as at 90. It protects the person from programs, and now also binds the person.
+7. **L727**, after the sixty, add: "Thirty more, from composition to other people's cameras: 13 served, 14 by half, 3 not
+   at all", with the new count if words above are taken.
+
+**Doubts.** 77, 78 and 80 rest on parts that nobody has moved in Strehl. 89 may meet a merge that wants the sensor's own
+pattern: for the engine's reviewer. The wishes and the verdicts are again by one hand.
