@@ -44,6 +44,8 @@ rule's verdicts.
 
 **Where it ends.** "Every plane that some sensible rule could still elect" (section 2) is not true.
 
+- The proposal says that the bench must know a rule's family, and names a halved exponent and a love of
+  dark planes as outside it. The family is wrongly drawn.
 - "Contrast alone decides" is monotone, inside the promised family, and fails on all 15 crops. The margin of
   three is on evidence only. A plane of equal contrast and a third of the evidence is dropped, and such a
   rule would weigh both alike.
@@ -65,10 +67,12 @@ folded the whole picture. The probe repeats the crop's border, and coarse levels
 
 The error is smooth (79 % of its energy survives a mean over 65 px) and hardly follows the light
 (correlation 0.07; 0.34 and 0.18 on the two other close-up crops, which fall to nothing at the same
-distance). So the probe's fold is the engine's, and the margin of 192 is too small
-on a bright, soft subject. The proposal's "0.37 %, at most 7 DN" also hides a stricter figure of its own
-table: 13.8 % of the values are over 1 DN. **Consequence:** the bench needs 320 px of the merge grid (640
-picture px) round every place it answers. A dumped crop of 896 has a sound core of 256.
+distance). The first proposal's section 2 has the same finding: on the close-up a replay was off by 5.1 DN
+at 99 % of values 192 to 256 px from the edge, and by 1.9 at 256 to 320, the worst of its four stacks. So
+the probe's fold is the engine's, and the margin of 192 is too small on a bright, soft subject. The
+proposal's "0.37 %, at most 7 DN" also hides a stricter figure of its own table: 13.8 % of the values are
+over 1 DN. **Consequence:** the bench needs 320 px of the merge grid (640 picture px) round every place it
+answers. A dumped crop of 896 has a sound core of 256.
 
 **`level_sizes`.** VERIFIED: it stops under 8 places, so 896 px lose the coarsest level, and the exponents
 move with it, since they count from the coarsest. The synthesis' repair is right.
@@ -157,8 +161,8 @@ propose a rule. It may not clear one.
   is the truth it is ranked against, scores 0.998 to 1.000 (`alibi-null.txt`). The honest figures are the
   strict ones, 0.88, 0.78, 0.78, 0.77 from all planes. "Is something bright within 6 blocks?" scores 0.71,
   0.52, 0.72 and 0.66 on the same blocks. **On kept planes the strict map has 0.63 and 0.68 on the second
-  beetle, which is no better than that question.** So "it ranks as well" from the kept planes is shown for
-  the built-in part only.
+  beetle, which is no better than that question.** The proposal gives these strict scores itself and
+  concludes that the map is for finding places. What it lacks is the comparison with the question.
 - **Draft outline.** Truth and estimate use one rule. Against three other rules on the long capture the
   seven frames agree at 0.93 to 0.98 on the second beetle and 0.81 to 0.92 on the first
   (`outline-other.txt`). The claim survives, at a lower figure for the first beetle. The count of cut sides
@@ -190,8 +194,7 @@ beetle. `bin/stored.rs`, tables `stored.txt`, on the synthesis' five crops, line
 
 **Two bytes cure it**, for about 7 % more room. With them and all twelve sites a whole picture is 3 to 10 GB
 plain and **about 1.6 to 5 GB packed** (DERIVED, by the substrate probe's packing of 0.49 on one beetle). The
-proposal's 2 to 4 GB and the note's 2 are both packed figures, and neither says so.
-Fifty stacks are 80 to 250 GB.
+proposal's 2 to 4 GB is a packed figure and does not say so; the note does. Fifty stacks are 80 to 250 GB.
 
 **The device.** Not measured by anyone. At 20 entries and 31 bytes the open lists hold about 9 GB before any
 spare slots, beside the fold (DERIVED). The note's "5 GB" is for ten entries. Its limit of 2 ms a plane is a
@@ -257,11 +260,11 @@ faults has no control; add the same faults without the walk and count false call
 6. **Section 10 and step 3, "not known today".** "For one rule on four subjects the fold showed 97 % of the
    finished gains in detail and 22 % of the finished harms, 98 and 29 % in light. The bench may propose and
    may not clear."
-7. **Section 2, the doubt map.** Lead with the strict scores (0.77 to 0.88). Say that a map which knows only
-   the sharp plane scores 1.00. In "One gift from the probe" say that on kept planes the strict map is no
-   better on the second beetle than asking for a bright neighbour.
-8. **Section 8.** Say that step 3 answers rectangles only, that no program on main writes the dumps, and
-   that the first group changes no plate. Add the missing step (section 9 here). Move 10 to 14 out.
+7. **Section 2, the doubt map.** Lead with the strict scores (0.77 to 0.88) and say that a map which knows
+   only the sharp plane scores 1.00. In "One gift from the probe", after the strict scores it already gives,
+   add: "no better on the second beetle than asking whether something bright is near (0.72 and 0.66)".
+8. **Section 8.** Step 3 says that the dumps at hand cover rectangles. Add that no program on main writes
+   them, so a new stack cannot be asked before step 7. Say that the first group changes no plate. Add the missing step (section 9 here). Move 10 to 14 out.
 9. **Section 9.** Rule 52, native crops, "off" and plug-ins as in section 8 here.
 10. **Section 5, light.** Add the left to right control (0.90 and 0.76). Decision 5: "by a model on one
     beetle's depth map, not photographed".
@@ -270,7 +273,7 @@ faults has no control; add the same faults without the walk and count false call
 
 ## 11. Not checked
 
-The first proposal was read through its review only. Also not checked: the history probe's figures, signatures, the underlay and its decoders, prior art and patents, the lab's
+The history probe's figures, signatures, the underlay and its decoders, prior art and patents, the lab's
 count of confessed errors and waiting time, exact sums, the salt trials, any timing, the device's fold, the
 CPU fold, and colour. Kept planes were tried for four green sites, as in the synthesis. Part I is another
 reviewer's.
