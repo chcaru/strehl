@@ -247,8 +247,8 @@ finished master. It could not test the ports, because no agent had one.
 
 **Two notes fell into the same trap by themselves.** A kit's quick view was 7.5 of 255 codes off the true
 one on the animal in the mean (`eye-and-hand`, 3). An eighth-size view of another program was 19 codes or
-more off at one place in a hundred (`language`, *What is awkward*). Both MEASURED. An agent judged its tone
-on such a view and had to judge again. Hence `look` always says *quick* or *true*.
+more off at one place in a hundred (`language`, *What is awkward*). Both MEASURED. Hence `look` always says
+*quick* or *true*.
 
 **Under the four layers lies one small grammar** (note `language`). Everything is a *field*, a value at
 every place. A stack is a field with one more direction, *plane*; lamps, exposures and sizes are such
@@ -389,12 +389,12 @@ request is a sentence and a picture, and a person with any camera can answer it.
 **What does not hold: a machine that finds the word by itself.** The idea was to read it off the steps. A
 rule for that exists in the prototype. It was tried on three programs of other designers and was **wrong all
 three times**: it said *drawn*, *moved* and *added* where the designers say *toned* (`language`, *Other
-designers' programs*; MEASURED). The designers are right in at least two. The rule fails because it follows
-arithmetic, not light. It loses the light when a program parts colour from brightness, and it takes a
-neighbour that only *steered* a gain for light that was moved. A right rule would have to keep the two
-apart: the light a pixel carries, and what only steered it (ARGUED, not built). For a plain gain there is a
-check that needs no rule: compare the light before and after. One factor for all three colours means
-*toned*.
+designers' programs*; MEASURED). In my reading the designers are right in at least two (ARGUED). The rule
+fails because it follows arithmetic, not light. It loses the light when a program parts colour from
+brightness, and it takes a neighbour that only *steered* a gain for light that was moved. A right rule would
+have to keep the two apart: the light a pixel carries, and what only steered it (ARGUED, not built). For a
+plain gain there is a check that needs no rule: compare the light before and after. One factor for all three
+colours means *toned*.
 
 **What stands meanwhile.** The machine proposes the word. The agent or you may correct it, and the
 correction is written down beside what the machine said. `fill` and a `move` that stands in for a lost part
@@ -431,7 +431,7 @@ a patch stakes on itself, the jury and the kept-plane file are not needed to beg
 
 Said once, plainly. Each line is a result, not a plan.
 
-**The form**
+**The form and the material**
 - **Fine relief from the stack's depth is wrong on a shiny skin.** Two halves of the stack agree at 0.98 and
   repeat the same error (`form-and-light`, 4). Smooth forms only, until there are three lamp places.
 - **The predicted reflection is only partly a test.** The lamps were read off the same two patches. On the
@@ -440,8 +440,6 @@ Said once, plainly. Each line is a result, not a plan.
 - **Facing does not explain every animal's light.** Two of five were no better than their controls.
 - **Turning the beetle moves its shine wrongly.** Matt scales forgive it. A mirror would look painted on.
 - **Hard-edged lamps, windows and leaves in a shell look like paint.**
-
-**The material**
 - **Turning the scarab's colour in the light is not confirmed.** The one measurement at hand moves about
   twice as far as the assumed law says (`material`, 4). Until the steel ball, call it a colour, not a tilt.
 - **Dust picked thing by thing on the scarab took the eye, hairs and pits too.** 25 touches did not cure it.
@@ -450,26 +448,24 @@ Said once, plainly. Each line is a result, not a plan.
 - **What lies under dust is invented.** The planes were asked: a fibre lying on the shell leaves no answer
   for 95 % of its band in any plane (`drawing`, 4). No mend is a reconstruction; likeness to the lost
   truth was about zero for every way of filling tried.
-- **A small network taught by the stack alone failed** to sharpen what lies before the first plane.
+- **Learned models did not help.** A small network taught by the stack alone failed to sharpen what lies
+  before the first plane. A large outside model drew a splendid wing of some other dragonfly (`drawing`, 4
+  and 5).
 
-**The tone**
+**The tone and the edge**
 - **A picture solved from a table of stated values came last** of the agents' with every judge. One
   lightness for a material flattens the body.
 - **One lightness for all animals failed**: a dull weevil, milky wings.
 - **The first bright curve turned metal to plastic**, though its numbers were met.
 - **The black ground is not yet all exact black** in the solved beetle: 0.18 % of it, far from the outline.
-
-**The edge**
 - **Paper chews the claws.** A black claw on black leaves no answer in the frames: 84 % of the pixels there
   are exact zero. Picture 10 needed three outlines by hand.
 
-**The words**
+**The words and the merge**
 - **The honesty word that the machine finds was wrong three times of three**, and it can be cheated (section
   7).
 - **Three things cannot be said in the small grammar:** "repeat until nothing changes", `things` (the
   nearest sayable thing changed 86 to 90 % of all codes), and reading a small field between its places.
-
-**The merge**
 - **The fold in stops is not a repair yet.** At six hard places it keeps far more detail (0.81 to 0.97 of
   the best plane's, held to the planes' range, where today's fold has 0.63 to 0.95). It is also too *bright*
   beside flashes: in the worst crop 18 % of small blocks are brighter than in any plane. Today's fold errs
@@ -550,27 +546,25 @@ every bit, and a fresh agent makes a picture with it and writes down fewer frict
 | **12. Placement as a field** | A new viewpoint, hidden places rightly filled; a stereo pair | A beetle that turns a little, made by the fold | A few kB a plane | Smear at the largest angle |
 | **13. A pass number on every plane** | Lamps and exposures as faders after the capture | Light painted at night over the lamps you had | The extra planes' decoding, and your night | The four lamp frames first |
 
-**Where the notes disagree.** `engine-ports` puts the fold program first of all. `eye-and-hand` puts the
-true look first, and says that a set of words may not be needed at all. This order takes the pictures that
-need neither, then the eye, then the ports. If you want picture 1 soonest, step 7 can go before step 6: it
-is its own piece of work.
+**Where the notes disagree.** `engine-ports` puts the fold program first. `eye-and-hand` puts the true look
+first, and says that a set of words may not be needed at all. If you want picture 1 soonest, step 7 can go
+before step 6: it is its own piece of work.
 
 **What a port is for, in one example.** The merge has a fault in dark, glittering skin: its detail there is
 built from differences of light, not from ratios. `language` wrote another merge as a text of a few lines
-and ran it on small crops ([third
-column](../../experiments/agent-toolbox-3/language/pictures/fold-repair.png)). It is better in one way and
-worse in another (section 8). With step 7 such an idea is an evening's work on a real stack, and not a
-week's work in the engine.
+and ran it on small crops: [third
+column](../../experiments/agent-toolbox-3/language/pictures/fold-repair.png), better in one way and worse in
+another (section 8). With step 7 such an idea is an evening's work on a real stack, and not a week's work in
+the engine (ARGUED).
 
 ## 11. Known, new, and not known
 
-**Known, and used gladly.** Choosing focus after the capture from a focal stack (Jacobs, Baek and Levoy,
-2012). Two layers from two focus settings (Schechner and others, 2000). Pictures as small programs that run
-only where needed (Halide, 2012). A user's kernel run on the card (Nuke's BlinkScript). Stated wishes solved
-for sliders (Lischinski, 2006, and later work). Relighting by normals, and painting light to find a lamp
-(Schoeneman, 1993; Pellacini, 2007). Trees of bright things (max-trees). Turning a stack by its depth
-(Zerene Stacker, Helicon Focus). Texture from the best matching patch (2009). Agents that move sliders
-(several, 2025 and 2026).
+**Known, and used gladly.** Focus chosen after the capture (Jacobs, Baek and Levoy, 2012). Two layers from
+two focus settings (Schechner and others, 2000). Picture programs that run only where needed (Halide, 2012).
+A user's kernel on the card (Nuke's BlinkScript). Wishes solved for sliders (Lischinski, 2006). Painting
+light to find a lamp (Schoeneman, 1993; Pellacini, 2007). Trees of bright things. Turning a stack by its
+depth (Zerene Stacker, Helicon Focus). Texture from the best matching patch (2009). Agents that move sliders
+(2025, 2026).
 
 **What no note found elsewhere, after short searches that prove nothing.** The joining: focus, form, light,
 tone, plate and film as one text over one stack. A hole in a
