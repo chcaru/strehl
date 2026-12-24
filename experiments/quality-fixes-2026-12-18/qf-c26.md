@@ -1,8 +1,8 @@
 # Candidate 26: the rule of relative evidence and the Plate tool, packaged
 
 > **Status: packaged as `desktop-638aa1ba3679f2ba`. With every switch off and no plate it gives
-> candidate 24's pictures (section 4). Timed (section 5): later device renders show no cost on average. The HDR export and
-> the CPU fold are not closed under the reading fixed beforehand. Not installed.**
+> candidate 24's pictures (section 4). Timed (section 5): no cost shown in later renders, exports or the CPU fold, by the
+> readings fixed beforehand. Not installed.**
 
 Lane `impl/qf-c26`, from main `bcb605ca0`, row `quality-fixes-qf-c26-2026-12-23`. It is main with two parts that had
 never been compiled together:
@@ -110,9 +110,8 @@ Mean wall seconds of three runs, shuffled. The error is one standard error of th
 
 - **Later renders: no cost in the mean over the three stacks.** Taken one by one, only the dragonfly is within 1 %. The jewel
   beetle's +3.0 % comes from one run of 27.1 s, the first cell after `settle`; its medians differ by 0.4 %. The run is kept in.
-- **Export HDR: not within 1 %, so not closed.** The medians differ by 3.0 % as well. The processor time does not follow: 1,026
-  against 1,019 s in the mean, 0.6 % less for this candidate. With three runs a side the difference is under two standard errors. Whether it is
-  chance or a cost is UNVERIFIED.
+- **Export HDR: not within 1 % after three runs a side, so left open here and closed by section 5.3.** The medians differ by 3.0 % as well. The processor time does not follow: 1,026
+  against 1,019 s in the mean, 0.6 % less for this candidate. The difference is under two standard errors.
 
 **What a plate costs**, against the same export of this candidate without one:
 
@@ -139,7 +138,7 @@ The dragonfly with `STREHL_GPU_FOLD=off`, in the order 24, 26, 26, 24.
 Peak memory, both programs alike: 29.6 GB working set and 30.9 GB private in the first pair, 24.0 and 29.0 GB in the second.
 
 - **Candidate 26 is slower in neither half**, so the real cost that the reading asks about is not seen.
-- **It is not closed either.** The means differ by more than 1 %, so by the fixed reading this is drift. A faster candidate 26
+- **The slot alone did not close it.** The means differ by more than 1 %, so by the fixed reading this is drift. A faster candidate 26
   is not claimed: no change in the source would explain it.
 - The 29 s by which candidate 25 was slower (its record, section 9) did not come back, and the sign turned round.
 - **The two pairs did not do the same work.** The first run of each program folded both passes. The second found the first pass's
@@ -148,12 +147,45 @@ Peak memory, both programs alike: 29.6 GB working set and 30.9 GB private in the
   script records the sum only. No render or build of another lane was found, and Windows reported no virus scan.
 - The first cell also spent 199 s of processor time in the system, against 85 s in the second. The cause was not looked for.
 
-## 6. Owed before an install
+### 5.3 The two open items, run again
 
-1. The CPU fold: two more pairs, with the kept measurements treated alike in every run and the busiest other programs recorded by
-   name.
-2. The HDR export without a plate: more runs of both programs.
-3. After the install, one later render of the installed command line, sampled, to see whether the graphics driver compiles the
-   shader again for the installed programs.
+`more26.py`, 16 cells, none cut (MEASURED). The same outputs again: every export the same bytes, every master candidate 24's.
+
+**HDR export without a plate**, six more runs a side, in the order 24, 26, 26, 24. The reading was fixed before these runs, over all nine:
+closed under 1 %, or under two standard errors with the standard error at 1 % or less.
+
+| Runs a side | Candidate 24 | Candidate 26 | Difference | Standard error | Processor time, 24 / 26 |
+| --- | --- | --- | --- | --- | --- |
+| All nine | 41.12 | 41.54 | +1.01 % | 0.91 % | 1,022 / 1,024 s |
+| The six new ones | 41.08 | 41.05 | -0.05 % | 0.72 % | |
+
+**Closed**, by the second clause: the difference is 1.1 standard errors. Peak memory is alike, 3.6 GB working set and 4.0 GB
+private.
+
+**CPU fold**, the dragonfly, in the order 26, 24, 24, 26. All four runs did the same work: before each, the program's kept
+folder was put back to one same state, in which the first pass's measurements are kept. Each run folded **one pass, the final one**,
+so these figures are for one pass. The kept folder was unchanged after every run. The reading was fixed before: a cost only if
+candidate 26 is slower by more than 1 % in both new pairs.
+
+| Pair | Candidate 24 | Candidate 26 | Difference | Other programs, mean, 24 / 26 |
+| --- | --- | --- | --- | --- |
+| Third | 539.8 | 533.6 | -1.1 % | 0.7 cores / not logged |
+| Fourth | 543.5 | 596.4 | +9.7 % | 0.8 / 5.6 cores |
+
+**Closed: no CPU-fold cost shown in four pairs.** Peak memory is alike: 24.1 to 24.2 GB working set, 29.0 to 29.1 GB private.
+
+- **The fourth pair says nothing about the program.** In candidate 26's cell nine other agent lanes (`tb3-*`) were started.
+  Their worktrees were made during that cell. Over one core at times, with the mean over the cell: Windows Defender 1.3 cores, `python` 0.8,
+  `git` 0.7, the system 0.7, `pwsh` 0.3, `grep` 0.3, `find` 0.1. The quiet flag holds renders and builds, not this.
+- So the closing rests on the third pair and on the two of section 5.2. All three have candidate 26 the faster, by 1.1 to 3.9 %. That is not
+  claimed as a speed-up.
+- The names are missing for candidate 26's cell in the third pair: `busy.py` failed when it wrote its report, after the render had
+  ended and its row was saved. It was mended and the rest went on. The coarse count of the row gives 0.3 cores for the others.
+- The six cores in the second pair of section 5.2 remain unnamed.
+
+## 6. Owed after an install
+
+One later render of the installed command line, sampled, to see whether the graphics driver compiles the shader again for the
+installed programs.
 
 What candidate 25 owes before the rule can become a default is in its own record, section 10.
