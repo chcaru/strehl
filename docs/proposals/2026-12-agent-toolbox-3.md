@@ -44,7 +44,7 @@ glitter opens into small rings. No blur was computed. The stack already holds ea
 the program asks for that plane. *Chosen: every bit of it is captured light.*
 
 ```wgsl
-// RAN AS PRINTED in a scratch build of the engine (stack-space/programs/focus.wgsl). Handed in: map FOCUS
+// RAN AS PRINTED in a scratch build of the engine, but for its comments (stack-space, focus.wgsl). In: FOCUS
 fn bell(h: Here) -> f32 {                       // FOCUS: the plane to take at each place, and how many
     let d = (f32(h.plane) - field(FOCUS, 0u, 0u, h.x, h.y)) / field(FOCUS, 0u, 1u, h.x, h.y);
     return exp(-0.5 * d * d);
@@ -104,7 +104,8 @@ fn light(h: Here, rgb: vec3<f32>) -> vec3<f32> {
 }
 ```
 *Wrong here:* the tones are no longer true to one another, smooth veils stay, and at screen size the gain
-does not show. One beetle only. *Needs:* the fold port. This picture is the best reason to open the engine.
+does not show. One beetle, on a kept window. *Needs:* the fold port. This picture is the best reason to open
+the engine.
 
 ### 4. Every pit a pearl
 ![Left: the sharp stack. Right: each glint opened into a round disc of its own light](agent-toolbox-3/gallery/pearls.jpg)
