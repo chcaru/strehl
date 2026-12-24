@@ -1,0 +1,280 @@
+"""The bench: open one place of a focus stack and merge it again.
+
+    from bench import window, fold
+    w = window(stack, at=(x, y), size=800)
+    a = fold(w, {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}, on='processor')
+
+README.md beside this file is the whole manual. The work is the engine's own (`strehl stack
+--keep-window`, `strehl window`); this file finds the program, turns the picture upright and reads
+arrays.
+"""
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import tempfile
+
+import numpy as np
+
+# What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
+RENDER = {
+    'STREHL_GPU_FOLD': 'auto', 'STREHL_TEMPORAL_ENERGY': 'off', 'STREHL_DEPTH_MAP': 'on',
+    'STREHL_ALIGN_TILES': 'infocus', 'STREHL_HIGHLIGHT_SHIFT': 'fallback',
+    'STREHL_TONE_GROUND': 'key', 'STREHL_GROUND_REGION': 'robust', 'STREHL_PIXEL_SHIFT': 'remosaic',
+    'STREHL_PIXEL_SHIFT_ASSEMBLY': 'refused', 'STREHL_RESTORE_GLINTS': 'carry',
+}
+# How hard to work, not what to make: no sample depends on these.
+PACE = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
+STAGES = ('gate', 'clamp', 'lift', 'pooled', 'haze', 'noise')
+
+
+def _program(program):
+    p = pathlib.Path(program or os.environ.get('BENCH_PROGRAM') or 'none given')
+    if not p.is_file():
+        raise FileNotFoundError(f'{p}: name the engine, program=... or BENCH_PROGRAM')
+    return p
+
+
+def _sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _environment(folder, switches):
+    """This process's environment without a single STREHL_* name, then `switches`. The program's
+    settings folder is an empty one under `folder`, so the owner's settings play no part."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_')}
+    env['LOCALAPPDATA'] = str(folder / 'settings')
+    env['STREHL_CACHE_DIR'] = str(folder / 'cache')
+    return env | switches
+
+
+def _run(cmd, env, log):
+    with open(log, 'w', encoding='utf-8') as f:
+        done = subprocess.run([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT)
+    said = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
+    if done.returncode:
+        raise RuntimeError(f'{cmd[1]} ended with {done.returncode}; {log} says:\n{said[-3000:]}')
+    return said
+
+
+def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, program=None):
+    """One place of a stack, `size` pixels a side round `at`, opened from the store or filled.
+
+    `at` is (x, y) in the full-size picture standing upright. `turn` is how many quarter turns to
+    the left stand the master file upright: 1 for a camera on its side, as on the rig. `map` is a
+    warp map to place the planes with; without one the engine solves its own, in the store.
+    Filling is one whole render of the stack.
+    """
+    program = _program(program)
+    store = pathlib.Path(store or os.environ.get('BENCH_STORE') or 'none given')
+    if not store.is_dir():
+        raise FileNotFoundError(f'{store}: name a folder for windows, store=... or BENCH_STORE')
+    stack = pathlib.Path(stack).resolve()
+    x, y = (int(round(v)) for v in at)
+    place = [x - size // 2, y - size // 2, size, size, turn % 4]
+    switches = RENDER | (switches or {})
+    files = [(p.name, p.stat().st_size, p.stat().st_mtime_ns)
+             for p in sorted(stack.iterdir()) if p.is_file()]
+    asked = json.dumps([_sha(program.read_bytes()), str(stack), files, place, switches,
+                        _sha(pathlib.Path(map).read_bytes()) if map else None])
+    note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
+    if note.is_file():
+        kept = store / json.loads(note.read_text())['kept']
+        if (kept / 'window.json').is_file():
+            return Window(kept, program, store, turn)
+    work = pathlib.Path(tempfile.mkdtemp(prefix='fill-', dir=store))
+    try:
+        paths = {}
+        if map:
+            shutil.copyfile(map, work / 'map.txt')
+            paths = {'STREHL_WARPMAP': str(work / 'map.txt')}
+        said = _run([program, 'stack', stack, '--merge', 'pyramid', '--srgb',
+                     '--out', work / 'photo.tiff', '--linear-master', work / 'master.tiff',
+                     '--keep-window', ','.join(str(v) for v in place), '--window-store', store],
+                    _environment(work, switches | PACE | paths), store / 'last-fill.log')
+        line = next(s for s in said.splitlines() if s.startswith('kept window     : '))
+        kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    note.parent.mkdir(exist_ok=True)
+    note.write_text(json.dumps({'kept': kept.name, 'stack': str(stack), 'place': place}))
+    return Window(kept, program, store, turn)
+
+
+class Window:
+    """A kept place. Rows and columns [i, j] of every array are the place's, upright."""
+
+    def __init__(self, folder, program=None, store=None, turn=1, place=None):
+        self.folder = pathlib.Path(folder)
+        self.program, self.turn = program, turn % 4
+        self.store = pathlib.Path(store or self.folder.parent)
+        self.about = json.loads((self.folder / 'window.json').read_text())
+        self._rect = [2 * v for v in self.about['rect']]            # lying, master pixels
+        self._size = [2 * v for v in self.about['grid']]
+        self._place = place or self.about['place']                  # lying, master pixels
+        self.frames = self.about['frames']
+        self.numbers = [f['plane'] for f in self.frames]
+        self.sizes = [2 << k for k in range(len(self.about['thresholds']) + 1)]
+        self.recipe = {k: v for k, v in self.about['switches'].items()}
+
+    @property
+    def wide(self):
+        """The same window with its border: everything that was kept. The outer 384 px are not the
+        whole render's merge, except where they lie on the picture's own edge."""
+        return Window(self.folder, self.program, self.store, self.turn, self._rect)
+
+    @property
+    def shape(self):
+        w, h = self._place[2:]
+        return (w, h) if self.turn % 2 else (h, w)
+
+    def where(self, i, j):
+        """The address (x, y) of row i, column j in the full-size upright picture."""
+        x, y, w, h = _upright(self._place, self._size, self.turn)
+        return x + j, y + i
+
+    @property
+    def planes(self):
+        """planes[k]: placed plane k as the merge takes it, float32 [i, j, red green blue], DN."""
+        return _Lazy(len(self.frames), lambda k: self._stand(_picture(self, self._read(k)[:-1])))
+
+    @property
+    def variance(self):
+        """variance[k]: the noise variance the merge reckons with there, DN squared, [i, j]."""
+        return _Lazy(len(self.frames), lambda k: self._stand(_spread(self._read(k)[-1])))
+
+    @property
+    def noise(self):
+        """[plane, size of detail]: the share of a pixel's noise power left at each size, as
+        measured for that plane; NaN where white noise stands in."""
+        n = len(self.about['thresholds'])
+        return np.array([(f['beta'] + [np.nan] * n)[:n] for f in self.frames], np.float32)
+
+    @property
+    def whole(self):
+        """The whole render's merge there, before the glint layer and the restoration."""
+        _, _, w, h = self.about['rect']
+        flat = np.fromfile(self.folder / 'whole.f32', '<f4').reshape(-1, h, w)
+        return self._stand(_picture(self, flat))
+
+    def _read(self, k):
+        _, _, w, h = self.about['rect']
+        n, out = w * h, []
+        with open(self.folder / 'planes.bin', 'rb') as f:
+            for at, listed in self.frames[k]['blocks']:
+                f.seek(at)
+                if listed > n:
+                    p = np.fromfile(f, '<f4', n)
+                else:
+                    p = np.fromfile(f, '<u2', n).astype(np.float32)
+                    places = np.fromfile(f, '<u4', listed)
+                    p[places] = np.fromfile(f, '<f4', listed)
+                out.append(p.reshape(h, w))
+        return np.array(out)
+
+    def _stand(self, a, corner=(0, 0)):
+        """`a`, over the kept rectangle from `corner` on, lying: the place of it, upright."""
+        x, y = (self._place[q] - self._rect[q] - corner[q] for q in (0, 1))
+        w, h = self._place[2:]
+        if x < 0 or y < 0:
+            raise ValueError('the place reaches past what was folded')
+        return np.rot90(a[y:y + h, x:x + w], self.turn)
+
+
+class _Lazy:
+    def __init__(self, n, get):
+        self._n, self._get = n, get
+
+    def __len__(self):
+        return self._n
+
+    def __getitem__(self, k):
+        return self._get(range(self._n)[k])
+
+
+def _upright(rect, size, turn):
+    """A rectangle (x, y, w, h) of the lying file as it lies in the picture turned upright."""
+    (x, y, w, h), (width, height) = rect, size
+    return [(x, y, w, h), (y, width - x - w, h, w), (width - x - w, height - y - h, w, h),
+            (height - y - h, x, h, w)][turn % 4]
+
+
+def _spread(a):
+    """A sample of the merge's grid over the 2 x 2 pixels it stands for."""
+    return a.repeat(2, 0).repeat(2, 1)
+
+
+def _picture(w, planes):
+    """Merged or placed site planes as one picture: colour, or for a stack of single shots the
+    mosaic, which has one colour a pixel and so no third axis."""
+    sites, (n, h, wide) = w.about['sites'], planes.shape
+    if n == 4:
+        out = np.empty((2 * h, 2 * wide), np.float32)
+        for p, (dx, dy, _) in zip(planes, sites):
+            out[dy::2, dx::2] = p
+        return out
+    out = np.empty((2 * h, 2 * wide, 3), np.float32)
+    for p, (dx, dy, c) in zip(planes, sites):
+        out[dy::2, dx::2, c] = p
+    return out
+
+
+class Folded:
+    """One fold of a window. `light`: the merge there, before the glint layer and the restoration,
+    [i, j, red green blue]. `chosen[k]`: 1 where size k chooses planes, 0 where it averages all.
+    From the processor also `winner[k]`, the plane of the stack with the most weight at size k (-1:
+    none had any), and `sure[k]`, its share of the weight. `w.sizes[k]` is size k in pixels. After
+    on='both', `equal` says whether card and processor gave the same bits; `about` has the rest."""
+
+
+def fold(w, recipe=None, *, without=None, on='card', leave_out=None):
+    """Merge a window again. `recipe`: the switches, {name: value}; those not named are at the
+    engine's defaults. Without a recipe, the switches the window was filled under. `without`: one
+    of STAGES taken out. `on`: 'card', 'processor' or 'both'. `leave_out` is for checks only."""
+    out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
+    try:
+        cmd = [_program(w.program), 'window', w.folder, '--on', on, '--out', out / 'fold']
+        cmd += ['--as-filled'] if recipe is None else []
+        for name, value in (recipe or {}).items():
+            cmd += ['--set', f'{name}={value}']
+        cmd += ['--winner'] if on != 'card' else []
+        cmd += ['--without', without] if without else []
+        cmd += ['--leave-out', leave_out] if leave_out else []
+        said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
+        return _folded(w, out / 'fold', on, said)
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+
+
+def _folded(w, d, on, said):
+    a = Folded()
+    a.about, a.said = json.loads((d / 'fold.json').read_text()), said
+    wide, high = a.about['size']
+    corner = [2 * p - q for p, q in zip(a.about['at'], w._rect)]
+    short = [w._place[q] + w._place[q + 2] - w._rect[q] - corner[q] - 2 * n
+             for q, n in ((0, wide), (1, high))]
+    if max(short) > 0:
+        raise ValueError('the place reaches past what was folded')
+
+    def level(name, k, kind):
+        lw, lh = a.about['levels'][k]
+        v = np.fromfile(d / name.format(k), kind).reshape(lh, lw)
+        # Sample s of level k lies on sample s * 2**k of the merge's grid.
+        row, col = (np.minimum((np.arange(n) + (1 << k >> 1)) >> k, m - 1)
+                    for n, m in ((high, lh), (wide, lw)))
+        return w._stand(_spread(v[np.ix_(row, col)]), corner)
+
+    first = 'processor' if on == 'processor' else 'card'
+    flat = np.fromfile(d / f'light-{first}.f32', '<f4').reshape(-1, high, wide)
+    a.light = w._stand(_picture(w, flat), corner)
+    a.chosen = [level(f'chosen-{first}-{{}}.f32', k, '<f4') if judged else None
+                for k, judged in enumerate(a.about[first]['judged'])]
+    if on != 'card':
+        every = range(len(a.about['levels']))
+        a.winner = [level('winner-{}.i32', k, '<i4') for k in every]
+        a.sure = [level('share-{}.f32', k, '<f4') for k in every]
+    if on == 'both':
+        a.equal = a.about['differ']['values'] == 0
+    return a

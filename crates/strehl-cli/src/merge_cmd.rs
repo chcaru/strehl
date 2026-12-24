@@ -7137,7 +7137,8 @@ impl BandWorker {
             prep_refusal.is_none().then_some((full.width, full.height)),
             coarse_evidence::room_accumulators(self.merge.config(), self.alt.is_some()),
         )?;
-        gpu_lost::room_refusal(estimate)?;
+        let keep = window::rect().map_or(0, |r| 4 * r[2] * r[3] * (self.merge.planes() + 1));
+        gpu_lost::room_refusal(estimate + keep as u64)?;
         let gpu = match prep_refusal {
             None => strehl_gpu::GpuFold::with_window(
                 &self.merge,

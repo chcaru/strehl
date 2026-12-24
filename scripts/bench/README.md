@@ -1,0 +1,53 @@
+# The bench: open one place, merge it again
+
+Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
+is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own
+code, under any set of switches.
+
+```python
+from bench import window, fold                       # with scripts/ on sys.path
+
+w = window(stack, at=(x, y), size=800, store=S, program=P, map=M)
+a = fold(w)                                          # as the window was filled
+b = fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}, on='processor')
+c = fold(w, without='gate')                          # one stage out
+d = fold(w, on='both');  d.equal                     # card and processor, the same bits?
+```
+
+**The address** is `x, y` in pixels of the full-size picture as you look at it, upright. The file on
+disk lies on its side; the tool turns it, you never do. `turn=1` (a quarter to the left) is right for
+the rig's camera; use `turn=0` for a camera held level. Every array is upright, and `w.where(i, j)`
+gives the address of row `i`, column `j` back. A picture that was scaled, cropped or straightened on
+export has other addresses: read yours off the full-size master.
+
+**What you get**
+
+| Name | What it is |
+| --- | --- |
+| `w.planes[k]` | placed plane `k` as the merge takes it: `[i, j, colour]`, DN; `w.numbers[k]` is its number in the stack |
+| `w.variance[k]`, `w.noise[k]` | the noise reckoned with: variance a pixel; share of it left at each size of detail |
+| `w.whole` | the whole render's merge there |
+| `a.light` | this fold's merge |
+| `a.winner[s]`, `a.sure[s]` | the plane with the most weight at size `s`, and its share of the weight (processor only) |
+| `a.chosen[s]` | 1 where the merge chooses among planes, 0 where it averages them all |
+| `w.sizes[s]` | size `s` in pixels: 2, 4, 8 ... 256 |
+| `w.wide` | the same window with its border, for looking further out |
+
+`light` and `whole` are the merge itself: before the glint layer, the restoration, the colour
+smoothing and the tone. Compare them with each other, not with a finished picture.
+
+**The recipe** is the whole list of switches that differ from the engine's defaults, given in
+the call. Nothing is taken from your shell. A switch that a window cannot honour is refused with the
+reason; so is one that changes how planes are placed, because that needs a new fill.
+
+**Stages that can be taken out**: `gate`, `clamp`, `lift`, `pooled` (evidence pooled over the
+neighbourhood), `haze` (the haze rule, if the recipe has it on), `noise` (each plane's own noise;
+white noise stands in).
+
+**What it costs.** The first call for a place is one whole render of the stack; the window is then
+found again at once by program, stack, place, switches and map. A new build of the program fills again.
+Give `store=` a disk with room: a window of 800 pixels is several gigabytes. Whole renders and
+folds take the card or many cores: follow the machine's own rules about sharing it.
+
+**What it cannot do**: name the winner on the card; stop before a stage and hand back the state; run a
+stage after the merge; fill without a whole render.

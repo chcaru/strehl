@@ -176,10 +176,15 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     let (near, folded) = worst(None);
     assert!(near < 1.0, "{near} DN");
     let watch = folded.watch.expect("asked for");
-    let mid = 480 * 1000 + 500;
-    // In focus at x 756 of 1500 is frame 3.
-    assert_eq!(watch.winner()[1][240 * 500 + 250], 3);
-    assert!(watch.share()[0][mid] > 0.3);
+    // In focus at x 256 + 500 of 1500 is frame 3, at x 256 + 250 frame 2. Read
+    // well above the bright edge, which lies on every frame alike.
+    let named = |x: usize, frame: i32| {
+        let at = |i: usize| (100 + i / 40) * 500 + x / 2 - 20 + i % 40;
+        let right = (0..1600).filter(|i| watch.winner()[1][at(*i)] == frame);
+        right.count() as f32 / 1600.0
+    };
+    let (three, two) = (named(500, 3), named(250, 2));
+    assert!(three > 0.9 && two > 0.9, "{three} and {two} of the samples");
     // What this comparison is for: a corner off the rule is seen.
     let (off, _) = worst(Some(LeaveOut::Corner));
     assert!(off > 5.0 * near.max(0.2), "{off} DN against {near} DN");
