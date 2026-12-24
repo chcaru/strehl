@@ -18,7 +18,7 @@ in relief, colour and ground, or it is not needed.
 | 6. Relief in the mirrors | 1.3 | 1.5 looked hammered; 1.15 was kept |
 | 7. Grains | halved, so that glitter does not cover the skin | left alone: there the grains are the skin |
 | 8. More colour, less of it in the dark | 1.75 | carried. Keep it off eyes, limbs and foot pads |
-| 9. Mirrors hold their colour, `pure` | not used | in place of a fade to white, after which rose mirrors were pale like plaster |
+| 9. Mirrors hold their colour, `pure`, then the fade to white | the fade alone | `pure` came in below the fade: without it rose mirrors were pale like plaster |
 | 10. Light along the rim | 0.8 stops | carried |
 
 Dust, mended patches, the light of single parts and an end that sinks into the dark belong to one animal. Begin them empty.
@@ -33,4 +33,4 @@ Dust, mended patches, the light of single parts and an end that sinks into the d
 ## Where it failed
 
 - Moving the whole curve by the difference in brightness between two animals came out too dark. It is a first guess.
-- Its fade to white did not suit rose mirrors.
+- It left rose mirrors pale like plaster until `pure` was added. The fade to white alone was not the cause, in two runs.

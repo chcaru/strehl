@@ -1,9 +1,12 @@
-"""Black ground without an outline, so that hairs stay whole. The ground's own light comes off everywhere; then whatever has
-nothing brighter near it sinks softly to exactly 0. An outline would cut the tips of the hairs off.
+"""A ground that is nearly black, without an outline, so that hairs stay whole. The ground's own light comes off everywhere;
+then whatever has nothing brighter near it sinks softly. An outline would cut the tips of the hairs off.
+
+It does not promise pure black. An even ground, as in the made picture below, comes to exactly 0. A real one did not: on a
+dragonfly 0.0 % of the pixels came to 0, and the darkest fifth of the picture ended at 1.4 of 255.
 
     out = soft_floor(light)           # the ground is measured, once, on a small copy of the whole
 
-From the grade.py of the butterfly's trial, where the numbers were typed for that one ground. Before you use it, try Strehl's own
+From the grade.py of the butterfly's trial. `low` and `high` are the numbers of that one ground. Before you use it, try Strehl's own
 ground key: a lanternfly needed nothing else.
 """
 import cv2
@@ -19,7 +22,7 @@ def _ground(whole):
 
 def soft_floor(p, ground=None, low=1.6, high=6.7, reach=2.):
     """`ground`: its light, three numbers, or None to measure it. Where the brightest thing near by is under `low` times the
-    ground, all is black; from `high` times on, nothing is cut. `reach`: how near, in pixels of a quarter-size copy."""
+    ground, it sinks to black; from `high` times on, nothing is cut. `reach`: how near, in pixels of a quarter-size copy."""
     light = np.asarray(p.light, np.float32)
     ground = np.float32(_ground(p.whole) if ground is None else ground)
     h, w = light.shape[:2]
