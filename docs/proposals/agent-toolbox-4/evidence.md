@@ -220,6 +220,7 @@ the claims they leaned on; one figure was wrong and is mended (the size at which
   [I](../../../experiments/agent-toolbox-4/invent-outputs.md),
   [J](../../../experiments/agent-toolbox-4/invent-physics.md) and
   [K](../../../experiments/agent-toolbox-4/invent-agent.md), which built things; one author each, no reviewer.
+  Then six more, named at the end of [the gallery](inventions.md#second-wave); their figures stand there.
 - **Reviews of this text:** [agency](../../../experiments/agent-toolbox-4/review-agency.md), [the
   shelf](../../../experiments/agent-toolbox-4/review-shelf.md), [the
   pictures](../../../experiments/agent-toolbox-4/review-pictures.md), [one

@@ -91,6 +91,9 @@ followed.
 - **Then a third trial and three lenses that built things** ([the gallery](inventions.md)). In came the hunt
   with planted faults, a second light as witness, `along=`, the *body*, `shine` and `matte`, an answer painted
   with a finger, a question of fact, `S.frame`, and *drawn over pattern*. No new call.
+- **Then six agents who went as far as they could** ([the second wave](inventions.md#second-wave)). In came the
+  fields `lens` and `eye`, a field that is a measurement, `again=`, `surfaces=2`, `through=`, two bodies laid on
+  each other, *parted* and *predicted*. No new call.
 - **Not taken, or later:** `history(S)` as a call of its own (it is read from `S`); `side='upper'` beside
   `inside=`, since a plane or a range says it; numbers that move, as more than a guess.
 

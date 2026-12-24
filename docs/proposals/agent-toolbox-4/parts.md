@@ -60,6 +60,18 @@ it.
 - **Its light is a handle,** `light='own'` or `'place'`. Matching it to the neighbours made the trial no better.
 - **Finding the joints** was a hand's work: about 85 points read off crops with a grid.
 
+## Two bodies laid on each other
+
+`field(S, 'placement', onto=T)` between two animals bends. It goes by the parts and joints that both bodies
+name, and is only as stiff as they ask for. It gives back three things: the bend, how far it misses at each
+point, and the parts that only one of them has. *A script did it once,* [for two
+beetles](inventions.md#on-the-form-of-two-beetles).
+
+- **Print the miss.** Another fair pairing of the points moved lines by up to 1.7 squares.
+- **Hide a bend of your own and read it back** before you believe one that you laid by eye.
+- **A picture carried over is *moved*,** and this word travels inside the exported file. Today nothing puts it
+  there, and off its page a crossed beetle passes for a species.
+
 ## An address after a move
 
 It can be done, and nobody has built it (ARGUED by a review of the code). The trial's map gives for each *new*
