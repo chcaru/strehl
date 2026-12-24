@@ -39,7 +39,7 @@ class Win:
         return s.h // s.k, s.w // s.k
 
 
-_cache, _order, CACHE = {}, [], 1.2e9
+_cache, CACHE, TILE, BOUNDS = {}, 1.4e9, 192, [9504, 6336]
 _size = [0]
 
 
@@ -53,17 +53,41 @@ class Field:
         s.id = Field._n
 
     def at(s, win):
-        key = (s.id,) + win.key()
-        a = _cache.get(key)
+        """Served from tiles on one fixed grid for each sampling, so that each step of a long program is worked out once."""
+        T, (W, H) = TILE * win.k, BOUNDS
+        if win.x < 0 or win.y < 0 or win.x + win.w > W or win.y + win.h > H:    # outside the picture its edge goes on
+            k = win.k
+            Y = np.clip(np.arange(win.y // k, (win.y + win.h) // k), 0, H // k - 1)
+            X = np.clip(np.arange(win.x // k, (win.x + win.w) // k), 0, W // k - 1)
+            a = s.at(Win(X[0] * k, Y[0] * k, (X[-1] - X[0] + 1) * k, (Y[-1] - Y[0] + 1) * k, k))
+            return a[np.ix_(Y - Y[0], X - X[0])]
+        y0, y1, x0, x1 = win.y // T, (win.y + win.h - 1) // T, win.x // T, (win.x + win.w - 1) // T
+        o = None
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                a = s._tile(x, y, win.k)
+                if o is None:
+                    o = np.empty(win.shape + (a.shape[2],), np.float32)
+                ya, yb, xa, xb = max(y * T, win.y), min(y * T + T, win.y + win.h), max(x * T, win.x), min(x * T + T, win.x + win.w)
+                k = win.k
+                o[(ya - win.y) // k:(yb - win.y) // k, (xa - win.x) // k:(xb - win.x) // k] = \
+                    a[(ya - y * T) // k:(yb - y * T) // k, (xa - x * T) // k:(xb - x * T) // k]
+        return o
+
+    def _tile(s, x, y, k):
+        key = (s.id, x, y, k)
+        a = _cache.pop(key, None)
         if a is None:
-            a = np.asarray(s.fn(win), np.float32)
+            T = TILE * k
+            a = np.asarray(s.fn(Win(x * T, y * T, min(T, BOUNDS[0] - x * T), min(T, BOUNDS[1] - y * T), k)), np.float32)
             if a.ndim == 2:
                 a = a[..., None]
-            _cache[key] = a
-            _order.append(key)
+            a = np.ascontiguousarray(a)
+            a.flags.writeable = False
             _size[0] += a.nbytes
-            while _size[0] > CACHE and len(_order) > 1:
-                _size[0] -= _cache.pop(_order.pop(0)).nbytes
+        _cache[key] = a                                                         # last used, last thrown away
+        while _size[0] > CACHE and len(_cache) > 1:
+            _size[0] -= _cache.pop(next(iter(_cache))).nbytes
         return a
 
     # arithmetic: any numpy point function
@@ -81,6 +105,10 @@ class Field:
     def __and__(s, o): return _two(s, o, np.minimum)
     def __or__(s, o): return _two(s, o, np.maximum)
     def __invert__(s): return s.point(lambda a: 1 - a)
+
+    def whole(s, k=4):
+        """The field over the whole picture as a numpy array, one sample per k px. k=1 of a picture is 0.7 GB."""
+        return s.at(Win(0, 0, *BOUNDS, k)).copy()
 
     def blur(s, sigma):
         return Field(lambda w: _blur(s, sigma, w), 'blur %g' % sigma)
@@ -171,7 +199,14 @@ def ease(rgb, start=.82, end=1.7):
     s = (end - start) / (((1 - start) / (end - start)) ** -1.2 - 1) ** (1 / 1.2)
     q = np.maximum(d - start, 0) / s
     e = np.where(d > start, start + s * q / (1 + q ** 1.2) ** (1 / 1.2), d)
-    return np.where(n > 0, n - np.minimum(e, 1) * n, 0).astype(np.float32)
+    o = np.where(n > 0, n - np.minimum(e, 1) * n, 0).astype(np.float32)
+    i = (d.max(-1) > start) & (n[..., 0] > 0)                                   # easing alone turns blue to violet: hue put back
+    if i.any():
+        a, b = oklab(rgb[i]), oklab(o[i])
+        c, h = np.hypot(b[:, 1], b[:, 2]), np.arctan2(a[:, 2], a[:, 1])
+        b[:, 1], b[:, 2] = c * np.cos(h), c * np.sin(h)
+        o[i] = np.maximum(unoklab(b), 0)
+    return o
 
 
 def code(lin):
@@ -201,6 +236,10 @@ def display(rgb, t):
     else:
         o = n ** c / (n ** c + s)
     o = np.minimum(o, 1)
+    r = t.get('glints', 0)
+    if r:                                                                       # a share of the screen kept for light over white, in order
+        k = np.clip((np.log2(n) + 1.5) / (t['white'] + t['exposure'] + 1.5), 0, 1)
+        o = o * (1 - r) + r * k * np.sqrt(np.maximum(k, 0)) * (2 - k)
     v = v * (o / n)
     y = np.maximum(v @ LUM, 0)[..., None]
     m = step(o, .75, 1.0) * (1 - t['glint_colour'])                             # brightest light loses colour, as film does
@@ -274,9 +313,75 @@ class Pic:
             return ((1 - step(d, width * .6, width * 1.2)) * step(c, chroma * .6, chroma * 1.4))[..., None]
         return s.rgb.blur(size).point(fn) & s.body
 
+    def chroma(s, size=2):
+        """Field: colourfulness, 0 grey (dust, wax) to about 0.3 (the strongest metal colours)."""
+        return s.rgb.blur(size).point(lambda a: np.hypot(*np.moveaxis(oklab(
+            np.maximum(a, 0) / np.maximum(a.max(-1, keepdims=True), 1e-6) * .5)[..., 1:], -1, 0))[..., None])
+
     def glints(s, size=12, over=1.2):
         """Mask: places brighter than their surroundings (some 4 x size px round them) by over stops."""
         return (s.lum - s.lum.blur(4 * size)).point(lambda a: step(a, over * .7, over * 1.3)) & s.body
+
+    def like(s, yes, no=(), r=6, loose=.5, where=None):
+        """Mask by pointing: places that look like the places `yes` and not like the places `no`, each (x, y) or (x, y, r).
+        It learns from light, colour, contrast at six sizes, height above the surroundings and slope of the form; places
+        you do not name count weakly as no. Look at the mask, add the places it got wrong, ask again. loose: 0..1."""
+        L, lab = s.lum, s.rgb.point(lambda a: oklab(np.maximum(a, 0) / np.maximum(a.max(-1, keepdims=True), 1e-6) * .5)[..., 1:] * 10)
+        z, one = s.stack.depth, s.stack.body
+        soft = lambda f, q: Field(lambda w: (f * one).blur(q).at(w) / np.maximum(one.blur(q).at(w), 1e-3))      # noqa: E731
+        R = float(np.median([p[2] if len(p) > 2 else r for p in list(yes) + list(no)]))
+        kt = max(1, int(2 ** np.floor(np.log2(max(R / 5, 1)))))                 # learns at the grain of what is pointed at
+        B = [L] + [soft(L, R * q) for q in (.25, .7, 2, 6)]
+        F = [(B[i] - B[i + 1]) for i in range(4)] + [B[2], B[4], soft(lab, R * .3), soft(lab, R * 3)]
+        F += [(z - soft(z, 60)) * .3, s.facing(90, 0, 30), s.facing(0, 0, 30)] if R > 15 else []
+
+        def feats(w):
+            a = np.concatenate([f.at(w) for f in F], -1)
+            h = a.shape[:2]
+            a = np.clip((a.reshape(-1, a.shape[-1]) - m0) / s0, -4, 4) if m0 is not None else a.reshape(-1, a.shape[-1])
+            return a, h
+        m0 = s0 = None
+        W, H = s.stack.size
+        rng, a = np.random.default_rng(1), []
+        q = one.at(Win(0, 0, W, H, 16))[..., 0]
+        for c in rng.permutation(np.argwhere(q > .95))[:24]:                    # 24 pieces of the animal, unnamed
+            u = feats(Win(c[1] * 16 // (96 * kt) * 96 * kt, c[0] * 16 // (96 * kt) * 96 * kt, 96 * kt, 96 * kt, kt))[0]
+            a.append(u[rng.choice(len(u), 400)])
+        a = np.concatenate(a)
+        m0, s0 = a.mean(0), a.std(0) + 1e-3
+        X, y, g = [np.clip((a - m0) / s0, -4, 4)], [np.zeros(len(a))], [np.full(len(a), .5 / len(a))]
+        n0 = len(a)
+        for P, v in ((yes, 1), (no, 0)):
+            for p in P:
+                q = p[2] if len(p) > 2 else r
+                w = Win(p[0] - q, p[1] - q, 2 * q, 2 * q, kt)
+                Y_, X_ = np.mgrid[:w.shape[0], :w.shape[1]] * kt
+                u = feats(w)[0][(np.hypot(X_ + w.x - p[0], Y_ + w.y - p[1]) <= max(q, kt)).ravel()]
+                X.append(u), y.append(np.full(len(u), v)), g.append(np.full(len(u), 1. / len(P) / len(u)))
+        X, y, g = np.concatenate(X), np.concatenate(y), np.concatenate(g)
+        i = rng.choice(len(X), 9000, p=g / g.sum())
+        T = cv2.ml.RTrees_create()
+        T.setMaxDepth(12), T.setMinSampleCount(8), T.setActiveVarCount(4)
+        T.setTermCriteria((cv2.TERM_CRITERIA_MAX_ITER, 60, 0))
+        T.train(X[i].astype(np.float32), cv2.ml.ROW_SAMPLE, y[i].astype(np.int32))
+
+        def votes(u):
+            v = T.getVotes(u.astype(np.float32), 0)
+            n = v[1:].astype(np.float32)
+            return n[:, list(v[0]).index(1)] / n.sum(1)
+        e = votes(X)
+        print('like: %.0f %% of the yes samples and %.0f %% of the no samples taken' % (
+            100 * (e[n0:][y[n0:] == 1] > 1 - loose).mean(), 100 * (e[n0:][y[n0:] == 0] > 1 - loose).mean() if len(no) else 0))
+
+        def fn(w):
+            a, h = feats(w)
+            i = one.at(w)[..., 0].ravel() > 0
+            o = np.zeros(len(a), np.float32)
+            if i.any():
+                o[i] = votes(a[i])
+            return step(cv2.GaussianBlur(o.reshape(h), (0, 0), max(R * .12 / w.k, .3)), .85 - loose * .6, 1.15 - loose * .8)[..., None]
+        m = Field(fn, 'like') & s.body
+        return m & where if where is not None else m
 
     def shape(s, points, soft=20):
         """Mask: inside a closed line of (x, y) points."""
@@ -330,7 +435,7 @@ class Pic:
         return s._new(r, 'expose %s' % ('field' if g else stops))
 
     def detail(s, size, gain, mask=None, limit=1.5):
-        """Contrast of structure of about size px: gain 1 leaves it, 2 doubles it, 0 removes it. The ground's black does
+        """Contrast of structure from about size / 2 to 2 x size px: gain 1 leaves it, 2 doubles it, 0 removes it. The ground's black does
         not pull on the edge of the animal. limit: no place moves by more than that many stops."""
         L, b = s.lum, s.stack.body
 
@@ -359,6 +464,29 @@ class Pic:
             o = o * (y / np.maximum((o @ LUM)[..., None], 1e-9)).clip(.2, 5)
             return a + (o - a) * m[0] if m else o
         return s._new(s.rgb.point(fn, *([mask] if mask else [])), 'colour x%g turn %g' % (sat, turn))
+
+    def gather(s, hue, pull=.6, width=40, mask=None):
+        """Hues within width degrees of hue are drawn towards it: 0 leaves them, 1 makes them one. Light and strength stay."""
+        def fn(a, *m):
+            y, b = np.maximum(a @ LUM, 1e-9)[..., None], oklab(np.maximum(a, 0))
+            c, h = np.hypot(b[..., 1], b[..., 2]), np.degrees(np.arctan2(b[..., 2], b[..., 1]))
+            d = (h - hue + 180) % 360 - 180
+            n = np.radians(hue + d * (1 - pull * (1 - step(np.abs(d), width * .7, width * 1.3)) * (m[0][..., 0] if m else 1)))
+            b[..., 1], b[..., 2] = c * np.cos(n), c * np.sin(n)
+            o = np.maximum(unoklab(b), 0)
+            return o * (y / np.maximum((o @ LUM)[..., None], 1e-9)).clip(.2, 5)
+        return s._new(s.rgb.point(fn, *([mask] if mask else [])), 'gather %g' % hue)
+
+    def even(s, amount=.5, size=220, lift=9., drop=0., mask=None):
+        """Evens the light over the animal: what is darker than its median, seen over size px, comes up by amount of the gap (0 to
+        1, at most lift stops), what is brighter goes down (at most drop stops). Structure smaller than size keeps its contrast."""
+        b = s.stack.body
+        n, d = (s.lum * b).blur(size), b.blur(size)
+        w = Win(0, 0, *s.stack.size, 16)
+        i = b.at(w)[..., 0] > .5
+        far = n.point(lambda a, q: a / np.maximum(q, 1e-3), d)
+        mid = float(np.median(far.at(w)[..., 0][i]))
+        return s.expose(far.point(lambda v: np.clip(amount * (mid - v), -drop, lift)), b if mask is None else mask & b)
 
     def lamp(s, from_deg, height=45, stops=1., mask=None, size=60):
         """Dodge and burn along the form: up to +stops where the surface faces the lamp, down to -stops where it turns
@@ -429,6 +557,16 @@ class Pic:
             return o
         return s._new(Field(fn), 'heal %d,%d r%d' % (x, y, r))
 
+    def clean(s, mask, reach=20, rim=5):
+        """Covers what the mask marks (crumbs) with the light and colour of what lies round it within some reach px, that is
+        not marked itself. Invented surface: smooth, without texture; for things under some 3 x reach."""
+        big = mask.grow(rim)
+        free = ~big & s.stack.body
+        L = s.rgb.point(lambda a: np.log2(np.maximum(a, EPS)))
+        num, den = [(L * free).blur(q) for q in (reach, 3 * reach)], [free.blur(q) for q in (reach, 3 * reach)]
+        fill = Field(lambda w: 2. ** ((num[0].at(w) + .02 * num[1].at(w)) / np.maximum(den[0].at(w) + .02 * den[1].at(w), 1e-4)))
+        return s.mix(fill, big.blur(1) & s.stack.body, 'clean')
+
     def own(s, fn, reach=0, mask=None):
         """Your own operation: fn(rgb, k) gets linear light (h, w, 3) and k, the master px per sample; it gives the same
         shape back. reach: how far, in px, it looks."""
@@ -440,7 +578,8 @@ class Pic:
 
     def develop(s, **kw):
         """How scene light meets the screen: exposure (stops), contrast (1 is soft, 1.6 strong), white (stops over sensor
-        white that become screen white), glint_colour (0 the brightest light goes white, 1 it keeps its colour)."""
+        white that become screen white), glints (0 to 0.3: share of the screen's range kept for the light over white, so that glitter
+        keeps its order), glint_colour (0 the brightest light goes white, 1 it keeps its colour)."""
         bad = set(kw) - set(s.tone)
         if bad:
             raise TypeError('develop takes %s' % ', '.join(s.tone))
@@ -515,6 +654,7 @@ class Pic:
              'mean_hue_deg': round(float(np.degrees(np.arctan2(lab[2], lab[1])) % 360), 1),
              'mean_chroma': round(float(np.hypot(lab[1], lab[2]) / max(lab[0], 1e-6)), 3),
              'planes_5_50_95': pc(D, [5, 50, 95])}
+        r['a_channel_at_0'] = round(float(((c.min(-1) < .5) & (c.max(-1) > 40))[i].mean()), 4)
         r['contrast_by_size_stops'] = {}
         for z in (4, 16, 64, 256):
             if z / 4 >= k * .5:
@@ -588,8 +728,27 @@ class Pic:
                 p[out_of] = 0
                 O[ty:ty + T, tx:tx + T] = np.clip(p + .5, 0, 255)
         Image.fromarray(O).save(out)
-        print('%s %d x %d' % (out, ow, oh))
-        return out
+        print('%s %d x %d. The way back: at(u, v) of what plate returns gives the place in the picture' % (out, ow, oh))
+
+        def at(u, v):
+            u, v = (u + .5) / z - W / 2, (v + .5) / z - H / 2
+            return int(cx + u * c + v * q), int(cy - u * q + v * c)
+        return at
+
+
+def field(array, k=1):
+    """A Field from your own whole-picture array, one sample per k px (1, 2, 4 .. 32). The other way: f.whole(k)."""
+    a = np.asarray(array, np.float32)
+    a = a[..., None] if a.ndim == 2 else a
+
+    def fn(w):
+        q = max(k, w.k)
+        v = Win(w.x, w.y, w.w, w.h, q).pad(2 * q)
+        Y = np.clip(np.arange(v.y // k, (v.y + v.h) // k), 0, a.shape[0] - 1)
+        X = np.clip(np.arange(v.x // k, (v.x + v.w) // k), 0, a.shape[1] - 1)
+        b, m = a[np.ix_(Y, X)], q // k
+        return _fit(b.reshape(len(Y) // m, m, len(X) // m, m, -1).mean((1, 3)) if m > 1 else b, v, w)
+    return Field(fn, 'array')
 
 
 def _font(n):
@@ -685,6 +844,7 @@ def open_stack(folder, turn=0, eased=True):
     s = Stack()
     j = json.load(open(os.path.join(folder, 'info.json')))
     s.size, s.near, s.px_per_plane, s.noise = tuple(j['size'][::-1] if r % 2 else j['size']), j['near'], j['px_per_plane'], j['noise']
+    BOUNDS[:] = s.size
     L = {k: np.rot90(np.load(os.path.join(folder, 'rgb%d.npy' % k), mmap_mode='r'), r) for k in (1, 2, 4, 8, 16, 32)}
     M = {n: np.rot90(np.load(os.path.join(folder, n + '.npy'), mmap_mode='r'), r) for n in ('depth', 'body')}
 
@@ -713,4 +873,4 @@ def open_stack(folder, turn=0, eased=True):
     s.ground = ~s.body
     s.about = j.get('about', '')
     print('%d x %d px, planes %s. %s' % (*s.size, j.get('planes', '?'), s.about))
-    return Pic(s, s.rgb, dict(j['tone']), ['master'])
+    return Pic(s, s.rgb, {**j['tone'], 'glints': .12}, ['master'])

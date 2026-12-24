@@ -69,7 +69,7 @@ def main(master, depth, out, **kw):
     e = nd.median_filter(np.log2(np.maximum(d[1], .06)), 9)
     print('focus evidence, log2: ground %.2f, animal %.2f' % (np.median(e[cv2.resize(b.astype(np.uint8), e.shape[::-1]) == 0]), np.median(e[cv2.resize(b.astype(np.uint8), e.shape[::-1]) > 0])))
     f = (e > 1.2).astype(np.uint8)
-    f = cv2.erode(cv2.morphologyEx(f, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)), np.ones((5, 5), np.uint8), borderValue=1)
+    f = cv2.erode(cv2.morphologyEx(f, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)), np.ones((5, 5), np.uint8), borderValue=1)
     f = cv2.GaussianBlur(up(f.astype(np.float32), cv2.INTER_LINEAR), (0, 0), 6) > .5
     b |= f
     # what is still enclosed by the animal and touches focus is the animal; a gap between legs is not
