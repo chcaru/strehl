@@ -165,3 +165,36 @@ The three worst, and what would have removed them:
 2. **Metal colour against lightness.** Develop has no control that keeps a hue pure as it gets brighter. The rule
    "pure colour first" did it here in a few lines, and is worth trying on other metallic animals.
 3. **One scale for places.** Every typed point went through two or three scales by hand, and several were wrong the first time.
+
+## Addendum: C finished
+
+`c-finished-2400.jpg`, same master, same frame. Mixed, toned, 1.27 % drawn. **What it is: captured light with a
+computed light map over it (`c-finished-light-map.png`), not a lamp and not a second capture.** The map takes the
+left band down by up to 1.3 stops and lifts the right one by as much; 64 % of the body moves by less than a
+quarter stop. Crops: `crops/finished-five-places.jpg` (bar, C, C finished), `crops/finished-before-after.jpg`.
+To make it: `clean.py 2`, `grade.py finished OUT.tiff`, `hand_over.py`. The changed programs still give C, sample for sample.
+
+| Fault of C | Cause | Now |
+| --- | --- | --- |
+| Right wing flat | The map moves broad light only and leaves relief alone in stops. But the skin beside the band was lifted to grey with it, and where the lift is large the tone and pure colour rules took relief back: 5.7 to 4.6 L* at (3830, 5400) | Skin that is dark by itself gets 45 % of the lift, shadows of shapes are deepened, colour raised by up to a quarter there |
+| Right wing scratches | Real scratches, made visible by the lift | Finest grain held back by up to a third. The scratches are still there |
+| Hair stump, faint cloud | Holes drawn too small | Filled; one crumb beside the cloud too |
+| Mirrors hammered | Relief raised 1.5 times | 1.15 times, pits 1.05 |
+| Facets flat and pale | Single facets up to 1.8 stops over their part | Held lower: rose, not pale. Still flat at four times |
+| Eyes yellow | **Not a fault of the versions:** the master has hue 68 and 79 degrees at two places, C 68 and 80, the bar 61 and 75. The bar turns them redder | Hue kept, 0.4 stops darker |
+
+MEASURED (`code/relief.py`, `code/measure.py`, `numbers-finished.json`):
+
+| | bar | C | C finished |
+| --- | --- | --- | --- |
+| Lit skin, left and right wing: L* | 42.3, 25.5 | 38.7, 38.6 | 38.0, 36.3 |
+| The same: size of shapes, L* | 4.6, 4.0 | 5.7, 4.7 | 4.8, 4.3 |
+| The same: chroma | 27.0, 17.6 | 31.9, 29.8 | 32.3, 31.4 |
+| Mirrors: L* from 5 % to 95 % | 40.2 | 46.5 | 36.6 |
+| Mirrors: one channel at its end | 30.8 % | 20.3 % | 7.5 % |
+
+**The right wing did not gain relief.** The left lost more, so the two match better; what the eye reads as less flat
+is darker skin beside the band and purer colour. The light that fell on the right held less relief, and no map adds it.
+
+Still wrong: the right band is softer than the left; its violet streak has no partner; the scratches, the grey film on
+the shield and the block edges in the pits stay; the mirrors have less spread than the bar's, the price of calm.

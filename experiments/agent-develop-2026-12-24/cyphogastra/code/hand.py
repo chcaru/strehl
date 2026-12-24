@@ -40,3 +40,10 @@ MATCHED = dict(DEEP, dodge=[], match=(1.1, 40, 2.), T=[(0, -1.), (3, 1.2), (5, 3
 # the eyes and all limbs keep their own orange: more colour would turn it to mustard. Quarter-size x, y, radius x, y; and the colour there
 EYES = [(657, 338, 52, 62), (909, 340, 40, 62)]
 MILD = 1.2
+
+# ---- C finished. The same map; what changed: the lift spares dark skin (own: from, to in shown stops, share kept below), the lifted half keeps the size of its
+# shapes and gains no grain, the mirrors' relief is raised less, the eyes stand at the light of the bar, two more places filled
+FINISHED = dict(MATCHED, source='clean2.npy', own=(4.4, 6.2, .45), dodge=[(657, 338, 62, 74, -.4), (909, 340, 52, 74, -.4)],
+    num=dict(MATCHED['num'], relief=1.15, pits=1.05, shape_up=(.05, .4), grain_down=.35, lift_sat=.25, hold2=.55, crest=(.8, .35)))
+S2 = [([(3180, 7305), (3200, 7310), (3214, 7328)], 24, 98)]                         # the stump of the hair in the seam
+C2 = [(2343, 6146, 90, 96), (2352, 6040, 66, 44), (2264, 6112, 24, 26)]                                    # the deposit, wider, and the film above it

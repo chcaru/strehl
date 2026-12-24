@@ -19,7 +19,9 @@ def look(H):
             sh = H['T'](F['B']).astype(np.float32); w = cv2.erode(body, np.ones((9, 9), np.uint8)).astype(np.float32)
             wide = g(np.maximum(sh, 1.5) * w, r) / np.maximum(g(w, r), 1e-3)
             other = cv2.remap(wide, 2 * c - X, Y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-            d = k * .5 * (other - wide); d = top * np.tanh(d / top) * g(cv2.dilate(body, np.ones((13, 13), np.uint8)).astype(np.float32), 4); F['matched'] = d
+            d = k * .5 * (other - wide); d = top * np.tanh(d / top) * g(cv2.dilate(body, np.ones((13, 13), np.uint8)).astype(np.float32), 4)
+            if 'own' in H: a, b, low = H['own']; d = np.where(d > 0, d * (low + (1 - low) * ss(H['T'](F['B']), a, b)), d)   # finished C: skin that is dark by itself is lifted less than the band beside it
+            d = d.astype(np.float32); F['matched'] = d
             F['gain'] = F['gain'] + d.astype(np.float32); print('matched, stops: 1 to 99 %', np.percentile(d[body > 0], [1, 25, 50, 75, 99]).round(2))
     p = dict(H['num'], source=H['source'], fields=fields, T=H['T'], tone=curve(H['tone']))
     p['own'] = lambda o, sat, v, n, l, up, F: (o, sat - np.maximum(sat - MILD, 0) * up(F['mild']) * ss(v[..., 0] / np.maximum(v[..., 2], 1), 1.5, 3))

@@ -7,7 +7,10 @@ tufts on the shoulders, the hairs in the pits, the bristles) and scratches stay.
 Every place stands in hand.py."""
 import cv2, numpy as np
 from where import D
-from hand import S, C, G, GP, F
+import sys
+from hand import S, C, G, GP, F, S2, C2
+N = sys.argv[1] if len(sys.argv) > 1 else ''                                    # '2': the finished C, with S2 and C2
+if N: S = S + S2; C = [c for c in C if c[:2] not in [k[:2] for k in C2]] + C2
 DN = 14848.
 
 def g(x, s): return cv2.GaussianBlur(x, (0, 0), s)
@@ -22,8 +25,9 @@ def heal(m, hole, all_, up_down=False):
     L = lambda a: np.log2(np.maximum(a, 0) + 4); hue = lambda q: np.stack([q[..., 0] - q[..., 1], q[..., 2] - q[..., 1]], -1)
     G = lambda a: np.stack([g(a[..., i], 2) for i in range(3)], -1)
     v = m[y0:y0 + H, x0:x0 + W]; l = L(G(v)); best = None
-    for r in range(max(40, int(min(H, W) * .55)), 330, 14):
-        for a in ([np.pi / 2, -np.pi / 2] if up_down else np.linspace(0, 2 * np.pi, max(8, int(r / 7)), endpoint=False)):
+    fixed = up_down if type(up_down) is int else 0                               # a distance straight below, set by hand
+    for r in ([fixed] if fixed else range(max(40, int(min(H, W) * .55)), 330, 14)):
+        for a in ([np.pi / 2] if fixed else [np.pi / 2, -np.pi / 2] if up_down else np.linspace(0, 2 * np.pi, max(8, int(r / 7)), endpoint=False)):
             x, y = x0 + int(r * np.cos(a)), y0 + int(r * np.sin(a))
             if x < 0 or y < 0 or x + W > m.shape[1] or y + H > m.shape[0] or all_[y:y + H, x:x + W][h > 0].any(): continue
             q = L(G(m[y:y + H, x:x + W])); d = np.abs(q - l)[ring].mean() + 1.5 * np.abs(hue(q) - hue(l))[ring].mean()
@@ -38,7 +42,7 @@ def heal(m, hole, all_, up_down=False):
 
 
 M = np.load(D + 'up.npy', mmap_mode='r')
-np.save(D + 'clean.npy', M); m = np.load(D + 'clean.npy', mmap_mode='r+')
+np.save(D + 'clean%s.npy' % N, M); m = np.load(D + 'clean%s.npy' % N, mmap_mode='r+')
 H, W = m.shape[:2]
 holes = []; fill = np.zeros((H, W), np.uint8)
 def shape(kind, a):
@@ -49,7 +53,7 @@ def shape(kind, a):
     if kind == 's': cv2.polylines(h, [np.array(a[0], np.int32) - [x0, y0]], False, 1, a[1])
     else: cv2.ellipse(h, (x - x0, y - y0), (rx, ry), 0, 0, 360, 1, -1)
     return x0, y0, h
-for s in S: holes.append(shape('s', s) + (len(s) > 2,))
+for s in S: holes.append(shape('s', s) + (s[2] if len(s) > 2 else False,))
 for c in C: holes.append(shape('c', c) + (False,))
 for x, y, h, _ in holes: fill[y:y + h.shape[0], x:x + h.shape[1]] |= h
 for x, y, h, v in holes:
@@ -78,7 +82,7 @@ for p in F:
         new[t] = (u * np.clip(norm(base) / np.maximum(norm(ub), 1), .4, 2.5)[..., None])[t]; open_ &= ~t
     a = np.clip(g(q.astype(np.float32), 1.2) * 1.3, 0, 1)[..., None]
     m[y0:y1, x0:x1] = (v * (1 - a) + new * a) / DN; fill[y0:y1, x0:x1] |= q
-m.flush(); np.save(D + 'cut.npy', (np.clip(g(cut.astype(np.float32), 1.5) * 1.6, 0, 1) * 255).astype(np.uint8))
+m.flush(); np.save(D + 'cut%s.npy' % N, (np.clip(g(cut.astype(np.float32), 1.5) * 1.6, 0, 1) * 255).astype(np.uint8))
 mask = cv2.resize(np.load(D + 'mask4.npy'), (W, H), interpolation=cv2.INTER_NEAREST) > .5
 print('filled: %.3f %% of the animal' % (100 * (fill > 0)[mask].sum() / mask.sum()))
-cv2.imwrite(D + 'fill.png', fill * 255)
+cv2.imwrite(D + 'fill%s.png' % N, fill * 255)

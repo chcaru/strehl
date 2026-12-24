@@ -81,13 +81,17 @@ def pixel(c, F, p, x, y):
     s = opened(l, p['grain'])
     k = ss(B, p['mirror'][0], p['mirror'][1])                                   # 0 skin, 1 mirror
     t, d = l - s, s - B
-    d = np.where(d > 0, d * (p['form'] * (1 - k) + p['relief'] * k), d * (p['deep'] * (1 - k) + p['relief'] * k))
+    if 'shape_up' in p:                                                          # finished C: what the map lifts keeps the size of its shapes and does not gain grain
+        a_ = np.clip(up(F['matched'], x, y, w, h) / 1.2, 0, 1); d = d * (1 + np.where(d > 0, p['shape_up'][0], p['shape_up'][1]) * a_); t = t * (1 - p['grain_down'] * a_)
+        c0, c1 = p['crest']; d = np.where(d > c0, c0 + (d - c0) * c1, d)          # single facets far over their part keep their colour instead of going pale
+    d = np.where(d > 0, d * (p['form'] * (1 - k) + p['relief'] * k), d * (p['deep'] * (1 - k) + p.get('pits', p['relief']) * k))
     if 'quiet' in F: t = t * up(F['quiet'], x, y, w, h); d = d * up(F['calm'], x, y, w, h) if 'calm' in F else d                          # a sinking end takes its points down with its skin
     o = p['T'](B) + d + t * (p['spark'] * (1 - k) + p['relief'] * k)
     void = 1 - ss(g(n, 4), .3, 5)                                                # where nothing but haze was captured nothing is shown
     o = o - p.get('void', 1.) * void
     if 'gain' in F: o = o + up(F['gain'], x, y, w, h)
     sat = np.full(n.shape, p['sat'], np.float32) * (1 - (1 - p['satlow']) * (1 - ss(n, 2, 14)))
+    if 'lift_sat' in p: sat = sat * (1 + p['lift_sat'] * a_)
     if 'own' in p: o, sat = p['own'](o, sat, v, n, l, lambda f: up(f, x, y, w, h), F)
     L = p['tone'](o).astype(np.float32)
     # colour: the pixel's own where there is light, its neighbourhood's where there is noise
