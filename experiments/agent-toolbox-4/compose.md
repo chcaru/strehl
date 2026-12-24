@@ -151,8 +151,7 @@ file's.
 ## 5. Taste: rules to begin from, and a person overrules any
 1. The animal first: half the page or more, and no pane covers it without a reason.
 2. A pointer is a hairline, level, with at most one bend. It ends *in* its part and crosses as little as it can.
-3. Two families of type, few sizes, two greys. Words face the reader. One colour that is not the animal's, and
-   only for one meaning.
+3. Two families of type, few sizes, two greys. Words face the reader. One colour not the animal's, one meaning.
 4. Things at the side share one edge. A detail is joined to its place and says how much larger it is.
 5. Say less. Ten names, not thirty. What is not known is written in the same calm type.
 6. No box with round corners, no shadow, no glow. Square, ruled, like an instrument.
