@@ -318,7 +318,7 @@ def main(batch):
         if line:
             jobs.append(line.split())
     WORK.mkdir(parents=True, exist_ok=True)
-    # One ticket and one hold of the lock for the whole batch: six renders of ten planes.
+    # One ticket and one hold of the lock for the whole batch: a few short renders.
     ticket = acquire('batch', 27.0)
     try:
         for j in jobs:

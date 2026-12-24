@@ -1,0 +1,11 @@
+floor: the two colours the wrong way round       compiled True; test result: ok. 36 passed; 0 failed; 0 ignored; NOTHING FAILS
+floor: the lesser of the two, not the greater    compiled True; test result: FAILED. 32 passed; 4 failed; 0 ignored; a_white_glint_that_rests_on_coloured_skin_is_not_a_hot_site, the_lamp_s_colour_may_be_wrong_by_a_factor_of_two, where_the_photosites_beside_are_dark_they_are_no_witness, without_a_white_balance_the_places_are_still_judged
+floor: red and blue of the lamp swapped          compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; the_lamp_s_colour_may_be_wrong_by_a_factor_of_two
+floor: the lamp alone, the ground left out       compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; where_the_photosites_beside_are_dark_they_are_no_witness
+floor: gains taken for the colour                compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; without_a_white_balance_the_places_are_still_judged
+floor: only at red and blue sites                compiled True; test result: ok. 36 passed; 0 failed; 0 ignored; NOTHING FAILS
+floor: the noise not multiplied                  compiled True; test result: ok. 36 passed; 0 failed; 0 ignored; NOTHING FAILS
+hole: a sample with no ring set to black         compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; without_plain_neighbours_no_hole_is_made
+hole: three plain neighbours are enough          compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; without_plain_neighbours_no_hole_is_made
+hole: six plain neighbours are needed            compiled True; test result: ok. 36 passed; 0 failed; 0 ignored; NOTHING FAILS
+hole: hot neighbours counted as plain            compiled True; test result: FAILED. 34 passed; 2 failed; 0 ignored; a_pair_of_hot_sites_is_repaired_from_the_plain_neighbours, without_plain_neighbours_no_hole_is_made

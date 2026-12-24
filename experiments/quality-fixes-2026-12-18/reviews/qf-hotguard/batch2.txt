@@ -1,0 +1,6 @@
+stack T1off2 C:/strehl-scratch/impl/rig/caps/sternocera/stack-1798029270938-651 G:/strehl-work/qf-review-hotguard/out/T1off2 EXE=G:/strehl-work/qf-review-hotguard/bin/strehl-cli.exe
+stack T1on2 C:/strehl-scratch/impl/rig/caps/sternocera/stack-1798029270938-651 G:/strehl-work/qf-review-hotguard/out/T1on2 EXE=G:/strehl-work/qf-review-hotguard/bin/strehl-cli.exe STREHL_HOT_SITES=stack
+stack B2 C:/strehl-scratch/impl/rig/caps/sternocera/stack-1798032169768-651 G:/strehl-work/qf-review-hotguard/out/B2 EXE=G:/strehl-work/qf-review-hotguard/bin/strehl-cli.exe MAP_FROM=C:/strehl-scratch/impl/qf-sternocera/stage-c/maps/B.txt STREHL_HOT_SITES=stack
+stack N11v2 C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392 G:/strehl-work/qf-review-hotguard/out/N11v2 EXE=G:/strehl-work/qf-review-hotguard/bin/strehl-cli.exe STREHL_HOT_SITES=stack
+stack N11v1 C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392 G:/strehl-work/qf-review-hotguard/out/N11v1 EXE=G:/strehl-work/qf-hotguard/bin/strehl-cli.exe STREHL_HOT_SITES=stack
+stack P1v2 C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 G:/strehl-work/qf-review-hotguard/out/P1v2 EXE=G:/strehl-work/qf-review-hotguard/bin/strehl-cli.exe MAP_FROM=C:/strehl-scratch/impl/qf-javanicafinish/maps/p1-infocus.warpmap.txt STREHL_HOT_SITES=stack

@@ -191,3 +191,113 @@ repair reads, and uses the factor of the whole decode.
    mirror-like beetle, green or blue, with a dark set after it, would show that the limit is not this one's.
 5. Rule 51's before and after timings on both folds, and the owner's look at a finished picture
    (rule 57). Neither was asked for here.
+
+## 6. After the author's answer
+
+Looked at: `impl/qf-hotguard` at f7ac62375 (main at 6db5aa103 merged in, the lamp's colour as a floor, no
+guess without plain neighbours, ten tests). I unpacked that commit outside the repository, built it there
+and rendered with my own build. Sections 1 to 5 are as written before.
+
+**FIT TO JOIN MAIN BEHIND ITS SWITCH.** Nothing has to change first. One sentence of the author's record is
+wrong and should be put right (6.1), and the list of section 5 changes (6.6).
+
+### 6.1 The floor: right for the lamp's white, no help for a coloured reflection
+
+**The balance the owner's captures carry fits the lamp (MEASURED, `paper.py`).** All five logs I looked at say
+the same gains, red 1.784 and blue 2.573, so the camera holds a fixed balance. A frame of white paper under
+this lamp reads red 0.487 and blue 0.459 of green. The balance says 0.560 and 0.389, so it is wrong by 15
+and 18 %, far inside the factor of two that the author allows. A missing, zero or broken balance is taken as
+"all alike" with a line in the log (VERIFIED by reading), and that value loses no real site in any of the
+eight captures.
+
+**A balance that is wrong the other way does leave real sites (MEASURED, `balance.py`, `balance.txt`, my own
+arithmetic on the kept samples).** The author had only argued this. Sites of 20 DN or more that the version
+without a floor maps and this one would not:
+
+| gains given | pass B (of 32) | pass A (of 27) | Cyphogastra 1 (of 36) | night 11 (of 1,050) | the other four (of 80) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| as shot | 0 | 0 | 0 | 0 | 0 |
+| all alike (no balance known) | 0 | 0 | 0 | 0 | 0 |
+| a half, a quarter | 0 | 0 | 0 | 0 | 0 |
+| candle light: 1.0 and 5.0 | 1 | 0 | 0 | 21 | 0 |
+| deep shade: 3.2 and 1.2 | 0 | 0 | 0 | 1 | 0 |
+| twice | 1 | 0 | 0 | 36 | 0 |
+| four times | 3 | 3 | 1 | 344 | 2 |
+| eight times | 10 | 8 | 8 | 505 | 17 |
+
+Nearly all are green sites, because the floor there is one over the red and blue answers. No setting of a
+camera gives four times. Within what a camera can be set to, the loss is a few weak green sites, which stay
+as they are with the switch off.
+
+**Two glints of my own (MEASURED, made inputs, `attacks2.rs.txt`, `attacks2.txt`).**
+
+- *At the edge of clipping:* white, the site at 0.80 to 3 times the range, four widths, three skins, each
+  colour of site. **0 mapped of 350.** Where the green beside a red or blue site clips, the place is unread.
+- *Coloured reflections:* seven colours on five skins, three heights, three widths, each colour of site.
+  White, green and gold: 0 mapped of 348. **Copper, red, blue and violet: 88 mapped of 388**, all at a red or
+  blue site, most on green skin. Without the floor it is 90. The floor does not help here: the light is
+  redder or bluer than the ground and than the lamp, so its neighbours' share is still read too small.
+
+The record's section 8.1 argues that a reflection has the lamp's colour, the ground's, or one between them.
+That is not so for a metallic beetle: a small patch can throw back copper or violet amid green. This is no
+step back, since the floor only ever refuses more, and none of the three captures that a dark set can judge
+has a false site left.
+
+**A floor that would hold it (tried on made inputs and on kept samples only):** two at red and blue sites, the
+lamp's own at green ones. Then 0 of all 736 are mapped. The price on the eight captures: five recurring sites
+more than the lamp's floor refuses, four of them under 20 DN and one blue of 80 DN on the butterfly, which
+has no dark set to say whether it is real. I do not ask for it now; it is a choice to make with evidence.
+
+### 6.2 Real sites, by the program's own maps (MEASURED)
+
+The version I reviewed against the new one, whole renders, device fold, the same alignment:
+
+| capture | reviewed | new | lost | lost at 20 DN or more |
+| --- | ---: | ---: | ---: | ---: |
+| pass B | 85 | 85, the same file | 0 | 0 |
+| the ten-plane test | 54 | 54, the same file | 0 | 0 |
+| Cyphogastra pass 1 | 2,108 | 2,108, the same file | 0 | 0 |
+| night 11 | 6,220 | 6,216 | 4 | 0 |
+
+The four lost on night 11 are green, (7098,145), (5763,524), (1142,1051) and (9128,2371), 16 to 18 DN at the
+middle of their range. The log says 9 refused as light in place of 5: the author's count from the samples is
+right. The sites of 20 DN or more are 882 in both. Pass B is 85 real and 0 false against my dark truth.
+
+### 6.3 The tests: eleven breakages that the author's table does not have
+
+Seven are caught, four are not (MEASURED, `mutate2.py`, `breakages2.txt`):
+
+- **the floor the wrong way round** (the neighbour's colour over the site's). It is then about two at red and
+  blue sites and far too low at green ones, and no test sees it;
+- **the floor at red and blue sites only.** No test needs it at a green site. A green glint on dark green
+  skin at a green site would be one: it is mapped without a floor, and refused with it (6.1);
+- the witnesses' noise not multiplied with the floor;
+- six plain neighbours asked for in place of four.
+
+Caught: the lesser of the two ratios, red and blue of the lamp swapped, the lamp alone with the ground left
+out, gains taken for the colour, a sample without a ring set to black, three plain neighbours enough, hot
+neighbours counted as plain. No test of the command line covers that the frame's balance reaches the search.
+
+### 6.4 The hole
+
+A sample with fewer than four plain neighbours keeps what it reads, so **a real hot site in a tight cluster
+stays in the picture.** The author's section 8.2 says so plainly ("a tight cluster stays as it is with the
+switch off"). It costs nothing today: in all 26 maps I have, from today's program and from both versions, the
+fewest plain neighbours of any site is seven (MEASURED, `plain.py`, `plain.txt`).
+
+### 6.5 The merged tree
+
+It builds in release (exit 0, my own build, sha256 cd1f8207b68b0d34). **Off is today's bytes:** the ten-plane
+test is d1c71d839451, the same file as by candidate 25. On, pass B is 4e344b80a1a6, which is the author's
+master, and the ten-plane test and Cyphogastra pass 1 are the masters of the version I reviewed (5a031da234e9
+and 3a4831f33a3e). The 36 hot-site tests pass here. I did not run the whole suites again.
+
+### 6.6 What is owed before a default, in place of section 5
+
+1. **Coloured reflections** (6.1): a higher floor at red and blue sites, or another second look, chosen on a
+   capture with copper or violet amid green and a dark set after it. This takes the place of items 1 and 4.
+2. Tests for the floor's direction, for a green site, and for the balance reaching the search (6.3). The
+   eight gaps of section 2 are closed.
+3. Rule 51's timings before and after on both folds, and the owner's look at a finished picture (rule 57).
+
+Item 3 of section 5, the hole, is done.
