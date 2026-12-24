@@ -1,0 +1,6 @@
+left circle [2775.  867.] R 269 px (its halves 243, 393), off the circle rms 0.9, kept 45 arc deg 84.0
+  clear patches 47 D 5.68, quarters 5.43 to 5.93  angle 1.21 deg (R halves: 1.34, 0.83)
+  tilt told by the net (sine) against place on the ball: r 0.55, medians 0.72 and 0.56; its direction off by a median of 13 deg (45 by chance)
+right circle [3464.  938.] R 297 px (its halves 245, 373), off the circle rms 1.6, kept 60 arc deg 71.0
+  clear patches 17 D 5.66, quarters 5.46 to 5.82  angle 1.09 deg (R halves: 1.33, 0.87)
+  tilt told by the net (sine) against place on the ball: r 0.58, medians 0.73 and 0.73; its direction off by a median of 15 deg (45 by chance)

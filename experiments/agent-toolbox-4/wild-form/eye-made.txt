@@ -1,0 +1,18 @@
+0 facets 18492, guessed 17773, ratio 0.961; row 6.2 px; clear patches 117 of 119
+1 facets 24012, guessed 22732, ratio 0.947; row 6.2 px; clear patches 153 of 154
+2 facets 13692, guessed 13205, ratio 0.964; row 6.2 px; clear patches 82 of 84
+3 facets 21162, guessed 20317, ratio 0.960; row 5.4 px; clear patches 98 of 98
+4 facets 25002, guessed 24214, ratio 0.968; row 3.8 px; clear patches 53 of 53
+5 facets 27042, guessed 26290, ratio 0.972; row 5.6 px; clear patches 149 of 150
+6 facets 21162, guessed 20445, ratio 0.966; row 5.8 px; clear patches 119 of 119
+7 facets 13692, guessed 12917, ratio 0.943; row 5.5 px; clear patches 60 of 60
+8 facets 17642, guessed 17165, ratio 0.973; row 5.2 px; clear patches 75 of 75
+9 facets 70562, guessed 65900, ratio 0.934; row 3.7 px; clear patches 154 of 171
+10 facets 9002, guessed 8813, ratio 0.979; row 6.4 px; clear patches 56 of 56
+11 facets 15212, guessed 14600, ratio 0.960; row 6.4 px; clear patches 96 of 98
+12 facets 43562, guessed 41553, ratio 0.954; row 4.8 px; clear patches 176 of 176
+13 facets 50412, guessed 48526, ratio 0.963; row 4.2 px; clear patches 151 of 154
+14 facets 14442, guessed 13818, ratio 0.957; row 6.2 px; clear patches 86 of 86
+15 facets 65612, guessed 62632, ratio 0.955; row 3.7 px; clear patches 148 of 156
+ratio median 0.961, 10 to 90: 0.945 to 0.973, found 16 of 16
+the angle between facets goes as the root: median 1.020
