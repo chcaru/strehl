@@ -1,0 +1,29 @@
+Pictures of lane tb3-language, round 3 of the agent toolbox, 2026-12-23.
+All are author-run prototypes. The jewel beetle is a Sternocera, stacked from 131 focus planes of four shots each.
+Its master is stage-c/out/A/master.tiff of lane qf-sternocera (9504 x 6336, scene light), its depth file
+result.depth.tif beside it. The other masters are restack/{glitter-weevil,green-gold-scarab,green-scarab,dragonfly}.
+All light is captured light. No picture holds drawn or generated content. Places are x, y in the master as it lies
+(landscape); the beetle is shown turned upright (a quarter turn to the left).
+
+jewel-whole.jpg      python make-jewel.py. Left: Develop today, no edits. Middle: Develop with Exposure +3, Highlights
+                     -100, Whites -100. Right: the look `opened` (looks.py). The same finish for all three (today's
+                     own, written in the calculus, same bits). Quarter size, then resized to 1500 high.
+jewel-opened.jpg     The right arm alone, quarter size (1584 x 2376).
+jewel-crops.png      The same three arms at full size, 400 x 400 places from 4200,1700; 2300,3000; 1200,2300; 3300,700.
+                     The square edges and flat flakes in the first row are in the master; the look shows them more.
+jewel-panel.png      python make-panel.py. The look as a person would see it. A drawing, not a working screen.
+jewel-fringe.png     python make-fringe.py. Full size, 400 x 400 from 8130,2000; 8130,4050; 2600,480. Columns: the first
+                     try and its mask, the mended look and its mask. The third row is the violet edge of the wing case.
+jewel-flash.png      python make-flash.py. Full size, 400 x 400 from 3950,1900. Columns: captured, Exposure +4, the look
+                     `lit`. Upper row: white is the screen's white. Lower row: the same light four stops down, to show
+                     what lies above white. Plain sRGB coding for all six.
+jewel-exposures.jpg  python make-axis.py. `joined`, the text that folds the stack, over five exposures made from one
+                     picture. Quarter size, resized to 1000 x 1500.
+fold-in-stops.png    python make-folds.py. Full size, 400 x 400 from 4231,3064; 4455,1576; 5575,2376; 6359,3352.
+                     Columns: the finished master; the engine's own fold of the 131 planes, with its clamp (from the dump
+                     G:/strehl-work/qf-review-hazerule/dump-sternocera, finish3); the fold written in the calculus, in
+                     light, with no clamp; the same text in stops, with no clamp. One 3 x 3 colour matrix per row,
+                     fitted from the engine's fold to the master, for columns 2 to 4. One tone curve for all.
+others.jpg           python make-others.py. Left Develop today, right `opened` with not a letter changed: glitter weevil,
+                     green and gold scarab, green scarab, dragonfly wing. These masters have no depth file, so the
+                     look ran on its stand-in. Shown as it came out, also where it is worse.
