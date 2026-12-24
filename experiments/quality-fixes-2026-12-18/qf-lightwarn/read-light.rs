@@ -14,7 +14,7 @@ use std::time::Instant;
 use rayon::prelude::*;
 use serde_json::{Value, json};
 use strehl_cli::light_check;
-use strehl_core::light_steps::{percent_of, step_percent};
+use strehl_core::light_steps::percent;
 
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().collect();
@@ -84,25 +84,25 @@ fn main() -> anyhow::Result<()> {
             .sites
             .iter()
             .flatten()
-            .map(|v| step_percent(*v))
+            .map(|v| percent(*v))
             .fold(0.0, f64::max)
     });
     let summary = json!({
         "capture": run.file_name().and_then(|n| n.to_str()),
         "planes": r.planes,
         "neighbours": r.neighbours,
-        "largest_step_pct": r.largest_step.map(|s| step_percent(s.step.joint)),
+        "largest_step_pct": r.largest_step.map(|s| percent(s.step.joint)),
         "largest_step_planes": r.largest_step.map(|s| [s.from, s.to]),
         "largest_step_site_max_pct": site_max,
-        "window16_pct": r.window.map(|w| percent_of(w.log)),
+        "window16_pct": r.window.map(|w| percent(w.log)),
         "window16_planes": r.window.map(|w| [w.from, w.to]),
-        "range_pct": r.range.map(|w| percent_of(w.log)),
-        "range_planes": r.range.map(|w| [w.from, w.to]),
+        "drift16_pct": r.drift.map(|w| percent(w.log)),
+        "drift16_planes": r.drift.map(|w| [w.from, w.to]),
         "step_warns": r.step_warns(),
         "window_warns": r.window_warns(),
         "words": r.words(),
         "live_words": r.live_words(),
-        "summary_line": light_check::summary_line(&r),
+        "summary_line": light_check::quiet_words(&r, None),
         "decode_and_signature_seconds": decoded,
         "threads": threads,
     });

@@ -1,0 +1,5 @@
+# in one turn
+stack u-dfly pkg D:/StrehlCaptures/stack-1795713444768-14989 cache=t-dfly-unset STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c26/maps/dfly.warpmap.txt      # 754588422a1482eb
+stack u-ggs pkg D:/StrehlCaptures/stack-1796516720085-650 map=C:/strehl-scratch/impl/qf-restack/work/ggs/stack-1796516720085-650-2983e982cdb80a04.warpmap.txt      # 704a43aa6ca53337
+stack u-p1 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797937805213-651 cache=t-p1-unset STREHL_WARPMAP=C:/strehl-scratch/impl/qf-c26/maps/p1.warpmap.txt      # d8cc0d6c4dcadf16
+stack u-p2 pkg C:/strehl-scratch/impl/rig/caps/javanica/stack-1797942814101-651      # 66d7ee0917e0b69e
