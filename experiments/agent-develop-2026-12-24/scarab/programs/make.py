@@ -1,4 +1,6 @@
-"""make.py A | B | C | bar ...: the finished files of each picture. Run through locked.py.
+"""make.py A1 | A2 | A3 | A | B | C | bar ...: the finished files of each picture. Run through locked.py.
+
+A1, A2, A3 share A's frame and tone. A1: nothing cleaned. A2: crumbs filled, rim mended. A3: A2 and hands.DODGE.
 
 For each: out/scarab-NAME.tif (16 bit, sRGB), out/scarab-NAME.jpg (full size, quality 92), out/scarab-NAME-2400.jpg.
 The whole animal stands in one frame with the same margin on all four sides, hands.MARGIN px from its outermost pixels;
@@ -38,7 +40,8 @@ def picture(name):
     if name == 'bar':
         b = np.rot90(tifffile.imread(D + 'out/bar-careful3-full.tiff'), 1); H, W = b.shape[:2]; a, e, c, f = max(y0, 0), min(y1, H), max(x0, 0), min(x1, W)
         out[a - y0:e - y0, c - x0:f - x0] = b[a:e, c:f]; return save(name, out)
-    M = Master(light=None if name == 'A' else 'up-clean.npy'); p = getattr(finals, name); g = dict(A=lambda: None, B=form.gain, C=form.fall)[name]()
+    M = Master(light=None if name in ('A', 'A1') else 'up-clean.npy'); p = getattr(finals, name[0]); g = dict(A=lambda: None, A1=lambda: None, A2=lambda: None, A3=form.dodge, B=form.gain, C=form.fall)[name]()
+    if name == 'A1': M.a = np.load(D + 'alpha-matte.npy', mmap_mode='r')             # the outline before rim.py
     M.fields[p['wide']] = M.coarse(p['wide']); a, e, c, f = max(y0, 0), min(y1, M.H), max(x0, 0), min(x1, M.W)
 
     def one(y): z = min(y + 400, e); out[y - y0:z - y0, c - x0:f - x0] = M.window(y, z, c, f, p, g) * 65535 + .5

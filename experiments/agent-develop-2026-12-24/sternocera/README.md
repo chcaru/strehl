@@ -1,8 +1,8 @@
 # An agent develops one stack: the black jewel beetle
 
 Row `agent-develop-1-2026-12-24` of the milestone ledger. One finished stack, developed by programs
-written for this picture alone. Nothing here is built into Strehl. The owner chooses between the
-versions; no choice is recorded here.
+written for this picture alone. Nothing here is built into Strehl. The owner chose
+B-deep, the last of its versions; see the end of this page.
 
 ## The pictures
 
@@ -148,3 +148,104 @@ The three worst, and what would have removed them:
 3. **Seeing.** The whole and the crop have to come from one renderer, and a view must say what it was
    made from. Two faults (the glow round specks, a nick in the rim) were invisible in the whole, and
    three times an old picture passed for a new one.
+
+## Addendum, 2026-12-24: the same programs on a second master
+
+The new master has the ring and the rule of relative evidence with its contrast floor
+(`STREHL_GLINT_LAYER_RING=layer STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast`), on the same map.
+**These switches are not cleared for use: the pictures are for looking, not for the library.** Pictures,
+bar, masks and fault sheets are in `second-master/`. The first pictures belong to commit 56ac41f01.
+
+### The faults, first master against second
+
+By eye, `second-master/faults/`, first above second, at full size and four times.
+
+| Fault | Master | A | B | C |
+| --- | --- | --- | --- | --- |
+| Flat green patches on the shield | less | less | about the same | smaller, still plain |
+| Red and purple crescents under the pits | less, nearly gone | nearly gone | gone | nearly gone |
+| Toothed rims of the green glints (1770, 5300) | the same: the ring had cured them | the same | the same | the same |
+| Hard block edges (2250, 5500) | less: the flat fill is grain now, the straight border stays | less | less | less |
+| Calm wing case (1800, 7600) | the same | the same | the same | the same |
+
+MEASURED with one detector on both masters (`count_faults.py`), share of the shield: flat green 3.75 % to
+2.66 %, red 2.54 % to 1.30 %. On the wing cases flat green fell from 1.27 % to 0.74 %. The detector takes
+smooth real shell for a patch, so the change counts and not the level.
+
+MEASURED where the first master had the fault (`inside.py`). The versions' own changes count too.
+
+| | A | B | C |
+| --- | --- | --- | --- |
+| Patch against the shell round it, L*, first to second | 9.2 to 4.6 | 1.6 to -0.4 | -5.6 to 4.2 |
+| Red over green in the crescents, of 255 | 18.5 to 3.4 | 10.7 to -0.4 | 16.4 to 2.7 |
+
+**Did the rule add anything false? Yes, a little.** Flat green stands where the first master had none on
+0.033 % of the animal, against 0.359 % taken away. Of the eight largest most are small smooth patches, about
+30 px across at most: (2723, 2469), (3582, 2935), (3581, 2643).
+A gain: fine scratches round the green mirror, flat smears before, are lines now (`faults/2-*`).
+
+### What needed a hand again
+
+Because the engine changed: **one number**. The cure of the patches is now set per picture. In C it went
+from 0.5 to 0, because it made dark blots. In B it stays at 0.5: the patches are fewer, not gone.
+The outline proof and 24 filled places were looked at and needed nothing. No place was moved.
+
+Because the pictures had weak points of their own:
+
+1. Haze taken off the body: from all of it to 0.3, and the darkening of empty places to 0.5 (all three).
+2. One row, above which all the haze still goes, or a green wedge shows beside a bristle (all three).
+3. A: four points of the skin curve lower, colour 1.15 to 1.3.
+4. B: the lower end sinks 2.6 stops and not 3.6, and its bright points sink with it.
+5. C: two ovals burn the lower corners; the end sinks less.
+
+### What changed in the pictures
+
+- **The front of the shield has skin.** The first record says there was none to show. That was wrong: the
+  program had taken off all the haze, and the body must hide most of it (ARGUED: the shell is darker than it).
+- B: 6.7 % of the animal is black, before 13.4 %. The lower end fades as a surface, still with points in it.
+- C: no veil in the corners. A: median L* 27.2, before 29.7.
+- Mirrors burnt: bar 23.3 %, A, B and C 0.0 %. Ground exactly 0: bar 99.891 %, the versions 99.999 %.
+- Drawn: 0.647 % of the animal in B and C. Faults toned: 1.62 % in B, none in C.
+- **Still wrong**: the green patches. In C a faint green wedge at a bristle (2000, 775) and dark violet blots at
+  the front of the shield (2940, 1720). In all a brown flap, out of focus and cut straight, on the left front leg
+  (440, 3290). In B and C one filled place is a smooth violet smudge (5738, 4680).
+
+## Addendum 2, 2026-12-24: the depth of the bar in B
+
+Third master, `STREHL_SITE_HITS=reject` added to the two switches above. **None of the three is cleared: the
+pictures are for looking.** `third-master/` holds the bar (first recipe, new master), B (unchanged program) and
+B-deep, in one framing and size, with `three-crops.jpg`. The look as a program: `look-b-deep.md`.
+
+**What the bar's deeper colour is.** The bar is printed much darker: the skin falls to near black, and the
+colour that is left stands pure against it, where B opens the shadows and spreads thin colour through them.
+MEASURED (`depth_of_colour.py`): median L*, and median chroma of what is shown at L* 15 to 35.
+
+| | Bar | B | B-deep |
+| --- | --- | --- | --- |
+| Green wing case | 11.8, 18.1 | 29.2, 13.4 | 13.9, 18.5 |
+| Blue wing case | 5.0, 16.9 | 22.9, 13.6 | 8.5, 18.0 |
+| Shield | 4.1, 17.1 | 17.2, 14.9 | 5.5, 17.8 |
+| Legs | 23.1, 34.4 | 38.7, 36.7 | 19.8, 32.9 |
+| Mirrors, median L*; burnt | 74.2; 23.3 % | 87.2; 0.0 % | 82.4; 0.0 % |
+
+Hue hardly differs between bar and B: 5 degrees or less on these parts. The remade bar is within 1 L* of the
+first at the medians, but 2.5 on the mirrors.
+
+**Where depth and B pull against each other.** The outline: dark skin runs into the ground, so the rim has 0.8
+stops more light. The mirrors: bar-dark ones would be grey, so they stay lighter. The front of the shield is
+nearly black again; depth was chosen there. 8.0 % of the animal is under L* 1 (B 6.7 %, bar 3.7 %).
+
+**B's faults, mended in B-deep only** (`before-after.jpg`, both sides in B-deep's tone).
+- Green patches: their smooth light and hue are exchanged for those of the shell near by, their own detail stays.
+  Green over red 19.0 to 13.8 of 255, shell round them 10.2. Fainter, not gone; some are grey ovals now.
+- Lower end: the skin sinks less and the points more, so the surface goes on under them.
+- Leg flap and a blurred scrap by the left antenna (2280, 1190): cut to ground. The violet smudge: fainter.
+
+**Still there**: a smooth green field low on the right wing case (4000, 8900), flat blots in a pit (4950, 3580), a small
+ladder pattern (2980, 3230), a blurred lobe at the frame's edge under the left middle leg (20, 5890).
+
+- Captured: all light and detail outside the two masks, from the one master.
+- Toned: the whole picture by curves and soft fields; the merge's patches, 1.57 % of the animal, by a mask.
+- Drawn: 0.66 % of the animal, dust filled from shell near by, and scraps cut to ground (`b-deep-drawn.png`).
+
+**Chosen, 2026-12-24:** "b deep", the owner's word, from the bar, B and B-deep in one framing. The picture is closed.

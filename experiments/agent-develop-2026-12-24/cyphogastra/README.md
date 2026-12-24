@@ -1,0 +1,205 @@
+# An agent develops one stack: Cyphogastra javanica, the whole animal
+
+One finished stack, 181 planes with short exposures for the highlights, developed by programs written for
+this picture. Nothing here is built into Strehl. No generative model was used. No choice is recorded here.
+
+## The pictures
+
+All four share one frame, 6444 x 8412 at full size: the whole animal, head up, margins of 447 px
+(right) to 477 px.
+
+| File (2,400 px here) | Aim | Honesty |
+| --- | --- | --- |
+| `bar-2400.jpg` | Strehl's own Develop: what has to be beaten | mixed, toned |
+| `a-captured-2400.jpg` | the same depth as the bar, by one rule everywhere: relief in the mirrors, exact black round it. Nothing cleaned | mixed, toned |
+| `b-lacquer-2400.jpg` | the look "B-deep" of the black jewel beetle on this animal: near-black skin, pure colour, dust off | mixed, toned, 1.21 % drawn |
+| `c-two-halves-2400.jpg` | the two wing cases brought to equal light, so that the bands can be read on both; dust off | mixed, toned, 1.21 % drawn |
+
+Every picture starts as *mixed*, because the master was restored for the lens's blur. Every pixel keeps its
+place: the master was turned by a quarter, never resampled at full size. The master ends 239 px to the right
+of the animal, so the last 208 columns are black that was added, in the bar too. No light was computed from
+a lamp. The 16-bit TIFFs and full JPEGs are in the lane's work folder, `out/`.
+
+## The master, and what it depends on
+
+- **It depends on three switches that are off by default and not cleared for use:
+  `STREHL_GLINT_LAYER_RING=layer STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast STREHL_SITE_HITS=reject`.
+  The pictures are for looking, not for the library.** The bar is made from the same master and gains too.
+- Chosen by eye at full size among three of the same stack on one map (`crops/three-masters-skin.jpg`, five
+  stops up). Beside the seam (3168, 6575) and before the shield's flash (3000, 2000) the other two have flat
+  patches with edges; this one has grain, scratches and a fibre there. In the mirrors the three are alike.
+- At one pit the other two have a false violet crescent, and this one has none
+  (`crops/three-masters-pit-x3960-y3960.jpg`). No new fault was seen in it. The check it still lacks was not
+  made here.
+
+Places in this section and in `code/hand.py` are x, y of the whole upright master. Places on the sheets of
+bar and versions are x, y of the frame: master minus (100, 604).
+
+## The bar
+
+Exposure +3, Highlights -80, Whites -40, Shadows +20, contrast 20, vibrance 20, ground key seeded
+(`bar-recipe.json`, `code/bars.py`, the packaged command line of candidate 26). Four other
+recipes were rendered. MEASURED on the animal: median lightness L*, and pixels with one channel at its end:
+
+| Recipe | median L* | one channel at its end |
+| --- | --- | --- |
+| untouched | 2.1 | 0.6 % |
+| plain (+3, highlights and whites at -100) | 16.3 | 0.3 % |
+| **the bar** | 17.5 | 2.2 % |
+| the bar with the lights held harder | 17.4 | 0.9 % |
+| **the bar, darker** (`develop-darker-2400.jpg`) | 10.0 | 1.5 % |
+
+**The darker recipe matters.** It is Develop alone, and as a whole picture it already has most of the depth of B
+(B: 8.8). It was compared late, after B was finished, and is therefore handed over beside the set, in the same
+frame. Untouched and plain were not compared by eye with the versions.
+
+The 2,400 px files of all four, the bar's too, have the same light output sharpening (0.4, sigma 0.6 px).
+The full-size files have none.
+
+## What was done, in order
+
+1. `mask.py`, `matte.py`: the outline. Structure finds the animal; along rims and on legs each pixel counts by
+   its own red, green or blue over the ground's. The glow that bright parts throw on the ground is taken off.
+2. `clean.py` (B and C): 53 typed places (fibres, crumbs, deposits) covered, one hair cut off the rim.
+   The covering piece is chosen near by for its light and its hue.
+3. `grade.py`: light is split into the level of each part, its shapes and its small grains, with edges kept.
+   One curve lays the levels, one goes from light to lightness.
+4. New here, **pure colour first**: every hue is purest on a screen at one lightness (blue low, rose in the
+   middle, yellow high). Above it the level of a part rises more slowly, and its relief goes along. So the
+   mirrors stay rose and gold instead of fading to white.
+5. C only: a wide map of light (`masks/c-light-between-halves.jpg`), computed from the difference between the
+   two halves of the animal across its middle line. It moves 98 % of the body by 1.2 stops at most.
+6. `hand_over.py`: the frame, the JPEGs.
+
+`python make.py MASTER.tiff` does all of it, with a working set of 2.9 GB at most (MEASURED).
+It was run once from the master to the end; the eyes were changed after that and the last two steps run
+again. A repeated grade gave equal samples.
+
+## The look B-deep on this animal
+
+| | |
+| --- | --- |
+| **Carried over unchanged** | the curve from light to lightness; colour 1.75 and .75 in the dark; shapes 1.25; the light along the rim; the haze share; the split that keeps edges |
+| **Changed** | the curve of levels, darker in the skin and lower in the mirrors; grains at full strength, not half; dark grains .8 for .45; relief 1.5 for 1.3; colour taken from fewer neighbours, because the glitter is coloured grain by grain |
+| **Added** | pure colour first; eyes and limbs kept out of the colour gain; half a stop on the eyes |
+| **Did not fit** | the fade to white: it made pale plaster of the rose mirrors. It is still in the rule, but pure colour first keeps most mirrors below it. The sinking lower end: this animal is whole. The mending of green patches: this master needs none. The outline by smooth curves |
+
+The unchanged look can be run again: `python grade.py lacquer OUT.tiff`. Its skin came out at the bar's
+lightness, with paler mirrors.
+
+## The hands
+
+- **All versions:** curves and gains chosen by eye; two shapes for the undersides of the hind femora; an oval on
+  each eye, and all limbs, where colour is raised less; the thresholds of the outline; the frame.
+- **B:** 53 filled places and one cut; half a stop of light on each eye.
+- **C:** the same places; the middle line, two points; how far the halves are laid together.
+- A has no filled place, no dodge and no burn.
+- **Filled** (`masks/b-and-c-drawn.png`): 1.21 % of the animal. The largest is a grey deposit on the left
+  wing case at (2343, 6146) with the films above it. It is *drawn*: skin from near by, not what lay under it.
+
+## Numbers
+
+MEASURED by `code/measure.py` on the finished files, opened again (`numbers.json`).
+
+| | bar | A | B | C |
+| --- | --- | --- | --- | --- |
+| Ground exactly 0, more than 20 px from the outline | 99.44 % | 100 % | 100 % | 100 % |
+| Largest value left there, of 255 | 59.6 | 0 | 0 | 0 |
+| Median lightness of the animal, L* | 17.5 | 16.3 | 8.8 | 21.4 |
+| Animal under L* 1 | 0.6 % | 2.2 % | 9.2 % | 1.7 % |
+| All three channels burnt | 0 % | 0 % | 0 % | 0 % |
+| Hottest 1.1 % of the animal: one channel at its end | 97.7 % | 22.3 % | 22.7 % | 27.4 % |
+| The same place: fine relief, L* | 5.1 | 6.4 | 6.7 | 7.0 |
+| All mirrors: L* from 5 % to 95 % | 40.2 | 40.7 | 44.3 | 46.5 |
+| All mirrors: median chroma | 53.3 | 52.9 | 58.2 | 57.4 |
+| Skin shown at L* 15 to 35: median chroma | 14.3 | 15.7 | 21.1 | 16.8 |
+| Left wing case, right wing case: mean L* | 35.8, 21.9 | 33.2, 21.5 | 28.0, 15.5 | 32.2, 33.3 |
+
+How each can be fooled:
+
+- *Ground*: measured outside this program's own outline, so the versions pass by construction. It cannot say
+  what the outline wrongly cut.
+- *Median lightness*: any veil raises it. *Under L* 1*: lost skin and honest black count alike.
+- *One channel at its end*: a pure colour at its purest also touches the end; dull colour scores best.
+- *Fine relief*: noise and hard edges raise it. The gains of the versions enlarge what is there.
+- *Chroma*: too much colour scores highest.
+
+## Against the bar
+
+ARGUED, one agent's eye on the files (`crops/five-places.jpg`, `more-places.jpg`, `four-times.jpg`):
+
+- **A beats it at full size and hardly at all when small.** The left mirror has pits and ridges where the bar
+  has a flat pink field, and the ground is black to the hairs. As a small picture the two are near twins.
+- **B beats it** for depth: blacker skin, stronger colour, no dust. It is also the darkest. Against the *darker*
+  recipe of Develop the lead is small: a whole picture of each looks alike in depth. What B still has over it is
+  relief and purer rose in the left mirror, exact black ground and no dust (`crops/develop-recipes-against-b.jpg`,
+  places of the whole master there).
+- **C beats it** for reading the animal: the right wing case shows the bands that the bar leaves in shadow.
+  It has less depth than B and is the furthest from the light as it fell.
+
+## What is wrong in them
+
+- All: the mirrors look slightly hammered at full size. The relief is captured, but raised above the bar's.
+- All: at four times size the brightest single facets are flat pale spots, where the bar has some texture.
+- All: eyes and foot pads are a little yellower than in the bar.
+- All: the tip of the right middle claw is out of focus in the stack and shows as broken dots.
+- All: straight block edges in the floors of deep pits, and small green and yellow points there. Both are in the
+  master. Whether the points are real is not known.
+- A: all the dust is there: the deposit and the long fibre on the left wing case, the flakes on the shield.
+- B: the underside of the right hind femur, with its hairs, is lost in black; the bar shows it faintly.
+  The outer right wing case is very dark. 9 % of the animal is black.
+- C: the right wing case is lifted by up to about 1.2 stops, so it is flatter than the left, and its scratches
+  and grain show more. The violet streak on the left case has no partner on the right.
+- B and C: a stump of the hair in the seam stays at (3215, 7300). A faint lighter cloud stays where the deposit was.
+  The grey film at the front of the shield (3304, 1978), the scratches and the fine grains were left.
+
+## Friction
+
+19 entries in `friction.md`: seeing 4, dust 4, animal 3, colour 3, look 3, master 1, shell 1. They were written
+down at the end from the session's record, not while working, so small troubles are missing.
+
+The three worst, and what would have removed them:
+
+1. **Dust, typed place by place.** A tool that takes a point and a size, fills by light and hue, and shows the
+   result at full size at once.
+2. **Metal colour against lightness.** Develop has no control that keeps a hue pure as it gets brighter. The rule
+   "pure colour first" did it here in a few lines, and is worth trying on other metallic animals.
+3. **One scale for places.** Every typed point went through two or three scales by hand, and several were wrong the first time.
+
+## Addendum: C finished
+
+`c-finished-2400.jpg`, same master, same frame. Mixed, toned, 1.27 % drawn. **What it is: captured light with a
+computed light map over it (`c-finished-light-map.png`), not a lamp and not a second capture.** The map takes the
+left band down by up to 1.3 stops and lifts the right one by as much; 64 % of the body moves by less than a
+quarter stop. Crops: `crops/finished-five-places.jpg` (bar, C, C finished), `crops/finished-before-after.jpg`.
+To make it: `clean.py 2`, `grade.py finished OUT.tiff`, `hand_over.py`. The changed programs still give C, sample for sample.
+
+| Fault of C | Cause | Now |
+| --- | --- | --- |
+| Right wing flat | The map moves broad light only and leaves relief alone in stops. But the skin beside the band was lifted to grey with it, and where the lift is large the tone and pure colour rules took relief back: 5.7 to 4.6 L* at (3830, 5400) | Skin that is dark by itself gets 45 % of the lift, shadows of shapes are deepened, colour raised by up to a quarter there |
+| Right wing scratches | Real scratches, made visible by the lift | Finest grain held back by up to a third. The scratches are still there |
+| Hair stump, faint cloud | Holes drawn too small | Filled; one crumb beside the cloud too |
+| Mirrors hammered | Relief raised 1.5 times | 1.15 times, pits 1.05 |
+| Facets flat and pale | Single facets up to 1.8 stops over their part | Held lower: rose, not pale. Still flat at four times |
+| Eyes yellow | **Not a fault of the versions:** the master has hue 68 and 79 degrees at two places, C 68 and 80, the bar 61 and 75. The bar turns them redder | Hue kept, 0.4 stops darker |
+
+MEASURED (`code/relief.py`, `code/measure.py`, `numbers-finished.json`):
+
+| | bar | C | C finished |
+| --- | --- | --- | --- |
+| Lit skin, left and right wing: L* | 42.3, 25.5 | 38.7, 38.6 | 38.0, 36.3 |
+| The same: size of shapes, L* | 4.6, 4.0 | 5.7, 4.7 | 4.8, 4.3 |
+| The same: chroma | 27.0, 17.6 | 31.9, 29.8 | 32.3, 31.4 |
+| Mirrors: L* from 5 % to 95 % | 40.2 | 46.5 | 36.6 |
+| Mirrors: one channel at its end | 30.8 % | 20.3 % | 7.5 % |
+
+**The right wing did not gain relief.** The left lost more, so the two match better; what the eye reads as less flat
+is darker skin beside the band and purer colour. The light that fell on the right held less relief, and no map adds it.
+
+Still wrong: the right band is softer than the left; its violet streak has no partner; the scratches, the grey film on
+the shield and the block edges in the pits stay; the mirrors have less spread than the bar's, the price of calm.
+
+**Closed, 2026-12-24: the owner chose "c finished"**, from the set of the bar, C and C finished in one frame. The final
+files are `c-finished.jpg` (full size, SHA-256 `dcf1faae28317aec...`) and `c-finished.tiff` (16 bit, `4a169b3ae9b2229a...`)
+in the lane's work folder, `G:\strehl-work\agent-develop-cyphogastra\out\`. The master still carries three switches that are
+not cleared: the picture is for looking, not for the library. A crossed-light capture is still to be set beside it.

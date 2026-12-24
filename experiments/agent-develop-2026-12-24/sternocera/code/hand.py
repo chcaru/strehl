@@ -35,26 +35,46 @@ GP = [[(370, 8090), (462, 8090), (462, 8140), (440, 8165), (405, 8200), (365, 82
 # fields of loose red and tan grains: polygons in which grains are found by colour
 F = [[(5790, 4850), (6030, 4850), (6030, 5000), (6005, 5160), (5790, 5160)], [(5330, 4900), (5800, 4900), (5820, 5950), (5330, 5950)], [(4230, 7900), (4640, 7900), (4640, 8650), (4300, 8650)], [(600, 4850), (1100, 4850), (1100, 5500), (560, 5500)]]
 
-# ---- where the shield holds the merge's flat green patches: quarter-size pixels; how much of the cure is laid on
+# ---- where the shield holds the merge's flat green patches: quarter-size pixels
 SHIELD = [(560, 440), (900, 440), (915, 560), (935, 700), (930, 830), (900, 960), (820, 1010), (640, 960), (480, 950), (330, 960), (330, 800), (460, 580)]
-CURE = .5
+
+# ---- above this row (full size) only the antennae stand before the ground: there the whole haze goes, on the body only the share `haze`
+HEAD = 1430
 
 # ---- the looks. dodge: quarter-size x, y, radius x, y, stops. sink: from this row to that the body sinks by so many stops. leg: stops.
 # T: level of a part -> level shown (stops). tone: stops -> L*. The rest: grade.py says what each does.
 TONE_ONLY = dict(
-    T=[(0, 1.6), (3, 4.4), (5, 6.0), (7, 7.2), (9, 8.2), (11, 9.3), (14, 10.9), (18, 12.4)],
+    T=[(0, 1.2), (3, 3.9), (5, 5.7), (7, 7.1), (9, 8.2), (11, 9.3), (14, 10.9), (18, 12.4)],
     tone=[(1.5, 0), (2.6, 1.), (3.8, 6), (5.2, 19), (6.7, 39), (8.2, 58), (9.8, 75), (11.4, 86), (13, 92.5), (15, 97), (19, 99.5)],
-    num=dict(haze=1.0, eps=3., part=48, edge=1.2, grain=3, mirror=(8.5, 11.), spark=.75, deep=.6, form=1.1, relief=1.1, csoft=2.5, cnoise=60., sat=1.15, satlow=.5, white=(86, 98, .7), void=.6))
+    num=dict(haze=.3, eps=3., part=48, edge=1.2, grain=3, mirror=(8.5, 11.), spark=.75, deep=.6, form=1.1, relief=1.1, csoft=2.5, cnoise=60., sat=1.3, satlow=.5, white=(86, 98, .7), void=.5))
 SHOWPIECE = dict(
     dodge=[(790, 700, 380, 300, .5),                                       # the shield, all of it
            (1240, 1700, 260, 520, .6), (1010, 1650, 120, 330, .5),         # the right wing case, dimmer than the left; its brown middle
            (190, 1650, 60, 420, .6), (1490, 1650, 60, 420, .6)],           # violet flank, copper flank
-    sink=(1700, 2400, 3.6), leg=-.6,
+    sink=(1700, 2400, 2.6), quiet=.75, leg=-.6, cure=.5,                    # quiet: how much of the small bright grains goes with the sink
     T=[(0, .6), (3, 3.2), (5, 5.1), (7, 6.7), (9, 8.1), (11, 9.4), (14, 11.1), (18, 12.7)],
     tone=[(1.5, 0), (2.6, 1.), (3.8, 5), (5.2, 17), (6.7, 38), (8.2, 58), (9.8, 75), (11.4, 86), (13, 92.5), (15, 97), (19, 99.5)],
-    num=dict(haze=1.0, eps=3., part=48, edge=1.2, grain=3, mirror=(8.5, 11.), spark=.5, deep=.45, form=1.25, relief=1.3, csoft=2.5, cnoise=50., sat=1.6, satlow=.5, white=(84, 98, .75)))
+    num=dict(haze=.3, eps=3., part=48, edge=1.2, grain=3, mirror=(8.5, 11.), spark=.5, deep=.45, form=1.25, relief=1.3, csoft=2.5, cnoise=50., sat=1.6, satlow=.5, white=(84, 98, .75), void=.5))
 FULL_LIGHT = dict(
-    dodge=[(1240, 1700, 260, 520, .5), (1010, 1650, 120, 330, .5), (640, 560, 330, 200, .5)], sink=(2150, 2376, 1.6), leg=-.5,
+    dodge=[(1240, 1700, 260, 520, .5), (1010, 1650, 120, 330, .5), (640, 560, 330, 200, .5),
+           (190, 2330, 330, 330, -1.1), (1420, 2330, 330, 330, -1.1)],     # the lower corners, where the skin was a veil
+    sink=(2150, 2376, 1.2), quiet=.3, leg=-.5, cure=0.,
     T=[(0, 2.4), (3, 4.9), (5, 6.5), (7, 7.6), (9, 8.5), (11, 9.4), (14, 10.8), (18, 12.2)],
     tone=[(1.5, 0), (2.6, 2.), (3.8, 7), (5.2, 20), (6.7, 39), (8.2, 57), (9.8, 74), (11.4, 85.5), (13, 92), (15, 97), (19, 99.5)],
-    num=dict(haze=1.0, eps=3., part=48, edge=1.2, grain=3, mirror=(8.5, 11.), spark=.5, deep=.5, form=1.1, relief=1.1, csoft=3., cnoise=70., sat=1.6, satlow=.55, white=(86, 98, .7), void=1.))
+    num=dict(haze=.3, eps=3., part=48, edge=1.2, grain=3, mirror=(8.5, 11.), spark=.5, deep=.5, form=1.1, relief=1.1, csoft=3., cnoise=70., sat=1.6, satlow=.55, white=(86, 98, .7), void=.5))
+
+# B with the bar's depth of colour (deep.py). calm: how much of the larger bright shapes goes with the sink. rim: stops, and how far in, quarter-size.
+SHOWPIECE_DEEP = dict(
+    dodge=SHOWPIECE['dodge'] + [(800, 2080, 760, 260, .8), (134, 2084, 8, 14, -1.6)],   # the lower end's skin goes last; the leg's glow on the wing goes down
+    sink=(1850, 2440, 1.5), quiet=.9, calm=.75, rim=(.8, 14), leg=-.75, cure=0.,
+    T=[(0, -.6), (3, 1.8), (5, 3.7), (7, 5.45), (9, 7.0), (11, 8.55), (14, 10.55), (18, 12.5)], tone=SHOWPIECE['tone'],
+    num=dict(SHOWPIECE['num'], cnoise=20., satlow=.75, sat=1.75))
+# its own mending, on top of the dust above (mend.py): patches are looked for on all of the shield; shell is borrowed from so near, quarter-size
+SHIELD_ALL = [(560, 440), (1040, 440), (1180, 600), (1290, 800), (1310, 930), (960, 960), (820, 1010), (640, 960), (480, 950), (330, 960), (330, 800), (460, 580)]
+SHELL_NEAR = (8, 16, 32)
+DEEP_S = [([(5757, 4630), (5750, 4665), (5752, 4706)], 20)]
+DEEP_C = [(5730, 4672, 20, 40)]
+DEEP_G = []
+# orange glow of the merge beside the left front leg, off the animal: becomes ground
+DEEP_GP = [[(392, 3222), (545, 3225), (545, 3335), (486, 3335), (470, 3312), (430, 3268)], [(205, 3425), (228, 3428), (290, 3484), (305, 3515), (235, 3515)],
+    [(2188, 1176), (2250, 1138), (2312, 1138), (2312, 1200), (2280, 1242), (2238, 1240), (2214, 1212), (2196, 1188)]]                 # a blurred scrap beside the left antenna
