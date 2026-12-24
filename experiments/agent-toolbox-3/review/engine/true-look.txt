@@ -1,0 +1,19 @@
+cmd: python -B true-look.py
+env: STREHL_CACHE_DIR=G:\strehl-work\tb3-review-engine\work\true-look\cache
+open 9504x6336: 0.18 s
+default: native 400 x 400: 4 / 1 / 1 / 1 ms
+default: native 1600 x 1000: 5 / 5 / 5 / 5 ms
+default: whole, stride 8 (quick): 15 / 15 / 15 / 14 ms
+default: whole 1188x792, TRUE, sharpened false: 0.26 / 0.25 / 0.25 s
+   quick against true on 90782 lit pixels: mean 4.93 codes, 99 in 100 within 62, worst 142
+default: whole 1188x792, TRUE, sharpened true: 0.26 / 0.27 / 0.27 s
+   quick against true on 89479 lit pixels: mean 5.37 codes, 99 in 100 within 65, worst 152
+relief 0.5: native 400 x 400: 2717 / 1 / 1 / 1 ms
+relief 0.5: native 1600 x 1000: 9 / 9 / 9 / 9 ms
+relief 0.5: whole, stride 8 (quick): 29 / 28 / 28 / 29 ms
+relief 0.5: whole 1188x792, TRUE, sharpened false: 0.59 / 0.57 / 0.54 s
+   quick against true on 107996 lit pixels: mean 4.53 codes, 99 in 100 within 52, worst 139
+relief 0.5: whole 1188x792, TRUE, sharpened true: 0.59 / 0.58 / 0.55 s
+   quick against true on 106504 lit pixels: mean 4.88 codes, 99 in 100 within 55, worst 142
+
+exit 0 ; working set at most 2.4 GB, 40.0 GB free at least, 9 s

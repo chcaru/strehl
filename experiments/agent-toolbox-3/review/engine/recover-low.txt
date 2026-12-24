@@ -1,0 +1,15 @@
+light of plane 106 there: median 37 DN
+master                     correlation with plane 106 placebo, moved 24 px   gain of detail (slope)
+plain                      0.729                      0.074                  0.53
+default                    0.732                      0.066                  0.61
+evened-after               0.729                      0.065                  0.50
+haze-rule                  0.870                      0.040                  0.88
+haze-rule-floor            0.873                      0.040                  0.88
+even                       0.885                      0.025                  0.77
+broad light against plane 106, stops: median |error| and 90th percentile, after one common factor
+plain                      0.20 0.43
+default                    0.18 0.45
+evened-after               0.26 0.84
+haze-rule                  0.13 0.43
+haze-rule-floor            0.12 0.40
+even                       0.30 0.90

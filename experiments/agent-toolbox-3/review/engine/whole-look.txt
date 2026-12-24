@@ -1,0 +1,19 @@
+cmd: python -B whole-look.py
+env: STREHL_CACHE_DIR=G:\strehl-work\tb3-review-engine\work\whole-look\cache
+a new process, master and depth opened, first crop at full size: 0.62 s
+processor: table row: 1600 x 1000 at quarter size, a handle turned: 25 ms (25 to 72)
+processor: native: 1600 x 1000, a handle turned: 26 ms (25 to 50)
+processor: the whole at quarter size, quick, a handle turned: 58 ms (56 to 96)
+processor: the whole at an eighth, quick, a handle turned: 15 ms (15 to 45)
+processor: the whole at full size, then an eighth (true): 2.79 s, of it in the session 1.46 s
+processor: the whole at full size, then an eighth (true): 2.76 s, of it in the session 1.43 s
+processor: quick against true at an eighth, on the animal: mean 2.12 codes, 99 in 100 within 23.2, worst 87
+device: table row: 1600 x 1000 at quarter size, a handle turned: 16 ms (15 to 260)
+device: native: 1600 x 1000, a handle turned: 16 ms (15 to 194)
+device: the whole at quarter size, quick, a handle turned: 29 ms (29 to 33)
+device: the whole at an eighth, quick, a handle turned: 11 ms (11 to 82)
+device: the whole at full size, then an eighth (true): 1.97 s, of it in the session 0.62 s
+device: the whole at full size, then an eighth (true): 2.04 s, of it in the session 0.69 s
+device: quick against true at an eighth, on the animal: mean 2.12 codes, 99 in 100 within 23.2, worst 87
+
+exit 0 ; working set at most 3.3 GB, 37.7 GB free at least, 13 s

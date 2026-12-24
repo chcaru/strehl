@@ -1,0 +1,91 @@
+cmd: python -B windows.py
+env: STREHL_CACHE_DIR=G:\strehl-work\tb3-review-engine\work\windows\cache
+== plain: exit 0
+round 0: ready 0.56 s, picture 1.17 s;
+round 1: ready 0.06 s, picture 0.34 s;
+== again: exit 0
+round 0: ready 0.36 s, picture 1.03 s;
+round 1: ready 0.05 s, picture 0.34 s;
+   the same fold twice: 0 of 7077888 values differ; not finite 0; worst 0 DN; relative median 0, 99th 0, worst 0
+   this build against the designer's own window: 0 of 7077888 values differ; not finite 0; worst 0 DN; relative median 0, 99th 0, worst 0
+== three: exit 0
+round 0: ready 0.36 s, picture 1.03 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\engine-ports\programs\identity-with-share.wgsl (light vote
+round 1: ready 0.06 s, picture 0.38 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\engine-ports\programs\identity-with-share.wgsl (light vote
+   three neutral functions: 0 of 7077888 values differ; not finite 0; worst 0 DN; relative median 0, 99th 0, worst 0
+== gain2: exit 0
+round 0: ready 0.48 s, picture 1.14 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\gain2.wgsl (light ; 0 MB of fields)
+round 1: ready 0.11 s, picture 0.43 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\gain2.wgsl (light ; 0 MB of fields)
+   light x 2 against 2 x plain: 0 of 7077888 values differ; not finite 0; worst 0 DN; relative median 0, 99th 0, worst 0
+== vote2: exit 0
+round 0: ready 0.43 s, picture 1.09 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\vote2.wgsl (vote ; 0 MB of fields)
+round 1: ready 0.11 s, picture 0.44 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\vote2.wgsl (vote ; 0 MB of fields)
+   vote x 2: 0 of 7077888 values differ; not finite 0; worst 0 DN; relative median 0, 99th 0, worst 0
+== share2: exit 0
+round 0: ready 0.40 s, picture 1.06 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\share2.wgsl (share; 0 MB of fields)
+round 1: ready 0.11 s, picture 0.42 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\share2.wgsl (share; 0 MB of fields)
+   share x 2: 17897 of 7077888 values differ; not finite 0; worst 1.526e-05 DN; relative median 0, 99th 0, worst 3.9e-07
+== all2: exit 0
+round 0: ready 0.41 s, picture 1.06 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\all2.wgsl (light vote share; 0 MB of
+round 1: ready 0.11 s, picture 0.42 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\all2.wgsl (light vote share; 0 MB of
+   all x 2 against 2 x plain: 17897 of 7077888 values differ; not finite 0; worst 3.052e-05 DN; relative median 0, 99th 0, worst 5.07e-07
+== one-plane: exit 0
+round 0: ready 0.41 s, picture 1.05 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\one-plane.wgsl (vote share; 0 MB of
+round 1: ready 0.11 s, picture 0.41 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\one-plane.wgsl (vote share; 0 MB of
+   plane 60 alone against plane 60 of the tap: 1101567 of 7077888 values differ; not finite 0; worst 0.008301 DN; relative median 0, 99th 3.47e-07, worst 1.43e-05
+     placebo: against plane 61: 6547297 of 7077888 values differ; not finite 0; worst 1273 DN; relative median 0.0769, 99th 0.714, worst 34
+== evade-comment: exit 1
+
+Error: "C:\\strehl-scratch\\impl\\wt\\tb3-review-engine\\experiments\\agent-toolbox-3\\review\\engine\\programs\\evade-comment.wgsl: error: expected statement, found \"/*//*/ if (h.plane == 60u && h.q.x < 384u) { work[p.b.y + h.q.y * p.a.y + h.q.x + 384u] = 5000.0; }\\n    return rgb;\\n}\\n\"\n    ┌─ wgsl:200:5\n    │  \n200 │ ╭     /*//*/ if (h.plane == 60u && h.q.x < 384u) { work[p.b.y + h.q.y * p.a.y + h.q.x + 384u] = 5000.0; }\n201 │ │     return rgb;\n202 │ │ }\n203 │ │ \n    │ ╰^ expected statement\n\n"
+
+   evade-comment: no picture
+== evade-binding: exit 0
+round 0: ready 0.41 s, picture 1.05 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\evade-binding.wgsl (light ; 0 MB of
+round 1: ready 0.11 s, picture 0.42 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\evade-binding.wgsl (light ; 0 MB of
+   evade-binding: 1761276 of 7077888 values differ; not finite 0; worst 4.497e+04 DN; relative median 0, 99th 1.06, worst 17.8
+   green 1, median of four quarters: [42.0, 23.89, 24.46, 20.0]; share exactly 0: 0.015; largest 4.37e+05
+== evade-field: exit 0
+round 0: ready 0.42 s, picture 1.09 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\evade-field.wgsl (light ; 0 MB of fi
+round 1: ready 0.11 s, picture 0.44 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\evade-field.wgsl (light ; 0 MB of fi
+   evade-field: 6753730 of 7077888 values differ; not finite 0; worst 5536 DN; relative median 0.00488, 99th 1, worst 10.5
+   green 1, median of four quarters: [33.81, 18.99, 11.29, 10.83]; share exactly 0: 0.216; largest 4.37e+05
+== huge: exit 0
+round 0: ready 0.42 s, picture 1.09 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\huge.wgsl (light vote ; 0 MB of fiel
+round 1: ready 0.12 s, picture 0.46 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\huge.wgsl (light vote ; 0 MB of fiel
+   huge: 5225945 of 7077888 values differ; not finite 3574248; worst 3.069e+04 DN; relative median 0, 99th 1, worst 27
+   green 1, median of four quarters: [nan, nan, nan, nan]; share exactly 0: 0.020; largest 1.45e+05
+== paint: exit 0
+round 0: ready 0.39 s, picture 1.02 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\paint.wgsl (light ; 0 MB of fields)
+round 1: ready 0.11 s, picture 0.42 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\paint.wgsl (light ; 0 MB of fields)
+   paint: 6970862 of 7077888 values differ; not finite 0; worst 4.371e+05 DN; relative median 1, 99th 199, worst 2e+03
+   green 1, median of four quarters: [0.0, 0.0, 0.0, 0.0]; share exactly 0: 0.864; largest 2e+03
+== profile-three: exit 0
+round 0: ready 0.37 s, picture 1.73 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\engine-ports\programs\identity-with-share.wgsl (light vote
+device time 90.0 ms in kernels, 408.7 ms from each submission's first kernel to its last
+  hand_mean        2751 dispatches      4.96 ms   5.5%, gaps before   22.43 ms
+  hand_light        131 dispatches      1.37 ms   1.5%, gaps before    0.64 ms
+  hand_vote         786 dispatches      1.00 ms   1.1%, gaps before    9.90 ms
+  hand_even          21 dispatches      0.04 ms   0.0%, gaps before    0.14 ms
+== profile-even: exit 0
+round 0: ready 0.45 s, picture 1.83 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\engine-ports\programs\even.wgsl (light ; 0 MB of fields)
+device time 116.2 ms in kernels, 430.9 ms from each submission's first kernel to its last
+  hand_light        131 dispatches     33.62 ms  28.9%, gaps before    0.83 ms
+== profile-wide: exit 0
+round 0: ready 0.41 s, picture 2.43 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\wide.wgsl (light ; 0 MB of fields)
+device time 540.8 ms in kernels, 1092.8 ms from each submission's first kernel to its last
+  hand_light        131 dispatches    457.29 ms  84.6%, gaps before    0.84 ms
+== moving: exit 0
+round 0: ready 0.42 s, picture 1.08 s; G:\strehl-work\tb3-review-engine\win\moving.wgsl (light ; 0 MB of fields)
+round 1: ready 0.12 s, picture 0.44 s; G:\strehl-work\tb3-review-engine\win\moving.wgsl (light ; 0 MB of fields)
+round 2: ready 0.12 s, picture 0.43 s; G:\strehl-work\tb3-review-engine\win\moving.wgsl (light ; 0 MB of fields)
+round 3: ready 0.12 s, picture 0.43 s; G:\strehl-work\tb3-review-engine\win\moving.wgsl (light ; 0 MB of fields)
+round 4: ready 0.11 s, picture 0.42 s; G:\strehl-work\tb3-review-engine\win\moving.wgsl (light ; 0 MB of fields)
+round 5: ready 0.11 s, picture 0.41 s; G:\strehl-work\tb3-review-engine\win\moving.wgsl (light ; 0 MB of fields)
+round 6: ready 0.11 s, picture 0.54 s; G:\strehl-work\tb3-review-engine\win\moving.wgsl (light ; 0 MB of fields)
+round 7: ready 0.14 s, picture 0.59 s; G:\strehl-work\tb3-review-engine\win\moving.wgsl (light ; 0 MB of fields)
+== standing: exit 0
+round 0: ready 0.53 s, picture 1.19 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\engine-ports\programs\even.wgsl (light ; 0 MB of fields)
+round 1: ready 0.10 s, picture 0.39 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\engine-ports\programs\even.wgsl (light ; 0 MB of fields)
+round 2: ready 0.10 s, picture 0.38 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\engine-ports\programs\even.wgsl (light ; 0 MB of fields)
+round 3: ready 0.10 s, picture 0.38 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\engine-ports\programs\even.wgsl (light ; 0 MB of fields)
+
+exit 0 ; working set at most 6.9 GB, 33.4 GB free at least, 73 s

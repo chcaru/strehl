@@ -1,0 +1,12 @@
+cmd: python -B again.py
+env: STREHL_CACHE_DIR=G:\strehl-work\tb3-review-engine\work\again\cache
+== plain: exit 0
+round 0: ready 0.33 s, picture 0.96 s;
+round 1: ready 0.06 s, picture 0.35 s;
+== evade-comment: exit 0
+round 0: ready 0.39 s, picture 1.02 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\evade-comment.wgsl (light ; 0 MB of
+round 1: ready 0.11 s, picture 0.41 s; C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine\programs\evade-comment.wgsl (light ; 0 MB of
+   evade-comment: 1194258 of 7077888 values differ; not finite 0; worst 1173 DN; relative median 0, 99th 0.0231, worst 1.17e+03
+C:\strehl-scratch\impl\wt\tb3-review-engine\experiments\agent-toolbox-3\review\engine
+
+exit 0 ; working set at most 6.4 GB, 33.8 GB free at least, 6 s
