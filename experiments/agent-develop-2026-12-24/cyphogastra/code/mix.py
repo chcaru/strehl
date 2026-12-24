@@ -15,5 +15,5 @@ a, b = q(A), q(B); ch = lambda m: 1 - m.min(-1) / (m.max(-1) + .004); la = a.max
 d = ch(b) - ch(a); k = np.maximum.reduce([st(d, .02, .22), 1 - st(la, .02, .07), st(d, -.03, .07) * (1 - st(la, .08, .16))]); z = np.zeros(k.shape, np.uint8); cv2.fillPoly(z, [np.array(TRUNK, np.int32) // 4], 1)
 k = cv2.GaussianBlur(k.astype(np.float32), (0, 0), 6) * cv2.GaussianBlur(z.astype(np.float32), (0, 0), 4); K = cv2.resize(k, (w, h))[..., None]
 O = A * (1 - K) + B * K; tifffile.imwrite(sys.argv[3], (enc(O) * 65535 + .5).astype(np.uint16), photometric='rgb')
-if len(sys.argv) > 4: cv2.imwrite(sys.argv[4], (k * 255).astype(np.uint8))
+if len(sys.argv) > 4: np.save(W + 'm/crossed/mix-map.npy', k); cv2.imwrite(sys.argv[4], (k * 255).astype(np.uint8))
 print('crossed light holds %.0f %% of shield and wing cases' % (100 * k[z > 0].mean()))

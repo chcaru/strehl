@@ -243,3 +243,32 @@ alone is the calmer record; the mix beats both. ARGUED, by one pair of eyes.
 
 **Fault of both crossed masters** (`crops/crossed-dark-discs.png`): dark discs without texture, 90 to 120 px across, round
 bright crumbs. The harsh master has none there. Three are filled; smaller ones and smooth patches in the blue may remain.
+
+## Addendum: the mix mended
+
+The owner chose the mix and found one fault: hairs and pits are weaker in it than in the crossed picture. He is right.
+**Where it went** (MEASURED, `where_lost.py`; spread of the 1.5 to 6 px band, in stops in the masters, in L* in the pictures):
+
+| Part | Harsh, crossed master | C finished | Crossed | Mix | Mended | Cause |
+| --- | --- | --- | --- | --- | --- | --- |
+| Head and feelers | 0.56, 0.61 | 6.2 | 7.7 | 6.2 | 7.3 | Present in both. The mix took these parts wholly from C, developed 11 to 15 L* darker |
+| Legs, thighs, rims | 0.61, 0.69 | 6.7 | 8.6 | 6.7 | 8.4 | The same. This was the largest loss |
+| Wing cases, crossed light taken | 0.35, 0.41 | 3.4 | 1.7 | 1.9 | 2.4 | My crumb rule: it halves the detail there, 0.41 to 0.21 stops |
+| Lit bands | 0.48, 0.42 | 5.5 | 4.4 | 5.4 | 5.2 | No loss of detail as such, but harsh glitter covers the rims of the pits |
+
+Not the cause: the resampling (0.08 and 0.16 px left), nor burnt light in the harsh master.
+**The mend** (`mend.py`, `crossed2.py`), in three lines:
+1. A gentler crumb rule: only grey crumbs far above the skin. It changes 7 % of shield and wing cases, not 18 %.
+2. Broad light and colour of shield and wing cases stay the mix's. Head, legs and thighs take three quarters of the crossed light.
+3. Detail under 12 px comes from whichever picture shows more of it round each place, in two layers (3 to 12 px, under 3 px).
+
+**Pits** (MEASURED, `pits.py`; ring less middle, L*): the 6,306 found in the crossed master go from 7.1 to 8.5; the 6,064 found
+in the harsh one fall from 9.1 to 8.4. A rule that kept the deeper pit of the two gave 8.6 and 8.2 and darker bands: dropped.
+**What it costs.** Lightness detail is now moved from one capture to the other: crossed gives 78 % of the middle layer and 61 %
+of the fine one on shield and wing cases, 92 and 85 % elsewhere (maps in `masks/mended-*`). A caption must say "mixed from
+two captures, detail and light apart". Bands: chroma 53.1 against 54.2, L* 51.1 against 51.8. Legs lose some green sheen,
+the white rim turns bluer, a little more dust shows, and the hairs' dust with it.
+
+Files: `crossed-mix-mended-2400.jpg`; `crops/mended-seven-places.jpg` (harsh, crossed, mix, mended: the five places, then the
+worst place on the head and one of the worst on the shield); full size in the lane's `out/`, SHA-256 of the JPEG
+`54815a15c425f271...`, of the TIFF `824e4a4768b859d8...`. For looking: the masters' switches are not cleared.
