@@ -9,7 +9,7 @@ but each was made by a designer's script or in a scratch copy of the engine. **D
 
 You focus-stack a beetle. Strehl reads 131 planes, gives you one picture, and forgets everything else it
 knew: how far away each hair was, how each glint opened into a disc of light behind the shell, which plane
-won where, how sure it was.
+won where, how clear each focus was.
 
 This proposal would hand all of that to an agent, as material. **The agent would write a short program that
 says what the picture shall be. Strehl would run it over the stack.** You would see the same program as a
@@ -72,9 +72,9 @@ and section, and the beetle as large as it is. Each view knows its own scale, so
 the small frame on the back is found by matching the two stacks. *Lines, names and bars drawn.* \
 **By hand:** the eight names and the points they lead to (by an agent, no entomologist), the line of the
 section, the layout. \
-*Still soft:* the scale is good to 4 in 100 and heights to 10. The "ruled slide" that the plate names is a
-printed chart, photographed at one other focus position. One at five positions would settle it (section 7).
-*Needs:* no engine change.
+*Still soft:* the scale is good to 4 in 100; heights to 10, by the lens's nominal opening, not checked. The
+"ruled slide" that the plate names is a printed chart, photographed at one other focus position. One at five
+positions would settle it (section 7). *Needs:* no engine change.
 <details><summary>The program (RETOLD from plate-and-motion/plate_weevil.py, 189 lines)</summary>
 
 ```python
@@ -191,10 +191,10 @@ picture = gain(light, even + stops(lamp / mean(lamp))) * f.animal
 ### 7. Focus, chosen after the capture
 ![Left: today, everything sharp. Middle: eyes and shield sharp, the wing cases melting. Right: the glitter turning into rings of light](agent-toolbox-3/gallery/focus-chosen.jpg)
 
-One capture, two photographs. In the second the eyes and the shield are sharp, and the wing cases, the
-snout's tip and the antennae melt. Close up (right) the glitter opens into small rings. No blur was
-computed. The stack holds each scale out of focus, and the program asks for that plane. *Chosen, by one map
-from outside.* \
+One capture, two photographs, both without the restoration. In the second the eyes and the shield are sharp,
+and the wing cases, the snout's tip and the antennae melt. Close up (right) the glitter opens into small
+rings. No blur was computed. The stack holds each scale out of focus, and the program asks for that plane.
+*Chosen, by one map from outside.* \
 **By hand:** the wish itself. It lives in a map, FOCUS: four numbers a place, made by a script
 (`stack-space/fields.py`) from three typed numbers and the depth. \
 *Wrong here:* at screen size a computed blur looks nearly the same. *Needs:* the fold port. **No switch can
@@ -218,15 +218,18 @@ fn share(h: Here) -> f32 { return bell(h) * field(FOCUS, 0u, 2u, h.x, h.y); }
 ![A dark shell beside its glare, 400 px at full size. Top: today; one captured plane. Below: the program; a rule that Strehl already has, switched off](agent-toolbox-3/gallery/into-the-glare.jpg)
 
 Black shell beside a bright ridge. One captured plane (top right, in its own tones) shows fine scratches.
-Today's picture (top left) shows flat patches. The program (below left) turns each *plane's* own glare down
-before the planes are mixed, and the scratches are back. *Toned.* \
+Today's picture (top left, without the restoration; with it, the same) shows flat patches. The program
+(below left) turns each *plane's* own glare down before the planes are mixed, and the scratches are back.
+*Toned.* \
 **By hand:** the width and two numbers. \
-**But so does a switch.** Below right is the haze rule, which main already holds and which is off by
-default. Likeness of the fine detail to that plane, on this crop: today 0.73, program 0.89, haze rule 0.87,
-with its contrast floor 0.87; the plane moved aside, at most 0.07 (MEASURED by a review). The rule also
-keeps the tones, which the program does not. **What the program still shows:** an agent with a dozen lines
-and a half-second loop found in an evening what took a lane of work days. One beetle; not visible at screen
-size.
+**But a switch does it too, and keeps the tones.** Below right is the haze rule, which main already holds,
+off by default. Likeness of the fine detail to that plane, on the 110 rows of this crop where today's
+picture is flattest: today 0.73, program 0.89, haze rule 0.87, with its contrast floor 0.87. On the crop's
+upper 280 rows: 0.81, 0.92, 0.89, 0.90. With the plane moved aside, 0.07 at most. On those 280 rows the
+rule's broad tones lie three times nearer to the plane, 0.13 stops off against 0.39 (MEASURED by a review).
+\
+*Wrong here:* the program lifts the black ground and stains it. This is one place on one beetle; the rule's
+own record covers eight subjects.
 <details><summary>The program (RAN AS PRINTED)</summary>
 
 ```wgsl
@@ -316,11 +319,6 @@ picture = light * a + (1 - a) * HAND.paper * (1 - 0.86 * s)
 ```
 </details>
 
-**More worth opening:** [a dragonfly's wing with 17,641 flakes of dust
-gone](../../experiments/agent-toolbox-3/material/crops/wing.jpg) · [800 of the weevil's scales laid out by
-colour](../../experiments/agent-toolbox-3/material/crops/drawer.jpg) · [four moods of one
-beetle](../../experiments/agent-toolbox-3/tone-and-colour/sternocera-four-aims.jpg)
-
 ## 3. With a master, a depth file and Python, begin like this
 
 This works tonight, with nothing built. A second fresh agent got only this document's draft, one master and
@@ -343,11 +341,12 @@ the next one. `E` is [`experiments/agent-toolbox-3`](../../experiments/agent-too
    (picture 1).
 6. **Show what you take before you take it.** Every dust finder here also took hairs, seams or pits.
 7. **Mark what you make.** Keep a mask of each filled place. A copied piece is not what lay under the dust.
-8. **Look at the file you will hand over**, never at a preview: open the finished file again, cut 400 px at
-   full size from three hard places, and shrink the whole. That is the only true look there is tonight.
+8. **Look at the file you will hand over**, never at a preview: open it again, cut 400 px at full size from
+   three hard places, and shrink the whole. Strehl itself has a fast true look at the whole picture
+   (`render_export_preview`, 0.3 to 0.6 s), but no door to it for an agent.
 
-**Not there yet:** a look that says *quick* or *true*; the 24 words as something that runs; planes of a
-chosen rectangle on request; any port; handles in the desktop; your picture back in Develop as a layer.
+**Not there yet:** a door to the true look; the 24 words as something that runs; planes of a chosen
+rectangle on request; any port; handles in the desktop; your picture back in Develop as a layer.
 
 ## 4. Why four layers and not a kit
 
@@ -363,8 +362,9 @@ hardly any about a missing slider. A better kit did silence two complaints: abou
 shows, and about facts of the animal. The agent without a kit wrote four of those.
 
 So a closed set of operations is the wrong thing to build. An agent wants the light, a place to compute, and
-a fast eye that does not lie: a kit's quick view was 7.5 of 255 codes off the true one on the animal
-(`eye-and-hand`, 3). No agent of the experiment had a port, so it says nothing about them.
+a fast eye that does not lie. No agent of the experiment had a port, so it says nothing about them. **The
+eye matters to you today:** on the black beetle Develop's own quick view of the whole is 4.9 codes of 255
+off the export in the mean, and 1 lit pixel in 100 is off by more than 62 (MEASURED by a review).
 
 **Under the four layers lies one small grammar** (`language`). Everything is a *field*, a value at every
 place, and five verbs do all the work: *compute* at a place, *gather* many values into one, *move*,
@@ -393,14 +393,14 @@ instant; region (under a second); picture (seconds); render (reads the stack); r
 
 | Word and call | Its one meaning | Cost; honesty | State |
 | --- | --- | --- | --- |
-| **`look`**`(picture, at, zoom, over=mask, beside=other)` | Shows a place, a mask over it, two states side by side. Says *quick* or *true* | instant, true more; none | tonight as a crop viewer: `eye-and-hand/agents/no-kit/look.py`. No *true* |
+| **`look`**`(picture, at, zoom, over=mask, beside=other)` | Shows a place, a mask over it, two states side by side. Says *quick* or *true* | instant, true more; none | tonight as a crop viewer: `eye-and-hand/agents/no-kit/look.py`. *True* exists inside Strehl (`render_export_preview`) and wants a door |
 | **`measure`**`(field, where, part=0.5)` | One number read under a mask, **written down** so that it stays when something else moves | region; none | tonight: `np.percentile(v[m], 50)` |
 | `handle(name, value, clock=None)` | A number that a person or a clock may turn | instant; none | script: `language/session/` |
 | **`field`**`(name)` or `field(name, array)` | An array out or in. Out: `light`, `depth`, `trust` (the depth file's second page), `noise`, `planes` of a rectangle, `winner` | instant to region; what the code declares | tonight for the first three: `tifffile`. `planes`: script. `winner`: port |
 | **`subject`**`(by)` | The animal's mask, by light or by sharpness | picture; none | script: `outline()` in `no-kit/beetle.py`, `language/looks.py` |
-| `form(depth, plane)` | The depth as a smooth surface: height, facing, mirror. **Nothing finer than 16 px** | picture; none | script: `form-and-light/form.py` |
+| `form(depth, plane)` | The depth as a smooth surface: height, facing, mirror. **One value for 16 x 16 px** | picture; none | script: `form-and-light/form.py` |
 | `ruler(view)` | µm a pixel and a plane, each with its error | instant; none | script: `plate-and-motion/weevil.py`; wants one slide |
-| `fold(light, vote, share)` | The stack made into a picture by three small functions: change a plane's light; which planes draw this place at this size of detail; who fills in where nothing is sharp | render, or a window in half a second; chosen | port. Slowly, in Python: `stack-space/weave.py` |
+| `fold(light, vote, share)` | The stack made into a picture by three small functions: change a plane's light; which planes draw this place at this size of detail; who fills in where nothing is sharp | render, or a window in half a second; chosen by `vote` and `share` alone, toned or stronger with `light` | port. Slowly, in Python: `stack-space/weave.py` |
 | `sums(program)` | A few running sums of one's own over the planes, finished once | render; mixed | port. On crops: `stack-space/unmix.py` |
 | `move(light, from, to` or `onto, stands_in=False)` | Reads light from another place: a turn, a viewpoint, a match of two stacks, a part | instant, in the fold a render; moved, or **drawn** when it stands in for a lost part | script: `plate-and-motion/turn.py`, `regclose.py`, `drawing/antenna.py` |
 | `gain(light, stops)` | Lighter or darker by stops, one factor for all colours, **before** Develop's curve | instant; toned | tonight: `light * 2**stops`. In Develop: port |
@@ -428,14 +428,14 @@ with one image, two crops of 400 px side by side with the mask's edge in red, an
 
 - **Goals beat settings, and still do not make a picture.** Every solve protects only what it names.
 
-The notes had about 90 names. Where each went, and what became of proposal 2's ten decisions: [decisions and
+Old names, proposal 2's ten decisions and more pictures: [decisions and
 names](agent-toolbox-3/decisions-and-names.md).
 
 ## 6. What the agent would type, and what you would see
 
 **Python, or whatever it likes.** The words would not calculate. They would write the steps down, and a
 session that stays open would run them natively, only for the rectangle on the screen, at the size it is
-shown. A fold program is a few lines in the card's own language, checked before it runs. An agent's own
+shown. A fold program is a few lines in the card's own language, compiled before it runs. An agent's own
 numpy goes through `field`, out and in. When a word is not enough it opens the word, or leaves it.
 
 **You would see a tool.** Beside the picture stand its name, its handles, its honesty word, and what it asks
@@ -447,8 +447,6 @@ the world for. An agent may open any tool as text.
 - **Turn a handle, or paint.** A number in the text changes, or a field. Nothing else does.
 - **Point and say.** "Darker here." The prototype can already read a program backwards: at a clicked place
   it says how far each handle moves it (`language`, *The hardest unknown*).
-- **Carry it over.** A program travels to the next beetle, its numbers do not: one text saved the black
-  beetle and the green scarab, and made the weevil duller (`language`, composition 6).
 
 **When you come back after a night's work.** You would need to see what changed, not read a text.
 1. One line first: "Since you last looked: two pictures, five steps, 0.8 % drawn." Then the picture as you
@@ -509,7 +507,8 @@ but what the code declares. So it would never judge such a field. It would **nam
 "*chosen, by one map from outside, painted, detail down to 8 px*". It can list which arrays came in, from
 whom and when; which stack each light came from; how many stops a gain spans; how fine a map is; and how
 many places lie outside the range of their own planes. The honeycomb would then read *chosen, by one painted
-map*, and a person asks.
+map*, and a person asks. Light that nobody declared counts as *drawn*, the strongest word, until somebody
+argues it down.
 
 **What does not hold: a machine that finds the word by itself.** A rule for that exists in the prototype. On
 three programs of other designers it was **wrong all three times**: it said *drawn*, *moved* and *added*
@@ -540,15 +539,13 @@ already. What helps climbs in three steps.
    licence. You press *Send* or *No*. To become a default it must then meet the project's own rules 51 and
    57 (section 12), like any other change.
 
-
-
 **What you would see when a stranger's program arrives with a stack.** The pixels it came with, at once,
 marked *his claim*. Nothing runs. Beside them one sheet: who signed the text, by the name *you* give him;
 whether this Strehl has seen that key before; what the program is for; which arrays it brings; its handles.
-- **A fold program** may run without a question, on that stack only, once it is checked: no files, no calls,
-  a limit of time. The prototype's check is a first try and not yet a guard.
-- **Python** can reach your PC. It waits for one press, **"Trust the author"**, asked once for each author.
-  The same name with another key asks again, loudly. The same sheet takes trust back.
+- **Any program waits for one press, "Trust the author"**, asked once for each author. Python can reach your
+  PC. A fold program cannot, but it can spoil the merge's memory and stall the card (section 10). It may run
+  unasked only when every new text is timed on a small window first and the guard is a real one. The same
+  name with another key asks again, loudly. The same sheet takes trust back.
 - **The signature lies over the text and its arrays.** A changed letter breaks it. It cannot say that the
   author is honest, or human.
 - After your agent has read a stranger's words, a program it writes waits for one yes. He may have talked it
@@ -568,8 +565,9 @@ Said once, plainly. Each line is a result, not a plan.
   (`tone-and-colour`, 4.1).
 - **No HDR picture of this round has been seen on an HDR screen.** The prototype also clips to the colours
   of an ordinary one, its HDR file included (`tone-and-colour`, 4.4 and 4.6).
-- **The port's whole pictures are not today's quality.** They ran with the restoration off, and the black
-  ground is lifted in both arms of picture 8 (`engine-ports`, 4.2 and 5). Your rule is exact black.
+- **The port's whole pictures are not today's quality.** They ran with the restoration off, and picture 8's
+  program lifts the black ground three times, 1.2 stops nearer to the body (MEASURED by a review). Your rule
+  is exact black.
 - **All agents' pictures are weaker at full size** than as a whole. None should be printed large as it is.
 
 **The form and the material**
@@ -588,14 +586,12 @@ Said once, plainly. Each line is a result, not a plan.
   discs](../../experiments/agent-toolbox-3/engine-ports/pictures/sheet-whole.jpg) show at full size. A stack
   that stops at the animal holds no planes to blur its back with.
 - **Two more failed:** "less glare" by choosing the darkest planes (`stack-space`, 5), and an outside model,
-  which drew some other dragonfly's wing (`drawing`, 5).
+  which drew some other dragonfly's wing (`drawing`, 5). The terms of such models' training pictures are not
+  checked, and none is proposed.
 
 **The tone and the edge**
 - **A picture solved from a table of stated values came last** of the agents' with every judge. One
   lightness for all animals gave a dull weevil and milky wings.
-
-- **Paper chews the claws.** A black claw on black leaves no answer: 84 % of the pixels there are exact
-  zero.
 
 **The words and the merge**
 - **The fold in stops is not a repair yet.** At six hard places it keeps far more detail (0.81 to 0.97 of
@@ -605,33 +601,35 @@ Said once, plainly. Each line is a result, not a plan.
   of `share` were lost after the first: [red and yellow
   patches](../../experiments/agent-toolbox-3/engine-ports/pictures/port-fault.jpg), first blamed on the
   program. Mended, every comparison came out equal, and the fault put back on purpose was caught
-  (`engine-ports`, 5.1).
+  (`engine-ports`, 5.1). Rerun by a second build: the same bytes.
+- **The port's guard is not a guard.** A review walked past it (MEASURED). Two texts overwrote the fold's
+  own memory, one read the engine's tables, and one returned a huge number that left half a window not a
+  number. A very slow text would make Windows reset the card for every program on the PC (ARGUED, not
+  provoked). It will do for your own agent, which has no motive, and for nobody else.
 - **A lantern under the beetle failed.** Lighting the deep planes six times also lit the wide blurred discs
-  of the two big glints: a halo, and red legs. A light that differs between planes must also say which
-  planes carry the broad tones. Even then a stain stayed, and a plain gain by the depth map was cleaner
-  (`engine-ports`, 4.3).
+  of the two big glints: a halo, and red legs. Mended, it kept a stain, and a plain gain by the depth map
+  was cleaner (`engine-ports`, 4.3).
 - **"Only the hairs glow" failed in the port.** A plane is not a layer: the plane that holds a hair also
   holds the shell behind it, out of focus.
-
 
 ## 11. Speed
 
 If an idea costs a minute, an agent tries ten. If it costs a blink, it tries a thousand. Every time below
-was taken on a PC shared with about ten other agents, for orientation. None is a rule 51 timing.
+was taken on a busy PC, for orientation. None is a rule 51 timing.
 
 | What | Time | Conditions, note |
 | --- | --- | --- |
-| Turn a handle, 1600 x 1000 view | 27 to 58 ms on the processor, 16 ms on the card | Picture 3's program; two runs, 16 threads (`language`) |
-| A 400 x 400 crop at full size, nothing kept | 13 to 20 ms, 6.5 ms | the same; opening the master took 1.1 s, once |
-| A kit's quick view, and its true one | 0.5 s, 12 s | Python, whole picture (`eye-and-hand`). The gap to close |
+| Turn a handle, 1600 x 1000 px at full size | 26 ms on the processor, 16 ms on the card | Picture 3's program, measured by a review; *quick*, at quarter size, takes as long |
+| **A true look at the whole**, 1188 x 792 px | **0.26 s**, 0.6 s with Relief; a program 0.6 to 1.4 s | Strehl's own export function on 60 million px (review). The program's figure lacks the export's resizing and sharpening |
+| A kit's quick view, and its true one | 0.5 s, 12 s | Python, whole picture (`eye-and-hand`) |
 | The scarab agent's one try of a grade | 42 s, later 13 s | its own Python (`eye-and-hand`, its log). "The biggest drain of all" |
-| `aim`; `things` | about 1 s; 3.4 s | on a sample (`tone-and-colour`); 11.6 million px, one thread (`material`) |
+| `aim`; `things` | about 1 s; about 20 s | on a sample (`tone-and-colour`); a whole picture, one thread (`material`) |
 | The stack made small, all 796 RAWs; a fold of those 199 small planes | 115 s, once; 26 s | 1080 x 1350, six threads, 1.35 GB (`plate-and-motion`) |
 | A fold program in a whole render, 131 planes | 6.3 s longer in the one traced pair (56.4 against 50.1 s); 5.8 s of it was waiting for files, 0.5 s is left | Working programs lie on the slow side: 50.8 to 85.3 s against 45.6 to 53.6 s without. Card 5.1 GB, about 80 MB more with `share` (DERIVED); PC memory 26 to 31 GB either way (`engine-ports`, 5) |
 | A changed fold program checked, compiled and ready | 0.13 s | the same (`engine-ports`, 5) |
 | That program over a kept window: 131 planes, 1536 x 1536 px | 0.45 to 0.65 s | without a program 0.40 to 0.50 s; the window takes 28 MB a plane, 3.7 GB on disk. **It differs from the render by 13 % rms**, so it is a *quick* look |
 
-**Unmeasured:** a true `look` in the desktop; `sums` inside the engine; anything on a quiet PC.
+**Unmeasured:** `sums` inside the engine; what the haze rule costs; anything on a quiet PC.
 
 ## 12. Build order
 
@@ -646,46 +644,47 @@ typical and a worst stack, on a quiet PC, with both folds (rule 51).
 | Step | You see | On | Time | From you |
 | --- | --- | --- | --- | --- |
 | **1. An agent develops your next stacks from the linear master**, by the page in section 3, with your Develop beside it | Two or three finished versions. An HDR one only after you have seen one on your screen | the scarab, the black beetle, the next one | a day each | One word: which would you keep? No judge here could answer that |
-| **2. The black beetle at full size**, by picture 3's program | Skin four times higher than three sliders bring it, with flatter mirrors | the black beetle | days | Pick one of four moods |
-| **3. The drawer**: all beetles at one true scale | A poster that grows by a line for each animal | three now, and each new one | days | **The slide** |
-| **4. Pearls**, four shots a plane and full size | Picture 9, better | the black beetle | days | How far off, how strong |
-| **5. Another distance**: the same capture from further away, from closer, and as a stereo pair | [The weevil, three ways](../../experiments/agent-toolbox-3/stack-space/pictures/weevil-distance.jpg) | any kept stack | days; it runs today, by the placement file | |
-| **6. The dust line**: name a fibre, it is gone, grain and all | Clean shields without sixty heals | every animal | days to weeks | |
+| **2. The haze rule**, built and reviewed | The scratches of picture 8, on dark shells and wings | eight subjects so far | its cost timed, then on | One yes |
+| **3. The true look**, handed to the agent: a function that exists, with a place and a mask | Nothing yourself; the agent stops guessing. It meets the largest group of frictions, 21 of 88 | every animal | days | |
+| **4. The black beetle at full size**, by picture 3's program | Skin four times higher than three sliders bring it, with flatter mirrors | the black beetle | days | Pick one of four moods |
+| **5. The drawer**: all beetles at one true scale | A poster that grows by a line for each animal | three now, and each new one | days | **The slide** |
+| **6. Pearls**, four shots a plane and full size, read plane by plane | Picture 9, better | the black beetle | days | How far off, how strong |
+| **7. Another distance**: the same capture from further away, from closer, and as a stereo pair | [The weevil, three ways](../../experiments/agent-toolbox-3/stack-space/pictures/weevil-distance.jpg) | any kept stack | days; it runs today, by the placement file | |
+| **8. The dust line**: name a fibre, it is gone, grain and all | Clean shields without sixty heals | every animal | days to weeks | |
 
 ### Then: the words run
 
-**7. The session.** A small evaluator exists and runs the grammar, on the processor and on the card, with
+**9. The session.** A small evaluator exists and runs the grammar, on the processor and on the card, with
 today's finish inside it (`language`, `session/`). Three other designers' programs gave their pictures back
-in it on test pieces, never more than 1 code of 255 apart (MEASURED). It still needs: `field` in and out;
-`look` with *quick* and *true*, **first**; `like`, `things`, `form` and `fill` as free code from the notes'
-scripts, with one way to load a picture; handles that open in the desktop; programs saved with the
-photograph. *You see:* the `RETOLD` programs become tools you can turn. *Time:* weeks. *Before it ships:* a
-true look equals the export in every bit, and a fresh agent with it beats a fresh agent with section 3
-alone. If not, keep the eye, the fields and the ports.
+in it on test pieces, never more than 1 code of 255 apart (MEASURED). **A test comes first:** a fresh agent
+with steps 1 and 3 alone. Only if the words promise more than that are they made to run: `like`, `things`,
+`form` and `fill` from the notes' scripts, with one way to load a picture; handles in the desktop; programs
+saved with the photograph. *Time:* weeks. *You see:* the `RETOLD` programs become tools you can turn. If
+not, keep the eye, the fields and the ports.
 
 ### Then: the ports, by what they unlock for how little
 
 | Port | Unlocks | You see | Size | Must be measured first |
 | --- | --- | --- | --- | --- |
-| **8. The fold program**: `light`, `vote`, `share`, and fields by name | Focus as a choice, a glow of captured light, pearls in one render | Picture 7, on any stack | The prototype: about 80 lines in the engine's files, 780 new | That restoration, glint layer and clamp can bear a guest: each trusts silently that the sharpest planes won |
-| **9. The window**: the placed planes of a rectangle kept, the fold run again on them alone | Trying an idea on the *stack* as fast as on a picture | A depth of focus that answers while you turn it | 12.6 MB a plane for 1024 x 1024 px | How far a window is from the full render: today 13 % rms |
-| **10. A gain, a mask and a layer inside Develop**, before its tone curve; a drawn-share page beside the light | `gain`, `medium`, `fill`; pictures 6, 11 and 12 under your own Develop | White placed by the animal; the dust line; an outline that shows black legs | A mask is 60 MB at 8 bit | Off equals today's bytes; preview equals export |
-| **11. Several pictures from one pass** | Sharp, soft and glowing versions, all in register | A sheet of six looks from one reading of the files | 3.6 GB on the card each, about 11 ms a plane | That it fits beside the restoration on this card |
-| **12. Own running sums**; **13. placement as a field** | `sums`; a turn, a hair laid straight | Picture 5 on a whole wing; a beetle that turns, made by the fold | About 60 MB for each number a program keeps, and a new kernel; a few kB a plane | How much of each layer is truly known; the lens's own limit, past which a scale becomes a streak |
-| **14. A pass number on every plane** | Lamps and exposures as faders after the capture | Light painted at night over the lamps you had | The extra planes' decoding, and your night | The four lamp frames first |
+| **10. The fold program**: `light`, `vote`, `share`, and fields by name | Focus as a choice, a glow of captured light, pearls in one render | Picture 7, on a four-shot stack, on the card, restoration off | The prototype: about 80 lines in the engine's files, 780 new | That it runs with the haze rule. That restoration and glint layer obey the vote: **the larger half of the work**. That every new text is timed on a small window and refused above a ceiling, with bounds checks on. A program that lifts a plane lifts its noise, and the noise gate is not told |
+| **11. The window**: the placed planes of a rectangle kept, the fold run again on them alone | Trying an idea on the *stack* as fast as on a picture | A depth of focus that answers while you turn it | 12.6 MB a plane for 1024 x 1024 px | How far a window is from the full render: today 13 % rms |
+| **12. A gain, a mask and a layer inside Develop**, before its tone curve; a drawn-share page beside the light | `gain`, `medium`, `fill`; pictures 6, 11 and 12 under your own Develop | White placed by the animal; the dust line; an outline that shows black legs | A mask is 60 MB at 8 bit | Off equals today's bytes; preview equals export |
+| **13. Several pictures from one pass** | Sharp, soft and glowing versions, all in register | A sheet of six looks from one reading of the files | 3.6 GB on the card each, about 11 ms a plane | Two more fit beside the restoration on this card of 32 GB, not on one of 12 |
+| **14. Own running sums**; **15. placement as a field** | `sums`; a turn, a hair laid straight | Picture 5 on a whole wing; a beetle that turns, made by the fold | For picture 5 about 2 GB, and a new kernel; a few kB a plane | How much of each layer is truly known; the lens's own limit, past which a scale becomes a streak |
+| **16. A pass number on every plane** | Lamps and exposures as faders after the capture | Light painted at night over the lamps you had | The extra planes' decoding, and your night | The four lamp frames first |
 
 **What a port is for.** Not for picture 8: a switch does that. It is for a wish that belongs to *one
 photograph*: sharp here, melting there. A switch is one rule for every stack and cannot hold such a wish.
-The finished stack cannot either: its light out of focus is gone. If you want picture 7 soonest, step 8 can
-go before step 7. **Its first step on the bench, days.** The prototype's patch no longer applies to today's
+The finished stack cannot either: its light out of focus is gone. If you want picture 7 soonest, step 10 can
+go before step 9. **Its first step on the bench, days.** The prototype's patch no longer applies to today's
 main. It refuses to run beside the haze rule, and both use the same binding on the card. So: build the port
 again on the engine as it then stands, with the haze rule on; then picture 7 on a second animal, with a
 black ground and the restoration on.
 
 **What stays shut, on purpose:** the noise model, the join of the short exposures, the restoration and the
-glint layer. A guest must not break them. Opened next would be the restoration, so that it obeys a program's
-vote.
-
+glint layer. A guest must not break them. **What may be kept of a stack:** never the whole; all 199 placed
+planes are 144 GB. A program may keep one window of at most 1,536 px square while the picture is open (5.6
+GB for 199 planes), or sums inside the fold. The planes pass one at a time, as today.
 
 ## 13. Known, new, and not known
 
@@ -706,7 +705,7 @@ true bar.
 **Not known, and worth most to find out:**
 1. **Which of these pictures you would keep.** Every judge here was an agent.
 2. **Whether a program finds its own numbers on a new animal.** One look saved the green scarab, dulled two
-   animals and failed on the dragonfly.
+   animals (the weevil was one) and failed on the dragonfly.
 3. **How to tell dirt from animal**, by the plane a speck lies in, by a lamp, or by a trained eye.
 4. **How wrong the form may be** before light on it looks false. The four frames answer it.
 5. **Whether the words help a fresh agent.** The one try so far says no.
@@ -715,5 +714,5 @@ true bar.
 
 Labels: MEASURED (a number from a command named in the note), VERIFIED (read in code or a source), DERIVED,
 ARGUED, UNVERIFIED. Unless a line says otherwise, numbers are MEASURED by the author of the note named. Two
-reviews read this text against the [nine notes](agent-toolbox-3/) and the scripts: one of the expression,
-one of the engine.
+reviews read this text against the [nine notes](agent-toolbox-3/) and the scripts: `review/expression.md`
+and `review/engine.md`.

@@ -1,6 +1,6 @@
 # Agent toolbox 3: old decisions and old names
 
-Two tables for the people who wrote or read the earlier texts. The proposal itself is
+Two tables, and three more pictures, for the people who wrote or read the earlier texts. The proposal itself is
 [agent toolbox 3](../2026-12-agent-toolbox-3.md); sections and pictures below are its own.
 
 ## What became of proposal 2's ten decisions
@@ -38,3 +38,8 @@ The nine notes had about 90 names. Nothing was lost: each became a word, an argu
 | drawing | `frame` -> `trace`; `lay` -> `move`; `split` -> `sizes`; `quote`, `learn` -> `fill`; `cast` -> `reach`; `witness` -> `measure` over the planes; `trial` -> cut a hole, fill it, measure |
 | eye-and-hand | `materials` -> `like` with names; `pieces` -> `things`; `want` -> `aim`; `body` -> `subject`; `ease` -> `medium`; `band` -> `sizes`; `gather` -> `hue`; `cover` -> `fill`; `pool` -> arithmetic |
 | engine-ports | *fold program* -> `fold`; *window tap* -> `field('planes')`; *sister pictures* -> `fold` with a list; *who drew it* -> `field('winner')`; *restore as a tool* -> not opened yet, section 12 |
+
+**More worth opening:** [a dragonfly's wing with 17,641 flakes of dust
+gone](../../../experiments/agent-toolbox-3/material/crops/wing.jpg) · [800 of the weevil's scales laid out by
+colour](../../../experiments/agent-toolbox-3/material/crops/drawer.jpg) · [four moods of one
+beetle](../../../experiments/agent-toolbox-3/tone-and-colour/sternocera-four-aims.jpg)
