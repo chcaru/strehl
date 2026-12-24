@@ -1,0 +1,150 @@
+# Review of the final design: the engine (R5)
+
+Of `docs/proposals/2026-12-agent-toolbox-4.md` and its side files at 1b35b42c7, by a reviewer who had no part in
+any round. Line numbers without a file are the design's. Code is main's unless a branch is named.
+
+## Verdict: FIT AFTER THE CHANGES LISTED
+Most of what it says of today's code is true. It is wrong or silent in the seven places below.
+
+## Findings that matter most
+
+**1. The first example tries the wrong switch** (lines 88 to 93). It opens the Cyphogastra's pit and tries the
+haze rule. That rule acts from the third size of detail upwards (`FINEST = 2`, `pyramid-relative-evidence.rs`);
+the pit's fault lies in the two finest and the last clamp. The lane's record says: "helps the patches, much less
+the pits" (`qf-pitfloor.md`, 4; MEASURED by its author).
+
+**2. The depth brush is refused on all three best masters, and the text calls it today's way** (lines 297, 474;
+wish 17 "tonight"). `coarse-evidence.rs::preflight` and `original_without_rule` refuse every region repair with
+the haze rule (VERIFIED). The rest of the sentence is too dark: the desktop first repairs the painted area alone
+(`app-develop.rs::region_only_source`, `region-only.rs`), and outside it the old bytes stay, restoration
+included (VERIFIED by reading).
+
+**3. A changed engine can alter other pictures through the shared cache.** The desktop gives every render one
+cache folder (`jobs.rs::run_render`). The placement map in it is keyed on folder, settings and a hand-kept
+`SOLVE_GENERATION`, not on the program (`align_cmd.rs::sidecar_path`, `solve_config_key`); nor is the store of
+lens fits, which may stand in for *another* stack's (`optical-cutoffs.rs`) (VERIFIED). So a changed placement
+either reads the old map and does nothing, or leaves its own where the installed engine reads it next: rule 52's
+own incident. Lines 312 and 638 are then false. The cure is a folder for each changed engine.
+
+**4. `--engine` is no beginning for one photograph** (317, 647). It replaces the engine for the whole session:
+`app-station-capture.rs` hands `self.engine` to the checker that follows a capture, and `capture-tools.rs`
+starts the capture page's jobs with it (VERIFIED). S5 must set `RenderRequest.executable` for that photograph's
+stacking and repairs, and leave `App.engine` alone.
+
+**5. A step handed back in the middle has nothing to go on with** (245, 256). The restoration needs the merge's
+two half stacks and single planes at chosen tiles; the glint layer needs its own sum over all planes
+(`optical-restore.rs`, `glint-layer.rs`; VERIFIED). None of it is kept. So "glint layer, restoration and Develop
+go on from it" costs a whole render, and the restoration would judge another's merge by the noise of Strehl's
+own halves.
+
+**6. A rule beside the haze rule needs more than a free place on the card** (291). The exclusion is real
+(`the-hand.patch`; VERIFIED). But the haze rule weighs each plane against the *sharpest* one, known only after
+the last plane (`evidence-slots.rs`). A plane that `vote` silences would still set that mark and push the
+allowed planes down (DERIVED). The vote must act before the evidence is kept (`relative_evidence::Kept::add` and
+its shader), or S3 fails on the legs.
+
+**7. Layers need Python inside the installed desktop, and disk** (324 to 342, 443). No crate links or starts
+Python (VERIFIED by search). A layer at `'picture'` stands above every slider, so by line 342 each drag runs its
+code again. One kept whole-picture float layer is 0.72 GB (DERIVED), for every version of it; question 5's 60 GB
+does not count them.
+
+## "What to type tonight", tried
+
+| Line | Result |
+| --- | --- |
+| master and depth file | MEASURED: 6,336 rows, 9,504 columns, float, -0.26 to 14.2; `np.rot90` stands it up; depth in two pages of 396 x 594 |
+| `develop`, and `layer` as a float TIFF | both true, on a crop of 1,024 px: a layer 1.5 times brighter came out 13.3 codes brighter in the mean; a second run over the same file is refused |
+| `look.py`, `see.py` | both run; `see.py` refuses a float master, as said. **A trap:** `develop` writes a file that lies on its side, and a place outside a file is moved inside without a word (y 5,000 on a file of 1,024 rows: a picture, exit 0). Row 6,575 does not exist in the lying file |
+| `strehl stack ...` | arguments are real (help and `jobs.rs::render_command`). "Under the PC's shared lock" helps nobody: no file of `docs/` or `scripts/` on main says where it is. Not run |
+
+**Fifteen figures by a seeded shuffle** (seed 20261224; the draw covered window, planes, register, Relief,
+judges, scripts, lightness, pits and sizes). Fourteen agree with their records. **One is wrong:** "one whole
+grade 42 s, later 13 s" (600) was tried at 2,250 x 3,000 (`no-kit/log.md`, 11), a ninth of the picture.
+
+## The two prototypes
+
+**`window`: described truly, but for what was not tried.** Its figures are in its logs, all with the haze rule
+off; the one fold logged under it stopped on an error since mended. The same stack's whole renders there took
+108 and 121 s, not "about 50" (MEASURED by its author, busy PC). `strikes` cannot be tried on a window (267): it
+repairs shots as they are decoded (`site-hits.rs`). The recipe's register files it under *merge*; S2 must settle it.
+
+**The recipe: further than the text says.** The black beetle's master came back from its recipe with the
+recorded hash (MEASURED in that lane's ledger, unreviewed). S2's test may be asked of all three animals.
+
+## The first steps under the repository's rules
+
+| Step | What it needs that the row does not say | Its test |
+| --- | --- | --- |
+| **S1** | `w.why` can be put together from what exists: a fold with `--winner`, one `--without clamp`, the least plane. `w.shots` needs the way back through the map | names no figure |
+| **S3** | Finding 6. Its gain shows in a *merge* look only, so rule 57 (a finished picture first) keeps it off main until S4, unless said | "shown before and after" cannot fail |
+| **P1** | A program that stays open (a master is 0.7 GB to load). **And a note of how each master was made:** on main only two of the three switches reach a file beside the picture (`four-shot-groups.json`: haze, strikes), so `renders` would say UNKNOWN. S2 has that note, and the lone builder's list puts S2 fifth | the scarab half fails without it |
+| **P2** | One hook that Develop's view, the export, its preview, HDR and `strehl develop` all pass. An older Strehl that "ignores" the file exports the photograph without its layers and says nothing; `develop_cmd.rs::refuse_silent_drop` is the pattern to follow | good |
+| **M1** | A shot: a hand, or the rig, whose limits come with M3. So it does not "need nothing from anybody" | can fail; good |
+
+## Rule 52's sentence, and a changed engine in the installed desktop
+
+**The sentence is sound in kind.** Naming a window is not a cache hit, and `strehl window` already folds another
+build's window with a note (VERIFIED). **It lacks one thing.** A window holds the other engine's placement,
+decoding, noise and gate thresholds. If the agent's change lies there, the fold shows nothing, and a good cure
+looks like a failed one.
+
+**The rendering is sound under three terms:** a cache folder of its own; that photograph's stacking and repairs
+only; and the built program stays in the house, since it links the LGPL decoder (`docs/raw-decoder-notice.md`).
+Nothing today checks that two programs fit. **Cost** (MEASURED by both lanes, busy PC): about 5 minutes a build
+after a change, 7 to 8 the first time, 18 GB of build folder.
+
+## Exact changes (seventeen)
+
+1. **88 to 92.** The place becomes "`at=(3168, 6575)`", "`w.planes[114]`" becomes "`w.planes[k]`" with the note
+   "k: the plane you find sharp", and the search "`shelf('flat patches in dark skin')`". There the haze rule is
+   on record as the cure.
+2. **126.** Add: "**Stand every file up first** (`np.rot90`): `develop` writes it lying on its side, and a place
+   outside a file is moved inside without a word."
+3. **128.** For "under the PC's shared lock": "through `scripts/bench/render.py fold` on the branch
+   `impl/tb3-recipe`, which waits for the PC's lock and for free memory". **131.** Add: "It needs a program
+   built from that branch, 4 GB for each place, and one whole render."
+4. **215.** For "against about 50 s for a whole render": "against 108 and 121 s for that stack's whole renders
+   on the same busy PC". After "one animal, busy PC)" add: "*Untried:* a fold under the haze rule, which all
+   three best masters carry."
+5. **267 and 276.** "`fold(w, haze='relative-contrast')   # this photograph's recipe, plus one switch`"; and
+   after "another placement": ", the strike rejection (it repairs the shots)".
+6. **291.** After "exactly the best pictures." add: "Sharing the card's memory is not enough. The haze rule
+   measures each plane against the sharpest one, so a plane that your rule silences must be silent there too."
+7. **297.** For "*Today* the depth brush ... (VERIFIED).": "*Today* the depth brush does a first form of this.
+   It refuses a master made with the haze rule, so all three best ones. On others the mended area loses the
+   restoration, and the rest keeps it (VERIFIED)." Wish 17: "tonight, on a master without the haze rule; S4".
+8. **257.** Add: "**What this costs.** The restoration and the glint layer need sums that Strehl makes while the
+   planes pass. So a step handed in before them costs one whole render, and the restoration takes its noise from
+   Strehl's own merge. The mark says so."
+9. **312.** Add: "A changed engine has a cache folder of its own, so that nothing it measured reaches another
+    picture; the placement that the recipe names is copied in. It renders this photograph and nothing else:
+    never a capture. The built program never leaves the house; only the patch may."
+10. **317.** After "with another engine (`--engine`, VERIFIED in `main.rs`)" add: ", but then the capture side
+    uses it too. So the choice belongs to one photograph's render".
+11. **319, 600, 601.** "about 5 minutes a build and 8 for the first, 18 GB while you work (MEASURED, busy PC)";
+    "a grade at a ninth of the pixels, 42 s, later 13 s"; and for "nothing": "a build of 5 minutes".
+12. **342.** Add: "So the desktop needs a Python of its own, which it lacks today. While a slider below a layer
+    is dragged, its last change is laid over and marked *quick*; the code runs when the hand rests. A
+    whole-picture layer keeps 0.7 GB, and counts in question 5."
+13. **643.** S1's test: "A second and a third animal, one with short exposures, **under the haze rule**, agree
+    with their whole renders: no value on the place more than 1 sensor step off; a fault put back on purpose
+    fails that."
+14. **645 and 669.** S3's test: "... and at the twelve known places the pits keep more of the captured grain
+    than today, no hair or spark of the refused rule's list is lost, and the empty rule gives the same bytes."
+    After "(rule 57)": "An instrument that changes no picture, such as a window or a rule nobody uses yet, owes
+    only the same bytes when off."
+15. **647.** S5: "There already": "a render request that names its program". Test: "You flip between *installed*
+    and *changed*, and the installed engine's next stack has the bytes it had before."
+16. **650 and 659.** P1 begins with "a note beside each master of the program and switches that made it (from
+    S2)". In "needs nothing from anybody" drop M1 and add: "M1 can be written at once; its test needs an animal
+    and a yes for the shots." P2's test gains: "an older Strehl or `strehl develop` never exports it without its
+    layers in silence".
+17. **690.** The sentence for rule 52: "A changed engine may fold a window that another engine filled, for a
+    look and never as a cache hit. The look names both programs, and says that placement, decoding, noise and
+    the gate's thresholds are the filler's. A finished picture is always one whole render by one program, with a
+    cache of its own."
+
+## What I could not check
+
+- Nothing was rendered, built or folded, and the desktop was not started; `strehl develop` ran on a crop only.
+- Both prototypes were still being worked on; their state is that of their logs and files when read.
