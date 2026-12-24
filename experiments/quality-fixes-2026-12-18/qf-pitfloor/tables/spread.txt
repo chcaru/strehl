@@ -1,0 +1,13 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/spread.py cyA
+env: 
+cyA glints [(108505, np.int64(465), np.int64(377), 103), (84338, np.int64(407), np.int64(273), 124), (80135, np.int64(456), np.int64(204), 112), (78229, np.int64(480), np.int64(281), 109), (68005, np.int64(466), np.int64(318), 110), (63848, np.int64(452), np.int64(543), 107), (57544, np.int64(400), np.int64(144), 120), (56029, np.int64(425), np.int64(326), 115), (54894, np.int64(581), np.int64(671), 92), (53678, np.int64(431), np.int64(157), 124), (52655, np.int64(373), np.int64(207), 122), (48467, np.int64(249), np.int64(525), 116)]
+planes away: half-light radius px, edge steepness (medians over the glints)
+    0: 4.6  2.40
+    4: 4.7  2.24
+    8: 5.0  1.73
+   12: 5.2  1.27
+   16: 5.8  1.05
+   20: 6.2  0.93
+   24: 6.4  0.88
+
+exit 0  lowest available GB 33.5

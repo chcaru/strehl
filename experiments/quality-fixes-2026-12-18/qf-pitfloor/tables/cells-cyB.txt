@@ -1,0 +1,75 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/cells.py cyB
+env: 
+cyB: 280 cells, 280 can be judged, of these 53 with half or more of the px at the least value today
+  all, 280 cells: median kept/alike | alike better, worse by over 0.05 | worst fall
+    today                   0.98/0.99 |    0    0 |  0.00   (against -)
+    least held              0.98/1.00 |   23    0 | -0.01   (against today)
+    lead, after             0.98/1.00 |   24    0 | -0.00   (against today)
+    least held, 24 off      0.51/0.85 |    0  280 | -0.83   (against today)
+    rule cf                 0.98/1.00 |   18    0 | -0.00   (against today)
+    cf + F5                 0.98/1.00 |    1    0 | -0.00   (against rule cf)
+    cf, least held          0.98/1.00 |    8    0 | -0.01   (against rule cf)
+    cf, lead, after         0.98/1.00 |    8    0 | -0.00   (against rule cf)
+    cf + F5, least held     0.98/1.00 |    8    0 | -0.00   (against rule cf)
+  clamped half or more, 53 cells: median kept/alike | alike better, worse by over 0.05 | worst fall
+    today                   0.81/0.95 |    0    0 |  0.00   (against -)
+    least held              0.89/0.99 |   22    0 | -0.00   (against today)
+    lead, after             0.93/0.99 |   23    0 | -0.00   (against today)
+    least held, 24 off      0.28/0.65 |    0   53 | -0.83   (against today)
+    rule cf                 0.91/0.99 |   18    0 | -0.00   (against today)
+    cf + F5                 0.98/0.99 |    1    0 |  0.00   (against rule cf)
+    cf, least held          0.95/0.99 |    7    0 | -0.00   (against rule cf)
+    cf, lead, after         0.96/0.99 |    7    0 | -0.00   (against rule cf)
+    cf + F5, least held     0.98/1.00 |    7    0 | -0.00   (against rule cf)
+  clamped under a tenth, 148 cells: median kept/alike | alike better, worse by over 0.05 | worst fall
+    today                   0.99/1.00 |    0    0 |  0.00   (against -)
+    least held              0.99/1.00 |    0    0 | -0.00   (against today)
+    lead, after             0.98/1.00 |    0    0 | -0.00   (against today)
+    least held, 24 off      0.56/0.88 |    0  148 | -0.24   (against today)
+    rule cf                 0.99/1.00 |    0    0 | -0.00   (against today)
+    cf + F5                 0.99/1.00 |    0    0 | -0.00   (against rule cf)
+    cf, least held          0.99/1.00 |    0    0 | -0.00   (against rule cf)
+    cf, lead, after         0.98/1.00 |    0    0 | -0.00   (against rule cf)
+    cf + F5, least held     0.99/1.00 |    0    0 | -0.00   (against rule cf)
+  coarse depth within 4 planes of the pair, 245 cells: median kept/alike | alike better, worse by over 0.05 | worst fall
+    today                   0.98/1.00 |    0    0 |  0.00   (against -)
+    least held              0.98/1.00 |   23    0 | -0.00   (against today)
+    lead, after             0.98/1.00 |   24    0 | -0.00   (against today)
+    least held, 24 off      0.53/0.86 |    0  245 | -0.83   (against today)
+    rule cf                 0.98/1.00 |   18    0 | -0.00   (against today)
+    cf + F5                 0.99/1.00 |    1    0 | -0.00   (against rule cf)
+    cf, least held          0.98/1.00 |    8    0 | -0.00   (against rule cf)
+    cf, lead, after         0.98/1.00 |    8    0 | -0.00   (against rule cf)
+    cf + F5, least held     0.99/1.00 |    8    0 | -0.00   (against rule cf)
+  half or more of the px within 40 px of light 10 times the cell's own, 209 cells: median kept/alike | alike better, worse by over 0.05 | worst fall
+    today                   0.97/0.99 |    0    0 |  0.00   (against -)
+    least held              0.97/1.00 |   20    0 | -0.01   (against today)
+    lead, after             0.97/1.00 |   21    0 | -0.00   (against today)
+    least held, 24 off      0.50/0.84 |    0  209 | -0.83   (against today)
+    rule cf                 0.98/1.00 |   16    0 | -0.00   (against today)
+    cf + F5                 0.98/1.00 |    1    0 | -0.00   (against rule cf)
+    cf, least held          0.98/1.00 |    7    0 | -0.01   (against rule cf)
+    cf, lead, after         0.98/1.00 |    7    0 | -0.00   (against rule cf)
+    cf + F5, least held     0.98/1.00 |    7    0 | -0.00   (against rule cf)
+  the same, and clamped half or more, 50 cells: median kept/alike | alike better, worse by over 0.05 | worst fall
+    today                   0.81/0.95 |    0    0 |  0.00   (against -)
+    least held              0.89/0.99 |   20    0 | -0.00   (against today)
+    lead, after             0.93/0.99 |   21    0 | -0.00   (against today)
+    least held, 24 off      0.28/0.65 |    0   50 | -0.83   (against today)
+    rule cf                 0.91/0.99 |   16    0 | -0.00   (against today)
+    cf + F5                 0.97/0.99 |    1    0 |  0.00   (against rule cf)
+    cf, least held          0.95/0.99 |    7    0 | -0.00   (against rule cf)
+    cf, lead, after         0.96/0.99 |    7    0 | -0.00   (against rule cf)
+    cf + F5, least held     0.97/1.00 |    7    0 | -0.00   (against rule cf)
+  ground: 11801 px, by a rim 4017 px; light DN, median and 99 %, all then by a rim
+    today                    16.7   31.1     14.0   26.0
+    least held               16.8   32.6     14.0   31.0
+    lead, after              17.0   32.8     14.0   32.0
+    least held, 24 off       31.0  110.0     55.0  126.8
+    rule cf                  16.5   31.0     13.0   26.0
+    cf + F5                  16.6   31.2     13.8   27.0
+    cf, least held           16.5   32.5     13.0   31.0
+    cf, lead, after          17.0   32.6     14.0   32.0
+    cf + F5, least held      16.7   32.5     14.0   31.0
+
+exit 0  lowest available GB 33.0

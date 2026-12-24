@@ -1,0 +1,26 @@
+beP: replay against the engine, 99 %: 2.76 DN; ground 25388 px
+  engine               holds   6 of 142, grain  0.23 r 0.70 light 0.77 | lost: kept   0 better   0 worse | all 730: kept   0 better   0 worse, alike   0 better   0 worse
+                       P1 0.38/0.73  P2 0.63/0.87 | ground mean 6.77, 99 % 25.0
+  today                holds   6 of 142, grain  0.23 r 0.70 light 0.77 | lost: kept   0 better   0 worse | all 730: kept   0 better   0 worse, alike   0 better   0 worse
+                       P1 0.38/0.73  P2 0.63/0.87 | ground mean 6.69, 99 % 24.9
+  rule cf              holds  76 of 142, grain  0.78 r 0.91 light 0.91 | lost: kept 122 better   0 worse | all 730: kept 211 better   6 worse, alike 180 better   1 worse
+                       P1 0.49/0.80  P2 0.69/0.86 | ground mean 7.79, 99 % 32.4
+  cf, scales           holds 109 of 142, grain  0.90 r 0.97 light 1.00 | lost: kept 136 better   0 worse | all 730: kept 243 better   6 worse, alike 191 better   5 worse
+                       P1 0.77/0.88  P2 0.76/0.82 | ground mean 9.55, 99 % 34.4
+  cf, scales sure      holds 112 of 142, grain  0.90 r 0.97 light 0.98 | lost: kept 136 better   0 worse | all 730: kept 243 better   5 worse, alike 189 better   5 worse
+                       P1 0.77/0.88  P2 0.76/0.82 | ground mean 7.99, 99 % 34.4
+  cf, scales sure 96 off holds  55 of 142, grain  0.74 r 0.80 light 3.09 | lost: kept  47 better  62 worse | all 730: kept  76 better 412 worse, alike  72 better 403 worse
+                       P1 0.58/0.79  P2 0.64/0.80 | ground mean 46.68, 99 % 213.0
+  cf from 1            holds 112 of 142, grain  0.99 r 0.97 light 0.98 | lost: kept 133 better   0 worse | all 730: kept 244 better   5 worse, alike 208 better   2 worse
+                       P1 0.65/0.81  P2 0.77/0.87 | ground mean 7.99, 99 % 36.5
+  cf from 0            holds 113 of 142, grain  0.99 r 0.98 light 0.98 | lost: kept 133 better   0 worse | all 730: kept 245 better   5 worse, alike 210 better   1 worse
+                       P1 0.65/0.81  P2 0.77/0.87 | ground mean 7.96, 99 % 35.6
+  cf from 1, F5        holds 131 of 142, grain  1.01 r 0.99 light 1.00 | lost: kept 138 better   0 worse | all 730: kept 259 better   4 worse, alike 247 better   1 worse
+                       P1 0.82/0.88  P2 0.79/0.89 | ground mean 7.75, 99 % 35.6
+  cf from 1, foreign .03 holds 122 of 142, grain  1.00 r 0.98 light 0.98 | lost: kept 134 better   0 worse | all 730: kept 247 better   5 worse, alike 228 better   1 worse
+                       P1 0.66/0.81  P2 0.76/0.88 | ground mean 7.74, 99 % 35.6
+  cf, sure, foreign .03 holds 132 of 142, grain  1.00 r 0.99 light 0.99 | lost: kept 138 better   0 worse | all 730: kept 253 better   5 worse, alike 232 better   1 worse
+                       P1 0.79/0.88  P2 0.76/0.85 | ground mean 7.83, 99 % 35.6
+  cf 1, sure, foreign .03 holds 134 of 142, grain  1.01 r 0.99 light 1.00 | lost: kept 139 better   0 worse | all 730: kept 260 better   5 worse, alike 235 better   1 worse
+                       P1 0.84/0.89  P2 0.79/0.85 | ground mean 7.83, 99 % 35.6
+  (peak 1.9 GB)

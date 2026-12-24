@@ -1,0 +1,36 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/edges.py beP
+env: 
+beP: invented edges; excess step a px, today: median over them
+  P1: 42 of 8391 dark px, bar 0.020, median excess 0.035
+  P2: 216 of 7184 dark px, bar 0.060, median excess 0.094
+WHERE: share of the invented edges within 2 px of the map's borders / of all dark px (ratio); ratio with the map moved 16 px right, left
+  clamped area            P1 0.00/0.00 ( 0.0)  0.0  0.0 | P2 0.73/0.62 ( 1.2)  0.9  1.1
+  least plane, clamped    P1 0.93/0.88 ( 1.1)  1.0  1.0 | P2 0.58/0.69 ( 0.8)  0.8  0.8
+  no evidence, scale 0    P1 0.00/0.00 ( 0.0)  0.0  0.0 | P2 0.00/0.00 ( 0.0)  0.0  0.0
+  winner, scale 0         P1 0.05/0.27 ( 0.2)  0.0  0.0 | P2 0.00/0.12 ( 0.0)  0.4  0.1
+  winner, scale 1         P1 0.55/0.21 ( 2.6)  1.0  0.6 | P2 0.00/0.17 ( 0.0)  0.9  0.7
+  winner, scale 2         P1 0.00/0.00 ( 0.0)  0.0  0.0 | P2 0.15/0.19 ( 0.8)  0.6  0.6
+  winner, scale 3         P1 0.00/0.17 ( 0.0)  0.0  0.3 | P2 0.07/0.08 ( 0.9)  1.0  0.4
+  winner, scale 4         P1 0.12/0.19 ( 0.6)  0.9  1.2 | P2 0.00/0.00 ( 0.0)  0.0  0.0
+  winner, scale 5         P1 0.00/0.00 ( 0.0)  0.0  0.0 | P2 0.00/0.00 ( 0.0)  0.0  0.0
+  winner, scale 6         P1 0.00/0.00 ( 0.0)  0.0  0.0 | P2 0.00/0.00 ( 0.0)  0.0  0.0
+WHAT: excess left at the same px, share of today's; px over today's bar in this arm, share of today's count
+  today                       P1  1.00  1.00 | P2  1.00  1.00
+  gate off                    P1  1.00  1.00 | P2  1.00  1.00
+  lift off                    P1  1.00  1.00 | P2  1.01  1.01
+  round                       P1  1.00  1.00 | P2  1.05  1.07
+  p half                      P1  1.00  1.00 | P2  0.82  0.78
+  roll 16                     P1  1.43 95.71 | P2  0.76  1.81
+  no last clamp               P1 -1.72 105.81 | P2  1.21  3.08
+  clamp near depth            P1  1.50 15.50 | P2  0.99  1.02
+  least held                  P1  1.50 15.50 | P2  0.99  1.02
+  fall                        P1  1.00  1.00 | P2  1.02  1.12
+  rule cf                     P1  1.24 18.81 | P2  1.25  1.76
+  depth 01                    P1  2.27 40.05 | P2  0.51  1.35
+  depth 01, 24 off            P1 -0.47 21.74 | P2 -2.92  2.49
+  rule cf + floor             P1  2.86 58.31 | P2  1.25  2.31
+  rule cf + floor, clamp near P1  2.85 57.90 | P2  1.25  2.30
+  truth all                   P1  2.20 61.93 | P2  0.43  1.50
+  grid moved                  P1  1.00  1.00 | P2  1.03  1.06
+
+exit 0  lowest available GB 22.7

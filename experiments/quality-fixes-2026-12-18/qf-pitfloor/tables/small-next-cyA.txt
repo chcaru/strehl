@@ -1,0 +1,31 @@
+cyA cells 145 arms: today, rule cf, cf from 1, cf 1, sure, cf 1, sure, F5, all, foreign .03, all, foreign .1
+  calm today          change % of light: median  4.00 most  20.73 | noise over the rule's: median 1.01 most 1.20
+  calm rule cf        change % of light: median  0.00 most   0.00 | noise over the rule's: median 1.00 most 1.00
+  calm cf from 1      change % of light: median  2.26 most  13.88 | noise over the rule's: median 1.00 most 1.06
+  calm cf 1, sure     change % of light: median  2.54 most  14.18 | noise over the rule's: median 1.00 most 1.01
+  calm cf 1, sure, F5 change % of light: median  3.01 most  14.55 | noise over the rule's: median 0.99 most 1.00
+  calm all, foreign .03 change % of light: median  2.54 most  14.35 | noise over the rule's: median 1.00 most 1.01
+  calm all, foreign .1 change % of light: median  2.54 most  14.42 | noise over the rule's: median 1.00 most 1.01
+  busy today          change % of light: median  4.67 most   8.33 | noise over the rule's: median 1.01 most 1.08
+  busy rule cf        change % of light: median  0.00 most   0.00 | noise over the rule's: median 1.00 most 1.00
+  busy cf from 1      change % of light: median  7.06 most  13.73 | noise over the rule's: median 0.99 most 1.05
+  busy cf 1, sure     change % of light: median  7.76 most  16.10 | noise over the rule's: median 0.93 most 1.00
+  busy cf 1, sure, F5 change % of light: median  8.80 most  17.67 | noise over the rule's: median 0.86 most 0.98
+  busy all, foreign .03 change % of light: median  7.87 most  16.68 | noise over the rule's: median 0.93 most 1.01
+  busy all, foreign .1 change % of light: median  8.01 most  17.15 | noise over the rule's: median 0.93 most 1.00
+  bright things: 9622, real by the planes 9569, of these over 8 planes from the coarse depth 59
+    today          all real: under 0.9: 1171 (12.2 %), under 0.7:  616 ( 6.4 %) | far ones: under 0.9:   13 (22.0 %), under 0.7:    5 ( 8.5 %)
+    rule cf        all real: under 0.9:    0 ( 0.0 %), under 0.7:    0 ( 0.0 %) | far ones: under 0.9:    0 ( 0.0 %), under 0.7:    0 ( 0.0 %)
+    cf from 1      all real: under 0.9:  115 ( 1.2 %), under 0.7:   17 ( 0.2 %) | far ones: under 0.9:    1 ( 1.7 %), under 0.7:    1 ( 1.7 %)
+    cf 1, sure     all real: under 0.9:   82 ( 0.9 %), under 0.7:    4 ( 0.0 %) | far ones: under 0.9:    1 ( 1.7 %), under 0.7:    1 ( 1.7 %)
+    cf 1, sure, F5 all real: under 0.9:   87 ( 0.9 %), under 0.7:    4 ( 0.0 %) | far ones: under 0.9:    7 (11.9 %), under 0.7:    1 ( 1.7 %)
+    all, foreign .03 all real: under 0.9:   80 ( 0.8 %), under 0.7:    4 ( 0.0 %) | far ones: under 0.9:    1 ( 1.7 %), under 0.7:    1 ( 1.7 %)
+    all, foreign .1 all real: under 0.9:   77 ( 0.8 %), under 0.7:    4 ( 0.0 %) | far ones: under 0.9:    1 ( 1.7 %), under 0.7:    1 ( 1.7 %)
+  dark things: 2615, real by the planes 2570, of these over 8 planes from the coarse depth 17
+    today          all real: under 0.9:  502 (19.5 %), under 0.7:  185 ( 7.2 %) | far ones: under 0.9:    8 (47.1 %), under 0.7:    3 (17.6 %)
+    rule cf        all real: under 0.9:    0 ( 0.0 %), under 0.7:    0 ( 0.0 %) | far ones: under 0.9:    0 ( 0.0 %), under 0.7:    0 ( 0.0 %)
+    cf from 1      all real: under 0.9:   35 ( 1.4 %), under 0.7:    5 ( 0.2 %) | far ones: under 0.9:    2 (11.8 %), under 0.7:    1 ( 5.9 %)
+    cf 1, sure     all real: under 0.9:   44 ( 1.7 %), under 0.7:    7 ( 0.3 %) | far ones: under 0.9:    2 (11.8 %), under 0.7:    0 ( 0.0 %)
+    cf 1, sure, F5 all real: under 0.9:   44 ( 1.7 %), under 0.7:    5 ( 0.2 %) | far ones: under 0.9:    3 (17.6 %), under 0.7:    0 ( 0.0 %)
+    all, foreign .03 all real: under 0.9:   46 ( 1.8 %), under 0.7:    5 ( 0.2 %) | far ones: under 0.9:    2 (11.8 %), under 0.7:    0 ( 0.0 %)
+    all, foreign .1 all real: under 0.9:   46 ( 1.8 %), under 0.7:    7 ( 0.3 %) | far ones: under 0.9:    2 (11.8 %), under 0.7:    0 ( 0.0 %)

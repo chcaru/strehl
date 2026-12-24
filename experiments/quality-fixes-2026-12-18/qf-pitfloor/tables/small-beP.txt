@@ -1,0 +1,43 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/small.py beP
+env: 
+beP cells 110 arms: today, rule cf, cf + floor, cf + F5, cf + F5 far 8, cf, held, cf, least held, cf + F5, least held, cf, near 8
+  calm today          change % of light: median 23.58 most  62.32 | noise over the rule's: median 0.98 most 1.03
+  calm rule cf        change % of light: median  0.00 most   0.00 | noise over the rule's: median 1.00 most 1.00
+  calm cf + floor     change % of light: median 27.31 most  38.49 | noise over the rule's: median 0.96 most 1.13
+  calm cf + F5        change % of light: median 26.85 most  38.49 | noise over the rule's: median 0.95 most 1.13
+  calm cf + F5 far 8  change % of light: median 23.82 most  37.12 | noise over the rule's: median 0.97 most 1.18
+  calm cf, held       change % of light: median 16.33 most  29.60 | noise over the rule's: median 0.98 most 1.04
+  calm cf, least held change % of light: median  8.82 most  16.37 | noise over the rule's: median 1.01 most 1.04
+  calm cf + F5, least held change % of light: median 27.01 most  38.64 | noise over the rule's: median 0.97 most 1.10
+  calm cf, near 8     change % of light: median 21.75 most  38.56 | noise over the rule's: median 0.95 most 1.20
+  busy today          change % of light: median  8.38 most  23.55 | noise over the rule's: median 1.00 most 1.04
+  busy rule cf        change % of light: median  0.00 most   0.00 | noise over the rule's: median 1.00 most 1.00
+  busy cf + floor     change % of light: median  5.47 most  15.93 | noise over the rule's: median 0.97 most 1.01
+  busy cf + F5        change % of light: median  5.09 most  15.59 | noise over the rule's: median 0.97 most 1.01
+  busy cf + F5 far 8  change % of light: median  4.07 most  14.42 | noise over the rule's: median 1.00 most 1.01
+  busy cf, held       change % of light: median  3.98 most  19.59 | noise over the rule's: median 0.98 most 1.02
+  busy cf, least held change % of light: median  3.75 most  17.29 | noise over the rule's: median 1.00 most 1.02
+  busy cf + F5, least held change % of light: median  6.23 most  22.93 | noise over the rule's: median 0.96 most 1.02
+  busy cf, near 8     change % of light: median  5.18 most  24.71 | noise over the rule's: median 0.99 most 1.00
+  bright things: 7529, real by the planes 6867, of these over 8 planes from the coarse depth 51
+    today          all real: under 0.9: 2334 (34.0 %), under 0.7: 1640 (23.9 %) | far ones: under 0.9:   10 (19.6 %), under 0.7:    6 (11.8 %)
+    rule cf        all real: under 0.9:    0 ( 0.0 %), under 0.7:    0 ( 0.0 %) | far ones: under 0.9:    0 ( 0.0 %), under 0.7:    0 ( 0.0 %)
+    cf + floor     all real: under 0.9:  146 ( 2.1 %), under 0.7:   20 ( 0.3 %) | far ones: under 0.9:   10 (19.6 %), under 0.7:    2 ( 3.9 %)
+    cf + F5        all real: under 0.9:  132 ( 1.9 %), under 0.7:   17 ( 0.2 %) | far ones: under 0.9:    3 ( 5.9 %), under 0.7:    1 ( 2.0 %)
+    cf + F5 far 8  all real: under 0.9:  119 ( 1.7 %), under 0.7:   14 ( 0.2 %) | far ones: under 0.9:    2 ( 3.9 %), under 0.7:    1 ( 2.0 %)
+    cf, held       all real: under 0.9:  231 ( 3.4 %), under 0.7:   69 ( 1.0 %) | far ones: under 0.9:   50 (98.0 %), under 0.7:   50 (98.0 %)
+    cf, least held all real: under 0.9:  151 ( 2.2 %), under 0.7:   16 ( 0.2 %) | far ones: under 0.9:   31 (60.8 %), under 0.7:   12 (23.5 %)
+    cf + F5, least held all real: under 0.9:  231 ( 3.4 %), under 0.7:   31 ( 0.5 %) | far ones: under 0.9:   30 (58.8 %), under 0.7:   12 (23.5 %)
+    cf, near 8     all real: under 0.9:  168 ( 2.4 %), under 0.7:   65 ( 0.9 %) | far ones: under 0.9:   49 (96.1 %), under 0.7:   49 (96.1 %)
+  dark things: 901, real by the planes 722, of these over 8 planes from the coarse depth 15
+    today          all real: under 0.9:  277 (38.4 %), under 0.7:  166 (23.0 %) | far ones: under 0.9:    2 (13.3 %), under 0.7:    0 ( 0.0 %)
+    rule cf        all real: under 0.9:    0 ( 0.0 %), under 0.7:    0 ( 0.0 %) | far ones: under 0.9:    0 ( 0.0 %), under 0.7:    0 ( 0.0 %)
+    cf + floor     all real: under 0.9:   71 ( 9.8 %), under 0.7:   17 ( 2.4 %) | far ones: under 0.9:    3 (20.0 %), under 0.7:    1 ( 6.7 %)
+    cf + F5        all real: under 0.9:   69 ( 9.6 %), under 0.7:   18 ( 2.5 %) | far ones: under 0.9:    2 (13.3 %), under 0.7:    1 ( 6.7 %)
+    cf + F5 far 8  all real: under 0.9:   62 ( 8.6 %), under 0.7:   14 ( 1.9 %) | far ones: under 0.9:    1 ( 6.7 %), under 0.7:    0 ( 0.0 %)
+    cf, held       all real: under 0.9:   80 (11.1 %), under 0.7:   43 ( 6.0 %) | far ones: under 0.9:   15 (100.0 %), under 0.7:   14 (93.3 %)
+    cf, least held all real: under 0.9:   24 ( 3.3 %), under 0.7:   11 ( 1.5 %) | far ones: under 0.9:    8 (53.3 %), under 0.7:    5 (33.3 %)
+    cf + F5, least held all real: under 0.9:   79 (10.9 %), under 0.7:   21 ( 2.9 %) | far ones: under 0.9:    9 (60.0 %), under 0.7:    5 (33.3 %)
+    cf, near 8     all real: under 0.9:   74 (10.2 %), under 0.7:   21 ( 2.9 %) | far ones: under 0.9:   15 (100.0 %), under 0.7:   12 (80.0 %)
+
+exit 0  lowest available GB 33.7

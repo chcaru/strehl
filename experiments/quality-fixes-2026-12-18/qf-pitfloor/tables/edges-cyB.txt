@@ -1,0 +1,34 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/edges.py cyB
+env: 
+cyB: invented edges; excess step a px, today: median over them
+  F1: 1 of 8621 dark px, bar 0.020, median excess 0.025
+WHERE: share of the invented edges within 2 px of the map's borders / of all dark px (ratio); ratio with the map moved 16 px right, left
+  clamped area            F1 0.00/0.31 ( 0.0)  0.0  0.0
+  least plane, clamped    F1 0.00/0.77 ( 0.0)  0.0  0.0
+  no evidence, scale 0    F1 0.00/0.00 ( 0.0)  0.0  0.0
+  winner, scale 0         F1 0.00/0.01 ( 0.0)  0.0  0.0
+  winner, scale 1         F1 0.00/0.24 ( 0.0)  0.0  0.0
+  winner, scale 2         F1 0.00/0.39 ( 0.0)  0.0  0.0
+  winner, scale 3         F1 0.00/0.25 ( 0.0)  0.0  0.0
+  winner, scale 4         F1 0.00/0.00 ( 0.0)  0.0  0.0
+  winner, scale 5         F1 0.00/0.00 ( 0.0)  0.0  0.0
+  winner, scale 6         F1 0.00/0.00 ( 0.0)  0.0  0.0
+WHAT: excess left at the same px, share of today's; px over today's bar in this arm, share of today's count
+  today                       F1  1.00  1.00
+  gate off                    F1  1.00  1.00
+  lift off                    F1  0.98  1.00
+  round                       F1  1.05  1.00
+  p half                      F1 -0.98  0.00
+  roll 16                     F1  1.06  3.00
+  no last clamp               F1  1.00 688.00
+  clamp near depth            F1  0.97 79.00
+  fall                        F1  1.00  1.00
+  rule cf                     F1  0.90 324.00
+  depth 01                    F1  1.37 435.00
+  depth 01, 24 off            F1 -40.54 266.00
+  rule cf + floor             F1  0.90 534.00
+  rule cf + floor, clamp near F1  0.90 534.00
+  truth all                   F1  2.03 508.00
+  grid moved                  F1  0.92  1.00
+
+exit 0  lowest available GB 33.4

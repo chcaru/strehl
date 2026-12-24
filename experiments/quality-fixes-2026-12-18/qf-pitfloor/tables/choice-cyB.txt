@@ -1,0 +1,20 @@
+cyB: replay against the engine, 99 %: 2.25 DN; ground 0 px
+  engine               holds   0 of  16, grain  0.32 r 0.81 light 0.82 | lost: kept   0 better   0 worse | all 484: kept   0 better   0 worse, alike   0 better   0 worse
+                       F1 0.70/0.90 | ground mean -1.00, 99 % -1.0
+  today                holds   0 of  16, grain  0.32 r 0.81 light 0.82 | lost: kept   0 better   0 worse | all 484: kept   0 better   0 worse, alike   0 better   0 worse
+                       F1 0.70/0.90 | ground mean -1.00, 99 % -1.0
+  rule cf              holds  11 of  16, grain  0.80 r 0.97 light 0.90 | lost: kept  15 better   0 worse | all 484: kept  28 better   0 worse, alike  22 better   0 worse
+                       F1 0.98/0.99 | ground mean -1.00, 99 % -1.0
+  cf from 1            holds  15 of  16, grain  0.98 r 1.00 light 0.98 | lost: kept  15 better   0 worse | all 484: kept  38 better   0 worse, alike  23 better   0 worse
+                       F1 0.99/0.99 | ground mean -1.00, 99 % -1.0
+  cf 1, sure           holds  16 of  16, grain  0.98 r 1.00 light 0.99 | lost: kept  16 better   0 worse | all 484: kept  44 better   0 worse, alike  26 better   0 worse
+                       F1 0.99/0.99 | ground mean -1.00, 99 % -1.0
+  cf 1, sure, F5       holds  16 of  16, grain  0.99 r 1.00 light 1.00 | lost: kept  16 better   0 worse | all 484: kept  44 better   0 worse, alike  26 better   0 worse
+                       F1 0.99/0.99 | ground mean -1.00, 99 % -1.0
+  all, foreign .03     holds  16 of  16, grain  0.98 r 1.00 light 0.99 | lost: kept  16 better   0 worse | all 484: kept  44 better   0 worse, alike  26 better   0 worse
+                       F1 0.99/0.99 | ground mean -1.00, 99 % -1.0
+  all, foreign .01     holds  16 of  16, grain  0.98 r 1.00 light 0.99 | lost: kept  16 better   0 worse | all 484: kept  44 better   0 worse, alike  26 better   0 worse
+                       F1 0.99/0.99 | ground mean -1.00, 99 % -1.0
+  all, foreign .1      holds  16 of  16, grain  0.98 r 1.00 light 1.00 | lost: kept  16 better   0 worse | all 484: kept  44 better   0 worse, alike  26 better   0 worse
+                       F1 0.99/0.99 | ground mean -1.00, 99 % -1.0
+  (peak 1.7 GB)

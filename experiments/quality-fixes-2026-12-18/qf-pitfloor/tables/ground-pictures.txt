@@ -1,0 +1,16 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/ground.py pictures C:/strehl-scratch/impl/qf-c26/package/c26/strehl-cli.exe G:/strehl-work/agent-develop-sternocera/rec-b1.json G:/strehl-work/agent-develop-sternocera/rec-b2.json
+env: 
+the engine's finished picture, its own ground key
+  off                  black 0.8391, 99.9 %  1197, most  3261 | black 0.9793, 99.9 %   468, most  2300 | black 0.9987, 99.9 %    20, most   388 | black 0.9998, 99.9 %     0, most  1788
+  relative             black 0.8376, 99.9 %  1197, most  3266 | black 0.9795, 99.9 %   453, most  2306 | black 0.9987, 99.9 %    18, most   389 | black 0.9998, 99.9 %     0, most  1788
+  relative-contrast    black 0.8369, 99.9 %  1196, most  3266 | black 0.9794, 99.9 %   452, most  2304 | black 0.9987, 99.9 %    18, most   389 | black 0.9998, 99.9 %     0, most  1788
+developed by rec-b1.json
+  off                  black 0.8477, 99.9 % 15387, most 24338 | black 0.9807, 99.9 %  8700, most 19416 | black 0.9988, 99.9 %   250, most  6973 | black 0.9998, 99.9 %     0, most 11678
+  relative             black 0.8463, 99.9 % 15396, most 24363 | black 0.9809, 99.9 %  8497, most 19439 | black 0.9988, 99.9 %   184, most  6951 | black 0.9998, 99.9 %     0, most 11686
+  relative-contrast    black 0.8457, 99.9 % 15382, most 24362 | black 0.9809, 99.9 %  8473, most 19434 | black 0.9988, 99.9 %   185, most  6952 | black 0.9998, 99.9 %     0, most 11693
+developed by rec-b2.json
+  off                  black 0.8475, 99.9 % 23182, most 36905 | black 0.9807, 99.9 % 14306, most 29130 | black 0.9988, 99.9 %   477, most 12030 | black 0.9998, 99.9 %     0, most 19826
+  relative             black 0.8461, 99.9 % 23160, most 36919 | black 0.9809, 99.9 % 14044, most 29155 | black 0.9988, 99.9 %   349, most 11993 | black 0.9998, 99.9 %     0, most 19842
+  relative-contrast    black 0.8455, 99.9 % 23114, most 36919 | black 0.9808, 99.9 % 14015, most 29151 | black 0.9988, 99.9 %   350, most 11995 | black 0.9998, 99.9 %     0, most 19855
+
+exit 0  lowest available GB 25.2
