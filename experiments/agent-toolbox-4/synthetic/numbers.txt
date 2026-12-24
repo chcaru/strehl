@@ -1,0 +1,72 @@
+== middle.py
+segment lengths L [197. 190. 159.  47. 347. 113.] R [193. 186. 157.  78. 414. 147.] tibia 1195.0 1300.0
+stump only: scale 0.919
+two points: scale 0.916
+gain by the tibiae [0.82 0.99 1.15]
+gain by the truth [1.22 1.36 1.07]
+covered, nothing drawn             outline shared 0.00 light r, blur 0 0.00 light r, blur 4 0.00 light r, blur 16 -0.04 light r, blur 48 -0.13 median L* 31.1>10.0 mean dE there 40.69 grain x1000 9.8>nan
+truth moved 1 px both ways         outline shared 0.99 light r, blur 0 0.96 light r, blur 4 1.00 light r, blur 16 1.00 light r, blur 48 1.00 median L* 31.1>31.1 mean dE there 6.51 grain x1000 9.8>9.8
+truth moved 3 px both ways         outline shared 0.96 light r, blur 0 0.83 light r, blur 4 0.97 light r, blur 16 1.00 light r, blur 48 1.00 median L* 31.1>31.1 mean dE there 13.84 grain x1000 9.8>9.8
+truth moved 10 px both ways        outline shared 0.90 light r, blur 0 0.55 light r, blur 4 0.76 light r, blur 16 0.95 light r, blur 48 0.99 median L* 31.1>31.2 mean dE there 23.13 grain x1000 9.8>9.8
+truth moved 30 px both ways        outline shared 0.80 light r, blur 0 0.24 light r, blur 4 0.36 light r, blur 16 0.69 light r, blur 48 0.92 median L* 31.1>31.2 mean dE there 31.56 grain x1000 9.8>9.9
+stump                              outline shared 0.12 light r, blur 0 -0.41 light r, blur 4 -0.48 light r, blur 16 -0.56 light r, blur 48 -0.62 median L* 31.1>24.1 mean dE there 37.83 grain x1000 9.8>9.8
+two points                         outline shared 0.61 light r, blur 0 -0.09 light r, blur 4 -0.09 light r, blur 16 0.04 light r, blur 48 0.41 median L* 31.1>24.2 mean dE there 36.97 grain x1000 9.8>9.8
+joints                             outline shared 0.82 light r, blur 0 0.25 light r, blur 4 0.34 light r, blur 16 0.50 light r, blur 48 0.77 median L* 31.1>23.9 mean dE there 27.98 grain x1000 9.8>9.3
+joints+claw                        outline shared 0.83 light r, blur 0 0.26 light r, blur 4 0.37 light r, blur 16 0.54 light r, blur 48 0.79 median L* 31.1>23.6 mean dE there 27.69 grain x1000 9.8>9.5
+joints, tibia light                outline shared 0.83 light r, blur 0 0.26 light r, blur 4 0.36 light r, blur 16 0.54 light r, blur 48 0.79 median L* 31.1>23.0 mean dE there 28.01 grain x1000 9.8>9.5
+joints, true light                 outline shared 0.83 light r, blur 0 0.26 light r, blur 4 0.37 light r, blur 16 0.54 light r, blur 48 0.80 median L* 31.1>26.7 mean dE there 28.89 grain x1000 9.8>9.3
+
+== front.py
+F [159. 191. 159.  81. 378. 161.]
+LF [139. 162. 164.]
+RM [193. 186. 157.  78. 414. 147.]
+LM [197. 190. 159.  47. 347. 113.]
+truth moved 3 px both ways         outline shared 0.96 light r, blur 0 0.77 light r, blur 4 0.95 light r, blur 16 0.99 light r, blur 48 1.00 median L* 27.6>27.6 mean dE there 15.59 grain x1000 9.9>9.9
+truth moved 10 px both ways        outline shared 0.89 light r, blur 0 0.43 light r, blur 4 0.63 light r, blur 16 0.90 light r, blur 48 0.98 median L* 27.6>27.6 mean dE there 25.41 grain x1000 9.9>9.9
+truth moved 30 px both ways        outline shared 0.74 light r, blur 0 0.05 light r, blur 4 0.10 light r, blur 16 0.48 light r, blur 48 0.87 median L* 27.6>27.4 mean dE there 34.98 grain x1000 9.9>9.8
+its twin, a torn stump             outline shared 0.50 light r, blur 0 -0.10 light r, blur 4 -0.11 light r, blur 16 -0.03 light r, blur 48 0.26 median L* 27.6>29.7 mean dE there 36.91 grain x1000 9.9>8.8
+right middle, joints               outline shared 0.74 light r, blur 0 0.07 light r, blur 4 0.11 light r, blur 16 0.31 light r, blur 48 0.64 median L* 27.6>31.2 mean dE there 32.97 grain x1000 9.9>10.5
+left middle mirrored               outline shared 0.69 light r, blur 0 -0.10 light r, blur 4 -0.12 light r, blur 16 -0.01 light r, blur 48 0.40 median L* 27.6>23.3 mean dE there 34.23 grain x1000 9.9>10.1
+right middle, two points           outline shared 0.65 light r, blur 0 -0.09 light r, blur 4 -0.10 light r, blur 16 -0.00 light r, blur 48 0.31 median L* 27.6>31.0 mean dE there 37.05 grain x1000 9.9>10.4
+
+== left.py
+segment 2, mean of the logarithm, left over right: [0.98 0.88 1.52] median [0.99 0.81 1.49]
+pixels changed 134912 scale of the map 0.9720609717359318 grain x1000 left 9.187261 drawn 10.930952
+
+== finger.py
+                                       L5 L50 L95 chroma orange% | detail 1 2 4 8 16
+right middle, captured                 [ 5.2 31.1 66.3 15.5 19.5  2.5  3.   4.2  4.9  5.2] | from right middle 0.00 from right front 0.68
+left middle, captured                  [ 5.1 24.  63.5 12.5 16.   2.6  3.2  4.3  4.7  4.8] | from right middle 1.02 from right front 0.91
+right front, captured                  [ 4.4 27.6 65.7 15.1 15.7  2.5  3.1  4.4  4.9  5.4] | from right middle 0.68 from right front 0.00
+left hind, captured                    [ 3.8 25.8 65.4 13.  13.2  2.8  3.2  4.4  4.9  5.2] | from right middle 1.23 from right front 0.74
+right hind, captured                   [ 3.1 17.6 60.2 10.5 21.8  2.1  2.7  3.6  3.9  4.4] | from right middle 2.28 from right front 2.31
+right middle, drawn from the left      [ 5.  23.6 63.3 12.3 16.4  2.4  3.   4.2  4.6  4.8] | from right middle 1.06 from right front 1.02
+right front, drawn from the middle     [ 5.1 31.2 66.2 15.6 19.3  2.6  3.1  4.2  4.9  5.1] | from right middle 0.22 from right front 0.65
+control: right middle blurred 2 px     [ 5.9 33.1 65.  14.  18.3  0.6  1.4  3.1  4.5  5. ] | from right middle 4.09 from right front 4.32
+control: half a stop up                [ 6.2 36.3 76.5 17.6 21.7  2.8  3.4  4.8  5.6  5.9] | from right middle 2.10 from right front 2.24
+
+== after.py
+captured by the seam 0.696, by the best line 0.774 at [3098. 3035.]
+completed by the seam 0.692, by the best line 0.769 at [3097. 3036.]
+posed by the seam 0.689, by the best line 0.808 at [3062. 3045.]
+
+== stretch.py
+front size of the moved pixels, 1/50/99 % [0.96 1.   1.  ]
+front size of the moved pixels, 1/50/99 % [1.   1.01 1.06]
+middle size of the moved pixels, 1/50/99 % [0.97 1.   1.  ]
+middle size of the moved pixels, 1/50/99 % [1.   1.   1.06]
+hind size of the moved pixels, 1/50/99 % [0.96 1.   1.01]
+hind size of the moved pixels, 1/50/99 % [0.99 1.   1.12]
+
+== pose.py (turned: degrees between left and right, bone by bone; before, after: px between a joint and its mirrored twin)
+front turned [-22.4, -19.4, -21.6, -18.2, 12.5, 16.5, 23.7, 6.4, 11.5, 15.5]
+front before [184.0, 248.0, 313.0, 378.0, 451.0, 577.0, 546.0, 493.0, 460.0, 461.0, 418.0, 463.0]
+front after [184.0, 248.0, 226.0, 211.0, 210.0, 240.0, 224.0, 207.0, 207.0, 210.0, 192.0, 165.0]
+middle turned [7.6, 7.6, 6.4, -2.4, -16.0, -15.2, -22.5, -27.7, -36.7, 16.9]
+middle before [199.0, 243.0, 254.0, 258.0, 285.0, 396.0, 342.0, 307.0, 264.0, 274.0, 293.0, 250.0]
+middle after [199.0, 243.0, 234.0, 193.0, 176.0, 315.0, 314.0, 311.0, 309.0, 332.0, 380.0, 405.0]
+hind turned [-8.2, 3.2, 2.6, 1.3, -11.8, -8.3, -22.7, -35.9, -54.7, -24.8]
+hind before [95.0, 107.0, 104.0, 117.0, 138.0, 146.0, 97.0, 71.0, 46.0, 88.0, 429.0, 360.0]
+hind after [95.0, 107.0, 115.0, 109.0, 112.0, 114.0, 112.0, 106.0, 107.0, 122.0, 241.0, 262.0]
+outline laid on its own mirror image: before 0.702 completed 0.697 posed 0.695
+animal px 16387993 moved share 0.152 drawn share 0.0076
