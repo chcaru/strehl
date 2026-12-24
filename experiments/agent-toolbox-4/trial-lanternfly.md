@@ -50,8 +50,8 @@ the middle tones deeper, the blue taken out of the black spots, the gold of the 
    cover, five times). It was thrown away and the stalk left. A smaller cover, in the third row of the hard places,
    still shows a faint false bar. On a net wing, a moth or a fern, the pattern is the evidence. The mark
    "0.21 % drawn" says nothing about that.
-4. **The first cover copied a wax flock onto the shield,** since the best match for a rim beside wax holds wax. It
-   took a second rule, "nothing brighter than the rim", for that place only. The same rule made other places worse.
+4. **The first cover copied a wax flock onto the shield:** the best match for a rim beside wax holds wax. That place
+   needed a rule of its own, "nothing brighter than the rim", which made other places worse.
 5. **"No finder tells dirt from animal by itself" (section 14) is true, and here no person at the screen can either.**
    White flocks sit on the eyes, the head and the shield. Wax of its own, mould, or dust? They were left. Two toothed
    scales, which look like a moth's, are foreign in my reading (ARGUED), and were covered. The document knows a row
@@ -73,7 +73,7 @@ the middle tones deeper, the blue taken out of the black spots, the gold of the 
     depth file and no newer merge. `renders` must show the picture and the source, not trust the folder. `lantern`
     is also a tool's name on the draft shelf: a tool named after a thing will meet that thing.
 11. **`lost`, `window`, `fold` and `peek` could not be tried,** as the shots were closed to me. The page has no route
-    for an agent that holds a master and nothing else, which will be common: section 3 loses its first half.
+    for an agent that holds a master and nothing else.
 
 ## What was true and good
 
@@ -82,9 +82,6 @@ the middle tones deeper, the blue taken out of the black spots, the gold of the 
   shelf were not needed. The table should say: try the switch first.
 - **The float master as a `layer` works on the whole picture,** not only on the crop the reviewers tried: description
   line copied, on its side, strips of 9 rows; every setting of the owner's was taken (MEASURED).
-- "Look at the plain picture first and write down what it does well" kept me from repairing burnt light that is not
-  there. "A sheet of small pictures hides differences": the false vein was found at five times only.
-- One address through master, versions, frame and plate: no place was ever typed twice.
 
 ## The plate: what I had to invent
 
@@ -100,8 +97,6 @@ hundred lines. What it taught:
   read holds a scale, so the bar is 1,000 pixels of the master with the millimetres left open.
 - **Every word needs a source.** Four kinds were enough: *a record*, *measured here*, *the agent's reading*, *the
   owner's to give*. The name of the species is the owner's word in his list. The names of parts are my reading.
-- **Setting faults a program could catch:** two leaders crossed; captions ran past their frame; a letter lies on the
-  head. All were found by looking. Sorting labels by the height of their targets cured the first.
 
 ## Exact changes
 
@@ -121,12 +116,9 @@ hundred lines. What it taught:
 7. **A new short section, a composition:** the three lists above are enough for a first form, `compose(S, [...])`: a
    figure, labels, details, a scale, notes, each with a place on the animal and a source for its words. To make room,
    cut from section 12 the sample answer of `shelf` or the paragraph on where the rows lie.
-8. **Section 2, after "This is thin ground", add:** "A fourth, a matt and patterned one, needed none of the tools for
-   metal. It needed its black legs, its grey, and care with its pattern."
-9. **`tonight.md`:** the `see.py` row as in point 9 of the log; and a line "You hold only a master? Begin at `develop`."
+8. **`tonight.md`:** the `see.py` row as in point 9 of the log; and a line "You hold only a master? Begin at `develop`."
 
 ## Doubts
 
-One animal, one agent, one view. No person has chosen among the three. The taste of "velvet" was steered by what the
-owner chose for the beetles, so it is no test of whether that taste holds. "Moth scale", "wax" and "base of the
-antenna" are readings of a picture, not findings.
+One animal, one agent, one view, and nobody has chosen yet. The taste of "velvet" was steered by the choices made
+for the beetles, so it tests nothing. "Moth scale", "wax" and "base of the antenna" are readings, not findings.
