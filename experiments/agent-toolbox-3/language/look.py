@@ -141,8 +141,8 @@ def ramp(f, a, b):
 def where(m, a, b):
     g = m.g
     a, b = [x if isinstance(x, Field) else Field(g, [g.step('c', f32(x))]) for x in (a, b)]
-    n = max(len(a.ids), len(b.ids))
-    return Field(g, [g.step('sel', m.ids[0], a.ids[k % len(a.ids)], b.ids[k % len(b.ids)]) for k in range(n)])
+    n = max(len(m.ids), len(a.ids), len(b.ids))
+    return Field(g, [g.step('sel', m.ids[k % len(m.ids)], a.ids[k % len(a.ids)], b.ids[k % len(b.ids)]) for k in range(n)])
 def mix(a, b, m): return a + (b - a) * m
 
 

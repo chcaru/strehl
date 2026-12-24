@@ -91,9 +91,8 @@ machinery of their own.
 7. *The unit is part of the text.* A mean of light and a mean of stops are different pictures. The largest gain in
    detail in this note came from changing that one word, and so did its worst fault.
 
-**The honesty word follows from the text.** It is not a label that an agent picks. The session reads the steps:
-
-Worst last:
+**The honesty word follows from the text.** It is not a label that an agent picks. The session reads the steps
+(the rule still fails on some texts, see *Other designers' programs*). Worst last:
 
 - *captured*: light as it lies. *Chosen*: a mean over planes with no weight below zero.
 - *mixed*: light of several places, or bands added and taken away. *Tone*: one place's light times a number.
@@ -209,7 +208,8 @@ head, legs and tail. The glitter weevil and the green and gold scarab come out *
 never dark, and `level` was chosen for a black beetle. The dragonfly wing fails: the ground goes grey. None of
 the four masters has a depth file, so the look ran on a stand-in that finds animals by brightness, and a clear
 wing is no brighter than its ground. The session listed the hole each time (`sharp`). The hole names the cure: one
-render with `STREHL_DEPTH_MAP=on`. That cure was not run. **A text travels; its numbers do not, and its holes must be filled.**
+render with `STREHL_DEPTH_MAP=on`. That cure was not run.
+**A text travels; its numbers do not, and its holes must be filled.**
 
 Compositions 1 and 3 rest on a field no tone program has: where some plane of a stack was sharp. Composition 2
 changes the inside of a focus stack from outside the program. No stacking program known to the author lets its
@@ -231,7 +231,8 @@ user do either; that is ARGUED, not searched to the end.
 ## What was measured
 
 PC: Ryzen 9 9950X3D, shared with other agents while it ran. **All times are for orientation.** The
-session is `session/` (`cargo build --release --locked`); it runs on 16 threads and peaked at 3.0 GB with the jewel master open (`probe-level.py`).
+session is `session/` (`cargo build --release --locked`); it runs on 16 threads and
+peaked at 3.0 GB with the jewel master open (`probe-level.py`).
 
 | Claim | Label | Command, and what was found |
 | --- | --- | --- |
@@ -245,7 +246,7 @@ session is `session/` (`cargo build --release --locked`); it runs on 16 threads 
 | Flash and skin | MEASURED | `make-flash.py`: skin 0.0073 to 0.1423 of white; flash 2.15 to 2.20, greatest 12.97 in both. |
 | Black ground, true violet | MEASURED | `make-fringe.py`. |
 | Move and solve run | MEASURED | `probe-verbs.py`: a move by whole places gives the same bits as reading there. Two half moves read twice keep 93.4 % of the fine contrast, which is what law 5 saves. |
-| The graphics card runs the same steps | UNVERIFIED | See the end of this note. |
+| The graphics card runs the same steps | MEASURED | See the end of this note. |
 
 **The fold in stops, in numbers.** For windows of 96 x 96 picture places, fine detail (in stops) was compared
 with each of the 131 planes, and the best agreement kept. The six hard places come from earlier lanes. The plain
@@ -322,6 +323,25 @@ of the evidence, or of the number of sizes; `most` and `least` over planes as an
 from one pass. The first two are small. A session could print the port's text from the same steps: it already
 prints them as WGSL for its own use (ARGUED; not tried).
 
+## Other designers' programs, run as printed
+
+Three compositions of other notes were written as texts and run by the session, against the designers' own output
+(`ran-as-printed/`, with a README; MEASURED):
+
+| Text | Codes of 255 that differ | Largest | What came through a door |
+| --- | --- | --- | --- |
+| `still-black.py` (tone and colour, 3.1), its developing, native | 1 of 1,299,600 | 1 | the selection and four parts |
+| the same, parts made by the text too, at a quarter | 0.7 % | 3 | the selection, one level |
+| `even-light.py` (form and light, A), native | 193 of 1,440,000 | 1 | the outline; small fields read between places |
+| `without-losing-the-sparkle.py` (material, E), half size | 11 of 1,440,000 | 1 | the ground key; the shell without its things |
+
+So the joined vocabulary runs, and no operator was added. Four things were missing. **"Until nothing changes"** has
+no reach, so the regrowing in the first text needs a stated count, and too small a count shows (8 times: 65 % of codes
+differ). **Things** cannot be said: an opening in place of that lane's tree changes 86 to 90 % of codes. **A small
+field read between its places** needs a stated curve. And **the honesty word was wrong in all three**: the designers
+say *tone*, the session said *drawn*, *moved* and *added*, because the rule loses the light when a text parts colour
+from brightness. Until that is mended, the word is a proposal and not a guard.
+
 ## What Strehl already has
 
 - The finish: `strehl-edit` `recipe.rs` (`Adjustments::apply`), `image.rs` (`place`, `display_finish`), `gamut.rs`.
@@ -383,6 +403,17 @@ the plane in focus is the obvious next text. The first try at it failed.
 
 ## The card against the processor
 
-**Not made.** The session prints the same steps as a shader (`session/src/gpu.rs`), and that code compiles as Rust.
-It has never run on a card: its turn under the shared lock did not come. So no speed and no equality is claimed
-for the card here (UNVERIFIED). `python locked.py LOG python make-numbers.py device` makes the table.
+The session prints the same steps as a shader (`session/src/gpu.rs`). MEASURED in one run under the shared lock
+(`make-numbers.py device`, output in `device.txt`); times are for orientation and only compare within this run.
+
+| Asked for | Processor | Card, whole answer | Of it at work on the card |
+| --- | --- | --- | --- |
+| `opened`, 1600 x 1000 view, nothing kept | 50 ms | 17 ms | 1.2 ms |
+| the same, a handle turned | 27 ms | 16 ms | 1.2 ms |
+| `opened`, 400 x 400 at full size, nothing kept | 13 ms | 6.5 ms | 0.5 ms |
+| the fold in stops, 131 planes, 512 x 512 merge places | 2.6 s | 1.5 s (2.0 s the first time) | 0.18 s |
+
+The greatest gap between the two is 2.9e-6 of white in the view and 4.8e-7 in the crop, and no place is a code
+apart. For the fold 99.9 % of values agree to the fourth decimal of a stop. Most of the card's time is spent
+outside the card: sending steps, planes and pixels. The processor was quicker here than in the table above because
+the PC was less busy.
