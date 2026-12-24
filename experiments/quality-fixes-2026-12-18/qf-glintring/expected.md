@@ -47,3 +47,11 @@ that neither has alone.
 - Squares and outlines: the detectors' own planted controls, and squares planted into a real master.
 - Light: the layer switched off (0.68 on the Sternocera), and the next plane read as if it were the glint's.
 - Ring: the default with light planted round the glints.
+
+## Added on 2026-12-23, after the first renders
+
+- **Pixel weave** (`grid.py`): seen by eye first, then counted. No limit was set beforehand, so it is reported,
+  not judged by a limit.
+- **Coloured edges** (`fringe.py`, `fringeplanes.py`): the limit "purple or red edges at native scale" had no
+  figure. The first counts what an eye would meet on the display scale; the second asks whether the single
+  planes have the same edge.

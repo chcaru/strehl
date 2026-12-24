@@ -22,7 +22,7 @@ def one(name):
     cap, mp = run.SUBJECTS[name]
     o = G / 'out'
     arms = {'default': DEFAULT[name] + '/master.tiff'}
-    ring = pathlib.Path(I + 'qf-review-sternocera/out/Aring') if name == 'sternA' else o / ('ring-' + name)
+    ring = o / (('ring2-' if name == 'sternA' else 'ring-') + name)
     off = pathlib.Path(SC + 'Anolayer') if name == 'sternA' else o / ('off-' + name)
     arms['ring'] = str(ring / 'master.tiff')
     arms['off'] = str(off / 'master.tiff')
@@ -52,7 +52,7 @@ def one(name):
     real = lambda f: next(p for p in (cap + '/' + f + '.straw', cap + '/' + f) if pathlib.Path(p).exists())      # noqa: E731
     planes = [dict(index=index[base[p]], base=real(base[p]), shorts=[real(f) for _, f in sorted(short.get(p, {}).items(), reverse=True)]) for p in sorted(base)]
     r = dict(name=name, map=mp, cover=d['cover']['k'] if isinstance(d.get('cover'), dict) else 1.0, planes=planes, arms=arms, off=arms['off'],
-             dump=I + 'qf-review-sternocera/glint/A' if name == 'sternA' else str(G / 'dump' / name).replace('\\', '/'))
+             dump=str(G / 'dump' / name).replace('\\', '/'))
     (G / 'scan').mkdir(exist_ok=True)
     json.dump(r, open(G / 'scan' / (name + '.json'), 'w'), indent=1)
     print(name, 'planes', len(planes), 'of', len(d['frames']), 'with short', sum(bool(p['shorts']) for p in planes), 'cover', r['cover'], {k: pathlib.Path(v).exists() for k, v in arms.items()})
