@@ -197,3 +197,44 @@ the owner's use of the PC: delete.
 | 30 | 309 | "within the borders that the first toolbox measured" → "to 1.3 DN on the dragonfly and 5.1 on the close-up, at 99 % of values, 384 px from the edge". Size: "a week" → "a week; `took` on the card and the fill without a render, a second one" **310:** "hash and all" → "every decoded pixel of master and picture" |
 | 31 | 328 to 330 | Keep the last habit; delete the first two. |
 | 32 | 334 | "It had left out the noise floor, the restoration and the glint layer." → "It had left out the noise floor and the glint layer, among other things." **345:** "Part of it was the PC kept free for its owner." → delete. |
+
+## Second look, 2026-12-24
+
+Read: `1cc190709` (line numbers are its lines). **FIT FOR THE OWNER after the five changes below.** They
+are sentences; the shape is right.
+
+**The 32 rows.** All 31 that were made meet their point, the reworded ones too. Row 23 is met by the
+open question (315 to 327): it says plainly that such a recipe gets round rule 51, and the other side is
+fair, with the rule's own case (46 s against 4, VERIFIED in the ledger). One gap: it speaks of time only
+(change 5).
+
+**A correction to section D of this review.** I promised too much for the halves. The lane's known
+inputs show a copied plane at 1.00, and the plane *two further on* at 0.94 to 0.97 (MEASURED there, not
+committed). So a copied even plane, judged by odd ones, still reads about 1 (DERIVED). The halves only
+take away the marks for shared noise. My "about 1.7" is for a copy of the judging plane at one noisy
+place, not the usual case. A copy must be caught by a second number. The lane's working form has one,
+`alike`: how much of what the picture shows *is* the shared grain. It is thin so far: 1.00 to 1.01 for a
+mean of eight planes, 0.99 to 1.00 for a copy.
+
+**The author's five flags.** Cutting the table of needs is no loss; the README has it. The others:
+
+- *Piece 1 no longer pays the haze rule's debt:* right. A window cannot check the join of the short
+  exposures.
+- *The sample line:* misleading as it stands. 0.61 and -0.22 are real readings of another form (change
+  2).
+- *The story now rests on `rank`:* true and honestly weighed. 19 of 23 places, 65 to 88 % and 97 to 109
+  % are in the records (VERIFIED). But it shows a hole: `rank` is not on main, so the scarab's recipe
+  could not name it (change 1).
+- *The leg rule:* a fair example. Its form fits Part one's fold program, and "never run" stands beside
+  it.
+
+**New faults.** No em dash, no "we" outside the quote, nothing private. The two parts agree after the
+eleven changes. The rest is in the table.
+
+| | Line | As it stands → as asked |
+| --- | --- | --- |
+| 1 | 279 | "The switch is taken out, or the idea is refused" → "The switch is taken out, or the idea is refused as a default. If it was the best for one animal, its code stays within reach of that animal's recipe, as a program or a switch marked *refused for everybody*" |
+| 2 | 151 | "# kept 0.61 (all averaged: 0.3), moved -0.22" → "# prints kept, moved, and what all planes averaged would read (about 0.3)" |
+| 3 | 156 | "Otherwise a copied plane wins, because its own noise counts as grain." → "Otherwise noise it shares with its judge counts as grain. That alone does not stop a copy: a copied neighbour still reads about 1. The second number below must." And at **172**, (1): "how much of what the picture shows is the shared grain (the lane's working form prints it), and does any one plane show this light and this detail?" |
+| 4 | 333 | "The three agents could only write the place down." → "The two agents who met one could only write the place down." |
+| 5 | 322 | Add under *For no*: "These switches owe more than timings: the haze rule's processor check with short exposures is open too. So the picture must say *not cleared*, and not only *not timed*." |
