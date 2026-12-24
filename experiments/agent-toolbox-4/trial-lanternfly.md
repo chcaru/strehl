@@ -19,7 +19,7 @@ The version to offer is "velvet"; "even" is the careful one. Nobody has chosen y
 
 All MEASURED on the full-size files. [Three versions](trial-lanternfly/three-versions.jpg), [hard places at full
 size](trial-lanternfly/hard-places.jpg) (head, foot, net; plain, even, velvet), [the
-plate](trial-lanternfly/plate.jpg). The large files lie in the lane's folder on G:, under `out/`.
+plate](trial-lanternfly/plate.jpg). The large files lie on G:.
 
 **What was done.** Before the curve, as a float master: 14 foreign bits covered from near by; legs up by 1.6 stops,
 head by 0.8; the wing evened from side to side by 0.7 of a fitted slope (0.58 stops over 2,400 px); the brightest
@@ -59,9 +59,8 @@ the middle tones deeper, the blue taken out of the black spots, the gold of the 
 6. **A gain on a limb lights the ground.** 109,101 px outside the animal were no longer black after the first gain; the
    plain picture has 1,789. With the gain held inside the outline 79,621 remain, half of them within 2 px of the edge,
    99 in 100 under 3 codes of 255 (MEASURED). `ground` counts what it cuts. Nothing counts what a later layer lights.
-7. **Masks by size failed for the legs.** Peeling the body off with a round brush left a dark step where each leg meets
-   the wing; it showed only in the picture. An outline typed by hand mended it. "Give the part a name and it stays" is
-   right, but the legs are "the animal, less the wings, less the head", and no line shows how to subtract.
+7. **Masks by size failed for the legs:** a dark step stood where each leg meets the wing. An outline typed by hand
+   mended it. The legs are "the animal, less the wings, less the head", and no line shows how to subtract.
 8. **`turn = 1` is a quarter turn. This animal lies 13 degrees off.** The owner wants it head up with one even margin.
    The final text has no word for a small turn, a crop or a margin, yet `offer` promises "one frame for all of them".
    I wrote that frame by hand, and its table of numbers is what all three pictures, and the plate, share.
@@ -70,8 +69,7 @@ the middle tones deeper, the blue taken out of the black spots, the gold of the 
    and ended without an error (MEASURED). The row needs "x and y as the file lies". I wrote a viewer of ten lines.
 10. **A folder's name is not a stack.** The newer master handed to me as this animal lay in a folder called `lantern`.
     It holds the black beetle, merged with a rule of that name (VERIFIED in its log and by looking). So there was no
-    depth file and no newer merge. `renders` must show the picture and the source, not trust the folder. `lantern`
-    is also a tool's name on the draft shelf: a tool named after a thing will meet that thing.
+    depth file and no newer merge. `renders` must show the picture and the source, not trust the folder.
 11. **`lost`, `window`, `fold` and `peek` could not be tried,** as the shots were closed to me. The page has no route
     for an agent that holds a master and nothing else.
 
@@ -109,13 +107,12 @@ hundred lines. What it taught:
 3. **Section 8, `layer`, add:** "A gain stops at the animal's edge unless told otherwise, and the look counts the ground
    pixels it has lit." A table row for `ground`: "Try Strehl's own ground key first."
 4. **Section 9, `ask`, add:** "`ask` also takes a question of fact: 'the white flocks: its wax, or dirt?' The answer goes
-   to the history and binds every later clean-up, on this animal and the next of its kind."
+   to the history and binds every later clean-up."
 5. **Section 4, one address, add:** "The recipe also holds the *frame*: a turn in degrees, the crop, the margin. All
    versions, `offer` and every plate use the same one. Addresses do not change with it."
 6. **Section 4, masks, add:** "Masks add and subtract: `legs = animal - wings - head`."
 7. **A new short section, a composition:** the three lists above are enough for a first form, `compose(S, [...])`: a
-   figure, labels, details, a scale, notes, each with a place on the animal and a source for its words. To make room,
-   cut from section 12 the sample answer of `shelf` or the paragraph on where the rows lie.
+   figure, labels, details, a scale, notes, each with a place on the animal and a source for its words.
 8. **`tonight.md`:** the `see.py` row as in point 9 of the log; and a line "You hold only a master? Begin at `develop`."
 
 ## Doubts
