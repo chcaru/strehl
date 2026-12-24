@@ -301,9 +301,8 @@ w.why(*pit)                            # in words, step by step, from the shots 
 | `shine`, `matte` | with a crossed pass: light that bounced once; light that wandered in the skin | more shine, or less; crumbs taken out of `matte` | P3 | P3 |
 | `picture` | after the last curve | a finished picture from any program | today | today |
 
-**A field may be a measurement,** with a unit, a second possible reading, and a mask of where it is silent; what
-draws it prints both and fills nothing in. *Today* means a file, read or written by hand (VERIFIED). The other
-words are steps of section 15.
+**A field may be a measurement,** with a unit, a second reading, and a mask of where it is silent; what draws it
+prints both and fills nothing in. *Today* means a file, read or written by hand (VERIFIED). The rest: section 15.
 
 **The slow door comes with the window (S1).** `field(S, 'planes')` gives the planes of the whole picture, tile
 after tile, each laid in its place. So any merge can be written ([six
@@ -344,9 +343,9 @@ fn bounds(h: Here) -> vec2f {                    // may this plane set the lowes
 
 `h` is the place: its plane, `x`, `y`, and size of detail. `field(NAME, h)` reads an array there. A rule may have
 four functions, each optional: `give` changes a plane's light before it is mixed; `vote` says how much a plane
-counts; `share` says who fills in where nothing is sharp; `bounds` says which planes may set the lowest and the
-highest value. **`placebo=24`** runs the same rule, but calls every plane the one 24 on: if that helps, it was not
-the rule.
+counts; `share` says who fills in where nothing is sharp; `bounds` says which planes may set the lowest and
+highest value. **`placebo=24`** runs the same rule, but calls every plane the one 24 on: if that helps as much,
+the rule was not the cause.
 
 In a replay outside the engine ([the whole session](agent-toolbox-4/words.md#the-pit-whole)) it raised the grain
 kept in three pits from about 0.5 to 0.67; 24 planes off it left 0.08 at most (MEASURED, and reviewed). **The
@@ -359,9 +358,8 @@ shape but no fine grain. The haze switch does not mend pit floors either, and in
 **The first thing to mend: your rule and the engine's haze switch exclude each other today** (VERIFIED). All three
 best masters carry that switch. A plane that your rule silences must be silent before it (DERIVED).
 
-**A part of the animal.** With `inside=` the place is merged twice, as it is and as you wish, and the difference
-is laid in softly before the restoration. *Today* only the depth brush does it, without haze switch or
-restoration.
+**A part of the animal.** With `inside=` a place is merged both ways, and the difference laid in softly before the
+restoration. *Today* only the depth brush does it, without haze switch or restoration (VERIFIED).
 
 ### An engine of one's own
 
@@ -394,7 +392,7 @@ layer(S, calm, name='calm mirrors', before='curve', inside=mirrors, handles={'ce
 
 - **You see** a row in Develop: a name, a switch, a strength, its mask, its handles, and who made it. Each handle
   comes into the function as an argument. Your own sliders go on working.
-- **`before='curve'`** also reaches an HDR screen. **`after='curve'`** gets `p.picture`, and HDR leaves it out.
+- **`before='curve'`** reaches HDR too. **`after='curve'`** gets `p.picture`; HDR leaves it out and says so.
 - **`p.once(name, f)`** measures a number once, over the light of the whole subject, or with `inside=` of one
   part, and writes it down. Strehl's own Relief lacks this: one covered crumb moved half the picture.
 - **Opening a photograph runs no code.** The layer's pixels are kept, about 0.36 GB for a whole picture of these;
@@ -445,7 +443,7 @@ retouch(S, end, by=model('any image model', 'the end of a jewel beetle'), grain=
 **Tried with plain arrays, at full size:** 0.8 % drawn, 15 % moved (MEASURED). *Advice: even the pose before the
 pattern;* on the right one half is laid over the other. A drawn foot's size and grain came out right, its pose did
 not: its joints stay handles. The best judge is an eye that is not told which is which, `offer(S, pairs,
-blind=True)`: one agent's was right 18 times in 24. [Thirty touch-ups](agent-toolbox-4/parts.md).
+blind=True)`: one agent's was right 18 times in 24 (MEASURED). [Thirty touch-ups](agent-toolbox-4/parts.md).
 
 ### Compose
 
@@ -568,8 +566,7 @@ can take back *your* step. Close the window, and it is gone.
 
 **One history a photograph, on disk, never cut by a program.** You can cut a line for good, and are asked first
 and told what goes with it. Every step is a line, whoever made it, at whichever station, a merge or a changed
-engine too. It holds author, time, what changed, and what stood there before; tries without their pixels. Pages
-have their own.
+engine too. It holds author, time, what changed, and what stood there before; tries without their pixels.
 
 ```python
 undo(S)                                          # my own last step. Yours is untouched
@@ -709,8 +706,7 @@ three best masters carry the same three switches: a candidate for a default.
 ## 13. Speed
 
 **Nothing is on the merge's path unless it is asked for.** No tool named: the same bytes, no file read. A rule and
-compiled code run at nearly the engine's speed; Python is slow on the whole
-([figures](agent-toolbox-4/evidence.md)).
+compiled code run at nearly the engine's speed; Python is slow ([figures](agent-toolbox-4/evidence.md)).
 
 - **Small folds have a short lane of their own**, and do not wait behind whole renders.
 - **Decided by you on 2026-12-24:** a recipe may use a switch that nobody has timed, for its own photograph only.
@@ -720,8 +716,9 @@ compiled code run at nearly the engine's speed; Python is slow on the whole
 ## 14. What does not work, and what nobody knows
 
 **Results, not plans.** On three of six animals today's Develop was as good as an agent's program, or better. Fine
-relief computed from the depth is wrong on a shiny shell. What lies under a fibre is invented. Under one light no
-finder tells dirt from animal; with two, about 36 of 48 things found were dirt, by its author's eye.
+relief computed from the depth is wrong on a shiny shell. What lies under a fibre is drawn; where the fibre is
+narrower than its blur the planes saw round it, and `surfaces=2` may show that (not tried on a hair). Under one
+light no finder tells dirt from animal; with two, about 36 of 48 things found were dirt, by its author's eye.
 
 **The judges can be fooled.** `referee` gives a mere copy of one plane full marks and likes sharpening. So a
 sharpening tool shows its lens *flipped* beside its result: that looks as tight, and is wrong. A judge prints the
@@ -777,8 +774,12 @@ Sizes are guesses (ARGUED). Off gives today's bytes.
 | **M3** | *After question 2.* Limits kept by the rig, then `ask` reaches it | Presence checks and caps on holds; the Setup page's spec for other cameras | a week or more | A script that tries each forbidden act once gets none through |
 | **M4** | *The walk after S1, the pointing after P2, the brush after S4.* **By hand:** click a place and walk its planes; paint a plane or a gain; point at a fault and say a word; the shelf in the desktop | The depth brush; a prototype of point and say | weeks | A person without an agent mends one flat pit, and takes it back |
 
-**What needs nothing from anybody:** S1, S2, P1, P2 and M2a. After your yes fresh agents can begin at once. M1 can
-be written at once; its test needs an animal and a few shots. Each other step names what it stands on.
+**What needs nothing from anybody:** S1, S2, P1, P2 and M2a. M1's test needs an animal and a few shots.
+
+**Five things have no step of their own:** `again=`, `surfaces=2` and `eye` stand on S1, a `lens` taken in on S6,
+an offer of *predicted* pictures on M1. Once that step and the shelf (M2a) are there, each starts as a tool on the
+shelf, from its lane's code, is tested there by its lane's own test, and climbs the ladder like any other tool.
+The predicted offer has no code yet; its test: do you keep your choice when you see it in full?
 
 **One list, for a builder who is alone:** P1, S1, M1, P2, M2a, S2, P5, S3, P3, P4, M2b, S4, P6, S7, M4, S5, M3,
 S6. The next picture is a new subject, so M1 comes early. P2, the fourth, already gives the picture you like best.
