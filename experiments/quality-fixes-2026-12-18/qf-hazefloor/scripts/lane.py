@@ -1,4 +1,4 @@
-"""The contrast floor: runs jobs one at a time under the shared render lock. A copy of qf-c25/lane25.py; changed: names,
+"""The contrast floor: runs jobs one after the other under the shared render lock, several short ones in one hold. A copy of qf-c25/lane25.py; changed: names,
 paths and programs, masters on G:, and what the ledger's line quotes.
 
     python -B lane.py <batch file>
@@ -6,7 +6,7 @@ paths and programs, masters on G:, and what the ledger's line quotes.
 Batch lines:
     stack <tag> <exe: mine|c25> <capture> [cache=<name>] [map=<file>] [KEY=VALUE ...]
     dev   <tag> <master> <recipe> <Web|HDR> <out.avif> [KEY=VALUE ...]
-    run   <tag> <GB needed> <command ...>
+    run   <tag> <GB needed>[:<seconds at the most>] <command ...>
 
 `cache` names a folder under scratch/cache that is kept; without it the run gets a fresh one. A line that fails ends
 the batch, except when its tag starts with `may-`."""
@@ -169,16 +169,27 @@ def run(tag, need, *cmd):
 if __name__ == '__main__':
     for d in ('work', 'cache', 'local', 'owner'):
         (S / d).mkdir(parents=True, exist_ok=True)
+    ticket, since = None, 0
     for line in open(sys.argv[1], encoding='utf-8'):
         a = line.split('#', 1)[0].split()
         if not a:
             continue
-        t = acquire(a[1], 27 if a[0] == 'stack' else float(a[2]) if a[0] == 'run' else 14)
+        need, longest = {'stack': (27, 240), 'dev': (14, 90)}.get(a[0]) or [float(v) for v in (a[2] + ':840').split(':')[:2]]
+        # several short jobs in one hold, of 15 minutes at the most
+        if ticket and (time.time() - since + longest > 890 or QUIET.exists() or gb() < need):
+            release(ticket)
+            ticket = None
+        if not ticket:
+            ticket, since = acquire(a[1], need), time.time()
         try:
             ok = dict(stack=stack, dev=dev, run=run)[a[0]](*a[1:])
-        finally:
-            release(t)
+        except BaseException:
+            release(ticket)
+            raise
         if not ok and not a[1].startswith('may-'):
+            release(ticket)
             note('batch ends: %s failed' % a[1])
             sys.exit(1)
+    if ticket:
+        release(ticket)
     note('batch done ' + sys.argv[1])

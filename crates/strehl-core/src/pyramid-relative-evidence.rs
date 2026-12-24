@@ -355,7 +355,7 @@ pub(super) struct Own<'a> {
 impl Own<'_> {
     /// The energy one unit of the finest level's evidence stands for, as
     /// `fused_pooled_level` divided by it there.
-    fn unit(&self, j: usize) -> f32 {
+    pub(super) fn unit(&self, j: usize) -> f32 {
         (self.beta * self.variance[j].max(0.0)).max(self.unit_min)
     }
 }

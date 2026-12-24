@@ -342,6 +342,19 @@ fn the_contrast_floor_takes_the_planes_own_light() {
     assert!(seen.iter().all(|n| *n > 20), "{seen:?}");
 }
 
+/// The energy one unit of evidence stands for is what the fold divided by: the
+/// finest gain times the variance, held at 0 and then at the least noise unit.
+#[test]
+fn the_contrast_floor_takes_the_evidences_own_unit() {
+    let own = relative_evidence::Own {
+        light: &[100.0; 3],
+        variance: &[-2.0, 1.0, 40.0],
+        beta: 0.25,
+        unit_min: 1.5,
+    };
+    assert_eq!([0, 1, 2].map(|j| own.unit(j)), [1.5, 1.5, 10.0]);
+}
+
 /// An executor may fold with the rule where this module would, and is refused
 /// where it is; a merge whose totals it holds keeps the rule and no slots.
 #[test]

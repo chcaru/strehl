@@ -32,7 +32,7 @@ gpu = [
     ('light is the band, not the light', R, '[r.light[k - r.finest], l.var_lv[k], 0, 0]', '[l.luma_lv[k], l.var_lv[k], 0, 0]', ALL),
     ('light kept after the differences', L, '        rec.laplacian_shown(l.scratch, sizes, &l.luma_lv, |rec| rec.relative_light(l));\n', '        rec.laplacian(l.scratch, sizes, &l.luma_lv);\n        rec.relative_light(l);\n', ALL),
     ('light of the next level', R, 'a: [l.luma_lv[k], s.width as u32, 0, s.width as u32]', 'a: [l.luma_lv[k - 1], s.width as u32, 0, s.width as u32]', ALL),
-    ('light not kept for the last level', R, '(r.finest..).zip(&r.light) {', '(r.finest..).zip(&r.light[..r.light.len() - 1]) {', ALL),
+    ('light not kept for the last level', R, '(r.finest..).zip(&r.light) {', '(r.finest..).zip(&r.light[..r.light.len().saturating_sub(1)]) {', ALL),
     ('band gain of the level in hand', L, 'rec.relative_add(l, l.weight, k, scalars[0].beta);', 'rec.relative_add(l, l.weight, k, scalars[k].beta);', ALL),
     ('band gain of the base', L, 'rec.relative_add(l, l.coarse, nb, scalars[0].beta);', 'rec.relative_add(l, l.coarse, nb, scalars[nb - 1].beta);', ALL),
     ('no least noise unit', W, 'let unit = max(p.f.x * max(work[p.c.y + i], 0.0), p.f.y);', 'let unit = p.f.x * max(work[p.c.y + i], 0.0);', ALL),
@@ -72,6 +72,8 @@ env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('STREHL_
 env |= dict(CARGO_INCREMENTAL='0', CARGO_TARGET_DIR='G:/strehl-work/qf-hazefloor/target', LOCALAPPDATA='C:/strehl-scratch/impl/qf-hazefloor/local',
             NASM='C:/Users/chris/AppData/Local/bin/NASM/nasm.exe')
 env['PATH'] = 'C:/Users/chris/AppData/Local/bin/NASM;' + env['PATH']
+if subprocess.run(['git', 'diff', '--quiet', '--', 'crates']).returncode:
+    raise SystemExit('the crates differ from the last commit: a run that was stopped may have left a broken version')
 before = subprocess.run(['git', 'diff'], capture_output=True).stdout
 rows = dict(core=core, cli=cli, gpu=gpu)[sys.argv[1]]
 first, last = (int(a) for a in sys.argv[2:4]) if len(sys.argv) > 3 else (0, len(rows) - 1)

@@ -750,6 +750,9 @@ mod tests {
             assert_eq!(floor.evidence(1e6, 50.0, light).to_bits(), 0);
         }
         assert_eq!(floor.evidence(1e6, 50.0, 1e-30), 1e6);
+        // Light under the least counts as the least: 0.045 DN of detail are 4.5 %.
+        let dim = floor.evidence(1.002, 1.0, 0.1);
+        assert!(dim > 0.0 && dim < 0.2, "{dim}");
     }
 
     #[test]
