@@ -133,7 +133,7 @@ class Window:
     def where(self, i, j):
         """The address (x, y) of row i, column j in the full-size upright picture."""
         x, y, w, h = _upright(self._place, self._size, self.turn)
-        return x + j, y + i
+        return int(x + j), int(y + i)
 
     @property
     def planes(self):

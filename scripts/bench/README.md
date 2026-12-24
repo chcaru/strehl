@@ -1,5 +1,7 @@
 # The bench: open one place, merge it again
 
+A prototype: names and calls may still change.
+
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own
 code, under any set of switches.
@@ -33,8 +35,9 @@ export has other addresses: read yours off the full-size master.
 | `w.sizes[s]` | size `s` in pixels: 2, 4, 8 ... 256 |
 | `w.wide` | the same window with its border, for looking further out |
 
-`light` and `whole` are the merge itself: before the glint layer, the restoration, the colour
-smoothing and the tone. Compare them with each other, not with a finished picture.
+`light` and `whole` are the merge itself, in the camera's own colours and counts (DN above black, no
+white balance): before the glint layer, the restoration, the colour smoothing and the tone. Compare
+them with each other, not with a finished picture.
 
 **The recipe** is the whole list of switches that differ from the engine's defaults, given in
 the call. Nothing is taken from your shell. A switch that a window cannot honour is refused with the
