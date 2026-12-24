@@ -2,7 +2,7 @@
 
 > **Status: packaged as `desktop-638aa1ba3679f2ba`. With every switch off and no plate it gives
 > candidate 24's pictures (section 4). Timed (section 5): no cost shown in later renders, exports or the CPU fold, by the
-> readings fixed beforehand. Not installed.**
+> readings fixed beforehand. Installed (section 6).**
 
 Lane `impl/qf-c26`, from main `bcb605ca0`, row `quality-fixes-qf-c26-2026-12-23`. It is main with two parts that had
 never been compiled together:
@@ -149,43 +149,65 @@ Peak memory, both programs alike: 29.6 GB working set and 30.9 GB private in the
 
 ### 5.3 The two open items, run again
 
-`more26.py`, 16 cells, none cut (MEASURED). The same outputs again: every export the same bytes, every master candidate 24's.
+`more26.py`, 16 cells, none cut (MEASURED). The same outputs again: every export the same bytes, every master
+candidate 24's.
 
-**HDR export without a plate**, six more runs a side, in the order 24, 26, 26, 24. The reading was fixed before these runs, over all nine:
-closed under 1 %, or under two standard errors with the standard error at 1 % or less.
+**HDR export without a plate**, six more runs a side, in the order 24, 26, 26, 24. The reading was fixed
+before these runs, over all nine: closed under 1 %, or under two standard errors with the standard error at 1
+% or less.
 
 | Runs a side | Candidate 24 | Candidate 26 | Difference | Standard error | Processor time, 24 / 26 |
 | --- | --- | --- | --- | --- | --- |
 | All nine | 41.12 | 41.54 | +1.01 % | 0.91 % | 1,022 / 1,024 s |
 | The six new ones | 41.08 | 41.05 | -0.05 % | 0.72 % | |
 
-**Closed**, by the second clause: the difference is 1.1 standard errors. Peak memory is alike, 3.6 GB working set and 4.0 GB
-private.
+**Closed**, by the second clause: the difference is 1.1 standard errors. Peak memory is alike, 3.6 GB working
+set and 4.0 GB private.
 
-**CPU fold**, the dragonfly, in the order 26, 24, 24, 26. All four runs did the same work: before each, the program's kept
-folder was put back to one same state, in which the first pass's measurements are kept. Each run folded **one pass, the final one**,
-so these figures are for one pass. The kept folder was unchanged after every run. The reading was fixed before: a cost only if
-candidate 26 is slower by more than 1 % in both new pairs.
+**CPU fold**, the dragonfly, in the order 26, 24, 24, 26. All four runs did the same work: before each, the
+program's kept folder was put back to one same state, in which the first pass's measurements are kept. Each
+run folded **one pass, the final one**, so these figures are for one pass. The kept folder was unchanged after
+every run. The reading was fixed before: a cost only if candidate 26 is slower by more than 1 % in both new
+pairs.
 
 | Pair | Candidate 24 | Candidate 26 | Difference | Other programs, mean, 24 / 26 |
 | --- | --- | --- | --- | --- |
 | Third | 539.8 | 533.6 | -1.1 % | 0.7 cores / not logged |
-| Fourth | 543.5 | 596.4 | +9.7 % | 0.8 / 5.6 cores |
+| Fourth | 543.5 | 596.4 | **VOID** | 0.8 / 5.6 cores |
 
-**Closed: no CPU-fold cost shown in four pairs.** Peak memory is alike: 24.1 to 24.2 GB working set, 29.0 to 29.1 GB private.
+**Closed: no CPU-fold cost shown in three pairs; a fourth was spoiled by other load.** Peak memory is alike:
+24.1 to 24.2 GB working set, 29.0 to 29.1 GB private.
 
-- **The fourth pair says nothing about the program.** In candidate 26's cell nine other agent lanes (`tb3-*`) were started.
-  Their worktrees were made during that cell. Over one core at times, with the mean over the cell: Windows Defender 1.3 cores, `python` 0.8,
-  `git` 0.7, the system 0.7, `pwsh` 0.3, `grep` 0.3, `find` 0.1. The quiet flag holds renders and builds, not this.
-- So the closing rests on the third pair and on the two of section 5.2. All three have candidate 26 the faster, by 1.1 to 3.9 %. That is not
-  claimed as a speed-up.
-- The names are missing for candidate 26's cell in the third pair: `busy.py` failed when it wrote its report, after the render had
-  ended and its row was saved. It was mended and the rest went on. The coarse count of the row gives 0.3 cores for the others.
+- **The fourth pair is void, not a result.** Nine other lanes were started during candidate 26's cell. Over
+  one core at times, with the mean over the cell: Windows Defender 1.3 cores, `python` 0.8, `git` 0.7, the
+  system 0.7, `pwsh` 0.3, `grep` 0.3, `find` 0.1.
+- In all three pairs that count candidate 26 is the faster, by 1.1 to 3.9 %. That is not claimed as a
+  speed-up.
+- The names are missing for candidate 26's cell in the third pair: `busy.py` failed when it wrote its report,
+  after the render had ended and its row was saved. It was mended and the rest went on. The coarse count of
+  the row gives 0.3 cores for the others.
 - The six cores in the second pair of section 5.2 remain unnamed.
 
-## 6. Owed after an install
+## 6. The install
 
-One later render of the installed command line, sampled, to see whether the graphics driver compiles the shader again for the
-installed programs.
+Installed with `install26.py` over candidate 24 (MEASURED). Every switch stays off.
+
+- All nine files of the install folder equal the package's receipt, and the command line names itself
+  `desktop-638aa1ba3679f2ba`.
+- The background receiver was stopped for 15 seconds or less and runs again, on the same port and with the
+  same command line.
+- Roll-back copies: candidates 24 and 23 are kept, candidate 22's was deleted. Four single files of the
+  archive tool, copies from before earlier installs, were left alone.
+- **The way back:** with no Strehl window open and the receiver stopped, copy the files of
+  `Strehl-backup-20261223-c24-desktop-f39d9882a937b313` over the install folder, then run the receiver's own
+  start script.
+
+**Does the graphics driver compile again for the installed programs?** No (MEASURED, `after26.py`). Two later
+renders of the dragonfly with the installed command line, sampled, with scratch settings and folders, gave
+candidate 24's master. No sample fell in the driver's compiler. An unsettled driver took 47 to 51 thousand
+million cycles there. A third render, of the package's own command line, showed the same.
+
+The three took 58, 88 and 61 s against 30 s for the same sampled render on the quiet PC. That is no figure of
+the program: other work held 15 to 22 cores beside them.
 
 What candidate 25 owes before the rule can become a default is in its own record, section 10.

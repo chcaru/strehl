@@ -2,7 +2,7 @@
 Changed: names and paths, the 300 s of idle time asked for again, and at the end only the newest two roll-back folders stay.
 
     python -I install26.py check      reads only: what holds the install, the install folder against candidate 24's receipt
-    python -I install26.py install    waits (up to 6 h) until every condition holds at once, then installs
+    python -I install26.py install    waits (up to 60 min) until every condition holds at once, then installs
 
 What holds the install (`state`):
 - fewer than 300 s since the last key or mouse movement, wow not 0, or the quiet flag there (a capture runs);
@@ -191,7 +191,7 @@ def ready(rep, limit):
         s2, mine2 = state()      # the transfer look takes 10 s: look at the rest again after it
         if quiet and good(s, mine) and good(s2, mine2) and mine[0].pid == mine2[0].pid: return mine2[0]
         if time.time() - t0 >= limit:
-            rep['stop'] = 'the conditions do not hold%s' % (' (6 h waited)' if limit else ''); return None
+            rep['stop'] = 'the conditions do not hold%s' % (' (%d s waited)' % limit if limit else ''); return None
         time.sleep(20)
 
 
@@ -207,7 +207,7 @@ def main():
     n, bad2 = receipt_check(PKG / 'desktop-package.json', PKG); rep['package_ok'] = dict(files=n, differing=bad2)
     if bad or bad2 or BACKUP.exists():
         rep['stop'] = 'install not candidate 24, package damaged, or the roll-back folder exists'; return out(3)
-    if not ready(rep, 0 if mode == 'check' else 6 * 3600): return out(3)
+    if not ready(rep, 0 if mode == 'check' else 3600): return out(3)
     if mode == 'check': return out(0)
     _, mine = state()
     if len(mine) != 1: rep['stop'] = 'not one receiver'; return out(3)
@@ -218,7 +218,7 @@ def main():
     shutil.copytree(INST, BACKUP)
     n, bad = receipt_check(OLD, BACKUP); rep['backup'] = dict(folder=BACKUP.name, files=n, differing=bad)
     if bad: rep['stop'] = 'the roll-back copy differs'; return out(3)
-    last = ready(rep, 6 * 3600)      # wait here too, with the receiver still running
+    last = ready(rep, 300)      # wait here too, with the receiver still running
     if last is None or last.pid != rep['receiver_before']['pid']:
         rep['stop'] = 'conditions no longer hold; nothing changed but the roll-back copy'; return out(3)
     rep['stopped_at'] = time.strftime('%H:%M:%S')
