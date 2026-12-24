@@ -1,0 +1,14 @@
+p4-HDR-c26.avif c26 p4 p4-bare s preset HDR
+p4-HDR-n.avif n p4 p4-bare s preset HDR
+p4-Web-c26.avif c26 p4 p4-bare s preset Web
+p4-Web-n.avif n p4 p4-bare s preset Web
+p5-r-c26.tif c26 p5 p5-bare-r s
+p5-r-n.tif n p5 p5-bare-r s
+p5-r-HDR-c26.avif c26 p5 p5-bare-r s preset HDR
+p5-r-HDR-n.avif n p5 p5-bare-r s preset HDR
+p5-r-Web-c26.avif c26 p5 p5-bare-r s preset Web
+p5-r-Web-n.avif n p5 p5-bare-r s preset Web
+p6-r-k-c26.tif c26 p6 p6-bare-r sk
+p6-r-k-n.tif n p6 p6-bare-r sk
+p4-t-c26.tif c26 p4 p4-none-t s
+p4-t-n.tif n p4 p4-none-t s

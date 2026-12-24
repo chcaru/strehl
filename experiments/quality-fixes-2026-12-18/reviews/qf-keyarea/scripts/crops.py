@@ -1,0 +1,11 @@
+from look2 import *
+D=pathlib.Path('C:/strehl-scratch/impl/wt/qf-review-keyarea/experiments/quality-fixes-2026-12-18/reviews/qf-keyarea/crops')
+def put(n,v,x,y,st): shown(v[y:y+400,x:x+400],st).save(D/(n+'.png'),optimize=True)
+A0=pathlib.Path('G:/strehl-work/qf-keyarea/out'); r=lambda n:tifffile.imread(A0/(n+'.tif'))
+put('author-worst-keep',r('m-dfly-keep-r'),4487,803,3); put('author-worst-key-off',r('n-dfly-unkeyed-r'),4487,803,3)
+N,K=rd('dfly-none-r'),rd('dfly-keep-r'); put('wing-key',N,3325,2175,0); put('wing-keep',K,3325,2175,0); put('border-worst-lifted',K,7375,2315,3)
+N,K=rd('p4-none-r'),rd('p4-keep-r'); put('careless-key-lifted',N,7743,1628,3); put('careless-keep-lifted',K,7743,1628,3)
+N,K=rd('stern-none'),rd('stern-keep'); put('thorax-key-lifted',N,6874,2151,3); put('thorax-keep-lifted',K,6874,2151,3)
+P=pathlib.Path('C:/strehl-scratch/impl/qf-review-keyarea/shots')
+Image.open(P/'careless-plain.png').convert('RGB').crop((1334,86,1680,286)).save(D/'panel-keep-1680.png'); Image.open(P/'careless-1280.png').convert('RGB').crop((934,86,1280,286)).save(D/'panel-keep-1280.png')
+Image.open(P/'careless-marks.png').convert('RGB').crop((980,280,1330,530)).save(D/'careless-marks.png')
