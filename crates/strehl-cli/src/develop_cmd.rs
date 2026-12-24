@@ -400,6 +400,8 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
             utc_offset_minutes: args.utc_offset_minutes,
         }),
     };
+    // What the master's own record says (a render by recipe) goes on beside the picture.
+    let carried = crate::recipe_run::Carried::read(&args.input)?;
     let image = load_tiff(&args.input)?;
     if args.side_files
         && let Some(edits) = &args.recipe
@@ -422,6 +424,9 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
         &AtomicBool::new(false),
     )?;
     println!("{}", serde_json::to_string_pretty(&report)?);
+    if let Some(carried) = carried {
+        carried.finish(&args.out)?;
+    }
     Ok(())
 }
 

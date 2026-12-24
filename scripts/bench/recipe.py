@@ -18,7 +18,7 @@ FORMAT = 0      # provisional; crates/strehl-cli/src/recipe.rs is the judge of t
 
 
 def read(path):
-    return tomllib.loads(pathlib.Path(path).read_text('utf-8'))
+    return tomllib.loads(pathlib.Path(path).read_text('utf-8-sig'))
 
 
 def arguments(path):

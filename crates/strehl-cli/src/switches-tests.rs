@@ -125,7 +125,7 @@ fn a_word_and_a_name_find_the_same_switch() {
 #[test]
 fn values_are_checked_and_marked() {
     let ring = check("glint_ring", "layer", Stage::Merge).unwrap();
-    assert_eq!(ring.marks("layer"), ["NOT TIMED"]);
+    assert_eq!(ring.marks("layer"), ["NOT CLEARED", "NOT TIMED"]);
     assert_eq!(ring.marks("lowpass"), ["default"]);
     assert!(ring.debts("lowpass").is_empty() && !ring.debts("layer").is_empty());
     assert_eq!(
@@ -163,4 +163,193 @@ fn a_refusal_says_what_to_do() {
     assert!(machine.contains("not a machine"), "{machine}");
     let test_only = said(check("STREHL_FREEZE_IDS", "1", Stage::Merge));
     assert!(test_only.contains("is no switch"), "{test_only}");
+}
+
+/// The six rungs that the first review found wrong, and two that this lane found after it.
+#[test]
+fn the_reviewed_rungs_hold() {
+    for word in ["strikes", "hot_sites"] {
+        let s = find(word).unwrap();
+        assert_eq!(
+            s.marks(&s.values[1]),
+            ["NOT CLEARED"],
+            "{word} has been timed"
+        );
+        assert!(s.source.as_ref().unwrap().contains("integration.md 46"));
+        assert!(!s.debts(&s.values[1]).iter().any(|d| d.contains("rule 51")));
+    }
+    for word in ["glint_ring", "glint_layer_rim"] {
+        let s = find(word).unwrap();
+        assert_eq!((s.rung, s.timed), (Rung::NotCleared, false), "{word}");
+    }
+    assert_eq!(find("fix_halo").unwrap().rung, Rung::Refused);
+    for word in [
+        "align_census_plant",
+        "lighting_from_dump",
+        "lighting_dump_groups",
+    ] {
+        assert_eq!(find(word).unwrap().rung, Rung::Experiment, "{word}");
+    }
+    assert!(
+        find("defect_map")
+            .unwrap()
+            .marks("d.json")
+            .contains(&"NOT CLEARED")
+    );
+}
+
+/// A switch that waits says whether it was timed and where that was read, and one rule separates the two rungs.
+#[test]
+fn a_waiting_switch_must_say_all_of_it() {
+    let one = |lines: &str| {
+        let text = format!(
+            "[STREHL_X]\nwhat = \"x\"\nstage = \"merge\"\nvalues = [\"off\", \"on\"]\ndefault = \"off\"\nrecord = \"r\"\n{lines}"
+        );
+        parse(&text).map(|r| r.switches[0].clone())
+    };
+    let said = |lines: &str| format!("{:#}", one(lines).unwrap_err());
+    assert!(
+        said("rung = \"not-cleared\"\nowed = [\"a\"]\nsource = \"s\"")
+            .contains("say whether it was timed")
+    );
+    assert!(
+        said("rung = \"not-cleared\"\nowed = [\"a\"]\ntimed = false")
+            .contains("where its rung was read")
+    );
+    assert!(
+        said("rung = \"not-timed\"\nowed = [\"a\"]\ntimed = false\nsource = \"s\"")
+            .contains("exactly when")
+    );
+    assert!(said("rung = \"not-cleared\"\ntimed = false\nsource = \"s\"").contains("exactly when"));
+    assert!(said("rung = \"not-timed\"\ntimed = true\nsource = \"s\"").contains("that is cleared"));
+    // Where nobody says, it was not timed.
+    assert_eq!(
+        one("rung = \"refused\"").unwrap().marks("on"),
+        ["REFUSED AS A DEFAULT", "NOT CLEARED", "NOT TIMED"]
+    );
+    let timings = one("rung = \"not-timed\"\ntimed = false\nsource = \"s\"").unwrap();
+    assert_eq!(timings.marks("on"), ["NOT TIMED"]);
+    assert_eq!(timings.debts("on"), ["timings with peak memory (rule 51)"]);
+}
+
+/// A mark in capitals and a debt always stand together, for every switch of the register.
+#[test]
+fn every_value_that_does_not_ship_has_a_debt() {
+    for s in &register().switches {
+        let odd = if s.values.is_empty() {
+            vec!["17.31".to_string()]
+        } else {
+            s.values.clone()
+        };
+        for v in &odd {
+            let marked = s.marks(v).iter().any(|m| m.starts_with("NOT"));
+            assert_eq!(marked, !s.debts(v).is_empty(), "{} = {v}", s.name);
+            assert!(
+                marked || s.is_plain(v) || matches!(s.rung, Rung::Machine | Rung::Cleared),
+                "{} = {v}",
+                s.name
+            );
+        }
+    }
+}
+
+/// Every word that the desktop's render sends is accepted here (jobs.rs, `render_command`).
+#[test]
+fn the_desktops_own_words_are_accepted() {
+    for (name, value) in [
+        ("ALIGN_TILES", "infocus"),
+        ("ALIGN_TILES", "ladder"),
+        ("HIGHLIGHT_SHIFT", "fallback"),
+        ("HIGHLIGHT_SHIFT", "refuse"),
+        ("TONE_GROUND", "key"),
+        ("TONE_GROUND", "off"),
+        ("GROUND_REGION", "robust"),
+        ("GROUND_REGION", "off"),
+        ("GUIDE_ALIGN", "on"),
+        ("PIXEL_SHIFT", "remosaic"),
+        ("PIXEL_SHIFT_ASSEMBLY", "refused"),
+        ("PIXEL_SHIFT_ASSEMBLY", "gated"),
+        ("RESTORE_GLINTS", "carry"),
+        ("RESTORE_GLINTS", "guard"),
+        ("TEMPORAL_ENERGY", "on"),
+        ("TEMPORAL_ENERGY", "off"),
+    ] {
+        find(&format!("STREHL_{name}"))
+            .unwrap()
+            .takes(value)
+            .unwrap();
+    }
+}
+
+/// `[options]` names every option of `strehl stack`, and nothing else.
+#[test]
+fn every_option_of_the_command_is_registered() {
+    use clap::CommandFactory;
+    let command = crate::Cli::command();
+    let stack = command.find_subcommand("stack").unwrap();
+    let there: BTreeSet<&str> = stack
+        .get_arguments()
+        .filter_map(|a| a.get_long())
+        .filter(|n| *n != "help")
+        .collect();
+    let held: BTreeSet<&str> = register().options.iter().map(|o| o.name.as_str()).collect();
+    assert_eq!(there, held);
+    let marks = |n: &str, v: &str| option_marks(&(n.into(), vec![v.into()])).len();
+    assert_eq!(
+        (marks("merge", "pyramid"), marks("merge", "estimator")),
+        (0, 3)
+    );
+    assert_eq!(
+        (
+            marks("pyramid-gate", "1.2"),
+            marks("exposure", "1.2"),
+            marks("no-such", "x")
+        ),
+        (3, 0, 3)
+    );
+}
+
+/// A stored lens fit is read by other photographs, so no render with a setting off its default may store one.
+#[test]
+fn every_setting_off_its_default_holds_the_lens_fit_back() {
+    let trials = |pairs: &[(&str, &str)]| {
+        let set: Vec<(String, String)> = pairs
+            .iter()
+            .map(|(n, v)| (format!("STREHL_{n}"), v.to_string()))
+            .collect();
+        trials(&set)
+    };
+    // What the desktop sends for an ordinary four-shot stack, and the driver's machine settings, hold nothing back.
+    assert!(
+        trials(&[
+            ("TEMPORAL_ENERGY", "off"),
+            ("ALIGN_TILES", "infocus"),
+            ("HIGHLIGHT_SHIFT", "fallback"),
+            ("TONE_GROUND", "off"),
+            ("GROUND_REGION", "robust"),
+            ("PIXEL_SHIFT", "remosaic"),
+            ("PIXEL_SHIFT_ASSEMBLY", "refused"),
+            ("RESTORE_GLINTS", "carry"),
+            ("DETAIL", "crisp"),
+            ("GPU_FOLD", "auto"),
+            ("DECODE_THREADS", "4"),
+            ("SELF_FLAT", ""),
+            ("SELF_FLAT", "0"),
+        ])
+        .is_empty()
+    );
+    for (name, value) in [
+        ("SELF_FLAT", "on"),
+        ("CA_COMPONENTS", "on"),
+        ("FILLED_SITES", "noise"),
+        ("DEFECT", "on"),
+        ("DEMOTED_MEMBERS", "fold"),
+        ("AXIAL_CA", "on"),
+        ("HULL", "unclamped"),
+        ("GLINT_LAYER_RING", "layer"),
+        ("DEFECT_MAP", "d.json"),
+        ("SITE_HITS", "reject"),
+    ] {
+        assert_eq!(trials(&[(name, value)]), [format!("STREHL_{name}")]);
+    }
 }

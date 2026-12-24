@@ -72,7 +72,7 @@ fn a_recipe_from_the_future_is_kept_and_reported() {
         assert_eq!(r.to_text(), text, "written back equal");
         assert_eq!(r.merge.len(), 3);
         if r.format == 7 {
-            assert_eq!(r.unknown, ["mood", "[hand 2] lamp", "shelf"]);
+            assert_eq!(r.unknown, ["mood", "[hand 2] lamp", "[shelf]"]);
         }
     }
 }
@@ -92,4 +92,35 @@ fn a_wrong_form_is_refused_with_its_place() {
     assert!(said("\"reject\"", "true").contains("write \"on\" or \"off\""));
     assert!(said("program = \"lacquer.py\"", "program = 3").contains("[develop] program"));
     assert!(said("[stack]", "[stack").contains("not a TOML file"));
+}
+
+/// One wrong letter must not drop every merge switch and render on.
+#[test]
+fn a_misspelt_section_or_key_stops_a_recipe_of_this_format_by_name() {
+    let said = |from: &str, to: &str| {
+        assert!(WHOLE.contains(from), "{from}");
+        format!(
+            "{:#}",
+            Recipe::parse(&WHOLE.replacen(from, to, 1)).unwrap_err()
+        )
+    };
+    for (from, to, name) in [
+        ("[merge]", "[merges]", "[merges]"),
+        ("[engine.settings]", "[engine.setting]", "[engine] setting"),
+        ("arguments =", "argument =", "[engine] argument"),
+        (
+            "reason = \"a blue",
+            "reasons = \"x\", reason = \"a blue",
+            "[merge.why.strikes] reasons",
+        ),
+        ("hangs_on =", "size_px = 3\nhangs_on =", "[hand 1] size_px"),
+        ("# A beetle.\n", "mood = \"dark\"\n", "mood"),
+    ] {
+        let error = said(from, to);
+        assert!(
+            error.contains(&format!("has no {name}")) && error.contains("check the spelling"),
+            "{error}"
+        );
+    }
+    assert!(said("format = 0\n", "").contains("does not say its format"));
 }

@@ -60,6 +60,6 @@ master = "2880e8cc607410f4a56873b2cac3a5b552a38469c23006831284756e183df069"
 program = "be80bd6730c1b754b6eb8538605334528ed3adea10b2951612f7f55e58ebc18b"
 
 [owed]
-glint_ring = "timings with peak memory on both folds; one whole stack on the processor's fold equal to the card's master"
-haze = "a processor fold of a stack with short exposures; timings; the three switches together"
-strikes = "timings on both folds; one whole processor fold"
+glint_ring = "tests of the drawn ring and of the switch's words; one whole stack on the processor's fold equal to the card's master; timings"
+haze = "a processor fold of a stack with short exposures; the three switches together; the owner's look; the rule with the rank of short exposures; timings"
+strikes = "timed, and equal on both folds; open: +27 % on a first render, two plan keys, a first render on the processor fold, a single-shot stack"

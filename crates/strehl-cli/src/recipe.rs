@@ -1,7 +1,8 @@
 //! The form of a recipe file: one photograph's stack, engine, merge, hands and debts, as TOML. PROVISIONAL (format 0).
 //!
-//! Only this file knows the format. It reads, checks the form and writes back; `recipe-run.rs` acts on the result. A key
-//! this program does not know is kept and reported. A file read and written back is equal, byte for byte.
+//! Only this file knows the format. It reads, checks the form and writes back; `recipe-run.rs` acts on the result. A
+//! key that this program does not know stops a recipe of this format by name, for a misspelt section would drop every
+//! switch in it. In a recipe of another format it is kept and reported. A file read and written back is equal.
 
 use std::path::Path;
 
@@ -73,9 +74,14 @@ impl Recipe {
             windows_lines: text.contains("\r\n"),
             ..Recipe::default()
         };
+        r.format = doc
+            .get("format")
+            .with_context(|| format!("it does not say its format.\n  what to do  : write format = {FORMAT} as its first line."))?
+            .as_integer()
+            .context("format takes a whole number")?;
         for (key, item) in doc.iter() {
             match key {
-                "format" => r.format = item.as_integer().context("format takes a whole number")?,
+                "format" => {}
                 "stack" => {
                     let t = section(key, item)?;
                     r.label = text_of(t, key, "label")?.unwrap_or_default();
@@ -116,9 +122,19 @@ impl Recipe {
                 "owed" => {
                     section(key, item)?;
                 }
+                other if item.is_table_like() || item.is_array_of_tables() => {
+                    r.unknown.push(format!("[{other}]"));
+                }
                 other => r.unknown.push(other.into()),
             }
         }
+        ensure!(
+            r.format != FORMAT || r.unknown.is_empty(),
+            "format {FORMAT} has no {}.\n  what to do  : check the spelling. The sections are [stack], [engine], \
+             [engine.settings], [merge], [merge.why], [fold], [develop], [[hand]], [made] and [owed]; a note of your \
+             own goes behind a #.",
+            r.unknown.join(", nor ")
+        );
         r.doc = doc;
         Ok(r)
     }

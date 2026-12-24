@@ -30,9 +30,13 @@ What the driver does, so that you need not:
 - **It stops** its own render under 10 GB of free memory or after 15 minutes.
 - **It never writes** into a capture folder, the owner's library or the installed program's folders. The
   render gets its own copy of the placement map and a fresh cache.
-- **It never overwrites.** A result lies in `renders\<stack>\<recipe>-<program>-<map>\`, named by hashes: the
-  master, the log, `run.json` (command, switches, exit code, host load, peak memory, the master's hash) and,
-  with a recipe, what ran. The same call again returns the render it has. A failed render is kept beside it.
+- **It never overwrites.** A result lies in `renders\<stack>\<recipe>-<program>-<map>-<settings>\`, named by
+  hashes; the last is of the driver's own settings. It holds the master, the log, `run.json` (command,
+  switches, exit code, host load, peak memory, the master's hash) and what ran. The same call again returns
+  the render it has. A failed render is kept beside it.
+- **It marks a render by hand.** `--set` takes only switches of the register and their values. The marks and
+  debts stand in `master.tiff.made.toml`, as they do for a recipe.
+- **It keeps no render whose capture changed** while it was read. A recipe that cannot be read is a refusal.
 - **It strips your shell.** No `STREHL_*` or `RAYON_*` setting of yours reaches a render.
 
 The seconds in `run.json` are no timing: other programs were at work.
@@ -63,9 +67,16 @@ python scripts/bench/recipe.py start-from OLD <folder> NEW     a recipe for the 
 identity, its places, its hands.
 
 **With a recipe, the switches in your shell are ignored** and listed. Settings of the machine (threads,
-memory, device, caches, instruments) are kept, for they change no pixel; a recipe cannot name them.
+memory, device, caches, instruments) are kept; a recipe cannot name them.
 
-**Beside the master** the engine writes `<master>.recipe.toml`, the recipe as it was, and
-`<master>.made.toml`: the hashes of recipe, program, placement and master, every switch with its mark, and
-the debts. The marks: *default*, *timed and cleared*, *NOT TIMED*, *NOT CLEARED*, *REFUSED AS A DEFAULT*,
-*EXPERIMENT*. A picture with *NOT CLEARED* in its file is for looking at, not for the library.
+**A section or key that the format does not have stops the recipe by name**, and so does a missing `format`
+line. A note of your own goes behind a `#`.
+
+**Beside the master**, and beside the picture of `--out`, the engine writes `<picture>.recipe.toml`, the
+recipe as it was, and `<picture>.made.toml`: the hashes of recipe, program, placement and picture, every
+switch and option with its mark, and the debts. No folder is written into it. `strehl develop` carries marks
+and debts on to a file beside the finished picture; a master without such a file changes nothing there.
+
+The marks: *default*, *timed and cleared*, *NOT CLEARED* (some check is open), *NOT TIMED* (nobody timed it),
+*REFUSED AS A DEFAULT*, *EXPERIMENT*. Whatever is not what an ordinary render uses is not cleared, options that
+change the merge included. A picture with *NOT CLEARED* in its file is for looking at, not for the library.

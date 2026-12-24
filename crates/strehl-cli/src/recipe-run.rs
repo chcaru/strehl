@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 use toml_edit::{Array, ArrayOfTables, DocumentMut, Item, Table, value};
 
 use crate::recipe::{FORMAT, Line, Recipe};
-use crate::switches::{self, Stage, Switch};
+use crate::switches::{self, Given, Stage, Switch};
 
 const PREFIX: &str = "STREHL_";
 const WARPMAP: &str = "STREHL_WARPMAP";
@@ -24,8 +24,8 @@ const START_FROM: &str = "python scripts/bench/recipe.py start-from";
 pub struct Here<'a> {
     pub stack: &'a Path,
     pub limit: Option<usize>,
-    /// The command's own words, without the program.
-    pub arguments: &'a [String],
+    /// The command's options as given (`stack_options`).
+    pub options: &'a [Given],
     pub environment: Vec<(String, String)>,
     /// SHA-256 of the running program.
     pub program: &'a str,
@@ -46,7 +46,7 @@ pub struct Plan {
     recipe: Recipe,
     files: String,
     program: String,
-    arguments: Vec<String>,
+    options: Vec<Given>,
     sets: Vec<Set>,
     /// Inherited switches that change pixels: removed.
     ignored: Vec<(String, String)>,
@@ -174,9 +174,16 @@ pub fn check(path: &Path, here: Here) -> Result<Plan> {
             "--limit {n}: a part of the stack only, not the recipe's picture"
         ));
     }
-    let given = options(here.arguments);
-    let extra = difference(&given, &recipe.arguments);
-    let absent = difference(&recipe.arguments, &given);
+    let named = crate::stack_options(
+        ["strehl", "stack", "."]
+            .into_iter()
+            .map(String::from)
+            .chain(recipe.arguments.iter().cloned())
+            .map(Into::into),
+    )
+    .map_err(|e| anyhow::anyhow!("[engine] arguments cannot be used: {e}"))?;
+    let extra = difference(here.options, &named);
+    let absent = difference(&named, here.options);
     if !extra.is_empty() {
         warnings.push(format!(
             "options that the recipe does not name: {}",
@@ -231,7 +238,7 @@ pub fn check(path: &Path, here: Here) -> Result<Plan> {
         recipe,
         files,
         program: here.program.into(),
-        arguments: here.arguments.to_vec(),
+        options: here.options.to_vec(),
         sets,
         ignored,
         kept,
@@ -244,37 +251,17 @@ fn short(hash: &str) -> &str {
     hash.get(..12).unwrap_or(hash)
 }
 
-/// The command's options, without those that only say where files lie, and without the stack's folder.
-fn options(arguments: &[String]) -> Vec<String> {
-    const WHERE: [&str; 5] = [
-        "--out",
-        "--linear-master",
-        "--sensor-master",
-        "--recipe",
-        "--region-only-photo",
-    ];
-    let mut kept: Vec<String> = Vec::new();
-    let mut words = arguments
-        .iter()
-        .skip_while(|w| !matches!(w.as_str(), "stack" | "merge"))
-        .skip(1);
-    while let Some(word) = words.next() {
-        if WHERE.contains(&word.as_str()) {
-            words.next();
-        } else if word == "--recipe-check"
-            || WHERE.iter().any(|w| word.starts_with(&format!("{w}=")))
-        {
-        } else if word.starts_with('-') || kept.last().is_some_and(|w| w.starts_with("--")) {
-            kept.push(word.clone());
-        }
-    }
-    // The stack's folder may follow a switch without a value; it is no option.
-    kept.retain(|w| w.starts_with('-') || !Path::new(w).is_dir());
-    kept
-}
-
-fn difference(a: &[String], b: &[String]) -> Vec<String> {
-    a.iter().filter(|w| !b.contains(w)).cloned().collect()
+/// Options of `a` that `b` lacks or gives another value. Where files lie, and what is only written besides, do not count.
+fn difference(a: &[Given], b: &[Given]) -> Vec<String> {
+    let pictures = |g: &&Given| {
+        !switches::option(&g.0)
+            .is_some_and(|o| matches!(o.acts, switches::Acts::Place | switches::Acts::Machine))
+    };
+    a.iter()
+        .filter(pictures)
+        .filter(|g| !b.contains(g))
+        .map(switches::option_word)
+        .collect()
 }
 
 impl Plan {
@@ -312,6 +299,17 @@ impl Plan {
                 out.push(format!("      owed: {debt}"));
             }
         }
+        for given in &self.options {
+            let marks = switches::option_marks(given);
+            if !marks.is_empty() {
+                out.push(format!(
+                    "  {}  [{}]",
+                    switches::option_word(given),
+                    marks.join(", ")
+                ));
+                out.push(format!("      owed: {}", switches::OPTION_DEBT));
+            }
+        }
         for (name, setting) in &self.ignored {
             let known = switches::find(name).is_some();
             let word = if known {
@@ -331,32 +329,15 @@ impl Plan {
         out
     }
 
-    /// Write beside `picture` what ran (`<picture>.made.toml`) and the recipe itself (`<picture>.recipe.toml`).
-    pub fn finish(&self, picture: Option<&Path>) -> Result<()> {
-        let Some(picture) = picture else {
+    /// Write beside each picture what ran (`<picture>.made.toml`) and the recipe itself (`<picture>.recipe.toml`).
+    pub fn finish(&self, pictures: &[&Path]) -> Result<()> {
+        if pictures.is_empty() {
             eprintln!("recipe          : no picture was written, so nothing is written beside it");
-            return Ok(());
-        };
-        let environment = std::env::vars_os()
-            .filter_map(|(k, v)| {
-                Some((
-                    k.into_string().ok()?.to_ascii_uppercase(),
-                    v.into_string().ok()?,
-                ))
-            })
-            .collect();
-        let made = self.made(environment, picture, &sha_file(picture)?)?;
-        let beside = |ending: &str| {
-            let mut name = OsString::from(picture);
-            name.push(ending);
-            PathBuf::from(name)
-        };
-        for (path, bytes) in [
-            (beside(".made.toml"), made.as_bytes()),
-            (beside(".recipe.toml"), &self.bytes),
-        ] {
-            std::fs::write(&path, bytes).with_context(|| format!("writing {}", path.display()))?;
-            eprintln!("recipe          : wrote {}", path.display());
+        }
+        for picture in pictures {
+            let made = self.made(switches::environment(), picture, &sha_file(picture)?)?;
+            write_beside(picture, MADE, made.as_bytes())?;
+            write_beside(picture, ".recipe.toml", &self.bytes)?;
         }
         Ok(())
     }
@@ -369,7 +350,16 @@ impl Plan {
         picture_sha: &str,
     ) -> Result<String> {
         let list = |words: &mut dyn Iterator<Item = String>| value(words.collect::<Array>());
-        let pairs = |p: &[(String, String)]| list(&mut p.iter().map(|(n, v)| format!("{n}={v}")));
+        let pairs = |p: &[(String, String)]| {
+            list(&mut p.iter().map(|(n, v)| {
+                let shown = match switches::find(n) {
+                    Some(s) => s.shown(v),
+                    None if v.contains(['/', '\\']) => "(a path)".into(),
+                    None => v.clone(),
+                };
+                format!("{n}={shown}")
+            }))
+        };
         let mut doc = DocumentMut::new();
         doc["format"] = value(FORMAT);
         doc["picture"] = value(
@@ -397,10 +387,28 @@ impl Plan {
         {
             doc["placement_sha256"] = value(sha_file(Path::new(map))?);
         }
-        doc["command"] = list(&mut self.arguments.iter().cloned());
+        // No folder is written: this file travels with the picture.
+        let words = ["stack".to_string(), "(the stack)".to_string()];
+        doc["command"] = list(
+            &mut words
+                .into_iter()
+                .chain(self.options.iter().map(switches::option_word)),
+        );
 
         let mut rows = ArrayOfTables::new();
         let mut owed: Vec<String> = Vec::new();
+        let mut all_marks: Vec<&str> = Vec::new();
+        for given in &self.options {
+            let marks = switches::option_marks(given);
+            if !marks.is_empty() {
+                owed.push(debt_line(
+                    &switches::option_word(given),
+                    &marks,
+                    &[switches::OPTION_DEBT.into()],
+                ));
+                all_marks.extend(marks);
+            }
+        }
         for s in &switches::register().switches {
             let Some((_, setting)) = environment.iter().find(|(n, _)| *n == s.name) else {
                 continue;
@@ -410,7 +418,7 @@ impl Plan {
             }
             let mut row = Table::new();
             row["name"] = value(&s.name);
-            row["value"] = value(setting);
+            row["value"] = value(s.shown(setting));
             row["marks"] = list(&mut s.marks(setting).iter().map(|m| m.to_string()));
             row["stage"] = value(s.stage.words());
             let from = self.sets.iter().find(|x| x.switch.name == s.name);
@@ -425,16 +433,18 @@ impl Plan {
             let debts = s.debts(setting);
             if !debts.is_empty() {
                 row["owed"] = list(&mut debts.iter().cloned());
-                owed.push(format!(
-                    "{} = {}: {}: {}",
-                    s.word,
-                    setting,
-                    s.marks(setting).join(", "),
-                    debts.join("; ")
+                owed.push(debt_line(
+                    &format!("{} = {}", s.word, s.shown(setting)),
+                    &s.marks(setting),
+                    &debts,
                 ));
+                all_marks.extend(s.marks(setting));
             }
             rows.push(row);
         }
+        all_marks.sort_unstable();
+        all_marks.dedup();
+        doc["marks"] = list(&mut all_marks.iter().map(|m| m.to_string()));
         doc["owed"] = list(&mut owed.into_iter());
         doc["ignored_inherited"] = pairs(&self.ignored);
         doc["machine"] = pairs(&self.kept);
@@ -462,6 +472,112 @@ impl Plan {
     }
 }
 
+/// Ending of the file beside a picture that says what ran.
+const MADE: &str = ".made.toml";
+
+fn debt_line(what: &str, marks: &[&str], debts: &[String]) -> String {
+    format!("{what}: {}: {}", marks.join(", "), debts.join("; "))
+}
+
+fn beside(picture: &Path, ending: &str) -> PathBuf {
+    let mut name = OsString::from(picture);
+    name.push(ending);
+    PathBuf::from(name)
+}
+
+fn write_beside(picture: &Path, ending: &str, bytes: &[u8]) -> Result<()> {
+    let path = beside(picture, ending);
+    std::fs::write(&path, bytes).with_context(|| format!("writing {}", path.display()))?;
+    eprintln!("recipe          : wrote {}", path.display());
+    Ok(())
+}
+
+/// What `<master>.made.toml` says, to go on beside a picture developed from that master.
+pub struct Carried {
+    doc: DocumentMut,
+    master: PathBuf,
+}
+
+impl Carried {
+    /// The record beside this master; none for a master made without a recipe.
+    pub fn read(master: &Path) -> Result<Option<Self>> {
+        let path = beside(master, MADE);
+        if !path.is_file() {
+            return Ok(None);
+        }
+        let text = std::fs::read_to_string(&path)
+            .with_context(|| format!("reading {}", path.display()))?;
+        let doc = text
+            .parse()
+            .with_context(|| format!("{} is damaged", path.display()))?;
+        Ok(Some(Carried {
+            doc,
+            master: master.to_path_buf(),
+        }))
+    }
+
+    /// Write the record beside the finished picture, with the master's marks and debts, and those of any setting that
+    /// developing itself was given.
+    pub fn finish(self, picture: &Path) -> Result<()> {
+        let Carried { mut doc, master } = self;
+        let mine = sha_file(&master)?;
+        let mut warnings = Vec::new();
+        if doc.get("picture_sha256").and_then(Item::as_str) != Some(mine.as_str()) {
+            warnings.push(
+                "the master has changed since this record was written: its marks may not be complete"
+                    .to_string(),
+            );
+        }
+        let mut marks: Vec<String> = words(&doc, "marks");
+        let mut owed = words(&doc, "owed");
+        for (name, setting) in switches::environment() {
+            let Some(s) = switches::find(&name) else {
+                continue;
+            };
+            let debts = s.debts(&setting);
+            if s.stage == Stage::After && !debts.is_empty() {
+                let what = format!("developing with {} = {}", s.word, s.shown(&setting));
+                owed.push(debt_line(&what, &s.marks(&setting), &debts));
+                marks.extend(s.marks(&setting).iter().map(|m| m.to_string()));
+            }
+        }
+        marks.sort_unstable();
+        marks.dedup();
+        warnings.splice(0..0, words(&doc, "warnings"));
+        doc["developed_from"] = value(name_of(&master));
+        doc["developed_from_sha256"] = value(mine);
+        doc["picture"] = value(name_of(picture));
+        doc["picture_sha256"] = value(sha_file(picture)?);
+        doc["marks"] = value(marks.iter().collect::<Array>());
+        doc["owed"] = value(owed.iter().collect::<Array>());
+        doc["warnings"] = value(warnings.iter().collect::<Array>());
+        eprintln!(
+            "recipe          : this picture carries: {}",
+            if marks.is_empty() {
+                "no mark".into()
+            } else {
+                marks.join(", ")
+            }
+        );
+        write_beside(picture, MADE, doc.to_string().as_bytes())
+    }
+}
+
+fn name_of(path: &Path) -> String {
+    path.file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into()
+}
+
+fn words(doc: &DocumentMut, key: &str) -> Vec<String> {
+    let list = doc.get(key).and_then(Item::as_array);
+    list.into_iter()
+        .flat_map(|a| a.iter())
+        .filter_map(|v| v.as_str().map(str::to_string))
+        .collect()
+}
+
 /// `strehl stack --recipe`: check, say, and put in force.
 ///
 /// # Safety
@@ -470,28 +586,15 @@ pub unsafe fn begin(
     path: &Path,
     stack: &Path,
     limit: Option<usize>,
-    arguments: &[OsString],
+    options: &[Given],
 ) -> Result<Plan> {
-    let arguments: Vec<String> = arguments
-        .iter()
-        .skip(1)
-        .map(|a| a.to_string_lossy().into_owned())
-        .collect();
-    let environment = std::env::vars_os()
-        .map(|(k, v)| {
-            (
-                k.to_string_lossy().into_owned(),
-                v.to_string_lossy().into_owned(),
-            )
-        })
-        .collect();
     let plan = check(
         path,
         Here {
             stack,
             limit,
-            arguments: &arguments,
-            environment,
+            options,
+            environment: switches::environment(),
             program: crate::pixel_shift_cmd::build_identity()
                 .context("the running program could not be read")?,
         },

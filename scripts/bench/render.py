@@ -39,6 +39,7 @@ MACHINE = {
     'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2',
 }
 ARGUMENTS = ['--merge', 'pyramid', '--srgb']
+REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
 
 
 class Refused(Exception):
@@ -124,8 +125,12 @@ def refuse_closed(stack):
 # ---- one heavy job at a time ----
 
 def _alive(name):
+    """False for a ticket whose program is gone. A lane's name may end in digits and carry no program's number at all:
+    Windows numbers programs in fours, so -3 or -2026 is a name. In doubt the ticket stands,
+    for a jumped lane is worse than a wait."""
     tail = name.rsplit('.', 1)[0].rsplit('-', 1)[-1]
-    return not tail.isdigit() or psutil.pid_exists(int(tail))
+    number = int(tail) if tail.isdigit() else 0
+    return number < 1000 or number % 4 != 0 or psutil.pid_exists(number)
 
 
 def _queue():
@@ -321,6 +326,69 @@ def find(stack):
     raise Refused('no stack is called %s. Known: %s. Or give its folder.' % (stack, ', '.join(known) or 'none'))
 
 
+# ---- the marks of a render by hand ----
+
+def marks(switches):
+    """[(name, value, marks, debts)] of settings that are not what an ordinary render uses, by the register beside this
+    script. The rules are those of switches.rs `marks` and `debts`; driver-check.py compares the two."""
+    register = tomllib.loads(REGISTER.read_text('utf-8'))
+    found = []
+    for name, value in sorted(switches.items()):
+        s = register.get(name) if name.startswith('STREHL_') else None
+        if s is None:
+            words = [n for n in register if name.upper().removeprefix('STREHL_') in n]
+            raise Refused('%s is no switch in %s.%s Check the spelling; for a newer program use its own checkout\'s driver.'
+                          % (name, REGISTER.name, ' Near it: %s.' % ', '.join(words[:3]) if words else ''))
+        _refuse_value(name, s, value)
+        same = [s['default'], *s.get('shipped', [])]
+        if s['rung'] in ('machine', 'cleared') or any(_same(value, v) for v in same):
+            continue
+        timed = s.get('timed', False)
+        said = {'not-timed': [], 'not-cleared': ['NOT CLEARED'], 'refused': ['REFUSED AS A DEFAULT', 'NOT CLEARED']}
+        debts = {'refused': ['nothing would clear it: it was measured and refused as a default (%s)'
+                             % s.get('source', s['record'])],
+                 'default': ['every check: an ordinary render uses %s, and this value is a comparison arm' % s['default']],
+                 'experiment': ['every check: a knob or a control arm that was never on the ladder']}
+        found.append((name, value, said.get(s['rung'], ['EXPERIMENT', 'NOT CLEARED']) + ([] if timed else ['NOT TIMED']),
+                      debts.get(s['rung'], s.get('owed', []))
+                      + ([] if timed else ['timings with peak memory (rule 51)'])))
+    return found
+
+
+def _number(v):
+    try:
+        return float(v)
+    except ValueError:
+        return None
+
+
+def _same(a, b):
+    return a == b or (_number(a) is not None and _number(a) == _number(b))
+
+
+def _refuse_value(name, s, value):
+    lo, hi = s.get('range', [0, 0])
+    inside = [n is not None and lo <= n <= hi for n in map(_number, value.split(','))]
+    good = {'path': True, 'text': True, 'number': inside == [True], 'int': inside == [True] and value.isdigit(),
+            'numbers': all(inside) and len(inside) == s.get('count')}.get(s.get('form'), False)
+    if not value.strip() or not (value in s.get('values', []) or good):
+        raise Refused('%s does not take %r. It takes: %s.' % (
+            name, value, ', '.join([*s.get('values', []), *([s['form']] if 'form' in s else [])])))
+
+
+def _made_by_hand(part, key, found):
+    """The file beside a master rendered by hand, in the words that the engine writes beside one rendered by recipe."""
+    quote = json.dumps                          # a JSON text in ASCII is a TOML text too
+    shown = lambda v: pathlib.PureWindowsPath(v).name if '/' in v or '\\' in v else v
+    everything = sorted({m for f in found for m in f[2]})
+    lines = ['# What ran to make this picture, by hand and without a recipe. Written by scripts/bench/render.py; the marks',
+             "# are those of the register in the driver's checkout.", 'format = 0', 'picture = "master.tiff"',
+             'picture_sha256 = %s' % quote(sha(part / 'master.tiff')), 'program_sha256 = %s' % quote(key['program']),
+             'files = %s' % quote(key['stack']), 'marks = %s' % quote(everything),
+             'owed = %s' % quote(['%s = %s: %s: %s' % (n, shown(v), ', '.join(m), '; '.join(d)) for n, v, m, d in found])]
+    (part / 'master.tiff.made.toml').write_text('\n'.join(lines) + '\n', 'utf-8')
+
+
 def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture=False):
     """Render a whole stack by a recipe, or by hand with `switches` over the desktop's own. Returns run.json's content.
 
@@ -333,11 +401,25 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     label, folder, mapped = find(stack)
     refuse_closed(folder)
     out = refuse_place(out or home() / 'renders')
-    asked_by = pathlib.Path(recipe).read_bytes() if recipe else json.dumps(sorted((switches or {}).items())).encode()
+    machine = dict(MACHINE)
+    if recipe:
+        found = []
+        try:                                    # the engine takes a byte-order mark; so must this
+            asked_by = pathlib.Path(recipe).read_bytes()
+            asked = tomllib.loads(asked_by.decode('utf-8-sig')).get('engine', {}).get('arguments', [])
+        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, AttributeError) as e:
+            raise Refused('%s cannot be read as a recipe: %s' % (recipe, e)) from None
+        settled = [machine]
+    else:
+        found = marks(switches or {})
+        asked, settled = ARGUMENTS, [machine, DESKTOP | (switches or {}), ARGUMENTS]
+        asked_by = json.dumps(settled, sort_keys=True).encode()
     how = hashlib.sha256(asked_by).hexdigest()
-    key = {'stack': identity(folder), 'recipe' if recipe else 'by_hand': how, 'program': sha(program),
+    key = {'settled': settled, 'stack': identity(folder), 'recipe' if recipe else 'by_hand': how, 'program': sha(program),
            'map': sha(mapped) if mapped else None}
-    name = '%s%s-%s-%s' % ('' if recipe else 'hand-', how[:12], key['program'][:12], (key['map'] or 'solved')[:8])
+    settings = hashlib.sha256(json.dumps(settled, sort_keys=True).encode()).hexdigest()
+    name = '%s%s-%s-%s-%s' % ('' if recipe else 'hand-', how[:12], key['program'][:12], (key['map'] or 'solved')[:8],
+                              settings[:4])
     place = out / label / name
 
     def made():
@@ -355,7 +437,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     for d in (work, part):
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True)
-    env = clean() | MACHINE | {'STREHL_CACHE_DIR': str(work / 'cache'),
+    env = clean() | machine | {'STREHL_CACHE_DIR': str(work / 'cache'),
                                'STREHL_HIGHLIGHT_REPORT': str(work / 'highlights.jsonl')}
     if mapped:                                  # the render's own copy: the engine may write to the map it is given
         shutil.copyfile(mapped, work / 'warpmap.txt')
@@ -363,10 +445,9 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     if recipe:
         copy = work / pathlib.Path(recipe).name         # it may be edited while this call waits its turn
         copy.write_bytes(asked_by)
-        asked = tomllib.loads(asked_by.decode('utf-8')).get('engine', {}).get('arguments', [])
         command = [program, 'stack', folder, *asked, '--recipe', copy]
     else:
-        command = [program, 'stack', folder, *ARGUMENTS]
+        command = [program, 'stack', folder, *asked]
         env |= DESKTOP | (switches or {})
     command += ['--out', part / 'picture.tiff', '--linear-master', part / 'master.tiff']
     try:
@@ -380,6 +461,8 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             before = listing(folder)
             seen = watched(command, env, part / 'render.log')
             seen['capture_unchanged'] = before == listing(folder)
+            if not seen['capture_unchanged']:   # it is still arriving, or something wrote there: nobody can say what this is
+                seen['stopped'] = seen['stopped'] or 'not kept: the capture changed while it was read'
         good = seen['exit'] == 0 and not seen['stopped'] and (part / 'master.tiff').exists()
         seen |= {'key': key, 'label': label, 'master': sha(part / 'master.tiff') if good else None}
         if good and not mapped:
@@ -387,8 +470,13 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             if solved:                          # the cache may hold two: the in-focus one was used
                 shutil.copyfile(solved[0], part / 'warpmap.txt')
                 note('%s: placement solved; name %s in stacks.json as its map' % (label, place / 'warpmap.txt'))
+        if good and not recipe:
+            _made_by_hand(part, key, found)
+        for name_, value, said, _ in found:
+            note('%s: %s=%s is marked %s' % (label, name_, value, ', '.join(said)))
         if not keep_picture:
-            (part / 'picture.tiff').unlink(missing_ok=True)
+            for beside in part.glob('picture.tiff*'):       # the engine writes its record beside each picture
+                beside.unlink()
         (part / 'run.json').write_text(json.dumps(seen, indent=1), 'utf-8')
         if not good:
             place = place.with_name('%s.failed-%s' % (name, time.strftime('%Y%m%dT%H%M%S')))

@@ -161,6 +161,32 @@ struct Cli {
     command: Command,
 }
 
+/// The options of a `strehl stack` command line as given: long name and values, without those left to their default.
+fn stack_options(
+    args: impl IntoIterator<Item = std::ffi::OsString>,
+) -> std::result::Result<Vec<switches::Given>, clap::Error> {
+    use clap::{CommandFactory, parser::ValueSource};
+    let command = Cli::command();
+    let matches = command.clone().try_get_matches_from(args)?;
+    let Some(("stack", given)) = matches.subcommand() else {
+        return Ok(Vec::new());
+    };
+    let stack = command
+        .find_subcommand("stack")
+        .expect("the stack command exists");
+    Ok(stack
+        .get_arguments()
+        .filter_map(|a| Some((a, a.get_long()?)))
+        .filter(|(a, _)| given.value_source(a.get_id().as_str()) == Some(ValueSource::CommandLine))
+        .map(|(a, long)| {
+            let raw = given.get_raw(a.get_id().as_str()).into_iter().flatten();
+            let values = raw.map(|v| v.to_string_lossy().into_owned());
+            let takes = a.get_action().takes_values();
+            (long.to_string(), values.filter(|_| takes).collect())
+        })
+        .collect())
+}
+
 /// Clap's message when `strehl <args>` does not parse, else `None`: lets
 /// the desktop test the command lines it builds for the engine (owner,
 /// 2026-11-24: Calibrate step stopped with "For more information, try
@@ -1255,6 +1281,12 @@ where
     let args: Vec<std::ffi::OsString> = args.into_iter().map(Into::into).collect();
     let parsed = Cli::parse_from(&args).command;
     // Before any switch is read and any thread starts: a recipe decides them.
+    let given = if matches!(parsed, Command::Stack { .. }) {
+        stack_options(args)?
+    } else {
+        Vec::new()
+    };
+    switches::note_options(&given);
     let recipe = match &parsed {
         Command::Stack {
             recipe: Some(file),
@@ -1265,13 +1297,13 @@ where
             linear_master,
             ..
         } => {
-            let plan = unsafe { recipe_run::begin(file, dir, *limit, &args)? };
+            let plan = unsafe { recipe_run::begin(file, dir, *limit, &given)? };
             strehl_core::pyramid::check_environment().map_err(anyhow::Error::msg)?;
             if *recipe_check {
                 eprintln!("recipe          : it may run here");
                 return Ok(());
             }
-            Some((plan, linear_master.clone().or(out.clone())))
+            Some((plan, [linear_master.clone(), out.clone()]))
         }
         _ => None,
     };
@@ -1774,8 +1806,9 @@ where
     if let Some(completion) = single_pass_completion {
         completion.finish()?;
     }
-    if let Some((plan, picture)) = recipe {
-        plan.finish(picture.as_deref())?;
+    if let Some((plan, pictures)) = recipe {
+        let pictures: Vec<&Path> = pictures.iter().flatten().map(PathBuf::as_path).collect();
+        plan.finish(&pictures)?;
     }
     Ok(())
 }
