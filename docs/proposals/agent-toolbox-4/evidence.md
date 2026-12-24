@@ -1,0 +1,134 @@
+# Agent toolbox 4: figures, code and sources
+
+For [the final design](../2026-12-agent-toolbox-4.md). Nothing was rendered, built or timed for it. All times
+below were taken on a busy PC and are for orientation only.
+
+## Figures
+
+| Figure | Value | Label, and where from |
+| --- | --- | --- |
+| One place merged again, 131 planes, black jewel beetle | 2.1 s on the card, 5.5 s on the processor, 1.5 s of each reading | MEASURED by the window lane; load 23 to 67 % |
+| That place against the whole render | 0.03 to 0.035 sensor steps at 99 % of values | MEASURED, same lane, one animal |
+| Card against processor on that window | 0 of 11.7 million values differ | MEASURED, same lane |
+| What a window must carry, left out one at a time, on the place itself | its corner 32 sensor steps; the coarse sizes 20; each plane's noise 4.9; the gate's thresholds 0.31, up to 35 in 0.5 % of values; pieces and halves nothing | MEASURED, same lane, one animal |
+| The kept window | 3.7 GB for 131 planes; another lane kept 5.3 GB for 181 | MEASURED |
+| A whole render | 46 to 57 s | MEASURED, several lanes |
+| A true picture by Strehl's own preview, whole at 1,188 px | 0.26 s; 0.6 s with Relief. A crop at full size 1 to 9 ms | MEASURED by the third round |
+| Today's quick view against the export | 4.9 codes of 255 off in the mean; one lit pixel in 100 by more than 62 | MEASURED by a review |
+| One placed plane of the whole picture | 723 MB; 131 planes 95 GB, 199 planes 144 GB | DERIVED from sizes |
+| A rule on the card | ready in 0.13 s; 0.45 to 0.65 s on a window; 0.5 s more on one pair of renders | MEASURED in a scratch copy |
+| A small Rust library | built in 0.2 s; 0.19 to 0.21 ms for a million places | MEASURED by the first round |
+| A grade in Python | 42 s, then 13 s after a rewrite | MEASURED by one developing agent |
+| A master | 0.7 GB | MEASURED |
+| Dust dot with Relief on | 49.8 and 66.9 % of all pixels move; 0 with Relief off | MEASURED on two masters |
+| Planes left out by a weight of nothing | over 1 sensor step at 2.9 % of places | MEASURED by the first round |
+| Scripts in `scripts/` that nobody named | 40 of 47, in 1,763 texts of 97 lanes and reviews | MEASURED by lens B |
+| Engine patches of the round that still fitted main after one to six days | 8 of 15 | MEASURED by lens B |
+| The search over 28 draft cards | 16 of 21 among the first three; 5 of 21 by names alone | MEASURED once, by the cards' author |
+| Smallest change that judges always saw | 4.6 codes of 255 in the mean; 1.3 to 2.6 never | MEASURED by the third round, model judges |
+
+**A check that can fail.** A window compared at 99 % of its values, over its whole middle, let a missing gate
+through. Compared on the place itself, with no value allowed over 1 sensor step, it does not. That is the check
+for step S1.
+
+## The three pictures
+
+| | Black jewel beetle, B-deep | Green scarab, A2 | Cyphogastra, C finished |
+| --- | --- | --- | --- |
+| Median lightness of the animal, L* | 7 | 38 | 21 |
+| Change from the plain picture: one curve / broad light / the rest | 23 / 28 / 49 % | 86 / 1 / 13 % | 38 / 32 / 30 % |
+| Drawn, share of the animal | 0.66 % | 0.14 % | 1.27 % |
+| Passed over | two lighter ones, then B, still lighter than B-deep | a computed lamp; a head lifted by hand | the plain light; the black beetle's look |
+
+**The 24 faults that are left** (sorted by hand; DERIVED).
+
+| Made | Count | Which |
+| --- | --- | --- |
+| on the stage | 8 | a cut end, a blurred lobe at the frame's edge; crusts at joints; a softer band, a violet streak, the claw, scratches, a grey film |
+| by the merge | 7 | green patches, a smooth green field, flat blots in a pit, a small ladder; a crumb's blue edge, a mesh; block edges in pits |
+| by Develop | 7 | a near-black shield front, a violet smudge; two bristles cut off, blotchy flash cores, a smooth fill; flat brightest facets, less spread in the mirrors |
+| not known | 2 | dim patches at the forelegs; coloured points in pits |
+
+## The register of switches
+
+Provisional, from the lane that is building it. The engine reads 289 `STREHL_*` names: 246 are switches, 43 are
+read only by tests or builds.
+
+| Standing | Count | | Acts | Count |
+| --- | --- | --- | --- | --- |
+| default | 46 | | before the merge | 31 |
+| cleared, but off | 0 | | in it | 84 |
+| not timed | 15 | | after it | 40 |
+| not cleared | 7 | | changes no pixel (threads, memory, device) | 91 |
+| refused for everybody | 15 | | | |
+| experiment | 72 | | | |
+| machine | 91 | | | |
+
+The engine must sort each switch into *before, in* and *after* itself, once. "This window as it was filled, and
+one switch more" fails otherwise, because a fill also holds switches that act elsewhere (found by the window
+lane).
+
+## The desktop's own settings
+
+A plain `strehl stack` is not what the desktop renders. For a four-shot stack at its usual settings the desktop
+adds these to the environment (VERIFIED, `crates/strehl-ui/src/jobs.rs`, on main):
+
+```
+STREHL_PIXEL_SHIFT=remosaic
+STREHL_PIXEL_SHIFT_ASSEMBLY=refused
+STREHL_RESTORE_GLINTS=carry
+STREHL_ALIGN_TILES=infocus
+STREHL_HIGHLIGHT_SHIFT=fallback
+STREHL_TONE_GROUND=key
+STREHL_GROUND_REGION=robust
+STREHL_DEPTH_MAP=on
+STREHL_GUIDE_ALIGN=on            only when the capture has guide frames
+STREHL_GPU_FOLD=auto
+```
+
+It removes every other `STREHL_*` it inherits. A photograph's own stacking settings can change each line. Use a
+placement map and a cache folder of your own (`STREHL_WARPMAP`, `STREHL_CACHE_DIR`), outside every capture folder.
+
+## What was looked up in the code
+
+VERIFIED on main at `42ced7a0f`, by opening the file. Not run.
+
+| Claim | Where |
+| --- | --- |
+| Undo keeps 64 states in memory and drops the oldest | `strehl-ui/src/edit-workspace.rs`, 1196 |
+| Person and agent share that list, and an agent's undo takes the last step whoever made it | `strehl-ui/src/app-agent.rs`, 1 and 1030 |
+| Named versions are kept on disk | `strehl-ui/src/photo-history.rs` |
+| An agent can start a capture, hold, set the lamp and compact with only a check of the state's number | `strehl-ui/src/agent-interface.rs` |
+| The picture an agent gets through the desktop is 64 to 1,024 px, without the word *true* or *quick* | `strehl-ui/src/agent-interface.rs`, 657 |
+| Strehl can already make the export's exact pixels for a preview; the loss of the file format is not in it | `strehl-edit/src/export-preview.rs` |
+| A float TIFF with the master's description line opens with every slider | `strehl-edit/src/image.rs` |
+| `strehl develop` refuses to write over a file | `strehl-cli/src/develop_cmd.rs`, 295 |
+| The desktop renders in a process of its own, with its own engine; another can be named at start with `--engine` | `strehl-ui/src/engine.rs`; `main.rs`, 714; `app.rs`, 424 |
+| It strips every inherited `STREHL_*` | `strehl-ui/src/jobs.rs`, 1222 |
+| A repaired region turns the restoration and the colour carry off for the whole picture | `strehl-cli/src/merge_cmd/optical-restore.rs`, `colour-carry.rs` |
+| A placement file holds its numbers as 64-bit patterns | `strehl-core/src/warpmap.rs` |
+| Nothing records which way a stack is up | `strehl-raw/src/`, `strehl-ui/src/source-preview.rs` |
+
+**Checked by running, for section 3 only:** `see.py` on two finished JPEGs of the record. **Not run:** `strehl
+stack`, `strehl develop`, `look.py` on a master, and all of the prototype. Their arguments were read in the code.
+
+**Taken on trust** from the records named here: every figure above, the refusal of the haze rule by a rule in the
+scratch copy, and all that is said about the rig.
+
+## Sources
+
+- **Lens notes of this round:** A, agency and expression; B, the shelf; C, the best pictures; D, one design. Each
+  is on its own branch, `impl/tb4-agency`, `impl/tb4-shelf`, `impl/tb4-pictures`, `impl/tb4-one`, in
+  `experiments/agent-toolbox-4/`.
+- **The builders:** the branches `impl/tb3-window` and `impl/tb3-recipe`. Their pages say *provisional*.
+- **The pictures and their agents:** the records of [the black
+  beetle](../../../experiments/agent-develop-2026-12-24/sternocera/README.md), [the
+  scarab](../../../experiments/agent-develop-2026-12-24/scarab/README.md) and [the
+  Cyphogastra](../../../experiments/agent-develop-2026-12-24/cyphogastra/README.md), each with a
+  `toolbox-replay.md`: the session told again in the toolbox's calls, with what was missing.
+- **One look, handed on:** [`look-b-deep.md`](../../../experiments/agent-develop-2026-12-24/sternocera/look-b-deep.md).
+- **Earlier rounds:** [one](../2026-12-agent-toolbox.md), [two](../2026-12-agent-toolbox-2.md), three in [Part
+  one](../2026-12-agent-toolbox-3.md) and [Part two](../2026-12-agent-toolbox-3-part-two.md), with their notes in
+  `agent-toolbox-2/` and `agent-toolbox-3/`.
+- **The project's rules** by number: [the engineering ledger](../../agents/engineering-ledger.md).
+- **The pit floors:** the lane `qf-pitfloor`, by its author, not reviewed.

@@ -1,0 +1,68 @@
+# Agent toolbox 4: what became of the earlier rounds
+
+For people who read or wrote the earlier texts. The design itself is
+[toolbox 4](../2026-12-agent-toolbox-4.md).
+
+## What this round changed, and why
+
+| Before | Now | Why |
+| --- | --- | --- |
+| 24 words in four layers | 16 calls; the rest are tools on the shelf | A fresh agent used none of the 24. The three developing agents would have used seven |
+| One word to take an array out, others to put it back | `field` does both, at every step | Easier to learn, and it opens every step at once |
+| "What stays shut, on purpose" | Nothing. A step that no call reaches is open by an engine of one's own | "fully utilize, extend, and enhance strehl and it's capabilities and internals" |
+| The agent's own code counts as *drawn* | *not declared*, until it says | It would have stamped all three chosen pictures 100 % drawn |
+| A picture with a debt may not be called finished | A mark | All three chosen pictures carry a debt |
+| Proofs before a recipe's line | Nothing | It acts on one photograph, and it can be undone |
+| "Every request waits for your word" | Requests to a hand wait. The rig answers inside its limits | Decided in round two |
+| No outside image model | `draw(by=model(...))`, marked; online it asks | "not totally against generative output" |
+| One undo for everybody, for later | An undo for each author, second in the picture's track | "the check is that everything is revisible by the human" |
+| A changed engine as a rung of its own | A line in the recipe | It touches one photograph, like any other line |
+| Two texts, one for Develop, one for the merge; later one list with the picture first | Two tracks from the first day | "I view it as equally important to everything that comes before" |
+
+## Round two's ten decisions
+
+| Decision | Now |
+| --- | --- |
+| 1. A second file of 2 to 5 GB a picture | A window, kept only for the places you open |
+| 2. Look at a draft before a long capture | `peek`, and the first quick merge |
+| 3. The agent draws without asking, in a separate version | It draws in a layer with a switch |
+| 4. Anatomy that no plane shows only in a plate named *artistic* | Question 4 to the owner |
+| 5. Captured pixels kept beneath the edits | The master and every mask are kept by the history |
+| 6. The agent runs the rig alone, inside limits | Stands, and is question 2, since the rig must keep the limits first |
+| 7. Export with changes you have not seen | Allowed. The file says so |
+| 8. One yes for a program written after reading a stranger's stack | Now a mark. Question 3, since the later note speaks against asking |
+| 9. The agent's own rule inside the merge | `rule=`; next to be mended is that it excludes the haze rule |
+| 10. Half an hour of eyes for a walk through changes | Gone. The return screen is one line, two pictures and three places |
+
+## Where the third round's words went
+
+| Word | Now |
+| --- | --- |
+| `look`, `fold`, `field`, `ask` | the same names, wider |
+| `depth`, `trust`, `winner`, `sure`, `noise`, `light` | names of a field; `sure` is part of `weights`; `light` is `master` |
+| `subject`, `outline`, `like`, `things` | shelf tools; the outline is also a field |
+| `form`, `reach`, `shine` | shelf tools. No chosen picture used them |
+| `gain`, `sizes`, `hue`, `medium` | a layer; `parts`; `pure`; `roll-off` |
+| `aim` | gone. No finished picture used it |
+| `move`, `trace` | shelf tools; `twin` for a mirrored part |
+| `fill`, `generate` | `draw` |
+| `measure`, `referee`, `made` | shelf tools; `made` is `plant` |
+| `view`, `sheet`, `ruler` | shelf tools |
+| `handle` | an argument of `layer` |
+| `find`, `offer` (of a tool) | `shelf`, `put`; `offer` now shows pictures to the person |
+| a rule's `light` | `give` |
+
+## Kept from the first two rounds
+
+- The principle of page one, word for word from round two.
+- "Why does this place look like this?", as `w.why`.
+- The journal of what was tried and refused, as the history.
+- Limits kept by the rig; a look before the long capture.
+- Compiled code as a form of a tool.
+- From round two's list for Develop: light along the form, contrast by size, one glint at a time, a proof for
+  paper, a rim of light against black. They wait as entries of the shelf until an animal asks for them.
+
+## Left behind on purpose
+
+The score, the jury, quotas of blind pairs, walks through every change, a class of trust for each animal, the
+kept-plane file for whole pictures, and a market for strangers before there is one.

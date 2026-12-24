@@ -1,5 +1,7 @@
 # Agent toolbox 3, part two: the bench before Develop
 
+> **Superseded on 2026-12-24.** The final design is [agent toolbox 4](2026-12-agent-toolbox-4.md); this text stays as history.
+
 **Status:** Proposal, reviewed twice and revised. Nothing here is built as a tool.
 **Date:** 2026-12-24.
 **Belongs to:** [Part one](2026-12-agent-toolbox-3.md), which is mostly about what happens to a picture
