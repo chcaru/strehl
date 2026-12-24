@@ -1,4 +1,4 @@
-"""What every timing of this lane stands behind: the owner away, the quiet flag up, the lock held, the host's load before and after.
+"""What every timing of this lane stands behind: nobody at the PC, the quiet flag up, the lock held, the host's load before and after.
 Nothing here times anything. `python gate.py` prints what the gate sees now, and whether it would let the timings start."""
 import contextlib, ctypes, json, os, re, statistics, subprocess, sys, threading, time
 sys.dont_write_bytecode = True
