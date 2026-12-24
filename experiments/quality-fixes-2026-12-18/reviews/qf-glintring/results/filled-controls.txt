@@ -1,0 +1,7 @@
+filled square of 15 px under a round glint     (1.0, 15)  as it should
+filled rectangle 10 x 17                       (1.0, 17)  as it should
+round glint                                    (0, 0)  as it should
+a square of 14 px holding a slope              (1.0, 15)  as it should
+glint on a disc of 15 px                       (0, 0)  as it should
+oblique bar                                    (0, 0)  as it should
+a soft disc                                    (0, 0)  as it should

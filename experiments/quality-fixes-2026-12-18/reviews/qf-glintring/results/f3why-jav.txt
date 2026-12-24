@@ -1,0 +1,4 @@
+jav px by px               | as it is            | glints 2513 | ring 0.947 | next plane 2.731 | square planted 0.664 | glow planted 0.477 | nearer with the ring 90 %
+jav px by px               | surround taken away | glints 2513 | ring 0.973 | next plane 2.422 | square planted 0.674 | glow planted 0.404 | nearer with the ring 81 %
+jav averaged round the ring | as it is            | glints 2513 | ring 0.874 | next plane 5.999 | square planted 0.214 | glow planted 1.670 | nearer with the ring 67 %
+jav averaged round the ring | surround taken away | glints 2513 | ring 1.099 | next plane 4.251 | square planted 0.246 | glow planted 1.405 | nearer with the ring 34 %

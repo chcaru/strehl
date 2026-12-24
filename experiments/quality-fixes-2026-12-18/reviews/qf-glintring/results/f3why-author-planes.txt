@@ -1,0 +1,16 @@
+sternA px by px               | as it is            | glints 2542 | ring 0.842 | next plane 2.074 | square planted 0.953 | glow planted 0.685 | nearer with the ring 94 %
+sternA averaged round the ring | surround taken away | glints 2542 | ring 0.935 | next plane 2.818 | square planted 0.345 | glow planted 1.738 | nearer with the ring 44 %
+sternB px by px               | as it is            | glints 2453 | ring 0.852 | next plane 1.085 | square planted 0.990 | glow planted 0.711 | nearer with the ring 94 %
+sternB averaged round the ring | surround taken away | glints 2453 | ring 1.025 | next plane 0.778 | square planted 0.348 | glow planted 1.762 | nearer with the ring 38 %
+jav px by px               | as it is            | glints 1012 | ring 0.947 | next plane 2.706 | square planted 0.849 | glow planted 0.610 | nearer with the ring 86 %
+jav averaged round the ring | surround taken away | glints 1012 | ring 1.192 | next plane 5.351 | square planted 0.212 | glow planted 1.939 | nearer with the ring 27 %
+dfly px by px               | as it is            | glints 664 | ring 0.795 | next plane 1.105 | square planted 0.511 | glow planted 0.367 | nearer with the ring 93 %
+dfly averaged round the ring | surround taken away | glints 664 | ring 0.938 | next plane 1.074 | square planted 0.102 | glow planted 1.020 | nearer with the ring 51 %
+ggs px by px               | as it is            | glints 258 | ring 0.830 | next plane 0.992 | square planted 0.690 | glow planted 0.495 | nearer with the ring 86 %
+ggs averaged round the ring | surround taken away | glints 258 | ring 0.907 | next plane 0.923 | square planted 0.123 | glow planted 1.224 | nearer with the ring 58 %
+gs px by px               | as it is            | glints 1091 | ring 0.828 | next plane 1.076 | square planted 1.058 | glow planted 0.760 | nearer with the ring 81 %
+gs averaged round the ring | surround taken away | glints 1091 | ring 1.026 | next plane 1.172 | square planted 0.334 | glow planted 1.534 | nearer with the ring 50 %
+gw px by px               | as it is            | glints 274 | ring 0.822 | next plane 1.046 | square planted 0.622 | glow planted 0.447 | nearer with the ring 89 %
+gw averaged round the ring | surround taken away | glints 274 | ring 0.885 | next plane 0.927 | square planted 0.089 | glow planted 0.973 | nearer with the ring 59 %
+n11 px by px               | as it is            | glints 200 | ring 0.740 | next plane 0.706 | square planted 0.715 | glow planted 0.513 | nearer with the ring 96 %
+n11 averaged round the ring | surround taken away | glints 200 | ring 1.038 | next plane 0.748 | square planted 0.210 | glow planted 1.318 | nearer with the ring 42 %

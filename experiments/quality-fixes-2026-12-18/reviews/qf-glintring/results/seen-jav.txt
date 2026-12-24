@@ -1,0 +1,6 @@
+jav glints 1869
+  default                  glow >3:   0.3 %  >6:   0.0 %  >10:  0.0 % | cut >3:   7.1 %  >6:   1.0 % >10:  0.4 % | mean dL by zone [-1.17 -0.74 -0.51] | median |dL| [0.75 0.41 0.27] | colour >6: 14.0 %
+  ring                     glow >3:   0.3 %  >6:   0.0 %  >10:  0.0 % | cut >3:   4.0 %  >6:   0.8 % >10:  0.3 % | mean dL by zone [-0.88 -0.62 -0.47] | median |dL| [0.56 0.33 0.25] | colour >6: 13.9 %
+  both                     glow >3:   0.3 %  >6:   0.0 %  >10:  0.0 % | cut >3:   4.2 %  >6:   0.8 % >10:  0.4 % | mean dL by zone [-0.88 -0.62 -0.47] | median |dL| [0.56 0.34 0.25] | colour >6: 13.2 %
+  next plane (null)        glow >3:  23.3 %  >6:   5.7 %  >10:  1.0 % | cut >3:   0.8 %  >6:   0.1 % >10:  0.1 % | mean dL by zone [2.21 0.77 0.33] | median |dL| [1.66 0.55 0.31] | colour >6: 49.2 %
+  false glow (must fail)   glow >3:   0.4 %  >6:   0.0 %  >10:  0.0 % | cut >3:   0.0 %  >6:   0.0 % >10:  0.0 % | mean dL by zone [0.66 0.33 0.12] | median |dL| [0.55 0.27 0.1 ] | colour >6:  0.0 %

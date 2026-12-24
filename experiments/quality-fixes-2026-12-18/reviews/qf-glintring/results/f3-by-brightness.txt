@@ -1,0 +1,30 @@
+sternB median ratio 1.025 null 0.778 | medians D 0.0060 R 0.0062
+   peak 0.020..0.124 n  614  ratio 1.294  ring worse share 0.852  mean D 0.0132 mean R 0.0158  p95 D 0.0272 p95 R 0.0335
+   peak 0.124..0.396 n  614  ratio 1.280  ring worse share 0.765  mean D 0.0086 mean R 0.0101  p95 D 0.0140 p95 R 0.0166
+   peak 0.396..0.827 n  614  ratio 1.046  ring worse share 0.572  mean D 0.0058 mean R 0.0060  p95 D 0.0131 p95 R 0.0147
+   peak 0.827..1.762 n  368  ratio 0.722  ring worse share 0.394  mean D 0.0064 mean R 0.0048  p95 D 0.0153 p95 R 0.0127
+   peak 1.762..21.603 n  246  ratio 0.415  ring worse share 0.175  mean D 0.0083 mean R 0.0045  p95 D 0.0216 p95 R 0.0126
+jav median ratio 1.192 null 5.351 | medians D 0.0064 R 0.0077
+   peak 0.026..0.083 n  253  ratio 1.183  ring worse share 0.731  mean D 0.0101 mean R 0.0110  p95 D 0.0191 p95 R 0.0206
+   peak 0.083..0.146 n  253  ratio 1.203  ring worse share 0.751  mean D 0.0107 mean R 0.0106  p95 D 0.0172 p95 R 0.0204
+   peak 0.146..0.255 n  253  ratio 1.255  ring worse share 0.743  mean D 0.0079 mean R 0.0089  p95 D 0.0169 p95 R 0.0186
+   peak 0.255..0.426 n  151  ratio 1.147  ring worse share 0.748  mean D 0.0053 mean R 0.0062  p95 D 0.0111 p95 R 0.0118
+   peak 0.426..1.643 n  102  ratio 0.969  ring worse share 0.588  mean D 0.0077 mean R 0.0080  p95 D 0.0171 p95 R 0.0176
+gs median ratio 1.026 null 1.172 | medians D 0.0071 R 0.0073
+   peak 0.023..0.376 n  273  ratio 1.342  ring worse share 0.758  mean D 0.0142 mean R 0.0202  p95 D 0.0296 p95 R 0.0336
+   peak 0.376..0.844 n  272  ratio 0.916  ring worse share 0.474  mean D 0.0130 mean R 0.0125  p95 D 0.0211 p95 R 0.0209
+   peak 0.844..6.482 n  272  ratio 1.016  ring worse share 0.412  mean D 0.0099 mean R 0.0089  p95 D 0.0246 p95 R 0.0203
+   peak 6.482..11.443 n  164  ratio 0.777  ring worse share 0.335  mean D 0.0165 mean R 0.0113  p95 D 0.0503 p95 R 0.0258
+   peak 11.443..42.665 n  109  ratio 0.726  ring worse share 0.385  mean D 0.0114 mean R 0.0074  p95 D 0.0353 p95 R 0.0178
+ggs median ratio 0.907 null 0.923 | medians D 0.0108 R 0.0098
+   peak 0.021..0.220 n   65  ratio 1.102  ring worse share 0.646  mean D 0.0135 mean R 0.0134  p95 D 0.0323 p95 R 0.0297
+   peak 0.220..0.573 n   64  ratio 0.879  ring worse share 0.344  mean D 0.0189 mean R 0.0125  p95 D 0.0672 p95 R 0.0239
+   peak 0.573..0.863 n   64  ratio 0.827  ring worse share 0.312  mean D 0.0164 mean R 0.0120  p95 D 0.0609 p95 R 0.0293
+   peak 0.863..5.651 n   39  ratio 0.795  ring worse share 0.385  mean D 0.0144 mean R 0.0116  p95 D 0.0322 p95 R 0.0231
+   peak 5.651..7.772 n   26  ratio 0.614  ring worse share 0.346  mean D 0.0293 mean R 0.0252  p95 D 0.0650 p95 R 0.0542
+gw median ratio 0.885 null 0.927 | medians D 0.0138 R 0.0122
+   peak 0.057..0.657 n   69  ratio 0.895  ring worse share 0.464  mean D 0.0118 mean R 0.0103  p95 D 0.0260 p95 R 0.0223
+   peak 0.657..0.903 n   68  ratio 0.767  ring worse share 0.324  mean D 0.0155 mean R 0.0124  p95 D 0.0408 p95 R 0.0304
+   peak 0.903..1.058 n   68  ratio 0.798  ring worse share 0.382  mean D 0.0247 mean R 0.0202  p95 D 0.0649 p95 R 0.0426
+   peak 1.058..1.422 n   41  ratio 1.332  ring worse share 0.463  mean D 0.0232 mean R 0.0218  p95 D 0.0760 p95 R 0.0647
+   peak 1.422..2.173 n   28  ratio 1.372  ring worse share 0.500  mean D 0.0555 mean R 0.0558  p95 D 0.2021 p95 R 0.1864

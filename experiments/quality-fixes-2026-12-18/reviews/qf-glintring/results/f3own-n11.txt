@@ -1,0 +1,6 @@
+n11 glints 706 lone 520
+  default  F3 all 1.000 lone 1.000 | by quarter, dimmest first 1.000 1.000 1.000 1.000 | nearer than the default 0 % | distance 0.0296, signed -0.0064
+  ring     F3 all 0.757 lone 0.771 | by quarter, dimmest first 0.917 0.666 0.751 0.731 | nearer than the default 93 % | distance 0.0224, signed +0.0023
+  rim      F3 all 1.011 lone 1.006 | by quarter, dimmest first 1.003 1.014 1.018 1.019 | nearer than the default 20 % | distance 0.0299, signed -0.0067
+  both     F3 all 0.761 lone 0.775 | by quarter, dimmest first 0.933 0.679 0.758 0.737 | nearer than the default 90 % | distance 0.0225, signed +0.0018
+  next     F3 all 0.750 lone 0.764 | by quarter, dimmest first 0.947 0.669 0.714 0.755 | nearer than the default 78 % | distance 0.0222, signed +0.0047

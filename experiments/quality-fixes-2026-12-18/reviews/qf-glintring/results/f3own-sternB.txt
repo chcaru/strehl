@@ -1,0 +1,6 @@
+sternB glints 2864 lone 595
+  default  F3 all 1.000 lone 1.000 | by quarter, dimmest first 1.000 1.000 1.000 1.000 | nearer than the default 0 % | distance 0.0261, signed -0.0061
+  ring     F3 all 0.922 lone 0.902 | by quarter, dimmest first 0.969 0.931 0.866 0.784 | nearer than the default 89 % | distance 0.0241, signed -0.0016
+  rim      F3 all 1.017 lone 1.011 | by quarter, dimmest first 1.005 1.009 1.012 1.025 | nearer than the default 33 % | distance 0.0266, signed -0.0061
+  both     F3 all 0.925 lone 0.902 | by quarter, dimmest first 0.971 0.938 0.868 0.790 | nearer than the default 85 % | distance 0.0242, signed -0.0016
+  next     F3 all 1.203 lone 1.161 | by quarter, dimmest first 1.353 1.293 1.155 0.936 | nearer than the default 27 % | distance 0.0314, signed +0.0049

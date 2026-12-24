@@ -1,0 +1,6 @@
+dfly glints 2668 lone 896
+  default  F3 all 1.000 lone 1.000 | by quarter, dimmest first 1.000 1.000 1.000 1.000 | nearer than the default 0 % | distance 0.0338, signed -0.0130
+  ring     F3 all 0.791 lone 0.789 | by quarter, dimmest first 0.852 0.792 0.758 0.698 | nearer than the default 93 % | distance 0.0267, signed +0.0007
+  rim      F3 all 1.000 lone 0.998 | by quarter, dimmest first 0.996 1.000 0.999 1.001 | nearer than the default 53 % | distance 0.0338, signed -0.0130
+  both     F3 all 0.789 lone 0.787 | by quarter, dimmest first 0.851 0.790 0.752 0.699 | nearer than the default 93 % | distance 0.0267, signed +0.0008
+  next     F3 all 1.193 lone 1.175 | by quarter, dimmest first 1.340 1.277 1.167 0.957 | nearer than the default 29 % | distance 0.0403, signed +0.0168

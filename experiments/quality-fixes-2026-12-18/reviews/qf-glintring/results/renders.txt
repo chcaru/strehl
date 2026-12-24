@@ -1,0 +1,13 @@
+c26-bfly bfly exe fc01530b56dd {} exit 0 master 542524b15043f69cd9bee6e78c081230ea62ae50258c4d78182fb42f1eb1f22b input-unchanged True lowest-gb 17.9 working-set-gb 16.7 private-gb 34.0 
+head-bfly bfly exe 3dc87a70ffd7 {} exit 0 master 542524b15043f69cd9bee6e78c081230ea62ae50258c4d78182fb42f1eb1f22b input-unchanged True lowest-gb 20.1 working-set-gb 16.9 private-gb 33.5 
+ring-bfly bfly exe 3dc87a70ffd7 {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-review-glintring/dump/bfly'} exit 0 master 5d063844ef63498b3b25cc828902d1aaa00b3b663cd20ae43bcfaaf3b5589837 input-unchanged True lowest-gb 23.7 working-set-gb 17.1 private-gb 34.2 
+tests-layer run exit 0  lowest-gb 39.5 working-set-gb 0.3 private-gb 0.4
+dev-jav run exit 0  lowest-gb 35.0 working-set-gb 1.9 private-gb 2.0
+dev-sternB run exit 0  lowest-gb 34.5 working-set-gb 1.9 private-gb 2.0
+dev-bfly run exit 0  lowest-gb 39.2 working-set-gb 1.9 private-gb 2.0
+tests-gpu run exit 0  lowest-gb 38.7 working-set-gb 1.5 private-gb 3.4
+dev-gs run exit 0  lowest-gb 34.7 working-set-gb 1.8 private-gb 1.8
+dev-dfly run exit 0  lowest-gb 35.4 working-set-gb 1.9 private-gb 1.9
+dev-n11 run exit 1  lowest-gb 45.5 working-set-gb 0.0 private-gb 0.0
+dev-n11 run exit 0  lowest-gb 38.5 working-set-gb 1.9 private-gb 1.9
+dev-bflyp run exit 0  lowest-gb 38.8 working-set-gb 1.8 private-gb 2.0

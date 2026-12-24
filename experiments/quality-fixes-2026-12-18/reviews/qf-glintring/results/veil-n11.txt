@@ -1,0 +1,2 @@
+n11 median of the zone glints 716 | ring/default [1.    1.049 1.165] | default/plane [0.766 0.925 1.066] | ring/plane [0.868 0.98  1.098] | next plane/plane [0.958 1.061 1.294] | ring nearer 72 %
+n11 its darkest fifth glints 716 | ring/default [0.998 1.036 1.129] | default/plane [0.689 0.868 1.054] | ring/plane [0.736 0.911 1.08 ] | next plane/plane [0.971 1.145 1.336] | ring nearer 81 %

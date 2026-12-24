@@ -1,0 +1,6 @@
+jav glints 2516 lone 1143
+  default  F3 all 1.000 lone 1.000 | by quarter, dimmest first 1.000 1.000 1.000 1.000 | nearer than the default 0 % | distance 0.0259, signed -0.0045
+  ring     F3 all 0.947 lone 0.952 | by quarter, dimmest first 0.975 0.940 0.932 0.914 | nearer than the default 89 % | distance 0.0245, signed -0.0015
+  rim      F3 all 1.026 lone 1.031 | by quarter, dimmest first 1.022 1.021 1.013 1.014 | nearer than the default 9 % | distance 0.0265, signed -0.0046
+  both     F3 all 0.966 lone 0.975 | by quarter, dimmest first 0.992 0.963 0.949 0.935 | nearer than the default 72 % | distance 0.0250, signed -0.0016
+  next     F3 all 2.771 lone 2.736 | by quarter, dimmest first 2.418 2.712 2.944 3.150 | nearer than the default 2 % | distance 0.0717, signed +0.0443

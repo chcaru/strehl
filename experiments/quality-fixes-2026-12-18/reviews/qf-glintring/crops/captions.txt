@@ -1,0 +1,18 @@
+All crops: 48 px of the picture at 4 times, and the same at native size on the right (the three small panels). Every panel of a row has the same light.
+Panels: the default, the ring (STREHL_GLINT_LAYER_RING=layer), the glint's own sharpest plane (all four shots, no demosaic) laid into the default's
+master and developed with the same recipe, a disc of 13 px radius. Outside that disc the third panel is the default. Places are the middle, x, y.
+The worst places were found by nearer.py: the largest sum of (ring's distance from the plane less the default's), L*.
+
+dragonfly-gain.png              (6246,704) (6759,1473) (4929,2195) (2612,2438)   the default's bites and squares; the ring; the plane
+dragonfly-worst.png             (7166,1229) (3095,5353) (6749,1619) (8259,1307)  the four places where the ring is worst against the plane
+cyphogastra-worst.png           (7985,2550) (8550,3067) (7205,1956) (8663,5398)  a soft rectangle; a facet softened; two that do not show. The planes' colours are shifted
+green-scarab-worst.png          (5631,3448) (5032,3710) (6056,3489) (5416,3270)  the glow of the green scarab: groups with a softer edge
+green-scarab-gain.png           (6041,3565) (4642,2166) (2963,4840)              a square, bitten glints, a bitten facet
+sternocera-b-worst.png          (3187,1816) (6729,2909) (5450,3842) (5875,4263)  a faint smudge; three that do not show
+sternocera-b-gain.png           (5705,3595) (5962,3608) (4374,2041)
+closeup-worst.png               (2105,4206) (2965,4798) (2539,4719)              night 11
+dragonfly-real-light-master.png (8847,1757) (8816,1655)   masters, light x3, gamma 2.2, 61 px at 4 times: default, ring, plane, the plane two on. The ring's extra light is real
+cyphogastra-worst-master.png    (7985,2550) (8550,3067)   masters, light x1, the same four panels
+butterfly-returned.png          pairs default, ring: the 20 points of the butterfly whose detail grows most with the ring; the figures are the detail in L*
+butterfly-worst.png             (219,3011) (5022,815) (8392,404) (438,1731)      no fault to the eye; the planes' colours are shifted
+butterfly-gain.png              (9170,4753) (8875,4731) (7559,4886) (7657,5070)  bites in the default that no plane has

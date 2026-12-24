@@ -1,0 +1,4 @@
+bfly px by px               | as it is            | glints 2795 | ring 0.786 | next plane 0.947 | square planted 0.718 | glow planted 0.516 | nearer with the ring 97 %
+bfly px by px               | surround taken away | glints 2795 | ring 0.826 | next plane 0.934 | square planted 0.694 | glow planted 0.362 | nearer with the ring 92 %
+bfly averaged round the ring | as it is            | glints 2795 | ring 0.617 | next plane 0.812 | square planted 0.235 | glow planted 1.263 | nearer with the ring 74 %
+bfly averaged round the ring | surround taken away | glints 2795 | ring 0.754 | next plane 0.806 | square planted 0.279 | glow planted 0.897 | nearer with the ring 65 %

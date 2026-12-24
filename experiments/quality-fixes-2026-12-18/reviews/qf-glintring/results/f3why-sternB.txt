@@ -1,0 +1,4 @@
+sternB px by px               | as it is            | glints 2862 | ring 0.931 | next plane 1.202 | square planted 0.655 | glow planted 0.471 | nearer with the ring 90 %
+sternB px by px               | surround taken away | glints 2862 | ring 0.962 | next plane 1.187 | square planted 0.658 | glow planted 0.371 | nearer with the ring 75 %
+sternB averaged round the ring | as it is            | glints 2862 | ring 0.739 | next plane 0.921 | square planted 0.267 | glow planted 1.566 | nearer with the ring 78 %
+sternB averaged round the ring | surround taken away | glints 2862 | ring 1.091 | next plane 0.859 | square planted 0.290 | glow planted 1.180 | nearer with the ring 40 %
