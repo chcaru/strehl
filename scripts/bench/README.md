@@ -30,7 +30,7 @@ export has other addresses: read yours off the full-size master.
 | `w.variance[k]`, `w.noise[k]` | the noise reckoned with: variance a pixel; share of it left at each size of detail |
 | `w.whole` | the whole render's merge there |
 | `a.light` | this fold's merge |
-| `a.winner[s]`, `a.sure[s]` | the plane with the most weight at size `s`, and its share of the weight (processor only) |
+| `a.winner[s]`, `a.sure[s]` | the plane with the most weight at size `s`, and its share of the weight (processor only). Where no plane had any weight: -1, and not a number |
 | `a.chosen[s]` | 1 where the merge chooses among planes, 0 where it averages them all |
 | `w.sizes[s]` | size `s` in pixels: 2, 4, 8 ... 256 |
 | `w.wide` | the same window with its border, for looking further out |
