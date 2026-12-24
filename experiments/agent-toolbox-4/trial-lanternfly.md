@@ -61,9 +61,9 @@ the middle tones deeper, the blue taken out of the black spots, the gold of the 
    99 in 100 under 3 codes of 255 (MEASURED). `ground` counts what it cuts. Nothing counts what a later layer lights.
 7. **Masks by size failed for the legs:** a dark step stood where each leg meets the wing. An outline typed by hand
    mended it. The legs are "the animal, less the wings, less the head", and no line shows how to subtract.
-8. **`turn = 1` is a quarter turn. This animal lies 13 degrees off.** The owner wants it head up with one even margin.
-   The final text has no word for a small turn, a crop or a margin, yet `offer` promises "one frame for all of them".
-   I wrote that frame by hand, and its table of numbers is what all three pictures, and the plate, share.
+8. **`turn = 1` is a quarter turn. This animal lies 13 degrees off.** The final text has no word for a small turn, a
+   crop or a margin, yet `offer` promises "one frame for all of them". I wrote that frame by hand. All three
+   pictures and the plate share it.
 9. **`see.py` wants addresses of files on their side.** `tonight.md` says "in pixels of the files given", and its four
    traps say to stand *arrays* up. Given the upright address of the head it showed a piece of the wing, on its side,
    and ended without an error (MEASURED). The row needs "x and y as the file lies". I wrote a viewer of ten lines.
