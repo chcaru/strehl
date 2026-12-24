@@ -319,5 +319,119 @@
    "exit": 0,
    "tests_failed": []
   }
- ]
+ ],
+ "second_look": {
+  "head": "c3eb052577cc76de869b5e1d6c967759be0abe49",
+  "builds": {
+   "cli": "b5391b9f66dcd589",
+   "desktop": "7b5d3ce2766cea5c"
+  },
+  "no_areas_equal": {
+   "moth, seeded key, Relief 1, HDR": "95de321acd86ae61",
+   "moth, seeded key, Relief 1, Web": "da72d5fc4ecdbea5",
+   "Sternocera, seeded key, HDR": "d42fc722f3984bf4",
+   "Sternocera, seeded key, Web": "02342caf00e3e564"
+  },
+  "relief_maps_built": {
+   "opened": 2,
+   "change_of_photograph_without_keep": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "first_keep": 2,
+   "second_keep_and_black": 0,
+   "corner_moved_with_keep": [
+    0,
+    0
+   ]
+  },
+  "drag_candidate_26": {
+   "percent_changed_by_the_drag": 48.1,
+   "largest_code_against_new_build": 1
+  },
+  "zoomed_at_rest": {
+   "after_3_s_percent_differing": 11.1,
+   "after_8_s_percent_differing": 0.0
+  },
+  "tests_and_breaks": [
+   {
+    "case": "unbroken edit",
+    "exit": 0,
+    "tests_failed": [],
+    "result": "171 passed; 0 failed"
+   },
+   {
+    "case": "unbroken ui",
+    "exit": 0,
+    "tests_failed": [],
+    "result": "2103 passed; 0 failed"
+   },
+   {
+    "case": "ellipse-axes-swapped",
+    "exit": 101,
+    "tests_failed": [
+     "a_long_ellipses_edge_is_measured_square_to_its_outline"
+    ],
+    "result": "170 passed; 1 failed"
+   },
+   {
+    "case": "new-outline-without-its-kind",
+    "exit": 0,
+    "tests_failed": [],
+    "result": "171 passed; 0 failed"
+   },
+   {
+    "case": "new-mismatch-not-said",
+    "exit": 101,
+    "tests_failed": [
+     "a_choice_does_not_pass_to_another_region_of_the_same_name"
+    ],
+    "result": "170 passed; 1 failed"
+   },
+   {
+    "case": "ui-recovery-drops-areas",
+    "exit": 101,
+    "tests_failed": [
+     "a_held_file_refuses_a_choice_and_a_refused_save_is_recovered"
+    ],
+    "result": "2102 passed; 1 failed"
+   },
+   {
+    "case": "ui-duplicate-drops-choice",
+    "exit": 101,
+    "tests_failed": [
+     "a_duplicated_region_brings_its_key_choice"
+    ],
+    "result": "2102 passed; 1 failed"
+   },
+   {
+    "case": "ui-queue-start-drops-areas",
+    "exit": 101,
+    "tests_failed": [
+     "a_queued_start_carries_the_key_areas_of_a_photograph_that_is_not_open",
+     "a_repaired_stack_keeps_the_key_areas",
+     "a_name_an_older_build_used_again_gets_no_choice_and_it_is_said"
+    ],
+    "result": "2100 passed; 3 failed"
+   },
+   {
+    "case": "ui-repair-carry-drops-areas",
+    "exit": 101,
+    "tests_failed": [
+     "a_repaired_stack_keeps_the_key_areas"
+    ],
+    "result": "2102 passed; 1 failed"
+   },
+   {
+    "case": "new-lost-words-not-shown",
+    "exit": 101,
+    "tests_failed": [
+     "a_name_an_older_build_used_again_gets_no_choice_and_it_is_said"
+    ],
+    "result": "2102 passed; 1 failed"
+   }
+  ]
+ }
 }

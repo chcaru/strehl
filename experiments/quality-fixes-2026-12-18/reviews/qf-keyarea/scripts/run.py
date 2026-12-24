@@ -4,7 +4,7 @@ sys.dont_write_bytecode=True
 from lock import held,avail
 import psutil
 S=pathlib.Path('C:/strehl-scratch/impl/qf-review-keyarea'); G=pathlib.Path('G:/strehl-work/qf-review-keyarea')
-EXE={'n':S/'new-cli.exe','c26':'C:/strehl-scratch/impl/qf-c26/package/c26/strehl-cli.exe','m':S/'main-cli.exe'}
+EXE={'n2':S/'new2-cli.exe','n':S/'new-cli.exe','c26':'C:/strehl-scratch/impl/qf-c26/package/c26/strehl-cli.exe','m':S/'main-cli.exe'}
 M={'p4':G/'in/p4/master.tiff','p5':G/'in/p5/master.tiff','p6':G/'in/p6/master.tiff','dfly':'G:/strehl-work/qf-keyarea/in/dfly.tiff','stern':'G:/strehl-work/qf-glintring/out/both-sternB/master.tiff'}
 jobs=[x.split() for x in open(sys.argv[1]) if x.strip() and x[0]!='#']
 with held(pathlib.Path(sys.argv[1]).stem,20.0):

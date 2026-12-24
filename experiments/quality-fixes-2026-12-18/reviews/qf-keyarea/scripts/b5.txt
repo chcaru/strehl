@@ -1,0 +1,8 @@
+2-p6-r-k-HDR-c26.avif c26 p6 p6-bare-r sk preset HDR
+2-p6-r-k-HDR-n.avif n2 p6 p6-bare-r sk preset HDR
+2-p6-r-k-Web-c26.avif c26 p6 p6-bare-r sk preset Web
+2-p6-r-k-Web-n.avif n2 p6 p6-bare-r sk preset Web
+2-stern-k-HDR-c26.avif c26 stern stern-bare k preset HDR
+2-stern-k-HDR-n.avif n2 stern stern-bare k preset HDR
+2-stern-k-Web-c26.avif c26 stern stern-bare k preset Web
+2-stern-k-Web-n.avif n2 stern stern-bare k preset Web
