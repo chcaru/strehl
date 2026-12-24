@@ -1,6 +1,6 @@
 # Agent toolbox 3: a picture is a program over the stack
 
-**Status:** Proposal. Nothing in it is built into Strehl. **Date:** 2026-12-23.
+**Status:** Proposal. Nothing in it is built into Strehl. **Date:** 2026-12-24.
 **Made from:** nine design notes in [`agent-toolbox-3/`](agent-toolbox-3/). Every picture and number in them
 is the work of the note's own author. **No one has reviewed them yet.**
 **Follows:** [proposal 2](2026-12-agent-toolbox-2.md), which was about process. Section 7 says what stays.
@@ -22,7 +22,7 @@ It has four layers. The first two matter most.
 2. **The fields.** Everything Strehl knows, handed out as plain arrays and taken back in. The agent's own
    code is as good as Strehl's.
 3. **The ports.** Places where a few lines of the agent's code run *inside* the engine, on every plane as it
-   passes, at the engine's speed.
+   passes. On a kept window of the stack a changed program answers in half a second.
 4. **The words.** 24 short words for insects and light, written in the three layers above. A word is a
    program too. An agent may open one, change it, or add its own.
 
@@ -34,25 +34,29 @@ made from your own stacks.
 
 Each picture has its program. `RAN AS PRINTED` means that this very text made the picture. `RETOLD` means
 the same steps in the words of section 4, which nothing reads yet; the named script is what ran.
-**2 of 12 ran as printed, and a third in part.** *Italics* give the honesty word of section 7, set by hand.
+**3 of 12 ran as printed, and a fourth in part.** *Italics* give the honesty word of section 7, set by hand.
 
 ### 1. Focus, chosen after the capture
-![Left: today, everything sharp. Right: the back sharp, the face and feet dissolving](agent-toolbox-3/gallery/focus-chosen.jpg)
+![Left: today, everything sharp. Middle: the face sharp, the wing cases melting. Right: the glitter turning into rings of light](agent-toolbox-3/gallery/focus-chosen.jpg)
 
-One capture, two photographs. On the right the back is sharp and the rest falls away as a lens would let it.
-No blur was computed: the stack already holds each scale out of focus, and the program asks for that plane.
-*Chosen: every bit of it is captured light.*
+One capture, two photographs. In the second the face is sharp and the wing cases melt; close up (right) the
+glitter opens into small rings. No blur was computed. The stack already holds each scale out of focus, and
+the program asks for that plane. *Chosen: every bit of it is captured light.*
 
-```python
-# RETOLD from stack-space/run.py, the wish named "stage"
-d    = field('depth')
-away = 152 - d                                                  # how far from plane 152
-soft = sign(away) * high(abs(away) - 12, 0)                     # the first 12 each way are kept sharp
-take = spread(d + soft, by=blur)                                # soft things in front reach over others
-picture = fold(vote=lambda h, w: w * (soft == 0), share=lambda h: bell(h.plane - take))
+```wgsl
+// RAN AS PRINTED in a scratch build of the engine (stack-space/programs/focus.wgsl). Handed in: map FOCUS
+fn bell(h: Here) -> f32 {                       // FOCUS: the plane to take at each place, and how many
+    let d = (f32(h.plane) - field(FOCUS, 0u, 0u, h.x, h.y)) / field(FOCUS, 0u, 1u, h.x, h.y);
+    return exp(-0.5 * d * d);
+}
+fn vote(h: Here, w: f32, detail: f32) -> f32 {  // where it shall be sharp, the engine's own choice counts
+    return w * bell(h) * step(0.5, field(FOCUS, 0u, 3u, h.x, h.y));
+}
+fn share(h: Here) -> f32 { return bell(h) * field(FOCUS, 0u, 2u, h.x, h.y); }
 ```
-*Wrong here:* small purple specks at one seam. *In a product:* the same or finer; this is a half-size
-prototype, and no engine has rendered it yet. *Needs:* the fold port, or the placed planes as files.
+One designer wrote this text and another built the port. It ran there unchanged. *Wrong here:* at screen
+size a computed blur looks nearly the same. *Needs:* the fold port. A half-size prototype did the opposite:
+[the back held, the face gone](../../experiments/agent-toolbox-3/stack-space/pictures/weevil-focus.jpg).
 
 ### 2. The black beetle comes out of its black
 ![Left: today's Develop, two green patches on black. Right: the whole beetle](agent-toolbox-3/gallery/black-beetle.jpg)
@@ -84,11 +88,11 @@ def opened(w, even=0.5, crisp=1.0, glint=0.5, level=0.05, top=0.9):
 change.
 
 ### 3. Scratches that today's picture had lost
-![A dark shell beside its own glare, 400 px at full size. Left: today, flat patches. Right: the scratches are back](agent-toolbox-3/gallery/into-the-glare.jpg)
+![A dark shell beside its glare, 400 px at full size. Top: today; the finished picture evened. Below: this program; one captured plane](agent-toolbox-3/gallery/into-the-glare.jpg)
 
-A small square of the black shell, beside a bright ridge. The planes hold fine scratches there; today's
-finished picture holds flat patches, and nothing done to it can bring them back. This text turns each
-*plane's* own glare down before the planes are mixed. *Toned.*
+Black shell beside a bright ridge. One captured plane (below right) shows fine scratches. Today's picture
+(top left) shows flat patches, and evening that picture out in the same way (top right) brings nothing back.
+This text (below left) turns each *plane's* own glare down before the planes are mixed. *Toned.*
 
 ```wgsl
 // RAN AS PRINTED inside a scratch build of the engine, but for its comments (engine-ports/programs/even.wgsl)
@@ -99,8 +103,8 @@ fn light(h: Here, rgb: vec3<f32>) -> vec3<f32> {
     return rgb * 700.0 / (mean + 200.0);        // a plane that is bright here is turned down
 }
 ```
-*Wrong here:* the tones are no longer true to one another, and smooth veils stay where no plane is dark.
-*Needs:* the fold port. This picture, not the first, is the proof that a port is needed.
+*Wrong here:* the tones are no longer true to one another, smooth veils stay, and at screen size the gain
+does not show. One beetle only. *Needs:* the fold port. This picture is the best reason to open the engine.
 
 ### 4. Every pit a pearl
 ![Left: the sharp stack. Right: each glint opened into a round disc of its own light](agent-toolbox-3/gallery/pearls.jpg)
@@ -469,8 +473,7 @@ Said once, plainly. Each line is a result, not a plan.
 - **Fine relief from the stack's depth is wrong on a shiny skin.** Two halves of the stack agree at 0.98 and
   repeat the same error (`form-and-light`, 4). Smooth forms only, until there are three lamp places.
 - **The predicted reflection is only partly a test.** The lamps were read off the same two patches. On the
-  shield, where nothing was fitted, it beats its controls by little: 0.819 against 0.786 turned left to
-  right.
+  shield, where nothing was fitted, it hardly beats its mirror image: 0.819 against 0.786.
 - **Facing does not explain every animal's light.** Two of five were no better than their controls.
 - **Turning the beetle moves its shine wrongly.** Matt scales forgive it. A mirror would look
   painted on, and so do hard-edged lamps, windows and leaves in a shell.
@@ -483,15 +486,14 @@ Said once, plainly. Each line is a result, not a plan.
   for 95 % of its band in any plane (`drawing`, 4). No mend is a reconstruction; likeness to the lost
   truth was about zero for every way of filling tried.
 - **Two wings come apart only in part** (picture 5). On two made layers the solve is nearly exact, but that
-  proves the arithmetic and not the lens. A mirror glint does not blur as a disc, and even haze has no
-  depth.
+  proves the arithmetic and not the lens. A glint does not blur as a disc; even haze has no depth.
 - **Captured blur looks nearly like computed blur at screen size** (picture 1's idea; `engine-ports`, 4.1).
-  The real discs show at full size. A stack that stops at the animal holds no planes to blur its back with.
-- **"Less glare" by choosing the darkest planes failed.** It is no less shiny and leaves dark red plugs. A
-  matte skin needs crossed light (`stack-space`, 5).
+  [The real discs](../../experiments/agent-toolbox-3/engine-ports/pictures/sheet-whole.jpg) show at full
+  size. A stack that stops at the animal holds no planes to blur its back with.
+- **"Less glare" by choosing the darkest planes failed.** It is no less shiny, leaves dark red plugs, and on
+  the weevil hardly changes anything. A matte skin needs crossed light (`stack-space`, 5).
 - **Learned models did not help.** A small network taught by the stack alone failed to sharpen what lies
-  before the first plane. A large outside model drew a splendid wing of some other dragonfly (`drawing`, 4
-  and 5).
+  before the first plane. A large outside model drew some other dragonfly's wing (`drawing`, 4, 5).
 
 **The tone and the edge**
 - **A picture solved from a table of stated values came last** of the agents' with every judge. One
@@ -502,7 +504,7 @@ Said once, plainly. Each line is a result, not a plan.
   are exact zero. Picture 10 needed three outlines by hand.
 
 **The words and the merge**
-- **The honesty word that the machine finds was wrong three times of three**, and it can be cheated (section
+- **The honesty word that the machine finds was wrong three times of three**, and can be cheated (section
   7).
 - **Three things cannot be said in the small grammar:** "repeat until nothing changes", `things` (the
   nearest sayable thing changed 86 to 90 % of all codes), and reading a small field between its places.
@@ -511,16 +513,17 @@ Said once, plainly. Each line is a result, not a plan.
   beside flashes: in the worst crop 18 % of small blocks are brighter than in any plane. Today's fold errs
   the other way, with 32 to 50 % of blocks darker than in every plane (`language`, *What was measured*; four
   hard crops, one beetle; the block rule is ARGUED).
-- **The port is a working socket whose first control missed a fault.** With no program, and with one that
-  asks for nothing by `light` and `vote`, a whole render gave today's bytes. A long stack is folded in two
-  pieces, though, and the sums of `share` were lost after the first. An identity check must cover every
-  function that a program can supply, on a render that folds in more than one piece. That second control is
-  still owed.@@SHARE@@
-- **A lantern under the beetle failed as a program inside the fold.** Lighting the deep planes six times
-  also lit the wide blurred discs of the two big glints: a halo, and red legs. A plain gain by the depth map
-  looks better. The rule learned: a light that differs between planes must also say, by `share` and `vote`,
-  which planes carry the broad tones (`engine-ports`, 4). "Only the hairs" failed
-  too: a plane is not a layer, and the shell is in every plane, out of focus.
+- **The port had a fault that its first control missed.** A program that asks for nothing gave today's
+  bytes, by `light` and `vote`. But a long stack is folded in two pieces, and the sums of `share` were lost
+  after the first: [red and yellow
+  patches](../../experiments/agent-toolbox-3/engine-ports/pictures/port-fault.jpg), first blamed on the
+  program. Mended, every comparison came out equal, and the fault put back on purpose was caught
+  (`engine-ports`, 5.1). Such a check must cover every function, on a stack folded in pieces. Still open:
+  `share` with restoration on is refused; an endless loop was not tried.
+- **A lantern under the beetle failed.** Lighting the deep planes six times also lit the wide blurred discs
+  of the two big glints: a halo, and red legs. A light that differs between planes must also say, by `share`
+  and `vote`, which planes carry the broad tones. With that rule a hole and a stain still stayed, and a
+  plain gain by the depth map was cleaner (`engine-ports`, 4.3). "Only the hairs" failed too.
 
 **The pictures themselves**
 - **All agents' pictures are weaker at full size** than as a whole, and none should be printed large as it
@@ -545,7 +548,7 @@ was taken on a PC shared with about ten other agents, for orientation. None is a
 | `things`, tree and crispness | 3.4 s | 11.6 million px, one thread (`material`) |
 | `move`: one frame of a turning beetle | 0.3 s | film size, processor (`plate-and-motion`) |
 | The stack made small, all 796 RAWs; a fold of those 199 small planes | 115 s, once; 26 s | 1080 x 1350, six threads, 1.35 GB (`plate-and-motion`) |
-| A whole render of 131 planes: port present and no program; `light` only; `light`, `vote` and a window kept | 67.1 s; 62.3 s; 61.3 s | The program's cost is below the spread between runs. With no program: today's bytes (`engine-ports`) |
+| A fold program in a whole render, 131 planes | 6.3 s longer in the one traced pair (56.4 against 50.1 s); 5.8 s of it was waiting for files, 0.5 s is left | Working programs lie on the slow side: 50.8 to 85.3 s against 45.6 to 53.6 s without. Card 5.1 GB, about 80 MB more with `share` (DERIVED); PC memory 26 to 31 GB either way (`engine-ports`, 5) |
 | A changed fold program checked, compiled and ready | 0.13 s | the same (`engine-ports`, 5) |
 | That program over a kept window: 131 planes, 1536 x 1536 px | 0.45 to 0.65 s | without a program 0.40 to 0.50 s; the window takes 28 MB a plane, 3.7 GB on disk |
 
@@ -590,7 +593,7 @@ every bit, and a fresh agent makes a picture with it and writes down fewer frict
 
 | Port | Unlocks | You see | Size | Must be measured first |
 | --- | --- | --- | --- | --- |
-| **8. The fold program**: `light`, `vote`, `share`, and fields by name | Focus as a choice, a glow of captured light, pearls in one render, a new merge as a text | Pictures 1 and 3, on any stack | The prototype, whose `share` is still being mended (section 8)@@SHARE@@: 60 lines in the engine's files, about 700 new | That restoration, glint layer and clamp can bear a guest: each trusts silently that the sharpest planes won; the same functions on the processor's fold, or a plain refusal there |
+| **8. The fold program**: `light`, `vote`, `share`, and fields by name | Focus as a choice, a glow of captured light, pearls in one render, a new merge as a text | Pictures 1 and 3, on any stack | The prototype: about 80 lines in the engine's files, 780 new | That restoration, glint layer and clamp can bear a guest: each trusts silently that the sharpest planes won; the same functions on the processor's fold, or a plain refusal there |
 | **9. The window**: the placed planes of a rectangle kept, the fold run again on them alone | Trying an idea on the *stack* as fast as on a picture | A handle on depth of focus that answers while you turn it | 12.6 MB a plane for 1024 x 1024 px | How far a window is from the full render: today 13 % rms, since noise floor, restoration and glints are left out |
 | **10. A gain, a mask and a layer inside Develop**, before its tone curve; a drawn-share page beside the light | `gain`, `medium`, `fill`, pictures 6, 9 and 10 under your own Develop | White placed by the animal; the dust line; an outline that shows black legs | A mask is 60 MB at 8 bit | Off equals today's bytes; preview equals export |
 | **11. Several pictures from one pass** | Sharp, soft and glowing versions, all in register | A sheet of six looks, or a focus pull, from one reading of the files | 3.6 GB on the card each, about 11 ms a plane | That it fits beside the restoration on this card |
@@ -607,7 +610,8 @@ dark skin beside glare the broad tones come from planes that hold the glare as a
 below anything that was captured, and a clamp lays it flat. In the window looked at, 46.6 % of the greens
 lie on that clamp (`engine-ports`, 4.2; MEASURED, one beetle). `language` wrote another merge against it
 ([third column](../../experiments/agent-toolbox-3/language/pictures/fold-repair.png)), `engine-ports` wrote
-picture 3. Neither is finished. Each was a few lines and a short wait, and not a week's work in the engine.
+picture 3. Neither is finished. The first step on the bench, days: a rule that saves this detail without
+changing the tones, then a second animal.
 
 ## 11. Known, new, and not known
 
