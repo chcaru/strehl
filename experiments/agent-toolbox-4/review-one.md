@@ -148,3 +148,40 @@ promises that all can be switched off without showing `keep` or `undo`.
 ## What I could not check
 
 The figures (R5's work); whether a fresh agent can begin (R6's); what a rename costs the two prototypes.
+
+## Second look, at 555de9426
+
+"G:200" is a line of the revised text. Read only; `check.py` passes. **FIT FOR THE OWNER, once the eight small
+changes below are in.** None needs another review.
+
+**The twenty changes.** Made: 1 to 9, 11 to 16, 18 to 20. Met in other words: 10 (the clamp stands among the
+"six words of the engine", which is better) and 17 (two doors in place of my own shelf only; section 12, rung 3,
+M2a and the card agree, so the contradiction is gone). Not met: none. One "haze rule" is left, `evidence.md`, 134.
+
+**Still one design?** Yes. The seventeen calls agree between the text and `words.md`, and the five double words
+have one meaning each. Of the additions only `range` doubles: Python's own `range` stands twelve lines above it.
+Three sentences now break the new rule "on `S`, `fold` is a step" or the word "plain" (1 to 3 below).
+
+**P2's test and working by hand.** Both are there. P2 tests two authors, a merge step after a restart, an undo
+taken back, a held place and Relief. M4 is a row, with a person who mends a pit and takes it back.
+
+**On a phone.** The text grew from 8,607 to 9,484 words (MEASURED), and section 1 kept its plainness. Section 3 is
+now a session for an agent, and the owner will pass over its code; it says at the top whom it speaks to. The six
+words are the best addition for him. What I would move is `placebo`: section 7 explains it, page one only drops it.
+
+**The eight changes.**
+
+1. **G:200.** "look(fold(S), beside=S)" compares the photograph with itself, since `fold(S)` is already a step.
+   Make it "look(S, beside='plain')".
+2. **G:109 and 119.** 'even' grows from 'plain', which was kept before the pit rule, so it loses the mended pits
+   without a word. After G:109 add "keep(S, 'mended')"; G:119 becomes "T = stack('cyphogastra',
+   version='mended')  # begin again from there".
+3. **G:167; `words.md`, 19.** "The *plain picture* is Strehl's own, with no step of yours" gets: "in the merge or
+   after it". `layers=False` "for the plain picture" becomes "without layers; the steps in the merge stay, so
+   keep the plain picture before the first of them".
+4. **G:107 and 108.** Move the `placebo=24` line into the code of section 7; G:108 becomes "look([a, c], ...)".
+5. **G:314, 321, 322, 674; `words.md`, 82; `carried-over.md`.** The rule's function `range` becomes `bounds`.
+6. **G:260.** `sum`, In: "S4" becomes "S3, whole S4", as S3 says (G:674).
+7. **G:620; `evidence.md`, 134.** "card and processor agree" becomes "graphics card and processor agree", since
+   a card is a tool's page one row above. "The haze rule" becomes "the haze switch".
+8. **G:38.** Delete "No tool ever returns less than the array." `renders`, `lost` and a page on the shelf do.
