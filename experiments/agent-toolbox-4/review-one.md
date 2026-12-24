@@ -246,3 +246,42 @@ owner guessed, and the free pen keeps the category open.
 **Doubts.** The picture the owner likes best came from two passes, and passes are S4, twelfth of seventeen for a
 lone builder. One master laid on another as a layer needs only P2; say so there. Whether a label can follow a
 moved part is untried, and P5 comes before parts have joints: its first pointers hang on places.
+
+## Last look
+
+**Fit for the owner once the eight small changes below are in.** At 22fcce914. "T:213" is a line of the main text.
+Read only; `check.py` passes. Nothing structural is left.
+
+**The fourteen:** all made. The four structural ones are as I meant them. The separation is a page, with *take it
+over* as one step (T:487). `retouch` stands everywhere, and no `draw(` is left. `S.steps()` holds the photograph's
+steps, and what `without=` removes is a *link*. Planes are counted through the passes. The mix has two ways that
+do not compete: a layer in the picture (P2), and `mix=` in the merge (S4), by one mask.
+
+**The new words.** `along=` always takes a line, `plant=` and a painted answer fit where they stand, and *hunt* is
+a use of `look`, no new call. Three collide: `mirror` (1), *frame* (5), and `on=` in the body (4).
+
+**One design?** Yes. No call was added, each addition lives in a call that was there, and "lay over it" lets the
+top sentence cover plates and pages. **The order** holds: the owner's favourite mix comes fourth, at P2. The new
+tests of S7, P3, P5 and P6 can fail. One of P1 cannot (7).
+
+**The eight changes.**
+
+1. **The field `mirror` becomes `shine`:** T:307, 540, 764; `words.md`; `inventions.md`, 86; `carried-over.md`,
+   92. T:389 makes a *mask* with `field(S, 'mirrors', ...)`, one letter away, and `parts.md`, 51 has a function
+   `mirror()`. T:541 already says "the shine alone".
+2. **T:213.** "The master's, or the posed picture's, once a part was moved; it says which." Two typed numbers
+   cannot say which. Make it: "**Always the master's when you type it.** After a move `S.where(picture, x, y)`
+   turns a place read off the posed picture into one."
+3. **T:204.** After "the map of all parts" add: "Each part you name is in it; `field(S, 'body', {...})` names many
+   at once". Else there are two ways to make a part, and nobody says that they meet.
+4. **`parts.md`, 34 to 36.** `on='shield'` becomes `hangs_on='shield'`. On a page `on=` is always a pane, and the
+   recipe says `hangs_on` already.
+5. ***Frame* is now the turn and crop, and "one shot" is ruled out.** T:225: "It is sharp in this shot." T:245:
+   "about thirty views", and "beside each view". T:604: "runs again at the old addresses".
+6. **`tool-card.md`, 100.** The row `hunt` is a second way to say `look(S, at='all', plant=24)`. Its state becomes
+   "gone up: now an argument of `look`". `wishes.md`, 6 names the call.
+7. **T:762, P1.** "Is told what it missed" passes with nothing found. Add: "An empty list scores 0 of 24, and the
+   exported file holds none of the planted faults." T:769, M1: "a mask at the right place" becomes "the mask that
+   was painted, to 0.02".
+8. **T:754, 762, 765.** Three additions have no build step. S1 gets "`look(w.planes, along=)`", P1 gets
+   "`S.frame`", and P4 becomes "`retouch`, parts with joints, and the *body*".
