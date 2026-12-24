@@ -10,6 +10,7 @@ pictures. **The rows below are made up**, to show the form.
 ```toml
 # the author writes this half
 answers  = "Mirrors and metal that turn pale or like plaster when they get bright."
+kind     = "tool"                      # or "study"
 form     = "python"                    # recipe line, rule, python, compiled, engine patch, page
 station  = "picture"                   # stage, stack, picture
 takes    = "the level of a part, and its hue"
@@ -23,10 +24,13 @@ fails_on = "small/matt-scales.npy"     # an input that shows its harm
 [[ran]]  subject = "green scarab"   result = "changed"    what = "ceiling 0.82 to 0.74"
 [[ran]]  subject = "weevil"         result = "taken out"  why = "matt scales went dull"
 [cost]   place = "0.2 s"   whole = "11 s"   word = "slow"   memory = "2.9 GB"
+[needs]  passes = 1   scale = false   parts = []
 [state]  word = "helps some"   last_ran_on = "engine be80bd67"   test = "passes"
 ```
 
-- **Only `answers` is needed.** Without `fails_on` the card says "nobody has looked for its harm".
+- **The keys are fixed,** the same for a tool and a study ([all of
+  them](commons.md#every-card-has-the-same-keys)). **Only `answers` is needed.** Without `fails_on` the card
+  says "nobody has looked for its harm".
 - **The rows come from the recipes.** A recipe names the tool by its hash. When a picture is kept, the row says
   *carried*, *changed* or *taken out*. A tool that was tried and dropped gets its row too, with the reason if
   one was given.
@@ -35,7 +39,7 @@ fails_on = "small/matt-scales.npy"     # an input that shows its harm
 - **`chosen` comes from the person's answer to `offer`.** *Carried* alone means only that an agent kept it.
 - **Where the rows lie.** In the person's own folder, by the tool's fingerprint, and not in the card: agents
   work in many copies of the source, and a row written into one is seen in no other. They are joined to the card
-  when it is read, and go out only with a tool that is sent.
+  when it is read. One goes out when its person says so, as [a use](commons.md#a-vote-is-a-use).
 - **A fingerprint is of a copy frozen when the tool was called,** never of a file that a program may rewrite.
 - **What `put` does.** Typed numbers become handles. The first animal's places, paths and private names stay
   behind. The nearest cards are shown: a new tool, or a row on one of these?
@@ -59,8 +63,8 @@ fails_on = "small/matt-scales.npy"     # an input that shows its harm
 
 At the repository's door somebody reads the code for harm, the licence is one of the project's, no private path
 or name stands in it, and it carries its own small test. Nobody asks whether it is good. The card says that. The
-two doors are a reading of two of the owner's sentences, and question 4 asks him. The numbers for *fast* are
-guesses (ARGUED).
+two doors were a reading of two of the owner's sentences, and he agreed on 2026-12-24. The numbers for *fast*
+are guesses (ARGUED).
 
 ## The first stock
 
@@ -123,13 +127,14 @@ strikes      helps some. Coloured dots from one shot. Another fault.
 
 ## Four rules of the page
 
-1. `shelf/README.md` is made from the cards by a small script: a line a tool, 60 lines at most. All 28 draft
-   cards together are about 2,000 tokens (DERIVED), so an agent can read them all.
+1. `shelf/README.md` and `shelf/index.txt` are made from the cards by a small script: the page to read, a line a
+   tool, 60 lines at most, and [the file to search](commons.md#one-file-to-search). All 28 draft cards together
+   are about 2,000 tokens (DERIVED), so an agent can read them all.
 2. A search says *nearest*, with the state first and the harm beside the gain. A tool whose *harm* fits the
    words better than its answer does comes last, marked MADE THIS WORSE. In a first test "mirrors turn pale like
    plaster" put the tool that did it in first place (MEASURED). Harms are searched on purpose: that raised the
    hits from 14 to 16 of 21, and this rule to 17; putting *every* tool whose harm matches last dropped them to 6
    (MEASURED on its author's own cards).
-3. The search also finds every engine switch that changes pixels, from the register. There are too many for the
-   page, which names only `S.switches`.
+3. The search also finds every engine switch that changes pixels, from the register. They stand in the index.
+   There are too many for the page, which names only `S.switches`.
 4. A tool that no recipe names for a long time is not deleted. It moves to the end of the page.

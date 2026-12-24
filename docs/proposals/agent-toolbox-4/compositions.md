@@ -63,8 +63,8 @@ for i, (a, b) in enumerate([(0, 40), (40, 80), (80, 131)]):
 
 `c.where(mm, mm)` gives the pane and the master's `x, y`, so `w.why` can be asked from a plate. `c.at(pane, x,
 y)` gives the millimetres, so a line can join two beetles. `put(c, 'my plate')` makes the page a tool for the
-next animal, with the places that a hand gave it. *A guess:* any number may move with time, `c.apart = [(0, 0),
-(4, 1)]`, and then it is a film.
+next animal, with the places that a hand gave it. Any of its numbers may run along a time line or be left free
+([below](#compositions-that-move-and-answer)).
 
 **A page is a file of its own** beside the photograph, with a history of its own that the photograph's names. A
 live pane follows the photograph: after "undo the legs" the plate shows them as they lay, its details and its
@@ -103,9 +103,71 @@ shows the picture without it; Strehl runs the steps above it again. The photogra
 presses *take it over*, or calls `undo(S, step='dust')`. That is one step in its history, with its undo. A pane
 for a step of the merge needs the master before it: one render, if that is gone.
 
+## Compositions that move and answer
+
+The owner asked whether agents can make "the animations and interactive media", and expects yes. They can, with
+this. **It is designed, not built; scripts did all that is named below.**
+
+**Where a number may stand, three things may stand:** a number, a time line, or a number left free. That holds
+for every handle of a pane (its strength, its switch, the handles of a tool on it), for its place (`box=`,
+`at=`, `z=`), and for the whole pile (`c.apart`, `c.turn`, `c.tilt`).
+
+```python
+shine = field(S, 'shine')
+c = compose(S, 'two lights', page=(120, 160))
+c.pane('body', field(S, 'matte'), box=(0, 0, 120, 160))
+c.pane('shine', shine, on='body', strength=[(0, 0), (3, 1), (6, 1)])     # a time line: seconds and values
+c.turn = lambda t: 20 * numpy.sin(t)                                     # or any function of the seconds
+develop(c, out='two-lights.mp4', size=1080)
+
+c.pane('shine', shine, on='body', strength=free(0, 1.5, start=1, words='mirror light'))     # a dial
+c.pane('crossed', 'crossed', on='body', inside=free('finger'))           # a finger paints where it shows
+c.turn = free(-60, 60)                                                   # a drag turns the pile
+develop(c, out='two-lights.html')
+```
+
+- **Between two pairs of a time line** the value goes evenly, in linear light where it is light. A pen's
+  function reads the seconds as `g.t`, so three hundred stars can each go their own way.
+- **`free` is a kind of number and no call.** In a still and in a film it stands at `start`. In Develop it is a
+  slider, on a page a dial, a drag, a switch or a finger.
+- **A film** is made picture by picture, each the composition at that second. What moves only on the page is
+  quick. When a handle of a *layer* moves, that layer runs again for each picture, at the size of the film (not
+  timed).
+- **A page is one file.** It needs no network and no Strehl. A browser can do these by itself: show and hide a
+  pane, mix two pictures, slide a divide, turn the pile, hang words on places, take a finger's mask. It cannot
+  run a merge or a tool. So a free handle of a tool is worked out before, at a few values, `free(0, 1, at=9)`;
+  between two of them the page mixes the nearest pair, and prints *between*.
+- **More than that is the agent's own script,** `develop(c, out='x.html', script='mine.js')`. Nothing is
+  forbidden there. The page is then marked *own script*, and from a stranger it is a stranger's program
+  ([commons](commons.md#a-strangers-tool)).
+- **What a finger or a dial answered** comes back as a short text, as for an `offer`: `asks(S)[2].read(text)`.
+
+**Marks hold in every frame.** The line of marks is worked out for each picture, not for the file. When a foot
+moves for two seconds, *moved* stands there for those two seconds, and in the file's own words for good. On a
+page it is one tap away and follows the dial: past the filter's darkest point it says *computed*. A film of a
+crossed beetle says that no such animal was photographed, in the picture itself, since a frame travels alone.
+
+**What leaves the house** is guard 2, for a film or a page as for a still. A page holds the pictures that it
+shows, at the size that it shows them, and its own small program. It never holds a capture, a master, a path, or
+a program of the engine; Strehl searches the finished file for them. But whoever has the page has its pictures.
+
+**What was made this week, by scripts:**
+
+| | What moves or answers | Where it stands |
+| --- | --- | --- |
+| films | one beetle's form passes into another's, 24 s; an upper wing peeled off a lower; a pour of focus down the wing case, 11 s; a view that swings inside the lens; the polariser's dial; a stack arriving line by line, 15 s; a scarab taken apart | [the first studies](inventions.md), as frames; two small films lie in the record |
+| `two-lights.html` | a ruler between two lights, and a finger that lays the second over the first. 2.8 MB, no network | tried in a browser with a scripted finger; nobody has touched it on a telephone |
+| `separation.html` | a pile that turns, with switches | a sketch of 2.1 MB at 1,000 px; its switches were not clicked |
+
+**What is missing.** In Strehl all of it: the time line, `free`, the page's program, a writer for film. The
+scripts packed their films with ffmpeg and its x264 encoder (VERIFIED in the scripts), which is under the GPL
+and does not go into Strehl. Strehl already carries an AV1 encoder, rav1e, for AVIF stills (VERIFIED); a film
+from it needs a writer for the file round it, and its time for one minute of film is unknown. Films are not HDR.
+Sound is not thought of. Step P7 builds this.
+
 ## What was tried
 
-Pictures of what agents built are in [the gallery](inventions.md).
+Pictures of what agents built are in [the first studies](inventions.md).
 
 ![Ten drawings that are neither a plate nor a separation](../../../experiments/agent-toolbox-4/compose/ten.jpg)
 
@@ -176,19 +238,19 @@ tab already lists regions, repairs, notes, dust, ground and bar, each with an ey
 | As | Today |
 | --- | --- |
 | a flat picture of 16 bits; a PDF whose type stays lines | written by script in round three; no print was made |
-| a page that turns in a browser | a sketch, 2.1 MB, at 1,000 px; its switches were not clicked |
+| a page that turns or answers in a browser | two sketches by hand, [below](#compositions-that-move-and-answer) |
 | a file with layers for another program | a sketch by hand, eight bits, 2,400 px; not opened in any paint program |
-| film | frames by script: an animal taken apart, a stack as lines |
+| film | a dozen by script, [below](#compositions-that-move-and-answer) |
 | paths for a cutter or a pen, `out='lines.svg'` | written by script, not cut |
 | two plates for one print, ink and clear varnish, `plates={'varnish': shine}` | [an idea](inventions.md#two-plates-for-one-print); nothing printed |
 | a plate of silver under the ink, `plates={'silver': shine}, under=True` | a print file was written; [nothing printed](inventions.md#the-mirror-printed-with-a-mirror) |
 | grooves for a sheet that shows depth, `out='grooves.svg'` | computed, and tested on the file; [nothing cut](inventions.md#a-beetle-cut-in-light) |
 | HDR | *a guess* |
 
-`out=` ends in `.tiff`, `.pdf`, `.html`, `.svg`, `.psd` or, one day, `.mp4`. In a PDF the fonts are the PC's own
-and may not be free to travel. **The desktop lacks most of this** (VERIFIED by a review): a page in millimetres,
-lines and words that a hand can pick, a view that turns, writers for PDF and layered files, a Python. A turn
-without perspective is only slanted pictures (ARGUED).
+`out=` ends in `.tiff`, `.pdf`, `.html`, `.mp4`, `.svg` or `.psd`. In a PDF the fonts are the PC's own and may
+not be free to travel. **The desktop lacks most of this** (VERIFIED by a review): a page in millimetres, lines
+and words that a hand can pick, a view that turns, writers for PDF, film, pages and layered files, a Python. A
+turn without perspective is only slanted pictures (ARGUED).
 
 **Speed** (ARGUED, nothing timed). Turning needs small copies only. Switching a step of the photograph costs
 what `undo` of it costs. Nothing here is on the merge's path.

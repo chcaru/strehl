@@ -143,7 +143,7 @@ folder.
 - **Cost:** about 5 minutes a build, 8 for the first, 18 GB while you work (MEASURED, busy PC), and one render.
   A changed merge gives a new master; a changed Develop gives its picture, and that comes in as a layer.
 
-## Question 5, the disk
+## The disk, 80 GB
 
 The picture after each step does not change the 80 GB: whole it would add 0.36 GB a step for these masters, 0.7
 GB at 120 megapixels, but only changed pixels are kept, and a dust step changes under 1 in 100. A second pass
@@ -158,12 +158,30 @@ field it does not know makes it refuse the settings with a warning (VERIFIED by 
 `recipe.rs`; `edit-workspace.rs`, 574). So rule 56's way, a file of its own, is not enough. The history keeps
 its own copy of the settings, since that Strehl may write over what it could not read (UNVERIFIED).
 
-## Rule 52, with its new sentence
+## The project rules, word for word
 
-*Rule 52* ties a cache to the program that filled it; add: "A changed engine may fold a window that another
-engine filled, for a look and never as a cache hit. The look names both programs, and says that placement,
-decoding, noise and the gate's thresholds are the filler's. A finished picture is always one whole render by one
-program, with a cache of its own."
+The owner agreed on 2026-12-24 with the readings of four rules. The reasons stand in [the
+ledger](../../agents/engineering-ledger.md) as amendments of that day, under rules 1, 2, 4, 51 and 52.
+
+**Rule 52** ties a cache to the program that filled it. Its new sentences: "A changed engine may fold a window
+that another engine filled, for a look and never as a cache hit. The look names both programs, and says that
+placement, decoding, noise and the gate's thresholds are the filler's. A finished picture is always one whole
+render by one program, with a cache of its own."
+
+**For `AGENTS.md`,** one more point under *Engineering invariants*, after the one on the regularized selector.
+The file loads into every session, so its owner puts this in; until then it is only written here:
+
+```
+- **One photograph's recipe may step outside, marked.** The bans on an
+  aligned-frame volume and on a merge by the single sharpest plane bind the
+  engine that everybody gets, not one photograph's recipe
+  ([rules 2](docs/agents/engineering-ledger.md#rule-2) and
+  [4](docs/agents/engineering-ledger.md#rule-4)). Storage as u16 CFA is not asked
+  of a stack made from arrays that a program wrote, for that stack only
+  ([rule 1](docs/agents/engineering-ledger.md#rule-1)). Such a recipe may name an
+  untimed switch, or an engine changed for that photograph, but never as a
+  default or a control ([rule 51](docs/agents/engineering-ledger.md#rule-51)).
+```
 
 ## What was looked up in the code
 
@@ -228,8 +246,7 @@ the claims they leaned on; one figure was wrong and is mended (the size at which
   engine](../../../experiments/agent-toolbox-4/review-engine.md), [a cold
   reader](../../../experiments/agent-toolbox-4/review-cold.md). All six said: fit after the changes listed.
 - **The two prototypes:** `window` and its `fold` on the branch `impl/tb3-window`, the recipe, the register and
-  the shared driver on `impl/tb3-recipe`. They reach main only after the owner's yes. Their pages say
-  *provisional*.
+  the shared driver on `impl/tb3-recipe`. They reach main with steps S1 and S2. Their pages say *provisional*.
 - **The pictures and their agents:** the records of [the black
   beetle](../../../experiments/agent-develop-2026-12-24/sternocera/README.md), [the
   scarab](../../../experiments/agent-develop-2026-12-24/scarab/README.md) and [the

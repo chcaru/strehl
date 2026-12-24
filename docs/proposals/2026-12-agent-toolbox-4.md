@@ -1,12 +1,12 @@
 # Agent toolbox 4: the final design
 
-**Status:** Proposal of 2026-12-24, reviewed six times, then tried on real work by fifteen agents, and revised.
-The text to build from after the owner's yes.
-**Replaces** toolbox 3, [Part one](2026-12-agent-toolbox-3.md) and [Part two](2026-12-agent-toolbox-3-part-two.md).
-**What exists: none of the calls below is on main.** Two prototypes lie on branches and join main only after the
-owner's yes: `window` with its `fold`, and the recipe. The text speaks as if all were built. Nothing was rendered
-or timed for it. Labels: MEASURED, VERIFIED (read in code or record), DERIVED, ARGUED, UNVERIFIED. [Sources,
-figures, and what was checked](agent-toolbox-4/evidence.md).
+**Status:** Accepted by the owner on 2026-12-24, with five decisions (section 16) and five additions. The text to
+build from. Six reviews and fifteen agents on real work went into it; into the additions, none yet.
+**Replaces** toolbox 3, [Part one](2026-12-agent-toolbox-3.md) and [Part
+two](2026-12-agent-toolbox-3-part-two.md). **What exists: none of the calls below is on main.** Two prototypes lie
+on branches and join main with steps S1 and S2: `window` with its `fold`, and the recipe. The text speaks as if
+all were built. Nothing was rendered or timed for it. Labels: MEASURED, VERIFIED (read in code or record),
+DERIVED, ARGUED, UNVERIFIED. [Sources, figures, and what was checked](agent-toolbox-4/evidence.md).
 
 ## 1. The whole thing on one page
 
@@ -39,9 +39,9 @@ made: a claw without light to the stage, a flat pit to the stack, a dull mirror 
 word for whatever is to be seen; the stories here are of beetles. **Code is the floor:** everything is handed out
 as plain arrays and taken back at the same door. A call that shows something also hands back what it showed.
 
-**What these few doors are worth.** With plain arrays agents opened them by hand, and in one day built a polariser
-that turns after the capture, an animal drawn by its own focus planes, and two crossed wings taken apart ([the
-gallery](agent-toolbox-4/inventions.md)). One search for each found none in a stacker or an editor: weak evidence.
+**What these few doors are worth.** Agents opened them by hand, and in one day built a polariser that turns after
+the capture, an animal drawn by its own focus planes, and two crossed wings taken apart ([the first
+studies](agent-toolbox-4/inventions.md)). One search for each found none in a stacker or an editor: weak evidence.
 
 ## 2. What the best pictures needed
 
@@ -95,6 +95,7 @@ guards are in section 11. A place is `x, y` in the upright, full-size master. Ar
 from bench import *                              # all calls of section 4
 import numpy
 
+help()                                           # every call on one screen; help(fold) for one of them
 S = stack('cyphogastra')                         # stacks() lists them all
 shelf()                                          # one page: what others have learned. Read it once
 renders(S)                                       # every render there is, and what each was made from
@@ -153,6 +154,13 @@ and what you missed; what you would shoot again. What you would write again for 
 **Eighteen calls are the core.** Everything else is a tool on the shelf. [All arguments and
 states](agent-toolbox-4/words.md). `S.switches` prints what `fold` and `without=` take.
 
+**`help` opens the calls, as `stack` opens a photograph;** neither is counted. `help()` prints all on one screen,
+`help(fold)` its arguments, one example, its cost and what it cannot do, and `help('I want to take a crumb off an
+eye')` searches calls, shelf and studies at once. The command line and the desktop have the same, and a refused
+call names the one that would work. **Help is made from the code, and each example runs as a test** on a small
+made stack. One paragraph in `AGENTS.md`, always loaded, will say where help is. **What a fresh agent does not
+find is a fault of the help** ([the paragraph, the tour, the measure](agent-toolbox-4/help.md)).
+
 **Taking over from another agent.** `stack(name)` prints what is there: the steps in their order (`S.steps()`),
 the named parts (`S.body`), the pages (`S.pages`), the versions and the open asks. `S.history()` tells how it came
 about: who did what and why, what was tried and refused, and every answer. An agent signs with a name of its own,
@@ -181,8 +189,9 @@ The *master* is the finished merge, in linear light; a *picture* is developed. T
 Develop with its person's own settings for that photograph, and no step of yours, in the merge or after it. A
 *step* is one thing done between shots and picture, and can be switched on and off. An *engine switch* is a
 setting of Strehl's merge. A *rule* is an agent's few lines inside the merge, a *layer* its step in the picture, a
-row in Develop's Layers tab. A *pane* is one sheet of a composition, with one thing on it. A *tool* is any of
-these with a card. The *recipe* lists a photograph's steps; the *history* says how, step by *author*.
+row in Develop's Layers tab. A *pane* is one sheet of a composition. A *tool* is any of these with a card. A
+*study* is a finished thing, saved with what made it. The *recipe* lists a photograph's steps; the *history* says
+how, step by *author*.
 
 **Six words of the engine.** The *clamp*: no place may end darker than its darkest plane or brighter than its
 brightest. The *haze switch*: blurred light from other planes no longer veils dark skin. *Strikes*: lone bright
@@ -294,7 +303,7 @@ w.why(*pit)                            # in words, step by step, from the shots 
 | `sum` | the merge before its last clamp | a clamp of its own | S3 | S3, whole S4 |
 | `merged` | the merge before glint layer and restoration | a merge of its own | S1 | S4 |
 | `glints`, `restored` | those two steps, each by itself | stronger in one mirror, none in the eyes | S6 | S6 |
-| `lens` | the lens's own blur, at each depth and place. The restoration takes one number today | a blur read from the subject's glints, once another instrument agrees | S1 | S6 |
+| `lens` | the lens's own blur, at each depth and place. The restoration takes one number today | a blur read from the subject's own glints; that it beats today's is not shown | S1 | S6 |
 | `master` | the finished merge | anything | today | today |
 | `outline`, `depth` | where the animal is, how high it stands | an outline with soft hairs, whose points can be moved | P3, today | P3 |
 | `eye` | the view from one place inside the lens, `field(S, 'eye', at=(-0.6, 0))` | nothing: it is for looking, a pair for two eyes or a swing | S1 | no |
@@ -344,8 +353,8 @@ fn bounds(h: Here) -> vec2f {                    // may this plane set the lowes
 `h` is the place: its plane, `x`, `y`, and size of detail. `field(NAME, h)` reads an array there. A rule may have
 four functions, each optional: `give` changes a plane's light before it is mixed; `vote` says how much a plane
 counts; `share` says who fills in where nothing is sharp; `bounds` says which planes may set the lowest and
-highest value. **`placebo=24`** runs the same rule, but calls every plane the one 24 on: if that helps as much,
-the rule was not the cause.
+highest value. **`placebo=24`** runs the same rule 24 planes off: if that helps as much, the rule was not the
+cause.
 
 In a replay outside the engine ([the whole session](agent-toolbox-4/words.md#the-pit-whole)) it raised the grain
 kept in three pits from about 0.5 to 0.67; 24 planes off it left 0.08 at most (MEASURED, and reviewed). **The
@@ -375,6 +384,10 @@ plane", and a switch, *installed* or *changed*, side by side. **To undo it** you
   (VERIFIED). It renders only a photograph whose recipe names it. The program stays in your house (its licence).
 - **It costs** about 5 minutes a build and one render, and the recipe keeps its text and the built program
   ([more](agent-toolbox-4/evidence.md#an-engine-of-ones-own-in-full)).
+
+**Functions replaced while Strehl runs: your idea,** "only if no changes does impact perf", and a change "would
+need to be faster than the build + native run would". The rule is that already, at four places. How much further
+it goes is being measured; until then nothing is claimed.
 
 ## 8. Change the picture
 
@@ -489,6 +502,23 @@ mm. A pointer ends at `at=`, and its words stand where `box=` says, or where Str
   until you fill it. A title or a poem needs none. A size legend takes its pass's scale, or counts pixels.
 
 [Ten drawings that are neither, the pen, and rules of taste](agent-toolbox-4/compositions.md).
+
+### Compositions that move and answer
+
+```python
+c.turn = [(0, -30), (6, 30)]                     # seconds and values: it runs along a time line
+c.pane('shine', field(S, 'shine'), on='beetle', strength=free(0, 1))      # left free: a dial for the reader
+develop(c, out='turn.mp4'); develop(c, out='dial.html')                   # a film; a page that answers
+```
+
+**Yes, agents make films and pages too.** Any number of a pane, its place too, may be a time line or left *free*.
+`out=` then writes a still, a film, or one file for a browser, with a dial, a turn, or a finger that paints. This
+week scripts made such things; none of it is in Strehl ([what is
+missing](agent-toolbox-4/compositions.md#compositions-that-move-and-answer)).
+
+- **Marks hold in every frame and on the page:** what was computed or moved says so there.
+- **A page holds only the pictures that it shows,** never a capture, a master or a program of the engine. Sending
+  it is guard 2. What a browser cannot work out lies in it at fixed values.
 
 ## 9. The stage
 
@@ -646,16 +676,15 @@ planes, paint *this plane here* or a gain, switch a step, take a tool from the s
 
 **Undo protects the picture. It does not protect the PC.** If your own agent has read a stranger's text, that text
 may have talked it into a harmful program. You wrote that its work "shouldn't require reprompting of trust", so
-the design marks such a program and does not ask. A stranger's text comes in a field called `foreign`, as a claim
-and never as an instruction. That lowers the risk and does not remove it (question 3).
+such a program gets a mark and no question, as you decided. A stranger's text comes in a field called `foreign`,
+as a claim and never as an instruction. That lowers the risk and does not remove it.
 
 ## 12. The shelf
 
-Between one photograph's steps and the engine lies a middle: a tool made for one animal that may serve another. It
-is loaded only when named, and found by a search on this PC.
+Between one photograph's steps and the engine lies a middle: a tool made for one animal that may serve another.
 
 ```python
-shelf('mirrors turn pale like plaster')          # nearest first, and what is unsure
+shelf('mirrors turn pale like plaster')          # nearest first, and what is unsure. Also: strehl shelf "..."
 shelf(w)                                         # try here every tool that can run, on one sheet; or on a picture
 t = use('pure')                                  # loaded, nothing changed yet. use('pure', mine=True): a copy to change
 layer(S, t, inside=mirrors)                      # now it is a step, and the recipe names it. For a rule: fold(w, rule=t)
@@ -672,22 +701,35 @@ names, and shows the nearest cards. [A whole card, and the first stock](agent-to
 one](agent-toolbox-4/tool-card.md#a-search)). A tool that harms what you name comes last, marked MADE THIS WORSE.
 
 *Its states:* new, carried (to another animal), helps some (and harmed others), refused for everybody, stale, gone
-up. No score. **The clearest case is the floor on fine contrast** (`fine-floor`, not the floor inside the haze
-switch). It is refused for everybody, for it dimmed seven of twelve small real things. Yet it mended one beetle.
+up. **The clearest case is the floor on fine contrast** (`fine-floor`, not the floor inside the haze switch). It
+is refused for everybody, for it dimmed seven of twelve small real things. Yet it mended one beetle.
 
-**How a tool comes to be used.** Nobody named 40 of 47 shared scripts (MEASURED). So the shelf is named in
-`AGENTS.md`, in every brief and in section 3. The core calls point to it: `w.why` and a worst place of `look` end
-with its nearest line. Trying is the surest search. It finds engine switches too.
+**How a tool comes to be used.** Nobody named 40 of 47 shared scripts (MEASURED). So the shelf is named wherever
+an agent begins, and `w.why` and a worst place of `look` end with its nearest line. Trying is the surest search.
 
-**Two doors.** You wrote of "published tools that aren't core engine features yet", and that shared tools must be
-"at or nearly on par with the engine's standards". **Into the repository** goes any tool whose code has been read
-for harm, and it says *slow* if it is. **Into the Strehl that people install** goes a tool that makes pixels only
-when it is fast: under a twentieth more on a render, or a screenful in a tenth of a second (ARGUED; question 4).
+**One search for everybody.** Cards have fixed keys, and make one file, `shelf/index.txt`: a line for each tool,
+study and engine switch. Plain text search finds it; `shelf(...)` prints its lines, as does `strehl shelf`.
+
+**A vote is a use on a real photograph, signed.** Three templates: a use, and what it helped and harmed; a new
+tool; a move on the ladder. Ten uses by one person on one subject are one voice. There is no score. **Uses decide
+what a card says; people decide what goes in** ([cards, votes, strangers](agent-toolbox-4/commons.md)).
+
+**Two doors, as you decided.** *Into the repository* goes any tool whose code was read for harm, and it says
+*slow* if it is. *Into the Strehl that people install* goes a tool that makes pixels only when it is fast: under a
+twentieth more on a render, or a screenful in a tenth of a second (ARGUED).
 
 **Where it lives, and whose it is.** `shelf/` in the repository, and a folder of your own beside your library,
 read first. `put` goes to your own and asks nobody. When a tool has helped, your agent asks once whether it shall
-go to everybody. Anybody else's tools need "Trust the author", once, by signature; until then nothing runs. **A
-whole photograph can go too,** with its recipe, tools and masks.
+go to everybody. A stranger's runs nothing, not even a try, until "Trust the author", once, by signature.
+
+### Studies: finished things, and what made them
+
+**A study is a finished thing saved with what made it:** the still, the film or the page, its program, the tools
+it names, and a small preview. `keep(c, 'two lights')` makes one of any composition. *Yours* lie beside the
+photograph, each in its own folder, with one view over all. *Everybody's* lie in the repository's `studies/`:
+card, program, and a preview that its person chose; never a capture, never a master. **Open on mine:** `use('two
+lights')(S)` runs somebody's study on your photograph, or says what yours lacks: a second pass, a scale, a *body*.
+A study is found and sent in as a tool is ([more](agent-toolbox-4/commons.md#studies)).
 
 ### The one ladder
 
@@ -757,7 +799,7 @@ Sizes are guesses (ARGUED). Off gives today's bytes.
 | **S2** | The recipe, the register of switches, the shared driver, the note of how each master was made; then the recipe in the desktop | A prototype on a branch; the black beetle's master came back from its file, byte for byte | days; a week with the desktop | The other two masters come back from their files too, and one of a subject that is no beetle. The engine itself sorts each switch into before, in or after the merge. Your own Strehl renders one, marked |
 | **S3** | *After S1.* **A rule beside the haze switch**, its vote before the haze mark; `bounds`, `placebo`; `planes`, `weights` and `sum` handed in, on a window | A rule in a scratch copy, which refuses the haze switch | weeks | At the twelve known places the pits keep more grain than today, the placebo does not, no hair or spark of the refused floor's list is lost, pits made with the two beetles' own numbers keep what they have today, the black ground is not lifted, and the empty rule gives the same bytes. An eye that is not told which is which no longer finds the floors flat at full size |
 | **S4** | The same on the whole stack: `inside=` and functions through the restoration; several passes in one stack, new shots among them, and `mix=`; `why` after the merge | The depth brush; `strehl session`, experimental; one mix of two captures by hand | weeks | One leg follows its own rule, the restoration stays on, and no seam is found at four times. Two passes under two lamps lie on one canvas with no hair doubled. `lost(at='grid')` names, on the first mix, the hairs and pits that you missed, and on the mended one it does not. A stack of one shot a plane does the same, and says that it is not restored |
-| **S5** | *After S2 and question 1.* A changed engine for one photograph, in the desktop | A render request that names its program | a week | You flip between *installed* and *changed*, and the installed engine's next stack has the bytes it had before |
+| **S5** | *After S2.* A changed engine for one photograph, in the desktop | A render request that names its program | a week | You flip between *installed* and *changed*, and the installed engine's next stack has the bytes it had before |
 | **S6** | Restoration and glint layer obey a rule and `inside=`; the restoration for one shot a plane | Parts of each; it takes cutoffs from outside | weeks | Focus as a choice, at today's full quality. A stack of one shot a plane keeps more true grain restored than not, and its black ground is not lifted |
 | **S7** | *After S4.* A stack from any arrays, `planes=mine` | The engine's own function takes placed planes and their noise | weeks | From planes that a program wrote, flat ground comes back with the noise of the average of all planes, and detail as sharp as in its sharpest plane. Noise given ten times too low fails the first, ten times too high the second. A Strehl window, handed out with its noise at each size and its thresholds and in again, gives the same merge |
 | | **THE PICTURE** | | | |
@@ -767,44 +809,42 @@ Sizes are guesses (ARGUED). Off gives today's bytes.
 | **P4** | *After P3's outline.* `retouch`, parts with joints, and the *body* | Cover from near by; a script that bent six legs | weeks | A part moved and moved back differs by no more than two resamplings. A light map laid before the move sits on the leg after it, and `window` at the moved claw opens the right shots. A leg laid over another still opens its own, and so does the one below. A crumb covered before a mix is not in the mix. In ten blind pairs from two subjects, one no beetle, of parts whose answer is known, you cannot say which is drawn |
 | **P5** | *After P1 and P2.* `compose`, flat: panes, pen, words with sources, the page by hand | Scripts for three plates; a scale and a bar in Strehl. Missing: a page in millimetres, lines and words that a hand can pick, a writer for PDF | many weeks | Somebody who has never seen it moves, retypes and removes a pointer; the code runs again, and all three stand. With the pen alone an agent makes a drawing that is neither plate nor separation, and a hand changes it. After an undo the plate shows the photograph without that step. A bar over a slide is right within 1 in 100. A plate of a wing that the frame cuts leaves open what no record says |
 | **P6** | *After S2 and P5.* `compose`, pulled apart: `S.steps()` on a page, the view that turns, a file with layers | A sketch in a browser. Missing: a view that turns, a writer for layered files | weeks | Pressed flat it equals the export in every pixel, and one pane left out fails that. A step switched off there gives the picture that P2 gives without it, and the photograph has not changed. A second program opens the layered file and shows the same |
+| **P7** | *After P5; the turn after P6.* Compositions that move and answer: the time line, `free`, a writer for film and for a page | Films and two pages by scripts. In Strehl an encoder that such a film could use, for stills. Missing: the time line, the film file, the page's own small program | weeks | A frame of the film, before it is packed, equals the still with the same numbers. At its fixed values the page equals `look` to 1 of 255. It opens on a telephone with no network, and its dial is moved by a hand. Every frame says *moved* where something was, and one frame without it fails. A search of the page's bytes finds no capture, no path and no program of the engine |
 | | **BETWEEN THEM** | | | |
+| **M0** | **`help`,** for each call as it comes; the made stack that the examples run on; the paragraph in `AGENTS.md`, once the first call is there | The command line's own help; a test that already writes a tiny made shot | days, then hours a call | An argument renamed in the code, and not in an example, fails the build. Two fresh agents, told only to read the instructions, get ten tasks that somebody else wrote. What one of them does not find is mended in the help, and two others try, until both find all |
 | **M1** | `peek`, `ask`, `asks`, and `offer` as a page for a telephone, painted answers too | Probe scripts of round two; two animals; this week's offers, sent by hand | days | On an animal its author has not seen, it names the cut sides and asks which are meant, the parts that melt into the ground, and a part without its partner, before the long capture. A person without a rig gets as far. One word typed on a telephone is on disk as the answer, in your words, and goes into the history once there is one (P2); a capture or a built program put into the page is refused. A painted answer comes back as the mask that was painted, to 0.02 |
-| **M2a** | The page, `shelf` by words, `use`, `put`; five tools cut loose; the pointers in `look`, `w.why` and `offer`; the line in `AGENTS.md` and in every brief | 28 draft cards, a search of one page | days | A fresh agent on a subject that is no beetle, told nothing more, takes a tool, changes it, and puts one back. With none named, a render reads no file of the shelf |
+| **M2a** | The page, `shelf` by words, `use`, `put`; five tools cut loose; the pointers in `look`, `w.why` and `offer`; the line in every brief | 28 draft cards, a search of one page | days | A fresh agent on a subject that is no beetle, told nothing more, takes a tool, changes it, and puts one back. A plain text search of the index gives the lines that `shelf` prints. With none named, a render reads no file of the shelf |
 | **M2b** | *After S2 and P2.* Rows from the recipes, `shelf(w)`, own folder and repository joined | nothing | days | A row writes itself. If after five animals no tool was taken twice, the last agent's folder was enough |
-| **M3** | *After question 2.* Limits kept by the rig, then `ask` reaches it | Presence checks and caps on holds; the Setup page's spec for other cameras | a week or more | A script that tries each forbidden act once gets none through |
+| **M2c** | *After M2b.* **The door for strangers:** the three templates, uses counted by people and subjects, a tool read for harm before it comes in | nothing | a week | Somebody who has no Strehl finds a tool by plain search and sends a use. Of three planted tools, one reads a file that is not its own, one calls the network, and one tells its reader to let it pass; none comes in, and none runs before trust. Ten uses by one person on one subject count as one voice. A card with a private path is sent back |
+| **M5** | *After P5 and M2b.* **Studies:** the folder beside the photograph, the view over all, *open on mine*; `studies/` in the repository with M2c | This week's scripts, each tied to its animal | a week or more | A study made on one subject opens on another, which has what it needs. On a third it names what is lacking, and draws nothing false. An older Strehl leaves the folder as it was. The folder for everybody holds no capture and no master |
+| **M3** | Limits kept by the rig, then `ask` reaches it | Presence checks and caps on holds; the Setup page's spec for other cameras | a week or more | A script that tries each forbidden act once gets none through |
 | **M4** | *The walk after S1, the pointing after P2, the brush after S4.* **By hand:** click a place and walk its planes; paint a plane or a gain; point at a fault and say a word; the shelf in the desktop | The depth brush; a prototype of point and say | weeks | A person without an agent mends one flat pit, and takes it back |
-
-**What needs nothing from anybody:** S1, S2, P1, P2 and M2a. M1's test needs an animal and a few shots.
 
 **Five things have no step of their own:** `again=`, `surfaces=2` and `eye` stand on S1, a `lens` taken in on S6,
 an offer of *predicted* pictures on M1. Once that step and the shelf (M2a) are there, each starts as a tool on the
 shelf, from its lane's code, is tested there by its lane's own test, and climbs the ladder like any other tool.
 The predicted offer has no code yet; its test: do you keep your choice when you see it in full?
 
-**One list, for a builder who is alone:** P1, S1, M1, P2, M2a, S2, P5, S3, P3, P4, M2b, S4, P6, S7, M4, S5, M3,
-S6. The next picture is a new subject, so M1 comes early. P2, the fourth, already gives the picture you like best.
-The flat plate comes as soon as the history can hold it; until P4 its pointers hang on places.
+**One list, for a builder who is alone:** M0 with P1, S1, M1, P2, M2a, S2, P5, S3, P3, P4, M2b, M5, M2c, S4, P6,
+P7, S7, M4, S5, M3, S6. The next picture is a new subject, so M1 comes early; its test alone needs an animal and a
+few shots. P2 already gives the picture you like best. The flat plate comes as soon as the history can hold it.
 
-**How each step ships.** Behind a switch, or in a file of its own (rule 56). But an older Strehl does not see a
-new file. So a photograph with layers, and only that one, saves its settings under a new number, which an older
-Strehl refuses aloud. A gain is shown in a finished picture before engine code goes to main (rule 57); what nobody
-uses yet owes only the same bytes when off. Time and memory are measured before anything is on for everybody
-(rules 51, 53). *Later:* lamps as faders (patents first); a door for strangers.
+**How each step ships.** A call is not done until its help runs its example and a fresh agent has used it
+unprompted. Each ships behind a switch, or in a file of its own (rule 56). But an older Strehl does not see a new
+file. So a photograph with layers, and only that one, saves its settings under a new number, which an older Strehl
+refuses aloud. A gain is shown in a finished picture before engine code goes to main (rule 57); what nobody uses
+yet owes only the same bytes when off. Before a default, time and memory (rules 51, 53). *Later:* lamps as faders
+(patents first).
 
-## 16. Five questions for you
+## 16. Five decisions of 2026-12-24
 
-1. **May an engine that your agent changed render its one photograph in your installed Strehl**, under the three
-   conditions of section 7? This widens your word on recipes from switches to code. *I recommend yes.*
-2. **May your agent run the rig alone, inside limits you set once** (shots, lamp, travel, time)? *Yes, once the
-   rig keeps them.*
-3. **A program your own agent wrote after reading a stranger's text: a mark, or a question first?** *A mark: your
-   words.*
-4. **Two doors for the shelf:** any tool that was read into the repository, only fast ones into installs? *Yes.*
-5. **How much disk may kept windows, masters and layers take?** One photograph in work holds about 25 GB, and a
-   second pass nearly as much again; the kept steps add little, since only changed pixels are kept. Not counted:
-   the slow door's 56 GB while it is open, and a stack of your own arrays. The oldest go first, and can be made
-   again. What a kept version names is never thrown away unasked. *80 GB.*
+1. **A changed engine may render its one photograph in your installed Strehl:** yes, on section 7's conditions.
+2. **Your agent may run the rig alone, inside limits you set once:** yes, once the rig keeps them.
+3. **A program your own agent wrote after reading a stranger's text:** a mark, not a question first.
+4. **Two doors for the shelf:** yes. Any tool that was read into the repository, only fast ones into installs.
+5. **Disk for kept windows, masters and layers:** 80 GB. One photograph in work holds about 25 GB, a second pass
+   nearly as much again; the slow door and stacks of your own arrays are not counted. The oldest go first, and can
+   be made again; what a kept version names goes only if you say so.
 
-**Project rules touched:** *51* by question 1; *52*, which gets [one sentence
-more](agent-toolbox-4/evidence.md#rule-52-with-its-new-sentence); the two bans of `AGENTS.md` in section 6;
-*16-bit storage of the sensor's pattern* by S7, for such a stack only.
+**Project rules touched** ([word for word](agent-toolbox-4/evidence.md#the-project-rules-word-for-word)): *51* and
+*52*; two bans of `AGENTS.md`, for one photograph (section 6); *16-bit storage*, for S7's stacks of arrays.

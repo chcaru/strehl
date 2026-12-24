@@ -1,8 +1,11 @@
-# Agent toolbox 4: inventions, a gallery
+# Agent toolbox 4: the first studies, a gallery
 
 What agents built in a day or two on the owner's captures, with plain arrays and none of the calls of [the final
 design](../2026-12-agent-toolbox-4.md). It is here to show what a few open doors are worth, and what each thing
-asked of them. The owner's word on it: "keep pushing the boundary. advance the frontier. be avant garde."
+asked of them. *A study* is Strehl's word for a finished thing saved with what made it
+([commons](commons.md#studies)). These are the first; each still hangs on its own animal's files, so none of
+them opens on yours yet. The owner's word on it: "keep pushing the boundary. advance the frontier. be avant
+garde."
 
 **How to read it.** Each has a picture, what it is, what it needed, and where it is weak. *Not found* means: not
 whole on the first page of about one search. That is weak evidence and no claim of being first. One agent made,
@@ -219,36 +222,41 @@ subject](../../../experiments/agent-toolbox-4/synthetic.md).
 
 ## Second wave
 
-Six more agents, each with its own field. **Every entry is author-run and unreviewed.** *What would settle it*
-is a small act of a hand or the rig, for whoever wants to know; nothing here waits for it.
+Six more agents, each with its own field. **Every entry is author-run and unreviewed, but for the first,** which
+a second agent has attacked. *What would settle it* is a small act of a hand or the rig, for whoever wants to
+know; nothing here waits for it.
 
 ### The lens, read from glints
 
 ![Glints followed through focus on two animals, and the lens computed from them](../../../experiments/agent-toolbox-4/wild-stars/lens-from-beetles-2400.jpg)
 
-- **What** (author-run, unreviewed): far from focus a glint draws a picture of the lens. Dozens of them, each
-  followed through its planes, were fitted with one lens and no test chart. Read from glints, and not yet
-  checked by another instrument, its Strehl ratio is 0.61 at f/5.6 on the green scarab (spread 0.07 over six
-  groups of ten glints) and 0.95 at f/8 on the black jewel beetle (spread 0.01). Wide open most of the loss
-  reads as coma, about 55 nm.
+- **What** (made by one agent, [reviewed by
+  another](../../../experiments/agent-toolbox-4/wild-stars-review.md)): far from focus a glint draws a picture
+  of the lens. Dozens of them, each followed through its planes, were fitted with one lens and no test chart. At
+  f/5.6 most of the loss is coma, about -0.105 waves (55 nm). The Strehl ratio is 0.6 to 0.7 at f/5.6 and 0.85
+  to 0.97 at f/8, in the reviewer's wider bars. One animal taken at both, a butterfly, gave 0.70 to 0.74 and
+  0.85 to 0.97. The coma is firm, the ratio less so.
+- **It stood under the attack most likely to break it** (MEASURED by the reviewer). Eighty glints of a perfect
+  lens, unevenly filled, went blind through the whole chain and came back as 1.000, with no coma. The model has
+  a filling for each glint. A made lens of 0.604 came back as 0.598 to 0.615, from the finding of the glints on.
+- **Another instrument agrees, with no glint at all.** The phase between f/5.6 and f/8 of one scene gives a coma
+  of -0.114 to -0.123 waves on two other animals (MEASURED). It is steady over the frame, so some part sits off
+  axis; which part is UNVERIFIED.
 - **The scarab sharpened with that lens** ([one
-  window](../../../experiments/agent-toolbox-4/wild-stars/scarab-own-lens-2400.jpg)). On 231 points left out of
-  the fit the light within 1.5 px goes from 43 % in today's engine to 58 %, and the lean to one side from 12 %
-  to 0 %. **The same lens flipped tightens just as well, 57 %, but leans 26 %. So tightness alone proves
-  nothing.**
-- **Known answer:** a made lens of 0.835 came back as 0.837, a perfect one as 1.000. That fit began near the
-  answer, and finding the points was not tested.
+  window](../../../experiments/agent-toolbox-4/wild-stars/scarab-own-lens-2400.jpg)): **not shown to be better
+  than today's restoration.** The lean to one side is mended, also on detail that is no glint. But in green,
+  grain on flat skin rises to 1.39 times the plain merge, where the engine's falls to 0.65, and the same lens
+  flipped scores as well on detail over grain. In green 4.4 % of lit pixels turn too dark, and 5.8 % beside
+  glints.
+- **A fit can fall into a false answer.** One group of ten glints read 0.22, with hardly a worse fit. So a tool
+  starts from several lenses, and refuses when they disagree.
 - **Needed:** `w.planes`, `w.noise`; the row `lens`, since the restoration takes one number today.
-- **Not ready for a finished picture:** 2.1 % of lit pixels turn too dark, against 0.8 % in today's engine:
-  black pits round large glints, worms on dark skin.
-- **Weak:** one lens, one place of each picture, a different animal for each aperture. The entry on [two
-  eyes](#two-eyes-from-one-stack-and-a-pour-of-focus) finds that glints fill the lens unevenly. The author of
-  this one argues that uneven light cannot pass for coma, since it would swap sides through focus (DERIVED); a
-  separate review is testing just that. Until then the lean may belong to the lens or to the glints.
+- **For f/5.6 or f/8:** at the scarab's distance f/5.6 holds only 0.83 to 0.97 of f/8's signal, so sharpening
+  can hardly make it win there. The question stays open at the close-up alone, and the review names the one
+  capture that would settle it.
 - **Not new:** reading a lens from a point through focus, as was done for the Hubble telescope. With a focus
   stack's own glints: not found.
-- **What would settle it:** a pinhole or a chart, and the converter turned by a quarter: does the lean turn with
-  it?
+- **What would settle which part leans:** the converter turned by a quarter: does the lean turn with it?
 
 ### A photograph with its error bars
 
@@ -259,7 +267,10 @@ is a small act of a hand or the rig, for whoever wants to know; nothing here wai
   make a [still that shivers](../../../experiments/agent-toolbox-4/wild-stars/still-that-shivers-frames.jpg):
   what is certain stands still.
 - **Test:** merges of the odd and the even planes differ as claimed on smooth skin (0.98 of it), and up to 1.64
-  times more in detail. So the bars are a floor: sensor noise, and neither focus nor placement.
+  times more in detail. So the bars are a floor: sensor noise, and neither focus nor placement. The
+  [review](../../../experiments/agent-toolbox-4/wild-stars-review.md) got 5.2 %, and adds that the noise was the
+  agent's own model laid on placed planes, about a tenth low in variance, and not the engine's on the sensor's
+  values.
 - **Needed:** `fold(w, again=8)`.
 - **Tried, and it failed:** colour by angle, read inside one blur disc.
 
@@ -410,7 +421,7 @@ is a small act of a hand or the rig, for whoever wants to know; nothing here wai
 
 ### Further out
 
-The same agent ranked twenty-five inventions ([all of
+The same agent ranked twenty-five ideas ([all of
 them](../../../experiments/agent-toolbox-4/wild-frontier.md#2-twenty-five-ranked)). Its first is the beetle cut
 in light. The next six are ideas and nothing more:
 
