@@ -20,7 +20,7 @@ from torch import nn
 
 from common import DEPTHS, W
 
-J = json.load(open(W / 'planes/planes.json'))
+J = json.load(open(W / 'planes/planes.json')) if (W / 'planes/planes.json').exists() else {}
 DEP = tifffile.imread(DEPTHS['cyphogastra'])[0]
 DEV = 'cuda' if torch.cuda.is_available() else 'cpu'
 STEPS = (0, 3, 6, 9)

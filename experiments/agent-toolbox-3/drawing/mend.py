@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 
 from common import W, fit, label, marked, save, show
-from strips import Sheet, lay
+from strips import Sheet, even, lay, smooth, trace
 from wing import HT, L, P, V0, V1, V2, WD, Vm, X, Y
 
 G = lambda v, s: cv2.GaussianBlur(v, (0, 0), s)                                                     # noqa: E731
@@ -87,6 +87,17 @@ b = (G(over.astype(np.float32), 1.5) * sheet)[..., None] * (1 - a)
 out = P * (1 - a) + F * a
 out = out * (1 - b) + (out * T + np.maximum(F - floor, 0)) * b
 share = np.clip((a + b)[..., 0], 0, 1) * (sheet > .2)
+# the cells are closed: one captured cross wall, laid along the tear through both stumps and the end of the drawn vein
+wall = trace(lum, np.array([(1365, 292), (1356, 350), (1343, 408)], float) + (3800 - X, 3200 - Y), reach=8, sm=6)
+path = smooth(even(np.array([(923, 384), (931, 412), (935, 436), (940, 466), (941, 497)], float) + (1000, 60)), 6)
+off = lambda p, d: p + d * np.stack([-np.gradient(p[:, 1]), np.gradient(p[:, 0])], 1)              # noqa: E731
+long = lambda p, n: np.stack([np.interp(np.linspace(0, len(p) - 1, n), np.arange(len(p)), p[:, i]) for i in (0, 1)], 1)      # noqa: E731
+wall = long(wall, len(path))
+N, on, ns, nt = lay(P, Sheet(off(wall, -11), off(wall, 11)), Sheet(off(path, -11), off(path, 11)), WD, HT)
+c = np.where(on, np.clip((.5 - np.abs(np.nan_to_num(nt, nan=9) - .5)) / .28, 0, 1), 0).astype(np.float32)[..., None]
+out = out * (1 - c) + N * c
+share = np.maximum(share, c[..., 0])
+print('wall', len(wall), 'px; share laid', int((c > .5).sum()))
 np.savez(W / 'mend.npz', out=out, share=share, hole=hole)
 v = lambda q: show(q, .2)                                                                           # noqa: E731
 save(W / 'look/mend-hot.png', (hot * 255)[60:960, 1000:2400])
