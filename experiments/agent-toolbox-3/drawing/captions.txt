@@ -1,0 +1,60 @@
+PICTURES OF THE DRAWING PROBES, agent toolbox 3
+
+Display transform, the same for every arm of a picture: common.py show(linear, white), a soft shoulder from 0.7, then sRGB, 8 bit.
+Marking, the same everywhere: common.py marked(): captured light in grey, drawn light in amber. The amber is the sum of the
+layers' own masks; nobody wrote it down. Coordinates are native px of the kept master (9504 x 6336) unless said otherwise.
+All masters are linear 32-bit files, only read. No picture left this PC. No learned model took part unless the caption names one.
+
+1. THE PORTRAIT, jewel beetle (Cyphogastra javanica), white 0.22, turned head up. Master: qf-javanicafinish run p1.
+   portrait-finished.jpg      7636 x 6054 px plate at 2400 px wide. Three compositions together: the cut antenna (2), the dust (3), the
+                              ground set to black. Drawn: 2.86 % of the lit pixels. Everything else is the master at its place.
+   portrait-marked.jpg        the same, amber = drawn.
+   Command: python antenna.py 1 ant1; python clean.py; python plate.py
+
+2. THE CUT ANTENNA, same master and white
+   antenna-as-captured.jpg    x 3450 to 9504 of the frame. The frame's upper edge cut the left antenna after 119 px of its fifth part.
+   antenna-plate.jpg          the plate, 1300 px wider than the frame. The left antenna past that point is DRAWN: the animal's other
+                              antenna, mirrored, turned and scaled by 0.963 (measured on the part both antennae show).
+   antenna-plate-marked.jpg   amber = drawn, 2.12 % of the lit pixels.
+   antenna-joint.png          the joint at native size, before | after, 400 px each.
+   Not known: how the lost part was really bent. Command: python antenna.py 1 ant1
+
+3. THE DUST, same master, white 0.22 (dust-trial.png and behind-fibre-fails.jpg: 0.20)
+   dust-place.jpg             (3450,3300) 1500 px: captured | without the fibre and the crumbs.
+   dust-native.png            400 px crops: before, after, amber = drawn. DRAWN: grain of the same shield from 65 to 470 px away, on the
+                              light measured round the place. A fault to see in crop 3: a glint inside a pit was taken for a speck.
+   dust-trial.png             the fibre's mask laid over clean shield, so the truth is known: truth, hidden, quote, a chain of today's
+                              heals (rewritten here from its description), a smooth fill. 400 px crops.
+   behind-fibre-fails.jpg     A FAILURE. The planes asked for what is behind the fibre. The fibre lies on the shield, within about one
+                              plane; only 5 % of the band has an answer, and the veil taken off leaves a black scar.
+   Commands: python clean.py; python plate.py; python trial-dust.py; python behind.py
+
+4. THE TORN WING, dragonfly, white 0.20. Master: restack/dragonfly.
+   wing-whole-before.jpg, wing-whole-after.jpg   the whole frame at 2400 px.
+   wing-place.jpg             (3700,3160) 1400 x 900: captured, mended, amber = drawn (152,050 px, 0.25 % of the frame).
+   wing-native.png            three 400 px crops, before and after.
+   DRAWN: the field between two veins of the same wing, further towards its tip, laid between the two veins that bound the hole; its two
+   coloured flashes were replaced from further along the same field, and one captured cross vein was laid along the tear. Where the mended wing crosses the other wing, the other wing is
+   captured light, dimmed by a transmission measured where the real wing crosses it (red 0.57, green 0.49, blue 0.36).
+   wing-trial.jpg             the same tear cut where the wing is whole: truth, strip, smooth fill, LaMa, MI-GAN,
+                              FLUX.2 klein 4B (seed 1). (3504,3351) 768 px. LEARNED MODELS drew the panels that name them.
+   wing-torn-klein.jpg        the real tear, (4004,3154) 768 px: captured, mended from this wing, and two drawings by FLUX.2 klein 4B.
+   Commands: python wing.py; python mend.py; python wing-pictures.py; python klein.py; python trial.py <W>/klein-trial-1.png
+
+5. SET ON PAPER, weevil, white 0.30. Master: restack/glitter-weevil. Heights: its own depth map.
+   weevil-as-captured.jpg     the whole frame at one quarter.
+   weevil-on-paper.jpg        DRAWN: the sheet and the shadow. The shadow is the animal's own matte, thrown by its own heights under a soft
+                              box from the upper left. CAPTURED: every pixel of the animal; its light is still the capture's light.
+   weevil-on-slate.jpg        the same on a dark sheet.
+   weevil-marked.jpg          amber = drawn.
+   weevil-native.png          400 px crops: captured, on paper, amber = drawn.
+   Chosen, not measured: 16 native px of height for a plane (the depth file does not hold the scale). Three black joints on the black
+   ground were named by hand with an outline. Command: python ground.py
+
+6. WHERE NO PLANE IS SHARP, jewel beetle, single planes of the capture placed by the map of run p1, white 0.20
+   soft-patch-trial.png       three places, 400 px crops: the truth; the patch through a plane 8 planes off; that plane with its disc
+                              undone; grain with guessed light; grain on the soft plane's own light; amber = drawn. The light of the last
+                              arm is captured (soft), its dimples are DRAWN from the shield near by.
+   learn-held-out.png         A FAILURE. Places the network never saw at 4, 8 and 12 planes off: soft, learned, the truth.
+   learn-front.png            A FAILURE. The front of the head beyond the first plane: plane 0, and the network told 3 to 15 planes.
+   Commands: python planes.py cut; python soft.py; python learn.py train; python learn-pictures.py; python disc-check.py
