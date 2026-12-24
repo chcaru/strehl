@@ -294,3 +294,15 @@ joints left as they are, the blue edge of the crumb on the head. A stain by the 
 
 To keep the record small, the four finished pictures of the first addendum were taken out of `pictures/ring-floor/`;
 commit b204c715c has them. C was made again on this master and is not in the record. The run list above is corrected.
+
+# Closed, 2026-12-24: the owner chose A2, "a2"
+
+- **A2 is** the captured light, toned, with ten crumbs filled (0.14 % of the animal, drawn), the rim's skirt and the red
+  ground stain cut to black, and nothing relit.
+- **Against A1:** the same tone and light; A1 still has the crumbs, the wide stepped rim and the stain.
+- **Against A3:** A3 adds +0.5 stops on all but the wing cases and up to +1.0 on the head. The owner did not take it, though
+  this record would have offered it: the dark head is the captured light, and stays.
+- **Final files**, 6698 x 9143 px, not in the record: `G:\strehl-work\agent-develop-scarab\hits\out\scarab-A2.jpg` (11 MB,
+  SHA-256 `032700b77003f88c...`) and `scarab-A2.tif` (16 bit, 102 MB, `6e610e386a0706b9...`). That is a scratch folder:
+  they must be moved before it is cleaned. Small version: `pictures/captured-light/scarab-A2-2400.jpg`.
+- **For looking, not for the library.** Its master was made with three switches that are not cleared (named in Addendum 2).
