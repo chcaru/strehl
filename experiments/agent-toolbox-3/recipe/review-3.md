@@ -39,16 +39,15 @@ the decoder. Render the black jewel beetle once with the **merged** program; exp
    `strehl develop master.tiff`. That command does not look there and writes a picture with no marks. A region repair
    made in the desktop leaves its record there. It needs a marked master inside a saved run: rare today, no blocker.
    One place mends it: `Carried::read` looks under the partial name too.
-4. **Region repair: closed.** A region recipe that the recipe does not name stops the command (MEASURED). The
-   kept record is held by tests only.
+4. **Region repair: closed.** An unnamed region recipe stops the command (MEASURED); the kept record is held by tests.
 
 **The view bundle** is a picture export: it copies `photograph.tiff` and `master.tiff` of each view. But no master with
 debts can be in one today. DERIVED: `session stack` takes no recipe and writes no record, and the copy is bound to
 the hashes of its own render. No stop is needed for this merge. When sessions take a recipe, the same check on each view.
 
-**A record without a debt that leaves no trace: outside the owner's rule.** The rule marks uncleared and untimed
-settings, and this recipe has none. The real gap beside it: a master rendered by hand with an uncleared switch and **no** recipe has no record, so it is
-exported unmarked. Main does that today. The shared driver writes marks for such renders; a bare command does not.
+**A record without a debt that leaves no trace: outside the owner's rule,** which marks uncleared and untimed settings.
+The real gap beside it, on main too: a master rendered by a bare command with an uncleared switch and **no** recipe
+has no record, so the desktop exports it unmarked. The shared driver does write marks for such renders.
 
 ## (d) Owed
 
