@@ -202,8 +202,6 @@ strikes  = "coloured points on the ground"
 
 Four things in it are new.
 
-
-
 1. **It names the switches, and it travels.** The desktop removes every inherited engine switch before it
    renders (VERIFIED, `crates/strehl-ui/src/jobs.rs`). So your own animal's best mix cannot reach your own
    desktop today. A recipe would be handed to the engine as a file, checked, and written into what comes
