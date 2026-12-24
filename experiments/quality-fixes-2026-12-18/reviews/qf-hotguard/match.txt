@@ -1,0 +1,24 @@
+['D1', '6'] 4 groups; peak GB 2.5
+['D1', '25'] 4 groups; peak GB 2.3
+['D2', '6'] 4 groups; peak GB 2.5
+['D2', '25'] 4 groups; peak GB 2.5
+{('D1', 6.0): (6336, 9504), ('D1', 25.0): (6336, 9504), ('D2', 6.0): (6336, 9504), ('D2', 25.0): (6336, 9504)}
+limit 3.73 DN; dark-hot photosites {'D1': 114610, 'D2': 276800} {'D1': ('D1', 6.0), 'D2': ('D2', 6.0)}
+pass B new sites 85 real 85 false 0 placebo 0 false at []
+pass B today sites 104 real 85 false 19 placebo 0 false at [(3952, 1892), (3960, 1910), (3999, 1925), (4208, 1988)]
+   in today and not in the new one: 19, of them real 0
+   dark excess over   5 DN at 2.5 s: 15919 places, in the new map   84
+   dark excess over  10 DN at 2.5 s:    68 places, in the new map   38
+   dark excess over  20 DN at 2.5 s:    30 places, in the new map   27
+   dark excess over  40 DN at 2.5 s:    14 places, in the new map   13
+   dark excess over  80 DN at 2.5 s:     1 places, in the new map    1
+pass A new sites 42 real 42 false 0 placebo 0 false at []
+pass A today sites 45 real 42 false 3 placebo 0 false at [(4130, 1960), (4208, 1988), (4154, 2026)]
+   in today and not in the new one: 3, of them real 0
+   dark excess over   5 DN at 2.5 s:    35 places, in the new map   22
+   dark excess over  10 DN at 2.5 s:    10 places, in the new map   10
+   dark excess over  20 DN at 2.5 s:     1 places, in the new map    1
+   dark excess over  40 DN at 2.5 s:     0 places, in the new map    0
+   dark excess over  80 DN at 2.5 s:     0 places, in the new map    0
+peak GB 1.6
+done

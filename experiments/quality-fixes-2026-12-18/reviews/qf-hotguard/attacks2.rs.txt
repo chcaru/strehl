@@ -1,0 +1,160 @@
+
+// ---- review of qf-hotguard, second round: the lamp's colour as a floor ----
+
+/// `resting` places where the reflection has a colour of its own (`glint`: what red, green and blue photosites read of it, times `peak`).
+fn coloured(skin: [f32; 3], glint: [f32; 3], peak: f32, sigma: f32, site: (f32, f32)) -> impl Fn(f32, f32, CfaPlane) -> f32 + Copy {
+    move |x, y, plane| {
+        let i = match plane {
+            CfaPlane::R => 0,
+            CfaPlane::B => 2,
+            _ => 1,
+        };
+        let r = (x - site.0 + 0.5).powi(2) + (y - site.1 - 0.5).powi(2);
+        skin[i] + peak * glint[i] * (-r / (2.0 * sigma * sigma)).exp()
+    }
+}
+
+const SITES: [(&str, (f32, f32)); 3] = [("red", (20.0, 18.0)), ("green", (21.0, 18.0)), ("blue", (21.0, 19.0))];
+
+#[test]
+fn review2_coloured_glints() {
+    let glints: [(&str, [f32; 3]); 7] = [
+        ("white", LAMP),
+        ("green", [0.10, 1.0, 0.12]),
+        ("gold", [0.49, 0.70, 0.06]),
+        ("copper", [0.49, 0.35, 0.05]),
+        ("red", [0.49, 0.12, 0.03]),
+        ("blue", [0.03, 0.25, 0.35]),
+        ("violet", [0.25, 0.12, 0.35]),
+    ];
+    let skins: [(&str, [f32; 3]); 5] = [
+        ("dark", [10.0, 20.0, 7.0]),
+        ("black", [0.0; 3]),
+        ("green", [98.0, 1000.0, 200.0]),
+        ("dark green", [5.0, 100.0, 20.0]),
+        ("red", [1000.0, 200.0, 70.0]),
+    ];
+    for (g, glint) in glints {
+        for (s, skin) in skins {
+            for (c, site) in SITES {
+                let (mut new, mut stood, mut lost) = (0, 0, Vec::new());
+                for peak in [300.0, 1000.0, 4000.0] {
+                    for sigma in [0.9, 1.2, 1.6] {
+                        let groups = resting_under(LAMP, 8, 0, coloured(skin, glint, peak, sigma, site), &[]);
+                        let (sites, left) = recurring(&groups, travel(1.5));
+                        new += sites.len();
+                        stood += sites.len() + left.light + left.unread;
+                        if !sites.is_empty() {
+                            lost.push((peak, sigma));
+                        }
+                    }
+                }
+                if new > 0 {
+                    eprintln!("REVIEW2 {g} glint on {s} skin at a {c} site: {new} of {stood} mapped {lost:?}");
+                } else {
+                    eprintln!("REVIEW2 {g} glint on {s} skin at a {c} site: 0 of {stood}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn review2_glints_at_the_edge_of_clipping() {
+    let full = 14848.0;
+    for (s, skin) in [("green", [98.0, 1000.0, 200.0]), ("bright green", [600.0, 6000.0, 1200.0]), ("dark", [10.0, 20.0, 7.0])] {
+        for (c, site) in SITES {
+            let i = match c { "red" => 0, "green" => 1, _ => 2 };
+            let (mut mapped, mut light, mut unread) = (0, 0, 0);
+            for part in [0.80, 0.90, 0.93, 0.95, 0.97, 1.0, 1.1, 1.3, 2.0, 3.0] {
+                for sigma in [0.5, 0.7, 0.9, 1.2] {
+                    // The peak at which the site's own colour reaches `part` of the range.
+                    let peak = (part * full - skin[i]) / LAMP[i];
+                    let groups = resting_under(LAMP, 8, 0, coloured(skin, LAMP, peak, sigma, site), &[]);
+                    let (sites, left) = recurring(&groups, travel(1.5));
+                    if !sites.is_empty() {
+                        eprintln!("REVIEW2 edge MAPPED {s} {c} part {part} sigma {sigma}: {:?}", places(&sites));
+                    }
+                    mapped += sites.len();
+                    light += left.light;
+                    unread += left.unread;
+                }
+            }
+            eprintln!("REVIEW2 edge of clipping, white on {s} at {c}: mapped {mapped}, light {light}, unread {unread}");
+        }
+    }
+}
+
+/// A balance far too strong: weak hot sites on lit ground, what is still mapped.
+#[test]
+fn review2_wrong_balance_and_weak_sites() {
+    for k in [0.125, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0] {
+        let l = [LAMP[0] * k, 1.0, LAMP[2] * k];
+        let mut line = String::new();
+        for (c, site) in SITES {
+            for (g, level) in [("dark", 5.0), ("lit", 100.0), ("bright", 1000.0)] {
+                for e in [20.0, 40.0, 80.0, 160.0] {
+                    let e: f32 = e;
+                    let (mut n, mut seen) = (0, 0);
+                    for part in 0..6 {
+                        let mut rng = Rng(977 + part * 7919);
+                        let groups: Vec<_> = (0..8)
+                            .map(|_| {
+                                let shots = SHOTS.map(|_| shot(&mut rng, (0.0, 0.0), |_, _| level, &[(site.0 as usize, site.1 as usize, e)]));
+                                stand_outs(&[0, 1, 2, 3].map(|i| view(&shots[i])), &noise(), l)
+                            })
+                            .collect();
+                        let (sites, left) = recurring(&groups, travel(9.0));
+                        n += sites.len();
+                        seen += sites.len() + left.light + left.unread;
+                    }
+                    if seen > 0 {
+                        line += &format!(" {c}/{g}/{e}:{n}/{seen}");
+                    }
+                }
+            }
+        }
+        eprintln!("REVIEW2 balance x{k}:{line}");
+    }
+}
+
+/// The same coloured glints under other floors: what each maps, by the colour of the site.
+#[test]
+fn review3_other_floors() {
+    let glints: [(&str, [f32; 3]); 7] = [
+        ("white", LAMP),
+        ("green", [0.10, 1.0, 0.12]),
+        ("gold", [0.49, 0.70, 0.06]),
+        ("copper", [0.49, 0.35, 0.05]),
+        ("red", [0.49, 0.12, 0.03]),
+        ("blue", [0.03, 0.25, 0.35]),
+        ("violet", [0.25, 0.12, 0.35]),
+    ];
+    let skins = [[10.0, 20.0, 7.0], [0.0; 3], [98.0, 1000.0, 200.0], [5.0, 100.0, 20.0], [1000.0, 200.0, 70.0]];
+    let floors = |green: bool| {
+        let none = if green { [1e9, 1.0, 1e9] } else { [1e-9, 1.0, 1e-9] };
+        let two = if green { LAMP } else { [2.0, 1.0, 2.0] };
+        [("no floor", none), ("the lamp", LAMP), ("all alike", [1.0; 3]), ("two at red and blue, the lamp at green", two)]
+    };
+    for (g, glint) in glints {
+        for k in 0..4 {
+            let (mut n, mut stood) = ([0; 3], [0; 3]);
+            let mut name = "";
+            for (i, (_, site)) in SITES.iter().enumerate() {
+                let (label, floor) = floors(i == 1)[k];
+                name = label;
+                for skin in skins {
+                    for peak in [300.0, 1000.0, 4000.0] {
+                        for sigma in [0.9, 1.2, 1.6] {
+                            let groups = resting_under(floor, 8, 0, coloured(skin, glint, peak, sigma, *site), &[]);
+                            let (sites, left) = recurring(&groups, travel(1.5));
+                            n[i] += sites.len();
+                            stood[i] += sites.len() + left.light + left.unread;
+                        }
+                    }
+                }
+            }
+            eprintln!("REVIEW3 {g:<7} floor {name:<40} mapped at red, green, blue sites {n:?} of {stood:?}");
+        }
+    }
+}

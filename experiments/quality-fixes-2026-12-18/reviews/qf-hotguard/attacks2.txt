@@ -1,0 +1,149 @@
+REVIEW2 white glint on dark skin at a red site: 0 of 9
+REVIEW2 white glint on dark skin at a green site: 0 of 9
+REVIEW2 white glint on dark skin at a blue site: 0 of 9
+REVIEW2 white glint on black skin at a red site: 0 of 9
+REVIEW2 white glint on black skin at a green site: 0 of 9
+REVIEW2 white glint on black skin at a blue site: 0 of 9
+REVIEW2 white glint on green skin at a red site: 0 of 9
+REVIEW2 white glint on green skin at a green site: 0 of 8
+REVIEW2 white glint on green skin at a blue site: 0 of 8
+REVIEW2 white glint on dark green skin at a red site: 0 of 9
+REVIEW2 white glint on dark green skin at a green site: 0 of 9
+REVIEW2 white glint on dark green skin at a blue site: 0 of 9
+REVIEW2 white glint on red skin at a red site: 0 of 6
+REVIEW2 white glint on red skin at a green site: 0 of 9
+REVIEW2 white glint on red skin at a blue site: 0 of 9
+REVIEW2 green glint on dark skin at a red site: 0 of 8
+REVIEW2 green glint on dark skin at a green site: 0 of 9
+REVIEW2 green glint on dark skin at a blue site: 0 of 8
+REVIEW2 green glint on black skin at a red site: 0 of 8
+REVIEW2 green glint on black skin at a green site: 0 of 9
+REVIEW2 green glint on black skin at a blue site: 0 of 8
+REVIEW2 green glint on green skin at a red site: 0 of 5
+REVIEW2 green glint on green skin at a green site: 0 of 8
+REVIEW2 green glint on green skin at a blue site: 0 of 5
+REVIEW2 green glint on dark green skin at a red site: 0 of 8
+REVIEW2 green glint on dark green skin at a green site: 0 of 9
+REVIEW2 green glint on dark green skin at a blue site: 0 of 7
+REVIEW2 green glint on red skin at a red site: 0 of 3
+REVIEW2 green glint on red skin at a green site: 0 of 9
+REVIEW2 green glint on red skin at a blue site: 0 of 6
+REVIEW2 gold glint on dark skin at a red site: 0 of 9
+REVIEW2 gold glint on dark skin at a green site: 0 of 9
+REVIEW2 gold glint on dark skin at a blue site: 0 of 5
+REVIEW2 gold glint on black skin at a red site: 0 of 9
+REVIEW2 gold glint on black skin at a green site: 0 of 9
+REVIEW2 gold glint on black skin at a blue site: 0 of 7
+REVIEW2 gold glint on green skin at a red site: 0 of 9
+REVIEW2 gold glint on green skin at a green site: 0 of 6
+REVIEW2 gold glint on green skin at a blue site: 0 of 3
+REVIEW2 gold glint on dark green skin at a red site: 0 of 9
+REVIEW2 gold glint on dark green skin at a green site: 0 of 9
+REVIEW2 gold glint on dark green skin at a blue site: 0 of 5
+REVIEW2 gold glint on red skin at a red site: 0 of 6
+REVIEW2 gold glint on red skin at a green site: 0 of 8
+REVIEW2 gold glint on red skin at a blue site: 0 of 5
+REVIEW2 copper glint on dark skin at a red site: 0 of 9
+REVIEW2 copper glint on dark skin at a green site: 0 of 8
+REVIEW2 copper glint on dark skin at a blue site: 0 of 5
+REVIEW2 copper glint on black skin at a red site: 0 of 9
+REVIEW2 copper glint on black skin at a green site: 0 of 9
+REVIEW2 copper glint on black skin at a blue site: 0 of 6
+REVIEW2 copper glint on green skin at a red site: 7 of 9 mapped [(300.0, 0.9), (1000.0, 0.9), (1000.0, 1.2), (1000.0, 1.6), (4000.0, 0.9), (4000.0, 1.2), (4000.0, 1.6)]
+REVIEW2 copper glint on green skin at a green site: 0 of 5
+REVIEW2 copper glint on green skin at a blue site: 0 of 3
+REVIEW2 copper glint on dark green skin at a red site: 5 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (300.0, 1.6), (1000.0, 0.9), (1000.0, 1.2)]
+REVIEW2 copper glint on dark green skin at a green site: 0 of 8
+REVIEW2 copper glint on dark green skin at a blue site: 0 of 5
+REVIEW2 copper glint on red skin at a red site: 0 of 6
+REVIEW2 copper glint on red skin at a green site: 0 of 7
+REVIEW2 copper glint on red skin at a blue site: 0 of 4
+REVIEW2 red glint on dark skin at a red site: 3 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (1000.0, 0.9)]
+REVIEW2 red glint on dark skin at a green site: 0 of 5
+REVIEW2 red glint on dark skin at a blue site: 0 of 4
+REVIEW2 red glint on black skin at a red site: 0 of 9
+REVIEW2 red glint on black skin at a green site: 0 of 7
+REVIEW2 red glint on black skin at a blue site: 0 of 5
+REVIEW2 red glint on green skin at a red site: 9 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (300.0, 1.6), (1000.0, 0.9), (1000.0, 1.2), (1000.0, 1.6), (4000.0, 0.9), (4000.0, 1.2), (4000.0, 1.6)]
+REVIEW2 red glint on green skin at a green site: 0 of 3
+REVIEW2 red glint on green skin at a blue site: 0 of 2
+REVIEW2 red glint on dark green skin at a red site: 7 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (300.0, 1.6), (1000.0, 0.9), (1000.0, 1.2), (1000.0, 1.6), (4000.0, 0.9)]
+REVIEW2 red glint on dark green skin at a green site: 0 of 5
+REVIEW2 red glint on dark green skin at a blue site: 0 of 4
+REVIEW2 red glint on red skin at a red site: 0 of 6
+REVIEW2 red glint on red skin at a green site: 0 of 4
+REVIEW2 red glint on red skin at a blue site: 0 of 3
+REVIEW2 blue glint on dark skin at a red site: 0 of 5
+REVIEW2 blue glint on dark skin at a green site: 0 of 8
+REVIEW2 blue glint on dark skin at a blue site: 0 of 9
+REVIEW2 blue glint on black skin at a red site: 0 of 5
+REVIEW2 blue glint on black skin at a green site: 0 of 8
+REVIEW2 blue glint on black skin at a blue site: 0 of 9
+REVIEW2 blue glint on green skin at a red site: 0 of 3
+REVIEW2 blue glint on green skin at a green site: 0 of 4
+REVIEW2 blue glint on green skin at a blue site: 8 of 8 mapped [(300.0, 0.9), (300.0, 1.2), (1000.0, 0.9), (1000.0, 1.2), (1000.0, 1.6), (4000.0, 0.9), (4000.0, 1.2), (4000.0, 1.6)]
+REVIEW2 blue glint on dark green skin at a red site: 0 of 5
+REVIEW2 blue glint on dark green skin at a green site: 0 of 6
+REVIEW2 blue glint on dark green skin at a blue site: 4 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (300.0, 1.6), (1000.0, 0.9)]
+REVIEW2 blue glint on red skin at a red site: 0 of 0
+REVIEW2 blue glint on red skin at a green site: 0 of 6
+REVIEW2 blue glint on red skin at a blue site: 3 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (1000.0, 0.9)]
+REVIEW2 violet glint on dark skin at a red site: 1 of 9 mapped [(300.0, 0.9)]
+REVIEW2 violet glint on dark skin at a green site: 0 of 5
+REVIEW2 violet glint on dark skin at a blue site: 3 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (1000.0, 0.9)]
+REVIEW2 violet glint on black skin at a red site: 0 of 9
+REVIEW2 violet glint on black skin at a green site: 0 of 7
+REVIEW2 violet glint on black skin at a blue site: 0 of 9
+REVIEW2 violet glint on green skin at a red site: 8 of 8 mapped [(300.0, 0.9), (300.0, 1.2), (1000.0, 0.9), (1000.0, 1.2), (1000.0, 1.6), (4000.0, 0.9), (4000.0, 1.2), (4000.0, 1.6)]
+REVIEW2 violet glint on green skin at a green site: 0 of 3
+REVIEW2 violet glint on green skin at a blue site: 8 of 8 mapped [(300.0, 0.9), (300.0, 1.2), (1000.0, 0.9), (1000.0, 1.2), (1000.0, 1.6), (4000.0, 0.9), (4000.0, 1.2), (4000.0, 1.6)]
+REVIEW2 violet glint on dark green skin at a red site: 7 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (300.0, 1.6), (1000.0, 0.9), (1000.0, 1.2), (1000.0, 1.6), (4000.0, 0.9)]
+REVIEW2 violet glint on dark green skin at a green site: 0 of 5
+REVIEW2 violet glint on dark green skin at a blue site: 7 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (300.0, 1.6), (1000.0, 0.9), (1000.0, 1.2), (1000.0, 1.6), (4000.0, 0.9)]
+REVIEW2 violet glint on red skin at a red site: 0 of 5
+REVIEW2 violet glint on red skin at a green site: 0 of 4
+REVIEW2 violet glint on red skin at a blue site: 8 of 9 mapped [(300.0, 0.9), (300.0, 1.2), (300.0, 1.6), (1000.0, 0.9), (1000.0, 1.2), (1000.0, 1.6), (4000.0, 0.9), (4000.0, 1.2)]
+REVIEW2 edge of clipping, white on green at red: mapped 0, light 7, unread 32
+REVIEW2 edge of clipping, white on green at green: mapped 0, light 31, unread 8
+REVIEW2 edge of clipping, white on green at blue: mapped 0, light 1, unread 38
+REVIEW2 edge of clipping, white on bright green at red: mapped 0, light 0, unread 39
+REVIEW2 edge of clipping, white on bright green at green: mapped 0, light 29, unread 9
+REVIEW2 edge of clipping, white on bright green at blue: mapped 0, light 0, unread 39
+REVIEW2 edge of clipping, white on dark at red: mapped 0, light 7, unread 32
+REVIEW2 edge of clipping, white on dark at green: mapped 0, light 31, unread 8
+REVIEW2 edge of clipping, white on dark at blue: mapped 0, light 1, unread 38
+REVIEW2 balance x0.125: red/dark/20:6/6 red/dark/40:6/6 red/dark/80:6/6 red/dark/160:6/6 red/lit/40:6/6 red/lit/80:6/6 red/lit/160:6/6 red/bright/160:6/6 green/dark/20:0/6 green/dark/40:0/6 green/dark/80:6/6 green/dark/160:6/6 green/lit/40:0/6 green/lit/80:0/6 green/lit/160:0/6 green/bright/160:0/6 blue/dark/20:6/6 blue/dark/40:6/6 blue/dark/80:6/6 blue/dark/160:6/6 blue/lit/40:6/6 blue/lit/80:6/6 blue/lit/160:6/6 blue/bright/160:6/6
+REVIEW2 balance x0.25: red/dark/20:6/6 red/dark/40:6/6 red/dark/80:6/6 red/dark/160:6/6 red/lit/40:6/6 red/lit/80:6/6 red/lit/160:6/6 red/bright/160:6/6 green/dark/20:0/6 green/dark/40:6/6 green/dark/80:6/6 green/dark/160:6/6 green/lit/40:0/6 green/lit/80:0/6 green/lit/160:6/6 green/bright/160:0/6 blue/dark/20:6/6 blue/dark/40:6/6 blue/dark/80:6/6 blue/dark/160:6/6 blue/lit/40:6/6 blue/lit/80:6/6 blue/lit/160:6/6 blue/bright/160:6/6
+REVIEW2 balance x0.5: red/dark/20:6/6 red/dark/40:6/6 red/dark/80:6/6 red/dark/160:6/6 red/lit/40:6/6 red/lit/80:6/6 red/lit/160:6/6 red/bright/160:6/6 green/dark/20:6/6 green/dark/40:6/6 green/dark/80:6/6 green/dark/160:6/6 green/lit/40:2/6 green/lit/80:6/6 green/lit/160:6/6 green/bright/160:6/6 blue/dark/20:6/6 blue/dark/40:6/6 blue/dark/80:6/6 blue/dark/160:6/6 blue/lit/40:6/6 blue/lit/80:6/6 blue/lit/160:6/6 blue/bright/160:6/6
+REVIEW2 balance x1: red/dark/20:6/6 red/dark/40:6/6 red/dark/80:6/6 red/dark/160:6/6 red/lit/40:6/6 red/lit/80:6/6 red/lit/160:6/6 red/bright/160:6/6 green/dark/20:6/6 green/dark/40:6/6 green/dark/80:6/6 green/dark/160:6/6 green/lit/40:6/6 green/lit/80:6/6 green/lit/160:6/6 green/bright/160:6/6 blue/dark/20:6/6 blue/dark/40:6/6 blue/dark/80:6/6 blue/dark/160:6/6 blue/lit/40:6/6 blue/lit/80:6/6 blue/lit/160:6/6 blue/bright/160:6/6
+REVIEW2 balance x2: red/dark/20:6/6 red/dark/40:6/6 red/dark/80:6/6 red/dark/160:6/6 red/lit/40:6/6 red/lit/80:6/6 red/lit/160:6/6 red/bright/160:6/6 green/dark/20:6/6 green/dark/40:6/6 green/dark/80:6/6 green/dark/160:6/6 green/lit/40:6/6 green/lit/80:6/6 green/lit/160:6/6 green/bright/160:6/6 blue/dark/20:6/6 blue/dark/40:6/6 blue/dark/80:6/6 blue/dark/160:6/6 blue/lit/40:6/6 blue/lit/80:6/6 blue/lit/160:6/6 blue/bright/160:6/6
+REVIEW2 balance x4: red/dark/20:6/6 red/dark/40:6/6 red/dark/80:6/6 red/dark/160:6/6 red/lit/40:6/6 red/lit/80:6/6 red/lit/160:6/6 red/bright/160:6/6 green/dark/20:6/6 green/dark/40:6/6 green/dark/80:6/6 green/dark/160:6/6 green/lit/40:6/6 green/lit/80:6/6 green/lit/160:6/6 green/bright/160:6/6 blue/dark/20:6/6 blue/dark/40:6/6 blue/dark/80:6/6 blue/dark/160:6/6 blue/lit/40:6/6 blue/lit/80:6/6 blue/lit/160:6/6 blue/bright/160:6/6
+REVIEW2 balance x8: red/dark/20:6/6 red/dark/40:6/6 red/dark/80:6/6 red/dark/160:6/6 red/lit/40:6/6 red/lit/80:6/6 red/lit/160:6/6 red/bright/160:6/6 green/dark/20:6/6 green/dark/40:6/6 green/dark/80:6/6 green/dark/160:6/6 green/lit/40:6/6 green/lit/80:6/6 green/lit/160:6/6 green/bright/160:6/6 blue/dark/20:6/6 blue/dark/40:6/6 blue/dark/80:6/6 blue/dark/160:6/6 blue/lit/40:6/6 blue/lit/80:6/6 blue/lit/160:6/6 blue/bright/160:6/6
+REVIEW3 white   floor no floor                                 mapped at red, green, blue sites [7, 0, 0] of [42, 44, 44]
+REVIEW3 white   floor the lamp                                 mapped at red, green, blue sites [0, 0, 0] of [42, 44, 44]
+REVIEW3 white   floor all alike                                mapped at red, green, blue sites [0, 0, 0] of [42, 44, 44]
+REVIEW3 white   floor two at red and blue, the lamp at green   mapped at red, green, blue sites [0, 0, 0] of [42, 44, 44]
+REVIEW3 green   floor no floor                                 mapped at red, green, blue sites [0, 1, 0] of [32, 44, 34]
+REVIEW3 green   floor the lamp                                 mapped at red, green, blue sites [0, 0, 0] of [32, 44, 34]
+REVIEW3 green   floor all alike                                mapped at red, green, blue sites [0, 1, 0] of [32, 44, 34]
+REVIEW3 green   floor two at red and blue, the lamp at green   mapped at red, green, blue sites [0, 0, 0] of [32, 44, 34]
+REVIEW3 gold    floor no floor                                 mapped at red, green, blue sites [10, 1, 0] of [42, 41, 25]
+REVIEW3 gold    floor the lamp                                 mapped at red, green, blue sites [0, 0, 0] of [42, 41, 25]
+REVIEW3 gold    floor all alike                                mapped at red, green, blue sites [0, 0, 0] of [42, 41, 25]
+REVIEW3 gold    floor two at red and blue, the lamp at green   mapped at red, green, blue sites [0, 0, 0] of [42, 41, 25]
+REVIEW3 copper  floor no floor                                 mapped at red, green, blue sites [14, 0, 0] of [42, 37, 23]
+REVIEW3 copper  floor the lamp                                 mapped at red, green, blue sites [12, 0, 0] of [42, 37, 23]
+REVIEW3 copper  floor all alike                                mapped at red, green, blue sites [0, 0, 0] of [42, 37, 23]
+REVIEW3 copper  floor two at red and blue, the lamp at green   mapped at red, green, blue sites [0, 0, 0] of [42, 37, 23]
+REVIEW3 red     floor no floor                                 mapped at red, green, blue sites [19, 0, 0] of [42, 24, 18]
+REVIEW3 red     floor the lamp                                 mapped at red, green, blue sites [19, 0, 0] of [42, 24, 18]
+REVIEW3 red     floor all alike                                mapped at red, green, blue sites [19, 0, 0] of [42, 24, 18]
+REVIEW3 red     floor two at red and blue, the lamp at green   mapped at red, green, blue sites [0, 0, 0] of [42, 24, 18]
+REVIEW3 blue    floor no floor                                 mapped at red, green, blue sites [0, 0, 15] of [18, 32, 44]
+REVIEW3 blue    floor the lamp                                 mapped at red, green, blue sites [0, 0, 15] of [18, 32, 44]
+REVIEW3 blue    floor all alike                                mapped at red, green, blue sites [0, 0, 0] of [18, 32, 44]
+REVIEW3 blue    floor two at red and blue, the lamp at green   mapped at red, green, blue sites [0, 0, 0] of [18, 32, 44]
+REVIEW3 violet  floor no floor                                 mapped at red, green, blue sites [16, 0, 26] of [40, 24, 44]
+REVIEW3 violet  floor the lamp                                 mapped at red, green, blue sites [16, 0, 26] of [40, 24, 44]
+REVIEW3 violet  floor all alike                                mapped at red, green, blue sites [0, 0, 19] of [40, 24, 44]
+REVIEW3 violet  floor two at red and blue, the lamp at green   mapped at red, green, blue sites [0, 0, 0] of [40, 24, 44]

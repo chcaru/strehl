@@ -1,0 +1,10 @@
+stack T1today C:/strehl-scratch/impl/rig/caps/sternocera/stack-1798029270938-651 G:/strehl-work/qf-review-hotguard/out/T1today
+stack T1off C:/strehl-scratch/impl/rig/caps/sternocera/stack-1798029270938-651 G:/strehl-work/qf-review-hotguard/out/T1off EXE=G:/strehl-work/qf-hotguard/bin/strehl-cli.exe
+stack T1on C:/strehl-scratch/impl/rig/caps/sternocera/stack-1798029270938-651 G:/strehl-work/qf-review-hotguard/out/T1on EXE=G:/strehl-work/qf-hotguard/bin/strehl-cli.exe STREHL_HOT_SITES=stack
+stack T1miss G:/strehl-work/qf-review-hotguard/caps/missing G:/strehl-work/qf-review-hotguard/out/T1miss EXE=G:/strehl-work/qf-hotguard/bin/strehl-cli.exe STREHL_HOT_SITES=stack
+stack T1one G:/strehl-work/qf-review-hotguard/caps/single G:/strehl-work/qf-review-hotguard/out/T1one EXE=G:/strehl-work/qf-hotguard/bin/strehl-cli.exe
+stack T1oneon G:/strehl-work/qf-review-hotguard/caps/single G:/strehl-work/qf-review-hotguard/out/T1oneon EXE=G:/strehl-work/qf-hotguard/bin/strehl-cli.exe STREHL_HOT_SITES=stack
+stack T1todayon C:/strehl-scratch/impl/rig/caps/sternocera/stack-1798029270938-651 G:/strehl-work/qf-review-hotguard/out/T1todayon STREHL_HOT_SITES=stack
+stack T1one G:/strehl-work/qf-review-hotguard/caps/single G:/strehl-work/qf-review-hotguard/out/T1one EXE=G:/strehl-work/qf-hotguard/bin/strehl-cli.exe STREHL_PIXEL_SHIFT=-
+stack T1oneon G:/strehl-work/qf-review-hotguard/caps/single G:/strehl-work/qf-review-hotguard/out/T1oneon EXE=G:/strehl-work/qf-hotguard/bin/strehl-cli.exe STREHL_PIXEL_SHIFT=- STREHL_HOT_SITES=stack
+stack T1miss G:/strehl-work/qf-review-hotguard/caps/missing G:/strehl-work/qf-review-hotguard/out/T1miss EXE=G:/strehl-work/qf-hotguard/bin/strehl-cli.exe STREHL_HOT_SITES=stack

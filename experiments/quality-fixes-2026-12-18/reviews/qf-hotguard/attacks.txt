@@ -1,0 +1,85 @@
+test hot_sites::tests::review_clusters_and_edges ... REVIEW cluster pair: mapped [(20, 18), (20, 19)] of [(20, 18, 300.0), (20, 19, 300.0)] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW cluster three in an L: mapped [(21, 18), (20, 19)] of [(20, 18, 300.0), (20, 19, 300.0), (21, 18, 300.0)] LeftAlone { still: 0, light: 1, unread: 0 }
+REVIEW cluster three in a row: mapped [(19, 18), (21, 18)] of [(20, 18, 300.0), (19, 18, 300.0), (21, 18, 300.0)] LeftAlone { still: 0, light: 1, unread: 0 }
+REVIEW cluster strong with weak neighbours: mapped [(19, 18), (20, 18), (21, 18)] of [(20, 18, 300.0), (19, 18, 80.0), (21, 18, 80.0)] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW hot 60 DN beside a resting line: [] LeftAlone { still: 0, light: 0, unread: 0 }; edge: [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW hot 130 DN beside a resting line: [] LeftAlone { still: 0, light: 0, unread: 0 }; edge: [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW hot 300 DN beside a resting line: [] LeftAlone { still: 0, light: 0, unread: 0 }; edge: [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW hot 1000 DN beside a resting line: [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 }; edge: [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 }
+test hot_sites::tests::review_line_along_the_grid_and_moire ... REVIEW line row 1 px vertical end false: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 1 px vertical end true: stand out 1, mapped [] LeftAlone { still: 0, light: 1, unread: 0 }
+REVIEW line row 1 px horizontal end false: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 1 px horizontal end true: stand out 1, mapped [] LeftAlone { still: 0, light: 1, unread: 0 }
+REVIEW line row 1 px diagonal end false: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 1 px diagonal end true: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 1.5 px vertical end false: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 1.5 px vertical end true: stand out 1, mapped [] LeftAlone { still: 0, light: 1, unread: 0 }
+REVIEW line row 1.5 px horizontal end false: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 1.5 px horizontal end true: stand out 1, mapped [] LeftAlone { still: 0, light: 1, unread: 0 }
+REVIEW line row 1.5 px diagonal end false: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 1.5 px diagonal end true: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 2.4 px vertical end false: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 2.4 px vertical end true: stand out 1, mapped [] LeftAlone { still: 0, light: 1, unread: 0 }
+REVIEW line row 2.4 px horizontal end false: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 2.4 px horizontal end true: stand out 1, mapped [] LeftAlone { still: 0, light: 1, unread: 0 }
+REVIEW line row 2.4 px diagonal end false: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW line row 2.4 px diagonal end true: stand out 0, mapped [] LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW grating period 2: stand out 0, mapped 0 LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW grating period 2.2: stand out 0, mapped 0 LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW grating period 2.6: stand out 0, mapped 0 LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW grating period 3: stand out 0, mapped 0 LeftAlone { still: 0, light: 0, unread: 0 }
+REVIEW grating period 4: stand out 0, mapped 0 LeftAlone { still: 0, light: 0, unread: 0 }
+test hot_sites::tests::review_repair_holes ... REVIEW no plain ring, ground 20, excess 0: left 1
+REVIEW no plain ring, ground 20, excess 400: left 6
+REVIEW no plain ring, ground 600, excess 0: left -393
+REVIEW no plain ring, ground 600, excess 400: left 9
+REVIEW no plain ring, ground 3000, excess 0: left -384
+REVIEW ground 5: left -6 to 4 DN, sigma 1.9; left as it was with over 50 DN: 0 of 1197
+REVIEW ground 100: left -22 to 26 DN, sigma 6.5; left as it was with over 50 DN: 0 of 1197
+REVIEW ground 1000: left -67 to 38 DN, sigma 20.1; left as it was with over 50 DN: 23 of 1197
+REVIEW ground 5000: left -150 to 64 DN, sigma 45.0; left as it was with over 50 DN: 100 of 1197
+test hot_sites::tests::review_white_glint_on_coloured_skin ... REVIEW white on grey: peak 300 sigma 0.9: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.66764396), Some(0.6046867)]
+REVIEW white on grey: peak 300 sigma 1.2: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.65244603), Some(0.5912483)]
+REVIEW white on grey: peak 300 sigma 1.6: mapped [] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.6683396), Some(0.63726395)]
+REVIEW white on grey: peak 1000 sigma 0.9: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.6218777), Some(0.6013177)]
+REVIEW white on grey: peak 1000 sigma 1.2: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.6643897), Some(0.6407975)]
+REVIEW white on grey: peak 1000 sigma 1.6: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.6838931), Some(0.6566314)]
+REVIEW white on grey: peak 4000 sigma 0.9: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.59552133), Some(0.5889852)]
+REVIEW white on grey: peak 4000 sigma 1.2: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.62321657), Some(0.6156289)]
+REVIEW white on grey: peak 4000 sigma 1.6: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.6398553), Some(0.6299972)]
+REVIEW white on green, red a fifth: peak 300 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.1466828), Some(0.13858591)]
+REVIEW white on green, red a fifth: peak 300 sigma 1.2: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.17403056), Some(0.16336958)]
+REVIEW white on green, red a fifth: peak 300 sigma 1.6: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.1915809), Some(0.18089768)]
+REVIEW white on green, red a fifth: peak 1000 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.15639685), Some(0.1531319)]
+REVIEW white on green, red a fifth: peak 1000 sigma 1.2: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.21111678), Some(0.20553175)]
+REVIEW white on green, red a fifth: peak 1000 sigma 1.6: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.27386567), Some(0.26486778)]
+REVIEW white on green, red a fifth: peak 4000 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.21920942), Some(0.21764106)]
+REVIEW white on green, red a fifth: peak 4000 sigma 1.2: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.32709622), Some(0.32329687)]
+REVIEW white on green, red a fifth: peak 4000 sigma 1.6: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.4200523), Some(0.41438523)]
+REVIEW white on green, red a tenth: peak 300 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.08111518), Some(0.07704897)]
+REVIEW white on green, red a tenth: peak 300 sigma 1.2: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.1054307), Some(0.09943432)]
+REVIEW white on green, red a tenth: peak 300 sigma 1.6: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.13897815), Some(0.12891684)]
+REVIEW white on green, red a tenth: peak 1000 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.098231785), Some(0.09641984)]
+REVIEW white on green, red a tenth: peak 1000 sigma 1.2: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.15365674), Some(0.15036063)]
+REVIEW white on green, red a tenth: peak 1000 sigma 1.6: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.2227117), Some(0.215892)]
+REVIEW white on green, red a tenth: peak 4000 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.17214108), Some(0.17095485)]
+REVIEW white on green, red a tenth: peak 4000 sigma 1.2: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.2896886), Some(0.28676686)]
+REVIEW white on green, red a tenth: peak 4000 sigma 1.6: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.3926119), Some(0.38736632)]
+REVIEW white on blue-green: peak 300 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.07715751), Some(0.07369849)]
+REVIEW white on blue-green: peak 300 sigma 1.2: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.108161114), Some(0.103484936)]
+REVIEW white on blue-green: peak 300 sigma 1.6: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.15084961), Some(0.1412706)]
+REVIEW white on blue-green: peak 1000 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.10374358), Some(0.102391906)]
+REVIEW white on blue-green: peak 1000 sigma 1.2: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.17527835), Some(0.17161134)]
+REVIEW white on blue-green: peak 1000 sigma 1.6: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.25786877), Some(0.25047126)]
+REVIEW white on blue-green: peak 4000 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.19980988), Some(0.19804935)]
+REVIEW white on blue-green: peak 4000 sigma 1.2: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.3307951), Some(0.32715148)]
+REVIEW white on blue-green: peak 4000 sigma 1.6: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.43376788), Some(0.42796808)]
+REVIEW white on dark green: peak 300 sigma 0.9: mapped [(20, 18)] LeftAlone { still: 0, light: 0, unread: 0 } share [Some(0.16645443), Some(0.1612995)]
+REVIEW white on dark green: peak 300 sigma 1.2: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.27299047), Some(0.26283884)]
+REVIEW white on dark green: peak 300 sigma 1.6: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.37815875), Some(0.35998914)]
+REVIEW white on dark green: peak 1000 sigma 0.9: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.27490884), Some(0.27096292)]
+REVIEW white on dark green: peak 1000 sigma 1.2: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.40997964), Some(0.40018272)]
+REVIEW white on dark green: peak 1000 sigma 1.6: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.5034232), Some(0.49170443)]
+REVIEW white on dark green: peak 4000 sigma 0.9: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.42375994), Some(0.41666353)]
+REVIEW white on dark green: peak 4000 sigma 1.2: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.51677144), Some(0.5104994)]
+REVIEW white on dark green: peak 4000 sigma 1.6: mapped [] LeftAlone { still: 0, light: 1, unread: 0 } share [Some(0.57390875), Some(0.56673956)]
