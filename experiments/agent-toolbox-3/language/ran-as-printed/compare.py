@@ -9,6 +9,7 @@ import cv2, numpy as np, tifffile
 from common import EXE, R, MASTERS
 from look import *
 SCRATCH = 'G:/strehl-work/tb3-language/printed/'
+os.makedirs(SCRATCH, exist_ok=True)
 WT, G_ = R + 'wt/', 'G:/strehl-work/'
 
 def load(path, name):
