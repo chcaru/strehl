@@ -3654,12 +3654,13 @@ fn steady_cutoffs(
     }
 }
 
-/// Why this render keeps no cutoff for other renders: a trial setting that
-/// changes the samples or their merge is on (`STREHL_SITE_HITS`,
-/// `STREHL_HOT_SITES`, `STREHL_PYRAMID_COARSE_EVIDENCE`), and neither file
-/// could say so. `None` with all three off.
+/// Why this render keeps no cutoff for other renders: a setting that changes
+/// the samples, their merge or the fit is off its default, and neither file
+/// could say so. The register of switches answers for all of them; the three
+/// named here are also asked through their own readers. `None` with every
+/// setting at its default.
 fn trial_setting() -> Option<String> {
-    let on: Vec<&str> = [
+    let mut on: Vec<String> = [
         (
             matches!(crate::site_hits::active(), Ok(true)),
             crate::site_hits::ENV,
@@ -3668,8 +3669,14 @@ fn trial_setting() -> Option<String> {
         (coarse_evidence::asked().is_some(), coarse_evidence::ENV),
     ]
     .into_iter()
-    .filter_map(|(on, name)| on.then_some(name))
+    .filter(|(on, _)| *on)
+    .map(|(_, name)| name.to_string())
     .collect();
+    for name in crate::switches::trials(&crate::switches::environment()) {
+        if !on.contains(&name) {
+            on.push(name);
+        }
+    }
     (!on.is_empty()).then(|| {
         format!(
             "skipped: a trial render with {} on, whose cutoff no other render may take",
@@ -5360,6 +5367,58 @@ mod tests {
         keeps_no_cutoff("trial-coarse", "STREHL_PYRAMID_COARSE_EVIDENCE", |keep| {
             coarse_evidence::with_rule(keep)
         });
+    }
+
+    /// Any other setting that is off its default holds the fit back too: the
+    /// register names it, no list here.
+    #[test]
+    fn a_render_with_any_setting_off_its_default_keeps_no_cutoff() {
+        for (name, value) in [
+            ("STREHL_SELF_FLAT", "on"),
+            ("STREHL_HULL", "unclamped"),
+            ("STREHL_GLINT_LAYER_RING", "layer"),
+        ] {
+            keeps_no_cutoff(&format!("trial-{name}"), name, |keep| {
+                crate::switches::pretend(&[(name, value)], false, keep)
+            });
+        }
+    }
+
+    /// The desktop's own choices, each off its default: without a recipe the
+    /// render keeps its fit for others and its first value, as it always has;
+    /// under a recipe it keeps neither.
+    #[test]
+    fn a_desktop_choice_keeps_its_cutoff_unless_a_recipe_is_in_force() {
+        for (name, value) in [
+            ("STREHL_GUIDE_ALIGN", "on"),
+            ("STREHL_ALIGN_TILES", "ladder"),
+            ("STREHL_PIXEL_SHIFT_ASSEMBLY", "gated"),
+            ("STREHL_HIGHLIGHT_SHIFT", "refuse"),
+            ("STREHL_RESTORE_GLINTS", "guard"),
+            ("STREHL_TEMPORAL_ENERGY", "on"),
+            ("STREHL_FIX_CA", "off"),
+            ("STREHL_REFINE_CA", "off"),
+            ("--fix-ca", "off"),
+            ("--refine-ca", "off"),
+            ("--pyramid-gate", "2.5"),
+            ("--pyramid-bands", "8"),
+            ("--pyramid-exponent", "2.25"),
+            ("--pyramid-sharpen", "1.6"),
+            ("--limit", "7"),
+            ("--resampler", "lanczos3"),
+            ("--binned", ""),
+        ] {
+            let said = match name.strip_prefix("--") {
+                Some(_) => format!("{name}={value}"),
+                None => name.to_string(),
+            };
+            let dir = format!("offered-{}", name.trim_matches('-'));
+            keeps_no_cutoff(&dir, &said, |keep| {
+                crate::switches::pretend(&[(name, value)], true, keep)
+            });
+            let trial = || crate::switches::pretend(&[(name, value)], false, trial_setting);
+            assert_eq!(trial(), None, "{name}={value} without a recipe");
+        }
     }
 
     #[test]

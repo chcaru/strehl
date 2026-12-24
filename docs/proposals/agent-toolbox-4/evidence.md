@@ -165,23 +165,18 @@ ledger](../../agents/engineering-ledger.md) as amendments of that day, under rul
 
 **Rule 52** ties a cache to the program that filled it. Its new sentences: "A changed engine may fold a window
 that another engine filled, for a look and never as a cache hit. The look names both programs, and says that
-placement, decoding, noise and the gate's thresholds are the filler's. A finished picture is always one whole
-render by one program, with a cache of its own."
+placement, decoding, noise and the gate's thresholds are the filler's. A master is always one whole render by
+one program, with a cache of its own."
 
-**For `AGENTS.md`,** one more point under *Engineering invariants*, after the one on the regularized selector.
-The file loads into every session, so its owner puts this in; until then it is only written here:
+**In `AGENTS.md`,** under *Engineering invariants*, stands one more point since that day, "One photograph's
+recipe may step outside, marked". The root put it in, on the owner's own agreement. It says no more than the
+four readings.
 
-```
-- **One photograph's recipe may step outside, marked.** The bans on an
-  aligned-frame volume and on a merge by the single sharpest plane bind the
-  engine that everybody gets, not one photograph's recipe
-  ([rules 2](docs/agents/engineering-ledger.md#rule-2) and
-  [4](docs/agents/engineering-ledger.md#rule-4)). Storage as u16 CFA is not asked
-  of a stack made from arrays that a program wrote, for that stack only
-  ([rule 1](docs/agents/engineering-ledger.md#rule-1)). Such a recipe may name an
-  untimed switch, or an engine changed for that photograph, but never as a
-  default or a control ([rule 51](docs/agents/engineering-ledger.md#rule-51)).
-```
+**The amendments were narrowed after a review** ([its
+note](../../../experiments/agent-toolbox-4/review-additions.md), R1 to R3). The ban on a merge by the single
+sharpest plane still binds analysis scripts and judges. A line that a program puts into new recipes by itself is
+a default. *Not cleared* is among the marks. Rule 52 speaks of a master, since the mix that the owner likes best
+is two renders.
 
 ## What was looked up in the code
 
@@ -245,8 +240,11 @@ the claims they leaned on; one figure was wrong and is mended (the size at which
   design](../../../experiments/agent-toolbox-4/review-one.md), [the
   engine](../../../experiments/agent-toolbox-4/review-engine.md), [a cold
   reader](../../../experiments/agent-toolbox-4/review-cold.md). All six said: fit after the changes listed.
-- **The two prototypes:** `window` and its `fold` on the branch `impl/tb3-window`, the recipe, the register and
-  the shared driver on `impl/tb3-recipe`. They reach main with steps S1 and S2. Their pages say *provisional*.
+- **`window` and its `fold`** are on main in a first form, `scripts/bench/`, whose names may still change. **The
+  recipe,** the register and the shared driver lie on `impl/tb3-recipe`, and reach main with step S2.
+- **The review of the five additions:** [one reader who wrote none of
+  it](../../../experiments/agent-toolbox-4/review-additions.md). Each of six parts fit with a change; all its
+  changes are in. Nobody has tried the additions yet.
 - **The pictures and their agents:** the records of [the black
   beetle](../../../experiments/agent-develop-2026-12-24/sternocera/README.md), [the
   scarab](../../../experiments/agent-develop-2026-12-24/scarab/README.md) and [the

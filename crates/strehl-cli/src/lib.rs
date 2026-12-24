@@ -91,11 +91,15 @@ pub mod measured_assembly;
 pub mod hot_sites;
 #[path = "pixel-shift-cmd.rs"]
 pub mod pixel_shift_cmd;
+pub mod recipe;
+#[path = "recipe-run.rs"]
+pub mod recipe_run;
 #[path = "sony-focus-cmd.rs"]
 mod sony_focus_cmd;
 #[path = "sony-focus-report.rs"]
 mod sony_focus_report;
 mod stack;
+pub mod switches;
 #[path = "ui-progress.rs"]
 mod ui_progress;
 
@@ -155,6 +159,32 @@ const SOFTWARE: &str = concat!(
 struct Cli {
     #[command(subcommand)]
     command: Command,
+}
+
+/// The options of a `strehl stack` command line as given: long name and values, without those left to their default.
+fn stack_options(
+    args: impl IntoIterator<Item = std::ffi::OsString>,
+) -> std::result::Result<Vec<switches::Given>, clap::Error> {
+    use clap::{CommandFactory, parser::ValueSource};
+    let command = Cli::command();
+    let matches = command.clone().try_get_matches_from(args)?;
+    let Some(("stack", given)) = matches.subcommand() else {
+        return Ok(Vec::new());
+    };
+    let stack = command
+        .find_subcommand("stack")
+        .expect("the stack command exists");
+    Ok(stack
+        .get_arguments()
+        .filter_map(|a| Some((a, a.get_long()?)))
+        .filter(|(a, _)| given.value_source(a.get_id().as_str()) == Some(ValueSource::CommandLine))
+        .map(|(a, long)| {
+            let raw = given.get_raw(a.get_id().as_str()).into_iter().flatten();
+            let values = raw.map(|v| v.to_string_lossy().into_owned());
+            let takes = a.get_action().takes_values();
+            (long.to_string(), values.filter(|_| takes).collect())
+        })
+        .collect())
 }
 
 /// Clap's message when `strehl <args>` does not parse, else `None`: lets
@@ -400,6 +430,14 @@ enum Command {
     /// docs/research/M100-exposure.md.
     #[command(alias = "merge")]
     Stack {
+        /// Take the photograph's switches from its recipe file (a provisional
+        /// format). Switches inherited from the environment are then ignored,
+        /// except the machine's; what ran is written beside the picture.
+        #[arg(long, value_name = "FILE")]
+        recipe: Option<PathBuf>,
+        /// Check the recipe, say what would run, and stop.
+        #[arg(long, requires = "recipe")]
+        recipe_check: bool,
         /// Directory containing RAW files.
         dir: PathBuf,
         /// Where to write the merged 16-bit RGB TIFF. Omit it to measure
@@ -1259,11 +1297,66 @@ where
         )
         .init();
 
-    let parsed = Cli::parse_from(args).command;
+    let args: Vec<std::ffi::OsString> = args.into_iter().map(Into::into).collect();
+    let parsed = Cli::parse_from(&args).command;
     if let Command::Window(args) = &parsed {
         // SAFETY: the caller's promise: once, at startup, before any thread.
         unsafe { merge_cmd::window::set_recipe(args)? };
     }
+    // Before any switch is read and any thread starts: a recipe decides them.
+    let given = if matches!(parsed, Command::Stack { .. }) {
+        stack_options(args)?
+    } else {
+        Vec::new()
+    };
+    switches::note_run(
+        &given,
+        matches!(
+            parsed,
+            Command::Stack {
+                recipe: Some(_),
+                ..
+            }
+        ),
+    );
+    // A region repair keeps the pixels of another master, so it keeps that master's record as well.
+    let repaired = match &parsed {
+        Command::Stack {
+            region_only_master: Some(master),
+            region_only_photo,
+            linear_master,
+            out,
+            ..
+        } => {
+            let photo = region_only_photo.as_deref().unwrap_or(master);
+            let record = match recipe_run::Carried::read(master)? {
+                Some(record) => Some(record),
+                None => recipe_run::Carried::read(photo)?,
+            };
+            record.map(|r| (r, [linear_master.clone(), out.clone()]))
+        }
+        _ => None,
+    };
+    let recipe = match &parsed {
+        Command::Stack {
+            recipe: Some(file),
+            recipe_check,
+            dir,
+            limit,
+            out,
+            linear_master,
+            ..
+        } => {
+            let plan = unsafe { recipe_run::begin(file, dir, *limit, &given)? };
+            strehl_core::pyramid::check_environment().map_err(anyhow::Error::msg)?;
+            if *recipe_check {
+                eprintln!("recipe          : it may run here");
+                return Ok(());
+            }
+            Some((plan, [linear_master.clone(), out.clone()]))
+        }
+        _ => None,
+    };
     // The merge's research knobs are read inside `MergeConfig::default()`,
     // which cannot fail and panics on an unusable value; check them first so a
     // typo is an ordinary error exit the desktop can read (review item I5).
@@ -1348,6 +1441,8 @@ where
             auto_exposure,
         }),
         Command::Stack {
+            recipe: _,
+            recipe_check: _,
             dir,
             out,
             linear_master,
@@ -1772,6 +1867,14 @@ where
     result?;
     if let Some(completion) = single_pass_completion {
         completion.finish()?;
+    }
+    if let Some((plan, pictures)) = recipe {
+        let pictures: Vec<&Path> = pictures.iter().flatten().map(PathBuf::as_path).collect();
+        plan.finish(&pictures, repaired.as_ref().map(|(record, _)| record))?;
+    } else if let Some((record, pictures)) = repaired {
+        for picture in pictures.iter().flatten() {
+            record.finish(picture, recipe_run::REPAIRED, &given)?;
+        }
     }
     Ok(())
 }

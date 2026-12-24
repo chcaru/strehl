@@ -1,0 +1,2 @@
+# A recipe is named by the hash of its bytes, so a checkout must not change its line ends.
+*.recipe.toml text eol=lf
