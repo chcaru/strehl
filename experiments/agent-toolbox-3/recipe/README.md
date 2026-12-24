@@ -1,9 +1,8 @@
 # The bench, piece 2: a subject's recipe, first stage
 
-**A provisional prototype.** The recipe's format is not decided (`format = 0`) and nothing of this
-belongs on main before the final design of the toolbox is accepted. It was built from the proposal [part
-two](../../../docs/proposals/2026-12-agent-toolbox-3-part-two.md), sections 4 and 5, on main
-`1c9b8fc91`. Two parts do not hang on the format: the register of the engine's switches, and the driver.
+**Build step S2 of the toolbox.** The recipe's format is still open (`format = 0`). It was built from the
+proposal [part two](../../../docs/proposals/2026-12-agent-toolbox-3-part-two.md), sections 4 and 5, on main
+`1c9b8fc91`, read three times by one reviewer, and then joined with main, which has the kept window (S1).
 How to use it: [README-recipe.md](../../../scripts/bench/README-recipe.md).
 
 | Part | Where |
@@ -79,15 +78,13 @@ switch is read and before any thread starts. The checks know nothing of it.
 FILE`. It strips every `STREHL_*` and sets its own list (`jobs.rs`); with a recipe the engine drops the
 quality switches of that list, and says so in the log and in the file beside the master.
 
-**The window lane** can check a `--set NAME=VALUE` against the register with
-
-```rust
-let switch = crate::switches::check(name, value, crate::switches::Stage::Merge)?;
-for debt in switch.debts(value) { eprintln!("owed: {debt}"); }
-```
-
-A refusal then already says what to do. Its own list of what a window cannot honour stays on top of
-that.
+**The kept window** ([its record](../window/README.md)) has two lists of its own: the fifteen switches a window
+can be folded under and nine that change no sample. A test holds both against the register's stages.
+`--keep-window` and `--window-store` are registered as places: no mark, and the lens fit is stored as ever. For
+a window kept by a render under a recipe, DERIVED from the source: the picture's record has both options in its
+`command`, the store without its folder. `window.json` has every switch in force, the recipe's among them; what
+it calls `recipe` is the merge's switches only. It names neither the recipe's file nor its marks, and a fold of
+a window writes no record: it is an instrument, not a picture.
 
 ## The readings
 
@@ -123,16 +120,11 @@ its first wrong rung; the others were compared with the earlier register by a sc
 | 9 no private path | `no_folder_is_written_into_the_record` |
 | the mark travels | `a_masters_marks_are_written_beside_the_picture`, `every_picture_of_the_run_gets_the_record` |
 
-In one full run before the last, two more tests failed
-(`adding_prepared_weights_equals_adding_the_frame`, `independent_actual_writer_layout_and_power`): on
-main too, both use the one glint layer of the process and only the first takes its lock. The other test
-programs of the crate were run on the first commit only.
-
-**After the second reading** four more were mended. MEASURED: with these taken out again, one place each,
-the tests named fail (all but `what_the_desktop_sends_is_offered`, a check of the list), and pass with them in.
-On the real program, the green scarab's own first record beside a small made-up master is now carried on as NOT
+**After the second reading** four more were mended. MEASURED: with these taken out again, one place each, the
+tests named fail (all but `what_the_desktop_sends_is_offered`, a check of the list), and pass with them in. On
+the real program, the green scarab's own first record beside a small made-up master is now carried on as NOT
 CLEARED and NOT TIMED. The engine's library tests: 810 pass, the same 13 fail. Clippy finds nothing in the
-desktop. Only its five export tests were run. No render was made.
+desktop.
 
 | Change | Test that holds it |
 | --- | --- |
@@ -140,6 +132,13 @@ desktop. Only its five export tests were run. No render was made.
 | The desktop refuses to export a master whose record has marks or debts, and names `strehl develop` | `a_marked_master_is_not_exported_without_its_marks`; in the desktop `a_master_with_marks_is_exported_by_neither_way` |
 | `develop` reads the marks of an older record from its debts, its switches and its command | `an_older_record_does_not_lose_its_marks` |
 | A region repair keeps the record of the master whose pixels it keeps. `--region-recipe` changes the merge and stops a recipe that does not name it | `a_region_repair_keeps_the_record_of_the_master_it_repairs`, `a_region_repair_that_the_recipe_does_not_name_is_refused` |
+
+**Joined with main** (MEASURED on the merged tree). The engine's library tests: 819 pass, the same 13 fail.
+The window's: 7 there, 2 of its command line, 27 in the core, 2 on the card, 4 of its Python face, all pass.
+The desktop's five export tests and the driver's 20 checks pass; the engine and the driver agree on 158
+switches. Clippy as on main. A record that stayed under `master.partial.tiff.made.toml`, the desktop's name
+before the rename, is now found by `develop` too, and joined with one under the master's own name:
+`a_record_under_the_name_before_the_rename_is_found`, which failed before. The same bytes: see *Owed*.
 
 **The desktop was then driven** with three made-up masters: [window.md](window.md). MEASURED: with a debt both
 export routes refuse and name `strehl develop`; without a record the files are main's; with a record that holds
@@ -182,14 +181,22 @@ None is decided. The first two come first: every other file will name a recipe a
   One real name is missed today, `STREHL_GPU_GATHER_LOG`, an instrument.
 - The marks travel through `strehl develop` and region repairs only. The desktop writes none and refuses. Any
   other program that changes a picture drops them, and so does a master that is renamed or copied alone.
-- A desktop render ends by renaming its files. A record would stay under the name before that; the desktop's
-  stop looks there too, but whoever gives the desktop `--recipe` has to move the record.
 - A file that an option names, such as a region recipe, is known by its path and not by its hash.
-- Nobody timed the parsing of the register, about 250 entries.
 - A recipe for the export (`hdr_gamut`) is accepted by `stack`, where it does nothing, and not told so.
 - `[made]` and `[owed]` are the writer's words; the engine takes the debts from its own register.
 - `start-from` rewrites the file, so comments of the old recipe are lost.
-- After the review no four-shot stack was rendered without a recipe, and the develop step was tried on small
-  made-up masters only, not on a real one.
-- No render was made with a recipe on the processor's fold, and none of the Cyphogastra.
-- Not in this stage: the desktop, a window's fold, running develop programs.
+- Not in this stage: the desktop's own `--recipe`, running develop programs.
+
+## Owed
+
+| Before | What |
+| --- | --- |
+| a package, first of all | **the same bytes, OPEN:** one whole render of the black jewel beetle by the merged program `54e5503057a8`, no recipe and no window; expected master `c4ca359d1c43`. In forty minutes the room it needs (36 GB of commit, 40 GB of memory) never came. Until then it is DERIVED: this lane changes no file of the fold, the card or the decoder |
+| a package | timings before and after with peak memory on both folds (rule 51), the parsing of the register among them; the whole desktop test set; the crate's other test programs; a real window closed after a refusal |
+| the desktop sends `--recipe` | the record moved with the master, for a desktop render ends by renaming its files; one region repair of a marked real master |
+| sessions take a recipe | the export of a view bundle asks for each view's record, as the other exports do. Today no session writes one |
+| the format leaves 0 | one recipe on the processor's fold; the freeze's four-shot row; a real master developed; the seven proposals above |
+| a switch becomes a default | its own debts; a recipe clears none. The scan widened; one register with `check-defaults.py`, which now also trips on the made-up `STREHL_NEW_IDEA` |
+
+**A gap that main has too:** a bare command with an uncleared switch and no recipe leaves no record, so the
+desktop exports its master unmarked. The shared driver does write the marks of such a render.
