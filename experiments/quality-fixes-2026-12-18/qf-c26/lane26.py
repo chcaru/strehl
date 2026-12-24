@@ -1,5 +1,5 @@
 """Candidate 26: runs jobs one at a time under the shared render lock. A copy of qf-hazerule/scripts/lane.py (itself of candidate 24's
-lane24.py); changed: names, paths and programs, what the ledger's line quotes, and no stack is started that could run into the night's capture.
+lane24.py); changed: names, paths and programs, what the ledger's line quotes, and no stack is started that could run past the deadline.
 
     python -B lane.py <batch file>
 
@@ -16,7 +16,7 @@ import psutil
 LANE = 'qf-c26'
 S = pathlib.Path('C:/strehl-scratch/impl') / LANE
 LOCKS = pathlib.Path('C:/strehl-scratch/impl/locks')
-UNTIL = os.environ.get('C26_UNTIL', '2026-12-24 02:40')      # nothing starts after this: the night's capture
+UNTIL = os.environ.get('C26_UNTIL', '2026-12-24 02:40')      # nothing starts after this deadline
 LOCK, QUEUE, QUIET = LOCKS / 'gpu.lock', LOCKS / 'queue', LOCKS / 'quiet.flag'
 EXE = {'mine': str(S / 'bin' / 'strehl.exe'),                 # the build under check; its commit is in the record
        'pkg': str(S / 'package' / 'c26' / 'strehl-cli.exe'),  # the package's own command line
