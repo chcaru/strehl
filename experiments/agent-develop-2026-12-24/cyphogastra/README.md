@@ -203,3 +203,92 @@ the shield and the block edges in the pits stay; the mirrors have less spread th
 files are `c-finished.jpg` (full size, SHA-256 `dcf1faae28317aec...`) and `c-finished.tiff` (16 bit, `4a169b3ae9b2229a...`)
 in the lane's work folder, `G:\strehl-work\agent-develop-cyphogastra\out\`. The master still carries three switches that are
 not cleared: the picture is for looking, not for the library. A crossed-light capture is still to be set beside it.
+
+## Addendum: the crossed-light capture beside it
+
+The same animal and lens places at 5 s under fully crossed light, no highlight groups. Master `ring-floor-hits`; its
+switches are not cleared, so these are for looking. All at 2,400 px in the one frame: `crossed-beside-c-finished-2400.jpg`
+(C finished, then Develop at +1.3), `crossed-bar`, `crossed` (mine), `crossed-mix`. Full size: `crops/crossed-five-places.jpg`.
+
+| | C finished (harsh light, evened by computing) | Crossed light, Develop only |
+| --- | --- | --- |
+| Mirrors | Bright, grained, sparkling | Calm and matt; the relief reads as form, the sparkle is gone |
+| Bands | Full rainbow, red to green; grey strip on the left wing | Rose, violet and blue at the left, bronze and rust at the right. The strip is blue |
+| Lightest fifth: chroma | 55.5 | 27.4 (mine 34.8, mix 56.0) |
+| Pits | Green and gold round dark floors | Olive and rust, floors easier to see, rims pale |
+| Dark skin | Greyed by a film of glare | Deep pure blue and near black: the clear gain |
+| Dust | Some | Much more: thousands of crumbs and fibres |
+| Ground | Black | Grey glow at the right, halos at the claws; 93.6 % exactly black |
+| Wings against each other | Evened by a map | Even in light, but **not** in colour: violet left, rust right |
+
+**What ran again and what needed a hand** (`MASTER=crossed`). Mask, matte, light map, tone and colour ran as they were, and
+the first unchanged run was usable. By hand: the matte's ground levels, held inside the harsh outline (this removes the
+glow); a new tone curve; 0.55 stops off the eyes; 38 more fills (1.78 % of the animal filled in all, C's own included).
+New is a rule for crumbs, `specks.py`: thin light things about a stop above a 21 px median, on dark skin of shield and wing
+cases only. It changes 18 % of that skin by more than half. My first setting changed 54 % and gave watercolour; the second
+ate hairs on a thigh. Some real pale grain goes with the dust. The ground key is not used, so no flecks: exactly black in
+the middle of the wing cases 0.00 %, Develop 0.41 %.
+
+**Registration** (MEASURED, `register.py`, 143 blocks of 512 px): shift (-5.8, +0.8) px at the middle with a slight stretch
+and turn. For my version whole pixels, (+6, -1), no resampling; that leaves 0.8 px at the median, 1.9 at most. For the mix
+the rest is taken out by one cubic resampling; what the fit leaves is 0.08 and 0.16 px rms.
+
+**The mix** (`mix.py`, map in `masks/`). Harsh light keeps the lit bands, the shield, head and legs. Crossed light takes the
+dark skin and places where the harsh picture is greyed: 45 % of shield and wing cases. The grey strip becomes blue and
+violet, the middle a deep blue with less film and fewer scratches. No seam found at twice full size round (2640, 5910)
+upright. Both lights were captured, but no single lamp gave this picture: it must be named a mix.
+
+**Which is better:** harsh light for this animal, since its bands are its beauty and crossed light mutes them; crossed light
+alone is the calmer record; the mix beats both. ARGUED, by one pair of eyes.
+
+**Fault of both crossed masters** (`crops/crossed-dark-discs.png`): dark discs without texture, 90 to 120 px across, round
+bright crumbs. The harsh master has none there. Three are filled; smaller ones and smooth patches in the blue may remain.
+
+## Addendum: the mix mended
+
+The owner chose the mix and found one fault: hairs and pits are weaker in it than in the crossed picture. He is right.
+**Where it went** (MEASURED, `where_lost.py`; spread of the 1.5 to 6 px band, in stops in the masters, in L* in the pictures):
+
+| Part | Harsh, crossed master | C finished | Crossed | Mix | Mended | Cause |
+| --- | --- | --- | --- | --- | --- | --- |
+| Head and feelers | 0.56, 0.61 | 6.2 | 7.7 | 6.2 | 7.3 | Present in both. The mix took these parts wholly from C, developed 11 to 15 L* darker |
+| Legs, thighs, rims | 0.61, 0.69 | 6.7 | 8.6 | 6.7 | 8.4 | The same. This was the largest loss |
+| Wing cases, crossed light taken | 0.35, 0.41 | 3.4 | 1.7 | 1.9 | 2.4 | My crumb rule: it halves the detail there, 0.41 to 0.21 stops |
+| Lit bands | 0.48, 0.42 | 5.5 | 4.4 | 5.4 | 5.2 | No loss of detail as such, but harsh glitter covers the rims of the pits |
+
+Not the cause: the resampling (0.08 and 0.16 px left), nor burnt light in the harsh master.
+**The mend** (`mend.py`, `crossed2.py`), in three lines:
+1. A gentler crumb rule: only grey crumbs far above the skin. It changes 7 % of shield and wing cases, not 18 %.
+2. Broad light and colour of shield and wing cases stay the mix's. Head, legs and thighs take three quarters of the crossed light.
+3. Detail under 12 px comes from whichever picture shows more of it round each place, in two layers (3 to 12 px, under 3 px).
+
+**Pits** (MEASURED, `pits.py`; ring less middle, L*): the 6,306 found in the crossed master go from 7.1 to 8.5; the 6,064 found
+in the harsh one fall from 9.1 to 8.4. A rule that kept the deeper pit of the two gave 8.6 and 8.2 and darker bands: dropped.
+**What it costs.** Lightness detail is now moved from one capture to the other: crossed gives 78 % of the middle layer and 61 %
+of the fine one on shield and wing cases, 92 and 85 % elsewhere (maps in `masks/mended-*`). A caption must say "mixed from
+two captures, detail and light apart". Bands: chroma 53.1 against 54.2, L* 51.1 against 51.8. Legs lose some green sheen,
+the white rim turns bluer, a little more dust shows, and the hairs' dust with it.
+
+Files: `crossed-mix-mended-2400.jpg`; `crops/mended-seven-places.jpg` (harsh, crossed, mix, mended: the five places, then the
+worst place on the head and one of the worst on the shield); full size in the lane's `out/`, SHA-256 of the JPEG
+`54815a15c425f271...`, of the TIFF `824e4a4768b859d8...`. For looking: the masters' switches are not cleared.
+
+## Addendum: five faults found at full size
+
+Another agent walked "C finished" at full size and found five faults that this record did not name. All five were looked for
+again in the mended mix, in both masters and at full size, before anything was changed (`crops/five-faults.jpg`).
+
+| Fault, framed px | In the mended mix | Now |
+| --- | --- | --- |
+| 1 The seam at (3160, 3610) | Yes, and worse than in C: my cover over a crumb hid the seam under a violet blot | Covered again from 90 px straight above, moved by the seam's lean. The slot and beads there are DRAWN |
+| 2 The right front knee, (4480, 1815) | Yes. My outline cut a bite of about 25 px out of skin that both masters hold | The skin is back, by a hand polygon |
+| 3 The torn hem, x 1900 to 2100, y 4940 to 6000 | Yes, and on the right rim too, y 4910 to 5800 | The outline follows the skin's edge, read row by row in the crossed master, whose rim throws no haze |
+| 4 The smooth strip, x 3067, y 5800 to 6250 | No. The grain of the crossed capture lies there | Untouched. The smooth strip is the harsh merge's |
+| 5 The flat square, (3485, 3300) | No. Light and detail there are the crossed capture's | Untouched. The same kind |
+
+The hem was not only haze: under it the old outline had also cut into true dark skin. MEASURED: 6,826 px taken off, 10,579 px
+given back. Outside the four mended places only one pixel moved by more than one step of 255 (`masks/mended-2-changes.png`: red off, green
+back, violet drawn). A search for other bites (`bites.py`, 68 notches, the 22 likeliest looked at) found none like the knee.
+Left: the dark underside of the right hind thigh by the rim is still cut short, and one loose fibre off the left rim is gone.
+C finished keeps all five faults: its file is as it was chosen. Files: `crossed-mix-mended-2-2400.jpg`, full size in the lane's
+`out/`, SHA-256 of the JPEG `1793fe874b3cef25...`, of the TIFF `5b5cf1891c082ae9...`. For looking, not for the library.

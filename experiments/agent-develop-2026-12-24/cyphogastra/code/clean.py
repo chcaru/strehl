@@ -8,9 +8,10 @@ Every place stands in hand.py."""
 import cv2, numpy as np
 from where import D
 import sys
-from hand import S, C, G, GP, F, S2, C2
+from hand import S, C, G, GP, F, S2, C2, S3, C3
 N = sys.argv[1] if len(sys.argv) > 1 else ''                                    # '2': the finished C, with S2 and C2
 if N: S = S + S2; C = [c for c in C if c[:2] not in [k[:2] for k in C2]] + C2
+if N == '3': S = S + S3; C = C + C3                                                 # the crossed capture shows more dust
 DN = 14848.
 
 def g(x, s): return cv2.GaussianBlur(x, (0, 0), s)
