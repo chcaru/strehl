@@ -101,8 +101,7 @@ for each photograph in work it would be 12.5 TB, and question 5's 80 GB hold thr
 answers 500 offers: the person wants *the eleven that went wrong*, on one sheet. **Wishes:**
 - "How many scales has this wing lost, and where?" `use('things-tree')`, handed back as a count. Served.
 - "Follow this hair from root to tip. How long is it?" A path of `(x, y, plane)` and a scale: C3, C12.
-- "Where was the merge unsure?" `field(S, 'weights')`: how even they are, laid over the picture. S1.
-- "As a bird sees it", or "let a visitor turn the lamp": one more pass, C1.
+- "Where was the merge unsure?" `field(S, 'weights')`, S1. "As a bird sees it": one more pass, C1.
 - "Make the scar the picture." Nothing to build: a page on the shelf that says *do not mend by habit*.
 
 ## 5. The exact changes
@@ -168,10 +167,9 @@ meant**". P1: "equals the exported file, **also on a ground that is not black**"
 *camera not measured*. M3, "there already": "the Setup page (`2026-11-setup-page-spec.md`), a spec for
 other cameras, by rig or by hand".
 
-**C10. By a rig, or by hand** (section 9, first paragraph).
+**C10. By a rig, or by hand** (section 9).
 > Every call here has two ways. With a rig, `peek` fires. Without one it prints a short list of shots,
-> takes the folder you drop, and reads them the same. Lamp, polariser and stage are optional; a missing
-> one is no error.
+> takes the folder you drop, and reads them the same. Lamp, polariser and stage are optional.
 
 **C11. Many at once** (section 13).
 > `run(S, keep='recipe')` keeps the recipe and the file, and lets windows and layers go. `offer(many,
@@ -199,4 +197,4 @@ other cameras, by rig or by hand".
   At least take the noun *pass*.
 - **`only=` is as honest as the marks are.** Paint declared as *toned* slips through.
 - **Two animals, one framing each.** White on white, liquid, a coin and ten times are reasoning only.
-- `h.sharp` for the "4" of L320 is a guess: nobody has compared the two at the pits.
+- `h.sharp` for the "4" of L320 is a guess.
