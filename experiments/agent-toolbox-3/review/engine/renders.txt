@@ -1,0 +1,9 @@
+off-all2         hand.exe   c1fc669e exit 0 master 4dfb549f9513ddb3
+off-broken       hand.exe   c1fc669e exit 0 master 021dca6e592d3589
+off-three        hand.exe   c1fc669e exit 0 master 6c05b3b7d43aafc2
+off-unpatched    base.exe   ef4d8976 exit 0 master 6c05b3b7d43aafc2
+on-light-vote    hand.exe   c1fc669e exit 0 master c4ca359d1c438c9f
+off-three against 1 x off-unpatched: 0 of 180652032 values differ (0.00 %); relative: median 0, 99th 0, worst 0
+off-broken against 1 x off-unpatched: 100724975 of 180652032 values differ (55.76 %); relative: median 1.56e-05, 99th 0.0976, worst 1.27
+off-all2 against 2 x off-unpatched: 2749344 of 180652032 values differ (1.52 %); relative: median 0, 99th 1.26e-07, worst 288
+off-all2 against 1 x off-unpatched: 180651132 of 180652032 values differ (100.00 %); relative: median 1, 99th 1, worst 576
