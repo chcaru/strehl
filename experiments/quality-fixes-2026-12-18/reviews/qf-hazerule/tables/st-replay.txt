@@ -1,0 +1,11 @@
+dfly r0 default replayed against the device, green, 192 px inside: median 0.0000 DN, 99 % 0.672 DN; relative 99 % 0.0038; over 1 DN and 1 %: 0.0376 % of the px
+dfly r1 default replayed against the device, green, 192 px inside: median 0.0000 DN, 99 % 0.548 DN; relative 99 % 0.0011; over 1 DN and 1 %: 0.0000 % of the px
+dfly r2 default replayed against the device, green, 192 px inside: median 0.0001 DN, 99 % 0.047 DN; relative 99 % 0.0007; over 1 DN and 1 %: 0.0000 % of the px
+ggs r0 default replayed against the device, green, 192 px inside: median 0.0007 DN, 99 % 0.029 DN; relative 99 % 0.0003; over 1 DN and 1 %: 0.0000 % of the px
+ggs r1 default replayed against the device, green, 192 px inside: median 0.0000 DN, 99 % 2.773 DN; relative 99 % 0.0012; over 1 DN and 1 %: 0.0015 % of the px
+gs r0 default replayed against the device, green, 192 px inside: median 0.0000 DN, 99 % 0.109 DN; relative 99 % 0.0008; over 1 DN and 1 %: 0.0000 % of the px
+gs r1 default replayed against the device, green, 192 px inside: median 0.0000 DN, 99 % 0.121 DN; relative 99 % 0.0076; over 1 DN and 1 %: 0.0000 % of the px
+jav r1 default replayed against the device, green, 192 px inside: median 0.0003 DN, 99 % 0.570 DN; relative 99 % 0.0123; over 1 DN and 1 %: 0.2347 % of the px
+st r0 default replayed against the device, green, 192 px inside: median 0.0000 DN, 99 % 0.289 DN; relative 99 % 0.0050; over 1 DN and 1 %: 0.0128 % of the px
+st r1 default replayed against the device, green, 192 px inside: median 0.0000 DN, 99 % 0.060 DN; relative 99 % 0.0013; over 1 DN and 1 %: 0.0000 % of the px
+2026-12-23 10:55:50 may-dump-st stack exe haze 21348e945d7d1b5a cache fresh set {'STREHL_HAZE_DUMP': 'G:/strehl-work/qf-review-hazerule/dump-sternocera', 'STREHL_HAZE_RECTS': '1792,640,1792,1408;0,896,1024,1024'} exit 0  master c4ca359d1c438c9fc61dd0a3d98a637a663d66bb1a7ab8eac8a5eda0ad42e236 input unchanged True low 17.4 GB | gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold | gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold

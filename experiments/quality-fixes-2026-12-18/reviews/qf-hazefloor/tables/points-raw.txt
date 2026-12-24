@@ -1,0 +1,4 @@
+gs all points            64638 | E median (default, rule, arms): 0.22 0.21 0.21 0.20 | height over the raws': 0.98 0.98 0.98 0.98 | nearer the raws than the default by 0.1: 4067 4081 9587; further: 813 823 196
+gs halved by the rule     1122 | E median (default, rule, arms): 0.39 0.34 0.34 0.23 | height over the raws': 0.38 -0.78 -0.76 -0.81 | nearer the raws than the default by 0.1: 309 306 570; further: 262 263 11
+dfly all points           122489 | E median (default, rule, arms): 0.20 0.19 0.19 0.19 | height over the raws': 1.21 1.22 1.22 1.22 | nearer the raws than the default by 0.1: 5854 5902 6541; further: 578 571 687
+dfly halved by the rule      299 | E median (default, rule, arms): 0.64 0.38 0.38 0.34 | height over the raws': 0.23 -0.82 -0.42 -0.77 | nearer the raws than the default by 0.1: 176 176 182; further: 26 26 29

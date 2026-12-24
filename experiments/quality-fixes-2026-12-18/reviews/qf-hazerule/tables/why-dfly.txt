@@ -1,0 +1,27 @@
+dfly: firm reference in 22890 of 28164 textured blocks
+   firm, all                                     22890 blocks | E 0.183 to 0.176 | after one gain 0.130 to 0.125 | light off 2.0 to 1.7 % | better 1411, worse 15
+   firm, the default fails                         871 blocks | E 0.690 to 0.225 | after one gain 0.550 to 0.186 | light off 22.6 to 6.2 % | better 792, worse 2
+   firm, the rule fails                            117 blocks | E 0.700 to 0.619 | after one gain 0.630 to 0.546 | light off 21.2 to 15.5 % | better 33, worse 6
+   not firm, the default fails                    1761 blocks | E 0.739 to 0.644 | after one gain 0.681 to 0.612 | light off 22.7 to 15.3 % | better 536, worse 49
+   not firm, the rule fails                       1420 blocks | E 0.766 to 0.712 | after one gain 0.722 to 0.682 | light off 22.8 to 18.1 % | better 200, worse 60
+   firm, light near it 0 to 3 times                 75 blocks | E 0.157 to 0.157 | after one gain 0.114 to 0.112 | light off 2.1 to 2.1 % | better 1, worse 0
+      of these the default fails                0 blocks
+      of these the rule fails                   0 blocks
+   firm, light near it 3 to 10 times              5473 blocks | E 0.162 to 0.158 | after one gain 0.113 to 0.110 | light off 1.5 to 1.5 % | better 147, worse 2
+      of these the default fails                    95 blocks | E 0.694 to 0.209 | after one gain 0.576 to 0.177 | light off 21.4 to 6.7 % | better 75, worse 0
+      of these the rule fails                       24 blocks | E 0.681 to 0.621 | after one gain 0.580 to 0.531 | light off 13.8 to 12.4 % | better 3, worse 0
+   firm, light near it 10 to 30 times            10020 blocks | E 0.182 to 0.178 | after one gain 0.129 to 0.126 | light off 1.9 to 1.7 % | better 384, worse 3
+      of these the default fails                   234 blocks | E 0.675 to 0.220 | after one gain 0.518 to 0.180 | light off 17.6 to 7.2 % | better 215, worse 0
+      of these the rule fails                       26 blocks | E 0.650 to 0.602 | after one gain 0.566 to 0.544 | light off 16.2 to 11.1 % | better 3, worse 2
+   firm, light near it 30 to 1e+09 times          7322 blocks | E 0.200 to 0.188 | after one gain 0.148 to 0.135 | light off 3.1 to 2.0 % | better 879, worse 10
+      of these the default fails                   542 blocks | E 0.696 to 0.229 | after one gain 0.554 to 0.192 | light off 24.6 to 5.8 % | better 502, worse 2
+      of these the rule fails                       67 blocks | E 0.739 to 0.621 | after one gain 0.649 to 0.547 | light off 26.5 to 18.0 % | better 27, worse 4
+   where firm blocks still fail with the rule, 384 px windows, middle x,y (blocks): 9184,1856 (10); 8320,1120 (9); 5952,896 (7); 7680,992 (7); 6336,2656 (7); 6752,1280 (6); 8480,1504 (6); 7232,960 (5); 3104,4544 (5); 4800,1632 (4)
+   cube 9304,1872, 29 firm blocks, the default fails in 27: E to the sharp plane 0.69, 0.22; least E to any plane 0.30, 0.17; that plane is off by (median) 7, 1 planes; at 9184,1728 9216,1728 9248,1728 9280,1728 9408,1728
+   cube 9304,1872, 29 firm blocks, the rule fails in 3: E to the sharp plane 0.71, 0.52; least E to any plane 0.22, 0.25; that plane is off by (median) 5, 1 planes; at 9344,1856 9152,1920 9280,1952
+   cube 6390,1472, 26 firm blocks, the default fails in 15: E to the sharp plane 0.73, 0.22; least E to any plane 0.24, 0.22; that plane is off by (median) 7, 0 planes; at 6464,1312 6464,1344 6496,1344 6432,1376 6240,1440
+   cube 7216,1828, 60 firm blocks, the default fails in 3: E to the sharp plane 0.56, 0.28; least E to any plane 0.32, 0.23; that plane is off by (median) 3, 0 planes; at 7296,1792 7296,1856 7232,1888
+   cube 7966,1520, 32 firm blocks, the default fails in 5: E to the sharp plane 0.65, 0.31; least E to any plane 0.28, 0.30; that plane is off by (median) 4, 0 planes; at 7968,1408 7904,1440 8064,1472 8032,1600 7808,1632
+   cube 7966,1520, 32 firm blocks, the rule fails in 1: E to the sharp plane 0.65, 0.62; least E to any plane 0.26, 0.27; that plane is off by (median) 5, 5 planes; at 8032,1600
+   cube 5952,2774, 16 firm blocks, the default fails in 12: E to the sharp plane 0.86, 0.20; least E to any plane 0.23, 0.20; that plane is off by (median) 20, 0 planes; at 5792,2624 5856,2624 5888,2624 5920,2624 5952,2624
+exit 0  lowest-available-gb 40.5

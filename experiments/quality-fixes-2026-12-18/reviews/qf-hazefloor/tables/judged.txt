@@ -1,0 +1,5 @@
+Judged before the keys were opened: the side I find better, or "alike".
+st-web:   1 alike, 2 right, 3 alike, 4 left, 5 right, 6 alike, 7 alike, 8 alike, 9-16 alike
+ggs-web:  1 right, 2 right, 3 left, 4 alike, 5 alike, 6 alike, 7 alike, 8 alike, 9-14 alike, 15 right, 16 alike
+st-full:  1 left, 2 alike, 3 left, 4 left, 5 alike, 6 alike, 7 right, 8 alike, 9 alike, 10 right, 11 right, 12-16 alike
+ggs-full: 1 left, 2 right, 3 left, 4 right, 5 left, 6 right, 7 right, 8 left, 9 alike, 10 right, 11 left, 12-16 alike

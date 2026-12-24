@@ -1,0 +1,37 @@
+Native pixels, 400 x 400, finished HDR exports at the owner's recipe. x and y are the crop's first picture pixel. Four panels from the left:
+default, rule, captured sharp plane, number of the plane it came from (grey, over the crop's own range). Panels 1 and 2 share one display transform; panel 3 is
+half size shown as 2 x 2, its colours fitted to panel 1 in this crop, without restoration, ground key or look: a guide to shape, not to light.
+"light-x100": the light of the first three panels times 100. A smooth patch in panel 4 is a thing that is there; a speckle is noise.
+
+dfly-disc-1, dfly-disc-2: HARM. The pale green disc (crop 160,155) and the blue disc (crop 195,195) get larger and brighter; no captured sharp plane has them.
+dfly-disc-3: HARM, faint. The dim green disc at crop 195,215 gets brighter.
+dfly-tail: the veins and both pale blobs (crop 105,365 and 330,270) are in the captured plane.
+dfly-tail-planes: seven places round the tail plate in single captured planes, green only, from two planes before the sharpest to two after; 40 px windows
+    (60 half width for the second), 6 times enlarged. Picture x,y from the top: 9209,2037; 9434,1942; 9140,1905; 9160,1830; 9420,1880; 9390,1990; 9300,1790.
+gs-glint: the streaks along the top are hairs. gs-ground-new: the end of a claw comes back whole.
+gs-ground-blob: HARM at 400 times the light only. The blue patch below the edge; the captured planes have a soft glow there.
+ggs-ground-2: a spine gets its tip back. ggs-gain: the clearest gain, grain on the green strip.
+jav-patch: HARM at 6 times the light. The yellow patch at crop 205,200; the captured plane has plain grain there. The grain beside the rim is real.
+rank-...: panel 1 is the RULE, panel 2 the rule with STREHL_HIGHLIGHT_VARIANCE=rank.
+rank-gs-scales: black pits and notches in the yellow scales go. rank-dfly-disc-1: HARM, the disc grows a bridge to the glint above it.
+
+Section 10, the dark jewel beetle, pass A. Light only, gamma 1/2.2. Master orientation, picture px.
+st-random: rows default, switch on, captured sharp plane. Drawn by lot. White per column. Grey sheets in the last row are the reference's own mistakes on bare skin.
+st-patches: rows default, switch on, captured sharp plane, the greatest light of any plane at each point. White 400 DN. HARM: the smooth patches of row 2. The reference makes the same mistake.
+st-guards: replay, before the restoration, half size, doubled. Rows default, the rule's slots, the slots with a contrast floor of 4 %, one plane as the fold took it in. White 400 DN.
+st-random: middle 5168,4688 origin 5078,4598 size 180 white 1046 DN; mean light DN, rows: [73.6, 76.0, 86.0]
+st-random: middle 5904,3376 origin 5814,3286 size 180 white 714 DN; mean light DN, rows: [39.4, 39.3, 48.4]
+st-random: middle 784,5648 origin 694,5558 size 180 white 491 DN; mean light DN, rows: [29.3, 29.3, 33.6]
+st-random: middle 2064,4976 origin 1974,4886 size 180 white 1114 DN; mean light DN, rows: [67.2, 67.2, 66.8]
+st-random: middle 2448,5168 origin 2358,5078 size 180 white 1108 DN; mean light DN, rows: [68.9, 69.0, 70.0]
+st-random: middle 3184,4240 origin 3094,4150 size 180 white 354 DN; mean light DN, rows: [31.1, 31.1, 31.1]
+st-random: middle 5392,5328 origin 5302,5238 size 180 white 677 DN; mean light DN, rows: [49.0, 48.7, 56.8]
+st-random: middle 1648,1072 origin 1558,982 size 180 white 963 DN; mean light DN, rows: [65.2, 65.4, 67.3]
+st-patches: middle 4431,3248 origin 4280,3098 size 300 white 400 DN; mean light DN, rows: [571.0, 580.9, 597.7, 1652.4]
+st-patches: middle 6559,3552 origin 6408,3402 size 300 white 400 DN; mean light DN, rows: [200.6, 209.7, 277.9, 693.4]
+st-patches: middle 5775,2576 origin 5624,2426 size 300 white 400 DN; mean light DN, rows: [179.7, 187.0, 216.6, 934.1]
+st-patches: middle 4239,3088 origin 4088,2938 size 300 white 400 DN; mean light DN, rows: [212.0, 213.8, 228.6, 549.1]
+st-guards: 4431,3248 origin 4280,3098 size 300, plane 114; mean green of the rows [540.3, 553.1, 546.8, 581.0] DN
+st-guards: 6559,3552 origin 6408,3402 size 300, plane 97; mean green of the rows [189.4, 203.8, 200.4, 210.7] DN
+st-guards: 5775,2576 origin 5624,2426 size 300, plane 103; mean green of the rows [162.1, 175.2, 173.8, 185.3] DN
+st-guards: 4239,3088 origin 4088,2938 size 300, plane 114; mean green of the rows [186.5, 192.7, 192.3, 213.5] DN

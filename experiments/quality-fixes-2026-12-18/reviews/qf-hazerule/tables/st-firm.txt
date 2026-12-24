@@ -1,0 +1,36 @@
+== stA
+textured 33113, firm 22262, loose 5134; of the 5091 blocks where the default fails (E over 0.5): firm 317, loose 4404
+   firm, all                     22262 blocks | E 0.181 to 0.180 | light off 1.8 to 1.5 % | E better by 0.1 678, worse 16 | light better by 5 points 2016, worse 49
+   firm, default fails             317 blocks | E 0.644 to 0.269 | light off 30.6 to 3.2 % | E better by 0.1 301, worse 2 | light better by 5 points 302, worse 3
+   firm, default E over 0.3       1791 blocks | E 0.349 to 0.311 | light off 10.9 to 2.5 % | E better by 0.1 633, worse 7 | light better by 5 points 891, worse 13
+   firm, the switch E over 0.3    1258 blocks | E 0.328 to 0.328 | light off 3.4 to 2.4 % | E better by 0.1 119, worse 13 | light better by 5 points 340, worse 13
+   firm, neither: under 60 DN     8790 blocks | E 0.190 to 0.189 | light off 1.6 to 1.3 % | E better by 0.1 135, worse 2 | light better by 5 points 461, worse 18
+   loose                          5134 blocks | E 0.799 to 0.788 | light off 39.8 to 37.2 % | E better by 0.1 129, worse 10 | light better by 5 points 1254, worse 336
+   all textured switch brighter by over 5 %   5093 blocks: nearer in light 97.1 %, more like it in E 60.5 %; light off 25.1 to 7.4 %, E 0.444 to 0.318
+   all textured switch darker by over 5 %      673 blocks: nearer in light 26.7 %, more like it in E 53.3 %; light off 25.8 to 34.0 %, E 0.794 to 0.792
+   firm         switch brighter by over 5 %   2306 blocks: nearer in light 95.1 %, more like it in E 64.1 %; light off 15.5 to 2.5 %, E 0.260 to 0.228
+   firm         switch darker by over 5 %      106 blocks: nearer in light 89.6 %, more like it in E 68.9 %; light off 11.9 to 2.2 %, E 0.272 to 0.237
+== stAref
+textured 31715, firm 18312, loose 7251; of the 6533 blocks where the default fails (E over 0.5): firm 99, loose 6109
+   firm, all                     18312 blocks | E 0.182 to 0.181 | light off 1.8 to 1.6 % | E better by 0.1 250, worse 7 | light better by 5 points 947, worse 22
+   firm, default fails              99 blocks | E 0.596 to 0.261 | light off 30.3 to 2.2 % | E better by 0.1 90, worse 0 | light better by 5 points 92, worse 0
+   firm, default E over 0.3       1213 blocks | E 0.333 to 0.316 | light off 3.7 to 2.4 % | E better by 0.1 236, worse 1 | light better by 5 points 353, worse 3
+   firm, the switch E over 0.3    1018 blocks | E 0.323 to 0.324 | light off 3.0 to 2.5 % | E better by 0.1 27, worse 4 | light better by 5 points 135, worse 3
+   firm, neither: under 60 DN     7842 blocks | E 0.191 to 0.191 | light off 1.7 to 1.5 % | E better by 0.1 70, worse 2 | light better by 5 points 289, worse 10
+   loose                          7251 blocks | E 0.780 to 0.782 | light off 42.7 to 40.2 % | E better by 0.1 50, worse 25 | light better by 5 points 1420, worse 259
+   all textured switch brighter by over 5 %   4228 blocks: nearer in light 97.8 %, more like it in E 45.1 %; light off 34.3 to 20.4 %, E 0.678 to 0.628
+   all textured switch darker by over 5 %      515 blocks: nearer in light 13.6 %, more like it in E 21.7 %; light off 40.7 to 50.0 %, E 0.831 to 0.863
+   firm         switch brighter by over 5 %   1161 blocks: nearer in light 93.7 %, more like it in E 56.7 %; light off 13.0 to 2.2 %, E 0.243 to 0.224
+   firm         switch darker by over 5 %       36 blocks: nearer in light 80.6 %, more like it in E 38.9 %; light off 9.3 to 2.7 %, E 0.234 to 0.231
+== stB
+textured 29618, firm 22275, loose 2654; of the 2521 blocks where the default fails (E over 0.5): firm 110, loose 2210
+   firm, all                     22275 blocks | E 0.160 to 0.160 | light off 1.7 to 1.4 % | E better by 0.1 332, worse 7 | light better by 5 points 1682, worse 54
+   firm, default fails             110 blocks | E 0.594 to 0.284 | light off 30.8 to 5.8 % | E better by 0.1 90, worse 0 | light better by 5 points 103, worse 1
+   firm, default E over 0.3        946 blocks | E 0.347 to 0.312 | light off 10.9 to 2.7 % | E better by 0.1 300, worse 0 | light better by 5 points 469, worse 10
+   firm, the switch E over 0.3     705 blocks | E 0.326 to 0.326 | light off 3.6 to 2.3 % | E better by 0.1 40, worse 7 | light better by 5 points 203, worse 13
+   firm, neither: under 60 DN     9734 blocks | E 0.166 to 0.166 | light off 1.5 to 1.3 % | E better by 0.1 81, worse 0 | light better by 5 points 542, worse 16
+   loose                          2654 blocks | E 0.726 to 0.722 | light off 36.4 to 32.3 % | E better by 0.1 55, worse 8 | light better by 5 points 653, worse 20
+   all textured switch brighter by over 5 %   3778 blocks: nearer in light 96.8 %, more like it in E 50.0 %; light off 19.4 to 6.0 %, E 0.317 to 0.277
+   all textured switch darker by over 5 %      110 blocks: nearer in light 42.7 %, more like it in E 38.2 %; light off 11.4 to 11.5 %, E 0.310 to 0.282
+   firm         switch brighter by over 5 %   2026 blocks: nearer in light 94.4 %, more like it in E 51.9 %; light off 12.7 to 2.6 %, E 0.226 to 0.215
+   firm         switch darker by over 5 %       48 blocks: nearer in light 85.4 %, more like it in E 41.7 %; light off 9.4 to 2.3 %, E 0.232 to 0.210

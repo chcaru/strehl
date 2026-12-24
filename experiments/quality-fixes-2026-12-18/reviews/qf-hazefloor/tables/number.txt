@@ -1,0 +1,8 @@
+st     kept 87, 87 % | worse than the default by 0.1: rule 32, 4/8 33, 6/12 33 | better: 1088, 1061, 1061 | 6/12 against 4/8: worse 3, better 0
+btf    kept 101, 102 % | worse than the default by 0.1: rule 11, 4/8 12, 6/12 12 | better: 671, 680, 683 | 6/12 against 4/8: worse 1, better 2
+ggs    kept 99, 99 % | worse than the default by 0.1: rule 9, 4/8 9, 6/12 10 | better: 626, 627, 622 | 6/12 against 4/8: worse 4, better 2
+weevil kept 98, 96 % | worse than the default by 0.1: rule 1, 4/8 1, 6/12 1 | better: 83, 83, 82 | 6/12 against 4/8: worse 0, better 0
+dfly   kept 102, 103 % | worse than the default by 0.1: rule 80, 4/8 61, 6/12 52 | better: 2077, 2093, 2114 | 6/12 against 4/8: worse 4, better 21
+gs     kept 101, 101 % | worse than the default by 0.1: rule 219, 4/8 222, 6/12 235 | better: 1146, 1151, 1158 | 6/12 against 4/8: worse 10, better 1
+jav    kept 93, 93 % | worse than the default by 0.1: rule 3, 4/8 5, 6/12 8 | better: 222, 222, 223 | 6/12 against 4/8: worse 3, better 1
+close  kept 71, 68 % | worse than the default by 0.1: rule 31, 4/8 12, 6/12 16 | better: 140, 131, 143 | 6/12 against 4/8: worse 24, better 19

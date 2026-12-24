@@ -1,0 +1,20 @@
+gs: firm reference in 14261 of 16937 textured blocks
+   firm, all                                     14261 blocks | E 0.159 to 0.151 | after one gain 0.135 to 0.127 | light off 2.9 to 2.4 % | better 924, worse 212
+   firm, the default fails                         892 blocks | E 0.638 to 0.534 | after one gain 0.548 to 0.478 | light off 23.1 to 10.7 % | better 374, worse 13
+   firm, the rule fails                            604 blocks | E 0.627 to 0.626 | after one gain 0.563 to 0.565 | light off 16.0 to 15.9 % | better 26, worse 84
+   not firm, the default fails                     908 blocks | E 0.783 to 0.720 | after one gain 0.735 to 0.709 | light off 34.7 to 29.2 % | better 143, worse 3
+   not firm, the rule fails                        800 blocks | E 0.821 to 0.783 | after one gain 0.789 to 0.773 | light off 36.7 to 33.6 % | better 52, worse 4
+   firm, light near it 0 to 3 times                 15 blocks | E 0.131 to 0.131 | after one gain 0.107 to 0.106 | light off 1.1 to 1.6 % | better 0, worse 0
+      of these the default fails                0 blocks
+      of these the rule fails                   0 blocks
+   firm, light near it 3 to 10 times              1097 blocks | E 0.145 to 0.141 | after one gain 0.116 to 0.113 | light off 1.9 to 1.9 % | better 57, worse 3
+      of these the default fails                    73 blocks | E 0.608 to 0.530 | after one gain 0.557 to 0.474 | light off 18.1 to 6.5 % | better 32, worse 0
+      of these the rule fails                       43 blocks | E 0.637 to 0.607 | after one gain 0.597 to 0.578 | light off 11.4 to 11.4 % | better 3, worse 1
+   firm, light near it 10 to 30 times             4612 blocks | E 0.158 to 0.152 | after one gain 0.130 to 0.123 | light off 2.4 to 2.1 % | better 308, worse 61
+      of these the default fails                   331 blocks | E 0.671 to 0.522 | after one gain 0.559 to 0.449 | light off 30.8 to 9.3 % | better 164, worse 3
+      of these the rule fails                      213 blocks | E 0.649 to 0.647 | after one gain 0.579 to 0.573 | light off 18.2 to 17.5 % | better 15, worse 31
+   firm, light near it 30 to 1e+09 times          8537 blocks | E 0.162 to 0.152 | after one gain 0.140 to 0.130 | light off 3.6 to 2.9 % | better 559, worse 148
+      of these the default fails                   488 blocks | E 0.630 to 0.540 | after one gain 0.538 to 0.490 | light off 19.7 to 12.4 % | better 178, worse 10
+      of these the rule fails                      348 blocks | E 0.617 to 0.618 | after one gain 0.550 to 0.554 | light off 15.9 to 15.8 % | better 8, worse 52
+   where firm blocks still fail with the rule, 384 px windows, middle x,y (blocks): 4800,2880 (36); 5568,3104 (32); 6304,2784 (30); 3936,2624 (27); 6432,3424 (25); 6016,3168 (24); 4384,3168 (23); 5856,2688 (22); 4928,3264 (19); 5760,3552 (19)
+exit 0  lowest-available-gb 38.7

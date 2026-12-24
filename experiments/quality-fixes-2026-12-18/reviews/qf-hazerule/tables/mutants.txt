@@ -1,0 +1,45 @@
+unbroken | fold | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | 
+unbroken | relative-evidence-fuzz | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | places under the rule 110762, of these without any weight 8; uneven halves 12
+worktree sources changed after the runs: none
+scale leaves the tail out | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share true: a half alone
+scale leaves the tail out | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+worktree sources changed after the runs: none
+blend map ignored under the rule | fold | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | 
+blend map ignored under the rule | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+worktree sources changed after the runs: none
+evidence of the other chain buffer | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | 12 planes, lift true, coarsest None, share true, half 0: the slots differ
+evidence of the other chain buffer | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+worktree sources changed after the runs: none
+each half shares with itself | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share true, half 0: finished planes differ
+each half shares with itself | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 2: 12 planes, 307x293, 12 frames, None: half 0
+worktree sources changed after the runs: none
+only the first half shares | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share true, half 1: finished planes differ
+only the first half shares | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 2: 12 planes, 307x293, 12 frames, None: half 1
+worktree sources changed after the runs: none
+raised without moving the nodes | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share true, half 0: finished planes differ
+raised without moving the nodes | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 2: 12 planes, 307x293, 12 frames, None: half 0
+worktree sources changed after the runs: none
+join keeps its own greatest | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share false: the whole
+join keeps its own greatest | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+worktree sources changed after the runs: none
+a plane reads its neighbour's sums | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share true: a half alone
+a plane reads its neighbour's sums | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+worktree sources changed after the runs: none
+the base takes the band's weight | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | 12 planes, lift true, coarsest None, share true, half 0: the slots differ
+the base takes the band's weight | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+worktree sources changed after the runs: none
+the floor is 1 and not the gate | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share true: a half alone
+the floor is 1 and not the gate | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+worktree sources changed after the runs: none
+least evidence not applied to a plane | fold | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | 
+least evidence not applied to a plane | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+worktree sources changed after the runs: none
+estimate forgets the slots | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share true
+estimate forgets the slots | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: seed 1: 12 planes, 353x172, 5 frames, None: the estimate
+worktree sources changed after the runs: none
+the join skips the last level | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | assertion `left == right` failed: 12 planes, lift true, coarsest None, share true: the whole
+the join skips the last level | relative-evidence-fuzz | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | seed 1: 12 planes, 353x172, 5 frames, None: the whole
+worktree sources changed after the runs: none
+read back replaces instead of joining | fold | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | 12 planes, lift true, coarsest None, share true, half 0: the joined slots differ
+read back replaces instead of joining | relative-evidence-fuzz | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | places under the rule 110762, of these without any weight 8; uneven halves 12
+worktree sources changed after the runs: none

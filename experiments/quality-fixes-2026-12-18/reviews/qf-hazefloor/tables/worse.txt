@@ -1,0 +1,62 @@
+st     textured 33113 | E worse than the default by 0.1: rule  32, floor  33 (0.10 %), floor alone   6 | better: rule 1088, floor 1061 | light further off by 10 points: rule 194, floor 245, floor alone  53
+      6288,4304 E 1.79, 2.14, 2.15; light off -0, +21, +23 %; 261 DN
+      4048,2224 E 0.46, 0.81, 0.81; light off -21, +6, +6 %; 720 DN
+      6288,4272 E 0.42, 0.72, 0.72; light off -19, +14, +14 %; 263 DN
+      6928,3024 E 0.78, 0.86, 0.99; light off -55, -56, -69 %; 70 DN  FLOOR ALONE
+      5744,3888 E 0.41, 0.57, 0.60; light off -16, +2, +2 %; 50 DN
+      4144,4944 E 0.74, 1.07, 0.92; light off -25, +7, -2 %; 148 DN
+      5744,5296 E 0.73, 0.91, 0.91; light off -4, +22, +22 %; 39 DN
+      4048,2256 E 0.25, 0.43, 0.43; light off -9, -12, -12 %; 1085 DN
+dfly   textured 28164 | E worse than the default by 0.1: rule  80, floor  61 (0.22 %), floor alone   1 | better: rule 2077, floor 2093 | light further off by 10 points: rule  78, floor  78, floor alone   5
+      6768,1264 E 1.52, 3.30, 3.55; light off +32, +290, +288 %; 316 DN
+      7824,1424 E 4.58, 5.92, 6.47; light off +178, +453, +327 %; 346 DN
+      2448,2032 E 1.03, 2.63, 2.12; light off -45, +40, -5 %; 147 DN
+      7696,1232 E 0.84, 1.86, 1.81; light off -26, +34, +28 %; 496 DN
+      6768,1232 E 1.77, 2.62, 2.61; light off +49, +168, +170 %; 651 DN
+      6800,1264 E 0.86, 1.47, 1.56; light off -42, -9, -1 %; 364 DN
+      7696,1200 E 0.75, 1.30, 1.34; light off -13, +5, +7 %; 459 DN
+      7792,1392 E 1.20, 1.77, 1.77; light off -21, +16, +12 %; 540 DN
+ggs    textured 13358 | E worse than the default by 0.1: rule   9, floor   9 (0.07 %), floor alone   1 | better: rule  626, floor  627 | light further off by 10 points: rule   6, floor   6, floor alone   0
+      4368,4400 E 0.18, 0.38, 0.38; light off -5, -20, -20 %; 836 DN
+      2256,4848 E 0.86, 0.77, 1.01; light off -61, -39, -27 %; 32 DN  FLOOR ALONE
+      4112,2800 E 0.34, 0.47, 0.47; light off -6, +2, +2 %; 716 DN
+      4208,4752 E 0.31, 0.44, 0.44; light off -7, +0, +0 %; 897 DN
+      4944,4144 E 0.23, 0.36, 0.36; light off -6, -4, -4 %; 2009 DN
+      3984,4720 E 0.92, 1.02, 1.03; light off -17, -5, -4 %; 53 DN
+      5616,1488 E 0.46, 0.56, 0.57; light off -24, -11, -11 %; 80 DN
+      5104,4400 E 0.32, 0.42, 0.42; light off -12, -1, -1 %; 1743 DN
+gs     textured 16937 | E worse than the default by 0.1: rule 219, floor 222 (1.31 %), floor alone   5 | better: rule 1146, floor 1151 | light further off by 10 points: rule 135, floor 135, floor alone   0
+      4336,2512 E 0.25, 0.78, 0.79; light off +3, -33, -33 %; 2498 DN
+      6736,3408 E 0.15, 0.66, 0.66; light off -1, +2, +2 %; 980 DN
+      6640,3568 E 0.15, 0.65, 0.65; light off -1, -13, -13 %; 1111 DN
+      5328,4144 E 0.22, 0.70, 0.70; light off -11, -24, -24 %; 2849 DN
+      5232,3568 E 0.24, 0.70, 0.70; light off -8, -28, -28 %; 4733 DN
+      4336,2960 E 0.36, 0.81, 0.81; light off -10, -28, -28 %; 2291 DN
+      6672,3536 E 0.22, 0.67, 0.67; light off +18, -22, -22 %; 1367 DN
+      5520,2672 E 0.14, 0.57, 0.58; light off +4, -13, -13 %; 2111 DN
+jav    textured 39584 | E worse than the default by 0.1: rule   3, floor   5 (0.01 %), floor alone   2 | better: rule  222, floor  222 | light further off by 10 points: rule  18, floor  26, floor alone  11
+      4816,4528 E 0.56, 0.71, 0.71; light off -16, -7, -7 %; 122 DN
+      1520,2096 E 0.77, 0.84, 0.88; light off -34, -42, -46 %; 55 DN  FLOOR ALONE
+      4976,144 E 0.75, 0.80, 0.86; light off +8, -6, -8 %; 110 DN  FLOOR ALONE
+      80,2224 E 0.39, 0.49, 0.49; light off -10, -3, -3 %; 27 DN
+      4848,4528 E 0.37, 0.47, 0.47; light off -8, +1, +1 %; 126 DN
+weevil textured 19040 | E worse than the default by 0.1: rule   1, floor   1 (0.01 %), floor alone   0 | better: rule   83, floor   83 | light further off by 10 points: rule  13, floor  13, floor alone   0
+      4656,4944 E 0.76, 0.88, 0.88; light off -39, -9, -9 %; 206 DN
+btf    textured 50884 | E worse than the default by 0.1: rule  11, floor  12 (0.02 %), floor alone   1 | better: rule  671, floor  680 | light further off by 10 points: rule   7, floor   7, floor alone   0
+      1328,2320 E 0.10, 0.31, 0.31; light off -1, -5, -5 %; 1367 DN
+      6704,2064 E 0.10, 0.28, 0.28; light off -1, -3, -3 %; 1511 DN
+      9168,5040 E 0.14, 0.30, 0.30; light off -0, -10, -10 %; 1527 DN
+      8592,3792 E 0.08, 0.22, 0.22; light off +2, -1, -1 %; 1119 DN
+      1296,2256 E 0.16, 0.28, 0.28; light off -4, -5, -5 %; 1899 DN
+      5200,336 E 0.17, 0.29, 0.29; light off -9, -11, -11 %; 811 DN
+      5776,3216 E 0.14, 0.26, 0.26; light off -10, +2, +2 %; 374 DN
+      4016,1360 E 0.15, 0.26, 0.26; light off -1, -3, -3 %; 2194 DN
+close  textured 14796 | E worse than the default by 0.1: rule  31, floor  12 (0.08 %), floor alone   1 | better: rule  140, floor  131 | light further off by 10 points: rule 116, floor 110, floor alone   0
+      944,4432 E 0.18, 0.42, 0.42; light off +19, +48, +47 %; 272 DN
+      944,4400 E 0.12, 0.33, 0.33; light off +13, +71, +70 %; 237 DN
+      1008,4496 E 0.67, 0.88, 0.88; light off -20, +25, +25 %; 186 DN
+      1328,1968 E 0.20, 0.38, 0.38; light off +6, +57, +57 %; 62 DN
+      688,4240 E 0.20, 0.39, 0.38; light off +21, +29, +29 %; 297 DN
+      4720,5808 E 0.44, 0.60, 0.60; light off -24, -26, -26 %; 86 DN
+      1008,4464 E 0.62, 0.75, 0.75; light off -19, +40, +42 %; 188 DN
+      4720,5840 E 0.39, 0.52, 0.52; light off -26, -29, -29 %; 94 DN

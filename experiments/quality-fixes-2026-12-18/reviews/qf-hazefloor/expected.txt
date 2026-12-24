@@ -1,0 +1,27 @@
+Review of the contrast floor (impl/qf-hazefloor, 8efd12715). Written on 2026-12-23 after reading the author's record, code and tables,
+before any measurement of this review.
+
+The reviewer proposed the floor. He is not independent of the idea. So the lines below ask where it can be WORSE THAN THE DEFAULT, not
+only worse than the plain rule: the author's lines F1 and F5 compare with the rule.
+
+L1 Faint texture, made stack in the real CPU fold. A smooth surface with a known faint texture (1 to 12 % of its light) in one plane, and
+   the light of a glint out of focus in others. The floor is worse than the default if its error of detail is higher by 0.05 anywhere
+   that the plain rule is not. To be reported as a range of texture and of glint, not as one case.
+L2 The same on the eight real subjects: textured blocks, loose ones too, where the floor's E is higher than the default's by 0.1 and the
+   rule's is not. Over 0.1 % of a subject's textured blocks is a harm; under that, the worst are looked at.
+L3 The firm blocks are a fair count only if the loose blocks do not lose. Judge them by a reference that does not need the block's own
+   sharp plane: the depth of the firm neighbours. If the floor gives up over 20 % of the rule's gain there, claim 3 is too hopeful.
+L4 CPU fold and device, one more real stack: equal bytes, or stop.
+L5 Five new broken versions. Each must fail a test that a merge would run. One that passes is a gap to be mended before a default; one
+   that passes and changes a picture of a real stack is to be mended before a merge.
+L6 The number. 4 and 8 % is defensible as fixed if no subject loses against the default with it, and if a border that follows the
+   subject would win back less than the floor already takes.
+L7 The eye. At the owner's develop and export size the floor must not be worse than the default anywhere I can find by looking at the
+   largest differences, and better at more places than it is worse.
+
+GUESSES
+g1 The made stack will show a range where the floor is worse than the default: texture of 2 to 4 % under a glint's disc with a sharp rim.
+g2 The real subjects will show single blocks of it, not areas.
+g3 The CPU fold equals the device.
+g4 At least one broken version that swaps something between the two half-stacks or two lanes passes.
+g5 At the web export the difference is seen only on the dark beetle and the green-gold scarab.

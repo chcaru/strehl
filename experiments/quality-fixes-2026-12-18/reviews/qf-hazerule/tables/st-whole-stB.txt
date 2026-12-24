@@ -1,0 +1,23 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-review-hazerule/experiments/quality-fixes-2026-12-18/reviews/qf-hazerule/scripts/whole.py stB C:/strehl-scratch/impl/qf-sternocera/stage-c/out/B/master.tiff C:/strehl-scratch/impl/qf-sternocera/stage-c/out/Brel/master.tiff G:/strehl-work/qf-review-hazerule/scan/stB G:/strehl-work/qf-review-hazerule/out
+start 2026-12-23 11:06:01
+stB: green = master x [0.0653, 0.6429, 0.2221]; over the raws median 0.9933, 5 to 95 % 0.280 to 1.050, kept 0.72
+   textured blocks 29618 of 58806
+   all textured                    29618 blocks | E 0.180 to 0.179 | after one gain 0.125 to 0.122 | light off 2.3 to 1.9 % | E better 518, worse 15 | light better 3022, worse 88
+   chosen by the default failing    2521 blocks | E 0.746 to 0.739 | after one gain 0.726 to 0.722 | light off 35.5 to 29.5 % | E better 215, worse 7 | light better 839, worse 20
+   chosen by the rule failing       2368 blocks | E 0.758 to 0.754 | after one gain 0.744 to 0.742 | light off 36.2 to 31.3 % | E better 61, worse 8 | light better 685, worse 21
+   both hold                       24555 blocks | E 0.162 to 0.161 | after one gain 0.112 to 0.111 | light off 1.8 to 1.6 % | E better 38, worse 7 | light better 1424, worse 54
+   dim, under 60 DN                14567 blocks | E 0.192 to 0.192 | after one gain 0.138 to 0.137 | light off 2.5 to 2.0 % | E better 145, worse 8 | light better 1330, worse 39
+   bright, over 1500 DN              650 blocks | E 0.193 to 0.183 | after one gain 0.154 to 0.141 | light off 5.5 to 2.5 % | E better 55, worse 0 | light better 231, worse 1
+   E worse with the rule, sum over 384 px windows, at the middle x,y: 4192,4480 (2.8); 4320,1504 (2.0); 4032,4960 (1.2); 4576,4000 (1.0); 4608,2048 (0.8); 4960,4128 (0.7); 5152,4736 (0.7); 352,1632 (0.6)
+   E better with the rule, sum over 384 px windows, at the middle x,y: 5504,2752 (16.7); 4192,1984 (11.2); 5312,4352 (9.5); 5952,5056 (9.2); 5760,4160 (8.1); 4448,4864 (7.6); 4640,4416 (5.9); 3776,2336 (5.7)
+   light worse with the rule, sum over 384 px windows, at the middle x,y: 4448,5344 (1.9); 4032,5440 (0.8); 5152,4800 (0.2); 2944,5056 (0.2); 2496,4480 (0.1); 1664,3424 (0.1); 2688,480 (0.1); 2400,2912 (0.1)
+   light better with the rule, sum over 384 px windows, at the middle x,y: 5472,2784 (15.7); 4224,1952 (14.9); 4384,4544 (14.5); 5792,4192 (14.4); 4768,4448 (12.1); 5152,4416 (11.5); 4256,4928 (10.1); 3744,2336 (9.0)
+   made faults on the default master, all textured blocks:
+      as it is                         E 0.180, after one gain 0.125, light off 2.3 %
+      shifted by 1                     E 0.642, after one gain 0.571, light off 5.7 %
+      blurred by 1.5                   E 0.521, after one gain 0.443, light off 3.9 %
+      light x 1.1                      E 0.264, after one gain 0.125, light off 9.9 %
+      light x 0.8                      E 0.178, after one gain 0.125, light off 21.0 %
+      the least light of all planes    E 0.964, after one gain 0.936, light off 31.2 %
+
+exit 0  lowest-available-gb 32.4 end 2026-12-23 11:06:11

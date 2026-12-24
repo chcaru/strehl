@@ -1,0 +1,19 @@
+ggs: exactly black: default 44464902 px (73.84 %), rule 44453729 px; black in default only 28469, in rule only 17296
+   NEW light on black, gaps closed 0: 177 shapes of 12 px or more; 9 reach over 12 px from lit parts (5350 px), of these 7 over 0.02 nits
+      largest of those: 2687,2194 (1806 px, 22 away, most 0.610, mean 0.0200 nits); 2314,2661 (1041 px, 36 away, most 0.891, mean 0.0313 nits); 6854,2574 (537 px, 16 away, most 0.307, mean 0.0099 nits); 2371,4645 (465 px, 20 away, most 0.048, mean 0.0073 nits); 7419,3512 (357 px, 15 away, most 0.159, mean 0.0129 nits); 2334,4666 (326 px, 15 away, most 0.166, mean 0.0193 nits); 4158,616 (314 px, 17 away, most 0.430, mean 0.0161 nits); 2248,2765 (295 px, 29 away, most 0.010, mean 0.0017 nits); 2062,5126 (209 px, 54 away, most 0.015, mean 0.0013 nits)
+      brightest: 2314,2661 (1041 px, most 0.891); 2687,2194 (1806 px, most 0.610); 4158,616 (314 px, most 0.430); 6854,2574 (537 px, most 0.307); 2334,4666 (326 px, most 0.166); 7419,3512 (357 px, most 0.159); 2371,4645 (465 px, most 0.048); 2062,5126 (209 px, most 0.015)
+   NEW light on black, gaps closed 7: 518 shapes of 12 px or more; 12 reach over 12 px from lit parts (7695 px), of these 8 over 0.02 nits
+      largest of those: 2686,2195 (2143 px, 22 away, most 0.610, mean 0.0172 nits); 2315,2661 (1140 px, 36 away, most 0.891, mean 0.0291 nits); 2389,4621 (938 px, 20 away, most 0.049, mean 0.0067 nits); 6854,2561 (910 px, 16 away, most 0.892, mean 0.0099 nits); 2329,4651 (725 px, 15 away, most 0.166, mean 0.0122 nits); 7426,3506 (587 px, 15 away, most 0.159, mean 0.0085 nits); 4157,616 (341 px, 17 away, most 0.430, mean 0.0151 nits); 2245,5280 (310 px, 13 away, most 0.632, mean 0.0107 nits); 2249,2765 (303 px, 29 away, most 0.010, mean 0.0017 nits); 2062,5127 (250 px, 55 away, most 0.015, mean 0.0011 nits)
+      brightest: 6854,2561 (910 px, most 0.892); 2315,2661 (1140 px, most 0.891); 2245,5280 (310 px, most 0.632); 2686,2195 (2143 px, most 0.610); 4157,616 (341 px, most 0.430); 2329,4651 (725 px, most 0.166); 7426,3506 (587 px, most 0.159); 2389,4621 (938 px, most 0.049)
+   light gone to black, gaps closed 0: 69 shapes of 12 px or more; 1 reach over 12 px from lit parts (194 px), of these 0 over 0.02 nits
+      largest of those: 5950,2479 (194 px, 12 away, most 0.006, mean 0.0013 nits)
+      brightest: 5950,2479 (194 px, most 0.006)
+   light gone to black, gaps closed 7: 519 shapes of 12 px or more; 3 reach over 12 px from lit parts (374 px), of these 1 over 0.02 nits
+      largest of those: 5951,2477 (342 px, 12 away, most 0.028, mean 0.0018 nits); 5090,575 (17 px, 13 away, most 0.000, mean 0.0000 nits); 11,2747 (15 px, 1920 away, most 0.000, mean 0.0000 nits)
+      brightest: 5951,2477 (342 px, most 0.028); 5090,575 (17 px, most 0.000); 11,2747 (15 px, most 0.000)
+   dim places the rule lights: 11 places, 4655 px; largest 6855,2549 (1028 px); 2321,2655 (789 px); 2478,2743 (435 px); 2696,2185 (412 px); 4192,596 (361 px); 7428,3492 (356 px); 6986,2418 (344 px); 2387,3002 (262 px); 2315,4631 (253 px); 2284,4717 (209 px)
+   dim places the rule darkens: 1 places, 246 px; largest 4910,5954 (246 px)
+   made fault 12 px at 0.02 nits at 0,0: found [(123, 4, 4, 3270.9189453125, 0.019999999552965164, 0.019999997690320015)]
+   made fault 12 px at 0.005 nits at 0,0: found [(123, 4, 4, 3270.9189453125, 0.004999999888241291, 0.004999999422580004)]
+   made fault touching the subject, 0.02 nits at 5182,266: found [(441, 5182, 266, 23.9844970703125, 0.019999999552965164, 0.019864002242684364)]
+exit 0  lowest-available-gb 37.3
