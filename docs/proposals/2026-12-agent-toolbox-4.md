@@ -1,7 +1,7 @@
 # Agent toolbox 4: the final design
 
-**Status:** Proposal of 2026-12-24, reviewed six times, then tried on real work by nine agents, and revised. The
-text to build from after the owner's yes.
+**Status:** Proposal of 2026-12-24, reviewed six times, then tried on real work by fifteen agents, and revised.
+The text to build from after the owner's yes.
 **Replaces** toolbox 3, [Part one](2026-12-agent-toolbox-3.md) and [Part two](2026-12-agent-toolbox-3-part-two.md).
 **What exists: none of the calls below is on main.** Two prototypes lie on branches and join main only after the
 owner's yes: `window` with its `fold`, and the recipe. The text speaks as if all were built. Nothing was rendered
@@ -22,8 +22,7 @@ figures, and what was checked](agent-toolbox-4/evidence.md).
 3. One pit looks flat. It walks through all the planes at that place, and plane 114 shows grain. It takes the
    merge's last clamp out, and a map shows that this clamp wrote the flat fill. It writes a rule for the pits. (By
    hand, this week; the rule has run in a replay, not yet in the engine.)
-4. Now the picture. It writes a few lines that keep the mirrors rose while they brighten. They go into Develop as
-   a layer.
+4. Now the picture. It writes a few lines that keep the mirrors rose while they brighten. They become a layer.
 5. It searches the shelf for "a crumb or a fibre on the shell", and takes a tool that was made for another beetle.
 6. It offers you the plain picture and three versions, in one frame. You take the darkest.
 7. You ask for a plate. Hairlines, names, a size legend and two details are laid round the beetle, and each word
@@ -41,9 +40,8 @@ word for whatever is to be seen; the stories here are of beetles. **Code is the 
 as plain arrays and taken back at the same door. A call that shows something also hands back what it showed.
 
 **What these few doors are worth.** With plain arrays agents opened them by hand, and in one day built a polariser
-that turns after the capture, a glint cut open as a beam, an animal drawn by its own focus planes, and a picture
-that you answer with a finger ([the gallery](agent-toolbox-4/inventions.md)). One search for each found nothing
-like it in a stacker or an editor, which is weak evidence.
+that turns after the capture, an animal drawn by its own focus planes, and two crossed wings taken apart ([the
+gallery](agent-toolbox-4/inventions.md)). One search for each found none in a stacker or an editor: weak evidence.
 
 ## 2. What the best pictures needed
 
@@ -140,8 +138,7 @@ plate, a separation: `compose`. Nothing fits: write it: in Python, as a rule, or
 
 **What has fooled others.**
 - A sheet of small pictures hides differences.
-- Every dust finder so far also took hairs, pits or an eye, and a crumb may be the animal's own loose scale. Look
-  at the mask, and ask once.
+- Every dust finder so far also took hairs, pits or an eye; a crumb may be the animal's own scale. Ask once.
 - Pure violet can have a brightness below zero. Code that divides by it makes black holes.
 - Light evened too far kills the form. An agent evened 868 pits; its number rose, and the sparkle died.
 - "It is soft" is not "the merge lost it". `lost` answers in a minute, before you search for a cause.
@@ -201,7 +198,8 @@ a mask is a statement, and is listed. Masks add and subtract: `legs = animal - w
 1884), (1108, 1889), (950, 1854)])`. The joints let it be turned, straightened, or lent to its other side; in
 Develop they are points that you drag. **The *body* is the map of all parts.** Each part that you name is in it;
 `field(S, 'body', {...})` names many at once, each with the part it hangs on, the later on top. Labels, looks,
-measures, pose, an animal taken apart and a film come from that one map (all built, with plain arrays).
+measures, pose, an animal taken apart and a film come from that one map (all built). **Two bodies with the same
+names** can be laid on each other ([how](agent-toolbox-4/parts.md#two-bodies-laid-on-each-other)).
 
 ### One address
 
@@ -209,8 +207,7 @@ measures, pose, an animal taken apart and a film come from that one map (all bui
 these numbers along its edges, so a place can be read off it.
 
 - **Always the master's when you type it.** A smaller picture knows its place in the master, so a look at *it*
-  takes the same address. `S.where(picture, x, y)` turns one read off a finished or posed picture into the
-  master's.
+  takes the same address. `S.where(picture, x, y)` turns one read off another picture into the master's.
 - **Which way is up?** Develop's Plate tool keeps the turn once somebody has clicked the head. Without that the
   first look says "upright: guessed". A place is kept as the file lies and only shown upright, so a later turn
   moves no mask and no step. A wing or a coin has no up; any will do. The recipe also holds the *frame*,
@@ -240,13 +237,12 @@ look(S, beside='plain')                # what moved: how many pixels, and the tw
   window, before the glint layer, the restoration and the tone.
 - **`at='grid'` is the default of every tool that judges.** Five places picked by hand agreed with their picker.
 - **`look(S, at='all', plant=24)` is the hunt:** the finished file, every pixel at full size in about thirty
-  views, shadows lifted, the other pass beside each view, and your own outline and covers drawn on top. With
-  faults hidden in a copy it gives a *miss rate* for each kind. One agent found 18 of 24, and 8 at telephone size.
-  It never saw a patch a little too light. In a picture you had chosen it met four real faults that no record
-  named, and a blind trial a fifth; three of the five were its maker's outline and cover. **A clean hunt proves no
-  clean picture.**
-- **`along=` cuts the planes open:** `look(w.planes, along=[(x0, y0), (x1, y1)])` shows one line, inside one
-  window, with every plane under it. A glint is a beam that crosses where the skin is sharp.
+  views, shadows lifted, the other pass beside each view, and your own outline and covers drawn on top. Faults
+  hidden in a copy give a *miss rate* for each kind. One agent found 18 of 24, and 8 at telephone size. It never
+  saw a patch a little too light. In a picture you had chosen it met four real faults that no record named, and a
+  blind trial a fifth; three were its maker's outline and cover. **A clean hunt proves no clean picture.**
+- **`along=` cuts the planes open:** `look(w.planes, along=[(x0, y0), (x1, y1)])` shows one line of a window with
+  every plane under it. `through=map` shows at each place the plane that a map names; many maps make a film.
 
 **`renders` comes before the first look.** One agent developed a whole picture from a master with soft glints,
 since nothing said so. [This sheet](../../experiments/agent-develop-2026-12-24/scarab/pictures/renders-3x.png)
@@ -298,12 +294,16 @@ w.why(*pit)                            # in words, step by step, from the shots 
 | `sum` | the merge before its last clamp | a clamp of its own | S3 | S3, whole S4 |
 | `merged` | the merge before glint layer and restoration | a merge of its own | S1 | S4 |
 | `glints`, `restored` | those two steps, each by itself | stronger in one mirror, none in the eyes | S6 | S6 |
+| `lens` | the lens's own blur, at each depth and place. The restoration takes one number today | a blur read from the subject's glints, once another instrument agrees | S1 | S6 |
 | `master` | the finished merge | anything | today | today |
 | `outline`, `depth` | where the animal is, how high it stands | an outline with soft hairs, whose points can be moved | P3, today | P3 |
+| `eye` | the view from one place inside the lens, `field(S, 'eye', at=(-0.6, 0))` | nothing: it is for looking, a pair for two eyes or a swing | S1 | no |
 | `shine`, `matte` | with a crossed pass: light that bounced once; light that wandered in the skin | more shine, or less; crumbs taken out of `matte` | P3 | P3 |
 | `picture` | after the last curve | a finished picture from any program | today | today |
 
-*Today* means a file, read or written by hand (VERIFIED). The other words are steps of section 15.
+**A field may be a measurement,** with a unit, a second possible reading, and a mask of where it is silent; what
+draws it prints both and fills nothing in. *Today* means a file, read or written by hand (VERIFIED). The other
+words are steps of section 15.
 
 **The slow door comes with the window (S1).** `field(S, 'planes')` gives the planes of the whole picture, tile
 after tile, each laid in its place. So any merge can be written ([six
@@ -324,6 +324,8 @@ fold(w, haze='relative-contrast')                     # this photograph's recipe
 fold(w, without='clamp')                              # one thing inside the merge left out
 fold(w, [r1, r2, r3])                                 # many tries, one sheet; a try is a dict of such words
 fold(S, planes=range(40, 91), inside=left_eye)        # these planes only, in one part of the animal
+fold(w, again=8)                                      # 8 merges with fresh sensor noise; their spread is a floor of the error
+fold(w, surfaces=2)                                   # wings that cross: .upper, .lower, and .rest, which nobody can tell apart
 fold(S, recipe='green-scarab')                        # begin from another animal's merge
 fold(S, mix={'harsh': 1 - dull, 'crossed': dull})     # two passes merged, then mixed by masks (section 9)
 ```
@@ -343,8 +345,8 @@ fn bounds(h: Here) -> vec2f {                    // may this plane set the lowes
 `h` is the place: its plane, `x`, `y`, and size of detail. `field(NAME, h)` reads an array there. A rule may have
 four functions, each optional: `give` changes a plane's light before it is mixed; `vote` says how much a plane
 counts; `share` says who fills in where nothing is sharp; `bounds` says which planes may set the lowest and the
-highest value. **`placebo=24`** runs the same rule, but tells it that every plane is the one 24 further on: if
-that helps too, the rule was not the cause.
+highest value. **`placebo=24`** runs the same rule, but calls every plane the one 24 on: if that helps, it was not
+the rule.
 
 In a replay outside the engine ([the whole session](agent-toolbox-4/words.md#the-pit-whole)) it raised the grain
 kept in three pits from about 0.5 to 0.67; 24 planes off it left 0.08 at most (MEASURED, and reviewed). **The
@@ -352,15 +354,14 @@ review found two causes.** In such pits the two finest sizes come from wrong pla
 fill. In half or more of the other places that lose grain the sizes still hold it, but the coarse ones give too
 little light, and the clamp wipes it out. **The rule is not fit for everybody:** on the black beetle even a
 perfect depth keeps only 0.40, since its grain is gone after four planes, and to the eye the mended floors gain
-shape but no fine grain. The haze switch does not mend pit floors either, and in the replay it lifts the beetle's
-ground.
+shape but no fine grain. The haze switch does not mend pit floors either, and in the replay it lifts the ground.
 
 **The first thing to mend: your rule and the engine's haze switch exclude each other today** (VERIFIED). All three
 best masters carry that switch. A plane that your rule silences must be silent before it (DERIVED).
 
 **A part of the animal.** With `inside=` the place is merged twice, as it is and as you wish, and the difference
-is laid in with a soft edge before the restoration. *Today* only the depth brush comes near, without haze switch
-and restoration (VERIFIED).
+is laid in softly before the restoration. *Today* only the depth brush does it, without haze switch or
+restoration.
 
 ### An engine of one's own
 
@@ -373,8 +374,7 @@ beside the installed one. **You see** one sentence, "merged by a changed Strehl,
 plane", and a switch, *installed* or *changed*, side by side. **To undo it** you choose *installed*: a swap.
 
 - **Three conditions.** It has a cache folder of its own, or its placement maps would reach your other pictures
-  (VERIFIED). It renders only a photograph whose recipe names it. The built program never leaves your house (the
-  decoder's licence); its text may.
+  (VERIFIED). It renders only a photograph whose recipe names it. The program stays in your house (its licence).
 - **It costs** about 5 minutes a build and one render, and the recipe keeps its text and the built program
   ([more](agent-toolbox-4/evidence.md#an-engine-of-ones-own-in-full)).
 
@@ -394,8 +394,7 @@ layer(S, calm, name='calm mirrors', before='curve', inside=mirrors, handles={'ce
 
 - **You see** a row in Develop: a name, a switch, a strength, its mask, its handles, and who made it. Each handle
   comes into the function as an argument. Your own sliders go on working.
-- **`before='curve'`** also reaches an HDR screen. **`after='curve'`** gets `p.picture` in place of `p.light`; an
-  HDR version leaves such a layer out, and says so.
+- **`before='curve'`** also reaches an HDR screen. **`after='curve'`** gets `p.picture`, and HDR leaves it out.
 - **`p.once(name, f)`** measures a number once, over the light of the whole subject, or with `inside=` of one
   part, and writes it down. Strehl's own Relief lacks this: one covered crumb moved half the picture.
 - **Opening a photograph runs no code.** The layer's pixels are kept, about 0.36 GB for a whole picture of these;
@@ -446,8 +445,7 @@ retouch(S, end, by=model('any image model', 'the end of a jewel beetle'), grain=
 **Tried with plain arrays, at full size:** 0.8 % drawn, 15 % moved (MEASURED). *Advice: even the pose before the
 pattern;* on the right one half is laid over the other. A drawn foot's size and grain came out right, its pose did
 not: its joints stay handles. The best judge is an eye that is not told which is which, `offer(S, pairs,
-blind=True)`: on covers one agent's was right 18 times in 24 (MEASURED). Nothing waits for it. [Thirty touch-ups,
-joints and good taste](agent-toolbox-4/parts.md).
+blind=True)`: one agent's was right on 18 covers of 24. [Thirty touch-ups](agent-toolbox-4/parts.md).
 
 ### Compose
 
@@ -490,8 +488,7 @@ mm. A pointer ends at `at=`, and its words stand where `box=` says, or where Str
   a pane lies *over* the photograph or beside it and changes no pixel of it.
 - **Every word carries its source:** a *record*, which is named (`source='record: slide 3'`); *seen* by the agent,
   unchecked; *given* by a person, as is any word that your hand retypes; or *open*, which prints in its own colour
-  until you fill it. A title or a poem states nothing and needs none. A size legend takes its pass's scale, or
-  counts pixels.
+  until you fill it. A title or a poem needs none. A size legend takes its pass's scale, or counts pixels.
 
 [Ten drawings that are neither, the pen, and rules of taste](agent-toolbox-4/compositions.md).
 
@@ -516,8 +513,9 @@ reads a capture that is still running. **A row first says what the shots show th
 
 **An `offer` can be answered from a telephone.** So every picture of this week was chosen: a few in one framing,
 the plain one among them, and a question that one word answers. `out='page.html'` makes the page, and an `ask`
-goes the same way. To you, by a way that you set up once, the agent sends it without a question; to anybody else
-it is guard 2. A capture or a built program never leaves.
+goes the same way. An offer may show pictures that do not exist yet, marked *predicted*; your answer says which
+light is shot in full. To you, by a way that you set up once, the agent sends it without a question; to anybody
+else it is guard 2. A capture or a built program never leaves.
 
 **You can also answer with a finger.** With `paint=True` the first side lies below, and your finger lays the
 second where you want it. You wrote that hair and pits were dimmed in the mix: a finger can say where. The page
@@ -570,8 +568,8 @@ can take back *your* step. Close the window, and it is gone.
 
 **One history a photograph, on disk, never cut by a program.** You can cut a line for good, and are asked first
 and told what goes with it. Every step is a line, whoever made it, at whichever station, a merge or a changed
-engine too. It holds author, time, what changed, and what stood there before; tries without their pixels. A page
-has a history of its own, and the photograph's names it.
+engine too. It holds author, time, what changed, and what stood there before; tries without their pixels. Pages
+have their own.
 
 ```python
 undo(S)                                          # my own last step. Yours is untouched
@@ -622,7 +620,7 @@ planes, paint *this plane here* or a gain, switch a step, take a tool from the s
 
 | Mark on | Words |
 | --- | --- |
-| **light** | *captured*; *chosen* among captured planes; *toned*; *mixed* from several places, or from two captures, which are named; *moved*, the same captured part in another place or pose, or a part of another stack, which is named; *added*, computed and thrown by no lamp; *drawn*, shown where it was not captured, also when its own other side lent it, and *drawn over pattern*. A moved or drawn step says what stood there: dirt, damage, nothing, or the animal. *Cut to black* is counted by itself |
+| **light** | *captured*; *chosen* among captured planes; *toned*; *mixed* from several places, or from two captures, which are named; *moved*, the same captured part in another place or pose, or a part of another stack, which is named (this word travels inside the exported file, or a crossed beetle passes for a species); *parted*, divided between two surfaces by a calculation; *added*, computed and thrown by no lamp; *drawn*, shown where it was not captured, also when its own other side lent it, and *drawn over pattern*. A moved or drawn step says what stood there: dirt, damage, nothing, or the animal. *Cut to black* is counted by itself |
 | **a step** | *not timed*; *not cleared*; *changed engine*; *by* whose tool; *one of twenty tried*; *written after reading* a stranger's text |
 
 - **Your agent's own code reads *not declared*,** until it says what it did. It never reads *drawn* by itself:
@@ -725,8 +723,9 @@ compiled code run at nearly the engine's speed; Python is slow on the whole
 relief computed from the depth is wrong on a shiny shell. What lies under a fibre is invented. Under one light no
 finder tells dirt from animal; with two, about 36 of 48 things found were dirt, by its author's eye.
 
-**The judges can be fooled.** `referee` gives a mere copy of one plane full marks and likes sharpening. A judge
-prints the thing and its surround, and `plant` hands its answer back layer by layer.
+**The judges can be fooled.** `referee` gives a mere copy of one plane full marks and likes sharpening. So a
+sharpening tool shows its lens *flipped* beside its result: that looks as tight, and is wrong. A judge prints the
+thing and its surround, and `plant` hands its answer back layer by layer.
 
 **Not known.**
 1. Whether each subject needs its own *merge*, as it needs its own *development*.
@@ -741,8 +740,9 @@ prints the thing and its surround, and `plant` hands its answer back layer by la
 tried on one rig, one sensor, three beetles on black, three other subjects, and one person's eye. The words do not
 depend on that; the numbers and the first tools do. Strehl reads one maker's files today; S7 and the [Setup
 page](2026-11-setup-page-spec.md) open that. Black is a choice, up is a choice, and an edge cut by the frame may
-be meant. A place shows one surface unless a plane is named. What was not captured cannot be known, only drawn.
-Where one fails, the call says which ([thirty-three situations](agent-toolbox-4/assumptions.md)).
+be meant. A place shows one surface unless a plane is named, or two are asked for. What was not captured cannot be
+known, only drawn. Where one fails, the call says which ([thirty-three
+situations](agent-toolbox-4/assumptions.md)).
 
 **Left out on purpose:** scores, juries, quotas ([earlier rounds](agent-toolbox-4/carried-over.md)). **Of ninety
 wishes** written to break the design none is refused. By their author's count 66 were served, 21 by half and 3
@@ -782,8 +782,7 @@ be written at once; its test needs an animal and a few shots. Each other step na
 
 **One list, for a builder who is alone:** P1, S1, M1, P2, M2a, S2, P5, S3, P3, P4, M2b, S4, P6, S7, M4, S5, M3,
 S6. The next picture is a new subject, so M1 comes early. P2, the fourth, already gives the picture you like best.
-The flat plate comes as soon as the history can hold it; until P4 its pointers hang on places. The window alone
-found three faults.
+The flat plate comes as soon as the history can hold it; until P4 its pointers hang on places.
 
 **How each step ships.** Behind a switch, or in a file of its own (rule 56). But an older Strehl does not see a
 new file. So a photograph with layers, and only that one, saves its settings under a new number, which an older

@@ -1,13 +1,13 @@
 # Agent toolbox 4: inventions, a gallery
 
-What agents built in one day on the owner's captures, with plain arrays and none of the calls of [the final
+What agents built in a day or two on the owner's captures, with plain arrays and none of the calls of [the final
 design](../2026-12-agent-toolbox-4.md). It is here to show what a few open doors are worth, and what each thing
 asked of them. The owner's word on it: "keep pushing the boundary. advance the frontier. be avant garde."
 
-**How to read it.** Each has one picture, what it is, what it needed, and where it is weak. *Not found* means:
-not whole on the first page of about one search. That is weak evidence and no claim of being first. One agent
-made, measured and judged each of these; nobody has checked them. The figures are MEASURED by their makers
-unless a label says otherwise.
+**How to read it.** Each has a picture, what it is, what it needed, and where it is weak. *Not found* means: not
+whole on the first page of about one search. That is weak evidence and no claim of being first. One agent made,
+measured and judged each of these; nobody has checked them. The figures are MEASURED by their makers unless a
+label says otherwise.
 
 ## The finished thing
 
@@ -69,6 +69,7 @@ being asked, each marked what no record says. That is why every word now has a s
 
 - **What:** the crossed light for matt ink, harsh less crossed light for clear varnish. A print's glints would
   then flash when the sheet is turned. **An idea with two pictures;** nothing was printed.
+- **Taken further** by [silver under the ink](#the-mirror-printed-with-a-mirror).
 - **Weak:** the ratio of the two exposures was guessed. Varnish shines white, and this beetle red, gold and
   green. Paintings are reproduced with printed gloss already; no specimen was found.
 
@@ -202,8 +203,12 @@ a hundred trials.
 | The **finest true detail at each place**, as a map that sharpening and print size obey | half-merges |
 | **Lines for fingertips**: every fifth line raised, for somebody who cannot see | the stack as lines |
 
-**Tried, and it failed:** glints that twinkle as the view moves across the lens (the lamp is too broad), and the
-bend of pits from two depth files (it needs the planes).
+**Tried, and it failed:** the bend of pits from two depth files (it needs the planes).
+
+**Said to have failed, and overturned:** glints that twinkle as the view moves across the lens. A first look at
+the blur discs saw them evenly filled, and blamed a broad lamp. The second wave measured the light instead of
+looking: 0.65 stops between two eyes inside the lens over 719 glints, and 0.61 against 0.09 on a matte control
+([two eyes](#two-eyes-from-one-stack-and-a-pour-of-focus)). A small bare lamp would still give more (ARGUED).
 
 **The notes,** each with a table of seventeen or eighteen ideas, its searches and its doubts: [what only an
 agent makes possible](../../../experiments/agent-toolbox-4/invent-agent.md), [light, material and
@@ -214,4 +219,214 @@ subject](../../../experiments/agent-toolbox-4/synthetic.md).
 
 ## Second wave
 
-Six more lanes are building. Their work is added here when it is in.
+Six more agents, each with its own field. **Every entry is author-run and unreviewed.** *What would settle it*
+is a small act of a hand or the rig, for whoever wants to know; nothing here waits for it.
+
+### The lens, read from glints
+
+![Glints followed through focus on two animals, and the lens computed from them](../../../experiments/agent-toolbox-4/wild-stars/lens-from-beetles-2400.jpg)
+
+- **What** (author-run, unreviewed): far from focus a glint draws a picture of the lens. Dozens of them, each
+  followed through its planes, were fitted with one lens and no test chart. Read from glints, and not yet
+  checked by another instrument, its Strehl ratio is 0.61 at f/5.6 on the green scarab (spread 0.07 over six
+  groups of ten glints) and 0.95 at f/8 on the black jewel beetle (spread 0.01). Wide open most of the loss
+  reads as coma, about 55 nm.
+- **The scarab sharpened with that lens** ([one
+  window](../../../experiments/agent-toolbox-4/wild-stars/scarab-own-lens-2400.jpg)). On 231 points left out of
+  the fit the light within 1.5 px goes from 43 % in today's engine to 58 %, and the lean to one side from 12 %
+  to 0 %. **The same lens flipped tightens just as well, 57 %, but leans 26 %. So tightness alone proves
+  nothing.**
+- **Known answer:** a made lens of 0.835 came back as 0.837, a perfect one as 1.000. That fit began near the
+  answer, and finding the points was not tested.
+- **Needed:** `w.planes`, `w.noise`; the row `lens`, since the restoration takes one number today.
+- **Not ready for a finished picture:** 2.1 % of lit pixels turn too dark, against 0.8 % in today's engine:
+  black pits round large glints, worms on dark skin.
+- **Weak:** one lens, one place of each picture, a different animal for each aperture. The entry on [two
+  eyes](#two-eyes-from-one-stack-and-a-pour-of-focus) finds that glints fill the lens unevenly. The author of
+  this one argues that uneven light cannot pass for coma, since it would swap sides through focus (DERIVED); a
+  separate review is testing just that. Until then the lean may belong to the lens or to the glints.
+- **Not new:** reading a lens from a point through focus, as was done for the Hubble telescope. With a focus
+  stack's own glints: not found.
+- **What would settle it:** a pinhole or a chart, and the converter turned by a quarter: does the lean turn with
+  it?
+
+### A photograph with its error bars
+
+![A merge, the standard error of each pixel, and the test](../../../experiments/agent-toolbox-4/wild-stars/beetle-error-bars-2400.jpg)
+
+- **What** (author-run, unreviewed): fresh sensor noise was added to all 131 planes, and the real merge ran
+  again, eight times. The middle pixel is known to 5.1 %, one in ten worse than 9.8 %. The eight merges in turn
+  make a [still that shivers](../../../experiments/agent-toolbox-4/wild-stars/still-that-shivers-frames.jpg):
+  what is certain stands still.
+- **Test:** merges of the odd and the even planes differ as claimed on smooth skin (0.98 of it), and up to 1.64
+  times more in detail. So the bars are a floor: sensor noise, and neither focus nor placement.
+- **Needed:** `fold(w, again=8)`.
+- **Tried, and it failed:** colour by angle, read inside one blur disc.
+
+### Two eyes from one stack, and a pour of focus
+
+![Eight glints as the left and the right eye have them](../../../experiments/agent-toolbox-4/wild-eyes/each-eye.jpg)
+
+- **What** (author-run, unreviewed): the view from the left half of the lens and from the right half, each with
+  its own glints, made [straight from the
+  planes](../../../experiments/agent-toolbox-4/wild-eyes/straight-from-planes-2400.jpg) as sums of moved planes,
+  with no depth map and no merge. And a finished pair, [for crossed
+  eyes](../../../experiments/agent-toolbox-4/wild-eyes/pair-crossed-2400.jpg) and in [red and
+  cyan](../../../experiments/agent-toolbox-4/wild-eyes/red-cyan-2400.jpg): the engine's own master moved by
+  depth, its glints scaled by what was measured. Green scarab, 182 planes of one window.
+- **Test:** on a made scene the parallax is right to 0.15 px on 109 of 128 patches; the other 19 found no match.
+  Over 719 glints the eyes differ by 0.65 stops, odd planes against even r = 0.996. On 176 glints the difference
+  is 0.61, and 0.09 on the same beetle made matte by calculation. Light planted on one side comes back at r =
+  0.98, slope 0.83.
+- **A law it found:** upright detail carries left and right, level detail cannot. So one-sided glints grow rays
+  like a star in views made straight from the planes.
+- **The pour:** a film in which sharpness runs along the surface and reaches the leg by its joint
+  ([frames](../../../experiments/agent-toolbox-4/wild-eyes/pour-frames.jpg)). Each pixel is one captured plane
+  or a mix of two neighbours; no blur is made. The path comes from a smoothed depth map.
+- **Needed:** the field `eye`; `look(w.planes, through=map)`.
+- **Weak:** the finished pair is computed, so its caption says *reckoned*. Patches of skin slide. A trend from
+  left to right may be the lens. The black jewel beetle tears. The angle between the eyes is unknown. **Nobody
+  has looked with two eyes,** and that the shell then looks like metal is ARGUED.
+- **Not new:** a stereo pair from one stack, which one stacker makes, and the method, a paper of 2010. Glints
+  that differ between its eyes: not found.
+- **What would settle it:** a card over half the lens, one plane, then the other half: two shots, and a true
+  pair to lay beside this one.
+
+### Heights of a film
+
+![One furrow of a dragonfly's wing with lines of equal thickness](../../../experiments/agent-toolbox-4/wild-matter/film-heights.jpg)
+
+- **What** (author-run, unreviewed): the colour of a glint in a clear wing, read as thickness in nanometres. In
+  five cells the film is thinnest in the middle and thicker beside the veins: 166 to 188 nm, or 332 to 373.
+  **One picture in three colours cannot say which, so every line carries both numbers.** A third reading is
+  ruled out.
+- **Test:** a made film comes back within 8 nm where it is thin and 14 where it is thicker, at nine places of
+  ten. Single shots agree with the master to 0.2 nm at the median. Thickness falls with distance from a vein
+  (rank correlation -0.68); with the veins moved it turns to +0.33.
+- **What it refused.** The idea began with the great blue sheet on these wings, taken for interference. The
+  agent refused that: the sheet ignores cells and veins, and no smooth film gives both its blue and its gold
+  edge. It is probably the light's own colour (ARGUED).
+- **Needed:** a field that is a measurement, with a unit, a second reading, and a mask of where it is silent.
+- **Weak:** it speaks for 1.9 % of the wings. Published membranes are about 2,300 nm, so this may be a layer and
+  not the membrane. The camera's colour curves were not measured; a sister model's were used. Veins were typed
+  by hand.
+- **Not new:** thickness from a wing's colours (2011), and the doubt between two readings. Contours on a
+  finished stack with both readings printed: not found.
+- **What would settle it:** one frame with the wing tipped by ten degrees. If the blue stays on the same cells
+  it is the wing's, and the refusal was wrong. A lamp sixty degrees further round would choose between 166 and
+  332.
+
+### The mirror printed with a mirror
+
+![Six moments of the sheet turned: simulated](../../../experiments/agent-toolbox-4/wild-matter/tilt-frames.jpg)
+
+- **What** (author-run, unreviewed): silver goes down first, at the glints alone, and transparent ink over it.
+  So the shine takes the animal's own hue, where clear varnish shines white. A print file exists, with the
+  silver as a spot colour of its own. **The film of the tilt is simulated, and no print was made.**
+- **Needed:** `field(S, 'shine')`, and a page that knows which plate goes down first.
+- **Weak:** the metal lies on 8.6 % of the animal in dots of 0.17 mm, and some foil shops want 0.3. Flat metal
+  flashes in one broad band, and not glint by glint. How ink looks on metal was guessed.
+- **Not new:** metal under colour pictures (2003). Its place taken from measured mirror light: not found.
+- **What would settle it:** a print shop that says what its smallest dot is, and one sheet.
+
+### On the form of two beetles
+
+![A square grid on one beetle, bent until it becomes the other](../../../experiments/agent-toolbox-4/wild-form/plate-2400.jpg)
+
+- **What** (author-run, unreviewed): after D'Arcy Thompson: a grid on the Cyphogastra, bent until it fits the
+  green scarab, held by 114 points on the trunk, 16 of them corners that both have. One line of algebra takes
+  away 56 of 100 parts of the difference. A map shows where the body must swell, the legs lie straight joint by
+  joint, and the small shield breaks the rule of all the rest. Nothing in the animals is moved; every line is
+  drawn.
+- **And a passage** from one to the other as a film
+  ([frames](../../../experiments/agent-toolbox-4/wild-form/passage-frames.jpg)). Each frame between is marked
+  *moved*: "no such animal was photographed".
+- **Test:** one hidden bend was read by eye with the key unopened, 0.73 of 100 parts of the length off (3.60
+  with no bend). Forty stronger ones: 1.72 at the median, a third of a square, and 4.2 at the 90 % mark.
+- **Needed:** two bodies with the same names, laid on each other.
+- **Weak:** another fair pairing of the points moves lines by up to 1.7 squares, and the plate prints that. One
+  specimen of each, from above, so pose mixes with anatomy. Nobody who knows beetles checked which parts answer
+  to each other.
+- **Not new:** the grid (1917), and splines since. Form and skin of two insect photographs crossed: not found.
+
+### Through its own eye
+
+![The facets counted, and its own kind at that sight](../../../experiments/agent-toolbox-4/wild-form/through-its-eye-2400.jpg)
+
+- **What** (author-run, unreviewed): the spacing of the facets over the radius of the eye is an angle, 1.21
+  degrees in the left eye and 1.09 in the right, from the finished picture and without a scale. Then the
+  beetle's own kind is shown at that sight, from four distances.
+- **Test:** sixteen made eyes were counted 4 % too low. A trap was caught late: the finder reads about the same
+  spacing in pure grain. Resizing the picture told them apart.
+- **Weak:** the range is 0.83 to 1.34 degrees, since the eye is no true ball. That a facet sees just what lies
+  between two is ARGUED. The colours are the camera's.
+- **Not new:** the formula, a tool that counts facets, pictures at an animal's sight. All of it from one
+  finished picture: one search, no match.
+
+### Two answers a pixel
+
+![Two crossed wings together, the upper one alone, the lower one alone](../../../experiments/agent-toolbox-4/wild-peel/peel-wings.jpg)
+
+- **What** (author-run, unreviewed): where two clear wings cross, the upper alone and the lower alone, computed
+  from all 151 planes. A film draws the upper wing aside, marked "computed and moved". A [cut through both
+  wings](../../../experiments/agent-toolbox-4/wild-peel/section.jpg) comes from focus alone.
+- **Test:** real planes of one wing were added to real planes of the other, 26 planes apart, and parted again.
+  Detail of the lower wing left in the picture of the upper:
+
+| Size of detail | A usual merge | Peeled |
+| --- | --- | --- |
+| up to 16 px | 85 to 100 % | 0 to 5 % |
+| 16 to 32 px | 106 % | 24 % |
+| 32 to 64 px | 108 % | 43 % |
+
+- **That test's blind side:** its depths were given, not found, and the usual merge is the agent's own in
+  Python, not the engine's. On the real crossing nine planes were hidden, and two surfaces foretold three of
+  them at 0.85 to 0.89; one surface does so only near its own depth.
+- **The cheap half:** below 4 px one well chosen plane for each surface does as well, with no solver.
+- **Needed:** `fold(w, surfaces=2)`, and the mark *parted*.
+- **Weak:** glints leave dark spots and coloured halos, the first thing to mend. Smooth light wider than about
+  50 px could be either wing's and is left out of both. It fails under the bright blue sheet. The outlines were
+  typed by hand. Check each vein in a single plane before you name a species by it.
+- **Not new:** the idea dates from 2000. In a stacker: not found, from summaries only.
+
+### A beetle cut in light
+
+![The computed sheet: nothing was cut](../../../experiments/agent-toolbox-4/wild-frontier/cut-in-light-2400.jpg)
+
+- **What** (author-run, unreviewed): a cutting file of 9,000 grooves for a black sheet. Each groove shines at
+  one point that moves with the eye, so the Cyphogastra hangs behind the sheet at its captured depth, drawn by
+  glints alone. No glasses, no screen. **Computed only: no sheet was cut.**
+- **Test:** two computed eyes that know only the file find each glint 0.21 mm from its planned depth at the
+  median. With depths dealt out by chance the agreement is gone. The same law of reflection made the lines and
+  read them, so this proves the geometry and not the material.
+- **Needed:** `field(S, 'depth')`, `field(S, 'shine')`, a file of paths.
+- **Weak:** in the densest places a line 0.1 mm wide would cut 98 % of the surface, and the black may turn grey.
+  One lamp and a dark room. Colours need a printed film on top. The height was set by eye.
+- **Not new:** scratch holograms are old, by hand and from computer models; the makers of one such method hold a
+  patent, US 9588489, "to be read before one is sold". Of an insect, or from a focus stack: not found in three
+  searches.
+- **What would settle it:** an evening with a compass of two steel points, a square of black acrylic, one bare
+  lamp, and [one printed page](../../../experiments/agent-toolbox-4/wild-frontier/compass-a4.pdf).
+
+### Further out
+
+The same agent ranked twenty-five inventions ([all of
+them](../../../experiments/agent-toolbox-4/wild-frontier.md#2-twenty-five-ranked)). Its first is the beetle cut
+in light. The next six are ideas and nothing more:
+
+| Idea | What would try it |
+| --- | --- |
+| **The hidden hand:** light turning left less light turning right, a picture that no eye has seen | Cinema glasses of the circular kind, and the green scarab under a lamp with no filter. Shut one eye, then the other: does it go dark in one? |
+| **The lamp follows the focus:** each plane has its own lamp, in one pass. Two patents lie near | Thirty planes of one wing case; the lamp changes at the fifteenth |
+| **The beetle in its own physics:** the grooves in titanium, coloured by voltage, with no pigment | One strip with twenty grooves: does a rainbow walk? |
+| **The inner light:** a second pass lit from behind, as a layer with a handle | One lamp behind it in place of in front, the same pose |
+| **Choose before the shutter:** a few planes under each of six lights, developed as sketches. One tap, and only that light is shot in full | The next beetle: is the tap still right when the full picture is there? |
+| **Show me with a torch:** a hand waves a lamp and stops, and the agent reads from the glints where it stood | A torch at a measured place, and a small steel ball: within 5 degrees? |
+
+**The notes of the second wave,** each with ten ideas or more, its searches and its doubts:
+[stars](../../../experiments/agent-toolbox-4/wild-stars.md),
+[eyes](../../../experiments/agent-toolbox-4/wild-eyes.md),
+[matter](../../../experiments/agent-toolbox-4/wild-matter.md),
+[form](../../../experiments/agent-toolbox-4/wild-form.md),
+[peel](../../../experiments/agent-toolbox-4/wild-peel.md),
+[frontier](../../../experiments/agent-toolbox-4/wild-frontier.md).

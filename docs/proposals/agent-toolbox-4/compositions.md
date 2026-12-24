@@ -79,6 +79,7 @@ A function that gets a pen, `g`, may draw anything on its pane. No tool of the s
 | --- | --- |
 | `g.line(points, ...)` | a list of `x, y`; `width=0.1`, `colour='amber'`, `dash=None`, `closed=False`, `ends=None` or `'arrow'` |
 | `g.area(where, ...)` | points, or a mask; `colour=`, `strength=0.3`; `values=` with an array makes a heat map |
+| `g.contours(field, every=10)` | lines of equal value, each with its number, or both numbers; broken where the field is silent |
 | `g.words(text, at, ...)` | `size=8` in points, `face='serif'` or `'narrow'`, `colour=`, `turn=0`, `source=` |
 | `g.picture(what, box, ...)` | an array, a version or a place: `at=`, `size=`, `zoom=` |
 | `g.behind(where, ...)` | the light under the pane: `gain=`, `tint=`. So a highlight lifts, dims or tints without touching the photograph |
@@ -180,6 +181,8 @@ tab already lists regions, repairs, notes, dust, ground and bar, each with an ey
 | film | frames by script: an animal taken apart, a stack as lines |
 | paths for a cutter or a pen, `out='lines.svg'` | written by script, not cut |
 | two plates for one print, ink and clear varnish, `plates={'varnish': shine}` | [an idea](inventions.md#two-plates-for-one-print); nothing printed |
+| a plate of silver under the ink, `plates={'silver': shine}, under=True` | a print file was written; [nothing printed](inventions.md#the-mirror-printed-with-a-mirror) |
+| grooves for a sheet that shows depth, `out='grooves.svg'` | computed, and tested on the file; [nothing cut](inventions.md#a-beetle-cut-in-light) |
 | HDR | *a guess* |
 
 `out=` ends in `.tiff`, `.pdf`, `.html`, `.svg`, `.psd` or, one day, `.mp4`. In a PDF the fonts are the PC's own
