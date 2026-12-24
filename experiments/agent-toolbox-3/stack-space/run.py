@@ -9,7 +9,6 @@ import cv2
 import numpy as np
 
 import ask
-import look
 import refocus as R
 import weave as W
 

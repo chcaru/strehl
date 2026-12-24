@@ -4,7 +4,6 @@ import sys
 import cv2
 import numpy as np
 
-import look
 import sheet
 
 s = sys.argv[1]

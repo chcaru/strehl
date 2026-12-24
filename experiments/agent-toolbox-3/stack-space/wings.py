@@ -5,13 +5,11 @@
 Writes render/dragonfly-{near,far}.npy (the overlap, colours of the camera) and prints how well the two layers explain every plane.
 """
 import json
-import sys
 
 import cv2
 import numpy as np
 from scipy import ndimage
 
-import ask
 import unmix
 import weave as W
 
