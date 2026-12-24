@@ -73,17 +73,19 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         raise FileNotFoundError(f'{store}: name a folder for windows, store=... or BENCH_STORE')
     stack = pathlib.Path(stack).resolve()
     x, y = (int(round(v)) for v in at)
-    place = [x - size // 2, y - size // 2, size, size, turn % 4]
+    place = [x - size // 2, y - size // 2, size, size]
+    if min(place) < 0:
+        raise ValueError(f'a window of {size} round {x}, {y} reaches outside the picture')
     switches = RENDER | (switches or {})
     files = [(p.name, p.stat().st_size, p.stat().st_mtime_ns)
              for p in sorted(stack.iterdir()) if p.is_file()]
-    asked = json.dumps([_sha(program.read_bytes()), str(stack), files, place, switches,
+    asked = json.dumps([_sha(program.read_bytes()), str(stack), files, place, turn, switches,
                         _sha(pathlib.Path(map).read_bytes()) if map else None])
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
     if note.is_file():
         kept = store / json.loads(note.read_text())['kept']
         if (kept / 'window.json').is_file():
-            return Window(kept, program, store, turn)
+            return _placed(Window(kept, program, store, turn), place)
     work = pathlib.Path(tempfile.mkdtemp(prefix='fill-', dir=store))
     try:
         paths = {}
@@ -92,7 +94,8 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
             paths = {'STREHL_WARPMAP': str(work / 'map.txt')}
         said = _run([program, 'stack', stack, '--merge', 'pyramid', '--srgb',
                      '--out', work / 'photo.tiff', '--linear-master', work / 'master.tiff',
-                     '--keep-window', ','.join(str(v) for v in place), '--window-store', store],
+                     '--keep-window', ','.join(str(v) for v in place + [turn % 4]),
+                     '--window-store', store],
                     _environment(work, switches | PACE | paths), store / 'last-fill.log')
         line = next(s for s in said.splitlines() if s.startswith('kept window     : '))
         kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
@@ -100,7 +103,14 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         shutil.rmtree(work, ignore_errors=True)
     note.parent.mkdir(exist_ok=True)
     note.write_text(json.dumps({'kept': kept.name, 'stack': str(stack), 'place': place}))
-    return Window(kept, program, store, turn)
+    return _placed(Window(kept, program, store, turn), place)
+
+
+def _placed(w, place):
+    """`w` at an upright place: two places near each other share what was kept."""
+    size = w._size[::-1] if w.turn % 2 else w._size
+    w._place = list(_upright(place, size, -w.turn))
+    return w
 
 
 class Window:
@@ -117,7 +127,7 @@ class Window:
         self.frames = self.about['frames']
         self.numbers = [f['plane'] for f in self.frames]
         self.sizes = [2 << k for k in range(len(self.about['thresholds']) + 1)]
-        self.recipe = {k: v for k, v in self.about['switches'].items()}
+        self.recipe = dict(self.about['recipe'])
 
     @property
     def wide(self):

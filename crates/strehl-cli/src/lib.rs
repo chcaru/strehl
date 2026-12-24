@@ -436,8 +436,9 @@ enum Command {
         sensor_master_placebo: bool,
         /// Bench instrument: also keep the placed planes of one place, given as
         /// X,Y,W,H in pixels of the master as it lies on disk, for `strehl
-        /// window` to merge again. The picture is the same. No promise of speed.
-        #[arg(long, value_name = "X,Y,W,H", requires = "window_store", requires = "out")]
+        /// window` to merge again. A fifth number gives the place in the picture
+        /// turned that many quarters to the left. No promise of speed.
+        #[arg(long, value_name = "X,Y,W,H[,TURN]", requires = "window_store", requires = "out")]
         keep_window: Option<String>,
         /// The folder kept windows are put in, each under its own key.
         #[arg(long, value_name = "DIR", requires = "keep_window")]

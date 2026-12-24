@@ -64,6 +64,21 @@ fn the_rectangle_holds_the_place_its_border_and_the_corner_rule() {
 }
 
 #[test]
+fn a_turned_place_lies_where_the_picture_shows_it() {
+    let g = geometry(4752, 3168);
+    let at = [4368, 3295, 800, 700];
+    assert_eq!(lying(at, 0, g), Some(at));
+    // Upright pixel (x, y) is the file's (9503 - y, x), one turn to the left.
+    assert_eq!(lying(at, 1, g), Some([9504 - 3295 - 700, 4368, 700, 800]));
+    assert_eq!(
+        lying(at, 2, g),
+        Some([9504 - 4368 - 800, 6336 - 3295 - 700, 800, 700])
+    );
+    assert_eq!(lying(at, 3, g), Some([3295, 6336 - 4368 - 800, 700, 800]));
+    assert_eq!(lying([0, 9000, 800, 800], 1, g), None);
+}
+
+#[test]
 fn every_stage_is_a_switch_a_window_takes() {
     use clap::ValueEnum as _;
     for stage in Stage::value_variants() {

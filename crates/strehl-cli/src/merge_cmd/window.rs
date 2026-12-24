@@ -72,8 +72,10 @@ const FOLDABLE: [&str; 15] = [
 
 /// What `--keep-window` and `--window-store` asked for.
 struct Asked {
-    /// `[x, y, w, h]` in pixels of the master file, as it lies on disk.
+    /// `[x, y, w, h]` in pixels of the full-size picture, turned `turn` quarters
+    /// to the left from how the master file lies on disk.
     place: [usize; 4],
+    turn: usize,
     store: PathBuf,
 }
 
@@ -101,12 +103,26 @@ fn locked<T>(m: &'static Mutex<Option<T>>) -> std::sync::MutexGuard<'static, Opt
 /// `--keep-window X,Y,W,H --window-store DIR`.
 pub(crate) fn ask(place: &str, store: PathBuf) -> Result<()> {
     let numbers: Option<Vec<usize>> = place.split(',').map(|n| n.trim().parse().ok()).collect();
-    let place = numbers
-        .and_then(|n| <[usize; 4]>::try_from(n).ok())
-        .filter(|p| p[2] > 0 && p[3] > 0)
-        .with_context(|| format!("--keep-window {place:?} is not X,Y,W,H in master pixels"))?;
-    *locked(&ASKED) = Some(Asked { place, store });
+    let (place, turn) = match numbers.as_deref() {
+        Some(&[x, y, w, h]) if w > 0 && h > 0 => ([x, y, w, h], 0),
+        Some(&[x, y, w, h, turn]) if w > 0 && h > 0 && turn < 4 => ([x, y, w, h], turn),
+        _ => bail!("--keep-window {place:?} is not X,Y,W,H or X,Y,W,H,TURN (0 to 3) in pixels"),
+    };
+    *locked(&ASKED) = Some(Asked { place, turn, store });
     Ok(())
+}
+
+/// A place in the picture turned `turn` quarters to the left, as it lies in the
+/// master file; `None` where it reaches outside.
+fn lying([x, y, w, h]: [usize; 4], turn: usize, g: PlaneGeometry) -> Option<[usize; 4]> {
+    let from = |whole: usize, at: usize, len: usize| (2 * whole).checked_sub(at + len);
+    let (across, down) = (g.width, g.height);
+    Some(match turn {
+        1 => [from(across, y, h)?, x, h, w],
+        2 => [from(across, x, w)?, from(down, y, h)?, w, h],
+        3 => [y, from(down, x, w)?, h, w],
+        _ => [x, y, w, h],
+    })
 }
 
 /// The rectangle to keep, in merge samples, for a place in master pixels.
@@ -176,7 +192,10 @@ pub(super) fn begin(pass: &Pass) -> Result<Option<Filling>> {
         bail!("--keep-window is not possible here: {why}");
     }
     let g = pass.domain.analysis();
-    let rect = rect_round(asked.place, g)?;
+    let place = lying(asked.place, asked.turn, g).with_context(|| {
+        format!("--keep-window: {:?} is not inside the picture", asked.place)
+    })?;
+    let rect = rect_round(place, g)?;
     let build = crate::pixel_shift_cmd::build_identity()
         .context("--keep-window: the running program cannot be read, so nothing could be kept")?;
     let planes = colour_carry::band_planes();
@@ -228,7 +247,8 @@ pub(super) fn begin(pass: &Pass) -> Result<Option<Filling>> {
     }
     let key = sha256(keyed.to_string().as_bytes());
     head["key"] = json!(key);
-    head["place"] = json!(asked.place);
+    head["place"] = json!(place);
+    head["recipe"] = json!(merge_switches(&head));
     let kept = asked.store.join(&key[..24]);
     if kept.join("window.json").is_file() {
         eprintln!("kept window     : {} (kept already)", kept.display());
@@ -563,6 +583,17 @@ pub(crate) struct WindowArgs {
 /// `STREHL_*` names this fold keeps from the process: none that acts on samples.
 const INHERITED: &str = "STREHL_CACHE_DIR";
 
+type Recipe = std::collections::BTreeMap<String, String>;
+
+/// Of the switches a window was filled under, those a fold of it takes.
+fn merge_switches(head: &Value) -> Recipe {
+    let filled = head["switches"].as_object().into_iter().flatten();
+    filled
+        .filter(|(n, _)| FOLDABLE.contains(&n.as_str()))
+        .map(|(n, v)| (n.clone(), v.as_str().unwrap_or_default().to_owned()))
+        .collect()
+}
+
 /// The switches in force and the ones dropped, for the result's record.
 static RECIPE: Mutex<Option<Value>> = Mutex::new(None);
 
@@ -572,12 +603,9 @@ static RECIPE: Mutex<Option<Value>> = Mutex::new(None);
 /// Call once at the start of the process, before any other thread exists.
 pub(crate) unsafe fn set_recipe(args: &WindowArgs) -> Result<()> {
     let head = read_head(&args.kept)?;
-    let mut recipe: std::collections::BTreeMap<String, String> = Default::default();
+    let mut recipe = Recipe::new();
     if args.as_filled {
-        let filled = head["switches"].as_object().into_iter().flatten();
-        for (name, v) in filled.filter(|(n, _)| FOLDABLE.contains(&n.as_str())) {
-            recipe.insert(name.clone(), v.as_str().unwrap_or_default().to_owned());
-        }
+        recipe = merge_switches(&head);
     }
     for pair in &args.set {
         let (name, value) = pair

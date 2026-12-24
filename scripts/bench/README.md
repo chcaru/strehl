@@ -39,8 +39,8 @@ export has other addresses: read yours off the full-size master.
 white balance): before the glint layer, the restoration, the colour smoothing and the tone. Compare
 them with each other, not with a finished picture.
 
-**The recipe** is the whole list of switches that differ from the engine's defaults, given in
-the call. Nothing is taken from your shell. A switch that a window cannot honour is refused with the
+**The recipe** is the whole list of the merge's switches that differ from the engine's defaults;
+`w.recipe` is the list the window was filled under. Nothing is taken from your shell. A switch that a window cannot honour is refused with the
 reason; so is one that changes how planes are placed, because that needs a new fill.
 
 **Stages that can be taken out**: `gate`, `clamp`, `lift`, `pooled` (evidence pooled over the
