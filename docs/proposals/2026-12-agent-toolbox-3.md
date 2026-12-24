@@ -28,17 +28,32 @@ It has four layers. The first two matter most.
 
 Undo and trust need no procedure, because a picture that is a program can be run again and stepped back.
 Each picture also carries a word for where its light came from. The machine proposes it and still gets it
-wrong (section 7).
-
-Here is what it makes. All of it is from your own stacks.
+wrong (section 7). What follows is made from your own stacks.
 
 ## 2. The gallery
 
 Each picture has its program. `RAN AS PRINTED` means that this very text made the picture. `RETOLD` means
-the same steps in the words of section 4, which nothing reads yet; the link leads to the script that ran.
+the same steps in the words of section 4, which nothing reads yet; the named script is what ran.
 **@@COUNT@@ of 12 ran as printed.** *Italics* give the honesty word of section 7, set by hand.
 
-@@STAGE@@
+### 1. Focus, chosen after the capture
+![Left: today, everything sharp. Right: the back sharp, the face and feet dissolving](agent-toolbox-3/gallery/focus-chosen.jpg)
+
+One capture, two photographs. On the right the back is sharp and the rest falls away as a lens would let it.
+No blur was computed: the stack already holds each scale out of focus, and the program asks for that plane.
+*Chosen: every bit of it is captured light.*
+
+```python
+# RETOLD from stack-space/run.py, the wish named "stage"
+d    = field('depth')
+away = 152 - d                                                  # how far from plane 152
+soft = sign(away) * high(abs(away) - 12, 0)                     # the first 12 each way are kept sharp
+take = spread(d + soft, by=blur)                                # soft things in front reach over others
+picture = fold(vote=lambda h, w: w * (soft == 0), share=lambda h: bell(h.plane - take))
+```
+
+*Wrong here:* small purple specks at one seam. *In a product:* the same or finer; this is a half-size
+prototype, and no engine has rendered it yet. *Needs:* the fold port.@@FOCUSRAN@@
 
 ### 2. The black beetle comes out of its black
 ![Left: today's Develop, two green patches on black. Right: the whole beetle](agent-toolbox-3/gallery/black-beetle.jpg)
@@ -98,10 +113,10 @@ this lens blurs, explain all the planes at once. *Mixed in the overlap. The empt
 
 ```python
 # RETOLD from stack-space/unmix.py and wings.py
-near, far = field('depth', peaks=2)                             # two surfaces at one place, by depth
-blur  = measure(planes, 'disc radius a plane')                  # 0.434 half-size px a plane, from the stack itself
-a, b  = sums(unmix, surfaces=(near, far), lens=blur)            # five sums a frequency; the stack is not kept
-picture = where(outline('far wing'), b, light) * outline('far wing')
+far, near = field('depth', peaks=2)                             # two surfaces at one place, by depth
+blur = measure(planes, 'disc radius a plane')                   # 0.434 half-size px, from the stack itself
+a, b = sums(unmix, surfaces=(far, near), lens=blur)             # five sums a frequency; no stack is kept
+picture = where(overlap, a, light) * outline('far wing')        # the middle panel; b gives the right one
 ```
 
 *Wrong here:* rings and holes round bright glints. A fifth of a far rib stays in the near wing. The outlines
@@ -115,7 +130,7 @@ Then a low evening light is laid over it, with the shadows that the animal's own
 light is added, and each pixel keeps its colour.
 
 ```python
-# RAN AS PRINTED (from language/ran-as-printed/even-light.py) on three pieces at full size. Handed in: the outline
+# RAN AS PRINTED on three full-size pieces (language/ran-as-printed/even-light.py). Handed in: the outline
 wide = around(l, core, 9.0)                             # the light that fell there, in stops, cells of 16 px
 hot  = high(around(l, core, 1.8) - wide - 1.0, 0.0)     # the lamps' own broad patches
 gain = bell(carried(clip(usual + 1.0 - wide, -6.0, 5.0) - hot, m), 0.7, 3)
@@ -284,37 +299,32 @@ stack. `light` is the finished stack in linear light, or in a `fold` the light o
 *Cost:* instant; region (under a second); picture (seconds); render (reads the stack); retake.
 *Tonight* says what an agent can do with today's Strehl, scripts beside it, and nothing built.
 
-| Word | What it is | Cost | Honesty | Tonight |
-| --- | --- | --- | --- | --- |
-| | *The eye* | | | |
-| **`look`** | Any place, any size, a mask over it, two states side by side. Says *quick* or *true* | instant; true costs more | none | A crop viewer over the master. The desktop gives 1,024 px at most, and no mask |
-| **`measure`** | A number read off a masked place, **written down**, so that it does not move when something else does: lightness, spread, share burnt out, noise | region | none | With numpy on the master |
-| `handle` | A number in a program that a person may turn. A clock may turn it too: that is a film | instant | none | Needs the session |
-| | *The fields* | | | |
-| **`field`** | An array out, or an array in. Out: `light`, `depth`, `trust` (how clear the focus peak was), `noise`, `sharp`, `winner`, `planes` of a rectangle. In: a mask, a gain, light | instant to a region | what the code did | `light`, `depth`, `trust` as files; `noise` as a formula; `planes` by decoding RAWs. Needs the port for `winner` |
-| **`subject`** | What is animal and what is ground: from where some plane was sharp, then from light at the rim | picture | none | With the depth file, as in the note `language` |
-| `form` | The depth made a surface: height, outline, which way each place faces, what a mirror there would see | picture | none | Yes, a script |
-| `ruler` | How many µm a pixel and a plane are, each with its error. Every view carries one | instant | none | By hand; wants one slide |
-| | *The ports* | | | |
-| **`fold`** | The stack made into the picture you ask for. Three small functions: `light` (change a plane's light), `vote` (which planes draw this place, at this size of detail), `share` (who fills in where nothing is sharp). A second fold may use what a first one answered | render, or a window in about a second | chosen | Needs the port. A script over decoded planes does it slowly |
-| `sums` | The program keeps a few running sums of its own over the planes, and finishes once. `unmix`, two surfaces at one place, is its first use | render | mixed | On crops, with a script |
-| `move` | Reads light from another place: turns the animal, shifts each plane for another viewpoint, lays one stack on another, puts a part where it is missing | instant; inside the fold a render | moved | Yes on a master. One shift and scale a plane by the placement file |
-| `gain` | Makes places lighter or darker, colour kept, **before** Develop's tone curve | instant | toned | Into a master file, not into Develop |
-| `medium` | What the picture is shown on: screen, HDR, paper. Bends the brightest light and purest colour into it, always rising, never cut | instant | toned | In a script |
-| | *The words* | | | |
-| **`like`** | "Places like these, not those": a few touches in, a mask out, and its reasons in words | picture | none | Yes, a script |
-| **`things`** | Every pit, scale, hair, flake and glint as a thing with a size in µm, a light, a colour, a crisp or soft edge. Pick, count, dim, lay out | picture, then instant | none | Yes, a script. Not sayable in the small grammar: it comes in as an array |
-| `sizes` | Takes light apart by the size of its detail and puts it back. Contrast of one size; grain apart from light; detail held to its noise | instant | toned | Yes |
-| **`aim`** | Says what must become true ("skin at lightness 12, mirrors stay brightest"). A solver finds the handles and names the wish that cannot be met | about a second | toned | Yes, a script |
-| `hue` | Draws colours together, or slides them, or makes them richer | instant | toned | Yes |
-| `reach` | Whether a place sees a lamp, the sky, or stands in the animal's own shadow; on the animal or on a sheet below it | region | none; a shadow on a sheet is drawn | Yes, a script |
-| `shine` | What a mirror-like shell would send to the lens from a lamp or surrounding you choose | region | added | Yes, a script |
-| `trace` | Puts a rough stroke exactly on the vein, hair or joint, and gives that part its own coordinates | instant | none | Yes, a script |
-| `fill` | Covers a hole: with the grain of the nearest place that agrees, on the light of this place. Keeps what it took off | region | drawn | Yes, a script |
-| `view` | Any program through a frame, at "ten times life size" or "31 mm across" | region | none | Yes, a script |
-| `sheet` | Lays views out: a contact sheet of variants, a museum plate, a film. Bars, frames and labels hang on the animal, not on the page | picture | views as they are; marks drawn | Yes, a script |
-| | *The world* | | | |
-| `ask` | A request that a person or the rig can act on, with a picture of what it buys (section 6) | retake | none until answered | As a sentence |
+| Word | Layer | What it is | Cost | Honesty | Tonight |
+| --- | --- | --- | --- | --- | --- |
+| **`look`** | eye | Any place, any size, a mask over it, two states side by side. Says *quick* or *true* | instant; true costs more | none | A crop viewer over the master. The desktop gives 1,024 px at most, and no mask |
+| **`measure`** | eye | A number read off a masked place, **written down**, so that it does not move when something else does: lightness, spread, share burnt out, noise | region | none | With numpy on the master |
+| `handle` | eye | A number in a program that a person may turn. A clock may turn it too: that is a film | instant | none | Needs the session |
+| **`field`** | fields | An array out, or an array in. Out: `light`, `depth`, `trust` (how clear the focus peak was), `noise`, `sharp`, `winner`, `planes` of a rectangle. In: a mask, a gain, light | instant to a region | what the code did | `light`, `depth`, `trust` as files; `noise` as a formula; `planes` by decoding RAWs. Needs the port for `winner` |
+| **`subject`** | fields | What is animal and what is ground: from where some plane was sharp, then from light at the rim | picture | none | With the depth file, as in the note `language` |
+| `form` | fields | The depth made a surface: height, outline, which way each place faces, what a mirror there would see | picture | none | Yes, a script |
+| `ruler` | fields | How many µm a pixel and a plane are, each with its error. Every view carries one | instant | none | By hand; wants one slide |
+| **`fold`** | ports | The stack made into the picture you ask for. Three small functions: `light` (change a plane's light), `vote` (which planes draw this place, at this size of detail), `share` (who fills in where nothing is sharp). A second fold may use what a first one answered | render, or a window in about a second | chosen | Needs the port. A script over decoded planes does it slowly |
+| `sums` | ports | The program keeps a few running sums of its own over the planes, and finishes once. `unmix`, two surfaces at one place, is its first use | render | mixed | On crops, with a script |
+| `move` | ports | Reads light from another place: turns the animal, shifts each plane for another viewpoint, lays one stack on another, puts a part where it is missing | instant; inside the fold a render | moved | Yes on a master. One shift and scale a plane by the placement file |
+| `gain` | ports | Makes places lighter or darker, colour kept, **before** Develop's tone curve | instant | toned | Into a master file, not into Develop |
+| `medium` | ports | What the picture is shown on: screen, HDR, paper. Bends the brightest light and purest colour into it, always rising, never cut | instant | toned | In a script |
+| **`like`** | words | "Places like these, not those": a few touches in, a mask out, and its reasons in words | picture | none | Yes, a script |
+| **`things`** | words | Every pit, scale, hair, flake and glint as a thing with a size in µm, a light, a colour, a crisp or soft edge. Pick, count, dim, lay out | picture, then instant | none | Yes, a script. Not sayable in the small grammar: it comes in as an array |
+| `sizes` | words | Takes light apart by the size of its detail and puts it back. Contrast of one size; grain apart from light; detail held to its noise | instant | toned | Yes |
+| **`aim`** | words | Says what must become true ("skin at lightness 12, mirrors stay brightest"). A solver finds the handles and names the wish that cannot be met | about a second | toned | Yes, a script |
+| `hue` | words | Draws colours together, or slides them, or makes them richer | instant | toned | Yes |
+| `reach` | words | Whether a place sees a lamp, the sky, or stands in the animal's own shadow; on the animal or on a sheet below it | region | none; a shadow on a sheet is drawn | Yes, a script |
+| `shine` | words | What a mirror-like shell would send to the lens from a lamp or surrounding you choose | region | added | Yes, a script |
+| `trace` | words | Puts a rough stroke exactly on the vein, hair or joint, and gives that part its own coordinates | instant | none | Yes, a script |
+| `fill` | words | Covers a hole: with the grain of the nearest place that agrees, on the light of this place. Keeps what it took off | region | drawn | Yes, a script |
+| `view` | words | Any program through a frame, at "ten times life size" or "31 mm across" | region | none | Yes, a script |
+| `sheet` | words | Lays views out: a contact sheet of variants, a museum plate, a film. Bars, frames and labels hang on the animal, not on the page | picture | views as they are; marks drawn | Yes, a script |
+| `ask` | you | A request that a person or the rig can act on, with a picture of what it buys (section 6) | retake | none until answered | As a sentence |
 
 **Three things that a table cannot say.**
 - `trust` is not truth. On a shiny shell the depth from the odd planes and from the even planes agree at
@@ -359,8 +369,8 @@ down, and what it asks the world for.
 - **Point and say.** "Darker here." The session can already read a program backwards: at a clicked place it
   says how far each handle moves it (`language`, *The hardest unknown*; ran in the prototype). Whether three
   such clicks give a picture you would keep is not known.
-- **Paint.** A stroke is a field like any other. It can be a mask, a wish for light, or a path.
-- **Take a step out, or put one back.** Each line of the program is a step with its own switch.
+- **Paint, or take a step out.** A stroke is a field like any other: a mask, a wish for light, a path. Each
+  line of the program has its own switch.
 - **Choose.** "Between the first and the last." A sheet of variants must differ by about five codes of 255,
   or the eye guesses (`eye-and-hand`, 2; MEASURED on one judge).
 - **Carry it over.** A program travels to the next beetle, but its numbers do not: one text saved the black
@@ -501,7 +511,8 @@ Said once, plainly. Each line is a result, not a plan.
 - **A lantern under the beetle failed as a program inside the fold.** Lighting the deep planes six times
   also lit the wide blurred discs of the two big glints: a halo, and red legs. A plain gain by the depth map
   looks better. The rule learned: a light that differs between planes must also say, by `share` and `vote`,
-  which planes carry the broad tones (`engine-ports`).@@CHECK@@
+  which planes carry the broad tones (`engine-ports`, 4). "Only the hairs" failed
+  too: a plane is not a layer, and the shell is in every plane, out of focus.@@CHECK@@
 
 **The pictures themselves**
 - **All agents' pictures are weaker at full size** than as a whole, and none should be printed large as it
@@ -570,10 +581,10 @@ every bit, and a fresh agent makes a picture with it and writes down fewer frict
 
 | Port | Unlocks | You see | Size | Must be measured first |
 | --- | --- | --- | --- | --- |
-| **8. The fold program**: `light`, `vote`, `share`, and fields by name | Focus as a choice, a light under the animal, colour by depth, pearls in one render | Pictures 1 and 3, on any stack | The prototype: 60 lines in the engine's files, about 700 new | That restoration and glint layer obey the vote (today they do not); the same functions on the processor's fold, or a plain refusal there |
+| **8. The fold program**: `light`, `vote`, `share`, and fields by name | Focus as a choice, a glow of captured light, pearls in one render, a new merge as a text | Pictures 1 and 3, on any stack | The prototype: 60 lines in the engine's files, about 700 new | That restoration and glint layer obey the vote (today they do not); the same functions on the processor's fold, or a plain refusal there |
 | **9. The window**: the placed planes of a rectangle kept, the fold run again on them alone | Trying an idea on the *stack* as fast as on a picture | A handle on depth of focus that answers while you turn it | 12.6 MB a plane for 1024 x 1024 px | That a window equals the same place in the full render |
 | **10. A gain, a mask and a layer inside Develop**, before its tone curve; a drawn-share page beside the light | `gain`, `medium`, `fill`, pictures 6, 9 and 10 under your own Develop | White placed by the animal; the dust line; an outline that shows black legs | A mask is 60 MB at 8 bit | Off equals today's bytes; preview equals export |
-| **11. Several pictures from one pass** | Hairs apart from shell; sharp and soft and lit from below, all in register | A rim light on the hairs only | 3.6 GB on the card each, about 11 ms a plane | That it fits beside the restoration on this card |
+| **11. Several pictures from one pass** | Sharp, soft and glowing versions, all in register | A sheet of six looks, or a focus pull, from one reading of the files | 3.6 GB on the card each, about 11 ms a plane | That it fits beside the restoration on this card |
 | **12. Own running sums** | `sums`: two wings, one behind the other, as two pictures | Picture 5 on a whole wing | About 60 MB for each number a program keeps; a transform of small tiles, a new kernel | How much of each layer is truly known |
 | **13. Placement as a field** | A bend that is no plain shift or scale: a turn, a hair laid straight | A beetle that turns, made by the fold | A few kB a plane | The lens's own limit: past it each scale becomes a streak |
 | **14. A pass number on every plane** | Lamps and exposures as faders after the capture | Light painted at night over the lamps you had | The extra planes' decoding, and your night | The four lamp frames first |
@@ -620,12 +631,9 @@ crosses from one stack into a closer one with a true bar.
 Labels: MEASURED (a number from a command named in the note), VERIFIED (read in code or a source), DERIVED,
 ARGUED, UNVERIFIED. Unless a line says otherwise, numbers here are MEASURED by the author of the note named.
 
-[language](agent-toolbox-3/language.md): the grammar in two pages.
-[stack-space](agent-toolbox-3/stack-space.md): focus as a choice, two surfaces at one place.
-[form-and-light](agent-toolbox-3/form-and-light.md): from depth to lamps.
-[material](agent-toolbox-3/material.md): things, and the test of the turning colour.
-[tone-and-colour](agent-toolbox-3/tone-and-colour.md): say what must be true; noise as the limit.
-[plate-and-motion](agent-toolbox-3/plate-and-motion.md): the ruler, sheets, films.
-[drawing](agent-toolbox-3/drawing.md): form, grain and light, each from its own witness; which models could
-ship. [eye-and-hand](agent-toolbox-3/eye-and-hand.md): the experiment and its 88 frictions.
-[engine-ports](agent-toolbox-3/engine-ports.md): the map of the engine, and the port that ran.
+The notes: [language](agent-toolbox-3/language.md), [stack-space](agent-toolbox-3/stack-space.md),
+[form-and-light](agent-toolbox-3/form-and-light.md), [material](agent-toolbox-3/material.md),
+[tone-and-colour](agent-toolbox-3/tone-and-colour.md),
+[plate-and-motion](agent-toolbox-3/plate-and-motion.md), [drawing](agent-toolbox-3/drawing.md),
+[eye-and-hand](agent-toolbox-3/eye-and-hand.md), [engine-ports](agent-toolbox-3/engine-ports.md).
+Open first: `language` for the grammar, `eye-and-hand` for the experiment, `engine-ports` for the engine.
