@@ -46,6 +46,8 @@ const MAX_BYTES: u64 = 512 * 1024 * 1024;
 const MAX_LINE: usize = 16 * 1024 * 1024;
 /// How far back a photograph's settings are looked for among earlier states.
 const LOOK_BACK: u64 = 400;
+/// Names that would read as another hand, or as all of one kind.
+const TAKEN: [&str; 6] = ["agent", "person", "the person", "you", "program", "strehl"];
 /// A step of Develop's own settings. Every other kind is somebody else's to run.
 const SETTINGS: &str = "settings";
 
@@ -183,7 +185,8 @@ pub struct Line {
     /// `undo`: the lines it takes back. `hold`: the steps it holds.
     #[serde(default, skip_serializing_if = "none")]
     pub of: Vec<u64>,
-    /// `keep`: the steps that were on, as ranges, both ends in.
+    /// `keep`: the steps that were on, as ranges, both ends in. A step that was
+    /// found on disk: the steps that lay under it there.
     #[serde(default, skip_serializing_if = "none")]
     pub pins: Vec<[u64; 2]>,
     /// `keep`: a fingerprint of the settings those steps gave.
@@ -795,8 +798,8 @@ impl History {
         }
         let name = checked(&by.name, "an author")?;
         ensure!(
-            !by.is_agent() || !["agent", "person", "program"].contains(&name.as_str()),
-            "\u{201c}{name}\u{201d} means all of them. Sign with a name of your own"
+            !by.is_agent() || !TAKEN.contains(&name.to_lowercase().as_str()),
+            "\u{201c}{name}\u{201d} means somebody else here. Sign with a name of your own"
         );
         Ok(Author {
             kind: by.kind,
@@ -1376,30 +1379,38 @@ impl History {
     pub fn found(&mut self, settings: &DevelopmentRecipe) -> Result<Option<u64>> {
         let done = self.add(|h| {
             let n = h.last() + 1;
-            let mut nearest: Option<Vec<Change>> = None;
+            let mut nearest: Option<(Vec<Change>, Vec<u64>)> = None;
             let last = h.last();
             let versions = h.lines.iter().filter(|l| l.is("keep"));
             let versions = versions.map(|l| Self::pinned(l).collect::<Vec<u64>>());
-            // First as it stands, then as it began: one of them is the usual case.
-            let earlier = [last, 0]
-                .into_iter()
-                .chain((last.saturating_sub(LOOK_BACK)..last).rev())
+            // What lay there when this was last asked: it may lack steps that were
+            // made here since, and so be no state that the history was ever in.
+            let lay = h
+                .lines
+                .iter()
+                .rfind(|l| l.is("step") && l.by.kind == Hand::Program)
+                .map(|l| Self::pinned(l).chain([l.n]).collect());
+            let earlier = (last.saturating_sub(LOOK_BACK)..=last)
+                .rev()
                 .map(|k| h.standing(0, k, &[]));
-            for steps in earlier.chain(versions) {
+            let first = [lay.unwrap_or_default()].into_iter();
+            for steps in first.chain(earlier).chain(versions) {
                 let changes = h.lay(&steps).0.changes_to(settings, n)?;
                 if changes.is_empty() {
                     return Ok((Vec::new(), Ok(Done::default())));
                 }
-                if nearest.as_ref().is_none_or(|n| changes.len() < n.len()) {
-                    nearest = Some(changes);
+                if nearest.as_ref().is_none_or(|n| changes.len() < n.0.len()) {
+                    nearest = Some((changes, steps));
                 }
             }
+            let (changes, over) = nearest.unwrap_or_default();
             let (now, _) = h.now(0);
             let mut next = now.clone();
             let mut line = Line::new(&Author::strehl("a build without a history"), "step");
             line.kind = SETTINGS.into();
             line.name = "changed in another Strehl".into();
-            line.changes = nearest.unwrap_or_default();
+            line.changes = changes;
+            line.pins = ranges(&over);
             for change in &mut line.changes {
                 change.was = now.at(&change.at);
                 next.apply(change);

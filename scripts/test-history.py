@@ -1,6 +1,7 @@
 """Checks of the history from outside Rust: python scripts/test-history.py, with BENCH_HISTORY naming a built
 strehl-history. Every photograph is a made one in a scratch folder. `python scripts/test-history.py hand <folder>
-<name> <slider> <n>` is one of the two programs of check 10, and `made <folder>` writes the history of check 13."""
+<name> <slider> <n>` is one of the two programs of check 10, `made <folder>` writes the history of check 13, and `read <folder>` prints `S.history()` of
+it."""
 import concurrent.futures
 import json
 import os
@@ -120,9 +121,10 @@ class Checks(unittest.TestCase):
                 h.undo(S, **ask)
         self.assertEqual(person(S, 'begin')['settings']['global']['exposure'], -1.25)
         # The bench cannot sign as a person, whatever it says.
-        S.author = 'the person'
-        with self.assertRaises(h.Refused):
-            h.undo(S, step=1)
+        for name in ('the person', 'Person', 'Strehl'):
+            S.author = name
+            with self.assertRaisesRegex(h.Refused, 'a name of your own'):
+                h.record(S, {'tint': 2})
         with self.assertRaisesRegex(h.Refused, '--person'):
             h._ask(S, 'undo', by={'kind': 'person', 'name': 'the person'})
 
@@ -244,7 +246,8 @@ class Checks(unittest.TestCase):
         got = h.record(S, {'tint': 1})
         self.assertEqual(got.found, 2)
         self.assertEqual((got.settings['glints'], got.settings['global']['contrast']), (0.5, 3))
-        self.assertEqual(S.history()[2].by, 'Strehl')
+        S.history(), S.history()
+        self.assertEqual([r.by for r in S.history()], ['Strehl', 'agent 1', 'Strehl', 'agent 1'])
 
     def test_13_the_last_three_tries(self):
         got = made(self.room.name).history()
@@ -322,6 +325,8 @@ if __name__ == '__main__':
         hand(*sys.argv[2:])
     elif sys.argv[1:2] == ['made']:
         os.makedirs(sys.argv[2], exist_ok=True)
-        print(made(sys.argv[2]).history())
+        made(sys.argv[2])
+    elif sys.argv[1:2] == ['read']:
+        print(Photograph(sys.argv[2]).history())
     else:
         unittest.main(verbosity=2)

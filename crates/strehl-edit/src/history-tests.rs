@@ -1115,6 +1115,27 @@ fn what_an_older_strehl_changed_is_found() {
     // Settings that are only behind are not a change.
     assert_eq!(history.found(&worked_on()).unwrap(), None);
 
+    // Settings that never held an agent's step are found once, not at each look,
+    // and what comes next is measured from them.
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    made(&mut history, &agent(), &turn(|r| r.global.shadows = 20.0));
+    let disk = |contrast: f32| {
+        let mut on_disk = worked_on();
+        on_disk.global.contrast = contrast;
+        on_disk
+    };
+    for (contrast, found) in [(10.0, 2), (12.0, 3), (10.0, 4)] {
+        assert_eq!(history.found(&disk(contrast)).unwrap(), Some(found));
+        for _ in 0..3 {
+            assert_eq!(history.found(&disk(contrast)).unwrap(), None);
+        }
+        let line = history.lines().last().unwrap();
+        assert_eq!(line.changes.len(), 1, "{:?}", line.changes);
+        let global = history.settings(0).unwrap().global;
+        assert_eq!((global.contrast, global.shadows), (contrast, 20.0));
+    }
+
     // Inside the settings the history would cost the photograph its settings.
     let mut inside: Value = serde_json::to_value(&saved).unwrap();
     inside["history"] = json!([]);

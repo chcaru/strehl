@@ -27,7 +27,7 @@ except ImportError:                                 # the help lies on another b
 GRID = 512                                          # a place's cells along each side, as in the model
 SLIDERS = ('exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'vibrance', 'saturation', 'temperature',
            'tint')
-_NOTHING = object()
+_NOTHING = type('Nothing', (), {'__repr__': lambda _: 'no change'})()      # for hold=, where None means let go
 _group = []                                         # the `with step(...)` that is open: [name, why, {photograph: number}]
 
 

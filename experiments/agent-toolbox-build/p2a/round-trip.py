@@ -98,7 +98,12 @@ class Desktop:
         return got.get('error') or 'done'
 
     def close(self):
-        print('   closes:', self.ask('shutdown').get('error') or 'done', '| exit', self.run.wait(60))
+        for _ in range(60):                              # refused while it still saves
+            refused = self.ask('shutdown').get('error')
+            if not refused:
+                break
+            time.sleep(1)
+        print('   closes:', refused or 'done', '| exit', self.run.wait(60))
         self.log.close()
 
 
