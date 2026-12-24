@@ -246,3 +246,43 @@ without perspective is only slanted pictures and needs no new renderer (ARGUED).
 
 **Doubts.** Nothing was run. `lost(at='grid')` over a mix must judge fine detail beside its surround, or every
 glint of the harsh pass counts as lost.
+
+## Last look
+
+**Fit once seven sentences change**, all in S7, the disk and two figures. Read at 22fcce914, 806 lines.
+
+- **My ten** are all made.
+- **S7.** `add_frame` is read rightly for the processor (VERIFIED). It asks more than the page says (1 to 4), and
+  its noise control passes where it should fail (5). The placement fit reads RAW files, so planes come placed.
+- **The disk** figure holds: on the finished Cyphogastra all seven steps changed 1.33 times the picture's pixels,
+  about 0.5 GB at 16 bits (DERIVED from lens F's shares). Two things are not counted (6).
+- **Five figures of `inventions.md` hold:** 18 and 8 of 24; 9,214 things; lines 0.39 planes away; 161 glints
+  within 1 plane; the painted mask, 0.014 and 13 s.
+- **The new primitives** fit. `mirror` and `matte` are sums of two registered masters, once P2 can lay a second
+  pass. `along=` works on the prototype's `w.planes`, inside one window. The hunt needs only the finished file.
+
+**Exact changes (seven).**
+
+1. **`assumptions.md`, 72, after "at each pixel."** "The graphics card takes no such array: it makes its own from
+   the second and third colour plane, the two greens. So a colour picture is cut into the twelve quarter pictures
+   that a four-shot plane is folded as, and the sizes of detail keep their meaning."
+2. **76, noise.** "given at each pixel, and its share left at each size of detail, since a plane that was shifted
+   or came from a phone has smooth noise. Without that share it counts as white, and too much is averaged. The
+   gate's thresholds are then the reckoned ones, not measured on the stack."
+3. **77, a new row.** "colours and white | the caller says which colours they are and which value is white. A RAW
+   file brings both, and a master is written in fixed colours with white at 1."
+4. **78, storage.** Add: "At this size 131 planes of 32-bit colours take 95 GB. Every cache for them hangs on the
+   arrays' own fingerprint, since there is no capture file to name."
+5. **Main text, 760, "done when".** With the noise given too low the merge picks one plane where it should
+   average, and that is still "within their noise": the control passes. A blend is also never the sharp picture
+   at every edge. "From planes that a program wrote, flat ground comes back with the noise of the average of all
+   planes, and detail as sharp as in its sharpest plane. Noise given ten times too low fails the first, ten times
+   too high the second. A Strehl window, handed out with its noise at each size and its thresholds and in again,
+   gives the same merge."
+6. **Main text, 801, after "only changed pixels are kept."** "Not counted: the slow door's 56 GB while it is open,
+   and a stack of your own arrays."
+7. **`evidence.md`, 56.** "about 10 s", not 5: the 5 s were for one of these masters, at 60 megapixels. **57 and
+   143:** 0.7 GB is for 120 megapixels; for these masters 0.36.
+
+**Doubts.** P3's steel ball: at its rim a crossed filter lets some mirror light through (ARGUED), so a good tool
+may miss a twentieth there; judge the ball's middle. Nothing was run.
