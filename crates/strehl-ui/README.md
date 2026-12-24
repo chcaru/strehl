@@ -522,7 +522,7 @@ edits are kept for recovery.
 
 **Where the key takes the subject.** The ground key judges light, so it can take a
 dark part of the subject with the ground. Draw a region inside that part (**Region**,
-**Lasso**), select it, and in **Backdrop**, beside **Measure again**, choose **Keep**:
+**Lasso**), select it, and under **Adjusting**, at **Ground key**, choose **Keep**:
 the key takes nothing there. **Black** makes a region ground, whatever the key
 thinks, and wins where regions overlap; **Key** gives the region back to the key. The
 choice fades in over a narrow edge inside the outline (64 px on a 9504 px master, in
@@ -559,7 +559,7 @@ such as a weevil's black scales, turns to a blue-grey grain. Judge it at 100 %:
 the fit view shows about half of the darkest tones' lift. A ground stays black
 only where a key cleans it, so key the ground first; with Relief on and no Ground
 or Dark key the row says "ground not keyed to black: key it first". In a region
-set to **Keep** (Backdrop) Relief follows the picture without the key; the first
+set to **Keep** Relief follows the picture without the key; the first
 such region has a second map of gains worked out. With Relief
 on, a photograph opens about 1.5 s later, an export takes about 2 to 3 s longer,
 and at fit the picture follows other sliders a little less quickly. The value is

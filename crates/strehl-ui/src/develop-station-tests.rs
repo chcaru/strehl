@@ -629,16 +629,12 @@ fn clear_to_ground_clears_a_dot_refuses_the_subject_restores_and_undoes() {
     );
 }
 
-/// The Backdrop tool's Key, Keep and Black for the selected region: with a
-/// ground or a dark key alone, and not over a held file.
+/// Key, Keep and Black for the region being adjusted, in the panel: with the
+/// ground key or a dark key, not a light one, and for a region alone.
 #[test]
-fn the_backdrop_tool_offers_a_selected_regions_choice_beside_measure_again() {
+fn the_panel_offers_the_selected_regions_key_choice() {
     use strehl_edit::KeyChoice;
     let palette = StudioPalette::GRAPHITE;
-    let canvas = DevelopCanvas {
-        tool: DevelopTool::Backdrop,
-        ..Default::default()
-    };
     let mut recipe = DevelopmentRecipe::default();
     recipe.regions.push(region("skin"));
     let ctx = egui::Context::default();
@@ -649,18 +645,14 @@ fn the_backdrop_tool_offers_a_selected_regions_choice_beside_measure_again() {
         let mut intents = Vec::new();
         let output = ctx.run(
             egui::RawInput {
-                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(2400.0, 36.0))),
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(300.0, 200.0))),
                 events,
                 ..Default::default()
             },
             |ctx| {
                 egui::CentralPanel::default()
                     .frame(egui::Frame::NONE)
-                    .show(ctx, |ui| {
-                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            intents = control_strip(ui, &view, &canvas);
-                        });
-                    });
+                    .show(ctx, |ui| key_area_controls(ui, &view, &mut intents));
             },
         );
         (output, intents)
@@ -679,13 +671,8 @@ fn the_backdrop_tool_offers_a_selected_regions_choice_beside_measure_again() {
         assert_eq!(at.is_some(), key != BackdropKey::Light, "{key:?}");
         assert_eq!(text_at(&output, "Black").is_some(), at.is_some());
         let Some(at) = at else {
-            assert!(text_at(&output, "Select a region to keep or black it").is_none());
             continue;
         };
-        if key == BackdropKey::Ground {
-            let again = text_at(&output, "MEASURE AGAIN").expect("beside it");
-            assert!(again.x < at.x);
-        }
         let (_, intents) = show(&recipe, Some("skin"), None, click(at));
         assert_eq!(
             intents,
@@ -701,7 +688,6 @@ fn the_backdrop_tool_offers_a_selected_regions_choice_beside_measure_again() {
         assert!(text_at(&output, "ground inside is not black").is_some());
         let (output, _) = show(&recipe, None, None, vec![]);
         assert!(text_at(&output, "Keep").is_none());
-        assert!(text_at(&output, "Select a region to keep or black it").is_some());
         let (output, _) = show(&recipe, Some("skin"), Some("held"), vec![]);
         assert!(text_at(&output, "Keep").is_none());
         assert!(text_at(&output, "Areas are off here").is_some());

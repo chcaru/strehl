@@ -740,44 +740,42 @@ fn ground_spot_controls(ui: &mut Ui, view: &DevelopView<'_>, intents: &mut Vec<D
     }
 }
 
-/// The Backdrop tool's choice for the selected region: the black key as it
-/// is, no key, or all black. Nothing is shown for a light ground, which has
-/// no areas.
+/// What the ground's key does in the region being adjusted: the black key as
+/// it is, no key, or all black. In the panel, under the region's own switch:
+/// the Backdrop strip has no room left at a usual window's width. Nothing is
+/// shown for a light ground, which has no areas.
 fn key_area_controls(ui: &mut Ui, view: &DevelopView<'_>, intents: &mut Vec<DevelopIntent>) {
     use strehl_edit::KeyChoice;
     let pal = view.palette;
     if !view.recipe.takes_key_areas() {
         return;
     }
-    if let Some(held) = &view.key_areas_held {
-        style::text(ui, "Areas are off here", 12.5, pal.warn).on_hover_text(held);
-        return;
-    }
     let Some(region) = view
         .scope
         .and_then(|id| view.recipe.regions.iter().find(|r| r.id == id))
     else {
-        style::text(ui, "Select a region to keep or black it", 12.5, pal.ink_3).on_hover_text(
-            "Where the key takes a dark part of the subject, draw a region inside the subject \
-             (Region, Lasso) and choose Keep here. Black makes a region ground.",
-        );
         return;
     };
+    if let Some(held) = &view.key_areas_held {
+        style::text(ui, "Areas are off here", style::SMALL, pal.warn).on_hover_text(held);
+        return;
+    }
     let choices = [None, Some(KeyChoice::Keep), Some(KeyChoice::Black)];
     let current = view.recipe.key_choice(&region.id);
-    let name: String = region.name.chars().take(24).collect();
-    style::text(ui, &name, 12.5, pal.ink_2);
-    if let Some(i) = style::seg(
-        ui,
-        pal,
-        &["Key", "Keep", "Black"],
-        choices.iter().position(|c| *c == current),
-    ) && choices[i] != current
-    {
-        intents.push(DevelopIntent::SetKeyChoice(region.id.clone(), choices[i]));
-    }
+    ui.horizontal(|ui| {
+        style::caps(ui, "Ground key", style::CAPS, pal.ink_3);
+        if let Some(i) = style::seg(
+            ui,
+            pal,
+            &["Key", "Keep", "Black"],
+            choices.iter().position(|c| *c == current),
+        ) && choices[i] != current
+        {
+            intents.push(DevelopIntent::SetKeyChoice(region.id.clone(), choices[i]));
+        }
+    });
     if current == Some(KeyChoice::Keep) {
-        style::text(ui, "ground inside is not black", 12.5, pal.ink_3).on_hover_text(
+        style::text(ui, "ground inside is not black", style::SMALL, pal.ink_3).on_hover_text(
             "Draw the region inside the subject: ground it covers comes back too. Clipping marks \
              in green all that comes back, and in blue the ground that is still black.",
         );
@@ -976,7 +974,6 @@ pub(crate) fn control_strip(
             {
                 intents.push(DevelopIntent::MeasureGround);
             }
-            key_area_controls(ui, view, &mut intents);
             if view.recipe.backdrop.is_some() && style::link(ui, pal, "Remove", false).clicked() {
                 intents.push(DevelopIntent::SetBackdrop(None));
             }
@@ -1625,6 +1622,7 @@ fn adjust_tab(
     {
         intents.push(DevelopIntent::SetScope(None));
     }
+    key_area_controls(ui, view, intents);
     histogram(ui, pal, view.histogram);
     style::sect(ui, pal, "Look", Some("measured from this photograph"));
     let all = looks();

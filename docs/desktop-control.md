@@ -740,8 +740,9 @@ a dark key; a light ground's key has no areas. The choices live in
 `<name>.strehl-key-areas.json` beside the edits, never in `development`; `set_develop`
 keeps those whose region is still there. A snapshot's `key_areas` lists them (`areas`),
 says whether they act now (`act`) and, when their file could not be used, why (`held`).
-For a screenshot of the tool, `screenshot --route develop --overlay develop-key-area` opens
-Backdrop with the first such region selected, and `develop-key-marks` turns Clipping on too:
+The desktop shows the choice in the Adjust panel, under **Adjusting**. For a screenshot
+of it, `screenshot --route develop --overlay develop-key-area` opens Backdrop with the
+first such region selected, and `develop-key-marks` turns Clipping on too:
 green is what a `keep` region gives back.
 
 ```json

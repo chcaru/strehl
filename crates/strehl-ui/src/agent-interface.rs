@@ -100,7 +100,7 @@ where
     Option::<T>::deserialize(deserializer).map(Some)
 }
 
-/// `set_key_area`'s choice, as the Backdrop tool's Key, Keep and Black.
+/// `set_key_area`'s choice, as the Adjust panel's Key, Keep and Black.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum KeyAreaChoice {
