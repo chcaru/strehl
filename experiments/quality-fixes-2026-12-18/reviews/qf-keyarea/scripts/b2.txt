@@ -1,0 +1,16 @@
+p4-none.tif n p4 p4-none s
+p4-keep.tif n p4 p4-keep s
+p4-none-r.tif n p4 p4-none-r s
+p4-keep-r.tif n p4 p4-keep-r s
+p4-off-r.tif n p4 p4-off-r s
+p4-none-p.tif n p4 p4-none-p s
+p4-keep-p.tif n p4 p4-keep-p s
+p4-keep-t.tif n p4 p4-keep-t s
+dfly-none-r.tif n dfly dfly-none-r s
+dfly-keep-r.tif n dfly dfly-keep-r s
+dfly-off-r.tif n dfly dfly-off-r s
+dfly-none.tif n dfly dfly-none s
+dfly-keep.tif n dfly dfly-keep s
+p6-none-r-k.tif n p6 p6-none-r sk
+p6-keep-r-k.tif n p6 p6-keep-r sk
+p6-off-r.tif n p6 p6-off-r s

@@ -1,0 +1,323 @@
+{
+ "lane": "qf-keyarea",
+ "head": "2c1af25c6",
+ "base": "6db5aa103",
+ "merge_with_main_tree": "48c1efc27b65cc8a2f5f7aa82b4f02ea12bc3273",
+ "builds": {
+  "new_cli": "57eb77528c77c6bdfb71e9c02e905b11524877e438f73424eeb6a2f065328063",
+  "new_desktop": "eb9d7a137e2e978a09971be7dd47577702be5bbf226b381bca5a8052b187613c",
+  "candidate_26_cli": "fc01530b56dd074d021beb2871703dac295d09fcce94bcf841df5d491cb467a8",
+  "candidate_26_desktop": "6a674cd2ca852d65f64b2a9f16467ba8a3a522a2c0c8b17135c481bcbf253c50"
+ },
+ "masters": {
+  "qf-review-keyarea/in/p4/master.tiff": "b387097f5351598a1417af671c70ab2600571d9786bf91068c0c7949a1fccf8c",
+  "qf-review-keyarea/in/p5/master.tiff": "3f079b9d70b835d772e00055c4432dc7b9258bd93bb3ee9b54de3d3cd5f30abb",
+  "qf-review-keyarea/in/p6/master.tiff": "01f22a79fa227cec11317d8af2ed9125613437a8f6cbf07edf3f5eec9cd5506e",
+  "qf-keyarea/in/dfly.tiff": "754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308",
+  "qf-glintring/out/both-sternB/master.tiff": "16f5d3b664dc246e839d39f1a126b1d1150c982f5c02c1b048930101b106b072"
+ },
+ "names": {
+  "p4": "rusty scarab",
+  "p5": "green scarab",
+  "p6": "moth",
+  "dfly": "dragonfly",
+  "stern": "Sternocera"
+ },
+ "no_areas_against_candidate_26": {
+  "p4 HDR": "0026276a3f6a0850",
+  "p4 Web": "f19cac9a64519072",
+  "p4 plate 7 degrees, Relief 1, TIFF": "0 pixels",
+  "p5 Relief 1 TIFF": "0 pixels",
+  "p5 Relief 1 HDR": "28e5c0d3383e883f",
+  "p5 Relief 1 Web": "1f425315d4d20c29",
+  "p6 seeded, Relief 1, TIFF": "0 pixels",
+  "desktop previews, Relief 1/0/1": [
+   "1fe7af9af99f016e",
+   "39bbfe6a37e642ad",
+   "1fe7af9af99f016e"
+  ]
+ },
+ "changed_outside": {
+  "p4_relief": 0,
+  "dfly": 0,
+  "dfly_relief": 0,
+  "p6_seeded_relief": 0,
+  "stern_inside": 0,
+  "stern_careless": 0,
+  "p4_plate_quarter_relief": 0,
+  "p4_plate_7_relief_beyond_4px": 0
+ },
+ "changed_inside": {
+  "p4_relief": 1960360,
+  "dfly": 18542547,
+  "dfly_relief": 18925270,
+  "p6_seeded_relief": 4262306,
+  "stern_inside": 1083216,
+  "stern_careless": 3109864,
+  "p4_plate_quarter_relief": 1748370,
+  "p4_plate_7_relief": 1853899
+ },
+ "inside_against_key_off_largest_code": 1,
+ "border_extra_step_of_255_at_plus_3_stops": {
+  "p4_keep": 0.15,
+  "p4_black": 94.4,
+  "p6_keep": 0.11,
+  "p6_black": 2.2,
+  "dfly_keep": 16.3,
+  "dfly_black": 16.3
+ },
+ "careless_ground_brightest_channel_of_255": {
+  "p4": [
+   1.4,
+   1.7
+  ],
+  "dfly": [
+   6.6,
+   30.0
+  ],
+  "p6": [
+   0.6,
+   0.7
+  ],
+  "stern": [
+   0.2,
+   0.4
+  ]
+ },
+ "ground_rule_percent_kept_black_patch_2M_opening_0_5_20px": {
+  "p4_careful": [
+   100,
+   99.9,
+   98.9
+  ],
+  "p4_careless": [
+   100,
+   99.8,
+   99
+  ],
+  "dfly_careful": [
+   0,
+   0,
+   0
+  ],
+  "dfly_careless": [
+   81.3,
+   81.2,
+   81.2
+  ],
+  "p6_careless": [
+   0,
+   0,
+   0
+  ],
+  "stern_careful": [
+   39.9,
+   9.1,
+   0.7
+  ],
+  "stern_careless": [
+   78.6,
+   65.9,
+   62.9
+  ]
+ },
+ "ground_rule_opening_20px_patch_2M_500k_100k": {
+  "p6_careless": [
+   0,
+   60.3,
+   78.4
+  ],
+  "stern_careful": [
+   0.7,
+   0.7,
+   0.7
+  ],
+  "stern_careless": [
+   62.9,
+   64.3,
+   64.3
+  ],
+  "dfly_careless": [
+   81.2,
+   81.2,
+   81.2
+  ],
+  "p4_careless": [
+   99,
+   99,
+   99
+  ]
+ },
+ "peak_private_GB_dragonfly_relief_1": {
+  "no_area": [
+   3.3,
+   3.5,
+   3.3,
+   3.5
+  ],
+  "keep": [
+   4.4,
+   4.4,
+   4.5,
+   4.4
+  ]
+ },
+ "desktop_equals_command_line": {
+  "Web": [
+   "6cb80fba9cdf976a",
+   2713425
+  ],
+  "Print": [
+   "3fa676a3d17391fe",
+   361310458
+  ]
+ },
+ "reused_region_name": "candidate 26 deletes region-copy-1 and makes another: the new build gives Keep to the new one, no warning",
+ "smooth_py": {
+  "corner_arms": "whole region moved about 7 px after the zoom; the picture is developed once, on release",
+  "lasso": "draws a region"
+ },
+ "toggle_py": "fails at max_side 2048; with 1024 three pictures, each repeated exactly",
+ "breaks": [
+  {
+   "break": "edge-skipped-in-runs",
+   "exit": 101,
+   "tests_failed": [
+    "a_half_size_preview_has_the_exports_share",
+    "an_area_does_not_fade_along_the_photographs_border",
+    "an_areas_share_ends_at_its_outline_and_is_whole_inside",
+    "the_views_and_the_export_show_the_same_area"
+   ]
+  },
+  {
+   "break": "keep-idle-too-early",
+   "exit": 101,
+   "tests_failed": [
+    "keep_and_black_act_inside_their_outline_alone",
+    "the_views_and_the_export_show_the_same_area",
+    "a_zoomed_out_view_takes_the_second_field_in_a_keep_area",
+    "inside_a_keep_area_relief_is_the_unkeyed_pictures"
+   ]
+  },
+  {
+   "break": "hidden-region-acts",
+   "exit": 101,
+   "tests_failed": [
+    "keep_and_black_act_inside_their_outline_alone",
+    "without_a_kept_area_or_relief_no_second_field_is_built"
+   ]
+  },
+  {
+   "break": "last-rows-lost",
+   "exit": 101,
+   "tests_failed": [
+    "a_half_size_preview_has_the_exports_share",
+    "an_area_does_not_fade_along_the_photographs_border",
+    "an_areas_share_ends_at_its_outline_and_is_whole_inside",
+    "keep_and_black_act_inside_their_outline_alone"
+   ]
+  },
+  {
+   "break": "ellipse-axes-swapped",
+   "exit": 0,
+   "tests_failed": []
+  },
+  {
+   "break": "stroke-edge-by-the-wrong-radius",
+   "exit": 101,
+   "tests_failed": [
+    "a_half_size_preview_has_the_exports_share"
+   ]
+  },
+  {
+   "break": "second-field-view-offset",
+   "exit": 101,
+   "tests_failed": [
+    "a_zoomed_out_view_takes_the_second_field_in_a_keep_area"
+   ]
+  },
+  {
+   "break": "second-field-keeps-old-key",
+   "exit": 101,
+   "tests_failed": [
+    "a_zoomed_out_view_takes_the_second_field_in_a_keep_area",
+    "inside_a_keep_area_relief_is_the_unkeyed_pictures",
+    "without_a_kept_area_or_relief_no_second_field_is_built"
+   ]
+  },
+  {
+   "break": "hidden-region-previewed-acts",
+   "exit": 101,
+   "tests_failed": [
+    "the_recipe_file_never_holds_an_area"
+   ]
+  },
+  {
+   "break": "removed-regions-choice-stays",
+   "exit": 101,
+   "tests_failed": [
+    "the_recipe_file_never_holds_an_area"
+   ]
+  },
+  {
+   "break": "ui-recovery-drops-areas",
+   "exit": 0,
+   "tests_failed": []
+  },
+  {
+   "break": "ui-version-drops-areas",
+   "exit": 101,
+   "tests_failed": [
+    "a_saved_version_keeps_the_plate_and_the_key_areas"
+   ]
+  },
+  {
+   "break": "ui-duplicate-drops-choice",
+   "exit": 0,
+   "tests_failed": []
+  },
+  {
+   "break": "ui-agent-develop-drops-areas",
+   "exit": 101,
+   "tests_failed": [
+    "set_key_area_is_one_undo_step_and_set_develop_keeps_it"
+   ]
+  },
+  {
+   "break": "ui-queue-start-drops-areas",
+   "exit": 101,
+   "tests_failed": [
+    "a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones"
+   ]
+  },
+  {
+   "break": "ui-repair-carry-drops-areas",
+   "exit": 0,
+   "tests_failed": []
+  }
+ ],
+ "timing_test": [
+  "plain: 0 ['test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2151 filtered out; finished in 0.17s']",
+  "under load: failed 0 of 60",
+  "pause of 45 ms: 101 ['test frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once ... FAILED', \"thread 'frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once' (16020) panicked at crates\\\\strehl-ui\\\\src\\\\frame-trace-tests.rs:176:5:\", 'assertion `left == right` failed: the scrub is not due yet', '  left: [0, 2]', ' right: [0, 0]', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2151 filtered out; finished in 0.05s']"
+ ],
+ "uncaught_again_with_whole_suites": [
+  {
+   "break": "ellipse-axes-swapped",
+   "exit": 0,
+   "tests_failed": []
+  },
+  {
+   "break": "ui-recovery-drops-areas",
+   "exit": 0,
+   "tests_failed": []
+  }
+ ],
+ "viewport_test_alone_with_the_queue_break": [
+  {
+   "break": "ui-queue-start-drops-areas",
+   "exit": 0,
+   "tests_failed": []
+  }
+ ]
+}

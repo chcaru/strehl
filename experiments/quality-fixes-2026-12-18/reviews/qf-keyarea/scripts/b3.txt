@@ -1,0 +1,10 @@
+p4-none.tif n p4 p4-none s
+p4-black-r.tif n p4 p4-black-r s
+dfly-black-r.tif n dfly dfly-black-r s
+p6-black-r-k.tif n p6 p6-black-r sk
+p4-keep-Web.avif n p4 p4-keep-r s preset Web
+p4-keep-HDR.avif n p4 p4-keep-r s preset HDR
+stern-none.tif n stern stern-none sk
+stern-keep.tif n stern stern-keep sk
+stern-careless.tif n stern stern-careless sk
+stern-off.tif n stern stern-off s

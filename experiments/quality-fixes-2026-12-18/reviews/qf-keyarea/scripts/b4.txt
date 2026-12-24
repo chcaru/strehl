@@ -1,0 +1,6 @@
+m1-none.tif n dfly dfly-none-r s
+m1-keep.tif n dfly dfly-keep-r s
+m2-none.tif n dfly dfly-none-r s
+m2-keep.tif n dfly dfly-keep-r s
+m3-none.tif n dfly dfly-none-r s
+m3-keep.tif n dfly dfly-keep-r s
