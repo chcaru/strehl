@@ -32,7 +32,7 @@ rising curve explains, what a broad map of light explains, and the rest.
 | Scarab, A2 (chosen); B, a lamp | 16.4; 16.1 | 86; 49 % | 1; 37 % | 13; 14 % |
 | Cyphogastra, C finished (chosen); B | 7.2; 7.6 | 38; 75 % | 32; 3 % | 30; 22 % |
 
-`python parts.py`, kept in the lane's scratch, on the records' JPEGs. Planted changes come back as they should
+[`parts.py`](parts.py), beside this note, on the records' JPEGs. Planted changes come back as they should
 (a curve 100 %, a broad map 93 %, grain 100 % of the rest). With the blur halved or 2.5 times wider the chosen
 rows move by 10 points at most. The curve is fitted, so its share is an upper figure. It sees lightness only.
 
@@ -215,6 +215,6 @@ and the list: mostly scripts that exist; (3) `window` and `fold`, an own rule be
 
 - Three choices, all of shiny beetles on black, are thin ground. A pale or hairy animal may turn the ranking.
 - The count of 24 leans on what the developing agents noticed. Other lanes found the subtle ones of the merge.
-- More frames may not mend the claw: it may be too dark there. A few frames would answer that.
-- A white card may dull the mirrors. Hence one plane first, with and without.
-- `peek` can grow into a ceremony. It must stay a few frames and three sentences.
+- **Corrected later: the claw is not out of depth.** One frame holds it sharp, and shows the same dots: the claw
+  is black and has no light on its edge. More planes would not mend it (`review-pictures.md`, finding 1).
+- A white card may dull the mirrors: one plane first, with and without. `peek` must stay a few frames.
