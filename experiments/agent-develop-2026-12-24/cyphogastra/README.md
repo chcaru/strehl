@@ -198,3 +198,8 @@ is darker skin beside the band and purer colour. The light that fell on the righ
 
 Still wrong: the right band is softer than the left; its violet streak has no partner; the scratches, the grey film on
 the shield and the block edges in the pits stay; the mirrors have less spread than the bar's, the price of calm.
+
+**Closed, 2026-12-24: the owner chose "c finished"**, from the set of the bar, C and C finished in one frame. The final
+files are `c-finished.jpg` (full size, SHA-256 `dcf1faae28317aec...`) and `c-finished.tiff` (16 bit, `4a169b3ae9b2229a...`)
+in the lane's work folder, `G:\strehl-work\agent-develop-cyphogastra\out\`. The master still carries three switches that are
+not cleared: the picture is for looking, not for the library. A crossed-light capture is still to be set beside it.
