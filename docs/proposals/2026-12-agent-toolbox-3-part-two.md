@@ -1,6 +1,6 @@
 # Agent toolbox 3, part two: the bench before Develop
 
-**Status:** Proposal, reviewed once and revised. Nothing here is built as a tool.
+**Status:** Proposal, reviewed twice and revised. Nothing here is built as a tool.
 **Date:** 2026-12-24.
 **Belongs to:** [Part one](2026-12-agent-toolbox-3.md), which is mostly about what happens to a picture
 after the merge. Both halves carry equal weight.
@@ -148,13 +148,14 @@ restoration, tone, memory or time. It proposes. A finished picture decides.
 ### `referee`: let the capture judge
 ```python
 e = fold(w, recipe, planes='even')        # the picture never sees the odd planes
-referee(e, w, by='odd')                   # kept 0.61 (all averaged: 0.3), moved -0.22
+referee(e, w, by='odd')                   # prints kept, moved, and what all planes averaged would read (about 0.3)
 ```
 *Answers:* how much of the captured fine grain is still there? Two neighbouring planes are two separate
 exposures. What both show is mostly the animal; dust and the sensor's own pattern are in both too.
 *Moved* is the control: the same reading with the plane shifted aside, which should be near 0 and strays
-by about 0.2. **It judges by planes the picture did not see.** Otherwise a copied plane wins, because its
-own noise counts as grain. This judges the *rule*, on half the planes, and not the finished file.
+by about 0.2. **It judges by planes the picture did not see.** Otherwise noise it shares with its judge
+counts as grain. That alone does not stop a copy: a copied neighbour still reads about 1. The second
+number below must. This judges the *rule*, on half the planes, and not the finished file.
 *Exists:* a first form in `qf-pitfloor`, which still judges by planes that are in the picture. **Its
 honest state:** by its own author, not reviewed, and only `kept.txt` is committed. The rest is reported
 by the lane:
@@ -169,12 +170,13 @@ by the lane:
 
 The lane also withdrew its first "best possible" arm: the referee's own measure had picked it, and then
 scored it. **A judge must never choose what it judges.**
-*Four things it still lacks.* (1) A second number for what was added: does any one plane show this light
-and this detail? [`lab.md`](agent-toolbox-2/lab.md), section 5, has a map for it. (2) An entry test: the
-panel of 14 pictures made to cheat (`lab.md`, 4), where a banned merge that copies the sharpest plane
-beat every judge the lanes use. (3) The answer *cannot judge*: near black, where two depths meet, or
-where the two planes do not agree. One early table read -27,565. (4) The halves of the call above. And it
-compares only masters of the same finish.
+*Four things it still lacks.* (1) A second number, against copies and added detail: how much of what the
+picture shows is the shared grain (the lane's working form prints it), and does any one plane show this
+light and this detail? [`lab.md`](agent-toolbox-2/lab.md), section 5, has a map for it. (2) An entry
+test: the panel of 14 pictures made to cheat (`lab.md`, 4), where a banned merge that copies the sharpest
+plane beat every judge the lanes use. (3) The answer *cannot judge*: near black, where two depths meet,
+or where the two planes do not agree. One early table read -27,565. (4) The halves of the call above. And
+it compares only masters of the same finish.
 
 ### `made`: a stack whose answer you know
 ```python
@@ -276,7 +278,7 @@ the last.** This is the one ladder of both parts.
 | **2. A recipe line** | A switch, a number or a few lines of program for one animal | The place and the reason; `referee`; the worst places looked at | the agent | nothing beforehand; the finished picture, with this line on and off |
 | **3. A switch in main** | Engine code, off | **Before the code is written:** the gain in a finished picture at your settings (rule 57), made by the recipe line. Then: off gives the same bytes; card and processor agree; a known input that shows it can fail; other animals, one of them unseen | machine for the bytes; an agent that did not write it for the rest | "It helped on three animals and harmed one. Here is the harm." |
 | **4. On for everybody**, or chosen by the engine | A default | Finished pictures of many animals; time and peak memory, both folds, on a typical and a worst stack (rules 51, 53); harms known | the above, on a quiet PC | one question, one yes |
-| **Gone**, from any rung | The switch is taken out, or the idea is refused | The record keeps why | the next lane | nothing, or "this is why your scarab looked worse" |
+| **Gone**, from any rung | The switch is taken out, or the idea is refused as a default. If it was the best for one animal, its code stays within reach of that animal's recipe, as a program or a switch marked *refused for everybody* | The record keeps why | the next lane | nothing, or "this is why your scarab looked worse" |
 
 **The recipes do the counting.** When the same line stands in the third animal's recipe, the agent need
 not argue. It can say: three of your five beetles carry this line. So fixes would accrue without a
@@ -321,7 +323,9 @@ counts that as shipping, and forbids it before the timings are done.
   mix of three animals cannot reach your own desktop.
 - **For no.** Rule 51 came from a real case: a feature shipped with only its pixels checked, and one
   render took 46 s instead of 4. An untimed switch may also fill the memory and take other work down. And
-  once the exception is easy, the timings may never be done.
+  once the exception is easy, the timings may never be done. These switches owe more than timings: the
+  haze rule's processor check with short exposures is open too. So the picture must say *not cleared*,
+  and not only *not timed*.
 - **Recommended: yes, for its own photograph only.** The desktop shows that a recipe is at work, and its
   measured cost, or *not timed* until the first run has measured it. It is never a default and never a
   control. Rule 51 goes on binding every default and every control.
@@ -330,7 +334,7 @@ counts that as shipping, and forbids it before the timings are done.
 
 **The eye and the fields are the same on both sides.** `look`, the address of a place, `depth`, `planes`:
 one set. An agent that finds a flat patch while it develops should be able to open the stack at that very
-place, with the same coordinate. The three agents could only write the place down.
+place, with the same coordinate. The two agents who met one could only write the place down.
 
 **One program over the stack.** The recipe of section 4 has a `[merge]` part and a `[develop]` part in
 one file, and Part one's `fold(light, vote, share)` sits between them. Today that prototype refuses the
