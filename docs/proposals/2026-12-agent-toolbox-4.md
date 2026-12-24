@@ -353,7 +353,7 @@ review found two causes.** In such pits the two finest sizes come from wrong pla
 fill. In half or more of the other places that lose grain the sizes still hold it, but the coarse ones give too
 little light, and the clamp wipes it out. **The rule is not fit for everybody:** on the black beetle even a
 perfect depth keeps only 0.40, since its grain is gone after four planes, and to the eye the mended floors gain
-shape but no fine grain. The haze switch does not mend pit floors either, and in the replay it lifts the ground.
+shape but no fine grain. The haze switch does not mend pit floors either. The ground it seemed to lift was skin.
 
 **The first thing to mend: your rule and the engine's haze switch exclude each other today** (VERIFIED). All three
 best masters carry that switch. A plane that your rule silences must be silent before it (DERIVED).
