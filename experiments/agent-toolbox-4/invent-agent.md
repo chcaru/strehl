@@ -175,12 +175,10 @@ One search each, first page, read as summaries and not as whole papers. So every
   [MonetGPT](https://arxiv.org/html/2505.06176v1), [PhotoArtAgent](https://arxiv.org/html/2505.23130v1).
   **An agent that retouches and criticises itself is not new.** "agent writes and saves reusable image
   editing tools ...": [a shelf that agents tidy, in 3D](https://arxiv.org/pdf/2612.10959).
-- [k] "digital pathology ... coverage map ...": [the
-  patent](https://patents.google.com/patent/US10878025).
+- [k] "digital pathology ... coverage map ...": [a patent](https://patents.google.com/patent/US10878025).
 - For 3 "focus stacking artifacts detection ... cross polarized reference", for 6 "vision agent directs
   photographer ... focus stacking", for 14 "count every puncture ... elytra", for 16 "automatic
-  scientific plate generation ...": no match. "per-pixel provenance image editing ...": [regions can be
-  declared](https://c2pa.org/wp-content/uploads/sites/33/2026/07/Use-of-Content-Credentials-to-Identify-Synthetic-and-Non-Synthetic-Content.pdf).
+  scientific plate generation ...": no match.
 
 ## 6. Doubts, and the one change
 
@@ -189,12 +187,10 @@ One search each, first page, read as summaries and not as whole papers. So every
 - The planted kinds came from the finder's own idea of faults. The real five were a square, a strip, a
   bite, a hem and a jump: three of them were not among the kinds planted. A planter should grow its
   kinds from the book (4).
-- A hunt costs thirty looks at full size. Before each version that is too much; before a hand-over it is
-  not.
+- A hunt costs thirty looks. That is too much for each version, and not for a hand-over.
 - A miss rate can lend false comfort. It speaks of planted faults only, so the line must read "of the
   hidden ones".
-- Do the five faults matter? None shows on a telephone. On paper at full size the strip and the hem
-  would (ARGUED).
+- The five faults show only at full size, on a large print for instance (ARGUED).
 - The body map could stay a tool on the shelf. It earns a place in `field` only if outlines, looks and
   merges use it.
 
