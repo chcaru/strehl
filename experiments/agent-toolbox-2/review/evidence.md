@@ -311,8 +311,8 @@ that they need (points 6 and 7), and one table row covers a stack that I did not
 1. **Step 3 does not stand by itself.** Its Develop socket is "one text for processor and device, with account
    and hash". The type, the recorder and the printer that make this are built in step 8, and the account in
    step 11. Develop has no device path at all today (VERIFIED: no compute shader in `strehl-edit` or
-   `strehl-ui`; the one shader in the desktop is the HDR view). And "no estimate has a basis" hides that step 8's
-   share of this work is called weeks.
+   `strehl-ui`; the one shader in the desktop is the HDR view). And "no estimate has a basis" hides that step
+   8's share of this work is called weeks.
 2. **The test of steps 3 and 10b cannot stop a useless tool.** "Win on two of three", blind: a tool that does
    nothing wins by chance in 50 % of cases (DERIVED). Three of three lets 12.5 % through.
 3. **Section 4, "on every stack at hand", is not true.** My 15 crops are of seven animals. The beetle with the
@@ -335,6 +335,50 @@ that they need (points 6 and 7), and one table row covers a stack that I did not
    time on the side of the bench.
 10. **Section 1, "most ideas are first tried from a file".** Not measured, and 3.1 says for which kind.
 11. **Decision 1, "the RAWs can always make it again"**: only while they are kept.
+
+### The replacement sentences
+
+As handed back after f223c0f69. The number is the point above.
+
+- **A** (1). Step 3, (b): "The Develop socket, first on the processor only, as plain Rust with a hash. The
+  recording, the device and the account follow with steps 8 and 11." Its cost: "Weeks (ARGUED)."
+- **B** (2). Steps 3 and 10b: "A tool that does not win on all three goes."
+- **C** (3). Section 4, "Shown": "on crops of seven animals, by the exact rule and not the product's slots; the
+  beetle with the false patches was not among them". After "97 % of the finished gains in detail": "(the rule
+  without its floor)".
+- **D** (4). Step 2, still to pass: "A control in the desktop, since none exists." He can: "See detail come back
+  where glint light had covered dark skin. Most of the animal looks the same." It has passed: "(one beetle, one
+  rectangle, before the restoration). The worst patch falls from 322 to 101 DN; the default has 28 and the skin
+  43. The first jewel beetle's yellow patch is not cured."
+- **E** (5). Step 1: "While a mandate runs, the host refuses anything outside it, whoever asks. Without a
+  mandate it cannot tell his hand from a script that hides its name; the test covers a running mandate only."
+  Delete "Small."
+- **F** (6). Section 3.1: "up to 1.1 % on these five crops and 2.8 % on the review's fifteen (E)".
+- **G** (7). Section 3.2: "whose seams are 1.22 times the steps elsewhere on one rectangle and 1.03 to 1.08 on
+  three".
+- **H** (8). Section 9, rule 52: "Kept planes stay valid while their inputs and the source hash of everything up
+  to and including the fold (decoding, assembly, highlight joining, placement, noise, gather, fold) are the
+  same."
+- **I** (10). Section 1: "an idea of one kind, a rule that weighs today's evidence, is first tried from a file".
+- **J** (11). Decision 1: "It can be made again while the RAWs are kept".
+- **K** (9). Step 6: "three such faults; the device time of the dump counts for the bench; it must win on all
+  three".
+
+### The last pass, 449b10807
+
+A, B, F, G, I, J and K carry the meaning. Four need a few words more:
+
+- **C** left out that the 15 crops used the exact rule and not the product's slots.
+- **D** left out "before the restoration". My own sentence had a fault: "322 to 101 DN" is the exact rule and
+  stands beside "82 to 11", which is the slots. The eight blocks are the haze rule's review, without the floor,
+  and not this one (E).
+- **E**, in the root's joined wording, speaks of hard limits as if the host had them. Of the three it names, only
+  the ends of the lens's travel were found in the host's code in a short search. The step has to build the
+  rest, and its test has to try them.
+- **H** left out the inputs. A hash of the source alone does not see a changed setting or alignment map.
+
+One new sentence outside the list says more than its note: a turn of 12 degrees "took a third off the depth".
+Nobody turned the beetle. It is computed from the survey, and step 5 says so.
 
 ### What the floor's lane has shown so far
 
