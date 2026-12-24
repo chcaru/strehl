@@ -148,3 +148,41 @@ after a change, 7 to 8 the first time, 18 GB of build folder.
 
 - Nothing was rendered, built or folded, and the desktop was not started; `strehl develop` ran on a crop only.
 - Both prototypes were still being worked on; their state is that of their logs and files when read.
+
+## Second look
+
+At 555de9426, 720 lines, with its side files. Line numbers are the new ones. **Fit for the owner once the five
+sentences below are changed.** None of them alters the design.
+
+**My seventeen.** Fifteen are made or met in other words. Number 1 gave way to the pit story and number 8 to
+"left out for an array, a function run three times, untried". Both are sound. The restoration does stop without
+two halves (VERIFIED, `optical-restore.rs`, 2348), and the text claims no more for the cure than it should.
+
+**The new claims.** True to the code or the records: which doors are open today, their costs, the shared
+placement maps and lens fits, the depth brush's limits, a rule's `range` as the replay had it, and the pit
+figures (`tables/floor-cyA.txt`). `.written_by`, `placebo=`, `inside=` and `engine=` are not in the prototype, and
+the text does not say they are. The prototype has since filled a window of a second animal; no comparison is in
+its logs, so "untried" stands.
+
+**The build steps** can be built as said, except that S1 leaves out something the opening example needs (5).
+
+**Exact changes (five).**
+
+1. **104 and 105.** The array `near` came from the fold *under the haze switch* (`scripts/stage.py`, `depth()`).
+   Without it that size leads to plane 139 at this pit, with it to 112 (`tables/cyA-floors.txt`). The 94 % is
+   from the fold without it. And a filter of 65 px over the whole picture takes 9 to 11 minutes (DERIVED from a
+   timed piece). 104's note: "`# how much did the lower clamp write? Without the haze switch, 94 %`". 105:
+   "`lead = field(S, 'winner')[4]   # needs the haze switch in S: without it, plane 139 here; with it, 112`" and
+   "`near = median_filter(lead[::32, ::32], 3).repeat(32, 0).repeat(32, 1)   # one value for 32 x 32 px`".
+2. **326.** After "0.64, 0.66 and 0.71": ", with an array read from the fold under the haze switch".
+3. **322.** An array has no planes to be read 24 away in; a mask would have no placebo. "**`placebo=24`** runs the
+   same rule, but tells it that every plane is the one 24 further on: if that helps as much, the rule was not the
+   cause."
+4. **281.** For "How slow this door is, nobody has measured.": "It needs about 56 GB of disk for 131 planes, kept
+   as a window keeps them, or it reads all shots again for each row of tiles. How slow it is, nobody has
+   measured." (DERIVED: 3.65 GB for 131 planes of about 1,980 x 1,980 px.)
+5. **672, S1.** After "tile after tile": "; `winner` and `weights` of the whole picture". There already: "the
+   processor's fold can write the winner of a whole picture (`STREHL_PYRAMID_WEIGHT_DUMP`)".
+
+**One figure, not a sentence:** `tonight.md` gives -4.2 to 30.9 for the masters' values. On one master of each
+animal I read -8.3 to 58.6 (MEASURED).
