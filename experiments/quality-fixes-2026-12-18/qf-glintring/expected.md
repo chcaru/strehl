@@ -55,3 +55,36 @@ that neither has alone.
 - **Coloured edges** (`fringe.py`, `fringeplanes.py`): the limit "purple or red edges at native scale" had no
   figure. The first counts what an eye would meet on the display scale; the second asks whether the single
   planes have the same edge.
+
+## Added on 2026-12-24, after the independent review: what F3 measures
+
+F3 above stands as it was written, and so do its misses. This note says what the figure means. All figures are
+MEASURED by the review ([`reviews/qf-glintring.md`](../reviews/qf-glintring.md), section 1; `f3why.py`,
+`f3sector.py`).
+
+- **What it measures.** The light is averaged all the way round each ring first. Then each picture's own surround is
+  taken away. Then the distance from the plane is taken.
+- **Why it is nearly blind to a square.** A square lacks light on some sides and holds it on others. In an average
+  round the whole ring the missing light cancels the added light. With 2 % of the core's light moved from two sides
+  to the other two, F3 reads 0.21 to 0.35 of the default's distance; a round glow of 4 % reads 1.7 to 1.9. So F3
+  charged the ring for a faint round glow and did not charge the default for its square.
+- **The measure in its place.** The rings at 1 to 2, 3 to 4 and 5 to 6 px are cut into eight sectors. The light is
+  averaged in each sector, no surround is taken away, and the distance from the same planes is taken there.
+
+| Subject | F3 as written, ring | Eight sectors, ring | The same with a 4 % glow planted on the ring |
+| --- | --- | --- | --- |
+| Sternocera A | 0.935 | 0.709 | 1.251 |
+| Sternocera B | 1.025 | 0.728 | 1.404 |
+| Cyphogastra 1 | 1.192 | 0.891 | 1.353 |
+| Dragonfly | 0.938 | 0.683 | 0.902 |
+| Green-gold scarab | 0.907 | 0.788 | 1.257 |
+| Green scarab | 1.026 | 0.836 | 1.693 |
+| Weevil | 0.885 | 0.726 | 0.899 |
+| Night 11 | 1.038 | 0.686 | 0.927 |
+
+- **Where the new measure is weak.** The planted glow fails it on five of eight stacks. On the dragonfly, the weevil
+  and night 11 the default's own fault is larger than that glow, so the sectors alone do not find it there. The
+  finished picture is judged beside it.
+- **The glow is real on the green scarab.** In the finished picture 18.0 % of its glints stand more than 3 L* too
+  bright with the ring, against 9.6 % by default. At the worst places an edge is softer by 1 or 2 px at four times
+  size. At native size it is not seen.

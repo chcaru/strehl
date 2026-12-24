@@ -4154,7 +4154,11 @@ REGISTRY: dict[str, Declared] = {
         ),
         note=(
             "gs3b (experiments/software-round-2026-12-07/gs3b.md): `min` is the first build's "
-            "ring; `layer` lifts a veil in the ring (body level x1.4-1.7 on the scarab)."
+            "ring. Its note that `layer` lifts a veil in the ring (body level x1.4-1.7 on the "
+            "scarab) was for an earlier layer. Today's, MEASURED by the review of 2026-12-24 "
+            "(reviews/qf-glintring.md section 3, veil.py; six stacks): the level of the ring's zone "
+            "rises by 1 to 7 % at the median; against the glint's own plane it goes from 0.91-0.97 "
+            "to 0.95-0.99 on five stacks and from 1.02 to 1.11 on the green scarab, a small veil."
         ),
     ),
     "STREHL_GLINT_LAYER_RING_SIGMA": Declared(
