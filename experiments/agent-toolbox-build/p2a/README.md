@@ -171,6 +171,8 @@ cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings; car
   does not exist; now 3, for the 17 px that the black key reads round a cover.
 - **Faults that the checks found in my own code:** zeros after a torn line closed the whole history; an undo of a
   group left its first step; a change by an older Strehl was found again at every look. All three are mended.
+- **What check 5 does not see:** each line carries a fingerprint of the line before it, so a value changed by hand in
+  the *last* line is not noticed until another line stands after it (DERIVED).
 - **One pass line needs its sentence.** A step of a slider says *exposure to -0.34*, not *0.06 more*. With step 1 off,
   a later step on the same slider still gives its own value. Check 4 holds the first of the twelve to that.
 
@@ -197,7 +199,8 @@ cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings; car
 
 MEASURED with two builds of the recipe lane's folder, by their names of today's main (a desktop, `bb6f0871b8ff`, and
 a command line, `9693c797d62a`): [round-trip.py](round-trip.py), a made photograph, a desktop without a window,
-everything of its own in a scratch folder.
+everything of its own in a scratch folder. It is the second run: in the first the desktop refused to close
+while it still saved, the script gave up, and that desktop stayed open for some minutes after its turn at the lock.
 
 | | What happened |
 | --- | --- |
