@@ -1,0 +1,24 @@
+razor: mean of the crop over the planes 168 to 184
+  engine    mean   152.9; blocks over every plane   0.0%, under every plane  31.6%; detail at the hard places 0.678 0.631 0.948
+  in_light  mean   133.4; blocks over every plane   0.0%, under every plane  32.8%; detail at the hard places 0.545 0.224 0.911
+  in_stops  mean   166.2; blocks over every plane   5.9%, under every plane  10.5%; detail at the hard places 0.925 0.866 0.976
+  held      mean   164.8; blocks over every plane   5.1%, under every plane   8.6%; detail at the hard places 0.872 0.813 0.974
+  levelled  mean   146.4; blocks over every plane   0.0%, under every plane  35.9%; detail at the hard places 0.709 0.670 0.965
+pit: mean of the crop over the planes 2394 to 2804
+  engine    mean  2625.5; blocks over every plane   0.0%, under every plane  50.0%; detail at the hard places 0.804
+  in_light  mean  2298.9; blocks over every plane   0.4%, under every plane  42.6%; detail at the hard places 0.871
+  in_stops  mean  3160.6; blocks over every plane  20.3%, under every plane   5.1%; detail at the hard places 0.946
+  held      mean  2982.7; blocks over every plane  18.0%, under every plane   5.1%; detail at the hard places 0.944
+  levelled  mean  2523.8; blocks over every plane   0.0%, under every plane  48.8%; detail at the hard places 0.924
+dust: mean of the crop over the planes 842 to 875
+  engine    mean   793.3; blocks over every plane   0.0%, under every plane  32.0%; detail at the hard places 0.844
+  in_light  mean   605.8; blocks over every plane   0.0%, under every plane  43.0%; detail at the hard places 0.813
+  in_stops  mean  1000.1; blocks over every plane   9.8%, under every plane  17.2%; detail at the hard places 0.942
+  held      mean   937.2; blocks over every plane   8.2%, under every plane  14.1%; detail at the hard places 0.940
+  levelled  mean   758.7; blocks over every plane   0.0%, under every plane  42.2%; detail at the hard places 0.930
+edge: mean of the crop over the planes 150 to 156
+  engine    mean   130.6; blocks over every plane   0.0%, under every plane  46.9%; detail at the hard places 0.643
+  in_light  mean   110.2; blocks over every plane   0.0%, under every plane  54.7%; detail at the hard places 0.651
+  in_stops  mean   138.2; blocks over every plane   1.2%, under every plane  41.8%; detail at the hard places 0.932
+  held      mean   139.1; blocks over every plane   0.8%, under every plane  35.2%; detail at the hard places 0.862
+  levelled  mean   125.5; blocks over every plane   0.0%, under every plane  53.1%; detail at the hard places 0.601

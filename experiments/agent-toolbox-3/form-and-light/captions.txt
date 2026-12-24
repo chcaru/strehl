@@ -1,0 +1,43 @@
+Pictures of the topic form-and-light, agent toolbox 3. Author-run prototypes, not reviewed.
+
+ONE DISPLAY TRANSFORM for all arms of a picture: 2^EV, a shoulder on the largest channel from 0.7 up, the sRGB
+curve (kit.py, show). EV 2.6 for the newest beetle, 2.1 for the green-gold scarab. It is not the product's Develop.
+Positions are upright master pixels, x then y. Directions: zenith from the lens axis, azimuth anticlockwise from
+the right of the picture, degrees.
+Data: prep.py NAME MASTER DEPTH ROT makes the inputs in G:\strehl-work\tb3-form-and-light\data.
+  st   the newest beetle: qf-sternocera\stage-c\out\A\master.tiff and result.depth.tif, turned once
+  ggs  the green-gold scarab: qf-hazerule\runs\u-ggs\master.tiff and result.depth.tif
+  gs, p1, gw   the green scarab, the first jewel beetle, the weevil (its depth is from another render of the stack)
+
+1-jewel-in-a-chosen-light.jpg   (first try, kept because it was already shown)
+  Left captured, ground not keyed. Right: patches taken down, light added, captured fine structure read as relief.
+  The relief is a GUESS and looks like a filter. Its ground had 24 pixels over 0 of 1,106,112 at 1/4 size: the
+  earlier word "exact black" was wrong for this picture. Made by jewel.py as it stood before the later arms.
+2-predicted-reflections.jpg     python check.py
+  Left captured. Right: ONLY computed light: the two real lamps put back on the fitted surface.
+  The two lamp directions were read from the same two reflections; shape, colour and the ridge were not.
+3-jewel-quiet-light.jpg         python jewel.py whole
+  Left captured. Middle "quiet": patches taken down (gain) and two soft lamps added at less than half the power.
+  Right "two": the same light at 2.25 times the power. No guessed relief in either.
+  Captured: every hair, pit, scratch and its place. Computed: the broad green to blue glow and its colour.
+3-jewel-native.png              python jewel.py crop 1500 5200 ; python jewel.py crop 3000 3900
+  Native 400 x 400 px at each place. Columns: captured, calm (gain only), one lamp, two, quiet, relief (the guess).
+4-scarab-even-then-low-light.jpg   python moved.py ggs 2.1 1.6 whole   (columns 17 to 80 % of each panel kept)
+  Left captured. Middle: the present light taken off along the form. Right: a low lamp from the left (zenith 74,
+  azimuth 165) with the animal's own shadows. Gains only: no light is added, the colour of each pixel is kept.
+4-scarab-native.png             python moved.py ggs 2.1 1.6 X Y
+  Native 400 x 400 px. Rows from the top: 4900 4100 (a stripe that reflects the lamp, and green
+  wing case), 2150 4850 (a claw and its glow on the ground), 4450 700 (the back edge of the head).
+5-a-painted-light-names-its-lamp.jpg   python paint.py
+  Top: a stroke where light is wanted. Bottom: what the lamp named by the stroke would do to the whole shell.
+6-measured-relief-is-wrong.jpg  python relief.py ; python trueshell.py fit ; python trueshell.py
+  Rectangle 1792 7456, 2048 x 2048, at about 1/3. Captured, no relief, guessed relief / the stack's own fine depth
+  with and without the captured structure, that depth shaded. A FAILURE: worms, not a shell.
+6-measured-relief-native.png    the same five arms, native 400 x 400 px at 2292 7956 and 2992 8556
+7-forms.jpg                     python panels.py forms
+  Rows: st, ggs, gw, gs, p1. Picture, facing as colour, one lamp on the bare surface, shelter. Each row has its own EV.
+8-balls.jpg                     python panels.py balls    The five animals' light gathered by facing.
+9-hard-edged-surroundings-fail.jpg   python edges-that-failed.py (the code as it was then)
+  A FAILURE: two hard panels, one long lamp, a window, leaves. They read as paint on the picture.
+10-first-beetle-stripes-and-holes.jpg   python moved.py p1 2.1 (before the march's steps were made finer)
+  A FAILURE: stripes in the shadow of a feeler, holes in the outline, eyes that lose their glow.

@@ -1,0 +1,11 @@
+{
+ "rectangle_upright": [
+  1792,
+  7456,
+  2048,
+  2048
+ ],
+ "measured_tilt_degrees_median": 12.588757752833942,
+ "measured_tilt_degrees_p90": 23.84604625199228,
+ "fine_height_sd_master_px": 8.839515348466104
+}

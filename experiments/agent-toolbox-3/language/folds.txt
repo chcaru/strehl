@@ -1,0 +1,39 @@
+agreement of fine detail (in stops) with the one plane it agrees with best; 48 x 48 merge places
+razor in_light below -1 DN: 9.97% least -4382 run 4547 ms
+razor in_stops below -1 DN: 0.26% least -9 run 7001 ms
+  razor hard  4431,3248: engine 0.678 (plane 115)  in_light 0.545 (plane 114)  in_stops 0.925 (plane 115)
+  razor hard  4431,3280: engine 0.631 (plane 113)  in_light 0.224 (plane 114)  in_stops 0.866 (plane 115)
+  razor hard  4239,3088: engine 0.948 (plane 114)  in_light 0.911 (plane 114)  in_stops 0.976 (plane 114)
+  razor plain 4688,3068: engine 0.991 (plane 114)  in_light 0.989 (plane 114)  in_stops 0.990 (plane 114)
+  razor plain 4816,2998: engine 0.991 (plane 113)  in_light 0.991 (plane 113)  in_stops 0.991 (plane 113)
+  razor plain 4700,3074: engine 0.991 (plane 114)  in_light 0.989 (plane 114)  in_stops 0.990 (plane 114)
+  razor plain 4820,2988: engine 0.991 (plane 113)  in_light 0.990 (plane 113)  in_stops 0.990 (plane 113)
+  razor plain 4828,3644: engine 0.985 (plane 113)  in_light 0.981 (plane 113)  in_stops 0.983 (plane 113)
+  razor plain 4858,2860: engine 0.991 (plane 112)  in_light 0.989 (plane 112)  in_stops 0.990 (plane 112)
+pit in_light below -1 DN: 20.33% least -7212 run 4602 ms
+pit in_stops below -1 DN: 0.00% least -3 run 6778 ms
+  pit hard  4655,1776: engine 0.804 (plane 102)  in_light 0.871 (plane 103)  in_stops 0.946 (plane 103)
+  pit plain 4848,1532: engine 0.970 (plane 96)  in_light 0.968 (plane 96)  in_stops 0.970 (plane 96)
+  pit plain 4878,1832: engine 0.985 (plane 101)  in_light 0.984 (plane 101)  in_stops 0.985 (plane 101)
+  pit plain 4858,1654: engine 0.989 (plane 98)  in_light 0.986 (plane 98)  in_stops 0.988 (plane 98)
+  pit plain 4954,2012: engine 0.982 (plane 104)  in_light 0.979 (plane 104)  in_stops 0.981 (plane 104)
+  pit plain 4828,1568: engine 0.981 (plane 97)  in_light 0.978 (plane 97)  in_stops 0.980 (plane 97)
+  pit plain 4986,1418: engine 0.945 (plane 93)  in_light 0.937 (plane 93)  in_stops 0.945 (plane 93)
+dust in_light below -1 DN: 23.45% least -7154 run 6505 ms
+dust in_stops below -1 DN: 0.49% least -13 run 6385 ms
+  dust hard  5775,2576: engine 0.844 (plane 103)  in_light 0.813 (plane 103)  in_stops 0.942 (plane 103)
+  dust plain 5712,2344: engine 0.982 (plane 101)  in_light 0.982 (plane 101)  in_stops 0.983 (plane 101)
+  dust plain 5652,2430: engine 0.990 (plane 103)  in_light 0.990 (plane 103)  in_stops 0.990 (plane 103)
+  dust plain 5376,2252: engine 0.988 (plane 104)  in_light 0.988 (plane 104)  in_stops 0.988 (plane 104)
+  dust plain 6100,2654: engine 0.981 (plane 101)  in_light 0.979 (plane 101)  in_stops 0.982 (plane 101)
+  dust plain 5344,2280: engine 0.988 (plane 104)  in_light 0.987 (plane 104)  in_stops 0.988 (plane 104)
+  dust plain 5656,2132: engine 0.991 (plane 98)  in_light 0.991 (plane 98)  in_stops 0.991 (plane 98)
+edge in_light below -1 DN: 23.15% least -2390 run 4901 ms
+edge in_stops below -1 DN: 2.76% least -11 run 6338 ms
+  edge hard  6559,3552: engine 0.643 (plane 98)  in_light 0.651 (plane 98)  in_stops 0.932 (plane 98)
+  edge plain 6536,3874: engine 0.975 (plane 97)  in_light 0.972 (plane 97)  in_stops 0.976 (plane 97)
+  edge plain 6374,3882: engine 0.971 (plane 99)  in_light 0.972 (plane 99)  in_stops 0.974 (plane 99)
+  edge plain 6898,3344: engine 0.977 (plane 94)  in_light 0.972 (plane 94)  in_stops 0.985 (plane 94)
+  edge plain 6954,3280: engine 0.993 (plane 93)  in_light 0.989 (plane 93)  in_stops 0.992 (plane 93)
+  edge plain 6986,3418: engine 0.986 (plane 93)  in_light 0.986 (plane 93)  in_stops 0.986 (plane 93)
+  edge plain 6346,3932: engine 0.983 (plane 98)  in_light 0.980 (plane 98)  in_stops 0.982 (plane 98)

@@ -1,0 +1,17 @@
+# Probe of the third agent toolbox design round, plate-and-motion. Not a product crate: its own workspace.
+[package]
+name = "proxy"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+strehl-raw = { path = "../../../../crates/strehl-raw" }
+rayon = "1.12"
+half = "2"
+
+[profile.release]
+opt-level = 3

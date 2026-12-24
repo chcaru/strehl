@@ -1,0 +1,44 @@
+processor: 1600 x 1000 view, nothing kept                  whole   49.9 ms (typing it out 1.7, running 41.3)
+processor: 1600 x 1000 view, a handle turned               whole   26.7 ms (typing it out 1.7, running 18.1)
+processor: 400 x 400 crop at full size, nothing kept       whole   13.1 ms (typing it out 1.7, running 9.4)
+processor: 400 x 400 crop, the same question again         whole    2.6 ms (typing it out 1.6, running 0.1)
+device: 1600 x 1000 view, nothing kept                     whole   16.6 ms (typing it out 1.7, running 8.5, of it on the card 1.15)
+device: 1600 x 1000 view, a handle turned                  whole   15.8 ms (typing it out 1.7, running 8.4, of it on the card 1.15)
+device: 400 x 400 crop at full size, nothing kept          whole    6.5 ms (typing it out 1.8, running 3.6, of it on the card 0.46)
+device: 400 x 400 crop, the same question again            whole    5.4 ms (typing it out 1.6, running 2.9, of it on the card 0.46)
+device against processor: greatest gap 2.91e-06 of 1, places over 1/255: 0.00e+00; {'all_ms': 8.147599999999999, 'device_ms': 1.163264, 'dispatches': 182, 'ready_ms': 0.38489999999999996, 'shaders_built': 0}
+device against processor: greatest gap 4.77e-07 of 1, places over 1/255: 0.00e+00; {'all_ms': 3.9527, 'device_ms': 0.52416, 'dispatches': 200, 'ready_ms': 0.3884, 'shaders_built': 0}
+processor: the whole fold in stops, 131 planes of 128 x 128 merge places, first: 608 ms, {}
+processor: the whole fold in stops, 131 planes of 128 x 128 merge places, again: 596 ms, {}
+device: the whole fold in stops, 131 planes of 128 x 128 merge places, first: 1969 ms, {'all_ms': 1965.5437, 'device_ms': 139.200896, 'dispatches': 73990, 'ready_ms': 517.9742, 'shaders_built': 54}
+device: the whole fold in stops, 131 planes of 128 x 128 merge places, again: 1457 ms, {'all_ms': 1452.317, 'device_ms': 129.829664, 'dispatches': 73990, 'ready_ms': 104.301, 'shaders_built': 0}
+  device against processor: 99.9 % of values within 0.0000 stops, greatest 0.000
+processor: the whole fold in stops, 131 planes of 512 x 512 merge places, first: 2581 ms, {}
+processor: the whole fold in stops, 131 planes of 512 x 512 merge places, again: 2604 ms, {}
+device: the whole fold in stops, 131 planes of 512 x 512 merge places, first: 2025 ms, {'all_ms': 2010.5395, 'device_ms': 176.120064, 'dispatches': 73990, 'ready_ms': 561.4773, 'shaders_built': 0}
+device: the whole fold in stops, 131 planes of 512 x 512 merge places, again: 1457 ms, {'all_ms': 1449.8401000000001, 'device_ms': 175.478176, 'dispatches': 73990, 'ready_ms': 114.2089, 'shaders_built': 0}
+  device against processor: 99.9 % of values within 0.0000 stops, greatest 0.000
+a new process that opens the master: 0.31 s
+
+Tiles and wholes: the same places asked for alone and inside a larger rectangle
+  values that differ: 0 of 480000
+
+Zoom: a view at a small size against the full-size picture shrunk (codes of 255)
+  today   1/4 size, read 1 x finer: mean gap 0.26, 99 % under 3.8
+  today   1/4 size, read 2 x finer: mean gap 0.09, 99 % under 1.3
+  today   1/4 size, read 4 x finer: mean gap 0.00, 99 % under 0.0
+  today   1/8 size, read 1 x finer: mean gap 0.47, 99 % under 7.7
+  today   1/8 size, read 2 x finer: mean gap 0.26, 99 % under 4.3
+  today   1/8 size, read 4 x finer: mean gap 0.09, 99 % under 1.5
+  opened  1/4 size, read 1 x finer: mean gap 0.87, 99 % under 12.0
+  opened  1/4 size, read 2 x finer: mean gap 0.32, 99 % under 4.4
+  opened  1/4 size, read 4 x finer: mean gap 0.00, 99 % under 0.0
+  opened  1/8 size, read 1 x finer: mean gap 1.59, 99 % under 19.2
+  opened  1/8 size, read 2 x finer: mean gap 0.85, 99 % under 9.2
+  opened  1/8 size, read 4 x finer: mean gap 0.31, 99 % under 3.3
+
+Backwards: how many codes each handle moves the mean of 40 x 40 places, for a tenth of its range
+  skin     even -1.2  crisp +1.6  glint +0.3  level +4.1  top +0.0
+  mirror   even -16.0  crisp -1.3  glint +0.0  level +5.7  top +0.2
+  puncture even +1.1  crisp -0.2  glint +0.0  level +2.8  top +0.0
+  antenna  even -10.2  crisp +1.9  glint +0.0  level +4.6  top +0.4

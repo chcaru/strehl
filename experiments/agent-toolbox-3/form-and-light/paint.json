@@ -1,0 +1,23 @@
+{
+ "right_flank": {
+  "zenith": 47.06620005045233,
+  "azimuth": -14.877246800559687,
+  "half_width_degrees": 11.251462770600934,
+  "share_of_the_new_light_that_is_on_the_stroke": 0.27237546315356115,
+  "share_of_the_shell_lit": 0.08729497002716961
+ },
+ "left_shoulder": {
+  "zenith": 49.80723663305132,
+  "azimuth": 144.41335450715368,
+  "half_width_degrees": 17.66135291294559,
+  "share_of_the_new_light_that_is_on_the_stroke": 0.11145996860282574,
+  "share_of_the_shell_lit": 0.05036441786581947
+ },
+ "neck": {
+  "zenith": 50.88837428206509,
+  "azimuth": 91.47881297928335,
+  "half_width_degrees": 25.704977022171754,
+  "share_of_the_new_light_that_is_on_the_stroke": 0.21327868852459017,
+  "share_of_the_shell_lit": 0.043845147564078604
+ }
+}
