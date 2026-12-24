@@ -25,3 +25,8 @@ f3-btf	exit 0	master 8576e6163f7fef3b	input unchanged True
 f6-btf	exit 0	master 6bb28329febad5d6	input unchanged True
 f3-weevil	exit 0	master 32b4b26e94d9c2b3	input unchanged True
 f6-weevil	exit 0	master 4a837a6b2706b20c	input unchanged True
+After the review, program f42c6a1eeefa6b35 (built from 65f6dca0c):
+n-u-close	exit 0	master cc01f466981193a7	input unchanged True
+n-u-btf	exit 0	master 542524b15043f69c	input unchanged True
+n-f-ladder	exit 0	master 0ef9039692b45042	input unchanged True
+n-cpu-ladder	exit 15	no master: stopped at 9.3 GB available, OWED	input unchanged True

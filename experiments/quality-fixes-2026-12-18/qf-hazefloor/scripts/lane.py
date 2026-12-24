@@ -4,7 +4,7 @@ paths and programs, masters on G:, and what the ledger's line quotes.
     python -B lane.py <batch file>
 
 Batch lines:
-    stack <tag> <exe: mine|c25> <capture> [cache=<name>] [map=<file>] [KEY=VALUE ...]
+    stack <tag> <exe: mine|c25> <capture> [need=<GB to start>] [cache=<name>] [map=<file>] [KEY=VALUE ...]
     dev   <tag> <master> <recipe> <Web|HDR> <out.avif> [KEY=VALUE ...]
     run   <tag> <GB needed>[:<seconds at the most>] <command ...>
 
@@ -47,14 +47,29 @@ def gb():
 
 
 def acquire(tag, need):
+    while True:      # a ticket that cannot start steps behind the next that can
+        if ticket := wait(tag, need):
+            return ticket
+        note('%s: at the head without %g GB (%.1f available): the ticket goes to the back' % (tag, need, gb()))
+
+
+def wait(tag, need):
     ticket = QUEUE / ('%s-%s-%d.txt' % (time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()), LANE, os.getpid()))
     ticket.write_text('%s %s\n' % (LANE, tag))
     subprocess.run([sys.executable, '-I', '-B', str(pathlib.Path(__file__).with_name('guard.py')), 'start', str(os.getpid()), str(ticket), str(LOCK)], check=True)
+    short = None
     try:
         while True:
             if time.strftime('%Y-%m-%d %H:%M') >= UNTIL:
                 raise SystemExit('not started: %s, past %s' % (tag, UNTIL))
             names = sorted(t.name for t in QUEUE.iterdir())
+            if len(names) > 1 and names[0] == ticket.name and not LOCK.exists() and gb() < need:
+                short = short or time.time()
+                if time.time() - short > 60:
+                    ticket.unlink(missing_ok=True)
+                    return None
+            else:
+                short = None
             if names and names[0] == ticket.name and not QUIET.exists() and not LOCK.exists() and gb() >= need:
                 tmp = LOCKS / ('.%s-%d' % (LANE, os.getpid()))
                 tmp.mkdir(exist_ok=True)
@@ -125,6 +140,7 @@ def stack(tag, exe, cap, *kv):
     kv = dict(x.split('=', 1) for x in kv)
     out = RUNS / tag
     out.mkdir(parents=True, exist_ok=True)
+    kv.pop('need', None)
     keep = kv.pop('cache', None)
     cache = S / 'cache' / (keep or 'fresh-' + tag)
     if not keep:
@@ -179,6 +195,7 @@ if __name__ == '__main__':
         if not a:
             continue
         need, longest = {'stack': (27, 240), 'dev': (14, 90)}.get(a[0]) or [float(v) for v in (a[2] + ':840').split(':')[:2]]
+        need = max([need, *(float(v[5:]) for v in a if a[0] == 'stack' and v.startswith('need='))])
         # several short jobs in one hold, of 15 minutes at the most
         if ticket and (time.time() - since + longest > 890 or QUIET.exists() or gb() < need):
             release(ticket)

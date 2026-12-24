@@ -4,7 +4,7 @@
 > judgement; the rule is still not a default.** It keeps 99 to 101 % of the rule's gain on the six subjects where the
 > default fails on skin in focus. It takes the new false patches on the dark beetle from 83 blocks to 11 and dims the
 > worst to a third. It cuts none of 59 small real things. Traces of two patches and the first jewel beetle's yellow
-> patch stay. Nothing is timed. Author-run, not reviewed.
+> patch stay. Nothing is timed. Reviewed: fit to join main behind its switch, see "After the review".
 
 Lane `impl/qf-hazefloor`, from main `083bf6f47`, row `quality-fixes-qf-hazefloor-2026-12-23`. The rule is
 [qf-hazerule.md](qf-hazerule.md), its candidate [qf-c25.md](qf-c25.md). The finding and the floor are the
@@ -269,12 +269,12 @@ on every subject where there is one, takes seven of eight new false blocks away,
 things. It costs no buffer.
 
 **It is not a cure, and this does not make the rule a default.** On the dark beetle 11 new false blocks stay, a trace
-of two patches can be seen when the shadows are lifted, and the first jewel beetle's yellow patch stays. An
-independent review has not read any of this.
+of two patches can be seen when the shadows are lifted, and the first jewel beetle's yellow patch stays. The
+independent review came to the same judgement, see "After the review".
 
 ## Owed before the rule could be a default
 
-1. **The independent review** of this lane: the code of `d93d2eb33` and `5bc39f5e7`, and the claims above.
+1. Done: the independent review of this lane, see "After the review".
 2. **Rule 51 timings, not run here.** For each of unset, `relative` and `relative-contrast`: first and later render, on
    the device and on the CPU fold, on a typical stack (dragonfly) and on the one with the most work for the rule (jewel
    beetle, pass 2), with `STREHL_FOLD_TRACE=1`, peak memory and host load. Also unset against main, because the shader
@@ -286,6 +286,52 @@ independent review has not read any of this.
 6. From candidate 25, still open: the room check that counts one half-stack with the rule off, a real desktop
    window, smoothness.
 7. **The owner's look** at the dark beetle, the scarab and the dragonfly, default against floor, at native size.
+
+## After the review
+
+The review (`reviews/qf-hazefloor.md` on `impl/qf-review-hazerule`) found the floor fit to join main behind its
+switch, and not yet a default. It found no fault in the code. It asked for three things, done here in
+`65f6dca0c`.
+
+**1. Frames with band gains of their own.** A device fold that takes the first frame's band gain for every frame
+passed every test, and it changes a real picture. Every made frame had the same gains; a render measures them
+for each frame. Now frame `f` has gains times 1 + 0.11 `f`, in `relative-evidence-fuzz.rs` and in the rule's
+stacks of the device's self-test (`MADE`). Kept verdicts of the rule's self-test are asked again
+(`selftest-relative3`).
+
+**2. A test that the device is tried on the rule.** A render that skipped the rule's self-test passed every
+test. The new test `a_render_with_the_rule_first_tests_the_device_on_it` starts a fold as a render does, with a
+made device that folds as the CPU does but not under the rule. The fold must ask for both self-tests and must
+then go to the CPU. It needs no GPU. It checks the default route: `STREHL_GPU_FOLD=on` asks for no self-test,
+with the rule or without. That is older than the rule and is not changed.
+
+The broken versions were made in a scratch copy of the sources by [gap.py](qf-hazefloor/scripts/gap.py)
+([table](qf-hazefloor/tables/gap.txt)). MEASURED:
+
+| Version | Before (the review's table) | Now |
+| --- | --- | --- |
+| Device: the first frame's band gain for every frame | passes the self-test and the fuzz test | **both fail** |
+| The rule's self-test is skipped with the floor | passes the 12 tests | **the new test fails** |
+| The render does not ask for the rule's self-test at all | not tried | **the new test fails** |
+| The code as it is | passes | passes |
+
+- Tests with the code as it is: `strehl-core` whole crate, 967 passed (and 218 in its other test programs);
+  `strehl-gpu`, 11 host tests and the 10 device tests of the fold, the fuzz and the self-test; `strehl-cli`, the
+  14 tests that touch the rule. None failed. The full command-line suite was not run.
+- The program is new, `f42c6a1eeefa6b35`, because the self-test is part of it. **Unset it still gives main's
+  bytes** on the two stacks hashed again: close-up `cc01f466981193a7`, butterfly `542524b15043f69c`.
+
+**3. Both folds on a stack with an exposure ladder.** `stack-1796854665711-8919`, 16 planes, three exposures of
+four shots, with the floor. Device: `0ef9039692b45042`, the reviewer's hash. **CPU fold: OWED.** The one render
+that was allowed started with 45 GB available and was stopped by the memory watch after 55 seconds, in the first
+plane of the full pass, at 9.3 GB available (the line is 10). It then held 33.5 GB of private memory. It wrote
+no master, so nothing is known yet about both folds on such a stack. **Until the CPU file is `0ef9039692b45042`
+as well, nobody should use the switch.** Another try should start with about 50 GB available.
+
+Still open from the review, and not begun here: the floor beside `STREHL_HIGHLIGHT_VARIANCE=rank` on the green
+scarab; a real smooth shell beside a strong glint; the timings; the three switches together. The review also
+showed that the floor can be worse than the default on faint texture right beside a strong glint, where the
+default has lost that texture already.
 
 ## Slips
 
