@@ -222,8 +222,9 @@ evidence in the merge, one in Develop for the agent's own operator.
 is not a station of the product; this page would open in Capture.*
 
 **The rehearsed ask.** Before the agent asks for a turn of the subject, it shows from the scout frames
-what the turn would buy. On one beetle about 12 degrees took a third off the depth (107 planes to about
-71). On the second a turn gained 1 %, so it asks for nothing (MEASURED on both, R).
+what the turn would buy. On one beetle a turn of about 12 degrees would take a third off the depth (107
+planes to about 71). On the second it would gain 1 %, so it asks for nothing (computed from the surveys;
+no turn was made, R).
 
 ### The bench, and why nothing gets slower
 
@@ -472,7 +473,7 @@ allocated). Commands below are proposals.
 
 | | |
 | --- | --- |
-| Shown from kept planes | The gain: with and without its floor the rule is answered on 15 crops of seven animals with at most 0.13 % off, and 3 of about 5,000 verdicts turned (MEASURED, E). 97 % of the finished gains in detail (the rule without its floor). The beetle with the false patches is not among the seven |
+| Shown from kept planes | The gain: with and without its floor the rule is answered on 15 crops of seven animals by the exact rule and not the product's slots, with at most 0.13 % off, and 3 of about 5,000 verdicts turned (MEASURED, E). 97 % of the finished gains in detail (the rule without its floor). The beetle with the false patches is not among the seven |
 | **Not shown** | Most harms. Of the blocks that are worse in the finished picture the fold showed 22 % in detail and 29 % in light (MEASURED, E; few blocks, one rule). The false patches on bare skin pass the admission test |
 | So | The bench would have brought the rule to a plate sooner. It would not have brought it to a default |
 
@@ -764,13 +765,13 @@ does so visibly, the next group waits.
 | Build | A name on every request, kept in the capture's own log. A **mandate**: which plugs, lens range, shutter releases, disk, highest exposure to light, end time, end state. The rig's host keeps it, and goes to the end state when the mandate ends or the agent falls silent. Compaction, deletion and sending have the same lock in the desktop, where they happen |
 | He can | Leave, and know what cannot happen |
 | The agent can | Work through a night without asking, inside the mandate |
-| Cost, risk | The host's interface and one ruled form. An agent with a shell can speak to the host directly, so a lock in the desktop alone would be no lock. The existing hold programs keep their own rules; nothing here touches them. While a mandate runs, the host refuses anything outside it, whoever asks. Without a mandate, a capture by hand asks nothing new, but the host's hard limits on plugs, lens range and time hold for it too, since the host cannot tell his hand from a script that hides its name. The test covers a running mandate only |
-| Stops it | While a mandate runs, a script that speaks to the host without the desktop tries each forbidden act once. One that gets through, and no later step gives an agent more freedom. Decision 6 |
+| Cost, risk | The host's interface and one ruled form. An agent with a shell can speak to the host directly, so a lock in the desktop alone would be no lock. The existing hold programs keep their own rules; nothing here touches them. While a mandate runs, the host refuses anything outside it, whoever asks. Without a mandate, a capture by hand asks nothing new, but the hard limits on plugs, lens range and time that this step builds into the host hold for it too, since the host cannot tell his hand from a script that hides its name. The test covers a running mandate and these hard limits. |
+| Stops it | While a mandate runs, a script that speaks to the host without the desktop tries each forbidden act once, and without a mandate it tries each hard limit once. One that gets through, and no later step gives an agent more freedom. Decision 6 |
 | **2. One rule carried to a finished plate** | |
 | Build | Nothing new for the toolbox. The haze rule with its floor goes the ordinary way, and section 4 records what the bench would have shown and what not |
-| It has passed | Built in both folds, equal in bits, off by default, by the lane's own tests. The review of the rule without the floor found real gains on five subjects and new false patches; in its replay **on one subject** the floor took the new false blocks from 82 to 11 in the fold's slots (one beetle, one rectangle). At the worst place the patch falls from 322 to 101 DN, where the default has 28 and the skin 43. **The first jewel beetle's yellow patch is not cured** |
+| It has passed | Built in both folds, equal in bits, off by default, by the lane's own tests. The review of the rule without the floor found real gains on five subjects and new false patches; in its replay **on one subject** the floor took the new false blocks from 82 to 11 in the fold's slots (one beetle, one rectangle, before the restoration). By the exact rule the patch at the worst place falls from 322 to 101 DN, where the default has 28 and the skin 43. **The first jewel beetle's yellow patch is not cured** |
 | It still has to pass | The review of the floor. Whole renders on every subject, *after* the restoration, at native size and with his settings. A subject of faint texture. The number on a subject it was not chosen on (its usable span was 4 to 8 %). Timings under rule 51, both folds. A repair made with the other setting refused. **A control in the desktop: none exists**, and the floor is reached only by an environment variable (VERIFIED, E). Then his own look |
-| He can | See detail on dark skin that light from another depth covers today. The gain is large where today's picture fails and small elsewhere: of eight blocks drawn by lot one shows it (E). Once the control exists, switch it off |
+| He can | See detail on dark skin that light from another depth covers today. The gain is large where today's picture fails and small elsewhere: of eight blocks drawn by lot one shows it (the haze rule's review, without the floor). Once the control exists, switch it off |
 | Stops it | A new harm that he sees in a finished picture. Then it stays a switch that is off, and the case is the first in the collection |
 | **3. A first Develop step, with no new hardware** | |
 | Begun | The Plate tool is on main since 2026-12-23. The Keep and Black areas for the ground key are in a lane (`impl/qf-keyarea`) |
@@ -865,7 +866,7 @@ follows the second review (E, sections 8 and 13).
 | Rule | Today | Proposed | With step |
 | --- | --- | --- | --- |
 | Aligned volume | "Never materialize an aligned-frame volume" | Add: "A file of kept planes is allowed. No stage of the merge and no export may read it, **nor may a cache, a report or a review's pass line rest on it alone.**" Counted in bytes it is 8 to 20 % of a volume of twelve 16-bit sites, and 36 % on the close-up (DERIVED, E) | 6 |
-| Rule 52, cache keys | The running binary's hash | Add: "Kept planes stay valid while **the source hash of all that comes before them** is the same: decoding, the four-shot assembly, joined highlight frames, placement, noise, gather and fold. Otherwise the file is stale, and says so." My first wording, 300 tiles drawn by lot, is withdrawn: a changed clamp acts at few places, and equal tiles would not show it | 6, 9 |
+| Rule 52, cache keys | The running binary's hash | Add: "Kept planes stay valid while **their inputs and the source hash of all that comes before them** are the same: decoding, the four-shot assembly, joined highlight frames, placement, noise, gather and fold. Otherwise the file is stale, and says so." My first wording, 300 tiles drawn by lot, is withdrawn: a changed clamp acts at few places, and equal tiles would not show it | 6, 9 |
 | Native crops | Judge native crops | "Search at four times, whole pixels repeated; judge whether it matters at native size and at the export's size." **Only after three agents have repeated the finding**: 6 of 18 against 17 of 18 came from one judge | 6 |
 | Rules 50, 51: "off" | Shown by renders | "For kernels, an equal hash of kernel, printer and compiler shows that *off* is off. **One render and one memory figure for each release stay.**" The hash does not cover buffers, bindings, or a driver that compiles again | 8 |
 | Plug-in code in the merge | Refused as slow and not comparable | Reopened **for the evidence socket only, after the printing test of step 8**, both folds, named by hash in every picture's record. Loaded libraries stay refused. This one is his (decision 9) | 8 |
