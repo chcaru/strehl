@@ -3,17 +3,18 @@
 Ledger row `quality-fixes-qf-hotguard-2026-12-23`, branch `impl/qf-hotguard`, base 935b93629. Switch
 `STREHL_HOT_SITES=stack`, off by default. Reviewed: fit to merge behind its switch, not yet a default
 ([review](reviews/qf-hotguard.md)). Section 8 is what was done after it. Labels: MEASURED, VERIFIED (read in code or logs),
-DERIVED, ARGUED, UNVERIFIED.
+DERIVED, ARGUED, UNVERIFIED. The review's second look (its section 6) finds it fit to join main behind its switch.
 
 **What changed in the picture.** On the Sternocera's pass B the magenta mark the correction drew on the pale ridge is
 gone, and so is the dotted line the hot pair draws there with the switch off ([mark.png](qf-hotguard/crops/mark.png)).
 Nothing else in that frame changes by 5 % of its level. The false sites are gone from both passes, 19 of 19 and 3 of 3,
 and no real one is lost, 85 of 85 and 42 of 42. **Off is unchanged**, to the byte, on three stacks.
 
-**The known limit: light of one colour.** (White light on coloured skin passed too. Section 8 closes that.) A spot of red or blue light that rests on the sensor does not show on the
-green photosites beside it, and would still be mapped. Of strong light seen in single groups, 6 % (Sternocera) to 25 %
-(night 11) reads that way. It must also rest through five of eight groups. **None was found in eight captures**, the
-dragonfly and the butterfly among them (section 2; the butterfly was searched, not rendered).
+**The known limit: coloured light.** A spot of copper, red, blue or violet light that rests on the sensor shows too little
+on the green photosites beside it, and can still be mapped: of the review's made ones 88 of 388 are (section 8.1). White,
+green and gold ones are refused. Of strong light seen in single groups, 6 % (Sternocera) to 25 % (night 11) reads that
+way. It must also rest through five of eight groups. **None was found in eight captures**, the dragonfly and the
+butterfly among them (section 2; the butterfly was searched, not rendered).
 
 ## 1. The two faults, with a failing input for each
 
@@ -232,7 +233,7 @@ again, in one cache folder. Off is `d8cc0d6c4dcadf16` both times, and on is
 
 **Limits.**
 
-- Light of one colour that rests is still mapped (first screen).
+- Coloured light that rests, copper, red, blue or violet, can still be mapped at a red or blue site (section 8.1).
 - A real hot site inside a patch that is clipped in every group is not mapped (section 2). Of plants over 3,000 DN of
   light 8 in 28 were refused so.
 - A site that comes on too late to stand out in five of eight groups is not mapped, as before.
@@ -243,17 +244,20 @@ again, in one cache folder. Off is `d8cc0d6c4dcadf16` both times, and on is
   hardly moves.
 - Highlight frames are not corrected. The site at (7777, 2328) leaves up to 8 % there.
 
-**Owed.**
+**Owed before a default** (the review's section 6.6).
 
-1. A second look at the lamp's colour (section 8.1) by the reviewer. The review itself is done. It also asks for one more
-   capture of a green or blue mirror-like beetle that hardly travels, with a dark set after it.
+1. **Coloured reflections.** A capture with copper or violet reflections amid green, and a dark set after it. On that a
+   higher floor at red and blue sites, or another second look, is to be chosen. An open choice, not built: a floor of two
+   at red and blue sites, the lamp's own at green ones (section 8.1).
 2. **Timings (rule 51), not run by this lane.** Both render passes on a typical stack (pass B) and on one with many sites
-   (Cyphogastra pass 1 with 2,108, night 11 with 6,225), on the device fold and on the CPU fold, with
+   (Cyphogastra pass 1 with 2,108, night 11 with 6,216), on the device fold and on the CPU fold, with
    `STREHL_FOLD_TRACE=1`: switch off, today's program on, the new one on. To watch: the search, which now reads sixteen
    more photosites at every place that stands out, and the repair on the decoder threads.
-3. **A whole render on the CPU fold.** Both folds take the same repaired samples from the decoder, so the pixels agree by
-   construction. The reviewer read the decoder and finds the same. No whole-stack render has shown it.
-4. The desktop has no control for the switch and does not set it.
+3. **The owner's look at a finished picture** (rule 57).
+
+Two things to know with them. Both folds take the same repaired samples from the decoder, so their pixels agree by
+construction, but no whole render on the CPU fold has shown it: the timings will. And the desktop has no control for the
+switch and does not set it.
 
 ## 7. Files
 
@@ -276,9 +280,9 @@ site its neighbours' share read too small, and the glint was mapped.
 
 **The cure.** The ratio is now no less than the lamp's own, from the frame's as-shot white balance: one over the gains,
 red 0.56, green 1, blue 0.39. (Read from the logs of both Sternocera passes, the Cyphogastra, the dragonfly and the
-green-gold scarab. Taken for the same on the other three in the table of section 2.) A reflection has the lamp's
-colour, the ground's, or one between them, so its share is read right or too large (ARGUED). And a hot site's share
-stays zero whatever it is multiplied by.
+green-gold scarab. Taken for the same on the other three in the table of section 2.) A reflection of the lamp's colour,
+of the ground's, or of one between them is then read right or too large (ARGUED). And a hot site's share stays zero
+whatever it is multiplied by.
 
 | Made input: white glints at rest on seven skins, at a red, a green and a blue site, three heights, three widths | Mapped |
 | --- | --- |
@@ -289,8 +293,38 @@ stays zero whatever it is multiplied by.
 | Wrong by 0.3 | 24, as before |
 | **No white balance**: the lamp taken for one that all three colours answer to alike, and the log says so | 0 |
 
-**A wrong balance is not silent harm.** The ratio never falls below the one used before, so no wrong value maps more
-than before. A balance far too strong makes the reading of weak sites noisier, and some would stay in the picture.
+**What the floor does not cover: a reflection with a colour of its own.** Not every reflection lies between the lamp and
+the ground. The shell of a metallic beetle makes its colour by structure, and a small patch can throw back copper, red,
+blue or violet amid green. That light is redder or bluer than the ground and than the lamp, so its neighbours' share
+still reads too small. MEASURED by the reviewer on made glints, seven colours on five skins (the review's section 6.1,
+`attacks2.txt`):
+
+| Colour of the glint | Mapped with the floor | Without it |
+| --- | --- | --- |
+| White, green, gold | **0 of 348** | 19 |
+| Copper, red, blue, violet | **88 of 388** | 90 |
+
+All 88 are at a red or a blue site, 70 of them on green skin. The floor hardly helps there, and does no harm: it only
+ever refuses more. None of the three captures that a dark set can judge has a false site left.
+
+*An open choice, not built:* a floor of two at red and blue sites, with the lamp's own at green ones. On the same made
+glints 0 of all 736 are then mapped. The price on the eight captures is five recurring sites more that are refused, four
+of them under 20 DN and one blue one of 80 DN on the butterfly, which has no dark set to say whether it is real.
+
+**A wrong balance.** The ratio never falls below the one used before, so no wrong value maps more than before. **A balance
+far too strong leaves real sites in the picture.** MEASURED by the reviewer on the kept samples (`balance.txt`), sites of
+20 DN or more that are mapped without a floor and lost with it:
+
+| Gains given | Night 11, of 1,050 | The other seven captures, of 175 |
+| --- | --- | --- |
+| As shot; all alike; a half; a quarter | 0 | 0 |
+| Candle light, 1.0 and 5.0 | 21 | 1 |
+| Deep shade, 3.2 and 1.2 | 1 | 0 |
+| Twice | **36** | 1 |
+| Four times | **344** | 9 |
+
+Nearly all are green sites. They stay as they are with the switch off. No setting of a camera gives four times. The
+balance these captures carry is a fixed one, and wrong by 15 % in red and 18 % in blue for white paper under this lamp.
 
 **Real sites on the eight captures** (MEASURED, `light.py`, [limit-lamp.txt](qf-hotguard/limit-lamp.txt)): none is lost on
 seven. On night 11 nine of 6,225 are refused inside the frame in place of five, all under 20 DN. The least margin of the witnesses over noise is 1.55
@@ -307,9 +341,11 @@ fewest plain neighbours of any is seven.
 
 ### 8.3 The tests
 
-The review broke the code in nineteen ways and eight passed. With ten new tests **all 21 are caught**: its nineteen, the
-least of the groups, and the lamp's colour left out ([breakages.txt](qf-hotguard/breakages.txt), `mutate.py`). One of
-the nineteen, about the branch without a ring, is now "the map is taken where there is no ring".
+The review broke the code in nineteen ways and eight passed. Its second look broke the floor and the hole in eleven more
+and four passed. With thirteen new tests **all 26 breakages tried here are caught**
+([breakages.txt](qf-hotguard/breakages.txt), `mutate.py`): the first nineteen, the least of the groups, the lamp's colour left out, the four that passed, and five plain
+neighbours asked for. One of the nineteen, about the branch without a ring, is now "the map is taken where there is no
+ring". The unbroken program passes all 39.
 
 - The quarter from both sides: 0.22 is mapped, 0.30 is not. The highest share of a real site is 0.23, but for the nine
   weak ones of night 11.
@@ -317,6 +353,16 @@ the nineteen, about the branch without a ring, is now "the map is taken where th
 - The middle two of the four neighbours, with one hot and with one dead photosite beside the site.
 - A green site on red skin, read against red and blue apart.
 - A quiet site in a dark gap between bright sides: the only thing that saves it is that it reads less than the excess.
+- After the second look:
+  - A white glint at a green site on violet skin: 6 of 6 are mapped without a floor, none with it. It catches the floor
+    upside down and the floor missing at green sites.
+  - A place of 55 DN on the same skin, for the noise. Its neighbours could speak for it without the floor and cannot with
+    it, so it is left alone. One of 300 DN is mapped.
+  - A site with four plain neighbours, and one with five, are repaired.
+- On the command line, `the_frame_s_white_balance_reaches_the_search`: the same four frames with gains and without. Light
+  beside a red and a blue site then counts a half and a quarter of what it counts with no balance. Four breakages of that
+  way, the balance not handed on among them, are caught ([breakages-cli.txt](qf-hotguard/breakages-cli.txt),
+  `mutate-cli.py`). For it the reading of one group was put into a function of its own, `search`. It does what it did.
 
 ### 8.4 The proof again
 
@@ -330,5 +376,10 @@ The release build of c8100c7f6, device fold, the same alignment map as before.
 | `strehl-cli` | 766 passed, the known 13 failed, name for name |
 | `rustfmt`, clippy | clean; nothing in the changed files |
 
-The other stacks were not rendered again. That no real site is lost there is from the samples (section 8.1), read by a
-second writing of the rule, not from the program's own maps.
+After the second look only tests were added, and that one function. On the final tree: `strehl-core` 985 passed and 0
+failed, `strehl-raw` 57 and 0, `strehl-cli` 767 passed and the known 13 failed, name for name. `rustfmt` is clean, and
+clippy names nothing in the changed files. Nothing was rendered again.
+
+The other stacks were not rendered again by this lane. The reviewer rendered three more captures with a build of the same
+code (MEASURED, its section 6.2). A ten-plane test and Cyphogastra pass 1 give the same map files as before the floor.
+Night 11 has 6,216 sites for 6,220: the four lost are green, of 16 to 18 DN, and none of 20 DN or more is lost.

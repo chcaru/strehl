@@ -27,7 +27,7 @@ use rayon::prelude::*;
 use sha2::Digest;
 use strehl_core::align::Cx;
 use strehl_core::hot_sites::{
-    HotSites, MIN_GROUPS, SAMPLED_GROUPS, lamp_colour, recurring, stand_outs,
+    HotSites, MIN_GROUPS, SAMPLED_GROUPS, StandOut, lamp_colour, recurring, stand_outs,
 };
 use strehl_core::noise::NoiseModel;
 use strehl_core::warpmap::WarpMap;
@@ -353,6 +353,15 @@ fn key_of(
     key
 }
 
+/// One group's places that stand out, judged by the lamp's colour from its
+/// first frame, and whether that frame carries a white balance.
+fn search(frames: &[strehl_raw::Frame], noise: &NoiseModel) -> (Vec<StandOut>, bool) {
+    let views = [0, 1, 2, 3].map(|k| frames[k].hot_site_samples());
+    let white = frames[0].wb_gains();
+    let list = stand_outs(&views, noise, lamp_colour(white));
+    (list, white.is_some())
+}
+
 fn find(
     groups: &StackGroups,
     paths: &[PathBuf],
@@ -379,10 +388,9 @@ fn find(
             );
         }
         shape = Some(a);
-        let views = [0, 1, 2, 3].map(|k| frames[k].hot_site_samples());
-        let white = frames[0].wb_gains();
-        no_white |= white.is_none();
-        lists.push(stand_outs(&views, noise, lamp_colour(white)));
+        let (list, white) = search(&frames, noise);
+        no_white |= !white;
+        lists.push(list);
     }
     if no_white {
         eprintln!(
@@ -441,6 +449,86 @@ fn find(
 mod tests {
     use super::*;
 
+    const LEVELS: strehl_core::noise::Levels = strehl_core::noise::Levels {
+        black: 512.0,
+        white: 15360.0,
+    };
+
+    fn noise() -> NoiseModel {
+        let plane = strehl_core::noise::PlaneNoise {
+            gain_dn_per_e: 0.404,
+            read_noise_e: 3.3,
+            levels: LEVELS,
+        };
+        NoiseModel::new([plane; 4], 100.0, strehl_core::noise::Provenance::Fallback)
+    }
+
+    /// A frame of 900 DN on green photosites and 100 on the others, with 800
+    /// DN more on red site (10, 10) and blue site (21, 11) and 400 more on the
+    /// four greens that touch each. `wb` is what the file says of the light.
+    fn frame(wb: [f32; 4]) -> strehl_raw::Frame {
+        let (w, h) = (32, 24);
+        let near = |x: usize, y: usize| match x.abs_diff(10) + y.abs_diff(10) {
+            0 => 800,
+            1 => 400,
+            _ => match x.abs_diff(21) + y.abs_diff(11) {
+                0 => 800,
+                1 => 400,
+                _ => 0,
+            },
+        };
+        let at = |i: usize| {
+            let (x, y) = (i % w, i / w);
+            let ground = if (x + y) % 2 == 1 { 900 } else { 100 };
+            512 + ground + near(x, y)
+        };
+        strehl_raw::Frame {
+            data: (0..w * h).map(at).collect(),
+            stride: w,
+            buffer_height: h,
+            active: strehl_raw::Region {
+                x: 0,
+                y: 0,
+                width: w,
+                height: h,
+            },
+            levels: LEVELS,
+            iso: None,
+            wb_coeffs: wb,
+            xyz_to_cam_rgbe: [[0.0; 3]; 4],
+            color_matrices: Vec::new(),
+            camera: "synthetic".into(),
+            path: PathBuf::from("synthetic"),
+        }
+    }
+
+    /// The frame's own white balance decides what the light beside a site is
+    /// worth there: half as much on red and a quarter on blue as with none.
+    #[test]
+    fn the_frame_s_white_balance_reaches_the_search() {
+        let light = |wb: [f32; 4]| {
+            let (list, white) = search(&[0; 4].map(|_| frame(wb)), &noise());
+            let at = |x, y| {
+                let s = list.iter().find(|s| (s.x, s.y) == (x, y)).unwrap();
+                s.light.unwrap()
+            };
+            (at(10, 10), at(21, 11), white)
+        };
+        let close = |a: f32, b: f32| (a - b).abs() < 1e-3;
+        // Gains 2 for red and 4 for blue; the fourth is not a number on this camera.
+        let (red, blue, white) = light([2048.0, 1024.0, 4096.0, f32::NAN]);
+        assert!(
+            white && close(red, 0.25) && close(blue, 0.125),
+            "{red} {blue}"
+        );
+        // None in the file: all alike, and the caller is told.
+        let (red, blue, white) = light([f32::NAN; 4]);
+        assert!(
+            !white && close(red, 0.5) && close(blue, 0.5),
+            "{red} {blue}"
+        );
+    }
+
     #[test]
     fn the_switch_is_off_unless_named_and_a_typo_is_refused() {
         for v in ["", " ", "0", "off"] {
@@ -456,15 +544,7 @@ mod tests {
     /// them nothing is mapped and no decode changes.
     #[test]
     fn a_stack_of_single_shots_gets_no_map() {
-        let plane = strehl_core::noise::PlaneNoise {
-            gain_dn_per_e: 0.404,
-            read_noise_e: 3.3,
-            levels: strehl_core::noise::Levels {
-                black: 512.0,
-                white: 15360.0,
-            },
-        };
-        let noise = NoiseModel::new([plane; 4], 100.0, strehl_core::noise::Provenance::Fallback);
+        let noise = noise();
         let paths: Vec<PathBuf> = (0..9).map(|i| format!("{i}.ARW").into()).collect();
         assert!(install(None, &paths, None, &noise).unwrap().is_none());
         assert_eq!(key_suffix(), "");

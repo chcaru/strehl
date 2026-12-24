@@ -1,7 +1,8 @@
 """Breakages of both repairs, each compiled and run against the hot-site tests; the file is put back.   python mutate.py CARGO.sh OUT.txt
 
 The nineteen of the review (reviews/qf-hotguard.md section 2), brought to the code after it, the least share
-of the groups, and the lamp's colour left out."""
+of the groups, the lamp's colour left out, and the four that the review's second round found uncaught, with five
+neighbours for six as well."""
 import pathlib
 import re
 import subprocess
@@ -13,7 +14,9 @@ src = raw.decode('utf-8').replace('\r\n', '\n')
 MED = 'if median(&mut beside) > MAX_LIGHT {'
 MID = '.then(|| median(&mut beside) / own)'
 OUT = 'if !holds || over < low - STAND_OUT_SIGMA * (sigma * sigma + structure).sqrt() {'
+RATIO = 'let ratio = ground.max(of_lamp(CfaPlane::rggb_at(x, y)) / of_lamp(plane));'
 M = {
+    'nothing broken': (RATIO, RATIO),
     'limit 0.25 -> 0.45': ('const MAX_LIGHT: f32 = 0.25;', 'const MAX_LIGHT: f32 = 0.45;'),
     'limit 0.25 -> 0.05': ('const MAX_LIGHT: f32 = 0.25;', 'const MAX_LIGHT: f32 = 0.05;'),
     'light test off': (MED, 'if false && median(&mut beside) > MAX_LIGHT {'),
@@ -35,6 +38,11 @@ M = {
     'no allowance in quiet': ('let quiet = (self.noise.variance(plane, level) + structure).sqrt();', 'let quiet = (self.noise.variance(plane, level) + 0.0 * structure).sqrt();'),
     'a lower state is left whole': ('let lower = over > STAND_OUT_SIGMA * quiet;', 'let lower = over > 1e9 * quiet;'),
     'quiet samples set to the ring': ('let lower = over > STAND_OUT_SIGMA * quiet;', 'let lower = over > -1e9 * quiet;'),
+    'floor: the two colours upside down': (RATIO, 'let ratio = ground.max(of_lamp(plane) / of_lamp(CfaPlane::rggb_at(x, y)));'),
+    'floor: only at red and blue sites': (RATIO, 'let ratio = if green { ground } else { ground.max(of_lamp(CfaPlane::rggb_at(x, y)) / of_lamp(plane)) };'),
+    'floor: the noise not multiplied': ('sigma += ratio * noise', 'sigma += ground * noise'),
+    'six plain neighbours are needed': ('if n < 4 {', 'if n < 6 {'),
+    'five plain neighbours are needed': ('if n < 4 {', 'if n < 5 {'),
 }
 for n, (a, b) in M.items():
     assert src.count(a) == 1, (n, src.count(a))

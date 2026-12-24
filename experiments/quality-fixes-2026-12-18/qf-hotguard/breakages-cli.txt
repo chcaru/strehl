@@ -1,0 +1,5 @@
+nothing broken                           compiled True; test result: ok. 6 passed; 0 failed; 0 ignored; NOTHING FAILS
+the balance is not handed on             compiled True; test result: FAILED. 5 passed; 1 failed; 0 ignored; the_frame_s_white_balance_reaches_the_search
+the gains are taken for the colour       compiled True; test result: FAILED. 5 passed; 1 failed; 0 ignored; the_frame_s_white_balance_reaches_the_search
+red and blue are swapped                 compiled True; test result: FAILED. 5 passed; 1 failed; 0 ignored; the_frame_s_white_balance_reaches_the_search
+a missing balance is not told            compiled True; test result: FAILED. 5 passed; 1 failed; 0 ignored; the_frame_s_white_balance_reaches_the_search

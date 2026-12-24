@@ -805,3 +805,67 @@ fn a_quiet_site_in_a_dark_gap_is_left_alone() {
     assert!(over > 340.0 - STAND_OUT_SIGMA * (sigma * sigma + scatter).sqrt());
     assert_eq!(repaired(&m, &d).0[i], d[i]);
 }
+
+/// Ground that is dark in green and bright in red and blue, so that at a green
+/// site the lamp's colour and not the ground's sets the ratio.
+const VIOLET: [f32; 3] = [1000.0, 200.0, 1000.0];
+/// A lamp that sets no floor at a green site.
+const NO_FLOOR: [f32; 3] = [1e9, 1.0, 1e9];
+
+/// The floor holds at green sites too, and it is the site's colour over the
+/// neighbour's: the other way round it would be 0.49 and 0.35 here, not 2.0
+/// and 2.9.
+#[test]
+fn a_white_glint_at_a_green_site_is_held_by_the_lamp_s_colour() {
+    let (mut mapped, mut without, mut stood) = (0, 0, 0);
+    for peak in [1000.0, 2000.0] {
+        for sigma in [0.5, 0.7, 0.9] {
+            let scene = glint_on(VIOLET, peak, sigma, (21.0, 18.0));
+            let of = |lamp| recurring(&resting_under(lamp, 8, 0, scene, &[]), travel(1.5));
+            let (sites, left) = of(LAMP);
+            mapped += sites.len();
+            stood += sites.len() + left.light + left.unread;
+            without += of(NO_FLOOR).0.len();
+        }
+    }
+    assert_eq!((stood, without), (6, 6), "the control: without a floor");
+    assert_eq!(mapped, 0, "of {stood}");
+}
+
+/// What the neighbours show is multiplied, and their noise with it: a weak
+/// place that they could speak for without the floor is left alone with it.
+#[test]
+fn the_noise_of_the_photosites_beside_grows_with_the_floor() {
+    let scene = glint_on(VIOLET, 0.0, 1.0, (0.0, 0.0));
+    let of = |lamp, excess| {
+        let groups = resting_under(lamp, 8, 0, scene, &[(21, 18, excess)]);
+        let (sites, left) = recurring(&groups, travel(1.5));
+        (places(&sites), left.unread)
+    };
+    assert_eq!(of(NO_FLOOR, 55.0), (vec![(21, 18)], 0));
+    assert_eq!(of(LAMP, 55.0), (vec![], 1));
+    // A stronger one they can speak for.
+    assert_eq!(of(LAMP, 300.0), (vec![(21, 18)], 0));
+}
+
+/// Four plain neighbours are enough to repair a site, and five.
+#[test]
+fn four_plain_neighbours_are_enough() {
+    let i = 18 * W + 20;
+    for near in [3, 4] {
+        let mut at: Vec<_> = RING.iter().take(near).collect();
+        at.push(&(0, 0));
+        let at: Vec<_> = at.iter().map(|(dx, dy)| (20 + dx, 18 + dy)).collect();
+        let sites: Vec<_> = at
+            .iter()
+            .map(|(x, y)| (*x as u32, *y as u32, 350.0, 450.0))
+            .collect();
+        let hot: Vec<_> = at
+            .iter()
+            .map(|(x, y)| (*x as usize, *y as usize, 400.0))
+            .collect();
+        let d = shot(&mut Rng(5), (0.0, 0.0), |_, _| 20.0, &hot);
+        let left = f32::from(repaired(&map(&sites), &d).0[i]) - BLACK - 20.0;
+        assert!(left.abs() < 20.0, "{left} DN with {} plain", 8 - near);
+    }
+}
