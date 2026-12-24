@@ -101,6 +101,22 @@ def level(p):                                       # needs the whole picture an
     return p.light / p.light.mean() * .03
 
 
+class Step:
+    """A tool as the shelf hands it out: it says how far it must see, and what text it is."""
+    __name__ = 'by_the_mirror'
+
+    def __init__(self, reach=400, margin=400, text='one'):
+        self.reach, self.hash = reach, digest(text)
+        if margin:
+            self.margin = margin
+
+    def __call__(self, light):                      # named light, not p: such a tool wants the bare array
+        n = 2 * self.reach + 1                      # how much of the mirror lies within reach: whole numbers, so exact
+        bright = (light.max(2) > .3).astype(np.uint8)
+        count = cv2.boxFilter(bright, cv2.CV_32S, (n, n), normalize=False, borderType=cv2.BORDER_CONSTANT)
+        return light * (1 + count[..., None].astype(np.float32) / 2 ** 15)
+
+
 def hole(p):
     a, (x, y) = p.light.copy(), p.at
     a[max(0, 400 - y):max(0, 448 - y), max(0, 352 - x):max(0, 400 - x)] = 0
@@ -175,6 +191,29 @@ class Pictures(unittest.TestCase):
         self.assertIn('NOT TRUE', said)
         look, said = quiet(bench.look, darker, quick=True)
         self.assertNotIn('true', look.kinds)
+
+    def test_a_step_gets_the_margin_that_it_asks_for(self):
+        spots = [(60, 60), (150, 500), (300, 450), (540, 840)]
+        step = Step()
+
+        def leans_on_it(p):
+            return step(p.light) * 1.1
+        for f in (step, leans_on_it):
+            at = places(self.S, f, spots)
+            self.assertEqual(at.kinds, ['true'])
+            self.assertEqual(differ(bench.develop(f).whole(), at, spots), 0)
+        near = places(self.S, Step(margin=None), spots)                             # the same part, cut with 128 px
+        self.assertGreater(differ(bench.develop(step).whole(), near, spots), 0)
+        self.assertNotEqual(near.kinds, ['true'])
+        self.assertEqual(bench.develop(step, margin=16).code.margin, 400)           # nobody can ask for less by mistake
+
+    def test_a_step_is_known_by_its_hash(self):
+        key = lambda f: bench.develop(f).key
+        one, again, other = Step(), Step(), Step(text='two')
+        self.assertEqual(key(one), key(again))                                      # as in another process
+        self.assertNotEqual(key(one), key(other))
+        self.assertEqual(key(lambda p: one(p.light)), key(lambda p: one(p.light)))
+        self.assertNotEqual(key(lambda p: one(p.light)), key(lambda p: other(p.light)))
 
     def test_what_is_opened_is_the_crop(self):
         look, _ = quiet(bench.look, self.S, at=(300, 250), size=300)

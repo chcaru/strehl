@@ -49,7 +49,8 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         kinds (a Python file): other kinds of fault than the eight that are known here.
         after ('curve'): your function gets the finished picture, p.picture, in place of linear light.
         inside (a mask): your function acts there only.
-        margin (pixels): how far your function looks round itself. 128 without it.
+        margin (pixels): how far your function looks round itself. 128 without it, or as far as a tool in it asks for;
+            never less than that.
         handles (a dict): your function's other arguments.
         strength (0 to 1): how much of your function's change is taken.
     Example:

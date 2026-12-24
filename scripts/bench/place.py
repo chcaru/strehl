@@ -6,6 +6,8 @@ A function gets one thing, `p`, and gives an array of the same shape back:
         usual = p.once('usual', numpy.median)
         return p.light * numpy.clip(p.light / usual, 0.25, 1) ** 0.5
 """
+import contextlib
+import functools
 import inspect
 import itertools
 import types
@@ -61,7 +63,9 @@ class Code:
         if after not in (None, 'curve'):
             raise ValueError("after= takes 'curve'; without it the code runs before the curve, on linear light")
         self.S, self.f, self.after, self.inside = S, f, after, inside
-        self.margin = MARGIN if margin is None else int(margin)
+        # a tool of the shelf says how far it must see; the largest that any step here asks for is given
+        self.margin = max([MARGIN if margin is None else int(margin), *_asked([f, handles])])
+        self.bare = _wants_the_array(f)
         self.handles, self.strength = dict(handles or {}), float(strength)
         self.name = getattr(f, '__name__', type(f).__name__)
         self.key = ph.digest(identity(f), after, self.margin, identity(self.handles), self.strength,
@@ -82,7 +86,8 @@ class Code:
         x0, y0, x1, y1 = max(0, x - m), max(0, y - m), min(W, x + w + m), min(H, y + h + m)
         grown = (x0, y0, x1 - x0, y1 - y0)
         before = self._values(grown)
-        out = np.asarray(self.f(Place(self, grown, before.copy()), **self.handles), np.float32)
+        given = before.copy() if self.bare else Place(self, grown, before.copy())
+        out = np.asarray(self.f(given, **self.handles), np.float32)
         if out.shape != before.shape:
             raise ValueError(f'{self.name} got {before.shape} and gave {out.shape} back. It must give the shape '
                              'that it got, the margin too; the margin is cut off for you.')
@@ -162,6 +167,48 @@ def small(S):
     return Field.of(a, S, STEP, 'a small copy of the light')
 
 
+def _wants_the_array(f):
+    """A tool of the shelf whose first argument is not called p takes light itself."""
+    if not _printed(f):
+        return False
+    try:
+        return next(iter(inspect.signature(f).parameters), 'p') != 'p'
+    except (TypeError, ValueError):
+        return False
+
+
+def _printed(what):
+    """The fingerprint that a tool carries, if it does."""
+    h = getattr(what, 'hash', None) if callable(what) and not isinstance(what, type) else None
+    return h if isinstance(h, str) else None
+
+
+def _asked(what, _seen=None):
+    """Every margin that a function, or anything it leans on, asks for."""
+    seen = _seen if _seen is not None else {}
+    if id(what) in seen or isinstance(what, (types.ModuleType, type, np.ndarray, str, bytes, int, float, type(None))):
+        return []
+    seen[id(what)] = what
+    m = getattr(what, 'margin', None) if callable(what) else None
+    out = [int(np.ceil(m))] if isinstance(m, (int, float)) and not isinstance(m, bool) else []
+    inner = []
+    if isinstance(what, types.FunctionType):
+        inner = [what.__globals__.get(n) for n in _names(what.__code__)]
+        for c in what.__closure__ or ():
+            with contextlib.suppress(ValueError):   # a cell that is not filled yet
+                inner.append(c.cell_contents)
+        inner += [what.__defaults__, what.__kwdefaults__]
+    elif isinstance(what, types.MethodType):
+        inner = [what.__func__, what.__self__]
+    elif isinstance(what, functools.partial):
+        inner = [what.func, what.args, what.keywords]
+    elif isinstance(what, dict):
+        inner = list(what.values())
+    elif isinstance(what, (list, tuple, set, frozenset)):
+        inner = list(what)
+    return out + [v for w in inner for v in _asked(w, seen)]
+
+
 def identity(what, _deep=0):
     """What makes a function what it is: its code, and the values that it takes from around it. A value that
     cannot be told apart from others makes the function a new one in each process, and never an old one."""
@@ -169,6 +216,10 @@ def identity(what, _deep=0):
         return repr(what)
     if isinstance(what, np.generic):
         return repr(what)
+    if _printed(what):                              # a tool of the shelf: its text, whoever loaded it and when
+        return ph.digest('tool', getattr(what, 'name', ''), _printed(what))
+    if isinstance(what, functools.partial):
+        return ph.digest('partial', [identity(w, _deep + 1) for w in (what.func, what.args, what.keywords)])
     if isinstance(what, np.ndarray):
         return ph.digest(str(what.dtype), what.shape, np.ascontiguousarray(what).tobytes())
     if isinstance(what, (list, tuple, set, frozenset)):
