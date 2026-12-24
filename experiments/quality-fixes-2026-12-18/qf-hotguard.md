@@ -264,9 +264,9 @@ arms. Crops: [captions.txt](qf-hotguard/crops/captions.txt). The masters are not
 
 ## 8. After the review
 
-The review is `reviews/qf-hotguard.md` on its own branch. Main at 6db5aa103 was merged first (ec3f38955). The merged tree builds, and the
-tests of `strehl-core` (972), `strehl-raw` (57) and `strehl-cli` (766 passed, the known 13 failed) say what they said on
-main.
+The review is `reviews/qf-hotguard.md` on its own branch. Main at 6db5aa103 was merged first (ec3f38955). The merged
+tree builds, and its tests pass as before the merge: `strehl-core` 972, `strehl-raw` 57, `strehl-cli` 766 with the known
+13 failed.
 
 ### 8.1 The lamp's own colour
 
@@ -275,8 +275,10 @@ That is right for light of the ground's colour. A white glint on green skin is f
 site its neighbours' share read too small, and the glint was mapped.
 
 **The cure.** The ratio is now no less than the lamp's own, from the frame's as-shot white balance: one over the gains,
-red 0.56, green 1, blue 0.39 on every capture here. A reflection has the lamp's colour, the
-ground's, or one between them, so its share is read right or too large (ARGUED). And a hot site's share stays zero whatever it is multiplied by.
+red 0.56, green 1, blue 0.39. (Read from the logs of both Sternocera passes, the Cyphogastra, the dragonfly and the
+green-gold scarab. Taken for the same on the other three in the table of section 2.) A reflection has the lamp's
+colour, the ground's, or one between them, so its share is read right or too large (ARGUED). And a hot site's share
+stays zero whatever it is multiplied by.
 
 | Made input: white glints at rest on seven skins, at a red, a green and a blue site, three heights, three widths | Mapped |
 | --- | --- |
