@@ -117,9 +117,9 @@ because a stranger's text may try to talk the reading agent round. The test of s
 it names, and a small preview. A composition is the usual start. A file that a script wrote, grooves for a
 cutter, can be one too: `keep(S, 'grooves', file='grooves.svg', by='cut.py')`.
 
-*The word is open.* It stands in sections 4, 12 and 15 of the main text, in [words](words.md), in [the
-gallery](inventions.md)'s heading, in the folder `studies/`, in `studies()`, and here. Another word changes
-these places and no idea.
+*The word is decided* (the owner, 2026-12-24: "yes \"study\""). It stands in sections 4, 12 and 15 of the main
+text, in [words](words.md), in [the gallery](inventions.md)'s heading, in the folder `studies/`, in `studies()`,
+and here.
 
 | | Yours | Everybody's |
 | --- | --- | --- |
