@@ -1,0 +1,8 @@
+dfly   122489 points | keep of the default's height, 1st, 5th, 50th percentile: rule 0.91 0.99 1.00, floor 0.90 0.99 1.00 | under half: rule 299, floor 295, floor alone 4: 6245,747 9481,2326 2679,2526 2926,1934
+ggs     82532 points | keep of the default's height, 1st, 5th, 50th percentile: rule 0.98 1.00 1.00, floor 0.98 1.00 1.00 | under half: rule 19, floor 19, floor alone 0
+gs      64638 points | keep of the default's height, 1st, 5th, 50th percentile: rule 0.33 0.81 1.00, floor 0.34 0.81 1.00 | under half: rule 1122, floor 1120, floor alone 0
+weevil 110227 points | keep of the default's height, 1st, 5th, 50th percentile: rule 0.99 1.00 1.00, floor 0.99 1.00 1.00 | under half: rule 0, floor 0, floor alone 0
+close   33711 points | keep of the default's height, 1st, 5th, 50th percentile: rule 0.86 0.97 1.00, floor 0.86 0.97 1.00 | under half: rule 32, floor 30, floor alone 0
+btf    299788 points | keep of the default's height, 1st, 5th, 50th percentile: rule 0.92 0.99 1.00, floor 0.92 0.99 1.00 | under half: rule 58, floor 58, floor alone 0
+gs+rank  64638 points | keep of the default's height, 1st, 5th, 50th percentile: rule 0.33 0.81 1.00, floor 0.09 0.78 1.00 | under half: rule 1122, floor 1523, floor alone 644: 6479,2561 4620,2179 5558,3319 6092,3462 5601,3262 5520,2597
+dfly+rank 122489 points | keep of the default's height, 1st, 5th, 50th percentile: rule 0.91 0.99 1.00, floor 0.80 0.99 1.00 | under half: rule 299, floor 668, floor alone 364: 7931,1553 5929,2746 7930,1548 7891,1530 6854,1607 6361,1429

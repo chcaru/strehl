@@ -1,0 +1,40 @@
+Each crop: columns or rows as said; one transform for default, rule and floor; the captured plane has its own white.
+
+== stworse.png
+rows: default x-u-st-HDR.avif | rule x-r-st-HDR.avif | floor x-f-st-HDR.avif | captured plane, green
+a: middle 4092,1945, origin 3992,1844, 200 px, white 682 (captured 363026 DN); mean of rows 73.3, 74.4, 74.4, 3.92e+04
+b: middle 4888,4600, origin 4788,4500, 200 px, white 206 (captured 35425 DN); mean of rows 5.12, 6.34, 6.35, 2.14e+03
+c: middle 4342,2240, origin 4242,2140, 200 px, white 635 (captured 303277 DN); mean of rows 41.8, 43.6, 43.6, 2.16e+04
+d: middle 3716,2414, origin 3616,2314, 200 px, white 547 (captured 216421 DN); mean of rows 24.3, 24.9, 24.9, 1.21e+04
+
+== gsworse.png
+rows: default master.tiff | rule master.tiff | floor master.tiff | captured plane, green
+a: middle 4336,2512, origin 4236,2412, 200 px, white 7.58e+04 (captured 52238 DN); mean of rows 1.82e+03, 1.84e+03, 1.83e+03, 1.87e+03
+b: middle 6736,3408, origin 6636,3308, 200 px, white 8.33e+04 (captured 60504 DN); mean of rows 1.47e+03, 1.65e+03, 1.65e+03, 1.75e+03
+c: middle 5232,3568, origin 5132,3468, 200 px, white 7.79e+04 (captured 61591 DN); mean of rows 1.71e+03, 1.71e+03, 1.71e+03, 1.92e+03
+d: middle 5520,2672, origin 5420,2572, 200 px, white 1.04e+05 (captured 74609 DN); mean of rows 2.72e+03, 2.89e+03, 2.89e+03, 3.08e+03
+
+== closeworse.png
+rows: default master.tiff | rule master.tiff | floor master.tiff | captured plane, green
+a: middle 944,4416, origin 844,4316, 200 px, white 1.49e+04 (captured 11904 DN); mean of rows 956, 1.02e+03, 1.02e+03, 876
+b: middle 1328,1968, origin 1228,1868, 200 px, white 6.77e+03 (captured 4920 DN); mean of rows 631, 647, 647, 543
+c: middle 784,4592, origin 684,4492, 200 px, white 4.53e+03 (captured 3711 DN); mean of rows 515, 511, 508, 491
+d: middle 880,4848, origin 780,4748, 200 px, white 4.78e+03 (captured 4269 DN); mean of rows 517, 518, 517, 500
+
+== st4x.png
+columns: default, rule, floor, captured plane (green)
+row: middle 6928,3024, 80 px at four times, white 0.297 nits
+row: middle 5808,1008, 80 px at four times, white 0.378 nits
+
+== ggs4x.png
+columns: default, rule, floor, captured plane (green)
+row: middle 2256,4848, 80 px at four times, white 4.72 nits
+
+== faint-made.png
+made glint d 2, light 4000 DN, texture 3 %: clean, default, rule, floor; 100 px about the glint at four times; 0.8 to 1.3 of the surface's light
+
+== st4xb.png
+columns: default, rule, floor, captured plane (green)
+row: middle 6768,4784, 80 px at four times, white 1.83 nits
+row: middle 6304,3776, 80 px at four times, white 0.369 nits
+row: middle 5840,2928, 80 px at four times, white 1.08 nits

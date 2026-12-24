@@ -1,0 +1,23 @@
+0 unbroken | strehl-core | exit 0 | compiled False | test result: ok. 20 passed; 0 failed; 0 ignored | failed: none
+0 unbroken | test self-test | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | failed: none
+0 unbroken | test fold relative_evidence | exit 0 | compiled True | test result: ok. 2 passed; 0 failed; 0 ignored | failed: none
+0 unbroken | test relative-evidence-fuzz the_rule | exit 0 | compiled True | test result: ok. 2 passed; 0 failed; 0 ignored | failed: none
+1 device: the first frame's band gain for every frame | test self-test | exit 0 | compiled True | test result: ok. 1 passed; 0 failed; 0 ignored | failed: none
+1 device: the first frame's band gain for every frame | test fold relative_evidence | exit 0 | compiled True | test result: ok. 2 passed; 0 failed; 0 ignored | failed: none
+1 device: the first frame's band gain for every frame | test relative-evidence-fuzz the_rule | exit 0 | compiled True | test result: ok. 2 passed; 0 failed; 0 ignored | failed: none
+2 CPU: the first plane's light for every plane | strehl-core | exit 0 | compiled True | test result: ok. 20 passed; 0 failed; 0 ignored | failed: none
+2 CPU: the first plane's light for every plane | test self-test | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: the_self_test_passes_and_is_recorded
+2 CPU: the first plane's light for every plane | test fold relative_evidence | exit 101 | compiled True | test result: FAILED. 1 passed; 1 failed; 0 ignored | failed: relative_evidence_with_a_contrast_floor_is_bit_identical
+2 CPU: the first plane's light for every plane | test relative-evidence-fuzz the_rule | exit 101 | compiled True | test result: FAILED. 1 passed; 1 failed; 0 ignored | failed: the_rule_with_a_contrast_floor_is_bit_identical_on_many_made_stacks
+3 device: the noise of the next finer level | test self-test | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: the_self_test_passes_and_is_recorded
+3 device: the noise of the next finer level | test fold relative_evidence | exit 101 | compiled True | test result: FAILED. 1 passed; 1 failed; 0 ignored | failed: relative_evidence_with_a_contrast_floor_is_bit_identical
+3 device: the noise of the next finer level | test relative-evidence-fuzz the_rule | exit 101 | compiled True | test result: FAILED. 1 passed; 1 failed; 0 ignored | failed: the_rule_with_a_contrast_floor_is_bit_identical_on_many_made_stacks
+4 CPU: the merge's band gain, not the frame's | strehl-core | exit 101 | compiled True | test result: FAILED. 19 passed; 1 failed; 0 ignored | failed: the_contrast_floor_takes_the_planes_own_light
+4 CPU: the merge's band gain, not the frame's | test self-test | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: the_self_test_passes_and_is_recorded
+4 CPU: the merge's band gain, not the frame's | test fold relative_evidence | exit 101 | compiled True | test result: FAILED. 1 passed; 1 failed; 0 ignored | failed: relative_evidence_with_a_contrast_floor_is_bit_identical
+4 CPU: the merge's band gain, not the frame's | test relative-evidence-fuzz the_rule | exit 101 | compiled True | test result: FAILED. 1 passed; 1 failed; 0 ignored | failed: the_rule_with_a_contrast_floor_is_bit_identical_on_many_made_stacks
+5 CPU: no floor at the base | strehl-core | exit 101 | compiled True | test result: FAILED. 18 passed; 2 failed; 0 ignored | failed: the_contrast_floor_has_two_ends, the_contrast_floor_takes_the_planes_own_light
+5 CPU: no floor at the base | test self-test | exit 101 | compiled True | test result: FAILED. 0 passed; 1 failed; 0 ignored | failed: the_self_test_passes_and_is_recorded
+5 CPU: no floor at the base | test fold relative_evidence | exit 101 | compiled True | test result: FAILED. 1 passed; 1 failed; 0 ignored | failed: relative_evidence_with_a_contrast_floor_is_bit_identical
+5 CPU: no floor at the base | test relative-evidence-fuzz the_rule | exit 101 | compiled True | test result: FAILED. 1 passed; 1 failed; 0 ignored | failed: the_rule_with_a_contrast_floor_is_bit_identical_on_many_made_stacks
+6 the device is not tried on the rule before a render with the floor | strehl-cli | exit 0 | compiled True | test result: ok. 12 passed; 0 failed; 0 ignored | failed: |

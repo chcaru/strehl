@@ -1,0 +1,16 @@
+1 most: middle 1390,1305 origin 1290,1205; left is the default; mean difference 0.021
+2 most: middle 1342,742 origin 1242,642; left is the default; mean difference 0.014
+3 most: middle 1141,688 origin 1041,588; left is the floor; mean difference 0.012
+4 most: middle 1149,1269 origin 1049,1169; left is the floor; mean difference 0.011
+5 most: middle 1310,1011 origin 1210,911; left is the floor; mean difference 0.011
+6 most: middle 1109,906 origin 1009,806; left is the floor; mean difference 0.008
+7 most: middle 1359,536 origin 1259,436; left is the default; mean difference 0.009
+8 most: middle 1725,1066 origin 1625,966; left is the floor; mean difference 0.004
+9 most: middle 1154,466 origin 1054,366; left is the default; mean difference 0.008
+10 most: middle 1126,1469 origin 1026,1369; left is the floor; mean difference 0.005
+11 most: middle 593,1297 origin 493,1197; left is the floor; mean difference 0.002
+12 most: middle 1510,968 origin 1410,868; left is the floor; mean difference 0.006
+13 lot: middle 1680,1152 origin 1580,1052; left is the floor; mean difference 0.002
+14 lot: middle 880,1056 origin 780,956; left is the default; mean difference 0.003
+15 lot: middle 1392,1376 origin 1292,1276; left is the default; mean difference 0.015
+16 lot: middle 1120,832 origin 1020,732; left is the floor; mean difference 0.010
