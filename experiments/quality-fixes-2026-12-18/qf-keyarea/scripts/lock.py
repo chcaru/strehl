@@ -1,6 +1,6 @@
 """One heavy job at a time on the whole PC: ticket, turn, lock, quiet flag, memory line.
   with held('what'): subprocess ...
-Never waits with the lock held; never starts under the quiet flag or between 02:40 and the flag's end."""
+Never waits with the lock held; never starts under the quiet flag or shortly before a planned quiet slot."""
 import contextlib
 import ctypes
 import os
@@ -33,10 +33,10 @@ def curfew(margin_min=15):
 
 
 def _old(margin_min=15):
-    """True when a job of `margin_min` could run into 03:00, until 07:45."""
+    """True when a job of `margin_min` could run into a planned quiet slot."""
     t = time.localtime()
     m = t.tm_hour * 60 + t.tm_min
-    return 160 <= m < 195        # from 02:40; the flag is there from about 03:00, and from then on it alone decides
+    return 160 <= m < 195        # shortly before the slot; from then on the flag alone decides
 
 
 def alive(pid):
