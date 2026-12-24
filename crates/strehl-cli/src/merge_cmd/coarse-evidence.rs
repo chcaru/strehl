@@ -39,6 +39,37 @@ pub(crate) fn with_rule<R>(f: impl FnOnce() -> R) -> R {
     f()
 }
 
+#[cfg(all(test, feature = "gpu"))]
+thread_local! {
+    /// The device tests this thread has asked a made device for.
+    static MADE_DEVICE: std::cell::RefCell<Option<Vec<DeviceTest>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Run `f` on this thread with a made device in place of the real one: it folds
+/// as the CPU does, but not under the rule. Also the tests it was asked for.
+#[cfg(all(test, feature = "gpu"))]
+pub(super) fn with_made_device<R>(f: impl FnOnce() -> R) -> (R, Vec<DeviceTest>) {
+    MADE_DEVICE.with(|d| *d.borrow_mut() = Some(Vec::new()));
+    let said = f();
+    let asked = MADE_DEVICE.with(|d| d.borrow_mut().take());
+    (said, asked.expect("the made device"))
+}
+
+/// The made device's answer, `None` where the real one is to be tested.
+#[cfg(all(test, feature = "gpu"))]
+pub(super) fn made_device(test: DeviceTest) -> Option<std::result::Result<(), String>> {
+    MADE_DEVICE.with(|d| {
+        d.borrow_mut().as_mut().map(|asked| {
+            asked.push(test);
+            match test {
+                DeviceTest::Fold => Ok(()),
+                DeviceTest::Relative => Err("the made device".into()),
+            }
+        })
+    })
+}
+
 /// Stop a render the rule cannot fold, or does not yet: `bands` are the bands
 /// under the base. Nothing is ignored in silence.
 pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {

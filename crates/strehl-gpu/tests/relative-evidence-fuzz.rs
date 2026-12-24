@@ -158,6 +158,8 @@ fn many_made_stacks(floor: bool) {
             // The first two frames one to each half, the rest by chance.
             let half = if f < 2 { f } else { rng.upto(2) };
             dealt[half] += 1;
+            // Every frame has band gains of its own, as the render measures them.
+            let beta = beta.map(|b| b * (1.0 + 0.11 * f as f32));
             let mut data = frame(planes, w, h, ground, &mut rng);
             if floor {
                 // No subnormal light: the lights' far tails on black are some,

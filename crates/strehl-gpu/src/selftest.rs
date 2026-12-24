@@ -394,13 +394,18 @@ impl Made {
             let (data, luma, var) = self.frame(f, &mut rng);
             let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
             fws.next_frame();
-            halves[f % 2].add_frame_with_gain(&refs, &luma, &var, Some(&RELATIVE_BETA), &mut fws);
+            let beta = relative_beta(f);
+            halves[f % 2].add_frame_with_gain(&refs, &luma, &var, Some(&beta), &mut fws);
         }
         halves
     }
 }
 
-const RELATIVE_BETA: [f32; 4] = [0.41, 0.093, 0.021, 0.006];
+/// Frame `f`'s band gains. Each frame has its own, as the render measures them, or
+/// a device that took another frame's would pass.
+fn relative_beta(f: usize) -> [f32; 4] {
+    [0.41, 0.093, 0.021, 0.006].map(|b| b * (1.0 + 0.11 * f as f32))
+}
 
 /// Each half's planes under one greatest evidence, then those of both joined.
 fn relative_finished([mut a, mut b]: [BandMerge; 2]) -> Finished {
@@ -431,7 +436,8 @@ fn compare_relative(made: &Made) -> Result<(), String> {
         let (data, _, var) = made.frame(f, &mut rng);
         let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
         gpu.select_accumulator(f % 2);
-        gpu.add_frame(&mut counter[f % 2], &refs, &var, Some(&RELATIVE_BETA));
+        let beta = relative_beta(f);
+        gpu.add_frame(&mut counter[f % 2], &refs, &var, Some(&beta));
     }
     let mut merges = Vec::new();
     for (half, counter) in counter.iter().enumerate() {
@@ -494,7 +500,7 @@ pub fn self_test_relative(dir: Option<&Path>) -> Result<(), String> {
 }
 
 const FOLD: &str = "selftest2";
-const RELATIVE: &str = "selftest-relative2";
+const RELATIVE: &str = "selftest-relative3";
 
 fn once(
     dir: Option<&Path>,
@@ -580,7 +586,8 @@ mod tests {
                     let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
                     let mut m = BandMerge::new(w, h, planes, cfg);
                     fws.next_frame();
-                    m.add_frame_with_gain(&refs, &luma, &var, Some(&RELATIVE_BETA), &mut fws);
+                    let beta = relative_beta(f);
+                    m.add_frame_with_gain(&refs, &luma, &var, Some(&beta), &mut fws);
                     m
                 };
                 (0..made.frames).map(one).collect()

@@ -211,6 +211,36 @@ fn the_record_names_the_rule_only_when_it_is_on() {
     assert!(said.starts_with("relative, levels 2 to the base"));
 }
 
+/// A render with the rule, with its floor or without, first has the device tested
+/// on the rule, and one that fails there does not fold it: the render's log line
+/// says so and the CPU folds. Without the rule nothing more is asked.
+#[cfg(feature = "gpu")]
+#[test]
+fn a_render_with_the_rule_first_tests_the_device_on_it() {
+    use coarse_evidence::with_made_device;
+    assert!(
+        gpu_fold_requested().unwrap() == GpuFoldRequest::Auto,
+        "this test needs {GPU_FOLD_ENV} unset"
+    );
+    let domain = PyramidDomain::whole(PlaneGeometry {
+        width: 96,
+        height: 72,
+    });
+    for rule in [RelativeEvidence::with_floor(), RelativeEvidence::reviewed()] {
+        let (made, asked) =
+            with_made_device(|| BandWorker::for_route(domain, config(Some(rule)), false, None));
+        assert_eq!(asked, [DeviceTest::Fold, DeviceTest::Relative], "{rule}");
+        let (worker, line) = made.unwrap();
+        assert!(!worker.gpu_active(), "{rule}");
+        assert_eq!(
+            line, "off (auto: the device's self-test: the made device); CPU fold",
+            "{rule}"
+        );
+    }
+    let (said, asked) = with_made_device(|| gpu_self_test(false));
+    assert_eq!((said, asked), (Ok(()), vec![DeviceTest::Fold]));
+}
+
 #[test]
 fn the_memory_plan_and_the_room_check_count_the_slots() {
     let (off, on) = (config(None), config(Some(RelativeEvidence::reviewed())));
