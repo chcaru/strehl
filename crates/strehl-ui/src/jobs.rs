@@ -691,7 +691,7 @@ fn save_run_recipe(directory: &Path, recipe: &strehl_edit::DevelopmentRecipe) ->
     // And its key areas (lane qf-keyarea).
     crate::edit_workspace::key_areas::write_new_key_areas(
         &directory.join("result.strehl-edits.json"),
-        &recipe.key_areas,
+        &strehl_edit::KeyAreasFile::of(recipe),
     )?;
     Ok(())
 }
@@ -2521,6 +2521,19 @@ pub(crate) mod tests {
         };
         let recipe = strehl_edit::DevelopmentRecipe {
             plate: Some(plate),
+            regions: vec![strehl_edit::RegionAdjustment {
+                id: "skin".into(),
+                name: "Skin".into(),
+                note: String::new(),
+                shape: strehl_edit::RegionShape::Rectangle {
+                    min: [0.2, 0.2],
+                    max: [0.7, 0.8],
+                },
+                feather: 0.4,
+                enabled: true,
+                adjustments: Default::default(),
+                source_range: None,
+            }],
             key_areas: vec![strehl_edit::KeyArea::new(
                 "skin",
                 strehl_edit::KeyChoice::Keep,
@@ -2534,10 +2547,10 @@ pub(crate) mod tests {
             crate::edit_workspace::plate::load_plate(&edits).unwrap(),
             Some(plate)
         );
-        assert_eq!(
-            crate::edit_workspace::key_areas::load_key_areas(&edits).unwrap(),
-            recipe.key_areas
-        );
+        let mut read = recipe.clone();
+        read.key_areas.clear();
+        crate::edit_workspace::key_areas::load_key_areas(&edits, &mut read).unwrap();
+        assert_eq!(read, recipe);
         // The engine's copy is without it: a render never turns.
         let sent = directory.path().join("region-recipe.json");
         assert!(!strehl_edit::plate_path(&sent).exists());

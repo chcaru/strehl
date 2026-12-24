@@ -345,6 +345,17 @@ pub(crate) struct Record {
     pub paint: Option<PaintTimes>,
     pub present_count: Option<u32>,
     pub scanout_ms: Option<f64>,
+    pub photo: Option<PhotoState>,
+}
+
+/// What the photograph shows when a frame's layout ends. Its detail tiles are
+/// uploaded on a worker, so `texture_bytes` does not tell when they arrive.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct PhotoState {
+    /// Developed with the current edits, and sharp at the view's level.
+    pub settled: bool,
+    /// The part of the photograph in view: left, top, right, bottom, 0 to 1.
+    pub view: Option<[f32; 4]>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -541,6 +552,13 @@ impl FrameTrace {
         }
     }
 
+    /// The photograph as this frame leaves it (the last layout pass wins).
+    pub fn note_photo(&mut self, frame: u64, photo: PhotoState) {
+        if let Some(record) = self.records.last_mut().filter(|r| r.frame == frame) {
+            record.photo = Some(photo);
+        }
+    }
+
     /// End of `App::update` (all layout passes): the painter's next report
     /// belongs to this frame. Applies the test-only delay while running.
     pub fn end_update(&mut self, frame: u64) {
@@ -618,6 +636,8 @@ impl FrameTrace {
                     "textures": painted.then_some(p.textures),
                     "texture_bytes": painted.then_some(p.texture_bytes),
                     "present_count": r.present_count, "scanout_ms": r.scanout_ms,
+                    "photo_settled": r.photo.map(|p| p.settled),
+                    "photo_view": r.photo.and_then(|p| p.view),
                 })
             })
             .collect();
@@ -626,7 +646,7 @@ impl FrameTrace {
             "mode": self.mode,
             "build": option_env!("STREHL_BUILD_ID").unwrap_or("development"),
             "frame_out": if self.mode == "window" { "presented_ms" } else { "gpu_done_ms" },
-            "meaning": "Times are ms from one process clock. input_ms is the scheduled time of the oldest scripted event a frame consumed; begin_ms the frame's raw-input hook; poll_ms the part of update taking worker results; update_end_ms the end of App::update (layout and paint); paint_start..submitted the renderer (texture/buffer upload, swapchain acquire, submit). Frame out: presented_ms (window: present() returned) or gpu_done_ms (offscreen: GPU finished the submission). scanout_ms: DXGI frame statistics' vblank for the present (window, DX12, when reported). Not covered: the OS input path, compositor/monitor latency and pixel response, detail that arrives in later frames.",
+            "meaning": "Times are ms from one process clock. input_ms is the scheduled time of the oldest scripted event a frame consumed; begin_ms the frame's raw-input hook; poll_ms the part of update taking worker results; update_end_ms the end of App::update (layout and paint); paint_start..submitted the renderer (texture/buffer upload, swapchain acquire, submit). Frame out: presented_ms (window: present() returned) or gpu_done_ms (offscreen: GPU finished the submission). scanout_ms: DXGI frame statistics' vblank for the present (window, DX12, when reported). photo_settled: the photograph is developed with the current edits and sharp at the view's level (its tiles are uploaded on a worker and are not in texture_bytes); photo_view: the part of it in view, left, top, right, bottom, 0 to 1. Not covered: the OS input path, compositor/monitor latency and pixel response, detail that arrives in later frames.",
             "delay_ms": self.delay.as_secs_f64() * 1000.0,
             "settle_ms": self.script["settle_ms"],
             "started_ms": self.started_ms,

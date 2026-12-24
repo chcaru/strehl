@@ -118,6 +118,19 @@ fn a_saved_version_keeps_the_plate_and_the_key_areas() {
             turns: 3,
             ..strehl_edit::Plate::whole()
         }),
+        regions: vec![strehl_edit::RegionAdjustment {
+            id: "skin".into(),
+            name: "Skin".into(),
+            note: String::new(),
+            shape: strehl_edit::RegionShape::Rectangle {
+                min: [0.2, 0.2],
+                max: [0.7, 0.8],
+            },
+            feather: 0.4,
+            enabled: true,
+            adjustments: Default::default(),
+            source_range: None,
+        }],
         key_areas: vec![strehl_edit::KeyArea::new(
             "skin",
             strehl_edit::KeyChoice::Black,

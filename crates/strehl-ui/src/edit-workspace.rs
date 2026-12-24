@@ -179,6 +179,8 @@ pub(crate) struct EditorState {
     recoveries: BTreeMap<PathBuf, DevelopmentRecipe>,
     recovery_files: BTreeMap<PathBuf, PathBuf>,
     recovered_from_disk: BTreeSet<PathBuf>,
+    /// What to say when a record from disk is restored: choices left out.
+    recovery_words: BTreeMap<PathBuf, Vec<String>>,
     pub(crate) recovery_root: Option<PathBuf>,
     /// Develop tools on the canvas; kept across photographs.
     pub(crate) develop: crate::develop_station::DevelopCanvas,
@@ -385,6 +387,7 @@ impl EditorState {
         let recoveries = std::mem::take(&mut self.recoveries);
         let recovery_files = std::mem::take(&mut self.recovery_files);
         let recovered_from_disk = std::mem::take(&mut self.recovered_from_disk);
+        let recovery_words = std::mem::take(&mut self.recovery_words);
         let recovery_root = self.recovery_root.take();
         let exporting = self.exporting.take();
         let last_export = self.last_export.take();
@@ -410,6 +413,7 @@ impl EditorState {
             recoveries,
             recovery_files,
             recovered_from_disk,
+            recovery_words,
             recovery_root,
             ..Self::default()
         };
@@ -501,6 +505,8 @@ impl EditorState {
             && let Some(recipe) = self.recoveries.get(&path).cloned()
         {
             self.recovered_from_disk.remove(&path);
+            self.warnings
+                .extend(self.recovery_words.remove(&path).unwrap_or_default());
             if let Err(error) = self.replace(recipe) {
                 self.error = Some(error.to_string());
             }
@@ -1848,8 +1854,9 @@ pub(crate) const SIZE_SPOTS_STATUS: &str = "this photograph's dots were made on 
 /// A photograph's saved edits with their dots, read without opening it (a
 /// queued Start whose photograph is not open). `None` when the edits file is
 /// missing or unreadable; an unreadable dots file is left out. Their size is
-/// checked when the new run's photograph opens.
-pub(crate) fn read_saved_edits(photo: &Path) -> Option<DevelopmentRecipe> {
+/// checked when the new run's photograph opens. `lost` takes the words for
+/// each key area left out because its region is another now.
+pub(crate) fn read_saved_edits(photo: &Path, lost: &mut Vec<String>) -> Option<DevelopmentRecipe> {
     let edits = recipe_path(photo);
     let mut recipe: DevelopmentRecipe =
         serde_json::from_slice(&read_bounded(&edits, 2 * 1024 * 1024).ok()?).ok()?;
@@ -1868,7 +1875,7 @@ pub(crate) fn read_saved_edits(photo: &Path) -> Option<DevelopmentRecipe> {
     open_ground_spots(&edits, true, frame, &mut recipe, &mut warnings);
     open_relief(&edits, true, &mut recipe, &mut warnings);
     plate::open_plate(&edits, true, None, &mut recipe, &mut warnings);
-    key_areas::open_key_areas(&edits, true, &mut recipe, &mut warnings);
+    lost.extend(key_areas::load_key_areas(&edits, &mut recipe).unwrap_or_default());
     Some(recipe)
 }
 
@@ -2209,7 +2216,7 @@ fn save_recipe_checked(
     let relief = plan_relief(path, recipe.relief, relief_basis)?;
     let spots = plan_ground_spots(path, &recipe.ground_spots, basis)?;
     let plate = plate::plan_plate(path, recipe.plate, plate_basis)?;
-    let areas = key_areas::plan_key_areas(path, &recipe.key_areas, areas_basis)?;
+    let areas = key_areas::plan_key_areas(path, recipe, areas_basis)?;
     relief.apply(relief_basis)?;
     plate.apply(plate_basis)?;
     areas.apply(areas_basis)?;

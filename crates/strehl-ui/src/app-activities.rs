@@ -218,8 +218,12 @@ impl StrehlApp {
         // A queued Start reads its photograph's edits now, as an idle Start
         // does at its press; the edits frozen at the queueing stand in only
         // when the photograph's cannot be read.
-        if let Some(recipe) = photo.and_then(|photo| self.edits_of(&photo)) {
+        let mut lost = Vec::new();
+        if let Some(recipe) = photo.and_then(|photo| self.edits_of(&photo, &mut lost)) {
             request.recipe = Some(recipe);
+        }
+        if !lost.is_empty() {
+            self.edit_pane.develop.notice = Some(lost.join(" "));
         }
         // The controls show what renders.
         self.controls.settings = request.settings.clone();
@@ -424,7 +428,9 @@ impl StrehlApp {
             worker_threads: Some(draft.workers.max(1)),
             settings: draft.settings.clone(),
             retain_master: true,
-            recipe: photo.as_ref().and_then(|photo| self.edits_of(photo)),
+            recipe: photo
+                .as_ref()
+                .and_then(|photo| self.edits_of(photo, &mut Vec::new())),
         };
         let frozen = FrozenRequest::from(&request);
         anyhow::ensure!(
@@ -475,12 +481,16 @@ impl StrehlApp {
 
     /// The current edits of `photo`: the editor's when it holds it (unsaved
     /// edits included, as an idle Start reads them), else the edits and dots
-    /// saved beside it.
-    fn edits_of(&self, photo: &Path) -> Option<strehl_edit::DevelopmentRecipe> {
+    /// saved beside it. `lost`: see `read_saved_edits`.
+    fn edits_of(
+        &self,
+        photo: &Path,
+        lost: &mut Vec<String>,
+    ) -> Option<strehl_edit::DevelopmentRecipe> {
         if self.editor.loaded.is_some() && self.editor.path.as_deref() == Some(photo) {
             return Some(self.editor.recipe.clone());
         }
-        crate::edit_workspace::read_saved_edits(photo)
+        crate::edit_workspace::read_saved_edits(photo, lost)
     }
 
     /// The newest saved render of `stack`, whose log seeds the time left.

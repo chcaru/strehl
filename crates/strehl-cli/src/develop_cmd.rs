@@ -269,8 +269,12 @@ fn apply_side_files(edits: &Path, frame: [u32; 2], recipe: &mut DevelopmentRecip
         let file: strehl_edit::KeyAreasFile = serde_json::from_slice(&std::fs::read(&areas)?)
             .context("reading the key areas' file")?;
         file.validate()?;
-        recipe.key_areas = file.areas;
-        recipe.prune_key_areas();
+        for (choice, name) in file.give(recipe) {
+            eprintln!(
+                "warning: {}",
+                strehl_edit::lost_key_choice_words(choice, &name)
+            );
+        }
     }
     Ok(())
 }

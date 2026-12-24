@@ -722,7 +722,8 @@ pixels per photograph pixel (1 is 100 %).
 (off) to 1.25; 1 is the look the owner was shown. It is one undo step and needs
 `expected_revision`. The value is never part of `development` (the recipe file
 cannot hold it; it lives in `<name>.strehl-relief.json` beside the edits), so a
-snapshot reports it as `relief`, and `relief_held` gives the control's words when
+snapshot reports it as `relief`, `relief_maps_built` counts the maps this program has built
+for it since it started (for timings), and `relief_held` gives the control's words when
 that file could not be read. `set_develop` keeps the current Relief.
 
 ```json
@@ -738,7 +739,9 @@ fades in over a narrow edge inside the region, never outside it. Draw a `keep` r
 inside the subject: ground it covers is no longer black. It acts with the ground key or
 a dark key; a light ground's key has no areas. The choices live in
 `<name>.strehl-key-areas.json` beside the edits, never in `development`; `set_develop`
-keeps those whose region is still there. A snapshot's `key_areas` lists them (`areas`),
+keeps those whose region is still there. The file holds each region's outline as a
+short text (`outline`); a choice whose region has another outline when the photograph
+opens is left out, and Develop says so. A snapshot's `key_areas` lists them (`areas`),
 says whether they act now (`act`) and, when their file could not be used, why (`held`).
 The desktop shows the choice in the Adjust panel, under **Adjusting**. For a screenshot
 of it, `screenshot --route develop --overlay develop-key-area` opens Backdrop with the
@@ -836,6 +839,8 @@ What one frame record holds, on one process clock:
 | `presented_ms` | Window: `present()` returned. **Frame out** in a window |
 | `gpu_done_ms` | Offscreen: the GPU finished the submission. **Frame out** offscreen |
 | `scanout_ms` | Window on DX12: the vblank DXGI frame statistics report for this present, when reported |
+| `photo_settled` | The photograph is developed with the current edits and sharp at the view's level. Its tiles are uploaded on a worker and are not in `texture_bytes` |
+| `photo_view` | The part of the photograph in view: left, top, right, bottom, 0 to 1 |
 
 "Input-to-photon" here means scheduled input to frame out (`latency`), plus input to
 the DXGI vblank (`latency_scanout`) in a window when Windows reports it. It does not

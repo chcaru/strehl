@@ -154,16 +154,28 @@ fn a_batch_writes_every_file_through_one_job_with_a_phase_per_file() {
         turns: 1,
         ..strehl_edit::Plate::whole()
     };
+    let mut kept = strehl_edit::DevelopmentRecipe::default();
+    kept.regions.push(strehl_edit::RegionAdjustment {
+        id: "skin".into(),
+        name: "Skin".into(),
+        note: String::new(),
+        shape: strehl_edit::RegionShape::Rectangle {
+            min: [0.2, 0.2],
+            max: [0.7, 0.8],
+        },
+        feather: 0.4,
+        enabled: true,
+        adjustments: Default::default(),
+        source_range: None,
+    });
+    kept.set_key_choice("skin", Some(strehl_edit::KeyChoice::Keep));
     let context = BatchContext {
         job: job(),
         recipe_json: b"{\"version\":1}".to_vec(),
         ground_spots: Vec::new(),
         relief: 0.0,
         plate: Some(plate),
-        key_areas: vec![strehl_edit::KeyArea::new(
-            "skin",
-            strehl_edit::KeyChoice::Keep,
-        )],
+        key_areas: strehl_edit::KeyAreasFile::of(&kept),
         um_per_px: None,
         date: None,
         version: None,
@@ -187,11 +199,10 @@ fn a_batch_writes_every_file_through_one_job_with_a_phase_per_file() {
         Some(plate),
         "the archive keeps the plate"
     );
-    assert_eq!(
-        crate::edit_workspace::key_areas::load_key_areas(recipe).unwrap(),
-        context.key_areas,
-        "and the key areas"
-    );
+    let mut read = kept.clone();
+    read.key_areas.clear();
+    crate::edit_workspace::key_areas::load_key_areas(recipe, &mut read).unwrap();
+    assert_eq!(read, kept, "and the key areas");
     // Every file of the batch names Strehl (h-develop): the Web JPEG in its
     // Exif and XMP, the Print TIFF in its Software tag, and the Archive, a
     // copy of the master, in the master's. `strehl-edit`'s `export-stamp.rs`

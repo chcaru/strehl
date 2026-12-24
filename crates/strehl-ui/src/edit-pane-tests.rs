@@ -338,3 +338,29 @@ fn displaying_valid_hdr_settings_does_not_clamp_imported_recipe() {
         assert_eq!(hdr, original, "opening HDR controls changed a valid recipe");
     }
 }
+
+#[test]
+fn a_duplicated_region_brings_its_key_choice() {
+    use strehl_edit::KeyChoice;
+    let mut editor = EditorState::default();
+    editor.recipe.regions = vec![region("wing"), region("ground"), region("plain")];
+    editor.recipe.set_key_choice("wing", Some(KeyChoice::Keep));
+    editor
+        .recipe
+        .set_key_choice("ground", Some(KeyChoice::Black));
+    for (id, copy, choice) in [
+        ("wing", "region-copy-1", Some(KeyChoice::Keep)),
+        ("ground", "region-copy-2", Some(KeyChoice::Black)),
+        ("plain", "region-copy-3", None),
+    ] {
+        let before = editor.recipe.clone();
+        duplicate_region(&mut editor, id).unwrap();
+        assert_eq!(editor.recipe.key_choice(copy), choice, "{id}");
+        assert_eq!(editor.recipe.key_choice(id), choice, "{id} itself");
+        let after = editor.recipe.clone();
+        assert!(editor.undo());
+        assert_eq!(editor.recipe, before);
+        assert!(editor.redo());
+        assert_eq!(editor.recipe, after);
+    }
+}

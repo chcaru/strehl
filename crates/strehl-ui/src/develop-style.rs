@@ -187,24 +187,71 @@ pub(crate) fn seg(
     items: &[&str],
     selected: Option<usize>,
 ) -> Option<usize> {
-    let font = FontId::proportional(SMALL);
-    let widths: Vec<f32> = items
+    seg_within(ui, pal, items, selected, f32::INFINITY)
+}
+
+/// [`seg`] in the width that is left: items that do not fit go on further
+/// ruled rows under the first, and a name longer than a row is cut, whole
+/// when pointed at. One row looks as [`seg`] does.
+pub(crate) fn seg_rows(
+    ui: &mut Ui,
+    pal: &StudioPalette,
+    items: &[&str],
+    selected: Option<usize>,
+) -> Option<usize> {
+    let width = ui.available_width();
+    seg_within(ui, pal, items, selected, width)
+}
+
+fn seg_within(
+    ui: &mut Ui,
+    pal: &StudioPalette,
+    items: &[&str],
+    selected: Option<usize>,
+    available: f32,
+) -> Option<usize> {
+    let galleys: Vec<_> = items
         .iter()
         .map(|item| {
+            let font = FontId::proportional(SMALL);
             ui.painter()
-                .layout_no_wrap((*item).to_owned(), font.clone(), pal.ink)
-                .size()
-                .x
-                + 20.0
+                .layout_no_wrap((*item).to_owned(), font, pal.ink)
         })
         .collect();
-    let total: f32 = widths.iter().sum();
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(total, 24.0), Sense::hover());
+    let widths: Vec<f32> = galleys
+        .iter()
+        .map(|g| (g.size().x + 20.0).min(available))
+        .collect();
+    // Each cell's place, and the rows' widths. Rows share a ruled line.
+    let mut rows = vec![0.0f32];
+    let cells: Vec<egui::Vec2> = widths
+        .iter()
+        .map(|width| {
+            let row = rows.last().copied().unwrap_or_default();
+            if row > 0.0 && row + width > available {
+                rows.push(0.0);
+            }
+            let at = rows.len() - 1;
+            let left = rows[at];
+            rows[at] += width;
+            egui::vec2(left, at as f32 * 23.0)
+        })
+        .collect();
+    let total = rows.iter().copied().fold(0.0, f32::max);
+    let height = rows.len() as f32 * 23.0 + 1.0;
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(total, height), Sense::hover());
     let mut clicked = None;
-    let mut x = rect.left();
     for (i, (item, width)) in items.iter().zip(&widths).enumerate() {
-        let cell = Rect::from_min_size(egui::pos2(x, rect.top()), egui::vec2(*width, 24.0));
-        let response = ui.interact(cell, ui.id().with(("seg", i, *item)), Sense::click());
+        let cell = Rect::from_min_size(rect.min + cells[i], egui::vec2(*width, 24.0));
+        let mut response = ui.interact(cell, ui.id().with(("seg", i, *item)), Sense::click());
+        let cut;
+        let shown = if galleys[i].size().x + 20.0 > *width {
+            cut = shortened(&galleys[i], *width - 20.0);
+            response = response.on_hover_text(*item);
+            &cut
+        } else {
+            *item
+        };
         let on = selected == Some(i);
         let painter = ui.painter();
         if on {
@@ -215,7 +262,7 @@ pub(crate) fn seg(
                 pal.accent,
             );
         }
-        if i > 0 {
+        if cells[i].x > 0.0 {
             hairline(painter, cell.left_top(), cell.left_bottom(), pal.line_2);
         }
         let color = if on || response.hovered() {
@@ -227,22 +274,40 @@ pub(crate) fn seg(
             painter,
             cell.center(),
             Align2::CENTER_CENTER,
-            item,
+            shown,
             SMALL,
             color,
         );
         if response.clicked() {
             clicked = Some(i);
         }
-        x += width;
     }
-    ui.painter().rect_stroke(
-        rect,
-        CornerRadius::ZERO,
-        Stroke::new(1.0_f32, pal.line_2),
-        StrokeKind::Inside,
-    );
+    for (row, width) in rows.iter().enumerate() {
+        ui.painter().rect_stroke(
+            Rect::from_min_size(
+                rect.min + egui::vec2(0.0, row as f32 * 23.0),
+                egui::vec2(*width, 24.0),
+            ),
+            CornerRadius::ZERO,
+            Stroke::new(1.0_f32, pal.line_2),
+            StrokeKind::Inside,
+        );
+    }
     clicked
+}
+
+/// As many of the first letters as fit in `width`, and an ellipsis.
+fn shortened(galley: &egui::Galley, width: f32) -> String {
+    let room = width - SMALL;
+    let mut text: String = galley
+        .rows
+        .iter()
+        .flat_map(|row| &row.glyphs)
+        .take_while(|glyph| glyph.max_x() <= room)
+        .map(|glyph| glyph.chr)
+        .collect();
+    text.push('…');
+    text
 }
 
 /// What a slider did this frame.

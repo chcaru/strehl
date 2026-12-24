@@ -6,7 +6,7 @@ use crate::develop_station::{
 use crate::edit_workspace::{EditorState, recipe_path};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
-use strehl_edit::{Backdrop, BackdropKey, KeyChoice, RegionShape};
+use strehl_edit::{Backdrop, BackdropKey, KeyArea, KeyChoice, RegionShape};
 
 fn keep(id: &str) -> KeyArea {
     KeyArea::new(id, KeyChoice::Keep)
@@ -40,6 +40,13 @@ fn skin() -> RegionShape {
         min: [0.3, 0.3],
         max: [0.7, 0.6],
     }
+}
+
+/// The choices beside `edits`, for the regions `recipe` holds.
+fn saved(edits: &Path, recipe: &DevelopmentRecipe) -> Vec<KeyArea> {
+    let mut recipe = recipe.clone();
+    assert_eq!(load_key_areas(edits, &mut recipe).unwrap(), [""; 0]);
+    recipe.key_areas
 }
 
 fn save(edits: &Path, recipe: &DevelopmentRecipe, basis: &mut SpotsBasis) -> anyhow::Result<()> {
@@ -162,10 +169,12 @@ fn another_programs_areas_and_a_later_builds_fields_are_kept() {
     recipe.set_key_choice("a", Some(KeyChoice::Black));
     save(&edits, &recipe, &mut basis).unwrap();
     let read: serde_json::Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    let outline = &read["areas"][0]["outline"];
+    assert_eq!(outline.as_str().map(str::len), Some(24));
     assert_eq!(
         read,
         serde_json::json!({"format":1,"later":true,
-            "areas":[{"region":"a","choice":"black","edge":9}]})
+            "areas":[{"region":"a","choice":"black","edge":9,"outline":outline}]})
     );
     // The last area gone, the later build's field keeps the file.
     recipe.set_key_choice("a", None);
@@ -188,15 +197,19 @@ fn another_programs_areas_and_a_later_builds_fields_are_kept() {
 fn copies_carry_the_areas_and_never_replace_them() {
     let root = tempfile::tempdir().unwrap();
     let copy = root.path().join("version.json");
-    write_new_key_areas(&copy, &[]).unwrap();
+    let mut a = with_region("a");
+    write_new_key_areas(&copy, &KeyAreasFile::of(&a)).unwrap();
     assert!(!key_areas_path(&copy).exists());
-    write_new_key_areas(&copy, &[keep("a")]).unwrap();
-    assert_eq!(load_key_areas(&copy).unwrap(), [keep("a")]);
-    assert!(write_new_key_areas(&copy, &[keep("a")]).is_err());
-    save_key_areas(&copy, &[keep("b")]).unwrap();
-    assert_eq!(load_key_areas(&copy).unwrap(), [keep("b")]);
-    save_key_areas(&copy, &[]).unwrap();
-    assert!(load_key_areas(&copy).unwrap().is_empty());
+    a.key_areas = vec![keep("a")];
+    write_new_key_areas(&copy, &KeyAreasFile::of(&a)).unwrap();
+    assert_eq!(saved(&copy, &a), [keep("a")]);
+    assert!(write_new_key_areas(&copy, &KeyAreasFile::of(&a)).is_err());
+    let mut b = with_region("b");
+    b.key_areas = vec![keep("b")];
+    save_key_areas(&copy, &b).unwrap();
+    assert_eq!(saved(&copy, &b), [keep("b")]);
+    save_key_areas(&copy, &with_region("b")).unwrap();
+    assert!(saved(&copy, &b).is_empty());
 }
 
 /// A dark skin the key takes, with a bright band above it, on a darker
@@ -290,7 +303,7 @@ fn a_choice_is_one_undo_step_and_a_later_session_opens_it() {
         "Region · no change · feather 0.4 · kept from the key"
     );
     editor.flush().unwrap();
-    assert_eq!(load_key_areas(&edits).unwrap(), [keep(&id)]);
+    assert_eq!(saved(&edits, &kept), [keep(&id)]);
     editor.reset_document();
     let mut editor = opened(&path);
     assert_eq!(editor.recipe, kept);
@@ -308,7 +321,7 @@ fn a_choice_is_one_undo_step_and_a_later_session_opens_it() {
     assert!(editor.undo());
     assert_eq!(editor.recipe, kept);
     editor.flush().unwrap();
-    assert_eq!(load_key_areas(&edits).unwrap(), [keep(&id)]);
+    assert_eq!(saved(&edits, &kept), [keep(&id)]);
 }
 
 /// A file held at opening refuses a choice in words, and another program's
@@ -347,9 +360,104 @@ fn a_held_file_refuses_a_choice_and_a_refused_save_is_recovered() {
         .find(|p| p.extension().is_some_and(|x| x == "json"))
         .expect("a recovery record");
     assert_eq!(
-        load_key_areas(&record).unwrap(),
+        saved(&record, &editor.recipe),
         [KeyArea::new(&id, KeyChoice::Black)]
     );
+    // A later start reads the record back with its choice.
+    let mut later = EditorState {
+        recovery_root: Some(recovered),
+        ..Default::default()
+    };
+    later.restore_recoveries();
+    assert!(later.error.is_none(), "{:?}", later.error);
+    let back: Vec<_> = later.recoveries.values().collect();
+    assert_eq!(back.len(), 1);
+    assert_eq!(back[0].key_areas, [KeyArea::new(&id, KeyChoice::Black)]);
+    // An older build put its own record there, with another region under the
+    // name: no choice, and the words wait for the person who restores it.
+    let mut theirs: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&record).unwrap()).unwrap();
+    theirs["recipe"]["regions"][0]["shape"]["min"][0] = 0.31.into();
+    std::fs::write(&record, serde_json::to_vec(&theirs).unwrap()).unwrap();
+    later = EditorState {
+        recovery_root: later.recovery_root.take(),
+        ..Default::default()
+    };
+    later.restore_recoveries();
+    assert!(later.recoveries.values().all(|r| r.key_areas.is_empty()));
+    let words: Vec<_> = later.recovery_words.values().flatten().collect();
+    assert_eq!(words.len(), 1);
+    assert!(words[0].starts_with("Black was taken off the region"));
+}
+
+/// An older build removes a kept region and gives its name to another: the
+/// new region gets no Keep, the photograph says so, its file is touched by
+/// the next save alone, and one the older build only edits keeps its choice.
+#[test]
+fn a_name_an_older_build_used_again_gets_no_choice_and_it_is_said() {
+    let (_root, path, edits) = fixture();
+    let mut recipe = with_region("region-copy-1");
+    recipe.key_areas = vec![keep("region-copy-1")];
+    save(&edits, &recipe, &mut SpotsBasis::Absent).unwrap();
+    let file = key_areas_path(&edits);
+    let bytes = std::fs::read(&file).unwrap();
+    let mut older = with_region("region-copy-1");
+    older.regions[0].adjustments.exposure = 1.0;
+    older.regions[0].name = "Left wing".into();
+    std::fs::write(&edits, serde_json::to_vec_pretty(&older).unwrap()).unwrap();
+    let (kept, _, warnings) = open(&edits);
+    assert_eq!((kept.key_areas.len(), warnings.len()), (1, 0));
+    older.regions[0].shape = RegionShape::Rectangle {
+        min: [0.0, 0.7],
+        max: [0.4, 1.0],
+    };
+    std::fs::write(&edits, serde_json::to_vec_pretty(&older).unwrap()).unwrap();
+    let mut editor = opened(&path);
+    assert!(editor.recipe.key_areas.is_empty(), "no Keep on bare ground");
+    assert_eq!(editor.warnings.len(), 1, "{:?}", editor.warnings);
+    assert!(
+        editor.warnings[0].starts_with("Keep was taken off the region \u{201c}Left wing\u{201d}"),
+        "{:?}",
+        editor.warnings
+    );
+    assert_eq!(
+        std::fs::read(&file).unwrap(),
+        bytes,
+        "opening writes nothing"
+    );
+    let mut lost = Vec::new();
+    let queued = crate::edit_workspace::read_saved_edits(&path, &mut lost).unwrap();
+    assert!(queued.key_areas.is_empty());
+    assert_eq!(lost, editor.warnings);
+    // Given again it belongs to the new region, from the next opening on.
+    choose(&mut editor, "region-copy-1", Some(KeyChoice::Keep)).unwrap();
+    editor.flush().unwrap();
+    editor.reset_document();
+    let editor = opened(&path);
+    assert_eq!(editor.recipe.key_areas, [keep("region-copy-1")]);
+    assert!(editor.warnings.is_empty());
+}
+
+/// A region moved here takes its choice along, saved with its new outline.
+#[test]
+fn a_region_moved_here_keeps_its_choice() {
+    let (_root, path, _) = fixture();
+    let mut editor = opened(&path);
+    let id = editor.add_region(skin()).unwrap();
+    choose(&mut editor, &id, Some(KeyChoice::Keep)).unwrap();
+    editor.flush().unwrap();
+    let mut moved = editor.recipe.clone();
+    moved.regions[0].shape = RegionShape::Rectangle {
+        min: [0.31, 0.3],
+        max: [0.7, 0.6],
+    };
+    editor.replace(moved.clone()).unwrap();
+    editor.flush().unwrap();
+    editor.reset_document();
+    let editor = opened(&path);
+    assert_eq!(editor.recipe, moved);
+    assert_eq!(editor.recipe.key_areas, [keep(&id)]);
+    assert!(editor.warnings.is_empty());
 }
 
 /// "Measure again" and the outline read no area; Clipping's green marks are

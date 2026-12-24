@@ -510,3 +510,93 @@ fn an_embedded_recipe_is_followed_by_the_areas() {
     let want = br#"Strehl Key areas: [{"region":"a","choice":"keep"}]"#;
     assert!(bytes.windows(want.len()).any(|w| w == want));
 }
+
+/// A long ellipse's edge is as wide at its flat side as at its end.
+#[test]
+fn a_long_ellipses_edge_is_measured_square_to_its_outline() {
+    let size = [9504u32, 6336u32];
+    let shape = RegionShape::Ellipse {
+        center: [0.5, 0.5],
+        radius: [0.4, 0.05],
+    };
+    let area = Prepared::new(&shape, KeyChoice::Keep, size);
+    assert_eq!(area.edge, 64.0);
+    for deep in [8.0f32, 24.0, 40.0, 56.0] {
+        let wanted = crate::recipe::feathered_weight(deep, 64.0);
+        let side = area.share([4752.0, 3168.0 - 316.8 + deep]);
+        let end = area.share([4752.0 - 3801.6 + deep, 3168.0]);
+        assert!((side - wanted).abs() < 1e-3, "{deep}: {side} {wanted}");
+        assert!((end - wanted).abs() < 1e-3, "{deep}: {end} {wanted}");
+    }
+}
+
+/// A choice belongs to the outline it was given to. A region that has its
+/// name and not its outline gets nothing, and it is said which one; edits to
+/// the region that leave its outline alone do not matter.
+#[test]
+fn a_choice_does_not_pass_to_another_region_of_the_same_name() {
+    let mut whole = DevelopmentRecipe::default();
+    for (i, shape) in shapes().into_iter().enumerate() {
+        whole.regions.push(region(&format!("r{i}"), shape));
+        whole.set_key_choice(&format!("r{i}"), Some(KeyChoice::Keep));
+    }
+    whole.set_key_choice("gone", Some(KeyChoice::Black));
+    let text = serde_json::to_string(&KeyAreasFile::of(&whole)).unwrap();
+    let read = || serde_json::from_str::<KeyAreasFile>(&text).unwrap();
+    assert_eq!(
+        read().areas.len(),
+        5,
+        "a choice without its region stays out"
+    );
+    whole.prune_key_areas();
+    let bare = DevelopmentRecipe {
+        key_areas: Vec::new(),
+        ..whole.clone()
+    };
+    // Through the edits file's own text, with everything else changed.
+    let mut same: DevelopmentRecipe =
+        serde_json::from_str(&serde_json::to_string(&bare).unwrap()).unwrap();
+    same.regions.reverse();
+    for region in &mut same.regions {
+        region.name.push('!');
+        region.feather = 0.9;
+        region.adjustments.exposure = 1.0;
+    }
+    assert_eq!(read().give(&mut same), []);
+    assert_eq!(same.key_areas, whole.key_areas);
+    // Each kind of outline, changed by its smallest step in any one number.
+    for i in 0..5 {
+        let numbers = |shape: &RegionShape| match shape {
+            RegionShape::Polygon { points } => points.len() * 2,
+            RegionShape::Stroke { points, .. } => points.len() * 2 + 2,
+            _ => 4,
+        };
+        for n in 0..numbers(&bare.regions[i].shape) {
+            let mut other = bare.clone();
+            let shape = &mut other.regions[i].shape;
+            let mut values: Vec<&mut f32> = match shape {
+                RegionShape::Ellipse { center, radius } => {
+                    center.iter_mut().chain(radius).collect()
+                }
+                RegionShape::Rectangle { min, max } => min.iter_mut().chain(max).collect(),
+                RegionShape::Polygon { points } => points.iter_mut().flatten().collect(),
+                RegionShape::Stroke { points, radius } => {
+                    points.iter_mut().flatten().chain(radius).collect()
+                }
+            };
+            *values[n] = values[n].next_up();
+            assert_eq!(
+                read().give(&mut other),
+                [(KeyChoice::Keep, format!("r{i}"))],
+                "{i} {n}"
+            );
+            assert_eq!(other.key_choice(&format!("r{i}")), None);
+            assert_eq!(other.key_areas.len(), 4, "the others stay");
+        }
+    }
+    // Written by hand, without an outline: by its name.
+    let mut by_hand = bare.clone();
+    let file = KeyAreasFile::new(vec![KeyArea::new("r0", KeyChoice::Black)]);
+    assert_eq!(file.give(&mut by_hand), []);
+    assert_eq!(by_hand.key_choice("r0"), Some(KeyChoice::Black));
+}

@@ -42,6 +42,10 @@ pub struct KeyArea {
     /// The region's id in the recipe. One that is not there does nothing.
     pub region: String,
     pub choice: KeyChoice,
+    /// Which outline the choice was given to ([`KeyAreasFile::of`]). Only in
+    /// a file: a recipe in memory holds its regions and choices together.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outline: Option<String>,
     /// Fields a later build wrote, kept as they were.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -52,9 +56,37 @@ impl KeyArea {
         Self {
             region: region.into(),
             choice,
+            outline: None,
             extra: serde_json::Map::new(),
         }
     }
+}
+
+/// A region's outline as a short text, the same for the same shape and place
+/// and for no other: the shape's kind and its exact numbers, hashed.
+fn outline_text(shape: &RegionShape) -> String {
+    use sha2::Digest as _;
+    let (kind, points, last): (u8, &[[f32; 2]], &[[f32; 2]]) = match shape {
+        RegionShape::Ellipse { center, radius } => (
+            0,
+            std::slice::from_ref(center),
+            std::slice::from_ref(radius),
+        ),
+        RegionShape::Rectangle { min, max } => {
+            (1, std::slice::from_ref(min), std::slice::from_ref(max))
+        }
+        RegionShape::Polygon { points } => (2, points, &[]),
+        RegionShape::Stroke { points, radius } => (3, points, std::slice::from_ref(radius)),
+    };
+    let mut hash = sha2::Sha256::new();
+    hash.update([kind]);
+    for value in points.iter().chain(last).flatten() {
+        hash.update(value.to_le_bytes());
+    }
+    hash.finalize()[..12]
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 pub(crate) fn validate_areas(areas: &[KeyArea]) -> Result<()> {
@@ -425,6 +457,48 @@ impl KeyAreasFile {
         }
     }
 
+    /// The file for `recipe`: its choices, each with the outline of the
+    /// region it was given to. The name alone does not bind a choice: every
+    /// build calls a duplicated region `region-copy-N` with the lowest free
+    /// number, so an older build, which knows nothing of this file, gives a
+    /// removed region's name to another one.
+    pub fn of(recipe: &DevelopmentRecipe) -> Self {
+        Self::new(
+            recipe
+                .key_areas
+                .iter()
+                .filter_map(|area| {
+                    let region = recipe.regions.iter().find(|r| r.id == area.region)?;
+                    Some(KeyArea {
+                        outline: Some(outline_text(&region.shape)),
+                        ..area.clone()
+                    })
+                })
+                .collect(),
+        )
+    }
+
+    /// Give `recipe` this file's choices. One whose region is gone, or has
+    /// another outline than it was given to, is left out; the second kind is
+    /// returned, with the region's present name, to be said on screen. A
+    /// choice without an outline (written by hand) goes by its name.
+    pub fn give(self, recipe: &mut DevelopmentRecipe) -> Vec<(KeyChoice, String)> {
+        let mut lost = Vec::new();
+        recipe.key_areas.clear();
+        for mut area in self.areas {
+            let Some(region) = recipe.regions.iter().find(|r| r.id == area.region) else {
+                continue;
+            };
+            match area.outline.take() {
+                Some(outline) if outline != outline_text(&region.shape) => {
+                    lost.push((area.choice, region.name.clone()));
+                }
+                _ => recipe.key_areas.push(area),
+            }
+        }
+        lost
+    }
+
     pub fn validate(&self) -> Result<()> {
         ensure!(
             self.format == KEY_AREAS_FORMAT,
@@ -433,6 +507,19 @@ impl KeyAreasFile {
         );
         validate_areas(&self.areas)
     }
+}
+
+/// What is said of a choice [`KeyAreasFile::give`] left out.
+pub fn lost_key_choice_words(choice: KeyChoice, region: &str) -> String {
+    let word = match choice {
+        KeyChoice::Keep => "Keep",
+        KeyChoice::Black => "Black",
+    };
+    format!(
+        "{word} was taken off the region \u{201c}{region}\u{201d}: the region is not the one it was given to. \
+         Another version of Strehl moved it, or made a new region under its name. Choose {word} \
+         again if it belongs there."
+    )
 }
 
 /// The areas' file beside `recipe_file`: `<name>.strehl-key-areas.json` beside

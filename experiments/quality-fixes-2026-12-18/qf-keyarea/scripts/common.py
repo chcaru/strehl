@@ -12,8 +12,10 @@ MINCAT = WT / 'experiments/quality-fixes-2026-12-18/qf-restack/scripts/mincatalo
 RUN = {'dragonfly': '<run>', 'weevil': '<run>'}
 WORDS = {'artist': 'A. N. Photographer', 'copyright': '(c) A. N. Photographer'}
 NEW, OLD = S / 'new-ui.exe', C24 / 'Strehl.exe'
+TODAY = pathlib.Path('C:/strehl-scratch/impl/qf-c26/package/c26/Strehl.exe')      # the installed build, for the timings
 ENV = {k: v for k, v in os.environ.items() if not k.upper().startswith(('STREHL_', 'RAYON_'))}
 ENV['LOCALAPPDATA'] = ENV['XDG_STATE_HOME'] = str(S / 'local')
+PRIORITY = 0x4000      # below normal; the timings set it to normal (0x20). A desktop inherits it from the client that starts it
 def sha(p): return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 def say(*a):
     line = ' '.join(str(x) for x in a)
@@ -21,15 +23,16 @@ def say(*a):
     print(line, flush=True)
 def ctl(exe, session, *args, timeout=120):
     r = subprocess.run([sys.executable, '-I', str(WT / 'scripts/strehl-control.py'), '--exe', str(exe), '--session-file', str(session), '--timeout',
-                        str(min(timeout, 300)), *map(str, args)], capture_output=True, text=True, env=ENV, timeout=timeout + 120, creationflags=0x4000)
+                        str(min(timeout, 300)), *map(str, args)], capture_output=True, text=True, env=ENV, timeout=timeout + 120, creationflags=PRIORITY)
     return r.returncode, r.stdout, r.stderr
-def copy_run(base, photo, edits=None, areas=None):
+def copy_run(base, photo, edits=None, areas=None, relief=None):
     """A fresh copy of a run's pictures and records, never its RAWs; its edits, or others, and a key areas' file."""
     run = pathlib.Path(base) / RUN[photo]; run.mkdir(parents=True)
     for p in (LIB / RUN[photo]).iterdir():
         if p.is_file(): shutil.copyfile(p, run / p.name)
     if edits: (run / 'result.strehl-edits.json').write_text(json.dumps(edits, indent=2), encoding='utf-8')
     if areas: (run / 'result.strehl-key-areas.json').write_text(json.dumps(areas, indent=2), encoding='utf-8')
+    if relief is not None: (run / 'result.strehl-relief.json').write_text(json.dumps(dict(format=1, relief=relief)))
     return run
 def catalog(d, copies, exports, ticked=()):
     d = pathlib.Path(d); d.mkdir(parents=True)

@@ -809,3 +809,62 @@ fn idle_and_queued_starts_with_edits_send_the_engine_what_a_start_without_a_phot
     reference.exposure_ev = Some(1.5);
     assert_eq!(engine_arguments(&run), engine_arguments(&reference));
 }
+
+/// A queued Start whose photograph is not open carries its key areas from
+/// their file; one whose region an older build replaced is left out, in words.
+#[test]
+fn a_queued_start_carries_the_key_areas_of_a_photograph_that_is_not_open() {
+    use strehl_edit::{Backdrop, BackdropKey, KeyArea, KeyChoice, RegionShape};
+    for replaced in [false, true] {
+        let (mut app, files) = queue_fixture();
+        let photo = files.path().join("result.tiff");
+        app.start_render();
+        let mut edits = open_edited_photo(&mut app, &photo);
+        edits.ground_spots.clear();
+        edits.backdrop = Some(Backdrop {
+            threshold: 0.004,
+            softness: 1.0,
+            key: BackdropKey::Dark,
+            enabled: true,
+            pedestal: 0.0,
+        });
+        edits.regions.push(strehl_edit::RegionAdjustment {
+            id: "skin".into(),
+            name: "Skin".into(),
+            note: String::new(),
+            shape: RegionShape::Rectangle {
+                min: [0.3, 0.3],
+                max: [0.7, 0.6],
+            },
+            feather: 0.4,
+            enabled: true,
+            adjustments: Default::default(),
+            source_range: None,
+        });
+        app.controls.exposure = Some(1.25);
+        app.start_render();
+        let queued = app.activity_hub.queue.items().next().unwrap().id;
+        app.editor = Default::default();
+        app.result = None;
+        // The photograph's files as they lie beside it, saved after.
+        let areas = vec![KeyArea::new("skin", KeyChoice::Keep)];
+        let file = crate::edit_workspace::recipe_path(&photo);
+        edits.key_areas = areas.clone();
+        crate::edit_workspace::key_areas::save_key_areas(&file, &edits).unwrap();
+        edits.key_areas.clear();
+        if replaced {
+            edits.regions[0].shape = RegionShape::Ellipse {
+                center: [0.2, 0.8],
+                radius: [0.1, 0.1],
+            };
+        }
+        std::fs::write(&file, serde_json::to_vec_pretty(&edits).unwrap()).unwrap();
+        poll_until(&mut app, |app| {
+            app.activity_hub.running_queue == Some(queued)
+        });
+        let sent = rendering_recipe(&app).expect("the saved edits");
+        assert_eq!(sent.key_areas, if replaced { vec![] } else { areas });
+        let said = app.edit_pane.develop.notice.as_deref().unwrap_or_default();
+        assert_eq!(said.starts_with("Keep was taken off"), replaced, "{said}");
+    }
+}

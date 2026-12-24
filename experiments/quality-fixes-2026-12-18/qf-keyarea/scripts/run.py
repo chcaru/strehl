@@ -3,7 +3,7 @@ import os, pathlib, subprocess, sys, time
 sys.dont_write_bytecode = True
 from lock import held, avail
 S = pathlib.Path('C:/strehl-scratch/impl/qf-keyarea')
-EXE = {'t': S / 'trial-cli.exe', 't2': S / 'trial2-cli.exe', 'n': S / 'new-cli.exe', 'c24': 'C:/strehl-scratch/impl/qf-c24/package/c24/strehl-cli.exe'}
+EXE = {'t': S / 'trial-cli.exe', 't2': S / 'trial2-cli.exe', 'n': S / 'new-cli.exe', 'c26': 'C:/strehl-scratch/impl/qf-c26/package/c26/strehl-cli.exe', 'c24': 'C:/strehl-scratch/impl/qf-c24/package/c24/strehl-cli.exe'}
 jobs = [x.split() for x in open(sys.argv[1]) if x.strip() and x[0] != '#']
 with held(pathlib.Path(sys.argv[1]).stem):
     for out, exe, master, rec, seed, area, *rest in jobs:

@@ -559,6 +559,14 @@ fn side_files_apply_the_key_areas_beside_the_recipe() {
     );
     assert_eq!(without, direct("plain.png", Vec::new()));
     assert_ne!(with, without, "the area is seen");
+    // Given to another outline under the same name: left out, and said.
+    std::fs::write(
+        &file,
+        br#"{"format":1,"areas":[{"region":"skin","choice":"keep","outline":"00"}]}"#,
+    )
+    .unwrap();
+    let another = develop(&dir, "another.png", &["--recipe", &recipe, "--side-files"]);
+    assert_eq!(another, without);
     std::fs::write(&file, b"{\"format\":2,\"areas\":[]}").unwrap();
     let out = dir.text("newer.png");
     assert!(

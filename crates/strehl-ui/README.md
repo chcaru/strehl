@@ -530,7 +530,10 @@ proportion on others) and changes nothing outside it; the region's **Feather** i
 its other adjustments. A **Keep** region gives back everything it covers, so ground
 inside it is no longer black. **Clipping** shows this: green is what a Keep region
 gives back, blue is what is still black. The tool never guesses which is skin. Each
-choice is one undo step and is named in **Layers**. It acts with the measured ground
+choice is one undo step and is named in **Layers**. A choice belongs to the region's
+outline as it was saved: if an older build has moved the region since, or made another
+one under its name, the photograph opens without that choice and says which region lost
+it. It acts with the measured ground
 key and with a dark key, not with a light ground's key. "Measure again" and the
 subject's outline do not read it.
 
