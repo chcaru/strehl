@@ -123,18 +123,16 @@ its first wrong rung; the others were compared with the earlier register by a sc
 | 9 no private path | `no_folder_is_written_into_the_record` |
 | the mark travels | `a_masters_marks_are_written_beside_the_picture`, `every_picture_of_the_run_gets_the_record` |
 
-In one full run before the last, two more tests failed, neither from this lane
-(`adding_prepared_weights_equals_adding_the_frame`, `independent_actual_writer_layout_and_power`). Both use
-the one glint layer of the process, and only the first takes the lock for it: the second found the first
-one's layer. Alone they passed three times, and in the last full run too. The fault is on main.
-
-The other test programs of the crate were run on the first commit only, not again after the review.
+In one full run before the last, two more tests failed
+(`adding_prepared_weights_equals_adding_the_frame`, `independent_actual_writer_layout_and_power`): on
+main too, both use the one glint layer of the process and only the first takes its lock. The other test
+programs of the crate were run on the first commit only.
 
 **After the second reading** four more were mended. MEASURED: with these taken out again, one place each,
 the tests named fail (all but `what_the_desktop_sends_is_offered`, a check of the list), and pass with them in.
 On the real program, the green scarab's own first record beside a small made-up master is now carried on as NOT
 CLEARED and NOT TIMED. The engine's library tests: 810 pass, the same 13 fail. Clippy finds nothing in the
-desktop. Of the desktop's tests only the five on export were run. No render was made.
+desktop. Only its five export tests were run. No render was made.
 
 | Change | Test that holds it |
 | --- | --- |
@@ -143,8 +141,12 @@ desktop. Of the desktop's tests only the five on export were run. No render was 
 | `develop` reads the marks of an older record from its debts, its switches and its command | `an_older_record_does_not_lose_its_marks` |
 | A region repair keeps the record of the master whose pixels it keeps. `--region-recipe` changes the merge and stops a recipe that does not name it | `a_region_repair_keeps_the_record_of_the_master_it_repairs`, `a_region_repair_that_the_recipe_does_not_name_is_refused` |
 
-**The desktop's window was not driven.** Its stop is held by a unit test only. Before any merge it is owed a
-run by the control script, with scratch settings and never with the installed program.
+**The desktop was then driven** with three made-up masters: [window.md](window.md). MEASURED: with a debt both
+export routes refuse and name `strehl develop`; without a record the files are main's; with a record that holds
+no debt the export goes through and carries no mark. The run found a fault in the refusal, now mended.
+
+**The register is built into the program** (`include_str!`); only the Python driver reads the file. It is parsed
+once, by a `stack` run with a recipe or with a lens fit to keep, and elsewhere only where a record lies beside.
 
 ## Proposals before the format leaves `format = 0`
 
@@ -183,7 +185,7 @@ None is decided. The first two come first: every other file will name a recipe a
 - A desktop render ends by renaming its files. A record would stay under the name before that; the desktop's
   stop looks there too, but whoever gives the desktop `--recipe` has to move the record.
 - A file that an option names, such as a region recipe, is known by its path and not by its hash.
-- Every `stack` run now reads the register once, about 250 entries, recipe or not. Nobody timed it.
+- Nobody timed the parsing of the register, about 250 entries.
 - A recipe for the export (`hdr_gamut`) is accepted by `stack`, where it does nothing, and not told so.
 - `[made]` and `[owed]` are the writer's words; the engine takes the debts from its own register.
 - `start-from` rewrites the file, so comments of the old recipe are lost.

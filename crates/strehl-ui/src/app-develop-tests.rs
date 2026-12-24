@@ -458,11 +458,20 @@ fn a_master_with_marks_is_exported_by_neither_way() {
         ..Default::default()
     };
     let job = app.editor.freeze_export_job().unwrap();
-    let one = app.editor.export_job(out.clone(), settings.clone(), job.clone());
-    for said in [batch, other, one.unwrap_err().to_string()] {
-        assert!(said.contains("NOT CLEARED") && said.contains("strehl develop"), "{said}");
+    let one = app
+        .editor
+        .export_job(out.clone(), settings.clone(), job.clone());
+    // Asked from outside, before anything is queued: a later refusal keeps the program from shutting down.
+    let asked = app.start_tracked_export(out.clone(), settings.clone());
+    let asked = asked.unwrap_err().to_string();
+    for said in [batch, other, one.unwrap_err().to_string(), asked] {
+        assert!(
+            said.contains("NOT CLEARED") && said.contains("strehl develop"),
+            "{said}"
+        );
     }
     assert!(app.editor.exporting.is_none() && app.export_pane.station.batch.is_none());
+    assert!(!app.photo_history_busy());
     std::fs::remove_file(&beside_photo).unwrap();
     // Without a debt, and without a record, nothing is held back.
     std::fs::write(&record, "marks = []\nowed = []\n").unwrap();
