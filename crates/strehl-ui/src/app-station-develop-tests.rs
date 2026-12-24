@@ -50,6 +50,7 @@ fn app(dir: &Path) -> StrehlApp {
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     app.export_pane.station.library = Some(crate::export_presets::Library::default());
     app
@@ -61,9 +62,19 @@ fn frame(
     time: f64,
     events: Vec<egui::Event>,
 ) -> egui::FullOutput {
+    frame_at(app, ctx, SIZE, time, events)
+}
+
+fn frame_at(
+    app: &mut StrehlApp,
+    ctx: &egui::Context,
+    size: egui::Vec2,
+    time: f64,
+    events: Vec<egui::Event>,
+) -> egui::FullOutput {
     ctx.run(
         egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, SIZE)),
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
             time: Some(time),
             events,
             ..Default::default()
@@ -179,6 +190,66 @@ fn develop_fills_the_tools_strip_tabs_inspector_and_footer() {
     assert_eq!(app.develop_layout(Station::Develop).rail, Some(DEPTH_RAIL));
     assert!(find(&output, "DEPTH RAIL").is_some());
     assert!(find(&output, "DEPTH BRUSH").is_some());
+}
+
+/// A selected region's Key, Keep and Black in whole windows, 1280 and 1680
+/// px wide: inside the panel, over nothing else, and it answers a click. In
+/// the strip above the canvas it lay under the view controls at 1680 and was
+/// cut off at 1280.
+#[test]
+fn a_regions_key_choice_has_room_in_the_panel_at_both_window_sizes() {
+    use strehl_edit::{Backdrop, BackdropKey, KeyChoice, RegionAdjustment, RegionShape};
+    for size in [egui::vec2(1280.0, 860.0), egui::vec2(1680.0, 1050.0)] {
+        let dir = tempfile::tempdir().unwrap();
+        let ctx = context();
+        let mut app = app(dir.path());
+        app.go_station(Station::Develop);
+        app.editor.recipe.regions = vec![RegionAdjustment {
+            id: "skin".into(),
+            name: "Skin".into(),
+            note: String::new(),
+            shape: RegionShape::Rectangle {
+                min: [0.2, 0.2],
+                max: [0.8, 0.8],
+            },
+            feather: 0.4,
+            enabled: true,
+            adjustments: Default::default(),
+            source_range: None,
+        }];
+        app.editor.recipe.backdrop = Some(Backdrop {
+            threshold: 0.008,
+            softness: 4.0,
+            key: BackdropKey::Dark,
+            enabled: true,
+            pedestal: 0.0,
+        });
+        app.editor.selected = Some("skin".into());
+        app.editor.develop.tool = DevelopTool::Backdrop;
+        let mut output = frame_at(&mut app, &ctx, size, 0.0, vec![]);
+        for step in 1..3 {
+            output = frame_at(&mut app, &ctx, size, step as f64 * 0.05, vec![]);
+        }
+        let inspector = panel(&ctx, "studio-inspector").unwrap();
+        assert!((inspector.right() - size.x).abs() <= 1.0, "{inspector:?}");
+        let words = texts(&output);
+        for label in ["GROUND KEY", "Key", "Keep", "Black"] {
+            let found: Vec<_> = words.iter().filter(|(t, _)| t == label).collect();
+            assert_eq!(found.len(), 1, "{label} at {size:?}");
+            let rect = found[0].1;
+            assert!(inspector.contains_rect(rect), "{label} at {rect:?}");
+            let over = words
+                .iter()
+                .find(|(t, r)| t != label && r.intersect(rect).is_positive());
+            assert!(over.is_none(), "{label} under {over:?} at {size:?}");
+        }
+        let keep = find(&output, "Keep").unwrap().center();
+        frame_at(&mut app, &ctx, size, 0.2, click(keep));
+        assert_eq!(app.editor.recipe.key_choice("skin"), Some(KeyChoice::Keep));
+        let output = frame_at(&mut app, &ctx, size, 0.3, vec![]);
+        let said = find(&output, "ground inside is not black").unwrap();
+        assert!(inspector.contains_rect(said), "{said:?}");
+    }
 }
 
 #[test]

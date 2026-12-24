@@ -31,6 +31,7 @@ fn on_disk(dir: &Path) -> StrehlApp {
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     app.editor.saved_revision = Some(app.editor.revision);
     app

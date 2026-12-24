@@ -365,6 +365,369 @@ fn a_look_edit_keeps_the_field() {
     assert!(!Arc::ptr_eq(&first.field, &fourth.field));
 }
 
+/// Key areas (lane qf-keyarea) with Relief and Adaptive on: not one pixel
+/// outside an area changes, in the staged samples and in the finished
+/// picture, whichever recipe builds the field first; the picture inside
+/// does; and switching a region between Key, Keep and Black builds no field.
+#[test]
+fn a_key_area_moves_nothing_outside_it_with_relief_and_adaptive_on() {
+    use crate::{KeyChoice, RegionAdjustment, RegionShape, analyze_adaptive};
+    let shape = RegionShape::Polygon {
+        points: vec![[0.2, 0.3], [0.42, 0.22], [0.47, 0.6], [0.3, 0.74]],
+    };
+    let cancel = AtomicBool::new(false);
+    for (n, key) in [BackdropKey::Ground, BackdropKey::Dark]
+        .into_iter()
+        .enumerate()
+    {
+        // Another size for each key: fields of their own.
+        let image = beetle(256 + 16 * n as u32);
+        let base = analyze_adaptive(&image, &DevelopmentRecipe::default())
+            .unwrap()
+            .suggested;
+        assert!(!base.spatial.is_empty(), "the Adaptive field is on");
+        let plain = DevelopmentRecipe {
+            relief: RELIEF_REFERENCE,
+            backdrop: Some(Backdrop {
+                // Over most of the body's dark half.
+                threshold: if key == BackdropKey::Ground {
+                    0.0045
+                } else {
+                    0.007
+                },
+                softness: 0.5,
+                key,
+                enabled: true,
+                pedestal: 0.0,
+            }),
+            regions: vec![RegionAdjustment {
+                id: "skin".into(),
+                name: "skin".into(),
+                note: String::new(),
+                shape: shape.clone(),
+                feather: 0.4,
+                enabled: true,
+                adjustments: Default::default(),
+                source_range: None,
+            }],
+            ..base
+        };
+        let with = |choice| {
+            let mut recipe = plain.clone();
+            recipe.set_key_choice("skin", Some(choice));
+            recipe
+        };
+        let (keep, black) = (with(KeyChoice::Keep), with(KeyChoice::Black));
+        let _kept = pin(&image, &plain);
+        // The area's recipe builds the field, its samples at hand: they are
+        // not the field's.
+        let samples = image.with_neighbourhood(&keep).unwrap();
+        let first = field(&image, &keep, Some(&samples), &cancel)
+            .unwrap()
+            .unwrap();
+        let mut alone = build(&image, &plain, None, &|| false).unwrap();
+        assert!(first.gain == alone.gain, "the field read the area");
+        // Failing input: the same samples taken as the plain recipe's move it.
+        alone = build(&image, &plain, Some(&samples), &|| false).unwrap();
+        assert!(first.gain != alone.gain);
+        for recipe in [&plain, &black, &keep] {
+            let again = field(&image, recipe, None, &cancel).unwrap().unwrap();
+            assert!(Arc::ptr_eq(&first, &again), "a choice built a field");
+        }
+        let stage = |r: &DevelopmentRecipe| image.staged_for_finish(r, &cancel).unwrap().unwrap();
+        let (today, today_shown) = (stage(&plain), shown(&image, &plain));
+        for (recipe, lit) in [(&keep, true), (&black, false)] {
+            let (now, now_shown) = (stage(recipe), shown(&image, recipe));
+            let mut changed = 0usize;
+            for i in 0..(image.width * image.height) as usize {
+                let (a, uv) = today.raw_uv(i);
+                let (b, _) = now.raw_uv(i);
+                if !shape.contains(uv) {
+                    assert_eq!(a.map(f32::to_bits), b.map(f32::to_bits), "{key:?} {uv:?}");
+                    assert_eq!(today_shown[i * 3..][..3], now_shown[i * 3..][..3]);
+                } else if today_shown[i * 3..][..3] != now_shown[i * 3..][..3] {
+                    changed += 1;
+                    // What the key left whole takes the unkeyed picture's
+                    // gain, which may be the smaller one.
+                    if !lit || luma(a) <= 0.0 {
+                        assert_eq!(lit, luma(b) > luma(a), "{key:?} {uv:?}");
+                    }
+                }
+            }
+            assert!(changed > 1000, "{key:?} {lit}: {changed}");
+        }
+    }
+}
+
+/// The dark key over the lit body of [`beetle`], a `Keep` area across its
+/// middle and a `Black` one over the area's end.
+fn kept_beetle() -> DevelopmentRecipe {
+    use crate::{KeyChoice, RegionAdjustment, RegionShape};
+    let region = |id: &str, min, max| RegionAdjustment {
+        id: id.into(),
+        name: id.into(),
+        note: String::new(),
+        shape: RegionShape::Rectangle { min, max },
+        feather: 0.4,
+        enabled: true,
+        adjustments: Default::default(),
+        source_range: None,
+    };
+    let mut recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        backdrop: Some(Backdrop {
+            threshold: 0.02,
+            softness: 0.5,
+            key: BackdropKey::Dark,
+            enabled: true,
+            pedestal: 0.0,
+        }),
+        regions: vec![
+            region("skin", [0.25, 0.3], [0.7, 0.7]),
+            region("ground", [0.6, 0.25], [0.8, 0.5]),
+        ],
+        ..Default::default()
+    };
+    recipe.set_key_choice("skin", Some(KeyChoice::Keep));
+    recipe.set_key_choice("ground", Some(KeyChoice::Black));
+    recipe
+}
+
+/// Inside a `Keep` area Relief is that of the picture without the key; on
+/// its edge the gain lies between the two pictures'; and neither a choice,
+/// nor a moved or a redrawn area, builds a field.
+#[test]
+fn inside_a_keep_area_relief_is_the_unkeyed_pictures() {
+    use crate::{KeyChoice, RegionShape};
+    let image = beetle(232);
+    let cancel = AtomicBool::new(false);
+    let keep = kept_beetle();
+    let off = key_off(&keep);
+    let mut keyed = keep.clone();
+    keyed.key_areas.clear();
+    let _pins = (pin(&image, &keep), pin(&image, &off));
+    let held = |r: &DevelopmentRecipe| {
+        let relief = relief(&image, r, None, &cancel).unwrap().unwrap();
+        (relief.field.clone(), relief.kept.map(|k| k.field))
+    };
+    let first = held(&keep);
+    let inside = first.1.clone().expect("a field with the key off");
+    assert!(!Arc::ptr_eq(&first.0, &inside));
+    // Every way to change the areas.
+    let mut black = keep.clone();
+    black.set_key_choice("skin", Some(KeyChoice::Black));
+    for recipe in [&keyed, &black] {
+        let (field, second) = held(recipe);
+        assert!(Arc::ptr_eq(&field, &first.0) && second.is_none());
+    }
+    let mut moved = keep.clone();
+    moved.regions[0].shape = RegionShape::Ellipse {
+        center: [0.4, 0.5],
+        radius: [0.2, 0.15],
+    };
+    let mut redrawn = moved.clone();
+    redrawn.remove_region("skin").unwrap();
+    redrawn.set_key_choice("ground", Some(KeyChoice::Keep));
+    for recipe in [&moved, &redrawn, &keep] {
+        let (field, second) = held(recipe);
+        assert!(Arc::ptr_eq(&field, &first.0));
+        assert!(Arc::ptr_eq(&second.unwrap(), &inside));
+    }
+    // The gains by the area's share.
+    let gains = |r: &DevelopmentRecipe| {
+        let relief = relief(&image, r, None, &cancel).unwrap().unwrap();
+        let mut buffer = Vec::new();
+        (0..232)
+            .flat_map(|y| relief.row(0, y, 232, &mut buffer).to_vec())
+            .map(|g| (g * relief.exposure).log2())
+            .collect::<Vec<f32>>()
+    };
+    let (now, today, unkeyed) = (gains(&keep), gains(&keyed), gains(&off));
+    let mut only = keep.clone();
+    only.set_key_choice("ground", None);
+    let shares = crate::key_area_shares(&only, [232, 232]).unwrap();
+    let (mut whole, mut edge, mut apart) = (0, 0, 0.0f32);
+    for (i, share) in shares.iter().enumerate() {
+        let (g, a, b) = (now[i], today[i], unkeyed[i]);
+        if *share >= 1.0 {
+            assert_eq!(g.to_bits(), a.to_bits(), "outside: {i}");
+        } else if *share <= 0.0 {
+            assert!((g - b).abs() < 1e-4, "inside: {g} against {b}");
+            whole += 1;
+            apart = apart.max((a - b).abs());
+        } else {
+            let want = a * share + b * (1.0 - share);
+            assert!((g - want).abs() < 1e-3, "edge: {g} against {want}");
+            edge += 1;
+        }
+    }
+    assert!(whole > 5000 && edge > 300, "{whole} {edge}");
+    // The measure would see the keyed field in the area.
+    assert!(apart > 0.2, "the two fields differ by {apart} stops");
+    // And the picture there is the unkeyed one's.
+    let stage = |r: &DevelopmentRecipe| image.staged_for_finish(r, &cancel).unwrap().unwrap();
+    let (now, unkeyed) = (stage(&only), stage(&off));
+    for (i, share) in shares.iter().enumerate().filter(|(_, s)| **s <= 0.0) {
+        for c in 0..3 {
+            let (a, b) = (now.pixels[i * 3 + c], unkeyed.pixels[i * 3 + c]);
+            assert!((a - b).abs() <= 1e-4 * b.abs().max(1e-6), "{share} {a} {b}");
+        }
+    }
+}
+
+/// The zoomed-out view: a `Keep` area shows the picture without the key
+/// where its share is whole, and the picture without the area outside it,
+/// at every stride and from a corner that is not the photograph's.
+#[test]
+fn a_zoomed_out_view_takes_the_second_field_in_a_keep_area() {
+    let image = beetle(240);
+    let cancel = AtomicBool::new(false);
+    let mut keep = kept_beetle();
+    keep.set_key_choice("ground", None);
+    let mut keyed = keep.clone();
+    keyed.key_areas.clear();
+    let off = key_off(&keep);
+    let shares = crate::key_area_shares(&keep, [240, 240]).unwrap();
+    for stride in [1u32, 2, 4, 8] {
+        let view = |r: &DevelopmentRecipe| {
+            let request = DisplayRegionRequest {
+                min: [16, 24],
+                max: [240, 240],
+                stride,
+            };
+            image.render_display_region(r, request, &cancel).unwrap()
+        };
+        let (now, today, unkeyed) = (view(&keep), view(&keyed), view(&off));
+        let columns = 224 / stride;
+        let (mut whole, mut outside, mut apart) = (0, 0, 0);
+        for (i, p) in now.rgb.as_chunks::<3>().0.iter().enumerate() {
+            let (x, y) = (i as u32 % columns, i as u32 / columns);
+            let mut under = (0..stride * stride).map(|k| {
+                let (sx, sy) = (x * stride + k % stride, y * stride + k / stride);
+                shares[((24 + sy) * 240 + 16 + sx) as usize]
+            });
+            let (a, b) = (&today.rgb[i * 3..i * 3 + 3], &unkeyed.rgb[i * 3..i * 3 + 3]);
+            if under.clone().all(|s| s >= 1.0) {
+                assert_eq!(p, a, "outside, stride {stride}, {x} {y}");
+                outside += 1;
+            } else if under.all(|s| s <= 0.0) {
+                for c in 0..3 {
+                    assert!(p[c].abs_diff(b[c]) <= 1, "stride {stride}, {x} {y}");
+                }
+                whole += 1;
+                apart += usize::from(a != b);
+            }
+        }
+        assert!(
+            whole > 100 && outside > 100 && apart > 50,
+            "{whole} {outside} {apart}"
+        );
+    }
+}
+
+/// The zoomed-out view against an average made here from the source rows:
+/// every row under a pixel brings its own gain (a glint in one of them has a
+/// gain far from its neighbours').
+#[test]
+fn a_zoomed_out_view_averages_the_gains_of_every_source_row() {
+    let image = beetle(240);
+    let cancel = AtomicBool::new(false);
+    let recipe = kept_beetle();
+    let relief = relief(&image, &recipe, None, &cancel).unwrap().unwrap();
+    let staged = image.with_neighbourhood(&recipe).unwrap();
+    let pixel_recipe = recipe.without_neighbourhood();
+    let prepared = pixel_recipe.prepare();
+    let knee = image.srgb_knee();
+    let mut buffer = Vec::new();
+    let gains: Vec<f32> = (0..240)
+        .flat_map(|y| relief.row(0, y, 240, &mut buffer).to_vec())
+        .collect();
+    for stride in [2u32, 4, 8] {
+        let request = DisplayRegionRequest {
+            min: [0, 0],
+            max: [240, 240],
+            stride,
+        };
+        let view = image
+            .render_display_region(&recipe, request, &cancel)
+            .unwrap();
+        let columns = 240 / stride;
+        for (i, p) in view.rgb.as_chunks::<3>().0.iter().enumerate() {
+            let (x, y) = (i as u32 % columns * stride, i as u32 / columns * stride);
+            let (mut raw, mut n, mut ng, mut g) = ([0.0f32; 3], 0.0f32, 0.0f32, 0.0f32);
+            for k in 0..stride * stride {
+                let at = ((y + k / stride) * 240 + x + k % stride) as usize;
+                let (light, _) = staged.raw_uv(at);
+                for c in 0..3 {
+                    raw[c] += light[c] / (stride * stride) as f32;
+                }
+                n += norm(light).max(0.0);
+                ng += norm(light).max(0.0) * gains[at];
+                g += gains[at] / (stride * stride) as f32;
+            }
+            let g = if n > 0.0 { ng / n } else { g };
+            let half = stride as f32 * 0.5;
+            let uv = [(x as f32 + half) / 240.0, (y as f32 + half) / 240.0];
+            let g = relief.gain(g, shown_light(&image, raw, uv, &prepared, &knee));
+            let want = image.display_sample(raw.map(|v| v * g), uv, &prepared, &knee);
+            for c in 0..3 {
+                let off = (want[c] * 255.0 - f32::from(p[c])).abs();
+                assert!(off <= 1.6, "stride {stride}, {x} {y}: off by {off}");
+            }
+        }
+    }
+}
+
+/// The field with the key off is built for a `Keep` area in effect with
+/// Relief on, and for nothing else (rule 51: off costs nothing).
+#[test]
+fn without_a_kept_area_or_relief_no_second_field_is_built() {
+    let image = beetle(136);
+    let second = |recipe: &DevelopmentRecipe| {
+        let mut on = key_off(recipe);
+        on.relief = RELIEF_REFERENCE;
+        let key = field_key(&image, &on).1;
+        FIELDS
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .iter()
+            .any(|(k, _)| *k == key)
+    };
+    let keep = kept_beetle();
+    let mut plain = keep.clone();
+    plain.key_areas.clear();
+    let mut black = keep.clone();
+    black.set_key_choice("skin", None);
+    let mut hidden = keep.clone();
+    hidden.regions[0].enabled = false;
+    let mut light = keep.clone();
+    light.backdrop.as_mut().unwrap().key = BackdropKey::Light;
+    let mut relief_off = keep.clone();
+    relief_off.relief = 0.0;
+    let mut key_hidden = keep.clone();
+    key_hidden.backdrop.as_mut().unwrap().enabled = false;
+    for recipe in [&plain, &black, &hidden, &light, &relief_off, &key_hidden] {
+        relief_want(&image, recipe);
+        shown(&image, recipe);
+        assert!(!second(recipe), "{recipe:?}");
+    }
+    // The control: it is found once an area keeps something.
+    let _pin = pin(&image, &keep);
+    relief_want(&image, &keep);
+    let relief = relief(&image, &keep, None, &AtomicBool::new(false))
+        .unwrap()
+        .unwrap();
+    assert!(keep.keeps_from_key() && relief.kept.is_some() && second(&keep));
+    // The editor wants both fields: neither stops the other.
+    let (id, first) = field_key(&image, &keep);
+    assert!(!superseded(id, first) && !superseded(id, field_key(&image, &key_off(&keep)).1));
+    assert!(superseded(id, 1));
+    // With the area gone, a build of the second one may stop.
+    relief_want(&image, &plain);
+    let key = field_key(&image, &key_off(&keep)).1;
+    assert!(!superseded(id, first) && superseded(id, key));
+}
+
 /// A build the editor no longer wants stops once its caller has stopped
 /// waiting; one it still wants finishes for the caller that stopped waiting
 /// (a pan at 100 %), and an export's build is never stopped.
@@ -467,6 +830,8 @@ fn the_view_and_the_export_agree() {
         ),
         // The ease on an unkeyed ground under a darker look.
         (beetle_on(192, 0.0006), darker),
+        // Key areas: two fields.
+        (beetle(192), kept_beetle()),
     ]
     .into_iter()
     .enumerate()

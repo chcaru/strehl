@@ -160,6 +160,10 @@ fn a_batch_writes_every_file_through_one_job_with_a_phase_per_file() {
         ground_spots: Vec::new(),
         relief: 0.0,
         plate: Some(plate),
+        key_areas: vec![strehl_edit::KeyArea::new(
+            "skin",
+            strehl_edit::KeyChoice::Keep,
+        )],
         um_per_px: None,
         date: None,
         version: None,
@@ -182,6 +186,11 @@ fn a_batch_writes_every_file_through_one_job_with_a_phase_per_file() {
         crate::edit_workspace::plate::load_plate(recipe).unwrap(),
         Some(plate),
         "the archive keeps the plate"
+    );
+    assert_eq!(
+        crate::edit_workspace::key_areas::load_key_areas(recipe).unwrap(),
+        context.key_areas,
+        "and the key areas"
     );
     // Every file of the batch names Strehl (h-develop): the Web JPEG in its
     // Exif and XMP, the Print TIFF in its Software tag, and the Archive, a

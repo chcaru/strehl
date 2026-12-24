@@ -388,6 +388,7 @@ impl StrehlApp {
             spot_status: self.editor.spot_status.clone(),
             relief_held: self.editor.relief_held.clone(),
             plate_held: self.editor.plate_held.clone(),
+            key_areas_held: self.editor.key_areas_held.clone(),
             plate_note: self.editor.plate_note(),
             plate: (self.editor.develop.tool == station::DevelopTool::Crop)
                 .then_some(&self.editor.develop.plate),
@@ -766,6 +767,25 @@ impl StrehlApp {
             "develop-save-version" => {
                 let time = ctx.input(|i| i.time);
                 self.handle_develop_intents(vec![DevelopIntent::SaveVersion], time);
+            }
+            // The Backdrop tool with the first region that has a choice (else
+            // the first) selected, for `marks` with Clipping on; or the lasso
+            // out: the screenshot path cannot click or draw.
+            "develop-key-area" | "develop-key-marks" => {
+                let recipe = &self.editor.recipe;
+                let region = recipe.key_areas.first().map(|a| a.region.clone());
+                self.editor.selected =
+                    region.or_else(|| recipe.regions.first().map(|r| r.id.clone()));
+                let mut intents = vec![DevelopIntent::SelectTool(
+                    crate::develop_station::DevelopTool::Backdrop,
+                )];
+                if launch == "develop-key-marks" {
+                    intents.push(DevelopIntent::ToggleClipping);
+                }
+                self.handle_develop_intents(intents, 0.0);
+            }
+            "develop-lasso" => {
+                self.handle_develop_intents(vec![DevelopIntent::RegionDrawing(4)], 0.0);
             }
             "export-hdr" => {
                 let station = &mut self.export_pane.station;
@@ -1167,6 +1187,10 @@ impl StrehlApp {
                     crate::edit_workspace::write_new_ground_spots(&sidecar, &recipe.ground_spots)?;
                     crate::edit_workspace::write_new_relief(&sidecar, recipe.relief)?;
                     crate::edit_workspace::plate::write_new_plate(&sidecar, recipe.plate)?;
+                    crate::edit_workspace::key_areas::write_new_key_areas(
+                        &sidecar,
+                        &recipe.key_areas,
+                    )?;
                 }
                 Ok(output)
             }));
@@ -2019,6 +2043,7 @@ impl StrehlApp {
         let ground_spots = recipe.ground_spots.clone();
         let relief = recipe.relief;
         let plate = recipe.plate;
+        let key_areas = recipe.key_areas.clone();
         let root = self.catalog.history_root();
         let owner = self.catalog.photo_owner(&guard_path);
         let view = guard_path
@@ -2075,6 +2100,7 @@ impl StrehlApp {
                 ground_spots,
                 relief,
                 plate,
+                key_areas,
                 um_per_px,
                 date: Some(now),
                 version: version.clone(),

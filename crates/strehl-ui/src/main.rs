@@ -589,6 +589,9 @@ fn main() -> eframe::Result {
                         | "subject-move"
                         | "subject-new-subject"
                         | "develop-save-version"
+                        | "develop-key-area"
+                        | "develop-key-marks"
+                        | "develop-lasso"
                         | "export-hdr"
                         | "export-result"
                         | "export-words"
@@ -601,7 +604,8 @@ fn main() -> eframe::Result {
                      library-delete-sources|library-delete-confirm|subject-menu|\
                      subject-menu-move|subject-select|library-new-menu|library-new-subject|\
                      library-new-subject-taken|subject-move|subject-new-subject|\
-                     develop-save-version|export-hdr|export-result|export-words|export-words-off"
+                     develop-save-version|develop-key-area|develop-key-marks|develop-lasso|\
+                     export-hdr|export-result|export-words|export-words-off"
                 );
                 std::process::exit(2);
             }

@@ -19,6 +19,7 @@ fn save(edits: &Path, recipe: &DevelopmentRecipe, basis: &mut SpotsBasis) -> any
         &mut SpotsBasis::Unknown,
         &mut SpotsBasis::Unknown,
         basis,
+        &mut SpotsBasis::Unknown,
     )
 }
 

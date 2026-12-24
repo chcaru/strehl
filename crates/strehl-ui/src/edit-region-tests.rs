@@ -30,6 +30,7 @@ impl Canvas {
                     spots: Default::default(),
                     relief: Default::default(),
                     plate: Default::default(),
+                    key_areas: Default::default(),
                 }),
                 show_regions: true,
                 ..Default::default()
@@ -618,6 +619,7 @@ fn magic_lasso_pointer_release_refines_the_drawn_enclosure_into_editable_detail(
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     canvas.editor.set_tool(DrawingTool::MagicLasso);
     canvas.pointer([0.1, 0.1], None);

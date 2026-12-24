@@ -147,10 +147,13 @@ pub struct Neighbourhood<'a> {
     glints: Option<Glints>,
     /// Cleared dots on the ground key's ground; only with the ground key.
     spots: Option<crate::ground_spots::PreparedSpots>,
+    /// Areas in which a person decides what the black key does; `None`
+    /// without one, and nothing of them runs.
+    areas: Option<crate::key_areas::KeyAreas<'a>>,
 }
 
 impl<'a> Neighbourhood<'a> {
-    pub fn new(image: &'a LinearImage, recipe: &DevelopmentRecipe) -> Self {
+    pub fn new(image: &'a LinearImage, recipe: &'a DevelopmentRecipe) -> Self {
         let long = f64::from(image.width.max(image.height));
         let heals = recipe
             .heals
@@ -184,6 +187,7 @@ impl<'a> Neighbourhood<'a> {
             backdrop,
             glints,
             spots,
+            areas: crate::key_areas::KeyAreas::new(recipe, [image.width, image.height]),
         }
     }
 
@@ -601,9 +605,17 @@ impl<'a> Neighbourhood<'a> {
             .zip(key.par_chunks(size[0]))
             .enumerate()
             .for_each(|(row, (line, keys))| {
+                let shares = self.areas.as_ref().map(|areas| {
+                    let mut m: Vec<f32> = keys.iter().map(|k| backdrop.membership(*k)).collect();
+                    areas.row(origin[0], origin[1] + row as i64, &mut m);
+                    m
+                });
                 for (col, k) in keys.iter().enumerate() {
                     let v = self.healed(origin[0] + col as i64, origin[1] + row as i64);
-                    let m = backdrop.membership(*k);
+                    let m = match &shares {
+                        None => backdrop.membership(*k),
+                        Some(m) => m[col],
+                    };
                     let o = &mut line[col * 3..col * 3 + 3];
                     if m <= 0.0 {
                         o.copy_from_slice(&v);
@@ -708,10 +720,18 @@ impl<'a> Neighbourhood<'a> {
         out.par_chunks_mut(size[0] * 3)
             .enumerate()
             .for_each(|(row, line)| {
+                let member = &member[(row + smooth) * mw + smooth..][..size[0]];
+                // Only the dark key has areas (`KeyAreas::new`).
+                let shares = self.areas.as_ref().map(|areas| {
+                    let mut m = member.to_vec();
+                    areas.row(origin[0], origin[1] + row as i64, &mut m);
+                    m
+                });
+                let member = shares.as_deref().unwrap_or(member);
                 for col in 0..size[0] {
                     let h = (row + halo) * ew + col + halo;
                     let v = &healed[h * 3..h * 3 + 3];
-                    let m = member[(row + smooth) * mw + col + smooth];
+                    let m = member[col];
                     let o = &mut line[col * 3..col * 3 + 3];
                     o.copy_from_slice(v);
                     if m <= 0.0 {

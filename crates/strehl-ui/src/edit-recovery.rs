@@ -48,6 +48,7 @@ impl EditorState {
             let _ = std::fs::remove_file(strehl_edit::ground_spots_path(&file));
             let _ = std::fs::remove_file(strehl_edit::relief_path(&file));
             let _ = std::fs::remove_file(strehl_edit::plate_path(&file));
+            let _ = std::fs::remove_file(strehl_edit::key_areas_path(&file));
             let _ = std::fs::remove_file(file);
         }
     }
@@ -75,6 +76,8 @@ impl EditorState {
             save_ground_spots(&file, &recipe.ground_spots).context("Saving recovered dust dots")?;
             save_relief(&file, recipe.relief).context("Saving recovered Relief")?;
             plate::save_plate(&file, recipe.plate).context("Saving a recovered plate")?;
+            key_areas::save_key_areas(&file, &recipe.key_areas)
+                .context("Saving recovered key areas")?;
             let record = Record {
                 version: 1,
                 photograph,
@@ -137,6 +140,7 @@ impl EditorState {
                 }
                 record.recipe.relief = load_relief(&entry.path())?;
                 record.recipe.plate = plate::load_plate(&entry.path())?;
+                record.recipe.key_areas = key_areas::load_key_areas(&entry.path())?;
                 ensure!(
                     record.version == 1 && record.photograph.is_absolute(),
                     "Invalid recovery record"

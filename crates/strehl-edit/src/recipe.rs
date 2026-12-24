@@ -171,6 +171,11 @@ pub struct DevelopmentRecipe {
     /// a recipe file, for Relief's reason: its file is [`crate::PlateFile`].
     #[serde(skip)]
     pub plate: Option<crate::Plate>,
+    /// Regions in which the black key takes nothing, or everything (lane
+    /// qf-keyarea). Never in a recipe file, for Relief's reason: their file
+    /// is [`crate::KeyAreasFile`].
+    #[serde(skip)]
+    pub key_areas: Vec<crate::KeyArea>,
 }
 
 impl Default for DevelopmentRecipe {
@@ -191,6 +196,7 @@ impl Default for DevelopmentRecipe {
             ground_spots: Vec::new(),
             relief: 0.0,
             plate: None,
+            key_areas: Vec::new(),
         }
     }
 }
@@ -538,7 +544,7 @@ impl DevelopmentRecipe {
             *crate::RELIEF_RANGE.end(),
             "relief",
         )?;
-        Ok(())
+        crate::key_areas::validate_areas(&self.key_areas)
     }
 
     /// The glints value in effect: absent is 1, the capture.
@@ -645,6 +651,9 @@ impl DevelopmentRecipe {
                 Some(b) => {
                     if !region.enabled {
                         region.adjustments = Adjustments::default();
+                        // Shown again for its pixels alone: a hidden region
+                        // says nothing to the key.
+                        recipe.key_areas.retain(|a| a.region != region.id);
                     }
                     region.enabled = true;
                     region.shape = b.shape.clone();
@@ -687,6 +696,7 @@ impl DevelopmentRecipe {
         let index = self.regions.iter().position(|r| r.id == id)?;
         self.layers_order.retain(|x| x != id);
         self.clear_adaptive_scope(Some(id));
+        self.set_key_choice(id, None);
         Some(self.regions.remove(index))
     }
 
@@ -722,6 +732,7 @@ impl DevelopmentRecipe {
         recipe.backdrop = None;
         recipe.glints = None;
         recipe.ground_spots.clear();
+        recipe.key_areas.clear();
         recipe.relief = 0.0;
         recipe
     }

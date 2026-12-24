@@ -144,6 +144,16 @@ impl LinearImage {
                         + (y as u64 * u64::from(extent[1]) / u64::from(size[1])) as u32;
                     let y1 = region.min[1]
                         + ((y as u64 + 1) * u64::from(extent[1]) / u64::from(size[1])) as u32;
+                    // Relief's gains of the source rows under this one.
+                    let mut buffers =
+                        vec![Vec::new(); relief.as_ref().map_or(0, |_| (y1 - y0) as usize)];
+                    let gains: Vec<&[f32]> = match &relief {
+                        None => Vec::new(),
+                        Some(relief) => (y0..y1)
+                            .zip(&mut buffers)
+                            .map(|(sy, buffer)| relief.row(region.min[0], sy, staged_width, buffer))
+                            .collect(),
+                    };
                     for x in 0..size[0] {
                         if x % 64 == 0 {
                             ensure!(
@@ -172,8 +182,9 @@ impl LinearImage {
                                 for (c, value) in raw.iter_mut().enumerate() {
                                     *value += p[c];
                                 }
-                                if let Some(relief) = &relief {
-                                    let g = relief.field.at(sx, sy);
+                                if !gains.is_empty() {
+                                    let g =
+                                        gains[(sy - y0) as usize][(sx - region.min[0]) as usize];
                                     let n = crate::relief::norm(p).max(0.0);
                                     field[0] += n;
                                     field[1] += n * g;

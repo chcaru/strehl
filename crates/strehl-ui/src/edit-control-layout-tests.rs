@@ -35,6 +35,7 @@ fn fixture() -> StrehlApp {
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     app.editor.recipe = strehl_edit::analyze_adaptive(&image, &DevelopmentRecipe::default())
         .unwrap()

@@ -10,6 +10,8 @@ use std::{
 };
 use strehl_edit::{Adjustments, DevelopmentRecipe, LinearImage, RegionAdjustment, RegionShape};
 
+#[path = "edit-key-areas.rs"]
+pub(crate) mod key_areas;
 #[path = "edit-magic.rs"]
 mod magic;
 #[path = "edit-plate.rs"]
@@ -32,6 +34,8 @@ pub(crate) struct LoadedPhoto {
     pub relief: SpotsLoad,
     /// What the opening found of the plate's file (lane qf-plate).
     pub plate: SpotsLoad,
+    /// What the opening found of the key areas' file (lane qf-keyarea).
+    pub key_areas: SpotsLoad,
 }
 
 /// What this session knows of a photograph's dots file (lane spot-tool). A
@@ -74,7 +78,8 @@ pub(crate) struct DevelopedPreview {
 }
 
 /// Clipping marks for the current development: pure black in information
-/// blue, pure white in warning orange, over the photograph.
+/// blue, pure white in warning orange, and in green what a Keep area holds back
+/// from the key's black, over the photograph.
 pub(crate) struct ClipOverlay {
     pub image: Arc<LinearImage>,
     pub revision: u64,
@@ -216,6 +221,9 @@ pub(crate) struct EditorState {
     /// The plate's file is held, as Relief's is; the tool's words (lane
     /// qf-plate).
     pub(crate) plate_held: Option<String>,
+    /// The key areas' file is held, the same way; the tool's words (lane
+    /// qf-keyarea).
+    pub(crate) key_areas_held: Option<String>,
     /// The crop an older build left beside the plate, once a new frame took
     /// it: the tool says so until it is put away.
     dropped_crop: Option<strehl_edit::Crop>,
@@ -584,6 +592,8 @@ impl EditorState {
                 &mut recipe,
                 &mut warnings,
             );
+            let key_areas =
+                key_areas::open_key_areas(&sidecar, edits_read, &mut recipe, &mut warnings);
             Ok(LoadedPhoto {
                 coverage,
                 image,
@@ -594,6 +604,7 @@ impl EditorState {
                 spots,
                 relief,
                 plate,
+                key_areas,
             })
         }));
     }
@@ -917,6 +928,7 @@ impl EditorState {
                     self.held_count = loaded.spots.held_count;
                     self.relief_held = loaded.relief.held.clone();
                     self.plate_held = loaded.plate.held.clone();
+                    self.key_areas_held = loaded.key_areas.held.clone();
                     if let Some(path) = &self.path {
                         let mut bases = self
                             .spot_bases
@@ -930,6 +942,10 @@ impl EditorState {
                         bases.insert(
                             strehl_edit::plate_path(&recipe_path(path)),
                             loaded.plate.basis.clone(),
+                        );
+                        bases.insert(
+                            strehl_edit::key_areas_path(&recipe_path(path)),
+                            loaded.key_areas.basis.clone(),
                         );
                     }
                     self.loaded = Some(loaded);
@@ -1180,7 +1196,8 @@ impl EditorState {
         }
     }
 
-    pub fn replace(&mut self, recipe: DevelopmentRecipe) -> anyhow::Result<()> {
+    pub fn replace(&mut self, mut recipe: DevelopmentRecipe) -> anyhow::Result<()> {
+        recipe.prune_key_areas();
         // Refuse unsaveable bulk edits before changing pixels or the undo journal.
         recipe_bytes(&recipe)?;
         self.commit_edit();
@@ -1476,21 +1493,27 @@ impl EditorState {
         };
         let image = job.image(false).clone();
         let revision = self.revision;
-        let (black, white) = (
+        let (black, white, kept) = (
             crate::studio_theme::tokens(ctx).info,
             crate::studio_theme::tokens(ctx).warn,
+            crate::studio_theme::tokens(ctx).ok,
         );
         let ctx = ctx.clone();
         self.clip_task = Some(spawn_task("strehl-develop-clipping", move |_| {
             let (width, height, rgb) =
                 job.image(true)
                     .render_region_sdr8(job.recipe(), [0.0, 0.0], [1.0, 1.0], 1024)?;
+            // What Keep areas give back: black under the key alone.
+            let held = kept_marks(&job, [width, height])?;
             let pixels = rgb
                 .as_chunks::<3>()
                 .0
                 .iter()
-                .map(|p| {
-                    if p.iter().any(|&v| v >= 254) {
+                .enumerate()
+                .map(|(i, p)| {
+                    if held.as_ref().is_some_and(|held| held[i]) {
+                        kept.gamma_multiply(0.85)
+                    } else if p.iter().any(|&v| v >= 254) {
                         white.gamma_multiply(0.85)
                     } else if p.iter().all(|&v| v <= 1) {
                         black.gamma_multiply(0.85)
@@ -1677,6 +1700,20 @@ impl EditorState {
                 self.ground_refused = None;
             }
             I::MeasureGround => self.measure_ground()?,
+            I::SetKeyChoice(id, choice) => {
+                // A held file stays as it is, and no area acts.
+                if let Some(held) = &self.key_areas_held {
+                    anyhow::bail!("{held}");
+                }
+                anyhow::ensure!(
+                    self.recipe.regions.iter().any(|r| &r.id == id),
+                    "This region no longer exists"
+                );
+                let mut next = self.recipe.clone();
+                next.set_key_choice(id, *choice);
+                self.before = false;
+                self.replace(next)?;
+            }
             I::AddHeal(heal) => {
                 heal.validate()?;
                 let mut next = self.recipe.clone();
@@ -1831,7 +1868,35 @@ pub(crate) fn read_saved_edits(photo: &Path) -> Option<DevelopmentRecipe> {
     open_ground_spots(&edits, true, frame, &mut recipe, &mut warnings);
     open_relief(&edits, true, &mut recipe, &mut warnings);
     plate::open_plate(&edits, true, None, &mut recipe, &mut warnings);
+    key_areas::open_key_areas(&edits, true, &mut recipe, &mut warnings);
     Some(recipe)
+}
+
+/// Which pixels of a `size` overview Keep areas hold that the key alone
+/// would show pure black; `None` without a Keep area in effect. It does not
+/// tell skin from ground: over ground it runs on past the subject.
+fn kept_marks(job: &DevelopmentJob, size: [u32; 2]) -> anyhow::Result<Option<Vec<bool>>> {
+    let recipe = job.recipe();
+    let Some(shares) = strehl_edit::key_area_shares(recipe, size)
+        .filter(|shares| shares.iter().any(|share| *share < 0.5))
+    else {
+        return Ok(None);
+    };
+    let keyed = DevelopmentRecipe {
+        key_areas: Vec::new(),
+        ..recipe.clone()
+    };
+    let (_, _, rgb) =
+        job.image(true)
+            .render_region_sdr8(&keyed, [0.0, 0.0], [1.0, 1.0], size[0].max(size[1]))?;
+    Ok(Some(
+        rgb.as_chunks::<3>()
+            .0
+            .iter()
+            .zip(shares)
+            .map(|(p, share)| share < 0.5 && p.iter().all(|v| *v <= 1))
+            .collect(),
+    ))
 }
 
 /// The load warning when Relief's file cannot be read (lane relief).
@@ -2095,11 +2160,13 @@ fn save_recipe(path: &Path, recipe: &DevelopmentRecipe) -> anyhow::Result<()> {
         &mut SpotsBasis::Unknown,
         &mut SpotsBasis::Unknown,
         &mut SpotsBasis::Unknown,
+        &mut SpotsBasis::Unknown,
     )
 }
 
-/// `save_recipe` against the edits file's basis in `bases`, and Relief's and
-/// the plate's file's basis under their own paths in the same map.
+/// `save_recipe` against the edits file's basis in `bases`, and the basis of
+/// Relief's, the plate's and the key areas' files under their own paths in
+/// the same map.
 fn save_recipe_for(
     bases: &SpotBases,
     path: &Path,
@@ -2112,15 +2179,19 @@ fn save_recipe_for(
     let mut relief_basis = bases.remove(&relief_key).unwrap_or_default();
     let plate_key = strehl_edit::plate_path(path);
     let mut plate_basis = bases.remove(&plate_key).unwrap_or_default();
+    let areas_key = strehl_edit::key_areas_path(path);
+    let mut areas_basis = bases.remove(&areas_key).unwrap_or_default();
     let result = save_recipe_checked(
         path,
         recipe,
         bases.entry(path.to_path_buf()).or_default(),
         &mut relief_basis,
         &mut plate_basis,
+        &mut areas_basis,
     );
     bases.insert(relief_key, relief_basis);
     bases.insert(plate_key, plate_basis);
+    bases.insert(areas_key, areas_basis);
     result
 }
 
@@ -2130,6 +2201,7 @@ fn save_recipe_checked(
     basis: &mut SpotsBasis,
     relief_basis: &mut SpotsBasis,
     plate_basis: &mut SpotsBasis,
+    areas_basis: &mut SpotsBasis,
 ) -> anyhow::Result<()> {
     let bytes = recipe_bytes(recipe)?;
     // Every side file is checked before any is written: a save one of
@@ -2137,8 +2209,10 @@ fn save_recipe_checked(
     let relief = plan_relief(path, recipe.relief, relief_basis)?;
     let spots = plan_ground_spots(path, &recipe.ground_spots, basis)?;
     let plate = plate::plan_plate(path, recipe.plate, plate_basis)?;
+    let areas = key_areas::plan_key_areas(path, &recipe.key_areas, areas_basis)?;
     relief.apply(relief_basis)?;
     plate.apply(plate_basis)?;
+    areas.apply(areas_basis)?;
     spots.apply(basis)?;
     write_json_atomic(path, &bytes)
 }

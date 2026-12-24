@@ -452,6 +452,8 @@ pub(crate) struct DevelopView<'a> {
     pub relief_held: Option<String>,
     /// The plate's file is held: the tool's words (lane qf-plate).
     pub plate_held: Option<String>,
+    /// The key areas' file is held: the tool's words (lane qf-keyarea).
+    pub key_areas_held: Option<String>,
     /// What the last change of the frame did besides, in the tool's words.
     pub plate_note: Option<&'static str>,
     /// Crop and straighten, while it is out.
@@ -521,6 +523,8 @@ pub(crate) enum DevelopIntent {
     /// Measure the ground key from the master on a worker; it arrives as
     /// the backdrop.
     MeasureGround,
+    /// What the black key does in a region; `None` leaves it as it is.
+    SetKeyChoice(String, Option<strehl_edit::KeyChoice>),
     /// The measured key's region rule (every pocket, or the largest region
     /// alone); the app keeps it with the render settings and measures again.
     SetGroundRobust(bool),
@@ -733,6 +737,48 @@ fn ground_spot_controls(ui: &mut Ui, view: &DevelopView<'_>, intents: &mut Vec<D
     }
     if let Some(status) = &view.spot_status {
         style::text(ui, status, 12.5, pal.ink_3);
+    }
+}
+
+/// What the ground's key does in the region being adjusted: the black key as
+/// it is, no key, or all black. In the panel, under the region's own switch:
+/// the Backdrop strip has no room left at a usual window's width. Nothing is
+/// shown for a light ground, which has no areas.
+fn key_area_controls(ui: &mut Ui, view: &DevelopView<'_>, intents: &mut Vec<DevelopIntent>) {
+    use strehl_edit::KeyChoice;
+    let pal = view.palette;
+    if !view.recipe.takes_key_areas() {
+        return;
+    }
+    let Some(region) = view
+        .scope
+        .and_then(|id| view.recipe.regions.iter().find(|r| r.id == id))
+    else {
+        return;
+    };
+    if let Some(held) = &view.key_areas_held {
+        style::text(ui, "Areas are off here", style::SMALL, pal.warn).on_hover_text(held);
+        return;
+    }
+    let choices = [None, Some(KeyChoice::Keep), Some(KeyChoice::Black)];
+    let current = view.recipe.key_choice(&region.id);
+    ui.horizontal(|ui| {
+        style::caps(ui, "Ground key", style::CAPS, pal.ink_3);
+        if let Some(i) = style::seg(
+            ui,
+            pal,
+            &["Key", "Keep", "Black"],
+            choices.iter().position(|c| *c == current),
+        ) && choices[i] != current
+        {
+            intents.push(DevelopIntent::SetKeyChoice(region.id.clone(), choices[i]));
+        }
+    });
+    if current == Some(KeyChoice::Keep) {
+        style::text(ui, "ground inside is not black", style::SMALL, pal.ink_3).on_hover_text(
+            "Draw the region inside the subject: ground it covers comes back too. Clipping marks \
+             in green all that comes back, and in blue the ground that is still black.",
+        );
     }
 }
 
@@ -1045,7 +1091,10 @@ pub(crate) fn control_strip(
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = 14.0;
         if style::toggle_button(ui, pal, "Clipping", canvas.clipping)
-            .on_hover_text("Mark the developed photograph's pure black and pure white")
+            .on_hover_text(
+                "Mark the developed photograph's pure black and pure white, and in green what \
+                 a Keep region holds back from the ground key's black",
+            )
             .clicked()
         {
             intents.push(DevelopIntent::ToggleClipping);
@@ -1573,6 +1622,7 @@ fn adjust_tab(
     {
         intents.push(DevelopIntent::SetScope(None));
     }
+    key_area_controls(ui, view, intents);
     histogram(ui, pal, view.histogram);
     style::sect(ui, pal, "Look", Some("measured from this photograph"));
     let all = looks();

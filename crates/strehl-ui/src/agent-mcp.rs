@@ -557,6 +557,13 @@ pub(crate) fn tool_definitions() -> Value {
             &["strength"],
         ),
         command(
+            "set_key_area",
+            json!({"region_id":string(128),
+                "choice":{"enum":["key","keep","black"],
+                    "description":"What the ground key (or dark key) does in this region: key acts as everywhere, keep takes nothing there (draw it inside the subject: ground it covers is no longer black), black makes it ground. Black wins where regions overlap."}}),
+            &["region_id", "choice"],
+        ),
+        command(
             "set_plate",
             json!({"frame":{"anyOf":[{"type":"null"},{"type":"object","additionalProperties":false,
                 "required":["center","size"],

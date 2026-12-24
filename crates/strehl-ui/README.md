@@ -493,17 +493,18 @@ feather, or leave a note. **Before** temporarily shows the original rendering; U
 these edits. Recipes save beside the result, preserving the original image.
 
 **A photograph's saved files.** Beside a photograph `<name>.tiff` (a result's is
-`result`) Develop keeps up to four files: `<name>.strehl-edits.json`, the edits;
+`result`) Develop keeps up to five files: `<name>.strehl-edits.json`, the edits;
 `<name>.strehl-ground-spots.json`, the dust dots cleared to the ground;
-`<name>.strehl-relief.json`, the Relief strength; and `<name>.strehl-plate.json`, a
+`<name>.strehl-relief.json`, the Relief strength; `<name>.strehl-plate.json`, a
 crop and straighten frame that an older build's crop cannot hold (a quarter turn, or
-a frame past the photograph's edge). A version or a recovery record keeps its own
-copies. The dots', Relief's and the plate's files are replaced or removed only
+a frame past the photograph's edge); and `<name>.strehl-key-areas.json`, the regions
+in which the ground key keeps the subject or makes it black. A version or a recovery record keeps its own
+copies. The dots', Relief's, the plate's and the key areas' files are replaced or removed only
 when this session read or wrote them; one changed by another program while the
 photograph was open is kept as it is and the save is refused, with the edits kept
 for recovery. A file a later build wrote keeps the fields this build does not
-know. Older builds open the photograph without a warning: they leave Relief's and
-the plate's files alone and show the photograph without them, and those with the dust tool (from 2026-12-14) may rewrite the dots' file
+know. Older builds open the photograph without a warning: they leave Relief's,
+the plate's and the key areas' files alone and show the photograph without them, and those with the dust tool (from 2026-12-14) may rewrite the dots' file
 without a later build's fields.
 
 **Dust on the black ground.** With the measured ground key on (Backdrop,
@@ -518,6 +519,20 @@ in its own file, `<name>.strehl-ground-spots.json`, and listed in **Layers** as
 **Ground spots**. The master is never changed. A dots file that another program
 changed after the photograph opened is kept as it is: the save is refused and the
 edits are kept for recovery.
+
+**Where the key takes the subject.** The ground key judges light, so it can take a
+dark part of the subject with the ground. Draw a region inside that part (**Region**,
+**Lasso**), select it, and under **Adjusting**, at **Ground key**, choose **Keep**:
+the key takes nothing there. **Black** makes a region ground, whatever the key
+thinks, and wins where regions overlap; **Key** gives the region back to the key. The
+choice fades in over a narrow edge inside the outline (64 px on a 9504 px master, in
+proportion on others) and changes nothing outside it; the region's **Feather** is for
+its other adjustments. A **Keep** region gives back everything it covers, so ground
+inside it is no longer black. **Clipping** shows this: green is what a Keep region
+gives back, blue is what is still black. The tool never guesses which is skin. Each
+choice is one undo step and is named in **Layers**. It acts with the measured ground
+key and with a dark key, not with a light ground's key. "Measure again" and the
+subject's outline do not read it.
 
 **Crop and straighten: a plate.** The frame stands upright and the photograph turns
 beneath it. Drag outside the frame to turn, its sides and corners to size it (Alt
@@ -543,7 +558,9 @@ darkest body tones rise and show their noise, and a black area on the subject,
 such as a weevil's black scales, turns to a blue-grey grain. Judge it at 100 %:
 the fit view shows about half of the darkest tones' lift. A ground stays black
 only where a key cleans it, so key the ground first; with Relief on and no Ground
-or Dark key the row says "ground not keyed to black: key it first". With Relief
+or Dark key the row says "ground not keyed to black: key it first". In a region
+set to **Keep** Relief follows the picture without the key; the first
+such region has a second map of gains worked out. With Relief
 on, a photograph opens about 1.5 s later, an export takes about 2 to 3 s longer,
 and at fit the picture follows other sliders a little less quickly. The value is
 kept beside the edits in its own file, never in a preset. On the command line,

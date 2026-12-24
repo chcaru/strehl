@@ -111,13 +111,17 @@ fn immutable_version_roundtrip_rejects_wrong_owner_pixels_master_and_file() {
 }
 
 #[test]
-fn a_saved_version_keeps_the_plate() {
+fn a_saved_version_keeps_the_plate_and_the_key_areas() {
     let f = Fixture::new();
     let recipe = DevelopmentRecipe {
         plate: Some(strehl_edit::Plate {
             turns: 3,
             ..strehl_edit::Plate::whole()
         }),
+        key_areas: vec![strehl_edit::KeyArea::new(
+            "skin",
+            strehl_edit::KeyChoice::Black,
+        )],
         ..Default::default()
     };
     let record = f.save("Upright", recipe.clone());

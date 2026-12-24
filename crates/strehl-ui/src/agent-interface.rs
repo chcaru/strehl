@@ -100,6 +100,15 @@ where
     Option::<T>::deserialize(deserializer).map(Some)
 }
 
+/// `set_key_area`'s choice, as the Adjust panel's Key, Keep and Black.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum KeyAreaChoice {
+    Key,
+    Keep,
+    Black,
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum AdaptiveDevelopIntent {
@@ -341,6 +350,13 @@ pub(crate) enum AgentCommand {
     /// photograph; 1 is the look the owner was shown. One undo step.
     SetRelief {
         strength: f32,
+    },
+    /// What the black key does in one region (lane qf-keyarea): `key` as
+    /// everywhere, `keep` takes nothing there, `black` makes it ground. One
+    /// undo step.
+    SetKeyArea {
+        region_id: String,
+        choice: KeyAreaChoice,
     },
     /// Develop's crop and straighten frame (lane qf-plate); without `frame`
     /// the whole photograph, unturned. One undo step.

@@ -192,6 +192,7 @@ fn bounded_legacy_result_canvas_uses_developed_pixels_and_requests_visible_nativ
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     app.editor.saved_revision = Some(app.editor.revision);
     let until = Instant::now() + Duration::from_secs(10);
