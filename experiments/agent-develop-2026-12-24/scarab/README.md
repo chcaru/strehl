@@ -24,15 +24,12 @@ black that was added.
   render is the `ring-gs` render of the glint-ring lane (182 planes, 9504 x 6336, linear BT.709, SHA-256
   `9df55ba9dc52...`).
 - The bar is developed from the same master, so the bar gains from it too.
-- `renders-3x.png` shows the same glints in seven finished renders, each panel named; `renders-1to1.png`
-  shows them at the master's own pixels. `ring-or-both.png` compares today's render, the ring alone, and the
-  ring with the rim rule.
-- Why this one: with the glint layer off the glints are about twice as wide and carry rings and dark pixels.
-  Today's layer makes them small but leaves hard black pixels and square ends. The ring takes those away.
-  The ring with the rim rule differs from the ring alone in 4.02 % of the pixels and adds small blue specks
-  in the gold, so the ring alone was taken.
+- `renders-3x.png` and `renders-1to1.png` show the same glints in seven finished renders, each panel named.
+- Why this one: today's layer leaves hard black pixels and square ends in the glints; the ring takes them away.
+  Ring with rim rule differs from ring alone in 4.02 % of the pixels and adds small blue specks in the gold, so
+  the ring alone was taken (`ring-or-both.png`).
 
-## Why the first picture was soft at full size
+## Why the first picture was soft at full size (the order is ARGUED)
 
 1. **Its master.** VERIFIED: it is equal, pixel for pixel, to the render with the glint layer off. Its
    glints look about twice as wide as with the layer on (`renders-3x.png`, panels `bare1` and `off`).
@@ -40,8 +37,6 @@ black that was added.
 2. **Its size.** It was made at a third of the master's size. The finest net had gone before any toning.
 3. Then a glow, a 75 % smoothing of colour, a dust fill over the pits and a 25 % sharpening (read from its
    program; their single shares were not measured).
-
-That order is ARGUED.
 
 **The anchor curve makes no steps at the light it was typed for, and flattens the net when the picture is
 made brighter.** The same three crops of the same master went through the nine typed points and through A's
@@ -55,9 +50,8 @@ second / third:
 | A's smooth curve alone | 4.6 / 4.7 / 5.9 | |
 | A: smooth curve, fine relief laid back | 7.2 / 7.3 / 8.3 | |
 
-So any curve that lifts the dark skin flattens the gold. What saves the net is laying the fine relief back
-in lightness after the curve. The typed light in this test leaves out the first program's hand-laid light on
-the back, so its real picture stood somewhere between the first two rows.
+So any curve that lifts the dark skin flattens the gold. What saves the net is laying the fine relief back in
+lightness after the curve. The first program's hand-laid light on the back is not in this test.
 
 ## What was done, in order
 
@@ -65,17 +59,14 @@ A new program, not the first agent's. Four ideas came from it: the red channel s
 light is set by lightness and not by exposure, a crumb is found by its paleness, and a smooth surface is
 fitted through the depth.
 
-1. `prep.py`: the master upright, as float32; a copy at a third for judging tone.
-2. `matte.py`: the outline from colour alone. The ground has almost no red. Bright rims throw a glow on the
-   ground; it is peeled off from outside. `outline.jpg` shows the line over the master six stops up. This
-   replaces every traced outline of the first picture.
-3. `light.py`: light is parted into wide (90 px), middle (10 px) and fine. Wide light is pressed a little,
-   one curve that always rises gives lightness, and fine relief is laid back in the flashes. Colours outside
-   sRGB are eased in by distance, not clipped. Where a pure colour cannot be bright enough, it pales, as a
-   flash on metal does.
+1. `prep.py`: the master upright; a copy at a third for judging tone.
+2. `matte.py`: the outline from colour alone. The ground has almost no red. The glow that bright rims throw on the
+   ground is peeled off from outside (`outline.jpg`). This replaces every traced outline of the first picture.
+3. `light.py`: wide light (90 px) is pressed a little, one curve that always rises gives lightness, and fine relief
+   is laid back in the flashes. Colours outside sRGB are eased in, not clipped. Where a pure colour cannot be bright
+   enough, it pales, as a flash on metal does.
 4. `dust.py`: finds loose crumbs on plain skin and fills them from their surroundings. B and C only.
-5. `form.py`: light on the back from a fitted surface, and three soft spots. B only. C has one fall of light
-   instead.
+5. `form.py`: B: light on the back from a fitted surface, and three soft spots. C: one fall of light.
 6. `make.py`, then `check.py`, which opens the finished files again.
 
 `bars.py` makes the bar with the command line of candidate 26. **The bar's recipe starts from a copy of the
@@ -116,9 +107,7 @@ How each can be fooled:
 - *Ground at 0* is measured outside this program's own outline, so A, B and C pass by construction. It says
   nothing about what the outline wrongly cut. The bar's 1.4 % are the glow beside bright rims and a few hair
   tips. Its largest value is neither: it is a stray speck of the master (see the faults below).
-- *Median lightness* rises with any lift, and says nothing about whether the lift is good.
-- *Clipped* counts only the last half step. A flat patch at 250 would pass, so the spread below stands
-  beside it.
+- *Median lightness* rises with any lift, good or bad. *Clipped* counts only the last half step.
 - *Relief in the gold* also counts noise, and hard edges at a clipped patch raise it. **The bar has the
   larger number**, with 44 % of that gold clipped in at least one channel. `crops-1.jpg` (row `flash`) and
   `crop-4x.jpg` show what the number hides: flat lemon patches with strong edges in the bar, single grains
@@ -126,8 +115,7 @@ How each can be fooled:
 
 ## Against the bar
 
-ARGUED, from the files side by side (`whole.jpg`, `crops-1.jpg`, `crops-2.jpg`, `crops-c.jpg`,
-`crop-4x.jpg`):
+ARGUED, from the files side by side (`whole.jpg`, the `crops-*.jpg`, `crop-4x.jpg`):
 
 - **A beats it**, mostly at full size: the head and the legs are there, the gold has grains and its orange,
   and the hairs end cleanly on black. Shrunk to a small picture the lead is small, and the bar has the
@@ -141,16 +129,13 @@ ARGUED, from the files side by side (`whole.jpg`, `crops-1.jpg`, `crops-2.jpg`, 
 - All: a few hair tips and beads that stand free of the animal were cut off; two faint bristles at the left
   eye are gone. The tip of one hind claw ends early. Unsharp orange and olive patches stay beside the first
   joint of the forelegs.
-- All: a 2 px mesh shows beside the glints in dark skin at 100 %. It is in the master. It was softened in
-  the near dark only.
-- All: glints on the shield carry single red or blue pixels at 100 %, from the master.
+- All: a 2 px mesh and single red or blue pixels show beside the glints at 100 %. They are in the master. The mesh
+  was softened in the near dark only.
 - All: the pale cores of the blue flashes are slightly blotchy at 100 %.
 - A: the light is even, so the back looks flatter than in B. The crumbs are all there.
 - B: the right flank is dark; the blue sheen there is mostly lost. That light was not captured.
-- B and C: two or three fills leave a small dark red speck, and one takes a piece out of the pale line
-  between head and shield (1994, 3640). They show at 100 % when looked for.
-- C: the lower edge cuts the wing cases and both middle legs. Many small pale points on the head look like
-  dust and may be the light in its pits; they were left.
+- B and C: a few fills leave a small dark red speck; one interrupts the pale line behind the head (1994, 3640).
+- C: the lower edge cuts the wing cases and both middle legs. The pale points on the head may be dust or its pits.
 
 ## Faults in the master
 
@@ -160,8 +145,7 @@ ARGUED, from the files side by side (`whole.jpg`, `crops-1.jpg`, `crops-2.jpg`, 
 - On the front edge of the head (1285, 2862) a bright crumb has a pure blue lower edge, where green falls
   below zero. All the pictures keep it. A fill named by hand was tried there and taken out again: it left a
   grey patch.
-- Glints on the shield have a 2 px mesh and pixels of a foreign colour beside them (from 1330, 3050 on).
-- An unsharp red stain lies on the ground near 7800, 2150.
+- The mesh and odd pixels beside glints on the shield (from 1330, 3050), and an unsharp red ground stain (7800, 2150).
 
 ## Running it on another master
 
@@ -189,8 +173,7 @@ master must have the same placement (9504 x 6336, head to the right). To be look
 | `DUST_*`: look at `look/dust.png` for what is taken | `PORTRAIT`, `FALL`, `MARGIN` |
 | `ev` and `toe` in `finals.py`, if the dark skin gets darker or lighter | |
 
-The fit through the depth file runs again by itself; half of its cells must stay within a few planes (here
-2.1).
+The depth fit runs again by itself; half of its cells must stay within a few planes (here 2.1).
 
 ## Friction
 
@@ -198,26 +181,19 @@ The fit through the depth file runs again by itself; half of its cells must stay
 session, so small troubles are missing and the count is a lower bound. By kind: finding the animal 7, seeing
 6, dirt or animal 5, colour and tone 5, provenance 3, own arrays 3, shell 2.
 
-- Finding the animal: glow beside gold rims taken in; blue legs cut by the first peel; scalloped rim; grey
-  claw tips cut; a thin line left outside the rim; a red stain on the ground kept; a leg cut in two by a
-  rule made for that stain.
-- Seeing: no viewer for a float master; every look is a script and a file; a third-size view hides the net's
-  flatness; no true side by side at equal place and size until it was written; labels in the crops had to be
-  kept by hand; the specks on the ground were found only because one number (221) looked odd.
-- Dirt or animal: the first finder took 6.9 % of the animal, the second 8.8 %, the third 1.8 %, the last 0.2
-  %; pits that shine and crumbs that shine look alike.
-- Colour and tone: 11.7 % of the master has a channel below zero; gold went cream; gold went flat lemon;
-  blue could not get bright; an evenly lifted animal looked like paint until the flashes were let go again.
-- Provenance: the named folder held another animal; a render without its switches in its name; seven renders
-  of one stack.
-- Own arrays: a stored wide field that had to be thrown away by hand after each new outline; the frame moved
-  with a new outline while the bar still had the old one; two programs with the same constants.
-- Shell: quoting, and an integer overflow in a memory probe.
+- Finding the animal: glow beside gold rims taken in; blue legs and grey claw tips cut; a scalloped rim; a thin
+  line left outside it; a red stain kept; a leg cut in two by the rule made for that stain.
+- Seeing: no viewer for a float master, so every look is a script; a third-size view hides the net's flatness;
+  no true side by side until it was written; labels kept by hand; specks found only through an odd number.
+- Dirt or animal: the finder took 6.9 %, 8.8 %, 1.8 % and at last 0.2 % of the animal; pits shine like crumbs.
+- Colour and tone: 11.7 % of the master has a channel below zero; gold went cream, then flat lemon; blue could not
+  get bright; an evenly lifted animal looked like paint until the flashes were let go again.
+- Provenance: the brief named another animal's folder; a render did not name its switches; seven renders to compare.
+- Own arrays and shell: a stale stored field; a frame that moved; constants kept twice; quoting; an overflow.
 
 What would have removed the three worst:
 
-1. **An outline of the animal as a file, with soft hairs, beside the master.** Seven entries, the most of
-   any kind.
-2. **A viewer that shows a float master and two finished pictures at one place, one scale, and any lift.**
+1. **An outline of the animal as a file, with soft hairs, beside the master.**
+2. **A viewer that shows a float master and two pictures at one place, one scale, and any lift.**
 3. **Crumbs named by the stack**, which knows heights: a crumb stands on the skin, a pit's light lies in it.
    The depth file at 16 px a cell cannot tell them apart.
