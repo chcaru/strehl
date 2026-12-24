@@ -1,0 +1,12 @@
+3700,3050 anchors at the light as typed: fine spread 8.16 L*, median 55.1, flat part 63 %
+3700,3050 anchors    fine spread in the gold 5.24 L*; median 73.1 ; flat part of the curve 86 % (shift 1.25)
+3700,3050 no relief  fine spread in the gold 4.56 L*; median 75.0 
+3700,3050 A          fine spread in the gold 7.20 L*; median 73.1 
+4000,2900 anchors at the light as typed: fine spread 8.15 L*, median 55.7, flat part 62 %
+4000,2900 anchors    fine spread in the gold 5.36 L*; median 73.6 ; flat part of the curve 87 % (shift 1.23)
+4000,2900 no relief  fine spread in the gold 4.65 L*; median 75.7 
+4000,2900 A          fine spread in the gold 7.26 L*; median 73.6 
+5000,3050 anchors at the light as typed: fine spread 11.02 L*, median 43.2, flat part 44 %
+5000,3050 anchors    fine spread in the gold 6.55 L*; median 63.5 ; flat part of the curve 78 % (shift 1.51)
+5000,3050 no relief  fine spread in the gold 5.89 L*; median 65.3 
+5000,3050 A          fine spread in the gold 8.33 L*; median 63.5 

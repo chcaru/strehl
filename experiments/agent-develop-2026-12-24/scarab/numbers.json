@@ -1,0 +1,40 @@
+{
+ "bar": {
+  "ground exactly 0, %": 98.59197766608845,
+  "ground largest value of 255": 221.39688715953307,
+  "ground in the JPEG, largest": 208,
+  "animal's median L*": 20.143873345590606,
+  "a channel at 254.5 or more, %": 1.4362123720589894,
+  "white (all three), %": 0.0,
+  "relief in the brightest gold, L* sd": 9.36683464050293,
+  "  of it with a channel at 254+, %": 43.775
+ },
+ "A": {
+  "ground exactly 0, %": 100.0,
+  "ground largest value of 255": 0.0,
+  "ground in the JPEG, largest": 8,
+  "animal's median L*": 38.590024007951236,
+  "a channel at 254.5 or more, %": 0.0,
+  "white (all three), %": 0.0,
+  "relief in the brightest gold, L* sd": 7.565708160400391,
+  "  of it with a channel at 254+, %": 3.9833333333333334
+ },
+ "B": {
+  "ground exactly 0, %": 100.0,
+  "ground largest value of 255": 0.0,
+  "ground in the JPEG, largest": 7,
+  "animal's median L*": 33.61997599605274,
+  "a channel at 254.5 or more, %": 0.0,
+  "white (all three), %": 0.0,
+  "relief in the brightest gold, L* sd": 7.319409370422363,
+  "  of it with a channel at 254+, %": 4.295833333333333
+ },
+ "C": {
+  "ground exactly 0, %": 100.0,
+  "ground largest value of 255": 0.0,
+  "ground in the JPEG, largest": 6,
+  "animal's median L*": 39.228803181923546,
+  "a channel at 254.5 or more, %": 0.0,
+  "white (all three), %": 0.0
+ }
+}
