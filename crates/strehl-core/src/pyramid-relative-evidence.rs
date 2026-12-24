@@ -212,10 +212,7 @@ impl Kept {
                 for (x, band) in x[1..].iter_mut().zip(bands) {
                     *x = w[j] * (band[j] / SOFT_NUMERATOR_SCALE);
                 }
-                let e = match floor {
-                    Some(floor) => floor.evidence(evidence[j], own.unit(j), own.light[j]),
-                    None => evidence[j],
-                };
+                let e = own.held_against(floor, evidence, j);
                 slots::add(greatest, sums, e, &x[..terms]);
             });
     }
@@ -331,6 +328,11 @@ impl Kept {
         self.greatest.iter().map(bits).collect()
     }
 
+    /// By level from [`FINEST`], each place's greatest evidence so far.
+    pub(super) fn greatest(&self) -> &[Vec<f32>] {
+        &self.greatest
+    }
+
     fn floats(&self) -> usize {
         self.greatest
             .iter()
@@ -357,6 +359,21 @@ impl Own<'_> {
     /// `fused_pooled_level` divided by it there.
     pub(super) fn unit(&self, j: usize) -> f32 {
         (self.beta * self.variance[j].max(0.0)).max(self.unit_min)
+    }
+
+    /// The evidence the plane gives at place `j`: all of it, or what the
+    /// contrast floor leaves.
+    #[inline]
+    pub(super) fn held_against(
+        &self,
+        floor: Option<ContrastFloor>,
+        evidence: &[f32],
+        j: usize,
+    ) -> f32 {
+        match floor {
+            Some(floor) => floor.evidence(evidence[j], self.unit(j), self.light[j]),
+            None => evidence[j],
+        }
     }
 }
 
