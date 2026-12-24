@@ -12,7 +12,7 @@ For people who read or wrote the earlier texts. The design itself is [toolbox 4]
 | The agent's own code counts as *drawn* | *not declared*, until it says | It would have stamped all three chosen pictures 100 % drawn |
 | A picture with a debt may not be called finished | A mark | All three chosen pictures carry a debt |
 | Proofs before a recipe's line | Nothing | It acts on one photograph, and it can be undone |
-| "Every request waits for your word" | Requests to a hand wait. The rig answers inside its limits | Recommended in round two; question 2 |
+| "Every request waits for your word" | Requests to a hand wait. The rig answers inside its limits | Recommended in round two; decided on 2026-12-24 |
 | No outside image model | `retouch(by=model(...))`, marked; online it asks | "not totally against generative output" |
 | One undo for everybody, for later | An undo for each author, second in the picture's track | "the check is that everything is revisible by the human" |
 | A changed engine as a rung of its own | A line in the recipe | It touches one photograph, like any other line |
@@ -27,9 +27,9 @@ For people who read or wrote the earlier texts. The design itself is [toolbox 4]
 | 3. The agent draws without asking, in a separate version | It draws in a layer with a switch |
 | 4. Anatomy that no plane shows only in a plate named *artistic* | In any version, marked: the owner's third note |
 | 5. Captured pixels kept beneath the edits | The master and every mask are kept by the history |
-| 6. The agent runs the rig alone, inside limits | Stands, and is question 2, since the rig must keep the limits first |
+| 6. The agent runs the rig alone, inside limits | Stands, decided again on 2026-12-24, once the rig keeps the limits |
 | 7. Export with changes you have not seen | Allowed. The file says so |
-| 8. One yes for a program written after reading a stranger's stack | Now a mark. Question 3, since the later note speaks against asking |
+| 8. One yes for a program written after reading a stranger's stack | Now a mark, decided on 2026-12-24; the later note spoke against asking |
 | 9. The agent's own rule inside the merge | `rule=`; next to be mended is that it excludes the haze switch |
 | 10. Half an hour of eyes for a walk through changes | Gone. The return screen is one line, two pictures and three places |
 
@@ -95,7 +95,12 @@ followed.
   fields `lens` and `eye`, a field that is a measurement, `again=`, `surfaces=2`, `through=`, two bodies laid on
   each other, *parted* and *predicted*. No new call.
 - **Not taken, or later:** `history(S)` as a call of its own (it is read from `S`); `side='upper'` beside
-  `inside=`, since a plane or a range says it; numbers that move, as more than a guess.
+  `inside=`, since a plane or a range says it.
+
+- **Then the owner's reading of the whole text,** with "I love it", five decisions and five additions:
+  compositions that move and answer, one search and votes that are uses, a name and two homes for finished
+  things, help, and functions replaced while Strehl runs, which is still being measured. No new call: `help`
+  opens the calls, as `stack` opens a photograph. A door for strangers, once left for later, is now step M2c.
 
 ## Kept from the first two rounds
 
@@ -111,4 +116,4 @@ followed.
 ## Left behind on purpose
 
 The score, the jury, quotas of blind pairs, walks through every change, a class of trust for each animal, the
-kept-plane file for whole pictures, and a market for strangers before there is one.
+and the kept-plane file for whole pictures.

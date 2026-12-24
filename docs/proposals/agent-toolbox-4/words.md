@@ -16,18 +16,18 @@ main), *script* (an agent's own file in a record), *no*.
 | `field(S, name)` | a name of the table below, or of a mask you made | an array, or for `planes` and `shots` one after another | files on main for `master`, `depth`, `placement` |
 | `field(S, name, mine)` | an array, a function, a folder of changed shots, or points round a part, with `joints=` and `planes=` if it has them; `noise=` beside planes, `onto=S` for a placement, `unit=`, `other=` and `mask=` for a measurement, `inside=`, `why=`. For the *body* a dict: each part's name, its mask or points, its joints, the part it hangs on; the later lies on top | a step of the photograph; for points, the mask | a placement file and a master on main |
 | `fold(where, ...)` | `where`: a window (a try) or `S` (a step). Engine switches as words; `recipe=`, `rule=`, `placebo=`, `engine=`, `mix={pass: mask}` for several passes, `planes=` (numbers, or arrays), `noise=`, `weights=`, `sum=`, `placement=`, `inside=`, `without=`, `stop=`, `on='card' / 'processor'`, `why=`. On a window also `again=8`, so many merges with fresh sensor noise, and `surfaces=2`, two surfaces parted. Any other word is an array for the rule. A dict is a try, a list of dicts gives a list | `.light`, `.winner`, `.weights`, `.sum`, `.written_by` (the weights, the average of all, the lower clamp, the upper clamp), `.made_by`, its cost. With `again=` also `.error`, the spread at each pixel: a floor, since it knows sensor noise and neither focus nor placement. With `surfaces=2` `.upper`, `.lower`, `.rest` (smooth light that no plane can tell apart) and `.trust`. On `S` a new master, kept | whole stacks on main by command; windows in the prototype; `again=` and `surfaces=` as agents' scripts |
-| `develop(S, settings)` | `settings`: today's Develop file; `layers=False` leaves the layers out, and the steps in the merge stay (so keep the plain picture before the first of them); `name=` makes the settings a step of `S`, and without it the call is only a look; `fit=picture` moves the sliders as near to a picture as they come; `version=`, also `'theirs'`; `frame=(x, y, w, h)` for a cut that is a file of its own; `like=S` sends any light through S's settings and layers; `out='name.tiff'` writes a file of 8 or 16 bits, HDR, or a PDF of a composition, under a new name; `size=`, `paper=` | the picture as Strehl's own Develop makes it | `strehl develop` on main, without `fit` and layers |
+| `develop(S, settings)` | `settings`: today's Develop file; `layers=False` leaves the layers out, and the steps in the merge stay (so keep the plain picture before the first of them); `name=` makes the settings a step of `S`, and without it the call is only a look; `fit=picture` moves the sliders as near to a picture as they come; `version=`, also `'theirs'`; `frame=(x, y, w, h)` for a cut that is a file of its own; `like=S` sends any light through S's settings and layers; `out='name.tiff'` writes a file of 8 or 16 bits, HDR, or of a composition a PDF, a film or a page (`script=` adds your own), under a new name; `size=`, `paper=` | the picture as Strehl's own Develop makes it | `strehl develop` on main, without `fit` and layers |
 | `layer(S, what, ...)` | `what`: an array (light, gain or mask), a picture or master of another pass, a function or a tool; `detail='mask'` (the default) lets fine detail go where the light goes, `'finer'` takes it from whichever of the two shows more, `'below'` keeps that of the picture beneath; `name=`, `before='curve'` (the default) or `after='curve'`, later other steps; `inside=`, `strength=`, `handles={}`, `margin=`, `why=` | a step of the picture | a float TIFF as a new photograph, on main |
 | `retouch(S, where, ...)` | `by=near()` (the default), `plane(n)`, a part, `twin(part)`, `other(stack, part)`, an array, `model(name, words)`; `joints=`, `along=line`, `over=`, `under=`, `grain=`, `light='own' / 'place'`, `name=`, `why=` | a layer with its mask. It marks which: *chosen* (another plane), *moved* or *drawn*, and what stood there | near by: script and the healing brush; parts and joints: a script, `lay.py` |
-| `compose(S, name, ...)` | `page=(mm, mm)`, `colour=` for the page itself (the photograph's ground, if you name none), a list of panes or steps. Then `c.pane(name, what, on=, at=, box=, z=, inside=, source=, group=)`, `c.apart`, `c.turn`, `c.tilt`, `c.where(mm, mm)`, `c.at(pane, x, y)` | a composition, kept in a file of its own ([all of it](compositions.md)) | scripts; in Strehl a scale bar and notes on a place |
+| `compose(S, name, ...)` | `page=(mm, mm)`, `colour=` for the page itself (the photograph's ground, if you name none), a list of panes or steps. Then `c.pane(name, what, on=, at=, box=, z=, inside=, strength=, source=, group=)`, `c.apart`, `c.turn`, `c.tilt`, `c.where(mm, mm)`, `c.at(pane, x, y)` | a composition, kept in a file of its own ([all of it](compositions.md)). Each of its numbers may be a time line or `free` | scripts; in Strehl a scale bar and notes on a place |
 | `peek(folder)` | `beside=` an earlier peek | `.edges`, `.ends`, `.exposure`, `.clipped`, `.picture`, `.lost_ends`, `.pairs`. Without a rig a short list of shots, and it reads the folder you drop. It also reads a capture that is still running | scripts of the second round, without the last two |
 | `ask(what, ...)` | `shows=`, `buys=`, `costs=`, `test=`, `instead=`, `at=`, `to='person' / 'rig'`. Also a question of fact, `ask('white flocks', test='its own wax, or dirt?', at=shield)` | a line on the list, `asks(S)`, which says first what the shots show there. The list holds the offers too, each with its answer; `asks(S)[2]` is one row. The answer to a question of fact is kept as *given*, with who said it | a sentence |
-| `keep(S, name)` | `why=`; `hold=mask` in place of a name keeps a place from every later step, `hold=None` lets go; `only='toned'` sets a limit, which only a person lifts | a named version | named versions on main, without layers |
+| `keep(S, name)` | `why=`; `hold=mask` in place of a name keeps a place from every later step, `hold=None` lets go; `only='toned'` sets a limit, which only a person lifts. On a composition, or with `file=` and `by=`, it keeps a study | a named version, or a study | named versions on main, without layers |
 | `undo(S, ...)` | nothing (my last step), `step=` a number or a name, `author=`, `since=` | the state after it, and what it could not keep. An undo is a step, and can be undone | one list of 64, in memory, for everybody, with a redo |
 | `offer(S, pictures, ask)` | kept names or pictures, the plain one and the one without drawn parts among them, all put into one frame; `blind=True` for pairs whose sides have no name; `out='page.html'` for a page to open and answer on a telephone; `paint=True`: the first side lies below, and the finger lays the second over it; `shoot=True`: sketches from a few planes, each marked *predicted*, and the one that is chosen becomes an `ask` for the full capture | the answer in the person's words, in the history and in the file of choices; `.mask` if it was painted. The call returns at once, with a row of `asks(S)`, open until it is answered; `.read(text)` takes the text that the person pasted. An answer is a fact in the history, by the person, and changes no pixel. The layer that uses it is a step of its own, by whoever lays it, and names the answer | two scripts |
-| `shelf(...)` | nothing, words, a window or a picture | a page, the nearest cards, or a sheet of tries | no |
-| `use(name, mine=False)` | | the tool, loaded; a page is printed | no |
-| `put(tool, sentence)` | `everybody=True` asks the person first | a folder on your own shelf | no |
+| `shelf(...)` | nothing, words, a window or a picture; `kind='study'` | a page, the nearest cards, or a sheet of tries | no |
+| `use(name, mine=False)` | | the tool, loaded; a page is printed. A study too: `use('two lights')(S)` opens it on your photograph | no |
+| `put(what, sentence)` | a tool, a study, or a use, `t.uses[-1]`; `everybody=True` asks the person first; `rung=` proposes a move on the ladder | a folder on your own shelf, or what goes to everybody | no |
 
 **What shows something also hands back what it showed**, as `.arrays`: `look`, `renders`, `lost`, `peek` and a
 sheet of tries.
@@ -43,15 +43,18 @@ agent')` signs what follows; without it Strehl gives the agent a number, and a b
 name's steps. Opening a stack prints its versions, parts, pages and open asks. `S.where(picture, x, y)` turns a
 place read off a finished file or a posed picture into the master's; a typed place is always the master's.
 `S.plane(file)` gives a shot's plane, `S.files(n)` a plane's shots. `run(S)` makes the picture again from its
-recipe. `S.history()` reads who did what and why, what was tried and refused, what was asked and answered.
-`S.steps(show='did' / 'after' / 'mask')` gives the photograph's own steps in the order of the picture, each with
-its number, `.before`, `.after` and `.mask`; `S.body` the map of all named parts, however each was made,
-`body['left claw']`, `S.pages` the compositions. `S.frame` is a turn in degrees, a crop and a margin, the same
-for every version and page; an address does not move with it. A book of faults is `keep(S, 'flat strip',
-fault=mask)`: *an idea*. `S.passes` lists its captures. `S.scale` is micrometres a pixel, *measured* or *typed*,
-or nothing. `S.sharp_for` is the number of planes for which a point stays sharp. `with step('legs'):` round
-several calls makes them one step with one name, and parts an agent's own script into steps that have a switch
-each.
+recipe, `run(study)` a study from its program. `S.studies` lists the studies of this photograph, `studies()` all
+of yours. `help()`, `help(call)`, `help('I want to ...')` and `help('tour')` open the calls ([help](help.md)).
+`free(low, high, start=)` is no call but a kind of number: one that the reader of a page, or a slider, may move
+([compositions](compositions.md#compositions-that-move-and-answer)). `S.history()` reads who did what and why,
+what was tried and refused, what was asked and answered. `S.steps(show='did' / 'after' / 'mask')` gives the
+photograph's own steps in the order of the picture, each with its number, `.before`, `.after` and `.mask`;
+`S.body` the map of all named parts, however each was made, `body['left claw']`, `S.pages` the compositions.
+`S.frame` is a turn in degrees, a crop and a margin, the same for every version and page; an address does not
+move with it. A book of faults is `keep(S, 'flat strip', fault=mask)`: *an idea*. `S.passes` lists its captures.
+`S.scale` is micrometres a pixel, *measured* or *typed*, or nothing. `S.sharp_for` is the number of planes for
+which a point stays sharp. `with step('legs'):` round several calls makes them one step with one name, and parts
+an agent's own script into steps that have a switch each.
 
 **What a layer's function gets.** `p.light` (or `p.picture` after the curve), one place with its margin;
 `p.whole`, a small copy of the whole; `p.mask`; `p.at`; any field by its name; and `p.once(name, f)`, which
@@ -81,7 +84,7 @@ the branch `impl/tb3-recipe`, holds a sentence, a place and a standing for each 
 | `master` | after them | the float TIFF | the same, as a new photograph |
 | `depth` | measured before the restoration | `<photo>.depth.tif` with `STREHL_DEPTH_MAP=on`: one value for 16 x 16 px | no |
 | `glints`, `restored` | after the glint layer; after the restoration | no | no |
-| `lens` | what the restoration undoes: the blur at each depth and place | an agent's fit to glints, not yet checked by another instrument | one cutoff number |
+| `lens` | what the restoration undoes: the blur at each depth and place | an agent's fit to glints, reviewed. Another instrument finds the same coma; a gain over today's restoration is not shown | one cutoff number |
 | `eye` | the placed planes, moved and summed for one place inside the lens, in lens radii. In no order with the rest: nothing is handed in | an agent's script, on a window | no |
 | `outline`, any mask | any time | an agent's file | no |
 | `shine`, `matte` | after `master`, with two passes of one pose, one of them crossed (after P2's second pass). `matte` is the crossed light, scaled by what is matte in both; `shine` is the other pass less that | two arrays, by a script | no |
@@ -178,6 +181,10 @@ without halos, is part of step S3.
 | rule | the agent's lines inside the merge | an engine switch; a project rule, which has its number |
 | mask | an array from 0 to 1 that says where, or points round a part. Masks add, subtract and multiply: `legs = animal - wings - head` | a permission |
 | card | a tool's page | the *graphics card*, which is always written out where both could be meant |
+| study | a finished thing saved with what made it: program, tools, preview | an investigation; a *look*, which is a page on the shelf |
+| use | one tool or study, tried on one real photograph, and what came of it: a signed row. Uses are the only votes | the call `use`, which loads a tool |
+| index | `shelf/index.txt`, one line for each tool, study and engine switch | the page `shelf()`, which is shorter |
+| free | a number of a pane that a reader may move | a tool that costs nothing |
 | look | the call, and what it shows | a style: that is a *page* on the shelf |
 | recipe | the list of a photograph's steps | the settings file of Develop: that is *settings*, though `strehl develop` calls it `--recipe` |
 | place | `x, y` in the upright master | a cell of the depth file |
