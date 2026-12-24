@@ -1,8 +1,8 @@
 # An agent develops one stack: the black jewel beetle
 
 Row `agent-develop-1-2026-12-24` of the milestone ledger. One finished stack, developed by programs
-written for this picture alone. Nothing here is built into Strehl. The owner chooses between the
-versions; no choice is recorded here.
+written for this picture alone. Nothing here is built into Strehl. The owner chose
+B-deep, the last of its versions; see the end of this page.
 
 ## The pictures
 
@@ -214,7 +214,7 @@ Because the pictures had weak points of their own:
 
 Third master, `STREHL_SITE_HITS=reject` added to the two switches above. **None of the three is cleared: the
 pictures are for looking.** `third-master/` holds the bar (first recipe, new master), B (unchanged program) and
-B-deep, in one framing and size, with `three-crops.jpg`. The look as a program: `look-b.md`.
+B-deep, in one framing and size, with `three-crops.jpg`. The look as a program: `look-b-deep.md`.
 
 **What the bar's deeper colour is.** The bar is printed much darker: the skin falls to near black, and the
 colour that is left stands pure against it, where B opens the shadows and spreads thin colour through them.
@@ -247,3 +247,5 @@ ladder pattern (2980, 3230), a blurred lobe at the frame's edge under the left m
 - Captured: all light and detail outside the two masks, from the one master.
 - Toned: the whole picture by curves and soft fields; the merge's patches, 1.57 % of the animal, by a mask.
 - Drawn: 0.66 % of the animal, dust filled from shell near by, and scraps cut to ground (`b-deep-drawn.png`).
+
+**Chosen, 2026-12-24:** "b deep", the owner's word, from the bar, B and B-deep in one framing. The picture is closed.
