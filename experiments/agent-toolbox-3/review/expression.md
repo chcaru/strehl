@@ -448,3 +448,112 @@ hand or an invented argument (1, 7, 8, 9). Three are not (4, 6, 10). The words a
 the thing is a *view, a sheet, a film or a merge*. They are no shorter where the thing is *a tone on a
 place*, since the place is the work. Six of ten depend on a mask whose making is the hard part, and the
 vocabulary writes that as one word.
+
+## Check of the revision e522c65e0 (2026-12-24)
+
+Read whole: the revision (718 lines), the root's word for it, the new file `decisions-and-names.md`.
+Checked again against the scripts of pictures 1, 6, 7, 9 and 10, the note `eye-and-hand`,
+`develop_cmd.rs`, and the new or changed pictures. Line numbers below are the revision's. Nothing was
+rendered. Every link in both files resolves, every script named in sections 3 and 5 exists, and the tags
+count 3, 8 and 1 as said (MEASURED).
+
+**Verdict: fit for the owner after the exact changes at the end.** They are small. None needs another
+round.
+
+### The nine findings
+
+| Finding | State | Lines, and what is left |
+| --- | --- | --- |
+| 1. The black beetle's control | **MENDED** | 93 to 103, 649. Three panels, gain and cost with figures, no hidden hand |
+| 2. The scarab's program | **MENDED IN PART** | 40 to 64, 353 to 358. `aim` and `like` are gone, the real curve is printed, the judges are softened. Left: steps are still missing, and "came first" (51) says again what 356 takes back |
+| 3. Hidden hands | **MENDED IN PART** | Named in full in 2, 3, 4, 5, 8, 9, 11 and 12; the programs of 4, 9 and 10 now say what ran. Left: 1 (above); 6 gives the typed number in the wrong unit; 10 hides that its base picture had been calmed |
+| 4. Honesty | **MENDED IN PART** | 488 to 521. All three cheats get their right names. A new cheat passes (below) |
+| 5. The owner's three asks | **MENDED**, but for one sentence | Coming back after a night: 451 to 459, a real answer. A stranger's program: 542 to 552, the same. Up into the engine: 528 to 540; how *another person's* agent would find a program is not said, and the heading "Others'" hides that. What stays shut: 684 |
+| 6. The first screens | **MENDED** | 3, 14 to 17, the order. See below |
+| 7. The words | **MENDED IN PART** | 375 to 423. Signatures, states, files, one dialect, `fold` out of the first day, a worked `look`. Left: `ask` takes `shows` in 280 and 419 and `instead` in 468; `high` and `exp2` are still unexplained in the one program that readers are sent to |
+| 8. What does not work | **MENDED IN PART** | 560 to 571, 76. The large omissions are in. In exchange the solved black beetle's ground, 0.18 % not black, fell out. That is his own rule |
+| 9 and 10. Gallery and prior art | **MENDED** | 128, 250, 310; 691 to 703 |
+
+**Is the scarab honestly described as what ran?** Nearly. The curve, the dome, the red outline and the
+spots are right (VERIFIED). Not told: a light placed by hand on the head, up to four times its own; two
+smears beside the animal outlined and erased (in the program, not in the plain lines); the grey crust in
+the pits turned down; a soft glow and a sharpening at the end. The last two are *mixed* by the
+document's own table, and the entry says *toned*.
+
+**The cheats, again on paper.** Honeycomb by painted weights: *drawn* by line 498. Model as a gain:
+*drawn*. A model that computes its gain "from this stack" would fit *toned* too, but the strongest word
+wins, so it holds. Another photograph's eye: *moved*, and named. **The new cheat: take something away.**
+Paint a broken leg, a pin or a third claw to black ground. No light is made and no shape is added, so
+the nearest word is *toned*, and nothing says that something is gone. The scarab's two smears went that
+way. A second gap: a dodge-and-burn spot is neither a handle nor "a map computed from this stack", so
+picture 1's nine honest spots have no word at all. Both are mended by a few words in 494 and 498.
+
+**Would the fresh agent have been served by section 3?** Yes, mostly. It answers what that agent asked
+for: a beginning, the axes and the meaning of the depth file, the false rims, the plain picture as a
+bar, the pick shown first, where to look. Two stumbles are left. Step 2 needs `master.npy` and step 1
+never makes one. Step 5 sends it to picture 3, whose `edges` runs only in the prototype session; the
+agent wrote its own guided filter.
+
+### What the revision broke or newly overclaims
+
+- **Picture 7 (192, 194): "eyes and shield sharp" is false.** Only the front edge of the shield is
+  sharp. Its back half melts, and the close-up at the right, which shows the rings, *is* the shield
+  (VERIFIED at three times).
+- **Picture 6 (175): "in pixels. It was typed (1.6)".** The number is in cells of 16 px, as the
+  program's own comment says, so about 26 px.
+- **Line 382** makes a result of the ten wishes. They were written on paper and nobody ran them.
+- **Line 336:** the second agent found the plain picture better than its *first* try, not than its last.
+
+### The first two screens, on a phone
+
+Yes: "Nothing in it is built" is the second line, in bold, and the whole of section 1 now says "would".
+The lead picture strikes at any size and needs no explanation. Its text is good: "The legs close in a
+ring of ember, gold, green and blue" is the best sentence of the gallery, and the hands come before the
+praise. The programs no longer stand in the way. After two screens he would believe that agents made
+this from his own stack, that he could have the same tomorrow, and that the instrument is a plan. All
+three are true.
+
+### The exact changes
+
+1. Line 34: "the same steps in the words of section 5" becomes "**the main steps in the words of section
+   5**".
+2. Line 46: "*Toned; dust covered, about 5 % of the surface drawn.*" becomes `*Drawn where dust was
+   covered, about 5 % of the surface; the rest toned, with a soft glow and a sharpening at the end
+   (mixed).*`
+3. Lines 47 and 48: "nine spots of dodge and burn." becomes "**nine spots of dodge and burn; a light on
+   the head; two smears beside the animal, erased.**"
+4. Lines 50 and 51: "arrays, code and a good eye came first." becomes "**an agent with arrays, code and
+   a good eye did as well as those that had a kit.**"
+5. Line 59: `* exp2(HAND.nine_spots)` becomes `* exp2(HAND.nine_spots) * HAND.head_light`. Line 63:
+   `picture = colour(...) * animal` becomes `picture = sharpen(glow(colour(...))) * animal`, its
+   arguments kept.
+6. Line 175: "how high a plane is in pixels" becomes "**how high a plane is, in cells of 16 px**".
+7. Line 192: "Middle: eyes and shield sharp, the wing cases melting" becomes "**Middle: the eyes sharp,
+   the wing cases melting**". Lines 194 and 195: "In the second the eyes and the shield are sharp, and
+   the wing cases, the snout's tip and the antennae melt." becomes "**In the second the eyes and the
+   front edge of the shield are sharp. The rest of the shield, the wing cases, the snout's tip and the
+   antennae melt.**"
+8. Line 270: after "two of them guessed" add "**. The beetle's own light was calmed first**". Line 280:
+   `shows=light + 0.06 * glow` becomes `shows=calmed(light) + 0.06 * glow`.
+9. Line 334: "(both want `master.npy` and `depth.tif` in their own folder)" becomes "**(copy both to a
+   new folder, with the depth file as `depth.tif`, and write `np.save('master.npy', m)` there first)**".
+10. Lines 336 and 337: "The second agent evened twice too much and then found the plain one better."
+    becomes "**The second agent evened too much twice, and found the plain one better than its first
+    try.**"
+11. Line 339: after "edges kept (picture 3)." add "**Its `edges` is a guided filter over about 2 % of
+    the long side, on the logarithm of the light; write your own, the prototype's runs only in its
+    session. `high(x, 0)` means: not under 0.**"
+12. Line 382: "A review wrote ten new wishes in these words, and there the text was far shorter than
+    arrays." becomes "**A review wrote ten new wishes in these words, on paper, and there the text was
+    clearly shorter than arrays.**"
+13. Line 419: `ask(what, shows)` becomes `ask(what, shows=None, instead=None)`.
+14. Line 494: `by handles or by a map computed **from this stack**` becomes `by handles, by a soft
+    stroke of a hand, or by a map computed **from this stack**`.
+15. Line 498: after "or as a gain" add "**. Also a part of the animal, or a thing beside it, taken
+    away**".
+16. Line 534: after "smooth ones?" add "**Where another person's agent would find it, a folder in the
+    public repository or something else, is not decided.**"
+17. Line 565: after "(`tone-and-colour`, 4.1)" add "**, and 0.18 % of that picture's ground is not
+    black**".
+
+These add about five lines. The blank line at 428 can go; the rest is worth passing 720 for.
