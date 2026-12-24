@@ -13,3 +13,5 @@ times 8 (3 stops) before the transform. Origins are the upper left corner on the
 | `careless-marks.png` | screen, 350 x 250 | the careless area with Clipping on |
 | `panel-keep-1680.png`, `panel-keep-1280.png` | screen | the row and its hint at two window widths |
 | `three-regions-candidate-26.png`, `three-regions-1280.png` | screen | the panel cut at the right with three regions: the installed build, and this one |
+| `second-rows-3-1280.png`, `second-rows-6-1680.png` | screen, x 930 y 84 and x 1330 y 84 | second look: three regions at 1280 px, six at 1680 with the tool's row |
+| `second-lost-words-1280.png` | screen, x 930 y 84 | second look: the words for two dropped choices |

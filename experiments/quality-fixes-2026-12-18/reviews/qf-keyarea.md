@@ -285,3 +285,135 @@ only when ground is inside; the outline's corners in the file; the peak memory i
   five to seven minutes. A fresh copy of the same export ran in seconds. Disks and the system log showed
   nothing. One export and one unpacking of sources ran across it; both were done again, and the export
   is the same picture. Section 1's exports had ended before it.
+
+## Second look at c3eb05257
+
+2026-12-24. The author's answer to this review: branch `impl/qf-keyarea` from `0a20cee6a` to
+`c3eb05257`. Builds of my own from those sources: command line `b5391b9f66dcd589`, desktop
+`7b5d3ce2766cea5c`. The author's programs were not used. No time was taken. It merges with main
+`d213f15da` without a conflict.
+
+**Verdict: fit to join and, once the timings pass, fit to be installed.** Four readings must be added to
+the table of the timings, because its own limits cannot fail on what they are there for. They need no
+change to the author's scripts: `scripts/extra-limits.py` makes them from the samples the run keeps.
+
+### The timings: do they measure what they say?
+
+The clock starts and stops at the thing named in all ten (VERIFIED in the scripts, and for "today" of
+timing 1 MEASURED here). I read the author's `--check` logs and did not run those checks again; the four
+counts of maps and the drag are measurements of my own.
+
+| | What starts and stops the clock | Same work for candidate 26 and this build? |
+| --- | --- | --- |
+| 1 | an input is due; its frame is out. Right. | Yes. After one straight drag of the zoomed photograph both builds show the same picture (largest difference 1 of 255), and 48 % of it differs from the undragged one. So the drag does move candidate 26's view. |
+| 2 | the button goes up, the last event of the script; the last unfinished frame is over. Right. | No arm of candidate 26. |
+| 3, 6 | a change is sent; its finished 1024 px picture is there. Right. The start of the small client is inside, for every arm. | Yes: the same pictures. |
+| 4, 7, 8 | the program starts; it has ended. Right. | Yes: the same files. |
+| 5 | as 3, once in a program's life. Right. | Yes: the same picture. |
+| 9 | the button goes up; the frame that uploads the marks. Right. | No arm of candidate 26. |
+| 10 | the other photograph is asked for; its picture is there. Right. | Yes: the same pictures. |
+
+**The next faults are in the judging, not in the clock (MEASURED with the author's own `judge` on
+made-up samples, `scripts/limits2.py`):**
+
+- **Timing 3 puts Key, Keep and Black into one median.** Any one of the three can take five times as
+  long and the table says "within the limit": four slow samples of twelve do not move the middle one.
+- **Timings 2 and 9 allow a whole pair of maps that is never built.** The record says Keep builds one
+  more pair there. It does not: with a Keep area and Relief 1 a moved corner builds no map (MEASURED, 0
+  twice), and the marks' second picture uses the first field (DERIVED: the areas are not in its key). So
+  a build that did make the maps again at every moved corner, the very fault to look for, would pass.
+- **The lasso of timing 2 is held against nothing.** Ten times as long passes.
+- **Small: timing 1 rests only 1.5 s after the wheel; the other scripts rest 6.** On a busy PC candidate
+  26 still had one column of tiles unsharp after 3 s, once; at 8 s both builds show the same picture, no
+  pixel different. "Today" does not write whether it is sharp, so its drag may begin too early, which
+  would flatter this build. Six seconds there too would settle it. In the quiet slot it is unlikely
+  (ARGUED).
+
+The limits for the four readings, set here before any figure is seen: each choice of the switch over an
+exposure change, a moved corner with Keep over one without, and a lasso over a moved corner with Keep,
+each by more than 25 % and 0.1 s; the marks with Keep over those without by more than twice and 0.1 s,
+for they develop two pictures. The lasso's arm holds three areas and the corner's one, so a little over
+the limit there is a reason to look, not to refuse.
+
+**Is what remains a fair comparison under rule 51? Yes (ARGUED).** Everything he does today is timed on
+both builds: moving the view, changing a slider, Relief, a change of photograph, every export. The fold
+is not touched, so its passes need no timing for this lane. What is missing: letting go of a region (2)
+and the marks (9) have no "before". The development behind both is the one timing 3 compares, and
+without a choice the lane adds an empty list to it. A candidate 26 with the trace commit `bde5ee8cf` and the
+start word that selects a region would close the first, should timing 3 show anything odd.
+
+### The regions' row
+
+Drawn with three and with six regions of long names, at 1280 and 1680 px, the six also with the tool's
+own row under them: square, ruled, nothing cut, the right column of sliders whole ([three at
+1280](qf-keyarea/crops/second-rows-3-1280.png), [six at 1680](qf-keyarea/crops/second-rows-6-1680.png)).
+Rows share a line. A name longer than the panel ends in an ellipsis. Long names stand one to a row, so
+the right edge is a staircase; that is honest and readable.
+
+### A choice and its outline
+
+Candidate 26 changed scratch copies of the rusty scarab (three areas), then the new build opened them.
+In every case candidate 26 opened without a warning, saved its own edit, and left the areas file byte
+for byte (MEASURED).
+
+| What candidate 26 did | The new build |
+| --- | --- |
+| deleted a region and made another with its id | the new region gets nothing; the other two keep theirs |
+| moved a region as a whole | that choice is dropped, the others stay |
+| moved one point of 133 by 3 px | dropped |
+| exchanged two outlines | both dropped, the third stays |
+| turned the list round | all three stay |
+| new name, feather and exposure for a region | all three stay |
+
+Opening writes nothing. The next edit takes the dropped line out of the file, and then it opens in
+silence.
+
+**Is it acceptable that a region only moved loses its choice? Yes (ARGUED).** The file cannot tell a
+moved region from a new one, a wrong Keep puts grey on black ground, and choosing again is one click.
+**Is it said clearly? The words, yes** ([1280](qf-keyarea/crops/second-lost-words-1280.png)): they name
+the region, both causes and what to do. They stand first in the panel but in its faintest grey, like a
+remark. The amber mark that a queued Start already uses would suit them better. The agent's snapshot
+does not hold them. Both are wishes.
+
+**A later build's file:** extra fields are read and written back; another format number, or an outline
+that is not text, keeps the file as it is and refuses a choice in words. One trap for later: if a later
+build computes the outline by another rule and leaves the format at 1, this build drops every choice and
+the next save removes them. Such a change must raise the format number.
+
+### My five breaks, and three new ones
+
+Each in a scratch copy of the sources with the whole suite of its crate. Unbroken: 171 and 2103 tests
+pass.
+
+| Break (MEASURED) | Caught by |
+| --- | --- |
+| Recovery record read without its areas | `a_held_file_refuses_a_choice_and_a_refused_save_is_recovered` |
+| Duplicate drops the choice | `a_duplicated_region_brings_its_key_choice` |
+| Queued Start drops the areas | three tests |
+| Repaired stack loses the areas | `a_repaired_stack_keeps_the_key_areas` |
+| Ellipse's radii exchanged | `a_long_ellipses_edge_is_measured_square_to_its_outline` |
+| New: a dropped choice is not returned | `a_choice_does_not_pass_to_another_region_of_the_same_name` |
+| New: the words do not reach the panel | `a_name_an_older_build_used_again_gets_no_choice_and_it_is_said` |
+| New: the kind of outline left out of the hash | nothing. No weight: an ellipse and a rectangle would need the same four numbers |
+
+### What he already has
+
+No areas file, candidate 26's command line against this one's (MEASURED, whole files): the moth with a
+seeded key and Relief 1, HDR `95de321acd86ae61` and Web `da72d5fc4ecdbea5`; the Sternocera with a seeded
+key, HDR `d42fc722f3984bf4` and Web `02342caf00e3e564`. Each is equal in both builds.
+
+### The two additions nobody asked for
+
+`photo_settled` and `photo_view` are read inside `if let Some(trace)`: without a trace nothing is
+computed. `relief_maps_built` reads a counter that was there before, only when a snapshot is made, and
+is not part of what moves the snapshot's revision number. All three only read. They cost nothing
+otherwise and cannot change a picture (VERIFIED in the code; the equal files above agree).
+
+### Relief's maps at a change of photograph
+
+**True.** Moth and rusty scarab back and forth, Relief 1, no area: two maps are built at each of four
+switches (MEASURED, this build). Each load of a photograph gets a new number (`register_load`, called in
+`load_tiff`), that number is in the field's key, and so an old map is never found. That code is the same
+in the sources packed with candidate 26, whose own maps cannot be counted (DERIVED for candidate 26). My
+reason in section 7, item 9, was wrong: it is not the cache that is too small. Keep doubles the work and
+does not begin it.
