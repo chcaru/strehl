@@ -2358,6 +2358,134 @@ mod tests {
         }
     }
 
+    /// `STREHL_GLINT_LAYER_RING=layer`: at every sample under the mask the
+    /// picture moves to the layer's own value by the mask's share, and beyond
+    /// the mask every sample keeps its bits. The mask is written out here by
+    /// hand, so that a mask of another width or at another place fails too.
+    #[test]
+    fn the_layer_ring_is_the_layer_to_the_masks_end_and_nothing_beyond() {
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        // One core quad at (12, 12), grown 4 quads each way, feathered by a
+        // box of 5: whole to 2 quads, four steps down, nothing from 7 on.
+        const SHARE: [f32; 7] = [1.0, 1.0, 1.0, 0.8, 0.6, 0.4, 0.2];
+        // The layer differs at every quad of every plane.
+        let layer_at = |p: usize, i: usize| 20.0 + (3 * p) as f32 + i as f32 / 8.0;
+        for (restore, split, cut) in [
+            (false, 0.0, true),
+            (true, 0.0, true),
+            (true, 0.0, false),
+            (true, 1.5, true),
+        ] {
+            let s = Settings {
+                radius: 4,
+                split,
+                cut,
+                ..settings_for(Ring::Layer, restore)
+            };
+            let (gw, raw) = ready_with(s, 1.0, 100.0, 0.0, 0.0);
+            for (p, g) in ready().as_mut().expect("set").g.iter_mut().enumerate() {
+                for (i, v) in g.iter_mut().enumerate() {
+                    *v = layer_at(p, i);
+                }
+            }
+            let mw = 2 * gw;
+            let base: Vec<f32> = (0..mw * mw * 3).map(|i| 1.0 + (i % 7) as f32).collect();
+            let mut rgb = base.clone();
+            let mut l = layered(&rgb, gw, gw, &raw, 1.0, |_, v| v, restore)
+                .unwrap()
+                .expect("a mask");
+            assert_eq!((l.y0, l.rows(mw)), (0, mw));
+            assert_eq!(!l.excess.is_empty(), split > 0.0, "the split cuts");
+            // What the layer drew, with what the split set aside.
+            let mut drawn = l.img.clone();
+            for &(j, e) in &l.excess {
+                drawn[j] += e;
+            }
+            blend(&mut rgb, mw, &mut l);
+            let (mut under, mut beyond) = (0, 0);
+            for k in 0..mw * mw * 3 {
+                let (x, y, c) = ((k / 3) % mw, k / 3 / mw, k % 3);
+                let (qx, qy) = (x / 2, y / 2);
+                let was = base[k];
+                let (Some(a), Some(b)) = (SHARE.get(qx.abs_diff(12)), SHARE.get(qy.abs_diff(12)))
+                else {
+                    assert_eq!(drawn[k].to_bits(), was.to_bits(), "drawn {x} {y} {c}");
+                    assert_eq!(rgb[k].to_bits(), was.to_bits(), "{x} {y} {c}");
+                    beyond += 1;
+                    continue;
+                };
+                let m = a * b;
+                let to = layer_at(colour_carry::plane_of(x % 2, y % 2, c), qy * gw + qx);
+                let want = was + m * (to - was);
+                let near = |v: f32, want: f32| (v - want).abs() <= 1e-5 * want.abs().max(1.0);
+                assert!(
+                    near(drawn[k], want),
+                    "drawn {x} {y} {c}: {} {want}",
+                    drawn[k]
+                );
+                // Developed with the picture, the blend mixes by the mask again.
+                let want = if restore {
+                    was + m * (want - was)
+                } else {
+                    want
+                };
+                assert!(near(rgb[k], want), "{x} {y} {c}: {} {want}", rgb[k]);
+                under += 1;
+            }
+            assert_eq!((under, beyond), (13 * 13 * 12, (24 * 24 - 13 * 13) * 12));
+        }
+    }
+
+    /// What [`settings`] makes of [`RING_ENV`]: unset, empty, each word, and
+    /// a word it does not know. The variable is the whole process's, so each
+    /// value is read in a process of its own.
+    #[test]
+    fn the_ring_switch_reads_unset_and_every_word_as_documented() {
+        let read = |value: Option<&str>| {
+            let child = "merge_cmd::glint_layer::tests::ring_switch_child";
+            let mut cmd = std::process::Command::new(std::env::current_exe().unwrap());
+            cmd.args(["--exact", child, "--ignored", "--nocapture"]);
+            for (key, _) in std::env::vars_os() {
+                if key.to_string_lossy().starts_with("STREHL_") {
+                    cmd.env_remove(key);
+                }
+            }
+            if let Some(v) = value {
+                cmd.env(RING_ENV, v);
+            }
+            let out = cmd.output().expect("the child runs");
+            let said = String::from_utf8_lossy(&out.stdout).into_owned();
+            assert!(
+                out.status.success() && said.contains("1 passed; 0 failed"),
+                "{value:?}: {said}"
+            );
+            said.lines()
+                .find_map(|l| l.split_once("RING READ AS ").map(|(_, r)| r.to_string()))
+                .unwrap_or_else(|| panic!("{value:?}: {said}"))
+        };
+        for (value, want) in [
+            (None, "LowPass"),
+            (Some(""), "LowPass"),
+            (Some("lowpass"), "LowPass"),
+            (Some("layer"), "Layer"),
+            (Some("min"), "Min"),
+            (Some("full"), "refused"),
+        ] {
+            assert_eq!(read(value), want, "{RING_ENV}={value:?}");
+        }
+    }
+
+    #[test]
+    #[ignore = "run in a process of its own by the test of the ring's switch"]
+    fn ring_switch_child() {
+        // On a line of its own: the harness prints the test's name first.
+        match settings() {
+            Ok(Some(s)) => println!("\nRING READ AS {:?}", s.ring),
+            Ok(None) => println!("\nRING READ AS off"),
+            Err(_) => println!("\nRING READ AS refused"),
+        }
+    }
+
     /// Ledger rule 50 for the layer and [`RIM_ENV`]: the same raw frames
     /// through the device's accumulation (`GpuFold::enable_glint`) and the
     /// host's ([`add_cells`]) give the same totals, and the picture made from
