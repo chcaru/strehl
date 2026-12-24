@@ -53,6 +53,9 @@ def main():
             replay(p, p, SURFACE)
         replay('held-depth', 'held-depth', 'DEPTH=' + G + 'fields/depth.npy')
         replay('dark', 'dark')
+    elif kind == 'check':                   # does `share` do what it says? checkmean.py reads these
+        for p in ('check-mean', 'check-edge'):
+            replay(p, p, repeat=1)
     elif kind == 'develop':
         for master, out in zip(sys.argv[2::2], sys.argv[3::2]):
             os.makedirs(os.path.dirname(out), exist_ok=True)

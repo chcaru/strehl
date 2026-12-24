@@ -1,0 +1,52 @@
+Pictures of the engine-ports topic. One display transform for all panels of a picture (show.py: exposure, black, a
+shoulder on the largest channel, sRGB; no Develop, no sharpening). Whole pictures are resized and for orientation only;
+crops are native pixels, 400 x 400, origins given as x,y in the finished picture. "Turned" means a quarter to the left,
+head up. Masters lie in G:/strehl-work/tb3-engine-ports/out/<name>/master.tiff (here: <name>), one render each by
+render.py from batch1.txt to batch5.txt. Sternocera: stack-1798026419110-651, 131 planes. Weevil: stack-1795460665629-8651,
+199 planes. Restoration off in every program's render and in its control, unless a line says otherwise.
+
+first-sheet.jpg (sent to the owner before this file was written)
+  Left: today's render (off, restoration on). Right: programs/sheet.wgsl from the first build of the port (sheet-v1).
+  The mended port gives the same picture: the worst block of 32 x 32 px differs by 0.02 % (rerun.py).
+
+sheet-whole.jpg   python -B show.py whole <out> 1 2.6 0.004 1600 off sheet-joined-v3.tiff
+  Left: today's render, restoration on. Right: programs/sheet.wgsl (sheet-v3), with the left picture's restored head laid
+  over it by join.py off sheet-v3 <out> 0.585 0.62.
+  Captured: every light on the back, taken from planes focused behind the shell. Computed: which planes, and the join.
+  In a product build: the same back; the restoration would have to learn the program first (note, section 8, point 4).
+
+sheet-crops.png   python -B show.py crops <out> 1 3.6 0.002 "2500,6000,400,400;4900,6700,400,400;1700,4900,400,400" off
+                  sheet-joined-v3.tiff sheet-map.tiff      (turned)
+  Columns: today; the program; the control, a computed disc blur of the finished stack by the depth map (baseline.py
+  sheet). Third row: the program's flat patches just behind the joint, where the computed blur is cleaner.
+
+glare-window.png   python -B single.py plain <out> 3 5.5 700,1040,400,400 106,60      (turned; origin inside the window)
+  Columns: today's fold; evened after the fold; each plane evened before the fold (programs/even.wgsl); captured plane 106;
+  captured plane 60. Made by hand-replay on a kept window (merge px 2700,1000, 768 x 768), not by a whole render.
+
+even-whole.jpg   python -B show.py whole <out> 1 2.6 0.004 1300 plain even-after.tiff even
+even-crops.png   python -B show.py crops <out> 1 3.4 0.004 "2700,3608,400,400;3900,3500,400,400;2300,3000,400,400" the same
+  Whole renders, turned. Today's fold without restoration; the same evening done to the finished master (evenafter.py, the
+  fair control); each plane evened before the fold (programs/even.wgsl). Rows: beside the ridge; the ridge on the other
+  side; away from glare, where the two differ little. Captured detail; computed tones.
+
+window-failures.jpg   python -B window.py plain <out> 2.6 none,hairs,shell,spectrum,squeeze
+  The window: today, and four programs that did not do what was wanted. Orientation only.
+
+lantern-wrong-and-mended.jpg   python -B show.py whole <out> 1 2.6 0.004 1100 off lantern lantern-held lantern-map.tiff
+  Today; the lantern as first written; mended with share and vote (a hole and a pale patch remain at the right-hand ridge,
+  the ground is stained); a plain gain on the finished picture by the depth map (baseline.py lantern), the cleanest.
+  Panels 1, 2 and 4 have the restoration on or come from a render that had it; panel 3 has it off.
+
+weevil-focus.jpg, weevil-glow.jpg, weevil-matte-jewel.jpg   python -B show.py whole <out> 0 1.4 0.002 1600 gw-plain gw-<name>
+  Left: the plain stack. Right: the stack-space topic's program, its text unchanged, in this topic's port. Captured light
+  only: focus chooses planes; glow and matte-jewel weigh them.
+
+weevil-crops.png   python -B show.py crops <out> 0 1.8 0.002 "7300,1500,400,400;4350,4500,400,400;6000,2150,400,400"
+                   gw-plain gw-focus gw-glow gw-matte-jewel
+  Rows: snout, black band on the wing cases, pronotum.
+
+port-fault.jpg        python -B show.py whole <out> 0 1 0.002 1100 gw-plain gw-focus-faulty gw-focus
+port-fault-crops.png  python -B show.py crops <out> 0 1.5 0.002 "6000,2150,400,400;5500,1500,400,400" the same three
+  The plain stack; focus.wgsl through the port while it lost the shares of every plane after the first chunk; the same
+  text through the mended port. The colours and hard edges of the middle panel are the port's fault, not the program's.

@@ -1,5 +1,5 @@
 diff --git a/crates/strehl-cli/src/merge_cmd.rs b/crates/strehl-cli/src/merge_cmd.rs
-index 45d5cbb01..4509e3389 100644
+index 45d5cbb01..2fb8911a1 100644
 --- a/crates/strehl-cli/src/merge_cmd.rs
 +++ b/crates/strehl-cli/src/merge_cmd.rs
 @@ -7575,6 +7575,7 @@ impl BandWorker {
@@ -10,7 +10,17 @@ index 45d5cbb01..4509e3389 100644
          let merge = &mut self.merge;
          let luma_tap = &mut self.luma_tap;
          let added = fold_trace::time(fold_trace::Step::Add, || {
-@@ -11502,6 +11503,23 @@ fn run_pyramid_prepared_with_sensor(
+@@ -11214,6 +11215,9 @@ fn run_pyramid_prepared_with_sensor(
+     } else {
+         canonical_band_chunks(planning_bytes, paths.len())
+     };
++    // The hand's control (prototype) folds the same stack in one chunk.
++    #[cfg(feature = "gpu")]
++    let canonical_chunks = strehl_gpu::hand::chunks().unwrap_or(canonical_chunks);
+     // The rule's slots count for the threads and in the plan's line. Not for
+     // the chunks: a chunk's bounds are arithmetic, and the levels the rule
+     // leaves alone would get other bytes.
+@@ -11502,6 +11506,23 @@ fn run_pyramid_prepared_with_sensor(
              (guard, _) => guard,
          }
      };
@@ -137,10 +147,10 @@ index 000000000..54b00dc3b
 +}
 diff --git a/crates/strehl-gpu/src/hand.rs b/crates/strehl-gpu/src/hand.rs
 new file mode 100644
-index 000000000..4729d9549
+index 000000000..d1e71131f
 --- /dev/null
 +++ b/crates/strehl-gpu/src/hand.rs
-@@ -0,0 +1,582 @@
+@@ -0,0 +1,597 @@
 +//! The hand (prototype, lane tb3-engine-ports): a program an agent writes,
 +//! run on every plane of the stack inside the fold.
 +//!
@@ -201,7 +211,7 @@ index 000000000..4729d9549
 +pub(crate) struct Hand {
 +    light: bool,
 +    vote: bool,
-+    share: bool,
++    pub(crate) share: bool,
 +    planes: u32,
 +    plane: u32,
 +    tap: Option<Tap>,
@@ -226,6 +236,21 @@ index 000000000..4729d9549
 +/// Whether anything is asked of the hand.
 +pub fn requested() -> bool {
 +    std::env::var_os(PROGRAM_ENV).is_some() || std::env::var_os(TAP_ENV).is_some()
++}
++
++/// A fault put back on purpose (`STREHL_HAND_BREAK`), to show that the identity
++/// control sees it. Only with a program.
++pub(crate) fn broken(what: &str) -> bool {
++    std::env::var("STREHL_HAND_BREAK").is_ok_and(|v| v == what)
++}
++
++/// The chunks a render folds in, for the control alone (`STREHL_HAND_CHUNKS`).
++pub fn chunks() -> Option<usize> {
++    std::env::var("STREHL_HAND_CHUNKS")
++        .ok()?
++        .parse()
++        .ok()
++        .filter(|&n| n > 0)
 +}
 +
 +struct Field {
@@ -925,7 +950,7 @@ index 000000000..fea4a08bb
 +    }
 +}
 diff --git a/crates/strehl-gpu/src/lib.rs b/crates/strehl-gpu/src/lib.rs
-index bf76f871f..e633d575d 100644
+index bf76f871f..5ae6118aa 100644
 --- a/crates/strehl-gpu/src/lib.rs
 +++ b/crates/strehl-gpu/src/lib.rs
 @@ -56,6 +56,8 @@ pub use room::{CardMatch, Room, memory_room};
@@ -1000,7 +1025,22 @@ index bf76f871f..e633d575d 100644
                  n,
                  ns * 1e-6,
                  100.0 * ns / total,
-@@ -2290,7 +2304,7 @@ impl GpuFold {
+@@ -1887,7 +1901,13 @@ impl GpuFold {
+         let bytes = (self.layout.acc_len.iter().sum::<u64>() + self.layout.relative_len()) * 4;
+         let scope = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+         let acc = accumulator_banks(&self.device, &self.layout.acc_len, "fold-acc-alt");
+-        let relative = relative_evidence::relative_buffer(&self.device, &self.layout);
++        // A hand's shares are summed over every chunk, in one place.
++        let relative = match &self.hand {
++            // `STREHL_HAND_BREAK=sums` loses them again after the first
++            // chunk: the control of the identity control.
++            Some(hand) if hand.share && !hand::broken("sums") => self.relative[0].clone(),
++            _ => relative_evidence::relative_buffer(&self.device, &self.layout),
++        };
+         if let Some(e) = pollster::block_on(scope.pop()) {
+             return Err(format!(
+                 "GPU fold: a second {bytes}-byte accumulator does not fit this device: {e}"
+@@ -2290,7 +2310,7 @@ impl GpuFold {
          }
          self.upload(l.var_lv[0], variance);
          let mut rec = Recorder { calls: Vec::new() };
@@ -1009,7 +1049,7 @@ index bf76f871f..e633d575d 100644
          self.submit(rec);
          merge.note_external_frame();
          self.folded_frames += 1;
-@@ -2308,6 +2322,7 @@ impl GpuFold {
+@@ -2308,6 +2328,7 @@ impl GpuFold {
          noise: Option<(GreenNoise, Option<Params>)>,
          keep_luma: bool,
          glint: Option<(DepthPlan, GlintPlan)>,
@@ -1017,7 +1057,7 @@ index bf76f871f..e633d575d 100644
      ) {
          let l = &self.layout;
          let n0 = l.sizes[0].pixels();
-@@ -2350,6 +2365,10 @@ impl GpuFold {
+@@ -2350,6 +2371,10 @@ impl GpuFold {
                  rec.push(Kernel::HlVariance, p, n0);
              }
          }
@@ -1028,7 +1068,7 @@ index bf76f871f..e633d575d 100644
          // Hull of the raw inputs.
          if self.hull {
              for c in 0..l.planes {
-@@ -2468,7 +2487,9 @@ impl GpuFold {
+@@ -2468,7 +2493,9 @@ impl GpuFold {
                  },
                  px,
              );
@@ -1038,7 +1078,7 @@ index bf76f871f..e633d575d 100644
              rec.relative_add(l, l.weight, k);
          }
          // The base band: the coarsest band's weight reduced once, or zero.
-@@ -2479,6 +2500,7 @@ impl GpuFold {
+@@ -2479,6 +2506,7 @@ impl GpuFold {
              rec.fill(l.coarse, base.pixels(), 0.0, false);
          }
          rec.accum(l, l.coarse, nb, self.support_target(nb));
@@ -1046,7 +1086,7 @@ index bf76f871f..e633d575d 100644
          rec.relative_add(l, l.coarse, nb);
      }
  
-@@ -3733,6 +3755,7 @@ impl GpuFold {
+@@ -3733,6 +3761,7 @@ impl GpuFold {
          if self.pending_reset[self.target] {
              self.reset_accumulators();
          }
@@ -1054,7 +1094,7 @@ index bf76f871f..e633d575d 100644
          let scalars: Vec<LevelScalars> = merge.level_scalars(frame_beta);
          let base = self.raw_base(frame.slot);
          let l = &self.layout;
-@@ -3745,6 +3768,14 @@ impl GpuFold {
+@@ -3745,6 +3774,14 @@ impl GpuFold {
              .fusion
              .as_ref()
              .map(|f| self.record_fusion(&mut rec, frame, f, &dst, noise));
@@ -1069,7 +1109,7 @@ index bf76f871f..e633d575d 100644
          let l = &self.layout;
          if let Some((count, side, first, at, _)) = crops {
              let w = l.sizes[0].width as u32;
-@@ -3760,6 +3791,13 @@ impl GpuFold {
+@@ -3760,6 +3797,13 @@ impl GpuFold {
                  );
              }
          }
@@ -1083,7 +1123,7 @@ index bf76f871f..e633d575d 100644
          // The glint layer measures the depth energies inside the fold.
          let glint = match (self.glint_plan, self.depth) {
              (Some(g), Some(plan)) if keep_luma => Some((plan, g)),
-@@ -3776,6 +3814,7 @@ impl GpuFold {
+@@ -3776,6 +3820,7 @@ impl GpuFold {
              Some((noise, var_patch)),
              keep_luma,
              glint,
@@ -1091,7 +1131,7 @@ index bf76f871f..e633d575d 100644
          );
          for (region, unit) in l.null.iter().zip(null_units.unwrap_or(&[])) {
              let (Some(region), Some(unit)) = (region, unit) else {
-@@ -4335,6 +4374,7 @@ impl GpuFold {
+@@ -4335,6 +4380,7 @@ impl GpuFold {
              }
          }
          let mut rec = Recorder { calls: Vec::new() };
