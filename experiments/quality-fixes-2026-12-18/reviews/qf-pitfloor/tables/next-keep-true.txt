@@ -1,0 +1,43 @@
+beetle, the place, 640000 px
+   replay against ENGINE: today                 median 0.000, 99 %   0.18, most    28.6 DN; off at 0.0000 of px
+   replay against ENGINE: haze rule             median 0.035, 99 %  14.90, most   923.3 DN; off at 0.0105 of px
+   hard clamp of the replay against per-level   median 0.373, 99 %  59.45, most  8641.2 DN; off at 0.1237 of px
+   ENGINE haze rule against ENGINE today        median 1.340, 99 % 372.31, most  2842.2 DN; off at 0.3577 of px
+   ENGINE per-level against ENGINE today        median 0.351, 99 % 163.26, most  8642.7 DN; off at 0.1954 of px
+   form .03 against haze rule (replay)          median 0.157, 99 % 117.65, most 16014.5 DN; off at 0.1461 of px
+   part 1 against haze rule (replay)            median 0.073, 99 % 101.08, most 16016.7 DN; off at 0.1046 of px
+beetle, 160 px in, 2745568 px
+   replay against ENGINE: today                 median 0.000, 99 %   0.30, most    28.6 DN; off at 0.0000 of px
+   replay against ENGINE: haze rule             median 0.036, 99 %  24.33, most   923.3 DN; off at 0.0145 of px
+   hard clamp of the replay against per-level   median 0.405, 99 % 152.07, most  8641.2 DN; off at 0.1458 of px
+   ENGINE haze rule against ENGINE today        median 1.047, 99 % 950.43, most  9851.6 DN; off at 0.3548 of px
+   ENGINE per-level against ENGINE today        median 0.410, 99 % 247.89, most  8642.7 DN; off at 0.2483 of px
+   form .03 against haze rule (replay)          median 0.266, 99 % 223.94, most 16014.5 DN; off at 0.1954 of px
+   part 1 against haze rule (replay)            median 0.063, 99 % 207.94, most 16016.7 DN; off at 0.1292 of px
+two cuts, 1056 x 1074 px
+   the two cuts, today                          median 0.015, 99 %   2.29, most     5.6 DN; off at 0.0108 of px
+   the two cuts, rule cf                        median 0.035, 99 %   1.10, most     5.6 DN; off at 0.0032 of px
+   the two cuts, cf from 1                      median 0.045, 99 %   1.11, most     7.8 DN; off at 0.0040 of px
+   the two cuts, cf 1, sure                     median 0.037, 99 %   0.97, most     7.8 DN; off at 0.0028 of px
+   the two cuts, form .03                       median 0.048, 99 %   2.52, most  1991.7 DN; off at 0.0137 of px
+   the two cuts, form .1                        median 0.050, 99 %   6.57, most  4977.1 DN; off at 0.0142 of px
+   crop P1 upright origin (4915, 3550), 96 px x3, plane 83, white at 644 DN
+   crop P2 upright origin (4545, 3753), 96 px x3, plane 94, white at 624 DN
+   crop i upright origin (4478, 3675), 96 px x3, plane 96, white at 832 DN
+   crop m upright origin (5190, 3667), 96 px x3, plane 80, white at 836 DN
+scarab, the place, 640000 px
+   replay against ENGINE: today                 median 0.000, 99 %   0.15, most     8.6 DN; off at 0.0000 of px
+   replay against ENGINE: haze rule             median 0.006, 99 %  66.94, most   828.9 DN; off at 0.0222 of px
+   hard clamp of the replay against per-level   median 0.592, 99 % 445.17, most 13605.4 DN; off at 0.1821 of px
+   ENGINE haze rule against ENGINE today        median 0.493, 99 % 1285.94, most 14366.0 DN; off at 0.1981 of px
+   ENGINE per-level against ENGINE today        median 0.412, 99 % 451.99, most 13604.4 DN; off at 0.1890 of px
+   form .03 against haze rule (replay)          median 0.233, 99 % 970.62, most 32635.0 DN; off at 0.1664 of px
+   part 1 against haze rule (replay)            median 0.027, 99 % 973.71, most 32635.0 DN; off at 0.1114 of px
+scarab, 160 px in, 2492320 px
+   replay against ENGINE: today                 median 0.000, 99 %   0.20, most     8.6 DN; off at 0.0000 of px
+   replay against ENGINE: haze rule             median 0.000, 99 %  85.95, most  2066.4 DN; off at 0.0228 of px
+   hard clamp of the replay against per-level   median 0.592, 99 % 489.63, most 13946.1 DN; off at 0.2038 of px
+   ENGINE haze rule against ENGINE today        median 0.121, 99 % 1915.90, most 18346.1 DN; off at 0.2282 of px
+   ENGINE per-level against ENGINE today        median 0.864, 99 % 515.42, most 13997.3 DN; off at 0.2868 of px
+   form .03 against haze rule (replay)          median 0.064, 99 % 1016.96, most 37934.9 DN; off at 0.1757 of px
+   part 1 against haze rule (replay)            median 0.000, 99 % 998.85, most 37934.9 DN; off at 0.1231 of px

@@ -101,6 +101,12 @@ followed.
   compositions that move and answer, one search and votes that are uses, a name and two homes for finished
   things, help, and functions replaced while Strehl runs, which is still being measured. No new call: `help`
   opens the calls, as `stack` opens a photograph. A door for strangers, once left for later, is now step M2c.
+- **Then one independent reader of those additions** ([its
+  note](../../../experiments/agent-toolbox-4/review-additions.md)). In came the shell command and the guards in
+  the paragraph that is always loaded, a page of eight lines, a measure that asks whether an agent *reaches* for
+  help, an index line that cannot be forged and names its author, uses that are read, `adds=`, and a pane whose
+  content moves. The card's form *page* became *advice*. A whole photograph goes to everybody only as a study:
+  recipe, tools and preview, without its masks.
 
 ## Kept from the first two rounds
 
