@@ -1,0 +1,110 @@
+== cut
+stern {'pedestal': 0.0002918840036727488, 'threshold': 0.0002516332024242729, 'share': 0.2692752440227188}
+jav {'pedestal': 0.00014212921087164432, 'threshold': 0.00039152978570200503, 'share': 0.1158215148114138}
+gs {'pedestal': 0.00046040565939620137, 'threshold': 0.0004335327248554677, 'share': 0.4831139679624528}
+ggs {'pedestal': 6.125362415332347e-05, 'threshold': 0.00016161090752575547, 'share': 0.594820256436418}
+gw {'pedestal': 9.89874970400706e-05, 'threshold': 0.00016665365546941757, 'share': 0.21742679318436894}
+dfly {'pedestal': 0.0009613074944354594, 'threshold': 0.0013893384020775557, 'share': 0.3729211304968881}
+some plane sharp: misses 0.64 % of the hand outline, adds 1.45 %
+ground key: misses 2.97 % of the hand outline, adds 0.96 %
+both: misses 1.09 % of the hand outline, adds 0.66 %
+== beetle
+  handles {'lift': 3.49, 'form': 0.94, 'roof': 0.84, 'contrast': 1.0, 'glints': 1.02, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 13.4, 'skin/q90': 27.3, 'mirrors/q50': 47.1, 'animal/burnt': 0.4, 'blaze/q50': 92.1, 'glints/q50': 45.0}
+  ground more than 48 px outside the hand outline: not zero in 0.179 %, median of the rest 13.0
+== aims
+L* 12
+  handles {'lift': 3.33, 'form': 1.0, 'roof': 0.83, 'contrast': 1.05, 'glints': 1.44, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 12.5, 'skin/q90': 27.2, 'mirrors/q50': 48.0, 'animal/burnt': 0.4, 'blaze/q50': 92.0, 'glints/q50': 44.6}
+L* 18
+  handles {'lift': 4.06, 'form': 0.9, 'roof': 0.73, 'contrast': 0.98, 'glints': 1.02, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 17.5, 'skin/q90': 33.1, 'mirrors/q50': 52.6, 'animal/burnt': 0.4, 'blaze/q50': 92.1, 'glints/q50': 53.2}
+L* 25
+  handles {'lift': 4.88, 'form': 0.86, 'roof': 0.58, 'contrast': 0.98, 'glints': 1.03, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 24.5, 'skin/q90': 42.9, 'mirrors/q50': 59.3, 'animal/burnt': 0.6, 'blaze/q50': 92.1, 'glints/q50': 65.9}
+sculpture
+  handles {'lift': 3.37, 'form': 1.15, 'roof': 0.69, 'contrast': 1.45, 'glints': 3.61, 'dust': 0.35, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.35}
+  reads   {'skin/q50': 12.8, 'skin/q90': 32.2, 'mirrors/q50': 55.0, 'animal/burnt': 0.4, 'blaze/q50': 92.1, 'glints/q50': 40.6}
+== hdr
+  handles {'lift': 3.5, 'form': 0.94, 'roof': 0.84, 'contrast': 1.0, 'glints': 1.02, 'dust': 1.0, 'knee': 0.45, 'reach': 0.6, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 13.5, 'skin/q90': 27.4, 'mirrors/q50': 47.3, 'animal/burnt': 0.0, 'blaze/q50': 139.9, 'glints/q50': 45.1}
+  mirrors q50, stops over the skin: captured 3.8, SDR 3.4, HDR 3.4
+  mirrors q90, stops over the skin: captured 7.4, SDR 5.3, HDR 6.7
+  mirrors q99, stops over the skin: captured 11.6, SDR 5.8, HDR 7.9
+  blaze q50, stops over the skin: captured 8.6, SDR 5.6, HDR 7.0
+  blaze q90, stops over the skin: captured 11.6, SDR 5.8, HDR 7.9
+  blaze q99, stops over the skin: captured 13.2, SDR 5.9, HDR 8.0
+  over paper white: 1.19 % of the frame
+== paper
+  black of the paper L* 16.3; the screen picture printed as it is:
+  handles {'lift': 3.49, 'form': 0.94, 'roof': 0.84, 'contrast': 1.0, 'glints': 1.02, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 22.8, 'skin/q90': 32.4, 'mirrors/q50': 49.4, 'animal/burnt': 0.4, 'blaze/q50': 92.2, 'glints/q50': 47.5}
+  handles {'lift': 4.25, 'form': 0.91, 'roof': 0.68, 'contrast': 0.99, 'glints': 1.02, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 26.3, 'skin/q90': 38.9, 'mirrors/q50': 56.1, 'animal/burnt': 0.4, 'blaze/q50': 92.1, 'glints/q50': 57.8}
+== latitude
+  Web: ceiling on the skin L* q10 40, q50 82, q90 100; the solved picture stands over it on 0.8 % of the skin
+  100 %: ceiling on the skin L* q10 0, q50 10, q90 34; the solved picture stands over it on 71.2 % of the skin
+== gamut
+  stern: outside sRGB 4.0 % of the animal, outside Display P3 0.3 %; the brightest tenth 22.7 % and 1.6 %
+  jav: outside sRGB 1.5 % of the animal, outside Display P3 0.3 %; the brightest tenth 1.4 % and 0.2 %
+  gs: outside sRGB 14.7 % of the animal, outside Display P3 6.3 %; the brightest tenth 65.3 % and 30.9 %
+  ggs: outside sRGB 1.6 % of the animal, outside Display P3 0.3 %; the brightest tenth 3.6 % and 0.6 %
+  gw: outside sRGB 5.0 % of the animal, outside Display P3 0.9 %; the brightest tenth 5.9 % and 0.7 %
+  dfly: outside sRGB 1.4 % of the animal, outside Display P3 0.6 %; the brightest tenth 12.2 % and 5.0 %
+== noise
+fine structure of one plane, robust sigma against the noise model; specks over 6 sigma, seen again (3 sigma) in the next plane
+  thorax: light 40 DN, sigma 3.54 DN, model 3.36; specks 0.45 % of pixels, again 0.30, by chance 0.013 (planes 102, 104)
+  wing, right: light 18 DN, sigma 3.06 DN, model 2.36; specks 3.31 % of pixels, again 0.81, by chance 0.073 (planes 106, 108)
+  wing, low: light 59 DN, sigma 13.70 DN, model 4.01; specks 9.03 % of pixels, again 0.79, by chance 0.143 (planes 102, 104)
+  flank: light 36 DN, sigma 2.97 DN, model 3.18; no specks
+  ground: light 4 DN, sigma 1.36 DN, model 1.49; specks 0.03 % of pixels, again 0.03, by chance 0.004 (planes 102, 104)
+== settle
+  flank: L* spread in the flattest tenth: as captured 1.70, settled 1.21; at an eighth of the light 6.30, settled 1.23
+  wing, right: L* spread in the flattest tenth: as captured 1.07, settled 0.61; at an eighth of the light 7.46, settled 1.00
+  thorax: L* spread in the flattest tenth: as captured 1.58, settled 0.77; at an eighth of the light 7.68, settled 1.06
+== price
+  handles {'lift': 3.49, 'form': 0.94, 'roof': 0.84, 'contrast': 1.0, 'glints': 1.02, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 13.4, 'skin/q90': 27.3, 'mirrors/q50': 47.1, 'animal/burnt': 0.4, 'blaze/q50': 92.1, 'glints/q50': 45.0}
+  without skin/q50 {}
+  without skin/q90 {}
+  without mirrors/q50 {}
+  without animal/burnt {}
+  without blaze/q50 {'mirrors/q50': 4.45}
+  without glints/q50 {'skin/q50': -1.39, 'skin/q90': -1.93, 'mirrors/q50': -1.66}
+== collection
+stern fixed lightness
+  handles {'lift': 4.42, 'form': 0.96, 'roof': 0.96, 'contrast': 1.0, 'glints': 1.01, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.0}
+  reads   {'skin/q10': 11.3, 'skin/q50': 21.0, 'skin/q90': 39.2, 'mirrors/q50': 64.0, 'glints/q50': 62.3, 'skin/noise': 0.5}
+stern floors
+  handles {'lift': 4.41, 'form': 0.94, 'roof': 0.73, 'contrast': 1.0, 'glints': 1.01, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 20.2, 'skin/q90': 37.9, 'mirrors/q50': 58.2, 'animal/burnt': 0.8, 'blaze/q50': 92.1, 'glints/q50': 60.7, 'skin/noise': 0.5}
+jav fixed lightness
+  handles {'lift': 3.29, 'form': 0.78, 'roof': 0.72, 'contrast': 0.98, 'glints': 0.98, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.0}
+  reads   {'skin/q10': 9.1, 'skin/q50': 21.0, 'skin/q90': 40.4, 'mirrors/q50': 64.0, 'glints/q50': 56.8, 'skin/noise': 0.3}
+jav floors
+  handles {'lift': 3.0, 'form': 1.0, 'roof': 1.0, 'contrast': 1.0, 'glints': 1.0, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 17.8, 'skin/q90': 38.7, 'mirrors/q50': 68.0, 'animal/burnt': 0.0, 'blaze/q50': nan, 'glints/q50': 52.0, 'skin/noise': 0.3}
+gs fixed lightness
+  handles {'lift': 1.93, 'form': 0.88, 'roof': 1.01, 'contrast': 1.01, 'glints': 0.86, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.0}
+  reads   {'skin/q10': 7.8, 'skin/q50': 21.0, 'skin/q90': 46.0, 'mirrors/q50': nan, 'glints/q50': 74.9, 'skin/noise': 0.2}
+gs floors
+  handles {'lift': 1.38, 'form': 1.0, 'roof': 1.0, 'contrast': 1.0, 'glints': 1.0, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 15.8, 'skin/q90': 40.6, 'mirrors/q50': nan, 'animal/burnt': 0.5, 'blaze/q50': nan, 'glints/q50': 68.9, 'skin/noise': 0.1}
+ggs fixed lightness
+  handles {'lift': 1.06, 'form': 0.35, 'roof': 0.71, 'contrast': 0.81, 'glints': 3.75, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.0}
+  reads   {'skin/q10': 8.0, 'skin/q50': 25.0, 'skin/q90': 42.3, 'mirrors/q50': 60.3, 'glints/q50': 54.9, 'skin/noise': 0.2}
+ggs floors
+  handles {'lift': 1.63, 'form': 0.6, 'roof': 0.75, 'contrast': 0.98, 'glints': 1.06, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 28.2, 'skin/q90': 42.9, 'mirrors/q50': 72.1, 'animal/burnt': 0.3, 'blaze/q50': nan, 'glints/q50': 47.9, 'skin/noise': 0.2}
+gw fixed lightness
+  handles {'lift': 1.38, 'form': 0.35, 'roof': 0.58, 'contrast': 0.79, 'glints': 2.27, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.0}
+  reads   {'skin/q10': 8.0, 'skin/q50': 25.1, 'skin/q90': 47.3, 'mirrors/q50': nan, 'glints/q50': 52.2, 'skin/noise': 0.3}
+gw floors
+  handles {'lift': 2.0, 'form': 1.0, 'roof': 1.0, 'contrast': 1.0, 'glints': 1.0, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 28.0, 'skin/q90': 60.8, 'mirrors/q50': nan, 'animal/burnt': 0.0, 'blaze/q50': nan, 'glints/q50': 52.4, 'skin/noise': 0.2}
+dfly fixed lightness
+  handles {'lift': 2.89, 'form': 0.58, 'roof': 0.84, 'contrast': 0.94, 'glints': 0.2, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.0}
+  reads   {'skin/q10': 16.7, 'skin/q50': 23.4, 'skin/q90': 37.1, 'mirrors/q50': 64.0, 'glints/q50': 55.0, 'skin/noise': 0.2}
+dfly floors
+  handles {'lift': 1.36, 'form': 0.51, 'roof': 0.97, 'contrast': 1.29, 'glints': 3.05, 'dust': 1.0, 'knee': 0.45, 'reach': 0.4, 'white': 0.5, 'depth': 1.25}
+  reads   {'skin/q50': 12.2, 'skin/q90': 28.4, 'mirrors/q50': 63.7, 'animal/burnt': 0.2, 'blaze/q50': nan, 'glints/q50': 46.0, 'skin/noise': 0.2}
