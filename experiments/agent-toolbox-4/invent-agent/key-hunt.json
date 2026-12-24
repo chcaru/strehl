@@ -1,0 +1,173 @@
+{
+ "seed": 2956215215,
+ "faults": [
+  {
+   "kind": "flat patch",
+   "level": "weak",
+   "x": 3044,
+   "y": 1892,
+   "size": 22.0
+  },
+  {
+   "kind": "flat patch",
+   "level": "middle",
+   "x": 1580,
+   "y": 4692,
+   "size": 36.0
+  },
+  {
+   "kind": "flat patch",
+   "level": "strong",
+   "x": 2620,
+   "y": 3132,
+   "size": 55.0
+  },
+  {
+   "kind": "false hue",
+   "level": "weak",
+   "x": 2772,
+   "y": 4036,
+   "size": 22.0
+  },
+  {
+   "kind": "false hue",
+   "level": "middle",
+   "x": 3148,
+   "y": 5916,
+   "size": 36.0
+  },
+  {
+   "kind": "false hue",
+   "level": "strong",
+   "x": 3268,
+   "y": 1468,
+   "size": 55.0
+  },
+  {
+   "kind": "repeated repair",
+   "level": "weak",
+   "x": 3580,
+   "y": 2100,
+   "size": 26.0
+  },
+  {
+   "kind": "repeated repair",
+   "level": "middle",
+   "x": 3140,
+   "y": 2820,
+   "size": 38.0
+  },
+  {
+   "kind": "repeated repair",
+   "level": "strong",
+   "x": 2204,
+   "y": 2228,
+   "size": 55.0
+  },
+  {
+   "kind": "step in light",
+   "level": "weak",
+   "x": 3076,
+   "y": 4692,
+   "size": 22.0
+  },
+  {
+   "kind": "step in light",
+   "level": "middle",
+   "x": 2116,
+   "y": 5836,
+   "size": 36.0
+  },
+  {
+   "kind": "step in light",
+   "level": "strong",
+   "x": 5196,
+   "y": 6716,
+   "size": 55.0
+  },
+  {
+   "kind": "crumb",
+   "level": "weak",
+   "x": 4092,
+   "y": 2868,
+   "size": 4.0
+  },
+  {
+   "kind": "crumb",
+   "level": "middle",
+   "x": 4420,
+   "y": 1956,
+   "size": 7.0
+  },
+  {
+   "kind": "crumb",
+   "level": "strong",
+   "x": 4004,
+   "y": 3708,
+   "size": 12.0
+  },
+  {
+   "kind": "fibre",
+   "level": "weak",
+   "x": 3444,
+   "y": 7108,
+   "size": 90.0
+  },
+  {
+   "kind": "fibre",
+   "level": "middle",
+   "x": 4244,
+   "y": 4292,
+   "size": 130.0
+  },
+  {
+   "kind": "fibre",
+   "level": "strong",
+   "x": 3628,
+   "y": 1100,
+   "size": 190.0
+  },
+  {
+   "kind": "coloured dot",
+   "level": "weak",
+   "x": 2484,
+   "y": 6292,
+   "size": 1.2
+  },
+  {
+   "kind": "coloured dot",
+   "level": "middle",
+   "x": 3676,
+   "y": 6604,
+   "size": 1.8
+  },
+  {
+   "kind": "coloured dot",
+   "level": "strong",
+   "x": 3596,
+   "y": 5052,
+   "size": 2.6
+  },
+  {
+   "kind": "speck on ground",
+   "level": "weak",
+   "x": 1324,
+   "y": 988,
+   "size": 2.0
+  },
+  {
+   "kind": "speck on ground",
+   "level": "middle",
+   "x": 1780,
+   "y": 4196,
+   "size": 4.0
+  },
+  {
+   "kind": "speck on ground",
+   "level": "strong",
+   "x": 692,
+   "y": 7140,
+   "size": 7.0
+  }
+ ]
+}
