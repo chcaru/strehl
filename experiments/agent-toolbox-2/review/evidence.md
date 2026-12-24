@@ -286,3 +286,67 @@ In `evidence/`; builds with `CARGO_INCREMENTAL=0 cargo build --release --locked 
 `close-where.py`, `impostors.py st:0 st:1 jav:0 jav:1`, `impostor-harm.py <png>`, `restoration.py`,
 `alibi-null.py st0 st1 jav0 jav1`, `outline-other.py`, `dye-miss.py`. The head of each says what it reads
 and what would fool it. The dumps and the pictures made from them are not in the repository.
+
+## 13. After the revision
+
+Read: the proposal at f223c0f69 whole, the root's ruling, the lane `impl/qf-hazefloor` at 5bc39f5e7 and the
+haze rule's review, sections 8 to 10. No new probe. **Verdict: fit once the sentences below are changed.** The
+twelve changes are in, and nothing in sections 2, 3, 9 and 10 now claims more than was measured, but for the
+points listed. What still fails is in the new build order.
+
+### The twelve changes
+
+| | State |
+| --- | --- |
+| 1 to 7, 11, 12 | Made, with my figures and their limits |
+| 8 | Made otherwise, by the ruling. No sentence "the first group changes no plate" is needed now |
+| 9 | Made. **My own wording for rule 52 was too narrow**, see point 8 |
+| 10 | Made: the control is there. The decision it belonged to has left the list, by the ruling |
+
+Every figure marked E was compared with the tables here. All are copied right. Two are said without a limit
+that they need (points 6 and 7), and one table row covers a stack that I did not run (point 3).
+
+### What must still change
+
+1. **Step 3 does not stand by itself.** Its Develop socket is "one text for processor and device, with account
+   and hash". The type, the recorder and the printer that make this are built in step 8, and the account in
+   step 11. Develop has no device path at all today (VERIFIED: no compute shader in `strehl-edit` or
+   `strehl-ui`; the one shader in the desktop is the HDR view). And "no estimate has a basis" hides that step 8's
+   share of this work is called weeks.
+2. **The test of steps 3 and 10b cannot stop a useless tool.** "Win on two of three", blind: a tool that does
+   nothing wins by chance in 50 % of cases (DERIVED). Three of three lets 12.5 % through.
+3. **Section 4, "on every stack at hand", is not true.** My 15 crops are of seven animals. The beetle with the
+   false patches is not one of them. The substrate note has two rectangles of it, for the rule without a floor.
+   I also ran the exact rule, and the product folds it in slots. The 97 % is for the rule without its floor.
+4. **Step 2 does not say enough to reach a plate.** It is the right first case, and it is close. But the floor
+   is reached only by an environment variable (VERIFIED: nothing in `strehl-ui` names it), so "switch it off"
+   needs a control that nobody has listed. "A dark animal without the haze round its glints" also hides what its review says: at the worst
+   place the patch falls from 322 to 101 DN, with 28 by default and 43 in the skin; the first jewel beetle's
+   yellow patch is not cured; of eight blocks drawn by lot one shows the gain. "82 to 11" is one beetle, one
+   rectangle.
+5. **Step 1 contradicts itself.** The host refuses "whoever asks", and "a capture started by hand asks nothing
+   new". The host cannot tell his hand from a script that leaves its name out, and section 7 says that an agent
+   running as him can use what he can use. So its own stopping test must fail. "Small" has no basis.
+6. **Section 3.1, "off at up to 1.1 % for these rules"** is from five crops. On the fifteen it is 2.8 %.
+7. **Section 3.2, "seams 1.22 times"** is one rectangle. On the other three it is 1.03 to 1.08.
+8. **Section 9, rule 52.** Fold and gather are not all that changes the kept planes. Decoding, the four-shot
+   assembly, joined highlight frames, placement and noise come before them.
+9. **Step 6's test is one fault and two agents.** Chance decides that. It also has to count the dump's device
+   time on the side of the bench.
+10. **Section 1, "most ideas are first tried from a file".** Not measured, and 3.1 says for which kind.
+11. **Decision 1, "the RAWs can always make it again"**: only while they are kept.
+
+### What the floor's lane has shown so far
+
+It has: both folds bit-equal on made stacks and whole renders with the floor on five subjects (VERIFIED from its
+ledger, its commits and its folder). It has not: a record, a review, a timing, a subject the number was not
+chosen on, a look at native size. Its raw measures on finished masters exist for four subjects (`whole-*.json`;
+the lane's, read here, not checked). Of the rule's fall in error on blocks where the default fails the floor
+keeps 100, 100 and 103 % on the dragonfly and the two scarabs, and **64 % on the new beetle**, with 88 % of the
+fall in light error and 404 blocks worse in light against 336. Most of those blocks are ones that the rule's
+review calls loose, so the lane's own line on firm blocks must decide. It is the one figure to watch.
+
+### Not checked in this pass
+
+Sections 5 to 7 but for the control commands (the names in section 5 exist, VERIFIED) and the keys. The stake
+table agrees with its script's output. Patents and prior art are the other review's.
