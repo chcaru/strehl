@@ -1,0 +1,20 @@
+       blocks | detail: verdicts before, of them same / gone / reversed | light: the same                                      | mean change of e before, after | control, same detail / light
+dfly0    3030 | better  807: 654/146/  7  worse   10:   3/  2/  5    | better  975: 894/ 66/ 15  worse   31:  19/  4/  8    | -0.094 -0.065 | 382 of 807, 571 of 975
+dfly1    1027 | better  590: 508/ 79/  3  worse    4:   1/  2/  1    | better  741: 644/ 84/ 13  worse   11:   7/  0/  4    | -0.222 -0.168 | 326 of 590, 456 of 741
+dfly2     716 | better   75:  47/ 25/  3  worse    3:   2/  1/  0    | better  134: 112/ 17/  5  worse   12:   9/  0/  3    | -0.032 -0.013 | 10 of 75, 36 of 134
+ggs0      825 | better  145:  85/ 60/  0  worse    1:   0/  0/  1    | better  182: 174/  7/  1  worse    2:   0/  1/  1    | -0.056 -0.021 | 23 of 145, 58 of 182
+ggs1      619 | better  283: 231/ 48/  4  worse    0:   0/  0/  0    | better  366: 353/ 11/  2  worse    2:   2/  0/  0    | -0.184 -0.107 | 64 of 283, 148 of 366
+gs0      1019 | better  196:  97/ 90/  9  worse    3:   0/  0/  3    | better  320: 182/125/ 13  worse   53:  26/ 14/ 13    | -0.052 -0.038 | 42 of 196, 109 of 320
+gs1       189 | better   56:  44/ 10/  2  worse    0:   0/  0/  0    | better   76:  75/  1/  0  worse    1:   1/  0/  0    | -0.084 -0.054 | 17 of 56, 20 of 76
+st0      4103 | better  811: 337/446/ 28  worse   28:   0/ 19/  9    | better 1312: 1022/140/150  worse   44:   1/  9/ 34   | -0.070 -0.019 | 169 of 811, 644 of 1312
+st1      1872 | better   12:   1/ 11/  0  worse    0:   0/  0/  0    | better   43:  26/  9/  8  worse    1:   0/  0/  1    | -0.005 +0.001 | 0 of 12, 3 of 43
+all, detail better before:  2975 blocks; after: same  67.4 %, gone  30.8 %, reversed   1.9 %; control same  34.7 %
+all, detail worse  before:    49 blocks; after: same  12.2 %, gone  49.0 %, reversed  38.8 %; control same   2.0 %
+all, light  better before:  4149 blocks; after: same  83.9 %, gone  11.1 %, reversed   5.0 %; control same  49.3 %
+all, light  worse  before:   157 blocks; after: same  41.4 %, gone  17.8 %, reversed  40.8 %; control same  10.8 %
+
+The other way round: blocks whose verdict stands in the finished picture. Did the fold show it?
+detail better after:  1765 blocks; the fold said the same  97.2 %, nothing   1.9 %, the reverse   0.9 %
+detail worse  after:    37 blocks; the fold said the same  21.6 %, nothing  37.8 %, the reverse  40.5 %
+light  better after:  3215 blocks; the fold said the same  97.8 %, nothing   0.9 %, the reverse   1.4 %
+light  worse  after:   252 blocks; the fold said the same  29.0 %, nothing  10.7 %, the reverse  60.3 %

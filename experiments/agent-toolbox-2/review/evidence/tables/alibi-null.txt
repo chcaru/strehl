@@ -1,0 +1,4 @@
+st0 1918 of 4455 wrong | all planes 0.985 | sharp plane alone 1.000 | strict 0.881 | very strict (over 10 planes off) 0.681 | bright within 6 blocks 0.708
+st1 240 of 1997 wrong | all planes 0.966 | sharp plane alone 1.000 | strict 0.783 | very strict (over 10 planes off) 0.662 | bright within 6 blocks 0.522
+jav0 465 of 4019 wrong | all planes 0.987 | sharp plane alone 0.999 | strict 0.781 | very strict (over 10 planes off) 0.656 | bright within 6 blocks 0.724
+jav1 360 of 2535 wrong | all planes 0.963 | sharp plane alone 0.998 | strict 0.770 | very strict (over 10 planes off) 0.644 | bright within 6 blocks 0.663

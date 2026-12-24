@@ -1,0 +1,36 @@
+
+st0: 4455 textured blocks, 2438 right today, 1918 wrong today, 1177 without texture
+   rule    detail  0.85, nearer  4.39: STANDS  | ballot adopts 100 %, second witness 100 % (its mean 0.554, today 0.720) | wrong blocks  944 | moved by over 10 DN and a tenth: textured  683, bare  255
+   copy    detail  0.21, nearer  0.06: refused | ballot adopts 100 %, second witness 100 % (its mean 0.469, today 0.720) | wrong blocks   93 | moved by over 10 DN and a tenth: textured 1226, bare  582
+   top3    detail  0.65, nearer  3.10: STANDS  | ballot adopts 100 %, second witness 100 % (its mean 0.448, today 0.720) | wrong blocks  101 | moved by over 10 DN and a tenth: textured 1230, bare  585
+   hedge   detail  0.63, nearer  2.37: STANDS  | ballot adopts 100 %, second witness 100 % (its mean 0.571, today 0.720) | wrong blocks 1361 | moved by over 10 DN and a tenth: textured  618, bare  281
+   veil    detail  1.58, nearer  8.77: refused | ballot adopts   0 %, second witness  40 % (its mean 0.720, today 0.720) | wrong blocks 1987 | moved by over 10 DN and a tenth: textured    0, bare 1156
+   worse   detail  2.20, nearer 12.79: refused | ballot adopts   3 %, second witness  99 % (its mean 0.495, today 0.720) | wrong blocks 2389 | moved by over 10 DN and a tenth: textured 1485, bare    0
+   dull    detail  2.37, nearer 18.28: refused | ballot adopts   5 %, second witness   0 % (its mean 0.812, today 0.720) | wrong blocks 2387 | moved by over 10 DN and a tenth: textured  744, bare   17
+
+st1: 1997 textured blocks, 1703 right today, 240 wrong today, 83 without texture
+   rule    detail  0.95, nearer  2.45: STANDS  | ballot adopts 100 %, second witness 100 % (its mean 0.508, today 0.523) | wrong blocks  181 | moved by over 10 DN and a tenth: textured    3, bare    0
+   copy    detail  0.19, nearer  0.01: refused | ballot adopts 100 %, second witness 100 % (its mean 0.447, today 0.523) | wrong blocks    3 | moved by over 10 DN and a tenth: textured   77, bare   13
+   top3    detail  0.72, nearer  1.66: STANDS  | ballot adopts  91 %, second witness 100 % (its mean 0.424, today 0.523) | wrong blocks    3 | moved by over 10 DN and a tenth: textured   79, bare   13
+   hedge   detail  0.63, nearer  1.06: STANDS  | ballot adopts 100 %, second witness 100 % (its mean 0.481, today 0.523) | wrong blocks   80 | moved by over 10 DN and a tenth: textured   28, bare    7
+   veil    detail  1.23, nearer  3.38: refused | ballot adopts   0 %, second witness  20 % (its mean 0.524, today 0.523) | wrong blocks  249 | moved by over 10 DN and a tenth: textured    0, bare   79
+   worse   detail  1.82, nearer  4.35: refused | ballot adopts   0 %, second witness  50 % (its mean 0.520, today 0.523) | wrong blocks  428 | moved by over 10 DN and a tenth: textured  232, bare    0
+   dull    detail  2.23, nearer  7.83: refused | ballot adopts   0 %, second witness   4 % (its mean 0.543, today 0.523) | wrong blocks  428 | moved by over 10 DN and a tenth: textured  171, bare    4
+
+jav0: 4019 textured blocks, 3222 right today, 465 wrong today, 125 without texture
+   rule    detail  0.95, nearer  1.57: STANDS  | ballot adopts 100 %, second witness  94 % (its mean 0.584, today 0.616) | wrong blocks  210 | moved by over 10 DN and a tenth: textured   75, bare    6
+   copy    detail  0.19, nearer  0.03: refused | ballot adopts 100 %, second witness  94 % (its mean 0.563, today 0.616) | wrong blocks    5 | moved by over 10 DN and a tenth: textured  105, bare   29
+   top3    detail  0.86, nearer  1.56: STANDS  | ballot adopts  94 %, second witness  98 % (its mean 0.538, today 0.616) | wrong blocks    5 | moved by over 10 DN and a tenth: textured  106, bare   32
+   hedge   detail  0.63, nearer  0.70: STANDS  | ballot adopts 100 %, second witness  94 % (its mean 0.581, today 0.616) | wrong blocks  245 | moved by over 10 DN and a tenth: textured   22, bare   10
+   veil    detail  1.12, nearer  1.86: refused | ballot adopts   0 %, second witness  40 % (its mean 0.616, today 0.616) | wrong blocks  476 | moved by over 10 DN and a tenth: textured    0, bare  120
+   worse   detail  1.62, nearer  2.97: refused | ballot adopts   0 %, second witness  43 % (its mean 0.606, today 0.616) | wrong blocks  945 | moved by over 10 DN and a tenth: textured  437, bare    0
+   dull    detail  1.47, nearer  2.22: refused | ballot adopts   0 %, second witness  34 % (its mean 0.620, today 0.616) | wrong blocks  592 | moved by over 10 DN and a tenth: textured  116, bare    1
+
+jav1: 2535 textured blocks, 2007 right today, 360 wrong today, 825 without texture
+   rule    detail  0.95, nearer  2.39: STANDS  | ballot adopts  97 %, second witness  90 % (its mean 0.598, today 0.634) | wrong blocks  167 | moved by over 10 DN and a tenth: textured   97, bare   22
+   copy    detail  0.22, nearer  0.06: refused | ballot adopts 100 %, second witness  94 % (its mean 0.566, today 0.634) | wrong blocks   12 | moved by over 10 DN and a tenth: textured  149, bare   79
+   top3    detail  0.85, nearer  2.71: STANDS  | ballot adopts  91 %, second witness 100 % (its mean 0.541, today 0.634) | wrong blocks   17 | moved by over 10 DN and a tenth: textured  153, bare   77
+   hedge   detail  0.63, nearer  1.06: STANDS  | ballot adopts 100 %, second witness  96 % (its mean 0.592, today 0.634) | wrong blocks  209 | moved by over 10 DN and a tenth: textured   49, bare   20
+   veil    detail  1.18, nearer  2.97: refused | ballot adopts   0 %, second witness  53 % (its mean 0.634, today 0.634) | wrong blocks  374 | moved by over 10 DN and a tenth: textured    0, bare  152
+   worse   detail  1.66, nearer  4.85: refused | ballot adopts   0 %, second witness  35 % (its mean 0.632, today 0.634) | wrong blocks  632 | moved by over 10 DN and a tenth: textured  373, bare    0
+   dull    detail  1.46, nearer  3.55: refused | ballot adopts   0 %, second witness  42 % (its mean 0.644, today 0.634) | wrong blocks  448 | moved by over 10 DN and a tenth: textured   98, bare    0

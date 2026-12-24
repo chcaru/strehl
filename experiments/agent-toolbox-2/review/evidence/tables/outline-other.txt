@@ -1,0 +1,2 @@
+second beetle | seven frames cover 0.663 | its own rule: covers 0.669, agreement 0.990, sides 8 | Otsu on detail: covers 0.643, agreement 0.969, sides 8 | light alone: covers 0.706, agreement 0.930, sides 10 | spread over planes: covers 0.650, agreement 0.978, sides 8
+first beetle | seven frames cover 0.718 | its own rule: covers 0.764, agreement 0.940, sides 5 | Otsu on detail: covers 0.683, agreement 0.913, sides 10 | light alone: covers 0.753, agreement 0.810, sides 7 | spread over planes: covers 0.689, agreement 0.918, sides 11
