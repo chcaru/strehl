@@ -185,7 +185,6 @@ hold two captured feet." It stands on P2 and on `outline`.
 **Section 14, the judges:** "A drawn part cannot be scored by likeness to the lost one: no hair is the same
 hair. The best foot scored like the true one moved by 30 px. Ask an eye that is not told which is which, and
 have it look at pose, light and shape one by one."
-
 **Cut to make room:** the third bullet of "Draw", replaced above, and the comment "every covered crumb is
 drawn".
 
@@ -198,5 +197,4 @@ beyond "blemishes" goes to an agent's own script, where no hand can touch it aft
   a shell under one lamp, may fail at the edge or in the light. UNTRIED.
 - The joints were read by eye, once. The method is known work (moving least squares, Schaefer 2006, from
   memory).
-- Whether the owner likes a posed animal is unknown. The files for him: `completed-2400.jpg` and
-  `posed-2400.jpg`.
+- Whether the owner likes a posed animal is unknown. For him: `completed-2400.jpg`, `posed-2400.jpg`.
