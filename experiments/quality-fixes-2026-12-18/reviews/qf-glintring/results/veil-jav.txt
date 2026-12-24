@@ -1,0 +1,2 @@
+jav median of the zone glints 2561 | ring/default [1.    1.018 1.063] | default/plane [0.856 0.932 0.999] | ring/plane [0.887 0.95  1.026] | next plane/plane [1.141 1.328 1.704] | ring nearer 80 %
+jav its darkest fifth glints 2561 | ring/default [1.    1.014 1.055] | default/plane [0.832 0.929 1.04 ] | ring/plane [0.856 0.946 1.06 ] | next plane/plane [1.173 1.376 1.723] | ring nearer 73 %

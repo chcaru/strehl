@@ -1,0 +1,21 @@
+gs against plane
+   ring brighter by  1- 3 L*: px   79743 at 1369 glints | ring nearer  48.2 % | mean |off| default  3.10 ring  3.13 | mean off default  -1.35 ring  +0.42
+   ring brighter by  3- 6 L*: px   37046 at 1104 glints | ring nearer  61.0 % | mean |off| default  5.09 ring  4.19 | mean off default  -4.06 ring  +0.19
+   ring brighter by  6-12 L*: px   25677 at  899 glints | ring nearer  75.4 % | mean |off| default  8.94 ring  5.05 | mean off default  -8.53 ring  -0.08
+   ring brighter by 12-99 L*: px   14416 at  631 glints | ring nearer  90.0 % | mean |off| default 18.25 ring  5.54 | mean off default -18.15 ring  -0.28
+   ring darker   by  1- 3 L*: px   14732 at  885 glints | ring nearer  91.1 % | mean |off| default  8.53 ring  7.12 | mean off default  +7.35 ring  +5.64
+   ring darker   by  3- 6 L*: px    3800 at  515 glints | ring nearer  93.3 % | mean |off| default 10.51 ring  7.01 | mean off default  +9.55 ring  +5.50
+   ring darker   by  6-12 L*: px     848 at  231 glints | ring nearer  95.6 % | mean |off| default 12.81 ring  5.92 | mean off default +11.89 ring  +4.23
+   colour distance where they differ by over 3 L*: default 9.70 ring 6.39
+gs against next
+   ring brighter by  1- 3 L*: px   79743 at 1369 glints | ring nearer  73.3 % | mean |off| default  4.71 ring  3.88 | mean off default  -3.62 ring  -1.85
+   ring brighter by  3- 6 L*: px   37046 at 1104 glints | ring nearer  81.1 % | mean |off| default  8.06 ring  5.49 | mean off default  -7.39 ring  -3.14
+   ring brighter by  6-12 L*: px   25677 at  899 glints | ring nearer  89.2 % | mean |off| default 13.09 ring  6.79 | mean off default -12.84 ring  -4.39
+   ring brighter by 12-99 L*: px   14416 at  631 glints | ring nearer  95.9 % | mean |off| default 21.98 ring  6.84 | mean off default -21.92 ring  -4.05
+   ring darker   by  1- 3 L*: px   14732 at  885 glints | ring nearer  64.4 % | mean |off| default  7.00 ring  6.51 | mean off default  +3.32 ring  +1.62
+   ring darker   by  3- 6 L*: px    3800 at  515 glints | ring nearer  66.2 % | mean |off| default  8.02 ring  6.74 | mean off default  +4.67 ring  +0.62
+   ring darker   by  6-12 L*: px     848 at  231 glints | ring nearer  73.5 % | mean |off| default  9.09 ring  5.70 | mean off default  +7.09 ring  -0.57
+   colour distance where they differ by over 3 L*: default 12.28 ring 7.38
+glints where the ring is further from the plane (sum over 20 L* px): 130 nearer: 786 of 1623
+worst for the ring: [(5631, 3448, 1237), (5032, 3710, 912), (6056, 3489, 794), (5447, 3659, 786), (5416, 3270, 756), (5655, 3304, 723), (6334, 3052, 697), (6160, 3197, 677), (5024, 3280, 663), (4958, 4228, 644), (6119, 3264, 634), (6393, 3367, 604)]
+best: [(6041, 3565, -3102), (4642, 2166, -3051), (2963, 4840, -2911), (6345, 4148, -2895), (5816, 3959, -2655), (6927, 2807, -2642)]

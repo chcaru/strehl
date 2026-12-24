@@ -1,0 +1,2 @@
+sternB median of the zone glints 2923 | ring/default [1.003 1.028 1.083] | default/plane [0.813 0.919 0.984] | ring/plane [0.861 0.951 1.013] | next plane/plane [0.992 1.059 1.137] | ring nearer 89 %
+sternB its darkest fifth glints 2923 | ring/default [1.001 1.023 1.07 ] | default/plane [0.813 0.929 1.014] | ring/plane [0.846 0.955 1.041] | next plane/plane [0.984 1.066 1.155] | ring nearer 78 %

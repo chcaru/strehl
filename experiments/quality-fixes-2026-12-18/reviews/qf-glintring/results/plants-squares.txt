@@ -1,0 +1,9 @@
+no plant: found 0 of 300
+square  edge ramp 0 px | found % at a height of 0.2 0.35 0.6 1 2 5 x the level beside it:    0    0    2   29   78   97
+square  edge ramp 1 px | found % at a height of 0.2 0.35 0.6 1 2 5 x the level beside it:    0    0    2   29   78   97
+square  edge ramp 2 px | found % at a height of 0.2 0.35 0.6 1 2 5 x the level beside it:    0    0    0    0    0   55
+square  edge ramp 3 px | found % at a height of 0.2 0.35 0.6 1 2 5 x the level beside it:    0    0    0    0    4   73
+disc    edge ramp 0 px | found % at a height of 0.2 0.35 0.6 1 2 5 x the level beside it:    0    0    0    0    0    0
+disc    edge ramp 1 px | found % at a height of 0.2 0.35 0.6 1 2 5 x the level beside it:    0    0    0    0    0    0
+disc    edge ramp 2 px | found % at a height of 0.2 0.35 0.6 1 2 5 x the level beside it:    0    0    0    0    0    0
+disc    edge ramp 3 px | found % at a height of 0.2 0.35 0.6 1 2 5 x the level beside it:    0    0    0    0    0    0

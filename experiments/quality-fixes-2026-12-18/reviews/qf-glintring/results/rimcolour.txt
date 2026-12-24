@@ -1,0 +1,18 @@
+sternB blurred colour differs by 3-8: px 64195 | both nearer the plane 51 %, the plane two on 53 % | mean distance ring 7.5 both 7.4 | light there both-ring +0.09, plane-ring -0.19
+sternB blurred colour differs by 8-20: px 3223 | both nearer the plane 57 %, the plane two on 52 % | mean distance ring 10.9 both 9.7 | light there both-ring -0.16, plane-ring -0.74
+sternB blurred colour differs by 20-999: px 55 | both nearer the plane 89 %, the plane two on 58 % | mean distance ring 27.9 both 14.1 | light there both-ring -2.09, plane-ring -1.75
+sternB px by px colour differs by 3-8: px 103880 | both nearer the plane 56 %, the plane two on 55 % | mean distance ring 9.3 both 8.8 | light there both-ring +0.04, plane-ring -0.28
+sternB px by px colour differs by 8-20: px 40216 | both nearer the plane 59 %, the plane two on 57 % | mean distance ring 12.2 both 10.7 | light there both-ring +0.19, plane-ring -0.52
+sternB px by px colour differs by 20-999: px 2300 | both nearer the plane 67 %, the plane two on 53 % | mean distance ring 22.3 both 15.9 | light there both-ring -0.40, plane-ring -1.30
+jav blurred colour differs by 3-8: px 130568 | both nearer the plane 41 %, the plane two on 42 % | mean distance ring 17.8 both 18.5 | light there both-ring +0.14, plane-ring -0.96
+jav blurred colour differs by 8-20: px 28058 | both nearer the plane 36 %, the plane two on 37 % | mean distance ring 22.1 both 24.3 | light there both-ring +0.04, plane-ring -2.63
+jav blurred colour differs by 20-999: px 323 | both nearer the plane 35 %, the plane two on 37 % | mean distance ring 28.9 both 33.4 | light there both-ring -0.06, plane-ring -4.37
+jav px by px colour differs by 3-8: px 117986 | both nearer the plane 46 %, the plane two on 41 % | mean distance ring 19.4 both 19.7 | light there both-ring +0.04, plane-ring -0.10
+jav px by px colour differs by 8-20: px 86689 | both nearer the plane 40 %, the plane two on 38 % | mean distance ring 23.0 both 24.9 | light there both-ring +0.16, plane-ring -1.45
+jav px by px colour differs by 20-999: px 13949 | both nearer the plane 35 %, the plane two on 31 % | mean distance ring 29.1 both 34.5 | light there both-ring -0.12, plane-ring -3.72
+gs blurred colour differs by 3-8: px 71310 | both nearer the plane 57 %, the plane two on 53 % | mean distance ring 6.8 both 6.2 | light there both-ring +0.15, plane-ring -1.81
+gs blurred colour differs by 8-20: px 8406 | both nearer the plane 66 %, the plane two on 60 % | mean distance ring 11.0 both 8.4 | light there both-ring +0.04, plane-ring -1.97
+gs blurred colour differs by 20-999: px 269 | both nearer the plane 42 %, the plane two on 36 % | mean distance ring 16.1 both 20.3 | light there both-ring -2.66, plane-ring -2.73
+gs px by px colour differs by 3-8: px 94510 | both nearer the plane 57 %, the plane two on 53 % | mean distance ring 8.6 both 8.0 | light there both-ring -0.09, plane-ring -1.91
+gs px by px colour differs by 8-20: px 40752 | both nearer the plane 58 %, the plane two on 52 % | mean distance ring 12.3 both 10.9 | light there both-ring +0.09, plane-ring -2.42
+gs px by px colour differs by 20-999: px 5888 | both nearer the plane 60 %, the plane two on 51 % | mean distance ring 22.5 both 18.4 | light there both-ring -1.06, plane-ring -3.82

@@ -1,0 +1,8 @@
+the same glint with a 9 px pale square outline (red)       candidates  1 outlined 1 ok [{'x': 80, 'y': 80, 'box': [76, 76, 9, 9], 'score': 0.426, 'channel': 'R', 'peak': 6.084, 'times_body': 75.0}]
+the same glint with a 12 px pale square outline (red)      candidates  1 outlined 1 ok [{'x': 80, 'y': 80, 'box': [74, 74, 12, 12], 'score': 0.476, 'channel': 'R', 'peak': 6.084, 'times_body': 75.0}]
+a real straight edge with a bright rim on one side         candidates  0 outlined 0 ok []
+a hot pixel                                                candidates  1 outlined 0 ok []
+a hot quad                                                 candidates  4 outlined 0 ok []
+a round flat disc of light, 10 px, no rim                  candidates  1 outlined 0 ok []
+a filled square of light, no rim (a real facet)            candidates  4 outlined 0 ok []
+controls PASS

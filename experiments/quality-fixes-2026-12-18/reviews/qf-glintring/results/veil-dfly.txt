@@ -1,0 +1,2 @@
+dfly median of the zone glints 2695 | ring/default [1.01  1.066 1.245] | default/plane [0.739 0.906 0.999] | ring/plane [0.872 0.973 1.058] | next plane/plane [1.033 1.108 1.233] | ring nearer 83 %
+dfly its darkest fifth glints 2695 | ring/default [1.009 1.056 1.209] | default/plane [0.728 0.914 1.013] | ring/plane [0.844 0.973 1.065] | next plane/plane [1.041 1.126 1.263] | ring nearer 79 %

@@ -1,0 +1,1 @@
+python detect.py count, the butterfly: default 309 outlined of 23557 glints, ring 253 of 24897

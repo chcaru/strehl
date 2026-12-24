@@ -1,0 +1,5 @@
+bfly ('hit', 'default') clear 1 soft 1 of 20
+bfly ('hit', 'ring') clear 0 soft 2 of 20
+bfly ('other', 'default') clear 0 soft 0 of 40
+bfly ('other', 'ring') clear 0 soft 1 of 40
+ring, called square: [(31, [7947, 1031]), (53, [4236, 3185]), (116, [5666, 906])]

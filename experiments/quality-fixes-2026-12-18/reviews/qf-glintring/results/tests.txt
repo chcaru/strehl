@@ -1,0 +1,25 @@
+layer tests, good exit 0 | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 2.26s | failed: [] | 3 s
+layer tests, wider exit 0 | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 7.08s | failed: [] | 7 s
+layer tests, narrower exit 101 | test result: FAILED. 14 passed; 3 failed; 0 ignored; 0 measured; 801 filtered out; finished in 4.82s | failed: ['light_conservation_refuses_a_layer_brighter_than_the_election', 'the_brightness_test_keeps_sheen_out', 'the_core_needs_the_elections_own_light'] | 5 s
+layer tests, light exit 0 | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 5.71s | failed: [] | 6 s
+layer tests, shifted exit 0 | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 8.53s | failed: [] | 8 s
+layer tests, host exit 101 | test result: FAILED. 15 passed; 2 failed; 0 ignored; 0 measured; 801 filtered out; finished in 7.14s | failed: ['adding_prepared_weights_equals_adding_the_frame', 'the_measured_rim_is_the_same_on_either_fold'] | 7 s
+layer tests, device exit 101 | test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 801 filtered out; finished in 6.24s | failed: ['the_measured_rim_is_the_same_on_either_fold'] | 7 s
+layer tests, word exit 0 | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 6.37s | failed: [] | 7 s
+layer tests, default exit 0 | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 801 filtered out; finished in 6.67s | failed: [] | 7 s
+strehl-gpu convolve exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s | failed: [] | 1 s
+strehl-gpu convolve-lost exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.84s | failed: [] | 5 s
+strehl-gpu fold exit 0 | test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.74s | failed: [] | 47 s
+strehl-gpu fold-lost exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.76s | failed: [] | 20 s
+strehl-gpu graphics-error exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s | failed: [] | 2 s
+strehl-gpu group-check exit 0 | test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 6.18s | failed: [] | 7 s
+strehl-gpu group-check-faults exit 0 | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.51s | failed: [] | 6 s
+strehl-gpu group-check-lost exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.39s | failed: [] | 4 s
+strehl-gpu probe-noise exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.54s | failed: [] | 13 s
+strehl-gpu probe-sums exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.93s | failed: [] | 4 s
+strehl-gpu relative-evidence-fuzz exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.53s | failed: [] | 27 s
+strehl-gpu room exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.48s | failed: [] | 0 s
+strehl-gpu screen-census exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.72s | failed: [] | 5 s
+strehl-gpu self-test exit 0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.96s | failed: [] | 3 s
+strehl-gpu support exit 0 | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.60s | failed: [] | 6 s
+strehl-gpu timing not run (timings)

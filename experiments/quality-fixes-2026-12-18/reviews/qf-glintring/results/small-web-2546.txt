@@ -1,0 +1,9 @@
+sternA at 2546 | px differing by over 2, 5, 10 L*: 18370 5062 1017 of 4320562 | of those over 2, brighter with the ring 100 % | mean +0.037
+sternB at 2546 | px differing by over 2, 5, 10 L*: 11139 2145 240 of 4320562 | of those over 2, brighter with the ring 100 % | mean +0.028
+jav at 2546 | px differing by over 2, 5, 10 L*: 2357 563 161 of 4320562 | of those over 2, brighter with the ring 99 % | mean +0.011
+dfly at 2546 | px differing by over 2, 5, 10 L*: 16815 6297 2177 of 4320562 | of those over 2, brighter with the ring 98 % | mean +0.033
+ggs at 2546 | px differing by over 2, 5, 10 L*: 6241 2172 595 of 4320562 | of those over 2, brighter with the ring 99 % | mean +0.011
+gs at 2546 | px differing by over 2, 5, 10 L*: 44110 17491 5544 of 4320562 | of those over 2, brighter with the ring 97 % | mean +0.073
+gw at 2546 | px differing by over 2, 5, 10 L*: 3685 566 85 of 4320562 | of those over 2, brighter with the ring 100 % | mean +0.008
+n11 at 2546 | px differing by over 2, 5, 10 L*: 6028 1516 229 of 4320562 | of those over 2, brighter with the ring 100 % | mean +0.008
+bfly at 2546 | px differing by over 2, 5, 10 L*: 65036 14451 2049 of 4320562 | of those over 2, brighter with the ring 100 % | mean +0.100

@@ -1,0 +1,6 @@
+dfly glints 1779
+  default                  glow >3:   0.7 %  >6:   0.4 %  >10:  0.2 % | cut >3:   9.1 %  >6:   4.5 % >10:  2.5 % | mean dL by zone [-0.78 -0.69 -0.32] | median |dL| [0.13 0.06 0.02] | colour >6:  7.6 %
+  ring                     glow >3:   1.8 %  >6:   0.8 %  >10:  0.2 % | cut >3:   3.8 %  >6:   2.0 % >10:  0.9 % | mean dL by zone [ 0.04 -0.2  -0.22] | median |dL| [0.17 0.05 0.02] | colour >6:  5.5 %
+  both                     glow >3:   1.7 %  >6:   0.8 %  >10:  0.2 % | cut >3:   3.8 %  >6:   2.0 % >10:  0.9 % | mean dL by zone [ 0.04 -0.2  -0.22] | median |dL| [0.17 0.05 0.02] | colour >6:  5.3 %
+  next plane (null)        glow >3:   4.3 %  >6:   1.2 %  >10:  0.1 % | cut >3:   0.4 %  >6:   0.2 % >10:  0.1 % | mean dL by zone [0.38 0.31 0.12] | median |dL| [0.12 0.04 0.01] | colour >6:  5.1 %
+  false glow (must fail)   glow >3:   1.3 %  >6:   0.3 %  >10:  0.0 % | cut >3:   0.0 %  >6:   0.0 % >10:  0.0 % | mean dL by zone [0.38 0.22 0.08] | median |dL| [0.13 0.03 0.  ] | colour >6:  0.2 %

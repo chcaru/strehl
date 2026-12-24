@@ -1,0 +1,2 @@
+gs median of the zone glints 3305 | ring/default [1.    1.056 1.244] | default/plane [0.747 1.024 1.382] | ring/plane [0.892 1.108 1.436] | next plane/plane [1.03  1.185 1.404] | ring nearer 39 %
+gs its darkest fifth glints 3305 | ring/default [1.002 1.051 1.198] | default/plane [0.78  1.026 1.433] | ring/plane [0.898 1.098 1.505] | next plane/plane [1.029 1.166 1.36 ] | ring nearer 37 %

@@ -1,0 +1,15 @@
+sternA ('hit', 'default') clear 12 soft 2 of 20
+sternA ('hit', 'ring') clear 0 soft 1 of 20
+sternA ('other', 'default') clear 1 soft 0 of 40
+sternA ('other', 'ring') clear 0 soft 0 of 40
+ring, called square: [(89, [6463, 3293])]
+gs ('hit', 'default') clear 5 soft 0 of 20
+gs ('hit', 'ring') clear 0 soft 2 of 20
+gs ('other', 'default') clear 0 soft 3 of 40
+gs ('other', 'ring') clear 0 soft 1 of 40
+ring, called square: [(53, [5013, 4137]), (58, [4644, 2209]), (113, [5662, 3035])]
+dfly ('hit', 'default') clear 5 soft 4 of 20
+dfly ('hit', 'ring') clear 0 soft 2 of 20
+dfly ('other', 'default') clear 0 soft 0 of 40
+dfly ('other', 'ring') clear 0 soft 0 of 40
+ring, called square: [(48, [3578, 1664]), (89, [6034, 2603])]

@@ -1,0 +1,6 @@
+n11 glints 445
+  default                  glow >3:   2.5 %  >6:   0.0 %  >10:  0.0 % | cut >3:  30.8 %  >6:   7.0 % >10:  2.0 % | mean dL by zone [-1.74 -1.39 -1.13] | median |dL| [1.76 1.49 1.25] | colour >6: 47.2 %
+  ring                     glow >3:   4.9 %  >6:   0.0 %  >10:  0.0 % | cut >3:  10.6 %  >6:   2.2 % >10:  0.9 % | mean dL by zone [ 0.18 -0.79 -0.97] | median |dL| [0.93 0.98 1.13] | colour >6: 41.3 %
+  both                     glow >3:   4.0 %  >6:   0.0 %  >10:  0.0 % | cut >3:  10.8 %  >6:   2.5 % >10:  0.9 % | mean dL by zone [ 0.1  -0.8  -0.97] | median |dL| [0.92 0.98 1.13] | colour >6: 39.3 %
+  next plane (null)        glow >3:  15.7 %  >6:   2.0 %  >10:  0.0 % | cut >3:   4.5 %  >6:   0.0 % >10:  0.0 % | mean dL by zone [1.17 0.56 0.3 ] | median |dL| [1.52 0.85 0.59] | colour >6:  9.9 %
+  false glow (must fail)   glow >3:  13.9 %  >6:   0.7 %  >10:  0.0 % | cut >3:   0.0 %  >6:   0.0 % >10:  0.0 % | mean dL by zone [1.83 1.09 0.47] | median |dL| [1.63 0.94 0.41] | colour >6:  3.8 %
