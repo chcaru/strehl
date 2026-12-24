@@ -1,0 +1,323 @@
+Printed by the programs named, joined by hand; nothing edited. bf56, bf80: the butterfly at f/5.6, f/8. w, x: the weevil, rounds 1 and 2.
+
+=== plant.py (T1, T2). The first runs fitted 30 glints at once, the later ones two or three groups of 8 to 12
+double 0: S 1.000 | coma y +0.0001 x -0.0001 | trefoil +0.000 -0.000 | spherical -0.000 -0.000 | fc 0.793 c 0.1952 | explained 0.999 loss 1 | tilt mean y -0.11 sd 0.23
+double 1: S 1.000 | coma y +0.0003 x +0.0001 | trefoil -0.000 +0.000 | spherical -0.000 -0.000 | fc 0.788 c 0.1944 | explained 0.999 loss 1 | tilt mean y +0.02 sd 0.21
+double 2: S 1.000 | coma y -0.0003 x -0.0001 | trefoil +0.000 +0.000 | spherical +0.000 +0.000 | fc 0.787 c 0.1943 | explained 0.998 loss 1 | tilt mean y +0.06 sd 0.38
+double: planted 80, among all 853 picks 77, among the first 60 picks 43; fitted 30; 45 s
+double: planted 80, among all 853 picks 77, among the first 60 picks 43; fitted 24; 63 s
+edge 0: S 1.000 | coma y +0.0002 x +0.0005 | trefoil +0.000 -0.000 | spherical -0.000 -0.000 | fc 0.777 c 0.1936 | explained 0.993 loss 8 | tilt mean y -0.30 sd 0.71
+edge 1: S 1.000 | coma y +0.0006 x +0.0003 | trefoil -0.000 -0.000 | spherical -0.000 -0.000 | fc 0.780 c 0.1933 | explained 0.991 loss 9 | tilt mean y -0.13 sd 0.56
+edge 2: S 1.000 | coma y -0.0002 x +0.0001 | trefoil +0.000 +0.000 | spherical +0.000 -0.000 | fc 0.782 c 0.1933 | explained 0.993 loss 8 | tilt mean y -0.01 sd 0.14
+edge: planted 80, among all 855 picks 78, among the first 60 picks 41; fitted 24; 56 s
+even: planted 80, among all 854 picks 77, among the first 60 picks 43; fitted 30; 63 s
+even: S 1.000 | coma y -0.0001 x -0.0001 | trefoil -0.000 -0.000 | spherical -0.000 -0.000 | fc 0.771 c 0.1911 | explained 0.997 loss 3 | tilt mean y +0.00 sd 0.01
+known 0: S 0.602 | coma y -0.1057 x -0.0103 | trefoil +0.000 +0.013 | spherical +0.035 +0.016 | fc 0.799 c 0.1967 | explained 0.998 loss 1 | tilt mean y +0.01 sd 0.10
+known 1: S 0.598 | coma y -0.1064 x -0.0100 | trefoil +0.000 +0.013 | spherical +0.035 +0.016 | fc 0.792 c 0.1955 | explained 0.998 loss 1 | tilt mean y -0.01 sd 0.18
+known: planted 80, among all 854 picks 77, among the first 60 picks 38; fitted 24; 37 s
+knownedge 0: S 0.611 | coma y -0.1039 x -0.0097 | trefoil +0.001 +0.014 | spherical +0.035 +0.017 | fc 0.796 c 0.1964 | explained 0.996 loss 2 | tilt mean y +0.07 sd 0.14
+knownedge 1: S 0.609 | coma y -0.1040 x -0.0097 | trefoil +0.004 +0.013 | spherical +0.035 +0.017 | fc 0.795 c 0.1965 | explained 0.995 loss 3 | tilt mean y -0.01 sd 0.24
+knownedge 2: S 0.615 | coma y -0.1029 x -0.0107 | trefoil +0.003 +0.013 | spherical +0.035 +0.017 | fc 0.797 c 0.1968 | explained 0.995 loss 3 | tilt mean y -0.01 sd 0.16
+knownedge: planted 80, among all 854 picks 77, among the first 60 picks 36; fitted 24; 30 s
+mirrorcubic: planted 80, among all 856 picks 77, among the first 60 picks 40; fitted 30; 63 s
+mirrorcubic: S 0.992 | coma y +0.0016 x +0.0099 | trefoil -0.006 +0.008 | spherical -0.000 -0.000 | fc 0.795 c 0.1954 | explained 0.946 loss 44 | tilt mean y -0.05 sd 0.23
+misplaced 0: S 1.000 | coma y -0.0003 x +0.0003 | trefoil +0.000 +0.000 | spherical +0.000 +0.000 | fc 0.787 c 0.1944 | explained 0.993 loss 5 | tilt mean y +0.01 sd 0.23
+misplaced 1: S 1.000 | coma y +0.0001 x -0.0005 | trefoil +0.000 +0.000 | spherical +0.000 -0.000 | fc 0.808 c 0.1981 | explained 0.994 loss 6 | tilt mean y -0.00 sd 0.18
+misplaced 2: S 1.000 | coma y -0.0002 x +0.0000 | trefoil +0.000 -0.000 | spherical -0.000 -0.000 | fc 0.780 c 0.1935 | explained 0.994 loss 7 | tilt mean y +0.09 sd 0.21
+misplaced: planted 80, among all 857 picks 78, among the first 60 picks 41; fitted 24; 30 s
+patchy 0: S 1.000 | coma y +0.0004 x +0.0005 | trefoil +0.000 -0.000 | spherical -0.000 -0.000 | fc 0.839 c 0.2022 | explained 0.987 loss 11 | tilt mean y +0.01 sd 0.19
+patchy 1: S 1.000 | coma y +0.0004 x -0.0001 | trefoil -0.000 -0.000 | spherical +0.000 +0.000 | fc 0.840 c 0.2018 | explained 0.980 loss 13 | tilt mean y +0.07 sd 0.19
+patchy: planted 80, among all 855 picks 80, among the first 60 picks 42; fitted 24; 53 s
+sharededge 0: S 1.000 | coma y +0.0002 x +0.0002 | trefoil -0.000 -0.000 | spherical +0.000 -0.000 | fc 0.777 c 0.1930 | explained 0.993 loss 8 | tilt mean y +0.01 sd 0.19
+sharededge 1: S 1.000 | coma y +0.0003 x +0.0001 | trefoil -0.000 -0.000 | spherical -0.000 +0.000 | fc 0.771 c 0.1916 | explained 0.992 loss 8 | tilt mean y +0.02 sd 0.18
+sharededge: planted 80, among all 856 picks 78, among the first 60 picks 41; fitted 24; 53 s
+sharedtilt 0: S 1.000 | coma y -0.0001 x +0.0000 | trefoil +0.000 +0.000 | spherical +0.000 +0.000 | fc 0.791 c 0.1949 | explained 0.999 loss 1 | tilt mean y +0.07 sd 0.17
+sharedtilt 1: S 1.000 | coma y +0.0002 x -0.0000 | trefoil -0.000 +0.000 | spherical +0.000 +0.000 | fc 0.788 c 0.1943 | explained 0.999 loss 1 | tilt mean y +0.02 sd 0.11
+sharedtilt 2: S 1.000 | coma y -0.0001 x +0.0001 | trefoil +0.000 -0.000 | spherical -0.000 -0.000 | fc 0.791 c 0.1950 | explained 0.998 loss 2 | tilt mean y -0.10 sd 0.07
+sharedtilt: planted 80, among all 854 picks 77, among the first 60 picks 43; fitted 30; 44 s
+sharedtilt: planted 80, among all 854 picks 77, among the first 60 picks 43; fitted 24; 63 s
+sharedtilt2 0: S 1.000 | coma y +0.0002 x +0.0004 | trefoil -0.000 +0.000 | spherical -0.000 -0.000 | fc 0.791 c 0.1948 | explained 0.999 loss 1 | tilt mean y +0.04 sd 0.17
+sharedtilt2 1: S 1.000 | coma y +0.0000 x -0.0002 | trefoil -0.001 +0.000 | spherical +0.000 +0.000 | fc 0.791 c 0.1948 | explained 0.999 loss 1 | tilt mean y -0.01 sd 0.12
+sharedtilt2 2: S 1.000 | coma y -0.0002 x +0.0001 | trefoil +0.001 -0.000 | spherical -0.000 -0.000 | fc 0.798 c 0.1961 | explained 0.998 loss 2 | tilt mean y -0.06 sd 0.11
+sharedtilt2: planted 80, among all 854 picks 77, among the first 60 picks 43; fitted 24; 56 s
+tail 0: S 1.000 | coma y -0.0003 x -0.0000 | trefoil -0.000 -0.000 | spherical +0.000 -0.000 | fc 0.787 c 0.1945 | explained 0.999 loss 1 | tilt mean y +0.15 sd 0.21
+tail 1: S 1.000 | coma y +0.0007 x +0.0001 | trefoil -0.000 +0.000 | spherical -0.000 -0.000 | fc 0.790 c 0.1949 | explained 0.999 loss 1 | tilt mean y +0.06 sd 0.20
+tail: planted 80, among all 856 picks 78, among the first 60 picks 41; fitted 30; 45 s
+tail: planted 80, among all 856 picks 78, among the first 60 picks 41; fitted 24; 38 s
+tilt: planted 80, among all 854 picks 77, among the first 60 picks 43; fitted 30; 63 s
+tilt: S 1.000 | coma y -0.0001 x -0.0001 | trefoil -0.000 -0.000 | spherical -0.000 +0.000 | fc 0.804 c 0.1977 | explained 0.998 loss 2 | tilt mean y +0.00 sd 0.15
+
+=== each.py scarab g 60
+scarab g coma y -0.100 (middle half -0.113 to -0.070) | coma x -0.007 (middle half -0.016 to +0.003) | tref y -0.002 (middle half -0.019 to +0.009) x +0.014 (middle half +0.004 to +0.026) | sph +0.033 (middle half +0.019 to +0.045) | S +0.605 (middle half +0.533 to +0.700)
+  glints whose coma y has the shared sign 60 of 60 | corr of coma y with the glint's own slope of light on rows -0.16 | best explained half: coma y -0.106
+
+=== far.py
+group 0 W1: S 0.541 robust loss 7.46
+   from coma the other way       S 0.462 coma y -0.133 x -0.007 sph +0.031 +0.017 loss 7.73
+   from much spherical           S 0.549 coma y -0.116 x -0.006 sph +0.032 +0.016 loss 7.53
+   from spherical the other way  S 0.565 coma y -0.114 x -0.006 sph +0.032 +0.015 loss 7.54
+   from coma across              S 0.642 coma y -0.100 x -0.006 sph +0.028 +0.012 loss 7.77
+group 1 W1: S 0.609 robust loss 7.59
+   from coma the other way       S 0.053 coma y -0.211 x -0.015 sph +0.248 +0.069 loss 8.16
+   from much spherical           S 0.657 coma y -0.094 x -0.007 sph +0.037 +0.017 loss 7.69
+   from spherical the other way  S 0.643 coma y -0.097 x -0.008 sph +0.036 +0.017 loss 7.72
+   from coma across              S 0.060 coma y -0.206 x -0.014 sph +0.228 +0.065 loss 8.16
+
+=== twosides.py (T3)
+the two wings differ from each other by rms 0.053
+perfect                  rms miss 0.080 at 0.14 waves a plane; 12 planes above less below, by size: [0.0, 0.0, 0.0, -0.0, -0.0] | signs right over all five distances 10 of 22
+W1                       rms miss 0.048 at 0.16 waves a plane; 12 planes above less below, by size: [-0.14, -0.13, -0.05, 0.02, -0.04] | signs right over all five distances 19 of 22
+W1, focus turned round   rms miss 0.110 at 0.16 waves a plane; 12 planes above less below, by size: [0.14, 0.13, 0.05, -0.02, 0.04] | signs right over all five distances 3 of 22
+W1 even part only        rms miss 0.048 at 0.15 waves a plane; 12 planes above less below, by size: [-0.08, -0.07, 0.02, 0.12, -0.04] | signs right over all five distances 22 of 22
+W1 odd part only         rms miss 0.076 at 0.15 waves a plane; 12 planes above less below, by size: [0.0, 0.0, -0.0, -0.0, -0.0] | signs right over all five distances 6 of 22
+measured, above less below at 12, by size (repeat 32 24 16 10 7 px) [-0.21, -0.18, 0.03, 0.17, -0.05]
+above [ 0.52  0.35  0.16  0.02 -0.01] below [ 0.73  0.53  0.13 -0.14  0.03]
+
+=== fitraw.py bf56 .78 .22 ; bf80 .55 .108 40 (T4)
+bf56 g0 (10 glints): S 0.219 | coma y -0.1470 x -0.0108 | trefoil -0.001 +0.008 | spherical +0.141 +0.044 | fc 0.706 c 0.2560 | explained 0.887 loss 56 | tilt mean y +0.01 sd 0.19
+bf56 g1 (10 glints): S 0.726 | coma y -0.0856 x -0.0102 | trefoil +0.006 +0.009 | spherical +0.022 +0.009 | fc 0.738 c 0.2006 | explained 0.885 loss 47 | tilt mean y +0.11 sd 0.18
+bf56 g2 (10 glints): S 0.695 | coma y -0.0795 x -0.0110 | trefoil +0.006 +0.015 | spherical +0.048 +0.020 | fc 0.676 c 0.1869 | explained 0.891 loss 52 | tilt mean y -0.11 sd 0.12
+bf56 g3 (10 glints): S 0.699 | coma y -0.0787 x -0.0184 | trefoil -0.010 +0.001 | spherical +0.047 +0.020 | fc 0.740 c 0.1957 | explained 0.862 loss 57 | tilt mean y +0.10 sd 0.35
+kept 26 explained at least 0.87
+bf56 best0 (13 glints): S 0.683 | coma y -0.0845 x -0.0145 | trefoil +0.004 +0.010 | spherical +0.045 +0.019 | fc 0.699 c 0.1885 | explained 0.896 loss 50 | tilt mean y -0.10 sd 0.13
+bf56 best1 (13 glints): S 0.709 | coma y -0.0846 x -0.0135 | trefoil -0.004 +0.005 | spherical +0.034 +0.015 | fc 0.765 c 0.2077 | explained 0.911 loss 44 | tilt mean y +0.06 sd 0.18
+bf80 g0 (10 glints): S 0.962 | coma y -0.0283 x -0.0023 | trefoil -0.004 +0.005 | spherical -0.007 -0.007 | fc 0.537 c 0.1174 | explained 0.908 loss 56 | tilt mean y -0.06 sd 0.11
+bf80 g1 (10 glints): S 0.854 | coma y -0.0436 x -0.0070 | trefoil +0.004 +0.012 | spherical +0.034 +0.025 | fc 0.585 c 0.1201 | explained 0.916 loss 43 | tilt mean y -0.02 sd 0.10
+bf80 g2 (10 glints): S 0.897 | coma y -0.0364 x -0.0057 | trefoil +0.001 +0.004 | spherical -0.030 -0.021 | fc 0.576 c 0.1193 | explained 0.902 loss 58 | tilt mean y +0.04 sd 0.17
+bf80 g3 (10 glints): S 0.893 | coma y -0.0340 x -0.0057 | trefoil +0.000 +0.007 | spherical +0.035 +0.021 | fc 0.525 c 0.1135 | explained 0.902 loss 56 | tilt mean y -0.06 sd 0.19
+kept 26 explained at least 0.89
+bf80 best0 (13 glints): S 0.966 | coma y -0.0269 x -0.0055 | trefoil +0.002 +0.006 | spherical -0.001 -0.003 | fc 0.507 c 0.1126 | explained 0.919 loss 41 | tilt mean y -0.01 sd 0.13
+bf80 best1 (13 glints): S 0.927 | coma y -0.0383 x -0.0062 | trefoil -0.004 +0.007 | spherical +0.013 +0.011 | fc 0.582 c 0.1195 | explained 0.920 loss 43 | tilt mean y -0.08 sd 0.12
+
+=== again.py
+g0 from the neighbours lens: S 0.740 | coma y -0.0823 x -0.0062 | trefoil +0.003 +0.005 | spherical +0.026 +0.009 | fc 0.735 c 0.1991 | explained 0.891 loss 55 | tilt mean y +0.01 sd 0.18
+robust loss: from nothing 8.88, from the neighbours 8.85
+
+=== places.py (T5)
+glints 154 y [ 482. 2061. 3349. 4462. 6161.] x [1142. 3488. 5619. 7574. 8159.]
+top left middle of the glints y 1775 x 3514
+scarab top-left (14 glints): S 0.668 | coma y -0.0950 x +0.0069 | trefoil -0.000 +0.011 | spherical +0.027 +0.016 | fc 0.825 c 0.2037 | explained 0.949 loss 27 | tilt mean y +0.02 sd 0.18
+top right middle of the glints y 2311 x 7805
+scarab top-right (14 glints): S 0.648 | coma y -0.0968 x -0.0343 | trefoil -0.003 +0.013 | spherical +0.009 +0.007 | fc 0.870 c 0.2113 | explained 0.949 loss 20 | tilt mean y -0.02 sd 0.10
+bottom left middle of the glints y 4405 x 3113
+scarab bottom-left (14 glints): S 0.594 | coma y -0.1108 x +0.0114 | trefoil +0.000 +0.011 | spherical +0.019 +0.012 | fc 0.807 c 0.2009 | explained 0.966 loss 12 | tilt mean y +0.05 sd 0.08
+bottom right middle of the glints y 4606 x 7166
+scarab bottom-right (14 glints): S 0.574 | coma y -0.1127 x -0.0259 | trefoil -0.001 +0.016 | spherical +0.013 +0.008 | fc 0.793 c 0.1978 | explained 0.946 loss 25 | tilt mean y -0.01 sd 0.09
+
+=== phase.py bf56 bf80 (T5, T6)
+bands [(0.09, 0.13), (0.13, 0.17), (0.17, 0.21), (0.21, 0.25), (0.25, 0.3), (0.3, 0.35)]
+bf56 against bf80 | tiles 1385
+   rows      +8.1+-0.3   +15.9+-0.4   +24.5+-0.5   +33.1+-0.6   +42.9+-0.6   +54.5+-0.8 
+   columns   +1.7+-0.2    +2.9+-0.3    +4.5+-0.4    +5.9+-0.6    +7.0+-0.6    +7.4+-0.7 
+   foretold, W1 lens at 5.6 and stopped to 8 
+   rows      +7.1        +13.1        +19.8        +27.1        +35.7        +46.9       
+   columns   +0.5         +0.8         +1.2         +1.3         +1.4         +1.1      
+   foretold, the same glass, no coma 
+   rows      -0.0         -0.1         -0.1         -0.1         -0.1         -0.2       
+   columns   -0.2         -0.3         -0.4         -0.5         -0.7         -1.0      
+coma at f/5.6 without a glint: y -0.114 x -0.016 waves; miss 0.00056, with no coma 0.04140
+   spread over tiles drawn again: y 0.001 x 0.002
+NULL one iris, one plane on: bf80 | tiles 1440
+   rows      -0.3+-0.1    -0.5+-0.1    -0.9+-0.1    -1.1+-0.1    -1.2+-0.1    -1.2+-0.2 
+   columns   -0.1+-0.0    -0.1+-0.1    -0.2+-0.1    -0.3+-0.1    -0.0+-0.1    +0.1+-0.1 
+NULL one iris, one plane on: bf56 | tiles 1612
+   rows      -1.7+-0.1    -2.5+-0.1    -2.8+-0.2    -3.3+-0.2    -4.3+-0.3    -5.9+-0.3 
+   columns   -0.2+-0.1    -0.3+-0.1    -0.2+-0.1    -0.1+-0.2    +0.4+-0.2    +1.0+-0.3 
+  top third | tiles 382
+   rows      +7.3+-0.2   +14.7+-0.4   +22.4+-0.4   +31.5+-0.7   +41.9+-0.8   +53.2+-0.9 
+   columns   +2.1+-0.2    +3.5+-0.4    +4.2+-0.5    +4.9+-0.7    +5.5+-0.8    +6.4+-1.1 
+     coma y -0.108 x -0.019
+  middle third | tiles 440
+   rows      +8.4+-0.5   +15.9+-0.7   +24.5+-0.7   +33.5+-0.8   +42.6+-0.9   +54.1+-1.0 
+   columns   +0.8+-0.5    +0.6+-0.7    +1.3+-0.8    +2.1+-0.9    +2.8+-0.9    +2.7+-1.1 
+     coma y -0.115 x -0.005
+  bottom third | tiles 563
+   rows      +8.3+-0.6   +16.5+-0.7   +25.3+-0.9   +33.5+-1.1   +43.9+-1.3   +55.9+-1.4 
+   columns   +2.1+-0.4    +4.0+-0.6    +7.0+-0.9    +9.3+-1.1   +11.4+-1.2   +12.0+-1.5 
+     coma y -0.116 x -0.022
+  left third | tiles 460
+   rows      +7.6+-0.5   +16.1+-0.6   +25.4+-0.7   +35.1+-0.9   +45.9+-1.1   +58.0+-1.4 
+   columns   +3.3+-0.5    +5.3+-0.8    +7.0+-1.2    +7.9+-1.4    +7.6+-1.7    +7.1+-2.2 
+     coma y -0.117 x -0.011
+  middle columns | tiles 443
+   rows      +8.4+-0.5   +15.2+-0.6   +22.7+-0.8   +30.4+-1.0   +39.2+-1.2   +50.7+-1.2 
+   columns   +1.0+-0.3    +2.0+-0.4    +2.2+-0.5    +1.2+-0.7    +0.7+-0.7    +0.5+-0.9 
+     coma y -0.111 x -0.005
+  right third | tiles 482
+   rows      +8.2+-0.3   +16.5+-0.6   +25.4+-0.7   +33.8+-0.7   +43.6+-0.8   +54.8+-1.0 
+   columns   +1.1+-0.3    +2.2+-0.4    +4.4+-0.5    +7.2+-0.8    +9.8+-0.8   +11.2+-1.0 
+     coma y -0.116 x -0.023
+f/5.6 moved -2 planes off its best | tiles 1385
+   rows      +9.9+-0.4   +20.7+-0.6   +32.9+-0.7   +45.1+-0.9   +57.4+-1.0   +70.5+-1.1 
+   columns   +1.6+-0.2    +3.3+-0.4    +5.0+-0.6    +7.2+-0.7    +9.5+-1.0   +11.4+-1.2 
+     coma y -0.136 x -0.015
+f/5.6 moved 2 planes off its best | tiles 1363
+   rows     +12.7+-0.3   +22.6+-0.5   +32.4+-0.7   +41.8+-0.7   +53.2+-0.8   +66.8+-0.8 
+   columns   +2.7+-0.3    +4.5+-0.4    +6.3+-0.4    +7.4+-0.6    +7.6+-0.7    +7.4+-0.7 
+     coma y -0.135 x -0.018
+
+=== FC=.57 phase.py w56 w80 ; x56 x80
+bands [(0.09, 0.13), (0.13, 0.17), (0.17, 0.21), (0.21, 0.25), (0.25, 0.3), (0.3, 0.35)]
+w56 against w80 | tiles 67
+   rows     +14.3+-1.9   +24.0+-2.5   +37.6+-2.6   +51.3+-3.6   +69.6+-3.1   +87.2+-5.4 
+   columns   -1.2+-0.7    -1.0+-1.2    -2.2+-1.4    -0.1+-2.0    +5.0+-2.2    +6.5+-3.7 
+   foretold, W1 lens at 5.6 and stopped to 8 
+   rows     +12.8        +21.8        +32.1        +44.1        +59.0        +79.8       
+   columns   +0.3         +0.6         +1.0         +1.7         +2.4         +4.1      
+   foretold, the same glass, no coma 
+   rows      -0.1         -0.1         -0.2         -0.2         -0.3         -0.3       
+   columns   -0.3         -0.4         -0.6         -0.8         -1.2         -1.4      
+coma at f/5.6 without a glint: y -0.118 x +0.004 waves; miss 0.00213, with no coma 0.05698
+   spread over tiles drawn again: y 0.006 x 0.002
+NULL one iris, one plane on: w80 | tiles 73
+   rows      -1.1+-0.3    -0.9+-0.5    -1.6+-0.6    -0.9+-0.8    -1.3+-1.4    -0.0+-2.4 
+   columns   -0.6+-0.5    -2.5+-0.8    -2.7+-1.1    -5.1+-1.3    -6.6+-1.6    -2.2+-3.7 
+NULL one iris, one plane on: w56 | tiles 84
+   rows      -3.5+-0.5    -3.9+-0.8    -6.6+-0.9    -5.8+-1.1    -4.9+-1.7    -4.9+-2.1 
+   columns   -0.3+-0.4    -2.4+-0.6    -2.9+-1.2    -3.5+-1.2    -4.3+-1.6    -3.1+-2.7 
+  middle third | tiles 38
+   rows     +11.8+-2.7   +20.3+-3.4   +33.6+-3.5   +46.6+-4.7   +64.4+-4.8   +81.4+-7.4 
+   columns   -1.8+-1.0    -2.6+-1.9    -5.6+-1.8    -3.9+-2.4    +1.9+-2.8    +3.4+-6.5 
+     coma y -0.112 x +0.012
+  bottom third | tiles 17
+   rows     +22.5+-1.5   +36.1+-1.6   +51.5+-1.9   +66.7+-3.0   +89.9+-3.4  +115.2+-4.1 
+   columns   +0.6+-1.0    +4.8+-2.0    +4.6+-2.7    +8.2+-3.6   +14.7+-3.4   +16.8+-6.3 
+     coma y -0.144 x -0.009
+  left third | tiles 58
+   rows     +13.4+-1.9   +22.7+-2.3   +36.0+-2.4   +49.8+-3.4   +67.5+-3.3   +84.7+-4.3 
+   columns   -1.5+-0.9    -1.9+-1.6    -4.0+-1.6    -2.6+-2.4    +2.6+-2.4    +4.4+-5.2 
+     coma y -0.115 x +0.007
+f/5.6 moved -2 planes off its best | tiles 68
+   rows     +14.3+-2.1   +24.6+-2.8   +37.6+-3.1   +51.7+-3.9   +75.6+-3.7   +89.7+-6.4 
+   columns   +0.5+-0.8    +0.6+-1.4    +0.5+-2.0    -0.9+-2.0    +1.2+-2.6    -0.2+-3.9 
+     coma y -0.119 x -0.002
+f/5.6 moved 2 planes off its best | tiles 68
+   rows     +19.7+-2.7   +30.0+-3.5   +44.2+-3.5   +55.5+-4.6   +73.7+-3.3   +91.4+-5.0 
+   columns   -1.6+-1.1    -0.9+-1.6    -3.0+-1.9    -0.2+-3.2    +4.4+-3.4    -2.5+-4.7 
+     coma y -0.134 x +0.004
+bands [(0.09, 0.13), (0.13, 0.17), (0.17, 0.21), (0.21, 0.25), (0.25, 0.3), (0.3, 0.35)]
+x56 against x80 | tiles 67
+   rows     +15.3+-1.9   +24.6+-2.4   +37.7+-2.5   +52.3+-2.8   +72.0+-2.9   +94.3+-5.5 
+   columns   -1.8+-0.7    -3.1+-1.2    -4.9+-2.0    -2.1+-3.1    -0.7+-3.0    -7.4+-4.4 
+   foretold, W1 lens at 5.6 and stopped to 8 
+   rows     +12.7        +21.6        +31.8        +43.8        +58.6        +78.9       
+   columns   +0.5         +0.4         +0.3         +0.5         +1.1         +1.2      
+   foretold, the same glass, no coma 
+   rows      -0.1         -0.1         -0.2         -0.3         -0.4         -0.5       
+   columns   -0.3         -0.4         -0.6         -0.9         -1.2         -1.5      
+coma at f/5.6 without a glint: y -0.123 x +0.007 waves; miss 0.00194, with no coma 0.06009
+   spread over tiles drawn again: y 0.006 x 0.004
+NULL one iris, one plane on: x80 | tiles 78
+   rows      -0.9+-0.4    -0.6+-0.5    -0.6+-0.7    -0.5+-0.8    +2.5+-1.7    -0.1+-2.6 
+   columns   -0.1+-0.4    -1.8+-0.7    -2.8+-0.9    -4.5+-1.1    -5.2+-1.8    -4.2+-4.0 
+NULL one iris, one plane on: x56 | tiles 86
+   rows      -3.5+-0.5    -4.6+-0.7    -6.8+-0.9    -7.3+-1.1    -7.7+-1.4    -5.1+-2.3 
+   columns   +0.5+-0.5    -0.9+-0.8    -2.2+-1.0    -1.7+-1.4    -1.5+-1.4    -1.7+-3.0 
+  top third | tiles 15
+   rows     +11.3+-1.3   +20.7+-2.2   +32.6+-3.6   +49.9+-2.9   +63.9+-2.6   +84.2+-4.1 
+   columns   -1.6+-0.9    -4.5+-1.5    -7.9+-2.9    -9.1+-3.8    -8.4+-3.6   -11.9+-4.3 
+     coma y -0.109 x +0.008
+  middle third | tiles 34
+   rows     +12.2+-3.1   +19.7+-3.6   +32.8+-3.9   +46.0+-4.8   +69.8+-5.8   +94.0+-10.5
+   columns   -4.0+-0.8    -6.2+-1.6    -8.8+-2.1    -7.3+-3.2    -3.2+-3.6    -8.8+-7.9 
+     coma y -0.112 x +0.021
+  bottom third | tiles 18
+   rows     +25.6+-2.8   +39.3+-2.9   +54.7+-3.0   +70.6+-3.2   +87.9+-3.7  +109.9+-3.3 
+   columns   +0.9+-0.9    +2.1+-1.6    +3.6+-2.1   +11.1+-4.0    +9.7+-3.4    -0.3+-8.5 
+     coma y -0.151 x -0.008
+  left third | tiles 57
+   rows     +13.4+-1.9   +22.5+-2.5   +35.6+-2.7   +50.2+-3.1   +70.7+-3.4   +92.5+-5.8 
+   columns   -2.5+-0.7    -4.0+-1.3    -6.9+-1.5    -5.9+-2.7    -3.9+-2.7    -8.7+-4.2 
+     coma y -0.117 x +0.012
+f/5.6 moved -2 planes off its best | tiles 66
+   rows     +14.5+-2.0   +26.8+-2.5   +37.7+-2.8   +55.6+-3.7   +70.9+-3.4   +97.8+-5.3 
+   columns   +1.1+-0.8    +0.6+-1.2    +1.0+-1.8    +3.3+-2.4    +2.4+-2.7    -6.9+-5.3 
+     coma y -0.123 x -0.006
+f/5.6 moved 2 planes off its best | tiles 66
+   rows     +20.9+-2.6   +30.9+-3.6   +46.6+-3.5   +59.8+-4.1   +78.4+-3.4  +103.8+-7.6 
+   columns   -2.8+-0.8    -3.7+-1.3    -6.6+-2.5    -5.6+-5.0    -1.1+-4.2    -5.6+-7.4 
+     coma y -0.140 x +0.009
+
+=== nulls.py w80 x80 ; w56 x56
+NULL w80 against x80, one aperture, two rounds | tiles 71
+   rows      +0.4+-0.3    +1.0+-0.4    +0.5+-0.6    +1.9+-0.7    +0.4+-1.1    +0.6+-3.2 
+   columns   +0.1+-0.3    -0.2+-0.5    +0.8+-0.5    +1.0+-0.9    +1.0+-1.4    +0.9+-4.0 
+NULL w56 against x56, one aperture, two rounds | tiles 78
+   rows      -0.1+-0.5    +0.7+-0.8    -0.4+-1.2    +1.0+-1.5    +1.0+-1.6    -1.4+-2.3 
+   columns   +0.3+-0.3    +0.8+-0.5    +1.2+-0.7    +1.9+-1.1    +0.8+-1.3    -0.7+-2.3 
+
+
+=== truth.py
+bands [(0.05, 0.1), (0.1, 0.15), (0.15, 0.2), (0.2, 0.25), (0.25, 0.3), (0.3, 0.35), (0.35, 0.4)] tiles 1385
+all directions
+   as taken  [0.984 0.951 0.893 0.807 0.705 0.591 0.469] | better than the flipped lens in 
+   measured  [0.982 0.952 0.908 0.853 0.796 0.733 0.665] | better than the flipped lens in [79. 38. 96. 98. 98. 98. 98.]
+   flipped   [0.979 0.953 0.848 0.656 0.441 0.267 0.176] | better than the flipped lens in 
+   round     [0.983 0.952 0.884 0.772 0.654 0.544 0.456] | better than the flipped lens in 
+up-down detail
+   as taken  [0.983 0.945 0.867 0.752 0.617 0.457 0.284] | better than the flipped lens in 
+   measured  [0.98  0.944 0.89  0.817 0.741 0.671 0.592] | better than the flipped lens in [74. 22. 96. 97. 97. 97. 96.]
+   flipped   [ 0.974  0.949  0.811  0.552  0.255  0.003 -0.127] | better than the flipped lens in 
+   round     [0.982 0.947 0.854 0.708 0.541 0.386 0.265] | better than the flipped lens in 
+tiles in common 1332 
+signal of f/5.6 over f/8, amplitude: [0.87 0.77 0.71 0.66 0.64 0.64 0.65] (cross spectrum) [0.96 0.88 0.84 0.82 0.82 0.85 0.91] (each with its own next plane)
+noise floor over low-band power f/5.6, f/8 [0.00079  0.000519]
+W1 lens foretells amplitude ratio [0.91, 0.86, 0.83, 0.83, 0.87, 0.98, 1.22] two perfect lenses [1.05, 1.1, 1.18, 1.28, 1.42, 1.64, 2.03]
+
+=== small.py (3 reckonings; the third is again.py)
+f/5.6 kept by the next-plane cross spectrum, power [0.95, 0.94, 0.94, 0.94, 0.92, 0.9, 0.85]
+f/8 kept by the next-plane cross spectrum, power [0.98, 0.97, 0.97, 0.96, 0.95, 0.94, 0.94]
+scarab r as W1 prints it 0.552 at its own wavelength 0.623 coma y nm -61.3 spread 7.1 iris over green (1/wavelength expected 0.89) 0.93
+scarab g as W1 prints it 0.609 at its own wavelength 0.609 coma y nm -55.8 spread 9.1 iris over green (1/wavelength expected 1.00) 1.0
+scarab b as W1 prints it 0.669 at its own wavelength 0.589 coma y nm -49.0 spread 13.0 iris over green (1/wavelength expected 1.15) 0.89
+beetle r as W1 prints it 0.95 at its own wavelength 0.96 coma y nm -16.0 spread 1.5 iris over green (1/wavelength expected 0.89) 0.76
+beetle g as W1 prints it 0.951 at its own wavelength 0.951 coma y nm -16.5 spread 0.6 iris over green (1/wavelength expected 1.00) 1.0
+beetle b as W1 prints it 0.967 at its own wavelength 0.957 coma y nm -13.1 spread 0.7 iris over green (1/wavelength expected 1.15) 0.92
+
+=== gain.py 32 4 10 g ; all (T7)
+tiles without a glint 342 flat 34 textured 86 share of window 0.02
+bands [(0.05, 0.1), (0.1, 0.15), (0.15, 0.2), (0.2, 0.3), (0.3, 0.4), (0.4, 0.5)]
+FLAT FIRST: grain, amplitude over the plain merge
+  none      [1. 1. 1. 1. 1. 1.]
+  engine    [0.92 0.9  0.76 0.65 0.53 0.51]
+  round     [1.   1.09 1.01 1.06 1.   1.  ]
+  measured  [1.03 1.37 1.32 1.39 1.08 0.92]
+  flipped   [1.02 1.3  1.24 1.36 1.07 0.93]
+detail that is no glint, amplitude over the plain merge
+  none      [1. 1. 1. 1. 1. 1.]  gain over grain [1. 1. 1. 1. 1. 1.]
+  engine    [0.99 1.   0.99 0.96 0.91 0.87]  gain over grain [1.07 1.11 1.3  1.47 1.72 1.71]
+  round     [1.09 1.19 1.31 1.52 1.52 0.87]  gain over grain [1.09 1.1  1.29 1.44 1.52 0.87]
+  measured  [1.3  1.61 1.95 2.18 1.72 0.87]  gain over grain [1.26 1.18 1.48 1.56 1.58 0.95]
+  flipped   [1.31 1.63 1.96 2.17 1.7  0.91]  gain over grain [1.27 1.25 1.58 1.59 1.58 0.98]
+pits, % of lit pixels near a glint {'engine': 0.98, 'round': 0.83, 'measured': 5.76, 'flipped': 9.4}
+pits, % of lit pixels away from glints {'engine': 0.0, 'round': 0.03, 'measured': 0.73, 'flipped': 1.29}
+tiles without a glint 946 flat 94 textured 237 share of window 0.07
+bands [(0.05, 0.1), (0.1, 0.15), (0.15, 0.2), (0.2, 0.3), (0.3, 0.4), (0.4, 0.5)]
+FLAT FIRST: grain, amplitude over the plain merge
+  none      [1. 1. 1. 1. 1. 1.]
+  engine    [0.98 0.97 0.89 0.92 1.14 1.24]
+  round     [1.   1.   1.04 1.02 1.08 1.  ]
+  measured  [1.03 1.18 1.36 1.37 1.21 1.  ]
+  flipped   [1.02 1.13 1.27 1.39 1.21 0.93]
+detail that is no glint, amplitude over the plain merge
+  none      [1. 1. 1. 1. 1. 1.]  gain over grain [1. 1. 1. 1. 1. 1.]
+  engine    [1.04 1.12 1.21 1.35 1.55 1.68]  gain over grain [1.06 1.15 1.35 1.47 1.36 1.36]
+  round     [1.07 1.17 1.28 1.46 1.48 0.96]  gain over grain [1.07 1.17 1.23 1.43 1.36 0.96]
+  measured  [1.28 1.6  1.94 2.16 1.76 1.03]  gain over grain [1.24 1.36 1.43 1.58 1.46 1.03]
+  flipped   [1.28 1.6  1.91 2.11 1.72 1.02]  gain over grain [1.26 1.41 1.5  1.52 1.42 1.1 ]
+pits, % of lit pixels near a glint {'engine': 1.23, 'round': 0.65, 'measured': 3.45, 'flipped': 6.45}
+pits, % of lit pixels away from glints {'engine': 0.01, 'round': 0.0, 'measured': 0.07, 'flipped': 0.29}
+
+=== heldagain.py (W1's held.py run again)
+scarab held-out stars 231
+none      light within 1.5 px 0.421+-0.010 | lopsided along rows 0.114+-0.011, along columns 0.010+-0.011 | width 1.59
+engine    light within 1.5 px 0.430+-0.010 | lopsided along rows 0.122+-0.011, along columns 0.001+-0.012 | width 1.57
+round     light within 1.5 px 0.485+-0.012 | lopsided along rows 0.129+-0.012, along columns 0.001+-0.012 | width 1.51
+measured  light within 1.5 px 0.578+-0.015 | lopsided along rows -0.001+-0.013, along columns -0.002+-0.013 | width 1.34
+flipped   light within 1.5 px 0.570+-0.015 | lopsided along rows 0.263+-0.014, along columns 0.013+-0.013 | width 1.36
+grain on the flattest twelfth, over the plain merge {'none': 1.0, 'engine': 1.28, 'round': 1.0, 'measured': 1.09, 'flipped': 1.07}
+
+=== bars.py (claim 6)
+draws 8 error over light, 50 and 90 % [0.052 0.1  ] where light stands over 40 DN [0.032 0.054]
+two sets of four draws: error maps differ by a factor, one SD 1.17 robust 1.15 -> eight draws about 1.07
+the plain merge against the mean of the draws, over the claimed error (added noise doubles the grain: 0 bias wanted): median 0.2 spread 0.55
