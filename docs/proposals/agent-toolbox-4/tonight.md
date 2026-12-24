@@ -1,9 +1,9 @@
 # Agent toolbox 4: what to type tonight
 
-None of the calls of [the final design](../2026-12-agent-toolbox-4.md) is on main on 2026-12-24. This page has a
-way for each with what is there. Two agents worked from it alone, and what misled them is mended. `D` is
-`experiments/agent-develop-2026-12-24`, `K` is `experiments/agent-toolbox-3/eye-and-hand/agents/no-kit`. "You"
-is the agent.
+Of the calls of [the final design](../2026-12-agent-toolbox-4.md) only `window` and its `fold` are on main on
+2026-12-24, in a first form. This page has a way for each with what is there. Two agents worked from it alone,
+and what misled them is mended. `D` is `experiments/agent-develop-2026-12-24`, `K` is
+`experiments/agent-toolbox-3/eye-and-hand/agents/no-kit`. "You" is the agent.
 
 ## Four traps first
 
@@ -34,7 +34,7 @@ is the agent.
 | `look` at a master | Copy `K/look.py` to a new folder, save the master there as `master.npy`, **stood up**; `python look.py out.png x y w h stops` |
 | `fold(S, ...)` | `strehl stack <folder> --srgb --out photo.tiff --linear-master master.tiff`, with switches in the environment ([their names](words.md#the-engines-names-for-the-switches-used-in-the-text)), a placement map of your own (`STREHL_WARPMAP`) and [the settings the desktop adds](evidence.md#the-desktops-own-settings). Best through `scripts/bench/render.py fold` on the branch `impl/tb3-recipe`: it waits for the PC's lock and for free memory, and never writes into a capture folder |
 | `fold(S, engine=...)` | A copy of the source of your own, your change, then `cargo build --locked --release -p strehl-cli --bin strehl`, and the row above with that program and a cache folder of its own (`STREHL_CACHE_DIR`). Keep the change as a patch |
-| `window`, `fold(w, ...)` | A prototype on the branch `impl/tb3-window`, `scripts/bench/`. It needs a program built from that branch, about 4 GB for each place, and one whole render |
+| `window`, `fold(w, ...)` | On main, in a first form: `scripts/bench/`, [its page](../../../scripts/bench/README.md). It needs a program built from main, some 4 to 7 GB for each place, and one whole render |
 | `inside=` | Two masters and a mask, mixed with plain arrays. Or the depth brush in Develop, if the master was made without the haze switch |
 | several captures of one subject | Two masters laid on each other and mixed with plain arrays and a mask: `D/cyphogastra` on its lane's branch did it, to 0.08 and 0.16 px. Then take detail under 12 px from whichever shows more (`mend.py` there), and look for hairs that only one of them shows |
 | a part, `joints=` | `lay.py`, functions `bones` and `bend_map`, on the branch `impl/tb4-synth`. Read the joints off a crop with a grid. It needs an exactly black ground, or an outline |
@@ -49,5 +49,5 @@ is the agent.
 | `shelf`, `use`, `put` | Read the last agents' folders for the idea; each program is tied to its beetle: `D/*/code`, `D/scarab/programs`, and `D/sternocera/look-b-deep.md`, a look written down for the next animal |
 
 **Tried by reviewers on copies** (MEASURED): the master, the depth file, `see.py`, `look.py`, and `strehl
-develop` and the float TIFF on a crop of 1,024 px. **Not run for this page:** `strehl stack`, the build, and
-both prototypes.
+develop` and the float TIFF on a crop of 1,024 px. **Not run for this page:** `strehl stack`, the build,
+`window`, and the recipe's prototype.
