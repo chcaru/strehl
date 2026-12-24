@@ -1,0 +1,40 @@
+== python ctl.py
+crossed moved  0 px: light on the crumbs over skin beside: harsh 1.16, after subtraction 0.44
+crossed moved  2 px: light on the crumbs over skin beside: harsh 1.16, after subtraction 0.48
+crossed moved  6 px: light on the crumbs over skin beside: harsh 1.16, after subtraction 0.80
+crossed moved 24 px: light on the crumbs over skin beside: harsh 1.16, after subtraction 1.14
+== python dust.py
+typed places 52954 {'matte': 0.699, 'matte_over_local': 0.598, 'brighter': 0.627, 'greyer': 0.713}
+the same moved 150 px 52981 {'matte': 0.447, 'matte_over_local': 0.481, 'brighter': 0.491, 'greyer': 0.573}
+share over 0.4 : trunk 10.58 %, typed places 28.3 %
+share over 0.5 : trunk 6.73 %, typed places 20.5 %
+share over 0.6 : trunk 4.04 %, typed places 14.0 %
+share over 0.7 : trunk 2.42 %, typed places 8.6 %
+share over 0.8 : trunk 1.31 %, typed places 4.5 %
+places 42 with a tenth over .6: 21 moved aside: 6
+== python t3.py
+plane number: back 137.9 front foot (296 px cell) 98.6 hind foot 141.5
+odd against even planes, r [0.999, 0.999] rms diff planes [0.07 0.09]
+partner from another glint, r [-0.038, -0.144]
+mean of all (what lens + lamp would add alike) [ 0.47 -0.38] spread [1.41 1.66]
+gap between the two focal planes: 10, 50, 90 pct [0.63 1.69 3.59]
+front half against back half of the planes, r [-0.236, -0.439]
+--- with one spreading rate for both directions
+front half against back half, r [0.143, 0.363] rms diff [2.85 2.67]
+another glint [-0.219, -0.032]
+--- the part that turns over at focus (odd in k), from the near planes and from the far planes
+r [0.958, 0.955] rms diff planes [0.44 0.6 ] slope [1.09, 1.21]
+another glint [-0.094, -0.163]
+part that does not turn over (a pupil only partly filled), share of the disc [0.09 0.27 0.53]
+== python p1.py
+trunk cells 41964 median -0.23 pct 1 5 95 99 [-4.9 -1.5  1.2  3.7] over 4 planes 0.022
+-1 [(2648, 3336, -46.3), (2568, 3816, -45.7), (2680, 3112, -29.5), (3672, 7736, -28.2), (3976, 4056, -26.8), (3192, 6840, -17.8), (2552, 4088, -16.4), (2920, 3576, -15.9), (3192, 6440, -15.8), (3784, 3016, -12.8), (2952, 3864, -11.2), (2440, 3400, -10.9)]
+1 [(3304, 5224, 30.4), (3768, 7496, 21.9), (3320, 4232, 16.2), (2232, 3960, 13.3), (3288, 5560, 11.3), (3832, 7288, 11.1), (3656, 7736, 10.3), (3720, 3048, 9.7), (3400, 3272, 9.4), (3000, 3704, 8.8), (3144, 7320, 8.8), (3288, 8296, 8.6)]
+== python p2.py stern
+finest (sigma .7 to 1.4 half size px) | one plane off holds 0.90 | every 2: median 1.000, worst tenth 0.922; every 3: median 0.967, worst tenth 0.836; every 4: median 0.925, worst tenth 0.734; every 6: median 0.841, worst tenth 0.529
+next (1.4 to 2.8) | one plane off holds 0.96 | every 2: median 1.000, worst tenth 0.969; every 3: median 0.988, worst tenth 0.931; every 4: median 0.973, worst tenth 0.883; every 6: median 0.940, worst tenth 0.768
+== python p2.py scar
+finest (sigma .7 to 1.4 half size px) | one plane off holds 0.97 | every 2: median 1.000, worst tenth 0.986; every 3: median 0.994, worst tenth 0.954; every 4: median 0.986, worst tenth 0.931; every 6: median 0.962, worst tenth 0.861
+next (1.4 to 2.8) | one plane off holds 0.98 | every 2: median 1.000, worst tenth 0.990; every 3: median 0.996, worst tenth 0.977; every 4: median 0.992, worst tenth 0.967; every 6: median 0.982, worst tenth 0.933
+== python p3.py
+near against far planes r [0.936, 0.967] another glint [-0.082, 0.073] shared walk, in lens radii [0.009 0.022] spread [0.084 0.093]
