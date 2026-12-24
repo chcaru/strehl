@@ -140,7 +140,7 @@ other lanes, read only. One display transform for every arm of a picture. No tim
 | Does the depth page give a surface? | Yes by eye on five animals: legs, eyes, the ridge of a shield (`panels.py forms`, picture 7) | MEASURED by eye |
 | Does the computed light fall where the lamps really shone? | Wing cases: area under the curve 0.983, rank correlation 0.667. Head to tail 0.832 / 0.441, left to right 0.942 / 0.577, moved 40 cells 0.626 / 0.181 (`check.py`, picture 2) | MEASURED |
 | And where nothing was fitted? | The shield behind the head: 0.819 / 0.332. Left to right 0.786 / 0.266, moved 0.699 / 0.274, head to tail 0.380 / 0.022. Better than each control, but not by much | MEASURED |
-| Does `even` do what it says? | The scarab's local light spans 4.0 stops from the 10th to the 90th percentile of the animal; after it 0.9 (`moved.py ggs 2.1 1.6 count`) | MEASURED |
+| Does `even` do what it says? | The scarab's local light spans 4.0 stops from the 10th to the 90th percentile of the animal; after it 0.4 (`moved.py ggs 2.1 1.6 count`). The gain is built from the same smoothed light, so this shows that it is applied, not that it looks good | MEASURED |
 | Is the ground exactly black? | Beetle: 0 of 1,079,168 pixels over 0 at 1/4 size, captured arm and quiet arm. Scarab: 0 of 2,669,488 in all three arms. Counted outside the form grown by 48 px; nearer than that the animal's own glow can remain | MEASURED |
 | Does facing explain an animal's light? | Beetles st .35, p1 .34, gs .33 of the log light on held-out blocks; ggs .18 and gw .09 are no better than their controls (`panels.py balls`) | MEASURED, a partial failure |
 | Can the stack itself give the fine relief? | No, see below | MEASURED |
