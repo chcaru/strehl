@@ -407,6 +407,7 @@ impl StrehlApp {
         }
         snapshot["plate"] = self.plate_snapshot();
         snapshot["key_areas"] = self.key_areas_snapshot();
+        snapshot["relief_maps_built"] = json!(strehl_edit::relief_builds());
         snapshot["view_progress"] =
             serde_json::to_value(self.progress.view.as_ref()).expect("Serializable view progress");
         snapshot["view_progress_observations_missing"] =

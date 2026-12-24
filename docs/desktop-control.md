@@ -722,7 +722,8 @@ pixels per photograph pixel (1 is 100 %).
 (off) to 1.25; 1 is the look the owner was shown. It is one undo step and needs
 `expected_revision`. The value is never part of `development` (the recipe file
 cannot hold it; it lives in `<name>.strehl-relief.json` beside the edits), so a
-snapshot reports it as `relief`, and `relief_held` gives the control's words when
+snapshot reports it as `relief`, `relief_maps_built` counts the maps this program has built
+for it since it started (for timings), and `relief_held` gives the control's words when
 that file could not be read. `set_develop` keeps the current Relief.
 
 ```json

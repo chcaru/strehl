@@ -386,6 +386,7 @@ fn same_sized_photographs_cannot_reuse_each_others_diagnostics_or_edits() {
         .is_err()
     );
     assert_eq!(app.agent_snapshot()["photo_ready"], false);
+    assert!(app.agent_snapshot()["relief_maps_built"].is_u64());
 }
 
 #[test]
