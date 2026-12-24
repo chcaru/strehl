@@ -49,3 +49,13 @@ Reviewer `tb-review-p2a`, 2026-12-24. Written after the brief, the contract and 
    undone; then that undo is undone. 1 and 3 are on, 2 is still off.
 
 My five faults are chosen after reading the model and before reading its tests.
+
+## My five faults, chosen after reading the model and before opening its tests
+
+- **F1** `meant`: the last stop ("Step n is the person's. No agent takes it back") is gone, so an agent's undo by
+  author, by name or by `since` takes a person's step.
+- **F2** `reach`: a region counts only where it lies after the change, so one that is moved out of a held place is
+  not seen.
+- **F3** `redo`: it no longer stops at a new step of the same author.
+- **F4** `step`: `was` keeps what the author saw, not what stood there.
+- **F5** `owns`: any agent's bare undo reaches every agent's steps.
