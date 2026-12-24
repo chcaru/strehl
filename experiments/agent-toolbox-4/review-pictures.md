@@ -18,9 +18,9 @@ finished](claw-same.png)
   sharpest frame was laid over the same foot in the master, at half size: they agree at 0.97 (1 is the same).
   C finished agrees at 0.96. Controls: a blurred frame of the same foot gives 0.42, the sharp one shifted by six
   pixels 0.42.
-- **The sharp frame shows the same broken dots.** They are the glints on a black claw. Between them it
-  stands only 10 codes of 255 over the ground, where the skin of the foot stands 31 over it. So the record, my note, and the later guess that "something after the
-  capture loses it" are all wrong.
+- **The sharp frame shows the same broken dots.** They are the glints on a black claw. Between them it stands
+  only 10 codes of 255 over the ground; the skin of the foot stands 31 over it. So the record, my note, and the
+  later guess that "something after the capture loses it" are all wrong.
 - The merge adds one thing: two faint blurred patches beside the claw. C finished has nearly hidden them.
 - The claw stays one of the eight faults of the stage, but as a fault of *light*. What could mend it is an edge
   of light, or a small lift by hand of the little that is there, not more planes (ARGUED; nobody has tried).
