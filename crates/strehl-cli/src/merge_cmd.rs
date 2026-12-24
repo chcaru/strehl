@@ -121,6 +121,8 @@ pub(crate) mod session_consumer;
 mod temporal_cpu;
 #[path = "merge_cmd/window.rs"]
 pub(crate) mod window;
+#[path = "merge_cmd/window-shots.rs"]
+pub(crate) mod window_shots;
 #[cfg(feature = "native-boundary-radiance")]
 pub(crate) mod native_boundary_radiance {
     include!(concat!(

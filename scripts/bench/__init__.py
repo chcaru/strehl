@@ -19,6 +19,8 @@ import tempfile
 
 import numpy as np
 
+# `lost` stands at the end of this file: it needs what is written here.
+
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
     'STREHL_GPU_FOLD': 'auto', 'STREHL_TEMPORAL_ENERGY': 'off', 'STREHL_DEPTH_MAP': 'on',
@@ -90,8 +92,11 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
     if note.is_file():
         kept = store / json.loads(note.read_text())['kept']
-        if (kept / 'window.json').is_file():
-            return _placed(Window(kept, program, store, turn), place, note)
+        if kept.is_dir():
+            try:
+                return _placed(Window(kept, program, store, turn), place, note)
+            except Damaged as why:
+                _aloud(f'the kept window is damaged and is filled again: {why}')
     work = pathlib.Path(tempfile.mkdtemp(prefix='fill-', dir=store))
     try:
         paths = {}
@@ -117,7 +122,9 @@ def _placed(w, place, note):
     from the whole render there is measured once and written in the note."""
     size = w._size[::-1] if w.turn % 2 else w._size
     w._place = list(_upright(place, size, -w.turn))
+    w._note = note
     known = json.loads(note.read_text())
+    w.stack = pathlib.Path(known['stack'])
     if 'worst' not in known:
         known['worst'] = float(np.abs(fold(w).light - w.whole).max())
         note.write_text(json.dumps(known))
@@ -127,14 +134,22 @@ def _placed(w, place, note):
     return w
 
 
+class Damaged(ValueError):
+    """A kept window that is not as it was kept. `window` fills it again."""
+
+
 class Window:
     """A kept place. Rows and columns [i, j] of every array are the place's, upright."""
+
+    _note = None                    # the store's note that finds this window
+    _told = None                    # the fold that `why` reads
+    stack = None                    # the folder of its shots, where `window` opened it
 
     def __init__(self, folder, program=None, store=None, turn=1, place=None):
         self.folder = pathlib.Path(folder)
         self.program, self.turn = program, turn % 4
         self.store = pathlib.Path(store or self.folder.parent)
-        self.about = json.loads((self.folder / 'window.json').read_text())
+        self.about = self._list()
         self._rect = [2 * v for v in self.about['rect']]            # lying, master pixels
         self._size = [2 * v for v in self.about['grid']]
         self._place = place or self.about['place']                  # lying, master pixels
@@ -150,7 +165,9 @@ class Window:
         """The same window with its border: everything that was kept. A cut edge spoils what lies
         near it, the more the brighter the picture beyond the cut. Trust a place 896 px from a cut
         edge to 0.13 DN; at 384 px it can be 9 DN off. The picture's own edge is no cut."""
-        return Window(self.folder, self.program, self.store, self.turn, self._rect)
+        w = Window(self.folder, self.program, self.store, self.turn, self._rect)
+        w._note, w.stack = self._note, self.stack
+        return w
 
     @property
     def shape(self):
@@ -165,12 +182,12 @@ class Window:
     @property
     def planes(self):
         """planes[k]: placed plane k as the merge takes it, float32 [i, j, red green blue], DN."""
-        return _Lazy(len(self.frames), lambda k: self._stand(_picture(self, self._read(k)[:-1])))
+        return _Lazy(len(self.frames), lambda k: self._stand(_picture(self, self._read(k)[:-1])), self)
 
     @property
     def variance(self):
         """variance[k]: the noise variance the merge reckons with there, DN squared, [i, j]."""
-        return _Lazy(len(self.frames), lambda k: self._stand(_spread(self._read(k)[-1])))
+        return _Lazy(len(self.frames), lambda k: self._stand(_spread(self._read(k)[-1])), self)
 
     @property
     def noise(self):
@@ -188,13 +205,38 @@ class Window:
         flat = np.frombuffer(data, '<f4').reshape(-1, h, w)
         return self._stand(_picture(self, flat))
 
+    def why(self, x, y):
+        """Why the merge made the pixel at (x, y) of the upright picture what it is, in words. It folds
+        the place twice, once, and reads every plane."""
+        from .why import why
+        return why(self, x, y)
+
+    def _list(self):
+        """window.json, if it is as it was kept and planes.bin is as long as it says."""
+        try:
+            text = (self.folder / 'window.json').read_bytes()
+            kept_as = (self.folder / 'window.sha256').read_text().strip()
+            long = (self.folder / 'planes.bin').stat().st_size
+        except FileNotFoundError as why:
+            raise Damaged(f'{self.folder} is no whole window: {why.filename} is missing') from None
+        self._same(text, kept_as, 'window.json')
+        about = json.loads(text)
+        n = about['rect'][2] * about['rect'][3]
+        ends = {f['plane']: f['blocks'][-1][0] + _packed(n, f['blocks'][-1][1]) for f in about['frames']}
+        lost = [plane for plane, end in ends.items() if end > long]
+        if lost:
+            raise Damaged(f'{self.folder / "planes.bin"} holds {long} bytes and should hold '
+                          f'{max(ends.values())}: {len(lost)} of {len(ends)} planes are cut off, from '
+                          f'plane {lost[0]} on')
+        return about
+
     def _read(self, k):
         _, _, w, h = self.about['rect']
         n, out = w * h, []
         with open(self.folder / 'planes.bin', 'rb') as f:
             for at, listed, sha in self.frames[k]['blocks']:
                 f.seek(at)
-                data = f.read(4 * n if listed > n else 2 * n + 8 * listed)
+                data = f.read(_packed(n, listed))
                 self._same(data, sha, f'plane {self.numbers[k]}')
                 if listed > n:
                     p = np.frombuffer(data, '<f4')
@@ -207,8 +249,15 @@ class Window:
 
     def _same(self, data, sha, what):
         if _sha(data) != sha:
-            raise ValueError(f'{what} is not as it was kept: {self.folder} has changed on disk. '
-                             'Fill the window again')
+            self._forget()
+            raise Damaged(f'{what} is not as it was kept: {self.folder} has changed on disk. '
+                          'The same call of window(...) fills it again')
+
+    def _forget(self):
+        """Take this window's note away, so that `window` asks the engine, which looks at every plane
+        and fills a damaged one again."""
+        if self._note:
+            self._note.unlink(missing_ok=True)
 
     def _stand(self, a, corner=(0, 0)):
         """`a`, over the kept rectangle from `corner` on, lying: the place of it, upright."""
@@ -219,9 +268,14 @@ class Window:
         return np.rot90(a[y:y + h, x:x + w], self.turn)
 
 
+def _packed(n, listed):
+    """The bytes of a block of `n` samples, `listed` of them kept apart; more than n: all as floats."""
+    return 4 * n if listed > n else 2 * n + 8 * listed
+
+
 class _Lazy:
-    def __init__(self, n, get):
-        self._n, self._get = n, get
+    def __init__(self, n, get, window):
+        self._n, self._get, self.window = n, get, window
 
     def __len__(self):
         return self._n
@@ -265,6 +319,21 @@ class Folded:
     on='both', `equal` says whether card and processor gave the same bits. `same_build` is False
     where another build filled the window: for a look only. `about` has the rest."""
 
+    WRITERS = ('the weights', 'the average of all', 'the lower clamp', 'the upper clamp')
+    _plain = _writers = None
+
+    @property
+    def written_by(self):
+        """Who wrote each value of `light`, [i, j, colour]: 0 the weights, 1 the average of all planes
+        (no size of detail chose), 2 the lower clamp, which writes the darkest plane's value, 3 the upper
+        clamp, the brightest's. The first asking folds once more, without the clamp."""
+        if self._writers is None and self._plain is None:
+            raise ValueError('written_by tells of a whole merge, and this one was folded with a part left out')
+        if self._writers is None:
+            from .why import written
+            self._writers = written(self, self._plain())
+        return self._writers
+
 
 def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=None):
     """Merge a window again. `recipe`: the switches, {name: value}; those not named are at the
@@ -282,8 +351,17 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         cmd += ['--without', without] if without else []
         cmd += ['--filled-by', filled_by] if filled_by else []
         cmd += ['--leave-out', leave_out] if leave_out else []
-        said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
-        return _folded(w, out / 'fold', on, said)
+        try:
+            said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
+        except RuntimeError as why:
+            if 'Fill the window again' in str(why):                 # the engine found it damaged
+                w._forget()
+            raise
+        a = _folded(w, out / 'fold', on, said)
+        if not without and not leave_out:
+            a._plain = lambda: fold(w, recipe, without='clamp', on='processor' if on == 'processor' else 'card',
+                                    filled_by=filled_by)
+        return a
     finally:
         shutil.rmtree(out, ignore_errors=True)
 
@@ -321,3 +399,7 @@ def _folded(w, d, on, said):
     if on == 'both':
         a.equal = a.about['differ']['values'] == 0
     return a
+
+
+from .along import along                                  # noqa: E402
+from .lost import lost                                    # noqa: E402

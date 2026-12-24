@@ -15,6 +15,10 @@ w.worst                                              # DN from the whole render 
 b = fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}, on='processor')
 c = fold(w, without='gate')                          # one stage out
 d = fold(w, on='both');  d.equal                     # card and processor, the same bits?
+
+print(w.why(x, y))                                   # this pixel in words, from the planes to the clamp
+print(lost(w, (x, y), size=60))                      # the sharpest shot beside the merge: caught, or lost?
+along(w.planes, [(x - 60, y), (x + 60, y)]).save('cut.png')      # every plane under one line
 ```
 
 **The address** is `x, y` in pixels of the full-size picture as you look at it, upright. The file on
@@ -33,6 +37,7 @@ export has other addresses: read yours off the full-size master.
 | `a.light` | this fold's merge |
 | `a.winner[s]`, `a.sure[s]` | the plane with the most weight at size `s`, and its share of the weight (processor only). Where no plane had any weight: -1, and not a number |
 | `a.chosen[s]` | 1 where the merge chooses among planes, 0 where it averages them all |
+| `a.written_by` | who wrote each value, an index into `a.WRITERS`: the weights, the average of all, the lower clamp, the upper clamp. It folds once more, without the clamp |
 | `w.sizes[s]` | size `s` in pixels: 2, 4, 8 ... 256 |
 | `w.wide` | the same window with its border, for looking further out |
 
@@ -56,9 +61,19 @@ white noise stands in).
 **What it costs.** The first call for a place is one whole render of the stack; the window is then found
 again at once by program, stack, place, switches and map. A new build of the program fills again; a
 window another build filled is refused, unless `fold(w, filled_by=w.build)` asks for it by name, for a
-look only: `a.same_build` is then False. A plane that changed on disk is refused. Give `store=` a disk
+look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
 the card or many cores: follow the machine's own rules about sharing it.
+
+**A damaged window** is refused: a list of planes, noise and thresholds that was edited, a plane that
+changed on disk, a file cut short. The same call of `window` then fills it again, and the new one takes
+the damaged one's place. The list and the lengths are looked at whenever a window is opened, a plane when
+it is read.
+
+**`lost` compares fine detail**, about 3 to 8 pixels across, in light bent so that noise is the same in the
+bright and the dark. Beside something very bright it can still take a blurred rim for detail: use
+`.save('file.png')` and look. Ask about a small place; a large one is judged by its strongest detail, and
+the spots that differ stand in `.holes`. It needs `tifffile` only for a finished master.
 
 **What it cannot do**: name the winner on the card; stop before a stage and hand back the state; run a
 stage after the merge; fill without a whole render.
