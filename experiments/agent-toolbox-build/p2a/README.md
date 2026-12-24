@@ -44,7 +44,6 @@ All VERIFIED at main `5fd55d736`. `ui` is `crates/strehl-ui/src`, `edit` is `cra
 refuses aloud": the command line refuses. The desktop warns once, then exports without the layers all the same.
 
 ## 2. The plan for the whole of P2
-
 **One file a photograph, `<photo>.strehl-history.jsonl`: a line for each thing done, only ever added to.** The
 picture is worked out from the lines. Nothing in it is a saved state, so any line can be left out.
 
@@ -59,14 +58,13 @@ picture is worked out from the lines. Nothing in it is a saved state, so any lin
 | **g** | A step of the merge comes back: a new master is a step, and names the recipe that made it | a, S2 |
 | **h** | The return screen; cutting a line for good, asked first | b, c |
 
-**A line** has a number, a time, an author (`person`, `agent` with a name, `program`) and one of seven words:
-
+**A line** has a number, a time, an author (`person`, `agent` with a name, `program`) and one of eight words. It is
+added under a lock on the file, after reading what others added:
 ```json
-{"n":0,"do":"begin","format":1,"settings":{...}}
+{"n":0,"do":"begin","needs":1,"settings":{...}}
 {"n":7,"at":1798100000,"by":{"kind":"agent","name":"agent 1"},"do":"step","kind":"settings","name":"deeper","why":"...",
  "changes":[{"at":"/global/exposure","was":0.0,"now":-0.4}],"marks":["toned"],"seen":6}
-{"n":8,"do":"undo","of":[7],"why":"the eyes went black"}
-{"n":9,"do":"keep","name":"deep","pins":[[1,6]]}    also "hold", "limit", "try", "branch"
+{"n":8,"do":"undo","of":[7],"why":"the eyes went black"}   {"n":9,"do":"keep","name":"deep","pins":[[1,6]]}   also "hold", "limit", "try", "branch"
 {"n":12,"do":"step","kind":"engine switch","what":{"haze":"relative-contrast","price":"not cleared"},"files":[{"sha256":...}]}
 ```
 
@@ -81,9 +79,9 @@ picture is worked out from the lines. Nothing in it is a saved state, so any lin
 - **Pixels never lie in it.** Part c keeps each layer's changed pixels in tiles in `<photo>.strehl-history/`, by
   fingerprint, as the frozen files are kept now. A picture is always laid from the master upwards. *A saved pile*
   would keep the picture after each step; with the dust step off it would still show the curve over clean skin.
-- **Two hands at once.** Each line is added under a lock on the file, after reading what others added.
 
-**The one hook** (part c), `Layers::over(rect, samples)`, in `edit`, called where the light is read:
+**The one hook** (part c), `Layers::over(rect, samples)`, in `edit`, called where the light is read. Relief
+measures its field on what lies under it, so its key must take the layers in, or it shows an old field.
 
 | | Under the curve | Over the curve |
 | --- | --- | --- |
@@ -91,8 +89,6 @@ picture is worked out from the lines. Nothing in it is a saved state, so any lin
 | Export with a buffer | the same call | the same function, through `develop_buffer` (`425`) |
 | The desktop's tiles | `render_display_region_mode` (`display-region.rs:93`), after `stage.region`, tile by tile | its display sample, a few lines on |
 | HDR | the same call as the export | left out in `develop_value`'s HDR arm, and said |
-
-Relief measures its field on what lies under it, so its key must take the layers in, or it shows an old field.
 
 | The row's sentence | Part | What makes it fail |
 | --- | --- | --- |
@@ -127,3 +123,127 @@ too, and has to fail the same check.
 | 11 | A torn last line, as after a power cut, costs that line and no other. A line gone from the middle, or a word from a later build, makes the history read only | the same file, whole |
 | 12 | A Strehl that keeps no history changes the settings: the change is found and becomes a step. The history file is byte for byte what it was before that | a file inside the settings, as in rule 56's incident |
 | 13 | From `S.history()` alone a fresh agent names the last three tries and why they were dropped | the root runs it: [task sheet](task-history.md) |
+
+## 4. What was built
+
+| File | What it holds |
+| --- | --- |
+| `edit/history.rs` | The file, the lines, what is on, who may, every call. `history-settings.rs`: the settings as named places. `history-place.rs`: how far a change reaches, and the marks. `history-door.rs`: one JSON question, one answer |
+| `edit/bin/strehl-history.rs` | The door as a program. `--person` signs as a person; without it nobody can |
+| `scripts/bench/history.py` | `undo`, `keep`, `with step(...)`, `S.history()`, `S.steps()`; `record` and `tried` for calls that make steps |
+
+Nothing calls it yet: no window, no command and no export knows of it. No pixel path is touched, and no new
+dependency was taken.
+
+## 5. What the checks gave
+
+MEASURED, on made photographs in scratch folders, with a debug build:
+
+```
+cargo test --locked --jobs 6 -p strehl-edit -- --test-threads 6      exit 0, 310 passed, 4 ignored; 16 of them are new
+BENCH_HISTORY=<strehl-history> python scripts/test-history.py        exit 0, 18 tests
+cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings; cargo fmt -p strehl-edit -- --check   exit 0
+```
+
+| # | | Figure | The failing input failed |
+| --- | --- | --- | --- |
+| 1 | PASS | Step 1 went, 2 to 71 stand, the settings equal the seventy laid by hand | today's list: 64 undos, none gives it, and the person's exposure still stands |
+| 2 | PASS | 80 undos: 70 steps went, both steps of the person's stand | today's list takes the person's step; without the look at what rests on it a slider of the person's is lost |
+| 3 | PASS | The same bytes, by number and three back, three forward | a file without the undone lines has nothing to give back |
+| 4 | PASS | 12 of 12, each against plain changes to the settings | a pile of whole settings: right for 2 of 12, the last, and the first, which the last writes over |
+| 5 | PASS | The same lines, settings, version, holds, limits, tries; also read by a second program | nothing written: nothing there. A line gone or a value changed: read only |
+| 6 | PASS | Corner stroke, global slider, cover, region, layer and undo refused; beside it, the frame and the person go through | no hold: the same stroke goes through |
+| 7 | PASS | Taking back and writing over refused | the same after the person lets go |
+| 8 | PASS | 2 of an agent's 3 steps left out of what is offered, all shown; lifting refused | without the limit all are offered |
+| 9 | PASS | Equal after 70 steps and 2 undos | the photograph as it stands differs |
+| 10 | PASS | 200 lines from two threads, 200 from two programs. The late step is set aside, and told so | without the lock: lines lost or doubled, the check fails. Having seen it, the step acts |
+| 11 | PASS | 8 cuts through the last line, each costs that line only | whole: nothing is lost. 5 strange files: read only, byte for byte as they were |
+| 12 | PASS | Found as one step, once; section 7 has it with real builds | the history inside the settings: today's reader refuses them |
+| 13 | OWED | A program finds the three with their reasons in the printed text | the root's fresh agent |
+
+- **Is a hold wide enough?** 36 random changes were rendered before and after by the desktop's own region renderer,
+  951 by 634 pixels: 75,386 pixels moved, none outside the reach that the model names (MEASURED). The reach is laid
+  on a grid of 512 by 512, so a change within a cell or two of a held place is refused too, some 20 to 40 px of 9504.
+- **The checks can fail.** The model was broken in seven places, one at a time, and the tests run: no lock, no
+  fingerprint of the line before, no look at what rests on a step, no wait for the other hand, a layer's reach
+  forgotten, a stroke without its width, no margin round a cover. All seven are caught. Two were missed at first.
+  One check was made sharper. For the other the margin itself was wrong: 8 cells for a spread through Glints that
+  does not exist; now 3, for the 17 px that the black key reads round a cover.
+- **Faults that the checks found in my own code:** zeros after a torn line closed the whole history; an undo of a
+  group left its first step; a change by an older Strehl was found again at every look. All three are mended.
+- **One pass line needs its sentence.** A step of a slider says *exposure to -0.34*, not *0.06 more*. With step 1 off,
+  a later step on the same slider still gives its own value. Check 4 holds the first of the twelve to that.
+
+## 6. The design says, I built
+
+| The design | Built |
+| --- | --- |
+| "It holds ... what stood there before" | Yes, for each place in the settings |
+| "Every file a step names is frozen as a copy" | Yes, by SHA-256. A held mask is kept as its cells on the grid, not as a file |
+| "No later step touches this place until you let go" | No *agent's* step. The person is not held by their own hold |
+| "Only you lift" a limit | Yes. Anybody may set one; an agent cannot lift even its own |
+| A limit "for a photograph, a place or all" | A photograph and a place. *All* needs a settings file of the person's: owed |
+| *Cut to black* "is counted by itself" | In a limit it stands after *toned*: `only='toned'` leaves cleared dots off. My choice, for the owner to change |
+| "Where both touch one thing yours wins, and the agent's step waits" | Yes, if the agent had not seen yours. Having seen it, it may act, and your undo takes it back |
+| "Without it Strehl gives the agent a number" | Yes. The bench's own default, `'agent'`, counts as no name |
+| "You can cut a line for good" | No: part h, with the question that belongs to it |
+| "What was asked and answered" in `S.history()` | No: `offer` and `ask` are step P1's and M1's |
+| `S.steps(show='did' / 'after' / 'mask')` | The list, without pictures: part c |
+
+**An agent's hand is a matter of trust.** The bench cannot sign as a person, but an agent that starts
+`strehl-history --person` itself can. It is a stop against mistakes, as the design's section 11 has it, and no lock.
+
+## 7. What a Strehl without a history does with the file
+
+MEASURED with two builds of the recipe lane's folder, by their names of today's main (a desktop, `bb6f0871b8ff`, and
+a command line, `9693c797d62a`): [round-trip.py](round-trip.py), a made photograph, a desktop without a window,
+everything of its own in a scratch folder.
+
+| | What happened |
+| --- | --- |
+| A. The desktop opens a photograph with a history, changes a slider and closes | It says nothing of the file and leaves it **byte for byte the same**. The next look finds one step, *changed in another Strehl: contrast 10 (was 0)*. The agent's step, which that desktop never knew of, still stands |
+| B. The command line develops it | The same picture with the history beside it and without. It says nothing of it |
+| C. Settings of number 2, as part c will write them | The command line refuses: *unsupported development recipe version 2*, no picture. **The desktop opens the photograph, exports a picture, and at the next edit writes number 1 over them** |
+
+- **So an older Strehl does not refuse this part's file: it does not see it.** Nothing is lost by that. The settings
+  file beside it is one that every build reads.
+- **C is the reason for the plan's order.** The stop has to be installed before a photograph gets number 2. A build
+  that is older than the stop will always do C, so before opening the old one again the settings file has to be put
+  aside. The session's status and error said nothing in C; the warning goes to the window
+  (`ui/edit-workspace.rs:574`), which was not looked at.
+- **The installed Strehl** is candidate 26 (milestone ledger). It was not run. Its loading and saving of settings
+  differ from main's by the key areas only (VERIFIED, `impl/qf-c26` against `5fd55d736`), and it does not know the
+  file's name. So it does A, B and C as above (DERIVED).
+- A folder that is copied or moved takes the history along. A photograph that the desktop makes anew does not
+  (section 8, point 7).
+
+## 8. What the desktop needs of the model (part b)
+
+1. On opening: `History::open`; if there is one, `found(settings on disk)`, then show `settings(0)`. With none, the
+   first change begins one from the settings as they were before it.
+2. Each committed edit (a whole drag) is one `step` by the person. An agent's command is one by its author, so
+   `AgentCommand` needs an `author`, and a `why`.
+3. Ctrl+Z is `undo(person)`, Ctrl+Y `redo(person, 0)`. Both stay enabled by what the history can do, not by a list
+   in memory. The other three domains of the undo order stay as they are.
+4. `<photo>.strehl-edits.json` and its four files are still written, from `settings(0)`, so an older Strehl opens
+   the photograph as it stands.
+5. **The stop:** settings that cannot be read are neither exported nor written over. A history that is `read_only`
+   says why, and the photograph can be looked at.
+6. The return screen: `report(0)` has each step's sentence, author, time, state and marks, and what lies beyond a
+   limit. Lines after the last one that the person saw are new: the desktop keeps that number.
+7. A new render of the same capture gets a copy of the history, as it gets the settings (`ui/jobs.rs:665`,
+   `ui/app-develop.rs:1175`). "Save version" adds a `keep` line beside today's file.
+8. Saves are on a thread of their own: one line, one flush to disk. Its time was not measured.
+
+## 9. Owed before a merge, and after
+
+- An independent review of this part, and check 13 by a fresh agent.
+- **The join with step M0 and P1**, a few lines: `from .history import keep, step, undo` and the two names in
+  `__all__` of `scripts/bench/__init__.py`; `keep` and `undo` out of `planned.py`; P1's `Stack` inherits
+  `history.Kept`, and its `develop(S, {...}, name=)` calls `record`. The two examples then run on `stack('made')`;
+  until then the test runs them on a stand-in. Tried in scratch copies of both branches: M0's help prints both pages
+  and refuses as it should, and P1's made photograph took steps, an undo, a version and a hold (MEASURED). `offer` and the export then take `offered(S)`.
+- `strehl history` as a word of the command line, once the recipe lane's changes to it are merged; and the program
+  in the package.
+- An older Strehl that *restores a saved version* writes the settings as any edit does, so the history finds one
+  step. DERIVED from `ui/photo-history.rs`, not run.
