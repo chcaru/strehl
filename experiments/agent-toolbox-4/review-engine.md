@@ -175,10 +175,10 @@ its logs, so "untried" stands.
    "`lead = field(S, 'winner')[4]   # needs the haze switch in S: without it, plane 139 here; with it, 112`" and
    "`near = median_filter(lead[::32, ::32], 3).repeat(32, 0).repeat(32, 1)   # one value for 32 x 32 px`".
 2. **326.** After "0.64, 0.66 and 0.71": ", with an array read from the fold under the haze switch".
-3. **322.** An array has no planes to be read 24 away in; a mask would have no placebo. "**`placebo=24`** runs the
+3. **323.** An array has no planes to be read 24 away in; a mask would have no placebo. "**`placebo=24`** runs the
    same rule, but tells it that every plane is the one 24 further on: if that helps as much, the rule was not the
    cause."
-4. **281.** For "How slow this door is, nobody has measured.": "It needs about 56 GB of disk for 131 planes, kept
+4. **283.** For "How slow this door is, nobody has measured.": "It needs about 56 GB of disk for 131 planes, kept
    as a window keeps them, or it reads all shots again for each row of tiles. How slow it is, nobody has
    measured." (DERIVED: 3.65 GB for 131 planes of about 1,980 x 1,980 px.)
 5. **672, S1.** After "tile after tile": "; `winner` and `weights` of the whole picture". There already: "the
