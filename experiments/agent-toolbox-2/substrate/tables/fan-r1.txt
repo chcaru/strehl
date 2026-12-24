@@ -1,0 +1,8 @@
+level 2, 25600 cells inside: fan under 5 % 90.0 %, under 10 % 91.4 %, over 50 % 5.3 %, over 3 times 1.5 %; firm 91.8 %
+   finished light inside the fan, 10 % allowed: 84.2 %
+   wrong by over half in light, firm cells (149 of 23511): ranked by the fan: area 0.900, share wrong in the first 1 % 33.2 %
+   wrong by over half in light, firm cells (149 of 23511): ranked by brightest over darkest plane: area 0.950, share wrong in the first 1 % 20.0 %
+   wrong by over half in light, firm cells (149 of 23511): ranked by darkness of the finished place: area 0.413, share wrong in the first 1 % 0.4 %
+   wrong by over half in light, firm cells (149 of 23511): ranked by the fan of another place (control): area 0.550, share wrong in the first 1 % 0.4 %
+one rule over 65536 cells of 131 planes: 27 ms on 8 threads, all planes held
+1024,2816: level light now 278, finished 225, plane 104 has 256, fan 256 to 276; floor 1.0 % gives 278; it moves 5.1 % of the cells by over 10 %, 421 of them firm, 420 of those nearer their sharp plane

@@ -1,0 +1,10 @@
+data C:/strehl-scratch/impl/qf-haze/dump region 0 of 1280 x 1376, plane 60; build: 16 lanes, AVX-512
+level, first true, power 8: 0 of 90326016 values differ in bits; 15.2 % of places have a weight
+level, first false, power 8: 0 of 90326016 values differ in bits; 100.0 % of places have a weight
+level, first false, power 7.8399997: 0 of 90326016 values differ in bits; 70.9 % of places have a weight
+level, first false, power 5.6: 0 of 90326016 values differ in bits; 45.8 % of places have a weight
+ 1 threads, ms a megaplace: engine 7.989, one source 1.870, with the contrast floor joined in 2.207, tape with no compiler 9.089, tape with the floor 14.120
+16 threads, ms a megaplace: engine 1.442, one source 1.235, with the contrast floor joined in 1.319, tape with no compiler 1.432, tape with the floor 1.877
+tape against engine: 0 of 10567680 values differ in bits
+relative evidence, one plane into the slots, level 2, 1 thread: engine 77.55, one source 295.00 ms a megaplace; 0 of 10127360 values differ in bits
+hot-site search over four shots, 1 thread, made frames: engine 32.57, one source 3.19 ms a megapixel; 208 sites found, the same list and bits: true

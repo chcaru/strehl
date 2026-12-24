@@ -1,0 +1,21 @@
+
+st0: misfit to the sharp plane over that plane's own noise, 2438 held blocks: default 6.01  rule 4.39  floor4 4.24  told 4.38  deep5 27.33  deep10 196.37  deep20 481.60  deep40 486.32  deep-20 460.46  shift 13.18  perm 243.93  blur 63.50  gain 43.78  crisp 285.96  plane+20 2669.10  copy 0.06  mean 2133.25  noisy 6.20
+   default  alibi  wrong blocks 1918 of 4455, AUC 0.985   default  moved  wrong blocks 1918 of 4455, AUC 0.594 | the plane it names is within 3 of the sharp one on 99 % of good blocks, 47 % of wrong ones
+   rule     alibi  wrong blocks  944 of 4455, AUC 0.964   rule     moved  wrong blocks  944 of 4455, AUC 0.538 | the plane it names is within 3 of the sharp one on 99 % of good blocks, 49 % of wrong ones
+   4431,3248: default alibi 1.85, plane 110, above 97 % of all blocks; rule alibi 1.60, plane 53, above 99 % of all blocks; floor4 alibi 1.13, plane 63, above 95 % of all blocks | light default 28 rule 322 floor4 101
+   5775,2576: default alibi 0.53, plane 120, above 54 % of all blocks; rule alibi 1.00, plane 29, above 92 % of all blocks; floor4 alibi 0.88, plane 88, above 89 % of all blocks | light default 71 rule 144 floor4 115
+   4239,3088: default alibi 0.42, plane 114, above 48 % of all blocks; rule alibi 1.14, plane 86, above 94 % of all blocks; floor4 alibi 1.03, plane 91, above 94 % of all blocks | light default 20 rule 44 floor4 32
+   4655,1776: default alibi 1.03, plane 103, above 79 % of all blocks; rule alibi 1.18, plane 80, above 95 % of all blocks; floor4 alibi 0.95, plane 121, above 91 % of all blocks | light default 16 rule 37 floor4 29
+   6559,3552: default alibi 1.46, plane 100, above 91 % of all blocks; rule alibi 1.16, plane 39, above 95 % of all blocks; floor4 alibi 0.58, plane 102, above 79 % of all blocks | light default 10 rule 54 floor4 15
+
+st1: misfit to the sharp plane over that plane's own noise, 1703 held blocks: default 2.79  rule 2.45  floor4 2.44  told 2.47  deep5 15.22  deep10 118.85  deep20 335.27  deep40 251.49  deep-20 356.25  shift 10.47  perm 278.90  blur 33.57  gain 28.83  crisp 165.05  plane+20 1715.77  copy 0.01  mean 1287.73  noisy 2.98
+   default  alibi  wrong blocks  240 of 1997, AUC 0.966   default  moved  wrong blocks  240 of 1997, AUC 0.552 | the plane it names is within 3 of the sharp one on 99 % of good blocks, 63 % of wrong ones
+   rule     alibi  wrong blocks  181 of 1997, AUC 0.953   rule     moved  wrong blocks  181 of 1997, AUC 0.549 | the plane it names is within 3 of the sharp one on 99 % of good blocks, 65 % of wrong ones
+
+jav0: misfit to the sharp plane over that plane's own noise, 3222 held blocks: default 1.78  rule 1.57  floor4 1.57  told 1.60  deep5 15.18  deep10 105.54  deep20 169.69  deep40 118.56  deep-20 171.54  shift 13.70  perm 45.29  blur 12.56  gain 18.02  crisp 70.35  plane+20 813.87  copy 0.03  mean 623.40  noisy 1.95
+   default  alibi  wrong blocks  465 of 4019, AUC 0.987   default  moved  wrong blocks  465 of 4019, AUC 0.523 | the plane it names is within 3 of the sharp one on 100 % of good blocks, 64 % of wrong ones
+   rule     alibi  wrong blocks  210 of 4019, AUC 0.970   rule     moved  wrong blocks  210 of 4019, AUC 0.511 | the plane it names is within 3 of the sharp one on 100 % of good blocks, 76 % of wrong ones
+
+jav1: misfit to the sharp plane over that plane's own noise, 2007 held blocks: default 2.73  rule 2.39  floor4 2.39  told 2.47  deep5 27.46  deep10 193.86  deep20 302.22  deep40 228.56  deep-20 304.66  shift 4.72  perm 81.40  blur 20.15  gain 30.24  crisp 123.09  plane+20 1341.67  copy 0.06  mean 1063.44  noisy 2.89
+   default  alibi  wrong blocks  360 of 2535, AUC 0.963   default  moved  wrong blocks  360 of 2535, AUC 0.398 | the plane it names is within 3 of the sharp one on 100 % of good blocks, 66 % of wrong ones
+   rule     alibi  wrong blocks  167 of 2535, AUC 0.917   rule     moved  wrong blocks  167 of 2535, AUC 0.367 | the plane it names is within 3 of the sharp one on 100 % of good blocks, 72 % of wrong ones

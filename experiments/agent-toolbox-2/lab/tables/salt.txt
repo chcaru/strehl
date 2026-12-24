@@ -1,0 +1,8 @@
+pair: 12 with no fault, a fault named in 1
+   disc  level 0.1   found 0 of 3 | level 0.25  found 0 of 3 | level 0.6   found 3 of 3 | level 1.5   found 3 of 3 | wrong place named 0
+   loss  level 0.25  found 0 of 3 | level 0.5   found 1 of 3 | level 0.75  found 3 of 3 | level 1     found 2 of 3 | wrong place named 0
+   line  level 0.5   found 0 of 3 | level 1.5   found 0 of 3 | level 4     found 0 of 3 | level 10    found 0 of 3 | wrong place named 0
+solo: 12 with no fault, a fault named in 2
+   disc  level 0.1   found 0 of 2 | level 0.25  found 0 of 2 | level 0.6   found 1 of 2 | level 1.5   found 2 of 2 | wrong place named 0
+   loss  level 0.25  found 0 of 2 | level 0.5   found 0 of 2 | level 0.75  found 1 of 2 | level 1     found 2 of 2 | wrong place named 0
+   line  level 0.5   found 0 of 2 | level 1.5   found 0 of 2 | level 4     found 0 of 2 | level 10    found 0 of 2 | wrong place named 1

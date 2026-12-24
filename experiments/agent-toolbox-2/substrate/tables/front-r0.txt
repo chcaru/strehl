@@ -1,0 +1,56 @@
+entries a merge px, by level 0 to 3, then all levels with every plane from level 4
+  t 0 : 17.0 (99 % 65) 69.5 (99 % 131) 126.0 (99 % 131) 131.0 (99 % 131); all 45.01
+  t 2 : 3.2 (99 % 12) 8.8 (99 % 28) 15.9 (99 % 59) 22.9 (99 % 126); all 7.41
+  t 3 : 4.3 (99 % 18) 12.6 (99 % 39) 23.1 (99 % 113) 31.9 (99 % 131); all 10.06
+  t 4 : 5.0 (99 % 22) 15.3 (99 % 46) 27.8 (99 % 128) 37.7 (99 % 131); all 11.87
+  t 3 with light: 6.0 (99 % 27) 21.1 (99 % 65) 41.9 (99 % 123) 54.4 (99 % 131); all 15.46
+kept.bin: 23658488 entries at levels 0 to 3 for 2523136 merge px
+rule 'exponent halved' moves the picture by: 99 % 462.601 DN, 99.9 % 5137.52 DN, most 47155 DN, over 1 DN and 1 %: 39.1291 %
+rule 'exponent 10' moves the picture by: 99 % 1581.000 DN, 99.9 % 4738.79 DN, most 15954 DN, over 1 DN and 1 %: 28.4645 %
+rule 'contrast floor 4-8 %' moves the picture by: 99 % 741.603 DN, 99.9 % 5068.21 DN, most 79388 DN, over 1 DN and 1 %: 34.1750 %
+rule 'planes 0-62 at nothing' moves the picture by: 99 % 86.055 DN, 99.9 % 851.45 DN, most 3004 DN, over 1 DN and 1 %: 17.2604 %
+rule 'prefer dark (a bad rule)' moves the picture by: 99 % 2524.948 DN, 99.9 % 24603.90 DN, most 251772 DN, over 1 DN and 1 %: 33.6889 %
+t 0 'today': 99 % 0.000 DN, 99.9 % 0.00 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+t 0 'exponent halved': 99 % 0.000 DN, 99.9 % 0.00 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+t 0 'exponent 10': 99 % 0.000 DN, 99.9 % 0.00 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+t 0 'contrast floor 4-8 %': 99 % 0.000 DN, 99.9 % 0.00 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+t 0 'planes 0-62 at nothing': 99 % 0.000 DN, 99.9 % 0.00 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+t 0 'prefer dark (a bad rule)': 99 % 0.000 DN, 99.9 % 0.00 DN, most 0 DN, over 1 DN and 1 %: 0.0000 %
+t 2 'today': 99 % 5.435 DN, 99.9 % 53.84 DN, most 723 DN, over 1 DN and 1 %: 0.0398 %
+t 2 'exponent halved': 99 % 116.486 DN, 99.9 % 1143.55 DN, most 15706 DN, over 1 DN and 1 %: 13.6984 %
+t 2 'exponent 10': 99 % 51.592 DN, 99.9 % 651.78 DN, most 4710 DN, over 1 DN and 1 %: 1.1133 %
+t 2 'contrast floor 4-8 %': 99 % 3.819 DN, 99.9 % 40.88 DN, most 747 DN, over 1 DN and 1 %: 0.0284 %
+t 2 'planes 0-62 at nothing': 99 % 6.359 DN, 99.9 % 58.20 DN, most 723 DN, over 1 DN and 1 %: 0.7620 %
+t 2 'prefer dark (a bad rule)': 99 % 138.157 DN, 99.9 % 4515.10 DN, most 112029 DN, over 1 DN and 1 %: 4.5074 %
+t 3 'today': 99 % 0.304 DN, 99.9 % 2.71 DN, most 132 DN, over 1 DN and 1 %: 0.0036 %
+   4431,3248: 23.95 for 23.95
+   4431,3280: 26.29 for 26.29
+   5775,2576: 67.24 for 67.24
+   4239,3088: 21.58 for 21.58
+   4655,1776: 14.77 for 14.77
+   6350,3750: 131.34 for 131.33
+   6559,3552: 8.45 for 8.45
+t 3 'exponent halved': 99 % 31.532 DN, 99.9 % 272.80 DN, most 2527 DN, over 1 DN and 1 %: 1.6550 %
+t 3 'exponent 10': 99 % 19.804 DN, 99.9 % 411.65 DN, most 4018 DN, over 1 DN and 1 %: 0.7776 %
+t 3 'contrast floor 4-8 %': 99 % 0.182 DN, 99.9 % 1.89 DN, most 64 DN, over 1 DN and 1 %: 0.0021 %
+   4431,3248: 23.77 for 23.77
+   4431,3280: 26.29 for 26.29
+   5775,2576: 62.03 for 62.03
+   4239,3088: 24.14 for 24.14
+   4655,1776: 20.05 for 20.05
+   6350,3750: 46.79 for 46.79
+   6559,3552: 12.37 for 12.37
+t 3 'planes 0-62 at nothing': 99 % 0.723 DN, 99.9 % 5.09 DN, most 582 DN, over 1 DN and 1 %: 0.3726 %
+t 3 'prefer dark (a bad rule)': 99 % 33.799 DN, 99.9 % 1489.59 DN, most 83506 DN, over 1 DN and 1 %: 1.8011 %
+t 4 'today': 99 % 0.035 DN, 99.9 % 0.33 DN, most 64 DN, over 1 DN and 1 %: 0.0013 %
+t 4 'exponent halved': 99 % 11.370 DN, 99.9 % 97.36 DN, most 1078 DN, over 1 DN and 1 %: 0.1863 %
+t 4 'exponent 10': 99 % 5.578 DN, 99.9 % 261.68 DN, most 3624 DN, over 1 DN and 1 %: 0.5182 %
+t 4 'contrast floor 4-8 %': 99 % 0.020 DN, 99.9 % 0.20 DN, most 53 DN, over 1 DN and 1 %: 0.0010 %
+t 4 'planes 0-62 at nothing': 99 % 0.156 DN, 99.9 % 2.58 DN, most 578 DN, over 1 DN and 1 %: 0.2210 %
+t 4 'prefer dark (a bad rule)': 99 % 11.801 DN, 99.9 % 722.91 DN, most 82118 DN, over 1 DN and 1 %: 0.9707 %
+t 3 with light 'today': 99 % 0.219 DN, 99.9 % 2.03 DN, most 132 DN, over 1 DN and 1 %: 0.0034 %
+t 3 with light 'exponent halved': 99 % 26.174 DN, 99.9 % 199.35 DN, most 1677 DN, over 1 DN and 1 %: 2.2960 %
+t 3 with light 'exponent 10': 99 % 19.922 DN, 99.9 % 414.81 DN, most 4018 DN, over 1 DN and 1 %: 0.7635 %
+t 3 with light 'contrast floor 4-8 %': 99 % 0.130 DN, 99.9 % 1.32 DN, most 64 DN, over 1 DN and 1 %: 0.0016 %
+t 3 with light 'planes 0-62 at nothing': 99 % 0.234 DN, 99.9 % 2.18 DN, most 132 DN, over 1 DN and 1 %: 0.0240 %
+t 3 with light 'prefer dark (a bad rule)': 99 % 0.037 DN, 99.9 % 89.62 DN, most 10124 DN, over 1 DN and 1 %: 0.0464 %

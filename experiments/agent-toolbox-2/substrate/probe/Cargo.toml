@@ -1,0 +1,16 @@
+# Probe of the agent toolbox design round, topic substrate. Not a product crate: its own workspace.
+[package]
+name = "undecided-probe"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+strehl-core = { path = "../../../../crates/strehl-core" }
+rayon = "1.12"
+
+[profile.release]
+opt-level = 3

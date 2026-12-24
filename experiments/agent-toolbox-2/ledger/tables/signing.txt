@@ -1,0 +1,10 @@
+signature file: 837 bytes
+signed by the desk PC, known through the person's key              accepted
+the same, after the certificate has run out (must be refused)      refused
+one letter of the head changed (must be refused)                   refused
+signed by the laptop                                               accepted
+the same after the laptop's certificate is revoked (must be refused) refused
+the desk PC after the laptop was revoked                           accepted
+signed by a stranger's key (must be refused)                       refused
+but the stranger's signature is sound, and its key is shown        SHA256:SIgkyMUY...
+the desk PC's signature for git (must be refused)                  refused

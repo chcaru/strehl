@@ -1,0 +1,48 @@
+{
+ "subject": "first beetle",
+ "tiles": 2245,
+ "relief_error_median_abs": 39.0,
+ "relief_error_p90": 91.0,
+ "control_shuffled_median_abs": 806.0,
+ "glint_discs": 22,
+ "disc_radius_px_a_unit": 0.037844037881267584,
+ "depth_px_a_unit": 0.7008155163197701,
+ "body": {
+  "tiles": 2632,
+  "depth_now": 3735.0,
+  "depth_after_best_turn": 2518.1174907511013,
+  "depth_after_the_surveys_turn": 2478.0431852225593
+ },
+ "all": {
+  "tiles": 2733,
+  "depth_now": 4050.0,
+  "depth_after_best_turn": 2618.2468270942118,
+  "depth_after_the_surveys_turn": 2587.900721715123
+ },
+ "turn_degrees_long_capture": [
+  4.14,
+  -12.53
+ ],
+ "turn_degrees_survey": [
+  3.8,
+  -11.82
+ ],
+ "planted_5_degrees_along_rows": [
+  4.95,
+  0.0
+ ],
+ "planted_5_degrees_along_columns": [
+  0.0,
+  4.88
+ ],
+ "outline_and_marks_move_px_at_5_degrees_along_rows": {
+  "median_abs_after_shift": 36.1,
+  "p95": 115.0
+ },
+ "depth_moves_units_at_5_degrees_along_rows": 767.0,
+ "outline_and_marks_move_px_at_5_degrees_along_columns": {
+  "median_abs_after_shift": 43.3,
+  "p95": 123.0
+ },
+ "depth_moves_units_at_5_degrees_along_columns": 1071.0
+}

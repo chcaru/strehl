@@ -1,0 +1,136 @@
+{
+ "long capture, 131 planes": {
+  "body_median_dn_at_2.5s": 42.2,
+  "stops_under_full_scale": 8.6,
+  "light_held_by_brightest_hundredth": 0.43,
+  "body_at_or_under_1_of_255": 0.0,
+  "body_median_of_255": 49.0
+ },
+ "draft of 7 frames": {
+  "body_median_dn_at_2.5s": 50.3,
+  "stops_under_full_scale": 8.3,
+  "light_held_by_brightest_hundredth": 0.5,
+  "body_at_or_under_1_of_255": 0.0,
+  "body_median_of_255": 54.0
+ },
+ "draft of 17 frames": {
+  "body_median_dn_at_2.5s": 42.5,
+  "stops_under_full_scale": 8.5,
+  "light_held_by_brightest_hundredth": 0.52,
+  "body_at_or_under_1_of_255": 0.0,
+  "body_median_of_255": 50.0
+ },
+ "draft of 84 frames": {
+  "body_median_dn_at_2.5s": 40.4,
+  "stops_under_full_scale": 8.6,
+  "light_held_by_brightest_hundredth": 0.52,
+  "body_at_or_under_1_of_255": 0.0,
+  "body_median_of_255": 48.0
+ },
+ "product_outline": {
+  "share": 0.228,
+  "iou": 0.341,
+  "missed": 0.659
+ },
+ "live_view_stand_in": {
+  "second beetle": {
+   "3 frames": {
+    "share": 0.687,
+    "iou": 0.96
+   },
+   "7 frames": {
+    "share": 0.704,
+    "iou": 0.948
+   },
+   "17 frames": {
+    "share": 0.71,
+    "iou": 0.941
+   },
+   "a flat frame (must find nothing)": {
+    "share": 0.0
+   }
+  },
+  "first beetle, limit not chosen on it": {
+   "3 frames": {
+    "share": 0.989,
+    "iou": 0.772
+   },
+   "7 frames": {
+    "share": 0.999,
+    "iou": 0.764
+   },
+   "17 frames": {
+    "share": 1.0,
+    "iou": 0.764
+   },
+   "a flat frame (must find nothing)": {
+    "share": 0.0
+   }
+  }
+ },
+ "light_by_depth": [
+  {
+   "focus": [
+    33600,
+    34000
+   ],
+   "tiles": 53,
+   "median_dn_at_2.5s": 86.2,
+   "p10": 39.5
+  },
+  {
+   "focus": [
+    34000,
+    34400
+   ],
+   "tiles": 68,
+   "median_dn_at_2.5s": 120.8,
+   "p10": 51.3
+  },
+  {
+   "focus": [
+    34400,
+    34800
+   ],
+   "tiles": 88,
+   "median_dn_at_2.5s": 31.2,
+   "p10": 17.2
+  },
+  {
+   "focus": [
+    34800,
+    35200
+   ],
+   "tiles": 207,
+   "median_dn_at_2.5s": 36.3,
+   "p10": 19.3
+  },
+  {
+   "focus": [
+    35200,
+    35600
+   ],
+   "tiles": 588,
+   "median_dn_at_2.5s": 54.5,
+   "p10": 27.0
+  },
+  {
+   "focus": [
+    35600,
+    36000
+   ],
+   "tiles": 1025,
+   "median_dn_at_2.5s": 82.0,
+   "p10": 31.7
+  },
+  {
+   "focus": [
+    36000,
+    36400
+   ],
+   "tiles": 404,
+   "median_dn_at_2.5s": 91.3,
+   "p10": 36.4
+  }
+ ]
+}

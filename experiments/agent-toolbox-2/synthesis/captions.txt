@@ -1,0 +1,29 @@
+Probes of the synthesis (docs/proposals/2026-12-agent-toolbox-2.md). Author-run, not reviewed. Nothing here is a product crate.
+Each program states its question, its expectation and its line for failing in its first comment, written before the first run.
+Inputs are dumps and tables of earlier lanes and of the six design notes, read only.
+
+front-probe/            Conflict 1. Which planes must be kept so that another rule can be answered after the fold: the ratio front
+                        against the 8 and 16 strongest planes, in one fold, on five animals. src/shared.rs is cut from the
+                        substrate note's probe by make-main.py.
+                        cargo build --release --locked --jobs 6   then   front-probe <dump> 0 <w> <h>
+                        tables/front.txt
+ballot.py               Conflict 2. Does an arg-max copy win an election by closeness to the sharp plane, and what stops it.
+                        python -B ballot.py <folder of tb2-lab> st0 st1 jav0 jav1          tables/ballot.txt
+floor-admission.py      Would the admission line have refused the contrast floor on the animals it harms.
+                        python -B floor-admission.py <g-*.txt of the kernels note>         tables/floor-admission.txt
+alibi-from-front.py     Can the doubt map be asked of the kept planes only. Stand-in by block, not by level and place.
+                        python -B alibi-from-front.py <folder of tb2-lab> st0 st1 jav0 jav1   tables/alibi-from-front.txt
+shares.py               Conflict 5. One type for shares, operation and votes, checked by a dye. Made picture.
+                        python -B shares.py                                                tables/shares.txt
+stake.py                How soon a good patch reaches the line for wider use, by its stake. Exact chances, by the method of the
+                        intent review's arithmetic.py, whose figures it gives again at a stake of 0.9.
+                        python -B stake.py                                                 tables/stake.txt
+locked.py               The lane's runner: ticket, lock, lower priority (from the kernels note).
+
+Added after the evidence review (experiments/agent-toolbox-2/review/evidence.md):
+- front.txt, close-up, today's rule against the device: 0.37 % off, and 13.8 % by "over 1 DN" alone. Both are the edge of the
+  crop: nothing is over 1 DN from 320 px of the merge grid inwards.
+- The "contrast floor" of front.txt is the fine floor (finest detail, every level). The one of floor-admission.txt is the pooled
+  floor of the kernels note (levels 0 to 3). They are two rules and disagree on three animals.
+- ballot.py's two lines were chosen by the lab on the same 14 impostors and rectangles. The review found two impostors that pass.
+- shares.py uses one strength of dye. It misses a vote that acts by a limit.

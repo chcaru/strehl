@@ -1,0 +1,44 @@
+A: textured 33113, firm 22262, wrong in detail or light 2029 (9.1 %)
+   rules that existed before: no layer, no fusion, gated AUC 0.811 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    6 %    9 %   18 %   30 % | blind  6.8 %
+   the haze rule alone                            AUC 0.970 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   11 %   22 %   54 %   83 % | blind  1.2 %
+   all five                                       AUC 0.917 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    6 %   11 %   26 %   52 % | blind  1.3 %
+   placebo: the last map moved 40 blocks          AUC 0.616 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    1 %    3 %    8 %   18 % | blind 34.0 %
+   no render at all: how dark the block is        AUC 0.381 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    3 %    3 %    5 %    9 % | blind 64.6 %
+   no render at all: a bright thing within 6 blocks AUC 0.861 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   10 %   17 %   33 %   49 % | blind  8.1 %
+   after the fact: greatest rank over the pairs   AUC 0.923 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    6 %   11 %   28 %   52 % | blind  1.4 %
+A: textured 33113, firm 22262, wrong in detail (E > 0.5) 317 (1.4 %)
+   rules that existed before: no layer, no fusion, gated AUC 0.741 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    9 %   12 %   16 %   24 % | blind 12.6 %
+   the haze rule alone                            AUC 0.985 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   46 %   70 %   95 %   97 % | blind  0.3 %
+   all five                                       AUC 0.946 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   12 %   20 %   46 %   81 % | blind  0.0 %
+   placebo: the last map moved 40 blocks          AUC 0.570 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    0 %    1 %    4 %   13 % | blind 38.2 %
+   no render at all: how dark the block is        AUC 0.409 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    4 %    5 %    6 %    9 % | blind 65.0 %
+   no render at all: a bright thing within 6 blocks AUC 0.914 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   24 %   32 %   49 %   67 % | blind  1.3 %
+   after the fact: greatest rank over the pairs   AUC 0.961 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   20 %   32 %   64 %   91 % | blind  0.0 %
+B: textured 29618, firm 22275, wrong in detail or light 1650 (7.4 %)
+   rules before: hot sites, specks                AUC 0.696 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    1 %    2 %    9 %   19 % | blind 23.0 %
+   the haze rule alone                            AUC 0.960 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   14 %   27 %   62 %   81 % | blind  1.6 %
+   planes left out: every 3rd kept                AUC 0.331 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    2 %    3 %    4 %    6 % | blind 75.6 %
+   planes left out: every 6th                     AUC 0.490 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    2 %    4 %    6 %   11 % | blind 51.8 %
+   planes left out: 3rd, 6th, 12th                AUC 0.657 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    4 %    8 %   18 %   30 % | blind 33.4 %
+   planes left out, unrestored: 3rd               AUC 0.858 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    2 %    4 %   18 %   48 % | blind  7.0 %
+   planes left out, unrestored: 3rd and 6th       AUC 0.858 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    2 %    4 %   16 %   44 % | blind  5.5 %
+   haze rule and every 3rd                        AUC 0.879 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   13 %   24 %   53 %   73 % | blind 10.8 %
+   placebo: the last map moved 40 blocks          AUC 0.463 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    2 %    3 %    6 %   10 % | blind 57.5 %
+   no render at all: how dark the block is        AUC 0.389 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    5 %    6 %    9 %   13 % | blind 63.6 %
+   no render at all: a bright thing within 6 blocks AUC 0.868 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   11 %   19 %   35 %   50 % | blind  6.8 %
+   after the fact: greatest rank over the pairs   AUC 0.935 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    6 %   11 %   29 %   60 % | blind  0.3 %
+   after the fact: planes left out and bright near, mean rank AUC 0.924 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    6 %   13 %   35 %   61 % | blind  0.8 %
+B: textured 29618, firm 22275, wrong in detail (E > 0.5) 110 (0.5 %)
+   rules before: hot sites, specks                AUC 0.683 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    4 %    6 %   14 %   21 % | blind 22.7 %
+   the haze rule alone                            AUC 0.987 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   65 %   79 %   94 %   97 % | blind  0.0 %
+   planes left out: every 3rd kept                AUC 0.458 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    7 %   10 %   14 %   16 % | blind 62.7 %
+   planes left out: every 6th                     AUC 0.742 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    8 %   11 %   15 %   31 % | blind 17.3 %
+   planes left out: 3rd, 6th, 12th                AUC 0.835 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    7 %   14 %   36 %   56 % | blind  8.2 %
+   planes left out, unrestored: 3rd               AUC 0.926 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    4 %    9 %   52 %   81 % | blind  0.0 %
+   planes left out, unrestored: 3rd and 6th       AUC 0.918 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    4 %    9 %   42 %   76 % | blind  0.0 %
+   haze rule and every 3rd                        AUC 0.985 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   63 %   78 %   95 %   99 % | blind  0.0 %
+   placebo: the last map moved 40 blocks          AUC 0.460 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    0 %    2 %    5 %   10 % | blind 54.5 %
+   no render at all: how dark the block is        AUC 0.388 | wrong blocks inside the most doubted 1, 2, 5, 10 %:    5 %    6 %    6 %    6 % | blind 63.6 %
+   no render at all: a bright thing within 6 blocks AUC 0.918 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   15 %   35 %   53 %   68 % | blind  0.0 %
+   after the fact: greatest rank over the pairs   AUC 0.976 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   37 %   55 %   82 %   97 % | blind  0.0 %
+   after the fact: planes left out and bright near, mean rank AUC 0.964 | wrong blocks inside the most doubted 1, 2, 5, 10 %:   24 %   43 %   68 %   93 % | blind  0.0 %

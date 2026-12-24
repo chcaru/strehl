@@ -1,0 +1,14 @@
+level 2, 90112 cells inside: fan under 5 % 65.0 %, under 10 % 67.7 %, over 50 % 26.5 %, over 3 times 19.9 %; firm 70.1 %
+   finished light inside the fan, 10 % allowed: 55.2 %
+   wrong by over half in light, firm cells (3516 of 63169): ranked by the fan: area 0.642, share wrong in the first 1 % 44.2 %
+   wrong by over half in light, firm cells (3516 of 63169): ranked by brightest over darkest plane: area 0.761, share wrong in the first 1 % 18.2 %
+   wrong by over half in light, firm cells (3516 of 63169): ranked by darkness of the finished place: area 0.426, share wrong in the first 1 % 14.3 %
+   wrong by over half in light, firm cells (3516 of 63169): ranked by the fan of another place (control): area 0.498, share wrong in the first 1 % 5.5 %
+one rule over 157696 cells of 131 planes: 84 ms on 8 threads, all planes held
+4431,3248: level light now 230, finished 25, plane 115 has 30, fan 30 to 338; floor 6.0 % gives 31; it moves 31.4 % of the cells by over 10 %, 4617 of them firm, 4591 of those nearer their sharp plane
+4431,3280: level light now 205, finished 21, plane 115 has 25, fan 25 to 228; floor 12.0 % gives 25; it moves 34.1 % of the cells by over 10 %, 5413 of them firm, 5245 of those nearer their sharp plane
+5775,2576: level light now 135, finished 107, plane 104 has 34, fan 33 to 91; floor 12.0 % gives 33; it moves 34.1 % of the cells by over 10 %, 5413 of them firm, 5245 of those nearer their sharp plane
+4239,3088: level light now 195, finished 20, plane 114 has 25, fan 25 to 285; floor 1.0 % gives 25; it moves 19.0 % of the cells by over 10 %, 3212 of them firm, 3207 of those nearer their sharp plane
+4655,1776: level light now 95, finished 15, plane 104 has 19, fan 18 to 115; floor 4.0 % gives 19; it moves 29.3 % of the cells by over 10 %, 4292 of them firm, 4271 of those nearer their sharp plane
+6350,3750: level light now 332, finished 143, plane 99 has 43, fan 43 to 43; floor 1.5 % gives 43; it moves 22.2 % of the cells by over 10 %, 3565 of them firm, 3553 of those nearer their sharp plane
+6559,3552: level light now 178, finished 9, plane 98 has 13, fan 13 to 233; floor 1.5 % gives 13; it moves 22.2 % of the cells by over 10 %, 3565 of them firm, 3553 of those nearer their sharp plane

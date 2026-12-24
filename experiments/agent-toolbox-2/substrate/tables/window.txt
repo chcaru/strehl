@@ -1,0 +1,14 @@
+{
+ "open_both_ms": 0.09660000796429813,
+ "read_one_value_us": 1.7453199994633906,
+ "mean_of_1024_square_ms": 2.2640999959548935,
+ "edit_512_square_ms": 2.5819000002229586,
+ "find_the_edit_in_1_GB_ms": 576.8596999987494,
+ "pages_found": 1024,
+ "pages_written": 1024,
+ "same_pages": true,
+ "holder_unchanged_as_seen_by_child": 9101.0,
+ "edited_value": 11376.25,
+ "one_question_by_pipe_us": 30.706000005011447,
+ "holder_value_after": 9101.0
+}

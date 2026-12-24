@@ -1,0 +1,11 @@
+kernel                                     class from the text          | drawn light:     part     vote over half | dye on drawn pixels:  moved  unaccounted | dye on the taken patch: moved, unaccounted
+blur for a smaller size                    chosen                       |                   784        0      575 |                         784            0 | 400, 0
+the same, with a lens-shaped kernel        mixed                        |                   900        0      576 |                         900            0 | 484, 0
+sharpen                                    mixed                        |                   784        0      576 |                         784            0 | 400, 0
+tone curve                                 chosen                       |                   576      576      576 |                         576            0 | 256, 0
+lift by 12                                 added                        |                   576        0      576 |                         576            0 | 256, 0
+relief, everything votes                   chosen                       |                   576     2304      576 |                        2271            0 | 1560, 0
+relief, drawn pixels do not vote           chosen                       |                   576        0      576 |                         576            0 | 1560, 0
+a vote hidden from the type (must fail)    chosen                       |                   576        0      576 |                       65536        64960 | 65536, 65280
+
+pixels of 65,536; the drawn patch has 576 and the taken one 256.

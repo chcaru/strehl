@@ -1,0 +1,23 @@
+# Design probe, scratch only: its own workspace, so no product build adopts it.
+[workspace]
+
+[package]
+name = "kernel-probe"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+strehl-core = { path = "../../../../crates/strehl-core" }
+strehl-gpu = { path = "../../../../crates/strehl-gpu" }
+wgpu = "30"
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "0.4"
+rayon = "1.12"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+

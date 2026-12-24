@@ -1,0 +1,28 @@
+Commands behind docs/proposals/agent-toolbox-2/kernels.md. Base commit d4c1b3ab4, rustc 1.98.0.
+All on a PC shared with other lanes. Load where it was read: 62 % after cpu-native, 38 % after the guard runs,
+83 % after cpu-native-2. These are not rule 51 timings. One run each.
+
+Build, in probe/ (CARGO_INCREMENTAL=0, CARGO_TARGET_DIR outside the repository):
+  RUSTFLAGS="-C target-cpu=native" cargo build --release --locked --offline --jobs 6      "native"
+  cargo build --release --locked --offline --jobs 6                                       "base"
+<D> is the folder of dumps written by earlier lanes; a dump is read only and is not in the repository.
+
+cpu-native.txt     native:  kernel-probe cpu <D>/qf-haze/dump 0 1280 1376 60       the level table of section 3
+cpu-native-2.txt   the same, later, with one more arm                               the slots and the hot sites
+cpu-base.txt       base:    the same command
+                   A run between these two gave 13.1 (engine) and 4.3 ms (one source); only its screen was seen.
+read.txt           native:  kernel-probe read <D>/qf-haze/dump 0 1280 1376 60
+gpu.txt            native, under the render lock:  kernel-probe gpu <D>/qf-haze/dump 0 1280 1376 60 printed.wgsl
+fold-beetle.txt    native:  kernel-probe fold <D>/qf-haze/dump 0 1280 1376 1
+fold-dragonfly.txt native, under the lock:  kernel-probe fold <D>/qf-review-haze/b/dump/dfly 0 1408 1408 1
+fold-weevil.txt    native, under the lock:  kernel-probe fold <D>/qf-review-finewinners/dump/weevil 0 896 896 1
+                   On the weevil the probe's rules use power 8 at the fourth level, the engine 7.84; that is why
+                   its rule 'today' is up to 0.9 DN from today. 'All planes' for a rule carries the same difference.
+guard-fit.txt      kernel-probe guard measure <dump> <region> <w> <h> <out>, ten threads, seven regions:
+                   qf-haze 0 (beetle), dfly 0, 1 and 2, weevil, close, ggs (the scarab); then
+                   kernel-probe guard fit <dfly0>,<beetle> <weevil> <close> <ggs> <dfly1> <dfly2>, and again with
+                   <dfly0>,<weevil> as the pair fitted on. The criterion is in the head of probe/src/guard.rs.
+                   A first run used power 8 at every level for the floor; it was fixed and run again. No verdict moved.
+vote.txt           python vote.py <the seven files>
+The first try of exact sums kept eight bits of a weight. On the dragonfly 0.652 % of places then moved by over
+1 DN against today. That run was stopped before its end and only this line of it is used.

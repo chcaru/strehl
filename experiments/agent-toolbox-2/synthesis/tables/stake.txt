@@ -1,0 +1,18 @@
+stake 0.9: pass x 1.9, failure x 0.1; passes in a row to 20: 5; falls on average under 78 %
+  right on  50 %   reached 20 within 10, 20, 50 animals: 0.04 0.04 0.04
+  right on  70 %   reached 20 within 10, 20, 50 animals: 0.23 0.29 0.35
+  right on  80 %   reached 20 within 10, 20, 50 animals: 0.46 0.61 0.78
+  right on  90 %   reached 20 within 10, 20, 50 animals: 0.78 0.93 0.99
+  right on  95 %   reached 20 within 10, 20, 50 animals: 0.93 0.99 1.00
+stake 0.6: pass x 1.6, failure x 0.4; passes in a row to 20: 7; falls on average under 66 %
+  right on  50 %   reached 20 within 10, 20, 50 animals: 0.01 0.03 0.04
+  right on  70 %   reached 20 within 10, 20, 50 animals: 0.17 0.36 0.68
+  right on  80 %   reached 20 within 10, 20, 50 animals: 0.40 0.73 0.98
+  right on  90 %   reached 20 within 10, 20, 50 animals: 0.75 0.97 1.00
+  right on  95 %   reached 20 within 10, 20, 50 animals: 0.92 1.00 1.00
+stake 0.5: pass x 1.5, failure x 0.5; passes in a row to 20: 8; falls on average under 63 %
+  right on  50 %   reached 20 within 10, 20, 50 animals: 0.00 0.02 0.04
+  right on  70 %   reached 20 within 10, 20, 50 animals: 0.06 0.35 0.74
+  right on  80 %   reached 20 within 10, 20, 50 animals: 0.17 0.72 0.99
+  right on  90 %   reached 20 within 10, 20, 50 animals: 0.43 0.97 1.00
+  right on  95 %   reached 20 within 10, 20, 50 animals: 0.66 1.00 1.00

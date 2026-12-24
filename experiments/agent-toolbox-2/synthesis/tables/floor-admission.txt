@@ -1,0 +1,7 @@
+g-dfly0.txt     4714 blocks | right today: error times 1.001, stands  | everywhere: +41678 DN x blocks | the rest: +41720
+g-dfly1.txt     1588 blocks | right today: error times 0.985, stands  | everywhere: +29412 DN x blocks | the rest: +27864
+g-dfly2.txt     1155 blocks | right today: error times 1.001, stands  | everywhere: +410 DN x blocks | the rest: +416
+g-beetle.txt    4406 blocks | right today: error times 1.001, stands  | everywhere: +5324 DN x blocks | the rest: +5331
+g-close.txt     1575 blocks | right today: error times 1.020, stands  | everywhere: +1065 DN x blocks | the rest: +2403
+g-weevil.txt    1585 blocks | right today: error times 1.078, stands  | everywhere: -1611 DN x blocks | the rest: -11
+g-ggs.txt       1522 blocks | right today: error times 1.336, REFUSED | everywhere: -4625 DN x blocks | the rest: +1744

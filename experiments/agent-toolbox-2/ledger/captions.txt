@@ -1,0 +1,31 @@
+Probes for docs/proposals/agent-toolbox-2/ledger.md. No product crate is changed.
+
+Builds: cargo build --release --locked --jobs 6, CARGO_INCREMENTAL=0, NASM named, at d4c1b3ab4.
+Times are rough: other lanes used the PC. Masters are read only.
+
+tables/history.txt            history-probe: a history of 100, 1,000 and 10,000 entries
+tables/reach-*-crop.txt       develop-probe reach, on windows of 4752 x 3168 px cut by crop-master.py
+                              (weevil at 3300,900; green scarab at 2400,1500; candidate 20 masters).
+                              The weevil's own first heal; on the scarab one planted of 40 px radius.
+tables/reach-heal-relief-*    the same, largest change in each 64 px tile, 16-bit codes
+tables/pin.txt                develop-probe pin: the filter alone, both arms with one pivot. Its input is
+                              plain luminance with a floor, not the product's: shows that it reaches, only
+tables/replay-weevil.txt      develop-probe replay, whole master, best of 7
+tables/places-*.csv           develop-probe places: library master against candidate 20's, 228 places of
+                              256 px, 8-bit codes, means of 4 x 4 px. places-summary.txt: places.py
+tables/places-shift.txt       places-shift.py: shift and light factor. Its control finds a planted
+                              (1.30, -0.70) px as (1.19 to 1.24, -0.76 to -0.81): good to about 0.1 px
+tables/glintoff-*             candidate 20 against a later build with the glint layer off (a control: a
+                              lost feature must be seen)
+tables/later-*                candidate 20 against a later development build, default switches. On the
+                              dragonfly and the green scarab later default builds gave equal files:
+                              SHA-256 754588422a1482eb... and af2f8af5f5405132...
+tables/honesty.txt            honesty.py on the output of develop-probe class (green scarab, 40 planted
+                              heals) and on a real HDR export of 26.1 MB
+tables/signing.txt            signing.sh with OpenSSH 10.3 and throwaway keys, since deleted
+
+mockups/changes.png           1680 x 1050. Mock-up over an older screenshot of Develop. Numbers invented;
+                              the "before" crops are the "after" crops darkened to 0.55
+mockups/trust-and-export.png  1000 x 470. Mock-up. Numbers invented
+
+A whole frame with Relief on went over the probe's own limit of 4 GB and was stopped: not measured.
