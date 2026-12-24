@@ -10,7 +10,6 @@ import sys
 
 import numpy as np
 from scipy import ndimage as nd
-from scipy.optimize import minimize
 
 import jewel as J
 import light as lt
@@ -57,11 +56,13 @@ def rank(a, b):
     return float(np.corrcoef(f(a), f(b))[0, 1])
 
 
+neck = m & sh & (yy < 245)                       # the shield behind the head: it had no part in finding the lamps
+ntop = neck & (L > np.percentile(L[neck], 98))
 top = case & (L > np.percentile(L[case], 98))
 res = dict(lamps=p)
 for name, f in dict(as_it_is=n, head_to_tail=n[::-1] * [1, -1, 1], left_to_right=n[:, ::-1] * [-1, 1, 1], moved_40_cells=np.roll(n, (40, 40), (0, 1))).items():
     v = light(f, p)
-    res[name] = dict(auc=auc(v, case, top), rank=rank(v[case], L[case]))
+    res[name] = dict(auc=auc(v, case, top), rank=rank(v[case], L[case]), neck_auc=auc(v, neck, ntop), neck_rank=rank(v[neck], L[neck]))
     print(name, res[name])
 # the same shine() in the picture: two small lamps at those places
 E = J.glow(p[0], p[1], 3, 5) + J.glow(p[2], p[3], 3, 4)
@@ -69,9 +70,10 @@ k = s.matte()
 own = s.shine(E, lobe=5, s=6, grain=0, law=J.COLOUR) * 2 ** np.clip(s.grain() * .8, -3, 2.4)[..., None] * J.shell(s) * k
 own *= np.percentile((s.light @ Y)[::4, ::4], 99.7) / np.percentile((own @ Y)[::4, ::4], 99.7)
 save(f'{OUT}/check.jpg', row([small(show(q, J.EV), 1188) for q in (s.light * k, own)]))
-c = J.arms(s, ['one'])['one']
+c = J.arms(s, ['quiet'])['quiet']
 g = ~nd.binary_dilation(s.m, iterations=3)
 g = cv2.resize(g.astype(np.uint8), s.shape[::-1], interpolation=cv2.INTER_NEAREST) > 0
-res['ground pixels over 0'] = dict(chosen=int((c[g] > 0).any(-1).sum()), captured=int((show(s.light, J.EV)[g] * 255 + .5 >= 1).any(-1).sum()), of=int(g.sum()))
+res['ground pixels over 0'] = dict(captured_no_key=int((show(s.light, J.EV)[g] * 255 + .5 >= 1).any(-1).sum()), captured_keyed=int(((s.light * k)[g] > 0).any(-1).sum()),
+                                   quiet=int((c[g] > 0).any(-1).sum()), of=int(g.sum()))
 print(res['ground pixels over 0'])
 json.dump(res, open('check.json', 'w'), indent=1)

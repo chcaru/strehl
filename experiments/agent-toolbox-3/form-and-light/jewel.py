@@ -4,15 +4,16 @@
     python jewel.py crop X Y         native 400 px of the same arms (upright master px)
 
 captured   the master, its ground keyed to 0 by the form's own outline
-calm       the two patches taken down (a gain of 1 or less, on the shell only). Nothing added
+calm       the two patches taken down (a gain on the shell only, never over 1.3). No light added
 one, two   calm + the light one or two soft lamps would send back: no guessed relief, the captured fine structure only dims or brightens it
+quiet      as two, at less than half its power: the arm meant to pass for a photograph
 relief     the first picture's arm: the captured fine structure also read as height (a guess)"""
 import sys
 
 import numpy as np
 
 import light as lt
-from kit import OUT, cv2, row, save, show, small
+from kit import OUT, row, save, show, small
 from scene import Scene, glow, law
 
 EV = 2.6
@@ -46,6 +47,7 @@ def arms(s, only=None):
     k, q = s.matte(), shell(s)
     c = calm(s, q)
     f = dict(captured=lambda: s.light * k, calm=lambda: c * k, one=lambda: (c + sheen(s, q, ONE)) * k, two=lambda: (c + sheen(s, q, TWO, .045)) * k,
+             quiet=lambda: (c + sheen(s, q, TWO, .02)) * k,
              relief=lambda: (c + sheen(s, q, WIDE, .075, .8, .45)) * k)
     return {n: f[n]() for n in only or f}
 
@@ -55,6 +57,8 @@ if __name__ == '__main__':
     if sys.argv[1] == 'whole':
         for n, v in arms(s.at(2)).items():
             save(f'{OUT}/jewel-{n}.jpg', small(show(v, EV), 1800), 93)
+        a = arms(s.at(2), ['captured', 'quiet', 'two'])
+        save(f'{OUT}/jewel-three.jpg', row([small(show(v, EV), 1500) for v in a.values()]), 93)
     else:
         x, y = int(sys.argv[2]), int(sys.argv[3])
         s = s.at(1, (x, y, 400, 400))

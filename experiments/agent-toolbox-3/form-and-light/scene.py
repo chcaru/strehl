@@ -63,7 +63,7 @@ class Scene:
         return cv2.GaussianBlur(v, (0, 0), px / self.level) if px / self.level > .3 else v
 
     # what is there
-    def matte(self, core=2):
+    def matte(self, core=2, halo=.25):
         if not hasattr(self, 'lo'):
             L = cv2.GaussianBlur((self.small @ Y).astype(np.float32), (0, 0), 1.2)
             g = L[fm.up(self.m.astype(np.float32), L.shape) < .01]
@@ -71,7 +71,9 @@ class Scene:
         L = self.blur((self.light @ Y).astype(np.float32), 4.8)
         inside = np.clip(self.up(nd.binary_erosion(self.m, iterations=core, border_value=1) * 1., False), 0, 1)
         cells = np.clip(self.up(nd.binary_dilation(self.m) * 1., False), 0, 1)
-        k = self.blur(lt.step(np.log2(np.maximum(L, 1e-7)), np.log2(self.lo), np.log2(self.lo) + 1).astype(np.float32), 3.2)
+        # at the outline a pixel must stand over the ground AND over a share of the light beside it, or a strong gain shows the animal's own glow on the ground
+        lo = np.log2(np.maximum(self.lo, halo * 2 ** self.up(self.present(3.0))))
+        k = self.blur(lt.step(np.log2(np.maximum(L, 1e-7)), lo, lo + 1).astype(np.float32), 3.2)
         o = np.maximum(inside, k * cells)
         # outside the animal's cells nothing is let through, so the ground is exactly 0 and not nearly
         return np.where((o < .02) | (self.up(nd.binary_dilation(self.m, iterations=2) * 1., False) < .5), 0, o)[..., None]

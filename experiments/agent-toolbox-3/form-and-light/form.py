@@ -14,7 +14,7 @@ import os
 import numpy as np
 import scipy.sparse as sp
 from scipy import ndimage as nd
-from scipy.sparse.linalg import splu
+from scipy.sparse.linalg import cg, splu
 
 from kit import DATA, cv2
 
@@ -43,39 +43,57 @@ def member(c, least=6.0, close=5, hole=400, crumb=150):
     return np.isin(lab, 1 + np.flatnonzero(a > crumb))
 
 
-def solve(z, w, m, lam=6.0, tau=1.5, kink=.6, rounds=6, part=None):
-    """Thin plate on the cells of m. lam: stiffness; tau: a cell further than this (cells of height) from the surface loses its vote; kink: a bend above this is let through;
-    part: a number for each cell; the surface may break where it changes (a seam that somebody drew)."""
+def rows(m, part):
+    """The bends: second differences along x, along y and across, only where all their cells belong to one part of the animal."""
     k = -np.ones(m.shape, int)
     k[m] = np.arange(m.sum())
-    n = m.sum()
-    rows = []
+    out = []
     for st in ([(0, 0, -2), (0, 1, 1), (0, -1, 1)], [(0, 0, -2), (1, 0, 1), (-1, 0, 1)], [(0, 0, 1), (0, 1, -1), (1, 0, -1), (1, 1, 1)]):
         ok = m.copy()
         for dy, dx, _ in st:
-            ok &= np.roll(m, (-dy, -dx), (0, 1))
-            if part is not None:
-                ok &= np.roll(part, (-dy, -dx), (0, 1)) == part
+            ok &= np.roll(m, (-dy, -dx), (0, 1)) & (np.roll(part, (-dy, -dx), (0, 1)) == part)
         ok[[0, -1]] = 0
         ok[:, [0, -1]] = 0
         y, x = np.nonzero(ok)
-        i = np.arange(len(y))
         f = 2 ** .5 if len(st) == 4 else 1
-        rows.append(sp.csr_matrix((np.concatenate([np.full(len(y), v * f) for *_, v in st]), (np.tile(i, len(st)), np.concatenate([k[y + a, x + b] for a, b, _ in st]))), (len(y), n)))
-    D = sp.vstack(rows).tocsr()
-    d, w0 = z[m], w[m] + 1e-4
-    s, r = w0.copy(), np.ones(D.shape[0])
+        out.append(sp.csr_matrix((np.concatenate([np.full(len(y), v * f) for *_, v in st]), (np.tile(np.arange(len(y)), len(st)), np.concatenate([k[y + a, x + b] for a, b, _ in st]))),
+                                 (len(y), m.sum())))
+    return sp.vstack(out).tocsr()
+
+
+def solve(z, w, m, lam=6.0, tau=1.5, kink=.6, rounds=6, part=None):
+    """Thin plate on the cells of m. lam: stiffness; tau: a cell further than this (cells of height) from the surface loses its vote; kink: a bend above this is let through;
+    part: a number for each cell; the surface may break where it changes (a seam that somebody drew). Solved on cells twice as large first, then by conjugate gradients."""
+    part = np.zeros(m.shape, int) if part is None else part
+    w = w + 1e-4
+    x0 = None
+    if m.sum() > 12000:
+        h, v = m.shape[0] // 2, m.shape[1] // 2
+        half = lambda a: a[:2 * h, :2 * v].reshape(h, 2, v, 2).sum((1, 3))      # noqa: E731
+        ww, mc = half(w * m), half(m * 1) >= 1
+        c, _ = solve(half(z * w * m) / np.maximum(ww, 1e-9), ww / 4, mc, lam / 4, tau, kink * 4, rounds, part[:2 * h:2, :2 * v:2])
+        x0 = up(c, m.shape, mc)[m].astype(float)
+        if lam > 12:      # a stiff surface needs no fine cells: this is the answer
+            o = np.zeros(m.shape)
+            o[m] = x0
+            return o, w * m
+    D, d, w0 = rows(m, part), z[m], w[m]
+    s, r, u = w0.copy(), np.ones(D.shape[0]), x0
+    if x0 is not None:
+        s = w0 / (1 + ((x0 - d) / tau) ** 2) ** 2
+        r = 1 / (1 + (D @ x0 / kink) ** 2) ** 2
+        rounds = 2
     for t in range(rounds):
-        # loose first, then strict: the first rounds may not throw away a whole leg
-        T = tau * 2 ** max(0, 3 - t)
-        A = sp.diags(s) + lam ** 2 * D.T @ sp.diags(r) @ D
-        u = splu(A.tocsc(), permc_spec='MMD_AT_PLUS_A', options=dict(SymmetricMode=True)).solve(s * d)
+        T = tau * 2 ** max(0, 3 - t) if x0 is None else tau      # loose first, so that the first rounds do not throw away a whole leg
+        A = (sp.diags(s) + lam ** 2 * D.T @ sp.diags(r) @ D).tocsr()
+        if x0 is None:
+            u = splu(A.tocsc(), permc_spec='MMD_AT_PLUS_A', options=dict(SymmetricMode=True)).solve(s * d)
+        else:
+            u, _ = cg(A, s * d, x0=u, rtol=1e-5, maxiter=400, M=sp.diags(1 / A.diagonal()))
         s = w0 / (1 + ((u - d) / T) ** 2) ** 2
         r = 1 / (1 + (D @ u / kink) ** 2) ** 2
-    o = np.zeros(m.shape)
-    o[m] = u
-    q = np.zeros(m.shape)
-    q[m] = s
+    o, q = np.zeros(m.shape), np.zeros(m.shape)
+    o[m], q[m] = u, s
     return o, q
 
 
@@ -121,16 +139,7 @@ def form(name, lam=6.0, scale=None, seam=False, **kw):
     bad = holes(z * scale, m)
     part = (np.mgrid[:m.shape[0], :m.shape[1]][0] > np.interp(np.arange(m.shape[1]), *SEAM[name])[None]).astype(int) if seam else None
     w = c / (c + 12) * ~bad
-    if lam > 12:
-        # a stiff surface needs no fine cells: solved on cells twice as large (the same energy: a quarter of the stiffness), then drawn back up
-        h, v = m.shape[0] // 2, m.shape[1] // 2
-        half = lambda a: a[:2 * h, :2 * v].reshape(h, 2, v, 2).sum((1, 3))      # noqa: E731
-        ww = half((w + 1e-4) * m)
-        mc = half(m * 1) >= 1
-        s, q = solve(half(z * scale * (w + 1e-4) * m) / np.maximum(ww, 1e-9), ww / 4, mc, lam / 4, part=None if part is None else part[:2 * h:2, :2 * v:2], **{'kink': 2.4, **kw})
-        s, trust = up(s, m.shape, mc).astype(float) * m, up(q, m.shape, mc) * m
-    else:
-        s, trust = solve(z * scale, w, m, lam, part=part, **kw)
+    s, trust = solve(z * scale, w, m, lam, part=part, **kw)
     o = dict(z=s, n=slopes(s, m, part), m=m, trust=trust, part=np.zeros(m.shape, int) if part is None else part, raw=z * scale, c=c, bad=bad)
     np.savez(f, **o)
     return o
@@ -191,8 +200,7 @@ def reach(z, m, d, soft=.08, far=220, ground=None):
     while s < far:
         q = cv2.remap(f, xx + np.float32(ux * s), yy + np.float32(uy * s), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-1e3)
         worst = np.maximum(worst, (q - f) / s)
-        s *= 1.12
-        s += .3
+        s += max(1.0, .03 * s)      # wider steps jump over a feeler and leave stripes
     return np.clip((t - worst) / soft + .5, 0, 1)
 
 
