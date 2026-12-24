@@ -388,3 +388,133 @@ grep -rnE "Key::(N|B|Backslash)" crates/strehl-ui/src
 grep -n "<em dash>" and awk 'length>104 && !/^\|/' on the proposal
 grep -rn "MAX_" crates/strehl-edit/src; reading of agent-interface.rs lines 121 to 510
 ```
+
+## 12. After the revision
+
+Checked: the proposal at f223c0f69 (945 lines), against section 8 above and the root's word on the
+revision. "R n" is a line of the revised file. By reading and argument; the few commands are named.
+
+**Verdict: nine places must still change (12.6), then FIT TO PUT TO THE OWNER.** The revision is a much
+better document. The build now starts with limits and a finished picture. Two of the nine are false or
+too strong. Four are holes in the new trust and limit rules. Two are parts that lost their place in the
+build order. One is wording.
+
+### 12.1 My fifteen changes
+
+| | State |
+| --- | --- |
+| 1 Trust sentence | Made (R 683 to 708) |
+| 2 One yes after foreign text; the three guards | Made otherwise, by ruling (native code only). One sentence of it is wrong, and it has holes: 12.2 |
+| 3 Recordings | Made (R 688). A limit of time is missing: 12.2 |
+| 4 Develop socket, tools, a step for each | Made. All 16 missing tools are in |
+| 5 "Only three steps" | Made otherwise, by ruling: 3 to 6 after 1 and 2. Better than what I asked |
+| 6 Host limits first | Made (step 1). One contradiction: 12.2 |
+| 7 Drawing | Made, by ruling: unasked, in a marked version, step 12, right after the account it needs |
+| 8 Free on later stacks | Made (R 391) |
+| 9 Everywhere, the pair, last approved, unseen in an export, keys | Made |
+| 10 Novelty table | Made, and faithful to section 3 above |
+| 11 Patents | Made with the root's facts and my questions |
+| 12 Decisions | Made otherwise, by ruling: ten |
+| 13 The stake | Both cures. I ran `stake.py`: its table is right, and at 0.9 it agrees with my `arithmetic.py` |
+| 14 Taking back, first seen, no verdict, what leaves | Made |
+| 15 Plans said as plans | Made |
+
+The mock-ups were not redrawn. The captions say what differs. That is enough.
+
+### 12.2 Does the ruling on trust close the misled agent?
+
+**It closes one door: native code that Strehl itself runs, written in a marked session.** The rest:
+
+1. **"Section 7's one yes stands in" for an agent without a shell (R 911) is false.** The yes guards what
+   *Strehl* starts. An agent with a shell can build and run a stranger's program itself, and Strehl never
+   sees it. No design of Strehl can close that. The text must say so.
+2. **The mark ends with the session (R 697).** A steered agent writes code or a note to a file. The next
+   session reads that file and is clean. Native code then runs with no yes. The mark has to stay on what
+   the session wrote.
+3. **"Read foreign content" can be known only for text that Strehl handed over.** Web pages and files
+   the agent opens itself leave no mark. R 696 says so. Decision 8 reads as if it were complete.
+4. **"Kernels as recordings never wait" (R 698) hides a build.** A recording is made by compiling and
+   running Rust with a recorder (VERIFIED, `kernels/probe/src/lang.rs`, `record`). Running a recording
+   needs no compiler. Making one does, and building runs code. For a stranger's recording nothing is
+   built. For one that his own steered agent writes, something is.
+5. **A recording can still do harm by time, by number and by staying.** R 688 bounds length and memory
+   and prices it, but says no limit of time. A long job on the graphics card can make Windows reset the
+   driver. A history can hold thousands of recordings, each small. And R 391 lets a patch act on all later
+   stacks by itself: a stranger's rule should not get that from being opened. (ARGUED)
+6. **"A trusted hand" (R 691) includes the agent**, which is trusted by rule and may be the one that was
+   steered. It could confirm the stranger's cases itself.
+7. **Step 1 contradicts itself.** The host "refuses anything outside it, whoever asks" (R 755), and "a
+   capture started by hand asks nothing new" (R 758). The host cannot tell a hand from an agent that
+   leaves out its name. So the hard limits must hold for every request.
+
+### 12.3 Is section 5 now the toolset he asked for?
+
+**Yes, as a design.** 40 tools: 10 are built, 7 come in step 3 with one more in part, and those need no
+hardware. The socket gives the agent a tool nobody listed. The weak point is step 10: 17 tools in one line
+with no order. Still missing, all small:
+
+- match a reference picture ("make it look like this one");
+- detail lost to the lens: sharpening by the measured blur, by depth, and not only "by part";
+- several looks side by side on one sheet, to choose from;
+- enlargement for a large print, with what is captured and what is drawn told apart;
+- iridescence: hold or move the colour of a shell without a second light.
+
+### 12.4 The decisions and section 1
+
+Ten decisions, each answered by one word. They are the right ones. The most important new one is 6.
+8 and 9 use words he need not know ("native code", "the evidence", "the printing test").
+
+Section 1 has 786 words in 52 lines. It can be read on a phone. One loss: he asked for an agent that asks
+for retakes and for changes to the subject. The first text ended with "needs one more frame while she
+still stands". That is gone. The rehearsed ask is named as one of five new things, and is now explained
+nowhere and built in no step (`grep -i "rehears\|retake"`: a caption and section 6 only).
+
+### 12.5 False, private, or too strong; form
+
+- R 762: "from 82 to 11" was measured on **one** subject (hazerule review, line 598: "on this one"). The
+  sentence stands behind "five subjects" and reads as if it were for all.
+- R 134 and 225: two or three interpretations kept alive, old entries folded into a row, and the shared
+  bench process `strehl hold` have no step in section 8.
+- Private: nothing found. Form: no em dash, no "we", no American spelling found, one final newline. One
+  line over 104 columns, inside the diagram.
+- "On main since this day" (R 576, 767) should carry the date.
+- The free keys are VERIFIED again: no `Key::U`, `X`, `H`, `W`, `D` or `Q` in `crates/strehl-ui/src` on main.
+
+### 12.6 The sentences that must still change
+
+1. **R 911 to 912.** In place of "where it has them, section 7's one yes stands in": "Where it has them,
+   Strehl cannot stop it from running a stranger's program outside Strehl. Section 7's one yes guards only
+   what Strehl itself runs."
+2. **R 697 to 699.** "So **native code written in a session that read foreign content, or had a stranger's
+   stack open, waits for one yes**. The mark stays on every file and note that session wrote, and a later
+   session that reads one through Strehl carries it too. Building counts as running, so the Rust behind a
+   new recording waits as well. A finished recording never waits. Strehl cannot see what an agent reads by
+   itself, on the web or from a file."
+3. **R 688.** After "priced before it runs": "It has a limit of time for each piece of work on the device
+   and one for the whole stack, and it is stopped at either. A stranger's recording acts only on the stack
+   it came with. It goes to later stacks when he says so."
+4. **R 691.** In place of "until a trusted hand has confirmed them": "until he has looked at them himself.
+   His agent's word is not enough here."
+5. **R 758.** In place of "A capture started by hand asks nothing new": "While a mandate runs, it binds
+   every request. Without one, a capture by hand asks nothing new, but the host's hard limits on plugs,
+   lens range and time hold for it too, since the host cannot tell a hand from an agent that hides its
+   name."
+6. **R 31.** Add to the letter: "or: *This needs one more frame while she still stands.*" After R 221 add
+   a short paragraph: "**The rehearsed ask.** Before the agent asks for a turn of the subject, it shows
+   from the scout frames what the turn would buy. On one beetle about 12 degrees took a third off the depth
+   (107 planes to about 71). On the second a turn gained 1 %, so it asks for nothing (MEASURED on both,
+   R)." Give it a step: 5, or a row of *Later work*.
+7. **R 133 to 135 and 225.** Give the folded rows and the interpretations a place in step 4, and `strehl
+   hold` one in step 6 or 8. Or move them to *Later work*.
+8. **R 762.** "in its replay **on one subject** the floor took the new false blocks from 82 to 11".
+9. **R 37, 60 and 61.** "**Your own agent is trusted.** You are never asked twice about it." Decision 8:
+   "After your agent has read a stranger's stack, does a *program* it writes wait for one yes? A stranger's
+   note can talk it into writing something harmful." Decision 9: "May the agent's own rule run inside the
+   merge, at one point only, once a test has shown that it is as fast and as exact as the engine? This was
+   refused once."
+
+Wanted, not required: an order for the 17 tools of step 10; the five tools of 12.3 as a line "not planned
+yet".
+
+**Not checked in this round:** the evidence reviewer's figures as quoted, the lanes' state beyond their
+branches, and `qf-veilbuild`.
