@@ -35,11 +35,20 @@ viewer; commission a different viewer before relying on a different limit.
 1. **Storage is u16 CFA. Arithmetic is f32.** Never store f16 — a 10-bit
    mantissa gives ~8 LSB steps on linear 14-bit data.
 
+   **Amendment (2026-12-24, decided by the owner).** Storage as u16 CFA is not
+   asked of a stack made from arrays that a program wrote, for that stack only:
+   such planes have no sensor pattern and are not whole sensor counts. They
+   are kept as their own arrays and read plane by plane, so rule 2 stands.
+
 ### Rule 2
 
 2. **Never materialise aligned frames.** Gather at consumption inside each
    kernel. Materialising 60 aligned RGB frames is 24 GB and demosaics 60 times
    instead of once.
+
+   **Amendment (2026-12-24, decided by the owner).** This binds the engine that
+   everybody gets. The recipe of one photograph may step outside it, marked:
+   the cost falls on that one photograph, and it can be undone.
 
 ### Rule 3
 
@@ -79,6 +88,11 @@ viewer; commission a different viewer before relying on a different limit.
    (SYNTHESIS fact 683.)
    **The rule applies to analysis scripts, not just to the merge** — any
    statistic evaluated "at the best frame" inherits argmax's defects.
+
+   **Amendment (2026-12-24, decided by the owner).** This binds the engine that
+   everybody gets. The recipe of one photograph may merge by the single
+   sharpest plane, marked. The noise figures above hold there too: they are the
+   price of such a merge, and a person sees them in the picture.
 
 ### Rule 5
 
@@ -1071,6 +1085,18 @@ is the identity source referred to below.
     A test case where the feature fires everywhere would have shown this
     before release; a sparse, typical scene did not.
 
+    **Amendment (2026-12-24, decided by the owner).** The recipe of one
+    photograph may use a switch that nobody has timed, and an engine that the
+    owner's agent changed, for that photograph only, also in the desktop. A
+    changed engine meets three conditions: a cache folder of its own, or its
+    placement maps would reach other photographs; it renders only a photograph
+    whose recipe names it; its built program stays in the house, since it
+    holds a decoder under the LGPL. Both are marked where a person sees them,
+    *not timed* and *changed engine*. Neither is ever a default or a control:
+    there this rule stands as written. Reason: the cost falls on the one render
+    that asked for it, and what one subject needs cannot wait until it is
+    fast for every subject.
+
 ### Rule 52
 
 52. **A cache whose content depends on the code is keyed on the running
@@ -1093,6 +1119,12 @@ is the identity source referred to below.
     the first read remains (ARGUED, accepted)
     ([review](../../experiments/frontier-impl-2026-12-10/reviews/gate-windows.md),
     fourth to sixth passes).
+
+    **Amendment (2026-12-24, decided by the owner).** A changed engine may fold a
+    window that another engine filled, for a look and never as a cache hit.
+    The look names both programs, and says that placement, decoding, noise and
+    the gate's thresholds are the filler's. A finished picture is always one
+    whole render by one program, with a cache of its own.
 
 ### Rule 53
 
