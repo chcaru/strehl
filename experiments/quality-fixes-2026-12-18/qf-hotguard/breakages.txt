@@ -1,0 +1,21 @@
+limit 0.25 -> 0.45                       compiled True; test result: FAILED. 34 passed; 2 failed; 0 ignored; the_lamp_s_colour_may_be_wrong_by_a_factor_of_two, the_limit_lies_between_hot_sites_and_light
+limit 0.25 -> 0.05                       compiled True; test result: FAILED. 34 passed; 2 failed; 0 ignored; a_hot_site_on_coloured_skin_is_mapped, the_limit_lies_between_hot_sites_and_light
+light test off                           compiled True; test result: FAILED. 28 passed; 8 failed; 0 ignored; a_hot_site_under_bright_light_is_mapped, a_white_glint_that_rests_on_coloured_skin_is_not_a_hot_site, light_that_rests_on_the_sensor_is_not_a_hot_site, one_odd_photosite_beside_does_not_decide, the_lamp_s_colour_may_be_wrong_by_a_factor_of_two, the_limit_lies_between_hot_sites_and_light, the_median_of_the_groups_decides, without_a_white_balance_the_places_are_still_judged
+one witness is enough                    compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; a_site_that_is_clipped_round_in_most_groups_is_mapped_by_the_others
+unread places are mapped                 compiled True; test result: FAILED. 34 passed; 2 failed; 0 ignored; a_place_among_clipped_photosites_is_left_alone, where_the_photosites_beside_are_dark_they_are_no_witness
+clipped photosites testify               compiled True; test result: FAILED. 34 passed; 2 failed; 0 ignored; a_place_among_clipped_photosites_is_left_alone, a_site_that_is_clipped_round_in_most_groups_is_mapped_by_the_others
+no colour ratio                          compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; a_green_site_is_judged_by_red_and_blue_apart
+mean of four, not the middle two         compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; one_odd_photosite_beside_does_not_decide
+least of four                            compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; one_odd_photosite_beside_does_not_decide
+green sites compare red with blue        compiled True; test result: FAILED. 32 passed; 4 failed; 0 ignored; a_green_site_is_judged_by_red_and_blue_apart, a_hot_site_on_coloured_skin_is_mapped, a_white_glint_that_rests_on_coloured_skin_is_not_a_hot_site, the_lamp_s_colour_may_be_wrong_by_a_factor_of_two
+noise check of the witness off           compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; where_the_photosites_beside_are_dark_they_are_no_witness
+largest share, not the median            compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; the_median_of_the_groups_decides
+least share, not the median              compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; the_median_of_the_groups_decides
+design 2 off                             compiled True; test result: FAILED. 32 passed; 4 failed; 0 ignored; a_lower_state_loses_what_it_shows_and_no_more, a_quiet_site_in_a_dark_gap_is_left_alone, a_site_that_switches_on_part_way_is_left_alone_before, structure_in_the_ring_is_allowed_for_at_a_price
+holds off                                compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; a_quiet_site_in_a_dark_gap_is_left_alone
+the map is taken where there is no ring  compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; without_plain_neighbours_no_hole_is_made
+no floor of the lamp's colour            compiled True; test result: FAILED. 33 passed; 3 failed; 0 ignored; a_white_glint_that_rests_on_coloured_skin_is_not_a_hot_site, the_lamp_s_colour_may_be_wrong_by_a_factor_of_two, without_a_white_balance_the_places_are_still_judged
+no allowance in ruling out               compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; structure_in_the_ring_is_allowed_for_at_a_price
+no allowance in quiet                    compiled True; test result: FAILED. 35 passed; 1 failed; 0 ignored; structure_in_the_ring_is_allowed_for_at_a_price
+a lower state is left whole              compiled True; test result: FAILED. 34 passed; 2 failed; 0 ignored; a_lower_state_loses_what_it_shows_and_no_more, structure_in_the_ring_is_allowed_for_at_a_price
+quiet samples set to the ring            compiled True; test result: FAILED. 33 passed; 3 failed; 0 ignored; a_quiet_site_in_a_dark_gap_is_left_alone, a_site_that_switches_on_part_way_is_left_alone_before, structure_in_the_ring_is_allowed_for_at_a_price

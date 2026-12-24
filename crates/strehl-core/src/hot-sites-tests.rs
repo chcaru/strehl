@@ -700,8 +700,8 @@ fn with_shares(shares: [f32; 8]) -> Vec<Site> {
     recurring(&groups, travel(1.5)).0
 }
 
-/// The quarter from both sides. Hot sites of eight captures show 0.19 beside
-/// them at the most, but for five weak ones of 6,214 in one; light shows 0.41
+/// The quarter from both sides. Hot sites of eight captures show 0.23 beside
+/// them at the most, but for nine weak ones of 6,225 in one; light shows 0.41
 /// at the least by geometry, and noise widens both.
 #[test]
 fn the_limit_lies_between_hot_sites_and_light() {

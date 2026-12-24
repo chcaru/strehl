@@ -1,7 +1,8 @@
 # qf-hotguard: two repairs to the hot-site correction
 
 Ledger row `quality-fixes-qf-hotguard-2026-12-23`, branch `impl/qf-hotguard`, base 935b93629. Switch
-`STREHL_HOT_SITES=stack`, off by default. Not reviewed. Labels: MEASURED, VERIFIED (read in code or logs),
+`STREHL_HOT_SITES=stack`, off by default. Reviewed: fit to merge behind its switch, not yet a default
+([review](reviews/qf-hotguard.md)). Section 8 is what was done after it. Labels: MEASURED, VERIFIED (read in code or logs),
 DERIVED, ARGUED, UNVERIFIED.
 
 **What changed in the picture.** On the Sternocera's pass B the magenta mark the correction drew on the pale ridge is
@@ -9,7 +10,7 @@ gone, and so is the dotted line the hot pair draws there with the switch off ([m
 Nothing else in that frame changes by 5 % of its level. The false sites are gone from both passes, 19 of 19 and 3 of 3,
 and no real one is lost, 85 of 85 and 42 of 42. **Off is unchanged**, to the byte, on three stacks.
 
-**The known limit: light of one colour.** A spot of red or blue light that rests on the sensor does not show on the
+**The known limit: light of one colour.** (White light on coloured skin passed too. Section 8 closes that.) A spot of red or blue light that rests on the sensor does not show on the
 green photosites beside it, and would still be mapped. Of strong light seen in single groups, 6 % (Sternocera) to 25 %
 (night 11) reads that way. It must also rest through five of eight groups. **None was found in eight captures**, the
 dragonfly and the butterfly among them (section 2; the butterfly was searched, not rendered).
@@ -236,19 +237,22 @@ again, in one cache folder. Off is `d8cc0d6c4dcadf16` both times, and on is
   light 8 in 28 were refused so.
 - A site that comes on too late to stand out in five of eight groups is not mapped, as before.
 - A weak lower state beside strong structure stays in the sample (section 3).
+- A site with fewer than four plain neighbours is not repaired (section 8.2).
+- Of three hot sites that touch, the middle one is refused as light (the review).
 - The frame's common factor still counts sites that are quiet in that frame. It is a median over at least eight, and
   hardly moves.
 - Highlight frames are not corrected. The site at (7777, 2328) leaves up to 8 % there.
 
 **Owed.**
 
-1. An independent review.
+1. A second look at the lamp's colour (section 8.1) by the reviewer. The review itself is done. It also asks for one more
+   capture of a green or blue mirror-like beetle that hardly travels, with a dark set after it.
 2. **Timings (rule 51), not run by this lane.** Both render passes on a typical stack (pass B) and on one with many sites
    (Cyphogastra pass 1 with 2,108, night 11 with 6,225), on the device fold and on the CPU fold, with
    `STREHL_FOLD_TRACE=1`: switch off, today's program on, the new one on. To watch: the search, which now reads sixteen
    more photosites at every place that stands out, and the repair on the decoder threads.
 3. **A whole render on the CPU fold.** Both folds take the same repaired samples from the decoder, so the pixels agree by
-   construction (ARGUED). No whole-stack render has shown it.
+   construction. The reviewer read the decoder and finds the same. No whole-stack render has shown it.
 4. The desktop has no control for the switch and does not set it.
 
 ## 7. Files
@@ -257,3 +261,72 @@ again, in one cache folder. Off is `d8cc0d6c4dcadf16` both times, and on is
 `pointshare.py` gives the geometry, `plants.py` the opposite error, `onset.py` tries design 2, `remains.py` reads the
 highlight frames, `render.py` and `locked.py` run under the lock, `maps.py`, `changes.py` and `crops.py` compare the
 arms. Crops: [captions.txt](qf-hotguard/crops/captions.txt). The masters are not kept in the repository.
+
+## 8. After the review
+
+The review is `reviews/qf-hotguard.md` on its own branch. Main at 6db5aa103 was merged first (ec3f38955). The merged tree builds, and the
+tests of `strehl-core` (972), `strehl-raw` (57) and `strehl-cli` (766 passed, the known 13 failed) say what they said on
+main.
+
+### 8.1 The lamp's own colour
+
+**The fault.** What the photosites beside a site show was brought to its colour by the ratio of the two surroundings.
+That is right for light of the ground's colour. A white glint on green skin is far redder than its ground, so at a red
+site its neighbours' share read too small, and the glint was mapped.
+
+**The cure.** The ratio is now no less than the lamp's own, from the frame's as-shot white balance: one over the gains,
+red 0.56, green 1, blue 0.39 on every capture here. A reflection has the lamp's colour, the
+ground's, or one between them, so its share is read right or too large (ARGUED). And a hot site's share stays zero whatever it is multiplied by.
+
+| Made input: white glints at rest on seven skins, at a red, a green and a blue site, three heights, three widths | Mapped |
+| --- | --- |
+| Before (test `a_white_glint_that_rests_on_coloured_skin_is_not_a_hot_site` fails) | 24 of 174 that stood out |
+| With the lamp's colour | **0 of 174** |
+| White balance wrong by a factor of two, either way | 0 |
+| Wrong so that red and blue are held to 0.4 of what is right | 12 |
+| Wrong by 0.3 | 24, as before |
+| **No white balance**: the lamp taken for one that all three colours answer to alike, and the log says so | 0 |
+
+**A wrong balance is not silent harm.** The ratio never falls below the one used before, so no wrong value maps more
+than before. A balance far too strong makes the reading of weak sites noisier, and some would stay in the picture.
+
+**Real sites on the eight captures** (MEASURED, `light.py`, [limit-lamp.txt](qf-hotguard/limit-lamp.txt)): none is lost on
+seven. On night 11 nine of 6,225 are refused inside the frame in place of five, all under 20 DN. The least margin of the witnesses over noise is 1.55
+times, so none is left unread by it. Of strong light in one group a little more reads as light: 93.4 to 95.5 % on pass
+B, 74.9 to 78.7 % on night 11.
+
+### 8.2 No guess without plain neighbours
+
+With five of its eight ring sites also in the map a site has too few plain neighbours to tell its excess from light. The
+whole of the mapped excess was then taken, and a quiet shot on lit ground of 600 DN got a hole of 393 DN. **Such a sample
+now keeps what it reads** (test `without_plain_neighbours_no_hole_is_made`, which failed before), on dark ground too: a
+tight cluster stays as it is with the switch off. No site of the sixteen maps kept from eight captures is in that case. The
+fewest plain neighbours of any is seven.
+
+### 8.3 The tests
+
+The review broke the code in nineteen ways and eight passed. With ten new tests **all 21 are caught**: its nineteen, the
+least of the groups, and the lamp's colour left out ([breakages.txt](qf-hotguard/breakages.txt), `mutate.py`). One of
+the nineteen, about the branch without a ring, is now "the map is taken where there is no ring".
+
+- The quarter from both sides: 0.22 is mapped, 0.30 is not. The highest share of a real site is 0.23, but for the nine
+  weak ones of night 11.
+- The median of the groups, against the largest and the least.
+- The middle two of the four neighbours, with one hot and with one dead photosite beside the site.
+- A green site on red skin, read against red and blue apart.
+- A quiet site in a dark gap between bright sides: the only thing that saves it is that it reads less than the excess.
+
+### 8.4 The proof again
+
+The release build of c8100c7f6, device fold, the same alignment map as before.
+
+| Check | Result |
+| --- | --- |
+| Pass B, off | `166ad79d59dcb3c4`: today's bytes |
+| Pass B, on, against the warm dark set | **85 real, 0 false**, 19 refused. Map and master are byte for byte those of section 5 (`4e344b80a1a600c8`) |
+| `strehl-core`, `strehl-raw` | 982 and 57 passed, 0 failed |
+| `strehl-cli` | 766 passed, the known 13 failed, name for name |
+| `rustfmt`, clippy | clean; nothing in the changed files |
+
+The other stacks were not rendered again. That no real site is lost there is from the samples (section 8.1), read by a
+second writing of the rule, not from the program's own maps.
