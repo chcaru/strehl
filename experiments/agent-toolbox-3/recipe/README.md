@@ -62,9 +62,10 @@ are mere words.
 
 **What no recipe can name.** The machine's 88. Two of these can move pixels all the same: the placement map
 (`STREHL_WARPMAP`), whose hash stands under `[stack]`, and the stored lens fits in the cache
-(`STREHL_CACHE_DIR`), which can steer the restoration of a short stack. A render with any setting or option
-off its default that acts before the finish now stores no fit, so a trial cannot steer another photograph. **What is still open:** a
-recipe's render can read a fit that an ordinary render stored, and the recipe does not name it.
+(`STREHL_CACHE_DIR`), which can steer the restoration of a short stack. By recipe, or with a switch that no
+control of the desktop sends, a render off the defaults stores no fit, so such a trial steers no other
+photograph. The desktop's own choices store theirs, as they do on main. **What is still open:** a recipe's
+render can read a fit that an ordinary render stored, and the recipe does not name it.
 
 ## How a recipe reaches the readers
 
@@ -129,32 +130,47 @@ one's layer. Alone they passed three times, and in the last full run too. The fa
 
 The other test programs of the crate were run on the first commit only, not again after the review.
 
-The desktop's options for guided alignment, gated joining and guarded glints are off the engine's default.
-A desktop render with one of them therefore stores no lens fit any more. Its ordinary set still does.
+**After the second reading** four more were mended. MEASURED: with these taken out again, one place each,
+the tests named fail (all but `what_the_desktop_sends_is_offered`, a check of the list), and pass with them in.
+On the real program, the green scarab's own first record beside a small made-up master is now carried on as NOT
+CLEARED and NOT TIMED. The engine's library tests: 810 pass, the same 13 fail. Clippy finds nothing in the
+desktop. Of the desktop's tests only the five on export were run. No render was made.
+
+| Change | Test that holds it |
+| --- | --- |
+| Without a recipe, whatever the desktop's own controls send stores its lens fit again, as on main (`offered` in the register). By recipe nothing off its default does | `a_desktop_choice_keeps_its_cutoff_unless_a_recipe_is_in_force`, `what_the_desktop_sends_is_offered` |
+| The desktop refuses to export a master whose record has marks or debts, and names `strehl develop` | `a_marked_master_is_not_exported_without_its_marks`; in the desktop `a_master_with_marks_is_exported_by_neither_way` |
+| `develop` reads the marks of an older record from its debts, its switches and its command | `an_older_record_does_not_lose_its_marks` |
+| A region repair keeps the record of the master whose pixels it keeps. `--region-recipe` changes the merge and stops a recipe that does not name it | `a_region_repair_keeps_the_record_of_the_master_it_repairs`, `a_region_repair_that_the_recipe_does_not_name_is_refused` |
+
+**The desktop's window was not driven.** Its stop is held by a unit test only. Before any merge it is owed a
+run by the control script, with scratch settings and never with the installed program.
 
 ## Proposals before the format leaves `format = 0`
 
 None is decided. The first two come first: every other file will name a recipe and a stack by them.
 
 1. **The recipe's hash.** Two hashes. The hash of the bytes names the frozen copy beside a picture. A hash of
-   the meaning answers "the same recipe?": stack, options and switches with their values, full names, sorted,
-   lines that equal the default left out. Reasons, labels, comments and line ends do not enter it. The program
-   stands beside it, not in it.
-2. **The stack's identity.** A hash over the frames' own RAW samples, in capture order, taken after decoding.
-   Compacting changes the files and not the samples, if it is lossless; a calibrated compacting changes them,
-   so the receiver should write the first identity into the stack when it compacts. Names and sizes stay as a
-   quick look only: uncompressed RAWs are all one size, so two stacks can share them.
+   the meaning answers "the same recipe?": stack, options, switches with their values and full names, sorted,
+   and the hashes of the placement and of the hand files. A line that equals the default stays in, for a
+   default may change. Reasons, labels, comments, line ends and the program do not enter it.
+2. **The stack's identity.** A hash over the frames' own RAW samples, in capture order, taken while a render
+   decodes them anyway and never by an extra reading. It is kept outside the capture, which is read only.
+   Lossless compacting does not change it. Calibrated compacting does, so the receiver then notes the first
+   identity beside the new one. Names and sizes stay as a quick look: uncompressed RAWs are all one size.
 3. **An unknown section or key.** Refused by name when the format number is known, as built now. A higher
    format number is refused for a render and may only be read with `--recipe-check`. Today it still renders.
-4. **The options.** Part of the recipe. The engine takes them from it, and an option on the command line that
-   differs is refused by name, except where files go and how the machine is used. Today: a warning.
+4. **The options.** Part of the recipe. The engine takes them from it, read together with the command's places
+   (as built now), and an option on the command line that differs is refused by name, except where files go
+   and how the machine is used. Today: a warning, but for `--region-recipe`, which stops.
 5. **A home for hands and develop files.** `recipes/<subject>/` on main: the recipe, its hand and develop
-   files, never cleaned, each named by path and hash. The engine refuses a wrong hash. Masters stay out of Git.
+   files, never cleaned, each named by path and hash. The engine refuses a wrong hash. No capture folder's
+   name in a label, a size limit for a hand file, and masters stay out of Git.
 6. **One register.** `switches.toml` is the source. `check-defaults.py` keeps the evidence for each default and
    reads default, values and rung from it. Until then a test compares the two and fails on a difference.
-7. **Where the marks live.** In the finished picture's own metadata, as one short line with the recipe's hash
-   and its marks, and in the file beside it with the debts. A picture is copied without its neighbours. The
-   desktop shows the line; the library asks before it takes a picture that is NOT CLEARED.
+7. **Where the marks live.** One short line, the recipe's hash and its marks, inside the finished picture and
+   inside the master, for a rename loses the file beside it. The debts stay in that file. The line changes a
+   master's bytes, so this comes before more hashes are recorded, or masters are compared by their pixels.
 
 ## Known limits
 
@@ -162,8 +178,12 @@ None is decided. The first two come first: every other file will name a recipe a
   past it, among them names put together with `concat!` or `format!`, names without the prefix, names filed as
   "tests only" that shipping code reads, the desktop and capture crates, files joined with `#[path]`, shaders.
   One real name is missed today, `STREHL_GPU_GATHER_LOG`, an instrument.
-- The marks travel through `strehl develop` only. The desktop's own export writes none: its crate was not
-  touched. Any other program that changes a picture drops them.
+- The marks travel through `strehl develop` and region repairs only. The desktop writes none and refuses. Any
+  other program that changes a picture drops them, and so does a master that is renamed or copied alone.
+- A desktop render ends by renaming its files. A record would stay under the name before that; the desktop's
+  stop looks there too, but whoever gives the desktop `--recipe` has to move the record.
+- A file that an option names, such as a region recipe, is known by its path and not by its hash.
+- Every `stack` run now reads the register once, about 250 entries, recipe or not. Nobody timed it.
 - A recipe for the export (`hdr_gamut`) is accepted by `stack`, where it does nothing, and not told so.
 - `[made]` and `[owed]` are the writer's words; the engine takes the debts from its own register.
 - `start-from` rewrites the file, so comments of the old recipe are lost.

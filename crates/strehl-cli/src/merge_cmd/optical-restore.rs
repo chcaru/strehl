@@ -5379,8 +5379,45 @@ mod tests {
             ("STREHL_GLINT_LAYER_RING", "layer"),
         ] {
             keeps_no_cutoff(&format!("trial-{name}"), name, |keep| {
-                crate::switches::pretend(&[(name, value)], keep)
+                crate::switches::pretend(&[(name, value)], false, keep)
             });
+        }
+    }
+
+    /// The desktop's own choices, each off its default: without a recipe the
+    /// render keeps its fit for others and its first value, as it always has;
+    /// under a recipe it keeps neither.
+    #[test]
+    fn a_desktop_choice_keeps_its_cutoff_unless_a_recipe_is_in_force() {
+        for (name, value) in [
+            ("STREHL_GUIDE_ALIGN", "on"),
+            ("STREHL_ALIGN_TILES", "ladder"),
+            ("STREHL_PIXEL_SHIFT_ASSEMBLY", "gated"),
+            ("STREHL_HIGHLIGHT_SHIFT", "refuse"),
+            ("STREHL_RESTORE_GLINTS", "guard"),
+            ("STREHL_TEMPORAL_ENERGY", "on"),
+            ("STREHL_FIX_CA", "off"),
+            ("STREHL_REFINE_CA", "off"),
+            ("--fix-ca", "off"),
+            ("--refine-ca", "off"),
+            ("--pyramid-gate", "2.5"),
+            ("--pyramid-bands", "8"),
+            ("--pyramid-exponent", "2.25"),
+            ("--pyramid-sharpen", "1.6"),
+            ("--limit", "7"),
+            ("--resampler", "lanczos3"),
+            ("--binned", ""),
+        ] {
+            let said = match name.strip_prefix("--") {
+                Some(_) => format!("{name}={value}"),
+                None => name.to_string(),
+            };
+            let dir = format!("offered-{}", name.trim_matches('-'));
+            keeps_no_cutoff(&dir, &said, |keep| {
+                crate::switches::pretend(&[(name, value)], true, keep)
+            });
+            let trial = || crate::switches::pretend(&[(name, value)], false, trial_setting);
+            assert_eq!(trial(), None, "{name}={value} without a recipe");
         }
     }
 

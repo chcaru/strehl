@@ -353,3 +353,26 @@ fn every_setting_off_its_default_holds_the_lens_fit_back() {
         assert_eq!(trials(&[(name, value)]), [format!("STREHL_{name}")]);
     }
 }
+
+/// Every merge option and switch value that the desktop's render command can send is `offered`, `plain` or shipped.
+#[test]
+fn what_the_desktop_sends_is_offered() {
+    let jobs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../strehl-ui/src/jobs.rs");
+    let text = std::fs::read_to_string(jobs).unwrap();
+    let from = text.find("fn region_only_arguments(").unwrap();
+    let to = text.find("fn records_four_shot(").unwrap();
+    let sent = &text[from..to];
+    let mut seen = 0;
+    for part in sent.split("\"--").skip(1) {
+        let word: String = part
+            .chars()
+            .take_while(|c| c.is_ascii_lowercase() || *c == '-')
+            .collect();
+        let o = option(&word).unwrap_or_else(|| panic!("--{word} is not registered"));
+        if o.acts == Acts::Merge {
+            seen += 1;
+            assert!(!o.offered.is_empty() || word == "merge", "--{word}");
+        }
+    }
+    assert_eq!(seen, 12, "the reader of jobs.rs has lost its place");
+}

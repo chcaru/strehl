@@ -174,16 +174,30 @@ pub fn check(path: &Path, here: Here) -> Result<Plan> {
             "--limit {n}: a part of the stack only, not the recipe's picture"
         ));
     }
+    // An option may need a place to write to, which is the command's to give and not the recipe's.
+    let has_out = |a: &String| a == "-o" || a == "--out" || a.starts_with("--out=");
+    let place = match recipe.arguments.iter().any(has_out) {
+        true => &[][..],
+        false => &["--out", "x.tif"][..],
+    };
     let named = crate::stack_options(
         ["strehl", "stack", "."]
-            .into_iter()
-            .map(String::from)
+            .iter()
+            .chain(place)
+            .map(|s| s.to_string())
             .chain(recipe.arguments.iter().cloned())
             .map(Into::into),
     )
     .map_err(|e| anyhow::anyhow!("[engine] arguments cannot be used: {e}"))?;
     let extra = difference(here.options, &named);
     let absent = difference(&named, here.options);
+    if let Some(repair) = extra.iter().find(|w| w.starts_with("--region-recipe")) {
+        bail!(
+            "the command has {repair}, which the recipe does not name. It rebuilds regions from chosen frames, and \
+             turns the colour carry and the restoration off.\n  what to do  : leave it out; or, if it belongs to this \
+             picture, name it in the recipe: [engine] arguments = [\"--region-recipe\", ...]"
+        );
+    }
     if !extra.is_empty() {
         warnings.push(format!(
             "options that the recipe does not name: {}",
@@ -330,12 +344,18 @@ impl Plan {
     }
 
     /// Write beside each picture what ran (`<picture>.made.toml`) and the recipe itself (`<picture>.recipe.toml`).
-    pub fn finish(&self, pictures: &[&Path]) -> Result<()> {
+    /// `kept` is the record of the master whose pixels a region repair kept.
+    pub fn finish(&self, pictures: &[&Path], kept: Option<&Carried>) -> Result<()> {
         if pictures.is_empty() {
             eprintln!("recipe          : no picture was written, so nothing is written beside it");
         }
         for picture in pictures {
-            let made = self.made(switches::environment(), picture, &sha_file(picture)?)?;
+            let mut made = self.made(switches::environment(), picture, &sha_file(picture)?)?;
+            if let Some(kept) = kept {
+                let mut doc: DocumentMut = made.parse()?;
+                kept.add_to(&mut doc, REPAIRED)?;
+                made = doc.to_string();
+            }
             write_beside(picture, MADE, made.as_bytes())?;
             write_beside(picture, ".recipe.toml", &self.bytes)?;
         }
@@ -492,11 +512,95 @@ fn write_beside(picture: &Path, ending: &str, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-/// What `<master>.made.toml` says, to go on beside a picture developed from that master.
+/// The marks that a picture can carry.
+const MARKS: [&str; 4] = [
+    "EXPERIMENT",
+    "NOT CLEARED",
+    "NOT TIMED",
+    "REFUSED AS A DEFAULT",
+];
+
+/// The marks and the debts of a record. Its own words are not enough: an older record has no line `marks`, gives
+/// some values no debt and does not know that an option can change the merge. So its `owed` lines are read as well,
+/// and its switches and options are looked up in today's register.
+fn marks_and_debts(doc: &DocumentMut) -> (Vec<String>, Vec<String>) {
+    let known = |m: &String| MARKS.contains(&m.as_str());
+    let mut marks = words(doc, "marks");
+    let mut owed = words(doc, "owed");
+    for line in &owed {
+        for part in line.split(": ") {
+            let said: Vec<String> = part.split(", ").map(str::to_string).collect();
+            if said.iter().all(known) {
+                marks.extend(said);
+            }
+        }
+    }
+    let mut add = |what: String, said: &[&str], debts: &[String]| {
+        if !debts.is_empty() {
+            marks.extend(said.iter().map(|m| m.to_string()));
+            if !owed.iter().any(|o| o.starts_with(&format!("{what}: "))) {
+                owed.push(debt_line(&what, said, debts));
+            }
+        }
+    };
+    let rows = doc.get("switch").and_then(Item::as_array_of_tables);
+    let text = |t: &Table, key: &str| t.get(key).and_then(Item::as_str).map(str::to_string);
+    let rows: Vec<&Table> = rows.into_iter().flatten().collect();
+    // A row's own marks count even when this program no longer knows the switch.
+    let own = rows.iter().filter_map(|t| t.get("marks")?.as_array());
+    let own = own.flatten().filter_map(|v| v.as_str().map(str::to_string));
+    let own: Vec<String> = own.collect();
+    let rows = rows
+        .iter()
+        .filter_map(|t| Some((text(t, "name")?, text(t, "value")?)));
+    let kept = words(doc, "machine").into_iter();
+    let kept = kept.filter_map(|p| p.split_once('=').map(|(n, v)| (n.into(), v.into())));
+    for (name, setting) in rows.chain(kept) {
+        if let Some(s) = switches::find(&name) {
+            let what = format!("{} = {}", s.word, s.shown(&setting));
+            add(what, &s.marks(&setting), &s.debts(&setting));
+        }
+    }
+    let command = words(doc, "command");
+    let given = crate::stack_options(
+        std::iter::once("strehl".into()).chain(command.iter().map(Into::into)),
+    );
+    match given {
+        _ if command.is_empty() => {}
+        Ok(given) => {
+            for g in &given {
+                let marks = switches::option_marks(g);
+                if !marks.is_empty() {
+                    add(
+                        switches::option_word(g),
+                        &marks,
+                        &[switches::OPTION_DEBT.into()],
+                    );
+                }
+            }
+        }
+        Err(_) => add(
+            "its command".into(),
+            &["NOT CLEARED"],
+            &["this program cannot read it, so nobody can say what its options did".into()],
+        ),
+    }
+    marks.extend(own);
+    marks.retain(known);
+    marks.sort_unstable();
+    marks.dedup();
+    (marks, owed)
+}
+
+/// What `<master>.made.toml` says, to go on beside a picture made from that master.
 pub struct Carried {
     doc: DocumentMut,
     master: PathBuf,
 }
+
+/// How a picture was made from a marked master: the word for its record.
+pub const DEVELOPED: &str = "developed";
+pub const REPAIRED: &str = "repaired";
 
 impl Carried {
     /// The record beside this master; none for a master made without a recipe.
@@ -516,41 +620,31 @@ impl Carried {
         }))
     }
 
-    /// Write the record beside the finished picture, with the master's marks and debts, and those of any setting that
-    /// developing itself was given.
-    pub fn finish(self, picture: &Path) -> Result<()> {
-        let Carried { mut doc, master } = self;
-        let mine = sha_file(&master)?;
-        let mut warnings = Vec::new();
-        if doc.get("picture_sha256").and_then(Item::as_str) != Some(mine.as_str()) {
+    /// Add the master's marks, debts and warnings to the record of a picture made from it.
+    fn add_to(&self, doc: &mut DocumentMut, how: &str) -> Result<()> {
+        let mine = sha_file(&self.master)?;
+        let (mut marks, mut owed) = marks_and_debts(&self.doc);
+        let mut warnings = words(&self.doc, "warnings");
+        if self.doc.get("picture_sha256").and_then(Item::as_str) != Some(mine.as_str()) {
             warnings.push(
-                "the master has changed since this record was written: its marks may not be complete"
+                "the master has changed since its record was written: its marks may not be complete"
                     .to_string(),
             );
         }
-        let mut marks: Vec<String> = words(&doc, "marks");
-        let mut owed = words(&doc, "owed");
-        for (name, setting) in switches::environment() {
-            let Some(s) = switches::find(&name) else {
-                continue;
-            };
-            let debts = s.debts(&setting);
-            if s.stage == Stage::After && !debts.is_empty() {
-                let what = format!("developing with {} = {}", s.word, s.shown(&setting));
-                owed.push(debt_line(&what, &s.marks(&setting), &debts));
-                marks.extend(s.marks(&setting).iter().map(|m| m.to_string()));
-            }
-        }
+        marks.extend(words(doc, "marks"));
         marks.sort_unstable();
         marks.dedup();
-        warnings.splice(0..0, words(&doc, "warnings"));
-        doc["developed_from"] = value(name_of(&master));
-        doc["developed_from_sha256"] = value(mine);
-        doc["picture"] = value(name_of(picture));
-        doc["picture_sha256"] = value(sha_file(picture)?);
+        for (list, key) in [(&mut owed, "owed"), (&mut warnings, "warnings")] {
+            for line in words(doc, key) {
+                if !list.contains(&line) {
+                    list.push(line);
+                }
+            }
+            doc[key] = value(list.iter().collect::<Array>());
+        }
         doc["marks"] = value(marks.iter().collect::<Array>());
-        doc["owed"] = value(owed.iter().collect::<Array>());
-        doc["warnings"] = value(warnings.iter().collect::<Array>());
+        doc[format!("{how}_from").as_str()] = value(name_of(&self.master));
+        doc[format!("{how}_from_sha256").as_str()] = value(mine);
         eprintln!(
             "recipe          : this picture carries: {}",
             if marks.is_empty() {
@@ -559,8 +653,68 @@ impl Carried {
                 marks.join(", ")
             }
         );
+        Ok(())
+    }
+
+    /// Write the record beside a picture made from the master without a recipe of its own: the master's record, with
+    /// the debts of any setting and option that this work itself was given.
+    pub fn finish(&self, picture: &Path, how: &str, options: &[Given]) -> Result<()> {
+        let mut doc = self.doc.clone();
+        let (mut marks, mut owed) = (Vec::new(), Vec::new());
+        for given in options {
+            let said = switches::option_marks(given);
+            if !said.is_empty() {
+                let what = format!("{how} with {}", switches::option_word(given));
+                owed.push(debt_line(&what, &said, &[switches::OPTION_DEBT.into()]));
+                marks.extend(said);
+            }
+        }
+        for (name, setting) in switches::environment() {
+            let Some(s) = switches::find(&name) else {
+                continue;
+            };
+            let debts = s.debts(&setting);
+            if (s.stage == Stage::After || how == REPAIRED) && !debts.is_empty() {
+                let what = format!("{how} with {} = {}", s.word, s.shown(&setting));
+                owed.push(debt_line(&what, &s.marks(&setting), &debts));
+                marks.extend(s.marks(&setting));
+            }
+        }
+        doc["picture"] = value(name_of(picture));
+        doc["picture_sha256"] = value(sha_file(picture)?);
+        doc["marks"] = value(marks.iter().copied().collect::<Array>());
+        doc["owed"] = value(owed.iter().collect::<Array>());
+        self.add_to(&mut doc, how)?;
         write_beside(picture, MADE, doc.to_string().as_bytes())
     }
+}
+
+/// A program that cannot write the marks beside its picture must not make one from a marked master. `photograph` is
+/// the file that is open. Its folder's master is asked too, also under the names a desktop render has before it ends.
+pub fn refuse_without_marks(photograph: &Path) -> Result<()> {
+    let others = ["master.tiff", "master.partial.tiff", "result.partial.tiff"];
+    let others = others.map(|name| photograph.with_file_name(name));
+    let master = photograph.with_file_name("master.tiff");
+    let source = if master.is_file() {
+        master.as_path()
+    } else {
+        photograph
+    };
+    for file in std::iter::once(photograph).chain(others.iter().map(PathBuf::as_path)) {
+        let Some(carried) = Carried::read(file)? else {
+            continue;
+        };
+        let (marks, owed) = marks_and_debts(&carried.doc);
+        ensure!(
+            marks.is_empty() && owed.is_empty(),
+            "This photograph is marked {}: {} says what is still to be checked, and an export from here would lose \
+             that. Use the command line: strehl develop {} --out PICTURE",
+            marks.join(", "),
+            name_of(&beside(file, MADE)),
+            name_of(source),
+        );
+    }
+    Ok(())
 }
 
 fn name_of(path: &Path) -> String {

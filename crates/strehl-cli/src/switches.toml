@@ -158,6 +158,7 @@ what = "Solves the placement on in-focus tiles and keeps it when it beats the or
 stage = "before"
 values = ["infocus", "ladder", "off"]
 default = "infocus"
+offered = ["ladder"]
 rung = "default"
 record = "experiments/specular-subject-impl-2026-12-04"
 
@@ -219,6 +220,7 @@ what = "Places each plane against the stack's guide frames."
 stage = "before"
 values = ["off", "on"]
 default = "off"
+offered = ["on"]
 rung = "not-cleared"
 timed = false
 owed = ["a render that shows a visible gain", "a second animal", "a processor fold", "its held-out error grew at long spans"]
@@ -356,6 +358,7 @@ what = "Rebuilds the groups that fail the four-shot check from their shots' meas
 stage = "before"
 values = ["refused", "gated", "measured", "measured-unscaled", "negate"]
 default = "refused"
+offered = ["gated"]
 rung = "default"
 record = "experiments/n11-measured-assembly-2026-11-29"
 
@@ -578,6 +581,7 @@ stage = "merge"
 values = ["off"]
 form = "text"
 default = "matched to the lens"
+offered = ["off"]
 rung = "default"
 record = "scripts/check-defaults.py"
 
@@ -586,6 +590,7 @@ what = "Measures what is left of that error on the stack and corrects it."
 stage = "merge"
 values = ["on", "off"]
 default = "on"
+offered = ["off"]
 rung = "default"
 record = "experiments/image-quality-2026-11-02"
 
@@ -736,6 +741,7 @@ what = "Uses a short exposure whose place cannot be tested, at its measured shif
 stage = "before"
 values = ["fallback", "refuse"]
 default = "fallback"
+offered = ["refuse"]
 rung = "default"
 record = "experiments/specular-subject-impl-2026-12-04"
 
@@ -1018,6 +1024,7 @@ what = "Experimental smoothing of the evidence through focus; only in a build wi
 stage = "merge"
 values = ["off", "on", "shift"]
 default = "off"
+offered = ["on"]
 rung = "experiment"
 record = "scripts/check-defaults.py"
 
@@ -1330,6 +1337,7 @@ what = "Carries glints through the restoration unfiltered."
 stage = "after"
 values = ["carry", "guard"]
 default = "carry"
+offered = ["guard"]
 rung = "default"
 record = "experiments/specular-subject-impl-2026-12-04"
 
@@ -2258,21 +2266,21 @@ auto-exposure = { acts = "look" }
 detail = { acts = "look" }
 subject = { acts = "look" }
 cover = { acts = "look" }
-region-recipe = { acts = "look" }
+region-recipe = { acts = "merge", offered = ["any"] }
 merge = { acts = "merge", plain = ["pyramid"] }
-pyramid-bands = { acts = "merge" }
-pyramid-gate = { acts = "merge" }
-pyramid-exponent = { acts = "merge" }
-pyramid-sharpen = { acts = "merge" }
+pyramid-bands = { acts = "merge", offered = ["any"] }
+pyramid-gate = { acts = "merge", offered = ["any"] }
+pyramid-exponent = { acts = "merge", offered = ["any"] }
+pyramid-sharpen = { acts = "merge", offered = ["any"] }
 pyramid-select = { acts = "merge", plain = ["soft", "soft-power", "softpower"] }
 pyramid-base = { acts = "merge", plain = ["weighted"] }
-limit = { acts = "merge" }
-binned = { acts = "merge" }
-fix-ca = { acts = "merge" }
-refine-ca = { acts = "merge", plain = ["on"] }
-reuse-ca-from = { acts = "merge" }
+limit = { acts = "merge", offered = ["any"] }
+binned = { acts = "merge", offered = ["any"] }
+fix-ca = { acts = "merge", offered = ["off"] }
+refine-ca = { acts = "merge", plain = ["on"], offered = ["off"] }
+reuse-ca-from = { acts = "merge", offered = ["any"] }
 gate = { acts = "merge" }
 focus = { acts = "merge" }
 photometric = { acts = "merge", plain = ["on"] }
-resampler = { acts = "merge", plain = ["catmull-rom"] }
+resampler = { acts = "merge", plain = ["catmull-rom"], offered = ["nearest", "bilinear", "clamped-catmull", "lanczos2", "lanczos3"] }
 sensor-master-placebo = { acts = "merge" }

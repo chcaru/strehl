@@ -1286,7 +1286,34 @@ where
     } else {
         Vec::new()
     };
-    switches::note_options(&given);
+    switches::note_run(
+        &given,
+        matches!(
+            parsed,
+            Command::Stack {
+                recipe: Some(_),
+                ..
+            }
+        ),
+    );
+    // A region repair keeps the pixels of another master, so it keeps that master's record as well.
+    let repaired = match &parsed {
+        Command::Stack {
+            region_only_master: Some(master),
+            region_only_photo,
+            linear_master,
+            out,
+            ..
+        } => {
+            let photo = region_only_photo.as_deref().unwrap_or(master);
+            let record = match recipe_run::Carried::read(master)? {
+                Some(record) => Some(record),
+                None => recipe_run::Carried::read(photo)?,
+            };
+            record.map(|r| (r, [linear_master.clone(), out.clone()]))
+        }
+        _ => None,
+    };
     let recipe = match &parsed {
         Command::Stack {
             recipe: Some(file),
@@ -1808,7 +1835,11 @@ where
     }
     if let Some((plan, pictures)) = recipe {
         let pictures: Vec<&Path> = pictures.iter().flatten().map(PathBuf::as_path).collect();
-        plan.finish(&pictures)?;
+        plan.finish(&pictures, repaired.as_ref().map(|(record, _)| record))?;
+    } else if let Some((record, pictures)) = repaired {
+        for picture in pictures.iter().flatten() {
+            record.finish(picture, recipe_run::REPAIRED, &given)?;
+        }
     }
     Ok(())
 }

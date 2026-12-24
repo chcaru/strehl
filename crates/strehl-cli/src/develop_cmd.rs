@@ -425,7 +425,7 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
     )?;
     println!("{}", serde_json::to_string_pretty(&report)?);
     if let Some(carried) = carried {
-        carried.finish(&args.out)?;
+        carried.finish(&args.out, crate::recipe_run::DEVELOPED, &[])?;
     }
     Ok(())
 }

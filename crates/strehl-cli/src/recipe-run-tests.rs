@@ -337,7 +337,7 @@ fn the_marks_go_on_beside_a_developed_picture() {
         Carried::read(&master)
             .unwrap()
             .unwrap()
-            .finish(&picture)
+            .finish(&picture, DEVELOPED, &[])
             .unwrap();
         std::fs::read_to_string(beside(&picture, MADE))
             .unwrap()
@@ -353,7 +353,7 @@ fn the_marks_go_on_beside_a_developed_picture() {
     assert!(words(&doc, "warnings").is_empty());
     assert!(words(&after("another"), "warnings")[0].contains("master has changed"));
     std::fs::write(beside(&master, MADE), "[broken").unwrap();
-    assert!(Carried::read(&master).is_err());
+    assert!(Carried::read(&master).is_err() && refuse_without_marks(&master).is_err());
 }
 
 /// The desktop asks for a linear master and a picture in one run: both get the record.
@@ -365,11 +365,186 @@ fn every_picture_of_the_run_gets_the_record() {
     std::fs::write(&out, "a picture").unwrap();
     b.check(&b.text(RING), &[])
         .unwrap()
-        .finish(&[&master, &out])
+        .finish(&[&master, &out], None)
         .unwrap();
     for (picture, bytes) in [(&master, "a master"), (&out, "a picture")] {
         let text = std::fs::read_to_string(beside(picture, MADE)).unwrap();
         assert!(text.contains(&sha(bytes.as_bytes())), "{text}");
         assert!(beside(picture, ".recipe.toml").exists());
     }
+}
+
+/// The first stage's records have no line `marks`, gave a refused switch no debt, let an option that changes the merge
+/// pass in silence and kept the census plant as the machine's. The second stage carried such a record on as unmarked.
+const FIRST_STAGE: &str = r#"format = 0
+picture = "master.tiff"
+command = ["stack", 'D:\a\b', "--merge", "pyramid", "--srgb", "--pyramid-select", "hard-max", "--out", 'x\p.tiff']
+owed = [
+  "strikes = reject: NOT TIMED: timings on both folds (rule 51); one whole processor fold",
+  "haze = relative-contrast: NOT CLEARED, NOT TIMED: a processor fold",
+]
+machine = ["STREHL_ALIGN_CENSUS_PLANT=3:5:0", "STREHL_DECODE_THREADS=4"]
+
+[[switch]]
+name = "STREHL_SITE_HITS"
+value = "reject"
+marks = ["NOT TIMED"]
+
+[[switch]]
+name = "STREHL_ENERGY_LOO"
+value = "on"
+marks = ["REFUSED AS A DEFAULT"]
+
+[[switch]]
+name = "STREHL_ALIGN_TILES"
+value = "infocus"
+marks = ["default"]
+"#;
+
+#[test]
+fn an_older_record_does_not_lose_its_marks() {
+    let doc: DocumentMut = FIRST_STAGE.parse().unwrap();
+    let (marks, owed) = marks_and_debts(&doc);
+    assert_eq!(
+        marks,
+        [
+            "EXPERIMENT",
+            "NOT CLEARED",
+            "NOT TIMED",
+            "REFUSED AS A DEFAULT"
+        ]
+    );
+    let all = owed.join("\n");
+    for words in [
+        "strikes = reject",
+        "haze = ",
+        "energy_loo = on: REFUSED",
+        "--pyramid-select=hard-max",
+        "census_plant",
+    ] {
+        assert_eq!(all.matches(words).count(), 1, "{words} in {all}");
+    }
+    assert!(
+        !all.contains("align_tiles") && !all.contains("--merge"),
+        "{all}"
+    );
+    // Only what `owed` says, as in the green scarab's record; then one that a second stage develop emptied.
+    let owed_only = "owed = [\"glint_ring = layer: NOT TIMED: one whole stack\"]\n";
+    for text in [owed_only.to_string(), format!("marks = []\n{owed_only}")] {
+        assert_eq!(marks_and_debts(&text.parse().unwrap()).0, ["NOT TIMED"]);
+    }
+    let odd = marks_and_debts(
+        &"command = [\"stack\", \".\", \"--no-such\"]"
+            .parse()
+            .unwrap(),
+    );
+    assert_eq!(odd.0, ["NOT CLEARED"]);
+    let plain = marks_and_debts(
+        &"command = [\"stack\", \".\", \"--srgb\"]\nowed = []"
+            .parse()
+            .unwrap(),
+    );
+    assert!(plain.0.is_empty() && plain.1.is_empty());
+}
+
+/// A region repair keeps the pixels of a marked master, so it keeps the marks, with a recipe and without.
+#[test]
+fn a_region_repair_keeps_the_record_of_the_master_it_repairs() {
+    let b = Bench::new("repair");
+    let (old, new) = (b.dir.join("old.tiff"), b.dir.join("new.tiff"));
+    std::fs::write(&old, "a master").unwrap();
+    std::fs::write(&new, "a repaired master").unwrap();
+    std::fs::write(beside(&old, MADE), FIRST_STAGE).unwrap();
+    let record = Carried::read(&old).unwrap().unwrap();
+    let read = || -> DocumentMut {
+        std::fs::read_to_string(beside(&new, MADE))
+            .unwrap()
+            .parse()
+            .unwrap()
+    };
+    let given = vec![(
+        "region-recipe".to_string(),
+        vec!["C:/private/r.json".to_string()],
+    )];
+    record.finish(&new, REPAIRED, &given).unwrap();
+    let doc = read();
+    assert_eq!(doc["repaired_from"].as_str(), Some("old.tiff"));
+    assert_eq!(
+        doc["picture_sha256"].as_str(),
+        Some(&*sha(b"a repaired master"))
+    );
+    let owed = words(&doc, "owed").join("\n");
+    assert!(
+        owed.contains("strikes = reject")
+            && owed.contains("repaired with --region-recipe=r.json: EXPERIMENT"),
+        "{owed}"
+    );
+    let plan = b.check(&b.text(RING), &[]).unwrap();
+    plan.finish(&[&new], Some(&record)).unwrap();
+    let doc = read();
+    assert_eq!(doc["recipe"].as_str(), Some("b.recipe.toml"));
+    assert!(words(&doc, "marks").contains(&"REFUSED AS A DEFAULT".to_string()));
+    assert!(
+        words(&doc, "owed")
+            .join("\n")
+            .contains("haze = relative-contrast")
+    );
+}
+
+#[test]
+fn a_region_repair_that_the_recipe_does_not_name_is_refused() {
+    let b = Bench::new("region");
+    let given = [("region-recipe", "r.json")];
+    let error = |text: &str| {
+        b.check_with(text, &[], &given)
+            .map(|_| ())
+            .unwrap_err()
+            .to_string()
+    };
+    assert!(
+        error(&b.text(RING)).contains("--region-recipe=r.json, which the recipe does not name")
+    );
+    let naming = |file: &str| {
+        let text = b.text(RING);
+        assert_eq!(text.matches("arguments = [").count(), 1, "{text}");
+        text.replace(
+            "arguments = [",
+            &format!("arguments = [\"--region-recipe\", \"{file}\", "),
+        )
+    };
+    assert!(error(&naming("other.json")).contains("does not name"));
+    let plan = b.check_with(&naming("r.json"), &[], &given).unwrap();
+    assert!(
+        plan.lines()
+            .join("\n")
+            .contains("--region-recipe=r.json  [EXPERIMENT, NOT CLEARED, NOT TIMED]")
+    );
+}
+
+/// The desktop asks this before it exports.
+#[test]
+fn a_marked_master_is_not_exported_without_its_marks() {
+    let b = Bench::new("refuse");
+    let open = b.dir.join("result.tiff");
+    refuse_without_marks(&open).unwrap();
+    for name in [
+        "result.tiff",
+        "master.tiff",
+        "master.partial.tiff",
+        "result.partial.tiff",
+    ] {
+        let record = beside(&b.dir.join(name), MADE);
+        std::fs::write(&record, FIRST_STAGE).unwrap();
+        let error = refuse_without_marks(&open).unwrap_err().to_string();
+        assert!(
+            error.contains("NOT CLEARED") && error.contains("strehl develop result.tiff"),
+            "{error}"
+        );
+        std::fs::write(&record, "marks = []\nowed = []\n").unwrap();
+        refuse_without_marks(&open).unwrap();
+    }
+    std::fs::write(b.dir.join("master.tiff"), "a master").unwrap();
+    std::fs::write(beside(&open, MADE), FIRST_STAGE).unwrap();
+    let error = refuse_without_marks(&open).unwrap_err().to_string();
+    assert!(error.contains("strehl develop master.tiff"), "{error}");
 }

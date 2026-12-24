@@ -435,3 +435,39 @@ fn a_repaired_stack_keeps_the_key_areas() {
     assert_eq!(read.key_choice("leg"), Some(KeyChoice::Keep));
     assert_eq!(lost, [""; 0]);
 }
+
+/// The owner's rule: a picture made with settings that are not cleared says so. The desktop cannot write that yet, so
+/// neither of its two exports takes a master whose record has debts.
+#[test]
+fn a_master_with_marks_is_exported_by_neither_way() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = fixture(dir.path());
+    let record = dir.path().join("run/master.tiff.made.toml");
+    let owed = "owed = [\"glint_ring = layer: NOT CLEARED, NOT TIMED: a check\"]\n";
+    std::fs::write(&record, owed).unwrap();
+    let batch = app.start_export_batch(None).unwrap_err().to_string();
+    // Beside the opened file as well as beside its master.
+    let beside_photo = dir.path().join("run/result.tiff.made.toml");
+    std::fs::rename(&record, &beside_photo).unwrap();
+    let other = app.start_export_batch(None).unwrap_err().to_string();
+    let out = dir.path().join("out.png");
+    let settings = strehl_edit::ExportSettings {
+        format: strehl_edit::ExportFormat::Png,
+        hdr: false,
+        color_space: strehl_edit::OutputColorSpace::Srgb,
+        ..Default::default()
+    };
+    let job = app.editor.freeze_export_job().unwrap();
+    let one = app.editor.export_job(out.clone(), settings.clone(), job.clone());
+    for said in [batch, other, one.unwrap_err().to_string()] {
+        assert!(said.contains("NOT CLEARED") && said.contains("strehl develop"), "{said}");
+    }
+    assert!(app.editor.exporting.is_none() && app.export_pane.station.batch.is_none());
+    std::fs::remove_file(&beside_photo).unwrap();
+    // Without a debt, and without a record, nothing is held back.
+    std::fs::write(&record, "marks = []\nowed = []\n").unwrap();
+    let batch = app.start_export_batch(None).unwrap_err().to_string();
+    assert!(!batch.contains("NOT CLEARED"), "{batch}");
+    std::fs::remove_file(&record).unwrap();
+    app.editor.export_job(out, settings, job).unwrap();
+}

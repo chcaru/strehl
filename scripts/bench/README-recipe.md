@@ -76,6 +76,7 @@ line. A note of your own goes behind a `#`.
 recipe as it was, and `<picture>.made.toml`: the hashes of recipe, program, placement and picture, every
 switch and option with its mark, and the debts. No folder is written into it. `strehl develop` carries marks
 and debts on to a file beside the finished picture; a master without such a file changes nothing there.
+The desktop cannot write marks yet and refuses to export a marked master.
 
 The marks: *default*, *timed and cleared*, *NOT CLEARED* (some check is open), *NOT TIMED* (nobody timed it),
 *REFUSED AS A DEFAULT*, *EXPERIMENT*. Whatever is not what an ordinary render uses is not cleared, options that

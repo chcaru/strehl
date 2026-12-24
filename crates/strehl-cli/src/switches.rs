@@ -70,6 +70,8 @@ pub struct Switch {
     pub owed: Vec<String>,
     /// Where the rung was read.
     pub source: Option<String>,
+    /// Values that the desktop's own controls send. Without a recipe a render with one stores its lens fit, as ever.
+    pub offered: Vec<String>,
     /// Whether it can move the lens fit that a render stores for others.
     pub moves_fit: bool,
     pub record: String,
@@ -92,6 +94,8 @@ pub struct Opt {
     pub acts: Acts,
     /// Values that need no mark.
     pub plain: Vec<String>,
+    /// Values that the desktop's own controls send; `any` is every value.
+    pub offered: Vec<String>,
 }
 
 /// One option as a command gave it: its long name and its values.
@@ -156,27 +160,46 @@ fn file_name(path: &str) -> String {
     path.rsplit(['/', '\\']).next().unwrap_or(path).to_string()
 }
 
-static OPTIONS: OnceLock<Vec<String>> = OnceLock::new();
+/// The options of this command, and whether a recipe is in force.
+static RUN: OnceLock<(Vec<Given>, bool)> = OnceLock::new();
 
-/// Remember which options of this command change the merge, for [`trials`].
-pub fn note_options(given: &[Given]) {
-    let marked = given.iter().filter(|g| !option_marks(g).is_empty());
-    let _ = OPTIONS.set(marked.map(option_word).collect());
+/// Remember this command's options, and whether it renders by recipe, for [`trials`].
+pub fn note_run(given: &[Given], recipe: bool) {
+    let _ = RUN.set((given.to_vec(), recipe));
 }
 
 /// Every setting of this render that is off its default and can move the lens fit it measures: such a fit must not
-/// reach a store that other photographs read.
+/// reach a store that other photographs read. What the desktop's own controls send is passed over unless a recipe is
+/// in force: those renders have always stored their fit, and short stacks live on it.
 pub fn trials(environment: &[(String, String)]) -> Vec<String> {
+    #[cfg(test)]
+    let (options, recipe) = PRETENDED.with_borrow(|p| (p.1.clone(), p.2));
+    #[cfg(not(test))]
+    let (options, recipe) = RUN.get().cloned().unwrap_or_default();
     let off = |s: &Switch, v: &str| matches!(v.trim(), "" | "0") && s.default == "off";
     let switches = register().switches.iter().filter(|s| {
         s.stage != Stage::Machine
             && s.moves_fit
-            && environment
-                .iter()
-                .any(|(n, v)| *n == s.name && !off(s, v) && !s.is_plain(v))
+            && environment.iter().any(|(n, v)| {
+                *n == s.name
+                    && !off(s, v)
+                    && !s.is_plain(v)
+                    && (recipe || !s.offered.contains(&v.trim().to_ascii_lowercase()))
+            })
     });
-    let options = OPTIONS.get().into_iter().flatten().cloned();
-    switches.map(|s| s.name.clone()).chain(options).collect()
+    let offered = |(name, values): &Given| {
+        option(name).is_some_and(|o| {
+            let sent = |v: &String| o.offered.contains(&v.trim().to_ascii_lowercase());
+            o.offered.iter().any(|w| w == "any") || (!values.is_empty() && values.iter().all(sent))
+        })
+    };
+    let options = options
+        .iter()
+        .filter(|g| !option_marks(g).is_empty() && (recipe || !offered(g)));
+    switches
+        .map(|s| s.name.clone())
+        .chain(options.map(option_word))
+        .collect()
 }
 
 impl Switch {
@@ -200,20 +223,33 @@ pub fn environment() -> Vec<(String, String)> {
     });
     let all = all.filter(|(n, _)| n.starts_with("STREHL_"));
     #[cfg(test)]
-    let all = all.chain(PRETENDED.with_borrow(Clone::clone));
+    let all = all.chain(PRETENDED.with_borrow(|p| p.0.clone()));
     all.collect()
 }
 
+/// Settings, options, and whether a recipe is in force.
+#[cfg(test)]
+type Pretended = (Vec<(String, String)>, Vec<Given>, bool);
+
 #[cfg(test)]
 thread_local! {
-    static PRETENDED: std::cell::RefCell<Vec<(String, String)>> = const { std::cell::RefCell::new(Vec::new()) };
+    static PRETENDED: std::cell::RefCell<Pretended> = const { std::cell::RefCell::new((Vec::new(), Vec::new(), false)) };
 }
 
-/// Run `f` as if these settings stood in the environment of this thread.
+/// Run `f` as if these settings stood in the environment of this thread. A name that begins with `--` is an option.
 #[cfg(test)]
-pub fn pretend<T>(pairs: &[(&str, &str)], f: impl FnOnce() -> T) -> T {
+pub fn pretend<T>(pairs: &[(&str, &str)], recipe: bool, f: impl FnOnce() -> T) -> T {
     let own = |(n, v): &(&str, &str)| (n.to_string(), v.to_string());
-    PRETENDED.set(pairs.iter().map(own).collect());
+    let (options, settings): (Vec<_>, Vec<_>) =
+        pairs.iter().partition(|(n, _)| n.starts_with("--"));
+    let options = options
+        .iter()
+        .map(|(n, v)| (n[2..].to_string(), vec![v.to_string()]));
+    PRETENDED.set((
+        settings.iter().map(own).collect(),
+        options.collect(),
+        recipe,
+    ));
     let out = f();
     PRETENDED.take();
     out
@@ -259,6 +295,12 @@ fn parse(text: &str) -> Result<Register> {
 
 fn one_option(name: &str, item: &Item) -> Result<Opt> {
     let t = item.as_table_like().context("takes { acts = ... }")?;
+    let list = |key: &str| {
+        let words = t.get(key).and_then(Item::as_array).into_iter().flatten();
+        words
+            .filter_map(|v| v.as_str().map(str::to_string))
+            .collect()
+    };
     Ok(Opt {
         name: name.into(),
         acts: match t.get("acts").and_then(Item::as_str) {
@@ -268,22 +310,15 @@ fn one_option(name: &str, item: &Item) -> Result<Opt> {
             Some("merge") => Acts::Merge,
             other => bail!("no such place to act: {other:?}"),
         },
-        plain: t
-            .get("plain")
-            .and_then(Item::as_array)
-            .map(|a| {
-                a.iter()
-                    .filter_map(|v| v.as_str().map(str::to_string))
-                    .collect()
-            })
-            .unwrap_or_default(),
+        plain: list("plain"),
+        offered: list("offered"),
     })
 }
 
 fn switch(name: &str, t: &Table) -> Result<Switch> {
-    const KEYS: [&str; 15] = [
+    const KEYS: [&str; 16] = [
         "word", "what", "stage", "values", "form", "count", "range", "default", "shipped", "rung",
-        "timed", "owed", "source", "fit", "record",
+        "timed", "owed", "source", "fit", "offered", "record",
     ];
     if let Some((key, _)) = t.iter().find(|(k, _)| !KEYS.contains(k)) {
         bail!("no such key: {key}");
@@ -340,6 +375,7 @@ fn switch(name: &str, t: &Table) -> Result<Switch> {
         form,
         default: text("default")?,
         shipped: list("shipped"),
+        offered: list("offered"),
         rung: match text("rung")?.as_str() {
             "default" => Rung::Default,
             "cleared" => Rung::Cleared,
