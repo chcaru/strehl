@@ -154,6 +154,17 @@ pub(super) fn band_planes() -> usize {
     if active() { PLANES } else { BAND_PLANES }
 }
 
+/// Fold as many planes as a kept window holds (`window`): nothing is gathered
+/// or carried here, the count alone is what the fold asks for.
+pub(super) fn for_kept(planes: usize) -> Result<Active> {
+    ensure!(
+        planes == PLANES || planes == BAND_PLANES,
+        "a fold takes {BAND_PLANES} or {PLANES} planes, not {planes}"
+    );
+    ACTIVE.store(planes == PLANES, Ordering::Relaxed);
+    Ok(Active)
+}
+
 /// Clears the carry when the render ends, however it ends.
 pub(super) struct Active;
 
