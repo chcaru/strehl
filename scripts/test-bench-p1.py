@@ -1,0 +1,371 @@
+"""The calls of step P1 on a small made shell: is what the eye sees what the file holds?
+
+Run: python scripts/test-bench-p1.py, with BENCH_PROGRAM naming a strehl built from this source. No graphics card, no
+capture, some 100 MB among the temporary files. The same on real masters: experiments/agent-toolbox-build/p1/checks.py.
+"""
+import ast
+import contextlib
+import inspect
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import textwrap
+import unittest
+
+import cv2
+import numpy as np
+
+os.environ['OPENCV_LOG_LEVEL'] = 'ERROR'
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+STORE = tempfile.TemporaryDirectory(prefix='bench-p1-', ignore_cleanup_errors=True)
+os.environ['BENCH_STORE'] = STORE.name
+os.environ.pop('BENCH_LOCKS', None)
+from bench import picture as bench                                      # noqa: E402
+from bench import hunt as hunting, small                                # noqa: E402
+from bench.photograph import digest                                     # noqa: E402
+
+PROGRAM = os.environ.get('BENCH_PROGRAM')
+SPOTS = [*small.PLACES.values(), (0, 0), (599, 899), (0, 899), (599, 0), (300, 4)]
+
+
+def quiet(f, *given, **named):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        got = f(*given, **named)
+    return got, out.getvalue()
+
+
+def read(path):
+    """Not the look's reader."""
+    return cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_UNCHANGED)[..., ::-1]
+
+
+def bare(master, recipe, name, limit=None):
+    """The export by a command that this test types itself. The file lies on its side, as its master does."""
+    folder = Path(STORE.name) / 'bare'
+    folder.mkdir(exist_ok=True)
+    (folder / f'{name}.json').write_text(json.dumps(recipe))
+    out = folder / f'{name}.tiff'
+    out.unlink(missing_ok=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith('STREHL_')} | {'LOCALAPPDATA': str(folder)}
+    if limit:
+        env['STREHL_COLOUR_LIMIT'] = ','.join(f'{k}={v}' for k, v in limit.items())
+    subprocess.run([PROGRAM, 'develop', str(master), '--recipe', str(folder / f'{name}.json'), '--seed-ground-key', '--out',
+                    str(out)], env=env, check=True, capture_output=True)
+    return np.rot90(read(out), 1)
+
+
+def patched(master, f, name):
+    """A master with a function run once over the whole of it."""
+    out = Path(STORE.name) / 'bare' / f'{name}-master.tiff'
+    out.parent.mkdir(exist_ok=True)
+    out.write_bytes(Path(master).read_bytes())
+    import tifffile
+    a = tifffile.memmap(out, mode='r+')
+
+    class P:
+        light = np.array(np.rot90(a, 1))
+    a[:] = np.rot90(f(P), -1)
+    a.flush()
+    return out
+
+
+def differ(file, look, spots=SPOTS, dx=0):
+    """How many of the look's places are not the file's."""
+    n = 0
+    for (x, y), sides in zip(spots, look.arrays):
+        h, w = sides[0].shape[:2]
+        x0, y0 = min(max(x - w // 2, 0), 600 - w), min(max(y - h // 2, 0), 900 - h)
+        n += not np.array_equal(sides[0], np.roll(file, dx, 1)[y0:y0 + h, x0:x0 + w])
+    return n
+
+
+def darker(p):
+    return p.light * np.clip(p.light / .02, .25, 1) ** .5
+
+
+def warmer(p):
+    g = p.light.mean(2, keepdims=True)
+    return (g + (p.light - g) * 1.6) * np.array([1.2, 1, .7], np.float32)
+
+
+def blurred(p):
+    return cv2.GaussianBlur(p.light, (0, 0), 6, borderType=cv2.BORDER_REPLICATE)
+
+
+def level(p):                                       # needs the whole picture and does not say so
+    return p.light / p.light.mean() * .03
+
+
+def hole(p):
+    a, (x, y) = p.light.copy(), p.at
+    a[max(0, 400 - y):max(0, 448 - y), max(0, 352 - x):max(0, 400 - x)] = 0
+    return a
+
+
+def places(S, what, spots=SPOTS, **more):
+    """A look at one place after another, so that no whole picture is made for them."""
+    looks = [quiet(bench.look, what, at=p, size=120, **more)[0] for p in spots]
+    looks[0].arrays = [k.arrays[0] for k in looks]
+    return looks[0]
+
+
+@unittest.skipUnless(PROGRAM, 'BENCH_PROGRAM names no strehl: the pictures are not checked')
+class Pictures(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.S, _ = quiet(bench.stack, 'made')
+        pale = small.write(Path(STORE.name) / 'pale' / 'master.tiff', small.light('pale'))
+        cls.pale, _ = quiet(bench.stack, pale)
+
+    def setUp(self):
+        self.S, _ = quiet(bench.stack, 'made')
+        self.S.frame = None
+
+    def test_a_crop_is_the_file(self):
+        for S, name, settings in ((self.S, 'black', None), (self.S, 'as-shot', {'ground': 'as shot'}), (self.pale, 'pale', None)):
+            quiet(bench.stack, S.name if S is self.S else S.master)
+            recipe = {'version': 1} | ({'ground_key_seeded': True} if settings else {})
+            file = bare(S.master, recipe, name)
+            at = places(S, bench.develop(S, settings))
+            self.assertEqual(differ(file, at), 0, name)
+            self.assertGreater(differ(file, at, dx=1), 5, name)                     # one pixel aside
+            off = places(S, bench.develop(S, (settings or {}) | {'exposure': .1}))
+            self.assertGreater(differ(file, off), 5, name)
+            whole = bench.develop(S, settings).whole()
+            self.assertTrue(np.array_equal(whole, file), name)
+
+    def test_the_ground_is_not_black_where_it_was_not(self):
+        look = places(self.pale, self.pale, [(30, 860)])
+        self.assertGreater(look.arrays[0][0].min(), 60 * 257)
+
+    def test_own_code_is_the_file(self):
+        for f in (darker, warmer, blurred):
+            for name, S in (('made', self.S), ('pale', self.pale)):
+                quiet(bench.stack, S.name if S is self.S else S.master)
+                # the key and the edge of pure colour are those of the untouched master, for a place and for the whole
+                at = places(S, f)
+                self.assertEqual(at.kinds, ['true'], f.__name__)
+                whole = bench.develop(f).whole()
+                self.assertEqual(differ(whole, at), 0, (f.__name__, name))
+                master, limit = patched(S.master, f, f.__name__), bench.develop(S)._known()['limit']
+                file = bare(master, self._settled(S), f'{f.__name__}-{name}', limit)
+                self.assertTrue(np.array_equal(whole, file), (f.__name__, name))
+        # without that, Strehl measures the edge on the changed picture, and pure colour moves everywhere with it
+        quiet(bench.stack, 'made')
+        self.assertFalse(np.array_equal(bench.develop(warmer).whole(), bare(patched(self.S.master, warmer, 'warmer'),
+                                                                            self._settled(self.S), 'unpinned')))
+
+    def _settled(self, S):
+        return {k: v for k, v in bench.develop(S).recipe().items() if k not in ('relief', 'ground_spots', 'key_areas')}
+
+    def test_code_that_reaches_too_far_is_not_called_true(self):
+        look, said = quiet(bench.look, level, at=(180, 430), size=120)
+        self.assertNotEqual(look.kinds, ['true'])
+        self.assertIn('NOT TRUE', said)
+        look, said = quiet(bench.look, blurred, at=(180, 430), size=120, margin=4)
+        self.assertIn('NOT TRUE', said)
+        look, said = quiet(bench.look, darker, quick=True)
+        self.assertNotIn('true', look.kinds)
+
+    def test_what_is_opened_is_the_crop(self):
+        look, _ = quiet(bench.look, self.S, at=(300, 250), size=300)
+        sheet, a = read(look.files[0]), look.arrays[0][0]
+        want = np.round(a / 257).astype(np.uint8)
+        self.assertTrue(np.array_equal(sheet[26:326, 26:326], want))
+        self.assertFalse(np.array_equal(cv2.add(sheet, np.ones_like(sheet))[26:326, 26:326], want))
+
+    def test_the_frame(self):
+        file = bare(self.S.master, {'version': 1}, 'framed')
+        whole = np.pad(file, ((50, 50), (50, 50), (0, 0)))
+        for k, turn in enumerate((0, 90, 180, -90)):
+            self.S.frame = dict(crop=(20, 100, 400, 300), margin=40, turn=turn)     # it reaches past the edge
+            out, _ = quiet(bench.develop, self.S, out=Path(STORE.name) / f'frame-{k}.tiff')
+            got = read(out.file)
+            want = lambda dx=0: np.rot90(whole[110:490, 30 + dx:510 + dx], -k if turn >= 0 else 1)
+            self.assertTrue(np.array_equal(got, want()), turn)
+            self.assertFalse(np.array_equal(got, want(1)), turn)
+            for i, j in ((45, 45), (200, 100), (300, 333)):
+                x, y = self.S.where(out.file, i, j)
+                self.assertTrue(np.array_equal(got[j, i], file[y, x]), (turn, i, j))
+                u, v = self.S.frame.finished(x + .5, y + .5)
+                self.assertEqual((int(u), int(v)), (i, j))
+        self.S.frame = dict(crop=(100, 100, 400, 600), turn=3)                      # and a small turn goes where it says
+        out, _ = quiet(bench.develop, self.S, out=Path(STORE.name) / 'frame-3deg.tiff')
+        u, v = (int(n) for n in self.S.frame.finished(300.5, 250.5))                # a glint
+        got = read(out.file).astype(int).sum(2)
+        j, i = np.unravel_index(np.argmax(cv2.GaussianBlur(got[v - 15:v + 16, u - 15:u + 16].astype(np.float32), (0, 0), 2)), (31, 31))
+        self.assertLessEqual(max(abs(i - 15), abs(j - 15)), 1)
+
+    def test_other_files_hold_the_same_picture(self):
+        plain = bench.develop(self.S)
+        for f, name in ((None, 'plain'), (darker, 'darker'), ('curve', 'curve')):
+            p = plain if f is None else bench.develop(darker) if f is darker else \
+                bench.develop(lambda p: p.picture ** 1.2, after='curve')
+            tiff, png = (read(quiet(p.write, Path(STORE.name) / f'same-{name}{end}')[0]) for end in ('.tiff', '.png'))
+            self.assertTrue(np.array_equal(tiff, p.whole()), name)
+            self.assertTrue(np.array_equal(png, tiff), name)
+        with self.assertRaises(FileExistsError):
+            p.write(Path(STORE.name) / 'same-curve.png')
+        with self.assertRaises(ValueError):
+            p.write(self.S.master.parent / 'new.tiff')
+
+    def test_black_where_there_is_light_is_said(self):
+        look, said = quiet(bench.look, self.S)
+        self.assertNotIn('BLACK WHERE', said)
+        look, said = quiet(bench.look, hole)
+        self.assertIn('BLACK WHERE THERE IS LIGHT: 9 blocks', said)                 # 48 x 48 px on the mirror
+        settled = self._settled(self.S)
+        settled['backdrop']['threshold'] *= 400
+        look, said = quiet(bench.look, bench.develop(self.S, {'backdrop': settled['backdrop'], 'ground_key_seeded': True}))
+        self.assertIn('BLACK WHERE', said)
+
+    def test_the_masters_are_told_apart(self):
+        import shutil
+        folder = Path(STORE.name) / 'four'
+        shutil.copytree(Path(STORE.name) / 'made', folder)
+        shutil.copytree(folder / 'layer-on', folder / 'copy')
+        note = json.loads((folder / 'layer-off' / 'run.json').read_text())
+        (folder / 'copy' / 'run.json').write_text(json.dumps(note))                 # the note of other pixels
+        (folder / 'nobody-knows' / 'run.json').write_text('{"set": ')               # half a note
+        S, _ = quiet(bench.stack, folder)
+        r, said = quiet(bench.renders, S)
+        rows = {q.name: q for q in r.rows}
+        self.assertEqual(sorted(rows), ['copy', 'layer-off', 'layer-on', 'nobody-knows'])
+        self.assertIsNone(rows['copy'].made_with)
+        self.assertIsNone(rows['nobody-knows'].made_with)
+        self.assertEqual(said.count('MADE HOW: UNKNOWN'), 2)
+        self.assertEqual(rows['layer-on'].made_with, {'STREHL_GLINT_LAYER_RING': 'layer'})
+        self.assertEqual({q.name for q in r.rows if q.same_as} | {q.same_as.name for q in r.rows if q.same_as}, {'copy', 'layer-on'})
+        self.assertEqual(r.best.name, 'layer-on')
+        self.assertLess(rows['layer-on'].numbers['glint'], .7 * rows['layer-off'].numbers['glint'])
+
+    def test_the_hunt(self):
+        before = quiet(bench.develop, self.S, out=Path(STORE.name) / 'before.tiff')[0].file
+        h, _ = quiet(bench.look, self.S, at='all', plant=24)
+        after = quiet(bench.develop, self.S, out=Path(STORE.name) / 'after.tiff')[0].file
+        self.assertEqual(before.read_bytes(), after.read_bytes())
+        s, said = quiet(h.score, [])
+        self.assertEqual((s.found, s.planted, len(s.missed)), (0, 24, 24))
+        true = [(f['x'], f['y'], 'x') for f in hunting.key_for_checks(h)['faults']]
+        again = quiet(bench.stack, 'made')[0].hunts[-1]                             # as another process opens it
+        s, said = quiet(again.score, true)
+        self.assertEqual(s.found, 24)
+        self.assertIn('known', said)
+        self.assertEqual(quiet(h.score, [true[0]] * 24)[0].found, 1)                # one fault counts once
+        view = read(h.files[0])[26:, 26:]
+        lifted = hunting._curve(4 * hunting._light(read(before)) / (1 + 3 * hunting._light(read(before)))) * 255
+        for x, y, _ in true:                                                        # and they are in the view
+            self.assertGreater(np.abs(view.astype(float) - lifted)[max(0, y - 60):y + 60, max(0, x - 60):x + 60].max(), 2)
+
+    def test_the_answer_is_on_disk(self):
+        quiet(bench.develop, self.S, {'exposure': .5}, name='bright')
+        row, _ = quiet(bench.offer, self.S, ['bright', darker], ask='Which one?')
+        self.assertEqual([f.name for f in row.files], ['A-plain.jpg', 'B-bright.jpg', 'C-darker.jpg'])
+        words = 'C, "wärmer", but not\nso dark'
+        quiet(row.read, words, by='Ada')
+        for text, letter in (('A', 'A'), ('b', 'B'), ('A is best', 'A'), ('The bright one', 'B'), ('B, but not so dark', 'B')):
+            self.assertEqual(sys.modules['bench.offer']._meant(text, row._all['pictures'], False)['letter'], letter)
+        code = textwrap.dedent('''
+            import json, sys
+            sys.path.insert(0, sys.argv[1])
+            from bench.picture import *
+            row = asks(stack('made'))[-1]
+            print(); print(json.dumps([row.question, row.answers, row.chosen]))''')
+
+        def elsewhere():
+            p = subprocess.run([sys.executable, '-c', code, str(Path(__file__).parent)], capture_output=True, check=True)
+            return json.loads(p.stdout.decode().strip().splitlines()[-1])
+        question, answers, chosen = elsewhere()
+        self.assertEqual((question, answers[0]['words'], answers[0]['by'], chosen), ('Which one?', words, 'Ada', 'darker'))
+        for text in ('neither of them', 'A or B', 'A bit too dark', 'not B', 'anything but the bright one'):
+            _, said = quiet(row.read, text)
+            self.assertIn('stays open', said)
+        question, answers, chosen = elsewhere()
+        self.assertEqual((len(answers), answers[0]['words'], answers[1]['words'], chosen), (6, words, 'neither of them', None))
+
+    def test_a_blind_offer_tells_nothing_before_it_is_answered(self):
+        row, said = quiet(bench.offer, self.S, [bench.develop(self.S, {'shadows': 40}, name='soft')], ask='Which?', blind=True)
+        everything = (row.folder / 'choice.json').read_text() + said + ''.join(f.name for f in row.files)
+        self.assertNotIn('soft', everything)
+        self.assertNotIn('plain,', everything)
+        quiet(row.read, 'B')
+        self.assertIn(row.chosen, ('plain', 'soft'))
+
+    def test_a_place_that_is_not_there_is_refused(self):
+        with self.assertRaisesRegex(LookupError, 'row and a column'):
+            bench.look(self.S, at=(800, 300))
+        with self.assertRaisesRegex(ValueError, 'shows nothing'):
+            self.S.frame = dict(crop=(700, 0, 10, 10))
+        with self.assertRaisesRegex(TypeError, 'no setting'):
+            bench.develop(self.S, {'brightness': 3})
+        with self.assertRaisesRegex(ValueError, 'gave'):
+            quiet(bench.look, lambda p: p.light[8:-8], at=(300, 300))
+
+    def test_masks(self):
+        a, _ = quiet(bench.field, self.S, 'a', [(100, 100), (300, 100), (300, 300), (100, 300)], edge=0)
+        b, _ = quiet(bench.field, self.S, 'b', [(200, 100), (300, 100), (300, 300), (200, 300)], edge=0)
+        c = a - b
+        self.assertAlmostEqual(float(c.sum()) * c.step ** 2, 20000, delta=600)
+        self.assertEqual((float(c[200, 150]), float(c[200, 250])), (1, 0))
+        look, _ = quiet(bench.look, lambda p: p.light * 0, at=(200, 200), size=80, inside=c)
+        got, plain = look.arrays[0][0], quiet(bench.look, self.S, at=(200, 200), size=80)[0].arrays[0][0]
+        self.assertTrue(np.array_equal(got[:, 45:], plain[:, 45:]))
+        self.assertEqual(got[:, :35].max(), 0)
+        with self.assertRaisesRegex(LookupError, 'window'):
+            bench.field(self.S, 'winner')
+
+
+class Pages(unittest.TestCase):
+    PARTS = ('When', 'Changes', 'Group', 'Asked as', 'Arguments', 'Example', 'Gives', 'Costs', 'Cannot', 'Near')
+
+    def faults(self, f, text=None):
+        text = inspect.cleandoc(text or f.__doc__)
+        out = [p for p in self.PARTS if f'\n{p}:' not in text]
+        told = text.partition('\nArguments:')[2].partition('\nExample:')[0]
+        out += [a for a in inspect.signature(f).parameters if not __import__('re').search(rf'^\s+([\w, ]*\b)?{a}\b[\w, ]*\(', told, 8)]
+        return out
+
+    def example(self, f, text=None):
+        body = inspect.cleandoc(text or f.__doc__).partition('\nExample:\n')[2]
+        return textwrap.dedent(body[:body.index('\nGives:')])
+
+    def test_every_page_is_whole(self):
+        for name in bench.__all__:
+            self.assertEqual(self.faults(getattr(bench, name)), [], name)
+
+    @unittest.skipUnless(PROGRAM, 'BENCH_PROGRAM names no strehl: the examples are not run')
+    def test_every_example_runs(self):
+        for name in bench.__all__:
+            with self.subTest(name):
+                quiet(exec, compile(ast.parse(self.example(getattr(bench, name))), name, 'exec'), dict(vars(bench)))
+
+    def test_an_argument_renamed_in_the_code_alone_fails(self):
+        def offer(S, pictures, question, *, blind=False, size=None):
+            raise AssertionError
+        self.assertEqual(self.faults(offer, bench.offer.__doc__), ['question'])
+        with self.assertRaisesRegex(TypeError, 'ask'):
+            offer(1, 2, ask='Which would you keep?')
+
+
+class Identity(unittest.TestCase):
+    """The same function is the same picture; another one never is."""
+
+    def test_it_sees_what_a_function_leans_on(self):
+        from bench.place import identity
+
+        def make(k, table=np.arange(3)):
+            return lambda p: p.light * k + table[0]
+        self.assertEqual(identity(make(2)), identity(make(2)))
+        self.assertNotEqual(identity(make(2)), identity(make(3)))
+        self.assertNotEqual(identity(make(2)), identity(make(2, np.arange(1, 4))))
+        self.assertNotEqual(identity(darker), identity(warmer))
+        self.assertNotEqual(digest(identity(object())), digest(identity(object())))
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
