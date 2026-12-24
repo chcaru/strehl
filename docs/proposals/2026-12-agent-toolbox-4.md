@@ -777,14 +777,13 @@ Sizes are guesses (ARGUED). Off gives today's bytes.
 | **M3** | *After question 2.* Limits kept by the rig, then `ask` reaches it | Presence checks and caps on holds; the Setup page's spec for other cameras | a week or more | A script that tries each forbidden act once gets none through |
 | **M4** | *The walk after S1, the pointing after P2, the brush after S4.* **By hand:** click a place and walk its planes; paint a plane or a gain; point at a fault and say a word; the shelf in the desktop | The depth brush; a prototype of point and say | weeks | A person without an agent mends one flat pit, and takes it back |
 
-**What needs nothing from anybody:** S1, S2, P1, P2 and M2a. After your yes a fresh agent can begin each the next
-day. M1 can be written at once; its test needs an animal, and a yes for a few shots. Each other step names what it
-stands on.
+**What needs nothing from anybody:** S1, S2, P1, P2 and M2a. After your yes fresh agents can begin at once. M1 can
+be written at once; its test needs an animal and a few shots. Each other step names what it stands on.
 
 **One list, for a builder who is alone:** P1, S1, M1, P2, M2a, S2, P5, S3, P3, P4, M2b, S4, P6, S7, M4, S5, M3,
 S6. The next picture is a new subject, so M1 comes early. P2, the fourth, already gives the picture you like best.
-The flat plate comes as soon as the history can hold it; until P4 its pointers hang on places. The window found
-three faults that nothing else did.
+The flat plate comes as soon as the history can hold it; until P4 its pointers hang on places. The window alone
+found three faults.
 
 **How each step ships.** Behind a switch, or in a file of its own (rule 56). But an older Strehl does not see a
 new file. So a photograph with layers, and only that one, saves its settings under a new number, which an older
