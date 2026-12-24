@@ -738,7 +738,9 @@ fades in over a narrow edge inside the region, never outside it. Draw a `keep` r
 inside the subject: ground it covers is no longer black. It acts with the ground key or
 a dark key; a light ground's key has no areas. The choices live in
 `<name>.strehl-key-areas.json` beside the edits, never in `development`; `set_develop`
-keeps those whose region is still there. A snapshot's `key_areas` lists them (`areas`),
+keeps those whose region is still there. The file holds each region's outline as a
+short text (`outline`); a choice whose region has another outline when the photograph
+opens is left out, and Develop says so. A snapshot's `key_areas` lists them (`areas`),
 says whether they act now (`act`) and, when their file could not be used, why (`held`).
 The desktop shows the choice in the Adjust panel, under **Adjusting**. For a screenshot
 of it, `screenshot --route develop --overlay develop-key-area` opens Backdrop with the

@@ -4,7 +4,7 @@
 //! kept.
 use super::{SideSave, SpotsBasis, SpotsLoad, read_bounded, sha256_hex, write_json_atomic};
 use std::path::Path;
-use strehl_edit::{DevelopmentRecipe, KeyArea, KeyAreasFile, key_areas_path};
+use strehl_edit::{DevelopmentRecipe, KeyAreasFile, key_areas_path, lost_key_choice_words};
 
 const LIMIT: usize = 256 * 1024;
 
@@ -49,15 +49,25 @@ fn areas_bytes(file: &KeyAreasFile) -> anyhow::Result<Vec<u8>> {
 }
 
 /// A new file's contents; `None` without areas.
-fn plain_bytes(areas: &[KeyArea]) -> anyhow::Result<Option<Vec<u8>>> {
-    (!areas.is_empty())
-        .then(|| areas_bytes(&KeyAreasFile::new(areas.to_vec())))
+fn plain_bytes(file: &KeyAreasFile) -> anyhow::Result<Option<Vec<u8>>> {
+    (!file.areas.is_empty())
+        .then(|| areas_bytes(file))
         .transpose()
+}
+
+/// Give `recipe` the file's choices; the words for each one left out because
+/// its region is another now.
+fn give(file: KeyAreasFile, recipe: &mut DevelopmentRecipe) -> Vec<String> {
+    file.give(recipe)
+        .into_iter()
+        .map(|(choice, name)| lost_key_choice_words(choice, &name))
+        .collect()
 }
 
 /// The areas' file at opening: applied with readable edits; held (kept, not
 /// applied) when it cannot be read or its edits file is missing. A choice
-/// whose region an older build removed goes with the next save.
+/// whose region an older build removed, or replaced or moved (then it is said
+/// in `warnings`), goes with the next save.
 pub(super) fn open_key_areas(
     edits: &Path,
     edits_read: bool,
@@ -77,7 +87,7 @@ pub(super) fn open_key_areas(
         held: Some(status.into()),
         held_count: None,
     };
-    let read = read_bounded(&path, LIMIT).and_then(|b| Ok((parse(&b)?.areas, sha256_hex(&b))));
+    let read = read_bounded(&path, LIMIT).and_then(|b| Ok((parse(&b)?, sha256_hex(&b))));
     match read {
         Err(_) => {
             warnings.push(UNREAD_AREAS_WARNING.into());
@@ -87,9 +97,8 @@ pub(super) fn open_key_areas(
             warnings.push(ORPHAN_AREAS_WARNING.into());
             held(ORPHAN_AREAS_STATUS)
         }
-        Ok((areas, hash)) => {
-            recipe.key_areas = areas;
-            recipe.prune_key_areas();
+        Ok((file, hash)) => {
+            warnings.extend(give(file, recipe));
             SpotsLoad {
                 basis: SpotsBasis::Read(hash),
                 ..Default::default()
@@ -104,10 +113,11 @@ pub(super) fn open_key_areas(
 /// with them, and kept without areas when the last one goes.
 pub(super) fn plan_key_areas(
     recipe_file: &Path,
-    areas: &[KeyArea],
+    recipe: &DevelopmentRecipe,
     basis: &SpotsBasis,
 ) -> anyhow::Result<SideSave> {
     let path = key_areas_path(recipe_file);
+    let new = KeyAreasFile::of(recipe);
     let current = match read_bounded(&path, LIMIT) {
         Ok(bytes) => Some(Some(bytes)),
         Err(_) if !path.exists() => None,
@@ -119,11 +129,11 @@ pub(super) fn plan_key_areas(
     };
     if !matches!(basis, SpotsBasis::Held)
         && let (Some(Some(bytes)), Some(file)) = (&current, &read)
-        && file.areas == areas
+        && file.areas == new.areas
     {
         return Ok(SideSave::adopt(path, SpotsBasis::Read(sha256_hex(bytes))));
     }
-    let plain = plain_bytes(areas)?;
+    let plain = plain_bytes(&new)?;
     let ours = match (basis, &current) {
         (SpotsBasis::Held, _) => false,
         (_, None) => true,
@@ -139,7 +149,7 @@ pub(super) fn plan_key_areas(
     }
     let want = match read.filter(|file| !file.extra.is_empty()) {
         Some(mut file) => {
-            file.areas = areas.to_vec();
+            file.areas = new.areas;
             Some(areas_bytes(&file)?)
         }
         None => plain,
@@ -149,13 +159,14 @@ pub(super) fn plan_key_areas(
 
 /// Replace the areas' file beside `recipe_file` (a recovery record), or
 /// remove it without areas; a file this build cannot read is kept.
-pub(crate) fn save_key_areas(recipe_file: &Path, areas: &[KeyArea]) -> anyhow::Result<()> {
+pub(crate) fn save_key_areas(recipe_file: &Path, recipe: &DevelopmentRecipe) -> anyhow::Result<()> {
+    let file = KeyAreasFile::of(recipe);
     let path = key_areas_path(recipe_file);
-    if path.exists() && load_key_areas(recipe_file).is_err() {
-        anyhow::ensure!(areas.is_empty(), "{UNREAD_AREAS_STATUS}");
+    if path.exists() && read(&path).is_err() {
+        anyhow::ensure!(file.areas.is_empty(), "{UNREAD_AREAS_STATUS}");
         return Ok(());
     }
-    let Some(bytes) = plain_bytes(areas)? else {
+    let Some(bytes) = plain_bytes(&file)? else {
         return match std::fs::remove_file(&path) {
             Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
             _ => Ok(()),
@@ -166,8 +177,8 @@ pub(crate) fn save_key_areas(recipe_file: &Path, areas: &[KeyArea]) -> anyhow::R
 
 /// Write the areas' file beside a newly written recipe file (a copy: never
 /// replaces a file). Nothing without areas.
-pub(crate) fn write_new_key_areas(recipe_file: &Path, areas: &[KeyArea]) -> anyhow::Result<()> {
-    let Some(bytes) = plain_bytes(areas)? else {
+pub(crate) fn write_new_key_areas(recipe_file: &Path, file: &KeyAreasFile) -> anyhow::Result<()> {
+    let Some(bytes) = plain_bytes(file)? else {
         return Ok(());
     };
     let mut file = std::fs::OpenOptions::new()
@@ -179,13 +190,22 @@ pub(crate) fn write_new_key_areas(recipe_file: &Path, areas: &[KeyArea]) -> anyh
     Ok(())
 }
 
-/// The areas saved beside `recipe_file`; none when there is no file.
-pub(crate) fn load_key_areas(recipe_file: &Path) -> anyhow::Result<Vec<KeyArea>> {
+fn read(path: &Path) -> anyhow::Result<KeyAreasFile> {
+    parse(&read_bounded(path, LIMIT)?)
+}
+
+/// Give `recipe` the areas saved beside `recipe_file`, none when there is no
+/// file; the words for each choice left out because its region is another now.
+pub(crate) fn load_key_areas(
+    recipe_file: &Path,
+    recipe: &mut DevelopmentRecipe,
+) -> anyhow::Result<Vec<String>> {
     let path = key_areas_path(recipe_file);
+    recipe.key_areas.clear();
     if !path.exists() {
         return Ok(Vec::new());
     }
-    Ok(parse(&read_bounded(&path, LIMIT)?)?.areas)
+    Ok(give(read(&path)?, recipe))
 }
 
 #[cfg(test)]

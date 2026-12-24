@@ -95,7 +95,7 @@ pub use image::{
 };
 pub use key_areas::{
     KEY_AREA_EDGE_FRACTION, KEY_AREAS_FORMAT, KeyArea, KeyAreasFile, KeyChoice, MAX_KEY_AREAS,
-    key_area_shares, key_areas_path,
+    key_area_shares, key_areas_path, lost_key_choice_words,
 };
 pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;

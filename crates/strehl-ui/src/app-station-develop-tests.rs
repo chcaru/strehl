@@ -802,3 +802,81 @@ mod actions;
 
 #[path = "app-station-develop-split-tests.rs"]
 mod split;
+
+/// The Adjusting switch in whole windows with one, three and six regions, one
+/// of them with a long name: every region is in the panel and can be chosen,
+/// and nothing under it is pushed out at the right.
+#[test]
+fn the_regions_wrap_inside_the_panel_at_both_window_sizes() {
+    use strehl_edit::{RegionAdjustment, RegionShape};
+    let names = [
+        "Left wing".to_owned(),
+        "Right wing".to_owned(),
+        "Ground".to_owned(),
+        "Head and both eyes".to_owned(),
+        "Region 5".to_owned(),
+        "The long hairs under the thorax, left of the third leg".to_owned(),
+    ];
+    for size in [egui::vec2(1280.0, 860.0), egui::vec2(1680.0, 1050.0)] {
+        for count in [1, 3, 6] {
+            let dir = tempfile::tempdir().unwrap();
+            let ctx = context();
+            let mut app = app(dir.path());
+            app.go_station(Station::Develop);
+            app.editor.recipe.regions = names[..count]
+                .iter()
+                .enumerate()
+                .map(|(i, name)| RegionAdjustment {
+                    id: format!("r{i}"),
+                    name: name.clone(),
+                    note: String::new(),
+                    shape: RegionShape::Rectangle {
+                        min: [0.1 * i as f32, 0.2],
+                        max: [0.1 * i as f32 + 0.3, 0.8],
+                    },
+                    feather: 0.4,
+                    enabled: true,
+                    adjustments: Default::default(),
+                    source_range: None,
+                })
+                .collect();
+            app.editor.selected = Some("r0".into());
+            let mut output = frame_at(&mut app, &ctx, size, 0.0, vec![]);
+            for step in 1..3 {
+                output = frame_at(&mut app, &ctx, size, step as f64 * 0.05, vec![]);
+            }
+            let inspector = panel(&ctx, "studio-inspector").unwrap();
+            let words = texts(&output);
+            let inside: Vec<_> = words
+                .iter()
+                .filter(|(_, r)| r.left() > inspector.left() && r.top() > 44.0)
+                .collect();
+            for (word, rect) in &inside {
+                assert!(
+                    rect.right() <= inspector.right() - 15.0,
+                    "{word} at {rect:?}, {count} regions at {size:?}"
+                );
+            }
+            for word in ["Contrast", "Shadows"] {
+                assert!(inside.iter().any(|(w, _)| w == word), "{word}");
+            }
+            for (i, name) in names[..count].iter().enumerate() {
+                let start: String = name.chars().take(8).collect();
+                let cells: Vec<_> = inside
+                    .iter()
+                    .filter(|(w, r)| w.starts_with(&start) && r.top() < 250.0)
+                    .collect();
+                assert_eq!(cells.len(), 1, "{name}, {count} regions at {size:?}");
+                let (word, rect) = cells[0];
+                assert_eq!(word.ends_with('…'), name.len() > 40, "{word}");
+                let over = inside
+                    .iter()
+                    .find(|(w, r)| w != word && r.intersect(*rect).is_positive());
+                assert!(over.is_none(), "{word} under {over:?}");
+                let time = 1.0 + i as f64;
+                frame_at(&mut app, &ctx, size, time, click(rect.center()));
+                assert_eq!(app.editor.selected, Some(format!("r{i}")));
+            }
+        }
+    }
+}

@@ -1687,7 +1687,7 @@ pub(crate) struct BatchContext {
     /// The plate, the same way (lane qf-plate).
     pub plate: Option<strehl_edit::Plate>,
     /// The key areas, the same way (lane qf-keyarea).
-    pub key_areas: Vec<strehl_edit::KeyArea>,
+    pub key_areas: strehl_edit::KeyAreasFile,
     pub um_per_px: Option<f64>,
     pub date: Option<ExportDateTime>,
     /// The version every image file is recorded against.

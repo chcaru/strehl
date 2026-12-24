@@ -76,8 +76,7 @@ impl EditorState {
             save_ground_spots(&file, &recipe.ground_spots).context("Saving recovered dust dots")?;
             save_relief(&file, recipe.relief).context("Saving recovered Relief")?;
             plate::save_plate(&file, recipe.plate).context("Saving a recovered plate")?;
-            key_areas::save_key_areas(&file, &recipe.key_areas)
-                .context("Saving recovered key areas")?;
+            key_areas::save_key_areas(&file, &recipe).context("Saving recovered key areas")?;
             let record = Record {
                 version: 1,
                 photograph,
@@ -140,7 +139,7 @@ impl EditorState {
                 }
                 record.recipe.relief = load_relief(&entry.path())?;
                 record.recipe.plate = plate::load_plate(&entry.path())?;
-                record.recipe.key_areas = key_areas::load_key_areas(&entry.path())?;
+                let lost = key_areas::load_key_areas(&entry.path(), &mut record.recipe)?;
                 ensure!(
                     record.version == 1 && record.photograph.is_absolute(),
                     "Invalid recovery record"
@@ -149,6 +148,7 @@ impl EditorState {
                 self.recovery_files
                     .insert(record.photograph.clone(), entry.path());
                 self.recovered_from_disk.insert(record.photograph.clone());
+                self.recovery_words.insert(record.photograph.clone(), lost);
                 self.recoveries
                     .entry(record.photograph)
                     .or_insert(record.recipe);

@@ -383,3 +383,55 @@ fn an_outline_from_another_framing_is_no_region() {
     write(serde_json::json!([22265, 22642, 23045]));
     assert!(subject_polygon(dir.path()).is_some(), "the butterfly's own");
 }
+
+/// The repaired stack's new photograph has the live edits with every file
+/// beside them, the key areas too, and opens with them.
+#[test]
+fn a_repaired_stack_keeps_the_key_areas() {
+    use strehl_edit::KeyChoice;
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = fixture(dir.path());
+    paint_repair(&mut app);
+    app.editor
+        .recipe
+        .set_key_choice("leg", Some(KeyChoice::Keep));
+    let recipe = app.editor.recipe.clone();
+    let output = dir.path().join("repaired").join("result.tiff");
+    std::fs::create_dir_all(output.parent().unwrap()).unwrap();
+    let job = jobs::start_render(RenderRequest {
+        cpu_fold: false,
+        executable: dir.path().join("no-such-engine.exe"),
+        source: dir.path().join("captures"),
+        output_parent: dir.path().join("out"),
+        exposure_ev: None,
+        pyramid_gate: None,
+        worker_threads: Some(1),
+        settings: Default::default(),
+        retain_master: true,
+        recipe: None,
+    });
+    let repair = DepthRepair {
+        job,
+        progress: PipelineProgress::default(),
+        document: app.editor.path.clone().unwrap(),
+        recipe: Default::default(),
+        started: Instant::now(),
+        run: None,
+        stack: None,
+        route: RepairRoute::Region,
+        fallback: None,
+    };
+    app.finish_depth_repair(repair, output.clone());
+    let task = app.edit_pane.develop.repair_ready.take().unwrap();
+    let carried = task
+        .receiver
+        .recv_timeout(Duration::from_secs(20))
+        .unwrap()
+        .unwrap();
+    assert_eq!(carried, output);
+    let mut lost = Vec::new();
+    let read = crate::edit_workspace::read_saved_edits(&output, &mut lost).unwrap();
+    assert_eq!(read, recipe);
+    assert_eq!(read.key_choice("leg"), Some(KeyChoice::Keep));
+    assert_eq!(lost, [""; 0]);
+}

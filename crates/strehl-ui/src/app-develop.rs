@@ -1189,7 +1189,7 @@ impl StrehlApp {
                     crate::edit_workspace::plate::write_new_plate(&sidecar, recipe.plate)?;
                     crate::edit_workspace::key_areas::write_new_key_areas(
                         &sidecar,
-                        &recipe.key_areas,
+                        &strehl_edit::KeyAreasFile::of(&recipe),
                     )?;
                 }
                 Ok(output)
@@ -2043,7 +2043,7 @@ impl StrehlApp {
         let ground_spots = recipe.ground_spots.clone();
         let relief = recipe.relief;
         let plate = recipe.plate;
-        let key_areas = recipe.key_areas.clone();
+        let key_areas = strehl_edit::KeyAreasFile::of(&recipe);
         let root = self.catalog.history_root();
         let owner = self.catalog.photo_owner(&guard_path);
         let view = guard_path

@@ -1612,7 +1612,7 @@ fn adjust_tab(
             }
         }
         let selected = ids.iter().position(|id| *id == view.scope);
-        if let Some(i) = style::seg(ui, pal, &names, selected) {
+        if let Some(i) = style::seg_rows(ui, pal, &names, selected) {
             intents.push(DevelopIntent::SetScope(ids[i].map(str::to_owned)));
         }
     });
