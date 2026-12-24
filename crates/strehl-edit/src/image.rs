@@ -284,8 +284,9 @@ impl LinearImage {
                 .then(|| crate::Neighbourhood::new(self, recipe));
             rgb.par_chunks_mut(width as usize * 3)
                 .enumerate()
-                .for_each(|(row, line)| {
+                .for_each_init(Vec::new, |buffer, (row, line)| {
                     let y = y0 + (row as u32 * rh / height);
+                    let gains = relief.row(x0, y, rw as usize, buffer);
                     let staged = stage
                         .as_ref()
                         .map(|s| s.region([x0, y, x1.max(x0 + 1), y + 1]));
@@ -300,8 +301,10 @@ impl LinearImage {
                             None => raw,
                         };
                         let today = self.display_sample(raw, uv, &prepared, &knee);
-                        let g = relief
-                            .gain(relief.field.at(x, y), crate::relief::displayed_light(today));
+                        let g = relief.gain(
+                            gains[(x - x0) as usize],
+                            crate::relief::displayed_light(today),
+                        );
                         let c = if g == 1.0 {
                             today
                         } else {

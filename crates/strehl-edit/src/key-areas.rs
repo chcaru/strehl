@@ -99,6 +99,16 @@ impl DevelopmentRecipe {
             .is_some_and(|b| b.enabled && b.key != BackdropKey::Light)
     }
 
+    /// Whether a `Keep` area is in effect.
+    pub(crate) fn keeps_from_key(&self) -> bool {
+        !self.key_areas.is_empty()
+            && self.takes_key_areas()
+            && self.key_areas.iter().any(|a| {
+                a.choice == KeyChoice::Keep
+                    && self.regions.iter().any(|r| r.enabled && r.id == a.region)
+            })
+    }
+
     /// Forget choices whose region is gone, so that a region made later
     /// under the same id does not take one over.
     pub fn prune_key_areas(&mut self) {
@@ -165,6 +175,14 @@ impl<'a> KeyAreas<'a> {
         // `Black` last: it wins.
         areas.sort_by_key(|a| a.choice == KeyChoice::Black);
         (!areas.is_empty()).then_some(Self { areas })
+    }
+
+    /// The `Keep` areas in effect alone, for Relief: in them the picture is
+    /// the one without the key.
+    pub(crate) fn kept(recipe: &'a DevelopmentRecipe, size: [u32; 2]) -> Option<Self> {
+        let mut kept = Self::new(recipe, size)?;
+        kept.areas.retain(|a| a.choice == KeyChoice::Keep);
+        (!kept.areas.is_empty()).then_some(kept)
     }
 
     /// Correct the key's shares `m` (1 is black) of the pixels of row `y`

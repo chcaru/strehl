@@ -558,7 +558,9 @@ darkest body tones rise and show their noise, and a black area on the subject,
 such as a weevil's black scales, turns to a blue-grey grain. Judge it at 100 %:
 the fit view shows about half of the darkest tones' lift. A ground stays black
 only where a key cleans it, so key the ground first; with Relief on and no Ground
-or Dark key the row says "ground not keyed to black: key it first". With Relief
+or Dark key the row says "ground not keyed to black: key it first". In a region
+set to **Keep** (Backdrop) Relief follows the picture without the key; the first
+such region has a second map of gains worked out. With Relief
 on, a photograph opens about 1.5 s later, an export takes about 2 to 3 s longer,
 and at fit the picture follows other sliders a little less quickly. The value is
 kept beside the edits in its own file, never in a preset. On the command line,

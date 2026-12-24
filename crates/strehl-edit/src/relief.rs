@@ -193,12 +193,6 @@ pub(crate) struct ReliefField {
 }
 
 impl ReliefField {
-    #[inline]
-    pub(crate) fn at(&self, x: u32, y: u32) -> f32 {
-        debug_assert!(x < self.width && y < self.height);
-        self.gain[y as usize * self.width as usize + x as usize]
-    }
-
     fn bytes(&self) -> usize {
         self.gain.len() * 4 + self.lattice.len() * std::mem::size_of::<LatticePoint>()
     }
@@ -211,13 +205,75 @@ fn eased(g: f32, k: f32, r: f32) -> f32 {
 }
 
 /// Relief under one recipe: the field and the hold's exposure factor.
-pub(crate) struct Relief {
+pub(crate) struct Relief<'a> {
     pub field: Arc<ReliefField>,
     pub exposure: f32,
     pub report: ReliefReport,
+    /// Inside the areas that keep the subject from the key; `None` without
+    /// one in effect, and nothing of it is built.
+    kept: Option<Kept<'a>>,
 }
 
-impl Relief {
+/// Relief inside `Keep` areas (lane qf-keyarea). `field` read the keyed
+/// picture: it takes what the key ate for black, lifts it too far and prints
+/// the key's patches on it. What an area gives back is the picture without
+/// the key, so its gain is that picture's, blended in by the area's share.
+struct Kept<'a> {
+    areas: crate::key_areas::KeyAreas<'a>,
+    field: Arc<ReliefField>,
+    /// That picture's exposure factor over the keyed one's.
+    exposure: f32,
+}
+
+/// The recipe with the key off, for [`Kept`]: nothing of the areas is in it,
+/// so no choice and no moved area builds a field.
+fn key_off(recipe: &DevelopmentRecipe) -> DevelopmentRecipe {
+    DevelopmentRecipe {
+        backdrop: None,
+        key_areas: Vec::new(),
+        ..recipe.clone()
+    }
+}
+
+impl Relief<'_> {
+    /// The field's gains of `n` pixels of row `y` from column `x0`, for
+    /// [`Self::gain`]. `buffer` is used only where an area keeps some.
+    pub(crate) fn row<'b>(
+        &'b self,
+        x0: u32,
+        y: u32,
+        n: usize,
+        buffer: &'b mut Vec<f32>,
+    ) -> &'b [f32] {
+        let at = y as usize * self.field.width as usize + x0 as usize;
+        let keyed = &self.field.gain[at..at + n];
+        let Some(kept) = &self.kept else {
+            return keyed;
+        };
+        // How much of the key's own gain each pixel keeps.
+        buffer.clear();
+        buffer.resize(n, 1.0);
+        kept.areas.row(i64::from(x0), i64::from(y), buffer);
+        for ((share, &g), &inside) in buffer
+            .iter_mut()
+            .zip(keyed)
+            .zip(&kept.field.gain[at..at + n])
+        {
+            *share = if *share >= 1.0 {
+                g
+            } else {
+                let inside = inside * kept.exposure;
+                if *share <= 0.0 {
+                    inside
+                } else {
+                    // Even in stops across the area's edge.
+                    g * (inside / g).powf(1.0 - *share)
+                }
+            };
+        }
+        buffer
+    }
+
     /// The gain for a sample of field gain `g` whose shown light today is
     /// `light`: exactly 1 at or under [`MATTE_LIGHT`].
     #[inline]
@@ -245,23 +301,24 @@ impl Relief {
         let width = staged.width as usize;
         staged
             .pixels
-            .par_chunks_mut(3)
-            .zip(self.field.gain.par_iter())
+            .par_chunks_mut(3 * width)
             .enumerate()
-            .map(|(i, (p, &g))| {
-                let raw = [p[0], p[1], p[2]];
-                let uv = [
-                    ((i % width) as f32 + 0.5) / w,
-                    ((i / width) as f32 + 0.5) / h,
-                ];
-                let light = shown_light(image, raw, uv, &prepared, knee);
-                let g = self.gain(g, light);
-                if g != 1.0 {
-                    for v in p {
-                        *v *= g;
+            .map_init(Vec::new, |buffer, (y, row)| {
+                let gains = self.row(0, y as u32, width, buffer);
+                let mut lit = 0;
+                for (x, (p, &g)) in row.as_chunks_mut::<3>().0.iter_mut().zip(gains).enumerate() {
+                    let raw = [p[0], p[1], p[2]];
+                    let uv = [(x as f32 + 0.5) / w, (y as f32 + 0.5) / h];
+                    let light = shown_light(image, raw, uv, &prepared, knee);
+                    let g = self.gain(g, light);
+                    if g != 1.0 {
+                        for v in p {
+                            *v *= g;
+                        }
                     }
+                    lit += u64::from(light > MATTE_LIGHT);
                 }
-                u64::from(light > MATTE_LIGHT)
+                lit
             })
             .sum()
     }
@@ -318,10 +375,11 @@ struct Slot {
 
 type Fields = Vec<(u64, Arc<Slot>)>;
 static FIELDS: Mutex<Fields> = Mutex::new(Vec::new());
-/// The field the editor wants now, per photograph (image key, field key):
+/// The fields the editor wants now, per photograph (image key, field keys;
+/// the second one with the key off, while an area keeps something from it):
 /// a build a newer edit of Relief has superseded stops when its caller has
 /// stopped waiting for it.
-static WANTED: Mutex<Vec<(u64, u64)>> = Mutex::new(Vec::new());
+static WANTED: Mutex<Vec<(u64, [u64; 2])>> = Mutex::new(Vec::new());
 /// Holds remembered: (field key, look key) -> exposure and report.
 type Looks = Vec<(u64, u64, f32, ReliefReport)>;
 static LOOKS: Mutex<Looks> = Mutex::new(Vec::new());
@@ -493,17 +551,23 @@ fn look_key(recipe: &DevelopmentRecipe) -> u64 {
 /// next step once its caller has stopped waiting. Cheap: no pixel work.
 pub fn relief_want(image: &LinearImage, recipe: &DevelopmentRecipe) {
     // Off wants no field (key 0): any build for this photograph may stop.
-    let (image_key, key) = if recipe.relief <= 0.0 {
-        (identity(image), 0)
+    let (image_key, keys) = if recipe.relief <= 0.0 {
+        (identity(image), [0; 2])
     } else {
-        field_key(image, recipe)
+        let (image_key, key) = field_key(image, recipe);
+        let second = if recipe.keeps_from_key() {
+            field_key(image, &key_off(recipe)).1
+        } else {
+            key
+        };
+        (image_key, [key, second])
     };
     let mut wanted = WANTED.lock().unwrap_or_else(|e| e.into_inner());
     wanted.retain(|(k, _)| *k != image_key);
     if wanted.len() >= 16 {
         wanted.remove(0);
     }
-    wanted.push((image_key, key));
+    wanted.push((image_key, keys));
 }
 
 fn superseded(image_key: u64, key: u64) -> bool {
@@ -511,7 +575,7 @@ fn superseded(image_key: u64, key: u64) -> bool {
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .iter()
-        .any(|(i, k)| *i == image_key && *k != key)
+        .any(|(i, k)| *i == image_key && !k.contains(&key))
 }
 
 /// The slot for `key`, made the newest; old ones are forgotten by count and
@@ -638,13 +702,43 @@ pub(crate) fn field(
 }
 
 /// Relief for `image` under `recipe`: the field and the hold, or `None` when
-/// it is off. The hold is remembered per field and look.
-pub(crate) fn relief(
+/// it is off; and both again with the key off, while an area keeps something
+/// from the key.
+pub(crate) fn relief<'a>(
+    image: &LinearImage,
+    recipe: &'a DevelopmentRecipe,
+    staged: Option<&LinearImage>,
+    cancel: &AtomicBool,
+) -> Result<Option<Relief<'a>>> {
+    let Some((field, exposure, report)) = held(image, recipe, staged, cancel)? else {
+        return Ok(None);
+    };
+    let kept = match crate::key_areas::KeyAreas::kept(recipe, [image.width, image.height]) {
+        None => None,
+        Some(areas) => held(image, &key_off(recipe), None, cancel)?.map(|(field, own, _)| Kept {
+            areas,
+            field,
+            exposure: own / exposure,
+        }),
+    };
+    Ok(Some(Relief {
+        field,
+        exposure,
+        report,
+        kept,
+    }))
+}
+
+type Held = (Arc<ReliefField>, f32, ReliefReport);
+
+/// The field and the hold for one recipe. The hold is remembered per field
+/// and look.
+fn held(
     image: &LinearImage,
     recipe: &DevelopmentRecipe,
     staged: Option<&LinearImage>,
     cancel: &AtomicBool,
-) -> Result<Option<Relief>> {
+) -> Result<Option<Held>> {
     let Some(field) = field(image, recipe, staged, cancel)? else {
         return Ok(None);
     };
@@ -668,11 +762,7 @@ pub(crate) fn relief(
             found
         }
     };
-    Ok(Some(Relief {
-        field,
-        exposure,
-        report,
-    }))
+    Ok(Some((field, exposure, report)))
 }
 
 /// The final gain over the photograph and its report, for evidence tools.
@@ -690,19 +780,25 @@ pub fn relief_gain(
     let pixel_recipe = recipe.without_neighbourhood();
     let prepared = pixel_recipe.prepare();
     let knee = image.srgb_knee();
-    let (gain, subject): (Vec<f32>, Vec<bool>) = relief
-        .field
-        .gain
-        .par_iter()
+    let width = image.width as usize;
+    let mut gain = vec![0.0f32; relief.field.gain.len()];
+    let subject: u64 = gain
+        .par_chunks_mut(width)
         .enumerate()
-        .map(|(i, &g)| {
-            let (raw, uv) = src.raw_uv(i);
-            let light = shown_light(image, raw, uv, &prepared, &knee);
-            (relief.gain(g, light), light > MATTE_LIGHT)
+        .map_init(Vec::new, |buffer, (y, row)| {
+            let gains = relief.row(0, y as u32, width, buffer);
+            let mut lit = 0;
+            for (x, (o, &g)) in row.iter_mut().zip(gains).enumerate() {
+                let (raw, uv) = src.raw_uv(y * width + x);
+                let light = shown_light(image, raw, uv, &prepared, &knee);
+                *o = relief.gain(g, light);
+                lit += u64::from(light > MATTE_LIGHT);
+            }
+            lit
         })
-        .unzip();
+        .sum();
     let mut report = relief.report;
-    report.subject_pixels = subject.iter().filter(|s| **s).count() as u64;
+    report.subject_pixels = subject;
     Ok(Some((report, gain)))
 }
 
@@ -816,6 +912,7 @@ fn build(
     let beta = relief_beta(strength);
     // Key areas (lane qf-keyarea) are not in the field's picture: the field
     // reaches far, so an area in it would move the picture outside the area.
+    // Inside, `Kept` has a field of its own.
     let plain;
     let (recipe, staged) = if recipe.key_areas.is_empty() {
         (recipe, staged)
