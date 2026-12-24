@@ -7,7 +7,7 @@ keep their relief, the outline can be followed against a ground of exactly 0, th
 (median L* 17.8 against 7.3), less colour at the same lightness, no light along the rim, a steeper sink at
 the cut end, and the merge's faults left as they were. `SHOWPIECE` in `code/hand.py` is B, `SHOWPIECE_DEEP` is B-deep.
 
-**Entry point.** Copy `code/` to a scratch folder, put that folder's path into `where.py`, `see.py` and
+**Entry point.** Copy `code/` to a scratch folder, put that folder's path into `where.py` and
 `hand_over.py`, then `python make.py MASTER.tiff NAME`. The pictures come to `out/NAME/`. It wants a linear float
 master of 9504 x 6336, lying on its side as this one, with 1.0 = 14,848 DN. For B-deep alone run
 `prepare.py MASTER.tiff NAME`, then with `MASTER=NAME` set `clean.py`, `mend.py`, `grade.py deep OUT.tiff`

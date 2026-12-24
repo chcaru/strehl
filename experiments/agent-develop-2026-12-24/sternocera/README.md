@@ -228,7 +228,7 @@ MEASURED (`depth_of_colour.py`): median L*, and median chroma of what is shown a
 | Legs | 23.1, 34.4 | 38.7, 36.7 | 19.8, 32.9 |
 | Mirrors, median L*; burnt | 74.2; 23.3 % | 87.2; 0.0 % | 82.4; 0.0 % |
 
-Hue hardly differs: 5 degrees or less on these parts, 6 on the shield. The remade bar is within 1 L* of the
+Hue hardly differs between bar and B: 5 degrees or less on these parts. The remade bar is within 1 L* of the
 first at the medians, but 2.5 on the mirrors.
 
 **Where depth and B pull against each other.** The outline: dark skin runs into the ground, so the rim has 0.8
