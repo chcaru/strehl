@@ -1,0 +1,41 @@
+STACK SPACE, PICTURES. All of the owner's own captures. All arms of one picture share one display transform.
+Build again: python -B pictures.py [weevil_focus weevil_rack glow wings bends glare planes]. Results are read from G:/strehl-work/tb3-stack-space.
+
+Transform (look.py, show): exposure in stops, black point, one tone curve to sRGB; no sharpening, no local contrast.
+  weevil 2.2 stops, black 0.0008. Sternocera 2.5 stops, black 0.0005. dragonfly 2.0 stops, black 0.004; its single planes 0.0 stops, 0.0015.
+Sizes: the finished picture is 9504 x 6336 px, shown upright (6336 x 9504). "Half px" are merge px, two finished px wide.
+"The engine" is the published re-stack's linear master, read-only. The prototype arms come from half-size planes
+(columns.py: the four shots of a plane put together, placed by the engine's own map) through weave.py. No noise gate, no restoration.
+Before all: python -B columns.py SUBJECT; python -B ask.py SUBJECT; python -B lens.py SUBJECT (each file's head says the exact use).
+Subjects: weevil stack-1795460665629-8651, 199 planes. dragonfly stack-1795713444768-14989. Sternocera stack-1798026419110-651, 131 planes.
+
+1. pictures/weevil-focus.jpg. Whole picture, before and after.
+   python -B run.py weevil wishes '{"portrait": [85, 22, 1.0], "stage": [152, 12, 1.0]}'      the after arm is "stage"
+   Captured light, only chosen. Where the wish is sharpness the prototype's plain fold stands. A product build would be finer (full size, noise gate).
+2. pictures/weevil-focus-crops.jpg. Crops of the half-size arms, 400 x 400 half px, nothing resized. Origins (upright half px), rows:
+   1080,1250 (thorax); 2300,2400 (back and leg); 880,1010 (eyes). Columns: engine at half size, "stage", "portrait".
+   To see: small purple specks at the seam in "face in focus", second row.
+3. pictures/weevil-one-reading-six-pictures.jpg. python -B run.py weevil rack 45 68 90 112 134 157. Quarter-size planes, one pass. Captured, chosen.
+4. pictures/dragonfly-parted.jpg. python -B wings.py; python -B part.py 2.0 0.004. Left: the engine. Middle and right: one wing taken away.
+   In the overlap the light is COMPUTED: solved from all planes for two surfaces. Outside it is the engine's. The empty ground where a wing
+   was is DRAWN: a flat field. The outlines of the wings were traced (masks.py). The haze is given to the near wing by a rule, not measured.
+5. pictures/dragonfly-parted-crops.jpg. The same, 400 x 400 half px, nothing resized. Origins, rows: 1330,300; 1500,1950; 1360,1250.
+   Shown for its faults as much as its success: rings round glints, dark holes, coloured halos beside the cyan cells.
+   python -B leak.py gives how much of a rib stays in the wrong layer.
+6. pictures/dragonfly-planes.jpg. Ten single planes at one place, raw material: discs of light becoming detail. Frame rectangle 2950,1380,420,300
+   half px (before turning upright). Captured light, nothing chosen or mixed.
+7. pictures/two-made-layers-control.png. python -B unmix.py. Made layers, made planes, solved layers. A control of the arithmetic, not of the lens.
+8. pictures/weevil-distance.jpg. FULL PRODUCT RENDERS by candidate 24's command line, nothing changed but the placement map:
+   python -B bend.py MAP w-near.txt --scale=2.5e-4  (from further away); --scale=-2.5e-4 (from closer); python -B render.py weevil w-near.txt weevil-near
+   Captured light, moved. The engine enlarges each render to cover the frame (0.9620 further, 0.9858 captured, 0.9790 closer); that is removed here.
+9. pictures/weevil-distance-crops.jpg. Native finished px, 400 x 400, nothing resized. The same place of the subject: origins
+   further 3616,1568 / captured 3600,1640 / closer 3604,1620 / three times as far 3638,1464; second row 3308,1834 / 3300,1900 / 3302,1882 / 3320,1740.
+   The arms differ by the enlargements above and 0.9296 (at most 6 %). The fourth column (--scale=-8e-4) is a failure, shown.
+10. pictures/weevil-stereo-cross-eyed.jpg. --shift 0 0.2 and --shift 0 -0.2, full product renders, brought to one framing. Look cross-eyed:
+   in the left picture the rear feet stand further right against the back than in the right picture, so the left picture is the right eye's.
+11. pictures/weevil-too-far.jpg. python -B run.py weevil close. Quarter-size prototype at --scale -8e-4: as captured; engine's rule; held within
+   5 planes of the surface. A failure: streaks remain.
+12. pictures/sternocera-glare-to-fire.jpg and 13. sternocera-glare-to-fire-crops.jpg. python -B run.py sternocera skin.
+   Captured light, chosen by brightness near the surface.
+   "Most light" is a look, with a few black holes. "Least light" was meant to be matte and is not: it failed, and leaves dark red plugs in glints. Crops 400 x 400 half px, origins, rows: 1150,1500; 1000,1900; 900,2550.
+14. pictures/weevil-own-glow.jpg. From the same pass as 3 (quarter size): detail from the surface, coarse light from other planes. Captured, chosen.
