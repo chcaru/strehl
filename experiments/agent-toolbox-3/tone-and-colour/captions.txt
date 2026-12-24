@@ -1,0 +1,34 @@
+Sources and commands of the pictures. Every picture is an author-run prototype in numpy, not a Strehl export.
+
+Masters (read only): paths in prep.py. The Sternocera is pass A of lane qf-sternocera; its depth file is the
+result.depth.tif beside it. Order of commands: python prep.py; python pictures.py cut beetle aims hdr paper latitude
+gamut noise settle price collection. What each step printed: numbers.txt. Display transform of every arm: linear BT.709
+to sRGB, 8 bit. Origins are x, y on the upright picture of 6336 x 9504 px. "Today" is a numpy port of Develop (today.py)
+with the recipe the picture was developed with.
+
+In all solved pictures: captured are every shape, texture and hue; computed are one gain a place (equal for the three
+channels), colourfulness 1.25, a fade to white in the hottest cores, and the cut-out of the ground. Nothing is drawn.
+
+sternocera-today-byhand-solved.jpg   step beetle; full size, reduced 8 times. Left today, middle the best develop by hand
+                                     (exposure +3, highlights and whites -100), right solved (sternocera-solved.json)
+sternocera-solved.jpg                step beetle; the right arm, reduced 4 times
+crops/sternocera-<place>-x<x>-y<y>.png  step beetle; native, 380 x 380 px each, same three arms in the same order
+sternocera-four-aims.jpg             step aims; one solve at skin L* 12, 18, 25, and "sculpture" (12, form 1.15, contrast
+                                     1.45, dust 0.35, colourfulness 1.35); developed on the 4 times reduced master
+sternocera-hdr-against-sdr.jpg       step hdr; 1000 x 600 px of the 4 times reduced picture, origin 350, 1150. Left SDR,
+                                     right HDR. Top as an SDR screen shows them; middle both 2.3 stops darker; bottom the
+                                     gain map, white = 2.3 stops
+sternocera-hdr-pq.avif               step hdr; the HDR arm, 10 bit PQ, BT.2020, 1000 nit peak, 203 nit white; not seen on an
+                                     HDR screen by the author
+sternocera-on-matte-paper.jpg        step paper; both arms seen with a paper black of 2.2 % added. Left the screen version as
+                                     it is, right solved for the paper. The paper is an assumption, not a measured profile
+sternocera-latitude-web-and-full.jpg step latitude; the L* each place may be given before one unit of its noise shows, blue 0
+                                     to yellow 100. Left at Web size, right at 100 %
+crops/sternocera-settle-300px.png    step settle; native, 300 x 300 px, origins 500 7000, 3900 7300, 3300 2300, lifted 1.5 stops
+                                     more than the solved picture. As captured; settled; an eighth of the light with simulated
+                                     noise; that settled
+collection-today-one-look.jpg        step collection; top today, bottom one look (the dragonfly with its own statement)
+green-scarab-today-one-look.jpg      step collection; left today, right the same look
+failed-collection-one-lightness.jpg  step collection; FAILED: one stated lightness for all specimens, bottom row
+failed-first-curve-flat-mirrors.jpg  FAILED: the first tone curve (a soft hyperbola, no fade to white), 1350 x 800 px of the 4 times
+                                     reduced picture, origin 150, 900. Made by an earlier state of kit.py that is not kept
