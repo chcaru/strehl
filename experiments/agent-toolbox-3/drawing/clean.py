@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 import tifffile
 
-from common import DEPTHS, W, fit, label, marked, master, save, show
+from common import DEPTHS, W, fit, marked, master, save, show
 from quote import G, L, quote
 from strips import trace
 

@@ -19,14 +19,14 @@ So the primitives below never ask for "a fill". An agent says where form, grain 
 from, and Strehl lays them. What no witness holds is the only part a model has to invent. The marking
 follows from the same three answers, so it costs nobody any work.
 
-Four pictures of the owner's subjects came out of it, all without a learned model:
+Four things came out of it, all without a learned model:
 
 | Picture | What was done | Drawn |
 | --- | --- | --- |
 | `portrait-finished.jpg` | Jewel beetle: the antenna that the frame cut off is whole, the fibre and the crumbs are gone | 2.86 % of the lit pixels |
 | `wing-whole-after.jpg` | Dragonfly: the torn field of the hind wing is whole, and the other wing shows through it | 0.25 % of the frame |
 | `weevil-on-paper.jpg` | Weevil on a pale sheet, with the shadow that its own depth map throws | the sheet and the shadow only |
-| `dust-native.png` | The shield under the fibre at native size | the amber parts |
+| `soft-patch-trial.png` | A patch that no near plane saw sharp: its own soft light, its neighbour's grain | the amber parts |
 
 ## 2. The primitives
 
@@ -40,7 +40,7 @@ Cost classes are the brief's. None of these was timed (rule 51); the class is AR
 | 4 | `split(field, s)` | Field -> light, grain | light x grain = the field, exactly; the light is carried across a hole | none | region under a second |
 | 5 | `quote(mask, guide)` | Mask + guide Fields -> Layer | Grain from the nearest place that agrees in depth, light and rim, on the light of this place | drawn | region in seconds |
 | 6 | `cast(matte, height, lamp)` | Mask + depth + lamp -> Field | The shadow or occlusion that the animal's real form throws on anything | drawn | picture in seconds |
-| 7 | `learn(pairs)` | Stack -> Op | A small network taught by this stack alone; it comes with its score on places it never saw | drawn | minutes, once per stack |
+| 7 | `learn(pairs)` | Stack -> Op | A small network taught by this stack alone; it comes with its score on places it never saw. FAILED here | drawn | minutes, once per stack |
 | 8 | `witness(thing)` | Stack + Mask -> Field | How much the planes can say about what is behind or beyond a thing, before anything is drawn | none | region, needs planes |
 | 9 | `trial(op, places)` | Op + Mask -> numbers and a picture | Cuts the same hole where the truth is known and scores the drawing | none | as the op |
 
@@ -127,16 +127,17 @@ program can do this from its picture alone, and a cut-out with a drop shadow can
 Goes wrong: the light on the animal is still the capture's; a pale sheet would also throw light up on its
 legs, and that is missing. A black ground stays the default; this is a second plate.
 
-### 3.5 "The stack started too late. The front of the head is soft."
+### 3.5 "The stack started too late. This patch was never sharp."
 
 ```
-sharpen = learn(pairs: (planes p, p+3, p+6, p+9 that missed a place) -> the plane that did not)
-off     = distance beyond the end, planes
-out     = sharpen(planes 0, 3, 6, 9; off)      only where the depth map says plane 0 or 1
-ask     = frames for the missing planes         the real cure
+soft  = take(plane 0, patch)                                     the only frame that came near
+out   = split(soft).light * quote(patch, guide = the same surface where it is sharp).grain
+ask   = the missing planes                                       the real cure
 ```
 
-Results in section 5.
+Goes wrong: it needs the same surface, sharp, somewhere near. For the pale crumb on the mouth there is
+none, and there only the frames would help. A network taught by the stack was the other try; it failed
+(section 5.1).
 
 ### 3.6 "Draw it now, and photograph it later." (nobody can do this today)
 
@@ -196,13 +197,28 @@ row beside itself (a grey crumb is there twice in `dust-trial.png`), and because
 discs for a fibre. `quote` needs the line.
 
 **The planes behind the fibre: a failure** (`behind.py`, `behind-fibre-fails.jpg`, MEASURED). The fibre's
-own sharp plane and the shield's differ by about one plane along almost all of its length. No light passed
-behind it, so 96 % of the band has no answer, and taking the veil off by force leaves a black scar. The
-rule (DERIVED from the blur of 1.75 px radius a plane, which round 2 measured on another beetle): a thing
-of width `w` px must float about `0.7 w` planes above the surface before half of the light behind it gets
-through; a fibre 10 px wide needs about seven planes. Dust that lies on the animal never does. The planes
-are a witness for hairs, antennae, legs and pins that stand clear, and `witness` tells the agent which case
-it has before it draws.
+own sharp plane and the shield's differ by one or two planes along most of its length. No light passed
+behind it, so 95 % of the band has no answer, and taking the veil off by force leaves a black scar. The
+blur of this stack grows by about 2.4 px of radius a plane (`disc-check.py`, ten flat places; round 2 had 1.75
+on another beetle, so it is a Fit and never a constant). From that (DERIVED): a thing `w` px wide must float
+about `0.5 w` planes above the surface before half of the light behind it gets through; a fibre 10 px wide
+needs about five planes. Dust that lies on the animal never does. The planes are a witness for hairs,
+antennae, legs and pins that stand clear, and `witness` tells the agent which case it has before it draws.
+
+**A patch where no plane is sharp** (`soft.py`, `soft-patch-trial.png`, three places, MEASURED). A patch of the
+shield was shown only through a plane eight planes away. "Grain on the soft light" takes the light from that
+soft plane and the dimples from the shield beside it:
+
+| Arm (mean of three) | Energy of detail | Tone error | Likeness |
+| --- | --- | --- | --- |
+| the soft plane as it is | 0.15 | 0.12 | -0.08 |
+| its disc undone (Wiener) | 0.30 | 0.11 | 0.16 |
+| grain, the light guessed from the rim | 0.80 | 0.26 | 0.02 |
+| grain on the soft plane's light | 0.81 | 0.10 | -0.01 |
+
+This is the idea of section 1 in one picture. The soft plane is a true witness of the light: the red ridge,
+the glow and the pale crumb stand where they really were. The neighbour is a true witness of the grain.
+Neither alone gives a surface. The dimples themselves are still drawn (likeness zero).
 
 **The ground** (`ground.py`). The depth map at 16 native px a cell was good enough for the shadow, and
 its smallest heights are at the feet, as they should be (MEASURED: 5 % of the animal lies below plane 47,
@@ -213,7 +229,23 @@ brighter than the ground, and only a hand-drawn outline could name them.
 
 ### 5.1 `learn`: a network taught by this stack alone
 
-LEARNSECTION
+**It failed in the form tried here** (`learn.py`, `learn-held-out.png`, `learn-front.png`, MEASURED). A small
+U-shaped network (1.9 million weights) was taught with 61 places of one stack: four planes that missed
+a place, and the plane that did not. On 16 places it never saw, likeness | energy of detail:
+
+| Planes off | The plane as it is | Learned | Learned, told a wrong distance |
+| --- | --- | --- | --- |
+| 2 | 0.82, 0.80 | 0.82, 0.82 | 0.82, 0.82 |
+| 4 | 0.52, 0.54 | 0.54, 0.59 | 0.54, 0.56 |
+| 6 | 0.14, 0.32 | 0.15, 0.35 | 0.15, 0.33 |
+| 8 | -0.02, 0.17 | -0.01, 0.22 | -0.02, 0.20 |
+
+It does hardly more than nothing, also on the places it was taught with (0.56 against 0.55 at four planes).
+The planes lie in register (median under 0.1 px), so that is not the cause. Undoing the disc by hand finds a
+weak trace at eight planes (likeness 0.16 where the plane has none), so something is there that the network
+did not use. This does not settle the idea; it says that a few minutes of a small network are not enough,
+and that the capture (twelve frames more) is far cheaper than the research. It took 355 s of teaching, 1.4 GB
+on the card and 4.4 GB of memory. No outside weights, so no licence question. I would not build it now.
 
 ### 5.2 Models from outside
 
@@ -232,7 +264,9 @@ pictures are not in them). "Could ship" means beside a product that is MIT OR Ap
 | FLUX.2 klein 9B and dev, Depth Anything V2 large, MoGe-2, DepthPro, SAM 3, Moebius | | non-commercial, own or gated terms | | no |
 
 LaMa and MI-GAN ran here on one processor thread, offline, in the ONNX runtime (MEASURED: they ran; no
-time is claimed). FLUXTEXT
+time is claimed).
+
+FLUXTEXT
 
 **My judgement** (ARGUED, from these few places). For an insect at this scale the animal's own surface is
 the better teacher. The small fill models have never seen a wing cell or a shield at 1 px a dimple. A large

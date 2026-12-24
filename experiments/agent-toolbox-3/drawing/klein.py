@@ -4,7 +4,7 @@
 import os
 import time
 
-os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', DIFFUSERS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1', DO_NOT_TRACK='1')
+os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', DIFFUSERS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1', USE_HUB_KERNELS='NO', DO_NOT_TRACK='1')
 import psutil                                                                                       # noqa: E402
 import torch                                                                                        # noqa: E402
 from diffusers import Flux2KleinInpaintPipeline                                                     # noqa: E402

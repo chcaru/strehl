@@ -1,6 +1,6 @@
 """`without`: the light of the shield behind the fibre, from the planes where the fibre is a wide soft veil. python behind.py
 
-At the shield's own plane a fibre h planes nearer is spread over a disc of 1.75 h px, so it covers only a part of each light cone:
+At the shield's own plane a fibre h planes nearer is spread over a disc of 2.4 h px, so it covers only a part of each light cone:
     seen = (1 - cover) * shield + veil        cover = matte * disc(h),  veil = (fibre light) * disc(h)
     shield = (seen - veil) / (1 - cover)
 Everything on the right is captured or measured; where the cover is too great, or h too small, there is no answer and `quote` must draw."""
@@ -11,7 +11,6 @@ import numpy as np
 
 from common import W, label, save, show
 from learn import depth_at, disc
-from quote import G, L
 
 J = json.load(open(W / 'planes/planes.json')) if (W / 'planes/planes.json').exists() else {'rects': {'pronotum': (2600, 2200, 2400, 2700)}}
 rx, ry = J['rects']['pronotum'][:2]
@@ -53,7 +52,7 @@ for k in range(0, 14):                                                      # th
     w = np.clip(1 - np.abs(hm - k), 0, 1)
     if w.max() == 0:
         continue
-    q = disc(max(1.75 * k, .6))
+    q = disc(max(2.4 * k, .6))
     cover += w * cv2.filter2D(matte.astype(np.float32), -1, q)
     veil += w[..., None] * cv2.filter2D(fib.astype(np.float32), -1, q)
 B = (S - veil) / np.maximum(1 - cover, .15)[..., None]

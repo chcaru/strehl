@@ -2,7 +2,7 @@
 import numpy as np
 
 from common import W, fit, label, marked, master, save, show
-from wing import HT, P, WD, X, Y
+from wing import HT, WD, X, Y
 
 E, wh = 'pictures/', .2
 z = np.load(W / 'mend.npz')

@@ -5,7 +5,7 @@ Arms: quote; a chain of today's heals (crates/strehl-edit neighbourhood.rs: a cl
 import cv2
 import numpy as np
 
-from clean import FIBRE, HT, P, WD, X, Y, depth, named, ox, oy, wh
+from clean import HT, P, WD, X, Y, depth, named, wh
 from common import W, label, save, show
 from quote import G, L, quote
 

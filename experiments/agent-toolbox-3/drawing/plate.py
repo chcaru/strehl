@@ -21,7 +21,6 @@ full = np.rot90(show(v, .22))
 E = 'pictures/'
 save(E + 'portrait-finished.jpg', fit(full, 2400), 94)
 save(E + 'portrait-marked.jpg', fit(marked(full, np.rot90(S)), 1600), 90)
-import cv2                                                                                            # noqa: E402
 from common import master                                                                              # noqa: E402
 M = master('cyphogastra')
 N = np.array(M[y:y + 2900, x:x + 2700], np.float32)

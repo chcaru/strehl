@@ -8,7 +8,7 @@
 import cv2
 import numpy as np
 
-from common import W, fit, label, marked, save, show
+from common import W, marked, save, show
 from strips import Sheet, even, lay, smooth, trace
 from wing import HT, L, P, V0, V1, V2, WD, Vm, X, Y
 

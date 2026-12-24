@@ -5,7 +5,7 @@ import sys
 import cv2
 import numpy as np
 
-from common import W, label, marked, save, show
+from common import W, label, save, show
 from learn import depth_at, disc
 
 COL = np.float32([1.286e-4, 7.274e-5, 1.543e-4])
