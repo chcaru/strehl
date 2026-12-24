@@ -1,0 +1,12 @@
+passes in a row to 3: 2, to 20: 5
+passes needed to 20 when there was one failure: 9
+share of right animals below which the score falls on average: 0.782
+
+right on   mean log growth   chance to have reached 3 within 10, 20    to have reached 20 within 10, 20, 50
+    50 %   -0.830             0.27  0.27                                0.04  0.04  0.04
+    70 %   -0.241             0.56  0.62                                0.23  0.29  0.35
+    80 %   +0.053             0.74  0.83                                0.46  0.61  0.78
+    90 %   +0.347             0.92  0.98                                0.78  0.93  0.99
+    95 %   +0.495             0.98  1.00                                0.93  0.99  1.00
+
+tiles of 64 px: 14751; screens at full size on the mock-up: 8 x 8 = 64
