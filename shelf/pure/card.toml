@@ -32,3 +32,20 @@ result = "taken out"
 harmed = "wing scales lost their shine and looked like paint"
 why = "yellow metal turned to ochre"
 by = "another own agent"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+harmed = "with a white far under the light that is shown, the sheen of the wing went dull"
+what = "white 0.5"
+did = "on 360,000 pixels: 9.1 % moved, in the middle by -1.17 stops, from -4.6 to -0.0; 0.0 % went to black"
+text = "f6a2202abdcb5c4d"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+what = "white 13.44"
+did = "on 360,000 pixels: 0.8 % moved, in the middle by -0.24 stops, from -0.7 to -0.0; 0.0 % went to black"
+text = "f6a2202abdcb5c4d"

@@ -23,3 +23,21 @@ subject = "butterfly"
 mark = "92fc"
 result = "carried"
 helped = "hairs whole to their tips on exact black, at the one patch looked at"
+
+[[ran]]
+subject = "lanternfly"
+mark = "7608"
+result = "tried"
+helped = "exact black beside a bright wing"
+harmed = "a faint grey hem along the wing"
+did = "on 640,000 pixels: 53.2 % moved, in the middle by -0.04 stops, from -6.5 to -0.0; 6.4 % went to black"
+text = "26d3fe9b12e58798"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+helped = "a grey ground went black and the clear cells stayed"
+harmed = "a grey hem some 20 px wide stays along the wing"
+did = "on 640,000 pixels: 97.5 % moved, in the middle by -0.29 stops, from -6.5 to -0.0; 0.0 % went to black"
+text = "26d3fe9b12e58798"

@@ -11,8 +11,8 @@ What is *loose* runs now. Of the others the code can be read: `use(name).text`.
 
 - `look-b-deep` (helps some): Advice: a dark, shiny animal as black lacquer with living mirrors, its outline still ...
 - `pure` (helps some): Mirrors and metal that turn pale, washed out or like plaster when they get bright.
-- `soft-floor` (new): A ground that should be black behind hairs, where an outline would cut the hairs off.
-- `split` (carried): A dark shell or skin that should be lifted, without a glow or halo round its bright specks.
+- `soft-floor` (helps some): A ground that should be black behind hairs, where an outline would cut the hairs off.
+- `split` (helps some): A dark shell or skin that should be lifted, without a glow or halo round its bright specks.
 
 **Loose: for the merge**
 

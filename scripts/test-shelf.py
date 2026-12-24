@@ -168,6 +168,8 @@ class Shelf(unittest.TestCase):
         self.assertIn('rose mirrors turned pale like plaster', after)     # the harm stands beside the gain all the same
         self.assertIn('one person says', after)
         self.assertNotIn('MADE THIS WORSE', text)
+        warned = said(S.shelf, 'a clear pane is nearly as dark as the ground', kind='tool')[1].split('| soft-floor |')[1]
+        self.assertIn('its own card warns of this', warned.splitlines()[1])        # nobody has said so yet but its author
         for more in ('crops = "a/pair.png"\n', '', 'by = "a third agent"\n'):
             with self.subTest(more):
                 shelf = self.copy()
@@ -391,6 +393,23 @@ class Shelf(unittest.TestCase):
         self.assertEqual(again.name, 'pure-3')                          # nothing is written over
         self.assertEqual(S.check(), [])                                 # nothing went into the repository
 
+    def test_a_changed_copy_comes_back_whole_with_only_its_new_numbers_as_handles(self):
+        light = np.random.default_rng(1).uniform(0, .01, (200, 200, 3)).astype(np.float32)
+        t = said(S.use, 'soft-floor', mine=True)[0]
+        f = Path(t.file)
+        f.write_text(f.read_text('utf-8').replace('* (t * t * (3 - 2 * t))', '* ((t * t * (3 - 2 * t)) ** .7)'), 'utf-8')
+        t = said(S.use, 'soft-floor', mine=True)[0]
+        self.assertTrue(t.changed)
+        new, text = said(S.put, t, 'A grey ground beside clear cells, with a softer hem.')
+        self.assertEqual(set(new.handles) - set(t.handles), {'power'})
+        self.assertNotIn('places', new.card['needs'])
+        np.testing.assert_array_equal(new(light), t(light))
+        new.module.small()                                              # its own test came along, and still passes
+        shape = self.temp / 'blocks.py'
+        shape.write_text('import numpy as np\n\ndef blocks(light):\n    a = light[:16, :16].reshape(4, 4, 4, 4, 3).mean((1, 3))\n'
+                         '    return np.zeros((4, 4, 3)) + a * .9\n', 'utf-8')
+        self.assertEqual(list(said(S.put, shape, 'Blocks of light, evened.')[0].handles.values()), [.9])
+
     def test_put_takes_out_places_paths_and_names_and_says_so(self):
         f = self.temp / 'mirror_hold.py'
         f.write_text(textwrap.dedent('''\
@@ -459,6 +478,11 @@ class Shelf(unittest.TestCase):
         marks = [r['mark'] for r in said(S.use, 'soft-floor')[0].uses[-2:]]
         self.assertEqual(marks[0], first)                               # one subject keeps its number
         self.assertNotEqual(marks[1], first)                            # another of its kind has its own
+        S.ROOT = self.copy().parent
+        f = S.ROOT / 'shelf/soft-floor/soft-floor.py'
+        self.assertNotIn('older text', said(S.use, 'soft-floor')[1])
+        f.write_text(f.read_text('utf-8') + '\n# changed\n', 'utf-8')
+        self.assertIn('of an older text of it', said(S.use, 'soft-floor')[1])
         self.assertNotIn('brown', str([r for r in t.uses]))             # and your word for it stays with you
 
     # --- trying ----------------------------------------------------------------------------------

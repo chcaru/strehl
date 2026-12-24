@@ -8,6 +8,7 @@ in silence: `said` has a line for each thing.
 """
 import ast
 import builtins
+import collections
 import getpass
 import inspect
 import io
@@ -20,6 +21,9 @@ import types
 
 # A name that holds a place in most programs of the lanes: a whole number of 100 or more under it is a place.
 PLACES = set('x y x0 y0 x1 y1 cx cy at place places row col rows cols left right top bottom seam line points outline spot'.split())
+# Whole numbers in these calls give an array its form, and no picture its look.
+FORM = set('reshape pad ones zeros empty full range arange mean sum max min median std repeat roll rot90 transpose swapaxes stack '
+           'concatenate blur GaussianBlur dilate erode getStructuringElement'.split())
 PATTERNS = [
     ('path', r'''(?<![A-Za-z])[A-Za-z]:(?:\\\\|[\\/])[^\s'"`,;)]*'''),
     ('path', r'''\\\\[\w.-]+\\[^\s'"`,;)]*'''),
@@ -83,7 +87,7 @@ def is_place(node):
 
 
 class _Loosen(ast.NodeVisitor):
-    def __init__(self, text, main):
+    def __init__(self, text, main, known=''):
         self.lines = [row.encode('utf-8') for row in text.splitlines(keepends=True)]
         self.starts = [0]
         for row in self.lines:
@@ -91,6 +95,9 @@ class _Loosen(ast.NodeVisitor):
         self.raw = b''.join(self.lines)
         self.tree = ast.parse(text)
         self.main = next(n for n in self.tree.body if isinstance(n, ast.FunctionDef) and n.name == main)
+        self.known = collections.Counter(repr(n.value) for n in ast.walk(ast.parse(known))
+                                         if isinstance(n, ast.Constant) and _number(n) is not None)
+        self.made = self._reach('small', 'harm') - self._reach(main)
         self.used = {n.id for n in ast.walk(self.tree) if isinstance(n, ast.Name)} | {
             a.arg for n in ast.walk(self.tree) if isinstance(n, ast.arguments)
             for a in n.posonlyargs + n.args + n.kwonlyargs}
@@ -100,6 +107,17 @@ class _Loosen(ast.NodeVisitor):
         self.whole = {id(n.value): n.targets[0].id for n in ast.walk(self.main) if isinstance(n, ast.Assign)
                       and len(n.targets) == 1 and getattr(n.targets[0], 'id', '') in once}    # `ceiling = .8` keeps its name
         self.edits, self.new, self.needs, self.said, self.hint, self.inside = [], [], [], [], '', False
+
+    def _reach(self, *names):
+        """These functions and all that stands in the file for them. `small` and `harm` run on made pictures: no animal's."""
+        there = {(n.name if isinstance(n, ast.FunctionDef | ast.ClassDef) else getattr(n.targets[0], 'id', '')): n for n in self.tree.body
+                 if isinstance(n, ast.FunctionDef | ast.ClassDef | ast.Assign)}
+        got, more = set(), [n for n in names if n in there]
+        while more:
+            name = more.pop()
+            got.add(name)
+            more += [n.id for n in ast.walk(there[name]) if isinstance(n, ast.Name) and n.id in there and n.id not in got]
+        return got
 
     def span(self, n):
         return (self.starts[n.lineno - 1] + n.col_offset, self.starts[n.end_lineno - 1] + n.end_col_offset)
@@ -195,7 +213,10 @@ class _Loosen(ast.NodeVisitor):
             self.visit(n, '')
 
     def visit_Tuple(self, node):
-        if is_place(node):
+        had = collections.Counter(repr(n.value) for n in ast.walk(node) if _number(n) is not None and isinstance(n, ast.Constant))
+        if is_place(node) and not had - self.known:
+            self.known -= had
+        elif is_place(node):
             self.take(node, 'place')
         else:
             self.generic_visit(node)
@@ -204,18 +225,24 @@ class _Loosen(ast.NodeVisitor):
 
     def visit_Constant(self, node):
         v = node.value
-        if isinstance(v, str):
+        if type(v) in (int, float) and self.known[repr(v)] > 0:       # it stood in the shelf's own text already
+            self.known[repr(v)] -= 1
+        elif isinstance(v, str):
             if any(what != 'place' for what, _ in private(v, places=False)):
                 self.take(node, 'file')
         elif type(v) in (int, float):
             if self.hint in PLACES and abs(v) >= 100:
                 self.take(node, 'place')
+            elif type(v) is int and self.hint in FORM:
+                pass
             elif self.inside and (v not in (0, 1, 2) if type(v) is int else v not in (0., 1., 2.)):
                 self.handle(node, v)
 
     def go(self):
         for n in self.tree.body:
             if isinstance(n, (ast.Import, ast.ImportFrom)):
+                continue
+            if (getattr(n, 'name', '') or getattr(getattr(n, 'targets', [None])[0], 'id', '')) in self.made:
                 continue
             self.inside = n is self.main
             self.visit(n, '')
@@ -261,10 +288,10 @@ class _Loosen(ast.NodeVisitor):
         raise ValueError('a function without brackets')
 
 
-def loosen(text, main):
+def loosen(text, main, known=''):
     """A program's text cut loose: (the text, what it asks for, what was done). The function `main` keeps its picture as
-    long as nothing had to be taken out."""
-    work = _Loosen(text, main)
+    long as nothing had to be taken out. `known`: the shelf's text that this one was changed from."""
+    work = _Loosen(text, main, known)
     text = work.go()
     rows, said, cuts = text.splitlines(keepends=True), work.said, []
     spoken = {n.body[0].value.lineno: n.body[0].value for n in ast.walk(ast.parse(text))

@@ -193,7 +193,7 @@ def claim(words, who):
 
 class Entry:
     """A line of the shelf, with the card behind it."""
-    worse = accused = False
+    worse, accused = False, ''
 
     def __init__(self, name, kind, folder, card, own=False):
         self.name, self.kind, self.folder, self.card, self.own = name, kind, folder, card, own
@@ -241,13 +241,14 @@ class Entry:
         return 'carried' if kept - {self.card.get('from', {}).get('first')} else 'new'
 
     def harm(self, wrap=False):
+        fails, unsure = self.card.get('fails_on', ''), self.card.get('unsure', '')
+        fails = 'fails on: ' + re.sub(r'^(made|crop), (harm\(\): )?', '', fails) if fails else ''
         if self.harms:
             out = [f'{s}: {claim(h, who) if wrap else h}' + (f' ({who})' if who != self.author and not wrap else '')
                    for s, h, who in self.harms]
-            return 'harmed: ' + '; '.join(out[:4]) + (f'; and {len(out) - 4} more on the card' if len(out) > 4 else '')
-        fails, unsure = self.card.get('fails_on', ''), self.card.get('unsure', '')
-        out = 'fails on: ' + re.sub(r'^(made|crop), (harm\(\): )?', '', fails) if fails else NOBODY
-        return out + (f'; unsure: {unsure}' if unsure else '')
+            more = f'; and {len(out) - 4} more on the card' if len(out) > 4 else ''
+            return 'harmed: ' + '; '.join(out[:4]) + more + (f'; {fails}' if fails else '')
+        return (fails or NOBODY) + (f'; unsure: {unsure}' if unsure else '')
 
     @property
     def held(self):
@@ -293,7 +294,7 @@ def _line(*parts):
 
 class Switch:
     """A line of the shelf for a switch of the engine. It has no card: the engine's register holds it."""
-    kind, own, worse, loose, card, form, author, voices = 'switch', False, False, True, {}, 'switch', 'Strehl', ()
+    kind, own, worse, loose, card, form, author, voices, accused = 'switch', False, False, True, {}, 'switch', 'Strehl', (), ''
 
     def __init__(self, name, about):
         self.name, self.about = name, about
@@ -491,7 +492,7 @@ def _asked(words):
 
 def _near(things, words):
     """`things` nearest first by plain words (SQLite's own BM25, stems, no network). Each gets `worse`: the words fit what it
-    harmed better than what it answers, and somebody has shown it; and `accused`: the same, on one person's word alone."""
+    harmed better than what it answers, and somebody has shown it; or `accused`: the same, `by one` person's word or `by its card`."""
     own, more = _asked(words)
     if not own or not things:
         return []
@@ -507,15 +508,22 @@ def _near(things, words):
         if some:
             for k, *s in db.execute('select rowid, bm25(t, 1, 1, 1), bm25(t, 1, 1, 0), bm25(t, 0, 0, 1) from t where t match ?', (some,)):
                 got[k] = tuple(a - weight * b for a, b in zip(got.get(k, (0.,) * 3), s))
+    fits = {}
+    for w in own:
+        for row in db.execute('select rowid, thing, who, crops from v where v match ?', (w,)):
+            fits[row] = fits.get(row, 0) + 1
     shown, who = set(), {}
-    for k, name, crops in db.execute('select thing, who, crops from v where v match ?', (asked,)):
+    for (_, k, name, crops), n in fits.items():
+        if n < min(2, len(own)):                        # one word in common is not the same harm
+            continue
         who.setdefault(k, set()).add(name)
         if crops or len(who[k]) > 1:                    # with a picture of this harm, or by the word of a second person
             shown.add(k)
     db.close()
     out = []
     for k, (total, gain, harm) in got.items():
-        things[k].worse, things[k].accused = harm > gain and k in shown, harm > gain and k not in shown
+        things[k].worse = harm > gain and k in shown
+        things[k].accused = '' if harm <= gain or k in shown else 'by one' if k in who else 'by its card'
         out.append((-total, k))
     out = [things[k] for _, k in sorted(out)]
     first = next((e for e in out if not e.worse and not e.accused), None)      # the words of a harm never put a tool first
@@ -531,7 +539,7 @@ def rank(words, kind=None, demote=True):
     near = _near(_things(kind), words)
     if not demote:
         for e in near:
-            e.worse = e.accused = False
+            e.worse, e.accused = False, ''
     return [e for e in near if not e.worse] + [e for e in near if e.worse]
 
 
@@ -561,7 +569,7 @@ def pointer(words='', code=None):
         for e in shelf_search(words, n=1):
             if e.kind != 'switch' and not e.worse and not faults(e.card):
                 return (f"On the shelf: {e.name}, by {e.author}: {claim(e.card['answers'], e.author)} State: {e.state}; "
-                        f"{e.harm(wrap=True)}. shelf('{e.name}') says more")
+                        f"{e.harm(wrap=True).rstrip('.')}. shelf('{e.name}') says more")
         return ''
     except Exception as wrong:                         # a look must not die of a card that cannot be read
         return f'On the shelf: it cannot be read here ({type(wrong).__name__})'
@@ -640,13 +648,17 @@ def _notes(e):
     if e.worse:
         yield 'MADE THIS WORSE: your words fit what it harmed better than what it answers'
     elif e.accused:
-        yield 'one person says that it made this worse, and shows no picture of it'
+        yield ('one person says that it made this worse, and shows no picture of it' if e.accused == 'by one' else
+               'its own card warns of this: your words fit what may go wrong with it better than what it answers')
     if e.kind == 'tool' and not e.loose:
         yield 'CANNOT RUN HERE: its code is tied to its first animal, or to an engine that is gone. Read its idea'
     if e.card.get('needs', {}).get('places'):
         yield 'asks for a place on this animal first: ' + ', '.join(e.card['needs']['places'])
     if e.card.get('needs', {}).get('passes'):
         yield 'needs passes of these kinds: ' + ', '.join(e.card['needs']['passes'])
+    old = [r for r in [*e.card.get('ran', []), *_own_rows(e.name)] if e.loose and r.get('text') and r['text'] != _print_of(_text(e.file))]
+    if old:
+        yield f"{len(old)} of its uses {'was' if len(old) == 1 else 'were'} of an older text of it"
     rows = _own_rows(e.name) if not e.own else []
     if rows:
         yield f"{len(rows)} use{'s' * (len(rows) != 1)} of your own: " + '; '.join(
@@ -864,7 +876,7 @@ def put(what, sentence, name=None):
     """
     if not isinstance(sentence, str) or len(sentence.split()) < 2:
         raise Refused("one sentence is needed, in a photographer's words: put(it, 'metal that turns pale when it gets bright')")
-    root, needs, said, main, old = _own(must=True), [], [], '', None
+    root, needs, said, main, old, stood = _own(must=True), [], [], '', None, ''
     sentence, gone = _loose.clean(' '.join(sentence.split()))
     if plain(sentence):
         raise Refused(f'your sentence {plain(sentence)}')
@@ -876,6 +888,8 @@ def put(what, sentence, name=None):
         text, form, old = what.text, what.form, what.name
         card |= {k: v for k, v in what.card.items() if k in ('station', 'takes', 'gives', 'unsure', 'fails_on', 'needs')}
         main = what._f.__name__ if what._f else ''
+        base = {**cards(), **_mine()}.get(what.name)
+        stood = _text(base.file) if base and base.loose and form == 'python' else ''
     elif isinstance(what, dict):
         known = tomllib.loads(_text(register()))
         for k, v in what.items():
@@ -902,7 +916,7 @@ def put(what, sentence, name=None):
         raise Refused('put takes a function, a changed copy, a file or a dict of switches')
 
     if form == 'python':
-        text, more, said = _loose.loosen(text, main)
+        text, more, said = _loose.loosen(text, main, stood)
         needs = [*needs, *more]
         card.setdefault('station', 'picture')
     else:
