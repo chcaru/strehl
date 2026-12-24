@@ -1,0 +1,5 @@
+**Working on a photograph: the toolbox.** In this folder type `python scripts/bench`: every call on one screen.
+`python scripts/bench "take a crumb off an eye"` finds the call for what you want, or the way by hand. In a
+script: `import sys; sys.path.insert(0, 'scripts'); from bench import *`, then `w = window(folder, at=(x, y))`
+opens one place of a stack, and `fold(w, ...)` merges it again. Deleting shots, sending anything out, the rig
+and everybody's defaults cannot be taken back: `help('guards')`. Ask there before you write a tool.
