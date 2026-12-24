@@ -19,7 +19,9 @@ agreed to the by-hand cure, and the root gave the word to build it after the fin
   It says so, and Clipping shows it in green ([picture](qf-keyarea/shots/sloppy-marks.png)).
 - **The desktop and the command line write the same bytes**, Web and Print, with areas, Adaptive and
   Relief on (MEASURED).
-- **Not run:** timings and smoothness. The scripts are ready and [listed](#timings-not-run).
+- **Not run:** timings and smoothness. What is owed is [listed](#timings-not-run).
+- **[After the review](#after-the-review)** a choice is bound to its region's outline, the regions wrap in the
+  panel, and the tests the review missed are there.
 
 ## What it does
 
@@ -47,7 +49,7 @@ The subject's outline (Crop and straighten) reads the key alone, as it already i
 and cleared dots.
 
 **The file.** `<name>.strehl-key-areas.json` beside the edits, `{"format":1,"areas":[{"region":"...",
-"choice":"keep"}]}`. A recipe file refuses a field it does not know, so an area in it would make every
+"choice":"keep","outline":"..."}]}`; what `outline` is for stands [below](#a-choice-is-bound-to-its-outline). A recipe file refuses a field it does not know, so an area in it would make every
 older build refuse the photograph's edits. The file is saved as the plate's is: one this session did not
 read is never replaced or removed, a later build's fields are written back, a file it cannot read is kept
 and the tool says why no area can be set. A choice goes with its region, and one whose region an older
@@ -268,30 +270,147 @@ not compile. Both were corrected and run again.
 A half-size preview's mask against the export's: the mean difference is under 0.01 and the largest under
 0.1 of the share, over five shapes (test `a_half_size_preview_has_the_exports_share`).
 
+## After the review
+
+The [independent review](reviews/qf-keyarea.md) found the tool fit to join and not yet fit to be installed.
+What it asked for, and what was done:
+
+### A choice is bound to its outline
+
+The review found one hole. The file knew a region by its name alone. Every build calls a duplicated region
+`region-copy-N`, with the lowest free number. So an older build can delete a kept `region-copy-1` and give
+that name to a new region elsewhere, and this build then gave the old Keep to the new region without a word.
+
+Each choice in the file now carries `outline`: 24 characters hashed from the shape's kind and its exact
+numbers. A choice whose region has another outline when the photograph opens is dropped. Develop then says:
+"Keep was taken off the region “Skin 2 copy”: the region is not the one it was given to. Another version of
+Strehl moved it, or made a new region under its name. Choose Keep again if it belongs there."
+([screenshot](qf-keyarea/shots/name-again.png)). A queued Start whose photograph is not open says it as a
+notice, the command line as a warning, and a recovery record when it is restored.
+
+- **Why the outline and not a new kind of name.** A name that older builds never hand out would survive a move
+  made there. It would also change the names that the layers, the agent and the undo steps use. The outline
+  needs none of that. If the new region has exactly the old outline, the choice is right for it anyway.
+- **What it costs.** A region that an older build only *moved* loses its choice too, and it is said. Its
+  sliders, name, order and visibility may change freely.
+- **What it does not do.** Edits and areas are two files, written one after the other. A crash between the two
+  writes, just after a region was moved, drops that region's choice with the same words (DERIVED). A file
+  written by hand without `outline` goes by its name, as before.
+- **Checked with candidate 26** (`guard.py`, MEASURED on scratch copies): it opened and saved the photograph and left the
+  file as it was, byte for byte; this build then read both choices beside the older build's edits. With the name
+  given to a new region elsewhere the new region got nothing, the words above stood in the panel, opening alone left the file as it was, and the next
+  save dropped that one choice and kept the other.
+
+### The regions wrap
+
+With three regions "Adjusting" was wider than the panel and pushed the right column of sliders out of view,
+in candidate 26 too. The regions now go on in further ruled rows under the first, square like their neighbours
+and sharing a line with them; a name longer than a row is cut with an ellipsis and stands whole when pointed
+at. One row looks as it did. A test draws whole windows of 1280 and 1680 px with one, three and six regions,
+finds every word of the panel inside it, and clicks each region. Screenshots:
+[three at 1280](qf-keyarea/shots/regions-3-1280.png), [six at 1680](qf-keyarea/shots/regions-6-1680.png).
+
+### Tests for what nothing caught
+
+The review broke the code in five places without a test noticing. The code was right in all five. Each has
+a test now, and each break was made again in a scratch copy of the tree, with this follow-up's own
+(`mutate2.py`, MEASURED):
+
+| Break | Test that failed |
+| --- | --- |
+| A recovery record read back without its areas | `a_held_file_refuses_a_choice_and_a_refused_save_is_recovered` |
+| Duplicate drops the choice | `a_duplicated_region_brings_its_key_choice` |
+| A queued Start of a photograph that is not open drops the areas | `a_queued_start_carries_the_key_areas_of_a_photograph_that_is_not_open` |
+| A repaired stack loses the areas | `a_repaired_stack_keeps_the_key_areas` |
+| A long ellipse's radii exchanged | `a_long_ellipses_edge_is_measured_square_to_its_outline` |
+| The guard left out | 1 in strehl-edit, 3 in strehl-ui, 1 in strehl-cli |
+| The outline forgets an ellipse's, a rectangle's or a brush's second pair of numbers | `a_choice_does_not_pass_to_another_region_of_the_same_name` |
+| The file has no outline | 4 in strehl-ui |
+| Opening, a queued Start or a restored record drops a choice without a word | 1 each |
+| The regions do not wrap, or a long name is not cut | `the_regions_wrap_inside_the_panel_at_both_window_sizes` |
+
+The breaks need a build folder of their own. They first shared the lane's, and a run of the suite then took a
+broken build for the real one and failed a test. The lane's code was built again from its sources and the
+figures here are from after that.
+
+### Still unchanged without an area
+
+HDR and Web, this build's command line against candidate 26's (MEASURED, first 16 digits of the SHA-256):
+
+| Photograph | Export | Both builds |
+| --- | --- | --- |
+| *Cyphogastra javanica* | HDR | `44530505c2dc5b9b` |
+| *Cyphogastra javanica* | Web | `936e296095ea59c5` |
+| Dragonfly | HDR | `ce69d680c700c5ad` |
+| Dragonfly | Web | `07a3e3fdd399e1ff` |
+
+With two Keep areas and Relief 1 the dragonfly's TIFF is the one the reviewed build wrote (`eed480f78ed6a8c6`).
+
+Suites (MEASURED): strehl-edit 171 and its integration tests, strehl-ui 2103, strehl-cli's 16
+`develop` tests. Clippy is clean for strehl-edit and strehl-ui. Programs: command line `3f4b487196de7f37`, desktop `7af29bcdc18ddead`.
+
+### Memory
+
+The review measured the peak private memory of a full-size TIFF export of the dragonfly with Relief 1: **3.3 to
+3.5 GB without an area and 4.4 to 4.5 GB with Keep**, four runs of each. So the first Keep region costs about
+1 GB more at the peak, while the second map is built. The 241 MB named above is what that map holds
+afterwards.
+
 ## Timings, not run
 
-Rule 51's timings and the smoothness runs wait for the root's word, and stand between this and an install.
-Both scripts refuse to start without it.
+Rule 51's timings and the smoothness runs wait for the root's word and an idle PC, and stand between this and
+an install. "Today" is candidate 26. The complete list:
 
-- `smooth.py`: zoom and pan in Develop, candidate 24 against this build without areas, with two Keep areas
-  and a Black one, and with Clipping on; a loop drawn with the lasso; and a region's corner dragged, with
-  and without Keep. `strehl-control.py` and
-  `check-smoothness.py` got `--overlay develop-key-area`, `develop-key-marks` and `develop-lasso` for it.
-- Relief's second map: its build time and memory at full size, the first time a Keep region is set.
-- Relief 1 without an area, against candidate 24: the gain is now applied row by row.
-- `toggle.py`: how long a switch between Key, Keep and Black takes to show.
-- The full-size export with and without areas, on both photographs. Expected (ARGUED): without the file
-  one test of an empty list per band. With areas, rows are decided 64 px at a time from the distance to
-  the outline, and only the edge's own pixels are computed one by one; the cost grows with the points of
-  a lasso.
-- With Clipping on and a Keep region in effect, the marks need a second overview of 1024 px, on their
-  worker.
+| | What | Against | With |
+| --- | --- | --- | --- |
+| 1 | Zoom and pan in Develop: no areas; two Keep and a Black; the row shown; Clipping on | candidate 26, then each step against the one before | `smooth.py`, view arms |
+| 2 | From letting go to the finished picture: a region's moved corner, and a finished lasso | the corner with Keep against without | `smooth.py`, let go arms |
+| 3 | Switching Key, Keep and Black | a small exposure change, here and in candidate 26 | `toggle.py` |
+| 4 | Relief 1 without an area, view and export: the gain is applied row by row | candidate 26 | view: 1; export: 7 |
+| 5 | The first Keep with Relief on: time and peak memory of the second map | no area | to be written |
+| 6 | Relief's strength changed while a Keep area is in effect: two maps are built each time | no area | to be written |
+| 7 | Full-size export with and without areas, TIFF and HDR, on a ground key and on a dark key | candidate 26, then no area | `run.py` |
+| 8 | The same export with a lasso of 256 points and with a long brush stroke | the areas of 7 | `run.py`, areas to be drawn |
+| 9 | Clipping's marks with a Keep area: a second overview on their worker | Clipping without an area | `smooth.py`, `marks` |
+| 10 | Two photographs back and forth, each with Relief and Keep: 964 MB of maps against a cache of 640, so they are built again each time (DERIVED) | the same without Keep | to be written |
+
+Peak memory is recorded beside every export (rule 51). Expected (ARGUED): without the file one test of an
+empty list per band. With areas, rows are decided 64 px at a time from the distance to the outline, and only
+the edge's own pixels are computed one by one; the cost grows with the points of a lasso.
+
+**The two scripts were mended.** Both have a `--check` now, which shows that each arm does what it says and
+shows no time.
+
+- `toggle.py` asked for a preview of 2048 px where the desktop gives at most 1024, and stopped at the first.
+- `smooth.py`, the view arms: their wheel steps in and out were equal in number, so they ended at the opening
+  view, where a drag moves nothing; and a press fell on a region and dragged that. Now the view stays zoomed
+  in and no region lies under the press.
+- `smooth.py`, letting go: the arms dragged "a corner" after a zoom that had moved it away, so the whole region
+  moved; the path ended where it began; and the frames read were those with the button down, when only an
+  outline moves and nothing is developed. Now a corner goes from the photograph's left side to its right side,
+  and the figure is from the release to the frame in which the photograph is finished and stays so.
+- "Finished" could not be read from the frame trace: detail tiles are uploaded on a worker and do not count in
+  its `texture_bytes`. The trace has two more fields, `photo_settled` and `photo_view`. They are written
+  only while a trace is recorded.
+
+What the checks say (MEASURED):
+
+| Arm | What the check read |
+| --- | --- |
+| `toggle.py`, Key, Keep, Black | each of the three gives its own picture, the same one both times |
+| `toggle.py`, exposure, no areas and candidate 26 | each of the two gives its own picture, the same in both builds |
+| `smooth.py`, five view arms | the view is 0.30 of the photograph's width in all five, regions unchanged. In this build's four the drag moves it over 0.12 by 0.07 of the photograph; tiles are awaited at the wheel and not in the drag, as the desktop fetches those round the view beforehand |
+| `smooth.py`, both corner arms | the corner went from 0.02 to 0.98 of the width, the other three stayed; nothing develops while the button is down; the photograph develops after it and comes to rest |
+| `smooth.py`, lasso | one new region of 44 points, the three others as they were; the rest as for the corners |
+
+Candidate 26 has no `photo_view`, so its view is read from the regions' outlines in its end picture, and that its
+drag moves is not shown by itself (it gets the same script).
 
 ## Limits
 
 - The owner has to see the loss and draw the area. Nothing finds it for him.
-- The second map costs one more build of Relief's map, and its memory (about 241 MB at full size), the first
-  time a Keep region is in effect with Relief on. Its time is not measured.
+- The second map costs one more build of Relief's map the first time a Keep region is in effect with Relief on:
+  about 1 GB more at the peak and 241 MB held afterwards, at full size. Its time is not measured.
 - "Nothing outside moves" holds for the developed picture and the full-size TIFF and PNG. A smaller or
   sharpened export mixes neighbours over a few pixels, and AVIF codes in blocks, so there the border is as
   soft as those are.
@@ -315,7 +434,8 @@ In [qf-keyarea/](qf-keyarea/):
 | `scripts/cond1.py`, `cond1c.py`, `worst.py` | The check before the second map was accepted |
 | `scripts/common.py`, `session.py`, `check24.py`, `shots.py` | The scratch desktop |
 | `scripts/mutate.py` | The breaks |
-| `scripts/smooth.py`, `toggle.py` | Prepared, not run |
+| `scripts/smooth.py`, `toggle.py` | Checked with `--check`, no time taken |
+| `scripts/guard.py`, `shots2.py`, `mutate2.py` | After the review: the older build, the regions' rows, the breaks |
 
 `hold2.py` also ran a small program over the library for Adaptive, the zooms and the count of built maps. It
 was scratch code and is not kept here. The scripts name the scratch folders they ran in; the library's path
