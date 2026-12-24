@@ -1,0 +1,10 @@
+default squares 5 of 2359 [8.4, 10.0, 10.0]
+ring squares 1 of 2359 [8.0, 8.0, 8.0]
+rim squares 6 of 2359 [8.0, 9.0, 10.0]
+both squares 1 of 2359 [8.0, 8.0, 8.0]
+off squares 2 of 2359 [9.1, 9.5, 9.9]
+C:/strehl-scratch/impl/restack/glitter-weevil/master.tiff glints 2322 outlined 15
+G:\strehl-work\qf-glintring\out\ring-gw\master.tiff glints 2294 outlined 11
+G:\strehl-work\qf-glintring\out\rim-gw\master.tiff glints 2284 outlined 0
+G:\strehl-work\qf-glintring\out\both-gw\master.tiff glints 2250 outlined 0
+G:\strehl-work\qf-glintring\out\off-gw\master.tiff glints 2120 outlined 1

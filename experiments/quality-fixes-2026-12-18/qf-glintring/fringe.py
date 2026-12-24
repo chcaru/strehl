@@ -17,12 +17,17 @@ G = pathlib.Path('G:/strehl-work/qf-glintring')
 STEP = .2
 
 
-def shown(f, how):
-    a = tifffile.imread(f)[..., :3]
-    if how == 'dev':
-        return a.astype(np.float32) / (65535 if a.dtype == np.uint16 else 1)
-    v = np.clip(np.nan_to_num(a.astype(np.float32)) * float(how), 0, 1)
-    return np.where(v <= .0031308, 12.92 * v, 1.055 * np.power(v, 1 / 2.4) - .055).astype(np.float32)
+def shown(f, how, rows=slice(None)):
+    a = tifffile.memmap(f, mode='r')[rows]
+    out = np.empty(a.shape[:2] + (3,), np.float32)
+    for y in range(0, len(a), 256):      # by strips, to keep the memory low
+        b = np.array(a[y:y + 256, :, :3])
+        if how == 'dev':
+            out[y:y + 256] = b.astype(np.float32) / (65535 if b.dtype == np.uint16 else 1)
+        else:
+            v = np.clip(np.nan_to_num(b.astype(np.float32)) * float(how), 0, 1)
+            out[y:y + 256] = np.where(v <= .0031308, 12.92 * v, 1.055 * np.power(v, 1 / 2.4) - .055)
+    return out
 
 
 def specks(v):
@@ -60,15 +65,17 @@ def main(name, how, *arms):
         print(name, how, 'planted', len(at), 'found', int((d < 4).sum()))
         return
     m0, c0, n0 = specks(base)
+    del base
     dil = nd.binary_dilation(m0, iterations=4)
     rows = {}
-    seen = {a: shown(path(a), how) for a in arms}
-    where = np.zeros(m0.shape, bool)
-    for v in seen.values():
-        where |= (v != base).any(-1)
+    where, found = np.zeros(m0.shape, bool), {}
+    for a in arms:      # one arm in memory at a time
+        for y in range(0, len(where), 256):
+            r = slice(y, y + 256)
+            where[r] |= (shown(path(a), how, r) != shown(path('default'), how, r)).any(-1)
+        found[a] = specks(shown(path(a), how))
     print(name, how, 'default', 'clusters', int(where[tuple(np.round(c0).astype(int).T)].sum()), 'pixels', int((m0 & where).sum()), 'over', int(where.sum()))
-    for a, v in seen.items():
-        m, c, n = specks(v)
+    for a, (m, c, n) in found.items():
         i = np.round(c).astype(int)
         ok = where[tuple(i.T)]
         new = ok & ~dil[tuple(i.T)]

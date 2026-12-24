@@ -1,0 +1,5 @@
+dragonfly              7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 4.37 px
+ring-dfly              7 px R x1.106 G x1.043 B x1.040; 15 px R x1.347 G x1.156 B x1.113; 31 px R x1.223 G x1.114 B x1.086 ; size 4.37 px
+rim-dfly               7 px R x0.952 G x1.004 B x0.998; 15 px R x0.983 G x1.001 B x1.001; 31 px R x0.985 G x1.001 B x1.000 ; size 4.37 px
+both-dfly              7 px R x1.025 G x1.051 B x1.035; 15 px R x1.328 G x1.158 B x1.114; 31 px R x1.208 G x1.115 B x1.088 ; size 4.51 px
+off-dfly               7 px R x0.507 G x0.688 B x0.741; 15 px R x0.599 G x0.755 B x0.828; 31 px R x0.799 G x0.900 B x0.912 ; size 5.41 px

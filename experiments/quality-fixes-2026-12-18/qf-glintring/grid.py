@@ -18,9 +18,9 @@ G = pathlib.Path('G:/strehl-work/qf-glintring')
 def weave(v):
     v = np.sqrt(np.maximum(v, 0) + 1e-3)
     d = v - nd.uniform_filter(v, 3)
-    y, x = np.mgrid[:v.shape[0], :v.shape[1]]
-    t = lambda a: a.reshape(396, 16, 594, 16).mean((1, 3))      # noqa: E731
-    return np.max([np.abs(t(d * s)) for s in (1 - 2. * (x % 2), 1 - 2. * (y % 2), 1 - 2. * ((x + y) % 2))], 0) / t(v)
+    y, x = np.mgrid[:16, :16]
+    t = lambda a, s: np.einsum('iyjx,yx->ij', a.reshape(396, 16, 594, 16).astype(np.float64), s) / 256      # noqa: E731
+    return np.max([np.abs(t(d, s)) for s in (1 - 2. * (x % 2), 1 - 2. * (y % 2), 1 - 2. * ((x + y) % 2))], 0) / t(v, np.ones((16, 16)))
 
 
 def main(name, *arms):

@@ -27,14 +27,13 @@ def code(c, gain):
 
 def main(name, gain, arm, most=30):
     s = json.load(open(F.G / 'scan' / (name + '.json')))
-    b, v = (F.shown(s['arms'][a], gain) for a in ('default', arm))
-    where = (b != v).any(-1)
-    mb, cb, _ = F.specks(b)
-    mv, cv, _ = F.specks(v)
+    f = [s['arms'][a] for a in ('default', arm)]
+    where = np.concatenate([(F.shown(f[0], gain, slice(y, y + 256)) != F.shown(f[1], gain, slice(y, y + 256))).any(-1) for y in range(0, len(tifffile.memmap(f[0], mode='r')), 256)])
+    mb, cb, _ = F.specks(F.shown(f[0], gain))
+    mv, cv, _ = F.specks(F.shown(f[1], gain))
     H, W = where.shape
     pick = lambda c, other: [(int(x), int(y)) for y, x in np.round(c).astype(int) if where[y, x] and not other[y, x] and N < x < W - N and N < y < H - N]      # noqa: E731
     sets = {'NEW': pick(cv, nd.binary_dilation(mb, iterations=4)), 'GONE': pick(cb, nd.binary_dilation(mv, iterations=4))}
-    del b, v
     rng = np.random.default_rng(7)
     oy, ox = np.mgrid[-N // 2:N // 2, -N // 2:N // 2]
     near = np.hypot(oy, ox) <= 5

@@ -1,0 +1,5 @@
+A                      7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 2.99 px
+ring-sternA            7 px R x0.996 G x1.005 B x1.004; 15 px R x1.019 G x1.035 B x1.032; 31 px R x1.023 G x1.039 B x1.031 ; size 2.99 px
+rim-sternA             7 px R x0.903 G x1.003 B x0.990; 15 px R x0.954 G x1.002 B x0.993; 31 px R x0.970 G x1.002 B x0.994 ; size 2.99 px
+both-sternA            7 px R x0.890 G x1.009 B x0.993; 15 px R x0.966 G x1.038 B x1.024; 31 px R x0.989 G x1.041 B x1.025 ; size 2.99 px
+Anolayer               7 px R x0.906 G x0.748 B x0.834; 15 px R x0.887 G x0.812 B x0.860; 31 px R x0.945 G x0.855 B x0.896 ; size 3.39 px

@@ -1,0 +1,5 @@
+u-p1                   7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 4.65 px
+ring-jav               7 px R x1.000 G x1.001 B x1.000; 15 px R x1.010 G x1.013 B x1.011; 31 px R x1.007 G x1.011 B x1.011 ; size 4.72 px
+rim-jav                7 px R x0.976 G x1.004 B x0.986; 15 px R x0.997 G x1.003 B x0.985; 31 px R x0.998 G x1.002 B x0.991 ; size 4.79 px
+both-jav               7 px R x0.976 G x1.005 B x0.985; 15 px R x1.007 G x1.015 B x0.997; 31 px R x1.005 G x1.013 B x1.003 ; size 4.65 px
+off-jav                7 px R x1.018 G x1.001 B x1.027; 15 px R x1.009 G x0.999 B x0.992; 31 px R x1.008 G x1.001 B x0.999 ; size 5.05 px

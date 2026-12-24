@@ -13,3 +13,22 @@ developed-closeup.png    Night 11, developed with the weevil's recipe, 100 px at
 developed-cyphogastra.png  Cyphogastra pass 1, developed, 160 px at x3: default | ring. Rows (2256,1456) (2032,1168) (1904,6256).
 texture-patch.png        Green-gold scarab, 60 px at x4, linear at gain 2.84: 5 planes | default | ring | layer off.
                          Rows (4939,4787) (5011,4759).
+
+worst-glow-*.png         The five places where both stands worst against the default (worst.py), 48 px at x4 and once more at native size under
+                         them: the glint's own plane | default | ring | rim | both. Each row has its own gain, the same in every column, that puts
+                         the plane's glint at white. Sternocera B (5362,1074) x26.9, (7424,2293) x46.0, (3427,5965) x31.0, (3472,1919) x0.19,
+                         (4388,657) x16.5. Cyphogastra (8444,2993) x20.3, (2660,599) x14.1, (8001,2806) x20.0, (8729,4730) x11.0, (7745,2623) x8.9.
+                         Green scarab (3749,4704) x805, (1221,4370) x968, (1338,2021) x20.4, (3866,4112) x5.5, (7758,3691) x5.4.
+cyphogastra-colour.png   Cyphogastra pass 1, developed, 60 px at x4: default | ring | rim | both.
+                         Rows (6826,1260) (2362,1194) (7857,330) (7047,2308) (3525,1978) (4377,4106).
+green-scarab-native.png  Green scarab, developed, 400 px at native size: default | ring | both. Rows (5986,2150) (4837,3135).
+green-scarab-colour.png  Green scarab, 40 px at x4, linear at gain 1, where both adds the most coloured pixels: 3 planes (the first repeated where
+                         there are 2) | default | ring | layer off | rim | both. Rows (4837,3135) (6150,2708) (6588,3099) (4877,2772) (5422,2351).
+green-scarab-outlines.png  The same columns, the four outlines that both has and the rim has not: (5986,2150) (7558,2829) (5931,2245) (4847,2076).
+developed-sternocera-a.png  Developed, 80 px at x4: default | ring | both. Rows (4177,1795) (4239,4784) (4367,2722).
+developed-sternocera-b.png  The same. Rows (4279,1855) (3946,1756) (4178,1802) (3718,1671).
+developed-green-gold.png    The same. Rows (2192,3216) (4944,4800) (5011,4759).
+weevil-native.png        Weevil, developed, 400 px at native size: default | ring | both. Rows (6442,2050) (6400,2850).
+weevil-4x.png            Weevil, developed, 80 px at x4: default | ring | both. Rows (6442,1997) (6234,2790) (6585,2245) (2128,3152).
+sternocera-b-planes.png  Sternocera B, 48 px at x5, linear at gain 1.09: 3 planes | default | ring | layer off | both (the rim was not yet rendered).
+                         Rows (5800,4920) (3992,1432) (3946,1756) (4279,1855).

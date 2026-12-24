@@ -1,0 +1,5 @@
+may-u-n11              7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 4.65 px
+ring-n11               7 px R x0.987 G x1.001 B x0.997; 15 px R x1.030 G x1.037 B x1.033; 31 px R x1.029 G x1.031 B x1.022 ; size 4.65 px
+rim-n11                7 px R x0.910 G x1.008 B x0.946; 15 px R x0.958 G x1.004 B x0.980; 31 px R x0.973 G x1.003 B x0.991 ; size 4.79 px
+both-n11               7 px R x0.906 G x1.009 B x0.950; 15 px R x0.990 G x1.042 B x1.013; 31 px R x1.003 G x1.033 B x1.013 ; size 4.79 px
+off-n11                7 px R x0.920 G x0.889 B x0.964; 15 px R x0.952 G x0.919 B x0.968; 31 px R x0.976 G x0.955 B x0.987 ; size 4.92 px

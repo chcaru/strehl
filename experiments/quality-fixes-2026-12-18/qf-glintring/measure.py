@@ -99,12 +99,13 @@ def main(name, *arms):
     else:
         todo = {a: s['arms'][a] for a in (arms or s['arms']) if pathlib.Path(s['arms'][a]).exists()}
         todo['null: two planes on'] = far
-    D = None
+    D, far_off = None, {}
     for a, p in todo.items():
         c = p if isinstance(p, np.ndarray) else base if a == 'default' else crops(p, x, y)
         L, S, V = light(c)
         q, r = L / np.where(L1 <= 0, np.nan, L1), ring(V) - R1
         D = r if a == 'default' else D
+        far_off[a.split(':')[0]] = np.nanmean(np.abs(r), 1)
         out = {}
         for n, w in cl.items():
             if w.sum() < 20:
@@ -120,6 +121,8 @@ def main(name, *arms):
         res['arms'][a] = out
     (G / 'measure').mkdir(exist_ok=True)
     json.dump(res, open(G / 'measure' / (name + ('-plant' if plant else '') + '.json'), 'w'), indent=1)
+    if not plant:      # each glint's mean ring distance from its plane, an arm a column: for finding the worst places
+        np.savez(G / 'measure' / (name + '-ring.npz'), x=x, y=y, plane=plane, ok=ok, clip=peak > 1.07, **far_off)
     print(name, 'sites', len(x), 'used', int(ok.sum()), 'colour fit left', left)
     for a, o in res['arms'].items():
         for n, v in o.items():

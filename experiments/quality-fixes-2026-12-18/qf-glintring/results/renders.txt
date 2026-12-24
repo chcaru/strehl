@@ -46,3 +46,12 @@ both-gs gs {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'la
 devs-1 run exit 0  lowest-gb 22.2 peak-gb 1.9
 rim-ggs ggs {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master e0291a3377ceecb9a6bd8190f49696f9cbf4bd7a29554abe9f44cc3416a81f49 input-unchanged True lowest-gb 15.4 peak-gb 31.2 
 both-sternB sternB {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master 16f5d3b664dc246e839d39f1a126b1d1150c982f5c02c1b048930101b106b072 input-unchanged True lowest-gb 17.3 peak-gb 32.0 
+rim-sternB sternB {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master 3eb2c4f5268d5d7138237516499ebd42ea3c08442a1ad72f23b81a7f7d96c2b8 input-unchanged True lowest-gb 25.2 peak-gb 31.8 
+both-ggs ggs {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master b919ad32edafa1e07be84144ca7c89b6d7211124f472031f2b794154556bbb07 input-unchanged True lowest-gb 25.6 peak-gb 30.9 
+both-jav jav {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master a01c00dccbd52cbe2e1b9f73fa860f0b4c62bc3fdd4d7d2bc89f92ea03a1e489 input-unchanged True lowest-gb 24.2 peak-gb 31.1 
+both-gw gw {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master 642b3ee605b274a09ddd5a7353ec889239999b6ca26a9a0ee07eaabc65a13182 input-unchanged True lowest-gb 29.6 peak-gb 24.8 
+rim-jav jav {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master 1f984bb8bfb21bd49a83927d11faced6695ccc30e326b29e115c1bd8b429ec02 input-unchanged True lowest-gb 28.8 peak-gb 30.3 
+devs-2 run exit 0  lowest-gb 40.0 peak-gb 1.9
+suite run exit 0  lowest-gb 25.9 peak-gb 15.1
+rim-gw gw {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master 4ce91632b7f849d5787d41c6165e8a28e6d551d689f71c77cfab29ff6298995b input-unchanged True lowest-gb 32.7 peak-gb 24.8 
+devs-3 run exit 0  lowest-gb 38.1 peak-gb 2.0
