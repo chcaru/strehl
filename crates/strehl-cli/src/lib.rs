@@ -269,6 +269,10 @@ enum Command {
     /// retakes and optionally run the ordinary stack (plan stage S1).
     Follow(follow_cmd::FollowArgs),
 
+    /// Bench instrument: merge one place of a stack again, from a window that
+    /// `stack --keep-window` kept. No promise of speed.
+    Window(merge_cmd::window::WindowArgs),
+
     /// Decode a directory of RAW files and report what was found.
     ///
     /// This exists to make the sensor's real geometry and levels visible before
@@ -430,6 +434,14 @@ enum Command {
         /// Hash the exact would-be sensor TIFF without writing it (observer control).
         #[arg(long, requires = "out", conflicts_with = "sensor_master")]
         sensor_master_placebo: bool,
+        /// Bench instrument: also keep the placed planes of one place, given as
+        /// X,Y,W,H in pixels of the master as it lies on disk, for `strehl
+        /// window` to merge again. The picture is the same. No promise of speed.
+        #[arg(long, value_name = "X,Y,W,H", requires = "window_store", requires = "out")]
+        keep_window: Option<String>,
+        /// The folder kept windows are put in, each under its own key.
+        #[arg(long, value_name = "DIR", requires = "keep_window")]
+        window_store: Option<PathBuf>,
         /// Rebuild annotated regions from explicitly limited source-frame ranges.
         #[arg(long, requires = "out")]
         region_recipe: Option<PathBuf>,
@@ -1241,6 +1253,10 @@ where
         .init();
 
     let parsed = Cli::parse_from(args).command;
+    if let Command::Window(args) = &parsed {
+        // SAFETY: the caller's promise: once, at startup, before any thread.
+        unsafe { merge_cmd::window::set_recipe(args)? };
+    }
     // The merge's research knobs are read inside `MergeConfig::default()`,
     // which cannot fail and panics on an unusable value; check them first so a
     // typo is an ordinary error exit the desktop can read (review item I5).
@@ -1278,6 +1294,7 @@ where
         Command::LensResearch(args) => lens_research::run(&args),
         Command::Develop(args) => develop_cmd::run(&args),
         Command::ImportPreset(args) => develop_cmd::import(&args),
+        Command::Window(args) => merge_cmd::window::run_window(&args),
         Command::Probe { dir, limit } => probe(&dir, limit),
         Command::PixelShift(args) => pixel_shift_cmd::run(&args),
         Command::FocusStep(args) => focus_step_cmd::run(&args),
@@ -1329,6 +1346,8 @@ where
             linear_master,
             sensor_master,
             sensor_master_placebo,
+            keep_window,
+            window_store,
             region_recipe,
             focus,
             limit,
@@ -1659,6 +1678,9 @@ where
             }
             if focus_evidence {
                 merge_cmd::focus_evidence::request();
+            }
+            if let Some((place, store)) = keep_window.zip(window_store) {
+                merge_cmd::window::ask(&place, store)?;
             }
             merge_cmd::run(&MergeOptions {
                 dir,
