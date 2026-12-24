@@ -1,0 +1,65 @@
+# The black jewel beetle: 131 planes, base 2.5 s, short exposures of 1/3 s and 1/30 s.
+# PROVISIONAL: the format is not decided. Record of the reasons: ../../quality-fixes-2026-12-18/qf-c27.md (its branch).
+format = 0
+
+[stack]
+label = "black jewel beetle"
+files = "bfb07971769061a7a48153fd1346702ab755099d892310893fff97151a807676"
+placement = "b0a28b6bcff67ab06433db607eeb439a0ba059e1a9cc5bdc982f9a2a898a6225"
+planes = 131
+frame = "upright, x y, full size"
+
+[engine]
+program = "be80bd6730c1b754b6eb8538605334528ed3adea10b2951612f7f55e58ebc18b"
+build = "candidate 27, stage 1"
+arguments = ["--merge", "pyramid", "--srgb"]
+[engine.settings]                      # what the desktop sets for a four-shot stack
+pixel_shift = "remosaic"
+pixel_shift_assembly = "refused"
+align_tiles = "infocus"
+highlight_shift = "fallback"
+restore_glints = "carry"
+tone_ground = "key"
+ground_region = "robust"
+
+[merge]
+glint_ring = "layer"
+haze = "relative-contrast"
+strikes = "reject"
+
+[merge.why]
+glint_ring = { reason = "square glints are round again, and their toothed dark rims are gone", at = [[1745, 5280], [1794, 5325]] }
+haze = { reason = "dozens of fine hairs come back from under a flat dark film; the false patch on the shield is half as bright", at = [[1745, 5280], [3800, 3130]] }
+strikes = { reason = "56 single photosites hit by particles; a scale is whole again", at = [[1548, 8310], [4632, 5874]] }
+
+[develop]
+program = "agent-develop-2026-12-24/sternocera/code/make.py"
+numbers = { look = "SHOWPIECE_DEEP", haze = 0.3, cure = 0.0 }
+
+[[hand]]
+what = "outline"
+file = "agent-develop-2026-12-24/sternocera/code/hand.py"
+hangs_on = "animal"
+why = "the rim of the shell is darker than the haze of the ground"
+
+[[hand]]
+what = "cut"
+at = [3070, 1390]
+hangs_on = "animal"
+why = "the end of a mouthpart, out of focus, that looked past the head"
+
+[[hand]]
+what = "fill"
+at = [[2184, 2015], [2575, 4050], [2620, 4072], [1205, 4190], [1185, 4970], [5895, 4580], [630, 7875], [6125, 9255]]
+file = "agent-develop-2026-12-24/sternocera/code/hand.py"
+hangs_on = "master"
+why = "the first eight of its crumbs; the file holds them all, with their sizes"
+
+[made]
+master = "2880e8cc607410f4a56873b2cac3a5b552a38469c23006831284756e183df069"
+program = "be80bd6730c1b754b6eb8538605334528ed3adea10b2951612f7f55e58ebc18b"
+
+[owed]
+glint_ring = "timings with peak memory on both folds; one whole stack on the processor's fold equal to the card's master"
+haze = "a processor fold of a stack with short exposures; timings; the three switches together"
+strikes = "timings on both folds; one whole processor fold"

@@ -1,0 +1,62 @@
+# Cyphogastra javanica under harsh light: 181 planes, base 1.6 s; 0.4 s and 1/15 s on every second plane.
+# PROVISIONAL: the format is not decided. Record of the reasons: ../../quality-fixes-2026-12-18/qf-c27.md (its branch).
+# A stack with an exposure ladder: the haze rule's missing check is about exactly this kind of stack.
+# [stack] files is open: the capture could not be read when this was written. Until it is filled in, the engine refuses
+# this recipe and prints the line to write.
+format = 0
+
+[stack]
+label = "cyphogastra"
+placement = "f17694ad0a009ff0647bc5c166f5c2ca7396a2460c73c52645216fe7bbbbc4db"
+planes = 181
+frame = "upright, x y, full size"
+
+[engine]
+program = "be80bd6730c1b754b6eb8538605334528ed3adea10b2951612f7f55e58ebc18b"
+build = "candidate 27, stage 1"
+arguments = ["--merge", "pyramid", "--srgb"]
+[engine.settings]                      # what the desktop sets for a four-shot stack
+pixel_shift = "remosaic"
+pixel_shift_assembly = "refused"
+align_tiles = "infocus"
+highlight_shift = "fallback"
+restore_glints = "carry"
+tone_ground = "key"
+ground_region = "robust"
+
+[merge]
+glint_ring = "layer"
+haze = "relative-contrast"
+strikes = "reject"
+
+[merge.why]
+glint_ring = "as on the other two beetles; here it only smooths a few edges of large mirrors, no place was named"
+haze = { reason = "the grain of the dark skin beside the wing seam, lost in flat patches without it; the raw frames show it", at = [3168, 6575] }
+strikes = "112 single photosites in 724 frames hit by particles; no place was named"
+
+[develop]
+program = "agent-develop-2026-12-24/cyphogastra/code/grade.py"
+numbers = { look = "FINISHED" }
+
+[[hand]]
+what = "fill"
+at = [[2832, 2816], [3513, 2602], [3651, 2612], [3371, 2457], [3756, 3090], [3594, 3140], [4127, 2806], [2599, 1890]]
+file = "agent-develop-2026-12-24/cyphogastra/code/hand.py"
+hangs_on = "master"
+why = "the first eight of its crumbs; the file holds them all, with their sizes"
+
+[[hand]]
+what = "light"
+at = [[2628, 1352], [3636, 1360]]
+file = "agent-develop-2026-12-24/cyphogastra/code/hand.py"
+hangs_on = "animal"
+why = "the two eyes"
+
+[made]
+master = "278be3d6c209d5f38479219875cc8d484344ad0614babc67fbe3f0c61d09620a"
+program = "be80bd6730c1b754b6eb8538605334528ed3adea10b2951612f7f55e58ebc18b"
+
+[owed]
+glint_ring = "timings with peak memory on both folds; one whole stack on the processor's fold equal to the card's master"
+haze = "a processor fold of a stack with short exposures; timings; the three switches together"
+strikes = "timings on both folds; one whole processor fold"

@@ -91,11 +91,15 @@ pub mod measured_assembly;
 pub mod hot_sites;
 #[path = "pixel-shift-cmd.rs"]
 pub mod pixel_shift_cmd;
+pub mod recipe;
+#[path = "recipe-run.rs"]
+pub mod recipe_run;
 #[path = "sony-focus-cmd.rs"]
 mod sony_focus_cmd;
 #[path = "sony-focus-report.rs"]
 mod sony_focus_report;
 mod stack;
+pub mod switches;
 #[path = "ui-progress.rs"]
 mod ui_progress;
 
@@ -396,6 +400,14 @@ enum Command {
     /// docs/research/M100-exposure.md.
     #[command(alias = "merge")]
     Stack {
+        /// Take the photograph's switches from its recipe file (a provisional
+        /// format). Switches inherited from the environment are then ignored,
+        /// except the machine's; what ran is written beside the picture.
+        #[arg(long, value_name = "FILE")]
+        recipe: Option<PathBuf>,
+        /// Check the recipe, say what would run, and stop.
+        #[arg(long, requires = "recipe")]
+        recipe_check: bool,
         /// Directory containing RAW files.
         dir: PathBuf,
         /// Where to write the merged 16-bit RGB TIFF. Omit it to measure
@@ -1240,7 +1252,29 @@ where
         )
         .init();
 
-    let parsed = Cli::parse_from(args).command;
+    let args: Vec<std::ffi::OsString> = args.into_iter().map(Into::into).collect();
+    let parsed = Cli::parse_from(&args).command;
+    // Before any switch is read and any thread starts: a recipe decides them.
+    let recipe = match &parsed {
+        Command::Stack {
+            recipe: Some(file),
+            recipe_check,
+            dir,
+            limit,
+            out,
+            linear_master,
+            ..
+        } => {
+            let plan = unsafe { recipe_run::begin(file, dir, *limit, &args)? };
+            strehl_core::pyramid::check_environment().map_err(anyhow::Error::msg)?;
+            if *recipe_check {
+                eprintln!("recipe          : it may run here");
+                return Ok(());
+            }
+            Some((plan, linear_master.clone().or(out.clone())))
+        }
+        _ => None,
+    };
     // The merge's research knobs are read inside `MergeConfig::default()`,
     // which cannot fail and panics on an unusable value; check them first so a
     // typo is an ordinary error exit the desktop can read (review item I5).
@@ -1324,6 +1358,8 @@ where
             auto_exposure,
         }),
         Command::Stack {
+            recipe: _,
+            recipe_check: _,
             dir,
             out,
             linear_master,
@@ -1737,6 +1773,9 @@ where
     result?;
     if let Some(completion) = single_pass_completion {
         completion.finish()?;
+    }
+    if let Some((plan, picture)) = recipe {
+        plan.finish(picture.as_deref())?;
     }
     Ok(())
 }

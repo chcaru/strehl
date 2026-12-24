@@ -1,0 +1,71 @@
+# The bench: a subject's recipe, and one shared way to render
+
+**Provisional.** The format of a recipe is not decided (`format = 0`). Nothing here is in the desktop.
+
+A recipe is one text file that names everything a photograph's master was made from, with a reason and a
+place for each choice. It belongs to one photograph. Three examples:
+[`experiments/agent-toolbox-3/recipe/`](../../experiments/agent-toolbox-3/recipe/).
+
+## Render a stack
+
+```
+set BENCH_HOME=G:\my-lane                     a folder of your own, about 1 GB free for each master
+python scripts/bench/render.py fold beetle --recipe beetle.recipe.toml --program strehl.exe
+python scripts/bench/render.py fold beetle --program strehl.exe --set STREHL_GLINT_LAYER_RING=layer
+python scripts/bench/render.py run my-tests 14 -- some-heavy-program --its-options
+```
+
+`BENCH_HOME\stacks.json` says where stacks lie. Never commit it: a placement map holds its stack's name.
+
+```json
+{"stacks": {"beetle": {"path": "C:/.../capture-folder", "map": "G:/my-lane/maps/beetle.txt"}},
+ "closed": ["D:/"]}
+```
+
+What the driver does, so that you need not:
+
+- **Its turn.** It takes a ticket, waits for the PC's one lock, and gives both back on every way out, also
+  when it is ended by force. It waits for 27 GB of free memory. If that does not come while it stands at the
+  head, it goes to the back.
+- **It stops** its own render under 10 GB of free memory or after 15 minutes.
+- **It never writes** into a capture folder, the owner's library or the installed program's folders. The
+  render gets its own copy of the placement map and a fresh cache.
+- **It never overwrites.** A result lies in `renders\<stack>\<recipe>-<program>-<map>\`, named by hashes: the
+  master, the log, `run.json` (command, switches, exit code, host load, peak memory, the master's hash) and,
+  with a recipe, what ran. The same call again returns the render it has. A failed render is kept beside it.
+- **It strips your shell.** No `STREHL_*` or `RAYON_*` setting of yours reaches a render.
+
+The seconds in `run.json` are no timing: other programs were at work.
+
+## Write a recipe
+
+| Section | What it holds | Who acts on it today |
+| --- | --- | --- |
+| `[stack]` | `files`: the stack's identity. `placement`: the hash of the map that its places are true for | the engine: another stack is refused, another map is a warning |
+| `[engine]` | `program`: the hash of the program it was written for. `arguments`: the command's options | the engine warns when they differ; the driver passes the options |
+| `[engine.settings]` | switches that act before or after the merge | the engine |
+| `[merge]` | switches that act at the merge | the engine |
+| `[merge.why]` | for each: a reason and `at`, one place or several, in upright pixels of the full-size picture | carried into the file beside the master |
+| `[fold]`, `[develop]`, `[[hand]]` | a program, its numbers; each hand with `hangs_on = "animal"` or `"master"` | nobody yet: the form is checked, the text is kept |
+| `[made]`, `[owed]` | what came out; what is still to be checked | nobody yet |
+
+A switch may stand under its full name or its short word (`glint_ring`, `haze`, `strikes`; else its name in
+small letters without `STREHL_`). They are all in
+[`switches.toml`](../../crates/strehl-cli/src/switches.toml): what each does, where it acts, what it takes, how
+far it is proven and what is owed.
+
+```
+strehl stack <folder> --recipe FILE --recipe-check         says what would run, and stops
+python scripts/bench/recipe.py start-from OLD <folder> NEW     a recipe for the next animal
+```
+
+`start-from` copies the switches and the reasons. It leaves behind all that belongs to the other animal: its
+identity, its places, its hands.
+
+**With a recipe, the switches in your shell are ignored** and listed. Settings of the machine (threads,
+memory, device, caches, instruments) are kept, for they change no pixel; a recipe cannot name them.
+
+**Beside the master** the engine writes `<master>.recipe.toml`, the recipe as it was, and
+`<master>.made.toml`: the hashes of recipe, program, placement and master, every switch with its mark, and
+the debts. The marks: *default*, *timed and cleared*, *NOT TIMED*, *NOT CLEARED*, *REFUSED AS A DEFAULT*,
+*EXPERIMENT*. A picture with *NOT CLEARED* in its file is for looking at, not for the library.
