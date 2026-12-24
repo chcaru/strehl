@@ -146,3 +146,44 @@ the restored picture, so one cannot stop between the last two.
 - Whether a clamp or merge of one's own, run three times, gives the restoration a fair measure. UNTRIED by anybody.
 - The time and disk of the slow door by tiles, and of a whole engine build. No figure exists.
 - Whether a rule can take a plane *out* at a place without halos (change 6): each size of detail reaches beyond it.
+
+## Second look, at 555de9426
+
+`L` now counts the lines of the revised text. Read only, as before.
+
+**The twenty changes.** Made: 1, 2, 3, 4, 5, 7, 8, 9, 10, 11 (in `tonight`, 31), 13, 15, 16, 17, 18, 20. Met in other
+words: 6 (another rule, `range`, now stands there, and L336 says what a vote of nothing does); 14 in part (see below); 12
+for the drawn claw. Not made, by the root's ruling: 12 for the changed engine, 19. I accept both. R5's shared cache is a
+harm to other pictures that undo would not show, and I had not seen it.
+
+**The sixty: 52 served, 8 by half, 0 not at all** (ARGUED, by the same judge). Of the eight gaps that were not admitted,
+all are admitted now, in a table of their own. 21 (`range`), 47 and 48 (M4) and 56 (S4) are served; 24, 25, 27 and 50 stay
+half. Of the other halves, 20 and 23 are served as well, by the doors at `planes` and `glints`. Still half: 12, 24, 25,
+27, 31, 50, 57, 60. 25 has its call (L448) and no build step.
+
+**The doors.** Honest now. The table at L254 says for each name from which step it opens, out and in, and L286 to 290 say
+what it costs, that an array breaks the restoration, and that the cure is untried. One gap is left: the slow door opens
+at S1, but what it makes goes in at `merged` only at S4. The text beside the example does not say so.
+
+**P2's test** covers two of the three faults that section 10 names: the lost step after many changes, and the lost list
+after a restart. It does not cover the third, the agent's undo that takes back *your* step. And the revision dropped the
+best line of the old test: one step out of twelve taken back, and the picture as if it had never been.
+
+**What the revision tightened.** Little. A judge that "refuses to score" (L294) is a new *no* where a mark would do. "It
+renders this photograph and nothing else" (L353) would keep a changed engine from a second beetle whose own recipe names
+it. M4 waits as a whole for S4 (L692), though only its brush needs it.
+
+**Still to change, seven sentences:**
+
+1. **L680, P2**, add: "The agent's undo never takes back your step. Step 7 of 12 is taken out, and the picture is the same
+   as if it had never been."
+2. **L294**, "and refuses to score what it helped to choose" → "and says so beside the score when it judges what it helped
+   to choose".
+3. **After L280, add:** "Until S4 such a merge goes back in as a `master`, which works today, without glint layer and
+   restoration."
+4. **L692**, "M4 on S4" → "in M4 the click and the walk on S1, the pointing on P2, and only the brush on S4".
+5. **L353**, "It renders this photograph and nothing else." → "It renders only a photograph whose recipe names it."
+6. **L675, S4**, "new shots in" → "new shots in, a second capture laid on the first (`onto=`)".
+7. **L662**, "46 are served and 14 by half" → "53 are served and 7 by half" (52 and 8 if change 6 is not made).
+
+**Verdict: FIT FOR THE OWNER once these stand.** Only 1 and 2 touch his own words; none needs another review.
