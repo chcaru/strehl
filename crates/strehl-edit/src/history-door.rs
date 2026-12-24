@@ -1,0 +1,195 @@
+//! One question to a history and its answer, as JSON: the door of the
+//! `strehl-history` program, and of whatever else is not written in Rust.
+use super::{Author, Done, Frozen, Hand, History, Other, Place, Say, Take, settings_from};
+use crate::{DevelopmentRecipe, GroundSpotsFile, KeyAreasFile, PlateFile, ReliefFile};
+use anyhow::{Context, Result, bail, ensure};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct Ask {
+    call: String,
+    /// The photograph's settings file, there or not: the history lies beside it.
+    edits: PathBuf,
+    by: Option<Author>,
+    /// What a history begins with, when there is no settings file.
+    begin: Option<Value>,
+    settings: Option<Value>,
+    name: String,
+    why: String,
+    on: u64,
+    seen: Option<u64>,
+    group: Option<u64>,
+    took: Option<u64>,
+    kind: String,
+    what: Value,
+    marks: Vec<String>,
+    place: Option<Place>,
+    files: Vec<PathBuf>,
+    number: Option<u64>,
+    steps: Vec<u64>,
+    step_name: Option<String>,
+    author: Option<String>,
+    since: Option<String>,
+    only: String,
+}
+
+/// The settings beside a photograph, read strictly: the settings file and the
+/// four files that lie with it. `None` when there is no settings file.
+pub fn read_settings(edits: &Path) -> Result<Option<DevelopmentRecipe>> {
+    fn beside<T: serde::de::DeserializeOwned>(path: &Path) -> Result<Option<T>> {
+        match std::fs::read(path) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            bytes => serde_json::from_slice(&bytes?)
+                .with_context(|| format!("reading {}", path.display()))
+                .map(Some),
+        }
+    }
+    let Some(mut recipe) = beside::<DevelopmentRecipe>(edits)? else {
+        return Ok(None);
+    };
+    if let Some(file) = beside::<GroundSpotsFile>(&crate::ground_spots_path(edits))? {
+        file.validate()?;
+        recipe.ground_spots = file.ground_spots;
+    }
+    if let Some(file) = beside::<ReliefFile>(&crate::relief_path(edits))? {
+        file.validate()?;
+        recipe.relief = file.relief;
+    }
+    if let Some(file) = beside::<PlateFile>(&crate::plate_path(edits))? {
+        file.validate()?;
+        recipe.plate = file.plate;
+    }
+    if let Some(file) = beside::<KeyAreasFile>(&crate::key_areas_path(edits))? {
+        file.validate()?;
+        file.give(&mut recipe);
+    }
+    recipe
+        .validate()
+        .with_context(|| format!("the settings in {}", edits.display()))?;
+    Ok(Some(recipe))
+}
+
+/// Answer one question. `person` says that a person asks: without it nobody
+/// signs as one.
+pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
+    let ask: Ask = serde_json::from_value(ask.clone()).context("the question")?;
+    ensure!(
+        !ask.edits.as_os_str().is_empty(),
+        "say which photograph, with edits"
+    );
+    let by = match &ask.by {
+        Some(by) => by.clone(),
+        None if person => Author::person("the person"),
+        None => Author::agent(""),
+    };
+    ensure!(
+        by.kind != Hand::Program,
+        "nobody signs as Strehl itself from here"
+    );
+    ensure!(
+        (by.kind == Hand::Person) == person,
+        "a person's step is signed with --person, and nothing else is"
+    );
+    let on_disk = read_settings(&ask.edits)?;
+    let mut history = match History::open(&ask.edits)? {
+        Some(history) => history,
+        // A look begins nothing.
+        None if matches!(ask.call.as_str(), "report" | "settings") => {
+            return Ok(json!({"none": true}));
+        }
+        None => {
+            let begin = match (&on_disk, &ask.begin) {
+                (Some(recipe), _) => recipe.clone(),
+                (None, Some(begin)) => settings_from(begin)?,
+                (None, None) => DevelopmentRecipe::default(),
+            };
+            History::begin(&ask.edits, &begin)?
+        }
+    };
+    // What another Strehl changed meanwhile comes first.
+    let found = match &on_disk {
+        Some(recipe) if history.read_only().is_none() => history.found(recipe)?,
+        _ => None,
+    };
+    let say = Say {
+        name: ask.name.clone(),
+        why: ask.why.clone(),
+        on: ask.on,
+        seen: ask.seen,
+        group: ask.group,
+        took: ask.took,
+    };
+    let other = |history: &History| -> Result<Other> {
+        Ok(Other {
+            kind: ask.kind.clone(),
+            what: ask.what.clone(),
+            marks: ask.marks.clone(),
+            reaches: ask.place.clone(),
+            files: ask
+                .files
+                .iter()
+                .map(|f| history.freeze(f))
+                .collect::<Result<Vec<Frozen>>>()?,
+        })
+    };
+    let take = Take {
+        number: ask.number,
+        name: ask.step_name.clone(),
+        author: ask.author.clone(),
+        since: ask.since.clone(),
+        why: ask.why.clone(),
+        on: ask.on,
+    };
+    let done: Done = match ask.call.as_str() {
+        "begin" | "settings" => Done {
+            same: true,
+            ..Done::default()
+        },
+        "report" => {
+            let mut report = history.report(ask.on)?;
+            report["found"] = json!(found);
+            return Ok(report);
+        }
+        "version" => {
+            let settings = super::whole_settings(&history.version(&ask.name)?)?;
+            return Ok(json!({"settings": settings, "last": history.last(), "found": found}));
+        }
+        "step" => {
+            let settings = ask.settings.as_ref().context("a step needs its settings")?;
+            history.step(&by, &settings_from(settings)?, &say)?
+        }
+        "record" => {
+            let other = other(&history)?;
+            history.record(&by, &other, &say)?
+        }
+        "try" => {
+            let other = other(&history)?;
+            history.tried(&by, &other, &say)?
+        }
+        "undo" => history.undo(&by, &take)?,
+        "redo" => history.redo(&by, ask.on)?,
+        "keep" => history.keep(&by, &ask.name, &say)?,
+        "branch" => history.branch(&by, &ask.name)?.1,
+        "hold" => history.hold(&by, ask.place.clone(), &ask.steps, &say)?,
+        "let go" => history.let_go(&by, &say)?,
+        "limit" => history.limit(&by, &ask.only, ask.place.clone(), &say)?,
+        other => bail!("no question is called \u{201c}{other}\u{201d}"),
+    };
+    let on = match ask.call.as_str() {
+        "branch" => done.lines[0],
+        _ => ask.on,
+    };
+    let (offered, beyond) = history.offered(on)?;
+    Ok(json!({
+        "done": done,
+        "last": history.last(),
+        "found": found,
+        "read_only": history.read_only(),
+        "settings": super::whole_settings(&history.settings(on)?)?,
+        "offered": super::whole_settings(&offered)?,
+        "beyond": beyond,
+    }))
+}
