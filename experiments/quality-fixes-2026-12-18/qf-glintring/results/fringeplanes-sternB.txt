@@ -1,0 +1,2 @@
+sternB both NEW {'places': 462, 'read': 30, 'distance': {'default': 0.0658000037074089, 'ring': 0.066600002348423, 'off': 0.07360000163316727, 'rim': 0.05950000137090683, 'both': 0.059700001031160355}, 'nearer': 0.733, 'plane_has_it': 0.733, 'chance': 0.333}
+sternB both GONE {'places': 1140, 'read': 30, 'distance': {'default': 0.05689999833703041, 'ring': 0.056299999356269836, 'off': 0.06319999694824219, 'rim': 0.05310000106692314, 'both': 0.05169999971985817}, 'nearer': 0.733, 'plane_has_it': 0.667, 'chance': 0.083}

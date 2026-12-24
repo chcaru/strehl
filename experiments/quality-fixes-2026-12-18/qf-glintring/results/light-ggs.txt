@@ -1,0 +1,5 @@
+ggs-off                7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 2.87 px
+ring-ggs               7 px R x1.021 G x1.003 B x1.192; 15 px R x1.024 G x1.055 B x1.024; 31 px R x1.034 G x1.043 B x1.028 ; size 2.87 px
+rim-ggs                7 px R x0.955 G x1.010 B x0.006; 15 px R x0.981 G x1.006 B x0.854; 31 px R x0.996 G x1.003 B x0.980 ; size 2.87 px
+both-ggs               7 px R x0.962 G x1.018 B x-0.171; 15 px R x1.000 G x1.063 B x0.839; 31 px R x1.030 G x1.046 B x1.005 ; size 2.87 px
+off-ggs                7 px R x0.996 G x0.819 B x1.663; 15 px R x0.945 G x0.834 B x0.707; 31 px R x0.780 G x0.720 B x0.780 ; size 3.68 px

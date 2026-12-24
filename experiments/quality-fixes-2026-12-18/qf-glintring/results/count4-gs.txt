@@ -1,0 +1,10 @@
+default squares 92 of 10100 [8.0, 10.0, 12.0]
+ring squares 3 of 10100 [8.4, 10.0, 13.2]
+rim squares 98 of 10100 [8.0, 10.0, 12.599999999999994]
+both squares 3 of 10100 [8.0, 8.0, 9.6]
+off squares 52 of 10100 [8.100000000000001, 10.0, 12.0]
+C:/strehl-scratch/impl/restack/green-scarab/master.tiff glints 12925 outlined 135
+G:\strehl-work\qf-glintring\out\ring-gs\master.tiff glints 13375 outlined 134
+G:\strehl-work\qf-glintring\out\rim-gs\master.tiff glints 12930 outlined 16
+G:\strehl-work\qf-glintring\out\both-gs\master.tiff glints 13374 outlined 19
+G:\strehl-work\qf-glintring\out\off-gs\master.tiff glints 9301 outlined 9

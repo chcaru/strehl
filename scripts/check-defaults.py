@@ -2603,6 +2603,17 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Points the byte-freeze net at the corpus. Test infrastructure.",
     ),
+    "STREHL_FOURSHOT_CAPTURES": Declared(
+        kind="control",
+        default="unset (D:\\StrehlCaptures, if it is there)",
+        verified="code",
+        evidence=(
+            "crates/strehl-cli/tests/byte-freeze.rs capture_library(): `std::env::var_os(FOURSHOT_ENV)` "
+            "None -> DEFAULT_FOURSHOT_LIBRARY; no directory there -> the four-shot rows are skipped "
+            "loudly, or fail under STREHL_FREEZE_REQUIRE=1."
+        ),
+        note="Points the byte-freeze net's four-shot rows at their captures. Test infrastructure.",
+    ),
     "STREHL_FREEZE_REQUIRE": Declared(
         kind="control",
         default="unset (a missing corpus SKIPS)",
@@ -4154,7 +4165,11 @@ REGISTRY: dict[str, Declared] = {
         ),
         note=(
             "gs3b (experiments/software-round-2026-12-07/gs3b.md): `min` is the first build's "
-            "ring; `layer` lifts a veil in the ring (body level x1.4-1.7 on the scarab)."
+            "ring. Its note that `layer` lifts a veil in the ring (body level x1.4-1.7 on the "
+            "scarab) was for an earlier layer. Today's, MEASURED by the review of 2026-12-24 "
+            "(reviews/qf-glintring.md section 3, veil.py; six stacks): the level of the ring's zone "
+            "rises by 1 to 7 % at the median; against the glint's own plane it goes from 0.91-0.97 "
+            "to 0.95-0.99 on five stacks and from 1.02 to 1.11 on the green scarab, a small veil."
         ),
     ),
     "STREHL_GLINT_LAYER_RING_SIGMA": Declared(
@@ -4167,6 +4182,21 @@ REGISTRY: dict[str, Declared] = {
             "RING_SIGMA = 0.6); 0.5 to 8 accepted. The ring's low-pass sigma."
         ),
         note="gs3b arm: 2 leaves dark rims around compacted glints on the scarab pronotum.",
+    ),
+    "STREHL_GLINT_LAYER_RIM": Declared(
+        kind="control",
+        default="off (red and blue smoothed against the cut green)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): word_env(RIM_ENV), off or measured. `measured` -> "
+            "smooth_chroma keeps the layer's red and blue as measured to 1 px of a sample "
+            "RESTORE=split cut, back to the smoothed values by 3 px. Read only with RESTORE=split."
+        ),
+        note=(
+            "Candidate, off until reviewed and timed (rule 51). Lanes qf-glintsquares, qf-glintring: removes the pale outline round bright glints of four-shot stacks; "
+            "experiments/quality-fixes-2026-12-18/qf-glintsquares.md."
+        ),
     ),
     "STREHL_GLINT_LAYER_SPLIT_CAP": Declared(
         kind="control",

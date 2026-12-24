@@ -1,0 +1,7 @@
+gs sites 1095 used 1090 colour fit left [[0.977, 0.982, 0.952], [1.008, 1.005, 1.0], [1.053, 1.049, 1.069]]
+default    all               1090 light [1.006, 1.015, 1.013] +-0.005 RB [1.015, 1.05] width 1.036 ring [-0.0042, 0.0002, -0.001, -0.0012, -0.0015, -0.0017] nearer None dist None
+default    clip in the base   400 light [1.01, 1.005, 0.998] +-0.008 RB [0.987, 1.018] width 1.0 ring [-0.0116, -0.004, -0.003, -0.0026, -0.0022, -0.0021] nearer None dist None
+default    do not             690 light [1.004, 1.019, 1.019] +-0.006 RB [1.028, 1.05] width 1.053 ring [0.0006, 0.0018, 0.0008, -0.0004, -0.0009, -0.0013] nearer None dist None
+light plan all               1090 light [1.004, 1.016, 1.02] +-0.005 RB [1.015, 1.05] width 1.035 ring [0.0175, 0.0136, 0.0072, 0.0029, -0.0005, -0.0027] nearer 0.316 dist 1.591
+light plan clip in the base   400 light [1.008, 1.004, 0.996] +-0.008 RB [0.987, 1.018] width 1.0 ring [0.0067, 0.0062, 0.0024, -0.0007, -0.0036, -0.0055] nearer 0.497 dist 1.212
+light plan do not             690 light [1.002, 1.021, 1.032] +-0.006 RB [1.028, 1.05] width 1.05 ring [0.023, 0.0169, 0.0101, 0.0052, 0.0011, -0.0015] nearer 0.21 dist 1.828

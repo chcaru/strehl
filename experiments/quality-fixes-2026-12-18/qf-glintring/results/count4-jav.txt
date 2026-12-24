@@ -1,0 +1,10 @@
+default squares 16 of 6835 [8.0, 9.0, 12.5]
+ring squares 4 of 6835 [8.0, 8.0, 9.4]
+rim squares 14 of 6835 [8.0, 10.0, 13.0]
+both squares 2 of 6835 [8.1, 8.5, 8.9]
+off squares 9 of 6835 [8.8, 11.0, 13.0]
+C:/strehl-scratch/impl/qf-hazerule/runs/u-p1/master.tiff glints 4757 outlined 24
+G:\strehl-work\qf-glintring\out\ring-jav\master.tiff glints 4716 outlined 22
+G:\strehl-work\qf-glintring\out\rim-jav\master.tiff glints 4788 outlined 4
+G:\strehl-work\qf-glintring\out\both-jav\master.tiff glints 4743 outlined 5
+G:\strehl-work\qf-glintring\out\off-jav\master.tiff glints 4275 outlined 0

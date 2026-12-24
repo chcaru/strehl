@@ -1,0 +1,32 @@
+strehl-warpmap 1
+# a warp sidecar: per-frame placements, reference -> frame.
+# `a_re a_im b_re b_im` are f64 bit patterns; the trailing
+# decimals are a human aid and are NOT parsed.
+stack-name stack-1796648455445-2293
+stack-digest 03dbef57b6aa3dc6
+frames 16
+plane 4752x3168
+reference 8
+strategy S3-ba-unit-measured-component-v1
+resampler catmull-rom
+heldout-px none
+cycle-floor-px 3fc488376d747265 # 0.1604
+note strehl align, M86b, spans [1, 2, 4, 8, 16, 32, 64, 96, 128]
+# idx state a_re a_im b_re b_im | scale-1, rot, dx, dy
+0 placed 3feff979836b406a bed087655381dd2b bfc7304927701276 bff0cf92afa6b86f # g=-7.965501e-4 rot=-3.940794e-6 dx=-0.1812 dy=-1.0507
+1 placed 3feffa59b2dcc6e8 bee684a94f8fc1c4 bfb579f9502d419d bfea64e73f2d4f0e # g=-6.896502e-4 rot=-1.073752e-5 dx=-0.0839 dy=-0.8248
+2 placed 3feffb3c4e6065c2 beebb147a73b6f3d bf926e256f86b0b0 bfe43ca9b0049e87 # g=-5.815953e-4 rot=-1.320481e-5 dx=-0.0180 dy=-0.6324
+3 placed 3feffc0cf2eb3b9e becb71a51e24acf5 bf90db99f0594770 bfd9585da3bab9b6 # g=-4.821067e-4 rot=-3.271571e-6 dx=-0.0165 dy=-0.3960
+4 placed 3feffce9c8339ff8 bed621c62d62dabc 3f93ad632cb39d88 bfd05686d18ff22c # g=-3.768053e-4 rot=-5.276663e-6 dx=+0.0192 dy=-0.2553
+5 placed 3feffdd08c8cae89 bee718f5661a3b7e 3f79530151103d60 bfd1e4fb5a2524a6 # g=-2.667670e-4 rot=-1.101374e-5 dx=+0.0062 dy=-0.2796
+6 placed 3feffea03f72af76 bee8742e8277904c 3f978c75b195ab08 bfc3178dc6b3d920 # g=-1.677285e-4 rot=-1.166050e-5 dx=+0.0230 dy=-0.1492
+7 placed 3fefff3757f24928 bee73dd6deefccbc 3f965d6d14df8098 bfb48b3523168f20 # g=-9.568046e-5 rot=-1.108244e-5 dx=+0.0218 dy=-0.0802
+8 placed 3fefffffffffffff 3b90000000000000 3c80000000000000 3cb0000000000000 # g=-1.110223e-16 rot=+8.470329e-22 dx=+0.0000 dy=+0.0000
+9 placed 3ff00072114fa2c9 3ede72f050664cc9 3fb02809f8bf52e8 3fcd000576f3f2d0 # g=+1.087834e-4 rot=+7.259602e-6 dx=+0.0631 dy=+0.2266
+10 placed 3ff000dd2b926811 3eed39709a924d2c 3fb9fc09fc9e775a 3fd159dd7bdec584 # g=+2.109243e-4 rot=+1.393527e-5 dx=+0.1015 dy=+0.2711
+11 placed 3ff00130db16a9bf 3ef44c2187b6cb41 3fc109bbbad0d93c 3fd09863a4fc8a0c # g=+2.907332e-4 rot=+1.935710e-5 dx=+0.1331 dy=+0.2593
+12 placed 3ff00197fc66a090 3f003dab755340e6 3fc4c25ef982710c 3fdb7e06c6fcc7a4 # g=+3.890857e-4 rot=+3.097705e-5 dx=+0.1622 dy=+0.4296
+13 placed 3ff0020940aae3c7 3f07527962a158f6 3fc3762e88737a89 3fe445bf0a8d3516 # g=+4.971052e-4 rot=+4.448350e-5 dx=+0.1520 dy=+0.6335
+14 placed 3ff00271baa36fbc 3f0c82937ebf41a5 3fc65b1d0989fc10 3fe749805fe0ca60 # g=+5.967417e-4 rot=+5.437863e-5 dx=+0.1747 dy=+0.7277
+15 placed 3ff002d5e8282b84 3f10b34f534b432b 3fcd20d0ba56faa1 3feb667d3d9afbaa # g=+6.922787e-4 rot=+6.370708e-5 dx=+0.2276 dy=+0.8563
+end 16

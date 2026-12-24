@@ -1,0 +1,5 @@
+B                      7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 3.19 px
+ring-sternB            7 px R x1.007 G x1.002 B x1.002; 15 px R x1.026 G x1.021 B x1.022; 31 px R x1.021 G x1.026 B x1.027 ; size 3.19 px
+rim-sternB             7 px R x0.811 G x1.003 B x0.990; 15 px R x0.880 G x1.003 B x0.990; 31 px R x0.910 G x1.002 B x0.992 ; size 3.19 px
+both-sternB            7 px R x0.811 G x1.005 B x0.990; 15 px R x0.897 G x1.024 B x1.010; 31 px R x0.926 G x1.029 B x1.019 ; size 3.19 px
+off-sternB             7 px R x1.166 G x0.833 B x0.882; 15 px R x0.943 G x0.874 B x0.890; 31 px R x0.969 G x0.913 B x0.926 ; size 3.39 px

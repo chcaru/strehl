@@ -1,0 +1,81 @@
+Running unittests src\lib.rs (G:\strehl-work\qf-glintring\target\debug\deps\strehl_cli-8960bfd6eab8b6d3.exe)
+test merge_cmd::gatefloor::native_green_probe_independent_tests::independent_green_probe_controls ... FAILED
+test merge_cmd::gatefloor::native_parallel_writeback_independent_tests::independent_parallel_writeback_controls ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_gate_and_child_semantics ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_plan_and_actual_confidence_reread ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_relocated_chain_and_live_corruption ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_source_observer_and_second_file_read ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_actual_plan_controls ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_bounded_json_paths_aliases ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_ledger_changed_input ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_settings_geometry ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_source_rails_and_fault ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_manifest_semantics ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_manifest_schema_tuple_controls ... FAILED
+test result: FAILED. 767 passed; 13 failed; 38 ignored; 0 measured; 0 filtered out; finished in 131.61s
+Running unittests src\main.rs (G:\strehl-work\qf-glintring\target\debug\deps\strehl-f1009bb280c29a7d.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running unittests src\bin\strehl-common-input.rs (G:\strehl-work\qf-glintring\target\debug\deps\strehl_common_input-e0ed6ade248a9a04.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\build-identity-at-start.rs (G:\strehl-work\qf-glintring\target\debug\deps\build_identity_at_start-bc61da0d379b7561.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+Running tests\byte-freeze.rs (G:\strehl-work\qf-glintring\target\debug\deps\byte_freeze-11e7fd782350338f.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 635.14s
+Running tests\windows-first-default.rs (G:\strehl-work\qf-glintring\target\debug\deps\windows_first_default-4d5496dbebc6fd15.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running unittests src\lib.rs (G:\strehl-work\qf-glintring\target\debug\deps\strehl_core-fe5c5da1086ab652.exe)
+test result: ok. 963 passed; 0 failed; 13 ignored; 0 measured; 0 filtered out; finished in 205.66s
+Running tests\sampler-boundary.rs (G:\strehl-work\qf-glintring\target\debug\deps\sampler_boundary-41031df0e8443eb7.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running unittests ..\..\experiments\multi-stack-2026-10-28\completion\sr\affine-regression-controls.rs (G:\strehl-work\qf-glintring\target\debug\examples\session_reconstruction_affine_controls-c75bbb0eb73fad1b.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+Running unittests ..\..\experiments\multi-stack-2026-10-28\completion\sr\controls.rs (G:\strehl-work\qf-glintring\target\debug\examples\session_reconstruction_controls-fe2ae919c42e75e0.exe)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+Running unittests ..\..\experiments\multi-stack-2026-10-28\completion\sr\geometry-lowpass-controls.rs (G:\strehl-work\qf-glintring\target\debug\examples\session_reconstruction_geometry_lowpass_controls-14335f6da070150b.exe)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.93s
+Running unittests ..\..\experiments\multi-stack-2026-10-28\completion\sr\geometry-signal-commission-controls.rs (G:\strehl-work\qf-glintring\target\debug\examples\session_reconstruction_geometry_signal_commission_controls-a99b9e0e4304f105.exe)
+test result: ok. 79 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.21s
+Running unittests ..\..\experiments\multi-stack-2026-10-28\completion\sr\guarded-global-chart-controls.rs (G:\strehl-work\qf-glintring\target\debug\examples\session_reconstruction_global_controls-78aeb210eb705998.exe)
+test result: ok. 71 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.56s
+Running unittests ..\..\experiments\multi-stack-2026-10-28\completion\sr\measured-trajectory-controls.rs (G:\strehl-work\qf-glintring\target\debug\examples\session_reconstruction_measured_trajectory_controls-51dcfd5b3a887a7d.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+Running unittests ..\..\experiments\multi-stack-2026-10-28\completion\sr\local-registration-controls.rs (G:\strehl-work\qf-glintring\target\debug\examples\session_reconstruction_registration_controls-f0e84b448edad6f3.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+Running unittests ..\..\experiments\multi-stack-2026-10-28\completion\sr\local-registration-graph-controls.rs (G:\strehl-work\qf-glintring\target\debug\examples\session_reconstruction_registration_graph_controls-33f66c33943c8aaa.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running unittests src\lib.rs (G:\strehl-work\qf-glintring\target\debug\deps\strehl_gpu-19d89f7459e9cd53.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+Running tests\convolve.rs (G:\strehl-work\qf-glintring\target\debug\deps\convolve-3c5c1e76336e87c4.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\convolve-lost.rs (G:\strehl-work\qf-glintring\target\debug\deps\convolve_lost-724e64575606dae9.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\fold.rs (G:\strehl-work\qf-glintring\target\debug\deps\fold-2aa440ef215a6066.exe)
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\fold-lost.rs (G:\strehl-work\qf-glintring\target\debug\deps\fold_lost-f9962cdc4af67b4b.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\graphics-error.rs (G:\strehl-work\qf-glintring\target\debug\deps\graphics_error-933f2a3f4466ea9a.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\group-check.rs (G:\strehl-work\qf-glintring\target\debug\deps\group_check-623ede5566570e67.exe)
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\group-check-faults.rs (G:\strehl-work\qf-glintring\target\debug\deps\group_check_faults-9242425e5b0f2a5c.exe)
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\group-check-lost.rs (G:\strehl-work\qf-glintring\target\debug\deps\group_check_lost-18468c5cb88f4cc8.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\probe-noise.rs (G:\strehl-work\qf-glintring\target\debug\deps\probe_noise-02646e6ee9353483.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\probe-sums.rs (G:\strehl-work\qf-glintring\target\debug\deps\probe_sums-91e0c47452222613.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\relative-evidence-fuzz.rs (G:\strehl-work\qf-glintring\target\debug\deps\relative_evidence_fuzz-6f84a86e8dd0fefa.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\room.rs (G:\strehl-work\qf-glintring\target\debug\deps\room-80523cfc45a5f889.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\screen-census.rs (G:\strehl-work\qf-glintring\target\debug\deps\screen_census-01391826c4d291c7.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\self-test.rs (G:\strehl-work\qf-glintring\target\debug\deps\self_test-7a7906b56af58b0b.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\support.rs (G:\strehl-work\qf-glintring\target\debug\deps\support-1cdc309b05394c10.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests\timing.rs (G:\strehl-work\qf-glintring\target\debug\deps\timing-e8efd24c17db1ad6.exe)
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

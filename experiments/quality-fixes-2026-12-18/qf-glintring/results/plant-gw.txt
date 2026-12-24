@@ -1,0 +1,7 @@
+gw sites 274 used 274 colour fit left [[0.981, 0.996, 0.994], [0.999, 1.002, 1.002], [1.02, 1.011, 1.011]]
+default    all                274 light [1.012, 1.002, 0.981] +-0.008 RB [1.035, 1.045] width 1.0 ring [-0.0089, -0.0051, -0.0094, -0.0056, -0.0049, -0.0019] nearer None dist None
+default    clip in the base    66 light [1.022, 1.011, 0.992] +-0.024 RB [0.985, 1.0] width 0.98 ring [-0.0081, 0.0002, -0.0076, 0.0002, 0.0037, 0.005] nearer None dist None
+default    do not             208 light [1.012, 1.002, 0.98] +-0.006 RB [1.087, 1.059] width 1.0 ring [-0.0089, -0.006, -0.0094, -0.0076, -0.0058, -0.0033] nearer None dist None
+light plan all                274 light [1.014, 1.024, 1.015] +-0.008 RB [1.036, 1.046] width 1.0 ring [0.0162, 0.0124, 0.0032, 0.0021, 0.0002, 0.001] nearer 0.485 dist 1.089
+light plan clip in the base    66 light [1.022, 1.027, 1.022] +-0.025 RB [0.985, 1.0] width 0.98 ring [0.0131, 0.0156, 0.0023, 0.0053, 0.0038, 0.005] nearer 0.455 dist 1.055
+light plan do not             208 light [1.013, 1.024, 1.015] +-0.006 RB [1.087, 1.059] width 1.0 ring [0.0173, 0.0122, 0.0034, 0.0008, -0.0004, 0.0005] nearer 0.495 dist 1.094

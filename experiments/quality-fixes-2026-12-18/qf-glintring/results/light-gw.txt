@@ -1,0 +1,5 @@
+glitter-weevil         7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 3.39 px
+ring-gw                7 px R x1.000 G x1.001 B x1.002; 15 px R x1.004 G x1.016 B x1.012; 31 px R x1.007 G x1.015 B x1.010 ; size 3.39 px
+rim-gw                 7 px R x0.912 G x1.006 B x0.990; 15 px R x0.930 G x1.003 B x0.996; 31 px R x0.964 G x1.002 B x0.999 ; size 3.39 px
+both-gw                7 px R x0.910 G x1.007 B x0.991; 15 px R x0.934 G x1.020 B x1.008; 31 px R x0.972 G x1.017 B x1.009 ; size 3.39 px
+off-gw                 7 px R x0.981 G x0.991 B x1.021; 15 px R x0.961 G x0.994 B x1.014; 31 px R x0.988 G x0.998 B x1.006 ; size 3.57 px

@@ -1,0 +1,7 @@
+sternB sites 2454 used 2453 colour fit left [[0.966, 0.986, 0.979], [1.012, 1.005, 1.009], [1.077, 1.031, 1.056]]
+default    all               2453 light [1.007, 1.022, 1.023] +-0.002 RB [1.112, 1.086] width 1.0 ring [0.0001, 0.0024, 0.0007, 0.0013, 0.0006, 0.0008] nearer None dist None
+default    clip in the base   310 light [1.002, 1.013, 1.011] +-0.004 RB [1.037, 1.093] width 1.0 ring [-0.0137, -0.0056, -0.0048, -0.0029, -0.0023, -0.0013] nearer None dist None
+default    do not            2143 light [1.009, 1.024, 1.026] +-0.002 RB [1.117, 1.085] width 1.0 ring [0.0016, 0.0035, 0.0017, 0.0022, 0.0012, 0.0012] nearer None dist None
+light plan all               2453 light [1.006, 1.022, 1.03] +-0.002 RB [1.112, 1.086] width 1.0 ring [0.0219, 0.0163, 0.0093, 0.0057, 0.0018, 0.0001] nearer 0.157 dist 1.897
+light plan clip in the base   310 light [1.001, 1.01, 1.009] +-0.004 RB [1.038, 1.093] width 1.0 ring [0.0063, 0.0058, 0.0012, -0.0011, -0.0034, -0.0039] nearer 0.516 dist 0.954
+light plan do not            2143 light [1.007, 1.024, 1.034] +-0.002 RB [1.117, 1.085] width 1.0 ring [0.0237, 0.018, 0.0105, 0.0071, 0.0027, 0.0009] nearer 0.105 dist 2.05

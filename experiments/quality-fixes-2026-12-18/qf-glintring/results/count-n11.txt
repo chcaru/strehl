@@ -1,0 +1,6 @@
+default squares 6 of 835 [8.5, 10.0, 11.0]
+ring squares 0 of 835 None
+off squares 0 of 835 None
+C:/strehl-scratch/impl/qf-review-hazerule/runs/may-u-n11/master.tiff glints 913 outlined 43
+G:\strehl-work\qf-glintring\out\ring-n11\master.tiff glints 921 outlined 30
+G:\strehl-work\qf-glintring\out\off-n11\master.tiff glints 797 outlined 1

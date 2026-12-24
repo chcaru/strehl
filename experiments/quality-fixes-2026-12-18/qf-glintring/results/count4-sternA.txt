@@ -1,0 +1,10 @@
+default squares 114 of 22942 [8.0, 10.0, 14.0]
+ring squares 5 of 22942 [9.4, 10.0, 12.0]
+rim squares 101 of 22942 [8.0, 10.0, 14.0]
+both squares 4 of 22942 [9.3, 10.0, 10.0]
+off squares 46 of 22942 [8.0, 10.0, 12.0]
+C:/strehl-scratch/impl/qf-sternocera/stage-c/out/A/master.tiff glints 12700 outlined 92
+C:\strehl-scratch\impl\qf-review-sternocera\out\Aring\master.tiff glints 12412 outlined 91
+G:\strehl-work\qf-glintring\out\rim-sternA\master.tiff glints 12629 outlined 40
+G:\strehl-work\qf-glintring\out\both-sternA\master.tiff glints 12305 outlined 35
+C:\strehl-scratch\impl\qf-sternocera\stage-c\out\Anolayer\master.tiff glints 11802 outlined 12

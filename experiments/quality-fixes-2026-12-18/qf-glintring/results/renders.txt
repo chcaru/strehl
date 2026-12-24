@@ -1,0 +1,57 @@
+ring-dfly dfly {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-glintring/dump/dfly'} exit 0 master a42dec8a55330487aedf9502617e6aa3d5d8ff256ddfa663353c23d85e41776e input-unchanged True lowest-gb 22.8 peak-gb 31.0 
+ring-sternB sternB {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-glintring/dump/sternB'} exit 0 master 52aef3f1f9105e7b4eaced91f17900809478f88e28dabc21e33ac3a854ae0d93 input-unchanged True lowest-gb 21.1 peak-gb 31.9 
+ring-jav jav {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-glintring/dump/jav'} exit 0 master 7c9c67c0a3503cb2ef52f25ee7f94e20a0a18483448a0daf9007be6ddf51f967 input-unchanged True lowest-gb 23.8 peak-gb 30.7 
+dev-dfly-default run exit 0  lowest-gb 36.2 peak-gb 1.9
+ring-ggs ggs {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-glintring/dump/ggs'} exit 0 master e328cdadfd82ae237bf0fd81a280ec51a9fd1f6c7117efcdab29c9380ed3c809 input-unchanged True lowest-gb 18.8 peak-gb 31.0 
+dev-dfly-ring run exit 0  lowest-gb 31.6 peak-gb 1.9
+ring-gs gs {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-glintring/dump/gs'} exit 0 master 9df55ba9dc5225602c4b539e88c72cf81fc4f45839e23c919c73a92b3e337b3c input-unchanged True lowest-gb 23.7 peak-gb 31.6 
+dev-sternA-default run exit 0  lowest-gb 32.5 peak-gb 1.9
+ring-n11 n11 {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-glintring/dump/n11'} exit 0 master a35e9a38079bd1b50779a6027ed90d3e4058df14c78bea39a81f57b413b033e2 input-unchanged True lowest-gb 24.0 peak-gb 33.1 
+dev-sternA-ring run exit 0  lowest-gb 37.8 peak-gb 2.0
+ring-gw gw {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-glintring/dump/gw'} exit 0 master 61d455141608c2d5539d53a241a69d5cf65585f7c36a9a45370f68932da8ee2c input-unchanged True lowest-gb 35.2 peak-gb 24.8 
+dev-sternB-default run exit 0  lowest-gb 42.8 peak-gb 2.0
+ring-jav2 jav2 {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-glintring/dump/jav2'} exit 0 master 03d10cb59052179c872124131cf6270bbb2f18730d4aba2631bf6be8b0f143f5 input-unchanged True lowest-gb 29.4 peak-gb 33.3 
+dev-sternB-ring run exit 0  lowest-gb 43.1 peak-gb 2.0
+off-dfly dfly {'STREHL_GLINT_LAYER': 'off'} exit 0 master 95d4b6ff7ce284279c6f4f9e11775dcf35b99dae4d83add2a6990684c458fd3b input-unchanged True lowest-gb 30.2 peak-gb 30.2 
+test-glint-good run exit 101  lowest-gb 42.9 peak-gb 0.4
+batch ended at test-glint-good
+off-jav jav {'STREHL_GLINT_LAYER': 'off'} exit 0 master 3ecaf3044adea01c6539dc8835c147f6204971c69dcb43171fa037f4cb5c4027 input-unchanged True lowest-gb 22.1 peak-gb 30.1 
+unset-n11 n11 {} exit 0 master cc01f466981193a72beefe9b1bc8e2d6f895d75e03d54722d7f398509c23e678 input-unchanged True lowest-gb 26.9 peak-gb 34.1 
+off-gs gs {'STREHL_GLINT_LAYER': 'off'} exit 0 master 91ac708533a167af2548d0c0eb42f73ceb8dc9b71619d4c957f01819c3773cb2 input-unchanged True lowest-gb 28.2 peak-gb 30.9 
+unset-gs gs {} exit 0 master af2f8af5f54051326fec1794dfd5697a6154a0684bcd4ec39ccf941246edea74 input-unchanged True lowest-gb 28.3 peak-gb 31.6 
+off-n11 n11 {'STREHL_GLINT_LAYER': 'off'} exit 0 master ffa551aaa54ed595d878ff3fe7a0a038af3d4eea00c18f31fda1565d66284081 input-unchanged True lowest-gb 29.0 peak-gb 32.5 
+unset-dfly dfly {} exit 0 master 754588422a1482eb3f37b637b36a77a9d8e791e3b22342b0ddbbfee2314fe308 input-unchanged True lowest-gb 23.5 peak-gb 31.2 
+off-ggs ggs {'STREHL_GLINT_LAYER': 'off'} exit 0 master 84671347b89af2294933786729cb259fd82b383c9f89a43e4a2793c32522f155 input-unchanged True lowest-gb 26.6 peak-gb 30.4 
+rim-sternA sternA {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master dfa8f1b39b1e7b65938c388ed40cfecb46d07834b27663bff97ff222d2b0d020 input-unchanged True lowest-gb 17.9 peak-gb 31.7 
+off-gw gw {'STREHL_GLINT_LAYER': 'off'} exit 0 master 97ea255ffc46283970e371934e38ccbae06c9e3b687eb8d5b9f4f7ad2809f36a input-unchanged True lowest-gb 33.3 peak-gb 23.9 
+both-sternA sternA {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master 3a27dac4679be28ccc187ec9807c7ee5dda47634bd13de010930466863e0756f input-unchanged True lowest-gb 23.7 peak-gb 31.4 
+off-sternB sternB {'STREHL_GLINT_LAYER': 'off'} exit 0 master 5dca3f86123ab7558767598eb4c472c69ca55751091d3c94ea7050539e434821 input-unchanged True lowest-gb 19.7 peak-gb 31.4 
+test-glint-good run exit 0  lowest-gb 41.8 peak-gb 0.3
+dev-jav-default run exit 0  lowest-gb 37.8 peak-gb 1.9
+test-mut-host run exit 0  lowest-gb 40.7 peak-gb 0.4
+dev-jav-ring run exit 0  lowest-gb 41.3 peak-gb 2.0
+test-mut-device run exit 0  lowest-gb 39.9 peak-gb 0.4
+dev-ggs-default run exit 0  lowest-gb 38.2 peak-gb 1.8
+rim-dfly dfly {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master 03e2a2fa1980fc2197211e6227805f66713d91c931895b5701f07a22918ae6b4 input-unchanged True lowest-gb 27.7 peak-gb 31.3 
+dev-ggs-ring run exit 0  lowest-gb 42.2 peak-gb 1.8
+both-dfly dfly {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master 638001bed3d3d13093fc1251aea6eab5aed36fa6a0ca3da24ce8aed0f140856a input-unchanged True lowest-gb 30.3 peak-gb 31.3 
+dev-gs-default run exit 0  lowest-gb 40.9 peak-gb 1.8
+rim-n11 n11 {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master a9d66d0356d54b5d5cfa2f98e9d8bca56672b08ff4e9a64254fb8cbd87c88ba1 input-unchanged True lowest-gb 30.1 peak-gb 33.8 
+dev-gs-ring run exit 0  lowest-gb 44.6 peak-gb 1.8
+both-n11 n11 {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master 5054bcfe3bd29770c37093fee3e2c36d1cc6bf11c271a0e492fddf3d05ed5c12 input-unchanged True lowest-gb 29.1 peak-gb 34.1 
+dev-n11-default run exit 0  lowest-gb 43.4 peak-gb 1.9
+rim-gs gs {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master d6056002b728cc55233f3047c0ca48d9129b5546ee29e188fb9f9fe8eab5991c input-unchanged True lowest-gb 23.2 peak-gb 31.6 
+ring2-sternA sternA {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_DUMP': 'G:/strehl-work/qf-glintring/dump/sternA'} exit 0 master 8cef5c861cfb72a01bb580be39d89a52d39551eacdfc30202ad31c12354c1f97 input-unchanged True lowest-gb 26.0 peak-gb 31.3 
+both-gs gs {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master 34faa4e138e2efe06c54104baf30afdb296a495ae4d145c54033b6afc0f0190a input-unchanged True lowest-gb 10.7 peak-gb 31.8 
+devs-1 run exit 0  lowest-gb 22.2 peak-gb 1.9
+rim-ggs ggs {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master e0291a3377ceecb9a6bd8190f49696f9cbf4bd7a29554abe9f44cc3416a81f49 input-unchanged True lowest-gb 15.4 peak-gb 31.2 
+both-sternB sternB {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master 16f5d3b664dc246e839d39f1a126b1d1150c982f5c02c1b048930101b106b072 input-unchanged True lowest-gb 17.3 peak-gb 32.0 
+rim-sternB sternB {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master 3eb2c4f5268d5d7138237516499ebd42ea3c08442a1ad72f23b81a7f7d96c2b8 input-unchanged True lowest-gb 25.2 peak-gb 31.8 
+both-ggs ggs {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master b919ad32edafa1e07be84144ca7c89b6d7211124f472031f2b794154556bbb07 input-unchanged True lowest-gb 25.6 peak-gb 30.9 
+both-jav jav {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master a01c00dccbd52cbe2e1b9f73fa860f0b4c62bc3fdd4d7d2bc89f92ea03a1e489 input-unchanged True lowest-gb 24.2 peak-gb 31.1 
+both-gw gw {'STREHL_GLINT_LAYER_RIM': 'measured', 'STREHL_GLINT_LAYER_RING': 'layer'} exit 0 master 642b3ee605b274a09ddd5a7353ec889239999b6ca26a9a0ee07eaabc65a13182 input-unchanged True lowest-gb 29.6 peak-gb 24.8 
+rim-jav jav {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master 1f984bb8bfb21bd49a83927d11faced6695ccc30e326b29e115c1bd8b429ec02 input-unchanged True lowest-gb 28.8 peak-gb 30.3 
+devs-2 run exit 0  lowest-gb 40.0 peak-gb 1.9
+suite run exit 0  lowest-gb 25.9 peak-gb 15.1
+rim-gw gw {'STREHL_GLINT_LAYER_RIM': 'measured'} exit 0 master 4ce91632b7f849d5787d41c6165e8a28e6d551d689f71c77cfab29ff6298995b input-unchanged True lowest-gb 32.7 peak-gb 24.8 
+devs-3 run exit 0  lowest-gb 38.1 peak-gb 2.0
