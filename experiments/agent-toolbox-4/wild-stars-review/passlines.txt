@@ -1,0 +1,30 @@
+Pass lines of the review of wild-stars, fixed before any result was seen.
+
+T1 Uneven filling, PERFECT lens, planted in real scarab planes, W1's finding, picking and fit, blind.
+   Arms: even; random tilt (0.65 stops between u = +0.6 and -0.6, one SD, each axis); the same tilt
+   shared by all glints (0.65 stops, all to one side) plus the random one; a lamp edge that cuts the lens
+   (random side; and always the same side); a patchy filling (0.65 stops SD); a glint with a tail to one
+   side (shared); a mirror with its own cubic bend (random SD 0.05 waves of coma); planes placed with a
+   steady drift and jitter.
+   HOLDS for an arm: ratio 0.95 or more and coma 0.015 waves (8 nm) or less.
+   BREAKS claim 2 in an arm: ratio 0.85 or less, or coma 0.05 waves or more. Between: weakened.
+T2 Known answer from finding on: made glints of a lens like the one claimed (ratio near 0.6), in real
+   planes, key used only to tell planted from real picks. PASS: ratio within 0.05, coma within 0.015.
+   Share found: reported against planted glints as bright and as lone as those W1 picked; no line.
+T3 Lane W2's table (another stack): PASS if W1's lens, scaled to that aperture and step, gives the sign
+   of the difference between the two sides at 4 of 5 sizes and halves the rms miss of a perfect lens.
+T4 One animal at two apertures: PASS if the f/5.6 ratio lies below the f/8 ratio by 0.15 or more, and
+   f/5.6 coma has the scarab's sign on rows and lies within 40 % of it.
+T5 Place in the frame: "lens part off axis" if coma's direction stays within 30 degrees at three places
+   far apart and its size within a factor 1.5; "design" if a term that turns with the place is larger
+   than the steady one at the frame's outer third; "filling" if it follows neither but the lamp.
+T6 Another instrument, no glint: the phase between f/5.6 and f/8 pictures of one scene, glints masked.
+   PASS if the phase along rows has the sign W1's two lenses foretell and lies within a factor 1.5 of
+   it from 0.15 to 0.30 cycles a pixel, phase across columns under a third of it, and the null
+   (f/8 against its own repeat) under a quarter of it.
+T7 Gain on detail that is no glint. First a flat patch. PASS for claim 4 as a claim on the picture if,
+   at equal gain at 0.15 to 0.30 cycles a pixel on non-glint detail, grain on smooth skin is no more
+   than the engine's, and the lean of non-glint detail falls by half or more.
+T8 Colour: PASS if the ratio's order red < green < blue and coma in nm agree within 15 % (a wave error
+   in nm is nearly the same in all colours).
+T9 Claim 6: judged by reading, and by the number of draws against the stated spread.
