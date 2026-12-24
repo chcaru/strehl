@@ -1,0 +1,1096 @@
+diff --git a/crates/strehl-cli/src/merge_cmd.rs b/crates/strehl-cli/src/merge_cmd.rs
+index 45d5cbb01..4509e3389 100644
+--- a/crates/strehl-cli/src/merge_cmd.rs
++++ b/crates/strehl-cli/src/merge_cmd.rs
+@@ -7575,6 +7575,7 @@ impl BandWorker {
+             .map(|(beta, var)| self.merge.note_external_null_frame(&beta, var));
+         let frame_beta = (!self.beta.is_empty()).then_some(self.beta.as_slice());
+         gpu.tag_support(index);
++        gpu.hand_plane(index);
+         let merge = &mut self.merge;
+         let luma_tap = &mut self.luma_tap;
+         let added = fold_trace::time(fold_trace::Step::Add, || {
+@@ -11502,6 +11503,23 @@ fn run_pyramid_prepared_with_sensor(
+             (guard, _) => guard,
+         }
+     };
++    // The hand (prototype): the caller's fold program, in the pass that
++    // makes the picture and never in the lateral-colour preview.
++    #[cfg(feature = "gpu")]
++    if strehl_gpu::hand::requested() && !ca_refine::preview_active() {
++        ensure!(
++            worker.gpu_prep,
++            "the hand ({}) runs only where the device prepares the frames",
++            strehl_gpu::hand::PROGRAM_ENV
++        );
++        if let Some(gpu) = worker.gpu.as_mut()
++            && let Some(line) = gpu
++                .enable_hand(paths.len())
++                .map_err(|e| anyhow::anyhow!(e))?
++        {
++            eprintln!("hand            : {line}");
++        }
++    }
+     // Preparing on the device folds frame by frame; decoding still runs ahead.
+     let lookahead = if worker.gpu_prep { 1 } else { lookahead };
+     // Under GPU preparation the fold's own CPU work is staging and the depth
+diff --git a/crates/strehl-gpu/examples/hand-replay.rs b/crates/strehl-gpu/examples/hand-replay.rs
+new file mode 100644
+index 000000000..65ed30ece
+--- /dev/null
++++ b/crates/strehl-gpu/examples/hand-replay.rs
+@@ -0,0 +1,91 @@
++//! Plays a window of placed planes (`STREHL_HAND_TAP`) through the fold again,
++//! with whatever program `STREHL_HAND` names: no RAW is read, so a program is
++//! seen on its window seconds after it was written (prototype).
++//!
++//!     hand-replay <tap file> <photograph's merge w> <h> <gain DN/e> <read DN> <out.f32> [every] [repeat]
++//!
++//! The output is f32 `(12, h, w)`, the fold's own planes before colour. It is a
++//! proof: the noise is the plain model's, without the render's measured band
++//! floor and without the highlight companions' own variance, and there is no
++//! restoration and no glint layer.
++use std::time::Instant;
++
++use strehl_core::pyramid::{BandMerge, MergeConfig};
++use strehl_gpu::GpuFold;
++
++fn main() -> Result<(), String> {
++    let a: Vec<String> = std::env::args().skip(1).collect();
++    let t0 = Instant::now();
++    let bytes = std::fs::read(&a[0]).map_err(|e| e.to_string())?;
++    let json = std::fs::read_to_string(std::path::Path::new(&a[0]).with_extension("json"))
++        .map_err(|e| e.to_string())?;
++    let list = |key: &str| -> Vec<usize> {
++        let (_, rest) = json.split_once(&format!("\"{key}\":[")).expect(key);
++        let (inner, _) = rest.split_once(']').expect(key);
++        inner
++            .split(',')
++            .map(|s| s.trim().parse().expect(key))
++            .collect()
++    };
++    let (rect, order) = (list("rect"), list("planes"));
++    let [x, y, w, h] = rect[..] else {
++        panic!("rect")
++    };
++    let num = |i: usize| -> f32 { a[i].parse().expect("a number") };
++    let (full_w, full_h, gain, read) = (num(1), num(2), num(3), num(4));
++    let every: usize = a.get(6).map_or(1, |s| s.parse().expect("every"));
++    let repeat: usize = a.get(7).map_or(1, |s| s.parse().expect("repeat"));
++    let n = w * h;
++    let data: Vec<f32> = bytes
++        .as_chunks::<4>()
++        .0
++        .iter()
++        .map(|b| f32::from_le_bytes(*b))
++        .collect();
++    drop(bytes);
++    assert_eq!(data.len(), order.len() * 12 * n);
++    let mut variances: Vec<Vec<f32>> = Vec::new();
++    for k in 0..order.len() {
++        let p = &data[k * 12 * n..];
++        variances.push(
++            (0..n)
++                .map(|i| {
++                    let l = 0.5 * (p[n + i] + p[2 * n + i]).max(0.0);
++                    0.5 * (gain * l + read * read)
++                })
++                .collect(),
++        );
++    }
++    println!("window read in {:.2} s", t0.elapsed().as_secs_f64());
++    for round in 0..repeat {
++        let t = Instant::now();
++        let cfg = MergeConfig::default();
++        let mut merge = BandMerge::new(w, h, 12, cfg).with_site_lift(true);
++        let mut gpu = GpuFold::new(&merge)?;
++        merge.release_external_totals();
++        let said = gpu.enable_hand(order.iter().max().map_or(0, |m| m + 1))?;
++        gpu.hand_window([x as f32, y as f32], [full_w, full_h]);
++        gpu.hand_noise([gain; 2], [read; 2]);
++        let ready = t.elapsed().as_secs_f64();
++        for (k, &plane) in order.iter().enumerate().step_by(every) {
++            let p = &data[k * 12 * n..(k + 1) * 12 * n];
++            let planes: Vec<&[f32]> = p.chunks_exact(n).collect();
++            gpu.hand_plane(plane);
++            gpu.add_frame(&mut merge, &planes, &variances[k], None);
++        }
++        let mut m = BandMerge::new_device_finish(w, h, 12, cfg, true).with_site_lift(true);
++        gpu.finish_chunk_partial(&mut m)?;
++        m.absorb_external_remainder(&merge, &gpu.null_levels(), true);
++        let out = gpu.finish_planes(&m.finish_plan())?;
++        println!(
++            "round {round}: ready {ready:.2} s, picture {:.2} s; {}",
++            t.elapsed().as_secs_f64(),
++            said.unwrap_or_default()
++        );
++        if round + 1 == repeat {
++            let flat: Vec<u8> = out.iter().flatten().flat_map(|v| v.to_le_bytes()).collect();
++            std::fs::write(&a[5], flat).map_err(|e| e.to_string())?;
++        }
++    }
++    Ok(())
++}
+diff --git a/crates/strehl-gpu/src/hand.rs b/crates/strehl-gpu/src/hand.rs
+new file mode 100644
+index 000000000..be8e3be57
+--- /dev/null
++++ b/crates/strehl-gpu/src/hand.rs
+@@ -0,0 +1,582 @@
++//! The hand (prototype, lane tb3-engine-ports): a program an agent writes,
++//! run on every plane of the stack inside the fold.
++//!
++//! `STREHL_HAND=<file.wgsl>` names a file with any of three functions:
++//!
++//! * `fn light(h: Here, rgb: vec3<f32>) -> vec3<f32>`: every placed plane's
++//!   colour at every finished pixel (camera RGB, linear, black subtracted, in
++//!   DN), after the engine has measured the plane's sharpness and before the
++//!   plane is folded. The choice of planes does not change with it.
++//! * `fn vote(h: Here, w: f32, detail: f32) -> f32`: the plane's weight at
++//!   every place of every detail level.
++//! * `fn share(h: Here) -> f32`: the plane's share of the plain mean that
++//!   stands where no plane has a claim. 1 for every plane is today's mean;
++//!   the mean is divided by its own sum of shares.
++//!
++//! Each may call `lit(h)`, this plane's own light here, blurred to the
++//! level's scale, and `green_at(h, dx, dy)` (`light` only).
++//!
++//! `STREHL_HAND_FIELDS=name=file.npy;name=file.npy` hands it fields (f32, C
++//! order, `(h, w)`, `(planes, h, w)` or `(planes, channels, h, w)`), read as
++//! `field(name, h.plane, channel, h.x, h.y)`.
++//!
++//! `STREHL_HAND_TAP=x,y,w,h` (merge pixels) with `STREHL_HAND_TAP_OUT=<file>`
++//! copies that window of every placed plane, as the program receives it, to a
++//! file: f32, `(planes in fold order, 12, h, w)`, with `<file>.json` beside it.
++//!
++//! Unset, nothing here allocates, compiles or dispatches.
++use std::io::Write;
++use std::path::PathBuf;
++
++use crate::{GpuFold, Kernel, Params, Recorder, WG, strict};
++
++pub const PROGRAM_ENV: &str = "STREHL_HAND";
++pub const FIELDS_ENV: &str = "STREHL_HAND_FIELDS";
++pub const TAP_ENV: &str = "STREHL_HAND_TAP";
++pub const TAP_OUT_ENV: &str = "STREHL_HAND_TAP_OUT";
++
++const FRAME: &str = include_str!("hand.wgsl");
++
++/// Entry points behind `strict::ENTRY_POINTS`, in the order of the `Kernel`
++/// variants `HandLight`, `HandVote`, `HandMean`.
++pub(crate) const ENTRY_POINTS: [&str; 4] = ["hand_light", "hand_vote", "hand_mean", "hand_even"];
++
++/// The fold's own memory: a program speaks through the functions only.
++const PRIVATE: [&str; 5] = ["work", "acc", "acc_hi", "consts", "sums"];
++
++/// The first of [`PRIVATE`] a program names outside its comments.
++fn names_private(program: &str) -> Option<&'static str> {
++    let code: String = program
++        .lines()
++        .map(|l| l.split("//").next().unwrap_or(""))
++        .collect::<Vec<_>>()
++        .join("\n");
++    let mut words = code.split(|c: char| !(c.is_alphanumeric() || c == '_'));
++    words.find_map(|w| PRIVATE.into_iter().find(|p| *p == w))
++}
++
++pub(crate) struct Hand {
++    light: bool,
++    vote: bool,
++    share: bool,
++    planes: u32,
++    plane: u32,
++    tap: Option<Tap>,
++    /// The fold's origin in the photograph and the photograph's size, merge
++    /// pixels: a window's program sees the whole picture's places.
++    origin: [f32; 2],
++    full: [f32; 2],
++    /// `lit`: what the variance is multiplied by, and what is taken off.
++    lit: [f32; 2],
++    /// Each level's region of `sums` (with a `share`).
++    sums: Vec<u32>,
++}
++
++struct Tap {
++    rect: [usize; 4],
++    out: std::io::BufWriter<std::fs::File>,
++    path: PathBuf,
++    order: Vec<u32>,
++    readback: wgpu::Buffer,
++}
++
++/// Whether anything is asked of the hand.
++pub fn requested() -> bool {
++    std::env::var_os(PROGRAM_ENV).is_some() || std::env::var_os(TAP_ENV).is_some()
++}
++
++struct Field {
++    name: String,
++    shape: [usize; 4],
++    data: Vec<f32>,
++}
++
++fn read_field(spec: &str) -> Result<Field, String> {
++    let (name, path) = spec
++        .split_once('=')
++        .ok_or_else(|| format!("{FIELDS_ENV}: {spec:?} is not name=file.npy"))?;
++    let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
++    if bytes.len() < 10 || &bytes[..6] != b"\x93NUMPY" || bytes[6] != 1 {
++        return Err(format!("{path}: not a version 1 .npy file"));
++    }
++    let len = usize::from(u16::from_le_bytes([bytes[8], bytes[9]]));
++    let header = std::str::from_utf8(&bytes[10..10 + len]).map_err(|e| format!("{path}: {e}"))?;
++    if !header.contains("'<f4'") || !header.contains("'fortran_order': False") {
++        return Err(format!("{path}: only little-endian f32 in C order"));
++    }
++    let inner = header
++        .split_once("'shape': (")
++        .and_then(|(_, r)| r.split_once(')'))
++        .map(|(s, _)| s)
++        .ok_or_else(|| format!("{path}: no shape"))?;
++    let dims: Vec<usize> = inner
++        .split(',')
++        .filter(|s| !s.trim().is_empty())
++        .map(|s| s.trim().parse().map_err(|e| format!("{path}: {e}")))
++        .collect::<Result<_, String>>()?;
++    let shape = match dims[..] {
++        [h, w] => [1, 1, h, w],
++        [n, h, w] => [n, 1, h, w],
++        [n, c, h, w] => [n, c, h, w],
++        _ => return Err(format!("{path}: 2 to 4 dimensions")),
++    };
++    let data: Vec<f32> = bytes[10 + len..]
++        .as_chunks::<4>()
++        .0
++        .iter()
++        .map(|b| f32::from_le_bytes(*b))
++        .collect();
++    if data.len() != shape.iter().product::<usize>() || data.is_empty() {
++        return Err(format!("{path}: the data does not fill its shape"));
++    }
++    Ok(Field {
++        name: name.trim().to_string(),
++        shape,
++        data,
++    })
++}
++
++impl GpuFold {
++    /// Attach the hand for a stack of `planes`; returns a line for the log,
++    /// or `None` when nothing is asked.
++    pub fn enable_hand(&mut self, planes: usize) -> Result<Option<String>, String> {
++        if !requested() {
++            return Ok(None);
++        }
++        let l = &self.layout;
++        if l.planes != 12 {
++            return Err(format!(
++                "the hand needs the twelve planes of a colour-carried four-shot stack, not {}",
++                l.planes
++            ));
++        }
++        if l.relative.is_some() {
++            return Err("the hand does not fold with relative evidence".into());
++        }
++        let stride = l.plane_lv[1][0] - l.plane_lv[0][0];
++        if (0..l.planes).any(|c| l.plane_lv[c][0] != l.plane_lv[0][0] + c as u32 * stride) {
++            return Err("the hand: planes not evenly spaced in the work arena".into());
++        }
++        let s0 = l.sizes[0];
++        let mut said = Vec::new();
++        let mut hand = Hand {
++            light: false,
++            vote: false,
++            share: false,
++            planes: planes as u32,
++            plane: 0,
++            tap: None,
++            origin: [0.0; 2],
++            full: [s0.width as f32, s0.height as f32],
++            lit: [0.0; 2],
++            sums: Vec::new(),
++        };
++        if let Ok(path) = std::env::var(PROGRAM_ENV) {
++            let program = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
++            if let Some(name) = names_private(&program) {
++                return Err(format!("{path}: `{name}` is the fold's own memory"));
++            }
++            let has = |name: &str| program.contains(&format!("fn {name}("));
++            (hand.light, hand.vote, hand.share) = (has("light"), has("vote"), has("share"));
++            let mut source = String::from(FRAME);
++            let mut data: Vec<f64> = Vec::new();
++            // Behind the fold's own constants.
++            let base = (self.consts.size() / 8) as usize;
++            for spec in std::env::var(FIELDS_ENV).unwrap_or_default().split(';') {
++                if spec.trim().is_empty() {
++                    continue;
++                }
++                let f = read_field(spec)?;
++                let [n, c, h, w] = f.shape;
++                source.push_str(&format!(
++                    "const {} = FieldAt({}u, {n}u, {c}u, {h}u, {w}u);\n",
++                    f.name,
++                    base + data.len()
++                ));
++                data.extend(f.data.iter().map(|&v| f64::from(v)));
++            }
++            if !hand.light {
++                source.push_str("fn light(h: Here, rgb: vec3<f32>) -> vec3<f32> { return rgb; }\n");
++            }
++            if !hand.vote {
++                source.push_str("fn vote(h: Here, w: f32, detail: f32) -> f32 { return w; }\n");
++            }
++            if !hand.share {
++                source.push_str("fn share(h: Here) -> f32 { return 1.0; }\n");
++            }
++            source.push_str(&program);
++            let (words, _) = strict::compile(&source).map_err(|e| format!("{path}: {e}"))?;
++            self.hand_pipelines(&words);
++            if hand.share {
++                if self.accumulators() > 1 {
++                    return Err(format!(
++                        "{path}: `share` folds into one accumulator (STREHL_OPTICAL_RESTORE=off)"
++                    ));
++                }
++                let mut at = 0;
++                for s in &self.layout.sizes {
++                    hand.sums.push(at);
++                    at += s.pixels() as u32;
++                }
++                self.relative[0] = self.device.create_buffer(&wgpu::BufferDescriptor {
++                    label: Some("fold-hand-sums"),
++                    size: u64::from(at) * 4,
++                    usage: wgpu::BufferUsages::STORAGE,
++                    mapped_at_creation: false,
++                });
++                self.rebind();
++            }
++            if !data.is_empty() {
++                let old = self.consts.size();
++                let consts = self.device.create_buffer(&wgpu::BufferDescriptor {
++                    label: Some("fold-consts-fields"),
++                    size: old + data.len() as u64 * 8,
++                    usage: wgpu::BufferUsages::STORAGE
++                        | wgpu::BufferUsages::COPY_DST
++                        | wgpu::BufferUsages::COPY_SRC,
++                    mapped_at_creation: false,
++                });
++                let mut encoder = self.device.create_command_encoder(&Default::default());
++                encoder.copy_buffer_to_buffer(&self.consts, 0, &consts, 0, old);
++                self.queue.submit([encoder.finish()]);
++                self.queue
++                    .write_buffer(&consts, old, bytemuck::cast_slice(&data));
++                self.consts = consts;
++                self.rebind();
++            }
++            said.push(format!(
++                "{path} ({}{}{}; {} MB of fields)",
++                if hand.light { "light " } else { "" },
++                if hand.vote { "vote " } else { "" },
++                if hand.share { "share" } else { "" },
++                (data.len() * 8) >> 20
++            ));
++        }
++        if let Ok(spec) = std::env::var(TAP_ENV) {
++            let v: Vec<usize> = spec
++                .split(',')
++                .map(|s| s.trim().parse().map_err(|e| format!("{TAP_ENV}: {e}")))
++                .collect::<Result<_, String>>()?;
++            let [x, y, w, h] = v[..] else {
++                return Err(format!("{TAP_ENV}={spec:?} is not x,y,w,h"));
++            };
++            if w == 0 || h == 0 || x + w > s0.width || y + h > s0.height {
++                return Err(format!("{TAP_ENV}: outside {} x {}", s0.width, s0.height));
++            }
++            let path = PathBuf::from(
++                std::env::var_os(TAP_OUT_ENV).ok_or_else(|| format!("{TAP_OUT_ENV} is not set"))?,
++            );
++            let file =
++                std::fs::File::create(&path).map_err(|e| format!("{}: {e}", path.display()))?;
++            hand.tap = Some(Tap {
++                rect: [x, y, w, h],
++                out: std::io::BufWriter::with_capacity(1 << 22, file),
++                order: Vec::new(),
++                readback: self.device.create_buffer(&wgpu::BufferDescriptor {
++                    label: Some("hand-tap"),
++                    size: (12 * w * h * 4) as u64,
++                    usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
++                    mapped_at_creation: false,
++                }),
++                path: path.clone(),
++            });
++            said.push(format!("tap {spec} -> {}", path.display()));
++        }
++        self.hand = Some(hand);
++        Ok(Some(said.join("; ")))
++    }
++
++    fn hand_pipelines(&mut self, words: &[u32]) {
++        let layout = self
++            .device
++            .create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
++                label: Some("hand-layout"),
++                bind_group_layouts: &[Some(&self.bgl)],
++                immediate_size: 0,
++            });
++        // SAFETY: naga validated the module (bounds, types, uniformity), and
++        // `strict` altered it only by added decorations, as for `fold.wgsl`.
++        let module = unsafe {
++            self.device
++                .create_shader_module_passthrough(wgpu::ShaderModuleDescriptorPassthrough {
++                    label: Some("strehl-hand"),
++                    spirv: Some(std::borrow::Cow::Borrowed(words)),
++                    entry_points: std::borrow::Cow::Owned(
++                        ENTRY_POINTS
++                            .iter()
++                            .map(|name| wgpu::PassthroughShaderEntryPoint {
++                                name: std::borrow::Cow::Borrowed(*name),
++                                workgroup_size: (WG, 1, 1),
++                            })
++                            .collect(),
++                    ),
++                    ..Default::default()
++                })
++        };
++        self.pipelines.truncate(strict::ENTRY_POINTS.len());
++        for name in ENTRY_POINTS {
++            self.pipelines.push(self.device.create_compute_pipeline(
++                &wgpu::ComputePipelineDescriptor {
++                    label: Some(name),
++                    layout: Some(&layout),
++                    module: &module,
++                    entry_point: Some(name),
++                    compilation_options: Default::default(),
++                    cache: None,
++                },
++            ));
++        }
++    }
++
++    /// This fold is a window at `origin` of a photograph of `full` merge pixels.
++    pub fn hand_window(&mut self, origin: [f32; 2], full: [f32; 2]) {
++        if let Some(hand) = self.hand.as_mut() {
++            (hand.origin, hand.full) = (origin, full);
++        }
++    }
++
++    /// The plane the next fold belongs to (the caller's frame index).
++    pub fn hand_plane(&mut self, index: usize) {
++        if let Some(hand) = self.hand.as_mut() {
++            hand.plane = index as u32;
++        }
++    }
++
++    /// The luma's noise model, which `lit` reads backwards.
++    pub fn hand_noise(&mut self, gain: [f32; 2], read_dn: [f32; 2]) {
++        if let Some(hand) = self.hand.as_mut() {
++            let g = gain[0] + gain[1];
++            hand.lit = [
++                4.0 / g,
++                (read_dn[0] * read_dn[0] + read_dn[1] * read_dn[1]) / g,
++            ];
++        }
++    }
++
++    /// The plain mean over its own shares, before the finish.
++    pub(crate) fn hand_even(&self, rec: &mut Recorder, inv_n: f32) {
++        let Some(hand) = self.hand.as_ref().filter(|h| h.share) else {
++            return;
++        };
++        let l = &self.layout;
++        for (k, s) in l.sizes.iter().enumerate() {
++            for first in (0..l.planes).step_by(4) {
++                let mut params = Params {
++                    a: [s.pixels() as u32, 0, 0, 0],
++                    b: [0, 0, 4, 0],
++                    e: [0, hand.sums[k], 0, 0],
++                    f: [(1.0 / inv_n).round(), 0.0, 0.0, 0.0],
++                    ..Default::default()
++                };
++                for j in 0..4 {
++                    params.d[j] = l.usum[k * l.planes + first + j];
++                }
++                rec.push(Kernel::HandEven, params, s.pixels());
++            }
++        }
++    }
++
++    /// The light, on the planes as placed, once the plane's own luma and noise
++    /// have been taken from them.
++    pub(crate) fn hand_light(&self, rec: &mut Recorder) {
++        let Some(hand) = self.hand.as_ref().filter(|h| h.light) else {
++            return;
++        };
++        let l = &self.layout;
++        let s = l.sizes[0];
++        rec.push(
++            Kernel::HandLight,
++            Params {
++                a: [
++                    s.pixels() as u32,
++                    s.width as u32,
++                    s.height as u32,
++                    hand.plane,
++                ],
++                b: [
++                    hand.planes,
++                    l.plane_lv[0][0],
++                    l.plane_lv[1][0] - l.plane_lv[0][0],
++                    l.luma_lv[0],
++                ],
++                e: [l.var_lv[0], 0, 0, 0],
++                f: [
++                    2.0 * hand.full[0],
++                    2.0 * hand.full[1],
++                    hand.lit[0],
++                    hand.lit[1],
++                ],
++                g: [hand.origin[0], hand.origin[1], 0.0, 0.0],
++                ..Default::default()
++            },
++            s.pixels(),
++        );
++    }
++
++    fn hand_level(&self, hand: &Hand, k: usize, b: [u32; 3]) -> Params {
++        let s = self.layout.sizes[k];
++        Params {
++            a: [
++                s.pixels() as u32,
++                s.width as u32,
++                s.height as u32,
++                hand.plane,
++            ],
++            b: [hand.planes, b[0], b[1], b[2]],
++            e: [
++                self.layout.var_lv[k],
++                hand.sums.get(k).copied().unwrap_or(0),
++                0,
++                0,
++            ],
++            f: [
++                2.0 * hand.full[0],
++                2.0 * hand.full[1],
++                hand.lit[0],
++                hand.lit[1],
++            ],
++            g: [hand.origin[0], hand.origin[1], 0.0, 0.0],
++            ..Default::default()
++        }
++    }
++
++    /// The vote, on level `k`'s finished weights.
++    pub(crate) fn hand_vote(&self, rec: &mut Recorder, k: usize) {
++        let Some(hand) = self.hand.as_ref().filter(|h| h.vote) else {
++            return;
++        };
++        let l = &self.layout;
++        let params = self.hand_level(hand, k, [l.weight, l.luma_lv[k], k as u32]);
++        rec.push(Kernel::HandVote, params, l.sizes[k].pixels());
++    }
++
++    /// The rest of the plane's share of the plain mean, after `accum`.
++    pub(crate) fn hand_mean(&self, rec: &mut Recorder, k: usize) {
++        let Some(hand) = self.hand.as_ref().filter(|h| h.share) else {
++            return;
++        };
++        let l = &self.layout;
++        for first in (0..l.planes).step_by(4) {
++            let mut params = self.hand_level(hand, k, [u32::from(first == 0), 4, k as u32]);
++            for j in 0..4 {
++                params.c[j] = l.plane_lv[first + j][k];
++                params.d[j] = l.usum[k * l.planes + first + j];
++            }
++            rec.push(Kernel::HandMean, params, l.sizes[k].pixels());
++        }
++    }
++
++    pub(crate) fn hand_taps(&self) -> bool {
++        self.hand.as_ref().is_some_and(|h| h.tap.is_some())
++    }
++
++    /// Copy the tap's window out of the placed planes (already submitted) and
++    /// write it: a wait on the device for every plane, only when asked for.
++    pub(crate) fn hand_tap(&mut self) -> Result<(), String> {
++        let Some(mut hand) = self.hand.take() else {
++            return Ok(());
++        };
++        let plane = hand.plane;
++        let done = match hand.tap.as_mut() {
++            None => Ok(()),
++            Some(tap) => self.tap_plane(tap, plane),
++        };
++        self.hand = Some(hand);
++        done
++    }
++
++    fn tap_plane(&self, tap: &mut Tap, plane: u32) -> Result<(), String> {
++        let l = &self.layout;
++        let width = l.sizes[0].width;
++        let [x, y, w, h] = tap.rect;
++        let mut encoder = self.device.create_command_encoder(&Default::default());
++        for c in 0..l.planes {
++            for row in 0..h {
++                let from = u64::from(l.plane_lv[c][0]) + ((y + row) * width + x) as u64;
++                let to = ((c * h + row) * w) as u64;
++                encoder.copy_buffer_to_buffer(
++                    &self.work,
++                    from * 4,
++                    &tap.readback,
++                    to * 4,
++                    w as u64 * 4,
++                );
++            }
++        }
++        let index = self.queue.submit([encoder.finish()]);
++        let slice = tap.readback.slice(..);
++        slice.map_async(wgpu::MapMode::Read, |_| ());
++        crate::lost::wait(&self.device, Some(index), "the hand's tap")?;
++        {
++            let view = slice
++                .get_mapped_range()
++                .map_err(|e| format!("the hand's tap: {e:?}"))?;
++            tap.out
++                .write_all(&view)
++                .map_err(|e| format!("{}: {e}", tap.path.display()))?;
++        }
++        tap.readback.unmap();
++        tap.order.push(plane);
++        // Written whole each time: a stopped run leaves a readable pair.
++        let order: Vec<String> = tap.order.iter().map(u32::to_string).collect();
++        let json = format!(
++            "{{\"dtype\":\"<f4\",\"shape\":[{},12,{h},{w}],\"rect\":[{x},{y},{w},{h}],\
++             \"sites\":\"R G1 G2 B, then CARRIED_SITES\",\"planes\":[{}]}}\n",
++            tap.order.len(),
++            order.join(",")
++        );
++        tap.out
++            .flush()
++            .and_then(|()| std::fs::write(tap.path.with_extension("json"), json))
++            .map_err(|e| format!("{}: {e}", tap.path.display()))
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn compiles(body: &str) -> Result<(), String> {
++        strict::compile(&format!("{FRAME}{body}")).map(|_| ())
++    }
++
++    const NEUTRAL: &str = "fn light(h: Here, rgb: vec3<f32>) -> vec3<f32> { return rgb; }\n\
++         fn vote(h: Here, w: f32, detail: f32) -> f32 { return w; }\n\
++         fn share(h: Here) -> f32 { return 1.0; }\n";
++
++    /// The frame compiles with the neutral functions and refuses a program
++    /// that does not type-check.
++    #[test]
++    fn a_program_is_checked_before_the_device_sees_it() {
++        compiles(NEUTRAL).unwrap();
++        assert!(compiles(&NEUTRAL.replace("return 1.0", "return h")).is_err());
++    }
++
++    /// A program that names the fold's memory is refused; the same word in a
++    /// comment or inside a longer name is not.
++    #[test]
++    fn the_folds_own_memory_is_out_of_reach() {
++        assert_eq!(names_private("let a = work[0];"), Some("work"));
++        assert_eq!(names_private("// work\nlet workshop = accent;"), None);
++    }
++
++    /// `HAND_TEST_PROGRAM=<file>`: checks a program without a device.
++    #[test]
++    fn the_named_program_compiles() {
++        let Ok(path) = std::env::var("HAND_TEST_PROGRAM") else {
++            return;
++        };
++        let text = std::fs::read_to_string(path).unwrap();
++        let mut body = String::new();
++        for (name, neutral) in ["light", "vote", "share"].iter().zip(NEUTRAL.lines()) {
++            if !text.contains(&format!("fn {name}(")) {
++                body.push_str(neutral);
++                body.push('\n');
++            }
++        }
++        for field in ["SHEET", "SURFACE", "FOCUS"] {
++            body.push_str(&format!("const {field} = FieldAt(0u, 1u, 3u, 4u, 4u);\n"));
++        }
++        compiles(&(body + &text)).unwrap();
++    }
++}
+diff --git a/crates/strehl-gpu/src/hand.wgsl b/crates/strehl-gpu/src/hand.wgsl
+new file mode 100644
+index 000000000..2dce20fc6
+--- /dev/null
++++ b/crates/strehl-gpu/src/hand.wgsl
+@@ -0,0 +1,194 @@
++// The hand (prototype, lane tb3-engine-ports): the fixed half of the shader
++// module an agent's fold program is compiled in. `hand.rs` puts the program's
++// functions, or the neutral ones for those it leaves out, and one constant
++// line per field behind this text. Same bindings as `fold.wgsl`; the fields
++// lie behind the fold's own constants in `consts`.
++
++struct P {
++    a: vec4<u32>,
++    b: vec4<u32>,
++    c: vec4<u32>,
++    d: vec4<u32>,
++    e: vec4<u32>,
++    f: vec4<f32>,
++    g: vec4<f32>,
++}
++
++@group(0) @binding(0) var<uniform> p: P;
++@group(0) @binding(1) var<storage, read_write> work: array<f32>;
++@group(0) @binding(2) var<storage, read_write> acc: array<f32>;
++@group(0) @binding(3) var<storage, read> consts: array<f64>;
++@group(0) @binding(7) var<storage, read_write> acc_hi: array<f32>;
++// The program's own sums of shares, a region per level (the arena of the
++// rule of relative evidence, which never folds with a hand).
++@group(0) @binding(12) var<storage, read_write> sums: array<f32>;
++const ACC_BANK: u32 = 0x40000000u;
++
++// Where the program stands.
++struct Here {
++    // This plane of the stack, from 0 in fold order, and how many there are.
++    plane: u32,
++    planes: u32,
++    // This plane as 0 (first) to 1 (last).
++    z: f32,
++    // The place in the photograph, 0 to 1 from its top left corner.
++    x: f32,
++    y: f32,
++    // The same place in finished pixels (two to a merge pixel).
++    px: vec2<f32>,
++    // 0 for the finest detail; `light` always runs at 0.
++    level: u32,
++    // The merge pixel's index at level 0 (for `green_at`).
++    q: vec2<u32>,
++}
++
++fn hand_gid(id: vec3<u32>, nwg: vec3<u32>) -> u32 {
++    return id.x + id.y * nwg.x * 256u;
++}
++
++// Field `f` of the caller's at a place, bilinear between cell centres; a
++// field with one plane answers for every plane.
++struct FieldAt { base: u32, planes: u32, channels: u32, h: u32, w: u32 }
++
++fn field(f: FieldAt, plane: u32, channel: u32, x: f32, y: f32) -> f32 {
++    let k = min(plane, f.planes - 1u);
++    let at = f.base + (k * f.channels + min(channel, f.channels - 1u)) * f.h * f.w;
++    let fx = clamp(x * f32(f.w) - 0.5, 0.0, f32(f.w - 1u));
++    let fy = clamp(y * f32(f.h) - 0.5, 0.0, f32(f.h - 1u));
++    let x0 = u32(fx); let y0 = u32(fy);
++    let x1 = min(x0 + 1u, f.w - 1u); let y1 = min(y0 + 1u, f.h - 1u);
++    let tx = fx - f32(x0); let ty = fy - f32(y0);
++    let a = mix(f32(consts[at + y0 * f.w + x0]), f32(consts[at + y0 * f.w + x1]), tx);
++    let b = mix(f32(consts[at + y1 * f.w + x0]), f32(consts[at + y1 * f.w + x1]), tx);
++    return mix(a, b, ty);
++}
++
++// This plane's own green, before any light, `dx`, `dy` merge pixels away
++// (`light` only: later the fold has taken it apart).
++fn green_at(h: Here, dx: i32, dy: i32) -> f32 {
++    let x = u32(clamp(i32(h.q.x) + dx, 0, i32(p.a.y) - 1));
++    let y = u32(clamp(i32(h.q.y) + dy, 0, i32(p.a.z) - 1));
++    return work[p.b.w + y * p.a.y + x];
++}
++
++// This plane's own light here, in DN of green, blurred to the level's scale:
++// the engine's noise variance is a straight line over the plane's luma, and
++// its pyramid already lies on the card. (Where a short exposure replaced a
++// clipped light the variance is the short exposure's, and this reads low.)
++fn lit(h: Here) -> f32 {
++    return max(p.f.z * work[p.e.x + h.q.y * p.a.y + h.q.x] - p.f.w, 0.0);
++}
++
++fn sound(v: f32) -> bool { return v > -1e30 && v < 1e30; }
++
++// Red, green and blue of a quad's four photosites among the twelve planes.
++const HAND_SITES: array<vec3<u32>, 4> = array<vec3<u32>, 4>(
++    vec3<u32>(0u, 4u, 5u),
++    vec3<u32>(6u, 1u, 7u),
++    vec3<u32>(8u, 2u, 9u),
++    vec3<u32>(10u, 11u, 3u),
++);
++
++// a = (n, w, h, plane), b = (planes, plane 0 at level 0, plane stride, luma),
++// f = the photograph's finished width and height, g = this window's origin in
++// merge pixels (0, 0 for a whole photograph).
++@compute @workgroup_size(256)
++fn hand_light(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
++    let i = hand_gid(id, nwg);
++    if (i >= p.a.x) { return; }
++    let q = vec2<u32>(i % p.a.y, i / p.a.y);
++    for (var s = 0u; s < 4u; s = s + 1u) {
++        var sites = HAND_SITES;
++        let c = sites[s];
++        let px = 2.0 * p.g.xy + vec2<f32>(f32(2u * q.x + (s & 1u)) + 0.5, f32(2u * q.y + (s >> 1u)) + 0.5);
++        var h: Here;
++        h.plane = p.a.w;
++        h.planes = p.b.x;
++        h.z = f32(p.a.w) / f32(max(p.b.x, 2u) - 1u);
++        h.x = px.x / p.f.x;
++        h.y = px.y / p.f.y;
++        h.px = px;
++        h.level = 0u;
++        h.q = q;
++        let r = p.b.y + c.x * p.b.z + i;
++        let g = p.b.y + c.y * p.b.z + i;
++        let b = p.b.y + c.z * p.b.z + i;
++        let o = light(h, vec3<f32>(work[r], work[g], work[b]));
++        // A colour that is no number leaves the plane as it was.
++        if (sound(o.x) && sound(o.y) && sound(o.z)) {
++            work[r] = o.x;
++            work[g] = o.y;
++            work[b] = o.z;
++        }
++    }
++}
++
++fn level_here(i: u32) -> Here {
++    var h: Here;
++    let q = vec2<u32>(i % p.a.y, i / p.a.y);
++    let cell = f32(1u << p.b.w);
++    h.plane = p.a.w;
++    h.planes = p.b.x;
++    h.z = f32(p.a.w) / f32(max(p.b.x, 2u) - 1u);
++    h.px = 2.0 * p.g.xy + vec2<f32>((f32(q.x) * cell + 0.5) * 2.0, (f32(q.y) * cell + 0.5) * 2.0);
++    h.x = h.px.x / p.f.x;
++    h.y = h.px.y / p.f.y;
++    h.level = p.b.w;
++    h.q = q;
++    return h;
++}
++
++// a = (n, w, h, plane), b = (planes, weight, the level's luma detail, level),
++// f = the photograph's finished width and height.
++@compute @workgroup_size(256)
++fn hand_vote(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
++    let i = hand_gid(id, nwg);
++    if (i >= p.a.x) { return; }
++    let v = vote(level_here(i), work[p.b.y + i], work[p.b.z + i]);
++    // No vote is negative, and one that is no number is none.
++    work[p.b.y + i] = select(0.0, v, sound(v) && v > 0.0);
++}
++
++// The plain mean's own weight: `accum` has added the plane's coefficient once;
++// this adds the rest of its share. Four planes a dispatch.
++// a = (n, w, h, plane), b = (planes, 1 to note the share itself, planes here,
++// level), e = (the level's variance, the level's sums), f as above,
++// c = coefficient offsets, d = the mean's accumulator offsets.
++@compute @workgroup_size(256)
++fn hand_mean(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
++    let i = hand_gid(id, nwg);
++    if (i >= p.a.x) { return; }
++    let v = share(level_here(i));
++    let mine = select(0.0, v, sound(v) && v > 0.0);
++    if (p.b.y != 0u) { sums[p.e.y + i] = sums[p.e.y + i] + mine; }
++    let more = mine - 1.0;
++    for (var c = 0u; c < p.b.z; c = c + 1u) {
++        let l = work[p.c[c] + i];
++        let o = p.d[c];
++        if (o >= ACC_BANK) {
++            acc_hi[o - ACC_BANK + i] = acc_hi[o - ACC_BANK + i] + more * l;
++        } else {
++            acc[o + i] = acc[o + i] + more * l;
++        }
++    }
++}
++
++// Before the finish: the plain mean over its own shares, whatever they came
++// to. Where every share was 1 the factor is 1. a = (n, 0, 0, 0),
++// b = (0, 0, planes here, 0), d = the mean's offsets, e.y = the sums, f.x = the
++// number of planes folded.
++@compute @workgroup_size(256)
++fn hand_even(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
++    let i = hand_gid(id, nwg);
++    if (i >= p.a.x) { return; }
++    let sum = sums[p.e.y + i];
++    let f = select(1.0, p.f.x / sum, sum > 1e-6);
++    for (var c = 0u; c < p.b.z; c = c + 1u) {
++        let o = p.d[c];
++        if (o >= ACC_BANK) {
++            acc_hi[o - ACC_BANK + i] = f * acc_hi[o - ACC_BANK + i];
++        } else {
++            acc[o + i] = f * acc[o + i];
++        }
++    }
++}
+diff --git a/crates/strehl-gpu/src/lib.rs b/crates/strehl-gpu/src/lib.rs
+index bf76f871f..e633d575d 100644
+--- a/crates/strehl-gpu/src/lib.rs
++++ b/crates/strehl-gpu/src/lib.rs
+@@ -56,6 +56,8 @@ pub use room::{CardMatch, Room, memory_room};
+ pub use selftest::{self_test, self_test_relative};
+ 
+ const SHADER: &str = include_str!("fold.wgsl");
++
++pub mod hand;
+ const WG: u32 = 256;
+ 
+ #[repr(C)]
+@@ -120,6 +122,11 @@ enum Kernel {
+     RelAdd,
+     RelJoin,
+     RelResolve,
++    /// The caller's fold program (`hand`), compiled apart when asked for.
++    HandLight,
++    HandVote,
++    HandMean,
++    HandEven,
+ }
+ 
+ /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
+@@ -694,6 +701,8 @@ pub struct GpuFold {
+     /// off): each plane's `sum w x` at level 0, then `sum w`.
+     glint: wgpu::Buffer,
+     glint_plan: Option<GlintPlan>,
++    /// The caller's fold program ([`GpuFold::enable_hand`]).
++    hand: Option<hand::Hand>,
+     /// Per accumulator, the sums the rule of relative evidence keeps apart
+     /// (`fold.wgsl`'s `rel`; a stand-in without the rule).
+     relative: Vec<wgpu::Buffer>,
+@@ -744,9 +753,9 @@ impl Profile {
+                 mapped_at_creation: false,
+             }),
+             period_ns: f64::from(queue.get_timestamp_period()),
+-            totals: vec![(0, 0.0); strict::ENTRY_POINTS.len()],
++            totals: vec![(0, 0.0); strict::ENTRY_POINTS.len() + hand::ENTRY_POINTS.len()],
+             span_ns: 0.0,
+-            gaps: vec![0.0; strict::ENTRY_POINTS.len()],
++            gaps: vec![0.0; strict::ENTRY_POINTS.len() + hand::ENTRY_POINTS.len()],
+         }
+     }
+ }
+@@ -1697,7 +1706,9 @@ impl GpuFold {
+         let consts = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+             label: Some("fold-consts"),
+             contents: bytemuck::cast_slice(&consts),
+-            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
++            usage: wgpu::BufferUsages::STORAGE
++                | wgpu::BufferUsages::COPY_DST
++                | wgpu::BufferUsages::COPY_SRC,
+         });
+         let align = u64::from(limits.min_uniform_buffer_offset_alignment);
+         let param_stride = (std::mem::size_of::<Params>() as u64).div_ceil(align) * align;
+@@ -1824,6 +1835,7 @@ impl GpuFold {
+             support: None,
+             glint,
+             glint_plan: None,
++            hand: None,
+             relative: vec![relative],
+             adapter: adapter_name,
+             decorated_results,
+@@ -1852,7 +1864,9 @@ impl GpuFold {
+         for (k, (n, ns)) in rows {
+             out.push_str(&format!(
+                 "  {:<14} {:>6} dispatches {:>9.2} ms {:>5.1}%, gaps before {:>7.2} ms\n",
+-                strict::ENTRY_POINTS[k],
++                strict::ENTRY_POINTS
++                    .get(k)
++                    .unwrap_or_else(|| &hand::ENTRY_POINTS[k - strict::ENTRY_POINTS.len()]),
+                 n,
+                 ns * 1e-6,
+                 100.0 * ns / total,
+@@ -2290,7 +2304,7 @@ impl GpuFold {
+         }
+         self.upload(l.var_lv[0], variance);
+         let mut rec = Recorder { calls: Vec::new() };
+-        self.record_fold(&mut rec, &scalars, None, false, None);
++        self.record_fold(&mut rec, &scalars, None, false, None, Vec::new());
+         self.submit(rec);
+         merge.note_external_frame();
+         self.folded_frames += 1;
+@@ -2308,6 +2322,7 @@ impl GpuFold {
+         noise: Option<(GreenNoise, Option<Params>)>,
+         keep_luma: bool,
+         glint: Option<(DepthPlan, GlintPlan)>,
++        lit_crops: Vec<(Kernel, Params, u32)>,
+     ) {
+         let l = &self.layout;
+         let n0 = l.sizes[0].pixels();
+@@ -2350,6 +2365,10 @@ impl GpuFold {
+                 rec.push(Kernel::HlVariance, p, n0);
+             }
+         }
++        // The hand's light, then the restoration's reference crops of the
++        // planes as lit.
++        self.hand_light(rec);
++        rec.calls.extend(lit_crops);
+         // Hull of the raw inputs.
+         if self.hull {
+             for c in 0..l.planes {
+@@ -2468,7 +2487,9 @@ impl GpuFold {
+                 },
+                 px,
+             );
++            self.hand_vote(rec, k);
+             rec.accum(l, l.weight, k, self.support_target(k));
++            self.hand_mean(rec, k);
+             rec.relative_add(l, l.weight, k);
+         }
+         // The base band: the coarsest band's weight reduced once, or zero.
+@@ -2479,6 +2500,7 @@ impl GpuFold {
+             rec.fill(l.coarse, base.pixels(), 0.0, false);
+         }
+         rec.accum(l, l.coarse, nb, self.support_target(nb));
++        self.hand_mean(rec, nb);
+         rec.relative_add(l, l.coarse, nb);
+     }
+ 
+@@ -3733,6 +3755,7 @@ impl GpuFold {
+         if self.pending_reset[self.target] {
+             self.reset_accumulators();
+         }
++        self.hand_noise(noise.gain, noise.read_dn);
+         let scalars: Vec<LevelScalars> = merge.level_scalars(frame_beta);
+         let base = self.raw_base(frame.slot);
+         let l = &self.layout;
+@@ -3745,6 +3768,14 @@ impl GpuFold {
+             .fusion
+             .as_ref()
+             .map(|f| self.record_fusion(&mut rec, frame, f, &dst, noise));
++        // The hand's tap: the planes placed so far go first, on their own.
++        if self.hand_taps() {
++            let placed = std::mem::replace(&mut rec, Recorder { calls: Vec::new() });
++            self.submit(placed);
++            self.hand_tap()?;
++        }
++        // Under a hand the crops follow its light (`record_fold`).
++        let mut lit_crops = Vec::new();
+         let l = &self.layout;
+         if let Some((count, side, first, at, _)) = crops {
+             let w = l.sizes[0].width as u32;
+@@ -3760,6 +3791,13 @@ impl GpuFold {
+                 );
+             }
+         }
++        if self.hand.is_some()
++            && let Some((count, ..)) = crops
++            && count > 0
++        {
++            let from = rec.calls.len() - sites;
++            lit_crops = rec.calls.split_off(from);
++        }
+         // The glint layer measures the depth energies inside the fold.
+         let glint = match (self.glint_plan, self.depth) {
+             (Some(g), Some(plan)) if keep_luma => Some((plan, g)),
+@@ -3776,6 +3814,7 @@ impl GpuFold {
+             Some((noise, var_patch)),
+             keep_luma,
+             glint,
++            lit_crops,
+         );
+         for (region, unit) in l.null.iter().zip(null_units.unwrap_or(&[])) {
+             let (Some(region), Some(unit)) = (region, unit) else {
+@@ -4335,6 +4374,7 @@ impl GpuFold {
+             }
+         }
+         let mut rec = Recorder { calls: Vec::new() };
++        self.hand_even(&mut rec, plan.inv_n);
+         for c in 0..l.planes {
+             let lv = &l.plane_lv[c];
+             for (k, size) in l.sizes.iter().enumerate() {
