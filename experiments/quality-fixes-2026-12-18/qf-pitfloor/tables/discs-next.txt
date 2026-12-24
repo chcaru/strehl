@@ -1,0 +1,120 @@
+cx0 replay against the program, green DN: median 0.026, 99 % 0.22
+ 3289,5236 disc, pair 142, plain px 667
+   written by the least 0.98, the greatest 0.00 | depth 142, right 1.00
+   scales, today    0: 80 (0.07; 0.09)  1: 78 (0.07; 0.00)  2: 96 (0.30; 0.00)  3: 142 (0.57; 0.00)  4: 142 (0.95; 0.00)  5: 142 (0.92; 0.00)
+   scales, rule cf  0: 80 (0.07; 0.09)  1: 78 (0.07; 0.00)  2: 108 (0.49; 0.00)  3: 142 (0.99; 0.00)  4: 142 (0.95; 0.00)  5: 142 (0.92; 0.00)
+   a joined plane    1.00/0.91   1.00/1.02 | light 1.00 | colour 0.40 0.70
+   today             0.35/0.47   0.94/0.89 | light 0.70 | colour 0.14 0.57
+   rule cf           0.35/0.43   0.94/0.84 | light 0.70 | colour 0.14 0.57
+   cf from 1         0.35/0.45   0.91/0.84 | light 0.70 | colour 0.14 0.57
+   cf 1, sure        0.38/0.26   0.99/0.60 | light 0.80 | colour 0.25 0.62
+   cf 1, sure, F5    0.31/0.44   0.68/0.74 | light 0.76 | colour 0.26 0.58
+   all, foreign .03  0.29/0.25   0.92/0.61 | light 0.80 | colour 0.25 0.62
+   all, foreign .01  0.28/0.23   0.97/0.59 | light 0.80 | colour 0.26 0.62
+   all, foreign .1   0.27/0.35   0.68/0.67 | light 0.80 | colour 0.25 0.59
+ 3340,5240 disc, pair 141, plain px 431
+   written by the least 0.83, the greatest 0.00 | depth 142, right 1.00
+   scales, today    0: 90 (0.00; 0.09)  1: 94 (0.08; 0.00)  2: 129 (0.14; 0.00)  3: 135 (0.31; 0.00)  4: 136 (0.31; 0.00)  5: 136 (0.12; 0.00)
+   scales, rule cf  0: 90 (0.00; 0.09)  1: 94 (0.08; 0.00)  2: 137 (0.54; 0.00)  3: 138 (1.00; 0.00)  4: 138 (1.00; 0.00)  5: 146 (1.00; 0.00)
+   a joined plane    1.00/0.94   1.00/1.01 | light 1.09 | colour 0.42 0.67
+   today             0.57/0.58   0.54/0.70 | light 0.91 | colour 0.20 0.60
+   rule cf           0.54/0.49   0.44/0.55 | light 0.91 | colour 0.20 0.60
+   cf from 1         0.55/0.49   0.47/0.59 | light 0.91 | colour 0.20 0.60
+   cf 1, sure        0.76/0.52   0.64/0.57 | light 0.91 | colour 0.30 0.65
+   cf 1, sure, F5    0.54/0.48   0.57/0.60 | light 0.91 | colour 0.30 0.61
+   all, foreign .03  0.44/0.37   0.60/0.65 | light 0.91 | colour 0.30 0.60
+   all, foreign .01  0.84/0.56   0.78/0.68 | light 0.91 | colour 0.30 0.63
+   all, foreign .1   0.45/0.44   0.54/0.67 | light 0.91 | colour 0.30 0.60
+ 3394,5250 smooth patch, pair 142, plain px 1357
+   written by the least 0.01, the greatest 0.00 | depth 142, right 1.00
+   scales, today    0: 141 (0.27; 0.72)  1: 9 (0.02; 0.00)  2: 9 (0.00; 0.00)  3: 9 (0.17; 0.00)  4: 135 (0.00; 0.00)  5: 136 (0.00; 0.00)
+   scales, rule cf  0: 141 (0.27; 0.72)  1: 9 (0.02; 0.00)  2: 141 (0.56; 0.00)  3: 141 (0.84; 0.00)  4: 145 (0.93; 0.00)  5: 146 (1.00; 0.00)
+   a joined plane    1.00/0.96   1.00/1.02 | light 1.00 | colour 0.36 0.71
+   today             0.22/0.51   0.18/0.21 | light 1.88 | colour 0.41 0.64
+   rule cf           0.27/0.51   0.24/0.24 | light 1.65 | colour 0.40 0.64
+   cf from 1         0.35/0.50   0.23/0.18 | light 1.49 | colour 0.39 0.66
+   cf 1, sure        0.35/0.50   0.23/0.18 | light 1.49 | colour 0.39 0.66
+   cf 1, sure, F5    0.45/0.75   0.54/0.63 | light 1.31 | colour 0.38 0.70
+   all, foreign .03  0.46/0.75   0.58/0.61 | light 1.31 | colour 0.38 0.70
+   all, foreign .01  0.46/0.74   0.62/0.61 | light 1.30 | colour 0.38 0.70
+   all, foreign .1   0.45/0.74   0.55/0.62 | light 1.31 | colour 0.38 0.70
+cx1 replay against the program, green DN: median 0.019, 99 % 0.34
+ 2301,5559 disc, pair 130, plain px 386
+   written by the least 0.97, the greatest 0.00 | depth 131, right 1.00
+   scales, today    0: 109 (0.22; 0.00)  1: 147 (0.10; 0.00)  2: 132 (0.76; 0.00)  3: 131 (1.00; 0.00)  4: 131 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   scales, rule cf  0: 109 (0.22; 0.00)  1: 147 (0.10; 0.00)  2: 131 (1.00; 0.00)  3: 131 (1.00; 0.00)  4: 131 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   a joined plane    1.00/0.97   1.00/1.00 | light 1.00 | colour 0.56 0.62
+   today             0.65/0.87   0.86/0.98 | light 0.81 | colour 0.46 0.54
+   rule cf           0.66/0.86   0.85/0.98 | light 0.81 | colour 0.46 0.54
+   cf from 1         0.65/0.86   0.86/0.98 | light 0.81 | colour 0.46 0.54
+   cf 1, sure        0.65/0.86   0.87/0.98 | light 0.88 | colour 0.43 0.50
+   cf 1, sure, F5    0.80/0.91   0.90/0.96 | light 0.88 | colour 0.50 0.57
+   all, foreign .03  0.65/0.86   0.87/0.98 | light 0.88 | colour 0.43 0.50
+   all, foreign .01  0.65/0.86   0.88/0.98 | light 0.88 | colour 0.43 0.50
+   all, foreign .1   0.65/0.86   0.88/0.98 | light 0.88 | colour 0.45 0.52
+ 2318,5609 disc, pair 131, plain px 726
+   written by the least 0.54, the greatest 0.00 | depth 131, right 1.00
+   scales, today    0: 132 (0.56; 0.29)  1: 59 (0.09; 0.00)  2: 65 (0.19; 0.00)  3: 131 (1.00; 0.00)  4: 131 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   scales, rule cf  0: 132 (0.56; 0.29)  1: 59 (0.09; 0.00)  2: 132 (1.00; 0.00)  3: 131 (1.00; 0.00)  4: 131 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   a joined plane    1.00/0.93   1.00/0.97 | light 1.00 | colour 0.53 0.60
+   today             0.58/0.74   0.47/0.49 | light 0.89 | colour 0.52 0.56
+   rule cf           0.70/0.82   0.56/0.64 | light 0.93 | colour 0.53 0.60
+   cf from 1         0.84/0.88   0.94/0.93 | light 0.91 | colour 0.53 0.62
+   cf 1, sure        0.88/0.87   0.93/0.92 | light 0.93 | colour 0.54 0.62
+   cf 1, sure, F5    0.89/0.89   0.99/0.95 | light 0.93 | colour 0.56 0.63
+   all, foreign .03  0.89/0.89   0.99/0.95 | light 0.92 | colour 0.55 0.63
+   all, foreign .01  0.88/0.87   0.94/0.92 | light 0.93 | colour 0.54 0.63
+   all, foreign .1   0.89/0.89   1.01/0.95 | light 0.92 | colour 0.55 0.64
+ 2241,5554 control, pair 128, plain px 452
+   written by the least 0.03, the greatest 0.00 | depth 128, right 1.00
+   scales, today    0: 128 (0.87; 0.08)  1: 128 (1.00; 0.00)  2: 128 (1.00; 0.00)  3: 129 (1.00; 0.00)  4: 128 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   scales, rule cf  0: 128 (0.87; 0.08)  1: 128 (1.00; 0.00)  2: 128 (1.00; 0.00)  3: 129 (1.00; 0.00)  4: 128 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   a joined plane    1.00/0.98   1.00/1.01 | light 1.05 | colour 0.55 0.55
+   today             1.02/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.56
+   rule cf           1.02/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.55
+   cf from 1         1.02/0.98   1.03/1.01 | light 1.00 | colour 0.55 0.55
+   cf 1, sure        1.02/0.98   1.03/1.01 | light 1.00 | colour 0.55 0.55
+   cf 1, sure, F5    1.02/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.55
+   all, foreign .03  1.02/0.98   1.03/1.01 | light 1.00 | colour 0.55 0.55
+   all, foreign .01  1.02/0.98   1.03/1.01 | light 1.00 | colour 0.55 0.55
+   all, foreign .1   1.02/0.98   1.03/1.01 | light 1.00 | colour 0.55 0.55
+cx2 replay against the program, green DN: median 0.017, 99 % 0.08
+ 4017,6393 disc, pair 118, plain px 591
+   written by the least 0.87, the greatest 0.00 | depth 122, right 1.00
+   scales, today    0: 116 (0.17; 0.43)  1: 145 (0.04; 0.00)  2: 123 (0.58; 0.00)  3: 122 (1.00; 0.00)  4: 122 (1.00; 0.00)  5: 122 (1.00; 0.00)
+   scales, rule cf  0: 116 (0.17; 0.43)  1: 145 (0.04; 0.00)  2: 120 (0.81; 0.00)  3: 122 (1.00; 0.00)  4: 122 (1.00; 0.00)  5: 122 (1.00; 0.00)
+   a joined plane    1.00/0.92   1.00/0.96 | light 1.00 | colour 0.53 0.42
+   today             0.39/0.59   0.55/0.79 | light 0.84 | colour 0.50 0.31
+   rule cf           0.43/0.63   0.56/0.83 | light 0.84 | colour 0.50 0.35
+   cf from 1         0.59/0.72   0.67/0.86 | light 0.84 | colour 0.50 0.38
+   cf 1, sure        0.53/0.55   0.72/0.82 | light 0.84 | colour 0.56 0.39
+   cf 1, sure, F5    0.74/0.76   0.90/0.87 | light 0.89 | colour 0.57 0.41
+   all, foreign .03  0.66/0.75   0.89/0.89 | light 0.84 | colour 0.55 0.38
+   all, foreign .01  0.58/0.60   0.82/0.87 | light 0.84 | colour 0.55 0.38
+   all, foreign .1   0.66/0.74   0.85/0.87 | light 0.86 | colour 0.55 0.38
+ 4012,6430 disc, pair 117, plain px 677
+   written by the least 0.92, the greatest 0.00 | depth 122, right 1.00
+   scales, today    0: 117 (0.35; 0.01)  1: 145 (0.00; 0.00)  2: 120 (0.68; 0.00)  3: 122 (1.00; 0.00)  4: 122 (1.00; 0.00)  5: 122 (1.00; 0.00)
+   scales, rule cf  0: 117 (0.35; 0.01)  1: 145 (0.00; 0.00)  2: 119 (1.00; 0.00)  3: 122 (1.00; 0.00)  4: 122 (1.00; 0.00)  5: 122 (1.00; 0.00)
+   a joined plane    1.00/0.97   1.00/1.02 | light 1.00 | colour 0.55 0.45
+   today             0.57/0.85   0.67/0.95 | light 0.85 | colour 0.47 0.35
+   rule cf           0.67/0.79   0.66/0.89 | light 0.85 | colour 0.47 0.35
+   cf from 1         0.75/0.82   0.76/0.87 | light 0.85 | colour 0.47 0.35
+   cf 1, sure        0.82/0.75   0.87/0.85 | light 0.90 | colour 0.52 0.39
+   cf 1, sure, F5    1.02/0.92   1.11/0.98 | light 0.96 | colour 0.55 0.41
+   all, foreign .03  0.79/0.85   0.86/0.91 | light 0.85 | colour 0.54 0.38
+   all, foreign .01  0.81/0.78   0.91/0.89 | light 0.90 | colour 0.52 0.39
+   all, foreign .1   0.86/0.87   0.91/0.92 | light 0.90 | colour 0.52 0.38
+ 3925,6400 control, pair 127, plain px 304
+   written by the least 0.09, the greatest 0.00 | depth 128, right 1.00
+   scales, today    0: 128 (0.88; 0.00)  1: 127 (1.00; 0.00)  2: 128 (1.00; 0.00)  3: 128 (1.00; 0.00)  4: 128 (1.00; 0.00)  5: 127 (1.00; 0.00)
+   scales, rule cf  0: 128 (0.88; 0.00)  1: 127 (1.00; 0.00)  2: 128 (1.00; 0.00)  3: 128 (1.00; 0.00)  4: 128 (1.00; 0.00)  5: 127 (1.00; 0.00)
+   a joined plane    1.00/0.99   1.00/1.00 | light 1.00 | colour 0.63 0.45
+   today             0.94/0.97   1.04/0.99 | light 0.97 | colour 0.66 0.46
+   rule cf           0.94/0.97   1.04/0.99 | light 0.96 | colour 0.66 0.46
+   cf from 1         0.95/0.97   1.04/0.99 | light 0.96 | colour 0.66 0.46
+   cf 1, sure        0.95/0.97   1.04/0.99 | light 0.96 | colour 0.66 0.46
+   cf 1, sure, F5    0.95/0.97   1.04/0.99 | light 0.97 | colour 0.66 0.46
+   all, foreign .03  0.95/0.97   1.04/0.99 | light 0.96 | colour 0.66 0.46
+   all, foreign .01  0.95/0.97   1.04/0.99 | light 0.96 | colour 0.66 0.46
+   all, foreign .1   0.95/0.97   1.04/0.99 | light 0.96 | colour 0.66 0.46

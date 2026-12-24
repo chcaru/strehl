@@ -1,0 +1,31 @@
+px from the outline: 30 to 60: 1044000 px | 60 to 150: 2509056 px | 150 to 400: 5175504 px | 400 to 9999: 9924624 px
+master, DN of the green: mean / median / 99 % / 99.9 %
+  off                    5.39   4.40   27.3   66.7 |   3.80   3.80    9.0   21.9 |   4.16   4.26    7.1    9.2 |   4.91   4.87    7.1    8.8
+  relative               5.38   4.41   26.2   66.9 |   3.79   3.80    8.8   21.2 |   4.15   4.25    7.1    9.1 |   4.91   4.87    7.1    8.8
+  relative-contrast      5.37   4.43   25.9   67.0 |   3.79   3.80    8.8   21.1 |   4.15   4.25    7.1    9.1 |   4.91   4.87    7.1    8.8
+relative less off, by blocks of 64 px (4315): mean -0.00 DN; over 5 DN: 0, over 20: 0, under -5: 0; share of the whole lift in the 5 % of blocks with the most: 0.82
+     upright 1312,3071: +0.8 DN on 3.4, 69 px from the outline
+     upright 1440,2879: +0.3 DN on 3.3, 76 px from the outline
+     upright 4576,2047: +0.1 DN on 3.4, 84 px from the outline
+     upright 1376,3007: +0.1 DN on 3.5, 67 px from the outline
+     upright 416,6015: +0.1 DN on 6.0, 93 px from the outline
+     upright 416,7935: +0.1 DN on 4.9, 72 px from the outline
+     upright 4576,1983: +0.1 DN on 2.5, 127 px from the outline
+     upright 4576,1855: +0.1 DN on 2.5, 183 px from the outline
+     upright 1504,2815: +0.1 DN on 3.5, 76 px from the outline
+     upright 416,5951: +0.1 DN on 5.7, 72 px from the outline
+     upright 416,7999: +0.1 DN on 4.8, 86 px from the outline
+     upright 416,7871: +0.1 DN on 5.2, 80 px from the outline
+relative-contrast less off, by blocks of 64 px (4315): mean -0.00 DN; over 5 DN: 0, over 20: 0, under -5: 0; share of the whole lift in the 5 % of blocks with the most: 0.84
+     upright 1312,3071: +0.6 DN on 3.4, 69 px from the outline
+     upright 4512,1983: +0.4 DN on 2.7, 80 px from the outline
+     upright 1440,2879: +0.3 DN on 3.3, 76 px from the outline
+     upright 4576,2047: +0.2 DN on 3.4, 84 px from the outline
+     upright 1376,3007: +0.2 DN on 3.5, 67 px from the outline
+     upright 6240,5695: +0.1 DN on 6.1, 110 px from the outline
+     upright 6240,5631: +0.1 DN on 6.0, 67 px from the outline
+     upright 4576,1983: +0.1 DN on 2.5, 127 px from the outline
+     upright 6304,5631: +0.1 DN on 5.3, 108 px from the outline
+     upright 416,6015: +0.1 DN on 6.0, 93 px from the outline
+     upright 416,7935: +0.1 DN on 4.9, 72 px from the outline
+     upright 4576,1855: +0.1 DN on 2.5, 183 px from the outline

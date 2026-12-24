@@ -119,6 +119,8 @@ pub(crate) mod session_consumer;
 #[cfg(feature = "temporal-energy")]
 #[path = "merge_cmd/temporal-cpu.rs"]
 mod temporal_cpu;
+#[path = "merge_cmd/window.rs"]
+pub(crate) mod window;
 #[cfg(feature = "native-boundary-radiance")]
 pub(crate) mod native_boundary_radiance {
     include!(concat!(
@@ -7135,12 +7137,14 @@ impl BandWorker {
             prep_refusal.is_none().then_some((full.width, full.height)),
             coarse_evidence::room_accumulators(self.merge.config(), self.alt.is_some()),
         )?;
-        gpu_lost::room_refusal(estimate)?;
+        let keep = window::rect().map_or(0, |r| 4 * r[2] * r[3] * (self.merge.planes() + 1));
+        gpu_lost::room_refusal(estimate + keep as u64)?;
         let gpu = match prep_refusal {
-            None => strehl_gpu::GpuFold::with_preparation(
+            None => strehl_gpu::GpuFold::with_window(
                 &self.merge,
                 (full.width, full.height),
                 [r.x, r.y, r.width, r.height],
+                window::rect(),
             )?,
             Some(_) => strehl_gpu::GpuFold::new(&self.merge)?,
         };
@@ -7644,6 +7648,11 @@ impl BandWorker {
             .gpu
             .as_mut()
             .expect("GPU preparation without a GPU fold");
+        // `--keep-window`: this plane's rectangle, as the device folded it.
+        if window::rect().is_some() {
+            let cut = gpu.read_window().map_err(anyhow::Error::msg)?;
+            window::keep(index, &cut, &self.beta)?;
+        }
         let luma_tap = &mut self.luma_tap;
         fold_trace::time(fold_trace::Step::Luma, || {
             luma_tap.collect(gpu, LumaTap::AHEAD)
@@ -7934,6 +7943,8 @@ impl BandWorker {
         self.next_half();
         if matches!(added, Ok(true)) {
             glint_layer_add(index, &self.planes, &self.var, None);
+            let width = self.domain.analysis().width;
+            window::keep_host(index, &self.planes, &self.var, width, &self.beta)?;
         }
         added
     }
@@ -8060,13 +8071,15 @@ impl BandWorker {
         prep: &FramePrep,
         index: usize,
         progress: Option<&crate::ui_progress::Progress>,
-    ) {
+    ) -> Result<()> {
         optical_restore::observe(index, &prep.planes);
         self.swap_half();
         self.add_prepared_main(prep, index, progress);
         self.swap_half();
         self.next_half();
         glint_layer_add(index, &prep.planes, &prep.var, prep.glint.as_ref());
+        let width = self.domain.analysis().width;
+        window::keep_host(index, &prep.planes, &prep.var, width, &prep.beta)
     }
 
     fn add_prepared_main(
@@ -11407,6 +11420,27 @@ fn run_pyramid_prepared_with_sensor(
             progress: &progress,
         });
     }
+    // `--keep-window`: the bench's one place of this stack, kept as it is folded.
+    let _filling = window::begin(&window::Pass {
+        paths,
+        files_of: &|i| source.files_of(i),
+        warps,
+        fit: alignment.as_ref().map(|(_, _, fit)| fit),
+        domain,
+        levels,
+        cfg,
+        per_chunk,
+        halves: halves_wanted(),
+        refusal: if temporal_active {
+            Some("temporal energy puts its own evidence in the fold")
+        } else if repairs.active() {
+            Some("source-region repair folds parts of the picture anew")
+        } else if depth_guide::requested()? || fusion_calibrated::requested() {
+            Some("depth-guided fusion (STREHL_FUSION) makes its own selection")
+        } else {
+            None
+        },
+    })?;
     let (mut worker, gpu_line) = BandWorker::for_route(
         domain,
         cfg,
@@ -11767,11 +11801,11 @@ fn run_pyramid_prepared_with_sensor(
                         let current: &[FramePrep] = current;
                         // Fold strictly in index order: the same additions, in
                         // the same order, as the serial loop above.
-                        let mut fold_batch = || {
+                        let mut fold_batch = || -> Result<usize> {
                             let mut accepted = 0usize;
                             for (slot, &index) in current.iter().zip(batch.iter()) {
                                 if slot.accepted {
-                                    worker.add_prepared(slot, index, progress.observer());
+                                    worker.add_prepared(slot, index, progress.observer())?;
                                 }
                                 progress.frame_finished(index, slot.accepted);
                                 if slot.accepted {
@@ -11785,7 +11819,7 @@ fn run_pyramid_prepared_with_sensor(
                                     }
                                 }
                             }
-                            accepted
+                            Ok(accepted)
                         };
                         let (accepted, prepared) = match following {
                             Some(next_batch) => {
@@ -11793,7 +11827,7 @@ fn run_pyramid_prepared_with_sensor(
                             }
                             None => (fold_batch(), Ok(())),
                         };
-                        folded += accepted;
+                        folded += accepted?;
                         prepared?;
                     }
                 }
@@ -12229,6 +12263,7 @@ fn run_pyramid_prepared_with_sensor(
         }
     }
     drop(ws);
+    window::seal(&merge, &planes, g.width)?;
     drop(merge);
     ensure!(
         planes.len() == colour_carry::band_planes(),

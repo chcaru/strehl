@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Two lights</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#bbb;font:14px/1.3 "Barlow Condensed","Arial Narrow",Arial,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#v{position:fixed;left:0;top:0;width:100%;height:calc(100% - 124px);display:block}
+#b{position:fixed;left:0;right:0;bottom:0;height:124px;border-top:1px solid #333;background:#000}
+#r{display:block;width:100%;height:58px}
+.k{display:flex;border-top:1px solid #333}
+.k button{flex:1;height:64px;background:#000;color:#bbb;border:0;border-right:1px solid #333;border-radius:0;font:inherit;padding:0 4px}
+.k button.on{color:#000;background:#ccc}
+#a{position:fixed;left:0;right:0;top:0;background:#000;border-bottom:1px solid #333;padding:10px;display:none}
+#a textarea{width:100%;height:110px;box-sizing:border-box;background:#000;color:#ddd;border:1px solid #444;border-radius:0;font:12px monospace}
+</style>
+<canvas id="v"></canvas>
+<div id="a"><div id="at">Your answer. Send this text back; it repaints the full-size picture.</div><textarea id="t" readonly></textarea><button id="ac" style="height:40px;width:50%;background:#000;color:#ccc;border:1px solid #444">copy</button><button id="ax" style="height:40px;width:50%;background:#000;color:#ccc;border:1px solid #444">close</button></div>
+<div id="b"><canvas id="r"></canvas><div class="k"><button id="w">whole<br>animal</button><button id="p" class="on">under my<br>finger</button><button id="s">brush<br><span id="sv">small</span></button><button id="u">undo</button><button id="o">hold:<br>as offered</button><button id="d">answer</button></div></div>
+<script>
+const FW=6444,FH=8412,FX=100,FY=604;                       // the frame, in pixels of the upright master
+const $=i=>document.getElementById(i),v=$('v'),gl=v.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});
+let light=1,mode='p',size=70,strokes=[],cur=null,offered=false,view={z:1,x:.5,y:.5},ready=0;
+const load=(s,t)=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src='data:image/'+t+';base64,'+s});
+const mc=document.createElement('canvas');mc.width=460;mc.height=600;const mx=mc.getContext('2d');let base;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 q;void main(){q=p;gl_Position=vec4(p,0,1);}'));
+gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 q;uniform sampler2D H,C,M;uniform vec4 V;
+vec3 lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
+vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,1e-6),vec3(1./2.4))-.055,step(.0031308,c));}
+void main(){vec2 u=vec2(V.x+q.x*V.z,V.y-q.y*V.w);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.){gl_FragColor=vec4(0,0,0,1);return;}
+float m=texture2D(M,u).r;gl_FragColor=vec4(enc(mix(lin(texture2D(H,u).rgb),lin(texture2D(C,u).rgb),m)),1);}`));
+gl.linkProgram(P);gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(P,0,'p');gl.vertexAttribPointer(gl.getAttribLocation(P,'p'),2,gl.FLOAT,false,0,0);
+const T=(n,i)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)};
+function dab(x,y,r,g){const k=460/FW,a=mx.createRadialGradient(x*k,y*k,0,x*k,y*k,r*k),c=Math.round(g*255);a.addColorStop(0,`rgba(${c},${c},${c},.5)`);a.addColorStop(.5,`rgba(${c},${c},${c},.35)`);a.addColorStop(1,`rgba(${c},${c},${c},0)`);mx.fillStyle=a;mx.fillRect((x-r)*k,(y-r)*k,2*r*k,2*r*k)}
+function run(s){if(s.whole!==undefined){const c=Math.round(s.whole*255);mx.fillStyle=`rgb(${c},${c},${c})`;mx.fillRect(0,0,460,600)}else for(let i=0;i<s.p.length;i+=2)dab(s.p[i],s.p[i+1],s.r,s.g)}
+function redo(){mx.drawImage(base,0,0);if(!offered)strokes.forEach(run);up()}
+function up(){gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,mc);draw()}
+function win(){const a=v.clientWidth/v.clientHeight,b=FW/FH;let hw=.5,hh=.5;if(a>b)hw=.5*a/b;else hh=.5*b/a;return[hw/view.z,hh/view.z]}
+function draw(){if(!ready)return;const d=Math.min(devicePixelRatio||1,3);v.width=v.clientWidth*d;v.height=v.clientHeight*d;gl.viewport(0,0,v.width,v.height);const w=win();gl.uniform1i(gl.getUniformLocation(P,'H'),0);gl.uniform1i(gl.getUniformLocation(P,'C'),1);gl.uniform1i(gl.getUniformLocation(P,'M'),2);gl.uniform4f(gl.getUniformLocation(P,'V'),view.x,view.y,w[0],w[1]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+function ruler(){const c=$('r'),d=devicePixelRatio||1,w=c.clientWidth,h=58;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);g.strokeStyle='#666';g.fillStyle='#999';g.font='14px "Barlow Condensed","Arial Narrow",Arial';g.lineWidth=1;const L=24,R=w-24;for(let i=0;i<=20;i++){const x=Math.round(L+(R-L)*i/20)+.5;g.beginPath();g.moveTo(x,10);g.lineTo(x,i%5?18:26);g.stroke()}g.textAlign='left';g.fillText('harsh light: the glints',L,46);g.textAlign='right';g.fillText('crossed light: hair and pits',R,46);const x=Math.round(L+(R-L)*light)+.5;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(x,4);g.lineTo(x,32);g.stroke()}
+const at=e=>{const w=win(),x=view.x+(e.clientX/v.clientWidth*2-1)*w[0],y=view.y+(e.clientY/v.clientHeight*2-1)*w[1];return[x*FW,y*FH]};
+const F=new Map;let pinch=null;
+v.addEventListener('pointerdown',e=>{v.setPointerCapture(e.pointerId);F.set(e.pointerId,e);if(F.size==2){if(cur&&strokes[strokes.length-1]==cur){strokes.pop();cur=null;redo()}const[a,b]=[...F.values()];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:view.z,c:[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2],x:view.x,y:view.y}}else if(F.size==1&&mode=='p'){cur={g:light,r:size/view.z*FW/v.clientWidth*.55,p:at(e).map(Math.round)};cur.r=Math.round(cur.r);strokes.push(cur);dab(...cur.p,cur.r,cur.g);up()}});
+v.addEventListener('pointermove',e=>{if(!F.has(e.pointerId))return;F.set(e.pointerId,e);if(pinch&&F.size==2){const[a,b]=[...F.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);view.z=Math.max(1,Math.min(8,pinch.z*d/pinch.d));const w=win();view.x=Math.max(0,Math.min(1,pinch.x-((a.clientX+b.clientX)/2-pinch.c[0])/v.clientWidth*2*w[0]));view.y=Math.max(0,Math.min(1,pinch.y-((a.clientY+b.clientY)/2-pinch.c[1])/v.clientHeight*2*w[1]));draw()}else if(cur){const q=at(e).map(Math.round),n=cur.p.length;if(Math.hypot(q[0]-cur.p[n-2],q[1]-cur.p[n-1])>cur.r*.3){cur.p.push(...q);dab(...q,cur.r,cur.g);up()}}});
+for(const t of ['pointerup','pointercancel'])v.addEventListener(t,e=>{F.delete(e.pointerId);if(F.size<2)pinch=null;if(!F.size)cur=null});
+v.addEventListener('wheel',e=>{view.z=Math.max(1,Math.min(8,view.z*(e.deltaY<0?1.15:.87)));draw()},{passive:true});
+let rd=false,ws=null;const rm=e=>{if(!rd)return;light=Math.max(0,Math.min(1,(e.clientX-24)/($('r').clientWidth-48)));ruler();if(mode=='w'){if(!ws){ws={whole:light};strokes.push(ws)}ws.whole=Math.round(light*100)/100;redo()}};
+$('r').addEventListener('pointerdown',e=>{rd=true;ws=null;$('r').setPointerCapture(e.pointerId);rm(e)});$('r').addEventListener('pointermove',rm);$('r').addEventListener('pointerup',()=>rd=false);
+const md=m=>{mode=m;$('w').className=m=='w'?'on':'';$('p').className=m=='p'?'on':''};$('w').onclick=()=>md('w');$('p').onclick=()=>md('p');
+$('s').onclick=()=>{size=size==70?150:size==150?30:70;$('sv').textContent=size==30?'fine':size==70?'small':'wide'};
+$('u').onclick=()=>{strokes.pop();redo()};
+$('o').addEventListener('pointerdown',()=>{offered=true;redo()});for(const t of ['pointerup','pointerleave','pointercancel'])$('o').addEventListener(t,()=>{if(offered){offered=false;redo()}});
+function answer(){return 'two-lights 1 cyphogastra; crossed share, radius: x,y in the upright master\n'+strokes.map(s=>s.whole!==undefined?'whole '+s.whole:s.g.toFixed(2)+' '+s.r+': '+s.p.map((q,i)=>i%2?(q+FY)+' ':(q+FX)+',').join('').trim()).join('\n')}
+$('d').onclick=()=>{$('t').value=answer();$('a').style.display='block'};$('ax').onclick=()=>$('a').style.display='none';$('ac').onclick=()=>{$('t').select();document.execCommand('copy');$('ac').textContent='copied'};
+addEventListener('resize',()=>{draw();ruler()});
+Promise.all([load('@@H','jpeg'),load('@@C','jpeg'),load('@@M','png')]).then(i=>{base=i[2];T(0,i[0]);T(1,i[1]);mx.drawImage(base,0,0);T(2,mc);ready=1;draw();ruler()});
+</script></html>

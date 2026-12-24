@@ -79,11 +79,14 @@ mod depth_guide;
 mod observer;
 #[path = "pyramid-relative-evidence.rs"]
 mod relative_evidence;
+#[path = "pyramid-window.rs"]
+mod window;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
 pub use relative_evidence::{
     COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV, RelativeEvidence, coarse_evidence_default,
 };
+pub use window::Watch;
 
 #[cfg(feature = "temporal-energy")]
 #[path = "temporal-energy.rs"]
@@ -2362,6 +2365,11 @@ pub struct BandMerge {
     /// what it keeps at the coarse levels. `None`, and nothing allocated, when
     /// it is off.
     relative: Option<Box<relative_evidence::Kept>>,
+    /// The gate's thresholds of the whole render this merge is one rectangle of
+    /// ([`Self::carry_thresholds`]); empty in every ordinary merge.
+    carried: Vec<EnsembleThresholds>,
+    /// Which plane wins ([`Self::watch`]); `None` in every ordinary merge.
+    watch: Option<Box<Watch>>,
 }
 
 /// One level's window of the ensemble gate's null accumulators.
@@ -2676,6 +2684,8 @@ impl BandMerge {
             guide: None,
             site_lift: Self::site_lift_for(planes, cfg),
             relative: None,
+            carried: Vec::new(),
+            watch: None,
             sizes,
         };
         match cfg.relative_evidence {
@@ -2905,6 +2915,9 @@ impl BandMerge {
     /// folded frame contributed one, else from the white-noise parametric
     /// model. The flag says which.
     fn ensemble_thresholds(&self, k: usize) -> EnsembleThresholds {
+        if let Some(carried) = self.carried.get(k) {
+            return *carried;
+        }
         let frames = self.frames;
         let side = (2 * COHERENCE_WIDE_RADIUS + 1) as f32;
         let p_dominance = dominance_null(frames.max(2) as usize, NU_SMOOTH);
@@ -3068,6 +3081,9 @@ impl BandMerge {
     pub fn external_fold_refusal(&self) -> Option<&'static str> {
         if !self.dmax.is_empty() {
             return Some("weight diagnostics are on");
+        }
+        if self.watch.is_some() {
+            return Some("the winning plane is noted on the processor only");
         }
         if self.cfg.relative_evidence.is_some() {
             return Self::relative_evidence_refusal(self.cfg, self.planes, self.sizes.len() - 1);
@@ -4331,6 +4347,10 @@ impl BandMerge {
             beta: Self::beta_for(&self.gain, frame_beta, 0),
             unit_min: noise_unit_min(),
         };
+        if let Some(watch) = &mut self.watch {
+            let evidence = ws.chain.at(self.sizes[k]);
+            watch.ruled(k, relative.on, self.cfg.gate, evidence, own, &w[..px]);
+        }
         relative.add(k, ws.chain.at(self.sizes[k]), own, &w[..px], &bands);
         if k < base {
             ws.chain.step(k, &self.sizes, &mut ws.smooth_scratch);
@@ -4367,6 +4387,9 @@ impl BandMerge {
                     }
                     *ds += f64::from(*w) * f64::from(*w);
                 });
+        }
+        if let Some(watch) = &mut self.watch {
+            watch.plain(k, &w[..px]);
         }
         let den = &mut self.den[k][..px];
         match self.cfg.select {

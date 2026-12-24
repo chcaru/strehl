@@ -1,0 +1,29 @@
+cyA: 16 lost cells | grain in DN: median (25, 75 %) | r | light over A | holds | px under the least of all planes by over 10 %
+   device       0.43 ( 0.40  0.51) |  0.87 |  0.81 | 0.00 | 0.000
+   today        0.43 ( 0.40  0.51) |  0.87 |  0.81 | 0.00 | 0.000
+   clamp off    0.84 ( 0.79  0.94) |  0.95 |  0.05 | 0.88 | 0.226
+   rule cf      0.71 ( 0.62  0.89) |  0.95 |  0.87 | 0.50 | 0.000
+   light only   0.83 ( 0.78  0.92) |  0.96 |  0.80 | 0.88 | 0.091
+   elsewhere   -0.01 (-0.13  0.06) | -0.01 |  0.77 | 0.00 | 0.393
+cyB: 16 lost cells | grain in DN: median (25, 75 %) | r | light over A | holds | px under the least of all planes by over 10 %
+   device       0.32 ( 0.29  0.46) |  0.81 |  0.82 | 0.00 | 0.000
+   today        0.32 ( 0.29  0.46) |  0.81 |  0.82 | 0.00 | 0.000
+   clamp off    0.89 ( 0.87  0.92) |  0.98 | -0.18 | 0.94 | 0.134
+   rule cf      0.80 ( 0.63  0.86) |  0.97 |  0.90 | 0.69 | 0.000
+   light only   0.88 ( 0.85  0.90) |  0.98 |  0.80 | 0.94 | 0.057
+   elsewhere   -0.01 (-0.10  0.04) | -0.01 | -0.04 | 0.00 | 0.364
+beP: 142 lost cells | grain in DN: median (25, 75 %) | r | light over A | holds | px under the least of all planes by over 10 %
+   device       0.23 ( 0.17  0.32) |  0.70 |  0.77 | 0.04 | 0.000
+   today        0.23 ( 0.17  0.32) |  0.70 |  0.77 | 0.04 | 0.000
+   clamp off    0.91 ( 0.79  1.01) |  0.91 | -2.43 | 0.68 | 0.399
+   rule cf      0.78 ( 0.49  0.99) |  0.91 |  0.91 | 0.54 | 0.000
+   light only   0.88 ( 0.77  0.96) |  0.93 |  0.75 | 0.72 | 0.206
+   elsewhere   -0.02 (-0.14  0.10) | -0.01 | -1.22 | 0.00 | 0.516
+beF: 379 lost cells | grain in DN: median (25, 75 %) | r | light over A | holds | px under the least of all planes by over 10 %
+   device       0.28 ( 0.18  0.51) |  0.64 |  0.81 | 0.07 | 0.000
+   today        0.28 ( 0.18  0.51) |  0.64 |  0.81 | 0.07 | 0.000
+   clamp off    0.82 ( 0.65  0.92) |  0.73 | -1.15 | 0.40 | 0.476
+   rule cf      0.67 ( 0.41  0.87) |  0.82 |  0.95 | 0.37 | 0.000
+   light only   0.80 ( 0.65  0.90) |  0.77 |  0.79 | 0.44 | 0.235
+   elsewhere   -0.01 (-0.17  0.15) | -0.00 |  0.22 | 0.00 | 0.554
+all: device holds at 31 of 553, today holds at 31 of 553, clamp off holds at 276 of 553, rule cf holds at 236 of 553, light only holds at 296 of 553, elsewhere holds at 0 of 553

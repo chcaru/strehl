@@ -1,0 +1,47 @@
+cy-w0 cells 1024 judged 919, ground 44 (at the least 0.00 0.01 0.87) | fine 820: at the least, 10 50 90 %: 0.01 0.12 0.54, share of them half or more at the least 0.13 | lost 8: 0.93 0.97 0.98, half or more 1.00, under a tenth 0.00
+    at the least 0.00 to 0.02:  191 cells, kept median 0.99 (10 % 0.98), alike 0.99
+    at the least 0.02 to 0.10:  189 cells, kept median 0.99 (10 % 0.96), alike 0.99
+    at the least 0.10 to 0.30:  226 cells, kept median 0.97 (10 % 0.93), alike 0.99
+    at the least 0.30 to 0.50:  134 cells, kept median 0.95 (10 % 0.88), alike 0.98
+    at the least 0.50 to 0.70:  110 cells, kept median 0.92 (10 % 0.83), alike 0.97
+    at the least 0.70 to 0.90:   53 cells, kept median 0.83 (10 % 0.69), alike 0.95
+    at the least 0.90 to 1.01:   16 cells, kept median 0.62 (10 % 0.47), alike 0.88
+cy-w1 cells 676 judged 600, ground 0 (at the least -) | fine 559: at the least, 10 50 90 %: 0.00 0.02 0.38, share of them half or more at the least 0.05 | lost 4: 0.96 0.98 0.99, half or more 1.00, under a tenth 0.00
+    at the least 0.00 to 0.02:  274 cells, kept median 0.99 (10 % 0.98), alike 0.99
+    at the least 0.02 to 0.10:   94 cells, kept median 0.98 (10 % 0.89), alike 0.99
+    at the least 0.10 to 0.30:  111 cells, kept median 0.96 (10 % 0.89), alike 0.99
+    at the least 0.30 to 0.50:   58 cells, kept median 0.95 (10 % 0.88), alike 0.98
+    at the least 0.50 to 0.70:   33 cells, kept median 0.90 (10 % 0.83), alike 0.97
+    at the least 0.70 to 0.90:   21 cells, kept median 0.80 (10 % 0.70), alike 0.93
+    at the least 0.90 to 1.01:    9 cells, kept median 0.63 (10 % 0.43), alike 0.85
+be-w0 cells 1024 judged 976, ground 0 (at the least -) | fine 302: at the least, 10 50 90 %: 0.01 0.11 0.46, share of them half or more at the least 0.08 | lost 120: 0.79 0.98 1.00, half or more 0.97, under a tenth 0.02
+    at the least 0.00 to 0.02:   81 cells, kept median 1.00 (10 % 0.88), alike 0.97
+    at the least 0.02 to 0.10:  151 cells, kept median 1.01 (10 % 0.95), alike 0.96
+    at the least 0.10 to 0.30:  187 cells, kept median 1.00 (10 % 0.89), alike 0.94
+    at the least 0.30 to 0.50:  169 cells, kept median 0.97 (10 % 0.84), alike 0.93
+    at the least 0.50 to 0.70:  107 cells, kept median 0.93 (10 % 0.75), alike 0.91
+    at the least 0.70 to 0.90:  129 cells, kept median 0.81 (10 % 0.63), alike 0.88
+    at the least 0.90 to 1.01:  152 cells, kept median 0.49 (10 % 0.24), alike 0.77
+beF cells 1696 judged 1644, ground 21 (at the least 0.58 0.89 1.00) | fine 334: at the least, 10 50 90 %: 0.02 0.17 0.61, share of them half or more at the least 0.15 | lost 313: 0.22 0.96 1.00, half or more 0.83, under a tenth 0.07
+    at the least 0.00 to 0.02:   76 cells, kept median 0.98 (10 % 0.54), alike 0.94
+    at the least 0.02 to 0.10:  183 cells, kept median 1.00 (10 % 0.79), alike 0.95
+    at the least 0.10 to 0.30:  280 cells, kept median 0.98 (10 % 0.73), alike 0.94
+    at the least 0.30 to 0.50:  238 cells, kept median 0.95 (10 % 0.68), alike 0.91
+    at the least 0.50 to 0.70:  259 cells, kept median 0.92 (10 % 0.64), alike 0.90
+    at the least 0.70 to 0.90:  313 cells, kept median 0.80 (10 % 0.57), alike 0.87
+    at the least 0.90 to 1.01:  295 cells, kept median 0.49 (10 % 0.22), alike 0.72
+cx-w0 cells 441 judged 390, ground 0 (at the least -) | fine 345: at the least, 10 50 90 %: 0.01 0.02 0.12, share of them half or more at the least 0.01 | lost 3: 0.01 0.05 0.70, half or more 0.33, under a tenth 0.67
+    at the least 0.00 to 0.02:  218 cells, kept median 0.98 (10 % 0.92), alike 0.99
+    at the least 0.02 to 0.10:  110 cells, kept median 0.98 (10 % 0.95), alike 0.99
+    at the least 0.10 to 0.30:   42 cells, kept median 0.97 (10 % 0.93), alike 0.98
+    at the least 0.30 to 0.50:   10 cells, kept median 0.91 (10 % 0.86), alike 0.96
+    at the least 0.50 to 0.70:    5 cells, kept median 0.85 (10 % 0.80), alike 0.94
+    at the least 0.70 to 0.90:    5 cells, kept median 0.76 (10 % 0.50), alike 0.91
+cx-w1 cells 441 judged 388, ground 5 (at the least 0.00 0.00 0.04) | fine 336: at the least, 10 50 90 %: 0.01 0.03 0.09, share of them half or more at the least 0.01 | lost 0: -, half or more 0.00, under a tenth 0.00
+    at the least 0.00 to 0.02:  141 cells, kept median 0.99 (10 % 0.97), alike 0.99
+    at the least 0.02 to 0.10:  200 cells, kept median 0.99 (10 % 0.95), alike 0.98
+    at the least 0.10 to 0.30:   40 cells, kept median 0.97 (10 % 0.91), alike 0.96
+cx-w2 cells 441 judged 245, ground 0 (at the least -) | fine 221: at the least, 10 50 90 %: 0.00 0.02 0.07, share of them half or more at the least 0.00 | lost 0: -, half or more 0.00, under a tenth 0.00
+    at the least 0.00 to 0.02:  106 cells, kept median 1.00 (10 % 0.99), alike 0.99
+    at the least 0.02 to 0.10:  120 cells, kept median 1.00 (10 % 0.98), alike 0.98
+    at the least 0.10 to 0.30:   14 cells, kept median 0.99 (10 % 0.96), alike 0.99

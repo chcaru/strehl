@@ -1,0 +1,1109 @@
+//! One place of a stack kept for the bench, and folded again from what was kept
+//! (`strehl stack --keep-window`, `strehl window`). Off unless asked for. The
+//! record is `experiments/agent-toolbox-3/window/README.md`.
+//!
+//! # Keeping
+//!
+//! During an ordinary whole render, for one rectangle of the merge's grid, every
+//! placed plane is copied as the fold is about to take it: its samples, the
+//! noise variance of its luma and the noise measured for each size of detail.
+//! With them go what a rectangle cannot know by itself: the averaging gate's
+//! thresholds, measured on the whole picture, and how the fold was divided into
+//! half-stacks and chunks. The rectangle's corner lies on a multiple of
+//! [`STEP`], so each level's samples fall where they fall in the whole picture.
+//!
+//! # Folding again
+//!
+//! The engine's own [`BandWorker`] folds the kept planes, on the card or on the
+//! processor, in the same order and pieces. Switches come from the command line
+//! only: a `STREHL_*` name the process was started with is dropped and named.
+use super::*;
+use serde_json::{Value, json};
+use std::io::Write as _;
+use std::sync::Mutex;
+use strehl_core::pyramid::{EnsembleThresholds, Watch};
+
+/// The kept rectangle's corner is a multiple of this, in merge samples: eight
+/// sizes are seven halvings.
+const STEP: usize = 128;
+/// Merge samples kept round the place at least: what a cut edge spoils. At this
+/// distance the worst value found was 0.13 DN off; at 192 samples, 9 DN.
+const BORDER: usize = 448;
+/// Merge samples a side at least, so that the coarsest level has a few.
+const LEAST: usize = 900;
+/// The form of `window.json` and `planes.bin`.
+const FORM: u32 = 2;
+/// Samples of a kept plane that are not whole numbers are listed one by one
+/// while they are at most one in this many; past it the plane is kept as f32.
+const LISTED: usize = 4;
+
+/// Switches that say where things are or how fast to go. They change no sample.
+pub(crate) const QUIET: [&str; 9] = [
+    "STREHL_CACHE_DIR",
+    "STREHL_WARPMAP",
+    "STREHL_DECODE_THREADS",
+    "STREHL_READ_AHEAD_MB",
+    "STREHL_PYRAMID_WORKERS",
+    "STREHL_UI_PROGRESS",
+    "STREHL_HIGHLIGHT_REPORT",
+    "STREHL_FOLD_TRACE",
+    "STREHL_GPU_PROFILE",
+];
+
+/// The switches a kept window can be folded under: all that act between the
+/// placed planes and the merged ones.
+pub(crate) const FOLDABLE: [&str; 15] = [
+    "STREHL_BAND_NOISE_SCALE",
+    "STREHL_ENERGY_LOO",
+    "STREHL_ENSEMBLE_N_REF",
+    gatefloor::GATE_FLOOR_ENV,
+    strehl_core::pyramid::GREEN_PAIR_ENV,
+    strehl_core::pyramid::HULL_ENV,
+    "STREHL_NOISE_UNIT_MIN",
+    coarse_evidence::ENV,
+    strehl_core::pyramid::COARSE_EVIDENCE_CONTRAST_ENV,
+    strehl_core::pyramid::ENSEMBLE_ENV,
+    strehl_core::pyramid::MEAN_COARSE_ENV,
+    strehl_core::pyramid::POOLED_EVIDENCE_ENV,
+    strehl_core::pyramid::POOLED_EVIDENCE_RATIO_ENV,
+    strehl_core::pyramid::SIGNIFICANCE_ENV,
+    strehl_core::pyramid::SITE_LIFT_ENV,
+];
+
+// ---- keeping ---------------------------------------------------------------
+
+/// What `--keep-window` and `--window-store` asked for.
+struct Asked {
+    /// `[x, y, w, h]` in pixels of the full-size picture, turned `turn` quarters
+    /// to the left from how the master file lies on disk.
+    place: [usize; 4],
+    turn: usize,
+    store: PathBuf,
+}
+
+static ASKED: Mutex<Option<Asked>> = Mutex::new(None);
+
+/// The window being filled by the pass that runs now.
+struct Fill {
+    rect: [usize; 4],
+    planes: usize,
+    per_chunk: usize,
+    part: PathBuf,
+    kept: PathBuf,
+    out: std::io::BufWriter<std::fs::File>,
+    at: u64,
+    frames: Vec<Value>,
+    head: Value,
+}
+
+static FILL: Mutex<Option<Fill>> = Mutex::new(None);
+
+fn locked<T>(m: &'static Mutex<Option<T>>) -> std::sync::MutexGuard<'static, Option<T>> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// `--keep-window X,Y,W,H --window-store DIR`. The command line refuses it where
+/// a merge would never come to [`begin`].
+pub(crate) fn ask(place: &str, store: PathBuf) -> Result<()> {
+    let numbers: Option<Vec<usize>> = place.split(',').map(|n| n.trim().parse().ok()).collect();
+    let (place, turn) = match numbers.as_deref() {
+        Some(&[x, y, w, h]) if w > 0 && h > 0 => ([x, y, w, h], 0),
+        Some(&[x, y, w, h, turn]) if w > 0 && h > 0 && turn < 4 => ([x, y, w, h], turn),
+        _ => bail!("--keep-window {place:?} is not X,Y,W,H or X,Y,W,H,TURN (0 to 3) in pixels"),
+    };
+    *locked(&ASKED) = Some(Asked { place, turn, store });
+    Ok(())
+}
+
+/// A place in the picture turned `turn` quarters to the left, as it lies in the
+/// master file; `None` where it reaches outside.
+fn lying([x, y, w, h]: [usize; 4], turn: usize, g: PlaneGeometry) -> Option<[usize; 4]> {
+    let from = |whole: usize, at: usize, len: usize| (2 * whole).checked_sub(at + len);
+    let (across, down) = (g.width, g.height);
+    Some(match turn {
+        1 => [from(across, y, h)?, x, h, w],
+        2 => [from(across, x, w)?, from(down, y, h)?, w, h],
+        3 => [y, from(down, x, w)?, h, w],
+        _ => [x, y, w, h],
+    })
+}
+
+/// The rectangle to keep, in merge samples, for a place in master pixels.
+fn rect_round(place: [usize; 4], g: PlaneGeometry) -> Result<[usize; 4]> {
+    let axis = |at: usize, len: usize, whole: usize| -> Option<(usize, usize)> {
+        let end = (at + len).div_ceil(2);
+        if end > whole {
+            return None;
+        }
+        let (first, last) = ((at / 2).saturating_sub(BORDER), (end + BORDER).min(whole));
+        let start = first / STEP * STEP;
+        let last = last.max(start + LEAST).min(whole);
+        // At the far side of the picture the least size grows the other way.
+        let start = start.min(last.saturating_sub(LEAST) / STEP * STEP);
+        Some((start, last - start))
+    };
+    let [x, y, w, h] = place;
+    match (axis(x, w, g.width), axis(y, h, g.height)) {
+        (Some((x, w)), Some((y, h))) => Ok([x, y, w, h]),
+        _ => bail!(
+            "--keep-window {x},{y},{w},{h} is not inside the {}x{} master",
+            2 * g.width,
+            2 * g.height
+        ),
+    }
+}
+
+/// Ends the filling when the pass ends, however it ends: what was not sealed is
+/// not a window, and its files go.
+pub(super) struct Filling;
+
+impl Drop for Filling {
+    fn drop(&mut self) {
+        if let Some(fill) = locked(&FILL).take() {
+            let part = fill.part.clone();
+            drop(fill);
+            let _ = std::fs::remove_dir_all(part);
+        }
+    }
+}
+
+/// What a pass hands over before it folds.
+pub(super) struct Pass<'a> {
+    pub paths: &'a [PathBuf],
+    pub files_of: &'a dyn Fn(usize) -> Vec<PathBuf>,
+    pub warps: Option<&'a WarpMap>,
+    pub fit: Option<&'a align_cmd::CoverFit>,
+    pub domain: PyramidDomain,
+    pub levels: Levels,
+    pub cfg: MergeConfig,
+    pub per_chunk: usize,
+    pub halves: bool,
+    /// Why this render's fold cannot be repeated from a window.
+    pub refusal: Option<&'static str>,
+}
+
+/// Start filling, when a window was asked for and this pass writes the picture.
+pub(super) fn begin(pass: &Pass) -> Result<Option<Filling>> {
+    if ca_refine::preview_active() {
+        return Ok(None);
+    }
+    let guard = locked(&ASKED);
+    let Some(asked) = guard.as_ref() else {
+        return Ok(None);
+    };
+    if let Some(why) = pass.refusal {
+        bail!("--keep-window is not possible here: {why}");
+    }
+    let g = pass.domain.analysis();
+    let place = lying(asked.place, asked.turn, g)
+        .with_context(|| format!("--keep-window: {:?} is not inside the picture", asked.place))?;
+    let rect = rect_round(place, g)?;
+    let build = crate::pixel_shift_cmd::build_identity()
+        .context("--keep-window: the running program cannot be read, so nothing could be kept")?;
+    let planes = colour_carry::band_planes();
+    let switches: Value = strehl_switches()
+        .into_iter()
+        .map(|(n, v)| (n, Value::from(v)))
+        .collect::<serde_json::Map<_, _>>()
+        .into();
+    let files: Vec<Value> = (0..pass.paths.len())
+        .map(|i| {
+            (pass.files_of)(i)
+                .iter()
+                .map(|p| file_identity(p))
+                .collect::<Result<Vec<_>>>()
+                .map(Value::from)
+        })
+        .collect::<Result<_>>()?;
+    let map = pass.warps.map(WarpMap::to_text);
+    let cfg = pass.cfg;
+    let mut head = json!({
+        "form": FORM,
+        "build": build,
+        "stack": files,
+        "map_sha256": map.as_ref().map(|t| sha256(t.as_bytes())),
+        "cover": format!("{:?}", pass.fit),
+        "rect": rect,
+        "grid": [g.width, g.height],
+        "domain": format!("{:?}", pass.domain),
+        "planes": planes,
+        "sites": sites(planes),
+        "black": pass.levels.black,
+        "white": pass.levels.white,
+        "per_chunk": pass.per_chunk,
+        "halves": pass.halves,
+        "merge": {
+            "bands": cfg.bands,
+            "gate": cfg.gate,
+            "exponent": cfg.exponent,
+            "sharpen": cfg.sharpen_per_octave,
+            "select": format!("{:?}", cfg.select),
+            "base": format!("{:?}", cfg.base),
+        },
+        "switches": switches,
+    });
+    // The key: everything above, but for switches that change no sample.
+    let mut keyed = head.clone();
+    if let Some(on) = keyed["switches"].as_object_mut() {
+        on.retain(|name, _| !QUIET.contains(&name.as_str()));
+    }
+    let key = sha256(keyed.to_string().as_bytes());
+    head["key"] = json!(key);
+    head["place"] = json!(place);
+    head["recipe"] = json!(merge_switches(&head));
+    let kept = asked.store.join(&key[..24]);
+    if kept.join("window.json").is_file() {
+        eprintln!("kept window     : {} (kept already)", kept.display());
+        return Ok(None);
+    }
+    let part = asked
+        .store
+        .join(format!("{}.part-{}", &key[..24], std::process::id()));
+    std::fs::create_dir_all(&part).with_context(|| format!("creating {}", part.display()))?;
+    if let Some(text) = map {
+        std::fs::write(part.join("map.txt"), text)?;
+    }
+    let out = std::fs::File::create(part.join("planes.bin"))?;
+    *locked(&FILL) = Some(Fill {
+        rect,
+        planes,
+        per_chunk: pass.per_chunk,
+        part,
+        kept,
+        out: std::io::BufWriter::with_capacity(4 << 20, out),
+        at: 0,
+        frames: Vec::new(),
+        head,
+    });
+    Ok(Some(Filling))
+}
+
+/// The rectangle being filled, in merge samples.
+pub(super) fn rect() -> Option<[usize; 4]> {
+    locked(&FILL).as_ref().map(|f| f.rect)
+}
+
+/// Keep a plane prepared on the host, just folded.
+pub(super) fn keep_host(
+    index: usize,
+    planes: &[Vec<f32>],
+    var: &[f32],
+    width: usize,
+    beta: &[f32],
+) -> Result<()> {
+    let Some(rect) = rect() else {
+        return Ok(());
+    };
+    keep(index, &cut(planes, var, width, rect), beta)
+}
+
+/// A frame's planes and variance inside `rect`.
+fn cut(planes: &[Vec<f32>], var: &[f32], width: usize, rect: [usize; 4]) -> Vec<Vec<f32>> {
+    let all: Vec<&[f32]> = planes.iter().map(Vec::as_slice).chain([var]).collect();
+    all.par_iter().map(|p| crop(p, width, rect)).collect()
+}
+
+/// Keep a plane's rectangle: its samples, then its luma noise variance.
+pub(super) fn keep(index: usize, cut: &[Vec<f32>], beta: &[f32]) -> Result<()> {
+    match locked(&FILL).as_mut() {
+        Some(fill) => fill.add(index, cut, beta),
+        None => Ok(()),
+    }
+}
+
+/// The whole fold is done: write what the window cannot know by itself, and the
+/// whole render's merged planes there, and give the folder its name.
+pub(super) fn seal(merge: &BandMerge, planes: &[Vec<f32>], width: usize) -> Result<()> {
+    match locked(&FILL).take() {
+        Some(fill) => fill.seal(merge, planes, width),
+        None => Ok(()),
+    }
+}
+
+impl Fill {
+    fn add(&mut self, index: usize, cut: &[Vec<f32>], beta: &[f32]) -> Result<()> {
+        ensure!(
+            cut.len() == self.planes + 1,
+            "the kept window has the wrong number of planes"
+        );
+        let packed: Vec<(usize, Vec<u8>, String)> = cut
+            .par_iter()
+            .map(|p| {
+                let (listed, bytes) = pack(p);
+                let sha = sha256(&bytes);
+                (listed, bytes, sha)
+            })
+            .collect();
+        let mut blocks = Vec::with_capacity(packed.len());
+        for (listed, bytes, sha) in &packed {
+            self.out.write_all(bytes)?;
+            blocks.push(json!([self.at, listed, sha]));
+            self.at += bytes.len() as u64;
+        }
+        self.frames.push(json!({
+            "plane": index,
+            "chunk": index / self.per_chunk,
+            "beta": beta,
+            "blocks": blocks,
+        }));
+        Ok(())
+    }
+
+    fn seal(self, merge: &BandMerge, planes: &[Vec<f32>], width: usize) -> Result<()> {
+        let Self {
+            rect,
+            part,
+            kept,
+            mut out,
+            at,
+            frames,
+            mut head,
+            ..
+        } = self;
+        out.flush()?;
+        drop(out);
+        let whole: Vec<f32> = planes.iter().flat_map(|p| crop(p, width, rect)).collect();
+        let whole = bytes(&whole, f32::to_le_bytes);
+        head["whole_sha256"] = json!(sha256(&whole));
+        std::fs::write(part.join("whole.f32"), whole)?;
+        let n = frames.len();
+        head["frames"] = frames.into();
+        head["thresholds"] = merge.gate_thresholds().iter().map(threshold_json).collect();
+        std::fs::write(part.join("window.json"), serde_json::to_vec(&head)?)?;
+        // On the disk itself before it has its name: a power cut leaves no window.
+        for file in std::fs::read_dir(&part)? {
+            let file = std::fs::File::options().write(true).open(file?.path())?;
+            file.sync_all()?;
+        }
+        std::fs::rename(&part, &kept).with_context(|| format!("naming {}", kept.display()))?;
+        let [x, y, w, h] = rect;
+        eprintln!(
+            "kept window     : {} ({n} planes, {w}x{h} at {x},{y} of the merge, {:.2} GB)",
+            kept.display(),
+            at as f64 / 1e9
+        );
+        Ok(())
+    }
+}
+
+// ---- the form on disk ------------------------------------------------------
+
+fn sha256(bytes: &[u8]) -> String {
+    use sha2::Digest;
+    let digest = sha2::Sha256::digest(bytes);
+    digest.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// A file as the key names it: an archive by its content's hash, any other by
+/// its size and time.
+fn file_identity(p: &Path) -> Result<String> {
+    if let Some(sha) = strehl_raw::archive_sha256(p) {
+        return Ok(sha);
+    }
+    let m = std::fs::metadata(p).with_context(|| format!("reading {}", p.display()))?;
+    Ok(format!("{} {:?}", m.len(), m.modified()?))
+}
+
+/// Every `STREHL_*` name set in this process, sorted.
+fn strehl_switches() -> Vec<(String, String)> {
+    let mut all: Vec<(String, String)> = std::env::vars_os()
+        .filter_map(|(n, v)| Some((n.into_string().ok()?, v.to_string_lossy().into_owned())))
+        .filter(|(n, _)| n.starts_with("STREHL_"))
+        .collect();
+    all.sort();
+    all
+}
+
+/// `[dx, dy, channel]` of each merged plane in the master's 2 x 2 quad.
+fn sites(planes: usize) -> Vec<[usize; 3]> {
+    let native = [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 2]];
+    let carried = align_cmd::CARRIED_SITES.map(|(dx, dy, c)| [dx, dy, c]);
+    native.into_iter().chain(carried).take(planes).collect()
+}
+
+/// The little-endian bytes of `v`.
+fn bytes<T: Copy, const N: usize>(v: &[T], le: fn(T) -> [u8; N]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(N * v.len());
+    for x in v {
+        out.extend_from_slice(&le(*x));
+    }
+    out
+}
+
+fn crop(p: &[f32], width: usize, [x, y, w, h]: [usize; 4]) -> Vec<f32> {
+    (y..y + h)
+        .flat_map(|r| p[r * width + x..r * width + x + w].iter().copied())
+        .collect()
+}
+
+/// A plane's bytes, without loss: u16 for every sample, then the place (u32) and
+/// the value (f32) of each one a u16 cannot hold; or f32 throughout, which
+/// "listed" says as the number of samples and one more.
+fn pack(p: &[f32]) -> (usize, Vec<u8>) {
+    let whole: Vec<u16> = p.iter().map(|v| *v as u16).collect();
+    let odd: Vec<u32> = (0..p.len())
+        .filter(|&i| f32::from(whole[i]).to_bits() != p[i].to_bits())
+        .map(|i| i as u32)
+        .collect();
+    if odd.len() * LISTED > p.len() {
+        return (p.len() + 1, bytes(p, f32::to_le_bytes));
+    }
+    let values: Vec<f32> = odd.iter().map(|&i| p[i as usize]).collect();
+    let mut all = bytes(&whole, u16::to_le_bytes);
+    all.extend(bytes(&odd, u32::to_le_bytes));
+    all.extend(bytes(&values, f32::to_le_bytes));
+    (odd.len(), all)
+}
+
+/// The bytes [`pack`] made of `n` samples with `listed` of them apart.
+fn packed_len(n: usize, listed: usize) -> usize {
+    if listed > n {
+        4 * n
+    } else {
+        2 * n + 8 * listed
+    }
+}
+
+fn unpack(bytes: &[u8], n: usize, listed: usize) -> Vec<f32> {
+    let f32s = |b: &[u8]| -> Vec<f32> {
+        let four = b.as_chunks::<4>().0;
+        four.iter().map(|c| f32::from_le_bytes(*c)).collect()
+    };
+    if listed > n {
+        return f32s(bytes);
+    }
+    let (whole, apart) = bytes.split_at(2 * n);
+    let (places, values) = apart.split_at(4 * listed);
+    let pairs = whole.as_chunks::<2>().0.iter();
+    let mut p: Vec<f32> = pairs.map(|c| f32::from(u16::from_le_bytes(*c))).collect();
+    for (at, v) in places.as_chunks::<4>().0.iter().zip(f32s(values)) {
+        p[u32::from_le_bytes(*at) as usize] = v;
+    }
+    p
+}
+
+fn threshold_json(t: &EnsembleThresholds) -> Value {
+    json!({
+        "measured": t.measured,
+        "dominance": [t.dominance.0, t.dominance.1],
+        "coherence": [t.coherence.0, t.coherence.1],
+        "wide": [t.wide.0, t.wide.1],
+    })
+}
+
+fn threshold_from(v: &Value) -> Option<EnsembleThresholds> {
+    let pair = |name: &str| {
+        let one = |i: usize| v[name][i].as_f64().map(|x| x as f32);
+        Some((one(0)?, one(1)?))
+    };
+    Some(EnsembleThresholds {
+        measured: v["measured"].as_bool()?,
+        dominance: pair("dominance")?,
+        coherence: pair("coherence")?,
+        wide: pair("wide")?,
+    })
+}
+
+// ---- folding again ---------------------------------------------------------
+
+/// Where a kept window is folded.
+#[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum On {
+    Card,
+    Processor,
+    Both,
+}
+
+/// One stage of the merge taken out, by a switch the engine has.
+#[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum Stage {
+    /// The averaging gate, which judges each place by all planes at once.
+    Gate,
+    /// The clamp to the range of the planes.
+    Clamp,
+    /// The lift of each colour's four sites before the pyramid.
+    Lift,
+    /// Evidence pooled from the finer sizes: each size then chooses alone.
+    Pooled,
+    /// The haze rule, relative evidence across planes.
+    Haze,
+    /// The noise measured for each plane: white noise stands in for it.
+    Noise,
+}
+
+impl Stage {
+    fn off(self) -> (&'static str, &'static str) {
+        use strehl_core::pyramid as p;
+        match self {
+            Self::Gate => (p::ENSEMBLE_ENV, "off"),
+            Self::Clamp => (p::HULL_ENV, "unclamped"),
+            Self::Lift => (p::SITE_LIFT_ENV, "off"),
+            Self::Pooled => (p::POOLED_EVIDENCE_ENV, "off"),
+            Self::Haze => (coarse_evidence::ENV, "off"),
+            Self::Noise => (gatefloor::GATE_FLOOR_ENV, "white"),
+        }
+    }
+}
+
+/// One of the things a window carries over, left out on purpose: the check that
+/// a comparison with the whole render notices.
+#[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum LeaveOut {
+    /// The gate's thresholds of the whole picture.
+    Gate,
+    /// Each plane's own noise.
+    Noise,
+    /// The corner on a multiple of [`STEP`]: two samples are cut off.
+    Corner,
+    /// Two of the eight sizes.
+    Sizes,
+    /// The half-stacks and chunks: all planes in one piece.
+    Pieces,
+}
+
+/// Merge one place of a stack again, from a window `strehl stack --keep-window`
+/// kept. A bench instrument for finding faults in the merge: no promise is made
+/// about its speed, and nothing in the desktop uses it.
+#[derive(clap::Args)]
+pub(crate) struct WindowArgs {
+    /// The kept window's folder, as `stack --keep-window` printed it.
+    kept: PathBuf,
+    /// A switch to fold under. A `STREHL_*` name the process was started with is
+    /// dropped and named; one that acts before or after the merge is refused.
+    #[arg(long = "set", value_name = "NAME=VALUE")]
+    set: Vec<String>,
+    /// Begin from the merge's switches of the render that filled the window.
+    /// Without it, from the engine's defaults.
+    #[arg(long)]
+    as_filled: bool,
+    /// Take one stage of the merge out.
+    #[arg(long, value_enum)]
+    without: Option<Stage>,
+    #[arg(long = "on", value_enum, default_value_t = On::Card)]
+    on: On,
+    /// On the processor, also write which plane won at each size and its share.
+    #[arg(long)]
+    winner: bool,
+    /// Fold a window another build of the program filled, for a look: that build,
+    /// by the first 8 or more figures of its hash. The result is marked.
+    #[arg(long, value_name = "BUILD")]
+    filled_by: Option<String>,
+    /// Check only: leave out one thing the window carries over.
+    #[arg(long, value_enum, hide = true)]
+    leave_out: Option<LeaveOut>,
+    /// The folder the result is written to.
+    #[arg(long)]
+    out: PathBuf,
+}
+
+/// `STREHL_*` names this fold keeps from the process: none that acts on samples.
+const INHERITED: &str = "STREHL_CACHE_DIR";
+
+type Recipe = std::collections::BTreeMap<String, String>;
+
+/// Of the switches a window was filled under, those a fold of it takes.
+fn merge_switches(head: &Value) -> Recipe {
+    let filled = head["switches"].as_object().into_iter().flatten();
+    filled
+        .filter(|(n, _)| FOLDABLE.contains(&n.as_str()))
+        .map(|(n, v)| (n.clone(), v.as_str().unwrap_or_default().to_owned()))
+        .collect()
+}
+
+/// The switches in force and the ones dropped, for the result's record.
+static RECIPE: Mutex<Option<Value>> = Mutex::new(None);
+
+/// Make the environment the recipe, before anything reads it.
+///
+/// # Safety
+/// Call once at the start of the process, before any other thread exists.
+pub(crate) unsafe fn set_recipe(args: &WindowArgs) -> Result<()> {
+    let head = read_head(&args.kept)?;
+    let mut recipe = Recipe::new();
+    if args.as_filled {
+        recipe = merge_switches(&head);
+    }
+    for pair in &args.set {
+        let (name, value) = pair
+            .split_once('=')
+            .with_context(|| format!("--set {pair:?} is not NAME=VALUE"))?;
+        ensure!(
+            FOLDABLE.contains(&name),
+            "--set {name}: a kept window cannot be folded under it. {}\n  it takes: {}",
+            why_not(name),
+            FOLDABLE.join(", ")
+        );
+        recipe.insert(name.to_owned(), value.to_owned());
+    }
+    if let Some(stage) = args.without {
+        let (name, off) = stage.off();
+        if stage == Stage::Haze {
+            recipe.remove(strehl_core::pyramid::COARSE_EVIDENCE_CONTRAST_ENV);
+        }
+        recipe.insert(name.to_owned(), off.to_owned());
+    }
+    let mut dropped = Vec::new();
+    for (name, _) in strehl_switches() {
+        if name != INHERITED {
+            // SAFETY: the caller's promise: no other thread exists yet.
+            unsafe { std::env::remove_var(&name) };
+            dropped.push(name);
+        }
+    }
+    for (name, value) in &recipe {
+        // SAFETY: as above.
+        unsafe { std::env::set_var(name, value) };
+    }
+    if !dropped.is_empty() {
+        eprintln!(
+            "switches dropped: {} (set in this process; only --set counts here)",
+            dropped.join(" ")
+        );
+    }
+    *locked(&RECIPE) = Some(json!({"in_force": recipe, "dropped": dropped}));
+    Ok(())
+}
+
+/// Why a switch is not one a kept window takes.
+fn why_not(name: &str) -> &'static str {
+    match name {
+        strehl_core::pyramid::ENSEMBLE_Q_ENV => {
+            "The gate's thresholds were measured on the whole picture and are kept as numbers; \
+             fill a window under this switch instead."
+        }
+        gatefloor::GATE_FLOOR_SCALE_ENV => {
+            "It is already in each plane's kept noise; fill a window under this switch instead."
+        }
+        strehl_core::pyramid::WEIGHT_DUMP_ENV => "Use --winner.",
+        strehl_core::pyramid::WEIGHT_MATH_ENV => {
+            "The platform's own arithmetic is a check of the fold, not a stage of it."
+        }
+        n if !n.starts_with("STREHL_") => "It is not a STREHL_* switch.",
+        _ => {
+            "It is unknown here, or acts before the merge (placing, decoding, the short \
+             exposures) or after it (the glint layer, the restoration, tone); render the whole \
+             picture for it."
+        }
+    }
+}
+
+fn read_head(kept: &Path) -> Result<Value> {
+    let path = kept.join("window.json");
+    let text =
+        std::fs::read(&path).with_context(|| format!("{} is not a kept window", kept.display()))?;
+    let head: Value = serde_json::from_slice(&text)?;
+    ensure!(
+        head["form"] == json!(FORM),
+        "{} is of another form; fill it again",
+        path.display()
+    );
+    Ok(head)
+}
+
+/// One kept plane.
+struct Plane {
+    index: usize,
+    chunk: usize,
+    beta: Vec<f32>,
+    /// Where each block of samples begins, how many are listed, its SHA-256.
+    blocks: Vec<(u64, usize, String)>,
+}
+
+/// A kept window, opened for folding.
+struct Kept {
+    file: std::fs::File,
+    /// The kept rectangle's size, and the part of it folded: `[x, y, w, h]`.
+    size: (usize, usize),
+    part: [usize; 4],
+    planes: usize,
+    frames: Vec<Plane>,
+    cfg: MergeConfig,
+    halves: bool,
+    thresholds: Vec<EnsembleThresholds>,
+}
+
+impl Kept {
+    fn open(dir: &Path, head: &Value, leave_out: Option<LeaveOut>) -> Result<Self> {
+        let short = || format!("{}: window.json lacks something", dir.display());
+        let int = |v: &Value| v.as_u64().map(|v| v as usize);
+        let (w, h) = (int(&head["rect"][2]), int(&head["rect"][3]));
+        let size = (w.with_context(short)?, h.with_context(short)?);
+        let cut = if leave_out == Some(LeaveOut::Corner) {
+            2
+        } else {
+            0
+        };
+        let one = leave_out == Some(LeaveOut::Pieces);
+        // White noise stands in for each plane's own when the recipe says so.
+        let own_noise = gatefloor::enabled() && leave_out != Some(LeaveOut::Noise);
+        let frame = |f: &Value| -> Option<Plane> {
+            let blocks = f["blocks"].as_array()?.iter();
+            Some(Plane {
+                index: int(&f["plane"])?,
+                chunk: if one { 0 } else { int(&f["chunk"])? },
+                beta: match own_noise {
+                    true => {
+                        let beta = f["beta"].as_array()?.iter();
+                        beta.map(|b| b.as_f64().map(|b| b as f32))
+                            .collect::<Option<_>>()?
+                    }
+                    false => Vec::new(),
+                },
+                blocks: blocks
+                    .map(|b| Some((b[0].as_u64()?, int(&b[1])?, b[2].as_str()?.to_owned())))
+                    .collect::<Option<_>>()?,
+            })
+        };
+        let list = |name: &str| head[name].as_array().with_context(short);
+        let frames: Option<Vec<Plane>> = list("frames")?.iter().map(frame).collect();
+        let thresholds: Option<Vec<_>> = list("thresholds")?.iter().map(threshold_from).collect();
+        // A whole render under white noise measures no thresholds either.
+        let white = !gatefloor::enabled()
+            && !head["switches"][gatefloor::GATE_FLOOR_ENV]
+                .as_str()
+                .is_some_and(|v| v.eq_ignore_ascii_case("white"));
+        let filled = &head["merge"];
+        let number = |name: &str| filled[name].as_f64().map(|v| v as f32).with_context(short);
+        let mut cfg = MergeConfig {
+            bands: int(&filled["bands"]).with_context(short)?,
+            gate: number("gate")?,
+            exponent: number("exponent")?,
+            sharpen_per_octave: number("sharpen")?,
+            relative_evidence: strehl_core::pyramid::coarse_evidence_default(),
+            ..MergeConfig::default()
+        };
+        ensure!(
+            filled["select"] == json!(format!("{:?}", cfg.select))
+                && filled["base"] == json!(format!("{:?}", cfg.base)),
+            "this window was filled with --pyramid-select or --pyramid-base, which are not \
+             repeated here"
+        );
+        if leave_out == Some(LeaveOut::Sizes) {
+            cfg.bands = cfg.bands.saturating_sub(2).max(1);
+        }
+        Ok(Self {
+            file: std::fs::File::open(dir.join("planes.bin"))?,
+            size,
+            part: [cut, cut, size.0 - cut, size.1 - cut],
+            planes: int(&head["planes"]).with_context(short)?,
+            frames: frames.with_context(short)?,
+            cfg,
+            halves: head["halves"].as_bool().with_context(short)? && !one,
+            thresholds: if leave_out == Some(LeaveOut::Gate) || white {
+                Vec::new()
+            } else {
+                thresholds.with_context(short)?
+            },
+        })
+    }
+
+    /// Read plane `f` into the buffers the fold takes it from.
+    fn read(&mut self, f: usize, prep: &mut FramePrep) -> Result<()> {
+        use std::io::{Read as _, Seek as _};
+        let n = self.size.0 * self.size.1;
+        let blocks = &self.frames[f].blocks;
+        ensure!(
+            blocks.len() == self.planes + 1,
+            "a kept plane lacks samples"
+        );
+        let first = blocks[0].0;
+        let len: usize = blocks.iter().map(|b| packed_len(n, b.1)).sum();
+        let mut bytes = vec![0u8; len];
+        self.file.seek(std::io::SeekFrom::Start(first))?;
+        self.file.read_exact(&mut bytes)?;
+        let (width, part, index) = (self.size.0, self.part, self.frames[f].index);
+        let to = prep.planes.iter_mut().chain([&mut prep.var]);
+        blocks
+            .iter()
+            .zip(to)
+            .collect::<Vec<_>>()
+            .into_par_iter()
+            .try_for_each(|((at, listed, sha), to)| {
+                let from = (at - first) as usize;
+                let bytes = &bytes[from..from + packed_len(n, *listed)];
+                ensure!(
+                    sha256(bytes) == *sha,
+                    "plane {index} is not as it was kept: planes.bin has changed on disk. Fill \
+                     the window again"
+                );
+                *to = crop(&unpack(bytes, n, *listed), width, part);
+                Ok(())
+            })?;
+        let (g1, g2) = (&prep.planes[1], &prep.planes[2]);
+        prep.luma
+            .par_iter_mut()
+            .zip(g1.par_iter().zip(g2))
+            .for_each(|(l, (a, b))| *l = 0.5 * (a + b));
+        prep.beta.clone_from(&self.frames[f].beta);
+        Ok(())
+    }
+
+    fn geometry(&self) -> PlaneGeometry {
+        PlaneGeometry {
+            width: self.part[2],
+            height: self.part[3],
+        }
+    }
+
+    fn prep(&self) -> FramePrep {
+        let px = self.part[2] * self.part[3];
+        FramePrep {
+            warp: WarpScratch::default(),
+            planes: vec![Vec::new(); self.planes],
+            luma: vec![0.0; px],
+            var: Vec::new(),
+            floor: None,
+            beta: Vec::new(),
+            accepted: true,
+            glint: None,
+        }
+    }
+
+    /// The fold of the whole render, over the kept planes: the same worker, the
+    /// same pieces in the same order, the same finish but for the thresholds,
+    /// which are the whole render's.
+    fn fold(&mut self, card: bool, winner: bool) -> Result<Folded> {
+        let g = self.geometry();
+        let domain = PyramidDomain::whole(g);
+        let planes = colour_carry::band_planes();
+        let cfg = self.cfg;
+        let new = || BandMerge::new(g.width, g.height, planes, cfg);
+        let mut worker = BandWorker::new(domain, self.cfg);
+        worker.alt = self.halves.then(new);
+        let chunks = 1 + self.frames.last().map_or(0, |f| f.chunk);
+        if card {
+            #[cfg(feature = "gpu")]
+            strehl_gpu::set_pipeline_cache_dir(align_cmd::cache_root().join("gpu"));
+            let line = worker
+                .try_gpu(Some("the kept planes are already placed"))
+                .map_err(|why| anyhow::anyhow!("the card cannot fold this window: {why}"))?;
+            eprintln!("gpu fold        : {line}");
+            #[cfg(feature = "gpu")]
+            if let Some(gpu) = worker.gpu.as_mut().filter(|_| chunks > 1) {
+                gpu.add_second_accumulator().map_err(anyhow::Error::msg)?;
+            }
+            worker.device_finish = Some(false);
+        }
+        // Under the haze rule a weight is known only once all planes are in, so
+        // its winners are noted in a second fold, below.
+        let ruled = self.cfg.relative_evidence.is_some();
+        let mut watch = (winner && !ruled).then(|| Box::new(Watch::new(&worker.merge)));
+        let mut prep = self.prep();
+        let (mut merged, mut merged_alt) = (None, None);
+        let started = Instant::now();
+        let mut reading = 0.0;
+        for f in 0..self.frames.len() {
+            let t = Instant::now();
+            self.read(f, &mut prep)?;
+            reading += t.elapsed().as_secs_f64();
+            let Plane { index, chunk, .. } = self.frames[f];
+            if let Some(w) = watch.as_mut() {
+                w.next_plane(index);
+            }
+            worker.swap_half();
+            worker.merge.watch(watch.take());
+            worker.add_prepared_main(&prep, index, None);
+            watch = worker.merge.watch(None);
+            worker.swap_half();
+            worker.next_half();
+            if self
+                .frames
+                .get(f + 1)
+                .is_none_or(|next| next.chunk != chunk)
+            {
+                worker.finish_chunk(&mut merged, &mut merged_alt)?;
+                worker.reset_chunk();
+            }
+        }
+        let mut device = take_finish_device(&mut worker);
+        let mut merge = merged.context("this window keeps no planes")?;
+        if let Some(mut odd) = merged_alt {
+            match device.as_mut() {
+                Some(dev) => {
+                    device_share_evidence(dev)?;
+                    device_absorb(dev)?;
+                    merge.absorb_device_finish(&odd);
+                }
+                None => {
+                    merge.share_relative_evidence(&mut odd);
+                    merge.absorb(&odd);
+                }
+            }
+        }
+        merge.carry_thresholds(self.thresholds.clone());
+        let plan = merge.finish_plan();
+        let light = match device.as_mut() {
+            Some(dev) => device_finish(dev, 0, &plan)?,
+            None => merge.finish(&mut Workspace::new(merge.sizes())),
+        };
+        let seconds = started.elapsed().as_secs_f64();
+        if winner && ruled {
+            watch = Some(Box::new(Watch::new(&merge)));
+            let mut again = new();
+            let mut fws = FrameWorkspace::new(again.sizes(), planes);
+            for f in 0..self.frames.len() {
+                self.read(f, &mut prep)?;
+                if let Some(w) = watch.as_mut() {
+                    w.next_plane(self.frames[f].index);
+                }
+                again.watch(watch.take());
+                fws.next_frame();
+                let refs: Vec<&[f32]> = prep.planes.iter().map(Vec::as_slice).collect();
+                let beta = (!prep.beta.is_empty()).then_some(prep.beta.as_slice());
+                again.add_frame_with_gain(&refs, &prep.luma, &prep.var, beta, &mut fws);
+                watch = again.watch(None);
+            }
+        }
+        Ok(Folded {
+            light,
+            blends: plan.blends,
+            sizes: merge.sizes().to_vec(),
+            watch,
+            seconds,
+            reading,
+        })
+    }
+}
+
+struct Folded {
+    light: Vec<Vec<f32>>,
+    /// Per level, 1 where the merge chooses and 0 where it averages; `None`
+    /// where the gate does not judge.
+    blends: Vec<Option<Vec<f32>>>,
+    sizes: Vec<LevelSize>,
+    watch: Option<Box<Watch>>,
+    /// The fold with its reading, and the reading alone.
+    seconds: f64,
+    reading: f64,
+}
+
+impl Folded {
+    fn write(&self, dir: &Path, name: &str) -> Result<Value> {
+        let write = |file: String, bytes: &[u8]| -> Result<()> {
+            std::fs::write(dir.join(&file), bytes).with_context(|| format!("writing {file}"))
+        };
+        write(format!("light-{name}.f32"), &{
+            let each = self.light.iter();
+            each.flat_map(|p| bytes(p, f32::to_le_bytes))
+                .collect::<Vec<u8>>()
+        })?;
+        for (k, blend) in self.blends.iter().enumerate() {
+            if let Some(b) = blend {
+                write(
+                    format!("chosen-{name}-{k}.f32"),
+                    &bytes(b, f32::to_le_bytes),
+                )?;
+            }
+        }
+        if let Some(watch) = &self.watch {
+            for (k, (won, share)) in watch.winner().iter().zip(watch.share()).enumerate() {
+                write(format!("winner-{k}.i32"), &bytes(won, i32::to_le_bytes))?;
+                write(format!("share-{k}.f32"), &bytes(&share, f32::to_le_bytes))?;
+            }
+        }
+        Ok(json!({
+            "seconds": self.seconds,
+            "seconds_reading": self.reading,
+            "judged": self.blends.iter().map(Option::is_some).collect::<Vec<_>>(),
+            "winner": self.watch.is_some(),
+        }))
+    }
+}
+
+/// Whether another build filled this window (rule 52). It is folded then only
+/// when `named` says which: for a look, never as a cache hit.
+fn another_build(head: &Value, running: Option<&str>, named: Option<&str>) -> Result<bool> {
+    let filled = head["build"].as_str().unwrap_or("not named");
+    ensure!(
+        named.is_none_or(|n| n.len() >= 8 && filled.starts_with(n)),
+        "--filled-by does not name the build that filled this window, {filled}"
+    );
+    let another = running != Some(filled);
+    ensure!(
+        !another || named.is_some(),
+        "another build of the program filled this window: {filled}. Fill it again with this one, \
+         or fold it for a look with --filled-by {}",
+        filled.get(..12).unwrap_or(filled)
+    );
+    Ok(another)
+}
+
+/// `strehl window`.
+pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
+    let head = read_head(&args.kept)?;
+    let build = crate::pixel_shift_cmd::build_identity();
+    let another = another_build(&head, build, args.filled_by.as_deref())?;
+    if another {
+        eprintln!(
+            "FOR A LOOK ONLY : another build of the program filled this window, {}",
+            head["build"].as_str().unwrap_or_default()
+        );
+    }
+    ensure!(
+        !(args.winner && args.on == On::Card),
+        "--winner is written on the processor: use --on processor or --on both"
+    );
+    let mut kept = Kept::open(&args.kept, &head, args.leave_out)?;
+    let _carry = colour_carry::for_kept(kept.planes)?;
+    std::fs::create_dir_all(&args.out)?;
+    let mut doc = json!({
+        "kept": args.kept,
+        "key": head["key"],
+        "same_build": !another,
+        "build": build,
+        "filled_by": head["build"],
+        "recipe": locked(&RECIPE).take(),
+        "at": [
+            head["rect"][0].as_u64().unwrap_or(0) + kept.part[0] as u64,
+            head["rect"][1].as_u64().unwrap_or(0) + kept.part[1] as u64,
+        ],
+        "size": [kept.part[2], kept.part[3]],
+        "planes": kept.planes,
+        "sites": head["sites"],
+        "frames": kept.frames.len(),
+        "carried_thresholds": !kept.thresholds.is_empty(),
+    });
+    let mut both = Vec::new();
+    for (name, card) in [("card", true), ("processor", false)] {
+        if args.on != On::Both && (args.on == On::Card) != card {
+            continue;
+        }
+        let folded = kept.fold(card, args.winner && !card)?;
+        eprintln!(
+            "folded          : {} planes on the {name} in {:.1} s, {:.1} s of it reading",
+            kept.frames.len(),
+            folded.seconds,
+            folded.reading
+        );
+        doc[name] = folded.write(&args.out, name)?;
+        doc["levels"] = folded
+            .sizes
+            .iter()
+            .map(|s| json!([s.width, s.height]))
+            .collect();
+        both.push(folded);
+    }
+    if let [card, processor] = both.as_slice() {
+        let mut differ = 0usize;
+        let mut first = None;
+        let mut most = 0.0f32;
+        for (c, (a, b)) in card.light.iter().zip(&processor.light).enumerate() {
+            for (i, (a, b)) in a.iter().zip(b).enumerate() {
+                if a.to_bits() != b.to_bits() {
+                    differ += 1;
+                    most = most.max((a - b).abs());
+                    first.get_or_insert([c, i % kept.part[2], i / kept.part[2]]);
+                }
+            }
+        }
+        let of = card.light.iter().map(Vec::len).sum::<usize>();
+        eprintln!("card, processor : {differ} of {of} values differ, by {most} DN at most");
+        doc["differ"] = json!({"values": differ, "of": of, "most_dn": most, "first": first});
+    }
+    std::fs::write(args.out.join("fold.json"), serde_json::to_vec_pretty(&doc)?)?;
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "window-tests.rs"]
+mod tests;

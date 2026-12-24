@@ -1,0 +1,49 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/made.py edges
+env: 
+scene      arm                  kept near the glints, kept elsewhere, light near over the dish's own
+no glint   today                1.04  1.04  1.00
+no glint   round                1.05  1.04  1.00
+no glint   b3                   1.07  1.07  1.00
+no glint   box9                 0.99  0.99  1.00
+no glint   p half               1.00  1.00  1.00
+no glint   p quarter            0.94  0.94  1.00
+no glint   roll 16              0.97  0.97  1.00
+no glint   clamp off            1.04  1.04  1.00
+no glint   rule cf              1.04  1.04  1.00
+no glint   rule cf clamp off    1.04  1.04  1.00
+no glint   fall                 1.04  1.04  1.00
+dim        today                1.03  1.04  0.99
+dim        round                1.03  1.04  0.99
+dim        b3                   1.06  1.07  0.99
+dim        box9                 0.90  0.99  0.99
+dim        p half               0.99  1.00  0.99
+dim        p quarter            0.93  0.94  0.99
+dim        roll 16              0.89  0.97  1.00
+dim        clamp off            1.03  1.04  0.99
+dim        rule cf              1.03  1.04  0.99
+dim        rule cf clamp off    1.03  1.04  0.99
+dim        fall                 1.01  1.04  0.99
+glint      today                0.72  1.04  0.89
+glint      round                0.72  1.04  0.89
+glint      b3                   0.71  1.07  0.89
+glint      box9                 0.68  0.98  0.97
+glint      p half               0.72  1.00  0.90
+glint      p quarter            0.71  0.94  0.90
+glint      roll 16              0.51  0.96  0.99
+glint      clamp off            455603.45  1.04  0.75
+glint      rule cf              0.72  1.04  0.89
+glint      rule cf clamp off    22367564.35  1.04  0.55
+glint      fall                 0.68  1.03  0.91
+short      today                0.70  0.17  0.95
+short      round                0.70  0.17  0.95
+short      b3                   0.69  0.16  0.93
+short      box9                 0.65  0.17  0.99
+short      p half               0.69  0.17  0.95
+short      p quarter            0.69  0.15  0.96
+short      roll 16              0.84  0.15  0.99
+short      clamp off            0.99  0.18  0.95
+short      rule cf              0.69  0.17  0.94
+short      rule cf clamp off    1.02  0.18  0.92
+short      fall                 0.67  0.19  0.97
+
+exit 0  lowest available GB 37.0

@@ -1,5 +1,7 @@
 # Agent toolbox 3: a picture is a program over the stack
 
+> **Superseded on 2026-12-24.** The final design is [agent toolbox 4](2026-12-agent-toolbox-4.md); this text stays as history.
+
 **Status:** Proposal. **None of its four layers is built.** Every picture below is real and comes from your
 own stacks, but each was made by a designer's script or in a scratch copy of the engine. **Date:**
 2026-12-24.

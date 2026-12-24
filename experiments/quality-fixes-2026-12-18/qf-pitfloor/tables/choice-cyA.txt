@@ -1,0 +1,20 @@
+cyA: replay against the engine, 99 %: 1.94 DN; ground 96847 px
+  engine               holds   0 of  16, grain  0.43 r 0.87 light 0.81 | lost: kept   0 better   0 worse | all 685: kept   0 better   0 worse, alike   0 better   0 worse
+                       P1 0.47/0.86  P2 0.44/0.84  P3 0.54/0.89  F2 0.48/0.87  F3 0.45/0.87 | ground mean 3.32, 99 % 7.5
+  today                holds   0 of  16, grain  0.43 r 0.87 light 0.81 | lost: kept   0 better   0 worse | all 685: kept   0 better   0 worse, alike   0 better   0 worse
+                       P1 0.47/0.86  P2 0.44/0.84  P3 0.54/0.89  F2 0.48/0.87  F3 0.45/0.87 | ground mean 2.73, 99 % 6.0
+  rule cf              holds   8 of  16, grain  0.71 r 0.95 light 0.87 | lost: kept  14 better   0 worse | all 685: kept  42 better   0 worse, alike  23 better   0 worse
+                       P1 0.49/0.88  P2 0.54/0.85  P3 0.64/0.92  F2 0.94/0.99  F3 0.72/0.90 | ground mean 3.28, 99 % 7.3
+  cf from 1            holds  15 of  16, grain  0.90 r 0.98 light 0.95 | lost: kept  16 better   0 worse | all 685: kept  57 better   0 worse, alike  25 better   0 worse
+                       P1 0.56/0.87  P2 0.64/0.85  P3 0.75/0.92  F2 0.97/0.99  F3 0.82/0.89 | ground mean 3.28, 99 % 7.3
+  cf 1, sure           holds  16 of  16, grain  0.94 r 0.99 light 0.97 | lost: kept  16 better   0 worse | all 685: kept  61 better   0 worse, alike  28 better   0 worse
+                       P1 0.65/0.90  P2 0.85/0.95  P3 0.83/0.93  F2 0.97/0.99  F3 0.81/0.82 | ground mean 3.55, 99 % 8.6
+  cf 1, sure, F5       holds  16 of  16, grain  0.98 r 0.99 light 0.99 | lost: kept  16 better   0 worse | all 685: kept  66 better   0 worse, alike  34 better   0 worse
+                       P1 0.81/0.95  P2 0.96/0.99  P3 0.95/0.98  F2 0.97/0.99  F3 0.88/0.96 | ground mean 3.48, 99 % 8.5
+  all, foreign .03     holds  16 of  16, grain  0.95 r 0.99 light 0.99 | lost: kept  16 better   0 worse | all 685: kept  61 better   0 worse, alike  30 better   0 worse
+                       P1 0.66/0.90  P2 0.92/0.97  P3 0.84/0.94  F2 0.97/0.99  F3 0.82/0.89 | ground mean 3.55, 99 % 8.6
+  all, foreign .01     holds  16 of  16, grain  0.94 r 0.99 light 0.98 | lost: kept  16 better   0 worse | all 685: kept  61 better   0 worse, alike  30 better   0 worse
+                       P1 0.65/0.90  P2 0.89/0.96  P3 0.84/0.94  F2 0.97/0.99  F3 0.81/0.88 | ground mean 3.55, 99 % 8.6
+  all, foreign .1      holds  16 of  16, grain  0.96 r 0.99 light 0.99 | lost: kept  16 better   0 worse | all 685: kept  63 better   0 worse, alike  32 better   0 worse
+                       P1 0.68/0.90  P2 0.93/0.98  P3 0.86/0.95  F2 0.97/0.99  F3 0.86/0.95 | ground mean 3.55, 99 % 8.6
+  (peak 1.8 GB)

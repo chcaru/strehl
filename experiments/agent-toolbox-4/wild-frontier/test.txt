@@ -1,0 +1,21 @@
+read back (9000, 73, 2)
+two eyes at 0 degrees              seen 100.0%  depth error median 0.21 mm, 95th 0.68;  slope 0.99 r 0.999;  sideways 0.01 up -0.04 mm
+    rays miss each other by, median, 95th mm [0.15 0.81]
+two eyes at 6 degrees              seen 100.0%  depth error median 0.21 mm, 95th 0.69;  slope 0.99 r 0.999;  sideways 0.02 up -0.15 mm
+    rays miss each other by, median, 95th mm [0.26 1.06]
+two eyes at 12 degrees             seen 100.0%  depth error median 0.23 mm, 95th 0.75;  slope 0.99 r 0.999;  sideways 0.04 up -0.49 mm
+    rays miss each other by, median, 95th mm [0.54 1.53]
+two eyes at 15 degrees             seen   3.0%  depth error median 0.54 mm, 95th 1.07;  slope 0.94 r 0.991;  sideways 0.13 up -0.42 mm
+    rays miss each other by, median, 95th mm [0.35 0.69]
+lamp at 30 degrees, not 45         seen 100.0%  depth error median 8.64 mm, 95th 26.04;  slope 1.80 r 0.986;  sideways 0.15 up -0.06 mm
+lamp at 60 degrees, not 45         seen 100.0%  depth error median 3.74 mm, 95th 9.13;  slope 0.72 r 0.994;  sideways 0.07 up -0.03 mm
+lamp 5 degrees to the side         seen 100.0%  depth error median 0.39 mm, 95th 1.14;  slope 1.00 r 0.998;  sideways 1.75 up -0.12 mm
+lamp 10 degrees to the side        seen 100.0%  depth error median 1.04 mm, 95th 3.18;  slope 1.03 r 0.995;  sideways 3.57 up -0.37 mm
+lamp 20 degrees to the side: dark, 0.0% seen
+CONTROL: depths dealt out by chance seen 100.0%  depth error median 8.38 mm, 95th 23.17;  slope 0.01 r 0.008;  sideways 0.00 up -0.04 mm
+tool 0.05 mm: share of the sheet cut, inside the drawing median, worst 0.18 0.68
+tool 0.1 mm: share of the sheet cut, inside the drawing median, worst 0.44 0.98
+circle: worst miss of a groove, median/95th mm [0.044 0.171] radius over depth 0.763
+173 arcs; compass settings, mm [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+by hand compass, two eyes: seen 1.0 depth error median, 95th mm [1.15 2.38] r 0.998
+needle 0.3 mm off: depth error [1.16 2.39]

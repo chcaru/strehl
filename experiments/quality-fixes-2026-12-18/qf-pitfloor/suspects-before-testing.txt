@@ -1,0 +1,48 @@
+Suspects for the block-edged fill, written before any arm was run and before any plane was decoded.
+Known when written: three finished masters of each animal looked at (four and six times size), the
+fold and the records of qf-haze, qf-hazerule, qf-hazefloor, qf-finewinners and qf-glintsquares read.
+
+"px" is picture px (one level-0 sample of the fold is 2 px; a sample of level k is 2 x 2^k px).
+What the pictures show: beside a glint on a pit floor a pale patch with right angles, 8 to 12 px from
+the glint; a straight upright edge about 10 px from a large glint; teeth of 2 to 4 px between a glint
+and dark skin; soft round patches 60 to 150 px wide with one soft and one hard side.
+
+S1  The footprint of a glint's evidence. The fold smooths a band's energy with a 5 x 5 kernel at every
+    level and carries it down with the same kernel. Both are square and end sharply. Outside the
+    footprint no plane passes the noise gate, or another plane wins; inside, the plane in which the
+    glint is sharp wins, and there the floor is another plane's blur. The weight has the power 8.
+    Predicts: edges parallel to the frame's sides, at a fixed distance from the glint on both sides
+    and in both directions, on the grid of the level (steps of 4, 8, 16 px for levels 1, 2, 3).
+    Every such edge has a glint or a bright grain in its middle. Moves with the exponent and with the
+    pooling. Not with the glint layer, the restoration or the highlight frames.
+S2  The gate that averages (the ensemble gate). Its wide test is a box of 15 x 15 samples, so its map
+    has square corners at 7 samples from a feature: 28, 56, 112 px for levels 1, 2, 3. Where it says
+    "noise" the picture is the mean of all planes, which is smooth.
+    Predicts: STREHL_PYRAMID_ENSEMBLE=0 moves or removes the edges; the fill equals the mean of all
+    planes at levels 0 to 2.
+S3  The clamp to the planes' range (the hull). Where the coarse levels come from other planes the sum
+    leaves the range and the clamp lays it flat on the least or greatest plane.
+    Predicts: the fill equals the least (or greatest) value of any plane, px by px; its outline follows
+    no grid; STREHL_HULL=unclamped replaces flat fill by deeper holes and leaves the coarse edges.
+S4  The highlight join. The short frames replace the long ones where a photosite in a square window is
+    near the pin. Predicts: edges a few px from pinned parts only, gone with
+    STREHL_HIGHLIGHT_FUSION=off, none in places where no plane comes near the pin.
+S5  The glint layer's mask: a core grown by a square of 4 samples (8 px), feathered by a box.
+    Predicts: edges 8 to 14 px from glints at 8 times the local body level, gone with
+    STREHL_GLINT_LAYER=off. The brief says that the ring's switch leaves the patches, but the ring's
+    switch does not move the mask.
+S6  The restoration: its windows of 256 px and the cells of the depth map (16 px).
+    Predicts: edges on lines of the picture at whole multiples of 16 px, whatever lies there; gone with
+    STREHL_OPTICAL_RESTORE=off.
+S7  The lift of the four site planes and the colour smoothing: teeth and ladders of 2 px only.
+    Predicts: STREHL_SITE_LIFT=off changes the ladder and not the patches.
+
+My order of belief: S1 for the edges, S3 and the coarse levels for the flat fill inside them, S5
+second for the right angles close to glints, S2 third. S4, S6 and S7 least.
+
+Placebos, which should NOT move the patches' edges: STREHL_SITE_LIFT=off (S7 aside) and the colour
+smoothing off (STREHL_CARRY_RGB=raw). A stronger one, in the replay: the same change of evidence
+made with the evidence of another place.
+
+How an edge is judged: by its place and its step in the green light of the finished planes, at places
+named before the arm is run, and by the crop. A change of light alone is not a change of the edge.

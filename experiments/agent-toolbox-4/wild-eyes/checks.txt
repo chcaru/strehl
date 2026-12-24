@@ -1,0 +1,40 @@
+Printed by the programs in code/. Half size pixels unless said. A stop is a doubling of light.
+
+== r.py: radius of the lens's disc a plane (green, median of bright glints, planes 8 to 32 from focus)
+black jewel beetle 0.82 to 0.95, taken 0.93; green scarab 0.37 to 0.43, taken 0.42
+
+== test.py: the made scene (known aperture of 397 points, 130 planes, noise added)
+L detail against truth r=0.862; against the CENTRE view r=0.341
+M detail against truth r=0.993
+R detail against truth r=0.854; against the CENTRE view r=0.349
+parallax L to R: true from -15.2 to 11.4 px; 109 of 128 patches; error median -0.013, rms 0.151, worst tenth 0.26
+glints 127, light R over L: r with truth 0.975, slope 0.44 (the law says about a half); even glints: rms 0.008 stops
+
+== check.py: glints read in the frequencies near sideways
+made scene, sideways: 121 glints, r 0.966, slope 0.83, rms error 0.16 stops; another glint r 0.01; even glints rms 0.010
+made scene, up and down (no left and right there): r 0.992, slope 0.16
+matte scarab (its own merge and depth, even light): spread 0.086 stops, 9 of 10 under 0.13
+matte scarab with planted light: 176 glints, r 0.976, slope 0.83, rms error 0.21 stops; another glint r -0.02
+the real scarab, the same 176 glints: spread 0.606 stops, median size 0.328, 9 of 10 under 0.99; against the matte run r 0.34
+up and down, the real scarab: spread 0.201 stops; matte 0.148
+
+== views.py: odd planes against even planes
+scarab 719 glints: r 0.996; another glint -0.010; spread 0.65 stops, mean 0.234; difference of the halves 0.058; 50 90 99 pct 0.43 1.12 1.97
+black jewel beetle 929 glints: r 0.997; another glint 0.010; spread 0.83 stops, mean -0.057; difference 0.069; 50 90 99 pct 0.41 1.38 2.64
+
+== real.py: the discs read directly, planes 10 to 26 from focus, scarab, 719 glints
+planes before focus alone against planes behind alone: r -0.516 (neighbours' light: it lies on the same side in both)
+the mean of the two sides against the depth-free views: r 0.687, slope 0.70; another glint -0.036
+
+== calib.py: the finished pair's own steps on the planted scarab: slope 0.79 (sigma 1.6, floor pct 45), matte null 0.080
+== last.py: the finished pair after the correction by 1/0.79, 719 glints
+right over left spread 0.85 stops, 50 and 90 pct 0.56 1.52, over one stop 25 %, mean 0.31
+colour, red less green: spread 0.25 stops; red against green r 0.93
+mean of the measure by thirds of the picture, left to right: 0.43 0.03 -0.23; by thirds of depth, far to near: -0.03 0.24 0.49
+parallax between the eyes: 54 px of 1800 (scarab, full size); 120 px of 1968 (black jewel beetle)
+
+== pourcheck.py
+pour at rest : detail kept against the merge, median 1.18, worst tenth 1.02
+pour 5 planes off : detail kept against the merge, median 0.97, worst tenth 0.77
+pour 10 planes off : detail kept against the merge, median 0.67, worst tenth 0.47
+pour 60 planes off : detail kept against the merge, median 0.10, worst tenth 0.04

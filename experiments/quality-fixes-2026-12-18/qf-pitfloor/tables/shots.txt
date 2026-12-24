@@ -1,0 +1,9 @@
+cy P1 plane 114 shots 1 to 4: 0.98 0.98 0.98 0.98
+cy P2 plane 116 shots 1 to 4: 0.99 0.98 0.99 0.98
+cy P3 plane 113 shots 1 to 4: 0.97 0.95 0.96 0.96
+cy F2 plane 113 shots 1 to 4: 0.98 0.97 0.97 0.97
+be P1 plane 84 shots 1 to 4: 0.97 0.97 0.97 0.95
+be P2 plane 96 shots 1 to 4: 0.97 0.96 0.96 0.96
+be F1 plane 100 shots 1 to 4: 0.54 0.39 0.45 0.48
+be F2 plane 86 shots 1 to 4: 0.69 0.67 0.67 0.69
+be F4 plane 100 shots 1 to 4: 0.89 0.91 0.91 0.90

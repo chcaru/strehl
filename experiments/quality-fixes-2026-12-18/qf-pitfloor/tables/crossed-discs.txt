@@ -1,0 +1,142 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/discs.py
+env: 
+cx0 replay against the program, green DN: median 0.026, 99 % 0.22
+ 3289,5236 disc, pair 142, plain px 667
+   written by the least 0.98, the greatest 0.00 | depth 142, right 1.00
+   scales, today    0: 80 (0.07; 0.09)  1: 78 (0.07; 0.00)  2: 96 (0.30; 0.00)  3: 142 (0.57; 0.00)  4: 142 (0.95; 0.00)  5: 142 (0.92; 0.00)
+   scales, rule cf  0: 80 (0.07; 0.09)  1: 78 (0.07; 0.00)  2: 108 (0.49; 0.00)  3: 142 (0.99; 0.00)  4: 142 (0.95; 0.00)  5: 142 (0.92; 0.00)
+   a joined plane    1.00/0.91   1.00/1.02 | light 1.00 | colour 0.40 0.70
+   today             0.35/0.47   0.94/0.89 | light 0.70 | colour 0.14 0.57
+   no last clamp    1439524.02/0.07  4521355.51/0.15 | light -1.35 | colour 0.50 0.23
+   held              1.01/0.92   1.18/1.03 | light 0.80 | colour 0.25 0.52
+   held, 24 off      0.02/0.04   0.58/0.52 | light 1.00 | colour 0.30 0.60
+   lead, after       1.00/0.95   1.16/1.04 | light 0.80 | colour 0.25 0.62
+   rule cf           0.35/0.43   0.94/0.84 | light 0.70 | colour 0.14 0.57
+   cf, held          0.99/0.89   1.17/0.99 | light 0.80 | colour 0.25 0.62
+   cf + F5           0.30/0.44   0.75/0.78 | light 0.70 | colour 0.27 0.57
+   cf + F5, held     0.91/0.88   1.03/0.93 | light 0.80 | colour 0.25 0.62
+   cf, depth 01      0.34/0.53   0.77/0.82 | light 0.75 | colour 0.27 0.54
+ 3340,5240 disc, pair 141, plain px 431
+   written by the least 0.83, the greatest 0.00 | depth 142, right 1.00
+   scales, today    0: 90 (0.00; 0.09)  1: 94 (0.08; 0.00)  2: 129 (0.14; 0.00)  3: 135 (0.31; 0.00)  4: 136 (0.31; 0.00)  5: 136 (0.12; 0.00)
+   scales, rule cf  0: 90 (0.00; 0.09)  1: 94 (0.08; 0.00)  2: 137 (0.54; 0.00)  3: 138 (1.00; 0.00)  4: 138 (1.00; 0.00)  5: 146 (1.00; 0.00)
+   a joined plane    1.00/0.94   1.00/1.01 | light 1.09 | colour 0.42 0.67
+   today             0.57/0.58   0.54/0.70 | light 0.91 | colour 0.20 0.60
+   no last clamp    84737.95/0.00  -5334090.28/-0.12 | light -1.73 | colour 0.44 0.27
+   held              1.05/0.87   0.78/0.86 | light 0.91 | colour 0.30 0.60
+   held, 24 off      0.10/0.17   0.13/0.11 | light 1.27 | colour 0.36 0.57
+   lead, after       1.01/0.86   0.79/0.86 | light 1.00 | colour 0.27 0.64
+   rule cf           0.54/0.49   0.44/0.55 | light 0.91 | colour 0.20 0.60
+   cf, held          1.02/0.79   0.68/0.76 | light 0.91 | colour 0.30 0.60
+   cf + F5           0.46/0.43   0.49/0.58 | light 0.91 | colour 0.20 0.60
+   cf + F5, held     0.94/0.75   0.71/0.77 | light 0.98 | colour 0.28 0.62
+   cf, depth 01      0.51/0.83   0.64/0.85 | light 0.91 | colour 0.20 0.60
+ 3394,5250 smooth patch, pair 142, plain px 1357
+   written by the least 0.01, the greatest 0.00 | depth 142, right 1.00
+   scales, today    0: 141 (0.27; 0.72)  1: 9 (0.02; 0.00)  2: 9 (0.00; 0.00)  3: 9 (0.17; 0.00)  4: 135 (0.00; 0.00)  5: 136 (0.00; 0.00)
+   scales, rule cf  0: 141 (0.27; 0.72)  1: 9 (0.02; 0.00)  2: 141 (0.56; 0.00)  3: 141 (0.84; 0.00)  4: 145 (0.93; 0.00)  5: 146 (1.00; 0.00)
+   a joined plane    1.00/0.96   1.00/1.02 | light 1.00 | colour 0.36 0.71
+   today             0.22/0.51   0.18/0.21 | light 1.88 | colour 0.41 0.64
+   no last clamp     0.22/0.52   0.16/0.20 | light 1.88 | colour 0.41 0.64
+   held              0.22/0.51   0.18/0.21 | light 1.88 | colour 0.41 0.64
+   held, 24 off      0.21/0.53   0.17/0.20 | light 1.88 | colour 0.41 0.64
+   lead, after       0.22/0.51   0.18/0.21 | light 1.88 | colour 0.41 0.64
+   rule cf           0.27/0.51   0.24/0.24 | light 1.65 | colour 0.40 0.64
+   cf, held          0.27/0.53   0.24/0.24 | light 1.65 | colour 0.40 0.64
+   cf + F5           0.45/0.75   0.54/0.63 | light 1.31 | colour 0.38 0.70
+   cf + F5, held     0.46/0.76   0.54/0.63 | light 1.31 | colour 0.38 0.70
+   cf, depth 01      0.51/0.84   0.58/0.66 | light 1.32 | colour 0.38 0.69
+cx1 replay against the program, green DN: median 0.019, 99 % 0.34
+ 2301,5559 disc, pair 130, plain px 386
+   written by the least 0.97, the greatest 0.00 | depth 131, right 1.00
+   scales, today    0: 109 (0.22; 0.00)  1: 147 (0.10; 0.00)  2: 132 (0.76; 0.00)  3: 131 (1.00; 0.00)  4: 131 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   scales, rule cf  0: 109 (0.22; 0.00)  1: 147 (0.10; 0.00)  2: 131 (1.00; 0.00)  3: 131 (1.00; 0.00)  4: 131 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   a joined plane    1.00/0.97   1.00/1.00 | light 1.00 | colour 0.56 0.62
+   today             0.65/0.87   0.86/0.98 | light 0.81 | colour 0.46 0.54
+   no last clamp    -754250.48/-0.06  -9635795.35/-0.49 | light -0.24 | colour 0.16 0.03
+   held              0.91/0.97   0.96/1.00 | light 0.88 | colour 0.43 0.50
+   held, 24 off     -0.00/-0.00   0.36/0.32 | light 1.62 | colour 0.48 0.46
+   lead, after       0.92/0.95   0.96/1.00 | light 0.88 | colour 0.50 0.57
+   rule cf           0.66/0.86   0.85/0.98 | light 0.81 | colour 0.46 0.54
+   cf, held          0.91/0.97   0.96/1.00 | light 0.88 | colour 0.43 0.50
+   cf + F5           0.76/0.90   0.87/0.97 | light 0.88 | colour 0.43 0.50
+   cf + F5, held     0.92/0.97   0.96/1.00 | light 0.88 | colour 0.50 0.57
+   cf, depth 01      0.95/0.99   0.98/1.01 | light 1.00 | colour 0.54 0.60
+ 2318,5609 disc, pair 131, plain px 726
+   written by the least 0.54, the greatest 0.00 | depth 131, right 1.00
+   scales, today    0: 132 (0.56; 0.29)  1: 59 (0.09; 0.00)  2: 65 (0.19; 0.00)  3: 131 (1.00; 0.00)  4: 131 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   scales, rule cf  0: 132 (0.56; 0.29)  1: 59 (0.09; 0.00)  2: 132 (1.00; 0.00)  3: 131 (1.00; 0.00)  4: 131 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   a joined plane    1.00/0.93   1.00/0.97 | light 1.00 | colour 0.53 0.60
+   today             0.58/0.74   0.47/0.49 | light 0.89 | colour 0.52 0.56
+   no last clamp    343463.49/0.06   2.03/0.23 | light 0.67 | colour 0.61 0.73
+   held              0.83/0.86   0.76/0.71 | light 1.00 | colour 0.53 0.58
+   held, 24 off      0.22/0.46   0.22/0.34 | light 1.13 | colour 0.51 0.53
+   lead, after       0.86/0.88   0.79/0.74 | light 1.01 | colour 0.53 0.60
+   rule cf           0.70/0.82   0.56/0.64 | light 0.93 | colour 0.53 0.60
+   cf, held          0.83/0.88   0.73/0.78 | light 1.00 | colour 0.53 0.60
+   cf + F5           0.89/0.89   0.98/0.95 | light 0.93 | colour 0.55 0.63
+   cf + F5, held     0.92/0.92   0.99/0.96 | light 0.94 | colour 0.56 0.63
+   cf, depth 01      0.90/0.96   0.94/0.98 | light 0.99 | colour 0.56 0.61
+ 2241,5554 control, pair 128, plain px 452
+   written by the least 0.03, the greatest 0.00 | depth 128, right 1.00
+   scales, today    0: 128 (0.87; 0.08)  1: 128 (1.00; 0.00)  2: 128 (1.00; 0.00)  3: 129 (1.00; 0.00)  4: 128 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   scales, rule cf  0: 128 (0.87; 0.08)  1: 128 (1.00; 0.00)  2: 128 (1.00; 0.00)  3: 129 (1.00; 0.00)  4: 128 (1.00; 0.00)  5: 131 (1.00; 0.00)
+   a joined plane    1.00/0.98   1.00/1.01 | light 1.05 | colour 0.55 0.55
+   today             1.02/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.56
+   no last clamp     1.02/0.98   1.03/1.01 | light 1.00 | colour 0.55 0.56
+   held              1.02/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.56
+   held, 24 off      0.42/0.74   0.47/0.89 | light 1.37 | colour 0.50 0.46
+   lead, after       1.01/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.56
+   rule cf           1.02/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.55
+   cf, held          1.02/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.55
+   cf + F5           1.02/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.55
+   cf + F5, held     1.02/0.98   1.02/1.01 | light 1.00 | colour 0.55 0.55
+   cf, depth 01      0.97/1.00   1.00/1.01 | light 1.04 | colour 0.52 0.54
+cx2 replay against the program, green DN: median 0.017, 99 % 0.08
+ 4017,6393 disc, pair 118, plain px 591
+   written by the least 0.87, the greatest 0.00 | depth 122, right 1.00
+   scales, today    0: 116 (0.17; 0.43)  1: 145 (0.04; 0.00)  2: 123 (0.58; 0.00)  3: 122 (1.00; 0.00)  4: 122 (1.00; 0.00)  5: 122 (1.00; 0.00)
+   scales, rule cf  0: 116 (0.17; 0.43)  1: 145 (0.04; 0.00)  2: 120 (0.81; 0.00)  3: 122 (1.00; 0.00)  4: 122 (1.00; 0.00)  5: 122 (1.00; 0.00)
+   a joined plane    1.00/0.92   1.00/0.96 | light 1.00 | colour 0.53 0.42
+   today             0.39/0.59   0.55/0.79 | light 0.84 | colour 0.50 0.31
+   no last clamp     0.23/0.05   0.79/0.30 | light 0.43 | colour 0.84 0.37
+   held              0.65/0.81   0.77/0.89 | light 0.89 | colour 0.50 0.35
+   held, 24 off      0.05/0.14   0.26/0.44 | light 1.11 | colour 0.50 0.35
+   lead, after       0.51/0.70   0.73/0.86 | light 0.89 | colour 0.53 0.35
+   rule cf           0.43/0.63   0.56/0.83 | light 0.84 | colour 0.50 0.35
+   cf, held          0.63/0.81   0.75/0.91 | light 0.89 | colour 0.53 0.35
+   cf + F5           0.74/0.78   0.86/0.87 | light 0.89 | colour 0.56 0.39
+   cf + F5, held     0.78/0.85   0.89/0.91 | light 0.91 | colour 0.57 0.41
+   cf, depth 01      0.76/0.90   0.87/0.93 | light 0.95 | colour 0.57 0.42
+ 4012,6430 disc, pair 117, plain px 677
+   written by the least 0.92, the greatest 0.00 | depth 122, right 1.00
+   scales, today    0: 117 (0.35; 0.01)  1: 145 (0.00; 0.00)  2: 120 (0.68; 0.00)  3: 122 (1.00; 0.00)  4: 122 (1.00; 0.00)  5: 122 (1.00; 0.00)
+   scales, rule cf  0: 117 (0.35; 0.01)  1: 145 (0.00; 0.00)  2: 119 (1.00; 0.00)  3: 122 (1.00; 0.00)  4: 122 (1.00; 0.00)  5: 122 (1.00; 0.00)
+   a joined plane    1.00/0.97   1.00/1.02 | light 1.00 | colour 0.55 0.45
+   today             0.57/0.85   0.67/0.95 | light 0.85 | colour 0.47 0.35
+   no last clamp    75920.85/0.04   1.45/0.42 | light 0.28 | colour 0.93 0.30
+   held              0.78/0.91   0.84/1.00 | light 0.90 | colour 0.50 0.33
+   held, 24 off      0.10/0.38   0.33/0.44 | light 1.20 | colour 0.50 0.33
+   lead, after       0.65/0.84   0.79/0.98 | light 0.91 | colour 0.49 0.38
+   rule cf           0.67/0.79   0.66/0.89 | light 0.85 | colour 0.47 0.35
+   cf, held          0.80/0.87   0.80/0.97 | light 0.90 | colour 0.50 0.36
+   cf + F5           0.95/0.91   0.95/0.96 | light 0.92 | colour 0.55 0.39
+   cf + F5, held     0.96/0.93   0.96/0.98 | light 0.95 | colour 0.54 0.38
+   cf, depth 01      0.83/0.93   0.91/1.01 | light 1.03 | colour 0.54 0.40
+ 3925,6400 control, pair 127, plain px 304
+   written by the least 0.09, the greatest 0.00 | depth 128, right 1.00
+   scales, today    0: 128 (0.88; 0.00)  1: 127 (1.00; 0.00)  2: 128 (1.00; 0.00)  3: 128 (1.00; 0.00)  4: 128 (1.00; 0.00)  5: 127 (1.00; 0.00)
+   scales, rule cf  0: 128 (0.88; 0.00)  1: 127 (1.00; 0.00)  2: 128 (1.00; 0.00)  3: 128 (1.00; 0.00)  4: 128 (1.00; 0.00)  5: 127 (1.00; 0.00)
+   a joined plane    1.00/0.99   1.00/1.00 | light 1.00 | colour 0.63 0.45
+   today             0.94/0.97   1.04/0.99 | light 0.97 | colour 0.66 0.46
+   no last clamp     0.91/0.93   1.07/0.97 | light 0.96 | colour 0.66 0.46
+   held              0.97/0.99   1.02/1.00 | light 0.98 | colour 0.65 0.47
+   held, 24 off      0.47/0.84   0.46/0.84 | light 1.89 | colour 0.53 0.36
+   lead, after       0.97/0.99   1.02/1.00 | light 0.98 | colour 0.65 0.47
+   rule cf           0.94/0.97   1.04/0.99 | light 0.96 | colour 0.66 0.46
+   cf, held          0.97/0.99   1.02/1.00 | light 0.98 | colour 0.65 0.47
+   cf + F5           0.95/0.97   1.04/0.99 | light 0.96 | colour 0.66 0.46
+   cf + F5, held     0.97/0.99   1.02/1.00 | light 0.98 | colour 0.65 0.46
+   cf, depth 01      0.98/1.00   0.99/1.00 | light 1.03 | colour 0.65 0.44
+
+exit 0  lowest available GB 26.6

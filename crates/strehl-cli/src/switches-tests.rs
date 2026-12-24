@@ -376,3 +376,22 @@ fn what_the_desktop_sends_is_offered() {
     }
     assert_eq!(seen, 12, "the reader of jobs.rs has lost its place");
 }
+
+/// The kept window has its own two lists of switches; the register must agree with both.
+#[test]
+fn the_windows_lists_agree_with_the_register() {
+    use crate::merge_cmd::window::{FOLDABLE, QUIET};
+    for name in QUIET {
+        assert_eq!(find(name).unwrap().stage, Stage::Machine, "{name}");
+    }
+    for name in FOLDABLE {
+        assert_eq!(find(name).unwrap().stage, Stage::Merge, "{name}");
+    }
+    // Where a window goes and which place it holds changes no pixel: no mark, and the lens fit is stored.
+    let kept = |name: &str, v: &str| (name.to_string(), vec![v.to_string()]);
+    let place = kept("keep-window", "0,0,800,800");
+    let store = kept("window-store", "D:/a/private/place/windows");
+    assert!(option_marks(&place).is_empty() && option_marks(&store).is_empty());
+    assert_eq!(option_word(&place), "--keep-window=0,0,800,800");
+    assert_eq!(option_word(&store), "--window-store=windows");
+}

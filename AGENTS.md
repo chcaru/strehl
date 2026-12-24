@@ -86,6 +86,15 @@ statically linked executable. Use the source-inclusive packaging workflow.
 - Use **plugin halo** for filter rectangle expansion and **occlusion halo** for
   edge artifacts. Use kebab-case for new files/directories and `strehl-*` crates;
   preserve existing historical names and references.
+- **One photograph's recipe may step outside, marked** (owner's decisions of
+  2026-12-24). The bans on an aligned-frame volume and on a merge by the single
+  sharpest plane bind the engine that everybody gets, not one photograph's
+  recipe ([rules 2](docs/agents/engineering-ledger.md#rule-2) and
+  [4](docs/agents/engineering-ledger.md#rule-4)). Storage as u16 CFA is not
+  asked of a stack made from arrays that a program wrote, for that stack only
+  ([rule 1](docs/agents/engineering-ledger.md#rule-1)). Such a recipe may name
+  an untimed switch, or an engine changed for that photograph, but never as a
+  default or a control ([rule 51](docs/agents/engineering-ledger.md#rule-51)).
 
 ## Evidence and verification
 

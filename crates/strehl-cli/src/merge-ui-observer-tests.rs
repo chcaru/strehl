@@ -386,7 +386,7 @@ fn lookahead_preparation_folds_bit_identically_to_the_serial_fold() {
             .unwrap();
         for (slot, &index) in slots.iter().zip(batch) {
             if slot.accepted {
-                ahead.add_prepared(slot, index, None);
+                ahead.add_prepared(slot, index, None).unwrap();
             }
             ahead_accepted.push(slot.accepted);
         }

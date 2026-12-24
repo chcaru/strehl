@@ -1,0 +1,21 @@
+cx/w0 whole window: at the least, red green blue 0.052 0.065 0.014; at the greatest 0.001
+D1   3289,5236 pair 142 r 0.98 | at the least 0.61 0.67 0.42, greatest 0.00 | the least is on a plane within 4 of the pair 0.42 | plane A itself is the least 0.12 0.11 | kept 0.86 | fold light over A 0.75, least of near ten over A 0.83
+      red over green: plane A 0.42, fold 0.25 | took  0: 142 (right 0.51, none 0.10)  1: 119 (right 0.47, none 0.00)  2: 142 (right 0.50, none 0.00)  3: 142 (right 0.75, none 0.00)  4: 142 (right 0.83, none 0.00)
+D2   3340,5240 pair 142 r 0.98 | at the least 0.67 0.74 0.64, greatest 0.00 | the least is on a plane within 4 of the pair 0.49 | plane A itself is the least 0.11 0.15 | kept 0.67 | fold light over A 0.86, least of near ten over A 0.86
+      red over green: plane A 0.43, fold 0.32 | took  0: 126 (right 0.42, none 0.04)  1: 110 (right 0.31, none 0.00)  2: 135 (right 0.41, none 0.00)  3: 142 (right 0.56, none 0.00)  4: 139 (right 0.50, none 0.00)
+S1   3394,5250 pair 141 r 0.91 | at the least 0.02 0.03 0.01, greatest 0.00 | the least is on a plane within 4 of the pair 0.30 | plane A itself is the least 0.09 0.07 | kept 0.37 | fold light over A 1.73, least of near ten over A 0.87
+      red over green: plane A 0.33, fold 0.41 | took  0: -1 (right 0.40, none 0.57)  1: 16 (right 0.16, none 0.00)  2: 9 (right 0.04, none 0.00)  3: 135 (right 0.19, none 0.00)  4: 135 (right 0.00, none 0.00)
+cx/w1 whole window: at the least, red green blue 0.021 0.050 0.014; at the greatest 0.000
+D3   2301,5559 pair 130 r 0.99 | at the least 0.49 0.57 0.51, greatest 0.00 | the least is on a plane within 4 of the pair 0.53 | plane A itself is the least 0.12 0.13 | kept 0.86 | fold light over A 0.89, least of near ten over A 0.89
+      red over green: plane A 0.57, fold 0.52 | took  0: 130 (right 0.64, none 0.00)  1: 130 (right 0.62, none 0.00)  2: 131 (right 0.93, none 0.00)  3: 131 (right 1.00, none 0.00)  4: 131 (right 1.00, none 0.00)
+D4   2318,5609 pair 131 r 0.98 | at the least 0.49 0.67 0.47, greatest 0.00 | the least is on a plane within 4 of the pair 0.51 | plane A itself is the least 0.12 0.15 | kept 0.88 | fold light over A 0.89, least of near ten over A 0.89
+      red over green: plane A 0.58, fold 0.53 | took  0: 131 (right 0.66, none 0.09)  1: 101 (right 0.36, none 0.00)  2: 129 (right 0.65, none 0.00)  3: 131 (right 1.00, none 0.00)  4: 131 (right 1.00, none 0.00)
+C1   2241,5554 pair 127 r 0.99 | at the least 0.00 0.01 0.00, greatest 0.00 | the least is on a plane within 4 of the pair 0.44 | plane A itself is the least 0.10 0.14 | kept 0.99 | fold light over A 0.98, least of near ten over A 0.88
+      red over green: plane A 0.58, fold 0.57 | took  0: 128 (right 0.97, none 0.02)  1: 128 (right 1.00, none 0.00)  2: 128 (right 1.00, none 0.00)  3: 127 (right 1.00, none 0.00)  4: 127 (right 1.00, none 0.00)
+cx/w2 whole window: at the least, red green blue 0.006 0.031 0.006; at the greatest 0.000
+D5   4017,6393 pair 120 r 0.99 | at the least 0.46 0.72 0.60, greatest 0.00 | the least is on a plane within 4 of the pair 0.41 | plane A itself is the least 0.08 0.09 | kept 0.88 | fold light over A 0.81, least of near ten over A 0.89
+      red over green: plane A 0.59, fold 0.55 | took  0: 118 (right 0.47, none 0.11)  1: 122 (right 0.35, none 0.00)  2: 122 (right 0.86, none 0.00)  3: 122 (right 1.00, none 0.00)  4: 122 (right 1.00, none 0.00)
+D6   4012,6430 pair 119 r 0.99 | at the least 0.56 0.73 0.66, greatest 0.00 | the least is on a plane within 4 of the pair 0.43 | plane A itself is the least 0.09 0.10 | kept 0.93 | fold light over A 0.82, least of near ten over A 0.89
+      red over green: plane A 0.59, fold 0.52 | took  0: 118 (right 0.54, none 0.01)  1: 121 (right 0.37, none 0.00)  2: 122 (right 0.76, none 0.00)  3: 122 (right 0.94, none 0.00)  4: 122 (right 1.00, none 0.00)
+C2   3925,6400 pair 127 r 1.00 | at the least 0.01 0.04 0.01, greatest 0.00 | the least is on a plane within 4 of the pair 0.54 | plane A itself is the least 0.13 0.17 | kept 0.98 | fold light over A 1.00, least of near ten over A 0.89
+      red over green: plane A 0.68, fold 0.65 | took  0: 128 (right 0.93, none 0.00)  1: 128 (right 1.00, none 0.00)  2: 128 (right 1.00, none 0.00)  3: 128 (right 1.00, none 0.00)  4: 128 (right 1.00, none 0.00)

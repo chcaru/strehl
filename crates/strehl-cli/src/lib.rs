@@ -299,6 +299,10 @@ enum Command {
     /// retakes and optionally run the ordinary stack (plan stage S1).
     Follow(follow_cmd::FollowArgs),
 
+    /// Bench instrument: merge one place of a stack again, from a window that
+    /// `stack --keep-window` kept. No promise of speed.
+    Window(merge_cmd::window::WindowArgs),
+
     /// Decode a directory of RAW files and report what was found.
     ///
     /// This exists to make the sensor's real geometry and levels visible before
@@ -468,6 +472,21 @@ enum Command {
         /// Hash the exact would-be sensor TIFF without writing it (observer control).
         #[arg(long, requires = "out", conflicts_with = "sensor_master")]
         sensor_master_placebo: bool,
+        /// Bench instrument: also keep the placed planes of one place, given as
+        /// X,Y,W,H in pixels of the master as it lies on disk, for `strehl
+        /// window` to merge again. A fifth number gives the place in the picture
+        /// turned that many quarters to the left. No promise of speed.
+        #[arg(
+            long,
+            value_name = "X,Y,W,H[,TURN]",
+            requires = "window_store",
+            requires = "out",
+            conflicts_with = "region_only_master"
+        )]
+        keep_window: Option<String>,
+        /// The folder kept windows are put in, each under its own key.
+        #[arg(long, value_name = "DIR", requires = "keep_window")]
+        window_store: Option<PathBuf>,
         /// Rebuild annotated regions from explicitly limited source-frame ranges.
         #[arg(long, requires = "out")]
         region_recipe: Option<PathBuf>,
@@ -1280,6 +1299,10 @@ where
 
     let args: Vec<std::ffi::OsString> = args.into_iter().map(Into::into).collect();
     let parsed = Cli::parse_from(&args).command;
+    if let Command::Window(args) = &parsed {
+        // SAFETY: the caller's promise: once, at startup, before any thread.
+        unsafe { merge_cmd::window::set_recipe(args)? };
+    }
     // Before any switch is read and any thread starts: a recipe decides them.
     let given = if matches!(parsed, Command::Stack { .. }) {
         stack_options(args)?
@@ -1371,6 +1394,7 @@ where
         Command::LensResearch(args) => lens_research::run(&args),
         Command::Develop(args) => develop_cmd::run(&args),
         Command::ImportPreset(args) => develop_cmd::import(&args),
+        Command::Window(args) => merge_cmd::window::run_window(&args),
         Command::Probe { dir, limit } => probe(&dir, limit),
         Command::PixelShift(args) => pixel_shift_cmd::run(&args),
         Command::FocusStep(args) => focus_step_cmd::run(&args),
@@ -1424,6 +1448,8 @@ where
             linear_master,
             sensor_master,
             sensor_master_placebo,
+            keep_window,
+            window_store,
             region_recipe,
             focus,
             limit,
@@ -1631,6 +1657,12 @@ where
                     "no counterpart; it chooses how the base band is formed.",
                 ),
                 (
+                    "--keep-window",
+                    keep_window.is_some(),
+                    merge_cmd::MergeBackend::Estimator,
+                    "no counterpart; it keeps the planes the pyramid folds.",
+                ),
+                (
                     "--confidence-map",
                     confidence_map.is_some(),
                     merge_cmd::MergeBackend::Estimator,
@@ -1754,6 +1786,9 @@ where
             }
             if focus_evidence {
                 merge_cmd::focus_evidence::request();
+            }
+            if let Some((place, store)) = keep_window.zip(window_store) {
+                merge_cmd::window::ask(&place, store)?;
             }
             merge_cmd::run(&MergeOptions {
                 dir,

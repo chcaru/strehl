@@ -2250,6 +2250,8 @@ region-only-photo = { acts = "place" }
 index-map = { acts = "place" }
 n-eff-map = { acts = "place" }
 confidence-map = { acts = "place" }
+keep-window = { acts = "place" }
+window-store = { acts = "place" }
 recipe-check = { acts = "machine" }
 focus-evidence = { acts = "machine" }
 flat-roi = { acts = "machine" }

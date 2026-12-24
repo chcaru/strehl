@@ -1,0 +1,25 @@
+cyA: 55 flat blocks today, 16 lost cells
+   today             still flat 1.00, newly   0 | lost cells: kept 0.62 alike 0.88 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze              still flat 0.49, newly   0 | lost cells: kept 0.79 alike 0.97 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze, held        still flat 0.40, newly   0 | lost cells: kept 0.91 alike 0.99 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze, light only  still flat 0.40, newly  35 | lost cells: kept 0.95 alike 0.95 | under the least by over 10 %: by a rim 0.061, elsewhere 0.029; under zero 0.00110
+   crop cyA P1, upright origin (3934, 3900), side 72, plane 115, white at 885 DN
+   crop cyA R2, upright origin (3144, 4434), side 72, plane 134, white at 260 DN
+cyB: 51 flat blocks today, 16 lost cells
+   today             still flat 1.00, newly   0 | lost cells: kept 0.63 alike 0.86 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze              still flat 0.10, newly   0 | lost cells: kept 0.89 alike 0.98 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze, held        still flat 0.00, newly   0 | lost cells: kept 0.93 alike 0.99 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze, light only  still flat 0.00, newly  38 | lost cells: kept 1.00 alike 0.98 | under the least by over 10 %: by a rim 0.036, elsewhere 0.016; under zero 0.00054
+beP: 745 flat blocks today, 143 lost cells
+   today             still flat 1.00, newly   0 | lost cells: kept 0.48 alike 0.77 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze              still flat 0.31, newly  11 | lost cells: kept 0.87 alike 0.93 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze, held        still flat 0.18, newly  14 | lost cells: kept 0.88 alike 0.94 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze, light only  still flat 0.20, newly 107 | lost cells: kept 0.98 alike 0.89 | under the least by over 10 %: by a rim 0.096, elsewhere 0.104; under zero 0.00417
+   crop beP P1, upright origin (4914, 3544), side 72, plane 83, white at 940 DN
+   crop beP R3, upright origin (5240, 3922), side 72, plane 82, white at 1392 DN
+beF: 1749 flat blocks today, 381 lost cells
+   today             still flat 1.00, newly   0 | lost cells: kept 0.52 alike 0.73 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze              still flat 0.41, newly  66 | lost cells: kept 0.77 alike 0.86 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze, held        still flat 0.19, newly  44 | lost cells: kept 0.79 alike 0.89 | under the least by over 10 %: by a rim 0.000, elsewhere 0.000; under zero 0.00000
+   haze, light only  still flat 0.27, newly 307 | lost cells: kept 0.89 alike 0.76 | under the least by over 10 %: by a rim 0.117, elsewhere 0.145; under zero 0.00751
+   crop beF F2, upright origin (2044, 2814), side 72, plane 85, white at 35 DN

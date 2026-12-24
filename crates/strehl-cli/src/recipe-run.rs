@@ -505,6 +505,17 @@ fn beside(picture: &Path, ending: &str) -> PathBuf {
     PathBuf::from(name)
 }
 
+/// `master.tiff` as `master.partial.tiff`: the desktop's name for it until its render has ended.
+fn before_the_rename(picture: &Path) -> PathBuf {
+    let mut name = OsString::from(picture.file_stem().unwrap_or_default());
+    name.push(".partial");
+    if let Some(ending) = picture.extension() {
+        name.push(".");
+        name.push(ending);
+    }
+    picture.with_file_name(name)
+}
+
 fn write_beside(picture: &Path, ending: &str, bytes: &[u8]) -> Result<()> {
     let path = beside(picture, ending);
     std::fs::write(&path, bytes).with_context(|| format!("writing {}", path.display()))?;
@@ -596,6 +607,8 @@ fn marks_and_debts(doc: &DocumentMut) -> (Vec<String>, Vec<String>) {
 pub struct Carried {
     doc: DocumentMut,
     master: PathBuf,
+    /// The file that holds the marks.
+    record: PathBuf,
 }
 
 /// How a picture was made from a marked master: the word for its record.
@@ -603,21 +616,50 @@ pub const DEVELOPED: &str = "developed";
 pub const REPAIRED: &str = "repaired";
 
 impl Carried {
-    /// The record beside this master; none for a master made without a recipe.
+    /// The record beside this master; none for a master made without a recipe. A desktop render ends by renaming its
+    /// files, so a record may have stayed under the name before that: it is read too, and neither hides the other.
     pub fn read(master: &Path) -> Result<Option<Self>> {
-        let path = beside(master, MADE);
-        if !path.is_file() {
-            return Ok(None);
+        let mut found: Option<Carried> = None;
+        for file in [master.to_path_buf(), before_the_rename(master)] {
+            let record = beside(&file, MADE);
+            if !record.is_file() {
+                continue;
+            }
+            let text = std::fs::read_to_string(&record)
+                .with_context(|| format!("reading {}", record.display()))?;
+            let doc: DocumentMut = text
+                .parse()
+                .with_context(|| format!("{} is damaged", record.display()))?;
+            match &mut found {
+                None => {
+                    found = Some(Carried {
+                        doc,
+                        master: master.to_path_buf(),
+                        record,
+                    });
+                }
+                Some(own) => own.join(&doc, record),
+            }
         }
-        let text = std::fs::read_to_string(&path)
-            .with_context(|| format!("reading {}", path.display()))?;
-        let doc = text
-            .parse()
-            .with_context(|| format!("{} is damaged", path.display()))?;
-        Ok(Some(Carried {
-            doc,
-            master: master.to_path_buf(),
-        }))
+        Ok(found)
+    }
+
+    /// Take over the marks and debts of a second record of the same master.
+    fn join(&mut self, other: &DocumentMut, record: PathBuf) {
+        let (mut marks, mut owed) = marks_and_debts(&self.doc);
+        if marks.is_empty() && owed.is_empty() {
+            self.record = record;
+        }
+        let (more, debts) = marks_and_debts(other);
+        for (list, new) in [(&mut marks, more), (&mut owed, debts)] {
+            for line in new {
+                if !list.contains(&line) {
+                    list.push(line);
+                }
+            }
+        }
+        self.doc["marks"] = value(marks.iter().collect::<Array>());
+        self.doc["owed"] = value(owed.iter().collect::<Array>());
     }
 
     /// Add the master's marks, debts and warnings to the record of a picture made from it.
@@ -690,9 +732,9 @@ impl Carried {
 }
 
 /// A program that cannot write the marks beside its picture must not make one from a marked master. `photograph` is
-/// the file that is open. Its folder's master is asked too, also under the names a desktop render has before it ends.
+/// the file that is open. Its folder's master is asked too, and the other picture of a desktop render that never ended.
 pub fn refuse_without_marks(photograph: &Path) -> Result<()> {
-    let others = ["master.tiff", "master.partial.tiff", "result.partial.tiff"];
+    let others = ["master.tiff", "result.partial.tiff"];
     let others = others.map(|name| photograph.with_file_name(name));
     let master = photograph.with_file_name("master.tiff");
     let source = if master.is_file() {
@@ -710,7 +752,7 @@ pub fn refuse_without_marks(photograph: &Path) -> Result<()> {
             "This photograph is marked {}: {} says what is still to be checked, and an export from here would lose \
              that. Use the command line: strehl develop {} --out PICTURE",
             marks.join(", "),
-            name_of(&beside(file, MADE)),
+            name_of(&carried.record),
             name_of(source),
         );
     }

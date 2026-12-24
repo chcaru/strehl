@@ -1,0 +1,30 @@
+cyA ground px 123152
+  engine, today         3.28  3.00   9.3
+  today                 2.82  3.00   8.0
+  rule cf               3.31  3.00   9.7
+  cf from 1             3.31  3.00   9.7
+  cf 1, sure            3.51  3.25  10.5
+  cf 1, sure, F5        3.48  3.22  10.5
+  all, foreign .03      3.53  3.27  10.5
+  all, foreign .01      3.52  3.26  10.5
+  all, foreign .1       3.53  3.27  10.5
+beP ground px 24624
+  engine, today         4.13  4.00  10.2
+  today                 4.03  4.00   9.9
+  rule cf               4.02  4.00   9.9
+  cf from 1             4.02  4.00   9.9
+  cf 1, sure            4.12  4.00  10.0
+  cf 1, sure, F5        4.13  4.00   9.3
+  all, foreign .03      4.12  4.00   9.2
+  all, foreign .01      4.11  4.00   9.1
+  all, foreign .1       4.13  4.00   9.3
+beF ground px 144112
+  engine, today         4.34  4.51   7.4
+  today                 4.28  4.42   7.3
+  rule cf               4.38  4.48   9.2
+  cf from 1             4.38  4.48   9.3
+  cf 1, sure            4.38  4.49   9.4
+  cf 1, sure, F5        4.38  4.49   9.2
+  all, foreign .03      4.39  4.50   9.4
+  all, foreign .01      4.39  4.50   9.4
+  all, foreign .1       4.39  4.50   9.4

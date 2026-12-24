@@ -1,0 +1,10 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/inputs.py cyA
+env: 
+cyA variance = 0.202 light + 0.89 beta, p of plane 0: ([1.0658139, 0.050433245, 0.010146262, 0.0024380574, 0.00057794224, 0.00014374734, 3.581091e-05], [8.0, 8.0, 8.0, 8.0, 7.8399997, 5.6, 4.0])
+
+exit 0  lowest available GB 37.0
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/inputs.py beP
+env: 
+beP variance = 0.202 light + 0.89 beta, p of plane 0: ([1.0751618, 0.053154714, 0.010764758, 0.0025834502, 0.00057794224, 0.00014374734, 3.581091e-05], [8.0, 8.0, 8.0, 8.0, 7.8399997, 5.6, 4.0])
+
+exit 0  lowest available GB 39.7

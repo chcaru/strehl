@@ -548,3 +548,37 @@ fn a_marked_master_is_not_exported_without_its_marks() {
     let error = refuse_without_marks(&open).unwrap_err().to_string();
     assert!(error.contains("strehl develop master.tiff"), "{error}");
 }
+
+/// A desktop render renames its files at the end, and a record would stay under the name before that.
+#[test]
+fn a_record_under_the_name_before_the_rename_is_found() {
+    let b = Bench::new("renamed");
+    let master = b.dir.join("master.tiff");
+    std::fs::write(&master, "a master").unwrap();
+    let early = b.dir.join("master.partial.tiff.made.toml");
+    std::fs::write(&early, FIRST_STAGE).unwrap();
+    let picture = b.dir.join("picture.png");
+    std::fs::write(&picture, "a picture").unwrap();
+    let marks = |of: &Path| {
+        let carried = Carried::read(of).unwrap().expect("a record");
+        carried.finish(&picture, DEVELOPED, &[]).unwrap();
+        let text = std::fs::read_to_string(beside(&picture, MADE)).unwrap();
+        let doc: DocumentMut = text.parse().unwrap();
+        (words(&doc, "marks"), words(&doc, "owed"))
+    };
+    let (alone, debts) = marks(&master);
+    assert!(
+        alone.contains(&"NOT CLEARED".to_string()) && !debts.is_empty(),
+        "{alone:?}"
+    );
+    // The desktop names the file that holds the marks.
+    let said = refuse_without_marks(&master).unwrap_err().to_string();
+    assert!(said.contains("master.partial.tiff.made.toml"), "{said}");
+    // A record under its own name does not hide the other's marks.
+    let own = "marks = [\"NOT TIMED\"]\nowed = [\"a = b: NOT TIMED: a timing\"]\n";
+    std::fs::write(beside(&master, MADE), own).unwrap();
+    let (both, owed) = marks(&master);
+    assert!(alone.iter().all(|m| both.contains(m)), "{both:?}");
+    assert!(both.contains(&"NOT TIMED".to_string()));
+    assert!(debts.iter().all(|d| owed.contains(d)) && owed.iter().any(|o| o.starts_with("a = b")));
+}

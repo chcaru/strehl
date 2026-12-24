@@ -1,0 +1,58 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/fooled.py
+env: 
+pit
+  today                  kept/alike  0.84/ 0.94   error rms 0.114  median -0.078
+  least held             kept/alike  0.68/ 0.83   error rms 0.102  median -0.050
+  lead, after            kept/alike  0.68/ 0.83   error rms 0.098  median -0.039
+  least held, 24 off     kept/alike  1.42/ 0.76   error rms 0.155  median -0.033
+  rule cf                kept/alike  0.84/ 0.94   error rms 0.114  median -0.076
+  cf, least held         kept/alike  0.68/ 0.83   error rms 0.102  median -0.049
+  cf + F5                kept/alike  0.88/ 0.95   error rms 0.105  median -0.073
+  cf + F5, least held    kept/alike  0.71/ 0.85   error rms 0.097  median -0.049
+some planes
+  today                  kept/alike  0.92/ 0.96   error rms 0.092  median -0.060
+  least held             kept/alike  0.75/ 0.88   error rms 0.087  median -0.038
+  lead, after            kept/alike  0.74/ 0.88   error rms 0.084  median -0.032
+  least held, 24 off     kept/alike  1.49/ 0.77   error rms 0.149  median -0.023
+  rule cf                kept/alike  0.87/ 0.95   error rms 0.106  median -0.070
+  cf, least held         kept/alike  0.71/ 0.85   error rms 0.097  median -0.045
+  cf + F5                kept/alike  0.89/ 0.96   error rms 0.098  median -0.062
+  cf + F5, least held    kept/alike  0.73/ 0.86   error rms 0.092  median -0.040
+hair, on it
+  today                  kept/alike  0.95/ 0.98   error rms 0.093  median -0.012
+  least held             kept/alike  0.95/ 0.98   error rms 0.093  median -0.012
+  lead, after            kept/alike  0.95/ 0.98   error rms 0.093  median -0.011
+  least held, 24 off     kept/alike  0.83/ 0.99   error rms 0.092  median -0.012
+  rule cf                kept/alike  0.95/ 0.98   error rms 0.092  median -0.012
+  cf, least held         kept/alike  0.95/ 0.98   error rms 0.093  median -0.012
+  cf + F5                kept/alike  0.95/ 0.98   error rms 0.092  median -0.010
+  cf + F5, least held    kept/alike  0.95/ 0.98   error rms 0.093  median -0.010
+hair, beside
+  today                  kept/alike  0.85/ 0.96   error rms 0.056  median -0.022
+  least held             kept/alike  0.77/ 0.92   error rms 0.064  median -0.012
+  lead, after            kept/alike  0.76/ 0.92   error rms 0.066  median -0.009
+  least held, 24 off     kept/alike  0.57/ 0.92   error rms 0.106  median +0.031
+  rule cf                kept/alike  0.85/ 0.96   error rms 0.055  median -0.021
+  cf, least held         kept/alike  0.78/ 0.92   error rms 0.063  median -0.010
+  cf + F5                kept/alike  0.80/ 0.94   error rms 0.060  median -0.015
+  cf + F5, least held    kept/alike  0.75/ 0.91   error rms 0.067  median -0.009
+step
+  today                  kept/alike  0.98/ 0.78   error rms 0.127  median -0.042
+  least held             kept/alike  0.79/ 0.66   error rms 0.099  median -0.005
+  lead, after            kept/alike  0.87/ 0.59   error rms 0.134  median +0.002
+  least held, 24 off     kept/alike  0.65/ 0.60   error rms 0.127  median -0.012
+  rule cf                kept/alike  0.98/ 0.77   error rms 0.119  median -0.016
+  cf, least held         kept/alike  0.81/ 0.67   error rms 0.095  median +0.006
+  cf + F5                kept/alike  0.97/ 0.71   error rms 0.135  median -0.041
+  cf + F5, least held    kept/alike  0.80/ 0.64   error rms 0.107  median -0.004
+ground
+  today                  kept/alike 18766.28/ 0.04   error rms 0.011  median -0.010
+  least held             kept/alike -8939.34/-0.03   error rms 0.007  median -0.007
+  lead, after            kept/alike -2550.66/-0.01   error rms 0.006  median -0.005
+  least held, 24 off     kept/alike -49853.93/-0.20   error rms 0.121  median -0.006
+  rule cf                kept/alike 19218.63/ 0.05   error rms 0.011  median -0.010
+  cf, least held         kept/alike -8927.06/-0.03   error rms 0.007  median -0.007
+  cf + F5                kept/alike 19146.76/ 0.05   error rms 0.011  median -0.010
+  cf + F5, least held    kept/alike -8984.11/-0.03   error rms 0.007  median -0.007
+
+exit 0  lowest available GB 29.8

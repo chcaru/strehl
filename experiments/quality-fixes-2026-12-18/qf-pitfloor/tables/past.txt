@@ -1,0 +1,60 @@
+cyA: 685 cells, 16 lost | held: at most 2 % foreign (1 %, 5 %; no such test) | px with foreign light: lost cells, all cells, % | px too dark, all cells, %
+  plane A               16 ( 16  16;  16) |  0.00  0.01 |  0.00
+  engine, today          0 (  0   0;   0) |  0.00  0.04 |  2.35
+  today                  0 (  0   0;   0) |  0.00  0.04 |  2.35
+  rule cf                8 (  8   8;   8) |  0.02  0.04 |  0.75
+  cf from 1             15 ( 15  15;  15) |  0.02  0.06 |  0.46
+  cf 1, sure            16 ( 16  16;  16) |  0.04  0.09 |  0.29
+  cf 1, sure, F5        16 ( 16  16;  16) |  0.00  0.01 |  0.26
+  all, foreign .03      16 ( 16  16;  16) |  0.00  0.07 |  0.29
+  all, foreign .01      16 ( 16  16;  16) |  0.00  0.08 |  0.29
+  all, foreign .1       16 ( 16  16;  16) |  0.00  0.03 |  0.28
+  control: 96 px off     1 (  1   2;   5) | 48.24 40.89 | 11.50
+cyB: 484 cells, 16 lost | held: at most 2 % foreign (1 %, 5 %; no such test) | px with foreign light: lost cells, all cells, % | px too dark, all cells, %
+  plane A               16 ( 16  16;  16) |  0.00  0.00 |  0.00
+  engine, today          0 (  0   0;   0) |  0.00  0.00 |  2.81
+  today                  0 (  0   0;   0) |  0.00  0.00 |  2.81
+  rule cf               11 ( 11  11;  11) |  0.00  0.00 |  1.16
+  cf from 1             15 ( 15  15;  15) |  0.00  0.00 |  0.67
+  cf 1, sure            16 ( 16  16;  16) |  0.00  0.00 |  0.41
+  cf 1, sure, F5        16 ( 16  16;  16) |  0.00  0.00 |  0.31
+  all, foreign .03      16 ( 16  16;  16) |  0.00  0.00 |  0.41
+  all, foreign .01      16 ( 16  16;  16) |  0.00  0.00 |  0.41
+  all, foreign .1       16 ( 16  16;  16) |  0.00  0.00 |  0.40
+  control: 96 px off     4 (  3   6;  13) | 16.66 29.83 | 11.25
+beP: 730 cells, 142 lost | held: at most 2 % foreign (1 %, 5 %; no such test) | px with foreign light: lost cells, all cells, % | px too dark, all cells, %
+  plane A              140 (140 142; 142) |  0.04  0.04 |  0.01
+  engine, today          1 (  1   1;   6) |  4.14  2.95 |  7.56
+  today                  1 (  1   1;   6) |  4.13  2.94 |  7.57
+  rule cf               49 ( 47  57;  76) |  4.66  2.41 |  2.07
+  cf from 1             97 ( 94 106; 112) |  1.97  1.28 |  1.53
+  cf 1, sure            97 ( 93 106; 119) |  2.89  1.57 |  1.19
+  cf 1, sure, F5       127 (125 132; 137) |  1.04  0.75 |  1.16
+  all, foreign .03     126 (123 130; 134) |  0.94  0.73 |  1.20
+  all, foreign .01     122 (120 128; 132) |  1.04  0.80 |  1.19
+  all, foreign .1      128 (126 133; 137) |  0.98  0.73 |  1.16
+  control: 96 px off     7 (  7   9;  55) | 60.89 42.57 | 10.16
+beF: 1332 cells, 379 lost | held: at most 2 % foreign (1 %, 5 %; no such test) | px with foreign light: lost cells, all cells, % | px too dark, all cells, %
+  plane A              379 (379 379; 379) |  0.00  0.00 |  0.00
+  engine, today          0 (  0   1;  25) | 15.88  9.73 |  7.45
+  today                  0 (  0   1;  25) | 15.88  9.73 |  7.44
+  rule cf               55 ( 52  65; 141) | 14.75  7.92 |  2.61
+  cf from 1            139 (129 155; 208) |  8.82  4.41 |  1.90
+  cf 1, sure           133 (120 162; 221) | 10.54  5.07 |  1.42
+  cf 1, sure, F5       237 (225 248; 309) |  5.82  2.56 |  1.40
+  all, foreign .03     226 (216 241; 296) |  5.76  2.53 |  1.43
+  all, foreign .01     210 (197 225; 282) |  5.99  2.64 |  1.44
+  all, foreign .1      237 (226 252; 310) |  5.77  2.52 |  1.33
+  control: 96 px off     5 (  5   8; 124) | 60.00 53.52 |  9.20
+all windows: 553 lost of 3231
+  plane A              551 (551 553; 553) |  0.01  0.01 |  0.00
+  engine, today          1 (  1   2;  31) | 11.95  4.68 |  5.70
+  today                  1 (  1   2;  31) | 11.94  4.68 |  5.70
+  rule cf              123 (118 141; 236) | 11.30  3.82 |  1.88
+  cf from 1            266 (253 291; 350) |  6.55  2.12 |  1.33
+  cf 1, sure           262 (245 300; 372) |  7.97  2.46 |  0.98
+  cf 1, sure, F5       396 (382 412; 478) |  4.25  1.23 |  0.94
+  all, foreign .03     384 (371 403; 462) |  4.19  1.22 |  0.98
+  all, foreign .01     364 (349 385; 446) |  4.37  1.29 |  0.98
+  all, foreign .1      397 (384 417; 479) |  4.21  1.21 |  0.93
+  control: 96 px off    17 ( 16  25; 197) | 58.63 44.82 | 10.21

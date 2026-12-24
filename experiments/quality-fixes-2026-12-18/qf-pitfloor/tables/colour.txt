@@ -1,0 +1,40 @@
+P1 floor, upper, upright 4955,3560, referee plane 83: red green blue, red/green blue/green
+  plane 75                               218     326     103   0.67 0.32
+  plane 79                               276     396     120   0.70 0.30
+  plane 83                               309     388     120   0.80 0.31
+  plane 87                               313     409     128   0.77 0.31
+  plane 91                               273     375     122   0.73 0.33
+  today, as it left the card              99     230      78   0.43 0.34
+  least of all planes                     99     230      78   0.43 0.34
+  least of planes 79 to 87               260     348     107   0.75 0.31
+  px at the least of all planes today: 0.99; plane of each colour's least, median: [61, 67, 69]
+P1 floor, lower, upright 4956,3597, referee plane 83: red green blue, red/green blue/green
+  plane 75                                91     201      70   0.45 0.35
+  plane 79                                99     196      66   0.51 0.34
+  plane 83                                76     162      58   0.47 0.35
+  plane 87                                88     190      65   0.46 0.34
+  plane 91                                91     197      70   0.46 0.36
+  today, as it left the card              62     144      49   0.43 0.34
+  least of all planes                     62     144      49   0.43 0.34
+  least of planes 79 to 87                67     145      50   0.46 0.34
+  px at the least of all planes today: 1.00; plane of each colour's least, median: [84, 83, 83]
+P2 floor, upright 4590,3805, referee plane 95: red green blue, red/green blue/green
+  plane 87                                92     251     109   0.37 0.43
+  plane 91                                82     215      95   0.38 0.44
+  plane 95                                64     172      74   0.37 0.43
+  plane 99                                79     243     100   0.33 0.41
+  plane 103                               98     272     117   0.36 0.43
+  today, as it left the card              49     147      62   0.33 0.42
+  least of all planes                     49     147      62   0.33 0.42
+  least of planes 91 to 99                52     153      66   0.34 0.43
+  px at the least of all planes today: 0.99; plane of each colour's least, median: [94, 94, 95]
+bright rim by P1, upright 4995,3575, referee plane 83: red green blue, red/green blue/green
+  plane 75                                44     206      86   0.21 0.42
+  plane 79                                29     137      57   0.21 0.42
+  plane 83                                26     131      52   0.20 0.40
+  plane 87                                36     194      82   0.19 0.42
+  plane 91                                71     447     190   0.16 0.43
+  today, as it left the card              23     122      46   0.19 0.38
+  least of all planes                     23     122      46   0.19 0.38
+  least of planes 79 to 87                23     122      46   0.19 0.38
+  px at the least of all planes today: 0.99; plane of each colour's least, median: [81, 81, 81]

@@ -1,0 +1,6 @@
+"""python bars.py : claim 6 from W1's kept draws: the middle pixel's error, the ratio of the halves, what eight draws are worth, and whether the error map foretells a draw it was not made from"""
+import numpy as np, cv2, glob
+D='G:/strehl-work/tb4-wild-stars/m/'; z=np.load(D+'bars.npz'); V,B=z['V'][:4],z['B'][:4]; s=np.sqrt(V)/np.maximum(B,1); print('draws',int(z['n']),'error over light, 50 and 90 %',np.percentile(s,[50,90]).round(3),'where light stands over 40 DN',np.percentile(s[B>40],[50,90]).round(3))
+ids=[1,2,101,102,103,104,105,106]; b0=np.load(D+'beetle-reps/all-0.npy',mmap_mode='r')[[1,2,4,11]]; R=np.stack([np.load(D+f'beetle-reps/all-{i}.npy',mmap_mode='r')[[1,2,4,11]] for i in ids]); g=lambda v:np.stack([cv2.GaussianBlur(q.astype(np.float32),(0,0),1.5) for q in v])
+a,b=[g(R[k].var(0,ddof=1)) for k in ([0,1,2,3],[4,5,6,7])]; r=np.log(a/b)/2; print('two sets of four draws: error maps differ by a factor, one SD',np.exp(np.std(r)).round(2),'robust',np.exp(np.median(abs(r-np.median(r)))/.6745).round(2),'-> eight draws about',np.exp(np.median(abs(r-np.median(r)))/.6745/2).round(2))
+m=R.mean(0); d=(b0-m)/np.sqrt(g(R.var(0,ddof=1))*(1+1/8)); print('the plain merge against the mean of the draws, over the claimed error (added noise doubles the grain: 0 bias wanted): median',np.median(d).round(2),'spread',(np.median(abs(d-np.median(d)))/.6745).round(2))

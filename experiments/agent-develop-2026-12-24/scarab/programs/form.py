@@ -48,3 +48,9 @@ def fall():
     """for the portrait: light falling away towards the lower edge"""
     a, b, ev = hands.FALL; r = np.arange(594, dtype=np.float32) * 16 + 8; t = np.clip((r - a) / (b - a), 0, 1)
     return gain(np.repeat((ev * t * t * (3 - 2 * t))[:, None], 396, 1).astype(np.float32))
+
+
+def dodge():
+    """for A3: a little more light on the head and on all that is not the wing cases. The back is not touched"""
+    shape = (594, 396); m = mask(hands.WINGS, shape, 3.); r, c = np.mgrid[0:shape[0], 0:shape[1]].astype(np.float32) * 16 + 8; rest, ((y, x), (ry, rx), ev) = hands.DODGE
+    return gain(((1 - m) * (rest + ev * np.exp(-(((r - y) / ry) ** 2 + ((c - x) / rx) ** 2)))).astype(np.float32))

@@ -1,0 +1,3 @@
+cy/w1 whole window: at the least, red green blue 0.138 0.174 0.138; at the greatest 0.000
+F1   3130,6575 pair 149 r 0.99 | at the least 0.68 0.77 0.77, greatest 0.00 | the least is on a plane within 4 of the pair 0.45 | plane A itself is the least 0.11 0.13 | kept 0.69 | fold light over A 0.88, least of near ten over A 0.91
+      red over green: plane A 0.43, fold 0.40 | took  0: 150 (right 1.00, none 0.00)  1: 150 (right 0.90, none 0.00)  2: 149 (right 0.55, none 0.00)  3: 44 (right 0.31, none 0.00)  4: 149 (right 1.00, none 0.00)

@@ -1,0 +1,41 @@
+cy/w0: 6602 blocks judged, replay stands for the engine at 0.946 of them; flat today 62 (0.9 %), by a rim 54 of 5228; in blocks the replay stands for:
+    engine today         flat    62 | of today's flat still flat 1.00, by a rim 1.00, elsewhere 1.00 | newly flat    0 | in patches of 4 blocks and more    17
+    replay today         flat    55 | of today's flat still flat 1.00, by a rim 1.00, elsewhere 1.00 | newly flat    0 | in patches of 4 blocks and more    15
+    held                 flat    22 | of today's flat still flat 0.40, by a rim 0.40, elsewhere 0.38 | newly flat    0 | in patches of 4 blocks and more    15
+    haze                 flat    27 | of today's flat still flat 0.49, by a rim 0.51, elsewhere 0.38 | newly flat    0 | in patches of 4 blocks and more    15
+    haze, held           flat    22 | of today's flat still flat 0.40, by a rim 0.40, elsewhere 0.38 | newly flat    0 | in patches of 4 blocks and more    15
+    haze + F5            flat    25 | of today's flat still flat 0.45, by a rim 0.47, elsewhere 0.38 | newly flat    0 | in patches of 4 blocks and more    15
+    haze + F5, held      flat    22 | of today's flat still flat 0.40, by a rim 0.40, elsewhere 0.38 | newly flat    0 | in patches of 4 blocks and more    15
+    placebo: blur 1 px   flat     0 | of today's flat still flat 0.00, by a rim 0.00, elsewhere 0.00 | newly flat    0 | in patches of 4 blocks and more     0
+    placebo: noise       flat  6097 | of today's flat still flat 0.89, by a rim 0.89, elsewhere 0.88 | newly flat 6048 | in patches of 4 blocks and more  6092
+    engine haze          flat    27 | of today's flat still flat 0.49, by a rim 0.51, elsewhere 0.38 | newly flat    0 | in patches of 4 blocks and more    15
+cy/w1: 4356 blocks judged, replay stands for the engine at 1.000 of them; flat today 51 (1.2 %), by a rim 30 of 2962; in blocks the replay stands for:
+    engine today         flat    51 | of today's flat still flat 1.00, by a rim 1.00, elsewhere 1.00 | newly flat    0 | in patches of 4 blocks and more    32
+    replay today         flat    51 | of today's flat still flat 1.00, by a rim 1.00, elsewhere 1.00 | newly flat    0 | in patches of 4 blocks and more    32
+    held                 flat     0 | of today's flat still flat 0.00, by a rim 0.00, elsewhere 0.00 | newly flat    0 | in patches of 4 blocks and more     0
+    haze                 flat     5 | of today's flat still flat 0.10, by a rim 0.17, elsewhere 0.00 | newly flat    0 | in patches of 4 blocks and more     0
+    haze, held           flat     0 | of today's flat still flat 0.00, by a rim 0.00, elsewhere 0.00 | newly flat    0 | in patches of 4 blocks and more     0
+    haze + F5            flat     0 | of today's flat still flat 0.00, by a rim 0.00, elsewhere 0.00 | newly flat    0 | in patches of 4 blocks and more     0
+    haze + F5, held      flat     0 | of today's flat still flat 0.00, by a rim 0.00, elsewhere 0.00 | newly flat    0 | in patches of 4 blocks and more     0
+    placebo: blur 1 px   flat     0 | of today's flat still flat 0.00, by a rim 0.00, elsewhere 0.00 | newly flat    0 | in patches of 4 blocks and more     0
+    placebo: noise       flat  4270 | of today's flat still flat 1.00, by a rim 1.00, elsewhere 1.00 | newly flat 4219 | in patches of 4 blocks and more  4270
+be/w0: 6819 blocks judged, replay stands for the engine at 0.954 of them; flat today 753 (11.0 %), by a rim 590 of 5497; in blocks the replay stands for:
+    engine today         flat   753 | of today's flat still flat 1.00, by a rim 1.00, elsewhere 1.00 | newly flat    0 | in patches of 4 blocks and more   650
+    replay today         flat   747 | of today's flat still flat 1.00, by a rim 1.00, elsewhere 1.00 | newly flat    2 | in patches of 4 blocks and more   651
+    held                 flat   262 | of today's flat still flat 0.34, by a rim 0.36, elsewhere 0.28 | newly flat    8 | in patches of 4 blocks and more   144
+    haze                 flat   244 | of today's flat still flat 0.31, by a rim 0.33, elsewhere 0.25 | newly flat   11 | in patches of 4 blocks and more   157
+    haze, held           flat   148 | of today's flat still flat 0.18, by a rim 0.18, elsewhere 0.18 | newly flat   14 | in patches of 4 blocks and more    74
+    haze + F5            flat   138 | of today's flat still flat 0.17, by a rim 0.18, elsewhere 0.14 | newly flat   13 | in patches of 4 blocks and more    74
+    haze + F5, held      flat   108 | of today's flat still flat 0.13, by a rim 0.12, elsewhere 0.14 | newly flat   13 | in patches of 4 blocks and more    62
+    placebo: blur 1 px   flat     0 | of today's flat still flat 0.00, by a rim 0.00, elsewhere 0.00 | newly flat    0 | in patches of 4 blocks and more     0
+    placebo: noise       flat  5921 | of today's flat still flat 0.95, by a rim 0.95, elsewhere 0.95 | newly flat 5214 | in patches of 4 blocks and more  5915
+beF: 11418 blocks judged, replay stands for the engine at 0.762 of them; flat today 1951 (17.1 %), by a rim 1460 of 8899; in blocks the replay stands for:
+    engine today         flat  1951 | of today's flat still flat 1.00, by a rim 1.00, elsewhere 1.00 | newly flat    0 | in patches of 4 blocks and more  1632
+    replay today         flat  1739 | of today's flat still flat 0.99, by a rim 0.99, elsewhere 1.00 | newly flat    4 | in patches of 4 blocks and more  1481
+    held                 flat   583 | of today's flat still flat 0.33, by a rim 0.40, elsewhere 0.14 | newly flat    2 | in patches of 4 blocks and more   317
+    haze                 flat   783 | of today's flat still flat 0.41, by a rim 0.48, elsewhere 0.21 | newly flat   66 | in patches of 4 blocks and more   481
+    haze, held           flat   374 | of today's flat still flat 0.19, by a rim 0.23, elsewhere 0.07 | newly flat   44 | in patches of 4 blocks and more   127
+    haze + F5            flat   413 | of today's flat still flat 0.22, by a rim 0.26, elsewhere 0.11 | newly flat   33 | in patches of 4 blocks and more   180
+    haze + F5, held      flat   172 | of today's flat still flat 0.09, by a rim 0.11, elsewhere 0.03 | newly flat   21 | in patches of 4 blocks and more    37
+    placebo: blur 1 px   flat     0 | of today's flat still flat 0.00, by a rim 0.00, elsewhere 0.00 | newly flat    0 | in patches of 4 blocks and more     0
+    placebo: noise       flat  8089 | of today's flat still flat 0.97, by a rim 0.97, elsewhere 0.97 | newly flat 6395 | in patches of 4 blocks and more  8060

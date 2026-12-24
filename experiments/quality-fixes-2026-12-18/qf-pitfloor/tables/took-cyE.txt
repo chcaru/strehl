@@ -1,0 +1,14 @@
+cmd: python -B C:/strehl-scratch/impl/wt/qf-pitfloor/experiments/quality-fixes-2026-12-18/qf-pitfloor/scripts/took.py G:/strehl-work/qf-pitfloor/window/cyE/w0
+env: 
+fold, replay against the program, DN, 64 px in: median 0.0158, 99 % 2.742, most 14.4
+scale 0: same plane 0.9992 of px, within 1 0.9999; none in one but not the other 0.00000; mean plane differs by over 0.5 at 0.0002
+scale 1: same plane 0.9949 of px, within 1 0.9985; none in one but not the other 0.00000; mean plane differs by over 0.5 at 0.0000
+scale 2: same plane 0.9925 of px, within 1 0.9972; none in one but not the other 0.00000; mean plane differs by over 0.5 at 0.0000
+scale 3: same plane 0.9930 of px, within 1 0.9982; none in one but not the other 0.00000; mean plane differs by over 0.5 at 0.0026
+scale 4: same plane 0.9902 of px, within 1 0.9954; none in one but not the other 0.00000; mean plane differs by over 0.5 at 0.0093
+scale 5: same plane 0.9876 of px, within 1 0.9959; none in one but not the other 0.00000; mean plane differs by over 0.5 at 0.0372
+scale 6: same plane 0.9900 of px, within 1 0.9900; none in one but not the other 0.00000; mean plane differs by over 0.5 at 0.0300
+scale 7: same plane 1.0000 of px, within 1 1.0000; none in one but not the other 0.00000; mean plane differs by over 0.5 at 0.0625
+share of px the last clamp set to the least value: 0.186
+
+exit 0  lowest available GB 32.0

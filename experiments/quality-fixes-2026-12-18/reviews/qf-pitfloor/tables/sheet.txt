@@ -1,0 +1,10 @@
+pits-native.png cy/w0 P1 upright origin (3870, 3836), side 200, plane 115, white at 885 DN
+pits-native.png cy/w0 R1 upright origin (3742, 3994), side 200, plane 120, white at 1010 DN
+pits-native.png cy/w0 R2 upright origin (3080, 4370), side 200, plane 134, white at 260 DN
+pits-native.png be/w0 P1 upright origin (4850, 3480), side 200, plane 83, white at 940 DN
+pits-native.png be/w0 R3 upright origin (5176, 3858), side 200, plane 82, white at 1392 DN
+pits-x4.png cy/w0 P1 upright origin (3934, 3900), side 72, plane 115, white at 885 DN
+pits-x4.png cy/w0 R1 upright origin (3806, 4058), side 72, plane 120, white at 1010 DN
+pits-x4.png cy/w0 R2 upright origin (3144, 4434), side 72, plane 134, white at 260 DN
+pits-x4.png be/w0 P1 upright origin (4914, 3544), side 72, plane 83, white at 940 DN
+pits-x4.png be/w0 R3 upright origin (5240, 3922), side 72, plane 82, white at 1392 DN

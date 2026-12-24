@@ -1,0 +1,6 @@
+beF all, as cells.py had it                     1735074 px (1.00) | off  11.6  27.3 | relative  12.8  55.0 | relative-contrast  12.6  41.7
+beF inside the outline: dark skin               1702173 px (0.98) | off  11.6  27.3 | relative  13.1  55.2 | relative-contrast  12.6  41.9
+beF outside, 30 px and more from it: ground       24128 px (0.01) | off   3.5   5.1 | relative   3.4   5.1 | relative-contrast   3.4   5.1
+beP all, as cells.py had it                      581858 px (1.00) | off  14.0  28.4 | relative  14.6  50.6 | relative-contrast  14.5  44.4
+beP inside the outline: dark skin                540893 px (0.93) | off  14.6  28.8 | relative  15.1  51.7 | relative-contrast  14.8  45.4
+beP outside, 30 px and more from it: ground       24624 px (0.04) | off   3.9  10.0 | relative   3.9   9.9 | relative-contrast   3.9   9.9
