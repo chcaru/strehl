@@ -46,6 +46,7 @@ mod relative_evidence;
 mod room;
 mod selftest;
 pub mod strict;
+mod window;
 pub use context::{reset_after_loss, set_pipeline_cache_dir};
 pub use convolve::convolve;
 pub use lost::{
@@ -178,6 +179,8 @@ struct Layout {
     acc_len: Vec<u64>,
     /// The rule of relative evidence, when the merge folds with it.
     relative: Option<relative_evidence::Relative>,
+    /// The rectangle kept for the bench, when the fold was asked for one.
+    window: Option<window::Window>,
 }
 
 /// One level's ensemble-null window on the device: its rectangle within the
@@ -332,6 +335,7 @@ impl Layout {
             support,
             acc_len,
             relative: None,
+            window: None,
         }
     }
 }
@@ -1482,14 +1486,14 @@ fn site_channel(dx: usize, dy: usize) -> usize {
 impl GpuFold {
     /// A fold for `merge`'s geometry and configuration, or why there is none.
     pub fn new(merge: &BandMerge) -> Result<Self, String> {
-        Self::build_contained(merge, None, None)
+        Self::build_contained(merge, None, None, None)
     }
 
     /// [`Self::new`] with accumulator banks of at most `bank_elems` f32s, so
     /// a test can put small totals in both banks (`fold.wgsl`'s `acc_hi`).
     #[doc(hidden)]
     pub fn with_bank_limit(merge: &BandMerge, bank_elems: u64) -> Result<Self, String> {
-        Self::build_contained(merge, None, Some(bank_elems))
+        Self::build_contained(merge, None, Some(bank_elems), None)
     }
 
     /// A fold that also prepares frames on the device: `full` is the frame's
@@ -1500,6 +1504,18 @@ impl GpuFold {
         full: (usize, usize),
         rect: [usize; 4],
     ) -> Result<Self, String> {
+        Self::with_window(merge, full, rect, None)
+    }
+
+    /// [`Self::with_preparation`]; with `window`, a rectangle `[x, y, w, h]` of
+    /// the merge's level 0, the fold also keeps each frame's samples there for
+    /// [`Self::read_window`]. The fold itself is the same either way.
+    pub fn with_window(
+        merge: &BandMerge,
+        full: (usize, usize),
+        rect: [usize; 4],
+        window: Option<[usize; 4]>,
+    ) -> Result<Self, String> {
         let s0 = merge.sizes()[0];
         if (rect[2], rect[3]) != (s0.width, s0.height)
             || rect[0] + rect[2] > full.0
@@ -1507,7 +1523,7 @@ impl GpuFold {
         {
             return Err("GPU preparation: analysis rectangle does not fit the frame".into());
         }
-        let mut fold = Self::build_contained(merge, Some(full), None)?;
+        let mut fold = Self::build_contained(merge, Some(full), None, window)?;
         fold.rect = rect;
         Ok(fold)
     }
@@ -1531,7 +1547,7 @@ impl GpuFold {
             return Err(format!("GPU fold unavailable: {why}"));
         }
         let ctx = context::shared()?;
-        let (layout, _) = Self::layout_for(merge, full, None, &ctx.limits);
+        let (layout, _) = Self::layout_for(merge, full, None, &ctx.limits, None)?;
         let each = layout.acc_len.iter().sum::<u64>() + layout.relative_len();
         Ok((layout.work_len + each * accumulators) * 4)
     }
@@ -1543,7 +1559,8 @@ impl GpuFold {
         full: Option<(usize, usize)>,
         bank_limit: Option<u64>,
         limits: &wgpu::Limits,
-    ) -> (Layout, u64) {
+        window: Option<[usize; 4]>,
+    ) -> Result<(Layout, u64), String> {
         let cfg = merge.config();
         // The null's windows without the smoothing reach: the device smooths
         // whole levels, so it needs only the windows themselves.
@@ -1572,7 +1589,10 @@ impl GpuFold {
         if let Some(on) = cfg.relative_evidence {
             layout.add_relative(on, cfg.gate);
         }
-        (layout, binding)
+        if let Some(rect) = window {
+            layout.add_window(rect)?;
+        }
+        Ok((layout, binding))
     }
 
     /// [`Self::build`], a panic inside wgpu (a device lost while the fold
@@ -1581,8 +1601,9 @@ impl GpuFold {
         merge: &BandMerge,
         full: Option<(usize, usize)>,
         bank_limit: Option<u64>,
+        window: Option<[usize; 4]>,
     ) -> Result<Self, String> {
-        match lost::contain(|| Self::build(merge, full, bank_limit)) {
+        match lost::contain(|| Self::build(merge, full, bank_limit, window)) {
             Ok(built) => built,
             Err(panic) => {
                 lost::check("GPU fold creation")?;
@@ -1595,6 +1616,7 @@ impl GpuFold {
         merge: &BandMerge,
         full: Option<(usize, usize)>,
         bank_limit: Option<u64>,
+        window: Option<[usize; 4]>,
     ) -> Result<Self, String> {
         if let Some(why) = merge.external_fold_refusal() {
             return Err(format!("GPU fold unavailable: {why}"));
@@ -1622,7 +1644,7 @@ impl GpuFold {
 
         let ensemble = cfg.ensemble;
         let hull = cfg.hull.bounds();
-        let (layout, binding) = Self::layout_for(merge, full, bank_limit, &limits);
+        let (layout, binding) = Self::layout_for(merge, full, bank_limit, &limits, window)?;
         let work_bytes = layout.work_len * 4;
         if work_bytes > binding {
             return Err(format!(
@@ -2363,6 +2385,9 @@ impl GpuFold {
                 rec.push(Kernel::HlVariance, p, n0);
             }
         }
+        // The bench's window: the planes and the variance as the fold takes
+        // them, before anything below works in place.
+        rec.window(l);
         // Hull of the raw inputs.
         if self.hull {
             for c in 0..l.planes {
