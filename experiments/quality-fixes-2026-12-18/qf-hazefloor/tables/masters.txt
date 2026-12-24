@@ -1,0 +1,27 @@
+Masters, first 16 figures of the SHA-256. Program 6d66c6fb26d4eec8. u: unset, r: relative, f: relative-contrast, f3 and f6: 0.03,0.06 and 0.06,0.12, cpu: CPU fold.
+f-weevil	exit 0	master 5bffcaef63e0b574	input unchanged True
+r-weevil	exit 0	master 6ea0b98d573df999	input unchanged True
+u-weevil	exit 0	master 20206763fa66fb21	input unchanged True
+f-st	exit 0	master 9d0b19571bf1294f	input unchanged True
+f-ggs	exit 0	master 174bff124324fcdc	input unchanged True
+f-dfly	exit 0	master c06d21ac6a42bf62	input unchanged True
+f-gs	exit 0	master 79e82c3869a8c8f6	input unchanged True
+f-jav	exit 0	master 33b288bc328a7e9e	input unchanged True
+f-btf	exit 0	master 51b590149ab652a7	input unchanged True
+r-btf	exit 0	master 6b264f4ff94c9b96	input unchanged True
+u-btf	exit 0	master 542524b15043f69c	input unchanged True
+f-close	exit 0	master c963ef7d3eda3a80	input unchanged True
+r-close	exit 0	master 044e8a2f989d6611	input unchanged True
+u-close	exit 0	master cc01f466981193a7	input unchanged True
+r-ggs	exit 0	master f701f9b6987ff075	input unchanged True
+u-dfly	exit 0	master 754588422a1482eb	input unchanged True
+r-st	exit 0	master 4364303233b2f6bf	input unchanged True
+cpu-close	exit 0	master c963ef7d3eda3a80	input unchanged True
+f3-st	exit 0	master 2fcb595719bdd3a4	input unchanged True
+f6-st	exit 0	master 05d3d6cb17ebd7f1	input unchanged True
+f3-ggs	exit 0	master 93b245b627861113	input unchanged True
+f6-ggs	exit 0	master 3a57231e58ce36a7	input unchanged True
+f3-btf	exit 0	master 8576e6163f7fef3b	input unchanged True
+f6-btf	exit 0	master 6bb28329febad5d6	input unchanged True
+f3-weevil	exit 0	master 32b4b26e94d9c2b3	input unchanged True
+f6-weevil	exit 0	master 4a837a6b2706b20c	input unchanged True

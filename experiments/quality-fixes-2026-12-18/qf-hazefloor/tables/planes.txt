@@ -1,0 +1,73 @@
+planes.py: contrast of sharp and of wrong planes in the review's replay.
+st0: planes 131, noise line 0.202 light + 0.9
+   level 2                            right 117251: 0.198 0.346 0.479 0.653 1.100; under 4 %: 0.0 %, under 8 %: 0.2 % | wrong   782: 0.000 0.024 0.063 0.111 0.224; under 4 %: 37 %, under 8 %: 60 % | border 0.199, err 0.12 (at 0.04: 0.63, 0.06: 0.52)
+   level 3                            right  30265, wrong    23
+   level 4                            right   7652, wrong     0
+   light 0 to 60 DN                   right  71062: 0.209 0.329 0.443 0.583 0.914; under 4 %: 0.1 %, under 8 %: 0.1 % | wrong    88: 0.000 0.066 0.094 0.139 0.229; under 4 %: 11 %, under 8 %: 38 % | border 0.199, err 0.13 (at 0.04: 0.89, 0.06: 0.80)
+   light 60 to 250 DN                 right  47775: 0.290 0.452 0.582 0.762 1.226; under 4 %: 0.0 %, under 8 %: 0.0 % | wrong   574: 0.000 0.026 0.062 0.111 0.227; under 4 %: 36 %, under 8 %: 61 % | border 0.260, err 0.06 (at 0.04: 0.64, 0.06: 0.52)
+   light 250 to 1000 DN               right  23687: 0.266 0.414 0.567 0.775 1.226; under 4 %: 0.0 %, under 8 %: 0.0 % | wrong   129: 0.000 0.012 0.020 0.065 0.171; under 4 %: 70 %, under 8 %: 80 % | border 0.217, err 0.05 (at 0.04: 0.30, 0.06: 0.26)
+   light 1000 to 1e+09 DN             right  12644, wrong    14
+   all                                right 155168: 0.206 0.362 0.497 0.668 1.088; under 4 %: 0.0 %, under 8 %: 0.2 % | wrong   805: 0.000 0.020 0.061 0.109 0.224; under 4 %: 39 %, under 8 %: 61 % | border 0.199, err 0.11 (at 0.04: 0.61, 0.06: 0.51)
+st1: planes 131, noise line 0.202 light + 0.9
+   level 2                            right  58387: 0.201 0.350 0.490 0.676 1.150; under 4 %: 0.0 %, under 8 %: 0.1 % | wrong   155: 0.000 0.041 0.068 0.100 0.164; under 4 %: 25 %, under 8 %: 59 % | border 0.166, err 0.07 (at 0.04: 0.76, 0.06: 0.57)
+   level 3                            right  15524, wrong     6
+   level 4                            right   3935, wrong     2
+   light 0 to 60 DN                   right  46182: 0.187 0.308 0.428 0.583 0.943; under 4 %: 0.0 %, under 8 %: 0.1 % | wrong    46: 0.026 0.062 0.088 0.116 0.205; under 4 %: 11 %, under 8 %: 37 % | border 0.166, err 0.11 (at 0.04: 0.89, 0.06: 0.76)
+   light 60 to 250 DN                 right  25988: 0.375 0.504 0.627 0.806 1.271; under 4 %: 0.0 %, under 8 %: 0.0 % | wrong    96: 0.000 0.037 0.057 0.093 0.136; under 4 %: 34 %, under 8 %: 68 % | border 0.260, err 0.02 (at 0.04: 0.66, 0.06: 0.47)
+   light 250 to 1000 DN               right   5132, wrong    21
+   light 1000 to 1e+09 DN             right    544, wrong     0
+   all                                right  77846: 0.212 0.374 0.519 0.704 1.141; under 4 %: 0.0 %, under 8 %: 0.1 % | wrong   163: 0.001 0.042 0.074 0.102 0.163; under 4 %: 23 %, under 8 %: 56 % | border 0.166, err 0.06 (at 0.04: 0.77, 0.06: 0.59)
+dfly0: planes 151, noise line 0.202 light + 0.9
+   level 2                            right  93188: 0.089 0.170 0.253 0.361 0.597; under 4 %: 0.8 %, under 8 %: 3.6 % | wrong  2067: 0.031 0.078 0.128 0.203 0.391; under 4 %: 8 %, under 8 %: 27 % | border 0.166, err 0.59 (at 0.04: 0.93, 0.06: 0.84)
+   level 3                            right  23626: 0.121 0.207 0.284 0.375 0.560; under 4 %: 0.3 %, under 8 %: 1.6 % | wrong   299: 0.040 0.120 0.182 0.243 0.402; under 4 %: 5 %, under 8 %: 9 % | border 0.238, err 0.61 (at 0.04: 0.95, 0.06: 0.94)
+   level 4                            right   5913: 0.159 0.242 0.307 0.379 0.521; under 4 %: 0.1 %, under 8 %: 0.8 % | wrong    40: 0.122 0.144 0.189 0.215 0.294; under 4 %: 0 %, under 8 %: 0 % | border 0.217, err 0.40 (at 0.04: 1.00, 0.06: 1.00)
+   light 0 to 60 DN                   right   1553, wrong     1
+   light 60 to 250 DN                 right  77448: 0.093 0.165 0.239 0.332 0.524; under 4 %: 0.2 %, under 8 %: 2.7 % | wrong  1060: 0.036 0.088 0.140 0.199 0.327; under 4 %: 6 %, under 8 %: 20 % | border 0.199, err 0.62 (at 0.04: 0.94, 0.06: 0.89)
+   light 250 to 1000 DN               right  33427: 0.157 0.246 0.327 0.435 0.676; under 4 %: 0.0 %, under 8 %: 0.3 % | wrong   717: 0.029 0.090 0.150 0.241 0.439; under 4 %: 10 %, under 8 %: 22 % | border 0.217, err 0.47 (at 0.04: 0.90, 0.06: 0.84)
+   light 1000 to 1e+09 DN             right  10299: 0.036 0.125 0.241 0.374 0.617; under 4 %: 6.0 %, under 8 %: 15.6 % | wrong   628: 0.035 0.066 0.121 0.205 0.376; under 4 %: 8 %, under 8 %: 32 % | border 0.182, err 0.66 (at 0.04: 0.98, 0.06: 0.91)
+   all                                right 122727: 0.094 0.180 0.263 0.366 0.585; under 4 %: 0.7 %, under 8 %: 3.1 % | wrong  2406: 0.033 0.082 0.137 0.211 0.392; under 4 %: 7 %, under 8 %: 24 % | border 0.199, err 0.59 (at 0.04: 0.93, 0.06: 0.86)
+dfly1: planes 151, noise line 0.202 light + 0.9
+   level 2                            right  32997: 0.077 0.141 0.210 0.309 0.548; under 4 %: 1.5 %, under 8 %: 5.8 % | wrong   508: 0.024 0.047 0.077 0.140 0.314; under 4 %: 17 %, under 8 %: 52 % | border 0.116, err 0.49 (at 0.04: 0.84, 0.06: 0.64)
+   level 3                            right   8526: 0.094 0.168 0.236 0.325 0.509; under 4 %: 0.8 %, under 8 %: 3.2 % | wrong    55: 0.025 0.051 0.112 0.231 0.395; under 4 %: 22 %, under 8 %: 44 % | border 0.097, err 0.58 (at 0.04: 0.79, 0.06: 0.69)
+   level 4                            right   2144, wrong     4
+   light 0 to 60 DN                   right    158, wrong     4
+   light 60 to 250 DN                 right  26432: 0.084 0.136 0.190 0.263 0.426; under 4 %: 0.1 %, under 8 %: 3.7 % | wrong    73: 0.019 0.044 0.097 0.163 0.264; under 4 %: 18 %, under 8 %: 41 % | border 0.106, err 0.52 (at 0.04: 0.82, 0.06: 0.66)
+   light 250 to 1000 DN               right  11402: 0.148 0.228 0.301 0.398 0.646; under 4 %: 0.0 %, under 8 %: 0.2 % | wrong   200: 0.020 0.041 0.061 0.119 0.348; under 4 %: 24 %, under 8 %: 62 % | border 0.152, err 0.21 (at 0.04: 0.76, 0.06: 0.52)
+   light 1000 to 1e+09 DN             right   5675: 0.028 0.095 0.212 0.365 0.599; under 4 %: 9.7 %, under 8 %: 21.2 % | wrong   290: 0.031 0.052 0.091 0.173 0.339; under 4 %: 13 %, under 8 %: 44 % | border 0.152, err 0.67 (at 0.04: 0.97, 0.06: 0.84)
+   all                                right  43667: 0.079 0.148 0.219 0.315 0.535; under 4 %: 1.3 %, under 8 %: 5.1 % | wrong   567: 0.024 0.047 0.079 0.149 0.334; under 4 %: 18 %, under 8 %: 51 % | border 0.127, err 0.49 (at 0.04: 0.84, 0.06: 0.65)
+ggs0: planes 135, noise line 0.202 light + 0.9
+   level 2                            right  44107: 0.095 0.121 0.176 0.337 0.742; under 4 %: 0.1 %, under 8 %: 0.9 % | wrong   164: 0.000 0.051 0.106 0.216 0.703; under 4 %: 15 %, under 8 %: 43 % | border 0.089, err 0.56 (at 0.04: 0.85, 0.06: 0.68)
+   level 3                            right  11093, wrong     8
+   level 4                            right   2776, wrong     2
+   light 0 to 60 DN                   right   5439: 0.128 0.201 0.284 0.400 0.665; under 4 %: 0.4 %, under 8 %: 0.8 % | wrong    33: 0.000 0.046 0.132 0.176 0.200; under 4 %: 24 %, under 8 %: 36 % | border 0.217, err 0.33 (at 0.04: 0.76, 0.06: 0.70)
+   light 60 to 250 DN                 right   9877: 0.136 0.250 0.358 0.504 0.831; under 4 %: 0.1 %, under 8 %: 1.1 % | wrong    71: 0.000 0.042 0.113 0.368 0.678; under 4 %: 24 %, under 8 %: 46 % | border 0.182, err 0.49 (at 0.04: 0.76, 0.06: 0.61)
+   light 250 to 1000 DN               right  29865, wrong    21
+   light 1000 to 1e+09 DN             right  12795: 0.100 0.128 0.170 0.281 0.687; under 4 %: 0.0 %, under 8 %: 0.3 % | wrong    49: 0.044 0.058 0.079 0.107 0.242; under 4 %: 0 %, under 8 %: 53 % | border 0.116, err 0.38 (at 0.04: 1.00, 0.06: 0.69)
+   all                                right  57976: 0.097 0.124 0.182 0.342 0.732; under 4 %: 0.0 %, under 8 %: 0.7 % | wrong   174: 0.000 0.051 0.107 0.225 0.664; under 4 %: 15 %, under 8 %: 42 % | border 0.089, err 0.57 (at 0.04: 0.85, 0.06: 0.69)
+ggs1: planes 135, noise line 0.202 light + 0.9
+   level 2                            right  33671: 0.092 0.120 0.161 0.268 0.585; under 4 %: 0.6 %, under 8 %: 2.2 % | wrong   235: 0.039 0.087 0.170 0.324 0.815; under 4 %: 6 %, under 8 %: 21 % | border 0.097, err 0.79 (at 0.04: 0.95, 0.06: 0.86)
+   level 3                            right   8587, wrong    21
+   level 4                            right   2172, wrong     4
+   light 0 to 60 DN                   right   3193: 0.098 0.152 0.224 0.352 0.657; under 4 %: 1.7 %, under 8 %: 3.0 % | wrong   103: 0.075 0.113 0.195 0.415 0.925; under 4 %: 2 %, under 8 %: 9 % | border 0.106, err 0.83 (at 0.04: 1.00, 0.06: 0.98)
+   light 60 to 250 DN                 right   8790: 0.097 0.173 0.260 0.418 0.756; under 4 %: 1.5 %, under 8 %: 3.3 % | wrong    82: 0.046 0.078 0.155 0.411 0.818; under 4 %: 5 %, under 8 %: 27 % | border 0.152, err 0.68 (at 0.04: 0.97, 0.06: 0.90)
+   light 250 to 1000 DN               right  19851: 0.091 0.114 0.143 0.229 0.482; under 4 %: 0.0 %, under 8 %: 1.5 % | wrong    33: 0.040 0.049 0.190 0.426 0.495; under 4 %: 6 %, under 8 %: 33 % | border 0.062, err 0.67 (at 0.04: 0.94, 0.06: 0.70)
+   light 1000 to 1e+09 DN             right  12596: 0.101 0.126 0.150 0.220 0.419; under 4 %: 0.2 %, under 8 %: 1.1 % | wrong    42: 0.038 0.058 0.129 0.186 0.338; under 4 %: 12 %, under 8 %: 33 % | border 0.068, err 0.67 (at 0.04: 0.88, 0.06: 0.72)
+   all                                right  44430: 0.094 0.123 0.166 0.274 0.569; under 4 %: 0.5 %, under 8 %: 1.9 % | wrong   260: 0.040 0.088 0.170 0.367 0.814; under 4 %: 5 %, under 8 %: 22 % | border 0.097, err 0.78 (at 0.04: 0.96, 0.06: 0.87)
+gs0: planes 182, noise line 0.202 light + 0.9
+   level 2                            right  37994: 0.138 0.275 0.423 0.653 1.139; under 4 %: 0.5 %, under 8 %: 1.3 % | wrong  1070: 0.027 0.100 0.167 0.309 0.722; under 4 %: 7 %, under 8 %: 16 % | border 0.238, err 0.53 (at 0.04: 0.93, 0.06: 0.89)
+   level 3                            right   9593: 0.179 0.334 0.455 0.591 0.825; under 4 %: 0.2 %, under 8 %: 0.7 % | wrong   127: 0.000 0.240 0.374 0.503 0.836; under 4 %: 9 %, under 8 %: 13 % | border 0.311, err 0.81 (at 0.04: 0.91, 0.06: 0.90)
+   level 4                            right   2428, wrong    15
+   light 0 to 60 DN                   right   3752: 0.114 0.207 0.293 0.434 0.832; under 4 %: 1.5 %, under 8 %: 2.3 % | wrong    98: 0.102 0.348 0.545 0.723 1.184; under 4 %: 0 %, under 8 %: 3 % | border 0.106, err 0.98 (at 0.04: 1.02, 0.06: 1.01)
+   light 60 to 250 DN                 right  15518: 0.137 0.257 0.362 0.513 0.998; under 4 %: 0.3 %, under 8 %: 1.1 % | wrong   364: 0.000 0.105 0.218 0.356 0.681; under 4 %: 13 %, under 8 %: 20 % | border 0.238, err 0.66 (at 0.04: 0.87, 0.06: 0.83)
+   light 250 to 1000 DN               right  14476: 0.178 0.371 0.558 0.780 1.269; under 4 %: 0.1 %, under 8 %: 0.5 % | wrong   205: 0.014 0.127 0.298 0.432 0.929; under 4 %: 12 %, under 8 %: 17 % | border 0.446, err 0.59 (at 0.04: 0.88, 0.06: 0.87)
+   light 1000 to 1e+09 DN             right  16269: 0.153 0.318 0.455 0.600 0.905; under 4 %: 0.6 %, under 8 %: 1.4 % | wrong   545: 0.047 0.097 0.142 0.215 0.467; under 4 %: 4 %, under 8 %: 14 % | border 0.260, err 0.34 (at 0.04: 0.97, 0.06: 0.93)
+   all                                right  50015: 0.145 0.291 0.434 0.626 1.069; under 4 %: 0.4 %, under 8 %: 1.1 % | wrong  1212: 0.026 0.105 0.185 0.344 0.743; under 4 %: 8 %, under 8 %: 16 % | border 0.238, err 0.56 (at 0.04: 0.93, 0.06: 0.89)
+gs1: planes 182, noise line 0.202 light + 0.9
+   level 2                            right   9154: 0.109 0.214 0.318 0.494 0.931; under 4 %: 1.9 %, under 8 %: 3.2 % | wrong   172: 0.008 0.038 0.061 0.084 0.411; under 4 %: 27 %, under 8 %: 71 % | border 0.097, err 0.25 (at 0.04: 0.75, 0.06: 0.53)
+   level 3                            right   2440, wrong    18
+   level 4                            right    634, wrong     5
+   light 0 to 60 DN                   right   4997, wrong    21
+   light 60 to 250 DN                 right   4208: 0.128 0.234 0.364 0.573 0.981; under 4 %: 0.4 %, under 8 %: 1.4 % | wrong   103: 0.000 0.042 0.065 0.082 0.355; under 4 %: 22 %, under 8 %: 74 % | border 0.116, err 0.19 (at 0.04: 0.78, 0.06: 0.54)
+   light 250 to 1000 DN               right   1444: 0.201 0.291 0.385 0.520 0.798; under 4 %: 1.2 %, under 8 %: 1.5 % | wrong    35: 0.000 0.020 0.038 0.063 0.166; under 4 %: 51 %, under 8 %: 86 % | border 0.199, err 0.07 (at 0.04: 0.50, 0.06: 0.27)
+   light 1000 to 1e+09 DN             right   1579: 0.035 0.152 0.241 0.316 0.463; under 4 %: 6.4 %, under 8 %: 12.9 % | wrong    36: 0.025 0.038 0.049 0.071 0.135; under 4 %: 31 %, under 8 %: 83 % | border 0.097, err 0.27 (at 0.04: 0.76, 0.06: 0.40)
+   all                                right  12228: 0.116 0.222 0.329 0.501 0.904; under 4 %: 1.6 %, under 8 %: 2.9 % | wrong   195: 0.002 0.038 0.060 0.088 0.410; under 4 %: 27 %, under 8 %: 70 % | border 0.127, err 0.27 (at 0.04: 0.75, 0.06: 0.52)

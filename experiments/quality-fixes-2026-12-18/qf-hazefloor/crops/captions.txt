@@ -1,0 +1,31 @@
+Native crops, 300 px, no resampling; JPEG 95 for size. One transform a column for the first three rows; made by scripts/crops.py.
+Finished HDR exports at the owner's settings, but the weevil: linear masters. White is in nits (exports) or DN (masters).
+
+dark-beetle.jpg
+rows: default G:/strehl-work/qf-hazefloor/exp/x-u-st-HDR.avif | rule G:/strehl-work/qf-hazefloor/exp/x-r-st-HDR.avif | floor G:/strehl-work/qf-hazefloor/exp/x-f-st-HDR.avif | captured plane, green
+patch1: middle 4431,3248, origin 4280,3098, 300 px, white 4 (captured 46967 DN); mean of rows 1.14, 1.15, 1.15, 598
+patch2: middle 5775,2576, origin 5624,2426, 300 px, white 4 (captured 9319 DN); mean of rows 0.318, 0.326, 0.325, 217
+patch3: middle 6559,3552, origin 6408,3402, 300 px, white 4 (captured 30066 DN); mean of rows 0.505, 0.519, 0.516, 278
+gain: middle 4320,1792, origin 4170,1642, 300 px, white 8 (captured 169622 DN); mean of rows 3.28, 3.71, 3.71, 2.05e+03
+
+green-gold.jpg
+rows: default C:/strehl-scratch/impl/qf-hazerule/runs/u-ggs-HDR.avif | rule C:/strehl-scratch/impl/qf-hazerule/runs/on-ggs-HDR.avif | floor G:/strehl-work/qf-hazefloor/exp/x-f-ggs-HDR.avif | captured plane, green
+grain1: middle 5040,4432, origin 4890,4282, 300 px, white 881 (captured 101413 DN); mean of rows 130, 130, 130, 1.1e+04
+grain2: middle 5520,4752, origin 5370,4602, 300 px, white 873 (captured 101313 DN); mean of rows 75.4, 76, 76.1, 6.95e+03
+grain3: middle 4784,4560, origin 4634,4410, 300 px, white 889 (captured 101413 DN); mean of rows 198, 194, 194, 1.92e+04
+
+dragonfly.jpg
+rows: default C:/strehl-scratch/impl/qf-hazerule/runs/u-dfly-HDR.avif | rule C:/strehl-scratch/impl/qf-hazerule/runs/on-dfly-HDR.avif | floor G:/strehl-work/qf-hazefloor/exp/x-f-dfly-HDR.avif | captured plane, green
+disc1: middle 6772,1247, origin 6622,1096, 300 px, white 663 (captured 43408 DN); mean of rows 19.2, 20.6, 20.9, 1.11e+03
+disc2: middle 7819,1412, origin 7668,1262, 300 px, white 1.01e+03 (captured 280499 DN); mean of rows 32.3, 34, 33.7, 4.5e+03
+disc3: middle 2451,2035, origin 2300,1884, 300 px, white 561 (captured 62506 DN); mean of rows 6.85, 6.94, 6.95, 556
+line: middle 2672,2544, origin 2522,2394, 300 px, white 533 (captured 46135 DN); mean of rows 13.3, 13.8, 13.8, 777
+
+jewel-beetle.jpg
+rows: default C:/strehl-scratch/impl/qf-hazerule/runs/off-HDR.avif | rule C:/strehl-scratch/impl/qf-hazerule/runs/on-HDR.avif | floor G:/strehl-work/qf-hazefloor/exp/x-f-jav-HDR.avif | captured plane, green
+yellow: middle 2134,1046, origin 1984,896, 300 px, white 20 (captured 26585 DN); mean of rows 21.7, 23.7, 23.7, 595
+lit: middle 2118,2849, origin 1968,2698, 300 px, white 231 (captured 2119 DN); mean of rows 4.83, 4.77, 4.78, 85.6
+
+weevil-scales.jpg
+rows: default G:/strehl-work/qf-hazefloor/runs/u-weevil/master.tiff | rule G:/strehl-work/qf-hazefloor/runs/r-weevil/master.tiff | floor G:/strehl-work/qf-hazefloor/runs/f-weevil/master.tiff | captured plane, green
+scales: middle 6200,1090, origin 6050,940, 300 px, white 3.39e+03 (captured 2939 DN); mean of rows 278, 277, 277, 313

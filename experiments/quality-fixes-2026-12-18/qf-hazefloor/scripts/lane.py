@@ -87,10 +87,14 @@ def watched(cmd, env, log):
                 if k[0].startswith(('STREHL', 'RAYON'))), time.strftime('%Y-%m-%d %H:%M:%S')))
         f.flush()
         p = subprocess.Popen([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT, creationflags=0x4000)
-        low, why = gb(), ''
+        low, why, peak = gb(), '', 0
         try:
             while p.poll() is None:
                 low = min(low, gb())
+                try:
+                    peak = max(peak, psutil.Process(p.pid).memory_info().peak_pagefile)
+                except psutil.Error:
+                    pass
                 if low < 10:
                     why = 'STOPPED: %.1f GB available' % low
                     break
@@ -103,7 +107,7 @@ def watched(cmd, env, log):
                 for q in psutil.Process(p.pid).children(recursive=True) + [psutil.Process(p.pid)]:
                     q.kill()
                 p.wait()
-        f.write('\nexit %d %s lowest-available-gb %.1f end %s\n' % (p.returncode, why, low, time.strftime('%Y-%m-%d %H:%M:%S')))
+        f.write('\nexit %d %s lowest-available-gb %.1f peak-private-gb %.2f end %s\n' % (p.returncode, why, low, peak / 2 ** 30, time.strftime('%Y-%m-%d %H:%M:%S')))
     return p.returncode, why, low
 
 
