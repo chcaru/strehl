@@ -12,6 +12,7 @@ import cv2, numpy as np
 from scipy.interpolate import PchipInterpolator
 from see import enc
 from where import D as W
+from hand import HEAD
 DN = 14848.
 LUMA = np.array([.2126, .7152, .0722], np.float32)
 cv2.setNumThreads(1)
@@ -33,9 +34,11 @@ def norm(v):
 
 def haze(v, h):
     """The room's haze off (4.5, 4.8, 5.0 DN), softly: nothing goes under zero because of it."""
-    b = np.array([4.5, 4.8, 5.0], np.float32) * h
     n = np.maximum(v.max(-1, keepdims=True), 1e-3)
-    return v * np.maximum(1 - b.mean() / np.maximum(n, b.mean()) , 0)
+    return v * np.maximum(1 - h * 4.7667 / np.maximum(n, h * 4.7667), 0)
+
+
+def share(p, rows): return (1 - (1 - p['haze']) * ss(rows, HEAD, HEAD + 60)).astype(np.float32)[:, None, None]
 
 
 def guided(I, x, w, r, eps):
@@ -51,7 +54,7 @@ def guided(I, x, w, r, eps):
 def wide(p):
     """Quarter-size fields: the mask, the level of each part, the light round each place."""
     q = np.load(W + 'quarter.npy'); m = np.load(W + 'mask4.npy').astype(np.float32)
-    n = norm(haze(q, p['haze']))
+    n = norm(haze(q, share(p, np.arange(q.shape[0]) * 4)))
     l = np.log2(n + p['eps'])
     med = np.stack([cv2.medianBlur(l.astype(np.float32), 5)] , 0)[0]           # specks do not carry the level of the skin
     B = guided(med, med, m, p['part'], p['edge'] ** 2)
@@ -82,7 +85,7 @@ def pixel(c, F, p, x, y):
     """c: DN, with its margin. Nothing here blurs the light: every step works on the pixel against a level whose edges are the picture's
     own, so no halo is drawn. Only the colour of dark places is taken from round about."""
     h, w = c.shape[:2]
-    v = haze(c, p['haze'])
+    v = haze(c, share(p, np.arange(y, y + h)))
     n = norm(v)
     a = alpha(F['m'], n, x, y, w, h)
     l = np.log2(n + p['eps'])
@@ -91,6 +94,7 @@ def pixel(c, F, p, x, y):
     k = ss(B, p['mirror'][0], p['mirror'][1])                                   # 0 skin, 1 mirror
     t, d = l - s, s - B
     d = np.where(d > 0, d * (p['form'] * (1 - k) + p['relief'] * k), d * (p['deep'] * (1 - k) + p['relief'] * k))
+    if 'quiet' in F: t = t * up(F['quiet'], x, y, w, h)                          # a sinking end takes its points down with its skin
     o = p['T'](B) + d + t * (p['spark'] * (1 - k) + p['relief'] * k)
     void = 1 - ss(g(n, 4), .3, 5)                                                # where nothing but haze was captured nothing is shown
     o = o - p.get('void', 1.) * void

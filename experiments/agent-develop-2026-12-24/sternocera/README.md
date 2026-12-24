@@ -148,3 +148,69 @@ The three worst, and what would have removed them:
 3. **Seeing.** The whole and the crop have to come from one renderer, and a view must say what it was
    made from. Two faults (the glow round specks, a nick in the rim) were invisible in the whole, and
    three times an old picture passed for a new one.
+
+## Addendum, 2026-12-24: the same programs on a second master
+
+The new master has the ring and the rule of relative evidence with its contrast floor
+(`STREHL_GLINT_LAYER_RING=layer STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast`), on the same map.
+**These switches are not cleared for use: the pictures are for looking, not for the library.** Pictures,
+bar, masks and fault sheets are in `second-master/`. The first pictures belong to commit 56ac41f01.
+
+### The faults, first master against second
+
+By eye on `second-master/faults/` (first above, second below) at full size and four times.
+
+| Fault | Master | A | B | C |
+| --- | --- | --- | --- | --- |
+| Flat green patches on the shield | less | less | the same | less, still plain |
+| Red and purple crescents under the pits | less, nearly gone | nearly gone | gone | nearly gone |
+| Toothed rims of the green glints (1770, 5300) | the same: the ring had cured them | the same | the same | the same |
+| Hard block edges (2250, 5500) | less: the flat fill is grain now, the straight border stays | less | less | less |
+| Calm wing case (1800, 7600) | the same | the same | the same | the same |
+
+MEASURED with one detector on both masters (`count_faults.py`), share of the shield: flat green 3.75 % to
+2.66 %, red 2.54 % to 1.30 %. On the wing cases flat green fell from 1.27 % to 0.74 %. The detector takes
+smooth real shell for a patch, so the change counts and not the level.
+
+MEASURED where the first master had the fault (`inside.py`). The versions' own changes are in these too.
+
+| | A | B | C |
+| --- | --- | --- | --- |
+| Patch against the shell round it, L*, first to second | 9.2 to 4.6 | 1.6 to -0.4 | -5.6 to 4.2 |
+| Red over green in the crescents, of 255 | 18.5 to 3.4 | 10.7 to -0.4 | 16.4 to 2.7 |
+
+**Did the rule add anything false? Yes, a little.** Flat green stands where the first master had none on
+0.033 % of the animal, in 59 pieces, against 0.359 % taken away. The eight largest were looked at. Most are
+small smooth patches, the largest about 30 px across, at (2723, 2469), (3582, 2935) and (3581, 2643).
+
+**A gain not asked about**: fine scratches round the green mirror, flat smears before, are drawn as lines
+(`faults/2-*`).
+
+### What needed a hand again
+
+Because the engine changed: **one number**. The cure of the patches is now set per picture. In C it went
+from 0.5 to 0, because it made dark blots. In B it stays at 0.5: the patches are fewer, not gone.
+The outline proof and the 26 largest filled places were looked at and needed nothing. No place was moved.
+
+Because the pictures had weak points of their own, on either master:
+
+1. Haze taken off the body: from all of it to 0.3, and the darkening of empty places to 0.5 (all three).
+2. One row, above which all the haze still goes, or a green wedge shows beside a bristle (all three).
+3. A: two points of the skin curve lower, colour 1.15 to 1.3.
+4. B: the lower end sinks 2.6 stops and not 3.6, and its bright points sink with it.
+5. C: two ovals burn the lower corners; the end sinks less.
+
+### What changed in the pictures
+
+- **The front of the shield has skin.** The first record says there was none to show. That was wrong: the
+  body hides most of the haze behind it, and the program had taken all of it off.
+- B: 6.7 % of the animal is black, before 13.4 %. The lower end fades as a surface, still with points in it.
+- C: no veil in the corners. A: median L* 27.2, before 29.7.
+- Mirrors burnt: bar 23.3 %, A, B and C 0.0 %. Ground exactly 0: bar 99.891 %, the versions 99.999 %.
+- Drawn: 0.647 % of the animal in B and C. Faults toned: 1.62 % in B, none in C.
+
+### Still wrong
+
+The green patches. In C a faint green wedge at one bristle (1980, 700) and dark violet blots at the very
+front of the shield (2900, 1700). In all three a brown flap out of focus, cut straight, on the left front
+leg (440, 3290). One filled place in B and C is a smooth violet smudge (5738, 4680).

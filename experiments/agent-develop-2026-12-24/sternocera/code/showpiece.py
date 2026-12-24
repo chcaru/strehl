@@ -3,7 +3,7 @@ Every number set by hand stands in hand.py; what is left here are the thresholds
 import cv2, numpy as np
 from grade import curve, g, ss, disc
 
-from hand import SHIELD, CURE, SHOWPIECE as H
+from hand import SHIELD, SHOWPIECE as H
 TB = curve(H["T"])
 
 
@@ -18,9 +18,11 @@ def limbs(F):
 
 
 def fields(F, H):
+    F['cure'] = H['cure']
     X, Y = limbs(F); G = np.zeros(X.shape, np.float32)
     for x, y, a, b, s in H['dodge']: G += s * np.exp(-(((X - x) / a) ** 2 + ((Y - y) / b) ** 2) ** 1.5)
     F['gain'] = G * (1 - F['leg']) + H['leg'] * F['leg'] - H['sink'][2] * ss(Y, H['sink'][0], H['sink'][1]) ** 1.4
+    F['quiet'] = (1 - H['quiet'] * ss(Y, H['sink'][0], H['sink'][1])).astype(np.float32)
 
 
 def limb_colour(o, sat, v, n, l, up, F): return o, sat * (1 - .25 * up(F['leg']))
@@ -29,7 +31,7 @@ def limb_colour(o, sat, v, n, l, up, F): return o, sat * (1 - .25 * up(F['leg'])
 def soft_faults(o, sat, v, n, l, up, F):
     """The merge's faults on the shield by half: at full strength the cure left black holes that were worse than the fault."""
     o2, sat2 = faults(o, sat, v, n, l, up, F)
-    return o + CURE * (o2 - o), limb_colour(o, sat, v, n, l, up, F)[1] * .4 + .6 * sat2
+    k = F['cure']; return o + k * (o2 - o), limb_colour(o, sat, v, n, l, up, F)[1] * (1 - 1.2 * k) + 1.2 * k * sat2
 
 
 def faults(o, sat, v, n, l, up, F, T=None):

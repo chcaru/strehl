@@ -1,5 +1,5 @@
-"""Numbers on the files as handed over, opened again (TIFF, and the full JPEG for the ground). python numbers.py"""
-import cv2, numpy as np, tifffile, json
+"""Numbers on the files as handed over, opened again (TIFF, and the full JPEG for the ground). python measure.py name=file.tiff,file.jpg ..."""
+import sys, cv2, numpy as np, tifffile
 from see import dec, load
 from where import D, W
 m = cv2.resize(np.load(D + 'mask4.npy'), (6336, 9504), interpolation=cv2.INTER_NEAREST).astype(np.uint8)
@@ -13,9 +13,9 @@ def L(a):
     return np.where(y > .008856, 116 * np.cbrt(y) - 16, 903.3 * y)
 def ground(a): v = a.max(-1)[far]; return 100 * (v == 0).mean(), v.max()
 res = {}
-for f, j in (('bar-b1', 'bar'), ('a1', 'a-tone-only'), ('b1', 'b-showpiece'), ('c1', 'c-full-light')):
-    a = tifffile.imread(f + '.tiff'); z, x = ground(a); l = np.concatenate([L(a[i:i + 500]) for i in range(0, 9504, 500)])
-    an = m > 0; M = l[mir]; jz, jx = ground(load('out/' + j + '.jpg'))
+for j, f, jf in ((a.split('=')[0], *a.split('=')[1].split(',')) for a in sys.argv[1:]):
+    a = tifffile.imread(f); z, x = ground(a); l = np.concatenate([L(a[i:i + 500]) for i in range(0, 9504, 500)])
+    an = m > 0; M = l[mir]; jz, jx = ground(load(jf))
     lo = l - cv2.GaussianBlur(l, (0, 0), 12); r = dict(zero=z, largest=x / 257, jpeg_zero=jz, jpeg_largest=int(jx), median=float(np.median(l[an])), p10=float(np.percentile(l[an], 10)),
         black=100 * float((l[an] < 1).mean()), burnt=100 * float((a.min(-1)[an] > .98 * 65535).mean()), onech=100 * float((a.max(-1)[an] > .996 * 65535).mean()),
         mir_med=float(np.median(M)), mir_90=float(np.percentile(M, 95) - np.percentile(M, 5)), mir_fine=float(lo[mir].std()), mir_burnt=100 * float((a.min(-1)[mir] > .98 * 65535).mean()))
