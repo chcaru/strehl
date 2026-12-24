@@ -167,6 +167,10 @@ class Pictures(unittest.TestCase):
         look, said = quiet(bench.look, level, at=(180, 430), size=120)
         self.assertNotEqual(look.kinds, ['true'])
         self.assertIn('NOT TRUE', said)
+        look, said = quiet(bench.look, level, at='whole')
+        self.assertIn('NOT TRUE', said)
+        look, said = quiet(bench.look, level, at=(180, 430), size=120)              # and now out of the whole
+        self.assertIn('NOT TRUE', said)
         look, said = quiet(bench.look, blurred, at=(180, 430), size=120, margin=4)
         self.assertIn('NOT TRUE', said)
         look, said = quiet(bench.look, darker, quick=True)
@@ -194,6 +198,8 @@ class Pictures(unittest.TestCase):
                 self.assertTrue(np.array_equal(got[j, i], file[y, x]), (turn, i, j))
                 u, v = self.S.frame.finished(x + .5, y + .5)
                 self.assertEqual((int(u), int(v)), (i, j))
+        out, _ = quiet(bench.develop, self.S, out=Path(STORE.name) / 'cut.png', frame=(200, 300, 90, 50))
+        self.assertTrue(np.array_equal(read(out.file), file[300:350, 200:290]))
         self.S.frame = dict(crop=(100, 100, 400, 600), turn=3)                      # and a small turn goes where it says
         out, _ = quiet(bench.develop, self.S, out=Path(STORE.name) / 'frame-3deg.tiff')
         u, v = (int(n) for n in self.S.frame.finished(300.5, 250.5))                # a glint
@@ -242,7 +248,8 @@ class Pictures(unittest.TestCase):
         self.assertEqual(rows['layer-on'].made_with, {'STREHL_GLINT_LAYER_RING': 'layer'})
         self.assertEqual({q.name for q in r.rows if q.same_as} | {q.same_as.name for q in r.rows if q.same_as}, {'copy', 'layer-on'})
         self.assertEqual(r.best.name, 'layer-on')
-        self.assertLess(rows['layer-on'].numbers['glint'], .7 * rows['layer-off'].numbers['glint'])
+        for x, y in r.places:                                                       # its glints are what tells them apart
+            self.assertLess(min(np.hypot(x - u, y - v) for u, v in ((300, 250), (340, 620), (220, 480))), 40)
 
     def test_the_hunt(self):
         before = quiet(bench.develop, self.S, out=Path(STORE.name) / 'before.tiff')[0].file

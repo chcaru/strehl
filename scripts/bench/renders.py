@@ -3,7 +3,6 @@ import json
 import pathlib
 import tomllib
 
-import cv2
 import numpy as np
 
 from . import photograph as ph
@@ -11,16 +10,13 @@ from . import photograph as ph
 # What a switch cures, in a photographer's words, and how much it counts when a master is recommended. The fields'
 # own words are those of the recipe (step S2); the switch is what the notes of older renders hold.
 CURES = {
-    ('STREHL_GLINT_LAYER_RING', 'layer'): ("glint_ring='layer'", 'small glints stay thin, without a soft ring', 1),
+    ('STREHL_GLINT_LAYER_RING', 'layer'): ("glint_ring='layer'", 'glints stay whole, without black pixels and square ends in them', 1),
     ('STREHL_PYRAMID_COARSE_EVIDENCE', 'relative-contrast'): ("haze='relative-contrast'", 'no grey haze over pits and hollows', 1),
     ('STREHL_SITE_HITS', 'reject'): ("strikes='reject'", 'no coloured dots that stood in one shot only', 1),
     # less than the others: on a mirror-like beetle it took still light for a bad pixel, 19 times in 104
     ('STREHL_HOT_SITES', 'stack'): ("hot_sites='stack'", 'no coloured dots that stand in every shot; on mirror-like skin it '
                                                           'can take a real glint for one', .5),
 }
-FOOLED = {'glint': 'the width of its small glints at half their height, in px. Fooled by a subject that is out of focus',
-          'dots': 'lone bright pixels in a million. Fooled by real glints of one pixel',
-          'veil': 'the light in its darkest hundredth against its middle. Fooled by a dark subject'}
 
 
 def renders(S, *, at=None, zoom=3):
@@ -33,19 +29,19 @@ def renders(S, *, at=None, zoom=3):
         switches, settings used, old render, tiff, soft glints
     Arguments:
         S (a photograph): from stack(...).
-        at (a list of x, y in pixels): the places of the sheet. Without it three small bright glints that it
-            finds itself, for they tell the masters apart.
+        at (a list of x, y in pixels): the places of the sheet. Without it the three, far apart, where the
+            masters differ most.
         zoom (times): how large a pixel is drawn on the sheet.
     Example:
         S = stack('made')
         r = renders(S)
         S.master = r.best.name                           # work on that one from here on
         r
-    Gives: a table: .rows, each with .name, .file, .made_with, .cures, .cleared, .same_as, .numbers; .best, the row
-        that it would take; .files, one sheet with the same places out of every master.
+    Gives: a table: .rows, each with .name, .file, .made_with, .cures, .cleared, .same_as; .best, the row that
+        it would take; .files, one sheet with the same places out of every master.
     Costs: each master is read once, and a short run of Strehl for each place on the sheet. Kept afterwards.
-    Cannot: judge beauty. It counts what the switches are known to cure and says how its numbers are fooled: open
-        the sheet. A master without a note reads MADE HOW: UNKNOWN; nothing is guessed. To look closer, use look.
+    Cannot: judge beauty. It counts what the switches are known to cure, and measures nothing: open the sheet. A
+        master without a note reads MADE HOW: UNKNOWN; nothing is guessed. To look closer, use look.
     Near: look, stack, develop
     """
     rows = [Row(p, S) for p in sorted(S.renders, key=lambda p: -p.stat().st_mtime)]
@@ -53,10 +49,7 @@ def renders(S, *, at=None, zoom=3):
     for r in sorted(rows, key=lambda r: r.made_with is None):   # of two alike the one that says how it was made leads
         r.same_as = first.get(r.sha)
         first.setdefault(r.sha, r)
-    places = [tuple(p) for p in at] if at else _glints(S, 3)
-    around = _glints(S, 40)
-    for r in rows:
-        r.numbers = _numbers(r, S, around)
+    places = [tuple(p) for p in at] if at else _apart([r for r in rows if not r.same_as], S)
     file = _sheet(rows, S, places, zoom)
     out = Renders(S, rows, [file], places)
     print(out)
@@ -65,13 +58,13 @@ def renders(S, *, at=None, zoom=3):
 
 class Row:
     """One master: `name`, `file`, `sha`, `made_with` (switches, None where unknown), `cures`, `cleared` (True,
-    False, or None where nobody says), `engine`, `same_as`, `numbers`."""
+    False, or None where nobody says), `engine`, `same_as`."""
 
     def __init__(self, file, S):
         self.file, self.name = file, ph.label(file, S)
         self.sha = ph.fingerprint(file)
         self.made_with = self.engine = self.cleared = self.same_as = self.why = None
-        self.words, self.owed, self.numbers = [], [], {}
+        self.owed = []
         self._read()
         self.cures = [CURES[i][1] for i in (self.made_with or {}).items() if i in CURES]
         self.worth = sum(CURES[i][2] for i in (self.made_with or {}).items() if i in CURES)
@@ -138,9 +131,6 @@ class Row:
             lines.append('  Cures: ' + '; '.join(self.cures) + '.')
         if self.cleared is False:
             lines.append('  Not cleared: it may be used for this photograph, marked as such, never as a default.')
-        n = self.numbers
-        if n:
-            lines.append(f'  Glints {n["glint"]:.1f} px wide, {n["dots"]:.0f} lone dots in a million, veil {n["veil"]:.2f}.')
         if self.engine:
             lines.append(f'  Program {self.engine}.')
         return '\n'.join(lines)
@@ -164,8 +154,7 @@ class Renders:
             lines.append(f'  TAKE {self.best.name}: it holds the most of what is known to help '
                          f'({len(self.best.cures)} of {len(CURES)} cures). S.master = {self.best.name!r}'
                          if self.best.worth else f'  No master holds a cure. The newest that says how it was made: {self.best.name}.')
-        lines.append('  The numbers: ' + '; '.join(FOOLED.values()) + '.')
-        lines.append('  The same places out of each, ' + ', '.join(f'{x}, {y}' for x, y in self.places) + ':')
+        lines.append('  The same places out of each, where they differ most, ' + ', '.join(f'{x}, {y}' for x, y in self.places) + ':')
         return '\n'.join([*lines, '  open: ' + '\n        '.join(str(f) for f in self.files)])
 
 
@@ -200,35 +189,30 @@ def _glints(S, n):
     return [tuple(p) for p in known]
 
 
-def _numbers(row, S, places):
-    note = S.folder / 'once' / f'numbers-{row.sha[:20]}-{ph.digest(places)}.json'
-    known = ph.read(note)
+def _apart(rows, S, n=3):
+    """The places where the masters differ most, far from one another; with one master alone, its glints."""
+    if len(rows) < 2 or len({tuple(ph.opened(r.file).shape) for r in rows}) > 1:
+        return _glints(S, n)
+    file = S.folder / 'once' / f'apart-{ph.digest([r.sha for r in rows], S.turn, n)}.json'
+    known = ph.read(file)
     if known is None:
-        lying = ph.opened(row.file)
-        up = np.rot90(lying, S.turn)
-        H, W = up.shape[:2]
-        wide = []
-        for x, y in places:
-            if 16 <= x < W - 16 and 16 <= y < H - 16:
-                t = np.asarray(up[y - 16:y + 17, x - 16:x + 17]).max(2)
-                floor = float(np.median(t))
-                half = floor + (float(t[12:21, 12:21].max()) - floor) / 2
-                _, parts = cv2.connectedComponents((t > half).astype(np.uint8))
-                j, i = np.unravel_index(np.argmax(np.where(np.hypot(*np.mgrid[-16:17, -16:17]) < 6, t, 0)), t.shape)
-                wide.append(2 * (float((parts == parts[j, i]).sum()) / np.pi) ** .5)
-        dots, seen, some = 0, 0, []
-        for y in range(1, lying.shape[0] - 129, 512):          # a quarter of the rows is enough to count
-            t = np.array(lying[y - 1:y + 129]).max(2)
-            ring = cv2.dilate(t, np.array([[1, 1, 1], [1, 0, 1], [1, 1, 1]], np.uint8))
-            dots += int(((t > 4 * ring) & (t > .01))[1:-1].sum())
-            seen += t[1:-1].size
-            some.append(t[1:-1:4, ::4].ravel())
-        some = np.concatenate(some)
-        lit = some[some > max(.003, 4 * float(np.percentile(some, 5)))]
-        known = {'glint': float(np.median(wide)) if wide else 0., 'dots': 1e6 * dots / max(1, seen),
-                 'veil': float(np.percentile(lit, 1) / np.median(lit)) if lit.size else 0.}
-        ph.write(note, known)
-    return known
+        up, k = [np.rot90(ph.opened(r.file), S.turn) for r in rows], 32
+        h, w = (v // k for v in up[0].shape[:2])
+        score = np.zeros((h, w), np.float32)
+        for j in range(h):                          # roots of the light, for the eye sees those
+            t = [np.sqrt(np.clip(a[j * k:j * k + k, :w * k], 0, 1)) for a in up]
+            d = (np.maximum.reduce(t) - np.minimum.reduce(t)).max(2)
+            score[j] = d.reshape(k, w, k).mean((0, 2))
+        known = []
+        for i in np.argsort(-score, axis=None):
+            j, q = (int(v) for v in np.unravel_index(i, score.shape))
+            if score[j, q] <= 0 or len(known) == n:
+                break
+            if all((q - u) ** 2 + (j - v) ** 2 >= (min(w, h) / 4) ** 2 for u, v in known):
+                known.append((q, j))
+        known = [(q * k + k // 2, j * k + k // 2) for q, j in known] or [list(p) for p in _glints(S, n)]
+        ph.write(file, known)
+    return [tuple(p) for p in known]
 
 
 def _sheet(rows, S, places, zoom):

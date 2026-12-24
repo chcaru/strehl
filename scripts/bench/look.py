@@ -66,6 +66,9 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         60 million pixels.
     Cannot: show HDR, or what the packing of a JPEG loses. For the shots behind a place take window. A clean hunt
         proves no clean picture.
+    Not yet:
+        along: planes cut open along a line. Show w.planes one beside another.
+        through: a place through a map of planes. Take the planes of window(...).planes[k] at their own places.
     Near: renders, develop, field, offer
     """
     opts = dict(after=after, inside=inside, margin=margin, handles=handles, strength=strength)
@@ -287,7 +290,7 @@ class Array(Side):
             n, m = min(edge, w), min(edge, h)
             i, j = (w - n) // 2, (h - m) // 2
             return np.array(a[j:j + m, i:i + n]), (x0 + i, y0 + j, n, m), 1
-        W, H = round(a.shape[1] * self.step), round(a.shape[0] * self.step)
+        W, H = self.S.size if self.S else (round(a.shape[1] * self.step), round(a.shape[0] * self.step))
         rect = _round(place, edge, (W, H))
         if self.step == 1:
             x, y, w, h = rect
@@ -306,7 +309,8 @@ class Array(Side):
         else:
             out = _averaged(a, k) if self.coded else np.concatenate([
                 a[y:y + 64 * k][:h - y, :w].reshape(-1, k, w // k, k, *a.shape[2:]).mean((1, 3)) for y in range(0, h, 64 * k)])
-        return out, (0, 0, round(w * step), round(h * step)), k * step
+        x, y = getattr(self.a, 'at', None) or (0, 0)
+        return out, (round(x), round(y), round(w * step), round(h * step)), k * step
 
 
 def _side(what, opts, quick):
@@ -498,7 +502,7 @@ def _averaged(a, k):
 
 def _shown(v, s, stops, as_, span):
     """What the eye gets: 8 bits. Without a lift the export's own 16, rounded."""
-    if s.flat or as_ in ('height', 'false colour'):
+    if s.flat or isinstance(s, Array) and as_ in ('height', 'false colour'):
         v = np.asarray(v, np.float32) if v.ndim == 2 else np.asarray(v, np.float32).mean(2)
         lo, hi = span
         g = (np.clip((np.nan_to_num(v, nan=lo) - lo) / max(hi - lo, 1e-9), 0, 1) * 255).round().astype(np.uint8)
@@ -527,7 +531,8 @@ def cut_to(mask, rect, step, shape):
     ys = ((np.arange(h) + .5) * step + rect[1]).astype(np.float32)
     a = np.asarray(mask, np.float32)
     k = getattr(mask, 'step', None) or ph.current().size[0] / a.shape[1]
-    mx, my = np.meshgrid(xs / np.float32(k) - .5, ys / np.float32(k) - .5)
+    ox, oy = getattr(mask, 'at', None) or (0, 0)
+    mx, my = np.meshgrid((xs - np.float32(ox)) / np.float32(k) - .5, (ys - np.float32(oy)) / np.float32(k) - .5)
     return cv2.remap(np.ascontiguousarray(a), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 

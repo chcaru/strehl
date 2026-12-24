@@ -1,6 +1,7 @@
 """Hand an array out: the master, the depth, the picture, a mask."""
 import cv2
 import numpy as np
+import tifffile
 
 from . import photograph as ph
 
@@ -77,9 +78,14 @@ def field(S, name, points=None, *, edge=6, joints=None):
         return Field.of(develop(S).whole(), S, 1, 'the plain picture as the file codes it, 0 to 65535')
     if name == 'depth':
         path = _beside(S, '.depth.tif')
-        a = ph.opened(path)
-        step = S.lying[0] / a.shape[1]
-        return Field.of(np.rot90(a, S.turn), S, step, 'the plane that is sharp there, counted from 0', path.name)
+        with tifffile.TiffFile(path) as t:
+            a = t.pages[0].asarray()                # the second page is how sharp the peak was
+        # the merge lays its grid on the reference plane, which the finished picture shows a little larger
+        k = (ph.read(path.with_suffix('.json'), {}).get('cover') or {}).get('k') or 1
+        step = S.lying[0] / a.shape[1] / k
+        W, H = S.size
+        return Field.of(np.rot90(a, S.turn), S, step, 'the plane that is sharp there, counted from 0', path.name,
+                        (W / 2 * (1 - 1 / k), H / 2 * (1 - 1 / k)))
     if name == 'placement':
         path = S.entry.get('map')
         if not path:

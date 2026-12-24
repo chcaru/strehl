@@ -27,7 +27,7 @@ _scratch = {}
 
 
 def develop(S, settings=None, *, name=None, out=None, layers=True, version=None, like=None, size=None, hdr=False,
-            quality=None, after=None, inside=None, margin=None, handles=None, strength=1.0):
+            quality=None, frame=None, after=None, inside=None, margin=None, handles=None, strength=1.0):
     """Makes the picture from a master as Strehl's Develop does, and writes the file.
 
     When: I want the finished picture, a little brighter, as a file.
@@ -50,6 +50,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         size (pixels): the long edge of the file. Without it full size.
         hdr (True or False): an .avif for a bright screen.
         quality (1 to 100): of .jpg and .avif. Without it Strehl's own.
+        frame (x, y, width, height in pixels): cuts this one file so, and leaves S.frame alone.
         after, inside, margin, handles, strength (as in look): for a function.
     Example:
         import tempfile
@@ -67,6 +68,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
     Not yet:
         fit: moving the sliders towards another picture. Set them by eye, with look(picture, beside=other).
+        paper: a page in millimetres. size= takes pixels: millimetres / 25.4 * dots an inch.
     Near: look, offer, renders
     """
     del layers
@@ -87,9 +89,9 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
     if name:
         picture.keep(name)
     if out:
-        picture.write(out, size=size, hdr=hdr, quality=quality)
-    elif size or hdr or quality:
-        raise TypeError('size=, hdr= and quality= belong to a file: name it with out=')
+        picture.write(out, size=size, hdr=hdr, quality=quality, frame=frame)
+    elif size or hdr or quality or frame:
+        raise TypeError('size=, hdr=, quality= and frame= belong to a file: name it with out=')
     return picture
 
 
@@ -330,7 +332,7 @@ class Picture:
         x, y, w, h = rect
         whole = self.folder / 'whole.tiff'
         if whole.is_file():
-            return np.array(ph.opened(whole)[y:y + h, x:x + w])
+            return np.array(self.whole()[y:y + h, x:x + w])
         kept = self.folder / f'{x}-{y}-{w}-{h}.npy'
         if kept.is_file():
             return np.load(kept)
@@ -361,6 +363,8 @@ class Picture:
     def whole(self):
         """All of it, upright, from disk."""
         file = self.folder / 'whole.tiff'
+        if self.code:
+            self.kind = self._judged()
         if not file.is_file():
             _folder(self.folder)
             part = self.folder / f'part-{os.getpid()}.tiff'
@@ -383,6 +387,19 @@ class Picture:
             part.replace(file)
             _tidy(self.S, self)
         return ph.opened(file)
+
+    def _judged(self):
+        """The whole is made in strips. Code that reaches further than its margin would leave seams there, so three
+        places are made with a wider margin as well."""
+        note = self.folder / 'kind.json'
+        kind = ph.read(note)
+        if kind is None:
+            W, H = self.S.size
+            w, h = min(W, 400), min(H, 400)
+            kind = 'not true' if any(self.code.reaches_further((int((W - w) * i), int((H - h) * i), w, h))
+                                     for i in (.3, .5, .7)) else 'true'
+            ph.write(note, kind)
+        return kind
 
     def _light(self, master):
         S = self.S
@@ -450,7 +467,7 @@ class Picture:
                 finally:
                     master.unlink(missing_ok=True)
 
-    def write(self, out, *, size=None, hdr=False, quality=None):
+    def write(self, out, *, size=None, hdr=False, quality=None, frame=None):
         """What develop(..., out=) does."""
         out = pathlib.Path(out).resolve()
         ends = ('.tif', '.tiff', '.png', '.jpg', '.jpeg', '.avif')
@@ -467,9 +484,18 @@ class Picture:
         extra = (['--long-edge', size] if size else []) + (['--hdr'] if hdr else []) + (
             ['--color-space', 'srgb'] if out.suffix.lower() == '.avif' and not hdr else []) + (
             ['--quality', quality] if quality else [])
-        frame = self.S.frame or ph.Frame(self.S)
+        if frame is None:
+            frame = self.S.frame or ph.Frame(self.S)
+        else:
+            x, y, w, h = (int(v) for v in frame)
+            if w < 1 or h < 1 or x >= self.S.size[0] or y >= self.S.size[1] or x + w <= 0 or y + h <= 0:
+                raise ValueError(f'frame={x, y, w, h} shows nothing of a picture of {self.S.size[0]} x {self.S.size[1]}')
+            frame = ph.Frame(self.S, crop=(x, y, w, h))
         self._known() or self.recipe()
         out.parent.mkdir(parents=True, exist_ok=True)
+        if self.code and self._judged() != 'true':
+            print(f'  {self.code.name} reaches further than its margin of {self.code.margin} px: this file may have seams. '
+                  'Take a larger margin=, or measure the whole once with p.once.')
         self._export(out, frame, extra)
         w, h = frame.size
         k = min(1, size / max(w, h)) if size else 1
