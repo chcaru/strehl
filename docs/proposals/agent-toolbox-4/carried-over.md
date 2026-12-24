@@ -89,7 +89,7 @@ followed.
   orders; a mix has two written ways; a stack may come from any arrays; an `offer` can be answered on a
   telephone; taste is advice.
 - **Then a third trial and three lenses that built things** ([the gallery](inventions.md)). In came the hunt
-  with planted faults, a second light as witness, `along=`, the *body*, `mirror` and `matte`, an answer painted
+  with planted faults, a second light as witness, `along=`, the *body*, `shine` and `matte`, an answer painted
   with a finger, a question of fact, `S.frame`, and *drawn over pattern*. No new call.
 - **Not taken, or later:** `history(S)` as a call of its own (it is read from `S`); `side='upper'` beside
   `inside=`, since a plane or a range says it; numbers that move, as more than a guess.

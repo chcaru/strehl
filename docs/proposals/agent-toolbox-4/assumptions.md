@@ -68,14 +68,18 @@ program. **It is not real today.** Strehl begins at its own decoder.
 
 What the merge itself takes is less than a RAW file (VERIFIED, `strehl-core/src/pyramid.rs`, `add_frame`): for
 each plane its colours as 32-bit numbers above black, all of one size; one array on which the choice of the
-plane is made, green light today; and the noise of that array at each pixel. So:
+plane is made, green light today; and the noise of that array at each pixel. **The graphics card takes no such
+array:** it makes its own from the second and third colour plane, the two greens. A colour picture is therefore
+cut into the twelve quarter pictures that a four-shot plane is folded as, and the sizes of detail keep their
+meaning.
 
 | It needs | From any arrays |
 | --- | --- |
-| planes laid on each other | they come so, or with a `placement` |
-| noise | given, or guessed and marked *noise not measured*. A wrong one changes which planes are averaged |
+| planes laid on each other | they come so, or with a `placement` of your own: Strehl's fit reads RAW files |
+| noise | given at each pixel, and its share left at each size of detail, since a plane that was shifted or came from a phone has smooth noise. Without that share it counts as white, and too much is averaged. The gate's thresholds are then the reckoned ones, not measured on the stack. A guess is marked *noise not measured* |
+| colours and white | the caller says which colours they are and which value is white. A RAW file brings both, and a master is written in fixed colours with white at 1 |
 | light in proportion | the caller's word. A phone's finished picture is not: its curve must come off first |
-| storage | Strehl keeps shots as 16-bit numbers under the sensor's pattern and fetches each plane when it needs it. Such a stack is kept as its own arrays, larger, and is read plane by plane in the same way |
+| storage | Strehl keeps shots as 16-bit numbers under the sensor's pattern and fetches each plane when it needs it. Such a stack is kept as its own arrays, larger, and is read plane by plane in the same way. At this size 131 planes of 32-bit colours take 95 GB. Every cache for them hangs on the arrays' own fingerprint, since there is no capture file to name |
 | four shots a plane | it has none: no assembly, no repair of strikes by the other shots |
 | lens and colour fits, glint layer, restoration | they are written for sensor data and stay off, each saying so, until tried |
 

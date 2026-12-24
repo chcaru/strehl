@@ -19,7 +19,7 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | 3 | Walk through the planes here, the winner marked | `look(w.planes, over=fold(w).winner)` | S1 |
 | 4 | Take one step out and look | `fold(w, without='clamp')` | S1 |
 | 5 | Stop just before the clamp and give me that | `fold(w, stop='sum').sum`, `field(S, 'sum')` | S3 |
-| 6 | Which of my animals have this fault? | a loop over `stacks()` with your own test or `hunt` | P1 |
+| 6 | Which of my animals have this fault? | a loop over `stacks()` with your own test, or `look(s, at='all')` | P1 |
 | 7 | One place in seven renders on one sheet | `renders(S, at=...)` | P1 |
 | 8 | Five stops up, in false colour, as height | `look(..., stops=5, as_='height')` | P1 |
 | 9 | Hair or fibre? How high does it stand? | `w.planes` and own code; the depth file is too coarse | S1 |

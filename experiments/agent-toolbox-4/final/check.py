@@ -3,7 +3,7 @@
 Fails on: more than 810 lines, a link or picture that is not there, a heading that a link names and nobody wrote,
 an em dash, "we", a clock time, a table with rows of unequal width or broken by an
 empty line, a missing final newline, Python that does not
-parse, TOML that does not parse, wishes that are not 1 to 90, a call by its old name (draw, S.panes, how=), a word table without one of the eighteen calls.
+parse, TOML that does not parse, wishes that are not 1 to 90, a call by its old name (draw, S.panes, how=, the field mirror), a word table without one of the eighteen calls.
 Notes and reviews that lie on other branches until they are merged are only counted (LATER).
 It cannot say whether a claim is true.   python check.py --self-test   shows that each check can fail.
 """
@@ -52,7 +52,7 @@ def problems(path, text, limit=None):
             out.append('no such file: ' + target)
         elif anchor and anchor not in [slug(h) for h in re.findall(r'(?m)^#+ (.*)$', f.read_text(encoding='utf-8'))]:
             out.append('no such heading: ' + m.group(1))
-    for old in re.finditer(r'\bdraw\(|S\.panes|`draw`|\bhow=|`parts`', text):
+    for old in re.finditer(r'\bdraw\(|S\.panes|`draw`|\bhow=|`parts`|`mirror`|field\(S, .mirror[^s]|mirror\(', text):
         if path.name != 'carried-over.md':
             out.append('old word: ' + old.group(0))
     width = None
@@ -101,7 +101,7 @@ def main(root):
 def self_test():
     here = pathlib.Path(__file__).resolve()
     for name, text, limit in [('lines', 'a\n' * 5, 3), ('link', '[a](nothing.md)\n', None), ('dash', 'a \u2014 b\n', None),
-                              ('we', 'and we go\n', None), ('time', 'at 14:23\n', None), ('old word', 'draw(S)\n', None), ('newline', 'a', None),
+                              ('we', 'and we go\n', None), ('time', 'at 14:23\n', None), ('old word', 'draw(S)\n', None), ('old field', "field(S, 'mirror')\n", None), ('newline', 'a', None),
                               ('table', '| a | b |\n| a |\n', None), ('broken table', '| a | b |\n| --- | --- |\n| 1 | 2 |\n\n| 3 | 4 |\n', None),
                               ('python', '```python\nf(\n```\n', None),
                               ('toml', '```toml\na = = 1\n```\n', None), ('long', 'x ' * 80 + '\n', None)]:

@@ -43,7 +43,8 @@ being asked, each marked what no record says. That is why every word now has a s
 
 - **What:** one page for a telephone that holds the harsh and the crossed light. A ruler runs between them, a
   finger lays either where it is wanted, and a short text comes back that repaints the full-size file in 13 s.
-- **Needed:** two passes on one canvas; an answer that may be a mask: now `offer(..., paint=True)`.
+- **Needed:** two passes on one canvas; an answer that may be a mask, and a way back for it: now `offer(...,
+  paint=True)` and `.read(text)`.
 - **Result:** a scripted finger's mask came back to 0.0005 in the mean and 0.014 at worst. Not found.
 - **Weak:** nobody has touched it on a real telephone, and some may open the file without running it. It shows
   2,400 px, so the finest hairs are judged small.
@@ -83,7 +84,7 @@ being asked, each marked what no record says. That is why every word now has a s
 - **The dial:** from mirror light alone, through *as captured*, to *fully crossed*. It is the polariser turned
   after the capture, and further than one can turn it ([five stops of
   it](../../../experiments/agent-toolbox-4/invent-physics/dial-frames.jpg)).
-- **Needed:** two passes; the field names `mirror` and `matte`.
+- **Needed:** two passes; the field names `shine` and `matte`.
 - **Weak:** one pair, one beetle, one lamp. Blue does not agree (1.93 to 2.49). Opaque dirt leaves dark holes
   ([four places, two of them
   wrong](../../../experiments/agent-toolbox-4/invent-physics/two-lights-full-size.jpg)). Both masters carry
@@ -170,7 +171,7 @@ promised.
   flat places of the merge. The capture under the other light proved those two. None shows on a telephone.
 - **From the maker of that picture:** three of the five came from its own outline and cover, and it "had never
   looked at those again in the finished picture". So the hunt walks the *finished* file, not chosen places, with
-  the other capture beside each frame, shadows lifted, and the agent's own outline and covers drawn on top.
+  the other capture beside each view, shadows lifted, and the agent's own outline and covers drawn on top.
 - **Needed:** `look(S, at='all', plant=24)`; a second pass as witness.
 - **Weak:** the finder wrote the hiding program and knew the eight kinds. One picture, one finder. The miss rate
   speaks of the planted faults only: **a clean hunt proves no clean picture.** Planted targets test the staff at

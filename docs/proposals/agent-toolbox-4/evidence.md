@@ -16,19 +16,24 @@ below were taken on a busy PC and are for orientation only.
 | The kept window | 3.7 GB for 131 planes; another lane kept 5.3 GB for 181 | MEASURED |
 | A whole render | 46 to 57 s on a quieter PC; 108 and 121 s for the black beetle beside the window's own figures | MEASURED, several lanes |
 | That beetle's master from its recipe file alone | byte for byte the master that another lane had recorded | MEASURED by the recipe lane, unreviewed |
-| The pit at (3970, 3936): what the lower clamp wrote | 94 % of the pixels; 98 and 99 % in two other pits; 81 to 100 % in five | MEASURED by the lane `qf-pitfloor` in a replay, unreviewed |
+| The pit at (3970, 3936): what the lower clamp wrote | 94 % of the pixels; 98 and 99 % in two other pits; 81 to 100 % in five | MEASURED by the lane `qf-pitfloor` in a replay; the count confirmed to the bit by its review |
 | Grain kept there: today; the floor set only by near planes; the same 24 planes off | 0.47, 0.44, 0.54; 0.64, 0.66, 0.71; under 0.08 | MEASURED, same lane. A copy of one plane reads 1 |
 | The same pits without the clamp | 0.08, 0.83, 0.72, and black holes to the eye | MEASURED, same lane |
 | The same beside the haze switch: the switch alone; with the floor held near | 0.49, 0.54, 0.64; 0.65, 0.68, 0.76 | MEASURED, same lane, in the replay |
-| The rule for pit floors, on 1,755 cells | planes within 4: 390 better, none worse | MEASURED by the lane `qf-pitfloor`, unreviewed |
-| The same in a made pit under a bright rim | 0.06 kept against 0.47 today; with the pit's own depth 0.93 | MEASURED, same lane |
+| The rule for pit floors, on 1,755 cells | planes within 4: 390 better, none worse, by likeness alone, which does not see blur | MEASURED by the lane `qf-pitfloor` |
+| The same counted again by its review, 2,916 cells where the replay stands | likeness 533 better, 4 worse; grain kept 256 better, 32 worse. In a quarter of the blocks of the largest window the replay is not the engine's picture | MEASURED by the review, `qf-pitfloor.md` on the branch `impl/qf-review-pitfloor` |
+| Lost cells where the sizes, summed before the clamp, still hold the grain | 276 of 553; in today's merge 31 of them | MEASURED, same review, on the replay |
+| Grain kept with a perfect depth, the least of nine planes | Cyphogastra 0.80, black beetle 0.40 | MEASURED, same review |
+| The lit ground of the black beetle under the haze switch, at 99 % | 27 to 41 and 29 to 45 sensor steps on two windows, in the replay; on the Cyphogastra in the engine 27 to 29 | MEASURED by the lane, read by its review |
+| Floors still flat to the eye at full size with the haze switch | three of the places looked at; with the rule soft shape, no fine grain | the review's eye |
+| The same in a made pit under a bright rim | 0.06 kept against 0.47 today; with the pit's own depth 0.93. The pit was too hard: with the numbers of a real pit of the Cyphogastra 0.59 today and 0.92 with the rule; with the black beetle's 0.56 and 0.08, though the real pit there rose from 0.38 to 0.54 | MEASURED, same lane; the real numbers by its review |
 | The fine floor on twelve small real things | over a tenth of the light lost at seven | MEASURED, same lane |
 | The Cyphogastra's claw, sharpest shot against the master | alike 0.97, in fine detail 0.65; a blurred shot 0.83 and 0.14; the sharp one moved by six pixels 0.42. The shots on both sides of the sharpest read 0.63 in fine detail, so slight blur is for an eye | MEASURED by lens C's review, half size, 8 bits, one shot |
 | The same claw under crossed light | the hook whole and sharp in the stack and in planes 80 to 86 | MEASURED by the lane `qf-c27` (branch `impl/qf-c27`, its `crops/cyphogastra-harsh-crossed.jpg` and `crops/cyphogastra-crossed-claw.png`) |
 | The plane that the fifth size of detail leans to, at that first pit | 112 under the haze switch, 139 without it; plane 114 is sharp | MEASURED by the lane `qf-pitfloor` |
 | A 65 px filter over the whole picture's array | about 10 minutes to over half an hour; read at one value for 32 x 32 px it takes a moment | DERIVED by two reviewers |
 | A build of a changed engine | about 5 minutes, 7 to 8 the first time, 18 GB of build folder | MEASURED by two lanes, busy PC |
-| A kept layer of the whole picture | 0.72 GB | DERIVED from sizes |
+| A kept layer of the whole picture | 0.36 GB at 16 bits, 0.72 GB as 32-bit numbers | DERIVED from sizes, for these masters of 60 megapixels |
 | One photograph in work | three masters, six layers, four windows: about 25 GB | DERIVED |
 | A true picture by Strehl's own preview, whole at 1,188 px | 0.26 s; 0.6 s with Relief. A crop at full size 1 to 9 ms | MEASURED by the third round |
 | Today's quick view against the export | 4.9 codes of 255 off in the mean; one lit pixel in 100 by more than 62 | MEASURED by a review |
@@ -53,8 +58,8 @@ below were taken on a busy PC and are for orientation only.
 | A painted mask, sent back as text | 0.0005 in the mean, 0.014 at worst; 13 s to repaint at full size | MEASURED in a browser, same lens |
 | Ground lit by a gain on the lanternfly's legs | 109,101 px, 79,621 after a mend, 1,789 in the plain picture | MEASURED by its trial |
 | Six legs in one pose | 0.8 % drawn, 15 % moved | MEASURED by lens G |
-| The picture after one step, whole, 120 megapixels | a second development, about 5 s; 1.4 GB for one float picture, 4.3 GB while three are held | DERIVED by the engine's reviewer; half of it for these masters |
-| One kept step at 16 bits | 0.7 GB at most; only the changed pixels are kept | DERIVED, same |
+| The picture after one step, whole, 120 megapixels | a second development, about 10 s; 1.4 GB for one float picture, 4.3 GB while three are held | DERIVED by the engine's reviewer; half of it, so 5 s, for these masters |
+| One kept step at 16 bits | 0.7 GB at most at 120 megapixels, 0.36 GB for these masters; only the changed pixels are kept. All seven steps of the finished Cyphogastra together: about 0.5 GB | DERIVED, same |
 | A slow Python layer over the whole picture | about 2 minutes, from 13 s at a ninth of the pixels | DERIVED, same |
 | Dust dot with Relief on | 49.8 and 66.9 % of all pixels move; 0 with Relief off | MEASURED on two masters |
 | Planes left out by a weight of nothing | over 1 sensor step at 2.9 % of places | MEASURED by the first round |
@@ -140,9 +145,11 @@ folder.
 
 ## Question 5, the disk
 
-The picture after each step does not change the 80 GB: whole it would add 0.7 GB a step, but only changed pixels
-are kept, and a dust step changes under 1 in 100. A second pass does count, nearly 25 GB more (DERIVED). So 80
-GB hold three photographs in work, or one of two passes and one more.
+The picture after each step does not change the 80 GB: whole it would add 0.36 GB a step for these masters, 0.7
+GB at 120 megapixels, but only changed pixels are kept, and a dust step changes under 1 in 100. A second pass
+does count, nearly 25 GB more (DERIVED). So 80 GB hold three photographs in work, or one of two passes and one
+more. Not counted: the slow door's 56 GB while it is open, and a stack of one's own arrays, 95 GB for 131 planes
+of this size.
 
 ## An older Strehl must refuse
 
@@ -233,6 +240,7 @@ the claims they leaned on; one figure was wrong and is mended (the size at which
   one](../2026-12-agent-toolbox-3.md) and [Part two](../2026-12-agent-toolbox-3-part-two.md), with their notes
   in `agent-toolbox-2/` and `agent-toolbox-3/`.
 - **The project's rules** by number: [the engineering ledger](../../agents/engineering-ledger.md).
-- **The pit floors:** the lane `qf-pitfloor`, on its branch `impl/qf-pitfloor`, by its author, not reviewed.
-  Twenty lines of its practice went into the calls: the map of what wrote each pixel, the placebo, `bounds`, the
-  grid, the walk through the planes before any fold, and `lost`.
+- **The pit floors:** the lane `qf-pitfloor`, on its branch `impl/qf-pitfloor`, and its [review](#figures) on
+  `impl/qf-review-pitfloor`: all eight claims hold, five with a change. Twenty lines of its practice went into
+  the calls: the map of what wrote each pixel, the placebo, `bounds`, the grid, the walk through the planes
+  before any fold, and `lost`.

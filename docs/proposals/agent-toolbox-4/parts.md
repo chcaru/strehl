@@ -31,9 +31,9 @@ retouch(S, foot, by=other('second specimen', their_foot))     # another stack, w
 
 ```python
 body = field(S, 'body', {
-    'shield':     dict(points=p1, on=None,       joints=[(3200, 2100)]),
-    'left thigh': dict(points=p2, on='shield',   joints=[(2300, 2900), (1800, 2700)]),
-    'left claw':  dict(points=p3, on='left thigh', joints=[(1247, 1884), (950, 1854)]),
+    'shield':     dict(points=p1, hangs_on=None,         joints=[(3200, 2100)]),
+    'left thigh': dict(points=p2, hangs_on='shield',     joints=[(2300, 2900), (1800, 2700)]),
+    'left claw':  dict(points=p3, hangs_on='left thigh', joints=[(1247, 1884), (950, 1854)]),
 })
 body['left claw']                                # a mask, with joints and a length
 ```
@@ -47,8 +47,9 @@ it.
 - **The strength of a move is how far the joints go,** from *as it lay* to *posed*, never two legs shown at
   once.
 - **A part that is not there.** Its mask holds only what is missing: a rough outline where it should be. Its
-  joints begin at the break, and they go where the part should be: dragged, typed, or mirrored from the twin,
-  `joints=mirror(right_foot)`. The stump stays as captured.
+  joints begin at the break, and they go where the part should be: dragged, typed, or turned over from the twin,
+  `joints=flipped(right_foot)`, over the animal's middle line, two points that you give once. **Mark the same
+  stretch on the twin,** from the joint that answers to the break. The stump stays as captured.
 - **What lies on what.** Its depth says what a moved part passes over; `over=eye` and `under=leg` overrule it.
 - **Beyond bones.** `joints=` also takes a field of shifts, two numbers a pixel, for a dent or a head a little
   wider, and everything follows it in the same way. `tilt=` turns a part out of the page by its depth; what
@@ -65,8 +66,11 @@ It can be done, and nobody has built it (ARGUED by a review of the code). The tr
 pixel its *old* place, so masks and layers are fetched through it like light. A label goes the other way, by its
 nearest bone.
 
-- **Every place and mask remembers after which step it was read.** One read off the posed picture is traced back
-  through the move. One read off the master goes forward with it.
+- **A typed place is always the master's.** `S.where` traces one read off the posed picture back through the
+  move. Masks and layers read off the master go forward with it.
+- **A cover holds through a mix.** It hangs on the animal's place, so in every pass laid on the photograph the
+  same place is covered, each pass from its own skin. Neither the mix's mask nor `detail='finer'` brings the
+  crumb back, unless the person says so. *Not built.*
 - **Where parts overlap** the upper one answers, unless the other is named.
 - **What the step must record:** the mask, both sets of joints, the map's rule with its version, the step's
   place in the picture's order, and which part lies on top.
