@@ -1,0 +1,33 @@
+== tone
+their parts, whole animal at a quarter: 7.8 s
+developing only, their parts handed in, whole picture: 24 of 11290752 codes differ (0.0002%), largest 1, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+    173 steps, 41 ms, word drawn
+    4262 steps, 5.4 s
+the whole text, regrowing (8, 8) times, 800 x 600 places at 250, 900: 929310 of 1440000 codes differ (64.5354%), largest 44, over 1 code 18.3099%, over 3 codes 5.2802%, 99.9 % within 24
+    4398 steps, 6.0 s
+the whole text, regrowing (24, 60) times, 800 x 600 places at 250, 900: 160634 of 1440000 codes differ (11.1551%), largest 20, over 1 code 0.6553%, over 3 codes 0.1358%, 99.9 % within 4
+    4750 steps, 8.7 s
+the whole text, regrowing (60, 200) times, 800 x 600 places at 250, 900: 9827 of 1440000 codes differ (0.6824%), largest 3, over 1 code 0.0023%, over 3 codes 0.0000%, 99.9 % within 1
+    usual level measured by the text -9.3146, theirs -9.2106, 15.7 s
+aim, skin median at 13.39: lift 3.4767, their solver 3.4889; 0.8 s; the text reads 13.39
+native, 380 x 380 at 1700, 5500 (green-mirror), against their full-size file: 1 of 433200 codes differ (0.0002%), largest 1, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+native, 380 x 380 at 5500, 2950 (leg), against their full-size file: 0 of 433200 codes differ (0.0000%), largest 0, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+native, 380 x 380 at 3700, 2600 (pits), against their full-size file: 0 of 433200 codes differ (0.0000%), largest 0, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+== light
+cells: 2984 steps, 1.6 s, usual level [-6.162707805633545]
+even light, native 400 x 400 at 4900, 4100, against their sheet: 9 of 480000 codes differ (0.0019%), largest 1, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+    608 steps, 0.24 s, word moved
+even light, native 400 x 400 at 2150, 4850, against their sheet: 167 of 480000 codes differ (0.0348%), largest 1, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+    608 steps, 0.26 s, word moved
+even light, native 400 x 400 at 4450, 700, against their sheet: 17 of 480000 codes differ (0.0035%), largest 1, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+    608 steps, 0.21 s, word moved
+== material
+form handed in, half size 400 x 400 at 1300, 1150: 3 of 480000 codes differ (0.0006%), largest 1, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+    1256 steps, word added, 5540 things
+  form by an opening of 11 places, said wholly in the calculus: 411066 of 480000 codes differ (85.6388%), largest 49, over 1 code 65.7319%, over 3 codes 31.6531%, 99.9 % within 18
+form handed in, half size 400 x 400 at 700, 1900: 4 of 480000 codes differ (0.0008%), largest 1, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+    1256 steps, word added, 8346 things
+  form by an opening of 11 places, said wholly in the calculus: 431330 of 480000 codes differ (89.8604%), largest 62, over 1 code 69.1508%, over 3 codes 30.4763%, 99.9 % within 22
+form handed in, half size 400 x 400 at 1500, 2700: 4 of 480000 codes differ (0.0008%), largest 1, over 1 code 0.0000%, over 3 codes 0.0000%, 99.9 % within 0
+    1256 steps, word added, 9012 things
+  form by an opening of 11 places, said wholly in the calculus: 426275 of 480000 codes differ (88.8073%), largest 57, over 1 code 67.8844%, over 3 codes 32.1629%, 99.9 % within 27
