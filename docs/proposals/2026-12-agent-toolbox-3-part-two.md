@@ -240,7 +240,7 @@ in the file are new.
 1. **It names the switches, and it travels.** The desktop removes every inherited engine switch before it
    renders (VERIFIED, `crates/strehl-ui/src/jobs.rs`). So your own animal's best mix cannot reach your
    own desktop today. A recipe would be handed to the engine as a file, checked, and written into what
-   comes out. How far it may reach is your decision, at the end of section 5.
+   comes out. How far it may reach was the owner's decision, at the end of section 5.
 2. **Every choice has a place and a reason.** "Why" is an address that anyone can open with `look`.
 3. **Every hand says what it hangs on: the animal, or the master.** An outline round a dark claw holds
    while the placement is the same. A filled crumb must be looked at when the merge changes, since the
@@ -314,7 +314,10 @@ stack. It held 33 GB where that was read, and the memory watch stopped it in six
 - A long stack is folded in pieces, and a fault once hid there (Part one, section 10). So the window must
   hold *all* planes, in the same pieces. And the whole picture once, before a default.
 
-### An open question for you: may a recipe use a switch that nobody has timed?
+### Decided: a recipe may use a switch that nobody has timed, for its own photograph only
+
+**Decided by the owner on 2026-12-24: yes, as recommended below.** The question and both sides stay
+here as the record.
 
 A recipe that the desktop obeys puts switches that are off within reach of your installed Strehl. Rule 51
 counts that as shipping, and forbids it before the timings are done.
@@ -355,7 +358,7 @@ By what a running lane needs next. Times are guesses (ARGUED).
 | | Piece | For whom, now | Size | It is done when |
 | --- | --- | --- | --- | --- |
 | **1** | **`window` and `fold` on it, by the engine's own cropped merge**, card and processor, with the six things carried over, the stages by name, and `winner` on the processor | `qf-pitfloor`: its own copy of the merge knows only some switches | a week; `winner` on the card and the fill without a render, a second one | Off gives today's bytes. The middle of a window equals the whole render before its last stages to 1.3 DN on the dragonfly and 5.1 on the close-up, at 99 % of values, 384 px from the edge. Card and processor: 0 values differ. A fault put back on purpose is caught, the lost sums among them |
-| **2** | **The recipe file, and `fold(stack, recipe)`**: one shared driver that locks, watches memory, names and keeps | `qf-c27`, whose mixes stand in a script; and the three developing agents, who run again on each new master | days for the file and the driver, a week with the desktop, after your answer in section 5 | From its file alone the scarab's last master comes back, every decoded pixel of master and picture. A run on another master names the one judgement that was needed, and no more than a handful beside it |
+| **2** | **The recipe file, and `fold(stack, recipe)`**: one shared driver that locks, watches memory, names and keeps | `qf-c27`, whose mixes stand in a script; and the three developing agents, who run again on each new master | days for the file and the driver, a week with the desktop, which the answer in section 5 now allows | From its file alone the scarab's last master comes back, every decoded pixel of master and picture. A run on another master names the one judgement that was needed, and no more than a handful beside it |
 | **3** | **`referee`, with `look` beside it**: one sheet with both results, the sharp plane, and the numbers | whoever tests `qf-pitfloor`'s cure on `qf-c27`'s animals | days; half of it exists | It passes `lab.md`'s panel: no copy, no sharpened copy and no added detail wins. It says *cannot judge* where two depths meet. An agent finds planted faults with it, and the count is written down |
 
 Then: `made`, by plants in real windows. The recipe in the desktop, if step 2 did not bring it. Last, a
