@@ -5,6 +5,8 @@ own stacks, but each was made by a designer's script or in a scratch copy of the
 2026-12-24.
 **Made from:** nine design notes in [`agent-toolbox-3/`](agent-toolbox-3/), each the work of its own author.
 **Follows:** [proposal 2](2026-12-agent-toolbox-2.md), which was about process.
+**Other half:** this text leans towards Develop, and [Part two, the bench before
+Develop](2026-12-agent-toolbox-3-part-two.md), puts that right: both halves carry equal weight.
 
 ## 1. The instrument
 
@@ -17,7 +19,8 @@ says what the picture shall be. Strehl would run it over the stack.** You would 
 tool with handles, and the picture beside it. You would turn a handle, or say "darker here", or point at a
 place. The agent would rewrite.
 
-It would have four layers. The first two matter most.
+It would have four layers. The first two matter most, before the merge as after it
+([Part two](2026-12-agent-toolbox-3-part-two.md)).
 
 1. **The eye.** Look at any place, at any size, through any mask. The answer says whether it is *quick* or
    *true*, and true is what the export gives.
@@ -403,7 +406,7 @@ instant; region (under a second); picture (seconds); render (reads the stack); r
 | **`look`**`(picture, at, zoom, over=mask, beside=other)` | Shows a place, a mask over it, two states side by side. Says *quick* or *true* | instant, true more; none | tonight as a crop viewer: `eye-and-hand/agents/no-kit/look.py`. *True* exists inside Strehl (`render_export_preview`) and wants a door |
 | **`measure`**`(field, where, part=0.5)` | One number read under a mask, **written down** so that it stays when something else moves | region; none | tonight: `np.percentile(v[m], 50)` |
 | `handle(name, value, clock=None)` | A number that a person or a clock may turn | instant; none | script: `language/session/` |
-| **`field`**`(name)` or `field(name, array)` | An array out or in. Out: `light`, `depth`, `trust` (the depth file's second page), `noise`, `planes` of a rectangle, `winner` | instant to region; what the code declares | tonight for the first three: `tifffile`. `planes`: script. `winner`: port |
+| **`field`**`(name)` or `field(name, array)` | An array out or in. Out: `light`, `depth`, `trust` (the depth file's second page), `noise`, `planes` of a rectangle, `winner`. How sure the *merge* was is `sure`, in Part two | instant to region; what the code declares | tonight for the first three: `tifffile`. `planes`: script. `winner`: port |
 | **`subject`**`(by)` | The animal's mask, by light or by sharpness | picture; none | script: `outline()` in `no-kit/beetle.py`, `language/looks.py` |
 | `form(depth, plane)` | The depth as a smooth surface: height, facing, mirror. **One value for 16 x 16 px** | picture; none | script: `form-and-light/form.py` |
 | `ruler(view)` | µm a pixel and a plane, each with its error | instant; none | script: `plate-and-motion/weevil.py`; wants one slide |
@@ -526,14 +529,15 @@ and so does `move` when it is called with `stands_in=True`. That mask is the mar
 was made so (`drawing`, 2). A `move` without that flag cannot be told from a turned beetle. All of this
 tells an honest worker what was done. It guards against nobody.
 
-**Undo and memory** are one thing: the text, its fields, the stack and the version of the engine give the
-picture again, at any step.
+**Undo and memory** are one thing: the text, its fields, the stack, the recipe it was merged by (Part two,
+section 4) and the version of the engine give the picture again, at any step.
 
 ## 9. Sharing: up, and in
 
 **How good work would travel.** A program that made a good picture is kept with the photograph and offered,
 as a tool, on the next animal. It asks main first: picture 8's program found what a rule there had found
-already. What helps climbs in three steps.
+already. What helps climbs the one ladder of [Part two](2026-12-agent-toolbox-3-part-two.md), section 5.
+The three steps here only say who else gets it: the first is its rungs 1 and 2, the last its rungs 3 and 4.
 1. **Yours.** It runs on your stacks at once. You see it on and off, on every animal it meets.
 2. **Others'.** When it has helped on animals of the same kind and its harms are known, the agent speaks
    once: "On smooth shells this helped four times and harmed none. On rough ones it harms. Offer it for
@@ -642,16 +646,19 @@ was taken on a busy PC, for orientation. None is a rule 51 timing.
 
 Ordered by what you see soonest. Times are guesses (ARGUED). When there is an hour at the rig: the slide
 first, then the four lamp frames, the lit sheet behind, the steel ball. **How anything ships:** every step
-sits behind a switch that is off, and off gives today's bytes. Before one is on by default its gain is shown
-at native size in a finished picture at your settings (rule 57) and its cost is timed before and after on a
-typical and a worst stack, on a quiet PC, with both folds (rule 51).
+sits behind a switch that is off, and off gives today's bytes. Before its code enters the engine its gain is
+shown at native size in a finished picture at your settings (rule 57). Before it is on by default its time
+and peak memory are measured before and after on a typical and a worst stack, on a quiet PC, with both folds
+(rules 51 and 53).
 
-### First: no port
+### First: no port, and beside it Part two's window
+
+Part two's first piece is engine work, and starts at the same time as step 1.
 
 | Step | You see | On | Time | From you |
 | --- | --- | --- | --- | --- |
 | **1. An agent develops your next stacks from the linear master**, by the page in section 3, with your Develop beside it | Two or three finished versions. An HDR one only after you have seen one on your screen | the scarab, the black beetle, the next one | a day each | One word: which would you keep? No judge here could answer that |
-| **2. The haze rule with its contrast floor**: built, reviewed, off. **Not fit to switch on yet** | The scratches of picture 8, on dark shells and wings; a few false green patches stay | eight subjects tested, a gain on six | owed first: the processor's fold on a stack with an exposure ladder, which must give the card's bytes; the timings | Your look at three animals, then one yes |
+| **2. The haze rule with its contrast floor**: built, reviewed, off. **Not fit to switch on for everybody yet**; one animal's recipe may hold it, marked *not cleared* | The scratches of picture 8, on dark shells and wings; a few false green patches stay | eight subjects tested, a gain on six | owed first: the processor's fold on a stack with an exposure ladder, which must give the card's bytes; the timings | Your look at three animals, then one yes |
 | **3. The true look**, handed to the agent: a function that exists, with a place and a mask | Nothing yourself; the agent stops guessing. It meets the largest group of frictions, 21 of 88 | every animal | days | |
 | **4. The black beetle at full size**, by picture 3's program | Skin four times higher than three sliders bring it, with flatter mirrors | the black beetle | days | Pick one of four moods |
 | **5. The drawer**: all beetles at one true scale | A poster that grows by a line for each animal | three now, and each new one | days | **The slide** |
@@ -674,26 +681,28 @@ not, keep the eye, the fields and the ports.
 | Port | Unlocks | You see | Size | Must be measured first |
 | --- | --- | --- | --- | --- |
 | **10. The fold program**: `light`, `vote`, `share`, and fields by name | Focus as a choice, a glow of captured light, pearls in one render | Picture 7, on a four-shot stack, on the card, restoration off | The prototype: about 80 lines in the engine's files, 780 new | That it runs with the haze rule. That restoration and glint layer obey the vote: **the larger half of the work**. That every new text is timed on a small window and refused above a ceiling, with bounds checks on. A program that lifts a plane lifts its noise, and the noise gate is not told |
-| **11. The window**: the placed planes of a rectangle kept, the fold run again on them alone | Trying an idea on the *stack* as fast as on a picture | A depth of focus that answers while you turn it | 12.6 MB a plane for 1024 x 1024 px | How far a window is from the full render: today 13 % rms |
+| **11. The window**: the placed planes of a rectangle kept, the fold run again on them alone | Trying an idea on the *stack* as fast as on a picture | A depth of focus that answers while you turn it | 12.6 MB a plane for 1024 x 1024 px | How far a window is from the full render: 13 % rms in the scratch copy, which left out the noise floor and the glint layer, among other things. Part two, section 3, says what must be carried over |
 | **12. A gain, a mask and a layer inside Develop**, before its tone curve; a drawn-share page beside the light | `gain`, `medium`, `fill`; pictures 6, 11 and 12 under your own Develop | White placed by the animal; the dust line; an outline that shows black legs | A mask is 60 MB at 8 bit | Off equals today's bytes; preview equals export |
 | **13. Several pictures from one pass** | Sharp, soft and glowing versions, all in register | A sheet of six looks from one reading of the files | 3.6 GB on the card each, about 11 ms a plane | That two more fit beside the restoration: about 16 of this card's 32 GB (DERIVED); not on a card of 12 |
 | **14. Own running sums**; **15. placement as a field** | `sums`; a turn, a hair laid straight | Picture 5 on a whole wing; a beetle that turns, made by the fold | For picture 5 about 2 GB, and a new kernel; a few kB a plane | How much of each layer is truly known; the lens's own limit, past which a scale becomes a streak |
 | **16. A pass number on every plane** | Lamps and exposures as faders after the capture | Light painted at night over the lamps you had | The extra planes' decoding, and your night | The four lamp frames first |
 
 **What a port is for.** Not for picture 8: a switch does that. It is for a wish that belongs to *one
-photograph*: sharp here, melting there. A switch is one rule for every stack and cannot hold such a wish.
+photograph*: sharp here, melting there. A switch, even one that a recipe sets for one
+photograph, is the same rule at every place in it and cannot hold such a wish.
 The finished stack cannot either: its light out of focus is gone. If you want picture 7 soonest, step 10 can
 go before step 9. **Its first step on the bench, days.** The prototype's patch no longer applies to today's
 main. It refuses to run beside the haze rule (both use the same binding on the card), on the processor's
-fold and on stacks of one shot a plane, and it refuses `share` while the restoration is on. So: build the
+fold and on stacks of one shot a plane, and it refuses `share` while the restoration is on. Until that is
+mended, a recipe that asks for both is refused in plain words. So: build the
 port again on the engine as it then stands, with the haze rule; then picture 7 on a second animal, with a
 black ground. The same picture with the restoration on is the larger half of the work, and not days.
 
 **What stays shut, on purpose:** the noise model, the join of the short exposures, the restoration and the
 glint layer. No guest's code runs in them. Strehl's own code there must learn to obey a program's vote.
 **What may be kept of a stack:** never the whole; all 199 placed planes are 144 GB. A program may keep one
-window of at most 1,536 px square while the picture is open (5.6 GB for 199 planes), or one small copy of
-the stack at film size (1.35 GB for 199 planes at 1080 x 1350), or sums inside the fold. The planes pass one
+window of about 2,000 px square while the picture is open (about 10 GB for 199 planes, DERIVED), or one
+small copy of the stack at film size (1.35 GB for 199 planes at 1080 x 1350), or sums inside the fold. The planes pass one
 at a time, as today.
 
 ## 13. Known, new, and not known
