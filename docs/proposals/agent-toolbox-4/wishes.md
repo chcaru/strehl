@@ -2,6 +2,8 @@
 
 One lens of the last round wrote sixty wishes to break the design: things agents did, things the owner asked for,
 and things nobody has tried. Against the third round's text it found 18 served, 30 half served and 12 not at all.
+Against this design, as first printed, it counted 46 served, 14 by half, none not at all (ARGUED). The half ones are
+listed at the end, with what is missing.
 Here is each one with its way in [the final design](../2026-12-agent-toolbox-4.md).
 
 **How to read the last column.** *Tonight*: possible with what is on main, by hand or with a script. A step such
@@ -16,13 +18,13 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | 2 | Is this mark in the raw shots? | `look(w.shots)` | S1 |
 | 3 | Walk through the planes here, the winner marked | `look(w.planes, over=fold(w).winner)` | S1 |
 | 4 | Take one step out and look | `fold(w, without='clamp')` | S1 |
-| 5 | Stop just before the clamp and give me that | `fold(w, stop='sum')`, `field(S, 'sum')` | S3 |
+| 5 | Stop just before the clamp and give me that | `fold(w, stop='sum').sum`, `field(S, 'sum')` | S3 |
 | 6 | Which of my animals have this fault? | a loop over `stacks()` with your own test or `hunt` | P1 |
 | 7 | One place in seven renders on one sheet | `renders(S, at=...)` | P1 |
 | 8 | Five stops up, in false colour, as height | `look(..., stops=5, as_='height')` | P1 |
 | 9 | Hair or fibre? How high does it stand? | `w.planes` and own code; the depth file is too coarse | S1 |
 | 10 | Would the merge keep a hair 3 px wide? | `plant` from the shelf puts one into `planes`; then `fold` | S3 |
-| 11 | My own detector over the whole stack, at full size | `for p in field(S, 'planes')` | S4 |
+| 11 | My own detector over the whole stack, at full size | `for p in field(S, 'planes')` | S1 |
 | 12 | How will it look on paper, or on an HDR screen? | `develop` for HDR; a proof for paper as a shelf tool. No agent sees HDR | P3 |
 
 ## Change the merge
@@ -33,17 +35,17 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | 14 | Planes 40 to 90 only, inside the eye | `fold(S, planes=range(40, 91), inside=eye)` | S4 |
 | 15 | My own rule for which plane wins on the hairs | `rule=`, `inside=` | S3, S4 |
 | 16 | A focus measure of my own | `fold(w, weights=mine)` | S3 |
-| 17 | This leg from plane 71, as I paint it | today's depth brush, with the restoration off; then `inside=` | tonight, S4 |
+| 17 | This leg from plane 71, as I paint it | today's depth brush, only on a master without the haze switch; then `inside=` | tonight, S4 |
 | 18 | Leave three planes out, the animal moved there | `fold(S, planes=[...])` | S1, tonight by a copied folder |
 | 19 | Move plane 57 by half a pixel | `field(S, 'placement', mine)` | tonight, by the text file |
 | 20 | Bend the planes: the antenna swayed | bend the placed planes, hand them back | S3 on a window, S4 |
-| 21 | A clamp of my own for the pits | `field(S, 'sum', mine)` | S3, S4 |
-| 22 | The haze rule on the wing cases, today's rule on the legs | any switch with `inside=` | S4; two masters and a mask tonight |
+| 21 | A clamp of my own for the pits | a rule with `range`; or `field(S, 'sum', my_function)` | S3, S4 |
+| 22 | The haze switch on the wing cases, today's merge on the legs | any switch with `inside=` | S4; two masters and a mask tonight |
 | 23 | Glint layer off in the eyes, stronger in one mirror | the same; the glint layer as a step with `inside=` | S6; two masters tonight |
 | 24 | Restore only the legs, or restore *my* picture | `field(S, 'merged', mine)`, `inside=` | S4 |
-| 25 | Relight from two captures, polariser crossed and turned | two stacks, their fields mixed by a mask | own code; the pair is being captured |
-| 26 | Median, maximum, or something nobody has named | the slow door | S4; on a window S1 |
-| 27 | My own merge, in Python, whole picture, once | the slow door, `field(S, 'merged', mine)` | S4 |
+| 25 | Relight from two captures, polariser crossed and turned | two masters mixed by a mask; `field(b, 'placement', onto=S)`, one set of weights for both | tonight on one placement; S4 |
+| 26 | Median, maximum, or something nobody has named | the slow door | S1; into the master S4 |
+| 27 | My own merge, in Python, whole picture, once | the slow door, `field(S, 'merged', my_function)` | S1; into the master S4 |
 | 28 | Change Strehl's Rust and shader for this photograph | `fold(S, engine=...)` | tonight by command; in the desktop S5 |
 
 ## Light and form
@@ -51,7 +53,7 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | # | Wish | Its way | From |
 | --- | --- | --- | --- |
 | 29 | Focus where I want it, the back melting | a rule with `vote` and `share` | S3, at full quality S6 |
-| 30 | Glints as pearls, from planes behind the shell | the slow door and own code | S4; a script did it on crops |
+| 30 | Glints as pearls, from planes behind the shell | the slow door and own code | S1; a script did it on crops |
 | 31 | One wing without the other in front | own code over `w.planes`; it left ghosts on crops | S1; an open problem |
 | 32 | Metal that keeps its hue as it brightens | `use('pure')` as a layer | P2 |
 | 33 | Even the two wing cases | `use('light-map')` as a layer | P2 |
@@ -74,12 +76,12 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | # | Wish | Its way | From |
 | --- | --- | --- | --- |
 | 42 | His version, with the head from mine | `layer(S, mine, inside=head)`, a version with two parents | P2 |
-| 43 | An HDR version in which only the glints pass white | a layer `at='light'` | P2 |
+| 43 | An HDR version in which only the glints pass white | a layer `before='curve'` | P2, P3 |
 | 44 | Same look on seventy animals, each still itself | a loop over `stacks()`; a tool with `p.once` | P2, M2 |
 | 45 | He drags a slider while I work | an undo for each author; his handle wins | P2 |
 | 46 | Take back last night's step 7 of 12, keep the rest | `undo(S, step=7)` | P2 |
-| 47 | "Not that. Darker, here" | he points; the agent gets the place and the step | P2 |
-| 48 | Do any of this with no agent, by hand | the same steps have handles, a brush and a click | S2 to S4, P3 |
+| 47 | "Not that. Darker, here" | he points; the agent gets the place and the step | M4 |
+| 48 | Do any of this with no agent, by hand | a click, a walk through the planes, a brush, handles | M4 |
 
 ## Out of the house, and onto paper
 
@@ -88,7 +90,7 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | 49 | A true scale bar | one slide photographed at five focus positions, then a shelf tool | M1, M2 |
 | 50 | A print 600 mm high, right the first time | a shelf tool that writes the size into the file, and a proof | M2 |
 | 51 | A stereo pair, a slow turn | `field(S, 'placement', shifted)`, two renders | tonight; quality untested |
-| 52 | A walk through focus, as a film | the slow door made small, one's own film writer | S4 |
+| 52 | A walk through focus, as a film | the slow door made small, one's own film writer | S1 |
 | 53 | All beetles at one true scale | a loop, and the slide | M2 |
 | 54 | A relief for a 3-D printer; its glints as music | `field(S, 'depth')`, own code; one value for 16 px | tonight |
 
@@ -97,16 +99,22 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | # | Wish | Its way | From |
 | --- | --- | --- | --- |
 | 55 | Shoot planes 12 to 14 again, now | `ask(..., to='rig')`, inside the limits | M3; by hand tonight |
-| 56 | Merge the new frames only where the dust was | new shots join the stack; `planes=`, `inside=` | S4 |
+| 56 | Merge the new frames only where the dust was | `field(S, 'shots', folder, name=)`; `planes=`, `inside=` | S4 |
 | 57 | Another lamp, or exposure, for some planes | `ask`; two stacks, mixed | M1; several lamps in one stack later |
 | 58 | "Turn her 12 degrees: this is what you would gain" | `ask(shows=...)` with a sketch, marked *guess* | M1 |
 | 59 | Use a tool somebody wrote for a moth, unsure if it fits | `shelf(w)`: try it at this place | M2 |
-| 60 | Run my unfinished rule on every stack he shoots from now on | a line that your agent puts into each new recipe | S2 |
+| 60 | Run my unfinished rule on every stack he shoots from now on | the agent tries it on each new stack at one place, and puts it into that recipe if it helped there | S2 |
 
 ## What is only half answered
 
-- **31** and **51** have a way and no good result yet.
-- **12** and **43**: an agent can write HDR and cannot see it.
-- **20**: a bend of single hairs that swayed has never been shown to help.
-- **23** waits for the last step of the stack's track, since the glint layer lives outside the window.
-- **60** asks for a habit of the agent and not for a default. On purpose, no tool enters a photograph by itself.
+| Wish | What is missing |
+| --- | --- |
+| 12, 43 HDR; 50 paper | An agent can write HDR and cannot see it. A proof for paper is on nobody's list yet |
+| 20 | A bend of single hairs that swayed has never been shown to help. Handing back all planes of a whole picture waits for S4 |
+| 21, 24, 27 | The restoration needs two half-merges. A function that Strehl runs three times is the cure on paper, untried |
+| 23 | The glint layer lies outside the window, so this waits for the last step of the stack's track |
+| 25, 57 | One capture laid on the other, and one choice of planes for both, are not built. Several lamps in one stack come later |
+| 31, 51 | They have a way and no good result yet |
+| 47, 48 | They have a step now, M4, near the end of the order for one builder |
+| 56 | New shots join a stack as a named set in S4. By hand tonight: a new folder with both |
+| 60 | An unproven line in *every* new recipe would be a default by habit. So the agent decides for each photograph |

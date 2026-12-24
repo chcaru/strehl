@@ -12,13 +12,23 @@ below were taken on a busy PC and are for orientation only.
 | Card against processor on that window | 0 of 11.7 million values differ | MEASURED, same lane |
 | What a window must carry, left out one at a time, on the place itself | its corner 32 sensor steps; the coarse sizes 20; each plane's noise 4.9; the gate's thresholds 0.31, up to 35 in 0.5 % of values; pieces and halves nothing | MEASURED, same lane, one animal |
 | The kept window | 3.7 GB for 131 planes; another lane kept 5.3 GB for 181 | MEASURED |
-| A whole render | 46 to 57 s | MEASURED, several lanes |
+| A whole render | 46 to 57 s on a quieter PC; 108 and 121 s for the black beetle beside the window's own figures | MEASURED, several lanes |
+| That beetle's master from its recipe file alone | byte for byte the master that another lane had recorded | MEASURED by the recipe lane, unreviewed |
+| The pit at (3970, 3936): what the lower clamp wrote | 94 % of the pixels; 98 and 99 % in two other pits; 81 to 100 % in five | MEASURED by the lane `qf-pitfloor` in a replay, unreviewed |
+| Grain kept there: today; the floor set only by near planes; the same 24 planes off | 0.47, 0.44, 0.54; 0.64, 0.66, 0.71; under 0.08 | MEASURED, same lane. A copy of one plane reads 1 |
+| The same pits without the clamp | 0.08, 0.83, 0.72, and black holes to the eye | MEASURED, same lane |
+| The same beside the haze switch: the switch alone; with the floor held near | 0.49, 0.54, 0.64; 0.65, 0.68, 0.76 | MEASURED, same lane, in the replay |
+| The contrast floor on twelve small real things | over a tenth of the light lost at seven | MEASURED, same lane |
+| The Cyphogastra's claw, sharpest shot against the master | alike 0.97; a blurred shot 0.42; the sharp one moved by six pixels 0.42 | MEASURED by lens C's review, half size, 8 bits, one shot |
+| A build of a changed engine | about 5 minutes, 7 to 8 the first time, 18 GB of build folder | MEASURED by two lanes, busy PC |
+| A kept layer of the whole picture | 0.72 GB | DERIVED from sizes |
+| One photograph in work | three masters, six layers, four windows: about 25 GB | DERIVED |
 | A true picture by Strehl's own preview, whole at 1,188 px | 0.26 s; 0.6 s with Relief. A crop at full size 1 to 9 ms | MEASURED by the third round |
 | Today's quick view against the export | 4.9 codes of 255 off in the mean; one lit pixel in 100 by more than 62 | MEASURED by a review |
 | One placed plane of the whole picture | 723 MB; 131 planes 95 GB, 199 planes 144 GB | DERIVED from sizes |
 | A rule on the card | ready in 0.13 s; 0.45 to 0.65 s on a window; 0.5 s more on one pair of renders | MEASURED in a scratch copy |
 | A small Rust library | built in 0.2 s; 0.19 to 0.21 ms for a million places | MEASURED by the first round |
-| A grade in Python | 42 s, then 13 s after a rewrite | MEASURED by one developing agent |
+| A grade in Python, at 2,250 x 3,000, a ninth of the pixels | 42 s, then 13 s after a rewrite | MEASURED by an agent of the third round |
 | A master | 0.7 GB | MEASURED |
 | Dust dot with Relief on | 49.8 and 66.9 % of all pixels move; 0 with Relief off | MEASURED on two masters |
 | Planes left out by a weight of nothing | over 1 sensor step at 2.9 % of places | MEASURED by the first round |
@@ -31,12 +41,16 @@ below were taken on a busy PC and are for orientation only.
 through. Compared on the place itself, with no value allowed over 1 sensor step, it does not. That is the check
 for step S1.
 
+**A judge that chose what it judged.** The pit lane's first "best possible" merge was picked by the same measure
+that then scored it, and was withdrawn. Its five places agreed with it; 734 cells of a grid gave wins, losses
+and the worst fall. Tests that had all been skipped ended with "exit 0", so a tool must say how many ran.
+
 ## The three pictures
 
 | | Black jewel beetle, B-deep | Green scarab, A2 | Cyphogastra, C finished |
 | --- | --- | --- | --- |
 | Median lightness of the animal, L* | 7 | 38 | 21 |
-| Change from the plain picture: one curve / broad light / the rest | 23 / 28 / 49 % | 86 / 1 / 13 % | 38 / 32 / 30 % |
+| Change from the plain picture, in lightness only, the curve taking all it can: one curve / broad light / the rest | 23 / 28 / 49 % | 86 / 1 / 13 % | 38 / 32 / 30 % |
 | Drawn, share of the animal | 0.66 % | 0.14 % | 1.27 % |
 | Passed over | two lighter ones, then B, still lighter than B-deep | a computed lamp; a head lifted by hand | the plain light; the black beetle's look |
 
@@ -87,7 +101,8 @@ STREHL_GPU_FOLD=auto
 ```
 
 It removes every other `STREHL_*` it inherits. A photograph's own stacking settings can change each line. Use a
-placement map and a cache folder of your own (`STREHL_WARPMAP`, `STREHL_CACHE_DIR`), outside every capture folder.
+placement map and a cache folder of your own (`STREHL_WARPMAP`, `STREHL_CACHE_DIR`), outside every capture
+folder.
 
 ## What was looked up in the code
 
@@ -105,30 +120,47 @@ VERIFIED on main at `42ced7a0f`, by opening the file. Not run.
 | `strehl develop` refuses to write over a file | `strehl-cli/src/develop_cmd.rs`, 295 |
 | The desktop renders in a process of its own, with its own engine; another can be named at start with `--engine` | `strehl-ui/src/engine.rs`; `main.rs`, 714; `app.rs`, 424 |
 | It strips every inherited `STREHL_*` | `strehl-ui/src/jobs.rs`, 1222 |
-| A repaired region turns the restoration and the colour carry off for the whole picture | `strehl-cli/src/merge_cmd/optical-restore.rs`, `colour-carry.rs` |
+| A repaired region is refused beside the haze switch | `strehl-cli/src/merge_cmd/coarse-evidence.rs` |
+| The restoration works from two half-stacks and stops without them | `strehl-cli/src/merge_cmd/optical-restore.rs`, 2348 |
+| The placement map and the lens fits are not keyed on the program | `strehl-cli/src/align_cmd.rs`, 2326; `optical-cutoffs.rs` (read by a reviewer) |
+| `--engine` at start also serves the capture side | `app-station-capture.rs`, `capture-tools.rs` (read by a reviewer) |
+| No crate starts Python | a search, by a reviewer |
+| A full render with a repaired region turns the restoration and the colour carry off for the whole picture. The desktop repairs the area alone first, and outside it the old bytes stay | `strehl-cli/src/merge_cmd/optical-restore.rs`, `colour-carry.rs` |
 | A placement file holds its numbers as 64-bit patterns | `strehl-core/src/warpmap.rs` |
 | Nothing records which way a stack is up | `strehl-raw/src/`, `strehl-ui/src/source-preview.rs` |
 
-**Checked by running, for section 3 only:** `see.py` on two finished JPEGs of the record. **Not run:** `strehl
-stack`, `strehl develop`, `look.py` on a master, and all of the prototype. Their arguments were read in the code.
+**Checked by running:** see the end of [what to type tonight](tonight.md).
 
-**Taken on trust** from the records named here: every figure above, the refusal of the haze rule by a rule in the
-scratch copy, and all that is said about the rig.
+**Taken on trust** from the records named here: every figure above, the refusal of the haze rule by a rule in
+the scratch copy, and all that is said about the rig. Two reviewers drew figures by lot or opened the code for
+the claims they leaned on; one figure was wrong and is mended (the size at which a grade took 42 s).
 
 ## Sources
 
-- **Lens notes of this round:** A, agency and expression; B, the shelf; C, the best pictures; D, one design. Each
-  is on its own branch, `impl/tb4-agency`, `impl/tb4-shelf`, `impl/tb4-pictures`, `impl/tb4-one`, in
-  `experiments/agent-toolbox-4/`.
-- **The builders:** the branches `impl/tb3-window` and `impl/tb3-recipe`. Their pages say *provisional*.
+- **Lens notes of this round:** [agency and expression](../../../experiments/agent-toolbox-4/agency.md), [the
+  shelf](../../../experiments/agent-toolbox-4/shelf.md), [the best
+  pictures](../../../experiments/agent-toolbox-4/pictures.md), [one
+  design](../../../experiments/agent-toolbox-4/one-design.md).
+- **Reviews of this text:** [agency](../../../experiments/agent-toolbox-4/review-agency.md), [the
+  shelf](../../../experiments/agent-toolbox-4/review-shelf.md), [the
+  pictures](../../../experiments/agent-toolbox-4/review-pictures.md), [one
+  design](../../../experiments/agent-toolbox-4/review-one.md), [the
+  engine](../../../experiments/agent-toolbox-4/review-engine.md), [a cold
+  reader](../../../experiments/agent-toolbox-4/review-cold.md). All six said: fit after the changes listed.
+- **The two prototypes:** `window` and its `fold` on the branch `impl/tb3-window`, the recipe, the register and
+  the shared driver on `impl/tb3-recipe`. They reach main only after the owner's yes. Their pages say
+  *provisional*.
 - **The pictures and their agents:** the records of [the black
   beetle](../../../experiments/agent-develop-2026-12-24/sternocera/README.md), [the
   scarab](../../../experiments/agent-develop-2026-12-24/scarab/README.md) and [the
   Cyphogastra](../../../experiments/agent-develop-2026-12-24/cyphogastra/README.md), each with a
   `toolbox-replay.md`: the session told again in the toolbox's calls, with what was missing.
-- **One look, handed on:** [`look-b-deep.md`](../../../experiments/agent-develop-2026-12-24/sternocera/look-b-deep.md).
+- **One look, handed on:**
+  [`look-b-deep.md`](../../../experiments/agent-develop-2026-12-24/sternocera/look-b-deep.md).
 - **Earlier rounds:** [one](../2026-12-agent-toolbox.md), [two](../2026-12-agent-toolbox-2.md), three in [Part
-  one](../2026-12-agent-toolbox-3.md) and [Part two](../2026-12-agent-toolbox-3-part-two.md), with their notes in
-  `agent-toolbox-2/` and `agent-toolbox-3/`.
+  one](../2026-12-agent-toolbox-3.md) and [Part two](../2026-12-agent-toolbox-3-part-two.md), with their notes
+  in `agent-toolbox-2/` and `agent-toolbox-3/`.
 - **The project's rules** by number: [the engineering ledger](../../agents/engineering-ledger.md).
-- **The pit floors:** the lane `qf-pitfloor`, by its author, not reviewed.
+- **The pit floors:** the lane `qf-pitfloor`, on its branch `impl/qf-pitfloor`, by its author, not reviewed.
+  Twenty lines of its practice went into the calls: the map of what wrote each pixel, the placebo, `range`, the
+  grid, the walk through the planes before any fold, and `lost`.

@@ -1,8 +1,10 @@
 """Checks the final toolbox text and its side files.   python check.py REPO
 
-Fails on: more than 700 lines, a link or picture that is not there, a heading that a link names and nobody wrote,
-an em dash, "we", a clock time, a table with rows of unequal width, a missing final newline, Python that does not
-parse, TOML that does not parse, wishes that are not 1 to 60, a word table without one of the sixteen calls.
+Fails on: more than 720 lines, a link or picture that is not there, a heading that a link names and nobody wrote,
+an em dash, "we", a clock time, a table with rows of unequal width or broken by an
+empty line, a missing final newline, Python that does not
+parse, TOML that does not parse, wishes that are not 1 to 60, a word table without one of the seventeen calls.
+Notes and reviews that lie on other branches until they are merged are only counted (LATER).
 It cannot say whether a claim is true.   python check.py --self-test   shows that each check can fail.
 """
 import ast
@@ -11,7 +13,10 @@ import re
 import sys
 import tomllib
 
-CALLS = 'look renders window field fold develop layer draw peek ask keep undo offer shelf use put'.split()
+CALLS = 'look renders lost window field fold develop layer draw peek ask keep undo offer shelf use put'.split()
+
+LATER = set('agency.md shelf.md pictures.md one-design.md review-agency.md review-shelf.md review-pictures.md '
+            'review-one.md review-engine.md review-cold.md'.split())
 
 
 def slug(h):
@@ -39,15 +44,19 @@ def problems(path, text, limit=None):
         if '://' in target:
             continue
         f = (path.parent / target).resolve() if target else path
-        if not f.exists():
+        if not f.exists() and f.parent.name == 'agent-toolbox-4' and f.parent.parent.name == 'experiments' and f.name in LATER:
+            print('   on another branch: ' + f.name)
+        elif not f.exists():
             out.append('no such file: ' + target)
         elif anchor and anchor not in [slug(h) for h in re.findall(r'(?m)^#+ (.*)$', f.read_text(encoding='utf-8'))]:
             out.append('no such heading: ' + m.group(1))
     width = None
-    for l in lines:
+    for i, l in enumerate(lines):
         n = l.replace('\\|', '').count('|') if l.startswith('|') else None
         if n and width and n != width:
             out.append('table row: ' + l[:60])
+        if n and not width and not re.match(r'\|[ :|-]+\|$', lines[i + 1]):
+            out.append('table without a head, or broken by an empty line: ' + l[:60])
         width = n
     for kind, code in re.findall(r'```(\w+)\n(.*?)```', text, flags=re.S):
         try:
@@ -63,14 +72,14 @@ def toml(code):
 
 
 def wishes(text):
-    n = [int(x) for x in re.findall(r'(?m)^\| (\d+) \|', text)]
+    n = [int(x) for x in re.findall(r'(?m)^\| (\d+) \|', text.split('## What is only half answered')[0])]
     return [] if n == list(range(1, 61)) else ['wishes are %s' % n]
 
 
 def main(root):
     docs = pathlib.Path(root) / 'docs/proposals'
     top = docs / '2026-12-agent-toolbox-4.md'
-    files = [(top, 700)] + [(f, None) for f in sorted((docs / 'agent-toolbox-4').glob('*.md'))]
+    files = [(top, 720)] + [(f, None) for f in sorted((docs / 'agent-toolbox-4').glob('*.md'))]
     bad = 0
     for f, limit in files:
         t = f.read_text(encoding='utf-8')
@@ -88,10 +97,11 @@ def self_test():
     here = pathlib.Path(__file__).resolve()
     for name, text, limit in [('lines', 'a\n' * 5, 3), ('link', '[a](nothing.md)\n', None), ('dash', 'a \u2014 b\n', None),
                               ('we', 'and we go\n', None), ('time', 'at 14:23\n', None), ('newline', 'a', None),
-                              ('table', '| a | b |\n| a |\n', None), ('python', '```python\nf(\n```\n', None),
+                              ('table', '| a | b |\n| a |\n', None), ('broken table', '| a | b |\n| --- | --- |\n| 1 | 2 |\n\n| 3 | 4 |\n', None),
+                              ('python', '```python\nf(\n```\n', None),
                               ('toml', '```toml\na = = 1\n```\n', None), ('long', 'x ' * 80 + '\n', None)]:
         assert problems(here, text, limit), name + ' passed and should not'
-    assert not problems(here, 'plain\n'), 'a plain line failed'
+    assert not problems(here, 'plain\n\n| a |\n| --- |\n| b |\n'), 'a good text failed'
     assert wishes('| 1 | a |\n| 3 | b |\n'), 'wishes passed and should not'
     print('each check fails on its bad input')
 

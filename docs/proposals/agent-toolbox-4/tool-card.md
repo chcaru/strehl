@@ -4,8 +4,8 @@ For section 12 of [the final design](../2026-12-agent-toolbox-4.md).
 
 ## A card, whole
 
-A tool is a folder, `shelf/pure/`, with one file that runs, `pure.py`, one card, `card.toml`, and small pictures.
-**The rows below are made up**, to show the form.
+A tool is a folder, `shelf/pure/`, with one file that runs, `pure.py`, one card, `card.toml`, and small
+pictures. **The rows below are made up**, to show the form.
 
 ```toml
 # the author writes this half
@@ -19,17 +19,24 @@ fails_on = "small/matt-scales.npy"     # an input that shows its harm
 
 # Strehl writes the rest by running it
 [from]   tool = ""   hash = "91c2..."   author = "own agent"   first = "Cyphogastra"
-[[ran]]  animal = "Cyphogastra"    result = "carried"    picture = "1.jpg"
+[[ran]]  animal = "Cyphogastra"    result = "carried"    chosen = true   picture = "1.jpg"
 [[ran]]  animal = "green scarab"   result = "changed"    what = "ceiling 0.82 to 0.74"
 [[ran]]  animal = "weevil"         result = "taken out"  why = "matt scales went dull"
 [cost]   place = "0.2 s"   whole = "11 s"   word = "slow"   memory = "2.9 GB"
-[state]  word = "mixed"   last_ran_on = "engine be80bd67"   test = "passes"
+[state]  word = "helps some"   last_ran_on = "engine be80bd67"   test = "passes"
 ```
 
 - **Only `answers` is needed.** Without `fails_on` the card says "nobody has looked for its harm".
 - **The rows come from the recipes.** A recipe names the tool by its hash. When a picture is kept, the row says
-  *carried*, *changed* or *taken out*. A tool that was tried and dropped gets its row too, with the reason if one
-  was given.
+  *carried*, *changed* or *taken out*. A tool that was tried and dropped gets its row too, with the reason if
+  one was given.
+- **`chosen` comes from the person's answer to `offer`.** *Carried* alone means only that an agent kept it.
+- **Where the rows lie.** In the person's own folder, by the tool's fingerprint, and not in the card: agents
+  work in many copies of the source, and a row written into one is seen in no other. They are joined to the card
+  when it is read, and go out only with a tool that is sent.
+- **A fingerprint is of a copy frozen when the tool was called,** never of a file that a program may rewrite.
+- **What `put` does.** Typed numbers become handles. The first animal's places, paths and private names stay
+  behind. The nearest cards are shown: a new tool, or a row on one of these?
 - **No private name goes out.** An animal is named by its kind. The capture's folder never stands on a card.
 - **Two tools for one thing** may both stand there. The page puts them side by side. Nobody is asked to merge
   them.
@@ -39,49 +46,65 @@ fails_on = "small/matt-scales.npy"     # an input that shows its harm
 
 ## What each form must do
 
-| Form | Before it is on your own shelf | Before it goes to everybody |
-| --- | --- | --- |
-| Recipe line | nothing | the switch is in the engine that they have |
-| Rule | it runs on a window | time on a small window; the same on card and processor, or the card says *card only* |
-| Python over arrays | nothing | a tool that makes pixels: a fast form beside it, with the slow one as its test. A tool that only looks: nothing |
-| Compiled code | it builds from its own folder | the same source for all; its licence |
-| Engine patch | nothing | seldom worth it: it fits one commit. Better a switch, off |
-| Page | nothing | nothing |
+| Form | On your own shelf | In the repository | In the Strehl that people install |
+| --- | --- | --- | --- |
+| Recipe line | nothing | the switch is in the engine | the same |
+| Rule | it runs on a window | its code read | under a twentieth more on a render; the same on graphics card and processor, or its card says *graphics card only* |
+| Python over arrays | nothing | its code read; it says *slow* | a tool that makes pixels: a fast form, a screenful in a tenth of a second, with the slow one as its test. A tool that only looks: nothing more |
+| Compiled code | it builds from its own folder | its code read; its licence | as for Python |
+| Engine patch | nothing; the built engine that last ran it is kept beside it | the change as text only. **A built engine never leaves the house:** it holds a decoder under the LGPL | never. Better a switch, off |
+| Page | nothing | nothing | nothing |
 
-For all of them, at the door: somebody reads the code for harm, the licence is one of the project's, no private
-path or name stands in it, and it carries its own small test. Nobody asks whether it is good. The card says that.
+At the repository's door somebody reads the code for harm, the licence is one of the project's, no private path
+or name stands in it, and it carries its own small test. Nobody asks whether it is good. The card says that. The
+two doors are a reading of two of the owner's sentences, and question 4 asks him. The numbers for *fast* are
+guesses (ARGUED).
 
 ## The first stock
 
-All of it exists today as an agent's or a lane's file. None has a card on main. The states are read from the
+All of it exists today as an agent's or a lane's file. None has a card on main, and few are loose yet: `parts`,
+`pure` and `roll-off` are stretches of one function, `pixel()`, in the Cyphogastra's `grade.py`. Cutting five of
+them free is part of step M2a. `D` is `experiments/agent-develop-2026-12-24`. The states are read from the
 records.
 
-| Tool | Answers | State today |
-| --- | --- | --- |
-| `parts` | Lift a dark shell without a glow round bright specks | carried: two beetles |
-| `pure` | Metal that turns pale or like plaster | new: Cyphogastra |
-| `roll-off` | Bright light that ends hard, or in one colour | carried; a fade to white made plaster of rose mirrors |
-| `outline` | The animal's edge, dark skin on black | carried, in three different forms; black legs need typed points |
-| `dust-list` | Crumbs, fibres, scratches, one row each | carried: three. Finds nothing safely by itself |
-| `light-map` | One side darker than the other | new: Cyphogastra |
-| `mend` | A coloured or flat patch that the merge left | mixed: made dark blots where a better master had no fault |
-| `compare-parts` | "I like yours. How does it differ from mine?" | new: black beetle |
-| `peel-glow` | Bright rims that throw a glow on black ground | new: Cyphogastra |
-| `look-b-deep` | A page: black lacquer with living mirrors | carried once, with changes |
-| `glint-ring` | Square glints with teeth | mixed: eight stacks better, four of them past their glow limit. A switch, not timed |
-| `square-count` | How many glints are square? Goes with `glint-ring` | carried: eight stacks |
-| `strikes` | Lone bright dots that no plane repeats | carried: 60 of 61 were strikes; it dented one scale. A switch, not timed |
-| `hot-sites` | Coloured dots on black that sit in every shot | mixed: 19 false of 104 on a mirror-like beetle before its two guards |
-| `haze` | A veil over grain and hairs on dark skin | carried: three beetles; false green patches on one. A switch, not cleared |
-| `flake-rank` | Brightest scales that lose their light | refused for everybody: right on the scarab, harmed the dragonfly. Its code no longer fits the engine |
-| `referee` | How much of the captured grain is left here? | carried. A copy of one plane gets full marks; a sharpened one gets more; blind to added light |
-| `plant` | If a hair were here, would I have seen it? | scripts |
-| `hunt` | Places worth a look | weak: strong faults in good places only |
-| `focus-chosen` | Sharp where I want it, the rest melting | new: the weevil, in a scratch copy of the engine |
+| Tool | Answers | State today | File today |
+| --- | --- | --- | --- |
+| `ground` | The ground is dark blue or hazy and should be black | new, three programs | the outline programs of `D` |
+| `parts` | Lift a dark shell without a glow round bright specks | carried: two beetles | `D/cyphogastra/code/grade.py`, `D/sternocera/code/grade.py` |
+| `pure` | Metal that turns pale or like plaster | new: Cyphogastra | `D/cyphogastra/code/grade.py` |
+| `roll-off` | Bright light that ends hard, or in one colour | helps some: a fade to white made plaster of rose mirrors | the same |
+| `outline` | The animal's edge, dark skin on black | new, three programs; black legs need typed points | `mask.py`, `matte.py`, `outline.py` in `D` |
+| `dust-list` | A crumb, a fibre or a scratch on the shell | carried: three. Finds nothing safely by itself | `clean.py`, `dust.py` in `D` |
+| `light-map` | One side darker than the other | new: Cyphogastra | `D/cyphogastra/code/light_map.py` |
+| `mend` | A coloured or flat patch that the merge left | helps some: made dark blots where a better master had no fault | `D/sternocera/code/mend.py` |
+| `compare-parts` | "I like yours. How does it differ from mine?" | new: black beetle | `D/sternocera/code/tone_only.py` and others |
+| `peel-glow` | Bright rims that throw a glow on black ground | new: Cyphogastra | `D/cyphogastra/code/matte.py` |
+| `look-b-deep` | A page: black lacquer with living mirrors | carried once, with changes | `D/sternocera/look-b-deep.md` |
+| `glint-ring` | Square glints with teeth | helps some: eight stacks better, four of them past their glow limit. Not timed | an engine switch, off |
+| `square-count` | How many glints are square? | carried: eight stacks | a lane's script |
+| `strikes` | Lone bright dots that no other shot repeats | helps some: 60 of 61 were strikes; it dented one scale. Not timed | an engine switch, off |
+| `hot-sites` | Coloured dots on black that sit in every shot | helps some: 19 false of 104 on a mirror-like beetle before its two guards | a lane's script |
+| `haze` | Flat patches in dark skin, a veil over grain and hairs | helps some: three beetles; false green patches on one. Not cleared | an engine switch, off |
+| `pit-range` | Flat pits with straight edges | new; ran in a replay only, no engine has it | the lane `qf-pitfloor` |
+| `contrast-floor` | Discs of blurred glints behind a thin wing; flat patches on a dark beetle | **refused for everybody:** over a tenth of the light lost at seven of twelve small real things, on the weevil and others. It mended one beetle's patches | a study's replay |
+| `flake-rank` | Brightest scales that lose their light | **refused for everybody:** right on the scarab, harmed the dragonfly | a patch that fits no engine of today |
+| `veil-seam` | A veil at a step in depth | helps some: a gain on a close-up, a stepped dark line in it | a lane's patch |
+| `even-planes` | A patch taken from two far planes | helps some: stains the black ground | a scratch rule |
+| `lantern` | A warning: relighting from blurred glints | failed: a halo and red legs | a scratch rule |
+| `referee` | How much of the captured grain is left here? | carried. Prints two numbers, the thing and its surround. A copy of one plane gets full marks; a sharpened one more; blind to added light | the lane `qf-pitfloor` |
+| `plant` | If a hair were here, would I have seen it? | new. Hands its answer back layer by layer, with the zone in which it is fair | lanes' scripts |
+| `hunt` | Places worth a look | new, and weak: strong faults in good places only | round one's script |
+| `focus-chosen` | Sharp where I want it, the rest melting | new: the weevil | a scratch copy of the engine |
 
-## Three rules of the page
+**Every judge on the shelf** works on a grid of places by default and takes places picked by hand as an extra,
+says how many it judged, reads `.made_by`, and refuses to score what it helped to choose.
+
+## Four rules of the page
 
 1. `shelf/README.md` is made from the cards by a small script: a line a tool, 60 lines at most. All 28 draft
    cards together are about 2,000 tokens (DERIVED), so an agent can read them all.
-2. A search says *nearest*, with the state first and the harm beside the gain.
-3. A tool that no recipe names for a long time is not deleted. It moves to the end of the page.
+2. A search says *nearest*, with the state first and the harm beside the gain. A tool whose *harm* fits the
+   words comes last, marked MADE THIS WORSE. In a first test "mirrors turn pale like plaster" put the tool that
+   did it in first place (MEASURED). Harms are searched on purpose: that raised the hits from 14 to 16 of 21.
+3. Every engine switch has a line on the page too, made from the register.
+4. A tool that no recipe names for a long time is not deleted. It moves to the end of the page.
