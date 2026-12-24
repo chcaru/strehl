@@ -1,7 +1,7 @@
 # Agent toolbox 2: a stack that can be asked, changed and taken back
 
-**Status:** Proposal. Nothing in it is built into Strehl. Reviewed twice; revised after review; the
-revision is being checked.
+**Status:** Proposal. Nothing in it is built into Strehl. Reviewed twice and revised; the reviewers
+checked the revision, and their last changes were made as written.
 **Date:** 2026-12-23. **Ledger row:** `agent-toolbox-2-design-2026-12-23`.
 **Made from:** six design notes in [`agent-toolbox-2/`](agent-toolbox-2/), with their probes in
 `experiments/agent-toolbox-2/`, and five probes of its own (`experiments/agent-toolbox-2/synthesis/`).
@@ -28,18 +28,19 @@ while they are still there.
    that changed and that you have not had on screen. **X** turns it down. "It went wrong here" (**W**)
    should bring back the change that did it, or the pair.
 7. **Your answers stay.** Each place you judged is kept. The next engine is asked at all of them.
-8. **The letter.** One picture, three lines, a few pins: "Here I would have asked. Changing it is free."
+8. **The letter.** One picture, three lines, a few pins: "Here I would have asked. Changing it is free",
+   or: *This needs one more frame while she still stands.*
 
 **What you should always be able to do.** See who changed what, and why. Undo your own last act without
 touching the agent's, and the reverse. Go back to *as I last approved it* with one key. Hold a place, so
 that nothing later moves it. Break any rule yourself: rules bind the agent, not you.
 
-**Your own agent is trusted.** It is never asked twice, and its rules run on your later stacks by
+**Your own agent is trusted.** You are never asked twice about it. Its rules run on your later stacks by
 themselves. One exception is decision 8.
 
 **What should change in the work.** Today an idea about the merge costs a build, a place in the queue
-and a render. In the plan most ideas are first tried from a file, and only the good ones reach the
-device.
+and a render. In the plan an idea of one kind, a rule that weighs today's evidence, is first tried from
+a file, and only the good ones reach the device.
 
 **What is honest to say now.** The parts were tried alone, on one to seven subjects, mostly by the
 people who designed them. No part has been joined to another. No person has used any of it. An agent can
@@ -50,15 +51,15 @@ the request. So limits come first.
 
 | | Question | My answer |
 | --- | --- | --- |
-| 1 | May Strehl keep a second file of about 2 to 5 GB beside a picture, so that other rules can be asked later? You set a ceiling for all of them; the oldest go first. The RAWs can always make it again. | **Yes** |
+| 1 | May Strehl keep a second file of about 2 to 5 GB beside a picture, so that other rules can be asked later? You set a ceiling for all of them; the oldest go first. It can be made again while the RAWs are kept. | **Yes** |
 | 2 | Before every long capture, must a draft of the plate have been looked at, by you or by the agent? | **Yes** |
 | 3 | May the agent draw without being asked, always in a separate, marked version? The photographic one stays as it is and is what exports by default. | **Yes** |
 | 4 | Anatomy that no plane shows: only in a plate you have named *artistic*? | **Yes** |
 | 5 | Should an exported picture carry the captured pixels beneath its edits: *Drawn* places only, *All*, or *None*? *All* would also give away what you healed out. | **Drawn** |
 | 6 | May the agent run the rig alone, inside limits you set beforehand? | **Yes** |
 | 7 | May a picture be exported with changes you have not seen, if the file says so? | **Yes** |
-| 8 | A stranger's note can talk your agent into writing something harmful. So: after it has read a stranger's stack, does native code it writes wait for one yes? | **Yes** |
-| 9 | May the agent's code stand inside the merge, at one point only (the evidence), once the printing test has passed? This was refused once. | **Yes** |
+| 8 | After your agent has read a stranger's stack, does a *program* it writes wait for one yes? A stranger's note can talk it into writing something harmful. | **Yes** |
+| 9 | May the agent's own rule run inside the merge, at one point only, once a test has shown that it is as fast and as exact as the engine? This was refused once. | **Yes** |
 | 10 | Half an hour of your eyes, once, to test the walk with **U** against a list? | **Yes** |
 
 Not a decision, but a duty: patents near the walk and near light passes must be read by someone
@@ -189,7 +190,7 @@ file come:
 - **the rule from one click, with its bill**: "a floor of 1.5 % gives this place to plane 99, and would
   move 22 % of the picture. Here are ten places it helps and ten it might harm";
 - **past stacks as witnesses**: 50 stacks are 80 to 250 GB (DERIVED, E), under the ceiling he sets,
-  oldest dropped first. A dropped file can be made again from the RAWs.
+  oldest dropped first. A dropped file can be made again while the RAWs are kept.
 
 **The doubt map** (note: lab). A true place has an alibi: one captured plane shows both its light and
 its detail. Haze has none: its detail is from plane 76 and its light from plane 2. White means that no
@@ -219,6 +220,10 @@ evidence in the merge, one in Develop for the agent's own operator.
 
 *The stage (note: director): a draft, a rehearsed ask, a last call. A mock-up over a real draft. "Stage"
 is not a station of the product; this page would open in Capture.*
+
+**The rehearsed ask.** Before the agent asks for a turn of the subject, it shows from the scout frames
+what the turn would buy. On one beetle about 12 degrees took a third off the depth (107 planes to about
+71). On the second a turn gained 1 %, so it asks for nothing (MEASURED on both, R).
 
 ### The bench, and why nothing gets slower
 
@@ -269,8 +274,9 @@ and over 1 % from the same rule decided with every plane.
 | Close-up, 64 | 16 % | 3.8 % | **0.000 %** | 39 % | 2.9 % | **0.000 %** | 21.0, 17.9 |
 
 The line written before the run was 0.5 %. The ratio passes, the strongest 16 fail everywhere in about
-the same room. By a stricter count, over 1 DN alone, the ratio is off at up to 1.1 % for these rules.
-**It matters which planes are kept, not how many.**
+the same room. By a stricter count, over 1 DN alone, the ratio is off at up to 1.1 % for these rules on
+these five crops, and at up to 2.8 % on the review's fifteen (E). **It matters which planes are kept,
+not how many.**
 
 The review ran the same fold on ten more crops, among them two new animals, and with more rules
 (MEASURED, E):
@@ -332,7 +338,8 @@ fail on all four rectangles. But the lines were chosen by the lab on the same 14
 rectangles, so that is not a blind result. The review found what passes it on all four (MEASURED, E):
 
 - **the mean of the three planes round the sharpest**, a hard selector whose seams are 1.22 times the
-  steps elsewhere, elected at 91 to 100 % of blocks;
+  steps elsewhere on one rectangle and 1.03 to 1.08 on the other three, elected at 91 to 100 % of
+  blocks;
 - **a hedge**: 0.6 of today's picture and 0.4 of the bare copy;
 - and, tried on fewer places, a mean of all planes on bare skin with soft borders. **It cannot see bare
   skin, and it cannot see colour**, since it reads textured blocks and the mean of four green sites. The
@@ -465,7 +472,7 @@ allocated). Commands below are proposals.
 
 | | |
 | --- | --- |
-| Shown from kept planes | The gain, on every stack at hand: with and without its floor the rule is answered on 15 crops with at most 0.13 % off, and 3 of about 5,000 verdicts turned (MEASURED, E). 97 % of the finished gains in detail |
+| Shown from kept planes | The gain: with and without its floor the rule is answered on 15 crops of seven animals with at most 0.13 % off, and 3 of about 5,000 verdicts turned (MEASURED, E). 97 % of the finished gains in detail (the rule without its floor). The beetle with the false patches is not among the seven |
 | **Not shown** | Most harms. Of the blocks that are worse in the finished picture the fold showed 22 % in detail and 29 % in light (MEASURED, E; few blocks, one rule). The false patches on bare skin pass the admission test |
 | So | The bench would have brought the rule to a plate sooner. It would not have brought it to a default |
 
@@ -544,7 +551,7 @@ means that it exists. What the new tools do for a picture is ARGUED unless a fig
 | Tool | What it does for the picture | Class | Today | Step |
 | --- | --- | --- | --- | --- |
 | *Its own operator* | | | | |
-| **The Develop socket** | Whatever the agent can write: one text, processor and device, with account and hash. It joins the history like any tool | read from its text | no | **3** |
+| **The Develop socket** | Whatever the agent can write, first as plain Rust on the processor, with a hash. It joins the history like any tool | read from its text, from step 11 | no | **3**; recording and device 8, account 11 |
 | *Light and tone* | | | | |
 | Tone sliders, whole or in a region | Exposure, contrast, highlights, shadows, whites, blacks | tone | agent | built |
 | Adaptive, Relief | A measured first look; more body on large forms | tone | agent | built |
@@ -573,7 +580,7 @@ means that it exists. What the new tools do for a picture is ARGUED unless a fig
 | **Dust with a witness** | Blow, shoot the few planes again: what moved was dust. Filled from the second pass | chosen | no | 10 |
 | **Pin, glue and mount** | A named operation with its own account, since a pin says how an animal was kept | black or elsewhere | by hand, unnamed | 10 |
 | *Framing and plates* | | | | |
-| Plate | Head up, centred, a frame past the edge onto black. On main since this day | black where added | agent | built |
+| Plate | Head up, centred, a frame past the edge onto black. On main since 2026-12-23 | black where added | agent | built |
 | Scale bar; notes | Size and names | printed on top | agent | built |
 | **A family of plates** | The whole animal, the face, one texture: each a named entry with a sentence saying what it shows | none | one frame, named versions | 10 |
 | **A plate sheet** | Several views on one page, with scale, labels and type | printed on top | no | 10 |
@@ -685,19 +692,21 @@ rest of this section is about what comes from outside.
 | What comes from outside | What Strehl does with it | Does it ask? |
 | --- | --- | --- |
 | **Edits** made with Strehl's own operations | They are data. This engine makes them | No |
-| **A kernel**, for the merge or for Develop | It travels as its **recording**: a list of steps with no files and no calls, bounded in length and memory, priced before it runs. It can make an ugly picture, and that is undoable. It cannot reach the PC | No, from anyone |
+| **A kernel**, for the merge or for Develop | It travels as its **recording**: a list of steps with no files and no calls, bounded in length and memory, priced before it runs. It has a limit of time for each piece of work on the device and one for the whole stack, and it is stopped at either. A stranger's recording acts only on the stack it came with. It goes to later stacks when he says so. It can make an ugly picture, and that is undoable. It cannot reach the PC | No, from anyone |
 | **Native code** by a stranger | Nothing runs, and nothing is built, since building runs code too. It shows the pixels it came with | **"Trust the author"**, once an author |
 | **Pixels, accounts, "nothing drawn"** | Shown as *his claim*. A drawn eye can be handed over as captured | No |
-| **Cases and judgements** | They help to find places. They never count in a score, in this court or in the engine's tests, until a trusted hand has confirmed them. A rule inside a case is a recording, never a line of Python | No |
+| **Cases and judgements** | They help to find places. They never count in a score, in this court or in the engine's tests, until he has looked at them himself. His agent's word is not enough here. A rule inside a case is a recording, never a line of Python | No |
 | **Notes, names, reasons** | Text about a picture, in a field called `foreign`. Never an instruction | No |
 
 **The one exception for his own agent.** A stranger's note says how to mend a fault and gives the code;
 the agent finds it sensible and types it again; now this PC signs it. The mark "after reading
 moth-bench" shows that only for text that Strehl handed over. An agent that opens the file by itself
 leaves no mark. So **native code written in a session that read foreign content, or had a stranger's
-stack open, waits for one yes**. The yes shows the code's purpose and whose text was read. Kernels as
-recordings never wait. That is decision 8. ARGUED; the attack was read from the design and not carried
-out.
+stack open, waits for one yes**. The mark stays on every file and note that session wrote, and a later
+session that reads one through Strehl carries it too. Building counts as running, so the Rust behind a
+new recording waits as well. A finished recording never waits. Strehl cannot see what an agent reads by
+itself, on the web or from a file. The yes shows the code's purpose and whose text was read. That is
+decision 8. ARGUED; the attack was read from the design and not carried out.
 
 **Every reader has a limit, and refuses what is malformed.** Today's side files have one each: 2 MiB for
 a recipe, 256 heals, 4,096 runs a mask (VERIFIED, I). The new ones need the same, tested with made files
@@ -733,8 +742,8 @@ default is the picture, its account and the entries that made it. Notes and name
 
 **What people can share, by what it costs them.** A **judgement** (two crops and which was chosen, about
 0.6 MB), a **case** (a few planes of 256 px), a **patch** as its recording, a whole stack. A stranger
-with a moth can send a case on his first evening. It counts once somebody trusted has looked at it. Each
-leaves only when he presses *Send*, with the exact pixels before him.
+with a moth can send a case on his first evening. It counts once the person who receives it has looked
+at it himself. Each leaves only when he presses *Send*, with the exact pixels before him.
 
 **Another rig.** The draft reads a folder of seven frames from any camera. An ask is a condition with a
 meter, and it is offered to whatever can meet it: a motor, a plug or a hand. No part needs a motor.
@@ -742,8 +751,8 @@ meter, and it is offered to whatever can meet it: a motor, a plug or a hand. No 
 ## 8. Build order
 
 Built round his pictures. Every step is useful by itself. Times: the second review argues **weeks, not
-days** for the history and for the patches (ARGUED, E). For the other steps no estimate has a basis, so
-none is given.
+days** for the history and for the patches (ARGUED, E), and the first Develop step is weeks too
+(ARGUED). For the other steps no estimate has a basis, so none is given.
 
 **First group.** Step 2 changes a finished plate, and step 3 changes what can be done to one. If neither
 does so visibly, the next group waits.
@@ -752,44 +761,44 @@ does so visibly, the next group waits.
 | --- | --- |
 | **1. Limits at the host, and a name for every agent action** | |
 | Why first | Today an agent can already start a capture, switch an outlet and compact a capture for good, with no limit and no name on the request (VERIFIED, I). Before it gets more freedom, that ends |
-| Build | A name on every request, kept in the capture's own log. A **mandate**: which plugs, lens range, shutter releases, disk, highest exposure to light, end time, end state. The rig's host refuses anything outside it, whoever asks, and goes to the end state when the mandate ends or the agent falls silent. Compaction, deletion and sending have the same lock in the desktop, where they happen |
+| Build | A name on every request, kept in the capture's own log. A **mandate**: which plugs, lens range, shutter releases, disk, highest exposure to light, end time, end state. The rig's host keeps it, and goes to the end state when the mandate ends or the agent falls silent. Compaction, deletion and sending have the same lock in the desktop, where they happen |
 | He can | Leave, and know what cannot happen |
 | The agent can | Work through a night without asking, inside the mandate |
-| Cost, risk | Small. The host's interface and one ruled form. An agent with a shell can speak to the host directly, so a lock in the desktop alone would be no lock. The existing hold programs keep their own rules; nothing here touches them. A capture started by hand asks nothing new |
-| Stops it | A script that speaks to the host without the desktop tries each forbidden act once. One that gets through, and no later step gives an agent more freedom. Decision 6 |
+| Cost, risk | The host's interface and one ruled form. An agent with a shell can speak to the host directly, so a lock in the desktop alone would be no lock. The existing hold programs keep their own rules; nothing here touches them. While a mandate runs, the host refuses anything outside it, whoever asks. Without a mandate, a capture by hand asks nothing new, but the host's hard limits on plugs, lens range and time hold for it too, since the host cannot tell his hand from a script that hides its name. The test covers a running mandate only |
+| Stops it | While a mandate runs, a script that speaks to the host without the desktop tries each forbidden act once. One that gets through, and no later step gives an agent more freedom. Decision 6 |
 | **2. One rule carried to a finished plate** | |
 | Build | Nothing new for the toolbox. The haze rule with its floor goes the ordinary way, and section 4 records what the bench would have shown and what not |
-| It has passed | Built in both folds, equal in bits, off by default, by the lane's own tests. The review of the rule without the floor found real gains on five subjects and new false patches; in its replay the floor took the new false blocks from 82 to 11 in the fold's slots |
-| It still has to pass | The review of the floor. Whole renders on every subject, *after* the restoration, at native size and with his settings. A subject of faint texture. The number on a subject it was not chosen on (its usable span was 4 to 8 %). Timings under rule 51, both folds. A repair made with the other setting refused. Then his own look |
-| He can | See a dark animal without the haze round its glints, and switch it off |
+| It has passed | Built in both folds, equal in bits, off by default, by the lane's own tests. The review of the rule without the floor found real gains on five subjects and new false patches; in its replay **on one subject** the floor took the new false blocks from 82 to 11 in the fold's slots (one beetle, one rectangle). At the worst place the patch falls from 322 to 101 DN, where the default has 28 and the skin 43. **The first jewel beetle's yellow patch is not cured** |
+| It still has to pass | The review of the floor. Whole renders on every subject, *after* the restoration, at native size and with his settings. A subject of faint texture. The number on a subject it was not chosen on (its usable span was 4 to 8 %). Timings under rule 51, both folds. A repair made with the other setting refused. **A control in the desktop: none exists**, and the floor is reached only by an environment variable (VERIFIED, E). Then his own look |
+| He can | See detail on dark skin that light from another depth covers today. The gain is large where today's picture fails and small elsewhere: of eight blocks drawn by lot one shows it (E). Once the control exists, switch it off |
 | Stops it | A new harm that he sees in a finished picture. Then it stays a switch that is off, and the case is the first in the collection |
 | **3. A first Develop step, with no new hardware** | |
-| Begun | The Plate tool is on main since this day. The Keep and Black areas for the ground key are in a lane (`impl/qf-keyarea`) |
-| Build | (a) Exact black as a property the program proves for every export. (b) The **Develop socket**: the agent's own operator, one text for processor and device, with account and hash. (c) In it, as its first users: contrast by size, colour of one part, light along the form, a rim against black, masks by depth and by slope |
+| Begun | The Plate tool is on main since 2026-12-23. The Keep and Black areas for the ground key are in a lane (`impl/qf-keyarea`) |
+| Build | (a) Exact black as a property the program proves for every export. (b) The **Develop socket**, first on the processor only: the agent's own operator as plain Rust, with a hash. The recording and the device follow with step 8, the account with step 11. (c) In it, as its first users: contrast by size, colour of one part, light along the form, a rim against black, masks by depth and by slope |
 | He can | Ask for a face that stands out, and get it as separate, named changes |
 | The agent can | Write a tool that nobody thought of, and use it at once |
-| Cost, risk | Until step 4 it works in a named version of its own, so that his edits are not touched. Each new state lives in a file of its own (rule 56). The view's smoothness is measured before and after. A map from depth can carry the depth map's errors into the light |
-| Stops it | He chooses between with and without, blind, on three animals. A tool that does not win on two of them goes |
+| Cost, risk | Weeks (ARGUED). Develop has no device path today (VERIFIED, E). Until step 4 it works in a named version of its own, so that his edits are not touched. Each new state lives in a file of its own (rule 56). The view's smoothness is measured before and after. A map from depth can carry the depth map's errors into the light |
+| Stops it | He chooses between with and without, blind, on three animals. A tool that does not win on all three goes. One that does nothing would win on two of three in half of all cases (DERIVED, E) |
 | **4. The history, in four pieces of work** | |
-| **4a. The file, and undo for each hand** | Entries beside the unchanged recipe file. Undo survives a restart. Today `commit_edit` keeps 64 whole recipes and drops the oldest (VERIFIED, E), so 65 changes by an agent wipe out his undo |
+| **4a. The file, and undo for each hand** | Entries beside the unchanged recipe file. Undo survives a restart. After an approval old entries fold into one row a session. Two or three whole interpretations are kept side by side. Today `commit_edit` keeps 64 whole recipes and drops the oldest (VERIFIED, E), so 65 changes by an agent wipe out his undo |
 | **4b. Pinned measurements** | Relief, Adaptive and the ground key write their numbers down once. Without it one dot would make half the picture unseen. A pinned number can go stale, so its row shows the drift |
 | **4c. The seen map and the walk** | **U**, **X**, **W**, **D** and **Q**, the Changes tab, the rule for whole-picture changes, the export's line. Patents first (section 6) |
 | **4d. Cases** | A click is kept with its planes |
 | Cost, risk | Weeks (ARGUED, E). `edit-workspace.rs`, `app-history.rs`, the viewer. Smoothness before and after |
 | Stops it | 4a: an entry that cannot be taken off again to the same bytes. 4c: real edits and two matched sets of 12 planted faults, given by lot. With the walk he must find 9 of 12, **at least 3 more than without it**, in no more time and with no more false calls. If not, 4a and 4b stay and **U** goes. Decision 10 |
-| **5. `strehl peek` and the last-call page** | |
-| Build | A folder of frames in; draft, outline, cut sides, lean, mirrors against skin out. One page. Its outline is its own and waits for no other step. No host change |
+| **5. `strehl peek`, the rehearsed ask and the last-call page** | |
+| Build | A folder of frames in; draft, outline, cut sides, lean, mirrors against skin out. One page. Its outline is its own and waits for no other step. No host change. **The rehearsed ask**: what a turn or a shift of the subject, or one more frame, would buy, shown before he is asked |
 | He can | Never again start a long capture of a cut animal unawares. It works on any camera's folder |
-| Cost, risk | About 400 lines of probe to rewrite. Two dark beetles so far. Seven frames against the long capture agree at 0.99 and 0.94 by the same rule (MEASURED, R). Against three other ways to draw the outline it is 0.93 to 0.98 on one and 0.81 to 0.92 on the other, and the number of cut sides depends on the way (MEASURED, E) |
+| Cost, risk | About 400 lines of probe to rewrite. Two dark beetles so far. Seven frames against the long capture agree at 0.99 and 0.94 by the same rule (MEASURED, R). Against three other ways to draw the outline it is 0.93 to 0.98 on one and 0.81 to 0.92 on the other, and the number of cut sides depends on the way (MEASURED, E). No rehearsed turn has been compared with a real one yet |
 | Stops it | Two subjects its author has not seen, cut sides marked by eye first. More than one in five faults of the finished plate missed: it stays a preview, not a condition. Decision 2 |
 | **6. The bench** | |
 | **6a. A program on main that writes dumps** | None does today: the files the probes read come from patched builds in lanes' scratch (VERIFIED, E). It writes rectangles with 320 px of the merge grid round them. A whole picture as a dump would be 103 to 118 GB (DERIVED, E) |
-| **6b. The reader** | Dump to kept planes, twelve sites, two bytes for contrast and fine evidence. `why`, `decide`, `bill`. The doubt map as a list of places |
+| **6b. The reader** | `strehl hold`, the one process that shares an open stack. Dump to kept planes, twelve sites, two bytes for contrast and fine evidence. `why`, `decide`, `bill`. The doubt map as a list of places |
 | **6c. Judges and salt** | The sieve with the three cures, tried on impostors made by somebody else. A look at bare skin. `look` with planted faults |
 | **6d. Capsules** | The planes of a case cut small, so that it can be asked without its stack |
 | The agent can | Try a merge rule on several animals in seconds, on stacks already dumped. A new stack has to be dumped first, which takes the device, until step 9 |
 | Cost, risk | Scripts and one small program. It ends at the fold |
-| Stops it | A person who does not run the test picks a fault and an animal that no document of this project describes, seals the answer, and says only "here is a stack". An agent with the bench must name the fault's cause in fewer hours of the device than one without it. If not, the bench is for looking and no more is built on it. Decision 1 |
+| Stops it | A person who does not run the test picks three faults, on animals that no document of this project describes, seals the answers, and says only "here is a stack". For each, an agent with the bench must name the cause in less device time than one without it, **the dump's device time counted on the bench's side**. It must win on all three. If not, the bench is for looking and no more is built on it. Decision 1 |
 | **7. Four test frames for the light, then the outline, then the command** | |
 | **7a. Four frames** | Single frames at one plane with the lamps moved between them. The reflections must appear within 15 degrees of the model's prediction, left and right told apart. If not, all plans for light wait |
 | **7b. The outline of a dark animal** | Today's product covered 23 % of the frame for a beetle that fills 67 % (MEASURED, R). Find why; then an outline from depth and capture. It also gives masks by part, honest advice on exposure, and the check of a plate. Stopped by five subjects of five kinds against outlines drawn by eye: if the stack cannot give it, he draws it once on the draft |
@@ -803,7 +812,7 @@ does so visibly, the next group waits.
 | Cost, risk | Weeks (ARGUED, E): both folds, `fold.wgsl` of 2,176 lines, `pyramid.rs` of 9,560. A fault in the printer breaks all kernels at once, so it needs its own tests |
 | Stops it | **The printing test.** An empty socket must leave the shader's words unchanged. Then print the level step and the gather: over 5 % slower on the device or 10 % on the processor on a quiet PC, and only kernels without neighbours move over. Decision 9 counts only once this has passed |
 | **9. Kept planes from the engine** | |
-| Build | The fold writes them itself, behind a switch. A ceiling he sets; the oldest dropped first; made again from the RAWs on request |
+| Build | The fold writes them itself, behind a switch. A ceiling he sets; the oldest dropped first; made again on request while the RAWs are kept |
 | It gives | Every new stack can be asked. Past stacks one by one, while the PC is idle |
 | Cost, risk | **The largest unknown.** For twelve sites at 20 entries of 31 bytes the open lists hold about 9 GB of device memory, before spare slots, beside the fold (DERIVED, E). Nobody has measured it. Memory first, speed second |
 | Stops it | It does not fit beside the fold; or over 2 ms a plane, where the fold takes 8 to 11; or over 5 % of places marked as overflowed. Then a second pass while idle, which costs another read of the RAWs and nothing in the render |
@@ -812,7 +821,7 @@ does so visibly, the next group waits.
 | **10b. The second set** | Every tool of section 5 marked 10, one at a time, each on its own switch: suspects and the witness, pin and mount, noise and hairs by part, veil, fringes, depth cue, one glint, families and sheets of plates, depth views, other grounds, a look over a collection, chart and proof |
 | **10c. Aim, blind pairs, sealed guesses** | A goal, things that may not move, and the limit that stops it |
 | It gives | The agent develops a beetle by itself, and he corrects it by looking |
-| Stops it | Each tool: blind, with and without, on three animals. The whole: on five animals he chooses between the agent's plate and his own. If his wins at four or more, the agent prepares and does not finish |
+| Stops it | Each tool: blind, with and without, on three animals, and one that does not win on all three goes. The whole: on five animals he chooses between the agent's plate and his own. If his wins at four or more, the agent prepares and does not finish |
 
 | Third group: the file says what it is, and travels | |
 | --- | --- |
@@ -832,9 +841,10 @@ does so visibly, the next group waits.
 | It gives | A first stack shared with a friend |
 | Stops it | Made files that attack each reader: one that is accepted, and nothing is shared. It waits until somebody really shares a stack. Decision 8 |
 
-**If only some of it is ever built:** step 1 is small and step 2 is under way. After them four matter:
-**3, 4, 5 and 6**. They need no change to the merge. They give new ways to make a picture beautiful, and
-mend three things that went wrong this month: a lost undo, a cut animal, and lanes that waited.
+**If only some of it is ever built:** step 1 comes first and step 2 is under way. After them four
+matter: **3, 4, 5 and 6**. They need no change to the merge. They give new ways to make a picture
+beautiful, and mend three things that went wrong this month: a lost undo, a cut animal, and lanes that
+waited.
 
 ### Later work
 
@@ -850,12 +860,12 @@ Not ordered, and not proposed for building now. Each waits for one thing to be s
 ## 9. The project's rules
 
 Nothing here is asked for now. Each sentence goes to the owner with the step that needs it. The wording
-follows the second review (E, section 8).
+follows the second review (E, sections 8 and 13).
 
 | Rule | Today | Proposed | With step |
 | --- | --- | --- | --- |
 | Aligned volume | "Never materialize an aligned-frame volume" | Add: "A file of kept planes is allowed. No stage of the merge and no export may read it, **nor may a cache, a report or a review's pass line rest on it alone.**" Counted in bytes it is 8 to 20 % of a volume of twelve 16-bit sites, and 36 % on the close-up (DERIVED, E) | 6 |
-| Rule 52, cache keys | The running binary's hash | Add: "Kept planes stay valid while **the source hash of fold and gather** is the same. Otherwise the file is stale, and says so." My first wording, 300 tiles drawn by lot, is withdrawn: a changed clamp acts at few places, and equal tiles would not show it | 6, 9 |
+| Rule 52, cache keys | The running binary's hash | Add: "Kept planes stay valid while **the source hash of all that comes before them** is the same: decoding, the four-shot assembly, joined highlight frames, placement, noise, gather and fold. Otherwise the file is stale, and says so." My first wording, 300 tiles drawn by lot, is withdrawn: a changed clamp acts at few places, and equal tiles would not show it | 6, 9 |
 | Native crops | Judge native crops | "Search at four times, whole pixels repeated; judge whether it matters at native size and at the export's size." **Only after three agents have repeated the finding**: 6 of 18 against 17 of 18 came from one judge | 6 |
 | Rules 50, 51: "off" | Shown by renders | "For kernels, an equal hash of kernel, printer and compiler shows that *off* is off. **One render and one memory figure for each release stay.**" The hash does not cover buffers, bindings, or a driver that compiles again | 8 |
 | Plug-in code in the merge | Refused as slow and not comparable | Reopened **for the evidence socket only, after the printing test of step 8**, both folds, named by hash in every picture's record. Loaded libraries stay refused. This one is his (decision 9) | 8 |
@@ -908,8 +918,9 @@ promoted.
   region. Edges on the 128 grid. "Re-shoot" as an answer.
 - **Its three guards against text that steers an agent.** Foreign text comes in a field of its own,
   named `foreign`, and only when asked for. Never run a script from a stranger's stack. An agent that
-  reads strangers' stacks should have no shell and no keys; where it has them, section 7's one yes
-  stands in.
+  reads strangers' stacks should have no shell and no keys. Where it has them, Strehl cannot stop it
+  from running a stranger's program outside Strehl. Section 7's one yes guards only what Strehl itself
+  runs.
 - Opening a stack never runs code, as a rule with a test. A stranger's *recording* is priced and bounded
   data that this engine evaluates; it is the one thing added.
 - Free native code runs in a process of its own.
