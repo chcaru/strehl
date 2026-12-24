@@ -185,3 +185,64 @@ words are the best addition for him. What I would move is `placebo`: section 7 e
 7. **G:620; `evidence.md`, 134.** "card and processor agree" becomes "graphics card and processor agree", since
    a card is a tool's page one row above. "The haze rule" becomes "the haze switch".
 8. **G:38.** Delete "No tool ever returns less than the array." `renders`, `lost` and a page on the shelf do.
+
+## Third look: pass A
+
+At 5a20b403d. **Fit once fourteen changes are in; 1 to 4 are structural.** It is still one design: one address,
+one history, one ladder. "T:487" is a line of the main text.
+
+**`compose` earns its place.** `layer` changes the photograph, `look` shows and forgets, `offer` asks. None of
+them holds a page that a hand rearranges and code draws again. Plate and separation are one list of panes, as the
+owner guessed, and the free pen keeps the category open.
+
+| Could be confused | Kept apart? |
+| --- | --- |
+| layer, pane | By T:487, but not for a pane that *is* a step: T:484 brings the photograph into the pile (change 1) |
+| pane, a wing's clear cell | No. T:415, T:747 and two side files say "pane" of glass (7) |
+| part, mask; part, `parts` | No. T:205 needs joints, but a label hangs on a part without any (5). `parts` is also a tool (6) |
+| pass, stack; field, part | Yes, T:185; yes, T:205. But a plane's number does not say which pass, and mixing has no call (4) |
+| mark, source | Yes: light and steps carry marks, words carry sources, T:488. But *moved* is a mark and an answer of `lost` (8) |
+| `draw`, the pen, *drawn* | No. T:429 has `draw` move a leg, "not drawn"; T:439 takes a plane, "not drawn at all"; and outlines are drawn with the pen (2) |
+| step, `S.steps` | No. T:164 lists clamps and gates; the photograph's steps come from `S.panes()` (3) |
+
+**The changes.**
+
+1. **T:479, new sentence, and `compositions.md`, "What a pane has".** Nobody says what switching off a *step* in a
+   separation does to the photograph. Add: "Switch off or take out a step there, and the page shows the picture
+   without it. The photograph stays as it is, until you press *take it over*: then it is an undo like any other."
+2. **The call `draw` becomes `retouch`**, everywhere; the mark *drawn* stays. The owner says "drawing" for
+   outlines and "touchups" for this. T:177: "Covers, completes or moves a part, and marks how". T:486: "`retouch`
+   makes a layer that covers or moves". The part's heading becomes "Retouch".
+3. **`S.panes(show=)` becomes `S.steps(show=)`**: T:471, 481, 750; `compositions.md`; `words.md`. T:163:
+   "`S.switches` prints every switch that `fold` takes, and what `without=` can take out".
+4. **Passes, T:514 to 523.** After "`S.passes` lists them" add: "Planes are counted through, so plane 131 may be
+   the first of the second pass." Add the call: "`fold(H, mix={'harsh': calm, 'crossed': 1 - calm})`: each pass is
+   merged, then mixed by these masks". In `words.md` it replaces `how=`, which nothing explains. T:522: "New shots
+   join a stack as a pass with a name". Three doors for one thing become one.
+5. **T:205; `words.md`, "part".** "A part is a mask with joints" becomes "**A part is a mask with a name. It may
+   have joints**".
+6. **The tool `parts` becomes `split`:** T:387, 390, 391, 412; `tool-card.md`; `carried-over.md`, 44.
+7. **T:415** "a pane of glass" becomes "clear glass"; **T:747** "Clear panes" becomes "The clear cells". The same
+   in `assumptions.md`, 15 and 68, and `tool-card.md`, 74.
+8. **T:171, 256; `words.md`, `lost`.** The answer "it moved" becomes "*not still*: near shots differ".
+9. **`parts.md`, 18.** `on=foot` becomes `on='beetle', at=foot`. `on=` is always a pane, `at=` a place or a part.
+   `compositions.md`, "Where", says the same. A beetle may lie on one page twice.
+10. **T:13.** "Do to it whatever you can write" becomes "Do to it, and lay over it, whatever you can write".
+11. **Section 8, 112 lines, about 17 fewer.** T:407 to 419 go to `tool-card.md`, which has the same nine rows.
+    Keep their names in one sentence, and one more: "The ground's own light comes off everywhere first; then an
+    outline cuts." T:446 to 453 become: "Tried at full size: one torn foot completed, six legs in one pose, 0.8 %
+    drawn, 15 % moved. *Even the pose, never the pattern.* An eye judges it that is not told which is which." The
+    rest is in `parts.md` already.
+12. **T:741, S4's test.** `lost(at='grid')` "names no place where the mix shows less" cannot pass (DERIVED): a mix
+    leaves out glare on purpose. Make it: "On the first mix it names the hairs and pits that you missed; on the
+    mended one it does not."
+13. **Tests that beetles alone would pass.** T:748, P4: "ten blind pairs" gets "from two subjects, one no beetle".
+    T:743, S6 claims one shot a plane and does not test it: add "a stack of one shot a plane keeps more grain
+    restored than not, and its black ground is not lifted". T:749, P5 tests only plates: add "With the pen alone
+    an agent makes a drawing that is neither plate nor separation, and a hand changes it". P6 can fail as written.
+14. **T:533 and T:556.** A page has its own file and its own undo, and the return screen does not know it. Add "A
+    page has a history of its own, and the photograph's names it", and in the line: "one plate changed".
+
+**Doubts.** The picture the owner likes best came from two passes, and passes are S4, twelfth of seventeen for a
+lone builder. One master laid on another as a layer needs only P2; say so there. Whether a label can follow a
+moved part is untried, and P5 comes before parts have joints: its first pointers hang on places.
