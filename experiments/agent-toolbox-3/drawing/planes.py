@@ -35,7 +35,7 @@ def load(name):
     with tempfile.TemporaryDirectory(dir=W / 'tmp') as t:
         subprocess.run([TR.TOOL, 'restore', str(TR.C / (name + '.straw')), '--output-dir', t], check=True, capture_output=True)
         with rawpy.imread(str(pathlib.Path(t) / name)) as r:
-            a = r.raw_image[20:20 + SH, 32:32 + SW].astype(np.float32) - 512
+            a = r.raw_image[20:20 + SH, 32:32 + SW].copy()
             c = r.raw_colors[20:22, 32:34].tolist()
     assert c == [[0, 1], [3, 2]], c
     return a
@@ -99,8 +99,21 @@ if __name__ == '__main__':
         print(len(p), sorted(s.items()))
     if sys.argv[1] == 'cut':
         R, wm = rects(), TR.placements(MAP)
-        big = np.lib.format.open_memmap(W / 'planes/tiles.npy', 'w+', np.uint16, (len(G), len(R) - 3, 320, 320, 3))
-        out = {k: np.lib.format.open_memmap(W / ('planes/%s.npy' % k), 'w+', np.uint16, (len(G), R[k][3], R[k][2], 3)) for k in RECTS}
+        first = int(sys.argv[2]) if len(sys.argv) > 2 else 0            # resume from here; files are written, never mapped
+        shapes = {'tiles': (len(G), len(R) - 3, 320, 320, 3), **{k: (len(G), R[k][3], R[k][2], 3) for k in RECTS}}
+        head = {}
+        for k, sh in shapes.items():
+            if not first:
+                np.lib.format.open_memmap(W / ('planes/%s.npy' % k), 'w+', np.uint16, sh).flush()
+            m = np.load(W / ('planes/%s.npy' % k), mmap_mode='r')
+            assert m.shape == sh, (k, m.shape, sh)
+            head[k] = m.offset
+            del m
+
+        def put(k, j, i, q):
+            with open(W / ('planes/%s.npy' % k), 'r+b') as f:
+                f.seek(head[k] + 2 * int(np.prod(shapes[k][1:])) * j + i * q.nbytes)
+                f.write(q.tobytes())
         proc = psutil.Process()
         top = [0]
 
@@ -112,17 +125,14 @@ if __name__ == '__main__':
                 x0, y0 = int(np.floor(c[:, 0].min())) - 8, int(np.floor(c[:, 1].min())) - 8
                 x1, y1 = int(np.ceil(c[:, 0].max())) + 10, int(np.ceil(c[:, 1].max())) + 10
                 x0, y0 = max(x0, 0) & ~1, max(y0, 0) & ~1
-                v, _ = assemble([s[y0:min(y1, SH), x0:min(x1, SW)] for s in shots], ORDER)
+                v, _ = assemble([s[y0:min(y1, SH), x0:min(x1, SW)].astype(np.float32) - 512 for s in shots], ORDER)
                 M = np.stack([(c[1] - c[0]) / (w - 1), (c[2] - c[0]) / (h - 1), c[0] - (x0, y0)], 1)
                 q = cv2.warpAffine(v, M, (w, h), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
                 q = np.clip((q + 64) * 4 + .5, 0, 65535).astype(np.uint16)
-                if k in out:
-                    out[k][j] = q
-                else:
-                    big[j, i - 3] = q
+                put(k, j, 0, q) if k in RECTS else put('tiles', j, i - 3, q)
             top[0] = max(top[0], proc.memory_info().rss)
-            print('plane', o, flush=True)
-        with ThreadPoolExecutor(4) as ex:
-            list(ex.map(one, range(len(G))))
+            print('plane', o, 'process %.1f GB' % (top[0] / 2 ** 30), flush=True)
+        with ThreadPoolExecutor(2) as ex:
+            list(ex.map(one, range(first, len(G))))
         json.dump(dict(rects=R, planes=[o for o, _ in G], depth=[t[0] for t in tiles()[0]]), open(W / 'planes/planes.json', 'w'))
         print('done, peak of this process %.1f GB' % (proc.memory_info().peak_wset / 2 ** 30))
