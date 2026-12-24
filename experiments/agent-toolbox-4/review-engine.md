@@ -186,3 +186,63 @@ its logs, so "untried" stands.
 
 **One figure, not a sentence:** `tonight.md` gives -4.2 to 30.9 for the masters' values. On one master of each
 animal I read -8.3 to 58.6 (MEASURED).
+
+## Third look: pass A
+
+At 5a20b403d, 788 lines. **Fit once ten sentences change.** Nothing new is impossible in the code; three things
+are said more simply than they are: the order of steps, an address after a move, and what an older Strehl does.
+
+**Statements about main** (VERIFIED). True: the scale and the bar, the Plate tool's turn, the Layers tab and its
+notes, the limits of `session`, the two haze values, the one maker's files. 1.9 GB and 5 s for `develop` is the
+dragonfly trial's own measurement; I did not repeat it. Two are true and leave out what matters (6 and 7 below).
+
+**Ten figures sampled, all hold:** the claw's 0.65 and 0.14; 390 of 1,755 cells; 0.06 against 0.47; 19.8 % (the
+light map's pane); 261,608 pixels; 0.8 and 15 %; 0.26 and 0.24; 0.49 and 0.35; 0.08 and 0.16 px; 118 hours.
+
+**The picture after each step.** Today undo keeps settings and no pixels (`edit-workspace.rs`, 174). One set of
+settings gives one picture, and nothing in between is kept: covers and ground run on the master
+(`staged_for_finish`), then curve and regions pixel by pixel, then size, sharpening and bar. So a step's picture
+is a second development with the later steps off, and its mask is the difference. DERIVED for 120 megapixels, half
+of it for these masters: 1.4 GB for one float picture, 4.3 GB while three are held, 0.7 GB to keep one step at 16
+bits; time about twice `develop`'s 5 s for each step. At screen size it is a fraction of a second. So keep the
+changed pixels only, and make the rest again. The hook of P2 is four places: export with and without a buffer, the
+desktop's tiles, and HDR.
+
+**A moved part** can be followed. The trial's map (`lay.py`, `bend_map`) gives for each *new* pixel its *old*
+place, so masks and layers are fetched through it like light. A label goes the other way, by its nearest bone.
+The record must hold the mask, both sets of joints, the map's rule with its version, the step's place in the
+order, and which part lies on top. The export already asks for a region by the place its light came from
+(`export-pipeline.rs`, `sample`), so a move put there takes Strehl's own regions along. The tiles need the same.
+
+**What `compose` needs and the desktop lacks:** a page in millimetres, lines and words as things a hand can pick
+(regions can be), a view that turns, writers for PDF and layered files (no crate has one), a Python. A turn
+without perspective is only slanted pictures and needs no new renderer (ARGUED).
+
+**Exact changes (ten).**
+
+1. **544, after "for life."** "It also has a place in the picture's own order: a cover runs before the curve,
+   whenever it was made. Undo goes by number. `S.panes()`, and what must run again, go by place."
+2. **546.** For "seconds to a minute for layers": "at the place you look at, at once; on the whole, seconds for
+   Strehl's own steps and minutes for a slow Python layer". (13 s at a ninth of the pixels is 2 minutes: DERIVED.)
+3. **437 and 214.** "Every place and mask remembers after which step it was read. One read off the posed picture
+   is traced back through the move, and one read off the master goes forward with it. Where parts now overlap the
+   upper one answers, unless you name the other." 214: "**The master's,** or the posed picture's, and it says
+   which."
+4. **P4, "done when".** Add: "A leg laid over another leg still opens its own shots, and so does the one below."
+5. **746 and 767.** An older Strehl does not see a new side file, and exports without it in silence; a field it
+   does not know makes it refuse the settings with a warning (`recipe.rs`; `edit-workspace.rs`, 574). So rule 56's
+   way alone fails P2's last test. 746: "An older Strehl says that it cannot read these settings". 767: "Only a
+   photograph with layers saves its settings under a new number, which an older Strehl refuses aloud."
+   The history keeps its own copy, for that Strehl may write over settings it could not read (UNVERIFIED).
+6. **221.** Strehl's scale hangs on the *subject*, so a closer capture of it would print a wrong bar. "Strehl
+   keeps one for each subject today (VERIFIED). Here each stack has its own, for a second capture may be closer."
+7. **515.** Add the mode nearest to the mix: "and `auto`, which lays passes under different lamps on each other
+   and averages them, but leaves out one whose colours differ. It chooses planes by an older form of the merge."
+8. **398.** "An HDR version has no picture after the curve: such a layer is left out there, and the look says so."
+9. **480, after "runs again."** "What the pen drew is kept as lines, areas and words, so a hand can move it while
+   no code runs." `compositions.md`, `out='plate.pdf'`: "lines stay lines, and so does type: the fonts are the
+   PC's own and may not travel" (`studio-fonts.rs`, 1).
+10. **483.** Add: "A pane for a step of the merge needs the master before it: one render, if that is gone."
+
+**Doubts.** Nothing was run. `lost(at='grid')` over a mix must judge fine detail beside its surround, or every
+glint of the harsh pass counts as lost.
