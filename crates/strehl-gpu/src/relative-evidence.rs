@@ -17,6 +17,7 @@ const _: () = assert!(
         && slots::SLOTS == 7
         && slots::LEAST_EVIDENCE == 0.0625
         && slots::TAIL_RATIO == 0.0625
+        && slots::LEAST_LIGHT == 1.0
 );
 
 /// The rule and its regions.
@@ -33,6 +34,9 @@ pub(super) struct Relative {
     /// In the work arena: the plane's finest evidence brought down to the level
     /// in hand, and to the next.
     chain: [u32; 2],
+    /// Also there: the plane's light at each level the rule acts on, for the
+    /// contrast floor; empty without one.
+    light: Vec<u32>,
 }
 
 impl Relative {
@@ -59,6 +63,7 @@ impl Layout {
     pub(super) fn add_relative(&mut self, on: RelativeEvidence, floor: f32) {
         let levels = on.levels(self.sizes.len() - 1);
         let finest = *levels.start();
+        let lit = levels.clone().filter(|_| on.contrast.is_some());
         let mut len = 0u64;
         let at = levels
             .map(|k| {
@@ -72,6 +77,13 @@ impl Layout {
             self.work_len += self.sizes.get(k).map_or(0, |s| s.pixels() as u64);
             at
         });
+        let light = lit
+            .map(|k| {
+                let at = self.work_len as u32;
+                self.work_len += self.sizes[k].pixels() as u64;
+                at
+            })
+            .collect();
         self.relative = Some(Relative {
             on,
             floor,
@@ -79,6 +91,7 @@ impl Layout {
             at,
             len,
             chain,
+            light,
         });
     }
 
@@ -110,20 +123,54 @@ impl Recorder {
         }
     }
 
+    /// The plane's light for the contrast floor, from the luma pyramid while its
+    /// levels are still Gaussian: the differences are taken over them.
+    pub(super) fn relative_light(&mut self, l: &Layout) {
+        let Some(r) = &l.relative else {
+            return;
+        };
+        for (k, &to) in (r.finest..).zip(&r.light) {
+            let s = l.sizes[k];
+            self.push(
+                Kernel::Pack,
+                Params {
+                    a: [l.luma_lv[k], s.width as u32, 0, s.width as u32],
+                    b: [0, s.height as u32, to, 0],
+                    ..Default::default()
+                },
+                s.pixels(),
+            );
+        }
+    }
+
     /// The plane's weight and coefficients at level `k` once more, apart by
-    /// evidence; then its evidence at the next level.
-    pub(super) fn relative_add(&mut self, l: &Layout, weight: u32, k: usize) {
+    /// evidence; then its evidence at the next level. `beta` is the finest
+    /// level's band gain, where the evidence comes from.
+    pub(super) fn relative_add(&mut self, l: &Layout, weight: u32, k: usize, beta: f32) {
         let Some((r, at)) = l.relative.as_ref().and_then(|r| Some((r, r.at(k)?))) else {
             return;
         };
         let n = l.sizes[k].pixels();
         let first = l.plane_lv[0][k];
         let stride = l.plane_lv.get(1).map_or(0, |p| p[k] - first);
+        let (own, floor) = match r.on.contrast {
+            Some(contrast) => {
+                let [least, full] = contrast.numbers();
+                let unit_min = strehl_core::pyramid::noise_unit_min();
+                (
+                    [r.light[k - r.finest], l.var_lv[k], 0, 0],
+                    [beta, unit_min, least, full],
+                )
+            }
+            None => ([0; 4], [0.0; 4]),
+        };
         self.push(
             Kernel::RelAdd,
             Params {
                 a: [weight, r.evidence(k), n as u32, l.planes as u32],
                 b: [at, first, stride, 0],
+                c: own,
+                f: floor,
                 ..Default::default()
             },
             n,

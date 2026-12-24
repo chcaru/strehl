@@ -1,6 +1,6 @@
 //! The GPU fold against the CPU fold, bit for bit. Needs a Vulkan GPU with f64,
 //! so it is ignored by default: `cargo test -p strehl-gpu -- --ignored`.
-use strehl_core::evidence_slots::{NODES_PER_OCTAVE, SLOTS, node_under};
+use strehl_core::evidence_slots::{ContrastFloor, NODES_PER_OCTAVE, SLOTS, node_under};
 use strehl_core::pyramid::{
     BandMerge, FrameWorkspace, MergeConfig, RelativeEvidence, Workspace, level_sizes,
 };
@@ -552,21 +552,42 @@ fn kept_bits(m: &BandMerge) -> Vec<Vec<Vec<u32>>> {
 fn relative_evidence_folds_and_finishes_bit_identically() {
     for (planes, lift) in [(12, true), (12, false), (4, true)] {
         for coarsest in [None, Some(2), Some(3)] {
-            relative_evidence(planes, lift, coarsest, true);
+            relative_evidence(planes, lift, coarsest, true, None);
         }
     }
     // Joined without the halves' own finishes, so not shared before: only then
     // does the join have to move the second half's nodes into its tail.
-    relative_evidence(12, true, None, false);
+    relative_evidence(12, true, None, false, None);
 }
 
-fn relative_evidence(planes: usize, lift: bool, coarsest: Option<usize>, share: bool) {
+/// The same with a contrast floor. The growing frames are faint, up to about a
+/// hundredth of their light, so the floor lies under that; the product's own
+/// numbers are the self-test's.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn relative_evidence_with_a_contrast_floor_is_bit_identical() {
+    let floor = Some(ContrastFloor::new(0.002, 0.006));
+    for (planes, lift, coarsest) in [(12, true, None), (12, false, Some(3)), (4, true, Some(2))] {
+        relative_evidence(planes, lift, coarsest, true, floor);
+    }
+    relative_evidence(12, true, None, false, Some(ContrastFloor::new(0.001, 0.02)));
+}
+
+fn relative_evidence(
+    planes: usize,
+    lift: bool,
+    coarsest: Option<usize>,
+    share: bool,
+    contrast: Option<ContrastFloor>,
+) {
     let (w, h, frames) = (321usize, 214usize, 18usize);
-    let what = format!("{planes} planes, lift {lift}, coarsest {coarsest:?}, share {share}");
+    let what =
+        format!("{planes} planes, lift {lift}, coarsest {coarsest:?}, share {share}, {contrast:?}");
     let cfg = MergeConfig {
         bands: 6,
         relative_evidence: Some(RelativeEvidence {
             coarsest,
+            contrast,
             ..RelativeEvidence::reviewed()
         }),
         ..Default::default()
@@ -591,7 +612,10 @@ fn relative_evidence(planes: usize, lift: bool, coarsest: Option<usize>, share: 
         .filter_map(|k| sizes.get(k))
         .map(|s| 4 * s.pixels() as u64)
         .sum();
-    assert_eq!(one, plain.device_bytes() + floats + chain, "{what}");
+    // The floor keeps the plane's light of each level the rule acts on.
+    let light: u64 = levels.map(|k| 4 * sizes[k].pixels() as u64).sum();
+    let light = if contrast.is_some() { light } else { 0 };
+    assert_eq!(one, plain.device_bytes() + floats + chain + light, "{what}");
     assert_eq!(
         one,
         GpuFold::estimate_bytes(&new(), None).unwrap(),

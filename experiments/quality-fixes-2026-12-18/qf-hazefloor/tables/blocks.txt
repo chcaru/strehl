@@ -1,0 +1,173 @@
+allblocks.py: E of default, rule, floor over all textured blocks, firm and loose.
+st
+   all textured            33113 | median E 0.213, 0.211, 0.211, kept   98 % | mean E 0.2943, 0.2857, 0.2865, kept   90 % | contrast 0.685, reference over 1.5 times its firm neighbours' light 22 %
+   all, default fails       5091 | median E 0.810, 0.792, 0.798, kept   64 % | mean E 0.7895, 0.7521, 0.7568, kept   87 % | contrast 0.519, reference over 1.5 times its firm neighbours' light 3 %
+   firm, default fails       317 | median E 0.644, 0.269, 0.269, kept  100 % | mean E 0.6554, 0.2928, 0.2926, kept  100 % | contrast 0.456, reference over 1.5 times its firm neighbours' light 15 %
+   loose, default fails     4774 | median E 0.825, 0.814, 0.821, kept   33 % | mean E 0.7984, 0.7826, 0.7876, kept   68 % | contrast 0.522, reference over 1.5 times its firm neighbours' light 2 %
+   loose blocks worse by 0.1 with the floor than with the rule: 9; better: 8; of the worse ones the reference is over 1.5 times its firm neighbours' light in 11 % (of all loose blocks 8 %)
+   worst of them: 6768,4784 (0.70, 0.63, 0.76; 118 DN, firm neighbours 135); 6928,3024 (0.78, 0.86, 0.99; 71 DN, firm neighbours 133); 5808,1008 (0.48, 0.52, 0.64; 54 DN, firm neighbours 60); 7024,4112 (0.85, 0.83, 0.94; 121 DN, firm neighbours 89); 4464,3216 (0.90, 0.72, 0.83; 87 DN, firm neighbours 181); 5072,5200 (0.89, 0.83, 0.94; 133 DN, firm neighbours 42)
+dfly
+   all textured            28164 | median E 0.198, 0.190, 0.190, kept  100 % | mean E 0.2551, 0.2289, 0.2285, kept  101 % | contrast 0.450, reference over 1.5 times its firm neighbours' light 24 %
+   all, default fails       2632 | median E 0.720, 0.539, 0.539, kept  100 % | mean E 0.7354, 0.5400, 0.5369, kept  102 % | contrast 0.299, reference over 1.5 times its firm neighbours' light 19 %
+   firm, default fails       840 | median E 0.691, 0.224, 0.221, kept  101 % | mean E 0.6987, 0.2755, 0.2713, kept  101 % | contrast 0.311, reference over 1.5 times its firm neighbours' light 24 %
+   loose, default fails     1792 | median E 0.737, 0.641, 0.640, kept  100 % | mean E 0.7526, 0.6640, 0.6614, kept  103 % | contrast 0.292, reference over 1.5 times its firm neighbours' light 16 %
+   loose blocks worse by 0.1 with the floor than with the rule: 3; better: 23; of the worse ones the reference is over 1.5 times its firm neighbours' light in 0 % (of all loose blocks 18 %)
+   worst of them: 7824,1424 (4.58, 5.92, 6.47; 347 DN, firm neighbours 533); 6768,1264 (1.52, 3.30, 3.55; 317 DN, firm neighbours 599); 8016,1136 (0.88, 0.88, 0.98; 358 DN, firm neighbours 594); 5680,2192 (0.42, 0.30, 0.40; 637 DN, firm neighbours 173); 6800,1264 (0.86, 1.47, 1.56; 364 DN, firm neighbours 537); 3536,4912 (0.61, 0.57, 0.66; 109 DN, firm neighbours 100)
+ggs
+   all textured            13358 | median E 0.207, 0.202, 0.202, kept  100 % | mean E 0.2434, 0.2298, 0.2299, kept   99 % | contrast 0.253, reference over 1.5 times its firm neighbours' light 12 %
+   all, default fails        766 | median E 0.696, 0.553, 0.553, kept  100 % | mean E 0.7285, 0.5728, 0.5740, kept   99 % | contrast 0.181, reference over 1.5 times its firm neighbours' light 4 %
+   firm, default fails       233 | median E 0.630, 0.266, 0.266, kept  100 % | mean E 0.6542, 0.2869, 0.2853, kept  100 % | contrast 0.108, reference over 1.5 times its firm neighbours' light 6 %
+   loose, default fails      533 | median E 0.725, 0.672, 0.676, kept   93 % | mean E 0.7610, 0.6978, 0.7002, kept   96 % | contrast 0.227, reference over 1.5 times its firm neighbours' light 4 %
+   loose blocks worse by 0.1 with the floor than with the rule: 2; better: 1; of the worse ones the reference is over 1.5 times its firm neighbours' light in 0 % (of all loose blocks 5 %)
+   worst of them: 4784,4400 (0.88, 0.69, 0.94; 1321 DN, firm neighbours 953); 2256,4848 (0.86, 0.77, 1.01; 33 DN, firm neighbours 543); 4176,4336 (0.66, 0.59, 0.66; 1084 DN, firm neighbours 977); 5488,4688 (0.68, 0.66, 0.73; 873 DN, firm neighbours 738); 4880,2992 (0.79, 0.61, 0.68; 1215 DN, firm neighbours 1047); 3984,4624 (0.91, 0.68, 0.75; 62 DN, firm neighbours 653)
+gs
+   all textured            16937 | median E 0.175, 0.165, 0.165, kept  100 % | mean E 0.2439, 0.2232, 0.2232, kept  100 % | contrast 0.969, reference over 1.5 times its firm neighbours' light 25 %
+   all, default fails       1800 | median E 0.687, 0.614, 0.611, kept  103 % | mean E 0.7184, 0.6021, 0.6013, kept  101 % | contrast 0.660, reference over 1.5 times its firm neighbours' light 20 %
+   firm, default fails       807 | median E 0.638, 0.541, 0.541, kept  100 % | mean E 0.6502, 0.4729, 0.4722, kept  100 % | contrast 1.368, reference over 1.5 times its firm neighbours' light 40 %
+   loose, default fails      993 | median E 0.759, 0.698, 0.696, kept  104 % | mean E 0.7739, 0.7071, 0.7062, kept  101 % | contrast 0.365, reference over 1.5 times its firm neighbours' light 4 %
+   loose blocks worse by 0.1 with the floor than with the rule: 1; better: 4; of the worse ones the reference is over 1.5 times its firm neighbours' light in 0 % (of all loose blocks 7 %)
+   worst of them: 4080,1136 (0.73, 0.44, 0.56; 84 DN, firm neighbours 272); 4176,1104 (0.38, 0.34, 0.42; 61 DN, firm neighbours 160); 4208,1200 (0.90, 0.81, 0.89; 159 DN, firm neighbours 255); 3088,5072 (0.88, 0.82, 0.89; 96 DN, firm neighbours 67); 4976,4688 (0.26, 0.32, 0.37; 135 DN, firm neighbours 206); 6320,4496 (0.71, 0.72, 0.77; 93 DN, firm neighbours 235)
+jav
+   all textured            39584 | median E 0.251, 0.249, 0.249, kept   96 % | mean E 0.2838, 0.2813, 0.2814, kept   96 % | contrast 0.424, reference over 1.5 times its firm neighbours' light 24 %
+   all, default fails       2843 | median E 0.813, 0.807, 0.808, kept   71 % | mean E 0.7925, 0.7786, 0.7796, kept   93 % | contrast 0.363, reference over 1.5 times its firm neighbours' light 11 %
+   firm, default fails       159 | median E 0.542, 0.513, 0.513, kept  100 % | mean E 0.5739, 0.4570, 0.4568, kept  100 % | contrast 0.255, reference over 1.5 times its firm neighbours' light 16 %
+   loose, default fails     2684 | median E 0.839, 0.835, 0.836, kept   65 % | mean E 0.8054, 0.7976, 0.7987, kept   86 % | contrast 0.372, reference over 1.5 times its firm neighbours' light 11 %
+   loose blocks worse by 0.1 with the floor than with the rule: 1; better: 0; of the worse ones the reference is over 1.5 times its firm neighbours' light in 0 % (of all loose blocks 21 %)
+   worst of them: 2160,1040 (0.96, 0.78, 0.90; 66 DN, firm neighbours 86); 1136,2352 (0.58, 0.57, 0.66; 43 DN, firm neighbours 80); 2896,1712 (0.97, 0.87, 0.96; 141 DN, firm neighbours 120); 8272,5648 (0.94, 0.94, 1.02; 132 DN, firm neighbours 105); 2736,4592 (0.55, 0.54, 0.61; 48 DN, firm neighbours 57); 880,4240 (0.69, 0.71, 0.78; 58 DN, firm neighbours 56)
+weevil
+   all textured            19040 | median E 0.137, 0.137, 0.137, kept  100 % | mean E 0.1690, 0.1678, 0.1678, kept   99 % | contrast 0.401, reference over 1.5 times its firm neighbours' light 13 %
+   all, default fails        668 | median E 0.990, 0.987, 0.988, kept   51 % | mean E 0.8667, 0.8499, 0.8503, kept   98 % | contrast 0.326, reference over 1.5 times its firm neighbours' light 0 %
+   firm, default fails         3 | median E 0.609, 0.268, 0.268, kept  100 % | mean E 0.6441, 0.2347, 0.2346, kept  100 % | contrast 0.251, reference over 1.5 times its firm neighbours' light 0 %
+   loose, default fails      665 | median E 0.990, 0.988, 0.990, kept   17 % | mean E 0.8677, 0.8527, 0.8531, kept   97 % | contrast 0.327, reference over 1.5 times its firm neighbours' light 0 %
+   loose blocks worse by 0.1 with the floor than with the rule: 0; better: 0; of the worse ones the reference is over 1.5 times its firm neighbours' light in 0 % (of all loose blocks 2 %)
+   worst of them: 5744,3376 (1.01, 0.95, 0.98; 32 DN, firm neighbours 352); 6672,2000 (0.85, 0.83, 0.85; 67 DN, firm neighbours 511); 5744,3344 (0.98, 0.99, 1.02; 29 DN, firm neighbours 296); 5008,3312 (0.84, 0.86, 0.87; 41 DN, firm neighbours 298); 4240,2224 (0.37, 0.37, 0.39; 90 DN, firm neighbours 195); 3088,2672 (0.19, 0.19, 0.21; 348 DN, firm neighbours 519)
+btf
+   all textured            50884 | median E 0.172, 0.171, 0.171, kept  101 % | mean E 0.1847, 0.1809, 0.1809, kept  101 % | contrast 0.438, reference over 1.5 times its firm neighbours' light 18 %
+   all, default fails        405 | median E 0.622, 0.529, 0.526, kept  103 % | mean E 0.6646, 0.5387, 0.5372, kept  101 % | contrast 0.258, reference over 1.5 times its firm neighbours' light 2 %
+   firm, default fails        79 | median E 0.559, 0.224, 0.228, kept   99 % | mean E 0.5826, 0.2952, 0.2925, kept  101 % | contrast 0.280, reference over 1.5 times its firm neighbours' light 5 %
+   loose, default fails      326 | median E 0.647, 0.551, 0.547, kept  104 % | mean E 0.6845, 0.5977, 0.5965, kept  101 % | contrast 0.254, reference over 1.5 times its firm neighbours' light 2 %
+   loose blocks worse by 0.1 with the floor than with the rule: 1; better: 1; of the worse ones the reference is over 1.5 times its firm neighbours' light in 0 % (of all loose blocks 9 %)
+   worst of them: 48,2640 (0.72, 0.63, 0.76; 225 DN, firm neighbours 227); 7728,2384 (0.46, 0.28, 0.33; 223 DN, firm neighbours 1572); 7024,2608 (0.93, 0.82, 0.85; 256 DN, firm neighbours 885); 6736,2288 (0.50, 0.35, 0.38; 150 DN, firm neighbours 586); 464,2448 (0.79, 0.68, 0.71; 167 DN, firm neighbours 309); 6032,1232 (0.60, 0.28, 0.30; 145 DN, firm neighbours 216)
+close
+   all textured            14796 | median E 0.193, 0.188, 0.187, kept  103 % | mean E 0.3470, 0.3431, 0.3437, kept   85 % | contrast 0.282, reference over 1.5 times its firm neighbours' light 19 %
+   all, default fails       3828 | median E 0.864, 0.862, 0.864, kept   21 % | mean E 0.8254, 0.8200, 0.8216, kept   71 % | contrast 0.056, reference over 1.5 times its firm neighbours' light 19 %
+   firm, default fails        83 | median E 0.615, 0.596, 0.543, kept  377 % | mean E 0.6382, 0.5934, 0.5515, kept  193 % | contrast 0.255, reference over 1.5 times its firm neighbours' light 47 %
+   loose, default fails     3745 | median E 0.870, 0.870, 0.870, kept -186 % | mean E 0.8295, 0.8250, 0.8275, kept   44 % | contrast 0.056, reference over 1.5 times its firm neighbours' light 17 %
+   loose blocks worse by 0.1 with the floor than with the rule: 46; better: 17; of the worse ones the reference is over 1.5 times its firm neighbours' light in 0 % (of all loose blocks 16 %)
+   worst of them: 5776,5488 (1.03, 0.58, 1.03; 420 DN, firm neighbours 2601); 5744,5488 (1.04, 0.60, 1.04; 344 DN, firm neighbours 2398); 5616,5552 (0.95, 0.52, 0.95; 220 DN, firm neighbours 4089); 1424,5168 (0.96, 0.55, 0.96; 2560 DN, firm neighbours 2541); 2704,6064 (0.87, 0.43, 0.74; 218 DN, firm neighbours 2125); 5584,5584 (0.64, 0.34, 0.64; 201 DN, firm neighbours 4020)
+
+contrast.py: the gain kept by the captured contrast and light of the firm blocks.
+st: contrast of the firm blocks, 5/25/50/75/95 %: 0.312 0.530 0.731 1.077 1.925; of those where the default fails: 0.278 0.366 0.456 0.585 1.153
+   contrast   0.04 to 0.06  firm      7, default fails     0
+   contrast   0.06 to 0.08  firm     16, default fails     0
+   contrast   0.08 to 0.12  firm     60, default fails     0
+   contrast   0.12 to 0.16  firm    139, default fails     1
+   contrast   0.16 to 0.25  firm    426, default fails     5 | E 0.696, 0.290, 0.290, kept 100 %
+   contrast   0.25 to 0.5   firm   4093, default fails   183 | E 0.658, 0.273, 0.273, kept 100 %
+   contrast    0.5 to 9     firm  17521, default fails   128 | E 0.613, 0.252, 0.251, kept 100 %
+   light        15 to 30    firm   2626, default fails    15 | E 0.594, 0.233, 0.233, kept 100 %
+   light        30 to 60    firm   6164, default fails    42 | E 0.677, 0.268, 0.268, kept 100 %
+   light        60 to 120   firm   5622, default fails    64 | E 0.656, 0.263, 0.263, kept 100 %
+   light       120 to 250   firm   3911, default fails    75 | E 0.657, 0.265, 0.265, kept 100 %
+   light       250 to 500   firm   2146, default fails    54 | E 0.683, 0.263, 0.264, kept 100 %
+   light       500 to 1e+09 firm   1793, default fails    67 | E 0.604, 0.298, 0.298, kept 100 %
+dfly: contrast of the firm blocks, 5/25/50/75/95 %: 0.195 0.334 0.472 0.639 1.013; of those where the default fails: 0.132 0.216 0.311 0.453 1.035
+   contrast   0.06 to 0.08  firm      5, default fails     2
+   contrast   0.08 to 0.12  firm    105, default fails    26 | E 0.636, 0.279, 0.282, kept 99 %
+   contrast   0.12 to 0.16  firm    406, default fails    52 | E 0.673, 0.248, 0.250, kept 99 %
+   contrast   0.16 to 0.25  firm   1991, default fails   208 | E 0.702, 0.228, 0.227, kept 100 %
+   contrast   0.25 to 0.5   firm   9703, default fails   373 | E 0.698, 0.201, 0.202, kept 100 %
+   contrast    0.5 to 9     firm  10060, default fails   179 | E 0.666, 0.294, 0.291, kept 101 %
+   light        30 to 60    firm   1912, default fails     6 | E 0.721, 0.256, 0.258, kept 100 %
+   light        60 to 120   firm   7457, default fails   138 | E 0.668, 0.231, 0.230, kept 100 %
+   light       120 to 250   firm   7202, default fails   294 | E 0.710, 0.214, 0.213, kept 100 %
+   light       250 to 500   firm   3727, default fails   214 | E 0.712, 0.207, 0.205, kept 100 %
+   light       500 to 1e+09 firm   1970, default fails   186 | E 0.667, 0.298, 0.298, kept 100 %
+ggs: contrast of the firm blocks, 5/25/50/75/95 %: 0.073 0.112 0.235 0.453 1.048; of those where the default fails: 0.068 0.087 0.108 0.157 0.398
+   contrast   0.04 to 0.06  firm     81, default fails     4
+   contrast   0.06 to 0.08  firm    949, default fails    32 | E 0.615, 0.316, 0.316, kept 100 %
+   contrast   0.08 to 0.12  firm   2072, default fails   108 | E 0.648, 0.262, 0.262, kept 100 %
+   contrast   0.12 to 0.16  firm   1058, default fails    33 | E 0.631, 0.260, 0.260, kept 100 %
+   contrast   0.16 to 0.25  firm   1762, default fails    30 | E 0.610, 0.243, 0.244, kept 100 %
+   contrast   0.25 to 0.5   firm   2939, default fails    16 | E 0.628, 0.186, 0.186, kept 100 %
+   contrast    0.5 to 9     firm   2442, default fails    10 | E 0.645, 0.396, 0.395, kept 100 %
+   light        15 to 30    firm    155, default fails     0
+   light        30 to 60    firm    611, default fails     6 | E 0.654, 0.278, 0.274, kept 101 %
+   light        60 to 120   firm   1080, default fails     3
+   light       120 to 250   firm   1470, default fails     9 | E 0.778, 0.241, 0.240, kept 100 %
+   light       250 to 500   firm   2305, default fails    10 | E 0.609, 0.295, 0.295, kept 100 %
+   light       500 to 1e+09 firm   5682, default fails   205 | E 0.629, 0.267, 0.267, kept 100 %
+gs: contrast of the firm blocks, 5/25/50/75/95 %: 0.289 0.636 1.031 1.489 2.268; of those where the default fails: 0.373 1.024 1.368 1.781 2.677
+   contrast   0.08 to 0.12  firm     30, default fails     4
+   contrast   0.12 to 0.16  firm     78, default fails     7 | E 0.700, 0.361, 0.357, kept 101 %
+   contrast   0.16 to 0.25  firm    311, default fails    13 | E 0.610, 0.223, 0.221, kept 101 %
+   contrast   0.25 to 0.5   firm   1657, default fails    39 | E 0.602, 0.427, 0.410, kept 110 %
+   contrast    0.5 to 9     firm  10874, default fails   744 | E 0.639, 0.552, 0.552, kept 100 %
+   light        15 to 30    firm    115, default fails     2
+   light        30 to 60    firm    885, default fails    15 | E 0.705, 0.216, 0.221, kept 99 %
+   light        60 to 120   firm   1836, default fails    13 | E 0.600, 0.248, 0.253, kept 98 %
+   light       120 to 250   firm   2027, default fails    15 | E 0.563, 0.231, 0.230, kept 100 %
+   light       250 to 500   firm   1786, default fails    37 | E 0.646, 0.410, 0.410, kept 100 %
+   light       500 to 1e+09 firm   6302, default fails   725 | E 0.638, 0.556, 0.555, kept 100 %
+jav: contrast of the firm blocks, 5/25/50/75/95 %: 0.198 0.304 0.448 0.692 1.185; of those where the default fails: 0.169 0.200 0.255 0.348 0.596
+   contrast   0.04 to 0.06  firm     61, default fails     0
+   contrast   0.06 to 0.08  firm    103, default fails     0
+   contrast   0.08 to 0.12  firm    175, default fails     0
+   contrast   0.12 to 0.16  firm    297, default fails     4
+   contrast   0.16 to 0.25  firm   3552, default fails    73 | E 0.542, 0.511, 0.511, kept 100 %
+   contrast   0.25 to 0.5   firm  13217, default fails    68 | E 0.541, 0.512, 0.512, kept 100 %
+   contrast    0.5 to 9     firm  13375, default fails    14 | E 0.546, 0.514, 0.514, kept 100 %
+   light        15 to 30    firm   2962, default fails     8 | E 0.546, 0.514, 0.514, kept 100 %
+   light        30 to 60    firm   7749, default fails    52 | E 0.544, 0.516, 0.516, kept 100 %
+   light        60 to 120   firm   8922, default fails    47 | E 0.528, 0.515, 0.515, kept 100 %
+   light       120 to 250   firm   6545, default fails    29 | E 0.542, 0.502, 0.502, kept 100 %
+   light       250 to 500   firm   2850, default fails    16 | E 0.544, 0.506, 0.506, kept 100 %
+   light       500 to 1e+09 firm   1756, default fails     7 | E 0.555, 0.521, 0.521, kept 100 %
+weevil: contrast of the firm blocks, 5/25/50/75/95 %: 0.180 0.281 0.394 0.566 0.935; of those where the default fails: 0.222 0.235 0.251 0.380 0.483
+   contrast   0.08 to 0.12  firm     52, default fails     0
+   contrast   0.12 to 0.16  firm    400, default fails     0
+   contrast   0.16 to 0.25  firm   2627, default fails     1
+   contrast   0.25 to 0.5   firm   8407, default fails     1
+   contrast    0.5 to 9     firm   5686, default fails     1
+   light        15 to 30    firm    265, default fails     0
+   light        30 to 60    firm    943, default fails     2
+   light        60 to 120   firm   1755, default fails     1
+   light       120 to 250   firm   2176, default fails     0
+   light       250 to 500   firm   3337, default fails     0
+   light       500 to 1e+09 firm   8697, default fails     0
+btf: contrast of the firm blocks, 5/25/50/75/95 %: 0.182 0.309 0.445 0.693 1.280; of those where the default fails: 0.186 0.226 0.280 0.362 1.190
+   contrast   0.04 to 0.06  firm     14, default fails     0
+   contrast   0.06 to 0.08  firm     88, default fails     0
+   contrast   0.08 to 0.12  firm    465, default fails     0
+   contrast   0.12 to 0.16  firm   1025, default fails     2
+   contrast   0.16 to 0.25  firm   4773, default fails    23 | E 0.544, 0.216, 0.213, kept 101 %
+   contrast   0.25 to 0.5   firm  20824, default fails    44 | E 0.560, 0.213, 0.217, kept 99 %
+   contrast    0.5 to 9     firm  20168, default fails    10 | E 0.612, 0.607, 0.607, kept 100 %
+   light        15 to 30    firm     40, default fails     0
+   light        30 to 60    firm    140, default fails     1
+   light        60 to 120   firm    457, default fails     2
+   light       120 to 250   firm   6898, default fails    47 | E 0.561, 0.209, 0.206, kept 101 %
+   light       250 to 500   firm   7449, default fails    19 | E 0.545, 0.223, 0.220, kept 101 %
+   light       500 to 1e+09 firm  32373, default fails    10 | E 0.562, 0.554, 0.554, kept 100 %
+close: contrast of the firm blocks, 5/25/50/75/95 %: 0.104 0.306 0.472 0.654 1.105; of those where the default fails: 0.095 0.165 0.255 0.368 0.508
+   contrast      0 to 0.03  firm      8, default fails     1
+   contrast   0.03 to 0.04  firm     23, default fails     1
+   contrast   0.04 to 0.06  firm     92, default fails     0
+   contrast   0.06 to 0.08  firm    137, default fails     0
+   contrast   0.08 to 0.12  firm    276, default fails     9 | E 0.557, 0.516, 0.524, kept 81 %
+   contrast   0.12 to 0.16  firm    294, default fails     9 | E 0.758, 0.534, 0.566, kept 85 %
+   contrast   0.16 to 0.25  firm    800, default fails    19 | E 0.621, 0.614, 0.487, kept 2029 %
+   contrast   0.25 to 0.5   firm   3103, default fails    39 | E 0.615, 0.609, 0.556, kept 920 %
+   contrast    0.5 to 9     firm   3977, default fails     5 | E 0.529, 0.522, 0.506, kept 310 %
+   light        30 to 60    firm     10, default fails     0
+   light        60 to 120   firm    147, default fails     0
+   light       120 to 250   firm    253, default fails     3
+   light       250 to 500   firm    645, default fails     6 | E 0.783, 0.466, 0.556, kept 72 %
+   light       500 to 1e+09 firm   7655, default fails    74 | E 0.612, 0.606, 0.543, kept 1171 %
+
+loose-st.py: the dark beetle's loose blocks.
+textured blocks where the default fails, in the rectangle: 1260; the rule's gain in E, sum 77.47; given up by the floor 8.19 (11 %)
+   the rule brighter than every near plane    426 blocks | gain 13.71, given up 6.59, of all that is given up 80 % | reference over the near planes by a tenth in 88 % | light, medians: default 31, rule 32, floor 29, brightest near plane 26, reference 65 DN
+   by a tenth                                 214 blocks | gain 4.54, given up 4.62, of all that is given up 56 % | reference over the near planes by a tenth in 98 % | light, medians: default 31, rule 32, floor 28, brightest near plane 23, reference 81 DN
+   by half                                     61 blocks | gain 1.63, given up 1.80, of all that is given up 22 % | reference over the near planes by a tenth in 98 % | light, medians: default 34, rule 36, floor 29, brightest near plane 20, reference 120 DN
+   not brighter than the near planes          834 blocks | gain 63.76, given up 1.60, of all that is given up 20 % | reference over the near planes by a tenth in 61 % | light, medians: default 28, rule 30, floor 30, brightest near plane 37, reference 58 DN

@@ -51,7 +51,11 @@ fn the_rule_reaches_the_picture_and_only_when_asked_for() {
     let off = render(&dir, "off", config(None)).unwrap();
     assert_eq!(off, render(&dir, "again", config(None)).unwrap());
     let on = config(Some(RelativeEvidence::reviewed()));
-    assert_ne!(off, render(&dir, "on", on).unwrap());
+    let on = render(&dir, "on", on).unwrap();
+    assert_ne!(off, on);
+    let floor = config(Some(RelativeEvidence::with_floor()));
+    let floor = render(&dir, "floor", floor).unwrap();
+    assert!(floor != off && floor != on);
 }
 
 #[test]
@@ -94,6 +98,13 @@ fn renders_the_rule_does_not_fold_are_refused() {
     assert!(region.contains("source-region repair"));
     let estimator = refused_backend(&dir, on);
     assert!(estimator.ends_with("it belongs to --merge pyramid"));
+    let mut opts = fixture_options(dir.join("floor.tiff"));
+    opts.pyramid = MergeConfig {
+        relative_evidence: Some(RelativeEvidence::with_floor()),
+        ..mean
+    };
+    let said = preflight(&opts, 3).unwrap_err().to_string();
+    assert!(said.contains("_EVIDENCE=relative-contrast is not possible"));
     let asked = [None, Some("off"), Some("on"), Some("shift")];
     assert_eq!(asked.map(temporal_guide), [false, false, true, true]);
     // Without the rule the same check stops nothing.
@@ -155,6 +166,9 @@ fn a_repair_across_the_setting_is_refused() {
         .unwrap_err()
         .to_string();
     assert!(said.contains("render.log"), "{said}");
+    // With the contrast floor the log is known for the rule's as well.
+    write_log(config(Some(RelativeEvidence::with_floor())));
+    original_without_rule(&photo, Some(&log)).unwrap_err();
     // A log of the preview alone does not say that the render had it.
     fs::write(&log, banner(on, for_pass(on, true)).unwrap()).unwrap();
     original_without_rule(&photo, Some(&log)).unwrap();
@@ -172,6 +186,12 @@ fn the_preview_folds_without_the_rule_and_the_log_says_so() {
          0.7 to 1.4 noise floors, 2 nodes an octave (STREHL_PYRAMID_COARSE_EVIDENCE, an experiment)"
     );
     assert!(line(true).starts_with("coarse evidence : off in this preview pass"));
+    let floor = config(Some(RelativeEvidence::with_floor()));
+    let line = |preview| banner(floor, for_pass(floor, preview)).unwrap();
+    assert!(line(false).contains(
+        "2 nodes an octave, no evidence under a contrast of 0.04, all of it over 0.08 (STREHL_"
+    ));
+    assert!(line(true).contains("=relative-contrast after it"));
     let off = config(None);
     assert_eq!(banner(off, for_pass(off, false)), None);
 }
@@ -189,6 +209,36 @@ fn the_record_names_the_rule_only_when_it_is_on() {
         .unwrap()
         .to_string();
     assert!(said.starts_with("relative, levels 2 to the base"));
+}
+
+/// A render with the rule, with its floor or without, first has the device tested
+/// on the rule, and one that fails there does not fold it: the render's log line
+/// says so and the CPU folds. Without the rule nothing more is asked.
+#[cfg(feature = "gpu")]
+#[test]
+fn a_render_with_the_rule_first_tests_the_device_on_it() {
+    use coarse_evidence::with_made_device;
+    assert!(
+        gpu_fold_requested().unwrap() == GpuFoldRequest::Auto,
+        "this test needs {GPU_FOLD_ENV} unset"
+    );
+    let domain = PyramidDomain::whole(PlaneGeometry {
+        width: 96,
+        height: 72,
+    });
+    for rule in [RelativeEvidence::with_floor(), RelativeEvidence::reviewed()] {
+        let (made, asked) =
+            with_made_device(|| BandWorker::for_route(domain, config(Some(rule)), false, None));
+        assert_eq!(asked, [DeviceTest::Fold, DeviceTest::Relative], "{rule}");
+        let (worker, line) = made.unwrap();
+        assert!(!worker.gpu_active(), "{rule}");
+        assert_eq!(
+            line, "off (auto: the device's self-test: the made device); CPU fold",
+            "{rule}"
+        );
+    }
+    let (said, asked) = with_made_device(|| gpu_self_test(false));
+    assert_eq!((said, asked), (Ok(()), vec![DeviceTest::Fold]));
 }
 
 #[test]

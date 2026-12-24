@@ -160,7 +160,7 @@ impl StackArgs {
         ensure!(self.exposure.is_finite(), "invalid exposure");
         ensure!(
             strehl_core::pyramid::coarse_evidence_default().is_none(),
-            "{}=relative is not possible here: session fusion does not fold with it",
+            "{} is not possible here: session fusion does not fold with it",
             strehl_core::pyramid::COARSE_EVIDENCE_ENV
         );
         self.resources.config()?;

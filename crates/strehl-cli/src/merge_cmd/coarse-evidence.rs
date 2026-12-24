@@ -1,6 +1,7 @@
 //! `STREHL_PYRAMID_COARSE_EVIDENCE=relative`: the fold's rule of relative
 //! evidence across planes (`strehl_core::evidence_slots`), as a render asks for
-//! it. An experiment, off by default.
+//! it; `relative-contrast` is the same rule with its contrast floor. An
+//! experiment, off by default.
 //!
 //! The stack command puts the rule into its merge configuration, so every merge
 //! of the render has it, those of later chunks and half-stacks too. This module
@@ -38,16 +39,47 @@ pub(crate) fn with_rule<R>(f: impl FnOnce() -> R) -> R {
     f()
 }
 
+#[cfg(all(test, feature = "gpu"))]
+thread_local! {
+    /// The device tests this thread has asked a made device for.
+    static MADE_DEVICE: std::cell::RefCell<Option<Vec<DeviceTest>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Run `f` on this thread with a made device in place of the real one: it folds
+/// as the CPU does, but not under the rule. Also the tests it was asked for.
+#[cfg(all(test, feature = "gpu"))]
+pub(super) fn with_made_device<R>(f: impl FnOnce() -> R) -> (R, Vec<DeviceTest>) {
+    MADE_DEVICE.with(|d| *d.borrow_mut() = Some(Vec::new()));
+    let said = f();
+    let asked = MADE_DEVICE.with(|d| d.borrow_mut().take());
+    (said, asked.expect("the made device"))
+}
+
+/// The made device's answer, `None` where the real one is to be tested.
+#[cfg(all(test, feature = "gpu"))]
+pub(super) fn made_device(test: DeviceTest) -> Option<std::result::Result<(), String>> {
+    MADE_DEVICE.with(|d| {
+        d.borrow_mut().as_mut().map(|asked| {
+            asked.push(test);
+            match test {
+                DeviceTest::Fold => Ok(()),
+                DeviceTest::Relative => Err("the made device".into()),
+            }
+        })
+    })
+}
+
 /// Stop a render the rule cannot fold, or does not yet: `bands` are the bands
 /// under the base. Nothing is ignored in silence.
 pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {
-    if opts.pyramid.relative_evidence.is_none() {
+    let Some(on) = opts.pyramid.relative_evidence else {
         if let Some(plan) = &opts.region_only {
             let log = std::env::var_os(REUSE_CA_ENV).filter(|v| !v.is_empty());
             original_without_rule(&plan.photo, log.as_ref().map(Path::new))?;
         }
         return Ok(());
-    }
+    };
     let planes = colour_carry::band_planes();
     let repairs = region_repair::Repairs::load(opts.region_recipe.as_deref())?;
     let why = if opts.backend != MergeBackend::Pyramid {
@@ -62,7 +94,7 @@ pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {
         BandMerge::relative_evidence_refusal(opts.pyramid, planes, bands)
     };
     match why {
-        Some(why) => anyhow::bail!("{ENV}=relative is not possible here: {why}"),
+        Some(why) => anyhow::bail!("{ENV}={} is not possible here: {why}", on.asked_as()),
         None => Ok(()),
     }
 }
@@ -90,8 +122,8 @@ pub(super) fn original_without_rule(photo: &Path, log: Option<&Path>) -> Result<
         };
         if String::from_utf8_lossy(&text).contains(says) {
             anyhow::bail!(
-                "the original was merged with {ENV}=relative ({} says so); a repair folds \
-                 without that rule and would not match it",
+                "the original was merged with {ENV}=relative or its like ({} says so); a repair \
+                 folds without that rule and would not match it",
                 path.display()
             );
         }
@@ -116,7 +148,10 @@ pub(super) fn banner(asked: MergeConfig, pass: MergeConfig) -> Option<String> {
     let on = asked.relative_evidence?;
     Some(match pass.relative_evidence {
         Some(_) => format!("coarse evidence : {on} ({ENV}, an experiment)"),
-        None => format!("coarse evidence : off in this preview pass ({ENV}=relative after it)"),
+        None => format!(
+            "coarse evidence : off in this preview pass ({ENV}={} after it)",
+            on.asked_as()
+        ),
     })
 }
 

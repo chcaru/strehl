@@ -81,7 +81,9 @@ mod observer;
 mod relative_evidence;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
-pub use relative_evidence::{COARSE_EVIDENCE_ENV, RelativeEvidence, coarse_evidence_default};
+pub use relative_evidence::{
+    COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV, RelativeEvidence, coarse_evidence_default,
+};
 
 #[cfg(feature = "temporal-energy")]
 #[path = "temporal-energy.rs"]
@@ -573,6 +575,12 @@ impl Pyramid {
 
     /// Decompose `src` into this pyramid, reusing its allocation.
     pub fn build(&mut self, src: &[f32], ws: &mut Workspace) {
+        self.build_shown(src, ws, |_| ());
+    }
+
+    /// [`Self::build`], which shows its levels to `shown` while those from 1 on
+    /// are still Gaussian. Level 0 is not written yet at that point.
+    fn build_shown(&mut self, src: &[f32], ws: &mut Workspace, shown: impl FnOnce(&[Vec<f32>])) {
         assert_eq!(
             src.len(),
             self.sizes[0].pixels(),
@@ -591,6 +599,7 @@ impl Pyramid {
             let (lo, hi) = self.data.split_at_mut(k);
             reduce(&lo[k - 1], self.sizes[k - 1], &mut hi[0], &mut ws.scratch);
         }
+        shown(&self.data);
         // Then the differences, **fine to coarse**, so that when level `k` is
         // differenced its source `k+1` is still a Gaussian. Running this the
         // other way round expands an already-differenced level and silently
@@ -3783,10 +3792,15 @@ impl BandMerge {
             ws_var,
             luma: luma_pyr,
             var: var_pyr,
+            chain,
             ..
         } = ws;
+        let floor = self
+            .relative
+            .as_ref()
+            .is_some_and(|r| r.on.contrast.is_some());
         rayon::join(
-            || luma_pyr.build(luma, ws_luma),
+            || luma_pyr.build_shown(luma, ws_luma, |levels| chain.keep_light(levels, floor)),
             || var_pyr.build_gaussian(variance, ws_var),
         );
         #[cfg(feature = "spatial-noise-floor")]
@@ -4161,7 +4175,7 @@ impl BandMerge {
                 observer.phase(FoldPhase::FoldStarted(k));
             }
             self.accumulate_level(k, planes, &mut ws.plane, w);
-            self.accumulate_relative(k, ws);
+            self.accumulate_relative(k, frame_beta, ws);
             if let Some(observer) = observer {
                 observer.phase(FoldPhase::FoldFinished(k));
             }
@@ -4217,7 +4231,7 @@ impl BandMerge {
             observer.phase(FoldPhase::FoldStarted(kb));
         }
         Self::accumulate_level(self, kb, planes, &mut ws.plane, &ws.coarse[..szb.pixels()]);
-        self.accumulate_relative(kb, ws);
+        self.accumulate_relative(kb, frame_beta, ws);
         if let Some(observer) = observer {
             observer.phase(FoldPhase::FoldFinished(kb));
         }
@@ -4295,7 +4309,12 @@ impl BandMerge {
 
     /// Relative evidence at level `k`, after [`Self::accumulate_level`]: the
     /// same weight and coefficients once more, kept apart by evidence.
-    fn accumulate_relative(&mut self, k: usize, ws: &mut FrameWorkspace) {
+    fn accumulate_relative(
+        &mut self,
+        k: usize,
+        frame_beta: Option<&[f32]>,
+        ws: &mut FrameWorkspace,
+    ) {
         let Some(relative) = &mut self.relative else {
             return;
         };
@@ -4306,7 +4325,13 @@ impl BandMerge {
         let px = self.sizes[k].pixels();
         let w = if k == base { &ws.coarse } else { &ws.weight };
         let bands: Vec<&[f32]> = ws.plane.pyramids.iter().map(|p| p.level(k)).collect();
-        relative.add(k, ws.chain.at(self.sizes[k]), &w[..px], &bands);
+        let own = relative_evidence::Own {
+            light: ws.chain.light(k),
+            variance: ws.var.level(k),
+            beta: Self::beta_for(&self.gain, frame_beta, 0),
+            unit_min: noise_unit_min(),
+        };
+        relative.add(k, ws.chain.at(self.sizes[k]), own, &w[..px], &bands);
         if k < base {
             ws.chain.step(k, &self.sizes, &mut ws.smooth_scratch);
         }
@@ -6533,15 +6558,44 @@ mod environment_tests {
         assert_eq!(platform_weight_math_from(set("platform")), Ok(true));
         assert_eq!(platform_weight_math_from(set("portable")), Ok(false));
         let coarse = relative_evidence::coarse_evidence_from;
-        assert_eq!(coarse(unset()), Ok(None));
-        assert_eq!(coarse(set("off")), Ok(None));
+        assert_eq!(coarse(unset(), unset()), Ok(None));
+        assert_eq!(coarse(set("off"), unset()), Ok(None));
         let reviewed = RelativeEvidence::reviewed();
-        assert_eq!(coarse(set(" relative ")), Ok(Some(reviewed)));
+        assert_eq!(coarse(set(" relative "), unset()), Ok(Some(reviewed)));
+        let floor = || set("relative-contrast");
+        let asked = Ok(Some(RelativeEvidence::with_floor()));
+        assert_eq!(coarse(floor(), unset()), asked);
+        assert_eq!(coarse(floor(), set("0.04, 0.08")), asked);
+        let other = coarse(floor(), set("0.03,0.06")).unwrap().unwrap();
+        assert_ne!(Ok(Some(other)), asked);
+        assert_eq!(other.contrast.unwrap().numbers(), [0.03, 0.06]);
+        assert_eq!(reviewed.contrast, None);
+        // The floor's numbers are refused where nothing would read them.
+        for (switch, numbers) in [
+            (unset(), "0.04,0.08"),
+            (set("off"), "0.04,0.08"),
+            (set("relative"), "0.04,0.08"),
+            (floor(), ""),
+            (floor(), "0.04"),
+            (floor(), "0.08,0.04"),
+            (floor(), "0.04,0.04"),
+            (floor(), "0.04,0.06,0.08"),
+            (floor(), "-0.01,0.04"),
+            (floor(), "nan,0.04"),
+            (floor(), "0.04,inf"),
+        ] {
+            let why = coarse(switch, set(numbers)).expect_err(numbers);
+            assert!(why.starts_with(COARSE_EVIDENCE_CONTRAST_ENV), "{why}");
+        }
         // A typo is an error naming the switch, not a default.
         for (err, name) in [
-            (coarse(set("relativ")).err(), COARSE_EVIDENCE_ENV),
-            (coarse(set("")).err(), COARSE_EVIDENCE_ENV),
-            (coarse(set("on")).err(), COARSE_EVIDENCE_ENV),
+            (coarse(set("relativ"), unset()).err(), COARSE_EVIDENCE_ENV),
+            (coarse(set(""), unset()).err(), COARSE_EVIDENCE_ENV),
+            (coarse(set("on"), unset()).err(), COARSE_EVIDENCE_ENV),
+            (
+                coarse(set("relative-contrast2"), unset()).err(),
+                COARSE_EVIDENCE_ENV,
+            ),
             (weight_dump_from(set("  ")).err(), WEIGHT_DUMP_ENV),
             (mean_coarse_from(set("two")).err(), MEAN_COARSE_ENV),
             (mean_coarse_from(set("17")).err(), MEAN_COARSE_ENV),

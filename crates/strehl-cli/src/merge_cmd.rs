@@ -5869,11 +5869,31 @@ enum GpuFoldRequest {
 fn gpu_self_test(relative: bool) -> std::result::Result<(), String> {
     let dir = align_cmd::cache_root().join("gpu");
     strehl_gpu::set_pipeline_cache_dir(dir.clone());
-    strehl_gpu::self_test(Some(&dir))?;
+    device_test(DeviceTest::Fold, &dir)?;
     if relative {
-        strehl_gpu::self_test_relative(Some(&dir))?;
+        device_test(DeviceTest::Relative, &dir)?;
     }
     Ok(())
+}
+
+/// One of the tests [`gpu_self_test`] asks for.
+#[cfg(feature = "gpu")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DeviceTest {
+    Fold,
+    Relative,
+}
+
+#[cfg(feature = "gpu")]
+fn device_test(test: DeviceTest, dir: &Path) -> std::result::Result<(), String> {
+    #[cfg(test)]
+    if let Some(answer) = coarse_evidence::made_device(test) {
+        return answer;
+    }
+    match test {
+        DeviceTest::Fold => strehl_gpu::self_test(Some(dir)),
+        DeviceTest::Relative => strehl_gpu::self_test_relative(Some(dir)),
+    }
 }
 
 #[cfg(not(feature = "gpu"))]

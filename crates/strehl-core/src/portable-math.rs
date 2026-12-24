@@ -295,7 +295,7 @@ fn recip_f32(d: f32) -> f32 {
 /// `sqrt(x)` for `x > 0` as `x * rsqrt(x)`: a bit-pattern seed and three
 /// Newton steps.
 #[inline]
-fn sqrt_f32(x: f32) -> f32 {
+pub(crate) fn sqrt_f32(x: f32) -> f32 {
     let mut y = f32::from_bits(0x5F37_59DFu32.wrapping_sub(x.to_bits() >> 1));
     for _ in 0..3 {
         y = y * (1.5 - 0.5 * x * y * y);

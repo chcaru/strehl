@@ -1,0 +1,48 @@
+Written on 2026-12-23 before a line of the floor was built and before any render of this lane. The replay's figures of the
+review (qf-hazerule.md of the reviews, section 10) were known, and so were the two scales of the weevil that an earlier floor cut.
+
+The floor: a plane whose finest detail is under 4 % of its own light gives the rule no evidence, over 8 % all of it, a straight
+ramp between. Finest detail and light are taken at the level in hand, the noise taken off, as in the replay.
+Arms: default (the switch unset), rule (`relative`), floor (the rule with the floor). All figures are on finished masters,
+after the restoration, device fold. "Kept" means: of what the rule does against the default.
+
+THE FLOOR FAILS IF ONE OF THESE HAPPENS
+
+F1 Gain. Firm blocks where the default fails (whole.py, firm.py: E over 0.5): the floor keeps under 90 % of the rule's fall in E,
+   or of its fall in light off, on the new beetle, the dragonfly, the green-gold scarab or the green scarab.
+   Or: more than 10 firm blocks of a subject fail with the floor that fail neither with the rule nor by default.
+F2 False patches. The new beetle, the reviewer's rectangle, his count of blocks (over 1.5 times the brightest near plane and by over
+   10 DN, not false in the default): the floor leaves more than 30 % of the rule's new ones. Or the worst patch (4431, 3248)
+   keeps more than half of the light the rule adds to the default.
+F3 Discs. At one of the dragonfly's three discs the ring is further from its own plane's light than with the rule, by over 0.03.
+F4 Small real things. One of the weevil's two scales (6280,1064 and 6108,1118) has under 0.90 of the light it has with the rule or in
+   the default, whichever is less. THIS STOPS THE LANE. Also: of the real things the earlier lane and its review
+   sorted by eye (51 on four stacks, 8 on three), more than 5 % lose over 10 % of the light they have with the rule, or
+   one loses over 30 %.
+F5 Faint texture. Among the firm blocks whose captured detail is under 8 % of their light, over 1 % end worse in E by 0.1 than with the
+   rule; on any subject, the weevil and the green-gold scarab above all. Or, of such blocks where the default fails,
+   the floor keeps under 70 % of the rule's gain.
+F6 Ground. The floor lights a shape on black, over 12 px from lit parts and over 0.02 nits, that the rule does not have and no
+   captured plane shows.
+F7 The number. On a subject it was not chosen on (the butterfly; the close-up of night 11 as a second one) F1, F5 or
+   F6 is broken. And 3 to 6 % and 5 to 10 % must hold F1 and F2 too where they are tried; if they do not, the number is a
+   lucky one.
+
+NOT A FAILURE, BUT TO BE SAID
+The yellow patch of the first jewel beetle (2134,1046): the replay says it stays.
+Patches that the default has as well.
+
+GUESSES, SO THAT THEY CAN BE WRONG
+a. The weevil's scales keep their light: there today's weight at levels 0 and 1 chose the earlier floor's victims, and this floor
+   leaves those levels alone.
+b. The green-gold scarab is the subject that suffers first: a third to a half of its held skin has little contrast.
+c. After the restoration the count of false blocks is a little larger than in the replay, because the restoration sharpens edges of patches.
+d. The noise model is not what the number should follow; the discs stand far over their noise.
+
+WHAT MUST MAKE THE MEASURES FAIL
+F1, F5: the default's master shifted by one px, blurred, and with 1.1 times the light (whole.py does it by itself).
+F2: the rule's own master in the floor's place must read 100 %.
+F4: the rule's master with the places of the scales darkened by 15 % must be found; and the same measure on the earlier floor's replay
+   gives 0.41 and 0.60 again.
+F6: planted discs (ground.py does it by itself).
+Bits: every broken version of the floor in either fold must fail a test.

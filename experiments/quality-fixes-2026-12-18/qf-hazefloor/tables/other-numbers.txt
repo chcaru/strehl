@@ -1,0 +1,103 @@
+Other numbers: f3 is 3 and 6 %, f6 is 6 and 12 %.
+
+f3-st
+st: textured 33113, firm 22262, of these faint (detail under 8 % of the light) 23
+   firm, default fails        317 blocks | E default 0.644, rule 0.269, floor 0.269, kept 100 % | light off 30.6, 3.2, 3.2 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+     of these faint         0 blocks
+     of these not faint       317 blocks | E default 0.644, rule 0.269, floor 0.269, kept 100 % | light off 30.6, 3.2, 3.2 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm, all                22262 blocks | E default 0.181, rule 0.180, floor 0.180, kept 98 % | light off 1.8, 1.5, 1.5 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm and faint, all         23 blocks | E default 0.240, rule 0.228, floor 0.229, kept 95 % | light off 0.6, 0.3, 0.3 %, kept 96 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm blocks that fail: default 317, rule 24, floor 24; new with the rule 4, new with the floor 4, failing with the floor alone 0
+   floor worst against the rule (E default, rule, floor): 4080,464 (0.44, 0.38, 0.42); 8528,1904 (0.20, 0.18, 0.20); 80,4048 (0.18, 0.17, 0.18); 6384,6032 (0.15, 0.13, 0.14); 8880,4592 (0.24, 0.24, 0.24); 6288,4336 (0.47, 0.54, 0.54)
+   floor best against the rule (E default, rule, floor): 5264,2960 (0.33, 0.23, 0.20); 3312,1904 (0.80, 0.40, 0.38); 6928,3984 (0.34, 0.34, 0.32); 4528,3248 (0.23, 0.26, 0.24); 6256,3856 (0.32, 0.24, 0.23); 6256,2352 (0.28, 0.27, 0.26)
+   false blocks at 3584,1280 (5632 blocks inside): default 171, rule 178, floor 71 | new: rule 83, floor 14, with the floor alone 0 | brightest false block 130, 255, 141 DN
+   false blocks at 0,1792 (2080 blocks inside): default 1, rule 0, floor 0 | new: rule 0, floor 0, with the floor alone 0 | brightest false block 73, 0, 0 DN
+   place 4431,3248: default 24, rule 334, floor 138 DN; sharp plane 118, all planes 31 to 1201; the floor keeps 37 % of what the rule adds
+   place 5775,2576: default 78, rule 167, floor 178 DN; sharp plane 381, all planes 29 to 772; the floor keeps 112 % of what the rule adds
+   place 4239,3088: default 21, rule 48, floor 37 DN; sharp plane 297, all planes 21 to 311; the floor keeps 59 % of what the rule adds
+   place 4655,1776: default 15, rule 40, floor 32 DN; sharp plane 114, all planes 18 to 114; the floor keeps 68 % of what the rule adds
+   place 6559,3552: default 9, rule 46, floor 16 DN; sharp plane 237, all planes 11 to 236; the floor keeps 21 % of what the rule adds
+   place 6350,3750: default 137, rule 53, floor 51 DN; sharp plane 50, all planes 36 to 488; the floor keeps 102 % of what the rule adds
+
+f6-st
+st: textured 33113, firm 22262, of these faint (detail under 8 % of the light) 23
+   firm, default fails        317 blocks | E default 0.644, rule 0.269, floor 0.269, kept 100 % | light off 30.6, 3.2, 3.2 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+     of these faint         0 blocks
+     of these not faint       317 blocks | E default 0.644, rule 0.269, floor 0.269, kept 100 % | light off 30.6, 3.2, 3.2 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm, all                22262 blocks | E default 0.181, rule 0.180, floor 0.180, kept 97 % | light off 1.8, 1.5, 1.5 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm and faint, all         23 blocks | E default 0.240, rule 0.228, floor 0.241, kept -4 % | light off 0.6, 0.3, 0.5 %, kept 56 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm blocks that fail: default 317, rule 24, floor 24; new with the rule 4, new with the floor 4, failing with the floor alone 0
+   floor worst against the rule (E default, rule, floor): 8304,2096 (0.48, 0.33, 0.42); 4080,464 (0.44, 0.38, 0.43); 9040,1904 (0.26, 0.22, 0.25); 8528,1904 (0.20, 0.18, 0.20); 5808,3920 (0.23, 0.23, 0.24); 6928,3760 (0.30, 0.27, 0.28)
+   floor best against the rule (E default, rule, floor): 6384,80 (0.35, 0.31, 0.22); 3632,4848 (0.34, 0.32, 0.29); 3312,1904 (0.80, 0.40, 0.37); 5264,2960 (0.33, 0.23, 0.20); 6928,3984 (0.34, 0.34, 0.32); 6384,6032 (0.15, 0.13, 0.12)
+   false blocks at 3584,1280 (5632 blocks inside): default 171, rule 178, floor 67 | new: rule 83, floor 11, with the floor alone 0 | brightest false block 130, 255, 101 DN
+   false blocks at 0,1792 (2080 blocks inside): default 1, rule 0, floor 0 | new: rule 0, floor 0, with the floor alone 0 | brightest false block 73, 0, 0 DN
+   place 4431,3248: default 24, rule 334, floor 134 DN; sharp plane 118, all planes 31 to 1201; the floor keeps 35 % of what the rule adds
+   place 5775,2576: default 78, rule 167, floor 87 DN; sharp plane 381, all planes 29 to 772; the floor keeps 10 % of what the rule adds
+   place 4239,3088: default 21, rule 48, floor 37 DN; sharp plane 297, all planes 21 to 311; the floor keeps 59 % of what the rule adds
+   place 4655,1776: default 15, rule 40, floor 27 DN; sharp plane 114, all planes 18 to 114; the floor keeps 49 % of what the rule adds
+   place 6559,3552: default 9, rule 46, floor 16 DN; sharp plane 237, all planes 11 to 236; the floor keeps 21 % of what the rule adds
+   place 6350,3750: default 137, rule 53, floor 51 DN; sharp plane 50, all planes 36 to 488; the floor keeps 102 % of what the rule adds
+
+f6-ggs
+ggs: textured 13358, firm 11303, of these faint (detail under 8 % of the light) 1030
+   firm, default fails        233 blocks | E default 0.630, rule 0.266, floor 0.265, kept 100 % | light off 14.8, 2.5, 2.4 %, kept 101 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 1
+     of these faint            36 blocks | E default 0.613, rule 0.324, floor 0.323, kept 100 % | light off 10.0, 2.2, 2.4 %, kept 98 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+     of these not faint       197 blocks | E default 0.638, rule 0.257, floor 0.256, kept 100 % | light off 16.4, 2.5, 2.4 %, kept 101 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 1
+   firm, all                11303 blocks | E default 0.196, rule 0.192, floor 0.192, kept 100 % | light off 1.2, 1.2, 1.2 %, kept 52 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 1
+   firm and faint, all       1030 blocks | E default 0.328, rule 0.324, floor 0.325, kept 95 % | light off 0.9, 1.1, 1.1 %, kept 113 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm blocks that fail: default 233, rule 21, floor 19; new with the rule 2, new with the floor 2, failing with the floor alone 0
+   floor worst against the rule (E default, rule, floor): 3408,3856 (0.37, 0.25, 0.31); 5360,4400 (0.43, 0.29, 0.34); 3984,4656 (0.42, 0.22, 0.25); 3312,3600 (0.19, 0.16, 0.19); 5584,5104 (0.81, 0.29, 0.32); 6832,2928 (0.33, 0.29, 0.32)
+   floor best against the rule (E default, rule, floor): 5264,5040 (0.78, 0.50, 0.38); 5392,4304 (0.25, 0.36, 0.32); 5040,4432 (0.86, 0.33, 0.29); 5520,4752 (0.76, 0.21, 0.18); 4784,4560 (0.73, 0.38, 0.36); 4816,4304 (0.38, 0.29, 0.26)
+
+f3-btf
+btf: textured 50884, firm 47357, of these faint (detail under 8 % of the light) 102
+   firm, default fails         79 blocks | E default 0.559, rule 0.224, floor 0.229, kept 98 % | light off 18.3, 2.9, 2.8 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+     of these faint         0 blocks
+     of these not faint        79 blocks | E default 0.559, rule 0.224, floor 0.229, kept 98 % | light off 18.3, 2.9, 2.8 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm, all                47357 blocks | E default 0.168, rule 0.168, floor 0.168, kept 101 % | light off 1.4, 1.2, 1.2 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm and faint, all        102 blocks | E default 0.204, rule 0.205, floor 0.205, kept 188 % | light off 0.4, 0.4, 0.5 %, kept 129 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm blocks that fail: default 79, rule 15, floor 15; new with the rule 2, new with the floor 2, failing with the floor alone 0
+   floor worst against the rule (E default, rule, floor): 80,2672 (0.81, 0.21, 0.24); 4656,2416 (0.19, 0.20, 0.22); 6064,1232 (0.28, 0.20, 0.21); 4656,688 (0.30, 0.22, 0.23); 7920,2704 (0.23, 0.20, 0.20); 5264,2768 (0.40, 0.17, 0.18)
+   floor best against the rule (E default, rule, floor): 1776,48 (0.29, 0.25, 0.20); 2672,1392 (0.54, 0.30, 0.27); 2096,208 (0.29, 0.13, 0.11); 6992,112 (0.44, 0.24, 0.22); 4976,5424 (0.31, 0.30, 0.28); 2192,720 (0.55, 0.22, 0.20)
+
+f6-btf
+btf: textured 50884, firm 47357, of these faint (detail under 8 % of the light) 102
+   firm, default fails         79 blocks | E default 0.559, rule 0.224, floor 0.230, kept 98 % | light off 18.3, 2.9, 3.1 %, kept 99 % | floor worse than the rule by 0.1 of E: 1 (1.27 %), better 1
+     of these faint         0 blocks
+     of these not faint        79 blocks | E default 0.559, rule 0.224, floor 0.230, kept 98 % | light off 18.3, 2.9, 3.1 %, kept 99 % | floor worse than the rule by 0.1 of E: 1 (1.27 %), better 1
+   firm, all                47357 blocks | E default 0.168, rule 0.168, floor 0.167, kept 113 % | light off 1.4, 1.2, 1.2 %, kept 104 % | floor worse than the rule by 0.1 of E: 1 (0.00 %), better 1
+   firm and faint, all        102 blocks | E default 0.204, rule 0.205, floor 0.205, kept 148 % | light off 0.4, 0.4, 0.4 %, kept 90 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm blocks that fail: default 79, rule 15, floor 15; new with the rule 2, new with the floor 2, failing with the floor alone 0
+   floor worst against the rule (E default, rule, floor): 656,1168 (0.61, 0.19, 0.34); 80,2672 (0.81, 0.21, 0.25); 8304,3472 (0.24, 0.27, 0.29); 784,3792 (0.11, 0.12, 0.14); 976,720 (0.14, 0.13, 0.15); 7088,48 (0.43, 0.19, 0.20)
+   floor best against the rule (E default, rule, floor): 7952,1104 (0.59, 0.34, 0.24); 48,3888 (0.30, 0.33, 0.25); 2032,3632 (0.25, 0.22, 0.16); 1776,48 (0.29, 0.25, 0.19); 6032,4944 (0.23, 0.22, 0.17); 1040,272 (0.30, 0.26, 0.21)
+
+f3-weevil
+weevil: textured 19040, firm 17173, of these faint (detail under 8 % of the light) 1
+   firm, default fails      3 blocks
+     of these faint         0 blocks
+     of these not faint     3 blocks
+   firm, all                17173 blocks | E default 0.132, rule 0.132, floor 0.132, kept 100 % | light off 0.5, 0.5, 0.5 %, kept 100 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm and faint, all      1 blocks
+   firm blocks that fail: default 3, rule 0, floor 0; new with the rule 0, new with the floor 0, failing with the floor alone 0
+   floor worst against the rule (E default, rule, floor): 7536,2096 (0.10, 0.10, 0.10); 1904,5744 (0.08, 0.07, 0.07); 4240,2256 (0.24, 0.24, 0.24); 3248,5904 (0.15, 0.15, 0.15); 2448,5136 (0.17, 0.17, 0.17); 5680,4912 (0.15, 0.15, 0.15)
+   floor best against the rule (E default, rule, floor): 7056,1904 (0.27, 0.12, 0.11); 4560,4944 (0.28, 0.18, 0.18); 2352,4304 (0.30, 0.24, 0.24); 1232,4432 (0.43, 0.16, 0.16); 5776,3312 (0.28, 0.25, 0.25); 2032,5776 (0.19, 0.19, 0.19)
+   place 5050,3342: default 273, rule 276, floor 276 DN; sharp plane 286, all planes 162 to 767; the floor keeps 102 % of what the rule adds
+   place 5300,2980: default 374, rule 375, floor 375 DN; sharp plane 381, all planes 229 to 742; the floor keeps 104 % of what the rule adds
+
+f6-weevil
+weevil: textured 19040, firm 17173, of these faint (detail under 8 % of the light) 1
+   firm, default fails      3 blocks
+     of these faint         0 blocks
+     of these not faint     3 blocks
+   firm, all                17173 blocks | E default 0.132, rule 0.132, floor 0.132, kept 30 % | light off 0.5, 0.5, 0.5 %, kept 22 % | floor worse than the rule by 0.1 of E: 0 (0.00 %), better 0
+   firm and faint, all      1 blocks
+   firm blocks that fail: default 3, rule 0, floor 0; new with the rule 0, new with the floor 0, failing with the floor alone 0
+   floor worst against the rule (E default, rule, floor): 4304,2192 (0.17, 0.17, 0.18); 1904,5744 (0.08, 0.07, 0.08); 5680,4304 (0.18, 0.18, 0.18); 5520,3248 (0.19, 0.20, 0.21); 560,4912 (0.24, 0.24, 0.24); 2960,2928 (0.09, 0.08, 0.09)
+   floor best against the rule (E default, rule, floor): 5744,4240 (0.34, 0.33, 0.31); 7056,1904 (0.27, 0.12, 0.11); 3344,2736 (0.19, 0.18, 0.17); 4560,4944 (0.28, 0.18, 0.18); 4144,5616 (0.10, 0.10, 0.10); 4464,5328 (0.17, 0.15, 0.15)
+   place 5050,3342: default 273, rule 276, floor 276 DN; sharp plane 286, all planes 162 to 767; the floor keeps 103 % of what the rule adds
+   place 5300,2980: default 374, rule 375, floor 375 DN; sharp plane 381, all planes 229 to 742; the floor keeps 105 % of what the rule adds
+
+one-arm.py, the scarab:
+ggs f-ggs: firm, default fails 233 | E 0.630, 0.266, 0.266, kept 100 % | faint 36: 0.613, 0.324, 0.324 | firm blocks worse than the rule by 0.1: 0, failing with this arm alone 0 | greatest difference from the known npz 0
+ggs f3-ggs: firm, default fails 233 | E 0.630, 0.266, 0.265, kept 100 % | faint 36: 0.613, 0.324, 0.324 | firm blocks worse than the rule by 0.1: 0, failing with this arm alone 0 | greatest difference from the known npz 0.16
+ggs f6-ggs: firm, default fails 233 | E 0.630, 0.266, 0.265, kept 100 % | faint 36: 0.613, 0.324, 0.323 | firm blocks worse than the rule by 0.1: 0, failing with this arm alone 0 | greatest difference from the known npz 0.2
