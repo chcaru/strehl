@@ -1,0 +1,9 @@
+cy-w0 blur 2                       kept median 0.39, 5 to 95 % 0.31 0.48, alike 0.79
+cy-w0 blur 3                       kept median 0.18, 5 to 95 % 0.13 0.26, alike 0.58
+cy-w0 blur 4                       kept median 0.08, 5 to 95 % 0.05 0.14, alike 0.39
+cy-w0 noise 20 % on the 6 px mean  kept median 0.02, 5 to 95 % -0.02 0.07, alike 0.04
+be-w0 blur 2                       kept median 0.43, 5 to 95 % 0.35 0.57, alike 0.82
+be-w0 blur 3                       kept median 0.22, 5 to 95 % 0.16 0.35, alike 0.62
+be-w0 blur 4                       kept median 0.11, 5 to 95 % 0.07 0.20, alike 0.44
+be-w0 noise 20 % on the 6 px mean  kept median 0.03, 5 to 95 % -0.01 0.08, alike 0.06
+ground, engine, Cyphogastra: 235511 px; today median 4.1, 99 % 27.2; haze rule 4.4, 29.3

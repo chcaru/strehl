@@ -1,0 +1,9 @@
+beF whole window: at the least, red green blue 0.319 0.519 0.392; at the greatest 0.000
+F1   3800,3130 pair 99 r 0.87 | at the least 0.00 0.12 0.03, greatest 0.00 | the least is on a plane within 4 of the pair 0.66 | plane A itself is the least 0.21 0.19 | kept 0.35 | fold light over A 5.24, least of near ten over A 0.80
+      red over green: plane A 0.50, fold 0.27 | took  
+F2   2080,2850 pair 86 r 0.84 | at the least 0.00 0.00 0.00, greatest 0.00 | the least is on a plane within 4 of the pair 0.54 | plane A itself is the least 0.18 0.13 | kept 0.20 | fold light over A 6.76, least of near ten over A 0.71
+      red over green: plane A 0.43, fold 0.25 | took  
+F3   2505,2850 pair 93 r 0.93 | at the least 0.00 0.00 0.00, greatest 0.00 | the least is on a plane within 4 of the pair 0.59 | plane A itself is the least 0.18 0.18 | kept 0.32 | fold light over A 4.04, least of near ten over A 0.78
+      red over green: plane A 0.44, fold 0.29 | took  
+F4   2980,3230 pair 100 r 0.97 | at the least 0.92 0.95 0.94, greatest 0.00 | the least is on a plane within 4 of the pair 0.73 | plane A itself is the least 0.20 0.28 | kept 0.40 | fold light over A 0.86, least of near ten over A 0.86
+      red over green: plane A 0.38, fold 0.32 | took  

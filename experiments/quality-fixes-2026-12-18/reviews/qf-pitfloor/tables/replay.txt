@@ -1,0 +1,27 @@
+cyA      DN: median 0.012, 90 % 0.73, 99 % 3.6, 99.9 % 7.9, worst 14 at upright (3794, 4461) where the engine has 21014 | over 5 % of the light: 0.057 of px, over 20 %: 0.0161
+      64 px cells with over a tenth of the px off by over 5 %: 0.114; rows that hold them (upright x): [3344, 3408, 3472, 3536, 3600, 3664, 3728, 3792, 3856, 4368, 4432, 4496]
+      P1: median off 0.000, worst 0.59 DN, of 186; share off by over 5 % 0.000
+      P2: median off 0.000, worst 0.17 DN, of 116; share off by over 5 % 0.000
+      P3: median off 0.000, worst 0.72 DN, of 84; share off by over 5 % 0.000
+      F2: median off 0.000, worst 0.02 DN, of 91; share off by over 5 % 0.000
+      F3: median off 0.000, worst 0.02 DN, of 41; share off by over 5 % 0.000
+cyB      DN: median 0.028, 90 % 0.68, 99 % 4.2, 99.9 % 18.7, worst 22 at upright (2661, 6022) where the engine has 24904 | over 5 % of the light: 0.000 of px, over 20 %: 0.0000
+      64 px cells with over a tenth of the px off by over 5 %: 0.003; rows that hold them (upright x): [2640]
+      F1: median off 0.000, worst 0.05 DN, of 80; share off by over 5 % 0.000
+beP      DN: median 0.013, 90 % 0.54, 99 % 3.5, 99.9 % 10.9, worst 54 at upright (4186, 3834) where the engine has 52756 | over 5 % of the light: 0.022 of px, over 20 %: 0.0006
+      64 px cells with over a tenth of the px off by over 5 %: 0.066; rows that hold them (upright x): [4176, 4240, 4560, 4624, 4688, 4752, 4816, 4880, 5072, 5136, 5264, 5520]
+      P1: median off 0.000, worst 0.00 DN, of 151; share off by over 5 % 0.000
+      P2: median off 0.000, worst 6.76 DN, of 141; share off by over 5 % 0.000
+beF      DN: median 0.005, 90 % 25.91, 99 % 326.1, 99.9 % 713.7, worst 1142 at upright (2652, 3789) where the engine has 88 | over 5 % of the light: 0.186 of px, over 20 %: 0.1415
+      64 px cells with over a tenth of the px off by over 5 %: 0.264; rows that hold them (upright x): [1616, 1680, 1744, 1808, 2000, 2064, 2128, 2192, 2256, 2320, 2384, 2448, 2512, 2576, 2640, 2704, 2768, 2832, 2896, 2960, 3024, 3088, 3152, 3216, 3280, 3344, 3408, 3472, 3856, 3920]
+      F1: median off 0.104, worst 0.18 DN, of 52; share off by over 5 % 0.000
+      F2: median off 0.004, worst 0.03 DN, of 47; share off by over 5 % 0.000
+      F3: median off 0.006, worst 0.05 DN, of 36; share off by over 5 % 0.000
+      F4: median off 0.000, worst 3.05 DN, of 25; share off by over 5 % 0.000
+cyA haze DN: median 0.040, 90 % 0.66, 99 % 10.2, 99.9 % 45.0, worst 216 at upright (3936, 4126) where the engine has 15737 | over 5 % of the light: 0.036 of px, over 20 %: 0.0001
+      64 px cells with over a tenth of the px off by over 5 %: 0.066; rows that hold them (upright x): [4240, 4368, 4432, 4496]
+      P1: median off 0.000, worst 4.98 DN, of 184; share off by over 5 % 0.000
+      P2: median off 0.000, worst 5.13 DN, of 116; share off by over 5 % 0.000
+      P3: median off 0.000, worst 0.78 DN, of 85; share off by over 5 % 0.000
+      F2: median off 0.054, worst 3.63 DN, of 108; share off by over 5 % 0.000
+      F3: median off 0.000, worst 5.47 DN, of 43; share off by over 5 % 0.006

@@ -1,0 +1,40 @@
+ring: px | today: median, mean | for relative, contrast: mean change, change at 99 % and 1 % of px, share up / down by over 1 DN, %, by over 5 DN, % | share over 8 DN today, relative, contrast, %
+ -60 to   -40    695655 |  49.90 116.73 | +0.417 +13.19 -7.71; 7.41/5.79 2.29/1.52 | +0.399 +13.06 -8.18; 7.42/5.90 2.29/1.61 | 86.70 86.65 86.58
+ -40 to   -30    354151 |  41.43  76.23 | +0.242 +10.17 -5.05; 5.58/5.03 1.87/1.01 | +0.215 +10.12 -6.10; 5.51/5.27 1.80/1.15 | 87.13 87.16 87.11
+ -30 to   -20    357708 |  13.15  25.58 | +0.120 +7.85 -3.80; 4.95/6.03 1.53/0.76 | +0.110 +8.04 -4.30; 4.95/6.23 1.52/0.86 | 71.30 70.79 70.77
+ -20 to   -10    357221 |   6.78  10.86 | -0.019 +3.28 -3.58; 2.71/4.06 0.69/0.70 | -0.025 +3.66 -4.21; 2.98/4.33 0.73/0.85 | 33.18 32.32 32.31
+ -10 to     0    343822 |   5.23   7.54 | -0.051 +0.90 -2.01; 0.90/1.90 0.22/0.48 | -0.059 +1.12 -2.42; 1.11/2.14 0.26/0.55 | 15.14 15.13 15.16
+   0 to    10    377225 |   4.79   6.22 | -0.032 +0.37 -1.09; 0.34/1.22 0.09/0.13 | -0.027 +0.46 -1.10; 0.48/1.26 0.12/0.16 | 10.75 10.64 10.73
+  10 to    20    331400 |   4.38   5.06 | -0.025 +0.15 -0.51; 0.11/0.38 0.00/0.07 | -0.020 +0.21 -0.47; 0.33/0.43 0.01/0.08 | 6.44 6.37 6.46
+  20 to    30    321450 |   3.90   4.55 | -0.019 +0.12 -0.34; 0.04/0.17 0.00/0.06 | -0.014 +0.15 -0.34; 0.29/0.19 0.00/0.07 | 3.87 3.82 3.86
+  30 to    60    922489 |   3.81   4.06 | -0.011 +0.10 -0.24; 0.00/0.13 0.00/0.01 | -0.008 +0.13 -0.24; 0.12/0.13 0.00/0.01 | 2.11 2.07 2.07
+  60 to   150   2419602 |   3.34   3.56 | -0.005 +0.08 -0.16; 0.00/0.07 0.00/0.00 | -0.005 +0.08 -0.16; 0.01/0.07 0.00/0.00 | 0.66 0.65 0.65
+ 150 to   400   4902448 |   4.45   4.31 | -0.005 +0.04 -0.13; 0.00/0.00 0.00/0.00 | -0.005 +0.04 -0.13; 0.00/0.00 0.00/0.00 | 0.12 0.12 0.12
+ 400 to 60000   9457191 |   4.85   4.89 | -0.000 +0.00 -0.01; 0.00/0.00 0.00/0.00 | -0.000 +0.00 -0.01; 0.00/0.00 0.00/0.00 | 0.13 0.13 0.13
+relative: 32 px squares with ground 18589; mean change over 0.5 DN at 6, over 1 at 4, over 2 at 1; under -0.5 at 22, -1 at 11, -2 at 6
+   upright (1424, 3023): +4.47 DN on 3.23, distance -2
+   upright (304, 3215): +1.76 DN on 65.45, distance 1
+   upright (5232, 3023): +1.32 DN on 7.88, distance -4
+   upright (1328, 3087): +1.13 DN on 4.16, distance 6
+   upright (1232, 3215): +0.84 DN on 5.07, distance 13
+   upright (5232, 2991): +0.65 DN on 9.34, distance 19
+contrast: 32 px squares with ground 18589; mean change over 0.5 DN at 13, over 1 at 6, over 2 at 2; under -0.5 at 21, -1 at 9, -2 at 5
+   upright (1424, 3023): +5.83 DN on 3.23, distance -2
+   upright (304, 3215): +4.38 DN on 65.45, distance 1
+   upright (4496, 2031): +1.47 DN on 5.88, distance 18
+   upright (5232, 3023): +1.45 DN on 7.88, distance -4
+   upright (1328, 3087): +1.16 DN on 4.16, distance 6
+   upright (4496, 1999): +1.01 DN on 2.98, distance 41
+crops/ground-most.png: 200 px, today, relative, relative-contrast; white at 20 DN; green line = the outline; rows as listed for relative
+ -60 to   -40 black, %: 1.870 | relative 1.718, no longer black 0.239, newly black 0.087, black before and now over 257 of 65535: 0.0032 | contrast 1.796, no longer black 0.160, newly black 0.086, black before and now over 257 of 65535: 0.0003
+ -40 to   -30 black, %: 1.380 | relative 1.148, no longer black 0.242, newly black 0.009, black before and now over 257 of 65535: 0.0000 | contrast 1.267, no longer black 0.152, newly black 0.038, black before and now over 257 of 65535: 0.0000
+ -30 to   -20 black, %: 1.411 | relative 1.242, no longer black 0.186, newly black 0.018, black before and now over 257 of 65535: 0.0000 | contrast 1.258, no longer black 0.170, newly black 0.018, black before and now over 257 of 65535: 0.0000
+ -20 to   -10 black, %: 14.362 | relative 14.331, no longer black 0.459, newly black 0.427, black before and now over 257 of 65535: 0.0028 | contrast 14.313, no longer black 0.478, newly black 0.429, black before and now over 257 of 65535: 0.0028
+ -10 to     0 black, %: 59.314 | relative 59.635, no longer black 1.092, newly black 1.413, black before and now over 257 of 65535: 0.0035 | contrast 59.601, no longer black 1.174, newly black 1.461, black before and now over 257 of 65535: 0.0038
+   0 to    10 black, %: 81.481 | relative 81.580, no longer black 0.393, newly black 0.493, black before and now over 257 of 65535: 0.0024 | contrast 81.555, no longer black 0.452, newly black 0.526, black before and now over 257 of 65535: 0.0032
+  10 to    20 black, %: 88.821 | relative 89.018, no longer black 0.128, newly black 0.325, black before and now over 257 of 65535: 0.0000 | contrast 88.922, no longer black 0.174, newly black 0.275, black before and now over 257 of 65535: 0.0000
+  20 to    30 black, %: 93.154 | relative 93.182, no longer black 0.097, newly black 0.126, black before and now over 257 of 65535: 0.0000 | contrast 93.101, no longer black 0.171, newly black 0.119, black before and now over 257 of 65535: 0.0000
+  30 to    60 black, %: 96.487 | relative 96.529, no longer black 0.023, newly black 0.065, black before and now over 257 of 65535: 0.0000 | contrast 96.498, no longer black 0.053, newly black 0.065, black before and now over 257 of 65535: 0.0000
+  60 to   150 black, %: 99.016 | relative 99.040, no longer black 0.001, newly black 0.025, black before and now over 257 of 65535: 0.0000 | contrast 99.040, no longer black 0.001, newly black 0.025, black before and now over 257 of 65535: 0.0000
+ 150 to   400 black, %: 99.939 | relative 99.939, no longer black 0.000, newly black 0.000, black before and now over 257 of 65535: 0.0000 | contrast 99.939, no longer black 0.000, newly black 0.000, black before and now over 257 of 65535: 0.0000
+ 400 to 60000 black, %: 99.981 | relative 99.981, no longer black 0.000, newly black 0.000, black before and now over 257 of 65535: 0.0000 | contrast 99.981, no longer black 0.000, newly black 0.000, black before and now over 257 of 65535: 0.0000

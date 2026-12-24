@@ -1,0 +1,8 @@
+cy/w0 lost, scale 0: 9648 px, over 4 planes off 0.12, median 43 planes off | light in the taken plane over the right one: median 2.47, over twice 0.81 | other side: median 2.00, over twice 0.50
+cy/w0 lost, scale 1: 9792 px, over 4 planes off 0.63, median 59 planes off | light in the taken plane over the right one: median 1.72, over twice 0.35 | other side: median 1.33, over twice 0.20
+cy/w0 fine, scale 0: 427925 px, over 4 planes off 0.06, median 14 planes off | light in the taken plane over the right one: median 1.45, over twice 0.23 | other side: median 1.29, over twice 0.18
+cy/w0 fine, scale 1: 438912 px, over 4 planes off 0.13, median 22 planes off | light in the taken plane over the right one: median 1.14, over twice 0.08 | other side: median 1.13, over twice 0.07
+be/w0 lost, scale 0: 84648 px, over 4 planes off 0.17, median 25 planes off | light in the taken plane over the right one: median 9.27, over twice 0.93 | other side: median 6.36, over twice 0.86
+be/w0 lost, scale 1: 92136 px, over 4 planes off 0.50, median 32 planes off | light in the taken plane over the right one: median 4.50, over twice 0.85 | other side: median 2.86, over twice 0.68
+be/w0 fine, scale 0: 315827 px, over 4 planes off 0.07, median 9 planes off | light in the taken plane over the right one: median 2.61, over twice 0.65 | other side: median 2.51, over twice 0.64
+be/w0 fine, scale 1: 348228 px, over 4 planes off 0.14, median 14 planes off | light in the taken plane over the right one: median 1.90, over twice 0.48 | other side: median 1.86, over twice 0.46

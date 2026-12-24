@@ -1,0 +1,45 @@
+cyA: judged 741, the replay stands at 686; lost there 16
+   all   replay least held        alike   31 better   0 worse | kept   35 better   1 worse
+   all   replay rule cf           alike   23 better   0 worse | kept   42 better   0 worse
+   all   replay cf, least held    alike   34 better   0 worse | kept   54 better   1 worse
+   all   replay cf + F5           alike   31 better   0 worse | kept   59 better   0 worse
+   lost  replay least held        alike   15 better   0 worse | kept   15 better   0 worse | share of the missing grain given back, median 0.59
+   lost  replay rule cf           alike   13 better   0 worse | kept   14 better   0 worse | share of the missing grain given back, median 0.49
+   lost  replay cf, least held    alike   16 better   0 worse | kept   16 better   0 worse | share of the missing grain given back, median 0.81
+   lost  replay cf + F5           alike   16 better   0 worse | kept   16 better   0 worse | share of the missing grain given back, median 0.87
+cyB: judged 484, the replay stands at 484; lost there 16
+   all   replay least held        alike   25 better   0 worse | kept   26 better   0 worse
+   all   replay rule cf           alike   22 better   0 worse | kept   28 better   0 worse
+   all   replay cf, least held    alike   27 better   0 worse | kept   32 better   0 worse
+   all   replay cf + F5           alike   23 better   0 worse | kept   38 better   0 worse
+   lost  replay least held        alike   16 better   0 worse | kept   16 better   0 worse | share of the missing grain given back, median 0.66
+   lost  replay rule cf           alike   15 better   0 worse | kept   15 better   0 worse | share of the missing grain given back, median 0.69
+   lost  replay cf, least held    alike   16 better   0 worse | kept   16 better   0 worse | share of the missing grain given back, median 0.82
+   lost  replay cf + F5           alike   15 better   0 worse | kept   15 better   0 worse | share of the missing grain given back, median 0.97
+beP: judged 773, the replay stands at 732; lost there 142
+   all   replay least held        alike  132 better   4 worse | kept   55 better  18 worse
+   all   replay rule cf           alike  182 better   1 worse | kept  212 better   6 worse
+   all   replay cf, least held    alike  216 better   4 worse | kept  225 better  13 worse
+   all   replay cf + F5           alike  246 better   1 worse | kept  247 better   5 worse
+   lost  replay least held        alike  109 better   1 worse | kept   54 better   1 worse | share of the missing grain given back, median 0.14
+   lost  replay rule cf           alike  124 better   0 worse | kept  123 better   0 worse | share of the missing grain given back, median 0.74
+   lost  replay cf, least held    alike  136 better   1 worse | kept  132 better   1 worse | share of the missing grain given back, median 0.75
+   lost  replay cf + F5           alike  138 better   0 worse | kept  136 better   0 worse | share of the missing grain given back, median 0.98
+beF: judged 1350, the replay stands at 1014; lost there 343
+   all   replay least held        alike  345 better   0 worse | kept  140 better  13 worse
+   all   replay rule cf           alike  376 better   3 worse | kept  419 better   2 worse
+   all   replay cf, least held    alike  484 better   0 worse | kept  448 better   5 worse
+   all   replay cf + F5           alike  545 better   0 worse | kept  539 better   1 worse
+   lost  replay least held        alike  261 better   0 worse | kept  139 better   0 worse | share of the missing grain given back, median 0.16
+   lost  replay rule cf           alike  270 better   3 worse | kept  281 better   0 worse | share of the missing grain given back, median 0.53
+   lost  replay cf, least held    alike  323 better   0 worse | kept  308 better   0 worse | share of the missing grain given back, median 0.57
+   lost  replay cf + F5           alike  332 better   0 worse | kept  321 better   0 worse | share of the missing grain given back, median 0.83
+all four
+   all   replay least held        cells 2916: alike 533 better 4 worse | kept 256 better 32 worse
+   all   replay rule cf           cells 2916: alike 603 better 4 worse | kept 701 better 8 worse
+   all   replay cf, least held    cells 2916: alike 761 better 4 worse | kept 759 better 19 worse
+   all   replay cf + F5           cells 2916: alike 845 better 1 worse | kept 883 better 6 worse
+   lost  replay least held        cells 517: alike 401 better 1 worse | kept 224 better 1 worse
+   lost  replay rule cf           cells 517: alike 422 better 3 worse | kept 433 better 0 worse
+   lost  replay cf, least held    cells 517: alike 491 better 1 worse | kept 472 better 1 worse
+   lost  replay cf + F5           cells 517: alike 501 better 0 worse | kept 488 better 0 worse

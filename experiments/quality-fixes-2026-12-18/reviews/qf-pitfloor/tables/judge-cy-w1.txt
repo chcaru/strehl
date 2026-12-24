@@ -1,0 +1,63 @@
+cy/w1 | all, 576 cells: median kept, alike, DN, mid | cells alike better / worse than the engine today by over 0.05 | kept better / worse by over 0.1
+   blur 1 px                   0.73  0.97  0.72  0.92 |   21    0 |   12  511
+   sharpened                   1.26  0.99  1.28  1.08 |   27    0 |  576    0
+   plane + 2                   0.97  0.99  0.96  0.99 |   34    0 |   58    1
+   plane + 4                   0.81  0.97  0.80  0.92 |   21   14 |   20  442
+   plane + 8                   0.36  0.71  0.33  0.69 |    0  575 |    0  575
+   noise                       0.17  0.17  0.15  0.54 |    0  576 |    0  576
+   elsewhere                   0.00  0.00 -0.00  0.01 |    0  576 |    0  576
+   mean9                       0.88  1.00  0.87  0.95 |   34    0 |   28  299
+   least9                      0.81  0.98  0.66  0.90 |   28    0 |   19  449
+   least of all                0.25  0.64  0.06  0.31 |    0  576 |    0  574
+   engine today                0.98  1.00  0.96  0.99 |    0    0 |    0    0
+   replay today                0.98  1.00  0.96  0.99 |    0    0 |    0    0
+   replay least held           0.98  1.00  0.96  0.99 |   26    0 |   27    0
+   replay lead, after          0.98  1.00  0.96  0.99 |   32    0 |   43    0
+   replay least held, 24 off   0.60  0.88  0.79  0.62 |    0  574 |    0  576
+   replay rule cf              0.98  1.00  0.96  0.99 |   23    0 |   29    0
+   replay cf + F5              0.98  1.00  0.96  0.99 |   24    0 |   40    0
+   replay cf, least held       0.98  1.00  0.96  0.99 |   28    0 |   33    0
+   replay cf, lead, after      0.98  1.00  0.96  0.99 |   32    0 |   47    0
+   replay cf + F5, least held  0.98  1.00  0.96  0.99 |   29    0 |   47    0
+cy/w1 | lost (kept today under 0.7), 17 cells: median kept, alike, DN, mid | cells alike better / worse than the engine today by over 0.05 | kept better / worse by over 0.1
+   blur 1 px                   0.72  0.96  0.72  0.92 |   17    0 |   11    0
+   sharpened                   1.28  0.99  1.28  1.08 |   17    0 |   17    0
+   plane + 2                   0.96  0.99  0.96  0.99 |   17    0 |   17    0
+   plane + 4                   0.80  0.97  0.77  0.93 |   17    0 |   17    0
+   plane + 8                   0.32  0.67  0.31  0.69 |    0   17 |    0   16
+   noise                       0.17  0.16  0.15  0.55 |    0   17 |    0   17
+   elsewhere                   0.00  0.00  0.00  0.05 |    0   17 |    0   17
+   mean9                       0.87  1.00  0.87  0.95 |   17    0 |   17    0
+   least9                      0.80  0.98  0.68  0.91 |   17    0 |   17    0
+   least of all                0.27  0.67  0.10  0.38 |    0   17 |    0   15
+   engine today                0.62  0.86  0.55  0.73 |    0    0 |    0    0
+   replay today                0.62  0.86  0.55  0.73 |    0    0 |    0    0
+   replay least held           0.87  0.99  0.78  0.95 |   17    0 |   17    0
+   replay lead, after          0.90  0.99  0.85  0.97 |   17    0 |   17    0
+   replay least held, 24 off   0.21  0.52  0.34  0.32 |    0   17 |    0   17
+   replay rule cf              0.89  0.98  0.86  0.91 |   16    0 |   16    0
+   replay cf + F5              0.99  1.00  0.98  0.99 |   16    0 |   16    0
+   replay cf, least held       0.93  0.99  0.91  0.98 |   17    0 |   17    0
+   replay cf, lead, after      0.95  1.00  0.92  0.98 |   17    0 |   17    0
+   replay cf + F5, least held  0.99  1.00  0.98  0.99 |   17    0 |   17    0
+cy/w1 | half or more at the least, 89 cells: median kept, alike, DN, mid | cells alike better / worse than the engine today by over 0.05 | kept better / worse by over 0.1
+   blur 1 px                   0.74  0.97  0.73  0.92 |   21    0 |   12   46
+   sharpened                   1.26  0.99  1.27  1.08 |   27    0 |   89    0
+   plane + 2                   0.97  0.99  0.96  0.99 |   34    0 |   47    0
+   plane + 4                   0.82  0.97  0.79  0.93 |   21    0 |   20   25
+   plane + 8                   0.35  0.71  0.31  0.69 |    0   88 |    0   88
+   noise                       0.19  0.18  0.16  0.58 |    0   89 |    0   89
+   elsewhere                   0.00  0.00  0.00  0.06 |    0   89 |    0   89
+   mean9                       0.87  1.00  0.87  0.95 |   34    0 |   28    2
+   least9                      0.80  0.98  0.66  0.90 |   28    0 |   19   30
+   least of all                0.25  0.61  0.04  0.32 |    0   89 |    0   87
+   engine today                0.85  0.96  0.85  0.94 |    0    0 |    0    0
+   replay today                0.85  0.96  0.85  0.94 |    0    0 |    0    0
+   replay least held           0.90  0.99  0.88  0.97 |   26    0 |   27    0
+   replay lead, after          0.95  0.99  0.91  0.98 |   32    0 |   41    0
+   replay least held, 24 off   0.40  0.70  0.65  0.53 |    0   89 |    0   89
+   replay rule cf              0.92  0.99  0.91  0.96 |   23    0 |   28    0
+   replay cf + F5              0.98  1.00  0.96  0.99 |   24    0 |   39    0
+   replay cf, least held       0.94  0.99  0.92  0.98 |   28    0 |   32    0
+   replay cf, lead, after      0.95  1.00  0.94  0.99 |   32    0 |   45    0
+   replay cf + F5, least held  0.98  1.00  0.96  0.99 |   29    0 |   45    0
