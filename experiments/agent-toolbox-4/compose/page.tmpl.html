@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf8"><title>Cyphogastra, C finished: a separation</title>
+<style>
+@font-face{font-family:S;src:url(data:font/ttf;base64,%SERIF%)}@font-face{font-family:F;src:url(data:font/ttf;base64,%SANS%)}@font-face{font-family:F;font-weight:500;src:url(data:font/ttf;base64,%SANSM%)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#e6e1d4;font:15px F;overflow:hidden;user-select:none}
+#stage{position:absolute;inset:0 280px 0 0;perspective:2600px;cursor:grab}#world{position:absolute;left:50%;top:48%;transform-style:preserve-3d}
+.p{position:absolute;transform-style:preserve-3d;border:1px solid rgba(200,196,184,.32);background:rgba(255,255,255,.03)}.p.sel{border-color:#e8b04b}.p img{width:100%;height:100%;display:block;pointer-events:none}
+.c{position:absolute;left:0;top:100%;padding:8px 0 0 8px;border-left:1px solid #777;white-space:nowrap}.c b{font:italic 21px S;font-weight:400}.c i{font:500 11px F;letter-spacing:.09em;display:block;text-transform:uppercase}.c span{color:#9e9b93;font-size:13px}.drawn i{color:#ed9a1f}
+#side{position:absolute;right:0;top:0;bottom:0;width:280px;border-left:1px solid #333;padding:18px;background:#0b0b0b}#side h1{font:italic 24px S;margin:0 0 14px}
+.r{display:flex;align-items:center;gap:8px;border-top:1px solid #2a2a2a;height:34px}.r input[type=checkbox]{accent-color:#e8b04b}.r span{flex:1;font-size:16px;outline:none}.r em{font:500 10px F;letter-spacing:.09em;text-transform:uppercase;color:#8d8a82}
+label{display:block;margin:12px 0 2px;font:500 11px F;letter-spacing:.09em;text-transform:uppercase;color:#8d8a82}input[type=range]{width:100%;accent-color:#e8b04b}input[type=range]{-webkit-appearance:none;height:22px;background:linear-gradient(#555,#555) center/100% 1px no-repeat}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:5px;height:16px;background:#e8b04b;border-radius:0}input[type=checkbox]{-webkit-appearance:none;width:12px;height:12px;border:1px solid #8d8a82;border-radius:0;margin:0}input[type=checkbox]:checked{background:#e8b04b;border-color:#e8b04b}button{background:none;color:#e6e1d4;border:1px solid #555;font:500 12px F;padding:6px 10px;margin:14px 6px 0 0;border-radius:0}
+</style><div id=stage><div id=world></div></div><div id=side><h1>One list of panes</h1><div id=list></div>
+<label>Apart</label><input type=range id=apart min=0 max=1 step=.005><label>Turn</label><input type=range id=turn min=-85 max=85 step=.5><label>Tilt</label><input type=range id=tilt min=-40 max=40 step=.5><label>Near</label><input type=range id=near min=.3 max=2.5 step=.01>
+<button id=press>Press flat</button><button id=pull>Pull apart</button><button id=save>Save the list</button></div>
+<script>
+const P=%PANES%,W=360,H=W*8412/6444,q=new URLSearchParams(location.hash.slice(1)),v={apart:+(q.get('apart')??1),turn:+(q.get('turn')??52),tilt:+(q.get('tilt')??8),near:+(q.get('near')??.8)}
+const $=i=>document.getElementById(i),world=$('world'),list=$('list')
+P.forEach((p,i)=>{const e=p.e=document.createElement('div');e.className='p '+p.mark;e.dataset.n=p.name;const w=W*p.wide;e.style.cssText=`width:${w}px;height:${H}px;left:${-w/2}px;top:${-H/2}px`
+ e.innerHTML=`<img src="${p.img}"><div class=c><b></b><i>${p.mark}</i><span>${p.does}</span></div>`;world.append(e)
+ const r=document.createElement('div');r.className='r';r.innerHTML=`<input type=checkbox ${p.on?'checked':''}><span contenteditable spellcheck=false></span><em>${p.mark}</em>`;const t=r.children[1];t.textContent=p.name
+ t.oninput=()=>{p.name=t.textContent;draw()};r.children[0].onchange=x=>{p.on=x.target.checked;draw()};r.onmouseenter=()=>e.classList.add('sel');r.onmouseleave=()=>e.classList.remove('sel');list.prepend(r)})
+function draw(){let on=P.filter(p=>p.on),n=on.length;world.style.transform=`scale(${v.near}) rotateX(${-v.tilt*Math.min(1,v.apart*3)}deg) rotateY(${v.turn*Math.min(1,v.apart*3)}deg)`
+ P.forEach(p=>{p.e.style.display=p.on?'':'none'});on.forEach((p,i)=>{p.e.style.transform=`translateZ(${(i-(n-1)/2)*(170*v.apart+.05)}px)`;p.e.querySelector('b').textContent=(i+1)+'  '+p.name;p.e.querySelector('.c').style.opacity=v.apart>.15?1:0;p.e.style.opacity=/Finished|Words/.test(p.e.dataset.n)?1:Math.min(1,v.apart*12);p.e.style.borderColor=v.apart>.02?'':'transparent';p.e.style.background=v.apart>.02?'':'none'})
+ for(const k in v)$(k).value=v[k]}
+for(const k in v)$(k).oninput=e=>{v[k]=+e.target.value;draw()}
+let d;$('stage').onpointerdown=e=>{d=[e.clientX,e.clientY,v.turn,v.tilt]};onpointermove=e=>{if(!d)return;v.turn=Math.max(-85,Math.min(85,d[2]+(e.clientX-d[0])*.25));v.tilt=Math.max(-40,Math.min(40,d[3]+(e.clientY-d[1])*.15));draw()};onpointerup=()=>d=null
+$('stage').onwheel=e=>{v.near=Math.max(.3,Math.min(2.5,v.near*(e.deltaY<0?1.06:.94)));draw()}
+function go(to){const a=v.apart,t0=performance.now();(function f(t){const u=Math.min(1,(t-t0)/900),s=u*u*(3-2*u);v.apart=a+(to-a)*s;draw();if(u<1)requestAnimationFrame(f)})(t0)}
+$('press').onclick=()=>go(0);$('pull').onclick=()=>go(1);$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({view:v,panes:P.map(({name,mark,does,on,wide})=>({name,mark,does,on,wide}))},null,1)]));a.download='composition.json';a.click()}
+draw()
+</script>
