@@ -983,6 +983,12 @@ impl ViewportRefinement {
             .filter(|k| !self.has(k) && !self.failed.contains(k))
             .collect()
     }
+    /// The part of the photograph in view: left, top, right, bottom, 0 to 1.
+    pub fn view(&self) -> Option<[f32; 4]> {
+        self.desired
+            .map(|d| d.aperture)
+            .map(|a| [a.min.x, a.min.y, a.max.x, a.max.y])
+    }
     pub fn settled(&self) -> bool {
         if !self.outstanding.is_empty() || !self.staged.is_empty() {
             return false;

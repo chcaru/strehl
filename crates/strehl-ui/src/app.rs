@@ -3166,6 +3166,17 @@ impl StrehlApp {
                 ctx.request_repaint_after(Duration::from_millis(100));
             }
         }
+        if let Some(trace) = self.frame_trace.as_mut()
+            && self.editor.loaded.is_some()
+        {
+            let photo = crate::frame_trace::PhotoState {
+                settled: self.editor.loading.is_none()
+                    && self.editor.developing.is_none()
+                    && self.editor.viewport.settled(),
+                view: self.editor.viewport.view(),
+            };
+            trace.note_photo(ctx.cumulative_frame_nr(), photo);
+        }
         self.screenshot(ctx);
     }
 }

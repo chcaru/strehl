@@ -185,6 +185,13 @@ fn a_run_injects_due_events_at_their_targets_and_writes_once() {
     assert!(record.input_ms.unwrap() <= record.begin_ms);
     assert!(record.input_ms <= record.last_input_ms);
     trace.add_poll(record.frame, 0.002);
+    let photo = PhotoState {
+        settled: true,
+        view: Some([0.25, 0.0, 0.75, 0.5]),
+    };
+    trace.note_photo(record.frame + 1, photo);
+    assert_eq!(trace.records.last().unwrap().photo, None, "another frame's");
+    trace.note_photo(record.frame, photo);
     trace.end_update(record.frame);
     assert_eq!(painting_frame(), record.frame);
     assert!((trace.records.last().unwrap().poll_ms - 2.0).abs() < 1e-9);
@@ -210,6 +217,9 @@ fn a_run_injects_due_events_at_their_targets_and_writes_once() {
     assert_eq!(written["phases"][1]["missing_target"], 2);
     assert_eq!(written["phases"][0]["injected"], 5);
     assert_eq!(written["records"][0]["phase"], 0);
+    assert_eq!(written["records"][0]["photo_settled"], true);
+    assert_eq!(written["records"][0]["photo_view"][2], 0.75);
+    assert!(written["records"][1]["photo_settled"].is_null());
     // A second trace may not overwrite the first.
     let script_path = dir.path().join("script.json");
     std::fs::write(&script_path, text).unwrap();

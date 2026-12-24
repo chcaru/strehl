@@ -838,6 +838,8 @@ What one frame record holds, on one process clock:
 | `presented_ms` | Window: `present()` returned. **Frame out** in a window |
 | `gpu_done_ms` | Offscreen: the GPU finished the submission. **Frame out** offscreen |
 | `scanout_ms` | Window on DX12: the vblank DXGI frame statistics report for this present, when reported |
+| `photo_settled` | The photograph is developed with the current edits and sharp at the view's level. Its tiles are uploaded on a worker and are not in `texture_bytes` |
+| `photo_view` | The part of the photograph in view: left, top, right, bottom, 0 to 1 |
 
 "Input-to-photon" here means scheduled input to frame out (`latency`), plus input to
 the DXGI vblank (`latency_scanout`) in a window when Windows reports it. It does not
