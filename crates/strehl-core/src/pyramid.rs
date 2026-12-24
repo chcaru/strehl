@@ -81,12 +81,12 @@ mod observer;
 mod relative_evidence;
 #[path = "pyramid-window.rs"]
 mod window;
-pub use window::Watch;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
 pub use relative_evidence::{
     COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV, RelativeEvidence, coarse_evidence_default,
 };
+pub use window::Watch;
 
 #[cfg(feature = "temporal-energy")]
 #[path = "temporal-energy.rs"]

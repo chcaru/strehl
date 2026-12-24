@@ -438,7 +438,12 @@ enum Command {
         /// X,Y,W,H in pixels of the master as it lies on disk, for `strehl
         /// window` to merge again. A fifth number gives the place in the picture
         /// turned that many quarters to the left. No promise of speed.
-        #[arg(long, value_name = "X,Y,W,H[,TURN]", requires = "window_store", requires = "out")]
+        #[arg(
+            long,
+            value_name = "X,Y,W,H[,TURN]",
+            requires = "window_store",
+            requires = "out"
+        )]
         keep_window: Option<String>,
         /// The folder kept windows are put in, each under its own key.
         #[arg(long, value_name = "DIR", requires = "keep_window")]

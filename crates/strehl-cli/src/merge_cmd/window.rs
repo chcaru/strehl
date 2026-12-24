@@ -192,9 +192,8 @@ pub(super) fn begin(pass: &Pass) -> Result<Option<Filling>> {
         bail!("--keep-window is not possible here: {why}");
     }
     let g = pass.domain.analysis();
-    let place = lying(asked.place, asked.turn, g).with_context(|| {
-        format!("--keep-window: {:?} is not inside the picture", asked.place)
-    })?;
+    let place = lying(asked.place, asked.turn, g)
+        .with_context(|| format!("--keep-window: {:?} is not inside the picture", asked.place))?;
     let rect = rect_round(place, g)?;
     let build = crate::pixel_shift_cmd::build_identity()
         .context("--keep-window: the running program cannot be read, so nothing could be kept")?;
@@ -961,11 +960,15 @@ impl Folded {
         };
         write(format!("light-{name}.f32"), &{
             let each = self.light.iter();
-            each.flat_map(|p| bytes(p, f32::to_le_bytes)).collect::<Vec<u8>>()
+            each.flat_map(|p| bytes(p, f32::to_le_bytes))
+                .collect::<Vec<u8>>()
         })?;
         for (k, blend) in self.blends.iter().enumerate() {
             if let Some(b) = blend {
-                write(format!("chosen-{name}-{k}.f32"), &bytes(b, f32::to_le_bytes))?;
+                write(
+                    format!("chosen-{name}-{k}.f32"),
+                    &bytes(b, f32::to_le_bytes),
+                )?;
             }
         }
         if let Some(watch) = &self.watch {

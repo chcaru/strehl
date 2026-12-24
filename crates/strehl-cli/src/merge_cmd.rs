@@ -113,14 +113,14 @@ mod region_repair;
 mod self_flat;
 #[path = "merge_cmd/sensor-master.rs"]
 pub(crate) mod sensor_master;
-#[path = "merge_cmd/window.rs"]
-pub(crate) mod window;
 #[cfg(feature = "multi-stack")]
 #[path = "session-consumer.rs"]
 pub(crate) mod session_consumer;
 #[cfg(feature = "temporal-energy")]
 #[path = "merge_cmd/temporal-cpu.rs"]
 mod temporal_cpu;
+#[path = "merge_cmd/window.rs"]
+pub(crate) mod window;
 #[cfg(feature = "native-boundary-radiance")]
 pub(crate) mod native_boundary_radiance {
     include!(concat!(
