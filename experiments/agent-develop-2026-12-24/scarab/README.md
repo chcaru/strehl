@@ -134,7 +134,7 @@ ARGUED, from the files side by side (`whole.jpg`, the `crops-*.jpg`, `crop-4x.jp
 - All: the pale cores of the blue flashes are slightly blotchy at 100 %.
 - A: the light is even, so the back looks flatter than in B. The crumbs are all there.
 - B: the right flank is dark; the blue sheen there is mostly lost. That light was not captured.
-- B and C: a few fills leave a small dark red speck; one interrupts the pale line behind the head (1994, 3640).
+- B and C: a few fills leave a small dark red speck; one interrupts the pale line behind the head (1647, 3685).
 - C: the lower edge cuts the wing cases and both middle legs. The pale points on the head may be dust or its pits.
 
 ## Faults in the master
@@ -152,7 +152,8 @@ ARGUED, from the files side by side (`whole.jpg`, the `crops-*.jpg`, `crop-4x.jp
 ```
 set SCARAB_WORK=<a new empty folder>
 python prep.py <master.tiff> <depth.tif>
-python matte.py                     (then delete wide-*.npy if the folder is used again)
+python matte.py
+python rim.py                       (from the addendum on; then delete wide-*.npy if the folder is used again)
 python outline.py
 python dust.py find fill
 python bars.py full careful3        (needs the photograph's saved develop as published-recipe.json there)
@@ -197,3 +198,58 @@ What would have removed the three worst:
 2. **A viewer that shows a float master and two pictures at one place, one scale, and any lift.**
 3. **Crumbs named by the stack**, which knows heights: a crumb stands on the skin, a pit's light lies in it.
    The depth file at 16 px a cell cannot tell them apart.
+
+# Addendum, 2026-12-24: the same program on a better master
+
+The master is now `ring-floor`: the glint layer's ring and the rule of relative evidence with its contrast floor
+(`STREHL_GLINT_LAYER_RING=layer STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast`, SHA-256 `1fe001dcd322b175...`).
+**These switches are not cleared for use: the rule has not been checked on the processor's fold. The pictures are
+for looking, not for the library.** The bar comes from the same new master. Pictures: `pictures/ring-floor/`.
+
+## What needed a hand again
+
+The first run was the unchanged program, start to end. All steps ran without an error.
+
+- `hands.py` and `finals.py`: **nothing**. No outline, spot, frame or tone number was touched. The depth file is equal
+  to the old one, byte for byte.
+- **One judgement.** The outline kept a loose piece of the red ground stain (7793, 2116; 761 px) that it had left out
+  before. `rim.py` now drops loose pieces that are faint and coloured. It was found by looking at `outline.jpg`.
+- **Looked at, nothing done:** the fills. 23 crumbs are the same, two are new, and the one false fill is gone.
+- **Handling:** the bar's recipe had to be copied into the new folder; `locked.py` wrote its logs over those of the
+  first run; the frame moved by 3 rows and 1 column with the outline, so two finished files do not lie on each other.
+  `compare.py` had to be written for that.
+
+## What the new master changes
+
+MEASURED by `compare.py` on the finished files, same program for both: 14.4 % of the animal's pixels in A move by more
+than 2 L*, 2.8 % by more than 10. ARGUED from `old-new.jpg` and the places where the two differ most:
+
+- **Better, seen at full size in A, B and the bar: the hind claw** (8604, 2651). Its tip was cut or lay under grey haze.
+  It is now whole, dark red and sharp. This was one of the known faults, and the master mended it.
+- **Better in all: the seam and the hollows of the gold** (2786, 3073; 5279, 3496). A yellow haze lay over the dark
+  seam and between the grains. It is gone, and the seam's edge is clean.
+- **Better in B and C: the pale line behind the head** (1647, 3685) is whole, since the false fill is not made.
+- **No change seen:** the grain on the crests of the gold, the glints on the shield with their mesh, the dark skin
+  of the head. The two specks on the ground have the same values as before.
+- **Worse:** nothing found in the four places of A and B that differ most, nor in the four of C.
+
+| | bar old / new | A old / new | B old / new |
+| --- | --- | --- | --- |
+| Fine relief in the brightest gold, L* | 9.37 / 9.61 | 7.57 / 7.48 | 7.32 / 7.22 |
+| Of that gold, a channel at 254 or more, % | 43.8 / 42.1 | 4.0 / 3.9 | 4.3 / 4.2 |
+| Median lightness of the animal, L* | 20.1 / 19.1 | 38.6 / 37.7 | 33.6 / 33.0 |
+
+The numbers hardly move, because they are read on the crests, and the change is in the hollows. The lower median fits
+less haze in the dark parts; a plain darkening would give the same number. At 2,400 px only the claw is easy to see.
+
+## The rim, mended by the program
+
+`rim.py` is new. The rim's light runs on for about 12 px beyond an 8 px core, and the old outline kept it. The light is
+now read inwards from each point of the outline, and where it climbs to a bright rim of the same colour the edge is
+set at 16 % of the rim's light and evened along the outline. It names no place. It moved 2,085 of 75,487 outline px,
+all but a few on the wing cases, and took off 0.06 % of the animal. The rim is thin and smooth (`rim.jpg`, before and
+after on the new master). The first try tore holes in the rim; the second cut bristles until colourless light was
+left out. The six numbers at the head of `rim.py` hang on the master.
+
+Still wrong: two faint bristles at the left eye, small dim patches beside the first joint of the forelegs, a dark
+ring or red speck in a few fills. The old pictures in this record were not made again with the new rim.
