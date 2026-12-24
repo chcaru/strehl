@@ -24,6 +24,8 @@ pub struct Line {
 #[derive(Debug, Default)]
 pub struct Recipe {
     doc: DocumentMut,
+    /// The parser gives every line a plain end; a file written on Windows gets its own back.
+    windows_lines: bool,
     pub format: i64,
     pub label: String,
     /// The stack's identity (`recipe_run::identity`).
@@ -55,14 +57,22 @@ impl Recipe {
 
     /// The file's text again.
     pub fn to_text(&self) -> String {
-        self.doc.to_string()
+        let text = self.doc.to_string();
+        if self.windows_lines {
+            text.replace('\n', "\r\n")
+        } else {
+            text
+        }
     }
 
     pub fn parse(text: &str) -> Result<Self> {
         let doc: DocumentMut = text
             .parse()
             .context("this is not a TOML file that can be read")?;
-        let mut r = Recipe::default();
+        let mut r = Recipe {
+            windows_lines: text.contains("\r\n"),
+            ..Recipe::default()
+        };
         for (key, item) in doc.iter() {
             match key {
                 "format" => r.format = item.as_integer().context("format takes a whole number")?,

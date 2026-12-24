@@ -333,7 +333,8 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     label, folder, mapped = find(stack)
     refuse_closed(folder)
     out = refuse_place(out or home() / 'renders')
-    how = sha(recipe) if recipe else hashlib.sha256(json.dumps(sorted((switches or {}).items())).encode()).hexdigest()
+    asked_by = pathlib.Path(recipe).read_bytes() if recipe else json.dumps(sorted((switches or {}).items())).encode()
+    how = hashlib.sha256(asked_by).hexdigest()
     key = {'stack': identity(folder), 'recipe' if recipe else 'by_hand': how, 'program': sha(program),
            'map': sha(mapped) if mapped else None}
     name = '%s%s-%s-%s' % ('' if recipe else 'hand-', how[:12], key['program'][:12], (key['map'] or 'solved')[:8])
@@ -360,8 +361,10 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         shutil.copyfile(mapped, work / 'warpmap.txt')
         env['STREHL_WARPMAP'] = str(work / 'warpmap.txt')
     if recipe:
-        asked = tomllib.loads(pathlib.Path(recipe).read_text('utf-8')).get('engine', {}).get('arguments', [])
-        command = [program, 'stack', folder, *asked, '--recipe', pathlib.Path(recipe).resolve()]
+        copy = work / pathlib.Path(recipe).name         # it may be edited while this call waits its turn
+        copy.write_bytes(asked_by)
+        asked = tomllib.loads(asked_by.decode('utf-8')).get('engine', {}).get('arguments', [])
+        command = [program, 'stack', folder, *asked, '--recipe', copy]
     else:
         command = [program, 'stack', folder, *ARGUMENTS]
         env |= DESKTOP | (switches or {})

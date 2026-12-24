@@ -1,12 +1,11 @@
 # Cyphogastra javanica under harsh light: 181 planes, base 1.6 s; 0.4 s and 1/15 s on every second plane.
 # PROVISIONAL: the format is not decided. Record of the reasons: ../../quality-fixes-2026-12-18/qf-c27.md (its branch).
 # A stack with an exposure ladder: the haze rule's missing check is about exactly this kind of stack.
-# [stack] files is open: the capture could not be read when this was written. Until it is filled in, the engine refuses
-# this recipe and prints the line to write.
 format = 0
 
 [stack]
 label = "cyphogastra"
+files = "22b19d3081246a7e50fd066b51fe86745e775e14e543ee937dbeb9f2dd3ab679"
 placement = "f17694ad0a009ff0647bc5c166f5c2ca7396a2460c73c52645216fe7bbbbc4db"
 planes = 181
 frame = "upright, x y, full size"

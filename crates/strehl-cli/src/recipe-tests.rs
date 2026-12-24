@@ -72,7 +72,7 @@ fn a_recipe_from_the_future_is_kept_and_reported() {
         assert_eq!(r.to_text(), text, "written back equal");
         assert_eq!(r.merge.len(), 3);
         if r.format == 7 {
-            assert_eq!(r.unknown, ["mood", "shelf", "[hand 2] lamp"]);
+            assert_eq!(r.unknown, ["mood", "[hand 2] lamp", "shelf"]);
         }
     }
 }

@@ -1,11 +1,10 @@
 # The green scarab: 182 planes, no short exposures.
 # PROVISIONAL: the format is not decided. Record of the reasons: ../../quality-fixes-2026-12-18/qf-c27.md (its branch).
-# [stack] files is open: the capture could not be read when this was written. Until it is filled in, the engine refuses
-# this recipe and prints the line to write.
 format = 0
 
 [stack]
 label = "green scarab"
+files = "7b34a63a597f808398a50b5194fc2a0e2ae0457495265dfd6bb56ac6d1cfb122"
 placement = "99f1f078922988c7abd658d01ae12ce557317b8058d677f6577d698eba2ae620"
 planes = 182
 frame = "upright, x y, full size"
