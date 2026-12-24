@@ -113,41 +113,102 @@ fn made(j: usize, w: usize, h: usize) -> Vec<Vec<f32>> {
         .collect()
 }
 
-#[test]
-fn a_window_folds_to_what_the_whole_fold_made_there() {
-    let (w, h, frames) = (1500, 960, 7);
-    let g = geometry(w, h);
-    let cfg = MergeConfig {
-        bands: 5,
-        ..MergeConfig::default()
-    };
-    let rect = [256, 0, 1000, 960];
-    let dir = std::env::temp_dir().join(format!("strehl-window-test-{}", std::process::id()));
-    let (part, kept) = (dir.join("part"), dir.join("kept"));
+/// A fill of four-plane frames begun in a folder of its own, as [`begin`] does.
+fn filling(name: &str, rect: [usize; 4], cfg: MergeConfig) -> Fill {
+    let dir = std::env::temp_dir().join(format!("strehl-window-{name}-{}", std::process::id()));
+    let part = dir.join("part");
     std::fs::create_dir_all(&part).unwrap();
-    let mut fill = Fill {
+    Fill {
         rect,
         planes: 4,
         per_chunk: 4,
         out: std::io::BufWriter::new(std::fs::File::create(part.join("planes.bin")).unwrap()),
         part,
-        kept: kept.clone(),
+        kept: dir.join("kept"),
         at: 0,
         frames: Vec::new(),
         head: json!({
-            "form": FORM, "rect": rect, "planes": 4, "halves": false,
+            "form": FORM, "build": "0123456789abcdef", "rect": rect, "planes": 4, "halves": false,
             "switches": {}, "merge": {
                 "bands": cfg.bands, "gate": cfg.gate, "exponent": cfg.exponent,
                 "sharpen": cfg.sharpen_per_octave,
                 "select": format!("{:?}", cfg.select), "base": format!("{:?}", cfg.base),
             },
         }),
+    }
+}
+
+#[test]
+fn a_plane_changed_on_disk_is_refused() {
+    let (w, h, cfg) = (64, 64, MergeConfig::default());
+    let mut fill = filling("disk", [0, 0, w, h], cfg);
+    let kept = fill.kept.clone();
+    for j in 0..3 {
+        let planes = made(j, w, h);
+        fill.add(j, &cut(&planes, &planes[1], w, [0, 0, w, h]), &[])
+            .unwrap();
+    }
+    let whole = BandMerge::new(w, h, 4, cfg);
+    fill.seal(&whole, &made(0, w, h), w).unwrap();
+    let head = read_head(&kept).unwrap();
+    let read = |f: usize| {
+        let mut open = Kept::open(&kept, &head, None).unwrap();
+        let mut prep = open.prep();
+        open.read(f, &mut prep).map(|()| prep.planes[0][5])
+    };
+    assert_eq!(read(1).unwrap(), made(1, w, h)[0][5]);
+    // What a power cut leaves: the right length, and noughts.
+    let bin = kept.join("planes.bin");
+    let mut all = std::fs::read(&bin).unwrap();
+    let from = |f: usize| head["frames"][f]["blocks"][0][0].as_u64().unwrap() as usize;
+    all[from(1)..from(2)].fill(0);
+    std::fs::write(&bin, all).unwrap();
+    let said = read(1).unwrap_err().to_string();
+    assert!(said.contains("plane 1 is not as it was kept"), "{said}");
+    assert!(read(0).is_ok() && read(2).is_ok());
+    std::fs::remove_dir_all(kept.parent().unwrap()).unwrap();
+}
+
+#[test]
+fn another_builds_window_is_folded_only_when_that_build_is_named() {
+    let head = json!({"build": "0123456789abcdef"});
+    let ask = |running, named| another_build(&head, running, named);
+    assert!(!ask(Some("0123456789abcdef"), None).unwrap());
+    for running in [Some("fedcba9876543210"), None] {
+        let said = ask(running, None).unwrap_err().to_string();
+        assert!(said.contains("--filled-by 0123456789ab"), "{said}");
+        assert!(ask(running, Some("01234567")).unwrap());
+        assert!(ask(running, Some("0123456")).is_err(), "too short");
+        assert!(ask(running, Some("fedcba98")).is_err());
+    }
+}
+
+#[test]
+fn a_window_folds_to_what_the_whole_fold_made_there() {
+    // Bright ground begins short of the cut on the right and runs on past it.
+    let (w, h, frames, bright) = (2432, 960, 7, 1700);
+    let g = geometry(w, h);
+    let cfg = MergeConfig::default();
+    let place = [1800, 0, 800, 1920];
+    let rect = rect_round(place, g).unwrap();
+    let mut fill = filling("fold", rect, cfg);
+    let kept = fill.kept.clone();
+    let made = |j: usize| -> Vec<Vec<f32>> {
+        let mut planes = made(j, w, h);
+        for p in &mut planes {
+            for row in p.chunks_mut(w) {
+                for v in &mut row[bright..] {
+                    *v += 30_000.0 / (1.0 + j as f32);
+                }
+            }
+        }
+        planes
     };
     let new = || BandMerge::new(w, h, 4, cfg);
     let (mut whole, mut chunk) = (None::<BandMerge>, new());
     let mut fws = FrameWorkspace::new(chunk.sizes(), 4);
     for j in 0..frames {
-        let planes = made(j, w, h);
+        let planes = made(j);
         let luma: Vec<f32> = planes[1]
             .iter()
             .zip(&planes[2])
@@ -172,7 +233,7 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     fill.seal(&whole, &light, g.width).unwrap();
 
     let head = read_head(&kept).unwrap();
-    // The worst difference at least `BORDER` from a cut edge.
+    // The worst difference on the place asked for.
     let worst = |leave_out: Option<LeaveOut>| {
         let mut open = Kept::open(&kept, &head, leave_out).unwrap();
         let folded = open.fold(false, true).unwrap();
@@ -180,7 +241,7 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
         let mut worst = 0.0f32;
         for (a, b) in folded.light.iter().zip(&light) {
             for y in dy..fh {
-                for x in BORDER..fw - BORDER {
+                for x in place[0] / 2 - rect[0]..(place[0] + place[2]) / 2 - rect[0] {
                     let there = b[(y + rect[1] + dy) * w + x + rect[0] + dx];
                     worst = worst.max((a[y * fw + x] - there).abs());
                 }
@@ -191,17 +252,19 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     let (near, folded) = worst(None);
     assert!(near < 1.0, "{near} DN");
     let watch = folded.watch.expect("asked for");
-    // In focus at x 256 + 500 of 1500 is frame 3, at x 256 + 250 frame 2. Read
-    // well above the bright edge, which lies on every frame alike.
-    let named = |x: usize, frame: i32| {
-        let at = |i: usize| (100 + i / 40) * 500 + x / 2 - 20 + i % 40;
+    // Frame j is in focus at x = j / 6 of the width. Read well above the bright
+    // edge, which lies on every frame alike.
+    let across = folded.sizes[1].width;
+    let named = |frame: i32| {
+        let x = frame as usize * w / 6 - rect[0];
+        let at = |i: usize| (100 + i / 40) * across + x / 2 - 20 + i % 40;
         let right = (0..1600).filter(|i| watch.winner()[1][at(*i)] == frame);
         right.count() as f32 / 1600.0
     };
-    let (three, two) = (named(500, 3), named(250, 2));
+    let (three, two) = (named(3), named(2));
     assert!(three > 0.9 && two > 0.9, "{three} and {two} of the samples");
     // What this comparison is for: a corner off the rule is seen.
     let (off, _) = worst(Some(LeaveOut::Corner));
     assert!(off > 5.0 * near.max(0.2), "{off} DN against {near} DN");
-    std::fs::remove_dir_all(&dir).unwrap();
+    std::fs::remove_dir_all(kept.parent().unwrap()).unwrap();
 }

@@ -23,14 +23,16 @@ use std::io::Write as _;
 use std::sync::Mutex;
 use strehl_core::pyramid::{EnsembleThresholds, Watch};
 
-/// The kept rectangle's corner is a multiple of this, in merge samples.
-const STEP: usize = 256;
-/// Merge samples kept round the place at least: what a cut edge spoils.
-const BORDER: usize = 192;
+/// The kept rectangle's corner is a multiple of this, in merge samples: eight
+/// sizes are seven halvings.
+const STEP: usize = 128;
+/// Merge samples kept round the place at least: what a cut edge spoils. At this
+/// distance the worst value found was 0.13 DN off; at 192 samples, 9 DN.
+const BORDER: usize = 448;
 /// Merge samples a side at least, so that the coarsest level has a few.
 const LEAST: usize = 900;
 /// The form of `window.json` and `planes.bin`.
-const FORM: u32 = 1;
+const FORM: u32 = 2;
 /// Samples of a kept plane that are not whole numbers are listed one by one
 /// while they are at most one in this many; past it the plane is kept as f32.
 const LISTED: usize = 4;
@@ -100,7 +102,8 @@ fn locked<T>(m: &'static Mutex<Option<T>>) -> std::sync::MutexGuard<'static, Opt
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// `--keep-window X,Y,W,H --window-store DIR`.
+/// `--keep-window X,Y,W,H --window-store DIR`. The command line refuses it where
+/// a merge would never come to [`begin`].
 pub(crate) fn ask(place: &str, store: PathBuf) -> Result<()> {
     let numbers: Option<Vec<usize>> = place.split(',').map(|n| n.trim().parse().ok()).collect();
     let (place, turn) = match numbers.as_deref() {
@@ -323,11 +326,18 @@ impl Fill {
             cut.len() == self.planes + 1,
             "the kept window has the wrong number of planes"
         );
-        let packed: Vec<(usize, Vec<u8>)> = cut.par_iter().map(|p| pack(p)).collect();
+        let packed: Vec<(usize, Vec<u8>, String)> = cut
+            .par_iter()
+            .map(|p| {
+                let (listed, bytes) = pack(p);
+                let sha = sha256(&bytes);
+                (listed, bytes, sha)
+            })
+            .collect();
         let mut blocks = Vec::with_capacity(packed.len());
-        for (listed, bytes) in &packed {
+        for (listed, bytes, sha) in &packed {
             self.out.write_all(bytes)?;
-            blocks.push(json!([self.at, listed]));
+            blocks.push(json!([self.at, listed, sha]));
             self.at += bytes.len() as u64;
         }
         self.frames.push(json!({
@@ -352,16 +362,19 @@ impl Fill {
         } = self;
         out.flush()?;
         drop(out);
-        let mut whole = std::io::BufWriter::new(std::fs::File::create(part.join("whole.f32"))?);
-        for p in planes {
-            whole.write_all(&bytes(&crop(p, width, rect), f32::to_le_bytes))?;
-        }
-        whole.flush()?;
-        drop(whole);
+        let whole: Vec<f32> = planes.iter().flat_map(|p| crop(p, width, rect)).collect();
+        let whole = bytes(&whole, f32::to_le_bytes);
+        head["whole_sha256"] = json!(sha256(&whole));
+        std::fs::write(part.join("whole.f32"), whole)?;
         let n = frames.len();
         head["frames"] = frames.into();
         head["thresholds"] = merge.gate_thresholds().iter().map(threshold_json).collect();
         std::fs::write(part.join("window.json"), serde_json::to_vec(&head)?)?;
+        // On the disk itself before it has its name: a power cut leaves no window.
+        for file in std::fs::read_dir(&part)? {
+            let file = std::fs::File::options().write(true).open(file?.path())?;
+            file.sync_all()?;
+        }
         std::fs::rename(&part, &kept).with_context(|| format!("naming {}", kept.display()))?;
         let [x, y, w, h] = rect;
         eprintln!(
@@ -540,7 +553,7 @@ enum LeaveOut {
     Gate,
     /// Each plane's own noise.
     Noise,
-    /// The corner on a multiple of 256: two samples are cut off.
+    /// The corner on a multiple of [`STEP`]: two samples are cut off.
     Corner,
     /// Two of the eight sizes.
     Sizes,
@@ -571,6 +584,10 @@ pub(crate) struct WindowArgs {
     /// On the processor, also write which plane won at each size and its share.
     #[arg(long)]
     winner: bool,
+    /// Fold a window another build of the program filled, for a look: that build,
+    /// by the first 8 or more figures of its hash. The result is marked.
+    #[arg(long, value_name = "BUILD")]
+    filled_by: Option<String>,
     /// Check only: leave out one thing the window carries over.
     #[arg(long, value_enum, hide = true)]
     leave_out: Option<LeaveOut>,
@@ -688,7 +705,8 @@ struct Plane {
     index: usize,
     chunk: usize,
     beta: Vec<f32>,
-    blocks: Vec<(u64, usize)>,
+    /// Where each block of samples begins, how many are listed, its SHA-256.
+    blocks: Vec<(u64, usize, String)>,
 }
 
 /// A kept window, opened for folding.
@@ -732,7 +750,7 @@ impl Kept {
                     false => Vec::new(),
                 },
                 blocks: blocks
-                    .map(|b| Some((b[0].as_u64()?, int(&b[1])?)))
+                    .map(|b| Some((b[0].as_u64()?, int(&b[1])?, b[2].as_str()?.to_owned())))
                     .collect::<Option<_>>()?,
             })
         };
@@ -793,18 +811,24 @@ impl Kept {
         let mut bytes = vec![0u8; len];
         self.file.seek(std::io::SeekFrom::Start(first))?;
         self.file.read_exact(&mut bytes)?;
-        let (width, part) = (self.size.0, self.part);
+        let (width, part, index) = (self.size.0, self.part, self.frames[f].index);
         let to = prep.planes.iter_mut().chain([&mut prep.var]);
         blocks
             .iter()
             .zip(to)
             .collect::<Vec<_>>()
             .into_par_iter()
-            .for_each(|((at, listed), to)| {
+            .try_for_each(|((at, listed, sha), to)| {
                 let from = (at - first) as usize;
-                let p = unpack(&bytes[from..from + packed_len(n, *listed)], n, *listed);
-                *to = crop(&p, width, part);
-            });
+                let bytes = &bytes[from..from + packed_len(n, *listed)];
+                ensure!(
+                    sha256(bytes) == *sha,
+                    "plane {index} is not as it was kept: planes.bin has changed on disk. Fill \
+                     the window again"
+                );
+                *to = crop(&unpack(bytes, n, *listed), width, part);
+                Ok(())
+            })?;
         let (g1, g2) = (&prep.planes[1], &prep.planes[2]);
         prep.luma
             .par_iter_mut()
@@ -986,12 +1010,34 @@ impl Folded {
     }
 }
 
+/// Whether another build filled this window (rule 52). It is folded then only
+/// when `named` says which: for a look, never as a cache hit.
+fn another_build(head: &Value, running: Option<&str>, named: Option<&str>) -> Result<bool> {
+    let filled = head["build"].as_str().unwrap_or("not named");
+    ensure!(
+        named.is_none_or(|n| n.len() >= 8 && filled.starts_with(n)),
+        "--filled-by does not name the build that filled this window, {filled}"
+    );
+    let another = running != Some(filled);
+    ensure!(
+        !another || named.is_some(),
+        "another build of the program filled this window: {filled}. Fill it again with this one, \
+         or fold it for a look with --filled-by {}",
+        filled.get(..12).unwrap_or(filled)
+    );
+    Ok(another)
+}
+
 /// `strehl window`.
 pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
     let head = read_head(&args.kept)?;
     let build = crate::pixel_shift_cmd::build_identity();
-    if build != head["build"].as_str() {
-        eprintln!("NOTE            : another build of the program filled this window");
+    let another = another_build(&head, build, args.filled_by.as_deref())?;
+    if another {
+        eprintln!(
+            "FOR A LOOK ONLY : another build of the program filled this window, {}",
+            head["build"].as_str().unwrap_or_default()
+        );
     }
     ensure!(
         !(args.winner && args.on == On::Card),
@@ -1003,7 +1049,9 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
     let mut doc = json!({
         "kept": args.kept,
         "key": head["key"],
-        "same_build": build == head["build"].as_str(),
+        "same_build": !another,
+        "build": build,
+        "filled_by": head["build"],
         "recipe": locked(&RECIPE).take(),
         "at": [
             head["rect"][0].as_u64().unwrap_or(0) + kept.part[0] as u64,

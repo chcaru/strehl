@@ -19,8 +19,9 @@ def against_whole(a, name):
     (a corner left out) are not asked for."""
     d = np.abs(a.light - whole)
     print('%-22s' % name, end='')
-    for lo in (0, 128, 256, 384):
-        m = far >= lo if lo == 384 else (far >= lo) & (far < lo + 128)
+    edges = (0, 128, 256, 384, 640, 896, 10 ** 7)
+    for lo, hi in zip(edges, edges[1:]):
+        m = (far >= lo) & (far < hi)
         v = d[m]
         print('  >=%d: med %.3f p99 %.2f p99.9 %.2f max %.1f' % (lo, np.median(v), np.percentile(v, 99), np.percentile(v, 99.9), v.max()) if v.size else '  none', end='')
     print(flush=True)
@@ -37,7 +38,7 @@ far = np.minimum.reduce([inf if y == 0 else i, inf if y + h == H else h - 1 - i,
 print('window', w.shape, 'at', (x, y), 'of', (W, H), 'planes', len(w.frames), 'DN median of the whole', np.median(whole))
 if what == 'whole':
     d = against_whole(bench.fold(w), 'as filled')
-    m = np.where(far[..., None] >= 384, d, 0)
+    m = np.where(far[..., None] >= 896, d, 0)
     p = np.unravel_index(m.argmax(), m.shape)
     print('worst at', w.where(*p[:2]), 'colour', p[2], m[p], 'DN')
 if what == 'both':

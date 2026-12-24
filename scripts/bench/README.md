@@ -11,6 +11,7 @@ from bench import window, fold                       # with scripts/ on sys.path
 
 w = window(stack, at=(x, y), size=800, store=S, program=P, map=M)
 a = fold(w)                                          # as the window was filled
+w.worst                                              # DN from the whole render there, measured once
 b = fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}, on='processor')
 c = fold(w, without='gate')                          # one stage out
 d = fold(w, on='both');  d.equal                     # card and processor, the same bits?
@@ -35,6 +36,11 @@ export has other addresses: read yours off the full-size master.
 | `w.sizes[s]` | size `s` in pixels: 2, 4, 8 ... 256 |
 | `w.wide` | the same window with its border, for looking further out |
 
+**How far to trust it.** What lies beyond the cut is missing, and the light there matters most. Trust a
+place 896 px from a cut edge to 0.13 DN; at 384 px it can be 9 DN off. `window` keeps 896 px round the
+place, so this concerns `w.wide`. After a fill the place is folded once and compared with the whole
+render: `w.worst` is the largest distance, and over 1 DN it says so.
+
 `light` and `whole` are the merge itself, in the camera's own colours and counts (DN above black, no
 white balance): before the glint layer, the restoration, the colour smoothing and the tone. Compare
 them with each other, not with a finished picture.
@@ -47,10 +53,12 @@ reason; so is one that changes how planes are placed, because that needs a new f
 neighbourhood), `haze` (the haze rule, if the recipe has it on), `noise` (each plane's own noise;
 white noise stands in).
 
-**What it costs.** The first call for a place is one whole render of the stack; the window is then
-found again at once by program, stack, place, switches and map. A new build of the program fills again.
-Give `store=` a disk with room: a window of 800 pixels is several gigabytes. Whole renders and
-folds take the card or many cores: follow the machine's own rules about sharing it.
+**What it costs.** The first call for a place is one whole render of the stack; the window is then found
+again at once by program, stack, place, switches and map. A new build of the program fills again; a
+window another build filled is refused, unless `fold(w, filled_by=w.build)` asks for it by name, for a
+look only: `a.same_build` is then False. A plane that changed on disk is refused. Give `store=` a disk
+with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
+the card or many cores: follow the machine's own rules about sharing it.
 
 **What it cannot do**: name the winner on the card; stop before a stage and hand back the state; run a
 stage after the merge; fill without a whole render.

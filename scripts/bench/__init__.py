@@ -14,6 +14,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import numpy as np
@@ -41,6 +42,10 @@ def _sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _aloud(what):
+    print('bench:', what, file=sys.stderr, flush=True)
+
+
 def _environment(folder, switches):
     """This process's environment without a single STREHL_* name, then `switches`. The program's
     settings folder is an empty one under `folder`, so the owner's settings play no part."""
@@ -65,7 +70,8 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     `at` is (x, y) in the full-size picture standing upright. `turn` is how many quarter turns to
     the left stand the master file upright: 1 for a camera on its side, as on the rig. `map` is a
     warp map to place the planes with; without one the engine solves its own, in the store.
-    Filling is one whole render of the stack.
+    Filling is one whole render of the stack. The place is then folded once and compared with that
+    render: `w.worst` is the largest distance found there, in DN, and over 1 DN is said aloud.
     """
     program = _program(program)
     store = pathlib.Path(store or os.environ.get('BENCH_STORE') or 'none given')
@@ -85,7 +91,7 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     if note.is_file():
         kept = store / json.loads(note.read_text())['kept']
         if (kept / 'window.json').is_file():
-            return _placed(Window(kept, program, store, turn), place)
+            return _placed(Window(kept, program, store, turn), place, note)
     work = pathlib.Path(tempfile.mkdtemp(prefix='fill-', dir=store))
     try:
         paths = {}
@@ -103,13 +109,21 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         shutil.rmtree(work, ignore_errors=True)
     note.parent.mkdir(exist_ok=True)
     note.write_text(json.dumps({'kept': kept.name, 'stack': str(stack), 'place': place}))
-    return _placed(Window(kept, program, store, turn), place)
+    return _placed(Window(kept, program, store, turn), place, note)
 
 
-def _placed(w, place):
-    """`w` at an upright place: two places near each other share what was kept."""
+def _placed(w, place, note):
+    """`w` at an upright place: two places near each other share what was kept. How far its fold is
+    from the whole render there is measured once and written in the note."""
     size = w._size[::-1] if w.turn % 2 else w._size
     w._place = list(_upright(place, size, -w.turn))
+    known = json.loads(note.read_text())
+    if 'worst' not in known:
+        known['worst'] = float(np.abs(fold(w).light - w.whole).max())
+        note.write_text(json.dumps(known))
+    w.worst = known['worst']
+    if not w.worst <= 1:
+        _aloud(f'this window is up to {w.worst:.1f} DN from the whole render at the place')
     return w
 
 
@@ -128,11 +142,14 @@ class Window:
         self.numbers = [f['plane'] for f in self.frames]
         self.sizes = [2 << k for k in range(len(self.about['thresholds']) + 1)]
         self.recipe = dict(self.about['recipe'])
+        self.build = self.about['build']                            # that filled it
+        self.worst = None                                           # DN; `window` measures it
 
     @property
     def wide(self):
-        """The same window with its border: everything that was kept. The outer 384 px are not the
-        whole render's merge, except where they lie on the picture's own edge."""
+        """The same window with its border: everything that was kept. A cut edge spoils what lies
+        near it, the more the brighter the picture beyond the cut. Trust a place 896 px from a cut
+        edge to 0.13 DN; at 384 px it can be 9 DN off. The picture's own edge is no cut."""
         return Window(self.folder, self.program, self.store, self.turn, self._rect)
 
     @property
@@ -166,23 +183,32 @@ class Window:
     def whole(self):
         """The whole render's merge there, before the glint layer and the restoration."""
         _, _, w, h = self.about['rect']
-        flat = np.fromfile(self.folder / 'whole.f32', '<f4').reshape(-1, h, w)
+        data = (self.folder / 'whole.f32').read_bytes()
+        self._same(data, self.about['whole_sha256'], 'whole.f32')
+        flat = np.frombuffer(data, '<f4').reshape(-1, h, w)
         return self._stand(_picture(self, flat))
 
     def _read(self, k):
         _, _, w, h = self.about['rect']
         n, out = w * h, []
         with open(self.folder / 'planes.bin', 'rb') as f:
-            for at, listed in self.frames[k]['blocks']:
+            for at, listed, sha in self.frames[k]['blocks']:
                 f.seek(at)
+                data = f.read(4 * n if listed > n else 2 * n + 8 * listed)
+                self._same(data, sha, f'plane {self.numbers[k]}')
                 if listed > n:
-                    p = np.fromfile(f, '<f4', n)
+                    p = np.frombuffer(data, '<f4')
                 else:
-                    p = np.fromfile(f, '<u2', n).astype(np.float32)
-                    places = np.fromfile(f, '<u4', listed)
-                    p[places] = np.fromfile(f, '<f4', listed)
+                    p = np.frombuffer(data, '<u2', n).astype(np.float32)
+                    places = np.frombuffer(data, '<u4', listed, 2 * n)
+                    p[places] = np.frombuffer(data, '<f4', listed, 2 * n + 4 * listed)
                 out.append(p.reshape(h, w))
         return np.array(out)
+
+    def _same(self, data, sha, what):
+        if _sha(data) != sha:
+            raise ValueError(f'{what} is not as it was kept: {self.folder} has changed on disk. '
+                             'Fill the window again')
 
     def _stand(self, a, corner=(0, 0)):
         """`a`, over the kept rectangle from `corner` on, lying: the place of it, upright."""
@@ -236,13 +262,16 @@ class Folded:
     [i, j, red green blue]. `chosen[k]`: 1 where size k chooses planes, 0 where it averages all.
     From the processor also `winner[k]`, the plane of the stack with the most weight at size k (-1:
     none had any), and `sure[k]`, its share of the weight. `w.sizes[k]` is size k in pixels. After
-    on='both', `equal` says whether card and processor gave the same bits; `about` has the rest."""
+    on='both', `equal` says whether card and processor gave the same bits. `same_build` is False
+    where another build filled the window: for a look only. `about` has the rest."""
 
 
-def fold(w, recipe=None, *, without=None, on='card', leave_out=None):
+def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=None):
     """Merge a window again. `recipe`: the switches, {name: value}; those not named are at the
     engine's defaults. Without a recipe, the switches the window was filled under. `without`: one
-    of STAGES taken out. `on`: 'card', 'processor' or 'both'. `leave_out` is for checks only."""
+    of STAGES taken out. `on`: 'card', 'processor' or 'both'. A window another build filled is
+    refused, unless `filled_by` names that build (`w.build`): then for a look only, and it says so.
+    `leave_out` is for checks only."""
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:
         cmd = [_program(w.program), 'window', w.folder, '--on', on, '--out', out / 'fold']
@@ -251,6 +280,7 @@ def fold(w, recipe=None, *, without=None, on='card', leave_out=None):
             cmd += ['--set', f'{name}={value}']
         cmd += ['--winner'] if on != 'card' else []
         cmd += ['--without', without] if without else []
+        cmd += ['--filled-by', filled_by] if filled_by else []
         cmd += ['--leave-out', leave_out] if leave_out else []
         said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
         return _folded(w, out / 'fold', on, said)
@@ -261,6 +291,9 @@ def fold(w, recipe=None, *, without=None, on='card', leave_out=None):
 def _folded(w, d, on, said):
     a = Folded()
     a.about, a.said = json.loads((d / 'fold.json').read_text()), said
+    a.same_build = a.about['same_build']
+    if not a.same_build:
+        _aloud(f'for a look only: another build filled this window, {w.build}')
     wide, high = a.about['size']
     corner = [2 * p - q for p, q in zip(a.about['at'], w._rect)]
     short = [w._place[q] + w._place[q + 2] - w._rect[q] - corner[q] - 2 * n

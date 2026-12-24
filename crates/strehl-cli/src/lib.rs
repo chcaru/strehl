@@ -442,7 +442,8 @@ enum Command {
             long,
             value_name = "X,Y,W,H[,TURN]",
             requires = "window_store",
-            requires = "out"
+            requires = "out",
+            conflicts_with = "region_only_master"
         )]
         keep_window: Option<String>,
         /// The folder kept windows are put in, each under its own key.
@@ -1559,6 +1560,12 @@ where
                     pyramid_base.is_some(),
                     merge_cmd::MergeBackend::Estimator,
                     "no counterpart; it chooses how the base band is formed.",
+                ),
+                (
+                    "--keep-window",
+                    keep_window.is_some(),
+                    merge_cmd::MergeBackend::Estimator,
+                    "no counterpart; it keeps the planes the pyramid folds.",
                 ),
                 (
                     "--confidence-map",
