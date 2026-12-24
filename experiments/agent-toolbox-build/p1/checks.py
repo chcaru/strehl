@@ -4,7 +4,7 @@
 
 BENCH_STORE/stacks.json names the photographs; `subjects` in it lists the five of check 2, and `scarab` the one of the
 others. *The file* is written by a command that this script types, and read by a reader (OpenCV) that is not the look's.
-Results go to BENCH_STORE/checks.json, a line each. Every whole develop waits for the PC's lock.
+Results go to BENCH_STORE/checks.jsonl, a line each. What is named in one call runs under one ticket of the PC's lock.
 """
 import contextlib
 import io
@@ -198,7 +198,8 @@ def check_1c():
             report(f'1c {f.__name__}, the edge of pure colour {words}', n == 0 and kinds == {'true'},
                    f'{n} of {len(places)} places and {v} values differ, by {far / 257:.2f} of 255 at most')
         aside, _ = compare(file, places, crops, dx=1)
-        report(f'1c {f.__name__}, one pixel aside must differ', aside > 15, f'{aside} places')
+        lit = sum(there(file, p, a).max() > 0 for p, a in zip(places, crops))
+        report(f'1c {f.__name__}, one pixel aside must differ', aside >= lit - 1, f'{aside} places, of {lit} that are not wholly black')
         changed.unlink()
     _, kinds = eye(even, places[8:11])
     report('1c code that reaches further than its margin', 'true' not in kinds, '; '.join(kinds))
@@ -383,5 +384,6 @@ def check_5():
 
 
 if __name__ == '__main__':
-    for name in sys.argv[1:]:
-        globals()[f'check_{name}']()
+    with pace.held('checks ' + ' '.join(sys.argv[1:])):         # one ticket for all that is named, not one a develop
+        for name in sys.argv[1:]:
+            globals()[f'check_{name}']()

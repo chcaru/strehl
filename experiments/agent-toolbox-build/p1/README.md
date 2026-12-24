@@ -1,0 +1,144 @@
+# Step P1 of the agent toolbox: the eye and the file
+
+*Built from [the accepted design](../../../docs/proposals/2026-12-agent-toolbox-4.md), section 15, row P1. The checks
+stood on disk before the calls did: [checks.md](checks.md).*
+
+**What an agent sees is now what the export holds.** `look` shows any place of any number of versions at full size,
+and each pixel is the pixel of the file that `develop(..., out=)` writes, with the agent's own code in it too. Where
+that is not so, the look says so and does not use the word *true*.
+
+## What stands
+
+| Call | File in `scripts/bench/` | In a line |
+| --- | --- | --- |
+| `stack`, `stacks` | `photograph.py` | Opens a photograph by name: masters, person's settings, `S.frame`, `S.where`, `S.hunts` |
+| `look` | `look.py`, `place.py`, `hunt.py` | Places, the whole, 700 places, or the hunt; pictures, files, arrays and functions side by side |
+| `renders` | `renders.py` | Every master, what it was made from, and which to take |
+| `field` | `field.py` | Arrays out: master, depth, placement, picture; masks in, by points or as an array |
+| `develop` | `develop.py` | Strehl's own Develop as a call; keeps a picture by name; writes the file |
+| `offer`, `asks` | `offer.py` | Versions in one frame, and the person's answer on disk, word for word |
+
+`picture.py` hands them out (`from bench.picture import *`) until the root joins the exports. `pace.py` waits for the
+PC's lock, `small.py` writes the made shell on which the examples run. No new dependency.
+
+**How a crop can be true and cheap.** Strehl measures two things over the whole photograph: the black ground key and
+the edge of pure colour. The bench lets Strehl measure both once on the untouched master, keeps them, and gives them
+to every later run. A place is then one short run on the whole master with a plate that cuts it out. With an agent's
+code the light round the place is changed in a copy of the master first. Code that needs more of its surroundings than
+its `margin=` is caught: the place is made again with twice the margin, and where the two differ the look reads NOT
+TRUE. A tool that carries a `.margin` gets that much, also when the agent's function only leans on the tool; the largest
+one asked for counts, and `margin=` cannot make it less. A tool's `.hash` stands for it in the name of a kept picture.
+Relief and heals carry light from anywhere, so with them the whole picture is made.
+
+**One small change to the engine.** `STREHL_COLOUR_LIMIT` (`crates/strehl-edit/src/gamut-limit.rs`, two calls in
+`gamut.rs`, one line in `lib.rs`), off unless set. `say` prints the edge of pure colour, `srgb=<bits>` uses one. No
+check passes for own code at one place without it. `develop_cmd.rs` is not touched. With an older Strehl the bench
+still works, and makes the whole picture for every function.
+
+## The checks
+
+Program: `strehl-p1.exe`, built `--release --locked` from this branch, SHA-256 `7d1e3c0f16ce5d9e...`. Masters: those
+of the lane for candidate 27, five subjects, 9504 x 6336 px, read only. The scarab with its person's own settings, the
+others with Strehl's plain ones. Command for each: `python checks.py <check>` with the environment that its head names;
+the small ones: `python scripts/test-bench-p1.py`, 21 tests, all pass. Everything in the table is MEASURED.
+
+| | Result | Figure |
+| --- | --- | --- |
+| 1a | **PASS** | 24 places of 400 px, corners and edges among them: 0 of 11,520,000 values differ from the file; 0 in the whole either. One pixel aside, or exposure 0.1 lower: all 14 places that are not wholly black differ. A quick look says *quick* |
+| 1b | **PASS** | The scarab with the ground as shot (its corners at codes 146 to 382 of 65,535): 0 differ; made master on pale paper: 0 differ. One pixel aside: 24 of 24 differ |
+| 1c | **FAIL as written** | File made by a bare `strehl develop` from a master changed throughout: `deeper` differs at 14 of 24 places, by 25.3 of 255 at most; `warmer` at 14, by 0.97; `glow` at 16, by 13.8. **With the edge of pure colour of the untouched master named to that same command: 0 of 24 and 0 values, for all three.** Code that reaches too far reads NOT TRUE. See below |
+| 1d | **PASS** | 24 sheets on disk: 0 values differ from the file rounded to 8 bits. A sheet 1/255 lighter: 24 of 24 differ |
+| 1e | **PASS** | Three frames, one over the edge with a margin, two with a quarter turn: 0 values differ; `S.where` right at 200 of 200 places each. A frame one pixel aside differs |
+| 2 | **PASS**, one failing input did not fail | Blocks that are lit and shown black: 0 of 34,647 (scarab), 0 of 4,286 (black jewel beetle), 0 of 34,677 and 0 of 13,834 (Cyphogastra, two lights), 0 of 32,475 (dragonfly). A square set to 0: 90 blocks, said aloud. **The key's threshold raised eight times: nothing was said** (below) |
+| 3a | the root's | [Task A](task-a.md) |
+| 3b | **PASS** | 8 of 8 masters listed; the 4 with a note have their switches; 4 read UNKNOWN, among them a copy with the note of other pixels, which is named as the same pixels as `ring-floor` |
+| 4a | the root's | [Task B](task-b.md) |
+| 4b | **PASS** | Empty list 0 of 24; the true places 24 of 24; five calls at one fault count once; 24 random places, twenty times: at most 0 found, chance 0.1 |
+| 4c | **PASS** | The file after a hunt has the same bytes as before; 0 of 24 places differ. A planted copy in its place: 24 of 24 differ |
+| 5 | **PASS** | Another process reads 66 characters word for word, with a line break, quotes and an umlaut, by whom, and which picture. A second answer that names none: both kept, *which* open |
+| 6 | **PASS** | Every page whole, every example runs, a renamed argument is caught. Also under lane M0's own check, in a copy that holds both lanes |
+| Engine | **PASS** | With the variable unset, scarab and jewel beetle as TIFF and JPEG: the same bytes as the program before the change. 174 tests of `strehl-edit`, clippy and fmt clean |
+
+**1c, and what it asks of the root.** Strehl folds very pure colours in at an edge that it measures over the whole
+picture. The bench takes that edge from the untouched master, and `develop(f, out=)` does the same, so a crop of a look
+equals the file that *the bench* writes. Somebody who changes a master and exports it with plain Strehl gets another
+edge, and pure colours move all over the picture, not only where the code acted. On `deeper`, 16.0 % of the
+pixels differ, 1.27 % by more than 4 of 255 and 0.02 % by more than 12 (MEASURED). At the place where they gather most I
+see hardly a difference: [the untouched master's edge on the left, the changed one's on the right](edge.png). I kept
+the untouched master's edge: a place then needs no whole picture, and work on a leg does not change the colour of the back (ARGUED).
+**Step P2 must decide the same way.** A layer inside Develop, before the curve, would be measured by Strehl with the
+layer in it, and the picture would differ from this look. The other choice, the changed picture's own edge, costs one
+whole develop for each change of the code.
+
+**2, the input that did not fail.** With the threshold raised eight times the key does take light away, only less bright
+light than the line that I had set: 25 blocks that show 16 of 255 or more go black, and none that shows 32. At sixteen
+times 17 blocks of 32 or more go, and the look says so; at 32 times 674 (MEASURED). So the counter works, and its line is
+coarse: dim skin between 8 and 32 of 255 can go black and the look is silent. The line stays as it was set beforehand.
+Whether it should be 16 is a question for the review; at 16 the plain scarab still counts 0.
+
+**Two runs were stopped by me and begun again,** 1c and the comparison of programs, to put all their develops under one
+ticket. In 1c the test *one pixel aside* first asked for more than 15 places and failed twice with 14 of 14: my line
+in the script was wrong, not in checks.md. It now asks for the places that are not wholly black.
+
+## The design says, I built
+
+- **`renders` shows the three brightest places.** The three brightest told nothing apart on the scarab. Mine are the
+  three, far from one another, where the masters differ most. `at=` takes others.
+- **`renders` recommends one.** The design has a table. Mine ends with *TAKE ring-floor-hits* and why: the master whose
+  switches hold the most of what is known to help. `STREHL_HOT_SITES` counts half, for it took real light for a bad
+  pixel 19 times in 104. It is a count of switches, not a judgement of the picture, and it says that.
+- **`stack` belongs to this step and to S2.** Mine opens masters. It has no history, no `undo`, no opening of a capture.
+- **`asks` is step M1's.** Without it nobody finds an offer again, so a small one is here: offers and their answers.
+- **`S.hunts` is new.** A hunt is scored by another process, or tomorrow.
+- **`develop(name=)` keeps a picture** although `keep` is step P2. An offer and a look need names.
+- **A frame with a quarter turn** lies on its side: `crop=(x, y, w, h), turn=90` gives a file h wide and w high.
+- **`offer` packs JPEG at quality 95,** one file a picture. A telephone page is M1.
+- **Not built, and each says so with what to do instead:** `look(along=, through=)`, `develop(fit=, paper=)`,
+  `offer(out='page.html', paint=, shoot=)`. `field` refuses planes, winners and weights and names `window` and
+  `fold`. `layers=` is taken and changes nothing, for there are no layers yet.
+- **The examples run on a made shell of mine** (`stack('made')`), not on lane M0's made stack: that is a capture, and a
+  master of it would need a render on the card for each example.
+
+**Margins of the shelf's tools** came as a word from the root after the first whole state: until then the margin was 128
+px for everybody. With a made step that reaches 400 px, at 4 places of the made shell (MEASURED): cut with 128 px, 2
+places differ from the whole and the look says NOT TRUE; with the 400 px that the step asks for, 0 differ. Two such
+tools one after another in one function need the sum; the look then says NOT TRUE until `margin=` holds it. The real
+tools of lane M2a were read, and not run.
+
+## What it cannot do
+
+- A file of own code and a file that plain Strehl makes from a changed master differ in very pure colour: check 1c.
+- `once` measures the subject as *lighter than the ground*. On a pale ground, or for a part of a patterned animal, name
+  it: `field(S, 'subject', points)`.
+- Black where there is light is counted in blocks of 16 px. A bright hair of one pixel on black is not seen by it.
+- The depth map is laid on the picture by the scale that Strehl writes beside it. How well it fits at the edge of a
+  picture was not measured.
+- JPEG and AVIF lose a little in packing, and an HDR file cannot be seen here.
+- No timing was made. The PC was shared.
+
+## For the root
+
+**Task A.** Give [task-a.md](task-a.md) to a fresh agent. `BENCH_STORE` is a new folder with a `stacks.json` that names no
+master to begin with (`{"stacks": {"green-scarab": {"renders": [the folder of its masters, and the masters without a
+note], "settings": a copy of its person's, "turn": 1}}}`). One lies ready in this lane's folder, `task-a/`. *Expected:*
+`ring-floor-hits`, after `stack` and one `renders`.
+
+**Task B.** Begin the hunt yourself, then give [task-b.md](task-b.md) to a fresh agent. In `task-b/`:
+
+    S = stack('green-scarab'); look(S, at='all', plant=24, kinds='<the lane folder>/held-out/kinds.py')
+
+**How the kinds were kept apart.** `hunt.py` was committed first (`9a4937082`) with the eight kinds of the design's
+own trial. The other eight were written after it, outside the repository, and were run once, on the made shell, to see
+that each changes a picture at all. `hunt.py` has not changed since. But I wrote both, so they are kinds that the hunt was
+not built on, and not yet kinds *that somebody else chose*. A file by another hand meets the row's words: a dict
+`KINDS` of functions `(patch, strength, rng) -> (patch, size)`; the top of `hunt.py` says the rest.
+
+## Owed before a merge
+
+- The independent review, and tasks A and B.
+- The exports in `scripts/bench/__init__.py`, the lines for `stack`, `look`, `renders`, `field`, `develop`, `offer` out of
+  lane M0's `planned.py`, and this package's tests beside `scripts/test-bench.py`. Tried in a copy that holds both
+  lanes: the pages have no fault by M0's own check, and every example runs from its help.
+- `STREHL_COLOUR_LIMIT` in the register of switches of the recipe lane. It says how a picture is made, and belongs to no
+  recipe.
+- A timing of a place and of a whole, by day.

@@ -207,6 +207,16 @@ class Pictures(unittest.TestCase):
         self.assertNotEqual(near.kinds, ['true'])
         self.assertEqual(bench.develop(step, margin=16).code.margin, 400)           # nobody can ask for less by mistake
 
+    def test_relief_carries_light_from_afar(self):
+        soft = {'relief': .8}
+        plain, own = bench.develop(self.S, soft), quiet(bench.develop, darker)[0]
+        own = type(own)(self.S, soft, own.code)
+        self.assertGreater(differ(bench.develop(self.S).whole(), places(self.S, plain)), 5)     # it does something
+        for p in (plain, own):
+            at = places(self.S, p)
+            self.assertEqual(differ(p.whole(), at), 0)
+            self.assertEqual(at.kinds, ['true'])
+
     def test_a_step_is_known_by_its_hash(self):
         key = lambda f: bench.develop(f).key
         one, again, other = Step(), Step(), Step(text='two')
