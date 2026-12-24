@@ -284,10 +284,12 @@ struct Made {
     tiles: Option<f32>,
     /// With the rule's contrast floor.
     floor: bool,
+    /// The finest level the rule acts on.
+    finest: usize,
 }
 
 /// The stacks [`self_test_relative`] folds.
-const MADE: [Made; 6] = [
+const MADE: [Made; 8] = [
     Made {
         planes: 12,
         size: [161, 122],
@@ -295,6 +297,7 @@ const MADE: [Made; 6] = [
         frames: 8,
         tiles: None,
         floor: false,
+        finest: 2,
     },
     Made {
         planes: 4,
@@ -303,6 +306,7 @@ const MADE: [Made; 6] = [
         frames: 6,
         tiles: None,
         floor: false,
+        finest: 2,
     },
     Made {
         planes: 12,
@@ -311,6 +315,7 @@ const MADE: [Made; 6] = [
         frames: 9,
         tiles: Some(100.0),
         floor: false,
+        finest: 2,
     },
     Made {
         planes: 12,
@@ -319,6 +324,7 @@ const MADE: [Made; 6] = [
         frames: 9,
         tiles: Some(100.0),
         floor: true,
+        finest: 2,
     },
     // On black, where the floor's least light and least noise unit count.
     Made {
@@ -328,6 +334,7 @@ const MADE: [Made; 6] = [
         frames: 8,
         tiles: Some(0.0),
         floor: true,
+        finest: 2,
     },
     Made {
         planes: 4,
@@ -336,6 +343,26 @@ const MADE: [Made; 6] = [
         frames: 6,
         tiles: Some(-40.0),
         floor: true,
+        finest: 2,
+    },
+    // From level 1, whose slots take two parts to be joined.
+    Made {
+        planes: 12,
+        size: [161, 161],
+        bands: 5,
+        frames: 9,
+        tiles: Some(100.0),
+        floor: true,
+        finest: 1,
+    },
+    Made {
+        planes: 4,
+        size: [129, 97],
+        bands: 4,
+        frames: 6,
+        tiles: Some(100.0),
+        floor: false,
+        finest: 1,
     },
 ];
 
@@ -345,10 +372,13 @@ type Finished = Vec<Vec<Vec<u32>>>;
 impl Made {
     /// The merge of this stack, with the rule or without it.
     fn config(&self, on: bool) -> MergeConfig {
-        let rule = if self.floor {
-            RelativeEvidence::with_floor()
-        } else {
-            RelativeEvidence::reviewed()
+        let rule = RelativeEvidence {
+            finest: self.finest,
+            ..if self.floor {
+                RelativeEvidence::with_floor()
+            } else {
+                RelativeEvidence::reviewed()
+            }
         };
         MergeConfig {
             bands: self.bands,
@@ -500,7 +530,7 @@ pub fn self_test_relative(dir: Option<&Path>) -> Result<(), String> {
 }
 
 const FOLD: &str = "selftest2";
-const RELATIVE: &str = "selftest-relative3";
+const RELATIVE: &str = "selftest-relative4";
 
 fn once(
     dir: Option<&Path>,

@@ -106,6 +106,7 @@ fn many_made_stacks(floor: bool) {
     let mut ruled = 0usize;
     let mut no_weight = 0usize;
     let mut uneven = 0usize;
+    let mut from_one = 0usize;
     for seed in 1..=24u64 {
         let mut rng = Rng(0x9E37_79B9_7F4A_7C15u64.wrapping_mul(seed) | 1);
         let planes = if seed % 3 == 0 { 4 } else { 12 };
@@ -116,6 +117,8 @@ fn many_made_stacks(floor: bool) {
             let least = 0.1 * f64::from(own.next());
             ContrastFloor::new(least, least + 0.002 + 0.2 * f64::from(own.next()))
         });
+        let finest = 1 + own.upto(2);
+        from_one += usize::from(finest == 1);
         let (ground, read) = if floor {
             ([300.0, 0.0, 2.0][own.upto(3)], [7.0, 0.5][own.upto(2)])
         } else {
@@ -124,6 +127,7 @@ fn many_made_stacks(floor: bool) {
         let cfg = MergeConfig {
             bands: 4 + rng.upto(3),
             relative_evidence: Some(RelativeEvidence {
+                finest,
                 coarsest,
                 contrast,
                 ..RelativeEvidence::reviewed()
@@ -134,7 +138,7 @@ fn many_made_stacks(floor: bool) {
         let sizes = level_sizes(w, h, cfg.bands);
         let frames = 3 + rng.upto(12);
         let what = format!(
-            "seed {seed}: {planes} planes, {w}x{h}, {frames} frames, {coarsest:?}, {contrast:?}, \
+            "seed {seed}: {planes} planes, {w}x{h}, {frames} frames, from {finest} to {coarsest:?}, {contrast:?}, \
              ground {ground}, read noise {read}"
         );
         let new = || BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
@@ -243,4 +247,8 @@ fn many_made_stacks(floor: bool) {
         "places under the rule {ruled}, of these without any weight {no_weight}; uneven halves {uneven}"
     );
     assert!(ruled > 10_000 && uneven > 4, "{ruled} {uneven}");
+    assert!(
+        (6..=18).contains(&from_one),
+        "{from_one} stacks from level 1"
+    );
 }
