@@ -1,0 +1,3 @@
+top left today, restoration off 7.03, today, restoration on 0.14, haze rule 13.71, haze rule with floor 12.99, the program 45.21
+bottom left today, restoration off 45.81, today, restoration on 45.22, haze rule 41.87, haze rule with floor 42.22, the program 2.62
+bottom right today, restoration off 14.68, today, restoration on 13.76, haze rule 2.61, haze rule with floor 4.43, the program 41.87

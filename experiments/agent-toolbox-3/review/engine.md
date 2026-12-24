@@ -430,3 +430,71 @@ python -B renders.py                            hashes and differences of the re
 python -B recover.py <name>=<master.tiff> ...   section 1                                  -> recover.txt
 ROWS=3788,110 python -B recover.py ...          the lost rows alone                        -> recover-low.txt
 ```
+
+## 14. Check of the revision e522c65e0
+
+Dated 2026-12-24. Text and existing files only: no render, no build, no timing. Line numbers are the
+revision's. **Fit once the eight changes below are made.** They are sentences; none needs another round.
+
+| From section 0 | State | Where |
+| --- | --- | --- |
+| true look exists | MENDED | 345-349, 396; own step 3 (648) |
+| 1600 x 1000 row | MENDED | 622: the native view, 26 and 16 ms, as in `whole-look.txt` |
+| true look in the table | MENDED | 623, 632: 0.26 s, 0.6 s, 0.6 to 1.4 s, as in `true-look.txt` and `whole-look.txt` |
+| "on any stack" | MENDED | 669 |
+| "found in an evening" | MENDED | gone |
+| a stranger's fold program | MENDED | 545-548 |
+| what may be kept | IN PART | 685-687: sizes right, the small reel forgotten (change 6) |
+| sums | MENDED | 673 |
+| `things` | IN PART | 626: 20 s is an estimate, and the table says "taken" (change 7) |
+| the port's controls | MENDED | 604 |
+
+| Finding | State | What is left |
+| --- | --- | --- |
+| 1 haze rule | IN PART | the figures are right for both strips; step 2, the panels and the rule's own faults are not (1, 2) |
+| 2 true look | IN PART | the quick view's size is missing (5) |
+| 3 port rerun | MENDED | |
+| 4 guard | MENDED | 605-608, 669; the card's reset is rightly ARGUED |
+| 5 port's limits | IN PART | the list is spread out and not whole; the first bench step contradicts row 10 (3, 4) |
+| 6 what may be kept | IN PART | change 6 |
+
+**The glare figures** (225-229) agree with `recover-low.txt` and `recover.txt`. "Three times nearer" holds
+for the 280 rows; on the 110 it is 0.13 against 0.30. I had chosen the 110 rows by eye. Tested now at eight
+places down the crop, they have the lowest likeness of all (0.73; the next 0.74).
+
+**The panels are not what the text says.** `panels.py` compares picture 8 with each arm after the same JPEG
+coding (rms codes; `panels.txt`, MEASURED). Top left is today *with* the restoration (0.14; without it 7.03).
+Bottom right is the rule *without* its floor (2.61; with it 4.43), and shows the green patches it adds.
+
+**Step 2 is where I meant it, but reads as fit to switch on.** The lane's record says that nobody should use the
+switch until the processor's fold of a ladder stack gives the device's bytes, and that the rule should not be
+used without its floor.
+
+**A slip of mine.** Section 9 calls "two more pictures fit on this card" VERIFIED. It is a sum of sizes: DERIVED.
+
+**Changes, by weight:**
+
+1. Line 647, the row: `| **2. The haze rule with its contrast floor**: built, reviewed, off. **Not fit to
+   switch on yet** | The scratches of picture 8, on dark shells and wings; a few false green patches stay |
+   eight subjects tested, a gain on six | owed first: the processor's fold on a stack with an exposure ladder,
+   which must give the card's bytes; the timings | Your look at three animals, then one yes |`
+2. Line 221, "(top left, without the restoration; with it, the same)": "(top left, with the restoration;
+   without it, much the same)". Line 231, after "stains it.": "It ran without the restoration. The rule has
+   faults too: it adds green patches (below right, centre). That panel is the rule without its floor; the
+   floor dims most of them."
+3. Lines 679-682, from "It refuses" to the end: "It refuses to run beside the haze rule (both use the same
+   binding on the card), on the processor's fold and on stacks of one shot a plane, and it refuses `share`
+   while the restoration is on. So: build the port again on the engine as it then stands, with the haze rule;
+   then picture 7 on a second animal, with a black ground. The same picture with the restoration on is the
+   larger half of the work, and not days."
+4. Lines 684-685, "the restoration and the glint layer. A guest must not break them.": "the restoration and
+   the glint layer. No guest's code runs in them. Strehl's own code there must learn to obey a program's vote."
+5. Lines 366-367: "on the black beetle, shown 1,188 px wide, Develop's own quick view of the whole is 4.9
+   codes of 255 off the export in the mean, and 1 lit pixel in 100 is off by more than 62 (MEASURED by a
+   review; the export's own way of resizing is part of it, and a larger window was not measured)."
+6. Line 687, "or sums inside the fold.": "or one small copy of the stack at film size (1.35 GB for 199 planes
+   at 1080 x 1350), or sums inside the fold."
+7. Line 626, "about 20 s": "about 20 s (DERIVED from 3.4 s for 11.6 million px)". Line 672, last cell: "That
+   two more fit beside the restoration: about 16 of this card's 32 GB (DERIVED); not on a card of 12".
+8. Line 3, "**Nothing in it is built.**": "**None of its four layers is built.**" The haze rule and the
+   true look's function are.
