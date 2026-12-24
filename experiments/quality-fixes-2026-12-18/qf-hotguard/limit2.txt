@@ -1,0 +1,8 @@
+DFLY sites    25; no group can be read   2 (level [7940.0, 8368.0]); some but not all clipped 0; median share: 99 % 0.03, 99.9 % 0.03, largest [0.02, 0.03, 0.03, 0.03]; over 0.2 / 0.25 / 0.3: 0 / 0 / 0
+     light over 60 DN in one group: 30234; cannot be read 5.1 %; read as light (over 0.25) 92.6 % of the rest; strong light under 0.25 is red or blue in 92 %
+BFLY sites    11; no group can be read   0 (level -); some but not all clipped 0; median share: 99 % 0.04, 99.9 % 0.04, largest [0.009999999776482582, 0.019999999552965164, 0.029999999329447746, 0.03999999910593033]; over 0.2 / 0.25 / 0.3: 0 / 0 / 0
+     light over 60 DN in one group: 162172; cannot be read 25.1 %; read as light (over 0.25) 88.1 % of the rest; strong light under 0.25 is red or blue in 92 %
+GGS  sites    51; no group can be read   0 (level -); some but not all clipped 0; median share: 99 % 0.12, 99.9 % 0.14, largest [0.05000000074505806, 0.05999999865889549, 0.10999999940395355, 0.14000000059604645]; over 0.2 / 0.25 / 0.3: 0 / 0 / 0
+     light over 60 DN in one group: 12896; cannot be read 8.5 %; read as light (over 0.25) 85.1 % of the rest; strong light under 0.25 is red or blue in 68 %
+GS   sites    44; no group can be read   0 (level -); some but not all clipped 0; median share: 99 % 0.04, 99.9 % 0.04, largest [0.019999999552965164, 0.019999999552965164, 0.029999999329447746, 0.03999999910593033]; over 0.2 / 0.25 / 0.3: 0 / 0 / 0
+     light over 60 DN in one group: 23356; cannot be read 29.5 %; read as light (over 0.25) 93.7 % of the rest; strong light under 0.25 is red or blue in 93 %

@@ -15,6 +15,14 @@
 //! sampled across the stack **and** the alignment carried the picture over
 //! it by at least [`MIN_TRAVEL`] between those groups.
 //!
+//! The alignment speaks for the picture as a whole. A mirror's reflection of
+//! the lamp can rest on the sensor while the picture moves, and then stands
+//! out in every group. The photosites that touch the site tell the two apart:
+//! over a group's four shots each of them reads two of the same four places
+//! of the picture, so about half of any light on the site shows on them too,
+//! and nothing of a hot site's excess does ([`StandOut::light`]). Where they
+//! are clipped they say nothing, and nothing is mapped on their silence.
+//!
 //! Where the picture does not move, the lens decides: a hot site's excess
 //! sits on one site, and a blurred glint must light the ring too. How much
 //! is read from the stack's own glints ([`isolation_limit`]), because a
@@ -29,6 +37,10 @@
 //! carry detail it is the mapped excess, scaled by the one factor the
 //! frame's quiet sites agree on. Either way no more is taken than the
 //! stack's own samples of that site allow. A clipped sample is left alone.
+//!
+//! Sites switch on and off within a stack, some from shot to shot. A sample
+//! that rules the mapped excess out by the injected noise model is therefore
+//! left as it is, or loses only what it clearly shows itself.
 
 use std::collections::BTreeMap;
 
@@ -36,6 +48,7 @@ use rayon::prelude::*;
 
 use crate::CfaPlane;
 use crate::noise::NoiseModel;
+use crate::pixel_shift::CLIP_FRACTION;
 
 /// How far, in sigma of the injected model, a site stands over its second
 /// highest same-colour neighbour in every shot of a group.
@@ -48,6 +61,13 @@ pub const MIN_TRAVEL: f32 = 3.0;
 /// stack's glints say. On the lens this was measured on (cutoff 0.36 to 0.47
 /// cycles a px) diffraction alone puts 0.15 or more there.
 const MAX_SHARE: f32 = 0.10;
+/// The most of a site's excess that the photosites touching it may show: half
+/// of what the four shots' geometry puts there for light. By diffraction alone
+/// a white point leaves 0.54 there on the lens this was measured on and 0.41
+/// on one twice as sharp.
+const MAX_LIGHT: f32 = 0.25;
+/// Groups in which the photosites round a site can be read, at least.
+const MIN_WITNESSES: usize = 2;
 /// Fewer glints than this say nothing about the lens.
 const MIN_GLINTS: usize = 200;
 /// Quiet sites a frame needs before their common factor is used.
@@ -80,6 +100,24 @@ const RING_GREEN: [(isize, isize); 8] = [
     (0, 2),
     (-2, 0),
     (2, 0),
+];
+
+/// The photosites that touch a site.
+const TOUCHING: [(isize, isize); 4] = [(0, -1), (0, 1), (-1, 0), (1, 0)];
+/// The photosites of the touching ones' colours two and three px away.
+const AROUND: [(isize, isize); 12] = [
+    (-1, -2),
+    (1, -2),
+    (-2, -1),
+    (2, -1),
+    (-2, 1),
+    (2, 1),
+    (-1, 2),
+    (1, 2),
+    (0, -3),
+    (-3, 0),
+    (3, 0),
+    (0, 3),
 ];
 
 #[inline]
@@ -130,6 +168,12 @@ pub struct StandOut {
     /// Mean over the four shots of the ring's spread (second highest less
     /// second lowest), DN: how quiet the surroundings are.
     pub spread: f32,
+    /// How much of the excess the photosites touching the site show, as a
+    /// share of it: about half and more for light, zero for a hot site.
+    /// `None` where they cannot say: one of those read for it is clipped, or
+    /// their own light is so weak that they would not show [`MAX_LIGHT`] of it
+    /// over the injected noise.
+    pub light: Option<f32>,
 }
 
 impl StandOut {
@@ -161,9 +205,93 @@ fn stands_out(f: &Samples<'_>, noise: &NoiseModel, x: usize, y: usize) -> Option
     Some((f32::from(v) - median, f32::from(r[6] - r[1])))
 }
 
+/// The lamp's colour as the sensor reads it, from a frame's as-shot white
+/// balance (gains for red, green and blue).
+///
+/// Unknown, it is taken for one that all three answer to alike. A balance that
+/// is wrong counts by its error in the ratio of two colours: up to a factor of
+/// two, light still shows over [`MAX_LIGHT`]. Either way an error can only
+/// leave a hot site in the picture as it is, or light at rest mapped as it was
+/// before there was a floor.
+pub fn lamp_colour(white_balance: Option<[f32; 3]>) -> [f32; 3] {
+    white_balance.map_or([1.0; 3], |g| g.map(|g| 1.0 / g))
+}
+
+/// [`StandOut::light`] of a site that stands out, from the means of the
+/// group's four shots, which do not depend on the order of the shots.
+fn light_beside(
+    frames: &[Samples<'_>; 4],
+    noise: &NoiseModel,
+    lamp: [f32; 3],
+    x: usize,
+    y: usize,
+) -> Option<f32> {
+    let (w, h) = (frames[0].width, frames[0].height);
+    let green = (x + y) % 2 == 1;
+    // A photosite's mean over black: nothing outside the active area, an
+    // error when it is clipped in one of the shots.
+    let mean = |&(dx, dy): &(isize, isize)| {
+        let x = x.checked_add_signed(dx).filter(|x| *x < w)?;
+        let y = y.checked_add_signed(dy).filter(|y| *y < h)?;
+        let levels = noise.plane(CfaPlane::rggb_at(x, y)).levels;
+        let clip = levels.black + CLIP_FRACTION * levels.range();
+        let all = frames.map(|f| f32::from(f.at(x, y)));
+        if all.iter().any(|v| *v >= clip) {
+            return Some(Err(()));
+        }
+        Some(Ok(all.iter().sum::<f32>() / 4.0 - frames[0].black))
+    };
+    let level = |places: &[(isize, isize)]| -> Option<f32> {
+        let mut v: Vec<f32> = places
+            .iter()
+            .filter_map(mean)
+            .collect::<Result<_, _>>()
+            .ok()?;
+        (!v.is_empty()).then(|| median(&mut v))
+    };
+    // A level with a floor of read noise under it, so that the ratio of two
+    // dark surroundings stays near one.
+    let floored = |level: f32, (dx, dy): (isize, isize)| {
+        let plane = CfaPlane::rggb_at(x.wrapping_add_signed(dx), y.wrapping_add_signed(dy));
+        level.max(0.0) + noise.sigma(plane, 0.0)
+    };
+    let of_lamp = |plane: CfaPlane| match plane {
+        CfaPlane::R => lamp[0],
+        CfaPlane::B => lamp[2],
+        _ => lamp[1],
+    };
+    let ring = level(ring_at(x, y))?;
+    let own = level(&[(0, 0)])? - ring;
+    let mut beside = [0.0f32; 4];
+    let mut sigma = 0.0;
+    for (b, at) in beside.iter_mut().zip(TOUCHING) {
+        // Greens alone touch a red or blue site; a green one is touched by red
+        // on one axis and blue on the other.
+        let colour: Vec<_> = AROUND
+            .into_iter()
+            .filter(|a| !green || (a.1 - at.1) % 2 == 0)
+            .collect();
+        let around = level(&colour)?;
+        // What light of the ground's own colour gives the site for what it
+        // gives here. The lamp's reflection keeps the lamp's colour, though,
+        // and on ground that is dark in the site's colour it gives more.
+        let plane = CfaPlane::rggb_at(x.wrapping_add_signed(at.0), y.wrapping_add_signed(at.1));
+        let ground = floored(ring, (0, 0)) / floored(around, at);
+        let ratio = ground.max(of_lamp(CfaPlane::rggb_at(x, y)) / of_lamp(plane));
+        *b = (level(&[at])? - around) * ratio;
+        sigma += ratio * noise.sigma(plane, around.max(0.0)) / 8.0;
+    }
+    // The middle two: one of the four may be a hot site itself. `sigma` is that
+    // of one photosite's mean over the four shots; two together have 0.7 of it.
+    (MAX_LIGHT * own >= 0.7 * sigma).then(|| median(&mut beside) / own)
+}
+
 /// The sites that stand out in every one of a group's four shots, in row
 /// order. The frames must share one geometry.
-pub fn stand_outs(frames: &[Samples<'_>; 4], noise: &NoiseModel) -> Vec<StandOut> {
+///
+/// `lamp` is what the lamp's white gives red, green and blue photosites
+/// ([`lamp_colour`]).
+pub fn stand_outs(frames: &[Samples<'_>; 4], noise: &NoiseModel, lamp: [f32; 3]) -> Vec<StandOut> {
     let (w, h) = (frames[0].width, frames[0].height);
     assert!(frames.iter().all(|f| (f.width, f.height) == (w, h)));
     if w <= 2 * EDGE || h <= 2 * EDGE {
@@ -183,6 +311,7 @@ pub fn stand_outs(frames: &[Samples<'_>; 4], noise: &NoiseModel) -> Vec<StandOut
                     y: y as u32,
                     excess: sum.0 / 4.0,
                     spread: sum.1 / 4.0,
+                    light: light_beside(frames, noise, lamp, x, y),
                 })
             })
         })
@@ -214,18 +343,29 @@ fn isolation_limit(glints: &mut [f32]) -> Option<f32> {
     Some((*low / 2.0).min(MAX_SHARE))
 }
 
-/// The map's sites, and the number that recurred without the picture moving
-/// over them ([`MIN_TRAVEL`]) and without being isolated
-/// ([`isolation_limit`]), which are left alone.
+/// The places that recurred as a hot site does and are left alone.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LeftAlone {
+    /// The picture did not move over them ([`MIN_TRAVEL`]) and they are not
+    /// isolated ([`isolation_limit`]).
+    pub still: usize,
+    /// The photosites that touch them show it too ([`StandOut::light`]).
+    pub light: usize,
+    /// Those photosites cannot say, clipped mostly: nothing tells such a place
+    /// from light.
+    pub unread: usize,
+}
+
+/// The map's sites, and the places that recurred and are left alone.
 ///
 /// `travel(x, y, groups)` is how far the picture moved over the site between
 /// the listed groups, in sensor px.
 pub fn recurring(
     groups: &[Vec<StandOut>],
     travel: impl Fn(u32, u32, &[usize]) -> f32,
-) -> (Vec<Site>, usize) {
+) -> (Vec<Site>, LeftAlone) {
     if groups.len() < MIN_GROUPS {
-        return (Vec::new(), 0);
+        return (Vec::new(), LeftAlone::default());
     }
     let need = needed(groups.len());
     let mut seen: BTreeMap<(u32, u32), Vec<(usize, StandOut)>> = BTreeMap::new();
@@ -240,7 +380,7 @@ pub fn recurring(
         .map(|at| at[0].1.share())
         .collect();
     let limit = isolation_limit(&mut glints);
-    let mut still = 0;
+    let mut left = LeftAlone::default();
     let mut kept = Vec::new();
     for ((y, x), at) in seen {
         if at.len() < need {
@@ -250,9 +390,18 @@ pub fn recurring(
         if travel(x, y, &which) < MIN_TRAVEL {
             let mut shares: Vec<f32> = at.iter().map(|(_, s)| s.share()).collect();
             if limit.is_none_or(|l| median(&mut shares) > l) {
-                still += 1;
+                left.still += 1;
                 continue;
             }
+        }
+        let mut beside: Vec<f32> = at.iter().filter_map(|(_, s)| s.light).collect();
+        if beside.len() < MIN_WITNESSES {
+            left.unread += 1;
+            continue;
+        }
+        if median(&mut beside) > MAX_LIGHT {
+            left.light += 1;
+            continue;
         }
         kept.push(((y, x), at));
     }
@@ -285,7 +434,7 @@ pub fn recurring(
             seen: at.len() as u32,
         });
     }
-    (sites, still)
+    (sites, left)
 }
 
 /// Room on either side of the range, for what one factor a frame does not
@@ -509,13 +658,28 @@ impl HotSites {
         let v = f32::from(v);
         let (low, high) = (s.low * factor, s.high * factor);
         let mid = (low + high) / 2.0;
-        let Some(ring) = ring_of(f, x, y, hot) else {
-            return (v - mid).round().max(0.0) as u16;
-        };
         let plane = CfaPlane::rggb_at(x, y);
+        let Some(ring) = ring_of(f, x, y, hot) else {
+            // Too few plain neighbours to tell the excess from light.
+            return v as u16;
+        };
+        // No sample holds more excess than it reads.
+        let holds = v - f.black >= low - STAND_OUT_SIGMA * self.noise.sigma(plane, high);
         let level = ring.median - f.black;
         let sigma = self.noise.sigma(plane, level.max(0.0) + high);
-        let shown = (v - ring.median)
+        // The noise is the injected model's alone. `structure` is no estimate of
+        // it: it is what the ring's samples differ by beyond that noise, because
+        // the picture has an edge or texture there. Twice the noise allows for
+        // an eight-sample scatter.
+        let structure = (ring.scatter - 2.0 * self.noise.variance(plane, level)).max(0.0);
+        let over = v - ring.median;
+        if !holds || over < low - STAND_OUT_SIGMA * (sigma * sigma + structure).sqrt() {
+            // The site is quiet in this shot, or in a lower state of its own.
+            let quiet = (self.noise.variance(plane, level) + structure).sqrt();
+            let lower = over > STAND_OUT_SIGMA * quiet;
+            return if lower { ring.median.round() } else { v } as u16;
+        }
+        let shown = over
             .clamp(
                 low - STAND_OUT_SIGMA * sigma,
                 high + STAND_OUT_SIGMA * sigma,
@@ -523,10 +687,9 @@ impl HotSites {
             .max(0.0);
         // How far the neighbours speak for the site: fully when they scatter
         // like noise, not at all when they scatter far more than the excess
-        // is uncertain by. Twice the noise allows for an eight-sample scatter.
-        let detail = (ring.scatter - 2.0 * self.noise.variance(plane, level)).max(0.0);
+        // is uncertain by.
         let unsure = ((high - low) / 2.0).powi(2);
-        let trust = unsure / (unsure + detail).max(f32::MIN_POSITIVE);
+        let trust = unsure / (unsure + structure).max(f32::MIN_POSITIVE);
         (v - (mid + trust * (shown - mid))).round().max(0.0) as u16
     }
 }

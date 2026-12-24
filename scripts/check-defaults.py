@@ -6049,11 +6049,12 @@ REGISTRY: dict[str, Declared] = {
         evidence=(
             "hot-sites.rs parse(): unset, empty, `0` or `off` -> Mode::Off, and install_if_requested returns before "
             "it reads a frame; `stack` -> the sites that stand out in all four shots of most of eight sampled "
-            "groups are taken out of the base frames as they are decoded; anything else is refused."
+            "groups, and that the photosites beside them do not see, are taken out of the base frames as they "
+            "are decoded, in the shots that show them; anything else is refused."
         ),
         note=(
-            "Opt-in, lane qf-hotsites (experiments/quality-fixes-2026-12-18/qf-hotsites.md). Not offered: rule 51 "
-            "timings, the CPU fold and an independent review are owed."
+            "Opt-in, lanes qf-hotsites and qf-hotguard (experiments/quality-fixes-2026-12-18/qf-hotguard.md). Not "
+            "offered: rule 51 timings, the CPU fold and an independent review are owed."
         ),
     ),
     "STREHL_FILLED_SITES": Declared(

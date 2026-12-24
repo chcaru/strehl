@@ -447,12 +447,12 @@ fn a_lone_site_the_other_shots_see_faintly_is_left_alone() {
 
 /// Candidate 24: with `STREHL_HOT_SITES` and `STREHL_SITE_HITS` both on, the
 /// hot sites are repaired first (at the decode) and the specks after (on the
-/// decoded group). The other order fails twice, and both places are here:
+/// decoded group). The other order fails, and both places are here:
 ///
 /// - a strike on a hot site is taken for one speck and set to its
-///   neighbours' median; the hot-site repair then takes the site's excess out
-///   of that repaired sample as if it had been measured, and leaves a hole
-///   far below its surroundings;
+///   neighbours' median, before the site's excess in that shot was known (the
+///   hot-site repair left a hole there until it learnt to leave a sample alone
+///   that shows no excess);
 /// - a hot site of the strike's colour lies in the other shots' windows and
 ///   passes for light, so a strike beside it stays in the picture.
 ///
@@ -542,12 +542,9 @@ fn hot_sites_are_repaired_before_the_speck_test_reads_the_samples() {
 
     let (low, high) = after(ORDER);
     assert!(low > -20.0 && high < 20.0, "left {low} to {high} DN");
-    // The failing input: reversed, a hole at the first place and the strike
-    // still there at the second.
+    // The failing input: reversed, the strike is still there at the second
+    // place.
     let [first, second] = ORDER;
     let (low, high) = after([second, first]);
-    assert!(
-        low < -150.0 && high > 900.0,
-        "reversed, left {low} to {high} DN"
-    );
+    assert!(high > 900.0, "reversed, left {low} to {high} DN");
 }
