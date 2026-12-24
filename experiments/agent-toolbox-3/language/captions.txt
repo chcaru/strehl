@@ -24,6 +24,9 @@ fold-in-stops.png    python make-folds.py. Full size, 400 x 400 from 4231,3064; 
                      G:/strehl-work/qf-review-hazerule/dump-sternocera, finish3); the fold written in the calculus, in
                      light, with no clamp; the same text in stops, with no clamp. One 3 x 3 colour matrix per row,
                      fitted from the engine's fold to the master, for columns 2 to 4. One tone curve for all.
+fold-repair.png      python probe-repair.py. The same four crops, matrices and tone curve. Columns: the engine's fold; in
+                     stops; in stops and held to the range of the planes; the level taken from the fold in light (a
+                     failed repair). Columns 2 and 3 are too bright beside flashes: see the note's table of levels.
 others.jpg           python make-others.py. Left Develop today, right `opened` with not a letter changed: glitter weevil,
                      green and gold scarab, green scarab, dragonfly wing. These masters have no depth file, so the
                      look ran on its stand-in. Shown as it came out, also where it is worse.

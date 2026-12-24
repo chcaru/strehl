@@ -253,6 +253,12 @@ def fill(f, m, n=None):
     return o
 
 
+def drawn(f):
+    """Light made here. Everything that uses it carries the word."""
+    for i in f.ids: f.g.meaning[i] = ('light', 'drawn')
+    return f
+
+
 # ---- the session -----------------------------------------------------------------------------
 class Session:
     def __init__(self, exe, threads=16):

@@ -68,6 +68,16 @@ def all_sites(w, make, votes_in='light'):
 in_light = lambda f, v: fold(f, v)
 FLOOR = 24.0
 in_stops = lambda f, v: fold(f, v, lambda x: log2(high(x, 0.0) + FLOOR), lambda x: exp2(x) - FLOOR)
+def held(f, v):
+    """In stops, and no place darker or brighter than the planes ever saw it."""
+    return clip_to(in_stops(f, v), least(f, PLANES), most(f, PLANES))
+def levelled(f, v, size=32.0):
+    """Fine detail as the fold in stops has it, and its level, over about `size` merge places, as the
+    fold in light has it (whose sums are right), held to the planes as above."""
+    a, b = in_stops(f, v), in_light(f, v)
+    wide = lambda x: high(mean(x, over=near(size / f.g.long_edge)), 0.0) + FLOOR
+    return clip_to((a + FLOOR) * (wide(b) / wide(a)) - FLOOR, least(f, PLANES), most(f, PLANES))
+clip_to = lambda x, lo, hi: high(-high(-x, -hi), lo)
 in_roots = lambda f, v: fold(f, v, lambda x: sqrt(high(x, 0.0) + FLOOR), lambda x: x * x - FLOOR)
 
 def weave(v):
@@ -77,3 +87,20 @@ def weave(v):
     for c in range(3):
         for k, (dx, dy) in enumerate([(0, 0), (1, 0), (0, 1), (1, 1)]): o[dy::2, dx::2, c] = v[..., 4 * c + k]
     return o
+
+def port(w, light=lambda h, f: f, vote=lambda h, v, k: v, share=lambda h: 1.0, back=lambda v: v):
+    """The engine port's three functions (engine-ports.md) said in the calculus. `h` is the text's own
+    world: `h.z` is the plane's number. The votes are taken from the light as it was captured."""
+    b = betas()
+    ev = evidence(0.5 * (w.plane(1) + w.plane(2)), w.plane(12), b)
+    vs, z = [], w.z
+    class Here: pass
+    for k, (e, p) in enumerate(zip(ev, POWERS)):
+        best = high(most(e, PLANES), 1e-20)
+        here = Here(); here.z = z                 # the plane's number, on this size's own grid
+        vs.append(where(best > 2.0, vote(here, where(e > 2.0, (e / best) ** p, 0.0), k), share(here)))
+        z = shrink(z)
+    vs.append(shrink(vs[-1]))
+    sites = [[light(w, w.plane(*[SITES[c][k] for c in range(3)]))[c] for k in range(4)] for c in range(3)]
+    f = Field(w.g, [i for c in sites for v in c for i in v.ids])
+    return back(clip_to(joined(f, vs, PLANES, LEVELS), least(f, PLANES), most(f, PLANES)))

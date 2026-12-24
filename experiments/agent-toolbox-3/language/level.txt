@@ -1,0 +1,10 @@
+green, site (1, 0), in counts; the places are sorted into fifths by the engine's own light
+  razor  median engine    31.2, in stops    33.6; mean   152.9,   166.2; fifths by median: 14 -> 15, 20 -> 22, 31 -> 33, 59 -> 64, 232 -> 257
+         planes: mean of the crop, least 168.1, middle 173.7, greatest 184.3; blocks over the brightest plane: engine 0.0%, in stops 5.9%; under the darkest: engine 31.6%, in stops 10.5%; block level against the middle plane, stops, median: engine -0.34, in stops -0.25
+  pit    median engine    51.0, in stops    76.4; mean  2625.5,  3160.6; fifths by median: 16 -> 21, 28 -> 40, 51 -> 75, 123 -> 180, 636 -> 971
+         planes: mean of the crop, least 2394.4, middle 2652.6, greatest 2804.0; blocks over the brightest plane: engine 0.0%, in stops 20.3%; under the darkest: engine 50.0%, in stops 5.1%; block level against the middle plane, stops, median: engine -0.36, in stops +0.01
+  dust   median engine    41.7, in stops    45.6; mean   793.3,  1000.1; fifths by median: 16 -> 17, 25 -> 28, 42 -> 45, 92 -> 103, 490 -> 599
+         planes: mean of the crop, least 842.2, middle 861.7, greatest 875.2; blocks over the brightest plane: engine 0.0%, in stops 9.8%; under the darkest: engine 32.0%, in stops 17.2%; block level against the middle plane, stops, median: engine -0.30, in stops -0.17
+  edge   median engine    23.9, in stops    24.1; mean   130.6,   138.2; fifths by median: 9 -> 8, 14 -> 13, 24 -> 24, 47 -> 47, 163 -> 188
+         planes: mean of the crop, least 150.4, middle 154.4, greatest 155.9; blocks over the brightest plane: engine 0.0%, in stops 1.2%; under the darkest: engine 46.9%, in stops 41.8%; block level against the middle plane, stops, median: engine -0.28, in stops -0.36
+session, jewel master, look run once at half size: peak 3.02 GB, 20 threads of 32 logical processors

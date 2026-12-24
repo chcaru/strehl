@@ -23,6 +23,17 @@ if len(arms) > 1:
     for k in (VIEW, CROP):
         a, b = s.run(look, 'jewel', **k), s.run(look, 'jewel', device=True, **k)
         print(f'device against processor: greatest gap {np.abs(a - b).max():.2e} of 1, places over 1/255: {(np.abs(a - b).max(2) > 1 / 255).mean():.2e}; {s.last["device"]}')
+if len(arms) > 1:
+    import folds
+    for size in (128, 512):
+        folds.open_planes(s, 'p', 0, [300, 600, 300 + size, 600 + size])
+        v = {}
+        for name, d in arms:
+            for turn in ('first', 'again'):
+                v[name] = s.run(lambda w: folds.all_sites(w, folds.in_stops), planes='p', fresh=True, **d)
+                print(f'{name}: the whole fold in stops, 131 planes of {size} x {size} merge places, {turn}: {s.last["whole_ms"]:.0f} ms, {s.last["device"]}')
+        a, b = [np.log2(np.maximum(x, 0) + folds.FLOOR) for x in v.values()]
+        print(f'  device against processor: 99.9 % of values within {np.percentile(np.abs(a - b), 99.9):.4f} stops, greatest {np.abs(a - b).max():.3f}')
 t = time.perf_counter(); q = Session(EXE); q.open('x', MASTERS['jewel'], levels=7); print(f'a new process that opens the master: {time.perf_counter() - t:.2f} s'); q.close()
 
 print('\nTiles and wholes: the same places asked for alone and inside a larger rectangle')
