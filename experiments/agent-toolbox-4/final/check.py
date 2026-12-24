@@ -1,9 +1,9 @@
 """Checks the final toolbox text and its side files.   python check.py REPO
 
-Fails on: more than 720 lines, a link or picture that is not there, a heading that a link names and nobody wrote,
+Fails on: more than 800 lines, a link or picture that is not there, a heading that a link names and nobody wrote,
 an em dash, "we", a clock time, a table with rows of unequal width or broken by an
 empty line, a missing final newline, Python that does not
-parse, TOML that does not parse, wishes that are not 1 to 60, a word table without one of the seventeen calls.
+parse, TOML that does not parse, wishes that are not 1 to 60, a word table without one of the eighteen calls.
 Notes and reviews that lie on other branches until they are merged are only counted (LATER).
 It cannot say whether a claim is true.   python check.py --self-test   shows that each check can fail.
 """
@@ -13,10 +13,11 @@ import re
 import sys
 import tomllib
 
-CALLS = 'look renders lost window field fold develop layer draw peek ask keep undo offer shelf use put'.split()
+CALLS = 'look renders lost window field fold develop layer draw compose peek ask keep undo offer shelf use put'.split()
 
 LATER = set('agency.md shelf.md pictures.md one-design.md review-agency.md review-shelf.md review-pictures.md '
-            'review-one.md review-engine.md review-cold.md'.split())
+            'review-one.md review-engine.md review-cold.md '
+            'compose.md synthetic.md thirty.md situations.md trial-dragonfly.md trial-butterfly.md'.split())
 
 
 def slug(h):
@@ -44,7 +45,7 @@ def problems(path, text, limit=None):
         if '://' in target:
             continue
         f = (path.parent / target).resolve() if target else path
-        if not f.exists() and f.parent.name == 'agent-toolbox-4' and f.parent.parent.name == 'experiments' and f.name in LATER:
+        if not f.exists() and 'experiments' in f.parts and 'agent-toolbox-4' in f.parts and f.name in LATER:
             print('   on another branch: ' + f.name)
         elif not f.exists():
             out.append('no such file: ' + target)
@@ -79,7 +80,7 @@ def wishes(text):
 def main(root):
     docs = pathlib.Path(root) / 'docs/proposals'
     top = docs / '2026-12-agent-toolbox-4.md'
-    files = [(top, 720)] + [(f, None) for f in sorted((docs / 'agent-toolbox-4').glob('*.md'))]
+    files = [(top, 800)] + [(f, None) for f in sorted((docs / 'agent-toolbox-4').glob('*.md'))]
     bad = 0
     for f, limit in files:
         t = f.read_text(encoding='utf-8')

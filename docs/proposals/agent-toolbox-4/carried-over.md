@@ -1,13 +1,12 @@
 # Agent toolbox 4: what became of the earlier rounds
 
-For people who read or wrote the earlier texts. The design itself is
-[toolbox 4](../2026-12-agent-toolbox-4.md).
+For people who read or wrote the earlier texts. The design itself is [toolbox 4](../2026-12-agent-toolbox-4.md).
 
 ## What this round changed, and why
 
 | Before | Now | Why |
 | --- | --- | --- |
-| 24 words in four layers | 17 calls; the rest are tools on the shelf | A fresh agent used none of the 24. The three developing agents would have used seven |
+| 24 words in four layers | 18 calls; the rest are tools on the shelf | A fresh agent used none of the 24. The three developing agents would have used seven |
 | One word to take an array out, others to put it back | `field` does both, at every step | Easier to learn, and it opens every step at once |
 | "What stays shut, on purpose" | Nothing. A step that no call reaches is open by an engine of one's own | "fully utilize, extend, and enhance strehl and it's capabilities and internals" |
 | The agent's own code counts as *drawn* | *not declared*, until it says | It would have stamped all three chosen pictures 100 % drawn |
@@ -44,10 +43,15 @@ For people who read or wrote the earlier texts. The design itself is
 | `form`, `reach`, `shine` | shelf tools. No chosen picture used them |
 | `gain`, `sizes`, `hue`, `medium` | a layer; `parts`; `pure`; `roll-off` |
 | `aim` | gone. No finished picture used it |
-| `move`, `trace` | shelf tools; `twin` for a mirrored part |
+| `move`, `trace` | `draw` with `joints=`; `twin` for a mirrored part |
 | `fill`, `generate` | `draw` |
 | `measure`, `referee`, `made` | shelf tools; `made` is `plant` |
-| `view`, `sheet`, `ruler` | shelf tools |
+| `view`, `sheet`, `ruler` | a composition, and its shelf tools |
+| `track` | a thing hung on the subject follows it: `on=` |
+| `carry` | a moved part takes its masks and labels along |
+| `reel` | a pane's number may move with time; a guess |
+| `matte` | the `outline`, which says how much of the ground each place hides |
+| `mark` on a sheet | a pane |
 | `handle` | an argument of `layer` |
 | `find`, `offer` (of a tool) | `shelf`, `put`; `offer` now shows pictures to the person |
 | a rule's `light` | `give` |
@@ -62,6 +66,25 @@ For people who read or wrote the earlier texts. The design itself is
 - A changed engine got three conditions; the shelf got two doors; working by hand got a step of its own.
 - Taken out to make room: the page for tonight and the table of speeds went to side files, and the list of
   sources with them.
+
+## What three later notes and five agents changed
+
+The owner asked for significant editing layered on, gave a labelled plate and a layered separation as two
+examples of an open category, and asked that the design hold beyond its beetles. Three lenses and two trials
+followed.
+
+- **`compose` came in as the eighteenth call,** with the noun *pane* ([compositions](compositions.md)).
+- **A mask can have joints,** so `draw` moves pixels ([parts](parts.md)). The trial that the text had named
+  could not be done: the claw's twin was torn off.
+- **Every word on a plate has a source.** Both trials did it unasked.
+- **Several captures are one stack,** by the word *pass*.
+- **A person's limit binds the agent:** `only=`.
+- **`lost` has five answers.** The ground's light comes off everywhere. A place may name its plane.
+- **"Strehl's own picture"** means this person's settings, and the picture he already made is beaten too.
+- **Corrected:** Strehl does keep a scale, a bar, and which way is up once the head was clicked; its Layers tab
+  and notes exist.
+- **Not taken, or later:** `history(S)` as a call of its own (it is read from `S`); `side='upper'` beside
+  `inside=`, since a plane or a range says it; numbers that move, as more than a guess.
 
 ## Kept from the first two rounds
 

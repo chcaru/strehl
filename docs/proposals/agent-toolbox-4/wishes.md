@@ -1,10 +1,10 @@
 # Agent toolbox 4: sixty wishes, each with its way
 
-One lens of the last round wrote sixty wishes to break the design: things agents did, things the owner asked for,
-and things nobody has tried. Against the third round's text it found 18 served, 30 half served and 12 not at all.
-Against this design it counts 53 served, 7 by half, none not at all (ARGUED). The half ones are
-listed at the end, with what is missing.
-Here is each one with its way in [the final design](../2026-12-agent-toolbox-4.md).
+One lens of the last round wrote sixty wishes to break the design: things agents did, things the owner asked
+for, and things nobody has tried. Against the third round's text it found 18 served, 30 half served and 12 not
+at all. Against this design it counts 53 served, 7 by half, none not at all (ARGUED). The half ones are listed
+at the end, with what is missing. Here is each one with its way in [the final
+design](../2026-12-agent-toolbox-4.md).
 
 **How to read the last column.** *Tonight*: possible with what is on main, by hand or with a script. A step such
 as *S3* is the step of section 15 that brings it. *Own code* means that no call is needed beyond handing the
@@ -87,11 +87,11 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 
 | # | Wish | Its way | From |
 | --- | --- | --- | --- |
-| 49 | A true scale bar | one slide photographed at five focus positions, then a shelf tool | M1, M2 |
-| 50 | A print 600 mm high, right the first time | a shelf tool that writes the size into the file, and a proof | M2 |
+| 49 | A true scale bar | `S.scale`, *measured* on a slide or *typed*, which Strehl keeps for each subject today; `legend` draws it on a plate. Missing: how good it is, and at which depth | today by hand, P5 |
+| 50 | A print 600 mm high, right the first time | `develop(S, out=, size=, paper=)`, and a proof | M2 |
 | 51 | A stereo pair, a slow turn | `field(S, 'placement', shifted)`, two renders | tonight; quality untested |
 | 52 | A walk through focus, as a film | the slow door made small, one's own film writer | S1 |
-| 53 | All beetles at one true scale | a loop, and the slide | M2 |
+| 53 | All beetles at one true scale | a loop over `S.scale`, and the slide | P5 |
 | 54 | A relief for a 3-D printer; its glints as music | `field(S, 'depth')`, own code; one value for 16 px | tonight |
 
 ## The stage, and other people's tools
@@ -100,7 +100,7 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | --- | --- | --- | --- |
 | 55 | Shoot planes 12 to 14 again, now | `ask(..., to='rig')`, inside the limits | M3; by hand tonight |
 | 56 | Merge the new frames only where the dust was | `field(S, 'shots', folder, name=)`; `planes=`, `inside=` | S4 |
-| 57 | Another lamp, or exposure, for some planes | `ask`; two stacks, mixed | M1; several lamps in one stack later |
+| 57 | Another lamp, or exposure, for some planes | `ask`; several passes in one stack, `S.passes` | M1; by hand tonight, S4 |
 | 58 | "Turn her 12 degrees: this is what you would gain" | `ask(shows=...)` with a sketch, marked *guess* | M1 |
 | 59 | Use a tool somebody wrote for a moth, unsure if it fits | `shelf(w)`: try it at this place | M2 |
 | 60 | Run my unfinished rule on every stack he shoots from now on | the agent tries it on each new stack at one place, and puts it into that recipe if it helped there | S2 |
@@ -112,9 +112,15 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | 12 | An agent can write HDR and cannot see it |
 | 24, 27 | The restoration needs two half-merges. A function that Strehl runs three times is the cure on paper, untried |
 | 31 | It has a way and no good result yet |
-| 50 | A proof for paper is on nobody's list yet |
-| 57 | Several lamps in one stack come later |
+| 50 | The size is an argument; a proof for paper is on nobody's list yet |
+| 57 | Strehl's own way, `strehl session`, is experimental and refuses the haze switch. The one mix so far was made by hand |
 | 60 | An unproven line in *every* new recipe would be a default by habit. So the agent decides for each photograph |
 
 Served, and still far off or untried: 20 and 23 (a bend of the planes, the glint layer as a step), 25 and 56 (a
 second capture and new shots, in S4), 47 and 48 (by hand, in M4), 51 (a stereo pair).
+
+## After the sixty
+
+Three more lists were held against the design since: [thirty touch-ups](parts.md#thirty-touch-ups),
+[thirty-three situations](assumptions.md#the-thirty-three-in-short), and [ten
+drawings](compositions.md#what-was-tried). What they found is in the text now, or stands there as open.

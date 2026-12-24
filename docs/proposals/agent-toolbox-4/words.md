@@ -5,25 +5,26 @@ was opened with `stack(name)`. `w` is a window. `at` is one place, a list of pla
 `x, y` in the upright, full-size master. **Today** says what exists: *main*, *prototype* (a branch, not on
 main), *script* (an agent's own file in a record), *no*.
 
-## The seventeen calls
+## The eighteen calls
 
 | Call | Arguments | Gives | Today |
 | --- | --- | --- | --- |
-| `look(what, at, ...)` | `what`: a stack, a picture, a kept name, an array, a function, a layer, or a list of any of them. `at='grid'` (700 places), `beside=`, `zoom=(1, 4)`, `size=` for the whole, `stops=`, `as_='light' / 'height' / 'false colour'`, `over=mask`, `outside=mask` (what a mask leaves out), `blind=True` (sides without names, for a judge) | A picture, its kind (*true, quick, merge*). Under each side its name, age, what made it, its colour ratios. With `beside` how much moved and where most | main holds the true picture (`render_export_preview`) with no door for an agent; five scripts |
+| `look(what, at, ...)` | `what`: a stack, a picture, a kept name, an array, a function, a layer, a composition, or a list of any of them. `at='grid'` (700 places), `beside=`, `zoom=(1, 4)`, `size=` for the whole, `stops=`, `as_='light' / 'height' / 'false colour'`, `over=mask`, `outside=mask` (what a mask leaves out), `blind=True` (sides without names, for a judge) | A picture, its kind (*true, quick, merge*). Under each side its name, age, what made it, its colour ratios. With `beside` how much moved and where most | main holds the true picture (`render_export_preview`) with no door for an agent; five scripts |
 | `renders(S)` | `at=` other places than the three brightest | One sheet and a table: file, age, engine, switches, or MADE HOW: UNKNOWN | no. On main only two of the three switches leave a note beside a picture |
-| `lost(S, at)` | `stops=` | The sharpest shot and the master at one place, one light, one scale; how alike their fine detail is, beside a blurred shot as a control; *in both, in neither, in the shots only, in the master only* | by hand |
+| `lost(S, at)` | `stops=` | The sharpest shot, its two neighbours and the master at one place, one light, one scale; how alike their fine detail is, beside a blurred shot as a control; *in both, in the shots only, in neither, in the master only, moved*; each depth at which the place is sharp. With `at='grid'` a list of places where a shot, or a pass, shows more | by hand |
 | `window(S, at, size)` | `size` is the place that will be judged; the kept rectangle is wider by its margin | `w.shots`, `w.planes`, `w.noise`, `w.at`, `w.why(x, y)`. Kept on disk, and found again by the same call | prototype, without `shots` and `why` |
 | `field(S, name)` | a name of the table below, or of a mask you made | an array, or for `planes` and `shots` one after another | files on main for `master`, `depth`, `placement` |
-| `field(S, name, mine)` | an array, a function, a folder of shots, or points round a part; `noise=` beside planes, `onto=S` for a placement, `inside=`, `why=` | a step of the photograph; for points, the mask | a placement file and a master on main |
-| `fold(where, ...)` | `where`: a window (a try) or `S` (a step). Engine switches as words; `recipe=`, `rule=`, `placebo=`, `engine=`, `planes=` (numbers, or arrays), `noise=`, `weights=`, `sum=`, `placement=`, `inside=`, `without=`, `stop=`, `on='card' / 'processor'`, `why=`. Any other word is an array for the rule. A dict is a try, a list of dicts gives a list | `.light`, `.winner`, `.weights`, `.sum`, `.written_by` (the weights, the average of all, the lower clamp, the upper clamp), `.made_by`, its cost. On `S` a new master, kept | whole stacks on main by command; windows in the prototype |
-| `develop(S, settings)` | `settings`: today's Develop file; `layers=False` leaves the layers out, and the steps in the merge stay (so keep the plain picture before the first of them); `name=` makes the settings a step of `S`, and without it the call is only a look; `fit=picture` moves the sliders as near to a picture as they come; `version=`; `out='name.tiff'` writes a file of 8 or 16 bits, or HDR, under a new name | the picture as Strehl's own Develop makes it | `strehl develop` on main, without `fit` and layers |
+| `field(S, name, mine)` | an array, a function, a folder of shots, or points round a part, with `joints=` and `planes=` if it has them; `noise=` beside planes, `onto=S` for a placement, `inside=`, `why=` | a step of the photograph; for points, the mask | a placement file and a master on main |
+| `fold(where, ...)` | `where`: a window (a try) or `S` (a step). Engine switches as words; `recipe=`, `rule=`, `placebo=`, `engine=`, `how=` for several passes, `planes=` (numbers, or arrays), `noise=`, `weights=`, `sum=`, `placement=`, `inside=`, `without=`, `stop=`, `on='card' / 'processor'`, `why=`. Any other word is an array for the rule. A dict is a try, a list of dicts gives a list | `.light`, `.winner`, `.weights`, `.sum`, `.written_by` (the weights, the average of all, the lower clamp, the upper clamp), `.made_by`, its cost. On `S` a new master, kept | whole stacks on main by command; windows in the prototype |
+| `develop(S, settings)` | `settings`: today's Develop file; `layers=False` leaves the layers out, and the steps in the merge stay (so keep the plain picture before the first of them); `name=` makes the settings a step of `S`, and without it the call is only a look; `fit=picture` moves the sliders as near to a picture as they come; `version=`, also `'theirs'`; `like=S` sends any light through S's settings and layers; `out='name.tiff'` writes a file of 8 or 16 bits, HDR, or a PDF of a composition, under a new name; `size=`, `paper=` | the picture as Strehl's own Develop makes it | `strehl develop` on main, without `fit` and layers |
 | `layer(S, what, ...)` | `what`: an array (light, gain or mask), a function or a tool; `name=`, `before='curve'` (the default) or `after='curve'`, later other steps; `inside=`, `strength=`, `handles={}`, `margin=`, `why=` | a step of the picture | a float TIFF as a new photograph, on main |
-| `draw(S, where, ...)` | `by=near()` (the default), `plane(n)`, `twin(mask)`, `other(stack)`, an array, `model(name, words)`; `grain=` | a layer with its mask. It marks which: *chosen* (another plane), *moved* or *drawn* | near by: script and the healing brush |
-| `peek(folder)` | `beside=` an earlier peek | `.edges`, `.ends`, `.exposure`, `.clipped`, `.picture`, `.dark_ends` | scripts of the second round, without `.dark_ends` |
+| `draw(S, where, ...)` | `by=near()` (the default), `plane(n)`, a part, `twin(part)`, `other(stack, part)`, an array, `model(name, words)`; `joints=`, `along=line`, `grain=`, `light='own' / 'place'` | a layer with its mask. It marks which: *chosen* (another plane), *moved* or *drawn*, and what stood there | near by: script and the healing brush; parts and joints: a script, `lay.py` |
+| `compose(S, name, ...)` | `page=(mm, mm)`, a list of panes. Then `c.pane(name, what, on=, at=, box=, z=, inside=, source=)`, `c.apart`, `c.turn`, `c.tilt`, `c.where(mm, mm)` | a composition, kept in a file of its own ([all of it](compositions.md)) | scripts; in Strehl a scale bar and notes on a place |
+| `peek(folder)` | `beside=` an earlier peek | `.edges`, `.ends`, `.exposure`, `.clipped`, `.picture`, `.lost_ends`, `.pairs`. Without a rig a short list of shots, and it reads the folder you drop | scripts of the second round, without the last two |
 | `ask(what, ...)` | `shows=`, `buys=`, `costs=`, `test=`, `instead=`, `at=`, `to='person' / 'rig'` | a line on the list, `asks(S)`, which says first what the shots show there | a sentence |
-| `keep(S, name)` | `why=`; `hold=mask` in place of a name keeps a place from every later step, `hold=None` lets go | a named version | named versions on main, without layers |
+| `keep(S, name)` | `why=`; `hold=mask` in place of a name keeps a place from every later step, `hold=None` lets go; `only='toned'` sets a limit, which only a person lifts | a named version | named versions on main, without layers |
 | `undo(S, ...)` | nothing (my last step), `step=`, `author=`, `since=` | the state after it, and what it could not keep. An undo is a step, and can be undone | one list of 64, in memory, for everybody, with a redo |
-| `offer(S, pictures, ask)` | kept names or pictures, the plain one and the one without drawn parts among them, all put into one frame | the answer, in the history and in the file of choices | a script |
+| `offer(S, pictures, ask)` | kept names or pictures, the plain one and the one without drawn parts among them, all put into one frame; `blind=True` for pairs whose sides have no name | the answer, in the history and in the file of choices | a script |
 | `shelf(...)` | nothing, words, a window or a picture | a page, the nearest cards, or a sheet of tries | no |
 | `use(name, mine=False)` | | the tool, loaded; a page is printed | no |
 | `put(tool, sentence)` | `everybody=True` asks the person first | a folder on your own shelf | no |
@@ -38,7 +39,11 @@ sheet of tries.
 the next step grows; `stacks()` lists them all, so any wish over every animal is a plain loop. `S.switches` and
 `S.steps` print what `fold` and `without=` take. `S.where(picture, u, v)` turns a point of a finished file into
 an address. `S.plane(file)` gives a shot's plane, `S.files(n)` a plane's shots. `run(S)` makes the picture again
-from its recipe. With `with step('mirrors'):` an agent's own script falls into parts that have a switch each.
+from its recipe. `S.history()` reads who did what and why, what was tried and refused, what was asked and
+answered. `S.panes(show='did' / 'after' / 'mask')` gives the photograph's own steps, each with `.before`,
+`.after` and `.mask`. `S.passes` lists its captures. `S.scale` is micrometres a pixel, *measured* or *typed*, or
+nothing. `S.sharp_for` is the number of planes for which a point stays sharp. With `with step('mirrors'):` an
+agent's own script falls into parts that have a switch each.
 
 **What a layer's function gets.** `p.light` (or `p.picture` after the curve), one place with its margin;
 `p.whole`, a small copy of the whole; `p.mask`; `p.at`; any field by its name; and `p.once(name, f)`, which
@@ -59,10 +64,10 @@ the branch `impl/tb3-recipe`, holds a sentence, a place and a standing for each 
 
 | Name | Between which steps | Out today | In today |
 | --- | --- | --- | --- |
-| `shots` | the sensor's file, decoded | with any RAW reader | a copied folder of changed files (untried) |
+| `shots` | the sensor's file, decoded | with a RAW reader, once a compressed one is [restored](tonight.md) | a copied folder of changed files (untried) |
 | `placement` | the placement of the planes | a text file; numbers as 64-bit patterns | the same file, `STREHL_WARPMAP` |
 | `planes`, `noise` | placed, before weighing | prototype, on a window | the engine's own function takes them; no door |
-| `weights`, `winner` | weighed | `winner` in the prototype; a dump of the processor's fold on main, for whole pictures | no |
+| `weights`, `winner` | weighed. `winner` is the plane with the most weight; the one that wins most samples is `winner(by='count')`, and the two differ | `winner` in the prototype; a dump of the processor's fold on main, for whole pictures | no |
 | `sum` | added up, before the last clamp | no | no |
 | `merged` | before glint layer and restoration | prototype, on a window | no |
 | `master` | after them | the float TIFF | the same, as a new photograph |
@@ -75,6 +80,25 @@ the branch `impl/tb3-recipe`, holds a sentence, a place and a standing for each 
 door opens. An array of the whole picture is cut to a window for you. Handed in before `master`, it costs a
 whole render; at `sum` and `merged` it must be a function, or the restoration is left out.
 
+### A merge of one's own
+
+The single sharpest plane, or here the brightest value, tile after tile. The bans of `AGENTS.md` bind the engine
+that everybody gets, and not a photograph.
+
+```python
+def brightest(planes):                           # called for one tile after another
+    top = 0
+    for p in planes:                             # 131 planes of 723 MB in all; none is kept
+        top = numpy.maximum(top, p.light)
+    return top
+field(S, 'merged', brightest)
+```
+
+**Every array says what it holds:** `.colours` (the camera's own up to `merged`, in counts above black; the
+picture's after it), `.white`, `.noise`, and `.made_by`. A plane made six times brighter has six times the
+noise, so hand its noise back too. A judge reads `.made_by`, and says so beside the score when it helped to
+choose.
+
 ## A rule's four functions
 
 | Function | Is asked | Example | The scratch copy's name |
@@ -84,18 +108,26 @@ whole render; at `sum` and `merged` it must be a function, or the restoration is
 | `share(h, w)` | who fills in where nothing is sharp? | the last plane, so that the back melts | `share` |
 | `bounds(h)` | may this plane set the lowest, and the highest, value the result may take? | only planes near the leading one set the floor of a pit | not built |
 
-`h.plane`, `h.x`, `h.y` and `h.size` say where; `w` is the weight that Strehl would give; `detail` is how strong
-the detail is there. `field(NAME, h)` reads an array that the call handed in under that name. `give` was
-renamed, because *light* is always linear light and never a function. A rule runs on the graphics card; a text
-that is wrong is refused before it runs, with the line. A slow one can make the PC reset its card for every
-program, so it is timed on a small window first. A rule can take a plane *out* of everything only through
-`planes=` with `inside=`; whether it can do so place by place, without halos, is part of step S3.
+`h.plane`, `h.x`, `h.y` and `h.size` say where, `h.sharp` for how many planes a point stays sharp; `w` is the
+weight that Strehl would give; `detail` is how strong the detail is there. `field(NAME, h)` reads an array that
+the call handed in under that name. `give` was renamed, because *light* is always linear light and never a
+function. A rule runs on the graphics card; a text that is wrong is refused before it runs, with the line. A
+slow one can make the PC reset its card for every program, so it is timed on a small window first. A rule can
+take a plane *out* of everything only through `planes=` with `inside=`; whether it can do so place by place,
+without halos, is part of step S3.
 
 ## Words with one meaning
 
 | Word | Means | Does not mean |
 | --- | --- | --- |
-| stage | where the animal stands | a part of the merge: that is a *step* |
+| subject | whatever is to be seen: an animal, a part, two wings, a coin. Without an outline the whole frame | always an animal |
+| ground | everything else, also where it shines through | black |
+| part | a named mask with joints | `parts`, the tool that takes light apart |
+| pass | one walk through focus | a stack: that is one pass, or several of one subject |
+| pane | one sheet of a composition, with one thing on it | a *layer*, which changes the photograph; and a clear cell of a wing |
+| limit | what a person has forbidden for this photograph | a mark |
+| contrast floor | not used alone. *The haze switch's floor* tells `relative-contrast` from `relative`; *`fine-floor`* is the tool that was refused | |
+| stage | where the subject stands | a part of the merge: that is a *step* |
 | light | linear light. From `master` on, 1.0 is the sensor's reference white; before it, counts above black in the camera's own colours | a function, a mark, a file |
 | engine | the built program that merges | any other program |
 | rule | the agent's lines inside the merge | an engine switch; a project rule, which has its number |

@@ -9,7 +9,9 @@ below were taken on a busy PC and are for orientation only.
 | --- | --- | --- |
 | One place merged again, 131 planes, black jewel beetle | 2.1 s on the card, 5.5 s on the processor, 1.5 s of each reading | MEASURED by the window lane; load 23 to 67 % |
 | That place against the whole render | 0.03 to 0.035 sensor steps at 99 % of values | MEASURED, same lane, one animal |
-| Card against processor on that window | 0 of 11.7 million values differ | MEASURED, same lane |
+| A window on the green scarab, 182 planes, against its whole render, at 99 % of values | 0.035 and 0.083 sensor steps on two places; the worst values 0.1 and 0.2; none over 1 | MEASURED by the window lane, unreviewed |
+| The same with the gate left out | 0.52 and 0.38 % of values over 1 sensor step, the worst 35 and 55 | MEASURED, same lane |
+| Card against processor on both animals | no value differs | MEASURED, same lane |
 | What a window must carry, left out one at a time, on the place itself | its corner 32 sensor steps; the coarse sizes 20; each plane's noise 4.9; the gate's thresholds 0.31, up to 35 in 0.5 % of values; pieces and halves nothing | MEASURED, same lane, one animal |
 | The kept window | 3.7 GB for 131 planes; another lane kept 5.3 GB for 181 | MEASURED |
 | A whole render | 46 to 57 s on a quieter PC; 108 and 121 s for the black beetle beside the window's own figures | MEASURED, several lanes |
@@ -18,7 +20,9 @@ below were taken on a busy PC and are for orientation only.
 | Grain kept there: today; the floor set only by near planes; the same 24 planes off | 0.47, 0.44, 0.54; 0.64, 0.66, 0.71; under 0.08 | MEASURED, same lane. A copy of one plane reads 1 |
 | The same pits without the clamp | 0.08, 0.83, 0.72, and black holes to the eye | MEASURED, same lane |
 | The same beside the haze switch: the switch alone; with the floor held near | 0.49, 0.54, 0.64; 0.65, 0.68, 0.76 | MEASURED, same lane, in the replay |
-| The contrast floor on twelve small real things | over a tenth of the light lost at seven | MEASURED, same lane |
+| The rule for pit floors, on 1,755 cells | planes within 4: 390 better, none worse | MEASURED by the lane `qf-pitfloor`, unreviewed |
+| The same in a made pit under a bright rim | 0.06 kept against 0.47 today; with the pit's own depth 0.93 | MEASURED, same lane |
+| The fine floor on twelve small real things | over a tenth of the light lost at seven | MEASURED, same lane |
 | The Cyphogastra's claw, sharpest shot against the master | alike 0.97, in fine detail 0.65; a blurred shot 0.83 and 0.14; the sharp one moved by six pixels 0.42. The shots on both sides of the sharpest read 0.63 in fine detail, so slight blur is for an eye | MEASURED by lens C's review, half size, 8 bits, one shot |
 | The same claw under crossed light | the hook whole and sharp in the stack and in planes 80 to 86 | MEASURED by the lane `qf-c27` (branch `impl/qf-c27`, its `crops/cyphogastra-harsh-crossed.jpg` and `crops/cyphogastra-crossed-claw.png`) |
 | The plane that the fifth size of detail leans to, at that first pit | 112 under the haze switch, 139 without it; plane 114 is sharp | MEASURED by the lane `qf-pitfloor` |
@@ -33,6 +37,11 @@ below were taken on a busy PC and are for orientation only.
 | A small Rust library | built in 0.2 s; 0.19 to 0.21 ms for a million places | MEASURED by the first round |
 | A grade in Python, at 2,250 x 3,000, a ninth of the pixels | 42 s, then 13 s after a rewrite | MEASURED by an agent of the third round |
 | A master | 0.7 GB | MEASURED |
+| `strehl develop` on one master | 1.9 GB of memory, 5 s | MEASURED by the dragonfly trial |
+| Two captures laid on each other | what the fit leaves: 0.08 and 0.16 px rms | MEASURED by the Cyphogastra's lane |
+| Ground's share of the light in the darkest quarter of two wings | 0.49 and 0.35 | MEASURED by the dragonfly trial |
+| The finished Cyphogastra as merge and seven steps, laid flat | 0 pixels off; with one pane left out 19.8 % | MEASURED by lens F |
+| Six legs in one pose | 0.8 % drawn, 15 % moved | MEASURED by lens G |
 | Dust dot with Relief on | 49.8 and 66.9 % of all pixels move; 0 with Relief off | MEASURED on two masters |
 | Planes left out by a weight of nothing | over 1 sensor step at 2.9 % of places | MEASURED by the first round |
 | Scripts in `scripts/` that nobody named | 40 of 47, in 1,763 texts of 97 lanes and reviews | MEASURED by lens B |
@@ -107,6 +116,13 @@ It removes every other `STREHL_*` it inherits. A photograph's own stacking setti
 placement map and a cache folder of your own (`STREHL_WARPMAP`, `STREHL_CACHE_DIR`), outside every capture
 folder.
 
+## Rule 52, with its new sentence
+
+*Rule 52* ties a cache to the program that filled it; add: "A changed engine may fold a window that another
+engine filled, for a look and never as a cache hit. The look names both programs, and says that placement,
+decoding, noise and the gate's thresholds are the filler's. A finished picture is always one whole render by one
+program, with a cache of its own."
+
 ## What was looked up in the code
 
 VERIFIED on main at `42ced7a0f`, by opening the file. Not run.
@@ -130,7 +146,14 @@ VERIFIED on main at `42ced7a0f`, by opening the file. Not run.
 | No crate starts Python | a search, by a reviewer |
 | A full render with a repaired region turns the restoration and the colour carry off for the whole picture. The desktop repairs the area alone first, and outside it the old bytes stay | `strehl-cli/src/merge_cmd/optical-restore.rs`, `colour-carry.rs` |
 | A placement file holds its numbers as 64-bit patterns | `strehl-core/src/warpmap.rs` |
-| Nothing records which way a stack is up | `strehl-raw/src/`, `strehl-ui/src/source-preview.rs` |
+| Micrometres a pixel for each subject, *measured* or *entered* | `strehl-ui/src/catalog-subjects.rs` |
+| A bar burnt into an export, in one of four corners | `strehl-edit/src/scale-bar.rs` |
+| The Plate tool keeps quarter turns and an angle for a photograph, in a file of its own | `strehl-edit/src/plate.rs` |
+| The Layers tab lists regions, repairs, notes, dust, ground and bar, each with an eye | `strehl-ui/src/develop-layers.rs` |
+| `strehl session` joins several captures, in eight modes; only with the build feature `multi-stack`; refuses the haze switch | `docs/multi-stack.md`; `strehl-cli/src/session-cmd.rs`, 161 |
+| Only `.arw` files and Strehl's archive are read, and only one colour pattern | `strehl-raw/src/lib.rs`, 68 and 697 |
+| `relative` and `relative-contrast` are one rule, without and with a floor on contrast | `strehl-cli/src/merge_cmd/coarse-evidence.rs`, 1 |
+| No stack records which way it is up before somebody has clicked the head | `strehl-raw/src/`, `strehl-ui/src/source-preview.rs` |
 
 **Checked by running:** see the end of [what to type tonight](tonight.md).
 
@@ -144,6 +167,11 @@ the claims they leaned on; one figure was wrong and is mended (the size at which
   shelf](../../../experiments/agent-toolbox-4/shelf.md), [the best
   pictures](../../../experiments/agent-toolbox-4/pictures.md), [one
   design](../../../experiments/agent-toolbox-4/one-design.md).
+- **After the owner's later notes:** [composition](../../../experiments/agent-toolbox-4/compose.md), [the
+  synthetic subject](../../../experiments/agent-toolbox-4/synthetic.md), [other
+  situations](../../../experiments/agent-toolbox-4/situations.md), and two trials from the text alone, [two
+  wings](../../../experiments/agent-toolbox-4/trial-dragonfly.md) and [a
+  butterfly](../../../experiments/agent-toolbox-4/trial-butterfly.md). Each has one author and no reviewer.
 - **Reviews of this text:** [agency](../../../experiments/agent-toolbox-4/review-agency.md), [the
   shelf](../../../experiments/agent-toolbox-4/review-shelf.md), [the
   pictures](../../../experiments/agent-toolbox-4/review-pictures.md), [one

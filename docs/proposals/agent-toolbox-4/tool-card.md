@@ -19,9 +19,9 @@ fails_on = "small/matt-scales.npy"     # an input that shows its harm
 
 # Strehl writes the rest by running it
 [from]   tool = ""   hash = "91c2..."   author = "own agent"   first = "Cyphogastra"
-[[ran]]  animal = "Cyphogastra"    result = "carried"    chosen = true   picture = "1.jpg"
-[[ran]]  animal = "green scarab"   result = "changed"    what = "ceiling 0.82 to 0.74"
-[[ran]]  animal = "weevil"         result = "taken out"  why = "matt scales went dull"
+[[ran]]  subject = "Cyphogastra"    ground = "black"  shots = 4  um_per_px = "none"  result = "carried"  chosen = true
+[[ran]]  subject = "green scarab"   result = "changed"    what = "ceiling 0.82 to 0.74"
+[[ran]]  subject = "weevil"         result = "taken out"  why = "matt scales went dull"
 [cost]   place = "0.2 s"   whole = "11 s"   word = "slow"   memory = "2.9 GB"
 [state]  word = "helps some"   last_ran_on = "engine be80bd67"   test = "passes"
 ```
@@ -30,6 +30,8 @@ fails_on = "small/matt-scales.npy"     # an input that shows its harm
 - **The rows come from the recipes.** A recipe names the tool by its hash. When a picture is kept, the row says
   *carried*, *changed* or *taken out*. A tool that was tried and dropped gets its row too, with the reason if
   one was given.
+- **Strehl fills in `ground`, `shots`, `camera` and `um_per_px`** on each row, so a search can say "ran only on
+  dark shells".
 - **`chosen` comes from the person's answer to `offer`.** *Carried* alone means only that an agent kept it.
 - **Where the rows lie.** In the person's own folder, by the tool's fingerprint, and not in the card: agents
   work in many copies of the source, and a row written into one is seen in no other. They are joined to the card
@@ -69,11 +71,11 @@ records.
 
 | Tool | Answers | State today | File today |
 | --- | --- | --- | --- |
-| `ground` | The ground is dark blue or hazy and should be black | new, three programs | the outline programs of `D` |
-| `parts` | Lift a dark shell without a glow round bright specks | carried: two beetles | `D/cyphogastra/code/grade.py`, `D/sternocera/code/grade.py` |
-| `pure` | Metal that turns pale or like plaster | new: Cyphogastra | `D/cyphogastra/code/grade.py` |
+| `ground` | The ground is dark blue or hazy and should be black, or another | new, three programs. On clear wings its own light must come off everywhere first; cut by darkness it eats the panes | the outline programs of `D` |
+| `parts` | Lift a dark shell without a glow round bright specks | carried: two beetles; its idea on two wings | `D/cyphogastra/code/grade.py`, `D/sternocera/code/grade.py` |
+| `pure` | Metal that turns pale or like plaster | helps some: Cyphogastra. On a butterfly's scales it took the shine and made paint | `D/cyphogastra/code/grade.py` |
 | `roll-off` | Bright light that ends hard, or in one colour | helps some: a fade to white made plaster of rose mirrors | the same |
-| `outline` | The animal's edge, dark skin on black | new, three programs; black legs need typed points | `mask.py`, `matte.py`, `outline.py` in `D` |
+| `outline` | The subject's edge, dark skin on black | helps some: three beetles, where black legs need typed points. It found a wing's rim by itself, and cut a butterfly's hairs | `mask.py`, `matte.py`, `outline.py` in `D` |
 | `dust-list` | A crumb, a fibre or a scratch on the shell | carried: three. Finds nothing safely by itself | `clean.py`, `dust.py` in `D` |
 | `light-map` | One side darker than the other | new: Cyphogastra. Asks for two points on the seam first | `D/cyphogastra/code/looks.py` |
 | `mend` | A coloured or flat patch that the merge left | helps some: made dark blots where a better master had no fault | `D/sternocera/code/mend.py` |
@@ -85,8 +87,8 @@ records.
 | `strikes` | Lone bright dots that no other shot repeats | helps some: 60 of 61 were strikes; it dented one scale. Not timed | an engine switch, off |
 | `hot-sites` | Coloured dots on black that sit in every shot | helps some: 19 false of 104 on a mirror-like beetle before its two guards | a lane's script |
 | `haze` | Flat patches in dark skin, a veil over grain and hairs | helps some: three beetles; false green patches on one. Not cleared | an engine switch, off |
-| `pit-range` | Flat pits with straight edges | new; ran in a replay only, no engine has it | the lane `qf-pitfloor` |
-| `contrast-floor` | Discs of blurred glints behind a thin wing; flat patches on a dark beetle | **refused for everybody:** over a tenth of the light lost at seven of twelve small real things, on the weevil and others. It mended one beetle's patches | a study's replay |
+| `pit-range` | Flat pits with straight edges | helps some, in a replay only: near the leading plane 390 of 1,755 cells better, none worse. **Not fit for an engine:** beside a bright rim that hides the floor's depth a made pit kept 0.06 of its grain against 0.47 today; with the pit's own depth 0.93. It lifts the black ground faintly | the lane `qf-pitfloor` |
+| `fine-floor` (in older texts *the contrast floor*; not the floor inside the haze switch) | Discs of blurred glints behind a thin wing; flat patches on a dark beetle | **refused for everybody:** over a tenth of the light lost at seven of twelve small real things, on the weevil and others. It mended one beetle's patches | a study's replay |
 | `flake-rank` | Brightest scales that lose their light | **refused for everybody:** right on the scarab, harmed the dragonfly | a patch that fits no engine of today |
 | `veil-seam` | A veil at a step in depth | helps some: a gain on a close-up, a stepped dark line in it | a lane's patch |
 | `even-planes` | Scratches on a black shell, lost in the glare of a bright ridge beside them: each plane's own glare is evened before the merge | helps some: one place on one beetle; stains the black ground, and the haze switch does nearly as well | a scratch rule |
@@ -96,9 +98,26 @@ records.
 | `plant` | If a hair were here, would I have seen it? | new. Hands its answer back layer by layer, with the zone in which it is fair | lanes' scripts |
 | `hunt` | Places worth a look | new, and weak: strong faults in good places only | round one's script |
 | `focus-chosen` | Sharp where I want it, the rest melting | new: the weevil | a scratch copy of the engine |
+| `soft-floor` | Black ground behind hairs, without an outline | new: a butterfly, one patch tested | the trial's `grade.py`, on `impl/tb4-trial-butterfly` |
+| `lay` | A torn, bent or badly posed part | new: six legs and a foot of the Cyphogastra. Joints typed by hand | `lay.py`, on `impl/tb4-synth` |
+| `mix` | Two captures of one subject under two lights | new, and chosen: the Cyphogastra. Its first form dimmed hairs and pits | that lane's record, on its branch |
+| `pointers`, `legend`, `detail`, `section`, `key`, `story` | A labelled plate | new: scripts for four plates | `compose.py`, on `impl/tb4-compose`; both trials |
+| `spotlight`, `divide`, `outline-line` | Show one part, or two versions in one | new: one beetle | `ten.py`, on `impl/tb4-compose` |
 
 **Every judge on the shelf** works on a grid of places by default and takes places picked by hand as an extra,
 says how many it judged, reads `.made_by`, and says so beside the score when it judges what it helped to choose.
+
+## A search
+
+A first search over 28 draft cards, on paper, returned these three.
+
+```
+shelf('dark holes in the brightest scales')      nearest three of 28. None is certain.
+flake-rank   refused for everybody. Green scarab: three bright places from 65..88 % to 97..109 % of the light.
+             Harm: dragonfly, 19 of 23 brightest places too dark. CANNOT RUN HERE: patch for an older engine.
+things-tree  helps some. Every bright scale as a thing with a size. Finds nothing dark.
+strikes      helps some. Coloured dots from one shot. Another fault.
+```
 
 ## Four rules of the page
 
