@@ -1,6 +1,6 @@
 # Review of the second toolbox proposal: the evidence and the engineering
 
-**Verdict: fit to put to the owner after the changes of section 9.** The central claim, that another merge
+**Verdict: fit to put to the owner after the changes of section 10.** The central claim, that another merge
 rule can be answered from kept planes, holds and holds wider than the proposal shows. Three things do not
 stand as written: the admission test, the size of the kept file together with its accuracy, and the
 sentences about "the contrast floor", which are about two different rules.
@@ -64,7 +64,8 @@ folded the whole picture. The probe repeats the crop's border, and coarse levels
 | **320 to 384** | **0.0 %** | **0.28 DN** | 0.02 DN |
 
 The error is smooth (79 % of its energy survives a mean over 65 px) and hardly follows the light
-(correlation 0.07; 0.34 and 0.18 on the two other close-up crops, which fall to nothing at the same distance). So the probe's fold is the engine's, and the margin of 192 is too small
+(correlation 0.07; 0.34 and 0.18 on the two other close-up crops, which fall to nothing at the same
+distance). So the probe's fold is the engine's, and the margin of 192 is too small
 on a bright, soft subject. The proposal's "0.37 %, at most 7 DN" also hides a stricter figure of its own
 table: 13.8 % of the values are over 1 DN. **Consequence:** the bench needs 320 px of the merge grid (640
 picture px) round every place it answers. A dumped crop of 896 has a sound core of 256.
@@ -189,7 +190,8 @@ beetle. `bin/stored.rs`, tables `stored.txt`, on the synthesis' five crops, line
 
 **Two bytes cure it**, for about 7 % more room. With them and all twelve sites a whole picture is 3 to 10 GB
 plain and **about 1.6 to 5 GB packed** (DERIVED, by the substrate probe's packing of 0.49 on one beetle). The
-proposal's 2 to 4 GB and the note's 2 are both packed figures, and neither says so. Fifty stacks are 80 to 250 GB.
+proposal's 2 to 4 GB and the note's 2 are both packed figures, and neither says so.
+Fifty stacks are 80 to 250 GB.
 
 **The device.** Not measured by anyone. At 20 entries and 31 bytes the open lists hold about 9 GB before any
 spare slots, beside the fold (DERIVED). The note's "5 GB" is for ten entries. Its limit of 2 ms a plane is a
@@ -235,14 +237,45 @@ haze rule with its 4 % floor is that rule today; section 1 shows that the kept p
 proposal, so any agent that reads it has been told. Use a new fault and a new animal. Step 1: 9 of 12 planted
 faults has no control; add the same faults without the walk and count false calls. Step 9: see the dye.
 
-## 10. Not checked
+## 10. The changes needed before the owner reads it, in order of weight
 
-The history probe's figures, signatures, the underlay and its decoders, prior art and patents, the lab's
+1. **Section 3.2, "Admission before election works".** Say: "Admission catches a bare copy and gross
+   faults. It was chosen on the same 14 impostors and four rectangles. A reviewer's average of three planes
+   and a 40 % copy pass it on all four, and it cannot see bare skin or colour." In "a court with an order",
+   point 1 becomes "a first sieve, not a gate".
+2. **Section 3.2, "Admission is not enough against harm", and "On kernels' weevil and scarab it helped".**
+   Name the rule: kernels' floor. Add that the floor of the table in 3.1 is another rule, which helps both
+   animals and is refused on the close-up (1.21).
+3. **Decision 1, sections 2, 3.1 and 8, the size.** "About 2 to 5 GB packed, 3 to 10 unpacked, with two
+   bytes for contrast and fine evidence. With one byte, as the size was first worked out, the floor is off
+   at 1.3 % on the dragonfly and 0.6 % on the scarab, over the line." 50 stacks: "80 to 250 GB".
+4. **Section 2, "every plane that some sensible rule could still elect".** Say: "every plane that a rule
+   could elect if it weighs today's evidence, tempered by contrast". Add to the limits of 3.1: rules on
+   contrast alone, on smoothed evidence, on evidence made another way or a lower gate are off at up to 11 %.
+5. **Section 3.1, the close-up.** "Unexplained" becomes "the edge of the crop: nothing is over 1 DN from 320
+   px inwards". Say that the table is for four green sites before the restoration.
+6. **Section 10 and step 3, "not known today".** "For one rule on four subjects the fold showed 97 % of the
+   finished gains in detail and 22 % of the finished harms, 98 and 29 % in light. The bench may propose and
+   may not clear."
+7. **Section 2, the doubt map.** Lead with the strict scores (0.77 to 0.88). Say that a map which knows only
+   the sharp plane scores 1.00. In "One gift from the probe" say that on kept planes the strict map is no
+   better on the second beetle than asking for a bright neighbour.
+8. **Section 8.** Say that step 3 answers rectangles only, that no program on main writes the dumps, and
+   that the first group changes no plate. Add the missing step (section 9 here). Move 10 to 14 out.
+9. **Section 9.** Rule 52, native crops, "off" and plug-ins as in section 8 here.
+10. **Section 5, light.** Add the left to right control (0.90 and 0.76). Decision 5: "by a model on one
+    beetle's depth map, not photographed".
+11. **Section 3.5, the dye.** Add: "one dye misses a vote that acts by a limit; use several strengths".
+12. **Section 1, step 4, "at the engine's speed".** Add "so far shown for three small kernels on one card".
+
+## 11. Not checked
+
+The first proposal was read through its review only. Also not checked: the history probe's figures, signatures, the underlay and its decoders, prior art and patents, the lab's
 count of confessed errors and waiting time, exact sums, the salt trials, any timing, the device's fold, the
 CPU fold, and colour. Kept planes were tried for four green sites, as in the synthesis. Part I is another
 reviewer's.
 
-## 11. Commands
+## 12. Commands
 
 In `evidence/`; builds with `CARGO_INCREMENTAL=0 cargo build --release --locked --jobs 6` in `front-again/`.
 `sh more.sh`, `sh floors.sh` and `sh stored.sh` make the pictures; peak memory 2.8 GB. Then
