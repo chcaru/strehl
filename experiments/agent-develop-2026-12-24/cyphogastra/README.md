@@ -203,3 +203,43 @@ the shield and the block edges in the pits stay; the mirrors have less spread th
 files are `c-finished.jpg` (full size, SHA-256 `dcf1faae28317aec...`) and `c-finished.tiff` (16 bit, `4a169b3ae9b2229a...`)
 in the lane's work folder, `G:\strehl-work\agent-develop-cyphogastra\out\`. The master still carries three switches that are
 not cleared: the picture is for looking, not for the library. A crossed-light capture is still to be set beside it.
+
+## Addendum: the crossed-light capture beside it
+
+The same animal and lens places at 5 s under fully crossed light, no highlight groups. Master `ring-floor-hits`; its
+switches are not cleared, so these are for looking. All at 2,400 px in the one frame: `crossed-beside-c-finished-2400.jpg`
+(C finished, then Develop at +1.3), `crossed-bar`, `crossed` (mine), `crossed-mix`. Full size: `crops/crossed-five-places.jpg`.
+
+| | C finished (harsh light, evened by computing) | Crossed light, Develop only |
+| --- | --- | --- |
+| Mirrors | Bright, grained, sparkling | Calm and matt; the relief reads as form, the sparkle is gone |
+| Bands | Full rainbow, red to green; grey strip on the left wing | Rose, violet and blue at the left, bronze and rust at the right. The strip is blue |
+| Lightest fifth: chroma | 55.5 | 27.4 (mine 34.8, mix 56.0) |
+| Pits | Green and gold round dark floors | Olive and rust, floors easier to see, rims pale |
+| Dark skin | Greyed by a film of glare | Deep pure blue and near black: the clear gain |
+| Dust | Some | Much more: thousands of crumbs and fibres |
+| Ground | Black | Grey glow at the right, halos at the claws; 93.6 % exactly black |
+| Wings against each other | Evened by a map | Even in light, but **not** in colour: violet left, rust right |
+
+**What ran again and what needed a hand** (`MASTER=crossed`). Mask, matte, light map, tone and colour ran as they were, and
+the first unchanged run was usable. By hand: the matte's ground levels, held inside the harsh outline (this removes the
+glow); a new tone curve; 0.55 stops off the eyes; 38 more fills (1.78 % of the animal filled in all, C's own included).
+New is a rule for crumbs, `specks.py`: thin light things about a stop above a 21 px median, on dark skin of shield and wing
+cases only. It changes 18 % of that skin by more than half. My first setting changed 54 % and gave watercolour; the second
+ate hairs on a thigh. Some real pale grain goes with the dust. The ground key is not used, so no flecks: exactly black in
+the middle of the wing cases 0.00 %, Develop 0.41 %.
+
+**Registration** (MEASURED, `register.py`, 143 blocks of 512 px): shift (-5.8, +0.8) px at the middle with a slight stretch
+and turn. For my version whole pixels, (+6, -1), no resampling; that leaves 0.8 px at the median, 1.9 at most. For the mix
+the rest is taken out by one cubic resampling; what the fit leaves is 0.08 and 0.16 px rms.
+
+**The mix** (`mix.py`, map in `masks/`). Harsh light keeps the lit bands, the shield, head and legs. Crossed light takes the
+dark skin and places where the harsh picture is greyed: 45 % of shield and wing cases. The grey strip becomes blue and
+violet, the middle a deep blue with less film and fewer scratches. No seam found at twice full size round (2640, 5910)
+upright. Both lights were captured, but no single lamp gave this picture: it must be named a mix.
+
+**Which is better:** harsh light for this animal, since its bands are its beauty and crossed light mutes them; crossed light
+alone is the calmer record; the mix beats both. ARGUED, by one pair of eyes.
+
+**Fault of both crossed masters** (`crops/crossed-dark-discs.png`): dark discs without texture, 90 to 120 px across, round
+bright crumbs. The harsh master has none there. Three are filled; smaller ones and smooth patches in the blue may remain.

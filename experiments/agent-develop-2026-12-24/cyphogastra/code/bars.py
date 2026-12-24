@@ -5,6 +5,8 @@ Z=dict(exposure=0.,contrast=0.,highlights=0.,shadows=0.,whites=0.,blacks=0.,vibr
 A={'untouched':{}, 'plain3':dict(exposure=3.,highlights=-100.,whites=-100.),
    'seen':dict(exposure=3.,highlights=-80.,whites=-40.,shadows=20.,contrast=20.,vibrance=20.),
    'seen-darker':dict(exposure=2.3,highlights=-80.,whites=-40.,shadows=10.,contrast=25.,vibrance=30.),
+   'x-seen':dict(exposure=3.,highlights=-80.,whites=-40.,shadows=20.,contrast=20.,vibrance=20.),                 # the crossed capture: the same recipe, and one with less exposure
+   'x-lower':dict(exposure=1.3,highlights=-80.,whites=-40.,shadows=20.,contrast=20.,vibrance=20.),
    'seen-held':dict(exposure=3.,highlights=-100.,whites=-80.,shadows=20.,contrast=20.,vibrance=30.)}
 arm=sys.argv[1]
 for n in sys.argv[2:]:
