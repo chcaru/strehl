@@ -21,7 +21,13 @@ python -B count.py ../../quality-fixes-2026-12-18 --files inside     # the files
 
 - It sorts by words. A script may count in two kinds, and a few are in the wrong one. The lists behind
   *inside* and *made* were read through by eye and hold a few strays (a survey reader's replay, a colour
-  lane's own dumps). **Read the numbers as sizes and not as exact counts.**
+  lane's own dumps). **Read the numbers as sizes and not as exact counts.** A review read ten lanes again
+  by hand: 8 of 60 answers differ. A number for the difference of two pictures was needed by all ten, not
+  by the seven counted; *opened the fold* is overstated.
+- 792 files have no kind. The review's word search over all lanes finds more needs that are not in the
+  table: placement maps in 34 lanes, reading finished AVIF files 31, finders over a whole picture 23,
+  timings under rule 51 20, driving the desktop 17, laying two pictures on each other 16, the depth map 14, a
+  stack with planes left out 14 (MEASURED by the review, sizes only).
 - It counts what was committed. Scripts left in scratch folders are missing.
 - Three lanes are not in it, because their folders are not on main: `qf-finewinners` and its review, and
   the two that run now, `qf-c27` and `qf-pitfloor`. They were read by hand, and nothing of them was
@@ -54,7 +60,8 @@ use): nine switches that write out something of the fold's inside stand in the p
 seven lanes and one review. `STREHL_DEPTH_STEP_DUMP`, `STREHL_QF_FINISH_DUMP`, `STREHL_QF_FRAME_DUMP`,
 `STREHL_QF_PREVIEW_DUMP`, `STREHL_VEIL_SEAM_DUMP`, `STREHL_HAZE_DUMP` and `STREHL_FINISH_DUMP` were made
 for one lane each and are not on main. `STREHL_PYRAMID_WEIGHT_DUMP` and `STREHL_OPTICAL_RESTORE_DUMP`
-are on main; the first did not fit the memory rule when `qf-fusion` wanted it ("A finish dump, not a
+are on main; the first writes the winner, its share and the gate's blend for each scale, on the
+processor's fold only. It did not fit the memory rule when `qf-fusion` wanted it ("A finish dump, not a
 weight dump"). The language round and the ports round added two more, a tap and a second fold. Three
 lanes used an older lane's dump again (`qf-veil-surface`, `qf-hazerule`, `qf-pitfloor`); the last is the
 first to write down how anybody can.
@@ -74,7 +81,7 @@ VERIFIED by reading the records named. The last column is the piece of Part two 
 | --- | --- | --- |
 | Is this mark in the frames, or did the program make it? | javanicahunt, javanicafinish, closeupfinish, flakeline, glintring, sternocera, hairspeckle, fringes, specks, hotsites, unionnoise, c27, pitfloor | `window`, `referee` |
 | Which step makes it? One step off, then the next | javanicahunt (the clamp), glintsquares (glint layer, restoration), closeupfinish (roll-off), fusion, chroma, flakeline, haze, hairspeckle, pitfloor (seven suspects) | `fold(..., without=...)` |
-| Which plane did the merge take here, and at which size of detail? | haze, hazerule, veil, veilseam, fusion, depthwin2, restack's review, finewinners, pitfloor | `fold`, field `took` |
+| Which plane did the merge take here, and at which size of detail? | haze, hazerule, veil, veilseam, fusion, depthwin2, restack's review, finewinners, pitfloor | `fold`, field `winner` |
 | What differs between these two pictures, where, and is it better there? | nearly all (40 of 51) | `look(..., beside=...)` |
 | With the switch off, is it today's picture to the last bit? | every lane that built a switch | `look(..., beside=...)` |
 | Do the graphics card and the processor give the same picture? | hazefloor, hazerule, fusion, cutoff, gate, pinned, specks, hotsites, glintring, c25, c26 | `fold(..., on='both')` |
@@ -113,7 +120,7 @@ is missing before it may be on by default.
 | `STREHL_GROUP_CHECK_GAIN` | one close-up, groups refused when the light moved | **Default** (candidate 20), after review and timings | nothing |
 | `STREHL_HIGHLIGHT_PINNED_HUE` | green-gold scarab, violet inside white | Switch `lift` first. The desktop drops such switches, so nobody could use it there. Then `auto`: **the engine decides for each frame. Default** (candidate 22) on the owner's yes | nothing |
 | `STREHL_RESTORE_STEADY_CUTOFF` | a close-up | On main, off. "As built, not to be turned on" | a new form |
-| `STREHL_SITE_HITS=reject` | published grounds; later used on two animals in one night | On main, off. Reviewed fit | timings, the processor's fold |
+| `STREHL_SITE_HITS=reject` | published grounds; later used on two animals in one night | On main, off. Reviewed fit | timings, the processor's fold, an output file that says the switch was on |
 | `STREHL_HOT_SITES=stack` | Cyphogastra's dashed lines | On main, off. A mirror-like beetle showed 19 false sites of 104; two guards added | timings, the processor's fold, a rule for the ground key's threshold; coloured light that rests is a known limit |
 | `STREHL_PYRAMID_COARSE_EVIDENCE=relative` | Cyphogastra's hazy skin | On main, off. False green patches on the next beetle. Now a laboratory control | to be removed once its floor is decided |
 | the same, `=relative-contrast` | the same, from the review | On main, off. "Fit to be the haze rule's only form" | **the processor's fold on a stack with short exposures**, timings, a real smooth shell beside a strong glint, the switches together |
@@ -135,12 +142,13 @@ the table). Fixes without a switch (the read-ahead, Develop's Plate tool and Kee
 **Rules that never became code.** The piece rule for dark skin failed on the first unseen close-up
 (`qf-darkskin.md`), and its problem was then solved by a hand: the Keep area. A contrast floor for the
 two finest scales dimmed 10 of 53 real things and was turned down (the review of `qf-finewinners`); its
-idea came back as the haze rule's floor, where 59 of 59 real things kept their light
-(`qf-hazefloor.md`).
+idea came back as the haze rule's floor, where 59 of 59 real things kept their light and 11 of 83 false
+blocks stay (`qf-hazefloor.md`).
 
 ## 5. The two pieces that run now, as read
 
-`qf-pitfloor` was read in its worktree while it ran; most of it was not committed, so it may change.
+`qf-pitfloor` was read in its worktree while it ran. Of what follows only `tables/kept.txt` is committed
+there; the rest is reported as the lane had it, not reviewed, and may change.
 
 - `scripts/window.py`: a rectangle of a stack, placed planes, the plane taken at each scale, and the
   finished crop, as arrays. It renders the whole stack for it. It needs a build with a hook that
@@ -149,13 +157,15 @@ idea came back as the haze rule's floor, where 59 of 59 real things kept their l
 - `scripts/referee.py`: how much of the grain that two neighbouring planes share a picture still has.
   Two exposures are used so that their noise cancels, with the plane moved 9 px and a plane 24 away as
   controls. Known inputs were tried first (`tables/referee-known-inputs.txt`): the plane itself 1.00, a
-  slip of 1 px 0.80 to 0.83, a blur of 1 px 0.72 to 0.77, the mean of all planes 0.29 to 0.35, a flat
-  fill 0.00, **a sharpened copy 1.24 to 1.28**.
+  slip of 1 px 0.80 to 0.83, a blur of 1 px 0.72 to 0.77, an added step of 30 %
+  1.00 to 1.02, the mean of all planes 0.29 to 0.35, a flat fill 0.00, **a sharpened copy 1.24 to 1.28**.
 - `tables/kept.txt`: at all twelve places looked at, on two animals, the single planes hold the grain
   and the merge loses part of it.
 - `tables/beF-first.txt`: one run, ten arms, four places. With the clamp off the kept share reads
   -27,565 and 10,728,049 at two of the places. Whatever the reason, a judge must be able to say "I
   cannot judge this".
+- Its first "best possible" arm was picked by the referee's own measure and then scored by it. The lane
+  withdrew it.
 
 `qf-c27` keeps its mixes of switches as Python dictionaries in its driver (`run27.py`). That driver, its
 record and the developed pictures are the only places that say which animal got which mix.
