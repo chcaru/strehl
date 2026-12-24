@@ -64,15 +64,15 @@ guesses (ARGUED).
 
 ## The first stock
 
-All of it exists today as an agent's or a lane's file. None has a card on main, and few are loose yet: `parts`,
+All of it exists today as an agent's or a lane's file. None has a card on main, and few are loose yet: `split`,
 `pure` and `roll-off` are stretches of one function, `pixel()`, in the Cyphogastra's `grade.py`. Cutting five of
 them free is part of step M2a. `D` is `experiments/agent-develop-2026-12-24`. The states are read from the
 records.
 
 | Tool | Answers | State today | File today |
 | --- | --- | --- | --- |
-| `ground` | The ground is dark blue or hazy and should be black, or another | new, three programs. On clear wings its own light must come off everywhere first; cut by darkness it eats the panes | the outline programs of `D` |
-| `parts` | Lift a dark shell without a glow round bright specks | carried: two beetles; its idea on two wings | `D/cyphogastra/code/grade.py`, `D/sternocera/code/grade.py` |
+| `ground` | The ground is dark blue or hazy and should be black, or another | new, three programs. On clear wings its own light must come off everywhere first; cut by darkness it eats the clear cells | the outline programs of `D` |
+| `split` | Lift a dark shell without a glow round bright specks | carried: two beetles; its idea on two wings | `D/cyphogastra/code/grade.py`, `D/sternocera/code/grade.py` |
 | `pure` | Metal that turns pale or like plaster | helps some: Cyphogastra. On a butterfly's scales it took the shine and made paint | `D/cyphogastra/code/grade.py` |
 | `roll-off` | Bright light that ends hard, or in one colour | helps some: a fade to white made plaster of rose mirrors | the same |
 | `outline` | The subject's edge, dark skin on black | helps some: three beetles, where black legs need typed points. It found a wing's rim by itself, and cut a butterfly's hairs | `mask.py`, `matte.py`, `outline.py` in `D` |
@@ -100,8 +100,9 @@ records.
 | `focus-chosen` | Sharp where I want it, the rest melting | new: the weevil | a scratch copy of the engine |
 | `soft-floor` | Black ground behind hairs, without an outline | new: a butterfly, one patch tested | the trial's `grade.py`, on `impl/tb4-trial-butterfly` |
 | `lay` | A torn, bent or badly posed part | new: six legs and a foot of the Cyphogastra. Joints typed by hand | `lay.py`, on `impl/tb4-synth` |
-| `mix` | Two captures of one subject under two lights | new, and chosen: the Cyphogastra. Its first form dimmed hairs and pits | that lane's record, on its branch |
+| `mix` | Two captures of one subject under two lights | new, and chosen: the Cyphogastra. Its first form dimmed hairs and pits; the mend takes detail under 12 px from whichever picture shows more | that lane's record, on its branch |
 | `pointers`, `legend`, `detail`, `section`, `key`, `story` | A labelled plate | new: scripts for four plates | `compose.py`, on `impl/tb4-compose`; both trials |
+| `my-plate` | The next animal on a page like this one, as a hand arranged it | an idea: `put(c, 'my plate')` | none |
 | `spotlight`, `divide`, `outline-line` | Show one part, or two versions in one | new: one beetle | `ten.py`, on `impl/tb4-compose` |
 
 **Every judge on the shelf** works on a grid of places by default and takes places picked by hand as an extra,

@@ -42,6 +42,9 @@ below were taken on a busy PC and are for orientation only.
 | Ground's share of the light in the darkest quarter of two wings | 0.49 and 0.35 | MEASURED by the dragonfly trial |
 | The finished Cyphogastra as merge and seven steps, laid flat | 0 pixels off; with one pane left out 19.8 % | MEASURED by lens F |
 | Six legs in one pose | 0.8 % drawn, 15 % moved | MEASURED by lens G |
+| The picture after one step, whole, 120 megapixels | a second development, about 5 s; 1.4 GB for one float picture, 4.3 GB while three are held | DERIVED by the engine's reviewer; half of it for these masters |
+| One kept step at 16 bits | 0.7 GB at most; only the changed pixels are kept | DERIVED, same |
+| A slow Python layer over the whole picture | about 2 minutes, from 13 s at a ninth of the pixels | DERIVED, same |
 | Dust dot with Relief on | 49.8 and 66.9 % of all pixels move; 0 with Relief off | MEASURED on two masters |
 | Planes left out by a weight of nothing | over 1 sensor step at 2.9 % of places | MEASURED by the first round |
 | Scripts in `scripts/` that nobody named | 40 of 47, in 1,763 texts of 97 lanes and reviews | MEASURED by lens B |
@@ -116,6 +119,27 @@ It removes every other `STREHL_*` it inherits. A photograph's own stacking setti
 placement map and a cache folder of your own (`STREHL_WARPMAP`, `STREHL_CACHE_DIR`), outside every capture
 folder.
 
+## An engine of one's own, in full
+
+- **What the recipe keeps:** the commit it began from, the change as text, and the built program by its
+  fingerprint. The text alone is not enough: 7 of 15 patches no longer fitted main within six days (MEASURED).
+- **On a window that another engine filled** a change of placement, decoding or noise does not show.
+- **Cost:** about 5 minutes a build, 8 for the first, 18 GB while you work (MEASURED, busy PC), and one render.
+  A changed merge gives a new master; a changed Develop gives its picture, and that comes in as a layer.
+
+## Question 5, the disk
+
+The picture after each step does not change the 80 GB: whole it would add 0.7 GB a step, but only changed pixels
+are kept, and a dust step changes under 1 in 100. A second pass does count, nearly 25 GB more (DERIVED). So 80
+GB hold three photographs in work, or one of two passes and one more.
+
+## An older Strehl must refuse
+
+An older Strehl does not see a new file beside a photograph and would export without the layers, in silence. A
+field it does not know makes it refuse the settings with a warning (VERIFIED by the engine's reviewer,
+`recipe.rs`; `edit-workspace.rs`, 574). So rule 56's way, a file of its own, is not enough. The history keeps
+its own copy of the settings, since that Strehl may write over what it could not read (UNVERIFIED).
+
 ## Rule 52, with its new sentence
 
 *Rule 52* ties a cache to the program that filled it; add: "A changed engine may fold a window that another
@@ -171,7 +195,9 @@ the claims they leaned on; one figure was wrong and is mended (the size at which
   synthetic subject](../../../experiments/agent-toolbox-4/synthetic.md), [other
   situations](../../../experiments/agent-toolbox-4/situations.md), and two trials from the text alone, [two
   wings](../../../experiments/agent-toolbox-4/trial-dragonfly.md) and [a
-  butterfly](../../../experiments/agent-toolbox-4/trial-butterfly.md). Each has one author and no reviewer.
+  butterfly](../../../experiments/agent-toolbox-4/trial-butterfly.md). Each has one author and no reviewer. Then
+  four third looks at this text: *one design*, *agency* and *the engine*, as new sections of the reviews below,
+  and [a second cold reader](../../../experiments/agent-toolbox-4/review-cold-2.md).
 - **Reviews of this text:** [agency](../../../experiments/agent-toolbox-4/review-agency.md), [the
   shelf](../../../experiments/agent-toolbox-4/review-shelf.md), [the
   pictures](../../../experiments/agent-toolbox-4/review-pictures.md), [one

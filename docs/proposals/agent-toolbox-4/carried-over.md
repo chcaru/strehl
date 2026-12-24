@@ -13,7 +13,7 @@ For people who read or wrote the earlier texts. The design itself is [toolbox 4]
 | A picture with a debt may not be called finished | A mark | All three chosen pictures carry a debt |
 | Proofs before a recipe's line | Nothing | It acts on one photograph, and it can be undone |
 | "Every request waits for your word" | Requests to a hand wait. The rig answers inside its limits | Recommended in round two; question 2 |
-| No outside image model | `draw(by=model(...))`, marked; online it asks | "not totally against generative output" |
+| No outside image model | `retouch(by=model(...))`, marked; online it asks | "not totally against generative output" |
 | One undo for everybody, for later | An undo for each author, second in the picture's track | "the check is that everything is revisible by the human" |
 | A changed engine as a rung of its own | A line in the recipe | It touches one photograph, like any other line |
 | Two texts, one for Develop, one for the merge; later one list with the picture first | Two tracks from the first day | "I view it as equally important to everything that comes before" |
@@ -41,10 +41,10 @@ For people who read or wrote the earlier texts. The design itself is [toolbox 4]
 | `depth`, `trust`, `winner`, `sure`, `noise`, `light` | names of a field; `sure` is part of `weights`; `light` is `master` |
 | `subject`, `outline`, `like`, `things` | shelf tools; the outline is also a field |
 | `form`, `reach`, `shine` | shelf tools. No chosen picture used them |
-| `gain`, `sizes`, `hue`, `medium` | a layer; `parts`; `pure`; `roll-off` |
+| `gain`, `sizes`, `hue`, `medium` | a layer; `split`; `pure`; `roll-off` |
 | `aim` | gone. No finished picture used it |
-| `move`, `trace` | `draw` with `joints=`; `twin` for a mirrored part |
-| `fill`, `generate` | `draw` |
+| `move`, `trace` | `retouch` with `joints=`; `twin` for a mirrored part |
+| `fill`, `generate` | `retouch` |
 | `measure`, `referee`, `made` | shelf tools; `made` is `plant` |
 | `view`, `sheet`, `ruler` | a composition, and its shelf tools |
 | `track` | a thing hung on the subject follows it: `on=` |
@@ -74,7 +74,7 @@ examples of an open category, and asked that the design hold beyond its beetles.
 followed.
 
 - **`compose` came in as the eighteenth call,** with the noun *pane* ([compositions](compositions.md)).
-- **A mask can have joints,** so `draw` moves pixels ([parts](parts.md)). The trial that the text had named
+- **A mask can have joints,** so `retouch` moves pixels ([parts](parts.md)). The trial that the text had named
   could not be done: the claw's twin was torn off.
 - **Every word on a plate has a source.** Both trials did it unasked.
 - **Several captures are one stack,** by the word *pass*.
@@ -83,6 +83,11 @@ followed.
 - **"Strehl's own picture"** means this person's settings, and the picture he already made is beaten too.
 - **Corrected:** Strehl does keep a scale, a bar, and which way is up once the head was clicked; its Layers tab
   and notes exist.
+- **Then four third looks:** `draw` became `retouch`, since lines are drawn with the pen of `compose` and the
+  mark *drawn* means something else; the photograph has *steps* and a page has *panes*; a separation is a page,
+  and the photograph changes only when a change is taken over; panes are live unless pinned; a step has two
+  orders; a mix has two written ways; a stack may come from any arrays; an `offer` can be answered on a
+  telephone; taste is advice.
 - **Not taken, or later:** `history(S)` as a call of its own (it is read from `S`); `side='upper'` beside
   `inside=`, since a plane or a range says it; numbers that move, as more than a guess.
 

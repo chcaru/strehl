@@ -6,18 +6,20 @@ trials by agents who had only the text: [two dragonfly
 wings](../../../experiments/agent-toolbox-4/trial-dragonfly.md) and [a
 butterfly](../../../experiments/agent-toolbox-4/trial-butterfly.md). No person has chosen among their pictures.
 
+*Clear cells* here are the glass of a wing; a *pane* is always a sheet of a page.
+
 ![Six places at full size: wings and scales](../../../experiments/agent-toolbox-4/situations/not-beetles.jpg)
 
 ## What broke, and what the design now says
 
 | It was assumed | Where it broke | Now |
 | --- | --- | --- |
-| The ground is what lies *off* the subject | It shines through glass: about half the light in the darkest quarter of one wing, a third in the other (MEASURED). An outline leaves it there; a cut by darkness eats the panes. In an earlier published dragonfly 41 % of the wings is exactly 0 | `ground` takes its light off everywhere first, as a smooth field read beside the subject and carried under it. Then the outline cuts. It says for each place how much of the ground is hidden ([before and after](../../../experiments/agent-toolbox-4/trial-dragonfly/ground-by-outline.jpg)) |
+| The ground is what lies *off* the subject | It shines through glass: about half the light in the darkest quarter of one wing, a third in the other (MEASURED). An outline leaves it there; a cut by darkness eats the clear cells. In an earlier published dragonfly 41 % of the wings is exactly 0 | `ground` takes its light off everywhere first, as a smooth field read beside the subject and carried under it. Then the outline cuts. It says for each place how much of the ground is hidden ([before and after](../../../experiments/agent-toolbox-4/trial-dragonfly/ground-by-outline.jpg)) |
 | The ground is black | A moth on white, a bee on moss | `to='black'`, `'as shot'`, a colour, a picture. Black is one person's taste |
 | An edge is a line | An outline put 0.20 % of a butterfly's frame, hair tips and antennae, on the ground's side (MEASURED) | On hair a soft floor and a brush, not points |
 | One surface at one place | Two wings over each other; a petal over a petal | `(x, y, 86)`; `planes=range(60, 90)` for a mask; `lost` lists each depth. `winner` and `depth` still hold one number a place |
 | The whole subject is in the frame | The butterfly fills 89 % of it and is cut on four sides, on purpose | `p.edges` names the cut sides and *asks* which are meant. Without an outline the subject is the whole frame |
-| A shot shows a place, or does not | A thread swung between shots: [three angles](../../../experiments/agent-toolbox-4/trial-dragonfly/thread-that-swung.jpg). A green rim stood in no shot | `lost` has five answers and shows the sharpest shot with its two neighbours |
+| A shot shows a place, or does not | A thread swung between shots: [three angles](../../../experiments/agent-toolbox-4/trial-dragonfly/thread-that-swung.jpg). A green rim stood in no shot | `lost` has five answers, *not still* among them, and shows the sharpest shot with its two neighbours |
 | A crumb is dirt | Loose scales all over the butterfly were its own | Asked once: tidy, or as it is? |
 | Metal is the hard case | `pure` made scales look like paint; a held hue took their shine | Its card says "for metal" |
 | Light is above zero | Single violet scales stand at (-2.5, -2.6, 19.1) in the master; code that divides by brightness makes black holes | A warning on the first page; a check in P1 |
@@ -38,11 +40,11 @@ over, another maker's camera.
 | ten times enlarged, 300 planes | sizes in units that travel, below | the slow door grows to about 130 GB (DERIVED) |
 | one shot a plane | everything but the restoration, and the look says so | the restoration needs cutoffs from outside: S6 |
 | a hand on the focus ring; a rail; a microscope | every call of the stage by hand | a plane's number is then no depth; rail capture is deferred |
-| another maker's camera, or one without colours | the [Setup page](../2026-11-setup-page-spec.md), a spec | today only one maker's files and Strehl's own archive are read. An unmeasured body gets a guessed noise, and each step the mark *camera not measured* |
+| another maker's camera, or one without colours | `stack(name, planes=mine)`, step S7; the [Setup page](../2026-11-setup-page-spec.md), a spec | today only one maker's files and Strehl's own archive are read. An unmeasured body gets a guessed noise, and each step the mark *camera not measured* |
 | no shots: an old master, a foreign TIFF | `stack('old.tiff')`: the picture is open, stage and stack say why they are shut | |
 | a print a metre wide | `develop(S, out=, size='1000 mm', paper='name.icc')` | a proof |
 | a stereo pair, a walk through focus, tiles in one tone | `develop(what, like=S)`: any light through S's settings and layers | |
-| male and female side by side | `p.once(name, f, over=many)`: one number for a series | |
+| male and female side by side | `p.once(name, f, over=many)`: one number for a series; `inside=` measures one animal of a drawer | |
 | no drawn pixel allowed | `keep(S, only='toned')` | a limit is as honest as the marks are |
 | two agents on one photograph | a name each, an undo each | |
 | a rare animal whose place is secret | guard 2 shows what the file says about itself | |
@@ -51,6 +53,46 @@ over, another maker's camera.
 it before the design does. One shot and few planes fit. Then `run(S, keep='recipe')` keeps the recipe and the
 file and lets windows and layers go, `offer(many)` is one sheet with the doubtful first, and a failure is a row,
 not a stop (DERIVED, untried).
+
+## Planes that Strehl did not decode
+
+`stack('moss', planes=mine, noise=its_noise)` takes any arrays: from a microscope, a phone, a scanner, or a
+program. **It is not real today.** Strehl begins at its own decoder.
+
+What the merge itself takes is less than a RAW file (VERIFIED, `strehl-core/src/pyramid.rs`, `add_frame`): for
+each plane its colours as 32-bit numbers above black, all of one size; one array on which the choice of the
+plane is made, green light today; and the noise of that array at each pixel. So:
+
+| It needs | From any arrays |
+| --- | --- |
+| planes laid on each other | they come so, or with a `placement` |
+| noise | given, or guessed and marked *noise not measured*. A wrong one changes which planes are averaged |
+| light in proportion | the caller's word. A phone's finished picture is not: its curve must come off first |
+| storage | Strehl keeps shots as 16-bit numbers under the sensor's pattern and fetches each plane when it needs it. Such a stack is kept as its own arrays, larger, and is read plane by plane in the same way |
+| four shots a plane | it has none: no assembly, no repair of strikes by the other shots |
+| lens and colour fits, glint layer, restoration | they are written for sensor data and stay off, each saying so, until tried |
+
+That the rest runs on such planes is ARGUED. Step S7 tests it.
+
+## Several passes: what is on main
+
+`strehl session` joins several captures of one subject (VERIFIED, `docs/multi-stack.md`, `session-cmd.rs`; not
+run).
+
+| Mode | Does |
+| --- | --- |
+| `layers` | a master for each lamp or polariser, on one canvas |
+| `auto` | the nearest to a mix of lamps: lays passes on each other and averages them, but leaves out one whose colours differ. It chooses planes by an older form of the merge |
+| `hdr`, `repeat` | several exposures; the same again |
+| `mosaic` | tiles; still under development |
+
+It is experimental, in no default build, runs on the processor, refuses the haze switch, and none of its files
+speaks of four-shot planes. So the mix that was chosen used none of it: two finished pictures, registered to
+about a tenth of a pixel, and a mask.
+
+**In this design** planes are counted through all passes. `S.passes[2]` opens as a stack of its own, on the
+shared canvas, with its own scale and its own settings; so a flower photographed on thirty days is thirty
+passes. `S` begins as its first pass.
 
 ## Sizes that travel
 
@@ -65,4 +107,4 @@ guess.
 - A **texture that repeats**: "every scale of this hue" is neither a mask nor a place.
 - The **lie of the hair**: smooth along it, never across. `along=` is a first piece.
 - **Colour that no screen shows.** Nothing says "not true on your screen".
-- **See-through** light: how much a pane dims what stands behind it.
+- **See-through** light: how much a clear cell dims what stands behind it.

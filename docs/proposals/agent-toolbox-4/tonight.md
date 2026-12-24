@@ -33,7 +33,7 @@ is the agent.
 | `fold(S, engine=...)` | A copy of the source of your own, your change, then `cargo build --locked --release -p strehl-cli --bin strehl`, and the row above with that program and a cache folder of its own (`STREHL_CACHE_DIR`). Keep the change as a patch |
 | `window`, `fold(w, ...)` | A prototype on the branch `impl/tb3-window`, `scripts/bench/`. It needs a program built from that branch, about 4 GB for each place, and one whole render |
 | `inside=` | Two masters and a mask, mixed with plain arrays. Or the depth brush in Develop, if the master was made without the haze switch |
-| several captures of one subject | Two masters laid on each other and mixed with plain arrays and a mask: `D/cyphogastra` on its lane's branch did it, to 0.08 and 0.16 px. Then look for hairs that only one of them shows |
+| several captures of one subject | Two masters laid on each other and mixed with plain arrays and a mask: `D/cyphogastra` on its lane's branch did it, to 0.08 and 0.16 px. Then take detail under 12 px from whichever shows more (`mend.py` there), and look for hairs that only one of them shows |
 | a part, `joints=` | `lay.py`, functions `bones` and `bend_map`, on the branch `impl/tb4-synth`. Read the joints off a crop with a grid. It needs an exactly black ground, or an outline |
 | `compose` | Scripts for a plate, ten other drawings and a separation on the branch `impl/tb4-compose`, `experiments/agent-toolbox-4/compose/`. Give each word its source, and look at the finished page |
 | `S.scale` | Ask. No file of these stacks holds one. Without it a bar counts pixels |

@@ -1,10 +1,10 @@
-# Agent toolbox 4: sixty wishes, each with its way
+# Agent toolbox 4: ninety wishes, each with its way
 
-One lens of the last round wrote sixty wishes to break the design: things agents did, things the owner asked
-for, and things nobody has tried. Against the third round's text it found 18 served, 30 half served and 12 not
-at all. Against this design it counts 53 served, 7 by half, none not at all (ARGUED). The half ones are listed
-at the end, with what is missing. Here is each one with its way in [the final
-design](../2026-12-agent-toolbox-4.md).
+One lens of the last round wrote sixty wishes to break the design, and thirty more after the owner's later
+notes: things agents did, things the owner asked for, and things nobody has tried. Against the third round's
+text it found 18 served, 30 half served and 12 not at all. Against this design it counted 53 served, 7 by half,
+none not at all (ARGUED). The half ones are listed at the end, with what is missing. Here is each one with its
+way in [the final design](../2026-12-agent-toolbox-4.md).
 
 **How to read the last column.** *Tonight*: possible with what is on main, by hand or with a script. A step such
 as *S3* is the step of section 15 that brings it. *Own code* means that no call is needed beyond handing the
@@ -66,8 +66,8 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | --- | --- | --- | --- |
 | 36 | 53 crumbs off, keep the list and the mask | `use('dust-list')` | P3; script tonight |
 | 37 | An outline with soft hairs, whose points he can drag | `use('outline')`, `field(S, 'outline', mine)` | P3 |
-| 38 | Redraw the broken antenna, marked | `draw(S, antenna, by=twin(other))` | P4 |
-| 39 | Let an image model draw the lost claw | `draw(S, claw, by=model(...))`; online it asks | P4 |
+| 38 | Redraw the broken antenna, marked | `retouch(S, antenna, by=twin(other))` | P4 |
+| 39 | Let an image model draw the lost claw | `retouch(S, claw, by=model(...))`; online it asks | P4 |
 | 40 | Moss, water or a letterpress sheet under it | a layer; black legs on black need their outline first | P2 |
 | 41 | The scarab as a cathedral at night, colours wrong on purpose | own code as a layer. Nothing judges it | P2 |
 
@@ -99,11 +99,50 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | # | Wish | Its way | From |
 | --- | --- | --- | --- |
 | 55 | Shoot planes 12 to 14 again, now | `ask(..., to='rig')`, inside the limits | M3; by hand tonight |
-| 56 | Merge the new frames only where the dust was | `field(S, 'shots', folder, name=)`; `planes=`, `inside=` | S4 |
+| 56 | Merge the new frames only where the dust was | `stack(['beetle', 'second try'])`; `planes=`, `inside=` | S4 |
 | 57 | Another lamp, or exposure, for some planes | `ask`; several passes in one stack, `S.passes` | M1; by hand tonight, S4 |
 | 58 | "Turn her 12 degrees: this is what you would gain" | `ask(shows=...)` with a sketch, marked *guess* | M1 |
 | 59 | Use a tool somebody wrote for a moth, unsure if it fits | `shelf(w)`: try it at this place | M2 |
 | 60 | Run my unfinished rule on every stack he shoots from now on | the agent tries it on each new stack at one place, and puts it into that recipe if it helped there | S2 |
+
+## Thirty more: pages, touch-ups, and other people's cameras
+
+Written against the text after the owner's later notes, by the same hand. Of these it counted 13 served, 14 by
+half and 3 not at all; with the sixty, 66, 21 and 3 (ARGUED). The words it asked for have gone in since.
+**Before** is its verdict then. Nobody has counted again.
+
+| # | Wish | Its way now | Before | From |
+| --- | --- | --- | --- | --- |
+| 61 | Words that pass behind the beetle's legs | a pane with `inside=outline`, `z=` | served | P5 |
+| 62 | An old ink engraving, half and half with the photograph | a pane with a pen | served | P5 |
+| 63 | A detail from the sharpest shot, not from the merge | a pane of `develop(plane, like=S)` | served | P5 |
+| 64 | One page as poster, journal column and phone | a loop over `page=` | served | P5 |
+| 65 | My page, as he arranged it by hand, for the next seventy animals | `put(c, 'my plate')`, the hand's places too | half | P5, M2 |
+| 66 | Names in three languages, one key each | `group='Latin'` | half | P5 |
+| 67 | He draws a loose ring himself, and I make it fine | by hand: a line, a ring, a stroke | half | P5 |
+| 68 | A line from one beetle's claw to another's | `c.at(pane, x, y)` | half | P5 |
+| 69 | Send a friend the pile, to turn at home | `develop(d, out='pile.html')`; sending is guard 2 | half | P6 |
+| 70 | A film that flies to the claw while its name appears | numbers that move: a guess | half | later |
+| 71 | The animal set walking | `retouch(..., joints=)`, six times | served | P4 |
+| 72 | The pin and its shadow gone | `retouch` | served | P4 |
+| 73 | The scarab as its copper form, and the plate says so | own code, words with a source | served | P2, P5 |
+| 74 | The scarab's head on the Cyphogastra | `by=other(stack, part)` | served | P4 |
+| 75 | A leg taken away, and what another plane saw behind it | `by=plane(n)` | served | P4 |
+| 76 | Open the wing cases and show the folded wings | `tilt=`; what comes into view is a hole for `retouch` | half | an idea |
+| 77 | A slider from *as it lay* to *posed* | the strength of a move is how far the joints go | half | P4 |
+| 78 | The straightened antenna passes over the eye and under the leg | its depth; `over=`, `under=` | half | P4 |
+| 79 | Scale rows back on a bald patch of a butterfly | no word yet for a texture that repeats | half | open |
+| 80 | Push the shell with a finger; the head a little wider | `joints=` takes a field of shifts | half | an idea |
+| 81 | A hundred-year-old label in the frame as the *record* of a name | `source='record: label in the frame'` | served | P5 |
+| 82 | A reviewer follows one hair from the page to the raw shot | `c.where`, then `w.why` | served | P5, S1 |
+| 83 | One person wants nothing drawn, the other a whole animal | `only=`, two versions | served | P2 |
+| 84 | The glow under ultraviolet laid over white light | two passes, `layer` | served | P2 |
+| 85 | Forty beetles in one drawer, each with its own light | `p.once` with `inside=` | half | P2 |
+| 86 | A flower opening, thirty stacks in thirty days | `S.passes[2]` opens as a stack of its own | half | S4 |
+| 87 | Stop the capture when the claw is sharp in three planes | `peek` on a running capture; stopping by the rig's limits | half | M1, M3 |
+| 88 | Answer an `offer` from my phone | `out='page.html'` | not at all | M1 |
+| 89 | Planes from a microscope, a phone, a scanner or a program | `stack(name, planes=mine)` | not at all | S7 |
+| 90 | Take one try, or one name, off the disk for good | by hand, asked once | not at all | P2 |
 
 ## What is only half answered
 
@@ -115,12 +154,14 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | 50 | The size is an argument; a proof for paper is on nobody's list yet |
 | 57 | Strehl's own way, `strehl session`, is experimental and refuses the haze switch. The one mix so far was made by hand |
 | 60 | An unproven line in *every* new recipe would be a default by habit. So the agent decides for each photograph |
+| 70, 76, 79, 80 | An idea each, or no word yet |
+| 89 | Not real today: Strehl begins at its own decoder |
 
 Served, and still far off or untried: 20 and 23 (a bend of the planes, the glint layer as a step), 25 and 56 (a
 second capture and new shots, in S4), 47 and 48 (by hand, in M4), 51 (a stereo pair).
 
-## After the sixty
+## Three more lists
 
-Three more lists were held against the design since: [thirty touch-ups](parts.md#thirty-touch-ups),
-[thirty-three situations](assumptions.md#the-thirty-three-in-short), and [ten
-drawings](compositions.md#what-was-tried). What they found is in the text now, or stands there as open.
+Three more were held against the design since: [thirty touch-ups](parts.md#thirty-touch-ups), [thirty-three
+situations](assumptions.md#the-thirty-three-in-short), and [ten drawings](compositions.md#what-was-tried). What
+they found is in the text now, or stands there as open.
