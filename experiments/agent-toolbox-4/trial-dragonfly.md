@@ -112,7 +112,6 @@ is the trial (no render), not proof that they are useless. **No word for:** *see
 **The one to fight for:** change 6. Labels that know their record made the plate true, and showed what is not known.
 
 ## Doubts
-
 - One stack, one agent, no choice by a person. That night or glass beats plain is my eye, not a finding.
 - The field under the wings is a guess from outside. A pane also dims what shines through it, so taking all of
   it off may take a little too much: 0.1 to 0.2 % of the wing lies under the field.
