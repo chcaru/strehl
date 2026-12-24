@@ -24,6 +24,23 @@ d.apart, d.turn, d.tilt = 1, 52, 8               # 0, 0, 0 is flat
 d.pane('dust', None)                             # the page without the dust step. The photograph stays
 ```
 
+**A plate can be three lists and a loop.** An agent that had only the text set a [lanternfly's
+plate](../../../experiments/agent-toolbox-4/trial-lanternfly/plate.jpg) so, in 95 lines of plain Python, most of
+them the drawing that `compose` would do. Each word hangs on a place of the animal, so it stays right when the
+figure moves:
+
+```python
+labels = [('Head', (2090, 1180), 'seen'), ('Black spot', (1380, 4830), 'seen'), ('Net of pale veins', (1560, 7300), 'seen')]
+details = [('The right eye, and white flocks', (2580, 1290), 720), ('Where a black spot ends', (4070, 3560), 620)]
+S.frame = dict(turn=13)                          # head up; no address moves
+for words, at, source in labels:
+    use('pointers')(c, on='lanternfly', names={words: at}, source=source)
+for i, (words, at, size) in enumerate(details):
+    use('detail')(c, at=at, of='lanternfly', size=size, box=(330, 30 + 74 * i, 66, 66), title=words)
+```
+
+Its words came from four places: a record, a measurement, the agent's own reading, and *the owner's to give*.
+
 **And one that nobody asked for:** the beetle in slices by height, each slice a pane, the claws at the back.
 
 ```python
@@ -86,6 +103,8 @@ presses *take it over*, or calls `undo(S, step='dust')`. That is one step in its
 for a step of the merge needs the master before it: one render, if that is gone.
 
 ## What was tried
+
+Pictures of what agents built are in [the gallery](inventions.md).
 
 ![Ten drawings that are neither a plate nor a separation](../../../experiments/agent-toolbox-4/compose/ten.jpg)
 
@@ -158,12 +177,15 @@ tab already lists regions, repairs, notes, dust, ground and bar, each with an ey
 | a flat picture of 16 bits; a PDF whose type stays lines | written by script in round three; no print was made |
 | a page that turns in a browser | a sketch, 2.1 MB, at 1,000 px; its switches were not clicked |
 | a file with layers for another program | a sketch by hand, eight bits, 2,400 px; not opened in any paint program |
-| film; HDR | *a guess* |
+| film | frames by script: an animal taken apart, a stack as lines |
+| paths for a cutter or a pen, `out='lines.svg'` | written by script, not cut |
+| two plates for one print, ink and clear varnish, `plates={'varnish': shine}` | [an idea](inventions.md#two-plates-for-one-print); nothing printed |
+| HDR | *a guess* |
 
-`out=` ends in `.tiff`, `.pdf`, `.html`, `.psd` or, one day, `.mp4`. In a PDF the fonts are the PC's own and may
-not be free to travel. **The desktop lacks most of this** (VERIFIED by a review): a page in millimetres, lines
-and words that a hand can pick, a view that turns, writers for PDF and layered files, a Python. A turn without
-perspective is only slanted pictures (ARGUED).
+`out=` ends in `.tiff`, `.pdf`, `.html`, `.svg`, `.psd` or, one day, `.mp4`. In a PDF the fonts are the PC's own
+and may not be free to travel. **The desktop lacks most of this** (VERIFIED by a review): a page in millimetres,
+lines and words that a hand can pick, a view that turns, writers for PDF and layered files, a Python. A turn
+without perspective is only slanted pictures (ARGUED).
 
 **Speed** (ARGUED, nothing timed). Turning needs small copies only. Switching a step of the photograph costs
 what `undo` of it costs. Nothing here is on the merge's path.

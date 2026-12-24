@@ -11,11 +11,14 @@ is the agent.
    9,504 columns. Stand each up with `np.rot90(a)` before you use an address `x, y`.
 2. **A place outside a file is moved inside without a word.** `see.py` and `look.py` show a picture all the
    same, or a black corner. The finished pictures of the records are 2,400 px, so the master's addresses do not
-   fit them. Stand finished files up too, or one address means two places.
+   fit them. Stand finished files up too, or one address means two places. `see.py` itself wants addresses as
+   the file lies.
 3. **A black ground in a plain Develop has to be asked for** (`--seed-ground-key`). On clear wings it eats the
    panes, so render once with it and once without.
 4. **No `strehl` is on the PATH, and the installed one is not yours to use.** Build one, or ask which program is
    yours.
+
+**You hold only a master?** Begin at the row `develop`; the shots, `lost` and `window` are shut to you.
 
 ## The calls
 

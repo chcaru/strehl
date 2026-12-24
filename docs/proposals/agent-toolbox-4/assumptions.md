@@ -1,10 +1,12 @@
 # Agent toolbox 4: what the design assumes, and other situations
 
 Behind the paragraph of the same name in section 14 of [the final design](../2026-12-agent-toolbox-4.md). It
-rests on [one lens's thirty-three situations](../../../experiments/agent-toolbox-4/situations.md) and on two
+rests on [one lens's thirty-three situations](../../../experiments/agent-toolbox-4/situations.md) and on three
 trials by agents who had only the text: [two dragonfly
-wings](../../../experiments/agent-toolbox-4/trial-dragonfly.md) and [a
-butterfly](../../../experiments/agent-toolbox-4/trial-butterfly.md). No person has chosen among their pictures.
+wings](../../../experiments/agent-toolbox-4/trial-dragonfly.md), [a
+butterfly](../../../experiments/agent-toolbox-4/trial-butterfly.md) and [a
+lanternfly](../../../experiments/agent-toolbox-4/trial-lanternfly.md). No person has chosen among their
+pictures.
 
 *Clear cells* here are the glass of a wing; a *pane* is always a sheet of a page.
 
@@ -22,6 +24,11 @@ butterfly](../../../experiments/agent-toolbox-4/trial-butterfly.md). No person h
 | A shot shows a place, or does not | A thread swung between shots: [three angles](../../../experiments/agent-toolbox-4/trial-dragonfly/thread-that-swung.jpg). A green rim stood in no shot | `lost` has five answers, *not still* among them, and shows the sharpest shot with its two neighbours |
 | A crumb is dirt | Loose scales all over the butterfly were its own | Asked once: tidy, or as it is? |
 | Metal is the hard case | `pure` made scales look like paint; a held hue took their shine | Its card says "for metal" |
+| Skin is of one kind | The lanternfly is black legs on a pale wing. One median for the whole falls between them, and `skin` of section 3 would have dimmed its legs by half (DERIVED) | One number for each part: `p.once` inside `legs` |
+| Pattern is only surface | **An animal whose pattern is its anatomy:** its veins and spots are what a reader counts. A cover from near by drew a false vein (seen by its author) | *Drawn over pattern*, looked at five times enlarged, or the fibre stays |
+| A gain on a part stays on it | Legs lifted by 1.6 stops lit the ground: 109,101 px against 1,789 in the plain picture (MEASURED) | Each version's lit ground is counted beside the plain picture's before it is offered |
+| The picture can say what a thing is | White flocks on the shield: its own wax, or dirt? | `ask` takes a question of fact |
+| The head points along the frame | It lay 13 degrees askew | `S.frame` holds a turn in degrees |
 | Light is above zero | Single violet scales stand at (-2.5, -2.6, 19.1) in the master; code that divides by brightness makes black holes | A warning on the first page; a check in P1 |
 | One person's settings are the bar | Four pictures could be called plain, from 14 to 48 in median L* | This person's settings for this photograph, and the picture already made |
 | One capture | Several lamps, exposures, tiles, or one lamp turned | *pass*, `S.passes` |

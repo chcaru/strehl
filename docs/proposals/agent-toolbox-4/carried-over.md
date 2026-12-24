@@ -67,7 +67,7 @@ For people who read or wrote the earlier texts. The design itself is [toolbox 4]
 - Taken out to make room: the page for tonight and the table of speeds went to side files, and the list of
   sources with them.
 
-## What three later notes and five agents changed
+## What the later notes and nine agents changed
 
 The owner asked for significant editing layered on, gave a labelled plate and a layered separation as two
 examples of an open category, and asked that the design hold beyond its beetles. Three lenses and two trials
@@ -88,6 +88,9 @@ followed.
   and the photograph changes only when a change is taken over; panes are live unless pinned; a step has two
   orders; a mix has two written ways; a stack may come from any arrays; an `offer` can be answered on a
   telephone; taste is advice.
+- **Then a third trial and three lenses that built things** ([the gallery](inventions.md)). In came the hunt
+  with planted faults, a second light as witness, `along=`, the *body*, `mirror` and `matte`, an answer painted
+  with a finger, a question of fact, `S.frame`, and *drawn over pattern*. No new call.
 - **Not taken, or later:** `history(S)` as a call of its own (it is read from `S`); `side='upper'` beside
   `inside=`, since a plane or a range says it; numbers that move, as more than a guess.
 

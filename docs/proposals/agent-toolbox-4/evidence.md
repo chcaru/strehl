@@ -41,6 +41,17 @@ below were taken on a busy PC and are for orientation only.
 | Two captures laid on each other | what the fit leaves: 0.08 and 0.16 px rms | MEASURED by the Cyphogastra's lane |
 | Ground's share of the light in the darkest quarter of two wings | 0.49 and 0.35 | MEASURED by the dragonfly trial |
 | The finished Cyphogastra as merge and seven steps, laid flat | 0 pixels off; with one pane left out 19.8 % | MEASURED by lens F |
+| Hunt over a finished picture: 24 planted faults | 18 found at full size, 8 at 2,400 px; steps in light 0 of 3, then 0 of 6; in a second hunt of 12 weak ones 0 | MEASURED by lens K; the finder wrote the hider |
+| Real faults in that picture that its record did not name | 5: two of the merge, two of the outline, one of a cover; four by the hunt, one by the blind trial | VERIFIED by lens K's eye against the merge or the other capture |
+| Covers told from captured skin, names hidden | 18 of 24 | MEASURED, same lens |
+| The scarab in 48 parts, put back | 0 values differ | MEASURED, same lens |
+| Scale of the crossed light in the harsh, from two eyes and a foot pad | red 2.87, 2.95, 2.92; green 2.80, 2.88, 2.82; blue 2.22, 1.93, 2.49 | MEASURED by lens J |
+| Things that are matte and light on the shell | 9,214; about 36 of 48 drawn by chance were dirt | the count MEASURED, the share ARGUED: its author's eye |
+| A pit's glint, bend read before and past focus | r = 0.96; with another glint about -0.1; 56 of 239 were clean enough | MEASURED, same lens |
+| Every second plane only | 92 and 99 % of the finest detail kept in the worst tenth, two beetles | MEASURED, same lens |
+| Glints crossing within a plane of the sharpest skin | 1 plane off at the median of 161; 6 at places by chance | MEASURED by lens I |
+| A painted mask, sent back as text | 0.0005 in the mean, 0.014 at worst; 13 s to repaint at full size | MEASURED in a browser, same lens |
+| Ground lit by a gain on the lanternfly's legs | 109,101 px, 79,621 after a mend, 1,789 in the plain picture | MEASURED by its trial |
 | Six legs in one pose | 0.8 % drawn, 15 % moved | MEASURED by lens G |
 | The picture after one step, whole, 120 megapixels | a second development, about 5 s; 1.4 GB for one float picture, 4.3 GB while three are held | DERIVED by the engine's reviewer; half of it for these masters |
 | One kept step at 16 bits | 0.7 GB at most; only the changed pixels are kept | DERIVED, same |
@@ -197,7 +208,11 @@ the claims they leaned on; one figure was wrong and is mended (the size at which
   wings](../../../experiments/agent-toolbox-4/trial-dragonfly.md) and [a
   butterfly](../../../experiments/agent-toolbox-4/trial-butterfly.md). Each has one author and no reviewer. Then
   four third looks at this text: *one design*, *agency* and *the engine*, as new sections of the reviews below,
-  and [a second cold reader](../../../experiments/agent-toolbox-4/review-cold-2.md).
+  and [a second cold reader](../../../experiments/agent-toolbox-4/review-cold-2.md). Then [a third
+  trial](../../../experiments/agent-toolbox-4/trial-lanternfly.md), and lenses
+  [I](../../../experiments/agent-toolbox-4/invent-outputs.md),
+  [J](../../../experiments/agent-toolbox-4/invent-physics.md) and
+  [K](../../../experiments/agent-toolbox-4/invent-agent.md), which built things; one author each, no reviewer.
 - **Reviews of this text:** [agency](../../../experiments/agent-toolbox-4/review-agency.md), [the
   shelf](../../../experiments/agent-toolbox-4/review-shelf.md), [the
   pictures](../../../experiments/agent-toolbox-4/review-pictures.md), [one

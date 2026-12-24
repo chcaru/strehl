@@ -71,7 +71,7 @@ records.
 
 | Tool | Answers | State today | File today |
 | --- | --- | --- | --- |
-| `ground` | The ground is dark blue or hazy and should be black, or another | new, three programs. On clear wings its own light must come off everywhere first; cut by darkness it eats the clear cells | the outline programs of `D` |
+| `ground` | The ground is dark blue or hazy and should be black, or another | new, three programs. On clear wings its own light must come off everywhere first; cut by darkness it eats the clear cells. **Try Strehl's own ground key first:** the lanternfly needed nothing else | the outline programs of `D` |
 | `split` | Lift a dark shell without a glow round bright specks | carried: two beetles; its idea on two wings | `D/cyphogastra/code/grade.py`, `D/sternocera/code/grade.py` |
 | `pure` | Metal that turns pale or like plaster | helps some: Cyphogastra. On a butterfly's scales it took the shine and made paint | `D/cyphogastra/code/grade.py` |
 | `roll-off` | Bright light that ends hard, or in one colour | helps some: a fade to white made plaster of rose mirrors | the same |
@@ -93,15 +93,16 @@ records.
 | `veil-seam` | A veil at a step in depth | helps some: a gain on a close-up, a stepped dark line in it | a lane's patch |
 | `even-planes` | Scratches on a black shell, lost in the glare of a bright ridge beside them: each plane's own glare is evened before the merge | helps some: one place on one beetle; stains the black ground, and the haze switch does nearly as well | a scratch rule |
 | `things-tree` | Every bright scale, flake or glint as a thing with size, light and colour: count, dim or pick them | helps some: weevil, dragonfly wing. Finds nothing dark; picking dust on the scarab also took the eye, hairs and pits | `experiments/agent-toolbox-3/material/tree.py` |
-| `lantern` | A warning: relighting from blurred glints | new; helped no animal: a halo and red legs | a scratch rule |
+| `lantern` | Nothing to do with lanternflies. A warning: relighting from blurred glints | new; helped no animal: a halo and red legs | a scratch rule |
 | `referee` | How much of the captured grain is left here? | carried. Prints two numbers, the thing and its surround. A copy of one plane gets full marks; a sharpened one more; blind to added light | the lane `qf-pitfloor` |
+| `crumbs-two-lights` | Which specks on a shiny shell are dirt? Needs a crossed pass | new: the Cyphogastra; tried on one animal. About 36 of 48 were dirt, by its author's eye. It takes the orange skin of the seam, and fibres leave black holes. Never a default | `invent-physics/`, on `impl/tb4-invent-physics` |
 | `plant` | If a hair were here, would I have seen it? | new. Hands its answer back layer by layer, with the zone in which it is fair | lanes' scripts |
-| `hunt` | Places worth a look | new, and weak: strong faults in good places only | round one's script |
+| `hunt` | What is wrong anywhere in the finished picture, and what would I have missed? | new: one picture. 18 of 24 planted faults found, none of those in light. Its planter should be written by somebody else. (Round one's finder of places, once called so, was weak) | `invent-agent/`, on `impl/tb4-invent-agent` |
 | `focus-chosen` | Sharp where I want it, the rest melting | new: the weevil | a scratch copy of the engine |
 | `soft-floor` | Black ground behind hairs, without an outline | new: a butterfly, one patch tested | the trial's `grade.py`, on `impl/tb4-trial-butterfly` |
 | `lay` | A torn, bent or badly posed part | new: six legs and a foot of the Cyphogastra. Joints typed by hand | `lay.py`, on `impl/tb4-synth` |
 | `mix` | Two captures of one subject under two lights | new, and chosen: the Cyphogastra. Its first form dimmed hairs and pits; the mend takes detail under 12 px from whichever picture shows more | that lane's record, on its branch |
-| `pointers`, `legend`, `detail`, `section`, `key`, `story` | A labelled plate | new: scripts for four plates | `compose.py`, on `impl/tb4-compose`; both trials |
+| `pointers`, `legend`, `detail`, `section`, `key`, `story` | A labelled plate | new: scripts for four plates | `compose.py`, on `impl/tb4-compose`; three trials |
 | `my-plate` | The next animal on a page like this one, as a hand arranged it | an idea: `put(c, 'my plate')` | none |
 | `spotlight`, `divide`, `outline-line` | Show one part, or two versions in one | new: one beetle | `ten.py`, on `impl/tb4-compose` |
 

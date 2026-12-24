@@ -5,7 +5,7 @@ lens's note](../../../experiments/agent-toolbox-4/synthetic.md) and its [table o
 touch-ups](../../../experiments/agent-toolbox-4/synthetic/thirty.md), done with plain arrays by one agent on one
 animal, and checked by nobody.
 
-## One list of parts
+## One list of parts: the body
 
 **A part is a mask with a name. It may have joints.** It is made once, by code or by hand, and serves everything
 that hangs on the subject:
@@ -26,6 +26,22 @@ retouch(S, foot, by=foot, joints=new)
 retouch(S, foot, by=twin(right_foot), light='own')
 retouch(S, foot, by=other('second specimen', their_foot))     # another stack, which is named; it needs both scales
 ```
+
+**The *body* is all of them at once,** each with the part it hangs on, the later on top:
+
+```python
+body = field(S, 'body', {
+    'shield':     dict(points=p1, on=None,       joints=[(3200, 2100)]),
+    'left thigh': dict(points=p2, on='shield',   joints=[(2300, 2900), (1800, 2700)]),
+    'left claw':  dict(points=p3, on='left thigh', joints=[(1247, 1884), (950, 1854)]),
+})
+body['left claw']                                # a mask, with joints and a length
+```
+
+One such map, [48 parts of a scarab](inventions.md#the-animal-taken-apart), gave a still, a film and a tray of
+measured parts, and went together again with 0 values changed (MEASURED, by script). **Two limits.** A length
+seen from above mixes pose with anatomy. And a name is an agent's reading, *seen*, until somebody has checked
+it.
 
 - **By hand** the joints are points in Develop. You drag one, and the part follows.
 - **The strength of a move is how far the joints go,** from *as it lay* to *posed*, never two legs shown at
@@ -89,6 +105,9 @@ animal moved, 0.8 % is drawn. Its outline laid on its mirror image rose from 0.7
 line, and not at all by the seam. Its maker found no seam at full size in eight places. A foot seen from its
 side cannot be turned to show its back: that would be drawing.
 
+**An untold eye on covers.** Of 24 crops, half of them with a cover, one agent named 18 rightly; by guessing
+that comes up about twice in a hundred (MEASURED, one picture). It also found a cover that shifts a seam.
+
 **Still wrong in the completed foot:** a dark notch at one joint, a scrap of pad at another, a flash brighter
 than its neighbours, and a pose that is a guess. The giver's own crumb came along, mirrored, and had to be
 covered first.
@@ -105,6 +124,10 @@ covered first.
 - **Unless you mean it to, a cover adds or removes no vein, joint, hair or scale row.** On a wing the
   best-fitting patch brought a vein that the animal does not have. Look at each one before and after, at three
   times. What crosses the hole must run on.
+- **Over a pattern, do not trust near by.** On a lanternfly the best-fitting patch over a loose scale [drew a
+  vein that is not there](../../../experiments/agent-toolbox-4/trial-lanternfly/false-vein.jpg), and left the
+  scale's stalk. Such a cover is shown at five times beside the captured place and marked *drawn over pattern*.
+  **To leave the fibre is a good answer.**
 - **Ask once about crumbs:** dirt, or the animal's own loose scale?
 
 ## When a plate must say it
