@@ -1,0 +1,20 @@
+typ-s1-c24-second 20.9 s exit 0  master cc01f466981193a7 EQUAL ws 13.7 private 29.1 low 35.4 GB others 116%
+p1-s3-c24-second 27.3 s exit 0  master d8cc0d6c4dcadf16 EQUAL ws 12.1 private 27.5 low 37.0 GB others 98%
+typ-s2-unset-second 20.4 s exit 0  master cc01f466981193a7 EQUAL ws 12.6 private 28.5 low 36.4 GB others 81%
+dfly-s1-c24-second 24.8 s exit 0  master 754588422a1482eb EQUAL ws 11.7 private 26.1 low 37.9 GB others 61%
+p1-s1-c24-second 24.9 s exit 0  master d8cc0d6c4dcadf16 EQUAL ws 12.0 private 27.5 low 37.0 GB others 75%
+typ-s1-unset-second 20.3 s exit 0  master cc01f466981193a7 EQUAL ws 13.7 private 29.3 low 35.3 GB others 117%
+dfly-s3-c24-second 24.5 s exit 0  master 754588422a1482eb EQUAL ws 11.7 private 26.7 low 37.9 GB others 59%
+typ-s2-c24-second 20.4 s exit 0  master cc01f466981193a7 EQUAL ws 13.1 private 28.6 low 36.1 GB others 75%
+typ-s3-c24-second 20.1 s exit 0  master cc01f466981193a7 EQUAL ws 12.9 private 28.6 low 36.2 GB others 100%
+p1-s2-unset-second 24.7 s exit 0  master d8cc0d6c4dcadf16 EQUAL ws 12.3 private 27.7 low 36.8 GB others 67%
+dfly-s3-unset-second 24.7 s exit 0  master 754588422a1482eb EQUAL ws 11.8 private 26.9 low 37.5 GB others 53%
+dfly-s1-unset-second 24.9 s exit 0  master 754588422a1482eb EQUAL ws 11.4 private 26.4 low 38.0 GB others 70%
+dfly-s2-unset-second 25.1 s exit 0  master 754588422a1482eb EQUAL ws 12.0 private 26.8 low 37.5 GB others 58%
+p1-s3-unset-second 24.7 s exit 0  master d8cc0d6c4dcadf16 EQUAL ws 12.2 private 27.6 low 37.1 GB others 67%
+p1-s2-c24-second 24.7 s exit 0  master d8cc0d6c4dcadf16 EQUAL ws 12.4 private 27.7 low 36.8 GB others 77%
+dfly-s2-c24-second 24.7 s exit 0  master 754588422a1482eb EQUAL ws 11.8 private 26.1 low 37.9 GB others 48%
+p1-s1-unset-second 24.8 s exit 0  master d8cc0d6c4dcadf16 EQUAL ws 12.2 private 27.7 low 36.8 GB others 65%
+typ-s3-unset-second 20.1 s exit 0  master cc01f466981193a7 EQUAL ws 12.8 private 28.5 low 36.4 GB others 104%
+timing batch timing-5.txt ends; left: nothing
+exit 0

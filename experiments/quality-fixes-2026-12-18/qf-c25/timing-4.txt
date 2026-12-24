@@ -1,0 +1,7 @@
+# candidate 24's source built again in this lane's folders: its own hash asks for a cache of its own, so each stack has a first render
+dfly-r1 rebuilt first dfly t-dfly-rebuilt gpu 75458842
+dfly-r1 rebuilt second dfly t-dfly-rebuilt gpu 75458842
+typ-r1 rebuilt first typ t-typ-rebuilt gpu cc01f466
+typ-r1 rebuilt second typ t-typ-rebuilt gpu cc01f466
+dfly-r2 rebuilt second dfly t-dfly-rebuilt gpu 75458842
+dfly-r3 rebuilt second dfly t-dfly-rebuilt gpu 75458842

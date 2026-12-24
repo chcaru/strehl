@@ -1,7 +1,9 @@
 # Candidate 25: the rule of relative evidence joined to main, off by default
 
-> **Status: joined, proved and packaged as `desktop-525a1b1d3f5a7df5`. Not timed, not merged, not installed. One
-> commit has not been read by an independent reviewer (section 2).**
+> **Status: joined, proved, packaged as `desktop-525a1b1d3f5a7df5` and timed. With the switch off, later renders on the
+> device are as fast as candidate 24's once the graphics driver has settled (section 9.2). On the CPU fold one stack was
+> 3 % slower, unexplained, and is to be run again before any install. Not merged, not installed. One commit has not
+> been read by an independent reviewer (section 2).**
 
 Lane `impl/qf-c25`, from main `2115915b5`, row `quality-fixes-qf-c25-2026-12-22`. Main's code there is candidate
 24's: no file under `crates` or `scripts` differs from `7c0ec48d5` (VERIFIED). So candidate 24's test, clippy and
@@ -231,14 +233,166 @@ Built from the clean commit `c6943fc54` with `scripts/package-desktop.ps1`. **Id
   keeps it. As in candidate 24's round, that desktop then did not close and was stopped by its process id.
 - **Not run:** a real window; smoothness of zoom, pan and scrub.
 
-## 9. Timings (rule 51)
+## 9. Timings (rule 51; MEASURED; `time25.py`, `timing-1.txt`, `timing-2.txt`, `results/timing-table.txt`)
 
-Not made yet. They wait for the root's word and the quiet flag.
+57 renders, one at a time, on a quiet PC with nobody at it. All ran to the end, none was disturbed, every master has its
+known value, no input changed. Fold trace on. Median wall seconds, lowest to highest in brackets.
+
+| Fold | Stack | Pass | Runs an arm | Candidate 24 | This package, off | This package, on |
+| --- | --- | --- | --- | --- | --- | --- |
+| device | Close-up | first | 3 | 55.7 (55.4 to 59.3) | 56.1 (55.3 to 56.8) | 56.4 (55.8 to 56.8) |
+| device | Close-up | later | 3 | 20.4 (20.3 to 20.7) | 20.9 (20.6 to 21.1) | 21.2 (20.7 to 21.2) |
+| device | Dragonfly | first | 3 | 72.7 (72.2 to 75.8) | 72.4 (72.3 to 72.7) | 72.8 (72.6 to 73.0) |
+| device | Dragonfly | later | 3 | 25.7 (25.6 to 25.8) | **26.7 (26.6 to 26.8)** | 26.6 (26.2 to 26.8) |
+| device | Jewel beetle, pass 1 | first | 1 | 71.5 | 68.6 | 69.2 |
+| device | Jewel beetle, pass 1 | later | 3 | 25.5 (25.2 to 25.5) | **26.2 (26.1 to 26.3)** | 26.2 (26.0 to 26.6) |
+| CPU | Close-up | first | 1 | 512.4 | 515.6 | 513.9 |
+| CPU | Close-up | later | 1 | 389.9 | 388.8 | 391.0 |
+| CPU | Dragonfly | later | 1 | 924.3 | **953.5** | 952.3 |
+
+- **Order:** batch 1 turned the arms round in each run (candidate 24 first, then last, then second).
+- **On against off: no cost above the spread**, on either fold.
+- **Off against candidate 24: it costs.** 0.4 to 1.0 s on a later device render (2 to 4 %), and 29 s of 924 (3 %) on the
+  dragonfly's one CPU-fold run. The close-up's CPU folds show nothing. A first device render shows nothing either, but
+  its spread would hide a second.
+- **Memory:** peak working set 12 to 17 GB on the device, 26 to 33 GB on the CPU fold, alike in all arms. The rule adds
+  about 1 GB of private memory on the device. The lowest free memory was 32.5 GB on the device and 17.1 GB on the CPU fold.
+- **Host:** other programs took 39 to 150 % of one core on the device runs and 18 to 21 % on the CPU folds.
+- **Not timed:** the jewel beetle on the CPU fold. The CPU fold has one run a cell.
+
+### 9.1 Why "off" costs (MEASURED; `time25b.py`, `timing-3.txt`, `timing-4.txt`, `sumb.py`)
+
+18 later device renders in a shuffled order (seed 25122301), then 6 of a new build of candidate 24's source.
+
+| Program | Close-up, later | Dragonfly, later | CPU seconds in user code, dragonfly |
+| --- | --- | --- | --- |
+| Candidate 24's package | 19.6 (19.6 to 19.8) | 24.4 (24.3 to 24.7) | 233 to 242 |
+| a byte copy of it at a new path | 20.0 (19.6 to 20.6) | 24.2 (24.1 to 24.4) | 233 to 235 |
+| its source built again here | 19.8 (1 run) | 24.5 (24.2 to 24.9) | 231 to 237 |
+| This package, off | 20.3 (20.2 to 20.6) | 25.0 (24.7 to 25.5) | **248 to 252** |
+
+- **Not the order:** the difference stays in a shuffled order.
+- **Not the file:** the copy is as fast on the dragonfly. On the close-up its runs spread as far as the effect.
+- **Not how it was built:** toolchain, profile, features and scripts are the same (VERIFIED), and candidate 24's source
+  built in this lane's folders is as fast. That build differs from the package in 130 bytes, so it has the same layout and
+  cannot speak for or against the layout.
+- **Not memory:** the peaks are alike. With the switch off the rule allocates two stand-in buffers of one word on the
+  device and nothing else (VERIFIED by reading).
+- **So it comes with this candidate's program.** The dragonfly took about 6 % more CPU time for the same picture.
+
+### 9.2 The cause: the graphics driver compiles the new shader again in the background (MEASURED)
+
+Four later dragonfly renders, two of each program, with a sampler beside them (`sample.py`, `prof25.py`,
+`results/profile.txt`). Thousand million processor cycles:
+
+| Where | Candidate 24 | This package, off |
+| --- | --- | --- |
+| Strehl's own code | 669, 681 | 668, 676 |
+| of it, functions that differ between the two programs | 1.3, 2.5 | 1.4, 2.5 |
+| NVIDIA's shader compiler (`nvgpucomp64.dll`) | 1.9, 2.0 | **50.7, 46.5** |
+| NVIDIA's driver (`nvoglv64.dll`) | 6.8, 9.5 | 21.1, 20.8 |
+| `ntdll.dll` | 248, 249 | 271, 260 |
+
+- **The code of the rule costs nothing with the switch off.** Strehl's own code takes the same time. The functions that
+  differ are 0.2 % of it, alike in both. `Cargo.lock` is the same in both sources (VERIFIED). So no build with symbols
+  was made.
+- **What takes the time:** some seconds into a render the driver starts to compile the fold's shader once more, on about
+  one thread, though the render has loaded its kept shader file. A later render ended before the driver was done, and the
+  next one began again.
+- **It comes from the shader being new to this PC, not from what is in it.** A small program that only works the shader
+  shows the same work for this shader, for candidate 24's, and for candidate 24's with one line added that does nothing
+  (`loop.py`, `results/loop.txt`).
+- **It has since stopped by itself** (`prof2.py`, `results/profile-later.txt`). Later dragonfly renders of this package, in
+  order: 42 in the compiler; then, after a sampled first render in which the driver ran for 46 s and finished, and the small
+  program's runs, **1.3 and 1.2**, as candidate 24 has it. Which of those runs settled it was not found out. The morning's
+  48 device renders and the first of the extra ones had not.
+- **What a PC would see:** after any change of the fold's shader, later renders are 0.4 to 1.0 s slower until the driver has
+  finished. How many renders that takes was not measured. Candidates that leave the shader alone do not show it.
+
+**Not explained by this: the dragonfly on the CPU fold.** 924 s for candidate 24, 953 with the rule off, 952 with it on.
+That is one run an arm, but the two runs of this package agree. By the renders' own traces (MEASURED):
+
+| Stage | Candidate 24 | Off | On |
+| --- | --- | --- | --- |
+| Preview pass, fold | 100.5 s | 100.3 s | 99.2 s |
+| Final pass, fold | **796.0 s** | **825.2 s** | **825.5 s** |
+
+- All of the difference is in the fold of the final pass. The close-up's CPU fold does not show it (section 9).
+- **With `STREHL_GPU_FOLD=off` nothing of the device runs** (VERIFIED by reading; not by looking at a running process). The
+  fold is not attached to the device, and its shader is not loaded. The group check and the restoration's convolution test
+  the same switch. The gather, the finish and the highlight fusion on the device belong to the device fold. Both
+  renders' logs say "gpu fold : off" and "convolved (CPU, its tiles)".
+- So the driver's compile is not a likely cause here. If it were, samples of such a render would show `nvgpucomp64.dll` and
+  `nvoglv64.dll` loaded and taking cycles. If the code is the cause, the extra cycles would be in `strehl-cli.exe`.
+
+**What of this candidate runs in that fold with the rule off** (read from the change; nothing was built or run for it):
+
+| Where | What is new | How often |
+| --- | --- | --- |
+| `BandMerge::add_frame…` | two asserts on "is the rule on" | once a frame |
+| the same | one test at level 1 | once a frame |
+| `accumulate_relative` | a call that returns at once | once a level, 8 a frame |
+| `BandMerge`, `FrameWorkspace`, `MergeConfig` | one pointer; two empty lists; one optional setting | once a merge or thread |
+| `absorb`, `reset`, `release…` | one test each | a few times a render |
+| `finish` | the resolve of a coefficient became a closure that takes `num` and `den` | once a coefficient, at the end |
+
+- No test was added inside a loop over pixels or planes while frames are folded, and no buffer is allocated or cleared.
+  The two loops that do the work, `fused_pooled_level` and `accumulate_level`, have the same source.
+- The one changed loop over coefficients is in `finish`. It belongs to "collapse+write": 21.2 s in both programs.
+- **The size does not fit a cost of the change (DERIVED).** 29 s over 151 frames is 0.19 s a frame. Both stacks fold planes of
+  4752 x 3168 at 8 levels. The same cost would add 12 s to the close-up's 64 frames, and the close-up's fold was 1.5 s
+  faster. It would add 3.7 s to the dragonfly's preview of 19 frames, which was 0.2 s faster.
+- **A step whose source did not change was slower as well (MEASURED):** adding the glint layer, 20.2 s against 21.2 and 21.2.
+  That is 5 %, more than the fold's 3.7 %. On the close-up the same step was within 1.3 %.
+- **The order was not balanced.** The three dragonfly folds ran one after the other: off, on, candidate 24 last. A slow
+  change of the PC over that hour would look the same. The host's readings (load, other programs, free memory) show none.
+- Still possible: the compiler laid out or inlined unchanged source in another way. The source cannot show that.
+
+So no mend is proposed. `timing-6.txt` runs the two programs in the order 24, off, off, 24.
+
+**With the driver settled the cost is gone (MEASURED; `timing-5.txt`, `results/timing-5-out.txt`).** 18 later renders on the
+device in a shuffled order (seed 25122302), on a quiet PC, all undisturbed, masters equal. Median and range of 3, seconds:
+
+| Stack | Candidate 24 | This package, off |
+| --- | --- | --- |
+| Close-up | 20.4 (20.1 to 21.0) | 20.3 (20.1 to 20.4) |
+| Dragonfly | 24.7 (24.5 to 24.8) | 24.9 (24.7 to 25.1) |
+| Jewel beetle, pass 1 | 24.9 (24.8 to 27.3) | 24.7 (24.7 to 24.8) |
+
+- The arms overlap on every stack. The dragonfly's processor time is alike as well: 250 to 252 s against 247 to 256. In the
+  morning it was 246 to 254 against 262 to 267.
+- **What this rules out** (the independent reading's figures, DERIVED): over the three stacks together a cost over about 1 %.
+  On one stack alone only a cost over 2 to 4 %.
+- So on the device fold the switch at "off" shows no cost for later renders. First renders and the switch at "on" were not
+  timed again.
+
+**The rows** of the last two sessions, with processor seconds and the processor's clock, are in `results/timing-b.jsonl`. **The
+pictures and masters of all timed renders were deleted** after their hashes were taken. The commands, hashes and logs' figures
+are kept, and the three captures are still there.
+
+**Not yet shown:** whether the dragonfly's 29 s on the CPU fold repeat. Candidate 25 is not installed: candidate 26 is this
+candidate with the Plate tool, and the four renders run on its package. **How they are read was fixed before they run**, by the
+independent reading. The means of the two runs of each program are compared:
+
+- within 1 %: closed;
+- off slower by more than 1 % in both halves of the order: a real cost, and one render of each program is sampled before an
+  install;
+- anything else: drift, and two more pairs.
+
+### 9.3 For later candidates
+
+- **What an install can bring.** After an install that changes a shader, the driver may compile in the background for some
+  renders. On this PC later renders were 0.4 to 1.0 s slower until it settled. Nothing in Strehl's code needs mending for
+  it. Whether the install's own check run could settle the driver is an open question, not a task.
+- **A rule for the timing plan.** When a candidate changes a shader, settle the driver before timing: some renders, or the
+  small program (`warm.rs`). Then sample one later render and see that the driver's compiler is as quiet as with the old
+  program (about 1 to 2 thousand million cycles here). Only then time. How many renders it takes is not known, so the
+  sample decides and not a count.
 
 ## 10. Owed
 
-**For this candidate, with the rule off:** the independent reading of the join, the additions and `c6943fc54`; the
-timings; then the install.
+**For this candidate, with the rule off:** the dragonfly on the CPU fold again
+(section 9.2); the independent reading of the join, the additions and `c6943fc54`; then the install.
 
 ### Owed before any default
 
@@ -250,7 +404,7 @@ timings; then the install.
 | **A real window** | The installed desktop opened by hand on the close-up: Checks, zoom, one export, a normal close |
 | **Smoothness** of zoom, pan and scrub | The same window on the jewel beetle's pass 2, this candidate against candidate 24, frame times recorded |
 | **The two bright discs on the dragonfly** | The dragonfly with the rule, 200 px round 6772,1247 and 7819,1412 (section "Harms" of [qf-hazerule.md](qf-hazerule.md)), unset beside it: a cure, or the owner's word |
-| **The cost** (rule 51) | `timing-1.txt` and `timing-2.txt` |
+| **The cost of the rule on the jewel beetle, CPU fold**, and more than one run on the CPU fold | `time25.py` with that stack added to `timing-2.txt` |
 
 ### Known limits, no change planned
 

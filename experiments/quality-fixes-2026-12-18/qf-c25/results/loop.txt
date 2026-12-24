@@ -1,0 +1,11 @@
+c25 [6.7, 1.3, 4.0, 0, 0, 0] device true after 3.56 s; 84 self-tests in 25.2 s; 
+c24 [4.5, 1.4, 3.9, 0, 0.1, 0] device true after 2.69 s; 88 self-tests in 25.2 s; 
+c24cold [4.7, 1.2, 4.2, 0, 0, 0] device true after 2.70 s; 89 self-tests in 25.2 s; 
+c25 [0, 0.1, 0, 0, 0, 0] device true after 0.32 s; 97 self-tests in 25.2 s; 
+-- folders kept
+c25 [0, 0.0, 0, 0.0, 0] device true after 0.24 s; 78 self-tests in 20.1 s; 
+c24 [1.7, 0, 0, 0.9, 0] device true after 0.30 s; 79 self-tests in 20.2 s; 
+c24cold [0.7, 3.3, 1.8, 0.1, 0] device true after 0.33 s; 77 self-tests in 20.0 s; 
+c25 [0, 0.1, 0, 2.0, 0] device true after 0.23 s; 78 self-tests in 20.2 s; 
+c24 [0, 0, 0, 0, 0] device true after 0.23 s; 78 self-tests in 20.2 s; 
+c24cold [0.8, 4.4, 0.0, 0.1, 0] device true after 0.28 s; 78 self-tests in 20.1 s; 
