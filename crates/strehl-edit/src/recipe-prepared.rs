@@ -228,7 +228,7 @@ struct StrokeRun {
 /// A shape with its culling data computed once.
 pub struct PreparedShape<'a> {
     shape: &'a RegionShape,
-    cull: ([f32; 2], [f32; 2]),
+    pub(crate) cull: ([f32; 2], [f32; 2]),
     runs: Vec<StrokeRun>,
 }
 
@@ -247,20 +247,37 @@ impl PreparedShape<'_> {
         }
         match self.shape {
             RegionShape::Stroke { points, radius } => {
-                let mut best = f32::INFINITY;
-                for run in &self.runs {
-                    if !inside((run.lo, run.hi), uv) {
-                        continue;
-                    }
-                    for i in run.start..run.end {
-                        let (a, b) = stroke_segment(points, i);
-                        best = best.min(segment_distance(a, b, *radius, uv));
-                    }
-                }
-                feathered(1.0 - best, feather)
+                feathered(self.stroke_depth(points, *radius, uv), feather)
             }
             shape => shape.weight(uv, feather),
         }
+    }
+
+    /// How deep `uv` lies in a stroke, in brush radii; 0 or less outside it
+    /// and for every other shape.
+    #[inline]
+    pub(crate) fn depth(&self, uv: [f32; 2]) -> f32 {
+        match self.shape {
+            RegionShape::Stroke { points, radius } if self.may_contain(uv) => {
+                self.stroke_depth(points, *radius, uv)
+            }
+            _ => 0.0,
+        }
+    }
+
+    #[inline]
+    fn stroke_depth(&self, points: &[[f32; 2]], radius: [f32; 2], uv: [f32; 2]) -> f32 {
+        let mut best = f32::INFINITY;
+        for run in &self.runs {
+            if !inside((run.lo, run.hi), uv) {
+                continue;
+            }
+            for i in run.start..run.end {
+                let (a, b) = stroke_segment(points, i);
+                best = best.min(segment_distance(a, b, radius, uv));
+            }
+        }
+        1.0 - best
     }
 }
 

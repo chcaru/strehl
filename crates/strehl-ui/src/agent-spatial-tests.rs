@@ -48,6 +48,7 @@ fn fixture() -> StrehlApp {
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     app.editor.recipe.regions.push(RegionAdjustment {
         id: "reflection".into(),
@@ -265,6 +266,61 @@ fn set_relief_is_one_undo_step_and_set_develop_keeps_it() {
     assert_eq!(app.editor.recipe.global.exposure, 0.0);
     assert!(app.editor.undo());
     assert_eq!(app.editor.recipe.relief, 0.0, "the set was one step");
+}
+
+/// A key area through the agent (lane qf-keyarea): one undo step, kept by a
+/// whole-recipe replacement (the wire never carries one), pruned with its
+/// region, and reported by the snapshot.
+#[test]
+fn set_key_area_is_one_undo_step_and_set_develop_keeps_it() {
+    use crate::agent_interface::KeyAreaChoice;
+    let mut app = fixture();
+    let region_id = app
+        .editor
+        .add_region(RegionShape::Rectangle {
+            min: [0.2, 0.2],
+            max: [0.6, 0.6],
+        })
+        .unwrap();
+    let set = |choice| AgentCommand::SetKeyArea {
+        region_id: region_id.clone(),
+        choice,
+    };
+    app.apply_agent_command(set(KeyAreaChoice::Keep)).unwrap();
+    let areas = app.editor.recipe.key_areas.clone();
+    assert_eq!(
+        app.key_areas_snapshot(),
+        json!({"areas":[{"region":region_id,"choice":"keep"}],"act":false,"held":null}),
+        "no key is on: it says that the area does nothing yet"
+    );
+    assert!(
+        !serde_json::to_string(&app.editor.recipe)
+            .unwrap()
+            .contains("keep")
+    );
+    let mut replacement = app.editor.recipe.clone();
+    replacement.key_areas.clear();
+    replacement.global.exposure = 0.3;
+    app.apply_agent_command(AgentCommand::SetDevelop {
+        recipe: replacement.clone(),
+    })
+    .unwrap();
+    assert_eq!(app.editor.recipe.key_areas, areas);
+    replacement.regions.retain(|r| r.id != region_id);
+    app.apply_agent_command(AgentCommand::SetDevelop {
+        recipe: replacement,
+    })
+    .unwrap();
+    assert!(app.editor.recipe.key_areas.is_empty(), "with its region");
+    assert!(app.editor.undo() && app.editor.undo());
+    assert_eq!(app.editor.recipe.key_areas, areas);
+    app.apply_agent_command(set(KeyAreaChoice::Key)).unwrap();
+    assert!(app.editor.recipe.key_areas.is_empty());
+    let gone = AgentCommand::SetKeyArea {
+        region_id: "gone".into(),
+        choice: KeyAreaChoice::Black,
+    };
+    assert!(app.apply_agent_command(gone).is_err());
 }
 
 /// Crop and straighten through the agent (lane qf-plate): one undo step, kept

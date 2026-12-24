@@ -214,6 +214,7 @@ pub(crate) fn save_version(
     crate::edit_workspace::write_new_ground_spots(&destination, &recipe.ground_spots)?;
     crate::edit_workspace::write_new_relief(&destination, recipe.relief)?;
     crate::edit_workspace::plate::write_new_plate(&destination, recipe.plate)?;
+    crate::edit_workspace::key_areas::write_new_key_areas(&destination, &recipe.key_areas)?;
     let temporary = root.join(format!("{}.pending", version.id));
     write_version_payload(&temporary, &destination, &body, cancelled)?;
     // The immutable recipe is already safe. A small navigation derivative is
@@ -381,6 +382,8 @@ pub(crate) fn read_preview_recipe(root: &Path, record: &PhotoVersion) -> Result<
     }
     recipe.relief = crate::edit_workspace::load_relief(&payload_path(root, &record.id)?)?;
     recipe.plate = crate::edit_workspace::plate::load_plate(&payload_path(root, &record.id)?)?;
+    recipe.key_areas =
+        crate::edit_workspace::key_areas::load_key_areas(&payload_path(root, &record.id)?)?;
     Ok(recipe)
 }
 

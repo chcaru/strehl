@@ -729,6 +729,25 @@ that file could not be read. `set_develop` keeps the current Relief.
 {"expected_revision":12,"command":{"operation":"set_relief","strength":1.0}}
 ```
 
+### Key areas: `set_key_area`
+
+`set_key_area` says what the black key does in one region: `key` (as everywhere),
+`keep` (the key takes nothing there) or `black` (the region is ground). It is one undo
+step and needs `expected_revision`. Where regions overlap, `black` wins. The choice
+fades in over a narrow edge inside the region, never outside it. Draw a `keep` region
+inside the subject: ground it covers is no longer black. It acts with the ground key or
+a dark key; a light ground's key has no areas. The choices live in
+`<name>.strehl-key-areas.json` beside the edits, never in `development`; `set_develop`
+keeps those whose region is still there. A snapshot's `key_areas` lists them (`areas`),
+says whether they act now (`act`) and, when their file could not be used, why (`held`).
+For a screenshot of the tool, `screenshot --route develop --overlay develop-key-area` opens
+Backdrop with the first such region selected, and `develop-key-marks` turns Clipping on too:
+green is what a `keep` region gives back.
+
+```json
+{"expected_revision":12,"command":{"operation":"set_key_area","region_id":"region-3","choice":"keep"}}
+```
+
 ### Crop and straighten: `set_plate` and `place_plate`
 
 `set_plate` sets Develop's crop and straighten frame: `center` and `size` in the

@@ -326,6 +326,7 @@ def run(args):
     receipt["env"] = list(args.env or [])
     receipt["clear_to_ground"] = bool(args.clear_to_ground)
     receipt["crop_tool"] = args.crop_tool
+    receipt["overlay"] = args.overlay
     protected = {}
     if args.run is not None:
         if args.catalog is None:
@@ -341,6 +342,8 @@ def run(args):
             target.append("--clear-to-ground")
         if args.crop_tool is not None:
             target += ["--crop-tool", args.crop_tool]
+        if args.overlay is not None:
+            target += ["--overlay", args.overlay]
         receipt["fixture"] = {"run": str(args.run.resolve()), "copied_inputs_sha256": protected}
     else:
         state = out / "state"
@@ -406,6 +409,8 @@ def main(argv=None):
     go.add_argument("--crop-tool", metavar="STATE",
                     help="Develop with crop and straighten out (open, head, other-head, turning=DEG); its "
                          "straighten slider is the script's scrub target, its canvas the photo target")
+    go.add_argument("--overlay", choices=["develop-key-area", "develop-key-marks", "develop-lasso"],
+                    help="Develop with Backdrop out on a key area, with Clipping on too, or with the lasso out")
     go.add_argument("--script", type=Path, help="input script JSON (default: the built-in scrub, zoom, pan)")
     go.add_argument("--window", action="store_true", help="open a real native window (owed on an idle PC)")
     go.add_argument("--env", action="append", metavar="STREHL_NAME=VALUE",

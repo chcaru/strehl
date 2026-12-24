@@ -50,6 +50,7 @@ fn app(dir: &Path) -> StrehlApp {
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     app.export_pane.station.library = Some(crate::export_presets::Library::default());
     app

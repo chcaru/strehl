@@ -688,6 +688,11 @@ fn save_run_recipe(directory: &Path, recipe: &strehl_edit::DevelopmentRecipe) ->
         &directory.join("result.strehl-edits.json"),
         recipe.plate,
     )?;
+    // And its key areas (lane qf-keyarea).
+    crate::edit_workspace::key_areas::write_new_key_areas(
+        &directory.join("result.strehl-edits.json"),
+        &recipe.key_areas,
+    )?;
     Ok(())
 }
 
@@ -2506,7 +2511,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_new_stacks_photograph_keeps_the_plate() {
+    fn a_new_stacks_photograph_keeps_the_plate_and_the_key_areas() {
         let directory = TestDirectory::new("run-recipe");
         let plate = strehl_edit::Plate {
             min: [-0.1, 0.0],
@@ -2516,6 +2521,10 @@ pub(crate) mod tests {
         };
         let recipe = strehl_edit::DevelopmentRecipe {
             plate: Some(plate),
+            key_areas: vec![strehl_edit::KeyArea::new(
+                "skin",
+                strehl_edit::KeyChoice::Keep,
+            )],
             ..Default::default()
         };
         super::save_run_recipe(directory.path(), &recipe).unwrap();
@@ -2524,6 +2533,10 @@ pub(crate) mod tests {
         assert_eq!(
             crate::edit_workspace::plate::load_plate(&edits).unwrap(),
             Some(plate)
+        );
+        assert_eq!(
+            crate::edit_workspace::key_areas::load_key_areas(&edits).unwrap(),
+            recipe.key_areas
         );
         // The engine's copy is without it: a render never turns.
         let sent = directory.path().join("region-recipe.json");

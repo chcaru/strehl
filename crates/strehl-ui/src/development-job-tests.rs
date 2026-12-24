@@ -285,6 +285,7 @@ fn baseline_alternating_job_benchmark() {
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     let cached = editor.development_job(false).unwrap();
     let mut old_us = Vec::new();

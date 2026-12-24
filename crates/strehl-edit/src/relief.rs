@@ -458,7 +458,8 @@ fn content_hash(image: &LinearImage) -> u64 {
 }
 
 /// The field's key: the photograph, its neighbourhood stage (the field's
-/// input samples) and the strength. Nothing of the look.
+/// input samples) and the strength. Nothing of the look, and not the key
+/// areas, which `build` leaves out of those samples.
 fn field_key(image: &LinearImage, recipe: &DevelopmentRecipe) -> (u64, u64) {
     let image_key = identity(image);
     let mut h = image_key;
@@ -813,6 +814,18 @@ fn build(
         "relief",
     )?;
     let beta = relief_beta(strength);
+    // Key areas (lane qf-keyarea) are not in the field's picture: the field
+    // reaches far, so an area in it would move the picture outside the area.
+    let plain;
+    let (recipe, staged) = if recipe.key_areas.is_empty() {
+        (recipe, staged)
+    } else {
+        plain = DevelopmentRecipe {
+            key_areas: Vec::new(),
+            ..recipe.clone()
+        };
+        (&plain, None)
+    };
     let own;
     let src = match staged {
         Some(s) => s,

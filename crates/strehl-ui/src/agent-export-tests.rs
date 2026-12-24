@@ -94,6 +94,7 @@ fn app(origin: ImageOrigin) -> StrehlApp {
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     app.result = Some(path.clone());
     app.image_path = Some(path.clone());

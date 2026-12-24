@@ -95,6 +95,7 @@ fn editor() -> EditorState {
             spots: Default::default(),
             relief: Default::default(),
             plate: Default::default(),
+            key_areas: Default::default(),
         }),
         ..Default::default()
     }
@@ -488,6 +489,7 @@ fn measure_the_ground_runs_on_a_worker_and_lands_as_one_undo_step() {
             spots: Default::default(),
             relief: Default::default(),
             plate: Default::default(),
+            key_areas: Default::default(),
         });
         editor.path = Some("velvet.tiff".into());
         editor.recipe = DevelopmentRecipe::default();

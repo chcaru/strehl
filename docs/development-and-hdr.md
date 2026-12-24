@@ -35,6 +35,8 @@ same way in `<name>.strehl-plate.json`: `--side-files` reads it, and the added a
 exact black. The output's resize and sharpening end at the photograph's edge, so the black
 beside it never changes a pixel of the photograph. A frame a crop can hold stays in the
 recipe's `crop`.
+Key areas, the regions in which the ground key keeps the subject or makes it black, are kept
+in `<name>.strehl-key-areas.json` and `--side-files` reads them too.
 TIFF, PNG, JPEG and AVIF exports are fully written, flushed, and then published without
 replacement, including when another application creates the destination during
 encoding. Interrupted work does not leave a partially written final filename.

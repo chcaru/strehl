@@ -477,6 +477,96 @@ fn side_files_apply_the_plate_beside_the_recipe() {
     );
 }
 
+/// Key areas beside the recipe (lane qf-keyarea): refused without a choice,
+/// applied with `--side-files` as the library applies them, left out on
+/// purpose; a later build's format stops the command.
+#[test]
+fn side_files_apply_the_key_areas_beside_the_recipe() {
+    use strehl_edit::{
+        Backdrop, BackdropKey, KeyArea, KeyAreasFile, KeyChoice, RegionAdjustment, RegionShape,
+    };
+    let (dir, image) = setup("key-areas");
+    let recipe = dir.path("result.strehl-edits.json");
+    let plain = DevelopmentRecipe {
+        backdrop: Some(Backdrop {
+            threshold: 0.5,
+            softness: 1.0,
+            key: BackdropKey::Dark,
+            enabled: true,
+            pedestal: 0.0,
+        }),
+        regions: vec![RegionAdjustment {
+            id: "skin".into(),
+            name: "Skin".into(),
+            note: String::new(),
+            shape: RegionShape::Rectangle {
+                min: [0.2, 0.2],
+                max: [0.7, 0.8],
+            },
+            feather: 0.4,
+            enabled: true,
+            adjustments: Default::default(),
+            source_range: None,
+        }],
+        ..Default::default()
+    };
+    std::fs::write(&recipe, serde_json::to_vec(&plain).unwrap()).unwrap();
+    let file = strehl_edit::key_areas_path(&recipe);
+    assert_eq!(file.file_name().unwrap(), "result.strehl-key-areas.json");
+    // The second names a region that is gone: it does nothing.
+    let areas = vec![
+        KeyArea::new("skin", KeyChoice::Keep),
+        KeyArea::new("gone", KeyChoice::Black),
+    ];
+    std::fs::write(
+        &file,
+        serde_json::to_vec(&KeyAreasFile::new(areas.clone())).unwrap(),
+    )
+    .unwrap();
+    let recipe = recipe.to_string_lossy().into_owned();
+    let (input, out) = (dir.text("master.tiff"), dir.text("silent.png"));
+    let refused = run(&parse(&[&input, "--out", &out, "--recipe", &recipe]).unwrap())
+        .expect_err("key areas left out without a word");
+    assert!(
+        format!("{refused:#}").contains("the key areas"),
+        "{refused:#}"
+    );
+    let direct = |name: &str, key_areas: Vec<KeyArea>| {
+        strehl_edit::export_image(
+            &dir.path(name),
+            &image,
+            &DevelopmentRecipe {
+                key_areas,
+                ..plain.clone()
+            },
+            &ExportSettings {
+                format: ExportFormat::Png,
+                hdr: false,
+                color_space: OutputColorSpace::Srgb,
+                ..Default::default()
+            },
+            &AtomicBool::new(false),
+        )
+        .unwrap();
+        std::fs::read(dir.path(name)).unwrap()
+    };
+    let with = develop(&dir, "with.png", &["--recipe", &recipe, "--side-files"]);
+    assert_eq!(with, direct("direct.png", areas));
+    let without = develop(
+        &dir,
+        "without.png",
+        &["--recipe", &recipe, "--without-side-files"],
+    );
+    assert_eq!(without, direct("plain.png", Vec::new()));
+    assert_ne!(with, without, "the area is seen");
+    std::fs::write(&file, b"{\"format\":2,\"areas\":[]}").unwrap();
+    let out = dir.text("newer.png");
+    assert!(
+        run(&parse(&[&input, "--out", &out, "--recipe", &recipe, "--side-files"]).unwrap())
+            .is_err()
+    );
+}
+
 /// The review of 2026-12-20: a dots' or Relief's file beside `--recipe` that
 /// the options would leave out stops the command, unless it is left out on
 /// purpose; nothing is written.

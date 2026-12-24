@@ -452,6 +452,8 @@ pub(crate) struct DevelopView<'a> {
     pub relief_held: Option<String>,
     /// The plate's file is held: the tool's words (lane qf-plate).
     pub plate_held: Option<String>,
+    /// The key areas' file is held: the tool's words (lane qf-keyarea).
+    pub key_areas_held: Option<String>,
     /// What the last change of the frame did besides, in the tool's words.
     pub plate_note: Option<&'static str>,
     /// Crop and straighten, while it is out.
@@ -521,6 +523,8 @@ pub(crate) enum DevelopIntent {
     /// Measure the ground key from the master on a worker; it arrives as
     /// the backdrop.
     MeasureGround,
+    /// What the black key does in a region; `None` leaves it as it is.
+    SetKeyChoice(String, Option<strehl_edit::KeyChoice>),
     /// The measured key's region rule (every pocket, or the largest region
     /// alone); the app keeps it with the render settings and measures again.
     SetGroundRobust(bool),
@@ -736,6 +740,50 @@ fn ground_spot_controls(ui: &mut Ui, view: &DevelopView<'_>, intents: &mut Vec<D
     }
 }
 
+/// The Backdrop tool's choice for the selected region: the black key as it
+/// is, no key, or all black. Nothing is shown for a light ground, which has
+/// no areas.
+fn key_area_controls(ui: &mut Ui, view: &DevelopView<'_>, intents: &mut Vec<DevelopIntent>) {
+    use strehl_edit::KeyChoice;
+    let pal = view.palette;
+    if !view.recipe.takes_key_areas() {
+        return;
+    }
+    if let Some(held) = &view.key_areas_held {
+        style::text(ui, "Areas are off here", 12.5, pal.warn).on_hover_text(held);
+        return;
+    }
+    let Some(region) = view
+        .scope
+        .and_then(|id| view.recipe.regions.iter().find(|r| r.id == id))
+    else {
+        style::text(ui, "Select a region to keep or black it", 12.5, pal.ink_3).on_hover_text(
+            "Where the key takes a dark part of the subject, draw a region inside the subject \
+             (Region, Lasso) and choose Keep here. Black makes a region ground.",
+        );
+        return;
+    };
+    let choices = [None, Some(KeyChoice::Keep), Some(KeyChoice::Black)];
+    let current = view.recipe.key_choice(&region.id);
+    let name: String = region.name.chars().take(24).collect();
+    style::text(ui, &name, 12.5, pal.ink_2);
+    if let Some(i) = style::seg(
+        ui,
+        pal,
+        &["Key", "Keep", "Black"],
+        choices.iter().position(|c| *c == current),
+    ) && choices[i] != current
+    {
+        intents.push(DevelopIntent::SetKeyChoice(region.id.clone(), choices[i]));
+    }
+    if current == Some(KeyChoice::Keep) {
+        style::text(ui, "ground inside is not black", 12.5, pal.ink_3).on_hover_text(
+            "Draw the region inside the subject: ground it covers comes back too. Clipping marks \
+             in green all that comes back, and in blue the ground that is still black.",
+        );
+    }
+}
+
 /// The 36 px strip above the canvas, drawn into the shell's row (a
 /// left-to-right layout already inset): the tool's options at the left, the
 /// view controls (compare, surround, HDR, clipping) at the right.
@@ -928,6 +976,7 @@ pub(crate) fn control_strip(
             {
                 intents.push(DevelopIntent::MeasureGround);
             }
+            key_area_controls(ui, view, &mut intents);
             if view.recipe.backdrop.is_some() && style::link(ui, pal, "Remove", false).clicked() {
                 intents.push(DevelopIntent::SetBackdrop(None));
             }
@@ -1045,7 +1094,10 @@ pub(crate) fn control_strip(
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = 14.0;
         if style::toggle_button(ui, pal, "Clipping", canvas.clipping)
-            .on_hover_text("Mark the developed photograph's pure black and pure white")
+            .on_hover_text(
+                "Mark the developed photograph's pure black and pure white, and in green what \
+                 a Keep region holds back from the ground key's black",
+            )
             .clicked()
         {
             intents.push(DevelopIntent::ToggleClipping);

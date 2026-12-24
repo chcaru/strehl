@@ -406,6 +406,7 @@ impl StrehlApp {
             snapshot[key] = value;
         }
         snapshot["plate"] = self.plate_snapshot();
+        snapshot["key_areas"] = self.key_areas_snapshot();
         snapshot["view_progress"] =
             serde_json::to_value(self.progress.view.as_ref()).expect("Serializable view progress");
         snapshot["view_progress_observations_missing"] =
@@ -633,6 +634,27 @@ impl StrehlApp {
                 return Ok(json!({"state":"applied","operation":"set_relief",
                     "relief":self.editor.recipe.relief}));
             }
+            SetKeyArea { region_id, choice } => {
+                anyhow::ensure!(
+                    self.agent_photo_is_current(),
+                    "The current photograph is still loading"
+                );
+                let choice = match choice {
+                    crate::agent_interface::KeyAreaChoice::Key => None,
+                    crate::agent_interface::KeyAreaChoice::Keep => {
+                        Some(strehl_edit::KeyChoice::Keep)
+                    }
+                    crate::agent_interface::KeyAreaChoice::Black => {
+                        Some(strehl_edit::KeyChoice::Black)
+                    }
+                };
+                self.editor.apply_develop(
+                    &crate::develop_station::DevelopIntent::SetKeyChoice(region_id, choice),
+                    0.0,
+                )?;
+                return Ok(json!({"state":"applied","operation":"set_key_area",
+                    "key_areas":self.key_areas_snapshot()}));
+            }
             SetPlate { frame } => {
                 let photo = self.agent_photo_size()?;
                 let plate = frame
@@ -716,6 +738,8 @@ impl StrehlApp {
                 if recipe.crop == self.editor.recipe.crop {
                     recipe.plate = self.editor.recipe.plate;
                 }
+                // Nor key areas; `set_key_area` sets them.
+                recipe.key_areas.clone_from(&self.editor.recipe.key_areas);
                 self.editor.replace(recipe)?;
             }
             SetAdjustments {
@@ -1526,6 +1550,14 @@ impl StrehlApp {
             .as_ref()
             .map(|p| [p.image.width, p.image.height])
             .ok_or_else(|| anyhow::anyhow!("Open a completed photograph first"))
+    }
+
+    /// The regions in which the black key does something else, whether they
+    /// act (a ground or dark key is on), and why none can be set.
+    fn key_areas_snapshot(&self) -> Value {
+        json!({"areas":self.editor.recipe.key_areas,
+            "act":self.editor.recipe.takes_key_areas(),
+            "held":self.editor.key_areas_held})
     }
 
     /// Crop and straighten: the frame in effect, and the outline once the

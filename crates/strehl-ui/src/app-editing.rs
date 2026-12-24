@@ -99,6 +99,7 @@ fn duplicate_region(
         .cloned()
         .ok_or_else(|| anyhow::anyhow!("This region no longer exists."))?;
     let adaptive = editor.recipe.adaptive_scope(Some(id)).cloned();
+    let key_choice = editor.recipe.key_choice(id);
     // The source ID can already use the entire schema budget. Allocate a new short ID.
     let mut suffix = 1;
     let id = loop {
@@ -114,6 +115,7 @@ fn duplicate_region(
     region.source_range = None;
     let mut recipe = editor.recipe.clone();
     recipe.regions.push(region);
+    recipe.set_key_choice(&id, key_choice);
     if let Some(mut field) = adaptive {
         field.target_region = Some(id.clone());
         recipe.spatial.push(field);

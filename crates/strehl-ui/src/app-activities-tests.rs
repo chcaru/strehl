@@ -484,6 +484,7 @@ fn open_edited_photo(app: &mut StrehlApp, photo: &Path) -> strehl_edit::Developm
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     app.editor.path = Some(photo.to_path_buf());
     app.editor.recipe = recipe.clone();

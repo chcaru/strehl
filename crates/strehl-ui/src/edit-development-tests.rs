@@ -22,6 +22,7 @@ fn editor() -> EditorState {
             spots: Default::default(),
             relief: Default::default(),
             plate: Default::default(),
+            key_areas: Default::default(),
         }),
         ..Default::default()
     }
@@ -264,6 +265,7 @@ fn split_before_half_shows_native_tiles_left_of_the_line() {
             spots: Default::default(),
             relief: Default::default(),
             plate: Default::default(),
+            key_areas: Default::default(),
         }),
         ..Default::default()
     };
@@ -364,6 +366,7 @@ fn ground_spots_live_beside_the_edits_and_survive_an_older_builds_save() {
         &mut basis,
         &mut SpotsBasis::Unknown,
         &mut SpotsBasis::Unknown,
+        &mut SpotsBasis::Unknown,
     )
     .unwrap();
     // The edits file is exactly what is written without the dots.
@@ -384,6 +387,7 @@ fn ground_spots_live_beside_the_edits_and_survive_an_older_builds_save() {
         &edits,
         &without,
         &mut basis,
+        &mut SpotsBasis::Unknown,
         &mut SpotsBasis::Unknown,
         &mut SpotsBasis::Unknown,
     )

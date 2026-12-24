@@ -122,7 +122,7 @@ pub(crate) fn layer_rows(
     for index in recipe.application_order().into_iter().rev() {
         let region = &recipe.regions[index];
         let kind = region_kind(region);
-        let detail = match kind {
+        let mut detail = match kind {
             LayerKind::DepthRepair => {
                 let range = region.source_range.as_ref().unwrap();
                 format!("Depth repair · {}", plane_range(range.first, range.last))
@@ -140,6 +140,16 @@ pub(crate) fn layer_rows(
                 region.feather
             ),
         };
+        // Said only while a black key is on: otherwise it does nothing.
+        if let Some(choice) = recipe
+            .key_choice(&region.id)
+            .filter(|_| recipe.takes_key_areas())
+        {
+            detail.push_str(match choice {
+                strehl_edit::KeyChoice::Keep => " · kept from the key",
+                strehl_edit::KeyChoice::Black => " · made black",
+            });
+        }
         rows.push(LayerRow {
             id: LayerId::Region(region.id.clone()),
             kind,

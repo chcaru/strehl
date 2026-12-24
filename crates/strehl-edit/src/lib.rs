@@ -25,6 +25,8 @@ mod ground_key;
 mod ground_spots;
 mod icc;
 mod image;
+#[path = "key-areas.rs"]
+mod key_areas;
 #[path = "learned-asset.rs"]
 pub mod learned_asset;
 #[path = "learned-development.rs"]
@@ -90,6 +92,10 @@ pub use ground_spots::{
 pub use image::{
     DisplayBaseline, ImageOrigin, LinearImage, highlight_shoulder, load_tiff, load_tiff_thumbnail,
     save_linear_tiff, save_sdr_tiff,
+};
+pub use key_areas::{
+    KEY_AREA_EDGE_FRACTION, KEY_AREAS_FORMAT, KeyArea, KeyAreasFile, KeyChoice, MAX_KEY_AREAS,
+    key_area_shares, key_areas_path,
 };
 pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;

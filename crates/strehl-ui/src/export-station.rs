@@ -1686,6 +1686,8 @@ pub(crate) struct BatchContext {
     pub relief: f32,
     /// The plate, the same way (lane qf-plate).
     pub plate: Option<strehl_edit::Plate>,
+    /// The key areas, the same way (lane qf-keyarea).
+    pub key_areas: Vec<strehl_edit::KeyArea>,
     pub um_per_px: Option<f64>,
     pub date: Option<ExportDateTime>,
     /// The version every image file is recorded against.
@@ -1745,6 +1747,10 @@ pub(crate) fn run_batch(
                     crate::edit_workspace::write_new_ground_spots(recipe, &context.ground_spots)?;
                     crate::edit_workspace::write_new_relief(recipe, context.relief)?;
                     crate::edit_workspace::plate::write_new_plate(recipe, context.plate)?;
+                    crate::edit_workspace::key_areas::write_new_key_areas(
+                        recipe,
+                        &context.key_areas,
+                    )?;
                     Ok(None)
                 }
             }

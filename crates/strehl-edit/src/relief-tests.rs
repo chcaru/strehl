@@ -365,6 +365,96 @@ fn a_look_edit_keeps_the_field() {
     assert!(!Arc::ptr_eq(&first.field, &fourth.field));
 }
 
+/// Key areas (lane qf-keyarea) with Relief and Adaptive on: not one pixel
+/// outside an area changes, in the staged samples and in the finished
+/// picture, whichever recipe builds the field first; the picture inside
+/// does; and switching a region between Key, Keep and Black builds no field.
+#[test]
+fn a_key_area_moves_nothing_outside_it_with_relief_and_adaptive_on() {
+    use crate::{KeyChoice, RegionAdjustment, RegionShape, analyze_adaptive};
+    let shape = RegionShape::Polygon {
+        points: vec![[0.2, 0.3], [0.42, 0.22], [0.47, 0.6], [0.3, 0.74]],
+    };
+    let cancel = AtomicBool::new(false);
+    for (n, key) in [BackdropKey::Ground, BackdropKey::Dark]
+        .into_iter()
+        .enumerate()
+    {
+        // Another size for each key: fields of their own.
+        let image = beetle(256 + 16 * n as u32);
+        let base = analyze_adaptive(&image, &DevelopmentRecipe::default())
+            .unwrap()
+            .suggested;
+        assert!(!base.spatial.is_empty(), "the Adaptive field is on");
+        let plain = DevelopmentRecipe {
+            relief: RELIEF_REFERENCE,
+            backdrop: Some(Backdrop {
+                // Over most of the body's dark half.
+                threshold: if key == BackdropKey::Ground {
+                    0.0045
+                } else {
+                    0.007
+                },
+                softness: 0.5,
+                key,
+                enabled: true,
+                pedestal: 0.0,
+            }),
+            regions: vec![RegionAdjustment {
+                id: "skin".into(),
+                name: "skin".into(),
+                note: String::new(),
+                shape: shape.clone(),
+                feather: 0.4,
+                enabled: true,
+                adjustments: Default::default(),
+                source_range: None,
+            }],
+            ..base
+        };
+        let with = |choice| {
+            let mut recipe = plain.clone();
+            recipe.set_key_choice("skin", Some(choice));
+            recipe
+        };
+        let (keep, black) = (with(KeyChoice::Keep), with(KeyChoice::Black));
+        let _kept = pin(&image, &plain);
+        // The area's recipe builds the field, its samples at hand: they are
+        // not the field's.
+        let samples = image.with_neighbourhood(&keep).unwrap();
+        let first = field(&image, &keep, Some(&samples), &cancel)
+            .unwrap()
+            .unwrap();
+        let mut alone = build(&image, &plain, None, &|| false).unwrap();
+        assert!(first.gain == alone.gain, "the field read the area");
+        // Failing input: the same samples taken as the plain recipe's move it.
+        alone = build(&image, &plain, Some(&samples), &|| false).unwrap();
+        assert!(first.gain != alone.gain);
+        for recipe in [&plain, &black, &keep] {
+            let again = field(&image, recipe, None, &cancel).unwrap().unwrap();
+            assert!(Arc::ptr_eq(&first, &again), "a choice built a field");
+        }
+        let stage = |r: &DevelopmentRecipe| image.staged_for_finish(r, &cancel).unwrap().unwrap();
+        let (today, today_shown) = (stage(&plain), shown(&image, &plain));
+        for (recipe, lit) in [(&keep, true), (&black, false)] {
+            let (now, now_shown) = (stage(recipe), shown(&image, recipe));
+            let mut changed = 0usize;
+            for i in 0..(image.width * image.height) as usize {
+                let (a, uv) = today.raw_uv(i);
+                let (b, _) = now.raw_uv(i);
+                if !shape.contains(uv) {
+                    assert_eq!(a.map(f32::to_bits), b.map(f32::to_bits), "{key:?} {uv:?}");
+                    assert_eq!(today_shown[i * 3..][..3], now_shown[i * 3..][..3]);
+                } else if today_shown[i * 3..][..3] != now_shown[i * 3..][..3] {
+                    changed += 1;
+                    assert_eq!(lit, luma(b) > luma(a), "{key:?} {uv:?}");
+                }
+            }
+            assert!(changed > 1000, "{key:?} {lit}: {changed}");
+        }
+    }
+}
+
 /// A build the editor no longer wants stops once its caller has stopped
 /// waiting; one it still wants finishes for the caller that stopped waiting
 /// (a pan at 100 %), and an export's build is never stopped.

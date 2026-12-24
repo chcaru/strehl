@@ -226,6 +226,7 @@ pub(super) fn view<'a>(
         spot_status: None,
         relief_held: None,
         plate_held: None,
+        key_areas_held: None,
         plate_note: None,
         plate: None,
     }
@@ -524,6 +525,7 @@ fn dusty_editor() -> EditorState {
         spots: Default::default(),
         relief: Default::default(),
         plate: Default::default(),
+        key_areas: Default::default(),
     });
     editor.recipe = recipe;
     editor
@@ -625,6 +627,85 @@ fn clear_to_ground_clears_a_dot_refuses_the_subject_restores_and_undoes() {
         editor.spot_status.as_deref(),
         Some("needs the measured ground key")
     );
+}
+
+/// The Backdrop tool's Key, Keep and Black for the selected region: with a
+/// ground or a dark key alone, and not over a held file.
+#[test]
+fn the_backdrop_tool_offers_a_selected_regions_choice_beside_measure_again() {
+    use strehl_edit::KeyChoice;
+    let palette = StudioPalette::GRAPHITE;
+    let canvas = DevelopCanvas {
+        tool: DevelopTool::Backdrop,
+        ..Default::default()
+    };
+    let mut recipe = DevelopmentRecipe::default();
+    recipe.regions.push(region("skin"));
+    let ctx = egui::Context::default();
+    let show = |recipe: &DevelopmentRecipe, scope, held: Option<&str>, events| {
+        let mut view = view(recipe, &[], &palette);
+        view.scope = scope;
+        view.key_areas_held = held.map(str::to_owned);
+        let mut intents = Vec::new();
+        let output = ctx.run(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(2400.0, 36.0))),
+                events,
+                ..Default::default()
+            },
+            |ctx| {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE)
+                    .show(ctx, |ui| {
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            intents = control_strip(ui, &view, &canvas);
+                        });
+                    });
+            },
+        );
+        (output, intents)
+    };
+    for key in [BackdropKey::Ground, BackdropKey::Dark, BackdropKey::Light] {
+        recipe.backdrop = Some(Backdrop {
+            threshold: 0.002,
+            softness: 1.0,
+            key,
+            enabled: true,
+            pedestal: 0.0,
+        });
+        recipe.key_areas.clear();
+        let (output, _) = show(&recipe, Some("skin"), None, vec![]);
+        let at = text_at(&output, "Keep");
+        assert_eq!(at.is_some(), key != BackdropKey::Light, "{key:?}");
+        assert_eq!(text_at(&output, "Black").is_some(), at.is_some());
+        let Some(at) = at else {
+            assert!(text_at(&output, "Select a region to keep or black it").is_none());
+            continue;
+        };
+        if key == BackdropKey::Ground {
+            let again = text_at(&output, "MEASURE AGAIN").expect("beside it");
+            assert!(again.x < at.x);
+        }
+        let (_, intents) = show(&recipe, Some("skin"), None, click(at));
+        assert_eq!(
+            intents,
+            [DevelopIntent::SetKeyChoice(
+                "skin".into(),
+                Some(KeyChoice::Keep)
+            )]
+        );
+        // Chosen already: no step; and what Keep costs is said.
+        recipe.set_key_choice("skin", Some(KeyChoice::Keep));
+        let (output, intents) = show(&recipe, Some("skin"), None, click(at));
+        assert_eq!(intents, []);
+        assert!(text_at(&output, "ground inside is not black").is_some());
+        let (output, _) = show(&recipe, None, None, vec![]);
+        assert!(text_at(&output, "Keep").is_none());
+        assert!(text_at(&output, "Select a region to keep or black it").is_some());
+        let (output, _) = show(&recipe, Some("skin"), Some("held"), vec![]);
+        assert!(text_at(&output, "Keep").is_none());
+        assert!(text_at(&output, "Areas are off here").is_some());
+    }
 }
 
 #[test]

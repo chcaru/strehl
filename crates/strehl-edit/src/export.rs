@@ -474,6 +474,20 @@ fn tiff_description(settings: &ExportSettings, recipe: &DevelopmentRecipe) -> Re
             serde_json::to_string(&plate)?
         ));
     }
+    // Nor are the key areas.
+    if settings.embed_recipe && !recipe.key_areas.is_empty() {
+        let text = tiff_description(
+            settings,
+            &DevelopmentRecipe {
+                key_areas: Vec::new(),
+                ..recipe.clone()
+            },
+        )?;
+        return Ok(format!(
+            "{text}\nStrehl Key areas: {}",
+            metadata::json_ascii(&recipe.key_areas)?
+        ));
+    }
     Ok(match (described.is_empty(), settings.embed_recipe) {
         (true, false) => colour,
         (true, true) => format!(
