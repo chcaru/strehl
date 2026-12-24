@@ -2603,6 +2603,17 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Points the byte-freeze net at the corpus. Test infrastructure.",
     ),
+    "STREHL_FOURSHOT_CAPTURES": Declared(
+        kind="control",
+        default="unset (D:\\StrehlCaptures, if it is there)",
+        verified="code",
+        evidence=(
+            "crates/strehl-cli/tests/byte-freeze.rs capture_library(): `std::env::var_os(FOURSHOT_ENV)` "
+            "None -> DEFAULT_FOURSHOT_LIBRARY; no directory there -> the four-shot rows are skipped "
+            "loudly, or fail under STREHL_FREEZE_REQUIRE=1."
+        ),
+        note="Points the byte-freeze net's four-shot rows at their captures. Test infrastructure.",
+    ),
     "STREHL_FREEZE_REQUIRE": Declared(
         kind="control",
         default="unset (a missing corpus SKIPS)",

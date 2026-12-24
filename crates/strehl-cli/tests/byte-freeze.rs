@@ -108,6 +108,18 @@
 //! because `main.rs` refuses each under the other backend rather than carrying
 //! the number across two different quantities.
 //!
+//! # The four-shot row
+//!
+//! Until 2026-12-24 every row was a stack of single shots, and none reached the
+//! glint layer or the optical restoration: a green file said nothing of them,
+//! while they shape every four-shot photograph. `env_pixel_shift = remosaic`
+//! makes a row a four-shot one. Its stack lies in the four-shot library
+//! (`$STREHL_FOURSHOT_CAPTURES`), `limit` counts focal planes, `frames` names
+//! the first and last plane's member 1 from the capture's own journal, and the
+//! bytes frozen are those of its linear master.
+//! The `glint_layer` column records which ring the tool REPORTED drawing, and
+//! is asserted before any hash, as `alignment_mode` is.
+//!
 //! # Running it
 //!
 //! `cargo test -p strehl-cli --test byte-freeze`. The render arm needs the
@@ -361,6 +373,8 @@ mod sha256 {
 const REGISTRY_TEXT: &str = include_str!("byte-freezes.tsv");
 const REGISTRY_FILE: &str = "crates/strehl-cli/tests/byte-freezes.tsv";
 const FREEZE_IDS_ENV: &str = "STREHL_FREEZE_IDS";
+/// Where the four-shot captures live, as `STREHL_CAPTURES` is for the others.
+const FOURSHOT_ENV: &str = "STREHL_FOURSHOT_CAPTURES";
 
 /// The header, verbatim. Checked rather than skipped: renaming or reordering a
 /// column otherwise shifts every field silently, which is the same class of
@@ -377,7 +391,9 @@ const HEADER: &[&str] = &[
     "env_warpmap",
     "env_fix_halo",
     "env_cache_dir",
+    "env_pixel_shift",
     "alignment_mode",
+    "glint_layer",
     "sha256",
     "bytes",
     "workers",
@@ -401,7 +417,9 @@ struct Freeze {
     env_warpmap: String,
     env_fix_halo: String,
     env_cache_dir: String,
+    env_pixel_shift: String,
     alignment_mode: String,
+    glint_layer: String,
     sha256: String,
     bytes: u64,
     workers: String,
@@ -687,6 +705,15 @@ const RENDER_ENV: &[&str] = &[
     "STREHL_TONE_PIN",
 ];
 
+/// What a four-shot row may inherit: which device folds, how much memory the
+/// decoder may hold, the time trace. None changes a byte (ledger rule 50).
+const ROUTE_ENV: &[&str] = &[
+    "STREHL_GPU_FOLD",
+    "STREHL_DECODE_THREADS",
+    "STREHL_READ_AHEAD_MB",
+    "STREHL_FOLD_TRACE",
+];
+
 impl Freeze {
     fn fixture_dir() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -699,6 +726,30 @@ impl Freeze {
     /// freeze must be able to outlive.
     fn is_pyramid(&self) -> bool {
         self.merge == PYRAMID
+    }
+
+    /// Is this row's stack one of four-shot groups?
+    fn is_four_shot(&self) -> bool {
+        self.env_pixel_shift != UNSET
+    }
+
+    /// The variables a render of this row must not inherit: [`RENDER_ENV`],
+    /// and for a four-shot row every other `STREHL_*` too, but for
+    /// [`ROUTE_ENV`]. A four-shot render reads several dozen more switches
+    /// than the rows above it (assembly, fusion, restoration, glint layer),
+    /// and a list of them would be out of date by the next one.
+    fn cleared(&self) -> Vec<String> {
+        let mut names: Vec<String> = RENDER_ENV.iter().map(|n| n.to_string()).collect();
+        if self.is_four_shot() {
+            names.extend(
+                std::env::vars_os()
+                    .filter_map(|(k, _)| k.into_string().ok())
+                    .filter(|k| k.starts_with("STREHL_"))
+                    .filter(|k| !ROUTE_ENV.contains(&k.as_str()))
+                    .filter(|k| !RENDER_ENV.contains(&k.as_str())),
+            );
+        }
+        names
     }
 
     /// The argv this row freezes, built from the row itself.
@@ -766,7 +817,22 @@ impl Freeze {
         }
         v.push("--out".to_string());
         v.push(out.display().to_string());
+        if self.is_four_shot() {
+            v.push("--linear-master".to_string());
+            v.push(self.frozen(out).display().to_string());
+        }
         v
+    }
+
+    /// The file whose bytes the row freezes. A four-shot row's is its linear
+    /// master: full colour is carried only with `--srgb`, and the finished
+    /// picture would move with every change of tone.
+    fn frozen(&self, out: &Path) -> PathBuf {
+        if self.is_four_shot() {
+            out.with_file_name("master.tiff")
+        } else {
+            out.to_path_buf()
+        }
     }
 
     /// The environment this row freezes, as `(name, value)` pairs applied after
@@ -800,6 +866,9 @@ impl Freeze {
             } else {
                 s.to_string()
             }
+        });
+        put("STREHL_PIXEL_SHIFT", &self.env_pixel_shift, &|s| {
+            s.to_string()
         });
         // STREHL_DEFECT=off, hardcoded, and now for a stronger reason than
         // when it was written.
@@ -839,7 +908,7 @@ impl Freeze {
         let scratch = Path::new("<scratch>");
         let mut s = String::new();
         let _ = writeln!(s, "  # frames: {}", self.frames);
-        for name in RENDER_ENV {
+        for name in self.cleared() {
             let _ = writeln!(s, "  Remove-Item Env:{name} -ErrorAction SilentlyContinue");
         }
         for (k, v) in self.env(scratch) {
@@ -971,18 +1040,20 @@ fn parse_registry() -> Vec<Freeze> {
             env_warpmap: f[8].to_string(),
             env_fix_halo: f[9].to_string(),
             env_cache_dir: f[10].to_string(),
-            alignment_mode: f[11].to_string(),
-            sha256: f[12].to_string(),
-            bytes: f[13].parse().unwrap_or_else(|e| {
+            env_pixel_shift: f[11].to_string(),
+            alignment_mode: f[12].to_string(),
+            glint_layer: f[13].to_string(),
+            sha256: f[14].to_string(),
+            bytes: f[15].parse().unwrap_or_else(|e| {
                 panic!(
                     "\n{REGISTRY_FILE}:{line}: bytes = `{}` is not a number ({e}).\n",
-                    f[13]
+                    f[15]
                 )
             }),
-            workers: f[14].to_string(),
-            baselined_at: f[15].to_string(),
-            baselined_on: f[16].to_string(),
-            why: f[17].to_string(),
+            workers: f[16].to_string(),
+            baselined_at: f[17].to_string(),
+            baselined_on: f[18].to_string(),
+            why: f[19].to_string(),
             line,
         });
     }
@@ -1023,6 +1094,8 @@ fn selected_freezes(rows: &[Freeze]) -> Vec<&Freeze> {
 
 /// The reference rig's library, used when `$STREHL_CAPTURES` says nothing.
 const DEFAULT_CAPTURE_LIBRARY: &str = r"D:\personal\macro";
+/// The same for the four-shot captures, used when [`FOURSHOT_ENV`] is unset.
+const DEFAULT_FOURSHOT_LIBRARY: &str = r"D:\StrehlCaptures";
 
 /// Where the owner's captures live, or a reason this machine has none.
 ///
@@ -1036,7 +1109,22 @@ const DEFAULT_CAPTURE_LIBRARY: &str = r"D:\personal\macro";
 /// freeze either way. What stops that from hiding a typo is
 /// `STREHL_FREEZE_REQUIRE=1`, which turns every skip into a hard failure and
 /// prints the path that was tried.
-fn capture_library() -> Result<PathBuf, String> {
+fn capture_library(r: &Freeze) -> Result<PathBuf, String> {
+    if r.is_four_shot() {
+        let (dir, said) = match std::env::var_os(FOURSHOT_ENV) {
+            Some(p) => (PathBuf::from(p), "set to"),
+            None => (PathBuf::from(DEFAULT_FOURSHOT_LIBRARY), "unset, so"),
+        };
+        return if dir.is_dir() {
+            Ok(dir)
+        } else {
+            Err(format!(
+                "The four-shot captures are not on this machine: ${FOURSHOT_ENV} is {said} `{}`,\n\
+                 and there is no directory there. This is expected on a fresh clone.",
+                dir.display()
+            ))
+        };
+    }
     if let Some(p) = std::env::var_os("STREHL_CAPTURES") {
         let p = PathBuf::from(p);
         if p.is_dir() {
@@ -1097,7 +1185,7 @@ fn note(msg: &str) {
 /// than by hope. Note the asymmetry that keeps this honest: an absent library
 /// skips, but a library that is present with the row's stack **missing** is a
 /// hard failure -- so a machine that has the data cannot skip by accident.
-fn skip(reason: &str) {
+fn skip(reason: &str, ids: &[&str]) {
     let required = std::env::var("STREHL_FREEZE_REQUIRE")
         .map(|v| !matches!(v.trim(), "" | "0" | "off" | "false" | "no"))
         .unwrap_or(false);
@@ -1114,7 +1202,7 @@ fn skip(reason: &str) {
     note(&format!(
         "\n\
          ------------------------------------------------------------------------------\n\
-         SKIPPED: the byte-freeze renders were NOT checked. 0 of {n} freezes verified.\n\
+         SKIPPED: {k} of {n} byte-freeze renders were NOT checked: {ids}\n\
          ------------------------------------------------------------------------------\n\
          {reason}\n\n\
          The registry rows themselves WERE still validated by the other tests in this\n\
@@ -1126,7 +1214,9 @@ fn skip(reason: &str) {
          invisible in a piped `cargo test` -- making a run that verified nothing\n\
          indistinguishable from one that verified everything (discipline 702).\n\
          ------------------------------------------------------------------------------",
-        n = parse_registry().len()
+        k = ids.len(),
+        n = parse_registry().len(),
+        ids = ids.join(", "),
     ));
 }
 
@@ -1200,6 +1290,45 @@ fn the_alignment_parser_names_every_mode_the_tool_can_report() {
     assert_eq!(placement(over), Some((20, 0)));
     assert_eq!(placement(pyramid), Some((20, 0)));
     assert_eq!(placement(off), None);
+}
+
+/// [`glint_layer`] against lines `strehl stack` really wrote, one a ring.
+#[test]
+fn the_glint_parser_names_every_ring_the_tool_can_report() {
+    // From the close-up of 2026-12-22 (night 11), its middle cut out.
+    let on = |ring: &str| {
+        format!(
+            "glint layer     : on (STREHL_GLINT_LAYER, default; =off disables it): weight = (3 x 3 \
+             cells' finest-band energy)^4, core 8 x the body level, grown 4 plane px, the ring \
+             {ring}, restored with the picture up to a cap, the excess carried (RESTORE=split)\n\
+             glint layer     : accumulated on the device\n"
+        )
+    };
+    let write = |n: u64| {
+        format!(
+            "glint layer     : 64 frames; 4369 core samples (17811 candidates at least 8 x the body \
+             level; 0 refused by light conservation at 2 x), 2.02 % of the picture to be blended \
+             ({n} samples, rows 1344..6336), subject level 2570.7; 0.1 s\n"
+        )
+    };
+    let lowpass = "the picture less its low-pass excess over the layer (sigma 0.6 px)";
+    for (ring, want) in [
+        ("the layer", "layer"),
+        ("only darkening", "min"),
+        (lowpass, "lowpass"),
+    ] {
+        assert_eq!(glint_layer(&(on(ring) + &write(304_463))), want);
+        assert_eq!(glint_layer(&(on(ring) + &write(0))), "empty");
+        assert_eq!(glint_layer(&on(ring)), "empty");
+    }
+    // A reworded ring is blindness, not a pass.
+    assert!(glint_layer(&(on("something new") + &write(1))).starts_with("MISSING"));
+    // No layer: a single-shot stack says nothing, a refusal says `off`.
+    assert_eq!(glint_layer("gpu fold        : ON"), "none");
+    assert_eq!(
+        glint_layer("glint layer     : off -- the frame is too small (STREHL_GLINT_LAYER)"),
+        "none"
+    );
 }
 
 /// Rule 47, mechanically. Every row must record a complete invocation, with the
@@ -1318,6 +1447,12 @@ fn every_registry_row_records_a_complete_invocation() {
         }
 
         assert!(
+            r.srgb || !r.is_four_shot(),
+            "\n{at}: a four-shot row needs srgb = `yes`; without it no full colour is carried, and \
+             neither the restoration nor the glint layer runs.\n"
+        );
+
+        assert!(
             r.env_cache_dir == SCRATCH,
             "\n{at}: env_cache_dir = `{}`; the only admissible value is `{SCRATCH}`.\n\n\
              $STREHL_CACHE_DIR is where `align` caches solved sidecars, and it defaults \
@@ -1326,6 +1461,19 @@ fn every_registry_row_records_a_complete_invocation() {
              means the harness supplies an empty per-run directory, so the row's own \
              mode is the only thing that can register it.\n",
             r.env_cache_dir
+        );
+
+        assert!(
+            matches!(r.env_pixel_shift.as_str(), UNSET | "remosaic"),
+            "\n{at}: env_pixel_shift = `{}`; use `{UNSET}` or `remosaic`.\n",
+            r.env_pixel_shift
+        );
+        assert!(
+            matches!(r.glint_layer.as_str(), "none" | "lowpass" | "min" | "layer")
+                && (r.glint_layer == "none" || r.is_four_shot()),
+            "\n{at}: glint_layer = `{}`; use `none`, or on a four-shot row the ring the tool \
+             reports: `lowpass`, `min` or `layer`.\n",
+            r.glint_layer
         );
 
         assert!(
@@ -1417,6 +1565,13 @@ fn every_registry_row_records_a_complete_invocation() {
              Do not delete a backend's last row to make this pass. Add one.\n"
         );
     }
+
+    // And so must the glint layer. It runs on every four-shot photograph and
+    // on no single-shot one, so five green rows said nothing of its default.
+    assert!(
+        rows.iter().any(|r| r.glint_layer != "none"),
+        "\n{REGISTRY_FILE}: no row reaches the glint layer. Do not delete the last one; add one.\n"
+    );
 }
 
 /// The anti-splice check, and a power check on the pair.
@@ -1434,7 +1589,7 @@ fn no_two_rows_freeze_the_same_invocation() {
     // have let two rows differing only in, say, STREHL_FIX_HALO collide.
     let key = |r: &Freeze| {
         format!(
-            "{}|{}|{}|{}|{}|{}|{}|{}|{}",
+            "{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
             r.stack,
             r.frames,
             r.limit,
@@ -1443,7 +1598,8 @@ fn no_two_rows_freeze_the_same_invocation() {
             r.srgb,
             r.env_align,
             r.env_warpmap,
-            r.env_fix_halo
+            r.env_fix_halo,
+            r.env_pixel_shift
         )
     };
     let mut seen: Vec<(String, String)> = Vec::new();
@@ -1464,8 +1620,12 @@ fn no_two_rows_freeze_the_same_invocation() {
     // same reason `gate` is in it: two rows on DIFFERENT backends are not a
     // registration pair at all, and comparing them would report a merge
     // difference as if it were an alignment result.
-    let no_align =
-        |r: &Freeze| format!("{}|{}|{}|{}|{}", r.stack, r.limit, r.merge, r.gate, r.srgb);
+    let no_align = |r: &Freeze| {
+        format!(
+            "{}|{}|{}|{}|{}|{}",
+            r.stack, r.limit, r.merge, r.gate, r.srgb, r.env_pixel_shift
+        )
+    };
     for (i, a) in rows.iter().enumerate() {
         for b in rows.iter().skip(i + 1) {
             if no_align(a) == no_align(b) {
@@ -1537,6 +1697,37 @@ fn alignment_mode(log: &str) -> String {
         found = Some(token.to_string());
     }
     found.unwrap_or_else(|| "MISSING (no `alignment : ON/OFF` line in the log)".to_string())
+}
+
+/// What the tool says its glint layer drew: `none` where it did not run,
+/// else its ring, `lowpass`, `min` or `layer`. A layer that ran and blended
+/// no sample is `empty`, which no row may record: it froze nothing of it.
+fn glint_layer(log: &str) -> String {
+    let said: Vec<&str> = log
+        .lines()
+        .filter_map(|l| l.strip_prefix("glint layer")?.split_once(':'))
+        .map(|(_, v)| v.trim())
+        .collect();
+    let Some(on) = said.iter().find(|v| v.starts_with("on (")) else {
+        return "none".to_string();
+    };
+    let blended = said
+        .iter()
+        .filter_map(|v| v.split_once("to be blended (")?.1.split_once(" samples"))
+        .any(|(n, _)| n.parse::<u64>().is_ok_and(|n| n > 0));
+    if !blended {
+        return "empty".to_string();
+    }
+    for (words, ring) in [
+        ("the ring the layer,", "layer"),
+        ("the ring only darkening,", "min"),
+        ("the ring the picture less its low-pass excess", "lowpass"),
+    ] {
+        if on.contains(words) {
+            return ring.to_string();
+        }
+    }
+    "MISSING (the layer ran, but its ring was not named)".to_string()
 }
 
 /// The chunking fingerprint, for the failure message only.
@@ -1649,6 +1840,7 @@ struct Rendered {
     hash: String,
     bytes: u64,
     mode: String,
+    glints: String,
     workers: String,
     placement: Option<(usize, usize)>,
     scratch: PathBuf,
@@ -1723,7 +1915,7 @@ fn render(r: &Freeze, stack_dir: &Path, pass: u32) -> Rendered {
 
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_strehl"));
     cmd.args(r.argv(stack_dir, &out));
-    for name in RENDER_ENV {
+    for name in r.cleared() {
         cmd.env_remove(name);
     }
     for (k, v) in r.env(&scratch) {
@@ -1779,12 +1971,13 @@ fn render(r: &Freeze, stack_dir: &Path, pass: u32) -> Rendered {
         limit = r.limit
     );
 
-    let (hash, bytes) = hash_file(&out);
+    let (hash, bytes) = hash_file(&r.frozen(&out));
     Rendered {
         pass,
         hash,
         bytes,
         mode: alignment_mode(&log),
+        glints: glint_layer(&log),
         workers: workers_line(&log),
         placement: placement(&log),
         scratch,
@@ -1867,6 +2060,25 @@ fn check_pipeline(r: &Freeze, g: &Rendered, stack_dir: &Path, out: &Path) {
         cmd = r.command(stack_dir, out)
     );
 
+    assert!(
+        g.glints == r.glint_layer,
+        "\n\n{bar}\n\
+         NOT THE PIPELINE THIS ROW FREEZES: `{id}` (pass {pass})\n\
+         {bar}\n\n\
+         \x20 registry says the glint layer draws : {want}\n\
+         \x20 the tool's own log says             : {got}\n\n\
+         NO HASH WAS COMPARED. If the default ring moved, that is what this row is\n\
+         for: re-baseline it in the commit that moves the default. If the layer did\n\
+         not run (`none`) or blended nothing (`empty`), the row no longer reaches it\n\
+         and certifies nothing about it.\n\n\
+         Command that was run:\n{cmd}\n",
+        id = r.id,
+        pass = g.pass,
+        want = r.glint_layer,
+        got = g.glints,
+        cmd = r.command(stack_dir, out)
+    );
+
     // Alignment off places nothing, so there is no count to check; the mode
     // assertion above is the whole of the isolation check for those rows.
     if r.env_align == "0" {
@@ -1931,17 +2143,23 @@ fn check_pipeline(r: &Freeze, g: &Rendered, stack_dir: &Path, out: &Path) {
 fn the_frozen_renders_still_produce_their_recorded_bytes() {
     let rows = parse_registry();
     let selected = selected_freezes(&rows);
-    let lib = match capture_library() {
-        Ok(lib) => lib,
-        Err(why) => {
-            skip(&why);
-            return;
-        }
-    };
-
-    report_strays(&lib);
+    let mut missing: Vec<(String, Vec<&str>)> = Vec::new();
+    let mut looked_at = BTreeSet::new();
 
     for r in selected {
+        let lib = match capture_library(r) {
+            Ok(lib) => lib,
+            Err(why) => {
+                match missing.iter_mut().find(|(w, _)| *w == why) {
+                    Some((_, ids)) => ids.push(&r.id),
+                    None => missing.push((why, vec![&r.id])),
+                }
+                continue;
+            }
+        };
+        if looked_at.insert(lib.clone()) {
+            report_strays(&lib);
+        }
         let stack_dir = lib.join(&r.stack);
         assert!(
             stack_dir.is_dir(),
@@ -2005,6 +2223,9 @@ fn the_frozen_renders_still_produce_their_recorded_bytes() {
             moved_report(r, &stack_dir, &a.out, &a.hash, a.bytes, &a.mode, &a.workers)
         );
     }
+    for (why, ids) in &missing {
+        skip(why, ids);
+    }
 }
 
 /// The fourth gate: `--limit N` must select the frames the row says it selects.
@@ -2021,13 +2242,18 @@ fn the_frozen_renders_still_produce_their_recorded_bytes() {
 /// silence, which is why the failure message insists on an explanation.
 fn check_frame_range(r: &Freeze, stack_dir: &Path) {
     let limit: usize = r.limit.parse().expect("limit was validated at parse time");
-    let mut names: Vec<String> = std::fs::read_dir(stack_dir)
-        .unwrap_or_else(|e| panic!("reading `{}`: {e}", stack_dir.display()))
-        .filter_map(|e| e.ok())
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| n.to_ascii_lowercase().ends_with(".arw"))
-        .collect();
-    names.sort();
+    let names: Vec<String> = if r.is_four_shot() {
+        recorded_planes(stack_dir)
+    } else {
+        let mut names: Vec<String> = std::fs::read_dir(stack_dir)
+            .unwrap_or_else(|e| panic!("reading `{}`: {e}", stack_dir.display()))
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.to_ascii_lowercase().ends_with(".arw"))
+            .collect();
+        names.sort();
+        names
+    };
 
     let bar = "=".repeat(78);
     assert!(
@@ -2078,6 +2304,33 @@ fn check_frame_range(r: &Freeze, stack_dir: &Path) {
         file = REGISTRY_FILE,
         line = r.line
     );
+}
+
+/// The focal planes a four-shot capture recorded, in order, each by the name
+/// of its base group's member 1 (`limit` counts these, not files). A plane
+/// whose file is gone, compressed (`.straw`) or not, ends the list there.
+fn recorded_planes(stack_dir: &Path) -> Vec<String> {
+    let journal = stack_dir.join("events.jsonl");
+    let text = std::fs::read_to_string(&journal)
+        .unwrap_or_else(|e| panic!("reading `{}`: {e}", journal.display()));
+    let mut planes = std::collections::BTreeMap::new();
+    for line in text.lines().filter(|l| l.contains("capture_buffered")) {
+        let e: serde_json::Value =
+            serde_json::from_str(line).unwrap_or_else(|e| panic!("`{}`: {e}", journal.display()));
+        let d = &e["data"];
+        if e["event"] == "capture_buffered" && d["tier"].as_str().unwrap_or("base") == "base" {
+            let name = d["response"]["files"][0]["name"].as_str();
+            if let (Some(at), Some(name)) = (d["ordinal"].as_u64(), name) {
+                planes.insert(at, name.to_string());
+            }
+        }
+    }
+    planes
+        .into_values()
+        .take_while(|n| {
+            stack_dir.join(n).is_file() || stack_dir.join(format!("{n}.straw")).is_file()
+        })
+        .collect()
 }
 
 /// The two passes disagreed with each other. This is not a moved freeze.
