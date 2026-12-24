@@ -5,6 +5,8 @@ own stacks, but each was made by a designer's script or in a scratch copy of the
 2026-12-24.
 **Made from:** nine design notes in [`agent-toolbox-3/`](agent-toolbox-3/), each the work of its own author.
 **Follows:** [proposal 2](2026-12-agent-toolbox-2.md), which was about process.
+**Other half:** this text leans towards Develop, and [Part two, the bench before
+Develop](2026-12-agent-toolbox-3-part-two.md), puts that right: both halves carry equal weight.
 
 ## 1. The instrument
 

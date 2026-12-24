@@ -1,0 +1,128 @@
+87 folders with scripts: 51 lanes, 36 reviews; 1626 files, 136044 lines
+
+834 files, 78291 lines, are of at least one kind below
+
+kind     lanes  reviews  files  lines
+driver      41       27    140  22810
+crops       37       24    120   6569
+raws        30       26    231  20781
+inside      13       12     68   8739
+differ      40       27    245  18483
+made        37       21    164  15020
+mutate       8       14     36   2320
+
+lane by lane: files of each kind (a file may count twice)
+                              driver   crops    raws  inside  differ    made  mutate   files  lines
+qf-apcompare                       .       .       1       .       1       1       1       5    719
+qf-aperture                        .       1       1       .       .       .       .       6   1379
+qf-c25                             4       1       .       .       6       .       1      34   2400
+qf-c26                             4       .       .       .       2       .       .      21   2142
+qf-chroma                          1       3       6       1       7       2       .      14   1769
+qf-clidevelop                      2       2       .       .       2       1       .      14   1013
+qf-closeupfinish                   2       3       5       .       3       2       .      20    993
+qf-closeupp0                       2       5       4       .       3       9       .      30   2498
+qf-closeupplan                     .       .       1       .       .       .       .       4    221
+qf-cutoff                          1       2       .       .       1       .       .       8    505
+qf-darkskin                        1       3       .       .       2       1       .      19   1066
+qf-depthwin                        1       2       .       .       4       1       .      15   1960
+qf-depthwin2                       1       3       .       2      11       2       .      45   4352
+qf-flakeline                       6       3      14       .       3       1       .      26   1701
+qf-fringes                         1       2      12       .       3       1       .      25   1046
+qf-fusion                          2       1       1       6       .       2       .      15   2278
+qf-gate                            1       1       .       .       2       2       .       8    490
+qf-glintring                       2       4       6       1       3       5       .      22   1503
+qf-glintsquares                    1       4       1       .       .       2       .      13    662
+qf-hairspeckle                     1       1       2       .       7       2       .      12    938
+qf-haze                            2       1      13       7       2       7       .      33   2589
+qf-hazefloor                       6       2       4       1       .       2       2      14    911
+qf-hazerule                        5       1       2       5       6       5       .      21   1886
+qf-hdrneg                          .       1       .       .       4       .       .      15   1601
+qf-hotguard                        3       2       2       .       1       1       2      15   1127
+qf-hotsites                        3       1       5       .       3       1       .      30   1975
+qf-huekeep                         2       2       .       5      10       3       .      49   4406
+qf-javanica                        1       .       .       .       1       .       .      12   1951
+qf-javanicafinish                  6       4       5       .       6       4       .      29   2348
+qf-javanicahunt                    4       5       9       .       1       9       .      30   1734
+qf-key                             .       .       .       .       .       .       .       1    818
+qf-keyarea                         3       .       1       .       3       1       2      25   1308
+qf-lampsteps                       1       1       4       .       3       5       .      17   1694
+qf-lightsource                     .       .       .       .       .       .       .       3    121
+qf-lightwarn                       7       .       2       1       .       3       .      19   2264
+qf-pinned                          3       1       .       1       2       3       .      17   1756
+qf-pinned-auto                     2       .       .       .       .       .       .      13    649
+qf-plate                           1       .       .       .       3       .       1       9    761
+qf-plugretry                       .       .       1       .       1       .       3       7    722
+qf-reliefrace                      .       .       .       .       .       .       .       1     48
+qf-restack                         1       2       .       .      16       2       .      40   3467
+qf-rigsessions                     .       .       2       .       2       .       .      10   2532
+qf-specks                          1       2       9       .       2       7       .      34   2594
+qf-step34                          2       3       4       .       3       2       .      15   1546
+qf-sternocera                      3       3       9       .       3       5       .      40   3782
+qf-survey                          .       .       .       .       .       1       3       9    886
+qf-unionnoise                      2       1       3       .       1       2       .      18   2352
+qf-veil                            1       1       .       4       1       2       .       9   2338
+qf-veil-surface                    1       3       3       3       4       3       .      19   1354
+qf-veilbuild                       2       4       1       .       9       1       .      23   3886
+qf-veilseam                        1       3       .       1       6       5       .      28   2796
+review of qf-agenttools            2       1       .       .       .       1       .      14    596
+review of qf-apcompare             .       .       1       2       1       1       1      11   1199
+review of qf-aperture              1       1       1       .       2       .       .      10   2281
+review of qf-clidevelop            1       .       .       .       2       .       .       9    701
+review of qf-closeupp0             1       1       6       .       2       6       1      33   1941
+review of qf-closeupplan           .       .       2       .       .       .       1       5    193
+review of qf-cutoff                1       1       5       .       1       2       1      14   1147
+review of qf-depthwin              1       2       2       .      15       3       .      46   3294
+review of qf-flakeline             4       2       4       .       3       .       .      15    929
+review of qf-fusion                1       2       3       2       9       2       .      29   1404
+review of qf-gate                  2       1       .       .       4       1       .      12    665
+review of qf-glintring             1       1       4       .       5       5       1      32   1020
+review of qf-glintsquares          2       2       1       .       1       1       .      23   1021
+review of qf-hazefloor             3       1       5       2       3       3       2      12    604
+review of qf-hazerule              2       1      14       4       3       .       1      25   1270
+review of qf-hdrneg                .       1       2       2       3       .       .      18   1127
+review of qf-holdrestore           .       .       .       .       .       .       1       6    802
+review of qf-hotguard              1       1       .       .       .       .       2      13    849
+review of qf-hotsites              2       .       1       .       2       2       .      19   1396
+review of qf-huekeep               1       1       .       1       1       .       .      18   1450
+review of qf-key-standin           .       .       .       .       .       1       .       5    698
+review of qf-keyarea               1       1       .       .       .       .       1      34    993
+review of qf-lampsteps             1       .       3       .       2       2       .      11   1123
+review of qf-lightwarn             4       .       6       3       2       5       1      31   2664
+review of qf-pinned                1       2       9       1       1       2       .      22   2040
+review of qf-pinned-auto           .       .       1       .       .       .       .      14    461
+review of qf-plate                 .       .       .       .       .       .       1      14   1440
+review of qf-plugretry             .       .       5       .       2       .       1      24   3637
+review of qf-restack               2       3       4       2       3       2       .      21   1626
+review of qf-smallfixes            2       2       2       .       3       3       .      12   1134
+review of qf-specks                1       1       6       .       3       2       .      21   1484
+review of qf-step34                1       3       4       .       7       8       .      25   1880
+review of qf-sternocera            3       1       3       .       5       3       .      26   1691
+review of qf-survey                .       .       .       4       .       .       6      18   1329
+review of qf-veil                  1       1       1       5       2       1       .      10   1001
+review of qf-veil-surface          1       3       3       2       5       .       .      13   1117
+
+121 files say in their own first lines that they are copied or adapted
+127 files of 30 lines or more share six lines in ten or more with an older file of the same name: 18714 lines
+  render        15 copies   3947 lines
+  run           13 copies   3108 lines
+  arms           6 copies   1453 lines
+  jav            1 copies    712 lines
+  mkarm          5 copies    669 lines
+  lane           4 copies    653 lines
+  desk           2 copies    623 lines
+  pairs          2 copies    356 lines
+  audit          2 copies    312 lines
+  rmutate        5 copies    305 lines
+  guard          7 copies    294 lines
+  aphost         1 copies    279 lines
+
+switches that write the fold's inside out, in a lane's own patch or Rust file:
+  STREHL_DEPTH_STEP_DUMP: qf-veil, review of qf-veil-surface
+  STREHL_FINISH_DUMP: qf-hazerule
+  STREHL_HAZE_DUMP: qf-haze
+  STREHL_OPTICAL_RESTORE_DUMP: qf-chroma
+  STREHL_PYRAMID_WEIGHT_DUMP: qf-veilbuild
+  STREHL_QF_FINISH_DUMP: qf-fusion
+  STREHL_QF_FRAME_DUMP: qf-fusion
+  STREHL_QF_PREVIEW_DUMP: qf-depthwin2
+  STREHL_VEIL_SEAM_DUMP: qf-veilbuild
