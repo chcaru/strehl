@@ -198,3 +198,44 @@ Whether any call behaves as I expected, since none is built; whether a rule insi
 beside the haze rule outside it (291 and 295 leave it open); `strehl develop`, `strehl stack` and the
 prototype; whether change 18 has the recipe's own names (VERIFIED only in the notes beside the scarab's
 masters); the pages behind the links into the practitioners' records, which I was told not to open.
+
+## Second look
+
+At 555de9426, 720 lines, with `tonight.md` (`N`). **Both sessions can now be finished on paper. Fit for
+the owner once the eight changes below are made;** 1 to 3 are wrong as printed.
+
+**(a) The claw.** `S.plane(file)`, `lost`, `window`, `S.steps`, a mask by points, `planes=` with
+`inside=`, new shots by `field(S, 'shots', ...)`: every "no" is gone, and `lost` would have saved me
+from a false cause. Still guessed: how to tell a wrong placement from a wrong merge, and what the
+`placement` array holds. **(b) The scarab.** `ground`, `parts`, a handle as an argument,
+`stack(version=)`, `offer` by names, `out=`: no "no" left. `calm` (370) is nearly the layer I wanted for
+the net. Still guessed: how a settings file becomes part of a version. *Four shots a plane* (80) is not
+explained.
+
+**My twenty changes:** made: 1, 2, 5, 6, 7, 9, 10, 14, 15, 16, 17, 18, 20. Met in other words: 3, 4, 8,
+13, 19. Met in part: 11 (four shots), 12 (539 and 620 still say *card*). Not met: none.
+
+**Harder now?** Section 1 is still one page, and better. Section 3 went from 17 lines of code to 38, but
+reads as one true session; only 104 to 107 ask for more than a first reading gives. **Tonight again**
+(MEASURED): `see.py crop` at the master's address on a 2,400 px picture still gives a black square and
+exit code 0. `N` now warns of it; a place inside the file works.
+
+**Exact changes**
+
+1. **179**, the claw's points cut the claw: drawn on the master they leave out the whole lower hook
+   (MEASURED). Use `[(5860, 5440), (6110, 5440), (6110, 5740), (5860, 5740)]`.
+2. **369**, the mirrors' points cross the seam onto the other wing case (MEASURED). Use `[(2300, 5200),
+   (3150, 5120), (3150, 6950), (2500, 7000)]`.
+3. **119** begins again from `'plain'`, kept *before* the pits were mended and the ground made black. So
+   "even" is offered without either. Move 116 to stand after 109, add `keep(S, 'base')      # every
+   version grows from here`, and in 119 write `version='base'`.
+4. **105**, `[4]` is not explained, and `median_filter(..., 65)` over a full-size array would take over
+   half an hour (DERIVED from 24 s for 800 x 800, busy PC). Use `a.winner[4]` with the comment `# the
+   fifth size of detail, at this place`, and say at 109 how long the whole picture's array takes.
+5. **200**, `look(fold(S), beside=S)` makes a new step (156) and compares it with itself. Use `look(S,
+   beside='plain')`.
+6. **After 236** add (author to confirm): "Sharp in `w.shots` and soft in `w.planes`: the placement.
+   Sharp in `w.planes` and soft in `fold(w)`: the merge. Sharp there and soft in the master: what comes
+   after it."
+7. **W 19**, add: "`develop(S, settings)` is a look; with `name=` the settings become a step of `S`."
+8. **`evidence.md`, sources:** ten links lead to files not on this branch (VERIFIED). Merge them first.
