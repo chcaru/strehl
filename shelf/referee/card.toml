@@ -1,0 +1,22 @@
+answers = "How much of the captured grain is still in the merge here? For smooth, painted or soft skin."
+also = ["judge", "lost detail", "waxy"]
+kind = "tool"
+form = "python"
+station = "stack"
+unsure = "A copy of one plane gets full marks and a sharpened one more. It is blind to added light."
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/quality-fixes-2026-12-18/qf-pitfloor.md"
+author = "own agent"
+first = "black jewel beetle"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "carried"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"

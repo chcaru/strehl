@@ -1,0 +1,25 @@
+answers = "A ground that should be black behind hairs, where an outline would cut the hairs off."
+also = ["background", "dark blue ground", "fringe"]
+kind = "tool"
+form = "python"
+station = "picture"
+takes = "light"
+gives = "light without the ground's own, black where nothing is"
+unsure = "Strehl's own ground key comes first: a lanternfly needed nothing else."
+fails_on = "made, harm(): a clear pane that is nearly as dark as the ground goes black with it"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-4/trial-butterfly/grade.py"
+author = "own agent"
+first = "butterfly"
+hash = "26d3fe9b12e58798"
+
+[needs]
+margin = 32
+
+[[ran]]
+subject = "butterfly"
+mark = "92fc"
+result = "carried"
+helped = "hairs whole to their tips on exact black, at the one patch looked at"

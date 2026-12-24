@@ -1,0 +1,34 @@
+answers = "Mirrors and metal that turn pale, washed out or like plaster when they get bright."
+also = ["blown colour", "faded"]
+kind = "tool"
+form = "python"
+station = "picture"
+takes = "the level of a part, and its hue"
+gives = "a lower level where the hue would pale"
+unsure = "It changes the order of lightness between hues, on purpose."
+fails_on = "made, harm(): scales with pale sparks, whose sparks sink further than the scales"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/cyphogastra/code/grade.py"
+author = "own agent"
+first = "Cyphogastra"
+hash = "f6a2202abdcb5c4d"
+
+[needs]
+margin = 416
+tools = ["split 4949723ccef4caf2"]
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "rose and gold mirrors kept their colour"
+
+[[ran]]
+subject = "butterfly"
+mark = "92fc"
+result = "taken out"
+harmed = "wing scales lost their shine and looked like paint"
+why = "yellow metal turned to ochre"
+by = "another own agent"

@@ -1,0 +1,18 @@
+answers = "A veil or glow beside a bright eye, at a step in depth."
+also = ["film", "edge"]
+kind = "tool"
+form = "engine patch"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/quality-fixes-2026-12-18/qf-lampsteps/veilcause.py"
+author = "own agent"
+first = "weevil"
+
+[[ran]]
+subject = "weevil"
+mark = "eaad"
+result = "carried"
+helped = "less veil on a close-up"
+harmed = "a stepped dark line in it"

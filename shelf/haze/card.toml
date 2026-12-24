@@ -1,0 +1,28 @@
+answers = "Flat patches in dark skin, or a veil that lies over grain, scratches and hairs beside something bright."
+also = ["film", "milky"]
+kind = "tool"
+form = "recipe line"
+station = "stack"
+takes = "planes"
+gives = "another weight for planes that are only broad light there"
+unsure = "Not cleared: no default, no control, and only for its own photograph."
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/quality-fixes-2026-12-18/qf-hazefloor.md"
+author = "own agent"
+first = "Cyphogastra"
+hash = "68fad55372366e0e"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "skin and scratches came back under the film"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "changed"
+helped = "dark skin got its grain back"
+harmed = "false green patches with hard edges"

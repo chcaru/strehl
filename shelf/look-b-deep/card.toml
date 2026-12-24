@@ -1,0 +1,30 @@
+answers = "Advice: a dark, shiny animal as black lacquer with living mirrors, its outline still to be followed."
+also = ["deep", "moody", "too grey"]
+kind = "tool"
+form = "advice"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/sternocera/look-b-deep.md"
+author = "own agent"
+first = "black jewel beetle"
+hash = "1e4257881c81abba"
+
+[cost]
+word = "advice"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "carried"
+helped = "chosen as the deepest of its set"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "changed"
+helped = "most of the depth"
+harmed = "its fade to white made plaster of rose mirrors"
+what = "darker skin, lower mirrors, no fade to white"
+by = "another own agent"

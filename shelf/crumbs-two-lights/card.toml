@@ -1,0 +1,21 @@
+answers = "Which specks on a shiny shell are dirt? Two passes under two lights tell."
+also = ["clean", "crossed"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-4/invent-physics/code/dust.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[needs]
+passes = ["plain", "crossed"]
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "about three marks of four were dirt"
+harmed = "it took the orange skin of the seam, and fibres left black holes"

@@ -1,0 +1,31 @@
+answers = "A dark shell or skin that should be lifted, without a glow or halo round its bright specks."
+also = ["too dark", "flat", "grain", "local contrast"]
+kind = "tool"
+form = "python"
+station = "picture"
+takes = "light"
+gives = "the level of a part, the shapes on it, the grain"
+fails_on = "made, harm(): two parts half a stop apart are taken for one, and a soft shade stays along their border"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/cyphogastra/code/grade.py"
+author = "own agent"
+first = "black jewel beetle"
+hash = "4949723ccef4caf2"
+
+[needs]
+margin = 400
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "carried"
+helped = "dark skin lifted, no glow round the grains"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "the same split, with other gains"
+by = "another own agent"
