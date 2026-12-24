@@ -1,0 +1,51 @@
+Pictures of the eye-and-hand experiment. All are for an ordinary sRGB screen. JPEG at quality 93 where the
+finished file was a large PNG; the PNG crops are untouched px.
+
+Sources. Scarab: the owner's stack of a green scarab, 180 planes, 9504 x 6336, finished linear master and depth
+file, stood upright (270 degrees). Jewel beetle: the front half of a jewel beetle, 129 planes, same size and turn.
+STACK is the folder that kit2/prepare.py or kit3/prepare.py makes of a master and its depth file.
+In every picture form and glints are captured light. What was moved or drawn is listed in agents/*/log.md.
+
+FINISHED PICTURES
+jewel-beetle-agent3.jpg        2384 x 3000. Fresh agent, kit 2. python agents/agent3-kit2/final.py
+                               Drawn: hue of grey dusty places taken from the clean metal round them, faint bloom,
+                               8 spots covered with copied texture, about 10 filled smooth.
+jewel-beetle-agent3-head.jpg   3000 x 2012. The same agent. final-2.py. Flat green patches beside pits are the master's.
+scarab-no-kit.jpg              2250 x 3000. Fresh agent with the bare master. agents/no-kit/final.py
+                               Drawn: dust covered (about 5 %), light on a fitted smooth surface, slight glow,
+                               two claw tips and the belly edge traced by hand.
+scarab-no-kit-2.jpg            3000 x 2000. The same agent, close. final-2.py
+scarab-agent1.jpg              2166 x 3000. Fresh agent, kit 1. agents/agent1-kit1/final.py
+scarab-agent1-wing-cases.jpg   2087 x 3000. final-2.py
+scarab-agent1-ring.jpg         3000 x 2307. final-3.py. Drawn in all three: dust covered (about 10 %), a pool of light.
+scarab-agent2.jpg              2116 x 3000. Fresh agent, kit 2. agents/agent2-kit2/final.py
+scarab-agent2-2.jpg            2084 x 3000. final-2.py. Drawn in both: covered dust, bloom, broken px in the gold by a median;
+                               in the second one foot at the edge is blacked out.
+scarab-table-day.jpg, scarab-table-night.jpg
+                               2124 x 3000. python table-of-materials.py STACK OUT. Light and hue moved, nothing drawn.
+scarab-owner-develop-sdr.jpg   2000 x 3000. The owner's saved develop, exported by strehl-cli develop --recipe ...
+                               --seed-ground-key --without-side-files, 16 bit, made smaller in linear light. The develop was set
+                               for a screen of high dynamic range and looks brighter there.
+
+COMPARISONS (python compare.py; no values changed; each crop at its picture's own px)
+five-whole.jpg                 Owner's export, agent 1, no kit, agent 2, table: whole.
+five-crops.png                 The same, 400 x 400 px crops at px (3300, 4300) net, (2650, 1700) eye, (2300, 8500) foot of the
+                               upright master. Scales 0.316, 0.318, 0.314, 0.331, 0.335 of the master. Origins in
+                               the finished pictures: owner 842,1158 637,337 526,2483; agent 1 919,1166 735,334 563,2493;
+                               no kit 944,1155 754,334 606,2470; agent 2 877,1158 686,292 508,2538;
+                               table 906,1158 689,286 571,2566.
+jewel-whole.jpg                Untouched master (exposure +2, plain curve) and agent 3: whole.
+jewel-crops.png                The same, 400 x 400 px at (2200, 4600), (3300, 2200), (4400, 3500). Scales 0.316 and 0.398. Origins:
+                               untouched 495,1252 842,495 1189,905; agent 3 540,1571 986,619 1420,1141.
+
+PROBES (crops are px of the upright master; labels under the rows give the centre)
+table-sheet.png                As developed, the three materials as marked by 33 points, day, night. Whole, then native 400 x 400.
+table-first-try-failed.png     FAILED: marks made with absolute light cover only patches round the pointed places.
+masks-in-red.png               Kit 3: small, bright and grey; crumbs by form; bristles by form; inside the outline; a fade.
+crumbs-covered.png             Dusty, marked, kit 2 cover, kit 3 cover. Kit 2 leaves pale coins; both lose the eye's brush.
+colours-cut-and-eased.png      Colours outside the screen cut (kit 1) and eased with their hue kept (kit 2).
+pointing-two-rounds.png        The mask made by pointing after one and after two rounds.
+patches-in-the-master.png      Untouched jewel beetle, +4 stops, two times native: flat green patches beside the pits.
+dark-pixels-in-glints.png      Untouched scarab, eight times native: hard dark px inside glints.
+ground-key-keeps-skin.png      python skin-keyed-away.py. As captured, 400 x 400 at (1200, 4000), (6000, 4400), (2400, 4400): the
+                               master +5 stops, the owner's export lifted 6 times, the same with exact black in red. Only ground.

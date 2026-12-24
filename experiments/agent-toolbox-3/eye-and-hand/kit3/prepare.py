@@ -76,7 +76,7 @@ def main(master, depth, out, **kw):
     c, lab, st, _ = cv2.connectedComponentsWithStats((~b).astype(np.uint8))
     E = up(e.astype(np.float32), cv2.INTER_LINEAR)
     for i in range(1, c):
-        if st[i, 4] < 40000 and E[lab == i].mean() > .8:
+        if st[i, 4] < 5600 or st[i, 4] < 40000 and E[lab == i].mean() > .8:      # a hole under 300 px is skin or a gap: both may show
             b[lab == i] = True
     body = cv2.GaussianBlur(b.astype(np.float32), (0, 0), 1.0)
     body = np.clip((body - .25) / .5, 0, 1)

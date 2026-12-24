@@ -22,8 +22,8 @@ sensor's white, -10 a thousandth of it; glints reach +3 to +5, so `develop(white
 
 | Call | Gives |
 | --- | --- |
-| `p.look(out, at=None, zoom=None, size=(1400,1000), field=None)` | A PNG. `at`: nothing, `(x, y)` or `(x, y, w, h)`. `zoom` 1 is native; look for faults at 4. `field`: show a mask or field |
-| `hand.sheet([(name, pic), ...], out, at=[None, (x, y)], zoom=1, size=(460,340))` | Variants side by side, one row a place (`None` is the whole) |
+| `p.look(out, at=None, zoom=None, size=(1400,1000), field=None, over=None)` | A PNG. `at`: nothing, `(x, y)` or a box `(x, y, w, h)`. `zoom` 1 is native; look for faults at 4. `over`: a mask in red on the picture. `field`: a field alone. `proof=True`: slower, exactly what the plate will be; judge tone on that |
+| `hand.sheet([(name, pic), ...], out, at=[None, (x, y)], zoom=1, size=(460,340))` | Variants and masks (in red) side by side, one row a place: `None` the whole, `(x, y)` at `zoom`, a box fitted into `size` |
 | `p.ask(at=None, mask=None)` | Numbers: codes, stops, brightest, share at exact black, at white and with one channel stuck at 0, hue, colourfulness, depth, contrast by size. With nothing given: the animal |
 | `p.places(mask, n=20)` | The separate pieces of a mask: place, size, light |
 | `q.changed(p, out=None, n=8)` | Where two pictures differ most, with a sheet of those places |
@@ -33,11 +33,15 @@ sensor's white, -10 a thousandth of it; glints reach +3 to +5, so `develop(white
 **By pointing:** `p.like([(x, y, r), ...], no=[(x, y, r), ...])` marks what looks like the places you name and not
 like the others, by light, colour, structure and depth. Look at the mask, add the places it got wrong, ask
 again. Good at crumbs, stains, one kind of skin; poor on fine lines.
+**The animal divided:** `p.materials({'gold': [(x, y, r), ...], 'skin': [...], ...})` gives one mask a name; together they
+fill the animal, every place going to the material it looks most like. Ten places each do.
 **By measure:** `p.light(lo, hi, size=0)` in stops; `p.planes(lo, hi)` by depth (plane number; larger is nearer to
 you); `p.hue(deg, width)`: 30 red, 70 orange, 110 yellow, 145 green, 195 cyan, 260 blue, 320 purple;
 `p.glints(size, over)` small places brighter than what is round them.
+`p.pieces(mask, size=(4, 60), stretch=(1, 2.5))` keeps pieces of a mask by their form: a crumb is as long as wide, a
+bristle four times longer and more. `p.inside()`: px inside the outline.
 **By hand:** `p.ellipse(x, y, rx, ry, soft)` (`soft=1` is a pool that falls off from its centre),
-`p.shape([(x, y), ...], soft)`. A mask made from the untouched `p` stays put however you change `q`.
+`p.shape([(x, y), ...], soft)`, `p.fade((x, y), (x2, y2))` from 0 at the first point to 1 at the second. A mask made from the untouched `p` stays put however you change `q`.
 **Given:** `p.body` the animal, `p.ground` the rest, exact black in the result; `p.with_body(mask)` if the
 outline is wrong.
 **Fields:** `p.lum` (stops), `p.depth`, `p.chroma()` (0 is grey), `p.facing(from_deg, height)` (how squarely the
@@ -58,11 +62,15 @@ values, `field.whole(k)` the whole as an array, one sample per `k` px, `hand.fie
 | `calm(amount, size, mask)` | Quietens fine noise, keeps structure |
 | `clean(mask, reach, rim)` | Covers what the mask marks with what lies round it: crumbs by the hundred |
 | `heal(x, y, r, source=None)` | Covers one place with the surface beside it, texture too |
-| `mix(other, mask)` | Another picture (or program) where the mask is |
-| `own(fn, reach, mask)` | Your own: `fn(rgb, k)` gets linear light `(h, w, 3)` of a piece; `k` is px a sample; `reach` is how far it looks |
+| `mix(other, mask)` | Another picture, program or field of three channels (`hand.field(array, k)`) where the mask is |
+| `own(fn, reach, mask)` | Your own: `fn(rgb, k)` gets linear light `(h, w, 3)` of a piece; `k` is px a sample; `reach` is how far it looks. Medians, openings and counts need `sampling=2`, or every zoom shows another result |
 | `develop(exposure, contrast, white, glints, glint_colour)` | How light meets the screen: stops, slope, stops over sensor white that become white, the share of the screen kept for the light over white (0 to 0.3; more keeps glitter apart), how much colour the brightest light keeps (0 to 1) |
 
 ## Aim
+
+`p.want(mask, codes={5: 45, 50: 125, 95: 200, 99.9: 240}, hue=90)`: say how light a thing shall look on the screen, as
+percentile and code, and the light is moved until it does; the order of light in it stays. One `want` a material is
+a picture written as a table. Give the brightest light a row of its own, or glitter goes flat.
 
 State what must become true and let a solver find the settings:
 

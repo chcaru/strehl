@@ -636,14 +636,24 @@ class Pic:
         big = mask.grow(rim)
         free = ~big & s.stack.body
         L = s.rgb.point(lambda a: np.log2(np.maximum(a, EPS)))
+        near = (L * free).blur(reach).point(lambda a, n: a / np.maximum(n, 1e-3), free.blur(reach))
+        free = free * L.point(lambda a, m: np.exp(-np.clip((a - m) @ LUM / .5, 0, 4) ** 2)[..., None], near)   # glints and skirts do not count
         num, den = [(L * free).blur(q) for q in (reach, 3 * reach)], [free.blur(q) for q in (reach, 3 * reach)]
         fill = Field(lambda w: 2. ** ((num[0].at(w) + .02 * num[1].at(w)) / np.maximum(den[0].at(w) + .02 * den[1].at(w), 1e-4)))
         return s.mix(fill, big.blur(1) & s.stack.body, 'clean')
 
-    def own(s, fn, reach=0, mask=None):
+    def own(s, fn, reach=0, mask=None, sampling=None):
         """Your own operation: fn(rgb, k) gets linear light (h, w, 3) and k, the master px per sample; it gives the same
-        shape back. reach: how far, in px, it looks."""
+        shape back. reach: how far, in px, it looks. sampling: a median, an opening or counted pieces differ from one zoom to
+        the next; with sampling=2 fn always works at 2 px a sample and every zoom shows that same result."""
         def go(w):
+            if sampling and w.k > sampling:
+                m = w.k // sampling
+                a = go(Win(w.x, w.y, w.w, w.h, sampling))
+                return a.reshape(a.shape[0] // m, m, a.shape[1] // m, m, -1).mean((1, 3))
+            if sampling and w.k < sampling:
+                v = _aligned(w, reach, sampling)
+                return _fit(fn(s.rgb.at(v).copy(), sampling).astype(np.float32), v, w)
             v = w.pad(reach)
             a = s.rgb.at(v)
             return _fit(fn(a.copy(), w.k).astype(np.float32), v, w)
@@ -668,12 +678,12 @@ class Pic:
         w, h = size[0] / zoom, size[1] / zoom
         return at[0] - w / 2, at[1] - h / 2, w, h
 
-    def _view(s, at, zoom, size, f=None):
+    def _view(s, at, zoom, size, f=None, proof=False):
         x, y, w, h = s._box(at, zoom or 1, size)
         if zoom is None:
             zoom = min(size[0] / w, size[1] / h)
         k = 1
-        while k * 2 <= 1 / zoom * 1.25 and k < 32:
+        while k * 2 <= 1 / zoom * 1.25 and k < (2 if proof else 32):
             k *= 2
         win = Win(x, y, w, h, k)
         a = (f or s.shown).at(win)
@@ -683,21 +693,30 @@ class Pic:
         a = cv2.resize(a, o, interpolation=cv2.INTER_NEAREST if z >= 1 else cv2.INTER_AREA)
         return Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8)), win, zoom
 
-    def look(s, out, at=None, zoom=None, size=(1400, 1000), field=None, ruler=True):
+    def _stretched(s, field, at, zoom, size):
+        x, y, w, h = s._box(at, zoom or 1, size)
+        k = min(32, max(1, int(2 ** np.floor(np.log2(max(w / 500, h / 500, 1))))))
+        a = field.at(Win(x, y, w, h, k))
+        lo, hi = (0, 1) if a.min() >= 0 and a.max() <= 1.001 else np.percentile(a, [1, 99])
+        print('field shown from %.3g (black) to %.3g (white)' % (lo, hi))
+        return field.point(lambda v: np.clip((v - lo) / max(hi - lo, 1e-9), 0, 1) * 255)
+
+    def _over(s, mask):
+        return s.shown.point(lambda a, m: a * (1 - .65 * m) + np.array([255, 40, 30], np.float32) * .65 * m, mask)
+
+    def look(s, out, at=None, zoom=None, size=(1400, 1000), field=None, over=None, proof=False, ruler=True):
         """Writes a PNG. at: None the whole picture, (x, y) a centre, (x, y, w, h) a box. zoom: 1 is native, 4 shows each
-        px as 4 x 4. field: show a mask or Field in place of the picture (its own range is printed)."""
+        px as 4 x 4. field: show a mask or Field in place of the picture, stretched once for
+        the whole view (the range is printed). over: lay a mask in red over the picture.
+        proof: worked out at 2 px a sample as the plate is, then made small. Slower and true: a mask by light or glints, worked out
+        at 8 px, makes the small whole picture harder than the plate."""
         t = time.perf_counter()
         f = None
         if field is not None:
-            q = field
-
-            def fn(w):
-                a = q.at(w)
-                lo, hi = (0, 1) if a.min() >= 0 and a.max() <= 1.001 else np.percentile(a, [1, 99])
-                print('field shown from %.3g (black) to %.3g (white)' % (lo, hi))
-                return np.clip((a - lo) / max(hi - lo, 1e-9), 0, 1) * 255
-            f = Field(fn)
-        im, win, z = s._view(at, zoom, size, f)
+            f = s._stretched(field, at, zoom, size)
+        if over is not None:
+            f = s._over(over)
+        im, win, z = s._view(at, zoom, size, f, proof)
         if ruler:
             im = _ruler(im, win, z)
         im.save(out)
@@ -734,6 +753,37 @@ class Pic:
                 b = (s.lum.blur(z / 4) - s.lum.blur(z)).at(win)[..., 0]
                 r['contrast_by_size_stops'][z] = round(float(np.sqrt((b[i] ** 2).mean())), 3)
         return r
+
+    def pieces(s, mask, size=(0, 1e9), stretch=(1, 1e9), k=2):
+        """The separate pieces of a mask by their own form, as a mask: size is the side of a square of the same area in px,
+        stretch how many times longer than wide: a crumb is 1 to 2, a bristle over 4."""
+        W, H = s.stack.size
+        m = (mask.whole(k)[..., 0] > .5).astype(np.uint8)
+        n, lab, st, ce = cv2.connectedComponentsWithStats(m)
+        Y, X = np.nonzero(m)
+        i, c = lab[Y, X], np.maximum(np.bincount(lab[Y, X], minlength=n), 1)
+        x, y = X - ce[i, 0], Y - ce[i, 1]
+        a, b, d = (np.bincount(i, v, n) / c for v in (x * x, y * y, x * y))
+        r = np.sqrt((a - b) ** 2 / 4 + d * d)
+        lon = np.sqrt(((a + b) / 2 + r + 1 / 12) / np.maximum((a + b) / 2 - r + 1 / 12, 1 / 12))
+        side = np.sqrt(st[:, 4]) * k
+        ok = (side >= size[0]) & (side <= size[1]) & (lon >= stretch[0]) & (lon <= stretch[1])
+        ok[0] = False
+        print('%d of %d pieces kept' % (ok.sum(), n - 1))
+        return field(ok[lab].astype(np.float32), k) & mask
+
+    def inside(s, k=8):
+        """A Field: how many px inside the outline of the animal a place lies."""
+        return field(cv2.distanceTransform((s.body.whole(k)[..., 0] > .5).astype(np.uint8), cv2.DIST_L2, 5) * k, k)
+
+    def fade(s, a, b):
+        """A mask that grows evenly from 0 at the point a to 1 at the point b."""
+        d = np.array(b, float) - a
+
+        def fn(w):
+            Y, X = np.mgrid[:w.shape[0], :w.shape[1]] * w.k
+            return np.clip(((X + w.x - a[0]) * d[0] + (Y + w.y - a[1]) * d[1]) / (d @ d), 0, 1).astype(np.float32)[..., None]
+        return Field(fn, 'fade')
 
     def places(s, mask, n=20, k=4, smallest=0):
         """The separate pieces of a mask, largest first: [{x, y, size, light}]."""
@@ -848,18 +898,22 @@ def _ruler(im, win, z):
 
 
 def sheet(pics, out, at=(None,), zoom=None, size=(460, 340)):
-    """Variants side by side: pics [(name, Pic), ...] are the columns, at a list of places the rows."""
+    """Side by side: pics [(name, Pic or mask), ...] are the columns, places the rows. A place (x, y) is shown at zoom, a box
+    (x, y, w, h) is fitted into size. A mask is laid in red over the first picture."""
     t = time.perf_counter()
-    rows = [[p._view(q, zoom if q is not None else None, size)[0] for _, p in pics] for q in at]
+    first = next(p for _, p in pics if isinstance(p, Pic))
+    show = [(p, None) if isinstance(p, Pic) else (first, first._over(p)) for _, p in pics]
+    rows = [[p._view(q, zoom if q is not None and len(q) == 2 else None, size, f)[0] for p, f in show] for q in at]
     cw, ch = max(i.width for r in rows for i in r), [max(i.height for i in r) for r in rows]
-    S = Image.new('RGB', ((cw + 6) * len(pics), sum(ch) + 20 + 6 * len(rows)), (40, 40, 40))
+    S = Image.new('RGB', ((cw + 6) * len(pics), 20 + sum(ch) + 20 * len(rows)), (40, 40, 40))
     d, y = ImageDraw.Draw(S), 20
     for j, (n, _) in enumerate(pics):
         d.text((j * (cw + 6) + 3, 3), n, (255, 255, 255), _font(13))
-    for r, h in zip(rows, ch):
+    for r, h, q in zip(rows, ch, at):
         for j, i in enumerate(r):
             S.paste(i, (j * (cw + 6), y))
-        y += h + 6
+        d.text((3, y + h + 2), 'whole' if q is None else ('round ' if len(q) == 2 else 'box ') + ', '.join('%d' % v for v in q), (200, 200, 200), _font(12))
+        y += h + 20
     S.save(out)
     print('%s %d x %d  %.2f s' % (out, S.width, S.height, time.perf_counter() - t))
     return out
