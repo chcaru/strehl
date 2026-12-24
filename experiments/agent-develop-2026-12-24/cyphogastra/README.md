@@ -287,7 +287,7 @@ again in the mended mix, in both masters and at full size, before anything was c
 | 5 The flat square, (3485, 3300) | No. Light and detail there are the crossed capture's | Untouched. The same kind |
 
 The hem was not only haze: under it the old outline had also cut into true dark skin. MEASURED: 6,826 px taken off, 10,579 px
-given back. Outside the four mended places one pixel differs, by one step of 255 (`masks/mended-2-changes.png`: red off, green
+given back. Outside the four mended places only one pixel moved by more than one step of 255 (`masks/mended-2-changes.png`: red off, green
 back, violet drawn). A search for other bites (`bites.py`, 68 notches, the 22 likeliest looked at) found none like the knee.
 Left: the dark underside of the right hind thigh by the rim is still cut short, and one loose fibre off the left rim is gone.
 C finished keeps all five faults: its file is as it was chosen. Files: `crossed-mix-mended-2-2400.jpg`, full size in the lane's
