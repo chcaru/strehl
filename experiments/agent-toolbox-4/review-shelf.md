@@ -147,3 +147,44 @@ carries the shelf; who makes the signature.
 - Which tools `shelf(w)` can truly run was read from cards. The times of `strikes`, `parts` and `pure` on a
   window are known to nobody.
 - Whether reading the code at the repository's door can be kept up. It is a person's time.
+
+## Second look (head 555de9426, 720 lines)
+
+**Verdict: FIT AFTER EIGHT SMALL SENTENCES.** None changes the design. Lines are of the new text.
+
+**The twenty changes.** Made: 2, 3, 5, 6, 7, 8, 9, 11, 13, 15, 16, 18, 19, 20. Met in other words: 1 (another
+tool in the example), 4 (the two doors say it), 10 (the claim is gone), 12, 14 (the built engine stands in
+`tool-card.md` 55). Not made: the order in 17, by the root's ruling; its dependencies are in (692).
+
+**Would it be opened, and added to?** Opened: yes, as far as my finding reaches. The first page now names
+`shelf`, `use` and `put`, `shelf()` stands before the first look, and `w.why`, `look` and `offer` point to it.
+Added to: likely, since `offer` ends with the `put`. But no build step owns those pointers, and no test asks for
+a `put` (change 8).
+
+**The printed search.** The first two lines are what the search returns. The third is a tie: `strikes` 2.55
+against `fade-to-white` 2.52, and the other way round by a hair in `find.py` as committed (MEASURED). My review
+named one of the two without saying so.
+
+**What the revision broke.** The new rule "a tool whose harm fits comes last" was my suggestion taken one step
+further. I tried it on the 21 complaints that have a fitting card (MEASURED, my own cards again):
+
+| Rule | Right card in the first three | "mirrors turn pale like plaster" finds first |
+| --- | --- | --- |
+| harms searched, no demotion | 16 | the tool that did the harm |
+| any match in the harm goes last | **6** | a tool that has nothing to do with it |
+| last only if the harm fits *better* than the answer | **17** | the cure |
+
+**Exact changes**
+
+1. **578** and **`tool-card.md` 106:** "Such a tool comes last" becomes "When its harm fits your words better than
+   its answer does, a tool comes last". In 106 the same condition in place of "whose *harm* fits the words".
+2. **574:** `strikes      carried.` becomes `strikes      helps some.`, as its card says (`tool-card.md` 85).
+3. **593** and **`tool-card.md` 109:** 246 switches do not go on a page of 60 lines. "Every engine switch that
+   changes pixels is found by the search too; the page itself names only `S.switches`."
+4. **120**, add the comment `# it asks for two points on the seam first`. The program turns on two typed points.
+5. **`tool-card.md` 78:** the file is `D/cyphogastra/code/looks.py`; `light_map.py` only draws the map as a figure.
+6. **`tool-card.md` 92:** `even-planes` is not "a patch taken from two far planes". It is "Scratches on a black
+   shell, lost in the glare of a bright ridge beside them": each plane's own glare is evened before the merge.
+7. **`tool-card.md` 70 to 97:** the printed search names `things-tree`; add its row (`material/tree.py`, round 3).
+   `lantern` is "failed", which is no state: "new; helped no animal".
+8. **685:** add to the step "the pointers in `look`, `w.why` and `offer`", and to its test "and puts one back".
