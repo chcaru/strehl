@@ -2,7 +2,7 @@
 
 One lens of the last round wrote sixty wishes to break the design: things agents did, things the owner asked for,
 and things nobody has tried. Against the third round's text it found 18 served, 30 half served and 12 not at all.
-Against this design, as first printed, it counted 46 served, 14 by half, none not at all (ARGUED). The half ones are
+Against this design it counts 53 served, 7 by half, none not at all (ARGUED). The half ones are
 listed at the end, with what is missing.
 Here is each one with its way in [the final design](../2026-12-agent-toolbox-4.md).
 
@@ -39,7 +39,7 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 | 18 | Leave three planes out, the animal moved there | `fold(S, planes=[...])` | S1, tonight by a copied folder |
 | 19 | Move plane 57 by half a pixel | `field(S, 'placement', mine)` | tonight, by the text file |
 | 20 | Bend the planes: the antenna swayed | bend the placed planes, hand them back | S3 on a window, S4 |
-| 21 | A clamp of my own for the pits | a rule with `range`; or `field(S, 'sum', my_function)` | S3, S4 |
+| 21 | A clamp of my own for the pits | a rule with `bounds`; or `field(S, 'sum', my_function)` | S3, S4 |
 | 22 | The haze switch on the wing cases, today's merge on the legs | any switch with `inside=` | S4; two masters and a mask tonight |
 | 23 | Glint layer off in the eyes, stronger in one mirror | the same; the glint layer as a step with `inside=` | S6; two masters tonight |
 | 24 | Restore only the legs, or restore *my* picture | `field(S, 'merged', mine)`, `inside=` | S4 |
@@ -109,12 +109,12 @@ result back. That a way is written here is a design, not a proof: hardly any of 
 
 | Wish | What is missing |
 | --- | --- |
-| 12, 43 HDR; 50 paper | An agent can write HDR and cannot see it. A proof for paper is on nobody's list yet |
-| 20 | A bend of single hairs that swayed has never been shown to help. Handing back all planes of a whole picture waits for S4 |
-| 21, 24, 27 | The restoration needs two half-merges. A function that Strehl runs three times is the cure on paper, untried |
-| 23 | The glint layer lies outside the window, so this waits for the last step of the stack's track |
-| 25, 57 | One capture laid on the other, and one choice of planes for both, are not built. Several lamps in one stack come later |
-| 31, 51 | They have a way and no good result yet |
-| 47, 48 | They have a step now, M4, near the end of the order for one builder |
-| 56 | New shots join a stack as a named set in S4. By hand tonight: a new folder with both |
+| 12 | An agent can write HDR and cannot see it |
+| 24, 27 | The restoration needs two half-merges. A function that Strehl runs three times is the cure on paper, untried |
+| 31 | It has a way and no good result yet |
+| 50 | A proof for paper is on nobody's list yet |
+| 57 | Several lamps in one stack come later |
 | 60 | An unproven line in *every* new recipe would be a default by habit. So the agent decides for each photograph |
+
+Served, and still far off or untried: 20 and 23 (a bend of the planes, the glint layer as a step), 25 and 56 (a
+second capture and new shots, in S4), 47 and 48 (by hand, in M4), 51 (a stereo pair).

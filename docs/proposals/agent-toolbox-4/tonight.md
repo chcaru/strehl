@@ -21,7 +21,7 @@ way for each with what is there. `D` is `experiments/agent-develop-2026-12-24`, 
 | --- | --- |
 | `stack(name)` | Ask where the masters, the captures and the PC's lock lie. Beside a good master stands a note of what it was made with |
 | `renders` | List the masters in the stack's folders, read the notes, cut the same bright place from each |
-| `field(S, 'master')` | `tifffile.memmap('master.tiff', mode='r')`: rows, columns, 3 colours; 32-bit float, light in proportion. Values over 1 and under 0 are real: -4.2 to 30.9 on three masters |
+| `field(S, 'master')` | `tifffile.memmap('master.tiff', mode='r')`: rows, columns, 3 colours; 32-bit float, light in proportion. Values over 1 and under 0 are real: -8.3 to 58.6 on one master of each animal |
 | `field(S, 'depth')` | `<photo>.depth.tif`, if the stack ran with `STREHL_DEPTH_MAP=on`. One cell for 16 x 16 px, on its side. The first page is the plane's number, the second how sure it is. Rubbish off the animal and along the rims of the legs |
 | `lost` | Decode the sharpest shot with any RAW reader, cut the place from it and from the master, put both under one light and one scale. Two minutes. Do it before you look for a cause |
 | `develop(S, layers=False)` | `strehl develop master.tiff --recipe D/cyphogastra/bar-recipe.json --seed-ground-key --out plain.tiff`. The option says recipe; the file is what the design calls *settings*, here the Cyphogastra's. It never writes over an older file |

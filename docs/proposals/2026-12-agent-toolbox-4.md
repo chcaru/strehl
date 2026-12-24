@@ -1,7 +1,6 @@
 # Agent toolbox 4: the final design
 
-**Status:** Proposal of 2026-12-24, reviewed six times and revised. The text to build from once the owner says
-yes.
+**Status:** Proposal of 2026-12-24, reviewed six times and revised. The text to build from after the owner's yes.
 **Replaces** toolbox 3, [Part one](2026-12-agent-toolbox-3.md) and [Part two](2026-12-agent-toolbox-3-part-two.md).
 **What exists: none of the calls below is on main.** Two prototypes lie on branches and join main only after the
 owner's yes: `window` with its `fold`, and the recipe. The text speaks as if all were built. Nothing was rendered
@@ -33,10 +32,10 @@ figures, and what was checked](agent-toolbox-4/evidence.md).
 limits set beforehand.* So the agent does not ask before it changes a picture, a merge or a line of Strehl's own
 code for this photograph. Seven guards stand where undo ends (section 11). Nothing else is forbidden.
 
-**Three stations of equal weight:** the *stage*, the *stack* and the *picture*. An agent is as free at each. A
-fault goes back to where it was made: a claw without light to the stage, a flat pit to the stack, a dull mirror to
-the curve. **Code is the floor:** everything is handed out as plain arrays and taken back at the same door. No
-tool ever returns less than the array.
+**Three stations of equal weight:** the *stage*, the *stack* and the *picture*.  A fault goes back to where it was
+made: a claw without light to the stage, a flat pit to the stack, a dull mirror to the curve. **Code is the
+floor:** everything is handed out as plain arrays and taken back at the same door. No tool ever returns less than
+the array: a call that shows something also hands back the arrays it showed.
 
 ## 2. What the best pictures needed
 
@@ -58,7 +57,7 @@ its agent called "the one to offer". *Toned, 0.14 % drawn.*
 ![The Cyphogastra, the chosen finished version](../../experiments/agent-develop-2026-12-24/cyphogastra/c-finished-2400.jpg)
 
 **The Cyphogastra, "C finished".** *What you see:* two wing cases in equal light, rose that stays rose. *What it
-needed:* a map that lays one half towards the other, a new treatment of colour, 56 places cleaned. *Toned, 1.27 %
+needed:* a map that lays one half towards the other, new treatment of colour, 56 places cleaned. *Toned, 1.27 %
 drawn.*
 
 **What they teach** (figures MEASURED on the records' pictures, faults sorted by hand).
@@ -99,25 +98,30 @@ pit = (3970, 3936)                               # it looks flat
 lost(S, pit)                                     # in the shots? in the master? Both, side by side
 w = window(S, at=pit)                            # in the shots only: open the place
 look(w.planes, at=pit, stops=6)                  # walk the whole run. Plane 114 shows grain
-a = fold(w)                                      # the merge as it is
+a = fold(w)                                      # the merge as it is, here without the haze switch
 b = fold(w, without='clamp')                     # its last step out: the floor of the pit falls to black
-look([w.planes[114], a, b, a.written_by], at=pit, stops=6)    # the lower clamp wrote 94 % of this pit
-near = median_filter(field(S, 'winner')[4], 65)  # the plane that the coarse sizes lean to, here
-c = fold(w, rule='pits.wgsl', near=near)         # a rule of your own: section 7 has its text
-d = fold(w, rule='pits.wgsl', near=near, placebo=24)          # the same, 24 planes off: it must be worse
-look([a, c, d], at=pit, stops=6)
-fold(S, rule='pits.wgsl', near=near, why='the pits keep their grain')      # the whole stack: now it is a step
+look([w.planes[114], a, b, a.written_by], at=pit, stops=6)    # how much did the lower clamp write? 94 %
+def leading(winner):                             # which plane does the fifth size of detail lean to, for 32 x 32 px?
+    return median_filter(winner[4][::32, ::32], 3).repeat(32, 0).repeat(32, 1)
+h = fold(w, haze='relative-contrast')            # under this switch it leans to plane 112; without it to 139, far off
+pits = dict(haze='relative-contrast', rule='pits.wgsl', near=leading(h.winner))      # a rule of your own: section 7
+c = fold(w, **pits)
+d = fold(w, **pits, placebo=24)                  # a control: 24 planes off must fail
+look([a, h, c, d], at=pit, stops=6)
+fold(S, haze='relative-contrast', why='the right planes lead')             # the whole stack: a step, one render
+fold(S, rule='pits.wgsl', near=leading(field(S, 'winner')), why='the pits keep their grain')         # one more
+layer(S, use('ground'), name='black ground')     # a tool from the shelf: off the animal, exactly black
+keep(S, 'base')                                  # every version grows from here
 
 def skin(p):                                     # your own code: one place, with its margin
     usual = p.once('usual', numpy.median)        # one number, measured once over the whole animal
     return p.light * numpy.clip(p.light / usual, 0.25, 1) ** 0.5     # dark skin deeper, bright light kept
 look([plain, skin], at=[(3168, 6575), 'whole'])  # the same code at one place and on the whole
 layer(S, skin, name='deeper skin')               # into Develop, with a switch
-layer(S, use('ground'), name='black ground')     # a tool from the shelf: off the animal, exactly black
 keep(S, 'deep')                                  # a name for this version; undo(S) takes your last step back
 
-T = stack('cyphogastra', version='plain')        # begin again from a kept version
-layer(T, use('light-map'), name='even halves')
+T = stack('cyphogastra', version='base')         # begin again from a kept version
+layer(T, use('light-map'), name='even halves')   # it asks for two points on the seam first
 keep(T, 'even')
 offer(S, ['plain', 'deep', 'even'], ask='Which would you keep?')           # one frame for all of them
 develop(S, version='deep', out='deep.tiff')      # a file: 8 or 16 bits, or HDR
@@ -130,7 +134,7 @@ No shot shows it: `ask` for one, or `draw` it. Look at the shots before you say 
 Python over the arrays, as a rule inside the merge, or in Strehl's own source.
 
 **What has fooled others.**
-- A sheet of small pictures hides differences. Make variants at least 5 codes of 255 apart.
+- A sheet of small pictures hides differences.
 - Every dust finder so far also took hairs, pits or an eye. Look at the mask before you use it.
 - Light evened too far kills the form. An agent evened 868 pits; its number rose, and the sparkle died.
 - "It is soft" is not "the merge lost it". `lost` answers in a minute, before you search for a cause.
@@ -164,11 +168,11 @@ far it is proven; `S.steps` every step that `without=` can take out.
 
 **One meaning for each noun.** A *shot* is one exposure, a *plane* one focus position, a *stack* all planes of one
 capture. A *photograph* is a stack and everything done with it. The *master* is the finished merge, in linear
-light; a *picture* is developed. The *plain picture* is Strehl's own, with no step of yours. A *step* is one thing
-done between shots and picture, and can be switched on and off. An *engine switch* is a setting of Strehl's merge.
-A *rule* is an agent's few lines inside the merge, a *layer* its step in the picture. A *tool* is any of these
-with a card. The *recipe* lists a photograph's steps; the *history* says how the list came about. An *author* is a
-person or an agent.
+light; a *picture* is developed. The *plain picture* is Strehl's own, with no step of yours, in the merge or after
+it. A *step* is one thing done between shots and picture, and can be switched on and off. An *engine switch* is a
+setting of Strehl's merge. A *rule* is an agent's few lines inside the merge, a *layer* its step in the picture. A
+*tool* is any of these with a card. The *recipe* lists a photograph's steps; the *history* says how the list came
+about. An *author* is a person or an agent.
 
 **Six words of the engine.** The *clamp*: no place may end darker than its darkest plane or brighter than its
 brightest. The *haze switch*: blurred light from other planes no longer veils dark skin. *Strikes*: lone bright
@@ -176,9 +180,8 @@ dots in one shot. The *glint layer*: the brightest sparkles, laid in after the m
 lens's own blur, taken back after that. *Cleared*: checked on the graphics card and the processor.
 
 **A mask says where.** It is an array from 0 to 1, or a list of points round a part. Give the part a name and it
-stays: `claw = field(S, 'claw', [(5870, 5480), (6120, 5520), (6080, 5790)])` closes the points and gives them a
-soft edge of 8 px. A brush in Develop makes the same thing. Lay it over the picture before you use it: `look(S,
-over=claw)`.
+stays: `claw = field(S, 'claw', [(5860, 5440), (6110, 5440), (6110, 5740), (5860, 5740)])` closes the points and
+gives them a soft edge of 8 px. A brush in Develop makes the same thing. Look at it first: `look(S, over=claw)`.
 
 ### One address
 
@@ -197,7 +200,7 @@ converted places by hand, and typed an outline 250 px off.
 ```python
 look([plain, 'deep', 'even'], at=[(3168, 6575), 'whole'], zoom=(1, 4), stops=5)
 look(skin, at=(3168, 6575))            # your own function, run at this place only, at full size
-look(fold(S), beside=S)                # what moved: how many pixels, and the twelve worst places
+look(S, beside='plain')                # what moved: how many pixels, and the twelve worst places
 ```
 
 - **`look` takes any number of sides**, in one frame, at one scale, under one lift. `stops=5` lifts dark skin
@@ -205,27 +208,28 @@ look(fold(S), beside=S)                # what moved: how many pixels, and the tw
 - **Under each side stand** its name, its age, what made it, its colour ratios, and "nothing changed here" when
   nothing did. Colour told one lane what light did not: a fill at red to green 0.43, where its planes read 0.67 to
   0.80 (MEASURED).
-- **Your own code runs at a place exactly as it will on the whole.** All three agents wrote that first.
+- **Your own code runs at a place exactly as it will on the whole.**
 - **Each look names its kind.** *True*: the pixels of the export. *Quick*: from a small copy. *Merge*: from a
   window, before the glint layer, the restoration and the tone.
 - **`at='grid'` is the default of every tool that judges.** Five places picked by hand agreed with the one who
   picked them; 734 picked by a grid gave wins, losses and the worst fall (MEASURED).
 
 **`renders` comes before the first look.** One agent developed a whole picture from a master with soft glints,
-since nothing in its folder said that a layer had been off. [This
+since nothing said that a layer had been off. [This
 sheet](../../experiments/agent-develop-2026-12-24/scarab/pictures/renders-3x.png) settled it at one glance.
-`renders(S)` shows the same three bright places from every render, with its switches. Where nobody knows, it says
-**MADE HOW: UNKNOWN**.
+`renders(S)` shows the same three bright places from every render, with its switches, or **MADE HOW: UNKNOWN**.
 
 **`lost` comes before any search for a cause.** The Cyphogastra's claw shows in the master as a few broken dots.
-Three agents and their leader read that as "lost after the capture", and more planes were already ordered. Then
-somebody laid the sharpest shot beside the master:
+Two agents read that as "out of focus", then their leader as "lost after the capture", and more planes were held
+ready. Then somebody laid the sharpest shot beside the master:
 
 ![One claw: the sharpest shot, the master, the plain picture, the finished one](../../experiments/agent-toolbox-4/claw-same.png)
 
-They agree at 0.97, and a blurred shot of the same claw at 0.42 (MEASURED, one animal, half size). The claw is in
-focus. It is black, and no light falls on its edge. *In both* sends you to the stage or the curve, *in the shots
-only* to the merge, *in neither* to a new shot.
+In fine detail they agree at 0.65, and a blurred shot of the same claw at 0.14 (MEASURED, one animal, half size).
+So `lost` compares fine detail, and leaves slight blur to an eye. The claw is in focus. It is black, and no light
+falls on its edge. Under crossed light its hook stands there whole and sharp (MEASURED, lane `qf-c27`): it lacked
+light, not planes. *In both* sends you to the stage or the curve, *in the shots only* to the merge, *in neither*
+to a new shot.
 
 **`window` opens a place.**
 
@@ -239,11 +243,12 @@ w.why(*pit)                            # in words, step by step, from the shots 
 > fell below every plane, so the lower clamp wrote the darkest plane's value: a flat fill. Your layer "deeper
 > skin": 0.4 stops down. *On the shelf: flat patches in dark skin, `haze`.*
 
-- **It works as a prototype.** On the black beetle a place of 800 px was merged again in 2.1 s on the graphics
-  card and 5.5 s on the processor, against 108 and 121 s for that stack's whole renders on the same busy PC. On
-  the place it lay within 0.04 sensor steps of the whole render; card and processor differed in 0 of 11.7 million
-  values (MEASURED by its author, one animal). *Untried:* a second animal, and the haze switch, which all three
-  best masters carry. *Missing:* `shots`, `why`, `written_by`, and all that happens after the merge.
+- **Where was it lost?** Sharp in `w.shots` and soft in `w.planes`: the placement. Sharp in `w.planes` and soft in
+  `fold(w)`: the merge. Sharp there and soft in the master: what comes after it.
+- **It works as a prototype.** On the black beetle a place of 800 px was merged again in 2.1 s, against 108 s and
+  more for that stack's whole renders on the same busy PC, and lay within 0.04 sensor steps of them (MEASURED by
+  its author, one animal). *Untried:* a second animal, and the haze switch, which all three best masters carry.
+  *Missing:* `shots`, `why`, `written_by`, and all that happens after the merge.
 - **Cost:** the first window of a place needs one whole render and about 4 GB of disk. Keep it and use it again.
 
 ## 6. Every step is open both ways
@@ -257,7 +262,7 @@ w.why(*pit)                            # in words, step by step, from the shots 
 | `placement` | how each plane is laid on the others | plane 57 moved by half a pixel; another capture laid on this one | today | today |
 | `planes`, `noise` | each plane, laid in its place | planes relit, cleaned, or with a hair planted to test the merge | S1 | S3, whole S4 |
 | `weights`, `winner` | how much each plane counts, at each size of detail | any measure of focus, in any language | S1 | S3, whole S4 |
-| `sum` | the merge before its last clamp | a clamp of its own | S3 | S4 |
+| `sum` | the merge before its last clamp | a clamp of its own | S3 | S3, whole S4 |
 | `merged` | the merge before glint layer and restoration | a merge of its own | S1 | S4 |
 | `glints`, `restored` | those two steps, each by itself | stronger in one mirror, none in the eyes | S6 | S6 |
 | `master` | the finished merge | anything | today | today |
@@ -267,8 +272,7 @@ w.why(*pit)                            # in words, step by step, from the shots 
 *Today* means a file, read or written by hand (VERIFIED). The other words are steps of section 15.
 
 **The slow door comes with the window (S1).** `field(S, 'planes')` gives the planes of the whole picture, tile
-after tile, each laid in its place. So any merge that anybody can think of can be written, the single sharpest
-plane too:
+after tile, each laid in its place. So any merge can be written, the single sharpest plane too:
 
 ```python
 def brightest(planes):                           # called for one tile after another
@@ -280,8 +284,10 @@ field(S, 'merged', brightest)
 ```
 
 `AGENTS.md` forbids holding all placed planes at once, and a merge by the single sharpest plane. Both bans bind
-the engine that everybody gets, and not a photograph. How slow this door is, nobody has measured. For one place,
-`fold(w, planes=mine)` or `weights=mine` does the same in seconds.
+the engine that everybody gets, and not a photograph. This door needs about 56 GB of disk for 131 planes, kept as
+a window keeps them, or it reads all shots again for each row of tiles (DERIVED). How slow it is, nobody has
+measured. Until S4 such a merge goes back in as a `master`, which works today, without glint layer and
+restoration. For one place, `fold(w, planes=mine)` or `weights=mine` does the same in seconds.
 
 **What a door costs, honestly.** Anything handed in before `master` costs one whole render, because the glint
 layer needs sums that are made while the planes pass. **An array at `sum` or `merged` breaks the restoration.** It
@@ -291,7 +297,7 @@ That is the cure on paper; nobody has tried it.
 
 **Every array says what it holds:** `.colours` (the camera's own up to `merged`, in counts above black; the
 picture's after it), `.white`, `.noise`, and `.made_by`. A plane made six times brighter has six times the noise,
-so hand its noise back too. A judge reads `.made_by`, and refuses to score what it helped to choose.
+so hand its noise back too. A judge reads `.made_by`, and says so beside the score when it helped to choose.
 
 ## 7. Change the merge
 
@@ -299,19 +305,18 @@ so hand its noise back too. A judge reads `.made_by`, and refuses to score what 
 fold(w, haze='relative-contrast')                     # this photograph's recipe, plus one engine switch
 fold(w, without='clamp')                              # one step left out
 fold(w, [r1, r2, r3])                                 # many tries, one sheet; a try is a dict of such words
-fold(S, planes=range(82, 91), inside=claw)            # these planes only, in one part of the animal
+fold(S, planes=range(40, 91), inside=left_eye)        # these planes only, in one part of the animal
 fold(S, recipe='green-scarab')                        # begin from another animal's merge
 ```
 
 A window answers in seconds, a whole stack in one to two minutes. An engine switch adds to the photograph's own
-recipe; `recipe=` replaces it. What acts before the merge, such as the strike rejection, needs a new window, and
-what acts after it a whole render. `fold` says so.
+recipe; `recipe=` replaces it. What acts before the merge needs a new window, and what acts after it a whole
+render. `fold` says so.
 
-**A rule** is a few lines that run inside the merge, on the graphics card, on every plane as it passes. The one
-for the pits:
+**A rule** is a few lines run inside the merge, on the graphics card, on every plane as it passes. For the pits:
 
 ```wgsl
-fn range(h: Here) -> vec2f {                     // may this plane set the lowest, the highest value here?
+fn bounds(h: Here) -> vec2f {                    // may this plane set the lowest, the highest value here?
     let off = abs(f32(h.plane) - field(NEAR, h));     // NEAR is the array `near` that the call handed in
     return vec2f(step(off, 4.0), 1.0);           // only planes near the leading one may set the floor
 }
@@ -319,13 +324,14 @@ fn range(h: Here) -> vec2f {                     // may this plane set the lowes
 
 `h` is the place: its plane, `x`, `y`, and size of detail. `field(NAME, h)` reads an array there. A rule may have
 four functions, each optional: `give` changes a plane's light before it is mixed; `vote` says how much a plane
-counts; `share` says who fills in where nothing is sharp; `range` says which planes bound the result.
-**`placebo=24`** runs the same rule with its arrays read 24 planes away: if that helps as much, the rule was not
-the cause.
+counts; `share` says who fills in where nothing is sharp; `bounds` says which planes may set the lowest and the
+highest value. **`placebo=24`** runs the same rule, but tells it that every plane is the one 24 further on: if
+that helps as much, the rule was not the cause.
 
 In a replay outside the engine it raised the grain kept in three pits from 0.47, 0.44 and 0.54 to 0.64, 0.66 and
-0.71; 24 planes off it left 0.08 at most (MEASURED by its lane, not reviewed). The other three functions ran on
-whole stacks in a scratch copy of the engine, and made [focus a choice](agent-toolbox-3/gallery/focus-chosen.jpg).
+0.71, with an array read from the fold under the haze switch; 24 planes off it left 0.08 at most (MEASURED by its
+lane, not reviewed). The other three functions ran on whole stacks in a scratch copy of the engine, and made
+[focus a choice](agent-toolbox-3/gallery/focus-chosen.jpg).
 
 **The first thing to mend: your rule and the engine's haze switch exclude each other today** (VERIFIED). All three
 best masters carry that switch, so the strongest way into the merge is shut for exactly the best pictures. The
@@ -350,12 +356,12 @@ plane", and a switch, *installed* or *changed*, side by side. **To undo it** you
 master is kept, so that is a swap.
 
 - **Three conditions.** It has a cache folder of its own, since today's placement maps and lens fits are shared,
-  not keyed on the program, and would reach your other pictures (VERIFIED). It renders this photograph and nothing
-  else. The built program never leaves your house, because of the decoder's licence; the change may, as text.
+  not keyed on the program, and would reach your other pictures (VERIFIED). It renders only a photograph whose
+  recipe names it. The built program never leaves your house, because of the decoder's licence; its text may.
 - **What the recipe keeps:** the commit it began from, the change as text, and the built program by its
-  fingerprint. The text alone is not enough: of 15 engine patches of this round 7 no longer fitted main one to six
-  days later (MEASURED).
-- **On a window that another engine filled** a change of placement, decoding or noise does not show. The look says
+  fingerprint. The text alone is not enough: 7 of 15 engine patches no longer fitted main within six days
+  (MEASURED).
+- **On a window that another engine filled** a change of placement, decoding or noise does not show; the look says
   so.
 - **Cost:** about 5 minutes a build, 8 for the first, 18 GB while you work (MEASURED, busy PC), and one render. A
   changed merge gives a new master; a changed Develop gives its picture, and that comes in as a layer.
@@ -366,7 +372,7 @@ master is kept, so that is a swap.
 
 ```python
 parts = use('parts')                             # from the shelf: level, shapes and grain, edges kept
-mirrors = field(S, 'mirrors', [(2300, 5200), (3400, 5100), (3500, 6900), (2500, 7000)])
+mirrors = field(S, 'mirrors', [(2300, 5200), (3150, 5120), (3150, 6950), (2500, 7000)])
 def calm(p, ceiling):                            # mirrors keep their relief and stop burning
     level, shapes, grain = parts(p.light)
     return parts.join(numpy.minimum(level, ceiling), shapes, grain)
@@ -416,16 +422,14 @@ draw(S, end, by=model('any image model', 'the end of a jewel beetle'), grain=S)
   maker. What you are offered always includes the picture without the drawn part.
 - **Where to take it from, best first:** another plane (then it is *chosen*, and not drawn at all); a new shot,
   while the animal stands; its other side; another stack; skin from near by; a model for the *form* with the
-  animal's own grain on it; a model for all of it. All are allowed. An online model sees the crop, so that leaves
-  the house and asks.
+  animal's own grain on it; a model for all of it. All are allowed. An online model sees the crop, so it asks.
 - **The fair first trial has a known answer:** cover the Cyphogastra's whole front claw, draw it from another claw
   and by a model, and lay both beside the captured one. Nobody has done it. The one outside model that was tried
-  drew some other dragonfly's wing. The first real use is the black beetle's end, which the frame cut off.
+  drew some other dragonfly's wing. Its first real use is the black beetle's cut end.
 
 ## 9. The stage
 
-8 of the 24 faults were made before the first long capture. No program can win back what was not captured. It can
-only hide it.
+8 of the 24 faults were made before the long capture. No program can win back what was not captured.
 
 ```python
 p = peek('new beetle')                           # a few single shots through the depth, at three exposures
@@ -436,18 +440,18 @@ ask('a white card at its right side', shows=p.picture, buys='relief on the right
     test='one plane, with and without', costs='a minute of your hand', instead='I even the light; the relief stays flat')
 ```
 
-By hand it has worked: three shots showed the black beetle far too dark, and a turn of the polariser and a wider
-view together took its middle tones from 62 to 317 electrons (MEASURED).
+By hand it has worked: three shots showed the black beetle far too dark. The polariser and a wider view took its
+middle tones from 62 to 317 electrons (MEASURED).
 
 **`asks(S)` is the short list of what a shot could still mend.** It is shown when the next session is planned and
 before the pin moves. **A row first says what the shots show there**, so `lost` comes before `ask`. The claw
-taught both halves. The first plan after it forgot the claw, and the second asked for more planes, which would
-have been shot for nothing. The claw wants light on its edge.
+taught both halves. The first plan after it forgot the claw. The second held more planes ready, which would have
+been shot for nothing. The claw wants light on its edge.
 
 **Captured light before computed light.** Two captures of one animal, one with glare and one without, can be mixed
 by place: two masters on one placement tonight, with plain arrays and a mask. Later `field(b, 'placement',
 onto=S)` lays one capture on the other, and `weights=` lets one choice of planes serve both, without seams. Such a
-pair is being captured; that it helps is UNVERIFIED.
+pair has been captured; that it helps is UNVERIFIED.
 
 **The rig** answers an `ask` at once, inside limits that you set once and the rig keeps. Today an agent can start
 a capture through the desktop with no such limit (VERIFIED). So the limits are built first, and until then a long
@@ -475,11 +479,10 @@ keep(S, hold=left_eye)                           # a mask: no later step touches
 
 - **Every step has its own switch**, and keeps its number for life. The newest goes at once. An older one makes
   the steps above it run again: seconds to a minute for layers, one render for a merge whose last master is gone.
-- **Each author has an undo.** Yours never takes back the agent's step, nor its undo yours. An undo is a line as
-  well, so it can be taken back.
+- **Each author has an undo.** Yours never takes back the agent's step, nor its undo yours. An undo can be undone
+  too.
 - **Every file a step names is frozen as a copy when it is called**, and kept by that copy's fingerprint: each
-  mask, rule, tool and built engine. A file that some tool may rewrite is no witness. So an undo gives the same
-  picture back.
+  mask, rule, tool and built engine. So an undo gives the same picture back.
 - **The agent may work in your Develop while you do.** Where both touch one thing yours wins, and the agent's step
   waits, switched off. A handle you set is yours. Point and say "it went wrong here", and Strehl names the step.
 
@@ -525,8 +528,8 @@ the depth brush for you. This is a build step of its own, M4.
 - **Two things mark themselves:** `draw`, and light from another stack. For the rest marks help an honest worker.
 - **A mark stops nothing.** All three chosen pictures carry *not cleared*. Your word finishes a picture.
 
-**Seven guards: a stop where undo ends.** The first five may ask somebody. The last two are simply how the tools
-are made.
+**Seven guards: a stop where undo ends.** The first five may ask somebody. The last two are how the tools are
+made.
 
 | Guard | What cannot be undone | What you see |
 | --- | --- | --- |
@@ -538,8 +541,7 @@ are made.
 | **6. What a person made** | A version, a saved Develop, a published file, the installed program | Nothing: new work gets a new name |
 | **7. The PC** | A full disk, a frozen card, a program pushed out of memory | Nothing, or "needs 144 GB, there are 90". A new rule is timed on a small window first |
 
-**Where Strehl cannot do a sum, it gives the reason and names the nearest thing that runs.** There is no other
-*no*.
+**Where Strehl cannot do a sum, it gives the reason and the nearest thing that runs.** There is no other *no*.
 
 **Undo protects the picture. It does not protect the PC.** If your own agent has read a stranger's text, that text
 may have talked it into a harmful program. You wrote that its work "shouldn't require reprompting of trust", so
@@ -571,44 +573,41 @@ shelf('dark holes in the brightest scales')      nearest three of 28. None is ce
 flake-rank   refused for everybody. Green scarab: three bright places from 65..88 % to 97..109 % of the light.
              Harm: dragonfly, 19 of 23 brightest places too dark. CANNOT RUN HERE: patch for an older engine.
 things-tree  helps some. Every bright scale as a thing with a size. Finds nothing dark.
-strikes      carried. Coloured dots from one shot. Another fault.
+strikes      helps some. Coloured dots from one shot. Another fault.
 ```
 
 *A first search over 28 draft cards returned these three.* **A tool that did the harm must not lead:** "mirrors
-turn pale like plaster" first found the very tool that once did it. Such a tool comes last, and its line begins
-MADE THIS WORSE.
+turn pale like plaster" first found the very tool that once did it. When its harm fits your words better than its
+answer does, a tool comes last, and its line begins MADE THIS WORSE.
 
 *Its states:* new, carried (to another animal), helps some (and harmed others), refused for everybody, stale, gone
 up. No score. **The clearest case is the contrast floor.** It is refused for everybody: at seven of twelve small
-real things it cost more than a tenth of the light. Yet it mended one beetle's flat patches. It goes back to the
-shelf with both on its card.
+real things it cost more than a tenth of the light. Yet it mended one beetle's patches. Both stand on its card.
 
-**How a tool comes to be used.** Of 47 shared scripts 40 were named by nobody, while agents copied each other's
-folders (MEASURED).
+**How a tool comes to be used.** Nobody named 40 of 47 shared scripts, while agents copied each other's folders
+(MEASURED).
 1. **It is named where work begins:** in `AGENTS.md`, in every brief, in section 3.
 2. **The core calls point to it.** When `w.why` names a fault, or `look` finds a worst place, the answer ends with
    the nearest line of the shelf. When you `offer` a picture that holds code of your own, it ends with the `put`
    that would keep it.
 3. **Trying is the surest search.** About five of the first 20 tools need no more help. The sheet names what the
-   others lack. Every engine switch has its line on the shelf too.
+   others lack. The search also finds every engine switch that changes pixels; the page itself names only
+   `S.switches`.
 
 **Two doors.** You wrote of "published tools that aren't core engine features yet, but might be applicable or
 aren't sure", and that shared tools must be "at or nearly on par with the engine's standards". I read that as two
 doors. **Into the repository** goes any tool whose code has been read for harm, and it says *slow* if it is.
 **Into the Strehl that people install** goes a tool that makes pixels only when it is fast: under a twentieth more
-on a render, or a screenful in a tenth of a second (ARGUED; the first five tools will set it). Question 4 is
-yours.
+on a render, or a screenful in a tenth of a second (ARGUED; the first five tools will set it). See question 4.
 
 **Where it lives.** `shelf/` in the repository, and a folder of your own beside your library, read first. `put`
 goes to your own and asks nobody. The rows of use lie there too, by the tool's fingerprint, however many copies of
 the source your agents work in, and are joined to the card when it is read. When a tool has helped, your agent
-asks once whether it shall go to everybody, with its lines and its crops. A no is kept. A yes makes a branch,
-signed with a key that your Strehl made.
+asks once whether it shall go to everybody. A no is kept. A yes makes a signed branch.
 
 **Whose tool is it?** Your own agent's and the repository's: never asked. Anybody else's: "Trust the author",
 once, by signature; until then nothing runs. **A whole photograph can go too,** with its recipe, tools and masks,
-with the shots or without. You see the list before *Send*. Who opens it sees the picture at once, and nothing of
-yours runs until they trust you.
+with the shots or without. Who opens it sees the picture at once, and nothing of yours runs until they trust you.
 
 ### The one ladder
 
@@ -617,13 +616,12 @@ yours runs until they trust you.
 | **1. A hand** | One place: a crumb, an outline, a stroke | Nothing. The history has it | nobody |
 | **2. A line in the recipe** | One photograph: an engine switch, a rule, a layer, a changed engine | Nothing | nobody |
 | **3. A tool on the shelf** | Any photograph that names it | At home, a sentence. In the repository, its code read. In the installed Strehl, also fast | nobody; you, before it leaves |
-| **4. An engine switch**, off | Whoever names it | Its gain in a finished picture; off gives the same bytes; card and processor agree | another agent's review |
+| **4. An engine switch**, off | Whoever names it | Its gain in a finished picture; off gives the same bytes; graphics card and processor agree | another agent's review |
 | **5. A default**, or a control in Develop | Everybody | Many animals, one of them unseen; time and memory | you, once |
 | **Down again** | From 4 or 5 back to the shelf | Its harms on its card, before the code leaves main. Rewritten as a rule if it can be | the project |
 
 **The recipes do the counting.** When the same line stands in a third animal's recipe, the agent says so. The
-three best masters carry the same three switches: a candidate for a default. Not everything should climb: the
-shelf is a home.
+three best masters carry the same three switches: a candidate for a default. The shelf is a home, too.
 
 ## 13. Speed
 
@@ -635,7 +633,7 @@ quick at a place and slow on the whole ([all figures](agent-toolbox-4/evidence.m
 - **Decided by you on 2026-12-24:** a recipe may use a switch that nobody has timed, for its own photograph only.
   The desktop shows that a recipe is at work, and its measured cost, or *not timed* until the first run has
   measured it. It is never a default and never a control. Rule 51 goes on binding every default and every control.
-  This design treats a tool that nobody has timed in the same way.
+  An untimed tool is treated in the same way.
 
 ## 14. What does not work, and what nobody knows
 
@@ -659,7 +657,7 @@ layer by layer, with the zone in which it is fair.
 
 **Left out on purpose:** scores, juries, quotas ([what became of the earlier
 rounds](agent-toolbox-4/carried-over.md)). **Of sixty wishes** written to break the design none is refused; by
-their author's count 46 are served and 14 by half ([each with what is missing](agent-toolbox-4/wishes.md)).
+their author's count 53 are served and 7 by half ([each with what is missing](agent-toolbox-4/wishes.md)).
 
 ## 15. Build order
 
@@ -669,31 +667,32 @@ Sizes are guesses (ARGUED). Off gives today's bytes.
 | | Step | There already | Size | It is done when |
 | --- | --- | --- | --- | --- |
 | | **THE STACK** | | | |
-| **S1** | `window` and `fold` on it; `lost`; `written_by`, `without=`, `w.why` for the merge; the planes of the whole picture, tile after tile | A prototype on a branch, one animal | days, and a review; the tiles a week | A second and a third animal, one with short exposures, **under the haze switch**, agree with their whole renders: no value on the place more than 1 sensor step off. A fault put back on purpose fails that. A tile equals its window |
+| **S1** | `window` and `fold` on it; `lost`; `written_by`, `without=`, `w.why` for the merge; the planes of the whole picture, tile after tile; `winner` and `weights` of the whole picture | A prototype on a branch, one animal; the processor's fold can write the winner of a whole picture (`STREHL_PYRAMID_WEIGHT_DUMP`) | days, and a review; the tiles a week | A second and a third animal, one with short exposures, **under the haze switch**, agree with their whole renders: no value on the place more than 1 sensor step off. A fault put back on purpose fails that. A tile equals its window |
 | **S2** | The recipe, the register of switches, the shared driver, the note of how each master was made; then the recipe in the desktop | A prototype on a branch; the black beetle's master came back from its file, byte for byte | days; a week with the desktop | The other two masters come back from their files too. The engine itself sorts each switch into before, in or after the merge. Your own Strehl renders one, marked |
-| **S3** | **A rule beside the haze switch**, its vote before the haze mark; `range`, `placebo`; `planes`, `weights` and `sum` handed in, on a window | A rule in a scratch copy, which refuses the haze switch | weeks | At the twelve known places the pits keep more grain than today, the placebo does not, no hair or spark of the refused floor's list is lost, and the empty rule gives the same bytes |
-| **S4** | The same on the whole stack: `inside=` and functions through the restoration, new shots in, `why` after the merge | The depth brush | weeks | One leg follows its own rule, the restoration stays on, and no seam is found at four times |
+| **S3** | **A rule beside the haze switch**, its vote before the haze mark; `bounds`, `placebo`; `planes`, `weights` and `sum` handed in, on a window | A rule in a scratch copy, which refuses the haze switch | weeks | At the twelve known places the pits keep more grain than today, the placebo does not, no hair or spark of the refused floor's list is lost, and the empty rule gives the same bytes |
+| **S4** | The same on the whole stack: `inside=` and functions through the restoration, new shots in, a second capture laid on the first (`onto=`), `why` after the merge | The depth brush | weeks | One leg follows its own rule, the restoration stays on, and no seam is found at four times |
 | **S5** | A changed engine for one photograph, in the desktop | A render request that names its program | a week | You flip between *installed* and *changed*, and the installed engine's next stack has the bytes it had before |
 | **S6** | Restoration and glint layer obey a rule and `inside=`; one-shot stacks | Parts of each | weeks | Focus as a choice, at today's full quality |
 | | **THE PICTURE** | | | |
 | **P1** | **The true `look`**, with your own code in it; `renders`; `field` out; `develop` as a call; `offer` and its file of choices. Begins with S2's note beside each master | Strehl's own export preview; `strehl develop`; five viewers by agents | about a week | A crop of a look equals the exported file. A fresh agent finds the scarab's best master in one call. Your answer to an offer is on disk |
-| **P2** | **The history on disk, an undo for each author, `layer`, `keep`, hold,** the return screen; one hook that view, export, HDR and the command line all pass | Named versions; a list of 64 in memory | weeks, the longest here | After seventy changes by the agent your undo takes back your own last one, and its steps stand. After a restart a step of the merge comes back too (with S2). An undo is taken back. A held place has not moved. With Relief on, one covered crumb moves only the pixels round it. An older Strehl never exports without the layers in silence |
+| **P2** | **The history on disk, an undo for each author, `layer`, `keep`, hold,** the return screen; one hook that view, export, HDR and the command line all pass | Named versions; a list of 64 in memory | weeks, the longest here | After seventy changes by the agent your undo takes back your own last one, and its steps stand. The agent's undo never takes back your step. Step 7 of 12 is taken out, and the picture is the same as if it had never been. After a restart a step of the merge comes back too (with S2). An undo is taken back. A held place has not moved. With Relief on, one covered crumb moves only the pixels round it. An older Strehl never exports without the layers in silence |
 | **P3** | The tools of section 8, one by one, in Develop; one chosen picture in HDR | A script for each, in three folders | days each | You drag a point of an outline and undo one crumb. You have looked at the HDR version on an HDR screen |
 | **P4** | `draw`, on a claw whose answer is known | Cover from near by; a mirrored antenna | days | You see the drawn claw beside the captured one, and say yes or no |
 | | **BETWEEN THEM** | | | |
 | **M1** | `peek`, `ask`, `asks` | Probe scripts of round two; two animals | days | On an animal its author has not seen, it names the cut sides, and the black ends with no edge of light, before the long capture |
-| **M2a** | The page, `shelf` by words, `use`, `put`; five tools cut loose; the line in `AGENTS.md` and in every brief | 28 draft cards, a search of one page | days | A fresh agent on a new animal, told nothing more, takes a tool and changes it. With none named, a render reads no file of the shelf |
+| **M2a** | The page, `shelf` by words, `use`, `put`; five tools cut loose; the pointers in `look`, `w.why` and `offer`; the line in `AGENTS.md` and in every brief | 28 draft cards, a search of one page | days | A fresh agent on a new animal, told nothing more, takes a tool, changes it, and puts one back. With none named, a render reads no file of the shelf |
 | **M2b** | Rows from the recipes, `shelf(w)`, own folder and repository joined | nothing | days | A row writes itself. If after five animals no tool was taken twice, the last agent's folder was enough |
 | **M3** | Limits kept by the rig, then `ask` reaches it | Presence checks and caps on holds | a week or more | A script that tries each forbidden act once gets none through |
 | **M4** | **By hand:** click a place and walk its planes; paint a plane or a gain; point at a fault and say a word; the shelf in the desktop | The depth brush; a prototype of point and say | weeks | A person without an agent mends one flat pit, and takes it back |
 
 **What needs nothing from anybody:** S1, S2, P1, P2 and M2a. After your yes a fresh agent can begin each the next
 day. M1 can be written at once; its test needs an animal, and a yes for a few shots. S3 stands on S1, P3 and P4 on
-P2, M2b on S2 and P2, S5 on S2 and question 1, M3 on question 2, M4 on S4.
+P2, M2b on S2 and P2, S5 on S2 and question 1, M3 on question 2; in M4 the click and the walk on S1, the pointing
+on P2, and only the brush on S4.
 
 **One list, for a builder who is alone:** P1, S1, M1, P2, M2a, S2, S3, M2b, P3, S4, M4, P4, S5, M3, S6. The next
-picture is a new animal, so M1 comes early. Three faults of the merge were found this week only by opening it at
-one place, so the window comes second.
+picture is a new animal, so M1 comes early. The window is second: three faults of the merge were found only by
+opening it.
 
 **How each step ships.** Behind a switch, or in a file of its own that an older Strehl ignores (rule 56). A gain
 is shown in a finished picture before engine code goes to main (rule 57); a window, or a rule that nobody uses

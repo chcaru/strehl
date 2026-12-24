@@ -75,7 +75,7 @@ records.
 | `roll-off` | Bright light that ends hard, or in one colour | helps some: a fade to white made plaster of rose mirrors | the same |
 | `outline` | The animal's edge, dark skin on black | new, three programs; black legs need typed points | `mask.py`, `matte.py`, `outline.py` in `D` |
 | `dust-list` | A crumb, a fibre or a scratch on the shell | carried: three. Finds nothing safely by itself | `clean.py`, `dust.py` in `D` |
-| `light-map` | One side darker than the other | new: Cyphogastra | `D/cyphogastra/code/light_map.py` |
+| `light-map` | One side darker than the other | new: Cyphogastra. Asks for two points on the seam first | `D/cyphogastra/code/looks.py` |
 | `mend` | A coloured or flat patch that the merge left | helps some: made dark blots where a better master had no fault | `D/sternocera/code/mend.py` |
 | `compare-parts` | "I like yours. How does it differ from mine?" | new: black beetle | `D/sternocera/code/tone_only.py` and others |
 | `peel-glow` | Bright rims that throw a glow on black ground | new: Cyphogastra | `D/cyphogastra/code/matte.py` |
@@ -89,22 +89,26 @@ records.
 | `contrast-floor` | Discs of blurred glints behind a thin wing; flat patches on a dark beetle | **refused for everybody:** over a tenth of the light lost at seven of twelve small real things, on the weevil and others. It mended one beetle's patches | a study's replay |
 | `flake-rank` | Brightest scales that lose their light | **refused for everybody:** right on the scarab, harmed the dragonfly | a patch that fits no engine of today |
 | `veil-seam` | A veil at a step in depth | helps some: a gain on a close-up, a stepped dark line in it | a lane's patch |
-| `even-planes` | A patch taken from two far planes | helps some: stains the black ground | a scratch rule |
-| `lantern` | A warning: relighting from blurred glints | failed: a halo and red legs | a scratch rule |
+| `even-planes` | Scratches on a black shell, lost in the glare of a bright ridge beside them: each plane's own glare is evened before the merge | helps some: one place on one beetle; stains the black ground, and the haze switch does nearly as well | a scratch rule |
+| `things-tree` | Every bright scale, flake or glint as a thing with size, light and colour: count, dim or pick them | helps some: weevil, dragonfly wing. Finds nothing dark; picking dust on the scarab also took the eye, hairs and pits | `experiments/agent-toolbox-3/material/tree.py` |
+| `lantern` | A warning: relighting from blurred glints | new; helped no animal: a halo and red legs | a scratch rule |
 | `referee` | How much of the captured grain is left here? | carried. Prints two numbers, the thing and its surround. A copy of one plane gets full marks; a sharpened one more; blind to added light | the lane `qf-pitfloor` |
 | `plant` | If a hair were here, would I have seen it? | new. Hands its answer back layer by layer, with the zone in which it is fair | lanes' scripts |
 | `hunt` | Places worth a look | new, and weak: strong faults in good places only | round one's script |
 | `focus-chosen` | Sharp where I want it, the rest melting | new: the weevil | a scratch copy of the engine |
 
 **Every judge on the shelf** works on a grid of places by default and takes places picked by hand as an extra,
-says how many it judged, reads `.made_by`, and refuses to score what it helped to choose.
+says how many it judged, reads `.made_by`, and says so beside the score when it judges what it helped to choose.
 
 ## Four rules of the page
 
 1. `shelf/README.md` is made from the cards by a small script: a line a tool, 60 lines at most. All 28 draft
    cards together are about 2,000 tokens (DERIVED), so an agent can read them all.
 2. A search says *nearest*, with the state first and the harm beside the gain. A tool whose *harm* fits the
-   words comes last, marked MADE THIS WORSE. In a first test "mirrors turn pale like plaster" put the tool that
-   did it in first place (MEASURED). Harms are searched on purpose: that raised the hits from 14 to 16 of 21.
-3. Every engine switch has a line on the page too, made from the register.
+   words better than its answer does comes last, marked MADE THIS WORSE. In a first test "mirrors turn pale like
+   plaster" put the tool that did it in first place (MEASURED). Harms are searched on purpose: that raised the
+   hits from 14 to 16 of 21, and this rule to 17; putting *every* tool whose harm matches last dropped them to 6
+   (MEASURED on its author's own cards).
+3. The search also finds every engine switch that changes pixels, from the register. There are too many for the
+   page, which names only `S.switches`.
 4. A tool that no recipe names for a long time is not deleted. It moves to the end of the page.

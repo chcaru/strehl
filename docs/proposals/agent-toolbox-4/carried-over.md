@@ -57,7 +57,7 @@ For people who read or wrote the earlier texts. The design itself is
 - The first page became a session that runs on paper, with the true story of the pits in place of a switch that
   does not act there. Masks, kept versions, files and the black ground got their words.
 - `lost` was added, after four readers had taken a black claw for a blurred one.
-- A rule got `range` and `placebo`; a fold got `written_by`; a judge works on a grid.
+- A rule got `bounds` and `placebo`; a fold got `written_by`; a judge works on a grid.
 - The doors before the restoration are described as they are: broken for an array, untried for a function.
 - A changed engine got three conditions; the shelf got two doors; working by hand got a step of its own.
 - Taken out to make room: the page for tonight and the table of speeds went to side files, and the list of

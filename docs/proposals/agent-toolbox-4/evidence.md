@@ -19,7 +19,10 @@ below were taken on a busy PC and are for orientation only.
 | The same pits without the clamp | 0.08, 0.83, 0.72, and black holes to the eye | MEASURED, same lane |
 | The same beside the haze switch: the switch alone; with the floor held near | 0.49, 0.54, 0.64; 0.65, 0.68, 0.76 | MEASURED, same lane, in the replay |
 | The contrast floor on twelve small real things | over a tenth of the light lost at seven | MEASURED, same lane |
-| The Cyphogastra's claw, sharpest shot against the master | alike 0.97; a blurred shot 0.42; the sharp one moved by six pixels 0.42 | MEASURED by lens C's review, half size, 8 bits, one shot |
+| The Cyphogastra's claw, sharpest shot against the master | alike 0.97, in fine detail 0.65; a blurred shot 0.83 and 0.14; the sharp one moved by six pixels 0.42. The shots on both sides of the sharpest read 0.63 in fine detail, so slight blur is for an eye | MEASURED by lens C's review, half size, 8 bits, one shot |
+| The same claw under crossed light | the hook whole and sharp in the stack and in planes 80 to 86 | MEASURED by the lane `qf-c27` (branch `impl/qf-c27`, its `crops/cyphogastra-harsh-crossed.jpg` and `crops/cyphogastra-crossed-claw.png`) |
+| The plane that the fifth size of detail leans to, at that first pit | 112 under the haze switch, 139 without it; plane 114 is sharp | MEASURED by the lane `qf-pitfloor` |
+| A 65 px filter over the whole picture's array | about 10 minutes to over half an hour; read at one value for 32 x 32 px it takes a moment | DERIVED by two reviewers |
 | A build of a changed engine | about 5 minutes, 7 to 8 the first time, 18 GB of build folder | MEASURED by two lanes, busy PC |
 | A kept layer of the whole picture | 0.72 GB | DERIVED from sizes |
 | One photograph in work | three masters, six layers, four windows: about 25 GB | DERIVED |
@@ -131,7 +134,7 @@ VERIFIED on main at `42ced7a0f`, by opening the file. Not run.
 
 **Checked by running:** see the end of [what to type tonight](tonight.md).
 
-**Taken on trust** from the records named here: every figure above, the refusal of the haze rule by a rule in
+**Taken on trust** from the records named here: every figure above, the refusal of the haze switch by a rule in
 the scratch copy, and all that is said about the rig. Two reviewers drew figures by lot or opened the code for
 the claims they leaned on; one figure was wrong and is mended (the size at which a grade took 42 s).
 
@@ -162,5 +165,5 @@ the claims they leaned on; one figure was wrong and is mended (the size at which
   in `agent-toolbox-2/` and `agent-toolbox-3/`.
 - **The project's rules** by number: [the engineering ledger](../../agents/engineering-ledger.md).
 - **The pit floors:** the lane `qf-pitfloor`, on its branch `impl/qf-pitfloor`, by its author, not reviewed.
-  Twenty lines of its practice went into the calls: the map of what wrote each pixel, the placebo, `range`, the
+  Twenty lines of its practice went into the calls: the map of what wrote each pixel, the placebo, `bounds`, the
   grid, the walk through the planes before any fold, and `lost`.
