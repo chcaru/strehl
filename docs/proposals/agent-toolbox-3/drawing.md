@@ -177,10 +177,12 @@ truth. A flat fill scores 0.00 in fine and mid, so the measures can fail (MEASUR
 | smooth fill (Telea) | 0.09 | 0.38 | 0.14 | 0.05 |
 | LaMa, 208 MB | 0.59 | 0.52 | 0.28 | 0.06 |
 | MI-GAN, 28 MB | 0.61 | 0.76 | 0.13 | 0.00 |
-KLEINROW
+| FLUX.2 klein 4B, 16 GB (three seeds) | 1.78 to 2.47 | 0.85 to 1.29 | 0.19 to 0.48 | 0.01 to 0.03 |
 
 Look at `wing-trial.jpg` and not only at the numbers: only the sheet draws a wing. LaMa draws a grey
-texture without veins and MI-GAN draws a leaf. The tone error favours the smooth fill, which is no picture
+texture without veins and MI-GAN draws a leaf. FLUX draws a splendid wing of some other dragonfly: cells
+of the wrong shape and size, veins far too bright, twice the fine detail. On the real tear
+(`wing-torn-klein.jpg`) it does the same, and it also lost the missing margin, which lay outside its mask. The tone error favours the smooth fill, which is no picture
 at all; no single number may choose the arm. **r is zero for every arm: no mend is a reconstruction.**
 That is why all of it is amber.
 
@@ -266,7 +268,11 @@ pictures are not in them). "Could ship" means beside a product that is MIT OR Ap
 LaMa and MI-GAN ran here on one processor thread, offline, in the ONNX runtime (MEASURED: they ran; no
 time is claimed).
 
-FLUXTEXT
+FLUX.2 klein 4B ran on the graphics card in the project's own environment, offline, from safetensors only,
+with the library's hub code switched off (MEASURED: 16.3 GB on the card, 8.4 GB of memory, 59 s to load,
+1.3 s for a crop of 768 px in four steps after the first). Its licence file at revision `e7b7dc27f91d` was
+compared word for word with the Apache 2.0 text: no difference. One prompt and three seeds were tried, so
+a better prompt or a reference picture may do better.
 
 **My judgement** (ARGUED, from these few places). For an insect at this scale the animal's own surface is
 the better teacher. The small fill models have never seen a wing cell or a shield at 1 px a dimple. A large

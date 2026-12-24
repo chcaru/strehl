@@ -36,8 +36,10 @@ All masters are linear 32-bit files, only read. No picture left this PC. No lear
    DRAWN: the field between two veins of the same wing, further towards its tip, laid between the two veins that bound the hole; its two
    coloured flashes were replaced from further along the same field, and one captured cross vein was laid along the tear. Where the mended wing crosses the other wing, the other wing is
    captured light, dimmed by a transmission measured where the real wing crosses it (red 0.57, green 0.49, blue 0.36).
-   wing-trial.jpg             the same tear cut where the wing is whole: truth, strip, smooth fill, LaMa, MI-GAN KLEINCAP. (3504,3351) 768 px. LEARNED MODELS drew the panels that name them.
-   Commands: python wing.py; python mend.py; python wing-pictures.py; python trial.py
+   wing-trial.jpg             the same tear cut where the wing is whole: truth, strip, smooth fill, LaMa, MI-GAN,
+                              FLUX.2 klein 4B (seed 1). (3504,3351) 768 px. LEARNED MODELS drew the panels that name them.
+   wing-torn-klein.jpg        the real tear, (4004,3154) 768 px: captured, mended from this wing, and two drawings by FLUX.2 klein 4B.
+   Commands: python wing.py; python mend.py; python wing-pictures.py; python klein.py; python trial.py <W>/klein-trial-1.png
 
 5. SET ON PAPER, weevil, white 0.30. Master: restack/glitter-weevil. Heights: its own depth map.
    weevil-as-captured.jpg     the whole frame at one quarter.
