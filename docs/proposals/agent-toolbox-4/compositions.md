@@ -59,12 +59,12 @@ for i, (a, b) in enumerate([(0, 40), (40, 80), (80, 131)]):
 | **Where** | `box=` is left, top, width, height, in mm of the page. `on=` names another *pane*, and `at=` a place there in the master's `x, y`, or a part: `on='beetle', at=foot`. With both, `at=` is where a pointer ends and `box=` where its words stand; without `box=` Strehl places them. The same beetle may lie on a page twice. A thing hung on the subject stays with it when its pane is moved, enlarged, turned or pulled away. Hung on a part, it follows the part into a new pose; untried |
 | **How deep** | `z=`, counted in panes from the back, and `c.apart` for the whole pile |
 | **In company** | `group='Latin'` gives several panes one switch and one handle: names in three languages, or a name with its line and its detail |
-| **Its switch, its strength, its history** | as for a layer. `keep(c, name)`, `undo(c)` and `offer` act on a composition too |
+| **Its switch, its strength, its history** | as for a layer. `keep(c, name)`, `undo(c)` and `offer` act on a composition too. From its first `keep` it is a [study](commons.md#studies) |
 
 `c.where(mm, mm)` gives the pane and the master's `x, y`, so `w.why` can be asked from a plate. `c.at(pane, x,
-y)` gives the millimetres, so a line can join two beetles. `put(c, 'my plate')` makes the page a tool for the
-next animal, with the places that a hand gave it. Any of its numbers may run along a time line or be left free
-([below](#compositions-that-move-and-answer)).
+y)` gives the millimetres, so a line can join two beetles. `put(c, 'my plate')` puts the study on the shelf for
+the next animal, with the places on the page that a hand gave it. Any of its numbers may run along a time line
+or be left free ([below](#compositions-that-move-and-answer)).
 
 **A page is a file of its own** beside the photograph, with a history of its own that the photograph's names. A
 live pane follows the photograph: after "undo the legs" the plate shows them as they lay, its details and its
@@ -106,21 +106,27 @@ for a step of the merge needs the master before it: one render, if that is gone.
 ## Compositions that move and answer
 
 The owner asked whether agents can make "the animations and interactive media", and expects yes. They can, with
-this. **It is designed, not built; scripts did all that is named below.**
+this. **It is designed, not built, and reviewed once; scripts did all that is named below.**
 
 **Where a number may stand, three things may stand:** a number, a time line, or a number left free. That holds
 for every handle of a pane (its strength, its switch, the handles of a tool on it), for its place (`box=`,
-`at=`, `z=`), and for the whole pile (`c.apart`, `c.turn`, `c.tilt`).
+`at=`, `z=`), and for the whole pile (`c.apart`, `c.turn`, `c.tilt`). **What lies on a pane may be a function of
+the seconds too.** Half of this week's films need that: a view that swings inside the lens, a pour of focus and
+a passage between two beetles change what lies on the pane, and not the pane.
 
 ```python
 shine = field(S, 'shine')
 c = compose(S, 'two lights', page=(120, 160))
 c.pane('body', field(S, 'matte'), box=(0, 0, 120, 160))
-c.pane('shine', shine, on='body', strength=[(0, 0), (3, 1), (6, 1)])     # a time line: seconds and values
+c.pane('shine', shine, on='body', adds=True, strength=[(0, 0), (3, 1), (6, 1)])     # a time line: seconds and values
 c.turn = lambda t: 20 * numpy.sin(t)                                     # or any function of the seconds
 develop(c, out='two-lights.mp4', size=1080)
 
-c.pane('shine', shine, on='body', strength=free(0, 1.5, start=1, words='mirror light'))     # a dial
+e = compose(S, 'swing')                                                  # and what lies on a pane may change
+e.pane('view', lambda t: field(S, 'eye', at=(0.6 * numpy.sin(t), 0)))
+develop(e, out='swing.mp4')
+
+c.pane('shine', shine, on='body', adds=True, strength=free(0, 1.5, start=1, words='mirror light'))     # a dial
 c.pane('crossed', 'crossed', on='body', inside=free('finger'))           # a finger paints where it shows
 c.turn = free(-60, 60)                                                   # a drag turns the pile
 develop(c, out='two-lights.html')
@@ -128,15 +134,27 @@ develop(c, out='two-lights.html')
 
 - **Between two pairs of a time line** the value goes evenly, in linear light where it is light. A pen's
   function reads the seconds as `g.t`, so three hundred stars can each go their own way.
+- **A pane lies over what is below it, or adds to it.** With `adds=True` it is added as light, before the curve,
+  and what lies below must not hold that light already. The dial needs this: matte light, plus a share of what
+  bounced once. Laid on a finished beetle it would count that light twice.
 - **`free` is a kind of number and no call.** In a still and in a film it stands at `start`. In Develop it is a
   slider, on a page a dial, a drag, a switch or a finger.
-- **A film** is made picture by picture, each the composition at that second. What moves only on the page is
-  quick. When a handle of a *layer* moves, that layer runs again for each picture, at the size of the film (not
-  timed).
+- **A film** is made picture by picture, each the composition at that second. What moves only on the page (a
+  turn, a switch, a mix, a place) is quick. A function that makes a new picture for each second runs for each
+  frame, and Strehl says first how many runs that is.
 - **A page is one file.** It needs no network and no Strehl. A browser can do these by itself: show and hide a
   pane, mix two pictures, slide a divide, turn the pile, hang words on places, take a finger's mask. It cannot
-  run a merge or a tool. So a free handle of a tool is worked out before, at a few values, `free(0, 1, at=9)`;
-  between two of them the page mixes the nearest pair, and prints *between*.
+  run a merge or a tool. So such a handle is worked out before, at a few values, `free(0, 1, at=9)`.
+- **A handle of a layer or a tool is run at full size at its fixed values, in a film as on a page;** frames
+  between are mixed from the nearest two, and say *between*. At about 10 s a run (DERIVED), nine values are a
+  minute and a half; every frame of six seconds would be half an hour, for one layer. It is not run at the size
+  of the film: a tool's margin and grain count the master's pixels, so that would be another picture.
+- **On a page one such handle moves at a time,** and the others stand at their start. Two together would be 81
+  pictures. This week's page spent about 1.4 MB on each (DERIVED), so one handle is some 13 MB, and two would be
+  over 110. In a film the values lie along the one time line, so several may move together.
+- **What moves pixels is never mixed.** Halfway between two poses a mixture shows two legs at once. So a pose
+  steps from one fixed value to the next, or in a film is run for every frame.
+- **First Strehl says how many runs and how many MB** it will be.
 - **More than that is the agent's own script,** `develop(c, out='x.html', script='mine.js')`. Nothing is
   forbidden there. The page is then marked *own script*, and from a stranger it is a stranger's program
   ([commons](commons.md#a-strangers-tool)).
@@ -149,7 +167,9 @@ crossed beetle says that no such animal was photographed, in the picture itself,
 
 **What leaves the house** is guard 2, for a film or a page as for a still. A page holds the pictures that it
 shows, at the size that it shows them, and its own small program. It never holds a capture, a master, a path, or
-a program of the engine; Strehl searches the finished file for them. But whoever has the page has its pictures.
+a program of the engine. The writer lists every picture in the page, its size and its source, and refuses what
+is not listed: a search of bytes would not find a master that was packed again. Guard 2 shows that list, with
+every picture that is hidden at the start. But whoever has the page has its pictures.
 
 **What was made this week, by scripts:**
 
@@ -160,10 +180,13 @@ a program of the engine; Strehl searches the finished file for them. But whoever
 | `separation.html` | a pile that turns, with switches | a sketch of 2.1 MB at 1,000 px; its switches were not clicked |
 
 **What is missing.** In Strehl all of it: the time line, `free`, the page's program, a writer for film. The
-scripts packed their films with ffmpeg and its x264 encoder (VERIFIED in the scripts), which is under the GPL
-and does not go into Strehl. Strehl already carries an AV1 encoder, rav1e, for AVIF stills (VERIFIED); a film
-from it needs a writer for the file round it, and its time for one minute of film is unknown. Films are not HDR.
-Sound is not thought of. Step P7 builds this.
+scripts packed their films with ffmpeg and its x264 encoder (VERIFIED in the scripts), which is under the GPL.
+**Strehl links, bundles and starts no encoder under the GPL or LGPL, nor by a build option.** It already carries
+an AV1 encoder, rav1e, for AVIF stills (VERIFIED), under BSD-2. A film from it needs a writer for the file round
+it (MIT, Apache-2.0 or BSD), and its time for one minute of film is unknown. **For a telephone** the frames go
+to the system's own H.264 encoder where there is one; else AV1, and it says so, for an iPhone plays AV1 only
+from the 15 Pro on (a trade source, by the review). Whether a system's encoder keeps black clean is not known.
+Films are not HDR. Sound is not thought of. Step P7 builds this.
 
 ## What was tried
 
