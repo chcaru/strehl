@@ -445,7 +445,7 @@ retouch(S, end, by=model('any image model', 'the end of a jewel beetle'), grain=
 **Tried with plain arrays, at full size:** 0.8 % drawn, 15 % moved (MEASURED). *Advice: even the pose before the
 pattern;* on the right one half is laid over the other. A drawn foot's size and grain came out right, its pose did
 not: its joints stay handles. The best judge is an eye that is not told which is which, `offer(S, pairs,
-blind=True)`: one agent's was right on 18 covers of 24. [Thirty touch-ups](agent-toolbox-4/parts.md).
+blind=True)`: one agent's was right 18 times in 24. [Thirty touch-ups](agent-toolbox-4/parts.md).
 
 ### Compose
 
