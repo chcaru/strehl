@@ -33,3 +33,8 @@ FALL = (2450, 3250, -1.7)                                    # from row, to row,
 MARGIN = 400                                                 # px of ground round the whole animal, on all four sides
 # crumbs named by hand, over and above the found ones: (row, column), radii. None: the one tried left a grey patch on the head's edge
 DUST_ALSO = []
+# found by the crumb finder, but on a look at each one the animal's own: lights in its punctures, one spine, one scar. (row, column)
+DUST_LEAVE = [(1298, 3233), (1367, 2722), (1389, 2934), (1458, 2837), (1719, 2978), (1822, 1872), (2061, 2280), (2114, 4207), (2117, 2251), (2166, 2177),
+              (2193, 4223), (2219, 4318), (2332, 4428), (2929, 1403), (6744, 5073)]
+# for A3 only: stops for all that is not the wing cases, and a soft spot more on the head (place, radii, stops)
+DODGE = .5, (V(735, 215), (330, 800), .5)

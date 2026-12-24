@@ -48,34 +48,45 @@ def find():
         if ring.sum() < 60 or Ys[Y0:Y1, X0:X1][ring].std() > hands.DUST_PLAIN[0] or c.std(0).max() > hands.DUST_PLAIN[1]: good[i] = False
     d = cv2.dilate(good[lab].astype(np.uint8), disc(5))
     for (r, c), (a, b) in hands.DUST_ALSO: cv2.ellipse(d, (c // 2, r // 2), (b // 2, a // 2), 0, 0, 360, 1, -1)
+    nn, ll, _, _ = cv2.connectedComponentsWithStats(d)                       # what a look at each found one showed to be the animal's own: left alone
+    for r, c in hands.DUST_LEAVE:
+        q = ll[max(r // 2 - 4, 0):r // 2 + 5, max(c // 2 - 4, 0):c // 2 + 5]; q = q[q > 0]
+        if len(q): d[ll == np.bincount(q).argmax()] = 0
+        else: print('nothing to leave at', r, c)
     np.save(D + 'dust-half.npy', d)
+    print('left to fill: %d' % (cv2.connectedComponents(d)[0] - 1))
     print('crumbs %d, %.2f %% of the animal' % (good.sum(), 100 * d.sum() / body.sum()))
     u = np.clip(s * 24, 0, None); u = (u / (1 + u.max(-1, keepdims=True))).clip(0, 1) ** .45
     e = d - cv2.erode(d, disc(3)); u[e > 0] = [1, 0, .3]; cv2.imwrite(D + 'look/dust.png', (u[..., ::-1] * 255).astype(np.uint8))
 
 
 def fill():
-    m = np.load(D + 'up.npy', mmap_mode='r'); H, W = m.shape[:2]; d2 = np.load(D + 'dust-half.npy')
-    out = np.lib.format.open_memmap(D + 'up-clean.npy', mode='w+', dtype=np.float32, shape=m.shape); full = np.zeros((H, W), np.uint8); P = 200; u = .003
-    al = np.load(D + 'alpha.npy', mmap_mode='r')
-    for y in range(0, H, 512):
-        a, b = max(0, y - P), min(H, y + 512 + P); v = np.array(m[a:b])
-        k = cv2.resize(d2[a // 2:b // 2], (W, b - a), interpolation=cv2.INTER_LINEAR)
-        if not k.any(): out[y:y + 512] = v[y - a:y - a + 512]; continue
-        e = np.arcsinh(np.maximum(v, -.02) / u).astype(np.float32); an = (np.asarray(al[a:b]) > 200).astype(np.float32); ok = (1 - k) * an
-        f = np.zeros_like(e); left = np.ones(k.shape, np.float32)
-        for sg in (2.5, 5, 10, 20, 40):
-            w = cv2.GaussianBlur(ok, (0, 0), sg); t = np.clip(w / .3, 0, 1) * left
-            f += (cv2.GaussianBlur(e * ok[..., None], (0, 0), sg) / np.maximum(w, 1e-4)[..., None]) * t[..., None]; left -= t
-        f += e * left[..., None]
-        lowk = np.maximum(cv2.GaussianBlur(ok, (0, 0), 6), 1e-3); hp = np.where(ok[..., None] > 0, e - cv2.GaussianBlur(e * ok[..., None], (0, 0), 6) / lowk[..., None], 0)
-        g = np.zeros_like(e); need = k > 0
-        for dy, dx in ((0, 38), (0, -38), (34, 0), (-34, 0), (60, 45), (-60, -45)):          # the first clean neighbour that is free of crumbs
-            o = np.roll(ok, (dy, dx), (0, 1)); use = need & (o > 0); g[use] = np.roll(hp, (dy, dx), (0, 1))[use]; need &= ~use
-        q = cv2.GaussianBlur(k.astype(np.float32), (0, 0), 1.0)[..., None]; q = np.maximum(q, k[..., None])
-        r = np.where(q > .02, e + (f + np.clip(g, -.9, .9) - e) * q, e); r = np.where(q > .02, np.sinh(r) * u, v)
-        out[y:y + 512] = r[y - a:y - a + 512]; full[y:min(y + 512, H)] = (q[..., 0] > .02)[y - a:min(y + 512, H) - a]
-    out.flush(); np.save(D + 'drawn.npy', full); print('filled: %.2f %% of the animal' % (100 * full.sum() / np.load(D + 'body.npy').sum()))
+    """each crumb by itself: the wide light under it is carried in from its clean surroundings, and the grain comes whole from
+    one clean place beside it. No colour may fall under the darkest of the surroundings, so no speck and no ring is left."""
+    m = np.load(D + 'up.npy', mmap_mode='r'); H, W = m.shape[:2]; k = cv2.resize(np.load(D + 'dust-half.npy'), (W, H), interpolation=cv2.INTER_NEAREST)
+    k = cv2.dilate(k, disc(5)); al = np.load(D + 'alpha.npy', mmap_mode='r'); full = np.zeros((H, W), np.uint8); u = .003; P = 150
+    out = np.lib.format.open_memmap(D + 'up-clean.npy', mode='w+', dtype=np.float32, shape=m.shape)
+    for y in range(0, H, 512): out[y:y + 512] = m[y:y + 512]
+    n, lab, st, c = cv2.connectedComponentsWithStats(k); left = []
+    for i in range(1, n):
+        x, y, w, h, _ = st[i]; Y0, Y1, X0, X1 = max(y - P, 0), min(y + h + P, H), max(x - P, 0), min(x + w + P, W); v = np.asarray(m[Y0:Y1, X0:X1]); q = lab[Y0:Y1, X0:X1] == i
+        clean = (cv2.erode((np.asarray(al[Y0:Y1, X0:X1]) > 250).astype(np.uint8), disc(5)) > 0) & (k[Y0:Y1, X0:X1] == 0); ok = clean.astype(np.float32)
+        ring = clean & (cv2.dilate(q.astype(np.uint8), disc(31)) > 0); low = np.percentile(v[ring], 3, axis=0)
+        e = np.arcsinh(np.maximum(v, low) / u).astype(np.float32); f = np.zeros_like(e); rest = np.ones(q.shape, np.float32)
+        for sg in (3, 6, 12, 24, 48):
+            g = cv2.GaussianBlur(ok, (0, 0), sg); t = np.clip(g / .3, 0, 1) * rest; f += (cv2.GaussianBlur(e * ok[..., None], (0, 0), sg) / np.maximum(g, 1e-4)[..., None]) * t[..., None]; rest -= t
+        f = cv2.GaussianBlur(f, (0, 0), 3); wide = cv2.GaussianBlur(e * ok[..., None], (0, 0), 6) / np.maximum(cv2.GaussianBlur(ok, (0, 0), 6), 1e-3)[..., None]; hp = e - wide
+        soft = cv2.GaussianBlur(q.astype(np.float32), (0, 0), 1.6); soft = np.clip(np.maximum(soft, q) , 0, 1); need = soft > .02; r, cc = np.nonzero(need); best = None
+        for dy in range(-120, 121, 12):                       # the clean place whose light and colour are nearest to those round the crumb
+            for dx in range(-120, 121, 12):
+                a, b = r + dy, cc + dx
+                if a.min() < 0 or b.min() < 0 or a.max() >= q.shape[0] or b.max() >= q.shape[1] or not clean[a, b].all(): continue
+                far = np.abs(wide[a, b].mean(0) - f[r, cc].mean(0)).sum() + .5 * abs(hp[a, b].std() - hp[ring].std()) + 1.5 * hp[a, b].std() + .5 * np.abs(hp[a, b]).max() + .001 * np.hypot(dy, dx)
+                if best is None or far < best[0]: best = (far, a, b)
+        if best is None: left.append((int(c[i][1]), int(c[i][0]))); continue      # no clean place beside it: the crumb stays
+        z = np.zeros_like(e); t = hp[best[1], best[2]]; o = t.mean(-1, keepdims=True); z[r, cc] = np.clip(o, -.5, 1.) + np.clip(t - o, -.25, .25); w3 = soft[..., None]; o = np.maximum(np.sinh(f + z) * u, low)
+        big = out[Y0:Y1, X0:X1]; big[need] = (v * (1 - w3) + o * w3)[need]; full[Y0:Y1, X0:X1][need] = 1
+    out.flush(); np.save(D + 'drawn.npy', full); print('filled: %d crumbs, %.2f %% of the animal; left as they are: %s' % (n - 1 - len(left), 100 * full.sum() / np.load(D + 'body.npy').sum(), left))
 
 
 if __name__ == '__main__':

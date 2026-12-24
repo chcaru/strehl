@@ -154,8 +154,8 @@ set SCARAB_WORK=<a new empty folder>
 python prep.py <master.tiff> <depth.tif>
 python matte.py
 python rim.py                       (from the addendum on; then delete wide-*.npy if the folder is used again)
-python outline.py
 python dust.py find fill
+python outline.py
 python bars.py full careful3        (needs the photograph's saved develop as published-recipe.json there)
 python make.py A B C bar
 python check.py
@@ -204,7 +204,7 @@ What would have removed the three worst:
 The master is now `ring-floor`: the glint layer's ring and the rule of relative evidence with its contrast floor
 (`STREHL_GLINT_LAYER_RING=layer STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast`, SHA-256 `1fe001dcd322b175...`).
 **These switches are not cleared for use: the rule has not been checked on the processor's fold. The pictures are
-for looking, not for the library.** The bar comes from the same new master. Pictures: `pictures/ring-floor/`.
+for looking, not for the library.** The bar comes from the same new master. Comparisons: `pictures/ring-floor/`.
 
 ## What needed a hand again
 
@@ -253,3 +253,44 @@ left out. The six numbers at the head of `rim.py` hang on the master.
 
 Still wrong: two faint bristles at the left eye, small dim patches beside the first joint of the forelegs, a dark
 ring or red speck in a few fills. The old pictures in this record were not made again with the new rim.
+
+# Addendum 2, 2026-12-24: the captured light, in three steps
+
+The owner chose A's captured light over B's computed lamp, and C's other framing got in the way of comparing. So there
+are now three pictures in one frame of 9143 x 6698 px, to flick between: `pictures/captured-light/`.
+
+The master is `ring-floor-hits`: the last one with particle strikes rejected as well (`STREHL_GLINT_LAYER_RING=layer
+STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast STREHL_SITE_HITS=reject`, SHA-256 `83008e04edfc50a1...`). **The
+switches are not cleared for use; the pictures are for looking.** MEASURED: 524 px differ from the last master by
+more than 0.001, 64 px of the animal by more than 5 % of their light. The two specks on the ground are gone.
+
+- **A1**: A as it was, same settings. *Captured* light on all of the animal, *toned*; nothing *drawn*.
+- **A2**: A1 cleaned, nothing relit. *Captured* and *toned* the same; *drawn* 0.14 % of the animal (ten crumbs filled,
+  `filled-mask.png`). The rim's skirt (0.06 % of the animal) and the red ground stain are cut to black.
+- **A3**: A2 with a plain gain, no lamp and no shape from the depth: +0.5 stops on all that is not the wing cases and up
+  to +0.5 more in one soft spot on the head, so +1.0 there. *Drawn* 0.14 %, as in A2; the gain is *toning* by hand.
+
+| MEASURED by `sheet-a.py`, median L* | animal | head | wing cases | all but the wing cases |
+| --- | --- | --- | --- | --- |
+| A1 and A2 | 37.7 | 20.3 | 49.2 | 24.7 |
+| A3 | 40.3 | 30.2 | 49.2 | 31.1 |
+
+MEASURED on the finished files: A1 and A2 differ on 1.06 % of the animal, all of it within 40 px of a fill or of the
+moved outline. A3's gain fades out inside the edge of the wing cases, mostly in the outer 100 px and not at all beyond
+300 px, so two thirds of the back are equal to A2 bit for bit. No channel clips. The ground is 0 in all three, more
+than 12 px from the outline. ARGUED from the pictures: A3 is the one to offer. The head no longer sinks into the
+ground, the legs read, and the back keeps its light. The flashes there are brighter too, and the dark skin greyer.
+
+**New hands** in `hands.py`: `DUST_LEAVE`, 15 places the finder took for crumbs that look like the animal's own
+(lights in pits, a spine, a scar), and `DODGE`, the gain of A3. Another animal needs both named again.
+
+**The fill was written again.** The old one left dark rings and red specks. Each crumb now takes the wide light of its
+surroundings and its grain from one clean place beside it, with the grain's colour held back. All ten were looked at
+at double size (`fills.jpg`): no dark ring; the fill at 977, 4595 keeps a small dull red mark, and the one at 2030, 1911
+is smoother than the skin around it.
+
+**Still wrong:** two faint bristles at the left eye, dim patches at the first joint of the forelegs, crusts at the
+joints left as they are, the blue edge of the crumb on the head. A stain by the hind leg shows in A1 only.
+
+To keep the record small, the four finished pictures of the first addendum were taken out of `pictures/ring-floor/`;
+commit b204c715c has them. C was made again on this master and is not in the record. The run list above is corrected.
