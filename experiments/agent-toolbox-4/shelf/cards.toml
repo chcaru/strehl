@@ -1,0 +1,173 @@
+# 28 draft cards for the test of find.py: what each tool answers, where it held, where it failed.
+# Written from the records and frozen before the complaints were drawn. Only these comment lines were changed since.
+# They are test data and drafts, not reviewed claims: the records they were read from hold the evidence.
+# find.py reads: name, answers, held, failed. The word search sees nothing else.
+# Run:   python -B find.py REPO     (it finds this file beside itself)
+
+[[card]]
+name = "wide-from-fine"
+answers = "Part the light into broad level, shapes and fine grain, edges kept, so that each gets its own gain. For a dark shell that needs lifting without a glow or halo round bright specks."
+held = "black jewel beetle; Cyphogastra"
+failed = "a plain blur in its place makes a glow round every speck"
+
+[[card]]
+name = "hue-ceiling"
+answers = "Hold each hue near the lightness where a screen shows it purest. For mirrors and metal that turn pale, washed out, plaster or white when they get bright; deep blue outside sRGB."
+held = "Cyphogastra"
+failed = "applied to a pixel and not to the level of a part it flattens the grain of a mirror"
+
+[[card]]
+name = "fade-to-white"
+answers = "The brightest light fades to white so that it looks like light. For dead or cut highlights."
+held = "black jewel beetle"
+failed = "turned rose mirrors to pale plaster on the Cyphogastra; use hue-ceiling there"
+
+[[card]]
+name = "fill-place"
+answers = "Cover dust, a crumb, a fibre, a hair or a scratch at a typed place with light and grain from beside it, matched in light and hue. Keeps the mask."
+held = "green scarab, black jewel beetle, Cyphogastra"
+failed = "a hair across the seam needed the right direction; a cut across the rim leaves a nick; never finds dust by itself"
+
+[[card]]
+name = "outline-by-structure"
+answers = "The outline or mask of the animal where the shell or a leg is as dark as the ground, or darker than its haze: finds it by fine structure and takes typed points for what it misses."
+held = "black jewel beetle"
+failed = "follows the haze under a leg; cuts mouthparts; black legs need typed shapes"
+
+[[card]]
+name = "outline-by-colour"
+answers = "The outline or mask of the animal by light and colour, for a ground with almost no red."
+held = "green scarab"
+failed = "claw tips and belly edge; useless on a black animal"
+
+[[card]]
+name = "peel-glow"
+answers = "Take off the glow, haze or veil that bright parts such as orange pads and rims throw on the ground, by a share of the light near by, so that the ground is black."
+held = "Cyphogastra"
+failed = "not tried elsewhere"
+
+[[card]]
+name = "even-halves"
+answers = "Lay the light of one wing case towards the other over a seam that is not straight, when one side is darker or duller than the other."
+held = "Cyphogastra"
+failed = "needs a mirror-like animal; the seam is traced by hand"
+
+[[card]]
+name = "things-tree"
+answers = "Every bright pit, scale, flake or glint as a thing with size, light and colour: count them, dim them, pick them."
+held = "weevil, dragonfly wing"
+failed = "finds nothing dark; on the scarab picking dust also took the eye, hairs and pits"
+
+[[card]]
+name = "like-these"
+answers = "A few touches in, a soft mask of places like them out, with the reasons in words. For selecting eyes, foot pads, tufts, dust or a kind of skin."
+held = "three animals on small pictures"
+failed = "dust against hairs and pits on the scarab, 25 touches did not cure it"
+
+[[card]]
+name = "peek"
+answers = "Open a linear float master and see it: any place, any size, any stops of lift, up to three masters side by side, name and age of the source written on the picture."
+held = "three animals"
+failed = "slow on a whole picture; quick view and not the export"
+
+[[card]]
+name = "tiles-with-margin"
+answers = "Run my own function on one place at full size with its margin, so that the crop and the whole picture are the same picture; a true crop of a wide field or blur."
+held = "black jewel beetle"
+failed = "a function that measures the whole picture must be given its numbers"
+
+[[card]]
+name = "bar"
+answers = "Render the plain Strehl Develop of a master, with several recipes, as the bar to beat, with black ground."
+held = "three animals"
+failed = "a copied recipe with ground_key_seeded gives no black ground and says nothing"
+
+[[card]]
+name = "referee"
+answers = "How much of the fine grain that the captured planes hold is still in the merge? For smooth fill, flat patches, lost scratches and soft skin in a master."
+held = "Sternocera, Cyphogastra"
+failed = "a copy of one plane reads 1.00, a sharpened one over 1.2; it does not see what was added; cannot judge near black"
+
+[[card]]
+name = "haze-rule"
+answers = "Relative evidence in the coarse sizes: hazy, veiled or flat dark film over fine hairs, skin and scratches beside something bright."
+held = "Cyphogastra, dark shells"
+failed = "false green patches on the black beetle, 11 of 83 stay with the floor; processor check owed; refuses to run beside a fold program"
+
+[[card]]
+name = "glint-ring"
+answers = "Square glints, boxes or blocks round bright highlights and sparkles in the finished picture."
+held = "black beetle, eight stacks, 375 to 16"
+failed = "misses its glow limit on four of eight"
+
+[[card]]
+name = "strike-reject"
+answers = "Coloured points or specks on the ground, one site in one frame: particle strikes, cosmic rays."
+held = "two animals, 60 of 61 marks were strikes"
+failed = "took one scale with a strike's dent; timings owed"
+
+[[card]]
+name = "hot-sites"
+answers = "Dashed lines of coloured dots, one dash a plane: a hot sensor site that stays bright in every plane."
+held = "Cyphogastra"
+failed = "19 false sites of 104 on a mirror-like beetle before two guards; coloured light that rests"
+
+[[card]]
+name = "flake-rank"
+answers = "Dark line round bright flakes, dark holes and blocky patches in the brightest places of a stack with short highlight exposures."
+held = "green scarab, light in three bright places 0.65 to 0.88 of the raws, 0.97 to 1.09 with it; jewel beetle"
+failed = "darkens the dragonfly: 19 of its 23 brightest places under 90 percent. Refused for everybody. Its code no longer fits the engine"
+
+[[card]]
+name = "veil-seam"
+answers = "Veil or glow beside a bright eye at a step of depth."
+held = "a gain on the weevil close-up"
+failed = "a stepped dark line in it; mixed on the dragonfly; parked"
+
+[[card]]
+name = "contrast-floor"
+answers = "Out-of-focus discs, bubbles or rings of light behind a wing, drawn as if they were sharp."
+held = "dragonfly wing, in a region"
+failed = "harms the weevil and a scarab; dimmed 10 of 53 real small things"
+
+[[card]]
+name = "even-planes"
+answers = "Turn down each plane's own glare before the merge: scratches on a black shell beside a bright ridge."
+held = "one place on one beetle"
+failed = "lifts and stains the black ground; the haze rule does nearly as well and keeps the tones"
+
+[[card]]
+name = "focus-chosen"
+answers = "Choose where the picture is sharp and let the rest melt into its own blur: eyes sharp, back soft; depth of field after the capture."
+held = "weevil"
+failed = "runs only on a scratch engine, four-shot stacks, restoration off"
+
+[[card]]
+name = "lantern"
+answers = "Light the deep planes more, a lamp from below or behind."
+held = "none"
+failed = "halo and red legs from the blurred discs of two glints; a gain by the depth map was cleaner"
+
+[[card]]
+name = "mend-level"
+answers = "Exchange the smooth light under a wrong patch of the merge for that of the shell near by, and keep the patch's own detail. For flat green patches with hard edges."
+held = "black jewel beetle"
+failed = "makes dark blots on a better master, where the fault is gone"
+
+[[card]]
+name = "render-driver"
+answers = "Render a whole stack safely: lock, ticket, memory watch, own map, own cache, hash of the result; stopped job leaves no ticket behind."
+held = "41 lanes wrote one"
+failed = "the processor's fold of a four-shot stack needs 33 GB"
+
+[[card]]
+name = "compare-masters"
+answers = "What differs between two pictures and where: how many pixels, the worst places, frames laid on each other when the size or the frame has moved."
+held = "40 lanes wrote one"
+failed = "colour profiles carry a time, so equal pictures have different file sums"
+
+[[card]]
+name = "steps-at-a-place"
+answers = "The value of every step of my program at one place: which step made this spot too bright, too dark or the wrong colour."
+held = "Cyphogastra"
+failed = "only for a program that hands out its steps"

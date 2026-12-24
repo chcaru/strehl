@@ -12,7 +12,7 @@
 9. Trust: your own agent, never asked; the repository, read at its door; anybody else, one press, once.
 10. The shelf is a home and not a waiting room. Some tools climb into the engine. Most need not.
 
-Labels as in both parts. Nothing was rendered. Three small scripts (scratch folder `tb4-shelf`) counted.
+Labels as in both parts. Nothing was rendered. Three small scripts in [`shelf/`](shelf/) counted.
 
 ## 1. Findings
 
