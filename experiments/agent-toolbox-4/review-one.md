@@ -1,0 +1,150 @@
+# Review R4: is it one design?
+
+By the author of lens D, of `docs/proposals/2026-12-agent-toolbox-4.md` at 1b35b42c7 ("F") and its five side
+files. F:130 is a line of it. VERIFIED here means read in the text or, where a file is named, in the code.
+
+## Verdict: FIT AFTER THE CHANGES LISTED
+
+It is one design: one principle, one address, one ladder, one history. The sixteen calls agree between the
+text and `words.md`. It has 8,607 words where the third round had 15,199 (MEASURED), and it is no longer about
+process. What is left: words that do two jobs, a few places where the text disagrees with itself, and one
+promise, the owner's own check, whose build step does not test it.
+
+## The findings, the heaviest first
+
+**1. The owner's check is promised in section 10 and hardly tested in section 15.** VERIFIED. "The check is
+that everything is revisible by the human." P2 is done when one step of twelve comes out after a restart
+(F:651). Nothing tests that the person's undo leaves the agent's step alone, or that a step of the merge comes
+back. Three smaller holes:
+- *Taking back an undo* is not mentioned. Strehl has it today (`edit-workspace.rs`, 1263, `can_redo`).
+- *Hold a place*, a key of round two, is gone, and `carried-over.md` does not say so.
+- Strehl's own Relief moves half the picture for one healed dot (F:340). `p.once` cures that for an agent's
+  layers and not for Relief. Then "the three places that moved most" (F:450) shows noise (DERIVED).
+
+**2. "The same for you, without an agent" has no build step.** VERIFIED. F:471 to 475 promises a click that
+opens a place's planes as "the first thing it gets". No row of section 15 holds it, nor the shelf inside the
+desktop. `wishes.md` 48 points at "S2 to S4, P3", where no row mentions a hand.
+
+**3. The shelf breaks its own rule on its first day.** VERIFIED. A tool that makes pixels "needs a fast form
+before it goes to other people" (F:604; `tool-card.md`, 46). M2 opens the shelf "full" (F:656). Of the twenty
+tools listed as first stock at least seven are Python that makes pixels: `parts`, `pure`, `roll-off`,
+`light-map`, `mend`, `peel-glow`, `dust-list`. And the ladder's rung 3 asks for "a card" and no more (F:578).
+
+**4. Five words still have two meanings.** VERIFIED.
+
+| Word | One meaning | The other |
+| --- | --- | --- |
+| **`at=`** | a place, always (`words.md`, 4) | a position in Develop: `layer(..., at='light')` (F:331) |
+| **mixed** | light taken from several places (F:485) | a tool that helped some and harmed others (F:543) |
+| **rule** | the agent's lines inside the merge (F:156) | "the haze rule", a switch of the engine (F:291); "the colour rule", a layer (F:564) |
+| **switch** | "a setting of the engine" (F:157) | the on and off of every step (F:23, 98, 334, 373, 435) |
+| **light** | linear light, never a measurement (`words.md`, 73) | `peek().light`, in stops (F:390); `p.light` in a layer that stands after the curve |
+
+"A rule and the haze rule exclude each other" (F:291) is the sentence where the reader falls.
+
+**5. `draw` is defined against its own use.** VERIFIED. "Lays in what no shot shows" (F:148), but its first
+source is "another plane" (F:375), which a shot does show. That light is *chosen*, not *drawn*.
+
+**6. When does a try become a step?** The text never says it. `fold(w, ...)` is a try. `fold(S, ...)` seems to
+be a step ("once you like it", F:93), but section 7 calls both the same thing.
+
+**7. The recipe cannot hold the order of its steps.** VERIFIED. It is "the list of its steps" (F:453). In TOML
+`[[layer]]` and `[[draw]]` are two lists, so which came first is lost, and step 7 has no number. The example
+also has no line for a changed engine, which F:314 promises.
+
+**8. An agent cannot find the switches.** VERIFIED. Page one types `haze='relative-contrast'`. No call lists
+the switches or says what each is for. The register counts 246 (`evidence.md`, 54).
+
+**9. `inside=` wants a mask, and "mask" is never explained.** `legs`, `mirrors`, `claw` come from nowhere.
+
+**10. The table under "What to type tonight" is broken.** VERIFIED: the empty line at F:130 ends the table, so
+its last two rows show as raw text with bars. `check.py` does not see it, since it restarts at an empty line.
+
+**11. One wish slips past the owner's decision:** an untimed switch is for one photograph, "never a default".
+`wishes.md` 60 has the agent put its unfinished rule "into each new recipe". A line in every new recipe is a
+default by habit. Section 13 keeps the decision word for word.
+
+**12. A whole photograph handed to somebody else** ("sharing per stack", his third note) has no paragraph, and
+`carried-over.md` does not say why. Only single tools are shared.
+
+## What I had listed as lost
+
+| Restored | Restored by half | Not there |
+| --- | --- | --- |
+| the principle, word for word; an undo for each author; tries and refusals kept; versions with two parents; "it went wrong here"; limits at the rig; look before the long capture; `why`; compiled code; an engine of one's own; a drawing model; a real Develop section; a window that outlives an engine build (F:690) | `hunt`, on the shelf with its weakness told: right. A measured number written down: layers yes, Relief no | hold a place; what leaves with a shared stack |
+
+Left behind with a reason: score, stake, jury, quotas, kept planes. Seven guards where I had five: the two
+added ones ask nobody. But `words.md`, 79 calls a guard "the only thing that asks".
+
+## As the owner reads it, on a phone
+
+- **He will read** sections 1, 2, 10 and 16, and enjoy them.
+- **He will skip** the table of section 13, the paragraph on how well the search works (F:559), "Where it
+  sticks" (F:587), section 15 after "One list" and the rule 51 and 52 paragraph (F:688).
+- **Words that stop him:** "the last clamp" (F:208) before anyone said what a clamp is; "bar", for the plain
+  picture; "sensor steps"; "register"; "the project" as the one who says yes (F:579), since he is the project.
+- **Timid:** nothing that matters. **Process:** nearly gone; F:625 ("before the calls are frozen") may stay.
+
+**Is page one enough to begin from?** For the way of working, yes. As a thing to type, no: it does not say
+that its calls do not exist yet, it uses `bar`, `skin_a`, `skin_b` and `deeper` without making them, and it
+promises that all can be switched off without showing `keep` or `undo`.
+
+## Exact changes (twenty)
+
+1. **F:130.** Delete the empty line inside the table.
+2. **F:82, before the code.** Add: "*None of these calls is on main yet. What to type instead stands below.*"
+3. **F:87.** "look(S, at='whole')  # the plain picture. First write down what it does well" becomes two lines:
+   "plain = develop(S, layers=False)  # Strehl's own picture: what you have to beat" and "look(plain,
+   at='whole') # first write down what it does well". In F:177 `bar` becomes `plain` too.
+4. **F:98 to 100.** After `layer(...)` add "keep(S, 'deep')  # a name for this version", then "undo(S)  # take
+   my last step back; the person's stand". The last line becomes "offer([plain, 'deep', 'light'], ask='Which
+   would you keep?')", and `words.md`, 26 allows a kept name.
+5. **F:157, the nouns.** "a *switch* a setting of the engine" becomes "an *engine switch* a setting of
+   Strehl's merge. Every step can be switched on and off. A *mask* says where: an array from 0 to 1, or a line
+   of points, from your code, from a brush in Develop or from the shelf. The *plain picture* is Strehl's own,
+   with no step of yours".
+6. **F:331, 336, 337; `words.md`, 19; `wishes.md`, 43.** `at='light'` becomes `before='curve'`, and
+   `at='picture'` becomes `after='curve'`. The later wish then needs no new word: `before='grain'`. Add:
+   "after the curve `p.picture` stands in place of `p.light`".
+7. **F:390; `words.md`, 21.** `p.light` of a peek becomes `p.exposure`. `words.md` also gets the four things
+   it does not list: a layer's `p.light`, `p.whole`, `p.once`, and `S.where`.
+8. **F:539, 543; `tool-card.md`, 26, 67, 71, 74.** The tool's state "mixed" becomes "**helps some** (harmed
+   others, named)".
+9. **F:219, 291, 292, 481, 645 and the side files.** "the haze rule" becomes "the haze switch". F:291: "**The
+   first thing to mend: your rule and the engine's haze switch exclude each other today.**" F:564: "The colour
+   rule" becomes "The colour tool".
+10. **F:208.** "so the last clamp wrote" becomes "so the last clamp, a floor at the darkest plane, wrote".
+11. **F:275.** Add at the front: "**On a window `fold` is a try. On `S` it is a step of the photograph**, with
+    a switch like any other; `S` looks from then on as merged last."
+12. **F:148; `words.md`, 20.** "Lays in what no shot shows, and marks it" becomes "Covers or completes a
+    place: from another plane, a twin, near by, or a model. It marks which: *chosen*, *moved* or *drawn*".
+13. **F:456 to 464.** One list in place of two: "[[step]]  n = 6  kind = 'layer' ..." and "[[step]]  n = 7
+    kind = 'draw' ...", and a line "[engine]  from = '42ced7a0f'  change = '43 lines, a1c4...'  built =
+    'be80...'". F:454, add: "A step keeps its number for life."
+14. **F:438, end of the bullet.** Add: "An undo is a line as well, so it can be taken back. *Hold* a place,
+    and no later step touches it until you let go."
+15. **F:651, done when.** "You and an agent each make six steps, one of them in the merge. After a restart you
+    take back your last, and then the agent's merge. Its other steps stand, and the picture is the same as if
+    the two had never been. With Relief on, one covered crumb moves only the pixels round it." The half about
+    the merge may wait for S2.
+16. **Section 15, a row after M3.** "**M4** | **By hand:** click a place and walk its planes; paint a plane or
+    a gain; the shelf in the desktop | The depth brush | weeks | You mend one pit with no agent". In the list
+    for one builder it follows S4. `wishes.md` 48 points at it.
+17. **F:578, rung 3; F:656; `tool-card.md`, 56.** Rung 3 needs "A card. For other people also a fast form, if
+    it makes pixels". M2: "The switches, the pages and the tools that only look open the shelf in the
+    repository. Slow tools that make pixels open on your own shelf, and move when they are fast."
+18. **F:524 and 526.** "loaded now; its name and hash go into the recipe" becomes "loaded now, nothing changed
+    yet". Add the line "layer(S, t, inside=mirrors)  # now it is a step, and the recipe names it". After F:527
+    add: "**Every engine switch has its line on the shelf too**, so `shelf('veil on dark skin')` finds it."
+19. **F:501 and 579; `words.md`, 79.** Guard 4: "A default or a control: the checks, then one yes. Code on
+    main that is off: another agent's review". Rung 4, who says yes: "another agent". "The only thing that
+    asks" becomes "a stop where undo ends". `wishes.md` 60: "the agent tries it on each new stack at one
+    place, and puts it into that recipe if it helped there".
+20. **F:570, a paragraph after it; `carried-over.md`, 16.** "**A whole photograph can go too:** its recipe,
+    tools, masks and pictures, with the shots or without. You see the list before *Send*. Who opens it sees
+    the picture at once, and nothing of yours runs until they trust you." In the side file "Decided in round
+    two" becomes "Recommended in round two; question 2": round two only recommended it (line 59).
+
+## What I could not check
+
+The figures (R5's work); whether a fresh agent can begin (R6's); what a rename costs the two prototypes.
