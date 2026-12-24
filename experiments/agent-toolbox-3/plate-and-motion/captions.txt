@@ -1,0 +1,61 @@
+Pictures and films of the plate-and-motion note. Scripts are beside this file; run them from here.
+Large files stay in G:\strehl-work\tb3-plate-and-motion\ (called G below).
+
+SOURCES
+  whole weevil   capture stack-1795460665629-8651, 199 planes x 4 shots, f/5.6. Developed file: the lane qf-plates'
+                 glitter-weevil-plain-16bit.tif (7302 x 10953, Display P3). Depth map and warp map: qf-c25/runs/u-gw.
+  close weevil   capture stack-1795476520452-8651, 153 planes x 4 shots; its linear master in the library
+                 (strehl-1795477911678-55588-0/master.tiff), read only.
+  single planes  G/gw.f16: every plane's four RAWs, averaged and binned 4 x 4 to 2376 x 1584 RGB, black taken off.
+                 Made by proxy/ (Rust): python runproxy.py gw. 115 s for 796 RAWs, peak 1.35 GB, 6 threads.
+  slide          strehl-1795650207416-25060-0/master.tiff, a printed resolution chart of known reduction.
+
+ORDER TO RUN
+  python slidemeas.py 1900 750        the slide's bars: 2.2373 um a master px at focus 43383
+  python regclose.py                  close stack onto the whole: 9,495 matched points, ratio 2.9137
+  python prep.py                      G/plain.npy, close.npy, relief.npz and the film-size planes G/gwreel.npy
+  python depthscale.py                57.5 um a focal plane
+  python ground.py <dir> answered     the matte, G/alpha.npy
+  python plate_weevil.py G/weevil-plate 360          python plate_weevil.py G/weevil-paper 360 paper
+  python drawer.py G/drawer 300
+  python films.py pull|rise|rock G/<name>.mp4 21     python turn.py film G/turn.mp4 14 24
+  python dive.py G/dive.mp4 24        bash whole.sh G
+  python angles.py <dir>              python turn.py look <dir>        python crops.py
+
+PLATES
+  weevil-plate.jpg     The sheet of 320 x 420 mm at 1600 x 2100. Print file G/weevil-plate.tif (4535 x 5953, 16 bit, 360 ppi,
+                       Display P3) and G/weevil-plate.pdf (type and lines as outlines, picture without loss).
+                       Captured light: the beetle, the inset, the small beetle. Computed: the merge and its restoration
+                       (Strehl's own), the turn upright, the inset's gain (7.74) and saturation (1.27) set to the plate's look.
+                       Drawn from measurement: height lines, section, bars, frame on the pronotum. Drawn: words, leaders.
+  weevil-paper.jpg     The same program with another ground. Added: the paper. The matte is a guess from light and closed
+                       holes; two places on the head were answered by eye. Wrong still: the claw tips are eaten, the left
+                       hind foot is cut from its leg, a scrap floats beside the right hind knee.
+  plates-native.png    Print pixels of both, 400 x 400 each. Origins in the print files: (1500,3000) (2980,880) (3000,2900)
+                       (1050,5180). Top row black, bottom row paper.
+  drawer.jpg           Three beetles, three stacks, three magnifications, one scale. 480 x 340 mm; print file G/drawer.tif, 300 ppi.
+  drawer-native.png    Its print pixels, 400 x 400. Origins (1150,1250) (2800,1100) (4300,1500).
+
+GROUND
+  ground-whole.jpg     Three guesses at what the beetle hides, one tenth size: the light alone; the depth map's outline;
+                       the light, with closed dark places filled and two answered.
+  ground-antenna-4400-2560.png, ground-claw-2700-9300.png
+                       Native crops of 380 px from the developed file, origin in the name: black as published, then the three.
+
+FILMS (H.264, BT.709, 1080 x 1350 at 30 frames a second unless said)
+  weevil-phone.mp4     One piece: it comes into being, turns once, is entered. 720 x 900. G/weevil.mp4 is the large one.
+  weevil-stills.jpg    Ten frames of it, at 0.3 2.5 5.5 7.5 10.5 14.5 16.5 17.8 19 22 s.
+  pull.mp4             Pull of focus. Single planes only, a mixture of two neighbours between planes; no stack is made.
+                       Captured light through one matrix and one curve held for the whole film.
+  pull-stills.jpg      At 0 1.7 2.6 3.4 4.2 5.4 s.
+  rise.mp4             The running stack: planes 26 to 171 go in one by one, the picture is looked at after each.
+  rise-stills.jpg      At 0.3 1.8 2.8 3.8 4.6 6.5 s.
+  turn.mp4             The beetle turned 14 degrees each way about its long axis. Moved light: the merged picture carried
+                       by its own heights. Highlights do not move over the surface as real ones would.
+  turn-stills.jpg      +14, 0 and -14 degrees.
+  turn-crops.png       Film pixels, 330 x 330, at -14, 0, +14 degrees. Origins (420,170) (230,760) (640,700).
+  angle-head-440-190.png, angle-knee-240-860.png
+                       The older way (a sheared stack) at 0, 3.3 and 9.9 degrees; film px, 300 x 300, origin in the name.
+                       3.3 degrees is the edge of the lens's own cone. A one-sided glow is there already; at 9.9 it smears.
+  pair-crossed.jpg     The two ends of that cone as a stereo pair for crossed eyes.
+  G/dive.mp4           The dive alone, from 31 mm of view to 1.1 mm, across both stacks, with a scale bar that stays true.
