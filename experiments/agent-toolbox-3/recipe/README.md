@@ -99,12 +99,12 @@ by the first twelve digits of their SHA-256: base `9693c797d62a` (main `1c9b8fc9
 | 1 | No recipe, base against the first commit, black jewel beetle, 131 planes | **PASS**, MEASURED: both masters `c4ca359d1c43…` |
 | 2 | Its three-switch master from the recipe alone | **PASS**, MEASURED: recipe and by hand both `2880e8cc6074…`, candidate 27's recorded master; the reviewer got it again from the first stage's program |
 | 3 | The same for the green scarab, 182 planes | **PASS**, MEASURED: both `83008e04edfc…`, also candidate 27's recorded master |
-| 4 | Reading 2 once more with the program after the review | @RENDER@ |
+| 4 | Reading 2 once more with the program after the review | **PASS**, MEASURED: `2880e8cc6074…` again; strikes marked NOT CLEARED, haze and ring NOT CLEARED and NOT TIMED |
 | 5 | A new switch in the sources fails the register's test by name | **PASS**, MEASURED, also by the reviewer |
 | 6 | The driver: 20 checks of [driver-check.py](driver-check.py), stand-in programs, its own lock folder | **PASS**, MEASURED. The driver before the review fails eight; the last two were written later and not tried on it |
 | 7 | The driver's marks and debts against the engine's, 158 switches off their default | **PASS**, MEASURED: equal |
 | 8 | Tests, clippy, fmt | tests **PASS**: 804 pass, 13 fail, the names that fail on the base (774 and 13), MEASURED. Clippy **FAILS as on main**, 8 errors in the library, none in this lane's files; fmt differs in shared files only |
-| 9 | The byte freeze | @FREEZE@ |
+| 9 | The byte freeze | **FIVE OF SIX ROWS HOLD**, MEASURED on `ae9f4c8a7e4f`, each twice, no recipe; the capture folder was the same before and after. **Open:** the four-shot row, because the test lists the whole capture library before it renders and no lane lists that folder |
 
 **The changes after the review.** Each has a test. MEASURED: with the changes taken out again in the sources,
 one place each, all of the Rust tests named here fail; with them in, all pass. The rung test stops at
@@ -167,5 +167,7 @@ None is decided. The first two come first: every other file will name a recipe a
 - A recipe for the export (`hdr_gamut`) is accepted by `stack`, where it does nothing, and not told so.
 - `[made]` and `[owed]` are the writer's words; the engine takes the debts from its own register.
 - `start-from` rewrites the file, so comments of the old recipe are lost.
+- After the review no four-shot stack was rendered without a recipe, and the develop step was tried on small
+  made-up masters only, not on a real one.
 - No render was made with a recipe on the processor's fold, and none of the Cyphogastra.
 - Not in this stage: the desktop, a window's fold, running develop programs.
