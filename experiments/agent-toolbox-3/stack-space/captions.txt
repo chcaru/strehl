@@ -24,7 +24,9 @@ Subjects: weevil stack-1795460665629-8651, 199 planes. dragonfly stack-179571344
    python -B leak.py gives how much of a rib stays in the wrong layer.
 6. pictures/dragonfly-planes.jpg. Ten single planes at one place, raw material: discs of light becoming detail. Frame rectangle 2950,1380,420,300
    half px (before turning upright). Captured light, nothing chosen or mixed.
-7. pictures/two-made-layers-control.png. python -B unmix.py. Made layers, made planes, solved layers. A control of the arithmetic, not of the lens.
+7. pictures/dragonfly-first-solve.png. The first, plain solve of the overlap, one colour, its own grey scale (not the transform above).
+   Top: the best single plane for each wing. Bottom: the two solved layers. COMPUTED. Its throw-away script was not kept; wings.py replaced it.
+   The control on two made layers prints numbers only: python -B unmix.py.
 8. pictures/weevil-distance.jpg. FULL PRODUCT RENDERS by candidate 24's command line, nothing changed but the placement map:
    python -B bend.py MAP w-near.txt --scale=2.5e-4  (from further away); --scale=-2.5e-4 (from closer); python -B render.py weevil w-near.txt weevil-near
    Captured light, moved. The engine enlarges each render to cover the frame (0.9620 further, 0.9858 captured, 0.9790 closer); that is removed here.
