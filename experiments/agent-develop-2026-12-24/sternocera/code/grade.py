@@ -94,7 +94,7 @@ def pixel(c, F, p, x, y):
     k = ss(B, p['mirror'][0], p['mirror'][1])                                   # 0 skin, 1 mirror
     t, d = l - s, s - B
     d = np.where(d > 0, d * (p['form'] * (1 - k) + p['relief'] * k), d * (p['deep'] * (1 - k) + p['relief'] * k))
-    if 'quiet' in F: t = t * up(F['quiet'], x, y, w, h)                          # a sinking end takes its points down with its skin
+    if 'quiet' in F: t = t * up(F['quiet'], x, y, w, h); d = d * up(F['calm'], x, y, w, h) if 'calm' in F else d                          # a sinking end takes its points down with its skin
     o = p['T'](B) + d + t * (p['spark'] * (1 - k) + p['relief'] * k)
     void = 1 - ss(g(n, 4), .3, 5)                                                # where nothing but haze was captured nothing is shown
     o = o - p.get('void', 1.) * void
@@ -144,7 +144,7 @@ def window(M, F, p, x, y, w, h):
 def run(p, places=None, size=400, out=None):
     M = np.load(W + p.get('source', 'up.npy'), mmap_mode='r')
     F = wide(p)
-    if p.get('source') == 'clean.npy': F['cut'] = np.load(W + 'cut.npy', mmap_mode='r')
+    if p.get('source', '').startswith('clean'): F['cut'] = np.load(W + p['source'].replace('clean', 'cut'), mmap_mode='r')
     if 'fields' in p: p['fields'](F)
     if places:
         return [enc(window(M, F, p, min(max(x - size // 2, 0), W0 - size), min(max(y - size // 2, 0), H0 - size), size, size)[0]) for x, y in places]

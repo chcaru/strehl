@@ -62,3 +62,19 @@ FULL_LIGHT = dict(
     T=[(0, 2.4), (3, 4.9), (5, 6.5), (7, 7.6), (9, 8.5), (11, 9.4), (14, 10.8), (18, 12.2)],
     tone=[(1.5, 0), (2.6, 2.), (3.8, 7), (5.2, 20), (6.7, 39), (8.2, 57), (9.8, 74), (11.4, 85.5), (13, 92), (15, 97), (19, 99.5)],
     num=dict(haze=.3, eps=3., part=48, edge=1.2, grain=3, mirror=(8.5, 11.), spark=.5, deep=.5, form=1.1, relief=1.1, csoft=3., cnoise=70., sat=1.6, satlow=.55, white=(86, 98, .7), void=.5))
+
+# B with the bar's depth of colour (deep.py). calm: how much of the larger bright shapes goes with the sink. rim: stops, and how far in, quarter-size.
+SHOWPIECE_DEEP = dict(
+    dodge=SHOWPIECE['dodge'] + [(800, 2080, 760, 260, .8), (134, 2084, 8, 14, -1.6)],   # the lower end's skin goes last; the leg's glow on the wing goes down
+    sink=(1850, 2440, 1.5), quiet=.9, calm=.75, rim=(.8, 14), leg=-.75, cure=0.,
+    T=[(0, -.6), (3, 1.8), (5, 3.7), (7, 5.45), (9, 7.0), (11, 8.55), (14, 10.55), (18, 12.5)], tone=SHOWPIECE['tone'],
+    num=dict(SHOWPIECE['num'], cnoise=20., satlow=.75, sat=1.75))
+# its own mending, on top of the dust above (mend.py): patches are looked for on all of the shield; shell is borrowed from so near, quarter-size
+SHIELD_ALL = [(560, 440), (1040, 440), (1180, 600), (1290, 800), (1310, 930), (960, 960), (820, 1010), (640, 960), (480, 950), (330, 960), (330, 800), (460, 580)]
+SHELL_NEAR = (8, 16, 32)
+DEEP_S = [([(5757, 4630), (5750, 4665), (5752, 4706)], 20)]
+DEEP_C = [(5730, 4672, 20, 40)]
+DEEP_G = []
+# orange glow of the merge beside the left front leg, off the animal: becomes ground
+DEEP_GP = [[(392, 3222), (545, 3225), (545, 3335), (486, 3335), (470, 3312), (430, 3268)], [(205, 3425), (228, 3428), (290, 3484), (305, 3515), (235, 3515)],
+    [(2188, 1176), (2250, 1138), (2312, 1138), (2312, 1200), (2280, 1242), (2238, 1240), (2214, 1212), (2196, 1188)]]                 # a blurred scrap beside the left antenna

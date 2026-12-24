@@ -209,3 +209,41 @@ Because the pictures had weak points of their own:
 - **Still wrong**: the green patches. In C a faint green wedge at a bristle (2000, 775) and dark violet blots at
   the front of the shield (2940, 1720). In all a brown flap, out of focus and cut straight, on the left front leg
   (440, 3290). In B and C one filled place is a smooth violet smudge (5738, 4680).
+
+## Addendum 2, 2026-12-24: the depth of the bar in B
+
+Third master, `STREHL_SITE_HITS=reject` added to the two switches above. **None of the three is cleared: the
+pictures are for looking.** `third-master/` holds the bar (first recipe, new master), B (unchanged program) and
+B-deep, in one framing and size, with `three-crops.jpg`. The look as a program: `look-b.md`.
+
+**What the bar's deeper colour is.** The bar is printed much darker: the skin falls to near black, and the
+colour that is left stands pure against it, where B opens the shadows and spreads thin colour through them.
+MEASURED (`depth_of_colour.py`): median L*, and median chroma of what is shown at L* 15 to 35.
+
+| | Bar | B | B-deep |
+| --- | --- | --- | --- |
+| Green wing case | 11.8, 18.1 | 29.2, 13.4 | 13.9, 18.5 |
+| Blue wing case | 5.0, 16.9 | 22.9, 13.6 | 8.5, 18.0 |
+| Shield | 4.1, 17.1 | 17.2, 14.9 | 5.5, 17.8 |
+| Legs | 23.1, 34.4 | 38.7, 36.7 | 19.8, 32.9 |
+| Mirrors, median L*; burnt | 74.2; 23.3 % | 87.2; 0.0 % | 82.4; 0.0 % |
+
+Hue hardly differs: 5 degrees or less on these parts, 6 on the shield. The remade bar is within 1 L* of the
+first at the medians, but 2.5 on the mirrors.
+
+**Where depth and B pull against each other.** The outline: dark skin runs into the ground, so the rim has 0.8
+stops more light. The mirrors: bar-dark ones would be grey, so they stay lighter. The front of the shield is
+nearly black again; depth was chosen there. 8.0 % of the animal is under L* 1 (B 6.7 %, bar 3.7 %).
+
+**B's faults, mended in B-deep only** (`before-after.jpg`, both sides in B-deep's tone).
+- Green patches: their smooth light and hue are exchanged for those of the shell near by, their own detail stays.
+  Green over red 19.0 to 13.8 of 255, shell round them 10.2. Fainter, not gone; some are grey ovals now.
+- Lower end: the skin sinks less and the points more, so the surface goes on under them.
+- Leg flap and a blurred scrap by the left antenna (2280, 1190): cut to ground. The violet smudge: fainter.
+
+**Still there**: a smooth green field low on the right wing case (4000, 8900), flat blots in a pit (4950, 3580), a small
+ladder pattern (2980, 3230), a blurred lobe at the frame's edge under the left middle leg (20, 5890).
+
+- Captured: all light and detail outside the two masks, from the one master.
+- Toned: the whole picture by curves and soft fields; the merge's patches, 1.57 % of the animal, by a mask.
+- Drawn: 0.66 % of the animal, dust filled from shell near by, and scraps cut to ground (`b-deep-drawn.png`).
