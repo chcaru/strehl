@@ -1,0 +1,5 @@
+green-scarab           7 px R x1.000 G x1.000 B x1.000; 15 px R x1.000 G x1.000 B x1.000; 31 px R x1.000 G x1.000 B x1.000 ; size 2.76 px
+ring-gs                7 px R x1.014 G x1.015 B x1.027; 15 px R x1.033 G x1.034 B x1.065; 31 px R x1.033 G x1.035 B x1.069 ; size 2.76 px
+rim-gs                 7 px R x0.997 G x1.004 B x0.765; 15 px R x0.998 G x1.003 B x0.900; 31 px R x0.999 G x1.002 B x0.921 ; size 2.76 px
+both-gs                7 px R x1.009 G x1.019 B x0.785; 15 px R x1.030 G x1.038 B x0.949; 31 px R x1.032 G x1.038 B x0.974 ; size 2.76 px
+off-gs                 7 px R x0.588 G x0.573 B x1.248; 15 px R x0.761 G x0.749 B x0.975; 31 px R x0.798 G x0.792 B x1.114 ; size 4.37 px

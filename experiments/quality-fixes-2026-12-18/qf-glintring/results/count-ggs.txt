@@ -1,0 +1,6 @@
+default squares 31 of 2059 [8.0, 10.0, 16.0]
+ring squares 0 of 2059 None
+off squares 11 of 2059 [8.0, 9.0, 16.0]
+C:/strehl-scratch/impl/qf-review-flakeline/runs/ggs-off/master.tiff glints 1976 outlined 2
+G:\strehl-work\qf-glintring\out\ring-ggs\master.tiff glints 1929 outlined 1
+G:\strehl-work\qf-glintring\out\off-ggs\master.tiff glints 1770 outlined 1

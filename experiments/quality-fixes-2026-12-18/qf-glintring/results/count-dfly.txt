@@ -1,0 +1,6 @@
+default squares 43 of 7155 [8.0, 10.0, 12.0]
+ring squares 0 of 7155 None
+off squares 1 of 7155 [10.0, 10.0, 10.0]
+C:/strehl-scratch/impl/restack/dragonfly/master.tiff glints 6429 outlined 5
+G:\strehl-work\qf-glintring\out\ring-dfly\master.tiff glints 6341 outlined 1
+G:\strehl-work\qf-glintring\out\off-dfly\master.tiff glints 5862 outlined 1

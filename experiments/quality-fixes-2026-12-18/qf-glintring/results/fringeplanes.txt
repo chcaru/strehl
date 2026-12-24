@@ -1,0 +1,2 @@
+dfly both NEW {'places': 418, 'read': 30, 'distance': {'default': 0.07829999923706055, 'ring': 0.07329999655485153, 'off': 0.09529999643564224, 'rim': 0.0812000036239624, 'both': 0.07590000331401825}, 'nearer': 0.533, 'plane_has_it': 0.833, 'chance': 0.3}
+dfly both GONE {'places': 772, 'read': 30, 'distance': {'default': 0.09650000184774399, 'ring': 0.07580000162124634, 'off': 0.12120000272989273, 'rim': 0.09399999678134918, 'both': 0.07240000367164612}, 'nearer': 0.767, 'plane_has_it': 0.667, 'chance': 0.3}

@@ -1,0 +1,15 @@
+Native crops, enlarged by whole numbers without smoothing. One display transform a picture, the same in every column.
+Places are the crop's centre in the master, px. "Planes" are single planes from the RAW files in the order of the stack.
+
+beetle-squares.png       Sternocera A, 60 px at x5, linear at gain 2: own plane | default | ring. Rows (4177,1795) (4239,4784) (4367,2722).
+closeup-planes.png       Night 11, 40 px at x5, linear at gain 3: 4 planes (the first repeated where there are 3) | default | ring |
+                         layer off | rim | both. Rows (3185,4540) (2352,4304) (4016,4720) (4592,5360).
+dragonfly-planes.png     Dragonfly, 48 px at x4, linear at gain 3: 3 planes | default | ring | layer off | rim | both. The places where both
+                         adds the most coloured pixels: rows (5674,1260) (4437,2323) (6405,3025) (6846,1337) (4536,4200) (6258,684).
+developed-dragonfly.png  Dragonfly, developed with the owner's recipe, 100 px at x3: default | ring | both.
+                         Rows (6390,1472) (4437,2323) (4536,4200).
+developed-closeup.png    Night 11, developed with the weevil's recipe, 100 px at x3: default | ring | both.
+                         Rows (3185,4540) (4016,4720) (4592,5360).
+developed-cyphogastra.png  Cyphogastra pass 1, developed, 160 px at x3: default | ring. Rows (2256,1456) (2032,1168) (1904,6256).
+texture-patch.png        Green-gold scarab, 60 px at x4, linear at gain 2.84: 5 planes | default | ring | layer off.
+                         Rows (4939,4787) (5011,4759).
