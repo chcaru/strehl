@@ -16,8 +16,9 @@ finished](claw-same.png)
 
 - The rig lane read every fourth plane of one of the four shots and found the foot sharp inside the grid. Its
   sharpest frame was laid over the same foot in the master, at half size: they agree at 0.97 (1 is the same).
-  C finished agrees at 0.96. Controls: a blurred frame of the same foot gives 0.42, the sharp one shifted by six
-  pixels 0.42.
+  C finished agrees at 0.96. Controls: the sharp frame shifted by six pixels gives 0.42; a blurred frame at the
+  same place 0.83, and in fine detail alone 0.14 against 0.65. (*Corrected:* 0.42 stood here for the blurred
+  frame too. My search had laid that one on a wrong place.)
 - **The sharp frame shows the same broken dots.** They are the glints on a black claw. Between them it stands
   only 10 codes of 255 over the ground; the skin of the foot stands 31 over it. So the record, my note, and the
   later guess that "something after the capture loses it" are all wrong.
@@ -140,3 +141,44 @@ figures.) They count lightness only, and the one curve takes all it can. `eviden
 - How any of the three looks in HDR or on paper. All were seen on JPEGs and crops.
 - The count of 24 faults, sorted by one hand. It rests on what the developing agents noticed.
 - The sizes in the build table. They are guesses, as the text says, and finding 4 leans on them.
+
+## Second look, at 555de9426
+
+**Fit for the owner once the eight sentences below are changed.** One wrong figure among them is mine.
+
+**The twenty changes.** Made: 1, 2, 3, 4 (without its second half, which is no loss), 5, 7, 8, 9, 10, 11, 12, 14,
+15, 16, 18. Met in other words: 6 (the rule is now for the pits, and needs no depth), 13, 17 (`offer` in P1, five
+tools in M2a). Not made: 19 and 20. Both are accepted: M1 now comes third, before the longest step, and the drawn
+part is answered by the owner's own note.
+
+**The claw's story** is true in what it concludes. Three things in it are not. *0.42 for a blurred shot* is my
+error (corrected in finding 1; MEASURED again at the right place). This also touches `lost`: over the whole crop a
+badly blurred shot still agrees at 0.83, so the call must compare fine detail. Even there the frames on both sides
+of the sharpest score 0.63, so a slight blur is not told by the number; the eye decides. *Who read what* is
+mixed up: two readers said "out of focus", and only then the leader said "lost after the capture". *More planes*
+were held ready on a condition, not ordered; the look at the shots stopped them.
+
+**Would the loop have asked the right thing?** Yes (DERIVED). `lost` says *in both*, which leads to the stage or
+the curve and not to more planes. `peek` with `p.dark_ends` would have shown dots without an edge, before the long
+capture. The last word is left to an eye, and that is right.
+
+**Broken, or still sold.** D: 302 and `words.md` 80 mend the claw by choosing its planes, which finding 1 rules
+out. That could at most take away the two blurred patches beside it. One remark, no change asked: section 3 makes
+the Cyphogastra's skin deeper, the direction that its owner passed over; the set also holds "even", which he took.
+
+**Exact changes (8).**
+1. D: 221 to 222. "Three agents and their leader read that as "lost after the capture", and more planes were
+   already ordered. Then somebody laid" → "Two agents read that as "out of focus", then their leader as "lost
+   after the capture", and more planes were held ready. Then somebody laid".
+2. D: 226. "They agree at 0.97, and a blurred shot of the same claw at 0.42" → "In fine detail they agree at 0.65,
+   and a blurred shot of the same claw at 0.14".
+3. D: 302. "planes=range(82, 91), inside=claw)" → "planes=range(40, 91), inside=left_eye)" (wish 14).
+4. D: 443 to 445. "The first plan after it forgot the claw, and the second asked for more planes, which would have
+   been shot for nothing." → "The first plan after it forgot the claw. The second held more planes ready, which
+   would have been shot for nothing."
+5. D: 449 to 450. "Such a pair is being captured; that it helps is UNVERIFIED." → "Such a pair has been captured;
+   that it helps is UNVERIFIED."
+6. `evidence.md`, 22. "alike 0.97; a blurred shot 0.42; the sharp one moved by six pixels 0.42" → "alike 0.97, in
+   fine detail 0.65; a blurred shot 0.83 and 0.14; the sharp one moved by six pixels 0.42".
+7. `words.md`, 14. "how alike they are," → "how alike their fine detail is,".
+8. `words.md`, 80. "only planes 82 to 90 in the claw" → "only planes 40 to 90 in the eye".
