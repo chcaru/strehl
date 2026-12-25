@@ -25,7 +25,8 @@ python scripts/bench/render.py run my-tests 14 -- some-heavy-program --its-optio
 What the driver does, so that you need not:
 
 - **Its turn.** It takes a ticket, waits for the PC's one lock, and gives both back on every way out, also
-  when it is ended by force. It waits for 27 GB of free memory. If that does not come while it stands at the
+  when it is ended by force. A ticket of the bench carries a line `born <process> <when it began>`; one whose program
+  is gone is removed by the next that waits, and any other ticket is named and left alone. It waits for 27 GB of free memory. If that does not come while it stands at the
   head, it goes to the back.
 - **It stops** its own render under 10 GB of free memory or after 15 minutes.
 - **It never writes** into a capture folder, the owner's library or the installed program's folders. The
