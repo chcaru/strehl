@@ -4,8 +4,7 @@ Reviewer `tb-review-m0`, 2026-12-24, of `4a1f62ba9`. I built none of it. Scripts
 built from the merged source, run on the made stack only.
 
 ## Verdict: FIT AFTER CHANGES
-The help works, and the design's own two plants are caught. Five short changes come first. None touches code that
-computes.
+The help works, and the design's own two plants are caught. Five short changes come first, none in code that computes.
 
 ## Six questions (written 15:30, from sections 5 to 7 alone, before `scripts/bench/` or the record was opened)
 1. "One pit on the wing case looks as if somebody had poured grey paint into it. Did any of my frames see grain down
