@@ -203,3 +203,29 @@ the two sentences of 4; every caller of `settings()` asks `read_only()`; the tim
 
 **Part b can start from this model as it stands:** A and B change neither the file's form nor what a call means, and
 part b must hand over the check of the line it saw from its first day.
+
+## Third look
+
+Read: 83c25344f, merged here. **Verdict: A and B do what I asked; two small edits still block, C and D.** My nine new
+tests (`review/breaking-orders-3.rs`): 4 pass, 5 fail (C three, D two). With C and D, each tried in my copy, all pass.
+
+**Runs** (MEASURED). My eleven and my thirty pass; the `allow` line only quiets clippy, nothing is weaker.
+`test-history.py`: 25 pass. The crate: 367 passed, **1 failed**, 5 ignored: `two_hands_at_once_lose_nothing`, 201 lines
+for 200. Alone 0 of 40; 24 copies at once, 4 of 288. The cause is C (DERIVED): one hand opens the file after the
+other's first step, gives a bare number, is believed only up to line 0, and its honest step is set aside.
+
+- **C. Refuse a bare number, always, and an agent's step through the door that gives none.** *Round the person:* the
+  names that Strehl gives come again with the numbers. "Agent 1" writes three steps, the end goes, the person sets
+  exposure 0.5, a new agent is named "agent 1" too and makes a step. The first one's bare 3 then counts up to that
+  step: exposure is 0 again, `unseen` empty. *Against the honest:* a bare number after a person's step that was seen
+  sets the agent's step aside, "after you last looked", which is false. *No number* means "all of them": the same
+  setback. "More than one author" would not do as the rule: here two have one name. Refusing costs only tests: four of
+  mine (not `again_8`, which passes) and five of the lane's have to give the check. The bench gives it: 25 pass with C.
+- **D. The rest of A, one condition.** A newest line spoilt in an editor that saves without a last line end still
+  counts as a power cut, and an agent writes into the hold: a text that ends in its check was written whole. And two
+  power cuts in a row shut the history for good: what counts is the line end of the *file*. Right already: the last
+  two lines spoilt, a line end in a string, two line ends, CR LF or zeros at the end.
+
+**B, read.** With both checks it keeps its word: a check covers the one before it, so it stands for all that came
+before. Six stale, half or wrong pairs were refused under the lock, no step written. The bench keeps number and check
+as one, and only `S.history()` lets it go on. False is one promise: a bare number leaves the person's word standing.
