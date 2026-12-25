@@ -1,0 +1,46 @@
+112 crops
+sheet
+dragonfly PL layer: cores asked 29008, after conservation 28972; blended 24.77 % of the sites; subject 209
+dragonfly lit middle 114; my glints 483
+dragonfly 483 glints of mine; of them over 12..300 px by the lane's measure (it would take them) 393
+  today            area at half its own top, over the sharp plane's 5 50 90 99 %: 0.94 1.07 1.56 9.15, over 1.5 at 0.11, under .5 at 0.00 | at half the sharp top 0.17 0.96 1.05 1.34 | lane's area 0.93 1.04 1.35 3.06, over 1.5 0.07 | top over the sharp top 0.53 0.95 0.97 0.99 | over the first's: least 1.00, under .9: 0
+  T                area at half its own top, over the sharp plane's 5 50 90 99 %: 0.97 1.06 1.28 3.69, over 1.5 at 0.06, under .5 at 0.00 | at half the sharp top 0.81 0.98 1.04 1.34 | lane's area 0.90 1.04 1.20 1.72, over 1.5 0.02 | top over the sharp top 0.83 0.95 0.97 0.98 | over the first's: least 0.69, under .9: 10
+  R                area at half its own top, over the sharp plane's 5 50 90 99 %: 1.00 1.07 1.30 4.33, over 1.5 at 0.06, under .5 at 0.00 | at half the sharp top 0.83 0.98 1.05 1.32 | lane's area 0.93 1.05 1.19 1.46, over 1.5 0.01 | top over the sharp top 0.86 0.95 0.97 0.98 | over the first's: least 0.50, under .9: 11
+  P                area at half its own top, over the sharp plane's 5 50 90 99 %: 0.96 1.07 1.30 3.08, over 1.5 at 0.06, under .5 at 0.00 | at half the sharp top 0.82 1.00 1.18 1.97 | lane's area 0.88 1.05 1.22 1.59, over 1.5 0.02 | top over the sharp top 0.87 0.96 1.00 1.03 | over the first's: least 0.72, under .9: 6
+  PL               area at half its own top, over the sharp plane's 5 50 90 99 %: 0.97 1.06 1.26 3.25, over 1.5 at 0.04, under .5 at 0.00 | at half the sharp top 0.83 0.99 1.06 1.37 | lane's area 0.92 1.04 1.18 1.40, over 1.5 0.01 | top over the sharp top 0.86 0.95 0.98 1.00 | over the first's: least 0.68, under .9: 12
+  p4               area at half its own top, over the sharp plane's 5 50 90 99 %: 0.95 1.07 1.53 6.49, over 1.5 at 0.10, under .5 at 0.00 | at half the sharp top 0.39 0.96 1.05 1.51 | lane's area 0.91 1.06 1.33 3.02, over 1.5 0.06 | top over the sharp top 0.60 0.95 0.97 0.99 | over the first's: least 0.74, under .9: 1
+dragonfly tiles judged 5830, near glints 867
+  today          fail near glints 0.138 (120), elsewhere 0.054 (268); new against the first 0 + 0 | alike, middle 0.933 / 0.980; to any one shot 0.944 / 0.982 | foreign light near 0.92 %, elsewhere 0.71 %
+  T              fail near glints 0.112 (97), elsewhere 0.054 (269); new against the first 1 + 2 | alike, middle 0.948 / 0.980; to any one shot 0.955 / 0.982 | foreign light near 0.74 %, elsewhere 0.70 %
+  R              fail near glints 0.062 (54), elsewhere 0.034 (167); new against the first 10 + 18 | alike, middle 0.985 / 0.985; to any one shot 0.989 / 0.986 | foreign light near 0.67 %, elsewhere 0.78 %
+  P              fail near glints 0.057 (49), elsewhere 0.029 (143); new against the first 15 + 17 | alike, middle 0.985 / 0.986; to any one shot 0.991 / 0.988 | foreign light near 0.87 %, elsewhere 0.61 %
+  PL             fail near glints 0.057 (49), elsewhere 0.029 (145); new against the first 15 + 19 | alike, middle 0.989 / 0.986; to any one shot 0.992 / 0.988 | foreign light near 0.80 %, elsewhere 0.61 %
+  p4             fail near glints 0.076 (66), elsewhere 0.031 (156); new against the first 3 + 1 | alike, middle 0.961 / 0.981; to any one shot 0.968 / 0.983 | foreign light near 0.86 %, elsewhere 0.83 %
+dragonfly rim px 130280; torn in the sharp plane of the nearest glint itself: 1.29 %
+  today        torn px 1.35 %; of the torn values: in some shot as they stand 0.63, in the nearest glint's own shot (+-1) 0.34 | torn values that no shot has: 0.58 % of the px
+  T            torn px 1.33 %; of the torn values: in some shot as they stand 0.72, in the nearest glint's own shot (+-1) 0.43 | torn values that no shot has: 0.46 % of the px
+  R            torn px 1.12 %; of the torn values: in some shot as they stand 0.89, in the nearest glint's own shot (+-1) 0.56 | torn values that no shot has: 0.17 % of the px
+  P            torn px 0.77 %; of the torn values: in some shot as they stand 0.89, in the nearest glint's own shot (+-1) 0.62 | torn values that no shot has: 0.11 % of the px
+  PL           torn px 0.91 %; of the torn values: in some shot as they stand 0.91, in the nearest glint's own shot (+-1) 0.62 | torn values that no shot has: 0.11 % of the px
+  p4           torn px 1.16 %; of the torn values: in some shot as they stand 0.79, in the nearest glint's own shot (+-1) 0.44 | torn values that no shot has: 0.32 % of the px
+dragonfly 483 glints; the sharp plane itself carries it at 84
+  today           at 69; new against today 0, of these the sharp plane has it too 0 | J2 new and NOT in the sharp plane: 0 of 483
+  T               at 59; new against today 7, of these the sharp plane has it too 4 | J2 new and NOT in the sharp plane: 3 of 483
+  R               at 24; new against today 2, of these the sharp plane has it too 1 | J2 new and NOT in the sharp plane: 1 of 483
+  P               at 4; new against today 0, of these the sharp plane has it too 0 | J2 new and NOT in the sharp plane: 0 of 483
+  PL              at 12; new against today 1, of these the sharp plane has it too 1 | J2 new and NOT in the sharp plane: 0 of 483
+  p4              at 4; new against today 0, of these the sharp plane has it too 0 | J2 new and NOT in the sharp plane: 0 of 483
+dragonfly today          all 203 glints: area over own 0.84 1.11 2.34, over 1.5: 0.22 | top over today: least 1.00, middle 1.00, under 0.9: 0 [] | top over own plane, middle 0.88
+dragonfly T              all 203 glints: area over own 0.84 1.05 1.46, over 1.5: 0.09 | top over today: least 0.73, middle 1.00, under 0.9: 8 [(2744, 3288, 0.84), (2754, 3290, 0.9), (2751, 3310, 0.74), (2764, 3548, 0.79), (2778, 3550, 0.73), (2789, 3552, 0.74)] | top over own plane, middle 0.93
+dragonfly R              all 203 glints: area over own 0.93 1.06 1.29, over 1.5: 0.03 | top over today: least 0.70, middle 1.02, under 0.9: 9 [(2724, 3132, 0.89), (2744, 3288, 0.84), (2754, 3290, 0.9), (2751, 3310, 0.7), (2764, 3548, 0.79), (2778, 3550, 0.73)] | top over own plane, middle 0.93
+dragonfly P              all 203 glints: area over own 0.91 1.09 1.42, over 1.5: 0.08 | top over today: least 0.74, middle 1.08, under 0.9: 8 [(2784, 3205, 0.78), (2744, 3232, 0.78), (2809, 3350, 0.88), (2797, 3461, 0.81), (2764, 3548, 0.89), (2778, 3550, 0.9)] | top over own plane, middle 0.97
+dragonfly PL             all 203 glints: area over own 0.94 1.06 1.27, over 1.5: 0.05 | top over today: least 0.73, middle 1.05, under 0.9: 11 [(2784, 3205, 0.83), (2744, 3232, 0.78), (2744, 3288, 0.84), (2754, 3290, 0.9), (2751, 3310, 0.73), (2809, 3350, 0.88)] | top over own plane, middle 0.94
+dragonfly p4             all 203 glints: area over own 0.88 1.09 2.00, over 1.5: 0.21 | top over today: least 0.74, middle 1.00, under 0.9: 1 [(2834, 3097, 0.74)] | top over own plane, middle 0.91
+dragonfly 203 glints; the plane beside its own: 0 edges
+  today        86 straight edges; by place on the 8 px grid [ 5 19  9  9  7 25  6  6]
+  T            81 straight edges; by place on the 8 px grid [ 4 18  8  8  8 24  5  6]
+  R            31 straight edges; by place on the 8 px grid [2 6 2 5 3 6 4 3]
+  P            31 straight edges; by place on the 8 px grid [4 3 2 7 3 4 4 4]
+  PL           30 straight edges; by place on the 8 px grid [4 5 2 5 3 2 4 5]
+  p4           59 straight edges; by place on the 8 px grid [ 4 13  6  8  4 16  3  5]
+all told

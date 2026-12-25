@@ -843,8 +843,9 @@ pub(super) fn set_totals(num: Vec<Vec<f32>>, den: Vec<f32>, frames: usize) {
 
 /// The local body level of the luma `y` (`w x h`): per [`BODY_BLOCK`] block
 /// its median, the largest over each block's 3 x 3 neighbourhood, read
-/// bilinearly between block centres; never below `floor`.
-fn body_level(y: &[f32], w: usize, h: usize) -> (Vec<f32>, f32) {
+/// bilinearly between block centres; never below half the subject's level, which
+/// is measured here on the whole picture or, for a kept window, `handed` over.
+fn body_level(y: &[f32], w: usize, h: usize, handed: Option<f32>) -> (Vec<f32>, f32) {
     let (bw, bh) = (w.div_ceil(BODY_BLOCK), h.div_ceil(BODY_BLOCK));
     let med: Vec<f32> = (0..bw * bh)
         .into_par_iter()
@@ -869,7 +870,9 @@ fn body_level(y: &[f32], w: usize, h: usize) -> (Vec<f32>, f32) {
     let mut sorted = med.clone();
     sorted.sort_by(f32::total_cmp);
     let upper = &sorted[sorted.len() * 6 / 10..];
-    let subject = upper.get(upper.len() / 2).copied().unwrap_or(0.0).max(0.0);
+    let subject = handed
+        .unwrap_or_else(|| upper.get(upper.len() / 2).copied().unwrap_or(0.0))
+        .max(0.0);
     let floor = 0.5 * subject;
     let grown: Vec<f32> = (0..bw * bh)
         .map(|b| {
@@ -1156,7 +1159,8 @@ pub(super) fn layered(
         .into_par_iter()
         .map(|i| 0.5 * (g[1][i] + g[2][i]))
         .collect();
-    let (body, subject) = body_level(&ye, gw, gh);
+    let (body, subject) = body_level(&ye, gw, gh, window::handed_subject());
+    window::note_subject(subject);
     let lo = 0.5 * s.core;
     let bright = s.bright * white;
     let ramp_at = |i: usize, lead: f32| ((lead / body[i] - lo) / (s.core - lo)).clamp(0.0, 1.0);

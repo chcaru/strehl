@@ -64,6 +64,16 @@ render: `w.worst` is the largest distance, and over 1 DN it says so.
 white balance): before the glint layer, the restoration, the colour smoothing and the tone. Compare
 them with each other, not with a finished picture.
 
+**A place as the photograph will show it.** `a = finish(w, recipe)` merges the place again and takes the merge on to
+the linear master by the engine's own steps: glint layer, restoration, colour. `finish(w, light=mine)` does it with a
+merge of yours, such as `replay(w, vote=...).light`. `look([S, a], at=(x, y))` then shows it beside the photograph, both
+through the same Develop, and `develop(a, name='...')` keeps it. The numbers that only the whole picture tells, such as
+how blurred the lens drew it, come from the render that filled the window; it leaves them there in `finish.json`. A
+window that an older build filled has none: hand a file over with `measured=`, or measure on the window alone with
+`alone=True`, which is no whole render's measure. Given the merge that the whole render had, the place is its master
+to the bit, from 256 px of a cut edge on. How that was found, and what it is not good for:
+`experiments/agent-toolbox-build/s1/window-finish.md`.
+
 **The recipe** is the whole list of the merge's switches that differ from the engine's defaults;
 `w.recipe` is the list the window was filled under. Nothing is taken from your shell. A switch that a window cannot honour is refused with the
 reason; so is one that changes how planes are placed, because that needs a new fill.

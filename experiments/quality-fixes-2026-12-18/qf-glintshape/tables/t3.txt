@@ -1,0 +1,6 @@
+== cross
+   cross today                on the glint [0.95 0.86  nan 0.98  nan 0.79 0.91 0.92 0.93 0.97 0.82  nan] | held 9, mean 0.90
+   cross T4                   on the glint [0.81 0.98  nan 1.    nan 1.   0.34 0.59 0.61 0.34 0.29  nan] | held 6, mean 0.66
+   cross T4w                  on the glint [0.81 0.98  nan 1.    nan 1.   0.83 0.59 0.61 0.34 0.28  nan] | held 7, mean 0.71
+   cross T4e                  on the glint [0.81 0.98  nan 1.    nan 1.   0.34 0.59 0.61 0.34 0.29  nan] | held 6, mean 0.66
+   cross T4c                  on the glint [0.45 0.7   nan 1.    nan 0.95 0.34 0.59 0.61 0.34 0.29  nan] | held 5, mean 0.58

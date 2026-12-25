@@ -1,0 +1,158 @@
+"""An opened place, merged again and carried to the finished picture by the engine's own code.
+
+The work is `strehl window --finish`: the glint layer, the restoration and the colour, over the window's planes, with
+the few numbers that belong to the whole picture handed over from the render that filled the window. The record is
+`experiments/agent-toolbox-build/s1/window-finish.md`."""
+import json
+import pathlib
+import shutil
+import tempfile
+
+import numpy as np
+
+from . import _aloud, _environment, _picture, _program, _run, _upright, _which
+from .help import call
+
+
+class Finish:
+    """A place carried to the finished picture. `light`: what a whole render's master holds there, [i, j, red green
+    blue], linear, 1.0 the sensor's white. `merge`: the merge it was made from, in sensor steps, None where you gave it.
+    It is a function too: look and develop take it as they take one of yours, and then the photograph's own light stands
+    round the place. `measured` says where the whole picture's numbers came from, `edge` how many pixels at a cut edge
+    are not to be trusted and are left out. `where` as for a window. `about` has the engine's notes, `said` its lines."""
+
+    merge = None
+
+    def __init__(self, w, about, said, lying, edge):
+        self._w, self.about, self.said, self.edge = w, about, said, edge
+        self.measured = about['measured']
+        x, y, wide, high = w._rect
+        # Beside a cut edge the engine lacked what lies beyond it. The picture's own edge is no cut.
+        left, top = (edge if at else 0 for at in (x, y))
+        right, bottom = (n - (edge if at + n < all_ else 0) for at, n, all_ in ((x, wide, w._size[0]), (y, high, w._size[1])))
+        px, py, pw, ph = w._place
+        if px < x + left or py < y + top or px + pw > x + right or py + ph > y + bottom:
+            raise ValueError(f'this place lies within {edge} pixels of a cut edge of what was kept, and is not true there. '
+                             'Open it again with a smaller size, or with its middle further in')
+        self._at = _upright((x + left, y + top, right - left, bottom - top), w._size, w.turn)
+        self._all = np.rot90(lying[top:bottom, left:right], w.turn)
+        self.light = w._stand(lying)
+
+    def where(self, i, j):
+        """The address (x, y) of row i, column j in the full-size upright picture."""
+        return self._w.where(i, j)
+
+    def __call__(self, p):
+        """The photograph's light at p, with this place laid into it."""
+        size = tuple(p._code.S.size)
+        mine = tuple(self._w._size[::-1] if self._w.turn % 2 else self._w._size)
+        if size != mine:
+            raise ValueError(f'the window is of a picture of {mine[0]} x {mine[1]} pixels, and this photograph has '
+                             f'{size[0]} x {size[1]}')
+        out = p.light.copy()
+        (px, py), (x, y, w, h) = p.at, self._at
+        x0, y0, x1, y1 = max(px, x), max(py, y), min(px + out.shape[1], x + w), min(py + out.shape[0], y + h)
+        if x0 < x1 and y0 < y1:
+            out[y0 - py:y1 - py, x0 - px:x1 - px] = self._all[y0 - y:y1 - y, x0 - x:x1 - x]
+        return out
+
+    def __repr__(self):
+        h, w = self.light.shape[:2]
+        return (f'{w} x {h} pixels at {self.where(0, 0)}, finished; the whole picture\'s numbers come from {self.measured}. '
+                'look([S, this], at=...) shows it as the photograph would')
+
+
+def _lying(w, light):
+    """Upright light of the place, or of all that was kept, as the engine takes it: site planes over the window. What
+    lies round the place is the whole render's merge."""
+    light = np.asarray(light, np.float32)
+    sites, all_of_it = w.about['sites'], w._rect[2:][::-1 if w.turn % 2 == 0 else 1]
+    if len(sites) != 12:
+        raise ValueError('light= needs a stack of four shots a plane: this one is of single shots')
+    if light.shape == (*w.shape, 3):
+        whole = np.fromfile(w.folder / 'whole.f32', '<f4').reshape(len(sites), *w.about['rect'][3:1:-1])
+        all_ = _picture(w, whole)
+        x, y = (w._place[q] - w._rect[q] for q in (0, 1))
+        all_[y:y + w._place[3], x:x + w._place[2]] = np.rot90(light, -w.turn)
+    elif light.shape == (*all_of_it, 3):
+        all_ = np.rot90(light, -w.turn)
+    else:
+        raise ValueError(f'light= is the merge of this place, {(*w.shape, 3)}, or of w.wide, {(*all_of_it, 3)}. '
+                         f'It has {light.shape}')
+    return np.array([all_[dy::2, dx::2, c] for dx, dy, c in sites], '<f4')
+
+
+@call
+def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False, camera=None, filled_by=None):
+    """Takes an opened place on to the finished picture: glint layer, restoration, colour.
+
+    When: This merge is better. Will the finished picture show it, or does a later step undo it?
+    Changes: nothing. It is a try: neither the window, the photograph nor any file is touched. It never asks.
+    Group: Beside the calls
+    Asked as: after the restoration, finished place, as the photograph will show it, glint layer switch, does the
+        restoration bring it back, sharpened, my own merge as a photograph, without a whole render
+    Arguments:
+        w (a window): what `window` gave.
+        recipe (engine switches, {name: value}): as in `fold`, and also those of the glint layer and of the
+            restoration's own filter. One of these two that is not named stands as the window was filled under.
+        light (a merge of your own): finished in place of the engine's, such as replay(w, vote=...).light. In sensor
+            steps, the shape of w's place, or of w.wide's. Round a place it is the whole render's merge. Then the
+            recipe takes only switches that act after the merge.
+        on ('card' or 'processor'): where the merge and the restoration's filter are worked out.
+        measured (a file): the whole picture's numbers, for a window that holds none of its own, or to try others.
+        alone (True or False): measures the lens's blur anew, on this window alone. A switch of that measurement
+            asks for it. The whole picture gives another measure, so this light is no whole render's.
+        camera (a name and an ISO): of a window that an older build filled, as in 'ILCE-7CR:100'.
+        filled_by (a build's name): for a window that another build filled, for a look only.
+    Example:
+        import numpy
+        m = made_stack()                                 # a small beetle that a program drew
+        w = window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        a = finish(w)                                    # what the master holds there
+        b = finish(w, w.recipe | {'STREHL_GLINT_LAYER_RADIUS': '8'})
+        print(abs(b.light - a.light).max() * 65535)      # how much the switch did, of 65535
+        numpy.hstack([a.light, b.light]) * 4000
+    Gives: a finished place: .light is what a whole render's linear master would hold there, .merge what it was
+        made from. look([S, a], at=(x, y)) shows it beside the photograph S as Develop draws both, and develop(a, name=...)
+        keeps it. S must be of the same size and placing. .measured says whose numbers were used, and .edge how
+        many pixels at a cut edge are left out.
+    Costs: a fold, and seconds more. It has the locks and the memory of `fold`: see its page.
+    Cannot: be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
+        picture, and look takes them from S. Repeat a render that did more between the merge and the
+        master, such as a guide tone: it is refused.
+    Not yet:
+        shots: what acts before the merge is settled when a window is filled: window(switches=...).
+    Near: fold, replay, look, develop
+    """
+    out = pathlib.Path(tempfile.mkdtemp(prefix='finish-', dir=w.store))
+    try:
+        cmd = [_program(w.program), 'window', w.folder, '--on', on, '--finish', '--out', out / 'fold']
+        # With a merge of your own nothing folds, so only what acts after it is taken.
+        cmd += ['--as-filled'] if recipe is None else []
+        for name, value in (recipe or {}).items():
+            cmd += ['--set', f'{name}={value}']
+        if light is not None:
+            _lying(w, light).tofile(out / 'light.f32')
+            cmd += ['--light', out / 'light.f32']
+        cmd += ['--measured', pathlib.Path(measured).resolve()] if measured else []
+        cmd += ['--alone'] if alone else []
+        cmd += ['--camera', camera] if camera else []
+        cmd += ['--filled-by', filled_by] if filled_by else []
+        try:
+            said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
+        except RuntimeError as why:
+            if 'Fill the window again' in str(why):
+                w._forget()
+            raise RuntimeError(_which(str(why))) from None
+        import tifffile
+        told = json.loads((out / 'fold/fold.json').read_text())
+        if not told['same_build']:
+            _aloud(f'for a look only: another build filled this window, {w.build}')
+        about = told['finished'] if light is not None else told[on]['finished']
+        a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']), about['true_from_border'])
+        if light is None:
+            flat = np.fromfile(out / f'fold/light-{on}.f32', '<f4').reshape(-1, *w.about['rect'][3:1:-1])
+            a.merge = w._stand(_picture(w, flat))
+        return a
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
