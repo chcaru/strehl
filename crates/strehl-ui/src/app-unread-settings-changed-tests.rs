@@ -364,3 +364,19 @@ fn a_look_is_refused_with_the_reason() {
     assert!(find(&output, "Name this look").is_none(), "a name is asked");
     assert!(said(&output, "No look was saved"), "{:?}", texts(&output));
 }
+
+/// A queued stack reads the settings of a photograph that is not open: one
+/// whose folder is away has not lost them.
+#[test]
+fn a_photograph_that_is_away_is_not_without_settings() {
+    let photo = Photo::new();
+    let read = |path: &Path| crate::edit_workspace::read_saved_edits(path, &mut Vec::new());
+    assert_eq!(read(&photo.path).unwrap(), Some(made()));
+    let away = photo.dir.path().join("away");
+    std::fs::rename(photo.path.parent().unwrap(), &away).unwrap();
+    let error = read(&photo.path).unwrap_err().to_string();
+    assert!(error.contains("folder could not be reached"), "{error}");
+    std::fs::remove_file(away.join(photo.settings.file_name().unwrap())).unwrap();
+    std::fs::rename(&away, photo.path.parent().unwrap()).unwrap();
+    assert_eq!(read(&photo.path).unwrap(), None, "none, and shown so");
+}
