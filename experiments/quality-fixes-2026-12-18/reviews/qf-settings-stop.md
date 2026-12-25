@@ -127,3 +127,34 @@ exact names only, so it never touches the put-aside files (VERIFIED in this sour
 Tests: [`review-tests.rs`](qf-settings-stop/review-tests.rs) (its head says how to run them; `hole_*` fail on bf754eaae). Debug
 build in a copy of the tree. Two headless desktops, each closed when asked with exit 0. No timing is claimed: the 3.3 ms only
 set the span of the tries.
+
+## Second look, at bcd134cd6
+
+Lines written before any run: **S1** a new case of a blocker (folder away at the second read only, drive letter gone;
+readable file changed before the first slider, and between two saves) exports from first settings or writes over a file
+unread: BLOCKS. **S2** a changed test of mine asks for less than before, with no other test for it: BLOCKS. **S3** the
+window may ship as a stated limit only if no single Strehl can reach it, and nothing in the desktop writes that file by
+itself; a loss nobody can see must be named. **S4** a side file written before a refusal: work lost for good BLOCKS;
+put right by Read again or Undo, CAN WAIT. **S5** stuck with no way out inside or outside Strehl BLOCKS; a way out that
+the words do not give, CAN WAIT.
+**Verdict: one line still blocks, then fit to merge.** MEASURED with [`review-tests-2.rs`](qf-settings-stop/review-tests-2.rs)
+unless marked. The lane's and my earlier tests pass 3 of 3, the 635 neighbours 2 of 2. I started no desktop.
+- **BLOCKS (P8): "Retry saving" leaves a false line.** Press it while the file is locked, let go, move a slider: all is
+  saved, and "Saving retained edits: not saved ..." stays. `clear_save_error` does not know this beginning. Add it.
+- **a. My changed tests: no weakening.** The Relief test asks for more (every byte); the lane's own look test asks for the words.
+- **b. New cases hold.** Drive letter gone while opening (5 of 5) and at a save; another readable file before the first slider and
+  between two saves; a look; two photographs owed. A folder flapping 22,389 times in 6 s gave "none" twice in 89,000 reads:
+  one export from first settings is the most that is left, for the save's compare then holds the file (DERIVED).
+- **c. The window: fit to ship as a stated limit (S3).** Lost: 12, 12 and 18 of 600 forced tries. My first P1 is stricter: it lets
+  a window wait only if the old bytes are not lost for good, and here they are. I judge by S3: a second writer must hit 2 to 3 %
+  of one save, and a replace with a backup is one more step that can fail in every save (ARGUED). **Nobody is told of such a
+  loss.** The other window is refused at its next edit, with its changes kept; closed without one, it says nothing. Record it.
+- **d. A side file before a refusal: CAN WAIT.** Read again shows the other's settings with my Relief; Undo brings all of mine back.
+  Not in the record: side files have no last compare. Another window's Relief that landed during my save was lost in 541 and
+  537 of 600 forced tries; the base has this too (DERIVED). Compare again in `SideSave::apply`.
+- **e. Not stuck for good: CAN WAIT.** Export works, the changes are offered again after a close, and the first edit after the file
+  is free saves. The words name the file and "another process", but not which, nor what to do.
+- **CAN WAIT:** Read again, then closing without Undo, loses the refused changes. A Relief file said to be "kept on disk as it
+  is" goes aside later without a word if anything was ever put aside there.
+- **Owed before a package, in order:** round trip with a copy of the installed build; the four cases on the release build; the whole
+  desktop test set; smoothness; the side files' compare; the queue's silent side files; the words.
