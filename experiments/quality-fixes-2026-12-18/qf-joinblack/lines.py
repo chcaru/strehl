@@ -18,11 +18,11 @@ def strips(arm, what, p, kind='<f4'):
     return np.concatenate([np.fromfile(OUT + '%s-%s-%d/%s-%d.%s' % (name, arm, k, what, plane, 'u8' if kind == 'u1' else 'f32'), kind, H * W, offset=p * n).reshape(H, W) for k in range(4)])
 
 
-def colour(arm, c):
-    out = np.zeros((8 * H, 2 * W), 'f4')
+def colour(arm, c, what='joined', kind='<f4'):
+    out = np.zeros((8 * H, 2 * W), kind)
     for p, (dx, dy, q) in enumerate(SITES):
         if q == c:
-            out[dy::2, dx::2] = strips(arm, 'joined', p)
+            out[dy::2, dx::2] = strips(arm, what, p, kind)
     return out
 
 
@@ -41,17 +41,17 @@ same = far = calm = kept = 0
 D = True
 for p in range(N):
     near, a, b = strips('off', 'near', p, 'u1'), strips('off', 'joined', p), strips('long', 'joined', p)
-    far += (near != 1).sum()
-    same += ((a == b) & (near != 1)).sum()
+    far += (near % 2 == 0).sum()
+    same += ((a == b) & (near % 2 == 0)).sum()
     calm += (near == 0).sum()
     kept += ((a == b) & (near == 0)).sum()
     D &= bool(np.array_equal(strips('off', 'base', p), strips('long', 'base', p)))
 print('C  further than 4 px from a clipped sample: %.4f %% the same bits (bound 99.9)' % (100 * same / far))
 print('   further than 4 px from any sample on the ramp: %.4f %%' % (100 * kept / calm))
 print('D  without its short exposure: the same bytes', D)
-# Glints: patches of today's green above the long exposure's clip, of four photosites or more.
+# Glints: patches of four clipped photosites or more.
 greens = [colour(arm, 1) for arm in ('off', 'long')]
-seen, n = ndimage.label(greens[0] >= 15869, np.ones((3, 3)))
+seen, n = ndimage.label(colour('off', 1, 'near', 'u1') >= 4, np.ones((3, 3)))
 boxes = ndimage.find_objects(seen)
 size = np.bincount(seen.ravel())
 for c, word in ((1, 'green'), (0, 'red'), (2, 'blue')):

@@ -85,7 +85,7 @@ class Plane:
         read = lambda name, k: np.fromfile(folder / ('%s-%d.f32' % (name, plane)), '<f4').reshape(k, n, h, w)
         self.today, self.alone = read('joined', 1)[0], read('base', 1)[0]
         self.low, self.high, self.under, self.over = read('bounds', 4)
-        self.near = np.fromfile(folder / ('near-%d.u8' % plane), 'u1').reshape(n, h, w) == 1
+        self.near = np.fromfile(folder / ('near-%d.u8' % plane), 'u1').reshape(n, h, w) % 2 == 1
         pulls = np.fromfile(folder / ('pulls-%d.f32' % plane), '<f4').astype(np.float64).reshape(-1, n, h, w, 2)
         data, self.groups, at = np.fromfile(folder / ('groups-%d.u16' % plane), '<u2'), [], 0
         for g in (how['base'], how['short']):

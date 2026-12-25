@@ -73,8 +73,8 @@ const SMALL: usize = 1 << 21;
 
 /// Join each of `args.planes` with the render's own functions and write the cut
 /// of `place`: `joined-<plane>.f32` and `base-<plane>.f32`, by the fold's planes
-/// and then row by row, black-subtracted DN; `near-<plane>.u8`, 1 near a clipped sample and 2 near
-/// one on the ramp with none clipped; and in a small cut
+/// and then row by row, black-subtracted DN; `near-<plane>.u8`, 1 near a clipped sample, 5 at one
+/// and 2 near one on the ramp with none clipped; and in a small cut
 /// `bounds-<plane>.f32` (least, most and the noise at each).
 fn join(
     args: &ShotsArgs,
@@ -212,12 +212,9 @@ fn join(
                     c[1] += usize::from(*v < b.low[i] - NOISES * b.noise[0][i]);
                     c[2] += usize::from(*v > b.high[i] + NOISES * b.noise[1][i]);
                 }
-                near.extend(
-                    b.near
-                        .iter()
-                        .zip(&b.bright)
-                        .map(|(n, r)| u8::from(*n) + 2 * u8::from(*r)),
-                );
+                near.extend((0..values.len()).map(|i| {
+                    u8::from(b.near[i]) + 2 * u8::from(b.bright[i]) + 4 * u8::from(b.own[i])
+                }));
                 if small {
                     all.push(b);
                 }

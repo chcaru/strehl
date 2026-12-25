@@ -8,7 +8,9 @@ use super::*;
 pub(crate) struct Bounds {
     /// Whether a clipped photosite lies within the asked reach of the site.
     pub near: Vec<bool>,
-    /// Whether none does, but one bright enough that a render lets a shorter
+    /// Whether the photosite nearest the site is clipped itself.
+    pub own: Vec<bool>,
+    /// Whether none lies near, but one bright enough that a render lets a shorter
     /// exposure in.
     pub bright: Vec<bool>,
     /// The least of the samples of the site's colour that its pull reads, DN.
@@ -54,7 +56,7 @@ pub(crate) fn of(
     {
         let t = OpticalProfile::compose(ca, channel_of(c), t);
         let plane = [CfaPlane::R, CfaPlane::G1, CfaPlane::B][c];
-        let rows: Vec<Vec<(u16, f32, f32)>> = (0..ch)
+        let rows: Vec<Vec<(u16, f32, f32, bool)>> = (0..ch)
             .into_par_iter()
             .map(|y| {
                 let py = (cy + y) as f64 + dy as f64 * 0.5;
@@ -75,7 +77,7 @@ pub(crate) fn of(
                                 high = high.max(if clipped { f32::INFINITY } else { s });
                             }
                         }
-                        (near, low, high)
+                        (near, low, high, bright.max(rx, ry, rx, ry, true) >= pin)
                     })
                     .collect()
             })
@@ -90,6 +92,7 @@ pub(crate) fn of(
         };
         Ok(Bounds {
             near: all.iter().map(|v| v.0 >= pin).collect(),
+            own: all.iter().map(|v| v.3).collect(),
             bright: all.iter().map(|v| v.0 >= ramp && v.0 < pin).collect(),
             low: all.iter().map(|v| v.1).collect(),
             high: all.iter().map(|v| v.2).collect(),
