@@ -515,10 +515,16 @@ those settings, by hand or through the control interface, and the file stays as 
 **Read again** opens the photograph again from its files. **Put aside** renames the
 file, and the photograph's other saved files with it, to
 `<name>.strehl-edits.put-aside-<date>-<time>.json` in the same folder and starts from
-first settings; nothing is deleted or replaced. When the file could be read at the
-opening and cannot be read at a save, the save is refused with the reason, the
-changes stay in the window and are kept for recovery, and **Put aside** saves them in
-a new file. The control interface's snapshot gives the same words as `settings_unread`.
+first settings; nothing is deleted or replaced, and the notice names every file that
+was renamed. One of those files that another program holds stays, is not used, and is
+renamed at the next save; until it can be, nothing is saved. A photograph whose folder
+or drive goes away while it opens counts as not read, never as without settings. When
+the file could be read at the opening and cannot be read at a save, or is another file
+by then (another program or another Strehl window wrote it), the save is refused with
+the reason, the changes stay in the window and are kept for recovery, and **Put aside**
+saves them in a new file. For a file that changed, **Read again** shows it as it is now,
+and Undo brings the refused changes back. The control interface's snapshot gives the
+same words as `settings_unread`.
 
 **Dust on the black ground.** With the measured ground key on (Backdrop,
 **Measured**), the **Heal** tool's **Clear to ground** switch turns a click into

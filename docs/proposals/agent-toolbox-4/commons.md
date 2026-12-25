@@ -76,6 +76,13 @@ is not written here;* this is what each must hold.
 | **A tool or study, new or changed** | the folder with its card; what it was made for; *for a changed one:* from which text, what changed, and on which subjects old and new were tried side by side.  the nearest cards, and why it is not a use of one of them; who read its code for harm, and that this was not its author; fast or slow; what the checks of `put` said. For a changed one the author, or whoever may merge, decides whether it replaces the old one or stands beside it | `shelf/<tool>/` or `studies/<study>/` |
 | **A move on the ladder,** up or down | from which rung to which; the uses that speak for it, and *those that speak against it*; what that rung asks for, line by line, done or not done: for a switch its gain in a finished picture and the same bytes when off, for a default many animals, one of them unseen, time and memory; for a move down its harms, written on its card before the code leaves | a discussion, and then a change to the code or the card |
 
+**In the second template, word for word, for whoever merges:**
+
+> A contribution brings no row of `shelf/read.txt`; whoever merges looks at every changed row there,
+> takes it only from a commit of the reader it names, who read the whole text and neither wrote it nor
+> works for its author, and reads by hand the card's author, its sentences and any change under
+> `scripts/`, which no signature covers.
+
 **What goes out.** A crop is developed, 8 bits, 800 px at most, three pairs a use, with no data but its pixels:
 a whole picture is no crop.
 

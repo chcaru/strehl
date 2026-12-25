@@ -653,6 +653,8 @@ const RENDER_ENV: &[&str] = &[
     "STREHL_PYRAMID_COARSE_EVIDENCE",
     // The contrast floor's two numbers in it, refused without that floor.
     "STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST",
+    // The finest level it acts on, refused without it.
+    "STREHL_PYRAMID_COARSE_EVIDENCE_FINEST",
     // Per-capture lateral-CA refinement (2026-11-03), OFF by default: a
     // preview pass plus a refined render, so a different image.
     "STREHL_REFINE_CA",

@@ -1,0 +1,19 @@
+answers = "Scratches on a black shell, lost in the glare of a bright ridge beside them."
+also = ["glare", "hidden detail"]
+kind = "tool"
+form = "rule"
+station = "stack"
+unsure = "The haze switch does nearly as well."
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-3/engine-ports/programs/even.wgsl"
+author = "own agent"
+first = "black jewel beetle"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "carried"
+helped = "scratches at one place"
+harmed = "it stained the black ground"

@@ -1,6 +1,7 @@
 # Lane qf-settings-stop: a settings file that cannot be read stops the desktop
 
-Status: built, not merged. Branch `impl/qf-settings-stop`, base main `7602e7eb3`. Rule 56
+Status: built, reviewed (fit after changes), the changes made; not merged. Branch `impl/qf-settings-stop`, base main
+`7602e7eb3`; main `ada7a88b2` is merged in. Rule 56
 ([ledger](../../docs/agents/engineering-ledger.md#rule-56)).
 
 ## The fault, shown on the base
@@ -32,14 +33,71 @@ not there is "none". While the opening's answer is "unread":
 - exports, versions, restoring a version and a new stack with this photograph's settings are refused;
 - nothing goes over the file, also when it can be read again later, until the photograph is opened again.
 
-Each save also reads the file first. One that was read at the opening and cannot be read at the save (a newer
-Strehl wrote it meanwhile) is kept, the save is refused with the reason, and the changes stay in the window and in
-the recovery folder. The settings shown are then the person's own, so exports go on.
+Each save also compares the file first with what this session read or wrote. One that cannot be read at the save, or
+that is another file by then, is kept, the save is refused with the reason, and the changes stay in the window and in
+the recovery folder (see "After the review"). The settings shown are then the person's own, so exports go on.
 
 **Read again** opens the photograph again from its files. **Put aside** renames the file in its folder to
 `<name>.strehl-edits.put-aside-<date>-<time>.json`, and the photograph's dots, Relief, plate and key areas files
 with it, by a move that never replaces a file (`-2` when the name is taken). While the settings file cannot be moved,
 nothing is.
+
+A build older than the stop still writes over a newer file, so a roll-back brings the fault back.
+
+## After the review
+
+An independent review found four changes to make before the merge. Its tests are
+`app-unread-settings-review-tests.rs`, committed alone first byte for byte, with mine for its findings
+(`app-unread-settings-changed-tests.rs`). MEASURED: every test named here FAILED on the build before the change and
+passes after it. (The race test's tries were spread better over a save after its first run; its pass lines are the same.
+`a_photograph_that_is_away_is_not_without_settings`, for the queue's route, was written after the change.)
+
+| Change | Before | Now | Tests |
+| --- | --- | --- | --- |
+| 1. "Not there" is believed only while the photograph itself is there, looked at after each of two reads | The folder away for a moment while the photograph opened: first settings without a word, an export, the file written over | It counts as not read, with the reason "the photograph's folder could not be reached when it was looked for". A queued stack asks the same way | `hole_a_folder_away_for_a_moment_is_taken_as_none` |
+| 2. The settings file has a basis, as its side files have: absent, or the SHA-256 of what was read or last written | A readable file from another program or another window was written over | Nothing is written, the notice says that the file changed on disk, with **Read again** and **Put aside** | `hole_a_readable_file_this_window_never_read_is_written_over`, `hole_a_newer_file_written_between_the_check_and_the_rename_is_lost`, `a_file_changed_under_strehl_is_kept_and_read_again_shows_it`, `a_changed_file_is_kept_when_the_photograph_is_left_and_opened_again`, `a_file_changed_after_a_lock_is_kept_when_the_photograph_is_opened_again`, `a_file_that_lands_during_a_save_is_seldom_lost` |
+| 3. "Save look..." is refused in `save_current_look` | A preset was made from first settings | Refused with the reason, no name is asked for | `hole_a_look_is_saved_from_first_settings`, `a_look_is_refused_with_the_reason` |
+| 4. A line that is no longer true goes | "Saving previous photo edits: not saved ..." stayed after all was saved | It goes with the last save that was owed; so does the line of a close that could not save | `a_line_that_is_no_longer_true_goes` |
+
+What change 2 does with the person's changes: **Read again** shows the file as it is now, and one Undo brings the
+refused changes back (they then go over a file that was read). **Put aside** renames the other program's file and saves
+the changes in a new one. Leaving the photograph and opening it again keeps both the changes and the refusal. A file with
+the same bytes stops nothing, and neither does one that was taken away: writing then loses nothing
+(`the_same_bytes_and_a_file_taken_away_stop_nothing`, which passed before too).
+
+### The window that is left
+
+A save compares three times: before anything is written, before the side files are, and last right before the rename. The
+new settings are written and synced beside the file before the last two, so between the last compare and the rename there
+is no slow step. What is left is the time from the last read of the file to the end of the rename call. A file that
+lands in it is lost. MEASURED with the test that renames a newer file in while a save runs, over a file that this window wrote
+itself: 16 and 8 of 600 forced tries lost it, and 469 and 475 were refused; the rest landed after the save. The test before
+the change refused none. (The review's own race test goes from 509 lost to 0, but it puts a file back by hand before each
+save, so now all 600 are refused by the first compare. It does not measure the window.)
+
+ARGUED, not tried: a compare and a rename are two calls, and I know of no Windows call that renames only if the file there is still
+a given one. To close it needs a lock that both programs honour, which an older or a foreign program does not. It
+could be made harmless instead by a replace that keeps the replaced file (`ReplaceFileW` with a backup name),
+which is then looked at and put back when it is not the one expected. That is not built.
+
+If a file lands between the second compare and the last, and that very save also changes a side file (the dots, Relief,
+the plate, the areas), the side file is already written when the save is refused.
+
+### The small ones
+
+- Put aside's notice names every file it renamed and its new name (`the_notice_names_every_file_that_was_put_aside`).
+- An empty file says "it is empty", and one of zeros "it holds nothing but zeros"
+  (`an_empty_file_is_said_in_plain_words`).
+- A side file that another program holds at Put aside stays, and is not used. Before new settings are written it goes aside
+  as well; while it cannot, nothing is saved and the line names it. So the old Relief never comes back with new
+  settings, also when Strehl was closed in between (`a_side_file_that_stayed_is_never_used_with_the_new_settings`). How
+  it is known: no settings file is there, the side file was not read with settings, and a
+  `<name>.strehl-edits.put-aside-*` lies in the folder. A side file whose settings file was simply removed, with nothing
+  put aside, stays where it is, as before.
+
+Three places of the review's tests were changed, each marked "by the lane": the look test no longer needs a name field
+(it is refused before one is drawn), the stayed Relief file is looked for under its new name, and the queue's side files
+test is ignored, being owed. My own queue test got a photograph on disk, because "none" now needs one.
 
 ## The desktops of this lane
 
@@ -86,7 +144,7 @@ changes are not saved: the settings file on disk cannot be read now: *reason*. .
 
 ## Routes, and how each was tested
 
-All in `app-unread-settings-tests.rs` and `app-unread-settings-ways-tests.rs`, except where named. VERIFIED: the 11 tests
+The first round. All in `app-unread-settings-tests.rs` and `app-unread-settings-ways-tests.rs`, except where named. VERIFIED: the 11 tests
 of the two files pass; the pass lines of the first five are as committed before the fix. (One check inside the slider
 helper, that the slider had moved, was taken out before their first run: the stop may refuse the move.)
 
@@ -110,8 +168,12 @@ MEASURED: a desktop from the base (`base.exe`, SHA-256 `965fafbbbcb9`) and one f
 debug builds, opened the same made photograph with settings that read, took exposure 1.25 and exported. PNG, JPEG,
 TIFF and AVIF are the same bytes, and so is the saved settings file.
 
-Added work (ARGUED from the code): none for a tile; for a frame, one look at an empty field in Develop and Export; for a save, one read
-of the settings file on the save's worker. Nothing was timed.
+Added work (ARGUED from the code): none for a tile; for a frame, one look at an empty field in Develop and Export; for a save, three
+reads and hashes of the settings file. A routine save runs on its worker; the save at a close and when a photograph is left
+runs on the window's thread, and so do its reads. Nothing was timed.
+
+MEASURED again on the merged tree after the review's changes, with the same base desktop and a new one from this branch
+(`379bbf6f9634`): PNG, JPEG, TIFF, AVIF and the saved settings file are the same bytes. Two more headless desktops, both closed when asked with exit 0.
 
 ## Other checks
 
@@ -124,6 +186,10 @@ program and 8 of 36 of this branch's failed (MEASURED, in turns of 12). Most are
 at most five seconds. `agent_exports_use_the_real_writer_and_preserve_existing_files` failed once on this branch and
 never on the base; alone it passed 40 of 40. That these are races of the tests under load is ARGUED, not shown.
 
+After the review, on the merged tree (main `ada7a88b2`): the same filters are 635 tests now and passed three times of three with
+four threads, the 33 tests of this lane and the review five times of five more; clippy with `-D warnings` and
+`cargo fmt --check` pass.
+
 ## Not built
 
 - No command for an agent to read again or put aside: putting a file aside is the person's action. An agent sees the
@@ -133,5 +199,11 @@ never on the base; alone it passed 40 of 40. That these are races of the tests u
 
 ## Owed
 
-An independent review; the desktop's whole test set; the smoothness measurement; a round trip with the installed build
-before a package.
+- A queued stack leaves an unreadable side file (dots, Relief, plate, areas) out without a word; the base does too. The review's
+  test for it is in the tree, ignored.
+- "It is stacked with the settings of when it was queued" is not shown in Develop: the filter there hides every notice with the
+  refusal's words, also when no such photograph is open any more.
+- The view bundle is refused needlessly: it copies no settings.
+- `ReplaceFileW` with a backup, for the window above, if it is wanted.
+- The four cases on a release build, the desktop's whole test set, the smoothness measurement, and a round trip with a
+  copy of the installed build before a package.

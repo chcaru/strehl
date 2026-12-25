@@ -3,6 +3,10 @@
 //! open by another program. Nothing is exported and nothing goes over it.
 use super::*;
 
+#[path = "app-unread-settings-changed-tests.rs"]
+mod changed;
+#[path = "app-unread-settings-review-tests.rs"]
+mod review;
 #[path = "app-unread-settings-ways-tests.rs"]
 mod ways;
 

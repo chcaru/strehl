@@ -598,6 +598,8 @@ fn a_queued_start_never_takes_unreadable_settings_as_none() {
     let (mut app, files) = queue_fixture();
     let stack = app.active_stack.unwrap();
     let photo = files.path().join("result.tiff");
+    // Settings are "none" only beside a photograph that is there.
+    std::fs::write(&photo, b"a photograph").unwrap();
     let file = crate::edit_workspace::recipe_path(&photo);
     std::fs::write(&file, b"{\"version\":2}").unwrap();
     let error = app

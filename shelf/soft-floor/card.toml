@@ -1,0 +1,43 @@
+answers = "A ground that should be black behind hairs, where an outline would cut the hairs off."
+also = ["background", "dark blue ground", "fringe"]
+kind = "tool"
+form = "python"
+station = "picture"
+takes = "light"
+gives = "light without the ground's own, nearly black where nothing is"
+unsure = "Nearly black, not pure: a dragonfly's ground came to 1.4 of 255. low and high are the butterfly's numbers. First try Strehl's own ground key."
+fails_on = "made, harm(): a clear pane that is nearly as dark as the ground goes black with it"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-4/trial-butterfly/grade.py"
+author = "own agent"
+first = "butterfly"
+hash = "8949e59e61124b74"
+
+[needs]
+margin = 32
+
+[[ran]]
+subject = "butterfly"
+mark = "92fc"
+result = "carried"
+helped = "hairs whole to their tips on black, at the one patch looked at"
+
+[[ran]]
+subject = "lanternfly"
+mark = "7608"
+result = "tried"
+helped = "nearly black beside a bright wing"
+harmed = "a faint grey hem along the wing"
+did = "on 640,000 pixels: 53.2 % moved, in the middle by -0.04 stops, from -6.5 to -0.0; 6.4 % went to black"
+text = "26d3fe9b12e58798"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+helped = "a grey ground went nearly black and the clear cells stayed"
+harmed = "a grey hem some 20 px wide stays along the wing"
+did = "on 640,000 pixels: 97.5 % moved, in the middle by -0.29 stops, from -6.5 to -0.0; 0.0 % went to black"
+text = "26d3fe9b12e58798"

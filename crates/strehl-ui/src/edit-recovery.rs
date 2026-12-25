@@ -8,6 +8,9 @@ use std::hash::{Hash, Hasher};
 const MAX_RECORD_BYTES: usize = 2 * 1024 * 1024;
 const MAX_RECOVERY_BYTES: usize = 8 * 1024 * 1024;
 
+/// Heads the line of a close that could not save beside the photograph.
+pub(super) const RETAINED: &str = "Edits retained in application recovery";
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Record {
@@ -181,7 +184,7 @@ impl EditorState {
                 format!("Photo edits could not be saved ({primary:#}); recovery also failed")
             })?;
             self.error = Some(format!(
-                "Edits retained in application recovery because the photograph destination could not be written: {primary:#}"
+                "{RETAINED} because the photograph destination could not be written: {primary:#}"
             ));
         }
         Ok(())
