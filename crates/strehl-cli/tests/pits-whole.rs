@@ -873,16 +873,26 @@ fn a_finished_window_is_the_whole_renders_master() {
 
     // A record that lacks a number is refused by its name; one that says `null` is not.
     let sound: Value = serde_json::from_str(&record).unwrap();
+    let path = file.to_string_lossy().into_owned();
     for name in ["gains", "matrix", "subject", "ceiling"] {
         let mut lacks = sound.clone();
         lacks.as_object_mut().unwrap().remove(name).unwrap();
         std::fs::write(&file, lacks.to_string()).unwrap();
-        let handed = [&as_whole[..], &["--measured", &file.to_string_lossy()]].concat();
+        let handed = [&as_whole[..], &["--measured", &path]].concat();
         let said = finished(&stack, &format!("lacks-{name}"), &kept, &handed).expect_err(name);
         assert!(said.contains(&format!("missing field `{name}`")), "{said}");
         lacks[name] = Value::Null;
         std::fs::write(&file, lacks.to_string()).unwrap();
-        finished(&stack, &format!("null-{name}"), &kept, &handed).unwrap();
+        // `null` says that there was none. Then what needs it says so by itself: the
+        // master's writer the matrix, a switch of the layer the subject's level.
+        let ends = finished(&stack, &format!("null-{name}"), &kept, &handed);
+        let says = match name {
+            "matrix" => "requires a camera color matrix",
+            "subject" => "had no glint layer",
+            _ => "",
+        };
+        assert_eq!(ends.is_err(), !says.is_empty(), "{name}");
+        assert!(ends.err().unwrap_or_default().contains(says), "{name}");
     }
 
     // Refused in words: a record changed on disk, one that is gone, a short array, a
