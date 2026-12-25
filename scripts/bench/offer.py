@@ -115,7 +115,7 @@ def asks(S):
 
     When: Did he answer? What did he say last week?
     Changes: nothing. It never asks.
-    Group: Keep
+    Group: Beside the calls
     Asked as: answers, open questions, what did he choose, earlier choices, reply, offers
     Arguments:
         S (a photograph): from stack(...).

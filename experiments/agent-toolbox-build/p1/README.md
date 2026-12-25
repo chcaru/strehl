@@ -218,7 +218,7 @@ fades, and when `renders` names a best master. Reading the code again found two 
 `margin=` does.
 
 **Faults planted one at a time in a copy** (MEASURED): eight in the queue, three of the reviewer's in the code, one in the answers:
-all 12 caught. Of 17 false words on the pages all 17 were caught, but I chose words that a test quotes. A false
+all 12 caught. Of 18 false words on the pages all 18 were caught, but I chose words that a test quotes. A false
 sentence that no test quotes still passes, so the pages need a reader.
 
 ## For the root

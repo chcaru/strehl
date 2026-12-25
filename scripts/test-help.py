@@ -491,8 +491,9 @@ class Binds(unittest.TestCase):
                     self.assertRegex(changes, r'\b(It|it) never asks\b')
                 if name in ('window', 'fold', 'made_stack', 'stack', 'look', 'renders', 'field', 'develop', 'offer'):
                     more = bench.fold(self.w, on='processor') if name == 'fold' else did[-1][2] if name == 'develop' else gave
+                    things = [more, *(more.rows[:1] if name == 'renders' else [sys.modules['bench.hunt'].Hunt] if name == 'look' else [])]
                     self.assertEqual([n for n in re.findall(r'(?<!\w)\.([a-z]\w*)', p['Gives'])
-                                      if not hasattr(more, n)], [])
+                                      if not any(hasattr(it, n) for it in things)], [])
 
     def test_light_stands_as_the_beetle_does(self):
         for light in (self.a.light, self.w.whole, self.w.planes[3]):         # the mirror lies to the right of this pit
