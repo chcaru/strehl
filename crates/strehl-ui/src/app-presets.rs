@@ -287,6 +287,7 @@ impl StrehlApp {
     }
 
     fn save_current_look(&mut self) -> anyhow::Result<()> {
+        self.editor.refuse_unread_settings("No look was saved")?;
         let target = self.editor.selected.as_deref();
         let mut settings = PresetSettings::capture(&self.editor.recipe, target)?;
         if let Some(spatial) = self.editor.recipe.adaptive_scope(target) {

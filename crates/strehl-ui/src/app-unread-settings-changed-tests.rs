@@ -50,7 +50,10 @@ fn press(app: &mut StrehlApp, ctx: &egui::Context, time: &mut f64, label: &str) 
         .unwrap_or_else(|| panic!("{label} is not drawn: {:?}", texts(&output)));
     *time += 0.05;
     frame(app, ctx, *time, click(at.center()));
+    // As the window does at every frame, also while a photograph loads.
+    app.observe_edits(ctx);
     settle(app, ctx);
+    app.observe_edits(ctx);
 }
 
 fn said(output: &egui::FullOutput, part: &str) -> bool {
@@ -92,7 +95,10 @@ fn a_file_changed_under_strehl_is_kept_and_read_again_shows_it() {
     save(&mut app, &ctx);
     assert_eq!(std::fs::read(&photo.settings).unwrap(), others());
     let output = drawn(&mut app, &ctx, time);
-    assert!(!said(&output, "retained edit recipe"), "nothing is left over");
+    assert!(
+        !said(&output, "retained edit recipe"),
+        "nothing is left over"
+    );
     assert!(app.undo_edit(false), "the changes are one Undo away");
     save(&mut app, &ctx);
     assert_eq!(on_disk(&photo), (1.25, 20.0), "over a file that was read");
