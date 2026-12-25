@@ -1,0 +1,28 @@
+answers = "Discs of blurred glints behind a thin wing, drawn as if they were sharp."
+also = ["bubble", "ring"]
+kind = "tool"
+form = "python"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/quality-fixes-2026-12-18/qf-hazefloor/scripts/contrast.py"
+author = "own agent"
+first = "dragonfly"
+
+[state]
+word = "refused for everybody"
+why = "It takes light from real small things, on the weevil and others."
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+helped = "in one region of a wing"
+
+[[ran]]
+subject = "weevil"
+mark = "eaad"
+result = "taken out"
+harmed = "real small things lost over a tenth of their light"
+why = "it takes real detail"

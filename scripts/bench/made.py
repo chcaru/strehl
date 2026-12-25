@@ -77,7 +77,8 @@ class Made:
              'turns between planes, lamp steps, a subject that sways within a group of four',
              'short exposures, hot pixels, dust on the sensor, the camera rows that blue borrows',
              'more than one surface at a pixel, but for the hair',
-             'a fault put into the merge on purpose, for calls that look for one')
+             'a fault put into the merge on purpose, for calls that look for one',
+             'a picture larger than a window: every window of it is the whole picture, so w.worst is 0.0 whatever is done')
     planes, micrometres = PLANES, 4.0
     places = {n: _rendered(*p) for n, p in PLACES.items()}
     parts = {n: [_rendered(*p) for p in points] for n, points in PARTS.items()}

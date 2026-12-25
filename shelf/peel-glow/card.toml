@@ -1,0 +1,17 @@
+answers = "Bright rims or pads that throw a glow on the black ground beside them."
+also = ["halo", "flare"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/cyphogastra/code/matte.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "the glow of orange pads came off the ground"

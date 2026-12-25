@@ -1,0 +1,21 @@
+answers = "Two captures of one subject under two lights, in one picture."
+also = ["blend", "polariser", "two lights"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/cyphogastra/code/mix.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[needs]
+passes = ["harsh", "crossed"]
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "the chosen picture"
+harmed = "its first form dimmed hairs and pits, and the mend cured that"

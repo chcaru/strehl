@@ -3,6 +3,10 @@
 **Keep this folder from the agents that are tried: the answers are in it.** `copies.py` leaves it out of
 both copies.
 
+**Used once, and not to be used again as it stands.** An answer key lay in both copies: `scripts/bench/made.py` draws the
+shots, and the example of `fold` shows the job's cure. What the next measure needs stands in
+[the record](../README.md#the-measure-and-the-next-one). `paragraph.txt` was mended after this measure.
+
 ## 1. The two copies
 
     python copies.py <new folder> <commit>

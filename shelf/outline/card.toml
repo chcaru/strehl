@@ -1,0 +1,40 @@
+answers = "The subject's edge, where dark skin or a leg lies on a black ground."
+also = ["mask", "cut out", "silhouette"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/sternocera/code/mask.py"
+author = "own agent"
+first = "black jewel beetle"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "carried"
+helped = "followed the shell by its fine structure"
+harmed = "black legs needed typed points"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "carried"
+helped = "by light and colour"
+harmed = "claw tips and the edge of the belly"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "a whole animal"
+by = "another own agent"
+
+[[ran]]
+subject = "butterfly"
+mark = "92fc"
+result = "taken out"
+harmed = "it cut the hairs off"
+why = "soft-floor keeps them"
+by = "another own agent"

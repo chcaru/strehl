@@ -19,10 +19,11 @@ import tempfile
 
 import numpy as np
 
-from .help import call, help
+from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
+from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['window', 'fold', 'help', 'made_stack']
+__all__ = ['window', 'fold', 'shelf', 'use', 'put', 'help', 'made_stack']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -77,9 +78,10 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     Changes: nothing of the photograph, and nothing beside the capture. It keeps a folder in the store; delete
         that, and the next call makes it again. It never asks.
     Group: See
-    Asked as: why does it look like this, painted, flat, waxy, smeared, plastic, patch, halo, artefact,
-        fault, which plane, walk through the planes, through focus, grain, noise, texture lost, sharp in one
-        plane, inspect, open a place, look closely, dark pit
+    Asked as: why does it look like this, painted, flat, waxy, smeared, plastic, plasticky, patch, halo, artefact,
+        fault, dirty, collar, soft, which plane, which frame, which frames saw it, walk through the planes,
+        through focus, placement, grain or noise, how much is real and how much is noise, speckle, texture
+        lost, sharp in one plane, inspect, open a place, look closely, dark pit
     Arguments:
         stack (a folder of shots): the capture, with the journal that the rig wrote beside it.
         at (x, y in pixels): the middle of the place, in the full-size picture standing upright.
@@ -96,22 +98,23 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         m = made_stack()                                 # a small beetle that a program drew
         x, y = m.places['pit']                           # a pit beside a bright mirror
         w = window(m.stack, at=(x, y), size=200, store=m.store)
-        print(w.worst)                                   # how far it is from the whole render, in sensor steps
+        print(w.worst)     # sensor steps from the whole render. Nothing is proved here: so small a stack is kept whole
         k = w.numbers.index(m.sharp['pit'])              # the plane that is sharp there
         numpy.hstack([w.planes[k - 3], w.planes[k], w.planes[k + 3], w.whole])
     Gives: a window: .planes[k], .noise, .variance[k], .whole, .numbers, .worst, .where(i, j), .wide.
         help(w) says what each is. Light is in sensor steps above black, in the camera's own colours.
-    Costs: the first call for a place is one whole render of the stack, on the graphics card. The window
-        then lies on disk: about 7 GB for 131 planes at size 800. The same call finds it again at once.
+        Grain or noise? What is real stands at the same spot in planes[k] and planes[k + 1], where both are
+        sharp: two shots do not share their noise. The root of variance[k] is how far noise alone strays.
+    Costs: the first call for a place is one whole render of the stack, on the graphics card: about 32 GB of
+        memory for 131 planes of a real stack, so see what is free first. The window then lies on disk, about
+        7 GB for those planes at size 800, and ten places are 70 GB. Nobody deletes them: w.folder is where
+        this one lies. The same call finds it again at once.
     Cannot: say in words why a place looks as it does: fold it with one part left out after another. A place
         nearer to the picture's edge than half its size is refused: move it, or make it smaller. A stack of one
         shot a plane needs switches={'STREHL_PIXEL_SHIFT': 'off'}.
     Near: fold, lost, look
     """
-    program = _program(program)
-    store = pathlib.Path(store or os.environ.get('BENCH_STORE') or 'none given')
-    if not store.is_dir():
-        raise FileNotFoundError(f'{store}: name a folder for windows, store=... or BENCH_STORE')
+    program, store = _needs(program, store)
     stack = pathlib.Path(stack).resolve()
     x, y = (int(round(v)) for v in at)
     place = [x - size // 2, y - size // 2, size, size]
@@ -300,7 +303,8 @@ def _picture(w, planes):
 
 class Folded:
     """One fold of a window. `light`: the merge there, before the glint layer and the restoration,
-    [i, j, red green blue]. `chosen[k]`: 1 where size k chooses planes, 0 where it averages all.
+    [i, j, red green blue]. `chosen[k]`: 1 where size k chooses planes, 0 where it averages all;
+    None without the gate.
     From the processor also `winner[k]`, the plane of the stack with the most weight at size k (-1:
     none had any), and `sure[k]`, its share of the weight. `w.sizes[k]` is size k in pixels. After
     on='both', `equal` says whether card and processor gave the same bits. `same_build` is False
@@ -316,8 +320,9 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
     Changes: nothing. It is a try: neither the window, the photograph nor any file is touched. It never asks.
     Group: Change the merge
     Asked as: merge again, another merge, try a switch, what if, which part of the merge did it, clamp, haze,
-        veil, grey film, gate, flat fill, leave out, cause, test a setting, grain back, stack again,
-        which plane won, winner
+        veil, grey film, milky glow, dirty collar round a dark pit, bright edge, gate, flat fill, leave out,
+        cause, test a setting, grain back, stack again, which plane won, winner, only some planes, only these
+        frames, front half of the frames, two wings overlap, only the front one, soft, placement or merge
     Arguments:
         w (a window): what `window` gave.
         recipe (engine switches, {name: value}): the whole list. One that is not named stands at the engine's
@@ -326,6 +331,7 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         without (the name of a part): left out of this merge. 'clamp': no place may end darker than its
             darkest plane or brighter than its brightest. 'gate': where nothing is sharp, all planes are
             averaged. 'haze': blurred light of other planes veils no dark skin (if the recipe has it on).
+            On real beetles it did not mend pits whose floor was filled.
             'pooled': sharpness judged over a neighbourhood (left out only with on='processor'). 'lift': the
             four sites of a colour laid on one point. 'noise': each plane's own noise.
         on ('card', 'processor' or 'both'): where it is merged. Only the processor names the winner.
@@ -344,6 +350,7 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         w.sizes[s]. help(a) says what each is. It is the merge itself, before the glint layer, the
         restoration and the tone, so compare merges with each other, not with a finished picture.
     Costs: seconds, on the graphics card or on many cores. Nothing is kept.
+        For a real stack it takes some 3.4 GB of memory.
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
         switch that acts before the merge needs a new window(switches=...), one that acts after it a whole
         render. The refusal says which.
@@ -351,7 +358,9 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.
         inside, mask: fold twice and mix the two .light arrays with your mask.
-        rule, placebo, planes, weights, sum, stop: read w.planes and write the merge in numpy.
+        planes: only some planes, only these frames: find them in w.planes and w.numbers, and merge those in
+            numpy: numpy.mean([w.planes[k] for k in range(3, 7)], 0) is the plainest.
+        rule, placebo, weights, sum, stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
     Near: window, develop
@@ -366,7 +375,10 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         cmd += ['--without', without] if without else []
         cmd += ['--filled-by', filled_by] if filled_by else []
         cmd += ['--leave-out', leave_out] if leave_out else []
-        said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
+        try:
+            said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
+        except RuntimeError as why:
+            raise RuntimeError(_which(str(why))) from None
         return _folded(w, out / 'fold', on, said)
     finally:
         shutil.rmtree(out, ignore_errors=True)

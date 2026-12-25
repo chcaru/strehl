@@ -1,0 +1,32 @@
+// Replaces `hull` of the fold (fold.wgsl): the bounds of the last clamp. The pit floor's rule.
+// The leading plane at 64 px, four places a word. Between places it is drawn as a straight line.
+var<private> NEAR: array<u32, @N@> = array<u32, @N@>(
+    @WORDS@);
+fn near_cell(x: u32, y: u32) -> f32 {
+    let i = min(y, @GH@u - 1u) * @GW@u + min(x, @GW@u - 1u);
+    return f32((NEAR[i / 4u] >> (8u * (i & 3u))) & 255u);
+}
+fn near_at(x: u32, y: u32, level: u32) -> f32 {
+    let fx = f32(x << level) * 0.03125;
+    let fy = f32(y << level) * 0.03125;
+    let x0 = u32(fx);
+    let y0 = u32(fy);
+    let tx = fx - f32(x0);
+    let ty = fy - f32(y0);
+    let a = near_cell(x0, y0);
+    let b = near_cell(x0, y0 + 1u);
+    let top = a + tx * (near_cell(x0 + 1u, y0) - a);
+    let low = b + tx * (near_cell(x0 + 1u, y0 + 1u) - b);
+    return top + ty * (low - top);
+}
+@compute @workgroup_size(256)
+fn hull(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.w) { return; }
+    let v = work[p.a.x + i];
+    // p.d = (plane, level, width): only a plane near the leading one may set the least value here.
+    if (abs(f32(p.d.x) - near_at(i % p.d.z, i / p.d.z, p.d.y)) <= @REACH@) {
+        acc_st(p.a.y + i, min(acc_ld(p.a.y + i), v));
+    }
+    acc_st(p.a.z + i, max(acc_ld(p.a.z + i), v));
+}

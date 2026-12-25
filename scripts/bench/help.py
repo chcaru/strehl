@@ -33,10 +33,12 @@ import os
 import pathlib
 import pydoc
 import re
+import shutil
 import struct
 import sys
 import textwrap
 import time
+import tomllib
 import zlib
 
 import numpy as np
@@ -48,6 +50,9 @@ PARTS = ('When', 'Changes', 'Group', 'Asked as', 'Arguments', 'Example', 'Gives'
 CALLS = {}                                      # name: the call, in the order they were built
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SHELL = 'python scripts/bench'                  # typed in the repository's folder
+SETUP = ('First, once in each shell: BENCH_PROGRAM names a strehl built from this source (cargo build --locked '
+         '--release -p strehl-cli --bin strehl; it then lies in target/release), and BENCH_STORE a folder with room, '
+         'about 7 GB for each place that you open.')
 GUARDS = (                                      # section 11 of the design; a test holds the names together
     ('The shots', 'Deleting or compacting a capture. Ask, with the list. Shots are read, never written.'),
     ('The house', 'Publishing, sending to anybody but your person, showing to an online model. Ask, with the '
@@ -125,7 +130,7 @@ def screen():
            f'  {SHELL} "a film over dark legs"   what to reach for, in your own words',
            f'  {SHELL} tour                      every call in turn, on a small made beetle',
            "  In a script: import sys; sys.path.insert(0, 'scripts'); from bench import *",
-           '  Then help(fold) is the same page, and help(w) says what the thing in your hand holds.']
+           '  Then help(fold) is the same page, and help(w) says what the thing in your hand holds.', '', *_ready()]
     for group in GROUPS[:-1]:
         out += ['', group] if any(parts(n)['Group'] == group for n in CALLS) else []
         out += [f'  {n:<11} {parts(n)["For"]}' for n in CALLS if parts(n)['Group'] == group]
@@ -134,10 +139,12 @@ def screen():
         out += _wrap(f'Not built yet: {", ".join(_planned())}. The page of each says how it goes by hand, '
                      f'{SHELL} {next(iter(_planned()))}; all of them: {TONIGHT}', 98)
     out += _wrap(f'Other words, each with a page: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.', 98)
+    if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():
+        out.append('This copy lacks the folder shelf/, and shelf, use and put need it: git sparse-checkout add shelf')
     if 'stack' in CALLS:
         out.append("Sign every stack: stack(name, author='...'). Without it undo does not know you tomorrow.")
-    out += ['What you do to a photograph can be taken back. What cannot: ' + f'{SHELL} guards',
-            f'The program that merges: {_program_line()}']
+    out += [('What you do to a photograph can be taken back. ' if 'undo' in CALLS else
+             'Undo is not built: write new files, never over old ones. ') + f'What nobody takes back: {SHELL} guards']
     return '\n'.join(out)
 
 
@@ -148,9 +155,51 @@ def guards():
                       '', f'Why, and what is marked: {DESIGN}, section 11.'])
 
 
-def _program_line():
-    p = os.environ.get('BENCH_PROGRAM')
-    return p if p else 'none named. Set BENCH_PROGRAM to a strehl that was built from this source.'
+def _ready():
+    """What stands behind the calls here, or the two names that a first call needs, said together."""
+    program, store = (os.environ.get(n) for n in ('BENCH_PROGRAM', 'BENCH_STORE'))
+    if program and store:
+        return [f'The program that merges: {program}', f'Windows are kept in {store}']
+    return _wrap(f'{SETUP} Missing here: {" and ".join(n for n, v in (("BENCH_PROGRAM", program), ("BENCH_STORE", store)) if not v)}.',
+                 98)
+
+
+def needs(program, store):
+    """The program and the folder that a window needs. One refusal names all that is missing."""
+    program, store = (pathlib.Path(given or os.environ.get(name) or 'none given') for given, name in
+                      ((program, 'BENCH_PROGRAM'), (store, 'BENCH_STORE')))
+    lacks = [text for there, text in (
+        (program.is_file(), f'the program that merges ({program}): program=... or BENCH_PROGRAM'),
+        (store.is_dir(), f'the folder for windows ({store}): store=... or BENCH_STORE')) if not there]
+    if lacks:
+        raise FileNotFoundError(f'Not there: {"; and ".join(lacks)}. {SETUP}')
+    return program, store
+
+
+REGISTER = 'crates/strehl-cli/src/switches.toml'
+
+
+def which(said):
+    """The engine's refusal of a switch, with the kind of the switch in front: it is unknown, it is settled when
+    a window is filled, or it acts after the merge. Read from the engine's own register of switches."""
+    named = re.search(r'--set (\S+): a kept window cannot be folded under it. It is unknown here', said)
+    if not named or not (ROOT / REGISTER).is_file():
+        return said
+    name, known = named[1], tomllib.loads((ROOT / REGISTER).read_text(encoding='utf-8'))
+    switch = known.get(name)
+    if not switch or 'stage' not in switch:
+        close = difflib.get_close_matches(name, [n for n in known if n.startswith('STREHL_')], 1, 0.75)
+        kind = 'the engine has no such switch' + (f'. It has {close[0]}' if close else '')
+    elif switch['stage'] == 'machine':
+        kind = 'it changes no pixel, so there is nothing to compare'
+    elif switch['stage'] == 'after' or name.startswith('STREHL_GLINT_LAYER'):
+        kind = (f'it acts after the merge, and no window holds that. Render the whole picture under it: {TONIGHT}, '
+                f'the row of fold(S, ...)')
+    else:
+        kind = (f"it is settled before a window is kept. Fill a new one, window(..., switches={{'{name}': ...}}), and "
+                'fold that')
+    what = f' ({switch["what"].rstrip(".")})' if switch and 'what' in switch else ''
+    return f'{name}{what}: {kind}.\n{said}'
 
 
 # ---- the page of a call ------------------------------------------------------------------------
@@ -304,8 +353,9 @@ def _tonight(keys):
 
 IDLE = set('a an and any are as at be been but by can could did do does ever for from get had has have he her '
            'here him his how i in into is it its just know like make me my need of off on one only or other our '
-           'please she should so some something that the their them then there these they thing this to too up '
-           'us want was way we were what when where which who why will with would you your before after'.split())
+           'please put she should so some something that the through their them then there these they thing this to too up '
+           'us use used want was way we were what when where which who why will with would you your before after bit'
+           .split())
 
 
 def _stems(text):
@@ -327,69 +377,81 @@ def _cards():
     count little)."""
     for name in CALLS:
         p = parts(name)
-        yield ('a call', name, p['For'], ' '.join(p.get(k, '') for k in ('When', 'Asked as', 'For')),
+        yield ('a call', name, p['For'], ', '.join(p.get(k, '') for k in ('When', 'Asked as', 'For')),
                ' '.join(p.get(k, '') for k in ('Changes', 'Arguments', 'Gives', 'Cannot', 'Not yet')))
     yield ('what cannot be taken back', 'guards', 'Seven things that you ask for first, or never do.',
            'delete old shots clear out throw away free disk space compact publish post upload send mail online lamp '
            'plug camera default install overwrite', ' '.join(t for _, t in GUARDS))
     for p in _planned().values():
-        yield 'not built yet', p.name, p.sentence, f'{p.asked} {p.sentence}', ''
+        yield 'not built yet', p.name, p.sentence, f'{p.asked}, {p.sentence}', ''
     for row in _table('words.md', 'Words with one meaning'):
         yield 'word', row[0], row[1], '', ''
 
 
 def _shelf(words):
-    """What the shelf's own search says to these words, line by line; nothing where this copy has no shelf."""
+    """What the shelf's own search says to these words, line by line, and whether a tool shares two of them, which
+    is what a call must do too; nothing where this copy has no shelf."""
     if not (ROOT / 'shelf/index.txt').is_file():
-        return []
+        return [], False
     try:
         shelf = importlib.import_module(f'{__package__}.shelf').shelf
     except ImportError:
-        return []
+        return [], False
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         got = shelf(words)
-    return out.getvalue().splitlines() if got else []
+    return out.getvalue().splitlines() if got else [], any(len(e.shared) > (len(_stems(words)) > 1) for e in got)
 
 
 def search(words):
-    """The nearest calls, tools and words of the bench. An empty answer is written down."""
-    asked, cards = dict.fromkeys(_stems(words)), []
-    for kind, name, sentence, much, little in _cards():
-        much, little = set(_stems(f'{name} {much}')), set(_stems(little))
-        cards.append([kind, name, sentence, much, little])
+    """The nearest calls, tools and words of the bench. Two words must be shared, or the answer says that nothing
+    fits and names what is nearest. Such an answer is written down."""
+    asked, typed, cards = dict.fromkeys(_stems(words)), ' '.join(words.lower().split()), []
+    for kind, name, sentence, said, little in _cards():
+        said = ' '.join(said.split())
+        cards.append([kind, name, sentence, set(_stems(f'{name} {said}')), set(_stems(little)), said])
     many = lambda s: sum(s in c[3] or s in c[4] for c in cards)
     worth = {s: 1 / (1 + many(s)) ** 0.5 for s in asked if many(s)}
     found = []
-    for kind, name, sentence, much, little in cards:
+    for kind, name, sentence, much, little, said in cards:
         score = sum(w * (1 if s in much else 0.25 if s in little else 0) for s, w in worth.items())
+        score += 0.5 * any(' ' in p and p in typed for p in said.split(', '))       # a whole phrase, as typed
         if score > 0:
-            found.append((-score, kind, name, sentence))
+            found.append((-score, kind, name, sentence, [s for s in worth if s in much], [s for s in worth if s in little]))
     found.sort(key=lambda f: f[0])
     calls = [f for f in found if f[1] != 'word']
     best = [f for f in calls if f[0] <= calls[0][0] * 0.5][:5] if calls else []
-    tools = _shelf(words)
-    if not best and not tools:
+    tools, a_tool = _shelf(words)
+    fits = any(much and (len(much) + len(set(little) - set(much)) > 1 or len(asked) == 1) for *_, much, little in best)
+    if not fits:
         note = _home() / 'help-found-nothing.txt'
         with open(note, 'a', encoding='utf-8') as f:
             f.write(words.replace('\n', ' ') + '\n')
-        return (f'Nothing here answers "{words}". It is written down in {note}, for whoever mends the help.\n'
-                f'{SHELL} shows every call on one screen.')
-    out = [f'Nearest to "{words}":', '']
-    for _, kind, name, sentence in best:
+        out = _wrap((f'No call fits "{words}", but a tool of the shelf comes near, below. ' if a_tool else
+                     f'Nothing here fits "{words}", as far as its words go. ') + f'It is written down in {note}, for '
+                    f'whoever mends the help. {SHELL} shows every call on one screen.', 98)
+        out += ['', 'Nearest call, by a single word:'] if best else []
+    else:
+        out = [f'Nearest to "{words}":', '']
+    for _, kind, name, sentence, *_ in best:
         out += _wrap(f'{name} ({kind}): {sentence}', 98, '  ', '      ')
     words = [f for f in found if f[1] == 'word']
     if words:
         out += ['', 'Words:']
-        for _, _, name, sentence in words:
+        for _, _, name, sentence, *_ in words:
             out += _wrap(f'{name}: {sentence}', 98, '  ', '      ')
-    if tools:
+    if tools and not a_tool:
+        out += ['', "No tool on the shelf of shared ones shares two of these words. shelf('...') searches there alone."]
+    elif tools:
         out += ['', 'On the shelf of shared tools:']
         for line in tools:
             out += _wrap(line, 98, '  ', '      ')
+    if fits:                                    # by hand: the first, and another that lies as near
+        for score, _, name, *_ in best[:3]:
+            if name in _planned() and score <= best[0][0] * 0.75:
+                out += ['', *_by_hand(name)]
     if best:
-        first = best[0][2]
-        out += ['', *(_by_hand(first) if first in _planned() else []), f'The whole page of {first}: {SHELL} {first}']
+        out += ['', 'A whole page: ' + ', '.join(f'{SHELL} {f[2]}' for f in best[:3])]
     return '\n'.join(out)
 
 
@@ -419,13 +481,23 @@ def run_example(name):
     if not isinstance(last, ast.Expr):
         raise ValueError(f'the example of {name} must end with one expression: the thing it made')
     names = {n: getattr(bench, n) for n in bench.__all__}
-    started = time.perf_counter()
-    exec(compile(ast.Module(body, []), f'<example of {name}>', 'exec'), names)
-    gave = eval(compile(ast.Expression(last.value), f'<example of {name}>', 'eval'), names)
-    spent = time.perf_counter() - started
+    found = 'window(' in parts(name)['Example'] and any(_home().glob('made-*/store/asked/*.json'))
+    own, shelf = os.environ.get('BENCH_SHELF'), _home() / 'shelf-of-the-examples'
+    shutil.rmtree(shelf, ignore_errors=True)
+    shelf.mkdir()
+    os.environ['BENCH_SHELF'] = str(shelf)                      # an example puts nothing on a person's shelf
+    try:
+        started = time.perf_counter()
+        exec(compile(ast.Module(body, []), f'<example of {name}>', 'exec'), names)
+        gave = eval(compile(ast.Expression(last.value), f'<example of {name}>', 'eval'), names)
+        spent = time.perf_counter() - started
+    finally:
+        os.environ.pop('BENCH_SHELF')
+        if own is not None:
+            os.environ['BENCH_SHELF'] = own
     runs = _runs()
     before = _ran(name) or {}
-    runs[name] = {'key': _key(name), 'first': before.get('first', round(spent, 1)), 'last': round(spent, 1),
+    runs[name] = {'key': _key(name), 'first': before.get('first', None if found else round(spent, 1)), 'last': round(spent, 1),
                   'picture': _draw(gave, name)}
     (_home() / 'help-runs.json').write_text(json.dumps(runs, indent=1), encoding='utf-8')
     return gave
@@ -459,8 +531,9 @@ def _ran(name):
 def _seconds(run):
     if not run:
         return 'Not timed: its example has not run on this PC.'
-    return (f'Time: on the made stack here, {run["first"]:g} s at first and {run["last"]:g} s the last time, '
-            'beside whatever else ran. A real stack of four shots a plane has some 400 times the pixels.')
+    first = f'{run["first"]:g} s at first' if run['first'] is not None else 'its window was kept already,'
+    return (f'Time: on the made stack here, {first} and {run["last"]:g} s the last time, beside whatever else ran. '
+            'A real stack of four shots a plane has some 400 times the pixels.')
 
 
 def _draw(it, name):
@@ -491,7 +564,7 @@ def _show(name, gave):
 def _tour():
     """Every call that runs, in the order of a day's work, on the made stack."""
     _say('THE TOUR: each stop is one call, on a small beetle that a program drew.\n'
-         f'The program that merges: {_program_line()}')
+         + '\n'.join(_ready()))
     order = ('made_stack', 'stack', 'renders', 'look', 'lost', 'window', 'fold', 'develop', 'layer', 'retouch',
              'compose', 'undo', 'keep', 'offer', 'ask', 'shelf', 'use', 'put')
     stops = [n for n in order if n in CALLS] + [n for n in CALLS if n not in (*order, 'help')]
@@ -499,7 +572,7 @@ def _tour():
         _say(f'\n{k}. {name}. {parts(name)["For"]}\n' + textwrap.indent(parts(name)['Example'], '    '))
         try:
             _show(name, run_example(name))
-        except FileNotFoundError as why:
+        except (FileNotFoundError, ValueError) as why:
             _say(f'It did not run: {why}')
     _say(f'\nGo on from any stop: {SHELL} {stops[-1]} is a page.')
 

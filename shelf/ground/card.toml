@@ -1,0 +1,18 @@
+answers = "The ground is dark blue or hazy and should be black, or another colour."
+also = ["background", "haze"]
+kind = "tool"
+form = "python"
+station = "picture"
+unsure = "On clear wings its own light must come off everywhere first. Try the ground key of Strehl before it."
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/scarab/programs/ground.py"
+author = "own agent"
+first = "green scarab"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "carried"
+helped = "an even black ground"

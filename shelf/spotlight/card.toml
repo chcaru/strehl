@@ -1,0 +1,16 @@
+answers = "One part shown and the rest dimmed, or two versions in one picture."
+also = ["highlight a part", "before and after", "plate"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-4/compose/ten.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"

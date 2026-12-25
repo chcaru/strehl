@@ -1,0 +1,16 @@
+answers = "Hairlines from a part to its name, that never cross and never cover the animal."
+also = ["arrow", "label", "callout", "plate"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-4/compose/compose.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
