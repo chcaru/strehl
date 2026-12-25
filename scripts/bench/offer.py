@@ -66,12 +66,16 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         chat has spoiled is called damaged and gives no mask, and one that did not come at all is asked for; the letter
         beside it still chooses. .page is the page's path.
     Costs: a file for each picture, which costs what a file of develop costs. A page weighs up to mb=.
-    Cannot: put a capture, a master or a program on a page: it refuses by what a file holds, and writes nothing. Pictures are
-        drawn anew, so nothing goes along that a file carries beside them. Your words it reads, and refuses a path, a folder's
-        name with figures in it, a day in figures or with its month, seven figures in a row, a word with five figures or more
-        in it, a position in figures, an address, and what private.txt holds. It does not know a person's name, a place in
-        words, or a number spelt out: read your words before they go. Send the page, or change a picture by the answer: that is a step of yours, taken afterwards. Nor prove who
-        answered: by= is your word for it. An answer typed under the name that asked is marked as such.
+    Cannot: put a capture, a master or a program on a page: it refuses by what a file holds, and writes nothing.
+        Pictures are drawn anew, so nothing goes along that a file carries beside them. Your words it reads, and
+        refuses what it knows: a path from a drive, a server or a home folder; a folder's name with figures in it, if
+        the folder is this photograph's own and its name has five signs or more; most ways to write a day with its
+        year in full; seven figures in a row; a word of letters with five figures or more in it; some positions in
+        figures; most web addresses; and the names in private.txt, where BENCH_SHELF names your shelf. It does not
+        know a day without its year, six bare figures, a person's name, a place in words, or a number spelt out: read
+        your words before they go. Send the page, or change a picture by the answer: that is a step of yours, taken
+        afterwards. Nor prove who answered: by= is your word for it. An answer typed under the name that asked is
+        marked as such.
     Not yet:
         shoot: sketches from a few planes. Offer finished pictures.
     Near: asks, ask, develop, look

@@ -84,8 +84,10 @@ def peek(what, *, shots=7, turn=None, program=None):
         first figures on an animal new to it. No question proves nothing: follow every leg in `.picture`. Tell a leg
         that ends dark from one that melts: with the outer half at a third of its light it asked about 10 of 15. Tell
         two parts that touch apart: of 13 legs turned against another part it asked for a partner that was there in 5.
-        Find a partner on an animal seen from the side, or bent. Judge anything in a frame full of one thing: it says
-        so. Judge dust or colour: look does. Take a shot, or set an exposure: nothing here reaches a camera.
+        Find a partner on an animal seen from the side, or bent. Find a missing part without a middle line: of a
+        weevil new to it, in made shots, it asked for no leg of three that were taken away, one at a time, and said "I
+        cannot tell". Where it says that, count the parts yourself. Judge anything in a frame full of one thing: it
+        says so. Judge dust or colour: look does. Take a shot, or set an exposure: nothing here reaches a camera.
     Not yet:
         beside: peek at both and compare `.edges` and `.lost_ends` yourself.
     Near: ask, look, stack

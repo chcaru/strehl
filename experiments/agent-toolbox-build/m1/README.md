@@ -154,11 +154,16 @@ against something. It never prints an all-clear.
 - **Pictures:** a file is judged by what it holds. What goes on the page is drawn anew from pixels.
 - **A file's name is no label.** The page shows its letter alone; `('the warm one', path)` gives it a
   word.
-- **Words, refused:** a path, a folder's name with figures in it, a day in figures or with its month,
-  seven figures in a row, a word with five figures or more in it, a position in figures (also "51 deg 28
-  min north"), an address with or without `https`, and what `private.txt` holds.
-- **Words, not known:** a person's name, a place in words, a number spelt out, six bare figures. Its
-  page says: read your words before they go.
+- **Words, refused:** a path from a drive, a server or a home folder; a folder's name with figures in
+  it, if the folder is this photograph's own and its name has five signs or more; most ways to write a
+  day with its year in full; seven figures in a row; a word of letters with five figures or more in it;
+  some positions in figures; most web addresses; and the names in private.txt, where BENCH_SHELF names
+  your shelf.
+- **Words that go through all the same:** "24th December 2026" and "24 december 2026";
+  `pics/new/one.tif`; five or six bare figures; "51.477 N" and "51.47, -0.12"; an address with a rare
+  ending. MEASURED on 107 ways of writing these things.
+- **Words, not known:** a day without its year, six bare figures, a person's name, a place in words, or
+  a number spelt out. Its page says: read your words before they go.
 
 ## The review, and what became of it
 
@@ -208,5 +213,13 @@ only, for the record gives no sum of them.
 
 - A real touch screen, a real chat, Safari, Firefox: NOT TRIED. Not known: whether his chat shows the
   file with its script, and whether *Copy* works there. The word alone works in every case.
-- `peek` on an animal that nobody here has seen, and on one that truly lacks a part.
+- A real hand on the page: NOT TRIED either; the touches of the tests are a program's.
+- `peek` on a real capture of an animal that nobody here has seen, and on one that truly lacks a leg.
+  The second reviewer tried a weevil new to it, in made shots: it found no middle line, asked for none
+  of three legs taken away one at a time, and said "I cannot tell".
+- A first line cut to `Offer 1: C`, before the word "painted", still passes in silence: the painting is
+  lost and `read` does not say so.
+- `the owner` and `a person` are still accepted as an author's name.
+- `test_a_lock_that_is_no_longer_ones_own_is_left_alone` (`test-bench-p1.py`) failed once for the
+  reviewer, when its wait of 3 seconds ran out on a busy processor.
 - By the engine: nothing.
