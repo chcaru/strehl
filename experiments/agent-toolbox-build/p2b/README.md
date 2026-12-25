@@ -442,6 +442,119 @@ showed. So it may take back what another hand did meanwhile on the same slider.
 | format 1 and 2 programs, the command line and the desktop of before | number 1 |
 | no frame waits, the lock held, the array large | reading in the frame |
 
+## Part c: a layer with an array
+
+**What now works.** `layer(S, light, inside=..., marks=[...], why=...)` in the bench lays light of an
+agent's own over a photograph. It appears in the open window by itself, as a step that is switched
+off, on and taken back like a slider's. Every picture that leaves says what the layer did to the light.
+As planned above, but for what stands here.
+
+| File | What |
+| --- | --- |
+| `crates/strehl-edit/src/layers.rs` | the file with the pixels, where it is drawn, the marks |
+| `crates/strehl-edit/src/history-layer.rs` | the step: its own call, its reach, what is not laid |
+| `crates/strehl-ui/src/edit-history.rs` | the thread that reads the pixels and hands them to the window |
+| `crates/strehl-cli/src/recipe-run.rs` | the record beside a picture: `layers = ["drawn"]` |
+| `scripts/bench/history.py`, `develop.py` | `layer`, and `develop` with the marks |
+
+**The file** is `STREHL-LAYER 1`, one line of JSON, then the tiles. Two programs write it, Rust and
+Python; `test-history.py` reads it with lines of its own, for each way that a photograph can be turned.
+
+**What the design left open, and what was built**
+
+- *Does the black key see a layer?* Yes, one before the curve, as it sees a heal. So such a layer
+  cannot light the ground. One after the curve can: the bench measures the ground under its mask, and
+  says it in its answer when more than nothing shows there.
+- *Where does the mark go?* Into the file's description, whatever the preset says about descriptions,
+  and into `<picture>.made.toml`, in a line of its own: `layers` are words of the history, `marks` are
+  those of a recipe. A TIFF's own settings go without the layers, whose pixels nobody has there.
+- *The Archive preset* copies the master as it is, so it has no layer. The settings beside it name the
+  layers with their marks, and the pixels go along in `<settings>.strehl-history/`. Opened again, they
+  become steps signed by Strehl.
+- *A page or a picture that `offer` and `ask` put before the person* says the words beside the version's
+  name. With `blind=True` one sentence says that not all of them is captured light, and not which.
+- *`look(..., quick=True)`* works on a small copy, where a layer does not fit: it leaves them out and says so.
+- *A new render of the same place* starts without the old one's layers: they were made for its pixels.
+- *A picture developed again from a marked one* keeps the words, in the file and beside it. The desktop
+  refuses to export it, as it does for a recipe's marks.
+
+**A layer whose pixels are gone, changed or of another size** is named with its step and the reason in
+the window and in `history.of_the_layers`. Nothing is drawn for it. No export goes out, from the window,
+the command line or the bench, until its file is back or the step is off.
+
+**A line that a hand wrote past the call** lays nothing, and says so. The settings of an agent, a preset
+or a reset neither take a layer out nor bring one in: only its step does.
+
+| Test | Where |
+| --- | --- |
+| it comes to the open window, off, on, after a restart, taken back; each ends in the same bytes as before | `app-edit-history-layer-tests.rs` |
+| the marks on each way out: the window, a batch and an agent's command (one job), `strehl develop` in four formats, the bench in five ways | the same, `develop-cmd-tests.rs`, `test-history.py` |
+| drawn where a hand would have laid it: view, small view, PNG, TIFF, AVIF, cut, turned, P3 | `layers-tests.rs` |
+| outside the mask, and at strength 0, no byte moves | `layers-tests.rs` |
+| gone, changed, another size: said, not drawn, not exported | all three |
+| no general call writes one; a forged line lays nothing | `history-layer-tests.rs`, `test-history.py` |
+| another program holds the lock: the frames go on | `app-edit-history-layer-tests.rs` |
+| a layer of 6 MP comes: no frame reads it. What fails it is its control, the same reading done in the frame | the same |
+| programs of format 1 and 2 refuse by name, and no byte moves | `test-history.py` with `BENCH_HISTORY_BEFORE` |
+| settings with number 2 while the setting is off: looked at, not saved over, not exported | `app-edit-history-layer-tests.rs` |
+
+**Settings number 2 in an older Strehl**
+
+| Program | What it does at such a photograph |
+| --- | --- |
+| a desktop with the stop for settings, from before part b (MEASURED, a scratch run) | shows it without edits; says "a newer Strehl wrote it (settings number 2; this one reads number 1)"; refuses an export and a slider; settings and history keep every byte |
+| `strehl-history` of format 1 and 2 (MEASURED) | refuses each call by name; no byte moves |
+| the command line of before | refuses number 2 (measured in part a, its section 7) |
+| a desktop without the stop, as the installed one | **it exports without the layers and without a word, and its next edit writes number 1 over them** (measured in part a on such a build; the installed one was not started). The history still has them. This build then shows them again, and says in one step what the other one changed (tested: `settings_that_lost_a_layer_do_not_take_it_out`) |
+
+So the setting is not to be on for a photograph that the installed desktop still opens, until the build
+with the stop is installed.
+
+**In a running desktop** (`exercise.py`, part 6), on the made photograph:
+
+![A layer in the window](layer.png) ![The same with its file gone](layer-gone.png)
+
+| Step (MEASURED) | The middle of an exported picture | The marks, in the file and beside it |
+| --- | --- | --- |
+| before | 79, 97, 61 | none |
+| `layer` by an agent, outside; the open window has it by itself | 219, 183, 71 | both |
+| switched off by a command | 79, 97, 61 | none |
+| on again | 219, 183, 71 | both |
+| its file taken away | refused, with the step and the reason | |
+| its file back; the step taken back from outside, the window open | 79, 97, 61 | none |
+
+The export has a wider colour space than the layer's own numbers, so gold is not 242, 178, 26 there.
+
+### The suites on the final code of the third round (MEASURED)
+
+| What | Result |
+| --- | --- |
+| the desktop, `-p strehl-ui --bins` | 2,204 passed, 0 failed, 67 ignored |
+| the model, `-p strehl-edit` | 416 passed, 0 failed, 5 ignored |
+| the command line, `-p strehl-cli --lib` with `recipe`, and with `develop` | 26 and 19 passed |
+| clippy with `-D warnings` on the desktop and the model with all their targets | clean |
+| `test-history.py`, `test-history-file.py` with the programs of formats 1 and 2 | 36 and 8 passed, none skipped |
+| `test-bench-p1.py`, `test-bench.py`, the three suites of the smoothness scripts | passed |
+| `test-help.py`, every example run with the program built here | 56 run, 1 failed: it asked for the old words on the page of `develop`. Mended, and passes |
+| `exercise.py`, all six parts | ended 0 |
+
+**Setting off** once more, `desk.py off` against the build before part b: the same settings after each of
+13 commands; the same files, exports and names in the snapshot, byte for byte. Clippy finds eight older
+things in `strehl-cli`, none in the files of this part. One test of the model for Relief had a race with
+its neighbours for a small cache, which more tests made likelier; it asks again now.
+
+**What a timing must measure,** when one is asked for: the frame in which a layer of the whole picture
+arrives (its pixels come from the thread, the tiles are drawn again); a slider's drag with such a layer
+on, before and after the curve, against the same with its step off; the wait until it shows, for 60 MP;
+an export with and without. Memory: a layer of a whole picture of 60 MP holds about 0.48 GB with its
+mask, and it is held once for all who show it (DERIVED from the format, 8 bytes a pixel).
+
+**Known.** An export in HDR leaves out layers after the curve, and says so in its report; their marks
+are then not in it. The window has no slider for a layer's strength.
+The tab "Layers" there counts the photograph's regions, as before; an agent's layer stands among the
+steps, under "Versions". The mark says what the maker declared; nobody checks the word against the pixels.
+Two layers of one place lie in the order in which they were laid, and that order cannot be changed.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
@@ -468,6 +581,12 @@ it all back. This window does not notice: it looks at the history file and not a
 4. "A drag while an agent sends a command each second, with 10 and with 5,000 lines."
 5. "Close the window in the half second after a slider, and look at the file."
 
+**Of part c**
+
+- The strength of a layer as a slider in the window; until then it is laid again with another strength.
+- A layer that is a function (part d); the second pass and the mix (part e).
+- The timing above. No large photograph was tried: the largest here has 6 MP.
+
 **Smaller**
 
 - Rule 51: `scripts/check-history-smoothness.py` on an idle PC, with and without `--list`. Its agent
@@ -490,6 +609,7 @@ cargo build --locked -p strehl-edit --bin strehl-history
 cargo build --locked -p strehl-ui --bins
 BENCH_HISTORY=<strehl-history> python scripts/test-history-file.py
    (and BENCH_HISTORY_BEFORE=<one of format 1>, built from main 8662729ab)
+BENCH_HISTORY=<strehl-history> BENCH_PROGRAM=<strehl> python scripts/test-history.py
 cargo test --locked -p strehl-ui --bins -- edit_history
 python scripts/test-check-history-smoothness.py --program <strehl-history>
 python experiments/agent-toolbox-build/p2b/exercise.py <strehl-ui> <strehl-history> <fresh folder>

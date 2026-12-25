@@ -1044,7 +1044,7 @@ class Photograph(unittest.TestCase):
         self.says('develop', 'no file goes into a folder that holds a master, of this photograph or of another', 'now at 2 or less',
                   '.tiff and .png with 16 bits, .jpg with 8', 'An old file is never written over',
                   'larger than that it never gets', 'a short run goes before it, and up to two full ones follow', 'With a function, name= makes the whole at once',
-                  'changes nothing yet', 'exposure in stops', 'keeps 12 GB')
+                  'False leaves out the layers', 'exposure in stops', 'keeps 12 GB')
         import cv2
         S, develop, out = self.S, bench.develop, self.temp / 'out'
         self.assertEqual(self.cost(develop, S, {'exposure': .5}, name='bright'), 0)

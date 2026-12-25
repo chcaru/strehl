@@ -261,7 +261,9 @@ def middle():
         time.sleep(.3)
     time.sleep(1)
     import PIL.Image
-    file = next(RUN.glob('c*.png'))
+    file = next(RUN.glob('c*.png'), None)
+    if file is None:
+        return 'no file came'
     beside = file.with_name(file.name + '.made.toml')
     said = b'Marked by Strehl: drawn' in file.read_bytes(), 'layers = ["drawn"]' in (beside.read_text() if beside.exists() else '')
     colour = PIL.Image.open(file).convert('RGB').getpixel((600, 400))
