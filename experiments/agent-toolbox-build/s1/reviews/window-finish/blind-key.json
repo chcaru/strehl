@@ -1,0 +1,180 @@
+{
+ "place-01": {
+  "subject": "scarab",
+  "at": [
+   3889,
+   5698
+  ],
+  "A": "join-mended",
+  "B": "pit-cure",
+  "C": "pit-cure-ring-8",
+  "D": "today",
+  "shots": {
+   "ground": 143,
+   "glint": 143
+  }
+ },
+ "place-02": {
+  "subject": "scarab",
+  "at": [
+   4240,
+   4515
+  ],
+  "A": "today",
+  "B": "pit-cure",
+  "C": "pit-cure-ring-8",
+  "D": "join-mended",
+  "shots": {
+   "ground": 135,
+   "glint": 92
+  }
+ },
+ "place-03": {
+  "subject": "scarab",
+  "at": [
+   3960,
+   4561
+  ],
+  "A": "pit-cure-ring-8",
+  "B": "join-mended",
+  "C": "today",
+  "D": "pit-cure",
+  "shots": {
+   "ground": 143,
+   "glint": 145
+  }
+ },
+ "place-04": {
+  "subject": "scarab",
+  "at": [
+   3835,
+   5157
+  ],
+  "A": "pit-cure-ring-8",
+  "B": "pit-cure",
+  "C": "today",
+  "D": "join-mended",
+  "shots": {
+   "ground": 146,
+   "glint": 147
+  }
+ },
+ "place-05": {
+  "subject": "scarab",
+  "at": [
+   4266,
+   4286
+  ],
+  "A": "pit-cure-ring-8",
+  "B": "join-mended",
+  "C": "today",
+  "D": "pit-cure",
+  "shots": {
+   "ground": 134,
+   "glint": 134
+  }
+ },
+ "place-06": {
+  "subject": "scarab",
+  "at": [
+   4143,
+   4786
+  ],
+  "A": "pit-cure-ring-8",
+  "B": "join-mended",
+  "C": "today",
+  "D": "pit-cure",
+  "shots": {
+   "ground": 127,
+   "glint": 140
+  }
+ },
+ "place-07": {
+  "subject": "scarab",
+  "at": [
+   4100,
+   4904
+  ],
+  "A": "pit-cure-ring-8",
+  "B": "join-mended",
+  "C": "pit-cure",
+  "D": "today",
+  "shots": {
+   "ground": 143,
+   "glint": 140
+  }
+ },
+ "place-08": {
+  "subject": "scarab",
+  "at": [
+   4595,
+   4212
+  ],
+  "A": "today",
+  "B": "pit-cure",
+  "C": "join-mended",
+  "D": "pit-cure-ring-8",
+  "shots": {
+   "ground": 118,
+   "glint": 119
+  }
+ },
+ "place-09": {
+  "subject": "scarab",
+  "at": [
+   4137,
+   4517
+  ],
+  "A": "pit-cure",
+  "B": "today",
+  "C": "pit-cure-ring-8",
+  "D": "join-mended",
+  "shots": {
+   "ground": 140,
+   "glint": 140
+  }
+ },
+ "place-10": {
+  "subject": "scarab",
+  "at": [
+   4263,
+   5029
+  ],
+  "A": "today",
+  "B": "pit-cure",
+  "C": "join-mended",
+  "D": "pit-cure-ring-8",
+  "shots": {
+   "ground": 137,
+   "glint": 139
+  }
+ },
+ "place-11": {
+  "subject": "dragonfly",
+  "at": [
+   3155,
+   4707
+  ],
+  "A": "today",
+  "B": "layer-off",
+  "C": "ring-8",
+  "shots": {
+   "ground": 108,
+   "glint": 108
+  }
+ },
+ "place-12": {
+  "subject": "dragonfly",
+  "at": [
+   1820,
+   5552
+  ],
+  "A": "layer-off",
+  "B": "today",
+  "C": "ring-8",
+  "shots": {
+   "ground": 54,
+   "glint": 52
+  }
+ }
+}
