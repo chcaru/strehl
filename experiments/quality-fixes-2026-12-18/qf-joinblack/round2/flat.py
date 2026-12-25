@@ -14,6 +14,7 @@ class Made(Kept):
         self.w = self.h = SIDE
         self.about = {**self.about, 'rect': [0, 0, SIDE, SIDE]}
         self.light, self.share, self.bump = light, share, bump
+        self.over = 1                                                              # every site of it may be short: the plane's own noise is told, not found
 
     def _read(self, q):
         r = np.random.default_rng([3, q])

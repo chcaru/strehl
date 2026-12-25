@@ -23,7 +23,10 @@ def all_three(P):
     low, high = (np.maximum(e(lambda c, p: most(L.colour[c], lx[p], ly[p], 0, 1, f)), 0) for f in (np.minimum, np.maximum))
     P.L3 = np.clip(e(lambda c, p: pull(L.put[c], lx[p], ly[p])), low, high)
     P.S3 = P.ratio * np.maximum(e(lambda c, p: pull(S.put[c], sx[p], sy[p])), 0)
-    P.S3 = np.maximum(P.S3, low)
+    # As the engine has it: only a photosite's own colour keeps less than whole steps of the shorter exposure.
+    own = {(dx, dy): c for dx, dy, c in P.sites[:4]}
+    P.S3e = np.stack([np.stack([P.S3[c, p] if own[P.sites[p][0], P.sites[p][1]] == c else P.ratio * whole(P.S3[c, p] / P.ratio) for p in range(P.shape[0])]) for c in range(3)])
+    P.S3, P.S3e = np.maximum(P.S3, low), np.maximum(P.S3e, low)
     P.W3 = ramp(e(lambda c, p: most(L.own[c], lx[p], ly[p], 0, 1)))
     P.c = np.array([c for _, _, c in P.sites])
 
@@ -56,8 +59,8 @@ def told_apart(P, z=(2.5, 3.5), rel=(.15, .3)):
     """STREHL_HIGHLIGHT_EDGE=colour. Each colour by its own clip where the two exposures agree; where they do not, by the brightest of the four photosites over all colours.
     `z`: how many of the shorter one's noises they are apart, from where to where; `rel`: how large a part of the light."""
     all_three(P)
-    d = np.where(P.W3 < .5, np.abs(P.L3 - P.S3), 0)
-    top = np.maximum(np.maximum(P.L3, P.S3), 1)
+    d = np.where(P.W3 < .5, np.abs(P.L3 - P.S3e), 0)
+    top = np.maximum(np.maximum(P.L3, P.S3e), 1)
     step = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
     u = np.minimum(step(d * d / (P.ratio * noise(top / P.ratio)) ** 2, z[0] ** 2, z[1] ** 2), step(d / top, *rel)).max(0)
     mine, all_ = ramp(P.four_own), ramp(P.four)

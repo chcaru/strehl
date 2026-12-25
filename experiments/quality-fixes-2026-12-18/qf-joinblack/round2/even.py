@@ -1,25 +1,29 @@
 """The merge with planes held against each other at ONE exposure's noise: `Even(kept, times)`.
-A plane's detail counts against the noise that its long exposure would have at that light; what a shorter exposure adds to that noise is taken off the detail first, `times` over. Where no shorter exposure is, nothing changes.
-    python -B even.py <window> <times> <out.npy> [slack]"""
+As the engine has it (pyramid-one-exposure.rs): at each site the noise is parted into what the plane's own exposure has at that light and what a shorter one adds; both are brought down the sizes;
+detail is held against the first, after `times` the second is taken off it. A plane rebuilt from shots that moved has its own noise: what most of the plane has over the model.
+    python -B even.py <window> <times> <out.npy>"""
 from merge import *
+from mine import GAIN, READ2                                                      # noqa: E402
 
 F = np.float32
-MODEL, SLACK = (F(.8898), F(.202)), F(1.25)                                        # the window's planes, model.py; a refused group has its own
+MODEL, OVER = (F(.5 * READ2), F(.5 * GAIN)), F(1.02)
 
 
 class Even(R.Merge):
-    def __init__(self, w, times, slack=SLACK, recipe=RECIPE):
-        self.times, self.slack = F(times), F(slack)
+    def __init__(self, w, times, recipe=RECIPE):
+        self.times = F(times)
         super().__init__(w, recipe)
 
-    def _powers(self, V, L, beta):
-        """The noise's power that detail is held against, and what the shorter exposure adds."""
-        own = np.maximum(V, 0)
-        one = np.minimum(own, self.slack * (MODEL[0] + MODEL[1] * np.maximum(L, 0)))
-        return beta * one, beta * (own - one)
+    def _part(self, V, L):
+        """A plane's noise in two: its own exposure's, and what a shorter one adds."""
+        own = MODEL[0] + MODEL[1] * np.maximum(L, 0)
+        bits = ((V / own).astype(F).view('<u4') + (1 << 16)) >> 17
+        own = own * F(getattr(self.w, 'over', None) or np.uint32(np.bincount(bits.ravel()).argmax() << 17).view(F))
+        more = np.where(V > OVER * own, V - own, F(0))
+        return V - more, more
 
     def _first(self):
-        """replay.Merge._first, but for `_powers`."""
+        """replay.Merge._first, but for the two parts of the noise."""
         shapes, bands, haze = self.shapes, self.bands, self.haze != 'off'
         self.weights = [np.empty((self.n, *s), F) for s in shapes]
         held = {k: np.empty((self.n, *shapes[k]), F) for k in range(R.FINEST, bands + 1)} if haze else {}
@@ -31,11 +35,11 @@ class Even(R.Merge):
             data = self.w._read(q)
             planes, beta = data[:-1], self._beta(q)
             light = R.gaussian(0.5 * (planes[1] + planes[2]), bands)
-            noise = R.gaussian(data[-1], bands)
+            noise, more_ = (R.gaussian(a, bands) for a in self._part(data[-1], light[0]))
             given, evidence, fine = [], None, None
             for k, lv in enumerate(R.differences(light)[:bands]):
                 energy = R._smooth(lv * lv)
-                power, more = self._powers(noise[k], light[k], beta[k])
+                power, more = beta[k] * np.maximum(noise[k], 0), beta[k] * np.maximum(more_[k], 0)
                 unit = np.maximum(power, F(1))
                 kept = np.maximum(energy - self.times * more, 0)
                 z = kept / unit
@@ -49,11 +53,11 @@ class Even(R.Merge):
                 weight[some] = np.exp(np.clip(self.powers[k] * R._ln(r[some]), -60, 80).astype(np.float64))
                 self.weights[k][q] = weight
                 if k in held:
-                    held[k][q] = self._evidence(fine, beta, self._powers(noise[k], light[k], F(1))[0], light[k])
+                    held[k][q] = self._evidence(fine, beta, np.maximum(noise[k], 0), light[k])
                 given.append((z, lv, energy))
             self.weights[bands][q] = R.reduce(weight)
             if haze:
-                held[bands][q] = self._evidence(R.reduce(fine), beta, self._powers(noise[bands], light[bands], F(1))[0], light[bands])
+                held[bands][q] = self._evidence(R.reduce(fine), beta, np.maximum(noise[bands], 0), light[bands])
             return planes, given
 
         def take(q, found):
@@ -86,6 +90,6 @@ class Even(R.Merge):
 if __name__ == '__main__':
     from mine import guard
     guard(6)
-    m = Even(Kept(sys.argv[1]), sys.argv[2], *sys.argv[4:])
+    m = Even(Kept(sys.argv[1]), sys.argv[2])
     np.save(sys.argv[3], light(m).astype('<f4'))
     print(sys.argv[1:], 'peak %.2f' % guard.peak)

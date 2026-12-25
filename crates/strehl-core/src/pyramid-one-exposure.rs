@@ -26,6 +26,14 @@ pub(super) const TIMES: f32 = 6.0;
 /// A noise this much over the plane's own is a shorter exposure's, not rounding.
 const OVER: f32 = 1.02;
 
+/// Bits of a noise over the model's that [`rounded`] drops: it keeps six behind the
+/// leading one.
+const KEPT: u32 = f32::MANTISSA_DIGITS - 1 - 6;
+
+fn rounded(over: f32) -> f32 {
+    f32::from_bits((over.to_bits() + (1 << (KEPT - 1))) & !((1 << KEPT) - 1))
+}
+
 /// The rule and the long exposure's injected noise model for the luma: its power
 /// at no light, and a DN of light.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -52,8 +60,7 @@ impl OneExposure {
     /// ([`Self::of_plane`]) weigh alike.
     #[must_use]
     pub fn times_over(&self, over: f32) -> Self {
-        const KEPT: u32 = f32::MANTISSA_DIGITS - 1 - 6;
-        let over = f32::from_bits((over.to_bits() + (1 << (KEPT - 1))) & !((1 << KEPT) - 1));
+        let over = rounded(over);
         if !(over.is_finite() && over > 0.0) {
             return *self;
         }
@@ -64,15 +71,34 @@ impl OneExposure {
     }
 
     /// For a plane given by its luma and its noise: a shorter exposure fills parts
-    /// of it only, so the least noise over the model's is the plane's own.
+    /// of it only, so what most of the plane has over the model is the plane's own.
+    /// Not the least: a blend of two exposures has less noise than either.
     #[must_use]
     pub fn of_plane(&self, luma: impl Fn(usize) -> f32 + Sync, variance: &[f32]) -> Self {
-        let over = variance
-            .par_iter()
+        const PIECE: usize = 1 << 16;
+        let counts = variance
+            .par_chunks(PIECE)
             .enumerate()
-            .map(|(i, v)| v / self.own(luma(i)))
-            .reduce(|| f32::INFINITY, f32::min);
-        self.times_over(over)
+            .fold(
+                || vec![0u32; 1 << (32 - KEPT)],
+                |mut n, (j, piece)| {
+                    for (i, v) in piece.iter().enumerate() {
+                        let over = v / self.own(luma(j * PIECE + i));
+                        n[(rounded(over).to_bits() >> KEPT) as usize] += 1;
+                    }
+                    n
+                },
+            )
+            .reduce(
+                || vec![0u32; 1 << (32 - KEPT)],
+                |mut a, b| {
+                    a.iter_mut().zip(b).for_each(|(a, b)| *a += b);
+                    a
+                },
+            );
+        // The most frequent, and of two the smaller.
+        let most = (0..counts.len()).fold(0, |a, b| if counts[b] > counts[a] { b } else { a });
+        self.times_over(f32::from_bits((most as u32) << KEPT))
     }
 
     #[inline]

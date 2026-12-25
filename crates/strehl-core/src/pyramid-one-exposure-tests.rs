@@ -154,6 +154,12 @@ fn a_rebuilt_plane_keeps_its_own_noise() {
     let one = OneExposure::of(&NOISE);
     let var: Vec<f32> = (0..999).map(|i| 1.27 * one.own(i as f32)).collect();
     assert_eq!(one.of_plane(|i| i as f32, &var), one.times_over(1.27));
+    // A blend of two exposures has less noise than the plane's own, a filled core
+    // more: neither is the plane's.
+    let var: Vec<f32> = (0..999)
+        .map(|i| [0.76, 1.0, 1.0, 1.0, 80.0][i % 5] * one.own(i as f32))
+        .collect();
+    assert_eq!(one.of_plane(|i| i as f32, &var), one);
 }
 
 #[test]
