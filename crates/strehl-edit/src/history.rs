@@ -16,7 +16,7 @@ use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeSet, HashSet};
+use std::collections::HashSet;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -26,26 +26,32 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 mod door;
 #[path = "history-place.rs"]
 mod place;
+#[path = "history-read.rs"]
+mod read;
+#[path = "history-report.rs"]
+mod report;
 #[path = "history-settings.rs"]
 mod settings;
 #[cfg(test)]
 #[path = "history-tests.rs"]
 mod tests;
 
-pub use door::{history_answer, read_settings};
+pub use door::{history_answer, history_refusal, read_settings};
 pub use place::{GRID, Mark, Place};
+pub use read::Whose;
 pub use settings::{Change, settings_from, whole_settings};
 
 use place::{Reach, marks, reach};
-use settings::{Settings, names, overlap};
+use read::{link, sane, written};
+use report::listed;
+use settings::{LISTS, Settings, all_settings, names, needs, overlap};
 
 /// The format of the file. A line that only a later build understands names a
-/// higher one in `needs`.
+/// higher one in `needs`, so that this one says so instead of guessing: see
+/// `needs` in `history-settings.rs` for a new setting.
 pub const HISTORY_FORMAT: u32 = 1;
 const MAX_BYTES: u64 = 512 * 1024 * 1024;
 const MAX_LINE: usize = 16 * 1024 * 1024;
-/// How far back a photograph's settings are looked for among earlier states.
-const LOOK_BACK: u64 = 400;
 /// Names that would read as another hand, or as all of one kind.
 const TAKEN: [&str; 6] = ["agent", "person", "the person", "you", "program", "strehl"];
 /// A step of Develop's own settings. Every other kind is somebody else's to run.
@@ -148,8 +154,13 @@ fn none<T: Default + PartialEq>(value: &T) -> bool {
     *value == T::default()
 }
 
-/// One line. `act` says what it is: `begin`, `step`, `undo`, `keep`, `hold`,
-/// `limit`, `try` or `branch`; the rest is there where that needs it.
+/// One line. `act` says what it is; the rest is there where that needs it.
+///
+/// `begin`, `step`, `undo`, `keep`, `hold`, `limit`, `try` and `branch` are what
+/// hands do. `saved` says that the settings file now holds what stands, and
+/// `photograph` that the history goes on with another file of the same
+/// photograph. `cut` stands where a line was taken out for good: it has that
+/// line's number, its `prev`, and its check in `stood`, and nothing else of it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Line {
     pub n: u64,
@@ -189,7 +200,8 @@ pub struct Line {
     /// found on disk: the steps that lay under it there.
     #[serde(default, skip_serializing_if = "none")]
     pub pins: Vec<[u64; 2]>,
-    /// `keep`: a fingerprint of the settings those steps gave.
+    /// `keep`: a fingerprint of the settings those steps gave, of what differs
+    /// from neutral in them.
     #[serde(default, skip_serializing_if = "none")]
     pub state: String,
     /// `hold`, `limit`: where. A step of another kind: how far it reaches.
@@ -213,16 +225,42 @@ pub struct Line {
     /// The try that a step came from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub took: Option<u64>,
+    /// A step that is off from the start: another hand was there first. The
+    /// next line says so and may be taken back; without that line it stays off.
+    #[serde(default, skip_serializing_if = "none")]
+    pub aside: bool,
+    /// `begin`, `photograph`: which photograph this is the history of.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub whose: Option<Whose>,
     /// A try that was refused: what was said.
     #[serde(default, skip_serializing_if = "none")]
     pub refused: String,
-    /// A fingerprint of the line before, so that a changed line shows.
+    /// And the hold that it ran into.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub held: Option<u64>,
+    /// `cut`: the check that the line had, so that the next one still follows.
+    #[serde(default, skip_serializing_if = "none")]
+    pub stood: String,
+    /// The check of the line before.
     #[serde(default, skip_serializing_if = "none")]
     pub prev: String,
+    /// The check of this line: of all its text up to here. Always the last.
+    #[serde(default, skip_serializing_if = "none")]
+    pub check: String,
 }
 
-const ACTS: [&str; 8] = [
-    "begin", "step", "undo", "keep", "hold", "limit", "try", "branch",
+const ACTS: [&str; 11] = [
+    "begin",
+    "step",
+    "undo",
+    "keep",
+    "hold",
+    "limit",
+    "try",
+    "branch",
+    "saved",
+    "photograph",
+    "cut",
 ];
 
 impl Line {
@@ -251,121 +289,19 @@ impl Line {
             group: None,
             seen: None,
             took: None,
+            aside: false,
+            whose: None,
             refused: String::new(),
+            held: None,
+            stood: String::new(),
             prev: String::new(),
+            check: String::new(),
         }
     }
 
     fn is(&self, act: &str) -> bool {
         self.act == act
     }
-
-    /// The line in a few words, for a list.
-    pub fn words(&self) -> String {
-        let called = if self.name.is_empty() {
-            String::new()
-        } else {
-            format!("\u{201c}{}\u{201d}", self.name)
-        };
-        match self.act.as_str() {
-            "step" | "try" => {
-                let what = if !self.changes.is_empty() {
-                    changes_in_words(&self.changes)
-                } else {
-                    let what = self.what.as_ref().map(short).unwrap_or_default();
-                    [self.kind.clone(), what].join(" ").trim().to_owned()
-                };
-                if called.is_empty() {
-                    what
-                } else {
-                    format!("{called}: {what}")
-                }
-            }
-            "undo" => format!("took back {}", listed(&self.of)),
-            "keep" => format!("kept the version {called}"),
-            "hold" if self.of.is_empty() => format!("holds a place {called}").trim().to_owned(),
-            "hold" => format!("holds {}", listed(&self.of)),
-            "limit" => format!(
-                "only {}{}",
-                self.only,
-                if self.place.is_some() {
-                    ", in one place"
-                } else {
-                    ""
-                }
-            ),
-            "branch" => format!("began again from {called}"),
-            _ => "the history begins".into(),
-        }
-    }
-}
-
-fn listed(numbers: &[u64]) -> String {
-    let shown: Vec<String> = numbers.iter().take(12).map(u64::to_string).collect();
-    let more = match numbers.len().saturating_sub(12) {
-        0 => String::new(),
-        n => format!(" and {n} more"),
-    };
-    format!("{}{more}", shown.join(", "))
-}
-
-fn short(value: &Value) -> String {
-    let text = match value {
-        Value::Object(all) => {
-            let parts = all.iter().map(|(k, v)| match v {
-                Value::String(v) => format!("{k} {v}"),
-                v => format!("{k} {v}"),
-            });
-            parts.collect::<Vec<_>>().join(", ")
-        }
-        Value::String(text) => text.clone(),
-        other => other.to_string(),
-    };
-    if text.chars().count() > 160 {
-        text.chars().take(157).chain("...".chars()).collect()
-    } else {
-        text
-    }
-}
-
-fn changes_in_words(changes: &[Change]) -> String {
-    let side = |v: &Option<Value>| match v {
-        Some(Value::Number(n)) => n.to_string(),
-        Some(Value::Bool(on)) => if *on { "on" } else { "off" }.into(),
-        Some(Value::String(text)) => format!("\u{201c}{text}\u{201d}"),
-        Some(_) => "set".into(),
-        None => "none".to_owned(),
-    };
-    let mut said = Vec::new();
-    for change in changes.iter().take(8) {
-        let names = names(&change.at);
-        let last = names.last().map_or("", String::as_str).replace('_', " ");
-        let thing = match names[0].as_str() {
-            "regions" => "region",
-            "heals" => "cover",
-            "ground_spots" => "cleared dot",
-            "spatial" => "local treatment",
-            "key_areas" => "key area",
-            _ => "",
-        };
-        said.push(match (thing, names.len(), &change.was, &change.now) {
-            ("", ..) => format!("{last} {} (was {})", side(&change.now), side(&change.was)),
-            (_, 1, ..) => format!("order of the {thing}s"),
-            (_, 2, None, _) => format!("new {thing} {}", names[1]),
-            (_, 2, _, None) => format!("{thing} {} taken away", names[1]),
-            (_, 2, ..) => format!("{thing} {} made anew", names[1]),
-            _ => format!(
-                "{thing} {}: {last} {} (was {})",
-                names[1],
-                side(&change.now),
-                side(&change.was)
-            ),
-        });
-    }
-    if changes.len() > 8 {
-        said.push(format!("and {} more", changes.len() - 8));
-    }
-    said.join("; ")
 }
 
 /// What goes with a step: its name, its reason, and where its author stands.
@@ -377,6 +313,9 @@ pub struct Say {
     pub on: u64,
     /// The last line its author has seen. Without it, all of them.
     pub seen: Option<u64>,
+    /// The line after which the settings stood that the step was made from.
+    /// Without it, the last one seen.
+    pub from: Option<u64>,
     /// The first step of the group it belongs to.
     pub group: Option<u64>,
     /// The try it came from.
@@ -409,6 +348,17 @@ pub struct Take {
     pub since: Option<String>,
     pub why: String,
     pub on: u64,
+    /// The last line its author has seen. Without it, all of them.
+    pub seen: Option<u64>,
+}
+
+/// A setting that a taken back step had set, and that a later one sets still.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Still {
+    pub at: String,
+    pub value: Option<Value>,
+    pub step: u64,
+    pub by: String,
 }
 
 /// What came of a call.
@@ -422,8 +372,12 @@ pub struct Done {
     pub took: Vec<u64>,
     /// Steps that are on and have nothing left to act on.
     pub waits: Vec<u64>,
-    /// Steps by others that this author had not seen.
+    /// What others did that this author had not seen: their steps that are on,
+    /// their undos, holds and limits.
     pub unseen: Vec<u64>,
+    /// What the undo did not change, since a later step sets it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub still: Vec<Still>,
     /// The new step is switched off, and why.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub aside: Option<String>,
@@ -431,24 +385,50 @@ pub struct Done {
     pub same: bool,
 }
 
+/// Why something was not done, and the hold that stands in the way.
+#[derive(Debug)]
+pub struct Refusal {
+    why: String,
+    /// The hold's line, and its box in fractions of the file as it lies.
+    pub hold: Option<(u64, Option<[f32; 4]>)>,
+}
+
+impl std::fmt::Display for Refusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.why)
+    }
+}
+
+impl std::error::Error for Refusal {}
+
 /// Lines to add, and what to say once they are on disk: a refusal is kept too.
 type Made = Result<(Vec<Line>, Result<Done>)>;
 
 #[derive(Debug)]
 pub struct History {
+    edits: PathBuf,
     path: PathBuf,
     files: PathBuf,
+    /// In the order of their numbers. A number may be missing.
     lines: Vec<Line>,
-    /// Each line's own text, as a fingerprint.
-    prints: Vec<String>,
-    base: Settings,
-    read_only: Option<String>,
+    /// What the line after each names as the one before it.
+    links: Vec<String>,
+    /// The settings it began with, where they can be read.
+    base: Option<Settings>,
+    /// Why nothing is added to it and nothing offered: it cannot be read whole.
+    closed: Option<String>,
+    /// The same, since it is another photograph's.
+    stranger: Option<String>,
+    noticed: Vec<String>,
     torn: usize,
 }
 
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
 fn print(text: &[u8]) -> String {
-    let hash = Sha256::digest(text);
-    hash[..8].iter().map(|b| format!("{b:02x}")).collect()
+    hex(&Sha256::digest(text)[..8])
 }
 
 fn checked(name: &str, what: &str) -> Result<String> {
@@ -486,8 +466,8 @@ impl History {
         };
         locked(&file, File::try_lock_shared)?;
         let bytes = whole(&mut file)?;
-        let history = Self::read(&path, &history_files_path(edits), &bytes);
-        Ok((!history.lines.is_empty() || history.read_only.is_some()).then_some(history))
+        let history = Self::read(edits, &bytes);
+        Ok((!history.lines.is_empty() || history.closed.is_some()).then_some(history))
     }
 
     /// The history beside `edits`, begun with these settings if there is none.
@@ -498,7 +478,8 @@ impl History {
         let mut line = Line::new(&Author::strehl("begin"), "begin");
         line.needs = Some(HISTORY_FORMAT);
         settings.validate()?;
-        line.settings = Some(whole_settings(settings)?);
+        line.settings = Some(all_settings(settings)?);
+        line.whose = Some(Whose::of(edits));
         // Another program may begin it at the same moment: the first one wins.
         let path = history_path(edits);
         OpenOptions::new()
@@ -506,7 +487,7 @@ impl History {
             .append(true)
             .open(&path)
             .with_context(|| format!("beginning {}", path.display()))?;
-        let mut history = Self::read(&path, &history_files_path(edits), b"");
+        let mut history = Self::read(edits, b"");
         history.add(|now| {
             let lines = if now.lines.is_empty() {
                 vec![line]
@@ -518,77 +499,16 @@ impl History {
         Ok(history)
     }
 
-    /// Read a file. What cannot be trusted makes the history read only; nothing
-    /// is ever written over it.
-    fn read(path: &Path, files: &Path, bytes: &[u8]) -> Self {
-        let mut history = Self {
-            path: path.into(),
-            files: files.into(),
-            lines: Vec::new(),
-            prints: Vec::new(),
-            base: Settings::default(),
-            read_only: None,
-            torn: 0,
-        };
-        for text in bytes.split(|b| *b == b'\n') {
-            // A power cut may leave zeros where the text should be.
-            let zeros = text.iter().rev().take_while(|b| **b == 0).count();
-            let text = text[..text.len() - zeros].trim_ascii();
-            if text.is_empty() {
-                history.torn += usize::from(zeros > 0);
-                continue;
-            }
-            let taken = match serde_json::from_slice::<Line>(text) {
-                Ok(line) => history.take_in(line, text),
-                // A line that a power cut left unfinished: nobody was told that
-                // it was written, and the next one bears its number.
-                Err(_) if cut_short(text, history.lines.len()) => {
-                    history.torn += 1;
-                    continue;
-                }
-                Err(_) => Err(anyhow::anyhow!(
-                    "line {} is not one that this Strehl knows",
-                    history.lines.len()
-                )),
-            };
-            if let Err(why) = taken {
-                history.read_only = Some(format!(
-                    "This photograph's history can be read and not added to: {why:#}. The file is \
-                     kept as it is"
-                ));
-                break;
-            }
-        }
-        history
-    }
-
-    fn take_in(&mut self, line: Line, text: &[u8]) -> Result<()> {
-        let n = line.n;
-        ensure!(
-            line.needs.is_none_or(|f| f <= HISTORY_FORMAT) && ACTS.contains(&line.act.as_str()),
-            "a newer Strehl wrote line {n}"
-        );
-        let next = self.lines.len() as u64;
-        ensure!(n <= next, "line {next} is missing");
-        ensure!(n == next, "two lines have the number {n}");
-        ensure!(
-            self.prints.last().is_none_or(|print| *print == line.prev),
-            "line {} is not as it was written",
-            next.saturating_sub(1)
-        );
-        if n == 0 {
-            let settings = line.settings.as_ref();
-            let settings = settings.context("the settings it began with are missing")?;
-            let settings = settings_from(settings).context("the settings it began with")?;
-            self.base = Settings::begin(&settings)?;
-        }
-        self.lines.push(line);
-        self.prints.push(print(text));
-        Ok(())
-    }
-
     /// Add lines, under a lock and after reading what others added.
     fn add(&mut self, make: impl FnOnce(&Self) -> Made) -> Result<Done> {
+        self.add_if(|h| h.read_only().map(Into::into), make)
+    }
+
+    fn add_if(
+        &mut self,
+        stop: impl FnOnce(&Self) -> Option<String>,
+        make: impl FnOnce(&Self) -> Made,
+    ) -> Result<Done> {
         let mut file = OpenOptions::new()
             .read(true)
             .write(true)
@@ -596,11 +516,11 @@ impl History {
             .with_context(|| format!("opening {}", self.path.display()))?;
         locked(&file, File::try_lock)?;
         let bytes = whole(&mut file)?;
-        *self = Self::read(&self.path, &self.files, &bytes);
-        if let Some(why) = &self.read_only {
+        *self = Self::read(&self.edits, &bytes);
+        if let Some(why) = stop(self) {
             bail!("{why}");
         }
-        let (lines, done) = make(self)?;
+        let (mut lines, done) = make(self)?;
         if lines.is_empty() {
             return done;
         }
@@ -611,18 +531,20 @@ impl History {
         if bytes.last().is_some_and(|b| *b != b'\n') {
             text.push(b'\n');
         }
-        for mut line in lines {
-            line.n = self.lines.len() as u64;
-            line.at = at;
-            line.prev = self.prints.last().cloned().unwrap_or_default();
-            let one = serde_json::to_vec(&line)?;
+        let next = self.lines.last().map_or(0, |l| l.n + 1);
+        let mut prev = self.links.last().cloned().unwrap_or_default();
+        for (n, line) in (next..).zip(&mut lines) {
+            (line.n, line.at, line.prev) = (n, at, prev);
+            // Never a line that this build would not read again.
+            sane(line)?;
+            let one = written(line)?;
             ensure!(
                 one.len() <= MAX_LINE,
                 "this step is too large for the history"
             );
             text.extend_from_slice(&one);
             text.push(b'\n');
-            self.take_in(line, &one)?;
+            prev = line.check.clone();
         }
         let written = file
             .seek(SeekFrom::End(0))
@@ -631,10 +553,85 @@ impl History {
         if let Err(error) = written {
             // Only what this call had begun to write goes.
             let _ = file.set_len(bytes.len() as u64);
-            *self = Self::read(&self.path, &self.files, &bytes);
             return Err(error).context("writing the history");
         }
+        for line in lines {
+            if let (0, Some(settings)) = (line.n, &line.settings) {
+                self.base = Some(Settings::begin(&settings_from(settings)?)?);
+            }
+            if line.whose.is_some() {
+                self.stranger = None;
+            }
+            self.links.push(link(&line, b""));
+            self.lines.push(line);
+        }
         done
+    }
+
+    // ---- whose it is ----
+
+    /// This history belongs to the photograph beside it, whatever it says: a
+    /// person's word, as after a new render in the same place.
+    pub fn belongs(&mut self, by: &Author, why: &str) -> Result<Done> {
+        ensure!(
+            by.kind == Hand::Person,
+            "only a person says which photograph a history belongs to"
+        );
+        let whose = Whose::of(&self.edits);
+        self.add_if(
+            |h| h.closed.clone(),
+            |h| {
+                let by = h.signed(by)?;
+                let mut line = Line::new(&by, "photograph");
+                line.whose = Some(whose);
+                line.why = why.trim().into();
+                Ok((vec![line], Ok(h.added(&by, true))))
+            },
+        )
+    }
+
+    /// The same history for another file of this photograph, as for a new
+    /// render of its frames: a copy, and a line that says so.
+    pub fn copy_to(&self, by: &Author, edits: &Path, why: &str) -> Result<Self> {
+        if let Some(why) = self.read_only() {
+            bail!("{why}");
+        }
+        let path = history_path(edits);
+        ensure!(
+            !path.exists(),
+            "{} has a history of its own",
+            edits.display()
+        );
+        if self.files.is_dir() {
+            let files = history_files_path(edits);
+            std::fs::create_dir_all(&files)?;
+            for frozen in self.lines.iter().flat_map(|l| &l.files) {
+                std::fs::copy(self.thawed(frozen)?, files.join(&frozen.sha256))?;
+            }
+        }
+        let mut from = File::open(&self.path)?;
+        locked(&from, File::try_lock_shared)?;
+        let bytes = whole(&mut from)?;
+        let mut to = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)?;
+        to.write_all(&bytes)?;
+        to.sync_all()?;
+        drop(to);
+        let mut copy = Self::read(edits, &bytes);
+        let whose = Whose::of(edits);
+        copy.add_if(
+            |h| h.closed.clone(),
+            |h| {
+                let by = h.signed(by)?;
+                let mut line = Line::new(&by, "photograph");
+                line.whose = Some(whose);
+                line.why = why.trim().into();
+                Ok((vec![line], Ok(h.added(&by, true))))
+            },
+        )?;
+        Ok(copy)
     }
 
     // ---- what is on ----
@@ -649,68 +646,88 @@ impl History {
 
     /// Why nothing can be added, if so.
     pub fn read_only(&self) -> Option<&str> {
-        self.read_only.as_deref()
+        self.closed.as_deref().or(self.stranger.as_deref())
     }
 
     /// The number of the last line.
     pub fn last(&self) -> u64 {
-        (self.lines.len() as u64).saturating_sub(1)
+        self.lines.last().map_or(0, |l| l.n)
     }
 
     fn line(&self, n: u64) -> Result<&Line> {
-        self.lines
-            .get(n as usize)
-            .with_context(|| format!("there is no line {n}. The last is {}", self.last()))
+        // Where no number is missing, line n is the nth.
+        let there = self.lines.get(n as usize).filter(|l| l.n == n);
+        let found = there.or_else(|| {
+            let i = self.lines.binary_search_by_key(&n, |l| l.n).ok()?;
+            self.lines.get(i)
+        });
+        found.with_context(|| format!("there is no line {n}. The last is {}", self.last()))
+    }
+
+    /// Is `n` a line of an agent's? One that is not there is nobody's.
+    fn is_agents(&self, n: u64) -> bool {
+        self.line(n).is_ok_and(|l| l.by.is_agent())
     }
 
     /// The lines that an undo which is itself on takes back: on one branch, or
     /// on all of them for what belongs to none (a hold, a limit, a try).
     fn off(&self, on: Option<u64>, upto: u64, more: &[u64]) -> HashSet<u64> {
         let mut off: HashSet<u64> = more.iter().copied().collect();
-        for line in self.lines.iter().rev() {
-            if line.n <= upto
-                && line.is("undo")
-                && on.is_none_or(|on| line.on == on)
-                && !off.contains(&line.n)
-            {
-                off.extend(&line.of);
+        let mut said: HashSet<u64> = HashSet::new();
+        for line in self.lines.iter().rev().filter(|l| l.n <= upto) {
+            if line.is("undo") {
+                if line.by.kind == Hand::Program {
+                    said.extend(&line.of);
+                }
+                if on.is_none_or(|on| line.on == on) && !off.contains(&line.n) {
+                    off.extend(&line.of);
+                }
+            } else if line.aside && !said.contains(&line.n) {
+                // A power cut took the line that set it aside.
+                off.insert(line.n);
             }
         }
         off
     }
 
-    fn pinned(line: &Line) -> impl Iterator<Item = u64> {
-        line.pins.iter().flat_map(|[a, b]| *a..=*b)
+    /// The lines within the ranges of `line` that are there.
+    fn pinned(&self, line: &Line) -> Vec<u64> {
+        let mut steps = Vec::new();
+        for [first, end] in &line.pins {
+            let from = self.lines.partition_point(|l| l.n < *first);
+            let within = self.lines[from..].iter().map(|l| l.n);
+            steps.extend(within.take_while(|n| n <= end));
+        }
+        steps
     }
 
     /// The steps that are on, in order. `more` are taken back besides.
     fn standing(&self, on: u64, upto: u64, more: &[u64]) -> Vec<u64> {
         let off = self.off(Some(on), upto, more);
-        let mut steps: BTreeSet<u64> = self
-            .lines
-            .iter()
-            .filter(|l| l.is("step") && l.on == on && l.n <= upto)
-            .map(|l| l.n)
-            .collect();
-        let version = self.lines.get(on as usize).and_then(|l| l.from);
-        if let Some(line) = version.and_then(|n| self.lines.get(n as usize)) {
-            steps.extend(Self::pinned(line));
+        let own = self.lines.iter().filter(|l| l.is("step") && l.on == on);
+        let mut steps: Vec<u64> = own.map(|l| l.n).filter(|n| *n <= upto).collect();
+        let version = self.line(on).ok().and_then(|l| l.from);
+        if let Some(line) = version.and_then(|n| self.line(n).ok()) {
+            steps.extend(self.pinned(line));
+            steps.sort_unstable();
+            steps.dedup();
         }
-        steps.into_iter().filter(|n| !off.contains(n)).collect()
+        steps.retain(|n| !off.contains(n));
+        steps
     }
 
     /// The settings that these steps give, and which of them have nothing to
     /// act on.
     fn lay(&self, steps: &[u64]) -> (Settings, Vec<u64>) {
-        let mut settings = self.base.clone();
+        let mut settings = self.base.clone().unwrap_or_default();
         let mut waits = Vec::new();
-        for n in steps {
+        for line in steps.iter().filter_map(|n| self.line(*n).ok()) {
             let mut acted = true;
-            for change in &self.lines[*n as usize].changes {
+            for change in &line.changes {
                 acted &= settings.apply(change);
             }
             if !acted {
-                waits.push(*n);
+                waits.push(line.n);
             }
         }
         (settings, waits)
@@ -725,14 +742,32 @@ impl History {
         self.standing(on, u64::MAX, &[])
     }
 
-    /// The settings as they stand.
+    /// The settings as they stand, as far as the file can be read: ask
+    /// [`Self::read_only`] whether that is all of it. None are made up: without
+    /// the ones it began with there are none.
     pub fn settings(&self, on: u64) -> Result<DevelopmentRecipe> {
+        if self.base.is_none() {
+            bail!("{}", self.read_only().unwrap_or("this history is empty"));
+        }
         self.now(on).0.recipe()
     }
 
     /// The settings that an agent may offer or export: as they stand, without
-    /// its steps beyond the person's limits. And the numbers of those.
+    /// the steps beyond the person's limits. And the numbers of those. A history
+    /// that cannot be read whole, or is another photograph's, offers nothing.
     pub fn offered(&self, on: u64) -> Result<(DevelopmentRecipe, Vec<u64>)> {
+        if let Some(why) = self.read_only() {
+            bail!("{why}");
+        }
+        let beyond = self.beyond(on);
+        let mut within = self.steps_on(on);
+        within.retain(|n| !beyond.contains(n));
+        Ok((self.lay(&within).0.recipe()?, beyond))
+    }
+
+    /// The steps that lie beyond a limit. The person's own never do; one that
+    /// was found on disk is of a hand that nobody knows, so it may.
+    fn beyond(&self, on: u64) -> Vec<u64> {
         let off = self.off(None, u64::MAX, &[]);
         let limits: Vec<(Mark, Option<place::Cells>)> = self
             .lines
@@ -740,37 +775,35 @@ impl History {
             .filter(|l| l.is("limit") && !off.contains(&l.n))
             .map(|l| (Mark::of(&l.only), l.place.as_ref().map(Place::cells)))
             .collect();
-        let steps = self.steps_on(on);
         let mut beyond = Vec::new();
-        let mut settings = self.base.clone();
-        for n in &steps {
-            let line = &self.lines[*n as usize];
+        if limits.is_empty() {
+            return beyond;
+        }
+        let mut settings = self.base.clone().unwrap_or_default();
+        for line in self.steps_on(on).iter().filter_map(|n| self.line(*n).ok()) {
             let before = settings.clone();
-            line.changes.iter().for_each(|c| {
-                settings.apply(c);
-            });
-            let mark = line.marks.iter().map(|m| Mark::of(m)).max();
-            let undeclared = (line.kind != SETTINGS).then_some(Mark::NotDeclared);
-            let Some(mark) = mark.or(undeclared).filter(|_| line.by.is_agent()) else {
+            for change in &line.changes {
+                settings.apply(change);
+            }
+            if line.by.kind == Hand::Person {
                 continue;
-            };
-            let mut over = false;
-            for (only, place) in &limits {
-                over |= mark > *only
+            }
+            let undeclared = line.kind != SETTINGS && line.marks.is_empty();
+            let over = limits.iter().any(|(only, place)| {
+                (undeclared || line.marks.iter().any(|m| !only.allows(Mark::of(m))))
                     && match place {
                         None => true,
                         Some(place) => match self.reach_of(line, &before, &settings) {
                             Some(reach) => reach.touches(place),
                             None => true,
                         },
-                    };
-            }
+                    }
+            });
             if over {
-                beyond.push(*n);
+                beyond.push(line.n);
             }
         }
-        let within: Vec<u64> = steps.into_iter().filter(|n| !beyond.contains(n)).collect();
-        Ok((self.lay(&within).0.recipe()?, beyond))
+        beyond
     }
 
     /// Where a step acts; `None` when that cannot be said.
@@ -815,7 +848,7 @@ impl History {
         before: (&Settings, &[u64]),
         after: (&Settings, &[u64]),
         mut reaches: Vec<Reach>,
-    ) -> Result<Option<String>> {
+    ) -> Result<Option<Refusal>> {
         let off = self.off(None, u64::MAX, &[]);
         let holds = self
             .lines
@@ -829,32 +862,34 @@ impl History {
             } else {
                 format!(", \u{201c}{}\u{201d}", hold.name)
             };
-            if let Some(place) = &hold.place {
-                let place = place.cells();
+            if let Some(there) = &hold.place {
+                let place = there.cells();
                 if reaches.iter().any(|far| far.touches(&place)) {
                     let all = if reaches.contains(&Reach::Everywhere) {
                         "This changes the whole picture, and in it"
                     } else {
                         "This reaches into"
                     };
-                    return Ok(Some(format!(
+                    let why = format!(
                         "{all} a place that {whose} holds (line {}{called}). A region that leaves \
                          the place out can do it for the rest; or ask to let go of it",
                         hold.n
-                    )));
+                    );
+                    let hold = Some((hold.n, Some(there.bounds())));
+                    return Ok(Some(Refusal { why, hold }));
                 }
             }
             for n in hold.of.iter().filter(|n| before.1.contains(n)) {
-                let moved = self.lines[*n as usize]
-                    .changes
-                    .iter()
-                    .any(|c| before.0.at(&c.at) != after.0.at(&c.at));
+                let mut changes = self.line(*n)?.changes.iter();
+                let moved = changes.any(|c| before.0.at(&c.at) != after.0.at(&c.at));
                 if moved || !after.1.contains(n) {
-                    return Ok(Some(format!(
+                    let why = format!(
                         "Step {n} is held by {whose} (line {}{called}): no agent takes it back or \
                          writes over it",
                         hold.n
-                    )));
+                    );
+                    let hold = Some((hold.n, None));
+                    return Ok(Some(Refusal { why, hold }));
                 }
             }
         }
@@ -869,7 +904,8 @@ impl History {
             let by = h.signed(by)?;
             h.branch_known(say.on)?;
             let seen = say.seen.unwrap_or(u64::MAX).min(h.last());
-            let (saw, _) = h.lay(&h.standing(say.on, seen, &[]));
+            let from = say.from.unwrap_or(seen).min(h.last());
+            let (saw, _) = h.lay(&h.standing(say.on, from, &[]));
             let mut line = Line::new(&by, "step");
             line.kind = SETTINGS.into();
             line.changes = saw.changes_to(after, h.last() + 1)?;
@@ -892,20 +928,25 @@ impl History {
                 change.was = now.at(&change.at);
                 acted &= next.apply(change);
             }
+            line.needs = needs(&line.changes);
             // The other hand was here first, and this one had not seen it.
-            let first = by.is_agent().then(|| {
-                let clash = |n: &&u64| {
-                    let other = &h.lines[**n as usize];
-                    **n > seen && !other.by.is_agent() && h.same_thing(other, &line)
+            let first = by.is_agent().then(|| h.word_after(seen, &line)).flatten();
+            if let Some(first) = first {
+                let n = first.n;
+                let what = match first.act.as_str() {
+                    "undo" => format!("took the same thing back at line {n}"),
+                    _ => format!("changed the same thing at step {n}"),
                 };
-                on.iter().find(clash).copied()
-            });
-            if let Some(first) = first.flatten() {
+                let whose = match first.by.kind {
+                    Hand::Program => "somebody in another Strehl",
+                    _ => "the person",
+                };
                 let why = format!(
-                    "the person changed the same thing at step {first}, after you last looked. \
-                     Their step stands; look at it, and make yours again if it is still wanted"
+                    "{whose} {what}, after you last looked. That stands; look at it, and make \
+                     yours again if it is still wanted"
                 );
                 line.marks = Vec::new();
+                line.aside = true;
                 let mut aside = Line::new(&Author::strehl("two hands"), "undo");
                 aside.of = vec![h.last() + 1];
                 aside.on = say.on;
@@ -920,10 +961,11 @@ impl History {
             let new =
                 new.context("with what others changed meanwhile, these settings do not fit")?;
             line.marks = marks(&old, &new).iter().map(|m| m.word().into()).collect();
-            if by.is_agent()
-                && let Some(why) = h.held((&now, &on), (&next, &on), Vec::new())?
-            {
-                return Ok(h.refusal(line, why));
+            if by.is_agent() {
+                let why = h.takes_away(&line, &on);
+                if let Some(why) = why.or(h.held((&now, &on), (&next, &on), Vec::new())?) {
+                    return Ok(h.refusal(line, why));
+                }
             }
             done.lines = vec![h.last() + 1];
             done.waits = waited;
@@ -933,6 +975,75 @@ impl History {
             done.same = old == new;
             Ok((vec![line], Ok(done)))
         })
+    }
+
+    /// The last word of another hand than an agent's on what `line` changes,
+    /// after line `seen`: a step that is on, or an undo.
+    fn word_after(&self, seen: u64, line: &Line) -> Option<&Line> {
+        let off = self.off(Some(line.on), u64::MAX, &[]);
+        let theirs = self.lines.iter().rev().take_while(|l| l.n > seen);
+        theirs
+            .filter(|l| !l.by.is_agent() && l.on == line.on && !off.contains(&l.n))
+            .find(|l| match l.act.as_str() {
+                "step" => self.same_thing(l, line),
+                "undo" if l.by.kind == Hand::Person => {
+                    let mut under = self.steps_under(l).into_iter();
+                    under.any(|s| self.same_thing(s, line))
+                }
+                _ => false,
+            })
+    }
+
+    /// The steps that an undo switched, through every undo between.
+    fn steps_under(&self, undo: &Line) -> Vec<&Line> {
+        let (mut open, mut met) = (undo.of.clone(), HashSet::new());
+        let mut steps = Vec::new();
+        while let Some(n) = open.pop() {
+            if let Some(line) = self.line(n).ok().filter(|_| met.insert(n)) {
+                match line.act.as_str() {
+                    "undo" => open.extend(&line.of),
+                    "step" => steps.push(line),
+                    _ => {}
+                }
+            }
+        }
+        steps
+    }
+
+    /// Why an agent's step may not take a thing away: one that a person's step
+    /// made or works on. An agent's undo may not do it either.
+    fn takes_away(&self, line: &Line, on: &[u64]) -> Option<Refusal> {
+        for change in line.changes.iter().filter(|c| c.now.is_none()) {
+            let names = names(&change.at);
+            let [list, name] = &names[..] else { continue };
+            if !LISTS.contains(&list.as_str()) {
+                continue;
+            }
+            // What hangs on a region goes with it.
+            let hangs = ["spatial", "key_areas"].map(|l| change.at.replacen("regions", l, 1));
+            let rests = |at: &str| {
+                overlap(at, &change.at)
+                    || (list == "regions" && hangs.iter().any(|h| overlap(at, h)))
+            };
+            let theirs = on.iter().filter_map(|n| self.line(*n).ok());
+            let mut theirs = theirs.filter(|l| !l.by.is_agent());
+            if let Some(step) = theirs.find(|l| l.changes.iter().any(|c| rests(&c.at))) {
+                let what = match list.as_str() {
+                    "regions" => "region",
+                    "heals" => "cover",
+                    "ground_spots" => "cleared dot",
+                    "key_areas" => "key area of region",
+                    _ => "local treatment of region",
+                };
+                let why = format!(
+                    "The person's step {} rests on the {what} {name}, so only they can take it \
+                     away. It can be switched off, where it has a switch; or ask them",
+                    step.n
+                );
+                return Some(Refusal { why, hold: None });
+            }
+        }
+        None
     }
 
     /// A step that the settings do not hold: the history keeps it and its
@@ -978,15 +1089,7 @@ impl History {
             let mut line = h.other(&by, "try", what)?;
             line.marks = what.marks.clone();
             h.tell(&mut line, say)?;
-            Ok((
-                vec![line],
-                Ok(Done {
-                    author: by.name,
-                    lines: vec![h.last() + 1],
-                    same: true,
-                    ..Done::default()
-                }),
-            ))
+            Ok((vec![line], Ok(h.told(&by, say.on, say.seen))))
         })
     }
 
@@ -1015,7 +1118,7 @@ impl History {
                 .filter(mine)
                 .take_while(|l| !l.is("step"))
                 .find(|l| {
-                    let step = |n: &u64| h.lines[*n as usize].is("step");
+                    let step = |n: &u64| h.line(*n).is_ok_and(|l| l.is("step"));
                     l.is("undo") && !off.contains(&l.n) && l.of.iter().any(step)
                 });
             let last = last.context("There is no undo of yours to take back")?;
@@ -1048,7 +1151,7 @@ impl History {
             let silenced: Vec<u64> = waits
                 .iter()
                 .copied()
-                .filter(|n| !waited.contains(n) && !self.lines[*n as usize].by.is_agent())
+                .filter(|n| !waited.contains(n) && !self.is_agents(*n))
                 .collect();
             ensure!(
                 silenced.is_empty(),
@@ -1060,7 +1163,7 @@ impl History {
             let turned = before.iter().filter(|n| !after.contains(n));
             let turned = turned.chain(after.iter().filter(|n| !before.contains(n)));
             let reaches = turned
-                .map(|n| &self.lines[*n as usize])
+                .filter_map(|n| self.line(*n).ok())
                 .filter(|l| l.kind != SETTINGS)
                 .map(|l| {
                     l.place
@@ -1072,24 +1175,46 @@ impl History {
                 return Ok(self.refusal(line, why));
             }
         }
-        let done = Done {
-            author: by.name,
-            lines: vec![self.last() + 1],
-            took: of,
-            waits,
-            same: was == now,
-            ..Done::default()
-        };
+        let mut done = self.told(&by, take.on, take.seen);
+        done.still = self.still(&before, &after, &old, &new);
+        (done.took, done.waits, done.same) = (of, waits, was == now);
         Ok((vec![line], Ok(done)))
+    }
+
+    /// What the steps that went had set and is as it was, since a later step
+    /// that is on sets it.
+    fn still(&self, before: &[u64], after: &[u64], old: &Settings, new: &Settings) -> Vec<Still> {
+        let mut still: Vec<Still> = Vec::new();
+        let gone = before.iter().filter(|n| after.binary_search(n).is_err());
+        for line in gone.filter_map(|n| self.line(*n).ok()) {
+            for change in &line.changes {
+                let value = new.at(&change.at);
+                if value != old.at(&change.at) || still.iter().any(|s| s.at == change.at) {
+                    continue;
+                }
+                let later = after.iter().rev().take_while(|n| **n > line.n);
+                let mut later = later.filter_map(|n| self.line(*n).ok());
+                let set = later.find(|l| l.changes.iter().any(|c| overlap(&c.at, &change.at)));
+                still.extend(set.map(|l| Still {
+                    at: change.at.clone(),
+                    value,
+                    step: l.n,
+                    by: l.by.words(),
+                }));
+            }
+        }
+        still
     }
 
     /// The lines that an undo names, once it is clear that its author may.
     fn meant(&self, by: &Author, take: &Take) -> Result<Vec<u64>> {
         let on = self.standing(take.on, u64::MAX, &[]);
-        let step = |n: u64| &self.lines[n as usize];
         if let Some(n) = take.number {
             return self.meant_one(by, n, take, &on);
         }
+        // Every step that is on is there.
+        let at = |n: u64| self.lines.partition_point(|l| l.n < n);
+        let step = |n: u64| &self.lines[at(n)];
         let since = match &take.since {
             None => 0,
             Some(since) => match since.parse::<u64>() {
@@ -1177,6 +1302,7 @@ impl History {
                 !by.is_agent() || *by == line.by,
                 "{whose} holds this, so only they let go of it"
             ),
+            "cut" => bail!("line {n} was cut out for good; nothing of it is left"),
             "try" => ensure!(
                 !by.is_agent() || *by == line.by,
                 "line {n} is a try of another's. Its own author says why it was dropped"
@@ -1228,7 +1354,7 @@ impl History {
             let steps = h.steps_on(say.on);
             line.state = h.lay(&steps).0.print()?;
             line.pins = ranges(&steps);
-            Ok((vec![line], Ok(h.added(&by, true))))
+            Ok((vec![line], Ok(h.told(&by, say.on, say.seen))))
         })
     }
 
@@ -1253,12 +1379,31 @@ impl History {
 
     /// The settings of a kept version, the same as on the day it was kept.
     pub fn version(&self, name: &str) -> Result<DevelopmentRecipe> {
+        // In a file that cannot be read whole, a version whose steps are all
+        // there still gives its settings, and its fingerprint shows it.
+        if let Some(why) = &self.stranger {
+            bail!("{why}");
+        }
+        if let (Some(why), None) = (&self.closed, &self.base) {
+            bail!("{why}");
+        }
         let line = self.version_line(name)?;
-        let steps: Vec<u64> = Self::pinned(line).collect();
+        let steps = self.pinned(line);
+        let cut = |n: &&u64| self.line(**n).is_ok_and(|l| l.is("cut"));
+        let cut: Vec<u64> = steps.iter().filter(cut).copied().collect();
+        ensure!(
+            cut.is_empty(),
+            "the version \u{201c}{name}\u{201d} rests on {}, cut out for good since",
+            listed(&cut)
+        );
         let (settings, _) = self.lay(&steps);
         ensure!(
             settings.print()? == line.state,
-            "the version \u{201c}{name}\u{201d} no longer gives the settings that were kept"
+            "the version \u{201c}{name}\u{201d} no longer gives the settings that were kept{}",
+            match self.closed.as_ref().or(self.noticed.first()) {
+                Some(why) => format!(": {why}"),
+                None => String::new(),
+            }
         );
         settings.recipe()
     }
@@ -1305,7 +1450,7 @@ impl History {
             line.name = say.name.trim().into();
             line.why = say.why.trim().into();
             line.on = say.on;
-            Ok((vec![line], Ok(h.added(&by, true))))
+            Ok((vec![line], Ok(h.told(&by, say.on, say.seen))))
         })
     }
 
@@ -1334,7 +1479,7 @@ impl History {
             let mut line = Line::new(&by, "undo");
             line.of = mine.iter().map(|l| l.n).collect();
             line.why = say.why.trim().into();
-            let mut done = h.added(&by, true);
+            let mut done = h.told(&by, say.on, say.seen);
             done.took = line.of.clone();
             Ok((vec![line], Ok(done)))
         })
@@ -1368,47 +1513,63 @@ impl History {
             line.only = mark.word().into();
             line.place = inside;
             line.why = say.why.trim().into();
-            Ok((vec![line], Ok(h.added(&by, true))))
+            Ok((vec![line], Ok(h.told(&by, say.on, say.seen))))
         })
     }
 
-    /// Take in settings that lie on disk. If a Strehl that keeps no history
-    /// changed them, that change becomes a step and belongs to the person.
-    /// Settings that the history has passed through are only behind, and stay
-    /// as they are.
+    /// The settings file now holds what stands here. Whoever writes the file
+    /// from a history says so, or the next look takes it for another hand's.
+    pub fn saved(&mut self) -> Result<()> {
+        self.add(|h| Ok((h.saved_line(), Ok(Done::default()))))?;
+        Ok(())
+    }
+
+    fn saved_line(&self) -> Vec<Line> {
+        let steps = self.steps_on(0);
+        if steps == self.on_disk() {
+            return Vec::new();
+        }
+        let mut line = Line::new(&Author::strehl("the settings file"), "saved");
+        line.pins = ranges(&steps);
+        vec![line]
+    }
+
+    /// The steps whose settings the file held when it was last looked at.
+    fn on_disk(&self) -> Vec<u64> {
+        let looked = |l: &&Line| l.is("saved") || (l.is("step") && l.by.kind == Hand::Program);
+        let Some(line) = self.lines.iter().rfind(looked) else {
+            return Vec::new();
+        };
+        let mut steps = self.pinned(line);
+        steps.extend(line.is("step").then_some(line.n));
+        steps
+    }
+
+    /// Take in the settings that lie on disk. If they are not the ones that lay
+    /// there when this was last asked, a Strehl that keeps no history changed
+    /// them, and what it changed becomes a step. Whose it is, nobody knows: only
+    /// the person takes it back, and a limit holds for it.
     pub fn found(&mut self, settings: &DevelopmentRecipe) -> Result<Option<u64>> {
+        if self.read_only().is_some() {
+            return Ok(None);
+        }
         let done = self.add(|h| {
             let n = h.last() + 1;
-            let mut nearest: Option<(Vec<Change>, Vec<u64>)> = None;
-            let last = h.last();
-            let versions = h.lines.iter().filter(|l| l.is("keep"));
-            let versions = versions.map(|l| Self::pinned(l).collect::<Vec<u64>>());
-            // What lay there when this was last asked: it may lack steps that were
-            // made here since, and so be no state that the history was ever in.
-            let lay = h
-                .lines
-                .iter()
-                .rfind(|l| l.is("step") && l.by.kind == Hand::Program)
-                .map(|l| Self::pinned(l).chain([l.n]).collect());
-            let earlier = (last.saturating_sub(LOOK_BACK)..=last)
-                .rev()
-                .map(|k| h.standing(0, k, &[]));
-            let first = [lay.unwrap_or_default()].into_iter();
-            for steps in first.chain(earlier).chain(versions) {
-                let changes = h.lay(&steps).0.changes_to(settings, n)?;
-                if changes.is_empty() {
-                    return Ok((Vec::new(), Ok(Done::default())));
-                }
-                if nearest.as_ref().is_none_or(|n| changes.len() < n.0.len()) {
-                    nearest = Some((changes, steps));
-                }
+            let over = h.on_disk();
+            let changes = h.lay(&over).0.changes_to(settings, n)?;
+            if changes.is_empty() {
+                return Ok((Vec::new(), Ok(Done::default())));
             }
-            let (changes, over) = nearest.unwrap_or_default();
             let (now, _) = h.now(0);
+            if now.changes_to(settings, n)?.is_empty() {
+                // It was written from here, and nobody said so.
+                return Ok((h.saved_line(), Ok(Done::default())));
+            }
             let mut next = now.clone();
             let mut line = Line::new(&Author::strehl("a build without a history"), "step");
             line.kind = SETTINGS.into();
-            line.name = "changed in another Strehl".into();
+            line.name = "changed in another Strehl, nobody knows by whom".into();
+            line.needs = needs(&changes);
             line.changes = changes;
             line.pins = ranges(&over);
             for change in &mut line.changes {
@@ -1417,13 +1578,11 @@ impl History {
             }
             let (old, new) = (now.recipe()?, next.recipe()?);
             line.marks = marks(&old, &new).iter().map(|m| m.word().into()).collect();
-            Ok((
-                vec![line],
-                Ok(Done {
-                    lines: vec![n],
-                    ..Done::default()
-                }),
-            ))
+            let done = Done {
+                lines: vec![n],
+                ..Done::default()
+            };
+            Ok((vec![line], Ok(done)))
         })?;
         Ok(done.lines.first().copied())
     }
@@ -1502,6 +1661,14 @@ impl History {
         }
     }
 
+    /// The same, with what this author had not seen.
+    fn told(&self, by: &Author, on: u64, seen: Option<u64>) -> Done {
+        Done {
+            unseen: self.others(by, on, seen.unwrap_or(u64::MAX)),
+            ..self.added(by, true)
+        }
+    }
+
     fn other(&self, by: &Author, act: &str, what: &Other) -> Result<Line> {
         let mut line = Line::new(by, act);
         line.kind = checked(&what.kind, "a kind of step")?;
@@ -1548,113 +1715,34 @@ impl History {
     }
 
     /// The refused step as a try, so that the next one can read what was said.
-    fn refusal(&self, mut line: Line, why: String) -> (Vec<Line>, Result<Done>) {
+    fn refusal(&self, mut line: Line, why: Refusal) -> (Vec<Line>, Result<Done>) {
         if line.is("undo") {
             line.kind = "undo".into();
             line.what = Some(json!({"of": std::mem::take(&mut line.of)}));
         }
         line.act = "try".into();
-        line.refused = why.clone();
-        (vec![line], Err(anyhow::anyhow!("{why}")))
+        line.refused = why.why.clone();
+        line.held = why.hold.map(|h| h.0);
+        (vec![line], Err(why.into()))
     }
 
-    /// Steps that are on, by other hands, after `seen`.
-    fn others(&self, by: &Author, on: u64, seen: u64) -> Vec<u64> {
-        self.steps_on(on)
-            .into_iter()
-            .filter(|n| *n > seen && self.lines[*n as usize].by != *by)
-            .collect()
+    /// What other hands did after `seen` and still counts.
+    pub fn others(&self, by: &Author, on: u64, seen: u64) -> Vec<u64> {
+        let standing: HashSet<u64> = self.steps_on(on).into_iter().collect();
+        let counts = |l: &&Line| match l.act.as_str() {
+            "step" => standing.contains(&l.n),
+            "undo" => l.on == on && l.by.kind != Hand::Program,
+            "hold" | "limit" => true,
+            _ => false,
+        };
+        let later = self.lines.iter().filter(|l| l.n > seen && l.by != *by);
+        later.filter(counts).map(|l| l.n).collect()
     }
 
     fn same_thing(&self, a: &Line, b: &Line) -> bool {
         a.changes
             .iter()
             .any(|x| b.changes.iter().any(|y| overlap(&x.at, &y.at)))
-    }
-
-    /// The history as one value: each line with its words and its state, the
-    /// versions, what is held, the limits.
-    pub fn report(&self, on: u64) -> Result<Value> {
-        self.branch_known(on)?;
-        let standing = self.steps_on(on);
-        let (_, waits) = self.lay(&standing);
-        let beyond = self.offered(on).map(|o| o.1).unwrap_or_default();
-        let everywhere = self.off(None, u64::MAX, &[]);
-        let here = self.off(Some(on), u64::MAX, &[]);
-        // The undo that keeps a line off.
-        let taker = |n: u64, on: Option<u64>, off: &HashSet<u64>| {
-            self.lines.iter().rev().find(|l| {
-                l.is("undo")
-                    && on.is_none_or(|on| l.on == on)
-                    && !off.contains(&l.n)
-                    && l.of.contains(&n)
-            })
-        };
-        let lines: Vec<Value> = self
-            .lines
-            .iter()
-            .map(|line| {
-                let n = line.n;
-                let undone = |l: Option<&Line>, word: &str| match l {
-                    Some(l) => json!({"state": word, "by_line": l.n, "by": l.by, "why": l.why}),
-                    None => json!({"state": word}),
-                };
-                let state = match line.act.as_str() {
-                    "step" if standing.contains(&n) && waits.contains(&n) => {
-                        json!({"state": "waits", "why": "what it changes is not there"})
-                    }
-                    "step" if standing.contains(&n) => json!({"state": "on"}),
-                    "step" if line.on != on && taker(n, Some(on), &here).is_none() => {
-                        json!({"state": "on another branch"})
-                    }
-                    "step" => undone(taker(n, Some(on), &here), "off"),
-                    "try" if !line.refused.is_empty() => {
-                        json!({"state": "refused", "why": line.refused})
-                    }
-                    "try" => {
-                        let took = self.lines.iter().find(|l| l.took == Some(n));
-                        match (taker(n, None, &everywhere), took) {
-                            (Some(l), _) => undone(Some(l), "dropped"),
-                            (None, Some(l)) => json!({"state": "taken", "by_line": l.n}),
-                            (None, None) => json!({"state": "open"}),
-                        }
-                    }
-                    "undo" => {
-                        let off = self.off(Some(line.on), u64::MAX, &[]);
-                        match off.contains(&n) {
-                            true => undone(taker(n, Some(line.on), &off), "taken back"),
-                            false => json!({"state": "on"}),
-                        }
-                    }
-                    "hold" | "limit" if everywhere.contains(&n) => {
-                        undone(taker(n, None, &everywhere), "lifted")
-                    }
-                    _ => json!({"state": "on"}),
-                };
-                let mut out = json!({
-                    "n": n, "at": line.at, "by": line.by, "do": line.act, "says": line.words(),
-                    "is": state,
-                });
-                let all = serde_json::to_value(line)?;
-                for key in [
-                    "name", "why", "kind", "what", "changes", "files", "marks", "of", "only",
-                    "place", "group", "took", "on",
-                ] {
-                    if let Some(value) = all.get(key) {
-                        out[key] = value.clone();
-                    }
-                }
-                if beyond.contains(&n) {
-                    out["beyond_the_limit"] = true.into();
-                }
-                Ok(out)
-            })
-            .collect::<Result<_>>()?;
-        Ok(json!({
-            "file": self.path, "last": self.last(), "on": on, "read_only": self.read_only,
-            "torn": self.torn, "steps_on": standing, "waits": waits, "beyond": beyond,
-            "lines": lines,
-        }))
     }
 }
 
@@ -1664,14 +1752,6 @@ impl Settings {
             &self.recipe()?,
         )?)?))
     }
-}
-
-/// The beginning of line `n` and no more: not a whole line in another form.
-fn cut_short(text: &[u8], n: usize) -> bool {
-    let begins = format!("{{\"n\":{n},");
-    let begins = begins.as_bytes();
-    let shared = text.len().min(begins.len());
-    text[..shared] == begins[..shared] && serde_json::from_slice::<Value>(text).is_err()
 }
 
 fn ranges(steps: &[u64]) -> Vec<[u64; 2]> {

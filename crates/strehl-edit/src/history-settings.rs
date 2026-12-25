@@ -6,17 +6,36 @@
 //! treatment and a key area by the region they belong to. A heal and a dot have
 //! no name of their own, so the history gives them one: the number of the step
 //! that made them.
-use crate::{DevelopmentRecipe, GroundSpot, KeyArea, Plate};
-use anyhow::{Context, Result, ensure};
+use crate::{Adjustments, DevelopmentRecipe, GroundSpot, KeyArea, Plate};
+use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Deserializer, Serialize};
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
 /// Lists whose items a step names one by one. Regions first: the others may
 /// hang on one.
-const LISTS: [&str; 5] = ["regions", "spatial", "heals", "ground_spots", "key_areas"];
+pub(super) const LISTS: [&str; 5] = ["regions", "spatial", "heals", "ground_spots", "key_areas"];
 /// The two groups of sliders. Every other setting changes as a whole.
 const GROUPS: [&str; 2] = ["global", "hdr"];
+
+/// Places that a Strehl of format 1 does not know, with the format that does.
+///
+/// **The rule for a new setting.** Written at its neutral value it must not
+/// change what [`whole_settings`] says, or every version kept before it is
+/// refused: a new slider keeps to that by itself, a new field of a region, a
+/// cover or the like needs `skip_serializing_if`. And its place goes in here, so
+/// that a step which uses it carries `needs`, and an older Strehl can say that a
+/// newer one wrote the line.
+const NEWER: [(&str, u32); 0] = [];
+
+/// The format that a build needs to understand these changes.
+pub(super) fn needs(changes: &[Change]) -> Option<u32> {
+    let of = |c: &Change| {
+        let named = NEWER.iter().filter(|(place, _)| c.at.starts_with(place));
+        named.map(|(_, format)| *format).max()
+    };
+    changes.iter().filter_map(of).max()
+}
 
 /// One place of the settings: what stood there, and what stands there now.
 /// Without `was` nothing stood there; without `now` it was taken away.
@@ -72,9 +91,30 @@ pub(super) struct Settings {
     lists: BTreeMap<String, Vec<(String, Value)>>,
 }
 
-/// A photograph's whole settings as one JSON value: the recipe as its file has
-/// it, and with it what lies in the files beside it.
+/// A photograph's settings as one JSON value: what differs from neutral in the
+/// recipe and in the files beside it. A slider that a later Strehl adds is not
+/// in it before somebody moves it, so the fingerprint of a kept version holds.
 pub fn whole_settings(recipe: &DevelopmentRecipe) -> Result<Value> {
+    let mut all = all_settings(recipe)?;
+    let plain = all_settings(&DevelopmentRecipe::default())?;
+    let trim = |of: Option<&mut Value>, group: &str| {
+        if let Some(Value::Object(of)) = of {
+            of.retain(|name, value| plain[group].get(name) != Some(value));
+        }
+    };
+    for group in GROUPS {
+        trim(all.get_mut(group), group);
+    }
+    if let Some(Value::Array(regions)) = all.get_mut("regions") {
+        for region in regions {
+            trim(region.get_mut("adjustments"), "global");
+        }
+    }
+    Ok(all)
+}
+
+/// The same with every slider, also at its neutral value.
+pub(super) fn all_settings(recipe: &DevelopmentRecipe) -> Result<Value> {
     // Through text, so that a number reads as it does in the settings file.
     let mut all: Map<String, Value> = serde_json::from_slice(&serde_json::to_vec(recipe)?)?;
     let text = |value: Vec<u8>| -> Result<Value> { Ok(serde_json::from_slice(&value)?) };
@@ -95,8 +135,106 @@ pub fn whole_settings(recipe: &DevelopmentRecipe) -> Result<Value> {
     Ok(Value::Object(all))
 }
 
-/// The settings that [`whole_settings`] wrote, checked.
+/// The settings that [`whole_settings`] wrote, checked. What they do not name
+/// stands at its neutral value.
 pub fn settings_from(whole: &Value) -> Result<DevelopmentRecipe> {
+    let recipe = parsed(whole)?;
+    recipe.validate()?;
+    Ok(recipe)
+}
+
+/// The sliders of this build that settings written in full do not name.
+pub(super) fn neutral_names(written: &Value) -> Vec<String> {
+    let all = all_settings(&DevelopmentRecipe::default()).unwrap_or_default();
+    let mut new = Vec::new();
+    for group in GROUPS {
+        let names = all[group].as_object().into_iter().flat_map(Map::keys);
+        new.extend(names.filter(|n| written[group].get(n).is_none()).cloned());
+    }
+    new
+}
+
+/// Does this build know the place that a change names, and take what it says?
+/// It is tried on settings that hold nothing else.
+pub(super) fn known(change: &Change) -> Result<()> {
+    let names = names(&change.at);
+    let path: Vec<&str> = names.iter().map(String::as_str).collect();
+    let now = change.now.clone();
+    let alone = |list: &str, item: Value| {
+        let id = match list {
+            "spatial" => &item["target_region"],
+            "key_areas" => &item["region"],
+            _ => &Value::Null,
+        };
+        let mut all = json!({ list: [item.clone()] });
+        if let Some(id) = id.as_str() {
+            all["regions"] = json!([a_region(id)]);
+        }
+        all
+    };
+    match path[..] {
+        [] => bail!("it names no setting"),
+        ["global", slider] => {
+            let sliders: Adjustments = serde_json::from_value(json!({ slider: now }))?;
+            sliders.validate()
+        }
+        [list] if LISTS.contains(&list) => {
+            let names = now.as_ref().and_then(Value::as_array);
+            let names = names.context("an order is a list of names")?;
+            ensure!(names.iter().all(Value::is_string), "an order names things");
+            Ok(())
+        }
+        [list, _] if LISTS.contains(&list) => match now {
+            None => Ok(()),
+            Some(item) => settings_from(&alone(list, item)).map(|_| ()),
+        },
+        ["regions", _, ref field @ ..] => {
+            let mut region = a_region("x");
+            let field: Vec<String> = field.iter().map(|f| (*f).to_owned()).collect();
+            ensure!(set_inside(Some(&mut region), &field, now), "no such place");
+            settings_from(&json!({ "regions": [region] })).map(|_| ())
+        }
+        ["spatial", _, "amount"] => {
+            ensure!(now.is_some_and(|v| v.is_number()), "it is no number");
+            Ok(())
+        }
+        // What one field of these may be hangs on the others, so only its form.
+        [list @ ("heals" | "ground_spots" | "key_areas"), _, field] => {
+            let mut item = match list {
+                "heals" => json!({"center": [0.5, 0.5], "radius": [0.1, 0.1],
+                    "source_offset": [0.0, 0.0]}),
+                "ground_spots" => json!({"frame": [1, 1], "origin": [0, 0], "lit": []}),
+                _ => json!({"region": "x", "choice": "keep"}),
+            };
+            set_inside(Some(&mut item), &[field.to_owned()], now);
+            parsed(&alone(list, item)).map(|_| ())
+        }
+        [name] | ["hdr", name] if name != "version" => {
+            let mut all = json!({});
+            if let Some(now) = now {
+                match path.len() {
+                    1 => all[name] = now,
+                    _ => all["hdr"] = json!({ name: now }),
+                }
+            }
+            let recipe = parsed(&all)?;
+            // An order of layers names regions that are not in this alone.
+            ensure!(
+                name == "layers_order" || recipe.validate().is_ok(),
+                "out of range"
+            );
+            Ok(())
+        }
+        _ => bail!("no such place"),
+    }
+}
+
+fn a_region(id: &str) -> Value {
+    json!({"id": id, "name": "", "feather": 0.0, "enabled": true, "adjustments": {},
+        "shape": {"kind": "rectangle", "min": [0.0, 0.0], "max": [1.0, 1.0]}})
+}
+
+fn parsed(whole: &Value) -> Result<DevelopmentRecipe> {
     let mut all = whole
         .as_object()
         .context("settings are a list of names and values")?
@@ -122,7 +260,6 @@ pub fn settings_from(whole: &Value) -> Result<DevelopmentRecipe> {
     recipe.plate = plate;
     recipe.ground_spots = spots.unwrap_or_default();
     recipe.key_areas = areas.unwrap_or_default();
-    recipe.validate()?;
     Ok(recipe)
 }
 
@@ -258,7 +395,7 @@ impl Settings {
     pub(super) fn changes_to(&self, after: &DevelopmentRecipe, n: u64) -> Result<Vec<Change>> {
         after.validate()?;
         let after = tidy(after);
-        let Value::Object(mut new) = whole_settings(&after)? else {
+        let Value::Object(mut new) = all_settings(&after)? else {
             unreachable!("settings are an object");
         };
         let mut changes = Vec::new();
@@ -311,8 +448,9 @@ impl Settings {
                 let names = names(&c.at);
                 c.now.is_some()
                     || !matches!(list, "spatial" | "key_areas")
-                    || names[1].is_empty()
-                    || result.holds("regions", &names[1])
+                    || names
+                        .get(1)
+                        .is_none_or(|n| n.is_empty() || result.holds("regions", n))
             }));
         }
         let lists = changes.len();
@@ -347,7 +485,8 @@ impl Settings {
     }
 
     /// `items` with their names: their own, or for a heal and a dot the name of
-    /// the old one that it is, or that it became.
+    /// the old one that it is, or that it became: one thing about it changed. Of
+    /// one that differs in more, nobody can say that it is the same.
     fn matched(
         &self,
         list: &str,
@@ -366,18 +505,16 @@ impl Settings {
                 (name, item)
             })
             .collect();
-        // As many are left over on both sides: they were moved or altered.
-        let without = named.iter().filter(|(name, _)| name.is_none()).count();
-        let paired = without == free.len();
-        let mut free = free
-            .into_iter()
-            .filter(|_| paired)
-            .map(|(name, _)| name.clone());
+        for (name, item) in named.iter_mut().filter(|(name, _)| name.is_none()) {
+            if let Some(i) = free.iter().position(|(_, was)| one_change(was, item)) {
+                *name = Some(free.remove(i).0.clone());
+            }
+        }
         let mut made = 0;
         named
-            .drain(..)
+            .into_iter()
             .map(|(name, item)| {
-                let name = name.or_else(|| free.next()).unwrap_or_else(|| {
+                let name = name.unwrap_or_else(|| {
                     made += 1;
                     if made == 1 {
                         n.to_string()
@@ -389,6 +526,22 @@ impl Settings {
             })
             .collect()
     }
+}
+
+/// Two covers, or two dots, that differ in one thing: its place, its size, its
+/// source, its form or its switch.
+fn one_change(a: &Value, b: &Value) -> bool {
+    let differs = |names: &[&str]| names.iter().any(|n| a.get(n) != b.get(n));
+    let things: [&[&str]; 7] = [
+        &["center"],
+        &["radius"],
+        &["source_offset"],
+        &["frame"],
+        &["origin"],
+        &["lit", "edge"],
+        &["enabled"],
+    ];
+    things.iter().filter(|names| differs(names)).count() == 1
 }
 
 fn inside<'a>(value: &'a Value, names: &[String]) -> Option<&'a Value> {

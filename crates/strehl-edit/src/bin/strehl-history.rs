@@ -20,7 +20,7 @@ fn answer() -> Result<serde_json::Value> {
 fn main() {
     let (value, code) = match answer() {
         Ok(value) => (value, 0),
-        Err(error) => (serde_json::json!({"refused": format!("{error:#}")}), 3),
+        Err(error) => (strehl_edit::history::history_refusal(&error), 3),
     };
     println!("{value}");
     std::process::exit(code);

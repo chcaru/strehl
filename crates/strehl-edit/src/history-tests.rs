@@ -9,6 +9,9 @@ use crate::{
 };
 use std::sync::atomic::AtomicBool;
 
+#[path = "history-file-tests.rs"]
+mod file_tests;
+
 type Recipe = DevelopmentRecipe;
 /// A change of the settings, as a hand makes it. It does nothing when the thing
 /// it changes is not there.
@@ -20,9 +23,10 @@ struct Photo {
 
 impl Photo {
     fn new() -> Self {
-        Self {
-            dir: tempfile::tempdir().unwrap(),
-        }
+        let dir = tempfile::tempdir().unwrap();
+        // The same photograph wherever a history is copied to.
+        std::fs::write(dir.path().join("made.tiff"), b"a made photograph").unwrap();
+        Self { dir }
     }
 
     fn edits(&self) -> PathBuf {
@@ -508,7 +512,7 @@ fn a_closed_history_opens_as_it_was() {
 
     // Nothing written: nothing there.
     assert!(History::open(&Photo::new().edits()).unwrap().is_none());
-    // One line gone, one value changed.
+    // One line gone, one value changed: said, and the file is its person's.
     let text = photo.text();
     let gone: Vec<&str> = text
         .lines()
@@ -518,12 +522,19 @@ fn a_closed_history_opens_as_it_was() {
         .collect();
     let changed = text.replacen("\"now\":-0.4", "\"now\":-0.5", 1);
     assert_ne!(changed, text);
-    for (text, lines) in [(gone.join("\n") + "\n", 5), (changed, 2)] {
+    for (text, lines, said) in [
+        (gone.join("\n") + "\n", 19, "line 5 is gone"),
+        (changed, 20, "line 1: changed by hand"),
+    ] {
         let (other, mut hurt) = photo.with(text.as_bytes());
-        assert!(hurt.read_only().is_some());
-        assert_eq!(hurt.lines().len(), lines);
-        assert!(hurt.undo(&me(), &Take::default()).is_err());
-        assert_eq!(other.text(), text, "nothing is written over it");
+        assert_eq!((hurt.read_only(), hurt.lines().len()), (None, lines));
+        assert!(hurt.noticed()[0].starts_with(said), "{:?}", hurt.noticed());
+        hurt.undo(&me(), &number(2)).unwrap();
+        assert!(
+            other.text().starts_with(&text),
+            "nothing is written over it"
+        );
+        assert_eq!(other.open().noticed(), hurt.noticed(), "nor forgotten");
     }
     // A frozen file that is not what it was.
     std::fs::write(copy, b"a mast").unwrap();
@@ -706,7 +717,7 @@ fn no_pixel_moves_outside_the_reach() {
         shown.rgba_linear
     };
     let (mut parts, mut moved, mut tightest) = (0, 0, 0usize);
-    for round in 0..36 {
+    for round in 0..44 {
         let mut before = worked_on();
         before.regions.push(region("any", any_shape(&mut seed)));
         before.regions[2].adjustments.exposure = 1.0;
@@ -727,8 +738,18 @@ fn no_pixel_moves_outside_the_reach() {
                 pedestal: 0.0,
             });
         }
+        if round % 11 > 8 {
+            // Two of each that overlap, for their order.
+            before.regions[2].shape = ellipse(0.55, 0.5, 0.12);
+            before.heals.push(heal(0.205, 0.2));
+            before.heals[1].source_offset = [0.1, 0.1];
+            before.spatial = vec![treatment(Some("shell")), treatment(Some("any"))];
+            before.spatial[1].tone_ev.reverse();
+        }
         let mut after = before.clone();
-        match round % 9 {
+        match round % 11 {
+            9 => after.heals.reverse(),
+            10 => after.spatial.reverse(),
             0 => after.regions[2].shape = any_shape(&mut seed),
             1 => after.regions[2].adjustments.temperature = 40.0,
             2 => after.regions[2].enabled = false,
@@ -743,6 +764,7 @@ fn no_pixel_moves_outside_the_reach() {
             panic!("round {round} reaches one part");
         };
         parts += 1;
+        let so_far = moved;
         let (old, new) = (render(&before), render(&after));
         let mut hit = std::collections::HashSet::new();
         for (i, (a, b)) in old.chunks(4).zip(new.chunks(4)).enumerate() {
@@ -763,8 +785,12 @@ fn no_pixel_moves_outside_the_reach() {
             }
         }
         tightest = tightest.max(hit.len());
+        assert!(
+            round % 11 < 9 || moved > so_far,
+            "round {round}: an order is light"
+        );
     }
-    assert_eq!(parts, 36);
+    assert_eq!(parts, 44);
     // The test has something to look at.
     assert!(moved > 20_000 && tightest > 1_000, "{moved} {tightest}");
     println!("{moved} pixels moved over {parts} changes, none outside the reach");
@@ -1087,6 +1113,8 @@ fn what_an_older_strehl_changed_is_found() {
     // An older Strehl reads the settings file alone, which holds nothing new,
     // changes it and saves it. (Its own reader, in this build.)
     std::fs::write(photo.edits(), serde_json::to_vec_pretty(&saved).unwrap()).unwrap();
+    history.saved().unwrap();
+    let file = file + photo.text().lines().last().unwrap() + "\n";
     let mut older: Recipe = serde_json::from_slice(&std::fs::read(photo.edits()).unwrap()).unwrap();
     let areas = crate::KeyAreasFile::of(&saved);
     std::fs::write(
@@ -1101,7 +1129,7 @@ fn what_an_older_strehl_changed_is_found() {
 
     let on_disk = read_settings(&photo.edits()).unwrap().unwrap();
     let found = history.found(&on_disk).unwrap();
-    assert_eq!(found, Some(3));
+    assert_eq!(found, Some(4));
     older.key_areas = saved.key_areas.clone();
     assert_eq!(history.settings(0).unwrap(), older);
     assert!(photo.text().starts_with(&file));
@@ -1109,11 +1137,12 @@ fn what_an_older_strehl_changed_is_found() {
     assert_eq!((line.by.kind, line.changes.len()), (Hand::Program, 2));
     // Found once, and it is the person's: no agent takes it back.
     assert_eq!(history.found(&on_disk).unwrap(), None);
-    assert!(history.undo(&agent(), &number(3)).is_err());
+    assert!(history.undo(&agent(), &number(4)).is_err());
     history.undo(&me(), &Take::default()).unwrap();
     assert_eq!(history.settings(0).unwrap(), saved);
-    // Settings that are only behind are not a change.
-    assert_eq!(history.found(&worked_on()).unwrap(), None);
+    // A file that nobody touched since is only behind, and that is no change.
+    assert_eq!(history.found(&on_disk).unwrap(), None);
+    assert_eq!(history.settings(0).unwrap(), saved);
 
     // Settings that never held an agent's step are found once, not at each look,
     // and what comes next is measured from them.
