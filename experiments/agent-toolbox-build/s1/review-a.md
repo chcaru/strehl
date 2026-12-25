@@ -144,3 +144,26 @@ planes 1, 85 and 11. This is one pit: plane 83 leads the 2 px size at 311 of 160
 **(c)** Its limit does not make it unsafe: sizes, weights and clamp are what the engine did, and only "the sharp
 plane" is a guess. The page should say so, and: "it cannot know that the sharp plane is missing. Look at the plane
 it names before you trust the distances from it."
+
+## The pages, read, at 36e59aafd: five false sentences first, then fit to merge
+
+All seven examples run as typed and show what is promised. `test-help.py` 38 of 38, `test-bench.py` 22 of 22,
+`test-bench-lost.py` 10 of 10. The merge of main is whole (MEASURED): one refusal names both missing names; a
+refused switch has its kind in front of the engine's words (four kinds tried); an edited list and a turned bit are
+refused and filled again to the same bits; the clamp's calls refuse and answer as before. `along`: nothing false.
+
+| Page | Says | Should say |
+| --- | --- | --- |
+| **`fold`, FALSE** | On real beetles it did not mend pits whose floor was filled. | At one place of a real beetle it brought back the grain of about half of the flat blocks, and not that of the pit that was looked at. |
+| **`fold`, FALSE** | 'pooled': sharpness judged over a neighbourhood (left out only with on='processor'). | 'pooled': sharpness judged over a neighbourhood (left out only with on='processor', and then 'lift' is out too). |
+| **`lost`, FALSE** | `.sharp` lists every plane at which the place is sharp: two may be two surfaces. | `.sharp` lists every plane where its detail has a hill: two may be two surfaces, or one is the blurred rim of a glint. |
+| **`lost`, FALSE** | `.holes` lists the spots of 24 pixels that the master lost | `.holes` lists the spots of 24 pixels that the master may have lost |
+| **`why`, FALSE** (19 % of clamped values had two such planes or more) | and .clamped_to the plane whose value that is. | and .clamped_to the plane whose value that is, the first where several hold it, None where no clamp acted. |
+| `why` | its planes, their weights, and the last clamp. | the plane with the most weight at each size of detail, and the last clamp. |
+| `why` | the plane with the most weight, its share | the plane with the most weight or -1 where none had any, its share |
+| `why` (measured: 13) | it held 11 GB of memory | it held about 13 GB of memory |
+| `written_by` | -1 where it did nothing. | the first where several hold it, -1 where it did nothing. Where the clamp wrote, the number hides who made the sum under it: a.chosen tells. |
+| `written_by`, add to Cannot | | Nor was a.moved ever compared with a whole render: w.worst compares after the clamp. |
+| `written_by`, example | white where each of the four wrote | white where each of the four wrote, a colour where it wrote only some colours |
+| `window`, Costs | The same call finds it again at once. | The same call finds it again at once. A new build of the program, or any other switch, even one the engine does not know, is a new render and a new folder. |
+| `print(w)`, empty list | Nothing was refused in the fill. | Nothing that help('refused') looks for was seen in the fill. |
