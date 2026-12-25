@@ -7,7 +7,8 @@
 //! photosites round the site only, on the same ramp; the long exposure's pull is
 //! kept between those four samples (a clipped sample further out can only ring),
 //! and the shorter one's at the least of them or above, and at the most of them or
-//! below where none of the four is clipped. A frame whose own group was refused
+//! below while the ramp has not let it in whole (a sensor may clip under the
+//! container's top, so above the ramp the most of them may be a clip). A frame whose own group was refused
 //! blends as off, and so does the lateral-colour preview.
 use super::*;
 
@@ -116,11 +117,7 @@ pub(super) fn held(long: f32, short: Option<f32>, four: Four, black: f32, full: 
     match short {
         Some(s) if w > 0.0 => {
             let s = s.max(low);
-            let s = if four.raw >= CONTAINER_MAX_DN - 2 {
-                s
-            } else {
-                s.min(high)
-            };
+            let s = if w < 1.0 { s.min(high) } else { s };
             (long * (1.0 - w) + s * w, w)
         }
         _ => (long, 0.0),
@@ -161,13 +158,20 @@ mod tests {
         let (v, w) = held(9000.0, Some(60_000.0), clipped, black, full);
         assert_eq!((v, w), (60_000.0, 1.0));
         assert_eq!(held(9000.0, Some(0.0), clipped, black, full).0, 900.0);
-        // On the ramp nothing of the four is clipped: the most of them holds.
+        // On the ramp the four still hold the light: the most of them bounds it.
+        // Past it they may be a clip under the container's top, and do not.
         let ramped = Four {
             low: 5000.0,
             high: 8000.0,
-            raw: 16100,
+            raw: 13_600,
         };
-        assert_eq!(held(7000.0, Some(9100.0), ramped, black, full).0, 8000.0);
+        let (v, w) = held(7000.0, Some(9100.0), ramped, black, full);
+        assert!(w > 0.0 && w < 1.0 && v > 7000.0 && v < 8000.0, "{v} {w}");
+        let past = Four {
+            raw: 15_360,
+            ..ramped
+        };
+        assert_eq!(held(7000.0, Some(40_000.0), past, black, full).0, 40_000.0);
         // Without the four, today's blend would have given the first site black.
         assert_eq!(held(55.0, None, clipped, black, full), (900.0, 0.0));
     }

@@ -698,3 +698,76 @@ fn a_render_it_cannot_follow_is_not_begun() {
         assert!(!Path::new(&out).exists());
     }
 }
+
+/// Plane `GLINT` of a made stack joined over a tile and more, by `strehl shots
+/// --joined` with `STREHL_HIGHLIGHT_EDGE` at `edge`: the plane, the same without
+/// its shorter exposures, what each sample lies near (`near-*.u8`), and the
+/// engine's counts beside a bright sample (how many, under, over). The made shots
+/// clip at the camera's white level, under the container's top, so the engine counts
+/// their clipped samples among those on the ramp.
+fn joined(stack: &Stack, edge: &str) -> ([Vec<f32>; 2], Vec<u8>, [u64; 3]) {
+    let out = stack.root.join(format!("joined-{edge}"));
+    let path = |p: &Path| p.to_string_lossy().into_owned();
+    let (dir, map, to) = (path(&stack.dir), path(&stack.map), path(&out));
+    let switches = [
+        ("STREHL_PIXEL_SHIFT", "remosaic"),
+        ("STREHL_HIGHLIGHT_EDGE", edge),
+    ];
+    let args = [
+        "shots",
+        &dir,
+        "--at",
+        "0,0,512,640,1",
+        "--map",
+        &map,
+        "--planes",
+        "8",
+        "--joined",
+        "--out",
+        &to,
+    ];
+    let (well, said) = run(&stack.root, &switches, &args);
+    assert!(well, "{edge}: {said}");
+    let told: Value =
+        serde_json::from_slice(&std::fs::read(out.join("shots.json")).unwrap()).unwrap();
+    let told = &told["joined"]["told"][0];
+    let count = [0, 1, 2].map(|k| told["ramp"][k].as_u64().unwrap());
+    assert_eq!(told["near"], 0);
+    let light = ["joined-8.f32", "base-8.f32"].map(|n| floats(&out.join(n)));
+    (light, std::fs::read(out.join("near-8.u8")).unwrap(), count)
+}
+
+/// `STREHL_HIGHLIGHT_EDGE=long` on the made glints beside their dark floors. Today
+/// samples beside a bright one lie under and over all that the shots hold there;
+/// kept to the long exposure none does. Every glint keeps its peak, and what lies
+/// away from a bright sample its bits.
+#[test]
+fn a_dark_site_beside_a_glint_keeps_the_long_exposure() {
+    let stack = Stack::made("edge", SMALL.0, SMALL.1, Shots::SHORT);
+    let ([today, alone], near, [n, under, over]) = joined(&stack, "off");
+    let ([mended, again], _, [m, less, more]) = joined(&stack, "long");
+    println!("near {n}: under {under}, over {over}; kept to the long exposure {less}, {more}");
+    assert!(under + over > n / 200, "the made plane shows no fault");
+    assert_eq!((m, less, more), (n, 0, 0));
+    // The peak is the shorter exposure's, as it was; without that it is not.
+    let most = |v: &[f32]| v.iter().copied().fold(0.0, f32::max);
+    assert!(most(&mended) >= 0.99 * most(&today));
+    assert!(most(&alone) < 0.5 * most(&today));
+    let far = |v: &[f32]| -> Vec<u32> {
+        let far = v.iter().zip(&near).filter(|(_, near)| **near == 0);
+        far.map(|(v, _)| v.to_bits()).collect()
+    };
+    assert!(far(&today) == far(&mended), "it acts away from the glints");
+    assert!(today != mended);
+    assert!(alone == again, "it acts without a shorter exposure");
+}
+
+/// A stack without shorter exposures joins to the same bits either way.
+#[test]
+fn the_edge_switch_does_nothing_without_a_shorter_exposure() {
+    let stack = Stack::made("edge-plain", SMALL.0, SMALL.1, Shots::PLAIN);
+    let ([today, alone], ..) = joined(&stack, "off");
+    let ([mended, _], ..) = joined(&stack, "long");
+    assert!(today == mended && today == alone);
+    assert!(today.iter().any(|v| *v > 0.0));
+}

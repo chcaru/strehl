@@ -172,7 +172,7 @@ def final(P):
     P.base.light = light
     low, high, w = np.maximum(low, 0), np.maximum(high, 0), ramp(raw, P.black)
     long = np.clip(P.pulled(0, light, lambda v, p: steps(v)), low, high)
-    short = np.clip(P.ratio * P.pulled(1, P.short.light), low, np.where(raw >= PIN, np.inf, high))
+    short = np.clip(P.ratio * P.pulled(1, P.short.light), low, np.where(w >= 1, np.inf, high))
     return np.where(P.weight() > 0, long * (1 - w) + short * w, P.alone)
 
 

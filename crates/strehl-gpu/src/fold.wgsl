@@ -1832,7 +1832,7 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
                 covered = covered && wt > 0.0;
                 if (covered) {
                     held_short = max(held_short, low);
-                    if (!pinned) { held_short = min(held_short, high); }
+                    if (wt < 1.0) { held_short = min(held_short, high); }
                     held_long = held_long * (1.0 - wt) + held_short * wt;
                     atomicAdd(&hl_counts[0], 1u);
                     if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
