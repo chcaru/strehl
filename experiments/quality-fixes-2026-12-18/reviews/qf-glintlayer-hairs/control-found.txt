@@ -1,0 +1,14 @@
+cross px on a core 167196 lines 4394 lit 1526 in front (lower plane) 1560 | over .3: 933
+0 dark plane 128 glint 136 -> [(128, 148, 0.164)]
+1 dark plane 107 glint 115 -> []
+2 dark plane 127 glint 143 -> [(126, 132, 0.731)]
+3 dark plane 122 glint 138 -> [(122, 144, 0.673)]
+4 dark plane 102 glint 132 -> [(102, 138, 1.095)]
+5 dark plane 117 glint 147 -> [(118, 136, 0.735)]
+6 lit plane 132 glint 140 -> [(132, 122, 0.42)]
+7 lit plane 132 glint 140 -> []
+8 lit plane 127 glint 143 -> []
+9 lit plane 108 glint 124 -> []
+10 lit plane 110 glint 140 -> [(110, 146, 0.47)]
+11 lit plane 102 glint 132 -> [(100, 130, 0.329), (102, 122, 0.226)]
+found 8 of 12
