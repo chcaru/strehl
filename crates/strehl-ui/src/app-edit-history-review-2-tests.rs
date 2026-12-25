@@ -2,6 +2,7 @@
 //! `experiments/agent-toolbox-build/p2b/review/window-probes-2.rs`).
 use super::merge::{the_bench_says_so, worked_on_and_merged};
 use super::*;
+use crate::agent_interface::AgentCommand as C;
 use std::time::{Duration, Instant};
 use strehl_edit::history::{Master, Other};
 
@@ -167,4 +168,34 @@ fn a_step_of_that_kind_in_other_words() {
         matches!(history.master(), Master::At(_)),
         "the merge that is taken back is shown again"
     );
+}
+
+/// Three masters, none with a mark. Back on the second, everybody may export it.
+/// The person said the third to be the same without any record.
+#[test]
+fn the_second_of_three_unmarked_masters_can_be_exported() {
+    for recorded in [true, false] {
+        let (photo, ctx) = (Photo::new(), egui::Context::default());
+        let record = |recipe| recorded.then_some(recipe);
+        worked_on_and_merged(&photo, &ctx, record("second = 2"));
+        let says_so = || {
+            let mut history = photo.history();
+            history.merged_again(&person(), &Say::default()).unwrap();
+        };
+        says_so();
+        super::merge::kept_as(&photo, "the-second");
+        super::merge::merged(&photo, 50000, record("third = 3"));
+        says_so();
+        let mut app = photo.open_with_history(&ctx);
+        app.editor.refuse_without_marks().unwrap();
+        let last = last_row(&app);
+        app.editor.switch_step(&last);
+        assert!(frames(&mut app, &ctx, Duration::from_secs(20), |a| {
+            source(a) == "the-second-linear.tiff"
+        }));
+        quiet(&mut app, &ctx);
+        app.editor.refuse_without_marks().unwrap();
+        let agent = app.agent_signs(&C::ExportTickedPresets {}, Some("agent r".into()), None);
+        agent.unwrap();
+    }
 }

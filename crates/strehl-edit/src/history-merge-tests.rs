@@ -200,6 +200,37 @@ fn a_new_master_with_a_tag_written_into_it_is_still_the_one() {
     assert_eq!(history.master(), Master::At(file(&photo, "the-first.tiff")));
 }
 
+/// The second review's M4: no mark is not "not declared".
+#[test]
+fn a_merge_without_a_mark_has_none() {
+    let photo = Photo::new();
+    let marks = |photo: &Photo| photo.open().marks_of_the_picture();
+    merged_by_an_agent(&photo);
+    assert_eq!(marks(&photo), &[] as &[String]);
+    put(&here(&photo), 3);
+    record_of(&here(&photo), "marks = [\"NOT TIMED\"]\n");
+    photo.open().merged_again(&agent(), &say("")).unwrap();
+    assert_eq!(marks(&photo), ["NOT TIMED"]);
+    put(&here(&photo), 4); // the record beside it is another picture's
+    photo.open().merged_again(&me(), &say("")).unwrap();
+    assert_eq!(marks(&photo), &[] as &[String]);
+    // For a limit of the person's it stays what it was: nobody declared it.
+    let line = photo.open().lines().last().unwrap().clone();
+    assert_eq!(line.marks, [Mark::NotDeclared.word()]);
+    // A step that was written before the record's words were kept apart.
+    let mut lines = photo.open().lines().to_vec();
+    for line in &mut lines {
+        if let Some(what) = line.what.as_mut().and_then(|w| w.as_object_mut()) {
+            what.remove("marks");
+        }
+    }
+    let last = lines.len() - 1;
+    std::fs::write(history_path(&photo.edits()), chained(&lines[..last])).unwrap();
+    assert_eq!(marks(&photo), ["NOT TIMED"]);
+    std::fs::write(history_path(&photo.edits()), chained(&lines)).unwrap();
+    assert_eq!(marks(&photo), &[] as &[String]);
+}
+
 /// Three masters under one name. Whichever merges are on, the picture that is
 /// asked for is the one that the last of them made.
 #[test]

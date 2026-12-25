@@ -145,6 +145,9 @@ impl History {
                 );
                 let mut what = json!({"now": now, "was": was});
                 if let Some(record) = &record {
+                    // Its own words, also when it has none: that is not the same as
+                    // no record.
+                    what["marks"] = json!(record.marks);
                     what["picture_sha256"] = record.picture.as_str().into();
                     what["recipe_sha256"] = record.recipe.as_str().into();
                 }
@@ -262,11 +265,22 @@ impl History {
         }
     }
 
-    /// The marks of the merge that made it, as its step kept them.
+    /// The marks of the merge that made it, as the render's record said them. A
+    /// record without a mark has none, and so has a picture without a record: that
+    /// is how every picture is judged that lies there under the photograph's name.
     pub fn marks_of_the_picture(&self) -> Vec<String> {
         let on: HashSet<u64> = self.steps_on(0).into_iter().collect();
-        let last = self.merges().rfind(|l| on.contains(&l.n));
-        last.map(|l| l.marks.clone()).unwrap_or_default()
+        let Some(last) = self.merges().rfind(|l| on.contains(&l.n)) else {
+            return Vec::new();
+        };
+        let said = last.what.as_ref().and_then(|w| w.get("marks"));
+        if let Some(said) = said.and_then(|m| serde_json::from_value(m.clone()).ok()) {
+            return said;
+        }
+        // A step of before this was kept apart.
+        let mut marks = last.marks.clone();
+        marks.retain(|m| m != Mark::NotDeclared.word());
+        marks
     }
 
     /// Where that picture is.
