@@ -14,7 +14,12 @@ fn context() -> egui::Context {
 }
 
 fn app(dir: &Path) -> StrehlApp {
-    let mut app = StrehlApp::from_launch(4096, LaunchOptions::default());
+    // Never this machine's own Capture settings, which the default would read.
+    let launch = LaunchOptions {
+        capture_settings: Some(dir.join("scratch-settings").join("capture.json")),
+        ..Default::default()
+    };
+    let mut app = StrehlApp::from_launch(4096, launch);
     app.catalog = crate::workspace_history::Catalog::default();
     app.stack = Some(StackScan {
         directory: PathBuf::from("develop-bracket"),

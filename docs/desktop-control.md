@@ -138,16 +138,19 @@ mutation without an author is refused, and nothing is done. `author` stands besi
 next. Both are accepted, and ignored, by a desktop without the setting.
 
 ```json
-{"expected_revision":12,"author":"night agent","why":"the legs were lost","command":{"operation":"set_adjustments","adjustments":{"exposure":0.4}}}
-{"expected_revision":13,"author":"night agent","command":{"operation":"switch_step","step":7,"on":false}}
+{"expected_revision":12,"author":"light agent","why":"the legs were lost","command":{"operation":"set_adjustments","adjustments":{"exposure":0.4}}}
+{"expected_revision":13,"author":"light agent","command":{"operation":"switch_step","step":7,"on":false}}
 ```
 
 `undo` and `redo` take the author's own last step on the photograph and never another's.
 `switch_step` switches one step off or on by its number in the snapshot's
 `history.steps` (the last 200; the bench shows all), and the others stay. A step that is refused (a place that the person
-holds, for example) is the command's error, and the picture goes back to what stands.
+holds, for example) is the command's error, and the picture goes back to what stands. So
+is one that is set aside, because the person changed the same thing and you had not seen
+it: it stands in the history, switched off. Look, and send it again if it is still wanted.
 While steps beyond a limit of the person's are on (`history.beyond_the_limit`), an export
-is refused.
+is refused. When a history is there and cannot be used, so are every export, `undo` and
+`redo`: nobody can tell what is limited, or whose an edit is.
 
 ## Make one deliberate change
 

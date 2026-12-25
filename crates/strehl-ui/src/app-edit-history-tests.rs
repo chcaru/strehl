@@ -5,6 +5,9 @@
 use super::*;
 use strehl_edit::history::{self, Author, History, Say, Take, history_path};
 
+#[path = "app-edit-history-review-tests.rs"]
+mod review;
+
 impl Photo {
     /// The desktop with its setting on.
     fn open_with_history(&self, ctx: &egui::Context) -> StrehlApp {

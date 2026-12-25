@@ -117,6 +117,44 @@ fn a_save_and_a_look_at_the_same_moment_make_no_step_of_nobodys() {
     assert_eq!(other.settings(0).unwrap().global.tint, old.global.tint);
 }
 
+/// What an opening sets: the ground's key, where none is.
+fn keyed(settings: &mut DevelopmentRecipe) -> bool {
+    let none = settings.backdrop.is_none();
+    if none {
+        settings.backdrop = Some(Backdrop {
+            threshold: 0.05,
+            softness: 0.5,
+            key: BackdropKey::Ground,
+            enabled: true,
+            pedestal: 0.001,
+        });
+        settings.ground_key_seeded = true;
+    }
+    none
+}
+
+/// The question whether a key stands is asked of the file as it is under the
+/// lock, not of what this program read before.
+#[test]
+fn an_opening_lays_nothing_over_a_step_that_it_did_not_read() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    let mut other = photo.open();
+    let theirs = made(
+        &mut other,
+        &agent(),
+        &turn(|r| {
+            keyed(r);
+            r.backdrop.as_mut().unwrap().enabled = false;
+        }),
+    );
+    let before = other.last();
+    assert_eq!(history.opened_with(KEY, keyed).unwrap(), None);
+    assert_eq!(history.last(), before, "nothing was added");
+    assert!(history.steps_on(0).contains(&theirs.lines[0]));
+    assert!(!history.settings(0).unwrap().backdrop.unwrap().enabled);
+}
+
 #[test]
 fn what_strehl_set_at_the_opening_is_its_own_and_no_bare_undo_reaches_it() {
     let photo = Photo::new();
@@ -124,19 +162,10 @@ fn what_strehl_set_at_the_opening_is_its_own_and_no_bare_undo_reaches_it() {
     made(&mut history, &agent(), &turn(|r| r.global.shadows = 25.0));
     history.saved().unwrap();
     let file = history.settings(0).unwrap();
-    let shown = history.steps_on(0);
-    let mut keyed = file.clone();
-    keyed.backdrop = Some(Backdrop {
-        threshold: 0.05,
-        softness: 0.5,
-        key: BackdropKey::Ground,
-        enabled: true,
-        pedestal: 0.001,
-    });
-    keyed.ground_key_seeded = true;
     assert!(!history.has_opened_with(KEY));
-    let n = history.opened_with(KEY, &keyed, &shown).unwrap().unwrap();
+    let n = history.opened_with(KEY, keyed).unwrap().unwrap();
     assert!(history.has_opened_with(KEY));
+    assert_eq!(history.opened_with(KEY, keyed).unwrap(), None, "once");
     // The settings file is still the one that was read: nobody else's change.
     assert_eq!(history.found(&file).unwrap(), None);
     history.limit(&me(), "captured", None, &say("")).unwrap();

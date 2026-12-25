@@ -961,88 +961,91 @@ impl History {
 
     /// One step of Develop's settings: from what its author last saw to `after`.
     pub fn step(&mut self, by: &Author, after: &DevelopmentRecipe, say: &Say) -> Result<Done> {
-        self.add(|h| {
-            let by = h.signed(by)?;
-            h.branch_known(say.on)?;
-            let seen = h.saw(say.seen, &say.seen_check)?;
-            let from = match say.from {
-                Some(_) => h.saw(say.from, &say.from_check)?,
-                None => seen,
+        self.add(|h| h.made(by, after, say))
+    }
+
+    /// The lines of that step. It reads what stands, so it runs under the lock.
+    fn made(&self, by: &Author, after: &DevelopmentRecipe, say: &Say) -> Made {
+        let h = self;
+        let by = h.signed(by)?;
+        h.branch_known(say.on)?;
+        let seen = h.saw(say.seen, &say.seen_check)?;
+        let from = match say.from {
+            Some(_) => h.saw(say.from, &say.from_check)?,
+            None => seen,
+        };
+        let (saw, _) = match &say.shown {
+            Some(steps) => h.lay(steps),
+            None => h.lay(&h.standing(say.on, from, &[])),
+        };
+        let mut line = Line::new(&by, "step");
+        line.kind = SETTINGS.into();
+        line.changes = saw.changes_to(after, h.last() + 1)?;
+        let mut done = Done {
+            author: by.name.clone(),
+            unseen: h.others(&by, say.on, seen),
+            ..Done::default()
+        };
+        if line.changes.is_empty() {
+            done.same = true;
+            return Ok((Vec::new(), Ok(done)));
+        }
+        h.tell(&mut line, say)?;
+        line.seen = Some(seen);
+        let on = h.standing(say.on, u64::MAX, &[]);
+        let (now, waited) = h.lay(&on);
+        let mut next = now.clone();
+        let mut acted = true;
+        for change in &mut line.changes {
+            change.was = now.at(&change.at);
+            acted &= next.apply(change);
+        }
+        line.needs = needs(&line.changes);
+        // The other hand was here first, and this one had not seen it.
+        let first = by.is_agent().then(|| h.word_after(seen, &line)).flatten();
+        if let Some(first) = first {
+            let n = first.n;
+            let what = match first.act.as_str() {
+                "undo" => format!("took the same thing back at line {n}"),
+                _ => format!("changed the same thing at step {n}"),
             };
-            let (saw, _) = match &say.shown {
-                Some(steps) => h.lay(steps),
-                None => h.lay(&h.standing(say.on, from, &[])),
+            let whose = match first.by.kind {
+                Hand::Program if first.by.is_opening() => "Strehl",
+                Hand::Program => "somebody in another Strehl",
+                _ => "the person",
             };
-            let mut line = Line::new(&by, "step");
-            line.kind = SETTINGS.into();
-            line.changes = saw.changes_to(after, h.last() + 1)?;
-            let mut done = Done {
-                author: by.name.clone(),
-                unseen: h.others(&by, say.on, seen),
-                ..Done::default()
-            };
-            if line.changes.is_empty() {
-                done.same = true;
-                return Ok((Vec::new(), Ok(done)));
-            }
-            h.tell(&mut line, say)?;
-            line.seen = Some(seen);
-            let on = h.standing(say.on, u64::MAX, &[]);
-            let (now, waited) = h.lay(&on);
-            let mut next = now.clone();
-            let mut acted = true;
-            for change in &mut line.changes {
-                change.was = now.at(&change.at);
-                acted &= next.apply(change);
-            }
-            line.needs = needs(&line.changes);
-            // The other hand was here first, and this one had not seen it.
-            let first = by.is_agent().then(|| h.word_after(seen, &line)).flatten();
-            if let Some(first) = first {
-                let n = first.n;
-                let what = match first.act.as_str() {
-                    "undo" => format!("took the same thing back at line {n}"),
-                    _ => format!("changed the same thing at step {n}"),
-                };
-                let whose = match first.by.kind {
-                    Hand::Program if first.by.is_opening() => "Strehl",
-                    Hand::Program => "somebody in another Strehl",
-                    _ => "the person",
-                };
-                let why = format!(
-                    "{whose} {what}, after you last looked. That stands; look at it, and make \
-                     yours again if it is still wanted"
-                );
-                line.marks = Vec::new();
-                line.aside = true;
-                let mut aside = Line::new(&Author::strehl("two hands"), "undo");
-                aside.of = vec![h.last() + 1];
-                aside.on = say.on;
-                aside.why = why.clone();
-                done.lines = vec![h.last() + 1];
-                done.aside = Some(why);
-                done.waits = waited;
-                done.same = true;
-                return Ok((vec![line, aside], Ok(done)));
-            }
-            let (old, new) = (now.recipe()?, next.recipe());
-            let new =
-                new.context("with what others changed meanwhile, these settings do not fit")?;
-            line.marks = marks(&old, &new).iter().map(|m| m.word().into()).collect();
-            if by.is_agent() {
-                let why = h.takes_away(&line, &on);
-                if let Some(why) = why.or(h.held((&now, &on), (&next, &on), Vec::new())?) {
-                    return Ok(h.refusal(line, why));
-                }
-            }
+            let why = format!(
+                "{whose} {what}, after you last looked. That stands; look at it, and make \
+                 yours again if it is still wanted"
+            );
+            line.marks = Vec::new();
+            line.aside = true;
+            let mut aside = Line::new(&Author::strehl("two hands"), "undo");
+            aside.of = vec![h.last() + 1];
+            aside.on = say.on;
+            aside.why = why.clone();
             done.lines = vec![h.last() + 1];
+            done.aside = Some(why);
             done.waits = waited;
-            if !acted {
-                done.waits.push(h.last() + 1);
+            done.same = true;
+            return Ok((vec![line, aside], Ok(done)));
+        }
+        let (old, new) = (now.recipe()?, next.recipe());
+        let new = new.context("with what others changed meanwhile, these settings do not fit")?;
+        line.marks = marks(&old, &new).iter().map(|m| m.word().into()).collect();
+        if by.is_agent() {
+            let why = h.takes_away(&line, &on);
+            if let Some(why) = why.or(h.held((&now, &on), (&next, &on), Vec::new())?) {
+                return Ok(h.refusal(line, why));
             }
-            done.same = old == new;
-            Ok((vec![line], Ok(done)))
-        })
+        }
+        done.lines = vec![h.last() + 1];
+        done.waits = waited;
+        if !acted {
+            done.waits.push(h.last() + 1);
+        }
+        done.same = old == new;
+        Ok((vec![line], Ok(done)))
     }
 
     /// The last word of another hand than an agent's on what `line` changes,
@@ -1638,20 +1641,31 @@ impl History {
     }
 
     /// What Strehl set by itself when the photograph was opened, as the ground's
-    /// key: a step that Strehl signs. `shown` are the steps that lay under it.
+    /// key: a step that Strehl signs. `set` puts it into the settings as they
+    /// stand under the lock, or says no: another hand's is there by then.
     pub fn opened_with(
         &mut self,
         name: &str,
-        settings: &DevelopmentRecipe,
-        shown: &[u64],
+        set: impl FnOnce(&mut DevelopmentRecipe) -> bool,
     ) -> Result<Option<u64>> {
-        let say = Say {
-            name: name.into(),
-            shown: Some(shown.to_vec()),
-            ..Say::default()
-        };
-        let done = self.step(&Author::strehl(OPENING), settings, &say)?;
+        let done = self.add(|h| {
+            let mut settings = h.settings(0)?;
+            if h.has_opened_with(name) || !set(&mut settings) {
+                return Ok((Vec::new(), Ok(Done::default())));
+            }
+            let say = Say {
+                name: name.into(),
+                shown: Some(h.steps_on(0)),
+                ..Say::default()
+            };
+            h.made(&Author::strehl(OPENING), &settings, &say)
+        })?;
         Ok(done.lines.first().copied())
+    }
+
+    /// The settings that these steps give.
+    pub fn given_by(&self, steps: &[u64]) -> Result<DevelopmentRecipe> {
+        self.lay(steps).0.recipe()
     }
 
     /// Did Strehl ever set something of this name at an opening, taken back

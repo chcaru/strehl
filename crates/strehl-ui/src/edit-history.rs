@@ -137,6 +137,8 @@ pub(crate) struct Start {
     opened: DevelopmentRecipe,
     /// The opening seeded the ground's key, and no line says so yet.
     seeded: bool,
+    /// The window shows that key, and no line that it was shown gives it.
+    unwritten: bool,
     stand: Option<Arc<Stand>>,
 }
 
@@ -165,6 +167,7 @@ fn look_in(
         edits: edits.into(),
         opened: recipe.clone(),
         seeded,
+        unwritten: seeded,
         stand: None,
     };
     let Some(mut history) = History::open(edits)? else {
@@ -189,6 +192,7 @@ fn look_in(
     let mut now = history.settings(0)?;
     start.seeded =
         seeded && now.backdrop.is_none() && !now.ground_key_seeded && !history.has_opened_with(KEY);
+    start.unwritten = start.seeded;
     start.stand = Some(Arc::new(Stand::of(&history)?));
     if start.seeded {
         now.backdrop = recipe.backdrop;
@@ -297,12 +301,18 @@ impl Worker {
                 Err(error) => return self.say(Told::Closed(format!("{error:#}"))),
             }
             self.file = self.stat();
+            // Somebody added since the loading: that is told, or never shown.
+            let last = self.history.as_ref().map(History::last);
+            if last != self.seen.as_ref().map(|s| s.0) {
+                self.say(self.stands());
+            }
         }
         loop {
             let went = match asks.recv_timeout(LOOK) {
                 Ok(Ask::Shown(stand)) => {
                     self.shown.clone_from(&stand.steps);
                     self.seen = Some(stand.last.clone());
+                    self.start.unwritten = self.start.seeded;
                     continue;
                 }
                 Ok(ask) => {
@@ -416,35 +426,65 @@ impl Worker {
             self.history = Some(History::begin(&self.start.edits, &self.start.opened)?);
         }
         let history = self.history.as_mut().expect("begun above");
-        if self.start.seeded && !history.has_opened_with(KEY) {
-            // The key and nothing else, over whatever stands by now.
-            let mut with = history.settings(0)?;
-            if with.backdrop.is_none() && !with.ground_key_seeded {
-                with.backdrop = self.start.opened.backdrop;
-                with.ground_key_seeded = true;
-                let now = history.steps_on(0);
-                self.shown.extend(history.opened_with(KEY, &with, &now)?);
+        if self.start.seeded {
+            let key = self.start.opened.backdrop;
+            // The key and nothing else, and only where no hand has set one.
+            let written = history.opened_with(KEY, |now| {
+                let none = now.backdrop.is_none() && !now.ground_key_seeded;
+                if none {
+                    now.backdrop = key;
+                    now.ground_key_seeded = true;
+                }
+                none
+            })?;
+            if let Some(n) = written {
+                self.shown.push(n);
+                self.start.unwritten = false;
+                // The window shows the key, so its line is no news to it.
+                if let Some((seen, check)) = &mut self.seen
+                    && *seen + 1 == n
+                    && history.check(*seen) == Some(check.as_str())
+                {
+                    *seen = n;
+                    *check = history.check(n).unwrap_or_default().to_owned();
+                }
             }
         }
         self.start.seeded = false;
         Ok(history)
     }
 
+    /// The window's settings without a key that only the window has: another hand
+    /// set one meanwhile, and nobody at the window touched this.
+    fn without_the_openings_key(&self, recipe: &mut DevelopmentRecipe) -> anyhow::Result<()> {
+        if let Some(history) = self.history.as_ref().filter(|_| self.start.unwritten) {
+            let shown = history.given_by(&self.shown)?;
+            if shown.backdrop.is_none() && recipe.backdrop == self.start.opened.backdrop {
+                recipe.backdrop = None;
+                recipe.ground_key_seeded = shown.ground_key_seeded;
+            }
+        }
+        Ok(())
+    }
+
     fn answer(&mut self, ask: Ask) -> anyhow::Result<()> {
         let signed = |signer: Option<Signer>| {
             signer.map_or_else(|| (the_person(), String::new()), |s| (s.author, s.why))
         };
+        if matches!(ask, Ask::Step { .. }) {
+            self.begun()?;
+        }
         let seen = self.seen.clone();
         let (seen, seen_check) = seen.map_or((None, String::new()), |(n, c)| (Some(n), c));
         let done: Done = match ask {
             Ask::Shown(_) => return Ok(()),
             Ask::Step {
-                after,
+                mut after,
                 signer,
                 name,
             } => {
                 let (by, why) = signed(signer);
-                self.begun()?;
+                self.without_the_openings_key(&mut after)?;
                 let say = Say {
                     name,
                     why,
@@ -454,12 +494,15 @@ impl Worker {
                     ..Say::default()
                 };
                 let done = self.begun()?.step(&by, &after, &say)?;
-                if done.aside.is_none() {
-                    self.shown.extend(&done.lines);
-                }
+                // Only an agent's step is ever set aside, and it is told so.
                 if let Some(aside) = &done.aside {
-                    self.say(Told::Note(format!("It is switched off: {aside}.")));
+                    let n = done.lines.first().copied().unwrap_or_default();
+                    anyhow::bail!(
+                        "Nothing was changed: this is step {n} in the history, and it is \
+                         switched off: {aside}"
+                    );
                 }
+                self.shown.extend(&done.lines);
                 done
             }
             Ask::Undo { signer, number } => {
@@ -479,9 +522,10 @@ impl Worker {
                 let (by, _) = signed(signer);
                 self.begun()?.redo(&by, 0)?
             }
-            Ask::Save { recipe, answer } => {
+            Ask::Save { mut recipe, answer } => {
                 if self.history.is_some() {
                     self.begun()?;
+                    self.without_the_openings_key(&mut recipe)?;
                 }
                 let mut saved = None;
                 let mut said = Ok(());
@@ -577,6 +621,15 @@ impl HistoryLink {
 
     pub fn stand(&self) -> Option<&Stand> {
         self.open.as_ref()?.stand.as_deref()
+    }
+
+    /// Why nothing of this photograph may be offered or exported by an agent: its
+    /// history is there and is not used, so nobody can say what a limit in it
+    /// forbids.
+    pub fn offers_nothing(&self, photograph: Option<&Path>) -> Option<&str> {
+        let why = self.why_not.as_deref()?;
+        let there = photograph.is_some_and(|p| history_path(&recipe_path(p)).exists());
+        (there || why != UNREAD).then_some(why)
     }
 
     /// Work that ends later was begun: by the agent whose command runs, else by
