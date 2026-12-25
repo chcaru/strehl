@@ -37,3 +37,176 @@ it. (c) It can fail: the same window folded without the form is off by more than
 **Checked without a whole render of a real stack:** that; unset bytes on the suite, on the made stack and on the three windows; refusals.
 **Not checked so:** real shots with short exposures through the second read, the peak and the time, unset bytes of a whole real render, the
 restoration's gain on the new light, the look. Those need the root's renders.
+
+## What was built
+
+Program of every figure below: built with `--locked` from the committed tree `64e516c58`, and it calls itself that (`strehl 0.1.0-alpha.6 (64e516c5817b)`,
+SHA-256 `17e99c7d0ca0b536`). MEASURED unless marked. Captures are named by label.
+
+| Where | What |
+| --- | --- |
+| `crates/strehl-cli/src/merge_cmd/pits.rs` | which whole renders are refused; `Seen`, one number over every bit of each plane the first read folded; `Shots::read_again`, the second read; the mask's file |
+| `merge_cmd.rs` | four short hooks: note each plane as it is folded, refuse, read again where the picture would be finished, prepare a plane without the glint layer's weights |
+| `pyramid-pit-floors.rs` | `PitRead::new` takes the merge itself: its sums are freed before the second read's are made, its range is taken and not copied. New: `Extremes` (the planes' own noise), `PitMode::Neutral`, `from_today` |
+| `merge_cmd/window.rs` | two more hidden checks, `--pits-check engine-noise` and `neutral`; `fold.json` names the check (`cd7ff7dfa`, a commit of its own) |
+| `tests/pits-whole.rs` | made stacks of files, four shots a plane, that `strehl stack` reads |
+
+Changed from the plan: a map of confidence, `STREHL_PLACEMENT_CHECK` and the guide frames' tones are refused too, because nobody looked at them beside
+the form. The mask is written beside the master (`<master>.pits-mask.tiff`, 16 bits, one sample a site). The check on the planes' own noise does
+not read a line from one plane, as first written here in code, but keeps the noise of the darkest and the brightest plane of each site.
+
+## Unset is main's bytes
+
+- **Windows: 12 of 12 lights equal** (`folds.py`, three windows, no switch and the haze rule, card and processor): scarab `4cf6c546`, `cc9cb51a`; beetle
+  `671dff44`, `594adf02`; dragonfly `3e797612`, `3448e126`. The form's own lights are those of step 1 (`fba3386c`, `0b444075`, `b6d00ee2`).
+- **Whole renders of made stacks** (`madebytes.py`, main's program `39a6f7324a6d` against this one): 9 of 9 pairs
+  equal, picture and master: three stacks (plain; with short exposures and an unplaced plane; 1.8 M sites), each with no switch, by a recipe with the haze
+  rule on the processor, and the same on the card. The first run called all nine different: the picture carries the program's own name. That name is now
+  taken out before the hash; the 12 bytes of it were the only ones that differed.
+- **Owed:** the bytes of a whole render of a real stack, unset. The first of the root's two renders of each picture gives it: the beetle's chosen master
+  is `2880e8cc607410f4`, written by the card. That the processor's fold of a whole stack gives the same file was shown for another stack only.
+
+## The whole path is the window's path
+
+Lines fixed in the plan. `tests/pits-whole.rs`; the made stack has dark floors with grain, a glint beside each, a hair and black ground, 24 planes.
+
+| Line | Result | |
+| --- | --- | --- |
+| (a) a window as large as the picture (320 x 256 sites, 12 channels): equal to the bit | 0 values differ; the form acts on 35.8 % | PASS |
+| the same with two short exposures a plane and one plane that is not placed (not in the plan) | 0 values differ; acts on 35.4 % | PASS |
+| (b) a window inside a larger picture (1408 x 1280 sites): at most 1 DN off at the place | today 0.001 DN at most, the form 0.003 DN at most; it acts on 36.6 % | PASS |
+| (c) it can fail: today against the form | up to 1402 DN apart; over 0.1 % of the sites | PASS |
+
+The small stack runs with the suite. (b) needs 1.6 GB of made shots and is run by hand, with a release program.
+
+## The review's sixteen conditions
+
+From `reviews/qf-pitfit.md`, section 8 (branch `impl/qf-review-pitdiscs`, `a8b9986a1`).
+
+| | Met? | How it is known |
+| --- | --- | --- |
+| 1 the same planes twice | **met** | every render compares every bit of each prepared plane, its luma, noise and floors with the first read and stops in words if one differs. Shown on a made stack with short exposures and an unplaced plane: 23 of 24 planes, all equal. One changed bit makes another number, and another plane stops the render (`pits-tests.rs`) |
+| 2 a neutral second read gives today | **met** | `--pits-check neutral` on real planes, in halves: the farthest value of any fine size is 0.06 DN off today's on the scarab, 0.02 on the beetle, 0.08 on the dragonfly. The form's own are up to 110,000 DN off |
+| 3 halves joined first | **met** | the second read is made of the joined merge (read in the code); line (a) would fail otherwise |
+| 4 the first sums go first | **met** | `PitRead::new` takes the merge. Peak of a window's fold: beetle 2.94 GB for 3.87 before, scarab 1.65 for 2.34, dragonfly 4.52 for 6.18 |
+| 5 decoders ended | **met** | the first read's threads are joined and its read-ahead cleared before the hand-over (read in the code); its share of the memory below |
+| 6 the peak, measured by stage | **in part** | on a made picture of 1.8 M sites, not on the greatest window: below. The 10 GB guard is the driver's and stays on |
+| 7 what comes after the merge | **met** | next table |
+| 8 lines that tell of the first read | **met** | the log says it of the averaging lines and of the restoration's noise. Maps of weights are refused |
+| 9 the colour preview reads once | **met by reading** | `pits::follows` is false in it. No made stack folds that preview: it has no lens with a profile |
+| 10 one route only | **met** | the card's fold, `auto` and `on`, is refused before a shot is read; tried with the program (`a_render_it_cannot_follow_is_not_begun`) |
+| 11 keys and marks | **met** | the switch is in both kept keys (a test of step 1); a check has no way into `strehl stack`. A made stack by a recipe: the same master, marked NOT CLEARED and NOT TIMED |
+| 12 unset, a small stack, both folds | **met** | above |
+| 13 the whole, cut to the window, is the window | **met on made stacks** | above. For the real ones: owed, with the root's renders |
+| 14 the mask beside the master | **met** | `<master>.pits-mask.tiff` |
+| 15 the form that is meant to be judged | **not met** | it stands as round 3 left it. The pit lane still works on two parts; `todays_share` and `fine_differences` are the only places to change |
+| 16 the conditions of round 3 | **not met** | no build can: new weave on over 1 % of the glints, a guard that does not fade, no window that nothing was tuned on, no third subject |
+
+**What runs behind the merge.** Refused by name: region repair and the region-only render, calibrated fusion, temporal energy (by the haze rule); a sensor
+master, a confidence map, the placement check, the guide's tones (new); the `n_eff` map (any band merge refuses it).
+
+| Gets the new light | Tells of the first read | 
+| --- | --- |
+| the glint layer's mask and blend | the glint layer's sums |
+| the restoration: the picture it filters, its hot tiles, its colour | its noise, from the first read's half-stacks. If the form is noisier than today at a place, the filter does not know it |
+| the look, the master, a kept window's `whole.f32` | the depth map, the averaging lines, a kept window's planes and thresholds |
+
+## The engine against the form itself
+
+The line is now the review's: 99 % of the values within 0.01 DN of the form as the reviewer wrote it from the page alone, in 64 bits, on the bench's
+replay (`form64.py`; the dragonfly would pass 6 GB there and was not tried).
+
+| Window | mask | 99 % of the values within | over 2 DN off | farthest | |
+| --- | --- | --- | --- | --- | --- |
+| beetle | noise by hand | 0.0010 DN | 687 of 11.9 M | 26 DN | PASS |
+| beetle | the planes' noise | 0.0010 DN | 671 | 26 DN | PASS |
+| scarab | noise by hand | 0.0009 DN | 235 of 5.1 M | 21 DN | PASS |
+| scarab | the planes' noise | 0.0008 DN | 231 | 20 DN | PASS |
+| wrong pair (hand against planes), beetle / scarab | | 3.9 / 86 DN | | | FAIL, as it must |
+
+`sums-64` has the sums in 64 bits and each plane's factor still in 32, as the form has it: it says nothing of a factor too small for an f32. The review
+found the far values there, beside places where every weighted plane has such a factor.
+
+## The mask on the engine's own noise
+
+`--pits-check engine-noise`: the range rule divides by the noise that the merge was given for the darkest and the brightest plane of a site, both
+kept in the first read, in place of 1.8 + 0.4 v at the least and greatest light. On most sites the two agree (the spread is within 5 % on 94 % of the scarab's sites and 97 % of the beetle's). Where a short exposure
+was fused the engine's noise is far greater. It costs 16 bytes a site in the first read and 8 in the second (0.24 and 0.12 GB for a whole picture).
+**It can become the form's own by one word:** `PITS_NOISE_FROM_THE_ENGINE` in `pyramid-pit-floors.rs`. Window and whole render then gather it alike;
+the whole render's side is compiled and not exercised until then. The page must say it first.
+
+**Where the mask differs** (folds `s2-*-noise` against `s2-*-pits`):
+
+| | scarab | beetle | dragonfly |
+| --- | --- | --- | --- |
+| the mask is over 0.05 off, share of the sites | 6.5 % | 2.6 % | 3.3 % |
+| of those, the mask is lower | 37 % | 64 % | 71 % |
+| the form acts on, by hand -> by the planes | 66.5 -> 66.3 % | 40.7 -> 40.3 % | 32.7 -> 31.9 % |
+| the light is over 1 DN off, share of the values | 9.1 % | 2.4 % | 2.5 % |
+| the spread is over 5 % greater than by hand | 5.7 % | 2.8 % | not measured |
+
+**The reviewer's lines: none changes sides.** By hand -> by the planes:
+
+| Line | scarab | beetle | dragonfly |
+| --- | --- | --- | --- |
+| 1 flat blocks mended | 0.57 -> 0.57 | 0.79 -> 0.79 | 0.52 -> 0.52 |
+| 2 blocks that pass today and now fail | 5 -> 5 | 2 -> 1 | 2 -> 2 |
+| colour in the ground, worst ring | 0.001 -> 0.001 DN | 0.012 -> 0.011 | no ground |
+| places over 3 % of the light | 1.16 -> 1.22 % | 0.07 -> 0.08 % | not measured |
+| new weave, of the halo; of the glints | **1.67 -> 1.89 %; 20.8 -> 23.5 %** | 1.67 -> 1.69 %; 24.5 -> 24.5 % | 0.63 -> 0.63 %; 8.9 -> 8.9 % |
+| torn pixels at the rims | 4.46 -> 4.62 % | 2.49 -> 2.49 % | 1.28 -> 1.29 % |
+| foreign light | 0.398 -> 0.387 % | 2.192 -> 2.193 % | 1.050 -> 1.053 % |
+| grain in the darkest tenth, over today | 0.908 -> 0.907 | 0.892 -> 0.891 | not measured |
+| things that lose over a tenth of today | 0.007 -> 0.007 | 0 -> 0 | not measured |
+
+Made pits: least 0.94 -> 0.95 of today, PASS both. Made hairs: beside a glint 0.66 -> 0.65, FAIL both; over a glint 1.01, PASS both.
+The one movement worth a word is the scarab's new weave, already failing, and a little worse: 18 more glints. So the planes' noise is the
+more honest number and mends nothing by itself. Which of the two the form shall have is the pit lane's to say.
+The dragonfly's gaps: its folds for those scripts were never made, and one of them stops there with a missing file.
+
+## Memory and time
+
+`stages.py`, made picture of 1.8 M sites, 24 planes, private memory of the program at its most in each stage:
+
+| | first read | hand-over | second read | finish of the form | after the merge | whole |
+| --- | --- | --- | --- | --- | --- | --- |
+| unset | 3.65 GB | 2.79 | - | - | - | 21 s |
+| the form | 3.66 GB | 2.84 | 3.63 | 3.25 | 2.85 | 42 s |
+
+The second read does not pass the first. The seconds are of a busy PC and are no timing.
+
+For a real picture of 15.05 M sites (DERIVED, not measured): the first read's sums 8.5 GB, let go before the second read's 4.6 GB are made; the
+finished halves 1.4 GB. An older whole render on the processor, 64 planes of another stack, held 33.5 GB at most and left 10.4 GB free at least.
+**So the peak of commit to expect is 33 to 34 GB for all four renders, the form no more than unset.** The guard may stop one: it left only 0.4 GB
+then. **Time to expect: 10 to 16 minutes unset, 20 to 35 with the form** (ARGUED, from old records and the factor of two above).
+
+## The two renders of each picture, for the root
+
+Script: `qf-pitfit/whole.py`. From this folder, one at a time, unset first:
+
+```
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe beetle unset
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe beetle form
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe beetle window
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe scarab unset
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe scarab form
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe scarab window
+```
+
+It sets the environment, asks for 40 GB of commit room before it takes a ticket, and hands the rest to the shared driver. Its limit is 60 minutes.
+Pictures and masters: `G:/strehl-work/qf-pitfit/whole/renders/<label>/`. `form` also keeps the lane's place (5 to 6 GB a picture, under `whole/store/`),
+which changed no byte of picture or master on two made stacks. `window` is a small third command: it folds that place again and answers condition 13 on
+the real picture, line 1 DN. It was run on a made stack: 0 values differ. `--check` was run: all four recipes are accepted and
+their placement maps are the ones the recipes name. No real stack was rendered.
+
+## Programs that do not ask
+
+They fold with the core's merge, never pass the merge's preflight, and so ignore the switch in silence (VERIFIED by a search for the calls): the program
+`strehl-common-input` with `common-stack`; the examples `blend-render` and `blend-truth`; session fusion in the core, whose command
+does ask. No normal build carries them. The examples `blend-render`, `build-gatefloor` and `native-cfa-develop` do not compile; their errors name nothing of this lane.
+
+## Tests
+
+At `64e516c58`: `strehl-core` whole, 1004 passed, 0 failed, 13 ignored in the library, and every other suite of the crate passed. `strehl-cli` library:
+828 passed, 13 failed, the 13 that fail on main (they want captures); run on this tree just before its commit. `pits-whole`: 3 passed, and the fourth by hand, with the release program. Clippy names
+nothing in this lane's files; `rustfmt` is clean on them; the shelf's checks pass. One made render of the first try ran outside the lock.

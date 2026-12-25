@@ -142,8 +142,8 @@ Not built. In the order in which I would build it (DERIVED from `strehl-gpu`):
 
 ## 8. What is owed, and a weakness
 
-- A whole picture, so also S3 "at full size", the owner's look and any timing. A window that nothing was tuned on, of the scarab; windows of the two subjects of the refused floor's list.
+- **Step 2, the whole picture, and the answers to the independent review: [qf-pitfit-whole.md](qf-pitfit-whole.md).** Until the root has rendered one: a whole picture, so also S3 "at full size", the owner's look and any timing. A window that nothing was tuned on, of the scarab; windows of the two subjects of the refused floor's list.
 - The two parts still tried in replay (2 px near glints; a floor that fades). They change `fine_differences` and `todays_share` and nothing else, unless they need a map of glints, which the second read does not have today.
-- **The noise numbers of the mask, 1.8 + 0.4 v, are fitted by hand to one camera at one gain.** `AGENTS.md` asks for one injected model. For one photograph's recipe that is a marked choice; a form for all must take the engine's own.
+- **The noise numbers of the mask, 1.8 + 0.4 v, are fitted by hand to one camera at one gain.** `AGENTS.md` asks for one injected model. For one photograph's recipe that is a marked choice; a form for all must take the engine's own. Step 2 has it as a hidden check.
 - Not built as written: nothing. The page's case of a light under black (a at or under 0) is written as 0, as the page allows; no window tells the two apart.
 - The crops for the owner: `qf-pitfit/crops/`, two of the beetle, four of the scarab: the sharp plane, today, the form, native above and doubled below. 4137,4517 and 4500,4720 are there because the form does not mend them.

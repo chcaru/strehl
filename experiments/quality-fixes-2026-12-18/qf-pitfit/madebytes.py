@@ -23,7 +23,11 @@ def render(program, stack, switches):
         done = subprocess.run([program, 'stack', str(stack / 'made'), '--merge', 'pyramid', '--srgb', '--out', d + '/photo.tiff', '--linear-master', d + '/master.tiff'],
                               env=env, capture_output=True)
         assert done.returncode == 0, done.stderr.decode('utf-8', 'replace')[-2000:]
-        return [hashlib.sha256(pathlib.Path(d, n).read_bytes()).hexdigest()[:16] for n in ('photo.tiff', 'master.tiff')]
+        build = subprocess.run([program, '--version'], capture_output=True, text=True).stdout.split('(')[1].split(')')[0].encode()
+        both = [pathlib.Path(d, n).read_bytes() for n in ('photo.tiff', 'master.tiff')]
+        # The picture carries the program's own name; what is left must be equal.
+        both[0] = both[0].replace(build, b'')
+        return [hashlib.sha256(b).hexdigest()[:16] for b in both]
 
 
 bad = 0
