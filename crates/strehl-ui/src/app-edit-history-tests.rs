@@ -594,6 +594,7 @@ fn work_that_comes_in_later_is_signed_by_whoever_began_it() {
     let night = crate::edit_workspace::history::Signer {
         author: Author::agent("night agent"),
         why: String::new(),
+        command: "a preset".into(),
     };
     app.editor.history.signer = Some(night);
     app.editor.history.work_begins("preset");

@@ -154,8 +154,10 @@ is refused. When a history is there and cannot be used, so are every export, `un
 
 A command that changes the photograph is answered when its step is on disk; until then
 only commands that read are answered, and others wait in their order. If another program
-holds the file for more than 10 seconds, the error says so: look again to see what came
-of it. An export waits until your last step is in the picture.
+holds the file for more than 10 seconds, the error says so. The command is not lost and is
+not to be sent again: `history.waiting` in a snapshot names it until it is done, and until
+then a further command of the same author is refused. An export waits until your last step
+is in the picture.
 
 A photograph merged again in its own place keeps its history once somebody says that it is
 the same one: `merged_again` in `scripts/bench/history.py` if the render left its record

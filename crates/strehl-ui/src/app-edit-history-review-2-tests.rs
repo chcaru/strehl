@@ -320,3 +320,44 @@ fn the_person_leaves_while_a_command_waits() {
         assert!(told.contains("may still be written"), "{told}");
     }
 }
+
+/// again, as the answer says. One undo was meant.
+#[test]
+fn a_command_that_was_told_busy_is_not_done_twice() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    let set = |app: &mut StrehlApp, tint: f32| {
+        let mut adjustments = app.editor.recipe.global.clone();
+        adjustments.tint = tint;
+        let set = C::SetAdjustments {
+            adjustments,
+            region_id: None,
+        };
+        command(app, &ctx, "agent r", None, set).unwrap();
+        quiet(app, &ctx);
+    };
+    for tint in [1.0, 2.0, 3.0] {
+        set(&mut app, tint);
+    }
+    let lock = held(&photo, Duration::from_secs(13));
+    let first = command(&mut app, &ctx, "agent r", None, C::Undo {}).unwrap_err();
+    assert!(first.contains("Do not send it again"), "{first}");
+    assert_eq!(app.editor.recipe.global.tint, 3.0, "nothing is shown of it");
+    let told = app.editor.history.snapshot();
+    assert_eq!(told["waiting"][0]["by"], "agent r");
+    assert_eq!(told["waiting"][0]["command"], "undo");
+    let again = command(&mut app, &ctx, "agent r", None, C::Undo {}).unwrap_err();
+    assert!(again.contains("This one was not done"), "{again}");
+    lock.join().unwrap();
+    quiet(&mut app, &ctx);
+    assert_eq!(app.editor.recipe.global.tint, 2.0, "one undo was meant");
+    assert_eq!(
+        app.editor.history.snapshot()["waiting"],
+        serde_json::json!([])
+    );
+    command(&mut app, &ctx, "agent r", None, C::Undo {}).unwrap();
+    assert_eq!(
+        app.editor.recipe.global.tint, 1.0,
+        "and now it is a new one"
+    );
+}

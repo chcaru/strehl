@@ -29,6 +29,13 @@ impl StrehlApp {
                  undo and redo are the person's alone. Nothing was done. {why}"
             ));
         }
+        if let Some(before) = history.waits_of(author.trim()) {
+            return Err(format!(
+                "Your {before} from before still waits for the history file, which another \
+                 program holds. It is done when the file is free. This one was not done. \
+                 history.waiting in a snapshot is empty once nothing waits"
+            ));
+        }
         let exports = exports(command);
         if let Some(why) = history
             .offers_nothing(self.editor.path.as_deref())
@@ -59,6 +66,7 @@ impl StrehlApp {
         Ok(Signer {
             author: Author::agent(author.trim()),
             why: why.unwrap_or_default(),
+            command: name_of(command),
         })
     }
 
@@ -113,8 +121,15 @@ impl StrehlApp {
     /// The command has run. What it changed is signed and asked of the history,
     /// and its answer comes in a later frame.
     pub(in crate::app) fn waits_for_the_history(&mut self, from: u64) -> Option<(u64, u64)> {
+        let signer = self.editor.history.signer.clone();
         self.editor.work_came_in();
         let to = self.editor.history.asked();
+        if to > from
+            && let Some(signer) = signer
+        {
+            let link = &mut self.editor.history;
+            link.waits_for(signer.author.name, signer.command);
+        }
         (to > from).then_some((from, to))
     }
 
@@ -130,8 +145,9 @@ impl StrehlApp {
         told.or_else(|| {
             (since.elapsed() > AGENT_WAITS).then(|| {
                 Err(
-                    "The history file is busy, and this still waits for it. Take a fresh \
-                     snapshot to see what came of it"
+                    "The history file is busy, and this still waits for it. Do not send it \
+                     again: it is done when the file is free. A fresh snapshot names it in \
+                     history.waiting until then"
                         .into(),
                 )
             })
@@ -160,6 +176,13 @@ pub(in crate::app) struct Waiting {
     pub data: Value,
     pub asks: (u64, u64),
     pub since: Instant,
+}
+
+/// A command by its name, as whoever sent it wrote it.
+fn name_of(command: &AgentCommand) -> String {
+    let said = serde_json::to_value(command).ok();
+    let name = said.and_then(|c| Some(c["operation"].as_str()?.to_owned()));
+    name.unwrap_or_else(|| "command".into())
 }
 
 fn exports(command: &AgentCommand) -> bool {

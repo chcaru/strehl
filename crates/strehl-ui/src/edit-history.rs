@@ -50,6 +50,8 @@ fn the_person() -> Author {
 pub(crate) struct Signer {
     pub author: Author,
     pub why: String,
+    /// What it sent, by its name.
+    pub command: String,
 }
 
 /// One step as the list shows it.
@@ -859,6 +861,15 @@ struct Open {
     repaint: Repaint,
 }
 
+/// An agent's command on its way to the history.
+struct Waits {
+    by: String,
+    command: String,
+    since: Instant,
+    /// The number of its last ask.
+    ask: u64,
+}
+
 #[derive(Default)]
 pub(crate) struct HistoryLink {
     /// The setting, as it was when the desktop started.
@@ -872,6 +883,8 @@ pub(crate) struct HistoryLink {
     pub note: Option<String>,
     /// The agent whose command runs.
     pub signer: Option<Signer>,
+    /// Agents' commands that the history has not answered yet.
+    waiting: Vec<Waits>,
     /// Agents whose work comes in later, by the kind of work.
     later: BTreeMap<&'static str, Signer>,
     /// What the opening finds, while the photograph is loaded.
@@ -931,6 +944,28 @@ impl HistoryLink {
     /// after it.
     pub(crate) fn asked(&self) -> u64 {
         self.asked
+    }
+
+    /// An agent's command was asked of the history.
+    pub(crate) fn waits_for(&mut self, by: String, command: String) {
+        self.waiting.push(Waits {
+            by,
+            command,
+            since: Instant::now(),
+            ask: self.asked,
+        });
+    }
+
+    /// What the history has not answered yet, while this photograph is open.
+    fn still_waiting(&self) -> impl Iterator<Item = &Waits> {
+        let answered = self.open.as_ref().map_or(u64::MAX, |o| o.answered);
+        self.waiting.iter().filter(move |w| w.ask > answered)
+    }
+
+    /// The command that this agent sent before and that is still to be done.
+    pub(crate) fn waits_of(&self, by: &str) -> Option<&str> {
+        let mut own = self.still_waiting().filter(|w| w.by == by);
+        own.next().map(|w| w.command.as_str())
     }
 
     /// Something of an agent's or of another program's stands, and is not shown.
@@ -1025,7 +1060,15 @@ impl HistoryLink {
                     "on": r.on, "waits": r.waits, "in_merge": r.in_merge, "off_by": r.off_by})
             })
             .collect();
+        let waiting: Vec<_> = self
+            .still_waiting()
+            .map(|w| {
+                serde_json::json!({"by": w.by, "command": w.command,
+                    "seconds": w.since.elapsed().as_secs()})
+            })
+            .collect();
         serde_json::json!({
+            "waiting": waiting,
             "kept": self.is_open(), "why_not": self.why_not, "note": self.note, "steps": steps,
             "steps_in_all": all.len(),
             "last": stand.map(|s| s.last.0), "check": stand.map(|s| s.last.1.as_str()),
@@ -1194,6 +1237,7 @@ impl EditorState {
             return;
         };
         open.answered = answered;
+        self.history.waiting.retain(|w| w.ask > answered);
         if !matches!(told, Told::Closed(..)) {
             self.history.unanswered.retain(|(n, _)| *n > answered);
         }
