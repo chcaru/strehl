@@ -1,0 +1,12 @@
+ 1: crossed at 6101,2853 ; left today's key, right the cure
+ 2: dragonfly at 6667,4700 ; left the cure, right today's key
+ 3: lanternfly at 3260,500 ; left the cure, right today's key
+ 4: scarab at 643,2851 ; left the cure, right today's key
+ 5: dragonfly at 5477,5146 ; left the cure, right today's key
+ 6: crossed at 4154,3015 ; left the cure, right today's key
+ 7: crossed at 5167,3208 ; left the cure, right today's key
+ 8: dragonfly at 7051,4563 ; left today's key, right the cure
+ 9: scarab at 8407,1964 ; left the cure, right today's key
+10: scarab at 1540,3900 ; left today's key, right the cure
+11: crossed at 4648,3189 ; left today's key, right the cure
+12: dragonfly at 7351,4443 ; left today's key, right the cure
