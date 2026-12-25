@@ -28,6 +28,11 @@ def steady(a, dark=1.8, slope=0.4):
     return 2 / np.sqrt(slope) * np.sqrt(np.maximum(np.asarray(a, np.float64), 0) + dark / slope)
 
 
+def expected(a, dark=1.8, slope=0.4):
+    """The noise variance that `steady` reckons with at light `a`."""
+    return dark + slope * np.maximum(a, 0)
+
+
 def band(a):
     """The fine detail of `a`: about 3 to 8 px across."""
     return blur(a, NEAR) - blur(a, FAR)

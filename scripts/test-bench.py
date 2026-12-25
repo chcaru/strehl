@@ -19,6 +19,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench
 
 N, BUILD = 16, '0123456789abcdef'
+# What a real fill says of itself, line for line, shortened: first a small pass that measures the lens's
+# colour, then the merge, each with its own lines on the planes and the card.
+PASS = ('''strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+alignment       : ON (solved), reference frame 65, 131 placed / 0 refused, 0.0 s
+  held-out err  : 0.412 px   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9748 so that EVERY frame covers every pixel (2.5% of width dropped).
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+total           : 24.1 s
+highlights      : 131 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight '''
+        '''group's member 1), 0 the base exposure alone; ratio 7.879-8.066; 116761378 sites replaced or blended
+''')
+LENS = '''CA refinement   : measured red t (+0.101, -0.205) px, scale +100.9 ppm (581 of 585 tiles, rms 0.367 px)
+                  measured blue t (-0.093, +0.128) px, scale -129.8 ppm (582 of 586 tiles, rms 0.204 px)
+                  APPLIED on top of the profile for the render below
+'''
 
 
 def sha(data):
@@ -50,7 +66,7 @@ class BenchTests(unittest.TestCase):
         self.light = rng.uniform(0, 9000, (4, N, N)).astype('<f4')
         (self.made / 'whole.f32').write_bytes(self.light.tobytes())
         self.seal(self.made, {
-            'build': BUILD, 'rect': [0, 0, N, N], 'grid': [2 * N, 2 * N], 'place': [8, 8, 16, 16],
+            'form': 3, 'build': BUILD, 'rect': [0, 0, N, N], 'grid': [2 * N, 2 * N], 'place': [8, 8, 16, 16],
             'sites': [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 2]], 'thresholds': [1.0, 1.0], 'recipe': {},
             'whole_sha256': sha(self.light.tobytes()), 'frames': frames})
         self.off, self.running, self.runs = 0.0, BUILD, []
@@ -145,6 +161,50 @@ class BenchTests(unittest.TestCase):
         (w.folder / 'fill.json').unlink()                           # a window nobody can tell about
         self.assertIn('not known', repr(bench.Window(w.folder)))
 
+    def test_what_is_said_of_the_merge_is_told_and_not_what_is_said_of_the_pass_before(self):
+        real = 'CA refinement   : PREVIEW pass over every 8th of 1056 frames\n' + PASS + LENS + PASS
+        told = lambda said: bench._refused(said, [])
+        self.assertEqual(told(real), [])
+
+        def turned(line, to, ours):
+            """The real log with one line of one pass changed: the merge's, or the pass before."""
+            self.assertEqual(real.count(line), 2, line)
+            at = real.rindex(line) if ours else real.index(line)
+            return real[:at] + to + real[at + len(line):]
+
+        card = 'gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold'
+        fit = '  coverage      : field of view scaled to 0.9748 so that EVERY frame covers every pixel (2.5% of width dropped).'
+        for line, to, words in (
+                (card, 'gpu fold        : off (auto: the fold needs 9842 MB, 4100 MB free); CPU fold',
+                 'the card did not fold, the processor did: off (auto: the fold needs 9842 MB'),
+                ('131 placed / 0 refused', '129 placed / 2 refused', '2 of 131 planes could not be placed'),
+                (fit, '  coverage      : WARNING -- could not fit a fully covered grid; the render may contain black '
+                 'regions where no frame reaches.', 'could not fit a fully covered grid'),
+                ('  held-out err  : 0.412 px', '  WARNING       : this solve could not certify itself. The held-out',
+                 'how well the planes were placed'),
+                ('0 with a demoted highlight', '80 with a demoted highlight', '80 planes the short exposures'),
+                ('0 the base exposure alone', '9 the base exposure alone', '9 planes the short exposures were given up')):
+            self.assertEqual(len(told(turned(line, to, True))), 1, words)
+            self.assertIn(words, told(turned(line, to, True))[0])
+            self.assertEqual(told(turned(line, to, False)), [], words)
+        # The card lost in the middle, and the pass begun again on the processor.
+        lost = ('gpu lost        : device lost; the pass stopped 1.0 s after the loss (9.0 s into it)\n'
+                'gpu lost        : this pass again on the CPU fold (identical pixels, more slowly)\n')
+        off = PASS.replace(card, 'gpu fold        : off (the graphics device was lost twice in this render (lost)); '
+                                 'CPU fold, identical pixels')
+        self.assertEqual(len(told(real + lost + off)), 1)
+        self.assertIn('lost twice in this render', told(real + lost + off)[0])
+        self.assertIn('begun again on the processor', told(real + lost)[0])
+        # The lens's colour, which stands between the two passes, and any other step that says so.
+        self.assertIn('CA refinement was not applied: beyond the bounds', told(real.replace(
+            '                  APPLIED on top of the profile for the render below',
+            '                  NOT APPLIED -- beyond the bounds (400 ppm, 1 px)'))[0])
+        self.assertIn('CA refinement was not applied: the preview gave no fit', told(
+            PASS + 'CA refinement   : NOT APPLIED -- the preview gave no fit (too little structure)\n' + PASS)[0])
+        self.assertIn('hot sites was not applied', told(real + 'hot sites       : NOT APPLIED -- no map\n')[0])
+        self.assertEqual(told(PASS), [])                            # no pass before: --refine-ca=off
+        self.assertEqual(told(real.replace('0.412 px', 'NOT MEASURED')), [])        # so says every real render
+
     def test_planes_laid_without_a_map_are_told(self):
         self.said = 'alignment      : REFUSED -- a tilted subject. Merging unregistered.\ngpu fold        : ON\n'
         self.assertIn('the planes were not laid on each other', self.window()[1])
@@ -203,6 +263,31 @@ class BenchTests(unittest.TestCase):
         self.assertIn('is damaged and is filled again', said)
         self.assertEqual(w.planes[2].shape, (16, 16))
 
+    def test_a_file_of_planes_that_is_too_long_is_refused(self):
+        w, _ = self.window()
+        with open(w.folder / 'planes.bin', 'ab') as f:
+            f.write(b'more')
+        with self.assertRaisesRegex(ValueError, 'is longer than what was kept'):
+            bench.Window(w.folder)
+        self.assertIn('is damaged and is filled again', self.window()[1])
+
+    def test_a_window_of_an_older_form_is_named_as_that(self):
+        old = self.root / 'store' / 'old'
+        shutil.copytree(self.made, old)
+        (old / 'window.sha256').unlink()                            # form 2 had none
+        about = json.loads((old / 'window.json').read_text())
+        (old / 'window.json').write_text(json.dumps(about | {'form': 2}))
+        with self.assertRaises(ValueError) as why:
+            bench.Window(old)
+        for words in ('older form, 2', 'fill', 'still lies there', 'GB'):
+            self.assertIn(words, str(why.exception))
+        self.assertNotIn('missing', str(why.exception))
+        _, said = self.window()                                     # and a fill says that it is left over
+        self.assertIn('older form', said)
+        self.assertIn(str(old), said)
+        self.assertEqual(self.window()[1], '')
+        self.assertTrue(old.is_dir())
+
     def test_a_changed_plane_is_filled_again_once_it_was_found(self):
         w, _ = self.window()
         with open(w.folder / 'planes.bin', 'r+b') as f:
@@ -240,8 +325,50 @@ class BenchTests(unittest.TestCase):
         self.assertEqual(by[2 * 6 - 8 + 1, 2 * 6 - 8 + 1], 3)
         self.chosen = [0, 0, 0]
         self.assertEqual(int((bench.fold(w).written_by == 1).sum()), 254)
-        with self.assertRaisesRegex(ValueError, 'a part left out'):
-            bench.fold(w, without='clamp').written_by
+        for ask in ('written_by', 'moved', 'clamped_to'):
+            with self.assertRaisesRegex(ValueError, 'a part left out'):
+                getattr(bench.fold(w, without='clamp'), ask)
+
+    def test_how_far_the_clamp_moved_and_to_which_plane(self):
+        w, _ = self.window()
+        # In the made window the plane 5 is the darkest at some sites; let the clamp write there.
+        values = np.array([w._read(k)[0] for k in range(3)])
+        low, high = np.argwhere(values.argmin(0) == 1)[40], np.argwhere(values.argmax(0) == 1)[40]
+        low, high = (next(p for p in np.argwhere(at) if 4 <= p.min() and p.max() < 12)
+                     for at in (values.argmin(0) == 1, values.argmax(0) == 1))
+        self.unclamped[0][tuple(low)], self.unclamped[0][tuple(high)] = -46, 12
+        a = bench.fold(w)
+        at = [tuple(2 * p - 8) for p in (low, high)]
+        self.assertEqual([round(float(a.moved[p]), 2) for p in at], [46, -12])
+        self.assertEqual([int(a.clamped_to[p]) for p in at], [5, 5])
+        self.assertEqual(int((a.moved != 0).sum()), 2)
+        self.assertEqual(int((a.clamped_to >= 0).sum()), 2)
+        self.assertEqual(self.runs.count('window'), 3)              # one more fold for all three
+        told = str(w.why(*w.where(*at[0])))
+        self.assertIn('46.0 DN below every plane', told)
+        self.assertIn('the darkest, plane 5', told)
+        self.assertIn('12.0 DN above every plane', str(w.why(*w.where(*at[1]))))
+        why = importlib.import_module('bench.why')                  # each colour from a plane of its own
+        several = np.array([[1, 9, 9], [9, 1, 9], [9, 9, 1]], float)
+        told = str(why.Why(w, w._told[0], (0, 0), (0, 0), several, why.Sharp([(1, 1)] * 3, w.numbers), [2, 2, 2],
+                           np.array([3, 4, 5.0])))
+        self.assertIn('fell 3.0, 4.0, 5.0 DN below every plane, so the lower clamp wrote the value of '
+                      'the darkest of each, planes 4, 5 and 6.', told)
+
+    def test_nobody_is_named_where_the_clamp_acts_elsewhere(self):
+        w, _ = self.window()
+        for hull in ('per-level', 'unclamped'):
+            a = bench.fold(w, {'STREHL_HULL': hull})
+            for ask in ('written_by', 'moved', 'clamped_to'):
+                with self.assertRaisesRegex(ValueError, f'STREHL_HULL={hull}'):
+                    getattr(a, ask)
+        self.assertEqual(bench.fold(w, {'STREHL_HULL': ' input-range '}).written_by.shape, (16, 16))
+        w.recipe['STREHL_HULL'] = 'per-level'                       # the window's own recipe
+        with self.assertRaisesRegex(ValueError, 'STREHL_HULL=per-level'):
+            bench.fold(w).written_by
+        told = str(w.why(*w.where(3, 3)))
+        self.assertIn('Who wrote the value cannot be told', told)
+        self.assertIn('the finest detail is in plane 5', told)
 
     def test_why_in_words(self):
         w, _ = self.window()
@@ -251,20 +378,77 @@ class BenchTests(unittest.TestCase):
         self.assertEqual(told.sharpest, 5)
         self.assertIn('the lower clamp wrote', str(told))
         self.assertIn('Detail of 2 px: most from plane 4, 1 plane from the sharp one, with 50%', str(told))
+        self.assertNotIn('flat fill', str(told))
         self.assertIn('Detail of 4 px: no plane stood out', str(told))
         self.assertIn('no clamp acted: the weights', str(w.why(left + 3, top + 2)))
         self.assertEqual(self.runs.count('window'), 3)              # folded twice, for both places
         with self.assertRaisesRegex(ValueError, 'outside this window'):
             w.why(left - 1, top)
 
-    def test_why_names_no_sharp_plane_where_there_is_none(self):
+    def look(self, planes):
+        """What `w.why` says of the middle of made planes, each with the variance of its noise."""
         why = importlib.import_module('bench.why')
+        return why.Sharp([why.fine(p, v, (32, 32)) for p, v in planes], list(range(100, 100 + len(planes))))
+
+    @staticmethod
+    def shot(light, rng, variance=None):
+        """Light with noise, and the variance of that."""
+        variance = 1.8 + 0.4 * np.maximum(light, 0) if variance is None else variance
+        return light + rng.normal(0, 1, light.shape) * np.sqrt(variance), variance
+
+    def test_no_plane_is_sharp_where_there_is_only_noise(self):
+        rng = np.random.default_rng(1)
+        named = 0
+        for light in (20, 160, 3000):
+            for n in (3, 12, 131):
+                for _ in range(4):
+                    named += self.look([self.shot(np.full((65, 65), float(light)), rng) for _ in range(n)]).plane is not None
+        # Planes of one light whose noise is not the same: half of a shot's, and some with far more.
+        for _ in range(6):
+            noise = 0.5 * (1.8 + 0.4 * 90) * np.where(rng.random(131) < 0.1, 8.0, 1.0)
+            named += self.look([self.shot(np.full((65, 65), 90.0), rng, np.full((65, 65), v)) for v in noise]).plane is not None
+        self.assertEqual(named, 0)
+
+    def test_the_blurred_rim_of_something_bright_is_not_the_sharp_plane(self):
+        # A pit's floor, sharp in plane 109 of 13 and dim; beside it a mirror whose soft rim draws in.
+        i, j = np.indices((65, 65))
+        for seed in range(6):
+            rng = np.random.default_rng(seed)
+            grain = bench.detail.blur(rng.standard_normal((65, 65)), 1.0)
+            floor = 170 * (1 + 0.2 * grain / grain.std())
+            planes = []
+            for k in range(13):
+                rim = 5000 / (1 + np.exp(-(j - 41 - 1.5 * k + 0.02 * (i - 32) ** 2) / 1.6))
+                planes.append(self.shot(bench.detail.blur(floor, 0.4 + 0.9 * abs(k - 9)) + rim, rng))
+            found = self.look(planes)
+            self.assertLessEqual(abs(found.plane - 109), 1, found.detail)
+            self.assertIsNotNone(found.beside)                      # and the rim is told of
+            self.assertLess(found.beside, 106)
+
+    def test_a_hair_is_detail_though_it_runs_one_way(self):
+        i, j = np.indices((65, 65))
+        for seed in range(6):
+            rng = np.random.default_rng(seed)
+            hair = 200 * np.exp(-((i - 32 - 0.3 * (j - 32)) / 1.5) ** 2 / 2)
+            found = self.look([self.shot(300 + bench.detail.blur(hair, 0.8 + 0.8 * abs(k - 6)), rng) for k in range(13)])
+            self.assertLessEqual(abs(found.plane - 106), 1)
+            self.assertTrue(found.one_way)
+
+    def test_why_on_plain_skin_says_so_and_names_no_plane(self):
+        rng = np.random.default_rng(3)
         w, _ = self.window()
         a = bench.fold(w, on='processor')
-        tell = lambda detail: str(why.Why(w, a, (0, 0), (0, 0), np.ones((3, 3)), np.array(detail), [0, 0, 0]))
-        self.assertIn('No plane has more fine detail', tell([1.0, 1.1, 0.9]))
-        self.assertNotIn('sharp', tell([1.0, 1.1, 0.9]))
-        self.assertIn('the finest detail is in plane 5', tell([1.0, 9.0, 0.9]))
+        why = importlib.import_module('bench.why')
+        flat = why.Sharp([why.fine(*self.shot(np.full((65, 65), 90.0), rng), (32, 32)) for _ in range(3)], w.numbers)
+        for size in a.winner:
+            size[:] = -1
+        for size in a.sure:
+            size[:] = np.nan
+        told = str(why.Why(w, a, (0, 0), (0, 0), np.ones((3, 3)), flat, [1, 1, 1], np.zeros(3)))
+        self.assertIn('no plane is clearly sharp here', told)
+        for word in ('-1', 'nan', 'the sharp', 'flat fill'):
+            self.assertNotIn(word, told)
+        self.assertIn('no plane had any weight', told)
 
     def test_planes_cut_open_along_a_line(self):
         # A slope: at column q the surface, one bright line, lies in plane q // 4.
