@@ -19,16 +19,21 @@ const PLACES_PER_TASK: usize = 512;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RelativeEvidence {
     pub rule: Rule,
-    /// The coarsest level it acts on: a band, or the base (`None`). The finest
-    /// is always 2, since levels 0 and 1 choose well by themselves. The program
+    /// The finest level it acts on: [`FINEST`], or 1 for the experiment of
+    /// `experiments/quality-fixes-2026-12-18/qf-hazefine.md`. Level 0 is where
+    /// the evidence comes from, so it is not possible.
+    pub finest: usize,
+    /// The coarsest level it acts on: a band, or the base (`None`). The program
     /// always takes the base; a band is for tests.
     pub coarsest: Option<usize>,
     /// Planes of too little contrast give no evidence; `None` is the rule alone.
     pub contrast: Option<ContrastFloor>,
 }
 
-/// The finest level the rule acts on.
+/// The finest level the rule acts on unless [`COARSE_EVIDENCE_FINEST_ENV`] says 1.
 pub(super) const FINEST: usize = 2;
+/// The least bands under the base it needs: level 1 brings the evidence down.
+const LEAST_BANDS: usize = 2;
 
 /// `STREHL_PYRAMID_COARSE_EVIDENCE=relative`: fold the coarse levels with the
 /// rule of relative evidence. `relative-contrast`: the same, and a plane whose
@@ -46,6 +51,10 @@ pub const COARSE_EVIDENCE_ENV: &str = "STREHL_PYRAMID_COARSE_EVIDENCE";
 /// gives all of it. Refused without `relative-contrast`.
 pub const COARSE_EVIDENCE_CONTRAST_ENV: &str = "STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST";
 
+/// The finest level the rule acts on, for an experiment: 1, or 2 as without it.
+/// Refused where [`COARSE_EVIDENCE_ENV`] does not ask for the rule.
+pub const COARSE_EVIDENCE_FINEST_ENV: &str = "STREHL_PYRAMID_COARSE_EVIDENCE_FINEST";
+
 /// What [`COARSE_EVIDENCE_ENV`] asks for. Panics on a value it refuses, which
 /// the program has reported before ([`check_environment`]).
 #[must_use]
@@ -58,12 +67,14 @@ pub(super) fn coarse_evidence_check() -> Result<Option<RelativeEvidence>, String
     coarse_evidence_from(
         std::env::var(COARSE_EVIDENCE_ENV),
         std::env::var(COARSE_EVIDENCE_CONTRAST_ENV),
+        std::env::var(COARSE_EVIDENCE_FINEST_ENV),
     )
 }
 
 pub(super) fn coarse_evidence_from(
     var: Result<String, std::env::VarError>,
     contrast: Result<String, std::env::VarError>,
+    finest: Result<String, std::env::VarError>,
 ) -> Result<Option<RelativeEvidence>, String> {
     let asked = match &var {
         Err(std::env::VarError::NotPresent) => None,
@@ -76,6 +87,27 @@ pub(super) fn coarse_evidence_from(
                 var.as_deref().unwrap_or("(not Unicode)")
             ));
         }
+    };
+    let asked = if finest == Err(std::env::VarError::NotPresent) {
+        asked
+    } else {
+        let raw = finest.as_deref().unwrap_or("(not Unicode)");
+        let Some(on) = asked else {
+            return Err(format!(
+                "{COARSE_EVIDENCE_FINEST_ENV}={raw:?} needs {COARSE_EVIDENCE_ENV}"
+            ));
+        };
+        let finest = match raw.trim() {
+            "1" => 1,
+            "2" => FINEST,
+            _ => {
+                return Err(format!(
+                    "{COARSE_EVIDENCE_FINEST_ENV}={raw:?} is not 1 or 2, the finest level the rule \
+                     acts on"
+                ));
+            }
+        };
+        Some(RelativeEvidence { finest, ..on })
     };
     if contrast == Err(std::env::VarError::NotPresent) {
         return Ok(asked);
@@ -107,6 +139,7 @@ impl RelativeEvidence {
     pub fn reviewed() -> Self {
         Self {
             rule: Rule::reviewed(),
+            finest: FINEST,
             coarsest: None,
             contrast: None,
         }
@@ -130,14 +163,14 @@ impl RelativeEvidence {
 
     /// The levels it acts on in a pyramid whose base is level `base`.
     pub fn levels(&self, base: usize) -> std::ops::RangeInclusive<usize> {
-        FINEST..=self.coarsest.unwrap_or(base).min(base)
+        self.finest..=self.coarsest.unwrap_or(base).min(base)
     }
 }
 
 /// For the render's log and record.
 impl std::fmt::Display for RelativeEvidence {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "relative, levels {FINEST} to ")?;
+        write!(f, "relative, levels {} to ", self.finest)?;
         match self.coarsest {
             Some(k) => write!(f, "{k}")?,
             None => write!(f, "the base")?,
@@ -154,7 +187,7 @@ impl std::fmt::Display for RelativeEvidence {
 #[derive(Clone, Debug)]
 pub(super) struct Kept {
     pub(super) on: RelativeEvidence,
-    /// By level from [`FINEST`]: each place's greatest evidence so far.
+    /// By level from the finest it acts on: each place's greatest evidence so far.
     greatest: Vec<Vec<f32>>,
     /// The same, `SLOTS * (1 + planes)` sums a place, a place's side by side.
     sums: Vec<Vec<f32>>,
@@ -173,7 +206,7 @@ impl Kept {
     }
 
     fn holds(&self, k: usize) -> bool {
-        k >= FINEST && k - FINEST < self.greatest.len()
+        k >= self.on.finest && k - self.on.finest < self.greatest.len()
     }
 
     pub(super) fn reset(&mut self) {
@@ -200,10 +233,10 @@ impl Kept {
             return;
         }
         let terms = 1 + bands.len();
-        let floor = self.on.contrast;
-        self.greatest[k - FINEST]
+        let (floor, i) = (self.on.contrast, k - self.on.finest);
+        self.greatest[i]
             .par_iter_mut()
-            .zip(self.sums[k - FINEST].par_chunks_exact_mut(SLOTS * terms))
+            .zip(self.sums[i].par_chunks_exact_mut(SLOTS * terms))
             .enumerate()
             .with_min_len(PLACES_PER_TASK)
             .for_each(|(j, (greatest, sums))| {
@@ -241,7 +274,8 @@ impl Kept {
     /// slot and in it for each term the sums of all places. It takes the place
     /// of what is kept here, or is joined to it ([`Self::join`]).
     fn put(&mut self, k: usize, held: &[f32], join: bool) {
-        let (greatest, sums) = (&mut self.greatest[k - FINEST], &mut self.sums[k - FINEST]);
+        let i = k - self.on.finest;
+        let (greatest, sums) = (&mut self.greatest[i], &mut self.sums[i]);
         let places = greatest.len();
         let each = sums.len() / places;
         assert_eq!(held.len(), places * (1 + each), "level {k}'s slots");
@@ -303,11 +337,12 @@ impl Kept {
             return None;
         }
         let terms = 1 + planes;
-        let greatest = &self.greatest[k - FINEST];
+        let i = k - self.on.finest;
+        let greatest = &self.greatest[i];
         let mut out = filled(greatest.len() * terms, 0.0);
         out.par_chunks_exact_mut(terms)
             .zip(greatest.par_iter())
-            .zip(self.sums[k - FINEST].par_chunks_exact(SLOTS * terms))
+            .zip(self.sums[i].par_chunks_exact(SLOTS * terms))
             .enumerate()
             .with_min_len(PLACES_PER_TASK)
             .for_each(|(j, ((out, greatest), sums))| {
@@ -328,7 +363,7 @@ impl Kept {
         self.greatest.iter().map(bits).collect()
     }
 
-    /// By level from [`FINEST`], each place's greatest evidence so far.
+    /// By level from the finest it acts on, each place's greatest evidence so far.
     pub(super) fn greatest(&self) -> &[Vec<f32>] {
         &self.greatest
     }
@@ -384,9 +419,10 @@ impl Own<'_> {
 pub(super) struct Chain {
     here: Vec<f32>,
     next: Vec<f32>,
-    /// By level from [`FINEST`] to the base: the plane's light, kept before the
+    /// By level from `finest` to the base: the plane's light, kept before the
     /// luma pyramid takes its differences. Empty without a contrast floor.
     light: Vec<Vec<f32>>,
+    finest: usize,
     /// Tests only: level 1's evidence of the last plane, and evidence to use in
     /// place of the next plane's own (a placebo).
     #[cfg(test)]
@@ -396,8 +432,14 @@ pub(super) struct Chain {
 }
 
 impl Chain {
-    /// From level 1's reduced evidence to level 2.
-    pub(super) fn start(&mut self, level1: &[f32], sizes: &[LevelSize], scratch: &mut [f32]) {
+    /// From level 1's reduced evidence to the finest level the rule acts on.
+    pub(super) fn start(
+        &mut self,
+        level1: &[f32],
+        finest: usize,
+        sizes: &[LevelSize],
+        scratch: &mut [f32],
+    ) {
         #[cfg(test)]
         let planted = self.planted.take();
         #[cfg(test)]
@@ -405,15 +447,25 @@ impl Chain {
             self.seen = level1.to_vec();
             planted.as_deref().unwrap_or(level1)
         };
-        self.here.resize(sizes[FINEST].pixels(), 0.0);
-        self.next.resize(sizes[FINEST].pixels(), 0.0);
-        reduce(level1, sizes[1], &mut self.here, scratch);
+        let px = sizes[finest].pixels();
+        self.here.resize(px, 0.0);
+        self.next.resize(px, 0.0);
+        if finest == 1 {
+            self.here[..px].copy_from_slice(level1);
+        } else {
+            reduce(level1, sizes[1], &mut self.here, scratch);
+        }
     }
 
     /// Keep the plane's light from a luma pyramid that still holds Gaussian
-    /// levels, or let go of it where no floor asks for it.
-    pub(super) fn keep_light(&mut self, gaussian: &[Vec<f32>], asked: bool) {
-        let levels = if asked { &gaussian[FINEST..] } else { &[] };
+    /// levels, for the levels `on` acts on, or let go of it where no floor asks
+    /// for it.
+    pub(super) fn keep_light(&mut self, gaussian: &[Vec<f32>], on: Option<RelativeEvidence>) {
+        self.finest = on.map_or(FINEST, |on| on.finest);
+        let levels = match on.and_then(|on| on.contrast) {
+            Some(_) => &gaussian[self.finest..],
+            None => &[],
+        };
         self.light.resize_with(levels.len(), Vec::new);
         for (kept, level) in self.light.iter_mut().zip(levels) {
             kept.clone_from(level);
@@ -422,7 +474,7 @@ impl Chain {
 
     /// The plane's light at level `k`; nothing where it was not kept.
     pub(super) fn light(&self, k: usize) -> &[f32] {
-        self.light.get(k - FINEST).map_or(&[], Vec::as_slice)
+        self.light.get(k - self.finest).map_or(&[], Vec::as_slice)
     }
 
     /// The evidence at the level the chain has reached.
@@ -463,8 +515,8 @@ impl BandMerge {
             panic!("relative evidence: {why}");
         }
         assert!(
-            on.coarsest.is_none_or(|k| k >= FINEST),
-            "the rule acts from level {FINEST} on"
+            (1..=FINEST).contains(&on.finest) && on.coarsest.is_none_or(|k| k >= on.finest),
+            "the rule acts from level 1 or {FINEST} on"
         );
         self.cfg.relative_evidence = Some(on);
         self.relative = Some(Box::new(Kept::new(on, &self.sizes, self.planes)));
@@ -484,7 +536,7 @@ impl BandMerge {
         if planes >= MOST_TERMS {
             return Some("too many planes");
         }
-        if bands < FINEST {
+        if bands < LEAST_BANDS {
             return Some("the picture is too small for a level it acts on");
         }
         None
@@ -508,8 +560,9 @@ impl BandMerge {
     /// The levels whose slots this merge keeps on the host; empty without the
     /// rule, and in a merge whose totals an external executor holds.
     pub fn relative_evidence_levels(&self) -> std::ops::Range<usize> {
-        let kept = self.relative.as_ref().map_or(0, |r| r.greatest.len());
-        FINEST..FINEST + kept
+        self.relative.as_ref().map_or(FINEST..FINEST, |r| {
+            r.on.finest..r.on.finest + r.greatest.len()
+        })
     }
 
     /// Take level `k`'s slots from an external executor that holds them term by

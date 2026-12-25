@@ -5208,6 +5208,22 @@ REGISTRY: dict[str, Declared] = {
             "plane gives the rule no evidence, over the second all of it."
         ),
     ),
+    "STREHL_PYRAMID_COARSE_EVIDENCE_FINEST": Declared(
+        kind="control",
+        default="2 where STREHL_PYRAMID_COARSE_EVIDENCE asks for the rule, else nothing",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid-relative-evidence.rs coarse_evidence_from() "
+            "(COARSE_EVIDENCE_FINEST_ENV): 1 or 2, the finest level the rule acts on; refused "
+            "where the switch does not ask for the rule, and for anything else (error exit via "
+            "pyramid::check_environment())."
+        ),
+        note=(
+            "An experiment (experiments/quality-fixes-2026-12-18/qf-hazefine.md): 1 lets the rule "
+            "choose at the second finest size as well."
+        ),
+    ),
     "STREHL_PYRAMID_SIGNIFICANCE": Declared(
         kind="control",
         default="off (0.0: the shipping merge, byte for byte)",
