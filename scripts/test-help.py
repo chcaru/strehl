@@ -3,7 +3,8 @@ stack is the same bytes everywhere. Run: python scripts/test-help.py
 
 The examples that merge need BENCH_PROGRAM, a strehl built from this source; without it they are
 skipped and say so, and what is read from the code alone is still checked. They take the graphics
-card: follow the machine's own rules about sharing it. About a minute, and 400 MB in STREHL_TEST_TMP.
+card: follow the machine's own rules about sharing it. A minute on a quiet PC, several when it is
+busy, and 400 MB in STREHL_TEST_TMP.
 """
 import contextlib
 import hashlib
@@ -91,10 +92,28 @@ PHRASES = (
         'how does the glint spread through the focus': 'along',
         'was the eye sharp in any of the shots': 'lost', 'must I shoot the claw again': 'lost ask',
         'did the camera catch the bristles': 'lost'},
-     ('what time is lunch', 'renew my passport', 'the car needs new tyres')))
+     ('what time is lunch', 'renew my passport', 'the car needs new tyres')),
+    ("the window lane's, for its second seven", {
+        'at which scale did the detail go missing': 'by_size', 'take this dark patch apart': 'by_size',
+        'which planes feed this area and how much': 'by_size',
+        'I want to write my own rule for picking planes': 'replay', 'try a cure without building anything': 'replay',
+        'what if only the sharp planes had a vote': 'replay',
+        'is the skin texture still there': 'texture', 'has it been over-sharpened': 'texture',
+        'how sharp is this against the best shot': 'texture',
+        'light that comes from another plane': 'foreign', 'a blurred glint smeared on the skin': 'foreign',
+        'did my change bring in a veil': 'foreign',
+        'is my version noisier': 'noise_in', 'did the noise go up': 'noise_in', 'is that noise or detail': 'noise_in window',
+        'can you see the edge of my mask': 'seam', 'does the patch show a border': 'seam',
+        'is there a line where the repair begins': 'seam',
+        'blind test of two versions': 'blind', 'would anybody prefer mine': 'blind',
+        'let a judge choose without knowing': 'blind'},
+     ('water the plants', 'how old is the moon')))
 
 
-HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'))]
+HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
+    ('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'), ('by_size', 'BySize'), ('replay', 'Sizes'),
+    ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
+    ('measure', 'Seam'), ('blind', 'Sheet'), ('blind', 'Score'))]
 
 
 def said(what, **more):
@@ -120,6 +139,17 @@ def bare(kind):
     return [f'{kind.__name__}.{n}' for n, m in vars(kind).items() if n[0] != '_' and not n.isupper()
             and (isinstance(m, property) or inspect.isfunction(m)) and not m.__doc__
             and not re.search(rf'`{n}`', kind.__doc__ or '')]
+
+
+def seven(w):
+    """One of everything that the calls of the second round hand out."""
+    kept = []
+    a = bench.replay(w, vote=lambda h: kept.append(h) or {})
+    mask = np.zeros(w.shape)
+    mask[60:140, 60:140] = 1
+    sheet = bench.blind(w, {'a': w.whole, 'b': w.planes[0]}, rows=1, size=32)
+    return [*kept, a, bench.by_size(a), bench.texture(w, a), bench.foreign(w, a), bench.noise_in(a, 1),
+            bench.seam(a, mask, w.whole), sheet, sheet.score({n: 'none' for n in range(1, sheet.rows + 1)})]
 
 
 STORE = tempfile.TemporaryDirectory(prefix='help-test-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True)
@@ -176,7 +206,7 @@ class Pages(unittest.TestCase):
         self.assertLessEqual(len(text.splitlines()), 45)
         self.assertLessEqual(max(map(len, text.splitlines())), 110)
         runs, _, rest = text.partition('Not built yet:')
-        others = rest.partition('Other words, each with a page:')[2].splitlines()[0]
+        others = re.findall(r'\w+', rest.partition('Other words, each with a page:')[2].partition('.')[0])
         for name in bench.__all__:
             if H.parts(name)['Group'] == H.GROUPS[-1]:
                 self.assertIn(name, others)
@@ -432,7 +462,7 @@ class Examples(unittest.TestCase):
         w = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
         x, y = m.places['pit']
         for it in (w, bench.fold(w, on='both'), bench.why(w, x, y), bench.lost(w, (x, y), size=60),
-                   bench.along(w.planes, [(x - 9, y), (x + 9, y)])):
+                   bench.along(w.planes, [(x - 9, y), (x + 9, y)]), *seven(w)):
             text = said(it)
             self.assertEqual([n for n in vars(it) if n[0] != '_' and f'`{n}' not in text], [])
 
@@ -513,7 +543,8 @@ class Binds(unittest.TestCase):
                 if name != 'help':
                     self.assertRegex(changes, r'\b(It|it) never asks\b')
                 if name in ('window', 'fold', 'made_stack', 'stack', 'look', 'renders', 'field', 'develop', 'offer',
-                            'refused', 'written_by', 'why', 'along', 'lost'):
+                            'refused', 'written_by', 'why', 'along', 'lost', 'by_size', 'replay', 'texture', 'foreign',
+                            'noise_in', 'seam', 'blind'):
                     more = bench.fold(self.w, on='processor') if name == 'fold' else did[-1][2] if name == 'develop' else gave
                     things = [more, *(more.rows[:1] if name == 'renders' else [sys.modules['bench.hunt'].Hunt] if name == 'look' else [])]
                     self.assertEqual([n for n in re.findall(r'(?<!\w)\.([a-z]\w*)', p['Gives'])
@@ -662,8 +693,53 @@ class Binds(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside this window'):
             bench.why(w, x + 101, y)
         self.assertIsNotNone(w.wide.why(x + 101, y).light)
-        with self.assertRaisesRegex(TypeError, 'has no recipe= yet'):
-            bench.why(w, x, y, recipe={})
+
+    def test_why_under_another_recipe_tells_that_merge(self):
+        w, m = bench.Window(self.w.folder, self.w.program, self.w.store, self.w.turn, self.w._place), self.m
+        recipe = w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
+        a = bench.fold(w, recipe, on='processor')
+        i, j = np.unravel_index(np.abs(a.light - bench.fold(w).light).max(2).argmax(), w.shape)     # where they differ
+        x, y = w.where(i, j)
+        plain = bench.why(w, x, y)
+        with mock.patch.object(bench, 'fold', wraps=bench.fold) as folds:
+            told = w.why(x, y, recipe)
+            self.assertEqual(str(bench.why(w, x, y, recipe)), str(told))
+            self.assertEqual(folds.call_count, 2)                   # one merge and its open form, asked twice
+            self.assertEqual(str(bench.why(w, x, y)), str(plain))
+            self.assertEqual(folds.call_count, 4)                   # the last recipe alone is kept
+            bench.why(w, x, y, dict(w.recipe))
+            self.assertEqual(folds.call_count, 4)                   # the window's own, by name
+        self.assertEqual([t[1] for t in told.took], [a.winner[s][i, j] for s in range(len(w.sizes))])
+        self.assertTrue(np.array_equal(told.light, a.light[i, j]))
+        self.assertTrue(np.array_equal(told.moved, a.moved[i, j]))
+        self.assertFalse(np.array_equal(told.light, plain.light))   # else this asks nothing
+        self.assertEqual((told.recipe, plain.recipe), (recipe, w.recipe))
+        self.assertIn('other switches than the window was filled with: STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast.',
+                      str(told))
+        self.assertNotIn('other switches', str(plain))
+        self.assertIn('made under STREHL_HULL=per-level', str(bench.why(w, x, y, {'STREHL_HULL': 'per-level'})))
+
+    def test_lost_from_the_window_alone(self):
+        m = self.m
+        for name in ('mirror', 'pit', 'hair', 'plain skin'):
+            opened = bench.window(m.stack, at=m.places[name], size=200, store=m.store)
+            w = bench.Window(opened.folder, turn=opened.turn, place=opened._place)            # no stack, no program
+            with mock.patch('subprocess.run', side_effect=AssertionError('it ran a program')):
+                found = bench.lost(w, m.places[name], size=60, shots=False)
+            self.assertEqual(found.read, 'the placed planes')
+            self.assertIn(m.sharp[name], range(found.sharpest - 1, found.sharpest + 2), name)
+            self.assertIn(found.answer, ('in both', 'in the shots only'), name)
+            k = w.numbers.index(found.sharpest)
+            self.assertTrue(np.array_equal(found.arrays['shot'], w.planes[k][70:130, 70:130]))
+            self.assertTrue(np.array_equal(found.arrays['master'], w.whole[70:130, 70:130]))
+        with self.assertRaisesRegex(FileNotFoundError, 'or ask the window alone, shots=False'):
+            bench.lost(w, m.places[name], size=60)
+        with self.assertRaisesRegex(ValueError, 'leave out stack='):
+            bench.lost(w, m.places[name], size=60, shots=False, stack=m.stack)
+        with self.assertRaisesRegex(ValueError, 'not a folder'):
+            bench.lost(m.stack, m.places[name], shots=False, master='x', map='y')
+        ground = bench.window(m.stack, at=m.places['ground'], size=60, store=m.store)
+        self.assertEqual(bench.lost(ground, m.places['ground'], size=60, shots=False).answer, 'in neither')
 
     def test_pooled_left_out_takes_the_lift_with_it(self):
         self.assertIn("and then 'lift' is out too", ' '.join(H.page('fold').split()))
@@ -691,6 +767,41 @@ class Binds(unittest.TestCase):
                             ('fold', 'brought back the grain of about half of the flat blocks')):
             self.assertIn(words, ' '.join(H.page(name).split()))
             self.assertIn(words, record)
+
+    def test_the_numbers_of_the_second_seven_are_those_of_the_code(self):
+        # What the calls do is in test-bench-replay.py and test-bench-measure.py; the pages name these numbers.
+        R, M, B = (sys.modules[f'bench.{m}'] for m in ('replay', 'measure', 'blind'))
+        for name, words in (
+                ('replay', f'over {R.NEAR} DN at 99 % of the values, or over {R.FAR} DN at any, it refuses'),
+                ('replay', f'Over {R.MOST_GB:.0f} GB, or where less than {R.LEAVE_GB:.0f} GB would stay free, it refuses'),
+                ('by_size', f"not the engine's merge to {R.NEAR} sensor steps"),
+                ('texture', 'agree within 5 planes'),
+                ('foreign', f'the {2 * M.REACH + 1} planes round the sharp one by a fifth and by {M.LEAST:.0f} sensor steps'),
+                ('foreign', f'each cell of {M.PAIR_CELL} px'),
+                ('seam', f'each piece of the edge, {M.ARC} px long'),
+                ('blind', f'{B.SAME} rows more show one picture twice'),
+                ('blind', f'within {B.APART} px of one')):
+            self.assertIn(words, ' '.join(H.page(name).split()))
+        for name in ('texture', 'foreign', 'noise_in', 'seam', 'blind'):        # bound for the shelf, so under "Other words"
+            self.assertEqual(H.parts(name)['Group'], H.GROUPS[-1])
+            self.assertIn('This call moves to the shelf when a shelf tool can take a window.', ' '.join(H.page(name).split()))
+        self.assertEqual(M.OVER, 1.2)
+        self.assertEqual(R.Merge.gb(131, 1296 * 1296, 12) < R.MOST_GB, True)
+
+    def test_what_the_second_seven_refuse_is_what_their_pages_say(self):
+        from bench import NotTold
+        w = self.w
+        with self.assertRaisesRegex(NotTold, r'fold\(w, recipe\) takes it'):
+            bench.replay(w, {'STREHL_HULL': 'off'})
+        with self.assertRaisesRegex(TypeError, 'needs the weights'):
+            bench.noise_in(w.whole)
+        with self.assertRaisesRegex(ValueError, 'reaches outside'):
+            bench.by_size(w, self.m.places['pit'], 400)
+        self.assertEqual(bench.by_size(w, self.m.places['pit']).where[2:], (32, 32))
+        self.assertEqual(bench.by_size(w).where, (*w.where(0, 0), 200, 200))
+        t = bench.by_size(w, first=2)
+        self.assertEqual([len(took) for took in t.took], [2] * len(w.sizes))
+        self.assertIsNone(t.kept)
 
     def test_along_is_every_plane_under_one_line(self):
         w = self.w

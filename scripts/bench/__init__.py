@@ -28,7 +28,8 @@ from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'offer', 'asks', 'window', 'refused', 'why',
-           'written_by', 'along', 'lost', 'fold', 'shelf', 'use', 'put', 'help', 'made_stack']
+           'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'replay', 'blind',
+           'shelf', 'use', 'put', 'help', 'made_stack']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -330,7 +331,7 @@ class Window:
     that stand it upright, `folder` and `store` where it lies, `frames` and `about` the engine's own notes."""
 
     _note = None                    # the store's note that finds this window
-    _told = None                    # the fold that `why` reads
+    _told = _told_for = None        # the fold that `why` reads, and what was asked for
     stack = None                    # the folder of its shots, where `window` opened it
 
     def __init__(self, folder, program=None, store=None, turn=1, place=None):
@@ -417,11 +418,11 @@ class Window:
         flat = np.frombuffer(data, '<f4').reshape(-1, h, w)
         return self._stand(_picture(self, flat))
 
-    def why(self, x, y):
+    def why(self, x, y, recipe=None, *, filled_by=None):
         """Why the merge made the pixel at (x, y) of the upright picture what it is, in words: the same as
-        why(w, x, y), whose page is help('why')."""
+        why(w, x, y, recipe), whose page is help('why')."""
         from .why import why
-        return why(self, x, y)
+        return why(self, x, y, recipe, filled_by=filled_by)
 
     def _list(self):
         """window.json, if it is as it was kept and planes.bin is as long as it says."""
@@ -639,13 +640,15 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
     Not yet:
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.
-        inside, mask: fold twice and mix the two .light arrays with your mask.
+        rule, weights, sum: replay(w, vote=...) merges in numpy with a function of yours, and refuses where it is not
+            the engine's merge.
+        inside, mask: replay(w, inside=mask), or fold twice and mix the two .light arrays with your mask.
         planes: only some planes, only these frames: find them in w.planes and w.numbers, and merge those in
             numpy: numpy.mean([w.planes[k] for k in range(3, 7)], 0) is the plainest.
-        rule, placebo, weights, sum, stop: read w.planes and write the merge in numpy.
+        placebo, stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
-    Near: window, written_by, why, develop
+    Near: window, replay, by_size, why, develop
     """
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:
@@ -717,5 +720,9 @@ from .field import field                                                        
 from .develop import develop                                                    # noqa: E402
 from .offer import asks, offer                                                  # noqa: E402
 from .along import along                                  # noqa: E402
+from .blind import blind                                  # noqa: E402
+from .by_size import by_size                              # noqa: E402
 from .lost import lost                                    # noqa: E402
+from .measure import foreign, noise_in, seam, texture      # noqa: E402
+from .replay import replay                                # noqa: E402
 from .why import why, written_by                          # noqa: E402

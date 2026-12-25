@@ -74,6 +74,14 @@ def noise_left():
     return float(band(sample(green(made), 0.98 * i + 3.3, 0.98 * j + 2.7))[20:-20, 20:-20].var())
 
 
+@functools.lru_cache
+def white_left():
+    """The same for a placed plane, which has green at every pixel: the share of white noise."""
+    made = np.zeros((41, 41))
+    made[20, 20] = 1
+    return float((band(made) ** 2).sum())
+
+
 def picture(a, stops=0.0, white=None):
     """An array of linear light [i, j] or [i, j, 3] as 8-bit codes: `stops` brighter, sRGB's curve."""
     a = np.nan_to_num(np.asarray(a, np.float64))

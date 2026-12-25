@@ -120,7 +120,7 @@ def written_by(a):
 
 
 @call
-def why(w, x, y):
+def why(w, x, y, recipe=None, *, filled_by=None):
     """Tells one pixel of the merge in words: the top plane at each size, and the last clamp.
 
     When: This pixel is wrong. Which planes did the merge take it from, and did the clamp write it?
@@ -129,9 +129,13 @@ def why(w, x, y):
     Asked as: why is this pixel, explain, story of a pixel, which planes were used, which planes went into it, where does
         this light come from, wrong plane, weights, share, who won, reason
     Arguments:
-        w (a window): what `window` gave. It is told under the switches that the window was filled with.
+        w (a window): what `window` gave.
         x (pixels): across, in the full-size picture standing upright.
         y (pixels): down, in the same picture.
+        recipe (engine switches, {name: value}): tells the merge under these, the whole list, as `fold` takes it.
+            Without one, those that the window was filled under.
+        filled_by (a build's name): tells a window that another build filled, for a look only: w.build is its name.
+            Without it such a window is refused.
     Example:
         import numpy
         m = made_stack()                                 # a small beetle that a program drew
@@ -141,22 +145,22 @@ def why(w, x, y):
         print(told)
         numpy.hstack([w.planes[w.numbers.index(told.sharpest)], w.whole])       # the plane it names, and the merge
     Gives: words, when it is printed. For each size of detail .took holds (size in pixels, the plane with the most
-        weight or -1 where none had any, its share of the weight, whether planes were chosen or all averaged). For each
-        colour .writer names who wrote the value, .moved how far the clamp moved it, in sensor steps, and .clamped_to
-        the plane whose value that is, the first where several hold it, None where no clamp acted. .light is the merge
-        there and .values[k] plane k's own light.
+        weight or -1 where none had any, its share of the weight, whether planes were chosen or all averaged). The last
+        size holds all that is larger. For each colour .writer names who wrote the value, .moved how far the clamp
+        moved it, in sensor steps, and .clamped_to the plane whose value that is, the first where several hold it, None
+        where no clamp acted. .light is the merge there and .values[n] is the light of plane .numbers[n].
         Sizes, weights and clamp are what the engine did. Only the sharp plane is a guess: .sharpest is the plane
         with the most fine detail within 12 pixels, None where no plane is clearly sharp; .beside is another plane
         with a hill of detail of its own, or None; .one_way is True where the detail runs one way only.
-    Costs: at the first asking of a window, two folds on the processor; every asking reads each plane once. For 131 planes
-        at size 800 it held about 13 GB of memory. It does not take this PC's lock, as `fold` does not.
+        .recipe is the switches it is told under. Where they are not those of the fill, print says which differ.
+    Costs: at the first asking of a window, two folds on the processor, and again whenever the recipe is
+        another than the last; every asking reads each plane once. For 131 planes at size 800 it held about
+        13 GB of memory. It does not take this PC's lock, as `fold` does not.
     Cannot: know that the sharp plane is missing. Look at the plane it names before you trust the distances from it.
         Nor tell what came after the merge: the glint layer, the restoration, the tone. A pixel outside the place is
-        refused; w.wide holds what was kept round it. A window that another build filled is refused: fold(w,
-        filled_by=w.build) opens it for a look.
-    Not yet:
-        recipe: fold(w, recipe, on='processor') has .winner[s] and .sure[s], and written_by names who wrote.
-    Near: window, fold, written_by, along, lost
+        refused; w.wide holds what was kept round it. A window that another build filled is refused without
+        filled_by=w.build; what it tells then is this build's merge of the other's planes.
+    Near: window, by_size, written_by, along, lost
     """
     from . import NotTold, fold
     left, top = w.where(0, 0)
@@ -164,12 +168,15 @@ def why(w, x, y):
     if not (0 <= i < w.shape[0] and 0 <= j < w.shape[1]):
         raise ValueError(f'{x}, {y} is outside this window, which begins at {left}, {top} and is '
                          f'{w.shape[1]} x {w.shape[0]} pixels: open one there, window(stack, at=({x}, {y}))')
-    if w._told is None:
-        a = fold(w, on='processor')
+    asked = (None if recipe is None or recipe == w.recipe else dict(recipe)), filled_by
+    if w._told is None or w._told_for != asked:
+        w._told = None                                  # one merge at a time: each holds much memory
+        a = fold(w, recipe, on='processor', filled_by=filled_by)
         try:
             w._told = a, a.written_by, a.moved
         except NotTold:
             w._told = a, None, None
+        w._told_for = asked
     a, writers, moved = w._told
     values, measured = [], []
     for k in range(len(w.planes)):
@@ -178,12 +185,19 @@ def why(w, x, y):
         measured.append(fine(p if p.ndim == 2 else p[..., 1], variance, (i, j)))
     return Why(w, a, (int(round(x)), int(round(y))), (i, j), np.array(values), Sharp(measured, w.numbers),
                None if writers is None else np.atleast_1d(writers[i, j]),
-               None if moved is None else np.atleast_1d(moved[i, j]))
+               None if moved is None else np.atleast_1d(moved[i, j]), recipe)
 
 
 def _numbers(values):
     """Light in DN, a number a colour; under 1 DN it takes two places to tell it from nothing."""
     return ', '.join(f'{v:.1f}' if abs(v) >= 1 or v == 0 else f'{v:.2f}' for v in values)
+
+
+def _differ(now, then):
+    """In which switches the recipe `now` is not `then`, in words. One that a recipe does not name stands at the
+    engine's default."""
+    return ', '.join([f'{n}={v}' for n, v in now.items() if then.get(n) != v]
+                     + [f'{n} at its default' for n in then if n not in now])
 
 
 class Why:
@@ -195,9 +209,10 @@ class Why:
     there or all averaged). `at` is the pixel, `numbers` the planes of the stack in the order of `values`;
     `one_way` says that the detail of the sharpest plane runs one way only. For each colour `writer`
     says who wrote the value, `moved` how many DN the clamp moved it, and `clamped_to` the plane whose value
-    that is, the first where several hold it, None where no clamp acted."""
+    that is, the first where several hold it, None where no clamp acted. `recipe` is the engine switches that
+    the merge was made under."""
 
-    def __init__(self, w, a, at, ij, values, sharp, writer, moved):
+    def __init__(self, w, a, at, ij, values, sharp, writer, moved, recipe=None):
         self.at, self.values, self.detail = at, values, sharp.detail
         self.light = np.atleast_1d(a.light[ij])
         self.sharpest, self.beside, self.one_way = sharp.plane, sharp.beside, sharp.one_way
@@ -214,6 +229,9 @@ class Why:
         low, high = values.argmin(0), values.argmax(0)
         self.clamped_to = None if writer is None else [
             w.numbers[low[c]] if n == 2 else w.numbers[high[c]] if n == 3 else None for c, n in enumerate(writer)]
+        self.recipe = dict(w.recipe if recipe is None else recipe)
+        self._other = _differ(self.recipe, w.recipe)
+        self._look = not a.same_build
         self._hull = a._hull
         self._fill = w._told_of_the_fill() if w.refused != [] else []
 
@@ -234,7 +252,7 @@ class Why:
     def _clamps(self):
         """Who wrote the value."""
         if self.writer is None:
-            return ['Who wrote the value cannot be told: this window was filled under '
+            return ['Who wrote the value cannot be told: this merge was made under '
                     f'STREHL_HULL={self._hull}.']
         out = []
         names = ('red', 'green', 'blue') if len(self.writer) == 3 else ('its colour',)
@@ -255,6 +273,10 @@ class Why:
 
     def __str__(self):
         out = self._sharp()
+        if self._other:
+            out.append(f'The merge is told under other switches than the window was filled with: {self._other}.')
+        if self._look:
+            out.append('For a look only: another build filled this window.')
         # Sizes that did the same are told together.
         runs = []
         for size, plane, share, chosen in self.took:
@@ -265,7 +287,10 @@ class Why:
             else:
                 runs.append((kind, plane, [size], [share]))
         for kind, plane, sizes, shares in runs:
-            what = 'Detail of ' + (f'{sizes[0]} px' if len(sizes) == 1 else f'{sizes[0]} to {sizes[-1]} px')
+            if sizes[-1] == self.took[-1][0]:           # the last size holds all that is larger
+                what = f'Detail larger than {sizes[0] // 2} px' if len(sizes) == 1 else f'Detail of {sizes[0]} px and larger'
+            else:
+                what = 'Detail of ' + (f'{sizes[0]} px' if len(sizes) == 1 else f'{sizes[0]} to {sizes[-1]} px')
             if kind == 'averaged':
                 out.append(f'{what}: no plane stood out, so all were averaged.')
             elif kind == 'none':
