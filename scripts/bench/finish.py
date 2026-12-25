@@ -148,7 +148,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
     Costs: a fold, and seconds more, with the locks of `fold`: see its page. On the card it took 6.3 GB of commit at
         its peak, for windows of 151 planes, 4344 x 2478 pixels, and 182 planes, 2004 x 1800. A wider place takes more.
     Cannot: work without the numbers of the whole picture. Where a window has lost its finish.json, the refusal says so,
-        and the same call of `window` then renders the stack once more and writes it; or give measured=, or alone=True.
+        and the same call of `window` then renders the stack once more and writes it; or give measured=.
         Be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
         picture, and look takes them from S. Repeat a render that did more between the merge and the
         master, such as a guide tone: it is refused.
