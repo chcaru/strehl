@@ -7,8 +7,8 @@ the photograph's frame. page.html holds the same packing in its own script; a te
     2K0F7 91GHA ...          five signs a group, 32 signs: figures and capitals without I, L, O and U
     END OF PAINTING
 
-Bytes, before the signs: a form (1), the offer's own mark (4), the letter painted on, width, height, the strokes, and a check
-sum (CRC-32) over all of that. Blanks, new lines, small letters and any punctuation mean nothing. One sign that is wrong, lost
+Bytes, before the signs: a form (1), the offer's own mark (4), the letter that was taken, width, height, the strokes, each with
+the version it was made on, and a check sum (CRC-32) over all of that. Form 1, of the first pages, had no version at a stroke. Blanks, new lines, small letters and any punctuation mean nothing. One sign that is wrong, lost
 or moved breaks the sum: then it is damaged, and no mask is made. A radius is a rung of a ladder, 2 ** (k / 4) pixels; a point
 lies on a grid of 1/64 of the radius, and is left out where the line runs within 1/80 of the radius without it.
 """
@@ -19,12 +19,21 @@ import numpy as np
 
 SIGNS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 BEGIN, END = 'PAINTED', 'END OF PAINTING'
-FORM, GRID, SLACK = 1, 64, 80
+FORM, GRID, SLACK = 2, 64, 80
 LEAST = 16                                      # signs of the shortest text there can be, about
 
 
 class Damaged(ValueError):
     """The text of a painting that is not as it was sent."""
+
+
+class Stroke(tuple):
+    """(rub, k, points), and `on`: the letter of the version that lay under the finger."""
+
+    def __new__(cls, rub, k, points, on):
+        self = super().__new__(cls, (rub, k, points))
+        self.on = on
+        return self
 
 
 def radius(k):
@@ -68,10 +77,11 @@ def _far(q, a, b):
 def pack(strokes, mark, letter, size):
     """The text of strokes [(rub, k, [(x, y), ...])]. The page does this; here it serves the tests."""
     out = bytes([FORM]) + bytes.fromhex(mark) + bytes([ord(letter)]) + _varint(size[0]) + _varint(size[1]) + _varint(len(strokes))
-    for rub, k, points in strokes:
+    for stroke in strokes:
+        rub, k, points = stroke
         r = radius(k)
         q = np.floor(thinned(points, r / SLACK) * GRID / r + .5).astype(int)
-        out += _varint(2 * k + bool(rub)) + _varint(len(q))
+        out += _varint(2 * k + bool(rub)) + _varint(ord(getattr(stroke, 'on', letter)) - 65) + _varint(len(q))
         for x, y in np.diff(q, axis=0, prepend=np.zeros((1, 2), int)):
             out += _signed(int(x)) + _signed(int(y))
     out += zlib.crc32(out).to_bytes(4, 'big')
@@ -114,7 +124,7 @@ def unpack(text, mark=None, size=None):
     spare = len(value) % 8
     data = bytes(int(value[i:i + 8], 2) for i in range(0, len(value) - spare, 8))
     if spare > 4 or '1' in value[len(value) - spare:] or len(data) < 12 or \
-            zlib.crc32(data[:-4]) != int.from_bytes(data[-4:], 'big') or data[0] != FORM:
+            zlib.crc32(data[:-4]) != int.from_bytes(data[-4:], 'big') or data[0] not in (1, FORM):
         raise Damaged('its check sum is not that of what was sent')
     if mark and data[1:5].hex() != mark:
         raise LookupError('this painting belongs to another offer')
@@ -139,12 +149,12 @@ def unpack(text, mark=None, size=None):
         raise LookupError(f'this painting lies on {wide} x {high} pixels, and the frame of the offer is {size[0]} x {size[1]}')
     strokes = []
     for _ in range(number()):
-        head, many = number(), number()
+        head, on, many = number(), chr(65 + number()) if data[0] > 1 else chr(data[5]), number()
         k, x, y, points = head // 2, 0, 0, []
         for _ in range(many):
             x, y = x + signed(), y + signed()
             points.append((x * radius(k) / GRID, y * radius(k) / GRID))
-        strokes.append((bool(head % 2), k, points))
+        strokes.append(Stroke(bool(head % 2), k, points, on))
     return chr(data[5]), strokes
 
 

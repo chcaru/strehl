@@ -66,23 +66,26 @@ def peek(what, *, shots=7, turn=None, program=None):
         p
     Gives: an answer that prints its questions; `.questions` lists them, (sentence, (x, y)), in pixels of the upright
         picture, ready for ask(S, sentence, at=(x, y)). No question is no leave to shoot: it says what it cannot see.
-        `.edges`: the runs where a side cuts the animal, (side, first pixel, last pixel). `.lost_ends`: many of the parts
-        that fade away and end without an edge in any shot, what goes on weakly beyond the outline, and rims with less than half
-        a stop of light against the ground, (x, y, length, stops). `.pairs`: each part with its partner, or
-        None; None for all where no middle line was found. A part has `root`, `tip` and `length`, in pixels; `touches` says that
-        its partner is there but touches something. A short one is asked about when it has little more than half the length of its partner, or less. `.burnt`: the share of the animal at the
-        sensor's white in every shot. `.ends`: the share of it that is sharpest in the first shot and in the last;
-        much there says that the depth goes on. `.picture` is the shots laid together, small, with the findings drawn;
-        `.arrays` holds outline, light and detail; `.save('file.png')` draws it.
+        `.edges`: the runs where a side cuts the animal, (side, first pixel, last pixel). `.lost_ends`: some of the
+        parts that fade away and end without an edge in any shot, what goes on weakly beyond the outline, and rims
+        with less than half a stop of light against the ground, (x, y, length, stops). `.pairs`: each part with its
+        partner, or None; None for all where no middle line was found. A part has `root`, `tip` and `length`, in
+        pixels; `touches` says that its partner is there but touches something. A short one is asked about when it has
+        little more than half the length of its partner, or less. `.burnt`: the share of the animal at the sensor's
+        white in every shot. `.ends`: the share of it that is sharpest in the first shot and in the last; much there
+        says that the depth goes on. `.picture` is the shots laid together, small, with the findings drawn; `.arrays`
+        holds outline, light and detail; `.save('file.png')` draws it.
     Costs: the engine reads each shot once. For that long they lie among the temporary files, 120 MB for a shot of 60 million
         pixels; nothing is kept. No card.
-    Cannot: know what you meant to cut, or whether a leg was ever there: that is why it asks. Name a leg or an antenna: it
-        says where. Find every part that melts: some that fade are missed. No question proves nothing: follow every leg in
-        `.picture`. See where a leg ends that fades: it knows the place where it is lost, and asks "is it whole?". Tell a leg
-        whose end is gone at once, within a few pixels, from a shorter one: it asks when half is gone, not when a third is.
-        Tell every two parts that touch apart: it may ask for a partner that is there. Find a partner on an animal seen from
-        the side, or bent. Judge anything in a frame full of one thing: it says so. Judge dust or colour: look does. Take a
-        shot, or set an exposure: nothing here reaches a camera.
+    Cannot: know what you meant to cut, or whether a leg was ever there: that is why it asks. Name a leg or an
+        antenna: it says where. Find every part that melts. A reviewer darkened 15 parts of three beetles that it was
+        tuned on: it asked about 14 that faded evenly, 12 that faded over the outer half and 10 whose outer half was
+        gone at once. The version before, not yet tuned on all three, found 4, 2 and 3 of 14: expect less than the
+        first figures on an animal new to it. No question proves nothing: follow every leg in `.picture`. Tell a leg
+        that ends dark from one that melts: with the outer half at a third of its light it asked about 10 of 15. Tell
+        two parts that touch apart: of 13 legs turned against another part it asked for a partner that was there in 5.
+        Find a partner on an animal seen from the side, or bent. Judge anything in a frame full of one thing: it says
+        so. Judge dust or colour: look does. Take a shot, or set an exposure: nothing here reaches a camera.
     Not yet:
         beside: peek at both and compare `.edges` and `.lost_ends` yourself.
     Near: ask, look, stack

@@ -642,7 +642,7 @@ class Finished:
 
     def __init__(self, path, S=None, name=None, corner=None, whole=False):
         self.path, self.S = pathlib.Path(path), S
-        self.name = name or self.path.stem
+        self.name, self.labelled = name or self.path.stem, bool(name)
         self.made = self.path.stat().st_mtime
         self.array = _image(self.path)
         self.space = _space(self.path)

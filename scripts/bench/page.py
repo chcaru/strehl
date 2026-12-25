@@ -59,10 +59,25 @@ def check_file(path):
                          'and offer that.')
 
 
+# In the words of a question these are refused too. A page's own script has such things in it, so `proof` does not ask for them.
+IN_WORDS = [
+    ('a day', loosen.DATE),
+    ('a position', r"""(?i)\b\d{1,3}(?:\.\d+)?\s*(?:deg(?:rees?)?\b\.?|°)[\s\d.'"]*(?:min(?:utes?)?\b\.?)?[\s\d.'"]*(?:sec(?:onds?)?\b\.?)?\s*"""
+                   r"""(?:north|south|east|west|[nsew])\b"""),
+    ('an address', r"""(?i)\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|edu|gov|info|io|app|dev|eu|uk|us|de|fr|ch|at|it|es|nl)\b(?:/\S*)?"""),
+]
+
+
+def _serial(text):
+    """Words that hold letters or hyphens, and so many figures that they may be a number of a thing."""
+    return [('a number that may be a serial number', w) for w in re.findall(r'[A-Za-z\d]+(?:[-_/][A-Za-z\d]+)*', text)
+            if sum(c.isdigit() for c in w) >= (5 if re.search('[A-Za-z]', w) else 7)]
+
+
 def told(text, S=None):
     """What a text would tell a stranger: [(what, the words)]."""
     text = str(text)
-    got = [('a ' + what, w) for what, w in loosen.private(text, places=False)]
+    got = [(('an ' if what[0] in 'aeiou' else 'a ') + what, w) for what, w in loosen.private(text, places=False)]
     got += [(what, m.group(0)) for what, p in MORE for m in re.finditer(p, text)]
     for part in _folders(S) if S is not None else ():
         got += [('the name of a folder', m.group(0)) for m in re.finditer(re.escape(part), text, re.I)]
@@ -78,9 +93,11 @@ def _folders(S):
 
 
 def check_words(S, **words):
-    """Refuse words that tell a path, a folder, a serial number, a position or a name."""
+    """Refuse words that tell a path, a folder, a day, a serial number, a position in figures, an address, or a name that
+    private.txt holds. A person's name or a place in words is not known here."""
     for where, text in words.items():
-        for what, found in told(text, S)[:1]:
+        more = [(what, m.group(0)) for what, p in IN_WORDS for m in re.finditer(p, str(text))] + _serial(str(text))
+        for what, found in [*told(text, S), *more][:1]:
             raise ValueError(f'{where.replace("_", " ")} holds {what}, "{found}", and a page leaves the house. Nothing was '
                              'written: say it in other words')
 
@@ -229,7 +246,8 @@ def make(S, note, sides, *, places=None, mb=6):
     how = ('Answer in the chat, in your own words.' if kind == 'ask' else
            f'Answer in the chat with one word: {", ".join(letters[:-1])} or {letters[-1]}. Or none.')
     if sides and parts:
-        how += f' The whole ones are {shrink:.1f} times smaller than the picture; the places below them are true pixels, off by at most {loss} of 255 in 99 dots of 100.'
+        how += (f' The whole ones are {shrink:.1f} times smaller than the picture. Enlarge the places below them: they hold true '
+                f'pixels, off by at most {loss} of 255 in 99 dots of 100.')
     elif sides:
         how += f' These are true pixels, off by at most {loss} of 255 in 99 dots of 100.'
     figures = []
@@ -246,6 +264,12 @@ def make(S, note, sides, *, places=None, mb=6):
     if len(page.encode()) > mb * 1e6:
         raise ValueError(f'the page would be {len(page) / 1e6:.1f} MB, more than mb={mb}')
     return page
+
+
+def label(p):
+    """What a page calls a picture beside its letter. A file's name is no label: it may tell a day or an animal."""
+    from .develop import Finished
+    return p.name if not isinstance(p, Finished) or getattr(p, 'labelled', False) else None
 
 
 def place_for(out):

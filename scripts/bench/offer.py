@@ -3,6 +3,7 @@
 An answer travels as text, for the road back from a telephone is a chat. It is kept as it came. What it means is read from it
 anew each time that somebody asks, by `_meant` and `painted.unpack`.
 """
+import copy
 import os
 import pathlib
 import re
@@ -35,7 +36,8 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
     Arguments:
         S (a photograph): from stack(...).
         pictures (a list): names that develop kept, pictures, functions of yours, or finished files (a path). The
-            plain one is added when it is not among them, for it is what the others must beat. Two to eight in all.
+            plain one is added when it is not among them, for it is what the others must beat. Two to eight in all. A file
+            stands on the page under its letter alone, for its name may tell something: ('warmer', path) gives it a word.
         ask (a sentence): a question that one word answers.
         blind (True or False): files called A, B, C in a mixed order. Their names are told with the answer that chooses.
         size (pixels): the long edge of the files. Without it full size.
@@ -57,13 +59,18 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         row
     Gives: a row of asks(S), at once: .files to show to your person, .number, .answers. row.read(text) takes the
         answer in the person's own words; .chosen is the picture that it names, or None while the offer is open.
-        Only a letter or a name that stands alone chooses, "B" or "bright". Any other answer is kept as words, and
-        the offer stays open: ask for the letter. A page's text says the letter in its first line, and may hold a painting: row.mask
-        is then the mask that he painted, for the whole upright master, and row.painted the same in the frame. A painting that
-        the chat has spoiled is called damaged, and gives no mask. .page is the page's path.
+        Only a letter or a name that stands alone chooses, "B" or "bright"; "none" or "none of them" alone settles it without a
+        choice. Any other answer is kept as words, and the offer stays open: ask for the letter. A page's text says the letter
+        in its first line, and whether he painted: row.mask is then the mask that he painted, for the whole upright master,
+        and row.painted the same in the frame; row.mask_on('B') is what he painted while B lay under his finger. A painting that the
+        chat has spoiled is called damaged and gives no mask, and one that did not come at all is asked for; the letter
+        beside it still chooses. .page is the page's path.
     Costs: a file for each picture, which costs what a file of develop costs. A page weighs up to mb=.
-    Cannot: put a capture, a master or a program on a page, nor a path, a folder's name, a serial number or a position: it
-        refuses, and writes nothing. Send it, or change a picture by the answer: that is a step of yours, taken afterwards. Nor prove who
+    Cannot: put a capture, a master or a program on a page: it refuses by what a file holds, and writes nothing. Pictures are
+        drawn anew, so nothing goes along that a file carries beside them. Your words it reads, and refuses a path, a folder's
+        name with figures in it, a day in figures or with its month, seven figures in a row, a word with five figures or more
+        in it, a position in figures, an address, and what private.txt holds. It does not know a person's name, a place in
+        words, or a number spelt out: read your words before they go. Send the page, or change a picture by the answer: that is a step of yours, taken afterwards. Nor prove who
         answered: by= is your word for it. An answer typed under the name that asked is marked as such.
     Not yet:
         shoot: sketches from a few planes. Offer finished pictures.
@@ -106,14 +113,14 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         secrets.SystemRandom().shuffle(sides)
     if out is not None:
         for p in sides:
-            leaf.check_words(S, **{f'the name of the version {p.name!r}': p.name})
+            leaf.check_words(S, **{f'the name of the version {p.name!r}': leaf.label(p) or ''})
     places = _places(frame, at)
     folder = _new(S)
     notes = []
     try:
         for letter, p in zip(LETTERS, sides):
-            safe = re.sub(r'[^\w-]+', '-', p.name).strip('-') or 'picture'
-            file = folder / (f'{letter}.jpg' if blind else f'{letter}-{safe}.jpg')
+            safe = re.sub(r'[^\w-]+', '-', leaf.label(p) or '').strip('-')
+            file = folder / (f'{letter}.jpg' if blind or not safe else f'{letter}-{safe}.jpg')
             if isinstance(p, Finished):
                 _packed(p, file, size)
                 print('\n    '.join([f'{file}: {p.said}', *gone_black(p)]))
@@ -124,7 +131,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
             'blind': bool(blind), 'frame': frame.note(), 'size': list(frame.size), 'paint': paint or None,
             'pictures': [{'letter': q['letter'], 'file': q['file']} for q in notes] if blind else notes}
         if out is not None:
-            _leaf(S, note, [(q, None if blind else p.name, p) for q, p in zip(LETTERS, sides)], places, mb, out)
+            _leaf(S, note, [(q, None if blind else leaf.label(p), p) for q, p in zip(LETTERS, sides)], places, mb, out)
         if blind:
             seal(folder / 'sealed', notes)
         ph.write(folder / 'choice.json', note)
@@ -132,6 +139,9 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         shutil.rmtree(folder, ignore_errors=True)   # an offer that is half there would be answered
         raise
     row = Row(folder, S)
+    bare = [q for q, p in zip(LETTERS, sides) if leaf.label(p) is None]
+    if bare and out is not None and not blind:
+        print(f"  {', '.join(bare)}: the page shows the letter alone, for a file's name does not go out. ('a word', file) names one")
     if added:
         print('  the plain picture was added: it is what the others have to beat')
     print(row)
@@ -139,8 +149,12 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
 
 
 def side(S, p):
-    """A picture out of what an offer was given. A file is looked into before it is opened."""
+    """A picture out of what an offer was given. A file is looked into before it is opened. ('a word', picture) names it."""
     from .develop import Finished, Picture, develop, named
+    if isinstance(p, tuple) and len(p) == 2 and isinstance(p[0], str) and p[0].strip():
+        q = copy.copy(side(S, p[1]))
+        q.name, q.labelled = p[0].strip(), True
+        return q
     if isinstance(p, os.PathLike) or isinstance(p, str) and re.search(r'[\\/]|\.\w{2,5}$', p) and p not in S.state.get('pictures', {}):
         p = pathlib.Path(p)
         leaf.check_file(p)
@@ -188,6 +202,7 @@ def _note(S, folder, kind, question):
 
 def _leaf(S, note, sides, places, mb, out):
     """Write the page of a question. Nothing is on disk before it was read through."""
+    note['page_form'] = painted.FORM                     # from form 2 on the first line says whether he painted
     text = leaf.make(S, note, [(q, name, leaf.pixels(p)) for q, name, p in sides], places=places, mb=mb)
     with open(out, 'x', encoding='utf-8', newline='\n') as f:
         f.write(text)
@@ -201,7 +216,7 @@ def asks(S):
     """Lists every offer and request of a photograph, each with its answer.
 
     When: Did he answer? What did he say last week? What could a new shot still mend?
-    Changes: nothing. An answer that the photograph's history has not got yet goes into it, once the program that keeps
+    Changes: nothing of the photograph. An answer that its history has not got yet goes into it, once the program that keeps
         the history is there. It never asks.
     Group: Beside the calls
     Asked as: answers, open questions, what did he choose, earlier choices, reply, offers, requests, what is still open,
@@ -213,7 +228,7 @@ def asks(S):
         offer(S, ['plain', develop(S, {'shadows': 30})], ask='Are the dark parts better so?', size=600)
         asks(S)[-1]
     Gives: a list, the oldest first; each row as offer or ask gave it. asks(S)[-1].read(text) takes an answer, as it came
-        from the chat. `.open` are the rows without one, `.shots` the open requests: what a new shot could still mend.
+        from the chat. `.open` are the rows that no answer has settled, `.shots` the open requests: what a new shot could still mend.
     Costs: nothing.
     Cannot: hear the answer by itself: somebody hands it in, with read.
     Near: offer, ask, stack
@@ -236,7 +251,7 @@ class Rows(list):
 
     @property
     def open(self):
-        """Those without an answer that settles them."""
+        """Those that no answer has settled."""
         return Rows(r for r in self if r.open)
 
     @property
@@ -254,7 +269,7 @@ class Rows(list):
 
 class Row:
     """One question: `question`, `kind` ('offer' or 'ask'), `files`, `page`, `answers`, `chosen`, `open`, `mask`, `painted`,
-    `number`, `folder`, `read(text)`, `owed()`; `S`, whose it is."""
+    `mask_on(letter)`, `number`, `folder`, `read(text)`, `owed()`; `S`, whose it is."""
 
     _called = 'offer'
 
@@ -322,8 +337,15 @@ class Row:
     @property
     def mask(self):
         """The same in the upright master, as every mask of the bench is; field(S, 'a name', row.mask) keeps it by name."""
+        return self._mask(self._strokes())
+
+    def mask_on(self, letter):
+        """What he painted while version `letter` lay under his finger, as `mask`; None where he painted nothing there."""
+        strokes = [s for s in self._strokes() or () if s[0] or s.on == str(letter).upper()]
+        return self._mask(strokes if any(not s[0] for s in strokes) else None)
+
+    def _mask(self, strokes):
         from .field import Field
-        strokes = self._strokes()
         if strokes is None:
             return None
         frame = ph.Frame(self.S, **self._all['frame'])
@@ -334,10 +356,9 @@ class Row:
         """Take the person's answer, word for word, as the chat brought it. `by` is who gave it. A second answer is kept
         beside the first. A text that a page made for another question is refused."""
         text = str(text)
-        if not text.strip():
-            raise ValueError('an answer has words')
-        note, kind = self._all, self.kind
-        line = _line(text)
+        note, kind, line = self._all, self.kind, _line(text)
+        if not text.strip() or kind == 'ask' and re.fullmatch(r'[\s.>\u2026]*', text[line[3]:] if line else text):
+            raise ValueError('an answer has words, and this is the text of an empty box. Nothing was kept: ask your person again')
         if line and (line[0], line[1]) != (kind, self.number):
             raise ValueError(f'this text answers {"offer" if line[0] == "offer" else "request"} {line[1]}, and this is '
                              f'{"offer" if kind == "offer" else "request"} {self.number}. asks(S) lists them. Nothing was kept')
@@ -348,13 +369,17 @@ class Row:
             entry['damaged'] = str(why)
         except LookupError as why:
             raise LookupError(f'{why}. asks(S) lists the offers. Nothing was kept') from None
+        said = line[2] if line else text.strip()
+        says = re.fullmatch(r'([A-H]?)\W*painted(?:\s+on\s+[A-H](?:\W+(?:and\W+)?[A-H])*)?\W*', said, re.I)
+        said = says[1] if says else said
+        if says and not paint and not entry:
+            entry['lost'] = True
         pictures = [] if kind == 'ask' else unseal(self.folder / 'sealed') if note['blind'] else note['pictures']
         over = note.get('paint') is True
-        meant = None if over and (paint or entry) else _meant(paint[0] if paint else line[2] if line else text, pictures,
-                                                              note.get('blind'))
+        meant = None if over and (paint or entry) else _meant(paint[0] if paint else said, pictures, note.get('blind'))
         if paint:
-            entry['painted'] = {'on': paint[0], 'strokes': len(paint[1])}
-        if kind == 'offer' and not meant and (line[2] if line else text).strip(' .!\n').casefold() == 'none':
+            entry['painted'] = {'on': ' and '.join(sorted({s.on for s in paint[1] if not s[0]})) or paint[0], 'strokes': len(paint[1])}
+        if kind == 'offer' and not meant and ' '.join(said.split()).strip(' .!"\'').casefold() in ('none', 'none of them'):
             entry['none'] = True
         note['answers'].append({'words': text, 'by': by or 'its person', 'taken_by': self.S.author, 'when': _now(),
                                 'chose': meant and meant['name'], 'letter': meant and meant['letter']} | entry)
@@ -364,6 +389,11 @@ class Row:
         if 'damaged' in entry:
             print(f'  DAMAGED: he painted, and the chat changed the text ({entry["damaged"]}). No mask was made. The words are '
                   'kept. Ask him to copy it again, all of it, in one message.')
+        if 'lost' in entry:
+            print('  THE PAINTING IS MISSING: this says that he painted, and only the first lines came. There is no mask. Ask him to '
+                  'copy it again, all of it, in one message.')
+        elif note.get('paint') and note.get('page') and not paint and not entry and line and note.get('page_form', 1) < 2:
+            print('  No painting is in this text. A page of the first form does not say whether he painted: ask him.')
         if self.open and kind == 'offer':
             print('  The words are kept, and the offer stays open: only a letter or a name that stands alone chooses. Ask your '
                   f'person for one of {", ".join(p["letter"] for p in pictures)}.')
@@ -410,7 +440,8 @@ class Row:
             hand = f' (typed by the one who asked, {who})' if who == note['asked_by'] else f' (typed by {who})' if who else ''
             said = [f'That is {a["letter"]}, {a["chose"]}.' if a['chose'] else '',
                     f'Painted on {a["painted"]["on"]}: .mask.' if a.get('painted') else '',
-                    'A painting came damaged: NO MASK.' if a.get('damaged') else '', 'None of them.' if a.get('none') else '']
+                    'A painting came damaged: NO MASK.' if a.get('damaged') else '',
+                    'He painted, and it did not come: NO MASK.' if a.get('lost') else '', 'None of them.' if a.get('none') else '']
             if self.kind == 'offer' and not any((a['chose'], a.get('painted'), a.get('none'))):
                 said.append('WHICH ONE IS OPEN.')
             lines.append(f'  {a["by"]} said, {a["when"]}{hand}: "{_short(a["words"])}" ' + ' '.join(q for q in said if q))
@@ -443,12 +474,12 @@ def _short(words):
 
 
 def _line(text):
-    """The first line of a page's text: (kind, number, what it says there); None where a person typed freely."""
+    """The first line of a page's text: (kind, number, what it says there, where that begins); None where a person typed freely."""
     m = re.match(r'[\W_]*(offer|request)\W*(\d+)[^\S\n]*:[^\S\n]*([^\n]*)', text, re.I)
     if not m:
         return None
     says = re.split(re.escape(painted.BEGIN), m[3])[0]
-    return {'offer': 'offer', 'request': 'ask'}[m[1].lower()], int(m[2]), says.strip()
+    return {'offer': 'offer', 'request': 'ask'}[m[1].lower()], int(m[2]), says.strip(), m.start(3)
 
 
 def _meant(text, pictures, blind):

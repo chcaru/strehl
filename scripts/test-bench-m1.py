@@ -45,6 +45,10 @@ needs_node = unittest.skipUnless(NODE, 'NOT RUN: no Node here')
 needs_browser = unittest.skipUnless(PROGRAM and sync_playwright and EDGE.is_file(), 'NOT RUN: no strehl, playwright or Edge')
 SIZE = 6444, 8412                                       # the frame of a real picture of 54 million pixels
 MARK = 'a1b2c3d4'
+# What a page of the first form writes, word for word: out of the one that a person already has.
+OLD = {'number': 1, 'mark': '7d9afcfb', 'size': [6444, 8412], 'letter': 'Offer 1: C', 'none': 'Offer 1: none\na little darker',
+       'painted': 'Offer 1: C\na little darker\nPAINTED\n05YSN Z7V8E P35Q2 108X0 790GM G770R\nN604M 3M0ET 2QR1A TG76N 9G\nEND OF PAINTING',
+       'strokes': [(False, 29, [(2478.4615, 2173.6615), (2610.6462, 2289.3231), (2808.9231, 2338.8923)]), (False, 29, [(3304.6154, 3330.2769)])]}
 
 
 def quiet(f, *given, **named):
@@ -178,6 +182,18 @@ class APaintedAnswer(unittest.TestCase):
             with self.assertRaises(painted.Damaged):
                 painted.unpack(t, MARK, SIZE)
 
+    def test_a_page_of_the_first_form_is_still_read(self):
+        letter, got = painted.unpack(OLD['painted'], OLD['mark'], OLD['size'])
+        self.assertEqual((letter, [s.on for s in got]), ('C', ['C', 'C']))
+        self.assertLessEqual(painted.apart(painted.drawn(OLD['strokes'], OLD['size']), painted.drawn(got, OLD['size'])), .02)
+        with self.assertRaises(painted.Damaged):
+            painted.unpack(OLD['painted'].replace('2QR1A', '2QR1B'), OLD['mark'], OLD['size'])
+
+    def test_each_stroke_knows_its_version(self):
+        strokes = [painted.Stroke(*s, on) for s, on in zip(self.all['thin strokes'][0], 'BCB')]
+        _, got = painted.unpack(painted.pack(strokes, MARK, 'C', SIZE), MARK, SIZE)
+        self.assertEqual([s.on for s in got], ['B', 'C', 'B'])
+
     def test_a_painting_of_another_offer(self):                                         # D4
         text = self.all['a dot on one eye'][2]
         with self.assertRaisesRegex(LookupError, 'another offer'):
@@ -273,7 +289,9 @@ class WhatLeaves(unittest.TestCase):
         S.entry = S.entry | {'path': 'Q:/shots/2031-04-05_1207-animal'}
         plants = {'C:\\Users\\somebody\\a.tiff': 'path', 'see /home/somebody/x': 'path', '\\\\nas\\shots\\x': 'path', 'DSC01234 is best': 'shot',
                   '2031-04-05_1207-animal': 'folder', 'camera 04471234': 'serial', '48.85837 N, 2.29448 E': 'position', '48° north': 'position',
-                  'https://example.org/x': 'address|path', 'me@example.org': 'address'}
+                  'https://example.org/x': 'address|path', 'me@example.org': 'address',
+                  '2031-04-05': 'day', '5 April 2031': 'day', 'A7X-55-012-34': 'serial', 'lens 55-012-34': 'serial',
+                  '51 deg 28 min north': 'position', 'example.com/x': 'address'}
         before = self.disk()
         for words, what in plants.items():
             for given in (dict(ask=f'Which? {words}'), dict(ask='Which?', paint=f'paint {words}')):
@@ -286,6 +304,8 @@ class WhatLeaves(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, what, msg=words):
                 quiet(bench.offer, S, ['plain', p], ask='Which?', out=self.dir / 'no.html')
         self.assertEqual(self.disk(), before)
+        for words in ('Turned by 8 degrees, or not?', 'At 2400 px, f/8 and 1/125 s: mix-2, or the 54 million pixel one?', 'B. or C, no. 3?'):
+            page.check_words(S, question=words)                                         # and a question is not strangled
         tagged(self.dir / 'tagged.jpg', np.random.default_rng(1).integers(0, 200, (900, 600, 3), np.uint8))
         p = bench.develop(self.S, {'exposure': .3}, name='brighter')
         file = sys.modules['bench.develop'].Finished(self.dir / 'tagged.jpg', S)
@@ -296,6 +316,12 @@ class WhatLeaves(unittest.TestCase):
         for secret in ('somebody', '04471234', '48.85837', 'SerialNumber', 'Exif', str(self.S.folder), 'made_by', STORE.name):
             self.assertNotIn(secret, text)
             self.assertNotIn(secret.encode(), blobs)
+        self.assertEqual(re.findall(r'<figcaption>(.*?)</figcaption>', text), ['A, plain', 'B, brighter', 'C'])       # a file's name stays at home
+        self.assertNotIn('tagged', text)
+        row, said = quiet(bench.offer, S, ['plain', ('the warm one', self.dir / 'tagged.jpg')], ask='Which one?', out=self.dir / 'named.html')
+        self.assertIn('>B, the warm one<', (self.dir / 'named.html').read_text(encoding='utf-8'))        # unless a word is given
+        quiet(row.read, 'the warm one')
+        self.assertEqual(row.chosen, 'the warm one')
         self.assertIn(b'04471234', (self.dir / 'tagged.jpg').read_bytes())              # it was there to be found
 
     def test_the_last_look_finds_what_got_past(self):                                   # C2, C3
@@ -401,6 +427,11 @@ class OneWord(unittest.TestCase):
             self.assertEqual(self.elsewhere()[0]['words'], text)
         quiet(row.read, f'Offer {row.number}: none\ntoo pale, both')
         self.assertEqual((row.chosen, row.open, row.answers[-1].get('none')), (None, False, True))
+        for text in ('None of them', 'none of them.', f'Offer {row.number}: None of them', 'None'):             # the button's own words, typed
+            (self.dir / 'page.html').unlink()
+            other = self.offer()
+            quiet(other.read, text.replace(str(row.number), str(other.number)))
+            self.assertEqual((other.chosen, other.open), (None, False), text)
         with self.assertRaisesRegex(ValueError, 'Nothing was kept'):
             quiet(row.read, f'Offer {row.number + 7}: B')
         self.assertEqual(len(row.answers), 7)
@@ -425,6 +456,47 @@ class OneWord(unittest.TestCase):
             quiet(other.read, painted.pack(strokes, note['mark'], 'B', note['size']))
         self.assertEqual(other.answers, [])
 
+    def test_a_painting_that_did_not_come_is_missed(self):
+        row = self.offer(paint='Where?')
+        note = json.loads((row.folder / 'choice.json').read_text())
+        for text in (f'Offer {row.number}: B, painted', f'Offer {row.number}: B, painted on A and B\nwarmer', 'B, painted'):
+            _, said = quiet(row.read, text, by='Ada')
+            self.assertIn('THE PAINTING IS MISSING', said)
+            self.assertIn('NO MASK', repr(row))
+            self.assertEqual((row.chosen, row.mask, row.answers[-1]['words']), ('bright', None, text))
+        _, said = quiet(row.read, f'Offer {row.number}: B', by='Ada')                    # nothing painted: nothing missed
+        self.assertNotIn('MISSING', said)
+        strokes = [painted.Stroke(False, 20, [(200, 300)], 'A'), painted.Stroke(False, 20, [(400, 600)], 'B')]
+        _, said = quiet(row.read, f'Offer {row.number}: B, painted on A and B\n' + painted.pack(strokes, note['mark'], 'B', note['size']))
+        self.assertIn('Painted on A and B', said)
+        self.assertEqual(row.chosen, 'bright')
+        a, b, both = (np.asarray(m) for m in (row.mask_on('A'), row.mask_on('B'), row.mask))
+        self.assertGreater(min(a[300, 200], b[600, 400]), .9)
+        self.assertEqual((a[600, 400], b[300, 200]), (0, 0))
+        self.assertTrue(np.allclose(np.maximum(a, b), both))
+        self.assertIsNone(row.mask_on('C'))
+
+    def test_the_answer_of_a_page_of_the_first_form(self):
+        folder = self.dir / '0001'
+        folder.mkdir()
+        note = {'format': 1, 'kind': 'offer', 'number': 1, 'mark': OLD['mark'], 'photograph': 'made', 'question': 'Which one?', 'asked_by': 'the asker',
+                'asked': '', 'answers': [], 'blind': False, 'size': OLD['size'], 'paint': 'Where?', 'page': 'old.html',
+                'pictures': [{'letter': q, 'name': n, 'file': 'x', 'key': q, 'made_by': ''} for q, n in zip('ABC', ('plain', 'mix', 'mended'))]}
+        for text, chosen, strokes, open_ in ((OLD['painted'], 'mended', 2, False), (OLD['letter'], 'mended', None, False), (OLD['none'], None, None, False)):
+            (folder / 'choice.json').write_text(json.dumps(note))
+            row = sys.modules['bench.offer'].Row(folder, self.S)
+            _, said = quiet(row.read, text, by='Ada')
+            self.assertEqual((row.chosen, row.open, row.answers[-1]['words']), (chosen, open_, text))
+            self.assertEqual((row.answers[-1].get('painted') or {}).get('strokes'), strokes)
+            self.assertEqual('does not say whether he painted' in said, text == OLD['letter'])
+            if strokes:
+                self.assertGreater(row.painted.sum(), 10000)
+
+    def test_nobody_signs_as_the_person(self):
+        for name in ('its person', 'Its  Person', 'the person', 'person', 'Strehl'):
+            with self.assertRaisesRegex(ValueError, 'a name of your own'):
+                quiet(bench.stack, 'made', author=name)
+
     def test_the_mask_lies_where_it_was_painted_in_a_turned_frame(self):
         try:
             self.S.frame = dict(turn=8, crop=(60, 90, 440, 640), margin=20)
@@ -445,6 +517,10 @@ class OneWord(unittest.TestCase):
         self.assertIn(f'request {row.number}', said)
         self.assertIn('Before the pin moves', said)
         self.assertEqual([r.number for r in rows.shots][-1], row.number)
+        for text in (f'Request {row.number}: ...', f'> Request {row.number}: ...\n>', '...', f'Request {row.number}: \u2026', ' '):
+            with self.assertRaisesRegex(ValueError, 'empty box'):                       # the page's text for an empty box
+                quiet(row.read, text)
+            self.assertEqual((row.open, row.answers), (True, []))
         quiet(row.read, f'Request {row.number}: its own wax')
         self.assertEqual((row.open, self.elsewhere()[0]['words']), (False, f'Request {row.number}: its own wax'))
         with self.assertRaises(TypeError) as why:
@@ -550,7 +626,18 @@ class UnderAThumb(unittest.TestCase):
         self.press('Done')
         tab.locator('#words').fill('warmer, please')
         given = text()
-        self.assertEqual(given.split('\n')[:3], [f'Offer {row.number}: B', 'warmer, please', 'PAINTED'])
+        self.assertEqual(given.split('\n')[:3], [f'Offer {row.number}: B, painted', 'warmer, please', 'PAINTED'])
+        self.press('Back')                                                              # he goes back and takes the other one
+        self.press('A')
+        self.press('Take A')
+        self.assertEqual(text().split('\n')[0], f'Offer {row.number}: A, painted on B')
+        self.assertIn('You painted on B', tab.locator('#taken').inner_text())
+        _, letters = text(), {s.on for s in painted.unpack(text())[1]}
+        self.assertEqual(letters, {'B'})
+        self.press('Back')
+        self.press('B')
+        self.press('Take B')
+        self.assertEqual(text(), given)
         quiet(row.read, chat(given, 'quoted'), by='Ada')
         was = painted.drawn(strokes, self.S.size)
         off = painted.apart(was, row.painted)
@@ -580,6 +667,26 @@ class UnderAThumb(unittest.TestCase):
             self.assertLessEqual(tab.evaluate('document.documentElement.scrollWidth'), 390)
         tab.evaluate("document.querySelectorAll('button').forEach(b => { b.style.minHeight = b.style.height = '30px'; })")
         self.assertGreater(tab.evaluate(small), 0)                                      # it can fail
+
+    def test_on_its_side(self):
+        row, _ = quiet(bench.offer, self.S, ['plain', *[bench.develop(self.S, {'exposure': .2 * k}, name=f'w{k}') for k in range(1, 5)]],
+                       ask='Which one do you like best of all of these five versions?', out=self.dir / 'side.html', paint='Where?')
+        tab = self.open(row)
+        try:
+            tab.set_viewport_size({'width': 760, 'height': 340})
+            tab.wait_for_timeout(200)
+            outside = '''() => [...document.querySelectorAll('button')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect())
+                .filter(r => r.width < 44 || r.height < 44 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1).length'''
+            for press in (None, 'Take A', 'Paint', 'Done'):
+                if press:
+                    self.press(press)
+                self.assertEqual(tab.evaluate(outside), 0, press)
+                if press in (None, 'Paint'):
+                    box = tab.locator('#c').bounding_box()
+                    self.assertGreater(box['height'], 330)
+                    self.assertGreater(box['width'], 440)
+        finally:
+            tab.set_viewport_size({'width': 390, 'height': 760})
 
     def test_one_laid_over_the_other(self):
         row, _ = quiet(bench.offer, self.S, ['plain', bench.develop(self.S, {'exposure': 1.5}, name='bright')], ask='Where do you want the light?',
@@ -692,7 +799,8 @@ class BeforeTheLongCapture(unittest.TestCase):
     def test_an_end_that_melts(self):                                                   # A2
         whole = animal()
         near = lambda p: any(abs(x / 16 - 344) < 25 and 95 - 25 < y / 16 < 160 + 25 for x, y, *_ in p.lost_ends)
-        self.assertFalse(near(PEEK.Peek('drawn', darkened(whole, (330, 95, 396, 160), .1))))    # nearly two stops: it stands off
+        self.assertFalse(near(PEEK.Peek('drawn', whole)))
+        self.assertFalse(near(PEEK.Peek('drawn', darkened(whole, (330, 95, 396, 160), .5))))    # one stop darker than the leg: no question
         for f in (.006, .012):
             p = PEEK.Peek('drawn', darkened(whole, (330, 95, 396, 160), f))              # the end of the right front leg
             self.assertTrue(near(p), (f, p.lost_ends))

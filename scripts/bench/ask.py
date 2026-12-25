@@ -23,6 +23,7 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
         what (a sentence): what you want to know, or to have done, in your person's own words.
         at (x, y, or a list of up to four): where, in pixels of the upright master. The page rings it.
         shows (a picture, or a list): what lies beside the request: names, pictures or finished files, all in S.frame.
+            A file stands there under its letter alone; ('the left eye', path) gives it a word.
         buys (a sentence): what the picture gains by it.
         costs (a sentence): what it takes of him: time, a risk to the animal.
         test (a sentence): what would settle it: 'its own wax, or dirt?'
@@ -35,7 +36,7 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
         row.read('wax. leave it', by='its person')
         row
     Gives: a row of asks(S), as offer gives one: .question, .answers, .open. row.read(text) takes the answer, and any words
-        settle it. asks(S) ends with the requests that are still open, before the pin moves.
+        settle it; the "..." of an empty box is none, and is refused. asks(S) ends with the requests that are still open, before the pin moves.
     Costs: a sentence; with shows= a file for each picture.
     Cannot: move a camera, a lamp, a plug or a stage, or start a capture: it writes a request, and a hand answers it. Send
         it. Know that the answer is true: it is kept as given, with who said it.
@@ -50,7 +51,9 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
     if out is not None:
         out = leaf.place_for(out)
         leaf.check_words(S, the_request=what, **said)
-    given = [shows] if isinstance(shows, (str, Picture, Finished, ph.pathlib.PurePath)) or callable(shows) else list(shows)
+    one = isinstance(shows, (str, Picture, Finished, ph.pathlib.PurePath)) or callable(shows) or \
+        isinstance(shows, tuple) and len(shows) == 2 and isinstance(shows[0], str) and isinstance(shows[1], ph.pathlib.PurePath)
+    given = [shows] if one else list(shows)
     sides = [side(S, p) for p in given]
     if len(sides) > len(LETTERS):
         raise ValueError(f'{len(sides)} pictures beside one request: at most {len(LETTERS)}')
@@ -59,7 +62,7 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
         if isinstance(p, Finished) and (p.wide, p.high) != tuple(frame.size):
             raise ValueError(f'{p.name} is {p.wide} x {p.high} and the frame here is {frame.size[0]} x {frame.size[1]}')
         if out is not None:
-            leaf.check_words(S, **{f'the name of the picture {p.name!r}': p.name})
+            leaf.check_words(S, **{f'the name of the picture {p.name!r}': leaf.label(p) or ''})
     places = _places(frame, at)
     folder, notes = _new(S), []
     try:
@@ -73,7 +76,7 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
         if out is not None:
             words = ' '.join([str(what).strip(), *(f'{head} {said[k]}' for k, head in (
                 ('settles_it', ''), ('buys', 'It gives:'), ('costs', 'It takes:'), ('otherwise', 'Without an answer:')) if k in said)])
-            _leaf(S, note | {'question': ' '.join(words.split())}, [(q, p.name, p) for q, p in zip(LETTERS, sides)], places, mb, out)
+            _leaf(S, note | {'question': ' '.join(words.split())}, [(q, leaf.label(p), p) for q, p in zip(LETTERS, sides)], places, mb, out)
             note['page'] = str(out)
         ph.write(folder / 'choice.json', note)
     except BaseException:

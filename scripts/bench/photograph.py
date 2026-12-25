@@ -195,6 +195,8 @@ class Stack:
     def __init__(self, name, entry, author=None):
         self.name, self.entry = name, entry
         self.author = author or os.environ.get('BENCH_AUTHOR') or 'agent'
+        if ' '.join(str(self.author).split()).casefold() in ('person', 'the person', 'its person', 'my person', 'strehl'):
+            raise ValueError(f'{self.author!r} is how the bench speaks of somebody else: sign with a name of your own')
         self.folder = home() / 'photographs' / name
         self.folder.mkdir(parents=True, exist_ok=True)
         self.renders = _masters(entry.get('renders', []))

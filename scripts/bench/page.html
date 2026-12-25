@@ -35,6 +35,16 @@ button:disabled{color:#5c5f62}
 #sheet p{color:#dad7d0}
 textarea{display:block;width:calc(100% - 24px);margin:4px 12px 10px;border:1px solid #5c5f62;background:#17191b;color:#dad7d0;padding:8px;font:16px/1.4 system-ui,sans-serif;resize:none}
 #text{font:13px/1.45 ui-monospace,monospace;flex:1;min-height:120px;white-space:pre;overflow:auto}
+/* On its side a telephone has room beside the picture, not below it. */
+@media (orientation:landscape) and (max-height:520px){
+.live #app{padding-left:calc(100% - 300px);overflow:auto}
+.live #view{position:absolute;left:0;top:0;bottom:0;width:calc(100% - 300px);border:0;border-right:1px solid #35383b}
+.live #app h1{font-size:15px;padding:6px 10px 0}
+.live #app p{font-size:13px;line-height:1.3;padding:2px 10px 4px}
+#sheet textarea{margin:2px 10px 4px;width:calc(100% - 20px);padding:5px 8px;height:38px}
+#sheet #text{min-height:38px}
+#sheet .row,#sheet h1,#sheet p{flex:none}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -88,13 +98,13 @@ function crc(bytes) {
   return ~c >>> 0;
 }
 function pack(strokes, mark, letter, size) {
-  const out = [1], put = n => { while (n > 127) { out.push(n & 127 | 128); n = Math.floor(n / 128); } out.push(n); };
+  const out = [2], put = n => { while (n > 127) { out.push(n & 127 | 128); n = Math.floor(n / 128); } out.push(n); };
   const signed = n => put(n >= 0 ? 2 * n : -2 * n - 1);
   for (let i = 0; i < 8; i += 2) out.push(parseInt(mark.slice(i, i + 2), 16));
   out.push(letter.charCodeAt(0)); put(size[0]); put(size[1]); put(strokes.length);
   for (const s of strokes) {
     const r = radius(s.k), q = thinned(s.points, r / SLACK).map(p => p.map(v => Math.floor(v * GRID / r + .5)));
-    put(2 * s.k + (s.rub ? 1 : 0)); put(q.length);
+    put(2 * s.k + (s.rub ? 1 : 0)); put((s.on || letter).charCodeAt(0) - 65); put(q.length);
     let x = 0, y = 0;
     for (const p of q) { signed(p[0] - x); signed(p[1] - y); [x, y] = p; }
   }
@@ -205,7 +215,7 @@ function start(D) {
     down.set(e.pointerId, at(e));
     if (down.size === 1) {
       moved = quiet = false;
-      if (mode === 'paint') { line = { rub, k: rung(), points: [onto(at(e))] }; draw(); }
+      if (mode === 'paint') { line = { rub, k: rung(), on: letterOf(), points: [onto(at(e))] }; draw(); }
       else if (D.sides.length > 1 && !over) timer = setTimeout(() => { held = true; draw(); }, 350);
     } else {
       /* a second finger: it is a pinch. A line of a few points was no line. */
@@ -273,17 +283,20 @@ function start(D) {
   }
 
   /* ---- the answer ---- */
+  /* He may paint on one version, go back and take another: the text says on which each stroke was made. */
+  const where = () => [...new Set(strokes.filter(t => !t.rub).map(t => t.on))].sort();
+  const onWhich = () => { const w = where(); return w.length && (w.length > 1 || w[0] !== D.sides[taken].letter) ? ' on ' + w.join(' and ') : ''; };
   const letterOf = () => over ? D.sides[1].letter : D.sides.length ? D.sides[now].letter : 'A';
   function answer() {
     const own = $('words').value.trim(), out = [];
-    out.push((D.kind === 'ask' ? 'Request ' : 'Offer ') + D.number + ': ' + (taken === 'none' ? 'none' : taken === 'over' ? (strokes.length ? 'painted' : 'nothing painted') : taken === 'ask' ? own || (strokes.length ? 'painted' : '...') : D.sides[taken].letter));
+    out.push((D.kind === 'ask' ? 'Request ' : 'Offer ') + D.number + ': ' + (taken === 'none' ? 'none' : taken === 'over' ? (strokes.length ? 'painted' : 'nothing painted') : taken === 'ask' ? own || (strokes.length ? 'painted' : '...') : D.sides[taken].letter + (strokes.length ? ', painted' + onWhich() : '')));
     if (own && taken !== 'ask') out.push(own);
     if (strokes.length && taken !== 'none') out.push(pack(strokes, D.mark, letterOf(), D.size));
     return out.join('\n');
   }
   function open() {
     $('sheet').className = 'open';
-    $('taken').textContent = taken === 'none' ? 'None of them' : taken === 'over' ? (strokes.length ? 'Painted' : 'Nothing is painted yet') : taken === 'ask' ? D.question : 'You take ' + D.sides[taken].letter + (D.sides[taken].name ? ', ' + D.sides[taken].name : '');
+    $('taken').textContent = taken === 'none' ? 'None of them' : taken === 'over' ? (strokes.length ? 'Painted' : 'Nothing is painted yet') : taken === 'ask' ? D.question : 'You take ' + D.sides[taken].letter + (D.sides[taken].name ? ', ' + D.sides[taken].name : '') + (strokes.length && onWhich() ? '. You painted' + onWhich() : '');
     $('second').textContent = D.paint && !over && taken !== 'none' ? D.paint : '';
     $('second').hidden = !$('second').textContent;
     $('more').textContent = '';
@@ -295,7 +308,7 @@ function start(D) {
   const say = () => {
     $('text').value = answer();
     const long = $('text').value.length;
-    $('copyit').textContent = strokes.length && taken !== 'none' ? 'Copy all of this into the chat, in one message (' + long + ' signs).' : 'Copy this into the chat, or type it.';
+    $('copyit').textContent = strokes.length && taken !== 'none' ? 'Copy all of this into the chat, in one message (' + long + ' signs).' : taken === 'ask' && !$('words').value.trim() ? 'Write your answer in the box above, then copy this.' : 'Copy this into the chat, or type it.';
   };
   $('words').addEventListener('input', say);
   const copy = button('send', 'Copy', async () => {
