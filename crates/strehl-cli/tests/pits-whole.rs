@@ -5,6 +5,10 @@
 //! The whole render reads its shots twice; `strehl window` reads twice what one
 //! render kept of them. Both must make the same light. The record is
 //! `experiments/quality-fixes-2026-12-18/qf-pitfit-whole.md`.
+//!
+//! The same stacks carry `strehl window --finish`: a kept window, finished, must be
+//! the whole render's linear master at its place
+//! (`experiments/agent-toolbox-build/s1/window-finish.md`).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -779,4 +783,217 @@ fn the_edge_switch_does_nothing_without_a_shorter_exposure() {
     let ([mended, _], ..) = joined(&stack, "long");
     assert!(today == mended && today == alone);
     assert!(today.iter().any(|v| *v > 0.0));
+}
+
+// ---- a window carried to the finished picture ------------------------------
+
+/// `strehl window --finish` over a kept window: what it said, its record, and its
+/// linear master, `[height][width][3]` in a row.
+fn finished(
+    stack: &Stack,
+    name: &str,
+    kept: &Path,
+    args: &[&str],
+) -> Result<(Vec<f32>, Value), String> {
+    let out = stack.root.join(name);
+    let (from, to) = (kept.to_string_lossy(), out.to_string_lossy().into_owned());
+    let line = [
+        "window",
+        &from,
+        "--on",
+        "processor",
+        "--finish",
+        "--out",
+        &to,
+    ];
+    let (well, said) = run(&stack.root, &[], &[&line[..], args].concat());
+    if !well {
+        return Err(said);
+    }
+    let told: Value =
+        serde_json::from_slice(&std::fs::read(out.join("fold.json")).unwrap()).unwrap();
+    let mut told = match &told["finished"] {
+        Value::Null => told["processor"]["finished"].clone(),
+        given => given.clone(),
+    };
+    told["said"] = json!(said);
+    let file = out.join(told["file"].as_str().unwrap());
+    Ok((master(&file), told))
+}
+
+/// The samples of a linear master: one TIFF of 32-bit numbers, its strips in order.
+fn master(path: &Path) -> Vec<f32> {
+    strehl_edit::load_tiff(path).unwrap().pixels
+}
+
+/// A made stack with glints and shorter exposures, too small for the restoration to
+/// measure it: the glint layer, the colour's smoothing, white balance and matrix.
+/// Finished from the light the whole render merged, the window is its master to the
+/// bit; and no longer with one switch of the layer changed, or another subject's level.
+#[test]
+fn a_finished_window_is_the_whole_renders_master() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("finish", w, h, Shots::SHORT);
+    let (kept, said) = stack.render("whole", &format!("0,0,{w},{h}"), &[]);
+    assert!(said.contains("its finish.json is written"), "{said}");
+    let whole = master(&stack.root.join("whole/master.tiff"));
+    let light = kept.join("whole.f32").to_string_lossy().into_owned();
+    let as_whole = ["--as-filled", "--light", &light];
+    let (mine, told) = finished(&stack, "same", &kept, &as_whole).unwrap();
+    assert_eq!(mine.len(), 3 * w * h);
+    let (differ, most) = apart(mine.iter(), whole.iter());
+    println!("as the whole: {differ} differ, {most}; {told}");
+    assert_eq!(differ, 0, "{most}");
+    assert_eq!(told["layer"], true);
+    // The fold's own light is the whole's here too, for the window is the picture.
+    let (folded, _) = finished(&stack, "folded", &kept, &["--as-filled"]).unwrap();
+    assert_eq!(apart(folded.iter(), whole.iter()).0, 0);
+
+    // It can fail.
+    let other = |name: &str, args: &[&str]| {
+        let (it, _) = finished(&stack, name, &kept, &[&as_whole[..], args].concat()).unwrap();
+        let (differ, most) = apart(it.iter(), whole.iter());
+        println!(
+            "{name}: {differ} differ, by {:.1} of 65535 at most",
+            65535.0 * most
+        );
+        differ
+    };
+    assert!(other("radius", &["--set", "STREHL_GLINT_LAYER_RADIUS=8"]) > 0);
+    let record = std::fs::read_to_string(kept.join("finish.json")).unwrap();
+    let mut changed: Value = serde_json::from_str(&record).unwrap();
+    changed["subject"] = json!(40.0 * changed["subject"].as_f64().unwrap());
+    let file = stack.root.join("changed.json");
+    std::fs::write(&file, changed.to_string()).unwrap();
+    assert!(other("subject", &["--measured", &file.to_string_lossy()]) > 0);
+
+    // Refused in words: a record changed on disk, one that is gone, a short array, a
+    // switch of the measurement, and one of the layer without the finish.
+    let short = stack.root.join("short.f32");
+    std::fs::write(&short, [0u8; 64]).unwrap();
+    let refused = |args: &[&str], says: &str| {
+        let said = finished(&stack, "refused", &kept, args).unwrap_err();
+        assert!(said.contains(says), "{says}: {said}");
+    };
+    refused(&["--light", &short.to_string_lossy()], "64 bytes");
+    refused(&["--set", "STREHL_DETAIL=crisp"], "--finish --alone");
+    refused(&["--alone", "--light", &light], "half-stacks");
+    std::fs::write(
+        kept.join("finish.json"),
+        record.replacen("stops", "stopz", 1),
+    )
+    .unwrap();
+    refused(&[], "not as the render wrote it");
+    std::fs::remove_file(kept.join("finish.json")).unwrap();
+    refused(&[], "holds no finish.json");
+    let (from, to) = (kept.to_string_lossy(), stack.root.join("no"));
+    let line = ["window", &from, "--out", &to.to_string_lossy(), "--set"];
+    let ring = "STREHL_GLINT_LAYER_RING=layer";
+    let (well, said) = run(&stack.root, &[], &[&line[..], &[ring]].concat());
+    assert!(!well && said.contains("add --finish"), "{said}");
+}
+
+/// A render that fills a window writes the same files as one that does not.
+#[test]
+fn keeping_a_window_changes_no_byte_of_the_render() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("finish-off", w, h, Shots::SHORT);
+    stack.render("with", &format!("0,0,{w},{h}"), &[]);
+    let map = stack.map.to_string_lossy().into_owned();
+    let out = stack.root.join("without");
+    std::fs::create_dir_all(&out).unwrap();
+    let path = |p: &Path| p.to_string_lossy().into_owned();
+    let (dir, photo, linear) = (
+        path(&stack.dir),
+        path(&out.join("photo.tiff")),
+        path(&out.join("master.tiff")),
+    );
+    let mut switches = RECIPE.to_vec();
+    switches.push(("STREHL_WARPMAP", &map));
+    let line = [
+        "stack", &dir, "--merge", "pyramid", "--srgb", "--out", &photo,
+    ];
+    let line = [&line[..], &["--linear-master", &linear]].concat();
+    let (well, said) = run(&stack.root, &switches, &line);
+    assert!(well && !said.contains("finish.json"), "{said}");
+    for name in ["photo.tiff", "master.tiff"] {
+        let read = |of: &str| std::fs::read(stack.root.join(of).join(name)).unwrap();
+        assert!(read("with") == read("without"), "{name}");
+    }
+}
+
+/// A window inside a larger picture, with the restoration measured: at the place it
+/// is the whole render's master to the bit, given the light the whole merged there and
+/// what the whole measured. Prints how far in from the border the last difference lies.
+/// By hand, for the shots are 1.6 GB: `PITS_WHOLE_PROGRAM` naming a release build.
+#[test]
+#[ignore = "by hand: 1.6 GB of made shots and more"]
+fn a_finished_window_inside_the_picture_is_the_master_there() {
+    let (w, h) = (2816, 2560);
+    let stack = Stack::made("finish-inside", w, h, Shots::PLAIN);
+    let place = "1376,1000,320,320";
+    // Made light has no lens, so its limit of detail is given.
+    let cutoff = ("STREHL_OPTICAL_RESTORE_CUTOFF", "0.68,0.76,0.88");
+    let (kept, said) = stack.render("whole", place, &[cutoff]);
+    assert!(said.contains("optical restore : ON"), "{said}");
+    let head: Value =
+        serde_json::from_slice(&std::fs::read(kept.join("window.json")).unwrap()).unwrap();
+    let rect: [usize; 4] = std::array::from_fn(|i| 2 * head["rect"][i].as_u64().unwrap() as usize);
+    let [x0, y0, ww, wh] = rect;
+    assert!(x0 > 0 && x0 + ww < w && y0 + wh < h, "{rect:?}");
+    let all = master(&stack.root.join("whole/master.tiff"));
+    let whole: Vec<f32> = (y0..y0 + wh)
+        .flat_map(|y| all[3 * (y * w + x0)..3 * (y * w + x0 + ww)].to_vec())
+        .collect();
+    let light = kept.join("whole.f32").to_string_lossy().into_owned();
+    // The deepest difference from a cut edge, in master px, and what the place holds.
+    // The picture's own edge is no cut: above, the window goes on to it.
+    assert_eq!(y0, 0);
+    let against = |name: &str, args: &[&str], from: usize| -> (usize, usize, f32) {
+        let (it, _) = finished(&stack, name, &kept, args).unwrap();
+        let differs = |i: &usize| it[*i].to_bits() != whole[*i].to_bits();
+        let depth = |i: usize| {
+            let (x, y) = (i / 3 % ww, i / 3 / ww);
+            x.min(ww - 1 - x).min(wh - 1 - y)
+        };
+        let deepest = (0..it.len()).filter(differs).map(depth).max();
+        let inside = |i: &usize| depth(*i) >= from;
+        let there: Vec<usize> = (0..it.len()).filter(inside).collect();
+        let n = there.iter().filter(|i| differs(i)).count();
+        let most = there.iter().map(|i| (it[*i] - whole[*i]).abs());
+        let most = 65535.0 * most.fold(0.0, f32::max);
+        println!("{name}: deepest {deepest:?}; from {from} px on {n} differ, by {most} of 65535");
+        (deepest.unwrap_or(0), n, most)
+    };
+    let as_whole = ["--as-filled", "--light", &light];
+    let (_, n, _) = against("same", &as_whole, 256);
+    assert_eq!(n, 0);
+    // The window's own fold: a cut edge spoils it farther in than it spoils the finish.
+    let (_, _, most) = against("folded", &["--as-filled"], 896);
+    assert!(most < 1.0, "{most}");
+    let with = |args: &[&'static str]| [&as_whole[..], args].concat();
+    assert!(
+        against(
+            "radius",
+            &with(&["--set", "STREHL_GLINT_LAYER_RADIUS=8"]),
+            256
+        )
+        .1 > 0
+    );
+    let mut record: Value =
+        serde_json::from_slice(&std::fs::read(kept.join("finish.json")).unwrap()).unwrap();
+    let kernels = &mut record["restoration"]["Kernels"];
+    let red = kernels[0].take();
+    kernels[0] = kernels[2].take();
+    kernels[2] = red;
+    let file = stack.root.join("swapped.json");
+    std::fs::write(&file, record.to_string()).unwrap();
+    let file = file.to_string_lossy().into_owned();
+    let swapped = [&as_whole[..], &["--measured", &file]].concat();
+    assert!(against("swapped", &swapped, 256).1 > 0);
+    // Measured on the window alone: near, and not the same.
+    let cutoff = format!("{}={}", cutoff.0, cutoff.1);
+    let alone = ["--as-filled", "--alone", "--set", &cutoff];
+    let (_, n, _) = against("alone", &alone, 896);
+    assert!(n > 0);
 }

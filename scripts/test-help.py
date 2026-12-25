@@ -109,14 +109,16 @@ PHRASES = (
         'can you see the edge of my mask': 'seam', 'does the patch show a border': 'seam',
         'is there a line where the repair begins': 'seam',
         'blind test of two versions': 'blind', 'would anybody prefer mine': 'blind',
-        'let a judge choose without knowing': 'blind'},
+        'let a judge choose without knowing': 'blind',
+        'what will this merge look like after the restoration': 'finish',
+        'try a switch of the glint layer at one place': 'finish'},
      ('water the plants', 'how old is the moon')))
 
 
 HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'), ('by_size', 'BySize'), ('replay', 'Sizes'),
     ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
-    ('measure', 'Seam'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'))]
+    ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'))]
 
 
 def said(what, **more):
@@ -504,7 +506,9 @@ class Binds(unittest.TestCase):
     @unittest.skipUnless((H.ROOT / H.REGISTER).is_file(), 'this copy lacks the register of switches')
     def test_the_engine_refuses_a_switch_and_the_reader_learns_why(self):    # (b)
         for name, value, words in (('STREHL_SITE_HITS', 'reject', 'settled before a window is kept'),
-                                   ('STREHL_RESTORE_GLINTS', 'guard', 'acts after the merge, and'),
+                                   ('STREHL_RESTORE_GLINTS', 'guard', r'acts after the merge\. finish\(w, '),
+                                   ('STREHL_DETAIL', 'crisp', 'with alone=True'),
+                                   ('STREHL_TONE_GROUND', 'key', 'acts after the merge, and'),
                                    ('STREHL_NONSENSE', '1', 'the engine has no such switch')):
             with self.assertRaises(RuntimeError) as why:
                 bench.fold(self.w, {name: value})
@@ -546,7 +550,7 @@ class Binds(unittest.TestCase):
                 if name != 'help':
                     self.assertRegex(changes, r'\b(It|it) never asks\b')
                 if name in ('window', 'fold', 'made_stack', 'stack', 'look', 'renders', 'field', 'develop', 'offer',
-                            'refused', 'written_by', 'why', 'along', 'lost', 'by_size', 'replay', 'texture', 'foreign',
+                            'refused', 'written_by', 'why', 'along', 'lost', 'by_size', 'replay', 'finish', 'texture', 'foreign',
                             'noise_in', 'seam', 'blind', 'peek', 'ask'):
                     more = bench.fold(self.w, on='processor') if name == 'fold' else did[-1][2] if name == 'develop' else gave
                     things = [more, *(more.rows[:1] if name == 'renders' else [sys.modules['bench.hunt'].Hunt] if name == 'look' else [])]

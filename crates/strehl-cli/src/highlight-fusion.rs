@@ -5414,6 +5414,9 @@ fn handover_note(s: &Stats) -> String {
 /// the gather to mark those sites; it is not built, and no stack in hand
 /// leaves a pinned plane unfused under GH1.
 pub(crate) fn ceiling_factor() -> Option<f32> {
+    if let Some((factor, _)) = &*handed() {
+        return *factor;
+    }
     let mut s = stats().lock().unwrap_or_else(|e| e.into_inner());
     let k = s
         .fused
@@ -5446,6 +5449,19 @@ pub(crate) fn ceiling_factor() -> Option<f32> {
     (!guarded).then_some(k)
 }
 
+/// The factor and the ceilings of the whole render, handed over for a kept window
+/// (`strehl window --finish`), which fuses nothing itself.
+type Handed = Option<(Option<f32>, Vec<f32>)>;
+
+fn handed() -> std::sync::MutexGuard<'static, Handed> {
+    static HANDED: Mutex<Handed> = Mutex::new(None);
+    HANDED.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+pub(crate) fn hand_ceilings(ceilings: Handed) {
+    *handed() = ceilings;
+}
+
 /// The fused data's ceilings over the base exposure's full scale, one per
 /// exposure the fusion stacked, ascending: 1 (the base), then where each
 /// rung pins (the companion's own exposure, then each shorter ladder rung),
@@ -5459,6 +5475,9 @@ pub(crate) fn ceiling_factor() -> Option<f32> {
 /// restoration's clipping tests read, so a base that clips part of the body
 /// is not taken for clipped where a shorter exposure measured it (E1).
 pub(crate) fn fused_ceilings() -> Vec<f32> {
+    if let Some((_, ceilings)) = &*handed() {
+        return ceilings.clone();
+    }
     ceilings_of(&stats().lock().unwrap_or_else(|e| e.into_inner()))
 }
 
@@ -5480,6 +5499,9 @@ fn ceilings_of(s: &Stats) -> Vec<f32> {
 /// were refused and all 200 tiles were refused near clipping (MEASURED,
 /// `experiments/fixes2-2026-12-09/overexpose.md`).
 pub(crate) fn fused_ceilings_by_frame() -> (Vec<f32>, Vec<usize>) {
+    if let Some((_, ceilings)) = &*handed() {
+        return (ceilings.clone(), Vec::new());
+    }
     let s = stats().lock().unwrap_or_else(|e| e.into_inner());
     let refs = order().lock().unwrap_or_else(|e| e.into_inner());
     let blocked = blocked_frames(&s, &refs);

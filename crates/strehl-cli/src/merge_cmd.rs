@@ -8219,6 +8219,22 @@ fn glint_layer_add(
     });
 }
 
+/// What this render does between its fold and its master that a kept window cannot
+/// repeat (`strehl window --finish`).
+fn finish_beyond_a_window(opts: &MergeOptions) -> Result<Option<&'static str>> {
+    Ok(if !opts.demosaic {
+        Some("a picture of half size, without --demosaic")
+    } else if crate::guide_tone::mode()? != crate::guide_tone::Mode::Off {
+        Some("guide tone (STREHL_GUIDE_TONE)")
+    } else if strehl_core::restore::gain_cap_from_env().is_some() {
+        Some("the gather's restoration (STREHL_RESTORE)")
+    } else if optical_restore::chroma_measured()? {
+        Some("the measured chroma filter (STREHL_CHROMA_FILTER=measured)")
+    } else {
+        None
+    })
+}
+
 /// `STREHL_FRAME_PARITY` (experiment-only): whether frame `index` is folded.
 fn frame_parity_keeps(index: usize) -> Result<bool> {
     let Ok(parity) = std::env::var("STREHL_FRAME_PARITY") else {
@@ -12563,6 +12579,14 @@ fn run_pyramid_prepared_with_sensor(
         opts.linear_master.as_deref(),
         repairs.applied_recipe(),
     )?;
+    window::leave(&window::Shot {
+        wb,
+        matrix: xyz_to_cam.as_ref(),
+        exposure,
+        space: opts.space,
+        beyond: finish_beyond_a_window(opts)?,
+        noise: &noise,
+    });
     #[cfg(feature = "temporal-energy")]
     if temporal_active {
         temporal_cpu::write_receipt(

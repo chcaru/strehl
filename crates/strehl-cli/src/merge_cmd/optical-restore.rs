@@ -1095,19 +1095,89 @@ struct State {
     /// Lane restore-gear's probe (`gear_probe::PROBE_ENV`): what the planner
     /// knew of each planned tile, by its corner. Empty unless probing.
     probe_meta: std::collections::HashMap<(usize, usize), gear_probe::Meta>,
+    /// A kept window's restoration: what stands in for the measurement.
+    given: Option<Outcome>,
+}
+
+/// The kernels for red, green and blue ([`restore`] designs them on the whole
+/// picture), as a kept window's record holds them (`window`).
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub(super) struct KernelSet(pub [Taps; 3]);
+
+/// One of them: `(2 radius + 1)^2` numbers, row by row.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub(super) struct Taps {
+    pub radius: usize,
+    pub taps: Vec<f32>,
+}
+
+/// What the restoration came to, and what a kept window hands [`restore`] in place
+/// of its measurement.
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
+pub(super) enum Outcome {
+    /// It was not switched on.
+    #[default]
+    Off,
+    /// It could not measure the stack, and the picture was written unrestored.
+    NotApplied,
+    Kernels(KernelSet),
+}
+
+/// What the restoration of this pass came to, while a window waits for it.
+static OUTCOME: Mutex<Outcome> = Mutex::new(Outcome::Off);
+
+fn note_outcome(outcome: impl FnOnce() -> Outcome) {
+    if window::noting() {
+        *OUTCOME.lock().unwrap_or_else(|e| e.into_inner()) = outcome();
+    }
+}
+
+pub(super) fn take_outcome() -> Outcome {
+    std::mem::take(&mut *OUTCOME.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+fn note_kernels(kernels: &[core::Kernel]) {
+    note_outcome(|| {
+        let taps = |k: &core::Kernel| Taps {
+            radius: k.radius,
+            taps: k.taps.clone(),
+        };
+        Outcome::Kernels(KernelSet(std::array::from_fn(|c| taps(&kernels[c]))))
+    });
+}
+
+/// Switch the restoration on for a kept window: with `given`, [`restore`] measures
+/// nothing; without, it measures on what is handed over as in a render, and an
+/// error is the window's.
+pub(super) fn activate_for_window(noise: [(f32, f32); 3], given: Option<Outcome>) -> Active {
+    // Written unrestored, as the render that could not measure it wrote it.
+    let unrestored = matches!(given, Some(Outcome::NotApplied));
+    DEFAULTED.store(unrestored, std::sync::atomic::Ordering::Relaxed);
+    *state() = Some(State {
+        noise: Some(noise),
+        given,
+        ..State::default()
+    });
+    Active
 }
 
 /// Record the fold's injected noise model, for [`NOISE_GATE_ENV`]. Nothing
 /// unless restoration is on.
 pub(super) fn set_noise(model: &strehl_core::noise::NoiseModel) {
-    use strehl_core::CfaPlane;
     let mut guard = state();
     let Some(st) = guard.as_mut() else { return };
+    st.noise = Some(noise_of(model));
+}
+
+/// The noise gate's numbers of `model`: per output channel R, G, B, `(gain DN/e,
+/// read floor DN)`.
+pub(super) fn noise_of(model: &strehl_core::noise::NoiseModel) -> [(f32, f32); 3] {
+    use strehl_core::CfaPlane;
     let of = |p: CfaPlane| {
         let n = model.plane(p);
         (n.gain_dn_per_e, n.read_floor_dn())
     };
-    st.noise = Some([of(CfaPlane::R), of(CfaPlane::G1), of(CfaPlane::B)]);
+    [of(CfaPlane::R), of(CfaPlane::G1), of(CfaPlane::B)]
 }
 
 /// What a stored cutoff fit is keyed on, read when the render starts.
@@ -2343,6 +2413,36 @@ pub(super) fn restore(
     let st = state()
         .take()
         .context("optical restoration has no measurement")?;
+    note_outcome(|| Outcome::NotApplied);
+    match &st.given {
+        Some(Outcome::Kernels(set)) => {
+            ensure!(
+                !chroma,
+                "{CHROMA_ENV}=measured measures on the whole picture; a kept window does not"
+            );
+            note_outcome(|| Outcome::Kernels(set.clone()));
+            let kernels = set.0.clone().map(|k| core::Kernel {
+                radius: k.radius,
+                taps: k.taps,
+                band_error: 0.0,
+                max_error: 0.0,
+                delivered: 1.0,
+            });
+            filter_picture(
+                rgb, mw, mh, merged, norm, &mut extra, &kernels, st.noise, false, &mut phase,
+            )?;
+            eprintln!(
+                "optical restore : ON, with the kernels given (radius {}, {} and {} px); nothing \
+                 measured here",
+                kernels[0].radius, kernels[1].radius, kernels[2].radius
+            );
+            return Ok(false);
+        }
+        Some(Outcome::NotApplied | Outcome::Off) => {
+            anyhow::bail!("the whole render wrote its picture unrestored")
+        }
+        None => {}
+    }
     let [ha, hb] = st
         .halves
         .context("optical restoration: the fold kept no half-stacks")?;
@@ -2873,185 +2973,18 @@ pub(super) fn restore(
         gear_probe::write(path, v)?;
     }
     phase("fits and kernel design");
-    // Highlight guard: keep the unrestored value within about ten photosites
-    // of a sample at the raw pin, with a smooth hand-over (quad grid). Plan
-    // D3: pinned, not merely bright (`PIN_FRACTION`).
-    let pinned = PIN_FRACTION * norm.pin;
-    let hotq: Vec<f32> = (0..gw * gh)
-        .into_par_iter()
-        .map(|i| f32::from(u8::from(merged.iter().any(|p| p[i] >= pinned))))
-        .collect();
-    let pinned_share = hotq.iter().filter(|v| **v > 0.0).count() as f64 / hotq.len() as f64;
-    let near = max_filter(&hotq, gw, gh, 5);
-    let soft = axial_colour::blur(&near, gw, gh, 2.0);
-    let keep: Vec<f32> = soft.iter().map(|v| 1.0 - v.clamp(0.0, 1.0)).collect();
-    let guarded = keep.iter().filter(|v| **v < 0.999).count() as f64 / keep.len() as f64;
-    phase("highlight guard");
-    let carry = glints_carried()?;
-    let times = body_cap()?;
-    let mut carried = [0usize; 3];
-    // `STREHL_RESTORE_NOISE_GATE`: the noise budget per sample, from the
-    // injected model; each channel's weights are made on the picture and
-    // reused for the glint layer's rows.
-    let gate = noise_gate()?;
-    let gate_noise = match gate {
-        Some(_) => Some(
-            st.noise
-                .context("optical restoration: the noise gate has no injected noise model")?,
-        ),
-        None => None,
-    };
-    let powers: Vec<f32> = kernels.iter().map(increment_power).collect();
-    let mut gate_lines: Vec<String> = Vec::new();
-    // The gate's weight per sample of the picture, `k` (the picture's rows
-    // from `y0`), applied to the filter's increment `filtered - base`.
-    let gated = |base: &[f32], filtered: &mut [f32], k: Option<&[f32]>, y0: usize| {
-        if let Some(k) = k {
-            let k = &k[y0 * mw..];
-            filtered
-                .par_iter_mut()
-                .zip(base.par_iter())
-                .zip(k.par_iter())
-                .for_each(|((y, b), k)| *y = b + k * (*y - b));
-        }
-    };
-    // One channel of an interleaved image `mw` wide whose first row is the
-    // picture's row `y0` (the picture itself, or the glint layer's rows):
-    // filtered in the square-root domain, glints carried or guarded.
-    // `wanted`: only those tiles are read afterwards (`Extra::wanted`; the
-    // guard, not the default, filters every sample regardless).
-    // `given`: the gate's weights made on the picture (for the glint layer's
-    // rows); without them, and the gate on, they are made here and returned.
-    let channel = |img: &mut [f32],
-                   y0: usize,
-                   c: usize,
-                   wanted: Option<&[bool]>,
-                   given: Option<&[f32]>|
-     -> Result<(usize, Option<Vec<f32>>)> {
-        let ih = img.len() / (3 * mw);
-        let off = ROOT_OFFSET_DN * norm.scale(c);
-        if let (true, Some(wanted)) = (carry, wanted) {
-            let n = carry_where(
-                img,
-                mw,
-                c,
-                off,
-                times,
-                &kernels[c],
-                wanted,
-                given.map(|k| (k, y0)),
-            )?;
-            return Ok((n, None));
-        }
-        let x: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c]).collect();
-        let root: Vec<f32> = x.par_iter().map(|v| (v.max(0.0) + off).sqrt()).collect();
-        // The gate's weights for these samples: given, or made here.
-        let weights = |base: &[f32], y: &[f32]| -> Option<Vec<f32>> {
-            match (gate, gate_noise, given) {
-                (Some(g), Some(noise), None) => Some(gate_weights(
-                    &x,
-                    base,
-                    y,
-                    mw,
-                    ih,
-                    norm.scale(c),
-                    noise[c],
-                    powers[c],
-                    g,
-                )),
-                _ => None,
-            }
-        };
-        if carry {
-            // GR1: filter the capped layer, add the excess back; no guard.
-            let (capped, excess) = split_glints(&x, &root, mw, ih, off, times);
-            drop(root);
-            let n = excess.par_iter().filter(|s| **s > 0.0).count();
-            let mut y = convolve(&capped, mw, ih, &kernels[c])?;
-            let made = weights(&capped, &y);
-            gated(&capped, &mut y, made.as_deref().or(given), y0);
-            img.par_chunks_exact_mut(3)
-                .zip(y.par_iter().zip(excess.par_iter()))
-                .for_each(|(p, (y, s))| {
-                    p[c] = (y.max(0.0) + s).powi(2) - off;
-                });
-            return Ok((n, made));
-        }
-        let mut y = convolve(&root, mw, ih, &kernels[c])?;
-        let made = weights(&root, &y);
-        gated(&root, &mut y, made.as_deref().or(given), y0);
-        img.par_chunks_exact_mut(3)
-            .zip(y.par_iter().zip(x.par_iter()))
-            .enumerate()
-            .for_each(|(i, (p, (y, x)))| {
-                let restored = y.max(0.0).powi(2) - off;
-                let k = keep[((i / mw + y0) / 2) * gw + (i % mw) / 2];
-                p[c] = x + k * (restored - x);
-            });
-        Ok((0, made))
-    };
-    // The glint layer's rows are restored where they are read and, with the
-    // measured chroma filter (whose kernels reach less than a tile), one
-    // tile further.
-    let extra_tiles: Option<Vec<bool>> = extra.as_ref().and_then(|e| {
-        let rows = e.img.len() / (3 * mw);
-        let (tw, th) = (mw.div_ceil(EXTRA_TILE), rows.div_ceil(EXTRA_TILE));
-        e.wanted.map(|t| {
-            if chroma {
-                grow_tiles(t, tw, th, 1)
-            } else {
-                t.to_vec()
-            }
-        })
-    });
-    for (c, slot) in carried.iter_mut().enumerate() {
-        match (extra.as_mut(), extra_tiles.as_deref()) {
-            // The glint layer's tiles on the CPU beside the picture's channel
-            // (whose convolution is on the device when there is one): two
-            // independent images, so the bits are those of the one after the
-            // other.
-            // With the noise gate, the layer's rows take the picture's
-            // weights, so the picture's channel goes first.
-            (Some(e), Some(tiles)) if gate.is_some() => {
-                let (n, k) = channel(&mut *rgb, 0, c, None, None)?;
-                *slot = n;
-                channel(&mut *e.img, e.y0, c, Some(tiles), k.as_deref())?;
-                if let Some(k) = &k {
-                    gate_lines.push(gate_line(c, k));
-                }
-                phase("a channel's restoration, noise-gated, then the glint layer's tiles");
-            }
-            (Some(e), Some(tiles)) => {
-                let (picture, layer) = rayon::join(
-                    || channel(&mut *rgb, 0, c, None, None),
-                    || channel(&mut *e.img, e.y0, c, Some(tiles), None),
-                );
-                *slot = picture?.0;
-                layer?;
-                phase(if carry {
-                    "a channel's restoration (glints carried), beside the glint layer's tiles"
-                } else {
-                    "a channel's restoration, beside the glint layer's tiles"
-                });
-            }
-            (e, _) => {
-                let (n, k) = channel(rgb, 0, c, None, None)?;
-                *slot = n;
-                phase(if carry {
-                    "a channel's restoration (glints carried)"
-                } else {
-                    "a channel's restoration"
-                });
-                if let Some(e) = e {
-                    channel(e.img, e.y0, c, None, k.as_deref())?;
-                    phase("the glint layer's rows, that channel");
-                }
-                if let Some(k) = &k {
-                    gate_lines.push(gate_line(c, k));
-                }
-            }
-        }
-    }
+    let Filtered {
+        carry,
+        times,
+        carried,
+        gate,
+        gate_lines,
+        guarded,
+        pinned_share,
+    } = filter_picture(
+        rgb, mw, mh, merged, norm, &mut extra, &kernels, st.noise, chroma, &mut phase,
+    )?;
+    note_kernels(&kernels);
     if carry {
         let n = (mw * mh) as f64;
         eprintln!(
@@ -3258,6 +3191,225 @@ pub(super) fn restore(
     }
     crate::ui_progress::optical_restore(&event, None);
     Ok(chroma_line.is_some())
+}
+
+/// What [`filter_picture`] did, for the log.
+struct Filtered {
+    carry: bool,
+    times: f32,
+    carried: [usize; 3],
+    gate: Option<NoiseGate>,
+    gate_lines: Vec<String>,
+    guarded: f64,
+    pinned_share: f64,
+}
+
+/// The second half of [`restore`], after its measurement: `rgb`, and the glint
+/// layer's rows `extra`, filtered with the three `kernels`, glints carried or
+/// guarded, the increment gated by the injected `noise`. It reads about a hundred
+/// px round a sample and nothing of the whole picture, so a kept window runs it
+/// with the kernels its whole render measured (`window`).
+#[allow(clippy::too_many_arguments)]
+fn filter_picture(
+    rgb: &mut [f32],
+    mw: usize,
+    mh: usize,
+    merged: &[Vec<f32>],
+    norm: Norm,
+    extra: &mut Option<Extra<'_>>,
+    kernels: &[core::Kernel],
+    noise: Option<[(f32, f32); 3]>,
+    chroma: bool,
+    phase: &mut dyn FnMut(&str),
+) -> Result<Filtered> {
+    let (gw, gh) = (mw / 2, mh / 2);
+    // Highlight guard: keep the unrestored value within about ten photosites
+    // of a sample at the raw pin, with a smooth hand-over (quad grid). Plan
+    // D3: pinned, not merely bright (`PIN_FRACTION`).
+    let pinned = PIN_FRACTION * norm.pin;
+    let hotq: Vec<f32> = (0..gw * gh)
+        .into_par_iter()
+        .map(|i| f32::from(u8::from(merged.iter().any(|p| p[i] >= pinned))))
+        .collect();
+    let pinned_share = hotq.iter().filter(|v| **v > 0.0).count() as f64 / hotq.len() as f64;
+    let near = max_filter(&hotq, gw, gh, 5);
+    let soft = axial_colour::blur(&near, gw, gh, 2.0);
+    let keep: Vec<f32> = soft.iter().map(|v| 1.0 - v.clamp(0.0, 1.0)).collect();
+    let guarded = keep.iter().filter(|v| **v < 0.999).count() as f64 / keep.len() as f64;
+    phase("highlight guard");
+    let carry = glints_carried()?;
+    let times = body_cap()?;
+    let mut carried = [0usize; 3];
+    // `STREHL_RESTORE_NOISE_GATE`: the noise budget per sample, from the
+    // injected model; each channel's weights are made on the picture and
+    // reused for the glint layer's rows.
+    let gate = noise_gate()?;
+    let gate_noise = match gate {
+        Some(_) => {
+            Some(noise.context("optical restoration: the noise gate has no injected noise model")?)
+        }
+        None => None,
+    };
+    let powers: Vec<f32> = kernels.iter().map(increment_power).collect();
+    let mut gate_lines: Vec<String> = Vec::new();
+    // The gate's weight per sample of the picture, `k` (the picture's rows
+    // from `y0`), applied to the filter's increment `filtered - base`.
+    let gated = |base: &[f32], filtered: &mut [f32], k: Option<&[f32]>, y0: usize| {
+        if let Some(k) = k {
+            let k = &k[y0 * mw..];
+            filtered
+                .par_iter_mut()
+                .zip(base.par_iter())
+                .zip(k.par_iter())
+                .for_each(|((y, b), k)| *y = b + k * (*y - b));
+        }
+    };
+    // One channel of an interleaved image `mw` wide whose first row is the
+    // picture's row `y0` (the picture itself, or the glint layer's rows):
+    // filtered in the square-root domain, glints carried or guarded.
+    // `wanted`: only those tiles are read afterwards (`Extra::wanted`; the
+    // guard, not the default, filters every sample regardless).
+    // `given`: the gate's weights made on the picture (for the glint layer's
+    // rows); without them, and the gate on, they are made here and returned.
+    let channel = |img: &mut [f32],
+                   y0: usize,
+                   c: usize,
+                   wanted: Option<&[bool]>,
+                   given: Option<&[f32]>|
+     -> Result<(usize, Option<Vec<f32>>)> {
+        let ih = img.len() / (3 * mw);
+        let off = ROOT_OFFSET_DN * norm.scale(c);
+        if let (true, Some(wanted)) = (carry, wanted) {
+            let n = carry_where(
+                img,
+                mw,
+                c,
+                off,
+                times,
+                &kernels[c],
+                wanted,
+                given.map(|k| (k, y0)),
+            )?;
+            return Ok((n, None));
+        }
+        let x: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c]).collect();
+        let root: Vec<f32> = x.par_iter().map(|v| (v.max(0.0) + off).sqrt()).collect();
+        // The gate's weights for these samples: given, or made here.
+        let weights = |base: &[f32], y: &[f32]| -> Option<Vec<f32>> {
+            match (gate, gate_noise, given) {
+                (Some(g), Some(noise), None) => Some(gate_weights(
+                    &x,
+                    base,
+                    y,
+                    mw,
+                    ih,
+                    norm.scale(c),
+                    noise[c],
+                    powers[c],
+                    g,
+                )),
+                _ => None,
+            }
+        };
+        if carry {
+            // GR1: filter the capped layer, add the excess back; no guard.
+            let (capped, excess) = split_glints(&x, &root, mw, ih, off, times);
+            drop(root);
+            let n = excess.par_iter().filter(|s| **s > 0.0).count();
+            let mut y = convolve(&capped, mw, ih, &kernels[c])?;
+            let made = weights(&capped, &y);
+            gated(&capped, &mut y, made.as_deref().or(given), y0);
+            img.par_chunks_exact_mut(3)
+                .zip(y.par_iter().zip(excess.par_iter()))
+                .for_each(|(p, (y, s))| {
+                    p[c] = (y.max(0.0) + s).powi(2) - off;
+                });
+            return Ok((n, made));
+        }
+        let mut y = convolve(&root, mw, ih, &kernels[c])?;
+        let made = weights(&root, &y);
+        gated(&root, &mut y, made.as_deref().or(given), y0);
+        img.par_chunks_exact_mut(3)
+            .zip(y.par_iter().zip(x.par_iter()))
+            .enumerate()
+            .for_each(|(i, (p, (y, x)))| {
+                let restored = y.max(0.0).powi(2) - off;
+                let k = keep[((i / mw + y0) / 2) * gw + (i % mw) / 2];
+                p[c] = x + k * (restored - x);
+            });
+        Ok((0, made))
+    };
+    // The glint layer's rows are restored where they are read and, with the
+    // measured chroma filter (whose kernels reach less than a tile), one
+    // tile further.
+    let extra_tiles: Option<Vec<bool>> = extra.as_ref().and_then(|e| {
+        let rows = e.img.len() / (3 * mw);
+        let (tw, th) = (mw.div_ceil(EXTRA_TILE), rows.div_ceil(EXTRA_TILE));
+        e.wanted.map(|t| {
+            if chroma {
+                grow_tiles(t, tw, th, 1)
+            } else {
+                t.to_vec()
+            }
+        })
+    });
+    for (c, slot) in carried.iter_mut().enumerate() {
+        match (extra.as_mut(), extra_tiles.as_deref()) {
+            // The glint layer's tiles on the CPU beside the picture's channel
+            // (whose convolution is on the device when there is one): two
+            // independent images, so the bits are those of the one after the
+            // other.
+            // With the noise gate, the layer's rows take the picture's
+            // weights, so the picture's channel goes first.
+            (Some(e), Some(tiles)) if gate.is_some() => {
+                let (n, k) = channel(&mut *rgb, 0, c, None, None)?;
+                *slot = n;
+                channel(&mut *e.img, e.y0, c, Some(tiles), k.as_deref())?;
+                if let Some(k) = &k {
+                    gate_lines.push(gate_line(c, k));
+                }
+                phase("a channel's restoration, noise-gated, then the glint layer's tiles");
+            }
+            (Some(e), Some(tiles)) => {
+                let (picture, layer) = rayon::join(
+                    || channel(&mut *rgb, 0, c, None, None),
+                    || channel(&mut *e.img, e.y0, c, Some(tiles), None),
+                );
+                *slot = picture?.0;
+                layer?;
+                phase(if carry {
+                    "a channel's restoration (glints carried), beside the glint layer's tiles"
+                } else {
+                    "a channel's restoration, beside the glint layer's tiles"
+                });
+            }
+            (e, _) => {
+                let (n, k) = channel(rgb, 0, c, None, None)?;
+                *slot = n;
+                phase(if carry {
+                    "a channel's restoration (glints carried)"
+                } else {
+                    "a channel's restoration"
+                });
+                if let Some(e) = e {
+                    channel(e.img, e.y0, c, None, k.as_deref())?;
+                    phase("the glint layer's rows, that channel");
+                }
+                if let Some(k) = &k {
+                    gate_lines.push(gate_line(c, k));
+                }
+            }
+        }
+    }
+    Ok(Filtered {
+        carry,
+        times,
+        carried,
+        gate,
+        gate_lines,
+        guarded,
+        pinned_share,
+    })
 }
 
 /// This stack's one-aperture fit, as [`choose_cutoffs`] weighs it.

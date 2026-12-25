@@ -1,0 +1,121 @@
+"""The bench's `finish` without the engine: where a finished place lies, and what is handed over. That the engine's own
+work is the whole render's is tested in crates/strehl-cli/tests/pits-whole.rs. Run: python scripts/test-bench-finish.py
+"""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import types
+import unittest
+from unittest import mock
+
+import numpy as np
+import tifffile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bench
+
+F = sys.modules['bench.finish']
+SITES = [(x, y, c) for c in range(3) for y in (0, 1) for x in (0, 1)]
+GRID, RECT, EDGE = (60, 50), (0, 6, 40, 30), 8              # merge samples, lying: cut on three sides
+PLACE = (4, 24, 40, 22)                                     # pixels, lying
+
+
+class FinishTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='bench-finish-', dir=os.environ.get('STREHL_TEST_TMP'))
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.folder = self.root / 'key'
+        self.folder.mkdir()
+        rng = np.random.default_rng(3)
+        _, _, w, h = RECT
+        self.whole = rng.uniform(0, 9000, (12, h, w)).astype('<f4')
+        self.whole.tofile(self.folder / 'whole.f32')
+        (self.root / 'program').write_bytes(b'a program')
+        width, height = (2 * n for n in GRID)
+        self.master = rng.uniform(0, 1, (height, width, 3)).astype(np.float32)
+        x, y, w, h = (2 * n for n in RECT)
+        self.made = rng.uniform(2, 3, (h, w, 3)).astype(np.float32)
+        self.shown = self.master.copy()
+        self.shown[y + EDGE:y + h - EDGE, x:x + w - EDGE] = self.made[EDGE:h - EDGE, :w - EDGE]
+        self.ran, self.given = None, None
+        about = {'rect': RECT, 'grid': GRID, 'place': PLACE, 'sites': SITES, 'frames': [], 'thresholds': [1.0],
+                 'recipe': {}, 'build': 'b', 'whole_sha256': bench._sha(self.whole.tobytes())}
+        for patch in (mock.patch.object(F, '_run', self.answer), mock.patch.object(bench.Window, '_list', lambda _: about)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def answer(self, cmd, env, log):
+        self.ran = [str(c) for c in cmd]
+        out = Path(self.ran[self.ran.index('--out') + 1])
+        out.mkdir()
+        told = {'file': 'finished.tiff', 'measured': 'the render that filled the window', 'true_from_border': EDGE}
+        tifffile.imwrite(out / 'finished.tiff', self.made)
+        if '--light' in self.ran:
+            self.given = np.fromfile(self.ran[self.ran.index('--light') + 1], '<f4').reshape(self.whole.shape)
+            told = {'finished': told}
+        else:
+            on = self.ran[self.ran.index('--on') + 1]
+            self.whole.tofile(out / f'light-{on}.f32')
+            told = {on: {'finished': told}}
+        (out / 'fold.json').write_text(json.dumps(told | {'same_build': True}))
+        return 'said'
+
+    def window(self, turn, place=PLACE):
+        """A window as `bench.window` gives it, of 12 site planes."""
+        return bench.Window(self.folder, self.root / 'program', self.root, turn, place)
+
+    def test_a_place_lies_where_the_master_has_it(self):
+        x, y, wide, high = PLACE
+        for turn in range(4):
+            w = self.window(turn)
+            a = bench.finish(w)
+            np.testing.assert_array_equal(a.light, np.rot90(self.shown[y:y + high, x:x + wide], turn))
+            np.testing.assert_array_equal(a.merge, w.whole)
+            # As a function of a place: the photograph's light, and the window's laid into it.
+            stood, base = np.rot90(self.shown, turn), np.rot90(self.master, turn)
+            S = types.SimpleNamespace(size=base.shape[1::-1])
+            for at in ((0, 0, *S.size), (30, 20, 50, 60), (70, 70, 20, 20)):
+                px, py, pw, ph = at
+                cut = np.s_[py:py + ph, px:px + pw]
+                p = types.SimpleNamespace(at=(px, py), light=base[cut].copy(), _code=types.SimpleNamespace(S=S))
+                np.testing.assert_array_equal(a(p), stood[cut])
+            S.size = (10, 10)
+            with self.assertRaisesRegex(ValueError, 'the window is of a picture of'):
+                a(p)
+
+    def test_a_place_too_near_a_cut_edge_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'cut edge'):
+            bench.finish(self.window(0, (4, 14, 40, 22)))
+        bench.finish(self.window(0, (0, 24, 40, 22)))               # the picture's own edge is no cut
+
+    def test_a_merge_of_your_own_is_handed_over_as_the_engine_has_it(self):
+        for turn in range(4):
+            w = self.window(turn)
+            a = bench.finish(w, light=w.whole)
+            np.testing.assert_array_equal(self.given, self.whole)
+            self.assertIsNone(a.merge)
+            bench.finish(w, light=w.wide.whole)
+            np.testing.assert_array_equal(self.given, self.whole)
+            bench.finish(w, light=w.whole + 1)                      # the place alone, and round it the whole's
+            self.assertEqual(int((self.given != self.whole).sum()), 3 * PLACE[2] * PLACE[3])
+            with self.assertRaisesRegex(ValueError, 'the merge of this place'):
+                bench.finish(w, light=np.zeros((3, 3, 3)))
+
+    def test_what_is_asked_reaches_the_engine(self):
+        w = self.window(1)
+        bench.finish(w)
+        self.assertIn('--as-filled', self.ran)
+        bench.finish(w, {'STREHL_GLINT_LAYER_RADIUS': 8}, on='processor', alone=True, camera='A:100', filled_by='b' * 8)
+        words = ' '.join(self.ran)
+        self.assertNotIn('--as-filled', words)
+        for word in ('--set STREHL_GLINT_LAYER_RADIUS=8', '--on processor', '--alone', '--camera A:100', '--filled-by bbbbbbbb',
+                     '--finish'):
+            self.assertIn(word, words)
+        self.assertEqual([f.name for f in self.root.iterdir() if f.name.startswith('finish-')], [])
+
+
+if __name__ == '__main__':
+    unittest.main()
