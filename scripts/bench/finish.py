@@ -152,6 +152,8 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         Be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
         picture, and look takes them from S. Repeat a render that did more between the merge and the
         master, such as a guide tone: it is refused.
+        Know a setting that is no part of what a window is, such as the photograph's exposure: a second render into the
+        same window writes finish.json anew, and then the numbers are the last render's.
     Not yet:
         shots: what acts before the merge is settled when a window is filled: window(switches=...).
     Near: fold, replay, look, develop
