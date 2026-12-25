@@ -8,6 +8,10 @@ this source (`cargo build --locked --release -p strehl-cli --bin strehl` puts it
 and in a sparse checkout first `git sparse-checkout add third-party experiments/native-gpu-gather`), and
 `BENCH_STORE` a folder that exists, with about 7 GB of room a place. Nobody deletes windows.
 
+**For a finished photograph** the way in is `S = stack('its name')`, or the path of a master; then `look`, `develop`,
+`renders`, `field` and `offer`, each with its page. They need numpy, opencv-python, tifffile and psutil in Python.
+On a PC with one queue for heavy jobs, `BENCH_LOCKS` names its folder. The rest of this page is about windows.
+
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own
 code, under any set of switches.
@@ -74,8 +78,11 @@ look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
 the card or many cores.
 
-**The lock is yours to take.** No call here takes the PC's lock but `render.held`. On a shared machine put every
-call that folds into it: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`, and a `window`
+**The lock is yours to take.** No call about a window takes the PC's lock. `look`, `develop` and `offer` take it for a whole
+picture, if `BENCH_LOCKS` is set, and inside your own hold, in the same thread, they do not wait for it again. A program
+that you start inside a hold does wait, for you: let it take none. Nor wait inside a hold for threads of your own that
+hold too: neither ever goes on. On a shared machine put every
+call that folds into `render.held`, which writes the ticket: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`, and a `window`
 that is not kept yet. Put several folds into one hold, and you wait once:
 
 ```python
