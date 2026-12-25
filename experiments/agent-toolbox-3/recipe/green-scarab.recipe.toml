@@ -1,0 +1,60 @@
+# The green scarab: 182 planes, no short exposures.
+# PROVISIONAL: the format is not decided. Record of the reasons: ../../quality-fixes-2026-12-18/qf-c27.md (its branch).
+format = 0
+
+[stack]
+label = "green scarab"
+files = "7b34a63a597f808398a50b5194fc2a0e2ae0457495265dfd6bb56ac6d1cfb122"
+placement = "99f1f078922988c7abd658d01ae12ce557317b8058d677f6577d698eba2ae620"
+planes = 182
+frame = "upright, x y, full size"
+
+[engine]
+program = "be80bd6730c1b754b6eb8538605334528ed3adea10b2951612f7f55e58ebc18b"
+build = "candidate 27, stage 1"
+arguments = ["--merge", "pyramid", "--srgb"]
+[engine.settings]                      # what the desktop sets for a four-shot stack
+pixel_shift = "remosaic"
+pixel_shift_assembly = "refused"
+align_tiles = "infocus"
+highlight_shift = "fallback"
+restore_glints = "carry"
+tone_ground = "key"
+ground_region = "robust"
+
+[merge]
+glint_ring = "layer"
+haze = "relative-contrast"
+strikes = "reject"
+
+[merge.why]
+glint_ring = { reason = "hard black pixels and square ends in the glints are gone; one square outline stays", at = [3320, 5460] }
+haze = { reason = "holes in the blue mirror of the hind leg are filled and purple stains gone; its price is one dark notch in a glint", at = [3568, 4271] }
+strikes = { reason = "a blue and a green speck on the black ground, two of 132 photosites hit by particles", at = [[8744, 5203], [3749, 4704]] }
+
+[develop]
+program = "agent-develop-2026-12-24/scarab/programs/make.py"
+numbers = { look = "A2" }
+
+[[hand]]
+what = "fill"
+hangs_on = "master"
+file = "agent-develop-2026-12-24/scarab/programs/dust.py"
+why = "ten crumbs; 0.14 % of the animal is drawn"
+
+[[hand]]
+what = "cut"
+at = [2116, 7793]
+hangs_on = "master"
+why = "a loose piece of the red stain on the ground, which passed for animal on this master"
+
+[made]
+master = "83008e04edfc50a1d8e9ddc0f2cbd7e02c03b54b6427fd567eaedc01c5d7a57a"
+program = "be80bd6730c1b754b6eb8538605334528ed3adea10b2951612f7f55e58ebc18b"
+picture = "032700b77003f88c"
+drawn = "0.14 %"
+
+[owed]
+glint_ring = "tests of the drawn ring and of the switch's words; one whole stack on the processor's fold equal to the card's master; timings"
+haze = "a processor fold of a stack with short exposures; the three switches together; the owner's look; the rule with the rank of short exposures; timings"
+strikes = "timed, and equal on both folds; open: +27 % on a first render, two plan keys, a first render on the processor fold, a single-shot stack"

@@ -1,0 +1,37 @@
+What the lanes changed in the engine or wanted to, and what each change would have needed. Sorted by this lane
+from the records and the scripts named; the changes are VERIFIED by reading, the sorting is ARGUED.
+  now    a switch or a word of `strehl window` (a prototype) does it already
+  text   route A as the prototype stands: functions of fold.wgsl by name, a table in the text
+  text+  route A with two things the prototype lacks: an array handed in, an array of the patch's own
+  build  the program has to be built
+
+qf-pitfloor (scripts/fold.py, 452 lines: a replay of the fold in Python, written so that nothing had to be built)
+  now    clamp off; site lift off; gate off; own energy only; the haze rule; the haze rule with its
+         contrast floor; each scale held to the planes' range (on the processor)                         7
+  text   a narrower and a wider smoothing (b3, box9); the power halved and quartered; the evidence
+         rolled aside; `only`, `near`: sizes 0 and 1 from a depth, and 8, -8 and 24 planes off; `hold`:
+         the clamp's range from the near planes; `floorheld`: its lower end only                         7 kinds
+  text+  the round smoothing (two passes); the contrast floor at sizes 0 and 1; F5; the floor only far
+         from the depth; the coarser size's choice where a size has none; the clamp by a depth kept as
+         the fold goes along                                                                             6
+  build  the haze rule from size 0 (its slots are laid out in Rust); the hook that writes out the choice  2
+qf-hazerule (qf-hazerule.md; tables/device-mutations.txt)
+  text   once the rule stood: its share at 0.35, 0.65 and 0.8, its ramp at three places (patch-cause.py)  6
+         broken on purpose: window off by one; shares swapped; tail not weighed; no ramp; tail lost in
+         the join                                                                                        5
+  build  the rule itself, processor and card (slots, buffers, three kernels); sizes 2 to 4 only; its own
+         finished planes written out                                                                     4
+         broken on purpose, on the Rust side                                                              6
+qf-hazefloor (qf-hazefloor.md; scripts/mutants.py)
+  now    3 and 6 %, 6 and 12 % (a switch the lane built first)                                           2
+  build  the floor itself, processor and card (the light has to be kept)                                 2
+  text   broken on purpose, in fold.wgsl                                                                 12
+  build  broken on purpose: 7 in the card's Rust, 12 in the processor's fold, 4 in the command line      23
+qf-glintring (qf-glintring.md): all in the glint layer's mixing, on the processor, after the fold
+  now    the ring; the layer off                                                                         2
+  build  the rim; three smaller rings (the lane replayed them outside)                                   4
+qf-hotsites (qf-hotsites.md): at the decode
+  build  the repair, in three builds; the placement and the fit in a throwaway build                     4
+
+Sums: now 11; text 30 (17 of them broken on purpose); text+ 6; build 45 (29 of them broken on purpose). In all 92.
+Without the broken ones: now 11, text 13, text+ 6, build 16, in all 46.
