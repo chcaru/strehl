@@ -1066,6 +1066,7 @@ mod tests {
     fn the_kept_keys_name_relative_evidence() {
         use strehl_core::pyramid::{
             COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV as ENV, COARSE_EVIDENCE_FINEST_ENV,
+            PITS_ENV,
         };
         let key = |env: &[(String, String)]| refinement_key_of("b1", &[], env, &[], None);
         let on = (ENV.to_string(), "relative".to_string());
@@ -1076,7 +1077,11 @@ mod tests {
             key(&[on]),
             key(std::slice::from_ref(&floor)),
             key(&[floor.clone(), numbers]),
-            key(&[floor, (COARSE_EVIDENCE_FINEST_ENV.to_string(), "1".into())]),
+            key(&[
+                floor.clone(),
+                (COARSE_EVIDENCE_FINEST_ENV.to_string(), "1".into()),
+            ]),
+            key(&[floor, (PITS_ENV.to_string(), "two-reads".into())]),
         ];
         for (i, a) in keys.iter().enumerate() {
             assert!(!keys[..i].contains(a));
@@ -1085,6 +1090,7 @@ mod tests {
             ENV,
             COARSE_EVIDENCE_CONTRAST_ENV,
             COARSE_EVIDENCE_FINEST_ENV,
+            PITS_ENV,
         ] {
             assert!(crate::highlight_fusion::plan_journal::in_fingerprint(name));
         }

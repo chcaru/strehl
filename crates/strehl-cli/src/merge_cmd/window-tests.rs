@@ -87,6 +87,47 @@ fn every_stage_is_a_switch_a_window_takes() {
     assert!(!FOLDABLE.iter().any(|n| QUIET.contains(n)));
 }
 
+/// The second read of the fine sizes says why it cannot be done, and what to do.
+#[test]
+fn the_second_read_is_refused_in_words() {
+    #[derive(clap::Parser)]
+    struct Line {
+        #[command(flatten)]
+        args: WindowArgs,
+    }
+    let args = |more: &[&str]| {
+        let line = ["window", "kept", "--out", "out"].iter().chain(more);
+        <Line as clap::Parser>::parse_from(line).args
+    };
+    let floor = MergeConfig {
+        relative_evidence: Some(strehl_core::pyramid::RelativeEvidence::with_floor()),
+        ..MergeConfig::default()
+    };
+    let here = ["--on", "processor"];
+    pits_preflight(&args(&here), floor, 12).unwrap();
+    for (line, cfg, planes, says) in [
+        (&[][..], floor, 12, "--on processor"),
+        (&["--on", "both"][..], floor, 12, "--on processor"),
+        (
+            &["--on", "processor", "--winner"][..],
+            floor,
+            12,
+            "--winner",
+        ),
+        (
+            &here[..],
+            MergeConfig::default(),
+            12,
+            "COARSE_EVIDENCE=relative-contrast",
+        ),
+        (&here[..], floor, 4, "four shots a plane"),
+    ] {
+        let why = pits_preflight(&args(line), cfg, planes).expect_err(says);
+        let why = why.to_string();
+        assert!(why.contains(says) && why.starts_with(PITS_ENV), "{why}");
+    }
+}
+
 /// Frame `j` of a made stack: texture in focus at a depth that runs across the
 /// picture, over a ground with a bright edge, whole numbers as a gather leaves.
 fn made(j: usize, w: usize, h: usize) -> Vec<Vec<f32>> {
@@ -313,7 +354,7 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     // The worst difference on the place asked for.
     let worst = |leave_out: Option<LeaveOut>| {
         let mut open = Kept::open(&kept, &head, leave_out).unwrap();
-        let folded = open.fold(false, true).unwrap();
+        let folded = open.fold(false, true, None).unwrap();
         let [dx, dy, fw, fh] = open.part;
         let mut worst = 0.0f32;
         for (a, b) in folded.light.iter().zip(&light) {
@@ -344,4 +385,33 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     let (off, _) = worst(Some(LeaveOut::Corner));
     assert!(off > 5.0 * near.max(0.2), "{off} DN against {near} DN");
     std::fs::remove_dir_all(kept.parent().unwrap()).unwrap();
+}
+
+/// A fold that ran a hidden check says which, so that a control is never taken for
+/// the form; the form's own fold names none.
+#[test]
+fn a_fold_names_its_hidden_check() {
+    let dir = std::env::temp_dir().join(format!("strehl-check-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let told = |pits: Pits| {
+        let folded = Folded {
+            light: vec![vec![1.0; 4]],
+            blends: Vec::new(),
+            sizes: Vec::new(),
+            watch: None,
+            mended: Some(Mended {
+                check: pits.check(),
+                mask: vec![0.0, 0.5, 1.0, 1.0],
+                held: 0,
+                seconds: 0.0,
+            }),
+            seconds: 0.0,
+            reading: 0.0,
+        };
+        folded.write(&dir, "processor").unwrap()["pits"]["check"].clone()
+    };
+    assert_eq!(told(Pits::AsAsked), Value::Null);
+    assert_eq!(told(Pits::Placebo), "placebo");
+    assert_eq!(told(Pits::Sums64), "sums-64");
+    std::fs::remove_dir_all(dir).unwrap();
 }

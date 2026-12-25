@@ -1,0 +1,920 @@
+//! A second read of the stack that merges its fine sizes by how well a plane
+//! fits the picture the first read made. An experiment, off unless
+//! [`PITS_ENV`] asks for it; the record is
+//! `experiments/quality-fixes-2026-12-18/qf-pitfit.md`, and the arithmetic is
+//! `qf-pitdiscs/q3-spec.md` of the same folder ("the page" below).
+//!
+//! # Why
+//!
+//! Beside a pit a glint's blur sweeps over the dark floor. The merge takes its
+//! finest sizes from the bright rims of that blur and its larger ones from the
+//! sharp planes; the sum falls under every plane, and the last clamp writes the
+//! darkest plane's value: a flat grey disc.
+//!
+//! # What it does
+//!
+//! [`PitRead::new`] takes from a finished merge what the second read needs.
+//! [`PitRead::add`] sees each plane once more, works out the weight today's
+//! merge gave it, and multiplies it by a factor of the evidence the haze rule
+//! holds and of the plane's light against that merge's own picture.
+//! [`PitRead::finish`] says where the new levels take the place of today's.
+//!
+//! No aligned frame is kept: what is held does not grow with the planes.
+
+use super::window::kept_share;
+use super::*;
+use crate::evidence_slots::ContrastFloor;
+use crate::portable_math as pm;
+
+/// `STREHL_PYRAMID_PITS=two-reads`: merge the fine sizes once more, by how well
+/// each plane fits the picture of the first read. Unset or `off`, the merge is
+/// today's; anything else is refused ([`check_environment`]).
+///
+/// [`BandMerge`] does not know it. A route that folds has to ask
+/// ([`pits_default`]) and to refuse where it cannot do it.
+pub const PITS_ENV: &str = "STREHL_PYRAMID_PITS";
+
+/// Whether [`PITS_ENV`] asks for the second read. Panics on a value it refuses,
+/// which the program has reported before ([`check_environment`]).
+#[must_use]
+pub fn pits_default() -> bool {
+    static CACHED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *CACHED.get_or_init(|| pits_from(std::env::var(PITS_ENV)).unwrap_or_else(|e| panic!("{e}")))
+}
+
+pub(super) fn pits_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
+    match &var {
+        Err(std::env::VarError::NotPresent) => Ok(false),
+        Ok(raw) if raw.trim() == "off" => Ok(false),
+        Ok(raw) if raw.trim() == "two-reads" => Ok(true),
+        _ => Err(format!(
+            "{PITS_ENV}={:?} is not two-reads or off",
+            var.as_deref().unwrap_or("(not Unicode)")
+        )),
+    }
+}
+
+// ---- the form: its numbers, and the two parts of it that may still move -----
+
+/// The sizes that are merged again: levels 0 to 3, 2 to 16 px.
+const FINE: usize = 4;
+/// The levels whose held evidence is a key.
+const KEYS: std::ops::RangeInclusive<usize> = 2..=4;
+/// The largest size whose light is asked for: level 5, 64 px.
+const LAST_LIGHT: usize = 5;
+/// How many sizes above its own a level's light is held against the picture at.
+const LIGHTS: usize = 2;
+
+/// Every number of the form. They come from the page, section 5, which says
+/// where each is from; this file changes none of them.
+#[derive(Clone, Debug)]
+struct Numbers {
+    /// For each fine level, the levels whose evidence it asks for, and the share
+    /// of the greatest evidence from which a plane is let in whole.
+    keys: [&'static [(usize, f32)]; FINE],
+    /// The power under that share is 2 to this.
+    key_squarings: u32,
+    /// Added to every light before its logarithm, DN.
+    pedestal: f32,
+    /// How much lighter than the picture a plane may be, in the logarithm, and
+    /// the width of the fall after it.
+    allowance: f32,
+    width: f32,
+    /// A plane this much darker than the picture, in the logarithm, is not asked
+    /// about its light at the first `excused` levels.
+    excuse: f32,
+    excused: usize,
+    /// Where the best plane's factor is under this, nobody is let in.
+    nobody: f32,
+    /// The form acts where the greatest evidence at 8 px is over the first,
+    /// wholly from the second on.
+    evidence: (f32, f32),
+    /// And where today's sum lies this many noise spreads out of the planes'
+    /// range, with everything this many samples round it.
+    range: (f32, f32),
+    grow: usize,
+    /// Today stays where the form's sum lies as far out as today's: from the
+    /// first share of that to the second, and from so many spreads on.
+    no_nearer: (f32, f32),
+    no_nearer_range: (f32, f32),
+    /// A site's noise variance in DN^2 at light `v`: the first and the second
+    /// times `v`. Fitted by hand to one camera at one gain (the page, section 5).
+    noise: (f32, f32),
+    /// How often what the site differences keep at 2 px is smoothed before it is
+    /// taken out of them.
+    blurs: usize,
+}
+
+impl Numbers {
+    const REVIEWED: Self = Self {
+        keys: [
+            &[(2, 0.7)],
+            &[(2, 0.7), (3, 0.25)],
+            &[(3, 0.5)],
+            &[(4, 0.5)],
+        ],
+        key_squarings: 4,
+        pedestal: 20.0,
+        allowance: 0.5,
+        width: 0.1,
+        excuse: 0.3,
+        excused: 2,
+        nobody: 1e-3,
+        evidence: (2.0, 8.0),
+        range: (6.0, 12.0),
+        grow: 4,
+        no_nearer: (0.5, 1.0),
+        no_nearer_range: (2.0, 4.0),
+        noise: (1.8, 0.4),
+        blurs: 4,
+    };
+
+    /// MAY STILL MOVE (the page, section 7, part 2): how much of today's level
+    /// stays at a place whose best plane has the factor `best`. A yes or a no
+    /// now; a fade is being tried.
+    #[inline]
+    fn todays_share(&self, best: f32) -> f32 {
+        if best < self.nobody { 1.0 } else { 0.0 }
+    }
+
+    /// MAY STILL MOVE (the page, section 7, part 1): the 2 px size of a site
+    /// difference, `level` in place, `mean` that of all planes. What it keeps
+    /// along more than a few samples is taken out of it. Near glints the mean of
+    /// all planes itself is being tried.
+    fn fine_differences(&self, level: &mut [f32], mean: &[f32], size: LevelSize, ws: &mut Scratch) {
+        let mut kept: Vec<f32> = vec![0.0; level.len()];
+        put(&mut kept, |j| level[j] - mean[j]);
+        for _ in 0..self.blurs {
+            smooth5(&mut kept, size, &mut ws.two);
+        }
+        level
+            .par_iter_mut()
+            .zip(&kept)
+            .for_each(|(level, kept)| *level -= kept);
+    }
+}
+
+// ---- the second read ---------------------------------------------------------
+
+/// Scratch of the operators.
+#[derive(Debug, Clone)]
+struct Scratch {
+    two: Vec<f32>,
+}
+
+/// `out[j] = f(j)`, side by side.
+fn put(out: &mut [f32], f: impl Fn(usize) -> f32 + Sync) {
+    let parts = out.par_iter_mut().enumerate().with_min_len(1 << 12);
+    parts.for_each(|(j, o)| *o = f(j));
+}
+
+fn ramp(x: f32, (low, high): (f32, f32)) -> f32 {
+    ((x - low) / (high - low)).clamp(0.0, 1.0)
+}
+
+/// Whether a plane's channel holds a difference between a colour's sites, not
+/// its light ([`SITE_LIFT_SLOTS`]).
+fn is_difference(c: usize) -> bool {
+    SITE_LIFT_SLOTS.iter().all(|slots| slots[0] != c)
+}
+
+/// The numbers the second read sums in: 32 bits, or 64 for the check.
+trait Real: Copy + Send + Sync + Default {
+    fn of(v: f64) -> Self;
+    fn add(self, shift: Self, v: Self) -> Self;
+    fn times(self, v: f32) -> Self;
+    fn over(self, den: Self) -> f32;
+}
+
+macro_rules! real {
+    ($t:ty) => {
+        impl Real for $t {
+            #[inline]
+            fn of(v: f64) -> Self {
+                v as $t
+            }
+            #[inline]
+            fn add(self, shift: Self, v: Self) -> Self {
+                self * shift + v
+            }
+            #[inline]
+            #[allow(clippy::unnecessary_cast)]
+            fn times(self, v: f32) -> Self {
+                self * v as $t
+            }
+            #[inline]
+            #[allow(clippy::unnecessary_cast)]
+            fn over(self, den: Self) -> f32 {
+                (self / den) as f32
+            }
+        }
+    };
+}
+real!(f32);
+real!(f64);
+
+/// The sums of one fine level. A weight times its factor runs over more powers
+/// of ten than f32 holds, and only quotients count: so each place holds its sums
+/// over a power of two of its own, that of its greatest plane so far.
+#[derive(Debug, Clone)]
+struct Level<T> {
+    num: Vec<Vec<T>>,
+    den: Vec<T>,
+    /// The exponent the sums are over.
+    top: Vec<i32>,
+    /// What one plane adds, and what the sums are multiplied by before.
+    term: Vec<T>,
+    shift: Vec<T>,
+}
+
+const NONE_YET: i32 = i32::MIN;
+
+/// The power of two at or under `v`, which is over 0 and an ordinary f64.
+#[inline]
+fn exponent(v: f64) -> i32 {
+    ((v.to_bits() >> 52) & 0x7ff) as i32 - 1023
+}
+
+impl<T: Real> Level<T> {
+    fn new(places: usize, planes: usize) -> Self {
+        let zeros = || vec![T::default(); places];
+        Self {
+            num: (0..planes).map(|_| zeros()).collect(),
+            den: zeros(),
+            top: vec![NONE_YET; places],
+            term: zeros(),
+            shift: zeros(),
+        }
+    }
+
+    /// One plane: `weight(j)` and its coefficients.
+    fn add(&mut self, weight: impl Fn(usize) -> f64 + Sync, bands: &[&[f32]]) {
+        self.den
+            .par_iter_mut()
+            .zip(&mut self.top)
+            .zip(self.term.par_iter_mut().zip(&mut self.shift))
+            .enumerate()
+            .with_min_len(1 << 12)
+            .for_each(|(j, ((den, top), (term, shift)))| {
+                let v = weight(j);
+                (*term, *shift) = (T::default(), T::of(1.0));
+                if v > 0.0 {
+                    let e = exponent(v);
+                    if e > *top {
+                        let down = if *top == NONE_YET { -9999 } else { *top - e };
+                        *shift = T::of(2f64.powi(down));
+                        *top = e;
+                    }
+                    *term = T::of(v * 2f64.powi(-*top));
+                }
+                *den = den.add(*shift, *term);
+            });
+        let (term, shift) = (&self.term, &self.shift);
+        self.num.par_iter_mut().zip(bands).for_each(|(num, band)| {
+            num.par_iter_mut()
+                .zip(term.par_iter().zip(shift))
+                .zip(*band)
+                .with_min_len(1 << 12)
+                .for_each(|((num, (term, shift)), l)| *num = num.add(*shift, term.times(*l)));
+        });
+    }
+
+    /// The weighted mean of channel `c` at place `j`, `None` where no weight is.
+    #[inline]
+    fn mean(&self, c: usize, j: usize) -> Option<f32> {
+        (self.top[j] != NONE_YET).then(|| self.num[c][j].over(self.den[j]))
+    }
+
+    fn bytes(&self) -> usize {
+        let each = std::mem::size_of::<T>();
+        (self.num.iter().map(Vec::len).sum::<usize>() + 3 * self.den.len()) * each
+            + 4 * self.top.len()
+    }
+}
+
+#[derive(Debug, Clone)]
+enum Sums {
+    Narrow(Vec<Level<f32>>),
+    Wide(Vec<Level<f64>>),
+}
+
+/// One plane as the fold takes it.
+#[derive(Clone, Copy)]
+pub struct PlaneIn<'a> {
+    pub planes: &'a [&'a [f32]],
+    pub luma: &'a [f32],
+    pub variance: &'a [f32],
+    pub beta: Option<&'a [f32]>,
+}
+
+/// The second read of a stack: made from the first, then given each plane again.
+pub struct PitRead {
+    n: Numbers,
+    cfg: MergeConfig,
+    sizes: Vec<LevelSize>,
+    gain: BandGain,
+    contrast: Option<ContrastFloor>,
+    rule: RelativeEvidence,
+    /// Today's merged levels and the mean of all planes, by channel.
+    today: Vec<Pyramid>,
+    mean: Vec<Pyramid>,
+    lo: Vec<Vec<f32>>,
+    hi: Vec<Vec<f32>>,
+    /// For each fine level, 1 where the averaging gate chooses.
+    chosen: Vec<Option<Vec<f32>>>,
+    /// The greatest evidence at the levels [`KEYS`].
+    most: Vec<Vec<f32>>,
+    /// Today's green, clamped, by size from level 0 on (0 is empty).
+    now: Vec<Vec<f32>>,
+    /// The same, brought from the next size to the levels that excuse.
+    now_above: Vec<Vec<f32>>,
+    /// How far today's sum lies out of the planes' range.
+    out: Vec<f32>,
+    sums: Sums,
+    /// By fine level, the greatest factor of any plane.
+    best: Vec<Vec<f32>>,
+    ws: FrameWorkspace,
+    scratch: Scratch,
+    /// Of the plane being looked at: its weight and its factor.
+    weight: Vec<Vec<f64>>,
+    factor: Vec<Vec<f32>>,
+}
+
+/// What the second read made.
+pub struct Mended {
+    /// The merged planes, clamped to the planes' range as ever.
+    pub light: Vec<Vec<f32>>,
+    /// Where the new fine sizes stand, 0 to 1, on the finest grid.
+    pub mask: Vec<f32>,
+}
+
+impl PitRead {
+    /// Why a merge cannot be followed by the second read, or `None`.
+    #[must_use]
+    pub fn refusal(cfg: MergeConfig, planes: usize, lifted: bool) -> Option<&'static str> {
+        if cfg.relative_evidence != Some(RelativeEvidence::with_floor()) {
+            return Some(
+                "it stands on the haze rule: set STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast \
+                 beside it, with that rule's own contrasts and finest size",
+            );
+        }
+        if let Some(why) = BandMerge::relative_evidence_refusal(cfg, planes, cfg.bands) {
+            return Some(why);
+        }
+        if planes != SITE_LIFT_PLANES {
+            return Some("it was only tried on stacks of four shots a plane");
+        }
+        if !lifted {
+            return Some("the site lift is off (STREHL_SITE_LIFT)");
+        }
+        if !cfg.ensemble {
+            return Some("the averaging gate is off (STREHL_PYRAMID_ENSEMBLE)");
+        }
+        if cfg.hull != Hull::InputRange {
+            return Some("the clamp to the planes' range is not today's (STREHL_HULL)");
+        }
+        if cfg.bands < LAST_LIGHT {
+            return Some("the picture is too small for a size it asks for");
+        }
+        None
+    }
+
+    /// What the second read needs of the first: `merge` holds the whole stack,
+    /// `plan` is its [`BandMerge::finish_plan`]. `wide` sums in 64 bits.
+    ///
+    /// Panics where [`Self::refusal`] has a reason.
+    #[must_use]
+    pub fn new(merge: &BandMerge, plan: &FinishPlan, wide: bool) -> Self {
+        Self::with_numbers(merge, plan, wide, Numbers::REVIEWED)
+    }
+
+    fn with_numbers(merge: &BandMerge, plan: &FinishPlan, wide: bool, n: Numbers) -> Self {
+        let bands = merge.sizes.len() - 1;
+        let cfg = MergeConfig { bands, ..merge.cfg };
+        if let Some(why) = Self::refusal(cfg, merge.planes, merge.site_lift == Lift::On) {
+            panic!("the second read: {why}");
+        }
+        let kept = merge.relative.as_ref().expect("the rule keeps its slots");
+        let (sizes, planes) = (merge.sizes.clone(), merge.planes);
+        let (today, mean) = merge.resolved(plan);
+        let zeros = |k: usize| vec![0.0f32; sizes[k].pixels()];
+        let mut read = Self {
+            n,
+            cfg,
+            gain: merge.gain.clone(),
+            contrast: kept.on.contrast,
+            rule: kept.on,
+            today,
+            mean,
+            lo: merge.lo.clone(),
+            hi: merge.hi.clone(),
+            chosen: plan.blends[..FINE].to_vec(),
+            most: KEYS
+                .map(|k| kept.greatest()[k - kept.on.finest].clone())
+                .collect(),
+            now: Vec::new(),
+            now_above: Vec::new(),
+            out: vec![f32::NEG_INFINITY; sizes[0].pixels()],
+            sums: {
+                let of = |k: usize| sizes[k].pixels();
+                if wide {
+                    Sums::Wide((0..FINE).map(|k| Level::new(of(k), planes)).collect())
+                } else {
+                    Sums::Narrow((0..FINE).map(|k| Level::new(of(k), planes)).collect())
+                }
+            },
+            best: (0..FINE).map(zeros).collect(),
+            ws: FrameWorkspace::new(&sizes, planes),
+            scratch: Scratch {
+                two: vec![0.0; sizes[0].pixels() + sizes[0].width],
+            },
+            weight: (0..FINE).map(|k| vec![0.0; sizes[k].pixels()]).collect(),
+            factor: (0..FINE).map(zeros).collect(),
+            sizes,
+        };
+        read.see_today();
+        read
+    }
+
+    /// Bytes held between the reads and during the second, without the scratch
+    /// of one plane: what a picture of this size costs.
+    #[must_use]
+    pub fn held_bytes(&self) -> usize {
+        let of = |v: &[Vec<f32>]| v.iter().map(Vec::len).sum::<usize>();
+        let pyramids = |v: &[Pyramid]| v.iter().map(Pyramid::floats).sum::<usize>();
+        let chosen: usize = self.chosen.iter().flatten().map(Vec::len).sum();
+        let floats = pyramids(&self.today)
+            + pyramids(&self.mean)
+            + of(&self.lo)
+            + of(&self.hi)
+            + of(&self.most)
+            + of(&self.now)
+            + of(&self.now_above)
+            + of(&self.best)
+            + self.out.len()
+            + chosen;
+        let sums: usize = match &self.sums {
+            Sums::Narrow(s) => s.iter().map(Level::bytes).sum(),
+            Sums::Wide(s) => s.iter().map(Level::bytes).sum(),
+        };
+        4 * floats + sums
+    }
+
+    /// Today's own picture: how far its sum lies out of range, and its green.
+    fn see_today(&mut self) {
+        let mut out = std::mem::take(&mut self.out);
+        let green = SITE_LIFT_SLOTS[1];
+        let mut now = Vec::new();
+        self.picture(None, |read, slots, mut sites| {
+            read.widen(&mut out, slots, &sites);
+            if slots == green {
+                read.clamp(slots, &mut sites);
+                now = mean_of(sites.each_ref().map(Vec::as_slice));
+            }
+        });
+        self.out = out;
+        self.now = self.by_size(now);
+        self.now[0] = Vec::new();
+        self.now_above = (0..self.n.excused)
+            .map(|k| {
+                let above: Vec<f32> = self.now[k + 1].iter().map(|v| v.max(0.0)).collect();
+                self.brought(&above, k + 1, k)
+            })
+            .collect();
+    }
+
+    /// A plane's Gaussian levels, 0 to [`LAST_LIGHT`].
+    fn by_size(&mut self, a: Vec<f32>) -> Vec<Vec<f32>> {
+        let mut all = vec![a];
+        for k in 0..LAST_LIGHT {
+            let mut next = vec![0.0; self.sizes[k + 1].pixels()];
+            reduce(&all[k], self.sizes[k], &mut next, &mut self.scratch.two);
+            all.push(next);
+        }
+        all
+    }
+
+    /// `a` at level `from`, brought to the finer level `to`.
+    fn brought(&mut self, a: &[f32], from: usize, to: usize) -> Vec<f32> {
+        let mut a = a.to_vec();
+        for k in (to..from).rev() {
+            let mut finer = vec![0.0; self.sizes[k].pixels()];
+            let (here, there) = (self.sizes[k + 1], self.sizes[k]);
+            expand(&a, here, &mut finer, there, &mut self.scratch.two);
+            a = finer;
+        }
+        a
+    }
+
+    /// One plane of the second read.
+    pub fn add(&mut self, plane: PlaneIn) {
+        self.look(plane);
+        self.take();
+    }
+
+    /// The placebo: a plane with its own weight and detail, let in by the
+    /// evidence and the light of `other`. It must not mend anything.
+    pub fn add_judged_by(&mut self, plane: PlaneIn, other: PlaneIn) {
+        self.look(other);
+        let factor = std::mem::take(&mut self.factor);
+        self.factor = factor.clone();
+        self.look(plane);
+        self.factor = factor;
+        self.take();
+    }
+
+    /// The plane's weight in today's merge, by the first read's own functions,
+    /// and its factor.
+    fn look(&mut self, plane: PlaneIn) {
+        let nb = self.sizes.len() - 1;
+        let ws = &mut self.ws;
+        ws.next_frame();
+        {
+            let FrameWorkspace {
+                ws: ws_luma,
+                ws_var,
+                luma,
+                var,
+                chain,
+                ..
+            } = ws;
+            let on = Some(self.rule);
+            rayon::join(
+                || luma.build_shown(plane.luma, ws_luma, |levels| chain.keep_light(levels, on)),
+                || var.build_gaussian(plane.variance, ws_var),
+            );
+        }
+        ws.plane.ensure(plane.planes, Lift::On);
+        let mut keyed: Vec<Vec<f32>> = Vec::with_capacity(KEYS.count());
+        for k in 0..=*KEYS.end() {
+            let size = self.sizes[k];
+            let px = size.pixels();
+            let lv = ws.luma.level(k);
+            let variance = ws.var.level(k);
+            let sq = &mut ws.sq[..px];
+            band_energy(lv, size, sq, &mut ws.smooth_scratch);
+            if energy_leave_one_out() {
+                leave_own_tap_out(lv, sq);
+            }
+            if k > 0 {
+                let above = self.sizes[k - 1];
+                reduce(
+                    &ws.ev[..above.pixels()],
+                    above,
+                    &mut ws.ev_next[..px],
+                    &mut ws.smooth_scratch,
+                );
+            }
+            if k == 1 {
+                let (sizes, scratch) = (&self.sizes, &mut ws.smooth_scratch);
+                ws.chain
+                    .start(&ws.ev_next[..px], self.rule.finest, sizes, scratch);
+            }
+            fused_pooled_level(
+                FusedLevel {
+                    first: k == 0,
+                    beta: BandMerge::beta_for(&self.gain, plane.beta, k),
+                    gate: self.cfg.gate,
+                    p: self.cfg.exponent_at(k, nb),
+                    r_floor: significance_floor(self.cfg.gate) * self.cfg.significance_scale,
+                    ratio: self.cfg.pooled_evidence_ratio,
+                    levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
+                    admission: self.cfg.admission,
+                },
+                sq,
+                variance,
+                lv,
+                &ws.ev_next[..px],
+                &mut ws.ev[..px],
+                &mut ws.weight[..px],
+                None,
+            );
+            let weight = &ws.weight[..px];
+            if !KEYS.contains(&k) {
+                let out = self.weight[k].par_iter_mut().zip(weight);
+                out.for_each(|(o, w)| *o = f64::from(*w));
+                continue;
+            }
+            let own = relative_evidence::Own {
+                light: ws.chain.light(k),
+                variance,
+                beta: BandMerge::beta_for(&self.gain, plane.beta, 0),
+                unit_min: noise_unit_min(),
+            };
+            let evidence = ws.chain.at(size);
+            let most = &self.most[k - KEYS.start()];
+            let mut held = vec![0.0f32; px];
+            put(&mut held, |j| own.held_against(self.contrast, evidence, j));
+            if k < FINE {
+                let (rule, gate) = (self.rule.rule, self.cfg.gate);
+                self.weight[k]
+                    .par_iter_mut()
+                    .enumerate()
+                    .with_min_len(1 << 10)
+                    .for_each(|(j, o)| {
+                        let share = rule
+                            .gains(most[j], gate)
+                            .map_or(1.0, |gains| kept_share(&gains, most[j], held[j]));
+                        *o = f64::from(weight[j]) * f64::from(share);
+                    });
+            }
+            held.par_iter_mut()
+                .zip(most)
+                .for_each(|(held, most)| *held /= most);
+            keyed.push(held);
+            if k < *KEYS.end() {
+                ws.chain.step(k, &self.sizes, &mut ws.smooth_scratch);
+            }
+        }
+        self.judge(plane.planes, &keyed);
+    }
+
+    /// The factor of a plane whose held evidence over the greatest is `keyed`, by
+    /// level from the first of [`KEYS`] on (the page, section 3, steps 1 and 2).
+    fn judge(&mut self, planes: &[&[f32]], keyed: &[Vec<f32>]) {
+        let own = self.by_size(mean_of(SITE_LIFT_SLOTS[1].map(|s| planes[s])));
+        let n = self.n.clone();
+        let light = |v: f32| v.max(0.0) + n.pedestal;
+        // At each size how badly the plane's light fits the picture.
+        let misfit: Vec<Vec<f32>> = (0..=LAST_LIGHT)
+            .map(|k| {
+                let mut d = vec![0.0; if k == 0 { 0 } else { own[k].len() }];
+                put(&mut d, |j| {
+                    let a = pm::ln(light(own[k][j]) / light(self.now[k][j]));
+                    let over = (a - n.allowance).max(0.0) / n.width;
+                    over * over
+                });
+                d
+            })
+            .collect();
+        for k in 0..FINE {
+            let mut factor = std::mem::take(&mut self.factor[k]);
+            factor.fill(1.0);
+            for &(level, share) in n.keys[k] {
+                let key = self.brought(&keyed[level - KEYS.start()], level, k);
+                factor.par_iter_mut().zip(&key).for_each(|(f, key)| {
+                    let mut x = (key.max(0.0) / share).min(1.0);
+                    for _ in 0..n.key_squarings {
+                        x *= x;
+                    }
+                    *f *= x;
+                });
+            }
+            let mut fit = vec![0.0f32; factor.len()];
+            for (level, misfit) in misfit.iter().enumerate().skip(k + 1).take(LIGHTS) {
+                let d = self.brought(misfit, level, k);
+                fit.par_iter_mut()
+                    .zip(&d)
+                    .for_each(|(fit, d)| *fit += d.max(0.0));
+            }
+            if let Some(above) = self.now_above.get(k) {
+                fit.par_iter_mut()
+                    .zip(own[k].par_iter().zip(above))
+                    .for_each(|(fit, (own, above))| {
+                        if *fit > 0.0 {
+                            let darker = -pm::ln(light(*own) / (above + n.pedestal));
+                            *fit *= 1.0 - (darker / n.excuse).clamp(0.0, 1.0);
+                        }
+                    });
+            }
+            factor
+                .par_iter_mut()
+                .zip(&fit)
+                .for_each(|(f, fit)| *f *= pm::exp(-fit.min(60.0)));
+            self.factor[k] = factor;
+        }
+    }
+
+    /// The plane that was looked at, into the sums.
+    fn take(&mut self) {
+        let pyramids = &self.ws.plane.pyramids;
+        for k in 0..FINE {
+            let (weight, factor) = (&self.weight[k], &self.factor[k]);
+            self.best[k]
+                .par_iter_mut()
+                .zip(factor)
+                .for_each(|(best, f)| *best = best.max(*f));
+            let v = |j: usize| weight[j] * f64::from(factor[j]);
+            let bands: Vec<&[f32]> = pyramids.iter().map(|p| p.level(k)).collect();
+            match &mut self.sums {
+                Sums::Narrow(s) => s[k].add(v, &bands),
+                Sums::Wide(s) => s[k].add(v, &bands),
+            }
+        }
+    }
+
+    /// Channel `c` of level `k` as the second read has it (step 3).
+    fn made(&self, k: usize, c: usize) -> Vec<f32> {
+        let (today, mean) = (self.today[c].level(k), self.mean[c].level(k));
+        let (best, chosen) = (&self.best[k], self.chosen[k].as_deref());
+        let mut out = vec![0.0; today.len()];
+        put(&mut out, |j| {
+            let stays = self.n.todays_share(best[j]);
+            if stays >= 1.0 {
+                return today[j];
+            }
+            let taken = match &self.sums {
+                Sums::Narrow(s) => s[k].mean(c, j),
+                Sums::Wide(s) => s[k].mean(c, j),
+            };
+            let made = match (taken, chosen) {
+                (None, _) => mean[j],
+                (Some(v), Some(b)) if b[j] < 1.0 => mean[j] + b[j] * (v - mean[j]),
+                (Some(v), _) => v,
+            };
+            if stays > 0.0 {
+                stays * today[j] + (1.0 - stays) * made
+            } else {
+                made
+            }
+        });
+        out
+    }
+
+    /// The sum of all sizes before the clamp, colour by colour: `each` gets the
+    /// colour's slots and its four sites. With `mask` (one level for each fine
+    /// size) the mix of step 6, without it today's levels as they are.
+    fn picture(
+        &mut self,
+        mask: Option<&[Vec<f32>]>,
+        mut each: impl FnMut(&mut Self, [usize; 4], [Vec<f32>; 4]),
+    ) {
+        let mut ws = Workspace::new(&self.sizes);
+        let size = self.sizes[0];
+        for slots in SITE_LIFT_SLOTS {
+            let mut sites = slots.map(|c| {
+                let mut levels = self.today[c].clone();
+                if let Some(mask) = mask {
+                    for (k, mask) in mask.iter().enumerate() {
+                        let made = self.made(k, c);
+                        let level = levels.level_mut(k).par_iter_mut();
+                        level
+                            .zip(&made)
+                            .zip(mask)
+                            .for_each(|((l, made), m)| *l = (1.0 - m) * *l + m * made);
+                    }
+                    if is_difference(c) {
+                        let mean = &self.mean[c];
+                        let level = levels.level_mut(0);
+                        let n = &self.n;
+                        n.fine_differences(level, mean.level(0), size, &mut self.scratch);
+                        for k in 1..self.sizes.len() {
+                            par_copy(levels.level_mut(k), mean.level(k));
+                        }
+                    }
+                }
+                levels.collapse(&mut ws)
+            });
+            site_lift_inverse_with(
+                sites.each_mut().map(Vec::as_mut_slice),
+                size.width,
+                size.height,
+                true,
+            );
+            each(self, slots, sites);
+        }
+    }
+
+    fn clamp(&self, slots: [usize; 4], sites: &mut [Vec<f32>; 4]) {
+        for (c, site) in slots.into_iter().zip(sites) {
+            site.par_iter_mut()
+                .zip(self.lo[c].par_iter().zip(&self.hi[c]))
+                .for_each(|(v, (lo, hi))| *v = v.clamp(*lo, *hi));
+        }
+    }
+
+    /// Raise `out` to how far one colour's sites lie out of the planes' range,
+    /// in spreads of their noise (step 4).
+    fn widen(&self, out: &mut [f32], slots: [usize; 4], sites: &[Vec<f32>; 4]) {
+        let (dark, light) = self.n.noise;
+        let spread = |v: f32| (dark + light * v.max(0.0)).sqrt();
+        for (c, site) in slots.into_iter().zip(sites) {
+            out.par_iter_mut()
+                .zip(site)
+                .zip(self.lo[c].par_iter().zip(&self.hi[c]))
+                .for_each(|((out, v), (lo, hi))| {
+                    let far = ((lo - v) / spread(*lo)).max((v - hi) / spread(*hi));
+                    *out = out.max(far);
+                });
+        }
+    }
+
+    /// The picture (the page, sections 4 to 6).
+    #[must_use]
+    pub fn finish(mut self) -> Mended {
+        let n = self.n.clone();
+        let size = self.sizes[0];
+        // 1. Where today's sum lies out of the planes' range, and round it.
+        let mut m = vec![0.0; size.pixels()];
+        put(&mut m, |j| ramp(self.out[j], n.range));
+        greatest_round(&mut m, size, n.grow);
+        smooth5(&mut m, size, &mut self.scratch.two);
+        smooth5(&mut m, size, &mut self.scratch.two);
+        // 2. And some plane has evidence.
+        let (first, full) = n.evidence;
+        let most = &self.most[0];
+        let mut some = vec![0.0; most.len()];
+        put(&mut some, |j| {
+            (pm::ln(most[j] / first) / pm::ln(full / first)).clamp(0.0, 1.0)
+        });
+        let some = self.brought(&some, *KEYS.start(), 0);
+        m.par_iter_mut()
+            .zip(&some)
+            .for_each(|(m, some)| *m *= some.max(0.0));
+        // 3. Today stays where the form's sum comes no nearer to the range.
+        let mut out = vec![f32::NEG_INFINITY; m.len()];
+        let levels = self.mask_levels(&m);
+        self.picture(Some(&levels), |read, slots, sites| {
+            read.widen(&mut out, slots, &sites);
+        });
+        let mut stays = vec![0.0; m.len()];
+        put(&mut stays, |j| {
+            let before = self.out[j].max(n.no_nearer_range.0);
+            ramp(out[j] / before, n.no_nearer) * ramp(out[j], n.no_nearer_range)
+        });
+        smooth5(&mut stays, size, &mut self.scratch.two);
+        m.par_iter_mut()
+            .zip(&stays)
+            .for_each(|(m, stays)| *m *= 1.0 - stays);
+        let levels = self.mask_levels(&m);
+        let mut light = vec![Vec::new(); SITE_LIFT_PLANES];
+        self.picture(Some(&levels), |read, slots, mut sites| {
+            read.clamp(slots, &mut sites);
+            for (c, site) in slots.into_iter().zip(sites) {
+                light[c] = site;
+            }
+        });
+        Mended { light, mask: m }
+    }
+
+    /// The mask at each fine size.
+    fn mask_levels(&mut self, m: &[f32]) -> Vec<Vec<f32>> {
+        let mut all = self.by_size(m.to_vec());
+        all.truncate(FINE);
+        all
+    }
+}
+
+/// The mean of a colour's four sites, as the lift takes it.
+fn mean_of([a, b, c, d]: [&[f32]; 4]) -> Vec<f32> {
+    let mut out = vec![0.0; a.len()];
+    put(&mut out, |i| site_haar(a[i], b[i], c[i], d[i])[0]);
+    out
+}
+
+/// The greatest value within `r` samples each way; beyond the edge nothing counts.
+fn greatest_round(a: &mut [f32], size: LevelSize, r: usize) {
+    let (w, h) = (size.width, size.height);
+    let mut across = vec![0.0f32; a.len()];
+    put(&mut across, |i| {
+        let (x, row) = (i % w, i - i % w);
+        let part = &a[row + x.saturating_sub(r)..=row + (x + r).min(w - 1)];
+        part.iter().copied().fold(f32::NEG_INFINITY, f32::max)
+    });
+    put(a, |i| {
+        let (x, y) = (i % w, i / w);
+        (y.saturating_sub(r)..=(y + r).min(h - 1))
+            .map(|y| across[y * w + x])
+            .fold(f32::NEG_INFINITY, f32::max)
+    });
+}
+
+impl BandMerge {
+    /// The merged levels as [`Self::finish_with_report`] resolves them before it
+    /// collapses them, and the plain mean of all planes, by channel; for the
+    /// configurations [`PitRead::refusal`] lets through.
+    fn resolved(&self, plan: &FinishPlan) -> (Vec<Pyramid>, Vec<Pyramid>) {
+        let empty = || Pyramid::zeros(&self.sizes);
+        let mut today: Vec<Pyramid> = (0..self.planes).map(|_| empty()).collect();
+        let mut mean = today.clone();
+        for k in 0..self.sizes.len() {
+            let weighed = self.relative_level(k);
+            let blend = plan.blends[k].as_deref();
+            for c in 0..self.planes {
+                let i = k * self.planes + c;
+                let (num, den, usum) = (&self.num[i], &self.den[k], &self.usum[i]);
+                let mean = mean[c].level_mut(k);
+                put(mean, |j| usum[j] * plan.inv_n);
+                put(today[c].level_mut(k), |j| {
+                    let (num, den) = match &weighed {
+                        Some(v) => (v[j * (1 + self.planes) + 1 + c], v[j * (1 + self.planes)]),
+                        None => (num[j], den[j]),
+                    };
+                    if den <= 0.0 {
+                        return mean[j];
+                    }
+                    let taken = resolve_soft_numerator(num, den);
+                    match blend {
+                        Some(b) if b[j] < 1.0 => mean[j] + b[j] * (taken - mean[j]),
+                        _ => taken,
+                    }
+                });
+            }
+        }
+        (today, mean)
+    }
+}
+
+#[cfg(test)]
+#[path = "pyramid-pit-floors-tests.rs"]
+mod tests;
