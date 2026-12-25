@@ -354,3 +354,49 @@ fn no_frame_waits_for_a_layer() {
     assert!(worst < Duration::from_millis(200), "a frame took {worst:?}");
     until(&mut app, &ctx, |a| !a.editor.recipe.layers.is_empty());
 }
+
+/// A layer of a whole picture of 6 MP. What would fail it: to read the pixels in a
+/// frame, which takes as long as the control here.
+#[test]
+fn no_frame_waits_for_the_pixels_of_a_large_layer() {
+    let size = [3000, 2000];
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    image::ImageBuffer::<image::Rgb<u16>, Vec<u16>>::from_fn(size[0], size[1], |x, y| {
+        image::Rgb([(4000 + x * 10) as u16, (9000 + y * 9) as u16, 12000])
+    })
+    .save(&photo.path)
+    .unwrap();
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    let new = of_a_file(&photo, LayerPlace::After);
+    let whole = |x: u32, _: u32| ([x as f32 / 3000.0, 0.4, 0.5], 0.5);
+    let bytes = LayerPixels::encode(size, LayerPlace::After, whole).unwrap();
+    std::fs::write(&new.file, bytes).unwrap();
+    let mut history = photo.history();
+    let agent = Author::agent("bench agent");
+    history.layer(&agent, &new, &Say::default()).unwrap();
+    let (mut worst, end) = (Duration::ZERO, Instant::now() + Duration::from_secs(60));
+    while app.editor.recipe.layers.is_empty() {
+        assert!(Instant::now() < end, "it never came");
+        let began = Instant::now();
+        app.poll_editing(&ctx);
+        worst = worst.max(began.elapsed());
+        std::thread::sleep(Duration::from_millis(4));
+    }
+    assert!(app.editor.recipe.layers_not_shown().is_empty());
+    // The control: the same work, done here, on the file written anew, or the pixels
+    // are only found again.
+    let recipe = app.editor.recipe.clone();
+    let folder = photo.dir.path().join("anew");
+    std::fs::create_dir(&folder).unwrap();
+    let bytes = std::fs::read(&new.file).unwrap();
+    std::fs::write(folder.join(&recipe.layers[0].sha256), bytes).unwrap();
+    let mut fresh: strehl_edit::DevelopmentRecipe =
+        serde_json::from_value(serde_json::to_value(&recipe).unwrap()).unwrap();
+    let began = Instant::now();
+    fresh.read_layers(&folder, size);
+    let reading = began.elapsed();
+    println!("the longest frame {worst:?}, the reading {reading:?}");
+    assert!(fresh.layers_not_shown().is_empty());
+    assert!(worst * 3 < reading, "{worst:?} of {reading:?}");
+}

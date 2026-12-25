@@ -473,7 +473,8 @@ Python; `test-history.py` reads it with lines of its own, for each way that a ph
   become steps signed by Strehl.
 - *A page or a picture that `offer` and `ask` put before the person* says the words beside the version's
   name. With `blind=True` one sentence says that not all of them is captured light, and not which.
-- *`look(..., quick=True)`* works on a small copy, where a layer does not fit: it leaves them out and says so.
+- *`look(..., quick=True)`* works on a small copy, where a layer does not fit: it leaves them out and
+  says so.
 - *A new render of the same place* starts without the old one's layers: they were made for its pixels.
 - *A picture developed again from a marked one* keeps the words, in the file and beside it. The desktop
   refuses to export it, as it does for a recipe's marks.
@@ -538,9 +539,9 @@ The export has a wider colour space than the layer's own numbers, so gold is not
 | `test-help.py`, every example run with the program built here | 56 run, 1 failed: it asked for the old words on the page of `develop`. Mended, and passes |
 | `exercise.py`, all six parts | ended 0 |
 
-**Setting off** once more, `desk.py off` against the build before part b: the same settings after each of
-13 commands; the same files, exports and names in the snapshot, byte for byte. Clippy finds eight older
-things in `strehl-cli`, none in the files of this part. One test of the model for Relief had a race with
+**Setting off** once more, `desk.py off` against the build before part b: the same settings after
+each of 13 commands; the same files, exports and names in the snapshot, byte for byte.
+Clippy finds eight older things in `strehl-cli`, none in the files of this part. One test of the model for Relief had a race with
 its neighbours for a small cache, which more tests made likelier; it asks again now.
 
 **What a timing must measure,** when one is asked for: the frame in which a layer of the whole picture
@@ -552,7 +553,8 @@ mask, and it is held once for all who show it (DERIVED from the format, 8 bytes 
 **Known.** An export in HDR leaves out layers after the curve, and says so in its report; their marks
 are then not in it. The window has no slider for a layer's strength.
 The tab "Layers" there counts the photograph's regions, as before; an agent's layer stands among the
-steps, under "Versions". The mark says what the maker declared; nobody checks the word against the pixels.
+steps, under "Versions". The mark says what the maker declared; nobody checks the word against the
+pixels.
 Two layers of one place lie in the order in which they were laid, and that order cannot be changed.
 
 ## Owed
