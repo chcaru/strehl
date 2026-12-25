@@ -1680,6 +1680,38 @@ fn hl_cell(v: f64, n: u32, pad: u32) -> u32 {
     return u32(i32(clamp(floor(v), lo, hi)) + i32(pad));
 }
 
+// STREHL_HIGHLIGHT_EDGE=long (flag 32, the frame's words in `xf` from `o`): the
+// least and the most of the frame's own samples of colour `c` at the four
+// photosites round a pull, black taken off, and their brightest raw code, as
+// `highlight_fusion::edge::LongTiles::four`.
+fn hl_four(o: u32, c: i32, q: vec2<f64>, black: f32) -> vec3<f32> {
+    let ax = i32(xf[o + 4u]); let ay = i32(xf[o + 5u]);
+    let stride = i32(xf[o + 6u]); let rows = i32(xf[o + 7u]);
+    let offsets = u32(xf[o + 8u]);
+    let w = i32(xf[o + 13u]); let h = i32(xf[o + 14u]);
+    let x0 = i32(floor(q.x)); let y0 = i32(floor(q.y));
+    var low = 1.0e30; var high = -1.0e30; var m = 0u;
+    for (var t = 0; t < 4; t = t + 1) {
+        let x = clamp(x0 + (t & 1), 0, w - 1);
+        let y = clamp(y0 + (t >> 1u), 0, h - 1);
+        var v = 0.0;
+        for (var j = 0u; j < 4u; j = j + 1u) {
+            let e = (offsets >> (8u * j)) & 255u;
+            let mx = x + i32(e & 15u) - 8;
+            let my = y + i32(e >> 4u) - 8;
+            let bx = clamp(ax + mx, 0, stride - 1);
+            let by = clamp(ay + my, 0, rows - 1);
+            let s = sensel(u32(xf[o + j]), u32(by * stride + bx));
+            m = max(m, s);
+            if ((mx & 1) + (my & 1) == c) { v = v + (f32(s) - black) * f32(xf[o + 9u + j]); }
+        }
+        if (c == 1) { v = v * 0.5; }
+        low = min(low, v);
+        high = max(high, v);
+    }
+    return vec3(low, high, f32(m));
+}
+
 var<workgroup> hl_counts: array<atomic<u32>, 5>;
 
 // Blend the companion into one gathered site's level-0 plane where the base
@@ -1692,7 +1724,10 @@ var<workgroup> hl_counts: array<atomic<u32>, 5>;
 // companion pull, flags: 1 carried, 2 writes w1, 4 writes w2, stats word),
 // d = (wide, narrow, padded width, pad), e = (w, h, w1 plane, w2 plane),
 // f = (black, inverse gain, ratio, full), g = (ramp lo, ramp span, pin,
-// companion pin).
+// companion pin). Flag 32 (`hl_four`; the colour at flags >> 6, its words at
+// flags >> 8): the weight from
+// the four photosites round the pull, and both exposures held by the frame's own
+// samples there, as `highlight_fusion::edge::held`.
 @compute @workgroup_size(256)
 fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>,
             @builtin(local_invocation_index) t: u32) {
@@ -1705,19 +1740,28 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
         let q = hl_at(p.c.x, px, py);
         var wt = 0.0;
         var pinned = false;
+        var pins = false;
         if (abs(q.x) <= f64(1e300) && abs(q.y) <= f64(1e300)) {
             let pad = p.d.w;
             let cell = hl_cell(q.y, p.e.y, pad) * p.d.z + hl_cell(q.x, p.e.x, pad);
             let m = rgbw[p.d.x + cell];
+            pins = m >= p.g.z;
             let u = clamp(div(div(m - p.f.x, p.f.w) - p.g.x, p.g.y), 0.0, 1.0);
             wt = u * u * (3.0 - 2.0 * u);
             pinned = rgbw[p.d.y + cell] >= p.g.z;
         }
         var covered = false;
+        var four = vec3(0.0);
+        let edge = wt > 0.0 && (p.c.z & 32u) != 0u;
+        if (edge) {
+            four = hl_four(p.c.z >> 8u, i32((p.c.z >> 6u) & 3u), q, p.f.x);
+        }
         if (wt > 0.0) {
             let fw = p.a.z; let fh = p.a.w;
             let c = hl_at(p.c.y, px, py);
             var v = 0.0;
+            var held_short = 0.0;
+            var at_pin = false;
             let inside = c.x >= f64(1.5) && c.y >= f64(1.5)
                 && c.x <= f64(fw) - f64(2.5) && c.y <= f64(fh) - f64(2.5);
             if (inside) {
@@ -1769,10 +1813,34 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
                         vb = max(v, level * p.f.y);
                     }
                 }
-                work[at] = work[at] * keep + (p.f.z * vb) * wt;
-                atomicAdd(&hl_counts[0], 1u);
-                if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
-                if (v >= p.g.w) { atomicAdd(&hl_counts[4], 1u); }
+                if (edge) {
+                    held_short = p.f.z * vb;
+                } else {
+                    work[at] = work[at] * keep + (p.f.z * vb) * wt;
+                    atomicAdd(&hl_counts[0], 1u);
+                    if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
+                }
+                at_pin = v >= p.g.w;
+                if (at_pin && !edge) { atomicAdd(&hl_counts[4], 1u); }
+            }
+            if (edge) {
+                let at = p.a.x + i;
+                let low = max(four.x, 0.0);
+                let high = max(four.y, 0.0);
+                pinned = four.z >= p.g.z;
+                var held_long = min(max(work[at], low), high);
+                let u = clamp(div(div(four.z - p.f.x, p.f.w) - p.g.x, p.g.y), 0.0, 1.0);
+                wt = u * u * (3.0 - 2.0 * u);
+                covered = covered && wt > 0.0;
+                if (covered) {
+                    held_short = max(held_short, low);
+                    if (wt < 1.0 || (pins && !pinned)) { held_short = min(held_short, high); }
+                    held_long = held_long * (1.0 - wt) + held_short * wt;
+                    atomicAdd(&hl_counts[0], 1u);
+                    if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
+                    if (at_pin) { atomicAdd(&hl_counts[4], 1u); }
+                }
+                work[at] = held_long;
             }
             if (pinned) {
                 atomicAdd(&hl_counts[2], 1u);

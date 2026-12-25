@@ -7470,6 +7470,7 @@ impl BandWorker {
                                 reach,
                                 tag,
                                 pinned_lift: f.pinned_lift(),
+                                edge_long: f.edge_long(),
                             }),
                         )
                     })

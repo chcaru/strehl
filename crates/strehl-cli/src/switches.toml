@@ -761,6 +761,17 @@ default = "auto"
 rung = "default"
 record = "experiments/quality-fixes-2026-12-18/qf-pinned-auto.md"
 
+[STREHL_HIGHLIGHT_EDGE]
+what = "Keeps the long exposure beside a clipped glint: no black or one-coloured pixels there."
+stage = "merge"
+values = ["off", "long"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["rule 51 timings", "a whole render of a real stack looked at", "a review of the work", "the owner's look"]
+record = "experiments/quality-fixes-2026-12-18/qf-joinblack.md"
+source = "experiments/quality-fixes-2026-12-18/qf-joinblack.md, the table of the lines"
+
 [STREHL_HIGHLIGHT_ROW_TERM]
 what = "Places short exposures row by row; no gain in the picture for 35 % more time."
 stage = "merge"

@@ -4466,6 +4466,20 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane qf-cutoff (quality fixes of 2026-12-18, Q16): one capture restores alike in every render; off.",
     ),
+    "STREHL_HIGHLIGHT_EDGE": Declared(
+        kind="control",
+        default="off (a shorter exposure takes every site within two photosites of its pull's sixteen samples, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "highlight-edge.rs held() and LongTiles, Fusion::apply_planes, the device's hl_blend (flag 32) and hl_four: "
+            "`long`, the shorter exposure is let in by the brightest of the four photosites round the site, the long "
+            "exposure's pull is kept between those four samples, and the shorter one's at the least of them or above, and "
+            "at the most of them or below where none of the four is clipped. A demoted base group and the lateral-colour preview blend "
+            "as off; anything but off or long fails the render. Off byte-identical (lane qf-joinblack)."
+        ),
+        note="Lane qf-joinblack: black and one-coloured pixels beside a clipped glint; off, not timed.",
+    ),
     "STREHL_HIGHLIGHT_PINNED_HUE": Declared(
         kind="quality",
         default="auto (a fused frame lifts only when its companion holds a photosite at its pin; "
