@@ -10,7 +10,7 @@ in relief, colour and ground, or it is not needed.
 
 | Step | On the first animal | On the second |
 | --- | --- | --- |
-| 1. Ground to exact black | an outline by hand | made anew. Where hairs stand out: `soft-floor`, no outline |
+| 1. Ground to exact black, by an outline | an outline by hand | made anew. Where hairs stand out: `soft-floor`, no outline, and then it is nearly black only |
 | 2. Haze off the skin, by a share | 0.3 of what the ground shows | the share carried. **Not on clear wings:** their own light is as faint as the haze |
 | 3. Light in three, `split` | parts 48 px at a quarter of the size, edges 1.2 stops, grain to 3 px | carried |
 | 4. The curve of the levels | skin down by a stop or more, mirrors just under white | the form carried, the numbers did not. Set them by eye |

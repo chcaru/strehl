@@ -13,11 +13,13 @@ import ast
 import builtins
 import collections
 import getpass
+import importlib.util
 import inspect
 import io
 import os
 import pathlib
 import re
+import sys
 import textwrap
 import tokenize
 import types
@@ -152,8 +154,8 @@ class _Loosen(ast.NodeVisitor):
         body = [n for n in _own(self.main) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)]
         given = {a.arg for a in ast.walk(self.main.args) if isinstance(a, ast.arg)}
         once = {n.id for n in body if sum(m.id == n.id for m in body) == 1} - given
-        self.whole = {id(n.value): n.targets[0].id for n in _own(self.main) if isinstance(n, ast.Assign)
-                      and len(n.targets) == 1 and getattr(n.targets[0], 'id', '') in once}    # `ceiling = .8` keeps its name
+        self.whole = {id(n.value): n.targets[0].id for n in self.main.body if isinstance(n, ast.Assign)   # `ceiling = .8` keeps
+                      and len(n.targets) == 1 and getattr(n.targets[0], 'id', '') in once}    # its name, but not within an `if`
         self.typed = {id(n.value) for n in ast.walk(self.main) if isinstance(n, (ast.Assign, ast.keyword))}
         self.edits, self.new, self.said, self.hint, self.asks = [], [], [], '', set(asks)
         self.needs = {}                                   # name: its first value as typed, or None: ask the old program for it
@@ -289,6 +291,8 @@ class _Loosen(ast.NodeVisitor):
     def beside(self):
         """The constants beside the function that it alone uses, and that nothing changes after they were typed."""
         inside = {n for g in ast.walk(self.tree) if isinstance(g, ast.Global) for n in g.names}
+        if {'globals', 'vars', 'exec', 'eval', 'setattr'} & {n.id for n in ast.walk(self.tree) if isinstance(n, ast.Name)}:
+            return                                                 # it can change them by a way that is not seen here
         used = _names(self.main)
         others = [_names(n) for n in self.tree.body if n is not self.main and not isinstance(n, (ast.Import, ast.ImportFrom))]
         stored = collections.Counter(n.id for n in _own(self.tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))
@@ -404,49 +408,154 @@ def left(text, python=False):
     return out
 
 
+def _root(node):
+    """The name that a chain begins with: `np` of np.linalg.norm(...)[0], or '' when it begins with no name."""
+    while isinstance(node, (ast.Attribute, ast.Subscript, ast.Call)):
+        node = node.func if isinstance(node, ast.Call) else node.value
+    return getattr(node, 'id', '')
+
+
+class _File:
+    """What stands at the left edge of the file that a function comes from, as it is typed there."""
+
+    def __init__(self, text):
+        self.text, self.rows = text, text.splitlines(keepends=True)
+        guard = lambda n: isinstance(n, ast.If) and any(getattr(m, 'id', '') == '__name__' for m in ast.walk(n.test))
+        self.body = [n for n in ast.parse(text).body if not guard(n)]      # what runs only as a script is no part of the tool
+        self.plain = {}
+
+    def types(self, name):
+        """The numbers of the statements that bind a name, or change what it holds."""
+        out = []
+        for k, n in enumerate(self.body):
+            if isinstance(n, (*FUNCTIONS, ast.ClassDef)):
+                hit = n.name == name
+            else:
+                parts = [n, *_own(n)]
+                hit = any(isinstance(m, ast.Name) and isinstance(m.ctx, ast.Store) and m.id == name
+                          or isinstance(m, (*FUNCTIONS, ast.ClassDef)) and m.name == name
+                          or isinstance(m, ast.alias) and (m.asname or m.name.split('.')[0]) == name
+                          or isinstance(m, (ast.Attribute, ast.Subscript)) and isinstance(m.ctx, ast.Store) and _root(m) == name
+                          or isinstance(m, ast.Expr) and isinstance(m.value, ast.Call) and isinstance(m.value.func, ast.Attribute)
+                          and _root(m.value) == name for m in parts)
+            if hit:
+                out.append(k)
+        return out
+
+    def uses(self, k):
+        n = self.body[k]
+        return {m.id for m in ast.walk(n) if isinstance(m, ast.Name) and isinstance(m.ctx, ast.Load)} \
+            if not isinstance(n, FUNCTIONS) else _names(n)
+
+    def is_plain(self, name):
+        """Does the file make this by typing and reckoning alone? What it reads, folds or asks another program for is no
+        number of the tool's: it may be the first animal's."""
+        if name not in self.plain:
+            self.plain[name] = True                                       # a ring of names is judged by its other parts
+            self.plain[name] = all(self._only_reckons(k) for k in self.types(name))
+        return self.plain[name]
+
+    def _only_reckons(self, k):
+        n = self.body[k]
+        if isinstance(n, (ast.Import, ast.ImportFrom)):
+            return True
+        inner = {m.id for m in ast.walk(n) if isinstance(m, ast.Name) and isinstance(m.ctx, ast.Store)} | {
+            m.arg for m in ast.walk(n) if isinstance(m, ast.arg)}
+        for m in ast.walk(n):
+            if isinstance(m, ast.Call):
+                root, last = _root(m.func), getattr(m.func, 'attr', '')
+                bound = [self.body[i] for i in self.types(root)] if root and root not in inner else []
+                if last in READS or root in vars(builtins) and not bound and root not in RECKONS:
+                    return False
+                if any(isinstance(b, (ast.Import, ast.ImportFrom)) and not _brings(b, root) for b in bound):
+                    return False
+        return all(self.is_plain(u) for u in self.uses(k) - inner if u != getattr(n, 'name', '') and self.types(u))
+
+    def piece(self, k, names):
+        """A statement as it is typed; of an import, the part that is needed."""
+        n = self.body[k]
+        if isinstance(n, (ast.Import, ast.ImportFrom)):
+            part = [a for a in n.names if (a.asname or a.name.split('.')[0]) in names]
+            return ast.unparse(ast.Import(part) if isinstance(n, ast.Import) else ast.ImportFrom(n.module, part, n.level))
+        if getattr(n, 'decorator_list', None):
+            return ''.join(self.rows[n.decorator_list[0].lineno - 1:n.end_lineno]).rstrip('\n')
+        return ast.get_source_segment(self.text, n)
+
+
+# At the left edge these only reckon. Anything else that is called there, `open` or a fold, is the first animal's work.
+RECKONS = set('abs bool complex dict divmod enumerate filter float frozenset int len list map max min pow range reversed round set '
+              'slice sorted str sum tuple zip'.split())
+READS = set('load loadtxt genfromtxt fromfile memmap imread open read read_text read_bytes'.split())
+
+
+def _brings(node, name):
+    """Is it an import of something that only reckons?"""
+    if isinstance(node, ast.ImportFrom):
+        return not node.level and (node.module or '').split('.')[0] in ('numpy', 'math', 'cv2', 'functools', 'collections')
+    return all(a.name.split('.')[0] in ('numpy', 'math', 'cv2', 'functools', 'collections', 'itertools') for a in node.names
+               if (a.asname or a.name.split('.')[0]) == name)
+
+
 def text_of(f):
-    """A function as a program of its own: its text, the imports it uses, and the helpers and numbers that stand beside it."""
+    """A function as a program of its own: (its text, what it asks for, the names beside it). All of it as the function's own
+    file types it, and not as it stands at this moment: a memory that the first animal filled stays behind. What the file does
+    not type, or gets by reading or by work on a picture, no text can hold: it is asked for."""
     if f.__closure__ or f.__name__ == '<lambda>':
         raise ValueError('a lambda, or a function that borrows names from the function round it, cannot be put. '
                          'Write it at the left edge of a file')
     try:
-        inspect.getsource(f)
-    except (OSError, TypeError):
+        own, (rows, first) = textwrap.dedent(inspect.getsource(f)), inspect.findsource(f)
+        file = _File(''.join(rows).replace('\r\n', '\n'))
+    except (OSError, TypeError, SyntaxError):
         raise ValueError(f'the text of {f.__name__} is not on disk. Write it into a file, and put the file') from None
-    imports, before, done, asks = [], [], set(), []
+    here = [k for k, n in enumerate(file.body) if isinstance(n, FUNCTIONS) and n.name == f.__name__
+            and first + 1 in range(min([n.lineno, *(d.lineno for d in n.decorator_list)]), n.end_lineno + 1)]
+    want, seen, taken, added, asks = sorted(_names(ast.parse(own).body[0])), {f.__name__}, set(here), [], []
+    if here:                                               # `f.join = other`, typed beside it
+        taken |= {k for k in file.types(f.__name__) if file.is_plain(f.__name__) and not isinstance(file.body[k], FUNCTIONS)}
+        want += [n for k in taken - set(here) for n in file.uses(k)]
+    while want:
+        name = want.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        v, typed = f.__globals__.get(name), file.types(name)
+        if hasattr(v, 'form') and hasattr(v, 'handles') and hasattr(v, 'changed'):
+            if v.changed:
+                raise ValueError(f'it uses {name}, a changed copy of {v.name}. Put that one first, and use it by its new name')
+            added.append(f'from bench.shelf import use\n{name} = use({v.name!r}, quiet=True)')
+        elif typed and file.is_plain(name) or typed and any(isinstance(file.body[k], (*FUNCTIONS, ast.ClassDef)) for k in typed):
+            taken |= set(typed)
+            want += [n for k in typed for n in file.uses(k)]
+        elif isinstance(v, types.ModuleType):              # from a star, or put there by hand
+            added.append(f'import {v.__name__} as {name}')
+        elif not typed and callable(v) and hasattr(v, '__module__') and hasattr(v, '__name__') and v.__module__ != f.__module__:
+            added.append(f'from {v.__module__} import {v.__name__} as {name}')
+        elif typed or name in f.__globals__:
+            added.append(f'{name} = None')
+            asks.append(name)
+    parts = [ast.unparse(n) for n in file.body if isinstance(n, ast.ImportFrom) and n.module == '__future__']
+    parts += added + [file.piece(k, seen) for k in sorted(taken)] + ([] if here else [own.rstrip('\n')])
+    beside = {n for n in seen - {f.__name__} for k in file.types(n) if not isinstance(file.body[k], (ast.Import, ast.ImportFrom))}
+    return '\n\n'.join(parts) + '\n', sorted(asks), sorted(beside - set(asks))
 
-    def add(g):
-        text = textwrap.dedent(inspect.getsource(g))
-        for name in sorted(_names(ast.parse(text).body[0])):
-            if name in done or name == g.__name__ or name not in g.__globals__:
-                continue
-            done.add(name)
-            v = g.__globals__[name]
-            if isinstance(v, types.ModuleType):
-                imports.append(f'import {v.__name__}' + (f' as {name}' if name != v.__name__ else ''))
-            elif hasattr(v, 'form') and hasattr(v, 'handles'):
-                imports.append('from bench.shelf import use')
-                before.append(f'{name} = use({v.name!r}, quiet=True)\n')
-            elif isinstance(v, (types.FunctionType, type)) and v.__module__ == g.__module__:
-                before.append(add(v) if isinstance(v, types.FunctionType) else textwrap.dedent(inspect.getsource(v)))
-            elif isinstance(v, (int, float, str, bool, tuple, list, dict, type(None))) and _literal(v):
-                before.append(f'{name} = {v!r}\n')
-            elif hasattr(v, '__module__') and hasattr(v, '__name__'):
-                imports.append(f'from {v.__module__} import {v.__name__}'
-                               + (f' as {name}' if name != v.__name__ else ''))
-            else:
-                before.append(f'{name} = None\n')
-                asks.append(name)
-        return text
-    main = add(f)
-    parts = ['\n'.join(sorted(set(imports), key=lambda i: ('bench' in i, i)))] if imports else []
-    parts += [p.rstrip('\n') for p in before] + [main.rstrip('\n')]
-    return '\n\n'.join(parts) + '\n', asks
 
-
-def _literal(v):
-    """Can its text stand for it?"""
-    try:
-        return len(repr(v)) < 2000 and ast.literal_eval(repr(v)) == v
-    except (ValueError, SyntaxError):
-        return False
+def brought(text):
+    """(packages, own): what a program imports that is not Python, NumPy or the bench. `own` is no installed package: a file in
+    somebody's folder, or not here at all."""
+    names = set()
+    for n in ast.walk(ast.parse(text)):
+        if isinstance(n, ast.Import):
+            names |= {a.name.split('.')[0] for a in n.names}
+        elif isinstance(n, ast.ImportFrom):
+            names.add('.' * n.level + (n.module or '').split('.')[0])
+    packages, own = [], []
+    for name in sorted(names - set(sys.stdlib_module_names) - {'numpy', 'bench', '__future__'}):
+        try:
+            spec = importlib.util.find_spec(name) if name[0] != '.' else None
+        except (ImportError, ValueError):
+            spec = None
+        where = [spec.origin or '', *(spec.submodule_search_locations or [])] if spec else []
+        installed = any({'site-packages', 'dist-packages'} & set(pathlib.Path(w).parts) for w in where)
+        (packages if installed else own).append(name)
+    return packages, own

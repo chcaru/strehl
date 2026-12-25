@@ -651,6 +651,12 @@ class Shelf(unittest.TestCase):
             'an array of 256 by 256': 'import cv2\ndef tool(light):\n    return light * cv2.resize(light, (256, 256)).mean()\n',
             'its own words': 'def tool(light):\n    """8 of D:/one"""\n    return light * len(tool.__doc__)\n',
         }
+        tools |= {
+            'the reviewer: typed in one branch only': 'def tool(light):\n    if light.shape[0] < 200:\n        gain = .5\n    try:\n'
+                                                      '        return light * gain\n    except NameError:\n        return light\n',
+            'the reviewer: set through globals()': 'K = .5\ndef tool(light):\n    if light.shape[0] > 200:\n        globals()["K"] = .25\n'
+                                                   '    return light * K\n',
+        }
         for title, body in tools.items():
             with self.subTest(title):
                 f = self.temp / 'as-typed.py'
@@ -685,11 +691,73 @@ class Shelf(unittest.TestCase):
                 self.assertRegex(text, f'IT WENT IN AS YOU TYPED IT, without handles: .*{why}')
         self.assertIn('4000, 5000', self._put(tools_with_a_place)[1])     # and the place that stays in is named
 
-    def test_a_function_that_stands_beside_an_array_asks_for_it(self):
-        t, text = said(S.put, beside, 'A made thing for a test.')
-        self.assertEqual(t.card['needs']['places'], ['TABLE'])
-        np.testing.assert_array_equal(t(np.ones((4, 4, 3)), TABLE=TABLE), beside(np.ones((4, 4, 3))))
-        with self.assertRaisesRegex(S.Refused, 'TABLE, which stands beside it'):
+    def _module(self, name, body):
+        """A module in a folder of an agent's own, loaded as he loads it."""
+        (self.temp / f'{name}.py').write_text('import numpy as np\n' + body, 'utf-8')
+        sys.path.insert(0, str(self.temp))
+        self.addCleanup(sys.path.remove, str(self.temp))
+        self.addCleanup(sys.modules.pop, name, None)
+        importlib.invalidate_caches()
+        return importlib.import_module(name)
+
+    def _in_a_new_process(self, name, light):
+        """What the next agent gets: the tool loaded elsewhere, by a program that never saw the first animal."""
+        np.save(self.temp / 'in.npy', light)
+        code = ('import sys, importlib, pathlib, numpy; sys.path.insert(0, sys.argv[1]); S = importlib.import_module("bench.shelf"); '
+                'S.ROOT = pathlib.Path(sys.argv[2]); numpy.save(sys.argv[5], S.use(sys.argv[3], quiet=True)(numpy.load(sys.argv[4])))')
+        got = subprocess.run([sys.executable, '-B', '-c', code, str(HERE), str(S.ROOT), name, str(self.temp / 'in.npy'), str(self.temp / 'out.npy')],
+                             capture_output=True, text=True, encoding='utf-8', cwd=self.own)
+        self.assertEqual(got.returncode, 0, got.stderr)
+        return np.load(self.temp / 'out.npy')
+
+    def test_a_function_that_remembers_leaves_the_first_animal_behind(self):
+        rng = np.random.default_rng(5)
+        first, second = (rng.uniform(0, top, (120, 90, 3)).astype(np.float32) for top in (12, 3))
+        bodies = {
+            'one_number': 'WHITE = None\ndef one_number(light):\n    global WHITE\n    if WHITE is None:\n        WHITE = float(light.max())\n'
+                          '    return light / WHITE\n',
+            'a_dict': 'KNOWN = {}\ndef a_dict(light):\n    if "white" not in KNOWN:\n        KNOWN["white"] = float(light.max())\n'
+                      '    return light / KNOWN["white"]\n',
+            'by_a_helper': 'WHITE = None\ndef _white(light):\n    global WHITE\n    if WHITE is None:\n        WHITE = float(light.max())\n'
+                           '    return WHITE\ndef by_a_helper(light):\n    return light / _white(light)\n'}
+        for name, body in bodies.items():
+            with self.subTest(name):
+                f = getattr(self._module(name, body), name)
+                before = f(first)                                       # it did its work on the first animal, and is then put
+                t, text = said(S.put, f, 'A made thing for a test.')
+                self.assertNotIn(str(float(first.max()))[:5], t.text)
+                self.assertRegex(text, '(WHITE|KNOWN) goes in as your file types it, (None|{}). By now it was')
+                self.assertIn('it remembers', text)
+                np.testing.assert_array_equal(self._in_a_new_process(t.name, second), second / float(second.max()))
+                np.testing.assert_array_equal(f(first), before)         # and what is still in use keeps its memory
+        f = self._module('fresh_one', bodies['one_number'].replace('one_number', 'fresh_one')).fresh_one
+        said(S.put, f, 'A made thing for a test.')                      # put before its first run, it is not run by put
+        np.testing.assert_array_equal(f(second), second / float(second.max()))
+
+    def test_an_import_from_an_own_folder_is_refused(self):
+        self._module('my_own_help', 'def half(light):\n    return light / 2\n')
+        body = 'from my_own_help import half\ndef halved(light):\n    return half(light)\n'
+        f = self._module('halved', body).halved
+        for what in (f, self.temp / 'halved.py'):
+            with self.subTest(str(what)), self.assertRaisesRegex(S.Refused, 'it imports my_own_help'):
+                S.put(what, 'A made thing for a test.')
+        self.assertEqual([d.name for d in self.own.iterdir() if d.is_dir()], [])
+        f = self._module('smoothed', 'import cv2, math\ndef smoothed(light):\n    return cv2.blur(light, (3, 3)) * math.sqrt(.5)\n').smoothed
+        t, text = said(S.put, f, 'A made thing for a test.')
+        self.assertIn('it needs cv2, which is no part of Python', text)
+        light = np.random.default_rng(1).uniform(0, 1, (40, 40, 3)).astype(np.float32)
+        np.testing.assert_array_equal(self._in_a_new_process(t.name, light), f(light))
+
+    def test_a_function_takes_along_what_its_file_types_and_asks_for_what_it_reads(self):
+        light = np.random.default_rng(1).uniform(0, 1, (40, 40, 3)).astype(np.float32)
+        t = said(S.put, beside, 'A made thing for a test.')[0]
+        self.assertNotIn('places', t.card.get('needs', {}))
+        np.testing.assert_array_equal(self._in_a_new_process(t.name, light), beside(light))
+        t = said(S.put, beside_what_was_read, 'A made thing for a test.')[0]
+        self.assertEqual(t.card['needs']['places'], ['MASTER'])
+        self.assertNotIn('__file__', t.text)
+        np.testing.assert_array_equal(t(light, MASTER=MASTER), beside_what_was_read(light))
+        with self.assertRaisesRegex(S.Refused, 'MASTER, which stands beside it'):
             S.put(beside_a_helper, 'A made thing for a test.')
 
     # --- put: nothing private in silence ------------------------------------------------------------
@@ -899,8 +967,15 @@ def beside(light):
     return light * TABLE
 
 
+MASTER = np.frombuffer(open(__file__, 'rb').read()[:3], np.uint8) / 255
+
+
+def beside_what_was_read(light):
+    return light * MASTER
+
+
 def _far(light):
-    return light * TABLE
+    return light * MASTER
 
 
 def beside_a_helper(light):

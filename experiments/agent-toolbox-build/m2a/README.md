@@ -11,7 +11,7 @@ Lane `tb-build-m2a`, 2026-12-24. Design: [section 12](../../../docs/proposals/20
 - `scripts/bench/loosen.py`: how `put` cuts a tool loose from its first animal. It runs nothing: `put` does, and compares.
 - `scripts/shelf.py`: the same from the command line, with `--write`, `--check` (main), `--check-cards` (a contribution),
   `--switches FILE` (a fresh copy of the register) and `--read NAME "WHO"` (one tool's present text is signed).
-- `scripts/test-shelf.py`: 62 checks, 14 of them the independent reviewer's, word for word. The first 37 were committed before the
+- `scripts/test-shelf.py`: 64 checks, 14 of them the independent reviewer's, word for word. The first 37 were committed before the
   code, and changed afterwards: see below.
 - Here: `stock.py` (the runs on a second subject), `search.py` (how good the search is), `roll-off-harm.py`, and
   [the task sheet](task-sheet.md) for the fresh agent.
@@ -124,6 +124,22 @@ W1, W2 (above), W3 (both help pages say that a file runs), W4, W5, W6, W7 and W8
 ends with a refusal. The checks sign a copy. Two texts changed in words only, `soft-floor.py` and `look-b-deep.md`: their
 older rows now say *of an older text*.
 
+**The second reading** found that a function which *remembers* took the first animal along: `WHITE = None`, filled at its first call, went
+in as `WHITE = 11.99`, and `put` said that old and new give the same. Mended:
+
+- Of a function its file's text goes in, with what stands beside it **as that file types it**. What differs by now is named and stays
+  behind. What the file reads, folds or does not type at all is asked for by name.
+- `put` never runs the function that ran on the animal, only its text, loaded new. So it does not fill that function's memory either.
+- A tool that remembers is named as one: within one session a second animal still gets the first one's.
+- An import from somebody's own folder is refused, by the module's name. An installed package beyond NumPy is named.
+- An assignment is taken out only at the function's first level, and nothing beside it is touched in a file that uses `globals()`,
+  `exec` and their like. The reviewer's two contrived tools now come out the same.
+
+Checks: `test_a_function_that_remembers_leaves_the_first_animal_behind` and `test_an_import_from_an_own_folder_is_refused`, both in a
+new process, and `test_put_never_changes_what_a_tool_computes`. Still not seen: a memory in a default argument, in `lru_cache` or on
+the function itself is typed empty and so is sound, but `put` does not say that the tool remembers; a file named only as text, as
+in `importlib.import_module('myhelp')`, is not found.
+
 **What the comparison cannot show.** Two patches of made light are no proof: code that acts only on something they lack is not
 seen. A tool that indexes a far pixel stops on so small a patch, and so goes in as typed, its place named.
 
@@ -158,8 +174,12 @@ itself; the check of what `put` takes out now names a table that is there, since
 
 - The second fresh agent has not run. Nothing is timed. `look` has not called `pointer`, and no layer has run a tool.
 - **A card says who its author is, and nothing checks that.** It no longer lets code run, but his sentences stand unwrapped if he types
-  `own agent`. Whoever merges a card reads its author and every sentence. `read.txt` is a file as well: a contribution can bring a
-  row, and whoever merges looks at that one file.
+  `own agent`. `read.txt` is a file as well, and a contribution could bring a row. So for whoever merges, in the reviewer's words
+  (also in [commons](../../../docs/proposals/agent-toolbox-4/commons.md), under the second template):
+
+  > A contribution brings no row of `shelf/read.txt`; whoever merges looks at every changed row there, takes it only from a commit
+  > of the reader it names, who read the whole text and neither wrote it nor works for its author, and reads by hand the card's
+  > author, its sentences and any change under `scripts/`, which no signature covers.
 - `put` cannot know a private name that nobody told it. A place of three figures in a helper, or in a comment, is not named.
   It takes an array's form such as (256, 300) for a place where the call that gets it is unknown, asks for it, and says so.
 - The 31 tools that are not loose were read and not run. Their rows are from the records that their cards name.

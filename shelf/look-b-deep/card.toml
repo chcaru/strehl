@@ -9,7 +9,7 @@ licence = "MIT OR Apache-2.0"
 file = "experiments/agent-develop-2026-12-24/sternocera/look-b-deep.md"
 author = "own agent"
 first = "black jewel beetle"
-hash = "e11d8796e4db6aeb"
+hash = "3a001c9cbd5f82ae"
 
 [cost]
 word = "advice"
