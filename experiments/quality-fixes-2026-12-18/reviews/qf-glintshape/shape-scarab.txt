@@ -1,0 +1,13 @@
+read one
+scarab cores on 0.0163, hairs on 0.0156, acts on 0.617, wholly 0.516, lit 178
+done scarab 236 s
+scarab layer kept
+scarab mask: mine over a half 0.566, the lane's 0.545, both 0.545
+green, mine to the lane's where it acts: DN at 50 90 99 %: [ 0.1  2.1 40.4]; within 5 % of the light + 5 DN: 0.978 | the lane's to today: [   18.8   663.  11871.3]; 0.485
+line I mine                         0.034 of the px where it acts
+line I the lane's sum, my count     0.036 of the px where it acts
+line I today, where the lane acts   0.370 of the px where it acts
+torn px at today's rims, today        4.95 % | at its own glints' rims 4.95 %
+torn px at today's rims, round 4      3.93 % | at its own glints' rims 3.84 %
+torn px at today's rims, form (lane)  8.98 % | at its own glints' rims 8.60 %
+torn px at today's rims, form (mine)  8.96 % | at its own glints' rims 8.59 %

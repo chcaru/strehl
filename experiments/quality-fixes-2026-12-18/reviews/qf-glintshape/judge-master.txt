@@ -1,0 +1,7 @@
+scarab 305 glints of mine; of them over 12..300 px by the lane's measure (it would take them) 290
+  today+ring       area at half its own top, over the sharp plane's 5 50 90 99 %: 0.95 1.06 1.23 2.04, over 1.5 at 0.03, under .5 at 0.00 | at half the sharp top 0.80 0.97 1.05 1.17 | lane's area 0.90 1.05 1.18 1.59, over 1.5 0.02 | top over the sharp top 0.87 0.94 0.97 0.98 | over the first's: least 1.00, under .9: 0
+        the thirteen, the lane's count: [1.07 3.07 1.06 1.05 1.09 1.08 3.   1.3  0.86 1.11 1.34 0.85 1.05]
+        largest: [(4914, 4502, 111, 4.9), (4071, 5160, 143, 4.5), (5113, 5643, 136, 2.7), (5106, 5197, 131, 2.0), (3986, 4796, 144, 2.0)] dimmest over the first: [(3899, 4141, 143, 1.0), (3971, 4117, 143, 1.0), (4020, 4164, 140, 1.0), (4051, 4172, 140, 1.0), (4166, 4126, 138, 1.0)]
+  master           area at half its own top, over the sharp plane's 5 50 90 99 %: 0.92 1.03 1.22 2.69, over 1.5 at 0.03, under .5 at 0.00 | at half the sharp top 0.91 1.50 2.24 4.07 | lane's area 0.84 1.02 1.16 2.65, over 1.5 0.02 | top over the sharp top 0.97 1.31 1.36 1.42 | over the first's: least 0.91, under .9: 0
+        the thirteen, the lane's count: [1.   3.59 1.05 1.05 1.06 1.04 2.97 1.16 0.91 1.3  1.82 0.81 0.88]
+        largest: [(4071, 5160, 143, 4.3), (5113, 5643, 136, 2.9), (3861, 5649, 147, 2.8), (4030, 5335, 144, 2.7), (3986, 4796, 144, 2.0)] dimmest over the first: [(3861, 5649, 147, 0.91), (4929, 4798, 115, 0.94), (4030, 5335, 144, 0.94), (4498, 4715, 126, 0.96), (4942, 4464, 112, 0.96)]

@@ -1,0 +1,25 @@
+scarab tiles judged 4289, near glints 2370
+  today          fail near glints 0.388 (920), elsewhere 0.182 (349); new against the first 0 + 0 | alike, middle 0.763 / 0.955; to any one shot 0.836 / 0.959 | foreign light near 0.84 %, elsewhere 0.33 %
+  r4             fail near glints 0.188 (445), elsewhere 0.072 (138); new against the first 7 + 1 | alike, middle 0.912 / 0.979; to any one shot 0.931 / 0.981 | foreign light near 0.42 %, elsewhere 0.23 %
+  form           fail near glints 0.029 (68), elsewhere 0.102 (195); new against the first 7 + 1 | alike, middle 0.984 / 0.978; to any one shot 0.992 / 0.983 | foreign light near 0.16 %, elsewhere 0.21 %
+  joint          fail near glints 0.029 (68), elsewhere 0.066 (127); new against the first 7 + 0 | alike, middle 0.984 / 0.984; to any one shot 0.992 / 0.988 | foreign light near 0.17 %, elsewhere 0.24 %
+  today+layer    fail near glints 0.111 (262), elsewhere 0.182 (349); new against the first 11 + 0 | alike, middle 0.936 / 0.955; to any one shot 0.947 / 0.959 | foreign light near 0.27 %, elsewhere 0.32 %
+  r4+layer       fail near glints 0.038 (89), elsewhere 0.071 (136); new against the first 8 + 1 | alike, middle 0.974 / 0.979; to any one shot 0.979 / 0.981 | foreign light near 0.12 %, elsewhere 0.23 %
+  form+layer     fail near glints 0.025 (59), elsewhere 0.102 (195); new against the first 8 + 1 | alike, middle 0.988 / 0.978; to any one shot 0.993 / 0.983 | foreign light near 0.09 %, elsewhere 0.21 %
+  joint+layer    fail near glints 0.025 (59), elsewhere 0.066 (127); new against the first 8 + 0 | alike, middle 0.988 / 0.984; to any one shot 0.993 / 0.988 | foreign light near 0.09 %, elsewhere 0.24 %
+beetle tiles judged 6061, near glints 1717
+  today          fail near glints 0.027 (46), elsewhere 0.027 (119); new against the first 0 + 0 | alike, middle 0.947 / 0.987; to any one shot 0.957 / 0.993 | foreign light near 0.01 %, elsewhere 1.18 %
+  r4             fail near glints 0.005 (9), elsewhere 0.007 (29); new against the first 0 + 0 | alike, middle 0.977 / 0.989; to any one shot 0.984 / 0.994 | foreign light near 0.01 %, elsewhere 1.10 %
+  form           fail near glints 0.003 (5), elsewhere 0.015 (66); new against the first 0 + 0 | alike, middle 0.983 / 0.988; to any one shot 0.993 / 0.996 | foreign light near 0.00 %, elsewhere 1.11 %
+  joint          fail near glints 0.003 (5), elsewhere 0.006 (27); new against the first 0 + 0 | alike, middle 0.983 / 0.989; to any one shot 0.994 / 0.996 | foreign light near 0.01 %, elsewhere 1.07 %
+  today+layer    fail near glints 0.023 (40), elsewhere 0.027 (119); new against the first 0 + 1 | alike, middle 0.962 / 0.987; to any one shot 0.970 / 0.994 | foreign light near 0.01 %, elsewhere 1.17 %
+  r4+layer       fail near glints 0.005 (8), elsewhere 0.007 (30); new against the first 0 + 1 | alike, middle 0.982 / 0.989; to any one shot 0.988 / 0.994 | foreign light near 0.01 %, elsewhere 1.10 %
+  form+layer     fail near glints 0.002 (4), elsewhere 0.015 (67); new against the first 0 + 1 | alike, middle 0.986 / 0.989; to any one shot 0.995 / 0.996 | foreign light near 0.00 %, elsewhere 1.11 %
+  joint+layer    fail near glints 0.002 (4), elsewhere 0.006 (28); new against the first 0 + 1 | alike, middle 0.986 / 0.990; to any one shot 0.995 / 0.996 | foreign light near 0.01 %, elsewhere 1.06 %
+dragonfly tiles judged 5830, near glints 867
+  today          fail near glints 0.138 (120), elsewhere 0.054 (268); new against the first 0 + 0 | alike, middle 0.933 / 0.980; to any one shot 0.944 / 0.982 | foreign light near 0.92 %, elsewhere 0.71 %
+  today+layer    fail near glints 0.112 (97), elsewhere 0.054 (269); new against the first 1 + 2 | alike, middle 0.948 / 0.980; to any one shot 0.955 / 0.982 | foreign light near 0.74 %, elsewhere 0.70 %
+  r4             fail near glints 0.076 (66), elsewhere 0.031 (156); new against the first 3 + 1 | alike, middle 0.961 / 0.981; to any one shot 0.968 / 0.983 | foreign light near 0.86 %, elsewhere 0.83 %
+  r4+layer       fail near glints 0.067 (58), elsewhere 0.032 (157); new against the first 4 + 3 | alike, middle 0.970 / 0.981; to any one shot 0.974 / 0.983 | foreign light near 0.75 %, elsewhere 0.82 %
+  form           fail near glints 0.058 (50), elsewhere 0.043 (211); new against the first 7 + 13 | alike, middle 0.984 / 0.985; to any one shot 0.990 / 0.988 | foreign light near 0.75 %, elsewhere 0.75 %
+  form+layer     fail near glints 0.058 (50), elsewhere 0.043 (213); new against the first 7 + 15 | alike, middle 0.988 / 0.986; to any one shot 0.992 / 0.988 | foreign light near 0.70 %, elsewhere 0.74 %

@@ -1,0 +1,14 @@
+read one
+beetle cores on 0.0061, hairs on 0.1017, acts on 0.422, wholly 0.273, lit 110
+done beetle 309 s
+beetle layer kept
+beetle mask: mine over a half 0.335, the lane's 0.323, both 0.320
+green, mine to the lane's where it acts: DN at 50 90 99 %: [  0.    1.8 113. ]; within 5 % of the light + 5 DN: 0.990 | the lane's to today: [3.100e+00 1.650e+02 4.764e+03]; 0.753
+line I mine                         0.009 of the px where it acts
+line I the lane's sum, my count     0.010 of the px where it acts
+line I today, where the lane acts   0.093 of the px where it acts
+torn px at today's rims, today        2.94 % | at its own glints' rims 2.94 %
+torn px at today's rims, round 4      2.30 % | at its own glints' rims 2.40 %
+torn px at today's rims, form (lane)  2.65 % | at its own glints' rims 2.94 %
+torn px at today's rims, form (mine)  2.67 % | at its own glints' rims 2.97 %
+beetle joint kept; round 4 acts on 0.186, the glint form on 0.335, both 0.131

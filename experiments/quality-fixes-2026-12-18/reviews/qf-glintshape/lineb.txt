@@ -1,0 +1,5 @@
+scarab mine 559 glints: tops over today, least 0.978, under 0.9: 0; areas 50 90 %: [1.03 1.25]
+scarab the lane's 559 glints: tops over today, least 0.921, under 0.9: 0; areas 50 90 %: [1.03 1.25]
+beetle mine 317 glints: tops over today, least 0.941, under 0.9: 0; areas 50 90 %: [1.   1.11]
+beetle the lane's 317 glints: tops over today, least 0.941, under 0.9: 0; areas 50 90 %: [1.   1.11]
+dragonfly the lane's 203 glints: tops over today, least 0.711, under 0.9: 2; areas 50 90 %: [1.02 1.33]

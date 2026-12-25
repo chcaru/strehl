@@ -1,0 +1,111 @@
+scarab todayring layer: cores asked 32140, after conservation 32094; blended 32.93 % of the sites; subject 321
+scarab r4ring layer: cores asked 31712, after conservation 31637; blended 33.10 % of the sites; subject 332
+scarab r4ring8 layer: cores asked 31712, after conservation 31637; blended 59.44 % of the sites; subject 332
+scarab jointring layer: cores asked 32432, after conservation 32432; blended 34.09 % of the sites; subject 326
+scarab tiles judged 4295, near glints 2374
+  r4+layer       fail near glints 0.038 (90), elsewhere 0.071 (136); new against the first 0 + 0 | alike, middle 0.974 / 0.979; to any one shot 0.979 / 0.981 | foreign light near 0.13 %, elsewhere 0.22 %
+  today+ring     fail near glints 0.093 (220), elsewhere 0.180 (345); new against the first 134 + 210 | alike, middle 0.958 / 0.956; to any one shot 0.966 / 0.960 | foreign light near 0.25 %, elsewhere 0.34 %
+  r4+ring        fail near glints 0.034 (81), elsewhere 0.071 (136); new against the first 1 + 0 | alike, middle 0.984 / 0.980; to any one shot 0.988 / 0.982 | foreign light near 0.13 %, elsewhere 0.22 %
+  r4+ring8       fail near glints 0.029 (68), elsewhere 0.069 (133); new against the first 3 + 2 | alike, middle 0.991 / 0.983; to any one shot 0.994 / 0.985 | foreign light near 0.03 %, elsewhere 0.19 %
+  joint+ring     fail near glints 0.025 (59), elsewhere 0.067 (128); new against the first 2 + 4 | alike, middle 0.991 / 0.984; to any one shot 0.995 / 0.988 | foreign light near 0.09 %, elsewhere 0.24 %
+scarab     r4+layer       the thirteen light over the sharp plane's, 2..8 px out (10 50 90 %): 0.89 0.98 1.00; over 1.5 at 0.00 | 8..16 px: 0.92 0.98 1.05 | fine marks alike 0.57 0.94 0.99, strength 0.46 0.91 0.98 | alike under .8 at 3, under .5 at 1 of 13
+scarab     r4+layer       mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 0.96 1.00 1.03; over 1.5 at 0.00 | 8..16 px: 0.92 0.97 1.00 | fine marks alike 0.94 0.98 0.99, strength 0.89 0.96 1.01 | alike under .8 at 5, under .5 at 2 of 305
+      the worst of mine: [(4071, 5160, 143, 0.41), (3867, 5337, 147, 0.45), (3803, 5054, 147, 0.64), (5033, 4958, 120, 0.71), (4338, 4911, 134, 0.79), (4275, 5312, 134, 0.83), (5114, 5366, 132, 0.84), (4498, 4715, 126, 0.86)]
+scarab     today+ring     the thirteen light over the sharp plane's, 2..8 px out (10 50 90 %): 0.95 1.00 1.13; over 1.5 at 0.00 | 8..16 px: 0.98 1.01 1.08 | fine marks alike 0.49 0.94 1.00, strength 0.48 0.86 0.96 | alike under .8 at 2, under .5 at 2 of 13
+scarab     today+ring     mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 0.99 1.01 1.05; over 1.5 at 0.00 | 8..16 px: 0.96 0.99 1.02 | fine marks alike 0.96 0.99 1.00, strength 0.89 0.94 0.98 | alike under .8 at 4, under .5 at 2 of 305
+      the worst of mine: [(4071, 5160, 143, 0.38), (3867, 5337, 147, 0.44), (5033, 4958, 120, 0.7), (4030, 5335, 144, 0.79), (3861, 5649, 147, 0.8), (4471, 5303, 126, 0.83), (5114, 5366, 132, 0.87), (4489, 4632, 124, 0.89)]
+scarab     r4+ring        the thirteen light over the sharp plane's, 2..8 px out (10 50 90 %): 0.91 1.00 1.06; over 1.5 at 0.00 | 8..16 px: 0.98 1.01 1.07 | fine marks alike 0.67 0.98 1.00, strength 0.58 0.91 0.97 | alike under .8 at 2, under .5 at 0 of 13
+scarab     r4+ring        mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 0.99 1.01 1.05; over 1.5 at 0.00 | 8..16 px: 0.97 0.99 1.03 | fine marks alike 0.97 0.99 1.00, strength 0.90 0.95 0.99 | alike under .8 at 3, under .5 at 2 of 305
+      the worst of mine: [(4071, 5160, 143, 0.44), (3867, 5337, 147, 0.45), (5033, 4958, 120, 0.71), (3803, 5054, 147, 0.85), (4471, 5303, 126, 0.86), (5114, 5366, 132, 0.89), (4338, 4911, 134, 0.89), (4489, 4632, 124, 0.9)]
+scarab     r4+ring8       the thirteen light over the sharp plane's, 2..8 px out (10 50 90 %): 0.98 1.00 1.06; over 1.5 at 0.00 | 8..16 px: 1.00 1.03 1.06 | fine marks alike 0.93 0.99 1.00, strength 0.85 0.93 0.97 | alike under .8 at 1, under .5 at 0 of 13
+scarab     r4+ring8       mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 0.99 1.01 1.05; over 1.5 at 0.00 | 8..16 px: 0.98 1.00 1.03 | fine marks alike 0.97 0.99 1.00, strength 0.91 0.95 0.99 | alike under .8 at 2, under .5 at 0 of 305
+      the worst of mine: [(4071, 5160, 143, 0.57), (5033, 4958, 120, 0.71), (3867, 5337, 147, 0.82), (4471, 5303, 126, 0.86), (3803, 5054, 147, 0.87), (4489, 4632, 124, 0.89), (4761, 4744, 106, 0.9), (4356, 4161, 129, 0.91)]
+scarab     joint+ring     the thirteen light over the sharp plane's, 2..8 px out (10 50 90 %): 0.99 1.00 1.08; over 1.5 at 0.00 | 8..16 px: 0.99 1.02 1.06 | fine marks alike 0.98 0.99 1.00, strength 0.93 0.94 0.98 | alike under .8 at 0, under .5 at 0 of 13
+scarab     joint+ring     mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 1.00 1.01 1.05; over 1.5 at 0.00 | 8..16 px: 0.97 1.00 1.03 | fine marks alike 0.98 0.99 1.00, strength 0.92 0.96 1.00 | alike under .8 at 1, under .5 at 0 of 305
+      the worst of mine: [(5033, 4958, 120, 0.69), (4471, 5303, 126, 0.87), (4489, 4632, 124, 0.9), (4356, 4161, 129, 0.91), (5113, 5643, 136, 0.91), (4761, 4744, 106, 0.93), (5011, 4837, 122, 0.93), (5114, 5578, 134, 0.93)]
+scarab scarab-thin.json 478 lines (bright 232); today holds 199
+  today          held at half or more: 199 (bright 93, dark 106) | of those the first holds: under .9 0, under .7 0, under half 0 | gained 0, lost 0
+  round4         held at half or more: 238 (bright 105, dark 133) | of those the first holds: under .9 5, under .7 0, under half 0 | gained 41, lost 2
+  form           held at half or more: 321 (bright 113, dark 208) | of those the first holds: under .9 12, under .7 4, under half 0 | gained 126, lost 4
+  joint          held at half or more: 321 (bright 113, dark 208) | of those the first holds: under .9 12, under .7 4, under half 0 | gained 126, lost 4
+  today+layer    held at half or more: 293 (bright 102, dark 191) | of those the first holds: under .9 11, under .7 4, under half 1 | gained 99, lost 5
+  r4+layer       held at half or more: 310 (bright 112, dark 198) | of those the first holds: under .9 12, under .7 3, under half 0 | gained 117, lost 6
+  r4+ring        held at half or more: 317 (bright 113, dark 204) | of those the first holds: under .9 12, under .7 3, under half 0 | gained 122, lost 4
+  joint+ring     held at half or more: 322 (bright 113, dark 209) | of those the first holds: under .9 12, under .7 3, under half 0 | gained 127, lost 4
+   form worst: 3841,4683,146(d 43 px 0.93>0.50) 4164,4596,146(d 19 px 0.90>0.55) 4211,4634,148(d 17 px 0.83>0.51) 3633,5326,138(d 118 px 0.64>0.41) 3742,5364,135(d 130 px 0.50>0.38) 3903,5706,133(d 26 px 0.72>0.55) 3964,5620,135(d 53 px 0.64>0.50) 3655,4117,139(d 32 px 0.82>0.65) 3911,4843,132(d 58 px 0.54>0.44) 3780,4190,126(d 32 px 0.72>0.61)
+   joint worst: 3841,4683,146(d 43 px 0.93>0.50) 4164,4596,146(d 19 px 0.90>0.55) 4211,4634,148(d 17 px 0.83>0.51) 3633,5326,138(d 118 px 0.64>0.41) 3742,5364,135(d 130 px 0.50>0.38) 3903,5706,133(d 26 px 0.72>0.55) 3964,5620,135(d 53 px 0.64>0.50) 3655,4117,139(d 32 px 0.82>0.65) 3911,4843,132(d 58 px 0.54>0.44) 3780,4190,126(d 32 px 0.72>0.61)
+   joint+ring worst: 4164,4596,146(d 19 px 0.90>0.58) 4211,4634,148(d 17 px 0.83>0.55) 3655,4117,139(d 32 px 0.82>0.56) 3751,4007,137(d 48 px 0.59>0.42) 3841,4683,146(d 43 px 0.93>0.70) 3903,5706,133(d 26 px 0.72>0.55) 3911,4843,132(d 58 px 0.54>0.42) 3780,4190,126(d 32 px 0.72>0.59) 3744,5266,138(d 123 px 0.59>0.49) 3964,5620,135(d 53 px 0.64>0.55)
+scarab px looked at 184768
+planes read
+things 223 bright 23
+scarab scarab-thinon.json 223 lines (bright 23); today holds 67
+  today          held at half or more: 67 (bright 6, dark 61) | of those the first holds: under .9 0, under .7 0, under half 0 | gained 0, lost 0
+  round4         held at half or more: 107 (bright 13, dark 94) | of those the first holds: under .9 11, under .7 5, under half 0 | gained 44, lost 4
+  form           held at half or more: 212 (bright 19, dark 193) | of those the first holds: under .9 9, under .7 4, under half 0 | gained 147, lost 2
+  joint          held at half or more: 212 (bright 19, dark 193) | of those the first holds: under .9 9, under .7 4, under half 0 | gained 147, lost 2
+  today+layer    held at half or more: 191 (bright 15, dark 176) | of those the first holds: under .9 8, under .7 4, under half 0 | gained 127, lost 3
+  r4+layer       held at half or more: 202 (bright 17, dark 185) | of those the first holds: under .9 7, under .7 2, under half 0 | gained 137, lost 2
+  r4+ring        held at half or more: 207 (bright 18, dark 189) | of those the first holds: under .9 9, under .7 4, under half 0 | gained 143, lost 3
+  joint+ring     held at half or more: 215 (bright 19, dark 196) | of those the first holds: under .9 11, under .7 5, under half 0 | gained 151, lost 3
+   form worst: 4161,5023,133(d 39 px 1.15>0.65) 4221,5381,133(d 23 px 1.44>0.95) 3814,4592,139(d 50 px 0.79>0.54) 5116,5669,136(d 35 px 1.05>0.73) 3677,5465,137(d 21 px 0.93>0.66) 3652,4603,143(d 25 px 1.00>0.76) 5126,5681,134(b 25 px 0.88>0.70) 4397,4876,125(d 48 px 0.52>0.44) 4382,5095,125(d 23 px 0.55>0.47) 5135,5357,130(d 39 px 1.10>1.00)
+   joint worst: 4161,5023,133(d 39 px 1.15>0.65) 4221,5381,133(d 23 px 1.44>0.95) 3814,4592,139(d 50 px 0.79>0.54) 5116,5669,136(d 35 px 1.05>0.73) 3677,5465,137(d 21 px 0.93>0.66) 3652,4603,143(d 25 px 1.00>0.76) 5126,5681,134(b 25 px 0.88>0.70) 4397,4876,125(d 48 px 0.52>0.44) 4382,5095,125(d 23 px 0.55>0.47) 5135,5357,130(d 39 px 1.10>1.00)
+   joint+ring worst: 4221,5381,133(d 23 px 1.44>0.94) 3814,4592,139(d 50 px 0.79>0.52) 4161,5023,133(d 39 px 1.15>0.76) 4022,5194,137(d 23 px 0.62>0.43) 5116,5669,136(d 35 px 1.05>0.73) 3677,5465,137(d 21 px 0.93>0.66) 4397,4876,125(d 48 px 0.52>0.40) 5126,5681,134(b 25 px 0.88>0.70) 4532,4556,119(d 23 px 0.89>0.77) 3652,4603,143(d 25 px 1.00>0.88)
+scarab rim px 435371; torn in the sharp plane of the nearest glint itself: 9.76 %
+  today        torn px 4.95 %; of the torn values: in some shot as they stand 0.31, in the nearest glint's own shot (+-1) 0.19 | torn values that no shot has: 3.45 % of the px
+  round4       torn px 3.93 %; of the torn values: in some shot as they stand 0.59, in the nearest glint's own shot (+-1) 0.42 | torn values that no shot has: 1.83 % of the px
+  form         torn px 8.96 %; of the torn values: in some shot as they stand 0.83, in the nearest glint's own shot (+-1) 0.67 | torn values that no shot has: 1.82 % of the px
+  today+layer  torn px 6.12 %; of the torn values: in some shot as they stand 0.78, in the nearest glint's own shot (+-1) 0.62 | torn values that no shot has: 1.73 % of the px
+  r4+ring      torn px 6.15 %; of the torn values: in some shot as they stand 0.86, in the nearest glint's own shot (+-1) 0.71 | torn values that no shot has: 1.32 % of the px
+  joint+layer  torn px 7.14 %; of the torn values: in some shot as they stand 0.86, in the nearest glint's own shot (+-1) 0.71 | torn values that no shot has: 1.42 % of the px
+  joint+ring   torn px 6.50 %; of the torn values: in some shot as they stand 0.86, in the nearest glint's own shot (+-1) 0.73 | torn values that no shot has: 1.33 % of the px
+beetle todayring layer: cores asked 31388, after conservation 31371; blended 33.39 % of the sites; subject 94
+beetle r4ring layer: cores asked 29974, after conservation 29953; blended 32.50 % of the sites; subject 96
+beetle r4ring8 layer: cores asked 29974, after conservation 29953; blended 62.85 % of the sites; subject 96
+beetle jointring layer: cores asked 28896, after conservation 28870; blended 32.09 % of the sites; subject 97
+beetle tiles judged 6127, near glints 1739
+  r4+layer       fail near glints 0.005 (8), elsewhere 0.007 (30); new against the first 0 + 0 | alike, middle 0.982 / 0.989; to any one shot 0.988 / 0.994 | foreign light near 0.00 %, elsewhere 1.09 %
+  today+ring     fail near glints 0.019 (33), elsewhere 0.030 (132); new against the first 25 + 102 | alike, middle 0.976 / 0.988; to any one shot 0.983 / 0.994 | foreign light near 0.01 %, elsewhere 1.17 %
+  r4+ring        fail near glints 0.004 (7), elsewhere 0.007 (31); new against the first 0 + 2 | alike, middle 0.986 / 0.990; to any one shot 0.992 / 0.995 | foreign light near 0.00 %, elsewhere 1.09 %
+  r4+ring8       fail near glints 0.003 (5), elsewhere 0.008 (33); new against the first 0 + 7 | alike, middle 0.990 / 0.991; to any one shot 0.994 / 0.996 | foreign light near 0.00 %, elsewhere 1.06 %
+  joint+ring     fail near glints 0.002 (4), elsewhere 0.007 (31); new against the first 0 + 5 | alike, middle 0.989 / 0.990; to any one shot 0.996 / 0.996 | foreign light near 0.01 %, elsewhere 1.08 %
+beetle     r4+layer       mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 0.97 1.00 1.02; over 1.5 at 0.00 | 8..16 px: 0.92 0.98 1.00 | fine marks alike 0.94 0.99 1.00, strength 0.94 0.97 1.02 | alike under .8 at 8, under .5 at 2 of 421
+beetle     today+ring     mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 0.99 1.01 1.04; over 1.5 at 0.00 | 8..16 px: 0.95 0.99 1.00 | fine marks alike 0.96 0.99 1.00, strength 0.93 0.96 1.00 | alike under .8 at 9, under .5 at 2 of 421
+beetle     r4+ring        mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 0.99 1.01 1.04; over 1.5 at 0.00 | 8..16 px: 0.97 0.99 1.01 | fine marks alike 0.97 0.99 1.00, strength 0.93 0.96 1.00 | alike under .8 at 8, under .5 at 2 of 421
+beetle     r4+ring8       mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 0.99 1.01 1.04; over 1.5 at 0.00 | 8..16 px: 0.98 1.00 1.01 | fine marks alike 0.97 1.00 1.00, strength 0.92 0.96 1.01 | alike under .8 at 9, under .5 at 2 of 421
+beetle     joint+ring     mine         light over the sharp plane's, 2..8 px out (10 50 90 %): 0.99 1.01 1.04; over 1.5 at 0.00 | 8..16 px: 0.98 1.00 1.01 | fine marks alike 0.97 1.00 1.00, strength 0.94 0.97 1.01 | alike under .8 at 7, under .5 at 2 of 421
+beetle beetle-thin.json 698 lines (bright 178); today holds 365
+  today          held at half or more: 365 (bright 35, dark 330) | of those the first holds: under .9 0, under .7 0, under half 0 | gained 0, lost 0
+  round4         held at half or more: 409 (bright 36, dark 373) | of those the first holds: under .9 4, under .7 1, under half 0 | gained 45, lost 1
+  form           held at half or more: 411 (bright 37, dark 374) | of those the first holds: under .9 11, under .7 1, under half 0 | gained 47, lost 1
+  joint          held at half or more: 411 (bright 37, dark 374) | of those the first holds: under .9 11, under .7 1, under half 0 | gained 47, lost 1
+  today+layer    held at half or more: 401 (bright 35, dark 366) | of those the first holds: under .9 3, under .7 0, under half 0 | gained 36, lost 0
+  r4+layer       held at half or more: 412 (bright 37, dark 375) | of those the first holds: under .9 4, under .7 1, under half 0 | gained 48, lost 1
+  r4+ring        held at half or more: 410 (bright 37, dark 373) | of those the first holds: under .9 5, under .7 1, under half 0 | gained 48, lost 3
+  joint+ring     held at half or more: 411 (bright 38, dark 373) | of those the first holds: under .9 10, under .7 0, under half 0 | gained 48, lost 2
+   form worst: 4233,2831,84(d 21 px 0.67>0.47) 5068,3608,81(b 21 px 0.97>0.76) 5000,5061,101(b 25 px 0.66>0.53) 4573,5073,109(b 31 px 1.15>0.97) 4676,4820,107(d 49 px 1.17>1.00) 4919,2953,75(d 32 px 0.79>0.68) 3983,3577,100(d 31 px 0.63>0.55) 4961,5096,95(d 27 px 0.86>0.76) 5546,4403,88(d 55 px 0.64>0.57) 4261,4056,104(d 98 px 0.88>0.78)
+   joint worst: 4233,2831,84(d 21 px 0.67>0.47) 5068,3608,81(b 21 px 0.97>0.76) 5000,5061,101(b 25 px 0.66>0.53) 4573,5073,109(b 31 px 1.15>0.96) 4676,4820,107(d 49 px 1.17>1.01) 4919,2953,75(d 32 px 0.79>0.68) 3983,3577,100(d 31 px 0.63>0.55) 4961,5096,95(d 27 px 0.86>0.76) 5546,4403,88(d 55 px 0.64>0.57) 4261,4056,104(d 98 px 0.88>0.78)
+   joint+ring worst: 4233,2831,84(d 21 px 0.67>0.49) 5000,5061,101(b 25 px 0.66>0.51) 5068,3608,81(b 21 px 0.97>0.76) 5592,4836,89(d 127 px 1.01>0.81) 4573,5073,109(b 31 px 1.15>0.96) 4676,4820,107(d 49 px 1.17>1.01) 4961,5096,95(d 27 px 0.86>0.76) 5546,4403,88(d 55 px 0.64>0.58) 4633,4684,106(d 64 px 1.02>0.92) 4261,4056,104(d 98 px 0.88>0.79)
+beetle px looked at 150017
+planes read
+things 254 bright 58
+beetle beetle-thinon.json 254 lines (bright 58); today holds 233
+  today          held at half or more: 233 (bright 49, dark 184) | of those the first holds: under .9 0, under .7 0, under half 0 | gained 0, lost 0
+  round4         held at half or more: 244 (bright 51, dark 193) | of those the first holds: under .9 4, under .7 0, under half 0 | gained 11, lost 0
+  form           held at half or more: 249 (bright 54, dark 195) | of those the first holds: under .9 11, under .7 1, under half 1 | gained 18, lost 2
+  joint          held at half or more: 249 (bright 54, dark 195) | of those the first holds: under .9 11, under .7 1, under half 1 | gained 18, lost 2
+  today+layer    held at half or more: 232 (bright 49, dark 183) | of those the first holds: under .9 2, under .7 0, under half 0 | gained 0, lost 1
+  r4+layer       held at half or more: 244 (bright 51, dark 193) | of those the first holds: under .9 5, under .7 0, under half 0 | gained 11, lost 0
+  r4+ring        held at half or more: 244 (bright 51, dark 193) | of those the first holds: under .9 5, under .7 0, under half 0 | gained 11, lost 0
+  joint+ring     held at half or more: 249 (bright 54, dark 195) | of those the first holds: under .9 9, under .7 1, under half 1 | gained 18, lost 2
+   form worst: 4192,3845,104(b 34 px 0.88>0.18) 4705,4957,109(b 17 px 0.56>0.40) 4797,5046,104(b 31 px 0.72>0.53) 4368,4115,103(d 18 px 1.05>0.82) 4812,5020,107(d 52 px 1.43>1.12) 4928,5046,103(d 106 px 0.95>0.78) 4819,5049,104(b 59 px 1.14>0.97) 4850,4933,103(d 43 px 0.86>0.75) 4478,4744,107(d 38 px 1.23>1.07) 4349,4090,104(b 21 px 0.89>0.79)
+   joint worst: 4192,3845,104(b 34 px 0.88>0.18) 4705,4957,109(b 17 px 0.56>0.40) 4797,5046,104(b 31 px 0.72>0.53) 4368,4115,103(d 18 px 1.05>0.82) 4812,5020,107(d 52 px 1.43>1.12) 4928,5046,103(d 106 px 0.95>0.78) 4819,5049,104(b 59 px 1.14>0.97) 4850,4933,103(d 43 px 0.86>0.75) 4478,4744,107(d 38 px 1.23>1.07) 4349,4090,104(b 21 px 0.89>0.79)
+   joint+ring worst: 4192,3845,104(b 34 px 0.88>0.38) 4705,4957,109(b 17 px 0.56>0.40) 4797,5046,104(b 31 px 0.72>0.53) 4812,5020,107(d 52 px 1.43>1.12) 4928,5046,103(d 106 px 0.95>0.78) 4233,3624,97(b 72 px 0.89>0.73) 4819,5049,104(b 59 px 1.14>0.97) 4478,4744,107(d 38 px 1.23>1.07) 4585,4840,107(d 19 px 1.14>1.01) 4368,4115,103(d 18 px 1.05>0.96)
+beetle rim px 224777; torn in the sharp plane of the nearest glint itself: 2.00 %
+  today        torn px 2.94 %; of the torn values: in some shot as they stand 0.44, in the nearest glint's own shot (+-1) 0.36 | torn values that no shot has: 1.90 % of the px
+  round4       torn px 2.30 %; of the torn values: in some shot as they stand 0.75, in the nearest glint's own shot (+-1) 0.64 | torn values that no shot has: 0.79 % of the px
+  form         torn px 2.67 %; of the torn values: in some shot as they stand 0.83, in the nearest glint's own shot (+-1) 0.72 | torn values that no shot has: 0.59 % of the px
+  today+layer  torn px 2.21 %; of the torn values: in some shot as they stand 0.78, in the nearest glint's own shot (+-1) 0.68 | torn values that no shot has: 0.63 % of the px
+  r4+ring      torn px 2.01 %; of the torn values: in some shot as they stand 0.92, in the nearest glint's own shot (+-1) 0.81 | torn values that no shot has: 0.24 % of the px
+  joint+layer  torn px 2.28 %; of the torn values: in some shot as they stand 0.91, in the nearest glint's own shot (+-1) 0.80 | torn values that no shot has: 0.27 % of the px
+  joint+ring   torn px 2.15 %; of the torn values: in some shot as they stand 0.95, in the nearest glint's own shot (+-1) 0.84 | torn values that no shot has: 0.15 % of the px
+132 crops

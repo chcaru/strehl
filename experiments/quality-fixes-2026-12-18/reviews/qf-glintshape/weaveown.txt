@@ -1,0 +1,14 @@
+scarab 305 glints; the sharp plane itself carries it at 230
+  today           at 229; new against today 0, of these the sharp plane has it too 0
+  round 4         at 75; new against today 0, of these the sharp plane has it too 0
+  form            at 242; new against today 24, of these the sharp plane has it too 20
+  today + layer   at 231; new against today 18, of these the sharp plane has it too 15
+  round 4 + ring  at 186; new against today 10, of these the sharp plane has it too 10
+  both + ring     at 198; new against today 14, of these the sharp plane has it too 14
+beetle 421 glints; the sharp plane itself carries it at 33
+  today           at 125; new against today 0, of these the sharp plane has it too 0
+  round 4         at 45; new against today 6, of these the sharp plane has it too 1
+  form            at 63; new against today 14, of these the sharp plane has it too 5
+  today + layer   at 73; new against today 7, of these the sharp plane has it too 2
+  round 4 + ring  at 14; new against today 3, of these the sharp plane has it too 2
+  both + ring     at 13; new against today 2, of these the sharp plane has it too 2
