@@ -112,5 +112,40 @@ bright and the dark. Beside something very bright it can still take a blurred ri
 `.save('file.png')` and look. Ask about a small place; a large one is judged by its strongest detail, and
 the spots that the master may have lost stand in `.holes`. It needs `tifffile` only for a finished master.
 
+**A piece, taken apart.** `by_size(w, (x, y), 32, plane=84)` prints a table: at each size of detail the light that it
+adds, the planes with the greatest part of that light and what those hold together, how far planes were
+chosen and not averaged, and plane 84's own light beside it; then the sum before the clamp. A size whose first
+planes are far from the sharp one, and whose light is far from the sharp plane's, is where a dark patch began.
+
+**Your own rule in the merge.** `replay` merges the window in numpy, with functions of yours in the place of a step:
+
+```python
+def near(h):                                         # sizes 0 to 3 from planes within 4 of the best at size 4
+    best = h.weights[4].argmax(0)
+    k = np.arange(len(h.numbers))[:, None, None]
+    return {s: h.weights[s] * (h.to((abs(k - best) <= 4) * 1.0, 4, s) > .5) for s in range(4)}
+
+r = replay(w, vote=near, inside=mask)                # .light, .total before the clamp, .today
+by_size(r, (x, y), 32)                               # what your rule made there, size by size
+```
+
+Before it gives anything out it folds the window with the engine, with the clamp and without, and measures how far
+its own merge is from both. It prints that at every use, and over 0.02 DN at 99 % of the values, or 0.5 DN at any,
+it refuses. **That is about the merge as it stands. Nobody has checked yours**: no engine holds it. A copy of all
+planes' weights at the finest size is nearly a gigabyte at size 800, so for a real place a vote may give a
+function of `k` for each size in place of an array.
+
+**Measures**, each beside the same figure of the merge before your change. None says that a picture is good:
+
+| Call | What it says | What fools it |
+| --- | --- | --- |
+| `texture(w, light)` | how much of the sharp plane's detail is there, and whether it is the same | the sharp plane it finds by itself, where a glint high above the skin is taken for detail: a merge that shows the glint gets full marks. `plane=` names one |
+| `foreign(w, light)` | light that no plane near the sharp one has | a glint blurred in one of the planes near the sharp one; light under a fifth of what is at home |
+| `noise_in(r)` | the noise that the weights let through; detail that came back is not counted | a rule that chooses another plane in every other pixel: the weights stand still while the noise is drawn |
+| `seam(light, mask, reference)` | whether the light steps at the edge of a change | glints beside the edge, whose pieces it leaves out and counts; an edge soft over more than 3 px |
+
+`blind(w, {'today': a, 'mine': r})` lays both beside each other at places drawn by lot, sides by lot, and keeps the key in
+another folder until `score` has every answer. Whoever made the change should not be the judge.
+
 **What it cannot do**: name the winner on the card; stop before a stage and hand back the state; run a
 stage after the merge; fill without a whole render.

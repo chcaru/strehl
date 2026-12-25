@@ -156,7 +156,7 @@ def why(w, x, y):
         filled_by=w.build) opens it for a look.
     Not yet:
         recipe: fold(w, recipe, on='processor') has .winner[s] and .sure[s], and written_by names who wrote.
-    Near: window, fold, written_by, along, lost
+    Near: window, by_size, written_by, along, lost
     """
     from . import NotTold, fold
     left, top = w.where(0, 0)

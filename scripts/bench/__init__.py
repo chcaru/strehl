@@ -25,8 +25,8 @@ from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['window', 'refused', 'why', 'written_by', 'along', 'lost', 'fold', 'shelf', 'use', 'put', 'help',
-           'made_stack']
+__all__ = ['window', 'refused', 'why', 'written_by', 'along', 'lost', 'by_size', 'texture',
+           'foreign', 'noise_in', 'seam', 'fold', 'replay', 'blind', 'shelf', 'use', 'put', 'help', 'made_stack']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -633,13 +633,15 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
     Not yet:
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.
-        inside, mask: fold twice and mix the two .light arrays with your mask.
+        rule, weights, sum: replay(w, vote=...) merges in numpy with a function of yours, and refuses where it is not
+            the engine's merge.
+        inside, mask: replay(w, inside=mask), or fold twice and mix the two .light arrays with your mask.
         planes: only some planes, only these frames: find them in w.planes and w.numbers, and merge those in
             numpy: numpy.mean([w.planes[k] for k in range(3, 7)], 0) is the plainest.
-        rule, placebo, weights, sum, stop: read w.planes and write the merge in numpy.
+        placebo, stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
-    Near: window, written_by, why, develop
+    Near: window, replay, by_size, why, develop
     """
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:
@@ -705,5 +707,9 @@ def _folded(w, d, on, said):
 
 # These need what is written above.
 from .along import along                                  # noqa: E402
+from .blind import blind                                  # noqa: E402
+from .by_size import by_size                              # noqa: E402
 from .lost import lost                                    # noqa: E402
+from .measure import foreign, noise_in, seam, texture      # noqa: E402
+from .replay import replay                                # noqa: E402
 from .why import why, written_by                          # noqa: E402

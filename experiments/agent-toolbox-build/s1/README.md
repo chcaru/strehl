@@ -4,8 +4,7 @@ Step S1 of [the design](../../../docs/proposals/2026-12-agent-toolbox-4.md), sec
 and its `fold` came first and are described in [their own
 record](../../agent-toolbox-3/window/README.md). This round answers the two findings of [the second
 reading](../../agent-toolbox-3/window/review-2.md) and adds `lost`, `written_by`, `w.why` and the cut
-along a line. Round B (the winner, the weights and the planes of a whole picture, and the row's own
-test) is not begun.
+along a line. Round B has [a record of its own](round-b.md).
 
 Files: `crates/strehl-cli/src/merge_cmd/window.rs`, `window-tests.rs`, `window-shots.rs` (new);
 `scripts/bench/__init__.py`, `detail.py`, `lost.py`, `why.py`, `along.py` (the last four new);

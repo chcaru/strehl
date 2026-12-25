@@ -77,10 +77,28 @@ PHRASES = (
         'how does the glint spread through the focus': 'along',
         'was the eye sharp in any of the shots': 'lost', 'must I shoot the claw again': 'lost ask',
         'did the camera catch the bristles': 'lost'},
-     ('what time is lunch', 'renew my passport', 'the car needs new tyres')))
+     ('what time is lunch', 'renew my passport', 'the car needs new tyres')),
+    ("the window lane's, for its second seven", {
+        'at which scale did the detail go missing': 'by_size', 'take this dark patch apart': 'by_size',
+        'which planes feed this area and how much': 'by_size',
+        'I want to write my own rule for picking planes': 'replay', 'try a cure without building anything': 'replay',
+        'what if only the sharp planes had a vote': 'replay',
+        'is the skin texture still there': 'texture', 'has it been over-sharpened': 'texture',
+        'how sharp is this against the best shot': 'texture',
+        'light that comes from another plane': 'foreign', 'a blurred glint smeared on the skin': 'foreign',
+        'did my change bring in a veil': 'foreign',
+        'is my version noisier': 'noise_in', 'did the noise go up': 'noise_in', 'is that noise or detail': 'noise_in window',
+        'can you see the edge of my mask': 'seam', 'does the patch show a border': 'seam',
+        'is there a line where the repair begins': 'seam',
+        'blind test of two versions': 'blind', 'would anybody prefer mine': 'blind',
+        'let a judge choose without knowing': 'blind'},
+     ('water the plants', 'how old is the moon')))
 
 
-HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'))]
+HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
+    ('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'), ('by_size', 'BySize'), ('replay', 'Sizes'),
+    ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
+    ('measure', 'Seam'), ('blind', 'Sheet'), ('blind', 'Score'))]
 
 
 def said(what, **more):
@@ -106,6 +124,17 @@ def bare(kind):
     return [f'{kind.__name__}.{n}' for n, m in vars(kind).items() if n[0] != '_' and not n.isupper()
             and (isinstance(m, property) or inspect.isfunction(m)) and not m.__doc__
             and not re.search(rf'`{n}`', kind.__doc__ or '')]
+
+
+def seven(w):
+    """One of everything that the calls of the second round hand out."""
+    kept = []
+    a = bench.replay(w, vote=lambda h: kept.append(h) or {})
+    mask = np.zeros(w.shape)
+    mask[60:140, 60:140] = 1
+    sheet = bench.blind(w, {'a': w.whole, 'b': w.planes[0]}, rows=1, size=32)
+    return [*kept, a, bench.by_size(a), bench.texture(w, a), bench.foreign(w, a), bench.noise_in(a, 1),
+            bench.seam(a, mask, w.whole), sheet, sheet.score({n: 'none' for n in range(1, sheet.rows + 1)})]
 
 
 STORE = tempfile.TemporaryDirectory(prefix='help-test-', dir=os.environ.get('STREHL_TEST_TMP'))
@@ -408,7 +437,7 @@ class Examples(unittest.TestCase):
         w = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
         x, y = m.places['pit']
         for it in (w, bench.fold(w, on='both'), bench.why(w, x, y), bench.lost(w, (x, y), size=60),
-                   bench.along(w.planes, [(x - 9, y), (x + 9, y)])):
+                   bench.along(w.planes, [(x - 9, y), (x + 9, y)]), *seven(w)):
             text = said(it)
             self.assertEqual([n for n in vars(it) if n[0] != '_' and f'`{n}' not in text], [])
 
@@ -488,7 +517,8 @@ class Binds(unittest.TestCase):
                     self.assertRegex(changes, r'^nothing\b')
                 if name != 'help':
                     self.assertRegex(changes, r'\b(It|it) never asks\b')
-                if name in ('window', 'fold', 'made_stack', 'refused', 'written_by', 'why', 'along', 'lost'):
+                if name in ('window', 'fold', 'made_stack', 'refused', 'written_by', 'why', 'along', 'lost', 'by_size',
+                            'replay', 'texture', 'foreign', 'noise_in', 'seam', 'blind'):
                     more = bench.fold(self.w, on='processor') if name == 'fold' else gave
                     self.assertEqual([n for n in re.findall(r'(?<!\w)\.([a-z]\w*)', p['Gives'])
                                       if not hasattr(more, n)], [])
@@ -665,6 +695,38 @@ class Binds(unittest.TestCase):
                             ('fold', 'brought back the grain of about half of the flat blocks')):
             self.assertIn(words, ' '.join(H.page(name).split()))
             self.assertIn(words, record)
+
+    def test_the_numbers_of_the_second_seven_are_those_of_the_code(self):
+        # What the calls do is in test-bench-replay.py and test-bench-measure.py; the pages name these numbers.
+        R, M, B = (sys.modules[f'bench.{m}'] for m in ('replay', 'measure', 'blind'))
+        for name, words in (
+                ('replay', f'over {R.NEAR} DN at 99 % of the values, or over {R.FAR} DN at any, it refuses'),
+                ('replay', f'Over {R.MOST_GB:.0f} GB, or where less than {R.LEAVE_GB:.0f} GB would stay free, it refuses'),
+                ('by_size', f"not the engine's merge to {R.NEAR} sensor steps"),
+                ('texture', 'agree within 5 planes'),
+                ('foreign', f'the {2 * M.REACH + 1} planes round the sharp one by a fifth and by {M.LEAST:.0f} sensor steps'),
+                ('foreign', f'each cell of {M.PAIR_CELL} px'),
+                ('seam', f'each piece of the edge, {M.ARC} px long'),
+                ('blind', f'{B.SAME} rows more show one picture twice'),
+                ('blind', f'within {B.APART} px of one')):
+            self.assertIn(words, ' '.join(H.page(name).split()))
+        self.assertEqual(M.OVER, 1.2)
+        self.assertEqual(R.Merge.gb(131, 1296 * 1296, 12) < R.MOST_GB, True)
+
+    def test_what_the_second_seven_refuse_is_what_their_pages_say(self):
+        from bench import NotTold
+        w = self.w
+        with self.assertRaisesRegex(NotTold, r'fold\(w, recipe\) takes it'):
+            bench.replay(w, {'STREHL_HULL': 'off'})
+        with self.assertRaisesRegex(TypeError, 'needs the weights'):
+            bench.noise_in(w.whole)
+        with self.assertRaisesRegex(ValueError, 'reaches outside'):
+            bench.by_size(w, self.m.places['pit'], 400)
+        self.assertEqual(bench.by_size(w, self.m.places['pit']).where[2:], (32, 32))
+        self.assertEqual(bench.by_size(w).where, (*w.where(0, 0), 200, 200))
+        t = bench.by_size(w, first=2)
+        self.assertEqual([len(took) for took in t.took], [2] * len(w.sizes))
+        self.assertIsNone(t.kept)
 
     def test_along_is_every_plane_under_one_line(self):
         w = self.w
