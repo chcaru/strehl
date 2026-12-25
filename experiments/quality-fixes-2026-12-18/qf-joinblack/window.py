@@ -72,7 +72,7 @@ def check(arm):
                 changed.append(d.mean())
                 # A value may change only within the reach of a bright sample; one round it that lies 24 px from any above 6,000 DN is far.
                 from scipy import ndimage
-                bright = ndimage.binary_dilation((old[1] > 6000).reshape(H, W), np.ones((3, 3)), 12)
+                bright = ndimage.binary_dilation((old[:12].max(0) > 6000).reshape(H, W), np.ones((3, 3)), 12)
                 far += d.reshape(12, H, W)[:, ~bright].sum()
     if arm == 'off':
         print('%d planes joined again, %d of them the kept window\'s own bytes' % (planes, same))

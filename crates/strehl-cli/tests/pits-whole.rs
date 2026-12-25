@@ -184,7 +184,8 @@ struct Shots {
     /// third of a second clips. No glint of the stack needs the thirtieth.
     plates: bool,
     /// The thirtieth alone beside the long exposure, and clipped light at the top
-    /// of the camera's fourteen bits, as its files have it.
+    /// of the camera's fourteen bits, as its files have it. With the plates: their
+    /// edges lie sharp beside dark ground.
     far: bool,
 }
 
@@ -196,6 +197,7 @@ impl Shots {
     };
     const FAR: Self = Self {
         far: true,
+        plates: true,
         ..Self::SHORT
     };
     const SHORT: Self = Self {
