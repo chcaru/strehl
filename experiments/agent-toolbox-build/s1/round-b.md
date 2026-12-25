@@ -48,6 +48,8 @@ the lane's picture: inside the mask half of the values are within 0.00002 DN and
 moves half of the values by 1.96 DN or more. The farthest is 372 DN off: the lane puts today's level back where hardly any
 plane has weight, and `choose` cannot say that. The lane ranks sizes 8 and 16 px by the weights without the
 haze rule; with the weights that the merge has under it, half are within 0.032 DN and 99 % within 123.
+**So the cure in the tables below is a milder form than the reviewed one**: it ranks 8 and 16 px by the weights under the
+haze rule, and where hardly any plane has weight it falls back to the mean of all planes.
 
 ## A first pit, taken apart
 
@@ -73,28 +75,46 @@ Haze switch on; the whole kept rectangle; *cure* is the vote above with the merg
 | --- | --- | --- | --- |
 | `texture`, cells under a half | 187, 153 of 6,556 | 513, 303 of 2,671 | |
 | the same, pit 1 against plane 84 | 0.39 / 0.59, 1.02 / 0.99 | | 0.41 / 0.68, 0.98 / 0.99 |
-| `foreign` | 2.250 %, 2.131 % | 0.759 %, 0.903 % | beetle 2.224 and 2.098; scarab 0.542 and 0.999, on skin alone |
+| `foreign` | 2.250 %, 2.131 % | 0.759 %, 0.903 %; the reviewed cure 1.280 % | beetle 2.224 and 2.098; scarab 0.542 and 0.999, on skin alone |
 | `seam`, 1 piece in 10 over | 19.3 %, 13.2 % | 9.1 %, 5.4 % | |
 | the same with a step of 8 % planted | median +7.0 % | median +8.0 % | |
 | `noise_in`, cure over today, lit skin inside the rim, where the cure acts | 1.008 at the median, 1 pixel in 20 over 1.16 | 1.038, 1.39 | 1.007 and 1.16; 1.036 and 1.39 |
 
+The reviewer counted both forms its own way on the scarab: this one 0.685 % of the skin and 0.810 % of the sure cells, the
+reviewed one 0.999 % and 1.211 %.
+
 **New for the pit lane: noise on dark ground.** The reviewer's count took lit skin only. Where the scarab's cure acts on
 ground, `noise_in` reads 2.49 times today's noise at the median, 1 pixel in 20 over 7.1 times; on the beetle's dark
 parts 1.16 and 1.99. There the cure takes few planes where the merge averages many. A single plane is still
-twice as noisy as that on the scarab.
+twice as noisy as that on the scarab. **That is before the clamp.** The reviewer finds the same (2.39 and 7.2), and that
+on the scarab the clamp writes all of those pixels in green, today and under the cure: none of it is in the picture there. On
+the beetle the clamp writes 95 % of them today and 27 % under the cure, so there 1.18 and 1.99 do reach it. It has become a
+sixth line for the pit work.
 
 The sharp plane that `texture` finds by itself is sure in 56 % of the beetle's and 43 % of the scarab's cells; on the scarab
 its two ways of finding it agree in 56 %.
+
+**Beside a glint it is not sure, and there the flat patches lie.** The reviewer's script names the same planes and gives the
+same numbers, but judges other cells: 476 weak ones on the beetle, of which `texture` calls 322 not sure. So a cure
+read 19 % mended by the print where the reviewer reads 62 %, and the reviewer's is right. Now `print(texture(...))` tells the weak
+cells whose plane is not sure as well, apart. All of them would have been too many (675 more on the beetle, 1,522 on the
+scarab, most never mended, for the plane was wrong), so it counts those whose plane half or more of the cells round
+them name too, within 5. That rule was set after a look at both windows.
+
+| Weak cells: sure, not sure | Today | The reviewed cure | Mended, both counts | The sure alone | The reviewer |
+| --- | --- | --- | --- | --- | --- |
+| beetle | 187, 313 | 153, 54 | 60 % | 19 % | 62 % |
+| scarab | 513, 278 | 321, 57 | 56 % | 42 % | 65 % |
 
 **What fools each**, held in `test-bench-measure.py` and `test-bench-replay.py`:
 
 | Measure | Fooled by |
 | --- | --- |
-| `texture` | the crisp pattern of a glint that adds little light, planes away from the skin: it is taken for the sharp plane, and a picture of it gets full marks. With `plane=` it does not. Noise and a foreign pattern raise `strength`, and `alike` falls |
-| `foreign` | a glint blurred in one of the 17 planes round the sharp one; light under a fifth of what is at home |
-| `noise_in` | a choice that jumps from pixel to pixel: the picture is rougher, the figure is not |
-| `seam` | glints beside every piece of the edge (it then judges none, and says so); a reference with the same step; an edge soft over more than 3 px |
-| `blind` | a judge who knows the change. The two double rows find one who always sees a difference |
+| `texture` | the crisp pattern of a glint that adds less than half of the skin's own light, planes away from the skin: it is taken for the sharp plane, and a picture of it gets full marks. With `plane=` it does not. Noise and a foreign pattern raise `strength`, and `alike` falls. A smooth veil of twice the skin's light: full marks, and `foreign` finds it all |
+| `foreign` | a glint blurred in one of the 17 planes round the sharp one; light under a fifth of what is at home; a flat dark disc, 0.000 |
+| `noise_in` | a choice that jumps from pixel to pixel: the picture is rougher, the figure is not; a ratio on ground that the clamp writes |
+| `seam` | glints beside every piece of the edge (it then judges none, and says so); black ground, left out uncounted; a reference with the same step; an edge soft over more than 3 px; a step brighter and darker by turns, -1.0 % at the median and 8.5 % at 1 in 10 |
+| `blind` | a judge who knows the change. The two double rows find one who always sees a difference. A change in one corner: 7 of 8 rows showed none |
 
 ## The checks
 
@@ -102,8 +122,8 @@ its two ways of finding it agree in 56 %.
 
 | File | Result |
 | --- | --- |
-| `test-bench-replay.py` (new; the made stack and the engine) | 16 of 16 |
-| `test-bench-measure.py` (new; no engine) | 21 of 21 |
+| `test-bench-replay.py` (new; the made stack and the engine) | 16 of 16; 18 of 18 with the two of the review |
+| `test-bench-measure.py` (new; no engine) | 21 of 21; 27 of 27 with the six of the review |
 | `test-help.py` (every page's example runs; numbers and promises of the seven pages bound to the code) | 43 of 43 |
 | `test-bench.py`, `test-bench-lost.py`, `test-shelf.py`, `shelf.py --check` | 22, 10, 64, sound |
 
@@ -111,17 +131,27 @@ its two ways of finding it agree in 56 %.
 `measure.py` and `blind.py`). At first two passed unseen, and each got a test: `texture` calling every cell sure, and
 the noise of a plane reckoned with half its slope (every check had been a ratio, in which the slope falls out; now the
 noise is held against the window's own). With those tests all 24 are caught.
+After the review six more in the new count of `texture`, all caught, one only after a test with black ground was added.
 
 The made stack here is a drawing: that `replay` equals the engine rests on the two real windows above as well.
 
 The search leads to the right page for 17 of 21 wishes in a stranger's words. The wishes are the author's own.
+
+## The reader's review
+
+Fit to merge, once fifteen sentences changed and `print(texture(...))` counted the weak cells it is not sure of. `replay` held
+against the reviewer's own folds: 0.0011 DN at 99 % and 0.031 at most in the worst of three places; `by_size` names the
+engine's own winners. `foreign`, `noise_in` and `seam` give the reviewer's numbers over the same cells; `blind` was scored on
+200 sheets without a wrong key. The fifteen stand as the reader wrote them. Two more were found on the way: `by_size` at its
+default of 32 px misses the fault of a pit some 18 px wide that 12 px shows, and its page says how to choose; `why` refused a window
+that another build filled, which `filled_by=w.build` has mended.
 
 ## The design says, I built
 
 | The design says | I built | Why |
 | --- | --- | --- |
 | `fold(w, rule=, placebo=)` with `give`, `vote`, `share`, `bounds`, on the card | `replay(w, vote=, choose=, last=)`, in numpy | A rule in the engine is step S3. This one needs no build, and says how far it is from the engine. `vote` and `choose` are the design's `vote` and `share` with arrays in place of a pixel at a time; `last` is freer than `bounds`; `give` has no counterpart yet |
-| eighteen calls, all else on the shelf | seven more names in the package, each with a page | The order for this round asks for a page each. `by_size` and `replay` need the inside of the merge, which a tool of the shelf does not get: the root's ruling is that they are calls of the window's family and stay calls. The four measures and `blind` are bound for the shelf, once a tool there can take a window; until then they are calls of the bench under "Other words". Their pages still say "See": page and group change when the reader's sentences come |
+| eighteen calls, all else on the shelf | seven more names in the package, each with a page | The order for this round asks for a page each. `by_size` and `replay` need the inside of the merge, which a tool of the shelf does not get: the root's ruling is that they are calls of the window's family and stay calls. The four measures and `blind` are bound for the shelf, once a tool there can take a window; until then they are calls of the bench under "Other words", and each page ends its Cannot by saying so |
 | `a.sizes(place)` (the list for round B) | `by_size(w, at, size)`, also of what `replay` gave | It needs a page of its own, and the engine's folds do not hand out their weights |
 
 A part in `by_size` counts what an averaged sample takes from every plane, so that the parts are what the light is made
@@ -209,5 +239,5 @@ DN, each plane's noise 4,442, two sizes 3,161: all fail. The half-stacks left ou
 
 ## Owed in this round
 
-The whole picture, once decided; the row's test, on the root's word for its two fills; the two fills of the scarab; the
-sentences of the reader of the seven pages.
+The whole picture, once decided; the row's test, on the root's word for its two fills; the two fills of the scarab; a
+reader for the changed pages of `lost` and `why`.

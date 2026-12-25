@@ -135,6 +135,7 @@ def why(w, x, y, recipe=None, *, filled_by=None):
         recipe (engine switches, {name: value}): tells the merge under these, the whole list, as `fold` takes it.
             Without one, those that the window was filled under.
         filled_by (a build's name): tells a window that another build filled, for a look only: w.build is its name.
+            Without it such a window is refused.
     Example:
         import numpy
         m = made_stack()                                 # a small beetle that a program drew

@@ -123,7 +123,8 @@ cannot see. A window of single shots is refused there.
 
 **A piece, taken apart.** `by_size(w, (x, y), 32, plane=84)` prints a table: at each size of detail the light that it
 adds, the planes with the greatest part of that light and what those hold together, how far planes were
-chosen and not averaged, and plane 84's own light beside it; then the sum before the clamp. A size whose first
+chosen and not averaged, and plane 84's own light beside it; then the sum before the clamp. Take the piece no larger
+than the patch: a larger one tells of the skin round it. A size whose first
 planes are far from the sharp one, and whose light is far from the sharp plane's, is where a dark patch began.
 
 **Your own rule in the merge.** `replay` merges the window in numpy, with functions of yours in the place of a step:
@@ -148,13 +149,19 @@ function of `k` for each size in place of an array.
 
 | Call | What it says | What fools it |
 | --- | --- | --- |
-| `texture(w, light)` | how much of the sharp plane's detail is there, and whether it is the same | the sharp plane it finds by itself, where a glint high above the skin is taken for detail: a merge that shows the glint gets full marks. `plane=` names one |
-| `foreign(w, light)` | light that no plane near the sharp one has | a glint blurred in one of the planes near the sharp one; light under a fifth of what is at home |
-| `noise_in(r)` | the noise that the weights let through; detail that came back is not counted | a rule that chooses another plane in every other pixel: the weights stand still while the noise is drawn |
-| `seam(light, mask, reference)` | whether the light steps at the edge of a change | glints beside the edge, whose pieces it leaves out and counts; an edge soft over more than 3 px |
+| `texture(w, light)` | how much of the sharp plane's detail is there, and whether it is the same | a crisp glint that adds less than half of the skin's own light: it is taken for the skin's detail, and a merge that shows it gets full marks. `plane=` names one. A smooth veil: `foreign` finds it |
+| `foreign(w, light)` | light that no plane near the sharp one has | a glint blurred in one of the planes near the sharp one; light under a fifth of what is at home; a flat patch no brighter than the planes, which `texture` sees |
+| `noise_in(r)` | the noise that the weights let through; detail that came back is not counted | a rule that chooses another plane in every other pixel: the weights stand still while the noise is drawn. Where the clamp writes, nothing of it reaches the picture |
+| `seam(light, mask, reference)` | whether the light steps at the edge of a change | glints beside the edge, whose pieces it leaves out and counts; black ground, which it leaves out uncounted; an edge soft over more than 3 px; a step brighter and darker by turns |
 
 `blind(w, {'today': a, 'mine': r})` lays both beside each other at places drawn by lot, sides by lot, and keeps the key in
 another folder until `score` has every answer. Whoever made the change should not be the judge.
+
+**Is the flat patch mended?** `texture` prints two counts of weak cells: those whose sharp plane is sure, and those where
+it is not. Add them, before your change and after. Beside a bright glint the plane is mostly not sure, and flat patches
+lie there. The print of `noise_in` is for the whole place: take `n.now / n.today` inside your mask.
+
+These five move to the shelf when a shelf tool can take a window.
 
 **What it cannot do**: name the winner on the card; stop before a stage and hand back the state; run a
 stage after the merge; fill without a whole render.

@@ -755,6 +755,9 @@ class Binds(unittest.TestCase):
                 ('blind', f'{B.SAME} rows more show one picture twice'),
                 ('blind', f'within {B.APART} px of one')):
             self.assertIn(words, ' '.join(H.page(name).split()))
+        for name in ('texture', 'foreign', 'noise_in', 'seam', 'blind'):        # bound for the shelf, so under "Other words"
+            self.assertEqual(H.parts(name)['Group'], H.GROUPS[-1])
+            self.assertIn('This call moves to the shelf when a shelf tool can take a window.', ' '.join(H.page(name).split()))
         self.assertEqual(M.OVER, 1.2)
         self.assertEqual(R.Merge.gb(131, 1296 * 1296, 12) < R.MOST_GB, True)
 

@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bench                                                       # noqa: E402
 from bench.blind import Sheet, _by_chance                          # noqa: E402
 from bench.detail import blur                                      # noqa: E402
+from bench.measure import _with_its_neighbours                     # noqa: E402
 
 N, SIDE, SHARP = 14, 240, 6
 
@@ -55,7 +56,8 @@ class Textures(unittest.TestCase):
         soft = bench.texture(w, w.planes[SHARP + 3])
         self.assertLess(np.median(soft.strength), .5)
         self.assertEqual(t.where(1, 2), (1000 + 60, 2000 + 36))
-        self.assertIn('0 are under a half', repr(t))
+        self.assertIn('0 are weak, under a half', repr(t))
+        self.assertNotIn('not sure', repr(t))
 
     def test_noise_and_another_texture_are_strong_and_not_alike(self):
         w = Stack()
@@ -81,6 +83,77 @@ class Textures(unittest.TestCase):
         self.assertGreater(np.median(t.alike[t.sure]), .9)              # full marks, and the skin is not in it
         self.assertLess(np.median(bench.texture(w, w.planes[11], plane=40 + SHARP).alike), .5)
 
+    def test_a_brighter_glint_does_not_and_a_smooth_veil_does(self):
+        lot = np.random.default_rng(6)
+        crisp = blur(lot.standard_normal((SIDE, SIDE)), 1)
+        w = Stack(lambda k: 200 + 60 * crisp / crisp.std() if k in (11, 12) else 0)
+        t = bench.texture(w, w.planes[11])
+        self.assertTrue((t.plane == 40 + SHARP).all())
+        self.assertLess(np.median(t.alike), .5)
+        w = Stack()
+        veiled = w.planes[SHARP] + 400
+        t = bench.texture(w, veiled)                                    # the page says so, and sends to foreign
+        self.assertGreater(min(t.strength.min(), t.alike.min()), .98)
+        self.assertEqual(bench.foreign(w, veiled).share, 1)
+
+    def test_a_flat_patch_beside_a_glint_is_counted_though_its_plane_is_not_sure(self):
+        # The left 96 px lie in the light of a bright glint, crisp in planes 12 and 13. Two patches of 48 px are flat, one there
+        # and one far from it. Sure cells alone would tell of the second only.
+        lot = np.random.default_rng(6)
+        crisp = blur(lot.standard_normal((SIDE, SIDE)), 1)
+        lit = np.zeros((SIDE, SIDE))
+        lit[:, :96] = 1
+        w = Stack(lambda k: lit * (2000 + 1000 * crisp / crisp.std()) if k in (12, 13) else 0)
+        good = w.planes[SHARP]
+        flat = good.copy()
+        for x in (24, 168):
+            flat[96:144, x:x + 48] = blur(good[..., 1], 4)[96:144, x:x + 48, None]
+        before, after = bench.texture(w, flat), bench.texture(w, good)
+        self.assertFalse(before.sure[:, :4].any())
+        self.assertTrue(before.unsure[:, :3].all() and not before.unsure[:, 5:].any())
+        self.assertEqual(int((before.weak & before.sure).sum()), 4)
+        self.assertEqual(int((before.weak & before.unsure).sum()), 4)
+        self.assertIn('4 are weak, under a half in one of the two. Weak, and the plane is not sure: 4 more.', repr(before))
+        self.assertIn('0 are weak, under a half in one of the two. Weak, and the plane is not sure: 0 more.', repr(after))
+        half = flat.copy()
+        half[96:144, 168:216] = good[96:144, 168:216]                   # only the patch far from the glint is mended
+        self.assertIn('0 are weak, under a half in one of the two. Weak, and the plane is not sure: 4 more.',
+                      repr(bench.texture(w, half)))
+        self.assertNotIn('not sure', repr(bench.texture(w, flat, plane=40 + SHARP)))
+
+    def test_black_ground_beside_a_glint_is_not_counted(self):
+        crisp = blur(np.random.default_rng(6).standard_normal((SIDE, SIDE)), 1)
+        dark = np.zeros((SIDE, SIDE))
+        dark[120:] = 195                                                # 5 DN are left
+        w = Stack(lambda k: (2000 + 1000 * crisp / crisp.std() if k in (12, 13) else 0) - dark)
+        t = bench.texture(w, w.planes[SHARP + 4])
+        self.assertTrue(t.unsure[:4].all())
+        self.assertGreater(t.weak[6:].mean(), .5)
+        self.assertFalse(t.unsure[6:].any() or t.sure.any())
+
+    def test_a_plane_that_its_neighbours_do_not_bear_out_is_not_counted(self):
+        k = np.full((5, 5), 30)
+        k[2, 2] = 80
+        k[0, 0] = 36
+        found = _with_its_neighbours(k)
+        self.assertFalse(found[2, 2] or found[0, 0])
+        self.assertEqual(found.sum(), 23)
+        k[:, :3] = 80                                                   # an edge of two surfaces: both are borne out
+        self.assertTrue(_with_its_neighbours(k).all())
+        # The same in a print: one cell holds a dim glint in planes 15 and 16 and a bright one in 2 and 3, the skin is in 6.
+        global N
+        n, spot = N, np.zeros((SIDE, SIDE))
+        spot[96:120, 96:120] = 1
+        crisp = blur(np.random.default_rng(6).standard_normal((SIDE, SIDE)), 1)
+        crisp /= crisp.std()
+        N = 20
+        try:
+            w = Stack(lambda q: spot * (60 * crisp if q in (15, 16) else 2000 + 1000 * crisp if q in (2, 3) else 0))
+        finally:
+            N = n
+        t = bench.texture(w, w.planes[SHARP])
+        self.assertIn(t.plane[4, 4], (55, 56))
+        self.assertTrue(t.weak[4, 4] and not t.sure[4, 4] and not t.unsure[4, 4])
 
     def test_a_bright_glint_over_the_skin_makes_it_unsure_and_not_wrong(self):
         lot = np.random.default_rng(6)
@@ -90,6 +163,8 @@ class Textures(unittest.TestCase):
         self.assertTrue((t.plane == 40 + SHARP).all())
         self.assertFalse(t.sure.any())
         self.assertIn('In none of', repr(t))
+        self.assertIn('the plane is not sure: 0 more', repr(t))
+        self.assertIn(f'not sure: {t.unsure.sum()} more', repr(bench.texture(w, w.planes[SHARP + 4])))
 
 
 class Foreigns(unittest.TestCase):
@@ -110,6 +185,13 @@ class Foreigns(unittest.TestCase):
         v = w.planes[SHARP].copy()
         v[80:120, 60:100] *= 1.03
         self.assertLess(bench.foreign(w, v).share, .001)
+
+    def test_a_flat_dark_disc_is_not_seen_and_texture_sees_it(self):
+        w = Stack()
+        v = w.planes[SHARP].copy()
+        v[72:144, 48:120] = 90
+        self.assertEqual(bench.foreign(w, v).share, 0)
+        self.assertLess(bench.texture(w, v).strength[4, 3], .1)         # the middle cell of 3 x 3
 
     def test_a_glint_blurred_in_a_near_plane_fools_it(self):
         spot = np.zeros((SIDE, SIDE))
@@ -160,6 +242,15 @@ class Seams(unittest.TestCase):
         self.assertLess(np.abs(bench.seam(v, self.mask, v).step).max(), .001)
         soft = self.light * (1 + .08 * blur(self.mask, 12)[..., None])
         self.assertLess(np.median(bench.seam(soft, self.mask, self.light).step), .03)
+
+    def test_a_step_on_black_ground_is_left_out_uncounted_and_one_by_turns_shows_at_1_in_10_only(self):
+        dark = self.light * .02                                         # 4 DN
+        s = bench.seam(dark * (1 + .5 * self.mask[..., None]), self.mask, dark)
+        self.assertEqual((s.arcs, s.dropped), (0, 0))
+        turns = self.mask * np.where(np.indices(self.mask.shape).sum(0) // 32 % 2, 1, -1)
+        s = bench.seam(self.light * (1 + .08 * turns[..., None]), self.mask, self.light)
+        self.assertLess(abs(np.median(s.step)), .03)
+        self.assertGreater(np.quantile(np.abs(s.step), .9), .07)
 
     def test_a_mask_without_an_edge_and_another_size_are_refused(self):
         with self.assertRaisesRegex(ValueError, 'no edge'):
