@@ -289,6 +289,7 @@ fn order_08_a_waiting_step_whose_thing_comes_back() {
     late.global.exposure = 0.8;
     let say = Say {
         seen: Some(before),
+        seen_check: h.check(before).unwrap().into(),
         ..Say::default()
     };
     let done = h.step(&agent("night"), &late, &say).unwrap();
@@ -359,6 +360,7 @@ fn model_an_undo_by_the_person_is_a_word_too() {
     late.global.exposure = 0.9;
     let say = Say {
         seen: Some(seen),
+        seen_check: h.check(seen).unwrap().into(),
         ..Say::default()
     };
     let done = h.step(&a, &late, &say).unwrap();
@@ -471,6 +473,7 @@ fn model_a_cut_between_a_step_and_its_setting_aside() {
     late.global.exposure = 0.8;
     let say = Say {
         seen: Some(before),
+        seen_check: h.check(before).unwrap().into(),
         ..Say::default()
     };
     h.step(&agent("night"), &late, &say).unwrap();

@@ -313,9 +313,9 @@ pub struct Say {
     pub on: u64,
     /// The last line its author has seen. Without it, all of them.
     pub seen: Option<u64>,
-    /// That line's [`History::check`]. Numbers are used again when lines are
-    /// gone from the end, so a number alone is believed only up to the author's
-    /// own last line. If another line stands there, the call is refused.
+    /// That line's [`History::check`], which goes with the number always:
+    /// numbers are used again when lines are gone from the end. A number alone is
+    /// refused, and so is one under which another line stands.
     pub seen_check: String,
     /// The line after which the settings stood that the step was made from.
     /// Without it, the last one seen.
@@ -407,6 +407,13 @@ impl std::fmt::Display for Refusal {
 }
 
 impl std::error::Error for Refusal {}
+
+/// What is said to whoever gives a line's number without its check, or an
+/// agent's step without either.
+const GIVE_BOTH: &str = "Give the number of the last line you saw and its check, both: seen and \
+     seen_check, and for the settings that a step was made from, from and from_check. A number \
+     alone may be another line's by now. Every answer of strehl-history has the two, as last and \
+     check; the call \u{201c}report\u{201d} gives them and writes nothing. Nothing was done";
 
 /// The history is not the one that the caller saw: they have to look again.
 #[derive(Debug)]
@@ -674,15 +681,14 @@ impl History {
         self.links.get(i).map(String::as_str)
     }
 
-    /// How far `by` has seen, from the line that they name and its check.
-    pub fn saw(&self, by: &Author, n: Option<u64>, check: &str) -> Result<u64> {
-        let Some(n) = n else {
-            return Ok(self.last());
+    /// How far somebody has seen, from the line that they name and its check.
+    /// Who names none has seen everything: the caller has just read it.
+    pub fn saw(&self, n: Option<u64>, check: &str) -> Result<u64> {
+        let n = match (n, check.is_empty()) {
+            (None, true) => return Ok(self.last()),
+            (Some(n), false) => n,
+            _ => bail!("{GIVE_BOTH}"),
         };
-        if check.is_empty() {
-            let own = |l: &&Line| l.n <= n && l.by == *by;
-            return Ok(self.lines.iter().rfind(own).map_or(0, |l| l.n));
-        }
         let now = match self.check(n) {
             Some(there) if there == check => return Ok(n),
             Some(_) => "is another one now",
@@ -945,9 +951,9 @@ impl History {
         self.add(|h| {
             let by = h.signed(by)?;
             h.branch_known(say.on)?;
-            let seen = h.saw(&by, say.seen, &say.seen_check)?;
+            let seen = h.saw(say.seen, &say.seen_check)?;
             let from = match say.from {
-                Some(_) => h.saw(&by, say.from, &say.from_check)?,
+                Some(_) => h.saw(say.from, &say.from_check)?,
                 None => seen,
             };
             let (saw, _) = h.lay(&h.standing(say.on, from, &[]));
@@ -1099,7 +1105,7 @@ impl History {
             h.branch_known(say.on)?;
             let mut line = h.other(&by, "step", what)?;
             h.tell(&mut line, say)?;
-            let seen = h.saw(&by, say.seen, &say.seen_check)?;
+            let seen = h.saw(say.seen, &say.seen_check)?;
             line.seen = Some(seen);
             let on = h.standing(say.on, u64::MAX, &[]);
             let (now, waits) = h.lay(&on);
@@ -1720,7 +1726,7 @@ impl History {
 
     /// The same, with what this author had not seen.
     fn told(&self, by: &Author, on: u64, seen: (Option<u64>, &str)) -> Result<Done> {
-        let seen = self.saw(by, seen.0, seen.1)?;
+        let seen = self.saw(seen.0, seen.1)?;
         Ok(Done {
             unseen: self.others(by, on, seen),
             ..self.added(by, true)

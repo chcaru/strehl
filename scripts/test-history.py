@@ -295,6 +295,25 @@ class Checks(unittest.TestCase):
             h.record(T, {'tint': 1})
         self.assertIn('Not as it was written: line 5', repr(T.history()))
 
+    def test_11_the_first_line_spoilt(self):
+        S = self.photograph()
+        h.record(S, {'contrast': 5})
+        S.file.write_text('{"n":0\n', 'utf-8')
+        T = self.photograph()
+        for f in (lambda: h.offered(S), lambda: h.offered(T), lambda: (S.history(), h.record(S, {'tint': 1})), lambda: h.keep(S, 'x')):
+            with self.assertRaisesRegex(h.Refused, 'line 0 is damaged'):
+                f()
+
+    def test_11_a_number_without_its_check(self):
+        """The bench gives both, for a step of either kind and on a fresh S. Whoever leaves one out is told."""
+        S = self.photograph()
+        h.record(S, kind='layer', what={'x': 1}, marks=['drawn'], reaches=(1, 1, 9, 9))
+        now = h.record(S, {'contrast': 1})
+        for half in ({'seen': 2}, {'seen': 0}, {'seen_check': now._got['check']}, {}):
+            ask = {'call': 'step', 'edits': h._edits(S), 'settings': now.settings, 'by': {'kind': 'agent', 'name': 'a'}} | half
+            run = subprocess.run([str(h._program())], input=json.dumps(ask), capture_output=True, text=True, encoding='utf-8')
+            self.assertIn('the last line you saw and its check, both', json.loads(run.stdout)['refused'])
+
     def test_11_the_newest_line_spoilt(self):
         S = self.photograph()
         h.record(S, {'contrast': 5})

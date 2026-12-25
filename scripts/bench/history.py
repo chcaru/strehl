@@ -239,6 +239,8 @@ def _ask(S, what, /, **ask):
     """One question to the model. `S` remembers which name the history gave it, the settings that it was handed
     last (`_stands`, as they stood after line `_from`), and the last line that it was told of (`_seen`). A line is its
     number and its check: when lines are gone from the end, their numbers come again."""
+    if what in ('step', 'record') and getattr(S, '_seen', None) is None:
+        _ask(S, 'begin')                            # a step says what its author had seen, always
     author = getattr(S, 'author', None) or ''
     seen, begun = getattr(S, '_seen', None) or (None, None), getattr(S, '_from', None) or (None, None)
     ask = {'call': what, 'edits': _edits(S), 'on': getattr(S, '_on', 0), 'seen': seen[0], 'seen_check': seen[1],
@@ -281,8 +283,8 @@ def _told(S, got):
 
 
 def _end(got):
-    """The last line of an answer: its number and its check."""
-    return got['last'], got.get('check')
+    """The last line of an answer: its number and its check. None, where no line could be read."""
+    return (got['last'], got['check']) if got.get('check') else None
 
 
 def _noticed(got):

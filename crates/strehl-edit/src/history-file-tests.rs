@@ -79,9 +79,11 @@ fn an_undo_is_a_word_and_every_answer_says_what_was_not_seen() {
     let mut history = photo.begin(&worked_on());
     let step = slide(&mut history, &agent(), |r| r.global.exposure = 0.8);
     let seen = Some(history.last());
+    let check = history.check(history.last()).unwrap().to_owned();
     let undo = history.undo(&me(), &number(step)).unwrap().lines[0];
     let after = Say {
         seen,
+        seen_check: check.clone(),
         ..Say::default()
     };
     let other = Other {
@@ -91,6 +93,7 @@ fn an_undo_is_a_word_and_every_answer_says_what_was_not_seen() {
     };
     let take = Take {
         seen,
+        seen_check: check,
         ..Take::default()
     };
     // Whatever the agent does, it is told of the undo.
@@ -117,6 +120,7 @@ fn an_undo_is_a_word_and_every_answer_says_what_was_not_seen() {
     assert_eq!(history.settings(0).unwrap().global.exposure, 0.3);
     let seen = Say {
         seen: Some(history.last()),
+        seen_check: history.check(history.last()).unwrap().into(),
         ..Say::default()
     };
     history.undo(&me(), &number(undo)).unwrap();
@@ -147,11 +151,13 @@ fn a_step_is_measured_from_the_settings_it_was_made_from() {
     let photo = Photo::new();
     let mut history = photo.begin(&worked_on());
     let seen = Some(history.last());
+    let seen_check = history.check(history.last()).unwrap().into();
     slide(&mut history, &me(), |r| r.global.shadows = 7.0);
     let mut settings = history.settings(0).unwrap();
     settings.global.contrast = 3.0;
     let say = Say {
         seen,
+        seen_check,
         from: Some(history.last()),
         from_check: history.check(history.last()).unwrap().into(),
         ..Say::default()
@@ -186,6 +192,23 @@ fn a_damaged_line_costs_itself_and_nothing_is_offered() {
                 let (_at, torn) = photo.with(text.trim_end().as_bytes());
                 assert_eq!((torn.read_only(), torn.torn), (None, 1));
                 assert_eq!(hurt.torn, 0);
+                // Whole up to its check, it was no power cut either; cut off in
+                // its check, or cut and the next write cut too, it was one.
+                let spoil = lines[spoilt].replacen("\"by\"", "\"by", 1);
+                let before = lines[..spoilt].join("\n");
+                let (_at, whole) = photo.with(format!("{before}\n{spoil}").as_bytes());
+                assert!(whole.read_only().unwrap().contains("is damaged"));
+                let cut = &spoil[..spoil.len() - 1];
+                for end in [
+                    cut.to_owned(),
+                    format!("{half}\n{cut}"),
+                    format!("{half}\n\0\0"),
+                ] {
+                    let (at, mut torn) = photo.with(format!("{before}\n{end}").as_bytes());
+                    assert_eq!(torn.read_only(), None, "{end:?}");
+                    slide(&mut torn, &me(), |r| r.global.whites = 9.0);
+                    assert_eq!(at.open().read_only(), None, "and goes on");
+                }
             }
             assert_eq!(hurt.lines().len(), lines.len() - 1, "{spoilt} {how}");
             let why = hurt.read_only().unwrap().to_owned();
@@ -663,6 +686,7 @@ fn was_is_what_stood_there() {
     let seen = Some(history.last());
     let late = Say {
         seen,
+        seen_check: history.check(0).unwrap().into(),
         ..Say::default()
     };
     slide(&mut history, &Author::agent("day"), |r| {
@@ -982,10 +1006,45 @@ fn a_number_that_was_used_again_is_refused() {
         assert_eq!(now.step(&by, &after, &say).unwrap().aside, None);
         assert_eq!(now.settings(0).unwrap(), after);
     }
-    // A number without its check proves nothing past the author's own lines.
-    assert_eq!(history.saw(&agent(), Some(n), "").unwrap(), n);
-    assert_eq!(
-        history.saw(&Author::agent("another"), Some(n), "").unwrap(),
-        0
-    );
+    // Half of it says nothing, whoever gives it and whatever stands there.
+    for (n, check) in [(Some(n), ""), (Some(0), ""), (None, check.as_str())] {
+        let why = history.saw(n, check).unwrap_err().to_string();
+        assert!(
+            why.contains("last line you saw and its check, both"),
+            "{why}"
+        );
+    }
+    for person in [false, true] {
+        let by = if person { me() } else { agent() };
+        for call in ["begin", "step", "undo", "keep"] {
+            for (knows, value) in [
+                ("seen", json!(n)),
+                ("from", json!(n)),
+                ("seen_check", json!(check)),
+            ] {
+                let mut ask = json!({"call": call, "edits": photo.edits(), "name": "deep", "by": by,
+                    "settings": all_settings(&handed).unwrap()});
+                ask[knows] = value;
+                let why = history_answer(&ask, person).unwrap_err().to_string();
+                assert!(
+                    why.contains("last line you saw and its check, both"),
+                    "{call} {knows}: {why}"
+                );
+            }
+        }
+    }
+    // An agent's step without any is refused by the door, of either kind.
+    let whole = photo.text();
+    let mut ask = json!({"call": "step", "edits": photo.edits(), "by": agent(),
+        "settings": all_settings(&worked_on()).unwrap()});
+    assert!(history_answer(&ask, false).is_err());
+    ask["call"] = "record".into();
+    ask["kind"] = "layer".into();
+    assert!(history_answer(&ask, false).is_err());
+    // Nor does it begin a history where there is none.
+    let new = Photo::new();
+    ask["edits"] = json!(new.edits());
+    assert!(history_answer(&ask, false).is_err());
+    assert!(!history_path(&new.edits()).exists());
+    assert_eq!(photo.text(), whole);
 }

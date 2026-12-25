@@ -991,6 +991,7 @@ fn two_hands_at_once_lose_nothing() {
                     *slider = i as f32 / 2.0;
                     let seen = Say {
                         seen: Some(history.last()),
+                        seen_check: history.check(history.last()).unwrap().into(),
                         ..Say::default()
                     };
                     history.step(&by, &settings, &seen).unwrap();

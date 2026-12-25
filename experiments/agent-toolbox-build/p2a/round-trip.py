@@ -127,9 +127,11 @@ edits = master.with_name('master.strehl-edits.json')
 one = Desktop(master, 'a1')
 print('   the person sets exposure 0.5:', one.do(operation='set_adjustments', adjustments=sliders(exposure=0.5)))
 one.close()
-now = history(edits, 'begin')['settings']
+look = history(edits, 'begin')
+now = look['settings']
 now['global']['shadows'] = 20.0
-done = history(edits, 'step', by={'kind': 'agent', 'name': 'agent one'}, settings=now, name='pits')
+done = history(edits, 'step', by={'kind': 'agent', 'name': 'agent one'}, settings=now, name='pits', seen=look['last'],
+               seen_check=look['check'])
 print('   an agent makes step', done['done']['lines'], '| beside it now:', beside(master))
 file = master.with_name('master.strehl-history.jsonl')
 before = sha(file)

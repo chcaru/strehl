@@ -13,9 +13,11 @@
 //! - **It may be another photograph's**: the same, until a person says so.
 //!
 //! A line and its line end are written in one go and flushed to the disk before
-//! its author is answered. So a power cut leaves at most a last line *without* a
-//! line end, of which nobody was told: that one is left out, and counted. A last
-//! line that does not read and has its line end was spoilt later: it is damaged.
+//! its author is answered. So a power cut leaves a file *without* a line end at
+//! its end, and in it the beginning of a line of which nobody was told: that is
+//! left out, and counted, also when the next write was cut as well. A last line
+//! that does not read was spoilt later, and is damaged, if the file has its line
+//! end or if the line has its check: then it was written whole.
 //!
 //! Lines that were cut off whole at the very end leave no trace, and are not
 //! noticed here. Whoever saw them gives the check of the last one along
@@ -248,6 +250,13 @@ fn understood(text: &[u8]) -> Result<Line, (Option<u64>, String)> {
     Err((n, why))
 }
 
+/// Does it end in a check, whether that fits or not? Then it was written whole.
+fn has_check(text: &[u8]) -> bool {
+    let end = text.len().checked_sub(CHECK).map(|at| &text[at..]);
+    let check = end.and_then(|e| e.strip_prefix(b",\"check\":\"")?.strip_suffix(b"\"}"));
+    check.is_some_and(|c| c.iter().all(u8::is_ascii_hexdigit))
+}
+
 /// The beginning of line `n` and no more: not a whole line in another form.
 fn cut_short(text: &[u8], n: u64) -> bool {
     let begins = format!("{{\"n\":{n},");
@@ -280,15 +289,17 @@ impl History {
             torn: 0,
         };
         let mut texts = Vec::new();
-        let ends = bytes.iter().filter(|b| **b == b'\n').count();
-        for (i, text) in bytes.split(|b| *b == b'\n').enumerate() {
+        // The line end of the file, not of the line: whoever writes after a
+        // power cut begins with one, and may be cut off in turn.
+        let ended = bytes[bytes.trim_ascii_end().len()..].contains(&b'\n');
+        for text in bytes.split(|b| *b == b'\n') {
             // A power cut may leave zeros where the text should be.
             let zeros = text.iter().rev().take_while(|b| **b == 0).count();
             let text = text[..text.len() - zeros].trim_ascii();
             if text.is_empty() {
                 history.torn += usize::from(zeros > 0);
             } else {
-                texts.push((text, i < ends, understood(text)));
+                texts.push((text, understood(text)));
             }
         }
         let mut bad: Vec<(Option<u64>, String)> = Vec::new();
@@ -296,12 +307,12 @@ impl History {
         // The number of the next line that reads well, seen from each.
         let mut after = Vec::with_capacity(texts.len());
         let mut next = None;
-        for (.., line) in texts.iter().rev() {
+        for (_, line) in texts.iter().rev() {
             after.push(next);
             next = line.as_ref().map(|l| l.n).ok().or(next);
         }
         let mut expected = 0;
-        for ((text, ended, line), next) in texts.into_iter().zip(after.into_iter().rev()) {
+        for ((text, line), next) in texts.into_iter().zip(after.into_iter().rev()) {
             match line {
                 Ok(line) => {
                     expected = expected.max(line.n + 1);
@@ -309,7 +320,11 @@ impl History {
                 }
                 // A line that a power cut left unfinished: nobody was told that
                 // it was written, and the next one bears its number.
-                Err(_) if cut_short(text, expected) && next.map_or(!ended, |n| n == expected) => {
+                Err(_)
+                    if cut_short(text, expected)
+                        && !has_check(text)
+                        && next.map_or(!ended, |n| n == expected) =>
+                {
                     history.torn += 1;
                 }
                 Err(wrong) => bad.push(wrong),

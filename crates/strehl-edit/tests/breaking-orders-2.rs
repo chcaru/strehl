@@ -3,7 +3,8 @@
 //! `cargo test --locked --jobs 6 -p strehl-edit --test breaking-orders-2`. A test that fails is a finding.
 //! The helpers are those of `breaking-orders.rs`.
 //!
-//! As it came from the review, but for the next line, which clippy asks for.
+//! As it came from the review, but for the next line, which clippy asks for,
+//! and the check that `again_2` gives with its two numbers.
 #![allow(clippy::needless_range_loop)]
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -207,7 +208,11 @@ fn again_2_an_undo_taken_back_and_a_region_taken_back() {
     let u = h.undo(&person(), &one(p)).unwrap().lines[0];
     h.undo(&person(), &one(u)).unwrap();
     let after = disk(|r| r.global.exposure = 0.8);
-    let done = h.step(&agent("a"), &after, &unseen(seen)).unwrap();
+    let say = Say {
+        seen_check: h.check(seen).unwrap().into(),
+        ..unseen(seen)
+    };
+    let done = h.step(&agent("a"), &after, &say).unwrap();
     println!("{done:?}");
     assert_eq!(
         exposure(&h),
@@ -227,7 +232,11 @@ fn again_2_an_undo_taken_back_and_a_region_taken_back() {
     let mut late = h.settings(0).unwrap();
     late.regions[0].adjustments.shadows = 9.0;
     h.undo(&person(), &one(made)).unwrap();
-    let got = h.step(&a, &late, &unseen(made));
+    let say = Say {
+        seen_check: h.check(made).unwrap().into(),
+        ..unseen(made)
+    };
+    let got = h.step(&a, &late, &say);
     println!("{got:?}");
     assert!(h.settings(0).unwrap().regions.is_empty());
     assert!(got.is_err() || got.unwrap().aside.is_some());

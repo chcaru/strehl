@@ -2,7 +2,8 @@
 //! `strehl-history` program, and of whatever else is not written in Rust.
 use super::settings::all_settings;
 use super::{
-    Author, Done, Frozen, Hand, History, LookAgain, Other, Place, Refusal, Say, Take, settings_from,
+    Author, Done, Frozen, GIVE_BOTH, Hand, History, LookAgain, Other, Place, Refusal, Say, Take,
+    settings_from,
 };
 use crate::{DevelopmentRecipe, GroundSpotsFile, KeyAreasFile, PlateFile, ReliefFile};
 use anyhow::{Context, Result, bail, ensure};
@@ -117,6 +118,16 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         (by.kind == Hand::Person) == person,
         "a person's step is signed with --person, and nothing else is"
     );
+    // Before anything is opened or begun: a number goes with its check, and an
+    // agent's step has both.
+    let both = |n: Option<u64>, check: &str| n.is_some() != check.is_empty();
+    let step = !person && matches!(ask.call.as_str(), "step" | "record");
+    ensure!(
+        both(ask.seen, &ask.seen_check)
+            && both(ask.from, &ask.from_check)
+            && !(step && ask.seen.or(ask.from).is_none()),
+        "{GIVE_BOTH}"
+    );
     let on_disk = read_settings(&ask.edits)?;
     let mut history = match History::open(&ask.edits)? {
         Some(history) => history,
@@ -179,8 +190,10 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         None if !looks => {
             // Also what a version or an undo is meant for: the settings that
             // the asker was handed last.
-            history.saw(&by, ask.from, &ask.from_check)?;
-            history.saw(&by, ask.seen, &ask.seen_check)?
+            history.saw(ask.from, &ask.from_check)?;
+            let seen = history.saw(ask.seen, &ask.seen_check)?;
+            ensure!(!step || ask.seen.is_some(), "{GIVE_BOTH}");
+            seen
         }
         _ => history.last(),
     };
