@@ -66,14 +66,17 @@ fn blur(a: &[f32], w: usize, spread: f32) -> Vec<f32> {
     turned(&across(&once, h, &taps), h)
 }
 
-/// The light of plane `j` without noise, `w` wide and `h` high in master px.
-fn scene(j: usize, w: usize, h: usize) -> Vec<f32> {
+/// The light of plane `j` without noise, `w` wide and `h` high in master px, with
+/// the bright plates if asked for ([`Shots::plates`]).
+fn scene(j: usize, w: usize, h: usize, plates: bool) -> Vec<f32> {
     const SHARP: usize = 9;
     const GLINT: usize = 8;
     let grain: Vec<f32> = (0..w * h).map(|i| draw(7, i)).collect();
     let grain = blur(&grain, w, 2.0);
     let flat: Vec<f32> = (0..w * h)
         .map(|i| match i % w % TILE {
+            0..200 if plates && i / w % TILE >= 400 => 60_000.0,
+            200..300 if plates && i / w % TILE >= 400 => 150_000.0,
             0..300 => 90.0 + 220.0 * grain[i],
             376 | 377 => 3000.0,
             300..480 => 1500.0 + 1000.0 * grain[i],
@@ -171,12 +174,39 @@ const BASE: u64 = (25 << 16) | 10;
 const UNPLACED: usize = 20;
 const SHORT: [u64; 2] = [(1 << 16) | 3, (1 << 16) | 30];
 
+/// What a made stack is made of.
+#[derive(Clone, Copy)]
+struct Shots {
+    /// With the [`SHORT`] exposures, and one plane not placed.
+    short: bool,
+    /// With a plate beside another: the first a third of a second and a thirtieth
+    /// both show, so that one can be measured against the other; on the second the
+    /// third of a second clips. No glint of the stack needs the thirtieth.
+    plates: bool,
+}
+
+impl Shots {
+    const PLAIN: Self = Self {
+        short: false,
+        plates: false,
+    };
+    const SHORT: Self = Self {
+        short: true,
+        ..Self::PLAIN
+    };
+    const BRIGHT: Self = Self {
+        plates: true,
+        ..Self::SHORT
+    };
+}
+
 /// A capture folder with [`PLANES`] groups of four shots, `w` by `h` photosites,
 /// their journal and receipts, with the [`SHORT`] ones if asked for; and their
 /// placement: each plane a little larger than the one before, as a change of
 /// focus makes it.
 /// With the short exposures one plane is not placed ([`UNPLACED`]): no fold takes it.
-fn capture(root: &Path, w: usize, h: usize, short: bool) -> (PathBuf, PathBuf) {
+fn capture(root: &Path, w: usize, h: usize, shots: Shots) -> (PathBuf, PathBuf) {
+    let short = shots.short;
     let dir = root.join("made");
     std::fs::create_dir_all(&dir).unwrap();
     let (mut events, mut receipts) = (String::new(), String::new());
@@ -186,7 +216,7 @@ fn capture(root: &Path, w: usize, h: usize, short: bool) -> (PathBuf, PathBuf) {
     let seconds = |code: u64| (code >> 16) as f32 / (code & 0xffff) as f32;
     let mut shot = 0;
     for j in 0..PLANES {
-        let light = scene(j, light_w, all_h + 2);
+        let light = scene(j, light_w, all_h + 2, shots.plates);
         for shutter in [BASE].iter().chain(SHORT.iter().filter(|_| short)) {
             let gain = seconds(*shutter) / seconds(BASE);
             let mut files = Vec::new();
@@ -258,8 +288,8 @@ fn capture(root: &Path, w: usize, h: usize, short: bool) -> (PathBuf, PathBuf) {
     (dir, at)
 }
 
-/// The program, under these switches alone; what it said, and whether it went well.
-fn run(root: &Path, switches: &[(&str, &str)], args: &[&str]) -> (bool, String) {
+/// The program, under these switches alone.
+fn program(root: &Path, switches: &[(&str, &str)], args: &[&str]) -> Command {
     let program = std::env::var_os("PITS_WHOLE_PROGRAM");
     let program = program.unwrap_or_else(|| env!("CARGO_BIN_EXE_strehl").into());
     let mut run = Command::new(program);
@@ -271,8 +301,13 @@ fn run(root: &Path, switches: &[(&str, &str)], args: &[&str]) -> (bool, String) 
     for name in ["LOCALAPPDATA", "STREHL_CACHE_DIR"] {
         run.env(name, root.join("cache"));
     }
-    let done = run.envs(switches.iter().copied()).args(args).output();
-    let done = done.unwrap();
+    run.envs(switches.iter().copied()).args(args);
+    run
+}
+
+/// What the program said, and whether it went well.
+fn run(root: &Path, switches: &[(&str, &str)], args: &[&str]) -> (bool, String) {
+    let done = program(root, switches, args).output().unwrap();
     let said = String::from_utf8_lossy(&done.stderr).into_owned();
     (done.status.success(), said)
 }
@@ -295,10 +330,10 @@ struct Stack {
 }
 
 impl Stack {
-    fn made(name: &str, w: usize, h: usize, short: bool) -> Self {
+    fn made(name: &str, w: usize, h: usize, shots: Shots) -> Self {
         let root = std::env::temp_dir().join(format!("strehl-pits-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let (dir, map) = capture(&root, w, h, short);
+        let (dir, map) = capture(&root, w, h, shots);
         Self { root, dir, map }
     }
 
@@ -317,6 +352,8 @@ impl Stack {
             path(&out.join("master.tiff")),
         );
         let store = path(&out.join("store"));
+        let report = path(&out.join("highlights.jsonl"));
+        switches.push(("STREHL_HIGHLIGHT_REPORT", &report));
         let args = [
             "stack",
             &path(&self.dir),
@@ -382,7 +419,7 @@ fn apart<'a>(a: impl Iterator<Item = &'a f32>, b: impl Iterator<Item = &'a f32>)
 /// same light, to the bit, with the form and without it.
 #[test]
 fn a_whole_render_makes_the_light_of_a_window_as_large_as_the_picture() {
-    let said = whole_is_window("whole", false);
+    let said = whole_is_window("whole", Shots::PLAIN).1;
     assert!(!said.contains("highlights      :"), "{said}");
 }
 
@@ -390,19 +427,100 @@ fn a_whole_render_makes_the_light_of_a_window_as_large_as_the_picture() {
 /// clipped glints: the second read mends them alike.
 #[test]
 fn the_second_read_takes_the_short_exposures_as_the_first_did() {
-    let said = whole_is_window("short", true);
+    let said = whole_is_window("short", Shots::SHORT).1;
     assert!(said.contains("highlights      :"), "{said}");
 }
 
-fn whole_is_window(name: &str, short: bool) -> String {
-    let (w, h) = (640, 512);
-    let stack = Stack::made(name, w, h, short);
+/// The same with a plate that clips a third of a second too: planes take light from
+/// the thirtieth, by the engine's own report of each plane.
+#[test]
+fn the_second_read_takes_light_from_the_third_exposure() {
+    let (report, said) = whole_is_window("bright", Shots::BRIGHT);
+    assert!(said.contains("highlights      :"), "{said}");
+    let took = third(&report);
+    println!("photosites from the third exposure, by plane: {took:?}");
+    assert!(
+        took.iter()
+            .any(|(plane, n)| *plane == THIRD + 1 && *n > 1000)
+    );
+}
+
+/// A plane (from 0) of the bright stack that takes light from the third exposure.
+const THIRD: usize = 4;
+
+/// By plane, how many of its photosites took the third exposure's light.
+fn third(report: &str) -> std::collections::BTreeMap<usize, u64> {
+    let lines = report.lines().map(|l| serde_json::from_str(l).unwrap());
+    let one = |l: Value| {
+        let n = l["ladder"]["replaced"].as_u64()?;
+        (n > 0).then_some((l["plane"].as_u64()? as usize, n))
+    };
+    lines.filter_map(one).collect()
+}
+
+/// A short exposure that goes while the stack is between its two reads stops the
+/// render, and it says which. The third exposure of a plane that needs it.
+#[test]
+fn a_short_exposure_that_goes_between_the_reads_is_named() {
+    use std::io::{BufRead, BufReader};
+    let (w, h) = SMALL;
+    let stack = Stack::made("gone", w, h, Shots::BRIGHT);
+    let map = stack.map.to_string_lossy().into_owned();
+    let mut switches = RECIPE.to_vec();
+    // Few planes in work, so that the engine no longer holds the shot from before.
+    switches.extend([
+        PITS,
+        ("STREHL_WARPMAP", map.as_str()),
+        ("STREHL_DECODE_THREADS", "4"),
+        ("STREHL_PYRAMID_WORKERS", "2"),
+    ]);
+    let (dir, out) = (stack.dir.to_string_lossy(), stack.root.join("out.tiff"));
+    let to = out.to_string_lossy();
+    let line = [
+        "stack", &*dir, "--merge", "pyramid", "--srgb", "--out", &*to,
+    ];
+    let mut run = program(&stack.root, &switches, &line)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    // The first shot of 1/30 s.
+    let name = format!("shot-{:04}.ARW.straw", THIRD * 12 + 9);
+    let (mut said, mut gone) = (String::new(), false);
+    for line in BufReader::new(run.stderr.take().unwrap()).lines() {
+        let line = line.unwrap();
+        if !gone && line.starts_with("folded          :") {
+            for _ in 0..200 {
+                gone = std::fs::remove_file(stack.dir.join(&name)).is_ok();
+                if gone {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            assert!(gone);
+        }
+        said += &(line + "\n");
+    }
+    assert!(!run.wait().unwrap().success(), "{said}");
+    let words = format!("a short exposure of plane {THIRD} is missing now ({name})");
+    assert!(gone && said.contains(&words), "{said}");
+    assert!(!out.exists());
+}
+
+/// The small pictures' size.
+const SMALL: (usize, usize) = (640, 512);
+
+/// Of the render with the form: the engine's report of its short exposures, and what
+/// it said.
+fn whole_is_window(name: &str, shots: Shots) -> (String, String) {
+    let ((w, h), short) = (SMALL, shots.short);
+    let stack = Stack::made(name, w, h, shots);
     let place = format!("0,0,{w},{h}");
     let (kept, form) = stack.render("form", &place, &[PITS]);
     let said = &form;
     assert!(said.contains("second read"), "{said}");
     assert!(said.contains("half-stacks     :"), "{said}");
-    assert!(said.contains(", 0 folded as one shot; refused"), "{said}");
+    assert!(said.contains(", 0 folded as one shot;"), "{said}");
     // Once more, once, though the lateral colour may have folded a preview; and
     // every plane that the first read folded came out the same.
     let read = PLANES - usize::from(short);
@@ -420,6 +538,13 @@ fn whole_is_window(name: &str, short: bool) -> String {
     let whole = floats(&kept.join("whole.f32"));
     assert_eq!(whole.len(), 12 * (w / 2) * (h / 2));
     let (light, told) = stack.fold("fold-form", &kept, &[HAZE, PITS]);
+    // What the last clamp still writes is told beside the master as beside a fold.
+    let beside = std::fs::read(stack.root.join("form/master.pits.json")).unwrap();
+    let beside: Value = serde_json::from_slice(&beside).unwrap();
+    for name in ["written_by_clamp", "written_by_clamp_today"] {
+        assert_eq!(beside[name], told["processor"]["pits"][name], "{name}");
+        println!("{name} {:.3}", beside[name].as_f64().unwrap());
+    }
     let acts = told["processor"]["pits"]["acts"].as_f64().unwrap();
     let (differ, most) = apart(light.iter(), whole.iter());
     println!(
@@ -428,6 +553,12 @@ fn whole_is_window(name: &str, short: bool) -> String {
     );
     assert_eq!(differ, 0, "{most} DN");
     assert!(acts >= 0.001, "{acts}");
+    // The range rule stood on the camera's own noise at most places. At the others
+    // it stood on what a group rebuilt from shots that moved, or a short exposure
+    // fused in, costs over it: both routes took the same, or the light would differ.
+    let plain = told["processor"]["pits"]["noise_as_the_model"].as_f64();
+    println!("the model's own noise at {plain:?} of the darkest and brightest");
+    assert!((0.5..0.99).contains(&plain.unwrap()), "{plain:?}");
 
     // It can fail: today's merge of the same planes is another picture.
     let (today, _) = stack.fold("fold-today", &kept, &[HAZE]);
@@ -442,7 +573,8 @@ fn whole_is_window(name: &str, short: bool) -> String {
     assert_eq!(differ, 0);
     let planes = |kept: &Path| std::fs::read(kept.join("planes.bin")).unwrap();
     assert!(planes(&kept) == planes(&plain));
-    form
+    let report = std::fs::read_to_string(stack.root.join("form/highlights.jsonl"));
+    (report.unwrap_or_default(), form)
 }
 
 /// A window inside a larger picture, as real ones are: at the place asked for its
@@ -452,7 +584,7 @@ fn whole_is_window(name: &str, short: bool) -> String {
 #[ignore = "by hand: 1.6 GB of made shots"]
 fn a_window_inside_the_picture_makes_the_same_light_at_its_place() {
     let (w, h) = (2816, 2560);
-    let stack = Stack::made("inside", w, h, false);
+    let stack = Stack::made("inside", w, h, Shots::PLAIN);
     // A floor with its glint, far from every edge.
     let place = [1536usize, 1160, 320, 320];
     let text = place.map(|n| n.to_string()).join(",");
@@ -490,7 +622,7 @@ fn a_window_inside_the_picture_makes_the_same_light_at_its_place() {
 /// read; the card's fold, asked for or left to the program, is not passed over.
 #[test]
 fn a_render_it_cannot_follow_is_not_begun() {
-    let stack = Stack::made("refused", 640, 512, false);
+    let stack = Stack::made("refused", SMALL.0, SMALL.1, Shots::PLAIN);
     let map = stack.map.to_string_lossy().into_owned();
     let dir = stack.dir.to_string_lossy().into_owned();
     let to = |name: &str| stack.root.join(name).to_string_lossy().into_owned();

@@ -77,7 +77,7 @@ fn another_plane_stops_the_render() {
     let first = number(pits::plane_in(&slot, &slices(&slot.planes)));
     let told = |slot: &FramePrep| {
         let planes = slices(&slot.planes);
-        pits::first_reads(slot, &planes, 7, first)
+        pits::first_reads(slot, &planes, 7, first, Path::new("no such shot"))
             .map(|_| ())
             .map_err(|e| e.to_string())
     };

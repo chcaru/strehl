@@ -86,20 +86,20 @@ From `reviews/qf-pitfit.md`, section 8 (branch `impl/qf-review-pitdiscs`, `a8b99
 | | Met? | How it is known |
 | --- | --- | --- |
 | 1 the same planes twice | **met** | every render compares every bit of each prepared plane, its luma, noise and floors with the first read and stops in words if one differs. Shown on a made stack with short exposures and an unplaced plane: 23 of 24 planes, all equal. One changed bit makes another number, and another plane stops the render (`pits-tests.rs`) |
-| 2 a neutral second read gives today | **met** | `--pits-check neutral` on real planes, in halves: the farthest value of any fine size is 0.06 DN off today's on the scarab, 0.02 on the beetle, 0.08 on the dragonfly. The form's own are up to 110,000 DN off |
+| 2 a neutral second read gives today's **fine sizes** | **met** | `--pits-check neutral` on real planes, in halves: the farthest value of any fine size is 0.0625 DN off today's on the scarab (the review's own run too), 0.02 on the beetle, 0.08 on the dragonfly. The form's own are up to 110,000 DN off. It is a check of the levels, not of the picture: the light of that fold is **not** today's, over 1 DN off on a quarter of the values, because the mask and the form's rule for the colour stay on |
 | 3 halves joined first | **met** | the second read is made of the joined merge (read in the code); line (a) would fail otherwise |
 | 4 the first sums go first | **met** | `PitRead::new` takes the merge. Peak of a window's fold: beetle 2.94 GB for 3.87 before, scarab 1.65 for 2.34, dragonfly 4.52 for 6.18 |
 | 5 decoders ended | **met** | the first read's threads are joined and its read-ahead cleared before the hand-over (read in the code); its share of the memory below |
 | 6 the peak, measured by stage | **in part** | on a made picture of 1.8 M sites, not on the greatest window: below. The 10 GB guard is the driver's and stays on |
 | 7 what comes after the merge | **met** | next table |
 | 8 lines that tell of the first read | **met** | the log says it of the averaging lines and of the restoration's noise. Maps of weights are refused |
-| 9 the colour preview reads once | **met by reading** | `pits::follows` is false in it. No made stack folds that preview: it has no lens with a profile |
+| 9 the colour preview reads once | **met** | `pits::follows` is false in it. The review folded the preview on a made stack: one second read in the log, not two |
 | 10 one route only | **met** | the card's fold, `auto` and `on`, is refused before a shot is read; tried with the program (`a_render_it_cannot_follow_is_not_begun`) |
 | 11 keys and marks | **met** | the switch is in both kept keys (a test of step 1); a check has no way into `strehl stack`. A made stack by a recipe: the same master, marked NOT CLEARED and NOT TIMED |
 | 12 unset, a small stack, both folds | **met** | above |
 | 13 the whole, cut to the window, is the window | **met on made stacks** | above. For the real ones: owed, with the root's renders |
 | 14 the mask beside the master | **met** | `<master>.pits-mask.tiff` |
-| 15 the form that is meant to be judged | **not met** | it stands as round 3 left it. The pit lane still works on two parts; `todays_share` and `fine_differences` are the only places to change |
+| 15 the form that is meant to be judged | **not met** | it stands as round 3 left it. The pit lane still works on two parts; `todays_share` and `fine_differences` are the only places to change. Changed in step 3: [qf-pitfit-round-4.md](qf-pitfit-round-4.md) |
 | 16 the conditions of round 3 | **not met** | no build can: new weave on over 1 % of the glints, a guard that does not fade, no window that nothing was tuned on, no third subject |
 
 **What runs behind the merge.** Refused by name: region repair and the region-only render, calibrated fusion, temporal energy (by the haze rule); a sensor
@@ -128,6 +128,8 @@ replay (`form64.py`; the dragonfly would pass 6 GB there and was not tried).
 found the far values there, beside places where every weighted plane has such a factor.
 
 ## The mask on the engine's own noise
+
+The pit lane's page has it since round 4, so step 3 made it the form's own; the hidden check and the constant below are gone from the code.
 
 `--pits-check engine-noise`: the range rule divides by the noise that the merge was given for the darkest and the brightest plane of a site, both
 kept in the first read, in place of 1.8 + 0.4 v at the least and greatest light. On most sites the two agree (the spread is within 5 % on 94 % of the scarab's sites and 97 % of the beetle's). Where a short exposure
@@ -175,29 +177,38 @@ The dragonfly's gaps: its folds for those scripts were never made, and one of th
 
 The second read does not pass the first. The seconds are of a busy PC and are no timing.
 
-For a real picture of 15.05 M sites (DERIVED, not measured): the first read's sums 8.5 GB, let go before the second read's 4.6 GB are made; the
-finished halves 1.4 GB. An older whole render on the processor, 64 planes of another stack, held 33.5 GB at most and left 10.4 GB free at least.
-**So the peak of commit to expect is 33 to 34 GB for all four renders, the form no more than unset.** The guard may stop one: it left only 0.4 GB
-then. **Time to expect: 10 to 16 minutes unset, 20 to 35 with the form** (ARGUED, from old records and the factor of two above).
+**What to expect of a real picture, corrected after the review.** My 33 to 34 GB came from an older render with one short exposure (64 planes: 33.5 GB held
+at most, 10.4 GB free at least). DERIVED by the reviewer from tables like this one: about 30.5 GB for four shots a plane and **37 to 40 GB for twelve, which is the beetle**. An
+older render with three exposures began at 45 GB free and the guard stopped it in its first plane, at 9.3 GB. So a render starts from **45 GB of free
+memory for the scarab and 50 GB for the beetle**, beside 40 GB of commit room. Time, DERIVED by the reviewer: about 30 minutes for the scarab's two reads and 22 for the beetle's on
+a quiet PC, half of that unset.
 
 ## The two renders of each picture, for the root
 
-Script: `qf-pitfit/whole.py`. From this folder, one at a time, unset first:
+The commands and what the script does stand in [qf-pitfit-round-4.md](qf-pitfit-round-4.md), for the program of step 3. The ones that stood here are withdrawn: their
+start line of free memory was the driver's 27 GB, and the guard would probably have stopped them.
 
-```
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe beetle unset
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe beetle form
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe beetle window
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe scarab unset
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe scarab form
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s2.exe scarab window
-```
+**For whoever reads the first real render** (from the review):
 
-It sets the environment, asks for 40 GB of commit room before it takes a ticket, and hands the rest to the shared driver. Its limit is 60 minutes.
-Pictures and masters: `G:/strehl-work/qf-pitfit/whole/renders/<label>/`. `form` also keeps the lane's place (5 to 6 GB a picture, under `whole/store/`),
-which changed no byte of picture or master on two made stacks. `window` is a small third command: it folds that place again and answers condition 13 on
-the real picture, line 1 DN. It was run on a made stack: 0 values differ. `--check` was run: all four recipes are accepted and
-their placement maps are the ones the recipes name. No real stack was rendered.
+- **It is the restoration filter's first run on this light.** No made stack runs the filter ("0 usable tiles"). Where the form is noisier the filter lifts the
+  grain by the same factor as beside it. Look first at the rims of the scarab's glints, with the filter, and in the master, which is without it.
+- **The look is worked out again from each render's own light.** On the small made stack the form switched the ground key off and moved the white point from
+  0.572 to 0.563. `whole.py` prints the two logs' `tone`, `tone ground key`, `gamut`, `glint layer` and `detail` lines side by side. If they differ, the two
+  masters are to be judged under one look, not the two pictures.
+
+### What a whole picture must be looked at for
+
+The seven points are the reviewer's, for round 4 (`reviews/qf-pitdiscs.md`, "Round 4", answer 8). Look in this order, at native size, the pair under one look:
+
+1. **Flat brown skin beside glints on the scarab**, with the mask beside it. Ask of each flat place first: did the form act, and is it still the clamp? The five known
+   places are 3950,3940; 4484,5320; 4371,4937; 4290,4640; 4500,4720. The log and `master.pits.json` tell how much of the mended place the clamp still writes.
+2. **Softness of the finest detail far from any glint**: scales, hairs, punctures in good light. The rule for the 2 px differences works everywhere, so this is a
+   price paid also where nothing was wrong: about 4 % of the finest green detail on the scarab, 3 % on the beetle, against today.
+3. **Borders of the mask**: a mended patch beside an unmended one, on large smooth parts that no window holds.
+4. **Bare ground beside the animal, legs and antennae before black.** The black ground must stay black. The windows hold little of it.
+5. **Rims of glints**, before and after the restoration: weave, torn px, grain. The filter lifts just the sizes that the form makes, and no replay has gone through it.
+6. **Thin hairs that cross in front of glints or run beside a wide one**: a third less contrast is possible there.
+7. **Two surfaces in one place** (wing over wing): veils and foreign light, where the dragonfly fails its line.
 
 ## Programs that do not ask
 

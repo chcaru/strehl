@@ -2,7 +2,7 @@
 //! fits the picture the first read made. An experiment, off unless
 //! [`PITS_ENV`] asks for it; the record is
 //! `experiments/quality-fixes-2026-12-18/qf-pitfit.md`, and the arithmetic is
-//! `qf-pitdiscs/q3-spec.md` of the same folder ("the page" below).
+//! `qf-pitdiscs/q3-spec.md` of the same folder ("the page" below), as of round 4.
 //!
 //! # Why
 //!
@@ -23,7 +23,9 @@
 
 use super::window::kept_share;
 use super::*;
+use crate::CfaPlane;
 use crate::evidence_slots::ContrastFloor;
+use crate::noise::NoiseModel;
 use crate::portable_math as pm;
 
 /// `STREHL_PYRAMID_PITS=two-reads`: merge the fine sizes once more, by how well
@@ -54,7 +56,7 @@ pub(super) fn pits_from(var: Result<String, std::env::VarError>) -> Result<bool,
     }
 }
 
-// ---- the form: its numbers, and the two parts of it that may still move -----
+// ---- the form: its numbers ---------------------------------------------------
 
 /// The sizes that are merged again: levels 0 to 3, 2 to 16 px.
 const FINE: usize = 4;
@@ -84,8 +86,9 @@ struct Numbers {
     /// about its light at the first `excused` levels.
     excuse: f32,
     excused: usize,
-    /// Where the best plane's factor is under this, nobody is let in.
-    nobody: f32,
+    /// Where the best plane's factor is at or under the first, nobody is let in
+    /// and today's level stays; from the second on the form's stands whole.
+    nobody: (f32, f32),
     /// The form acts where the greatest evidence at 8 px is over the first,
     /// wholly from the second on.
     evidence: (f32, f32),
@@ -97,17 +100,18 @@ struct Numbers {
     /// first share of that to the second, and from so many spreads on.
     no_nearer: (f32, f32),
     no_nearer_range: (f32, f32),
-    /// A site's noise variance in DN^2 at light `v`: the first and the second
-    /// times `v`. Fitted by hand to one camera at one gain (the page, section 5).
-    /// Not asked where the read was given the planes' own ([`Extremes`]).
-    noise: (f32, f32),
-    /// How often what the site differences keep at 2 px is smoothed before it is
-    /// taken out of them.
-    blurs: usize,
+    /// How many times the smooth part of the site differences at 2 px is taken
+    /// out of them.
+    taken: f32,
 }
 
+/// How many times over the smooth part of the 2 px differences is taken out of them.
+/// Once costs half as much of the finest detail (3 to 4 % of it at twice, all over the
+/// picture) and leaves a little more weave at glints ([`PitMode::Once`]).
+const SMOOTH_TAKEN: f32 = 2.0;
+
 impl Numbers {
-    const REVIEWED: Self = Self {
+    const PAGE: Self = Self {
         keys: [
             &[(2, 0.7)],
             &[(2, 0.7), (3, 0.25)],
@@ -120,14 +124,13 @@ impl Numbers {
         width: 0.1,
         excuse: 0.3,
         excused: 2,
-        nobody: 1e-3,
+        nobody: (1e-12, 1e-3),
         evidence: (2.0, 8.0),
         range: (6.0, 12.0),
         grow: 4,
         no_nearer: (0.5, 1.0),
         no_nearer_range: (2.0, 4.0),
-        noise: (1.8, 0.4),
-        blurs: 4,
+        taken: SMOOTH_TAKEN,
     };
 
     /// Every plane let in with a factor of 1.
@@ -135,32 +138,36 @@ impl Numbers {
         Self {
             keys: [&[]; FINE],
             allowance: 1e9,
-            ..Self::REVIEWED
+            ..Self::PAGE
         }
     }
 
-    /// MAY STILL MOVE (the page, section 7, part 2): how much of today's level
-    /// stays at a place whose best plane has the factor `best`. A yes or a no
-    /// now; a fade is being tried.
+    /// How much of today's level stays at a place whose best plane has the factor
+    /// `best`: a fade in the logarithm between the two numbers of `nobody`.
     #[inline]
     fn todays_share(&self, best: f32) -> f32 {
-        if best < self.nobody { 1.0 } else { 0.0 }
+        let (none, whole) = self.nobody;
+        if best <= none {
+            return 1.0;
+        }
+        1.0 - (pm::ln(best / none) / pm::ln(whole / none)).clamp(0.0, 1.0)
     }
 
-    /// MAY STILL MOVE (the page, section 7, part 1): the 2 px size of a site
-    /// difference, `level` in place, `mean` that of all planes. What it keeps
-    /// along more than a few samples is taken out of it. Near glints the mean of
-    /// all planes itself is being tried.
+    /// The 2 px size of a site difference, `level` in place, `mean` that of all
+    /// planes. What it keeps along more than a sample or two is taken out of it,
+    /// `taken` times over, but never more than is there and never where the smooth
+    /// part has the other sign: so a glint's rim lays nothing on the skin beside it.
     fn fine_differences(&self, level: &mut [f32], mean: &[f32], size: LevelSize, ws: &mut Scratch) {
-        let mut kept: Vec<f32> = vec![0.0; level.len()];
-        put(&mut kept, |j| level[j] - mean[j]);
-        for _ in 0..self.blurs {
-            smooth5(&mut kept, size, &mut ws.two);
-        }
-        level
-            .par_iter_mut()
-            .zip(&kept)
-            .for_each(|(level, kept)| *level -= kept);
+        let mut smooth: Vec<f32> = vec![0.0; level.len()];
+        put(&mut smooth, |j| level[j] - mean[j]);
+        smooth5(&mut smooth, size, &mut ws.two);
+        let each = level.par_iter_mut().zip(mean.par_iter().zip(&smooth));
+        each.for_each(|(level, (mean, smooth))| {
+            let kept = *level - mean;
+            if smooth * kept > 0.0 {
+                *level -= (self.taken * smooth.abs()).min(kept.abs()).copysign(kept);
+            }
+        });
     }
 }
 
@@ -317,47 +324,74 @@ pub struct PlaneIn<'a> {
     pub beta: Option<&'a [f32]>,
 }
 
-/// Whether the form takes the noise of its range rule from the planes
-/// ([`Extremes`]) and not from the numbers fitted by hand. The page says the
-/// latter; a route gathers the former in its first read once this is `true`.
-pub const PITS_NOISE_FROM_THE_ENGINE: bool = false;
+/// The noise variance of one site at light `v`, in DN^2: for red, green and blue
+/// the part without light and the part that `v` is multiplied by.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SiteNoise(pub [[f32; 2]; 3]);
 
-/// The noise of the darkest and of the brightest plane at each site, as the
-/// engine gave it to the merge: gathered during the first read, by its luma.
-/// Where a shorter exposure was fused in, it is far above that of plain light.
+impl SiteNoise {
+    /// What the page's reference arrays were made with: a fit by hand to one camera
+    /// at one gain. A check, never the form.
+    pub const BY_HAND: Self = Self([[1.8, 0.4]; 3]);
+
+    /// The model the merge is given. Green has two planes in it: their mean, so
+    /// that the luma, the mean of two sites, has half of it.
+    #[must_use]
+    pub fn of(model: &NoiseModel) -> Self {
+        let line = |p| [model.variance(p, 0.0), model.plane(p).gain_dn_per_e];
+        let (a, b) = (line(CfaPlane::G1), line(CfaPlane::G2));
+        let green = std::array::from_fn(|i| 0.5 * (a[i] + b[i]));
+        Self([line(CfaPlane::R), green, line(CfaPlane::B)])
+    }
+
+    #[inline]
+    fn at(&self, colour: usize, v: f32) -> f32 {
+        let [dark, gain] = self.0[colour];
+        dark + gain * v.max(0.0)
+    }
+
+    /// The same of the green luma.
+    #[inline]
+    fn luma(&self, v: f32) -> f32 {
+        0.5 * self.at(1, v)
+    }
+}
+
+/// The darkest and the brightest plane of each site, by their luma, and what the
+/// noise the engine gave the merge there was over the model's: gathered during the
+/// first read. It is 1 in the light of one plain exposure, more or less than that in
+/// a plane rebuilt from shots that moved, and far more where a shorter exposure was
+/// fused in.
 pub struct Extremes {
-    /// The least luma and its variance, the greatest and its.
+    noise: SiteNoise,
+    /// The least luma and its noise over the model's, the greatest and its.
     seen: Vec<[f32; 4]>,
+    planes: u32,
 }
 
 impl Extremes {
     #[must_use]
-    pub fn new(sites: usize) -> Self {
+    pub fn new(sites: usize, noise: SiteNoise) -> Self {
         Self {
-            seen: vec![[f32::INFINITY, 0.0, f32::NEG_INFINITY, 0.0]; sites],
+            noise,
+            seen: vec![[f32::INFINITY, 1.0, f32::NEG_INFINITY, 1.0]; sites],
+            planes: 0,
         }
     }
 
     /// A plane of the first read: its luma and the variance of that.
     pub fn see(&mut self, luma: &[f32], variance: &[f32]) {
         assert_eq!(self.seen.len(), luma.len());
-        let plane = luma.par_iter().zip(variance);
+        self.planes += 1;
+        let (plane, noise) = (luma.par_iter().zip(variance), self.noise);
         self.seen.par_iter_mut().zip(plane).for_each(|(e, (l, v))| {
             if *l < e[0] {
-                (e[0], e[1]) = (*l, *v);
+                (e[0], e[1]) = (*l, v / noise.luma(*l));
             }
             if *l > e[2] {
-                (e[2], e[3]) = (*l, *v);
+                (e[2], e[3]) = (*l, v / noise.luma(*l));
             }
         });
-    }
-
-    /// The spread of one site at the darkest and at the brightest plane. The luma
-    /// is the mean of two, so its variance is half of one's.
-    fn spreads(&self) -> Vec<[f32; 2]> {
-        let one = |v: f32| (2.0 * v).sqrt();
-        let each = self.seen.par_iter();
-        each.map(|e| [one(e[1]), one(e[3])]).collect()
     }
 }
 
@@ -371,6 +405,8 @@ pub enum PitMode {
     /// Every plane with a factor of 1: its levels must be today's
     /// ([`PitRead::from_today`]).
     Neutral,
+    /// The smooth part of the 2 px differences taken out once.
+    Once,
 }
 
 /// The second read of a stack: made from the first, then given each plane again.
@@ -394,12 +430,16 @@ pub struct PitRead {
     now: Vec<Vec<f32>>,
     /// The same, brought from the next size to the levels that excuse.
     now_above: Vec<Vec<f32>>,
-    /// The spreads of [`Extremes`], if it was given them.
-    spreads: Option<Vec<[f32; 2]>>,
+    /// The model of a site's noise, and what it is times at the darkest and at the
+    /// brightest plane ([`Extremes`]).
+    noise: SiteNoise,
+    times: Vec<[f32; 2]>,
     /// How far today's sum lies out of the planes' range.
     out: Vec<f32>,
+    /// [`Mended::by_clamp`].
+    by_clamp: Vec<u8>,
     sums: Sums,
-    /// By fine level, the greatest factor of any plane.
+    /// By fine level, the greatest factor of any plane that has a weight.
     best: Vec<Vec<f32>>,
     ws: FrameWorkspace,
     scratch: Scratch,
@@ -414,6 +454,30 @@ pub struct Mended {
     pub light: Vec<Vec<f32>>,
     /// Where the new fine sizes stand, 0 to 1, on the finest grid.
     pub mask: Vec<f32>,
+    /// By site, a bit for each of its four greens that the last clamp wrote and not
+    /// the merge: its sum lay over [`FAR_UNDER`] spreads under the least of all
+    /// planes, and that over [`LIT`] DN. Bits 0 to 3 tell of this picture, 4 to 7 of
+    /// today's. Such a place looks flat: the least of many planes is soft.
+    pub by_clamp: Vec<u8>,
+}
+
+const FAR_UNDER: f32 = 6.0;
+const LIT: f32 = 40.0;
+
+impl Mended {
+    /// Of the px where the form acts (over a half), the share that the last clamp
+    /// wrote: of this picture, and of today's at the same px.
+    #[must_use]
+    pub fn written_by_clamp(&self) -> [f64; 2] {
+        let acts = self.mask.iter().zip(&self.by_clamp);
+        let (n, [now, today]) =
+            acts.filter(|(m, _)| **m > 0.5)
+                .fold((0u64, [0u64; 2]), |(n, [a, b]), (_, bits)| {
+                    let of = |bits: u8| u64::from(bits.count_ones());
+                    (n + 4, [a + of(bits & 15), b + of(bits >> 4)])
+                });
+        [now, today].map(|k| k as f64 / n.max(1) as f64)
+    }
 }
 
 impl PitRead {
@@ -449,21 +513,20 @@ impl PitRead {
 
     /// What the second read needs of the first: `merge` holds the whole stack,
     /// `plan` is its [`BandMerge::finish_plan`]. The merge's sums are let go here,
-    /// before the second read's are made; its range is taken, not copied. With
-    /// `noise` the range rule asks the planes' own noise and not the page's
-    /// numbers.
+    /// before the second read's are made; its range is taken, not copied.
+    /// `noise` saw every plane of the first read.
     ///
-    /// Panics where [`Self::refusal`] has a reason.
+    /// Panics where [`Self::refusal`] has a reason, and where `noise` did not see as
+    /// many planes as the merge holds.
     #[must_use]
-    pub fn new(
-        merge: BandMerge,
-        plan: &FinishPlan,
-        mode: PitMode,
-        noise: Option<Extremes>,
-    ) -> Self {
+    pub fn new(merge: BandMerge, plan: &FinishPlan, mode: PitMode, noise: Extremes) -> Self {
         let n = match mode {
             PitMode::Neutral => Numbers::neutral(),
-            _ => Numbers::REVIEWED,
+            PitMode::Once => Numbers {
+                taken: 1.0,
+                ..Numbers::PAGE
+            },
+            _ => Numbers::PAGE,
         };
         Self::with_numbers(merge, plan, mode == PitMode::Wide, noise, n)
     }
@@ -472,9 +535,11 @@ impl PitRead {
         merge: BandMerge,
         plan: &FinishPlan,
         wide: bool,
-        noise: Option<Extremes>,
+        noise: Extremes,
         n: Numbers,
     ) -> Self {
+        let (noted, held) = (noise.planes, merge.frames());
+        assert_eq!(noted, held, "planes noted in the first read, and merged");
         let bands = merge.sizes.len() - 1;
         let cfg = MergeConfig { bands, ..merge.cfg };
         if let Some(why) = Self::refusal(cfg, merge.planes, merge.site_lift == Lift::On) {
@@ -493,7 +558,8 @@ impl PitRead {
         let kept = relative.expect("the rule keeps its slots");
         let rule = kept.on;
         let mut greatest = kept.into_greatest();
-        let spreads = noise.map(|n| n.spreads());
+        let times = noise.seen.par_iter().map(|e| [e[1], e[3]]).collect();
+        let noise = noise.noise;
         let zeros = |k: usize| vec![0.0f32; sizes[k].pixels()];
         let mut read = Self {
             n,
@@ -511,8 +577,10 @@ impl PitRead {
                 .collect(),
             now: Vec::new(),
             now_above: Vec::new(),
-            spreads,
+            noise,
+            times,
             out: vec![f32::NEG_INFINITY; sizes[0].pixels()],
+            by_clamp: vec![0; sizes[0].pixels()],
             sums: {
                 let of = |k: usize| sizes[k].pixels();
                 if wide {
@@ -549,14 +617,14 @@ impl PitRead {
             + of(&self.now)
             + of(&self.now_above)
             + of(&self.best)
-            + self.spreads.as_ref().map_or(0, |s| 2 * s.len())
+            + 2 * self.times.len()
             + self.out.len()
             + chosen;
         let sums: usize = match &self.sums {
             Sums::Narrow(s) => s.iter().map(Level::bytes).sum(),
             Sums::Wide(s) => s.iter().map(Level::bytes).sum(),
         };
-        4 * floats + sums
+        4 * floats + self.by_clamp.len() + sums
     }
 
     /// Today's own picture: how far its sum lies out of range, and its green.
@@ -567,6 +635,7 @@ impl PitRead {
         self.picture(None, |read, slots, mut sites| {
             read.widen(&mut out, slots, &sites);
             if slots == green {
+                read.note_far_under(4, &sites);
                 read.clamp(slots, &mut sites);
                 now = mean_of(sites.each_ref().map(Vec::as_slice));
             }
@@ -789,10 +858,12 @@ impl PitRead {
         let pyramids = &self.ws.plane.pyramids;
         for k in 0..FINE {
             let (weight, factor) = (&self.weight[k], &self.factor[k]);
+            // A plane that adds nothing cannot vouch for a place.
             self.best[k]
                 .par_iter_mut()
-                .zip(factor)
-                .for_each(|(best, f)| *best = best.max(*f));
+                .zip(factor.par_iter().zip(weight))
+                .filter(|(_, (_, weight))| **weight > 0.0)
+                .for_each(|(best, (f, _))| *best = best.max(*f));
             let v = |j: usize| weight[j] * f64::from(factor[j]);
             let bands: Vec<&[f32]> = pyramids.iter().map(|p| p.level(k)).collect();
             match &mut self.sums {
@@ -882,22 +953,48 @@ impl PitRead {
         }
     }
 
+    /// Mark the greens the clamp is about to write, in the four bits from `first` on.
+    fn note_far_under(&mut self, first: u8, sites: &[Vec<f32>; 4]) {
+        for (s, (c, site)) in SITE_LIFT_SLOTS[1].into_iter().zip(sites).enumerate() {
+            let planes = site.par_iter().zip(&self.lo[c]).zip(&self.times);
+            self.by_clamp
+                .par_iter_mut()
+                .zip(planes)
+                .for_each(|(bits, ((v, lo), times))| {
+                    let spread = (self.noise.at(1, *lo) * times[0]).sqrt();
+                    let far = *lo > LIT && *v < lo - FAR_UNDER * spread;
+                    *bits |= u8::from(far) << (first + s as u8);
+                });
+        }
+    }
+
     /// Raise `out` to how far one colour's sites lie out of the planes' range,
-    /// in spreads of their noise (step 4).
+    /// in spreads of the noise at its darkest and its brightest plane (step 4).
     fn widen(&self, out: &mut [f32], slots: [usize; 4], sites: &[Vec<f32>; 4]) {
-        let (dark, light) = self.n.noise;
-        let by_hand = |v: f32| (dark + light * v.max(0.0)).sqrt();
-        let own = self.spreads.as_deref();
+        let colour = SITE_LIFT_SLOTS.iter().position(|s| *s == slots);
+        let colour = colour.expect("the slots of one colour");
         for (c, site) in slots.into_iter().zip(sites) {
             out.par_iter_mut()
                 .zip(site)
                 .zip(self.lo[c].par_iter().zip(&self.hi[c]))
-                .enumerate()
-                .for_each(|(i, ((out, v), (lo, hi)))| {
-                    let [at_lo, at_hi] = own.map_or_else(|| [by_hand(*lo), by_hand(*hi)], |s| s[i]);
-                    *out = out.max(((lo - v) / at_lo).max((v - hi) / at_hi));
+                .zip(&self.times)
+                .for_each(|(((out, v), (lo, hi)), times)| {
+                    let spread = |v: f32, times: f32| (self.noise.at(colour, v) * times).sqrt();
+                    let under = (lo - v) / spread(*lo, times[0]);
+                    *out = out.max(under.max((v - hi) / spread(*hi, times[1])));
                 });
         }
+    }
+
+    /// What share of the darkest and brightest planes has the model's own noise, to
+    /// one part in a hundred, and the least that any has over it. A model of
+    /// another camera or gain shows here.
+    #[must_use]
+    pub fn plain(&self) -> (f64, f32) {
+        let all = || self.times.par_iter().flatten();
+        let plain = all().filter(|t| (**t - 1.0).abs() < 0.01).count();
+        let least = all().copied().reduce(|| f32::INFINITY, f32::min);
+        (plain as f64 / (2 * self.times.len()) as f64, least)
     }
 
     /// By fine level, how far the levels made here lie from today's at most, in
@@ -954,12 +1051,19 @@ impl PitRead {
         let levels = self.mask_levels(&m);
         let mut light = vec![Vec::new(); SITE_LIFT_PLANES];
         self.picture(Some(&levels), |read, slots, mut sites| {
+            if slots == SITE_LIFT_SLOTS[1] {
+                read.note_far_under(0, &sites);
+            }
             read.clamp(slots, &mut sites);
             for (c, site) in slots.into_iter().zip(sites) {
                 light[c] = site;
             }
         });
-        Mended { light, mask: m }
+        Mended {
+            light,
+            mask: m,
+            by_clamp: self.by_clamp,
+        }
     }
 
     /// The mask at each fine size.

@@ -20,7 +20,7 @@ H, TINT, crops = 40, np.array([2, 1, 1.6]), []
 for name, places in PLACES.items():
     w = r.bench.Window(r.HOME / 'store' / name).wide
     x0, y0 = w.where(0, 0)
-    arms = {n: np.load(r.HOME / f'run/{name}/out/{f}.npy', mmap_mode='r') for n, f in (('today', 'my-rule'), ('form', 'v-Q3'))}
+    arms = {n: np.load(r.HOME / f'run/{name}/out/{f}.npy', mmap_mode='r') for n, f in (('today', 'my-rule'), ('form', os.environ.get('FORM', 'v-Q3')))}
     for (x, y), k in places.items():
         v = {'plane': t.cut(w.planes[k], x, y, H, x0, y0) * TINT} | {n: np.asarray(t.cut(a, x, y, H, x0, y0)) * TINT for n, a in arms.items()}
         white = float(np.clip(5 * np.median(v['today'][..., 1]), 150, 6000))

@@ -7,7 +7,7 @@
 //! are refused, prepares every plane once more as that fold prepared it, and
 //! makes sure that it did: a plane that comes out otherwise stops the render.
 use super::*;
-use strehl_core::pyramid::{Extremes, FinishPlan, PITS_ENV, PITS_NOISE_FROM_THE_ENGINE, PitMode};
+use strehl_core::pyramid::{Extremes, FinishPlan, PITS_ENV, PitMode, SiteNoise};
 use strehl_core::pyramid::{
     Mended, PitRead, PlaneIn, SITE_LIFT_PLANES, pits_default, site_lift_default,
 };
@@ -110,23 +110,22 @@ pub(super) fn slices(planes: &[Vec<f32>]) -> Vec<&[f32]> {
 /// every bit that was folded.
 pub(super) struct Seen {
     planes: Vec<(usize, u64)>,
-    /// The noise of the darkest and the brightest plane, once the form asks it.
-    noise: Option<Extremes>,
+    /// The noise of the darkest and the brightest plane at each site.
+    noise: Extremes,
 }
 
 impl Seen {
-    pub(super) fn new(sites: usize) -> Self {
+    /// `noise` is the model the merge is given.
+    pub(super) fn new(sites: usize, noise: &NoiseModel) -> Self {
         Self {
             planes: Vec::new(),
-            noise: PITS_NOISE_FROM_THE_ENGINE.then(|| Extremes::new(sites)),
+            noise: Extremes::new(sites, SiteNoise::of(noise)),
         }
     }
 
     pub(super) fn note(&mut self, index: usize, plane: PlaneIn) {
         self.planes.push((index, number(plane)));
-        if let Some(noise) = self.noise.as_mut() {
-            noise.see(plane.luma, plane.variance);
-        }
+        self.noise.see(plane.luma, plane.variance);
     }
 }
 
@@ -196,9 +195,11 @@ impl<S: PyramidFrameSource> Shots<'_, S> {
         let mut again = PitRead::new(merge, plan, PitMode::Form, noise);
         eprintln!(
             "second read     : {} planes once more ({PITS_ENV}=two-reads, an experiment); {:.2} GB \
-             held beside the planes in work, the first read's sums are let go",
+             held beside the planes in work, the first read's sums are let go. {:.1} % of the \
+             darkest and brightest places have the noise of one plain exposure",
             seen.len(),
-            again.held_bytes() as f64 / 1e9
+            again.held_bytes() as f64 / 1e9,
+            100.0 * again.plain().0
         );
         // Two sets of slots: one is folded while the next planes are prepared.
         let half = (slots / 2).max(1);
@@ -249,7 +250,9 @@ impl<S: PyramidFrameSource> Shots<'_, S> {
                 for (s, set) in sets.iter().enumerate() {
                     let fold = || -> Result<()> {
                         for (slot, (index, number)) in now.iter().zip(*set) {
-                            again.add(first_reads(slot, &slices(&slot.planes), *index, *number)?);
+                            let planes = slices(&slot.planes);
+                            let path = &self.paths[*index];
+                            again.add(first_reads(slot, &planes, *index, *number, path)?);
                         }
                         Ok(())
                     };
@@ -286,14 +289,29 @@ impl<S: PyramidFrameSource> Shots<'_, S> {
             share(0.99),
             started.elapsed().as_secs_f64()
         );
+        let [now, today] = done.written_by_clamp();
+        eprintln!(
+            "second read     : where it acts, {:.1} % of the picture is still written by the last \
+             clamp (today {:.1} %): the sum lies far under the least of all planes, and such a \
+             place stays flat",
+            100.0 * now,
+            100.0 * today
+        );
         Ok(done)
     }
 }
 
 /// The mask beside the master, or beside the picture where no master is asked for:
 /// 0 where today's fine sizes stand, 65535 where the second read's do, a sample a
-/// site of the merge's grid.
-pub(super) fn write_mask(opts: &MergeOptions, out: &Path, mask: &[f32], w: usize) -> Result<()> {
+/// site of the merge's grid. Beside it, in figures, how much of the picture the form
+/// is, and how much of that the last clamp still writes.
+pub(super) fn write_mask(
+    opts: &MergeOptions,
+    out: &Path,
+    mended: &strehl_core::pyramid::Mended,
+    w: usize,
+) -> Result<()> {
+    let mask = &mended.mask;
     let beside = opts.linear_master.as_deref().unwrap_or(out);
     let to = beside.with_extension("pits-mask.tiff");
     let grey: Vec<u16> = mask
@@ -304,22 +322,61 @@ pub(super) fn write_mask(opts: &MergeOptions, out: &Path, mask: &[f32], w: usize
         std::fs::create_dir_all(folder).ok();
     }
     image_out::write_gray16(&to, w as u32, (mask.len() / w) as u32, &grey)?;
+    let share = |from: f32| {
+        let over = mask.iter().filter(|m| **m > from).count();
+        over as f64 / mask.len() as f64
+    };
+    let [now, today] = mended.written_by_clamp();
+    let figures = serde_json::json!({
+        "acts": share(0.0),
+        "acts_wholly": share(0.99),
+        "written_by_clamp": now,
+        "written_by_clamp_today": today,
+    });
+    std::fs::write(beside.with_extension("pits.json"), format!("{figures}\n"))?;
     eprintln!("second read     : its mask is {}", to.display());
     Ok(())
 }
 
+/// The short exposures of the plane whose first shot is `path` that are not there
+/// (any more), by name.
+fn short_gone(path: &Path) -> Vec<String> {
+    let Some(short) = crate::highlight_fusion::companion_of(path) else {
+        return Vec::new();
+    };
+    let rungs = short.rungs.iter().flat_map(|r| &r.paths);
+    let gone = short.paths.iter().chain(rungs).filter(|p| !p.is_file());
+    gone.map(|p| {
+        p.file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    })
+    .collect()
+}
+
 /// `slot` as the second read takes it, when it is what the first read folded.
+/// `path` is the plane's first shot.
 pub(super) fn first_reads<'a>(
     slot: &'a FramePrep,
     planes: &'a [&'a [f32]],
     index: usize,
     first: u64,
+    path: &Path,
 ) -> Result<PlaneIn<'a>> {
     let plane = plane_in(slot, planes);
+    if slot.accepted && number(plane) == first {
+        return Ok(plane);
+    }
+    let gone = short_gone(path);
     ensure!(
-        slot.accepted && number(plane) == first,
+        gone.is_empty(),
+        "{PITS_ENV}=two-reads: a short exposure of plane {index} is missing now ({}), and the first \
+         read had it, so the two reads do not belong together. Nothing is written",
+        gone.join(", ")
+    );
+    anyhow::bail!(
         "{PITS_ENV}=two-reads: plane {index} came out otherwise when it was read again, so the two \
          reads do not belong together. Nothing is written"
-    );
-    Ok(plane)
+    )
 }

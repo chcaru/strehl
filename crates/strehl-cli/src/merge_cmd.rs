@@ -11473,6 +11473,7 @@ fn run_pyramid_prepared_with_sensor(
         fit: alignment.as_ref().map(|(_, _, fit)| fit),
         domain,
         levels,
+        noise: &noise,
         cfg,
         per_chunk,
         halves: halves_wanted(),
@@ -11493,7 +11494,7 @@ fn run_pyramid_prepared_with_sensor(
         gpu_prep_refusal(warps, defect_plan.is_some(), levels)?,
     )?;
     eprintln!("gpu fold        : {gpu_line}");
-    worker.seen = pits::follows().then(|| pits::Seen::new(domain.analysis().pixels()));
+    worker.seen = pits::follows().then(|| pits::Seen::new(domain.analysis().pixels(), &noise));
     {
         use strehl_core::pyramid as p;
         let lift = match worker.merge.planes() {
@@ -12274,7 +12275,7 @@ fn run_pyramid_prepared_with_sensor(
                 defect,
             };
             let mended = shots.read_again(first, &plan, seen, lookahead, &pool)?;
-            pits::write_mask(opts, path, &mended.mask, g.width)?;
+            pits::write_mask(opts, path, &mended, g.width)?;
             (mended.light, plan.report)
         }
         Some(dev) => {
