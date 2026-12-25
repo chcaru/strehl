@@ -661,8 +661,8 @@ impl PitRead {
                 });
             }
             let mut fit = vec![0.0f32; factor.len()];
-            for level in k + 1..=(k + LIGHTS).min(LAST_LIGHT) {
-                let d = self.brought(&misfit[level], level, k);
+            for (level, misfit) in misfit.iter().enumerate().skip(k + 1).take(LIGHTS) {
+                let d = self.brought(misfit, level, k);
                 fit.par_iter_mut()
                     .zip(&d)
                     .for_each(|(fit, d)| *fit += d.max(0.0));
