@@ -903,6 +903,8 @@ struct Kept {
     thresholds: Vec<EnsembleThresholds>,
     /// The noise of the camera by colour, if the window's list or the caller has it.
     noise: Option<SiteNoise>,
+    /// The camera and ISO that the caller named for it (`--camera`).
+    camera: Option<String>,
 }
 
 /// The noise in a window's list, by colour.
@@ -993,6 +995,7 @@ impl Kept {
             part: [cut, cut, size.0 - cut, size.1 - cut],
             planes: int(&head["planes"]).with_context(short)?,
             noise: noise_in(head),
+            camera: None,
             frames,
             cfg,
             halves: head["halves"].as_bool().with_context(short)? && !one,
@@ -1217,6 +1220,7 @@ impl Kept {
             from_today,
             plain,
             check: pits.check(),
+            camera: self.camera.clone().filter(|_| pits != Pits::HandNoise),
             written: done.written_by_clamp(),
             mask: done.mask,
             by_clamp: done.by_clamp,
@@ -1236,6 +1240,9 @@ struct Mended {
     plain: (f64, f32),
     /// The hidden check it is, or `None` for the form itself.
     check: Option<String>,
+    /// The camera and ISO whose noise it took from `--camera`; `None` where the
+    /// window's own list has the noise, or the hidden check another one.
+    camera: Option<String>,
     /// Of the px where it acts, the share that the last clamp wrote, and today's.
     written: [f64; 2],
     /// Where its fine sizes stand in the picture, 0 to 1.
@@ -1294,6 +1301,7 @@ impl Folded {
             from_today,
             plain,
             check,
+            camera,
             written,
             mask,
             by_clamp,
@@ -1309,6 +1317,7 @@ impl Folded {
             };
             said["pits"] = json!({
                 "check": check,
+                "camera": camera,
                 "levels_from_today_dn": from_today,
                 "noise_as_the_model": plain.0,
                 "noise_over_the_model_least": plain.1,
@@ -1383,6 +1392,7 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
                 "--camera: this window names its camera's noise itself"
             );
             kept.noise = Some(noise_of(camera, &head)?);
+            kept.camera = Some(camera.clone());
         }
         ensure!(
             kept.noise.is_some() || pits == Some(Pits::HandNoise),

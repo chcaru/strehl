@@ -411,12 +411,12 @@ fn a_window_has_the_noise_of_its_camera() {
 }
 
 /// A fold that ran a hidden check says which, so that a control is never taken for
-/// the form; the form's own fold names none.
+/// the form; the form's own fold names none. It says too whose noise the caller named.
 #[test]
 fn a_fold_names_its_hidden_check() {
     let dir = std::env::temp_dir().join(format!("strehl-check-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let told = |pits: Pits| {
+    let said = |pits: Pits, camera: Option<&str>| {
         let folded = Folded {
             light: vec![vec![1.0; 4]],
             blends: Vec::new(),
@@ -426,6 +426,7 @@ fn a_fold_names_its_hidden_check() {
                 from_today: [0.0; 4],
                 plain: (1.0, 1.0),
                 check: pits.check(),
+                camera: camera.map(String::from),
                 written: [0.1, 0.4],
                 mask: vec![0.0, 0.5, 1.0, 1.0],
                 by_clamp: vec![0; 4],
@@ -435,8 +436,12 @@ fn a_fold_names_its_hidden_check() {
             seconds: 0.0,
             reading: 0.0,
         };
-        folded.write(&dir, "processor").unwrap()["pits"]["check"].clone()
+        folded.write(&dir, "processor").unwrap()["pits"].clone()
     };
+    let told = |pits: Pits| said(pits, None)["check"].clone();
+    let named = said(Pits::AsAsked, Some("ILCE-7CR:100"));
+    assert_eq!(named["camera"], "ILCE-7CR:100");
+    assert_eq!(said(Pits::AsAsked, None)["camera"], Value::Null);
     assert_eq!(told(Pits::AsAsked), Value::Null);
     assert_eq!(told(Pits::Placebo), "placebo");
     assert_eq!(told(Pits::Sums64), "sums-64");

@@ -899,8 +899,8 @@ values = ["off", "two-reads"]
 default = "off"
 rung = "not-cleared"
 timed = false
-owed = ["a fold on the card", "a whole render of a real stack looked at", "an independent review of its last change (round 4)", "a subject that nothing was tuned on", "the owner's look", "all that the haze rule owes"]
-source = "experiments/quality-fixes-2026-12-18/reviews/qf-pitdiscs.md, round 3, verdict"
+owed = ["a fold on the card", "a whole render of a real stack looked at", "a subject that nothing was tuned on", "the owner's look", "all that the haze rule owes"]
+source = "experiments/quality-fixes-2026-12-18/reviews/qf-pitdiscs.md, round 4"
 record = "experiments/quality-fixes-2026-12-18/qf-pitfit.md"
 
 [STREHL_PYRAMID_ENSEMBLE]
