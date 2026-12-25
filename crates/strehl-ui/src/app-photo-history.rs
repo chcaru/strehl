@@ -350,9 +350,7 @@ impl StrehlApp {
         );
         self.editor.refuse_unread_settings("not exported")?;
         // Before a version is saved: refused later, the asker has already been told "queued" and the window will not close.
-        if let Some(photo) = &self.editor.path {
-            strehl_cli::recipe_run::refuse_without_marks(photo)?;
-        }
+        self.editor.refuse_without_marks()?;
         settings.validate()?;
         anyhow::ensure!(
             !path.exists(),

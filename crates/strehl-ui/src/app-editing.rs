@@ -517,6 +517,10 @@ impl StrehlApp {
             self.editor.open(path.clone());
         }
         self.editor.poll(ctx, self.max_texture_side);
+        // Whoever waits for an answer hears it first.
+        if self.agent.waits.is_none() {
+            self.editor.follow_the_master(ctx);
+        }
         self.poll_photo_history(ctx);
         self.edit_pane.reconcile(&self.editor);
         self.poll_adaptive(ctx);

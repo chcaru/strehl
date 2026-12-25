@@ -17,7 +17,7 @@ use super::*;
 use std::sync::OnceLock;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use strehl_edit::history::{
-    Author, Done, History, LookAgain, Say, Take, history_path, read_settings,
+    Author, Done, History, LookAgain, MERGE, Master, Say, Take, Whose, history_path, read_settings,
 };
 
 /// The setting. It is read once, when the desktop starts, and is no control and
@@ -67,6 +67,8 @@ pub(crate) struct Row {
     pub waits: bool,
     /// Its work is done by the merge: its switch changes the settings only.
     pub in_merge: bool,
+    /// It is a new master: its switch changes the picture.
+    pub merge: bool,
     /// Who took it back and why, when it is off.
     pub off_by: String,
     /// The undo to take back, which switches it on again.
@@ -88,6 +90,14 @@ pub(crate) struct Stand {
     pub noticed: Vec<String>,
     /// Steps beyond a limit of the person's: no agent exports them.
     pub beyond: Vec<u64>,
+    /// The picture that the steps ask for, or the last one if that is gone.
+    picture: Option<Whose>,
+    /// What to say of it, when it is not the one under the photograph's name.
+    pub of_the_picture: Option<String>,
+    /// The marks of the merge that made it: what is still to be checked.
+    marks_of_the_picture: Vec<String>,
+    /// It is gone: the picture is not what the steps say.
+    pub picture_gone: bool,
 }
 
 enum Ask {
@@ -196,7 +206,9 @@ enum Told {
     /// Nothing was changed on the picture, or not all, and why.
     Note(String),
     /// The history can be used no more: undo is the list in memory again.
-    Closed(String),
+    ///
+    /// And whether that is only since another file lies under the photograph's name.
+    Closed(String, bool),
 }
 
 /// What the opening found.
@@ -204,6 +216,47 @@ pub(crate) enum Opened {
     With(Box<Start>),
     /// There is a history, and it is not used: why.
     Without(String),
+    /// So too, since another file lies under the photograph's name: perhaps a new
+    /// master of the same.
+    AnotherFile(String),
+}
+
+/// Which picture the loader takes.
+#[derive(Default)]
+pub(super) struct Picture {
+    /// The master of an earlier merge, if the history asks for that one.
+    pub file: Option<PathBuf>,
+    /// Which one it is, as the history knows it.
+    asked: Option<Whose>,
+    /// The person said that this is the photograph, and that did not go.
+    refused: Option<String>,
+}
+
+/// Before the photograph is loaded: which master do the steps ask for? `belongs`:
+/// the person has just said that this is the same photograph, merged again.
+pub(super) fn picture_of(edits: &Path, belongs: bool) -> Picture {
+    let mut picture = Picture::default();
+    let Ok(Some(mut history)) = History::open(edits) else {
+        return picture; // why is said when the settings are looked at
+    };
+    if belongs && let Err(error) = history.merged_again(&the_person(), &Say::default()) {
+        picture.refused = Some(format!("{error:#}"));
+    }
+    if history.read_only().is_none() {
+        picture.asked = history.shown_picture();
+        if let Master::At(file) = history.master() {
+            picture.file = Some(file);
+        }
+    }
+    picture
+}
+
+/// The history's file by its length and time: did somebody write to it?
+type Stat = Option<(u64, std::time::SystemTime)>;
+
+fn history_stat(photograph: &Path) -> Stat {
+    let file = std::fs::metadata(history_path(&recipe_path(photograph))).ok()?;
+    Some((file.len(), file.modified().ok()?))
 }
 
 /// What the thread begins with.
@@ -217,6 +270,8 @@ pub(crate) struct Start {
     /// The window shows that key, and no line that it was shown gives it.
     unwritten: bool,
     stand: Option<Arc<Stand>>,
+    /// The picture that was loaded.
+    picture: Option<Whose>,
 }
 
 /// Look for a history while the photograph is loaded. `recipe` are the settings
@@ -227,8 +282,16 @@ pub(super) fn opening(
     on_disk: bool,
     seeded: bool,
     recipe: &mut DevelopmentRecipe,
+    picture: Picture,
 ) -> Opened {
+    if let Some(why) = picture.refused {
+        return Opened::AnotherFile(why);
+    }
     match look_in(edits, on_disk, seeded, recipe) {
+        Ok(Opened::With(mut start)) => {
+            start.picture = picture.asked;
+            Opened::With(start)
+        }
         Ok(opened) => opened,
         Err(error) => Opened::Without(format!("{error:#}")),
     }
@@ -246,12 +309,17 @@ fn look_in(
         seeded,
         unwritten: seeded,
         stand: None,
+        picture: None,
     };
     let Some(mut history) = History::open(edits)? else {
         return Ok(Opened::With(Box::new(start)));
     };
     if let Some(why) = history.read_only() {
-        return Ok(Opened::Without(why.to_owned()));
+        let why = why.to_owned();
+        return Ok(match history.is_for_another_file() {
+            true => Opened::AnotherFile(why),
+            false => Opened::Without(why),
+        });
     }
     let now = history.settings(0)?;
     if on_disk {
@@ -293,6 +361,10 @@ impl Stand {
             rows: rows(history)?,
             noticed: history.noticed().to_vec(),
             beyond: history.offered(0)?.1,
+            picture: history.shown_picture(),
+            of_the_picture: history.master_in_words(),
+            marks_of_the_picture: history.marks_of_the_picture(),
+            picture_gone: matches!(history.master(), Master::Gone(_)),
             steps,
         })
     }
@@ -323,7 +395,9 @@ fn rows(history: &History) -> anyhow::Result<Vec<Row>> {
                 why: text(&l["why"]),
                 on,
                 waits: state == "waits",
-                in_merge: l["kind"] != "settings" || touches_the_master(&l["changes"]),
+                merge: l["kind"] == MERGE,
+                in_merge: (l["kind"] != "settings" && l["kind"] != MERGE)
+                    || touches_the_master(&l["changes"]),
                 off_by: match (on, why.is_empty()) {
                     (true, _) => String::new(),
                     (_, true) => by,
@@ -381,7 +455,7 @@ impl Worker {
             self.seen = Some(stand.last.clone());
             match History::open(&self.start.edits) {
                 Ok(history) => self.history = history,
-                Err(error) => return self.say(Told::Closed(format!("{error:#}"))),
+                Err(error) => return self.say(Told::Closed(format!("{error:#}"), false)),
             }
             self.file = self.stat();
             // Somebody added since the loading: that is told, or never shown.
@@ -429,7 +503,7 @@ impl Worker {
                 Ok(true) => self.stands(),
                 Err(error) => self.refused(&error),
             };
-            let closed = matches!(told, Told::Closed(_));
+            let closed = matches!(told, Told::Closed(..));
             self.say(told);
             if closed {
                 // Whoever still asks to save is answered: its way is the old one.
@@ -466,7 +540,7 @@ impl Worker {
                     recipe = Box::new(stand.settings.clone());
                     self.shown.clone_from(&stand.steps);
                 }
-                Ok(Told::Closed(said)) => why = Some(said),
+                Ok(Told::Closed(said, _)) => why = Some(said),
                 Ok(_) => {}
                 Err(error) => why = Some(format!("{error:#}")),
             }
@@ -532,7 +606,7 @@ impl Worker {
 
     fn say(&self, told: Told) {
         if let Err(unheard) = self.tell.send((self.answered, told))
-            && let (_, Told::Refused(_, why) | Told::Closed(why)) = unheard.0
+            && let (_, Told::Refused(_, why) | Told::Closed(why, _)) = unheard.0
         {
             self.unheard.borrow_mut().push(why);
         }
@@ -541,7 +615,7 @@ impl Worker {
         }
     }
 
-    fn stat(&self) -> Option<(u64, std::time::SystemTime)> {
+    fn stat(&self) -> Stat {
         let file = std::fs::metadata(history_path(&self.start.edits)).ok()?;
         Some((file.len(), file.modified().ok()?))
     }
@@ -551,7 +625,7 @@ impl Worker {
             return Told::Nothing;
         };
         if let Some(why) = history.read_only() {
-            return Told::Closed(why.to_owned());
+            return Told::Closed(why.to_owned(), history.is_for_another_file());
         }
         match Stand::of(history) {
             Ok(mut stand) => {
@@ -563,7 +637,7 @@ impl Worker {
                 }
                 Told::Stands(Arc::new(stand))
             }
-            Err(error) => Told::Closed(format!("{error:#}")),
+            Err(error) => Told::Closed(format!("{error:#}"), false),
         }
     }
 
@@ -583,8 +657,8 @@ impl Worker {
                 }
             }
             Ok(None) if self.history.is_none() => Told::Refused(None, why),
-            Ok(None) => Told::Closed(why),
-            Err(error) => Told::Closed(format!("{error:#}")),
+            Ok(None) => Told::Closed(why, false),
+            Err(error) => Told::Closed(format!("{error:#}"), false),
         }
     }
 
@@ -783,6 +857,13 @@ pub(crate) struct HistoryLink {
     unanswered: Vec<(u64, DevelopmentRecipe)>,
     /// The region that such a command selected, to be selected when it stands.
     select: Option<String>,
+    /// Another file lies under the photograph's name: when the history was last
+    /// looked at, and what it was then. The bench may say that it belongs.
+    stranger: Option<(Instant, Stat)>,
+    /// The person said so. It is written when the photograph is opened again.
+    pub(super) belongs: bool,
+    /// The picture that was loaded.
+    picture: Option<Whose>,
     /// Photographs that were left, whose threads still work.
     leaving: Vec<Leaving>,
 }
@@ -794,6 +875,7 @@ impl HistoryLink {
             on: self.on,
             signer: self.signer.clone(),
             leaving: std::mem::take(&mut self.leaving),
+            belongs: std::mem::take(&mut self.belongs),
             ..Self::default()
         }
     }
@@ -825,7 +907,18 @@ impl HistoryLink {
 
     /// Something of an agent's or of another program's stands, and is not shown.
     pub(crate) fn is_behind(&self) -> bool {
-        self.open.as_ref().is_some_and(|o| o.fresh)
+        self.open.as_ref().is_some_and(|o| o.fresh) || self.wants_another_picture()
+    }
+
+    /// The steps ask for another master than the one that was loaded.
+    fn wants_another_picture(&self) -> bool {
+        let stand = self.stand();
+        stand.is_some_and(|s| s.picture != self.picture)
+    }
+
+    /// May the person say that this is the photograph, merged again?
+    pub(crate) fn may_belong(&self) -> bool {
+        self.stranger.is_some()
     }
 
     /// What came of the asks after `from`, up to `to`; `None` while that is not
@@ -901,6 +994,7 @@ impl HistoryLink {
             "steps_in_all": all.len(),
             "last": stand.map(|s| s.last.0), "check": stand.map(|s| s.last.1.as_str()),
             "noticed": stand.map(|s| s.noticed.as_slice()).unwrap_or_default(),
+            "of_the_picture": stand.and_then(|s| s.of_the_picture.as_deref()),
             "beyond_the_limit": stand.map(|s| s.beyond.as_slice()).unwrap_or_default(),
         })
     }
@@ -978,7 +1072,13 @@ impl HistoryLink {
                 self.why_not = Some(why);
                 return;
             }
+            Some(Opened::AnotherFile(why)) => {
+                self.why_not = Some(why);
+                self.stranger = Some((Instant::now(), history_stat(&path)));
+                return;
+            }
         };
+        self.picture.clone_from(&start.picture);
         let stand = start.stand.clone();
         let (ask, asks) = mpsc::channel();
         let (tell, told) = mpsc::channel();
@@ -1055,7 +1155,7 @@ impl EditorState {
             return;
         };
         open.answered = answered;
-        if !matches!(told, Told::Closed(_)) {
+        if !matches!(told, Told::Closed(..)) {
             self.history.unanswered.retain(|(n, _)| *n > answered);
         }
         match told {
@@ -1075,7 +1175,10 @@ impl EditorState {
             }
             Told::Note(note) => self.history.note = Some(note),
             Told::Nothing => {}
-            Told::Closed(why) => {
+            Told::Closed(why, another_file) => {
+                if another_file {
+                    self.history.stranger = Some((Instant::now(), history_stat(&open.path)));
+                }
                 self.history.open = None;
                 self.history.why_not = Some(why);
                 // The edits that met the damage are shown and saved. Without this
@@ -1103,6 +1206,73 @@ impl EditorState {
             self.hear(told);
         }
         self.show_what_stands();
+    }
+
+    /// No export from here of a picture that carries marks: the record beside it
+    /// says them. The master of an earlier merge is asked for its own, and the
+    /// history is too: a render may have written over the record since.
+    pub(crate) fn refuse_without_marks(&self) -> anyhow::Result<()> {
+        let Some(photo) = &self.path else {
+            return Ok(());
+        };
+        let source = self.loaded.as_ref().map(|loaded| &loaded.source);
+        let earlier = source
+            .filter(|file| self.history.on && *file != photo && !file.ends_with("master.tiff"));
+        let Some(earlier) = earlier else {
+            return strehl_cli::recipe_run::refuse_without_marks(photo);
+        };
+        strehl_cli::recipe_run::refuse_without_marks(earlier)?;
+        let stand = self.history.stand();
+        let marks = stand.map(|s| s.marks_of_the_picture.join(", "));
+        let marks = marks.unwrap_or_default();
+        anyhow::ensure!(
+            marks.is_empty(),
+            "This photograph is on the master of an earlier merge, {}, which is marked {marks} in \
+             its history. An export from here would lose that",
+            earlier.file_name().unwrap_or_default().to_string_lossy()
+        );
+        Ok(())
+    }
+
+    /// The person says that this is the same photograph, merged again. The new
+    /// master becomes a step, in the thread that opens it.
+    pub(crate) fn belongs_here(&mut self) {
+        self.history.belongs = true;
+        self.open_again();
+    }
+
+    /// Open the photograph anew, where its master changed: another one is asked for
+    /// by its steps, or somebody has said that the new one belongs to it. Not while
+    /// a hand is at work, and not while something is on its way to the history.
+    pub(crate) fn follow_the_master(&mut self, ctx: &egui::Context) {
+        let busy = self.pending_edit.is_some() || self.drag.is_some() || self.loaded.is_none();
+        if busy || self.loading.is_some() || self.exporting.is_some() {
+            return;
+        }
+        let another = match (&self.history.open, &mut self.history.stranger) {
+            (Some(open), _) => {
+                !open.fresh && open.answered == open.asked && self.history.wants_another_picture()
+            }
+            (None, Some((looked, stat))) => {
+                ctx.request_repaint_after(LOOK);
+                if looked.elapsed() < LOOK {
+                    return;
+                }
+                *looked = Instant::now();
+                self.path.as_deref().map(history_stat) != Some(*stat)
+            }
+            _ => false,
+        };
+        if another {
+            self.open_again();
+        }
+    }
+
+    fn open_again(&mut self) {
+        if let Some(path) = self.path.clone() {
+            self.reset_document();
+            self.open(path);
+        }
     }
 
     /// Show the last stand, once nothing of this window's is on its way and no

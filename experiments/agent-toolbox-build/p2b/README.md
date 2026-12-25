@@ -298,16 +298,65 @@ back. Every other step stays." Pointing at the switch says the same; it lies ove
 nothing before. The test, with a reason of 160 letters:
 `pointing_at_a_step_gives_the_whole_reason_and_what_the_switch_does`.
 
+### Part g, and B3: a photograph merged again keeps its history
+
+**The new master is a step** of the kind `merge`, in one line. It says which picture it made
+(`picture_sha256`) and by which recipe (`recipe_sha256`), as step S2's record beside the picture has
+them, with that record's marks; `<picture>.made.toml` and `<picture>.recipe.toml` are kept as frozen
+copies. It says too which picture lay there before. No path is written. Every earlier step stands, and
+the settings are the same.
+
+**Who says that it is the same photograph.** The bench, with `merged_again(S)` in `bench.history`, if the
+record beside the picture names this very picture; whoever rendered it knows. Without such a record only
+the person, by the button under the notice: "Same photograph, merged again". A held place
+refuses an agent here as elsewhere. An open window sees either within a second.
+
+**Its undo** asks for the picture of the merge before it. If a file with the same content lies in the
+folder, under any name, the window opens the photograph on that one, with the same settings, and says
+which it is. If not, it says: "the master before it, result.tiff of so many bytes, is not in the folder
+any more, so the picture stays that of the last merge". An agent's export is then refused, since the
+picture is not what the steps say. The answer to a call of the bench says the same.
+
+| The line | The test |
+| --- | --- |
+| one step more, every earlier one stands; undo shows the old master; an agent's export works again | `a_new_master_is_a_step_and_its_undo_brings_the_old_one_back` |
+| the old master is gone, and it is said | `an_undo_says_plainly_that_the_old_master_is_gone` |
+| the button, and no agent without a record | `the_person_says_by_a_button_that_it_is_the_same_photograph` |
+| merged again while the window is open | `an_open_window_takes_in_the_new_master` |
+| an agent takes the merge back and exports at once: the export waits for the old master | `an_export_waits_for_the_master_that_was_asked_for` |
+| an earlier master keeps its mark | `an_earlier_master_keeps_its_mark` |
+| the bench writes it and `S.history()` shows it | `MergedAgain` in `scripts/test-history.py` |
+| three masters under one name | `a_photograph_merged_again_and_again_knows_its_masters` |
+
+**Marks.** The desktop refuses to export a marked picture, by the record beside the photograph's name.
+Going back to an earlier master would have asked the record of the newest one, and a mark would have been
+lost. Now the file that is shown is asked for its own record, and the merge step for the marks it kept.
+
+Before: the history was refused, undo was the list of 64, and an agent's export was refused (the
+review's r5). All masters and records here are made ones; **no merge was run**.
+
+**The row's sentence**, "After a restart a step of the merge comes back too (with S2)": yes, as a step
+with its recipe, and with its picture where the file is still there. **Not done:** a master that is gone
+is not made again from its frozen recipe, and nothing keeps the old master when a render writes over it.
+A render that wants its undo leaves the old one in the folder under another name. A master of another
+size than the last is not shown, and a notice says so.
+
+**Known.** The marks of the very first master, made before any merge step, are only in its own record: if
+the file is kept and `<picture>.made.toml` is not kept with it, nobody can tell them. The bench develops
+the file under the photograph's name, whatever is off; its answers say when the steps ask for another.
+Under a limit of the person's a merge counts as not declared, as every step does whose marks are not words
+of that list, so an agent exports nothing until the person lifts the limit. With `master.tiff` in the folder the window reads that one; an earlier master is found among
+the pictures by the photograph's own file (`result.tiff` under another name), and is then read itself.
+What the person changed while the history was refused becomes one step, "changed in another Strehl".
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
 
 - B1. Done in the second round.
 - B2. Done in the second round.
-- B3. "A photograph that is merged again in its own place loses its history, and the window has no way
-  back. It says to use the call `belongs`, which no button makes. Undo is the list of 64 from then on.
-  For a person who renders again often, this is the usual case." "`copy_to` for a new render is not
-  called either."
+- B3. Done in the second round, but for a render that sends its settings to a new place: `copy_to` is not
+  called there.
 - B4. Done in the second round.
 
 **The installed build beside this one.** "Neither candidate 26 nor 27 has the stop for settings, so they
@@ -319,7 +368,8 @@ it all back. This window does not notice: it looks at the history file and not a
 
 1. "Rule 56 in turn: this build on, the installed one, this one. The step by Strehl, all switches, the
    history's bytes. Then both open, the installed one opened first, and Ctrl+Z here."
-2. "A photograph merged again in its place, and one rendered to a new place."
+2. "A photograph merged again in its place, and one rendered to a new place." With a real merge: B3 was
+   shown on made masters.
 3. "A native window: Ctrl+Z and Ctrl+Y while a text field has the focus, held down, and in the middle
    of a drag."
 4. "A drag while an agent sends a command each second, with 10 and with 5,000 lines."

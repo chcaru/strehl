@@ -7,6 +7,8 @@ use crate::edit_workspace::history::{IN_MERGE, Row};
 use eframe::egui::{Align2, FontId, Rect, Sense};
 
 const ROW: f32 = 44.0;
+/// Only the person says it, by this.
+const BELONGS: &str = "Same photograph, merged again";
 
 /// The day where it is not today, and the time of day.
 fn when(at: u64) -> String {
@@ -50,6 +52,13 @@ fn switch_does(row: &Row) -> String {
         true => format!("Click: step {n} is taken back. Every other step stays"),
         false => format!("Click: step {n} counts again. Every other step stays"),
     };
+    if row.merge {
+        does.push_str(if row.on {
+            ", and the picture goes back to the master before it"
+        } else {
+            ", and the picture is its master again"
+        });
+    }
     if row.in_merge {
         does.push_str(", and the picture changes when the stack is merged again");
     }
@@ -197,7 +206,25 @@ impl StrehlApp {
                 "{why}. Your edits are saved all the same. Undo holds those made since, the last \
                  64 of them."
             );
-            style::notice_line(ui, &pal, Mark::Warn, &said, &[]);
+            let links: &[&str] = match self.editor.history.may_belong() {
+                true => &[BELONGS],
+                false => &[],
+            };
+            if style::notice_line(ui, &pal, Mark::Warn, &said, links).is_some() {
+                self.editor.belongs_here();
+                return;
+            }
+        }
+        let stand = self.editor.history.stand();
+        if let Some(said) = stand.and_then(|s| s.of_the_picture.clone()) {
+            let mark = Mark::Warn;
+            style::notice_line(
+                ui,
+                &pal,
+                mark,
+                &format!("A step of the merge is off: {said}."),
+                &[],
+            );
         }
         let noticed = self.editor.history.stand().map(|s| s.noticed.join("; "));
         if let Some(noticed) = noticed.filter(|n| !n.is_empty()) {

@@ -608,14 +608,32 @@ impl EditorState {
         let robust = !self.ground_largest_only;
         let found = self.history.expects();
         let before = self.history.before_opening(&path);
+        let belongs = std::mem::take(&mut self.history.belongs);
         self.loading = Some(spawn_task("strehl-edit-load", move |cancelled| {
             before.wait(&cancelled)?;
             let master = path.parent().unwrap_or(Path::new(".")).join("master.tiff");
-            let source = if master.is_file() {
+            let mut source = if master.is_file() {
                 master
             } else {
                 path.clone()
             };
+            let mut warnings = Vec::new();
+            let mut picture = history::Picture::default();
+            if found.is_some() {
+                picture = history::picture_of(&recipe_path(&path), belongs);
+            }
+            let earlier = picture.file.take().and_then(|file| {
+                let size = |file: &Path| image::image_dimensions(file).ok();
+                let fits = size(&file).is_some() && size(&file) == size(&path);
+                if !fits {
+                    warnings.push(format!(
+                        "The master before the last merge, {}, has another size, so the picture stays that of the last",
+                        file.file_name().unwrap_or_default().to_string_lossy()
+                    ));
+                }
+                fits.then_some(file)
+            });
+            source = earlier.unwrap_or(source);
             let image = Arc::new(strehl_edit::load_tiff(&source)?);
             if source != path {
                 let dimensions = image::ImageReader::open(&path)?
@@ -631,7 +649,6 @@ impl EditorState {
             let preview = Arc::new(image.preview(1600));
             let fallback = image.baked_recipe.clone().unwrap_or_default();
             let sidecar = recipe_path(&path);
-            let mut warnings = Vec::new();
             let mut edits_read = false;
             let mut edits_unread = None;
             let mut edits_basis = SpotsBasis::Unknown;
@@ -691,7 +708,7 @@ impl EditorState {
                 let _ = found.send(if held || spots.edits_unread.is_some() {
                     history::Opened::Without(history::UNREAD.into())
                 } else {
-                    history::opening(&sidecar, edits_read, seeded, &mut recipe)
+                    history::opening(&sidecar, edits_read, seeded, &mut recipe, picture)
                 });
             }
             Ok(LoadedPhoto {
@@ -1478,9 +1495,7 @@ impl EditorState {
         self.refuse_unread_settings("not exported")?;
         settings.validate()?;
         // A master made by recipe carries marks, which only `strehl develop` writes beside a picture yet.
-        if let Some(photo) = &self.path {
-            strehl_cli::recipe_run::refuse_without_marks(photo)?;
-        }
+        self.refuse_without_marks()?;
         anyhow::ensure!(self.exporting.is_none(), "An export is already running");
         anyhow::ensure!(
             !path.exists(),

@@ -39,6 +39,13 @@ impl StrehlApp {
                  be read. Nothing was exported. {why}"
             ));
         }
+        if exports && history.stand().is_some_and(|s| s.picture_gone) {
+            return Err(
+                "A step of the merge is taken back, and the master before it is gone: the picture \
+                 is not what the steps say. Nothing was exported"
+                    .into(),
+            );
+        }
         let beyond = history.stand().map(|s| s.beyond.as_slice());
         if let Some(beyond) = beyond.filter(|b| exports && !b.is_empty()) {
             let steps: Vec<String> = beyond.iter().map(u64::to_string).collect();
@@ -84,7 +91,9 @@ impl StrehlApp {
         incoming: IncomingRequest,
     ) -> Option<IncomingRequest> {
         let exports = exports(&incoming.request.command);
-        if !exports || !self.editor.history.is_behind() {
+        // A step of the merge opens the photograph again, on another master.
+        let behind = self.editor.history.is_behind() || self.editor.loading.is_some();
+        if !exports || !behind {
             self.agent.export_since = None;
             return Some(incoming);
         }

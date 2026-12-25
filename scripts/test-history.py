@@ -3,6 +3,7 @@ strehl-history. Every photograph is a made one in a scratch folder. `python scri
 <name> <slider> <n>` is one of the two programs of check 10, `made <folder>` writes the history of check 13, and `read <folder>` prints `S.history()` of
 it."""
 import concurrent.futures
+import hashlib
 import json
 import os
 import pathlib
@@ -467,6 +468,69 @@ class Checks(unittest.TestCase):
             with tempfile.TemporaryDirectory() as room:
                 names = {'stack': lambda name: Photograph(room), 'keep': h.keep, 'undo': h.undo}
                 exec(textwrap.dedent(parts['Example']), names)
+
+
+def a_master(S, level, name='made.tiff', recipe=None):
+    """A made master, and with `recipe` the record that a render by a recipe leaves beside its picture."""
+    file = S.folder / name
+    file.write_bytes(bytes([level]) * 200_000)
+    for ending in ('.made.toml', '.recipe.toml'):
+        file.with_name(name + ending).unlink(missing_ok=True)
+    if recipe is not None:
+        sha = [hashlib.sha256(data).hexdigest() for data in (file.read_bytes(), recipe.encode())]
+        file.with_name(name + '.recipe.toml').write_text(recipe, 'utf-8', newline='')
+        file.with_name(name + '.made.toml').write_text(
+            f'format = 1\npicture = "{name}"\npicture_sha256 = "{sha[0]}"\nrecipe_sha256 = "{sha[1]}"\n'
+            'marks = ["EXPERIMENT", "NOT TIMED"]\n\n[[switch]]\nmarks = ["other"]\n', 'utf-8')
+    return file
+
+
+class MergedAgain(unittest.TestCase):
+    """Part g: a photograph that is merged again in its own place keeps its history."""
+
+    def setUp(self):
+        room = tempfile.TemporaryDirectory()
+        self.addCleanup(room.cleanup)
+        self.S = Photograph(room.name, 'agent 1')
+        a_master(self.S, 1, recipe='first = 1')
+        h.record(self.S, {'exposure': -0.5}, why='too light')
+
+    def test_the_new_master_is_a_step(self):
+        S = self.S
+        old = S.folder / 'made-before.tiff'
+        old.write_bytes((S.folder / 'made.tiff').read_bytes())
+        a_master(S, 2, recipe='second = 2')
+        with self.assertRaisesRegex(h.Refused, 'has changed since, as by a new render'):
+            h.record(S, {'tint': 3.0})
+        done = h.merged_again(S, why='the legs were soft')
+        self.assertEqual((done.lines, done.settings['global']['exposure']), ([2], -0.5))
+        last = S.history()[-1]
+        self.assertEqual((last.n, last.act, last.state, last.why), (2, 'step', 'on', 'the legs were soft'))
+        self.assertIn('merged again', last.says)
+        self.assertEqual(last.all['what']['recipe_sha256'], hashlib.sha256(b'second = 2').hexdigest())
+        self.assertEqual(last.all['marks'], ['EXPERIMENT', 'NOT TIMED'])
+        self.assertEqual({f['name'] for f in last.all['files']}, {'made.tiff.made.toml', 'made.tiff.recipe.toml'})
+        h.record(S, {'tint': 3.0})
+        # Taken back: the old master, while it is there under any name, and else it is said.
+        done = h.undo(S, step=2, why='the first was better')
+        self.assertIn('The picture is the master of an earlier merge, made-before.tiff', repr(done))
+        self.assertEqual((done.settings['global']['exposure'], done.settings['global']['tint']), (-0.5, 3.0))
+        old.unlink()
+        self.assertIn('is not in the folder any more', repr(S.history()))
+        self.assertIsNone(h.undo(S, step=done.lines[0])._got['picture'])
+
+    def test_without_its_record_only_the_person_says_so(self):
+        S = self.S
+        for recipe, spoil in ((None, False), ('second = 2', True)):
+            file = a_master(S, 2, recipe=recipe)
+            if spoil:
+                file.write_bytes(b'x' * 200_000)         # the record is another picture's
+            with self.assertRaisesRegex(h.Refused, 'only a person says that it is the same photograph'):
+                h.merged_again(S)
+        self.assertEqual(person(S, 'merged again')['done']['lines'], [2])
+        with self.assertRaisesRegex(h.Refused, 'is for already'):
+            person(S, 'merged again')
+        self.assertEqual(len(S.history()), 3)
 
 
 if __name__ == '__main__':

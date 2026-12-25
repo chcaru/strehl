@@ -24,6 +24,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 #[path = "history-door.rs"]
 mod door;
+#[path = "history-merge.rs"]
+mod merge;
 #[path = "history-place.rs"]
 mod place;
 #[path = "history-read.rs"]
@@ -37,6 +39,7 @@ mod settings;
 mod tests;
 
 pub use door::{history_answer, history_refusal, read_settings};
+pub use merge::{MERGE, Master};
 pub use place::{GRID, Mark, Place};
 pub use read::Whose;
 pub use settings::{Change, same_settings, settings_from, whole_settings};
@@ -52,7 +55,7 @@ use settings::{LISTS, Settings, all_settings, names, needs, overlap};
 pub const HISTORY_FORMAT: u32 = 2;
 /// The format that a history begins with. A line that means more says so itself.
 const FIRST_FORMAT: u32 = 1;
-/// The format in which a range runs over lines that are no steps, and a step or an
+/// The format in which a new master is a step, a range runs over lines that are no steps, and a step or an
 /// undo speaks of the settings file. An older build would take that file for
 /// another state of the photograph; so such a line needs this one.
 const SPOKEN: u32 = 2;
@@ -247,7 +250,7 @@ pub struct Line {
     /// next line says so and may be taken back; without that line it stays off.
     #[serde(default, skip_serializing_if = "none")]
     pub aside: bool,
-    /// `begin`, `photograph`: which photograph this is the history of.
+    /// `begin`, `photograph`, a step of the merge: which photograph this is the history of.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub whose: Option<Whose>,
     /// A try that was refused: what was said.

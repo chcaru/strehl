@@ -78,6 +78,27 @@ impl Whose {
         files.iter().filter_map(|file| Self::look(file)).collect()
     }
 
+    /// The first of them, as a file.
+    pub(super) fn file_beside(edits: &Path) -> Option<PathBuf> {
+        let name = &Self::beside(edits).into_iter().next()?.name;
+        Some(edits.with_file_name(name))
+    }
+
+    /// This very picture under another name in the same folder.
+    pub(super) fn elsewhere(&self, edits: &Path) -> Option<PathBuf> {
+        let folder = edits.parent().filter(|p| !p.as_os_str().is_empty());
+        let files = std::fs::read_dir(folder.unwrap_or(Path::new("."))).ok()?;
+        let photograph = |file: &PathBuf| {
+            let ending = file.extension().unwrap_or_default().to_string_lossy();
+            PHOTOGRAPHS.contains(&&*ending.to_lowercase())
+        };
+        let same_length = |file: &PathBuf| file.metadata().is_ok_and(|m| m.len() == self.bytes);
+        let mut files: Vec<PathBuf> = files.flatten().map(|f| f.path()).collect();
+        files.sort();
+        let mut files = files.into_iter().filter(photograph).filter(same_length);
+        files.find(|file| Self::look(file).is_some_and(|w| w.print == self.print))
+    }
+
     fn look(file: &Path) -> Option<Self> {
         const PIECE: u64 = 64 * 1024;
         let name = file.file_name()?.to_string_lossy().into_owned();
@@ -131,7 +152,7 @@ impl Whose {
     }
 
     /// Is this the photograph beside `edits`? `None` when none lies there.
-    fn is_beside(&self, edits: &Path) -> Option<bool> {
+    pub(super) fn is_beside(&self, edits: &Path) -> Option<bool> {
         if !self.place.is_empty() {
             return Some(self.place == Self::of(edits).place);
         }

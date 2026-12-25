@@ -216,6 +216,7 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "report" => {
             let mut report = history.report(ask.on)?;
             report["found"] = json!(found);
+            report["picture"] = json!(history.master_in_words());
             return Ok(report);
         }
         "version" => {
@@ -244,6 +245,7 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "hold" => history.hold(&by, ask.place.clone(), &ask.steps, &say)?,
         "let go" => history.let_go(&by, &say)?,
         "belongs" => history.belongs(&by, &ask.why)?,
+        "merged again" => history.merged_again(&by, &say)?,
         "limit" => history.limit(&by, &ask.only, ask.place.clone(), &say)?,
         other => bail!("no question is called \u{201c}{other}\u{201d}"),
     };
@@ -267,5 +269,6 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "settings": all_settings(&history.settings(on)?)?,
         "offered": all_settings(&offered)?,
         "beyond": beyond,
+        "picture": history.master_in_words(),
     }))
 }

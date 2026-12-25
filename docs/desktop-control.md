@@ -152,6 +152,17 @@ While steps beyond a limit of the person's are on (`history.beyond_the_limit`), 
 is refused. When a history is there and cannot be used, so are every export, `undo` and
 `redo`: nobody can tell what is limited, or whose an edit is.
 
+A command that changes the photograph is answered when its step is on disk; until then
+only commands that read are answered, and others wait in their order. If another program
+holds the file for more than 10 seconds, the error says so: look again to see what came
+of it. An export waits until your last step is in the picture.
+
+A photograph merged again in its own place keeps its history once somebody says that it is
+the same one: `merged_again` in `scripts/bench/history.py` if the render left its record
+beside the picture, else only the person, in the window. The new master is a step like any
+other, and `switch_step` on it goes back to the master before, if that file is still in the
+folder; `history.of_the_picture` says which picture is shown, when it is not the last one.
+
 ## Make one deliberate change
 
 Every mutation needs `expected_revision` from a fresh snapshot. The helper's

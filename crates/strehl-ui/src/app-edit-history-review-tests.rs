@@ -52,7 +52,7 @@ fn person() -> Author {
 
 /// An agent's command, as the control interface runs it.
 /// Open again with the setting on, whatever the history is worth.
-fn open_on(photo: &Photo, ctx: &egui::Context) -> StrehlApp {
+pub(super) fn open_on(photo: &Photo, ctx: &egui::Context) -> StrehlApp {
     let mut app = photo.open(ctx);
     app.editor = Default::default();
     app.editor.history.on = true;
