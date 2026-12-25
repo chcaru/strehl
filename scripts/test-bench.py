@@ -50,11 +50,14 @@ class BenchTests(unittest.TestCase):
         self.light = rng.uniform(0, 9000, (4, N, N)).astype('<f4')
         (self.made / 'whole.f32').write_bytes(self.light.tobytes())
         self.seal(self.made, {
-            'build': BUILD, 'rect': [0, 0, N, N], 'grid': [N, N], 'place': [8, 8, 16, 16],
+            'build': BUILD, 'rect': [0, 0, N, N], 'grid': [2 * N, 2 * N], 'place': [8, 8, 16, 16],
             'sites': [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 2]], 'thresholds': [1.0, 1.0], 'recipe': {},
             'whole_sha256': sha(self.light.tobytes()), 'frames': frames})
         self.off, self.running, self.runs = 0.0, BUILD, []
         self.unclamped = np.zeros((4, N, N), '<f4')
+        self.groups = [('assembled', None)] * 3
+        self.said = ('alignment       : ON (solved), reference frame 1, 3 placed / 0 refused, 0.2 s\n'
+                     'gpu fold        : ON, a card\n')
         self.chosen, self.winner = [1, 0, 0], [4, 5, -1]
         real = bench._run
         self.addCleanup(setattr, bench, '_run', real)
@@ -73,7 +76,10 @@ class BenchTests(unittest.TestCase):
             kept = self.root / 'store' / 'key'
             shutil.rmtree(kept, ignore_errors=True)                 # as the engine: a damaged one goes
             shutil.copytree(self.made, kept)
-            return f'kept window     : {kept} (3 planes)\n'
+            groups = [{'verdict': v, 'reason': r} for v, r in self.groups]
+            Path(cmd[cmd.index('--out') + 1]).with_suffix('.four-shot-groups.json').write_text(
+                json.dumps({'groups': groups}))
+            return self.said + f'kept window     : {kept} (3 planes)\n'
         same = self.running == BUILD
         if not same and '--filled-by' not in cmd:
             raise RuntimeError('another build of the program filled this window')
@@ -115,6 +121,47 @@ class BenchTests(unittest.TestCase):
         w, said = self.window()
         self.assertGreater(w.worst, 8.9)
         self.assertIn('up to 9.0 DN from the whole render', said)
+
+    def test_a_window_tells_what_the_engine_refused(self):
+        w, said = self.window()
+        self.assertEqual((w.refused, said), ([], ''))
+        self.assertIn('Nothing was refused', repr(w))
+        shutil.rmtree(self.root / 'store' / 'asked')
+        shutil.rmtree(w.folder)
+        reason = 'witness tiles disagree locally by 1.98 px'
+        self.groups = [('assembled', None), ('rebuilt', reason), ('one shot', reason)]
+        self.said = ('alignment       : ON (solved), reference frame 1, 2 placed / 1 refused, 0.2 s\n'
+                     'gpu fold        : off (auto: no memory); CPU fold\n')
+        w, said = self.window()
+        for told in ('2 of 3 four-shot groups were refused', '1 folded as one shot', reason,
+                     '1 of 3 planes could not be placed', 'the card did not fold', 'no memory'):
+            self.assertIn(told, said)
+            self.assertIn(told, repr(w))
+            self.assertIn(told, str(w.why(*w.where(3, 3))))
+        w, said = self.window()                                     # and again when the store has it
+        self.assertEqual(len(w.refused), 3)
+        self.assertIn('2 of 3 four-shot groups', said)
+        self.assertIn('2 of 3 four-shot groups', repr(w.wide))
+        (w.folder / 'fill.json').unlink()                           # a window nobody can tell about
+        self.assertIn('not known', repr(bench.Window(w.folder)))
+
+    def test_planes_laid_without_a_map_are_told(self):
+        self.said = 'alignment      : REFUSED -- a tilted subject. Merging unregistered.\ngpu fold        : ON\n'
+        self.assertIn('the planes were not laid on each other', self.window()[1])
+        shutil.rmtree(self.root / 'store')
+        (self.root / 'store').mkdir()
+        self.said = 'the engine speaks another way now\n'
+        self.assertIn('not known', self.window()[1])
+
+    def test_a_window_of_the_whole_picture_proves_nothing(self):
+        about = json.loads((self.made / 'window.json').read_text())
+        self.seal(self.made, about | {'grid': [N, N]})
+        w, _ = self.window()
+        self.assertIsNone(w.worst)
+        self.assertIn('nothing was cut off', repr(w))
+        self.off = 9.0                                              # but a fold that differs is a fault
+        shutil.rmtree(self.root / 'store' / 'asked')
+        self.assertGreater(self.window()[0].worst, 8.9)
 
     def test_a_changed_plane_is_refused(self):
         w, _ = self.window()

@@ -65,6 +65,10 @@ look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
 the card or many cores: follow the machine's own rules about sharing it.
 
+**What went another way.** If the engine refused four-shot groups, could not place planes, or folded on the
+processor, the window says so when it is opened, in `print(w)`, in `w.refused` and in `w.why`. `w.worst` is
+None where the window is the whole picture: then nothing was cut off, and nothing is shown.
+
 **A damaged window** is refused: a list of planes, noise and thresholds that was edited, a plane that
 changed on disk, a file cut short. The same call of `window` then fills it again, and the new one takes
 the damaged one's place. The list and the lengths are looked at whenever a window is opened, a plane when

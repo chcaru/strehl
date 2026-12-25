@@ -22,6 +22,13 @@ In Python the same call of `window` does all this; a plane that is found changed
 away, so that the next call asks the engine. The form on disk is now 3. Windows of form 2 are refused
 and filled again.
 
+**A window says what the engine refused while it was filled:** four-shot groups refused and what became
+of them, planes that could not be placed, a fold that fell back to the processor. It says so aloud
+whenever `window` opens it, in `print(w)`, in `w.refused` and at the end of `w.why`. The facts come from
+the engine's log and its record of the groups, and lie in `fill.json` beside the window. If the engine
+did not say, or nobody wrote it down, the window says "not known". `w.worst` is None where the window is
+the whole picture: nothing was cut off there, so a distance of 0 would prove nothing.
+
 **`lost(where, at)`** lays the sharpest shot, its two neighbours and the master side by side and gives
 one of five answers. The shots come from a new hidden command, `strehl shots`, which decodes one shot a
 plane and cuts the place out where the render's own map says; it corrects and merges nothing.
@@ -36,7 +43,7 @@ clamp wrote.
 
 ## The checks
 
-Engine: a release build of this commit's code but for one renamed local name and a comment. Each line
+Engine: a release build of the round's code; the lines on refusals and the test suite are from the build after main was merged. Each line
 was run by the author; the review is still to come.
 
 | Check | The input that makes it fail | Result |
@@ -45,6 +52,8 @@ was run by the author; the review is still to come.
 | The same in Python, and the next call fills again | The code before opened it: three tests failed | PASS |
 | `planes.bin` cut to two thirds | Before: "failed to fill whole buffer" | PASS: "holds 93333333 bytes and should hold 140000000: 6 of 16 planes are cut off, from plane 10 on" |
 | One bit turned in a plane; the plane is read, `window` is called again | Before, the fill said "kept already" and left the damage | PASS: refused, filled again in the same folder, all planes sound, nothing left beside it |
+| A window tells of refused groups, unplaced planes, a fold on the processor | Three tests failed on the code before: it said nothing, and `w.worst` read 0.0 | PASS |
+| The same with the engine: the made beetle with no light in its border | the same beetle with 4 lit pixels there | PASS: "16 of 16 four-shot groups were refused and 16 rebuilt from where the shots landed", with the reason, aloud, in `print(w)` and in `w.why`; with the lit pixels "Nothing was refused". MEASURED |
 | `lost`: nine made scenes with a known answer, eight to 80 noises each | Ten faults put into the code one after another, each caught | PASS |
 | `lost` against the made beetle's own truth | the drawn sharp plane | mirror 3 of 3, hair 2 of 2, pit 4 of 5, plain skin 4 of 4; the ground reads "in neither". No surface off by more than one plane |
 | `lost` on the Sternocera, a window and a finished master | see below | the pit is named; at 40 to 200 pixels a blurred shot agrees at -0.05 to 0.17, the sharp one at 0.82 to 0.95 |
@@ -52,7 +61,7 @@ was run by the author; the review is still to come.
 | What the clamps wrote is the darkest and the brightest plane's value | any other number than 0 | PASS: 0.0 DN off over the whole 800 x 800 place, and no value lies outside the planes. MEASURED |
 | `w.why`, `written_by`, `along`: made windows | Five faults put into the code, each caught | PASS |
 | `lost`'s page under the reader of step M0, its example run | `faults` of that reader | no fault; the example runs |
-| `cargo test -p strehl-cli` | | 795 passed, 13 failed: the 13 that fail without this work too. Clippy and rustfmt name none of these lines |
+| `cargo test -p strehl-cli` | | After the merge of main (the recipe): 833 passed, 13 failed, the 13 that fail without this work too. Clippy and rustfmt name none of these lines |
 | `w.worst` on the green scarab with the wide border | over 1 DN | OPEN. The fill needs 38 GB of commit room and 40 GB of memory free. In an hour of asking there were never more than 32 and 36, so it was not started |
 
 Commands: `python scripts/test-bench.py`, `python scripts/test-bench-lost.py`; the others are scripts of
@@ -62,6 +71,26 @@ opened by name, for a look only.
 Not tried: `lost` on a stack of one shot a plane; it comes with round B's own test. Not shown: that a
 render with nothing asked gives the bytes it gave. The new code is reached only through `--keep-window`,
 `window` and `shots` (VERIFIED by reading), and no whole render was made in this round.
+
+**What the made beetle cannot show.** Every window of it is the whole picture, because at least 1800
+pixels a side are kept. So no line above takes it for proof that a window equals its whole render. That
+rests on real stacks: the Sternocera (0.125 DN, by the second reading) and, in round B, the row's own
+test.
+
+**Two tests trip now and then in the full run.** `independent_actual_writer_layout_and_power` does so on
+the base as well. `adding_prepared_weights_equals_adding_the_frame` of the glint layer failed in one of
+four full runs; alone it passed 5 of 5 times, with its module 6 of 6. That other tests change a setting
+of the whole process under them is ARGUED, not shown.
+
+## A finding about the product, not mended here
+
+Before a group of four shots is assembled, the engine checks that there is room round the picture for
+shots moved by a pixel (`margins` in `pixel-shift-cmd.rs`). It counts the rows and columns that the file
+has round the picture, not whether they hold light (VERIFIED in the source). A border that holds none
+therefore passes as room, its black samples are read as picture, and the groups are refused later for
+another reason, "witness tiles disagree locally". The render goes on by its fallback and ends with exit
+0. The reader of step M0 found it on the made beetle: 16 of 16 groups. Whether a camera's file can meet
+it is UNVERIFIED.
 
 ## What `lost` got wrong at first
 

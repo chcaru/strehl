@@ -8,10 +8,12 @@ README.md beside this file is the whole manual. The work is the engine's own (`s
 --keep-window`, `strehl window`); this file finds the program, turns the picture upright and reads
 arrays.
 """
+import collections
 import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -110,6 +112,9 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
                     _environment(work, switches | PACE | paths), store / 'last-fill.log')
         line = next(s for s in said.splitlines() if s.startswith('kept window     : '))
         kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
+        record = work / 'photo.four-shot-groups.json'
+        groups = json.loads(record.read_text(encoding='utf-8'))['groups'] if record.is_file() else []
+        (kept / 'fill.json').write_text(json.dumps({'refused': _refused(said, groups)}))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     note.parent.mkdir(exist_ok=True)
@@ -117,9 +122,38 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     return _placed(Window(kept, program, store, turn), place, note)
 
 
+def _refused(said, groups):
+    """What the engine refused while it filled a window, or did another way than asked: sentences, out of
+    its log and its record of the four-shot groups."""
+    out = []
+    poor = [g for g in groups if g['reason'] or g['verdict'] != 'assembled']
+    if poor:
+        ways = collections.Counter('folded as one shot' if g['verdict'] == 'one shot' else
+                                   'rebuilt from where the shots landed' if g['verdict'] == 'rebuilt' else
+                                   g['verdict'] for g in poor)
+        out.append(f'{len(poor)} of {len(groups)} four-shot groups were refused and '
+                   + ', '.join(f'{n} {way}' for way, n in ways.items())
+                   + f'; the first because: {poor[0]["reason"] or "not told"}')
+    laid = re.search(r'^alignment\s*: ON .*?(\d+) placed / (\d+) refused', said, re.M)
+    other = re.search(r'^alignment\s*: ((?:REFUSED|OFF|off)\b.*)', said, re.M)
+    if laid and int(laid[2]):
+        out.append(f'{laid[2]} of {int(laid[1]) + int(laid[2])} planes could not be placed and are not in the merge')
+    elif other and not laid:
+        out.append(f'the planes were not laid on each other: {other[1]}')
+    elif not laid:
+        out.append('whether every plane was placed is not known: the engine did not say')
+    card = re.search(r'^gpu fold\s*: (.*)', said, re.M)
+    if not card:
+        out.append('whether the card folded is not known: the engine did not say')
+    elif not card[1].startswith('ON'):
+        out.append(f'the card did not fold, the processor did: {card[1]}')
+    return out
+
+
 def _placed(w, place, note):
     """`w` at an upright place: two places near each other share what was kept. How far its fold is
-    from the whole render there is measured once and written in the note."""
+    from the whole render there is measured once and written in the note. A window that is the whole
+    picture has nothing cut off, so an even fold says nothing about windows: `worst` is None then."""
     size = w._size[::-1] if w.turn % 2 else w._size
     w._place = list(_upright(place, size, -w.turn))
     w._note = note
@@ -129,7 +163,11 @@ def _placed(w, place, note):
         known['worst'] = float(np.abs(fold(w).light - w.whole).max())
         note.write_text(json.dumps(known))
     w.worst = known['worst']
-    if not w.worst <= 1:
+    if w.worst <= 1 and w.is_whole:
+        w.worst = None
+    for told in w.refused or ():
+        _aloud(told)
+    if w.worst is not None and not w.worst <= 1:
         _aloud(f'this window is up to {w.worst:.1f} DN from the whole render at the place')
     return w
 
@@ -159,6 +197,23 @@ class Window:
         self.recipe = dict(self.about['recipe'])
         self.build = self.about['build']                            # that filled it
         self.worst = None                                           # DN; `window` measures it
+        self.is_whole = self._rect == [0, 0, *self._size]           # nothing was cut off
+        # What the engine refused on the way, in sentences. None: nobody has written it down.
+        fill = self.folder / 'fill.json'
+        self.refused = json.loads(fill.read_text())['refused'] if fill.is_file() else None
+
+    def __repr__(self):
+        h, w = self.shape
+        trust = (f'Up to {self.worst:.2f} DN from the whole render there' if self.worst is not None else
+                 'What was kept is the whole picture: nothing was cut off, which shows nothing about windows' if self.is_whole
+                 else 'Not compared with the whole render')
+        lines = [f'{len(self.frames)} planes at {self.where(0, 0)}, {w} x {h} pixels. {trust}.']
+        return '\n'.join(lines + self._told_of_the_fill())
+
+    def _told_of_the_fill(self):
+        if self.refused is None:
+            return ['What the engine refused when this window was filled is not known.']
+        return [f'In the fill, {told}.' for told in self.refused] or ['Nothing was refused in the fill.']
 
     @property
     def wide(self):

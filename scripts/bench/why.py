@@ -67,6 +67,7 @@ class Why:
                               None if chosen is None else bool(chosen[ij] >= 0.5)))
         self.writer = [a.WRITERS[c] for c in writer]
         self.numbers = w.numbers
+        self._fill = w._told_of_the_fill() if w.refused != [] else []
 
     def __str__(self):
         out = [f'At {self.at[0]}, {self.at[1]} ' + (
@@ -111,6 +112,7 @@ class Why:
         if self.sharpest is not None:
             sharp = ', '.join(f'{v:.1f}' for v in self.values[self.numbers.index(self.sharpest)])
             out[-1] += f' The sharp plane: {sharp} DN.'
+        out += self._fill
         out.append('What came after the merge (glints, restoration, Develop) is not told here yet.')
         return '\n'.join(out)
 
