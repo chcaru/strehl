@@ -157,3 +157,13 @@ unless marked. The lane's and my earlier tests pass 3 of 3, the 635 neighbours 2
 - **CAN WAIT:** closing after Read again without Undo loses the refused changes; a Relief file "kept on disk as it is" may go aside unsaid.
 - **Owed before a package, in order:** round trip with a copy of the installed build; the four cases on the release build; the whole
   desktop test set; smoothness; the side files' compare; the queue's silent side files; the words.
+
+## Third look, at 106c6e378: FIT TO MERGE NOW
+Read only, nothing run: all DERIVED from the source. **1. No wrong refusal found.** Each save plans on the file's bytes read
+milliseconds before, one save at a time under one lock. Own file just written, never there, put aside, removed meanwhile: all pass.
+A file locked at that moment is refused, as the rename was before; the words then say "changed", which is not so (CAN WAIT).
+**2. Told and kept:** a "Saving edits" line that names the file, no notice with links; the edits stay in the window and for recovery.
+**3. Half written:** old settings, my first side file, the other's second one. No Read again is offered unless the settings changed
+too; leaving and returning puts all of mine back and saves it, over the other's file, as the words say. If the settings changed
+too, that return stops at the "changed on disk" notice instead; the words do not say so (CAN WAIT). Nothing of mine is lost.
+**4. Nothing else is in the diff** but `save_current_look` made visible in the app module, and tests; `review-tests-2.rs` is byte for byte.
