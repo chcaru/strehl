@@ -5,6 +5,7 @@ capture, some 100 MB among the temporary files. The same on real masters: experi
 """
 import ast
 import contextlib
+import functools
 import inspect
 import io
 import json
@@ -396,9 +397,10 @@ class Pictures(unittest.TestCase):
         spoilt[300:500, 200:400] = 0
         dots = good.copy()
         for x, y in ((150, 700), (450, 240), (300, 800)):                           # all that tells the first two apart
-            dots[y:y + 4, x:x + 4] = (.5, .02, .02)
+            dots[y:y + 4, x:x + 4] = good[y:y + 4, x:x + 4] + np.float32([0, 0, .12])
         render(folder, 'dots', dots, TODAY)
-        render(folder, 'sharp', good, TODAY.replace('STREHL_SITE_HITS', 'STREHL_HOT_SITES').replace('"reject"', '"stack"').replace('strikes = reject', 'hot_sites = stack'))
+        other = (('STREHL_SITE_HITS', 'STREHL_HOT_SITES'), ('"reject"', '"stack"'), ('strikes = reject', 'hot_sites = stack'))
+        render(folder, 'sharp', good, functools.reduce(lambda t, q: t.replace(*q), other, TODAY))
         render(folder, 'spoilt', spoilt, HAND)
         S, _ = quiet(bench.stack, folder)
         r, said = quiet(bench.renders, S, stops=2)
@@ -409,6 +411,14 @@ class Pictures(unittest.TestCase):
             self.assertLess(min(np.hypot(x - u, y - v) for u, v in r.between), 24)
         self.assertGreaterEqual(len(r.files), 2)
         self.assertTrue(all(str(f) in said and f.is_file() for f in r.files))
+        # A dot in the black ground: a weak one is black in both pictures and is no answer, a strong one is seen
+        for blue, seen in ((.0009, False), (.5, True)):
+            pair, dotted = Path(STORE.name) / f'ground-{seen}', good.copy()
+            dotted[40:44, 40:44, 2] = blue
+            render(pair, 'a', good, TODAY)
+            render(pair, 'b', dotted, TODAY)
+            got = quiet(bench.renders, quiet(bench.stack, pair)[0])[0].between
+            self.assertEqual(any(np.hypot(42 - u, 42 - v) < 24 for u, v in got), seen, (blue, got))
         dark, _ = quiet(bench.renders, S)
         self.assertGreater(read(r.files[0]).mean(), read(dark.files[0]).mean())     # stops= lightens the sheet
         quiet(setattr, S, 'master', 'spoilt')                                       # and the choice outlives the session

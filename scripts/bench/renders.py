@@ -157,7 +157,7 @@ class Row:
         if self.cures:
             lines.append('  Cures: ' + '; '.join(self.cures) + '.')
         if self.cleared is False:
-            lines.append(f'  Not cleared{": " if self.marks else ""}{", ".join(self.marks)}. It may be used for this photograph, '
+            lines.append(f'  Not cleared: its record says {", ".join(self.marks) or "that checks are owed"}. It may be used for this photograph, '
                          'marked as such, never as a default.')
         elif self.cleared is None and self.made_with:
             lines.append('  Nobody says whether that was cleared.')
@@ -232,29 +232,51 @@ def _glints(S, n):
 
 def _apart(rows, S, n=3, small=False):
     """The places where the masters differ most, far from one another; with one master alone, its glints. `small` counts
-    the strongest 3 x 3 px of a place and not its mean: a dot tells two good masters apart, and no mean shows it."""
+    the strongest 3 x 3 px of a place and not its mean: a dot tells two good masters apart, and no mean shows it. There a
+    place in the ground is developed first, three of them at most, and left out if both masters show the same black."""
     if len(rows) < 2 or len({tuple(ph.opened(r.file).shape) for r in rows}) > 1:
         return _glints(S, n)
-    file = S.folder / 'once' / f'apart-{ph.digest([r.sha for r in rows], S.turn, n, small)}.json'
+    floor = 0.
+    if small:
+        from .develop import plain
+        key = plain(S).recipe().get('backdrop') or {}
+        floor = key.get('pedestal', 0) + 4 * key['threshold'] if key.get('key') == 'ground' else 0.
+    file = S.folder / 'once' / f'apart-{ph.digest([r.sha for r in rows], S.turn, n, floor, 'ground seen')}.json'
     known = ph.read(file)
     if known is None:
         up, k = [np.rot90(ph.opened(r.file), S.turn) for r in rows], 32
         h, w = (v // k for v in up[0].shape[:2])
-        score = np.zeros((h, w), np.float32)
+        score, ground = np.zeros((h, w), np.float32), np.zeros((h, w), bool)
         for j in range(h):                          # roots of the light, for the eye sees those
             t = [np.sqrt(np.clip(a[j * k:j * k + k, :w * k], 0, 1)) for a in up]
             d = (np.maximum.reduce(t) - np.minimum.reduce(t)).max(2)
             score[j] = cv2.blur(d, (3, 3)).reshape(k, w, k).max((0, 2)) if small else d.reshape(k, w, k).mean((0, 2))
-        known = []
+            if floor:
+                light = np.maximum.reduce(t).max(2).reshape(k, w, k).transpose(1, 0, 2).reshape(w, -1)
+                ground[j] = np.median(light, 1) <= np.sqrt(floor)
+        known, tries = [], 3
         for i in np.argsort(-score, axis=None):
             j, q = (int(v) for v in np.unravel_index(i, score.shape))
             if score[j, q] <= 0 or len(known) == n:
                 break
             if all((q - u) ** 2 + (j - v) ** 2 >= (min(w, h) / 4) ** 2 for u, v in known):
+                if ground[j, q]:
+                    tries -= 1
+                    if tries < 0 or not _shows(rows, S, (q * k + k // 2, j * k + k // 2)):
+                        continue
                 known.append((q, j))
         known = [(q * k + k // 2, j * k + k // 2) for q, j in known] or [list(p) for p in _glints(S, n)]
         ph.write(file, known)
     return [tuple(p) for p in known]
+
+
+def _shows(rows, S, place):
+    """Whether the developed pictures of the masters differ here by more than 8 of 255."""
+    from .develop import Picture
+    from .look import Shown
+    seen = [Shown(Picture(S, None, master=str(r.file))).crop(place, 60)[0] for r in rows]
+    seen = [cv2.blur(v.astype(np.float32) * 255 / np.iinfo(v.dtype).max, (3, 3)) for v in seen]
+    return bool((np.maximum.reduce(seen) - np.minimum.reduce(seen)).max() > 8)
 
 
 def _sheet(rows, S, places, zoom, stops):
