@@ -1,0 +1,24 @@
+bright recipe exits 0 0 0 peaks {'start': 1.03, 'hand-over': 1.03} {'start': 1.05, 'hand-over': 1.05} {'start': 1.06, 'hand-over': 1.06, 'second read': 1.1, 'finish': 1.05, 'after': 1.05}
+   master.pits-mask.tiff              main None | unset None DIFFERS | form ('5c7d61bc72a8', '5c7d61bc72a8', 164038)
+   master.pits.json                   main None | unset None DIFFERS | form ('d4ed5b56c97c', 'd4ed5b56c97c', 136)
+   master.tiff                        main ('91f6d3ec95a0', '91f6d3ec95a0', 3933411) | unset ('91f6d3ec95a0', '91f6d3ec95a0', 3933411) EQUAL but for the name | form ('474609d1bd2b', '474609d1bd2b', 3933412)
+   photo.four-shot-groups.json        main ('cb91ce14fa56', 'cb91ce14fa56', 99847) | unset ('cb91ce14fa56', 'cb91ce14fa56', 99847) EQUAL but for the name | form ('98522696f165', '98522696f165', 99870)
+   photo.tiff                         main ('8d82fe93a527', '2626b169bf9f', 1969732) | unset ('fc07d4e70914', '2626b169bf9f', 1969732) EQUAL but for the name | form ('725056cf97d6', 'd7b8faa579f9', 1969732)
+bright preview exits 0 0 0 peaks {'start': 0.6, 'hand-over': 1.04} {'start': 0.61, 'hand-over': 1.04} {'start': 0.6, 'hand-over': 1.07, 'second read': 1.11, 'finish': 1.06, 'after': 0.91}
+   master.pits-mask.tiff              main None | unset None DIFFERS | form ('158bec0a1686', '158bec0a1686', 164038)
+   master.pits.json                   main None | unset None DIFFERS | form ('f1d157bdb127', 'f1d157bdb127', 134)
+   master.tiff                        main ('eb7f6ca29c9c', 'eb7f6ca29c9c', 3933410) | unset ('eb7f6ca29c9c', 'eb7f6ca29c9c', 3933410) EQUAL but for the name | form ('3facbdb87ffa', '3facbdb87ffa', 3933410)
+   photo.four-shot-groups.json        main ('cb91ce14fa56', 'cb91ce14fa56', 99847) | unset ('cb91ce14fa56', 'cb91ce14fa56', 99847) EQUAL but for the name | form ('98522696f165', '98522696f165', 99870)
+   photo.tiff                         main ('7dca189a5726', 'cd58dae3ece2', 1969732) | unset ('4df83e879aaf', 'cd58dae3ece2', 1969732) EQUAL but for the name | form ('36f67cdbb431', 'a9101f4a0c3b', 1969732)
+whole recipe exits 0 0 0 peaks {'start': 0.88, 'hand-over': 0.88} {'start': 0.9, 'hand-over': 0.9} {'start': 0.86, 'hand-over': 0.86, 'second read': 0.91, 'finish': 0.91, 'after': 0.91}
+   master.pits-mask.tiff              main None | unset None DIFFERS | form ('7290a82aca19', '7290a82aca19', 164038)
+   master.pits.json                   main None | unset None DIFFERS | form ('9fc6bf74b5bd', '9fc6bf74b5bd', 137)
+   master.tiff                        main ('a51670f972ae', 'a51670f972ae', 3933412) | unset ('a51670f972ae', 'a51670f972ae', 3933412) EQUAL but for the name | form ('48f8cbc51479', '48f8cbc51479', 3933402)
+   photo.four-shot-groups.json        main ('d5afbf93c410', 'd5afbf93c410', 100221) | unset ('d5afbf93c410', 'd5afbf93c410', 100221) EQUAL but for the name | form ('4a3e2117a498', '4a3e2117a498', 100244)
+   photo.tiff                         main ('87522d61c312', '90b571fe37f2', 1969731) | unset ('1e6a4c574c8d', '90b571fe37f2', 1969731) EQUAL but for the name | form ('550ee0c58837', 'b1ae02aac8f2', 1969730)
+whole preview exits 0 0 0 peaks {'start': 0.6, 'hand-over': 0.96} {'start': 0.61, 'hand-over': 0.94} {'start': 0.6, 'hand-over': 0.93, 'second read': 0.91, 'finish': 0.91, 'after': 0.91}
+   master.pits-mask.tiff              main None | unset None DIFFERS | form ('5cca36c8c75d', '5cca36c8c75d', 164038)
+   master.pits.json                   main None | unset None DIFFERS | form ('5f415533efc2', '5f415533efc2', 136)
+   master.tiff                        main ('ee60f0aa2309', 'ee60f0aa2309', 3933412) | unset ('ee60f0aa2309', 'ee60f0aa2309', 3933412) EQUAL but for the name | form ('062abe42b22c', '062abe42b22c', 3933401)
+   photo.four-shot-groups.json        main ('d5afbf93c410', 'd5afbf93c410', 100221) | unset ('d5afbf93c410', 'd5afbf93c410', 100221) EQUAL but for the name | form ('4a3e2117a498', '4a3e2117a498', 100244)
+   photo.tiff                         main ('63b0575f45ea', 'd4831c7aa43a', 1969731) | unset ('befa1c83a057', 'd4831c7aa43a', 1969731) EQUAL but for the name | form ('c9881d2f0bf2', '2dc086fbb87a', 1969730)

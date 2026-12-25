@@ -1,0 +1,36 @@
+scarab noise over the model: within 1 % 0.9690, least 0.9880, 99 % 82.56, most 6527
+scarab mine, the model                    vs s3-scarab-pits     check None       99 % 0.00058 DN, of the moved 0.00098, 99.99 % 0.0117, over 2 DN 0 of 5054400, farthest 0.07; mask 99 % 0.00000 farthest 0.0000; PASS
+scarab mine, by hand                      vs s3-scarab-hand     check hand-noise 99 % 0.00060 DN, of the moved 0.00098, 99.99 % 0.0117, over 2 DN 0 of 5054400, farthest 0.07; mask 99 % 0.00000 farthest 0.0000; PASS
+scarab MUST FAIL mine/model               vs s2-scarab-pits     check None       99 % 214.69949 DN, of the moved 390.77679, 99.99 % 9245.2441, over 2 DN 1121317 of 5054400, farthest 109828.10; mask 99 % 0.45298 farthest 0.9728; FAILS
+scarab swapped: mine by hand              vs s3-scarab-pits     check None       99 % 0.01913 DN, of the moved 0.04181, 99.99 % 3.1411, over 2 DN 946 of 5054400, farthest 49.32; mask 99 % 0.00032 farthest 0.0054; FAILS
+scarab swapped: mine/model                vs s3-scarab-hand     check hand-noise 99 % 0.01904 DN, of the moved 0.04175, 99.99 % 3.1417, over 2 DN 947 of 5054400, farthest 49.33; mask 99 % 0.00032 farthest 0.0054; FAILS
+   mine/model   vs pits, only where the two noises move the light by over 0.05 DN (0.51 % of values): half within 0.0002, 99 % 0.0098
+   mine/model   vs hand, only where the two noises move the light by over 0.05 DN (0.51 % of values): half within 0.1279, 99 % 4.8670
+   mine by hand vs pits, only where the two noises move the light by over 0.05 DN (0.51 % of values): half within 0.1282, 99 % 4.8686
+   mine by hand vs hand, only where the two noises move the light by over 0.05 DN (0.51 % of values): half within 0.0003, 99 % 0.0083
+scarab MUST FAIL no A                     vs s3-scarab-pits     check None       99 % 0.11217 DN, of the moved 0.23663, 99.99 % 18.4832, over 2 DN 6872 of 5054400, farthest 121.56; mask 99 % 0.01571 farthest 0.2350; FAILS
+scarab MUST FAIL no B                     vs s3-scarab-pits     check None       99 % 22.82700 DN, of the moved 56.70235, 99.99 % 8323.9111, over 2 DN 186536 of 5054400, farthest 109427.99; mask 99 % 0.44404 farthest 0.9708; FAILS
+scarab MUST FAIL C once                   vs s3-scarab-pits     check None       99 % 68.25146 DN, of the moved 124.31009, 99.99 % 1688.5822, over 2 DN 589535 of 5054400, farthest 13365.21; mask 99 % 0.04232 farthest 0.3023; FAILS
+scarab MUST FAIL no D                     vs s3-scarab-pits     check None       99 % 62.23442 DN, of the moved 150.87914, 99.99 % 4156.8916, over 2 DN 197020 of 5054400, farthest 38667.62; mask 99 % 0.10938 farthest 0.8377; FAILS
+scarab C once against its own check       vs s3-scarab-once     check once       99 % 0.00061 DN, of the moved 0.00098, 99.99 % 0.0117, over 2 DN 0 of 5054400, farthest 0.10; mask 99 % 0.00000 farthest 0.0000; PASS
+scarab clamp, spread by hand: inside 0.1250 (today 0.4603), whole window 0.1185 (today 0.4374)
+scarab clamp, spread times the plane's own noise: inside 0.1236 (today 0.4586), whole window 0.1163 (today 0.4347)
+scarab engine tells 0.1162605253523705 0.4346907605711148 as the model 0.9689947882013751 0.9879893064498901
+beetle noise over the model: within 1 % 0.9821, least 0.8877, 99 % 7.97, most 10
+beetle mine, the model                    vs s3-beetle-pits     check None       99 % 0.00036 DN, of the moved 0.00049, 99.99 % 0.0078, over 2 DN 0 of 11904192, farthest 0.03; mask 99 % 0.00000 farthest 0.0000; PASS
+beetle mine, by hand                      vs s3-beetle-hand     check hand-noise 99 % 0.00035 DN, of the moved 0.00049, 99.99 % 0.0078, over 2 DN 0 of 11904192, farthest 0.03; mask 99 % 0.00000 farthest 0.0000; PASS
+beetle MUST FAIL mine/model               vs s2-beetle-pits     check None       99 % 50.88138 DN, of the moved 113.98804, 99.99 % 1794.8969, over 2 DN 1545091 of 11904192, farthest 34507.53; mask 99 % 0.10609 farthest 0.9936; FAILS
+beetle swapped: mine by hand              vs s3-beetle-pits     check None       99 % 0.00190 DN, of the moved 0.00381, 99.99 % 0.0957, over 2 DN 20 of 11904192, farthest 7.40; mask 99 % 0.00035 farthest 0.0086; PASS
+beetle swapped: mine/model                vs s3-beetle-hand     check hand-noise 99 % 0.00189 DN, of the moved 0.00378, 99.99 % 0.0951, over 2 DN 20 of 11904192, farthest 7.41; mask 99 % 0.00035 farthest 0.0086; PASS
+   mine/model   vs pits, only where the two noises move the light by over 0.05 DN (0.02 % of values): half within 0.0003, 99 % 0.0156
+   mine/model   vs hand, only where the two noises move the light by over 0.05 DN (0.02 % of values): half within 0.0879, 99 % 1.6735
+   mine by hand vs pits, only where the two noises move the light by over 0.05 DN (0.02 % of values): half within 0.0879, 99 % 1.6502
+   mine by hand vs hand, only where the two noises move the light by over 0.05 DN (0.02 % of values): half within 0.0002, 99 % 0.0155
+beetle MUST FAIL no A                     vs s3-beetle-pits     check None       99 % 0.03043 DN, of the moved 0.09820, 99.99 % 18.9575, over 2 DN 13691 of 11904192, farthest 98.65; mask 99 % 0.00313 farthest 0.6085; FAILS
+beetle MUST FAIL no B                     vs s3-beetle-pits     check None       99 % 0.15669 DN, of the moved 0.52053, 99.99 % 249.1917, over 2 DN 35817 of 11904192, farthest 34554.68; mask 99 % 0.02679 farthest 0.9408; FAILS
+beetle MUST FAIL C once                   vs s3-beetle-pits     check None       99 % 21.83911 DN, of the moved 57.33203, 99.99 % 655.2432, over 2 DN 825780 of 11904192, farthest 3726.08; mask 99 % 0.01682 farthest 0.2652; FAILS
+beetle MUST FAIL no D                     vs s3-beetle-pits     check None       99 % 2.18183 DN, of the moved 15.84195, 99.99 % 1339.8168, over 2 DN 122286 of 11904192, farthest 16986.08; mask 99 % 0.01107 farthest 0.9953; FAILS
+beetle C once against its own check       vs s3-beetle-once     check once       99 % 0.00036 DN, of the moved 0.00073, 99.99 % 0.0078, over 2 DN 0 of 11904192, farthest 0.03; mask 99 % 0.00000 farthest 0.0000; PASS
+beetle clamp, spread by hand: inside 0.0421 (today 0.2312), whole window 0.0447 (today 0.2121)
+beetle clamp, spread times the plane's own noise: inside 0.0416 (today 0.2305), whole window 0.0428 (today 0.2099)
+beetle engine tells 0.04282947477872414 0.2098799109119967 as the model 0.9821420491350404 0.8876830339431763

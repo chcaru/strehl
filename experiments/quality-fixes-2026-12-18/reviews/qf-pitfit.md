@@ -6,7 +6,8 @@ The merged source must then be built once and folded once against main's bytes: 
 figures come from calls itself "dirty". This is a yes to the code on main, not to a whole picture and
 not to the form as a cure.
 
-Step 2, the whole render on the processor, was reviewed later: see the last part, "Step 2".
+Step 2, the whole render on the processor, and step 3, the form of round 4 in the engine with a fix of a
+fault in main, were reviewed later: see the last two parts, "Step 2" and "Step 3".
 
 > Independent review of `impl/qf-pitfit` at 00b5c95d9 (base 916aaffac), 2026-12-25. Scripts and logs:
 > `reviews/qf-pitfit/`. Program: the author's `strehl-p3.exe` (25cfcc7c), against main's (aef2186f). No
@@ -485,3 +486,169 @@ first time whether the processor's file is the card's on these stacks (the beetl
   not compared value by value with my replay.
 - The recipe route of `whole.py` on the real recipes. I read it, and used a recipe of my own on made
   stacks.
+
+## Step 3: the form of round 4 in the engine
+
+**Yes: step 3 may go to main behind its switch. Yes: the fix of the fault, `8a9f3ce07`, may go to main
+as it is, alone or with the rest.** Nothing in the code has to change before either. Two sentences of
+the record are too wide, and one line of `whole.py looks` can only ever say one thing; both are below,
+and neither holds the merge.
+
+> Independent review of `d45fa8726..80087f517` on `impl/qf-pitfit`, 2026-12-25. Program: the author's
+> `strehl-s3.exe` (SHA-256 `5a1dc208`, calls itself `8a9f3ce07669`), against main's (`39a6f7324a6d`) and
+> the one of step 2. No build of the engine, no whole render of a real stack, no fold on the card, no
+> timing. Folds of the scarab's window and all renders of made stacks are my own, on copies; the
+> beetle's folds are the author's files. Scripts and logs: `reviews/qf-pitfit/step3/`.
+
+### What should change, and when
+
+1. **Before the first two real renders are compared** (script, a few lines): `whole.py looks` can never
+   say that two renders had one look. It compares the `gamut` and `glint layer` lines as text, and those
+   hold counts and limits measured on the light, which differ between any two pictures. On the made
+   stack it said DIFFERENT although the tone was the same figure for figure and the gamut's knee was off
+   in both. It should judge by what is applied: black and white point within a tolerance, the ground key
+   on or off, the knee on or off. Until then read its lines and not its last sentence.
+2. **In the record**, "the card's fold does not pass there": true only while the card also prepares the
+   planes. With `STREHL_GPU_PREP=off`, or where the card is refused the preparation (defect correction,
+   lateral colour by component, a self-built flat field, another resampler), planes are prepared on the
+   processor by the same loop, and the fault can come (READ in the code). That is one more reason for
+   the fix, and none against it.
+3. **In the line of the test**: 99 % within 0.01 DN cannot tell the two noises apart on the beetle. Two
+   lines that can, on both windows I tried: no value over 1 DN off, and the mask within 0.0001 at 99 %.
+   Figures under answer 2.
+4. **Small, any time**: a window's `fold.json` does not say which camera `--camera` named. A wrong ISO
+   is accepted and shows only as `noise_as_the_model` near 0. And `switches.toml` still owes "an
+   independent review of its last change (round 4)" and names round 3 as its source. That review is on
+   main now.
+
+### 1. The fault's fix: right, the least one, and no byte can move
+
+- **The cause is right.** READ: `values` held a `RefCell` borrow of its thread's buffers while it ran
+  five rayon loops (the warp, the planes, the luma, the energies, the tiles). The planes of a batch are
+  themselves items of a rayon loop (`prepare_batch`). A thread that waits in an inner loop may take the
+  next plane from the outer one, and borrow again.
+- **It happens.** MEASURED on that shape alone, without the engine (`step3/nested.rs`: 24 frames in a
+  loop, each with inner loops over its thread's buffers, linked to the lane's own rayon): with the
+  borrow 299 of 300 rounds ended in "RefCell already borrowed"; with the buffers taken 0 of 300, and
+  every value the same as frame by frame alone.
+- **I did not see it in the engine.** Main's program, unset, on the made stack with three exposures, 15
+  renders each with 2, 4 and 16 workers: 45 went well, all with one master. So the author's "one in
+  about fifteen" is not a rate to count on. It is rare there, and possible.
+- **The mend is the least one.** The buffers are taken and put back: one function, one call changed. An
+  error inside still puts them back, for the closure returns it as a value. A panic leaves empty ones,
+  which is what a new thread has.
+- **No byte can move** (ARGUED, then MEASURED). Where nothing nests, the closure gets the very buffers
+  it got before. Where it nests, main ended the program, so there is no older result to differ from; the
+  inner measurement gets empty buffers, as the first one on any thread does. Every field that carries
+  meaning is set at the start of `values`, as before. Unset with this program is main's, answer 5.
+- **No time that matters** (ARGUED, not timed): two moves of a small struct for each plane, and only
+  while the restoration's plan is measured on the processor. An empty `WarpScratch` allocates nothing.
+  In a nested case the inner plane's buffers are let go again.
+- **The test fails without the mend.** MEASURED: the author's test over a body with main's `borrow_mut`
+  panics with the same words; over the mend it passes. It tests `with_buffers`, not `values`. If
+  somebody borrows in `values` again, no test will say so. That is acceptable, for the comment stands on
+  the function.
+- **Nowhere else.** READ, every `thread_local!` and `RefCell` of the command line program, the core, the
+  card's crate and the codec. `align_cmd.rs` (`GATHER_BAND_BUFS`), `follow-smear.rs` (`SCRATCH`),
+  `cfa.rs` (`ROWS`, `V2`) and `merge_cmd.rs` (`BUF`) borrow inside one band, tile, chunk or file, and
+  nothing in those bodies starts a parallel loop. `cfa.rs` (`RESIDENT`) already takes and puts back, the
+  same cure. The rest are set by one thread or are for tests. Locks (`Mutex`) held over a loop are
+  another kind of fault, and I did not go through them all.
+- It touches one file, which main has not changed since. The whole branch merges into `8662729ab`
+  without a conflict (`git merge-tree`).
+
+### 2. The engine is my form of round 4
+
+`spec6.py`, `last6.py`, `cmp6.py`: the form as I wrote it from the page for the review of round 4, in 64
+bits, before any engine had it. New here is only that the noise is a parameter. The author's `form4.py`
+starts from another script of mine, with the four changes put in by the author; so this is the more
+independent of the two. MEASURED, 300 px inside the cut edges:
+
+| Mine against | scarab, 99 % within | farthest | mask, 99 % | beetle, 99 % within | farthest | mask, 99 % |
+| --- | --- | --- | --- | --- | --- | --- |
+| **the form, the camera's model** | **0.0006 DN** | 0.07 | 0.00000 | **0.0004 DN** | 0.03 | 0.00000 |
+| `hand-noise`, 1.8 + 0.4 v | 0.0006 | 0.07 | 0.00000 | 0.0004 | 0.03 | 0.00000 |
+| `once`, C taken once | 0.0006 | 0.10 | 0.00000 | 0.0004 | 0.03 | 0.00000 |
+| step 2's program: must fail | 215 | 109,828 | 0.45 | 51 | 34,508 | 0.11 |
+| the two noises swapped: must fail | **0.019** | 49 | 0.0003 | **0.0019, passes** | 7.4 | 0.0004 |
+| mine without A | 0.11 | 122 | 0.016 | 0.030 | 99 | 0.003 |
+| mine without B | 23 | 109,428 | 0.44 | 0.16 | 34,555 | 0.03 |
+| mine with C once | 68 | 13,365 | 0.04 | 22 | 3,726 | 0.02 |
+| mine without D's factor | 62 | 38,668 | 0.11 | 2.2 | 16,986 | 0.01 |
+
+- Each of the four changes is in the engine, for the line fails without any one of them, on both
+  windows.
+- The author's figures (0.0005, 0.0004) and the admitted limit are confirmed: the 0.01 DN line cannot
+  tell the two noises on the beetle. The reason is that they hardly differ there: over 0.05 DN on 0.02 %
+  of the values (0.51 % on the scarab). The farthest value and the mask do tell them.
+
+### 3. D in the engine: the engine's own variance, in both routes
+
+- READ: `Seen::note` gives `Extremes::see` the luma and the variance of the same prepared plane that has
+  just been folded, `p.var`. That is what the merge weighs with, after a rebuilt group's factor and
+  after a fused short exposure's share. The model that divides it is the merge's own `noise`.
+- MEASURED: from the variances kept in the window I get what `fold.json` says: 96.90 % of the scarab's
+  darkest and brightest places within 1 % of the model, least 0.988; 98.2 % and 0.888 on the beetle. On
+  the scarab 1 % of the places are over 83 times the model, at most 6,527. **These are the fused ones,
+  and they are in the engine's mask**: without the factor the light is 62 DN off at 99 %.
+- MEASURED in a whole render: on the made stack with a third exposure 81.9 % have the plain noise. The
+  render's place, folded again from the kept planes, is the render to the bit, 368,640 values.
+- **Memory** (READ and DERIVED): 16 bytes a site from the start of the first read, and only when the
+  switch is on; it lives beside the first read's sums. At the hand-over it becomes 8 bytes, with 1 more
+  for the clamp's map. For 15.05 M sites that is 0.24 GB in the first read and 0.14 in the second, whose
+  sums are 5.1 GB in place of 5.0 by the count in `fold.json`. The peaks I derived for step 2 stand
+  (30.5 GB for the scarab, 37 to 40 for the beetle): the first read stays the higher one. Peak of my
+  fold of the scarab's window: 1.75 GB.
+
+### 4. What I had asked after step 2: all there
+
+| Asked | Found |
+| --- | --- |
+| start lines for the memory | 45 GB (scarab), 50 GB (beetle) and 40 GB of commit room, asked before the ticket, and the free memory again at the head of the queue (READ). I ran the wait by itself with made numbers (`t-wait.py`): it names the one that is short, or both, and lets go only when both are there |
+| planes noted against planes merged | an assert in `PitRead`, with a test |
+| a short exposure that goes between the reads | MEASURED, six cases (`t-break3.py`). A shot of 1/30 s of the plane 4, one of plane 22, a shot of 1/3 s of plane 10: each time the render stops and names plane and file. A shot put in another's place: "came out otherwise". A base shot gone: the reader names the file. Nothing is left but the record of the groups |
+| light of a third exposure through both reads | MEASURED: 23 of 23 planes the same in every bit; place and render equal to the bit |
+| `whole.py window` with an arm that must fail | MEASURED on a kept place of my own render: the form 0 of 368,640 values off; without it 266,044 off, by up to 22,750 DN; the mask at work on 38 %. It exits 1 with a plain sentence where no place is kept |
+| `looks` | works, but for its last sentence: point 1 above. With one render missing it says so |
+
+One thing beside the lane, which is main's: a short shot that goes away **before** its plane is first
+read is left out, and the log does not say so. Both reads then agree and the render ends well (MEASURED,
+one made stack).
+
+### 5. Unset is main, with the final program
+
+MEASURED. The scarab's window: `4cf6c546` with no switch, `cc9cb51a` with the haze rule, both main's;
+the form `2c4d5d02`, the author's hash. Two made stacks, three exposures and plain, each by the recipe's
+switches and with the lateral colour's preview: master, picture and the record of the groups are main's
+in all four pairs, but for the build's name in the picture's file. By a recipe file (the stack with
+three exposures): the same master as by the switches. With the form both differ, as they must, and the
+preview is read once.
+
+An older window without `--camera` is refused with a sentence that says what to do; `ILCE-7CR` without
+an ISO too.
+
+### 6. The clamp's figure is mine, with a better spread
+
+MEASURED on my own form, green, where the form acts by over a half and the least plane is over 40 DN:
+
+| Under the least plane by over six spreads | scarab, now (today) | beetle, now (today) |
+| --- | --- | --- |
+| as I had it: spread by hand, 300 px off the edges | 12.5 % (46.0) | 4.2 % (23.1) |
+| spread with the plane's own noise, 300 px off the edges | **12.4 % (45.9)** | **4.2 % (23.1)** |
+| the same over the whole window | 11.63 % (43.47) | 4.28 % (20.99) |
+| what the engine tells (`written_by_clamp`) | 11.63 % (43.47) | 4.28 % (20.99) |
+
+So 12.4 against my 12.5 is the noise of the plane in place of the hand's line, which is the better
+measure. The figure in `fold.json` and in `<master>.pits.json` has no edge cut off, so it is not the one
+in the record's table. The dragonfly's 15.9 % I did not repeat.
+
+### What I did not check in step 3
+
+- A whole render of a real stack, the restoration filter on this light, any fold on the card, any time.
+- The dragonfly and the planted windows, the reviewers' lines run again on the engine's folds
+  (`judge4.sh`, `lines4.sh`), the blind sheet, the crops by eye. The engine's light is my form's to
+  0.0006 DN, so what I said of round 4's looks holds for it.
+- The lane's test suites: I ran its programs, not `cargo test`. The new test of the fault I ran by hand,
+  outside the crate.
+- `whole.py --check` and the real recipes, for they look up the owner's stacks. I read that part.
+- The fault inside the engine itself: I have the shape alone, and 45 renders in which it did not come.
