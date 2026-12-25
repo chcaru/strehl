@@ -1344,11 +1344,16 @@ impl EditorState {
 
     /// No export from here of a picture that carries marks: the record beside it
     /// says them. The master of an earlier merge is asked for its own, and the
-    /// history is too: a render may have written over the record since.
+    /// history is too: a render may have written over the record since. Nor of one
+    /// whose layer has no pixels: the asker hears it at once, not from the job.
     pub(crate) fn refuse_without_marks(&self) -> anyhow::Result<()> {
         let Some(photo) = &self.path else {
             return Ok(());
         };
+        if let Some(loaded) = &self.loaded {
+            let size = [loaded.image.width, loaded.image.height];
+            self.recipe.refuse_without_layers(size)?;
+        }
         let source = self.loaded.as_ref().map(|loaded| &loaded.source);
         let earlier = source
             .filter(|file| self.history.on && *file != photo && !file.ends_with("master.tiff"));

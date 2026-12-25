@@ -210,10 +210,7 @@ fn a_layer_whose_pixels_are_gone_is_said_and_stops_the_export() {
         );
         let path = photo.dir.path().join("exports/none.png");
         let failed = app.editor.export_with_settings(path.clone(), png());
-        if failed.is_ok() {
-            settle(&mut app, &ctx);
-        }
-        let error = app.editor.error.clone().unwrap_or_default();
+        let error = failed.unwrap_err().to_string();
         assert!(
             !path.exists() && error.contains("cannot be shown"),
             "{error}"

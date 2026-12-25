@@ -292,7 +292,7 @@ fn the_person_leaves_while_a_command_waits() {
     let mut app = photo.open_with_history(&ctx);
     hand(&mut app, &ctx, Contrast, 3.0);
     let lock = held(&photo, Duration::from_secs(2));
-    let mut adjustments = app.editor.recipe.global.clone();
+    let mut adjustments = app.editor.recipe.global;
     adjustments.tint = 9.0;
     let set = C::SetAdjustments {
         adjustments,
@@ -327,7 +327,7 @@ fn a_command_that_was_told_busy_is_not_done_twice() {
     let (photo, ctx) = (Photo::new(), egui::Context::default());
     let mut app = photo.open_with_history(&ctx);
     let set = |app: &mut StrehlApp, tint: f32| {
-        let mut adjustments = app.editor.recipe.global.clone();
+        let mut adjustments = app.editor.recipe.global;
         adjustments.tint = tint;
         let set = C::SetAdjustments {
             adjustments,

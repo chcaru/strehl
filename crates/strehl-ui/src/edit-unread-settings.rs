@@ -192,7 +192,10 @@ fn parse(bytes: &[u8]) -> SavedSettings {
         return SavedSettings::Unread("it holds nothing but zeros".into());
     }
     // Whole JSON is not a broken file: it holds what this build does not know.
-    let reads = strehl_edit::SETTINGS_WITH_LAYERS;
+    let reads = match super::history::switched_on() {
+        true => strehl_edit::SETTINGS_WITH_LAYERS,
+        false => DevelopmentRecipe::default().version,
+    };
     SavedSettings::Unread(match serde_json::from_slice::<serde_json::Value>(bytes) {
         Ok(value) => match value.get("version").and_then(serde_json::Value::as_u64) {
             Some(number) if number > u64::from(reads) => format!(
