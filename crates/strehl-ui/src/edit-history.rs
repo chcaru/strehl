@@ -847,6 +847,8 @@ struct Open {
     told: Receiver<(u64, Told)>,
     asked: u64,
     answered: u64,
+    /// The last number before this photograph's first.
+    before: u64,
     /// Steps of the person's that were asked for since `stand`.
     own: bool,
     stand: Option<Arc<Stand>>,
@@ -862,6 +864,8 @@ pub(crate) struct HistoryLink {
     /// The setting, as it was when the desktop started.
     pub on: bool,
     open: Option<Open>,
+    /// The number of the last ask, of this photograph or of one before it.
+    asked: u64,
     /// Why the open photograph's history is not used, or what the last ask came
     /// to, in words for Develop.
     pub why_not: Option<String>,
@@ -899,6 +903,7 @@ impl HistoryLink {
             signer: self.signer.clone(),
             leaving: std::mem::take(&mut self.leaving),
             belongs: std::mem::take(&mut self.belongs),
+            asked: self.asked,
             ..Self::default()
         }
     }
@@ -925,7 +930,7 @@ impl HistoryLink {
     /// How many asks were made: a later look at [`Self::answer`] names those
     /// after it.
     pub(crate) fn asked(&self) -> u64 {
-        self.open.as_ref().map_or(0, |o| o.asked)
+        self.asked
     }
 
     /// Something of an agent's or of another program's stands, and is not shown.
@@ -947,9 +952,17 @@ impl HistoryLink {
     /// What came of the asks after `from`, up to `to`; `None` while that is not
     /// known, or not shown though no hand is at a slider.
     pub(crate) fn answer(&self, from: u64, to: u64, busy: bool) -> Option<Result<(), String>> {
-        let Some(open) = &self.open else {
-            let why = self.why_not.as_deref().unwrap_or("the photograph was left");
-            return Some(Err(format!("Nothing was changed: {why}")));
+        let open = match (&self.open, &self.why_not) {
+            (Some(open), _) if to > open.before => open,
+            (None, Some(why)) => return Some(Err(format!("Nothing was changed: {why}"))),
+            // Its thread still does what was asked.
+            _ => {
+                return Some(Err(
+                    "The photograph was left before this was answered. The step may still be \
+                     written: look at its history when it is open again"
+                        .into(),
+                ));
+            }
         };
         if open.answered < to || (open.fresh && open.answered == open.asked && !busy) {
             return None;
@@ -1029,6 +1042,7 @@ impl HistoryLink {
             // The thread has ended; why was told, or it is told now.
             open.asked -= 1;
         }
+        self.asked = open.asked;
     }
 
     pub(super) fn step(&mut self, after: &DevelopmentRecipe, name: &str) {
@@ -1116,7 +1130,7 @@ impl HistoryLink {
             save,
             tell,
             repaint: Arc::clone(&repaint),
-            answered: 0,
+            answered: self.asked,
             agents: Vec::new(),
             unheard: Default::default(),
             lost: false,
@@ -1132,8 +1146,9 @@ impl HistoryLink {
                     ended,
                     ask,
                     told,
-                    asked: 0,
-                    answered: 0,
+                    asked: self.asked,
+                    answered: self.asked,
+                    before: self.asked,
                     own: false,
                     stand,
                     fresh: false,

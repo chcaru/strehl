@@ -283,3 +283,40 @@ fn left_under_a_lock_that_outlasts_the_wait_and_back_later() {
     quiet(&mut app, &ctx);
     assert_eq!(app.editor.recipe.global.exposure, -0.5, "the edit is lost");
 }
+
+/// An agent's command is under way, and the person goes to another photograph. What is the agent told?
+#[test]
+fn the_person_leaves_while_a_command_waits() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let other = Photo::new();
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Contrast, 3.0);
+    let lock = held(&photo, Duration::from_secs(2));
+    let mut adjustments = app.editor.recipe.global.clone();
+    adjustments.tint = 9.0;
+    let set = C::SetAdjustments {
+        adjustments,
+        region_id: None,
+    };
+    app.editor.history.signer = app.agent_signs(&set, Some("agent r".into()), None).ok();
+    let from = app.editor.history.asked();
+    app.apply_agent_command(set).unwrap();
+    let asks = app.waits_for_the_history(from).unwrap();
+    app.image_path = Some(other.path.clone());
+    app.result = Some(other.path.clone());
+    app.editor.open(other.path.clone());
+    let told = app.answered_by_the_history(asks, Instant::now());
+    frames(&mut app, &ctx, Duration::from_secs(10), |a| {
+        a.editor.loaded.is_some()
+    });
+    let later = app.answered_by_the_history(asks, Instant::now());
+    lock.join().unwrap();
+    std::thread::sleep(Duration::from_secs(1));
+    let tint = photo.history().settings(0).unwrap().global.tint;
+    assert_eq!(tint, 9.0, "its thread does what was asked");
+    // At once, and also when another photograph's history is open.
+    for told in [told, later] {
+        let told = told.expect("an answer").unwrap_err();
+        assert!(told.contains("may still be written"), "{told}");
+    }
+}
