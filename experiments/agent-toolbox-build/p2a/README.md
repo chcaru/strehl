@@ -72,7 +72,8 @@ line, and `prev`, the `check` of the line before. It is added under a lock, afte
 ```
 `check` is the first 8 bytes of the SHA-256, in hex, of the line's text up to `,"check"`. The first line has no
 `prev`. **Whoever says which line they saw, or worked from (`seen`, `from`), gives that line's check along.** Numbers
-are used again when lines are gone from the end. If another line stands there, or none, the call is refused.
+are used again when lines are gone from the end. A number alone is refused, always; so is one under which another line
+stands, or none; and so is an agent's step through the program that names no line at all.
 
 - **A step says what it changed, not what the settings were.** `changes` name a place in the settings, what stood
   there and what stands there now. A region goes by its id; a heal, a dot and a treatment get a key in the
@@ -149,8 +150,8 @@ dependency was taken.
 MEASURED, on made photographs in scratch folders, with a debug build:
 
 ```
-cargo test --locked --jobs 6 -p strehl-edit -- --test-threads 6      exit 0, 368 passed, 5 ignored
-BENCH_HISTORY=<strehl-history> python scripts/test-history.py        exit 0, 25 tests
+cargo test --locked --jobs 6 -p strehl-edit -- --test-threads 6      exit 0, 377 passed, 5 ignored
+BENCH_HISTORY=<strehl-history> python scripts/test-history.py        exit 0, 27 tests
 cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings; cargo fmt -p strehl-edit -- --check   exit 0
 ```
 
@@ -187,10 +188,12 @@ cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings; car
   lines cut off at the very end, and a hand that works out the checks again. It is no lock. Whoever saw a line that was
   cut off is refused at their next call (section 10, B).
 - **What a torn write looks like.** A line and its line end are written in one go and flushed to the disk before its
-  author is answered (VERIFIED in the code; that the drive keeps its word is UNVERIFIED). So a power cut leaves at most
-  a last line *without* a line end, of which nobody was told. It is left out, the foot of `S.history()` says so, and the
-  next line bears its number. A last line that does not read and *has* its line end was spoilt later: it is damaged, and
-  the history is shut like with any other. If a hand takes the line end away as well, nobody can tell the two apart.
+  author is answered (VERIFIED in the code; that the drive keeps its word is UNVERIFIED). So a power cut leaves a *file*
+  without a line end at its end, and in it the beginning of a line that ends in no check, of which nobody was told. It
+  is left out, the foot of `S.history()` says so, and the next line bears its number, also if that write is cut off in
+  turn. A last line that does not read is damaged, and shuts the history, if the file has its line end *or* the line
+  ends in a check, fitting or not: then it was written whole and spoilt later. Only if a hand spoils the check and takes
+  the line end away as well can nobody tell the two apart.
 - **One pass line needs its sentence.** A step of a slider says *exposure to -0.34*, not *0.06 more*. With step 1 off,
   a later step on the same slider still gives its own value. Check 4 holds the first of the twelve to that.
 
@@ -247,7 +250,9 @@ while it still saved, the script gave up, and that desktop stayed open for some 
    first change begins one from the settings as they were before it. One that is `read_only` cannot be read whole or may
    be another photograph's: show the settings file and its sentence, and add nothing. `noticed` is said and stops nothing.
    **From the first day, keep the number and the `check` of the last line shown, and give both along** with every step
-   and undo (`seen`, `seen_check`, `from`, `from_check`). Refused with `LookAgain`: open it again and show it.
+   and undo (`seen`, `seen_check`, `from`, `from_check`), without exception. In Rust a call that names no line still
+   means "I have just read all of it", which the desktop, open for hours, never has. Refused with `LookAgain`: open it
+   again and show it.
 2. Each committed edit (a whole drag) is one `step` by the person. An agent's command is one by its author, so
    `AgentCommand` needs an `author`, and a `why`.
 3. Ctrl+Z is `undo(person)`, Ctrl+Y `redo(person, 0)`. Both stay enabled by what the history can do, not by a list
@@ -312,7 +317,7 @@ got a name for clippy; nothing else in the tests is changed.
 
 - **4,000 damaged files** (bytes, pieces, lines, numbers; two sorts of them with the checks made to fit again): no
   panic, no file written over, and none that differs passed over in silence, but for lines cut off whole at the end
-  and checks made to fit (MEASURED). 2,186 could not be read whole, 1,566 had a hand in them.
+  and checks made to fit (MEASURED). 2,234 could not be read whole, 1,545 had a hand in them.
 - **Ten times the lines cost 8.6 times the look** at the list behind `S.history()`, 1,000 against 10,000 lines in a debug
   build, where it was 54 times; opening costs 9 times (MEASURED, for the growth only).
 - **A history without a photograph beside it**, as the bench's own folders have, is known by its place. If that folder
@@ -336,12 +341,33 @@ that clippy asks for: 9 passed and 2 failed on what it read, all 11 pass now (ME
   since then, or the file was put back from a copy. Nothing was done. Look at the history again, and go on from what
   stands there.* The bench adds *S.history() shows it*, and is refused until that was called. Its session keeps number
   and check; an agent types neither.
-- **A number without its check** is not refused. It is believed up to the author's own last line in the file, and all
-  that others did after that counts as not seen: the person's word stands, and the step waits. The review's test of B
-  gives a bare number, and passes by this.
 - `S.steps()` warns of a changed or damaged history, and `offered(S)` still does so after it.
 - A photograph that was rendered again is *not the file that this history was written for*, no more *another
   photograph's*; a history that was begun before its photograph came says that.
 
-**Not adopted, and why.** Nothing of the seven, nor of A and B. A person's step that moves a held place is not told so: it belongs on
+### The third look
+
+Two edits more. Its nine tests are [`tests/breaking-orders-3.rs`](../../../crates/strehl-edit/tests/breaking-orders-3.rs),
+unchanged: 4 passed and 5 failed on what it read, all 9 pass now (MEASURED).
+
+- **C. A bare number is a door.** I had let a number without its check count up to its author's own last line. In the
+  reviewer's words: "the names that Strehl gives come again with the numbers. 'Agent 1' writes three steps, the end goes,
+  the person sets exposure 0.5, a new agent is named 'agent 1' too and makes a step. The first one's bare 3 then counts
+  up to that step: exposure is 0 again, `unseen` empty." And it wrongs the honest: "a bare number after a person's step
+  that was seen sets the agent's step aside, 'after you last looked', which is false." So it is refused outright, and an
+  agent's step through the program that names no line is refused too. More than one author will not do as the rule, since
+  two agents can carry one name. The refusal: *Give the number of the last line you saw and its check, both: seen and
+  seen_check, and for the settings that a step was made from, from and from_check. A number alone may be another line's
+  by now. Every answer of strehl-history has the two, as last and check; the call "report" gives them and writes nothing.
+  Nothing was done.* Tests: `third_b1` to `third_b4`, and mine `a_number_that_was_used_again_is_refused`.
+- **It was also why `two_hands_at_once_lose_nothing` failed under load** (4 of 288 runs with 24 copies at once, by the
+  reviewer): one hand opened the file after the other's first step, and its honest step was set aside. After C it passed
+  336 of 336 runs, 24 copies at once (MEASURED).
+- **D. A last line that ends in its check was written whole**, and what counts is the line end of the file (section 5).
+  Tests: `third_a1` to `third_a5`, and mine `a_damaged_line_costs_itself_and_nothing_is_offered`.
+- **What the older tests paid:** the check beside the number, and nothing else, in four of the reviewer's (`order_08`,
+  `model_an_undo_by_the_person_is_a_word_too`, `model_a_cut_between_a_step_and_its_setting_aside`, `again_2`) and five of
+  mine. `round-trip.py` gives it too; it was not run again.
+
+**Not adopted, and why.** Nothing of the seven, nor of A to D. A person's step that moves a held place is not told so: it belongs on
 the screen, part b. An agent's own word on the reach and the marks of a step of another kind is still believed.

@@ -6,6 +6,8 @@
 //! One word was changed since. A line edited by hand is noticed and said, and
 //! does not close the history (the root's ruling), so
 //! `file_last_line_edited_then_another_line` asks for either.
+//! Three tests give a line's check beside its number, since a number alone is
+//! refused.
 use serde_json::json;
 use std::path::{Path, PathBuf};
 use strehl_edit::history::{Author, Done, History, Other, Place, Say, Take, settings_from};
