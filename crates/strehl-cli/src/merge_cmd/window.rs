@@ -600,12 +600,21 @@ enum LeaveOut {
 enum Pits {
     #[value(skip)]
     AsAsked,
-    /// Its sums in 64 bits.
+    /// Its sums in 64 bits. A plane's factor stays in 32, as the form has it, so
+    /// this says nothing of a factor too small for them.
     #[value(name = "sums-64")]
     Sums64,
     /// Each plane let in by the evidence and the light of the plane
     /// [`PLACEBO_ON`] on: it must mend nothing.
     Placebo,
+}
+
+impl Pits {
+    /// The hidden check that a fold ran in place of the form, by its word.
+    fn check(self) -> Option<String> {
+        let word = clap::ValueEnum::to_possible_value(&self)?;
+        Some(word.get_name().to_owned())
+    }
 }
 
 /// The step of the placebo that the review of the form ran in its replay.
@@ -1130,6 +1139,7 @@ impl Kept {
         }
         let done = again.finish();
         let told = Mended {
+            check: pits.check(),
             mask: done.mask,
             held,
             seconds: started.elapsed().as_secs_f64(),
@@ -1153,6 +1163,8 @@ fn plane_in<'a>(p: &'a FramePrep, planes: &'a [&'a [f32]]) -> PlaneIn<'a> {
 
 /// What the second read says of itself.
 struct Mended {
+    /// The hidden check it is, or `None` for the form itself.
+    check: Option<String>,
     /// Where its fine sizes stand in the picture, 0 to 1.
     mask: Vec<f32>,
     /// Bytes it held beside the scratch of one plane.
@@ -1204,6 +1216,7 @@ impl Folded {
             "winner": self.watch.is_some(),
         });
         if let Some(Mended {
+            check,
             mask,
             held,
             seconds,
@@ -1215,6 +1228,7 @@ impl Folded {
                 over as f64 / mask.len() as f64
             };
             said["pits"] = json!({
+                "check": check,
                 "acts": share(0.0),
                 "acts_wholly": share(0.99),
                 "held_bytes": held,
@@ -1351,6 +1365,9 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         doc["differ"] = json!({"values": differ, "of": of, "most_dn": most, "first": first});
     }
     std::fs::write(args.out.join("fold.json"), serde_json::to_vec_pretty(&doc)?)?;
+    if let Some(check) = pits.and_then(Pits::check) {
+        eprintln!("A CHECK         : --pits-check {check}. This light is not the form's");
+    }
     Ok(())
 }
 

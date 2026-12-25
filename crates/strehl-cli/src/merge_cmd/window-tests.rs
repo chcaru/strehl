@@ -386,3 +386,32 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     assert!(off > 5.0 * near.max(0.2), "{off} DN against {near} DN");
     std::fs::remove_dir_all(kept.parent().unwrap()).unwrap();
 }
+
+/// A fold that ran a hidden check says which, so that a control is never taken for
+/// the form; the form's own fold names none.
+#[test]
+fn a_fold_names_its_hidden_check() {
+    let dir = std::env::temp_dir().join(format!("strehl-check-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let told = |pits: Pits| {
+        let folded = Folded {
+            light: vec![vec![1.0; 4]],
+            blends: Vec::new(),
+            sizes: Vec::new(),
+            watch: None,
+            mended: Some(Mended {
+                check: pits.check(),
+                mask: vec![0.0, 0.5, 1.0, 1.0],
+                held: 0,
+                seconds: 0.0,
+            }),
+            seconds: 0.0,
+            reading: 0.0,
+        };
+        folded.write(&dir, "processor").unwrap()["pits"]["check"].clone()
+    };
+    assert_eq!(told(Pits::AsAsked), Value::Null);
+    assert_eq!(told(Pits::Placebo), "placebo");
+    assert_eq!(told(Pits::Sums64), "sums-64");
+    std::fs::remove_dir_all(dir).unwrap();
+}
