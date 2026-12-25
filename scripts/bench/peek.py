@@ -34,6 +34,7 @@ ENOUGH = 1.4e-3                 # and of this share of the longer side squared: 
 SHORT = 0.4                     # a part shorter than this share of its partner is told as broken off or hidden
 RUNS_OUT = 0.38                 # a part fades away when its last stretch keeps less than this of the detail that the rest has,
 STANDS_OFF = 0.7                # unless its end stands off by this share of the ground's light, three quarters of a stop,
+BRIGHT = 0.5                    # is so bright beside the rest of the part,
 EDGE = 0.15                     # and just beyond it less than this of its light is left
 EDGELESS = 5                    # a broad part's rim has no edge in any shot under so much detail, the ground's noise being 1,
 SOFT = 0.35                     # and under this share of what lies deeper in,
@@ -400,7 +401,7 @@ def _running_out(detail, lum, m, limbs, n, cell):
             there = np.median(run[1:5, 1])
             past = (away >= 3 * v) & (away < 6 * v) & (np.hypot(i - y, j - x) < 13 * v)
             past = np.sort(lum[shot[y, x]][past] / np.maximum(beside[shot[y, x]][past], .1) - 1)[-8:]
-            if there > STANDS_OFF and past.size and past.mean() < EDGE * there:
+            if there > max(STANDS_OFF, BRIGHT * np.percentile(run[3:, 1], 80)) and past.size and past.mean() < EDGE * there:
                 continue
             long = next((k for k, v in enumerate(run[:, 0]) if v > .6 * rest), len(run)) * step
             out.append((*_xy((y, x), cell), int(long * cell), stops(np.median(run[:5, 1]))))
