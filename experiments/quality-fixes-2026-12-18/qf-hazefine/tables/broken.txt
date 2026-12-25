@@ -1,0 +1,4 @@
+the copy of level 1 reads one place late      REFUSED | ['the device folds the rule as the CPU does: "12 planes 161x161, contrast floor: the first half under the rule of relative evidence differs from the CPU\'s"']
+every part is joined to the first places      REFUSED | ['the device folds the rule as the CPU does: "12 planes 161x161, contrast floor: the whole under the rule of relative evidence differs from the CPU\'s"']
+the last part is left out                     REFUSED | ['the device folds the rule as the CPU does: "12 planes 161x161, contrast floor: the whole under the rule of relative evidence differs from the CPU\'s"']
+the other half is read as one run             REFUSED | ['the device folds the rule as the CPU does: "12 planes 161x161, contrast floor: the whole under the rule of relative evidence differs from the CPU\'s"']

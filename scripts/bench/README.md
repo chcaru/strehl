@@ -1,6 +1,12 @@
 # The bench: open one place, merge it again
 
-A prototype: names and calls may still change.
+**Begin with `python scripts/bench`, typed in the repository's folder:** every call on one screen, a page for
+each, and an answer to a wish in your own words. This page says how far a window is to be trusted.
+
+A prototype: names and calls may still change. Once in each shell, `BENCH_PROGRAM` names a strehl built from
+this source (`cargo build --locked --release -p strehl-cli --bin strehl` puts it in `target/release`; it needs NASM,
+and in a sparse checkout first `git sparse-checkout add third-party experiments/native-gpu-gather`), and
+`BENCH_STORE` a folder that exists, with about 7 GB of room a place. Nobody deletes windows.
 
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own
@@ -65,14 +71,25 @@ again at once by program, stack, place, switches and map. A new build of the pro
 window another build filled is refused, unless `fold(w, filled_by=w.build)` asks for it by name, for a
 look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
-the card or many cores: follow the machine's own rules about sharing it.
+the card or many cores.
+
+**The lock is yours to take.** No call here takes the PC's lock but `render.held`. On a shared machine put every
+call that folds into it: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`, and a `window`
+that is not kept yet. Put several folds into one hold, and you wait once:
+
+```python
+from bench import render
+with render.held('the pit, four ways'):              # waits for its turn, gives the lock back at the end
+    folds = [fold(w, without=stage) for stage in (None, 'gate', 'pooled', 'clamp')]
+```
 
 **What went another way.** If the engine refused four-shot groups, could not place planes, found no crop that
 every plane covers, gave up short exposures, did not correct the lens's colour, lost the card or folded on
 the processor, the window says so when it is opened, in `print(w)`, in `w.refused` and in `w.why`. It reads
 what the engine says of the merge, not of the small pass before it. It cannot know what the check of a
 capture found (planes that moved, steps of the light), how far off the planes are placed (the engine does
-not measure it when it solves on what is in focus), or what a later step did. `w.worst` is None where the
+not measure it when it solves on what is in focus), or what a later step did, unless that step says that it
+was not applied, as the restoration does where too little is sharp. The window ends before the restoration. `w.worst` is None where the
 window is the whole picture: then nothing was cut off, and nothing is shown.
 
 **`w.why` and the sharp plane.** It compares how much the light changes within 12 pixels, in the direction in

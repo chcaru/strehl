@@ -6,7 +6,7 @@
 //! Neither is there unless asked for, and neither changes a fold that is not
 //! given one.
 
-use super::relative_evidence::{FINEST, Own};
+use super::relative_evidence::Own;
 use super::*;
 use crate::evidence_slots::{self as slots, SLOTS};
 
@@ -21,10 +21,11 @@ pub struct Watch {
     /// The plane with the most weight, -1 where no plane has any.
     winner: Vec<Vec<i32>>,
     sum: Vec<Vec<f64>>,
-    /// By level from [`FINEST`]: every place's greatest evidence of the whole
-    /// stack, from a fold done before. Empty without the rule of relative
+    /// By level from `finest`, where the rule begins: every place's greatest
+    /// evidence of the whole stack, from a fold done before. Empty without the rule of relative
     /// evidence, whose weights are known only after the last plane.
     greatest: Vec<Vec<f32>>,
+    finest: usize,
 }
 
 impl Watch {
@@ -43,6 +44,7 @@ impl Watch {
                 .relative
                 .as_ref()
                 .map_or(Vec::new(), |r| r.greatest().to_vec()),
+            finest: like.relative_evidence_levels().start,
         }
     }
 
@@ -85,7 +87,7 @@ impl Watch {
     }
 
     fn under_rule(&self, k: usize) -> bool {
-        k >= FINEST && k - FINEST < self.greatest.len()
+        k >= self.finest && k - self.finest < self.greatest.len()
     }
 
     /// Level `k`'s weights as the fold uses them, where no rule changes them.
@@ -110,7 +112,7 @@ impl Watch {
         if !self.under_rule(k) {
             return;
         }
-        let greatest = std::mem::take(&mut self.greatest[k - FINEST]);
+        let greatest = std::mem::take(&mut self.greatest[k - self.finest]);
         self.note(k, |j| {
             let Some(gains) = on.rule.gains(greatest[j], gate) else {
                 return w[j];
@@ -118,7 +120,7 @@ impl Watch {
             let e = own.held_against(on.contrast, evidence, j);
             w[j] * kept_share(&gains, greatest[j], e)
         });
-        self.greatest[k - FINEST] = greatest;
+        self.greatest[k - self.finest] = greatest;
     }
 }
 

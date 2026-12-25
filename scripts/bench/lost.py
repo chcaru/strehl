@@ -8,12 +8,7 @@ import numpy as np
 
 from . import RENDER, Window, _environment, _program, _run
 from .detail import band, blur, green, noise_left, picture, sample, save_png, steady
-
-try:
-    from .help import call
-except ImportError:                                     # until step M0 is beside this file
-    def call(f):
-        return f
+from .help import call
 
 ANSWERS = ('in both', 'in the shots only', 'in neither', 'in the master only', 'not still')
 SEEN = 5.0                      # detail stands this many spreads of its own noise over the noise
@@ -30,12 +25,14 @@ def lost(where, at, *, size=200, stack=None, master=None, map=None, switches=Non
     """Lays the sharpest shot beside the master at one place: caught, or lost later?
 
     When: This claw is soft in the picture. Was it ever sharp, or must I shoot it again?
-    Changes: nothing. The shots are read, never written. It never asks.
+    Changes: nothing. The shots are read, never written. Only `.save('file.png')` writes a file, and refuses a name
+        that is taken. It never asks.
     Group: See
     Asked as: sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing
-        detail, gone, claw, hairs vanished, in the shots, caught, captured, shoot it again
+        detail, gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera,
+        shoot it again
     Arguments:
-        where (a window, or a stack's folder): with a window, the master is the merge that it kept.
+        where (a window or a stack's folder): with a window, the master is the merge that it kept.
         at (x, y in pixels of the upright, full-size picture): the middle of the place.
         size (pixels a side): the place that is compared. Small enough to hold one surface.
         stack (a folder): the shots, for a window that was opened by its folder.
@@ -49,7 +46,9 @@ def lost(where, at, *, size=200, stack=None, master=None, map=None, switches=Non
     Example:
         m = made_stack()                                 # a small beetle that a program drew
         w = window(m.stack, at=m.places['mirror'], size=128, store=m.store)
-        lost(w, m.places['mirror'], size=96)             # its words; .save('file.png') draws the four
+        found = lost(w, m.places['mirror'], size=96)
+        print(found)
+        found.light                                      # shot before, sharpest shot, shot after, master
     Gives: an answer that prints itself. `.answer` is one of: in both, in the shots only, in neither,
         in the master only, not still. `.kept` is how much of the shot's fine detail the master has, 1
         for all; `.agree` how alike the two are, 1 for the same; `.control` the same for a blurred
@@ -68,7 +67,7 @@ def lost(where, at, *, size=200, stack=None, master=None, map=None, switches=Non
         tells.
     Not yet:
         stops: `.save('file.png', stops=5)` lifts the four sides alike.
-    Near: window, fold, look
+    Near: window, why, along, fold, look
     """
     if isinstance(at, str):
         raise ValueError(f'lost takes one place, x, y; at={at!r} is not built')
@@ -243,8 +242,16 @@ def _peaks(detail, seen):
 
 
 class Lost:
-    """What `lost` found. Print it. `.arrays` has 'before', 'shot', 'after' and 'master', upright, on
-    the master's grid; `.light` has them side by side, each in its own light at one scale."""
+    """What `lost` found. Print it. `answer` is one of five: in both, in the shots only, in neither, in the
+    master only, not still. `sharpest` is the plane with the most fine detail at the place, `sharp` lists every
+    plane at which it is sharp, `detail[plane]` is how much each has, its own noise taken off, and
+    `beside[plane]` how alike the planes beside the sharpest are to it, where they are sharp too.
+    `kept` is how much of the sharpest shot's fine detail the master has, 1 for all; `agree` how alike the
+    two are, 1 for the same; `control` the same for `blurred`, a plane that is out of focus there.
+    `holes` lists the spots of 24 pixels that the master lost, (x, y, plane, share it has). `unplaced`
+    lists the planes that could not be placed and were not looked at. `at` is the middle of the place,
+    `files[plane]` the shot that was read. `arrays` has 'before', 'shot', 'after' and 'master', upright, on
+    the master's grid."""
 
     def __init__(self, found, planes, shots, master, about, at, camera):
         self.answer, self.kept, self.agree, self.control = (found[k] for k in ('answer', 'kept', 'agree', 'control'))
@@ -265,7 +272,8 @@ class Lost:
 
     @property
     def light(self):
-        """The shot before, the sharpest, the one after, and the master, side by side at one lift."""
+        """The shot before, the sharpest, the one after, and the master, side by side, each lifted to its own brightest
+        light."""
         size = self.arrays['shot'].shape[0]
         level = lambda a: max(float(np.percentile(a, 99)), 1e-9)
         line = np.ones((size, 4, 3), np.float32)

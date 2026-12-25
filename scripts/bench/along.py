@@ -5,13 +5,40 @@
 import numpy as np
 
 from .detail import picture, sample, save_png
+from .help import call
 
 
+@call
 def along(planes, line, *, wide=1, tall=4):
-    """Cuts `planes` (`w.planes`, or any list of arrays [i, j] or [i, j, 3]) along `line`, two points
-    (x, y): addresses in the upright full-size picture for a window's planes, columns and rows for
-    other arrays. A row of the cut is a plane, the first on top; a column is one pixel along the line.
-    `wide` averages so many pixels across the line. `tall` draws each plane so many pixels high."""
+    """Cuts every plane open along one line, and lays the cuts under each other.
+
+    When: Something bright spreads its light through the planes. Show me the stack from the side.
+    Changes: nothing. Only `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.
+    Group: See
+    Asked as: from the side, side view, slice, cross section, profile, cut open, through the focus, depth, spread of light,
+        cone, hourglass, blur of a glint, where does the light come from, which plane is the surface in
+    Arguments:
+        planes (the planes of a window, w.planes, or a list of arrays [i, j] or [i, j, 3]): what is cut.
+        line (two points, [(x, y), (x, y)]): with w.planes, pixels of the full-size picture standing upright; with
+            other arrays, their columns and rows.
+        wide (pixels): so many are averaged across the line.
+        tall (pixels): how high .save draws each plane.
+    Example:
+        m = made_stack()                                 # a small beetle that a program drew
+        x, y = m.places['mirror']                        # a bright mirror beside a pit
+        w = window(m.stack, at=(x, y), size=200, store=m.store)
+        cut = along(w.planes, [(x - 60, y), (x + 60, y)])
+        print(cut)                                       # .save('cut.png') draws it
+        cut.light
+    Gives: a cut. .light[k, q] is the light of plane .numbers[k] at the point .at[q] of the line, a point each pixel; the
+        first plane is the top row. .sharp[q] is the plane whose light changes most along the line near that point.
+        `.save('file.png', stops=1)` draws it, brighter by so many stops, and gives back the file's name.
+    Costs: every plane is read once, one after another. No card.
+    Cannot: follow a bent line, or leave the planes: a line that does is refused, and w.wide.planes reaches further.
+        .sharp is no measure of depth: beside something bright it is the plane of that edge. why(w, x, y) compares
+        planes round one pixel.
+    Near: window, why, lost
+    """
     (x0, y0), (x1, y1) = line
     w = getattr(planes, 'window', None)
     left, top = w.where(0, 0) if w is not None else (0, 0)
@@ -39,7 +66,8 @@ def along(planes, line, *, wide=1, tall=4):
 class Cut:
     """Planes cut open. `light[k, q]` is plane `numbers[k]` at the point `at[q]` (x, y) of the line, a
     number a colour, in the planes' own unit; `sharp[q]` the plane whose light changes most along the
-    line there, which draws the surface. `save('file.png', stops=0)` draws it."""
+    line there, which draws the surface. `save('file.png', stops=0)` draws it, a plane `tall` pixels high.
+    `arrays` holds the same light by name."""
 
     def __init__(self, light, numbers, at, tall):
         self.light, self.numbers, self.at, self.tall = light, numbers, at, tall
@@ -47,12 +75,15 @@ class Cut:
 
     @property
     def sharp(self):
+        """The number of the plane whose light changes most along the line near each point, 4 pixels either way."""
         g = self.light[..., min(1, self.light.shape[2] - 1)]
         step = np.pad(np.abs(np.diff(g, axis=1)), ((0, 0), (4, 5)), 'edge')
         near = np.stack([step[:, q:q + g.shape[1]] for q in range(9)]).mean(0)
         return np.array(self.numbers)[near.argmax(0)]
 
     def save(self, file, stops=0.0):
+        """Draws the cut as a PNG, a plane `tall` pixels high, brighter by `stops`, and gives back the file's
+        name. A file that is there already is refused."""
         colours = self.light if self.light.shape[2] == 3 else self.light[..., 0]
         return save_png(picture(np.repeat(colours, self.tall, 0), stops), file)
 

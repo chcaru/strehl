@@ -1,0 +1,5 @@
+dragonfly: the port on the same path against the program: 7.2914 % of px differ, the most by 6.55 of 255 ; black in one only 48 px
+crossed: the port on the same path against the program: 8.4536 % of px differ, the most by 8.11 of 255 ; black in one only 408 px
+sternocera: the port on the same path against the program: 1.1119 % of px differ, the most by 0.09 of 255 ; black in one only 562 px
+scarab: the port on the same path against the program: 1.0255 % of px differ, the most by 0.06 of 255 ; black in one only 1999 px
+lanternfly: the port on the same path against the program: 0.0168 % of px differ, the most by 0.00 of 255 ; black in one only 8 px
