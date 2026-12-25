@@ -19,6 +19,9 @@ def render(program, stack, fold, switches={}):
         env |= {'STREHL_PIXEL_SHIFT': 'remosaic', 'STREHL_GPU_FOLD': fold, 'LOCALAPPDATA': d, 'STREHL_CACHE_DIR': d + '/cache', 'STREHL_WARPMAP': str(stack / 'map.txt')}
         done = subprocess.run([program, 'stack', str(stack / 'made'), '--merge', 'pyramid', '--srgb', '--out', d + '/photo.tiff', '--linear-master', d + '/master.tiff'], env=env, capture_output=True)
         said = done.stderr.decode('utf-8', 'replace')
+        if done.returncode and 'GPU upload buffer was not re-mapped' in said:     # main's own fault, about one short render in fifteen (qf-joinblack.md)
+            print('   (stopped by the upload buffer; once more)', pathlib.Path(program).name, flush=True)
+            return render(program, stack, fold, switches)
         assert done.returncode == 0, said[-2000:]
         card = [x for x in said.splitlines() if 'GPU' in x or 'device' in x]
         build = subprocess.run([program, '--version'], capture_output=True, text=True).stdout.split('(')[1].split(')')[0].encode()
