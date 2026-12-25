@@ -1,0 +1,180 @@
+"""Slices 3 to 5 in a running desktop of this lane's own build, on a made photograph.
+
+python exercise.py <strehl-ui.exe> <strehl-history.exe> <fresh folder>
+
+Everything lies in the fresh folder: settings, library, catalog, state. Nothing of the owner's is read.
+"""
+import json, os, subprocess, sys, time
+from pathlib import Path
+import numpy as np, tifffile
+
+WT = Path(__file__).resolve().parents[3]
+EXE, HISTORY, OUT = (Path(a).resolve() for a in sys.argv[1:4])
+CTL = WT / 'scripts/strehl-control.py'
+OUT.mkdir(parents=True)
+
+
+def photograph(run):
+    """A made picture: a dark ground, a round body with a grain, six legs."""
+    h, w = 800, 1200
+    y, x = np.mgrid[:h, :w].astype('f4')
+    r = np.hypot((x - 600) / 330, (y - 400) / 210)
+    light = np.clip(1 - r * r, 0, 1) ** .5 * (.75 + .25 * np.sin(x / 9) * np.sin(y / 7))
+    legs = sum(np.exp(-((y - 400 - s * (x - c) * .9) / 6) ** 2) * (np.abs(y - 400) < 350) * (s * (y - 400) * np.sign(x - c) > 0)
+               for c in (400, 600, 800) for s in (-1, 1)) * .25
+    v = np.maximum(light, np.clip(legs, 0, .3) * (r > .95))
+    rgb = np.stack([v * 26000, v * 38000, v * 21000], -1) + 350
+    run.mkdir()
+    tifffile.imwrite(run / 'result.tiff', rgb.clip(0, 65535).astype('u2'), photometric='rgb')
+    (run / 'render.log').write_text('wrote           : result.partial.tiff (1200 x 800, 16-bit RGB, Malvar-He-Cutler demosaic)\n')
+
+
+def env(on):
+    e = {k: v for k, v in os.environ.items() if not k.startswith('STREHL_')}
+    e |= {'LOCALAPPDATA': str(OUT / 'local'), 'APPDATA': str(OUT / 'roaming'), 'STREHL_CACHE_DIR': str(OUT / 'cache'),
+          'TEMP': str(OUT / 'tmp'), 'TMP': str(OUT / 'tmp')}
+    if on:
+        e['STREHL_EDIT_HISTORY'] = 'on'
+    return e
+
+
+for d in ('local', 'roaming', 'cache', 'tmp', 'source', 'library'):
+    (OUT / d).mkdir()
+photograph(OUT / 'run')
+(OUT / 'source' / 'made-1.ARW').write_bytes(b'II*\0' + bytes(4096))   # a name only: nothing decodes it
+RUN = OUT / 'run'
+EDITS, LINES = RUN / 'result.strehl-edits.json', RUN / 'result.strehl-history.jsonl'
+(OUT / 'capture.json').write_text('{}')
+(OUT / 'projects.json').write_text(json.dumps({'layout': {}, 'nodes': [], 'selected': None, 'next_node_id': 1, 'runs': [{
+    'directory': str(RUN), 'source': str(OUT / 'source'), 'output': str(RUN / 'result.tiff'), 'log': str(RUN / 'render.log'),
+    'label': 'A made picture', 'created': 1, 'status': 'Saved', 'frames': 1, 'settings': {}, 'exposure': None,
+    'gate': None, 'workers': 1}]}))
+
+
+class Desk:
+    """One headless desktop, driven through strehl-control.py only."""
+    n = 0
+
+    def __init__(self, on):
+        Desk.n += 1
+        self.pointer, self.env = OUT / f'session-{Desk.n}.json', env(on)
+        self.ctl('launch', '--open-run', RUN, '--catalog', OUT / 'projects.json', '--capture-settings', OUT / 'capture.json',
+                 '--output-dir', OUT / 'library')
+        end = time.time() + 60
+        while True:
+            s = self.snap()
+            if s['photo_ready'] or time.time() > end:
+                break
+            time.sleep(.3)
+        time.sleep(1.5)
+
+    def ctl(self, *a, ok=True):
+        r = subprocess.run([sys.executable, '-I', str(CTL), '--exe', str(EXE), '--session-file', str(self.pointer), *map(str, a)],
+                           capture_output=True, text=True, env=self.env, encoding='utf-8')
+        try:
+            got = json.loads(r.stdout)
+        except ValueError:
+            raise SystemExit(f'{a}: {r.returncode} {r.stdout} {r.stderr}')
+        if ok and r.returncode:
+            raise SystemExit(f'{a}: {got}')
+        return got
+
+    def snap(self):
+        got = self.ctl('snapshot')['data']
+        return got['result'] | {'revision': got['revision']}
+
+    def do(self, operation, author=None, why=None, **fields):
+        ask = {'expected_revision': self.snap()['revision'], 'command': {'operation': operation} | fields}
+        ask |= {k: v for k, v in (('author', author), ('why', why)) if v}
+        path = OUT / 'request.json'
+        path.write_text(json.dumps(ask), encoding='utf-8')
+        return self.ctl('call', '--request', path, ok=False)
+
+    def stop(self):
+        self.ctl('shutdown', ok=False)
+        end = time.time() + 40
+        while self.pointer.exists() and time.time() < end:
+            time.sleep(.2)
+
+
+def bench(call, person=False, **more):
+    got = json.loads(subprocess.run([str(HISTORY), *(['--person'] if person else [])], text=True, capture_output=True,
+                                    encoding='utf-8', input=json.dumps({'call': call, 'edits': str(EDITS)} | more)).stdout)
+    assert 'refused' not in got, got
+    return got
+
+
+def bench_step(person=False, name='', why='', by='bench agent', **sliders):
+    now = bench('begin', person)
+    now['settings']['global'] |= sliders
+    end = {'seen': now['last'], 'seen_check': now['check'], 'from': now['last'], 'from_check': now['check']}
+    return bench('step', person, settings=now['settings'], name=name, why=why, **({} if person else {'by': {'kind': 'agent', 'name': by}}), **end)
+
+
+def say(what, value):
+    print(f'{what}: {value}', flush=True)
+
+
+def shot(name, on, route='develop', script=None):
+    command = [sys.executable, '-I', str(CTL), '--exe', str(EXE), 'screenshot', '--open-run', str(RUN), '--catalog',
+               str(OUT / 'projects.json'), '--capture-settings', str(OUT / 'capture.json'), '--output-dir', str(OUT / 'library'), '--route', route, '--size', '1440x940',
+               '--png', str(OUT / f'{name}.png')]
+    if script:
+        (OUT / f'{name}.script.json').write_text(json.dumps(script))
+        command += ['--input-script', str(OUT / f'{name}.script.json'), '--frame-trace', str(OUT / f'{name}.trace.json')]
+    r = subprocess.run(command, capture_output=True, text=True, env=env(on))
+    say(f'screenshot {name}', r.returncode)
+    if r.returncode:
+        print(r.stdout, r.stderr)
+
+
+def files():
+    return sorted(p.name for p in RUN.iterdir() if p.name.startswith('result.strehl'))
+
+
+# 1. The setting off: today's desktop.
+d = Desk(False)
+r = d.do('set_adjustments', adjustments={'exposure': 0.3})
+say('off, a command without an author', r.get('error') or 'done')
+say('off, undo', d.do('undo').get('error') or d.snap()['development']['global']['exposure'])
+d.do('set_adjustments', adjustments={'exposure': 0.3})
+say('off, the snapshot has a history', 'history' in d.snap())
+d.stop()
+say('off, files', files())
+off = EDITS.read_bytes() if EDITS.exists() else b''
+
+# 2. The setting on: a command is signed.
+for p in RUN.glob('result.strehl*'):
+    p.unlink()
+d = Desk(True)
+say('on, a command without an author', d.do('set_adjustments', adjustments={'exposure': 0.3})['error'])
+say('nothing was done', d.snap()['development']['global']['exposure'])
+say('on, signed', d.do('set_adjustments', author='night agent', why='the legs were lost', adjustments={'exposure': 0.3}).get('error') or 'done')
+time.sleep(2)
+say('on, files', files())
+say('the settings file is the same as with the setting off, to the byte', EDITS.read_bytes() == off)
+
+# 3. The person's steps come from the bench with --person here; the desktop shows them within two seconds.
+bench_step(True, contrast=12.0)
+for i in range(70):
+    bench_step(tint=(i % 9) + 1.0, name='try the tint' if i == 69 else '', why='the green was cold' if i == 69 else '')
+time.sleep(3)
+g = d.snap()['development']['global']
+say('70 agent steps shown in the running desktop', (g['contrast'], g['tint']))
+say('an agent undoes its own', d.do('undo', author='night agent').get('error') or d.snap()['development']['global'])
+say('and then has none', d.do('undo', author='night agent').get('error'))
+steps = d.snap()['history']['steps']
+say('steps', len(steps))
+seventh = steps[6]['n']
+say('switch the seventh off', d.do('switch_step', author='night agent', step=seventh, on=False).get('error') or 'done')
+say('it is', [s for s in d.snap()['history']['steps'] if s['n'] == seventh])
+d.stop()
+say('the bench reads what the desktop wrote', (bench('settings')['last'], bench('settings')['noticed']))
+say('settings file equals what the lines give', json.loads(EDITS.read_text())['global'] == bench('settings')['settings']['global'])
+
+# 4. A key pressed in a running desktop: the person's Ctrl+Z takes the contrast, not one of seventy.
+keys = {'schema': 1, 'settle_ms': 1500, 'phases': [{'name': 'undo', 'kind': 'undo', 'steps': 2, 'interval_ms': 900}]}
+before = bench('settings')['settings']['global']
+shot('undo-by-key', True, script=keys)
+after = bench('settings')['settings']['global']
+say('Ctrl+Z: contrast, tint before and after', ((before['contrast'], before['tint']), (after['contrast'], after['tint'])))
