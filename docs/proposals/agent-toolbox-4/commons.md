@@ -78,9 +78,10 @@ is not written here;* this is what each must hold.
 
 **In the second template, word for word, for whoever merges:**
 
-> A contribution brings no row of `shelf/read.txt`; whoever merges looks at every changed row there, takes it only from a commit
-> of the reader it names, who read the whole text and neither wrote it nor works for its author, and reads by hand the card's
-> author, its sentences and any change under `scripts/`, which no signature covers.
+> A contribution brings no row of `shelf/read.txt`; whoever merges looks at every changed row there,
+> takes it only from a commit of the reader it names, who read the whole text and neither wrote it nor
+> works for its author, and reads by hand the card's author, its sentences and any change under
+> `scripts/`, which no signature covers.
 
 **What goes out.** A crop is developed, 8 bits, 800 px at most, three pairs a use, with no data but its pixels:
 a whole picture is no crop.
