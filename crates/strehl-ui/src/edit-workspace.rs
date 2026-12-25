@@ -1906,7 +1906,7 @@ pub(crate) fn read_saved_edits(
         unread::SavedSettings::Absent => return Ok(None),
         unread::SavedSettings::Read(recipe) => *recipe,
         unread::SavedSettings::Unread(why) => {
-            anyhow::bail!("the photograph's settings could not be read: {why}")
+            anyhow::bail!("the photograph's settings file could not be read: {why}")
         }
     };
     let mut warnings = Vec::new();

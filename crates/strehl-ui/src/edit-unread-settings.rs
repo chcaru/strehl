@@ -39,7 +39,7 @@ pub(crate) const UNREAD_BLOCKER: &str =
     "This photograph's settings file could not be read. Develop says why and what to do.";
 
 /// In every refusal's words.
-pub(crate) const REFUSED: &str = "this photograph's settings could not be read";
+pub(crate) const REFUSED: &str = "this photograph's settings file could not be read";
 
 impl UnreadSettings {
     pub(super) fn new(path: &Path, why: String, at_opening: bool) -> Self {
@@ -56,8 +56,8 @@ impl UnreadSettings {
         if self.at_opening {
             (
                 format!(
-                    "This photograph's settings could not be read: {why}. It is shown with first \
-                     settings, to look at only. Nothing is changed, saved or exported, and {file} \
+                    "This photograph's settings file could not be read: {why}. The photograph is shown \
+                     with first settings, to look at only. Nothing is changed, saved or exported, and {file} \
                      stays as it is. {PUT_ASIDE} renames that file in its folder and starts from \
                      first settings; nothing is deleted."
                 ),

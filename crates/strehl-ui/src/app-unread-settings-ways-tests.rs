@@ -226,6 +226,32 @@ fn a_file_that_a_newer_strehl_wrote_meanwhile_is_not_written_over() {
     assert_eq!((saved.global.exposure, saved.global.contrast), (1.25, 20.0));
 }
 
+/// The file was read, and another program holds it when a save runs: the save
+/// is refused with the reason, and goes on when it is asked again.
+#[cfg(windows)]
+#[test]
+fn a_file_locked_at_a_save_is_saved_when_asked_again() {
+    let photo = Photo::new();
+    let ctx = context();
+    let mut app = photo.open(&ctx);
+    let before = std::fs::read(&photo.settings).unwrap();
+    let hold = held_open(&photo.settings);
+    move_slider(&mut app, &ctx, 1.25);
+    drop(hold);
+    assert_eq!(std::fs::read(&photo.settings).unwrap(), before);
+    let time = &mut 0.0;
+    let output = drawn(&mut app, &ctx, time);
+    let text = said(&output, "Your changes are not saved").unwrap();
+    assert!(text.contains("another program has it open"), "{text}");
+    press(&mut app, &ctx, time, SAVE_AGAIN);
+    app.editor.changed = Some(std::time::Instant::now() - std::time::Duration::from_secs(1));
+    settle(&mut app, &ctx);
+    assert!(app.editor.settings_unread.is_none());
+    let saved: strehl_edit::DevelopmentRecipe =
+        serde_json::from_slice(&std::fs::read(&photo.settings).unwrap()).unwrap();
+    assert_eq!((saved.global.exposure, saved.global.contrast), (1.25, 20.0));
+}
+
 /// Every other route refuses, with the reason, and changes nothing.
 #[test]
 fn every_route_refuses_with_the_reason() {
