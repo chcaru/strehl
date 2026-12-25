@@ -544,11 +544,15 @@ fn a_short_exposure_that_is_gone_before_its_plane_is_read_is_named() {
     // The first one is gone at the start of this render already.
     let other = thirtieth(first);
     let (well, said) = render_without(&stack, &[], &other, None);
+    // By the name in the capture's record: which kind of file it was nobody can see now.
+    let recorded = |name: &str| name.trim_end_matches(".straw").to_string();
     let words = format!(
         "2 recorded short exposures are left out, for shots of theirs are missing: plane {} \
-         ({other}), plane {} ({name})",
+         ({}), plane {} ({})",
         first + 1,
-        late + 1
+        recorded(&other),
+        late + 1,
+        recorded(&name)
     );
     assert!(well && said.contains(&words), "{said}");
 }
