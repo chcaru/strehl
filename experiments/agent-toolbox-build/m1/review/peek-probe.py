@@ -78,15 +78,20 @@ def swung(s, m, mine, root, degrees):
     return t
 
 
-def about(p, mine, cell, known):
-    """The questions that lie on the part or beside it and were not asked of the whole animal."""
+def kind(q):
+    return 'fades away' if 'fades away' in q else 'melts' if 'melt' in q else 'no partner' if 'no partner' in q else 'short' if 'its partner' in q else 'other'
+
+
+def new(p, before, reach=12):
+    """The questions that the whole animal does not raise: not of the same kind within `reach` cells."""
+    return [(kind(q), at) for q, at in p.questions
+            if not any(kind(k) == kind(q) and np.hypot(at[0] - b[0], at[1] - b[1]) < reach * p.cell for k, b in before.questions)]
+
+
+def about(p, mine, cell, before):
+    """Those of them that lie on the part or beside it."""
     zone = nd.binary_dilation(mine, P.BOX, 12)
-    out = []
-    for q, (x, y) in p.questions:
-        i, j = min(int(y / cell), mine.shape[0] - 1), min(int(x / cell), mine.shape[1] - 1)
-        if zone[i, j] and q not in known:
-            out.append('melts' if 'melt' in q else 'no partner' if 'no partner' in q else 'short' if 'partner' in q else 'other')
-    return out
+    return [k for k, (x, y) in new(p, before) if zone[min(int(y / cell), mine.shape[0] - 1), min(int(x / cell), mine.shape[1] - 1)]]
 
 
 for name in sys.argv[2:]:
@@ -96,9 +101,12 @@ for name in sys.argv[2:]:
     import cv2
     cv2.imencode('.png', whole.picture[..., ::-1])[1].tofile(room / f'{name}.png')
     m = whole.arrays['outline']
-    known = [q for q, _ in whole.questions]
     tally = {}
-    for n, pair in enumerate(whole.pairs or ()):
+    pairs = whole.pairs
+    if pairs is None and hasattr(P, '_limbs') and m.any():   # no middle line: every limb that the second version finds
+        up = lambda q: (int((q[1] + .5) * s.cell), int((q[0] + .5) * s.cell))
+        pairs = [({'root': up(q['root']), 'tip': up(q['end']), 'length': q['length'] * s.cell, 'cut': q['cut']},) for q in P._limbs(m)[0]]
+    for n, pair in enumerate(pairs or ()):
         for part in pair:
             if part is None or part['cut'] or part['length'] < .06 * max(s.size):
                 continue
@@ -108,20 +116,18 @@ for name in sys.argv[2:]:
             for what, f in {'fades evenly, root to tip': 1 - along, 'fades over its outer half': np.clip(2 - 2 * along, 0, 1),
                             'fades over its outer quarter': np.clip(4 - 4 * along, 0, 1), 'outer half at 0.3': np.where(along > .5, .3, 1.),
                             'outer half at 0.12': np.where(along > .5, .12, 1.), 'outer half at 0.06': np.where(along > .5, .06, 1.),
-                            'outer half at nothing': np.where(along > .5, 0., 1.)}.items():
+                            'outer half at nothing': np.where(along > .5, 0., 1.), 'gone whole': 0. * along}.items():
                 p = P.Peek(name, multiplied(s, m, mine, f))
                 left = (p.arrays['outline'] & mine).sum() / mine.sum()
                 ends = along[p.arrays['outline'] & mine].max(initial=0)
-                tally.setdefault(what, []).append((about(p, mine, s.cell, known), ends, left))
-            for angle in (10, -10, 20, -20, 30, -30, 40, -40):
+                tally.setdefault(what, []).append((about(p, mine, s.cell, whole), ends, left))
+            for angle in () if whole.pairs is None else (10, -10, 20, -20, 30, -30, 40, -40):
                 q = P.Peek(name, swung(s, m, mine, root, angle))
                 now, _ = nd.label(q.arrays['outline'] & ~nd.binary_dilation(P._body(m)[0], P.BOX, 3), P.BOX)
                 if q.pairs is not None and sum((a is not None) + (b is not None) for a, b in q.pairs) < sum((a is not None) + (b is not None) for a, b in whole.pairs):
-                    new = [x for x, _ in q.questions if x not in known]
-                    tally.setdefault('swung until it touches another', []).append((['false: no partner' if 'no partner' in x else 'other' for x in new], 1, 1))
+                    tally.setdefault('swung until it touches another', []).append(([k for k, _ in new(q, whole)], 1, 1))
                     break
-                new = [x for x, _ in q.questions if x not in known]
-                tally.setdefault('swung as far, touching nothing', []).append((['false: no partner' if 'no partner' in x else 'other' for x in new], 1, 1))
+                tally.setdefault('swung as far, touching nothing', []).append(([k for k, _ in new(q, whole)], 1, 1))
     for what, got in tally.items():
         asked = [a for a, _, _ in got]
         print(f'  PLANT {what:32s} {sum(bool(a) for a in asked)} of {len(got)} parts asked about; {asked}; the outline ends at '

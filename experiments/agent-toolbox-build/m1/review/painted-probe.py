@@ -83,7 +83,7 @@ clean = file.read_text('utf-8')
 
 
 def text_of(strokes, words=''):
-    return 'Offer 1: B\n' + (words + '\n' if words else '') + painted.pack(strokes, mark, 'B', SIZE)
+    return 'Offer 1: B, painted\n' + (words + '\n' if words else '') + painted.pack(strokes, mark, 'B', SIZE)
 
 
 print('(a) what comes back, as a share of what was painted, against a drawing of my own')
@@ -125,10 +125,10 @@ KEEPS = {
 }
 SPOILS = {
     'one line dropped': drop('mid'), 'the line PAINTED dropped': drop('mark'), 'the last line dropped': drop('last'), 'the first line dropped': drop('first'),
-    'the end cut off, half': lambda t: t[:len(t) // 2], 'cut after the first line': lambda t: t.split('\n')[0], 'cut in the first group': lambda t: t[:24],
-    'cut inside PAINTED': lambda t: t[:16], '..Read more': lambda t: t[:60] + '\u2026 Read more', 'the middle folded': lambda t: t[:50] + ' [...] ' + t[-40:],
-    'O for 0': lambda t: 'Offer 1: B\n' + t.split('\n', 1)[1].replace('0', 'O'), 'one 0 as O': lambda t: 'Offer 1: B\nPAINTED' + t.split('PAINTED', 1)[1].replace('0', 'O', 1),
-    'two pastes run into each other': lambda t: t[:len(t) // 2] + t, 'only the two marks left': lambda t: 'Offer 1: B\nPAINTED\nEND OF PAINTING',
+    'the end cut off, half': lambda t: t[:len(t) // 2], 'cut after the first line': lambda t: t.split('\n')[0], 'cut in the first group': lambda t: t[:33], 'cut before the word painted': lambda t: t[:10], 'cut in the word painted': lambda t: t[:15], 'the first form, cut': lambda t: 'Offer 1: B',
+    'cut inside PAINTED': lambda t: t[:24], '..Read more': lambda t: t[:60] + '\u2026 Read more', 'the middle folded': lambda t: t[:50] + ' [...] ' + t[-40:],
+    'O for 0': lambda t: 'Offer 1: B, painted\n' + t.split('\n', 1)[1].replace('0', 'O'), 'one 0 as O': lambda t: 'Offer 1: B, painted\nPAINTED' + t.split('PAINTED', 1)[1].replace('0', 'O', 1),
+    'two pastes run into each other': lambda t: t[:len(t) // 2] + t, 'only the two marks left': lambda t: 'Offer 1: B, painted\nPAINTED\nEND OF PAINTING',
 }
 
 
@@ -139,7 +139,7 @@ def handed(t):
     except Exception as e:
         return f'REFUSED {type(e).__name__}', None, ''
     a = row.answers[-1]
-    return ('mask' if a.get('painted') else 'damaged' if a.get('damaged') else 'NOTHING SAID') + f', chose {a["letter"]}', a, said
+    return ('mask' if a.get('painted') else 'damaged' if a.get('damaged') else 'said to be missing' if a.get('lost') and 'MISSING' in said else 'NOTHING SAID') + f', chose {a["letter"]}', a, said
 
 
 print('(a) through a chat')

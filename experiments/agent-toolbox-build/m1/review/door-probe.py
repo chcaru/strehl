@@ -103,7 +103,7 @@ print('(b) words')
 for what, q in {'a path': 'As in Q:\\Beetles\\Shelf?', 'a path of a server': 'as on \\\\nas\\beetles?', 'a posix path': 'see /Users/ann/x', 'a serial number, seven figures': 'camera 5501234?', 'a serial number of six': 'camera 550123?',
                 'a serial number with a hyphen': 'body A7CR-55-012-34?', 'a position': '51.4778, -0.0015?', 'a position in degrees': '51\u00b028\'40"N?', 'a position in words': 'at 51 deg 28 min north?',
                 'a day': 'as on 2026-12-24?', 'a day and an hour': 'the 2026-12-24_1830 one?', 'a web address': 'see example.com/x?', 'https': 'see https://example.com?', 'mail': 'ann@example.com?',
-                'a shot': 'DSC01234 or not?', 'markup': '<img src=x onerror=alert(1)></script><script>alert(1)</script>?', 'odd letters': 'K\u00e4fer \u7532\u866b \U0001f41e \u2014 which?'}.items():
+                'a shot': 'DSC01234 or not?', 'markup': '<img src=x onerror=alert(1)></script><script>alert(1)</script>?', 'a serial number of six, bare': 'camera 550123, or mine?', 'a day in words': 'the twenty-fourth of December?', 'a day, 24 December': 'as on 24 December?', 'a day, 24/12': 'as on 24/12?', 'a name': 'as Zebediah Quorn said?', 'a place in words': 'as in Winchester?', 'a number spelt out': 'camera five five oh one two three four?', 'harmless: 3 of 12, f/8, 1/125 s': 'is 3 of 12 at f/8 and 1/125 s better, or 2.8?', 'harmless: 54 million': 'all 54,000,000 pixels, 2400 px wide?', 'harmless: et.al': 'the leg.it is dark?', 'odd letters': 'K\u00e4fer \u7532\u866b \U0001f41e \u2014 which?'}.items():
     page = room / f'word-{abs(hash(what))}.html'
     try:
         quiet(offer, S, ['plain', develop(S, {'exposure': .2})], ask=q, out=page, size=200)
@@ -116,22 +116,26 @@ print('(c) an answer on disk, read by another process')
 row, _ = quiet(offer, S, ['plain', develop(S, {'exposure': .4}, name='bright'), develop(S, {'exposure': -.4}, name='deep')], ask='Which?', size=200)
 Q = row.number - 1
 TYPED = ['  B', 'c', 'C.', 'the third', 'b!', '(B)', '"C"', 'B or C', 'Neither', 'None', 'bright', 'Bright ', 'sharp', '\U0001f41e K\u00e4fer \u7532\u866b\r\n\tB', 'B\ufe0f', '\u0412', '\u200bB', 'I take B', 'x' * 2000,
-         'A little darker', 'a', 'Offer 9: B', f'Offer {row.number}: B but darker', f'offer {row.number} : b', f'Offer {row.number}: none', 'PAINTED the wall, and B', 'I PAINTED IT RED BEFORE YOU ASKED, so B']
-LOOK = "import sys,json; sys.path.insert(0,'scripts'); from bench.photograph import stack; from bench.offer import rows; import io,contextlib\nwith contextlib.redirect_stdout(io.StringIO()): S=stack('made'); r=rows(S)[%d]\na=r.answers[-1]; print(json.dumps([a['words'],r.chosen,r.open,len(r.answers)]))" % Q
+         'A little darker', 'a', 'Offer 9: B', f'Offer {row.number}: B but darker', f'offer {row.number} : b', f'Offer {row.number}: none', 'PAINTED the wall, and B', 'I PAINTED IT RED BEFORE YOU ASKED, so B', 'None of them', 'none of them.', '"None of them"', 'none  of\nthem', 'None of them, but B is close', 'None of the above',
+         'B, painted', 'painted', 'B painted on A', f'Offer {row.number}: B, painted on A and C', f'Offer {row.number}: C, painted, but not well', f'Offer {row.number}: painted wings are best', 'B, PAINTED']
+LOOK = "import sys,json; sys.path.insert(0,'scripts'); from bench.photograph import stack; from bench.offer import rows; import io,contextlib\nwith contextlib.redirect_stdout(io.StringIO()): S=stack('made'); r=rows(S)[%d]\na=r.answers[-1]; print(json.dumps([a['words'],r.chosen,r.open,len(r.answers),bool(a.get('lost'))]))" % Q
 for t in TYPED:
     try:
         quiet(row.read, t)
     except Exception as e:
         print(f'  {t[:44]!r:50s} refused: {type(e).__name__}: {str(e)[:100]}')
         continue
-    words, chosen, still, n = json.loads(subprocess.run([sys.executable, '-c', LOOK], capture_output=True, text=True, cwd=HERE.parents[4]).stdout)
-    print(f'  {t[:44]!r:50s} kept unchanged {words == t}; chosen {chosen}; {"open" if still else "settled"}')
+    words, chosen, still, n, lost = json.loads(subprocess.run([sys.executable, '-c', LOOK], capture_output=True, text=True, cwd=HERE.parents[4]).stdout)
+    print(f'  {t[:44]!r:50s} kept unchanged {words == t}; chosen {chosen}; {"open" if still else "settled"}{", painting missing" if lost else ""}')
 
 print('(c) requests')
-for t in ('Request %d: ...', '...', '?', 'I do not know yet', 'wax'):
+for t in ('Request %d: ...', '...', '?', 'I do not know yet', 'wax', 'Request %d:', '\u2026', '> ...', 'Request %d: . . .', 'Request %d: "..."', 'Request %d: ... wax', '-', 'Request %d'):
     r, _ = quiet(ask, S, 'Its own wax, or dirt?')
-    quiet(r.read, t % r.number if '%d' in t else t)
-    print(f'  {t!r:24s} open afterwards: {r.open}')
+    try:
+        quiet(r.read, t % r.number if '%d' in t else t)
+        print(f'  {t!r:24s} open afterwards: {r.open}')
+    except ValueError as e:
+        print(f'  {t!r:24s} refused, open afterwards: {r.open}, answers kept: {len(r.answers)}')
 
 print('(c) the history')
 class Photograph(history.Kept):
@@ -154,8 +158,12 @@ for what, f in {'agent 2 drops the answer of the other': lambda: undo(other, ste
     except Exception as e:
         print(f'  {what}: REFUSED {str(e)[:190]}')
 # somebody signs as the person
-for name in ('person', 'the person', 'Strehl', '', 'its person'):
-    T, _ = quiet(stack, 'made', author=name or None)
+for name in ('person', 'the person', 'Strehl', '', 'its person', 'Its  Person', 'my person', 'their person', 'the owner', 'a person'):
+    try:
+        T, _ = quiet(stack, 'made', author=name or None)
+    except ValueError as e:
+        print(f'  handed in by {name!r}: refused: {e}')
+        continue
     r, _ = quiet(offer, T, ['plain', 'bright'], ask='Which?', size=200)
     _, said = quiet(r.read, 'B')
     row_ = [q for q in Photograph('agent 9').history(everything=True) if q.all.get('kind') == 'answer'][-1]

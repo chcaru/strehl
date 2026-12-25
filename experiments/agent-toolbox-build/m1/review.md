@@ -88,3 +88,72 @@ The four examples run as typed. **(g) Left out:** all fairly, each refused by na
 `checks.md` 30. The flaky test passed 8 of 8 here; shown on purpose, `unlink` fails while another
 program has the ticket open and `pace.away` succeeds. The mend: `pace.away(self.queue / n)` for
 `(self.queue / n).unlink()` there, and in the two tests after it.
+
+# Second read: the author's answer, commit e2459f73c
+
+**Fit to merge, `peek` included, once two sentences change; no code need change.** Read as a diff; run
+from an unpacked copy, with `peek-probe.py` counting more strictly than before and the other probes
+widened. MEASURED unless it says otherwise.
+
+1. `offer`, Cannot. "a day in figures or with its month" is false: "24 December", "Dec 24th", "24/12",
+   "24/12/26" and "Dec 2026" went onto the page; only a day with its year in full is stopped. And six
+   bare figures, which the record names as not known, are not named where a user reads. For "Your words
+   it reads ... before they go": "Your words it reads, and refuses what it knows: a path, a folder's
+   name with figures in it, a day with its year in full, seven figures in a row, a word with five
+   figures or more in it, most positions in figures, most web addresses, and what private.txt holds. It
+   does not know a day without its year, six bare figures, a person's name, a place in words, or a
+   number spelt out: read your words before they go." The record says the same thing under "What `offer`
+   promises" and changes with it.
+2. `peek`, Cannot. Its When asks "is a leg or an antenna missing?". Add: "Find a missing part without a
+   middle line: of a weevil new to it, in made shots, it asked for no leg of three that were taken away,
+   one at a time, and said "I cannot tell". Where it says that, count the parts yourself."
+
+## What was tried
+- **The three code changes hold.** `C, painted` alone, or cut in the word PAINTED: "THE PAINTING IS
+  MISSING", 8 of 8 drawings, no mask. 15,785 texts spoiled by chance: no wrong mask, none passed in
+  silence. The empty box in seven forms: refused, nothing kept, still open. "None of them" in four forms
+  settles; "None of them, but B is close" does not.
+- **The page he has:** unchanged by its SHA-256, 3f76d99e8673. A copy of it, painted on by touches,
+  gives the first form, and that is read. Its first line alone: "ask him".
+- **Strokes by version:** `C, painted on B`, then `C, painted on B and C`; `mask_on` gives each its own,
+  and None for A. Place as before, at most 1.8 px off. On its side the picture is 340 px high, *Copy* on
+  the glass.
+- **Names:** `person`, `the person`, `its person`, `my person`, `Strehl` refused, in any case and
+  spacing. `the owner` and `a person` are taken. It gives no right; ARGUED, no blocker.
+- **Files:** the same 16 of 21 refused. A file's name is on no page, in no file's name, for `offer` and
+  `ask`.
+- **The seven sentences in the author's words:** 1, 3, 4, 5, 6 and 10 are true to the code; 8 is number
+  1 above. `peek`'s figures for 15 parts are mine to the last one: 14, 12, 15, 12, 10, and 10 at 0.3.
+
+## An animal that `peek` was not tuned on
+The two folders of finished pictures hold none: all are of the three beetles or the dragonfly; the
+"Sternocera" is the black jewel beetle. The repository holds a whole weevil, 2,376 px wide.
+`unseen-probe.py` made seven shots of it, with a dome of depth, blur, a ground and noise. **They are no
+capture: the depth and the blur are mine.** Three blurs, for the true one is not known:
+
+- Whole, 5 px of blur: one question, no middle line. 9 px: three. 14 px: fourteen, eleven of them rims
+  that my blur made. In all three "the bottom side cuts it", with a foot close to the side and not cut.
+  At 9 and 14 two false ones: a partner that is there, a short leg that is whole. Antennae lie on the
+  legs.
+- At 9 px, of 4 parts: even fade 3, outer half fading 3, outer half at 0.12 of its light 4, at 0.06 3,
+  gone at once 1. At 5 px, of 6: 4, 4, 4, 3, 0. So fading ends carry over, less well than on the
+  beetles.
+- **A leg taken away whole, with the antenna that touches it: asked for in 0 of 3, at 9 and at 14 px;**
+  the middle line goes with it. On the three beetles: 11 of 14, and in two of those misses both hind
+  legs went at once, for their feet touch.
+- A full frame of star sand, new to it too: "I looked for nothing here". Right.
+
+**Does it say what it cannot see?** Yes: under every answer, and on its page with figures. It never
+gives an all-clear. Sentence 2 is what is missing. On a real capture of a new animal it is still NOT
+SHOWN.
+
+## Tests
+`test-help` 55, `test-bench-m1` 41, `test-history` 27, `test-bench` 22, `test-shelf` 64 pass (one of
+them wants a git repository and was run in the worktree), `shelf.py --check` is sound, first screen 45
+lines, no line over 104 columns. `test-bench-p1` 48: once
+`test_a_lock_that_is_no_longer_ones_own_is_left_alone` failed, its 3 seconds for a start run out while
+my probes filled the processor; the 13 tests of its class then passed 3 of 3 alone. The four examples
+run as typed.
+
+**Owed after the merge:** `peek` on a real capture of an animal that nobody here has seen, and on one
+that lacks a leg; a real hand, a real chat, Safari, Firefox; more than 3 seconds in that one test.

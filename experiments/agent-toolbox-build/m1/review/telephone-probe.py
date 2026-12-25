@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 from playwright.sync_api import sync_playwright
 from bench import *
+from bench import painted
 from bench.small import write
 EDGE = pathlib.Path(os.environ['ProgramFiles(x86)']) / 'Microsoft/Edge/Application/msedge.exe'
 MARKS = {'red': (1210., 640.), 'green': (420., 1980.), 'blue': (1500., 2300.)}        # in the upright master, x, y
@@ -156,6 +157,17 @@ with sync_playwright() as pw:
     t.finger((190, 300), (240, 330), (280, 380))
     t.press('Done'), t.press('Back'), t.press('C'), t.press('Take C')
     row, _ = quiet(pages['three'].read, t.text())
+    on = {q: None if row.mask_on(q) is None else int(np.asarray(row.mask_on(q)).sum()) for q in 'ABC'}
+    print(f'(a) its first line {t.text().splitlines()[0]!r}; painted, by version: {on}, all {int(np.asarray(row.mask).sum())}; head of the sheet '
+          f'{t.f.evaluate("document.getElementById(\'taken\').textContent")!r}')
+    t.press('Paint'), t.finger((120, 500), (150, 520)), t.press('Done')
+    first = t.text().splitlines()[0]
+    row, _ = quiet(pages['three'].read, t.text())
+    print(f'(a) and more on C: {first!r}; painted, by version: '
+          f'{ {q: None if row.mask_on(q) is None else int(np.asarray(row.mask_on(q)).sum()) for q in "ABC"} }; {row.answers[-1]["painted"]}')
+    for cut in (first, first[:len('Offer 1: C')], '\n'.join(t.text().splitlines()[:3])):
+        row, said = quiet(pages['three'].read, cut)
+        print(f'(a) only {cut!r} came: chosen {row.chosen}, mask {row.mask is not None}; {[q.strip()[:60] for q in said.splitlines() if "PAINT" in q or "DAMAGED" in q or "No painting" in q]}')
     print(f'(a) painted while B was shown, then C was taken: the answer says {row.answers[-1]["letter"]}, painted on {row.answers[-1].get("painted")}; the sheet says '
           f'{t.f.evaluate("document.getElementById(\'more\').textContent")!r}')
     t.see('b-then-c')
@@ -178,6 +190,16 @@ with sync_playwright() as pw:
         if name in ('three', 'five') and name == 'three':
             t.press('Take'), t.see(f'{name}-{w}x{h}-sheet'), t.layout(f'{name}, {w} x {h}, the answer')
             t.press('Paint'), t.see(f'{name}-{w}x{h}-painting'), t.layout(f'{name}, {w} x {h}, painting')
+        if name == 'ask':
+            print(f'(b) an empty box: {t.text()!r}, {t.f.evaluate("document.getElementById(\'copyit\').textContent")!r}')
+        t.page.close()
+    if len(sys.argv) > 2:                                   # a page of the first form, read only
+        shutil.copyfile(sys.argv[2], room / 'old.html')
+        t = Telephone(c, 'old')
+        t.press('C'), t.press('Take C'), t.press('Paint'), t.finger((150, 300), (190, 340), (230, 330)), t.press('Done')
+        letter, strokes = painted.unpack(t.text())
+        print(f'(2) the page he has: {t.text().splitlines()[0]!r}, {t.text().splitlines()[2]!r}; read now as {letter}, {len(strokes)} stroke of '
+              f'{len(strokes[0][2])} points, on {strokes[0].on}, first {tuple(round(v) for v in strokes[0][2][0])}')
         t.page.close()
     c.close()
     # 5. its script off
