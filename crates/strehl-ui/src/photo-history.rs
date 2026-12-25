@@ -265,6 +265,15 @@ fn write_version_payload(
     result
 }
 
+/// Rename a file within its folder, never over another.
+pub(crate) fn move_new(from: &Path, to: &Path) -> std::io::Result<()> {
+    publish_version(from, to)?;
+    if cfg!(not(windows)) {
+        fs::remove_file(from)?;
+    }
+    Ok(())
+}
+
 fn publish_version(temporary: &Path, destination: &Path) -> std::io::Result<()> {
     #[cfg(windows)]
     {

@@ -426,7 +426,9 @@ fn a_name_an_older_build_used_again_gets_no_choice_and_it_is_said() {
         "opening writes nothing"
     );
     let mut lost = Vec::new();
-    let queued = crate::edit_workspace::read_saved_edits(&path, &mut lost).unwrap();
+    let queued = crate::edit_workspace::read_saved_edits(&path, &mut lost)
+        .unwrap()
+        .unwrap();
     assert!(queued.key_areas.is_empty());
     assert_eq!(lost, editor.warnings);
     // Given again it belongs to the new region, from the next opening on.
