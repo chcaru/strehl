@@ -1,0 +1,59 @@
+dragonfly: pedestal 14.27 DN, threshold 20.63 DN over it
+  port against the program: black in both 25934624 px, only the program 38216, only the port 0 (inside the animal 11842 and 0)
+  today                              animal 1.6165 %, worst square 4091 ; dimmed 8.262 % ; ground black 87.432 % 
+  the lost px: blurred light over the pedestal, in thresholds: 5 / 50 / 95 % at [0.46, 0.67, 0.86] ; light itself under the pedestal 0.1 %
+  threshold: no margin (a half)      animal 0.0047 %, worst square  216 ; dimmed 1.612 % ; ground black 77.579 % 
+  threshold: a quarter               animal 0.0001 %, worst square    9 ; dimmed 0.005 % ; ground black 68.631 % 
+  pedestal not taken off             animal 0.0003 %, worst square   71 ; dimmed 3.929 % ; ground black 71.504 % 
+  pedestal not off, same level       animal 1.6179 %, worst square 4091 ; dimmed 13.776 % ; ground black 87.433 % 
+  no feather                         animal 1.6162 %, worst square 4091 ; dimmed 0.000 % ; ground black 87.432 % 
+  no spread over the 8 px disc       animal 7.2789 %, worst square 4096 ; dimmed 18.148 % ; ground black 87.510 % 
+  spread over 24 px                  animal 0.0397 %, worst square 1712 ; dimmed 0.713 % ; ground black 87.333 % 
+  no blur                            animal 0.3846 %, worst square 2944 ; dimmed 4.401 % ; ground black 87.081 % 
+crossed: pedestal 3.63 DN, threshold 3.98 DN over it
+  port against the program: black in both 40246932 px, only the program 46296, only the port 0 (inside the animal 294 and 0)
+  today                              animal 0.1355 %, worst square 1705 ; dimmed 1.058 % ; ground black 94.236 % 
+  the lost px: blurred light over the pedestal, in thresholds: 5 / 50 / 95 % at [0.03, 0.29, 0.7] ; light itself under the pedestal 23.8 %
+  threshold: no margin (a half)      animal 0.0249 %, worst square  920 ; dimmed 0.111 % ; ground black 79.773 % 
+  threshold: a quarter               animal 0.0042 %, worst square  135 ; dimmed 0.021 % ; ground black 68.486 % 
+  pedestal not taken off             animal 0.0014 %, worst square  105 ; dimmed 0.180 % ; ground black 49.444 % 
+  pedestal not off, same level       animal 0.1380 %, worst square 1710 ; dimmed 3.083 % ; ground black 94.254 % 
+  no feather                         animal 0.1355 %, worst square 1705 ; dimmed 0.000 % ; ground black 94.235 % 
+  no spread over the 8 px disc       animal 1.1786 %, worst square 3232 ; dimmed 4.885 % ; ground black 94.754 % 
+  spread over 24 px                  animal 0.0004 %, worst square   59 ; dimmed 0.012 % ; ground black 93.532 % 
+  no blur                            animal 0.0593 %, worst square  949 ; dimmed 0.353 % ; ground black 79.036 % 
+sternocera: pedestal 4.33 DN, threshold 3.44 DN over it
+  port against the program: black in both 19498732 px, only the program 7909, only the port 0 (inside the animal 4936 and 0)
+  today                              animal 0.0571 %, worst square 1240 ; dimmed 0.591 % ; ground black 99.819 % 
+  the lost px: blurred light over the pedestal, in thresholds: 5 / 50 / 95 % at [0.01, 0.28, 0.78] ; light itself under the pedestal 29.3 %
+  threshold: no margin (a half)      animal 0.0112 %, worst square  625 ; dimmed 0.046 % ; ground black 93.827 % 
+  threshold: a quarter               animal 0.0049 %, worst square  379 ; dimmed 0.006 % ; ground black 86.943 % 
+  pedestal not taken off             animal 0.0013 %, worst square  104 ; dimmed 0.031 % ; ground black 19.576 % 
+  pedestal not off, same level       animal 0.0629 %, worst square 1241 ; dimmed 3.317 % ; ground black 99.824 % 
+  no feather                         animal 0.0571 %, worst square 1240 ; dimmed 0.000 % ; ground black 99.819 % 
+  no spread over the 8 px disc       animal 0.5932 %, worst square 2947 ; dimmed 4.667 % ; ground black 99.877 % 
+  spread over 24 px                  animal 0.0034 %, worst square  301 ; dimmed 0.011 % ; ground black 99.611 % 
+  no blur                            animal 0.0200 %, worst square  741 ; dimmed 0.283 % ; ground black 88.056 % 
+scarab: pedestal 6.82 DN, threshold 6.33 DN over it
+  port against the program: black in both 40708883 px, only the program 19667, only the port 0 (inside the animal 306 and 0)
+  today                              animal 0.0086 %, worst square  461 ; dimmed 0.103 % ; ground black 99.118 % 
+  the lost px: blurred light over the pedestal, in thresholds: 5 / 50 / 95 % at [0.0, 0.4, 0.77] ; light itself under the pedestal 14.5 %
+  threshold: no margin (a half)      animal 0.0022 %, worst square  279 ; dimmed 0.006 % ; ground black 72.472 % 
+  threshold: a quarter               animal 0.0009 %, worst square   85 ; dimmed 0.001 % ; ground black 52.617 % 
+  pedestal not taken off             animal 0.0003 %, worst square   53 ; dimmed 0.007 % ; ground black 23.128 % 
+  pedestal not off, same level       animal 0.0087 %, worst square  461 ; dimmed 0.470 % ; ground black 99.120 % 
+  no feather                         animal 0.0086 %, worst square  461 ; dimmed 0.000 % ; ground black 99.117 % 
+  no spread over the 8 px disc       animal 0.1361 %, worst square 1987 ; dimmed 0.773 % ; ground black 99.210 % 
+  spread over 24 px                  animal 0.0000 %, worst square    0 ; dimmed 0.002 % ; ground black 98.902 % 
+  no blur                            animal 0.0060 %, worst square  452 ; dimmed 0.066 % ; ground black 92.514 % 
+lanternfly: pedestal 7.48 DN, threshold 7.75 DN over it
+  port against the program: black in both 30444792 px, only the program 4445, only the port 0 (inside the animal 37 and 0)
+  today                              animal 0.0000 %, worst square    0 ; dimmed 0.000 % ; ground black 99.994 % 
+  threshold: no margin (a half)      animal 0.0000 %, worst square    0 ; dimmed 0.000 % ; ground black 99.831 % 
+  threshold: a quarter               animal 0.0000 %, worst square    0 ; dimmed 0.000 % ; ground black 79.801 % 
+  pedestal not taken off             animal 0.0000 %, worst square    0 ; dimmed 0.000 % ; ground black 43.657 % 
+  pedestal not off, same level       animal 0.0000 %, worst square    0 ; dimmed 0.002 % ; ground black 99.997 % 
+  no feather                         animal 0.0000 %, worst square    0 ; dimmed 0.000 % ; ground black 99.994 % 
+  no spread over the 8 px disc       animal 0.0000 %, worst square    1 ; dimmed 0.000 % ; ground black 99.999 % 
+  spread over 24 px                  animal 0.0000 %, worst square    0 ; dimmed 0.000 % ; ground black 99.961 % 
+  no blur                            animal 0.0000 %, worst square    0 ; dimmed 0.000 % ; ground black 86.422 % 

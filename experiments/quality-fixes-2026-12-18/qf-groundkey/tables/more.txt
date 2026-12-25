@@ -1,0 +1,6 @@
+crossed at the brighter settings 0.1659193163974241 0.2129577992688209 [(5255, 3296, 1705), (4736, 3277, 1664)]
+dragonfly codes the lost px had [ 11.  14.  17. 255.] all animal px at 0, lit or not 1.699 %
+crossed codes the lost px had [ 9. 18. 27. 68.] all animal px at 0, lit or not 0.169 %
+sternocera codes the lost px had [ 8.  9. 14. 47.] all animal px at 0, lit or not 1.704 %
+scarab codes the lost px had [ 8.  8.  9. 15.] all animal px at 0, lit or not 0.074 %
+lanternfly codes the lost px had None all animal px at 0, lit or not 0.004 %
