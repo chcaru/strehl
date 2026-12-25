@@ -149,3 +149,37 @@ What the glint layer makes of the mend's fold is **not known**: it needs a whole
 
 `join.py` joins one plane at a place or in four strips; `lines.py <name> <plane>` gives B, C, D, F; `failing.py` their failing inputs; `made_again.py`, `rivals.py`, `ways.py`, `ten.py`, `rim.py` make the plane again in numpy, and the made planes; `third.py` finds the beetle's place;
 `madebytes.py` holds two programs against each other on made stacks; `rejoin.py`, `window.py`, `finish.py`, `sheets.py` make the window, its folds and the crops. The engine's part is `strehl shots --joined`.
+
+# Round 2
+
+The review of round 1 (`reviews/qf-joinblack.md`) found two faults: the mend dims the cores of glints in the fold, and it leaves the shorter exposure's noise in one colour while another colour is clipped.
+
+## Plan and lines (fixed by the coordinator before any work)
+
+- **G.** On the review's 311 glints, by its `tops.py`: at most 3 % lose more than a tenth of their top against today's fold, and the middle value of the top against the sharp plane is not under today's. Must fail: round 1's mend (64 of 311).
+- **C2.** At changed sites whose colour the long exposure holds, 99 % lie within 4 of the model's noises of it. Must fail: today (45 %), round 1 (83 %).
+- **R.** With the shorter exposure 0.5 px out of place on a made white glint, the coloured rim is not over 0.08 of the light. Must fail: each colour by its own clip alone (0.20).
+- D, E and "the card writes what the processor writes" stay as they were. The review's 28 blind places again, and its count of failing tiles near glints (680 today, 235 in round 1).
+- **Line A of round 1 is dropped.** The mend holds every value between the very bounds that line A tests, so line A could not fail it. C2 takes its place: it holds a value against the long exposure, not against the mend's own bounds, and round 1's mend fails it.
+
+## Where the tops are lost
+
+MEASURED by `round2/core.py`, which plays the engine's merge again from the kept planes (`round2/merge.py`; it gives the engine's own light within 0.062 DN at most). At the finest size in the core at 4263,5029:
+
+| Plane | light | detail | its noise | detail over noise | weight today | weight with round 1's mend |
+| --- | --- | --- | --- | --- | --- | --- |
+| the sharp one (138) | from the shorter exposure | 51,528 | 1,642 | 985 | 0.37 | 0.00 |
+| a blurred one (147) | 8,582, not clipped | 5,246 | 43 | 14,977 | 0.0 | 1.00 |
+
+- The merge weighs a plane by its detail over **its own noise**. Where a plane is clipped its light comes from the shorter exposure, whose noise is about 40 times larger there. A blurred plane is not clipped, keeps the long exposure and its small noise, and wins with a tenth of the detail.
+- The other three places show the same: plane 153 takes 0.99 at 4100,4904; plane 129 takes 1.00 at 4595,4212; planes 161 to 163 at 3835,5157.
+- Today's join spreads the shorter exposure, and its noise, round every glint and into the blurred planes too. That held them down, by luck. The mend takes that noise away, so the fault comes to light. But today's fold has it as well: at 3835,5157 planes 146 and 147 win over 151.
+- **So the cause lies in the merge, not in the join.** The first guess, that the shorter exposure's noise counts as sharpness, is not it: it is the unit in which sharpness is measured.
+
+## The two mends
+
+**In the merge: `STREHL_PYRAMID_ONE_EXPOSURE=on`** (off by default). Every plane's detail is held against the noise that the long exposure has at that light. First six times the extra noise of the shorter exposure is taken off the detail.
+Six is chosen on a made flat glint (`round2/flat.py`). The noise left there, as a share of one plane's: today 0.076; with 0 taken off 0.83; 1, 1.33; 2, 1.42; 3, 0.35; 4, 0.11; **6, 0.075**; 10, 0.075. With less, bright flat glints turn grainy. The scarab's picture is the same with any of them.
+
+**In the join: `STREHL_HIGHLIGHT_EDGE=colour`** (off by default). Each colour goes by its own clip. Where the two exposures disagree about a colour that the long one holds, all colours go by the brightest of the four photosites again, as `long` does.
+"Disagree" fades in from 2.5 to 3.5 of the shorter one's noises, and from 0.15 to 0.30 of the light; the smaller of the two counts.

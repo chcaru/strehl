@@ -163,6 +163,11 @@ impl StackArgs {
             "{} is not possible here: session fusion does not fold with it",
             strehl_core::pyramid::COARSE_EVIDENCE_ENV
         );
+        ensure!(
+            !strehl_core::pyramid::one_exposure_default(),
+            "{} is not possible here: session fusion does not fold with it",
+            strehl_core::pyramid::ONE_EXPOSURE_ENV
+        );
         crate::merge_cmd::pits::not_here()?;
         self.resources.config()?;
         Ok(strehl_core::pyramid::MergeConfig {
