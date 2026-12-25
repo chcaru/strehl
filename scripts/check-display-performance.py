@@ -307,7 +307,9 @@ def prepare_fixture(run, catalog_path, output):
                 # The plate's own file (lane qf-plate).
                 photo.with_suffix(".strehl-plate.json"),
                 # The key areas' own file (lane qf-keyarea).
-                photo.with_suffix(".strehl-key-areas.json")]
+                photo.with_suffix(".strehl-key-areas.json"),
+                # The history of its edits (agent toolbox, step P2).
+                photo.with_suffix(".strehl-history.jsonl")]
     paths = sorted(required | {path for path in optional if path.is_file()})
     protected = {str(path): digest(path) for path in paths}
     fixture = output / "fixture"

@@ -128,6 +128,27 @@ The direct client caps input at 2112 KiB and rejects unknown fields, malformed
 JSON, multiple JSON objects, and oversized requests. The bridge also caps the
 serialized request envelope, so its transport allowance includes overhead.
 
+## Say whose change it is
+
+Only on a desktop that was started with `STREHL_EDIT_HISTORY=on` (off unless set). It
+keeps a history of each photograph's edits in `<name>.strehl-history.jsonl`, beside the
+settings, and `scripts/bench` reads and adds to the same file. On such a desktop a
+mutation without an author is refused, and nothing is done. `author` stands beside
+`command`, with a name of your own that you keep; `why` is a sentence for whoever comes
+next. Both are accepted, and ignored, by a desktop without the setting.
+
+```json
+{"expected_revision":12,"author":"night agent","why":"the legs were lost","command":{"operation":"set_adjustments","adjustments":{"exposure":0.4}}}
+{"expected_revision":13,"author":"night agent","command":{"operation":"switch_step","step":7,"on":false}}
+```
+
+`undo` and `redo` take the author's own last step on the photograph and never another's.
+`switch_step` switches one step off or on by its number in the snapshot's
+`history.steps` (the last 200; the bench shows all), and the others stay. A step that is refused (a place that the person
+holds, for example) is the command's error, and the picture goes back to what stands.
+While steps beyond a limit of the person's are on (`history.beyond_the_limit`), an export
+is refused.
+
 ## Make one deliberate change
 
 Every mutation needs `expected_revision` from a fresh snapshot. The helper's
@@ -821,7 +842,7 @@ Capture's plane strip (`"press": true`; that strip scrubs by dragging), and the 
 pan act on the plane picture. The script names targets (`scrub`, `photo`); the Stack
 station (depth rail, photograph) and Capture's plane view (plane strip, plane picture)
 report where they are drawn each frame. A phase whose events found no target is marked
-invalid. Script fields per phase: `name`, `kind` (`scrub`, `zoom`, `pan`), `steps`,
+invalid. Script fields per phase: `name`, `kind` (`scrub`, `zoom`, `pan`, or `undo` for Ctrl+Z), `steps`,
 `interval_ms`, and `passes`/`press` (scrub), `notch`/`out_steps`/`at` (zoom), `radius`
 (pan); top level `schema: 1` and `settle_ms`.
 

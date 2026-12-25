@@ -592,6 +592,7 @@ fn main() -> eframe::Result {
                         | "develop-key-area"
                         | "develop-key-marks"
                         | "develop-lasso"
+                        | "develop-steps"
                         | "export-hdr"
                         | "export-result"
                         | "export-words"
@@ -605,6 +606,7 @@ fn main() -> eframe::Result {
                      subject-menu-move|subject-select|library-new-menu|library-new-subject|\
                      library-new-subject-taken|subject-move|subject-new-subject|\
                      develop-save-version|develop-key-area|develop-key-marks|develop-lasso|\
+                     develop-steps|\
                      export-hdr|export-result|export-words|export-words-off"
                 );
                 std::process::exit(2);

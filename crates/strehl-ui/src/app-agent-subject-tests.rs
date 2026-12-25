@@ -72,6 +72,8 @@ fn subject_commands_parse_strictly_and_keep_absent_distinct_from_null_across_the
     assert!(contradictory.validate().is_err());
     assert!(
         AgentRequest {
+            author: None,
+            why: None,
             expected_revision: None,
             command: command(json!({"operation":"move_node","id":2,"parent_id":1})),
         }

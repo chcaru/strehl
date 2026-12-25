@@ -64,7 +64,7 @@ fn a_settings_file_that_is_behind_the_history_is_no_other_hands() {
         made(&mut history, &agent(), &turn(|r| r.global.shadows = 25.0));
         // The window writes what it shows, which the agent has gone past.
         if told {
-            history.saved_as(&shown).unwrap();
+            history.save_as(&shown, || Ok(())).unwrap();
         } else {
             history.saved().unwrap(); // the failing input: the file holds all
         }
@@ -78,6 +78,43 @@ fn a_settings_file_that_is_behind_the_history_is_no_other_hands() {
             assert_eq!(shadows, 0.0, "the agent's step was taken for undone");
         }
     }
+}
+
+#[test]
+fn a_save_and_a_look_at_the_same_moment_make_no_step_of_nobodys() {
+    let write = |photo: &Photo, recipe: &Recipe| {
+        std::fs::write(photo.edits(), serde_json::to_vec(recipe).unwrap()).unwrap();
+    };
+    let photo = Photo::new();
+    write(&photo, &worked_on());
+    let old = read_settings(&photo.edits()).unwrap().unwrap();
+    let mut history = photo.begin(&old);
+    made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
+    let (steps, new) = (history.steps_on(0), history.settings(0).unwrap());
+    // Another program looks while the file is new and its line is not there yet.
+    std::thread::scope(|scope| {
+        let mut looks = None;
+        let save = || {
+            write(&photo, &new);
+            let edits = photo.edits();
+            let look = scope.spawn(move || {
+                let mut other = History::open(&edits).unwrap().unwrap();
+                other.found_by(|| Ok(read_settings(&edits)?.unwrap()))
+            });
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            assert!(!look.is_finished(), "it waits for the lock");
+            looks = Some(look);
+            Ok(())
+        };
+        history.save_as(&steps, save).unwrap();
+        assert_eq!(looks.unwrap().join().unwrap().unwrap(), None);
+    });
+    // What fails it: settings that were read before the save, taken for a change.
+    let mut other = photo.open();
+    assert_eq!(other.found_by(|| Ok(new.clone())).unwrap(), None);
+    let taken = other.found(&old).unwrap();
+    assert!(taken.is_some());
+    assert_eq!(other.settings(0).unwrap().global.tint, old.global.tint);
 }
 
 #[test]

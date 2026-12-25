@@ -27,6 +27,8 @@ fn actual_worker_roundtrip_is_bounded_and_stays_off_the_ui_thread() {
         let client = BridgeClient::connect(&descriptor).unwrap();
         client
             .call(AgentRequest {
+                author: None,
+                why: None,
                 expected_revision: None,
                 command: AgentCommand::Snapshot {},
             })
@@ -64,6 +66,8 @@ fn abandoned_reply_pages_cannot_starve_new_requests() {
         BridgeClient::connect(&descriptor)
             .unwrap()
             .call(AgentRequest {
+                author: None,
+                why: None,
                 expected_revision: None,
                 command: AgentCommand::Snapshot {},
             })
@@ -97,6 +101,8 @@ fn wrong_capability_malformed_and_expired_messages_cannot_mutate() {
         id: id.clone(),
         expires_at_ms: now_ms() + REQUEST_LIFETIME_MS,
         request: AgentRequest {
+            author: None,
+            why: None,
             expected_revision: Some(1),
             command: AgentCommand::StartStack {},
         },
@@ -278,6 +284,8 @@ fn replayed_authenticated_command_is_delivered_only_once() {
         id,
         expires_at_ms: now_ms() + REQUEST_LIFETIME_MS,
         request: AgentRequest {
+            author: None,
+            why: None,
             expected_revision: Some(4),
             command: AgentCommand::StartStack {},
         },

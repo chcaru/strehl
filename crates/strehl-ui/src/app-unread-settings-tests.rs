@@ -5,6 +5,8 @@ use super::*;
 
 #[path = "app-unread-settings-changed-tests.rs"]
 mod changed;
+#[path = "app-edit-history-tests.rs"]
+mod edit_history;
 #[path = "app-unread-settings-review-tests.rs"]
 mod review;
 #[path = "app-unread-settings-review-tests-2.rs"]

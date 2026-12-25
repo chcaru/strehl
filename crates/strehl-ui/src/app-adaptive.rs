@@ -192,6 +192,7 @@ impl StrehlApp {
         self.adaptive.path = Some(path.clone());
         self.adaptive.error = None;
         let wake = self.adaptive.wake.clone();
+        self.editor.history.work_begins("adaptive");
         self.adaptive.pending = Some(PendingAdaptive {
             path,
             image: Arc::clone(&image),
@@ -284,7 +285,8 @@ impl StrehlApp {
                 self.adaptive.error =
                     Some("Edits changed during analysis, or another region was selected. Run Adaptive again.".into());
             } else {
-                match result.and_then(|suggestion| {
+                self.editor.history.work_ends("adaptive");
+                let applied = result.and_then(|suggestion| {
                     let recipe = suggestion
                         .recipe_at(pending.strength)
                         .map_err(|error| error.to_string())?;
@@ -298,7 +300,9 @@ impl StrehlApp {
                         strength: pending.strength,
                         applied: recipe,
                     })
-                }) {
+                });
+                self.editor.work_came_in();
+                match applied {
                     Ok(applied) => {
                         self.adaptive.applied = Some(applied);
                         self.editor.before = false;

@@ -32,6 +32,8 @@ mod agent;
 mod destination_tests;
 #[path = "app-develop.rs"]
 mod develop;
+#[path = "app-develop-history.rs"]
+mod develop_history;
 #[path = "app-editing.rs"]
 mod editing;
 #[path = "app-export.rs"]
@@ -377,7 +379,7 @@ impl StrehlApp {
             live_input: None,
             workbench: Workbench::default(),
             process_space: ProcessSpace::default(),
-            editor: Default::default(),
+            editor: crate::edit_workspace::EditorState::started(),
             adaptive: Default::default(),
             frame_performance: Default::default(),
             frame_trace,

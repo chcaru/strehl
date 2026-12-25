@@ -282,6 +282,7 @@ impl StrehlApp {
             !self.photo_history_busy(),
             "Wait for photograph history to finish."
         );
+        self.editor.history.work_begins("version");
         let version = self
             .catalog
             .photo_versions
@@ -560,7 +561,10 @@ impl StrehlApp {
                         // Persist the recovery version before changing the live recipe.
                         self.catalog.save()?;
                         self.photo_history.dirty = false;
-                        self.editor.replace(recipe)?;
+                        self.editor.history.work_ends("version");
+                        let restored = self.editor.replace(recipe);
+                        self.editor.work_came_in();
+                        restored?;
                         self.editor.before = false;
                         if let Some(path) = self.editor.path.as_ref() {
                             self.project_explorer.reveal_photo_history(

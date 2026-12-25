@@ -1617,10 +1617,14 @@ impl History {
         Ok(())
     }
 
-    /// The same from a window that has not shown every step yet: the settings
-    /// file holds what these steps give.
-    pub fn saved_as(&mut self, steps: &[u64]) -> Result<()> {
-        self.add(|h| Ok((h.saved_line(steps), Ok(Done::default()))))?;
+    /// The same from a window that has not shown every step yet: `write` puts
+    /// what these steps give in the settings file. It runs under the history's
+    /// lock, so nobody meets the new file before the line that explains it.
+    pub fn save_as(&mut self, steps: &[u64], write: impl FnOnce() -> Result<()>) -> Result<()> {
+        self.add(|h| {
+            write()?;
+            Ok((h.saved_line(steps), Ok(Done::default())))
+        })?;
         Ok(())
     }
 
@@ -1674,10 +1678,21 @@ impl History {
     /// them, and what it changed becomes a step. Whose it is, nobody knows: only
     /// the person takes it back, and a limit holds for it.
     pub fn found(&mut self, settings: &DevelopmentRecipe) -> Result<Option<u64>> {
+        self.found_by(|| Ok(settings.clone()))
+    }
+
+    /// The same, with the settings read under the history's lock. Read before
+    /// it, they may be older than a save that another program has made since,
+    /// and pass for a change back.
+    pub fn found_by(
+        &mut self,
+        read: impl FnOnce() -> Result<DevelopmentRecipe>,
+    ) -> Result<Option<u64>> {
         if self.read_only().is_some() {
             return Ok(None);
         }
         let done = self.add(|h| {
+            let settings = &read()?;
             let n = h.last() + 1;
             let over = h.on_disk();
             let changes = h.lay(&over).0.changes_to(settings, n)?;

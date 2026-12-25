@@ -409,7 +409,8 @@ def main(argv=None):
     go.add_argument("--crop-tool", metavar="STATE",
                     help="Develop with crop and straighten out (open, head, other-head, turning=DEG); its "
                          "straighten slider is the script's scrub target, its canvas the photo target")
-    go.add_argument("--overlay", choices=["develop-key-area", "develop-key-marks", "develop-lasso"],
+    go.add_argument("--overlay", choices=["develop-key-area", "develop-key-marks", "develop-lasso",
+                                         "develop-steps"],
                     help="Develop with Backdrop out on a key area, with Clipping on too, or with the lasso out")
     go.add_argument("--script", type=Path, help="input script JSON (default: the built-in scrub, zoom, pan)")
     go.add_argument("--window", action="store_true", help="open a real native window (owed on an idle PC)")

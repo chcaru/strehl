@@ -507,6 +507,19 @@ know. Older builds open the photograph without a warning: they leave Relief's,
 the plate's and the key areas' files alone and show the photograph without them, and those with the dust tool (from 2026-12-14) may rewrite the dots' file
 without a later build's fields.
 
+**The history of the edits (off unless asked for).** A desktop started with
+`STREHL_EDIT_HISTORY=on` keeps every edit of a photograph in
+`<name>.strehl-history.jsonl` beside it, the same file that the toolbox `scripts/bench`
+reads and adds to. Then Ctrl Z takes back your own last edit, also after a restart and
+also when an agent has worked since, and never an agent's. **Versions** in Develop lists
+the steps, with who made each one, when and why, and a switch that takes one step out or
+puts it back while the others stay. The switch of a depth repair changes the settings at
+once, and the picture when the stack is merged again. The five
+files above hold the same settings as without it, so any build shows the photograph as it
+was left. A history that is damaged, or was written by a later Strehl, is left alone:
+Develop says why, and Undo holds the last 64 edits of the session, as without the
+setting. A look at a photograph begins no history.
+
 **A settings file that cannot be read.** When `<name>.strehl-edits.json` is there and
 cannot be read (a newer Strehl wrote it, it is damaged, it is over 2 MiB, or another
 program has it open), Develop says so with the reason and shows the photograph with

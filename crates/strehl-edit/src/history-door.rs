@@ -146,7 +146,9 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
     };
     // What another Strehl changed meanwhile comes first.
     let found = match &on_disk {
-        Some(recipe) if history.read_only().is_none() => history.found(recipe)?,
+        Some(recipe) if history.read_only().is_none() => {
+            history.found_by(|| Ok(read_settings(&ask.edits)?.unwrap_or_else(|| recipe.clone())))?
+        }
         _ => None,
     };
     let say = Say {

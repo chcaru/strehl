@@ -313,6 +313,8 @@ fn shutdown_preserves_an_external_catalog_change_and_refuses_success() {
 #[test]
 fn shutdown_is_a_revision_checked_mutation_and_unknown_fields_stay_rejected() {
     let request = AgentRequest {
+        author: None,
+        why: None,
         expected_revision: Some(41),
         command: AgentCommand::Shutdown {},
     };
@@ -321,6 +323,8 @@ fn shutdown_is_a_revision_checked_mutation_and_unknown_fields_stay_rejected() {
     assert!(request.check_revision(42).is_err());
     assert!(
         AgentRequest {
+            author: None,
+            why: None,
             expected_revision: None,
             command: AgentCommand::Shutdown {}
         }

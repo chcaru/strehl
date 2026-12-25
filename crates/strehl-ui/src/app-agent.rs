@@ -2,6 +2,8 @@
 use super::*;
 #[path = "app-agent-metadata.rs"]
 mod metadata;
+#[path = "app-agent-history.rs"]
+mod signed;
 use crate::agent_interface::{
     AgentBridge, AgentCommand, AgentImage, AgentReply, IncomingRequest, PreviewTarget, Region,
 };
@@ -199,10 +201,34 @@ impl StrehlApp {
             }
             let mutation = !command.is_read_only();
             let description = format!("{command:?}");
-            let result = if matches!(command, AgentCommand::Shutdown {}) {
+            let shutdown = matches!(command, AgentCommand::Shutdown {});
+            let signed = self.editor.history.on && mutation && !shutdown;
+            if signed {
+                let (author, why) = (
+                    incoming.request.author.clone(),
+                    incoming.request.why.clone(),
+                );
+                match self.agent_signs(&command, author, why) {
+                    Ok(signer) => {
+                        // What a hand had begun is the hand's.
+                        self.editor.commit_edit();
+                        self.editor.history.signer = Some(signer);
+                    }
+                    Err(error) => {
+                        incoming.reply(AgentReply::error(error));
+                        continue;
+                    }
+                }
+            }
+            let result = if shutdown {
                 self.prepare_headless_shutdown(ctx)
             } else {
                 self.apply_agent_command(command)
+            };
+            let result = if signed {
+                self.answered_by_the_history(result)
+            } else {
+                result
             };
             match result {
                 Ok(data) => {
@@ -407,6 +433,9 @@ impl StrehlApp {
         }
         snapshot["settings_unread"] =
             json!(self.editor.settings_unread.as_ref().map(|u| u.notice().0));
+        if self.editor.history.on {
+            snapshot["history"] = self.editor.history.snapshot();
+        }
         snapshot["plate"] = self.plate_snapshot();
         snapshot["key_areas"] = self.key_areas_snapshot();
         snapshot["relief_maps_built"] = json!(strehl_edit::relief_builds());
@@ -1028,6 +1057,33 @@ impl StrehlApp {
                 }
                 self.start_tracked_export(target, settings)?;
                 return Ok(json!({"state":"queued","operation":"export","settings":resolved}));
+            }
+            // An agent's own last step on the photograph, never a hand's.
+            Undo {} if self.editor.history.is_open() && self.editor.history.signer.is_some() => {
+                self.editor.history.undo(None);
+            }
+            Redo {} if self.editor.history.is_open() && self.editor.history.signer.is_some() => {
+                self.editor.history.redo();
+            }
+            SwitchStep { step, on } => {
+                let stand = self.editor.history.stand().ok_or_else(|| {
+                    anyhow::anyhow!(
+                        "No history of this photograph is open. A desktop started with \
+                         STREHL_EDIT_HISTORY=on keeps one from the first step on"
+                    )
+                })?;
+                let row = stand
+                    .rows
+                    .iter()
+                    .find(|row| row.n == step)
+                    .cloned()
+                    .ok_or_else(|| anyhow::anyhow!("There is no step {step} in history.steps"))?;
+                anyhow::ensure!(
+                    row.on != on,
+                    "Step {step} is {} already",
+                    if on { "on" } else { "off" }
+                );
+                self.editor.switch_step(&row);
             }
             Undo {} => {
                 self.editor.commit_edit();

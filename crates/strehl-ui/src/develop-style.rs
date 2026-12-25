@@ -531,7 +531,12 @@ pub(crate) fn toggle_button(ui: &mut Ui, pal: &StudioPalette, label: &str, on: b
 /// A square toggle: hairline frame and a square knob, accent when on.
 pub(crate) fn toggle(ui: &mut Ui, pal: &StudioPalette, on: bool) -> Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(26.0, 14.0), Sense::click());
-    let painter = ui.painter();
+    paint_toggle(ui.painter(), rect, pal, on);
+    response
+}
+
+/// The same switch where a caller laid it out itself: 26 by 14.
+pub(crate) fn paint_toggle(painter: &egui::Painter, rect: Rect, pal: &StudioPalette, on: bool) {
     painter.rect_stroke(
         rect,
         CornerRadius::ZERO,
@@ -548,7 +553,6 @@ pub(crate) fn toggle(ui: &mut Ui, pal: &StudioPalette, on: bool) -> Response {
         CornerRadius::ZERO,
         if on { pal.accent } else { pal.ink_3 },
     );
-    response
 }
 
 /// A square check box with a drawn tick.
