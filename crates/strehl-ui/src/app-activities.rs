@@ -216,11 +216,31 @@ impl StrehlApp {
         let photo = item.photo.clone();
         let mut request: RenderRequest = item.request.into();
         // A queued Start reads its photograph's edits now, as an idle Start
-        // does at its press; the edits frozen at the queueing stand in only
-        // when the photograph's cannot be read.
+        // does at its press; the edits frozen at the queueing stand in, and
+        // the notice says so, when the photograph's cannot be read.
         let mut lost = Vec::new();
-        if let Some(recipe) = photo.and_then(|photo| self.edits_of(&photo, &mut lost)) {
-            request.recipe = Some(recipe);
+        match photo.map(|photo| self.edits_of(&photo, &mut lost)) {
+            Some(Ok(Some(recipe))) => request.recipe = Some(recipe),
+            Some(Err(error)) if request.recipe.is_some() => lost.push(format!(
+                "{}: {error}. It is stacked with the settings of when it was queued.",
+                item.title
+            )),
+            Some(Err(error)) => {
+                self.activity_hub.queue.finish(item.id);
+                self.activity_hub.activities.record(HistoryEntry {
+                    kind: ActivityKind::Stack,
+                    title: item.title,
+                    stack: Some(item.stack),
+                    outcome: "needs_you".into(),
+                    summary: format!("Not started: {error}"),
+                    finished: crate::workspace_history::timestamp(),
+                    took_seconds: None,
+                    action: Some(ActionId::OpenStack { stack: item.stack }),
+                    log: None,
+                });
+                return;
+            }
+            _ => {}
         }
         if !lost.is_empty() {
             self.edit_pane.develop.notice = Some(lost.join(" "));
@@ -428,9 +448,10 @@ impl StrehlApp {
             worker_threads: Some(draft.workers.max(1)),
             settings: draft.settings.clone(),
             retain_master: true,
-            recipe: photo
-                .as_ref()
-                .and_then(|photo| self.edits_of(photo, &mut Vec::new())),
+            recipe: match &photo {
+                Some(photo) => self.edits_of(photo, &mut Vec::new())?,
+                None => None,
+            },
         };
         let frozen = FrozenRequest::from(&request);
         anyhow::ensure!(
@@ -481,14 +502,16 @@ impl StrehlApp {
 
     /// The current edits of `photo`: the editor's when it holds it (unsaved
     /// edits included, as an idle Start reads them), else the edits and dots
-    /// saved beside it. `lost`: see `read_saved_edits`.
+    /// saved beside it; an error when they cannot be read. `lost`: see
+    /// `read_saved_edits`.
     fn edits_of(
         &self,
         photo: &Path,
         lost: &mut Vec<String>,
-    ) -> Option<strehl_edit::DevelopmentRecipe> {
+    ) -> anyhow::Result<Option<strehl_edit::DevelopmentRecipe>> {
         if self.editor.loaded.is_some() && self.editor.path.as_deref() == Some(photo) {
-            return Some(self.editor.recipe.clone());
+            self.editor.refuse_unread_settings("not stacked")?;
+            return Ok(Some(self.editor.recipe.clone()));
         }
         crate::edit_workspace::read_saved_edits(photo, lost)
     }

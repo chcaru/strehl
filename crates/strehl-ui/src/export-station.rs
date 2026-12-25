@@ -445,6 +445,11 @@ pub(crate) fn inspector_body(
         .auto_shrink([false, false])
         .show(&mut body_ui, |ui| {
             ui.spacing_mut().item_spacing.y = 8.0;
+            // It stands until the file reads or is put aside (qf-settings-stop).
+            let unread = crate::edit_workspace::unread::UNREAD_BLOCKER;
+            if view.blocker == Some(unread) {
+                style::notice_line(ui, view.palette, Mark::Warn, unread, &[]);
+            }
             if let Some(feedback) = view.feedback {
                 feedback_line(ui, view.palette, feedback, &mut intents);
             }

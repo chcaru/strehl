@@ -79,7 +79,22 @@ PHRASES = (
         'more contrast and less colour': 'develop', 'let him pick his favourite of three': 'offer',
         'a blind test between two versions': 'offer', 'ask my wife which one she likes': 'offer',
         'did he answer yet': 'asks', 'which questions are still open': 'asks', 'what did she choose last week': 'asks'},
-     ('order a pizza', 'how warm is it in Oslo', 'translate this letter', 'when is Easter')))
+     ('order a pizza', 'how warm is it in Oslo', 'translate this letter', 'when is Easter')),
+    ("the window lane's, for its five pages", {
+        'where does this grey light in the hole come from': 'why along window',
+        'which planes went into this pixel': 'why', 'explain this pixel to me': 'why',
+        'did the clamp paint this patch': 'written_by', 'how much was the value cut off': 'written_by',
+        'was this written by an average of everything': 'written_by',
+        'did anything go wrong without telling me': 'refused', 'some planes could not be placed': 'refused',
+        'the graphics card fell back to the processor': 'refused',
+        'show me the stack from the side': 'along', 'a cross section through the eye': 'along',
+        'how does the glint spread through the focus': 'along',
+        'was the eye sharp in any of the shots': 'lost', 'must I shoot the claw again': 'lost ask',
+        'did the camera catch the bristles': 'lost'},
+     ('what time is lunch', 'renew my passport', 'the car needs new tyres')))
+
+
+HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'))]
 
 
 def said(what, **more):
@@ -126,7 +141,8 @@ class Pages(unittest.TestCase):
         self.assertEqual([f for name in H.CALLS for f in H.faults(name)], [])
         at = lambda module, *names: [getattr(sys.modules[f'bench.{module}'], n) for n in names]
         import bench.hunt, bench.place                                          # noqa: E401, F401
-        self.assertEqual([b for k in (bench.Window, bench.Folded, *at('made', 'Made'), *at('photograph', 'Stack', 'Frame'),
+        self.assertEqual([b for k in (bench.Window, bench.Folded, *HANDED, *at('made', 'Made'),
+                                      *at('photograph', 'Stack', 'Frame'),
                                       *at('look', 'Look'), *at('renders', 'Renders', 'Row'), *at('field', 'Field'),
                                       *at('develop', 'Picture', 'Finished'), *at('offer', 'Row', 'Rows'),
                                       *at('hunt', 'Hunt', 'Score'), *at('place', 'Place')) for b in bare(k)], [])
@@ -409,7 +425,9 @@ class Examples(unittest.TestCase):
             self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
         m = bench.made_stack()
         w = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
-        for it in (w, bench.fold(w, on='both')):
+        x, y = m.places['pit']
+        for it in (w, bench.fold(w, on='both'), bench.why(w, x, y), bench.lost(w, (x, y), size=60),
+                   bench.along(w.planes, [(x - 9, y), (x + 9, y)])):
             text = said(it)
             self.assertEqual([n for n in vars(it) if n[0] != '_' and f'`{n}' not in text], [])
 
@@ -489,7 +507,8 @@ class Binds(unittest.TestCase):
                     self.assertRegex(changes, r'^nothing\b')
                 if name != 'help':
                     self.assertRegex(changes, r'\b(It|it) never asks\b')
-                if name in ('window', 'fold', 'made_stack', 'stack', 'look', 'renders', 'field', 'develop', 'offer'):
+                if name in ('window', 'fold', 'made_stack', 'stack', 'look', 'renders', 'field', 'develop', 'offer',
+                            'refused', 'written_by', 'why', 'along', 'lost'):
                     more = bench.fold(self.w, on='processor') if name == 'fold' else did[-1][2] if name == 'develop' else gave
                     things = [more, *(more.rows[:1] if name == 'renders' else [sys.modules['bench.hunt'].Hunt] if name == 'look' else [])]
                     self.assertEqual([n for n in re.findall(r'(?<!\w)\.([a-z]\w*)', p['Gives'])
@@ -551,6 +570,160 @@ class Binds(unittest.TestCase):
         self.assertLess(with_it.chosen[0].mean(), 0.1)              # black ground: nothing is sharp
         self.assertLess(with_it.light[..., 1].std(), 0.95 * without.light[..., 1].std())
         self.assertIsNone(without.chosen[0])
+
+    # The five pages of step S1. Each sentence that promises something is asked here, on what the program drew.
+
+    def test_refused_is_what_the_window_holds_and_what_the_fill_did(self):
+        w, m = self.w, self.m
+        self.assertIs(bench.refused(w), w.refused)
+        self.assertEqual([t.split(':')[0] for t in w.refused], ['optical restore was not applied'])
+        page = ' '.join(H.page('refused').split())
+        self.assertIn('An empty list: none of the things below was seen. None: nobody wrote it down', page)
+        heard = io.StringIO()
+        with contextlib.redirect_stderr(heard):
+            slow = bench.window(m.stack, at=m.places['pit'], size=60, store=m.store,
+                                switches={'STREHL_GPU_FOLD': 'off', 'STREHL_NONSENSE': '1'})
+        told = bench.refused(slow)
+        self.assertEqual(told[1:], w.refused, told)                 # the processor, and not the unknown switch
+        self.assertIn('the card did not fold, the processor did', told[0])
+        self.assertIn('nor that a switch has a name which the engine does not know', page)
+        self.assertIn('it is passed on, does nothing, and .refused does not name it', ' '.join(H.page('window').split()))
+        for text in (heard.getvalue(), repr(slow), str(slow.why(*m.places['pit']))):
+            self.assertIn(told[0], text)
+        self.assertTrue(np.array_equal(slow.whole, w.whole[70:130, 70:130]))
+        with tempfile.TemporaryDirectory(dir=self.temp.name) as t:  # kept by hand: nobody wrote it down
+            for name in ('window.json', 'window.sha256', 'planes.bin', 'whole.f32'):
+                os.link(w.folder / name, Path(t) / name)
+            self.assertIsNone(bench.refused(bench.Window(t)))
+        self.assertTrue((m.store / 'last-fill.log').is_file())
+
+    def test_written_by_names_the_clamp_and_how_far_it_moved(self):
+        w, a = self.w, bench.fold(self.w)
+        with mock.patch.object(bench, 'fold', wraps=bench.fold) as folds:
+            who = bench.written_by(a)
+            moved, to = a.moved, a.clamped_to
+            self.assertEqual(folds.call_count, 1)                   # one more fold, for all three
+        self.assertIs(who, a.written_by)
+        self.assertEqual(who.shape, a.light.shape)
+        open_ = bench.fold(w, without='clamp').light
+        self.assertTrue(np.array_equal(moved, a.light - open_))
+        planes = np.array([w.planes[k] for k in range(len(w.planes))])
+        self.assertGreater((who == 2).sum(), 100)
+        self.assertTrue(np.array_equal(a.light[who == 2], planes.min(0)[who == 2]))
+        self.assertTrue(np.array_equal(a.light[who == 3], planes.max(0)[who == 3]))
+        self.assertTrue((moved[who == 2] > 0).all() and (moved[who == 3] < 0).all() and (moved[who < 2] == 0).all())
+        self.assertTrue(np.array_equal(to >= 0, who >= 2))
+        k = np.searchsorted(w.numbers, np.maximum(to, w.numbers[0]))
+        self.assertTrue(np.array_equal(np.take_along_axis(planes, k[None], 0)[0][who >= 2], a.light[who >= 2]))
+        holders = (planes == a.light).sum(0)[who >= 2]              # more than one may hold the value: the first is named
+        self.assertGreater((holders > 1).sum(), 0)
+        self.assertTrue(np.array_equal(k[who >= 2], (planes == a.light).argmax(0)[who >= 2]))
+        page = ' '.join(H.page('written_by').split())
+        self.assertIn('the first where several hold it, -1 where it did nothing', page)
+        self.assertEqual(a.WRITERS, ('the weights', 'the average of all', 'the lower clamp', 'the upper clamp'))
+        flat = bench.window(self.m.stack, at=self.m.places['ground'], size=60, store=self.m.store)
+        b = bench.fold(flat)
+        self.assertTrue(np.array_equal(bench.written_by(b) == 1, ~(np.array(
+            [c for c in b.chosen if c is not None]) >= 0.5).any(0)[..., None] & (b.moved == 0)))
+        for other in (bench.fold(w, without='gate'), bench.fold(w, w.recipe | {'STREHL_HULL': 'per-level'}, on='processor')):
+            with self.assertRaises(ValueError):
+                bench.written_by(other)
+
+    def test_why_tells_what_the_engine_did_and_guesses_the_sharp_plane(self):
+        w, m = bench.Window(self.w.folder, self.w.program, self.w.store, self.w.turn, self.w._place), self.m
+        x, y = m.places['pit']
+        with mock.patch.object(bench, 'fold', wraps=bench.fold) as folds, \
+                mock.patch.object(w, '_read', wraps=w._read) as reads:
+            told = bench.why(w, x, y)
+            self.assertEqual((folds.call_count, reads.call_count), (2, len(w.planes)))
+            self.assertEqual([c.kwargs['on'] for c in folds.call_args_list], ['processor'] * 2)
+            self.assertEqual(str(w.why(x, y)), str(told))
+            self.assertEqual((folds.call_count, reads.call_count), (2, 2 * len(w.planes)))
+        a = bench.fold(w, on='processor')
+        i, j = 100, 100
+        self.assertEqual([t[:2] for t in told.took], [(w.sizes[s], a.winner[s][i, j]) for s in range(len(w.sizes))])
+        self.assertTrue(np.array_equal([t[2] for t in told.took], [a.sure[s][i, j] for s in range(len(w.sizes))], equal_nan=True))
+        self.assertEqual(told.writer, [a.WRITERS[n] for n in bench.written_by(a)[i, j]])
+        self.assertTrue(np.array_equal(told.moved, a.moved[i, j]))
+        self.assertEqual([-1 if n is None else n for n in told.clamped_to], list(a.clamped_to[i, j]))
+        self.assertTrue(np.array_equal(told.light, a.light[i, j]) and np.array_equal(told.values[3], w.planes[3][i, j]))
+        self.assertLessEqual(abs(told.sharpest - m.sharp['pit']), 1)
+        self.assertEqual(sys.modules['bench.why'].REACH, 12)
+        self.assertIn('within 12 pixels', ' '.join(H.page('why').split()))
+        ground = m.places['ground']
+        flat = bench.window(m.stack, at=ground, size=60, store=m.store).why(*ground)
+        self.assertIsNone(flat.sharpest)
+        self.assertIn('no plane is clearly sharp here', str(flat))
+        with self.assertRaisesRegex(ValueError, 'outside this window'):
+            bench.why(w, x + 101, y)
+        self.assertIsNotNone(w.wide.why(x + 101, y).light)
+        with self.assertRaisesRegex(TypeError, 'has no recipe= yet'):
+            bench.why(w, x, y, recipe={})
+
+    def test_pooled_left_out_takes_the_lift_with_it(self):
+        self.assertIn("and then 'lift' is out too", ' '.join(H.page('fold').split()))
+        a = bench.fold(self.w, without='pooled', on='processor')
+        self.assertRegex(a.said, r'(?m)^site lift\s*: off')
+        self.assertNotRegex(bench.fold(self.w, on='processor').said, r'(?m)^site lift\s*: off')
+
+    def test_any_other_switch_is_a_new_render_and_a_new_folder(self):
+        self.assertIn('even one the engine does not know, is a new render and a new folder', ' '.join(H.page('window').split()))
+        m, log = self.m, self.m.store / 'last-fill.log'
+        before = log.stat().st_mtime_ns
+        again = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        self.assertEqual((again.folder, log.stat().st_mtime_ns), (self.w.folder, before))
+        other = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store, switches={'STREHL_NONSENSE': '2'})
+        self.assertNotEqual(log.stat().st_mtime_ns, before)
+        self.assertNotEqual(other.folder, self.w.folder)
+
+    RECORD = H.ROOT / 'experiments/agent-toolbox-build/s1/README.md'
+
+    @unittest.skipUnless(RECORD.is_file(), 'this copy lacks the record of step S1')
+    def test_what_real_stacks_showed_is_what_the_record_says(self):
+        # The made beetle cannot show these two. They were measured once; page and record must agree.
+        record = ' '.join(self.RECORD.read_text(encoding='utf-8').split())
+        for name, words in (('why', 'held about 13 GB'),
+                            ('fold', 'brought back the grain of about half of the flat blocks')):
+            self.assertIn(words, ' '.join(H.page(name).split()))
+            self.assertIn(words, record)
+
+    def test_along_is_every_plane_under_one_line(self):
+        w = self.w
+        x, y = w.where(0, 0)
+        cut = bench.along(w.planes, [(x + 40, y + 100), (x + 160, y + 100)])
+        self.assertEqual((cut.light.shape, cut.numbers, tuple(cut.at[7])), ((len(w.planes), 121, 3), w.numbers, (x + 47, y + 100)))
+        self.assertTrue(np.allclose(cut.light[5], w.planes[5][100, 40:161], rtol=1e-6))
+        broad = bench.along(w.planes, [(x + 40, y + 100), (x + 160, y + 100)], wide=5)
+        self.assertTrue(np.allclose(broad.light[5], w.planes[5][98:103, 40:161].mean(0), rtol=1e-4))
+        with self.assertRaisesRegex(ValueError, 'leaves the planes'):
+            bench.along(w.planes, [(x - 5, y + 100), (x + 60, y + 100)])
+        bench.along(w.wide.planes, [(x - 5, y + 100), (x + 60, y + 100)])
+        with tempfile.TemporaryDirectory(dir=self.temp.name) as t:
+            file = Path(bench.along(w.planes, [(x + 40, y + 100), (x + 160, y + 100)], tall=7).save(f'{t}/cut.png', stops=1))
+            size = [int.from_bytes(file.read_bytes()[k:k + 4], 'big') for k in (16, 20)]
+            self.assertEqual(size, [121, 7 * len(w.planes)])
+            with self.assertRaises(FileExistsError):
+                cut.save(file)
+
+    def test_lost_finds_what_was_drawn(self):
+        m = self.m
+        for name in ('mirror', 'pit', 'hair', 'plain skin'):
+            w = bench.window(m.stack, at=m.places[name], size=200, store=m.store)
+            found = bench.lost(w, m.places[name], size=60)
+            self.assertIn(m.sharp[name], range(found.sharpest - 1, found.sharpest + 2), name)
+            self.assertIn(found.answer, ('in both', 'in the shots only'), name)
+            self.assertEqual(found.unplaced, [])
+        self.assertEqual(found.light.shape, (60, 4 * 60 + 12, 3))
+        ground = bench.window(m.stack, at=m.places['ground'], size=60, store=m.store)
+        self.assertEqual(bench.lost(ground, m.places['ground'], size=60).answer, 'in neither')
+        with self.assertRaisesRegex(ValueError, "at='grid' is not built"):
+            bench.lost(self.w, 'grid')
+        with self.assertRaisesRegex(ValueError, 'needs master= and map='):
+            bench.lost(m.stack, m.places['pit'])
+        with tempfile.TemporaryDirectory(dir=self.temp.name) as t:
+            found.save(f'{t}/four.png')
+            with self.assertRaises(FileExistsError):
+                found.save(f'{t}/four.png')
 
 
 @unittest.skipUnless(PROGRAM, 'NOT RUN: name a built strehl in BENCH_PROGRAM')

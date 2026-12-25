@@ -32,7 +32,10 @@ const BORDER: usize = 448;
 /// Merge samples a side at least, so that the coarsest level has a few.
 const LEAST: usize = 900;
 /// The form of `window.json` and `planes.bin`.
-const FORM: u32 = 2;
+const FORM: u32 = 3;
+/// Holds the SHA-256 of `window.json`, the list of planes, noise and thresholds.
+const LIST: &str = "window.sha256";
+const AGAIN: &str = "Fill the window again: a fill takes the place of a damaged one";
 /// Samples of a kept plane that are not whole numbers are listed one by one
 /// while they are at most one in this many; past it the plane is kept as f32.
 const LISTED: usize = 4;
@@ -106,14 +109,27 @@ fn locked<T>(m: &'static Mutex<Option<T>>) -> std::sync::MutexGuard<'static, Opt
 /// `--keep-window X,Y,W,H --window-store DIR`. The command line refuses it where
 /// a merge would never come to [`begin`].
 pub(crate) fn ask(place: &str, store: PathBuf) -> Result<()> {
-    let numbers: Option<Vec<usize>> = place.split(',').map(|n| n.trim().parse().ok()).collect();
-    let (place, turn) = match numbers.as_deref() {
-        Some(&[x, y, w, h]) if w > 0 && h > 0 => ([x, y, w, h], 0),
-        Some(&[x, y, w, h, turn]) if w > 0 && h > 0 && turn < 4 => ([x, y, w, h], turn),
-        _ => bail!("--keep-window {place:?} is not X,Y,W,H or X,Y,W,H,TURN (0 to 3) in pixels"),
-    };
+    let (place, turn) = numbers(place).context("--keep-window")?;
     *locked(&ASKED) = Some(Asked { place, turn, store });
     Ok(())
+}
+
+/// `X,Y,W,H[,TURN]`: a place and its quarter turns.
+fn numbers(place: &str) -> Result<([usize; 4], usize)> {
+    let numbers: Option<Vec<usize>> = place.split(',').map(|n| n.trim().parse().ok()).collect();
+    match numbers.as_deref() {
+        Some(&[x, y, w, h]) if w > 0 && h > 0 => Ok(([x, y, w, h], 0)),
+        Some(&[x, y, w, h, turn]) if w > 0 && h > 0 && turn < 4 => Ok(([x, y, w, h], turn)),
+        _ => bail!("{place:?} is not X,Y,W,H or X,Y,W,H,TURN (0 to 3) in pixels"),
+    }
+}
+
+/// The place that `text` names, as it lies in the master file.
+pub(super) fn place_of(text: &str, g: PlaneGeometry) -> Result<[usize; 4]> {
+    let (place, turn) = numbers(text)?;
+    lying(place, turn, g)
+        .filter(|[x, y, w, h]| x + w <= 2 * g.width && y + h <= 2 * g.height)
+        .with_context(|| format!("{place:?} is not inside the picture"))
 }
 
 /// A place in the picture turned `turn` quarters to the left, as it lies in the
@@ -253,9 +269,13 @@ pub(super) fn begin(pass: &Pass) -> Result<Option<Filling>> {
     head["place"] = json!(place);
     head["recipe"] = json!(merge_switches(&head));
     let kept = asked.store.join(&key[..24]);
-    if kept.join("window.json").is_file() {
-        eprintln!("kept window     : {} (kept already)", kept.display());
-        return Ok(None);
+    if kept.exists() {
+        let Err(why) = check(&kept) else {
+            eprintln!("kept window     : {} (kept already)", kept.display());
+            return Ok(None);
+        };
+        // Not on the line that names the folder: a script reads that one.
+        eprintln!("NOTE            : the kept window is damaged and is filled again: {why:#}");
     }
     let part = asked
         .store
@@ -370,13 +390,25 @@ impl Fill {
         let n = frames.len();
         head["frames"] = frames.into();
         head["thresholds"] = merge.gate_thresholds().iter().map(threshold_json).collect();
-        std::fs::write(part.join("window.json"), serde_json::to_vec(&head)?)?;
+        let list = serde_json::to_vec(&head)?;
+        std::fs::write(part.join(LIST), sha256(&list))?;
+        std::fs::write(part.join("window.json"), list)?;
         // On the disk itself before it has its name: a power cut leaves no window.
         for file in std::fs::read_dir(&part)? {
             let file = std::fs::File::options().write(true).open(file?.path())?;
             file.sync_all()?;
         }
+        // What lies there is damaged (`begin`), or another render has kept the same
+        // samples since. It goes once this one is whole.
+        let old = kept.with_extension(format!("old-{}", std::process::id()));
+        let there = kept.exists();
+        if there {
+            std::fs::rename(&kept, &old).with_context(|| format!("moving {}", kept.display()))?;
+        }
         std::fs::rename(&part, &kept).with_context(|| format!("naming {}", kept.display()))?;
+        if there && let Err(why) = std::fs::remove_dir_all(&old) {
+            eprintln!("NOTE            : {} is left over: {why}", old.display());
+        }
         let [x, y, w, h] = rect;
         eprintln!(
             "kept window     : {} ({n} planes, {w}x{h} at {x},{y} of the merge, {:.2} GB)",
@@ -693,13 +725,102 @@ fn read_head(kept: &Path) -> Result<Value> {
     let path = kept.join("window.json");
     let text =
         std::fs::read(&path).with_context(|| format!("{} is not a kept window", kept.display()))?;
-    let head: Value = serde_json::from_slice(&text)?;
+    let head: Option<Value> = serde_json::from_slice(&text).ok();
     ensure!(
-        head["form"] == json!(FORM),
+        head.as_ref().is_none_or(|h| h["form"] == json!(FORM)),
         "{} is of another form; fill it again",
         path.display()
     );
-    Ok(head)
+    let kept_as = std::fs::read_to_string(kept.join(LIST)).unwrap_or_default();
+    head.filter(|_| kept_as.trim() == sha256(&text))
+        .with_context(|| {
+            format!(
+                "{} is not as it was kept (it lists the planes, their noise and the \
+                 thresholds). {AGAIN}",
+                path.display()
+            )
+        })
+}
+
+/// Where each block of a plane's samples begins, how many samples are listed
+/// apart, and its SHA-256.
+type Blocks = Vec<(u64, usize, String)>;
+
+fn blocks_of(frame: &Value) -> Option<Blocks> {
+    let one = |b: &Value| {
+        let listed = b[1].as_u64()? as usize;
+        Some((b[0].as_u64()?, listed, b[2].as_str()?.to_owned()))
+    };
+    frame["blocks"].as_array()?.iter().map(one).collect()
+}
+
+/// `planes.bin` of a window of `n` samples a plane, as long as its list says.
+fn open_planes(dir: &Path, planes: &[(usize, Blocks)], n: usize) -> Result<std::fs::File> {
+    let file = std::fs::File::open(dir.join("planes.bin"))
+        .with_context(|| format!("planes.bin of {}", dir.display()))?;
+    let long = file.metadata()?.len();
+    let end = |blocks: &Blocks| blocks.last().map_or(0, |b| b.0 + packed_len(n, b.1) as u64);
+    let whole = planes.iter().map(|p| end(&p.1)).max().unwrap_or(0);
+    let lost: Vec<usize> = planes
+        .iter()
+        .filter(|p| end(&p.1) > long)
+        .map(|p| p.0)
+        .collect();
+    ensure!(
+        long == whole,
+        "planes.bin holds {long} bytes and should hold {whole}: {} of {} planes are cut off{}. \
+         {AGAIN}",
+        lost.len(),
+        planes.len(),
+        lost.first()
+            .map_or(String::new(), |p| format!(", from plane {p} on"))
+    );
+    Ok(file)
+}
+
+/// The bytes of one plane, its blocks one after another, each as it was kept.
+fn read_blocks(
+    file: &mut std::fs::File,
+    plane: usize,
+    blocks: &Blocks,
+    n: usize,
+) -> Result<Vec<u8>> {
+    use std::io::{Read as _, Seek as _};
+    let first = blocks.first().map_or(0, |b| b.0);
+    let mut bytes = vec![0u8; blocks.iter().map(|b| packed_len(n, b.1)).sum()];
+    file.seek(std::io::SeekFrom::Start(first))?;
+    file.read_exact(&mut bytes)?;
+    let sound = blocks.par_iter().all(|(at, listed, sha)| {
+        let from = (at - first) as usize;
+        sha256(&bytes[from..from + packed_len(n, *listed)]) == *sha
+    });
+    ensure!(
+        sound,
+        "plane {plane} is not as it was kept: planes.bin has changed on disk. {AGAIN}"
+    );
+    Ok(bytes)
+}
+
+/// Whether everything in a window's folder is as it was kept.
+fn check(dir: &Path) -> Result<()> {
+    let head = read_head(dir)?;
+    let side = |i: usize| head["rect"][i].as_u64().unwrap_or(0) as usize;
+    let n = side(2) * side(3);
+    let frames = head["frames"].as_array().into_iter().flatten();
+    let planes: Option<Vec<(usize, Blocks)>> = frames
+        .map(|f| Some((f["plane"].as_u64()? as usize, blocks_of(f)?)))
+        .collect();
+    let planes = planes.context("window.json lacks something")?;
+    let mut file = open_planes(dir, &planes, n)?;
+    for (plane, blocks) in &planes {
+        read_blocks(&mut file, *plane, blocks, n)?;
+    }
+    let whole = std::fs::read(dir.join("whole.f32")).context("whole.f32")?;
+    ensure!(
+        head["whole_sha256"] == json!(sha256(&whole)),
+        "whole.f32 is not as it was kept"
+    );
+    Ok(())
 }
 
 /// One kept plane.
@@ -707,8 +828,7 @@ struct Plane {
     index: usize,
     chunk: usize,
     beta: Vec<f32>,
-    /// Where each block of samples begins, how many are listed, its SHA-256.
-    blocks: Vec<(u64, usize, String)>,
+    blocks: Blocks,
 }
 
 /// A kept window, opened for folding.
@@ -739,7 +859,6 @@ impl Kept {
         // White noise stands in for each plane's own when the recipe says so.
         let own_noise = gatefloor::enabled() && leave_out != Some(LeaveOut::Noise);
         let frame = |f: &Value| -> Option<Plane> {
-            let blocks = f["blocks"].as_array()?.iter();
             Some(Plane {
                 index: int(&f["plane"])?,
                 chunk: if one { 0 } else { int(&f["chunk"])? },
@@ -751,13 +870,13 @@ impl Kept {
                     }
                     false => Vec::new(),
                 },
-                blocks: blocks
-                    .map(|b| Some((b[0].as_u64()?, int(&b[1])?, b[2].as_str()?.to_owned())))
-                    .collect::<Option<_>>()?,
+                blocks: blocks_of(f)?,
             })
         };
         let list = |name: &str| head[name].as_array().with_context(short);
         let frames: Option<Vec<Plane>> = list("frames")?.iter().map(frame).collect();
+        let frames = frames.with_context(short)?;
+        let on_disk: Vec<_> = frames.iter().map(|f| (f.index, f.blocks.clone())).collect();
         let thresholds: Option<Vec<_>> = list("thresholds")?.iter().map(threshold_from).collect();
         // A whole render under white noise measures no thresholds either.
         let white = !gatefloor::enabled()
@@ -784,11 +903,11 @@ impl Kept {
             cfg.bands = cfg.bands.saturating_sub(2).max(1);
         }
         Ok(Self {
-            file: std::fs::File::open(dir.join("planes.bin"))?,
+            file: open_planes(dir, &on_disk, size.0 * size.1)?,
             size,
             part: [cut, cut, size.0 - cut, size.1 - cut],
             planes: int(&head["planes"]).with_context(short)?,
-            frames: frames.with_context(short)?,
+            frames,
             cfg,
             halves: head["halves"].as_bool().with_context(short)? && !one,
             thresholds: if leave_out == Some(LeaveOut::Gate) || white {
@@ -801,36 +920,26 @@ impl Kept {
 
     /// Read plane `f` into the buffers the fold takes it from.
     fn read(&mut self, f: usize, prep: &mut FramePrep) -> Result<()> {
-        use std::io::{Read as _, Seek as _};
         let n = self.size.0 * self.size.1;
-        let blocks = &self.frames[f].blocks;
+        let Plane { index, blocks, .. } = &self.frames[f];
         ensure!(
             blocks.len() == self.planes + 1,
             "a kept plane lacks samples"
         );
+        let bytes = read_blocks(&mut self.file, *index, blocks, n)?;
         let first = blocks[0].0;
-        let len: usize = blocks.iter().map(|b| packed_len(n, b.1)).sum();
-        let mut bytes = vec![0u8; len];
-        self.file.seek(std::io::SeekFrom::Start(first))?;
-        self.file.read_exact(&mut bytes)?;
-        let (width, part, index) = (self.size.0, self.part, self.frames[f].index);
+        let (width, part) = (self.size.0, self.part);
         let to = prep.planes.iter_mut().chain([&mut prep.var]);
         blocks
             .iter()
             .zip(to)
             .collect::<Vec<_>>()
             .into_par_iter()
-            .try_for_each(|((at, listed, sha), to)| {
+            .for_each(|((at, listed, _), to)| {
                 let from = (at - first) as usize;
-                let bytes = &bytes[from..from + packed_len(n, *listed)];
-                ensure!(
-                    sha256(bytes) == *sha,
-                    "plane {index} is not as it was kept: planes.bin has changed on disk. Fill \
-                     the window again"
-                );
-                *to = crop(&unpack(bytes, n, *listed), width, part);
-                Ok(())
-            })?;
+                let p = unpack(&bytes[from..from + packed_len(n, *listed)], n, *listed);
+                *to = crop(&p, width, part);
+            });
         let (g1, g2) = (&prep.planes[1], &prep.planes[2]);
         prep.luma
             .par_iter_mut()

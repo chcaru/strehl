@@ -85,7 +85,7 @@ pub(super) fn open_key_areas(
     let held = |status: &str| SpotsLoad {
         basis: SpotsBasis::Held,
         held: Some(status.into()),
-        held_count: None,
+        ..Default::default()
     };
     let read = read_bounded(&path, LIMIT).and_then(|b| Ok((parse(&b)?, sha256_hex(&b))));
     match read {

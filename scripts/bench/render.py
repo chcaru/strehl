@@ -185,7 +185,11 @@ def _watch(pid, born):
 
 @contextlib.contextmanager
 def held(what, need=START_GB):
-    """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out."""
+    """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out. Inside another hold of this
+    program, its own or one of `look` and `develop`, it does not wait for itself."""
+    if pace._mine:
+        yield
+        return
     queue, lock = locks() / 'queue', locks() / 'gpu.lock'
     pid, ticket, short, said = os.getpid(), None, None, False
     began = psutil.Process().create_time()
@@ -229,8 +233,10 @@ def held(what, need=START_GB):
                     note('%s: waiting for its turn; %s' % (what, pace.ahead(queue, ticket)))
                     said = True
             time.sleep(2)
+        pace._mine.append(1)
         yield
     finally:
+        pace._mine.clear()
         _drop(pid, began)
 
 

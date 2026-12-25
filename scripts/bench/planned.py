@@ -17,10 +17,6 @@ class Planned(NamedTuple):
 
 
 PLANNED = [
-    Planned('lost', 'See', 'S1',
-            'Lays the sharpest shot beside the master at one place: caught, or lost later?',
-            'sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing detail, '
-            'gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera', ('`lost`',)),
     Planned('layer', 'Change the picture', 'P2',
             'Puts your own light, mask or code into Develop as one step that can be switched off.',
             'effect, own code, deeper, darker skin, mirrors, metal, shiny, pale, burnt, highlights, glow, black '

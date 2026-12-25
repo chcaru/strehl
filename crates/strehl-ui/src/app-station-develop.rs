@@ -370,13 +370,36 @@ impl StrehlApp {
     /// another session.
     fn develop_notes(&mut self, ui: &mut egui::Ui) {
         let t = studio_theme::tokens(ui.ctx());
-        if let Some(notice) = self.edit_pane.develop.notice.clone() {
+        // The settings file could not be read (lane qf-settings-stop): why, and
+        // the two ways on. It stands instead of the line of what was refused.
+        let unread = self.editor.settings_unread.as_ref().map(|u| u.notice());
+        if let Some((text, actions)) = &unread {
+            let pal = self.edit_pane.develop.palette;
+            match style::notice_line(ui, &pal, style::Mark::Warn, text, actions) {
+                Some(0) => self.editor.retry_unread_settings(),
+                Some(_) => {
+                    let said = self.editor.put_settings_aside();
+                    self.edit_pane.develop.notice =
+                        Some(said.unwrap_or_else(|error| error.to_string()));
+                }
+                None => {}
+            }
+        }
+        if let Some(notice) = self
+            .edit_pane
+            .develop
+            .notice
+            .clone()
+            .filter(|n| !n.contains(crate::edit_workspace::unread::REFUSED))
+        {
             let pal = self.edit_pane.develop.palette;
             if style::notice_line(ui, &pal, style::Mark::Warn, &notice, &["Dismiss"]).is_some() {
                 self.edit_pane.develop.dismiss_notice();
             }
         }
-        if let Some(error) = &self.editor.error {
+        if let Some(error) = &self.editor.error
+            && !(unread.is_some() && error.starts_with("Saving edits"))
+        {
             ui.label(egui::RichText::new(error).size(12.0).color(t.warn));
         }
         for warning in &self.editor.warnings {

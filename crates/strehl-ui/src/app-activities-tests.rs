@@ -590,6 +590,61 @@ fn a_queued_start_across_a_restart_keeps_the_photographs_edits_and_dots() {
     assert_eq!(std::fs::read(&dots_file).unwrap(), dots_bytes);
 }
 
+/// Lane qf-settings-stop: a photograph's settings file that cannot be read is
+/// never taken as none. Queueing says why; a Start queued before goes with the
+/// settings frozen then, and says so; without any it does not start.
+#[test]
+fn a_queued_start_never_takes_unreadable_settings_as_none() {
+    let (mut app, files) = queue_fixture();
+    let stack = app.active_stack.unwrap();
+    let photo = files.path().join("result.tiff");
+    // Settings are "none" only beside a photograph that is there.
+    std::fs::write(&photo, b"a photograph").unwrap();
+    let file = crate::edit_workspace::recipe_path(&photo);
+    std::fs::write(&file, b"{\"version\":2}").unwrap();
+    let error = app
+        .queue_stack_with(stack, Some(photo.clone()))
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("a newer Strehl wrote it"), "{error}");
+    assert!(app.activity_hub.queue.is_empty());
+    for frozen in [true, false] {
+        std::fs::remove_file(&file).unwrap();
+        if frozen {
+            std::fs::write(&file, b"{\"version\":1}").unwrap();
+        }
+        app.activity_hub.queue.paused = true;
+        app.controls.exposure = Some(if frozen { 1.5 } else { 1.75 });
+        app.save_active_draft();
+        let queued = app.queue_stack_with(stack, Some(photo.clone())).unwrap();
+        std::fs::write(&file, b"{\"version\":2}").unwrap();
+        app.edit_pane.develop.notice = None;
+        app.activity_hub.queue.paused = false;
+        let history = app.activity_hub.activities.history().len();
+        poll_until(&mut app, |app| {
+            app.activity_hub.running_queue == Some(queued)
+                || app.activity_hub.activities.history().len() > history
+        });
+        let notice = app.edit_pane.develop.notice.clone().unwrap_or_default();
+        if frozen {
+            assert_eq!(rendering_recipe(&app), Some(Default::default()));
+            assert!(
+                notice.contains("settings of when it was queued"),
+                "{notice}"
+            );
+            poll_until(&mut app, |app| {
+                app.job.is_none() && app.activity_hub.running_queue.is_none()
+            });
+        } else {
+            assert!(app.job.is_none(), "it started without the settings");
+            let note = app.activity_hub.activities.history().front().unwrap();
+            assert_eq!(note.outcome, "needs_you");
+            assert!(note.summary.contains("a newer Strehl wrote it"));
+        }
+        assert_eq!(std::fs::read(&file).unwrap(), b"{\"version\":2}");
+    }
+}
+
 /// Hunt log Q62: a re-stack queued without the photograph open (the
 /// library's Re-stack, Retry, the control interface's `queue_stack`) carries
 /// the edits saved beside the stack's newest saved photograph, as an idle

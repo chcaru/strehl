@@ -899,6 +899,23 @@ class Turns(unittest.TestCase):
                 threading.Timer(.5, reads.close).start()
         self.assertEqual((self.lock.exists(), self.names()), (False, []))
 
+    def test_a_hold_inside_a_hold_does_not_wait_for_itself(self):
+        """`look` and `develop` hold by pace, a person's `with render.held(...)` by render: one program, one lock."""
+        code = """
+import sys; sys.path.insert(0, sys.argv[1])
+from bench import pace, render
+for outer, inner in ((render, pace), (pace, render), (render, render)):
+    with outer.held('outer', need=0):
+        with inner.held('inner', need=0):
+            print('both', flush=True)
+        print('still', (pace.locks() / 'gpu.lock').exists(), flush=True)
+    print('after', (pace.locks() / 'gpu.lock').exists(), flush=True)
+"""
+        child = self.start('nested', code)
+        self.assertTrue(self.until(lambda: child.said.count('after False\n') == 3), child.said)
+        self.assertEqual((child.said.count('both\n'), child.said.count('still True\n')), (3, 3))
+        self.assertEqual(self.names(), [])
+
     def test_the_renderer_keeps_the_same_queue(self):
         code = self.CHILD.replace('from bench import pace', 'from bench import render as pace')
         stands = self.by_hand('lane-2028')

@@ -132,8 +132,9 @@ def screen():
            f'  {SHELL} tour                      every call in turn, on a small made beetle',
            "  In a script: import sys; sys.path.insert(0, 'scripts'); from bench import *",
            '  Then help(fold) is the same page, and help(w) says what the thing in your hand holds.', '', *_ready()]
-    for group in GROUPS[:-1]:
-        out += ['', group] if any(parts(n)['Group'] == group for n in CALLS) else []
+    out.append('')
+    for group in GROUPS[:-1]:                       # no empty lines between them: all calls must fit on one screen
+        out += [group] if any(parts(n)['Group'] == group for n in CALLS) else []
         out += [f'  {n:<11} {parts(n)["For"]}' for n in CALLS if parts(n)['Group'] == group]
     out.append('')
     if _planned():

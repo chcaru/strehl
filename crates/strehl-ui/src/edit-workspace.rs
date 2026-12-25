@@ -20,6 +20,8 @@ pub(crate) mod plate;
 mod recovery;
 #[path = "edit-regions.rs"]
 mod regions;
+#[path = "edit-unread-settings.rs"]
+pub(crate) mod unread;
 
 pub(crate) struct LoadedPhoto {
     pub coverage: Option<Arc<crate::photo_coverage::Coverage>>,
@@ -38,7 +40,8 @@ pub(crate) struct LoadedPhoto {
     pub key_areas: SpotsLoad,
 }
 
-/// What this session knows of a photograph's dots file (lane spot-tool). A
+/// What this session knows of a photograph's settings file, or of its dots
+/// file or another side file (lanes spot-tool and qf-settings-stop). A
 /// save deletes or replaces the file only when it is the one this session
 /// read or wrote.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -46,7 +49,7 @@ pub(crate) enum SpotsBasis {
     /// Nothing known: an existing file is kept unless it holds what is written.
     #[default]
     Unknown,
-    /// There was no dots file.
+    /// There was no such file.
     Absent,
     /// The file's bytes, by SHA-256, when last read or written.
     Read(String),
@@ -62,9 +65,15 @@ pub(crate) struct SpotsLoad {
     pub held: Option<String>,
     /// Held dots that can be moved aside (orphans, another size): how many.
     pub held_count: Option<usize>,
+    /// Why the settings file these belong to could not be read; only the
+    /// dots' finding carries it (lane qf-settings-stop).
+    pub edits_unread: Option<String>,
+    /// The basis of that settings file; carried the same way.
+    pub edits_basis: SpotsBasis,
 }
 
-/// Each edits file's dots basis, shared with the save worker.
+/// The basis of each settings file and of its side files, each under its own
+/// path, shared with the save worker.
 pub(crate) type SpotBases = Arc<std::sync::Mutex<BTreeMap<PathBuf, SpotsBasis>>>;
 
 pub(crate) struct DevelopedPreview {
@@ -214,8 +223,8 @@ pub(crate) struct EditorState {
     held_count: Option<usize>,
     /// "Discard these dots" was pressed once and waits for its answer.
     pub(crate) discard_asking: bool,
-    /// Each edits file's dots basis (kept across photographs, like recoveries).
-    /// Relief's file has its basis in the same map, under its own path.
+    /// What is known of each settings file and side file, by path (kept across
+    /// photographs, like recoveries).
     pub(crate) spot_bases: SpotBases,
     /// Relief's file is held (unreadable, or its edits file is missing):
     /// kept as it was, and Relief stays off here; its words (lane relief).
@@ -226,6 +235,13 @@ pub(crate) struct EditorState {
     /// The key areas' file is held, the same way; the tool's words (lane
     /// qf-keyarea).
     pub(crate) key_areas_held: Option<String>,
+    /// The photograph's settings file could not be read (lane
+    /// qf-settings-stop), as `unread_files` has it.
+    pub(crate) settings_unread: Option<unread::UnreadSettings>,
+    unread_files: unread::UnreadFiles,
+    /// Read again was asked for a file that changed: when the photograph
+    /// arrives the file is shown, not the edits kept from the refused save.
+    file_first: bool,
     /// The crop an older build left beside the plate, once a new frame took
     /// it: the tool says so until it is put away.
     dropped_crop: Option<strehl_edit::Crop>,
@@ -399,7 +415,9 @@ impl EditorState {
         let ground_largest_only = self.ground_largest_only;
         let capture_outline = self.capture_outline.take();
         let spot_bases = Arc::clone(&self.spot_bases);
+        let unread_files = Arc::clone(&self.unread_files);
         *self = Self {
+            unread_files,
             capture_outline,
             ground_largest_only,
             spot_bases,
@@ -440,10 +458,15 @@ impl EditorState {
             && self.saved_revision != Some(self.revision)
             && let Some(path) = self.path.clone()
         {
-            save_recipe_for(&self.spot_bases, &recipe_path(&path), &self.recipe)?;
+            save_recipe_for(
+                &self.spot_bases,
+                &self.unread_files,
+                &recipe_path(&path),
+                &self.recipe,
+            )?;
             self.saved_revision = Some(self.revision);
-            self.clear_save_error();
             self.forget_recovery(&path);
+            self.clear_save_error();
         }
         let mut failed = None;
         let paths = self
@@ -455,10 +478,14 @@ impl EditorState {
         for path in paths {
             match save_recipe_for(
                 &self.spot_bases,
+                &self.unread_files,
                 &recipe_path(&path),
                 &self.recoveries[&path],
             ) {
-                Ok(()) => self.forget_recovery(&path),
+                Ok(()) => {
+                    self.forget_recovery(&path);
+                    self.clear_save_error();
+                }
                 Err(error) => failed = Some(error),
             }
         }
@@ -499,6 +526,7 @@ impl EditorState {
         if let Some(path) = self.path.clone()
             && self.recovered_from_disk.contains(&path)
             && self.loaded.is_some()
+            && !self.shown_without_settings()
             && ui
                 .button("Restore retained edits for this photograph")
                 .clicked()
@@ -517,6 +545,7 @@ impl EditorState {
                     Ok(()) => self.error = None,
                     Err(error) => self.error = Some(format!("Saving retained edits: {error:#}")),
                 }
+                self.note_unread_settings();
             }
             if ui.button("Copy recipes").clicked() {
                 let records = self
@@ -563,43 +592,49 @@ impl EditorState {
             let sidecar = recipe_path(&path);
             let mut warnings = Vec::new();
             let mut edits_read = false;
-            let recipe = match read_bounded(&sidecar, 2 * 1024 * 1024) {
-                Ok(bytes) => {
-                    match serde_json::from_slice::<DevelopmentRecipe>(&bytes) {
-                        Ok(recipe) if recipe.validate().is_ok() => {
-                            edits_read = true;
-                            seed_ground_key(&image, recipe, robust)
-                        }
-                        _ => {
-                            warnings.push("The saved edit recipe could not be read. Original pixels are intact.".into());
-                            fallback.clone()
-                        }
-                    }
+            let mut edits_unread = None;
+            let mut edits_basis = SpotsBasis::Unknown;
+            let mut recipe = match unread::settings_beside(&path) {
+                unread::SavedSettings::Read(recipe, hash) => {
+                    edits_read = true;
+                    edits_basis = SpotsBasis::Read(hash);
+                    seed_ground_key(&image, *recipe, robust)
                 }
-                Err(_) if !sidecar.exists() => seed_ground_key(&image, fallback.clone(), robust),
-                _ => {
-                    warnings.push("The saved edit recipe is unavailable or exceeds 2 MiB.".into());
+                unread::SavedSettings::Absent => {
+                    edits_basis = SpotsBasis::Absent;
+                    seed_ground_key(&image, fallback, robust)
+                }
+                unread::SavedSettings::Unread(why) => {
+                    edits_unread = Some(why);
                     fallback
                 }
             };
-            let mut recipe = recipe;
-            let spots = open_ground_spots(
+            // Its other files are held with it, and its own notice says so.
+            let mut unsaid = Vec::new();
+            let warnings_of_files = if edits_unread.is_some() {
+                &mut unsaid
+            } else {
+                &mut warnings
+            };
+            let mut spots = open_ground_spots(
                 &sidecar,
                 edits_read,
                 [image.width, image.height],
                 &mut recipe,
-                &mut warnings,
+                warnings_of_files,
             );
-            let relief = open_relief(&sidecar, edits_read, &mut recipe, &mut warnings);
+            spots.edits_unread = edits_unread;
+            spots.edits_basis = edits_basis;
+            let relief = open_relief(&sidecar, edits_read, &mut recipe, warnings_of_files);
             let plate = plate::open_plate(
                 &sidecar,
                 edits_read,
                 Some([image.width, image.height]),
                 &mut recipe,
-                &mut warnings,
+                warnings_of_files,
             );
             let key_areas =
-                key_areas::open_key_areas(&sidecar, edits_read, &mut recipe, &mut warnings);
+                key_areas::open_key_areas(&sidecar, edits_read, &mut recipe, warnings_of_files);
             Ok(LoadedPhoto {
                 coverage,
                 image,
@@ -619,6 +654,7 @@ impl EditorState {
     pub(crate) fn held_spot_count(&self) -> Option<usize> {
         self.held_count
             .filter(|_| self.spots_held.is_some() && self.loaded.is_some())
+            .filter(|_| !self.shown_without_settings())
     }
 
     /// Move the held dots' file aside under a dated name in its folder; it
@@ -644,7 +680,7 @@ impl EditorState {
         self.spot_bases
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .insert(edits, SpotsBasis::Absent);
+            .insert(file, SpotsBasis::Absent);
         self.spots_held = None;
         self.held_count = None;
         self.discard_asking = false;
@@ -658,15 +694,26 @@ impl EditorState {
         Ok(aside)
     }
 
-    /// A save succeeded: the line a refused or failed save left goes.
+    /// A save succeeded: the line a refused or failed save left goes, and the
+    /// line about another photograph's edits once none are left to save.
     fn clear_save_error(&mut self) {
-        if self
-            .error
-            .as_deref()
-            .is_some_and(|e| e.starts_with("Saving edits"))
-        {
+        let left = self
+            .recoveries
+            .keys()
+            .any(|path| !self.recovered_from_disk.contains(path));
+        // Every beginning of a line about edits that are not saved.
+        let owed = [
+            "Saving previous photo edits",
+            "Saving retained edits",
+            "Edits could not be saved",
+            recovery::RETAINED,
+        ];
+        if self.error.as_deref().is_some_and(|e| {
+            e.starts_with("Saving edits") || (!left && owed.iter().any(|o| e.starts_with(o)))
+        }) {
             self.error = None;
         }
+        self.free_side_files();
     }
 
     /// Start measuring the ground key of the open photograph on a worker.
@@ -921,9 +968,13 @@ impl EditorState {
             self.loading = None;
             match result {
                 Ok(loaded) => {
+                    self.opened_settings(&loaded.spots);
+                    self.give_way_to_the_file();
+                    // Edits kept from before wait while the file cannot be read.
                     let recovered = self
                         .path
                         .as_ref()
+                        .filter(|_| !self.shown_without_settings())
                         .filter(|path| !self.recovered_from_disk.contains(*path))
                         .and_then(|path| self.recoveries.get(path))
                         .cloned();
@@ -940,7 +991,10 @@ impl EditorState {
                             .spot_bases
                             .lock()
                             .unwrap_or_else(std::sync::PoisonError::into_inner);
-                        bases.insert(recipe_path(path), loaded.spots.basis.clone());
+                        bases.insert(
+                            strehl_edit::ground_spots_path(&recipe_path(path)),
+                            loaded.spots.basis.clone(),
+                        );
                         bases.insert(
                             strehl_edit::relief_path(&recipe_path(path)),
                             loaded.relief.basis.clone(),
@@ -1116,15 +1170,16 @@ impl EditorState {
             .and_then(|task| task.receiver.try_recv().ok())
         {
             self.saving = None;
+            self.note_unread_settings();
             match result {
                 Ok(revision) => {
                     self.saved_revision = Some(revision);
-                    self.clear_save_error();
                     if revision == self.revision
                         && let Some(path) = self.path.clone()
                     {
                         self.forget_recovery(&path);
                     }
+                    self.clear_save_error();
                 }
                 Err(error) => {
                     self.error = Some(format!("Saving edits: {error}"));
@@ -1150,8 +1205,9 @@ impl EditorState {
             let recipe = self.recipe.clone();
             let revision = self.revision;
             let bases = Arc::clone(&self.spot_bases);
+            let unread = Arc::clone(&self.unread_files);
             self.saving = Some(spawn_task("strehl-edit-save", move |_| {
-                save_recipe_for(&bases, &path, &recipe)?;
+                save_recipe_for(&bases, &unread, &path, &recipe)?;
                 Ok(revision)
             }));
         }
@@ -1180,6 +1236,10 @@ impl EditorState {
     }
 
     pub fn begin_edit(&mut self, before: DevelopmentRecipe, time: f64) {
+        if self.shown_without_settings() {
+            self.recipe = before;
+            return;
+        }
         if let Some((_, last)) = &mut self.pending_edit {
             *last = time;
         } else {
@@ -1203,6 +1263,7 @@ impl EditorState {
     }
 
     pub fn replace(&mut self, mut recipe: DevelopmentRecipe) -> anyhow::Result<()> {
+        self.refuse_unread_settings("not changed")?;
         recipe.prune_key_areas();
         // Refuse unsaveable bulk edits before changing pixels or the undo journal.
         recipe_bytes(&recipe)?;
@@ -1313,6 +1374,7 @@ impl EditorState {
         settings: strehl_edit::ExportSettings,
         job: DevelopmentJob,
     ) -> anyhow::Result<()> {
+        self.refuse_unread_settings("not exported")?;
         settings.validate()?;
         // A master made by recipe carries marks, which only `strehl develop` writes beside a picture yet.
         if let Some(photo) = &self.path {
@@ -1572,6 +1634,12 @@ impl EditorState {
         time: f64,
     ) -> anyhow::Result<bool> {
         use crate::develop_station::{Compare, DevelopIntent as I};
+        if matches!(
+            intent,
+            I::SetHdrLuminance { .. } | I::Adjust(..) | I::SetGlints(_) | I::SetRelief(_)
+        ) {
+            self.refuse_unread_settings("not changed")?;
+        }
         let before = self.recipe.clone();
         match intent {
             I::SelectTool(tool) => {
@@ -1856,15 +1924,22 @@ pub(crate) const SIZE_SPOTS_STATUS: &str = "this photograph's dots were made on 
      size: they are kept and not applied, so clearing is off";
 
 /// A photograph's saved edits with their dots, read without opening it (a
-/// queued Start whose photograph is not open). `None` when the edits file is
-/// missing or unreadable; an unreadable dots file is left out. Their size is
-/// checked when the new run's photograph opens. `lost` takes the words for
-/// each key area left out because its region is another now.
-pub(crate) fn read_saved_edits(photo: &Path, lost: &mut Vec<String>) -> Option<DevelopmentRecipe> {
+/// queued Start whose photograph is not open). `None` when there is no edits
+/// file, an error when it cannot be read; an unreadable dots file is left out.
+/// Their size is checked when the new run's photograph opens. `lost` takes the
+/// words for each key area left out because its region is another now.
+pub(crate) fn read_saved_edits(
+    photo: &Path,
+    lost: &mut Vec<String>,
+) -> anyhow::Result<Option<DevelopmentRecipe>> {
     let edits = recipe_path(photo);
-    let mut recipe: DevelopmentRecipe =
-        serde_json::from_slice(&read_bounded(&edits, 2 * 1024 * 1024).ok()?).ok()?;
-    recipe.validate().ok()?;
+    let mut recipe = match unread::settings_beside(photo) {
+        unread::SavedSettings::Absent => return Ok(None),
+        unread::SavedSettings::Read(recipe, _) => *recipe,
+        unread::SavedSettings::Unread(why) => {
+            anyhow::bail!("the photograph's settings file could not be read: {why}")
+        }
+    };
     let mut warnings = Vec::new();
     let frame = recipe
         .ground_spots
@@ -1880,7 +1955,7 @@ pub(crate) fn read_saved_edits(photo: &Path, lost: &mut Vec<String>) -> Option<D
     open_relief(&edits, true, &mut recipe, &mut warnings);
     plate::open_plate(&edits, true, None, &mut recipe, &mut warnings);
     lost.extend(key_areas::load_key_areas(&edits, &mut recipe).unwrap_or_default());
-    Some(recipe)
+    Ok(Some(recipe))
 }
 
 /// Which pixels of a `size` overview Keep areas hold that the key alone
@@ -1942,13 +2017,12 @@ fn open_relief(
     let held = |status: &str| SpotsLoad {
         basis: SpotsBasis::Held,
         held: Some(status.into()),
-        held_count: None,
+        ..Default::default()
     };
     if !path.exists() {
         return SpotsLoad {
             basis: SpotsBasis::Absent,
-            held: None,
-            held_count: None,
+            ..Default::default()
         };
     }
     let read = read_bounded(&path, 64 * 1024).and_then(|bytes| {
@@ -1969,8 +2043,7 @@ fn open_relief(
             recipe.relief = relief;
             SpotsLoad {
                 basis: SpotsBasis::Read(hash),
-                held: None,
-                held_count: None,
+                ..Default::default()
             }
         }
     }
@@ -2110,13 +2183,13 @@ fn open_ground_spots(
         basis: SpotsBasis::Held,
         held: Some(status.into()),
         held_count: count,
+        ..Default::default()
     };
     if !path.exists() {
         // A recipe saved by the lane's first build may hold its dots inline.
         return SpotsLoad {
             basis: SpotsBasis::Absent,
-            held: None,
-            held_count: None,
+            ..Default::default()
         };
     }
     let read = read_bounded(&path, 2 * 1024 * 1024).and_then(|bytes| {
@@ -2144,8 +2217,7 @@ fn open_ground_spots(
             recipe.ground_spots = spots;
             SpotsLoad {
                 basis: SpotsBasis::Read(hash),
-                held: None,
-                held_count: None,
+                ..Default::default()
             }
         }
     }
@@ -2162,7 +2234,8 @@ fn sha256_hex(bytes: &[u8]) -> String {
 /// The recipe file, and beside it the ground spots' own file (written first;
 /// removed when there are none). The recipe file never holds the dots, so it
 /// is the bytes an older build writes and reads. Nothing is known of the dots
-/// file here: an existing one is kept unless it holds what is written.
+/// file here: an existing one is kept unless it holds what is written. The
+/// recipe file is taken for the one that was read.
 #[cfg(test)]
 fn save_recipe(path: &Path, recipe: &DevelopmentRecipe) -> anyhow::Result<()> {
     save_recipe_checked(
@@ -2175,37 +2248,7 @@ fn save_recipe(path: &Path, recipe: &DevelopmentRecipe) -> anyhow::Result<()> {
     )
 }
 
-/// `save_recipe` against the edits file's basis in `bases`, and the basis of
-/// Relief's, the plate's and the key areas' files under their own paths in
-/// the same map.
-fn save_recipe_for(
-    bases: &SpotBases,
-    path: &Path,
-    recipe: &DevelopmentRecipe,
-) -> anyhow::Result<()> {
-    let mut bases = bases
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let relief_key = strehl_edit::relief_path(path);
-    let mut relief_basis = bases.remove(&relief_key).unwrap_or_default();
-    let plate_key = strehl_edit::plate_path(path);
-    let mut plate_basis = bases.remove(&plate_key).unwrap_or_default();
-    let areas_key = strehl_edit::key_areas_path(path);
-    let mut areas_basis = bases.remove(&areas_key).unwrap_or_default();
-    let result = save_recipe_checked(
-        path,
-        recipe,
-        bases.entry(path.to_path_buf()).or_default(),
-        &mut relief_basis,
-        &mut plate_basis,
-        &mut areas_basis,
-    );
-    bases.insert(relief_key, relief_basis);
-    bases.insert(plate_key, plate_basis);
-    bases.insert(areas_key, areas_basis);
-    result
-}
-
+#[cfg(test)]
 fn save_recipe_checked(
     path: &Path,
     recipe: &DevelopmentRecipe,
@@ -2214,18 +2257,81 @@ fn save_recipe_checked(
     plate_basis: &mut SpotsBasis,
     areas_basis: &mut SpotsBasis,
 ) -> anyhow::Result<()> {
+    let mut settings =
+        std::fs::read(path).map_or(SpotsBasis::Absent, |b| SpotsBasis::Read(sha256_hex(&b)));
+    let sides = [basis, relief_basis, plate_basis, areas_basis];
+    save_recipe_over(path, recipe, &mut settings, sides)
+}
+
+/// Save against what `bases` knows of the settings file and of its side
+/// files. Nothing is written over a file in `unread` that could not be read at
+/// the opening, over one that cannot be read now, or over one that is not the
+/// file this session read or wrote (rule 56).
+fn save_recipe_for(
+    bases: &SpotBases,
+    unread: &unread::UnreadFiles,
+    path: &Path,
+    recipe: &DevelopmentRecipe,
+) -> anyhow::Result<()> {
+    unread::refuse_unopened(unread, path)?;
+    let mut bases = bases
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let keys = [
+        path.to_path_buf(),
+        strehl_edit::ground_spots_path(path),
+        strehl_edit::relief_path(path),
+        strehl_edit::plate_path(path),
+        strehl_edit::key_areas_path(path),
+    ];
+    let mut known = keys
+        .each_ref()
+        .map(|key| bases.remove(key).unwrap_or_default());
+    let [settings, sides @ ..] = &mut known;
+    let result = save_recipe_over(path, recipe, settings, sides.each_mut());
+    bases.extend(keys.into_iter().zip(known));
+    drop(bases);
+    unread::note_save(unread, path, &result);
+    result
+}
+
+/// `sides`: the bases of the dots', Relief's, the plate's and the key areas'
+/// files. The settings file is compared with its basis before anything is
+/// written, before the side files are, and last right before the rename.
+fn save_recipe_over(
+    path: &Path,
+    recipe: &DevelopmentRecipe,
+    settings: &mut SpotsBasis,
+    [dots_basis, relief_basis, plate_basis, areas_basis]: [&mut SpotsBasis; 4],
+) -> anyhow::Result<()> {
     let bytes = recipe_bytes(recipe)?;
+    unread::may_go_over(path, settings, &bytes)?;
+    unread::put_left_behind_aside(
+        path,
+        [
+            (strehl_edit::ground_spots_path(path), &mut *dots_basis),
+            (strehl_edit::relief_path(path), &mut *relief_basis),
+            (strehl_edit::plate_path(path), &mut *plate_basis),
+            (strehl_edit::key_areas_path(path), &mut *areas_basis),
+        ],
+    )?;
     // Every side file is checked before any is written: a save one of
     // them refuses (changed by another program) writes nothing at all.
     let relief = plan_relief(path, recipe.relief, relief_basis)?;
-    let spots = plan_ground_spots(path, &recipe.ground_spots, basis)?;
+    let dots = plan_ground_spots(path, &recipe.ground_spots, dots_basis)?;
     let plate = plate::plan_plate(path, recipe.plate, plate_basis)?;
     let areas = key_areas::plan_key_areas(path, recipe, areas_basis)?;
+    // The slow part (written and synced) comes before the compares.
+    let pending = Pending::write(path, &bytes)?;
+    unread::may_go_over(path, settings, &bytes)?;
     relief.apply(relief_basis)?;
     plate.apply(plate_basis)?;
     areas.apply(areas_basis)?;
-    spots.apply(basis)?;
-    write_json_atomic(path, &bytes)
+    dots.apply(dots_basis)?;
+    unread::may_go_over(path, settings, &bytes)?;
+    pending.publish()?;
+    *settings = SpotsBasis::Read(sha256_hex(&bytes));
+    Ok(())
 }
 
 /// What one side file's save does, decided before anything is written.
@@ -2234,6 +2340,8 @@ struct SideSave {
     /// `None`: leave the file; `Some(None)`: remove it; `Some(Some(bytes))`:
     /// write it.
     change: Option<Option<Vec<u8>>>,
+    /// The file as it was when that was decided; `None`: not there.
+    planned_on: Option<Vec<u8>>,
     /// The basis after the save; `None` leaves it.
     basis: Option<SpotsBasis>,
 }
@@ -2243,6 +2351,7 @@ impl SideSave {
         Self {
             path,
             change: None,
+            planned_on: None,
             basis: None,
         }
     }
@@ -2251,6 +2360,7 @@ impl SideSave {
         Self {
             path,
             change: None,
+            planned_on: None,
             basis: Some(basis),
         }
     }
@@ -2258,25 +2368,50 @@ impl SideSave {
     /// Ours: write `want` (or remove the file when `want` is `None`),
     /// touching the disk only where it differs from `current`.
     fn write(path: PathBuf, current: Option<Option<Vec<u8>>>, want: Option<Vec<u8>>) -> Self {
-        match want {
-            None => Self {
-                path,
-                change: current.is_some().then_some(None),
-                basis: Some(SpotsBasis::Absent),
-            },
-            Some(bytes) => Self {
-                path,
-                basis: Some(SpotsBasis::Read(sha256_hex(&bytes))),
-                change: (current != Some(Some(bytes.clone()))).then_some(Some(bytes)),
-            },
+        let (change, basis) = match want {
+            None => (current.is_some().then_some(None), SpotsBasis::Absent),
+            Some(bytes) => {
+                let basis = SpotsBasis::Read(sha256_hex(&bytes));
+                let change = (current != Some(Some(bytes.clone()))).then_some(Some(bytes));
+                (change, basis)
+            }
+        };
+        Self {
+            path,
+            change,
+            planned_on: current.flatten(),
+            basis: Some(basis),
         }
     }
 
+    /// The last compare, right before the file is replaced or removed.
+    fn still_ours(&self) -> anyhow::Result<()> {
+        anyhow::ensure!(
+            match std::fs::read(&self.path) {
+                Ok(now) => self.planned_on.as_ref() == Some(&now),
+                Err(_) => !self.path.exists(),
+            },
+            "{} beside this photograph was changed by another program during the save. That file is \
+             kept as it is, your settings were not saved, and your edits are kept for recovery. \
+             Open another photograph and then this one again: your edits come back and are saved, \
+             over the other program's file.",
+            self.path.file_name().unwrap_or_default().to_string_lossy()
+        );
+        Ok(())
+    }
+
     fn apply(self, basis: &mut SpotsBasis) -> anyhow::Result<()> {
-        match self.change {
+        match &self.change {
             None => {}
-            Some(None) => std::fs::remove_file(&self.path)?,
-            Some(Some(bytes)) => write_json_atomic(&self.path, &bytes)?,
+            Some(None) => {
+                self.still_ours()?;
+                std::fs::remove_file(&self.path)?;
+            }
+            Some(Some(bytes)) => {
+                let pending = Pending::write(&self.path, bytes)?;
+                self.still_ours()?;
+                pending.publish()?;
+            }
         }
         if let Some(new) = self.basis {
             *basis = new;
@@ -2433,36 +2568,56 @@ fn recipe_bytes(recipe: &DevelopmentRecipe) -> anyhow::Result<Vec<u8>> {
 }
 
 fn write_json_atomic(path: &Path, bytes: &[u8]) -> anyhow::Result<()> {
-    use std::io::Write;
-    crate::jobs::validate_export_destination(
-        None,
-        path.parent()
-            .ok_or_else(|| anyhow::anyhow!("Edits need a parent directory"))?,
-    )?;
-    let mut nonce = [0u8; 16];
-    getrandom::fill(&mut nonce)
-        .map_err(|error| anyhow::anyhow!("Creating edit save identifier: {error}"))?;
-    let nonce = nonce
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect::<String>();
-    let temporary = path.with_extension(format!("pending-{nonce}"));
-    let result = (|| {
+    Pending::write(path, bytes)?.publish()
+}
+
+/// A file written beside its place and not yet there; it goes when it is
+/// dropped.
+struct Pending<'a> {
+    temporary: PathBuf,
+    path: &'a Path,
+}
+
+impl<'a> Pending<'a> {
+    fn write(path: &'a Path, bytes: &[u8]) -> anyhow::Result<Self> {
+        use std::io::Write;
+        crate::jobs::validate_export_destination(
+            None,
+            path.parent()
+                .ok_or_else(|| anyhow::anyhow!("Edits need a parent directory"))?,
+        )?;
+        let mut nonce = [0u8; 16];
+        getrandom::fill(&mut nonce)
+            .map_err(|error| anyhow::anyhow!("Creating edit save identifier: {error}"))?;
+        let nonce = nonce
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        let pending = Self {
+            temporary: path.with_extension(format!("pending-{nonce}")),
+            path,
+        };
         let mut file = std::fs::OpenOptions::new()
             .create_new(true)
             .write(true)
-            .open(&temporary)?;
+            .open(&pending.temporary)?;
         file.write_all(bytes)?;
         file.sync_all()?;
-        drop(file);
-        // Windows std::fs::rename replaces a file atomically on the same filesystem.
-        std::fs::rename(&temporary, path)?;
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = std::fs::remove_file(&temporary);
+        Ok(pending)
     }
-    result
+
+    fn publish(self) -> anyhow::Result<()> {
+        // Windows std::fs::rename replaces a file atomically on the same filesystem.
+        std::fs::rename(&self.temporary, self.path)?;
+        Ok(())
+    }
+}
+
+impl Drop for Pending<'_> {
+    fn drop(&mut self) {
+        // Nothing is left of it after a rename.
+        let _ = std::fs::remove_file(&self.temporary);
+    }
 }
 
 pub(crate) fn read_bounded(path: &Path, limit: usize) -> anyhow::Result<Vec<u8>> {

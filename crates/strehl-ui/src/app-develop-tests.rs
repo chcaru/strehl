@@ -430,7 +430,9 @@ fn a_repaired_stack_keeps_the_key_areas() {
         .unwrap();
     assert_eq!(carried, output);
     let mut lost = Vec::new();
-    let read = crate::edit_workspace::read_saved_edits(&output, &mut lost).unwrap();
+    let read = crate::edit_workspace::read_saved_edits(&output, &mut lost)
+        .unwrap()
+        .unwrap();
     assert_eq!(read, recipe);
     assert_eq!(read.key_choice("leg"), Some(KeyChoice::Keep));
     assert_eq!(lost, [""; 0]);

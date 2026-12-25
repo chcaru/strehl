@@ -78,7 +78,7 @@ class Made:
              'short exposures, hot pixels, dust on the sensor, the camera rows that blue borrows',
              'more than one surface at a pixel, but for the hair',
              'a fault put into the merge on purpose, for calls that look for one',
-             'a picture larger than a window: every window of it is the whole picture, so w.worst is 0.0 whatever is done')
+             'a picture larger than a window: every window of it is the whole picture, so w.worst is None: a 0 would prove nothing')
     planes, micrometres = PLANES, 4.0
     places = {n: _rendered(*p) for n, p in PLACES.items()}
     parts = {n: [_rendered(*p) for p in points] for n, points in PARTS.items()}

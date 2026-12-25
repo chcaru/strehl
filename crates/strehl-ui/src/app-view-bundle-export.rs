@@ -28,6 +28,7 @@ impl StrehlApp {
                 && self.replay.is_none(),
             "Wait for the active operation"
         );
+        self.editor.refuse_unread_settings("not exported")?;
         let source = self
             .view_bundle_source()
             .ok_or_else(|| anyhow::anyhow!("Open a completed independent-view bundle first"))?;

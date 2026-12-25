@@ -23,8 +23,9 @@ review](#the-round-after-the-review). A second look found one thing that blocked
 | `develop` | `develop.py` | Strehl's own Develop as a call; keeps a picture by name; writes the file |
 | `offer`, `asks` | `offer.py` | Versions in one frame, and the person's answer on disk, word for word |
 
-`from bench import *` hands them out, and `python scripts/bench look` is a page. The task files beside this one still say
-`bench.picture`, as they were given to the agents; that file is gone. `pace.py` waits for the PC's lock, `small.py` writes the made shell on which the examples run. No new dependency.
+`from bench import *` hands them out, and `python scripts/bench look` is a page. The task files beside this one said
+`bench.picture` when the agents got them; that file is gone. `pace.py` waits for the PC's lock, `small.py` writes the
+made shell on which the examples run. No new dependency.
 
 **How a crop can be true and cheap.** Strehl measures two things over the whole photograph: the black ground key and
 the edge of pure colour. The bench lets Strehl measure both once on the untouched master, keeps them, and gives them

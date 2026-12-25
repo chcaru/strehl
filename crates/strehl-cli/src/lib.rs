@@ -303,6 +303,10 @@ enum Command {
     /// `stack --keep-window` kept. No promise of speed.
     Window(merge_cmd::window::WindowArgs),
 
+    /// Bench instrument: one place of a stack's shots, as the sensor wrote them.
+    #[command(hide = true)]
+    Shots(merge_cmd::window_shots::ShotsArgs),
+
     /// Decode a directory of RAW files and report what was found.
     ///
     /// This exists to make the sensor's real geometry and levels visible before
@@ -1395,6 +1399,7 @@ where
         Command::Develop(args) => develop_cmd::run(&args),
         Command::ImportPreset(args) => develop_cmd::import(&args),
         Command::Window(args) => merge_cmd::window::run_window(&args),
+        Command::Shots(args) => merge_cmd::window_shots::run(&args),
         Command::Probe { dir, limit } => probe(&dir, limit),
         Command::PixelShift(args) => pixel_shift_cmd::run(&args),
         Command::FocusStep(args) => focus_step_cmd::run(&args),
