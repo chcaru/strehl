@@ -44,7 +44,8 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
     Changes:
         - without name= and out= nothing. It never asks.
         - name= keeps a picture under that name; the same name again means the new one, and there is no undo. out=
-          writes a new file. An old file is never written over, and nothing is written beside a master.
+          writes a new file. An old file is never written over, and no file goes into a folder that holds a
+          master, of this photograph or of another.
     Group: Change the picture
     Asked as: export, write, save, file, tiff, jpeg, png, avif, hdr, print, sliders, brightness, brighter, darker, far
         too dark, lift the shadows, contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black
@@ -73,13 +74,16 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         print(S.where(file, 10, 10))                     # a place of the file, in the master
         look([S, bright], at='whole')
     Gives: a picture, for look, offer and develop. .said is what made it; .file, where it was written; .whole(), its
-        pixels, [y, x, 3], 0 to 65535. A file that is written says what was lit with the ground as shot and is black
-        in it, and where most.
+        pixels, [y, x, 3], 0 to 65535.
+        It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
+        now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
+        or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned, and
+        where a figure would hang on how it is drawn there is none; field(S, 'subject', points) draws it by hand.
     Costs:
         - nothing before somebody looks. With a function, name= makes the whole at once.
         - a file is one full develop. The first time for these settings a short run goes before it, and up to two full
-          ones follow, to see what the ground key took. Those two are kept: 0.4 GB each for 60 million pixels. The bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the
-          oldest without a name.
+          ones follow, to see what the ground key took. Those two are kept: 0.4 GB each for 60 million pixels. The
+          bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest without a name.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
     Not yet:
         fit: moving the sliders towards another picture. Set them by eye, with look(picture, beside=other).
@@ -511,7 +515,8 @@ class Picture:
             raise ValueError(f'develop writes {", ".join(ends)}, not {out.suffix!r}')
         if out.exists():
             raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
-        if any(out.parent == p.parent for p in self.S.renders):
+        if any(out.parent == p.parent.resolve() for p in self.S.renders) or out.parent.is_dir() and any(
+                p.suffix.lower() in ('.tif', '.tiff') and ph.is_master(p) for p in out.parent.iterdir()):
             raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
         if hdr and (out.suffix.lower() != '.avif' or (self.code and self.code.after)):
             raise ValueError('an HDR file is an .avif, and it is made from linear light: code after the curve has none')

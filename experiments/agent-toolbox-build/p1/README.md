@@ -46,7 +46,7 @@ still works, and makes the whole picture for every function.
 Program: `strehl-p1.exe`, built `--release --locked` from this branch, SHA-256 `7d1e3c0f16ce5d9e...`. Masters: those
 of the lane for candidate 27, five subjects, 9504 x 6336 px, read only. The scarab with its person's own settings, the
 others with Strehl's plain ones. Command for each: `python checks.py <check>` with the environment that its head names;
-the small ones: `python scripts/test-bench-p1.py`, then 21 tests, now 36, all pass. Everything in the table is MEASURED.
+the small ones: `python scripts/test-bench-p1.py`, then 21 tests, now 48, all pass. Everything in the table is MEASURED.
 
 | | Result | Figure |
 | --- | --- | --- |
@@ -158,7 +158,8 @@ typed by hand with that preset (MEASURED). The bench then turns it upright. With
 **Dim light gone black.** Pixels at 8 of 255 or more with the ground as shot and at 2 or less in the picture, counted in
 places of 64 px, said from a quarter of a place on. The animal and the ground are told apart, for the key is there to
 take the ground: the animal is what shows structure, light that varies by a fifth within 40 px, with gaps up to 200 px
-closed. I looked at that mask on four masters, and it follows the outlines. With the usual key (MEASURED):
+closed. I looked at that mask on four masters, and it seemed to follow the outlines; near the frame's edge it did not, and it is
+drawn anew since: see [After the reader](#after-the-reader). With the usual key, as it was then (MEASURED):
 
 | Master | Of the animal's lit pixels | Places of 64 px | Ground |
 | --- | --- | --- | --- |
@@ -239,6 +240,54 @@ stand. All MEASURED, with one `strehl` built from the merged tree, SHA-256 `aef2
   Web is the typed command's file byte for byte, upright and lying.
 - The reviewer's probe of the queue, from a copy: 0 of 16 living scripts taken for dead, 24 of 24 turns, never two at once.
 
+## After the reader
+
+The reader of the pages and of the queue asked for four things before a merge. All MEASURED unless marked.
+
+**The outline of the count was false.** On the example of `develop`'s own page it said that 29.88 % of the animal's lit pixels
+had gone black, and none of them lay on the shell. Gaps were closed up to the picture's edge, so ground near it became animal,
+the outline lay two steps too far out, and a step was 8 px on a picture of 900. Now:
+
+- What the animal encloses belongs to it, up to a 48th of the long edge (200 px of 9,504). A gap that lies open is ground, and
+  ground passes along the frame. The outline is drawn back by the two steps. The step follows the picture's size.
+- **Where the frame cuts the animal**, dim parts that lie open to that edge are left out, of the count and of what it is
+  divided by, and the line says so: *The frame cuts the animal, and what is dim and lies open to that edge is not counted.*
+- The animal is drawn a second time with the open gaps filled. Where the two shares differ by more than a quarter, where Strehl
+  found no ground, or where the outline fills more than 95 % of the frame, there is no figure: *No share is given, for the
+  animal's outline cannot be trusted: ..*, with the reason and what to do. The places are still named.
+
+| Master | Before | Now | The second drawing | The animal, of the frame |
+| --- | --- | --- | --- | --- |
+| dragonfly, cut by the frame above | 2.69 %, 200 places | 2.72 %, 200 places | 2.69 % | 52 %, now 51 % |
+| Cyphogastra, crossed light | 0.19 %, 1 place | 0.19 %, 1 place | 0.19 % | 34 %, now 29 % |
+| Cyphogastra by night | nothing said, 7 px | nothing said, 7 px | the same | 35 %, now 29 % |
+| black jewel beetle, cut on four sides | nothing said, 0 px | nothing said, 0 px | the same | 70 %, now 69 % |
+| green scarab | nothing said, 21 px | nothing said, 21 px | the same | 34 %, now 32 % |
+| the made shell, `exposure` 0.7 | 29.88 %, 38 places | nothing said, 0 px; the ground's 84 places are named as ground | 0.8 % | 69 %, now 48 % |
+
+On the dragonfly the two drawings differ by 977 black pixels of 807,373, and no more than those can have been left out where
+the frame cuts it, as far as gaps of 200 px go; a dim part wider than that is not found by either (ARGUED). The figures use
+the masters and settings of the table above, so the pictures are the same and only the outline moved. Tests hold the
+count to the drawn shell's own geometry: 0 of the ground, and a planted share to 0.1 points, whole and cut by the frame.
+
+**The queue.** A hold belongs to its thread; before, a second thread walked in, and the first one's end gave the lock back while
+the second worked. A lock is given back only if its text is still the one that this hold wrote. A program that waits for
+its own parent, or for another thread of its own, is told so. A ticket without a `born` line is named with its path, age and
+first line, and how to decide. `render.py` says who holds the lock too. Tests: `a_second_thread_waits_its_turn`,
+`a_lock_that_is_no_longer_ones_own_is_left_alone`, `a_child_is_told_that_its_parent_holds`,
+`what_a_waiter_says_of_a_ticket_without_born`.
+
+**The pages.** Sentences 1 to 7 of the review's table are mended, five of them in the code too: a place under a frame turned by
+other than quarter turns reads NOT TRUE; the hunt refuses arguments that it would drop; `develop` writes beside no master
+at all; a blind `offer` tells its names with the answer that chooses; a photograph opened by a path has notes of its own,
+under the file's name and a code of its path.
+
+**Sixteen faults planted one at a time in a copy**, five in the queue, six in the outline and five behind the pages: 15 caught at
+first. The one that passed, a hold of `render.py` that belongs to the whole program, showed that my test let the second thread
+come before the first one held; it is caught now. The reader's two probes, run from copies: two threads and two programs never
+together, a living program's lock left alone, no shared notes, no name before a choice. The first stops where it asks a hunt
+for `stops=`, for that is refused now.
+
 ## For the root
 
 **Task A.** Give [task-a.md](task-a.md) to a fresh agent. `BENCH_STORE` is a new folder with a `stacks.json` that names no
@@ -259,5 +308,7 @@ not built on, and not yet kinds *that somebody else chose*. A file by another ha
 
 ## Owed before a merge
 
-- A reader for the pages, who has not written them.
+- Sentences 8 to 11 of the reader's table: `renders` does not count a debt against a master; two pictures without a name are
+  both called 'settings' in an offer; `field` hands out four arrays, and its `edge=` does nothing to an array; a whole in
+  `look` is reduced, and `stacks` gives an empty list in a fresh store.
 - A timing of a place and of a whole, by day.

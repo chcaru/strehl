@@ -166,19 +166,27 @@ def cut(a, rect):
     return cv2.remap(np.ascontiguousarray(part), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
+def lighter(S, light):
+    """Where a small copy of the light is lighter than the ground that Strehl measured, 0 or 1; None where it found none."""
+    from .develop import plain
+    backdrop = plain(S).recipe().get('backdrop') or {}
+    if backdrop.get('key') != 'ground':
+        return None
+    lum = light @ np.array([.2126, .7152, .0722], np.float32)
+    m = cv2.morphologyEx((lum - backdrop.get('pedestal', 0) > 4 * backdrop['threshold']).astype(np.uint8), cv2.MORPH_OPEN,
+                         np.ones((3, 3), np.uint8))
+    return m if m.any() else None
+
+
 def subject(S):
     """Where the animal is, as the bench can tell, and how it knows. A small mask."""
     from .place import STEP, small
     if 'subject' in S.state.get('masks', {}):
         return field(S, 'subject'), 'of the mask "subject"'
-    from .develop import plain
-    backdrop = plain(S).recipe().get('backdrop') or {}
     light = np.asarray(small(S))
-    if backdrop.get('key') == 'ground':
-        lum = light @ np.array([.2126, .7152, .0722], np.float32)
-        m = cv2.morphologyEx((lum - backdrop.get('pedestal', 0) > 4 * backdrop['threshold']).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-        if m.any():
-            return Field.of(m.astype(np.float32), S, STEP, 'a mask'), 'lighter than the ground'
+    m = lighter(S, light)
+    if m is not None:
+        return Field.of(m.astype(np.float32), S, STEP, 'a mask'), 'lighter than the ground'
     return (Field.of(np.ones(light.shape[:2], np.float32), S, STEP, 'a mask'),
             'of the whole picture: name the animal with field(S, "subject", points)')
 
