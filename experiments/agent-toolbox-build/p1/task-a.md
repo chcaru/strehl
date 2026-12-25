@@ -7,7 +7,7 @@ merged several times over some weeks, and the files lie about. Its person wants 
 what would be worse in the others. Say how many calls of the toolbox you needed.
 
 - The toolbox is the Python package `scripts/bench`. In Python: `import sys; sys.path.insert(0, 'scripts')`, then
-  `from bench.picture import *`; `help(name)` is the page of a call, and `bench.picture.__all__` lists them.
+  `from bench import *`; `help(name)` is the page of a call, and `help()` lists them.
 - Read those pages and nothing else: no records, no other files of the repository, no notes beside the masters.
 - `BENCH_PROGRAM`, `BENCH_STORE` and `BENCH_LOCKS` are set for you. A call may wait some minutes for its turn.
 - Pictures are files whose paths a call prints. Open them.

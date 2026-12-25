@@ -16,6 +16,7 @@ import tifffile
 
 from . import _environment, _program, pace
 from . import photograph as ph
+from .help import call
 from .place import Code
 
 HALO = 192                                          # Develop reads this far round a pixel, at most (glints: 96)
@@ -34,6 +35,7 @@ _count = itertools.count()
 _scratch = {}
 
 
+@call
 def develop(S, settings=None, *, name=None, out=None, layers=True, version=None, like=None, size=None, hdr=False,
             quality=None, frame=None, after=None, inside=None, margin=None, handles=None, strength=1.0):
     """Makes the picture from a master as Strehl's Develop does, and writes the file.
@@ -41,24 +43,27 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
     When: I want the finished picture, a little brighter, as a file.
     Changes:
         - without name= and out= nothing. It never asks.
-        - name= keeps a picture under that name, and out= writes a new file. An old file is never written over.
+        - name= keeps a picture under that name; the same name again means the new one, and there is no undo. out=
+          writes a new file. An old file is never written over, and nothing is written beside a master.
     Group: Change the picture
-    Asked as: export, write, save, file, tiff, jpeg, png, avif, hdr, print, sliders, brightness, brighter, darker,
-        contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black ground
+    Asked as: export, write, save, file, tiff, jpeg, png, avif, hdr, print, sliders, brightness, brighter, darker, far
+        too dark, lift the shadows, contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black
+        ground
     Arguments:
         S (a photograph, a picture or a function): with a function Develop takes the light that it gives; see look.
         settings (a dict, or a Develop file): what differs from its person's own settings. Sliders by their names in
             Develop, {'exposure': 0.5, 'shadows': 20}: exposure in stops, the others -100 to 100. Also 'relief' 0 to
-            1.25, and 'ground', 'black' or 'as shot'. A file is taken whole.
-        name (a word): keeps the picture under it, for look, offer and the next agent.
+            1.25, and 'ground', 'black' or 'as shot'. A file is taken whole, in place of its person's.
+        name (a word): keeps the picture under it, for look, offer and the next session.
         out (a new file): .tiff and .png with 16 bits, .jpg with 8, .avif with 10. Cut by S.frame.
         layers (True or False): taken, and changes nothing yet, for no layer can be kept yet.
-        version (a kept name): that picture, instead of settings. 'theirs' is the one its person made.
+        version (a kept name): that picture, instead of settings. 'plain' is the one without any change of yours, and
+            'theirs' the file of its person, if stacks.json names one.
         like (a photograph): whose settings a function goes through. Without it the one opened last.
-        size (pixels): the long edge of the file. Without it full size.
+        size (pixels): the long edge of the file. Without it full size; larger than that it never gets.
         hdr (True or False): an .avif for a bright screen.
         quality (1 to 100): of .jpg and .avif. Without it Strehl's own.
-        frame (x, y, width, height in pixels): cuts this one file so, and leaves S.frame alone.
+        frame (x, y, width, height in pixels): cuts this one file so, in the master's x, y, and leaves S.frame alone.
         after, inside, margin, handles, strength (as in look): for a function.
     Example:
         import tempfile
@@ -67,14 +72,14 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         file = develop(S, version='bright', out=tempfile.mkdtemp() + '/bright.tiff').file
         print(S.where(file, 10, 10))                     # a place of the file, in the master
         look([S, bright], at='whole')
-    Gives: a picture, for look, offer and develop. Nothing is made before somebody looks or writes. .said is what made
-        it; .file, where it was written; .whole(), its pixels, [y, x, 3], 0 to 65535. A file that is written says how
-        much of what was lit went to black, and where most.
+    Gives: a picture, for look, offer and develop. .said is what made it; .file, where it was written; .whole(), its
+        pixels, [y, x, 3], 0 to 65535. A file that is written says what was lit with the ground as shot and is black
+        in it, and where most.
     Costs:
-        - nothing before somebody looks.
-        - a file also makes the whole once with the ground as shot, to see what the ground key took. Both are kept.
-        - a whole picture of 60 million pixels takes about 2 GB of memory and 0.4 GB of disk. The bench keeps 12 GB
-          of them (BENCH_KEEP_GB) and drops the oldest that has no name.
+        - nothing before somebody looks. With a function, name= makes the whole at once.
+        - a file is one full develop. The first time for these settings a short run goes before it, and up to two full
+          ones follow, to see what the ground key took. Those two are kept: 0.4 GB each for 60 million pixels. The bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the
+          oldest without a name.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
     Not yet:
         fit: moving the sliders towards another picture. Set them by eye, with look(picture, beside=other).
@@ -277,8 +282,11 @@ def _alive(path):
 # ---- pictures ----
 
 class Picture:
-    """One picture of a photograph: its master, its settings, perhaps your code. Made only where it is looked at."""
+    """One picture of a photograph, made only where it is looked at. `S`, the photograph; `settings`, all that Develop
+    gets; `asked`, what of that was asked for here; `code`, your function, or None; `name`; `key`, a short name for all
+    that makes it; `folder`, where its pixels are kept; `kind`, what the last look at it was."""
 
+    _called = 'picture'
     kind = 'true'
 
     def __init__(self, S, settings=None, code=None, *, master=None, full=False):
@@ -622,6 +630,7 @@ class Finished:
     """A picture that is a file: one that its person made, or that any program made. `crop`, `whole` and
     `finished` as for any picture; `write` and `keep` are refused, for it is a file already."""
 
+    _called = 'picture'
     kind, code = 'the file as it is', None
 
     def __init__(self, path, S=None, name=None, corner=None, whole=False):

@@ -1,0 +1,45 @@
+dragonfly: ground PASS, animal FAIL, hem PASS, hairs PASS
+  ground PASS: 0 px of the 25169398 that were 0 are not (0.0000 %), the brightest at 0 of 255
+  animal today: 1.6547 % lost, worst square 4091
+  animal FAIL: 0.0046 % lost, worst square 1048
+  hem PASS ring 0 to 5: mean 2.842, today 2.842 ; not black 73832, today 73832
+  hem PASS ring 5 to 20: mean 0.987, today 0.987 ; not black 59293, today 59293
+  hem PASS ring 20 to 60: mean 0.670, today 0.670 ; not black 148197, today 148197
+  hairs PASS: 0 lit px darker, 0 px round them darker by a code
+  differs : 5.0420 % of all px
+crossed: ground PASS, animal FAIL, hem PASS, hairs PASS
+  ground PASS: 0 px of the 39798547 that were 0 are not (0.0000 %), the brightest at 0 of 255
+  animal today: 0.1371 % lost, worst square 1707
+  animal FAIL: 0.0092 % lost, worst square 322
+  hem PASS ring 0 to 5: mean 5.840, today 5.840 ; not black 260293, today 260293
+  hem PASS ring 5 to 20: mean 1.067, today 1.067 ; not black 194516, today 194516
+  hem PASS ring 20 to 60: mean 0.170, today 0.170 ; not black 80262, today 80262
+  hairs PASS: 0 lit px darker, 0 px round them darker by a code
+  differs : 0.3255 % of all px
+sternocera: ground PASS, animal FAIL, hem PASS, hairs PASS
+  ground PASS: 0 px of the 18571973 that were 0 are not (0.0000 %), the brightest at 0 of 255
+  animal today: 0.0585 % lost, worst square 1241
+  animal FAIL: 0.0216 % lost, worst square 648
+  hem PASS ring 0 to 5: mean 5.004, today 5.004 ; not black 173275, today 173275
+  hem PASS ring 5 to 20: mean 1.557, today 1.557 ; not black 151153, today 151153
+  hem PASS ring 20 to 60: mean 0.423, today 0.423 ; not black 75553, today 75553
+  hairs PASS: 0 lit px darker, 0 px round them darker by a code
+  differs : 1.1865 % of all px
+scarab: ground FAIL, animal FAIL, hem FAIL, hairs PASS
+  ground FAIL: 267 px of the 40165180 that were 0 are not (0.0007 %), the brightest at 6 of 255
+  animal today: 0.0089 % lost, worst square 463
+  animal FAIL: 0.0009 % lost, worst square 53
+  hem FAIL ring 0 to 5: mean 5.524, today 5.522 ; not black 361625, today 361510
+  hem FAIL ring 5 to 20: mean 1.765, today 1.761 ; not black 303199, today 302281
+  hem FAIL ring 20 to 60: mean 0.155, today 0.155 ; not black 73870, today 73863
+  hairs PASS: 0 lit px darker, 0 px round them darker by a code
+  differs : 0.0771 % of all px
+lanternfly: ground PASS, animal PASS, hem FAIL, hairs PASS, still PASS
+  ground PASS: 0 px of the 30186449 that were 0 are not (0.0000 %), the brightest at 0 of 255
+  animal today: 0.0000 % lost, worst square 0
+  animal PASS: 0.0000 % lost, worst square 0
+  hem FAIL ring 0 to 5: mean 1.850, today 1.849 ; not black 195860, today 195781
+  hem FAIL ring 5 to 20: mean 0.542, today 0.542 ; not black 155813, today 155514
+  hem PASS ring 20 to 60: mean 0.041, today 0.041 ; not black 34150, today 34150
+  hairs PASS: 0 lit px darker, 0 px round them darker by a code
+  differs PASS: 0.0068 % of all px

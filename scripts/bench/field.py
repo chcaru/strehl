@@ -4,6 +4,7 @@ import numpy as np
 import tifffile
 
 from . import photograph as ph
+from .help import call
 
 ELSEWHERE = {                                       # what another call gives today, or a later step will
     'planes': 'window(stack, at=(x, y)).planes gives them at one place', 'noise': 'window(...).noise gives it at one place',
@@ -19,7 +20,9 @@ ELSEWHERE = {                                       # what another call gives to
 
 class Field(np.ndarray):
     """An array that knows its place: `step` master pixels lie under one of its own, and `at` is the
-    address of its first. `holds` and `made_by` say what it is. Arithmetic keeps the place."""
+    address of its first. `holds` and `made_by` say what it is, `S` whose it is. Arithmetic keeps the place."""
+
+    _called = 'array'
 
     @classmethod
     def of(cls, a, S, step=1.0, holds='', made_by='', at=(0, 0)):
@@ -32,24 +35,27 @@ class Field(np.ndarray):
             setattr(self, n, getattr(other, n, v))
 
 
+@call
 def field(S, name, points=None, *, edge=6, joints=None):
     """Hands out any array of a photograph, and names a part of it as a mask.
 
-    When: I want the numbers themselves. Or: this claw needs a name, so that I can work on it alone.
+    When: I want the numbers themselves. Or: this claw wants a name, so that I can work on it alone.
     Changes:
         - an array handed out changes nothing. It never asks.
-        - points round a part keep a mask under that name; the same name again puts a new one in its place.
+        - points round a part keep a mask under that name, a small file in BENCH_STORE. The same name again puts a
+          new one in its place, and there is no undo.
     Group: Take and give
     Asked as: array, raw numbers, depth, depth map, height, mask, outline, part, name a part, select, selection,
-        measurement, numpy, own program, external program
+        measurement, numpy, own program, external program, use numbers elsewhere
     Arguments:
         S (a photograph): from stack(...).
         name (a word): 'master', linear light, 1.0 the sensor's white; 'picture', the plain one, 0 to 65535; 'depth',
-            the plane that is sharp, one value for 16 x 16 pixels; 'placement', its text; or a mask's name.
-        points (a list of x, y in pixels, or an array from 0 to 1): what the mask holds. The mask called 'subject'
-            tells p.once what the animal is.
-        edge (pixels): how soft the mask's edge is.
-        joints (a list of x, y): places to keep with the mask.
+            the plane that is sharp there, from the file that Strehl writes beside a master; 'placement', the text
+            of the warp map that stacks.json names; or a mask's name.
+        points (a list of x, y in pixels, or an array from 0 to 1): three corners or more round the part, or a mask of
+            the whole picture. The mask called 'subject' tells look and p.once what the animal is.
+        edge (pixels): how far the mask fades to each side of its edge. 0 is a hard edge.
+        joints (a list of x, y): places to keep with the mask. Nothing uses them yet.
     Example:
         S = stack('made')
         pit = field(S, 'pit', [(150, 400), (210, 400), (210, 460), (150, 460)])
@@ -57,7 +63,7 @@ def field(S, name, points=None, *, edge=6, joints=None):
         print(light[430, 180], light.holds)              # a[y, x]
         look(S, over=pit, at=(180, 430))
     Gives: a numpy array, upright, that knows its place: .step is how many master pixels lie under one of its own,
-        .holds and .made_by say what it is. Masks add and subtract: legs = animal - wings.
+        .holds and .made_by say what it is. Masks add and subtract as arrays do: legs = animal - wings.
     Costs:
         - the master is read from disk where you touch it. The picture is one full develop, then kept.
         - a mask is a small file.

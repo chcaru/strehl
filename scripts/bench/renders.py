@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 
 from . import photograph as ph
+from .help import call
 
 # What a switch cures, in a photographer's words, and how much it counts when masters are put in order. The fields'
 # own words are those of the recipe (step S2); the switch is what a record's rows and the notes of older renders hold.
@@ -20,19 +21,20 @@ CURES = {
 SWITCH = {words.split('=')[0]: name for (name, _), (words, _, _) in CURES.items()}      # a debt names the recipe's word
 
 
+@call
 def renders(S, *, at=None, zoom=3, stops=0):
     """Lists every master of a photograph, what each was made from, and which one to begin with.
 
     When: There are four files of this beetle. Which one is the good one, and how was it made?
-    Changes: nothing of the photograph. It never asks. The choice is yours: S.master = 'name' is remembered, and
-        the next session begins with that master too.
+    Changes: nothing of the photograph. It keeps its sheets in BENCH_STORE; delete them when you like. It never asks.
+        The choice is yours: S.master = 'name' is remembered, and the next session begins with that master too.
     Group: See
     Asked as: file, files, best master, newest, which version, versions of the merge, how was it made, made with,
-        switches, settings used, old render, tiff, soft glints
+        switches, settings used, old render, tiff
     Arguments:
         S (a photograph): from stack(...).
-        at (a list of x, y in pixels): the places of the sheet. Without it the three, far apart, where the
-            masters differ most, and before them the three where the first two differ.
+        at (a list of x, y in pixels): the places of the sheet. Without it up to three, far apart, where the
+            masters differ most, and before them up to three where the first two do.
         zoom (times): how large a pixel is drawn on the sheet.
         stops (stops): shows the sheets so much lighter.
     Example:
@@ -43,10 +45,12 @@ def renders(S, *, at=None, zoom=3, stops=0):
         r
     Gives: a table: .rows, each with .name, .file, .made_with, .cures, .marks, .cleared, .same_as; .best, the row
         to begin with, and .second; .between, the places where those two differ; .files, every sheet: the first two
-        beside each other where they differ, then all masters where they differ.
-    Costs: each master is read once, and a short run of Strehl for each place on the sheet. Kept afterwards.
+        beside each other, then all masters. Two masters have one sheet. Masters with the same pixels are shown once.
+        A master without a record is never .best or .second: where none has one, both are None.
+    Costs: each master is read once whole, and a short run of Strehl for each place and master on a sheet. What was
+        read and made is kept.
     Cannot: say which is best. It counts what the switches are known to cure, by the record beside each master, and
-        measures nothing in the pixels: a spoilt master with a good record would stand first. Open the sheets. A
+        judges nothing by the pixels: a spoilt master with a good record would stand first. Open the sheets. A
         master without a record reads MADE HOW: UNKNOWN; nothing is guessed. To look closer, use look.
     Near: look, stack, develop
     """

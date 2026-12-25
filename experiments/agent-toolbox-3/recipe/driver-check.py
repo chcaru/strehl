@@ -113,7 +113,7 @@ MEMORY.write_text('20')
 say('a job waits for its memory', waited and p.wait(timeout=30) == 0 and free())
 
 # Two at once, a dead ticket, the quiet flag
-(QUEUE / '20000101T000000Z-gone-999999996.txt').write_text('gone')
+(QUEUE / '20000101T000000Z-gone-999999996.txt').write_text('gone x\nborn 999999996 1000.0\n')
 runs, seen = [start('a', 3), start('b', 3)], []
 while any(r.poll() is None for r in runs):
     if (now := owner()[:9]) and now not in seen:
@@ -121,7 +121,7 @@ while any(r.poll() is None for r in runs):
     time.sleep(.05)
 say('two calls at once take turns, past a ticket whose program is gone',
     sorted(seen) == ['check a p', 'check b p'] and all(r.returncode == 0 for r in runs), seen)
-(QUEUE / '20000101T000000Z-gone-999999996.txt').unlink()
+(QUEUE / '20000101T000000Z-gone-999999996.txt').unlink(missing_ok=True)      # the next that waits removed it
 (S / 'locks/quiet.flag').write_text('')
 p = start('quiet', 1)
 time.sleep(5)
@@ -129,15 +129,15 @@ still = free()
 (S / 'locks/quiet.flag').unlink()
 say('under the quiet flag nothing starts, and no ticket waits', still and p.wait(timeout=30) == 0 and free())
 
-# A lane's name that ends in digits is no dead program
-number = next(n for n in range(2001, 9999, 4) if not psutil.pid_exists(n))      # no program's: those go in fours
+# A number in a ticket's name is no dead program: a lane's name may end in digits, and Git Bash counts for itself
+number = next(n for n in range(2000, 9999, 4) if not psutil.pid_exists(n))
 ticket = QUEUE / ('20000101T000000Z-lane-%d.txt' % number)
 ticket.write_text('lane')
 p = start('name', 1)
 time.sleep(6)
 waited = p.poll() is None and not LOCK.exists()
 ticket.unlink()
-say('a ticket of a lane whose name ends in digits is not jumped', waited and p.wait(timeout=30) == 0 and free())
+say('a ticket that does not say which program wrote it is not jumped', waited and p.wait(timeout=30) == 0 and free())
 
 # Renders, with a stand-in for the engine: python runs a file called `stack` in the folder it is started in
 (S / 'home/stack').write_text('''

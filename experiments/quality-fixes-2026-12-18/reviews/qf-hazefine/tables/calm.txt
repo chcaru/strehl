@@ -1,0 +1,6 @@
+beetle: 254 cells | new over rule: median 1.02, 90 % 1.16, most 1.64 | noise over one plane's own: rule median 0.83, most 1.44; new median 0.84, most 1.89; cells over it: rule 23, new 29
+   worst calm: 1.35 times (1.02 in DN); upright origin (4912, 3535), plane 83, light 1950 DN, white at 548; noise DN: today 37.31, rule 37.44, new 38.35, the plane 53.37
+   worst judged: 1.64 times (1.07 in DN); upright origin (4912, 4015), plane 90, light 172 DN, white at 284; noise DN: today 6.70, rule 6.68, new 7.14, the plane 10.74
+scarab: 193 cells | new over rule: median 1.01, 90 % 1.10, most 1.43 | noise over one plane's own: rule median 0.55, most 8.11; new median 0.58, most 9.04; cells over it: rule 17, new 20
+   worst calm: 1.33 times (1.00 in DN); upright origin (5008, 5615), plane 63, light 6523 DN, white at 23572; noise DN: today 204.40, rule 208.26, new 208.73, the plane 30.36
+   worst judged: 1.43 times (1.05 in DN); upright origin (4432, 4559), plane 126, light 564 DN, white at 428; noise DN: today 64.35, rule 65.13, new 68.28, the plane 96.82

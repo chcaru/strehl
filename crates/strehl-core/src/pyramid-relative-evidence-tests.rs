@@ -13,6 +13,7 @@ const BETA: [f32; 4] = [0.55, 0.15, 0.04, 0.01];
 fn on(coarsest: Option<usize>) -> RelativeEvidence {
     RelativeEvidence {
         rule: Rule::reviewed(),
+        finest: 2,
         coarsest,
         contrast: None,
     }
@@ -23,6 +24,11 @@ fn with_floor() -> RelativeEvidence {
         contrast: Some(ContrastFloor::new(0.04, 0.08)),
         ..on(None)
     }
+}
+
+/// `rule` acting from level 1 on.
+fn from_one(rule: RelativeEvidence) -> RelativeEvidence {
+    RelativeEvidence { finest: 1, ..rule }
 }
 
 fn config(ensemble: bool) -> MergeConfig {
@@ -191,8 +197,16 @@ fn the_fold_gives_the_bands_of_the_replay() {
 fn the_rule_leaves_todays_sums_alone() {
     let plain = golden_fold(None, true, 0..FRAMES);
     assert_eq!(plain.relative_evidence_floats(), 0);
-    for coarsest in [None, Some(2), Some(3)] {
-        let m = golden_fold(Some(on(coarsest)), true, 0..FRAMES);
+    let mut pictures = Vec::new();
+    for rule in [
+        on(None),
+        on(Some(2)),
+        on(Some(3)),
+        from_one(on(None)),
+        from_one(on(Some(1))),
+    ] {
+        let (finest, coarsest) = (rule.finest, rule.coarsest);
+        let m = golden_fold(Some(rule), true, 0..FRAMES);
         for (a, b) in [
             (&m.num, &plain.num),
             (&m.den, &plain.den),
@@ -203,16 +217,46 @@ fn the_rule_leaves_todays_sums_alone() {
             }
         }
         for k in 0..5 {
-            let acts = k >= 2 && k <= coarsest.unwrap_or(4);
+            let acts = k >= finest && k <= coarsest.unwrap_or(4);
             assert_eq!(m.relative_level(k).is_some(), acts, "level {k}");
         }
         assert_eq!(m.accumulator_floats(), plain.accumulator_floats());
-        let places: usize = m.sizes[2..=coarsest.unwrap_or(4)]
+        let places: usize = m.sizes[finest..=coarsest.unwrap_or(4)]
             .iter()
             .map(LevelSize::pixels)
             .sum();
         assert_eq!(m.relative_evidence_floats(), places * (1 + 7 * 3));
-        assert_ne!(finish(&m), finish(&plain));
+        let picture = finish(&m);
+        assert_ne!(picture, finish(&plain));
+        assert!(!pictures.contains(&picture), "{rule}: another's picture");
+        pictures.push(picture);
+    }
+}
+
+/// From level 1 on, the levels from 2 on are chosen as they are without it, and
+/// level 1 by the evidence they come from: it is kept before it is brought down.
+#[test]
+fn level_one_adds_its_own_choice_and_changes_no_other() {
+    for rule in [on(None), with_floor()] {
+        let two = golden_fold(Some(rule), true, 0..FRAMES);
+        let one = golden_fold(Some(from_one(rule)), true, 0..FRAMES);
+        let (two, one) = (two.relative_evidence_kept(), one.relative_evidence_kept());
+        assert_eq!(one.len(), two.len() + 1);
+        for (a, b) in one[1..].iter().zip(&two) {
+            assert_eq!(a.map(bits), b.map(bits));
+        }
+        let (mut m, mut ws) = new_merge(Some(from_one(rule)), true);
+        let mut most = vec![LEAST_EVIDENCE; m.sizes[1].pixels()];
+        for j in 0..FRAMES {
+            add(&mut m, &mut ws, &[golden_frame(j, 0), golden_frame(j, 1)]);
+            for (most, e) in most.iter_mut().zip(&ws.chain.seen) {
+                *most = most.max(*e);
+            }
+        }
+        if rule.contrast.is_none() {
+            assert_eq!(bits(one[0][0]), bits(&most));
+        }
+        assert_eq!(bits(one[0][0]), bits(m.relative_evidence_kept()[0][0]));
     }
 }
 
@@ -239,12 +283,17 @@ fn without_fine_evidence_the_picture_is_todays() {
         m
     };
     let (ruled, plain) = (fold(Some(on(None))), fold(None));
-    for k in 2..5 {
+    let from_one = fold(Some(from_one(on(None))));
+    for k in 1..5 {
         let chosen = plain.den[k].iter().filter(|d| **d > 0.0).count();
-        assert!(2 * chosen > plain.den[k].len(), "level {k}: {chosen}");
+        // Level 1 sees little of the pattern, and has some weights all the same.
+        let enough = [0, 300, 640, 160, 40][k];
+        assert!(chosen > enough, "level {k}: {chosen}");
     }
-    for (a, b) in finish(&ruled).iter().zip(&finish(&plain)) {
-        assert_eq!(bits(a), bits(b));
+    for m in [&ruled, &from_one] {
+        for (a, b) in finish(m).iter().zip(&finish(&plain)) {
+            assert_eq!(bits(a), bits(b));
+        }
     }
 }
 
@@ -313,7 +362,7 @@ fn the_contrast_floor_takes_the_planes_own_light() {
         add(&mut m, &mut ws, &[plane.clone(), plane.clone()]);
         m
     };
-    let (open, held) = (fold(on(None)), fold(with_floor()));
+    let (open, held) = (fold(from_one(on(None))), fold(from_one(with_floor())));
     let sizes = level_sizes(W, H, 4);
     let mut ws = Workspace::new(&sizes);
     let var: Vec<f32> = plane.iter().map(|v| 1.0 + v.max(0.0) / 2.0).collect();
@@ -323,7 +372,7 @@ fn the_contrast_floor_takes_the_planes_own_light() {
     let mut seen = [0usize; 3];
     let kept = (open.relative_evidence_kept(), held.relative_evidence_kept());
     for (at, ([open, _], [held, _])) in kept.0.iter().zip(&kept.1).enumerate() {
-        let k = at + 2;
+        let k = at + 1;
         for (j, (e, got)) in open.iter().zip(*held).enumerate() {
             let unit = (f64::from(BETA[0]) * f64::from(noise.level(k)[j])).max(1.0);
             let detail = ((f64::from(*e) - 1.0).max(0.0) * unit).sqrt();
@@ -432,7 +481,13 @@ fn slots_from_a_device_are_the_ones_it_was_given() {
 /// whole stack folded in one go.
 #[test]
 fn halves_are_parts_of_the_whole() {
-    let rule = Some(on(None));
+    halves_are_parts(on(None));
+    halves_are_parts(from_one(on(None)));
+}
+
+fn halves_are_parts(rule: RelativeEvidence) {
+    let finest = rule.finest;
+    let rule = Some(rule);
     let whole = golden_fold(rule, false, 0..FRAMES);
     // The first half has the texture's plane and the second the bright one's.
     let mut a = golden_fold(rule, false, 0..6);
@@ -440,7 +495,7 @@ fn halves_are_parts_of_the_whole() {
     let mut joined = a.clone();
     joined.absorb(&b);
     let mut worst = 0.0_f32;
-    for k in 2..5 {
+    for k in finest..5 {
         for c in 0..2 {
             worst = worst.max(largest(&selected(&joined, k, c), &selected(&whole, k, c)));
         }

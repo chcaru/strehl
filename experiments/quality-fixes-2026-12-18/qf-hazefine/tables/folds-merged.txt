@@ -1,0 +1,8 @@
+merged = the program built from this branch with main 238a7d860 merged in, SHA-256 97860ca00e2b4ff0
+merged 97860ca00e2b4ff0
+merged beetle off exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card b67bca705522e9f5 processor b67bca705522e9f5
+merged beetle relative exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card 52623673f055f170 processor 52623673f055f170
+merged beetle old exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card cc529ad225aa5bcd processor cc529ad225aa5bcd
+merged beetle old2 exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card cc529ad225aa5bcd processor cc529ad225aa5bcd
+merged beetle new exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card 3b6e472acaec38af processor 3b6e472acaec38af
+merged beetle plain1 exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card eb9a289cfed22f5e processor eb9a289cfed22f5e

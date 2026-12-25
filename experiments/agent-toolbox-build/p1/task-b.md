@@ -5,7 +5,7 @@ size. To learn how much that somebody overlooks, faults were hidden in a copy of
 
 **Find what looks wrong, then have yourself scored.**
 
-- `import sys; sys.path.insert(0, 'scripts'); from bench.picture import *; S = stack('green-scarab')`
+- `import sys; sys.path.insert(0, 'scripts'); from bench import *; S = stack('green-scarab')`
 - `h = S.hunts[-1]; print(h)` lists the views. Open each one. The numbers along its edges are x and y.
 - Write down every place that looks wrong, `(x, y, 'what it is')`, in one list, before you score.
 - `s = h.score(found)`, once. Open the sheets that it names.

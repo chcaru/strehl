@@ -133,6 +133,7 @@ impl StrehlApp {
         parameters: AdaptiveParameters,
         allow_cached: bool,
     ) -> anyhow::Result<()> {
+        self.editor.refuse_unread_settings("not changed")?;
         parameters.validate()?;
         anyhow::ensure!(
             strength.is_finite() && (0.0..=1.0).contains(&strength),

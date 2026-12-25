@@ -13,6 +13,7 @@ import tifffile
 from . import photograph as ph
 from .develop import Exported, Finished, Picture, _coded, _count, _strehl, develop, named, preset_words, presets
 from .field import Field, cut, subject
+from .help import call
 from .place import STEP, Code, small
 
 PAGE = 1500                                         # a larger sheet is shrunk by most who open it, and then it lies
@@ -24,39 +25,46 @@ SENSOR = 15871.0                                    # counts above black at the 
 INK, DIM, AMBER = (235, 235, 235), (40, 40, 40), (255, 190, 60)
 
 
+@call
 def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, over=None, outside=None, blind=False,
          quick=False, plant=0, kinds=None, preset=None, after=None, inside=None, margin=None, handles=None, strength=1.0):
     """Shows places or the whole at full size, any number of versions side by side.
 
     When: Is it sharp there? What did my change do, and what else did it touch? What did I miss?
-    Changes: nothing of the photograph. It keeps pictures in the bench's folder. It never asks.
+    Changes: nothing of the photograph. It keeps its sheets, and the pictures that it had to make, in BENCH_STORE.
+        Delete the sheets when you like. It never asks.
     Group: See
-    Asked as: see, show, view, zoom, enlarge, full size, crop, compare, beside, side by side, difference, what
-        changed, what moved, nothing else changed, shadows, too dark to see, hunt, check, inspect finished picture,
-        missed faults, own code, try a function
+    Asked as: see, show, view, zoom, enlarge, big, bigger, close up, as large as it gets, eye, full size, crop,
+        compare, beside, side by side, next to each other, difference, what changed, what moved, nothing else changed,
+        shadows, too dark to see, hunt, check, inspect finished picture, missed faults, own code, try a function
     Arguments:
-        what (a photograph, a picture, a kept name, a file, an array, a function, or a list of them): a function gets
-            p and gives light back in the shape of p.light; help(Place) in bench.place lists all that p has.
-        at (x, y in pixels, or a list): a place in the upright master; or 'whole'; 'grid', 700 places that nobody
-            picked, the worst shown; 'all', the hunt, every pixel view after view. Without it the whole.
-        beside (one more side): also says how many pixels moved against it, and the twelve worst places.
+        what (a photograph, a picture, a kept name, a file, an array, a function, or a list of them): a photograph is
+            its plain picture. A function gets p and gives light back in the shape of p.light: linear, [y, x, red
+            green blue], 1.0 the sensor's white. from bench.place import Place; help(Place) lists all that p has.
+        at (x, y in pixels, or a list): a place in the upright master, or 'whole', which it is without at=. 'grid'
+            judges some 700 places spread evenly over the subject and shows three. 'all' is the hunt: every view
+            of the finished picture, 1200 pixels wide, one after another.
+        beside (one more side): also says how many pixels moved against it, and up to twelve places where most did.
         zoom (times): 1, 2, 4, or (1, 4) for both. A pixel is drawn as so many, and nothing is smoothed. With
-            at='all' 2 or 4: more views, for eyes that lose single pixels.
-        size (pixels): a tile's longest side on the sheet. Without it as large as a sheet of 1500 allows.
+            at='all' 1, 2 or 4: the larger, the more views.
+        size (pixels): a tile's longest side on the sheet. Without it 900 for one side, less for more; a whole
+            is made to fit a sheet of 1500.
         stops (stops): shows it so much lighter. The picture stays as it is.
         as_ ('light', 'height' or 'false colour'): how an array is drawn.
-        over (a mask, or a list): drawn as lines.
-        outside (a mask): what to leave out.
-        blind (True or False): sides without names, for a judge. .reveal() tells.
+        over (a mask, or a list): its outline is drawn as a line.
+        outside (a mask): what lies in it is covered on the sheet.
+        blind (True or False): sides in a mixed order and without names, for a judge. .reveal() tells who was who.
         quick (True or False): your function on a small copy, for a first idea of the whole. It says quick.
         plant (a number): with at='all', hides so many faults in a copy, and .score(found) says what you missed.
-        kinds (a Python file): other kinds of fault than the eight that are known here.
+        kinds (a Python file): with plant=, other kinds of fault in place of the eight that are known here.
         preset (a name): shows the file that this export preset writes: 'Web', 'Print', or one of its person's own. It
-            is made with Strehl's own export: made smaller, sharpened and packed as the preset says.
+            is made with Strehl's own export: made smaller, sharpened and packed as the preset says. It is packed
+            as it stands upright here: a photograph that was not turned in the desktop gives a JPEG that differs a
+            little, for the packing follows the turn.
         after ('curve'): your function gets the finished picture, p.picture, in place of linear light.
         inside (a mask): your function acts there only.
-        margin (pixels): how far your function looks round itself. 128 without it, or as far as a tool in it asks for;
-            never less than that.
+        margin (pixels): how far your function looks round itself. 128 without it, and never less than a tool of the
+            shelf in it asks for.
         handles (a dict): your function's other arguments.
         strength (0 to 1): how much of your function's change is taken.
     Example:
@@ -69,14 +77,14 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
     Gives: sheets to open, their paths printed, the master's x, y along their edges, and under each side its kind.
         *true* means one thing: these pixels are those of the full-size sRGB TIFF, with no output sharpening. A
         whole that was made smaller for the sheet, a preset's file and somebody's own file say what they are
-        instead. .files, .arrays[place][side], .said, .kinds, the worst of each side's places. It also says how
-        much of what was lit went to black, and where most. A hunt gives .files, .enlarge(places), which draws
-        some of them larger, and .score([(x, y, 'what it is'), ...]).
-    Costs: a place not seen before is a short run of Strehl; the whole is one full develop, then kept, 0.4 GB for
-        60 million pixels. A preset is one more develop, then kept. On a PC that several agents share the first
-        whole may wait its turn; it says for whom.
-    Cannot: show HDR or an AVIF. For the shots behind a place take window. A hunt measures nothing for a kind of
-        fault of which the picture is full already, and a clean hunt proves no clean picture.
+        instead. .files, .arrays[place][side], .said, .kinds, the worst of each side's places. It also says what
+        was lit with the ground as shot and is black here, and where most. The hunt gives .files,
+        .enlarge(places), which draws some of them larger, and .score([(x, y, 'what it is'), ...]).
+    Costs: one or two places not seen before are a short run of Strehl each. The whole, or three places and more, is
+        one full develop for each side, then kept: 0.4 GB for 60 million pixels. What the ground key took needs as
+        much again. A preset is one more develop, then kept. Where BENCH_LOCKS is set a large picture waits its turn.
+    Cannot: show HDR or an AVIF. For the shots behind a place take window. preset= shows places and the whole, no
+        grid and no hunt. A clean hunt proves no clean picture.
     Not yet:
         along: planes cut open along a line. Show w.planes one beside another.
         through: a place through a map of planes. Take the planes of window(...).planes[k] at their own places.
@@ -173,7 +181,7 @@ SMALLER = 'reduced, for the eye'
 def _others(S):
     """That a person's own files are other pictures, in one line."""
     have, _ = presets(S)
-    whose = "Its person's export presets" if S.entry.get('presets') else "The desktop's export presets"
+    whose = "Its person's export presets" if S.entry.get('presets') else 'The export presets that the desktop begins with'
     name = next((n for n, q in have.items() if not q.get('hdr') and q.get('format') != 'avif'), None)
     return (f'{whose} are other pictures: ' + '; '.join(f'{n} ({preset_words(q)})' for n, q in have.items())
             + (f". preset={name!r} shows that one." if name else '.'))
@@ -698,7 +706,8 @@ def _dark(values, s, rect):
     if bare is None:
         return []
     light = bare.crop(rect)
-    return _dark_words(blocks(values), blocks(light), dim(values, light, _animal(s.S), rect), rect, s.picture)
+    animal = _animal(s.S)
+    return _dark_words(blocks(values), blocks(light), dim(values, light, animal, rect), rect, s.picture, animal, ' here')
 
 
 def _dark_whole(s):
@@ -725,10 +734,10 @@ def gone_black(p):
         maps = [blocks(shown), blocks(light), dim(shown, light, animal, corner)]
         file.parent.mkdir(exist_ok=True)
         np.savez_compressed(file, shown=maps[0], light=maps[1], dim=maps[2])
-    return _dark_words(*maps, corner, p)
+    return _dark_words(*maps, corner, p, animal)
 
 
-def _dark_words(shown, light, dims, corner, p):
+def _dark_words(shown, light, dims, corner, p, animal, here=''):
     who = 'Whoever made this file did it; it may be meant' if isinstance(p, Finished) else \
         'Your code did it, or the ground key' if p.code else \
         "Strehl's ground key did it: develop(S, {'ground': 'as shot'}) shows what lies there"
@@ -745,9 +754,11 @@ def _dark_words(shown, light, dims, corner, p):
         return f'x {corner[0] + i * PLACE + PLACE // 2}, y {corner[1] + j * PLACE + PLACE // 2} ({100 * m[j, i] / PLACE ** 2:.0f} % of it)'
     big, bare = ((m >= PLACE ** 2 // 4) for m in (gone, off))      # a quarter of a place: less is grain at the edge of black
     if big.any():
-        out.append(f'DIM LIGHT GONE BLACK: {100 * gone.sum() / max(1, lit.sum()):.2f} % of the animal\'s pixels that were lit, {DARK} of 255 '
-                   f'or more, are at {BLACK} or less; {big.sum()} place{"s" if big.sum() > 1 else ""} of {PLACE} px lost a quarter or more, '
-                   f'the largest at {worst(gone)}. {who}.')
+        share = 100 * float((np.asarray(animal) > .5).mean())
+        out.append(f"DIM LIGHT GONE BLACK: {100 * gone.sum() / max(1, lit.sum()):.2f} % of the animal's lit pixels{here}, those at "
+                   f'{DARK} of 255 or more with the ground as shot, are at {BLACK} or less at these settings; the animal is '
+                   f'{share:.0f} % of the frame. {big.sum()} place{"s" if big.sum() > 1 else ""} of {PLACE} px lost a quarter or '
+                   f'more, the largest at {worst(gone)}. {who}.')
     if bare.any():
         out.append(f'{"Also g" if big.any() else "G"}round that was lit went black in {bare.sum()} place{"s" if bare.sum() > 1 else ""}, the '
                    f'largest at {worst(off)}. That is what the ground key is for, unless something of the animal lies there.')

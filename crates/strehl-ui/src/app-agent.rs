@@ -349,7 +349,7 @@ impl StrehlApp {
         }
     }
 
-    fn agent_snapshot(&self) -> Value {
+    pub(super) fn agent_snapshot(&self) -> Value {
         let projects: Vec<_> = self.catalog.nodes.iter().take(256).map(|node| json!({
             "id":node.id,"parent":node.parent,"name":node.name,"kind":node.kind,
             "subject":node.subject,
@@ -405,6 +405,8 @@ impl StrehlApp {
         for (key, value) in self.studio_snapshot() {
             snapshot[key] = value;
         }
+        snapshot["settings_unread"] =
+            json!(self.editor.settings_unread.as_ref().map(|u| u.notice().0));
         snapshot["plate"] = self.plate_snapshot();
         snapshot["key_areas"] = self.key_areas_snapshot();
         snapshot["relief_maps_built"] = json!(strehl_edit::relief_builds());

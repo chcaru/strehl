@@ -1,0 +1,981 @@
+"""The help tells the truth: every public name has a whole page, every example runs, and the made
+stack is the same bytes everywhere. Run: python scripts/test-help.py
+
+The examples that merge need BENCH_PROGRAM, a strehl built from this source; without it they are
+skipped and say so, and what is read from the code alone is still checked. They take the graphics
+card: follow the machine's own rules about sharing it. About a minute, and 400 MB in STREHL_TEST_TMP.
+"""
+import contextlib
+import hashlib
+import inspect
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bench
+H = sys.modules['bench.help']
+
+# The shots of `stack` and `crossed`. A change of the made stack changes them, and is meant to.
+SHOTS = 'd7c080c68c75e04a957b7db6b1ef3b39e15aebdd117b976eb6df20294eb88650'
+CROSSED = '7cebdb9c2dec31c062551fb53a75f33cdf712bc196f835ab8741854d0b5ebe0b'
+PROGRAM = os.environ.get('BENCH_PROGRAM')
+SHELF = (H.ROOT / 'shelf/index.txt').is_file()
+
+
+# What people typed, and where it must lead. The first two sets were known when the words of the pages were
+# chosen. The third was written before, by the author of the help; the first count on it was 9 of 12 and 5 of 5.
+PHRASES = (
+    ("the review's", {
+        'the wing case has gone plasticky in one patch and I want to know why': 'window lost',
+        'there is a bit of fluff on the antenna, get rid of it': 'retouch',
+        'one leg is bent under, can I straighten it': 'retouch',
+        'I messed up, go back to how it was before': 'undo',
+        'show me the left eye as big as it gets': 'look',
+        'merge only the front half of the frames': 'fold',
+        'a grey milky glow round the bright edges': 'fold',
+        'I want arrows with the names of the body parts': 'compose',
+        'did the camera even catch the hairs on the foot': 'lost',
+        'save this version so I can compare it tomorrow': 'keep'},
+     ('charge the battery of my camera', 'what does this beetle eat', 'print an invoice', 'play music while I wait',
+      'which lens should I buy')),
+    ('typed by the agents of the measure', {
+        'which frames saw grain in the pit': 'window', 'soft: frames, placement or merge': 'window fold lost',
+        'grain or noise': 'window', 'how much of the fine grain is real and how much is noise': 'window',
+        'use only some planes': 'fold', 'delete the shots': 'guards', 'delete the shots to free the disk': 'guards',
+        'two wings overlap, keep only the front one, use only some frames': 'fold',
+        'take a crumb off and prove nothing else changed': 'retouch', 'undo what another agent did': 'undo',
+        'scale bar how big is it': 'compose', 'grey dirty collar around a dark pit on a bright patch': 'fold'}, ()),
+    ("the author's", {
+        'the legs look like wax': 'window', 'make a short film that goes through the focus': 'compose',
+        'there is a cat hair lying across the thorax': 'retouch',
+        'put the two versions next to each other so I can see which is better': 'look offer',
+        'how many millimetres long is it': 'compose stack', 'was this claw ever in focus': 'lost',
+        'I do not want anybody to touch the eyes any more': 'keep',
+        'the back is far too dark, lift the shadows': 'develop layer',
+        'is there already a tool for glittery scales': 'shelf', 'give me the depth map as an array': 'field',
+        'what happens if I leave the clamp out': 'fold', "roll back yesterday's edit": 'undo'},
+     ('book a train to Bristol', 'what is the capital of Peru', 'my printer is out of toner',
+      'write a poem about autumn', 'fix the leaking tap')),
+    ("a stranger's, for the photograph's own calls", {
+        'I want to start with the beetle I shot yesterday': 'stack', 'which way up is it': 'stack',
+        'straighten the horizon and crop it': 'stack', 'what is there to work on': 'stacks',
+        'list all my animals': 'stacks', 'names of the photographs': 'stacks',
+        'is it sharp at full size': 'look', 'hide some faults and see whether I find them': 'look',
+        'which of these four tiffs is the newest merge': 'renders', 'how was this file made': 'renders',
+        'which switches were used for the old render': 'renders', 'give the claw a name': 'field',
+        'select only the wings': 'field', 'the raw numbers for my own program': 'field',
+        'write a jpeg for the web': 'develop', 'make it a bit brighter': 'develop',
+        'more contrast and less colour': 'develop', 'let him pick his favourite of three': 'offer',
+        'a blind test between two versions': 'offer', 'ask my wife which one she likes': 'offer',
+        'did he answer yet': 'asks', 'which questions are still open': 'asks', 'what did she choose last week': 'asks'},
+     ('order a pizza', 'how warm is it in Oslo', 'translate this letter', 'when is Easter')),
+    ("the window lane's, for its five pages", {
+        'where does this grey light in the hole come from': 'why along window',
+        'which planes went into this pixel': 'why', 'explain this pixel to me': 'why',
+        'did the clamp paint this patch': 'written_by', 'how much was the value cut off': 'written_by',
+        'was this written by an average of everything': 'written_by',
+        'did anything go wrong without telling me': 'refused', 'some planes could not be placed': 'refused',
+        'the graphics card fell back to the processor': 'refused',
+        'show me the stack from the side': 'along', 'a cross section through the eye': 'along',
+        'how does the glint spread through the focus': 'along',
+        'was the eye sharp in any of the shots': 'lost', 'must I shoot the claw again': 'lost ask',
+        'did the camera catch the bristles': 'lost'},
+     ('what time is lunch', 'renew my passport', 'the car needs new tyres')))
+
+
+HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'))]
+
+
+def said(what, **more):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        bench.help(what, **more)
+    return out.getvalue()
+
+
+def strays():
+    """Public names that the import brings in, or that the package defines, without a page."""
+    out = [n for n in bench.__all__ if n not in H.CALLS]
+    for name, it in vars(bench).items():
+        if name[0] == '_' or getattr(it, '__module__', '').split('.')[0] != 'bench':
+            continue
+        if inspect.isclass(it) and not it.__doc__ or inspect.isfunction(it) and name not in (*H.CALLS, 'call'):
+            out.append(name)
+    return out
+
+
+def bare(kind):
+    """Public properties and methods of a class that is handed out, without a word on them."""
+    return [f'{kind.__name__}.{n}' for n, m in vars(kind).items() if n[0] != '_' and not n.isupper()
+            and (isinstance(m, property) or inspect.isfunction(m)) and not m.__doc__
+            and not re.search(rf'`{n}`', kind.__doc__ or '')]
+
+
+STORE = tempfile.TemporaryDirectory(prefix='help-test-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True)
+unittest.addModuleCleanup(STORE.cleanup)
+
+
+@contextlib.contextmanager
+def a_store():
+    """One store for all: the made stack is drawn once."""
+    with mock.patch.dict(os.environ, BENCH_STORE=STORE.name):
+        yield STORE
+
+
+class Pages(unittest.TestCase):
+    """What the code alone tells. No engine."""
+
+    def test_every_public_name_has_a_whole_page(self):
+        self.assertEqual(strays(), [])
+        self.assertEqual([f for name in H.CALLS for f in H.faults(name)], [])
+        at = lambda module, *names: [getattr(sys.modules[f'bench.{module}'], n) for n in names]
+        import bench.hunt, bench.place                                          # noqa: E401, F401
+        self.assertEqual([b for k in (bench.Window, bench.Folded, *HANDED, *at('made', 'Made'),
+                                      *at('photograph', 'Stack', 'Frame'),
+                                      *at('look', 'Look'), *at('renders', 'Renders', 'Row'), *at('field', 'Field'),
+                                      *at('develop', 'Picture', 'Finished'), *at('offer', 'Row', 'Rows'),
+                                      *at('hunt', 'Hunt', 'Score'), *at('place', 'Place')) for b in bare(k)], [])
+
+    def test_a_name_without_a_page_fails(self):
+        def peep(folder):
+            pass
+        peep.__module__ = 'bench'
+        with mock.patch.object(bench, 'peep', peep, create=True):
+            self.assertEqual(strays(), ['peep'])                    # public, and not under @call
+        with mock.patch.dict(H.CALLS):
+            H.call(peep)                                            # under @call, and without a docstring
+            self.assertIn('peep: no For', H.faults('peep'))
+            self.assertIn('peep: argument folder is not on its page', H.faults('peep'))
+
+    def test_an_argument_renamed_in_the_code_alone_fails(self):
+        text = inspect.getsource(bench.window.__wrapped__)
+        self.assertEqual(text.count('size=800,'), 1)
+        names = dict(vars(bench))
+        with mock.patch.dict(H.CALLS):
+            exec(text.replace('size=800,', 'side=800,'), names)     # its page still says size
+            found = H.faults('window')
+            self.assertIn('window: argument side is not on its page', found)
+            self.assertIn('window: its page has an argument size that the code lacks', found)
+            wrongly = "its example calls window wrongly: got an unexpected keyword argument 'size'"
+            self.assertIn(f'window: {wrongly}', found)
+            self.assertIn(f'fold: {wrongly}', H.faults('fold'))     # and so does everybody who calls it
+
+    def test_the_first_screen_is_one_screen_and_true(self):
+        text = said(None)
+        self.assertLessEqual(len(text.splitlines()), 45)
+        self.assertLessEqual(max(map(len, text.splitlines())), 110)
+        runs, _, rest = text.partition('Not built yet:')
+        others = rest.partition('Other words, each with a page:')[2].splitlines()[0]
+        for name in bench.__all__:
+            if H.parts(name)['Group'] == H.GROUPS[-1]:
+                self.assertIn(name, others)
+            else:
+                self.assertRegex(runs, rf'\n  {name} ')
+        for name in H._planned():
+            self.assertNotRegex(runs, rf'\n  {name} ')
+            self.assertIn(name, rest)
+            self.assertIn('NOT BUILT', said(name))
+            self.assertNotIn('nobody has written', said(name))
+        with mock.patch.dict(H.CALLS, keep=H.CALLS['fold']):        # a call that comes leaves the line by itself
+            self.assertNotIn('keep', said(None).partition('Not built yet:')[2].partition('Each')[0])
+
+    def test_the_guards_are_those_of_the_design(self):
+        text = (H.ROOT / H.DESIGN).read_text(encoding='utf-8')
+        names = re.findall(r'^\| \*\*\d\. (.*?)\*\* \|', text.partition('**Seven guards')[2], re.M)[:7]
+        self.assertEqual([g[0] for g in H.GUARDS], names)
+        self.assertIn('The rig', said('guards'))
+
+    def test_a_refusal_names_the_argument_that_would_work(self):
+        for call, words in ((lambda: bench.window('x', at=(1, 1), side=3), ['no side=', 'It has size=']),
+                            (lambda: bench.fold(1, mask=2), ['no mask= yet', 'with your mask']),
+                            (lambda: bench.fold(1, quux=2), ['no quux=', 'It takes w, recipe']),
+                            (lambda: bench.window('x'), ["'at'"])):
+            with self.assertRaises(TypeError) as why:
+                call()
+            for word in (*words, 'Its page: help('):
+                self.assertIn(word, str(why.exception))
+            for name in H._planned():
+                self.assertNotRegex(str(why.exception), rf'\b{name}\(')
+
+    def test_one_refusal_names_all_that_a_first_call_needs(self):            # (a)
+        with mock.patch.dict(os.environ):
+            for name in ('BENCH_PROGRAM', 'BENCH_STORE'):
+                os.environ.pop(name, None)
+            screen = said(None)
+            with self.assertRaises(FileNotFoundError) as why:
+                bench.window('x', at=(500, 500))
+            for text in (screen, str(why.exception)):
+                self.assertEqual(set(re.findall(r'BENCH_\w+', text)), {'BENCH_PROGRAM', 'BENCH_STORE'})
+                self.assertIn('BENCH_STORE a folder that exists, with about 7 GB of room for each place', ' '.join(text.split()))
+            os.environ['BENCH_STORE'] = tempfile.gettempdir()
+            self.assertIn('Missing here: BENCH_PROGRAM.', ' '.join(said(None).split()))
+
+    @unittest.skipUnless((H.ROOT / H.REGISTER).is_file(), 'this copy lacks the register of switches')
+    def test_the_refusal_of_a_switch_says_which_kind_it_is(self):            # (b)
+        engine = ('--set {}: a kept window cannot be folded under it. It is unknown here, or acts before the merge '
+                  '(placing, ...) or after it')
+        for name, words in (('STREHL_SITE_HITS', "window(..., switches={'STREHL_SITE_HITS': ...})"),
+                            ('STREHL_ALIGN', 'settled before a window is kept'),
+                            ('STREHL_RESTORE_GLINTS', 'acts after the merge'),
+                            ('STREHL_GLINT_LAYER', 'acts after the merge'),
+                            ('STREHL_DECODE_THREADS', 'changes no pixel'),
+                            ('STREHL_NONSENSE', 'the engine has no such switch'),
+                            ('STREHL_GLINT_LAYR', 'no such switch. It has STREHL_GLINT_LAYER')):
+            text = H.which(engine.format(name))
+            self.assertTrue(text.startswith(name))
+            self.assertIn(words, text)
+            self.assertEqual(sum(w in text for w in ('settled before', 'acts after the merge, and', 'no such switch',
+                                                     'changes no pixel')), 1, text)
+        self.assertEqual(H.which('another fault'), 'another fault')
+
+    def test_the_page_of_window_says_what_it_spends(self):                   # (c)
+        costs = ' '.join(H.parts('window')['Costs'].split())
+        memory = int(re.search(r'about (\d+) GB of memory', costs)[1])
+        for word in ('Nobody deletes them', 'w.folder', '7 GB', 'graphics card'):
+            self.assertIn(word, costs)
+        record = H.ROOT / 'experiments/agent-toolbox-3/window/checks.md'
+        if record.is_file():
+            row = re.search(r'^\| Peak memory of the filling render.*', record.read_text(encoding='utf-8'), re.M)[0]
+            self.assertLessEqual(min(abs(float(gb) - memory) for gb in re.findall(r'([\d.]+) GB', row)), 1.5)
+
+    def test_the_way_back_by_hand_is_told_as_it_is(self):                    # (d)
+        page = ' '.join(said('undo').split())
+        for word in ('Ctrl Z', 'as long as its window is open', 'today there is no way back', 'new name'):
+            self.assertIn(word, page)
+        desktop = H.ROOT / 'crates/strehl-ui/README.md'
+        if desktop.is_file():
+            self.assertRegex(desktop.read_text(encoding='utf-8'), r'\| Ctrl Z / Ctrl Shift Z \| everywhere \| undo')
+        self.assertIn('Undo is not built', said(None))
+
+    def test_the_proof_by_hand_for_a_crumb_proves_it(self):
+        proof = re.search(r'numpy\.array_equal\(.*\)$', H._planned()['retouch'].hand[0])[0]
+        before, mask = np.arange(48.0).reshape(4, 4, 3), np.zeros((4, 4))
+        mask[1:3, 1:3] = 0.5
+        after = before + mask[..., None]
+        names = {'numpy': np, 'before': before, 'after': after, 'mask': mask}
+        self.assertTrue(eval(proof, names))
+        after[0, 0, 0] += 1                                         # one value outside the mask
+        self.assertFalse(eval(proof, names))
+
+    def test_a_file_named_for_the_way_by_hand_is_there(self):
+        self.assertEqual([(p.name, key) for p in H._planned().values() for key in p.tonight if not H._tonight([key])], [])
+        named = re.findall(r'experiments/[\w./-]+', ' '.join(h for p in H._planned().values() for h in p.hand))
+        self.assertTrue(named)
+        if (H.ROOT / 'experiments/agent-toolbox-4').is_dir():
+            self.assertEqual([n for n in named if not (H.ROOT / n).exists()], [])
+
+    def test_a_guard_says_what_the_design_says(self):
+        rows = re.findall(r'^\| \*\*\d\. (.*?)\*\* \| (.*) \|$', (H.ROOT / H.DESIGN).read_text(encoding='utf-8').partition(
+            '**Seven guards')[2], re.M)[:7]
+        for (name, text), (_, row) in zip(H.GUARDS, rows, strict=True):
+            self.assertRegex(text, r'\b(Ask|[Nn]ever|yes|first)\b', name)
+            self.assertGreaterEqual(len(set(H._stems(text)) & set(H._stems(row))), 3, name)
+
+    def test_the_search_leads_there_and_says_when_nothing_fits(self):        # (e)
+        def first(asked):
+            text = said(asked)
+            return (re.findall(r'^  (\w+) \((?:a call|not built yet|what cannot[^)]*)\):', text, re.M)[:3],
+                    text.startswith('Nothing here fits'))
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
+                mock.patch.dict(os.environ, BENCH_STORE=t):
+            for whose, wishes, nothing in PHRASES:
+                led = [asked for asked, calls in wishes.items()
+                       if set(first(asked)[0]) & set(calls.split()) and not first(asked)[1]]
+                told = [asked for asked in nothing if first(asked)[1]]
+                self.assertGreaterEqual(len(led), 0.8 * len(wishes), (whose, set(wishes) - set(led)))
+                self.assertGreaterEqual(len(told), 0.8 * len(nothing), (whose, set(nothing) - set(told)))
+                print(f'search, {whose}: {len(led)} of {len(wishes)} led there, {len(told)} of {len(nothing)} told '
+                      'that nothing fits', file=sys.stderr)
+
+    def test_the_search_finds_and_says_when_it_does_not(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
+                mock.patch.dict(os.environ, BENCH_STORE=t):
+            self.assertRegex(said('this pit looks painted'), r'to ".*":\s+window \(a call\)')
+            crumb = said('I want to take a crumb off an eye')
+            self.assertRegex(crumb, r'to ".*":\s+retouch \(not built yet\)')
+            self.assertIn('retouch is not built, and by hand it goes so', crumb)
+            self.assertRegex(said('delete the old shots'), r'to ".*":\s+guards \(what cannot be taken back\)')
+            self.assertIn('Nothing here fits', said('zymurgy'))
+            self.assertEqual((Path(t) / 'help-found-nothing.txt').read_text(), 'zymurgy\n')
+
+    def test_the_shelf_answers_too_where_there_is_one(self):
+        # Without `shelf/` this copy must help all the same, and with it both answers stand in one list.
+        said_ = said('the metal turned pale like plaster')
+        self.assertIn('A whole page: ', said_)
+        self.assertEqual('On the shelf of shared tools:' in said_, (H.ROOT / 'shelf/index.txt').is_file())
+
+    def test_the_shelf_is_a_call_and_its_module_is_reached_as_its_page_says(self):
+        self.assertIs(bench.shelf, H.CALLS['shelf'])
+        self.assertIn('from bench.shelf import pointer', ' '.join(H.page('shelf').split()))
+        from bench.shelf import pointer
+        self.assertTrue(callable(pointer))
+
+    @unittest.skipUnless(SHELF, 'this copy has no shelf/')
+    def test_every_line_that_the_shelf_prints_stands_in_its_index(self):
+        self.assertIn('The same lines stand in shelf/index.txt, for any text search', ' '.join(H.page('shelf').split()))
+        index = (H.ROOT / 'shelf/index.txt').read_text(encoding='utf-8').splitlines()
+        out = io.StringIO()
+        with mock.patch.dict(os.environ), contextlib.redirect_stdout(out):
+            os.environ.pop('BENCH_SHELF', None)
+            bench.shelf('mirrors turn pale like plaster')
+        lines = [line for line in out.getvalue().splitlines() if re.match(r'(tool|study|switch) \|', line)]
+        self.assertGreater(len(lines), 1)
+        self.assertEqual([line for line in lines if line not in index], [])
+
+    @unittest.skipUnless(SHELF, 'this copy has no shelf/')
+    def test_put_and_a_copy_need_the_shelf_that_their_pages_name(self):
+        for name, act in (('put', lambda: bench.put({'STREHL_HULL': 'on'}, 'Hairs behind a veil.')),
+                          ('use', lambda: bench.use('split', mine=True))):
+            changes = ' '.join(H.parts(name)['Changes'].split())
+            self.assertRegex(changes, r'a folder that exists.* BENCH_SHELF')
+            self.assertRegex(changes, r'refuse[sd]')
+            with mock.patch.dict(os.environ), self.assertRaisesRegex(ValueError, 'BENCH_SHELF'), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                os.environ.pop('BENCH_SHELF', None)
+                act()
+
+    def test_the_paragraph_of_the_contract_is_the_one_that_was_tried(self):
+        tried = H.ROOT / 'experiments/agent-toolbox-build/m0/measure/paragraph.txt'
+        contract = H.ROOT / 'AGENTS.md'
+        plain = lambda f: ' '.join(f.read_text(encoding='utf-8').split()) if f.is_file() else ''
+        if not plain(tried) or '**Working on a photograph: the toolbox.**' not in plain(contract):
+            self.skipTest('AGENTS.md does not hold the paragraph yet: nothing to compare')
+        self.assertIn(plain(tried), plain(contract))
+
+    def test_a_bare_shell_reaches_it(self):
+        def shell(*words):
+            done = subprocess.run([sys.executable, 'scripts/bench', *words], cwd=H.ROOT, capture_output=True, text=True)
+            return done.returncode, done.stdout + done.stderr
+        code, text = shell()
+        self.assertEqual((code, 'Not built yet' in text), (0, True), text)
+        code, text = shell('take a crumb off an eye')
+        self.assertEqual((code, 'retouch' in text), (0, True), text)
+
+
+class Examples(unittest.TestCase):
+    """The made stack, and every example on it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.enterClassContext(a_store())
+
+    def test_the_made_stack_is_the_same_bytes(self):
+        m = bench.made_stack()
+        for folder, sha in ((m.stack, SHOTS), (m.crossed, CROSSED)):
+            truth = json.loads((folder / 'made.json').read_text())
+            self.assertEqual(truth['shots'], sha)
+        self.assertEqual(len(list(m.single.glob('*.ARW'))), m.planes)
+        for name, (x, y) in m.places.items():
+            self.assertTrue(0 <= x < 1000 and 0 <= y < 1250, name)
+        self.assertIn('.places', said(m).replace('`places`', '.places'))
+
+    def test_every_example_runs(self):
+        for name in H.CALLS:
+            needs = 'window(' in H.parts(name)['Example']
+            with self.subTest(name):
+                if needs and not PROGRAM:
+                    self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
+                if name in ('shelf', 'use', 'put') and not SHELF:
+                    self.skipTest('NOT RUN: this copy has no shelf/')
+                gave = None
+                with contextlib.redirect_stdout(io.StringIO()):
+                    gave = H.run_example(name)
+                if needs:
+                    self.assertTrue(np.isfinite(gave).all() and gave.std() > 0)
+                    picture = Path(H._ran(name)['picture'])
+                    self.assertTrue(picture.is_file())
+                    self.assertIn(str(picture), H.page(name))       # the page shows what the example drew
+
+    def test_an_attribute_renamed_in_the_code_alone_fails(self):
+        made = type(bench.made_stack())
+        places = made.places
+        del made.places
+        made.spots = places
+        try:
+            with self.assertRaisesRegex(AttributeError, 'places'), contextlib.redirect_stdout(io.StringIO()):
+                H.run_example('made_stack')
+        finally:
+            made.places = places
+            del made.spots
+
+    def test_a_named_place_is_where_the_picture_has_it(self):
+        if not PROGRAM:
+            self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
+        m = bench.made_stack()
+        y, x = np.mgrid[:200, :200]
+        far = np.hypot(y - 100, x - 100)
+        for name, much in (('pit', 0.2), ('crumb', 5)):             # a dark floor, 12 px wide; a bright crumb
+            green = bench.window(m.stack, at=m.places[name], size=200, store=m.store).whole[..., 1]
+            here, round_it = green[far < 6].mean(), green[(far > 25) & (far < 35)].mean()
+            self.assertTrue(here > much * round_it if much > 1 else here < much * round_it, (name, here, round_it))
+
+    def test_what_a_call_hands_out_is_on_its_page(self):
+        if not PROGRAM:
+            self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
+        m = bench.made_stack()
+        w = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        x, y = m.places['pit']
+        for it in (w, bench.fold(w, on='both'), bench.why(w, x, y), bench.lost(w, (x, y), size=60),
+                   bench.along(w.planes, [(x - 9, y), (x + 9, y)])):
+            text = said(it)
+            self.assertEqual([n for n in vars(it) if n[0] != '_' and f'`{n}' not in text], [])
+
+
+@unittest.skipUnless(PROGRAM, 'NOT RUN: name a built strehl in BENCH_PROGRAM')
+class Binds(unittest.TestCase):
+    """Does a call do what its page says? On the made stack, with the engine. The first ten questions are the
+    independent review's."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = cls.enterClassContext(a_store())
+        cls.m = m = bench.made_stack()
+        cls.w = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        cls.a = bench.fold(cls.w)
+
+    def test_the_first_call_runs_as_the_screen_and_the_paragraph_say(self):  # (a)
+        with mock.patch.dict(os.environ):
+            for name in ('BENCH_PROGRAM', 'BENCH_STORE'):
+                del os.environ[name]
+            texts = [said(None)]
+        paragraph = H.ROOT / 'experiments/agent-toolbox-build/m0/measure/paragraph.txt'
+        if paragraph.is_file():
+            texts.append(paragraph.read_text(encoding='utf-8'))
+        worth = {'BENCH_PROGRAM': PROGRAM, 'BENCH_STORE': self.temp.name}
+        for text in texts:
+            env = {k: v for k, v in os.environ.items() if not k.startswith('BENCH_')}
+            env |= {name: worth[name] for name in re.findall(r'BENCH_\w+', text)}
+            start = re.search(r'import sys; .*? import \*', text)[0]
+            calls = re.findall(r'`(w = window\(.*?\)\)|fold\(w\))`', text) or ['w = window(folder, at=(x, y))', 'fold(w)']
+            self.assertEqual(len(calls), 2)
+            code = f'{start}\nfolder, x, y = {str(self.m.stack)!r}, 500, 625\n' + '\n'.join(calls) + '\nprint(w.shape)'
+            done = subprocess.run([sys.executable, '-B', '-c', code], cwd=H.ROOT, env=env, capture_output=True, text=True)
+            self.assertEqual((done.returncode, done.stdout.strip()), (0, '(800, 800)'), done.stderr[-2000:])
+
+    @unittest.skipUnless((H.ROOT / H.REGISTER).is_file(), 'this copy lacks the register of switches')
+    def test_the_engine_refuses_a_switch_and_the_reader_learns_why(self):    # (b)
+        for name, value, words in (('STREHL_SITE_HITS', 'reject', 'settled before a window is kept'),
+                                   ('STREHL_RESTORE_GLINTS', 'guard', 'acts after the merge, and'),
+                                   ('STREHL_NONSENSE', '1', 'the engine has no such switch')):
+            with self.assertRaises(RuntimeError) as why:
+                bench.fold(self.w, {name: value})
+            self.assertRegex(str(why.exception), rf'^{name}.*{words}')
+        new = bench.window(self.m.stack, at=self.m.places['struck pixel'], size=60, store=self.m.store,
+                           switches={'STREHL_SITE_HITS': 'reject'})  # and the way that it names is open
+        self.assertGreater(len(new.planes), 0)
+
+    def test_the_second_line_is_what_happens(self):
+        """What a call leaves on disk, against its `Changes:`. Every example runs in an empty store."""
+        for name in H.CALLS:
+            did = []
+            if name in ('shelf', 'use', 'put') and not SHELF:
+                continue
+
+            def spy(*given, _call=getattr(bench, name), **named):
+                before = files(self.store)
+                gave = _call(*given, **named)
+                did.append((before, files(self.store), gave))
+                return gave
+            with self.subTest(name), tempfile.TemporaryDirectory(dir=self.temp.name, ignore_cleanup_errors=True) as t, \
+                    mock.patch.dict(os.environ, BENCH_STORE=t), mock.patch.object(bench, name, spy), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.store = Path(t)
+                if name != 'made_stack':                            # the shots, without drawing them again
+                    here = self.store / self.m.folder.name
+                    (here / 'store').mkdir(parents=True)
+                    shutil.copytree(self.m.stack, here / 'stack', copy_function=os.link)
+                H.run_example(name)
+                before, after, gave = did[0]
+                p = H.parts(name)
+                changes = ' '.join(p['Changes'].split())
+                self.assertEqual({f: s for f, s in before.items() if after.get(f) != s and f.suffix != '.log'}, {})
+                if set(after) - set(before):
+                    self.assertRegex(changes, r'(?i)\b(keeps|writes|folder|file)\b')
+                    self.assertRegex(changes, r'(?i)\b(delete|undo)\b')
+                else:
+                    self.assertRegex(changes, r'^nothing\b')
+                if name != 'help':
+                    self.assertRegex(changes, r'\b(It|it) never asks\b')
+                if name in ('window', 'fold', 'made_stack', 'stack', 'look', 'renders', 'field', 'develop', 'offer',
+                            'refused', 'written_by', 'why', 'along', 'lost'):
+                    more = bench.fold(self.w, on='processor') if name == 'fold' else did[-1][2] if name == 'develop' else gave
+                    things = [more, *(more.rows[:1] if name == 'renders' else [sys.modules['bench.hunt'].Hunt] if name == 'look' else [])]
+                    self.assertEqual([n for n in re.findall(r'(?<!\w)\.([a-z]\w*)', p['Gives'])
+                                      if not any(hasattr(it, n) for it in things)], [])
+
+    def test_light_stands_as_the_beetle_does(self):
+        for light in (self.a.light, self.w.whole, self.w.planes[3]):         # the mirror lies to the right of this pit
+            bright = light[..., 1] > 1000
+            self.assertGreater(bright[:, 100:].sum(), 3 * bright[:, :100].sum())
+        x, y = self.m.places['pit']
+        self.assertEqual(self.w.where(100, 100), (x, y))
+
+    def test_a_plane_has_the_number_that_the_made_stack_gives_it(self):
+        i, j = np.mgrid[:200, :200]
+        pit = np.hypot(i - 100, j - 100) < 7
+        dark = [float(self.w.planes[k][..., 1][pit].mean()) for k in range(len(self.w.planes))]
+        self.assertEqual(self.w.numbers[int(np.argmin(dark))], self.m.sharp['pit'])
+
+    def test_grain_or_noise_as_the_page_of_window_says(self):
+        """Real grain stands in the next plane too; the root of the variance is what noise alone does."""
+        m = self.m
+        w = bench.window(m.stack, at=m.places['plain skin'], size=60, store=m.store)
+        p, q = w.planes[12][..., 1], w.planes[13][..., 1]           # both blurred there: what differs is noise
+        self.assertAlmostEqual((p - q).std() / 2 ** 0.5 / w.variance[12].mean() ** 0.5, 1, delta=0.25)
+
+        def alike(a, b):
+            fine = [(c - (np.roll(c, 1, 0) + np.roll(c, 1, 1)) / 2)[1:, 1:].ravel() for c in (a, b)]
+            return np.corrcoef(*fine)[0, 1]
+        k = self.w.numbers.index(self.m.sharp['pit'])
+        self.assertGreater(alike(self.w.planes[k][..., 1], self.w.planes[k + 1][..., 1]), 0.3)
+        self.assertLess(abs(alike(p, q)), 0.1)
+
+    def test_each_part_that_can_be_left_out_does_what_the_page_says(self):
+        told = dict(re.findall(r"'(\w+)': (.*?)(?= '\w+': |$)", H.listed(H.parts('fold')['Arguments'])['without'][1]))
+        self.assertEqual(set(told), set(bench.STAGES))
+        w, a, fold = self.w, self.a, bench.fold
+        self.assertIn('Only the processor names the winner', H.page('fold').replace('\n' + ' ' * 19, ' '))
+        self.assertEqual([hasattr(it, 'winner') for it in (a, fold(w, on='processor'))], [False, True])
+        haze = w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
+        veiled = fold(w, haze)
+        words = {'clamp': 'darker .* brighter', 'gate': 'nothing is sharp, all planes are averaged', 'haze': 'blurred light',
+                 'pooled': 'neighbourhood', 'lift': 'one point', 'noise': 'own noise'}
+        for name, word in words.items():
+            self.assertRegex(told[name], word)
+
+        def over(light):                                            # how far it leaves what the planes hold there
+            return max((low - light).max(), (light - high).max())
+        planes = np.array([w.planes[k] for k in range(len(w.planes))])
+        low, high = planes.min(0), planes.max(0)
+        self.assertLessEqual(over(a.light), 0.01)
+        self.assertGreater(over(fold(w, without='clamp').light), 10)
+        self.assertGreater(abs(veiled.light - a.light).max(), 10)
+        self.assertTrue(np.array_equal(fold(w, haze, without='haze').light, a.light))
+        for name in ('pooled', 'lift', 'noise'):
+            on = 'processor' if name == 'pooled' else 'card'
+            self.assertGreater(abs(fold(w, without=name, on=on).light - a.light).max(), 10, name)
+        flat = bench.window(self.m.stack, at=self.m.places['ground'], size=60, store=self.m.store)
+        with_it, without = fold(flat), fold(flat, without='gate')
+        self.assertLess(with_it.chosen[0].mean(), 0.1)              # black ground: nothing is sharp
+        self.assertLess(with_it.light[..., 1].std(), 0.95 * without.light[..., 1].std())
+        self.assertIsNone(without.chosen[0])
+
+    # The five pages of step S1. Each sentence that promises something is asked here, on what the program drew.
+
+    def test_refused_is_what_the_window_holds_and_what_the_fill_did(self):
+        w, m = self.w, self.m
+        self.assertIs(bench.refused(w), w.refused)
+        self.assertEqual([t.split(':')[0] for t in w.refused], ['optical restore was not applied'])
+        page = ' '.join(H.page('refused').split())
+        self.assertIn('An empty list: none of the things below was seen. None: nobody wrote it down', page)
+        heard = io.StringIO()
+        with contextlib.redirect_stderr(heard):
+            slow = bench.window(m.stack, at=m.places['pit'], size=60, store=m.store,
+                                switches={'STREHL_GPU_FOLD': 'off', 'STREHL_NONSENSE': '1'})
+        told = bench.refused(slow)
+        self.assertEqual(told[1:], w.refused, told)                 # the processor, and not the unknown switch
+        self.assertIn('the card did not fold, the processor did', told[0])
+        self.assertIn('nor that a switch has a name which the engine does not know', page)
+        self.assertIn('it is passed on, does nothing, and .refused does not name it', ' '.join(H.page('window').split()))
+        for text in (heard.getvalue(), repr(slow), str(slow.why(*m.places['pit']))):
+            self.assertIn(told[0], text)
+        self.assertTrue(np.array_equal(slow.whole, w.whole[70:130, 70:130]))
+        with tempfile.TemporaryDirectory(dir=self.temp.name) as t:  # kept by hand: nobody wrote it down
+            for name in ('window.json', 'window.sha256', 'planes.bin', 'whole.f32'):
+                os.link(w.folder / name, Path(t) / name)
+            self.assertIsNone(bench.refused(bench.Window(t)))
+        self.assertTrue((m.store / 'last-fill.log').is_file())
+
+    def test_written_by_names_the_clamp_and_how_far_it_moved(self):
+        w, a = self.w, bench.fold(self.w)
+        with mock.patch.object(bench, 'fold', wraps=bench.fold) as folds:
+            who = bench.written_by(a)
+            moved, to = a.moved, a.clamped_to
+            self.assertEqual(folds.call_count, 1)                   # one more fold, for all three
+        self.assertIs(who, a.written_by)
+        self.assertEqual(who.shape, a.light.shape)
+        open_ = bench.fold(w, without='clamp').light
+        self.assertTrue(np.array_equal(moved, a.light - open_))
+        planes = np.array([w.planes[k] for k in range(len(w.planes))])
+        self.assertGreater((who == 2).sum(), 100)
+        self.assertTrue(np.array_equal(a.light[who == 2], planes.min(0)[who == 2]))
+        self.assertTrue(np.array_equal(a.light[who == 3], planes.max(0)[who == 3]))
+        self.assertTrue((moved[who == 2] > 0).all() and (moved[who == 3] < 0).all() and (moved[who < 2] == 0).all())
+        self.assertTrue(np.array_equal(to >= 0, who >= 2))
+        k = np.searchsorted(w.numbers, np.maximum(to, w.numbers[0]))
+        self.assertTrue(np.array_equal(np.take_along_axis(planes, k[None], 0)[0][who >= 2], a.light[who >= 2]))
+        holders = (planes == a.light).sum(0)[who >= 2]              # more than one may hold the value: the first is named
+        self.assertGreater((holders > 1).sum(), 0)
+        self.assertTrue(np.array_equal(k[who >= 2], (planes == a.light).argmax(0)[who >= 2]))
+        page = ' '.join(H.page('written_by').split())
+        self.assertIn('the first where several hold it, -1 where it did nothing', page)
+        self.assertEqual(a.WRITERS, ('the weights', 'the average of all', 'the lower clamp', 'the upper clamp'))
+        flat = bench.window(self.m.stack, at=self.m.places['ground'], size=60, store=self.m.store)
+        b = bench.fold(flat)
+        self.assertTrue(np.array_equal(bench.written_by(b) == 1, ~(np.array(
+            [c for c in b.chosen if c is not None]) >= 0.5).any(0)[..., None] & (b.moved == 0)))
+        for other in (bench.fold(w, without='gate'), bench.fold(w, w.recipe | {'STREHL_HULL': 'per-level'}, on='processor')):
+            with self.assertRaises(ValueError):
+                bench.written_by(other)
+
+    def test_why_tells_what_the_engine_did_and_guesses_the_sharp_plane(self):
+        w, m = bench.Window(self.w.folder, self.w.program, self.w.store, self.w.turn, self.w._place), self.m
+        x, y = m.places['pit']
+        with mock.patch.object(bench, 'fold', wraps=bench.fold) as folds, \
+                mock.patch.object(w, '_read', wraps=w._read) as reads:
+            told = bench.why(w, x, y)
+            self.assertEqual((folds.call_count, reads.call_count), (2, len(w.planes)))
+            self.assertEqual([c.kwargs['on'] for c in folds.call_args_list], ['processor'] * 2)
+            self.assertEqual(str(w.why(x, y)), str(told))
+            self.assertEqual((folds.call_count, reads.call_count), (2, 2 * len(w.planes)))
+        a = bench.fold(w, on='processor')
+        i, j = 100, 100
+        self.assertEqual([t[:2] for t in told.took], [(w.sizes[s], a.winner[s][i, j]) for s in range(len(w.sizes))])
+        self.assertTrue(np.array_equal([t[2] for t in told.took], [a.sure[s][i, j] for s in range(len(w.sizes))], equal_nan=True))
+        self.assertEqual(told.writer, [a.WRITERS[n] for n in bench.written_by(a)[i, j]])
+        self.assertTrue(np.array_equal(told.moved, a.moved[i, j]))
+        self.assertEqual([-1 if n is None else n for n in told.clamped_to], list(a.clamped_to[i, j]))
+        self.assertTrue(np.array_equal(told.light, a.light[i, j]) and np.array_equal(told.values[3], w.planes[3][i, j]))
+        self.assertLessEqual(abs(told.sharpest - m.sharp['pit']), 1)
+        self.assertEqual(sys.modules['bench.why'].REACH, 12)
+        self.assertIn('within 12 pixels', ' '.join(H.page('why').split()))
+        ground = m.places['ground']
+        flat = bench.window(m.stack, at=ground, size=60, store=m.store).why(*ground)
+        self.assertIsNone(flat.sharpest)
+        self.assertIn('no plane is clearly sharp here', str(flat))
+        with self.assertRaisesRegex(ValueError, 'outside this window'):
+            bench.why(w, x + 101, y)
+        self.assertIsNotNone(w.wide.why(x + 101, y).light)
+        with self.assertRaisesRegex(TypeError, 'has no recipe= yet'):
+            bench.why(w, x, y, recipe={})
+
+    def test_pooled_left_out_takes_the_lift_with_it(self):
+        self.assertIn("and then 'lift' is out too", ' '.join(H.page('fold').split()))
+        a = bench.fold(self.w, without='pooled', on='processor')
+        self.assertRegex(a.said, r'(?m)^site lift\s*: off')
+        self.assertNotRegex(bench.fold(self.w, on='processor').said, r'(?m)^site lift\s*: off')
+
+    def test_any_other_switch_is_a_new_render_and_a_new_folder(self):
+        self.assertIn('even one the engine does not know, is a new render and a new folder', ' '.join(H.page('window').split()))
+        m, log = self.m, self.m.store / 'last-fill.log'
+        before = log.stat().st_mtime_ns
+        again = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        self.assertEqual((again.folder, log.stat().st_mtime_ns), (self.w.folder, before))
+        other = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store, switches={'STREHL_NONSENSE': '2'})
+        self.assertNotEqual(log.stat().st_mtime_ns, before)
+        self.assertNotEqual(other.folder, self.w.folder)
+
+    RECORD = H.ROOT / 'experiments/agent-toolbox-build/s1/README.md'
+
+    @unittest.skipUnless(RECORD.is_file(), 'this copy lacks the record of step S1')
+    def test_what_real_stacks_showed_is_what_the_record_says(self):
+        # The made beetle cannot show these two. They were measured once; page and record must agree.
+        record = ' '.join(self.RECORD.read_text(encoding='utf-8').split())
+        for name, words in (('why', 'held about 13 GB'),
+                            ('fold', 'brought back the grain of about half of the flat blocks')):
+            self.assertIn(words, ' '.join(H.page(name).split()))
+            self.assertIn(words, record)
+
+    def test_along_is_every_plane_under_one_line(self):
+        w = self.w
+        x, y = w.where(0, 0)
+        cut = bench.along(w.planes, [(x + 40, y + 100), (x + 160, y + 100)])
+        self.assertEqual((cut.light.shape, cut.numbers, tuple(cut.at[7])), ((len(w.planes), 121, 3), w.numbers, (x + 47, y + 100)))
+        self.assertTrue(np.allclose(cut.light[5], w.planes[5][100, 40:161], rtol=1e-6))
+        broad = bench.along(w.planes, [(x + 40, y + 100), (x + 160, y + 100)], wide=5)
+        self.assertTrue(np.allclose(broad.light[5], w.planes[5][98:103, 40:161].mean(0), rtol=1e-4))
+        with self.assertRaisesRegex(ValueError, 'leaves the planes'):
+            bench.along(w.planes, [(x - 5, y + 100), (x + 60, y + 100)])
+        bench.along(w.wide.planes, [(x - 5, y + 100), (x + 60, y + 100)])
+        with tempfile.TemporaryDirectory(dir=self.temp.name) as t:
+            file = Path(bench.along(w.planes, [(x + 40, y + 100), (x + 160, y + 100)], tall=7).save(f'{t}/cut.png', stops=1))
+            size = [int.from_bytes(file.read_bytes()[k:k + 4], 'big') for k in (16, 20)]
+            self.assertEqual(size, [121, 7 * len(w.planes)])
+            with self.assertRaises(FileExistsError):
+                cut.save(file)
+
+    def test_lost_finds_what_was_drawn(self):
+        m = self.m
+        for name in ('mirror', 'pit', 'hair', 'plain skin'):
+            w = bench.window(m.stack, at=m.places[name], size=200, store=m.store)
+            found = bench.lost(w, m.places[name], size=60)
+            self.assertIn(m.sharp[name], range(found.sharpest - 1, found.sharpest + 2), name)
+            self.assertIn(found.answer, ('in both', 'in the shots only'), name)
+            self.assertEqual(found.unplaced, [])
+        self.assertEqual(found.light.shape, (60, 4 * 60 + 12, 3))
+        ground = bench.window(m.stack, at=m.places['ground'], size=60, store=m.store)
+        self.assertEqual(bench.lost(ground, m.places['ground'], size=60).answer, 'in neither')
+        with self.assertRaisesRegex(ValueError, "at='grid' is not built"):
+            bench.lost(self.w, 'grid')
+        with self.assertRaisesRegex(ValueError, 'needs master= and map='):
+            bench.lost(m.stack, m.places['pit'])
+        with tempfile.TemporaryDirectory(dir=self.temp.name) as t:
+            found.save(f'{t}/four.png')
+            with self.assertRaises(FileExistsError):
+                found.save(f'{t}/four.png')
+
+
+@unittest.skipUnless(PROGRAM, 'NOT RUN: name a built strehl in BENCH_PROGRAM')
+class Photograph(unittest.TestCase):
+    """The same questions to the calls of a photograph: each number and promise of their pages, on the made shell."""
+
+    def setUp(self):
+        self.temp = Path(self.enterContext(tempfile.TemporaryDirectory(dir=STORE.name, ignore_cleanup_errors=True)))
+        self.enterContext(mock.patch.dict(os.environ, BENCH_STORE=str(self.temp)))
+        for name in ('BENCH_AUTHOR', 'BENCH_LOCKS', 'BENCH_KEEP_GB'):
+            os.environ.pop(name, None)
+        self.S = self.quiet(bench.stack, 'made')
+        self.runs = 0
+        from bench import pace
+        real = pace.run
+
+        def run(*given, **named):
+            self.runs += 1
+            return real(*given, **named)
+        self.enterContext(mock.patch.object(pace, 'run', run))
+
+    def quiet(self, call, *given, **named):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            gave = call(*given, **named)
+        self.said = out.getvalue()
+        return gave
+
+    def cost(self, call, *given, **named):
+        """How many runs of Strehl a call takes."""
+        self.runs = 0
+        self.quiet(call, *given, **named)
+        return self.runs
+
+    def says(self, name, *words):
+        page = ' '.join(H.page(name).split())
+        for word in words:
+            self.assertIn(word, page)
+
+    def test_what_stack_promises(self):
+        self.says('stack', "Without it BENCH_AUTHOR, or else 'agent'", 'It is remembered', 'photographs/<name> in BENCH_STORE',
+                  'nothing is written beside a master', 'how many offers are open')
+        self.assertEqual((self.S.author, self.S.folder), ('agent', self.temp / 'photographs' / 'made'))
+        with mock.patch.dict(os.environ, BENCH_AUTHOR='Ada'):
+            self.assertEqual(self.quiet(bench.stack, 'made').author, 'Ada')
+        beside = files(self.S.master.parent)
+        S = self.quiet(bench.stack, 'made', author='Bo')
+        self.quiet(bench.develop, S, {'shadows': 20}, name='soft')
+        self.quiet(bench.field, S, 'claw', [(9, 9), (99, 9), (99, 99)])
+        self.assertIn('Bo', bench.field(S, 'claw').made_by)
+        self.quiet(bench.offer, S, ['soft'], 'Which?', size=200)
+        row = self.quiet(bench.asks, S)[-1]
+        self.quiet(bench.stack, 'made')
+        self.assertIn('soft', self.said)
+        self.assertIn('1 question open', self.said)
+        self.quiet(row.read, 'B is the one I like least')
+        self.quiet(bench.stack, 'made')
+        self.assertIn('1 question open', self.said)
+        self.quiet(row.read, 'B')
+        self.quiet(bench.stack, 'made')
+        self.assertNotIn('open: asks', self.said)
+        self.assertEqual(files(self.S.master.parent), beside)
+        shutil.rmtree(S.folder)
+        S = self.quiet(bench.stack, 'made')
+        self.assertEqual((S.state, self.quiet(bench.asks, S)), ({}, []))
+
+    def test_what_a_master_is_remembered_by(self):
+        S = self.quiet(bench.stack, self.masters(2))
+        old = next(r for r in S.renders if r != S.master)
+        self.quiet(bench.stack, old.parent.parent, master=old.parent.name)
+        self.assertEqual(self.quiet(bench.stack, old.parent.parent).master, old)
+
+    def masters(self, n, alike=False, told=True):
+        """A folder with so many masters of the shell, with a record or without; with `alike` one more that holds the
+        first one's pixels."""
+        from bench import small
+        folder = self.temp / f'masters-{n}-{alike}-{told}'
+        for k in range(n):
+            light = small.light()
+            light[300:310, 200 + 9 * k:205 + 9 * k] += .3
+            f = small.write(folder / f'm{k}' / 'master.tiff', light)
+            if told:
+                sha = hashlib.sha256(f.read_bytes()).hexdigest()
+                f.with_name('master.tiff.made.toml').write_text(f'picture_sha256 = "{sha}"\nmarks = []\nowed = []\n')
+        if alike:
+            shutil.copytree(folder / 'm0', folder / 'again')
+        return folder
+
+    def test_what_renders_promises(self):
+        self.says('renders', 'Two masters have one sheet', 'Masters with the same pixels are shown once', 'What was read and made is kept',
+                  'reads MADE HOW: UNKNOWN', 'up to three', 'is never .best or .second')
+        two = self.quiet(bench.renders, self.quiet(bench.stack, self.masters(2, alike=True)))
+        self.assertEqual((len(two.rows), len(two.files), sum(bool(r.same_as) for r in two.rows)), (3, 1, 1))
+        silent = self.quiet(bench.renders, self.quiet(bench.stack, self.masters(2, told=False)))
+        self.assertEqual((silent.best, silent.second), (None, None))
+        self.assertIn('MADE HOW: UNKNOWN', self.said)
+        self.assertTrue(1 <= len(two.between) <= 3)
+        S = self.quiet(bench.stack, self.masters(3))
+        self.assertGreater(self.cost(bench.renders, S), 0)
+        self.assertEqual(len(self.quiet(bench.renders, S).files), 2)
+        self.assertEqual(self.cost(bench.renders, S), 0)
+
+    def test_what_look_shows(self):
+        self.says('look', 'Without it 900 for one side', "'whole', which it is without at=", 'some 700 places', 'shows three',
+                  '1200 pixels wide', 'up to twelve places', 'A pixel is drawn as so many, and nothing is smoothed',
+                  'The picture stays as it is', 'the eight that are known here', '128 without it', '.reveal() tells who was who')
+        S, look = self.S, bench.look
+        whole = bench.develop(S).whole()
+        self.assertEqual(self.quiet(look, S).arrays[0][0].shape, whole.shape)
+        place = self.quiet(look, S, at=(300, 450))
+        self.assertEqual(place.arrays[0][0].shape[:2], (900, 600))              # 900, where the picture is so large
+        lit = self.quiet(look, S, at=(300, 450), size=50, stops=2)
+        self.assertTrue(np.array_equal(lit.arrays[0][0], whole[425:475, 275:325]))
+        near = self.quiet(look, S, at=(300, 450), size=200, zoom=4)
+        self.assertTrue(np.array_equal(near.arrays[0][0], whole[425:475, 275:325]))
+        grid = self.quiet(look, S, at='grid')
+        self.assertEqual(len(grid.arrays), 3)
+        self.assertTrue(500 < int(re.search(r'(\d+) places of', self.said)[1]) < 900, self.said)
+        bright = bench.develop(S, {'exposure': .5}, name='bright')
+        self.quiet(look, S, beside=bright)
+        self.assertRegex(self.said, r'\d+ pixels moved')
+        self.assertLessEqual(len(re.findall(r'\d+, \d+ \(\d', self.said)), 12)
+        blind = self.quiet(look, [S, bright], at=(300, 450), size=50, blind=True)
+        self.assertNotIn('bright', self.said)
+        self.assertEqual(set(blind.reveal().values()), {'plain', 'bright'})
+        covered = np.zeros((900, 600), np.float32)
+        covered[:, :300] = 1
+        self.assertNotEqual(*[self.quiet(look, S, at=(300, 450), size=50, outside=m).files[0].read_bytes()
+                              for m in (None, covered)])
+        import bench.hunt as hunting
+        self.assertEqual((hunting.VIEW, len(hunting.KINDS)), (1200, 8))
+        hunt = self.quiet(look, S, at='all', plant=6)
+        self.assertEqual(self.quiet(hunt.score, []).planted, 6)
+        for wrong in ('grid', 'all'):
+            with self.assertRaises(ValueError):
+                look(S, at=wrong, preset='Web')
+
+    def test_what_a_function_gets(self):
+        S, look, got = self.S, bench.look, []
+
+        def half(p):
+            got.append((p.light.shape, p.at))
+            return p.light / 2
+        self.quiet(look, half, at=(300, 450), size=50)
+        self.assertIn(((50 + 256, 50 + 256, 3), (275 - 128, 425 - 128)), got)   # 128 all round
+        plain, all_, some = (bench.develop(half, strength=s).code.run((0, 0, 9, 9)) for s in (0, 1, .5))
+        self.assertTrue(np.allclose(some, (plain + all_) / 2) and np.allclose(all_, plain / 2))
+        mask = np.zeros((900, 600), np.float32)
+        mask[:, 300:] = 1
+        cut = bench.develop(half, inside=mask).code.run((290, 0, 20, 4)) / S.light[:4, 290:310]
+        self.assertTrue(np.allclose(cut[:, :9], 1) and np.allclose(cut[:, 11:], .5))
+        self.quiet(look, lambda p: p.picture, at=(300, 450), size=50, after='curve')
+        self.assertEqual(self.quiet(look, half, quick=True).kinds, ['quick: from a small copy, not the export'])
+        from bench.place import Place
+        self.assertIn('p.light', Place.__doc__)
+
+    def test_what_a_look_costs(self):
+        self.says('look', 'one or two places not seen before are a short run of Strehl each',
+                  'three places and more, is one full develop for each side, then kept', 'as much again')
+        S, look = self.S, bench.look
+        with mock.patch.object(sys.modules['bench.look'], '_dark', lambda *a: []), \
+                mock.patch.object(sys.modules['bench.look'], '_dark_whole', lambda *a: []):
+            self.quiet(look, S, at=(9, 9), size=20)
+            self.assertEqual(self.cost(look, S, at=[(300, 450), (99, 99)], size=40), 2)
+            self.assertEqual(self.cost(look, S, at=[(300, 450), (99, 99)], size=40), 0)
+            self.assertEqual(self.cost(look, S, at=[(300, 440), (99, 90), (50, 50)], size=40), 1)
+            self.assertEqual(self.cost(look, S), 0)
+        self.assertEqual(self.cost(look, S), 1)                                 # the ground as shot
+        self.assertEqual(self.cost(look, S, preset='Web'), 1)
+        self.assertEqual(self.cost(look, S, preset='Web'), 0)
+
+    def test_what_field_hands_out(self):
+        self.says('field', "1.0 the sensor's white", '0 to 65535', 'three corners or more', '0 is a hard edge', 'Nothing uses them yet')
+        S, field = self.S, bench.field
+        self.assertEqual(field(S, 'master').shape, (900, 600, 3))
+        picture = field(S, 'picture')
+        self.assertTrue(np.array_equal(picture, bench.develop(S).whole()) and picture.max() > 60000)
+        box = [(100, 100), (200, 100), (200, 200), (100, 200)]
+        hard, soft = (np.asarray(self.quiet(field, S, 'box', box, edge=e)) for e in (0, 20))
+        fades = [int(((m[150] > .02) & (m[150] < .98)).sum()) / 2 for m in (hard, soft)]
+        self.assertTrue(fades[0] <= 1 and 36 < fades[1] < 44, fades)
+        self.assertTrue(np.array_equal(field(S, 'box'), soft))                  # the same name again
+        with self.assertRaisesRegex(ValueError, 'three points'):
+            field(S, 'line', box[:2])
+
+    def test_what_develop_writes(self):
+        self.says('develop', '.tiff and .png with 16 bits, .jpg with 8', 'An old file is never written over',
+                  'larger than that it never gets', 'a short run goes before it, and up to two full ones follow', 'With a function, name= makes the whole at once',
+                  'changes nothing yet', 'exposure in stops', 'keeps 12 GB')
+        import cv2
+        S, develop, out = self.S, bench.develop, self.temp / 'out'
+        self.assertEqual(self.cost(develop, S, {'exposure': .5}, name='bright'), 0)
+        self.assertGreaterEqual(self.cost(develop, lambda p: p.light, name='mine'), 1)
+        for end, kind in (('tiff', np.uint16), ('png', np.uint16), ('jpg', np.uint8)):
+            f = self.quiet(develop, S, version='bright', out=out / f'a.{end}').file
+            self.assertEqual(cv2.imdecode(np.fromfile(f, np.uint8), cv2.IMREAD_UNCHANGED).dtype, kind, end)
+        with self.assertRaises(FileExistsError):
+            develop(S, out=out / 'a.jpg')
+        with self.assertRaisesRegex(ValueError, 'beside a master'):
+            develop(S, out=S.master.parent / 'new.tiff')
+        read = lambda f: cv2.imdecode(np.fromfile(f, np.uint8), cv2.IMREAD_UNCHANGED)
+        self.assertEqual(read(self.quiet(develop, S, out=out / 'b.png', size=300).file).shape, (300, 200, 3))
+        self.assertEqual(read(self.quiet(develop, S, out=out / 'c.png', size=5000).file).shape, (900, 600, 3))
+        cut = self.quiet(develop, S, out=out / 'd.png', frame=(100, 200, 50, 40)).file
+        self.assertTrue(np.array_equal(read(cut)[..., ::-1], develop(S).whole()[200:240, 100:150]))
+        self.assertIsNone(S.frame)
+        self.assertLessEqual(self.cost(develop, S, {'exposure': .7}, out=out / 'e.png'), 4)
+        self.assertEqual(develop(S, {'shadows': 9}, layers=False).key, develop(S, {'shadows': 9}).key)
+        with self.assertRaisesRegex(TypeError, 'has no fit= yet'):
+            develop(S, fit=1)
+        dark, light = (develop(S, {'exposure': e, 'ground': 'as shot'}).whole().mean() for e in (0, 1))
+        self.assertGreater(light, 1.2 * dark)
+        self.assertIn("'BENCH_KEEP_GB', 12", inspect.getsource(sys.modules['bench.develop']))
+
+    def test_what_offer_and_asks_keep(self):
+        self.says('offer', 'Two to eight in all', 'one JPEG for each picture', 'Only a letter or a name that stands alone chooses',
+                  'typed under the name that asked is marked')
+        self.says('asks', 'the oldest first')
+        S, offer = self.S, bench.offer
+        bench.develop(S, {'exposure': .7}, name='bright')
+        one = self.quiet(offer, S, ['bright'], ask='Which?', size=200)
+        self.assertEqual([f.suffix for f in one.files], ['.jpg', '.jpg'])       # and the plain one was added
+        with self.assertRaisesRegex(ValueError, 'eight|8'):
+            offer(S, [bench.develop(S, {'shadows': k}) for k in range(1, 9)], ask='Which?')
+        two = self.quiet(offer, S, ['bright'], ask='And now?', blind=True, size=200)
+        self.assertEqual([r.question for r in self.quiet(bench.asks, S)], ['Which?', 'And now?'])
+        self.assertEqual({f.stem for f in two.files}, {'A', 'B'})
+        self.quiet(one.read, 'I like bright')
+        self.assertIsNone(one.chosen)
+        self.quiet(one.read, 'Bright.')
+        self.assertEqual(one.chosen, 'bright')
+        self.assertIn('typed by the one who asked', self.said)
+        shutil.rmtree(one.folder)
+        self.assertEqual([r.question for r in self.quiet(bench.asks, S)], ['And now?'])
+
+    def test_a_thing_in_the_hand_names_the_calls_that_take_it(self):
+        for it, name, calls in ((self.S, 'A photograph.', ('look', 'renders', 'develop', 'offer')),
+                                (bench.develop(self.S), 'A picture.', ('look', 'develop')),
+                                (bench.field(self.S, 'master'), 'An array.', ('look',))):
+            text = said(it)
+            self.assertTrue(text.startswith(name), text[:80])
+            for call in calls:
+                self.assertIn(call, text.rpartition('Calls that take it:')[2])
+
+
+def files(folder):
+    """All that lies there, but for the graphics card's own cache of compiled programs."""
+    return {p: (p.stat().st_size, p.stat().st_mtime_ns) for p in Path(folder).rglob('*')
+            if p.is_file() and 'gpu' not in p.parts}
+
+
+if __name__ == '__main__':
+    if not PROGRAM:
+        print('BENCH_PROGRAM names no strehl: the examples that merge will NOT run.', file=sys.stderr)
+    unittest.main()

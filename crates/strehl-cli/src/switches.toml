@@ -879,6 +879,18 @@ default = "0.04,0.08 with relative-contrast"
 rung = "experiment"
 record = "experiments/quality-fixes-2026-12-18/qf-hazefloor.md"
 
+[STREHL_PYRAMID_COARSE_EVIDENCE_FINEST]
+what = "The finest size the haze rule acts at: 1 also mends the second finest. Refused without that rule. One photograph's choice, by looking."
+word = "haze_from"
+stage = "merge"
+values = ["2", "1"]
+default = "2"
+rung = "not-cleared"
+timed = false
+owed = ["a whole render with its memory, on a dragonfly and a close weevil too, where foreign light rose a little", "the owner's look", "all that the haze rule owes"]
+source = "experiments/quality-fixes-2026-12-18/reviews/qf-hazefine.md, verdict and changes 1 and 4"
+record = "experiments/quality-fixes-2026-12-18/qf-hazefine.md"
+
 [STREHL_PYRAMID_ENSEMBLE]
 what = "Averages where no plane of the stack shows a signal."
 stage = "merge"

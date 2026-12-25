@@ -25,6 +25,7 @@ mod gamut_limit;
 mod ground_key;
 #[path = "ground-spots.rs"]
 mod ground_spots;
+pub mod history;
 mod icc;
 mod image;
 #[path = "key-areas.rs"]

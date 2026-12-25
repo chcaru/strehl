@@ -35,6 +35,8 @@ impl StrehlApp {
             && self.editor.loaded.is_none()
         {
             Some("Resolve the photograph's edit-loading error before restacking")
+        } else if self.editor.path == self.result && self.editor.shown_without_settings() {
+            Some(crate::edit_workspace::unread::UNREAD_BLOCKER)
         } else if self.draft_job.is_some() {
             Some("Finishing the preview…")
         } else if self

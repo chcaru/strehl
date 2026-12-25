@@ -1,8 +1,11 @@
 """One heavy job at a time, on a PC that several agents share.
 
 A PC with that custom names its lock folder in BENCH_LOCKS. Then a heavy job takes a ticket, waits its turn, needs
-memory to start and is ended when memory runs short. Without BENCH_LOCKS nothing waits. A ticket names its program: one
-whose program is gone holds nobody up, and the next that waits removes it and says so.
+memory to start and is ended when memory runs short. Without BENCH_LOCKS nothing waits.
+
+A ticket is a file `queue/<UTC time>-<lane>-<number>.txt`. The bench writes two lines: who and what for, and
+`born <number of the process> <when it began>`. A ticket with that line whose program is gone is removed by the next that
+waits, which says so. Any other ticket is named to those who wait and never touched. Who loses a ticket takes a new one.
 """
 import contextlib
 import os
@@ -31,56 +34,100 @@ def available():
     return psutil.virtual_memory().available / 2 ** 30
 
 
-def gone(ticket):
-    """Whether the program that a ticket names has ended. In doubt it stands, for a jumped lane is worse than a wait: a
-    name may end in digits and mean no program at all (Windows numbers them in fours, from some thousand on)."""
-    named = re.fullmatch(r'\d{8}T\d{6}Z-.+-(\d+)', ticket.stem)
-    number = int(named[1]) if named else 0
-    if number < 1000 or number % 4:
-        return False
+def born(pid=None):
+    """The line by which a ticket of the bench names its program: its number, and when that program began."""
+    p = psutil.Process(pid)
+    return f'born {p.pid} {p.create_time()!r}'
+
+
+def written_by(file):
+    """The number and the beginning of the program that wrote this file; None without a whole line of `born`."""
     try:
-        now = psutil.Process(number).create_time()
+        line = re.search(r'^born (\d+) (\d+\.\d+)\n', file.read_text('utf-8', errors='replace'), re.M)
+    except OSError:
+        return None
+    return line and (int(line[1]), float(line[2]))
+
+
+def gone(file):
+    """Whether the program that wrote a ticket has ended. Only a whole line of `born` can tell. A number in a ticket's name
+    cannot: a Git Bash script calls itself by a number that is not Windows's, and a lane's name may end in digits."""
+    who = written_by(file)
+    if not who:
+        return False
+    try:                                            # the number may have been given out again since
+        return abs(psutil.Process(who[0]).create_time() - who[1]) > 2
     except psutil.NoSuchProcess:
         return True
     except psutil.Error:
         return False
-    try:                                            # the number may have been given out again since
-        born = re.search(r'^born ([\d.]+)$', ticket.read_text('utf-8', errors='replace'), re.M)
-    except OSError:
-        return False
-    return bool(born) and abs(float(born[1]) - now) > 2
 
 
-def _first(queue):
-    """The ticket whose turn it is. Those whose program is gone are taken away before it."""
+def turns(queue, say=print):
+    """The names of the tickets, in turn. Those whose program is gone are taken away first, and `say` is told."""
+    out = []
     for t in sorted(queue.glob('*.txt'), key=lambda p: p.name):
-        if not gone(t):
-            return t.name
-        with contextlib.suppress(OSError):
-            t.unlink()
-            print(f'  the queue: {t.name} was removed, for its program is gone', flush=True)
-    return None
+        if gone(t):
+            with contextlib.suppress(OSError):
+                t.unlink()
+                say(f'  the queue: {t.name} was removed, for its program is gone')
+        else:
+            out.append(t.name)
+    return out
 
 
-def _why(queue, lock, need):
+def ahead(queue, ticket):
+    """What stands before this ticket, in words. Of a ticket without a line of `born` nobody can tell whether it lives."""
+    first = [t for t in sorted(queue.glob('*.txt'), key=lambda p: p.name) if t.name < ticket.name]
+    blind = [t.name for t in first if not written_by(t)]
+    return f'{len(first)} in the queue before it' + (
+        f'. These do not say which program wrote them, so they stand until their owner takes them away: {", ".join(blind)}'
+        if blind else '')
+
+
+def _why(queue, lock, ticket, need):
     """What a waiting job waits for, in one line."""
     try:
-        holds = (lock / 'owner.txt').read_text('utf-8', errors='replace').strip()
+        holds = (lock / 'owner.txt').read_text('utf-8', errors='replace').split('\n')[0].strip()
     except OSError:
         holds = ''
-    pid = re.search(r' pid (\d+)', holds)
-    left = ' THAT PROGRAM IS GONE AND LEFT THE LOCK: tell whoever keeps this PC' if pid and not psutil.pid_exists(int(pid[1])) else ''
-    return (f'{len(list(queue.glob("*.txt")))} in the queue; ' + (f'now: {holds}.{left}' if holds else
-            f'{available():.0f} GB of memory are free, {need:.0f} are needed'))
+    left = ' THAT PROGRAM IS GONE AND LEFT THE LOCK: tell whoever keeps this PC' if gone(lock / 'owner.txt') else ''
+    before = ahead(queue, ticket) if ticket else 'no ticket yet: this PC is kept quiet'
+    return f'{before}; ' + (f'now: {holds}.{left}' if holds else
+                            f'{available():.0f} GB of memory are free, {need:.0f} are needed')
+
+
+def _say(line):
+    print(line, flush=True)
+
+
+def write(ticket, text):
+    """Write a ticket in one stroke: nobody reads the half of it."""
+    ready = ticket.with_suffix(f'.{os.getpid()}')
+    ready.write_text(text, 'utf-8')
+    ready.replace(ticket)
+
+
+def away(file):
+    """Remove a file of our own. Windows refuses while another waiter reads it, so it is tried again."""
+    for _ in range(100):
+        try:
+            return file.unlink(missing_ok=True)
+        except PermissionError:
+            time.sleep(.05)
+
+
+def give_back(lock):
+    away(lock / 'owner.txt')
+    with contextlib.suppress(OSError):
+        lock.rmdir()
 
 
 def _drop(ticket, lock=None):
     if lock:
-        with contextlib.suppress(OSError):
-            (lock / 'owner.txt').unlink()
-            lock.rmdir()
+        give_back(lock)
     if ticket:
-        ticket.unlink(missing_ok=True)
+        away(ticket)
 
 
 @contextlib.contextmanager
@@ -96,18 +143,22 @@ def held(what, need=START_GB):
         while not got:
             if not told and time.time() - began > SAY_S:
                 told = True
-                print(f'  waiting for this PC\'s turn: {_why(queue, lock, need)}', flush=True)
+                print(f'  waiting for this PC\'s turn: {_why(queue, lock, ticket, need)}', flush=True)
+            if ticket and not ticket.exists():
+                print(f'  the queue: {ticket.name}, the ticket of this job, was taken away by somebody. It takes a new one',
+                      flush=True)
+                ticket, told = None, False
             if ticket is None:
                 if not quiet.exists():
                     stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
                     ticket = queue / f'{stamp}-{lane()}-{os.getpid()}.txt'
-                    ticket.write_text(f'{lane()} {what}\nborn {psutil.Process().create_time()}\n', 'utf-8')
-            elif _first(queue) == ticket.name and not lock.exists() and not quiet.exists():
+                    write(ticket, f'{lane()} {what}\n{born()}\n')
+            elif turns(queue, _say)[:1] == [ticket.name] and not lock.exists() and not quiet.exists():
                 if available() >= need:
                     ready = root / f'.{lane()}-{os.getpid()}'
                     ready.mkdir(exist_ok=True)
                     (ready / 'owner.txt').write_text(
-                        f'{lane()} {what} pid {os.getpid()} {time.strftime("%Y-%m-%d %H:%M:%S")}\n', 'utf-8')
+                        f'{lane()} {what} pid {os.getpid()} {time.strftime("%Y-%m-%d %H:%M:%S")}\n{born()}\n', 'utf-8')
                     try:
                         ready.rename(lock)          # whole or not at all
                         got = True

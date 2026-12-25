@@ -24,7 +24,7 @@ import tifffile                                                         # noqa: 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / 'scripts'))
 from bench import hunt as hunting, pace, small                          # noqa: E402
 from bench.photograph import home                                       # noqa: E402
-from bench.picture import asks, develop, look, offer, renders, stack    # noqa: E402
+from bench import asks, develop, look, offer, renders, stack    # noqa: E402
 
 KNOWN = json.loads((home() / 'stacks.json').read_text('utf-8'))
 WORK = home() / 'checks'

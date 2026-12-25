@@ -1,0 +1,178 @@
+beetle: the fold against the whole render, 384 px in: 1.801 % of px off by over 5 % of the light; 99 % point 5.06 DN, most 8.1 DN
+beetle: 131 planes, 1087 judged cells; the replay stands at 1087 of them; lost there 204
+  today                held   1 (untested   5) | foreign, % of px: lost  2.98 all  1.89 | dark, all  9.15 | light off by over 10 %: lost 0.98, all 0.486 | kept against the haze replay by 0.1: better   4 worse 280 | alike 0.962 | calm: off the plane by 0.286 0.315 0.336 0.337 0.617 0.646 0.720 0.772 0.866 0.907
+  rule cf              held  86 (untested 116) | foreign, % of px: lost  3.17 all  1.36 | dark, all  4.00 | light off by over 10 %: lost 0.51, all 0.211 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.991 | calm: off the plane by 0.015 0.071 0.210 0.318 0.580 0.611 0.701 0.735 0.835 0.879
+  NEW from size 1      held 132 (untested 145) | foreign, % of px: lost  1.42 all  0.67 | dark, all  3.61 | light off by over 10 %: lost 0.36, all 0.146 | kept against the haze replay by 0.1: better  37 worse   0 | alike 0.996 | calm: off the plane by 0.014 0.046 0.192 0.309 0.552 0.582 0.684 0.708 0.829 0.878
+  relative             held  78 (untested 110) | foreign, % of px: lost  4.48 all  1.89 | dark, all  3.95 | light off by over 10 %: lost 0.56, all 0.224 | kept against the haze replay by 0.1: better   0 worse   3 | alike 0.991 | calm: off the plane by 0.015 0.071 0.222 0.319 0.599 0.613 0.701 0.733 0.835 0.881
+  relative from size 1 held 104 (untested 132) | foreign, % of px: lost  4.20 all  1.80 | dark, all  3.52 | light off by over 10 %: lost 0.46, all 0.176 | kept against the haze replay by 0.1: better  16 worse   2 | alike 0.995 | calm: off the plane by 0.014 0.050 0.211 0.310 0.586 0.595 0.684 0.698 0.831 0.881
+  plant: rule + 2 % haze held  86 (untested 116) | foreign, % of px: lost  3.30 all  1.45 | dark, all  3.32 | light off by over 10 %: lost 0.50, all 0.193 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.991 | calm: off the plane by 0.009 0.060 0.191 0.306 0.571 0.604 0.688 0.726 0.832 0.879
+  plant: rule dimmed 5 % held  85 (untested 112) | foreign, % of px: lost  2.78 all  1.16 | dark, all  6.04 | light off by over 10 %: lost 0.62, all 0.331 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.991 | calm: off the plane by 0.064 0.113 0.248 0.353 0.597 0.630 0.716 0.748 0.843 0.881
+  second judge: 1087 of 1087 judged cells are surely in focus
+   glint: 44.4 % of the px
+     today                    light over the planes  0.030 % [-0.004 +0.028] | under  5.105 % [+2.019 +4.081] | px over  0.655 % [-0.002 +0.468]
+     rule cf                  light over the planes  0.021 % [+0.000 +0.000] | under  2.103 % [+0.000 +0.000] | px over  0.417 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.023 % [-0.007 +0.010] | under  1.902 % [-0.293 -0.149] | px over  0.243 % [-0.286 -0.070]
+     relative                 light over the planes  0.025 % [+0.002 +0.009] | under  2.102 % [-0.004 +0.002] | px over  0.520 % [+0.052 +0.185]
+     relative from size 1     light over the planes  0.039 % [+0.003 +0.045] | under  1.903 % [-0.291 -0.148] | px over  0.503 % [-0.015 +0.195]
+     plant: rule + 2 % haze   light over the planes  0.023 % [+0.002 +0.004] | under  1.866 % [-0.290 -0.195] | px over  0.456 % [+0.028 +0.054]
+     plant: rule dimmed 5 %   light over the planes  0.016 % [-0.008 -0.003] | under  2.631 % [+0.488 +0.571] | px over  0.348 % [-0.094 -0.048]
+   under: 23.9 % of the px
+     today                    light over the planes  2.265 % [+0.159 +1.889] | under  7.450 % [+4.303 +5.595] | px over  6.618 % [-0.719 +3.046]
+     rule cf                  light over the planes  1.406 % [+0.000 +0.000] | under  2.488 % [+0.000 +0.000] | px over  5.675 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.521 % [-1.297 -0.570] | under  1.714 % [-0.914 -0.575] | px over  2.625 % [-4.182 -2.239]
+     relative                 light over the planes  2.566 % [+0.609 +2.081] | under  2.527 % [+0.017 +0.066] | px over  7.474 % [+1.017 +2.876]
+     relative from size 1     light over the planes  2.414 % [+0.381 +2.076] | under  1.853 % [-0.753 -0.473] | px over  6.974 % [+0.137 +2.541]
+     plant: rule + 2 % haze   light over the planes  1.525 % [+0.080 +0.172] | under  1.840 % [-0.784 -0.507] | px over  6.056 % [+0.264 +0.518]
+     plant: rule dimmed 5 %   light over the planes  1.135 % [-0.374 -0.194] | under  3.745 % [+1.068 +1.429] | px over  4.968 % [-0.927 -0.524]
+   plain: 31.7 % of the px
+     today                    light over the planes  0.191 % [-0.004 +0.200] | under  8.148 % [+1.221 +3.569] | px over  1.699 % [+0.326 +1.396]
+     rule cf                  light over the planes  0.120 % [+0.000 +0.000] | under  5.765 % [+0.000 +0.000] | px over  0.873 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.108 % [-0.064 +0.011] | under  5.560 % [-0.357 -0.127] | px over  0.654 % [-0.351 -0.101]
+     relative                 light over the planes  0.153 % [+0.013 +0.079] | under  5.735 % [-0.088 -0.005] | px over  1.132 % [+0.127 +0.464]
+     relative from size 1     light over the planes  0.191 % [+0.031 +0.165] | under  5.519 % [-0.431 -0.169] | px over  1.224 % [+0.160 +0.618]
+     plant: rule + 2 % haze   light over the planes  0.136 % [+0.008 +0.033] | under  5.453 % [-0.418 -0.252] | px over  0.979 % [+0.071 +0.152]
+     plant: rule dimmed 5 %   light over the planes  0.094 % [-0.049 -0.015] | under  6.412 % [+0.551 +0.779] | px over  0.705 % [-0.244 -0.118]
+  first judge, new less old: -0.690 points [-1.009 -0.361]; cells worse by over 2 % of px 5, better 85
+scarab: the fold against the whole render, 384 px in: 0.000 % of px off by over 5 % of the light; 99 % point 1.22 DN, most 2.2 DN
+scarab: 182 planes, 871 judged cells; the replay stands at 871 of them; lost there 466
+  today                held  45 (untested  60) | foreign, % of px: lost  1.87 all  1.29 | dark, all 15.23 | light off by over 10 %: lost 0.85, all 0.573 | kept against the haze replay by 0.1: better  11 worse  41 | alike 0.812 | calm: off the plane by 0.009 0.013 0.022 0.078 0.221 0.407 0.462 0.495 0.532 0.532
+  rule cf              held  58 (untested  70) | foreign, % of px: lost  1.06 all  0.70 | dark, all 12.83 | light off by over 10 %: lost 0.81, all 0.519 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.848 | calm: off the plane by 0.009 0.012 0.022 0.068 0.081 0.085 0.333 0.375 0.452 0.531
+  NEW from size 1      held 116 (untested 133) | foreign, % of px: lost  0.86 all  0.59 | dark, all 12.41 | light off by over 10 %: lost 0.80, all 0.505 | kept against the haze replay by 0.1: better  36 worse   2 | alike 0.867 | calm: off the plane by 0.008 0.012 0.021 0.037 0.081 0.082 0.276 0.369 0.467 0.539
+  relative             held  58 (untested  70) | foreign, % of px: lost  1.05 all  0.70 | dark, all 12.89 | light off by over 10 %: lost 0.82, all 0.527 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.847 | calm: off the plane by 0.009 0.012 0.021 0.081 0.086 0.116 0.333 0.375 0.452 0.531
+  relative from size 1 held 110 (untested 128) | foreign, % of px: lost  0.87 all  0.61 | dark, all 12.55 | light off by over 10 %: lost 0.82, all 0.519 | kept against the haze replay by 0.1: better  29 worse   2 | alike 0.866 | calm: off the plane by 0.008 0.012 0.020 0.081 0.085 0.105 0.276 0.372 0.467 0.539
+  plant: rule + 2 % haze held  55 (untested  70) | foreign, % of px: lost  1.21 all  0.80 | dark, all 10.64 | light off by over 10 %: lost 0.77, all 0.487 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.849 | calm: off the plane by 0.015 0.027 0.032 0.060 0.064 0.079 0.325 0.366 0.446 0.518
+  plant: rule dimmed 5 % held  48 (untested  56) | foreign, % of px: lost  0.83 all  0.54 | dark, all 17.71 | light off by over 10 %: lost 0.91, all 0.675 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.848 | calm: off the plane by 0.052 0.056 0.067 0.107 0.127 0.128 0.362 0.401 0.470 0.554
+  second judge: 854 of 871 judged cells are surely in focus
+   glint: 44.3 % of the px
+     today                    light over the planes  1.583 % [-0.437 -0.227] | under 20.125 % [+5.587 +11.079] | px over  5.457 % [+0.554 +1.644]
+     rule cf                  light over the planes  1.910 % [+0.000 +0.000] | under 11.881 % [+0.000 +0.000] | px over  4.393 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  1.165 % [-0.893 -0.600] | under 10.756 % [-1.526 -0.747] | px over  2.916 % [-1.745 -1.215]
+     relative                 light over the planes  1.902 % [-0.019 -0.001] | under 12.009 % [+0.020 +0.300] | px over  4.388 % [-0.019 +0.007]
+     relative from size 1     light over the planes  1.163 % [-0.895 -0.603] | under 10.959 % [-1.337 -0.486] | px over  2.911 % [-1.744 -1.225]
+     plant: rule + 2 % haze   light over the planes  2.030 % [+0.098 +0.144] | under 11.624 % [-0.283 -0.232] | px over  4.894 % [+0.423 +0.585]
+     plant: rule dimmed 5 %   light over the planes  1.516 % [-0.467 -0.318] | under 13.387 % [+1.330 +1.651] | px over  3.675 % [-0.832 -0.614]
+   under: 11.0 % of the px
+     today                    light over the planes  1.720 % [+0.538 +1.501] | under 10.679 % [+0.900 +5.157] | px over  2.781 % [+0.896 +2.444]
+     rule cf                  light over the planes  0.782 % [+0.000 +0.000] | under  7.764 % [+0.000 +0.000] | px over  1.290 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.862 % [-0.109 +0.242] | under  5.914 % [-3.129 -1.079] | px over  1.426 % [-0.059 +0.323]
+     relative                 light over the planes  0.772 % [-0.026 +0.011] | under  8.007 % [+0.039 +0.597] | px over  1.277 % [-0.105 +0.114]
+     relative from size 1     light over the planes  0.971 % [+0.080 +0.351] | under  6.726 % [-1.205 -0.924] | px over  1.495 % [+0.060 +0.413]
+     plant: rule + 2 % haze   light over the planes  0.877 % [+0.073 +0.124] | under  6.074 % [-1.891 -1.484] | px over  1.463 % [+0.129 +0.229]
+     plant: rule dimmed 5 %   light over the planes  0.646 % [-0.202 -0.089] | under 10.590 % [+2.591 +3.053] | px over  1.092 % [-0.281 -0.136]
+   plain: 44.7 % of the px
+     today                    light over the planes  1.025 % [+0.427 +1.053] | under  8.093 % [+0.013 +4.047] | px over  2.563 % [+1.196 +2.418]
+     rule cf                  light over the planes  0.311 % [+0.000 +0.000] | under  6.298 % [+0.000 +0.000] | px over  0.851 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.330 % [-0.011 +0.051] | under  5.723 % [-0.760 -0.432] | px over  0.906 % [-0.002 +0.124]
+     relative                 light over the planes  0.311 % [-0.002 +0.002] | under  6.306 % [+0.000 +0.018] | px over  0.852 % [-0.015 +0.020]
+     relative from size 1     light over the planes  0.342 % [-0.005 +0.078] | under  5.750 % [-0.716 -0.413] | px over  0.936 % [+0.032 +0.149]
+     plant: rule + 2 % haze   light over the planes  0.373 % [+0.048 +0.082] | under  5.377 % [-1.124 -0.753] | px over  1.023 % [+0.131 +0.219]
+     plant: rule dimmed 5 %   light over the planes  0.236 % [-0.100 -0.056] | under  7.884 % [+1.313 +1.883] | px over  0.685 % [-0.211 -0.128]
+  first judge, new less old: -0.106 points [-0.175 -0.038]; cells worse by over 2 % of px 11, better 20
+close0: the fold against the whole render, 384 px in: 0.000 % of px off by over 5 % of the light; 99 % point 4.15 DN, most 72.0 DN
+close0: 64 planes, 710 judged cells; the replay stands at 710 of them; lost there 9
+  today                held   0 (untested   0) | foreign, % of px: lost  0.69 all  0.04 | dark, all  0.79 | light off by over 10 %: lost 0.56, all 0.142 | kept against the haze replay by 0.1: better   1 worse   0 | alike 0.988 | calm: off the plane by 0.022 0.026 0.031 0.039 0.041 0.043 0.050 0.056 0.059 0.060
+  rule cf              held   0 (untested   0) | foreign, % of px: lost  0.83 all  0.06 | dark, all  0.45 | light off by over 10 %: lost 0.56, all 0.068 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.990 | calm: off the plane by 0.012 0.021 0.030 0.032 0.034 0.034 0.046 0.050 0.052 0.061
+  NEW from size 1      held   1 (untested   2) | foreign, % of px: lost  1.73 all  0.15 | dark, all  0.35 | light off by over 10 %: lost 0.44, all 0.058 | kept against the haze replay by 0.1: better   2 worse   0 | alike 0.992 | calm: off the plane by 0.011 0.019 0.026 0.033 0.033 0.035 0.045 0.048 0.050 0.068
+  plant: rule + 2 % haze held   0 (untested   0) | foreign, % of px: lost  1.29 all  0.15 | dark, all  0.33 | light off by over 10 %: lost 0.44, all 0.044 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.990 | calm: off the plane by 0.019 0.021 0.026 0.036 0.041 0.044 0.046 0.054 0.060 0.080
+  plant: rule dimmed 5 % held   0 (untested   0) | foreign, % of px: lost  0.44 all  0.03 | dark, all  0.75 | light off by over 10 %: lost 0.56, all 0.218 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.990 | calm: off the plane by 0.031 0.047 0.049 0.050 0.055 0.063 0.071 0.078 0.095 0.099
+  second judge: 706 of 710 judged cells are surely in focus
+   glint: 35.7 % of the px
+     today                    light over the planes  0.080 % [-0.053 -0.027] | under  1.060 % [+0.499 +0.767] | px over  0.509 % [-0.137 +0.205]
+     rule cf                  light over the planes  0.119 % [+0.000 +0.000] | under  0.428 % [+0.000 +0.000] | px over  0.494 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.117 % [-0.010 +0.005] | under  0.322 % [-0.136 -0.078] | px over  0.494 % [-0.032 +0.038]
+     plant: rule + 2 % haze   light over the planes  0.163 % [+0.036 +0.054] | under  0.360 % [-0.082 -0.054] | px over  0.934 % [+0.223 +0.658]
+     plant: rule dimmed 5 %   light over the planes  0.049 % [-0.084 -0.054] | under  0.951 % [+0.433 +0.621] | px over  0.271 % [-0.331 -0.125]
+   under: 1.0 % of the px
+     today                    light over the planes  0.573 % [+0.027 +0.862] | under  3.092 % [+0.072 +0.857] | px over  2.647 % [+0.024 +4.938]
+     rule cf                  light over the planes  0.296 % [+0.000 +0.000] | under  2.651 % [+0.000 +0.000] | px over  1.168 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.285 % [-0.128 +0.069] | under  1.346 % [-2.187 -0.132] | px over  1.036 % [-1.098 +0.387]
+     plant: rule + 2 % haze   light over the planes  0.649 % [+0.081 +0.898] | under  1.757 % [-1.126 -0.517] | px over  2.941 % [+0.082 +5.222]
+     plant: rule dimmed 5 %   light over the planes  0.164 % [-0.360 -0.012] | under  4.598 % [+1.454 +2.325] | px over  0.406 % [-2.656 -0.012]
+   plain: 63.4 % of the px
+     today                    light over the planes  0.103 % [-0.012 +0.042] | under  0.244 % [+0.058 +0.107] | px over  1.034 % [-0.319 +0.475]
+     rule cf                  light over the planes  0.088 % [+0.000 +0.000] | under  0.163 % [+0.000 +0.000] | px over  0.930 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.107 % [+0.009 +0.030] | under  0.117 % [-0.061 -0.033] | px over  1.111 % [+0.061 +0.432]
+     plant: rule + 2 % haze   light over the planes  0.193 % [+0.065 +0.151] | under  0.098 % [-0.081 -0.048] | px over  1.889 % [+0.574 +1.406]
+     plant: rule dimmed 5 %   light over the planes  0.044 % [-0.064 -0.027] | under  0.564 % [+0.288 +0.499] | px over  0.540 % [-0.567 -0.243]
+  first judge, new less old: +0.086 points [+0.026 +0.178]; cells worse by over 2 % of px 11, better 0
+dfly2: the fold against the whole render, 384 px in: 0.083 % of px off by over 5 % of the light; 99 % point 0.14 DN, most 47.2 DN
+dfly2: 151 planes, 719 judged cells; the replay stands at 719 of them; lost there 104
+  today                held   0 (untested   3) | foreign, % of px: lost  3.08 all  0.91 | dark, all  9.36 | light off by over 10 %: lost 0.90, all 0.239 | kept against the haze replay by 0.1: better   5 worse  57 | alike 0.978 | calm: off the plane by 0.073 0.083 0.085 0.086 0.104 0.133 0.228 0.448 0.572 0.619
+  rule cf              held  17 (untested  20) | foreign, % of px: lost  1.71 all  0.50 | dark, all  7.29 | light off by over 10 %: lost 0.74, all 0.143 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.985 | calm: off the plane by 0.040 0.044 0.061 0.084 0.086 0.131 0.213 0.294 0.347 0.505
+  NEW from size 1      held  23 (untested  25) | foreign, % of px: lost  1.82 all  0.52 | dark, all  6.92 | light off by over 10 %: lost 0.70, all 0.134 | kept against the haze replay by 0.1: better   9 worse   1 | alike 0.987 | calm: off the plane by 0.021 0.026 0.032 0.083 0.086 0.130 0.191 0.313 0.344 0.491
+  plant: rule + 2 % haze held  17 (untested  20) | foreign, % of px: lost  1.84 all  0.56 | dark, all  5.99 | light off by over 10 %: lost 0.71, all 0.128 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.985 | calm: off the plane by 0.027 0.041 0.042 0.073 0.077 0.116 0.194 0.284 0.336 0.493
+  plant: rule dimmed 5 % held  18 (untested  19) | foreign, % of px: lost  1.50 all  0.41 | dark, all 10.52 | light off by over 10 %: lost 0.88, all 0.252 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.985 | calm: off the plane by 0.087 0.092 0.108 0.130 0.132 0.175 0.253 0.330 0.377 0.530
+  second judge: 717 of 719 judged cells are surely in focus
+   glint: 36.2 % of the px
+     today                    light over the planes  0.981 % [-0.534 +0.237] | under  9.654 % [+0.937 +8.142] | px over  1.384 % [-0.130 +0.681]
+     rule cf                  light over the planes  1.134 % [+0.000 +0.000] | under  4.852 % [+0.000 +0.000] | px over  1.157 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  1.026 % [-0.269 +0.037] | under  4.682 % [-0.408 +0.065] | px over  1.098 % [-0.161 +0.007]
+     plant: rule + 2 % haze   light over the planes  1.209 % [+0.050 +0.105] | under  4.601 % [-0.342 -0.153] | px over  1.281 % [+0.073 +0.186]
+     plant: rule dimmed 5 %   light over the planes  0.902 % [-0.330 -0.147] | under  5.737 % [+0.558 +1.230] | px over  0.955 % [-0.298 -0.115]
+   under: 6.5 % of the px
+     today                    light over the planes  6.719 % [+1.616 +11.077] | under  8.479 % [+2.385 +4.800] | px over  5.648 % [+1.587 +6.460]
+     rule cf                  light over the planes  1.249 % [+0.000 +0.000] | under  4.940 % [+0.000 +0.000] | px over  1.676 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  1.534 % [+0.100 +0.531] | under  3.431 % [-2.120 -0.939] | px over  1.911 % [-0.045 +0.555]
+     plant: rule + 2 % haze   light over the planes  1.411 % [+0.066 +0.290] | under  3.696 % [-1.653 -0.877] | px over  1.904 % [+0.096 +0.405]
+     plant: rule dimmed 5 %   light over the planes  1.045 % [-0.324 -0.093] | under  7.061 % [+1.651 +2.568] | px over  1.389 % [-0.464 -0.133]
+   plain: 57.3 % of the px
+     today                    light over the planes  1.045 % [-0.097 +1.673] | under  4.906 % [+0.473 +1.431] | px over  1.069 % [+0.055 +0.859]
+     rule cf                  light over the planes  0.499 % [+0.000 +0.000] | under  4.007 % [+0.000 +0.000] | px over  0.683 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.569 % [+0.003 +0.152] | under  3.659 % [-0.592 -0.162] | px over  0.719 % [-0.005 +0.076]
+     plant: rule + 2 % haze   light over the planes  0.558 % [+0.034 +0.087] | under  3.608 % [-0.550 -0.274] | px over  0.783 % [+0.068 +0.140]
+     plant: rule dimmed 5 %   light over the planes  0.395 % [-0.156 -0.061] | under  4.844 % [+0.613 +1.099] | px over  0.545 % [-0.199 -0.090]
+  first judge, new less old: +0.023 points [-0.004 +0.047]; cells worse by over 2 % of px 6, better 4
+weevil0: the fold against the whole render, 384 px in: 0.010 % of px off by over 5 % of the light; 99 % point 0.24 DN, most 7.9 DN
+weevil0: 199 planes, 1081 judged cells; the replay stands at 1081 of them; lost there 34
+  today                held   1 (untested   1) | foreign, % of px: lost  0.52 all  0.03 | dark, all  2.93 | light off by over 10 %: lost 0.88, all 0.072 | kept against the haze replay by 0.1: better   0 worse  40 | alike 0.996 | calm: off the plane by 0.004 0.005 0.005 0.005 0.005 0.006 0.006 0.016 0.032 0.304
+  rule cf              held  17 (untested  17) | foreign, % of px: lost  0.59 all  0.03 | dark, all  1.38 | light off by over 10 %: lost 0.65, all 0.032 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.996 | calm: off the plane by 0.004 0.005 0.005 0.005 0.005 0.005 0.006 0.016 0.026 0.292
+  NEW from size 1      held  21 (untested  21) | foreign, % of px: lost  0.60 all  0.03 | dark, all  1.15 | light off by over 10 %: lost 0.47, all 0.023 | kept against the haze replay by 0.1: better   7 worse   0 | alike 0.997 | calm: off the plane by 0.003 0.004 0.004 0.005 0.005 0.005 0.006 0.015 0.022 0.291
+  plant: rule + 2 % haze held  17 (untested  17) | foreign, % of px: lost  0.64 all  0.03 | dark, all  0.86 | light off by over 10 %: lost 0.50, all 0.021 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.997 | calm: off the plane by 0.015 0.015 0.015 0.016 0.017 0.017 0.017 0.019 0.019 0.286
+  plant: rule dimmed 5 % held  15 (untested  15) | foreign, % of px: lost  0.50 all  0.02 | dark, all  2.65 | light off by over 10 %: lost 0.76, all 0.087 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.996 | calm: off the plane by 0.053 0.053 0.055 0.055 0.055 0.055 0.056 0.065 0.074 0.325
+  second judge: 1079 of 1081 judged cells are surely in focus
+   glint: 33.9 % of the px
+     today                    light over the planes  0.021 % [-0.006 +0.000] | under  0.238 % [+0.007 +0.033] | px over  0.027 % [-0.011 +0.000]
+     rule cf                  light over the planes  0.023 % [+0.000 +0.000] | under  0.219 % [+0.000 +0.000] | px over  0.031 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.023 % [+0.000 +0.001] | under  0.210 % [-0.013 -0.007] | px over  0.032 % [+0.000 +0.002]
+     plant: rule + 2 % haze   light over the planes  0.024 % [+0.000 +0.004] | under  0.144 % [-0.085 -0.068] | px over  0.034 % [+0.000 +0.007]
+     plant: rule dimmed 5 %   light over the planes  0.018 % [-0.010 -0.000] | under  0.566 % [+0.318 +0.375] | px over  0.023 % [-0.017 -0.001]
+   under: 5.2 % of the px
+     today                    light over the planes  0.034 % [-0.032 +0.016] | under  7.112 % [+1.675 +5.897] | px over  0.052 % [-0.056 +0.020]
+     rule cf                  light over the planes  0.039 % [+0.000 +0.000] | under  3.337 % [+0.000 +0.000] | px over  0.064 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.043 % [+0.000 +0.008] | under  2.093 % [-1.729 -0.784] | px over  0.069 % [+0.000 +0.019]
+     plant: rule + 2 % haze   light over the planes  0.052 % [+0.002 +0.030] | under  2.228 % [-1.350 -0.863] | px over  0.091 % [+0.000 +0.066]
+     plant: rule dimmed 5 %   light over the planes  0.021 % [-0.045 -0.001] | under  4.975 % [+1.287 +1.995] | px over  0.035 % [-0.097 +0.000]
+   plain: 60.8 % of the px
+     today                    light over the planes  0.013 % [-0.006 +0.000] | under  0.086 % [+0.005 +0.020] | px over  0.053 % [-0.012 -0.000]
+     rule cf                  light over the planes  0.015 % [+0.000 +0.000] | under  0.076 % [+0.000 +0.000] | px over  0.058 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  0.016 % [+0.000 +0.001] | under  0.064 % [-0.014 -0.009] | px over  0.059 % [+0.000 +0.004]
+     plant: rule + 2 % haze   light over the planes  0.017 % [+0.000 +0.003] | under  0.046 % [-0.037 -0.025] | px over  0.064 % [+0.002 +0.011]
+     plant: rule dimmed 5 %   light over the planes  0.011 % [-0.009 -0.001] | under  0.193 % [+0.105 +0.136] | px over  0.041 % [-0.031 -0.005]
+  first judge, new less old: +0.001 points [-0.000 +0.002]; cells worse by over 2 % of px 0, better 0
+dfly0: the fold against the whole render, 384 px in: 0.029 % of px off by over 5 % of the light; 99 % point 0.73 DN, most 81.0 DN
+dfly0: 151 planes, 2811 judged cells; the replay stands at 2811 of them; lost there 772
+  today                held   7 (untested  28) | foreign, % of px: lost  1.40 all  0.77 | dark, all 10.91 | light off by over 10 %: lost 0.95, all 0.430 | kept against the haze replay by 0.1: better  23 worse 612 | alike 0.941 | calm: off the plane by 0.158 0.214 0.226 0.233 0.297 0.337 0.350 0.354 0.363 0.796
+  rule cf              held 277 (untested 311) | foreign, % of px: lost  1.49 all  0.67 | dark, all  5.06 | light off by over 10 %: lost 0.61, all 0.215 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.974 | calm: off the plane by 0.106 0.150 0.157 0.170 0.184 0.231 0.243 0.302 0.310 0.784
+  NEW from size 1      held 322 (untested 362) | foreign, % of px: lost  1.60 all  0.71 | dark, all  4.65 | light off by over 10 %: lost 0.58, all 0.199 | kept against the haze replay by 0.1: better  60 worse   1 | alike 0.979 | calm: off the plane by 0.096 0.152 0.157 0.170 0.183 0.230 0.242 0.304 0.310 0.777
+  plant: rule + 2 % haze held 270 (untested 311) | foreign, % of px: lost  1.68 all  0.77 | dark, all  4.26 | light off by over 10 %: lost 0.55, all 0.182 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.975 | calm: off the plane by 0.087 0.135 0.150 0.154 0.171 0.202 0.229 0.292 0.302 0.780
+  plant: rule dimmed 5 % held 264 (untested 283) | foreign, % of px: lost  1.06 all  0.48 | dark, all  7.66 | light off by over 10 %: lost 0.76, all 0.352 | kept against the haze replay by 0.1: better   0 worse   0 | alike 0.974 | calm: off the plane by 0.143 0.150 0.199 0.212 0.225 0.266 0.281 0.294 0.333 0.795
+  second judge: 2803 of 2811 judged cells are surely in focus
+   glint: 26.7 % of the px
+     today                    light over the planes  0.929 % [-0.166 -0.058] | under  7.578 % [+2.055 +3.931] | px over  1.436 % [-0.127 +0.624]
+     rule cf                  light over the planes  1.031 % [+0.000 +0.000] | under  4.733 % [+0.000 +0.000] | px over  1.173 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  1.036 % [-0.036 +0.036] | under  4.494 % [-0.330 -0.158] | px over  1.042 % [-0.189 -0.067]
+     plant: rule + 2 % haze   light over the planes  1.107 % [+0.057 +0.096] | under  4.390 % [-0.383 -0.303] | px over  1.337 % [+0.126 +0.203]
+     plant: rule dimmed 5 %   light over the planes  0.735 % [-0.386 -0.203] | under  5.541 % [+0.719 +0.888] | px over  0.931 % [-0.286 -0.199]
+   under: 4.9 % of the px
+     today                    light over the planes  2.314 % [-0.115 +1.912] | under 17.133 % [+2.825 +4.997] | px over  3.618 % [-0.085 +3.243]
+     rule cf                  light over the planes  1.466 % [+0.000 +0.000] | under 13.264 % [+0.000 +0.000] | px over  2.072 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  1.269 % [-0.577 +0.107] | under 11.462 % [-2.253 -1.384] | px over  1.785 % [-0.745 +0.169]
+     plant: rule + 2 % haze   light over the planes  1.607 % [+0.077 +0.221] | under 11.552 % [-1.919 -1.535] | px over  2.279 % [+0.146 +0.293]
+     plant: rule dimmed 5 %   light over the planes  1.207 % [-0.444 -0.135] | under 15.897 % [+2.471 +2.789] | px over  1.727 % [-0.479 -0.246]
+   plain: 68.4 % of the px
+     today                    light over the planes  1.356 % [-0.276 +0.207] | under  9.553 % [+2.042 +3.851] | px over  0.896 % [-0.704 +0.183]
+     rule cf                  light over the planes  1.359 % [+0.000 +0.000] | under  6.883 % [+0.000 +0.000] | px over  1.071 % [+0.000 +0.000]
+     NEW from size 1          light over the planes  1.343 % [-0.108 +0.077] | under  6.503 % [-0.529 -0.274] | px over  1.178 % [+0.036 +0.233]
+     plant: rule + 2 % haze   light over the planes  1.492 % [+0.087 +0.190] | under  6.213 % [-0.836 -0.548] | px over  1.257 % [+0.133 +0.256]
+     plant: rule dimmed 5 %   light over the planes  1.017 % [-0.491 -0.187] | under  8.184 % [+1.153 +1.498] | px over  0.730 % [-0.506 -0.218]
+  first judge, new less old: +0.034 points [-0.025 +0.118]; cells worse by over 2 % of px 34, better 36

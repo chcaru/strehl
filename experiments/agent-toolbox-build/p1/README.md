@@ -9,7 +9,8 @@ that is not so, the look says so and does not use the word *true*. That word mea
 no output sharpening. `preset='Web'` shows the smaller file that the desktop writes.
 
 *An independent review found it fit after changes. They are made, and stand under [The round after the
-review](#the-round-after-the-review). The table of checks is the state before that round.*
+review](#the-round-after-the-review). A second look found one thing that blocked, the queue, and that is mended:
+[After the second look](#after-the-second-look). The table of checks is the state before those rounds.*
 
 ## What stands
 
@@ -22,8 +23,9 @@ review](#the-round-after-the-review). The table of checks is the state before th
 | `develop` | `develop.py` | Strehl's own Develop as a call; keeps a picture by name; writes the file |
 | `offer`, `asks` | `offer.py` | Versions in one frame, and the person's answer on disk, word for word |
 
-`picture.py` hands them out (`from bench.picture import *`) until the root joins the exports. `pace.py` waits for the
-PC's lock, `small.py` writes the made shell on which the examples run. No new dependency.
+`from bench import *` hands them out, and `python scripts/bench look` is a page. The task files beside this one said
+`bench.picture` when the agents got them; that file is gone. `pace.py` waits for the PC's lock, `small.py` writes the
+made shell on which the examples run. No new dependency.
 
 **How a crop can be true and cheap.** Strehl measures two things over the whole photograph: the black ground key and
 the edge of pure colour. The bench lets Strehl measure both once on the untouched master, keeps them, and gives them
@@ -44,7 +46,7 @@ still works, and makes the whole picture for every function.
 Program: `strehl-p1.exe`, built `--release --locked` from this branch, SHA-256 `7d1e3c0f16ce5d9e...`. Masters: those
 of the lane for candidate 27, five subjects, 9504 x 6336 px, read only. The scarab with its person's own settings, the
 others with Strehl's plain ones. Command for each: `python checks.py <check>` with the environment that its head names;
-the small ones: `python scripts/test-bench-p1.py`, then 21 tests, now 34, all pass. Everything in the table is MEASURED.
+the small ones: `python scripts/test-bench-p1.py`, then 21 tests, now 36, all pass. Everything in the table is MEASURED.
 
 | | Result | Figure |
 | --- | --- | --- |
@@ -130,7 +132,7 @@ places of the scarab, 400 px each, 0 values differ from the whole, and at two of
 
 The independent review (`review.md` beside this file, once its branch is merged) said *fit after changes*. What changed, each
 with its test in `scripts/test-bench-p1.py`. The tests failed on the old code, but for two of row 6: there the code was right
-and no test watched it, so a planted fault shows that they bite. All 34 tests pass in a plain Windows shell (code page
+and no test watched it, so a planted fault shows that they bite. All 34 tests of that round passed in a plain Windows shell (code page
 1252, no `PYTHONUTF8`). MEASURED.
 
 | | What | Test |
@@ -139,7 +141,7 @@ and no test watched it, so a planted fault shows that they bite. All 34 tests pa
 | 2 | *True* means one file, and the first line of a look says which. Each place that was asked for is judged by itself, `.kinds` keeps the worst, and the written file warns. A whole made smaller reads *reduced, for the eye*; a JPEG or a file of somebody else's says what it is; Display P3 is turned into sRGB and named; AVIF is refused | `true_is_said_of_one_file_only` |
 | 2 | `look(preset='Web')`: the file of an export preset, written by the export's own code, then kept | `a_look_as_a_preset_is_the_file_of_that_preset` |
 | 3 | Dim light gone black is said by `look`, `develop`, `offer` and the hunt | `dim_skin_gone_black_is_said` |
-| 4 | An answer binds a name only alone or after a plain word of choice. One typed by the agent that asked is marked. No sign ends a program | `what_an_answer_means`, `who_typed_an_answer` |
+| 4 | An answer binds a name only alone or after a plain word of choice (narrower since: see below). One typed by the agent that asked is marked. No sign ends a program | `what_an_answer_means`, `who_typed_an_answer` |
 | 5 | The hunt: strong ones and chance in its first line, names that say what to look for, the clean picture beside each miss, every call drawn, the calls that hit, `zoom=2` or `4`, `h.enlarge(places)`. The key lies outside the folder that a hunter is handed | `the_hunt_teaches` |
 | 6 | The three plants that had passed are caught | `the_hunt_teaches`, `a_new_master_under_the_old_name_is_a_new_picture`, `a_place_read_off_a_reduced_file` |
 | 7 | A ticket whose program is gone is removed by the next that waits, which says so. A waiting job says once for whom | `a_dead_ticket_is_passed_over`, `a_number_that_was_given_out_again` |
@@ -164,17 +166,78 @@ closed. I looked at that mask on four masters, and it follows the outlines. With
 | Cyphogastra, crossed light | 0.19 % | 1 | nothing |
 | Cyphogastra by night, black jewel beetle, green scarab | nothing said | 0 | nothing |
 
-The review found 2.6 % and 176 places on the dragonfly's wings with a mask of its own. The other way round nothing is said:
+The reviewer has withdrawn the 2.6 % (a cut by hand) and the 0.48 % of the first review (no outline, all lit pixels of the
+frame, 65 % of them specks on the ground). Two shares compare only at the same settings and with the same outline, so the
+line now says what it divides by and how much of the frame the animal is. The other way round nothing is said:
 skin that own code turns to a pale ground.
 
 **The edge, for step P2, word for word:** *a layer before the curve is developed at the edge measured on the master below all
 layers, one number for each output space, written in the recipe; a new master gets a new number and says so.*
 
 **Not taken over from the review.** Its two better kind names belong to its own kinds. Mine were named in the same way, and its
-six stay out of `hunt.py`, so that they remain a set that the hunt was not built on. A call with an argument that is not
-built yet still answers *unexpected keyword*; the page says what to do instead. The first line for a newcomer
-belongs to `scripts/bench/__init__.py`, which another lane changes now. A lock left behind by a killed program is named to those
+six stay out of `hunt.py`, so that they remain a set that the hunt was not built on. A lock left behind by a killed program is named to those
 who wait, and not removed: nobody can know what its engine still does.
+
+## After the second look
+
+**The queue took living programs' tickets.** It read a process number off a ticket's name. Git Bash numbers its scripts
+itself, so 4 of 16 living scripts were taken for dead, and a lane's name may end in digits. Now (MEASURED, own children
+only):
+
+- A ticket of the bench carries the line `born <process number> <when that process began>`, for example
+  `born 57384 1766628021.7315192`. Only a ticket with that whole line can be removed, and only when Windows says that no such
+  process runs, or that the one with this number began at another time.
+- Every other ticket stands. Who waits is told its name, once, and that its owner must take it away.
+- A waiter whose ticket is gone says so and takes a new one, at the end of the queue.
+- `render.py` writes the same line, into its tickets and into the lock, and uses the same code. It too gave back by the number
+  in a name, so it could have taken away a script's ticket with the same number.
+- Found on the way: a lock or a ticket could be left behind if another waiter read it at the moment it was given back, for
+  Windows refuses to delete a file that is open. It is tried again now.
+
+| Test in `scripts/test-bench-p1.py`, class `Turns` | |
+| --- | --- |
+| `a_living_git_bash_script_is_never_removed` | 16 of 16 tickets stand and are named; the waiter goes on when their owners take them away |
+| `a_lane_whose_name_ends_in_digits` | four such names, a number of a dead process among them, and a line of `born` cut short: all stand |
+| `a_robbed_waiter_comes_back` | with a new ticket, and it gets its turn |
+| `a_number_that_was_given_out_again` | the same number, begun at another time: removed; the same beginning: stands |
+| `a_dead_ticket_is_passed_over`, `who_gives_up_leaves_the_lock_of_the_holder`, `a_reader_does_not_keep_a_lock_from_being_given_back`, `the_renderer_keeps_the_same_queue` | |
+
+The recipe step's own check of the driver, `driver-check.py`, wrote a dead ticket without that line. It writes one now, and all
+its checks pass.
+
+**The small ones.** Only a letter or a name that stands alone chooses a picture; a sentence is kept as words and the offer stays
+open, which `stack` counts too. The line on skin gone black says *of the animal's lit pixels*, *at these settings* and *the
+animal is N % of the frame*. A JPEG is packed as the picture stands upright, so for a photograph that was not turned in the
+desktop a preset's file differs a little: the page says so. Four of the reviewer's five faults that no test had caught have a
+test now: a mark in a switch's row alone, the share divided by the ground too, a changed preset, a waiter that gives up.
+
+**The pages.** The eight calls stand in `bench` itself, each with a page in the help's form, and their lines are out of
+`planned.py`. `scripts/test-help.py` asks for their numbers and promises (class `Photograph`, ten tests) and for 23 wishes in
+other words, of which 21 led to the call at the first count. I wrote those wishes, so that count flatters. The tests
+found three sentences of mine that were false: what a file costs (up to four runs, not three), how far a mask's edge
+fades, and when `renders` names a best master. Reading the code again found two more: what three places cost, and what
+`margin=` does.
+
+**Faults planted one at a time in a copy** (MEASURED): eight in the queue, three of the reviewer's in the code, one in the answers:
+all 12 caught. Of 18 false words on the pages all 18 were caught, but I chose words that a test quotes. A false
+sentence that no test quotes still passes, so the pages need a reader.
+
+## The merge with the window's second round
+
+`scripts/bench/__init__.py`, `planned.py` and `scripts/test-help.py` conflicted; both sides' calls, pages, questions and wishes
+stand. All MEASURED, with one `strehl` built from the merged tree, SHA-256 `aef2186f003fdcbc...`:
+
+- The first screen had 49 lines where the two names are not set yet, 45 are allowed. It has 43 now. No wording was shortened:
+  the empty lines between the groups went.
+- One word of the page of `field` changed. With the new pages in the search, *the car needs new tyres* led to `field`.
+- **Two locks in one script.** `with render.held(...)` round a `look` would have waited for itself for ever, for `look` and
+  `develop` take the lock by `pace.py`. A hold inside a hold of the same program goes on at once now, in all three orders:
+  `a_hold_inside_a_hold_does_not_wait_for_itself`.
+- **The window's calls take no lock**, and their pages say so. The caller puts them into `render.held`. Seen from inside the
+  engine's runs: with it, the ticket and the lock carry the `born` line of the program that folds; without it there is no ticket.
+- The scarab's master, 900 x 900 px: 0 of 2,430,000 values differ from the exported file; one pixel off, 2,411,504 do. The preset
+  Web is the typed command's file byte for byte, upright and lying.
+- The reviewer's probe of the queue, from a copy: 0 of 16 living scripts taken for dead, 24 of 24 turns, never two at once.
 
 ## For the root
 
@@ -196,11 +259,5 @@ not built on, and not yet kinds *that somebody else chose*. A file by another ha
 
 ## Owed before a merge
 
-- A second reading of the round after the review, if the root wants one.
-- The exports in `scripts/bench/__init__.py`, the lines for `stack`, `look`, `renders`, `field`, `develop`, `offer` out of
-  lane M0's `planned.py`, and this package's tests beside `scripts/test-bench.py`. Tried in a copy that holds both
-  lanes: the pages have no fault by M0's own check, and every example runs from its help.
-- One run of `strehl-cli`'s own tests with the register's new entry. `STREHL_COLOUR_LIMIT` stands in `switches.toml` (after the
-  merge, not cleared, not timed, `fit = false`), in `check-defaults.py` and in the shelf's copy and index. A scan in Python by the
-  test's rule finds no name missing and none stale among 290 (MEASURED); the Rust test was not built here.
+- A reader for the pages, who has not written them.
 - A timing of a place and of a whole, by day.

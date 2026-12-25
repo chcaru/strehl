@@ -77,7 +77,7 @@ pub(super) fn open_plate(
     let held = |status: &str| SpotsLoad {
         basis: SpotsBasis::Held,
         held: Some(status.into()),
-        held_count: None,
+        ..Default::default()
     };
     match read {
         Err(_) => {

@@ -23,6 +23,7 @@ import numpy as np
 import tifffile
 
 from . import _upright
+from .help import call
 
 MASTER = 'Strehl scene-linear master'
 _open = []                                          # the stack opened last: a bare function is looked at on it
@@ -103,12 +104,13 @@ def opened(path):
         return tifffile.imread(path)
 
 
+@call
 def stacks():
     """Lists the photographs that this bench knows, by name.
 
     When: What is there to work on?
     Changes: nothing. It never asks.
-    Group: Open a photograph
+    Group: Beside the calls
     Asked as: list, which photographs, which captures, which animals, names, what is there, library
     Arguments: none.
     Example:
@@ -123,32 +125,35 @@ def stacks():
     return sorted(read(home() / 'stacks.json', {}).get('stacks', {}))
 
 
+@call
 def stack(name, *, author=None, master=None):
     """Opens a photograph by its name and prints what is there.
 
     When: I have a merged beetle and want to work on its picture.
-    Changes: nothing of the photograph. What you do is kept in the bench's own folder, and nothing is ever
-        written beside a master. It never asks.
+    Changes: nothing of the photograph, and nothing is written beside a master. It keeps a folder of notes for each
+        photograph, photographs/<name> in BENCH_STORE. Delete that, and its kept pictures, masks, hunts and offers
+        are gone. It never asks.
     Group: Open a photograph
-    Asked as: open, begin, start, photograph, folder, capture, history, take over, crop, straighten, frame, which way
-        is up, address, coordinates
+    Asked as: open, begin, start, photograph, folder, take over, crop, straighten, frame, which way is up, address,
+        coordinates, yesterday, last night
     Arguments:
-        name (one of stacks(), or a path): a master, or a folder that holds masters, works too. 'made' is a small
+        name (one of stacks(), or a path): the path of a master, or of a folder with masters. 'made' is a small
             shell that a program drew.
-        author (a name): signs what you do. Without it BENCH_AUTHOR, or else "agent".
-        master (a render's name): the one to begin with, as renders(S) prints it. It is remembered, like
-            S.master = 'name': the next session begins with it.
+        author (a name): signs masks, kept pictures, files and offers. Without it BENCH_AUTHOR, or else 'agent'.
+        master (a render's name): the one to work on, as renders(S) prints it. It is remembered, as
+            S.master = 'name' is: the next session begins with it.
     Example:
         S = stack('made')
         S.frame = dict(crop=(60, 60, 480, 780), margin=20)      # one cut for every version
         x, y = S.where('frame', 100, 100)                # a place of the finished picture, in the master
         S.frame = None                                   # the whole again
         S
-    Gives: S. .master, .renders, .size, .turn, .frame, .settings, .where(file, x, y), .hunts; help(S) says what
-        each is. A place is x, y in the upright, full-size master; an array is a[y, x].
-    Costs: the master is read once, for its fingerprint.
-    Cannot: open a capture that was never merged: window opens a place of one, and Strehl merges it. It lists
-        the pictures and the questions of a photograph, and no history of steps yet.
+    Gives: a photograph: .master, .renders, .size, .turn, .frame, .settings, .where(file, x, y), .hunts. help(S) says
+        what each is. A place is x, y in the upright, full-size master; an array is a[y, x]. It prints the names of
+        the pictures that were kept, and how many offers are open.
+    Costs: reading some small files. 'made' is drawn at its first call.
+    Cannot: open a capture that was never merged: window(folder, at=(x, y)) opens a place of one. It knows no history
+        of steps, only the pictures, masks, hunts and offers that were kept here.
     Near: renders, look, stacks
     """
     known = read(home() / 'stacks.json', {}).get('stacks', {})
@@ -178,7 +183,11 @@ def current():
 
 
 class Stack:
-    """A photograph: its masters, its person's settings, the pictures made of it here."""
+    """A photograph: its masters, its person's settings, the pictures made of it here. `name`, `author`, who signs;
+    `renders`, the files of its masters; `folder`, where the bench keeps its notes; `entry`, its lines in stacks.json;
+    `lying`, width and height of the master's file as it lies; `description`, what Strehl wrote in that file."""
+
+    _called = 'photograph'                             # help(S) calls it so
 
     def __init__(self, name, entry, author=None):
         self.name, self.entry = name, entry
@@ -328,7 +337,7 @@ class Stack:
 
     @property
     def hunts(self):
-        """The hunts of this photograph, the newest last: `S.hunts[-1].score(found)`."""
+        """The hunts of this photograph, the oldest first: `S.hunts[-1].score(found)`."""
         from .hunt import Hunt, _key
         return [Hunt(p) for p in sorted((self.folder / 'hunts').glob('*/')) if _key(p).is_file()]
 
@@ -352,7 +361,7 @@ class Stack:
         if self.entry.get('theirs'):
             lines.append("  Its person already made a picture: look('theirs')")
         from .offer import rows
-        waiting = [r for r in rows(self) if not r.answers]
+        waiting = [r for r in rows(self) if not (r.answers and r.answers[-1]['chose'])]
         if waiting:
             lines.append(f'  {len(waiting)} question{"s" if len(waiting) > 1 else ""} open: asks(S)')
         return '\n'.join(lines)

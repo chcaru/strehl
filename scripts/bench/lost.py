@@ -1,0 +1,313 @@
+"""lost: one place in the sharpest shots and in the master, side by side."""
+import json
+import pathlib
+import shutil
+import tempfile
+
+import numpy as np
+
+from . import RENDER, Window, _environment, _program, _run
+from .detail import band, blur, green, noise_left, picture, sample, save_png, steady
+from .help import call
+
+ANSWERS = ('in both', 'in the shots only', 'in neither', 'in the master only', 'not still')
+SEEN = 5.0                      # detail stands this many spreads of its own noise over the noise
+SHARE = 0.15                    # and is at least this share of it
+KEPT = 0.5                      # the master holds the detail when it has half its strength
+ALIKE = 0.3                     # and shows something else when it agrees less than this
+HOLE = 0.3                      # a spot inside the place is lost where the master has less than this of it
+STILL = 0.7                     # shots beside the sharpest agree this well where nothing moved
+RIM = 48                        # pixels read round the place, for the blurs and a finished master's brightness
+
+
+@call
+def lost(where, at, *, size=200, stack=None, master=None, map=None, switches=None, turn=None, program=None):
+    """Lays the sharpest shot beside the master at one place: caught, or lost later?
+
+    When: This claw is soft in the picture. Was it ever sharp, or must I shoot it again?
+    Changes: nothing. The shots are read, never written. Only `.save('file.png')` writes a file, and refuses a name
+        that is taken. It never asks.
+    Group: See
+    Asked as: sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing
+        detail, gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera,
+        shoot it again
+    Arguments:
+        where (a window or a stack's folder): with a window, the master is the merge that it kept.
+        at (x, y in pixels of the upright, full-size picture): the middle of the place.
+        size (pixels a side): the place that is compared. Small enough to hold one surface.
+        stack (a folder): the shots, for a window that was opened by its folder.
+        master (a float TIFF as it lies on disk): needed for a folder. With a window it takes the
+            place of the merge, so that the restoration is judged too.
+        map (the warp map of that render): needed for a folder.
+        switches (engine switches, {name: value}): added to the window's, or to what the desktop renders with.
+            A folder of one shot a plane needs {'STREHL_PIXEL_SHIFT': 'off'}.
+        turn (quarter turns to the left): that stand the file upright. A window knows its own; else 1.
+        program (a built strehl): reads the shots. A window has one; else BENCH_PROGRAM.
+    Example:
+        m = made_stack()                                 # a small beetle that a program drew
+        w = window(m.stack, at=m.places['mirror'], size=128, store=m.store)
+        found = lost(w, m.places['mirror'], size=96)
+        print(found)
+        found.light                                      # shot before, sharpest shot, shot after, master
+    Gives: an answer that prints itself. `.answer` is one of: in both, in the shots only, in neither,
+        in the master only, not still. `.kept` is how much of the shot's fine detail the master has, 1
+        for all; `.agree` how alike the two are, 1 for the same; `.control` the same for a blurred
+        shot. `.sharp` lists every plane where its detail has a hill: two may be two surfaces, or one is the
+        blurred rim of a glint.
+        `.unplaced` lists planes that could not be placed and were not looked at.
+        `.holes` lists the spots of 24 pixels that the master may have lost, (x, y, plane, share it has), the
+        worst first: a large place can read "in both" and still hold one.
+        `.arrays` holds the shot, its neighbours and the master; `.save('file.png')` draws them.
+    Costs: one shot of every plane is decoded, four at a time. No card, nothing kept on disk.
+    Cannot: be sure of the plane beside a glint, nor of the answer, which is reckoned from that plane: a false
+        "in the shots only" can turn to "in both" with the right planes. Draw it and look. Nor see a blur of
+        a plane or two (look at the neighbours), nor tell a mirror's blurred rim from detail: a spot of `.holes`
+        beside something bright wants your eye. Planes that could not be placed it does not look at, and says
+        so. A flat surface has no detail to lose and reads "in neither". A list for the whole picture,
+        at='grid', is not built: call it for each place that you doubt. Why the merge lost it, w.why(x, y)
+        tells.
+    Not yet:
+        stops: `.save('file.png', stops=5)` lifts the four sides alike.
+    Near: window, why, along, fold, look
+    """
+    if isinstance(at, str):
+        raise ValueError(f'lost takes one place, x, y; at={at!r} is not built')
+    w = where if isinstance(where, Window) else None
+    if w is None and (master is None or map is None):
+        raise ValueError('lost needs master= and map= for a folder, or a window: window(stack, at=...)')
+    stack = pathlib.Path(stack or (w.stack if w else where) or 'none given')
+    if not stack.is_dir():
+        raise FileNotFoundError(f'{stack}: name the folder of the shots, stack=...')
+    turn = (w.turn if w else 1) if turn is None else turn % 4
+    x, y = (int(round(v)) for v in at)
+    size = 2 * (int(size) // 2)
+    whole = None if master is None else _opened(master)
+    full = w._size if w else whole.shape[1::-1]         # as the file lies
+    full = full[::-1] if turn % 2 else full
+    corner = [x - size // 2, y - size // 2]
+    if size < 16 or min(corner) < 0 or corner[0] + size > full[0] or corner[1] + size > full[1]:
+        raise ValueError(f'a place of {size} pixels round {x}, {y} is not inside the picture, {full[0]} x {full[1]}, '
+                         'or is smaller than 16')
+    # The place and its rim, as far as the picture goes; `inner` is the place in it.
+    least = [max(c - RIM, 0) for c in corner]
+    most = [min(c + size + RIM, n) for c, n in zip(corner, full)]
+    place = (*least, most[0] - least[0], most[1] - least[1])
+    inner = np.s_[corner[1] - least[1]:corner[1] - least[1] + size, corner[0] - least[0]:corner[0] - least[0] + size]
+    work = pathlib.Path(tempfile.mkdtemp(prefix='shots-', dir=w.store if w else None))
+    try:
+        env = _environment(work, RENDER | (w.about['switches'] if w else {}) | (switches or {}))
+        env.pop('STREHL_WARPMAP', None)
+        env['STREHL_CACHE_DIR'] = str(work / 'cache')
+        _run([_program(program or (w and w.program)), 'shots', stack, '--at',
+              ','.join(str(v) for v in place + (turn,)),
+              '--map', map or w.folder / 'map.txt', '--out', work / 'cut'], env, work / 'log.txt')
+        about = json.loads((work / 'cut/shots.json').read_text())
+        data = np.fromfile(work / 'cut/shots.u16', '<u2')
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    if master is not None:
+        light = _of_file(whole, about, turn)
+    else:
+        wide = w.wide
+        i, j = (int(v) for v in (least[1] - wide.where(0, 0)[1], least[0] - wide.where(0, 0)[0]))
+        if i < 0 or j < 0 or i + place[3] > wide.shape[0] or j + place[2] > wide.shape[1]:
+            raise ValueError(f'the place reaches outside the window, which was opened round '
+                             f'{w.where(w.shape[0] // 2, w.shape[1] // 2)}: open one there, or take size=')
+        light = wide.whole[i:i + place[3], j:j + place[2]]
+        if light.ndim == 2:                             # one shot a plane: the merge is a mosaic
+            raise ValueError('this window holds one colour a pixel: give the finished master, master=...')
+    shots = [_laid(s, data, about, turn) for s in about['shots']]
+    noise = np.mean(np.array(about['noise'])[[1, 3]], 0)
+    found = _judge([s[..., 1] for s in shots], light[..., 1], *noise, inner, master is None)
+    return Lost(found, [s['plane'] for s in about['shots']], [s[inner] for s in shots], light[inner], about, (x, y),
+                master is None)
+
+
+def _opened(master):
+    import tifffile                                     # as the repository's own scripts read a master
+    return tifffile.memmap(master, mode='r')
+
+
+def _of_file(whole, about, turn):
+    """The place out of a master file, upright."""
+    x, y, w, h = about['place']
+    gw, gh = about['grid']
+    if whole.shape[:2] != (2 * gh, 2 * gw):
+        raise ValueError(f'the master is {whole.shape[1]} x {whole.shape[0]}, not the full-size master, '
+                         f'{2 * gw} x {2 * gh}, as it lies on disk')
+    return np.rot90(np.array(whole[y:y + h, x:x + w, :3], np.float32), turn)
+
+
+def _laid(shot, data, about, turn):
+    """One shot's place on the master's grid, upright: its light in three colours, counts above black."""
+    x, y, w, h = about['place']
+    sx, sy, sw, sh = shot['rect']
+    raw = data[shot['at']:shot['at'] + sw * sh].reshape(sh, sw) - about['black']
+    a, b = complex(*shot['a']), 2 * complex(*shot['b'])
+    centre = complex(*about['grid'])
+    i, j = np.indices((h, w))
+    on = a * ((x + j) + 1j * (y + i) - centre) + b + centre
+    row, col = on.imag - sy, on.real - sx
+    r, c = np.indices(raw.shape)
+    g = green(raw)
+    out = [sample(_spread(raw, r, c, 0, 0), row, col), sample(g, row, col), sample(_spread(raw, r, c, 1, 1), row, col)]
+    return np.rot90(np.stack(out, 2), turn).astype(np.float32)
+
+
+def _spread(raw, r, c, i, j):
+    """Red or blue at every pixel, from its sites at rows 2k + i, columns 2k + j."""
+    own = ((r % 2 == i) & (c % 2 == j)).astype(float)
+    return _tent(raw * own) / _tent(own)
+
+
+def _tent(a):
+    for axis in (0, 1):
+        p = np.moveaxis(np.pad(a, 1), axis, 0)[:, 1:-1]
+        a = np.moveaxis(p[:-2] / 2 + p[1:-1] + p[2:] / 2, 0, axis)
+    return a
+
+
+def _judge(shots, master, dark, slope, inner=np.s_[:, :], same_unit=True):
+    """The answer from arrays alone. `shots`: green of each plane's shot on the master's grid; `master`:
+    its green; `dark` and `slope`: the noise variance of a green site at black, and for each count more;
+    `inner`: the place in these arrays, whose rim serves the blurs."""
+    fine = lambda a: band(steady(a, dark, slope))[inner]
+    d = np.array([fine(s) for s in shots])
+    d -= d.mean(axis=(1, 2), keepdims=True)
+    left = noise_left()                                 # `steady` light has a noise variance of 1
+    detail = d.var(axis=(1, 2)) - left                  # of each shot, its own noise taken off
+    # The master went through no mosaic; put its green through the same loss.
+    m = np.asarray(master, np.float64)
+    m = green(np.where(np.indices(m.shape).sum(0) % 2 == 1, m, 0))
+    best = int(np.argmax(detail))
+    if not same_unit:                                   # a finished master has a brightness of its own
+        m = m * float(np.median(blur(np.asarray(shots[best], np.float64), 4.0) / np.maximum(blur(m, 4.0), 1e-9)))
+    m = fine(m)
+    m -= m.mean()
+    spots = d[0].size / (4 * np.pi * 1.0)               # independent places under a blur of 1 px
+    seen = lambda k: detail[k] > left * max(SEEN * np.sqrt(2 / spots), SHARE)
+    like = lambda a, b, va, vb: float((a * b).mean() / np.sqrt(max(va, 1e-12) * max(vb, 1e-12)))
+    power = float(m.var())
+    agree = [like(d[k], m, max(detail[k], left * SHARE), power) for k in range(len(d))]
+    far = [k for k in range(len(d)) if abs(k - best) >= min(24, max(1, len(d) // 3))] or [best]
+    control = min(far, key=lambda k: detail[k])
+    kept = float((d[best] * m).mean() / max(detail[best], 1e-12))
+    beside = {k: like(d[best], d[k], detail[best], detail[k]) for k in (best - 1, best + 1)
+              if 0 <= k < len(d) and detail[k] > 0.5 * detail[best]}
+    if not seen(best):
+        # The master's own noise is at most that of one shot: detail beyond it was made.
+        answer = 'in the master only' if power > 3 * left else 'in neither'
+    elif beside and min(beside.values()) < STILL:
+        answer = 'not still'
+    elif kept >= KEPT and agree[best] >= ALIKE:
+        answer = 'in both'
+    elif agree[best] < ALIKE and power > 0.5 * detail[best]:
+        answer = 'in the master only'
+    else:
+        answer = 'in the shots only'
+    return dict(answer=answer, holes=_holes(d, m, left), best=best, kept=kept, agree=agree[best], control=agree[control], blurred=control,
+                beside=beside, detail=detail, sharp=_peaks(detail, seen))
+
+
+def _holes(d, m, left, side=24):
+    """The spots of `side` pixels whose detail a shot has and the master has not: (row, column, shot,
+    the share that the master has), the worst first, none beside another."""
+    found = []
+    for i in range(0, m.shape[0] - side + 1, side // 4):
+        for j in range(0, m.shape[1] - side + 1, side // 4):
+            spot = np.s_[i:i + side, j:j + side]
+            here = d[(slice(None), *spot)]
+            detail = (here ** 2).mean(axis=(1, 2)) - left
+            k = int(np.argmax(detail))
+            kept = float((here[k] * m[spot]).mean() / max(detail[k], 1e-12))
+            # Clear detail only, well over the noise.
+            if detail[k] > 2 * left and kept < HOLE:
+                found.append((kept, i + side // 2, j + side // 2, k))
+    out = []
+    for kept, i, j, k in sorted(found):
+        if all(np.hypot(i - p, j - q) > side for p, q, _, _ in out):
+            out.append((i, j, k, kept))
+    return out
+
+
+def _peaks(detail, seen):
+    """Every plane at which the place is sharp: a hill with a valley on both sides."""
+    out, top = [], detail.max()
+    for k in np.argsort(-detail):
+        if detail[k] < 0.4 * top or not seen(k):
+            break
+        apart = lambda q: detail[min(k, q):max(k, q) + 1].min() < 0.6 * detail[k]
+        if all(apart(q) for q in out):
+            out.append(int(k))
+    return sorted(out)
+
+
+class Lost:
+    """What `lost` found. Print it. `answer` is one of five: in both, in the shots only, in neither, in the
+    master only, not still. `sharpest` is the plane with the most fine detail at the place, `sharp` lists every
+    plane where its detail has a hill: two may be two surfaces, or one is the blurred rim of a glint.
+    `detail[plane]` is how much each has, its own noise taken off, and `beside[plane]` how alike the planes beside the sharpest are to it, where they are sharp too.
+    `kept` is how much of the sharpest shot's fine detail the master has, 1 for all; `agree` how alike the
+    two are, 1 for the same; `control` the same for `blurred`, a plane that is out of focus there.
+    `holes` lists the spots of 24 pixels that the master may have lost, (x, y, plane, share it has). `unplaced`
+    lists the planes that could not be placed and were not looked at. `at` is the middle of the place,
+    `files[plane]` the shot that was read. `arrays` has 'before', 'shot', 'after' and 'master', upright, on
+    the master's grid."""
+
+    def __init__(self, found, planes, shots, master, about, at, camera):
+        self.answer, self.kept, self.agree, self.control = (found[k] for k in ('answer', 'kept', 'agree', 'control'))
+        self.sharpest, self.blurred = planes[found['best']], planes[found['blurred']]
+        self.sharp = [planes[k] for k in found['sharp']]
+        self.detail = dict(zip(planes, np.sqrt(np.maximum(found['detail'], 0)).tolist()))
+        self.beside = {planes[k]: v for k, v in found['beside'].items()}
+        size = master.shape[0]
+        self.holes = [(at[0] - size // 2 + j, at[1] - size // 2 + i, planes[k], v) for i, j, k, v in found['holes']]
+        self.at, self.files = at, {s['plane']: s['file'] for s in about['shots']}
+        self.unplaced = list(about['refused'])          # planes that nobody could lay on the others
+        last = len(shots) - 1
+        k = found['best']
+        white = np.array(about['wb'] or (1, 1, 1), np.float32)
+        self.arrays = {'before': shots[max(k - 1, 0)] * white, 'shot': shots[k] * white,
+                       'after': shots[min(k + 1, last)] * white,
+                       'master': master * white if camera else master}
+
+    @property
+    def light(self):
+        """The shot before, the sharpest, the one after, and the master, side by side, each lifted to its own brightest
+        light."""
+        size = self.arrays['shot'].shape[0]
+        level = lambda a: max(float(np.percentile(a, 99)), 1e-9)
+        line = np.ones((size, 4, 3), np.float32)
+        return np.concatenate([v for a in self.arrays.values() for v in (a / level(a), line)][:-1], 1)
+
+    def save(self, file, stops=0.0):
+        """Draw the four as a PNG under a new name, `stops` brighter."""
+        return save_png(picture(self.light, stops, 1.0), file)
+
+    def __str__(self):
+        n = {'in both': 'The detail was caught, and the master has it. What you miss was not in the light: a '
+                        'new light, or the curve.',
+             'in the shots only': 'The detail was caught and the merge or a later step lost it: w.why(x, y), '
+                                  'then fold.',
+             'in neither': 'No shot shows detail over its noise here: a flat surface, too little light, or no '
+                           'plane in focus. A new shot, if there should be any.',
+             'in the master only': 'The master shows detail that no shot has: the merge made it. Another render, '
+                                   'or fold.',
+             'not still': 'Shots beside each other differ though both are sharp: something moved, or was laid '
+                          'wrongly. Take one plane.'}[self.answer]
+        if self.answer == 'in both' and self.holes:
+            n = 'Most of the detail was caught, and the master has it. Look at the spots below: there it may not.'
+        depths = ' and '.join(map(str, self.sharp)) or 'none'
+        gone = self.unplaced
+        gone = '' if not gone else (f'\n  {len(gone)} plane{"s" * (len(gone) > 1)} could not be placed and '
+                                    f'{"were" if len(gone) > 1 else "was"} not looked at: ' + ', '.join(map(str, gone)))
+        return (f'{self.answer.upper()} at {self.at[0]}, {self.at[1]}. {n}\n'
+                f'  sharpest shot: plane {self.sharpest}; sharp at plane {depths}\n'
+                f'  the master has {self.kept:.2f} of its fine detail, and agrees with it at {self.agree:.2f}; a '
+                f'blurred shot, plane {self.blurred}, at {self.control:.2f}\n'
+                + ''.join(f'  the shot beside it, plane {k}, agrees at {v:.2f}\n' for k, v in self.beside.items())
+                + ''.join(f'  look round {x}, {y}: the master has {max(v, 0):.2f} of the detail of plane {k}\n'
+                          for x, y, k, v in self.holes[:3])
+                + (f'  and at {len(self.holes) - 3} more spots, in .holes\n' if len(self.holes) > 3 else '')).rstrip() + gone
+
+    __repr__ = __str__

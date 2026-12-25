@@ -391,8 +391,10 @@ plane", and a switch, *installed* or *changed*, side by side. **To undo it** you
   ([more](agent-toolbox-4/evidence.md#an-engine-of-ones-own-in-full)).
 
 **Functions replaced while Strehl runs: your idea,** "only if no changes does impact perf", and a change "would
-need to be faster than the build + native run would". The rule is meant to be that, at four places, of which three
-run in a scratch copy. How much further it goes is being measured.
+need to be faster than the build + native run would". A study and its review say yes for the merge's
+shader: a function replaced by name from a small text file takes about 5 s against 319 s for a build
+and gives the bytes of a build with that change in its source, 12 of 12. Kept windows only, until a
+patch is in the program's identity ([review](../../experiments/agent-toolbox-5/review-sockets.md)).
 
 ## 8. Change the picture
 

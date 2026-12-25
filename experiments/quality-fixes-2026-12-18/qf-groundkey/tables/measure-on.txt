@@ -1,0 +1,5 @@
+dragonfly   lost 1.6547 % of the lit animal (508077 px; as drawn 1.6540 %), left under 8 but not black 2.942 %, to 2 or less 3.101 %; worst 64 px square 4091 px at 6755,4788; animal 51.1 % of the frame, lit 99.8 % of it
+crossed     lost 0.1371 % of the lit animal (22663 px; as drawn 0.1673 %), left under 8 but not black 0.176 %, to 2 or less 0.224 %; worst 64 px square 1707 px at 5255,3296; animal 27.5 % of the frame, lit 99.9 % of it
+sternocera  lost 0.0585 % of the lit animal (22600 px; as drawn 0.0587 %), left under 8 but not black 0.276 %, to 2 or less 0.127 %; worst 64 px square 1241 px at 6986,4425; animal 67.4 % of the frame, lit 95.1 % of it
+scarab      lost 0.0089 % of the lit animal (1557 px; as drawn 0.0184 %), left under 8 but not black 0.049 %, to 2 or less 0.020 %; worst 64 px square 463 px at 4555,4772; animal 29.3 % of the frame, lit 99.5 % of it
+lanternfly  lost 0.0000 % of the lit animal (0 px; as drawn 0.0000 %), left under 8 but not black 0.000 %, to 2 or less 0.000 %; worst 64 px square 0 px at 0,0; animal 48.1 % of the frame, lit 99.5 % of it
