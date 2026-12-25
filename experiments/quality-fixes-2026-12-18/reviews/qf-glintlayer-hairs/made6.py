@@ -1,0 +1,7 @@
+"""The twelve made hairs at their known places: what off and on hold, by tell5's own measure and by the lane's (cross.py)."""
+import json, numpy as np, cv2; from plant import planted; import sys; sys.argv = ['x']; from tell5 import prof, TH
+P = json.load(open('G:/strehl-work/qf-glintshape/ref/cross.json')); w = planted('cross'); V = {n: np.load(f'../out/cross-m-{n}.npy', mmap_mode='r') for n in ('off', 'on', 'ring')}; m = np.load('../out/cross-mask.npy')
+C = np.memmap('G:/strehl-work/qf-glintring/dump/gs-core.f32', np.float32, 'r').reshape(3168, 4752); c = np.rot90(np.asarray(C[3584 // 2:(3584 + 1800) // 2, 4752 - (3916 + 2004) // 2:4752 - 3916 // 2])).repeat(2, 0).repeat(2, 1); core = cv2.dilate((c > .5).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+for k, p in enumerate(P):
+    y, x = p['floor']; o = dict(sign=1 if p['light'] > 1000 else -1, way=int(round(np.degrees(p['angle']) % 180 / 7.5)) % 24); s = np.s_[y - 40:y + 41, x - 40:x + 41]; t = TH[o['way']]; u = np.arange(-20, 21); z = core[np.round(y + u * np.sin(t)).astype(int), np.round(x + u * np.cos(t)).astype(int)]; a = {'own': prof(np.asarray(w.planes[p['plane'] - p['nearer']][s])[..., 1], o)} | {n: prof(v[s][..., 1], o) for n, v in V.items()}
+    print(k, 'lit ' if o['sign'] > 0 else 'dark', p['nearer'], 'planes in front, core px', z.sum(), {n: round(float(np.median(q[z])), 2) for n, q in a.items()} if z.any() else '')
