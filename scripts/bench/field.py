@@ -39,7 +39,7 @@ class Field(np.ndarray):
 def field(S, name, points=None, *, edge=6, joints=None):
     """Hands out any array of a photograph, and names a part of it as a mask.
 
-    When: I want the numbers themselves. Or: this claw needs a name, so that I can work on it alone.
+    When: I want the numbers themselves. Or: this claw wants a name, so that I can work on it alone.
     Changes:
         - an array handed out changes nothing. It never asks.
         - points round a part keep a mask under that name, a small file in BENCH_STORE. The same name again puts a

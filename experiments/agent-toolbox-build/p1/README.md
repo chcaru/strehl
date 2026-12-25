@@ -222,6 +222,23 @@ fades, and when `renders` names a best master. Reading the code again found two 
 all 12 caught. Of 18 false words on the pages all 18 were caught, but I chose words that a test quotes. A false
 sentence that no test quotes still passes, so the pages need a reader.
 
+## The merge with the window's second round
+
+`scripts/bench/__init__.py`, `planned.py` and `scripts/test-help.py` conflicted; both sides' calls, pages, questions and wishes
+stand. All MEASURED, with one `strehl` built from the merged tree, SHA-256 `aef2186f003fdcbc...`:
+
+- The first screen had 49 lines where the two names are not set yet, 45 are allowed. It has 43 now. No wording was shortened:
+  the empty lines between the groups went.
+- One word of the page of `field` changed. With the new pages in the search, *the car needs new tyres* led to `field`.
+- **Two locks in one script.** `with render.held(...)` round a `look` would have waited for itself for ever, for `look` and
+  `develop` take the lock by `pace.py`. A hold inside a hold of the same program goes on at once now, in all three orders:
+  `a_hold_inside_a_hold_does_not_wait_for_itself`.
+- **The window's calls take no lock**, and their pages say so. The caller puts them into `render.held`. Seen from inside the
+  engine's runs: with it, the ticket and the lock carry the `born` line of the program that folds; without it there is no ticket.
+- The scarab's master, 900 x 900 px: 0 of 2,430,000 values differ from the exported file; one pixel off, 2,411,504 do. The preset
+  Web is the typed command's file byte for byte, upright and lying.
+- The reviewer's probe of the queue, from a copy: 0 of 16 living scripts taken for dead, 24 of 24 turns, never two at once.
+
 ## For the root
 
 **Task A.** Give [task-a.md](task-a.md) to a fresh agent. `BENCH_STORE` is a new folder with a `stacks.json` that names no
